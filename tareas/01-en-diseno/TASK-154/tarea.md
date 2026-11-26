@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-154-regla-4d-capa-de-ordenes-de-git-y-estado
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -39,3 +39,4 @@ aplicar_en usa Fallo::informe, un reparto común de Traida, From Output para Sal
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-26T07:44:31Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-26T07:44:35Z | approve | automatico | persona | 0.19.0 |
