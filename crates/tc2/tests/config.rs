@@ -365,6 +365,18 @@ fn de_base_lee_origin_develop_y_no_el_worktree() {
     assert_eq!(c.tope_rondas, 3);
 }
 
+/// 4D-20: la politica que nunca falla da, sin base, el suelo y el aviso
+/// detras de los que ya habia.
+#[test]
+fn de_base_o_suelo_con_aviso_sin_base_da_el_suelo_y_el_aviso() {
+    let fx = Fixture::nueva("config-con-aviso");
+    fx.crudo(&fx.raiz, &["init", "-q", "-b", "develop", "solo"]);
+    let mut avisos = vec!["previo".to_owned()];
+    let c = config::de_base_o_suelo_con_aviso(&fx.git(), &fx.raiz.join("solo"), &mut avisos);
+    assert_eq!(c, Config::suelo());
+    assert_eq!(avisos, ["previo", "config-de-base-no-leida"]);
+}
+
 #[test]
 fn sin_config_o_de_la_016_rechazada_con_el_contrato() {
     let fx = Fixture::nueva("config-contrato");

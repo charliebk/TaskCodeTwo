@@ -542,6 +542,17 @@ pub fn de_base_o_suelo(git: &Git, dir: &Path, orden: &str) -> Result<Config, Inf
     }
 }
 
+/// La politica de lectura de la base que nunca falla (4D-20), para las
+/// ordenes que solo la consultan: la configuracion de la base o, si no se
+/// lee por lo que sea, el [`Config::suelo`] con el aviso
+/// `config-de-base-no-leida` en `avisos`.
+pub fn de_base_o_suelo_con_aviso(git: &Git, dir: &Path, avisos: &mut Vec<String>) -> Config {
+    de_base(git, dir).unwrap_or_else(|_| {
+        avisos.push("config-de-base-no-leida".to_owned());
+        Config::suelo()
+    })
+}
+
 /// Lee la configuracion del arbol de trabajo de `raiz` (F1-8 decision 5:
 /// la orden que se confia y se ejecuta es la del arbol, no la de la base).
 /// `Err` lleva el informe `config rechazada` (sin fichero, `sin-config`), o

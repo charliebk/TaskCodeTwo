@@ -432,10 +432,7 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     let mut avisos = f.avisos.clone();
     let mut carril = Carril::Funcionalidad;
     let mut cx: Option<String> = None;
-    let config = crate::config::de_base(e.git, e.dir).unwrap_or_else(|_| {
-        avisos.push("config-de-base-no-leida".to_owned());
-        crate::config::Config::suelo()
-    });
+    let config = crate::config::de_base_o_suelo_con_aviso(e.git, e.dir, &mut avisos);
     let mut doms = dominios_de(None, &rutas, &config).map_err(|x| tabla_ilegible(NOMBRE, x))?;
     if let Some(id) = &a.tarea {
         let leida = crate::estado::leer(e.git, e.dir)
@@ -591,10 +588,7 @@ fn paso_seleccion(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     };
     let f = fuentes(e.git, e.dir, e.claude, &[]);
     let mut avisos = f.avisos.clone();
-    let config = crate::config::de_base(e.git, e.dir).unwrap_or_else(|_| {
-        avisos.push("config-de-base-no-leida".to_owned());
-        crate::config::Config::suelo()
-    });
+    let config = crate::config::de_base_o_suelo_con_aviso(e.git, e.dir, &mut avisos);
     let (carril, r) = de_tarea(&t, &c);
     let cx = complejidad(&r);
     let n = carril.roles_diseno(r.roles, &t.tipo, &config);

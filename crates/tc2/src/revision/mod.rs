@@ -442,10 +442,7 @@ pub fn seleccion_de(
     let f = seleccion::orden::fuentes(g, principal, claude, &[]);
     avisos.extend(f.avisos.iter().cloned());
     let (carril, r) = seleccion::orden::de_tarea(t, cuerpo);
-    let cfg = config::de_base(g, principal).unwrap_or_else(|_| {
-        avisos.push("config-de-base-no-leida".to_owned());
-        config::Config::suelo()
-    });
+    let cfg = config::de_base_o_suelo_con_aviso(g, principal, &mut avisos);
     let ctx = seleccion::Contexto {
         carril,
         complejidad: Some(seleccion::orden::complejidad(&r)),

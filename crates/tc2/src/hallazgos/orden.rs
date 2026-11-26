@@ -439,10 +439,7 @@ fn origen_y_config(
     dir: &Path,
 ) -> (Option<u64>, crate::config::Config, Vec<String>) {
     let mut avisos = Vec::new();
-    let config = crate::config::de_base(g, dir).unwrap_or_else(|_| {
-        avisos.push("config-de-base-no-leida".to_owned());
-        crate::config::Config::suelo()
-    });
+    let config = crate::config::de_base_o_suelo_con_aviso(g, dir, &mut avisos);
     let origen = origen
         .or_else(|| config.plataforma.as_ref().and_then(|p| p.revisor_id))
         .filter(|id| *id != 0);
