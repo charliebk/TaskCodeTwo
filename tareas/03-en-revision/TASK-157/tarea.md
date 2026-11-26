@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1621064
 tokens_implementacion: 20444862
-tokens_revision: null
+tokens_revision: 6986220
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -89,6 +89,7 @@ Comprobacion final con `git grep` en `crates/` (y `xtask/` para las borradas):
   - MEN-2 (equivalente, verde): `==` → `eq_ignore_ascii_case` en `mismo_head`; motivo arriba
   - 4D-25, 4D-26, 4D-27 y 4D-28: refactor o borrado sin test nuevo; cubiertos por las baterias que comparan linea a linea (G01 de GitLab en `protecciones_de_gitlab`)
 - rust-wasm-reviewer — e7d8971
+- 4D menores — f11194d: usos buscados (mismo_head), 1 test mutado (leido.map_or(true, ..): rojo)
 
 ## Transiciones
 
@@ -106,3 +107,8 @@ Comprobacion final con `git grep` en `crates/` (y `xtask/` para las borradas):
 | 2026-11-26T19:12:03Z | diseno | agente:a71828ce6b443b6ef | 56 | 88930 | 1508574 | 23504 | 44 | 1621064 | - | - |
 | 2026-11-26T20:11:58Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 22 | 14106 | 6351498 | 4860 | 2 | 6370486 | - | - |
 | 2026-11-26T20:11:58Z | implementacion | agente:a4ea1e24317d56ada | 186 | 392880 | 13635275 | 46035 | 16 | 14074376 | - | - |
+| 2026-11-26T20:59:19Z | revision | agente:a2db608d08fb91324 | 102 | 159863 | 6806135 | 20120 | 7 | 6986220 | 1 | rust-wasm-reviewer |
+
+## Verificacion ligera
+
+- 2026-11-26T21:00:16Z: ronda 1; commit revisado 12a96e5e3c52c43aa74c15374d5d697d793836ed; commit verificado f11194d0a6fc93cb6851c1e75a4b256d2a8d75a7; ficheros: crates/tc2/src/plataforma/operaciones.rs; corregidos: MEN-1; pendientes: ninguno
