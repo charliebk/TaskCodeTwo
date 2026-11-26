@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 17433628
-tokens_revision: null
+tokens_revision: 8226830
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -63,6 +63,7 @@ Tests nuevos: `tarea::modelo::tests::id_de_carpeta_con_la_regla_del_id`, filas n
   - sin la llamada en `con_dueno` → rojo `rechazo_con_lo_que_sabe_la_operacion`; sin la de `ciclo::con_rechazo` → rojo `liberar_una_tarea_de_la_016_dice_el_arreglo`; sin la de `toma::rechazo_de_toma` → rojo `tests/toma.rs::c5_tareas_que_no_se_empiezan`
   - `leer` sin el caso `approve-hito` → rojo `anotacion_de_approve_hito_ida_y_vuelta` (ida y vuelta); `leer` aceptando un numero en cualquier orden → rojo el mismo (`start|4|7|ana`)
 - rust-wasm-reviewer — 83866f4
+- 4D menores — e29fcf9: usos buscados (numero, de_formato2, id_de_carpeta), 2 tests mutados (filtro de de_formato2 abierto y id_valido con 2 cifras: los dos en rojo)
 
 ## Transiciones
 
@@ -79,3 +80,8 @@ Tests nuevos: `tarea::modelo::tests::id_de_carpeta_con_la_regla_del_id`, filas n
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-26T01:24:44Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 36 | 29887 | 4789346 | 6570 | 0 | 4825839 | - | - |
 | 2026-11-26T01:24:44Z | implementacion | agente:a6a8534aaf66724c1 | 180 | 365046 | 12198262 | 44301 | 11 | 12607789 | - | - |
+| 2026-11-26T02:04:56Z | revision | agente:a303cd5cf67e699c0 | 108 | 182200 | 8019028 | 25494 | 15 | 8226830 | 1 | rust-wasm-reviewer |
+
+## Verificacion ligera
+
+- 2026-11-26T02:07:40Z: ronda 1; commit revisado 784e7723743d96b53e86274fb32e86fd3ebe1544; commit verificado e29fcf980e0a0bd5a73d8eedac1e6705fa56be46; ficheros: crates/tc2/src/alta.rs; corregidos: MEN-1; pendientes: MEN-2
