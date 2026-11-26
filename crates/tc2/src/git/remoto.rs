@@ -4,7 +4,6 @@
 use std::path::Path;
 use std::time::Duration;
 
-use super::rama::renombrar;
 use super::{
     Git, Paso, REMOTO, SalidaGit, Subcomando, base_de_rama, commit_de, correr, entradas_status,
     es_ancestro, es_protegida, exigir, git_fallo, localizar_principal, rama_actual,
@@ -561,7 +560,7 @@ fn actualizar_principal_paso(git: &Git, dir: &Path, rama: &str) -> Paso<Informe>
     if !es_protegida(rama) {
         return Err(Informe::nuevo(OP, Resultado::Uso).con("motivo", "rama-invalida"));
     }
-    let principal = localizar_principal(git, dir).map_err(|i| renombrar(i, OP))?;
+    let principal = localizar_principal(git, dir).map_err(|i| i.renombrado(OP))?;
     let actual = rama_actual(git, &principal, OP)?;
     if actual.as_deref() != Some(rama) {
         return Ok(Informe::nuevo(OP, Resultado::Rechazada)

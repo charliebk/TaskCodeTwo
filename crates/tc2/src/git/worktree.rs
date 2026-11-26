@@ -3,7 +3,6 @@
 
 use std::path::Path;
 
-use super::rama::renombrar;
 use super::{
     CARPETA_WORKTREES, Git, Paso, REMOTO, Subcomando, commit_de, es_ancestro, exigir,
     localizar_principal, misma_ruta, worktree_relativo, worktrees,
@@ -67,7 +66,7 @@ fn revisar(git: &Git, principal: &Path, op: &str, id: &str) -> Paso<Revision> {
 /// comprobacion con la que [`quitar_worktree`] decide si lo quita. `op`
 /// nombra los fallos de git.
 pub fn worktree_publicado(git: &Git, dir: &Path, op: &str, id: &str) -> Paso<Option<&'static str>> {
-    let principal = localizar_principal(git, dir).map_err(|i| renombrar(i, op))?;
+    let principal = localizar_principal(git, dir).map_err(|i| i.renombrado(op))?;
     Ok(match revisar(git, &principal, op, id)? {
         Revision::Ninguno | Revision::Publicado { .. } => None,
         Revision::Pendiente(motivo, _) => Some(motivo),
@@ -85,7 +84,7 @@ fn quitar(git: &Git, dir: &Path, id: &str) -> Paso<Informe> {
     if !crate::tarea::id_valido(id) {
         return Err(Informe::nuevo(OP, Resultado::Uso).con("motivo", "id-invalido"));
     }
-    let principal = localizar_principal(git, dir).map_err(|i| renombrar(i, OP))?;
+    let principal = localizar_principal(git, dir).map_err(|i| i.renombrado(OP))?;
     let rama = match revisar(git, &principal, OP, id)? {
         Revision::Ninguno => return Ok(Informe::nuevo(OP, Resultado::SinCambios).con("id", id)),
         Revision::Pendiente(motivo, que_hacer) => {

@@ -11,7 +11,6 @@ use super::{Accion, Contexto, Decision, Efecto, NOMBRE, Opciones, t};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
 use crate::git::estado::dir_comun;
-use crate::git::rama::renombrar;
 use crate::git::{
     CARPETA_WORKTREES, Git, REMOTO, Subcomando, Worktree, commit_de, es_ancestro, exigir,
     localizar_principal, misma_ruta, worktrees,
@@ -78,7 +77,7 @@ fn bloqueo(
 
 pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe> {
     let g = c.git;
-    let principal = localizar_principal(g, c.dir).map_err(|i| renombrar(i, NOMBRE))?;
+    let principal = localizar_principal(g, c.dir).map_err(|i| i.renombrado(NOMBRE))?;
     let comun = dir_comun(g, &principal, NOMBRE)?;
     let carpeta_wt = principal.join(CARPETA_WORKTREES);
     let mut podar = false;
@@ -355,7 +354,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
 /// mismo cerrojo que la transaccion). Solo si la carpeta propia existe: si
 /// no, nadie lo tiene y no se crea.
 pub(super) fn cerrojo_libre(c: &Contexto<'_>) -> Result<(), Informe> {
-    let principal = localizar_principal(c.git, c.dir).map_err(|i| renombrar(i, NOMBRE))?;
+    let principal = localizar_principal(c.git, c.dir).map_err(|i| i.renombrado(NOMBRE))?;
     let comun = dir_comun(c.git, &principal, NOMBRE)?;
     if !huella::en_comun(&comun)
         .join(huella::FICHERO_CERROJO)

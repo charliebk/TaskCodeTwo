@@ -296,10 +296,9 @@ pub fn quien_ejecuta(
     ahora: u64,
 ) -> Paso<Quien> {
     if tty {
-        let u = plataforma.identidad(Rol::Persona).map_err(|mut i| {
-            NOMBRE.clone_into(&mut i.comando);
-            i
-        })?;
+        let u = plataforma
+            .identidad(Rol::Persona)
+            .map_err(|i| i.renombrado(NOMBRE))?;
         return asignable(&u, personas, proveedor)
             .map(Quien::Persona)
             .map_err(|n| n.informe(&u));
@@ -393,10 +392,7 @@ pub fn personas_de_base(g: &Git, dir: &Path) -> Paso<Personas> {
         return Err(falta());
     }
     let texto = git::estado::leer_blob(g, dir, NOMBRE, config::BASE, RUTA_PERSONAS)?;
-    Personas::leer(&texto).map_err(|mut i| {
-        NOMBRE.clone_into(&mut i.comando);
-        i
-    })
+    Personas::leer(&texto).map_err(|i| i.renombrado(NOMBRE))
 }
 
 /// La clave `plataforma` de la configuracion de la base, si la hay. Sin
@@ -406,10 +402,7 @@ pub(crate) fn clave_plataforma(g: &Git, dir: &Path) -> Paso<Option<(&'static str
     match config::de_base(g, dir) {
         Ok(c) => Ok(c.plataforma.map(|p| (p.proveedor.nombre(), p.api))),
         Err(i) if matches!(i.valor("motivo"), Some("sin-base" | "sin-config")) => Ok(None),
-        Err(mut i) => {
-            NOMBRE.clone_into(&mut i.comando);
-            Err(i)
-        }
+        Err(i) => Err(i.renombrado(NOMBRE)),
     }
 }
 
@@ -466,10 +459,7 @@ pub fn destino_de(g: &Git, dir: &Path) -> Paso<Destino> {
 
 fn destino_de_url(g: &Git, dir: &Path, url: &str) -> Paso<Destino> {
     let clave = clave_plataforma(g, dir)?;
-    detectar(url, clave.as_ref().map(|(p, a)| (*p, a.as_str()))).map_err(|mut i| {
-        NOMBRE.clone_into(&mut i.comando);
-        i
-    })
+    detectar(url, clave.as_ref().map(|(p, a)| (*p, a.as_str()))).map_err(|i| i.renombrado(NOMBRE))
 }
 
 /// El adaptador de `destino` con `credenciales` y la lista de `personas`.

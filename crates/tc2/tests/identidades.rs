@@ -304,7 +304,7 @@ fn el_entorno_git_del_agente_lleva_cabecera_y_autor_sin_token_en_argv() {
         "GIT_TRACE".into(),
         traza.to_str().unwrap().replace('\\', "/").into(),
     ));
-    let g = f.git().con_entorno_extra(extra);
+    let g = f.git().con_entorno(extra);
 
     let i =
         git::crear_rama_y_worktree(&g, &clon, "TASK-047", "feature", "agente", "origin/develop");
@@ -704,8 +704,8 @@ fn el_entorno_git_del_agente_se_acumula_con_otras_entradas_de_config() {
     // Previa, la del agente y, despues, `con_entorno` con otra variable.
     let g = f
         .git()
-        .con_entorno_extra(previa)
-        .con_entorno_extra(entorno_git(
+        .con_entorno(previa)
+        .con_entorno(entorno_git(
             Proveedor::GitHub,
             &format!("{}/", mock.base()),
             &Secreto::nuevo(TOKEN),

@@ -132,6 +132,15 @@ impl Informe {
         self
     }
 
+    /// El mismo informe a nombre de otra operacion: cambia solo el comando y
+    /// conserva el resultado, las claves y el diagnostico (un fallo de una
+    /// operacion interna sale con el nombre de la que la llamo).
+    #[must_use]
+    pub fn renombrado(mut self, op: &str) -> Self {
+        op.clone_into(&mut self.comando);
+        self
+    }
+
     /// Valor de texto de una clave, si existe.
     pub fn valor(&self, clave: &str) -> Option<&str> {
         self.claves.iter().find_map(|(k, v)| match v {
@@ -432,6 +441,21 @@ mod tests {
             c.stdout
         );
         assert!(serde_json::from_str::<serde_json::Value>(&c.stdout).is_ok());
+    }
+
+    /// 4D-12 (TASK-154): renombrar cambia solo el comando.
+    #[test]
+    fn renombrado_cambia_solo_el_comando() {
+        let base = Informe::nuevo("estado", Resultado::Error)
+            .con("motivo", "sin-remoto")
+            .con_lista("rutas", vec!["a".to_owned()])
+            .diagnostico(Mensaje::externo("revisa el remoto"));
+        let r = base.clone().renombrado("tablero");
+        assert_eq!(r.comando, "tablero");
+        assert_eq!(r.resultado, base.resultado);
+        assert_eq!(r.claves, base.claves);
+        assert_eq!(r.diagnostico, base.diagnostico);
+        assert_eq!(r.linea(), "tablero error motivo=sin-remoto rutas=a");
     }
 
     #[test]

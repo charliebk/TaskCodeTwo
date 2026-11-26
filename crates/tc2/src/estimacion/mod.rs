@@ -208,17 +208,13 @@ pub fn orden(args: &[String], e: &Entorno<'_>) -> (Informe, Option<String>) {
     }
 }
 
-/// El informe de una transaccion como de `estimar`.
-fn de_estimar(mut i: Informe) -> Informe {
-    NOMBRE.clone_into(&mut i.comando);
-    i.claves.retain(|(k, _)| k != "operacion");
-    i
-}
-
 fn rellenar(e: &Entorno<'_>) -> Informe {
     let op = Rellenar::nuevo(commits_de(e.git, e.dir), e.ahora);
     let ctx = estado::Contexto::nuevo(e.git, e.dir, e.catalogo, None);
-    let mut i = con_historia(de_estimar(estado::transaccion(&ctx, &op)), &op.commits);
+    // El informe de la transaccion, como de `estimar` y sin `operacion=`.
+    let mut t = estado::transaccion(&ctx, &op).renombrado(NOMBRE);
+    t.claves.retain(|(k, _)| k != "operacion");
+    let mut i = con_historia(t, &op.commits);
     if i.resultado.es_exito() {
         let ids = if i.resultado == Resultado::Ok {
             op.ids()
@@ -251,7 +247,7 @@ fn con_id_si_rechazada(mut i: Informe, id: &str) -> Informe {
 /// La tarea `id` leida del estado conocido (sin `fetch`: solo lectura), con
 /// todos los `tarea.md` y los commits.
 fn leer(e: &Entorno<'_>, id: &str) -> Result<(Tarea, Cuerpo, Historico, Commits), Informe> {
-    let vista = estado::leer(e.git, e.dir).map_err(de_estimar)?;
+    let vista = estado::leer(e.git, e.dir).map_err(|i| i.renombrado(NOMBRE))?;
     let rechazo = |f: Fallo| con_id_si_rechazada(f.informe(NOMBRE), id);
     let (t, c) = estado::tarea_de(&vista, id).map_err(rechazo)?;
     let leidas = estado::tareas(&vista, &vista.rutas()).map_err(rechazo)?;

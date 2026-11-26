@@ -538,10 +538,7 @@ pub fn de_base_o_suelo(git: &Git, dir: &Path, orden: &str) -> Result<Config, Inf
         Err(i) if matches!(i.valor("motivo"), Some("sin-base" | "sin-config")) => {
             Ok(Config::suelo())
         }
-        Err(mut i) => {
-            orden.clone_into(&mut i.comando);
-            Err(i)
-        }
+        Err(i) => Err(i.renombrado(orden)),
     }
 }
 

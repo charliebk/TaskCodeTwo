@@ -383,8 +383,8 @@ pub(crate) fn aplicar_en_lote(
         match crear(p, &mut escrito) {
             Ok(Creada::Nueva) => aplicadas.push(p.nombre_completo()),
             Ok(Creada::YaExistia) => existentes.push(p.nombre_completo()),
-            Err(mut i) => {
-                puertas::APLICAR_PUERTAS.clone_into(&mut i.comando);
+            Err(i) => {
+                let mut i = i.renombrado(puertas::APLICAR_PUERTAS);
                 let resto = faltan[k..].iter().map(|p| p.nombre_completo()).collect();
                 i = i.con_lista("aplicadas", aplicadas);
                 if escrito {

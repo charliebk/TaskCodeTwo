@@ -66,6 +66,57 @@ impl Traida {
             },
         }
     }
+
+    /// El reparto comun de una escritura (transaccion o `montar`) que
+    /// necesita la rama traida: la rama reescrita es [`rama_reescrita`] y la
+    /// ref bloqueada o un fallo del propio clon,
+    /// [`crate::git::remoto::error_local`], los dos a nombre de `op`; lo
+    /// demas lo decide quien llama.
+    pub(crate) fn repartir(self, op: &str) -> Result<Repartida, Informe> {
+        match self {
+            Self::Hecha => Ok(Repartida::Hecha),
+            Self::SinRama => Ok(Repartida::SinRama),
+            Self::Reescrita { detalle } => Err(rama_reescrita(op, &detalle)),
+            Self::Bloqueada { detalle } => Err(crate::git::remoto::error_local(op, &detalle)),
+            Self::Fallo {
+                fallo,
+                stderr,
+                primera,
+            } => match fallo {
+                FalloRemoto::SinRed => Ok(Repartida::SinRed { primera }),
+                FalloRemoto::Local => Err(crate::git::remoto::error_local(op, &primera)),
+                otro => Ok(Repartida::Denegada {
+                    fallo: otro,
+                    stderr,
+                    primera,
+                }),
+            },
+        }
+    }
+}
+
+/// Lo que queda de una [`Traida`] tras [`Traida::repartir`]: cada escritura
+/// da su propio informe de sin red y de denegada.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Repartida {
+    /// Como [`Traida::Hecha`].
+    Hecha,
+    /// Como [`Traida::SinRama`].
+    SinRama,
+    /// Sin red: la primera linea de error.
+    SinRed {
+        /// Primera linea de error.
+        primera: String,
+    },
+    /// El remoto deniega (credenciales, hook, regla...).
+    Denegada {
+        /// Por que.
+        fallo: FalloRemoto,
+        /// stderr entero.
+        stderr: String,
+        /// Primera linea de error.
+        primera: String,
+    },
 }
 
 /// Trae solo la rama de estado (`fetch` de `refs/heads/taskcodetwo/tareas` a
@@ -333,6 +384,54 @@ mod tests {
             .join(format!("frescura-{nombre}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
+    }
+
+    /// 4D-10 (TASK-154): un solo reparto de la `Traida` para las escrituras.
+    #[test]
+    fn repartir_resuelve_reescrita_bloqueada_y_local_y_deja_el_resto() {
+        let fallo = |f: FalloRemoto| Traida::Fallo {
+            fallo: f,
+            stderr: "fatal: x\nmas".to_owned(),
+            primera: "fatal: x".to_owned(),
+        };
+        let motivo = |t: Traida| {
+            t.repartir("op").err().map(|i| {
+                let m = i.valor("motivo").map(str::to_owned);
+                (i.comando, i.resultado, m)
+            })
+        };
+        let error = |m: &str| Some(("op".to_owned(), Resultado::Error, Some(m.to_owned())));
+        assert_eq!(Traida::Hecha.repartir("op"), Ok(Repartida::Hecha));
+        assert_eq!(Traida::SinRama.repartir("op"), Ok(Repartida::SinRama));
+        let detalle = "d".to_owned();
+        assert_eq!(
+            motivo(Traida::Reescrita {
+                detalle: detalle.clone()
+            }),
+            error("rama-reescrita")
+        );
+        assert_eq!(
+            motivo(Traida::Bloqueada { detalle }),
+            error(FalloRemoto::Local.motivo())
+        );
+        assert_eq!(
+            motivo(fallo(FalloRemoto::Local)),
+            error(FalloRemoto::Local.motivo())
+        );
+        assert_eq!(
+            fallo(FalloRemoto::SinRed).repartir("op"),
+            Ok(Repartida::SinRed {
+                primera: "fatal: x".to_owned()
+            })
+        );
+        assert_eq!(
+            fallo(FalloRemoto::Credenciales).repartir("op"),
+            Ok(Repartida::Denegada {
+                fallo: FalloRemoto::Credenciales,
+                stderr: "fatal: x\nmas".to_owned(),
+                primera: "fatal: x".to_owned(),
+            })
+        );
     }
 
     #[test]

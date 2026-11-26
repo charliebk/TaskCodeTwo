@@ -979,3 +979,7 @@ y de `plataforma/entorno_git.rs`):
 `entorno-push` del adaptador de producción, comprueban que el PR/MR lo abre
 el agente contra `develop` con el título y el cuerpo, que repetir converge y
 que `revision-ia` sale `pendiente`; cierran el PR/MR y borran la rama.
+
+## Adenda (TASK-154, 2026-11-26)
+
+`Git::con_entorno_extra` y `Git::con_entorno` hacian lo mismo y se unificaron en `Git::con_entorno`, que acumula las variables a las del puerto sin quitarlas. Las menciones de arriba a `con_entorno_extra` se leen como `con_entorno`.

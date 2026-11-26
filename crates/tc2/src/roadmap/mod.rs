@@ -295,14 +295,9 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, catalogo: Catalogo<'_>
     s
 }
 
-fn renombrado(mut i: Informe) -> Informe {
-    NOMBRE.clone_into(&mut i.comando);
-    i
-}
-
 /// La situacion del estado recien traido (F3-5b), su commit y su frescura.
 fn situacion_en(g: &Git, dir: &Path, ahora: u64) -> Result<(Situacion, String, Frescura), Informe> {
-    let (vista, frescura) = estado::leer_fresco(g, dir, ahora).map_err(renombrado)?;
+    let (vista, frescura) = estado::leer_fresco(g, dir, ahora).map_err(|i| i.renombrado(NOMBRE))?;
     let commit = vista.commit().map(corto).unwrap_or_default();
     let s = situacion::calcular(&vista).map_err(|f| f.informe(NOMBRE))?;
     Ok((s, commit, frescura))
@@ -384,7 +379,7 @@ fn comparar(g: &Git, dir: &Path, ahora: u64) -> (Informe, Option<Frescura>) {
 
 /// `tareas/` montada (la carpeta del worktree de la rama de estado).
 fn carpeta_montada(g: &Git, dir: &Path) -> Result<Option<PathBuf>, Informe> {
-    let principal = localizar_principal(g, dir).map_err(renombrado)?;
+    let principal = localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
     Ok(worktrees(g, &principal, NOMBRE)?
         .into_iter()
         .find(|w| w.rama.as_deref() == Some(RAMA) && w.ruta.exists())
@@ -493,15 +488,15 @@ fn restaurar_indice(g: &Git, carpeta: &Path, p: &Preparado) -> Result<(), Inform
 pub fn escribir_en(g: &Git, dir: &Path, catalogo: Catalogo<'_>) -> Informe {
     let carpeta = match carpeta_montada(g, dir) {
         Ok(c) => c,
-        Err(i) => return renombrado(i),
+        Err(i) => return i.renombrado(NOMBRE),
     };
     let lectura = match carpeta.as_deref().map(|c| editado_en(g, c)).transpose() {
         Ok(l) => l.unwrap_or(Lectura::Limpia),
-        Err(i) => return renombrado(i),
+        Err(i) => return i.renombrado(NOMBRE),
     };
     let remoto = match crate::git::estado::hay_remoto(g, dir, NOMBRE) {
         Ok(r) => r,
-        Err(i) => return renombrado(i),
+        Err(i) => return i.renombrado(NOMBRE),
     };
     let (personas, mut avisos) = personas_con_avisos(g, dir);
     let mut preparado = None;
@@ -511,7 +506,7 @@ pub fn escribir_en(g: &Git, dir: &Path, catalogo: Catalogo<'_>) -> Informe {
             if !remoto {
                 match preparar(g, c) {
                     Ok(p) => preparado = Some(p),
-                    Err(i) => return renombrado(i),
+                    Err(i) => return i.renombrado(NOMBRE),
                 }
             }
             editada = true;
@@ -525,12 +520,12 @@ pub fn escribir_en(g: &Git, dir: &Path, catalogo: Catalogo<'_>) -> Informe {
     };
     let generar = generador(&personas);
     let c = estado::Contexto::nuevo(g, dir, catalogo, Some(&generar));
-    let mut i = renombrado(estado::transaccion(&c, &op));
+    let mut i = estado::transaccion(&c, &op).renombrado(NOMBRE);
     if let (Some(p), Some(carpeta)) = (&preparado, carpeta.as_deref())
         && i.resultado != Resultado::Ok
         && let Err(e) = restaurar_indice(g, carpeta, p)
     {
-        return renombrado(e);
+        return e.renombrado(NOMBRE);
     }
     if editada
         && i.resultado == Resultado::Ok

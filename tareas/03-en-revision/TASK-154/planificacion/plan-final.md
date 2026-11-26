@@ -1,7 +1,7 @@
 # Plan — TASK-154: Regla 4D: Capa de ordenes de git y estado
 
-(Esta tarea no lanza brainstorm: su complejidad resuelve cero roles.
-El plan se redacta directamente a partir del enunciado.)
+(La tarea resolvio un rol, brainstorm-arquitectura; ver la adenda al final.
+El plan se redacto antes de lanzarlo y la adenda incorpora su salida.)
 
 ## Enfoque propuesto
 
@@ -50,3 +50,19 @@ Respuestas de la persona (Carlos, consigna del 2026-11-26: «continua con las si
 
 1. `Informe::con_comando` en `contrato.rs` en vez de dejar `renombrar` en `git::rama`: sí (opción recomendada).
 2. No se trocea pese a tocar muchos ficheros: sí. Los cambios son mecánicos y la ola ya viene dimensionada.
+
+## Adenda: salida del rol brainstorm-arquitectura (incorporada antes de implementar)
+
+`taskctl plan` pidió un rol (brainstorm-arquitectura) y el plan de arriba se aprobó sin lanzarlo: es una divergencia del proceso, y queda anotada en el Resultado. El rol se lanzó después de `start` y antes de implementar. Sus discrepancias se adoptan y **mandan sobre el texto de arriba**:
+
+- **4D-09:** se crea `Fallo::sobre(self, base: Informe) -> Informe`, que fija el resultado y añade `motivo=` y el diagnóstico encima de las claves de `base`. `informe(c)` pasa a ser `self.sobre(Informe::nuevo(c, ..))`. En `aplicar_en`, la rama `Rechazada` usa `sobre(informe(Rechazada, op))`, que conserva `operacion=`, y la rama `Error` usa `f.informe(OP)`, sin `operacion=` y sin pasar a `Ok`. No se añade un parámetro de «claves previas».
+- **4D-11:** en lugar de `From<Output>` (sería una conversión pública más en `SalidaGit`), se crean una función privada `salida(io::Result<Output>) -> Result<SalidaGit, ErrorGit>`, que también hace el `map_err` a `Lanzar` de los cuatro sitios, y `stderr_de(&[u8])`, que comparte `SalidaCruda`.
+- **4D-12:**
+  - El método se llama `Informe::renombrado(self, op)`, no `con_comando` (los `con*` añaden claves), y sigue usando `clone_into`.
+  - La búsqueda correcta es `clone_into(&mut i.comando` más los 11 `renombrar(i, ..)`; las demás coincidencias de `clone_into(&mut` (`t.estado`, `t.tipo`...) quedan fuera.
+  - Se borran los ayudantes locales `renombrado` de `transaccion.rs:212`, `montaje.rs:63` y `roadmap/mod.rs:298`, `de_estimar` de `estimacion/mod.rs:212`, el cierre `renombrar` de `tablero.rs:428` y `git::rama::renombrar`.
+  - `como_orden` usa el método y se queda.
+- **4D-13:** al revés que arriba: se queda `con_entorno`, que tiene unas 27 llamadas, y se borra `con_entorno_extra`, que tiene 5.
+- **4D-10:** se confirma el enfoque de arriba (enum reducido `Hecha`, `SinRama`, `SinRed{primera}`, `Denegada{fallo, stderr, primera}`, con `op` como parámetro). Queda descartado un `Traida::exigir` que devuelva el mismo enum, porque obligaría a poner `unreachable!()`.
+- **Orden de commits:** 4D-14 y 4D-13, 4D-11, 4D-12, 4D-10 y, al final, 4D-09, que es el único que puede cambiar una línea de contrato.
+- **Lo que este rol no cubrió:** testing, riesgos y dominio. Lo contienen la suite completa con los tests de contrato que comparan líneas exactas y la revisión por pares.

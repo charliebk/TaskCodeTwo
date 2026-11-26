@@ -293,24 +293,18 @@ impl Git {
         }
     }
 
-    /// Anade variables de entorno a cada llamada (los tests aislan asi la
-    /// configuracion del usuario sin tocar el entorno del proceso). Igual
-    /// que [`Git::con_entorno_extra`]: acumula, no sustituye, asi que el
-    /// orden de las dos no importa.
+    /// Anade variables de entorno a cada llamada, a las que ya tenga el
+    /// puerto, sin quitarlas (acumula, no sustituye, asi que el orden de
+    /// varias llamadas no importa): los tests aislan asi la configuracion
+    /// del usuario sin tocar el entorno del proceso, y el entorno del agente
+    /// de F6-1 (`plataforma::entorno_git`: cabecera de autenticacion por
+    /// `GIT_CONFIG_*` y autor) nunca pasa por la linea de ordenes ni por el
+    /// registro. Las entradas `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_<n>` y
+    /// `GIT_CONFIG_VALUE_<n>` se acumulan: cada lote se numera a
+    /// continuacion de los anteriores y de las que ya traiga el proceso, sin
+    /// pisar ninguna.
     #[must_use]
-    pub fn con_entorno(self, vars: Vec<(OsString, OsString)>) -> Self {
-        self.con_entorno_extra(vars)
-    }
-
-    /// Anade variables a las que ya tenga el puerto, sin quitarlas: el
-    /// entorno del agente de F6-1 (`plataforma::entorno_git`: cabecera de
-    /// autenticacion por `GIT_CONFIG_*` y autor), que asi nunca pasa por la
-    /// linea de ordenes ni por el registro. Las entradas `GIT_CONFIG_COUNT`,
-    /// `GIT_CONFIG_KEY_<n>` y `GIT_CONFIG_VALUE_<n>` se acumulan: cada lote
-    /// se numera a continuacion de los anteriores y de las que ya traiga el
-    /// proceso, sin pisar ninguna.
-    #[must_use]
-    pub fn con_entorno_extra(mut self, vars: Vec<(OsString, OsString)>) -> Self {
+    pub fn con_entorno(mut self, vars: Vec<(OsString, OsString)>) -> Self {
         let (resto, config) = separar_config(vars);
         self.entorno_extra.extend(resto);
         self.config.extend(config);
@@ -318,7 +312,7 @@ impl Git {
     }
 
     /// Un puerto nuevo con el binario y el entorno de este mas `vars` (como
-    /// [`Git::con_entorno_extra`]) y el registro vacio: el entorno del agente
+    /// [`Git::con_entorno`]) y el registro vacio: el entorno del agente
     /// para una sola peticion (el `push` de `review`, F6-2) sin tocar el
     /// puerto con el que corre la transaccion.
     #[must_use]
@@ -329,7 +323,7 @@ impl Git {
             config: self.config.clone(),
             registro: RefCell::new(Vec::new()),
         }
-        .con_entorno_extra(vars)
+        .con_entorno(vars)
     }
 
     /// Copia del registro: una linea `git <subcomando> <args>` por llamada
@@ -444,15 +438,7 @@ impl Git {
         cmd.stdin(Stdio::inherit())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        let salida = cmd
-            .spawn()
-            .and_then(std::process::Child::wait_with_output)
-            .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaGit {
-            codigo: salida.status.code().unwrap_or(-1),
-            stdout: String::from_utf8_lossy(&salida.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&salida.stderr).into_owned(),
-        })
+        salida(cmd.spawn().and_then(std::process::Child::wait_with_output))
     }
 
     fn lanzar_con_entrada(
@@ -484,8 +470,8 @@ impl Git {
         .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
         Ok(SalidaCruda {
             codigo: salida.status.code().unwrap_or(-1),
+            stderr: texto_de(&salida.stderr),
             stdout: salida.stdout,
-            stderr: String::from_utf8_lossy(&salida.stderr).into_owned(),
         })
     }
 
@@ -503,15 +489,10 @@ impl Git {
             ));
         }
         let r = format!("refs/heads/{}", crate::huella::RAMA_ESTADO);
-        let salida = self
-            .comando(dir, Subcomando::UpdateRef, &["-d", &r, viejo], None)
-            .output()
-            .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaGit {
-            codigo: salida.status.code().unwrap_or(-1),
-            stdout: String::from_utf8_lossy(&salida.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&salida.stderr).into_owned(),
-        })
+        salida(
+            self.comando(dir, Subcomando::UpdateRef, &["-d", &r, viejo], None)
+                .output(),
+        )
     }
 
     /// `git -c ... <sub> <args>` en `dir` con el entorno fijo, y su linea en
@@ -563,16 +544,25 @@ impl Git {
         indice: Option<&Path>,
     ) -> Result<SalidaGit, ErrorGit> {
         comprobar_argumentos(sub, args)?;
-        let salida = self
-            .comando(dir, sub, args, indice)
-            .output()
-            .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaGit {
-            codigo: salida.status.code().unwrap_or(-1),
-            stdout: String::from_utf8_lossy(&salida.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&salida.stderr).into_owned(),
-        })
+        salida(self.comando(dir, sub, args, indice).output())
     }
+}
+
+/// La [`SalidaGit`] de un proceso terminado: codigo (`-1` si lo mato una
+/// senal), stdout y stderr en UTF-8 con perdida. Si no llego a lanzarse,
+/// [`ErrorGit::Lanzar`].
+fn salida(r: std::io::Result<std::process::Output>) -> Result<SalidaGit, ErrorGit> {
+    let s = r.map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
+    Ok(SalidaGit {
+        codigo: s.status.code().unwrap_or(-1),
+        stdout: texto_de(&s.stdout),
+        stderr: texto_de(&s.stderr),
+    })
+}
+
+/// Bytes de una tuberia de git como texto UTF-8 con perdida.
+fn texto_de(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
 }
 
 /// Unica forma de `hash-object` con entrada por stdin: una ruta por linea.
@@ -754,16 +744,45 @@ mod tests {
     /// Puerto con un binario inexistente: si una llamada llegara a lanzarse,
     /// el error seria `Lanzar`, no `Prohibido`.
     fn git_sin_binario() -> Git {
-        Git {
-            binario: OsString::from("no-existe-este-git"),
-            entorno_extra: Vec::new(),
-            config: Vec::new(),
-            registro: RefCell::new(Vec::new()),
-        }
+        Git::con_binario("no-existe-este-git")
     }
 
     fn par(k: &str, v: &str) -> (OsString, OsString) {
         (OsString::from(k), OsString::from(v))
+    }
+
+    /// 4D-11 (TASK-154): una sola conversion de `Output` a `SalidaGit`:
+    /// codigo, stdout y stderr lossy en su campo, `-1` si lo mato una senal
+    /// (solo observable en Unix) y `Lanzar` si no llego a lanzarse.
+    #[test]
+    fn salida_convierte_el_output_y_el_fallo_al_lanzar() -> Result<(), ErrorGit> {
+        #[cfg(unix)]
+        use std::os::unix::process::ExitStatusExt;
+        #[cfg(windows)]
+        use std::os::windows::process::ExitStatusExt;
+        let output = |status| std::process::Output {
+            status,
+            stdout: b"sha\xff".to_vec(),
+            stderr: b"fatal".to_vec(),
+        };
+        // Codigo 3: en Unix el estado crudo lleva el codigo en el segundo byte.
+        #[cfg(unix)]
+        let crudo = 3 << 8;
+        #[cfg(windows)]
+        let crudo = 3;
+        let s = salida(Ok(output(std::process::ExitStatus::from_raw(crudo))))?;
+        assert_eq!(s.codigo, 3);
+        assert_eq!(s.stdout, "sha\u{fffd}");
+        assert_eq!(s.stderr, "fatal");
+        #[cfg(unix)]
+        {
+            // Senal 9: sin codigo de salida.
+            let s = salida(Ok(output(std::process::ExitStatus::from_raw(9))))?;
+            assert_eq!(s.codigo, -1);
+        }
+        let e = salida(Err(std::io::Error::other("sin binario"))).err();
+        assert_eq!(e, Some(ErrorGit::Lanzar("sin binario".into())));
+        Ok(())
     }
 
     /// MEN-4 / MENOR-5 de la ronda 1 de TASK-047: los lotes de
@@ -772,7 +791,7 @@ mod tests {
     #[test]
     fn las_entradas_de_config_se_acumulan_y_se_numeran_tras_las_previas() {
         let g = Git::nuevo()
-            .con_entorno_extra(vec![
+            .con_entorno(vec![
                 par("GIT_CONFIG_COUNT", "1"),
                 par("GIT_CONFIG_KEY_0", "a.b"),
                 par("GIT_CONFIG_VALUE_0", "1"),

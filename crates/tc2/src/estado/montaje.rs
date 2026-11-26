@@ -12,7 +12,7 @@
 use std::path::{Path, PathBuf};
 
 use super::cerrojo::{Cerrojo, ErrorCerrojo};
-use super::frescura::{Marca, Traida, rama_reescrita, traer_estado};
+use super::frescura::{Marca, Repartida, traer_estado};
 use super::lectura::Estado;
 use super::transaccion::{Contexto, Fallo, Operacion, Politica, transaccion};
 use super::{CARPETA, RAMA};
@@ -58,11 +58,6 @@ impl Operacion for Inicializar {
 
 fn ninguna(_: &str) -> Option<Box<dyn Operacion>> {
     None
-}
-
-fn renombrado(mut i: Informe) -> Informe {
-    OP.clone_into(&mut i.comando);
-    i
 }
 
 /// Lo que haria [`montar`] ahora mismo.
@@ -158,7 +153,7 @@ pub fn montar(git: &Git, dir: &Path) -> Informe {
 
 /// Como [`montar`], con otra politica de reintentos para crear la rama.
 pub fn montar_con(git: &Git, dir: &Path, politica: Politica) -> Informe {
-    paso(git, dir, politica, true).unwrap_or_else(renombrado)
+    paso(git, dir, politica, true).unwrap_or_else(|i| i.renombrado(OP))
 }
 
 /// `puede_crear`: si puede crear la rama con una transaccion; tras crearla
@@ -232,23 +227,14 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
         // El mismo `fetch` que la transaccion y la lectura fresca: con
         // exito renueva la marca de la ultima sincronizacion.
         let marca = Marca::en(&comun);
-        match traer_estado(git, &principal, &marca, crate::identidad::ahora())? {
-            Traida::Hecha => {
+        match traer_estado(git, &principal, &marca, crate::identidad::ahora())?.repartir(OP)? {
+            Repartida::Hecha => {
                 exigir(git, &principal, OP, Subcomando::Branch, &[RAMA, &remota])?;
             }
             // Desaparecio del remoto entre la lectura y el fetch.
-            Traida::SinRama => crear = true,
-            Traida::Reescrita { detalle } => return Err(rama_reescrita(OP, &detalle)),
-            Traida::Bloqueada { detalle } => {
-                return Err(crate::git::remoto::error_local(OP, &detalle));
-            }
-            Traida::Fallo { fallo, primera, .. } => match fallo {
-                FalloRemoto::SinRed => return Ok(sin_red(&primera)),
-                FalloRemoto::Local => {
-                    return Err(crate::git::remoto::error_local(OP, &primera));
-                }
-                otro => return Ok(denegada(otro, &primera)),
-            },
+            Repartida::SinRama => crear = true,
+            Repartida::SinRed { primera } => return Ok(sin_red(&primera)),
+            Repartida::Denegada { fallo, primera, .. } => return Ok(denegada(fallo, &primera)),
         }
     }
     if crear {
@@ -265,7 +251,7 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
         c.politica = politica;
         let i = transaccion(&c, &Inicializar);
         if !i.resultado.es_exito() {
-            return Ok(renombrado(i));
+            return Ok(i.renombrado(OP));
         }
         return paso(git, dir, politica, false);
     }

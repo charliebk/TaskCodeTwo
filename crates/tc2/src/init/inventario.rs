@@ -8,7 +8,6 @@ use crate::config::{self, Motivo};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{self, CARPETA, Previsto};
 use crate::git::estado::{dir_comun, hay_remoto, url_origin};
-use crate::git::rama::renombrar;
 use crate::git::{
     FalloRemoto, REMOTO, Subcomando, clasificar_fallo_remoto, commit_de, correr, exigir,
     localizar_principal, worktrees,
@@ -64,7 +63,7 @@ fn denegada(f: FalloRemoto, detalle: &str) -> Informe {
 
 pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Conexion), Informe> {
     let g = c.git;
-    let principal = localizar_principal(g, c.dir).map_err(|i| renombrar(i, NOMBRE))?;
+    let principal = localizar_principal(g, c.dir).map_err(|i| i.renombrado(NOMBRE))?;
     let mut v = Vec::new();
 
     // Configuracion: la 0.16 o una que no vale no se pisan (C4).
@@ -128,7 +127,7 @@ pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Cone
     });
 
     // La rama de estado y el remoto: lo que se lee aqui decide si hay red.
-    let previsto = estado::previsto(g, &principal).map_err(|i| renombrar(i, NOMBRE))?;
+    let previsto = estado::previsto(g, &principal).map_err(|i| i.renombrado(NOMBRE))?;
     match &previsto {
         Previsto::SinRed(d) => return Err(sinred(d)),
         Previsto::Denegada(f, d) => return Err(denegada(*f, d)),

@@ -13,7 +13,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use super::cerrojo::{Cerrojo, ErrorCerrojo};
-use super::frescura::{Marca, Traida, rama_reescrita, traer_estado};
+use super::frescura::{Marca, Repartida, traer_estado};
 use super::lectura::{Estado, Vista};
 use super::pendientes::{self, ANOTACION, Destino};
 use super::{CARPETA, OP, RAMA};
@@ -23,8 +23,8 @@ use crate::git::estado::{
 };
 use crate::git::remoto::publicar;
 use crate::git::{
-    Cambio, FalloRemoto, Git, REMOTO, Subcomando, commit_de, correr, es_ancestro, exigir,
-    localizar_principal, worktrees,
+    Cambio, Git, REMOTO, Subcomando, commit_de, correr, es_ancestro, exigir, localizar_principal,
+    worktrees,
 };
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::estado as txt;
@@ -57,14 +57,28 @@ impl Fallo {
     /// diagnostico, o `error` con el diagnostico. Cada orden anade sus claves
     /// encima.
     pub fn informe(self, comando: &str) -> Informe {
+        self.sobre(Informe::nuevo(comando, Resultado::Error))
+    }
+
+    /// Como [`Fallo::informe`], encima de `base`: fija el resultado y anade
+    /// `motivo=` (si es un rechazo) y el diagnostico tras las claves que ya
+    /// tenga (el `operacion=` de la transaccion, 4D-09).
+    pub fn sobre(self, base: Informe) -> Informe {
         match self {
             Self::Rechazada {
                 motivo,
                 diagnostico,
-            } => Informe::nuevo(comando, Resultado::Rechazada)
-                .con("motivo", motivo)
-                .diagnostico(diagnostico),
-            Self::Error(d) => Informe::nuevo(comando, Resultado::Error).diagnostico(d),
+            } => Informe {
+                resultado: Resultado::Rechazada,
+                ..base
+            }
+            .con("motivo", motivo)
+            .diagnostico(diagnostico),
+            Self::Error(d) => Informe {
+                resultado: Resultado::Error,
+                ..base
+            }
+            .diagnostico(d),
         }
     }
 }
@@ -193,8 +207,8 @@ fn informe(r: Resultado, op: &dyn Operacion) -> Informe {
 /// `approve --hito`) y sin la clave `operacion` ni el `id=` de la
 /// transaccion. Un `sinred` sin `pendiente` dice `pendiente=no`: las ordenes
 /// que lo usan exigen red, o el `sinred` viene de su `fetch` previo.
-pub fn como_orden(mut i: Informe, nombre: &str, clave: &str, valor: &str) -> Informe {
-    nombre.clone_into(&mut i.comando);
+pub fn como_orden(i: Informe, nombre: &str, clave: &str, valor: &str) -> Informe {
+    let mut i = i.renombrado(nombre);
     i.claves
         .retain(|(k, _)| k != "operacion" && k != "id" && k != clave);
     i.claves
@@ -209,11 +223,6 @@ fn error(diagnostico: impl Into<Mensaje>) -> Informe {
     Informe::nuevo(OP, Resultado::Error).diagnostico(diagnostico)
 }
 
-fn renombrado(mut i: Informe) -> Informe {
-    OP.clone_into(&mut i.comando);
-    i
-}
-
 /// Ejecuta `op` sobre la rama de estado con el protocolo de F1-2.
 ///
 /// Resultados: `ok` (publicada; con `tareas=` dice si la carpeta montada se
@@ -221,7 +230,7 @@ fn renombrado(mut i: Informe) -> Informe {
 /// `sinred` (4, `pendiente=si|no`), `agotada` (5, nada escrito), `denegada`
 /// (8, credenciales, hook o regla del remoto) o `error`.
 pub fn transaccion(c: &Contexto<'_>, op: &dyn Operacion) -> Informe {
-    ejecutar(c, op).unwrap_or_else(renombrado)
+    ejecutar(c, op).unwrap_or_else(|i| i.renombrado(OP))
 }
 
 fn ejecutar(c: &Contexto<'_>, op: &dyn Operacion) -> Result<Informe, Informe> {
@@ -320,33 +329,22 @@ fn intento(
     let base = if remoto {
         // El mismo `fetch` que la lectura fresca (F3-5b): con exito, renueva
         // la marca de la ultima sincronizacion.
-        match traer_estado(git, principal, marca, crate::identidad::ahora())? {
-            Traida::Hecha => commit_de(git, principal, OP, &rama_remota())?,
+        // La rama reescrita y la ref bloqueada no son falta de red (revision
+        // 1 de TASK-079, H1): no se guardan como pendiente. La rama reescrita
+        // no la arregla reintentar; la ref bloqueada es un fallo de este
+        // clon, como `FalloRemoto::Local`.
+        match traer_estado(git, principal, marca, crate::identidad::ahora())?.repartir(OP)? {
+            Repartida::Hecha => commit_de(git, principal, OP, &rama_remota())?,
             // El remoto aun no tiene la rama. Si existe la local (un repo
             // que se monto sin remoto y al que luego se anadio `origin`),
             // se parte de ella para publicar su historia, no de cero.
-            Traida::SinRama => commit_de(git, principal, OP, &rama_local())?,
-            // Ni una ni otra es falta de red (revision 1 de TASK-079, H1):
-            // no se guarda como pendiente. La rama reescrita no la arregla
-            // reintentar; la ref bloqueada es un fallo de este clon, como
-            // `FalloRemoto::Local`.
-            Traida::Reescrita { detalle } => return Err(rama_reescrita(OP, &detalle)),
-            Traida::Bloqueada { detalle } => {
-                return Err(crate::git::remoto::error_local(OP, &detalle));
+            Repartida::SinRama => commit_de(git, principal, OP, &rama_local())?,
+            Repartida::SinRed { primera } => {
+                return sin_red(c, op, anotacion, principal, &primera);
             }
-            Traida::Fallo {
-                fallo,
-                stderr,
-                primera,
-            } => match fallo {
-                FalloRemoto::SinRed => {
-                    return sin_red(c, op, anotacion, principal, &primera);
-                }
-                FalloRemoto::Local => {
-                    return Err(crate::git::remoto::error_local(OP, &primera));
-                }
-                otro => return Ok(Intento::Hecho(denegada(op, otro.motivo(), &stderr))),
-            },
+            Repartida::Denegada { fallo, stderr, .. } => {
+                return Ok(Intento::Hecho(denegada(op, fallo.motivo(), &stderr)));
+            }
         }
     } else {
         commit_de(git, principal, OP, &rama_local())?
@@ -481,15 +479,10 @@ fn aplicar_en(vista: &mut Vista<'_>, op: &dyn Operacion) -> Result<Option<Intent
             vista.superponer(cambios);
             Ok(None)
         }
-        Err(Fallo::Rechazada {
-            motivo,
-            diagnostico,
-        }) => Ok(Some(Intento::Hecho(
-            informe(Resultado::Rechazada, op)
-                .con("motivo", motivo)
-                .diagnostico(diagnostico),
+        Err(f @ Fallo::Rechazada { .. }) => Ok(Some(Intento::Hecho(
+            f.sobre(informe(Resultado::Rechazada, op)),
         ))),
-        Err(Fallo::Error(d)) => Err(error(d)),
+        Err(f) => Err(f.informe(OP)),
     }
 }
 
@@ -737,6 +730,24 @@ mod tests {
         assert_eq!(r.diagnostico, Some(d.clone()));
         let e = Fallo::Error(d.clone()).informe("roadmap");
         assert_eq!(e.linea(), "roadmap error");
+        assert_eq!(e.diagnostico, Some(d));
+    }
+
+    /// 4D-09 (TASK-154): el rechazo de una operacion dentro de la
+    /// transaccion sale encima de su informe: `operacion=` y luego
+    /// `motivo=`, con el diagnostico; el error, sin `motivo=`.
+    #[test]
+    fn fallo_sobre_el_informe_de_la_transaccion() {
+        let d = Mensaje::externo("haz esto");
+        let base = || Informe::nuevo("estado", Resultado::Ok).con("operacion", "anotar");
+        let r = Fallo::rechazada("ya-existe", d.clone()).sobre(base());
+        assert_eq!(
+            r.linea(),
+            "estado rechazada operacion=anotar motivo=ya-existe"
+        );
+        assert_eq!(r.diagnostico, Some(d.clone()));
+        let e = Fallo::Error(d.clone()).sobre(base());
+        assert_eq!(e.linea(), "estado error operacion=anotar");
         assert_eq!(e.diagnostico, Some(d));
     }
 

@@ -425,14 +425,11 @@ struct Leido {
 /// estado (F3-5b), con los avisos de personas. Sin rama de estado,
 /// `rechazada motivo=sin-rama-de-estado`.
 fn tablero_en(g: &Git, dir: &Path, op: &str, con_local: bool) -> Result<Leido, Informe> {
-    let renombrar = |mut i: Informe| {
-        op.clone_into(&mut i.comando);
-        i
-    };
     let ahora = crate::identidad::ahora();
-    let (vista, frescura) = estado::leer_fresco(g, dir, ahora).map_err(renombrar)?;
+    let (vista, frescura) =
+        estado::leer_fresco(g, dir, ahora).map_err(|i: Informe| i.renombrado(op))?;
     let local = if con_local {
-        Some(estado::local_de(g, &vista).map_err(renombrar)?)
+        Some(estado::local_de(g, &vista).map_err(|i: Informe| i.renombrado(op))?)
     } else {
         None
     };
