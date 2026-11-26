@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-158-regla-4d-soporte-de-tests-unitarios
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -36,3 +36,4 @@ un solo Doble de plataforma, carpeta temporal y AHORA/ana en git::prueba o estad
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-26T21:37:41Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-26T21:38:04Z | approve | automatico | persona | 0.19.0 |
