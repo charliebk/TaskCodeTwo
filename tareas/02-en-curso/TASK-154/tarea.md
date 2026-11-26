@@ -78,6 +78,7 @@ Comprobacion final con `git grep` (`clone_into(&mut i.comando`, `renombrar(`, `c
   - `aplicar_en` con `f.informe(OP)` en el rechazo (sin `operacion=`) → rojo `tests/estado_casos.rs::repo_sin_remoto_el_commit_local_es_la_transaccion`
   - `Fallo::sobre` sin fijar `Resultado::Rechazada` → rojo `estado::transaccion::tests::fallo_sobre_el_informe_de_la_transaccion`
   - Helper buscado: `git grep` de `renombrar`, `fn renombrado`, `de_estimar`, `Fallo::informe`, `rama_reescrita`, `error_local`, `Git::con_binario`, `from_utf8_lossy`. Usos buscados: `clone_into(&mut i.comando`, `.comando = `, `renombrar(i`, `con_entorno_extra`, `con_entorno(`, `status.code().unwrap_or(-1)`, `Traida::`. Criterios citados: 4D-09 a 4D-14 de `docs/auditoria-4d-2026-11-25.md`
+- rust-wasm-reviewer — 0cb5f5a
 
 ## Transiciones
 
