@@ -9,7 +9,6 @@ mod comun;
 
 use comun::adaptadores;
 use comun::http_mock::{Mock, Simulada, serie};
-use tc2::contrato::Resultado;
 use tc2::plataforma::http::{Base, Cliente, FalloHttp, Metodo};
 use tc2::plataforma::{GitHub, ModeloPuertas, Personas, Plataforma, Rol, Secreto};
 
@@ -528,10 +527,15 @@ fn errores_dirigidos_a_la_persona() {
         "estado-puertas rechazada motivo=identidad rol=persona"
     );
     assert_eq!(mock.recibidas().len(), 1, "solo GET /user, una vez");
-    let s = gh
-        .estado_puertas(Rol::Revisor, 5, &modelo(&[]))
-        .salida(false);
-    assert_eq!(s.codigo, Resultado::Rechazada.codigo());
+    // 4D-23: con token de revisor lo rechaza el rol (no la falta de token),
+    // sin llamar.
+    let mock = Mock::nuevo();
+    let gh = adaptador(&mock, &[Rol::Revisor]);
+    assert_eq!(
+        gh.estado_puertas(Rol::Revisor, 5, &modelo(&[])).linea(),
+        "estado-puertas rechazada motivo=identidad rol=revisor"
+    );
+    assert!(mock.recibidas().is_empty(), "el revisor no llama");
 }
 
 fn con_personas(mock: &Mock, roles: &[Rol], personas: &[u64]) -> GitHub {

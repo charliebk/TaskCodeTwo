@@ -675,6 +675,15 @@ fn protecciones_de_gitlab() {
         gl.estado_puertas(Rol::Persona, 12, &m).linea(),
         "estado-puertas rechazada motivo=identidad rol=persona"
     );
+    // 4D-23: con token de revisor lo rechaza el rol (no la falta de token),
+    // sin llamar.
+    let mock = Mock::nuevo();
+    let gl = gitlab(&mock, &[Rol::Revisor]);
+    assert_eq!(
+        gl.estado_puertas(Rol::Revisor, 12, &m).linea(),
+        "estado-puertas rechazada motivo=identidad rol=revisor"
+    );
+    assert!(mock.recibidas().is_empty(), "el revisor no llama");
 
     // G01: el nivel de merge es el rol Maintainer, no un usuario concreto.
     assert_eq!(
