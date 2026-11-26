@@ -274,3 +274,24 @@ pub(crate) fn merge_fallido(pr: u64, mut i: Informe) -> Informe {
         .insert(0, ("pr".to_owned(), Valor::Texto(pr.to_string())));
     i
 }
+
+#[cfg(test)]
+mod tests {
+    use super::mismo_head;
+
+    /// TASK-157 (MEN-1 de la revision 1): sin head leido (un MR de GitLab
+    /// sin `sha`) tambien es `head-cambiado`; solo el mismo sha pasa.
+    #[test]
+    fn mismo_head_sin_head_leido_es_head_cambiado() {
+        let sha = "a".repeat(40);
+        assert!(mismo_head(12, Some(&sha), &sha).is_ok());
+        for leido in [None, Some("b".repeat(40))] {
+            let r = mismo_head(12, leido.as_deref(), &sha);
+            let linea = r.err().map(|i| i.linea()).unwrap_or_default();
+            assert_eq!(
+                linea, "merge-pr rechazada pr=12 motivo=head-cambiado",
+                "{leido:?}"
+            );
+        }
+    }
+}
