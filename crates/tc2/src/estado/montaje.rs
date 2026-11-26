@@ -60,11 +60,6 @@ fn ninguna(_: &str) -> Option<Box<dyn Operacion>> {
     None
 }
 
-fn renombrado(mut i: Informe) -> Informe {
-    OP.clone_into(&mut i.comando);
-    i
-}
-
 /// Lo que haria [`montar`] ahora mismo.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Previsto {
@@ -158,7 +153,7 @@ pub fn montar(git: &Git, dir: &Path) -> Informe {
 
 /// Como [`montar`], con otra politica de reintentos para crear la rama.
 pub fn montar_con(git: &Git, dir: &Path, politica: Politica) -> Informe {
-    paso(git, dir, politica, true).unwrap_or_else(renombrado)
+    paso(git, dir, politica, true).unwrap_or_else(|i| i.renombrado(OP))
 }
 
 /// `puede_crear`: si puede crear la rama con una transaccion; tras crearla
@@ -265,7 +260,7 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
         c.politica = politica;
         let i = transaccion(&c, &Inicializar);
         if !i.resultado.es_exito() {
-            return Ok(renombrado(i));
+            return Ok(i.renombrado(OP));
         }
         return paso(git, dir, politica, false);
     }

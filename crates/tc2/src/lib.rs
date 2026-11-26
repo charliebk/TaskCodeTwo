@@ -721,8 +721,8 @@ fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
     // nuevo queda por encima de todas (F2-4b). Sin red no se reserva nada.
     let ocupados = match git::ids_con_rama(&g, &dir, alta::NOMBRE) {
         Ok(o) => o,
-        Err(mut i) => {
-            alta::NOMBRE.clone_into(&mut i.comando);
+        Err(i) => {
+            let mut i = i.renombrado(alta::NOMBRE);
             if i.resultado == Resultado::Sinred {
                 i = i.con("pendiente", "no");
             }
@@ -736,8 +736,7 @@ fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
     let personas = roadmap::personas(&g, &dir);
     let generar = roadmap::generador(&personas);
     let c = estado::Contexto::nuevo(&g, &dir, &catalogo, Some(&generar));
-    let mut i = estado::transaccion(&c, &op);
-    alta::NOMBRE.clone_into(&mut i.comando);
+    let mut i = estado::transaccion(&c, &op).renombrado(alta::NOMBRE);
     alta::referencia_a_uso(&mut i);
     if i.resultado == Resultado::Ok
         && let (Some(id), Some(rama)) = (op.id(), op.rama())

@@ -193,8 +193,8 @@ fn informe(r: Resultado, op: &dyn Operacion) -> Informe {
 /// `approve --hito`) y sin la clave `operacion` ni el `id=` de la
 /// transaccion. Un `sinred` sin `pendiente` dice `pendiente=no`: las ordenes
 /// que lo usan exigen red, o el `sinred` viene de su `fetch` previo.
-pub fn como_orden(mut i: Informe, nombre: &str, clave: &str, valor: &str) -> Informe {
-    nombre.clone_into(&mut i.comando);
+pub fn como_orden(i: Informe, nombre: &str, clave: &str, valor: &str) -> Informe {
+    let mut i = i.renombrado(nombre);
     i.claves
         .retain(|(k, _)| k != "operacion" && k != "id" && k != clave);
     i.claves
@@ -209,11 +209,6 @@ fn error(diagnostico: impl Into<Mensaje>) -> Informe {
     Informe::nuevo(OP, Resultado::Error).diagnostico(diagnostico)
 }
 
-fn renombrado(mut i: Informe) -> Informe {
-    OP.clone_into(&mut i.comando);
-    i
-}
-
 /// Ejecuta `op` sobre la rama de estado con el protocolo de F1-2.
 ///
 /// Resultados: `ok` (publicada; con `tareas=` dice si la carpeta montada se
@@ -221,7 +216,7 @@ fn renombrado(mut i: Informe) -> Informe {
 /// `sinred` (4, `pendiente=si|no`), `agotada` (5, nada escrito), `denegada`
 /// (8, credenciales, hook o regla del remoto) o `error`.
 pub fn transaccion(c: &Contexto<'_>, op: &dyn Operacion) -> Informe {
-    ejecutar(c, op).unwrap_or_else(renombrado)
+    ejecutar(c, op).unwrap_or_else(|i| i.renombrado(OP))
 }
 
 fn ejecutar(c: &Contexto<'_>, op: &dyn Operacion) -> Result<Informe, Informe> {

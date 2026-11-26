@@ -66,10 +66,7 @@ pub fn siguiente_en(g: &Git, dir: &Path) -> Informe {
 fn siguiente(g: &Git, dir: &Path, ahora: u64) -> (Informe, Option<Mensaje>) {
     let (vista, frescura) = match estado::leer_fresco(g, dir, ahora) {
         Ok(v) => v,
-        Err(mut i) => {
-            NOMBRE.clone_into(&mut i.comando);
-            return (i, None);
-        }
+        Err(i) => return (i.renombrado(NOMBRE), None),
     };
     let aviso = frescura.aviso(ahora);
     let commit = vista.commit().map(corto).unwrap_or_default();

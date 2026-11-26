@@ -203,10 +203,7 @@ pub fn orden_approve(args: &[String], e: &Entorno<'_>) -> Informe {
         None => aprobar_en(e, id),
         Some(f) => match leer_fichero(&e.dir.join(f)) {
             Ok(c) => pedir_cambios_en(e, id, &c),
-            Err(mut i) => {
-                aprobar::NOMBRE.clone_into(&mut i.comando);
-                i
-            }
+            Err(i) => i.renombrado(aprobar::NOMBRE),
         },
     }
 }

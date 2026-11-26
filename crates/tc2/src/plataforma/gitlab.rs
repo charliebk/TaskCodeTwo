@@ -1124,10 +1124,7 @@ impl GitLab {
         let ajustes_bien = proyecto.merge_method.as_deref() == Some("merge")
             && proyecto.only_allow_merge_if_pipeline_succeeds == Some(true);
         let premium = matches!(
-            self.leer_plan(rol).map_err(|mut i| {
-                op.clone_into(&mut i.comando);
-                i
-            })?,
+            self.leer_plan(rol).map_err(|i| i.renombrado(op))?,
             PlanObservado::GitLab(Some(t)) if t >= TierGitLab::Premium
         );
         let con_aprobacion = premium && {

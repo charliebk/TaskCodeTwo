@@ -234,10 +234,7 @@ impl Conexion {
 
     /// La identidad de persona (`persona`) tiene que estar en la lista.
     pub fn exigir_persona(&self, op: &str, persona: Paso<Usuario>) -> Paso<()> {
-        let u = persona.map_err(|mut i| {
-            op.clone_into(&mut i.comando);
-            i
-        })?;
+        let u = persona.map_err(|i| i.renombrado(op))?;
         if u.es_persona(&self.personas) {
             Ok(())
         } else {

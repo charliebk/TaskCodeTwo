@@ -81,10 +81,9 @@ pub(super) fn tc2() -> Hallazgo {
 /// Fuera de un repo, `doctor rechazada motivo=no-es-repo` con el
 /// diagnostico de la capa git.
 pub(super) fn repo(g: &Git, dir: &Path) -> Result<(), Informe> {
-    localizar_principal(g, dir).map(|_| ()).map_err(|mut i| {
-        NOMBRE.clone_into(&mut i.comando);
-        i
-    })
+    localizar_principal(g, dir)
+        .map(|_| ())
+        .map_err(|i| i.renombrado(NOMBRE))
 }
 
 /// La configuracion de la base (`origin/develop`, F1-10 decision 3).

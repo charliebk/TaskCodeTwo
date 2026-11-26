@@ -298,7 +298,7 @@ impl DestinoWt {
     /// El worktree principal y la carpeta del worktree de la tarea `id`,
     /// con `rama` ya validada.
     fn preparar(git: &Git, dir: &Path, op: &'static str, id: &str, rama: String) -> Paso<Self> {
-        let principal = localizar_principal(git, dir).map_err(|i| renombrar(i, op))?;
+        let principal = localizar_principal(git, dir).map_err(|i| i.renombrado(op))?;
         Ok(Self {
             op,
             rama,
@@ -452,13 +452,6 @@ pub(crate) fn error_de_fichero(ruta: &Path, e: &std::io::Error) -> Mensaje {
     Mensaje::nuevo(&txt::ERROR_DE_FICHERO)
         .con("ruta", ruta.display().to_string())
         .con("error", e.to_string())
-}
-
-/// Un fallo de `localizar-principal` se informa con el nombre de la operacion
-/// que lo pidio.
-pub(crate) fn renombrar(mut i: Informe, op: &str) -> Informe {
-    op.clone_into(&mut i.comando);
-    i
 }
 
 #[cfg(test)]

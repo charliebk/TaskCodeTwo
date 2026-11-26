@@ -318,8 +318,8 @@ fn importar_en(
     // Las ramas `*/task-*` una vez, antes de la transaccion (F2-4b).
     let ocupados = match git::ids_con_rama(g, dir, NOMBRE) {
         Ok(x) => x,
-        Err(mut i) => {
-            NOMBRE.clone_into(&mut i.comando);
+        Err(i) => {
+            let mut i = i.renombrado(NOMBRE);
             if i.resultado == Resultado::Sinred {
                 i = i.con("pendiente", "no");
             }
@@ -336,8 +336,7 @@ fn importar_en(
     let personas = crate::roadmap::personas(g, dir);
     let generar = crate::roadmap::generador(&personas);
     let c = estado::Contexto::nuevo(g, dir, catalogo, Some(&generar));
-    let mut i = estado::transaccion(&c, &op);
-    NOMBRE.clone_into(&mut i.comando);
+    let mut i = estado::transaccion(&c, &op).renombrado(NOMBRE);
     alta::referencia_a_uso(&mut i);
     if i.resultado.es_exito()
         && let Some(p) = op.plan()
@@ -379,10 +378,7 @@ fn simular(g: &git::Git, dir: &Path, op: &Importar, parecidas: &mut Vec<Parecida
         // Sin rama de estado todavia: el estado vacio (el primer ID es el
         // siguiente a las ramas de tarea).
         Err(i) if i.valor("motivo") == Some("sin-rama-de-estado") => estado::Vista::vacia(g, dir),
-        Err(mut i) => {
-            NOMBRE.clone_into(&mut i.comando);
-            return i;
-        }
+        Err(i) => return i.renombrado(NOMBRE),
     };
     match op.aplicar(&vista) {
         Ok(cambios) => {

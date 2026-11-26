@@ -575,10 +575,7 @@ fn paso_seleccion(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
             tarea_de_fichero(&texto).map_err(|x| error(f, x))?
         }
         (None, Some(id)) => {
-            let v = crate::estado::leer(e.git, e.dir).map_err(|mut i| {
-                SELECCION.clone_into(&mut i.comando);
-                i
-            })?;
+            let v = crate::estado::leer(e.git, e.dir).map_err(|i| i.renombrado(SELECCION))?;
             crate::estado::tarea_de(&v, id).map_err(|f| f.informe(SELECCION))?
         }
         (None, None) => return Err(uso_seleccion("sin-tarea")),
