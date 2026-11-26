@@ -40,7 +40,7 @@ pub(crate) mod prueba;
 use std::path::Path;
 
 use crate::contrato::{Informe, Resultado};
-use crate::estado::{self, Operacion, como_orden, con_dueno};
+use crate::estado::{self, Operacion, como_orden, con_arreglo, con_dueno};
 use crate::git::{self, Git};
 use crate::i18n::catalogo::ciclo as txt;
 use crate::i18n::{Mensaje, Texto};
@@ -294,8 +294,7 @@ fn con_rechazo(mut i: Informe, d: &Dejar) -> Informe {
             }
             i = i.con("umbral", d.umbral().to_string());
         }
-        Some("formato-1") => i = i.con("arreglo", "tc2 actualizar"),
-        _ => {}
+        _ => i = con_arreglo(i),
     }
     if matches!(i.valor("motivo"), Some("activa" | "requiere-persona"))
         && let Some(l) = d.dueno()
@@ -600,5 +599,17 @@ formato: 9
             Ok(3)
         );
         Ok(())
+    }
+
+    /// TASK-151 (4D-02): el rechazo `formato-1` de `liberar` lleva el
+    /// arreglo comun ([`con_arreglo`]).
+    #[test]
+    fn liberar_una_tarea_de_la_016_dice_el_arreglo() {
+        let op = Liberar::nueva("TASK-001", &persona(1001, "ana"), 0, None, 3);
+        let r = Informe::nuevo(LIBERAR, Resultado::Rechazada).con("motivo", "formato-1");
+        assert_eq!(
+            con_rechazo(r, op.dejar()).linea(),
+            "liberar rechazada motivo=formato-1 arreglo=tc2%20actualizar"
+        );
     }
 }
