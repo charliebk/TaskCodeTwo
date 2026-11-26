@@ -57,14 +57,28 @@ impl Fallo {
     /// diagnostico, o `error` con el diagnostico. Cada orden anade sus claves
     /// encima.
     pub fn informe(self, comando: &str) -> Informe {
+        self.sobre(Informe::nuevo(comando, Resultado::Error))
+    }
+
+    /// Como [`Fallo::informe`], encima de `base`: fija el resultado y anade
+    /// `motivo=` (si es un rechazo) y el diagnostico tras las claves que ya
+    /// tenga (el `operacion=` de la transaccion, 4D-09).
+    pub fn sobre(self, base: Informe) -> Informe {
         match self {
             Self::Rechazada {
                 motivo,
                 diagnostico,
-            } => Informe::nuevo(comando, Resultado::Rechazada)
-                .con("motivo", motivo)
-                .diagnostico(diagnostico),
-            Self::Error(d) => Informe::nuevo(comando, Resultado::Error).diagnostico(d),
+            } => Informe {
+                resultado: Resultado::Rechazada,
+                ..base
+            }
+            .con("motivo", motivo)
+            .diagnostico(diagnostico),
+            Self::Error(d) => Informe {
+                resultado: Resultado::Error,
+                ..base
+            }
+            .diagnostico(d),
         }
     }
 }
@@ -465,15 +479,10 @@ fn aplicar_en(vista: &mut Vista<'_>, op: &dyn Operacion) -> Result<Option<Intent
             vista.superponer(cambios);
             Ok(None)
         }
-        Err(Fallo::Rechazada {
-            motivo,
-            diagnostico,
-        }) => Ok(Some(Intento::Hecho(
-            informe(Resultado::Rechazada, op)
-                .con("motivo", motivo)
-                .diagnostico(diagnostico),
+        Err(f @ Fallo::Rechazada { .. }) => Ok(Some(Intento::Hecho(
+            f.sobre(informe(Resultado::Rechazada, op)),
         ))),
-        Err(Fallo::Error(d)) => Err(error(d)),
+        Err(f) => Err(f.informe(OP)),
     }
 }
 
@@ -721,6 +730,24 @@ mod tests {
         assert_eq!(r.diagnostico, Some(d.clone()));
         let e = Fallo::Error(d.clone()).informe("roadmap");
         assert_eq!(e.linea(), "roadmap error");
+        assert_eq!(e.diagnostico, Some(d));
+    }
+
+    /// 4D-09 (TASK-154): el rechazo de una operacion dentro de la
+    /// transaccion sale encima de su informe: `operacion=` y luego
+    /// `motivo=`, con el diagnostico; el error, sin `motivo=`.
+    #[test]
+    fn fallo_sobre_el_informe_de_la_transaccion() {
+        let d = Mensaje::externo("haz esto");
+        let base = || Informe::nuevo("estado", Resultado::Ok).con("operacion", "anotar");
+        let r = Fallo::rechazada("ya-existe", d.clone()).sobre(base());
+        assert_eq!(
+            r.linea(),
+            "estado rechazada operacion=anotar motivo=ya-existe"
+        );
+        assert_eq!(r.diagnostico, Some(d.clone()));
+        let e = Fallo::Error(d.clone()).sobre(base());
+        assert_eq!(e.linea(), "estado error operacion=anotar");
         assert_eq!(e.diagnostico, Some(d));
     }
 
