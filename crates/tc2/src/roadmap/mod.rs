@@ -105,7 +105,10 @@ pub fn generador(personas: &Personas) -> impl Fn(&dyn Estado) -> Result<String, 
 
 /// `op` por el punto unico de escritura con el `ROADMAP.md` regenerado en
 /// el mismo commit (4D-19): las personas de la base y su [`generador`]. Lo
-/// usan todas las ordenes que escriben la rama de estado.
+/// usan las ordenes del ciclo (`ciclo`, `plan`, `toma`), `new`, `import`,
+/// `review` y `roadmap --escribir`; `estimacion::rellenar` escribe la rama
+/// de estado sin el: el `ROADMAP.md` no muestra estimaciones y no queda
+/// desfasado.
 pub fn transaccion_con_roadmap(
     g: &Git,
     dir: &Path,
