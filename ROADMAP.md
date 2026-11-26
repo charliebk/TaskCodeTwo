@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-039 (en diseño), TASK-154 (en diseño)
+- **En marcha:** TASK-039 (en diseño)
 - **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-155, TASK-156, TASK-157, TASK-158, TASK-159, TASK-160, TASK-161, TASK-162, TASK-163, TASK-164, TASK-165, TASK-166, TASK-167, TASK-168, TASK-169
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -223,7 +223,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-27 de 52 terminadas.
+28 de 52 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -263,19 +263,19 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-151 | Regla 4D: Identidad de tarea y arreglo de formato-1 | — | — | ✅ terminada |
 | — | TASK-152 | Regla 4D: Saneado de texto y escape de ordenes | — | — | ✅ terminada |
 | — | TASK-153 | Regla 4D: SHA y primera linea de stderr | — | — | ✅ terminada |
-| 48 | TASK-154 | Regla 4D: Capa de ordenes de git y estado | — | — | ▶ en diseño |
-| 49 | TASK-155 | Regla 4D: Preambulo de ordenes con dueno | — | — | lista para empezar |
-| 50 | TASK-156 | Regla 4D: Alta, importar y regeneracion del ROADMAP | — | — | lista para empezar |
-| 51 | TASK-157 | Regla 4D: Adaptadores de plataforma | — | — | lista para empezar |
-| 52 | TASK-158 | Regla 4D: Soporte de tests unitarios | — | — | lista para empezar |
-| 53 | TASK-159 | Regla 4D: tests/comun, entornos y git | — | — | lista para empezar |
-| 54 | TASK-160 | Regla 4D: tests/comun, lanzadores y fotos | — | — | lista para empezar |
-| 55 | TASK-161 | Regla 4D: Fecha, lectura y proceso | — | — | lista para empezar |
-| 56 | TASK-162 | Regla 4D: Tablas Markdown, eventos y estados | — | — | lista para empezar |
-| 57 | TASK-163 | Regla 4D: Listas repetidas en verificacion, revision e i18n | — | — | lista para empezar |
-| 58 | TASK-164 | Regla 4D: Seleccion | — | — | lista para empezar |
-| 59 | TASK-165 | Regla 4D: init, desinstalar y doctor | — | — | lista para empezar |
-| 60 | TASK-166 | Regla 4D: Tests que no prueban | — | — | lista para empezar |
-| 61 | TASK-167 | Regla 4D: Scripts, workflows y xtask | — | — | lista para empezar |
-| 62 | TASK-168 | Regla 4D: Menores de codigo | — | — | lista para empezar |
-| 63 | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | lista para empezar |
+| — | TASK-154 | Regla 4D: Capa de ordenes de git y estado | — | — | ✅ terminada |
+| 48 | TASK-155 | Regla 4D: Preambulo de ordenes con dueno | — | — | lista para empezar |
+| 49 | TASK-156 | Regla 4D: Alta, importar y regeneracion del ROADMAP | — | — | lista para empezar |
+| 50 | TASK-157 | Regla 4D: Adaptadores de plataforma | — | — | lista para empezar |
+| 51 | TASK-158 | Regla 4D: Soporte de tests unitarios | — | — | lista para empezar |
+| 52 | TASK-159 | Regla 4D: tests/comun, entornos y git | — | — | lista para empezar |
+| 53 | TASK-160 | Regla 4D: tests/comun, lanzadores y fotos | — | — | lista para empezar |
+| 54 | TASK-161 | Regla 4D: Fecha, lectura y proceso | — | — | lista para empezar |
+| 55 | TASK-162 | Regla 4D: Tablas Markdown, eventos y estados | — | — | lista para empezar |
+| 56 | TASK-163 | Regla 4D: Listas repetidas en verificacion, revision e i18n | — | — | lista para empezar |
+| 57 | TASK-164 | Regla 4D: Seleccion | — | — | lista para empezar |
+| 58 | TASK-165 | Regla 4D: init, desinstalar y doctor | — | — | lista para empezar |
+| 59 | TASK-166 | Regla 4D: Tests que no prueban | — | — | lista para empezar |
+| 60 | TASK-167 | Regla 4D: Scripts, workflows y xtask | — | — | lista para empezar |
+| 61 | TASK-168 | Regla 4D: Menores de codigo | — | — | lista para empezar |
+| 62 | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | lista para empezar |
