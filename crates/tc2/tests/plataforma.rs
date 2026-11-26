@@ -796,6 +796,15 @@ fn protecciones_y_bordes() {
         "leer-puertas rechazada motivo=identidad rol=revisor"
     );
     assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
+    // 4D-22: leer-plan, igual.
+    let i = gh
+        .leer_plan(Rol::Revisor)
+        .expect_err("el revisor no lee el plan");
+    assert_eq!(
+        i.linea(),
+        "leer-plan rechazada motivo=identidad rol=revisor"
+    );
+    assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
 
     // Limite primario (con reinicio) y secundario (sin cabeceras).
     let reinicio = std::time::SystemTime::now()

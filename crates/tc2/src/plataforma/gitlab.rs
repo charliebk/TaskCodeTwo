@@ -12,14 +12,14 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::conexion::{Conexion, rama_valida, rol_no_valido, uso};
+use super::conexion::{Conexion, rama_valida, uso};
 use super::credenciales::{Credenciales, Rol};
 use super::errores;
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
     self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, LEER_PERMISOS_CI, LEER_PLAN,
-    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_merge, head_cambiado, merge_fallido,
-    segun_estado,
+    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_estado, entrada_merge, head_cambiado,
+    merge_fallido, segun_estado, sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Objetivo, Origenes, Puerta};
 use super::{
@@ -594,12 +594,7 @@ impl Plataforma for GitLab {
 
     fn estado_puertas(&self, rol: Rol, pr: u64, modelo: &ModeloPuertas) -> Informe {
         let op = puertas::ESTADO_PUERTAS;
-        if rol == Rol::Revisor {
-            return rol_no_valido(op, rol);
-        }
-        if rol == Rol::Persona
-            && let Err(i) = self.exigir_persona(op)
-        {
+        if let Err(i) = entrada_estado(rol, || self.exigir_persona(op)) {
             return i;
         }
         let m: MrPuertasApi = match self.con.leer(
@@ -926,9 +921,7 @@ impl Plataforma for GitLab {
     }
 
     fn leer_plan(&self, rol: Rol) -> Paso<PlanObservado> {
-        if rol == Rol::Revisor {
-            return Err(rol_no_valido(LEER_PLAN, rol));
-        }
+        sin_revisor(LEER_PLAN, rol)?;
         let p: ProyectoApi = self.con.leer(
             LEER_PLAN,
             rol,

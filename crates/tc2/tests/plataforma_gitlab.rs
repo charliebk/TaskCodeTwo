@@ -843,6 +843,15 @@ fn protecciones_de_gitlab() {
         "leer-puertas rechazada motivo=identidad rol=revisor"
     );
     assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
+    // 4D-22: leer-plan, igual.
+    let i = gl
+        .leer_plan(Rol::Revisor)
+        .expect_err("el revisor no lee el plan");
+    assert_eq!(
+        i.linea(),
+        "leer-plan rechazada motivo=identidad rol=revisor"
+    );
+    assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
 
     // leer-permisos-ci e identidad: persona de la lista, bot como Bot.
     let mock = Mock::nuevo();

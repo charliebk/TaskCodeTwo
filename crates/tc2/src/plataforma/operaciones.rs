@@ -118,6 +118,25 @@ pub(crate) fn entrada_merge(sha: &str, exigir_persona: impl FnOnce() -> Paso<()>
     exigir_persona()
 }
 
+/// Las lecturas que el revisor no hace (F1-6 decision 1): `rechazada
+/// motivo=identidad rol=revisor` sin llamar a la plataforma.
+pub(crate) fn sin_revisor(op: &str, rol: Rol) -> Paso<()> {
+    if rol == Rol::Revisor {
+        return Err(rol_no_valido(op, rol));
+    }
+    Ok(())
+}
+
+/// Entrada de `estado-puertas`: el revisor no la lee y la persona tiene
+/// que estar en la lista.
+pub(crate) fn entrada_estado(rol: Rol, exigir_persona: impl FnOnce() -> Paso<()>) -> Paso<()> {
+    sin_revisor(puertas::ESTADO_PUERTAS, rol)?;
+    if rol == Rol::Persona {
+        exigir_persona()?;
+    }
+    Ok(())
+}
+
 /// `merge-pr` rechazado porque el head no es el evaluado.
 pub(crate) fn head_cambiado(pr: u64) -> Informe {
     Informe::nuevo(MERGE_PR, Resultado::Rechazada)
@@ -170,9 +189,7 @@ pub(crate) fn prs_abiertos(
     leer: impl FnOnce() -> Paso<Vec<PrLeido>>,
     invalida: impl Fn() -> Informe,
 ) -> Paso<Vec<PrAbierto>> {
-    if rol == Rol::Revisor {
-        return Err(rol_no_valido(PRS_ABIERTOS, rol));
-    }
+    sin_revisor(PRS_ABIERTOS, rol)?;
     let mut v = Vec::new();
     for p in leer()? {
         if !p.propio || !rama_valida(&p.rama) {
@@ -243,10 +260,7 @@ fn validar_puertas(rol: Rol, rama: &str) -> Paso<()> {
     if !rama_valida(rama) {
         return Err(uso(LEER_PUERTAS, "rama-invalida", &t::RAMA_NO_VALIDA));
     }
-    if rol == Rol::Revisor {
-        return Err(rol_no_valido(LEER_PUERTAS, rol));
-    }
-    Ok(())
+    sin_revisor(LEER_PUERTAS, rol)
 }
 
 /// Un fallo de la escritura del merge, con `pr=` delante.
