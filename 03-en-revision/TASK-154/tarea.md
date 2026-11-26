@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 263817
 tokens_implementacion: 25000270
-tokens_revision: null
+tokens_revision: 5968362
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -79,6 +79,8 @@ Comprobacion final con `git grep` (`clone_into(&mut i.comando`, `renombrar(`, `c
   - `Fallo::sobre` sin fijar `Resultado::Rechazada` → rojo `estado::transaccion::tests::fallo_sobre_el_informe_de_la_transaccion`
   - Helper buscado: `git grep` de `renombrar`, `fn renombrado`, `de_estimar`, `Fallo::informe`, `rama_reescrita`, `error_local`, `Git::con_binario`, `from_utf8_lossy`. Usos buscados: `clone_into(&mut i.comando`, `.comando = `, `renombrar(i`, `con_entorno_extra`, `con_entorno(`, `status.code().unwrap_or(-1)`, `Traida::`. Criterios citados: 4D-09 a 4D-14 de `docs/auditoria-4d-2026-11-25.md`
 - rust-wasm-reviewer — 0cb5f5a
+- rust-wasm-reviewer — a9214c3
+- 4D ronda 2 — a9214c3: usos buscados (`.comando = `, `clone_into(&mut i.comando`, `con_entorno_extra` en codigo y docs), 0 tests mutados (sustitucion mecanica sin salida nueva; la cubren tests/verificar y confianza)
 
 ## Transiciones
 
@@ -88,6 +90,7 @@ Comprobacion final con `git grep` (`clone_into(&mut i.comando`, `renombrar(`, `c
 | 2026-11-26T07:44:35Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T07:44:38Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T09:03:05Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T09:58:50Z | review | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -96,3 +99,4 @@ Comprobacion final con `git grep` (`clone_into(&mut i.comando`, `renombrar(`, `c
 | 2026-11-26T07:54:18Z | diseno | agente:a040a7fed5e710b1a | 16 | 50404 | 202111 | 11286 | 21 | 263817 | - | - |
 | 2026-11-26T09:03:05Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 32 | 17924 | 6906833 | 8175 | 0 | 6932964 | - | - |
 | 2026-11-26T09:03:05Z | implementacion | agente:a7cc85f437e8203c6 | 212 | 731679 | 17274420 | 60995 | 56 | 18067306 | - | - |
+| 2026-11-26T09:56:43Z | revision | agente:ab2f998d4c18f6160 | 74 | 183739 | 5762687 | 21862 | 6 | 5968362 | 1 | rust-wasm-reviewer |
