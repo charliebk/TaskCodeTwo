@@ -34,6 +34,51 @@ aplicar_en usa Fallo::informe, un reparto común de Traida, From Output para Sal
 - [ ] 4D-13 (Diluvio MENOR, crates/tc2/src/git/puerto.rs:293) corregido y comprobado contra el informe: con_entorno solo reenvía a con_entorno_extra. Caso A4-12, sigue abierto
 - [ ] 4D-14 (Diluvio MENOR, crates/tc2/src/git/puerto.rs:753) corregido y comprobado contra el informe: git_sin_binario construye Git campo a campo; Git::con_binario (puerto.rs:286-291) ya lo hace
 
+## Resultado
+
+Ola 4 de la auditoria 4D: capa de ordenes de git y estado. Commits en el orden de la adenda del plan (4D-14 y 4D-13, 4D-11, 4D-12, 4D-10, 4D-09).
+
+| ID | Commit | Que queda |
+|---|---|---|
+| 4D-14 | 608e8c1 | `git_sin_binario` (tests de `git/puerto.rs`) es `Git::con_binario("no-existe-este-git")` |
+| 4D-13 | 75c3af0 | Se queda `Git::con_entorno` (con el cuerpo y la documentacion de los dos) y se borra `con_entorno_extra`; sus usos (`derivado`, el test de acumulacion de `puerto.rs`, `tests/identidades.rs` y dos enlaces de doc en `plataforma/entorno_git.rs`) pasan a `con_entorno` |
+| 4D-11 | 0ad717f, dc354e2 | Funciones privadas `salida(io::Result<Output>) -> Result<SalidaGit, ErrorGit>` (codigo con `-1`, lossy y `map_err` a `Lanzar`) y `texto_de(&[u8])` en `git/puerto.rs`. Las usan `ejecutar_firmado`, `borrar_rama_de_estado` y `lanzar`; `lanzar_con_entrada` (`SalidaCruda`) usa `texto_de` para el stderr |
+| 4D-12 | fbd5d86 | `Informe::renombrado(self, op)` en `contrato.rs` (con `clone_into`). Sustituye a `git::rama::renombrar` (borrada) y sus 8 llamadas `renombrar(i, ..)` (`git/rama`, `git/remoto`, `git/worktree` x2, `desinstalar/proyecto` x2, `init/inventario` x2), a 19 cierres o sentencias `X.clone_into(&mut i.comando)` (`config`, `doctor/entorno`, `identidad` x4, `importar` x3, `lib` x2, `plan`, `plataforma/conexion`, `plataforma/gitlab`, `plataforma/mod`, `seleccion/orden`, `siguiente`, `como_orden`) y al cierre `renombrar` de `tablero.rs`. Se borran los ayudantes locales `renombrado` de `estado/montaje.rs`, `estado/transaccion.rs` y `roadmap/mod.rs` y `de_estimar` de `estimacion/mod.rs`. Absorbe A4-11 |
+| 4D-10 | c86d700, dc354e2 | `Traida::repartir(self, op) -> Result<Repartida, Informe>` en `estado/frescura.rs` resuelve `Reescrita` (`rama_reescrita`), `Bloqueada` y `Fallo Local` (`git::remoto::error_local`); el enum reducido `Repartida` deja `Hecha`, `SinRama`, `SinRed{primera}` y `Denegada{fallo, stderr, primera}`. Lo usan `transaccion::intento` y `montaje::paso`, que conservan su informe propio de sin red y de denegada |
+| 4D-09 | 7eb0717 | `Fallo::sobre(self, base)` fija el resultado y anade `motivo=` y el diagnostico tras las claves de `base`; `Fallo::informe(c)` es `self.sobre(Informe::nuevo(c, ..))`. En `aplicar_en`, el rechazo es `f.sobre(informe(Rechazada, op))` (conserva `operacion=`) y el error `f.informe(OP)`, sin `operacion=` y sin pasar a `Ok`. Ninguna linea de contrato cambia |
+
+Tests nuevos: `git::puerto::tests::salida_convierte_el_output_y_el_fallo_al_lanzar`, `contrato::tests::renombrado_cambia_solo_el_comando`, `estado::frescura::tests::repartir_resuelve_reescrita_bloqueada_y_local_y_deja_el_resto` y `estado::transaccion::tests::fallo_sobre_el_informe_de_la_transaccion`.
+
+Balance de funciones de produccion: +5 (`salida`, `texto_de`, `Informe::renombrado`, `Traida::repartir`, `Fallo::sobre`), −6 (`con_entorno_extra`, `git::rama::renombrar`, los tres `renombrado` locales y `de_estimar`): −1, mas el enum `Repartida`. Tests: +4.
+
+Comprobacion final con `git grep` (`clone_into(&mut i.comando`, `renombrar(`, `con_entorno_extra`, `status.code().unwrap_or(-1)`, `Traida::Reescrita|Bloqueada`): `clone_into` sobre `comando` solo en `Informe::renombrado`; `con_entorno_extra` ya no existe; el reparto de `Traida` solo en `Traida::repartir` (los demas `Traida::` son `clasificar_traida`, `con_reintento` y tests). Quedan, y no son el mismo concepto:
+- `renombrar` de `actualizar_cli.rs:743-753` y `escritura.rs:63`: renombran ficheros.
+- `git/puerto.rs:472`: el codigo de `SalidaCruda` (otro tipo, stdout en bytes); no se creo un tercer ayudante para una sola linea.
+- `o.status.code().unwrap_or(-1)` en siete ayudantes de `tests/` (doctor, frescura, importar, recursos, roadmap, siguiente, tablero): la salida del binario `tc2` en tests, no `SalidaGit`.
+
+**Divergencias del plan.**
+- Proceso: `taskctl plan` pidio el rol brainstorm-arquitectura y el plan se aprobo antes de lanzarlo. El rol se lanzo despues de `start` y su salida se incorporo como adenda al plan antes de implementar; la implementacion sigue la adenda donde discrepa del texto original.
+- 4D-11: el ayudante del texto se llama `texto_de` y no `stderr_de` (adenda), porque `salida` lo usa tambien para el stdout. `lanzar_con_entrada` conserva sus dos `map_err` a `Lanzar` (devuelve `SalidaCruda`, no pasa por `salida`).
+- 4D-11: el mutante del plan `unwrap_or(0)` no se puede ver en rojo en Windows (`ExitStatus::code()` nunca es `None` aqui); la rama `#[cfg(unix)]` del test lo cubre con la senal 9, pero no se ha ejecutado en Unix en esta tarea. Se mutaron otras dos cosas de `salida` (abajo).
+- 4D-12: `de_estimar` quitaba ademas `operacion=`. Se borra como pide la adenda: en `estimacion::leer` pasa a `renombrado` (solo `transaccion::informe` pone `operacion=`, comprobado con `git grep`), y en `rellenar` el `retain` de `operacion` queda en linea, en su unico uso.
+- 4D-12: la adenda hablaba de 11 `renombrar(i, ..)`; habia 8 (mas la definicion y dos `use`).
+- Anotado sin hacer (fuera de la busqueda del plan): `confianza/mod.rs:328` y `verificacion/ejecutar.rs:211` renombran con `i.comando = NOMBRE.to_owned();`, el mismo concepto en otra forma. Candidatos a `Informe::renombrado` en otra ola.
+- 4D-09: el test del plan (rechazo dentro de la transaccion con `operacion=` y `motivo=` en orden) se hizo a nivel de `Fallo::sobre`; el mutante «quitar `operacion`» de `aplicar_en` lo pone en rojo el test existente `tests/estado_casos.rs::repo_sin_remoto_el_commit_local_es_la_transaccion`.
+- Un commit mas (dc354e2): clippy (`unwrap_used`) rechazo los `unwrap` de los tests nuevos de 4D-10 y 4D-11.
+
+**Verificacion.** `cargo fmt --all`, `cargo clippy -p tc2 --all-targets -- -D warnings` sin avisos y `cargo test --workspace --no-fail-fast` (target propio en `%LOCALAPPDATA%\pruebas-claude\TaskCodeTwo\task-154\target`) en verde sobre dc354e2: 51 binarios, 882 ok, 0 fallidos, 13 ignorados, sin relanzamientos por intermitencia.
+
+## Autorrevision
+
+- 4D — dc354e2: helper buscado, usos buscados, criterios citados, 5 tests mutados
+  - `salida` con el stdout desde `s.stderr` → rojo `git::puerto::tests::salida_convierte_el_output_y_el_fallo_al_lanzar`
+  - `salida` con `map_err(|_| ErrorGit::Lanzar(String::new()))` → rojo el mismo test
+  - `Informe::renombrado` sin cambiar el comando (`let _ = op;`) → rojo `contrato::tests::renombrado_cambia_solo_el_comando`
+  - `Traida::repartir` dando `Bloqueada` como `Repartida::Denegada` → rojo `estado::frescura::tests::repartir_resuelve_reescrita_bloqueada_y_local_y_deja_el_resto`
+  - `aplicar_en` con `f.informe(OP)` en el rechazo (sin `operacion=`) → rojo `tests/estado_casos.rs::repo_sin_remoto_el_commit_local_es_la_transaccion`
+  - `Fallo::sobre` sin fijar `Resultado::Rechazada` → rojo `estado::transaccion::tests::fallo_sobre_el_informe_de_la_transaccion`
+  - Helper buscado: `git grep` de `renombrar`, `fn renombrado`, `de_estimar`, `Fallo::informe`, `rama_reescrita`, `error_local`, `Git::con_binario`, `from_utf8_lossy`. Usos buscados: `clone_into(&mut i.comando`, `.comando = `, `renombrar(i`, `con_entorno_extra`, `con_entorno(`, `status.code().unwrap_or(-1)`, `Traida::`. Criterios citados: 4D-09 a 4D-14 de `docs/auditoria-4d-2026-11-25.md`
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
