@@ -754,12 +754,7 @@ mod tests {
     /// Puerto con un binario inexistente: si una llamada llegara a lanzarse,
     /// el error seria `Lanzar`, no `Prohibido`.
     fn git_sin_binario() -> Git {
-        Git {
-            binario: OsString::from("no-existe-este-git"),
-            entorno_extra: Vec::new(),
-            config: Vec::new(),
-            registro: RefCell::new(Vec::new()),
-        }
+        Git::con_binario("no-existe-este-git")
     }
 
     fn par(k: &str, v: &str) -> (OsString, OsString) {
