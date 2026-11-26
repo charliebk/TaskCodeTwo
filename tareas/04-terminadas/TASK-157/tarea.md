@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-157-regla-4d-adaptadores-de-plataforma
 asignado_a: charlie.bk@gmail.com
@@ -99,6 +99,7 @@ Comprobacion final con `git grep` en `crates/` (y `xtask/` para las borradas):
 | 2026-11-26T19:12:04Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T19:12:05Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T20:11:58Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T21:36:37Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -112,3 +113,10 @@ Comprobacion final con `git grep` en `crates/` (y `xtask/` para las borradas):
 ## Verificacion ligera
 
 - 2026-11-26T21:00:16Z: ronda 1; commit revisado 12a96e5e3c52c43aa74c15374d5d697d793836ed; commit verificado f11194d0a6fc93cb6851c1e75a4b256d2a8d75a7; ficheros: crates/tc2/src/plataforma/operaciones.rs; corregidos: MEN-1; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 75 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 145 min
+- Paso de la hora: 145 min reales frente a 75 estimados
+- Cierre (finish): 2180 s, de 2026-11-26T21:00:17Z a 2026-11-26T21:36:37Z

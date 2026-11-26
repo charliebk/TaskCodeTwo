@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-157 — Regla 4D: Adaptadores de plataforma · etiquetas: regla-4d · rama fix/task-157-regla-4d-adaptadores-de-plataforma · terminada 2026-11-26 · tareas/04-terminadas/TASK-157/
 - TASK-156 — Regla 4D: Alta, importar y regeneracion del ROADMAP · etiquetas: regla-4d · rama fix/task-156-regla-4d-alta-importar-y-regeneracion-de · terminada 2026-11-26 · tareas/04-terminadas/TASK-156/
 - TASK-155 — Regla 4D: Preambulo de ordenes con dueno · etiquetas: regla-4d · rama fix/task-155-regla-4d-preambulo-de-ordenes-con-dueno · terminada 2026-11-26 · tareas/04-terminadas/TASK-155/
 - TASK-154 — Regla 4D: Capa de ordenes de git y estado · etiquetas: regla-4d · rama fix/task-154-regla-4d-capa-de-ordenes-de-git-y-estado · terminada 2026-11-26 · tareas/04-terminadas/TASK-154/
