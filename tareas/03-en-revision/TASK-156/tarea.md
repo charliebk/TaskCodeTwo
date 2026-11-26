@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 24998431
-tokens_revision: null
+tokens_revision: 9175379
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -69,6 +69,8 @@ Comprobacion final con `git grep` en `crates/`:
   - 4D-20: `de_base_o_suelo_con_aviso` sin anadir el aviso → rojo `tests/config.rs::de_base_o_suelo_con_aviso_sin_base_da_el_suelo_y_el_aviso`
   - 4D-21: `leer_con_tope` devolviendo texto vacio → rojo `tests/seleccion.rs::diez_tareas_de_taskcodetwo` (test existente; confirma la cobertura sin test nuevo)
 - rust-wasm-reviewer — cb2163f
+- rust-wasm-reviewer — df6d10d
+- 4D ronda 1 — df6d10d: usos buscados (fn no_se_lee, fn fallo_io y el informe NO_SE_LEE en todo crates/tc2/src; con_dueno en review), tests mutados por el corrector (con_dueno quitado en review, tope de fichero ignorado)
 
 ## Transiciones
 
@@ -78,6 +80,7 @@ Comprobacion final con `git grep` en `crates/`:
 | 2026-11-26T15:10:01Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T15:10:04Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T16:27:00Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T18:13:31Z | review | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -85,3 +88,4 @@ Comprobacion final con `git grep` en `crates/`:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-26T16:27:00Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 26 | 11049 | 6813188 | 6928 | 0 | 6831191 | - | - |
 | 2026-11-26T16:27:00Z | implementacion | agente:ada8be70ace485a25 | 210 | 222038 | 17892843 | 52149 | 14 | 18167240 | - | - |
+| 2026-11-26T17:26:00Z | revision | agente:a747828452cf99d8e | 116 | 187954 | 8960966 | 26343 | 4 | 9175379 | 1 | rust-wasm-reviewer |
