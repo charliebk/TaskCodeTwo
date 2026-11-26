@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-156-regla-4d-alta-importar-y-regeneracion-de
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 24998431
-tokens_revision: 9175379
+tokens_revision: 23107256
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -81,6 +81,7 @@ Comprobacion final con `git grep` en `crates/`:
 | 2026-11-26T15:10:04Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T16:27:00Z | review | automatico | persona | 0.19.0 |
 | 2026-11-26T18:13:31Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T19:02:05Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -89,3 +90,12 @@ Comprobacion final con `git grep` en `crates/`:
 | 2026-11-26T16:27:00Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 26 | 11049 | 6813188 | 6928 | 0 | 6831191 | - | - |
 | 2026-11-26T16:27:00Z | implementacion | agente:ada8be70ace485a25 | 210 | 222038 | 17892843 | 52149 | 14 | 18167240 | - | - |
 | 2026-11-26T17:26:00Z | revision | agente:a747828452cf99d8e | 116 | 187954 | 8960966 | 26343 | 4 | 9175379 | 1 | rust-wasm-reviewer |
+| 2026-11-26T18:39:09Z | revision | agente:ad083927916400a75 | 60 | 438244 | 3312466 | 19463 | 7 | 3770233 | 2 | rust-wasm-reviewer |
+| 2026-11-26T18:39:09Z | revision | agente:a4b236adcd6e03f8e | 152 | 343379 | 9780923 | 37190 | 4 | 10161644 | - | - |
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 232 min
+- Paso de la hora: 232 min reales frente a 55 estimados
+- Cierre (finish): 1374 s, de 2026-11-26T18:39:11Z a 2026-11-26T19:02:05Z
