@@ -87,12 +87,12 @@ pub fn leer(texto: &str) -> Result<Informe, String> {
             informe.perfil
         ));
     }
-    if let Some(commit) = &informe.commit {
-        if !crate::git::es_sha(commit) {
-            return Err(format!(
-                "informe de verificacion: commit no valido «{commit}»"
-            ));
-        }
+    if let Some(commit) = &informe.commit
+        && !crate::git::es_sha(commit)
+    {
+        return Err(format!(
+            "informe de verificacion: commit no valido «{commit}»"
+        ));
     }
     for (campo, fecha) in [("inicio", &informe.inicio), ("fin", &informe.fin)] {
         if !es_fecha_utc(fecha) {
