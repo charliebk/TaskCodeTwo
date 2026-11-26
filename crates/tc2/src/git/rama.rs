@@ -553,6 +553,10 @@ mod tests {
             ("a/b/task-1-x", Some(1)),
             ("feature/task-10", Some(10)),
             ("feature/task-12-s/sub", Some(12)),
+            // TASK-151 (4D-01): la rama de una parte de un troceo no ocupa
+            // el numero ni tapa un componente valido.
+            ("feature/task-012a-x", None),
+            ("a/task-012a/task-7-x", Some(7)),
             ("fix/task-0042-x", Some(42)),
             ("task-7-raiz", None),
             ("feature/xtask-9-z", None),

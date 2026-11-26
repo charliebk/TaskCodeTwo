@@ -533,11 +533,6 @@ pub struct Parecida {
     pub parecido: Parecido,
 }
 
-/// `TASK-<cifras>/tarea.md`.
-fn es_tarea_md(ruta: &str) -> bool {
-    numero(ruta).is_some() && ruta.split_once('/').is_some_and(|(_, r)| r == "tarea.md")
-}
-
 /// Todos los `tarea.md` del estado, de los dos formatos, en orden de ruta y
 /// leidos en un solo proceso (F2-4b) con [`crate::estado::tareas`]: los
 /// mismos sirven para las parecidas ([`de_formato2`]) y para el historico de
@@ -552,7 +547,7 @@ pub(crate) fn leidas(estado: &dyn Estado, rutas: &[String]) -> Result<Vec<Leida>
 pub(crate) fn de_formato2(leidas: &[Leida]) -> Vec<Tarea> {
     leidas
         .iter()
-        .filter(|(r, _)| es_tarea_md(r))
+        .filter(|(r, _)| numero(r).is_some())
         .filter_map(|(_, d)| match d {
             Ok(Documento::Formato2(t, _)) => Some(t.clone()),
             _ => None,
@@ -628,20 +623,13 @@ pub fn formato_id(n: u32) -> String {
     format!("{PREFIJO}{n:03}")
 }
 
-/// El numero de la carpeta de tarea del primer componente de `ruta`. El
-/// prefijo se compara sin mayusculas, como compara las rutas la transaccion:
-/// una `task-013/` puesta a mano tambien ocupa el 13.
+/// El numero de la carpeta de tarea ([`crate::tarea::id_de_carpeta`]) del
+/// primer componente de `ruta`: una `task-013/` puesta a mano tambien ocupa
+/// el 13. Las carpetas con sufijo de troceo no dan numero (su parte con
+/// letra no se lee como cifras): no cuentan para el siguiente ID.
 fn numero(ruta: &str) -> Option<u32> {
-    let primero = ruta.split('/').next()?;
-    let prefijo = primero.get(..PREFIJO.len())?;
-    if !prefijo.eq_ignore_ascii_case(PREFIJO) {
-        return None;
-    }
-    let cifras = primero.get(PREFIJO.len()..)?;
-    if cifras.is_empty() || !cifras.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    cifras.parse().ok()
+    let id = crate::tarea::id_de_carpeta(ruta.split('/').next()?)?;
+    id.get(PREFIJO.len()..)?.parse().ok()
 }
 
 /// Siguiente ID: el maximo de las carpetas `TASK-<cifras>` y de los IDs con
@@ -1033,15 +1021,6 @@ mod tests {
                 "warning: there are already open tasks with the same or a similar title: TASK-009 \"Exprotar informes\" (similarity 0.86)"
             )
         );
-        assert!(es_tarea_md("TASK-007/tarea.md") && es_tarea_md("task-7/tarea.md"));
-        for r in [
-            "TASK-007/plan.md",
-            "TASK-007/x/tarea.md",
-            "notas/tarea.md",
-            "TASK-x/tarea.md",
-        ] {
-            assert!(!es_tarea_md(r), "{r}");
-        }
     }
 
     /// `ABIERTOS` es `tarea::ESTADOS` menos los dos de cierre: si el modelo

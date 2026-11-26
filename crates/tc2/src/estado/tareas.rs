@@ -9,25 +9,11 @@ use crate::i18n::catalogo::comun as txt;
 use crate::i18n::{Mensaje, Texto};
 use crate::tarea::{Asignado, Cuerpo, Documento, ErrorTarea, Tarea};
 
-/// Prefijo de las carpetas de tarea.
-const PREFIJO: &str = "TASK-";
-
-/// `TASK-<cifras>[a-z]/tarea.md` en la raiz (la rama de estado es plana,
-/// ADR F1-1). El prefijo se compara sin mayusculas, como el alta.
+/// `<carpeta de tarea>/tarea.md` en la raiz (la rama de estado es plana,
+/// ADR F1-1), con la carpeta segun [`crate::tarea::id_de_carpeta`].
 pub fn es_tarea_md(ruta: &str) -> bool {
-    let Some((carpeta, "tarea.md")) = ruta.split_once('/') else {
-        return false;
-    };
-    let (Some(prefijo), Some(resto)) = (carpeta.get(..PREFIJO.len()), carpeta.get(PREFIJO.len()..))
-    else {
-        return false;
-    };
-    let cifras = resto
-        .strip_suffix(|c: char| c.is_ascii_lowercase())
-        .unwrap_or(resto);
-    prefijo.eq_ignore_ascii_case(PREFIJO)
-        && !cifras.is_empty()
-        && cifras.bytes().all(|b| b.is_ascii_digit())
+    ruta.split_once('/')
+        .is_some_and(|(c, r)| r == "tarea.md" && crate::tarea::id_de_carpeta(c).is_some())
 }
 
 /// Un `tarea.md` con su ruta y su lectura.
@@ -198,6 +184,9 @@ mod tests {
         for r in [
             "ROADMAP.md",
             "TASK-/tarea.md",
+            // TASK-151 (4D-01): menos de tres cifras ya no es una tarea.
+            "TASK-1/tarea.md",
+            "TASK-01/tarea.md",
             "TASK-01ab/tarea.md",
             "TASK-001/plan.md",
             "TASK-001/x/tarea.md",
