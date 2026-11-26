@@ -684,6 +684,24 @@ fn protecciones_y_bordes() {
         "merge-pr uso motivo=sha-invalido"
     );
     assert_eq!(mock.recibidas().len(), antes);
+    // 4D-24: la entrada de abrir-pr y la rama de leer-puertas, uso sin llamar.
+    for (rama, base, titulo, motivo) in [
+        ("a..b", "develop", "t", "rama-invalida"),
+        ("feature/x", "a..b", "t", "rama-invalida"),
+        ("feature/x", "develop", "  ", "titulo-invalido"),
+        ("feature/x", "develop", "a\tb", "titulo-invalido"),
+    ] {
+        assert_eq!(
+            gh.abrir_pr(rama, base, titulo, "").linea(),
+            format!("abrir-pr uso motivo={motivo}"),
+            "{rama} {base} {titulo:?}"
+        );
+    }
+    let i = gh
+        .leer_puertas(Rol::Agente, "a..b")
+        .expect_err("rama no valida");
+    assert_eq!(i.linea(), "leer-puertas uso motivo=rama-invalida");
+    assert_eq!(mock.recibidas().len(), antes);
 
     // Merge hecho cuya respuesta no trae sha: ok, sin inventar el commit.
     let mock = Mock::nuevo();
