@@ -4,7 +4,7 @@
 //!
 //! El fichero lo pasa quien lanza la orden: es un dato no confiable (F1-8),
 //! asi que la ruta y el error del sistema salen ya saneados
-//! ([`sanear`]: controles a espacio, 200 caracteres como mucho).
+//! ([`sanear`]: controles a espacio, sin los de formato, 200 caracteres como mucho).
 //!
 //! Tambien la lectura de un fichero propio del proyecto o de la maquina
 //! (la de `init`, `desinstalar` y la configuracion, A7-01 y A7-09):
