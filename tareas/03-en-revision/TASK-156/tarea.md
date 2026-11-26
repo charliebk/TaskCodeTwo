@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-156-regla-4d-alta-importar-y-regeneracion-de
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 24998431
 tokens_revision: null
 creado: 2026-11-26
 actualizado: 2026-11-26
@@ -77,3 +77,11 @@ Comprobacion final con `git grep` en `crates/`:
 | 2026-11-26T15:09:26Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-26T15:10:01Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T15:10:04Z | start | automatico | persona | 0.19.0 |
+| 2026-11-26T16:27:00Z | review | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-26T16:27:00Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 26 | 11049 | 6813188 | 6928 | 0 | 6831191 | - | - |
+| 2026-11-26T16:27:00Z | implementacion | agente:ada8be70ace485a25 | 210 | 222038 | 17892843 | 52149 | 14 | 18167240 | - | - |
