@@ -198,15 +198,9 @@ fn paso_dejar(e: &Entorno<'_>, id: &str, destino: Option<&str>) -> Result<Inform
     } else {
         LIBERAR
     };
-    let principal = git::localizar_principal(g, e.dir)?;
     // Exige red: lo de ahora del remoto, tambien las ramas (la actividad de
     // la de la tarea y si el worktree esta publicado).
-    if git::estado::hay_remoto(g, &principal, nombre)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
+    let principal = git::traer(g, e.dir, nombre)?;
     let quien = (e.quien)()?;
     let a = destino.map(|l| destino_de(e, l)).transpose()?;
     let vista = estado::leer(g, e.dir)?;
@@ -326,15 +320,9 @@ pub fn pausa_en(e: &Entorno<'_>, id: &str, reanudar: bool) -> Informe {
 
 fn paso_descartar(e: &Entorno<'_>, id: &str, motivo: &str) -> Result<Informe, Informe> {
     let g = e.git;
-    let principal = git::localizar_principal(g, e.dir)?;
     // Exige red (D4): lo de ahora del remoto, tambien las ramas, para saber
     // si la de la tarea esta publicada antes de quitar su worktree.
-    if git::estado::hay_remoto(g, &principal, DESCARTAR)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
+    let principal = git::traer(g, e.dir, DESCARTAR)?;
     let quien = (e.quien)()?;
     let op = Descartar::nueva(id, &quien, motivo, e.ahora);
     let t = e.escribir(&op);

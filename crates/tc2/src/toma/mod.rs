@@ -129,14 +129,8 @@ fn rechazo_de_toma(mut i: Informe, op: &Tomar) -> Informe {
 
 fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, Informe> {
     let g = e.git;
-    let principal = git::localizar_principal(g, e.dir)?;
     // 1. Lo de ahora del remoto: el estado, la base y las ramas.
-    if git::estado::hay_remoto(g, &principal, NOMBRE)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
+    let principal = git::traer(g, e.dir, NOMBRE)?;
     let vista = estado::leer(g, e.dir)?;
     // 2. Quien la toma.
     let quien = (e.quien)()?;

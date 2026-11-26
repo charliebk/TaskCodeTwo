@@ -197,14 +197,8 @@ pub fn revision_ia(p: &dyn Plataforma, pr: u64, revisor_id: Option<u64>) -> &'st
 
 fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let (g, dir, ahora) = (e.base.git, e.base.dir, e.base.ahora);
-    let principal = git::localizar_principal(g, dir)?;
     // 1. Lo de ahora del remoto: el estado y la rama.
-    if git::estado::hay_remoto(g, &principal, NOMBRE)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
+    let principal = git::traer(g, dir, NOMBRE)?;
     let vista = estado::leer(g, dir)?;
     let quien = (e.base.quien)()?;
     // 2. El paso a revision en seco: los rechazos, antes de empujar nada.
