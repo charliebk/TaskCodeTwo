@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-154-regla-4d-capa-de-ordenes-de-git-y-estado
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 263817
-tokens_implementacion: null
+tokens_implementacion: 25000270
 tokens_revision: null
 creado: 2026-11-26
 actualizado: 2026-11-26
@@ -87,9 +87,12 @@ Comprobacion final con `git grep` (`clone_into(&mut i.comando`, `renombrar(`, `c
 | 2026-11-26T07:44:31Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-26T07:44:35Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T07:44:38Z | start | automatico | persona | 0.19.0 |
+| 2026-11-26T09:03:05Z | review | automatico | persona | 0.19.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-26T07:54:18Z | diseno | agente:a040a7fed5e710b1a | 16 | 50404 | 202111 | 11286 | 21 | 263817 | - | - |
+| 2026-11-26T09:03:05Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 32 | 17924 | 6906833 | 8175 | 0 | 6932964 | - | - |
+| 2026-11-26T09:03:05Z | implementacion | agente:a7cc85f437e8203c6 | 212 | 731679 | 17274420 | 60995 | 56 | 18067306 | - | - |
