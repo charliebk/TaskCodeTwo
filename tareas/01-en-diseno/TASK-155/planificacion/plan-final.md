@@ -1,0 +1,25 @@
+# Plan — TASK-155: Regla 4D: Preambulo de ordenes con dueno
+
+(Esta tarea no lanza brainstorm: su complejidad resuelve cero roles.
+El plan se redacta directamente a partir del enunciado.)
+
+## Enfoque propuesto
+
+Duracion estimada:  min (de la rama abierta al cierre con merge; senales: ficheros de codigo previstos, capas, criterios)
+
+
+## Reutilizacion (Regla 4D)
+
+Lo que ya existe y se usa (helpers, funciones, fixtures, tests), buscado en el repo antes de disenar; y lo que se crea nuevo, con el motivo de no reutilizar:
+
+
+## Riesgos aceptados y que los contiene
+
+
+## Plan de pruebas
+
+Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el motivo):
+
+
+## Lo que necesita decision de una persona
+
