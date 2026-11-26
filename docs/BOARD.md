@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-26. No editar a mano.
 
-## Planificadas (00-planificadas) — 64
+## Planificadas (00-planificadas) — 63
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -52,7 +52,6 @@ TASK-133  F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona 
 TASK-134  F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135  F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb                (sin asignar)
-TASK-152  Regla 4D: Saneado de texto y escape de ordenes                                                   (sin asignar)
 TASK-153  Regla 4D: SHA y primera linea de stderr                                                          (sin asignar)
 TASK-154  Regla 4D: Capa de ordenes de git y estado                                                        (sin asignar)
 TASK-155  Regla 4D: Preambulo de ordenes con dueno                                                         (sin asignar)
@@ -81,7 +80,7 @@ ID        Titulo                                Asignado
 TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 93
+## Terminadas (04-terminadas) — 94
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -179,4 +178,5 @@ TASK-148f  dobles de Plataforma con Parcial y Doble (A8-05, absorbe A2-06) (part
 TASK-149   Auditoria 4D: capa comun de ordenes y operaciones con dueno (6 IMPORTANTE)                                                 charlie.bk@gmail.com
 TASK-150   Auditoria 4D: utilidades comunes de E-S y tiempo (4 IMPORTANTE)                                                            charlie.bk@gmail.com
 TASK-151   Regla 4D: Identidad de tarea y arreglo de formato-1                                                                        charlie.bk@gmail.com
+TASK-152   Regla 4D: Saneado de texto y escape de ordenes                                                                             charlie.bk@gmail.com
 ```

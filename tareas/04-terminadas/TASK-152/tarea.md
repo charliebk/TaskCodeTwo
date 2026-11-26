@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or
 asignado_a: charlie.bk@gmail.com
@@ -70,6 +70,7 @@ Comprobacion final con `git grep`: el escape (`replace('\'', "''")`, `'\\''`) so
 | 2026-11-26T02:38:50Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T02:38:51Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T03:24:02Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T04:41:16Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -82,3 +83,10 @@ Comprobacion final con `git grep`: el escape (`replace('\'', "''")`, `'\\''`) so
 ## Verificacion ligera
 
 - 2026-11-26T04:03:45Z: ronda 1; commit revisado e14f2d50355d898fc97fedec3dff8e38228362d1; commit verificado f7ad5fe4ca5c836e6ce858e3bac16d8d2eb93b6e; ficheros: crates/tc2/src/desinstalar/mod.rs, crates/tc2/src/progreso/linea.rs; corregidos: MEN-1, MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 45 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 122 min
+- Paso de la hora: 122 min reales frente a 45 estimados
+- Cierre (finish): 2240 s, de 2026-11-26T04:03:56Z a 2026-11-26T04:41:16Z
