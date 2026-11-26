@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-153-regla-4d-sha-y-primera-linea-de-stderr
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -36,3 +36,4 @@ una validación única de SHA de commit (40 y 64), un único sha256 hex (distrib
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-26T04:42:08Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-26T04:42:27Z | approve | automatico | persona | 0.19.0 |
