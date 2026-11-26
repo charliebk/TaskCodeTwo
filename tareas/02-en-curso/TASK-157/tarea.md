@@ -88,6 +88,7 @@ Comprobacion final con `git grep` en `crates/` (y `xtask/` para las borradas):
   - MEN-2: `mismo_head` siempre `Ok` → rojo `plataforma::bateria_de_la_poc_m_e_idempotencia` y `plataforma_gitlab::protecciones_de_gitlab` (tests existentes de `head-cambiado`)
   - MEN-2 (equivalente, verde): `==` → `eq_ignore_ascii_case` en `mismo_head`; motivo arriba
   - 4D-25, 4D-26, 4D-27 y 4D-28: refactor o borrado sin test nuevo; cubiertos por las baterias que comparan linea a linea (G01 de GitLab en `protecciones_de_gitlab`)
+- rust-wasm-reviewer — e7d8971
 
 ## Transiciones
 
