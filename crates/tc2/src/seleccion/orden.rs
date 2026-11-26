@@ -239,6 +239,23 @@ fn tabla_ilegible(comando: &str, error: String) -> Informe {
         .diagnostico(Mensaje::nuevo(&txt::TABLA_ILEGIBLE).con("error", error))
 }
 
+/// El informe de error de `comando` si `ruta` no se lee (o no se escribe).
+fn no_se_lee(comando: &str, ruta: &str, error: String) -> Informe {
+    Informe::nuevo(comando, Resultado::Error).diagnostico(
+        Mensaje::nuevo(&txt::NO_SE_LEE)
+            .con("ruta", ruta)
+            .con("error", error),
+    )
+}
+
+/// El texto de `ruta` hasta [`TOPE_RUTAS`] bytes (con `U+FFFD`), o el
+/// informe [`no_se_lee`] de `comando` si no se lee o pasa del tope.
+fn leer_con_tope(comando: &str, ruta: &str) -> Result<String, Informe> {
+    crate::lectura::texto_con_tope_lossy(Path::new(ruta), TOPE_RUTAS)
+        .map_err(|x| no_se_lee(comando, ruta, x.to_string()))?
+        .ok_or_else(|| no_se_lee(comando, ruta, format!("mas de {TOPE_RUTAS} bytes")))
+}
+
 /// La complejidad de la seleccion: la mayor entre la declarada y la
 /// heuristica (F1-15 decision 1).
 pub fn complejidad(r: &heuristica::Resolucion) -> &'static str {
@@ -408,23 +425,14 @@ pub fn orden(a: &[String], e: &Entorno<'_>) -> Informe {
 
 fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     let a = args(a)?;
-    let fallo_lectura = |ruta: &str, error: String| {
-        Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
-            Mensaje::nuevo(&txt::NO_SE_LEE)
-                .con("ruta", ruta)
-                .con("error", error),
-        )
-    };
     let texto = match a.rutas.as_deref() {
         Some("-") => {
             let b = (e.stdin)()
-                .map_err(|x| fallo_lectura("-", x.to_string()))?
-                .ok_or_else(|| fallo_lectura("-", format!("mas de {TOPE_RUTAS} bytes")))?;
-            String::from_utf8(b).map_err(|x| fallo_lectura("-", x.to_string()))?
+                .map_err(|x| no_se_lee(NOMBRE, "-", x.to_string()))?
+                .ok_or_else(|| no_se_lee(NOMBRE, "-", format!("mas de {TOPE_RUTAS} bytes")))?;
+            String::from_utf8(b).map_err(|x| no_se_lee(NOMBRE, "-", x.to_string()))?
         }
-        Some(f) => crate::lectura::texto_con_tope_lossy(Path::new(f), TOPE_RUTAS)
-            .map_err(|x| fallo_lectura(f, x.to_string()))?
-            .ok_or_else(|| fallo_lectura(f, format!("mas de {TOPE_RUTAS} bytes")))?,
+        Some(f) => leer_con_tope(NOMBRE, f)?,
         None => return Err(uso("sin-rutas")),
     };
     let rutas = separar_rutas(&texto, a.nul);
@@ -479,10 +487,7 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         &f.inventario,
         &ctx,
     )
-    .map_err(|x| {
-        Informe::nuevo(NOMBRE, Resultado::Error)
-            .diagnostico(Mensaje::nuevo(&txt::TABLA_ILEGIBLE).con("error", x))
-    })?;
+    .map_err(|x| tabla_ilegible(NOMBRE, x))?;
     avisos.append(&mut s.avisos);
     s.avisos = avisos;
     let mut i = con_seleccion(Informe::nuevo(NOMBRE, Resultado::Ok), &s)
@@ -493,13 +498,13 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         let (estado, seccion) = informe_revisor(inf, artefacto);
         if let Some(texto) = seccion {
             std::fs::write(sec, texto)
-                .map_err(|x| fallo_lectura(&sec.display().to_string(), x.to_string()))?;
+                .map_err(|x| no_se_lee(NOMBRE, &sec.display().to_string(), x.to_string()))?;
         }
         i = i.con("informe", estado);
     }
     if let Some(d) = &a.detalle {
         std::fs::write(d, detalle(&s, &f.catalogo))
-            .map_err(|x| fallo_lectura(&d.display().to_string(), x.to_string()))?;
+            .map_err(|x| no_se_lee(NOMBRE, &d.display().to_string(), x.to_string()))?;
     }
     Ok(i)
 }
@@ -557,20 +562,9 @@ fn paso_seleccion(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
             _ => return Err(uso_seleccion("argumento-desconocido")),
         }
     }
-    let error = |ruta: &str, err: String| {
-        Informe::nuevo(SELECCION, Resultado::Error).diagnostico(
-            Mensaje::nuevo(&txt::NO_SE_LEE)
-                .con("ruta", ruta)
-                .con("error", err),
-        )
-    };
     let (t, c) = match (&fichero, &id) {
-        (Some(f), _) => {
-            let texto = crate::lectura::texto_con_tope_lossy(Path::new(f), TOPE_RUTAS)
-                .map_err(|x| error(f, x.to_string()))?
-                .ok_or_else(|| error(f, format!("mas de {TOPE_RUTAS} bytes")))?;
-            tarea_de_fichero(&texto).map_err(|x| error(f, x))?
-        }
+        (Some(f), _) => tarea_de_fichero(&leer_con_tope(SELECCION, f)?)
+            .map_err(|x| no_se_lee(SELECCION, f, x))?,
         (None, Some(id)) => {
             let v = crate::estado::leer(e.git, e.dir).map_err(|i| i.renombrado(SELECCION))?;
             crate::estado::tarea_de(&v, id).map_err(|f| f.informe(SELECCION))?
@@ -578,12 +572,7 @@ fn paso_seleccion(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         (None, None) => return Err(uso_seleccion("sin-tarea")),
     };
     let rutas = match &rutas_f {
-        Some(f) => separar_rutas(
-            &crate::lectura::texto_con_tope_lossy(Path::new(f), TOPE_RUTAS)
-                .map_err(|x| error(f, x.to_string()))?
-                .ok_or_else(|| error(f, format!("mas de {TOPE_RUTAS} bytes")))?,
-            false,
-        ),
+        Some(f) => separar_rutas(&leer_con_tope(SELECCION, f)?, false),
         None => Vec::new(),
     };
     let f = fuentes(e.git, e.dir, e.claude, &[]);
