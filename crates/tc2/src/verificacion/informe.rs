@@ -87,13 +87,12 @@ pub fn leer(texto: &str) -> Result<Informe, String> {
             informe.perfil
         ));
     }
-    if let Some(commit) = &informe.commit {
-        let hex = |c: char| c.is_ascii_digit() || ('a'..='f').contains(&c);
-        if commit.len() != 40 || !commit.chars().all(hex) {
-            return Err(format!(
-                "informe de verificacion: commit no valido «{commit}»"
-            ));
-        }
+    if let Some(commit) = &informe.commit
+        && !crate::git::es_sha(commit)
+    {
+        return Err(format!(
+            "informe de verificacion: commit no valido «{commit}»"
+        ));
     }
     for (campo, fecha) in [("inicio", &informe.inicio), ("fin", &informe.fin)] {
         if !es_fecha_utc(fecha) {

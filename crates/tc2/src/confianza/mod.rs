@@ -107,7 +107,7 @@ pub fn abrir(git: &Git, dir: &Path, op: &str) -> Result<Repo, Informe> {
     let ls = git::exigir(git, &raiz, op, Subcomando::LsFiles, &["-z"])?;
     Ok(Repo {
         raiz,
-        id: cierre::sha_hex(comun.to_string_lossy().as_bytes()),
+        id: distribucion::sha256::hex(comun.to_string_lossy().as_bytes()),
         indice: cierre::Indice::de_ls_files(&ls),
     })
 }

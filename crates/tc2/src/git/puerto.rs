@@ -155,12 +155,15 @@ impl SalidaGit {
 
 /// Primera linea no vacia de `stderr`, recortada, o `sin mensaje`.
 pub(crate) fn primera_linea(stderr: &str) -> String {
-    stderr
-        .lines()
-        .map(str::trim)
-        .find(|l| !l.is_empty())
+    primera_linea_no_vacia(stderr)
         .unwrap_or("sin mensaje")
         .to_owned()
+}
+
+/// Primera linea no vacia de `stderr`, recortada; `None` si no hay: el caso
+/// vacio lo decide quien llama.
+pub(crate) fn primera_linea_no_vacia(stderr: &str) -> Option<&str> {
+    stderr.lines().map(str::trim).find(|l| !l.is_empty())
 }
 
 /// Lo comun de [`SalidaGit`] y [`SalidaCruda`] para traducir un fallo.
@@ -493,7 +496,7 @@ impl Git {
     /// ref la fija esta funcion, no quien llama, y con el valor viejo no se
     /// borra un commit que no se ha visto.
     pub fn borrar_rama_de_estado(&self, dir: &Path, viejo: &str) -> Result<SalidaGit, ErrorGit> {
-        if viejo.len() < 40 || !viejo.bytes().all(|b| b.is_ascii_hexdigit()) {
+        if !super::es_sha(viejo) {
             return Err(ErrorGit::Prohibido(
                 Mensaje::nuevo(&txt::ARGUMENTO_PROHIBIDO)
                     .con("argumento", format!("update-ref -d {viejo}")),
@@ -1050,6 +1053,19 @@ mod tests {
             ["git commit-tree -S abc -p def -m -S de texto"]
         );
         let r = git.ejecutar(Path::new("."), Subcomando::CommitTree, &["abc", "-m", "-S"]);
+        assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
+    }
+
+    /// TASK-153 (MEN-3 de la revision 1): el borrado de la rama de estado
+    /// solo sale con un SHA completo; con otro valor ni se lanza git.
+    #[test]
+    fn borrar_rama_de_estado_exige_un_sha() {
+        let git = git_sin_binario();
+        for malo in ["", "abc", "HEAD", &"A".repeat(40), &"a".repeat(41)] {
+            let r = git.borrar_rama_de_estado(Path::new("."), malo);
+            assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{malo}: {r:?}");
+        }
+        let r = git.borrar_rama_de_estado(Path::new("."), &"a".repeat(40));
         assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
     }
 }

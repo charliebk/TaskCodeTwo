@@ -508,7 +508,7 @@ fn duplicada(rutas: &[String], cambios: &[Cambio], op: &dyn Operacion) -> Option
 
 fn denegada(op: &dyn Operacion, motivo: &str, detalle: &str) -> Informe {
     let texto = Mensaje::nuevo(&txt::ESCRITURA_DENEGADA);
-    let texto = match detalle.lines().map(str::trim).find(|l| !l.is_empty()) {
+    let texto = match crate::git::primera_linea_no_vacia(detalle) {
         Some(primera) => texto.con("detalle", primera),
         None => texto.con_mensaje("detalle", &txt::SIN_MENSAJE),
     };
@@ -671,10 +671,32 @@ fn adelantar(git: &Git, principal: &Path, sha: &str) -> Result<Tareas, Informe> 
 
 #[cfg(test)]
 mod tests {
-    use super::{Fallo, como_orden, espera};
+    use super::{Fallo, como_orden, denegada, espera};
     use crate::contrato::{Informe, Resultado};
-    use crate::i18n::Mensaje;
+    use crate::i18n::{Idioma, Mensaje};
     use std::time::Duration;
+
+    /// 4D-08: `denegada` toma la primera linea no vacia del stderr con la
+    /// regla de `git::primera_linea_no_vacia` y, sin ninguna, el texto
+    /// traducido de `SIN_MENSAJE`.
+    #[test]
+    fn denegada_toma_la_primera_linea_no_vacia_o_sin_mensaje_traducido() {
+        assert_eq!(
+            crate::git::primera_linea_no_vacia("\n  \n  fatal: no\nmas\n"),
+            Some("fatal: no")
+        );
+        assert_eq!(crate::git::primera_linea_no_vacia(" \n\n"), None);
+        let op = crate::roadmap::Regenerar::nueva();
+        let detalle = |stderr: &str, idioma| {
+            denegada(&op, "denegada", stderr)
+                .diagnostico
+                .map(|d| d.texto(idioma))
+                .unwrap_or_default()
+        };
+        assert!(detalle("\n \nfatal: no\n", Idioma::Es).starts_with("fatal: no; "));
+        assert!(detalle("", Idioma::Es).starts_with("sin mensaje; "));
+        assert!(detalle(" \n", Idioma::En).starts_with("no message; "));
+    }
 
     /// A8-08: la linea de la transaccion como de la orden, con `clave=` el
     /// primero, sin `operacion` ni el `id` de la transaccion, y

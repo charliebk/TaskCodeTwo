@@ -149,12 +149,12 @@ crate::i18n::textos! {
         en: "the title cannot be empty or contain control characters",
     }
     SHA_ESPERADO_COMPLETO {
-        es: "el sha esperado tiene que ser completo (40 hex)",
-        en: "the expected sha must be complete (40 hex)",
+        es: "el sha esperado tiene que ser completo (40 o 64 hex en minusculas)",
+        en: "the expected sha must be complete (40 or 64 lowercase hex)",
     }
     SHA_COMPLETO {
-        es: "el sha tiene que ser completo (40 hex)",
-        en: "the sha must be complete (40 hex)",
+        es: "el sha tiene que ser completo (40 o 64 hex en minusculas)",
+        en: "the sha must be complete (40 or 64 lowercase hex)",
     }
     PR_CERRADO {
         es: "el PR esta cerrado sin mergear",
