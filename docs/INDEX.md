@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-151 — Regla 4D: Identidad de tarea y arreglo de formato-1 · etiquetas: regla-4d · rama fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de · terminada 2026-11-26 · tareas/04-terminadas/TASK-151/
 - TASK-150 — Auditoria 4D: utilidades comunes de E-S y tiempo (4 IMPORTANTE) · etiquetas: (sin etiquetas) · rama fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y · terminada 2026-11-25 · tareas/04-terminadas/TASK-150/
 - TASK-149 — Auditoria 4D: capa comun de ordenes y operaciones con dueno (6 IMPORTANTE) · etiquetas: (sin etiquetas) · rama fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope · terminada 2026-11-25 · tareas/04-terminadas/TASK-149/
 - TASK-147 — Auditoria 4D: A10 scripts de CI e instaladores (4 IMPORTANTE) · etiquetas: (sin etiquetas) · rama fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala · terminada 2026-11-25 · tareas/04-terminadas/TASK-147/

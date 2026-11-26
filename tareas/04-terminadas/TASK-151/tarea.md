@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de
 asignado_a: charlie.bk@gmail.com
@@ -73,6 +73,7 @@ Tests nuevos: `tarea::modelo::tests::id_de_carpeta_con_la_regla_del_id`, filas n
 | 2026-11-26T00:16:48Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T00:16:56Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T01:24:44Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T02:37:41Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -85,3 +86,10 @@ Tests nuevos: `tarea::modelo::tests::id_de_carpeta_con_la_regla_del_id`, filas n
 ## Verificacion ligera
 
 - 2026-11-26T02:07:40Z: ronda 1; commit revisado 784e7723743d96b53e86274fb32e86fd3ebe1544; commit verificado e29fcf980e0a0bd5a73d8eedac1e6705fa56be46; ficheros: crates/tc2/src/alta.rs; corregidos: MEN-1; pendientes: MEN-2
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 141 min
+- Paso de la hora: 141 min reales frente a 60 estimados
+- Cierre (finish): 1789 s, de 2026-11-26T02:07:52Z a 2026-11-26T02:37:41Z
