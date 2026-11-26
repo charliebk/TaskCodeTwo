@@ -473,7 +473,7 @@ pub(crate) fn o_guion(s: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::sin_catalogo;
+    use crate::estado::prueba::{ana, sin_catalogo};
     use crate::i18n::Idioma;
 
     /// Criterio 1 de TASK-037 (unitario): con el agente o sin identidad,
@@ -482,15 +482,7 @@ mod tests {
     /// conserva su `cache=`.
     #[test]
     fn approve_sin_persona_no_toca_nada() {
-        use crate::identidad::Cuenta;
-        use crate::plataforma::Proveedor;
-        let agente = || -> Result<Quien, Informe> {
-            Ok(Quien::Agente(Cuenta {
-                proveedor: Proveedor::GitHub,
-                id: 7,
-                login: "ana".to_owned(),
-            }))
-        };
+        let agente = || -> Result<Quien, Informe> { Ok(ana()) };
         let sin_cache = || -> Result<Quien, Informe> {
             Err(Informe::nuevo("identidad", Resultado::Rechazada)
                 .con("motivo", "identidad")
@@ -524,15 +516,7 @@ mod tests {
     /// llamado, `uso` sin preguntar siquiera quien es.
     #[test]
     fn approve_hito_sin_persona_o_mal_llamado_no_toca_nada() {
-        use crate::identidad::Cuenta;
-        use crate::plataforma::Proveedor;
-        let agente = || -> Result<Quien, Informe> {
-            Ok(Quien::Agente(Cuenta {
-                proveedor: Proveedor::GitHub,
-                id: 7,
-                login: "ana".to_owned(),
-            }))
-        };
+        let agente = || -> Result<Quien, Informe> { Ok(ana()) };
         type Quienes<'a> = &'a dyn Fn() -> Result<Quien, Informe>;
         let nadie = || -> Result<Quien, Informe> { unreachable!() };
         let casos: [(&[&str], Quienes<'_>, &str); 7] = [

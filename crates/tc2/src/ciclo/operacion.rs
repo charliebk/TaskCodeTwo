@@ -247,17 +247,16 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ciclo::prueba::{AHORA, Extra, ana};
-    use crate::estado::prueba::{estado, motivo, texto};
+    use crate::estado::prueba::{AHORA, Extra, ana, estado, motivo, texto};
 
     /// Sin plan aprobado ni filas de transicion.
     fn md(id: &str, estado: &str, asignado: Option<Asignado>) -> String {
-        crate::ciclo::prueba::md(id, estado, asignado, Extra::default())
+        crate::estado::prueba::md(id, estado, asignado, Extra::default())
     }
 
     /// La fila que anade el agente de Ana.
     fn fila(fase: &str) -> String {
-        crate::ciclo::prueba::fila(fase, "agente")
+        crate::estado::prueba::fila(fase, "agente")
     }
 
     /// C1 (unitario): desde cada estado de origen, `estado: descartada`, el

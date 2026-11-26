@@ -382,8 +382,9 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ciclo::prueba::{AHORA, Extra, ana, cuenta, fila};
-    use crate::estado::prueba::{EnMemoria, estado, motivo, texto};
+    use crate::estado::prueba::{
+        AHORA, EnMemoria, Extra, ana, cuenta, estado, fila, motivo, texto,
+    };
     use crate::grafo::DESCARTADA;
 
     const DIA: u64 = 86_400;
@@ -404,7 +405,7 @@ mod tests {
             plan_aprobado: true,
             hace: Some(hace),
         };
-        crate::ciclo::prueba::md(id, estado, asignado, extra)
+        crate::estado::prueba::md(id, estado, asignado, extra)
     }
 
     /// C1 (unitario): el dueno (su agente) libera una en curso: `planificada`,

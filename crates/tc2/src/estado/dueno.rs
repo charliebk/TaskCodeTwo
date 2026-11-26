@@ -144,8 +144,7 @@ pub fn con_arreglo(i: Informe) -> Informe {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ciclo::prueba::{Extra, md};
-    use crate::estado::prueba::estado;
+    use crate::estado::prueba::{Extra, estado, md};
 
     /// A8-19: ida y vuelta de la operacion entera, sin `resto`, con uno y con
     /// uno que lleva `|`; las anotaciones malas no se leen.
