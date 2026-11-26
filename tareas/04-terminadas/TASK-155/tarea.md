@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-155-regla-4d-preambulo-de-ordenes-con-dueno
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 27663234
-tokens_revision: 8796773
+tokens_revision: 11325452
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -81,6 +81,7 @@ Comprobacion final con `git grep` (`dueno: RefCell`, `fn dueno(&self) -> Option`
 | 2026-11-26T11:33:39Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T12:51:03Z | review | automatico | persona | 0.19.0 |
 | 2026-11-26T13:54:07Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T15:08:28Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -89,3 +90,11 @@ Comprobacion final con `git grep` (`dueno: RefCell`, `fn dueno(&self) -> Option`
 | 2026-11-26T12:51:03Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 28 | 20033 | 6192761 | 7466 | 0 | 6220288 | - | - |
 | 2026-11-26T12:51:03Z | implementacion | agente:acc1dc5cd41d9a2e0 | 214 | 731468 | 20638950 | 72314 | 14 | 21442946 | - | - |
 | 2026-11-26T13:54:06Z | revision | agente:a7daef2eedc08952e | 104 | 196136 | 8573351 | 27182 | 6 | 8796773 | 1 | rust-wasm-reviewer |
+| 2026-11-26T14:34:45Z | revision | agente:a6018577a67ed934a | 48 | 374844 | 2133408 | 20379 | 3 | 2528679 | 2 | rust-wasm-reviewer |
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 215 min
+- Paso de la hora: 215 min reales frente a 60 estimados
+- Cierre (finish): 2021 s, de 2026-11-26T14:34:47Z a 2026-11-26T15:08:28Z
