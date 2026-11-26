@@ -67,6 +67,7 @@ Comprobacion final con `git grep` (`is_ascii_hexdigit`, `'a'..='f'`, `b'a'..=b'f
   - `cierre::huella` hasheando `&s.as_bytes()[1..]` (otro hash) → rojo `confianza::cierre::tests::huella_es_el_sha256_esperado`
   - `primera_linea_no_vacia` con `.next()` (primera linea aunque este vacia) → rojo `estado::transaccion::tests::denegada_toma_la_primera_linea_no_vacia_o_sin_mensaje_traducido`
   - Helper buscado: `git grep "fn es_sha|sha_valido|sha_hex|sha256::hex|primera_linea"` (existian `orden::es_sha`, `conexion::sha_valido`, `cierre::sha_hex`, `distribucion::sha256::hex` y `puerto::primera_linea`). Usos buscados: `is_ascii_hexdigit`, `'a'..='f'`, `b'a'..=b'f'`, `len() == 40`, `ring::digest`, `find(|l| !l.is_empty())`. Criterios citados: 4D-06, 4D-07 y 4D-08 de `docs/auditoria-4d-2026-11-25.md`
+- rust-wasm-reviewer — e8036d0
 
 ## Transiciones
 
