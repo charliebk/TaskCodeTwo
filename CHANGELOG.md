@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-153 (fix) — Regla 4D: SHA y primera linea de stderr (2026-11-26)
 - TASK-152 (fix) — Regla 4D: Saneado de texto y escape de ordenes (2026-11-26)
 - TASK-151 (fix) — Regla 4D: Identidad de tarea y arreglo de formato-1 (2026-11-26)
 - TASK-150 (fix) — Auditoria 4D: utilidades comunes de E-S y tiempo (4 IMPORTANTE) (2026-11-25)

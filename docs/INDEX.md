@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-153 — Regla 4D: SHA y primera linea de stderr · etiquetas: regla-4d · rama fix/task-153-regla-4d-sha-y-primera-linea-de-stderr · terminada 2026-11-26 · tareas/04-terminadas/TASK-153/
 - TASK-152 — Regla 4D: Saneado de texto y escape de ordenes · etiquetas: regla-4d · rama fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or · terminada 2026-11-26 · tareas/04-terminadas/TASK-152/
 - TASK-151 — Regla 4D: Identidad de tarea y arreglo de formato-1 · etiquetas: regla-4d · rama fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de · terminada 2026-11-26 · tareas/04-terminadas/TASK-151/
 - TASK-150 — Auditoria 4D: utilidades comunes de E-S y tiempo (4 IMPORTANTE) · etiquetas: (sin etiquetas) · rama fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y · terminada 2026-11-25 · tareas/04-terminadas/TASK-150/

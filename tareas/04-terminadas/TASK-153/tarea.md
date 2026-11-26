@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-153-regla-4d-sha-y-primera-linea-de-stderr
 asignado_a: charlie.bk@gmail.com
@@ -78,6 +78,7 @@ Comprobacion final con `git grep` (`is_ascii_hexdigit`, `'a'..='f'`, `b'a'..=b'f
 | 2026-11-26T04:42:27Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T04:42:30Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T06:06:16Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T07:43:34Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -90,3 +91,10 @@ Comprobacion final con `git grep` (`is_ascii_hexdigit`, `'a'..='f'`, `b'a'..=b'f
 ## Verificacion ligera
 
 - 2026-11-26T07:07:25Z: ronda 1; commit revisado 96271bfd59c2aff4d4881be29b40f12b3c02cb79; commit verificado dfaf779db76a099dcfd210b7b75f069012fa1f3c; ficheros: crates/tc2/src/git/puerto.rs, crates/tc2/src/i18n/catalogo/plataforma.rs; corregidos: MEN-1, MEN-3; pendientes: MEN-2, MEN-4
+
+## Duracion
+
+- Estimada: 45 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 181 min
+- Paso de la hora: 181 min reales frente a 45 estimados
+- Cierre (finish): 2159 s, de 2026-11-26T07:07:35Z a 2026-11-26T07:43:34Z
