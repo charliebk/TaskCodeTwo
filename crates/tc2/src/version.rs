@@ -62,11 +62,7 @@ pub fn target_actual() -> String {
 /// Datos de `version` para el ejecutable de `ruta`.
 pub fn datos(ruta: &Path) -> Result<DatosVersion, Informe> {
     let bytes = std::fs::read(ruta).map_err(|e| {
-        Informe::nuevo(VERSION, Resultado::Error).diagnostico(
-            Mensaje::nuevo(&txt::NO_SE_LEE_EL_EJECUTABLE)
-                .con("ruta", ruta.display().to_string())
-                .con("error", e.to_string()),
-        )
+        crate::lectura::no_se_lee(VERSION, &txt::NO_SE_LEE_EL_EJECUTABLE, ruta, e, false)
     })?;
     Ok(DatosVersion {
         version: crate::VERSION.to_owned(),

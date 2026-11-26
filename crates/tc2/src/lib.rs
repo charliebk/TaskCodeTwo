@@ -337,10 +337,12 @@ fn orden_version(json: bool, args: &[String], idioma: Idioma) -> Salida {
     }
     let datos = std::env::current_exe()
         .map_err(|e| {
-            Informe::nuevo(version::VERSION, Resultado::Error).diagnostico(
-                Mensaje::nuevo(&i18n::catalogo::actualizar::NO_SE_LEE_EL_EJECUTABLE)
-                    .con("ruta", "current_exe")
-                    .con("error", e.to_string()),
+            lectura::no_se_lee(
+                version::VERSION,
+                &i18n::catalogo::actualizar::NO_SE_LEE_EL_EJECUTABLE,
+                std::path::Path::new("current_exe"),
+                e,
+                false,
             )
         })
         .and_then(|exe| version::datos(&exe));
@@ -717,26 +719,15 @@ fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
         }
     };
     let g = git::Git::nuevo();
-    // Las ramas `*/task-*` se leen una vez, antes de la transaccion: el ID
-    // nuevo queda por encima de todas (F2-4b). Sin red no se reserva nada.
-    let ocupados = match git::ids_con_rama(&g, &dir, alta::NOMBRE) {
+    let ocupados = match alta::ocupados_de(&g, &dir, alta::NOMBRE) {
         Ok(o) => o,
-        Err(i) => {
-            let mut i = i.renombrado(alta::NOMBRE);
-            if i.resultado == Resultado::Sinred {
-                i = i.con("pendiente", "no");
-            }
-            return i;
-        }
+        Err(i) => return i,
     };
     // La historia de `develop` para la estimacion (F3-13), tambien antes.
     let op = alta::Alta::con_entrada(entrada)
         .con_ocupados(ocupados)
         .con_commits(estimacion::commits_de(&g, &dir));
-    let personas = roadmap::personas(&g, &dir);
-    let generar = roadmap::generador(&personas);
-    let c = estado::Contexto::nuevo(&g, &dir, &catalogo, Some(&generar));
-    let mut i = estado::transaccion(&c, &op).renombrado(alta::NOMBRE);
+    let mut i = roadmap::transaccion_con_roadmap(&g, &dir, &catalogo, &op).renombrado(alta::NOMBRE);
     alta::referencia_a_uso(&mut i);
     if i.resultado == Resultado::Ok
         && let (Some(id), Some(rama)) = (op.id(), op.rama())

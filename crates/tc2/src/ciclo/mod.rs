@@ -246,7 +246,7 @@ fn paso_dejar(e: &Entorno<'_>, id: &str, destino: Option<&str>) -> Result<Inform
                     .con("que", m),
             ));
     }
-    let t = e.escribir(op.op());
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, op.op());
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => {
             let mut i = t;
@@ -313,7 +313,7 @@ pub fn pausa_en(e: &Entorno<'_>, id: &str, reanudar: bool) -> Informe {
         Ok(q) => Pausar::nueva(id, &q, reanudar, e.ahora),
         Err(i) => return como_orden(i, if reanudar { REANUDAR } else { PAUSA }, "id", id),
     };
-    let t = e.escribir(&op);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     let i = con_dueno(t, op.base.dueno.login());
     como_orden(i, op.nombre(), "id", id)
 }
@@ -325,7 +325,7 @@ fn paso_descartar(e: &Entorno<'_>, id: &str, motivo: &str) -> Result<Informe, In
     let principal = git::traer(g, e.dir, DESCARTAR)?;
     let quien = (e.quien)()?;
     let op = Descartar::nueva(id, &quien, motivo, e.ahora);
-    let t = e.escribir(&op);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         // Publicado, o ya descartada (repetir termina de quitar el worktree).
         Resultado::Ok | Resultado::SinCambios => Ok(con_worktree(t, g, &principal, e.dir, id)),

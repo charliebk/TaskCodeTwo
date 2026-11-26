@@ -12,6 +12,7 @@ use super::texto::{hooks_con_tc2, quitar_bloque, quitar_del_path, quitar_miembro
 use super::{Accion, Contexto, Decision, Efecto, NOMBRE, orden_borrar, t};
 use crate::contrato::Informe;
 use crate::git::misma_ruta;
+use crate::i18n::catalogo::comun::NO_SE_LEE;
 use crate::instalacion::{Modo, Sistema, orden_del_gestor, ruta_old};
 use crate::lectura::{no_se_lee, opcional};
 
@@ -61,9 +62,15 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
     // Lo que se va a quitar entero: para saber si una carpeta queda vacia.
     let mut quitados: BTreeSet<PathBuf> = BTreeSet::new();
     let mut path = if windows {
-        c.maquina
-            .leer_path_usuario()
-            .map_err(|er| no_se_lee(NOMBRE, Path::new("HKCU\\Environment\\Path"), &er))?
+        c.maquina.leer_path_usuario().map_err(|er| {
+            no_se_lee(
+                NOMBRE,
+                &NO_SE_LEE,
+                Path::new("HKCU\\Environment\\Path"),
+                er,
+                true,
+            )
+        })?
     } else {
         None
     };
@@ -92,7 +99,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
             && windows
             && c.maquina
                 .en_uso_por_otro(&bin, e.pid)
-                .map_err(|er| no_se_lee(NOMBRE, &bin, &er))?;
+                .map_err(|er| no_se_lee(NOMBRE, &NO_SE_LEE, &bin, er, true))?;
         let mut grupo: Vec<Accion> = Vec::new();
         let path_antes = path.clone();
         // Lo que este grupo quita: solo cuenta para las carpetas si se aplica.
@@ -371,8 +378,10 @@ fn instalados(c: &Contexto<'_>) -> Result<Option<serde_json::Value>, Informe> {
         Ok(v) => Ok(v.and_then(Result::ok)),
         Err(e) => Err(no_se_lee(
             NOMBRE,
+            &NO_SE_LEE,
             &crate::inventario::ruta_instalados(&dir),
-            &e,
+            e,
+            true,
         )),
     }
 }

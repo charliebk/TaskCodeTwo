@@ -103,6 +103,26 @@ pub fn generador(personas: &Personas) -> impl Fn(&dyn Estado) -> Result<String, 
     move |e: &dyn Estado| de_estado(e, personas)
 }
 
+/// `op` por el punto unico de escritura con el `ROADMAP.md` regenerado en
+/// el mismo commit (4D-19): las personas de la base y su [`generador`]. Lo
+/// usan las ordenes del ciclo (`ciclo`, `plan`, `toma`), `new`, `import`,
+/// `review` y `roadmap --escribir`; `estimacion::rellenar` escribe la rama
+/// de estado sin el: el `ROADMAP.md` no muestra estimaciones y no queda
+/// desfasado.
+pub fn transaccion_con_roadmap(
+    g: &Git,
+    dir: &Path,
+    catalogo: Catalogo<'_>,
+    op: &dyn Operacion,
+) -> Informe {
+    let personas = personas(g, dir);
+    let generar = generador(&personas);
+    estado::transaccion(
+        &estado::Contexto::nuevo(g, dir, catalogo, Some(&generar)),
+        op,
+    )
+}
+
 /// El `ROADMAP.md` de `estado`: generado alrededor de su zona manual (o la
 /// de por defecto), o el que hay tal cual si su zona esta rota (D3).
 pub fn de_estado(estado: &dyn Estado, personas: &Personas) -> Result<String, Fallo> {
@@ -498,7 +518,7 @@ pub fn escribir_en(g: &Git, dir: &Path, catalogo: Catalogo<'_>) -> Informe {
         Ok(r) => r,
         Err(i) => return i.renombrado(NOMBRE),
     };
-    let (personas, mut avisos) = personas_con_avisos(g, dir);
+    let (_, mut avisos) = personas_con_avisos(g, dir);
     let mut preparado = None;
     let mut editada = false;
     let op = match (lectura, carpeta.as_deref()) {
@@ -518,9 +538,7 @@ pub fn escribir_en(g: &Git, dir: &Path, catalogo: Catalogo<'_>) -> Informe {
         }
         _ => Regenerar::nueva(),
     };
-    let generar = generador(&personas);
-    let c = estado::Contexto::nuevo(g, dir, catalogo, Some(&generar));
-    let mut i = estado::transaccion(&c, &op).renombrado(NOMBRE);
+    let mut i = transaccion_con_roadmap(g, dir, catalogo, &op).renombrado(NOMBRE);
     if let (Some(p), Some(carpeta)) = (&preparado, carpeta.as_deref())
         && i.resultado != Resultado::Ok
         && let Err(e) = restaurar_indice(g, carpeta, p)

@@ -158,10 +158,21 @@ fn empezada(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
 }
 
 fn review(g: &Git, dir: &Path, doble: &Rc<Apuntes>, esperas: &[Duration]) -> Informe {
+    review_como(g, dir, doble, esperas, &ana)
+}
+
+/// [`review`] lanzado por `quien`.
+fn review_como(
+    g: &Git,
+    dir: &Path,
+    doble: &Rc<Apuntes>,
+    esperas: &[Duration],
+    quien: &dyn Fn() -> Result<Quien, Informe>,
+) -> Informe {
     let base = toma::Entorno {
         dir,
         git: g,
-        quien: &ana,
+        quien,
         catalogo: &catalogo,
         ahora: tc2::identidad::ahora(),
     };
@@ -565,4 +576,58 @@ fn review_guarda_el_informe_del_head_anterior_antes_del_push() {
     // Los dos informes siguen en la rama de estado.
     assert!(informe(&h1).is_some());
     assert_eq!(*doble.lecturas.borrow(), [(12, 99001), (12, 99001)]);
+}
+
+/// IMP-2 de TASK-156 (A8-09): `review` de una tarea que lleva otra persona
+/// se rechaza con el login de quien la lleva (`asignado=`), sin push, PR
+/// ni cambio de estado.
+#[test]
+fn review_de_una_tarea_de_otra_persona_dice_quien_la_lleva() {
+    let f = Fixture::nueva("review-otra-persona");
+    let g = f.git();
+    let (bare, clon, _wt) = empezada(&f, &g);
+    let beto = || -> Result<Quien, Informe> {
+        Ok(Quien::Agente(Cuenta {
+            proveedor: Proveedor::GitHub,
+            id: 8,
+            login: "beto".to_owned(),
+        }))
+    };
+    let doble = Rc::new(Apuntes::default());
+    let antes = f.crudo(&bare, &["rev-parse", estado::RAMA]);
+
+    let i = review_como(&g, &clon, &doble, &[], &beto);
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("de-otra-persona"), "{}", i.linea());
+    assert_eq!(i.valor("asignado"), Some("ana"), "{}", i.linea());
+    assert!(doble.prs.borrow().is_empty(), "PR abierto en un rechazo");
+    assert_eq!(f.crudo(&bare, &["rev-parse", estado::RAMA]), antes);
+}
+
+/// IMP-2 de TASK-156 (A8-09): `review` de una tarea de la 0.16 (formato 1)
+/// se rechaza con su arreglo, `arreglo=tc2 actualizar`.
+#[test]
+fn review_de_una_tarea_de_formato_1_da_su_arreglo() {
+    let f = Fixture::nueva("review-formato-1");
+    let g = f.git();
+    let (bare, clon, _wt) = empezada(&f, &g);
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |_| {
+        "---\nid: TASK-001\ntitulo: \"Uno\"\ntipo: feature\nsprint: 0\netiquetas: []\n\
+         complejidad: null\nmodelo_sugerido: sonnet\nestado: en-curso\nplan_aprobado: true\n\
+         rama: feature/task-001-uno\nasignado_a: null\nagente_revisor: general-purpose\n\
+         skills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\n\
+         revision_codex: false\ntokens_diseno: null\ntokens_implementacion: null\n\
+         tokens_revision: null\ncreado: 2026-01-01\nactualizado: 2026-01-01\n\
+         dependencias: []\n---\n"
+            .to_owned()
+    });
+    let doble = Rc::new(Apuntes::default());
+    let antes = f.crudo(&bare, &["rev-parse", estado::RAMA]);
+
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("formato-1"), "{}", i.linea());
+    assert_eq!(i.valor("arreglo"), Some("tc2 actualizar"), "{}", i.linea());
+    assert!(doble.prs.borrow().is_empty(), "PR abierto en un rechazo");
+    assert_eq!(f.crudo(&bare, &["rev-parse", estado::RAMA]), antes);
 }

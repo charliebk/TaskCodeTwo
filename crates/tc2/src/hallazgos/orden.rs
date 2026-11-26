@@ -66,6 +66,7 @@ use crate::contrato::{Informe, Resultado, valor_de};
 use crate::git::es_sha;
 use crate::i18n::catalogo::hallazgos as txt;
 use crate::i18n::{Idioma, Mensaje};
+use crate::lectura::no_se_lee;
 use crate::verificacion::informe;
 
 /// Nombre de la orden.
@@ -213,19 +214,11 @@ fn args(a: &[String]) -> Result<Args, Informe> {
     Ok(r)
 }
 
-fn fallo_io(p: &Path, error: String) -> Informe {
-    Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
-        Mensaje::nuevo(&txt::NO_SE_LEE)
-            .con("ruta", p.display().to_string())
-            .con("error", error),
-    )
-}
-
 /// Una entrada que no es el informe (respuesta, diff, contexto, JSON,
 /// rutas): con tope y `U+FFFD`, como antes de TASK-150 (IMP-1).
 fn leer_entrada(p: &Path, tope: u64) -> Result<String, Informe> {
     crate::lectura::texto_con_tope_lossy(p, tope)
-        .map_err(|e| fallo_io(p, e.to_string()))?
+        .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, p, e, false))?
         .ok_or_else(|| {
             Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
                 Mensaje::nuevo(&txt::DEMASIADO_GRANDE)
@@ -304,15 +297,18 @@ fn validar(a: &[String]) -> Result<Informe, Informe> {
     };
     let v = super::validar_con(revisora, &respuesta, &diff, inf.as_ref(), &abiertos);
     if let Some(p) = &a.salida {
-        let texto = serde_json::to_string_pretty(&v).map_err(|e| fallo_io(p, e.to_string()))?;
-        std::fs::write(p, texto + "\n").map_err(|e| fallo_io(p, e.to_string()))?;
+        let texto = serde_json::to_string_pretty(&v)
+            .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, p, e, false))?;
+        std::fs::write(p, texto + "\n")
+            .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, p, e, false))?;
     }
     if let Some(p) = &a.resumen {
-        std::fs::write(p, super::resumen_markdown(&v)).map_err(|e| fallo_io(p, e.to_string()))?;
+        std::fs::write(p, super::resumen_markdown(&v))
+            .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, p, e, false))?;
     }
     if let Some(p) = &a.prosa {
         std::fs::write(p, super::prosa(revisora, &respuesta))
-            .map_err(|e| fallo_io(p, e.to_string()))?;
+            .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, p, e, false))?;
     }
     let mut i = Informe::nuevo(NOMBRE, Resultado::Ok)
         .con("revisora", revisora.as_str())
@@ -337,8 +333,9 @@ fn leer_validados(p: &Path) -> Option<super::Validados> {
 }
 
 fn escribir_json(p: &Path, v: &serde_json::Value) -> Result<(), Informe> {
-    let texto = serde_json::to_string_pretty(v).map_err(|e| fallo_io(p, e.to_string()))?;
-    std::fs::write(p, texto + "\n").map_err(|e| fallo_io(p, e.to_string()))
+    let texto = serde_json::to_string_pretty(v)
+        .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, p, e, false))?;
+    std::fs::write(p, texto + "\n").map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, p, e, false))
 }
 
 fn veredicto(a: &[String]) -> Result<Informe, Informe> {
@@ -358,7 +355,8 @@ fn veredicto(a: &[String]) -> Result<Informe, Informe> {
     let v = super::veredicto_ronda(&revisoras, decision.as_ref());
     let lotes = super::anotaciones(&v);
     let (titulo, resumen) = (v.titulo(), super::resumen_veredicto(&v, &extra));
-    std::fs::create_dir_all(&dir).map_err(|e| fallo_io(&dir, e.to_string()))?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, &dir, e, false))?;
     let salida_de = |anotaciones: &[super::Anotacion]| {
         serde_json::json!({
             "title": titulo,
@@ -439,10 +437,7 @@ fn origen_y_config(
     dir: &Path,
 ) -> (Option<u64>, crate::config::Config, Vec<String>) {
     let mut avisos = Vec::new();
-    let config = crate::config::de_base(g, dir).unwrap_or_else(|_| {
-        avisos.push("config-de-base-no-leida".to_owned());
-        crate::config::Config::suelo()
-    });
+    let config = crate::config::de_base_o_suelo_con_aviso(g, dir, &mut avisos);
     let origen = origen
         .or_else(|| config.plataforma.as_ref().and_then(|p| p.revisor_id))
         .filter(|id| *id != 0);
@@ -453,7 +448,8 @@ fn origen_y_config(
 }
 
 fn carpeta_actual() -> Result<PathBuf, Informe> {
-    std::env::current_dir().map_err(|e| fallo_io(Path::new("."), e.to_string()))
+    std::env::current_dir()
+        .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, Path::new("."), e, false))
 }
 
 fn id_de_app(v: &str) -> Result<u64, Informe> {
@@ -589,8 +585,10 @@ fn ronda(a: &[String]) -> Result<Informe, Informe> {
         }
     };
     let d = super::ronda::decidir(previa.as_ref(), &cambiados, tope, eleccion.ligera_pendiente);
-    std::fs::create_dir_all(&dir_salida).map_err(|e| fallo_io(&dir_salida, e.to_string()))?;
-    let v = serde_json::to_value(&d).map_err(|e| fallo_io(&dir_salida, e.to_string()))?;
+    std::fs::create_dir_all(&dir_salida)
+        .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, &dir_salida, e, false))?;
+    let v = serde_json::to_value(&d)
+        .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, &dir_salida, e, false))?;
     escribir_json(&dir_salida.join("ronda.json"), &v)?;
     Ok(Informe::nuevo(NOMBRE, Resultado::Ok)
         .con("ronda", d.ronda.to_string())
@@ -735,15 +733,17 @@ fn abiertos(a: &[String]) -> Result<Informe, Informe> {
     let d = leer_decision(&r)?;
     let det: Detalle = leer_json(&detalle, "un detalle de tc2 revisoras")?;
     let reparto = super::ronda::repartir(&d.abiertos, &det.revisoras);
-    std::fs::create_dir_all(&dir).map_err(|e| fallo_io(&dir, e.to_string()))?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, &dir, e, false))?;
     let mut dados = 0;
     for (i, lista) in reparto.iter().enumerate() {
         dados += lista.len();
-        let v = serde_json::to_value(lista).map_err(|e| fallo_io(&dir, e.to_string()))?;
+        let v = serde_json::to_value(lista)
+            .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, &dir, e, false))?;
         escribir_json(&dir.join(format!("abiertos-{i}.json")), &v)?;
         let md = dir.join(format!("abiertos-{i}.md"));
         std::fs::write(&md, super::ronda::abiertos_markdown(lista))
-            .map_err(|e| fallo_io(&md, e.to_string()))?;
+            .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, &md, e, false))?;
     }
     let graves = d.abiertos.iter().filter(|a| a.grave()).count();
     Ok(Informe::nuevo(NOMBRE, Resultado::Ok)
@@ -811,7 +811,8 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
         tope,
     };
     let texto = super::prompt::componer(&partes);
-    std::fs::write(&salida, &texto).map_err(|e| fallo_io(&salida, e.to_string()))?;
+    std::fs::write(&salida, &texto)
+        .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, &salida, e, false))?;
     let si = |b: bool| if b { "si" } else { "no" };
     Ok(Informe::nuevo(NOMBRE, Resultado::Ok)
         .con("revisora", revisora.as_str())

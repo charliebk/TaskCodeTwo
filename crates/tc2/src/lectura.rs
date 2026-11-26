@@ -24,28 +24,44 @@ use std::io::{self, Read as _};
 use std::path::Path;
 
 use crate::contrato::{Informe, Resultado};
-use crate::i18n::Mensaje;
 use crate::i18n::catalogo::comun::NO_SE_LEE;
+use crate::i18n::{Mensaje, Texto};
 use crate::plataforma::errores::sanear;
 
-/// Informe `{op} error ruta=...` de un fichero que existe y no se lee.
-pub(crate) fn no_se_lee(op: &str, ruta: &Path, e: &io::Error) -> Informe {
+/// Informe `{op} error` de un fichero que no se lee (o no se escribe), el
+/// unico de todas las ordenes (IMP-1 de TASK-156): el diagnostico es
+/// `texto` (el `NO_SE_LEE` del catalogo de la orden) con `{ruta}` y
+/// `{error}`. Con `ruta_en_linea`, la linea lleva ademas `ruta=` (la
+/// lectura de un fichero propio: `init`, `desinstalar`, la configuracion);
+/// `seleccion`, `revisoras` y `hallazgos` no la ponen.
+pub(crate) fn no_se_lee(
+    op: &str,
+    texto: &'static Texto,
+    ruta: &Path,
+    error: impl std::fmt::Display,
+    ruta_en_linea: bool,
+) -> Informe {
     let r = ruta.display().to_string();
-    Informe::nuevo(op, Resultado::Error)
-        .con("ruta", r.clone())
-        .diagnostico(
-            Mensaje::nuevo(&NO_SE_LEE)
-                .con("ruta", r)
-                .con("error", e.to_string()),
-        )
+    let i = Informe::nuevo(op, Resultado::Error);
+    let i = if ruta_en_linea {
+        i.con("ruta", r.clone())
+    } else {
+        i
+    };
+    i.diagnostico(
+        Mensaje::nuevo(texto)
+            .con("ruta", r)
+            .con("error", error.to_string()),
+    )
 }
 
-/// Lee un fichero; `None` si no existe y [`no_se_lee`] si no se lee.
+/// Lee un fichero; `None` si no existe y [`no_se_lee`] (con `ruta=`) si
+/// no se lee.
 pub(crate) fn opcional(op: &str, ruta: &Path) -> Result<Option<Vec<u8>>, Informe> {
     match std::fs::read(ruta) {
         Ok(b) => Ok(Some(b)),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(no_se_lee(op, ruta, &e)),
+        Err(e) => Err(no_se_lee(op, &NO_SE_LEE, ruta, e, true)),
     }
 }
 

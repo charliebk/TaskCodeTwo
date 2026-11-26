@@ -55,6 +55,7 @@ use crate::git::Git;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::seleccion as txt;
 use crate::inventario::{self, Inventario, Origen};
+use crate::lectura::no_se_lee;
 use crate::plan::heuristica;
 use crate::tarea::{Cuerpo, Tarea};
 use crate::verificacion::informe::{self, seccion_revisor};
@@ -239,6 +240,19 @@ fn tabla_ilegible(comando: &str, error: String) -> Informe {
         .diagnostico(Mensaje::nuevo(&txt::TABLA_ILEGIBLE).con("error", error))
 }
 
+/// El texto de `ruta` hasta [`TOPE_RUTAS`] bytes (con `U+FFFD`), o el
+/// informe [`no_se_lee`] de `comando` (sin `ruta=` en la linea) si no se
+/// lee o pasa del tope.
+fn leer_con_tope(comando: &str, ruta: &str) -> Result<String, Informe> {
+    let p = Path::new(ruta);
+    crate::lectura::texto_con_tope_lossy(p, TOPE_RUTAS)
+        .map_err(|x| no_se_lee(comando, &txt::NO_SE_LEE, p, x, false))?
+        .ok_or_else(|| {
+            let e = format!("mas de {TOPE_RUTAS} bytes");
+            no_se_lee(comando, &txt::NO_SE_LEE, p, e, false)
+        })
+}
+
 /// La complejidad de la seleccion: la mayor entre la declarada y la
 /// heuristica (F1-15 decision 1).
 pub fn complejidad(r: &heuristica::Resolucion) -> &'static str {
@@ -408,23 +422,15 @@ pub fn orden(a: &[String], e: &Entorno<'_>) -> Informe {
 
 fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     let a = args(a)?;
-    let fallo_lectura = |ruta: &str, error: String| {
-        Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
-            Mensaje::nuevo(&txt::NO_SE_LEE)
-                .con("ruta", ruta)
-                .con("error", error),
-        )
-    };
     let texto = match a.rutas.as_deref() {
         Some("-") => {
+            let ilegible = |x: String| no_se_lee(NOMBRE, &txt::NO_SE_LEE, Path::new("-"), x, false);
             let b = (e.stdin)()
-                .map_err(|x| fallo_lectura("-", x.to_string()))?
-                .ok_or_else(|| fallo_lectura("-", format!("mas de {TOPE_RUTAS} bytes")))?;
-            String::from_utf8(b).map_err(|x| fallo_lectura("-", x.to_string()))?
+                .map_err(|x| ilegible(x.to_string()))?
+                .ok_or_else(|| ilegible(format!("mas de {TOPE_RUTAS} bytes")))?;
+            String::from_utf8(b).map_err(|x| ilegible(x.to_string()))?
         }
-        Some(f) => crate::lectura::texto_con_tope_lossy(Path::new(f), TOPE_RUTAS)
-            .map_err(|x| fallo_lectura(f, x.to_string()))?
-            .ok_or_else(|| fallo_lectura(f, format!("mas de {TOPE_RUTAS} bytes")))?,
+        Some(f) => leer_con_tope(NOMBRE, f)?,
         None => return Err(uso("sin-rutas")),
     };
     let rutas = separar_rutas(&texto, a.nul);
@@ -432,10 +438,7 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     let mut avisos = f.avisos.clone();
     let mut carril = Carril::Funcionalidad;
     let mut cx: Option<String> = None;
-    let config = crate::config::de_base(e.git, e.dir).unwrap_or_else(|_| {
-        avisos.push("config-de-base-no-leida".to_owned());
-        crate::config::Config::suelo()
-    });
+    let config = crate::config::de_base_o_suelo_con_aviso(e.git, e.dir, &mut avisos);
     let mut doms = dominios_de(None, &rutas, &config).map_err(|x| tabla_ilegible(NOMBRE, x))?;
     if let Some(id) = &a.tarea {
         let leida = crate::estado::leer(e.git, e.dir)
@@ -482,10 +485,7 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         &f.inventario,
         &ctx,
     )
-    .map_err(|x| {
-        Informe::nuevo(NOMBRE, Resultado::Error)
-            .diagnostico(Mensaje::nuevo(&txt::TABLA_ILEGIBLE).con("error", x))
-    })?;
+    .map_err(|x| tabla_ilegible(NOMBRE, x))?;
     avisos.append(&mut s.avisos);
     s.avisos = avisos;
     let mut i = con_seleccion(Informe::nuevo(NOMBRE, Resultado::Ok), &s)
@@ -496,13 +496,13 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         let (estado, seccion) = informe_revisor(inf, artefacto);
         if let Some(texto) = seccion {
             std::fs::write(sec, texto)
-                .map_err(|x| fallo_lectura(&sec.display().to_string(), x.to_string()))?;
+                .map_err(|x| no_se_lee(NOMBRE, &txt::NO_SE_LEE, sec, x, false))?;
         }
         i = i.con("informe", estado);
     }
     if let Some(d) = &a.detalle {
         std::fs::write(d, detalle(&s, &f.catalogo))
-            .map_err(|x| fallo_lectura(&d.display().to_string(), x.to_string()))?;
+            .map_err(|x| no_se_lee(NOMBRE, &txt::NO_SE_LEE, d, x, false))?;
     }
     Ok(i)
 }
@@ -560,20 +560,9 @@ fn paso_seleccion(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
             _ => return Err(uso_seleccion("argumento-desconocido")),
         }
     }
-    let error = |ruta: &str, err: String| {
-        Informe::nuevo(SELECCION, Resultado::Error).diagnostico(
-            Mensaje::nuevo(&txt::NO_SE_LEE)
-                .con("ruta", ruta)
-                .con("error", err),
-        )
-    };
     let (t, c) = match (&fichero, &id) {
-        (Some(f), _) => {
-            let texto = crate::lectura::texto_con_tope_lossy(Path::new(f), TOPE_RUTAS)
-                .map_err(|x| error(f, x.to_string()))?
-                .ok_or_else(|| error(f, format!("mas de {TOPE_RUTAS} bytes")))?;
-            tarea_de_fichero(&texto).map_err(|x| error(f, x))?
-        }
+        (Some(f), _) => tarea_de_fichero(&leer_con_tope(SELECCION, f)?)
+            .map_err(|x| no_se_lee(SELECCION, &txt::NO_SE_LEE, Path::new(f), x, false))?,
         (None, Some(id)) => {
             let v = crate::estado::leer(e.git, e.dir).map_err(|i| i.renombrado(SELECCION))?;
             crate::estado::tarea_de(&v, id).map_err(|f| f.informe(SELECCION))?
@@ -581,20 +570,12 @@ fn paso_seleccion(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         (None, None) => return Err(uso_seleccion("sin-tarea")),
     };
     let rutas = match &rutas_f {
-        Some(f) => separar_rutas(
-            &crate::lectura::texto_con_tope_lossy(Path::new(f), TOPE_RUTAS)
-                .map_err(|x| error(f, x.to_string()))?
-                .ok_or_else(|| error(f, format!("mas de {TOPE_RUTAS} bytes")))?,
-            false,
-        ),
+        Some(f) => separar_rutas(&leer_con_tope(SELECCION, f)?, false),
         None => Vec::new(),
     };
     let f = fuentes(e.git, e.dir, e.claude, &[]);
     let mut avisos = f.avisos.clone();
-    let config = crate::config::de_base(e.git, e.dir).unwrap_or_else(|_| {
-        avisos.push("config-de-base-no-leida".to_owned());
-        crate::config::Config::suelo()
-    });
+    let config = crate::config::de_base_o_suelo_con_aviso(e.git, e.dir, &mut avisos);
     let (carril, r) = de_tarea(&t, &c);
     let cx = complejidad(&r);
     let n = carril.roles_diseno(r.roles, &t.tipo, &config);

@@ -131,8 +131,15 @@ fn ramas_raiz(
     let mut cambios = Vec::with_capacity(ficheros.len());
     for f in ficheros {
         let ruta = principal.join(f);
-        let bytes =
-            std::fs::read(&ruta).map_err(|e| crate::lectura::no_se_lee(NOMBRE, &ruta, &e))?;
+        let bytes = std::fs::read(&ruta).map_err(|e| {
+            crate::lectura::no_se_lee(
+                NOMBRE,
+                &crate::i18n::catalogo::comun::NO_SE_LEE,
+                &ruta,
+                e,
+                true,
+            )
+        })?;
         cambios.push(Cambio::nuevo(
             f.as_str(),
             String::from_utf8_lossy(&bytes).into_owned(),

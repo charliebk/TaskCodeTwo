@@ -266,3 +266,30 @@ fn plugin_con_skills_ilegible_da_aviso() {
         serde_json::json!(["taskcode-plugin:rust-wasm-reviewer"])
     );
 }
+
+/// MEN-1 de TASK-156: un `--rutas <fichero>` de `TOPE_RUTAS + 1` bytes es
+/// `error` con «mas de», igual que por stdin (nunca una lista vacia).
+#[test]
+fn rutas_en_fichero_por_encima_del_tope_fallan() -> std::io::Result<()> {
+    let f = Fixture::nueva("revisoras-tope-fichero");
+    let (_bare, clon) = f.remoto_y_clon();
+    let grande = f.raiz.join("rutas.txt");
+    std::fs::File::create(&grande)?.set_len(tc2::seleccion::orden::TOPE_RUTAS + 1)?;
+    let o = comun::orden_tc2()
+        .arg("revisoras")
+        .arg("--rutas")
+        .arg(&grande)
+        .args(["--complejidad", "simple"])
+        .current_dir(&clon)
+        .envs(f.entorno())
+        .env("CLAUDE_CONFIG_DIR", f.raiz.join("claude-vacia"))
+        .output()?;
+    let (out, err) = (
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr),
+    );
+    assert_ne!(o.status.code(), Some(0), "{out}");
+    assert!(out.starts_with("revisoras error"), "{out}");
+    assert!(err.contains("mas de"), "{err}");
+    Ok(())
+}
