@@ -215,17 +215,6 @@ fn mtime_ns(m: &std::fs::Metadata) -> u64 {
         .map_or(0, |d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX))
 }
 
-/// sha256 en hexadecimal.
-pub fn sha_hex(datos: &[u8]) -> String {
-    use std::fmt::Write;
-    let d = ring::digest::digest(&ring::digest::SHA256, datos);
-    let mut s = String::with_capacity(64);
-    for b in d.as_ref() {
-        let _ = write!(s, "{b:02x}");
-    }
-    s
-}
-
 /// Resultado de calcular un cierre.
 pub struct Cierre {
     /// Ficheros, por ruta.
@@ -350,7 +339,7 @@ pub fn calcular(
                     ruta: rel.clone(),
                     tamano,
                     mtime,
-                    sha: sha_hex(&datos),
+                    sha: distribucion::sha256::hex(&datos),
                     candidatos,
                 }
             }
@@ -382,12 +371,22 @@ pub fn huella(orden: &str, incluye: &[String], ficheros: &[Fichero]) -> String {
         s.push_str(&f.sha);
         s.push('\n');
     }
-    sha_hex(s.as_bytes())
+    distribucion::sha256::hex(s.as_bytes())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 4D-07: la huella es el sha256 de su texto con el hex de
+    /// `distribucion`; el valor esperado sale de `sha256sum`.
+    #[test]
+    fn huella_es_el_sha256_esperado() {
+        assert_eq!(
+            huella("tc2 verificar", &[], &[]),
+            "0f1d4e6fa91a48f7faa072dd0dd09786db7383bfabe10124db450168dad88ccf"
+        );
+    }
 
     #[test]
     fn candidatos_resuelven_dp0_barras_y_puntos() {

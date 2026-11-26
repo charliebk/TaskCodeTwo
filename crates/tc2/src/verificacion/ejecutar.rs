@@ -153,7 +153,7 @@ fn crear_captura() -> Option<PathBuf> {
     use ring::rand::SecureRandom;
     let mut azar = [0u8; 16];
     ring::rand::SystemRandom::new().fill(&mut azar).ok()?;
-    let nombre = crate::confianza::cierre::sha_hex(&azar);
+    let nombre = distribucion::sha256::hex(&azar);
     let ruta = std::env::temp_dir().join(format!("tc2-verificar-{}.log", &nombre[..32]));
     std::fs::File::options()
         .write(true)
