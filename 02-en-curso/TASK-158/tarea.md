@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-158-regla-4d-soporte-de-tests-unitarios
 asignado_a: charlie.bk@gmail.com
@@ -37,3 +37,4 @@ un solo Doble de plataforma, carpeta temporal y AHORA/ana en git::prueba o estad
 |---|---|---|---|---|
 | 2026-11-26T21:37:41Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-26T21:38:04Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-26T21:38:07Z | start | automatico | persona | 0.19.0 |
