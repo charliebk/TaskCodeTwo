@@ -48,7 +48,7 @@ use super::roles::{self, Rol};
 use crate::carril::Carril;
 use crate::config::Config;
 use crate::estado::{
-    AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
 };
 use crate::fecha::instante;
 use crate::i18n::catalogo::plan as txt;
@@ -122,7 +122,7 @@ pub struct Planificar {
     inventario: Inventario,
     catalogo: Catalogo,
     resumen: RefCell<Option<Resumen>>,
-    dueno: RefCell<Option<String>>,
+    pub(crate) dueno: Dueno,
 }
 
 impl Planificar {
@@ -146,7 +146,7 @@ impl Planificar {
             inventario: Inventario::default(),
             catalogo: Catalogo::default(),
             resumen: RefCell::new(None),
-            dueno: RefCell::new(None),
+            dueno: Dueno::default(),
         }
     }
 
@@ -207,16 +207,6 @@ impl Planificar {
         self.resumen.borrow().clone()
     }
 
-    /// Login de quien lleva la tarea si el ultimo intento la rechazo por
-    /// `de-otra-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.dueno.borrow().clone()
-    }
-
-    fn rechazo(&self, motivo: &str, m: Mensaje) -> Fallo {
-        Fallo::rechazada(motivo, m.con("id", self.id.as_str()))
-    }
-
     /// El rechazo de un enunciado que no vale.
     fn enunciado_invalido(&self, motivo: &'static str, n: usize) -> Fallo {
         let t: &'static Texto = match motivo {
@@ -228,7 +218,7 @@ impl Planificar {
         let m = Mensaje::nuevo(t)
             .con("n", n.to_string())
             .con("max", MAX_CRITERIOS.to_string());
-        self.rechazo(motivo, m)
+        Fallo::de_tarea(motivo, m, &self.id)
     }
 }
 
@@ -380,10 +370,18 @@ impl Operacion for Planificar {
         }
         // Como `plan guardar`: un plan aprobado no se replanifica.
         if t.plan_aprobado {
-            return Err(self.rechazo("plan-aprobado", Mensaje::nuevo(&txt::PLAN_APROBADO)));
+            return Err(Fallo::de_tarea(
+                "plan-aprobado",
+                Mensaje::nuevo(&txt::PLAN_APROBADO),
+                &self.id,
+            ));
         }
         if cuerpo.en_pausa() {
-            return Err(self.rechazo("pausada", Mensaje::nuevo(&txt::PAUSADA)));
+            return Err(Fallo::de_tarea(
+                "pausada",
+                Mensaje::nuevo(&txt::PAUSADA),
+                &self.id,
+            ));
         }
         let enunciado = Enunciado::de(&cuerpo);
         if let Err((motivo, n)) = enunciado.validar() {
@@ -398,11 +396,12 @@ impl Operacion for Planificar {
             .map_or(declarado, |c| c.max(declarado));
         let carril = match self.carril {
             Some(c) if c < minimo => {
-                return Err(self.rechazo(
+                return Err(Fallo::de_tarea(
                     "carril-baja",
                     Mensaje::nuevo(&txt::CARRIL_BAJA)
                         .con("pedido", c.nombre())
                         .con("minimo", minimo.nombre()),
+                    &self.id,
                 ));
             }
             Some(c) => c,

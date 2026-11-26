@@ -341,7 +341,7 @@ fn paso_aprobar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let t = e.escribir(&op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(con_seleccion(t, op.roles())),
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.dueno.login())),
     }
 }
 
@@ -382,7 +382,7 @@ fn paso_pedir_cambios(e: &Entorno<'_>, id: &str, contenido: &str) -> Result<Info
                     .con("ronda", n.to_string()),
             )
         }
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.dueno.login())),
     }
 }
 
@@ -429,7 +429,7 @@ fn paso_plan(e: &Entorno<'_>, id: &str, carril: Option<Carril>) -> Result<Inform
     let t = e.escribir(&op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(con_resumen(t, op.resumen())),
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.dueno.login())),
     }
 }
 
@@ -447,7 +447,7 @@ fn paso_guardar(
     let t = e.escribir(&op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(t),
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.dueno.login())),
     }
 }
 

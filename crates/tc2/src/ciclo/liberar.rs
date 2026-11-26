@@ -75,7 +75,7 @@ pub const LIBERABLES: [&str; 3] = [PLANIFICADA, "en-diseno", EN_CURSO];
 /// su rama publicada y el umbral de dias; y lo que vio el ultimo intento.
 #[derive(Debug)]
 pub struct Dejar {
-    base: Lanzada,
+    pub(super) base: Lanzada,
     actividad_rama: Option<u64>,
     dias: u64,
     anterior: RefCell<Option<String>>,
@@ -100,12 +100,6 @@ impl Dejar {
         }
     }
 
-    /// Login de quien la llevaba si el ultimo intento la rechazo por
-    /// `activa` o `requiere-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.base.dueno.borrow().clone()
-    }
-
     /// Quien la llevaba (login o texto heredado) si el ultimo intento la
     /// cambio.
     pub fn anterior(&self) -> Option<String> {
@@ -125,7 +119,7 @@ impl Dejar {
 
     /// Si quien la lanza puede dejar la tarea `t` (D3).
     fn permiso(&self, t: &Tarea, cuerpo: &Cuerpo, orden: &str) -> Result<(), Fallo> {
-        *self.base.dueno.borrow_mut() = None;
+        self.base.dueno.limpiar();
         *self.activa.borrow_mut() = None;
         let id = self.base.id.as_str();
         let Some(a) = t.asignado_a.as_ref() else {
@@ -134,7 +128,7 @@ impl Dejar {
         if a.misma_persona(&self.base.asignado) {
             return Ok(());
         }
-        *self.base.dueno.borrow_mut() = a.login().map(str::to_owned);
+        self.base.dueno.guardar(a.login().map(str::to_owned));
         if let Some(login) = a.login() {
             let ahora = self.base.ahora;
             let actividad = actividad_conocida(cuerpo.ultima_fecha(), self.actividad_rama, ahora);
@@ -474,10 +468,16 @@ mod tests {
         let probar = |s: &EnMemoria, reasignar: bool, rama: Option<u64>| {
             let (r, d) = if reasignar {
                 let op = Reasignar::nueva("TASK-001", &beto(), persona(9, "beto"), AHORA, rama, 7);
-                (op.aplicar(s), (op.dejar().activa(), op.dejar().dueno()))
+                (
+                    op.aplicar(s),
+                    (op.dejar().activa(), op.dejar().base.dueno.login()),
+                )
             } else {
                 let op = Liberar::nueva("TASK-001", &beto(), AHORA, rama, 7);
-                (op.aplicar(s), (op.dejar().activa(), op.dejar().dueno()))
+                (
+                    op.aplicar(s),
+                    (op.dejar().activa(), op.dejar().base.dueno.login()),
+                )
             };
             let m = match &r {
                 Ok(c) if c.len() == 1 => "ok".to_owned(),
@@ -551,7 +551,7 @@ mod tests {
         let s = estado(&[("TASK-001", vieja(Some(persona(9, "beto"))))]);
         let op = Liberar::nueva("TASK-001", &ana(), AHORA, None, 7);
         assert_eq!(motivo(&op.aplicar(&s)), Some("requiere-persona"));
-        assert_eq!(op.dejar().dueno().as_deref(), Some("beto"));
+        assert_eq!(op.dejar().base.dueno.login().as_deref(), Some("beto"));
         let op = Reasignar::nueva("TASK-001", &ana(), persona(7, "ana"), AHORA, None, 7);
         assert_eq!(motivo(&op.aplicar(&s)), Some("requiere-persona"));
         // Propia (de ana) o sin dueno: el agente si.
@@ -619,7 +619,7 @@ mod tests {
         assert_eq!(op.dejar().anterior().as_deref(), Some("ana@x.com"));
         let op = Reasignar::nueva("TASK-001", &ana(), persona(9, "beto"), AHORA, None, 7);
         assert_eq!(motivo(&op.aplicar(&s)), Some("requiere-persona"));
-        assert_eq!(op.dejar().dueno(), None);
+        assert_eq!(op.dejar().base.dueno.login(), None);
     }
 
     /// Las anotaciones se reconstruyen igual y las malas no.

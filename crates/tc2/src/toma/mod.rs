@@ -116,7 +116,7 @@ pub fn start_con_solape(e: &Entorno<'_>, id: &str) -> (Informe, Option<Solape>) 
 fn rechazo_de_toma(mut i: Informe, op: &Tomar) -> Informe {
     match i.valor("motivo") {
         Some("tomada") => {
-            if let Some(l) = op.dueno() {
+            if let Some(l) = op.dueno.login() {
                 i = i.con("asignado", l);
             }
         }

@@ -17,10 +17,8 @@
 //!   ([`crate::tarea::Cuerpo::en_pausa`]). Repetirla, o reanudar una que no
 //!   esta en pausa, `sin-cambios`. Sin red queda pendiente (D4).
 
-use std::cell::RefCell;
-
 use crate::estado::{
-    AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
 };
 use crate::fecha::instante;
 use crate::grafo::DESCARTADA;
@@ -55,7 +53,7 @@ pub(super) struct Lanzada {
     pub(super) asignado: Asignado,
     pub(super) decidido_por: &'static str,
     pub(super) ahora: u64,
-    pub(super) dueno: RefCell<Option<String>>,
+    pub(super) dueno: Dueno,
 }
 
 impl Lanzada {
@@ -70,7 +68,7 @@ impl Lanzada {
             asignado,
             decidido_por,
             ahora,
-            dueno: RefCell::new(None),
+            dueno: Dueno::default(),
         }
     }
 
@@ -124,7 +122,7 @@ impl Lanzada {
 /// Descartar la tarea `id` con un motivo (RF-07).
 #[derive(Debug)]
 pub struct Descartar {
-    base: Lanzada,
+    pub(super) base: Lanzada,
     motivo: String,
 }
 
@@ -137,12 +135,6 @@ impl Descartar {
             base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
             motivo: motivo.to_owned(),
         }
-    }
-
-    /// Login de quien lleva la tarea si el ultimo intento la rechazo por
-    /// `de-otra-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.base.dueno.borrow().clone()
     }
 }
 
@@ -177,7 +169,7 @@ impl Operacion for Descartar {
 /// Pausar (o reanudar) la tarea `id` (RF-08).
 #[derive(Debug)]
 pub struct Pausar {
-    base: Lanzada,
+    pub(super) base: Lanzada,
     reanudar: bool,
 }
 
@@ -189,12 +181,6 @@ impl Pausar {
             base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
             reanudar,
         }
-    }
-
-    /// Login de quien lleva la tarea si el ultimo intento la rechazo por
-    /// `de-otra-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.base.dueno.borrow().clone()
     }
 
     fn fase(&self) -> &'static str {
@@ -301,7 +287,7 @@ mod tests {
                 + &fila("descartar");
             assert_eq!(texto(&r), esperado, "{e}");
             assert!(op.exige_red());
-            assert_eq!(op.dueno(), None);
+            assert_eq!(op.base.dueno.login(), None);
         }
     }
 
@@ -323,7 +309,7 @@ mod tests {
         ]);
         let op = Descartar::nueva("TASK-001", &ana(), "m", AHORA);
         assert_eq!(motivo(&op.aplicar(&s)), Some("de-otra-persona"));
-        assert_eq!(op.dueno().as_deref(), Some("beto"));
+        assert_eq!(op.base.dueno.login().as_deref(), Some("beto"));
         let op = Descartar::nueva("TASK-002", &ana(), "otro motivo", AHORA);
         assert_eq!(op.aplicar(&s), Ok(Vec::new()));
         for (id, esperado) in [
@@ -376,7 +362,7 @@ mod tests {
         for reanudar in [false, true] {
             let op = Pausar::nueva("TASK-001", &ana(), reanudar, AHORA);
             assert_eq!(motivo(&op.aplicar(&s)), Some("de-otra-persona"));
-            assert_eq!(op.dueno().as_deref(), Some("beto"));
+            assert_eq!(op.base.dueno.login().as_deref(), Some("beto"));
             for (id, esperado) in [("TASK-002", "terminada"), ("TASK-003", "descartada")] {
                 let r = Pausar::nueva(id, &ana(), reanudar, AHORA).aplicar(&s);
                 assert_eq!(motivo(&r), Some(esperado), "{id} {reanudar}");

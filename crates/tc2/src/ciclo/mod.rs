@@ -297,7 +297,7 @@ fn con_rechazo(mut i: Informe, d: &Dejar) -> Informe {
         _ => i = con_arreglo(i),
     }
     if matches!(i.valor("motivo"), Some("activa" | "requiere-persona"))
-        && let Some(l) = d.dueno()
+        && let Some(l) = d.base.dueno.login()
     {
         i = i.con("asignado", l);
     }
@@ -320,7 +320,7 @@ pub fn pausa_en(e: &Entorno<'_>, id: &str, reanudar: bool) -> Informe {
         Err(i) => return como_orden(i, if reanudar { REANUDAR } else { PAUSA }, "id", id),
     };
     let t = e.escribir(&op);
-    let i = con_dueno(t, op.dueno());
+    let i = con_dueno(t, op.base.dueno.login());
     como_orden(i, op.nombre(), "id", id)
 }
 
@@ -341,7 +341,7 @@ fn paso_descartar(e: &Entorno<'_>, id: &str, motivo: &str) -> Result<Informe, In
     match t.resultado {
         // Publicado, o ya descartada (repetir termina de quitar el worktree).
         Resultado::Ok | Resultado::SinCambios => Ok(con_worktree(t, g, &principal, e.dir, id)),
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.base.dueno.login())),
     }
 }
 

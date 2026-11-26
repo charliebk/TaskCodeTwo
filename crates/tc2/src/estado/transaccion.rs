@@ -53,6 +53,12 @@ impl Fallo {
         }
     }
 
+    /// El rechazo `motivo` de la tarea `id`, con el ID en el diagnostico `m`
+    /// (4D-15): el de las operaciones de una tarea.
+    pub fn de_tarea(motivo: &str, m: Mensaje, id: &str) -> Self {
+        Self::rechazada(motivo, m.con("id", id))
+    }
+
     /// El informe de la orden `comando` (A8-06): `rechazada motivo=` con el
     /// diagnostico, o `error` con el diagnostico. Cada orden anade sus claves
     /// encima.

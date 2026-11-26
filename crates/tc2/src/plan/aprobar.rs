@@ -28,8 +28,8 @@ use super::plantillas as p;
 use super::roles::{self, Rol};
 use crate::config::Config;
 use crate::estado::{
-    AnotacionConDueno, Cambio, Estado, Fallo, Operacion, Sello, de_otra_persona, por_estado,
-    tarea_de, tarea_propia, tareas,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, Sello, de_otra_persona, por_estado,
+    tarea_propia, tareas,
 };
 use crate::fecha::instante;
 use crate::grafo::{DESCARTADA, TERMINADA};
@@ -60,7 +60,7 @@ pub struct Aprobar {
     asignado: Asignado,
     ahora: u64,
     modo: &'static str,
-    dueno: RefCell<Option<String>>,
+    pub(crate) dueno: Dueno,
     roles: RefCell<Option<crate::tarea::Roles>>,
 }
 
@@ -78,7 +78,7 @@ impl Aprobar {
             asignado: quien.asignado(),
             ahora,
             modo: Config::suelo().modo_flujo.nombre(),
-            dueno: RefCell::new(None),
+            dueno: Dueno::default(),
             roles: RefCell::new(None),
         })
     }
@@ -95,12 +95,6 @@ impl Aprobar {
     pub fn con_config(mut self, config: &Config) -> Self {
         self.modo = config.modo_flujo.nombre();
         self
-    }
-
-    /// Login de quien lleva la tarea si el ultimo intento la rechazo por
-    /// `de-otra-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.dueno.borrow().clone()
     }
 }
 
@@ -176,47 +170,46 @@ impl Operacion for Aprobar {
     }
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
-        *self.dueno.borrow_mut() = None;
-        let (t, cuerpo) = tarea_de(estado, &self.id)?;
+        let (t, cuerpo) = tarea_propia(
+            estado,
+            &self.id,
+            &self.asignado,
+            NOMBRE,
+            ("de-otra-persona", &txt::APROBAR_DE_OTRA_PERSONA),
+            &self.dueno,
+        )?;
         *self.roles.borrow_mut() = Some(t.roles.clone());
         let plan = estado.leer(&p::ruta_plan_final(&self.id))?;
         let instante = instante(self.ahora);
         let quien = Aprobacion {
-            asignado: &self.asignado,
             instante: &instante,
             modo: self.modo,
         };
-        match aprobable(
+        let cambio = aprobable(
             &self.id,
             t,
             cuerpo,
             plan.as_deref(),
             &estado.rutas(),
             &quien,
-        ) {
-            Ok(cambio) => Ok(cambio.into_iter().collect()),
-            Err((fallo, dueno)) => {
-                *self.dueno.borrow_mut() = dueno;
-                Err(fallo)
-            }
-        }
+        )?;
+        Ok(cambio.into_iter().collect())
     }
 }
 
-/// Quien aprueba, cuando y con que modo por defecto: lo comun a todas las
-/// tareas de una aprobacion (una o un hito).
+/// Cuando y con que modo por defecto: lo comun a todas las tareas de una
+/// aprobacion (una o un hito).
 struct Aprobacion<'a> {
-    asignado: &'a Asignado,
     instante: &'a str,
     modo: &'a str,
 }
 
 /// La aprobacion de la tarea `id` ya leida (`t`, `cuerpo`) con su
 /// `plan-final.md` (`None` si no existe): `Ok(None)` si ya estaba aprobada
-/// (nada que escribir), `Ok(Some)` con el `tarea.md` aprobado, o el rechazo
-/// con el login de quien la lleva si es de otra persona. Las comprobaciones
-/// y su orden son las de F4-2: otra persona, ya aprobada, estado, pausa,
-/// sin plan y esqueleto.
+/// (nada que escribir), `Ok(Some)` con el `tarea.md` aprobado, o el rechazo.
+/// Las comprobaciones y su orden son las de F4-2: otra persona (la hace
+/// antes quien llama: [`tarea_propia`] en una tarea, [`de_otra_persona`] en
+/// cada una del hito), ya aprobada, estado, pausa, sin plan y esqueleto.
 fn aprobable(
     id: &str,
     mut t: Tarea,
@@ -224,34 +217,33 @@ fn aprobable(
     plan: Option<&str>,
     rutas: &[String],
     a: &Aprobacion<'_>,
-) -> Result<Option<Cambio>, (Fallo, Option<String>)> {
-    let rechazo = |motivo: &str, m: Mensaje| (Fallo::rechazada(motivo, m.con("id", id)), None);
-    if let Some(r) = de_otra_persona(
-        id,
-        t.asignado_a.as_ref(),
-        a.asignado,
-        NOMBRE,
-        ("de-otra-persona", &txt::APROBAR_DE_OTRA_PERSONA),
-    ) {
-        return Err(r);
-    }
+) -> Result<Option<Cambio>, Fallo> {
     // Ya aprobado: nada que escribir ni que firmar otra vez.
     if t.plan_aprobado {
         return Ok(None);
     }
     if t.estado != EN_DISENO {
-        return Err((por_estado(id, &t.estado, NOMBRE, &[EN_DISENO]), None));
+        return Err(por_estado(id, &t.estado, NOMBRE, &[EN_DISENO]));
     }
     if cuerpo.en_pausa() {
-        return Err(rechazo("pausada", Mensaje::nuevo(&txt::APROBAR_PAUSADA)));
+        return Err(Fallo::de_tarea(
+            "pausada",
+            Mensaje::nuevo(&txt::APROBAR_PAUSADA),
+            id,
+        ));
     }
     let Some(plan) = plan else {
-        return Err(rechazo("sin-plan", Mensaje::nuevo(&txt::SIN_PLAN)));
+        return Err(Fallo::de_tarea(
+            "sin-plan",
+            Mensaje::nuevo(&txt::SIN_PLAN),
+            id,
+        ));
     };
     if es_esqueleto(plan, &t, rutas) {
-        return Err(rechazo(
+        return Err(Fallo::de_tarea(
             "plan-esqueleto",
             Mensaje::nuevo(&txt::PLAN_ESQUELETO),
+            id,
         ));
     }
     let modo = modo_congelado(&cuerpo).unwrap_or_else(|| a.modo.to_owned());
@@ -425,7 +417,6 @@ impl Operacion for AprobarHito {
         let planes = estado.leer_varios(&planes)?;
         let instante = instante(self.ahora);
         let quien = Aprobacion {
-            asignado: &self.asignado,
             instante: &instante,
             modo: self.modo,
         };
@@ -438,14 +429,25 @@ impl Operacion for AprobarHito {
                 fallos.push((id, "formato-1".to_owned()));
                 continue;
             };
-            match aprobable(&id, t, c, plan.as_deref(), &rutas, &quien) {
+            let ajena = de_otra_persona(
+                &id,
+                t.asignado_a.as_ref(),
+                &self.asignado,
+                NOMBRE,
+                ("de-otra-persona", &txt::APROBAR_DE_OTRA_PERSONA),
+            );
+            let r = match ajena {
+                Some((f, _)) => Err(f),
+                None => aprobable(&id, t, c, plan.as_deref(), &rutas, &quien),
+            };
+            match r {
                 Ok(Some(c)) => {
                     cambios.push(c);
                     lote.push(id);
                 }
                 Ok(None) => {}
-                Err((Fallo::Rechazada { motivo, .. }, _)) => fallos.push((id, motivo)),
-                Err((e @ Fallo::Error(_), _)) => return Err(e),
+                Err(Fallo::Rechazada { motivo, .. }) => fallos.push((id, motivo)),
+                Err(e @ Fallo::Error(_)) => return Err(e),
             }
         }
         if !fallos.is_empty() {
@@ -468,7 +470,7 @@ pub struct PedirCambios {
     asignado: Asignado,
     contenido: String,
     ronda: RefCell<Option<u32>>,
-    dueno: RefCell<Option<String>>,
+    pub(crate) dueno: Dueno,
 }
 
 impl PedirCambios {
@@ -480,7 +482,7 @@ impl PedirCambios {
             asignado: quien.asignado(),
             contenido: contenido.replace("\r\n", "\n"),
             ronda: RefCell::new(None),
-            dueno: RefCell::new(None),
+            dueno: Dueno::default(),
         }
     }
 
@@ -488,16 +490,6 @@ impl PedirCambios {
     /// intento.
     pub fn ronda(&self) -> Option<u32> {
         *self.ronda.borrow()
-    }
-
-    /// Login de quien lleva la tarea si el ultimo intento la rechazo por
-    /// `de-otra-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.dueno.borrow().clone()
-    }
-
-    fn rechazo(&self, motivo: &str, m: Mensaje) -> Fallo {
-        Fallo::rechazada(motivo, m.con("id", self.id.as_str()))
     }
 }
 
@@ -535,11 +527,19 @@ impl Operacion for PedirCambios {
             return Err(por_estado(&self.id, &t.estado, NOMBRE, &[EN_DISENO]));
         }
         if t.plan_aprobado {
-            return Err(self.rechazo("plan-aprobado", Mensaje::nuevo(&txt::PLAN_APROBADO)));
+            return Err(Fallo::de_tarea(
+                "plan-aprobado",
+                Mensaje::nuevo(&txt::PLAN_APROBADO),
+                &self.id,
+            ));
         }
         let (ronda, _, cerrada) = ronda_mayor(&estado.rutas(), &self.id);
         if ronda == 0 {
-            return Err(self.rechazo("sin-ronda", Mensaje::nuevo(&txt::SIN_RONDA)));
+            return Err(Fallo::de_tarea(
+                "sin-ronda",
+                Mensaje::nuevo(&txt::SIN_RONDA),
+                &self.id,
+            ));
         }
         let ruta = p::ruta_brainstorm(&self.id, &p::nombre_cambios_pedidos(ronda));
         if cerrada {
@@ -549,9 +549,10 @@ impl Operacion for PedirCambios {
                 *self.ronda.borrow_mut() = Some(ronda);
                 return Ok(Vec::new());
             }
-            return Err(self.rechazo(
+            return Err(Fallo::de_tarea(
                 "ronda-cerrada",
                 Mensaje::nuevo(&txt::RONDA_CERRADA).con("ronda", ronda.to_string()),
+                &self.id,
             ));
         }
         *self.ronda.borrow_mut() = Some(ronda);
@@ -642,7 +643,7 @@ mod tests {
             let op = Aprobar::nueva(id, &persona(), AHORA)
                 .unwrap_or_else(|| unreachable!())
                 .con_config(&Config::suelo());
-            (op.aplicar(&e), op.dueno())
+            (op.aplicar(&e), op.dueno.login())
         };
         let (r, _) = aplicar("TASK-001");
         let rutas: Vec<String> = r
@@ -1040,5 +1041,54 @@ mod tests {
         );
         let op = hito(4);
         assert_eq!(op.aplicar(&EnMemoria(m)).map(|c| c.len()), Ok(MAX_HITO));
+    }
+
+    /// TASK-155 (4D-15): `approve` de una tarea de otra persona pasa por el
+    /// preambulo comun (`tarea_propia`): rechazo `de-otra-persona` con
+    /// `asignado=` y el login, que el siguiente intento sobre una propia
+    /// limpia. En el hito, la de otra persona y la heredada se rechazan por
+    /// tarea antes de mirar su plan.
+    #[test]
+    fn approve_y_hito_de_otra_persona() {
+        let beto = |id: &str, sprint: u32| {
+            md_sprint(id, "en-diseno", sprint)
+                .replace("asignado_a: null", "asignado_a: {id: 9, login: \"beto\"}")
+        };
+        let e = EnMemoria(BTreeMap::from([
+            ("TASK-001/tarea.md".to_owned(), beto("TASK-001", 4)),
+            (
+                "TASK-002/tarea.md".to_owned(),
+                md_sprint("TASK-002", "en-diseno", 4)
+                    .replace("asignado_a: null", "asignado_a: \"ana@x.com\""),
+            ),
+            (
+                "TASK-003/tarea.md".to_owned(),
+                md_sprint("TASK-003", "en-diseno", 4),
+            ),
+            (plan_de(3), "# Plan\n".to_owned()),
+        ]));
+        let op = Aprobar::nueva("TASK-001", &persona(), AHORA).unwrap_or_else(|| unreachable!());
+        let i = match op.aplicar(&e) {
+            Err(f) => crate::estado::con_dueno(f.informe(NOMBRE), op.dueno.login()),
+            Ok(c) => unreachable!("{c:?}"),
+        };
+        assert!(
+            i.linea()
+                .starts_with("approve rechazada motivo=de-otra-persona asignado=beto"),
+            "{}",
+            i.linea()
+        );
+        let op = Aprobar::nueva("TASK-002", &persona(), AHORA).unwrap_or_else(|| unreachable!());
+        assert_eq!(motivo(&op.aplicar(&e)), Some("asignado-heredado"));
+        assert_eq!(op.dueno.login(), None);
+        let op = hito(4);
+        assert_eq!(motivo(&op.aplicar(&e)), Some("no-listas"));
+        assert_eq!(
+            op.fallos(),
+            vec![
+                ("TASK-001".to_owned(), "de-otra-persona".to_owned()),
+                ("TASK-002".to_owned(), "asignado-heredado".to_owned()),
+            ]
+        );
     }
 }

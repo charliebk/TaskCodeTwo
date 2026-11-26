@@ -15,12 +15,10 @@
 //! - El mismo contenido que ya esta publicado: `sin-cambios`. No toca
 //!   `tarea.md` (no es una fase).
 
-use std::cell::RefCell;
-
 use super::plantillas::{self as p, BRAINSTORM, PLAN_FINAL};
 use super::roles;
 use crate::estado::{
-    AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
 };
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::plan as txt;
@@ -58,7 +56,7 @@ pub struct Guardar {
     destino: String,
     peticion: Option<String>,
     contenido: String,
-    dueno: RefCell<Option<String>>,
+    pub(crate) dueno: Dueno,
 }
 
 impl Guardar {
@@ -73,18 +71,8 @@ impl Guardar {
             destino: destino.to_owned(),
             peticion,
             contenido: contenido.replace("\r\n", "\n"),
-            dueno: RefCell::new(None),
+            dueno: Dueno::default(),
         })
-    }
-
-    /// Login de quien lleva la tarea si el ultimo intento la rechazo por
-    /// `de-otra-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.dueno.borrow().clone()
-    }
-
-    fn rechazo(&self, motivo: &str, m: Mensaje) -> Fallo {
-        Fallo::rechazada(motivo, m.con("id", self.id.as_str()))
     }
 }
 
@@ -122,16 +110,21 @@ impl Operacion for Guardar {
             return Err(por_estado(&self.id, &t.estado, super::NOMBRE, &[EN_DISENO]));
         }
         if t.plan_aprobado {
-            return Err(self.rechazo("plan-aprobado", Mensaje::nuevo(&txt::PLAN_APROBADO)));
+            return Err(Fallo::de_tarea(
+                "plan-aprobado",
+                Mensaje::nuevo(&txt::PLAN_APROBADO),
+                &self.id,
+            ));
         }
         if let Some(pet) = &self.peticion {
             let ruta = p::ruta_brainstorm(&self.id, pet);
             if estado.leer(&ruta)?.is_none() {
-                return Err(self.rechazo(
+                return Err(Fallo::de_tarea(
                     "sin-peticion",
                     Mensaje::nuevo(&txt::SIN_PETICION)
                         .con("destino", self.destino.as_str())
                         .con("peticion", pet.as_str()),
+                    &self.id,
                 ));
             }
         }

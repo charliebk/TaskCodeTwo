@@ -211,7 +211,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let sondeo = Revisar::nueva(id, &quien, ahora);
     if let Err(f) = sondeo.aplicar(&vista) {
         let i = f.informe(NOMBRE);
-        return Err(match sondeo.dueno() {
+        return Err(match sondeo.dueno.login() {
             Some(l) if i.resultado == Resultado::Rechazada => i.con("asignado", l),
             _ => i,
         });
@@ -310,7 +310,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         Resultado::Ok | Resultado::SinCambios => {}
         _ => {
             let mut tr = tr.con("rama", rama.as_str()).con("pr", pr);
-            if let Some(l) = op.dueno() {
+            if let Some(l) = op.dueno.login() {
                 tr = tr.con("asignado", l);
             }
             return Err(tr);
@@ -419,7 +419,7 @@ fn guardar_informe(
         Resultado::Ok => true,
         Resultado::SinCambios => false,
         _ => {
-            return Err(match op.dueno() {
+            return Err(match op.dueno.login() {
                 Some(l) => gr.con("asignado", l),
                 None => gr,
             });
