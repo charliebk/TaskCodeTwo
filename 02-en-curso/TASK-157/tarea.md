@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-157-regla-4d-adaptadores-de-plataforma
 asignado_a: charlie.bk@gmail.com
@@ -41,6 +41,7 @@ entrada neutral de estado_puertas y leer_plan en operaciones, tests en rojo para
 |---|---|---|---|---|
 | 2026-11-26T19:02:28Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-26T19:12:04Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-26T19:12:05Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
