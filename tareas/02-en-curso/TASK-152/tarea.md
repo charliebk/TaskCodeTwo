@@ -59,6 +59,7 @@ Comprobacion final con `git grep`: el escape (`replace('\'', "''")`, `'\\''`) so
   - `errores::sanear` sin el filtro de `es_de_formato` → rojo `plataforma::errores::tests::sanear_quita_los_de_formato` (queda U+202E)
   - `Sistema::comillas` en Windows con `'\''` en vez de `''` → rojo `instalacion::tests::comillas_para_sh_y_powershell`
   - Helper buscado: `git grep "fn comillas|fn entrecomillar|fn citar"` (solo existia `init::inventario::comillas`). Usos buscados: `replace('\'', "''")`, `'\\''`, `200B`, `sanear(`, `orden_borrar`. Criterios citados: 4D-04 y 4D-05 de `docs/auditoria-4d-2026-11-25.md`
+- rust-wasm-reviewer — 28ea173
 
 ## Transiciones
 
