@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 9501755
-tokens_revision: null
+tokens_revision: 9403699
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -60,6 +60,7 @@ Comprobacion final con `git grep`: el escape (`replace('\'', "''")`, `'\\''`) so
   - `Sistema::comillas` en Windows con `'\''` en vez de `''` → rojo `instalacion::tests::comillas_para_sh_y_powershell`
   - Helper buscado: `git grep "fn comillas|fn entrecomillar|fn citar"` (solo existia `init::inventario::comillas`). Usos buscados: `replace('\'', "''")`, `'\\''`, `200B`, `sanear(`, `orden_borrar`. Criterios citados: 4D-04 y 4D-05 de `docs/auditoria-4d-2026-11-25.md`
 - rust-wasm-reviewer — 28ea173
+- 4D menores — f7ad5fe: usos buscados (orden_borrar, es_de_formato en tests), 1 test mutado (rama Windows de orden_borrar con el escape de sh: rojo)
 
 ## Transiciones
 
@@ -76,3 +77,8 @@ Comprobacion final con `git grep`: el escape (`replace('\'', "''")`, `'\\''`) so
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-26T03:24:02Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 24 | 15911 | 4219217 | 4508 | 1 | 4239660 | - | - |
 | 2026-11-26T03:24:02Z | implementacion | agente:adcba51a025ebd6f0 | 100 | 501840 | 4739907 | 20248 | 10 | 5262095 | - | - |
+| 2026-11-26T04:01:06Z | revision | agente:ad151f4aa36d223b7 | 156 | 162600 | 9217473 | 23470 | 11 | 9403699 | 1 | rust-wasm-reviewer |
+
+## Verificacion ligera
+
+- 2026-11-26T04:03:45Z: ronda 1; commit revisado e14f2d50355d898fc97fedec3dff8e38228362d1; commit verificado f7ad5fe4ca5c836e6ce858e3bac16d8d2eb93b6e; ficheros: crates/tc2/src/desinstalar/mod.rs, crates/tc2/src/progreso/linea.rs; corregidos: MEN-1, MEN-2; pendientes: ninguno
