@@ -645,5 +645,10 @@ mod tests {
             orden_borrar(Sistema::Linux, Path::new("/a'b")),
             "rm -rf '/a'\\''b'"
         );
+        // TASK-152 (MEN-1 de la revision 1): la rama de PowerShell dobla la `'`.
+        assert_eq!(
+            orden_borrar(Sistema::Windows, Path::new("C:/a'b")),
+            "Remove-Item -LiteralPath 'C:/a''b' -Recurse -Force"
+        );
     }
 }
