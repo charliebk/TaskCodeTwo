@@ -135,6 +135,7 @@ Verificacion:
   - M4 (4D-31, `735489d`): `estado::prueba::ana` devuelve `Quien::Persona`
     en vez de `Agente`. Resultado: ROJO, fallan 14 tests unitarios de plan,
     aprobar, toma, revision y ciclo (439 en verde y 14 en rojo). Restaurado.
+- rust-wasm-reviewer — 343f76e
 
 ## Transiciones
 
