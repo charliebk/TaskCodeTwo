@@ -372,10 +372,10 @@ pub(crate) fn orden_borrar(sistema: Sistema, ruta: &Path) -> String {
     let r = ruta.display().to_string();
     match sistema {
         Sistema::Windows => format!(
-            "Remove-Item -LiteralPath '{}' -Recurse -Force",
-            r.replace('\'', "''")
+            "Remove-Item -LiteralPath {} -Recurse -Force",
+            sistema.comillas(&r)
         ),
-        Sistema::Mac | Sistema::Linux => format!("rm -rf '{}'", r.replace('\'', "'\\''")),
+        Sistema::Mac | Sistema::Linux => format!("rm -rf {}", sistema.comillas(&r)),
     }
 }
 
