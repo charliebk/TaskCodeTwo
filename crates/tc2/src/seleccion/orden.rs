@@ -55,6 +55,7 @@ use crate::git::Git;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::seleccion as txt;
 use crate::inventario::{self, Inventario, Origen};
+use crate::lectura::no_se_lee;
 use crate::plan::heuristica;
 use crate::tarea::{Cuerpo, Tarea};
 use crate::verificacion::informe::{self, seccion_revisor};
@@ -239,21 +240,17 @@ fn tabla_ilegible(comando: &str, error: String) -> Informe {
         .diagnostico(Mensaje::nuevo(&txt::TABLA_ILEGIBLE).con("error", error))
 }
 
-/// El informe de error de `comando` si `ruta` no se lee (o no se escribe).
-fn no_se_lee(comando: &str, ruta: &str, error: String) -> Informe {
-    Informe::nuevo(comando, Resultado::Error).diagnostico(
-        Mensaje::nuevo(&txt::NO_SE_LEE)
-            .con("ruta", ruta)
-            .con("error", error),
-    )
-}
-
 /// El texto de `ruta` hasta [`TOPE_RUTAS`] bytes (con `U+FFFD`), o el
-/// informe [`no_se_lee`] de `comando` si no se lee o pasa del tope.
+/// informe [`no_se_lee`] de `comando` (sin `ruta=` en la linea) si no se
+/// lee o pasa del tope.
 fn leer_con_tope(comando: &str, ruta: &str) -> Result<String, Informe> {
-    crate::lectura::texto_con_tope_lossy(Path::new(ruta), TOPE_RUTAS)
-        .map_err(|x| no_se_lee(comando, ruta, x.to_string()))?
-        .ok_or_else(|| no_se_lee(comando, ruta, format!("mas de {TOPE_RUTAS} bytes")))
+    let p = Path::new(ruta);
+    crate::lectura::texto_con_tope_lossy(p, TOPE_RUTAS)
+        .map_err(|x| no_se_lee(comando, &txt::NO_SE_LEE, p, x, false))?
+        .ok_or_else(|| {
+            let e = format!("mas de {TOPE_RUTAS} bytes");
+            no_se_lee(comando, &txt::NO_SE_LEE, p, e, false)
+        })
 }
 
 /// La complejidad de la seleccion: la mayor entre la declarada y la
@@ -427,10 +424,11 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     let a = args(a)?;
     let texto = match a.rutas.as_deref() {
         Some("-") => {
+            let ilegible = |x: String| no_se_lee(NOMBRE, &txt::NO_SE_LEE, Path::new("-"), x, false);
             let b = (e.stdin)()
-                .map_err(|x| no_se_lee(NOMBRE, "-", x.to_string()))?
-                .ok_or_else(|| no_se_lee(NOMBRE, "-", format!("mas de {TOPE_RUTAS} bytes")))?;
-            String::from_utf8(b).map_err(|x| no_se_lee(NOMBRE, "-", x.to_string()))?
+                .map_err(|x| ilegible(x.to_string()))?
+                .ok_or_else(|| ilegible(format!("mas de {TOPE_RUTAS} bytes")))?;
+            String::from_utf8(b).map_err(|x| ilegible(x.to_string()))?
         }
         Some(f) => leer_con_tope(NOMBRE, f)?,
         None => return Err(uso("sin-rutas")),
@@ -498,13 +496,13 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         let (estado, seccion) = informe_revisor(inf, artefacto);
         if let Some(texto) = seccion {
             std::fs::write(sec, texto)
-                .map_err(|x| no_se_lee(NOMBRE, &sec.display().to_string(), x.to_string()))?;
+                .map_err(|x| no_se_lee(NOMBRE, &txt::NO_SE_LEE, sec, x, false))?;
         }
         i = i.con("informe", estado);
     }
     if let Some(d) = &a.detalle {
         std::fs::write(d, detalle(&s, &f.catalogo))
-            .map_err(|x| no_se_lee(NOMBRE, &d.display().to_string(), x.to_string()))?;
+            .map_err(|x| no_se_lee(NOMBRE, &txt::NO_SE_LEE, d, x, false))?;
     }
     Ok(i)
 }
@@ -564,7 +562,7 @@ fn paso_seleccion(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     }
     let (t, c) = match (&fichero, &id) {
         (Some(f), _) => tarea_de_fichero(&leer_con_tope(SELECCION, f)?)
-            .map_err(|x| no_se_lee(SELECCION, f, x))?,
+            .map_err(|x| no_se_lee(SELECCION, &txt::NO_SE_LEE, Path::new(f), x, false))?,
         (None, Some(id)) => {
             let v = crate::estado::leer(e.git, e.dir).map_err(|i| i.renombrado(SELECCION))?;
             crate::estado::tarea_de(&v, id).map_err(|f| f.informe(SELECCION))?

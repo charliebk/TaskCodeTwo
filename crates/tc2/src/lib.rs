@@ -337,10 +337,12 @@ fn orden_version(json: bool, args: &[String], idioma: Idioma) -> Salida {
     }
     let datos = std::env::current_exe()
         .map_err(|e| {
-            Informe::nuevo(version::VERSION, Resultado::Error).diagnostico(
-                Mensaje::nuevo(&i18n::catalogo::actualizar::NO_SE_LEE_EL_EJECUTABLE)
-                    .con("ruta", "current_exe")
-                    .con("error", e.to_string()),
+            lectura::no_se_lee(
+                version::VERSION,
+                &i18n::catalogo::actualizar::NO_SE_LEE_EL_EJECUTABLE,
+                std::path::Path::new("current_exe"),
+                e,
+                false,
             )
         })
         .and_then(|exe| version::datos(&exe));

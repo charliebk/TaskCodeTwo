@@ -567,7 +567,13 @@ pub fn del_arbol(raiz: &Path) -> Result<Config, Informe> {
             Mensaje::nuevo(&t::NO_HAY_CONFIG_EN_ARBOL).con("ruta", RUTA),
         )
         .informe()),
-        Err(e) => Err(crate::lectura::no_se_lee(NOMBRE, Path::new(RUTA), &e)),
+        Err(e) => Err(crate::lectura::no_se_lee(
+            NOMBRE,
+            &crate::i18n::catalogo::comun::NO_SE_LEE,
+            Path::new(RUTA),
+            e,
+            true,
+        )),
     }
 }
 

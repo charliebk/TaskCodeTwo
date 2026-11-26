@@ -151,10 +151,12 @@ pub fn orden(args: &[String]) -> Informe {
     let exe = match std::env::current_exe() {
         Ok(e) => e,
         Err(e) => {
-            return Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
-                Mensaje::nuevo(&txt::NO_SE_LEE_EL_EJECUTABLE)
-                    .con("ruta", "current_exe")
-                    .con("error", e.to_string()),
+            return crate::lectura::no_se_lee(
+                NOMBRE,
+                &txt::NO_SE_LEE_EL_EJECUTABLE,
+                Path::new("current_exe"),
+                e,
+                false,
             );
         }
     };
