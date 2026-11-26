@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -35,3 +35,4 @@ tablero::sanear y plataforma/errores pasan por dato::es_de_formato; una sola fun
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-26T02:38:23Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-26T02:38:50Z | approve | automatico | persona | 0.19.0 |
