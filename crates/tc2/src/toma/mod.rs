@@ -90,7 +90,7 @@ pub fn orden_con_solape(args: &[String], e: &Entorno<'_>) -> (Informe, Option<So
             .diagnostico(&txt::USO_START)
     };
     match args {
-        [id] if git::es_id(id) => start_con_solape(e, id),
+        [id] if crate::tarea::id_valido(id) => start_con_solape(e, id),
         [_] => (uso("id-invalido"), None),
         [] => (uso("sin-id"), None),
         _ => (uso("argumentos-de-mas"), None),

@@ -76,7 +76,7 @@ pub fn orden_descartar(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(DESCARTAR, motivo, &txt::USO_DESCARTAR);
     match args {
         [] => u("sin-id"),
-        [id, ..] if !git::es_id(id) => u("id-invalido"),
+        [id, ..] if !crate::tarea::id_valido(id) => u("id-invalido"),
         [_] => u("sin-motivo"),
         [id, m] if motivo_valido(m) => descartar_en(e, id, m),
         [_, _] => uso(
@@ -96,7 +96,7 @@ pub fn orden_pausa(args: &[String], reanudar: bool, e: &Entorno<'_>) -> Informe 
         (PAUSA, &txt::USO_PAUSA)
     };
     match args {
-        [id] if git::es_id(id) => pausa_en(e, id, reanudar),
+        [id] if crate::tarea::id_valido(id) => pausa_en(e, id, reanudar),
         [_] => uso(nombre, "id-invalido", m),
         [] => uso(nombre, "sin-id", m),
         _ => uso(nombre, "argumentos-de-mas", m),
@@ -107,7 +107,7 @@ pub fn orden_pausa(args: &[String], reanudar: bool, e: &Entorno<'_>) -> Informe 
 pub fn orden_liberar(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(LIBERAR, motivo, &txt::USO_LIBERAR);
     match args {
-        [id] if git::es_id(id) => dejar_en(e, id, None),
+        [id] if crate::tarea::id_valido(id) => dejar_en(e, id, None),
         [_] => u("id-invalido"),
         [] => u("sin-id"),
         _ => u("argumentos-de-mas"),
@@ -120,7 +120,7 @@ pub fn orden_reasignar(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(REASIGNAR, motivo, &txt::USO_REASIGNAR);
     match args {
         [] => u("sin-id"),
-        [id, ..] if !git::es_id(id) => u("id-invalido"),
+        [id, ..] if !crate::tarea::id_valido(id) => u("id-invalido"),
         [_] => u("sin-login"),
         [id, login] => dejar_en(e, id, Some(login)),
         _ => u("argumentos-de-mas"),

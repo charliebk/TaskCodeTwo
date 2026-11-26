@@ -254,12 +254,6 @@ pub(crate) fn entradas_status(salida: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// Un ID de tarea, con la regla del modelo ([`crate::tarea::id_valido`]):
-/// tambien el de una parte de un troceo (`TASK-012a`).
-pub(crate) fn es_id(id: &str) -> bool {
-    crate::tarea::id_valido(id)
-}
-
 /// Nombre de la rama de una tarea (ADR F1-3): `<tipo>/<task-nnn>-<slug>`.
 pub fn nombre_de_rama(id: &str, tipo: &str, slug: &str) -> String {
     format!("{tipo}/{}-{slug}", id.to_lowercase())
@@ -273,6 +267,7 @@ pub fn worktree_relativo(id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tarea::id_valido;
 
     #[test]
     fn status_z_con_renombrado_y_espacios() {
@@ -301,10 +296,10 @@ mod tests {
 
     #[test]
     fn ids_ramas_y_bases() {
-        assert!(es_id("TASK-007") && es_id("TASK-1234"));
-        assert!(!es_id("TASK-7") && !es_id("task-007") && !es_id("TASK-00a"));
+        assert!(id_valido("TASK-007") && id_valido("TASK-1234"));
+        assert!(!id_valido("TASK-7") && !id_valido("task-007") && !id_valido("TASK-00a"));
         // TASK-151 (4D-01): la misma regla que el `id:` de la tarea.
-        assert!(es_id("TASK-012a") && !es_id("TASK-01ab") && !es_id("TASK-012A"));
+        assert!(id_valido("TASK-012a") && !id_valido("TASK-01ab") && !id_valido("TASK-012A"));
         assert_eq!(
             nombre_de_rama("TASK-007", "feature", "login"),
             "feature/task-007-login"

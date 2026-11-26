@@ -83,7 +83,7 @@ impl<'a> AnotacionConDueno<'a> {
         let id_vale = if orden == crate::plan::aprobar::NOMBRE_HITO {
             id.parse::<u32>().is_ok_and(|n| n.to_string() == id)
         } else {
-            crate::git::es_id(id)
+            crate::tarea::id_valido(id)
         };
         id_vale.then_some(Self {
             orden,
