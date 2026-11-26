@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 14803480
-tokens_revision: null
+tokens_revision: 6273215
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -68,6 +68,7 @@ Comprobacion final con `git grep` (`is_ascii_hexdigit`, `'a'..='f'`, `b'a'..=b'f
   - `primera_linea_no_vacia` con `.next()` (primera linea aunque este vacia) → rojo `estado::transaccion::tests::denegada_toma_la_primera_linea_no_vacia_o_sin_mensaje_traducido`
   - Helper buscado: `git grep "fn es_sha|sha_valido|sha_hex|sha256::hex|primera_linea"` (existian `orden::es_sha`, `conexion::sha_valido`, `cierre::sha_hex`, `distribucion::sha256::hex` y `puerto::primera_linea`). Usos buscados: `is_ascii_hexdigit`, `'a'..='f'`, `b'a'..=b'f'`, `len() == 40`, `ring::digest`, `find(|l| !l.is_empty())`. Criterios citados: 4D-06, 4D-07 y 4D-08 de `docs/auditoria-4d-2026-11-25.md`
 - rust-wasm-reviewer — e8036d0
+- 4D menores — dfaf779: usos buscados (40 hex, borrar_rama_de_estado), 1 test mutado (guarda anulada: rojo)
 
 ## Transiciones
 
@@ -84,3 +85,8 @@ Comprobacion final con `git grep` (`is_ascii_hexdigit`, `'a'..='f'`, `b'a'..=b'f
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-26T06:06:16Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 30 | 17159 | 5884536 | 7735 | 1 | 5909460 | - | - |
 | 2026-11-26T06:06:16Z | implementacion | agente:aa9572e91c53e9c46 | 144 | 460433 | 8401222 | 32221 | 16 | 8894020 | - | - |
+| 2026-11-26T07:06:04Z | revision | agente:a47c89a1e81e4cf79 | 112 | 152842 | 6101209 | 19052 | 11 | 6273215 | 1 | rust-wasm-reviewer |
+
+## Verificacion ligera
+
+- 2026-11-26T07:07:25Z: ronda 1; commit revisado 96271bfd59c2aff4d4881be29b40f12b3c02cb79; commit verificado dfaf779db76a099dcfd210b7b75f069012fa1f3c; ficheros: crates/tc2/src/git/puerto.rs, crates/tc2/src/i18n/catalogo/plataforma.rs; corregidos: MEN-1, MEN-3; pendientes: MEN-2, MEN-4
