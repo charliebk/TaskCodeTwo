@@ -68,6 +68,7 @@ Comprobacion final con `git grep` (`dueno: RefCell`, `fn dueno(&self) -> Option`
   - `cambio_de_fase` sin anadir la transicion → rojo `estado::tareas::tests::cambio_de_fase_pone_la_fecha_y_la_fila`
   - `cambio_de_fase` sin poner `actualizado` → rojo el mismo test
   - Helper buscado: `git grep` de `struct Dueno`, `fn de_tarea`, `fn cambio_de_fase`, `pub fn traer`, `fn limpiar`, `fn login(&self)` (no existian; `de_tarea` de `estimacion` y `seleccion` son otro concepto). Usos buscados: `dueno: RefCell`, `fn dueno(&self)`, `.dueno()`, `fn rechazo(`, `de_otra_persona(`, `tarea_propia(`, `hay_remoto(`, `git::fetch(`, `anadir_transicion(`, `Transicion {`. Criterios citados: 4D-15, 4D-16 y 4D-17 de `docs/auditoria-4d-2026-11-25.md`
+- rust-wasm-reviewer — 1ed20c3
 
 ## Transiciones
 
