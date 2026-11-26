@@ -716,6 +716,19 @@ mod tests {
     }
 
     #[test]
+    fn de_formato2_salta_las_carpetas_con_sufijo() {
+        // TASK-151 (MEN-1 de la revision 1): las partes de un troceo no
+        // cuentan para las parecidas, como antes de la regla comun.
+        let leida = |id: &str| {
+            let texto = tarea_de(id, &Entrada::nueva("x"), "2026-11-26");
+            (format!("{id}/tarea.md"), crate::tarea::leer(&texto))
+        };
+        let leidas = vec![leida("TASK-001"), leida("TASK-001a")];
+        let ids: Vec<String> = de_formato2(&leidas).into_iter().map(|t| t.id).collect();
+        assert_eq!(ids, ["TASK-001"]);
+    }
+
+    #[test]
     fn siguiente_id_es_el_maximo_mas_uno() {
         // TASK-007 es una descartada: cuenta igual; el hueco no se rellena.
         let r = rutas(&[
@@ -728,6 +741,8 @@ mod tests {
             "TASK-1a/tarea.md",
             "TASK-/tarea.md",
             "TASK-+9/tarea.md",
+            // TASK-151: menos de tres cifras no es una carpeta de tarea.
+            "TASK-12/tarea.md",
         ]);
         let sin = BTreeSet::new();
         assert_eq!(siguiente_id(&r, &sin), Ok(8));
