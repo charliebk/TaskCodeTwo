@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-039 (en diseño)
-- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126
+- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-151
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -222,7 +222,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-24 de 33 terminadas.
+24 de 34 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -251,11 +251,12 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-145 | Auditoria 4D: A7 config, init, desinstalar, i18n, confianza y ciclo (8 IMPORTANTE) | — | — | ✅ terminada |
 | — | TASK-146 | Auditoria 4D: A8 transversal, actualizar_cli, instalacion, contrato, dato y xtask (7 IMPORTANTE) | — | — | ✅ terminada |
 | — | TASK-147 | Auditoria 4D: A10 scripts de CI e instaladores (4 IMPORTANTE) | — | — | ✅ terminada |
-| — | TASK-149 | Auditoria 4D: capa comun de ordenes y operaciones con dueno (6 IMPORTANTE) | — | — | ✅ terminada |
-| — | TASK-150 | Auditoria 4D: utilidades comunes de E-S y tiempo (4 IMPORTANTE) | — | — | ✅ terminada |
 | — | TASK-148a | lanzador del binario en tests/comun (A8-02, absorbe A5-07) (parte a de TASK-148) | — | — | ✅ terminada |
 | — | TASK-148b | escenario ssh, git de sistema y operacion de prueba (A8-01, A8-16, A3-06, A4-09, A8-20 integracion) (parte b de TASK-148) | — | TASK-148a | ✅ terminada |
 | — | TASK-148c | servidor HTTP de los tests con comun::http_mock (A8-11) (parte c de TASK-148) | — | TASK-148b | ✅ terminada |
 | — | TASK-148d | instantanea de carpeta comun (A8-12, absorbe A7-06) (parte d de TASK-148) | — | TASK-148c | ✅ terminada |
 | — | TASK-148e | soporte comun de los tests unitarios (A8-18, A8-20 unitarios) (parte e de TASK-148) | — | TASK-148d | ✅ terminada |
 | — | TASK-148f | dobles de Plataforma con Parcial y Doble (A8-05, absorbe A2-06) (parte f de TASK-148) | — | TASK-148e | ✅ terminada |
+| — | TASK-149 | Auditoria 4D: capa comun de ordenes y operaciones con dueno (6 IMPORTANTE) | — | — | ✅ terminada |
+| — | TASK-150 | Auditoria 4D: utilidades comunes de E-S y tiempo (4 IMPORTANTE) | — | — | ✅ terminada |
+| 47 | TASK-151 | Regla 4D: Identidad de tarea y arreglo de formato-1 | — | — | lista para empezar |
