@@ -501,7 +501,7 @@ pub trait Plataforma {
     /// para `capacidades`. Por defecto no se sabe (adaptadores de prueba).
     fn leer_plan(&self, _rol: Rol) -> Paso<PlanObservado> {
         Err(
-            Informe::nuevo("leer-plan", crate::contrato::Resultado::Error)
+            Informe::nuevo(operaciones::LEER_PLAN, crate::contrato::Resultado::Error)
                 .con("motivo", "no-soportada"),
         )
     }

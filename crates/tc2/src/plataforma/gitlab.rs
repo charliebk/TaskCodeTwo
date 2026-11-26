@@ -12,13 +12,14 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::conexion::{Conexion, head_cambiado, rama_valida, rol_no_valido, uso};
+use super::conexion::{Conexion, rama_valida, rol_no_valido, uso};
 use super::credenciales::{Credenciales, Rol};
 use super::errores;
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
-    self, ABRIR_PR, AbrePr, Creado, LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_merge,
-    merge_fallido, segun_estado,
+    self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, LEER_PERMISOS_CI, LEER_PLAN,
+    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_merge, head_cambiado, merge_fallido,
+    segun_estado,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Objetivo, Origenes, Puerta};
 use super::{
@@ -30,11 +31,6 @@ use crate::contrato::{Informe, Resultado, corto};
 use crate::git::es_sha;
 use crate::i18n::catalogo::plataforma as t;
 use crate::i18n::{Mensaje, Texto};
-
-const LEER_PERMISOS_CI: &str = "leer-permisos-ci";
-const FIRMA_COMMIT: &str = "firma-commit";
-const IDENTIDAD: &str = "identidad";
-const LEER_PLAN: &str = "leer-plan";
 
 /// El scope de lectura en una clave (`doctor`, `permiso=`); el texto
 /// completo, con el rol, es [`PERMISO_LECTURA`].

@@ -28,6 +28,18 @@ pub(crate) const PRS_ABIERTOS: &str = "prs-abiertos";
 /// Nombre de la operacion `leer-puertas`.
 pub(crate) const LEER_PUERTAS: &str = "leer-puertas";
 
+/// Nombre de la operacion `leer-permisos-ci`.
+pub(crate) const LEER_PERMISOS_CI: &str = "leer-permisos-ci";
+
+/// Nombre de la operacion `firma-commit`.
+pub(crate) const FIRMA_COMMIT: &str = "firma-commit";
+
+/// Nombre de la operacion `identidad`.
+pub(crate) const IDENTIDAD: &str = "identidad";
+
+/// Nombre de la operacion `leer-plan`.
+pub(crate) const LEER_PLAN: &str = "leer-plan";
+
 /// Lo que dio la escritura que crea el PR.
 pub(crate) enum Creado {
     /// Creado, con su numero.
@@ -104,6 +116,14 @@ pub(crate) fn entrada_merge(sha: &str, exigir_persona: impl FnOnce() -> Paso<()>
         return Err(uso(MERGE_PR, "sha-invalido", &t::SHA_ESPERADO_COMPLETO));
     }
     exigir_persona()
+}
+
+/// `merge-pr` rechazado porque el head no es el evaluado.
+pub(crate) fn head_cambiado(pr: u64) -> Informe {
+    Informe::nuevo(MERGE_PR, Resultado::Rechazada)
+        .con("pr", pr.to_string())
+        .con("motivo", "head-cambiado")
+        .diagnostico(Mensaje::nuevo(&t::HEAD_CAMBIADO).con("cita", ""))
 }
 
 /// El estado del PR leido antes de evaluarlo (`estado-puertas`) o
