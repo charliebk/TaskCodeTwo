@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-155-regla-4d-preambulo-de-ordenes-con-dueno
 asignado_a: charlie.bk@gmail.com
@@ -37,3 +37,4 @@ Aprobar y toma usan tarea_propia, dueno() y rechazo() en un sitio, traer común 
 |---|---|---|---|---|
 | 2026-11-26T11:32:45Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-26T11:33:38Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-26T11:33:39Z | start | automatico | persona | 0.19.0 |
