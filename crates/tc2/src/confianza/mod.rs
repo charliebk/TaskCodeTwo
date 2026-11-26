@@ -324,10 +324,7 @@ fn confiar_en(clave: &str) -> Result<Informe, Informe> {
     })?;
     let almacen = almacen_del_proceso(NOMBRE)?;
     let repo = abrir(&Git::nuevo(), &dir, NOMBRE)?;
-    let config = crate::config::del_arbol(&repo.raiz).map_err(|mut i| {
-        i.comando = NOMBRE.to_owned();
-        i
-    })?;
+    let config = crate::config::del_arbol(&repo.raiz).map_err(|i| i.renombrado(NOMBRE))?;
     let Some(orden) = orden_configurada(&config, clave) else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "sin-orden")

@@ -207,10 +207,7 @@ fn decidir_y_lanzar(
     captura: Option<&Path>,
 ) -> Result<Informe, Informe> {
     let repo = confianza::abrir(git, dir, NOMBRE)?;
-    let config = crate::config::del_arbol(&repo.raiz).map_err(|mut i| {
-        i.comando = NOMBRE.to_owned();
-        i
-    })?;
+    let config = crate::config::del_arbol(&repo.raiz).map_err(|i| i.renombrado(NOMBRE))?;
     let rechazo = |motivo: &str, m: Mensaje| {
         Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", motivo)
