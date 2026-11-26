@@ -158,13 +158,14 @@ pub(crate) fn prs_abiertos(
         if !p.propio || !rama_valida(&p.rama) {
             continue;
         }
-        if !es_sha(&p.sha) {
+        let sha = p.sha.to_ascii_lowercase();
+        if !es_sha(&sha) {
             return Err(invalida());
         }
         v.push(PrAbierto {
             numero: p.numero,
             rama: p.rama,
-            sha: p.sha.to_ascii_lowercase(),
+            sha,
             borrador: p.borrador,
         });
     }
