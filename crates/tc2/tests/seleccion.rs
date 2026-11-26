@@ -167,3 +167,33 @@ fn diez_tareas_de_taskcodetwo() {
     let dorada = std::fs::read_to_string(fixtures().join("tabla.md")).unwrap();
     assert_eq!(tabla, dorada.replace("\r\n", "\n"));
 }
+
+/// MEN-1 de TASK-156: un `--tarea-fichero` o un `--rutas <fichero>` de
+/// `TOPE_RUTAS + 1` bytes es `error` con «mas de», nunca un texto vacio.
+#[test]
+fn ficheros_por_encima_del_tope_fallan() -> std::io::Result<()> {
+    let f = Fixture::nueva("seleccion-tope");
+    let grande = f.raiz.join("grande.txt");
+    std::fs::File::create(&grande)?.set_len(tc2::seleccion::orden::TOPE_RUTAS + 1)?;
+    let tarea = fixtures().join("TASK-046").join("tarea.md");
+    for args in [
+        vec![grande.as_os_str(), "--rutas".as_ref(), grande.as_os_str()],
+        vec![tarea.as_os_str(), "--rutas".as_ref(), grande.as_os_str()],
+    ] {
+        let o = comun::orden_tc2()
+            .current_dir(&f.raiz)
+            .args(["seleccion", "--tarea-fichero"])
+            .args(&args)
+            .envs(f.entorno())
+            .env("GIT_CEILING_DIRECTORIES", &f.raiz)
+            .output()?;
+        let (out, err) = (
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr),
+        );
+        assert_ne!(o.status.code(), Some(0), "{args:?}: {out}");
+        assert!(out.starts_with("seleccion error"), "{args:?}: {out}");
+        assert!(err.contains("mas de"), "{args:?}: {err}");
+    }
+    Ok(())
+}
