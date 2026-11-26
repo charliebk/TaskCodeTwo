@@ -366,10 +366,9 @@ fn dentro_de(dir: &Path, wt: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::sin_catalogo;
+    use crate::estado::prueba::{cuenta, sin_catalogo};
     use crate::git::prueba::{Carpeta, R, aislar, carpeta, entorno, sh};
-    use crate::identidad::{Cuenta, Quien};
-    use crate::plataforma::Proveedor;
+    use crate::identidad::Quien;
     use std::path::PathBuf;
 
     const PERSONAS: &str =
@@ -378,11 +377,7 @@ mod tests {
     const DIA: u64 = 86_400;
 
     fn persona(id: u64, login: &str) -> Quien {
-        Quien::Persona(Cuenta {
-            proveedor: Proveedor::GitHub,
-            id,
-            login: login.to_owned(),
-        })
+        Quien::Persona(cuenta(id, login))
     }
 
     /// Escenario git de los dos tests: un bare `remoto.git` y su clon.

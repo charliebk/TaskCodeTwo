@@ -605,6 +605,7 @@ pub fn resolver(e: Entorno<'_>) -> Paso<Quien> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::estado::prueba::cuenta;
     use crate::git::prueba::{R, carpeta};
     use crate::plataforma::prueba::{Doble, Parcial};
     use std::cell::Cell;
@@ -644,11 +645,7 @@ mod tests {
         let d = carpeta("identidad-huella")?;
         let cache = Cache::en(&d);
         assert_eq!(cache.ruta(), d.join("taskcodetwo").join("identidad.yml"));
-        let ana = Cuenta {
-            proveedor: Proveedor::GitHub,
-            id: 7,
-            login: "ana".to_owned(),
-        };
+        let ana = cuenta(7, "ana");
         assert_eq!(cache.guardar(&ana, AHORA), Ok(()));
         assert!(cache.ruta().is_file());
         let sueltos: Vec<_> = std::fs::read_dir(&d)
@@ -710,11 +707,7 @@ mod tests {
         );
         // Sin terminal, con la cache de ana: agente en su nombre, sin
         // llamar a la plataforma.
-        let cuenta = Cuenta {
-            proveedor: gh,
-            id: 7,
-            login: "ana".to_owned(),
-        };
+        let cuenta = cuenta(7, "ana");
         assert_eq!(cache.guardar(&cuenta, AHORA), Ok(()));
         let antes = ana.0.llamadas.get();
         assert_eq!(antes, 1, "con terminal se pregunta a la plataforma una vez");
@@ -746,11 +739,7 @@ mod tests {
             linea(AHORA),
             "identidad rechazada motivo=identidad cache=falta"
         );
-        let ana = Cuenta {
-            proveedor: gh,
-            id: 7,
-            login: "ana".to_owned(),
-        };
+        let ana = cuenta(7, "ana");
         assert_eq!(cache.guardar(&ana, AHORA), Ok(()));
         assert!(linea(AHORA + TTL_SEGUNDOS).ends_with("cache=caducada"));
         assert!(linea(AHORA - MARGEN_RELOJ - 1).ends_with("cache=caducada"));
@@ -808,11 +797,7 @@ mod tests {
     fn cache_con_tope_y_login_con_longitud_maxima() -> std::io::Result<()> {
         let d = carpeta("identidad-tope")?;
         let cache = Cache::en(&d);
-        let cuenta = |login: &str| Cuenta {
-            proveedor: Proveedor::GitHub,
-            id: 7,
-            login: login.to_owned(),
-        };
+        let cuenta = |login: &str| cuenta(7, login);
         assert_eq!(cache.guardar(&cuenta("ana"), AHORA), Ok(()));
         assert!(cache.leer().is_some());
         // La misma cache con relleno de comentario hasta pasar el tope.
