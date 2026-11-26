@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-039 (en diseño)
-- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-152, TASK-153, TASK-154, TASK-155, TASK-156, TASK-157, TASK-158, TASK-159, TASK-160, TASK-161, TASK-162, TASK-163, TASK-164, TASK-165, TASK-166, TASK-167, TASK-168, TASK-169
+- **En marcha:** TASK-039 (en diseño), TASK-152 (en diseño)
+- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-153, TASK-154, TASK-155, TASK-156, TASK-157, TASK-158, TASK-159, TASK-160, TASK-161, TASK-162, TASK-163, TASK-164, TASK-165, TASK-166, TASK-167, TASK-168, TASK-169
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -261,7 +261,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-149 | Auditoria 4D: capa comun de ordenes y operaciones con dueno (6 IMPORTANTE) | — | — | ✅ terminada |
 | — | TASK-150 | Auditoria 4D: utilidades comunes de E-S y tiempo (4 IMPORTANTE) | — | — | ✅ terminada |
 | — | TASK-151 | Regla 4D: Identidad de tarea y arreglo de formato-1 | — | — | ✅ terminada |
-| 48 | TASK-152 | Regla 4D: Saneado de texto y escape de ordenes | — | — | lista para empezar |
+| 48 | TASK-152 | Regla 4D: Saneado de texto y escape de ordenes | — | — | ▶ en diseño |
 | 49 | TASK-153 | Regla 4D: SHA y primera linea de stderr | — | — | lista para empezar |
 | 50 | TASK-154 | Regla 4D: Capa de ordenes de git y estado | — | — | lista para empezar |
 | 51 | TASK-155 | Regla 4D: Preambulo de ordenes con dueno | — | — | lista para empezar |
