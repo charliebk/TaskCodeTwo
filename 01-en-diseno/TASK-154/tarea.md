@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-154-regla-4d-capa-de-ordenes-de-git-y-estado
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -33,3 +33,9 @@ aplicar_en usa Fallo::informe, un reparto común de Traida, From Output para Sal
 - [ ] 4D-12 (Diluvio MENOR, crates/tc2/src/identidad.rs:299) corregido y comprobado contra el informe: El cierre map_err que hace clone_into(&mut i.comando) se repite en unos 24 sitios (identidad.rs:396, :409, :469, plataforma/conexion.rs:237, gitlab.rs:1126, estado/montaje.rs:63-66, estado/transaccion.rs:212-215) aunque existe git::rama::renombrar...
 - [ ] 4D-13 (Diluvio MENOR, crates/tc2/src/git/puerto.rs:293) corregido y comprobado contra el informe: con_entorno solo reenvía a con_entorno_extra. Caso A4-12, sigue abierto
 - [ ] 4D-14 (Diluvio MENOR, crates/tc2/src/git/puerto.rs:753) corregido y comprobado contra el informe: git_sin_binario construye Git campo a campo; Git::con_binario (puerto.rs:286-291) ya lo hace
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-26T07:44:31Z | plan | automatico | persona | 0.19.0 |
