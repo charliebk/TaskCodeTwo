@@ -331,7 +331,7 @@ fn persona_y_config<O>(
     let Some(op) = nueva(&quien) else {
         return Err(sin_persona(None));
     };
-    traer(e.git, e.dir)?;
+    git::traer(e.git, e.dir, NOMBRE)?;
     Ok((op, config_de_base(e.git, e.dir)?))
 }
 
@@ -341,7 +341,7 @@ fn paso_aprobar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let t = e.escribir(&op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(con_seleccion(t, op.roles())),
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.dueno.login())),
     }
 }
 
@@ -371,7 +371,7 @@ fn con_seleccion(i: Informe, roles: Option<crate::tarea::Roles>) -> Informe {
 
 fn paso_pedir_cambios(e: &Entorno<'_>, id: &str, contenido: &str) -> Result<Informe, Informe> {
     let quien = (e.quien)()?;
-    traer(e.git, e.dir)?;
+    git::traer(e.git, e.dir, NOMBRE)?;
     let op = PedirCambios::nueva(id, &quien, contenido);
     let t = e.escribir(&op);
     match t.resultado {
@@ -382,7 +382,7 @@ fn paso_pedir_cambios(e: &Entorno<'_>, id: &str, contenido: &str) -> Result<Info
                     .con("ronda", n.to_string()),
             )
         }
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.dueno.login())),
     }
 }
 
@@ -398,18 +398,6 @@ pub fn guardar_en(e: &Entorno<'_>, id: &str, destino: &str, contenido: &str) -> 
     i
 }
 
-/// `fetch` si hay remoto: `plan` y `plan guardar` exigen red.
-fn traer(g: &Git, dir: &Path) -> Result<(), Informe> {
-    let principal = git::localizar_principal(g, dir)?;
-    if git::estado::hay_remoto(g, &principal, NOMBRE)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
-    Ok(())
-}
-
 /// La configuracion de la base (F1-10 decision 3), con la politica de
 /// [`crate::config::de_base_o_suelo`] a nombre de `plan`.
 pub fn config_de_base(g: &Git, dir: &Path) -> Result<Config, Informe> {
@@ -417,7 +405,7 @@ pub fn config_de_base(g: &Git, dir: &Path) -> Result<Config, Informe> {
 }
 
 fn paso_plan(e: &Entorno<'_>, id: &str, carril: Option<Carril>) -> Result<Informe, Informe> {
-    traer(e.git, e.dir)?;
+    git::traer(e.git, e.dir, NOMBRE)?;
     let quien = (e.quien)()?;
     let config = config_de_base(e.git, e.dir)?;
     // Inventario y catalogo para la seleccion (F4-6): se leen antes de la
@@ -429,7 +417,7 @@ fn paso_plan(e: &Entorno<'_>, id: &str, carril: Option<Carril>) -> Result<Inform
     let t = e.escribir(&op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(con_resumen(t, op.resumen())),
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.dueno.login())),
     }
 }
 
@@ -439,7 +427,7 @@ fn paso_guardar(
     destino: &str,
     contenido: &str,
 ) -> Result<Informe, Informe> {
-    traer(e.git, e.dir)?;
+    git::traer(e.git, e.dir, NOMBRE)?;
     let quien = (e.quien)()?;
     let Some(op) = Guardar::nueva(id, &quien, destino, contenido) else {
         return Err(uso("destino-invalido"));
@@ -447,7 +435,7 @@ fn paso_guardar(
     let t = e.escribir(&op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(t),
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.dueno.login())),
     }
 }
 

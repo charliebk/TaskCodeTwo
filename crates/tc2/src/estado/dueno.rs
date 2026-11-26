@@ -12,6 +12,29 @@ use crate::contrato::{Informe, Resultado};
 use crate::i18n::Texto;
 use crate::tarea::{Asignado, Cuerpo, Tarea};
 
+/// El login de quien lleva la tarea si el ultimo intento de una operacion
+/// con dueno la rechazo por ser de otra persona (4D-15): el unico estado
+/// que comparten esas operaciones entre intentos.
+#[derive(Debug, Default)]
+pub struct Dueno(RefCell<Option<String>>);
+
+impl Dueno {
+    /// Sin dueno: al empezar cada intento.
+    pub fn limpiar(&self) {
+        self.guardar(None);
+    }
+
+    /// Guarda `login` (o ninguno).
+    pub fn guardar(&self, login: Option<String>) {
+        *self.0.borrow_mut() = login;
+    }
+
+    /// El login guardado en el ultimo intento.
+    pub fn login(&self) -> Option<String> {
+        self.0.borrow().clone()
+    }
+}
+
 /// La tarea `id` de `estado`, si `quien` puede cambiarla con `orden` (A8-07,
 /// D2 de TASK-034): la lleva el o nadie. El preambulo comun de
 /// [`super::Operacion::aplicar`] en las operaciones con dueno: limpia
@@ -25,12 +48,12 @@ pub fn tarea_propia(
     quien: &Asignado,
     orden: &str,
     ajena: (&str, &'static Texto),
-    dueno: &RefCell<Option<String>>,
+    dueno: &Dueno,
 ) -> Result<(Tarea, Cuerpo), Fallo> {
-    *dueno.borrow_mut() = None;
+    dueno.limpiar();
     let (t, c) = tarea_de(estado, id)?;
     if let Some((fallo, login)) = de_otra_persona(id, t.asignado_a.as_ref(), quien, orden, ajena) {
-        *dueno.borrow_mut() = login;
+        dueno.guardar(login);
         return Err(fallo);
     }
     Ok((t, c))
@@ -183,7 +206,7 @@ mod tests {
             ),
         ]);
         let ajena = ("de-otra", &crate::i18n::catalogo::plan::DE_OTRA_PERSONA);
-        let dueno = RefCell::new(None);
+        let dueno = Dueno::default();
         let leer = |id: &str| tarea_propia(&s, id, &ana, "plan", ajena, &dueno);
         let motivo = |r: Result<(Tarea, Cuerpo), Fallo>| match r {
             Err(Fallo::Rechazada { motivo, .. }) => motivo,
@@ -193,17 +216,33 @@ mod tests {
             leer("TASK-001").map(|(t, _)| t.id).ok().as_deref(),
             Some("TASK-001")
         );
-        assert_eq!(*dueno.borrow(), None);
+        assert_eq!(dueno.login(), None);
         assert_eq!(motivo(leer("TASK-002")), "de-otra");
-        assert_eq!(dueno.borrow().as_deref(), Some("beto"));
+        assert_eq!(dueno.login().as_deref(), Some("beto"));
         assert_eq!(motivo(leer("TASK-003")), "asignado-heredado");
-        assert_eq!(*dueno.borrow(), None);
-        *dueno.borrow_mut() = Some("beto".to_owned());
+        assert_eq!(dueno.login(), None);
+        dueno.guardar(Some("beto".to_owned()));
         assert_eq!(motivo(leer("TASK-009")), "no-existe");
-        assert_eq!(*dueno.borrow(), None);
-        *dueno.borrow_mut() = Some("beto".to_owned());
+        assert_eq!(dueno.login(), None);
+        dueno.guardar(Some("beto".to_owned()));
         assert!(leer("TASK-004").is_ok());
-        assert_eq!(*dueno.borrow(), None);
+        assert_eq!(dueno.login(), None);
+    }
+
+    /// TASK-155 (4D-15): `Dueno` empieza sin login, guarda el que le dan
+    /// (tambien ninguno), lo devuelve las veces que se pida y se limpia.
+    #[test]
+    fn dueno_limpia_guarda_y_devuelve_el_login() {
+        let d = Dueno::default();
+        assert_eq!(d.login(), None);
+        d.guardar(Some("beto".to_owned()));
+        assert_eq!(d.login().as_deref(), Some("beto"));
+        assert_eq!(d.login().as_deref(), Some("beto"));
+        d.limpiar();
+        assert_eq!(d.login(), None);
+        d.guardar(Some("ana".to_owned()));
+        d.guardar(None);
+        assert_eq!(d.login(), None);
     }
 
     /// A8-09: `asignado=` solo en un rechazo `de-otra-persona` con dueno; el

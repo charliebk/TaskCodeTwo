@@ -116,7 +116,7 @@ pub fn start_con_solape(e: &Entorno<'_>, id: &str) -> (Informe, Option<Solape>) 
 fn rechazo_de_toma(mut i: Informe, op: &Tomar) -> Informe {
     match i.valor("motivo") {
         Some("tomada") => {
-            if let Some(l) = op.dueno() {
+            if let Some(l) = op.dueno.login() {
                 i = i.con("asignado", l);
             }
         }
@@ -129,14 +129,8 @@ fn rechazo_de_toma(mut i: Informe, op: &Tomar) -> Informe {
 
 fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, Informe> {
     let g = e.git;
-    let principal = git::localizar_principal(g, e.dir)?;
     // 1. Lo de ahora del remoto: el estado, la base y las ramas.
-    if git::estado::hay_remoto(g, &principal, NOMBRE)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
+    let principal = git::traer(g, e.dir, NOMBRE)?;
     let vista = estado::leer(g, e.dir)?;
     // 2. Quien la toma.
     let quien = (e.quien)()?;
@@ -150,11 +144,10 @@ fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, In
     };
     let rama = sondeo.rama().unwrap_or_default();
     let Some((tipo, slug)) = git::partes_de_rama(id, &rama) else {
-        return Err(Fallo::rechazada(
+        return Err(Fallo::de_tarea(
             "rama-invalida",
-            Mensaje::nuevo(&txt::RAMA_INVALIDA)
-                .con("id", id)
-                .con("rama", rama.as_str()),
+            Mensaje::nuevo(&txt::RAMA_INVALIDA).con("rama", rama.as_str()),
+            id,
         )
         .informe(NOMBRE)
         .con("rama", rama.as_str()));
@@ -267,11 +260,9 @@ fn en_curso_de(e: &dyn Estado) -> Option<Vec<EnCurso>> {
 /// sin tags, su punta; `release/` no se empieza con `start`.
 fn base_de(g: &Git, principal: &Path, id: &str, rama: &str) -> Result<String, Informe> {
     if rama.starts_with("release/") {
-        return Err(Fallo::rechazada(
-            "tipo-release",
-            Mensaje::nuevo(&txt::TIPO_RELEASE).con("id", id),
-        )
-        .informe(NOMBRE));
+        return Err(
+            Fallo::de_tarea("tipo-release", Mensaje::nuevo(&txt::TIPO_RELEASE), id).informe(NOMBRE),
+        );
     }
     if !rama.starts_with("hotfix/") {
         return Ok(git::base_de_rama(rama).to_owned());

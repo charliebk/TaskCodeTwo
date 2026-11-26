@@ -53,6 +53,21 @@ pub const CARPETA_WORKTREES: &str = crate::huella::CARPETA_WORKTREES;
 /// Resultado interno: el `Err` ya es el informe que se devuelve.
 pub(crate) type Paso<T> = Result<T, Informe>;
 
+/// El worktree principal de `dir` con lo de ahora del remoto (4D-16): si hay
+/// `origin`, `fetch`, y si falla, su informe. El preambulo de las ordenes
+/// que exigen red (`plan`, `start`, `review`, `descartar`, `liberar`...);
+/// `op` es la orden que pregunta por el remoto.
+pub fn traer(git: &Git, dir: &Path, op: &str) -> Result<PathBuf, Informe> {
+    let principal = localizar_principal(git, dir)?;
+    if estado::hay_remoto(git, &principal, op)? {
+        let f = fetch(git, &principal);
+        if !f.resultado.es_exito() {
+            return Err(f);
+        }
+    }
+    Ok(principal)
+}
+
 /// La salida de una llamada a `git` (cualquier forma del puerto), con el
 /// fallo al lanzar convertido en un informe `error` con `git=<sub>`.
 pub(crate) fn lanzado<S>(op: &str, sub: Subcomando, r: Result<S, ErrorGit>) -> Paso<S> {
@@ -275,6 +290,39 @@ pub fn worktree_relativo(id: &str) -> String {
 mod tests {
     use super::*;
     use crate::tarea::id_valido;
+
+    /// TASK-155 (4D-16): sin `origin`, `traer` da el principal sin hacer
+    /// `fetch` (que fallaria); con un `origin` que no existe, el informe del
+    /// `fetch` que fallo.
+    #[test]
+    fn traer_solo_hace_fetch_con_remoto() -> prueba::R<()> {
+        let raiz = std::env::temp_dir()
+            .join("tc2-tests")
+            .join(format!("git-traer-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&raiz);
+        std::fs::create_dir_all(&raiz)?;
+        prueba::aislar(&raiz)?;
+        let r = (|| -> prueba::R<(Result<PathBuf, Informe>, Result<PathBuf, Informe>)> {
+            prueba::sh(&raiz, &raiz, &["init", "-q", "-b", "develop", "clon"])?;
+            let clon = raiz.join("clon");
+            let git = Git::nuevo().con_entorno(prueba::entorno(&raiz));
+            let sin = traer(&git, &clon, "plan");
+            let falta = raiz.join("no-existe.git");
+            let url = falta.to_str().ok_or("ruta no UTF-8")?;
+            prueba::sh(&raiz, &clon, &["remote", "add", "origin", url])?;
+            Ok((sin, traer(&git, &clon, "plan")))
+        })();
+        let _ = std::fs::remove_dir_all(&raiz);
+        let (sin, con) = r?;
+        let principal = sin.map_err(|i| i.linea())?;
+        assert!(principal.ends_with("clon"), "{principal:?}");
+        let i = con
+            .err()
+            .ok_or("con un origin que no existe traer tenia que fallar")?;
+        assert_eq!(i.comando, "fetch", "{}", i.linea());
+        assert!(!i.resultado.es_exito(), "{}", i.linea());
+        Ok(())
+    }
 
     /// 4D-06: la unica regla de SHA de commit admite SHA-1 y SHA-256 en
     /// minusculas y nada mas.

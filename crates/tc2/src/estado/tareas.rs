@@ -4,10 +4,11 @@
 
 use super::lectura::Estado;
 use super::transaccion::Fallo;
+use crate::git::Cambio;
 use crate::grafo::{DESCARTADA, TERMINADA};
 use crate::i18n::catalogo::comun as txt;
 use crate::i18n::{Mensaje, Texto};
-use crate::tarea::{Asignado, Cuerpo, Documento, ErrorTarea, Tarea};
+use crate::tarea::{Asignado, Cuerpo, Documento, ErrorTarea, Tarea, Transicion};
 
 /// `<carpeta de tarea>/tarea.md` en la raiz (la rama de estado es plana,
 /// ADR F1-1), con la carpeta segun [`crate::tarea::id_de_carpeta`].
@@ -37,7 +38,7 @@ pub fn tareas(estado: &dyn Estado, rutas: &[String]) -> Result<Vec<Leida>, Fallo
 /// `formato-1` (se convierte con `tc2 actualizar`); si no se entiende,
 /// `ilegible`. Los diagnosticos llevan el ID.
 pub fn tarea_de(estado: &dyn Estado, id: &str) -> Result<(Tarea, Cuerpo), Fallo> {
-    let rechazo = |motivo: &str, m: Mensaje| Fallo::rechazada(motivo, m.con("id", id));
+    let rechazo = |motivo: &str, m: Mensaje| Fallo::de_tarea(motivo, m, id);
     let Some(texto) = estado.leer(&format!("{id}/tarea.md"))? else {
         return Err(rechazo("no-existe", Mensaje::nuevo(&txt::TAREA_NO_EXISTE)));
     };
@@ -67,7 +68,7 @@ pub fn de_otra_persona(
     ajena: (&str, &'static Texto),
 ) -> Option<(Fallo, Option<String>)> {
     let a = asignado_a.filter(|a| !a.misma_persona(quien))?;
-    let rechazo = |motivo: &str, m: Mensaje| Fallo::rechazada(motivo, m.con("id", id));
+    let rechazo = |motivo: &str, m: Mensaje| Fallo::de_tarea(motivo, m, id);
     Some(match (a.login(), a.heredado()) {
         (Some(login), _) => (
             rechazo(ajena.0, Mensaje::nuevo(ajena.1).con("login", login)),
@@ -85,6 +86,34 @@ pub fn de_otra_persona(
     })
 }
 
+/// El `tarea.md` de `id` tras la fase `fase` (4D-17): `actualizado` con el
+/// dia de `instante` y la fila de `## Transiciones` con el instante, la
+/// fase, el modo, quien decidio y la version de tc2. El resto del
+/// frontmatter (el estado nuevo...) lo pone antes quien llama; `t` y
+/// `cuerpo` quedan como se escribieron.
+pub fn cambio_de_fase(
+    id: &str,
+    t: &mut Tarea,
+    cuerpo: &mut Cuerpo,
+    instante: &str,
+    fase: &str,
+    modo: &str,
+    decidido_por: &str,
+) -> Cambio {
+    instante
+        .get(..10)
+        .unwrap_or_default()
+        .clone_into(&mut t.actualizado);
+    cuerpo.anadir_transicion(&Transicion {
+        fecha: instante,
+        fase,
+        modo,
+        decidido_por,
+        version: crate::VERSION,
+    });
+    Cambio::nuevo(format!("{id}/tarea.md"), t.escribir(cuerpo))
+}
+
 /// El rechazo de la tarea `id` en un `estado` que no admite la `orden`
 /// (no es de `admitidos`): `terminada`, `descartada` o `estado-no-valido`.
 pub fn por_estado(id: &str, estado: &str, orden: &str, admitidos: &[&str]) -> Fallo {
@@ -98,7 +127,7 @@ pub fn por_estado(id: &str, estado: &str, orden: &str, admitidos: &[&str]) -> Fa
                 .con("estados", admitidos.join(", ")),
         ),
     };
-    Fallo::rechazada(motivo, m.con("id", id).con("orden", orden))
+    Fallo::de_tarea(motivo, m.con("orden", orden), id)
 }
 
 #[cfg(test)]
@@ -196,5 +225,39 @@ mod tests {
         ] {
             assert!(!es_tarea_md(r), "{r}");
         }
+    }
+
+    /// TASK-155 (4D-17): la fase escrita en `tarea.md` lleva `actualizado`
+    /// con el dia del instante y la fila con fecha, fase, modo, quien y la
+    /// version de tc2, en `{id}/tarea.md`; `t` y `cuerpo` quedan como se
+    /// escribieron.
+    #[test]
+    fn cambio_de_fase_pone_la_fecha_y_la_fila() {
+        // El `id:` del frontmatter difiere a proposito (MEN-2 de la revision
+        // 1): la ruta es la del ID pedido, no la del frontmatter.
+        let mut t = Tarea::nueva("TASK-070", "Uno", "2026-11-01");
+        let mut c = Cuerpo::con_enunciado("Que haga algo", &["a".to_owned()]);
+        let cambio = cambio_de_fase(
+            "TASK-007",
+            &mut t,
+            &mut c,
+            "2026-11-19T10:20:30Z",
+            "review",
+            "manual",
+            "persona",
+        );
+        assert_eq!(cambio.ruta, "TASK-007/tarea.md");
+        assert_eq!(t.actualizado, "2026-11-19");
+        assert!(
+            cambio.contenido.contains("\nactualizado: \"2026-11-19\"\n"),
+            "{}",
+            cambio.contenido
+        );
+        let fila = format!(
+            "| 2026-11-19T10:20:30Z | review | manual | persona | {} |\n",
+            crate::VERSION
+        );
+        assert!(cambio.contenido.ends_with(&fila), "{}", cambio.contenido);
+        assert_eq!(cambio.contenido, t.escribir(&c));
     }
 }

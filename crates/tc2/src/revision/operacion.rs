@@ -21,15 +21,14 @@
 //! anotacion de la rama de estado no lleva la seleccion: `review` exige red
 //! y nunca queda pendiente.
 
-use std::cell::RefCell;
-
 use crate::estado::{
-    AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
+    tarea_propia,
 };
 use crate::fecha::instante;
 use crate::i18n::catalogo::revision as txt;
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Transicion};
+use crate::tarea::Asignado;
 use crate::toma::operacion::{EN_CURSO, MODO};
 
 use super::NOMBRE;
@@ -61,7 +60,7 @@ pub struct Revisar {
     asignado: Asignado,
     decidido_por: &'static str,
     ahora: u64,
-    dueno: RefCell<Option<String>>,
+    pub(crate) dueno: Dueno,
     seleccion: Option<AnotacionRevision>,
 }
 
@@ -78,7 +77,7 @@ impl Revisar {
             asignado,
             decidido_por,
             ahora,
-            dueno: RefCell::new(None),
+            dueno: Dueno::default(),
             seleccion: None,
         }
     }
@@ -101,12 +100,6 @@ impl Revisar {
         rv.senales.clone_from(&s.senales);
         rv.avisos.clone_from(&s.avisos);
         Some(rv)
-    }
-
-    /// Login de quien la lleva si el ultimo intento la rechazo por
-    /// `de-otra-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.dueno.borrow().clone()
     }
 }
 
@@ -159,19 +152,15 @@ impl Operacion for Revisar {
         if let Some(rv) = anotada {
             t.roles.revision = rv;
         }
-        let instante = instante(self.ahora);
         EN_REVISION.clone_into(&mut t.estado);
-        t.actualizado = instante.get(..10).unwrap_or_default().to_owned();
-        cuerpo.anadir_transicion(&Transicion {
-            fecha: &instante,
-            fase: NOMBRE,
-            modo: MODO,
-            decidido_por: self.decidido_por,
-            version: crate::VERSION,
-        });
-        Ok(vec![Cambio::nuevo(
-            format!("{}/tarea.md", self.id),
-            t.escribir(&cuerpo),
+        Ok(vec![cambio_de_fase(
+            &self.id,
+            &mut t,
+            &mut cuerpo,
+            &instante(self.ahora),
+            NOMBRE,
+            MODO,
+            self.decidido_por,
         )])
     }
 }
@@ -243,7 +232,7 @@ mod tests {
             md("en-curso", Asignado::persona(9, "beto")),
         )]));
         assert_eq!(motivo(&r), Some("de-otra-persona"));
-        assert_eq!(op.dueno().as_deref(), Some("beto"));
+        assert_eq!(op.dueno.login().as_deref(), Some("beto"));
         assert!(op.exige_red());
     }
 

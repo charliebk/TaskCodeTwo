@@ -25,14 +25,15 @@
 use std::cell::RefCell;
 
 use crate::estado::{
-    AnotacionConDueno, Cambio, Estado, Fallo, Operacion, de_otra_persona, por_estado, tarea_de,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
+    tarea_propia,
 };
 use crate::estimacion::{Commits, Estimacion};
 use crate::grafo::{Nodo, dependencia_cumplida};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::toma as txt;
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Transicion};
+use crate::tarea::Asignado;
 
 use super::NOMBRE;
 
@@ -58,7 +59,7 @@ pub struct Tomar {
     decidido_por: &'static str,
     ahora: u64,
     commits: Commits,
-    dueno: RefCell<Option<String>>,
+    pub(crate) dueno: Dueno,
     pendientes: RefCell<Vec<String>>,
     rama: RefCell<Option<String>>,
     estimacion: RefCell<Option<Estimacion>>,
@@ -80,7 +81,7 @@ impl Tomar {
             decidido_por,
             ahora,
             commits: Commits::vacios(),
-            dueno: RefCell::new(None),
+            dueno: Dueno::default(),
             pendientes: RefCell::new(Vec::new()),
             rama: RefCell::new(None),
             estimacion: RefCell::new(None),
@@ -117,12 +118,6 @@ impl Tomar {
         self.estimacion.borrow().clone()
     }
 
-    /// Login de quien la llevaba si el ultimo intento la rechazo por
-    /// `tomada`.
-    pub fn dueno(&self) -> Option<String> {
-        self.dueno.borrow().clone()
-    }
-
     /// Dependencias sin cumplir del ultimo intento.
     pub fn pendientes(&self) -> Vec<String> {
         self.pendientes.borrow().clone()
@@ -132,10 +127,6 @@ impl Tomar {
     /// faltaba, la derivada del ID, el tipo y el titulo (la que se escribe).
     pub fn rama(&self) -> Option<String> {
         self.rama.borrow().clone()
-    }
-
-    fn rechazo(&self, motivo: &str, m: Mensaje) -> Fallo {
-        Fallo::rechazada(motivo, m.con("id", self.id.as_str()))
     }
 }
 
@@ -160,14 +151,21 @@ impl Operacion for Tomar {
     }
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
-        *self.dueno.borrow_mut() = None;
         self.pendientes.borrow_mut().clear();
         *self.rama.borrow_mut() = None;
         *self.estimacion.borrow_mut() = None;
         *self.progreso.borrow_mut() = None;
         *self.en_curso.borrow_mut() = None;
-        let ruta = format!("{}/tarea.md", self.id);
-        let (mut t, mut cuerpo) = tarea_de(estado, &self.id)?;
+        // Con la tarea propia `de_otra_persona` no rechaza: mirar antes la
+        // otra persona y despues «mia y empezada» es el orden de siempre.
+        let (mut t, mut cuerpo) = tarea_propia(
+            estado,
+            &self.id,
+            &self.asignado,
+            NOMBRE,
+            ("tomada", &txt::TOMADA),
+            &self.dueno,
+        )?;
         let rama = t
             .rama
             .clone()
@@ -180,22 +178,16 @@ impl Operacion for Tomar {
         if mia && EMPEZADA.contains(&t.estado.as_str()) {
             return Ok(Vec::new());
         }
-        if let Some((fallo, dueno)) = de_otra_persona(
-            &self.id,
-            t.asignado_a.as_ref(),
-            &self.asignado,
-            NOMBRE,
-            ("tomada", &txt::TOMADA),
-        ) {
-            *self.dueno.borrow_mut() = dueno;
-            return Err(fallo);
-        }
         if !EMPEZABLES.contains(&t.estado.as_str()) {
             return Err(por_estado(&self.id, &t.estado, NOMBRE, &EMPEZABLES));
         }
         // En pausa (TASK-034): no se empieza hasta reanudarla.
         if cuerpo.en_pausa() {
-            return Err(self.rechazo("pausada", Mensaje::nuevo(&txt::PAUSADA)));
+            return Err(Fallo::de_tarea(
+                "pausada",
+                Mensaje::nuevo(&txt::PAUSADA),
+                &self.id,
+            ));
         }
         let rutas: Vec<String> = t
             .dependencias
@@ -219,7 +211,7 @@ impl Operacion for Tomar {
         if !pendientes.is_empty() {
             let m = Mensaje::nuevo(&txt::DEPENDENCIAS_PENDIENTES).con("ids", pendientes.join(", "));
             *self.pendientes.borrow_mut() = pendientes;
-            return Err(self.rechazo("dependencias-pendientes", m));
+            return Err(Fallo::de_tarea("dependencias-pendientes", m, &self.id));
         }
         // La estimacion, recalculada con las terminadas del estado fresco
         // (F3-13, D2a): `calculada` es la hora del `start`.
@@ -230,23 +222,23 @@ impl Operacion for Tomar {
         let h = crate::estimacion::historico(&leidas, &self.commits);
         let e = crate::estimacion::recalcular(&mut t, &cuerpo, &h, self.ahora);
         *self.estimacion.borrow_mut() = Some(e);
-        let instante = crate::fecha::instante(self.ahora);
         EN_CURSO.clone_into(&mut t.estado);
         t.asignado_a = Some(self.asignado.clone());
-        t.actualizado = instante.get(..10).unwrap_or_default().to_owned();
         if t.rama.is_none() {
             t.rama = Some(rama);
         }
-        cuerpo.anadir_transicion(&Transicion {
-            fecha: &instante,
-            fase: NOMBRE,
-            modo: MODO,
-            decidido_por: self.decidido_por,
-            version: crate::VERSION,
-        });
+        let cambio = cambio_de_fase(
+            &self.id,
+            &mut t,
+            &mut cuerpo,
+            &crate::fecha::instante(self.ahora),
+            NOMBRE,
+            MODO,
+            self.decidido_por,
+        );
         *self.progreso.borrow_mut() =
             crate::progreso::calcular(&t, &cuerpo, &h, &self.commits, self.ahora);
-        Ok(vec![Cambio::nuevo(ruta, t.escribir(&cuerpo))])
+        Ok(vec![cambio])
     }
 }
 
@@ -402,14 +394,14 @@ mod tests {
             let op = Tomar::nueva("TASK-004", &ana(), AHORA);
             let r = op.aplicar(&s);
             assert_eq!(motivo(&r), Some("tomada"));
-            assert_eq!(op.dueno().as_deref(), Some("beto"));
+            assert_eq!(op.dueno.login().as_deref(), Some("beto"));
         }
         let heredado = md("TASK-005", "planificada", &[], None)
             .replace("asignado_a: null", "asignado_a: \"ana@x.com\"");
         let s = estado(&[("TASK-005", heredado)]);
         let op = Tomar::nueva("TASK-005", &ana(), AHORA);
         assert_eq!(motivo(&op.aplicar(&s)), Some("asignado-heredado"));
-        assert_eq!(op.dueno(), None);
+        assert_eq!(op.dueno.login(), None);
     }
 
     /// C4 y C5 (unitarios): dependencias sin cumplir, estados que no se

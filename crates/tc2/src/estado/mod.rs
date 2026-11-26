@@ -37,12 +37,14 @@ mod transaccion;
 
 pub use crate::git::{Cambio, Sello};
 pub use cerrojo::Cerrojo;
-pub use dueno::{AnotacionConDueno, con_arreglo, con_dueno, tarea_propia};
+pub use dueno::{AnotacionConDueno, Dueno, con_arreglo, con_dueno, tarea_propia};
 pub use frescura::{Frescura, Marca, Remoto, hace, sincronizado_texto};
 pub(crate) use lectura::referencia_de_lectura;
 pub use lectura::{Estado, Local, Vista, leer, leer_fresco, local_de, sincronizado_en};
 pub use montaje::{Previsto, montar, montar_con, previsto};
-pub use tareas::{Leida, de_otra_persona, es_tarea_md, por_estado, tarea_de, tareas};
+pub use tareas::{
+    Leida, cambio_de_fase, de_otra_persona, es_tarea_md, por_estado, tarea_de, tareas,
+};
 pub use transaccion::{
     Catalogo, Contexto, Fallo, Operacion, Politica, Roadmap, como_orden, transaccion,
 };

@@ -15,10 +15,8 @@
 //!   `tarea.md`.
 //! - Exige red: el contenido no cabe en la anotacion.
 
-use std::cell::RefCell;
-
 use crate::estado::{
-    AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
 };
 use crate::hallazgos::InformeTarea;
 use crate::i18n::catalogo::revision as txt;
@@ -41,7 +39,7 @@ pub struct GuardarRevision {
     sha12: String,
     json: String,
     md: String,
-    dueno: RefCell<Option<String>>,
+    pub(crate) dueno: Dueno,
 }
 
 impl GuardarRevision {
@@ -54,7 +52,7 @@ impl GuardarRevision {
             sha12: informe.sha.chars().take(12).collect(),
             json,
             md: informe.markdown(),
-            dueno: RefCell::new(None),
+            dueno: Dueno::default(),
         }
     }
 
@@ -65,12 +63,6 @@ impl GuardarRevision {
 
     fn ruta_md(&self) -> String {
         format!("{}/{CARPETA}/revision-ia-{}.md", self.id, self.sha12)
-    }
-
-    /// Login de quien lleva la tarea si el ultimo intento la rechazo por
-    /// `de-otra-persona`.
-    pub fn dueno(&self) -> Option<String> {
-        self.dueno.borrow().clone()
     }
 }
 

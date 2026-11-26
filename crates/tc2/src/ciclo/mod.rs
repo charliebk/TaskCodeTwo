@@ -198,15 +198,9 @@ fn paso_dejar(e: &Entorno<'_>, id: &str, destino: Option<&str>) -> Result<Inform
     } else {
         LIBERAR
     };
-    let principal = git::localizar_principal(g, e.dir)?;
     // Exige red: lo de ahora del remoto, tambien las ramas (la actividad de
     // la de la tarea y si el worktree esta publicado).
-    if git::estado::hay_remoto(g, &principal, nombre)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
+    let principal = git::traer(g, e.dir, nombre)?;
     let quien = (e.quien)()?;
     let a = destino.map(|l| destino_de(e, l)).transpose()?;
     let vista = estado::leer(g, e.dir)?;
@@ -297,7 +291,7 @@ fn con_rechazo(mut i: Informe, d: &Dejar) -> Informe {
         _ => i = con_arreglo(i),
     }
     if matches!(i.valor("motivo"), Some("activa" | "requiere-persona"))
-        && let Some(l) = d.dueno()
+        && let Some(l) = d.base.dueno.login()
     {
         i = i.con("asignado", l);
     }
@@ -320,28 +314,22 @@ pub fn pausa_en(e: &Entorno<'_>, id: &str, reanudar: bool) -> Informe {
         Err(i) => return como_orden(i, if reanudar { REANUDAR } else { PAUSA }, "id", id),
     };
     let t = e.escribir(&op);
-    let i = con_dueno(t, op.dueno());
+    let i = con_dueno(t, op.base.dueno.login());
     como_orden(i, op.nombre(), "id", id)
 }
 
 fn paso_descartar(e: &Entorno<'_>, id: &str, motivo: &str) -> Result<Informe, Informe> {
     let g = e.git;
-    let principal = git::localizar_principal(g, e.dir)?;
     // Exige red (D4): lo de ahora del remoto, tambien las ramas, para saber
     // si la de la tarea esta publicada antes de quitar su worktree.
-    if git::estado::hay_remoto(g, &principal, DESCARTAR)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
+    let principal = git::traer(g, e.dir, DESCARTAR)?;
     let quien = (e.quien)()?;
     let op = Descartar::nueva(id, &quien, motivo, e.ahora);
     let t = e.escribir(&op);
     match t.resultado {
         // Publicado, o ya descartada (repetir termina de quitar el worktree).
         Resultado::Ok | Resultado::SinCambios => Ok(con_worktree(t, g, &principal, e.dir, id)),
-        _ => Err(con_dueno(t, op.dueno())),
+        _ => Err(con_dueno(t, op.base.dueno.login())),
     }
 }
 

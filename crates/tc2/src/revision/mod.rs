@@ -197,21 +197,15 @@ pub fn revision_ia(p: &dyn Plataforma, pr: u64, revisor_id: Option<u64>) -> &'st
 
 fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let (g, dir, ahora) = (e.base.git, e.base.dir, e.base.ahora);
-    let principal = git::localizar_principal(g, dir)?;
     // 1. Lo de ahora del remoto: el estado y la rama.
-    if git::estado::hay_remoto(g, &principal, NOMBRE)? {
-        let f = git::fetch(g, &principal);
-        if !f.resultado.es_exito() {
-            return Err(f);
-        }
-    }
+    let principal = git::traer(g, dir, NOMBRE)?;
     let vista = estado::leer(g, dir)?;
     let quien = (e.base.quien)()?;
     // 2. El paso a revision en seco: los rechazos, antes de empujar nada.
     let sondeo = Revisar::nueva(id, &quien, ahora);
     if let Err(f) = sondeo.aplicar(&vista) {
         let i = f.informe(NOMBRE);
-        return Err(match sondeo.dueno() {
+        return Err(match sondeo.dueno.login() {
             Some(l) if i.resultado == Resultado::Rechazada => i.con("asignado", l),
             _ => i,
         });
@@ -220,16 +214,14 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     // 3. La rama, contra `develop` (D3) y con su worktree.
     let Some(rama) = t.rama.clone() else {
         return Err(
-            Fallo::rechazada("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA).con("id", id))
-                .informe(NOMBRE),
+            Fallo::de_tarea("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA), id).informe(NOMBRE),
         );
     };
     if git::base_de_rama(&rama) != config::BASE {
-        return Err(Fallo::rechazada(
+        return Err(Fallo::de_tarea(
             "carril-no-soportado",
-            Mensaje::nuevo(&txt::CARRIL_NO_SOPORTADO)
-                .con("id", id)
-                .con("rama", rama.as_str()),
+            Mensaje::nuevo(&txt::CARRIL_NO_SOPORTADO).con("rama", rama.as_str()),
+            id,
         )
         .informe(NOMBRE)
         .con("rama", rama.as_str()));
@@ -240,12 +232,12 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
             .iter()
             .any(|w| w.rama.as_deref() == Some(rama.as_str()) && git::misma_ruta(&w.ruta, &wt));
     if !registrado {
-        return Err(Fallo::rechazada(
+        return Err(Fallo::de_tarea(
             "sin-worktree",
             Mensaje::nuevo(&txt::SIN_WORKTREE)
-                .con("id", id)
                 .con("ruta", git::worktree_relativo(id))
                 .con("rama", rama.as_str()),
+            id,
         )
         .informe(NOMBRE)
         .con("rama", rama.as_str())
@@ -310,7 +302,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         Resultado::Ok | Resultado::SinCambios => {}
         _ => {
             let mut tr = tr.con("rama", rama.as_str()).con("pr", pr);
-            if let Some(l) = op.dueno() {
+            if let Some(l) = op.dueno.login() {
                 tr = tr.con("asignado", l);
             }
             return Err(tr);
@@ -419,7 +411,7 @@ fn guardar_informe(
         Resultado::Ok => true,
         Resultado::SinCambios => false,
         _ => {
-            return Err(match op.dueno() {
+            return Err(match op.dueno.login() {
                 Some(l) => gr.con("asignado", l),
                 None => gr,
             });
