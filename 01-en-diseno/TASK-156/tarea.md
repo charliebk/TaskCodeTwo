@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-156-regla-4d-alta-importar-y-regeneracion-de
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -37,3 +37,4 @@ un ayudante de alta que comparten lib e importar, una función de transacción c
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-26T15:09:26Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-26T15:10:01Z | approve | automatico | persona | 0.19.0 |
