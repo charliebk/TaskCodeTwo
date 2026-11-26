@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 27663234
-tokens_revision: null
+tokens_revision: 8796773
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -69,6 +69,8 @@ Comprobacion final con `git grep` (`dueno: RefCell`, `fn dueno(&self) -> Option`
   - `cambio_de_fase` sin poner `actualizado` → rojo el mismo test
   - Helper buscado: `git grep` de `struct Dueno`, `fn de_tarea`, `fn cambio_de_fase`, `pub fn traer`, `fn limpiar`, `fn login(&self)` (no existian; `de_tarea` de `estimacion` y `seleccion` son otro concepto). Usos buscados: `dueno: RefCell`, `fn dueno(&self)`, `.dueno()`, `fn rechazo(`, `de_otra_persona(`, `tarea_propia(`, `hay_remoto(`, `git::fetch(`, `anadir_transicion(`, `Transicion {`. Criterios citados: 4D-15, 4D-16 y 4D-17 de `docs/auditoria-4d-2026-11-25.md`
 - rust-wasm-reviewer — 1ed20c3
+- rust-wasm-reviewer — 085de3b
+- 4D ronda 1 — 085de3b: usos buscados (`Fallo::rechazada(` con `con("id"` en todo crates/tc2/src: 10 sitios, todos a `Fallo::de_tarea`), 2 tests mutados (de_tarea sin id y ruta por t.id: los dos en rojo)
 
 ## Transiciones
 
@@ -78,6 +80,7 @@ Comprobacion final con `git grep` (`dueno: RefCell`, `fn dueno(&self) -> Option`
 | 2026-11-26T11:33:38Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T11:33:39Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T12:51:03Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T13:54:07Z | review | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -85,3 +88,4 @@ Comprobacion final con `git grep` (`dueno: RefCell`, `fn dueno(&self) -> Option`
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-26T12:51:03Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 28 | 20033 | 6192761 | 7466 | 0 | 6220288 | - | - |
 | 2026-11-26T12:51:03Z | implementacion | agente:acc1dc5cd41d9a2e0 | 214 | 731468 | 20638950 | 72314 | 14 | 21442946 | - | - |
+| 2026-11-26T13:54:06Z | revision | agente:a7daef2eedc08952e | 104 | 196136 | 8573351 | 27182 | 6 | 8796773 | 1 | rust-wasm-reviewer |
