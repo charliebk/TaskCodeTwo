@@ -214,16 +214,14 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     // 3. La rama, contra `develop` (D3) y con su worktree.
     let Some(rama) = t.rama.clone() else {
         return Err(
-            Fallo::rechazada("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA).con("id", id))
-                .informe(NOMBRE),
+            Fallo::de_tarea("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA), id).informe(NOMBRE),
         );
     };
     if git::base_de_rama(&rama) != config::BASE {
-        return Err(Fallo::rechazada(
+        return Err(Fallo::de_tarea(
             "carril-no-soportado",
-            Mensaje::nuevo(&txt::CARRIL_NO_SOPORTADO)
-                .con("id", id)
-                .con("rama", rama.as_str()),
+            Mensaje::nuevo(&txt::CARRIL_NO_SOPORTADO).con("rama", rama.as_str()),
+            id,
         )
         .informe(NOMBRE)
         .con("rama", rama.as_str()));
@@ -234,12 +232,12 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
             .iter()
             .any(|w| w.rama.as_deref() == Some(rama.as_str()) && git::misma_ruta(&w.ruta, &wt));
     if !registrado {
-        return Err(Fallo::rechazada(
+        return Err(Fallo::de_tarea(
             "sin-worktree",
             Mensaje::nuevo(&txt::SIN_WORKTREE)
-                .con("id", id)
                 .con("ruta", git::worktree_relativo(id))
                 .con("rama", rama.as_str()),
+            id,
         )
         .informe(NOMBRE)
         .con("rama", rama.as_str())

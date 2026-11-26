@@ -38,7 +38,7 @@ pub fn tareas(estado: &dyn Estado, rutas: &[String]) -> Result<Vec<Leida>, Fallo
 /// `formato-1` (se convierte con `tc2 actualizar`); si no se entiende,
 /// `ilegible`. Los diagnosticos llevan el ID.
 pub fn tarea_de(estado: &dyn Estado, id: &str) -> Result<(Tarea, Cuerpo), Fallo> {
-    let rechazo = |motivo: &str, m: Mensaje| Fallo::rechazada(motivo, m.con("id", id));
+    let rechazo = |motivo: &str, m: Mensaje| Fallo::de_tarea(motivo, m, id);
     let Some(texto) = estado.leer(&format!("{id}/tarea.md"))? else {
         return Err(rechazo("no-existe", Mensaje::nuevo(&txt::TAREA_NO_EXISTE)));
     };
@@ -68,7 +68,7 @@ pub fn de_otra_persona(
     ajena: (&str, &'static Texto),
 ) -> Option<(Fallo, Option<String>)> {
     let a = asignado_a.filter(|a| !a.misma_persona(quien))?;
-    let rechazo = |motivo: &str, m: Mensaje| Fallo::rechazada(motivo, m.con("id", id));
+    let rechazo = |motivo: &str, m: Mensaje| Fallo::de_tarea(motivo, m, id);
     Some(match (a.login(), a.heredado()) {
         (Some(login), _) => (
             rechazo(ajena.0, Mensaje::nuevo(ajena.1).con("login", login)),
@@ -127,7 +127,7 @@ pub fn por_estado(id: &str, estado: &str, orden: &str, admitidos: &[&str]) -> Fa
                 .con("estados", admitidos.join(", ")),
         ),
     };
-    Fallo::rechazada(motivo, m.con("id", id).con("orden", orden))
+    Fallo::de_tarea(motivo, m.con("orden", orden), id)
 }
 
 #[cfg(test)]
@@ -233,7 +233,9 @@ mod tests {
     /// escribieron.
     #[test]
     fn cambio_de_fase_pone_la_fecha_y_la_fila() {
-        let mut t = Tarea::nueva("TASK-007", "Uno", "2026-11-01");
+        // El `id:` del frontmatter difiere a proposito (MEN-2 de la revision
+        // 1): la ruta es la del ID pedido, no la del frontmatter.
+        let mut t = Tarea::nueva("TASK-070", "Uno", "2026-11-01");
         let mut c = Cuerpo::con_enunciado("Que haga algo", &["a".to_owned()]);
         let cambio = cambio_de_fase(
             "TASK-007",

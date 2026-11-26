@@ -144,11 +144,10 @@ fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, In
     };
     let rama = sondeo.rama().unwrap_or_default();
     let Some((tipo, slug)) = git::partes_de_rama(id, &rama) else {
-        return Err(Fallo::rechazada(
+        return Err(Fallo::de_tarea(
             "rama-invalida",
-            Mensaje::nuevo(&txt::RAMA_INVALIDA)
-                .con("id", id)
-                .con("rama", rama.as_str()),
+            Mensaje::nuevo(&txt::RAMA_INVALIDA).con("rama", rama.as_str()),
+            id,
         )
         .informe(NOMBRE)
         .con("rama", rama.as_str()));
@@ -261,11 +260,9 @@ fn en_curso_de(e: &dyn Estado) -> Option<Vec<EnCurso>> {
 /// sin tags, su punta; `release/` no se empieza con `start`.
 fn base_de(g: &Git, principal: &Path, id: &str, rama: &str) -> Result<String, Informe> {
     if rama.starts_with("release/") {
-        return Err(Fallo::rechazada(
-            "tipo-release",
-            Mensaje::nuevo(&txt::TIPO_RELEASE).con("id", id),
-        )
-        .informe(NOMBRE));
+        return Err(
+            Fallo::de_tarea("tipo-release", Mensaje::nuevo(&txt::TIPO_RELEASE), id).informe(NOMBRE),
+        );
     }
     if !rama.starts_with("hotfix/") {
         return Ok(git::base_de_rama(rama).to_owned());

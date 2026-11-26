@@ -136,14 +136,14 @@ impl Dejar {
                 && k < self.dias
             {
                 *self.activa.borrow_mut() = Some(k);
-                return Err(Fallo::rechazada(
+                return Err(Fallo::de_tarea(
                     "activa",
                     Mensaje::nuevo(&txt::ACTIVA)
-                        .con("id", id)
                         .con("login", login)
                         .con("dias", k.to_string())
                         .con("umbral", self.dias.to_string())
                         .con("orden", orden),
+                    id,
                 ));
             }
         }
@@ -153,12 +153,12 @@ impl Dejar {
                 .map(|l| format!("@{l}"))
                 .or_else(|| a.heredado().map(str::to_owned))
                 .unwrap_or_default();
-            return Err(Fallo::rechazada(
+            return Err(Fallo::de_tarea(
                 "requiere-persona",
                 Mensaje::nuevo(&txt::REQUIERE_PERSONA)
-                    .con("id", id)
                     .con("quien", quien)
                     .con("orden", orden),
+                id,
             ));
         }
         Ok(())
