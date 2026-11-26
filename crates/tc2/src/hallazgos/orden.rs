@@ -527,7 +527,7 @@ fn ronda(a: &[String]) -> Result<Informe, Informe> {
         &["--rutas", "--tarea", "--origen", "--salida"],
         &["--check-runs", "--anotaciones"],
     )?;
-    comprobar(&o, "--tarea", crate::git::es_id, "id-invalido")?;
+    comprobar(&o, "--tarea", crate::tarea::id_valido, "id-invalido")?;
     let origen = o.una("--origen").as_deref().map(id_de_app).transpose()?;
     let (checks, anotaciones, tarea) = (
         o.rutas("--check-runs"),

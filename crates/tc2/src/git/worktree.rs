@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::rama::renombrar;
 use super::{
-    CARPETA_WORKTREES, Git, Paso, REMOTO, Subcomando, commit_de, es_ancestro, es_id, exigir,
+    CARPETA_WORKTREES, Git, Paso, REMOTO, Subcomando, commit_de, es_ancestro, exigir,
     localizar_principal, misma_ruta, worktree_relativo, worktrees,
 };
 use crate::contrato::{Informe, Resultado};
@@ -82,7 +82,7 @@ pub fn quitar_worktree(git: &Git, dir: &Path, id: &str) -> Informe {
 
 fn quitar(git: &Git, dir: &Path, id: &str) -> Paso<Informe> {
     const OP: &str = "quitar-worktree";
-    if !es_id(id) {
+    if !crate::tarea::id_valido(id) {
         return Err(Informe::nuevo(OP, Resultado::Uso).con("motivo", "id-invalido"));
     }
     let principal = localizar_principal(git, dir).map_err(|i| renombrar(i, OP))?;

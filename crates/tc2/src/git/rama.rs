@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use super::estado::hay_remoto;
 use super::remoto::consultar_remoto;
 use super::{
-    CARPETA_WORKTREES, Git, Paso, REMOTO, Subcomando, commit_de, correr, es_id, exigir, misma_ruta,
+    CARPETA_WORKTREES, Git, Paso, REMOTO, Subcomando, commit_de, correr, exigir, misma_ruta,
     nombre_de_rama, worktree_relativo, worktrees,
 };
 use crate::contrato::{Informe, Resultado, corto};
@@ -63,7 +63,7 @@ pub fn comprobar_id(git: &Git, dir: &Path, id: &str) -> Informe {
 /// `*/task-nnn-*` sigue siendo `ocupada`.
 pub fn comprobar_id_salvo(git: &Git, dir: &Path, id: &str, propia: Option<&str>) -> Informe {
     const OP: &str = "comprobar-id";
-    if !es_id(id) {
+    if !crate::tarea::id_valido(id) {
         return Informe::nuevo(OP, Resultado::Uso).con("motivo", "id-invalido");
     }
     match ramas_del_id(git, dir, OP, id).map(|r| ramas_ajenas(r, propia)) {
@@ -201,7 +201,7 @@ pub(crate) fn rama_valida(op: &str, id: &str, tipo: &str, slug: &str) -> Paso<St
         && slug
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
-    if !es_id(id) {
+    if !crate::tarea::id_valido(id) {
         Err(Informe::nuevo(op, Resultado::Uso).con("motivo", "id-invalido"))
     } else if !tipo_ok {
         Err(Informe::nuevo(op, Resultado::Uso).con("motivo", "tipo-invalido"))
@@ -553,6 +553,10 @@ mod tests {
             ("a/b/task-1-x", Some(1)),
             ("feature/task-10", Some(10)),
             ("feature/task-12-s/sub", Some(12)),
+            // TASK-151 (4D-01): la rama de una parte de un troceo no ocupa
+            // el numero ni tapa un componente valido.
+            ("feature/task-012a-x", None),
+            ("a/task-012a/task-7-x", Some(7)),
             ("fix/task-0042-x", Some(42)),
             ("task-7-raiz", None),
             ("feature/xtask-9-z", None),

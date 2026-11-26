@@ -193,7 +193,7 @@ pub fn orden(args: &[String], e: &Entorno<'_>) -> (Informe, Option<String>) {
         )
     };
     let con_id = |id: &str, f: &dyn Fn(&str) -> (Informe, Option<String>)| {
-        if git::es_id(id) {
+        if crate::tarea::id_valido(id) {
             f(id)
         } else {
             uso("id-invalido")

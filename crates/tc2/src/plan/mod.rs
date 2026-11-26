@@ -91,7 +91,7 @@ fn orden_plan(args: &[String], e: &Entorno<'_>) -> Informe {
     let Some((id, resto)) = args.split_first() else {
         return uso("sin-id");
     };
-    if !git::es_id(id) {
+    if !crate::tarea::id_valido(id) {
         return uso("id-invalido");
     }
     let mut carril = None;
@@ -111,7 +111,7 @@ fn orden_plan(args: &[String], e: &Entorno<'_>) -> Informe {
 fn orden_guardar(args: &[String], e: &Entorno<'_>) -> Informe {
     let (id, destino, fichero) = match args {
         [] => return uso("sin-id"),
-        [id, ..] if !git::es_id(id) => return uso("id-invalido"),
+        [id, ..] if !crate::tarea::id_valido(id) => return uso("id-invalido"),
         [_] => return uso("sin-destino"),
         [_, _] => return uso("sin-fichero"),
         [id, d, f] => (id, d, f),
@@ -181,7 +181,7 @@ pub fn orden_approve(args: &[String], e: &Entorno<'_>) -> Informe {
     if id == HITO {
         return orden_approve_hito(resto, e);
     }
-    if !git::es_id(id) {
+    if !crate::tarea::id_valido(id) {
         return uso_approve("id-invalido");
     }
     let mut fichero = None;
@@ -245,7 +245,7 @@ fn orden_approve_hito(args: &[String], e: &Entorno<'_>) -> Informe {
     match resto.first().map(String::as_str) {
         None => aprobar_hito_en(e, hito),
         Some(x) if es_decidido_por(x) => decidido_por(),
-        Some(x) if git::es_id(x) => uso_approve("hito-con-id"),
+        Some(x) if crate::tarea::id_valido(x) => uso_approve("hito-con-id"),
         Some("--pedir-cambios") => uso_approve("hito-con-pedir-cambios"),
         Some(_) => uso_approve("argumentos-de-mas"),
     }

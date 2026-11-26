@@ -73,7 +73,8 @@ fn id_de_worktree(raiz: &Path) -> Option<String> {
         abuelo.file_name()?.to_str()?,
         padre.file_name()?.to_str()?
     );
-    (carpeta == crate::huella::CARPETA_WORKTREES && crate::git::es_id(id)).then(|| id.to_owned())
+    (carpeta == crate::huella::CARPETA_WORKTREES && crate::tarea::id_valido(id))
+        .then(|| id.to_owned())
 }
 
 /// Busca el repo de `desde` subiendo por sus carpetas, sin lanzar git.

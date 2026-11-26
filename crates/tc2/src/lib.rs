@@ -901,7 +901,6 @@ mod tests {
             (vec!["start"], "sin-id"),
             (vec!["start", "TASK-1"], "id-invalido"),
             (vec!["start", "task-001"], "id-invalido"),
-            (vec!["start", "TASK-001a"], "id-invalido"),
             (
                 vec!["start", "--json", "TASK-001", "x"],
                 "argumentos-de-mas",

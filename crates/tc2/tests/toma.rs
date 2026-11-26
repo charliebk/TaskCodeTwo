@@ -333,6 +333,39 @@ fn c5_tareas_que_no_se_empiezan() {
     assert_eq!(f.huella(&bare, &a), antes);
 }
 
+/// TASK-151 (4D-01): una parte de un troceo (`TASK-001a`) se empieza como
+/// cualquier tarea, con su rama `feature/task-001a-*`, y esa rama no ocupa
+/// el ID de la `TASK-001`, que se empieza despues.
+#[test]
+fn start_de_una_tarea_troceada() {
+    let f = Fixture::nueva("toma-troceo");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Primera", "--objetivo", "o", "--criterio", "uno"]],
+        ..Default::default()
+    });
+    let parte = f
+        .publicado(&bare, "TASK-001/tarea.md")
+        .replace("TASK-001", "TASK-001a")
+        .replace("task-001-", "task-001a-");
+    f.cambiar_estado(&a, "TASK-001a/tarea.md", move |_| parte.clone());
+    let (c, out) = start(&f, &a, "TASK-001a");
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(
+        valor(&out, "worktree"),
+        Some(".taskcodetwo/worktrees/TASK-001a")
+    );
+    assert_eq!(
+        ramas_del_id(&f, &a, "TASK-001a").trim(),
+        "feature/task-001a-primera"
+    );
+    let (c, out) = start(&f, &a, "TASK-001");
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(
+        ramas_del_id(&f, &a, "TASK-001").trim(),
+        "feature/task-001-primera"
+    );
+}
+
 /// C6: si el ID ya tiene rama `*/task-nnn-*` en el remoto y no la lleva
 /// nadie, 3 `motivo=ocupada` sin escribir nada.
 #[test]

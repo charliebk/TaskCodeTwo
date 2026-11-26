@@ -94,7 +94,7 @@ pub fn orden(args: &[String], e: &Entorno<'_>) -> Informe {
             .diagnostico(&txt::USO_REVIEW)
     };
     match args {
-        [id] if git::es_id(id) => review_en(e, id),
+        [id] if crate::tarea::id_valido(id) => review_en(e, id),
         [_] => uso("id-invalido"),
         [] => uso("sin-id"),
         _ => uso("argumentos-de-mas"),

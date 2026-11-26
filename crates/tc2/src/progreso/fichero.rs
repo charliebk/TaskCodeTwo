@@ -81,7 +81,7 @@ impl Progreso {
     /// Si lo leido tiene la forma que escribe este `tc2`.
     pub fn valido(&self) -> bool {
         self.version == VERSION
-            && crate::git::es_id(&self.id)
+            && crate::tarea::id_valido(&self.id)
             && matches!(self.fase.as_str(), "implementacion" | "rondas")
             && self
                 .faltan
@@ -229,7 +229,7 @@ pub fn ids(carpeta: &Path) -> Vec<String> {
         .filter_map(|e| {
             let n = e.file_name().into_string().ok()?;
             let id = n.strip_suffix(".json")?;
-            crate::git::es_id(id).then(|| id.to_owned())
+            crate::tarea::id_valido(id).then(|| id.to_owned())
         })
         .collect();
     v.sort();

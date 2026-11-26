@@ -116,6 +116,16 @@ pub fn id_valido(id: &str) -> bool {
     resto.len() >= 3 && resto.bytes().all(|b| b.is_ascii_digit())
 }
 
+/// El ID de la carpeta de tarea `carpeta`, con el prefijo `TASK-` comparado
+/// sin mayusculas (una `task-013/` puesta a mano es la `TASK-013`) y el resto
+/// segun [`id_valido`]. `None` si no es una carpeta de tarea.
+pub fn id_de_carpeta(carpeta: &str) -> Option<String> {
+    const PREFIJO: &str = "TASK-";
+    let prefijo = carpeta.get(..PREFIJO.len())?;
+    let id = format!("{PREFIJO}{}", carpeta.get(PREFIJO.len()..)?);
+    (prefijo.eq_ignore_ascii_case(PREFIJO) && id_valido(&id)).then_some(id)
+}
+
 /// `AAAA-MM-DD` con cifras.
 fn fecha_valida(f: &str) -> bool {
     let b = f.as_bytes();
@@ -939,5 +949,40 @@ impl TareaV1 {
             dependencias: textos("dependencias", exigir("dependencias", c.dependencias)?)?,
             desconocidas: desconocidas(partes, &CLAVES_V1),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::id_de_carpeta;
+
+    /// TASK-151 (4D-01): la carpeta de una tarea sigue la regla del `id:`,
+    /// con el prefijo sin mayusculas. Las de menos de tres cifras (`TASK-1`,
+    /// `TASK-01`) ya no son tareas: su `id:` tampoco se leia.
+    #[test]
+    fn id_de_carpeta_con_la_regla_del_id() {
+        for (carpeta, id) in [
+            ("TASK-001", "TASK-001"),
+            ("TASK-1000", "TASK-1000"),
+            ("TASK-012a", "TASK-012a"),
+            ("task-013", "TASK-013"),
+            ("Task-014b", "TASK-014b"),
+        ] {
+            assert_eq!(id_de_carpeta(carpeta).as_deref(), Some(id), "{carpeta}");
+        }
+        for carpeta in [
+            "TASK-",
+            "TASK-1",
+            "TASK-01",
+            "TASK-1a",
+            "TASK-01ab",
+            "TASK-00A",
+            "TASK-+001",
+            "TÁSK-001",
+            "ñ",
+            "ROADMAP.md",
+        ] {
+            assert_eq!(id_de_carpeta(carpeta), None, "{carpeta}");
+        }
     }
 }

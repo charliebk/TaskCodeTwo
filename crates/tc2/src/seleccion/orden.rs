@@ -348,7 +348,7 @@ fn args(a: &[String]) -> Result<Args, Informe> {
             "--nul" if !r.nul => r.nul = true,
             "--tarea" if r.tarea.is_none() => {
                 let v = valor()?;
-                if !crate::git::es_id(&v) {
+                if !crate::tarea::id_valido(&v) {
                     return Err(uso("id-invalido"));
                 }
                 r.tarea = Some(v);
@@ -556,7 +556,7 @@ fn paso_seleccion(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         match x.as_str() {
             "--tarea-fichero" if fichero.is_none() => fichero = Some(valor()?),
             "--rutas" if rutas_f.is_none() => rutas_f = Some(valor()?),
-            v if id.is_none() && crate::git::es_id(v) => id = Some(v.to_owned()),
+            v if id.is_none() && crate::tarea::id_valido(v) => id = Some(v.to_owned()),
             _ => return Err(uso_seleccion("argumento-desconocido")),
         }
     }

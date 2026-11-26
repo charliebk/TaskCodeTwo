@@ -34,7 +34,7 @@ pub mod operacion;
 use std::path::Path;
 
 use crate::contrato::{Informe, Resultado};
-use crate::estado::{self, Catalogo, Estado, Fallo, Operacion, como_orden};
+use crate::estado::{self, Catalogo, Estado, Fallo, Operacion, como_orden, con_arreglo};
 use crate::git::{self, Git, Subcomando};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::toma as txt;
@@ -90,7 +90,7 @@ pub fn orden_con_solape(args: &[String], e: &Entorno<'_>) -> (Informe, Option<So
             .diagnostico(&txt::USO_START)
     };
     match args {
-        [id] if git::es_id(id) => start_con_solape(e, id),
+        [id] if crate::tarea::id_valido(id) => start_con_solape(e, id),
         [_] => (uso("id-invalido"), None),
         [] => (uso("sin-id"), None),
         _ => (uso("argumentos-de-mas"), None),
@@ -121,9 +121,8 @@ fn rechazo_de_toma(mut i: Informe, op: &Tomar) -> Informe {
             }
         }
         Some("dependencias-pendientes") => i = i.con_lista("dependencias", op.pendientes()),
-        Some("formato-1") => i = i.con("arreglo", "tc2 actualizar"),
         Some("pausada") => i = i.con("arreglo", "tc2 reanudar"),
-        _ => {}
+        _ => i = con_arreglo(i),
     }
     i
 }
