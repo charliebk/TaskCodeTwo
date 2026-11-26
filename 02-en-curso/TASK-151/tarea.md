@@ -62,6 +62,7 @@ Tests nuevos: `tarea::modelo::tests::id_de_carpeta_con_la_regla_del_id`, filas n
   - `con_arreglo` sin efecto → rojos `el_arreglo_de_formato_1_es_el_mismo_en_todas_las_ordenes`, `liberar_una_tarea_de_la_016_dice_el_arreglo` y `rechazo_con_lo_que_sabe_la_operacion`
   - sin la llamada en `con_dueno` → rojo `rechazo_con_lo_que_sabe_la_operacion`; sin la de `ciclo::con_rechazo` → rojo `liberar_una_tarea_de_la_016_dice_el_arreglo`; sin la de `toma::rechazo_de_toma` → rojo `tests/toma.rs::c5_tareas_que_no_se_empiezan`
   - `leer` sin el caso `approve-hito` → rojo `anotacion_de_approve_hito_ida_y_vuelta` (ida y vuelta); `leer` aceptando un numero en cualquier orden → rojo el mismo (`start|4|7|ana`)
+- rust-wasm-reviewer — 83866f4
 
 ## Transiciones
 
