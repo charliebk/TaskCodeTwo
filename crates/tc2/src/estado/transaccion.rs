@@ -13,7 +13,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use super::cerrojo::{Cerrojo, ErrorCerrojo};
-use super::frescura::{Marca, Traida, rama_reescrita, traer_estado};
+use super::frescura::{Marca, Repartida, traer_estado};
 use super::lectura::{Estado, Vista};
 use super::pendientes::{self, ANOTACION, Destino};
 use super::{CARPETA, OP, RAMA};
@@ -23,8 +23,8 @@ use crate::git::estado::{
 };
 use crate::git::remoto::publicar;
 use crate::git::{
-    Cambio, FalloRemoto, Git, REMOTO, Subcomando, commit_de, correr, es_ancestro, exigir,
-    localizar_principal, worktrees,
+    Cambio, Git, REMOTO, Subcomando, commit_de, correr, es_ancestro, exigir, localizar_principal,
+    worktrees,
 };
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::estado as txt;
@@ -315,33 +315,22 @@ fn intento(
     let base = if remoto {
         // El mismo `fetch` que la lectura fresca (F3-5b): con exito, renueva
         // la marca de la ultima sincronizacion.
-        match traer_estado(git, principal, marca, crate::identidad::ahora())? {
-            Traida::Hecha => commit_de(git, principal, OP, &rama_remota())?,
+        // La rama reescrita y la ref bloqueada no son falta de red (revision
+        // 1 de TASK-079, H1): no se guardan como pendiente. La rama reescrita
+        // no la arregla reintentar; la ref bloqueada es un fallo de este
+        // clon, como `FalloRemoto::Local`.
+        match traer_estado(git, principal, marca, crate::identidad::ahora())?.repartir(OP)? {
+            Repartida::Hecha => commit_de(git, principal, OP, &rama_remota())?,
             // El remoto aun no tiene la rama. Si existe la local (un repo
             // que se monto sin remoto y al que luego se anadio `origin`),
             // se parte de ella para publicar su historia, no de cero.
-            Traida::SinRama => commit_de(git, principal, OP, &rama_local())?,
-            // Ni una ni otra es falta de red (revision 1 de TASK-079, H1):
-            // no se guarda como pendiente. La rama reescrita no la arregla
-            // reintentar; la ref bloqueada es un fallo de este clon, como
-            // `FalloRemoto::Local`.
-            Traida::Reescrita { detalle } => return Err(rama_reescrita(OP, &detalle)),
-            Traida::Bloqueada { detalle } => {
-                return Err(crate::git::remoto::error_local(OP, &detalle));
+            Repartida::SinRama => commit_de(git, principal, OP, &rama_local())?,
+            Repartida::SinRed { primera } => {
+                return sin_red(c, op, anotacion, principal, &primera);
             }
-            Traida::Fallo {
-                fallo,
-                stderr,
-                primera,
-            } => match fallo {
-                FalloRemoto::SinRed => {
-                    return sin_red(c, op, anotacion, principal, &primera);
-                }
-                FalloRemoto::Local => {
-                    return Err(crate::git::remoto::error_local(OP, &primera));
-                }
-                otro => return Ok(Intento::Hecho(denegada(op, otro.motivo(), &stderr))),
-            },
+            Repartida::Denegada { fallo, stderr, .. } => {
+                return Ok(Intento::Hecho(denegada(op, fallo.motivo(), &stderr)));
+            }
         }
     } else {
         commit_de(git, principal, OP, &rama_local())?

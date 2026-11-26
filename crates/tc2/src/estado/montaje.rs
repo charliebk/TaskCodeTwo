@@ -12,7 +12,7 @@
 use std::path::{Path, PathBuf};
 
 use super::cerrojo::{Cerrojo, ErrorCerrojo};
-use super::frescura::{Marca, Traida, rama_reescrita, traer_estado};
+use super::frescura::{Marca, Repartida, traer_estado};
 use super::lectura::Estado;
 use super::transaccion::{Contexto, Fallo, Operacion, Politica, transaccion};
 use super::{CARPETA, RAMA};
@@ -227,23 +227,14 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
         // El mismo `fetch` que la transaccion y la lectura fresca: con
         // exito renueva la marca de la ultima sincronizacion.
         let marca = Marca::en(&comun);
-        match traer_estado(git, &principal, &marca, crate::identidad::ahora())? {
-            Traida::Hecha => {
+        match traer_estado(git, &principal, &marca, crate::identidad::ahora())?.repartir(OP)? {
+            Repartida::Hecha => {
                 exigir(git, &principal, OP, Subcomando::Branch, &[RAMA, &remota])?;
             }
             // Desaparecio del remoto entre la lectura y el fetch.
-            Traida::SinRama => crear = true,
-            Traida::Reescrita { detalle } => return Err(rama_reescrita(OP, &detalle)),
-            Traida::Bloqueada { detalle } => {
-                return Err(crate::git::remoto::error_local(OP, &detalle));
-            }
-            Traida::Fallo { fallo, primera, .. } => match fallo {
-                FalloRemoto::SinRed => return Ok(sin_red(&primera)),
-                FalloRemoto::Local => {
-                    return Err(crate::git::remoto::error_local(OP, &primera));
-                }
-                otro => return Ok(denegada(otro, &primera)),
-            },
+            Repartida::SinRama => crear = true,
+            Repartida::SinRed { primera } => return Ok(sin_red(&primera)),
+            Repartida::Denegada { fallo, primera, .. } => return Ok(denegada(fallo, &primera)),
         }
     }
     if crear {
