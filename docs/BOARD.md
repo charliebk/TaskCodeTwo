@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-26. No editar a mano.
 
-## Planificadas (00-planificadas) — 60
+## Planificadas (00-planificadas) — 59
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -52,7 +52,6 @@ TASK-133  F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona 
 TASK-134  F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135  F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb                (sin asignar)
-TASK-156  Regla 4D: Alta, importar y regeneracion del ROADMAP                                              (sin asignar)
 TASK-157  Regla 4D: Adaptadores de plataforma                                                              (sin asignar)
 TASK-158  Regla 4D: Soporte de tests unitarios                                                             (sin asignar)
 TASK-159  Regla 4D: tests/comun, entornos y git                                                            (sin asignar)
@@ -77,7 +76,7 @@ ID        Titulo                                Asignado
 TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 97
+## Terminadas (04-terminadas) — 98
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -179,4 +178,5 @@ TASK-152   Regla 4D: Saneado de texto y escape de ordenes                       
 TASK-153   Regla 4D: SHA y primera linea de stderr                                                                                    charlie.bk@gmail.com
 TASK-154   Regla 4D: Capa de ordenes de git y estado                                                                                  charlie.bk@gmail.com
 TASK-155   Regla 4D: Preambulo de ordenes con dueno                                                                                   charlie.bk@gmail.com
+TASK-156   Regla 4D: Alta, importar y regeneracion del ROADMAP                                                                        charlie.bk@gmail.com
 ```

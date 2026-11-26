@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-156 (fix) — Regla 4D: Alta, importar y regeneracion del ROADMAP (2026-11-26)
 - TASK-155 (fix) — Regla 4D: Preambulo de ordenes con dueno (2026-11-26)
 - TASK-154 (fix) — Regla 4D: Capa de ordenes de git y estado (2026-11-26)
 - TASK-153 (fix) — Regla 4D: SHA y primera linea de stderr (2026-11-26)
