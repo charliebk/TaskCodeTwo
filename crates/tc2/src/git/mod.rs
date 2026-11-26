@@ -37,6 +37,7 @@ pub use worktree::{quitar_worktree, worktree_publicado};
 
 use std::path::{Component, Path, PathBuf};
 
+pub(crate) use puerto::primera_linea_no_vacia;
 use puerto::{Salida, primera_linea};
 
 use crate::contrato::{Informe, Resultado};

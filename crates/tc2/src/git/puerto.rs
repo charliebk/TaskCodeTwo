@@ -155,12 +155,15 @@ impl SalidaGit {
 
 /// Primera linea no vacia de `stderr`, recortada, o `sin mensaje`.
 pub(crate) fn primera_linea(stderr: &str) -> String {
-    stderr
-        .lines()
-        .map(str::trim)
-        .find(|l| !l.is_empty())
+    primera_linea_no_vacia(stderr)
         .unwrap_or("sin mensaje")
         .to_owned()
+}
+
+/// Primera linea no vacia de `stderr`, recortada; `None` si no hay: el caso
+/// vacio lo decide quien llama.
+pub(crate) fn primera_linea_no_vacia(stderr: &str) -> Option<&str> {
+    stderr.lines().map(str::trim).find(|l| !l.is_empty())
 }
 
 /// Lo comun de [`SalidaGit`] y [`SalidaCruda`] para traducir un fallo.
