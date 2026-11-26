@@ -266,11 +266,6 @@ pub fn rama_valida(r: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b"-._/".contains(&b))
 }
 
-/// Sha completo (40 hex).
-pub fn sha_valido(s: &str) -> bool {
-    s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit())
-}
-
 /// Informe de uso (2) con su motivo.
 pub fn uso(op: &str, motivo: &str, diag: &'static Texto) -> Informe {
     Informe::nuevo(op, Resultado::Uso)
@@ -299,7 +294,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ramas_y_shas() {
+    fn ramas() {
         for r in ["develop", "feature/task-021-f2-6-adaptador-github", "a.b_c"] {
             assert!(rama_valida(r), "{r}");
         }
@@ -308,8 +303,5 @@ mod tests {
         ] {
             assert!(!rama_valida(r), "{r}");
         }
-        assert!(sha_valido(&"a".repeat(40)));
-        assert!(!sha_valido(&"g".repeat(40)));
-        assert!(!sha_valido("abc"));
     }
 }

@@ -493,7 +493,7 @@ impl Git {
     /// ref la fija esta funcion, no quien llama, y con el valor viejo no se
     /// borra un commit que no se ha visto.
     pub fn borrar_rama_de_estado(&self, dir: &Path, viejo: &str) -> Result<SalidaGit, ErrorGit> {
-        if viejo.len() < 40 || !viejo.bytes().all(|b| b.is_ascii_hexdigit()) {
+        if !super::es_sha(viejo) {
             return Err(ErrorGit::Prohibido(
                 Mensaje::nuevo(&txt::ARGUMENTO_PROHIBIDO)
                     .con("argumento", format!("update-ref -d {viejo}")),

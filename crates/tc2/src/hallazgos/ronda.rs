@@ -206,14 +206,12 @@ pub fn anterior(check: &CheckRun, aceptados: Vec<AceptadoDe>) -> Option<Anterior
     let conclusion = check.conclusion.as_deref().unwrap_or_default();
     let dictamen = dictamen_publicado(titulo, conclusion, &aceptados)
         .filter(|d| matches!(d, Dictamen::Rojo | Dictamen::Verde))?;
-    let sha_valido =
-        check.head_sha.len() == 40 && check.head_sha.chars().all(|c| c.is_ascii_hexdigit());
-    if !sha_valido {
+    if !crate::git::es_sha(&check.head_sha) {
         return None;
     }
     Some(Anterior {
         ronda: ronda_de_titulo(titulo)?,
-        sha: check.head_sha.to_ascii_lowercase(),
+        sha: check.head_sha.clone(),
         dictamen,
         abiertos: aceptados.into_iter().filter(AceptadoDe::abierto).collect(),
     })
@@ -517,6 +515,20 @@ mod tests {
         let mut cerrado = i1;
         cerrado.estado = Estado::Cerrado;
         assert_eq!(anterior(&c, vec![cerrado]), None);
+    }
+
+    /// 4D-06: `anterior` acepta el SHA de un repo SHA-256 (64), igual que
+    /// `desde`, y rechaza el que viene en mayusculas.
+    #[test]
+    fn anterior_con_sha_de_64_y_sin_mayusculas() {
+        let rojo = "revision-ia: rojo (ronda=1 criticos=0 importantes=1 menores=0)";
+        let mut c = check(1, 7, rojo, "completed");
+        c.head_sha = "c".repeat(64);
+        let i1 = a("I1", "IMPORTANTE", "a.rs");
+        let p = anterior(&c, vec![i1.clone()]).unwrap_or_else(|| panic!("sha de 64 rechazado"));
+        assert_eq!(p.sha, "c".repeat(64));
+        c.head_sha = "C".repeat(40);
+        assert_eq!(anterior(&c, vec![i1]), None);
     }
 
     /// MEN-1 (calidad) de la ronda 1: con varios checks en el mismo commit,

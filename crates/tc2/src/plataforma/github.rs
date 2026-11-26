@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::conexion::{Conexion, head_cambiado, rama_valida, rol_no_valido, sha_valido, uso};
+use super::conexion::{Conexion, head_cambiado, rama_valida, rol_no_valido, uso};
 use super::credenciales::{Credenciales, Rol};
 use super::errores::{self, es_aviso_de_plan};
 use super::http::{Base, Metodo, codificar};
@@ -26,6 +26,7 @@ use super::{
     RevisionPublicada, Usuario, aplicar_en_lote,
 };
 use crate::contrato::{Informe, Resultado, corto};
+use crate::git::es_sha;
 use crate::hallazgos::ronda;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::plataforma as t;
@@ -481,7 +482,7 @@ impl Plataforma for GitHub {
         if let Err(i) = segun_estado(op, pr, p.merged, p.state == "open", &t::PR_CERRADO_REABRE) {
             return i;
         }
-        if !rama_valida(&p.base.nombre) || !sha_valido(&p.head.sha) {
+        if !rama_valida(&p.base.nombre) || !es_sha(&p.head.sha) {
             return self.con.invalida_por(op, &t::RAMA_BASE_O_SHA);
         }
         let r = match self.con.pedir(
@@ -592,7 +593,7 @@ impl Plataforma for GitHub {
         let p: PrApi = self
             .con
             .leer(op, rol, permiso, self.ep(&Endpoint::Pr(pr)))?;
-        if !sha_valido(&p.head.sha) {
+        if !es_sha(&p.head.sha) {
             return Err(self.con.invalida_por(op, &t::RAMA_BASE_O_SHA));
         }
         let (_, ruta) = self.ep(&Endpoint::CheckRuns(&p.head.sha));
@@ -685,7 +686,7 @@ impl Plataforma for GitHub {
             Ok(MergeApi {
                 merged: true,
                 sha: Some(s),
-            }) if sha_valido(&s) => Informe::nuevo(MERGE_PR, Resultado::Ok)
+            }) if es_sha(&s) => Informe::nuevo(MERGE_PR, Resultado::Ok)
                 .con("pr", pr.to_string())
                 .con("commit", corto(&s)),
             // Mergeado aunque la respuesta no traiga un sha legible: se dice
@@ -748,7 +749,7 @@ impl Plataforma for GitHub {
     }
 
     fn firma_commit(&self, sha: &str) -> Paso<Firma> {
-        if !sha_valido(sha) {
+        if !es_sha(sha) {
             return Err(uso(FIRMA_COMMIT, "sha-invalido", &t::SHA_COMPLETO));
         }
         let c: CommitApi = self.con.leer(

@@ -8,10 +8,11 @@
 
 use std::cell::OnceCell;
 
-use super::conexion::{rama_valida, rol_no_valido, sha_valido, uso};
+use super::conexion::{rama_valida, rol_no_valido, uso};
 use super::credenciales::Rol;
 use super::{Paso, PrAbierto, ReglasLeidas, puertas};
 use crate::contrato::{Informe, Resultado, Valor};
+use crate::git::es_sha;
 use crate::i18n::catalogo::plataforma as t;
 use crate::i18n::{Mensaje, Texto};
 
@@ -99,7 +100,7 @@ pub(crate) fn abrir_pr(
 /// Entrada de `merge-pr`: el sha completo (sin llamar si no vale) y despues
 /// la persona de la lista.
 pub(crate) fn entrada_merge(sha: &str, exigir_persona: impl FnOnce() -> Paso<()>) -> Paso<()> {
-    if !sha_valido(sha) {
+    if !es_sha(sha) {
         return Err(uso(MERGE_PR, "sha-invalido", &t::SHA_ESPERADO_COMPLETO));
     }
     exigir_persona()
@@ -157,7 +158,7 @@ pub(crate) fn prs_abiertos(
         if !p.propio || !rama_valida(&p.rama) {
             continue;
         }
-        if !sha_valido(&p.sha) {
+        if !es_sha(&p.sha) {
             return Err(invalida());
         }
         v.push(PrAbierto {

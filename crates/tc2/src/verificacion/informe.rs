@@ -88,8 +88,7 @@ pub fn leer(texto: &str) -> Result<Informe, String> {
         ));
     }
     if let Some(commit) = &informe.commit {
-        let hex = |c: char| c.is_ascii_digit() || ('a'..='f').contains(&c);
-        if commit.len() != 40 || !commit.chars().all(hex) {
+        if !crate::git::es_sha(commit) {
             return Err(format!(
                 "informe de verificacion: commit no valido «{commit}»"
             ));

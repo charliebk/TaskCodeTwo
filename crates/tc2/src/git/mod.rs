@@ -169,6 +169,12 @@ pub(crate) fn es_protegida(rama: &str) -> bool {
     rama == "develop" || rama == "main"
 }
 
+/// Un SHA de commit completo (SHA-1 o SHA-256), en minusculas, como lo dan
+/// git y las APIs de GitHub y GitLab.
+pub(crate) fn es_sha(t: &str) -> bool {
+    matches!(t.len(), 40 | 64) && t.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
 /// Base de una rama de tarea segun su prefijo (ADR F1-3): `hotfix/` sale de
 /// `main`; el resto, de `develop`.
 pub fn base_de_rama(rama: &str) -> &'static str {
@@ -268,6 +274,29 @@ pub fn worktree_relativo(id: &str) -> String {
 mod tests {
     use super::*;
     use crate::tarea::id_valido;
+
+    /// 4D-06: la unica regla de SHA de commit admite SHA-1 y SHA-256 en
+    /// minusculas y nada mas.
+    #[test]
+    fn es_sha_admite_40_y_64_en_minusculas() {
+        for t in [
+            "0123456789abcdef".repeat(4)[..40].to_owned(),
+            "a".repeat(64),
+        ] {
+            assert!(es_sha(&t), "{t}");
+        }
+        let mayusculas = "A".repeat(40);
+        let con_g = format!("{}g", "a".repeat(39));
+        for t in [
+            "a".repeat(39),
+            "a".repeat(41),
+            mayusculas,
+            con_g,
+            String::new(),
+        ] {
+            assert!(!es_sha(&t), "{t}");
+        }
+    }
 
     #[test]
     fn status_z_con_renombrado_y_espacios() {

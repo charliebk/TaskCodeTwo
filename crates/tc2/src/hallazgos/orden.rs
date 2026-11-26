@@ -63,6 +63,7 @@ use std::path::{Path, PathBuf};
 
 use crate::Salida;
 use crate::contrato::{Informe, Resultado, valor_de};
+use crate::git::es_sha;
 use crate::i18n::catalogo::hallazgos as txt;
 use crate::i18n::{Idioma, Mensaje};
 use crate::verificacion::informe;
@@ -603,11 +604,6 @@ fn ronda(a: &[String]) -> Result<Informe, Informe> {
         .con("abiertos", d.abiertos.len().to_string())
         .con("tope", d.tope.to_string())
         .con_lista("avisos", avisos))
-}
-
-/// Un SHA de commit (SHA-1 o SHA-256), en minusculas.
-fn es_sha(t: &str) -> bool {
-    matches!(t.len(), 40 | 64) && t.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 /// Una ref de la base (`origin/develop`): sin opciones ni rangos.

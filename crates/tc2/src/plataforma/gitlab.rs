@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::conexion::{Conexion, head_cambiado, rama_valida, rol_no_valido, sha_valido, uso};
+use super::conexion::{Conexion, head_cambiado, rama_valida, rol_no_valido, uso};
 use super::credenciales::{Credenciales, Rol};
 use super::errores;
 use super::http::{Base, Metodo, codificar};
@@ -27,6 +27,7 @@ use super::{
     aplicar_en_lote,
 };
 use crate::contrato::{Informe, Resultado, corto};
+use crate::git::es_sha;
 use crate::i18n::catalogo::plataforma as t;
 use crate::i18n::{Mensaje, Texto};
 
@@ -454,7 +455,7 @@ impl GitLab {
                 self.ep(&Endpoint::Rama(rama)),
             )
             .map_err(fallo)?;
-        if !sha_valido(&r.commit.id) {
+        if !es_sha(&r.commit.id) {
             return Err(FalloLectura::motivo("respuesta-invalida"));
         }
         let (_, ruta) = self.ep(&Endpoint::Estados(&r.commit.id));
@@ -623,7 +624,7 @@ impl Plataforma for GitLab {
         ) {
             return i;
         }
-        if !rama_valida(&m.target_branch) || !sha_valido(&m.sha) {
+        if !rama_valida(&m.target_branch) || !es_sha(&m.sha) {
             return self.con.invalida_por(op, &t::RAMA_DESTINO_O_SHA);
         }
         // Las reglas de aprobacion son de Premium. Observado en el E2E: en
@@ -815,7 +816,7 @@ impl Plataforma for GitLab {
             Ok(MergeApi {
                 state,
                 merge_commit_sha: Some(s),
-            }) if state == "merged" && sha_valido(&s) => Informe::nuevo(MERGE_PR, Resultado::Ok)
+            }) if state == "merged" && es_sha(&s) => Informe::nuevo(MERGE_PR, Resultado::Ok)
                 .con("pr", pr.to_string())
                 .con("commit", corto(&s)),
             // Mergeado aunque la respuesta no traiga un sha legible.
@@ -865,7 +866,7 @@ impl Plataforma for GitLab {
     }
 
     fn firma_commit(&self, sha: &str) -> Paso<Firma> {
-        if !sha_valido(sha) {
+        if !es_sha(sha) {
             return Err(uso(FIRMA_COMMIT, "sha-invalido", &t::SHA_COMPLETO));
         }
         let r = self.con.pedir(
@@ -1104,7 +1105,7 @@ impl GitLab {
             PERMISO_LECTURA,
             self.ep(&Endpoint::Rama("develop")),
         )?;
-        if !sha_valido(&develop.commit.id) {
+        if !es_sha(&develop.commit.id) {
             return Err(self.con.invalida_por(op, &t::RAMA_DESTINO_O_SHA));
         }
         let (_, ruta) = self.ep(&Endpoint::Estados(&develop.commit.id));
