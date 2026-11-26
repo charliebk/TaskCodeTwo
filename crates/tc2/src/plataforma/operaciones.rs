@@ -28,6 +28,18 @@ pub(crate) const PRS_ABIERTOS: &str = "prs-abiertos";
 /// Nombre de la operacion `leer-puertas`.
 pub(crate) const LEER_PUERTAS: &str = "leer-puertas";
 
+/// Nombre de la operacion `leer-permisos-ci`.
+pub(crate) const LEER_PERMISOS_CI: &str = "leer-permisos-ci";
+
+/// Nombre de la operacion `firma-commit`.
+pub(crate) const FIRMA_COMMIT: &str = "firma-commit";
+
+/// Nombre de la operacion `identidad`.
+pub(crate) const IDENTIDAD: &str = "identidad";
+
+/// Nombre de la operacion `leer-plan`.
+pub(crate) const LEER_PLAN: &str = "leer-plan";
+
 /// Lo que dio la escritura que crea el PR.
 pub(crate) enum Creado {
     /// Creado, con su numero.
@@ -106,6 +118,38 @@ pub(crate) fn entrada_merge(sha: &str, exigir_persona: impl FnOnce() -> Paso<()>
     exigir_persona()
 }
 
+/// Las lecturas que el revisor no hace (F1-6 decision 1): `rechazada
+/// motivo=identidad rol=revisor` sin llamar a la plataforma.
+pub(crate) fn sin_revisor(op: &str, rol: Rol) -> Paso<()> {
+    if rol == Rol::Revisor {
+        return Err(rol_no_valido(op, rol));
+    }
+    Ok(())
+}
+
+/// Entrada de `estado-puertas`: el revisor no la lee y la persona tiene
+/// que estar en la lista.
+pub(crate) fn entrada_estado(rol: Rol, exigir_persona: impl FnOnce() -> Paso<()>) -> Paso<()> {
+    sin_revisor(puertas::ESTADO_PUERTAS, rol)?;
+    if rol == Rol::Persona {
+        exigir_persona()?;
+    }
+    Ok(())
+}
+
+/// El head `leido` del PR tiene que ser el `sha` evaluado (los dos ya en
+/// minusculas: `es_sha` no admite otra forma); si no, `merge-pr` se rechaza
+/// con `head-cambiado`.
+pub(crate) fn mismo_head(pr: u64, leido: Option<&str>, sha: &str) -> Paso<()> {
+    if leido == Some(sha) {
+        return Ok(());
+    }
+    Err(Informe::nuevo(MERGE_PR, Resultado::Rechazada)
+        .con("pr", pr.to_string())
+        .con("motivo", "head-cambiado")
+        .diagnostico(Mensaje::nuevo(&t::HEAD_CAMBIADO).con("cita", "")))
+}
+
 /// El estado del PR leido antes de evaluarlo (`estado-puertas`) o
 /// mergearlo (`merge-pr`): mergeado es `sin-cambios estado=mergeado`, y
 /// cerrado sin mergear, `rechazada motivo=pr-cerrado` con el diagnostico
@@ -150,9 +194,7 @@ pub(crate) fn prs_abiertos(
     leer: impl FnOnce() -> Paso<Vec<PrLeido>>,
     invalida: impl Fn() -> Informe,
 ) -> Paso<Vec<PrAbierto>> {
-    if rol == Rol::Revisor {
-        return Err(rol_no_valido(PRS_ABIERTOS, rol));
-    }
+    sin_revisor(PRS_ABIERTOS, rol)?;
     let mut v = Vec::new();
     for p in leer()? {
         if !p.propio || !rama_valida(&p.rama) {
@@ -223,10 +265,7 @@ fn validar_puertas(rol: Rol, rama: &str) -> Paso<()> {
     if !rama_valida(rama) {
         return Err(uso(LEER_PUERTAS, "rama-invalida", &t::RAMA_NO_VALIDA));
     }
-    if rol == Rol::Revisor {
-        return Err(rol_no_valido(LEER_PUERTAS, rol));
-    }
-    Ok(())
+    sin_revisor(LEER_PUERTAS, rol)
 }
 
 /// Un fallo de la escritura del merge, con `pr=` delante.
@@ -234,4 +273,25 @@ pub(crate) fn merge_fallido(pr: u64, mut i: Informe) -> Informe {
     i.claves
         .insert(0, ("pr".to_owned(), Valor::Texto(pr.to_string())));
     i
+}
+
+#[cfg(test)]
+mod tests {
+    use super::mismo_head;
+
+    /// TASK-157 (MEN-1 de la revision 1): sin head leido (un MR de GitLab
+    /// sin `sha`) tambien es `head-cambiado`; solo el mismo sha pasa.
+    #[test]
+    fn mismo_head_sin_head_leido_es_head_cambiado() {
+        let sha = "a".repeat(40);
+        assert!(mismo_head(12, Some(&sha), &sha).is_ok());
+        for leido in [None, Some("b".repeat(40))] {
+            let r = mismo_head(12, leido.as_deref(), &sha);
+            let linea = r.err().map(|i| i.linea()).unwrap_or_default();
+            assert_eq!(
+                linea, "merge-pr rechazada pr=12 motivo=head-cambiado",
+                "{leido:?}"
+            );
+        }
+    }
 }

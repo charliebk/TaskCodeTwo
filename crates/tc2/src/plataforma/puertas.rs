@@ -117,16 +117,6 @@ pub fn evaluar(l: &Lecturas) -> Informe {
     }
 }
 
-/// PR ya mergeado: nada que evaluar.
-pub fn mergeado(pr: u64) -> Informe {
-    mergeado_en(ESTADO_PUERTAS, pr)
-}
-
-/// PR cerrado sin mergear.
-pub fn pr_cerrado(pr: u64) -> Informe {
-    pr_cerrado_en(ESTADO_PUERTAS, pr, &t::PR_CERRADO_REABRE)
-}
-
 /// `op sin-cambios pr=N estado=mergeado` (`estado-puertas` y `merge-pr`).
 pub(crate) fn mergeado_en(op: &str, pr: u64) -> Informe {
     Informe::nuevo(op, Resultado::SinCambios)

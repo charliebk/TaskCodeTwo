@@ -9,6 +9,7 @@
 use super::{ARREGLO_INIT, Entorno, Estado, Hallazgo};
 use crate::contrato::{Informe, Resultado};
 use crate::identidad::Consulta;
+use crate::plataforma::operaciones::{LEER_PERMISOS_CI, LEER_PUERTAS};
 use crate::plataforma::puertas::{Objetivo, modelo};
 use crate::plataforma::{Paso, Plataforma, Proveedor, ReglasLeidas, github, gitlab};
 
@@ -54,7 +55,7 @@ pub fn solo_pr(p: Proveedor, r: &ReglasLeidas) -> bool {
 /// El permiso de una lectura, para `permiso=`.
 fn permiso(p: Option<Proveedor>, op: &str) -> &'static str {
     match (p, op) {
-        (Some(Proveedor::GitHub), "leer-permisos-ci") => github::PERMISO_PERMISOS_CI,
+        (Some(Proveedor::GitHub), LEER_PERMISOS_CI) => github::PERMISO_PERMISOS_CI,
         (Some(Proveedor::GitHub), _) => github::PERMISO_LEER_PUERTAS,
         _ => gitlab::PERMISO_LECTURA_CORTO,
     }
@@ -228,7 +229,7 @@ pub fn permisos_ci(p: Option<Proveedor>, i: &Informe) -> Hallazgo {
             .arreglo(crate::plataforma::personas::RUTA),
         _ if es_de_permisos(i) => h(Estado::Falla)
             .motivo("permiso-insuficiente")
-            .con("permiso", permiso(p, "leer-permisos-ci"))
+            .con("permiso", permiso(p, LEER_PERMISOS_CI))
             .con("rol", "persona"),
         (Resultado::Sinred, _) => h(Estado::NoComprobado).motivo("sin-red"),
         (Resultado::Denegada, Some("credenciales")) => h(Estado::Falla)
@@ -286,9 +287,9 @@ pub(super) fn comprobar(
     if let Some(i) = leidas.iter().filter_map(|r| r.as_ref().err()).next() {
         if es_de_permisos(i) {
             hs.push(
-                Hallazgo::nuevo("permisos", "leer-puertas", Estado::Falla)
+                Hallazgo::nuevo("permisos", LEER_PUERTAS, Estado::Falla)
                     .motivo("permiso-insuficiente")
-                    .con("permiso", permiso(prov, "leer-puertas"))
+                    .con("permiso", permiso(prov, LEER_PUERTAS))
                     .con("rol", c.rol.nombre()),
             );
         } else {

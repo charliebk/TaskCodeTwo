@@ -9,7 +9,6 @@ mod comun;
 
 use comun::adaptadores;
 use comun::http_mock::{Mock, Simulada, serie};
-use tc2::contrato::Resultado;
 use tc2::plataforma::http::{Base, Cliente, FalloHttp, Metodo};
 use tc2::plataforma::{GitHub, ModeloPuertas, Personas, Plataforma, Rol, Secreto};
 
@@ -54,10 +53,6 @@ fn pr(numero: u64, merged: bool, state: &str) -> String {
 #[test]
 fn bateria_de_la_poc_m_e_idempotencia() {
     let _serie = serie();
-    let carpeta = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/plataforma/github"
-    );
     let casos = [
         (
             "verde",
@@ -97,19 +92,10 @@ fn bateria_de_la_poc_m_e_idempotencia() {
         ),
     ];
     for (caso, linea, codigo, llamadas) in casos {
-        let f: serde_json::Value = serde_json::from_str(
-            &std::fs::read_to_string(format!("{carpeta}/{caso}.json")).unwrap(),
-        )
-        .unwrap();
+        let f = adaptadores::fixture("github", caso);
         let mock = adaptadores::servir(&f);
-        let exigir: Vec<&str> = f["politica"]["exigir_impuestas"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|g| g.as_str().unwrap())
-            .collect();
         let gh = adaptador(&mock, &[Rol::Agente]);
-        let i = gh.estado_puertas(Rol::Agente, 12, &modelo(&exigir));
+        let i = gh.estado_puertas(Rol::Agente, 12, &modelo(&adaptadores::exigidas(&f)));
         assert_eq!(i.linea(), linea, "{caso}");
         assert_eq!(i.resultado.codigo(), codigo, "{caso}");
         assert_eq!(gh.registro().len(), llamadas, "{caso}: {:?}", gh.registro());
@@ -528,10 +514,15 @@ fn errores_dirigidos_a_la_persona() {
         "estado-puertas rechazada motivo=identidad rol=persona"
     );
     assert_eq!(mock.recibidas().len(), 1, "solo GET /user, una vez");
-    let s = gh
-        .estado_puertas(Rol::Revisor, 5, &modelo(&[]))
-        .salida(false);
-    assert_eq!(s.codigo, Resultado::Rechazada.codigo());
+    // 4D-23: con token de revisor lo rechaza el rol (no la falta de token),
+    // sin llamar.
+    let mock = Mock::nuevo();
+    let gh = adaptador(&mock, &[Rol::Revisor]);
+    assert_eq!(
+        gh.estado_puertas(Rol::Revisor, 5, &modelo(&[])).linea(),
+        "estado-puertas rechazada motivo=identidad rol=revisor"
+    );
+    assert!(mock.recibidas().is_empty(), "el revisor no llama");
 }
 
 fn con_personas(mock: &Mock, roles: &[Rol], personas: &[u64]) -> GitHub {
@@ -679,6 +670,30 @@ fn protecciones_y_bordes() {
         gh.merge_pr(12, "abc").linea(),
         "merge-pr uso motivo=sha-invalido"
     );
+    // MEN-2 de TASK-153: el sha en mayusculas tampoco vale (regla unica de
+    // es_sha), antes de leer el head.
+    assert_eq!(
+        gh.merge_pr(12, &SHA.to_ascii_uppercase()).linea(),
+        "merge-pr uso motivo=sha-invalido"
+    );
+    assert_eq!(mock.recibidas().len(), antes);
+    // 4D-24: la entrada de abrir-pr y la rama de leer-puertas, uso sin llamar.
+    for (rama, base, titulo, motivo) in [
+        ("a..b", "develop", "t", "rama-invalida"),
+        ("feature/x", "a..b", "t", "rama-invalida"),
+        ("feature/x", "develop", "  ", "titulo-invalido"),
+        ("feature/x", "develop", "a\tb", "titulo-invalido"),
+    ] {
+        assert_eq!(
+            gh.abrir_pr(rama, base, titulo, "").linea(),
+            format!("abrir-pr uso motivo={motivo}"),
+            "{rama} {base} {titulo:?}"
+        );
+    }
+    let i = gh
+        .leer_puertas(Rol::Agente, "a..b")
+        .expect_err("rama no valida");
+    assert_eq!(i.linea(), "leer-puertas uso motivo=rama-invalida");
     assert_eq!(mock.recibidas().len(), antes);
 
     // Merge hecho cuya respuesta no trae sha: ok, sin inventar el commit.
@@ -794,6 +809,15 @@ fn protecciones_y_bordes() {
             .unwrap_err()
             .linea(),
         "leer-puertas rechazada motivo=identidad rol=revisor"
+    );
+    assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
+    // 4D-22: leer-plan, igual.
+    let i = gh
+        .leer_plan(Rol::Revisor)
+        .expect_err("el revisor no lee el plan");
+    assert_eq!(
+        i.linea(),
+        "leer-plan rechazada motivo=identidad rol=revisor"
     );
     assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
 

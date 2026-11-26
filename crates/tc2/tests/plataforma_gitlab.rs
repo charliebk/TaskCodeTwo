@@ -7,7 +7,7 @@
 
 mod comun;
 
-use comun::adaptadores::{self, servir};
+use comun::adaptadores::{self, exigidas, fixture, servir};
 use comun::http_mock::{Mock, Simulada, serie};
 use tc2::contrato::Resultado;
 use tc2::plataforma::http::{Base, Cliente, FalloHttp, Metodo};
@@ -60,23 +60,6 @@ fn modelo(p: Proveedor, exigir: &[&str]) -> ModeloPuertas {
         ],
         exigir_impuestas: exigir.iter().map(|g| (*g).to_owned()).collect(),
     }
-}
-
-fn fixture(plataforma: &str, caso: &str) -> serde_json::Value {
-    let ruta = format!(
-        "{}/tests/fixtures/plataforma/{plataforma}/{caso}.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    serde_json::from_str(&std::fs::read_to_string(ruta).unwrap()).unwrap()
-}
-
-fn exigidas(f: &serde_json::Value) -> Vec<&str> {
-    f["politica"]["exigir_impuestas"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|g| g.as_str().unwrap())
-        .collect()
 }
 
 /// Corre `estado-puertas` con los fixtures de las dos plataformas, quizas
@@ -675,6 +658,15 @@ fn protecciones_de_gitlab() {
         gl.estado_puertas(Rol::Persona, 12, &m).linea(),
         "estado-puertas rechazada motivo=identidad rol=persona"
     );
+    // 4D-23: con token de revisor lo rechaza el rol (no la falta de token),
+    // sin llamar.
+    let mock = Mock::nuevo();
+    let gl = gitlab(&mock, &[Rol::Revisor]);
+    assert_eq!(
+        gl.estado_puertas(Rol::Revisor, 12, &m).linea(),
+        "estado-puertas rechazada motivo=identidad rol=revisor"
+    );
+    assert!(mock.recibidas().is_empty(), "el revisor no llama");
 
     // G01: el nivel de merge es el rol Maintainer, no un usuario concreto.
     assert_eq!(
@@ -841,6 +833,15 @@ fn protecciones_de_gitlab() {
             .unwrap_err()
             .linea(),
         "leer-puertas rechazada motivo=identidad rol=revisor"
+    );
+    assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
+    // 4D-22: leer-plan, igual.
+    let i = gl
+        .leer_plan(Rol::Revisor)
+        .expect_err("el revisor no lee el plan");
+    assert_eq!(
+        i.linea(),
+        "leer-plan rechazada motivo=identidad rol=revisor"
     );
     assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
 

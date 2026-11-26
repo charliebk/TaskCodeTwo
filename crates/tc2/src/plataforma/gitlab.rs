@@ -12,13 +12,14 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::conexion::{Conexion, head_cambiado, rama_valida, rol_no_valido, uso};
+use super::conexion::{Conexion, rama_valida, uso};
 use super::credenciales::{Credenciales, Rol};
 use super::errores;
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
-    self, ABRIR_PR, AbrePr, Creado, LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_merge,
-    merge_fallido, segun_estado,
+    self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, LEER_PERMISOS_CI, LEER_PLAN,
+    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_estado, entrada_merge, merge_fallido,
+    mismo_head, segun_estado, sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Objetivo, Origenes, Puerta};
 use super::{
@@ -30,11 +31,6 @@ use crate::contrato::{Informe, Resultado, corto};
 use crate::git::es_sha;
 use crate::i18n::catalogo::plataforma as t;
 use crate::i18n::{Mensaje, Texto};
-
-const LEER_PERMISOS_CI: &str = "leer-permisos-ci";
-const FIRMA_COMMIT: &str = "firma-commit";
-const IDENTIDAD: &str = "identidad";
-const LEER_PLAN: &str = "leer-plan";
 
 /// El scope de lectura en una clave (`doctor`, `permiso=`); el texto
 /// completo, con el rol, es [`PERMISO_LECTURA`].
@@ -598,12 +594,7 @@ impl Plataforma for GitLab {
 
     fn estado_puertas(&self, rol: Rol, pr: u64, modelo: &ModeloPuertas) -> Informe {
         let op = puertas::ESTADO_PUERTAS;
-        if rol == Rol::Revisor {
-            return rol_no_valido(op, rol);
-        }
-        if rol == Rol::Persona
-            && let Err(i) = self.exigir_persona(op)
-        {
+        if let Err(i) = entrada_estado(rol, || self.exigir_persona(op)) {
             return i;
         }
         let m: MrPuertasApi = match self.con.leer(
@@ -679,13 +670,8 @@ impl Plataforma for GitLab {
             },
             _ => return self.con.traducir(op, rol, PERMISO_LECTURA, &r),
         };
-        let g01 = protegida.is_some_and(|p| {
-            !p.allow_force_push
-                && p.merge_access_levels.len() == 1
-                && p.merge_access_levels.iter().all(|n| {
-                    n.access_level == MAINTAINER && n.user_id.is_none() && n.group_id.is_none()
-                })
-        });
+        let g01 = protegida
+            .is_some_and(|p| !p.allow_force_push && solo_nivel(&p.merge_access_levels, MAINTAINER));
         if !g01 {
             return puertas::rechazada_por_config(pr, "G01", &t::ARREGLO_RAMA_PROTEGIDA_GITLAB);
         }
@@ -773,12 +759,8 @@ impl Plataforma for GitLab {
         ) {
             return i;
         }
-        if !m
-            .sha
-            .as_deref()
-            .is_some_and(|s| s.eq_ignore_ascii_case(sha))
-        {
-            return head_cambiado(pr);
+        if let Err(i) = mismo_head(pr, m.sha.as_deref(), sha) {
+            return i;
         }
         let datos = serde_json::json!({
             "sha": sha, "squash": false, "should_remove_source_branch": false,
@@ -930,9 +912,7 @@ impl Plataforma for GitLab {
     }
 
     fn leer_plan(&self, rol: Rol) -> Paso<PlanObservado> {
-        if rol == Rol::Revisor {
-            return Err(rol_no_valido(LEER_PLAN, rol));
-        }
+        sin_revisor(LEER_PLAN, rol)?;
         let p: ProyectoApi = self.con.leer(
             LEER_PLAN,
             rol,

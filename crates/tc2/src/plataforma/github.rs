@@ -11,13 +11,14 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-use super::conexion::{Conexion, head_cambiado, rama_valida, rol_no_valido, uso};
+use super::conexion::{Conexion, rama_valida, uso};
 use super::credenciales::{Credenciales, Rol};
 use super::errores::{self, es_aviso_de_plan};
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
-    self, ABRIR_PR, AbrePr, Creado, LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_merge,
-    merge_fallido, segun_estado,
+    self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, LEER_PERMISOS_CI, LEER_PLAN,
+    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_estado, entrada_merge, merge_fallido,
+    mismo_head, segun_estado, sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Origenes, Puerta};
 use super::{
@@ -30,11 +31,6 @@ use crate::git::es_sha;
 use crate::hallazgos::ronda;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::plataforma as t;
-
-const LEER_PERMISOS_CI: &str = "leer-permisos-ci";
-const FIRMA_COMMIT: &str = "firma-commit";
-const IDENTIDAD: &str = "identidad";
-const LEER_PLAN: &str = "leer-plan";
 
 /// Permiso de `leer-puertas` (lo nombra `doctor` en `permiso=`).
 pub const PERMISO_LEER_PUERTAS: &str = "metadata:read";
@@ -465,12 +461,7 @@ impl Plataforma for GitHub {
 
     fn estado_puertas(&self, rol: Rol, pr: u64, modelo: &ModeloPuertas) -> Informe {
         let op = puertas::ESTADO_PUERTAS;
-        if rol == Rol::Revisor {
-            return rol_no_valido(op, rol);
-        }
-        if rol == Rol::Persona
-            && let Err(i) = self.exigir_persona(op)
-        {
+        if let Err(i) = entrada_estado(rol, || self.exigir_persona(op)) {
             return i;
         }
         // Dos alcances unidos por una conjuncion: se traduce (IMP-1 de F2-8).
@@ -586,9 +577,7 @@ impl Plataforma for GitHub {
 
     fn leer_revision(&self, rol: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
         let op = LEER_REVISION;
-        if rol == Rol::Revisor {
-            return Err(rol_no_valido(op, rol));
-        }
+        sin_revisor(op, rol)?;
         let permiso = &t::PERMISO_PR_Y_CHECKS;
         let p: PrApi = self
             .con
@@ -666,8 +655,8 @@ impl Plataforma for GitHub {
         if let Err(i) = segun_estado(MERGE_PR, pr, p.merged, p.state == "open", &t::PR_CERRADO) {
             return i;
         }
-        if !p.head.sha.eq_ignore_ascii_case(sha) {
-            return head_cambiado(pr);
+        if let Err(i) = mismo_head(pr, Some(&p.head.sha), sha) {
+            return i;
         }
         let datos = serde_json::json!({ "merge_method": "merge", "sha": sha }).to_string();
         let r = match self.con.pedir(
@@ -791,9 +780,7 @@ impl Plataforma for GitHub {
     }
 
     fn leer_plan(&self, rol: Rol) -> Paso<PlanObservado> {
-        if rol == Rol::Revisor {
-            return Err(rol_no_valido(LEER_PLAN, rol));
-        }
+        sin_revisor(LEER_PLAN, rol)?;
         let r: RepoPlanApi = self.con.leer(
             LEER_PLAN,
             rol,

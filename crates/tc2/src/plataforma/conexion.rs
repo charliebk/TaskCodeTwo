@@ -270,14 +270,6 @@ pub fn uso(op: &str, motivo: &str, diag: &'static Texto) -> Informe {
         .diagnostico(diag)
 }
 
-/// `merge-pr` rechazado porque el head no es el evaluado.
-pub fn head_cambiado(pr: u64) -> Informe {
-    Informe::nuevo("merge-pr", Resultado::Rechazada)
-        .con("pr", pr.to_string())
-        .con("motivo", "head-cambiado")
-        .diagnostico(Mensaje::nuevo(&t::HEAD_CAMBIADO).con("cita", ""))
-}
-
 /// Rechazo de un rol que no corresponde a la operacion.
 pub fn rol_no_valido(op: &str, rol: Rol) -> Informe {
     Informe::nuevo(op, Resultado::Rechazada)
