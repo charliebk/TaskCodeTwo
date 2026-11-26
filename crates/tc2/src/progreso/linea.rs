@@ -249,8 +249,8 @@ mod tests {
         p.nivel = format!("repo\u{200b}\u{7}{}", "n".repeat(100));
         let l = linea(&p, 1_000, None);
         assert!(
-            !l.chars().any(|c| c.is_control()
-                || matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}')),
+            !l.chars()
+                .any(|c| c.is_control() || crate::dato::es_de_formato(c)),
             "{l:?}"
         );
         assert!(!l.contains('\u{1b}') && !l.contains("tercero"), "{l}");

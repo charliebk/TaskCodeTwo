@@ -130,6 +130,18 @@ impl Sistema {
             Self::Mac | Self::Linux => "tc2",
         }
     }
+
+    /// Argumento entrecomillado para el shell de la persona: una ruta con
+    /// espacios, `;` o `'` no parte la orden ni ejecuta nada. Comillas
+    /// simples en los dos, que no expanden nada; dentro, la `'` se escribe
+    /// `''` en PowerShell (Windows) y `'\''` en `sh`, cuya forma PowerShell
+    /// trocearia.
+    pub fn comillas(self, s: &str) -> String {
+        match self {
+            Self::Windows => format!("'{}'", s.replace('\'', "''")),
+            Self::Mac | Self::Linux => format!("'{}'", s.replace('\'', "'\\''")),
+        }
+    }
 }
 
 /// Lo que se lee del entorno del proceso, inyectable en los tests.
@@ -274,6 +286,26 @@ impl Entorno {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Revision 2 de init, MEN-5, y TASK-152 (4D-05): en `sh`, la `'` se
+    /// cierra, se escapa y se reabre; en PowerShell se dobla (`''`) dentro
+    /// de comillas simples, que no expanden `$` ni `` ` ``. El `;` queda
+    /// dentro en los dos.
+    #[test]
+    fn comillas_para_sh_y_powershell() {
+        assert_eq!(Sistema::Linux.comillas("/r/a b"), "'/r/a b'");
+        assert_eq!(
+            Sistema::Linux.comillas("/r/a'; echo X; 'b"),
+            "'/r/a'\\''; echo X; '\\''b'"
+        );
+        assert_eq!(Sistema::Mac.comillas("/a'b"), "'/a'\\''b'");
+        assert_eq!(Sistema::Windows.comillas("C:/r/a b"), "'C:/r/a b'");
+        assert_eq!(
+            Sistema::Windows.comillas("C:/r/a'; calc; 'b $x `y"),
+            "'C:/r/a''; calc; ''b $x `y'"
+        );
+        assert_eq!(Sistema::Windows.comillas("C:/a'b"), "'C:/a''b'");
+    }
 
     /// TASK-027, criterio 6: la cache del plugin se reconoce en los tres
     /// sistemas, y no se confunde con una instalacion normal.

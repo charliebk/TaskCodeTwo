@@ -372,10 +372,10 @@ pub(crate) fn orden_borrar(sistema: Sistema, ruta: &Path) -> String {
     let r = ruta.display().to_string();
     match sistema {
         Sistema::Windows => format!(
-            "Remove-Item -LiteralPath '{}' -Recurse -Force",
-            r.replace('\'', "''")
+            "Remove-Item -LiteralPath {} -Recurse -Force",
+            sistema.comillas(&r)
         ),
-        Sistema::Mac | Sistema::Linux => format!("rm -rf '{}'", r.replace('\'', "'\\''")),
+        Sistema::Mac | Sistema::Linux => format!("rm -rf {}", sistema.comillas(&r)),
     }
 }
 
@@ -644,6 +644,11 @@ mod tests {
         assert_eq!(
             orden_borrar(Sistema::Linux, Path::new("/a'b")),
             "rm -rf '/a'\\''b'"
+        );
+        // TASK-152 (MEN-1 de la revision 1): la rama de PowerShell dobla la `'`.
+        assert_eq!(
+            orden_borrar(Sistema::Windows, Path::new("C:/a'b")),
+            "Remove-Item -LiteralPath 'C:/a''b' -Recurse -Force"
         );
     }
 }

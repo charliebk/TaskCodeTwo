@@ -16,6 +16,7 @@ use crate::git::{
 use crate::huella::{LINEAS_EXCLUDE, LINEAS_GITIGNORE, RUTA_WORKFLOW};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::init as txt;
+use crate::instalacion::Sistema;
 use crate::lectura::opcional;
 use crate::plataforma::personas::{self, Personas};
 use crate::plataforma::puertas::{modelo, ruleset_github};
@@ -43,18 +44,6 @@ pub(super) fn faltan(texto: &str, lineas: &[&str]) -> Vec<String> {
 pub(super) fn misma_linea(a: &str, b: &str) -> bool {
     let norm = |s: &str| s.trim().trim_end_matches('/').to_owned();
     norm(a) == norm(b)
-}
-
-/// Argumento entrecomillado para el shell de la persona: una ruta con
-/// espacios, `;` o `'` no parte la orden ni ejecuta nada. Comillas simples
-/// en los dos, que no expanden nada; dentro, la `'` se escribe `''` en
-/// PowerShell (`windows`) y `'\''` en `sh`, cuya forma PowerShell trocearia.
-pub(super) fn comillas(s: &str, windows: bool) -> String {
-    if windows {
-        format!("'{}'", s.replace('\'', "''"))
-    } else {
-        format!("'{}'", s.replace('\'', "'\\''"))
-    }
 }
 
 fn sinred(detalle: &str) -> Informe {
@@ -203,7 +192,7 @@ pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Cone
         .motivo("montada-en-otra-ruta")
         .orden(format!(
             "git worktree move {} {}",
-            comillas(&t(&r), cfg!(windows)),
+            Sistema::actual().comillas(&t(&r)),
             CARPETA
         )),
         Previsto::SinRed(_) | Previsto::Denegada(..) => {
@@ -873,29 +862,6 @@ fn puertas(plataforma: &Conexion, v: &mut Vec<Accion>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Revision 2, MEN-5: en `sh`, la `'` se cierra, se escapa y se reabre;
-    /// el `;` queda dentro de las comillas.
-    #[test]
-    fn comillas_para_sh() {
-        assert_eq!(comillas("/r/a b", false), "'/r/a b'");
-        assert_eq!(
-            comillas("/r/a'; echo X; 'b", false),
-            "'/r/a'\\''; echo X; '\\''b'"
-        );
-    }
-
-    /// Revision 2, MEN-5: en PowerShell la `'` se dobla (`''`) dentro de
-    /// comillas simples, que no expanden `$` ni `` ` ``; el `;` queda
-    /// dentro.
-    #[test]
-    fn comillas_para_powershell() {
-        assert_eq!(comillas("C:/r/a b", true), "'C:/r/a b'");
-        assert_eq!(
-            comillas("C:/r/a'; calc; 'b $x `y", true),
-            "'C:/r/a''; calc; ''b $x `y'"
-        );
-    }
 
     #[test]
     fn misma_regla_con_o_sin_barra_final() {

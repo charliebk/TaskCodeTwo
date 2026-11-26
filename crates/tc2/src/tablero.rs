@@ -274,16 +274,13 @@ fn avisos_ya_no_tuyas(v: &[(String, Quien)]) -> Vec<Mensaje> {
 
 /// Texto ajeno listo para imprimir (F1-17, decision 8): sin caracteres de
 /// control ni de formato (bidi, anchura cero), espacios juntados y como
-/// mucho `max` caracteres (con `…` si se corta). De formato: U+00AD (guion
-/// blando), U+061C (marca de letra arabe, bidi), U+180E (separador de
-/// vocales mongol), U+200B..U+200F, U+202A..U+202E, U+2060..U+2064
-/// (union de palabra y operadores invisibles), U+2066..U+2069 y U+FEFF.
+/// mucho `max` caracteres (con `…` si se corta). Los de formato son los de
+/// [`crate::dato::es_de_formato`].
 pub fn sanear(t: &str, max: usize) -> String {
-    let formato = |c: char| matches!(c, '\u{00AD}' | '\u{061C}' | '\u{180E}' | '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}');
     let limpio: String = t
         .chars()
         .map(|c| if c.is_control() { ' ' } else { c })
-        .filter(|c| !formato(*c))
+        .filter(|c| !crate::dato::es_de_formato(*c))
         .collect();
     let limpio = limpio.split_whitespace().collect::<Vec<_>>().join(" ");
     if limpio.chars().count() <= max {
@@ -985,6 +982,12 @@ mod tests {
         }
         assert_eq!(sanear("abcdef", 4), "abc…");
         assert_eq!(sanear("  dos   espacios ", 60), "dos espacios");
+    }
+
+    #[test]
+    fn sanear_quita_los_de_formato_de_dato() {
+        // TASK-152 (4D-04): etiqueta invisible, anclaje interlineal y bidi.
+        assert_eq!(sanear("a\u{E0041}b\u{FFF9}c\u{2066}d", 60), "abcd");
     }
 
     /// Plataforma falsa: solo `prs-abiertos`, con la respuesta dada.

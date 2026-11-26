@@ -4,8 +4,8 @@
 //! [`Proveedor`] pone el nombre de la plataforma en el diagnostico.
 //!
 //! El diagnostico dice que hacer. El mensaje de la API es dato no confiable
-//! (F1-8, Z2): se recorta y se quitan los caracteres de control antes de
-//! citarlo. Nunca lleva el token ni cabeceras.
+//! (F1-8, Z2): se recorta y se quitan los caracteres de control y de
+//! formato antes de citarlo. Nunca lleva el token ni cabeceras.
 
 use super::Proveedor;
 use super::credenciales::Rol;
@@ -17,7 +17,7 @@ use crate::i18n::{Mensaje, Texto};
 /// Aviso de GitHub cuando el plan no da rulesets ni proteccion de rama.
 pub const AVISO_PLAN: &str = "Upgrade to GitHub Pro";
 
-/// Mensaje de la API, saneado: sin controles y como mucho 200 caracteres.
+/// Mensaje de la API, saneado: sin controles ni caracteres de formato y como mucho 200 caracteres.
 /// GitHub lo da en `message`; GitLab, en `message` (texto, objeto o lista)
 /// o en `error`.
 pub fn mensaje_api(r: &Respuesta) -> String {
@@ -33,10 +33,12 @@ pub fn mensaje_api(r: &Respuesta) -> String {
     sanear(&m)
 }
 
-/// Texto externo listo para un diagnostico.
+/// Texto externo listo para un diagnostico: sin controles ni caracteres de
+/// formato ([`crate::dato::es_de_formato`]).
 pub fn sanear(t: &str) -> String {
     t.chars()
         .map(|c| if c.is_control() { ' ' } else { c })
+        .filter(|c| !crate::dato::es_de_formato(*c))
         .take(200)
         .collect::<String>()
         .trim()
@@ -252,4 +254,15 @@ fn forma_inesperada(op: &str, p: Proveedor, que: impl FnOnce(Mensaje) -> Mensaje
         .diagnostico(que(
             Mensaje::nuevo(&t::FORMA_INESPERADA).con("plataforma", p.titulo())
         ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sanear_quita_los_de_formato() {
+        // TASK-152 (4D-04): el bidi no entra en los diagnosticos.
+        assert_eq!(sanear("a\u{202E}b"), "ab");
+    }
 }
