@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-157-regla-4d-adaptadores-de-plataforma
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1621064
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -40,3 +40,10 @@ entrada neutral de estado_puertas y leer_plan en operaciones, tests en rojo para
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-26T19:02:28Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-26T19:12:04Z | approve | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-26T19:12:03Z | diseno | agente:a71828ce6b443b6ef | 56 | 88930 | 1508574 | 23504 | 44 | 1621064 | - | - |
