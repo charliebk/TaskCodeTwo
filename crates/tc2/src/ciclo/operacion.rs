@@ -18,13 +18,14 @@
 //!   esta en pausa, `sin-cambios`. Sin red queda pendiente (D4).
 
 use crate::estado::{
-    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
+    tarea_propia,
 };
 use crate::fecha::instante;
 use crate::grafo::DESCARTADA;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Cuerpo, PAUSA, REANUDAR, Tarea, Transicion};
+use crate::tarea::{Asignado, Cuerpo, PAUSA, REANUDAR, Tarea};
 use crate::toma::operacion::MODO;
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
@@ -92,18 +93,14 @@ impl Lanzada {
 
     /// El `tarea.md` con `actualizado` de hoy y la fila `fase`.
     pub(super) fn escribir(&self, mut t: Tarea, mut cuerpo: Cuerpo, fase: &str) -> Vec<Cambio> {
-        let instante = instante(self.ahora);
-        t.actualizado = instante.get(..10).unwrap_or_default().to_owned();
-        cuerpo.anadir_transicion(&Transicion {
-            fecha: &instante,
+        vec![cambio_de_fase(
+            &self.id,
+            &mut t,
+            &mut cuerpo,
+            &instante(self.ahora),
             fase,
-            modo: MODO,
-            decidido_por: self.decidido_por,
-            version: crate::VERSION,
-        });
-        vec![Cambio::nuevo(
-            format!("{}/tarea.md", self.id),
-            t.escribir(&cuerpo),
+            MODO,
+            self.decidido_por,
         )]
     }
 

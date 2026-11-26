@@ -28,15 +28,15 @@ use super::plantillas as p;
 use super::roles::{self, Rol};
 use crate::config::Config;
 use crate::estado::{
-    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, Sello, de_otra_persona, por_estado,
-    tarea_propia, tareas,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, Sello, cambio_de_fase,
+    de_otra_persona, por_estado, tarea_propia, tareas,
 };
 use crate::fecha::instante;
 use crate::grafo::{DESCARTADA, TERMINADA};
 use crate::i18n::catalogo::plan as txt;
 use crate::i18n::{Mensaje, Texto};
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Cuerpo, Documento, Tarea, Transicion};
+use crate::tarea::{Asignado, Cuerpo, Documento, Tarea};
 
 /// Nombre de la orden, de la operacion y de su fila.
 pub const NOMBRE: &str = "approve";
@@ -248,20 +248,14 @@ fn aprobable(
     }
     let modo = modo_congelado(&cuerpo).unwrap_or_else(|| a.modo.to_owned());
     t.plan_aprobado = true;
-    a.instante
-        .get(..10)
-        .unwrap_or_default()
-        .clone_into(&mut t.actualizado);
-    cuerpo.anadir_transicion(&Transicion {
-        fecha: a.instante,
-        fase: FASE,
-        modo: &modo,
-        decidido_por: PERSONA,
-        version: crate::VERSION,
-    });
-    Ok(Some(Cambio::nuevo(
-        format!("{id}/tarea.md"),
-        t.escribir(&cuerpo),
+    Ok(Some(cambio_de_fase(
+        id,
+        &mut t,
+        &mut cuerpo,
+        a.instante,
+        FASE,
+        &modo,
+        PERSONA,
     )))
 }
 
@@ -566,7 +560,7 @@ mod tests {
     use crate::estado::prueba::{EnMemoria, motivo};
     use crate::identidad::Cuenta;
     use crate::plataforma::Proveedor;
-    use crate::tarea::Cuerpo;
+    use crate::tarea::{Cuerpo, Transicion};
     use std::collections::BTreeMap;
 
     /// 2026-11-19T10:20:30Z.

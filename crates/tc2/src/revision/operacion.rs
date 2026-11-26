@@ -22,12 +22,13 @@
 //! y nunca queda pendiente.
 
 use crate::estado::{
-    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
+    tarea_propia,
 };
 use crate::fecha::instante;
 use crate::i18n::catalogo::revision as txt;
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Transicion};
+use crate::tarea::Asignado;
 use crate::toma::operacion::{EN_CURSO, MODO};
 
 use super::NOMBRE;
@@ -151,19 +152,15 @@ impl Operacion for Revisar {
         if let Some(rv) = anotada {
             t.roles.revision = rv;
         }
-        let instante = instante(self.ahora);
         EN_REVISION.clone_into(&mut t.estado);
-        t.actualizado = instante.get(..10).unwrap_or_default().to_owned();
-        cuerpo.anadir_transicion(&Transicion {
-            fecha: &instante,
-            fase: NOMBRE,
-            modo: MODO,
-            decidido_por: self.decidido_por,
-            version: crate::VERSION,
-        });
-        Ok(vec![Cambio::nuevo(
-            format!("{}/tarea.md", self.id),
-            t.escribir(&cuerpo),
+        Ok(vec![cambio_de_fase(
+            &self.id,
+            &mut t,
+            &mut cuerpo,
+            &instante(self.ahora),
+            NOMBRE,
+            MODO,
+            self.decidido_por,
         )])
     }
 }

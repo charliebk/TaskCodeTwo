@@ -48,7 +48,8 @@ use super::roles::{self, Rol};
 use crate::carril::Carril;
 use crate::config::Config;
 use crate::estado::{
-    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
+    tarea_propia,
 };
 use crate::fecha::instante;
 use crate::i18n::catalogo::plan as txt;
@@ -56,7 +57,7 @@ use crate::i18n::{Mensaje, Texto};
 use crate::identidad::Quien;
 use crate::inventario::Inventario;
 use crate::seleccion::{self, Catalogo};
-use crate::tarea::{Asignado, Cuerpo, Transicion};
+use crate::tarea::{Asignado, Cuerpo};
 
 /// Estados desde los que se planifica.
 pub const PLANIFICABLES: [&str; 2] = ["planificada", "en-diseno"];
@@ -492,17 +493,14 @@ impl Operacion for Planificar {
             EN_DISENO.clone_into(&mut t.estado);
             t.carril = Some(carril.nombre().to_owned());
             t.roles = nuevos;
-            fecha.clone_into(&mut t.actualizado);
-            cuerpo.anadir_transicion(&Transicion {
-                fecha: &instante,
-                fase: NOMBRE,
-                modo: &modo,
-                decidido_por: self.decidido_por,
-                version: crate::VERSION,
-            });
-            cambios.push(Cambio::nuevo(
-                format!("{}/tarea.md", self.id),
-                t.escribir(&cuerpo),
+            cambios.push(cambio_de_fase(
+                &self.id,
+                &mut t,
+                &mut cuerpo,
+                &instante,
+                NOMBRE,
+                &modo,
+                self.decidido_por,
             ));
         }
         Ok(cambios)
@@ -516,7 +514,7 @@ mod tests {
     use crate::estado::prueba::{EnMemoria, motivo};
     use crate::identidad::Cuenta;
     use crate::plataforma::Proveedor;
-    use crate::tarea::Tarea;
+    use crate::tarea::{Tarea, Transicion};
 
     /// 2026-11-17T10:20:30Z.
     const AHORA: u64 = 1_794_910_830;

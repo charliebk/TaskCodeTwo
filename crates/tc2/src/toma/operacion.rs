@@ -25,14 +25,15 @@
 use std::cell::RefCell;
 
 use crate::estado::{
-    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
+    AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
+    tarea_propia,
 };
 use crate::estimacion::{Commits, Estimacion};
 use crate::grafo::{Nodo, dependencia_cumplida};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::toma as txt;
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Transicion};
+use crate::tarea::Asignado;
 
 use super::NOMBRE;
 
@@ -155,7 +156,6 @@ impl Operacion for Tomar {
         *self.estimacion.borrow_mut() = None;
         *self.progreso.borrow_mut() = None;
         *self.en_curso.borrow_mut() = None;
-        let ruta = format!("{}/tarea.md", self.id);
         // Con la tarea propia `de_otra_persona` no rechaza: mirar antes la
         // otra persona y despues «mia y empezada» es el orden de siempre.
         let (mut t, mut cuerpo) = tarea_propia(
@@ -222,23 +222,23 @@ impl Operacion for Tomar {
         let h = crate::estimacion::historico(&leidas, &self.commits);
         let e = crate::estimacion::recalcular(&mut t, &cuerpo, &h, self.ahora);
         *self.estimacion.borrow_mut() = Some(e);
-        let instante = crate::fecha::instante(self.ahora);
         EN_CURSO.clone_into(&mut t.estado);
         t.asignado_a = Some(self.asignado.clone());
-        t.actualizado = instante.get(..10).unwrap_or_default().to_owned();
         if t.rama.is_none() {
             t.rama = Some(rama);
         }
-        cuerpo.anadir_transicion(&Transicion {
-            fecha: &instante,
-            fase: NOMBRE,
-            modo: MODO,
-            decidido_por: self.decidido_por,
-            version: crate::VERSION,
-        });
+        let cambio = cambio_de_fase(
+            &self.id,
+            &mut t,
+            &mut cuerpo,
+            &crate::fecha::instante(self.ahora),
+            NOMBRE,
+            MODO,
+            self.decidido_por,
+        );
         *self.progreso.borrow_mut() =
             crate::progreso::calcular(&t, &cuerpo, &h, &self.commits, self.ahora);
-        Ok(vec![Cambio::nuevo(ruta, t.escribir(&cuerpo))])
+        Ok(vec![cambio])
     }
 }
 
