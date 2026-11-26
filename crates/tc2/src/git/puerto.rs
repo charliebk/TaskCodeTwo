@@ -1055,4 +1055,17 @@ mod tests {
         let r = git.ejecutar(Path::new("."), Subcomando::CommitTree, &["abc", "-m", "-S"]);
         assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
     }
+
+    /// TASK-153 (MEN-3 de la revision 1): el borrado de la rama de estado
+    /// solo sale con un SHA completo; con otro valor ni se lanza git.
+    #[test]
+    fn borrar_rama_de_estado_exige_un_sha() {
+        let git = git_sin_binario();
+        for malo in ["", "abc", "HEAD", &"A".repeat(40), &"a".repeat(41)] {
+            let r = git.borrar_rama_de_estado(Path::new("."), malo);
+            assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{malo}: {r:?}");
+        }
+        let r = git.borrar_rama_de_estado(Path::new("."), &"a".repeat(40));
+        assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
+    }
 }
