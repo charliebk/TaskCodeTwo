@@ -717,17 +717,9 @@ fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
         }
     };
     let g = git::Git::nuevo();
-    // Las ramas `*/task-*` se leen una vez, antes de la transaccion: el ID
-    // nuevo queda por encima de todas (F2-4b). Sin red no se reserva nada.
-    let ocupados = match git::ids_con_rama(&g, &dir, alta::NOMBRE) {
+    let ocupados = match alta::ocupados_de(&g, &dir, alta::NOMBRE) {
         Ok(o) => o,
-        Err(i) => {
-            let mut i = i.renombrado(alta::NOMBRE);
-            if i.resultado == Resultado::Sinred {
-                i = i.con("pendiente", "no");
-            }
-            return i;
-        }
+        Err(i) => return i,
     };
     // La historia de `develop` para la estimacion (F3-13), tambien antes.
     let op = alta::Alta::con_entrada(entrada)

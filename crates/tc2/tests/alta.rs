@@ -262,6 +262,27 @@ fn ls_remote_previo_sin_red_o_denegado_no_deja_nada() {
     assert_eq!(antes, despues, "new dejo refs");
 }
 
+/// 4D-18: la lectura de los IDs con rama del alta, sin red, sale a nombre
+/// de la orden que la pide (`new` o `import`) y con `pendiente=no`.
+#[test]
+fn ocupados_de_sin_red_da_pendiente_no_con_la_orden() {
+    let f = Fixture::nueva("alta-ocupados");
+    let (_bare, a) = f.remoto_y_clon();
+    f.crudo(
+        &a,
+        &[
+            "remote",
+            "set-url",
+            "origin",
+            "http://127.0.0.1:1/remoto.git",
+        ],
+    );
+    let i = tc2::alta::ocupados_de(&f.git(), &a, "import").expect_err("sin red");
+    let linea = i.linea();
+    assert!(linea.starts_with("import sinred "), "{linea}");
+    assert_eq!(valor(&linea, "pendiente"), Some("no"), "{linea}");
+}
+
 /// C2b: sin red, `new` no reserva nada: `sinred pendiente=no` (4), sin
 /// commit local ni operacion pendiente (D2b de F1-2). Desde F2-4b lo corta
 /// el `ls-remote` previo: la linea no lleva `operacion=` (TASK-076 C6).

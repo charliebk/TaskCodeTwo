@@ -632,6 +632,25 @@ fn numero(ruta: &str) -> Option<u32> {
     id.get(PREFIJO.len()..)?.parse().ok()
 }
 
+/// Los IDs con rama `*/task-*` para el alta de `orden` (`new` o `import`,
+/// 4D-18), leidos una vez antes de la transaccion: el ID nuevo queda por
+/// encima de todos (F2-4b). Sin red no se reserva nada: el informe va a
+/// nombre de `orden` y con `pendiente=no`.
+pub fn ocupados_de(
+    g: &crate::git::Git,
+    dir: &std::path::Path,
+    orden: &str,
+) -> Result<BTreeSet<u32>, crate::contrato::Informe> {
+    crate::git::ids_con_rama(g, dir, orden).map_err(|i| {
+        let i = i.renombrado(orden);
+        if i.resultado == crate::contrato::Resultado::Sinred {
+            i.con("pendiente", "no")
+        } else {
+            i
+        }
+    })
+}
+
 /// Siguiente ID: el maximo de las carpetas `TASK-<cifras>` y de los IDs con
 /// rama (`ocupados`) mas uno (cuentan terminadas y descartadas, que no se
 /// borran; los huecos no se rellenan). Adenda de F2-4b al ADR F1-2 punto 3.

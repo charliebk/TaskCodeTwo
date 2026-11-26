@@ -315,16 +315,9 @@ fn importar_en(
             .unwrap_or_default();
         crate::tarea::texto::slug(&tallo)
     });
-    // Las ramas `*/task-*` una vez, antes de la transaccion (F2-4b).
-    let ocupados = match git::ids_con_rama(g, dir, NOMBRE) {
+    let ocupados = match alta::ocupados_de(g, dir, NOMBRE) {
         Ok(x) => x,
-        Err(i) => {
-            let mut i = i.renombrado(NOMBRE);
-            if i.resultado == Resultado::Sinred {
-                i = i.con("pendiente", "no");
-            }
-            return i;
-        }
+        Err(i) => return i,
     };
     // La historia de `develop` para la estimacion (F3-13), una vez.
     let op = Importar::nuevo(&nombre, sprint, lote.entradas)
