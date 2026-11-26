@@ -438,15 +438,7 @@ impl Git {
         cmd.stdin(Stdio::inherit())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        let salida = cmd
-            .spawn()
-            .and_then(std::process::Child::wait_with_output)
-            .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaGit {
-            codigo: salida.status.code().unwrap_or(-1),
-            stdout: String::from_utf8_lossy(&salida.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&salida.stderr).into_owned(),
-        })
+        salida(cmd.spawn().and_then(std::process::Child::wait_with_output))
     }
 
     fn lanzar_con_entrada(
@@ -478,8 +470,8 @@ impl Git {
         .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
         Ok(SalidaCruda {
             codigo: salida.status.code().unwrap_or(-1),
+            stderr: texto_de(&salida.stderr),
             stdout: salida.stdout,
-            stderr: String::from_utf8_lossy(&salida.stderr).into_owned(),
         })
     }
 
@@ -497,15 +489,10 @@ impl Git {
             ));
         }
         let r = format!("refs/heads/{}", crate::huella::RAMA_ESTADO);
-        let salida = self
-            .comando(dir, Subcomando::UpdateRef, &["-d", &r, viejo], None)
-            .output()
-            .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaGit {
-            codigo: salida.status.code().unwrap_or(-1),
-            stdout: String::from_utf8_lossy(&salida.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&salida.stderr).into_owned(),
-        })
+        salida(
+            self.comando(dir, Subcomando::UpdateRef, &["-d", &r, viejo], None)
+                .output(),
+        )
     }
 
     /// `git -c ... <sub> <args>` en `dir` con el entorno fijo, y su linea en
@@ -557,16 +544,25 @@ impl Git {
         indice: Option<&Path>,
     ) -> Result<SalidaGit, ErrorGit> {
         comprobar_argumentos(sub, args)?;
-        let salida = self
-            .comando(dir, sub, args, indice)
-            .output()
-            .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaGit {
-            codigo: salida.status.code().unwrap_or(-1),
-            stdout: String::from_utf8_lossy(&salida.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&salida.stderr).into_owned(),
-        })
+        salida(self.comando(dir, sub, args, indice).output())
     }
+}
+
+/// La [`SalidaGit`] de un proceso terminado: codigo (`-1` si lo mato una
+/// senal), stdout y stderr en UTF-8 con perdida. Si no llego a lanzarse,
+/// [`ErrorGit::Lanzar`].
+fn salida(r: std::io::Result<std::process::Output>) -> Result<SalidaGit, ErrorGit> {
+    let s = r.map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
+    Ok(SalidaGit {
+        codigo: s.status.code().unwrap_or(-1),
+        stdout: texto_de(&s.stdout),
+        stderr: texto_de(&s.stderr),
+    })
+}
+
+/// Bytes de una tuberia de git como texto UTF-8 con perdida.
+fn texto_de(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
 }
 
 /// Unica forma de `hash-object` con entrada por stdin: una ruta por linea.
@@ -753,6 +749,39 @@ mod tests {
 
     fn par(k: &str, v: &str) -> (OsString, OsString) {
         (OsString::from(k), OsString::from(v))
+    }
+
+    /// 4D-11 (TASK-154): una sola conversion de `Output` a `SalidaGit`:
+    /// codigo, stdout y stderr lossy en su campo, `-1` si lo mato una senal
+    /// (solo observable en Unix) y `Lanzar` si no llego a lanzarse.
+    #[test]
+    fn salida_convierte_el_output_y_el_fallo_al_lanzar() {
+        #[cfg(unix)]
+        use std::os::unix::process::ExitStatusExt;
+        #[cfg(windows)]
+        use std::os::windows::process::ExitStatusExt;
+        let output = |status| std::process::Output {
+            status,
+            stdout: b"sha\xff".to_vec(),
+            stderr: b"fatal".to_vec(),
+        };
+        // Codigo 3: en Unix el estado crudo lleva el codigo en el segundo byte.
+        #[cfg(unix)]
+        let crudo = 3 << 8;
+        #[cfg(windows)]
+        let crudo = 3;
+        let s = salida(Ok(output(std::process::ExitStatus::from_raw(crudo)))).unwrap();
+        assert_eq!(s.codigo, 3);
+        assert_eq!(s.stdout, "sha\u{fffd}");
+        assert_eq!(s.stderr, "fatal");
+        #[cfg(unix)]
+        {
+            // Senal 9: sin codigo de salida.
+            let s = salida(Ok(output(std::process::ExitStatus::from_raw(9)))).unwrap();
+            assert_eq!(s.codigo, -1);
+        }
+        let e = salida(Err(std::io::Error::other("sin binario"))).unwrap_err();
+        assert_eq!(e, ErrorGit::Lanzar("sin binario".into()));
     }
 
     /// MEN-4 / MENOR-5 de la ronda 1 de TASK-047: los lotes de
