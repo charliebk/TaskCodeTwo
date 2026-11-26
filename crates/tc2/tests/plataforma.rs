@@ -53,10 +53,6 @@ fn pr(numero: u64, merged: bool, state: &str) -> String {
 #[test]
 fn bateria_de_la_poc_m_e_idempotencia() {
     let _serie = serie();
-    let carpeta = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/plataforma/github"
-    );
     let casos = [
         (
             "verde",
@@ -96,19 +92,10 @@ fn bateria_de_la_poc_m_e_idempotencia() {
         ),
     ];
     for (caso, linea, codigo, llamadas) in casos {
-        let f: serde_json::Value = serde_json::from_str(
-            &std::fs::read_to_string(format!("{carpeta}/{caso}.json")).unwrap(),
-        )
-        .unwrap();
+        let f = adaptadores::fixture("github", caso);
         let mock = adaptadores::servir(&f);
-        let exigir: Vec<&str> = f["politica"]["exigir_impuestas"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|g| g.as_str().unwrap())
-            .collect();
         let gh = adaptador(&mock, &[Rol::Agente]);
-        let i = gh.estado_puertas(Rol::Agente, 12, &modelo(&exigir));
+        let i = gh.estado_puertas(Rol::Agente, 12, &modelo(&adaptadores::exigidas(&f)));
         assert_eq!(i.linea(), linea, "{caso}");
         assert_eq!(i.resultado.codigo(), codigo, "{caso}");
         assert_eq!(gh.registro().len(), llamadas, "{caso}: {:?}", gh.registro());

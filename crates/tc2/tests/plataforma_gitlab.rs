@@ -7,7 +7,7 @@
 
 mod comun;
 
-use comun::adaptadores::{self, servir};
+use comun::adaptadores::{self, exigidas, fixture, servir};
 use comun::http_mock::{Mock, Simulada, serie};
 use tc2::contrato::Resultado;
 use tc2::plataforma::http::{Base, Cliente, FalloHttp, Metodo};
@@ -60,23 +60,6 @@ fn modelo(p: Proveedor, exigir: &[&str]) -> ModeloPuertas {
         ],
         exigir_impuestas: exigir.iter().map(|g| (*g).to_owned()).collect(),
     }
-}
-
-fn fixture(plataforma: &str, caso: &str) -> serde_json::Value {
-    let ruta = format!(
-        "{}/tests/fixtures/plataforma/{plataforma}/{caso}.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    serde_json::from_str(&std::fs::read_to_string(ruta).unwrap()).unwrap()
-}
-
-fn exigidas(f: &serde_json::Value) -> Vec<&str> {
-    f["politica"]["exigir_impuestas"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|g| g.as_str().unwrap())
-        .collect()
 }
 
 /// Corre `estado-puertas` con los fixtures de las dos plataformas, quizas

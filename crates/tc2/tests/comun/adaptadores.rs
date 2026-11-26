@@ -41,6 +41,25 @@ pub fn gitlab(base: &str, token: &str, roles: &[Rol], personas: Personas) -> Git
     .unwrap()
 }
 
+/// El fixture `caso` de `plataforma` de `tests/fixtures/plataforma`.
+pub fn fixture(plataforma: &str, caso: &str) -> serde_json::Value {
+    let ruta = format!(
+        "{}/tests/fixtures/plataforma/{plataforma}/{caso}.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    serde_json::from_str(&std::fs::read_to_string(ruta).unwrap()).unwrap()
+}
+
+/// Las garantias de `politica.exigir_impuestas` de un fixture.
+pub fn exigidas(f: &serde_json::Value) -> Vec<&str> {
+    f["politica"]["exigir_impuestas"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|g| g.as_str().unwrap())
+        .collect()
+}
+
 /// Un mock que sirve las `respuestas` (`GET`) de un fixture de
 /// `tests/fixtures/plataforma`.
 pub fn servir(f: &serde_json::Value) -> Mock {
