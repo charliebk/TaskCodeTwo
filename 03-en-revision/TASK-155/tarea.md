@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-155-regla-4d-preambulo-de-ordenes-con-dueno
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 27663234
 tokens_revision: null
 creado: 2026-11-26
 actualizado: 2026-11-26
@@ -77,3 +77,11 @@ Comprobacion final con `git grep` (`dueno: RefCell`, `fn dueno(&self) -> Option`
 | 2026-11-26T11:32:45Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-26T11:33:38Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T11:33:39Z | start | automatico | persona | 0.19.0 |
+| 2026-11-26T12:51:03Z | review | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-26T12:51:03Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 28 | 20033 | 6192761 | 7466 | 0 | 6220288 | - | - |
+| 2026-11-26T12:51:03Z | implementacion | agente:acc1dc5cd41d9a2e0 | 214 | 731468 | 20638950 | 72314 | 14 | 21442946 | - | - |
