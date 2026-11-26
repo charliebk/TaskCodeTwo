@@ -10,7 +10,7 @@
 //! `GIT_AUTHOR_*`/`GIT_COMMITTER_*`. Ni el registro del puerto `Git` ni los
 //! argumentos de los hijos de git (`git-remote-https`) lo ven.
 //!
-//! Quien llama compone el puerto con [`crate::git::Git::con_entorno_extra`]
+//! Quien llama compone el puerto con [`crate::git::Git::con_entorno`]
 //! o [`crate::git::Git::derivado`]: la capa `git` no depende de
 //! `plataforma`. `review` (F6-2) lo pide al adaptador con
 //! [`super::Plataforma::entorno_push`], que lo arma con [`entorno_push`].
@@ -71,7 +71,7 @@ fn usuario(p: Proveedor) -> &'static str {
 /// con `token` y, si se da, firme como `autor` (`review` solo empuja: sin
 /// autor, los commits siguen con la identidad local). La cabecera es un
 /// lote de una entrada de `GIT_CONFIG_*` numerado desde 0:
-/// [`crate::git::Git::con_entorno_extra`] lo renumera tras las entradas que
+/// [`crate::git::Git::con_entorno`] lo renumera tras las entradas que
 /// ya tengan el puerto y el proceso, sin pisarlas. Pasadas a otro `Command`
 /// a mano, ocupan la entrada 0.
 pub fn entorno_git(

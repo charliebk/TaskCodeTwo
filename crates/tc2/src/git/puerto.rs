@@ -293,24 +293,18 @@ impl Git {
         }
     }
 
-    /// Anade variables de entorno a cada llamada (los tests aislan asi la
-    /// configuracion del usuario sin tocar el entorno del proceso). Igual
-    /// que [`Git::con_entorno_extra`]: acumula, no sustituye, asi que el
-    /// orden de las dos no importa.
+    /// Anade variables de entorno a cada llamada, a las que ya tenga el
+    /// puerto, sin quitarlas (acumula, no sustituye, asi que el orden de
+    /// varias llamadas no importa): los tests aislan asi la configuracion
+    /// del usuario sin tocar el entorno del proceso, y el entorno del agente
+    /// de F6-1 (`plataforma::entorno_git`: cabecera de autenticacion por
+    /// `GIT_CONFIG_*` y autor) nunca pasa por la linea de ordenes ni por el
+    /// registro. Las entradas `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_<n>` y
+    /// `GIT_CONFIG_VALUE_<n>` se acumulan: cada lote se numera a
+    /// continuacion de los anteriores y de las que ya traiga el proceso, sin
+    /// pisar ninguna.
     #[must_use]
-    pub fn con_entorno(self, vars: Vec<(OsString, OsString)>) -> Self {
-        self.con_entorno_extra(vars)
-    }
-
-    /// Anade variables a las que ya tenga el puerto, sin quitarlas: el
-    /// entorno del agente de F6-1 (`plataforma::entorno_git`: cabecera de
-    /// autenticacion por `GIT_CONFIG_*` y autor), que asi nunca pasa por la
-    /// linea de ordenes ni por el registro. Las entradas `GIT_CONFIG_COUNT`,
-    /// `GIT_CONFIG_KEY_<n>` y `GIT_CONFIG_VALUE_<n>` se acumulan: cada lote
-    /// se numera a continuacion de los anteriores y de las que ya traiga el
-    /// proceso, sin pisar ninguna.
-    #[must_use]
-    pub fn con_entorno_extra(mut self, vars: Vec<(OsString, OsString)>) -> Self {
+    pub fn con_entorno(mut self, vars: Vec<(OsString, OsString)>) -> Self {
         let (resto, config) = separar_config(vars);
         self.entorno_extra.extend(resto);
         self.config.extend(config);
@@ -318,7 +312,7 @@ impl Git {
     }
 
     /// Un puerto nuevo con el binario y el entorno de este mas `vars` (como
-    /// [`Git::con_entorno_extra`]) y el registro vacio: el entorno del agente
+    /// [`Git::con_entorno`]) y el registro vacio: el entorno del agente
     /// para una sola peticion (el `push` de `review`, F6-2) sin tocar el
     /// puerto con el que corre la transaccion.
     #[must_use]
@@ -329,7 +323,7 @@ impl Git {
             config: self.config.clone(),
             registro: RefCell::new(Vec::new()),
         }
-        .con_entorno_extra(vars)
+        .con_entorno(vars)
     }
 
     /// Copia del registro: una linea `git <subcomando> <args>` por llamada
@@ -767,7 +761,7 @@ mod tests {
     #[test]
     fn las_entradas_de_config_se_acumulan_y_se_numeran_tras_las_previas() {
         let g = Git::nuevo()
-            .con_entorno_extra(vec![
+            .con_entorno(vec![
                 par("GIT_CONFIG_COUNT", "1"),
                 par("GIT_CONFIG_KEY_0", "a.b"),
                 par("GIT_CONFIG_VALUE_0", "1"),
