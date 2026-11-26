@@ -168,14 +168,10 @@ mod tests {
 
     #[test]
     fn dir_propio_crea_la_carpeta() -> io::Result<()> {
-        let comun = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("huella-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&comun);
+        let comun = crate::git::prueba::carpeta("huella")?;
         let d = dir_propio(&comun)?;
         assert_eq!(d, comun.join("taskcodetwo"));
         assert!(d.is_dir());
-        let _ = std::fs::remove_dir_all(&comun);
         Ok(())
     }
 }

@@ -75,27 +75,18 @@ fn renombrar(tmp: &Path, destino: &Path, esperas: &[Duration]) -> io::Result<()>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
-
-    fn carpeta(nombre: &str) -> PathBuf {
-        let d = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("escritura-{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        d
-    }
+    use crate::git::prueba::carpeta;
 
     /// Crea la carpeta, sustituye el contenido y no deja temporales sueltos.
     #[test]
     fn de_una_vez_y_sin_temporales() -> io::Result<()> {
-        let d = carpeta("escribir");
+        let d = carpeta("escritura-escribir")?;
         let ruta = d.join("sub").join("f.json");
         atomica(&ruta, b"uno")?;
         atomica(&ruta, b"dos")?;
         assert_eq!(std::fs::read(&ruta)?, b"dos");
         let n = std::fs::read_dir(d.join("sub"))?.count();
         assert_eq!(n, 1);
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 
@@ -107,7 +98,7 @@ mod tests {
     fn reintenta_con_un_lector_abierto() -> io::Result<()> {
         use std::os::windows::fs::OpenOptionsExt;
         const FILE_SHARE_READ: u32 = 1;
-        let d = carpeta("lector");
+        let d = carpeta("escritura-lector")?;
         let ruta = d.join("f.json");
         atomica(&ruta, b"viejo")?;
         let abrir = || {
@@ -128,7 +119,6 @@ mod tests {
         atomica(&ruta, b"nuevo")?;
         let _ = hilo.join();
         assert_eq!(std::fs::read(&ruta)?, b"nuevo");
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 
@@ -136,7 +126,7 @@ mod tests {
     /// da el error, deja la carpeta como estaba y no deja el temporal.
     #[test]
     fn rename_que_falla_borra_el_temporal() -> io::Result<()> {
-        let d = carpeta("rename");
+        let d = carpeta("escritura-rename")?;
         let ruta = d.join("destino");
         std::fs::create_dir_all(&ruta)?;
         std::fs::write(ruta.join("dentro"), b"x")?;
@@ -147,7 +137,6 @@ mod tests {
             .filter_map(|e| e.ok().map(|e| e.file_name()))
             .collect();
         assert_eq!(nombres, vec![std::ffi::OsString::from("destino")]);
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 
@@ -157,8 +146,7 @@ mod tests {
     #[test]
     fn sigue_el_enlace_y_conserva_los_permisos() -> io::Result<()> {
         use std::os::unix::fs::PermissionsExt;
-        let d = carpeta("enlace");
-        std::fs::create_dir_all(&d)?;
+        let d = carpeta("escritura-enlace")?;
         let real = d.join("real");
         std::fs::write(&real, b"viejo")?;
         std::fs::set_permissions(&real, std::fs::Permissions::from_mode(0o600))?;
@@ -169,7 +157,6 @@ mod tests {
         assert_eq!(std::fs::read(&real)?, b"nuevo");
         let modo = std::fs::metadata(&real)?.permissions().mode() & 0o777;
         assert_eq!(modo, 0o600);
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 }

@@ -1,10 +1,16 @@
 //! Soporte comun de los tests unitarios de las operaciones sobre la rama de
 //! estado (A8-18): el doble [`EnMemoria`] y los ayudantes para montarlo y
-//! leer lo que devuelve una operacion.
+//! leer lo que devuelve una operacion, y el catalogo vacio de los escenarios
+//! con git real (4D-30).
 
 use std::collections::BTreeMap;
 
-use super::{Cambio, Estado, Fallo};
+use super::{Cambio, Estado, Fallo, Operacion};
+
+/// Catalogo de anotaciones que no reconoce ninguna.
+pub(crate) fn sin_catalogo(_: &str) -> Option<Box<dyn Operacion>> {
+    None
+}
 
 /// Estado en memoria: ruta -> contenido.
 pub(crate) struct EnMemoria(pub(crate) BTreeMap<String, String>);

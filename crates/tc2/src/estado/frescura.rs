@@ -373,18 +373,11 @@ impl Frescura {
 mod tests {
     use super::*;
     use crate::contrato::Resultado;
+    use crate::git::prueba::carpeta;
     use crate::i18n::Idioma;
 
     /// 2026-11-17T16:04:12Z.
     const T: u64 = 1_794_931_452;
-
-    fn carpeta(nombre: &str) -> PathBuf {
-        let d = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("frescura-{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        d
-    }
 
     /// 4D-10 (TASK-154): un solo reparto de la `Traida` para las escrituras.
     #[test]
@@ -436,7 +429,7 @@ mod tests {
 
     #[test]
     fn marca_ida_y_vuelta() -> std::io::Result<()> {
-        let comun = carpeta("ida");
+        let comun = carpeta("frescura-ida")?;
         let m = Marca::en(&comun);
         assert_eq!(m.ruta(), comun.join("taskcodetwo").join("sincronizacion"));
         assert_eq!(m.leer(), None, "sin fichero es nunca");
@@ -450,13 +443,12 @@ mod tests {
             .map(|e| e.file_name())
             .collect();
         assert_eq!(sueltos.len(), 1, "{sueltos:?}");
-        let _ = std::fs::remove_dir_all(&comun);
         Ok(())
     }
 
     #[test]
     fn marca_corrupta_o_enorme_es_nunca() -> std::io::Result<()> {
-        let comun = carpeta("corrupta");
+        let comun = carpeta("frescura-corrupta")?;
         let m = Marca::en(&comun);
         std::fs::create_dir_all(comun.join("taskcodetwo"))?;
         for malo in [
@@ -473,7 +465,6 @@ mod tests {
         }
         std::fs::write(m.ruta(), "1794931452")?;
         assert_eq!(m.leer(), Some(T), "sin salto final tambien vale");
-        let _ = std::fs::remove_dir_all(&comun);
         Ok(())
     }
 
@@ -481,7 +472,7 @@ mod tests {
     /// es «nunca», tambien sin red: nunca mas fresca de lo real.
     #[test]
     fn marca_del_futuro_es_nunca() -> std::io::Result<()> {
-        let comun = carpeta("futuro");
+        let comun = carpeta("frescura-futuro")?;
         let m = Marca::en(&comun);
         m.registrar(T + 1)?;
         assert_eq!(m.leer_en(T), None, "un segundo despues de ahora");
@@ -494,7 +485,6 @@ mod tests {
             sincronizado: m.leer(),
         };
         assert_eq!(f.texto(), "nunca");
-        let _ = std::fs::remove_dir_all(&comun);
         Ok(())
     }
 

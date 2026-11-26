@@ -301,20 +301,11 @@ fn denegada(f: FalloRemoto, detalle: &str) -> Informe {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::git::prueba::{R, aislar, sh};
+    use crate::git::prueba::{Carpeta, R, aislar, carpeta, sh};
     use std::process::{Command, Stdio};
 
     fn utf8(p: &Path) -> R<&str> {
         Ok(p.to_str().ok_or("ruta no UTF-8")?)
-    }
-
-    /// Carpeta temporal propia de cada test (se borra al empezar y al acabar).
-    fn carpeta(nombre: &str) -> PathBuf {
-        let d = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("montaje-{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        d
     }
 
     /// Commit en el bare con un fichero `f` de contenido `texto` y los padres
@@ -351,8 +342,8 @@ mod tests {
     /// Un bare con `main` y la rama de estado, y un clon que solo tiene
     /// `refs/remotes/origin/taskcodetwo/tareas` (sin rama local). Devuelve
     /// (raiz, bare, clon, commit de la rama de estado).
-    fn escenario(nombre: &str) -> R<(PathBuf, PathBuf, PathBuf, String)> {
-        let raiz = carpeta(nombre);
+    fn escenario(nombre: &str) -> R<(Carpeta, PathBuf, PathBuf, String)> {
+        let raiz = carpeta(&format!("montaje-{nombre}"))?;
         let bare = raiz.join("remoto.git");
         let clon = raiz.join("clon");
         std::fs::create_dir_all(&bare)?;
@@ -446,7 +437,6 @@ mod tests {
             sh(&raiz, &bare, &["rev-parse", &format!("refs/heads/{RAMA}")])?,
             huerfano
         );
-        let _ = std::fs::remove_dir_all(&raiz);
         Ok(())
     }
 
@@ -478,7 +468,6 @@ mod tests {
             sh(&raiz, &bare, &["rev-parse", &format!("refs/heads/{RAMA}")])?,
             siguiente
         );
-        let _ = std::fs::remove_dir_all(&raiz);
         Ok(())
     }
 }

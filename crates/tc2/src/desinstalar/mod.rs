@@ -603,15 +603,11 @@ mod tests {
     /// en espanol en `{error}`).
     #[test]
     fn cambio_desde_el_plan_en_ingles() -> std::io::Result<()> {
-        let dir = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("desinstalar-reescribir-{}", std::process::id()));
-        std::fs::create_dir_all(&dir)?;
+        let dir = crate::git::prueba::carpeta("desinstalar-reescribir")?;
         let ruta = dir.join(".profile");
         std::fs::write(&ruta, "cambiado por la persona\n")?;
         let r = reescribir(&ruta, b"original\n", b"");
         let ahora = std::fs::read_to_string(&ruta);
-        let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(ahora?, "cambiado por la persona\n");
         let e = r.err().map(|m| {
             Mensaje::nuevo(&txt::FALLO_AL_APLICAR)

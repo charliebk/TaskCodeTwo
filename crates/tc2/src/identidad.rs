@@ -605,6 +605,7 @@ pub fn resolver(e: Entorno<'_>) -> Paso<Quien> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::git::prueba::{R, carpeta};
     use crate::plataforma::prueba::{Doble, Parcial};
     use std::cell::Cell;
 
@@ -634,21 +635,13 @@ mod tests {
         }
     }
 
-    fn carpeta(nombre: &str) -> PathBuf {
-        let d = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("identidad-{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        d
-    }
-
     const AHORA: u64 = 1_800_000_000;
 
     /// C2 de TASK-116: la cache se escribe en `<comun>/taskcodetwo/` y no
     /// deja nada suelto en la carpeta comun.
     #[test]
-    fn la_cache_vive_en_la_carpeta_propia() {
-        let d = carpeta("huella");
+    fn la_cache_vive_en_la_carpeta_propia() -> std::io::Result<()> {
+        let d = carpeta("identidad-huella")?;
         let cache = Cache::en(&d);
         assert_eq!(cache.ruta(), d.join("taskcodetwo").join("identidad.yml"));
         let ana = Cuenta {
@@ -665,14 +658,14 @@ mod tests {
             .map(|e| e.file_name())
             .collect();
         assert_eq!(sueltos, ["taskcodetwo"]);
-        let _ = std::fs::remove_dir_all(&d);
+        Ok(())
     }
 
     /// C6: una cuenta `Bot` (o `web-flow`, o fuera de la lista) nunca acaba
     /// en `asignado_a`: error tipado. Sin terminal, `Quien` es `Agente` y la
     /// transicion lleva `decidido_por: agente`; con terminal, `persona`.
     #[test]
-    fn bot_nunca_asignado_y_sin_tty_es_agente() {
+    fn bot_nunca_asignado_y_sin_tty_es_agente() -> std::io::Result<()> {
         let personas = Personas::nuevas([7, 8]);
         let u = |login: &str, id, tipo: &str| Usuario {
             login: login.to_owned(),
@@ -697,7 +690,8 @@ mod tests {
             Err(NoAsignable::LoginNoValido)
         );
         let bot = Falsa::de("ci[bot]", 7, "Bot");
-        let cache = Cache::en(&carpeta("bot"));
+        let d = carpeta("identidad-bot")?;
+        let cache = Cache::en(&d);
         let r = quien_ejecuta(&bot, gh, &personas, &cache, true, AHORA);
         assert_eq!(
             r.err().map(|i| i.linea()).as_deref(),
@@ -728,18 +722,19 @@ mod tests {
         assert_eq!(q.as_ref().map(Quien::decidido_por), Ok("agente"));
         assert_eq!(q.map(|q| q.cuenta().clone()), Ok(cuenta));
         assert_eq!(ana.0.llamadas.get(), antes, "sin terminal no hay llamadas");
-        let _ = std::fs::remove_dir_all(carpeta("bot"));
+        Ok(())
     }
 
     /// C7 (biblioteca): cache que falta, caducada, del futuro, de otra
     /// plataforma o de alguien que ya no esta en la lista: rechazada pidiendo
     /// `tc2 identidad`. El login sale de la lista si esta (renombrado).
     #[test]
-    fn cache_vigencia_y_rechazos() -> Result<(), Informe> {
-        let d = carpeta("cache");
+    fn cache_vigencia_y_rechazos() -> R<()> {
+        let d = carpeta("identidad-cache")?;
         let cache = Cache::en(&d);
         let gh = Proveedor::GitHub;
-        let personas = Personas::leer("personas:\n  - {id: 7, login: \"ana-nueva\"}\n")?;
+        let personas = Personas::leer("personas:\n  - {id: 7, login: \"ana-nueva\"}\n")
+            .map_err(|i| i.linea())?;
         let p = Falsa::de("x", 1, "User");
         let linea = |ahora| {
             quien_ejecuta(&p, gh, &personas, &cache, false, ahora)
@@ -779,7 +774,6 @@ mod tests {
         assert!(std::fs::write(cache.ruta(), "---\nid: x\n").is_ok());
         assert!(cache.leer().is_none());
         assert!(linea(AHORA).ends_with("cache=falta"));
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 
@@ -811,8 +805,8 @@ mod tests {
     /// La cache se lee con tope (64 KiB): mayor, cuenta como ausente. Un
     /// login de mas de 255 caracteres no vale ni en la API ni en la cache.
     #[test]
-    fn cache_con_tope_y_login_con_longitud_maxima() {
-        let d = carpeta("tope");
+    fn cache_con_tope_y_login_con_longitud_maxima() -> std::io::Result<()> {
+        let d = carpeta("identidad-tope")?;
         let cache = Cache::en(&d);
         let cuenta = |login: &str| Cuenta {
             proveedor: Proveedor::GitHub,
@@ -850,7 +844,7 @@ mod tests {
         assert!(cache.leer().is_some());
         assert_eq!(cache.guardar(&cuenta(&largo), AHORA), Ok(()));
         assert!(cache.leer().is_none(), "login de mas en la cache: ausente");
-        let _ = std::fs::remove_dir_all(&d);
+        Ok(())
     }
 
     #[test]

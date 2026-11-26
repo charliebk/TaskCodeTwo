@@ -149,17 +149,13 @@ mod tests {
     /// el mismo fichero en UTF-8, se lee.
     #[test]
     fn no_utf8_se_rechaza() -> std::io::Result<()> {
-        let dir = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("lectura-{}", std::process::id()));
-        std::fs::create_dir_all(&dir)?;
+        let dir = crate::git::prueba::carpeta("lectura")?;
         let malo = dir.join("binario.md");
         std::fs::write(&malo, [b'a', 0xff, 0xfe, b'b'])?;
         let r = fichero(&malo, MAX_BYTES).map_err(|n| n.motivo);
         let bueno = dir.join("texto.md");
         std::fs::write(&bueno, "a\u{f1}b")?;
         let b = fichero(&bueno, MAX_BYTES).map_err(|n| n.motivo);
-        let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(r, Err(Motivo::NoUtf8));
         assert_eq!(b, Ok("a\u{f1}b".to_owned()));
         Ok(())
@@ -180,17 +176,13 @@ mod tests {
     /// `texto_con_tope_lossy` (IMP-1), el texto con `U+FFFD` y el mismo tope.
     #[test]
     fn texto_con_tope_es_utf8_estricto() -> io::Result<()> {
-        let dir = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("lectura-tope-{}", std::process::id()));
-        std::fs::create_dir_all(&dir)?;
+        let dir = crate::git::prueba::carpeta("lectura-tope")?;
         let malo = dir.join("binario");
         std::fs::write(&malo, [b'a', 0xff])?;
         let texto = texto_con_tope(&malo, 16).map_err(|e| e.kind());
         let bytes = con_tope(&malo, 16)?;
         let lossy = texto_con_tope_lossy(&malo, 16)?;
         let grande = texto_con_tope_lossy(&malo, 1)?;
-        let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(texto, Err(io::ErrorKind::InvalidData));
         assert_eq!(bytes, Some(vec![b'a', 0xff]));
         assert_eq!(lossy, Some("a\u{fffd}".to_owned()));

@@ -473,21 +473,8 @@ pub(crate) fn o_guion(s: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::Operacion;
+    use crate::estado::prueba::sin_catalogo;
     use crate::i18n::Idioma;
-
-    /// Carpeta temporal propia del test: se borra al acabar.
-    struct Carpeta(std::path::PathBuf);
-
-    impl Drop for Carpeta {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
-    }
-
-    fn sin_catalogo(_: &str) -> Option<Box<dyn Operacion>> {
-        None
-    }
 
     /// Criterio 1 de TASK-037 (unitario): con el agente o sin identidad,
     /// `approve rechazada motivo=identidad rol=persona` y ni una llamada a
@@ -609,12 +596,7 @@ mod tests {
     /// una ruta con un salto de linea queda en una sola linea.
     #[test]
     fn fichero_vacio_no_utf8_grande_y_ruta_saneada() -> Result<(), std::io::Error> {
-        let raiz = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("plan-fichero-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&raiz);
-        std::fs::create_dir_all(&raiz)?;
-        let _borrar = Carpeta(raiz.clone());
+        let raiz = crate::git::prueba::carpeta("plan-fichero")?;
         let tope = crate::lectura::MAX_BYTES;
         for (nombre, bytes, motivo) in [
             ("vacio.md", b" \n\t\n".to_vec(), Some("vacio")),

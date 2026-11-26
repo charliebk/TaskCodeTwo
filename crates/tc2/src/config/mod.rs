@@ -629,10 +629,7 @@ mod tests {
     /// fichero, `sin-config`.
     #[test]
     fn del_arbol_distingue_no_existe_de_no_se_lee() -> std::io::Result<()> {
-        let raiz = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("config-del-arbol-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&raiz);
+        let raiz = crate::git::prueba::carpeta("config-del-arbol")?;
         std::fs::create_dir_all(raiz.join(".taskcode"))?;
         let sin = del_arbol(&raiz).err();
         let mut utf16 = vec![0xFF, 0xFE];
@@ -643,7 +640,6 @@ mod tests {
         );
         std::fs::write(raiz.join(RUTA), utf16)?;
         let ilegible = del_arbol(&raiz).err();
-        let _ = std::fs::remove_dir_all(&raiz);
         assert_eq!(
             sin.as_ref().map(|i| (i.resultado, i.valor("motivo"))),
             Some((Resultado::Rechazada, Some("sin-config")))

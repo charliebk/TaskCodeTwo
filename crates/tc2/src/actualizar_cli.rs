@@ -953,10 +953,8 @@ mod tests {
     /// Vuelta atras (plan, plan de pruebas): si falla el segundo renombrado,
     /// el original vuelve a su sitio intacto y no queda `.old`.
     #[test]
-    fn fallo_en_el_segundo_renombrado_deja_el_original() {
-        let dir = std::env::temp_dir().join(format!("tc2-sustituir-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        assert!(std::fs::create_dir_all(&dir).is_ok());
+    fn fallo_en_el_segundo_renombrado_deja_el_original() -> std::io::Result<()> {
+        let dir = crate::git::prueba::carpeta("sustituir")?;
         let viejo = dir.join("tc2.exe");
         let nuevo = dir.join(".tc2-9.9.9-1.descarga");
         assert!(std::fs::write(&viejo, b"viejo").is_ok());
@@ -983,7 +981,7 @@ mod tests {
         );
         limpiar_old(&viejo);
         assert!(!ruta_old(&viejo).exists());
-        let _ = std::fs::remove_dir_all(&dir);
+        Ok(())
     }
 
     #[test]
