@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-153-regla-4d-sha-y-primera-linea-de-stderr
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 14803480
 tokens_revision: null
 creado: 2026-11-26
 actualizado: 2026-11-26
@@ -76,3 +76,11 @@ Comprobacion final con `git grep` (`is_ascii_hexdigit`, `'a'..='f'`, `b'a'..=b'f
 | 2026-11-26T04:42:08Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-26T04:42:27Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T04:42:30Z | start | automatico | persona | 0.19.0 |
+| 2026-11-26T06:06:16Z | review | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-26T06:06:16Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 30 | 17159 | 5884536 | 7735 | 1 | 5909460 | - | - |
+| 2026-11-26T06:06:16Z | implementacion | agente:aa9572e91c53e9c46 | 144 | 460433 | 8401222 | 32221 | 16 | 8894020 | - | - |
