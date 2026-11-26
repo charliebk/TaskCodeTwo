@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-157-regla-4d-adaptadores-de-plataforma
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -34,3 +34,9 @@ entrada neutral de estado_puertas y leer_plan en operaciones, tests en rojo para
 - [ ] 4D-26 (Duplicacion MENOR, crates/tc2/src/plataforma/github.rs:33) corregido y comprobado contra el informe: LEER_PERMISOS_CI, FIRMA_COMMIT, IDENTIDAD y LEER_PLAN repetidas en crates/tc2/src/plataforma/gitlab.rs:33-36, más literales en conexion.rs:283 y mod.rs:504; operaciones.rs:18-28 ya centraliza otras cuatro
 - [ ] 4D-27 (Diluvio MENOR, crates/tc2/src/plataforma/puertas.rs:120) corregido y comprobado contra el informe: pub fn mergeado y pub fn pr_cerrado ya no tienen llamadores
 - [ ] 4D-28 (Diluvio MENOR, crates/tc2/src/plataforma/gitlab.rs:681) corregido y comprobado contra el informe: Caso A1-12, abierto (frente a solo_nivel en gitlab.rs:104-108)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-26T19:02:28Z | plan | automatico | persona | 0.19.0 |

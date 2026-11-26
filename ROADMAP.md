@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-039 (en diseño)
-- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-157, TASK-158, TASK-159, TASK-160, TASK-161, TASK-162, TASK-163, TASK-164, TASK-165, TASK-166, TASK-167, TASK-168, TASK-169
+- **En marcha:** TASK-039 (en diseño), TASK-157 (en diseño)
+- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-158, TASK-159, TASK-160, TASK-161, TASK-162, TASK-163, TASK-164, TASK-165, TASK-166, TASK-167, TASK-168, TASK-169
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -266,7 +266,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-154 | Regla 4D: Capa de ordenes de git y estado | — | — | ✅ terminada |
 | — | TASK-155 | Regla 4D: Preambulo de ordenes con dueno | — | — | ✅ terminada |
 | — | TASK-156 | Regla 4D: Alta, importar y regeneracion del ROADMAP | — | — | ✅ terminada |
-| 48 | TASK-157 | Regla 4D: Adaptadores de plataforma | — | — | lista para empezar |
+| 48 | TASK-157 | Regla 4D: Adaptadores de plataforma | — | — | ▶ en diseño |
 | 49 | TASK-158 | Regla 4D: Soporte de tests unitarios | — | — | lista para empezar |
 | 50 | TASK-159 | Regla 4D: tests/comun, entornos y git | — | — | lista para empezar |
 | 51 | TASK-160 | Regla 4D: tests/comun, lanzadores y fotos | — | — | lista para empezar |
