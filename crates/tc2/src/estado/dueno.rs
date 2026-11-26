@@ -44,7 +44,8 @@ pub fn tarea_propia(
 pub struct AnotacionConDueno<'a> {
     /// Nombre de la operacion (`start`, `review`, `descartar`...).
     pub orden: &'a str,
-    /// La tarea (en `approve-hito`, el numero del hito).
+    /// La tarea (en `approve-hito`, el numero del hito; [`Self::leer`] lo
+    /// lee igual).
     pub id: &'a str,
     /// Quien la lanza.
     pub asignado: Asignado,
@@ -69,15 +70,22 @@ impl<'a> AnotacionConDueno<'a> {
         s
     }
 
-    /// La anotacion de `a`, si tiene la forma: un ID de tarea, una cuenta
-    /// numerica y un login que valen ([`Asignado::persona`]). `None` si no.
+    /// La anotacion de `a`, si tiene la forma: un ID de tarea (en
+    /// `approve-hito`, el numero del hito tal como lo escribe
+    /// [`crate::plan::AprobarHito`]), una cuenta numerica y un login que
+    /// valen ([`Asignado::persona`]). `None` si no.
     pub fn leer(a: &'a str) -> Option<Self> {
         let mut partes = a.splitn(5, '|');
         let orden = partes.next()?;
         let id = partes.next()?;
         let cuenta: u64 = partes.next()?.parse().ok()?;
         let asignado = Asignado::persona(cuenta, partes.next()?)?;
-        crate::git::es_id(id).then_some(Self {
+        let id_vale = if orden == crate::plan::aprobar::NOMBRE_HITO {
+            id.parse::<u32>().is_ok_and(|n| n.to_string() == id)
+        } else {
+            crate::git::es_id(id)
+        };
+        id_vale.then_some(Self {
             orden,
             id,
             asignado,
@@ -225,6 +233,31 @@ mod tests {
             con_dueno(error, ana()).linea(),
             "plan error motivo=de-otra-persona"
         );
+    }
+
+    /// TASK-151 (4D-03): en `approve-hito` el id es el numero del hito y se
+    /// lee; en las demas ordenes un numero no es un ID de tarea.
+    #[test]
+    fn anotacion_de_approve_hito_ida_y_vuelta() {
+        let ana = Asignado::persona(7, "ana").unwrap_or_else(|| unreachable!());
+        let a = AnotacionConDueno {
+            orden: "approve-hito",
+            id: "4",
+            asignado: ana,
+            resto: None,
+        };
+        assert_eq!(a.escribir(), "approve-hito|4|7|ana");
+        assert_eq!(AnotacionConDueno::leer("approve-hito|4|7|ana"), Some(a));
+        for mala in [
+            "start|4|7|ana",
+            "approve|4|7|ana",
+            "approve-hito|TASK-004|7|ana",
+            "approve-hito|04|7|ana",
+            "approve-hito|+4|7|ana",
+            "approve-hito||7|ana",
+        ] {
+            assert_eq!(AnotacionConDueno::leer(mala), None, "{mala}");
+        }
     }
 
     /// TASK-151 (4D-02): el arreglo de `formato-1` se decide en un solo
