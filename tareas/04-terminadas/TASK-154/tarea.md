@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-154-regla-4d-capa-de-ordenes-de-git-y-estado
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 263817
 tokens_implementacion: 25000270
-tokens_revision: 5968362
+tokens_revision: 12450513
 creado: 2026-11-26
 actualizado: 2026-11-26
 dependencias: []
@@ -91,6 +91,7 @@ Comprobacion final con `git grep` (`clone_into(&mut i.comando`, `renombrar(`, `c
 | 2026-11-26T07:44:38Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T09:03:05Z | review | automatico | persona | 0.19.0 |
 | 2026-11-26T09:58:50Z | review | automatico | persona | 0.19.0 |
+| 2026-11-26T11:32:20Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -100,3 +101,11 @@ Comprobacion final con `git grep` (`clone_into(&mut i.comando`, `renombrar(`, `c
 | 2026-11-26T09:03:05Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 32 | 17924 | 6906833 | 8175 | 0 | 6932964 | - | - |
 | 2026-11-26T09:03:05Z | implementacion | agente:a7cc85f437e8203c6 | 212 | 731679 | 17274420 | 60995 | 56 | 18067306 | - | - |
 | 2026-11-26T09:56:43Z | revision | agente:ab2f998d4c18f6160 | 74 | 183739 | 5762687 | 21862 | 6 | 5968362 | 1 | rust-wasm-reviewer |
+| 2026-11-26T10:50:12Z | revision | agente:a81d72c0e578c4298 | 104 | 151690 | 6304474 | 25883 | 14 | 6482151 | 2 | rust-wasm-reviewer |
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 228 min
+- Paso de la hora: 228 min reales frente a 60 estimados
+- Cierre (finish): 2525 s, de 2026-11-26T10:50:15Z a 2026-11-26T11:32:20Z
