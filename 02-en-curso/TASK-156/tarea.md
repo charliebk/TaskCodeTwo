@@ -68,6 +68,7 @@ Comprobacion final con `git grep` en `crates/`:
   - 4D-18: `ocupados_de` sin `pendiente=no` → rojo `tests/alta.rs::ocupados_de_sin_red_da_pendiente_no_con_la_orden`
   - 4D-20: `de_base_o_suelo_con_aviso` sin anadir el aviso → rojo `tests/config.rs::de_base_o_suelo_con_aviso_sin_base_da_el_suelo_y_el_aviso`
   - 4D-21: `leer_con_tope` devolviendo texto vacio → rojo `tests/seleccion.rs::diez_tareas_de_taskcodetwo` (test existente; confirma la cobertura sin test nuevo)
+- rust-wasm-reviewer — cb2163f
 
 ## Transiciones
 
