@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-158-regla-4d-soporte-de-tests-unitarios
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 26530926
 tokens_revision: null
 creado: 2026-11-26
 actualizado: 2026-11-26
@@ -144,3 +144,11 @@ Verificacion:
 | 2026-11-26T21:37:41Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-26T21:38:04Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-26T21:38:07Z | start | automatico | persona | 0.19.0 |
+| 2026-11-26T22:52:00Z | review | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-26T22:52:00Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 24 | 11415 | 7270119 | 6567 | 0 | 7288125 | - | - |
+| 2026-11-26T22:52:00Z | implementacion | agente:a56371676ba28ddb4 | 212 | 795925 | 18369056 | 77608 | 54 | 19242801 | - | - |
