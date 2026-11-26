@@ -18,8 +18,8 @@ use super::errores;
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
     self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, LEER_PERMISOS_CI, LEER_PLAN,
-    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_estado, entrada_merge, head_cambiado,
-    merge_fallido, segun_estado, sin_revisor,
+    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_estado, entrada_merge, merge_fallido,
+    mismo_head, segun_estado, sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Objetivo, Origenes, Puerta};
 use super::{
@@ -759,12 +759,8 @@ impl Plataforma for GitLab {
         ) {
             return i;
         }
-        if !m
-            .sha
-            .as_deref()
-            .is_some_and(|s| s.eq_ignore_ascii_case(sha))
-        {
-            return head_cambiado(pr);
+        if let Err(i) = mismo_head(pr, m.sha.as_deref(), sha) {
+            return i;
         }
         let datos = serde_json::json!({
             "sha": sha, "squash": false, "should_remove_source_branch": false,

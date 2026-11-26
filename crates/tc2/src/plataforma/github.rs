@@ -17,8 +17,8 @@ use super::errores::{self, es_aviso_de_plan};
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
     self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, LEER_PERMISOS_CI, LEER_PLAN,
-    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_estado, entrada_merge, head_cambiado,
-    merge_fallido, segun_estado, sin_revisor,
+    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_estado, entrada_merge, merge_fallido,
+    mismo_head, segun_estado, sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Origenes, Puerta};
 use super::{
@@ -655,8 +655,8 @@ impl Plataforma for GitHub {
         if let Err(i) = segun_estado(MERGE_PR, pr, p.merged, p.state == "open", &t::PR_CERRADO) {
             return i;
         }
-        if !p.head.sha.eq_ignore_ascii_case(sha) {
-            return head_cambiado(pr);
+        if let Err(i) = mismo_head(pr, Some(&p.head.sha), sha) {
+            return i;
         }
         let datos = serde_json::json!({ "merge_method": "merge", "sha": sha }).to_string();
         let r = match self.con.pedir(

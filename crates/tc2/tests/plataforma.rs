@@ -670,6 +670,12 @@ fn protecciones_y_bordes() {
         gh.merge_pr(12, "abc").linea(),
         "merge-pr uso motivo=sha-invalido"
     );
+    // MEN-2 de TASK-153: el sha en mayusculas tampoco vale (regla unica de
+    // es_sha), antes de leer el head.
+    assert_eq!(
+        gh.merge_pr(12, &SHA.to_ascii_uppercase()).linea(),
+        "merge-pr uso motivo=sha-invalido"
+    );
     assert_eq!(mock.recibidas().len(), antes);
     // 4D-24: la entrada de abrir-pr y la rama de leer-puertas, uso sin llamar.
     for (rama, base, titulo, motivo) in [

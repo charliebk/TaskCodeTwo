@@ -137,12 +137,17 @@ pub(crate) fn entrada_estado(rol: Rol, exigir_persona: impl FnOnce() -> Paso<()>
     Ok(())
 }
 
-/// `merge-pr` rechazado porque el head no es el evaluado.
-pub(crate) fn head_cambiado(pr: u64) -> Informe {
-    Informe::nuevo(MERGE_PR, Resultado::Rechazada)
+/// El head `leido` del PR tiene que ser el `sha` evaluado (los dos ya en
+/// minusculas: `es_sha` no admite otra forma); si no, `merge-pr` se rechaza
+/// con `head-cambiado`.
+pub(crate) fn mismo_head(pr: u64, leido: Option<&str>, sha: &str) -> Paso<()> {
+    if leido == Some(sha) {
+        return Ok(());
+    }
+    Err(Informe::nuevo(MERGE_PR, Resultado::Rechazada)
         .con("pr", pr.to_string())
         .con("motivo", "head-cambiado")
-        .diagnostico(Mensaje::nuevo(&t::HEAD_CAMBIADO).con("cita", ""))
+        .diagnostico(Mensaje::nuevo(&t::HEAD_CAMBIADO).con("cita", "")))
 }
 
 /// El estado del PR leido antes de evaluarlo (`estado-puertas`) o
