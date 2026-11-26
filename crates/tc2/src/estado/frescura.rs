@@ -395,11 +395,12 @@ mod tests {
             primera: "fatal: x".to_owned(),
         };
         let motivo = |t: Traida| {
-            let i = t.repartir("op").unwrap_err();
-            let m = i.valor("motivo").map(str::to_owned);
-            (i.comando, i.resultado, m)
+            t.repartir("op").err().map(|i| {
+                let m = i.valor("motivo").map(str::to_owned);
+                (i.comando, i.resultado, m)
+            })
         };
-        let error = |m: &str| ("op".to_owned(), Resultado::Error, Some(m.to_owned()));
+        let error = |m: &str| Some(("op".to_owned(), Resultado::Error, Some(m.to_owned())));
         assert_eq!(Traida::Hecha.repartir("op"), Ok(Repartida::Hecha));
         assert_eq!(Traida::SinRama.repartir("op"), Ok(Repartida::SinRama));
         let detalle = "d".to_owned();

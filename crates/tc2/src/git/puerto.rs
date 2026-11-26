@@ -755,7 +755,7 @@ mod tests {
     /// codigo, stdout y stderr lossy en su campo, `-1` si lo mato una senal
     /// (solo observable en Unix) y `Lanzar` si no llego a lanzarse.
     #[test]
-    fn salida_convierte_el_output_y_el_fallo_al_lanzar() {
+    fn salida_convierte_el_output_y_el_fallo_al_lanzar() -> Result<(), ErrorGit> {
         #[cfg(unix)]
         use std::os::unix::process::ExitStatusExt;
         #[cfg(windows)]
@@ -770,18 +770,19 @@ mod tests {
         let crudo = 3 << 8;
         #[cfg(windows)]
         let crudo = 3;
-        let s = salida(Ok(output(std::process::ExitStatus::from_raw(crudo)))).unwrap();
+        let s = salida(Ok(output(std::process::ExitStatus::from_raw(crudo))))?;
         assert_eq!(s.codigo, 3);
         assert_eq!(s.stdout, "sha\u{fffd}");
         assert_eq!(s.stderr, "fatal");
         #[cfg(unix)]
         {
             // Senal 9: sin codigo de salida.
-            let s = salida(Ok(output(std::process::ExitStatus::from_raw(9)))).unwrap();
+            let s = salida(Ok(output(std::process::ExitStatus::from_raw(9))))?;
             assert_eq!(s.codigo, -1);
         }
-        let e = salida(Err(std::io::Error::other("sin binario"))).unwrap_err();
-        assert_eq!(e, ErrorGit::Lanzar("sin binario".into()));
+        let e = salida(Err(std::io::Error::other("sin binario"))).err();
+        assert_eq!(e, Some(ErrorGit::Lanzar("sin binario".into())));
+        Ok(())
     }
 
     /// MEN-4 / MENOR-5 de la ronda 1 de TASK-047: los lotes de
