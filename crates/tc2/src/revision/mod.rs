@@ -205,10 +205,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let sondeo = Revisar::nueva(id, &quien, ahora);
     if let Err(f) = sondeo.aplicar(&vista) {
         let i = f.informe(NOMBRE);
-        return Err(match sondeo.dueno.login() {
-            Some(l) if i.resultado == Resultado::Rechazada => i.con("asignado", l),
-            _ => i,
-        });
+        return Err(estado::con_dueno(i, sondeo.dueno.login()));
     }
     let (t, cuerpo) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
     // 3. La rama, contra `develop` (D3) y con su worktree.
@@ -256,9 +253,9 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     // ronda anterior): despues del push el PR apunta al commit nuevo y ese
     // check ya no se lee por el PR.
     let p = (e.conectar)()?;
-    let personas = crate::roadmap::personas(g, dir);
-    let generar = crate::roadmap::generador(&personas);
-    let ctx = estado::Contexto::nuevo(g, dir, e.base.catalogo, Some(&generar));
+    let escribir = |op: &dyn estado::Operacion| {
+        crate::roadmap::transaccion_con_roadmap(g, dir, e.base.catalogo, op)
+    };
     let revisor = config::de_base(g, &principal)
         .ok()
         .and_then(|c| c.plataforma)
@@ -276,7 +273,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
             "ok" | "fallo"
         )
     {
-        previo = guardar_informe(p.as_ref(), &ctx, (id, &quien), abierto.numero, origen)
+        previo = guardar_informe(p.as_ref(), &escribir, (id, &quien), abierto.numero, origen)
             .map_err(|i| con_pr(i, abierto.numero))?;
     }
     let publicado = publicar(
@@ -297,15 +294,14 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         senales: sel.senales.clone(),
         avisos: sel.avisos.clone(),
     });
-    let tr = estado::transaccion(&ctx, &op);
+    let tr = escribir(&op);
     match tr.resultado {
         Resultado::Ok | Resultado::SinCambios => {}
         _ => {
-            let mut tr = tr.con("rama", rama.as_str()).con("pr", pr);
-            if let Some(l) = op.dueno.login() {
-                tr = tr.con("asignado", l);
-            }
-            return Err(tr);
+            return Err(estado::con_dueno(
+                tr.con("rama", rama.as_str()).con("pr", pr),
+                op.dueno.login(),
+            ));
         }
     }
     // 7. `revision-ia`, leido con el agente.
@@ -314,7 +310,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let mut leido_tras_push: Option<Option<Guardado>> = None;
     if let (Some(origen), "ok" | "fallo") = (origen, ria) {
         leido_tras_push = Some(
-            guardar_informe(p.as_ref(), &ctx, (id, &quien), publicado.pr, origen)
+            guardar_informe(p.as_ref(), &escribir, (id, &quien), publicado.pr, origen)
                 .map_err(|i| con_pr(i, publicado.pr))?,
         );
     }
@@ -386,7 +382,7 @@ impl Guardado {
 /// pudo leer (o su titulo no es de tc2); `Err` si la escritura fallo.
 fn guardar_informe(
     p: &dyn Plataforma,
-    ctx: &estado::Contexto<'_>,
+    escribir: &dyn Fn(&dyn estado::Operacion) -> Informe,
     (id, quien): (&str, &crate::identidad::Quien),
     pr: u64,
     origen: u64,
@@ -406,16 +402,11 @@ fn guardar_informe(
         return Ok(None);
     };
     let op = GuardarRevision::nueva(id, quien, &informe);
-    let gr = estado::transaccion(ctx, &op);
+    let gr = escribir(&op);
     let escrito = match gr.resultado {
         Resultado::Ok => true,
         Resultado::SinCambios => false,
-        _ => {
-            return Err(match op.dueno.login() {
-                Some(l) => gr.con("asignado", l),
-                None => gr,
-            });
-        }
+        _ => return Err(estado::con_dueno(gr, op.dueno.login())),
     };
     Ok(Some(Guardado {
         veredicto: informe.veredicto.texto(),

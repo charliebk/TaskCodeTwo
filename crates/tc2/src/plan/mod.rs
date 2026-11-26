@@ -261,7 +261,7 @@ pub fn aprobar_hito_en(e: &Entorno<'_>, hito: u32) -> Informe {
 fn paso_aprobar_hito(e: &Entorno<'_>, hito: u32) -> Result<Informe, Informe> {
     let (op, config) = persona_y_config(e, |q| aprobar::AprobarHito::nueva(hito, q, e.ahora))?;
     let op = op.con_config(&config);
-    let t = e.escribir(&op);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         Resultado::Ok => Ok(t.con_lista("aprobadas", op.aprobadas())),
         Resultado::SinCambios => Ok(t),
@@ -338,7 +338,7 @@ fn persona_y_config<O>(
 fn paso_aprobar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let (op, config) = persona_y_config(e, |q| Aprobar::nueva(id, q, e.ahora))?;
     let op = op.con_config(&config);
-    let t = e.escribir(&op);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(con_seleccion(t, op.roles())),
         _ => Err(con_dueno(t, op.dueno.login())),
@@ -373,7 +373,7 @@ fn paso_pedir_cambios(e: &Entorno<'_>, id: &str, contenido: &str) -> Result<Info
     let quien = (e.quien)()?;
     git::traer(e.git, e.dir, NOMBRE)?;
     let op = PedirCambios::nueva(id, &quien, contenido);
-    let t = e.escribir(&op);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => {
             let n = op.ronda().unwrap_or_default();
@@ -414,7 +414,7 @@ fn paso_plan(e: &Entorno<'_>, id: &str, carril: Option<Carril>) -> Result<Inform
     let f = crate::seleccion::orden::fuentes(e.git, e.dir, claude.as_deref(), &[]);
     let op = Planificar::nueva(id, &quien, carril, &config, e.ahora)
         .con_fuentes(f.inventario, f.catalogo);
-    let t = e.escribir(&op);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(con_resumen(t, op.resumen())),
         _ => Err(con_dueno(t, op.dueno.login())),
@@ -432,7 +432,7 @@ fn paso_guardar(
     let Some(op) = Guardar::nueva(id, &quien, destino, contenido) else {
         return Err(uso("destino-invalido"));
     };
-    let t = e.escribir(&op);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(t),
         _ => Err(con_dueno(t, op.dueno.login())),

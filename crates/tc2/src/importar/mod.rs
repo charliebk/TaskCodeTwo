@@ -333,10 +333,7 @@ fn importar_en(
     if o.simular {
         return simular(g, dir, &op, parecidas);
     }
-    let personas = crate::roadmap::personas(g, dir);
-    let generar = crate::roadmap::generador(&personas);
-    let c = estado::Contexto::nuevo(g, dir, catalogo, Some(&generar));
-    let mut i = estado::transaccion(&c, &op).renombrado(NOMBRE);
+    let mut i = crate::roadmap::transaccion_con_roadmap(g, dir, catalogo, &op).renombrado(NOMBRE);
     alta::referencia_a_uso(&mut i);
     if i.resultado.es_exito()
         && let Some(p) = op.plan()

@@ -733,10 +733,7 @@ fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
     let op = alta::Alta::con_entrada(entrada)
         .con_ocupados(ocupados)
         .con_commits(estimacion::commits_de(&g, &dir));
-    let personas = roadmap::personas(&g, &dir);
-    let generar = roadmap::generador(&personas);
-    let c = estado::Contexto::nuevo(&g, &dir, &catalogo, Some(&generar));
-    let mut i = estado::transaccion(&c, &op).renombrado(alta::NOMBRE);
+    let mut i = roadmap::transaccion_con_roadmap(&g, &dir, &catalogo, &op).renombrado(alta::NOMBRE);
     alta::referencia_a_uso(&mut i);
     if i.resultado == Resultado::Ok
         && let (Some(id), Some(rama)) = (op.id(), op.rama())

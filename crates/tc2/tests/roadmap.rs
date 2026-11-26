@@ -63,6 +63,22 @@ fn con_estado_montado(f: &Fixture) -> (PathBuf, PathBuf) {
     (bare, clon)
 }
 
+/// 4D-19: la transaccion con ROADMAP publica el `ROADMAP.md` regenerado en
+/// el mismo commit que los cambios de la operacion.
+#[test]
+fn la_transaccion_con_roadmap_lo_publica_en_el_mismo_commit() {
+    let f = Fixture::nueva("roadmap-transaccion");
+    let (bare, clon) = f.remoto_y_clon();
+    let op = comun::ops::Poner(vec![("notas/a.md".to_owned(), "a\n".to_owned())]);
+    let i = roadmap::transaccion_con_roadmap(&f.git(), &clon, &comun::ops::sin_catalogo, &op);
+    assert_eq!(i.resultado, tc2::contrato::Resultado::Ok, "{}", i.linea());
+    let tocados = f.crudo(&bare, &["show", "--name-only", "--format=", RAMA]);
+    let tocados: Vec<&str> = tocados.lines().collect();
+    assert!(tocados.contains(&"notas/a.md"), "{tocados:?}");
+    assert!(tocados.contains(&ROADMAP), "{tocados:?}");
+    assert!(roadmap_publicado(&f, &bare).starts_with("# "));
+}
+
 /// C2: la zona manual editada en `tareas/ROADMAP.md` (con CRLF) se publica
 /// con `--escribir` y sigue identica byte a byte tras `new`, `import` y otro
 /// `--escribir`; la carpeta montada queda al dia.
