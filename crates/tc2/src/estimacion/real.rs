@@ -51,6 +51,19 @@ pub struct Eventos {
     pub filas_malas: usize,
 }
 
+impl Eventos {
+    /// Los instantes de todos los eventos (commits, coste y transiciones),
+    /// ordenados y sin repetir (4D-61: la unica lista de eventos).
+    pub fn instantes(&self) -> Vec<i64> {
+        let mut todos: Vec<i64> = self.commits.clone();
+        todos.extend(&self.coste);
+        todos.extend(self.transiciones.iter().map(|p| p.ts));
+        todos.sort_unstable();
+        todos.dedup();
+        todos
+    }
+}
+
 /// Minutos reales por fase.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Real {
@@ -209,11 +222,7 @@ pub fn real(ev: &Eventos) -> Result<Real, Descarte> {
     if !(start <= r1 && rn <= finish) {
         return Err(Descarte::DuracionNegativa);
     }
-    let mut todos: Vec<i64> = ev.commits.clone();
-    todos.extend(&ev.coste);
-    todos.extend(ev.transiciones.iter().map(|p| p.ts));
-    todos.sort_unstable();
-    todos.dedup();
+    let todos = ev.instantes();
     let pausas = ventanas_pausa(&ev.transiciones);
     Ok(Real {
         implementacion: tramo(start, r1, &todos, &pausas),
@@ -323,6 +332,17 @@ mod tests {
             ..Eventos::default()
         };
         assert_eq!(real(&e).map(|r| r.cierre), Ok(10.0));
+    }
+
+    #[test]
+    fn instantes_ordenados_sin_repetir() {
+        let e = Eventos {
+            transiciones: vec![paso(30, "start"), paso(10, "review")],
+            coste: vec![20, 10],
+            commits: vec![30, 5],
+            ..Eventos::default()
+        };
+        assert_eq!(e.instantes(), vec![5, 10, 20, 30]);
     }
 
     /// Las filas de Coste y de Transiciones del cuerpo, con las ilegibles

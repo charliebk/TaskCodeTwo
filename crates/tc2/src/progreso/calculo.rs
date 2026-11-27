@@ -67,12 +67,8 @@ pub fn calcular(
         .map(|p| p.ts)
         .min()
         .unwrap_or(ahora_i);
-    let mut todos: Vec<i64> = ev.commits.clone();
-    todos.extend(&ev.coste);
-    todos.extend(ev.transiciones.iter().map(|p| p.ts));
+    let mut todos = ev.instantes();
     todos.retain(|x| *x <= ahora_i);
-    todos.sort_unstable();
-    todos.dedup();
     let ultimo = todos.last().copied().unwrap_or(inicio).max(inicio);
     let pausas = ventanas_pausa(&ev.transiciones);
     let transcurrido = tramo(inicio, ultimo, &todos, &pausas);
