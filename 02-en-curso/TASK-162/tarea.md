@@ -121,7 +121,10 @@ Que se hizo, por ID, en el orden del plan (rutas relativas a `crates/tc2/`):
 partido de celdas de tabla es `tabla_md::celdas` (quedan las anotaciones `a|b|c`
 de `ciclo/liberar.rs:349`, `tests/comun/ops.rs:131` y `alta.rs:611`, que el plan
 excluye, y el test de `tablero.rs:838` de la divergencia 2); el unico lector de
-`## Transiciones` es `Cuerpo::transiciones` (`anadir_transicion` escribe); la
+`
+- rust-wasm-reviewer — ca0b3c1
+
+## Transiciones` es `Cuerpo::transiciones` (`anadir_transicion` escribe); la
 lista de eventos solo en `Eventos::instantes`; ningun `const` de nombre de estado
 fuera de `tarea/modelo.rs`; ningun literal de estado en produccion salvo los
 rotulos citados; `"riesgo-alto"` solo en `carril.rs`.
