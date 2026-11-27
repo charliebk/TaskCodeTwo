@@ -367,7 +367,7 @@ pub fn estado_del_proceso() -> Salida {
         .take(LIMITE_STDIN)
         .read_to_string(&mut entrada);
     let cwd = std::env::current_dir().ok();
-    let l = orden_estado(&entrada, cwd.as_deref(), crate::identidad::ahora());
+    let l = orden_estado(&entrada, cwd.as_deref(), crate::fecha::ahora());
     Salida {
         codigo: 0,
         stdout: format!("{l}\n"),

@@ -66,10 +66,7 @@ fn espera(r: &Respuesta) -> String {
     if let Some(s) = r.reintentar.as_deref().filter(|s| es_numero(s)) {
         return s.to_owned();
     }
-    let ahora = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
+    let ahora = crate::fecha::ahora();
     r.reinicio
         .as_deref()
         .and_then(|s| s.parse::<u64>().ok())

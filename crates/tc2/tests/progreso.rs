@@ -260,7 +260,7 @@ fn repo_con(f: &Fixture, n: usize, inicio: u64) -> PathBuf {
 /// menos de 200 ms (mediana de 7 en caliente).
 #[test]
 fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
-    let ahora = tc2::identidad::ahora();
+    let ahora = tc2::fecha::ahora();
     let inicio = ahora - 20 * 60;
     let mut salidas = Vec::new();
     let mut ficheros = Vec::new();
@@ -358,7 +358,7 @@ fn c9_status_seguir_como_proceso() {
     let f = Fixture::nueva("progreso-c9");
     let (_bare, clon) = f.remoto_y_clon();
     let carpeta = carpeta(&clon);
-    let ahora = tc2::identidad::ahora();
+    let ahora = tc2::fecha::ahora();
     progreso::fichero::escribir(&carpeta, &ejemplo("TASK-001", "implementacion", ahora)).unwrap();
     let vacio = f.raiz.join("path-vacio");
     std::fs::create_dir_all(&vacio).unwrap();
@@ -556,7 +556,7 @@ fn c11_init_propone_la_status_line_sin_tocar_settings() {
 #[test]
 fn c8_fichero_a_medias_da_el_ultimo_bueno() {
     let f = Fixture::nueva("progreso-c8");
-    let ahora = tc2::identidad::ahora();
+    let ahora = tc2::fecha::ahora();
     let a = repo_con(&f, 8, ahora - 600);
     let g = f.git_remoto();
     // Dos calculos: el primero hace 10 min (queda de anterior).

@@ -325,7 +325,7 @@ fn c5_tras_new_la_hora_es_la_de_ese_new() {
     estado::Marca::en(&a.join(".git"))
         .registrar(1_000_000_000)
         .unwrap();
-    let antes = estado::sincronizado_texto(Some(tc2::identidad::ahora()));
+    let antes = estado::sincronizado_texto(Some(tc2::fecha::ahora()));
     nueva(&f, &a, "Segunda");
     let (c, out, err) = correr(&a, f.entorno_sin_red(), "es", &["status", "--json"]);
     assert_eq!(c, Some(0), "{out} {err}");

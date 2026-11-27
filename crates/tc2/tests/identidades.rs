@@ -17,7 +17,9 @@
 mod comun;
 
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
+
+use tc2::fecha::ahora;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
@@ -55,13 +57,6 @@ fn clave_rsa(dir: &Path) -> (PathBuf, Vec<u8>) {
         .map(str::trim)
         .collect();
     (ruta, STANDARD.decode(b64).unwrap())
-}
-
-fn ahora() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_secs()
 }
 
 /// Comprueba el JWT de una peticion contra la clave publica y devuelve su

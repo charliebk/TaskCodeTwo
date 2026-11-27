@@ -409,7 +409,7 @@ fn orden_identidad(args: &[String]) -> Informe {
             git: &g,
             tty: std::io::stdin().is_terminal(),
             credenciales: plataforma::de_entorno(),
-            ahora: identidad::ahora(),
+            ahora: fecha::ahora(),
         },
     )
 }
@@ -439,7 +439,7 @@ fn de_una_tarea(
         }
     };
     let g = git::Git::nuevo();
-    let ahora = identidad::ahora();
+    let ahora = fecha::ahora();
     let i = transicion(&dir, &g, ahora, orden);
     // `start` que publico la toma (`estado=`) ya escribio el progreso con lo
     // que calculo dentro (un solo `git log` y una sola lectura de todos los
@@ -647,7 +647,7 @@ fn orden_estimar(args: &[String], json: bool, idioma: Idioma) -> Salida {
         dir: &dir,
         git: &g,
         catalogo: &catalogo,
-        ahora: identidad::ahora(),
+        ahora: fecha::ahora(),
     };
     let (i, linea) = estimacion::orden(args, &e);
     let mut s = i.salida_en(json, idioma);

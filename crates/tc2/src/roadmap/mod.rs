@@ -271,7 +271,7 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, catalogo: Catalogo<'_>
         }
     };
     let g = Git::nuevo();
-    let ahora = crate::identidad::ahora();
+    let ahora = crate::fecha::ahora();
     // La frescura de las dos que leen (F3-5b): en el texto de `roadmap`, la
     // hora va a stderr (el stdout es el ROADMAP byte a byte, C9).
     let mut frescura = None;
@@ -340,7 +340,7 @@ fn personas_con_avisos(g: &Git, dir: &Path) -> (Personas, Vec<&'static str>) {
 /// (su `commit=`, sus `avisos=`, `remoto=` y `sincronizado=`). Con la zona
 /// rota, `rechazada motivo=roadmap-roto`.
 pub fn imprimir_en(g: &Git, dir: &Path) -> Result<(String, Informe), Informe> {
-    imprimir(g, dir, crate::identidad::ahora()).map(|(t, i, _)| (t, i))
+    imprimir(g, dir, crate::fecha::ahora()).map(|(t, i, _)| (t, i))
 }
 
 /// [`imprimir_en`] con su frescura. El texto es solo el ROADMAP: la hora
@@ -373,7 +373,7 @@ fn zona_rota(s: &Situacion, commit: &str) -> Informe {
 /// su zona esta rota (D3). Trae antes la rama de estado (F3-5b) y no escribe
 /// nada mas.
 pub fn comparar_en(g: &Git, dir: &Path) -> Informe {
-    comparar(g, dir, crate::identidad::ahora()).0
+    comparar(g, dir, crate::fecha::ahora()).0
 }
 
 /// [`comparar_en`] con su frescura (`None` si no se llego a leer).

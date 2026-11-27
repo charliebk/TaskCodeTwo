@@ -259,7 +259,7 @@ fn verificar(perfil: Perfil) -> Result<(), String> {
     let destino = std::env::var_os("TC2_INFORME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from);
-    let inicio = segundos_unix();
+    let inicio = distribucion::fecha::ahora();
     let mut pasos = Vec::new();
     let resultado = verificar_pasos(perfil, &mut pasos);
     let Some(ruta) = destino else {
@@ -270,7 +270,7 @@ fn verificar(perfil: Perfil) -> Result<(), String> {
         verde: resultado.is_ok(),
         commit: commit_actual(),
         inicio,
-        fin: segundos_unix(),
+        fin: distribucion::fecha::ahora(),
         pasos,
     };
     match (escribir_informe(&ruta, &informe.json()), resultado) {
@@ -403,12 +403,6 @@ fn escribir_informe(ruta: &Path, json: &str) -> Result<(), String> {
         std::fs::create_dir_all(padre).map_err(|e| format!("{}: {e}", padre.display()))?;
     }
     std::fs::write(ruta, json).map_err(|e| format!("informe {}: {e}", ruta.display()))
-}
-
-fn segundos_unix() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
 }
 
 /// `git rev-parse HEAD`, solo si da 40 hex en minusculas.

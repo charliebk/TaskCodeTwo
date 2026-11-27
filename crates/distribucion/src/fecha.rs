@@ -1,6 +1,15 @@
-//! Fechas UTC sin dependencias (A8-03, 4D-53): el instante
-//! `AAAA-MM-DDTHH:MM:SSZ` y la fecha civil del algoritmo de Howard Hinnant,
-//! una sola vez para `tc2` (que las reexporta en `tc2::fecha`) y `xtask`.
+//! Fechas UTC sin dependencias (A8-03, 4D-53): el reloj en segundos desde
+//! 1970, el instante `AAAA-MM-DDTHH:MM:SSZ` y la fecha civil del algoritmo de
+//! Howard Hinnant, una sola vez para `tc2` (que las reexporta en
+//! `tc2::fecha`) y `xtask`.
+
+/// Segundos desde 1970 (0 si el reloj esta antes, que deja cualquier cache
+/// por caducada o del futuro). Es la unica lectura del reloj (4D-51).
+pub fn ahora() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
 
 /// Instante UTC `AAAA-MM-DDTHH:MM:SSZ` de unos segundos desde 1970, con la
 /// fecha de [`fecha_de_dias`].
@@ -44,6 +53,15 @@ mod tests {
         assert_eq!(fecha_de_dias(-1), "1969-12-31");
         // Antes del 0000-03-01 la era es negativa: exige `div_euclid`.
         assert_eq!(fecha_de_dias(-719_469), "0000-02-29");
+    }
+
+    /// 4D-51: el reloj da un instante posterior al 2026-11-15 (cuando se
+    /// escribio) y anterior al 2100.
+    #[test]
+    fn ahora_es_reciente() {
+        let s = ahora();
+        assert!(s > 20_772 * 86_400, "{s}");
+        assert!(s < 4_102_444_800, "{s}");
     }
 
     #[test]

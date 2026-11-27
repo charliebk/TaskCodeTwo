@@ -209,7 +209,7 @@ impl Marca {
     /// Segundos desde 1970 del ultimo `fetch` con exito; `None` si no hay
     /// marca, no se entiende o es posterior a ahora (se trata como «nunca»).
     pub fn leer(&self) -> Option<u64> {
-        self.leer_en(crate::identidad::ahora())
+        self.leer_en(crate::fecha::ahora())
     }
 
     /// Como [`Marca::leer`] con `ahora` dado. Una hora posterior a `ahora`

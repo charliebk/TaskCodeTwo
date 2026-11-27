@@ -42,7 +42,7 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
     }
     match std::env::current_dir() {
         Ok(dir) => {
-            let (i, aviso) = siguiente(&Git::nuevo(), &dir, crate::identidad::ahora());
+            let (i, aviso) = siguiente(&Git::nuevo(), &dir, crate::fecha::ahora());
             let mut s = i.salida_en(json, idioma);
             if let (0, Some(a)) = (s.codigo, aviso) {
                 s.stderr.push_str(&a.texto(idioma));
@@ -58,7 +58,7 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
 
 /// `next` sobre el estado recien traido al clon de `dir` (F3-5b).
 pub fn siguiente_en(g: &Git, dir: &Path) -> Informe {
-    siguiente(g, dir, crate::identidad::ahora()).0
+    siguiente(g, dir, crate::fecha::ahora()).0
 }
 
 /// `next` tras traer la rama de estado: el informe (con `remoto=` y

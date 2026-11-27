@@ -2,7 +2,8 @@
 //! cada binario publicado, el sha256, el formato de `SHA256SUMS` (escribirlo
 //! y leerlo) y la regla tag↔version.
 //!
-//! Es logica pura, sin E/S, para probarla en local. La comparten `xtask`
+//! Es logica pura, sin E/S, para probarla en local; lo unico que lee de
+//! fuera es el reloj, en [`fecha::ahora`] (4D-51). La comparten `xtask`
 //! (empaquetado y release de `.github/workflows/release.yml`) y `tc2`
 //! (`tc2 version --json` y `tc2 actualizar --cli`): asi el nombre que se
 //! publica y el que se busca al actualizar salen de la misma tabla.

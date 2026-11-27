@@ -474,7 +474,7 @@ fn c7_lo_publicado_la_rama_y_el_worktree() {
     assert!(valor(&out, "creado").is_none(), "{out}");
     let rama = "feature/task-001-primera";
     let despues = f.publicado(&bare, "TASK-001/tarea.md");
-    let hoy = tc2::fecha::instante(tc2::identidad::ahora());
+    let hoy = tc2::fecha::instante(tc2::fecha::ahora());
     let creado = antes
         .lines()
         .find_map(|l| l.strip_prefix("actualizado: "))
@@ -565,7 +565,7 @@ fn c8_sin_identidad_no_se_toma() {
     cache
         .guardar(
             &vieja,
-            tc2::identidad::ahora() - tc2::identidad::TTL_SEGUNDOS - 10,
+            tc2::fecha::ahora() - tc2::identidad::TTL_SEGUNDOS - 10,
         )
         .unwrap();
     let (c, out) = start(&f, &a, "TASK-001");

@@ -367,9 +367,9 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
     let sexta = terminada("TASK-007", 7, 40);
     f.poner(&a, std::slice::from_ref(&sexta));
     let antes = f.publicado(&bare, "TASK-006/tarea.md");
-    let t0 = tc2::identidad::ahora();
+    let t0 = tc2::fecha::ahora();
     let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-006"]);
-    let t1 = tc2::identidad::ahora();
+    let t1 = tc2::fecha::ahora();
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(err.is_empty(), "{err}");
     assert_eq!(out.lines().count(), 1, "{out}");
@@ -570,7 +570,7 @@ fn c7_un_git_log_y_nunca_ella_misma() {
         dir: &a,
         git: &g,
         catalogo: &sin_catalogo,
-        ahora: tc2::identidad::ahora(),
+        ahora: tc2::fecha::ahora(),
     };
     let (i, linea) = estimacion::orden(&["TASK-003".to_owned()], &e);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());

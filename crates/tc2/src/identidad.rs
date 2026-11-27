@@ -19,7 +19,6 @@
 //! sigue siendo la firma de F1-6/F4-2 (riesgo aceptado en el plan).
 
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::Deserialize;
 
@@ -265,14 +264,6 @@ impl Cache {
         );
         crate::escritura::atomica(&self.ruta, texto.as_bytes()).map_err(error)
     }
-}
-
-/// Segundos desde 1970 (0 si el reloj esta antes, que deja cualquier cache
-/// por caducada o del futuro).
-pub fn ahora() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
 }
 
 /// Rechazo por falta de una identidad guardada que valga.

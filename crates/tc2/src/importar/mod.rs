@@ -72,10 +72,10 @@ impl Importar {
             lote: lote.to_owned(),
             sprint,
             entradas,
-            fecha: alta::hoy(),
+            fecha: crate::fecha::hoy(),
             ocupados: BTreeSet::new(),
             plan: RefCell::new(None),
-            ahora: crate::identidad::ahora(),
+            ahora: crate::fecha::ahora(),
             commits: crate::estimacion::Commits::vacios(),
         }
     }

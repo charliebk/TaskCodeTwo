@@ -205,7 +205,7 @@ pub fn editar(f: &Fixture, dir: &Path, id: &str, de: &str, a: &str) {
 /// Lo que `tarea.md` gana con una fila: `antes` con `actualizado` de hoy y
 /// la fila `fase` de `por` (la ultima linea de `despues`).
 pub fn con_fila(antes: &str, despues: &str, fase: &str, por: &str) -> String {
-    let hoy = tc2::fecha::instante(tc2::identidad::ahora());
+    let hoy = tc2::fecha::instante(tc2::fecha::ahora());
     let actualizado = antes
         .lines()
         .find_map(|l| l.strip_prefix("actualizado: "))
@@ -245,7 +245,7 @@ pub fn cuenta(id: u64, login: &str) -> Cuenta {
 /// Identifica el clon `dir` como la persona `id`/`login` (cache vigente).
 pub fn identificar(dir: &Path, id: u64, login: &str) {
     Cache::en(&dir.join(".git"))
-        .guardar(&cuenta(id, login), tc2::identidad::ahora())
+        .guardar(&cuenta(id, login), tc2::fecha::ahora())
         .unwrap();
 }
 
@@ -265,7 +265,7 @@ pub fn como_persona(
         git: &g,
         quien: &q,
         catalogo: &sin_catalogo,
-        ahora: tc2::identidad::ahora(),
+        ahora: tc2::fecha::ahora(),
     };
     op(&e).linea()
 }

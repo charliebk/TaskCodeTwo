@@ -5,8 +5,6 @@
 //! conserva su `Arnes` con sus rutas (F2-9: la bateria es la misma, cada una
 //! contra la API de su plataforma).
 
-use std::time::{SystemTime, UNIX_EPOCH};
-
 use serde_json::Value;
 use tc2::contrato::Informe;
 
@@ -67,8 +65,7 @@ impl Cliente {
 
 /// Sufijo unico para ramas y nombres del E2E.
 pub fn sufijo() -> String {
-    let t = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
-    format!("{}-{}", t.as_secs(), std::process::id())
+    format!("{}-{}", tc2::fecha::ahora(), std::process::id())
 }
 
 /// La linea del informe, tambien en stderr para seguir el E2E.

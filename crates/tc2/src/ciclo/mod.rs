@@ -451,7 +451,7 @@ mod tests {
         let c = estado::Contexto::nuevo(&g, &clon, &sin_catalogo, None);
         let i = estado::transaccion(&c, &alta);
         assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
-        let ahora = crate::identidad::ahora();
+        let ahora = crate::fecha::ahora();
         let beto = || -> Result<Quien, Informe> { Ok(persona(1002, "beto")) };
         let e = Entorno {
             dir: &clon,
