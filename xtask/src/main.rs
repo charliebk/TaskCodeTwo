@@ -391,8 +391,8 @@ impl InformeVerificacion {
             "{{\n  \"version\": 1,\n  \"perfil\": \"{}\",\n  \"resultado\": \"{}\",\n  \"commit\": {commit},\n  \"inicio\": \"{}\",\n  \"fin\": \"{}\",\n  \"pasos\": [\n{}\n  ]\n}}\n",
             self.perfil.nombre(),
             resultado(self.verde),
-            fecha_utc(self.inicio),
-            fecha_utc(self.fin),
+            distribucion::fecha::instante(self.inicio),
+            distribucion::fecha::instante(self.fin),
             pasos.join(",\n")
         )
     }
@@ -423,29 +423,6 @@ fn commit_actual() -> Option<String> {
     let sha = texto.trim();
     let hex = |c: char| c.is_ascii_digit() || ('a'..='f').contains(&c);
     (salida.status.success() && sha.len() == 40 && sha.chars().all(hex)).then(|| sha.to_owned())
-}
-
-/// `AAAA-MM-DDTHH:MM:SSZ` de unos segundos Unix (algoritmo de dias civiles de
-/// H. Hinnant). Copia de `tc2::fecha::instante` a proposito (A8-03): xtask
-/// solo depende de `distribucion`, no de `tc2`.
-fn fecha_utc(segundos: u64) -> String {
-    let dias = segundos / 86_400;
-    let resto = segundos % 86_400;
-    let z = dias + 719_468;
-    let era = z / 146_097;
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let dia = doy - (153 * mp + 2) / 5 + 1;
-    let mes = if mp < 10 { mp + 3 } else { mp - 9 };
-    let anio = yoe + era * 400 + u64::from(mes <= 2);
-    format!(
-        "{anio:04}-{mes:02}-{dia:02}T{:02}:{:02}:{:02}Z",
-        resto / 3600,
-        resto % 3600 / 60,
-        resto % 60
-    )
 }
 
 fn raiz_workspace() -> Result<PathBuf, String> {
@@ -707,8 +684,6 @@ mod tests {
             pasos: vec![p("fmt", true, 1), p("clippy", false, 42)],
         };
         assert_eq!(Ok(rojo.json()), fixture("xtask-rojo.json"));
-        assert_eq!(fecha_utc(0), "1970-01-01T00:00:00Z");
-        assert_eq!(fecha_utc(951_868_799), "2000-02-29T23:59:59Z");
     }
 
     #[test]

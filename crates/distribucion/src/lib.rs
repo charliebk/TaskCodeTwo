@@ -7,6 +7,7 @@
 //! (`tc2 version --json` y `tc2 actualizar --cli`): asi el nombre que se
 //! publica y el que se busca al actualizar salen de la misma tabla.
 
+pub mod fecha;
 pub mod sha256;
 
 /// Protocolo entre el plugin y el CLI (ADR F1-14, punto 5): sube cuando
