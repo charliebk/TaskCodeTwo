@@ -341,17 +341,7 @@ fn orden_version(json: bool, args: &[String], idioma: Idioma) -> Salida {
             .diagnostico(&i18n::catalogo::actualizar::USO_VERSION)
             .salida_en(json, idioma);
     }
-    let datos = std::env::current_exe()
-        .map_err(|e| {
-            lectura::no_se_lee(
-                version::VERSION,
-                &i18n::catalogo::actualizar::NO_SE_LEE_EL_EJECUTABLE,
-                std::path::Path::new("current_exe"),
-                e,
-                false,
-            )
-        })
-        .and_then(|exe| version::datos(&exe));
+    let datos = version::ejecutable(version::VERSION).and_then(|exe| version::datos(&exe));
     match datos {
         Ok(d) if json => Salida {
             codigo: 0,

@@ -148,17 +148,9 @@ pub fn orden(args: &[String]) -> Informe {
                 .diagnostico(m);
         }
     };
-    let exe = match std::env::current_exe() {
+    let exe = match crate::version::ejecutable(NOMBRE) {
         Ok(e) => e,
-        Err(e) => {
-            return crate::lectura::no_se_lee(
-                NOMBRE,
-                &txt::NO_SE_LEE_EL_EJECUTABLE,
-                Path::new("current_exe"),
-                e,
-                false,
-            );
-        }
+        Err(i) => return i,
     };
     let gh = gh_de_variable(std::env::var(VARIABLE_GH).ok().as_deref(), &origen);
     actualizar(&exe, &op, &origen, &Descargador::nuevo(), gh.as_deref())
