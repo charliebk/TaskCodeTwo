@@ -582,8 +582,36 @@ fn c8_fichero_a_medias_da_el_ultimo_bueno() {
     assert_eq!(linea(&a), "TASK-007 · progreso ilegible");
 }
 
+/// 4D-55: un byte que no es UTF-8 en el JSON de stdin no lo deja vacio
+/// (que daria la carpeta del proceso): sale `U+FFFD` y cuenta la carpeta del
+/// JSON, como con el JSON limpio.
+#[test]
+fn stdin_no_utf8_sigue_leyendo_la_carpeta_del_json() -> std::io::Result<()> {
+    let f = Fixture::nueva("progreso-no-utf8");
+    let ahora = tc2::fecha::ahora();
+    let a = repo_con(&f, 7, ahora - 600);
+    assert_eq!(
+        progreso::refrescar(&f.git_remoto(), &a, "TASK-007", ahora),
+        Ok(Refresco::Escrito)
+    );
+    let fuera = f.raiz.join("fuera");
+    std::fs::create_dir_all(&fuera)?;
+    let esperado = linea(&a);
+    assert!(esperado.starts_with("TASK-007 · "), "{esperado}");
+    // El valor de `session_id` pasa a ser el byte 0xff.
+    let json = json_de(&a);
+    let (antes, despues) = json
+        .split_once("\"session_id\":\"s\"")
+        .ok_or_else(|| std::io::Error::other(json.clone()))?;
+    let bytes = [antes.as_bytes(), b"\"session_id\":\"\xff\"", despues.as_bytes()].concat();
+    let o = estado_stdin(&fuera, &bytes, &[]);
+    assert_eq!(o.status.code(), Some(0));
+    assert_eq!(texto(&o.stdout), format!("{esperado}\n"));
+    Ok(())
+}
+
 /// `tc2 estado --stdin` en `dir` con `json` por stdin y el entorno `vars`.
-fn estado_stdin(dir: &Path, json: &str, vars: &[(&str, &std::ffi::OsStr)]) -> Output {
+fn estado_stdin(dir: &Path, json: impl AsRef<[u8]>, vars: &[(&str, &std::ffi::OsStr)]) -> Output {
     let mut c = comun::orden_tc2();
     c.current_dir(dir)
         .args(["estado", "--stdin"])
@@ -597,7 +625,7 @@ fn estado_stdin(dir: &Path, json: &str, vars: &[(&str, &std::ffi::OsStr)]) -> Ou
     hijo.stdin
         .take()
         .unwrap()
-        .write_all(json.as_bytes())
+        .write_all(json.as_ref())
         .unwrap();
     hijo.wait_with_output().unwrap()
 }

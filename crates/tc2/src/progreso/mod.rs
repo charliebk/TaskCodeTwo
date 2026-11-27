@@ -17,7 +17,6 @@ pub mod calculo;
 pub mod fichero;
 pub mod linea;
 
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 pub use calculo::calcular;
@@ -29,9 +28,6 @@ use crate::git::Git;
 /// Orden de la status line (`tc2 estado --stdin`, la de
 /// [`distribucion::STATUS_LINE`]).
 pub const ESTADO: &str = "estado";
-
-/// Bytes como mucho del JSON de la status line que se leen de stdin.
-pub const LIMITE_STDIN: u64 = 1024 * 1024;
 
 /// Bytes como mucho de un fichero `.git` o `commondir`.
 const LIMITE_GIT: u64 = 4096;
@@ -361,11 +357,7 @@ pub fn seguir(
 /// `tc2 estado --stdin` en el proceso: lee stdin (con tope), la carpeta
 /// actual y el reloj. Siempre codigo 0 y stderr vacio.
 pub fn estado_del_proceso() -> Salida {
-    let mut entrada = String::new();
-    let _ = std::io::stdin()
-        .lock()
-        .take(LIMITE_STDIN)
-        .read_to_string(&mut entrada);
+    let entrada = crate::lectura::stdin_de_claude_code();
     let cwd = std::env::current_dir().ok();
     let l = orden_estado(&entrada, cwd.as_deref(), crate::fecha::ahora());
     Salida {

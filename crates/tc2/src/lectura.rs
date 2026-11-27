@@ -91,10 +91,28 @@ pub(crate) fn texto_con_tope(ruta: &Path, tope: u64) -> io::Result<Option<String
         .transpose()
 }
 
-/// El texto de `ruta` con [`con_tope`]: `None` si pasa de `tope`, y los
-/// bytes que no son UTF-8 como `U+FFFD` (IMP-1 de TASK-150).
+/// El texto de `r` con [`acotado`]: `None` si pasa de `tope`, y los bytes
+/// que no son UTF-8 como `U+FFFD` (IMP-1 de TASK-150). Vale para stdin
+/// (4D-55).
+pub(crate) fn texto_acotado_lossy(r: impl io::Read, tope: u64) -> io::Result<Option<String>> {
+    Ok(acotado(r, tope)?.map(|b| String::from_utf8_lossy(&b).into_owned()))
+}
+
+/// El texto de `ruta` con [`texto_acotado_lossy`].
 pub(crate) fn texto_con_tope_lossy(ruta: &Path, tope: u64) -> io::Result<Option<String>> {
-    Ok(con_tope(ruta, tope)?.map(|b| String::from_utf8_lossy(&b).into_owned()))
+    texto_acotado_lossy(std::fs::File::open(ruta)?, tope)
+}
+
+/// Tope del JSON que Claude Code pasa por stdin (status line y hook `Stop`).
+const TOPE_STDIN: u64 = 1 << 20;
+
+/// El JSON que Claude Code pasa por stdin, con [`texto_acotado_lossy`] y
+/// [`TOPE_STDIN`]: vacio si no se lee o pasa del tope (D3 de TASK-161).
+pub(crate) fn stdin_de_claude_code() -> String {
+    texto_acotado_lossy(io::stdin().lock(), TOPE_STDIN)
+        .ok()
+        .flatten()
+        .unwrap_or_default()
 }
 
 /// Tope de un fichero externo (D4 de TASK-029).
@@ -176,6 +194,19 @@ mod tests {
         assert_eq!(si_existe(&dir.join("no-esta"))?, None);
         assert_eq!(si_existe(&f)?, Some(b"x".to_vec()));
         assert!(si_existe(&dir).is_err());
+        Ok(())
+    }
+
+    /// 4D-55: lo de un `Read` (stdin) que no es UTF-8 sale con `U+FFFD`, no
+    /// vacio; `tope + 1` bytes, `None`.
+    #[test]
+    fn texto_acotado_lossy_reemplaza_y_respeta_el_tope() -> io::Result<()> {
+        let bytes = [b'{', 0xff, b'}'];
+        assert_eq!(
+            texto_acotado_lossy(&bytes[..], 3)?,
+            Some("{\u{fffd}}".to_owned())
+        );
+        assert_eq!(texto_acotado_lossy(&bytes[..], 2)?, None);
         Ok(())
     }
 

@@ -42,9 +42,6 @@ pub const PERFILES: [&str; 4] = ["rapida", "impacto", "completa", "pesada"];
 /// Lineas de la salida del comando que `--hook` pasa al agente en rojo.
 const LINEAS_RESUMEN: usize = 15;
 
-/// Tope de lo que se lee de stdin con `--hook`.
-const LIMITE_STDIN: u64 = 1 << 20;
-
 /// `tc2 verificar` con los argumentos ya sin `--json`.
 pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
     // Con `--hook`, nada que no sea el rojo de la rapida bloquea la parada:
@@ -134,8 +131,7 @@ fn stop_hook_activo() -> bool {
     if stdin.is_terminal() {
         return false;
     }
-    let mut entrada = String::new();
-    let _ = stdin.lock().take(LIMITE_STDIN).read_to_string(&mut entrada);
+    let entrada = crate::lectura::stdin_de_claude_code();
     serde_json::from_str::<serde_json::Value>(&entrada)
         .ok()
         .and_then(|v| {
