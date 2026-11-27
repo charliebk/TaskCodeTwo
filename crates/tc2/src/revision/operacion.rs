@@ -178,21 +178,8 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::{estado, motivo};
-    use crate::identidad::Cuenta;
-    use crate::plataforma::Proveedor;
+    use crate::estado::prueba::{AHORA, ana, estado, motivo};
     use crate::tarea::{Cuerpo, Tarea};
-
-    /// 2026-11-17T10:20:30Z.
-    const AHORA: u64 = 1_794_910_830;
-
-    fn ana() -> Quien {
-        Quien::Agente(Cuenta {
-            proveedor: Proveedor::GitHub,
-            id: 7,
-            login: "ana".to_owned(),
-        })
-    }
 
     fn md(estado: &str, asignado: Option<Asignado>) -> String {
         let mut t = Tarea::nueva("TASK-001", "Uno", "2026-11-01");

@@ -511,21 +511,8 @@ impl Operacion for Planificar {
 mod tests {
     use super::*;
     use crate::config::ModoFlujo;
-    use crate::estado::prueba::{EnMemoria, motivo};
-    use crate::identidad::Cuenta;
-    use crate::plataforma::Proveedor;
+    use crate::estado::prueba::{AHORA, EnMemoria, ana, motivo};
     use crate::tarea::{Tarea, Transicion};
-
-    /// 2026-11-17T10:20:30Z.
-    const AHORA: u64 = 1_794_910_830;
-
-    fn ana() -> Quien {
-        Quien::Agente(Cuenta {
-            proveedor: Proveedor::GitHub,
-            id: 7,
-            login: "ana".to_owned(),
-        })
-    }
 
     fn md(tipo: &str, estado: &str, criterios: &[&str]) -> String {
         let mut t = Tarea::nueva("TASK-001", "Uno", "2026-11-01");

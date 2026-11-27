@@ -1047,16 +1047,11 @@ mod tests {
 
     /// Carpeta temporal propia que se borra al terminar (nunca el `.claude`
     /// real).
-    struct Tmp(PathBuf);
+    struct Tmp(crate::git::prueba::Carpeta);
 
     impl Tmp {
-        fn nueva(nombre: &str) -> Self {
-            let p = std::env::temp_dir()
-                .join("tc2-tests")
-                .join(format!("inventario-{nombre}-{}", std::process::id()));
-            let _ = std::fs::remove_dir_all(&p);
-            std::fs::create_dir_all(&p).unwrap_or_default();
-            Self(p)
+        fn nueva(nombre: &str) -> std::io::Result<Self> {
+            crate::git::prueba::carpeta(&format!("inventario-{nombre}")).map(Self)
         }
 
         fn escribir(&self, rel: &str, texto: &str) {
@@ -1065,12 +1060,6 @@ mod tests {
                 std::fs::create_dir_all(d).unwrap_or_default();
             }
             std::fs::write(p, texto).unwrap_or_default();
-        }
-    }
-
-    impl Drop for Tmp {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
         }
     }
 
@@ -1133,8 +1122,8 @@ mod tests {
     /// de otro proyecto; ordenado por (tipo, id); un `name:` distinto del de
     /// su carpeta da el id del frontmatter con aviso.
     #[test]
-    fn lee_lo_instalado_y_habilitado() {
-        let m = Tmp::nueva("c1");
+    fn lee_lo_instalado_y_habilitado() -> std::io::Result<()> {
+        let m = Tmp::nueva("c1")?;
         let claude = m.0.join("claude");
         let raiz = m.0.join("proyecto");
         let bueno = m.0.join("cache").join("bueno");
@@ -1219,13 +1208,14 @@ mod tests {
             lineas(&solo),
             ["skill local proyecto", "agente general-purpose integrado"]
         );
+        Ok(())
     }
 
     /// C8: `installed_plugins.json` corrupto o un `installPath` que no existe
     /// quedan como ilegibles con su motivo; el plugin no cuenta.
     #[test]
-    fn plugins_ilegibles_no_cuentan() {
-        let m = Tmp::nueva("c8");
+    fn plugins_ilegibles_no_cuentan() -> std::io::Result<()> {
+        let m = Tmp::nueva("c8")?;
         let claude = m.0.join("claude");
         m.escribir("claude/plugins/installed_plugins.json", "{ no es json");
         let l = leer(Some(&claude), &m.0);
@@ -1259,6 +1249,7 @@ mod tests {
         m.escribir("claude/plugins/installed_plugins.json", "[1, 2]");
         let l = leer(Some(&claude), &m.0);
         assert_eq!(l.ilegibles[0].motivo, "formato-desconocido");
+        Ok(())
     }
 
     /// Plugins sincronizados desde claude.ai (`plugins/synced/<cuenta>/`):
@@ -1268,8 +1259,8 @@ mod tests {
     /// manifiesto corrupto o un plugin sin carpeta quedan como ilegibles; con
     /// `syncClaudeAiPlugins: false` no se lee nada.
     #[test]
-    fn sincronizados_desde_claude_ai() {
-        let m = Tmp::nueva("sincronizados");
+    fn sincronizados_desde_claude_ai() -> std::io::Result<()> {
+        let m = Tmp::nueva("sincronizados")?;
         let claude = m.0.join("claude");
         let bueno = m.0.join("cache").join("bueno");
         m.escribir("cache/bueno/skills/rev/SKILL.md", &skill("rev"));
@@ -1368,19 +1359,20 @@ mod tests {
         let l = leer(Some(&claude), &m.0.join("p"));
         assert!(l.inventario.plugin("data").is_none());
         assert!(l.ilegibles.is_empty(), "{:?}", l.ilegibles);
+        Ok(())
     }
 
     /// C10 (parte de biblioteca): el mismo contenido creado en otro orden da
     /// el mismo inventario y la misma huella; otro contenido, otra huella.
     #[test]
-    fn determinista_con_otro_orden_de_creacion() {
+    fn determinista_con_otro_orden_de_creacion() -> std::io::Result<()> {
         let nombres = ["c", "a", "b"];
         let mut huellas = Vec::new();
         for (i, orden) in [nombres, [nombres[2], nombres[1], nombres[0]]]
             .iter()
             .enumerate()
         {
-            let m = Tmp::nueva(&format!("c10-{i}"));
+            let m = Tmp::nueva(&format!("c10-{i}"))?;
             for n in orden {
                 m.escribir(&format!("claude/skills/{n}/SKILL.md"), &skill(n));
                 m.escribir(&format!("claude/agents/ag-{n}.md"), "x");
@@ -1398,6 +1390,7 @@ mod tests {
             Vec::new(),
         );
         assert_ne!(otro.huella(), huellas[0].0);
+        Ok(())
     }
 
     fn incidencias(v: &[Incidencia]) -> Vec<String> {
@@ -1409,8 +1402,8 @@ mod tests {
     /// de un plugin apagado no cuenta; un fichero sin `version: 2` no se
     /// interpreta.
     #[test]
-    fn entrada_de_plugin_que_no_es_lista() {
-        let m = Tmp::nueva("h1");
+    fn entrada_de_plugin_que_no_es_lista() -> std::io::Result<()> {
+        let m = Tmp::nueva("h1")?;
         let claude = m.0.join("claude");
         let bueno = m.0.join("cache").join("bueno");
         m.escribir("cache/bueno/skills/rev/SKILL.md", &skill("rev"));
@@ -1453,6 +1446,7 @@ mod tests {
             );
             assert!(l.inventario.plugins().is_empty());
         }
+        Ok(())
     }
 
     /// A5-02 (TASK-143): la carpeta del plugin habilitado sale de una sola
@@ -1460,8 +1454,8 @@ mod tests {
     /// proyecto delante de la de usuario, el inventario guarda la de usuario
     /// y el catalogo lee las revisoras de esa, sin `version` y con la misma.
     #[test]
-    fn la_carpeta_del_plugin_es_la_del_scope_del_proyecto() {
-        let m = Tmp::nueva("a5-02");
+    fn la_carpeta_del_plugin_es_la_del_scope_del_proyecto() -> std::io::Result<()> {
+        let m = Tmp::nueva("a5-02")?;
         let claude = m.0.join("claude");
         let raiz = m.0.join("proyecto");
         let a = m.0.join("cache").join("a");
@@ -1493,6 +1487,7 @@ mod tests {
                 .collect();
             assert_eq!(ids, ["p:de-b"], "{version:?}");
         }
+        Ok(())
     }
 
     /// A5-01 (TASK-143): `skills_de` es la unica lectura de skills de una
@@ -1500,8 +1495,8 @@ mod tests {
     /// prefijo del plugin, tambien por el catalogo (C8); una legible da las
     /// mismas entradas y avisos que [`leer`].
     #[test]
-    fn skills_de_una_carpeta_deja_incidencias() {
-        let m = Tmp::nueva("a5-01");
+    fn skills_de_una_carpeta_deja_incidencias() -> std::io::Result<()> {
+        let m = Tmp::nueva("a5-01")?;
         m.escribir("p/skills", "no soy una carpeta");
         let roto = m.0.join("p").join("skills");
         let o = Origen::Plugin {
@@ -1534,14 +1529,15 @@ mod tests {
         assert_eq!(v.iter().map(|x| &x.entrada).collect::<Vec<_>>(), skills);
         assert_eq!((il, av), (l.ilegibles, l.avisos));
         assert!(v.iter().all(|x| x.cabecera.starts_with("---\nname: ")));
+        Ok(())
     }
 
     /// H2 (ronda 1): una carpeta `skills` o `agents` que no se puede listar
     /// (aqui, un fichero en su lugar: `read_dir` falla sin ser `NotFound`,
     /// como sin permiso) es una incidencia `no-se-lee`, no una carpeta vacia.
     #[test]
-    fn carpeta_que_no_se_lista_es_ilegible() {
-        let m = Tmp::nueva("h2");
+    fn carpeta_que_no_se_lista_es_ilegible() -> std::io::Result<()> {
+        let m = Tmp::nueva("h2")?;
         let claude = m.0.join("claude");
         m.escribir("claude/skills", "no soy una carpeta");
         m.escribir("claude/agents/ag.md", "x");
@@ -1564,13 +1560,14 @@ mod tests {
         // Una carpeta que no existe sigue sin ser incidencia.
         let l = leer(Some(&m.0.join("no-existe")), &m.0.join("no-existe"));
         assert_eq!(l.ilegibles, []);
+        Ok(())
     }
 
     /// H2 (ronda 1): un nombre de carpeta o fichero que no es UTF-8 es una
     /// incidencia `nombre-no-utf8`, no un descarte silencioso.
     #[test]
-    fn nombre_no_utf8_es_incidencia() {
-        let m = Tmp::nueva("h2-utf8");
+    fn nombre_no_utf8_es_incidencia() -> std::io::Result<()> {
+        let m = Tmp::nueva("h2-utf8")?;
         let claude = m.0.join("claude");
         #[cfg(windows)]
         let raro = {
@@ -1599,6 +1596,7 @@ mod tests {
             l.ilegibles
         );
         assert!(l.ilegibles.iter().all(|i| i.id.starts_with('a')));
+        Ok(())
     }
 
     /// H3 (ronda 1): un `name` del manifiesto sincronizado vacio, con
@@ -1606,8 +1604,8 @@ mod tests {
     /// `synced/`): queda como `nombre-invalido`; un `installPath` relativo
     /// queda como `install-path-relativo` y no se resuelve contra el cwd.
     #[test]
-    fn nombres_y_rutas_que_saldrian_de_su_carpeta() {
-        let m = Tmp::nueva("h3");
+    fn nombres_y_rutas_que_saldrian_de_su_carpeta() -> std::io::Result<()> {
+        let m = Tmp::nueva("h3")?;
         let claude = m.0.join("claude");
         // Lo que se leeria si se uniera `../../fuera` a la cuenta.
         m.escribir("claude/plugins/fuera/skills/malo/SKILL.md", &skill("malo"));
@@ -1649,13 +1647,14 @@ mod tests {
                 "rel@mk install-path-relativo",
             ]
         );
+        Ok(())
     }
 
     /// H4 (ronda 1): `lastUpdated` se compara por valor (ms desde la
     /// epoca), venga como numero o como texto ISO; un valor invalido no
     /// gana a uno valido.
     #[test]
-    fn la_fecha_se_compara_por_valor() {
+    fn la_fecha_se_compara_por_valor() -> std::io::Result<()> {
         use serde_json::json;
         let f = |v: Value| orden_de_fecha(Some(&v));
         assert_eq!(f(json!("1970-01-01T00:00:00Z")), Some(0));
@@ -1713,7 +1712,7 @@ mod tests {
         );
         // Numero mas reciente contra texto ISO mas antiguo (y contra uno
         // invalido que, por texto, ordenaria despues): gana el numero.
-        let m = Tmp::nueva("h4");
+        let m = Tmp::nueva("h4")?;
         let claude = m.0.join("claude");
         let s = "claude/plugins/synced";
         for (cuenta, fecha, plugin) in [
@@ -1740,16 +1739,18 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["nuevo"]
         );
+        Ok(())
     }
 
     #[test]
-    fn la_cabecera_de_un_fichero_enorme_se_corta() {
-        let m = Tmp::nueva("enorme");
+    fn la_cabecera_de_un_fichero_enorme_se_corta() -> std::io::Result<()> {
+        let m = Tmp::nueva("enorme")?;
         let mut texto = skill("grande");
         texto.push_str(&"x".repeat(usize::try_from(MAX_CABECERA).unwrap_or(0) * 4));
         m.escribir("s/grande/SKILL.md", &texto);
         let c = cabecera(&m.0.join("s/grande/SKILL.md")).unwrap_or_default();
         assert_eq!(c.len(), usize::try_from(MAX_CABECERA).unwrap_or(0));
         assert_eq!(nombre_del_frontmatter(&c).as_deref(), Some("grande"));
+        Ok(())
     }
 }

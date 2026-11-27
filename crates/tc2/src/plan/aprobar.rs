@@ -557,25 +557,16 @@ impl Operacion for PedirCambios {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::{EnMemoria, motivo};
-    use crate::identidad::Cuenta;
-    use crate::plataforma::Proveedor;
+    use crate::estado::prueba::{EnMemoria, ana, cuenta, motivo};
     use crate::tarea::{Cuerpo, Transicion};
     use std::collections::BTreeMap;
 
     /// 2026-11-19T10:20:30Z.
     const AHORA: u64 = 1_795_083_630;
 
-    fn cuenta() -> Cuenta {
-        Cuenta {
-            proveedor: Proveedor::GitHub,
-            id: 7,
-            login: "ana".to_owned(),
-        }
-    }
-
+    /// Ana en un terminal.
     fn persona() -> Quien {
-        Quien::Persona(cuenta())
+        Quien::Persona(cuenta(7, "ana"))
     }
 
     fn md(id: &str, estado: &str) -> String {
@@ -595,7 +586,7 @@ mod tests {
     /// Criterio 1: el agente no puede construir un `Aprobar` (RR-04).
     #[test]
     fn solo_una_persona_aprueba() {
-        assert!(Aprobar::nueva("TASK-001", &Quien::Agente(cuenta()), AHORA).is_none());
+        assert!(Aprobar::nueva("TASK-001", &ana(), AHORA).is_none());
         assert!(Aprobar::nueva("TASK-001", &persona(), AHORA).is_some());
     }
 
@@ -756,7 +747,7 @@ mod tests {
                 md("TASK-003", "en-diseno").replace("plan_aprobado: false", "plan_aprobado: true"),
             ),
         ]));
-        let agente = Quien::Agente(cuenta());
+        let agente = ana();
         let op = PedirCambios::nueva("TASK-001", &agente, "cambia a\r\n");
         let r = op.aplicar(&e);
         assert_eq!(
@@ -810,7 +801,7 @@ mod tests {
     /// (RR-04); el sello es firmado y la anotacion lleva el hito.
     #[test]
     fn solo_una_persona_aprueba_un_hito() {
-        assert!(AprobarHito::nueva(4, &Quien::Agente(cuenta()), AHORA).is_none());
+        assert!(AprobarHito::nueva(4, &ana(), AHORA).is_none());
         let op = hito(4);
         assert!(op.exige_red());
         assert_eq!(op.anotacion(), "approve-hito|4|7|ana");

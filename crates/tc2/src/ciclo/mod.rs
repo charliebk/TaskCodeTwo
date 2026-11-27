@@ -34,8 +34,6 @@
 
 pub mod liberar;
 pub mod operacion;
-#[cfg(test)]
-pub(crate) mod prueba;
 
 use std::path::Path;
 
@@ -368,9 +366,9 @@ fn dentro_de(dir: &Path, wt: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::git::prueba::{R, aislar, entorno, sh};
-    use crate::identidad::{Cuenta, Quien};
-    use crate::plataforma::Proveedor;
+    use crate::estado::prueba::{cuenta, sin_catalogo};
+    use crate::git::prueba::{Carpeta, R, aislar, carpeta, entorno, sh};
+    use crate::identidad::Quien;
     use std::path::PathBuf;
 
     const PERSONAS: &str =
@@ -378,25 +376,8 @@ mod tests {
 
     const DIA: u64 = 86_400;
 
-    /// Carpeta temporal propia del test: se borra al acabar.
-    struct Carpeta(PathBuf);
-
-    impl Drop for Carpeta {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
-    }
-
     fn persona(id: u64, login: &str) -> Quien {
-        Quien::Persona(Cuenta {
-            proveedor: Proveedor::GitHub,
-            id,
-            login: login.to_owned(),
-        })
-    }
-
-    fn sin_catalogo(_: &str) -> Option<Box<dyn Operacion>> {
-        None
+        Quien::Persona(cuenta(id, login))
     }
 
     /// Escenario git de los dos tests: un bare `remoto.git` y su clon.
@@ -411,12 +392,8 @@ mod tests {
     /// primer commit de `ficheros` (ruta relativa, contenido), crea `ramas`
     /// en ese commit y publica `develop` y `ramas` en `origin` (el bare).
     fn repo_con_remoto(nombre: &str, ficheros: &[(&str, &str)], ramas: &[&str]) -> R<Repo> {
-        let raiz = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&raiz);
-        std::fs::create_dir_all(&raiz)?;
-        let borrar = Carpeta(raiz.clone());
+        let borrar = carpeta(nombre)?;
+        let raiz = borrar.to_path_buf();
         aislar(&raiz)?;
         sh(
             &raiz,

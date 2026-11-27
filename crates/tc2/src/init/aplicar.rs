@@ -179,21 +179,18 @@ fn ramas_raiz(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::git::prueba::carpeta;
     use crate::i18n::Idioma;
 
     /// A7-07: un fichero que alguien creo despues del plan no se pisa, y el
     /// diagnostico sale entero en ingles con `en`.
     #[test]
     fn escribir_nuevo_sobre_uno_existente_en_ingles() -> std::io::Result<()> {
-        let dir = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("init-escribir-{}", std::process::id()));
-        std::fs::create_dir_all(&dir)?;
+        let dir = carpeta("init-escribir")?;
         let ruta = dir.join("config.yml");
         std::fs::write(&ruta, "de otra persona\n")?;
         let r = escribir_nuevo(&ruta, "de tc2\n");
         let ahora = std::fs::read_to_string(&ruta);
-        let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(ahora?, "de otra persona\n");
         let r_txt = ruta.display().to_string();
         let e = r.err().map(|m| {
@@ -215,11 +212,9 @@ mod tests {
     /// llega como mensaje y sale en ingles con `en`, igual que el
     /// diagnostico del informe de git (no un texto ya puesto en espanol).
     #[test]
-    fn fallo_de_git_al_excluir_en_ingles() {
-        let principal = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("init-excluir-no-existe-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&principal);
+    fn fallo_de_git_al_excluir_en_ingles() -> std::io::Result<()> {
+        let d = carpeta("init-excluir")?;
+        let principal = d.join("no-existe");
         let git = Git::nuevo();
         let credenciales = crate::plataforma::de_entorno;
         let c = Contexto {
@@ -243,6 +238,7 @@ mod tests {
         );
         assert!(en.is_some() && es != en, "{es:?} {en:?}");
         assert_eq!(r.err().map(|m| m.texto(Idioma::En)), en);
+        Ok(())
     }
 
     /// A7-07: el informe de un paso que falla entra en `{error}` como

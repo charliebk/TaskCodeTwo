@@ -296,24 +296,16 @@ mod tests {
     /// `fetch` que fallo.
     #[test]
     fn traer_solo_hace_fetch_con_remoto() -> prueba::R<()> {
-        let raiz = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("git-traer-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&raiz);
-        std::fs::create_dir_all(&raiz)?;
+        let raiz = prueba::carpeta("git-traer")?;
         prueba::aislar(&raiz)?;
-        let r = (|| -> prueba::R<(Result<PathBuf, Informe>, Result<PathBuf, Informe>)> {
-            prueba::sh(&raiz, &raiz, &["init", "-q", "-b", "develop", "clon"])?;
-            let clon = raiz.join("clon");
-            let git = Git::nuevo().con_entorno(prueba::entorno(&raiz));
-            let sin = traer(&git, &clon, "plan");
-            let falta = raiz.join("no-existe.git");
-            let url = falta.to_str().ok_or("ruta no UTF-8")?;
-            prueba::sh(&raiz, &clon, &["remote", "add", "origin", url])?;
-            Ok((sin, traer(&git, &clon, "plan")))
-        })();
-        let _ = std::fs::remove_dir_all(&raiz);
-        let (sin, con) = r?;
+        prueba::sh(&raiz, &raiz, &["init", "-q", "-b", "develop", "clon"])?;
+        let clon = raiz.join("clon");
+        let git = Git::nuevo().con_entorno(prueba::entorno(&raiz));
+        let sin = traer(&git, &clon, "plan");
+        let falta = raiz.join("no-existe.git");
+        let url = falta.to_str().ok_or("ruta no UTF-8")?;
+        prueba::sh(&raiz, &clon, &["remote", "add", "origin", url])?;
+        let con = traer(&git, &clon, "plan");
         let principal = sin.map_err(|i| i.linea())?;
         assert!(principal.ends_with("clon"), "{principal:?}");
         let i = con

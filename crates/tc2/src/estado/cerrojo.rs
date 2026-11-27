@@ -66,11 +66,7 @@ mod tests {
     /// suelto en la carpeta comun.
     #[test]
     fn el_cerrojo_vive_en_la_carpeta_propia() -> std::io::Result<()> {
-        let comun = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("cerrojo-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&comun);
-        std::fs::create_dir_all(&comun)?;
+        let comun = crate::git::prueba::carpeta("cerrojo")?;
         let tomado = Cerrojo::tomar(&comun, Duration::from_millis(100));
         assert!(tomado.is_ok(), "{tomado:?}");
         assert!(comun.join("taskcodetwo").join("estado.lock").is_file());
@@ -80,7 +76,6 @@ mod tests {
         }
         assert_eq!(sueltos, ["taskcodetwo"]);
         drop(tomado);
-        let _ = std::fs::remove_dir_all(&comun);
         Ok(())
     }
 }

@@ -473,21 +473,8 @@ pub(crate) fn o_guion(s: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::Operacion;
+    use crate::estado::prueba::{ana, sin_catalogo};
     use crate::i18n::Idioma;
-
-    /// Carpeta temporal propia del test: se borra al acabar.
-    struct Carpeta(std::path::PathBuf);
-
-    impl Drop for Carpeta {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
-    }
-
-    fn sin_catalogo(_: &str) -> Option<Box<dyn Operacion>> {
-        None
-    }
 
     /// Criterio 1 de TASK-037 (unitario): con el agente o sin identidad,
     /// `approve rechazada motivo=identidad rol=persona` y ni una llamada a
@@ -495,15 +482,7 @@ mod tests {
     /// conserva su `cache=`.
     #[test]
     fn approve_sin_persona_no_toca_nada() {
-        use crate::identidad::Cuenta;
-        use crate::plataforma::Proveedor;
-        let agente = || -> Result<Quien, Informe> {
-            Ok(Quien::Agente(Cuenta {
-                proveedor: Proveedor::GitHub,
-                id: 7,
-                login: "ana".to_owned(),
-            }))
-        };
+        let agente = || -> Result<Quien, Informe> { Ok(ana()) };
         let sin_cache = || -> Result<Quien, Informe> {
             Err(Informe::nuevo("identidad", Resultado::Rechazada)
                 .con("motivo", "identidad")
@@ -537,15 +516,7 @@ mod tests {
     /// llamado, `uso` sin preguntar siquiera quien es.
     #[test]
     fn approve_hito_sin_persona_o_mal_llamado_no_toca_nada() {
-        use crate::identidad::Cuenta;
-        use crate::plataforma::Proveedor;
-        let agente = || -> Result<Quien, Informe> {
-            Ok(Quien::Agente(Cuenta {
-                proveedor: Proveedor::GitHub,
-                id: 7,
-                login: "ana".to_owned(),
-            }))
-        };
+        let agente = || -> Result<Quien, Informe> { Ok(ana()) };
         type Quienes<'a> = &'a dyn Fn() -> Result<Quien, Informe>;
         let nadie = || -> Result<Quien, Informe> { unreachable!() };
         let casos: [(&[&str], Quienes<'_>, &str); 7] = [
@@ -609,12 +580,7 @@ mod tests {
     /// una ruta con un salto de linea queda en una sola linea.
     #[test]
     fn fichero_vacio_no_utf8_grande_y_ruta_saneada() -> Result<(), std::io::Error> {
-        let raiz = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("plan-fichero-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&raiz);
-        std::fs::create_dir_all(&raiz)?;
-        let _borrar = Carpeta(raiz.clone());
+        let raiz = crate::git::prueba::carpeta("plan-fichero")?;
         let tope = crate::lectura::MAX_BYTES;
         for (nombre, bytes, motivo) in [
             ("vacio.md", b" \n\t\n".to_vec(), Some("vacio")),

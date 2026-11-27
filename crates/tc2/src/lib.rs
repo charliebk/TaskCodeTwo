@@ -70,6 +70,12 @@ pub mod verificacion;
 pub mod version;
 mod yaml;
 
+// 4D-29: el doble de `Plataforma` de `tests/comun/plataforma.rs` escribe
+// `tc2::`; con este alias el mismo fichero compila tambien en los tests
+// unitarios (`plataforma::prueba`).
+#[cfg(test)]
+extern crate self as tc2;
+
 pub use version::PROTOCOLO;
 
 use contrato::{Informe, Resultado};

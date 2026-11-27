@@ -139,19 +139,9 @@ impl Operacion for Guardar {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::EnMemoria;
-    use crate::identidad::Cuenta;
-    use crate::plataforma::Proveedor;
+    use crate::estado::prueba::{EnMemoria, ana};
     use crate::tarea::{Cuerpo, Tarea};
     use std::collections::BTreeMap;
-
-    fn ana() -> Quien {
-        Quien::Agente(Cuenta {
-            proveedor: Proveedor::GitHub,
-            id: 7,
-            login: "ana".to_owned(),
-        })
-    }
 
     /// Criterio 3: la lista de destinos; lo que no esta en ella no vale.
     #[test]

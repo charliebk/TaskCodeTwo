@@ -239,10 +239,7 @@ mod tests {
     /// No toca el binario, el PATH ni el registro.
     #[test]
     fn el_auxiliar_real_borra_tras_salir_el_proceso() -> io::Result<()> {
-        let dir = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("autoborrado-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
+        let dir = crate::git::prueba::carpeta("autoborrado")?;
         let sub = dir.join("carpeta con 'comilla' y $");
         std::fs::create_dir_all(&sub)?;
         let fichero = sub.join("tc2.exe");
@@ -264,7 +261,6 @@ mod tests {
         }
         let borrado = !fichero.exists() && !sub.exists();
         let tardo = inicio.elapsed();
-        let _ = std::fs::remove_dir_all(&dir);
         assert!(borrado, "tras {tardo:?} siguen el fichero o la carpeta");
         Ok(())
     }

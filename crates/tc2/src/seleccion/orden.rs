@@ -638,15 +638,11 @@ mod tests {
     /// `sin-informe`; uno que no existe sigue siendo `sin-informe`.
     #[test]
     fn informe_no_utf8_es_invalido() -> std::io::Result<()> {
-        let dir = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("seleccion-informe-{}", std::process::id()));
-        std::fs::create_dir_all(&dir)?;
+        let dir = crate::git::prueba::carpeta("seleccion-informe")?;
         let malo = dir.join("informe.json");
         std::fs::write(&malo, [b'{', 0xff, b'}'])?;
         let r = informe_revisor(&malo, "artefacto");
         let falta = informe_revisor(&dir.join("no-existe.json"), "artefacto");
-        let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(r, ("invalido", None));
         assert_eq!(falta, ("sin-informe", None));
         Ok(())

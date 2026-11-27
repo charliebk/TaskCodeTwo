@@ -258,25 +258,12 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::{estado, motivo};
-    use crate::identidad::Cuenta;
-    use crate::plataforma::Proveedor;
+    use crate::estado::prueba::{AHORA, ana, estado, motivo};
     use crate::tarea::{Cuerpo, Documento, Tarea};
-
-    /// 2026-11-17T10:20:30Z.
-    const AHORA: u64 = 1_794_910_830;
 
     /// La estimacion que pone la toma sin ninguna terminada en el estado
     /// (F3-13): `sin-datos`, calculada a la hora del `start`.
     const SIN_DATOS: &str = "estimacion:\n  calculada: \"2026-11-17T10:20:30Z\"\n  nivel: \"sin-datos\"\n  n: 0\n  por_fase: null\n  total: null\n  agente: null\n";
-
-    fn ana() -> Quien {
-        Quien::Agente(Cuenta {
-            proveedor: Proveedor::GitHub,
-            id: 7,
-            login: "ana".to_owned(),
-        })
-    }
 
     fn md(id: &str, estado: &str, deps: &[&str], asignado: Option<Asignado>) -> String {
         let mut t = Tarea::nueva(id, &format!("Tarea {id}"), "2026-11-01");

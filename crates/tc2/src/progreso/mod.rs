@@ -378,21 +378,14 @@ pub fn estado_del_proceso() -> Salida {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn dir(nombre: &str) -> PathBuf {
-        let d = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("progreso-busca-{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        d
-    }
+    use crate::git::prueba::carpeta as dir;
 
     /// La busqueda sin git: `.git` carpeta o fichero (`gitdir:` relativo o
     /// absoluto, con `commondir`), desde una subcarpeta; en un worktree de
     /// tarea, su ID.
     #[test]
     fn busca_sin_git() -> std::io::Result<()> {
-        let raiz = dir("busca");
+        let raiz = dir("progreso-busca-busca")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
         std::fs::create_dir_all(principal.join("src").join("a"))?;
@@ -437,7 +430,6 @@ mod tests {
         std::fs::create_dir_all(&raro)?;
         std::fs::write(raro.join(".git"), "basura")?;
         assert_eq!(buscar(&raro), None);
-        let _ = std::fs::remove_dir_all(&raiz);
         Ok(())
     }
 
@@ -477,7 +469,7 @@ mod tests {
     /// ella, da su linea.
     #[test]
     fn c7_fuera_de_un_repo() -> std::io::Result<()> {
-        let raiz = dir("fuera");
+        let raiz = dir("progreso-busca-fuera")?;
         let fuera = raiz.join("fuera");
         std::fs::create_dir_all(&fuera)?;
         assert!(
@@ -507,7 +499,6 @@ mod tests {
         let esperada = linea_en(&principal, 0);
         assert_ne!(esperada, linea::SIN_TAREA);
         assert_eq!(orden_estado("no es json", Some(&principal), 0), esperada);
-        let _ = std::fs::remove_dir_all(&raiz);
         Ok(())
     }
 
@@ -516,7 +507,7 @@ mod tests {
     /// `parar()` es verdadero; con stdout cerrado, termina bien.
     #[test]
     fn c9_seguir_con_reloj_y_parar_inyectados() -> std::io::Result<()> {
-        let raiz = dir("seguir");
+        let raiz = dir("progreso-busca-seguir")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
         std::fs::create_dir_all(&comun)?;
@@ -596,7 +587,6 @@ mod tests {
             assert_eq!(texto.lines().count(), esperadas, "{repetir:?}: {texto}");
             assert!(texto.lines().all(|l| l == lineas[1]), "{texto}");
         }
-        let _ = std::fs::remove_dir_all(&raiz);
         Ok(())
     }
 
@@ -606,7 +596,7 @@ mod tests {
     /// le anade un numero si choca).
     #[test]
     fn m4_actividad_con_carpeta_administrativa_de_otro_nombre() -> std::io::Result<()> {
-        let raiz = dir("admin");
+        let raiz = dir("progreso-busca-admin")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
         std::fs::create_dir_all(&comun)?;
@@ -639,7 +629,6 @@ mod tests {
         )?;
         let con = linea_en(&principal, ahora);
         assert!(!con.contains("sin actividad"), "{con}");
-        let _ = std::fs::remove_dir_all(&raiz);
         Ok(())
     }
 
@@ -647,7 +636,7 @@ mod tests {
     /// en un worktree de tarea, la suya.
     #[test]
     fn principal_y_worktree() -> std::io::Result<()> {
-        let raiz = dir("principal");
+        let raiz = dir("progreso-busca-principal")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
         std::fs::create_dir_all(&comun)?;
@@ -688,7 +677,6 @@ mod tests {
         std::fs::create_dir_all(&wt3)?;
         std::fs::write(wt3.join(".git"), "gitdir: ../../../.git/worktrees/TASK-003")?;
         assert_eq!(linea_en(&wt3, 1_000), linea::SIN_TAREA);
-        let _ = std::fs::remove_dir_all(&raiz);
         Ok(())
     }
 }

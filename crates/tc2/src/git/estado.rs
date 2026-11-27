@@ -498,14 +498,12 @@ mod tests {
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests_stdin {
     use super::*;
-    use crate::git::prueba::{aislar, entorno, sh};
+    use crate::git::prueba::{Carpeta, aislar, carpeta, entorno, sh};
     use crate::i18n::Idioma;
 
     /// Repo vacio de verdad en una carpeta temporal propia.
-    fn repo(nombre: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("tc2-estado-{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
+    fn repo(nombre: &str) -> Carpeta {
+        let d = carpeta(&format!("estado-{nombre}")).unwrap();
         aislar(&d).unwrap();
         sh(&d, &d, &["init", "-q"]).unwrap();
         d
@@ -537,7 +535,6 @@ mod tests_stdin {
                 "n={n}"
             );
         }
-        let _ = std::fs::remove_dir_all(&d);
     }
 
     /// Git falso que delega en el real salvo lo que intercepte su guion:
@@ -588,7 +585,6 @@ mod tests_stdin {
         assert!(i.linea().contains("git=cat-file"), "{}", i.linea());
         let diag = i.diagnostico_en(Idioma::Es).unwrap_or_default();
         assert!(diag.contains("fatal: x"), "{diag}");
-        let _ = std::fs::remove_dir_all(&d);
     }
 
     /// TASK-127: si `hash-object` devuelve menos shas que ficheros,
@@ -617,7 +613,6 @@ mod tests_stdin {
             "{:?}",
             git.registro()
         );
-        let _ = std::fs::remove_dir_all(&d);
     }
 
     /// MEN-2 de TASK-037: con un cambio que modifica el fichero del
@@ -683,7 +678,6 @@ mod tests_stdin {
             cuerpo.ends_with(&format!("Operacion: approve|x\nPlan-Blob: {nuevo}\n")),
             "{cuerpo}"
         );
-        let _ = std::fs::remove_dir_all(&d);
     }
 
     /// TASK-127: si git falla con la entrada por stdin, `con_entrada` da
@@ -730,6 +724,5 @@ mod tests_stdin {
         );
         let shas = String::from_utf8(r.expect("hash-object de un fichero que existe")).unwrap();
         assert_eq!(shas.trim().len(), 40, "{shas}");
-        let _ = std::fs::remove_dir_all(&d);
     }
 }

@@ -239,6 +239,7 @@ pub fn ids(carpeta: &Path) -> Vec<String> {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use crate::git::prueba::carpeta;
 
     /// Un progreso de ejemplo.
     pub(crate) fn ejemplo(id: &str) -> Progreso {
@@ -265,21 +266,13 @@ pub(crate) mod tests {
         }
     }
 
-    fn dir(nombre: &str) -> PathBuf {
-        let d = std::env::temp_dir()
-            .join("tc2-tests")
-            .join(format!("progreso-fichero-{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        d
-    }
-
     /// TASK-128: `escribir` dice que paso con el anterior. Sin progreso,
     /// `SinPrevio`; con uno bueno, `Rotado`; si el anterior no se puede
     /// escribir (aqui, una carpeta ocupa su ruta), `NoEscrito` y el nuevo
     /// queda escrito igual; sobre uno a medias, `NoEscrito`.
     #[test]
     fn escribir_dice_que_paso_con_el_anterior() -> std::io::Result<()> {
-        let d = dir("rotacion");
+        let d = carpeta("progreso-fichero-rotacion")?;
         let mut p = ejemplo("TASK-001");
         assert_eq!(escribir(&d, &p)?, Anterior::SinPrevio);
         p.calculada = 2_000;
@@ -295,7 +288,6 @@ pub(crate) mod tests {
         p.calculada = 4_000;
         assert_eq!(escribir(&d, &p)?, Anterior::NoEscrito);
         assert_eq!(leer(&d, "TASK-001"), Lectura::Bueno(p));
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 
@@ -305,7 +297,7 @@ pub(crate) mod tests {
     /// cambia en la ultima cifra; con el progreso re-serializado, falla).
     #[test]
     fn el_anterior_es_el_fichero_que_habia_byte_a_byte() -> std::io::Result<()> {
-        let d = dir("bytes");
+        let d = carpeta("progreso-fichero-bytes")?;
         let mut p = ejemplo("TASK-001");
         p.transcurrido = 0.009_027_842_777_777_777;
         escribir(&d, &p)?;
@@ -315,7 +307,6 @@ pub(crate) mod tests {
         q.calculada = 2_000;
         assert_eq!(escribir(&d, &q)?, Anterior::Rotado);
         assert_eq!(std::fs::read(ruta_anterior(&d, "TASK-001"))?, habia);
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 
@@ -323,7 +314,7 @@ pub(crate) mod tests {
     /// fichero a medias da el anterior; sin fichero, ninguno.
     #[test]
     fn anterior_y_fichero_a_medias() -> std::io::Result<()> {
-        let d = dir("anterior");
+        let d = carpeta("progreso-fichero-anterior")?;
         assert_eq!(leer(&d, "TASK-001"), Lectura::Ninguno);
         let mut p = ejemplo("TASK-001");
         escribir(&d, &p)?;
@@ -367,7 +358,6 @@ pub(crate) mod tests {
         borrar(&d, "TASK-001")?;
         assert_eq!(leer(&d, "TASK-001"), Lectura::Ninguno);
         assert!(ids(&d).is_empty());
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 
@@ -375,7 +365,7 @@ pub(crate) mod tests {
     /// (aqui, una carpeta con su nombre), el progreso se escribe igual.
     #[test]
     fn sin_anterior_escribe_el_progreso() -> std::io::Result<()> {
-        let d = dir("anterior-roto");
+        let d = carpeta("progreso-fichero-anterior-roto")?;
         let mut p = ejemplo("TASK-001");
         escribir(&d, &p)?;
         std::fs::create_dir_all(ruta_anterior(&d, "TASK-001").join("ocupado"))?;
@@ -383,7 +373,6 @@ pub(crate) mod tests {
         escribir(&d, &p)?;
         assert_eq!(leer(&d, "TASK-001"), Lectura::Bueno(p));
         assert!(ruta_anterior(&d, "TASK-001").is_dir());
-        let _ = std::fs::remove_dir_all(&d);
         Ok(())
     }
 }

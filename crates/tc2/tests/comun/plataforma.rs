@@ -1,8 +1,10 @@
-//! Soporte comun de los dobles de `Plataforma` de los tests de integracion
-//! (A8-05): cada doble implementa [`Parcial`] solo con lo que usa y se pasa
-//! envuelto en [`Doble`]. Una operacion que el test no espera hace `panic!`
-//! con su nombre del contrato. Los tests unitarios tienen el suyo en
-//! `plataforma::prueba` (otro crate).
+//! Soporte comun de los dobles de `Plataforma` de los tests (A8-05): cada
+//! doble implementa [`Parcial`] solo con lo que usa y se pasa envuelto en
+//! [`Doble`]. Una operacion que el test no espera hace `panic!` con su nombre
+//! del contrato, en vez de devolver un error en silencio. Es el mismo fichero
+//! para los tests de integracion y para los unitarios: `plataforma::prueba`
+//! lo incluye con `#[path]` (4D-29), y alli `tc2::` resuelve al propio crate
+//! por el alias `extern crate self as tc2` de `lib.rs`, solo en test.
 
 use std::ffi::OsString;
 
