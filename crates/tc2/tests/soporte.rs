@@ -224,6 +224,18 @@ fn worktrees_con_lanza_las_ordenes_en_cada_worktree() {
     }
 }
 
+/// 4D-48: `Fixture::subir_a_develop` deja los ficheros en `develop` del
+/// remoto, en un commit con el mensaje dado.
+#[test]
+fn subir_a_develop_publica_los_ficheros_en_el_remoto() {
+    let f = comun::Fixture::nueva("soporte-subir");
+    let (bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(&clon, &[("a/uno.txt", "1\n"), ("dos.txt", "2\n")], "subida");
+    assert_eq!(f.crudo(&bare, &["log", "-1", "--format=%s", "develop"]), "subida\n");
+    assert_eq!(f.crudo(&bare, &["show", "develop:a/uno.txt"]), "1\n");
+    assert_eq!(f.crudo(&bare, &["show", "develop:dos.txt"]), "2\n");
+}
+
 /// 4D-38: `git_intento` devuelve la salida de un git que falla sin hacer
 /// panic, y sin `GIT_CONFIG_GLOBAL` tampoco lanza git.
 #[test]

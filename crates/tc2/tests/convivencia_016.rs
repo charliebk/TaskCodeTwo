@@ -102,12 +102,7 @@ fn refs(f: &Fixture, dir: &Path) -> Vec<String> {
 fn la_huella_de_la_016_queda_intacta_tras_new_y_start() {
     let f = Fixture::nueva("convivencia-016");
     let (bare, clon) = f.remoto_y_clon();
-    for (rel, txt) in ARBOL_016 {
-        escribir(&clon, rel, txt);
-    }
-    f.crudo(&clon, &["add", "."]);
-    f.crudo(&clon, &["commit", "-q", "-m", "chore: tareas de la 0.16"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &ARBOL_016, "chore: tareas de la 0.16");
     f.crudo(&clon, &["fetch", "-q", "origin"]);
     let comun_016 = clon.join(".git").join("taskcode");
     for (rel, txt) in COMUN_016 {

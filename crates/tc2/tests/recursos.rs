@@ -105,10 +105,7 @@ fn tarea(id: &str, estado: &str, skills: &[&str]) -> String {
 fn repo(f: &Fixture, config: Option<&str>, tareas: &[(&str, String)]) -> (PathBuf, PathBuf) {
     let (bare, clon) = f.remoto_y_clon();
     if let Some(c) = config {
-        escribir(&clon, ".taskcode/config.yml", c);
-        f.crudo(&clon, &["add", ".taskcode/config.yml"]);
-        f.crudo(&clon, &["commit", "-q", "-m", "config"]);
-        f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+        f.subir_a_develop(&clon, &[(".taskcode/config.yml", c)], "config");
     }
     let mut ficheros = vec![("LEEME.md".to_owned(), "estado\n".to_owned())];
     ficheros.extend(

@@ -313,10 +313,11 @@ fn personas_ilegibles_se_avisan() {
     let (_bare, clon) = con_estado_montado(&f);
     let (c, _, err) = tc2(&f, &clon, &["roadmap", "--comparar"]);
     assert_eq!((c, err.as_str()), (Some(0), ""));
-    escribir(&clon, ".taskcode/personas.yml", "personas: [ esto no\n");
-    f.crudo(&clon, &["add", ".taskcode/personas.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "personas rotas"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(
+        &clon,
+        &[(".taskcode/personas.yml", "personas: [ esto no\n")],
+        "personas rotas",
+    );
     let (c, out, err) = tc2(&f, &clon, &["roadmap", "--comparar"]);
     assert_eq!(c, Some(0), "{out}");
     assert!(out.contains(" avisos=personas-ilegibles"), "{out}");

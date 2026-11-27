@@ -52,10 +52,7 @@ fn tarea(id: &str, estado: &str, rama: Option<&str>, quien: Option<&str>) -> Str
 /// repo aparte; devuelve (bare, clon, commit de la rama de estado).
 fn con_estado(f: &Fixture) -> (PathBuf, PathBuf, String) {
     let (bare, clon) = f.remoto_y_clon();
-    escribir(&clon, ".taskcode/personas.yml", PERSONAS);
-    f.crudo(&clon, &["add", ".taskcode/personas.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "personas"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &[(".taskcode/personas.yml", PERSONAS)], "personas");
     let ficheros = [
         ("TASK-001", tarea("TASK-001", "terminada", None, None)),
         (
@@ -536,10 +533,7 @@ fn board_con_la_plataforma_de_produccion() {
 fn c9_c10_inactivas_y_ya_no_tuyas() {
     let f = Fixture::nueva("tablero-f3-10");
     let (bare, clon) = f.remoto_y_clon();
-    escribir(&clon, ".taskcode/personas.yml", PERSONAS);
-    f.crudo(&clon, &["add", ".taskcode/personas.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "personas"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &[(".taskcode/personas.yml", PERSONAS)], "personas");
     let vieja = "## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2020-01-01T00:00:00Z | start | manual | persona | 0.1 |\n";
     let md = |id: &str, estado: &str, rama: &str, quien: Option<Asignado>| {
         let mut t = Tarea::nueva(id, &format!("Titulo de {id}"), "2026-01-01");

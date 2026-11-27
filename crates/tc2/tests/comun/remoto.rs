@@ -86,13 +86,11 @@ impl Fixture {
     /// `origin` en GitHub y la identidad de ana.
     pub fn preparar(&self, p: &Preparar<'_>) -> (PathBuf, PathBuf) {
         let (bare, prep) = self.remoto_y_clon();
-        escribir(&prep, ".taskcode/personas.yml", p.personas);
+        let mut ficheros = vec![(".taskcode/personas.yml", p.personas)];
         if let Some(c) = p.config {
-            escribir(&prep, ".taskcode/config.yml", c);
+            ficheros.push((".taskcode/config.yml", c));
         }
-        self.crudo(&prep, &["add", ".taskcode"]);
-        self.crudo(&prep, &["commit", "-q", "-m", "personas y config"]);
-        self.crudo(&prep, &["push", "-q", "origin", "develop"]);
+        self.subir_a_develop(&prep, &ficheros, "personas y config");
         for alta in p.altas {
             let mut args = vec!["new"];
             args.extend_from_slice(alta);

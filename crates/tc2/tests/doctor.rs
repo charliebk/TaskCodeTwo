@@ -24,10 +24,7 @@ const PERSONAS: &str = "personas:\n  - {id: 1001, login: \"ana\"}\n";
 /// desde un repo aparte (con `extra` de mas); devuelve (bare, clon).
 fn con_estado(f: &Fixture, extra: &[(&str, &str)]) -> (PathBuf, PathBuf) {
     let (bare, clon) = f.remoto_y_clon();
-    escribir(&clon, ".taskcode/personas.yml", PERSONAS);
-    f.crudo(&clon, &["add", ".taskcode/personas.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "personas"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &[(".taskcode/personas.yml", PERSONAS)], "personas");
     let mut ficheros = vec![(
         "TASK-001/tarea.md".to_owned(),
         tarea("TASK-001", 1, "planificada", &[]),

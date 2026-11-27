@@ -111,6 +111,17 @@ impl Fixture {
         (bare, clon)
     }
 
+    /// Escribe `ficheros` (ruta relativa y texto) en el clon `dir` y los sube
+    /// a `develop` de `origin` en un commit con `mensaje`.
+    pub fn subir_a_develop(&self, dir: &Path, ficheros: &[(&str, &str)], mensaje: &str) {
+        for (rel, texto) in ficheros {
+            escribir(dir, rel, texto);
+            self.crudo(dir, &["add", rel]);
+        }
+        self.crudo(dir, &["commit", "-q", "-m", mensaje]);
+        self.crudo(dir, &["push", "-q", "origin", "develop"]);
+    }
+
     /// Repo `nombre` en la raiz, en `develop` con un commit y sin remoto.
     pub fn repo_sin_remoto(&self, nombre: &str) -> PathBuf {
         let repo = self.raiz.join(nombre);

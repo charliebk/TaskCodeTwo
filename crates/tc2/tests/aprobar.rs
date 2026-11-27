@@ -19,10 +19,10 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use comun::{
-    Fixture, escribir,
+    Fixture,
     git::git_salida,
     lanzar, partes,
-    remoto::{CONFIG_AUTOMATICO, PERSONAS, Preparar, como_persona, cuenta, identificar},
+    remoto::{CONFIG_AUTOMATICO, Preparar, como_persona, cuenta},
     texto, valor,
 };
 use tc2::estado;
@@ -528,27 +528,17 @@ fn tc2_local(
 fn plan_approve_review_usan_la_seleccion() {
     let f = Fixture::nueva("approve-seleccion");
     let claude = comun::claude_con_brainstorm(&f.raiz, &["riesgos"]);
-    let (bare, prep) = f.remoto_y_clon();
-    escribir(&prep, ".taskcode/personas.yml", PERSONAS);
-    escribir(&prep, ".taskcode/config.yml", CONFIG_AUTOMATICO);
-    f.crudo(&prep, &["add", ".taskcode"]);
-    f.crudo(&prep, &["commit", "-q", "-m", "personas y config"]);
-    f.crudo(&prep, &["push", "-q", "origin", "develop"]);
-    let o = lanzar(
-        &prep,
-        f.entorno(),
-        &[
-            "new",
+    let (bare, a) = f.preparar(&Preparar {
+        config: Some(CONFIG_AUTOMATICO),
+        altas: &[&[
             "Puertas",
             "--objetivo",
             "Una funcion nueva",
             "--criterio",
             "el check pasa",
-        ],
-    );
-    assert_eq!(o.status.code(), Some(0), "{}", texto(&o.stdout));
-    let a = f.clon_github(&bare, "a");
-    identificar(&a, 1001, "ana");
+        ]],
+        ..Preparar::default()
+    });
     let mut e = f.entorno_ssh();
     e.push(("CLAUDE_CONFIG_DIR".into(), claude.as_os_str().to_owned()));
     let (c, out, err) = tc2_con(&a, e, &["plan", "TASK-001"]);
