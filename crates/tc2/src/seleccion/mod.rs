@@ -1111,8 +1111,9 @@ mod tests {
             assert_eq!(celdas(&s), esperado, "{}", t.tarea);
             primera.push((t, texto, carril, cx.to_owned(), s));
         }
-        // Determinista: con el catalogo y el inventario en otro orden, la
-        // misma huella (el «mismo hash» de la PoC) y la misma seleccion.
+        // Determinista: con el catalogo y el inventario en otro orden, los
+        // constructores dan el mismo valor (y la misma huella, el «mismo
+        // hash» de la PoC); la repeticion confirma la misma seleccion.
         let mut rs: Vec<Revisora> = cat.revisoras().to_vec();
         rs.extend(cat.otros().iter().cloned());
         rs.reverse();
@@ -1122,6 +1123,8 @@ mod tests {
         let mut ps = inv.plugins().to_vec();
         ps.reverse();
         let inv2 = Inventario::nuevo(es, ps);
+        assert_eq!(cat2, cat);
+        assert_eq!(inv2, inv);
         assert_eq!(cat2.huella(), cat.huella());
         assert_eq!(inv2.huella(), inv.huella());
         for (t, texto, carril, cx, s) in &primera {

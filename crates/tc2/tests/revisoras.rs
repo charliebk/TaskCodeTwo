@@ -338,3 +338,64 @@ fn rutas_en_fichero_por_encima_del_tope_fallan() -> std::io::Result<()> {
     assert!(err.contains("mas de"), "{err}");
     Ok(())
 }
+
+/// IMP-1 de TASK-164 (4D-71): un agente de `.claude/agents` en la base,
+/// declarado revisor de `puertas-seguridad` en `recursos:`, cuenta como
+/// instalado y revisa `.github/workflows`; el mismo agente solo en el arbol
+/// de trabajo no cuenta (F1-15 decision 2).
+#[test]
+fn agente_del_proyecto_cuenta_solo_desde_la_base() {
+    let config = "---
+formato: 2
+recursos:
+  - {id: ag-puertas, tipo: agente, rol: revisor, dominios: [puertas-seguridad]}
+";
+    let agente = "---
+name: ag-puertas
+description: revisa puertas
+---
+
+Revisa.
+";
+    let args = ["--json", "--rutas", "-", "--complejidad", "simple"];
+    let rutas = ".github/workflows/ci.yml
+";
+    let revisoras_de = |json: &str| -> serde_json::Value {
+        let v: serde_json::Value = serde_json::from_str(json).unwrap();
+        v["claves"].clone()
+    };
+    // En la base: entra y no hay aviso de dominio sin revisora.
+    let f = Fixture::nueva("revisoras-agente-base");
+    let (_bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(
+        &clon,
+        &[
+            (".taskcode/config.yml", config),
+            (".claude/agents/ag-puertas.md", agente),
+        ],
+        "agente del proyecto",
+    );
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    let (codigo, json) = revisoras(&f, &clon, &args, rutas);
+    assert_eq!(codigo, Some(0), "{json}");
+    let c = revisoras_de(&json);
+    assert_eq!(c["revisoras"], serde_json::json!(["ag-puertas"]), "{json}");
+    assert!(
+        !json.contains("dominio-sin-revisora:puertas-seguridad"),
+        "{json}"
+    );
+    // Solo en el arbol de trabajo: no cuenta.
+    let f = Fixture::nueva("revisoras-agente-worktree");
+    let (_bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", config)], "config");
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    escribir(&clon, ".claude/agents/ag-puertas.md", agente);
+    let (codigo, json) = revisoras(&f, &clon, &args, rutas);
+    assert_eq!(codigo, Some(0), "{json}");
+    let c = revisoras_de(&json);
+    assert!(!c["revisoras"].to_string().contains("ag-puertas"), "{json}");
+    assert!(
+        json.contains("dominio-sin-revisora:puertas-seguridad"),
+        "{json}"
+    );
+}
