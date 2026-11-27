@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ un lector de celdas y de Transiciones, una lista de eventos que comparten progre
 |---|---|---|---|---|
 | 2026-11-27T12:26:01Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-27T12:35:35Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-27T12:35:37Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
