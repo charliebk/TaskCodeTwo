@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
 asignado_a: charlie.bk@gmail.com
@@ -174,6 +174,7 @@ ni relanzamientos.
 | 2026-11-27T12:35:35Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-27T12:35:37Z | start | automatico | persona | 0.19.0 |
 | 2026-11-27T13:51:51Z | review | automatico | persona | 0.19.0 |
+| 2026-11-27T15:25:49Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -187,3 +188,10 @@ ni relanzamientos.
 ## Verificacion ligera
 
 - 2026-11-27T14:45:03Z: ronda 1; commit revisado a6b575ad32dc255d9de6938591edea310e0cc546; commit verificado 0281794762013b975bd3a99229c2cc9c6c7d9498; ficheros: crates/tc2/src/doctor/recursos.rs, crates/tc2/src/plan/aprobar.rs; corregidos: MEN-2, MEN-3; pendientes: MEN-1
+
+## Duracion
+
+- Estimada: 70 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 170 min
+- Paso de la hora: 170 min reales frente a 70 estimados
+- Cierre (finish): 2436 s, de 2026-11-27T14:45:13Z a 2026-11-27T15:25:49Z
