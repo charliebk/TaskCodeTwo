@@ -16,6 +16,16 @@ macro_rules! modulos {
     };
 }
 
+/// El uso de cada orden: las entradas cuyo nombre empieza por `USO_`, en el
+/// orden del catalogo. Es la fuente del uso global de `tc2`.
+pub fn usos() -> impl Iterator<Item = &'static Texto> {
+    todos().filter(|t| {
+        t.clave
+            .rsplit_once("::")
+            .is_some_and(|(_, nombre)| nombre.starts_with("USO_"))
+    })
+}
+
 modulos!(
     actualizar,
     ciclo,

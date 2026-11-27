@@ -294,7 +294,11 @@ impl Calculo {
 pub fn orden(args: &[String]) -> Informe {
     let uso = || {
         Informe::nuevo(NOMBRE, Resultado::Uso)
-            .diagnostico(Mensaje::nuevo(&t::USO_CONFIAR).con("claves", CLAVES.join(", ")))
+            .diagnostico(
+                Mensaje::nuevo(&t::CLAVES_CONFIABLES)
+                    .con_mensaje("uso", &t::USO_CONFIAR)
+                    .con("claves", CLAVES.join(", ")),
+            )
     };
     let [clave] = args else {
         return uso().con("motivo", "argumentos");

@@ -314,6 +314,20 @@ mod tests {
         assert_eq!(huecos("{A}"), Vec::<&str>::new());
     }
 
+    /// 4D-67: cada `USO_*` lleva el prefijo de uso y no tiene huecos, porque
+    /// el uso global le quita el prefijo y lo copia tal cual.
+    #[test]
+    fn usos_con_prefijo_y_sin_huecos() {
+        let mut total = 0;
+        for t in catalogo::usos() {
+            total += 1;
+            assert!(t.es.starts_with("uso: "), "{}: {}", t.clave, t.es);
+            assert!(t.en.starts_with("usage: "), "{}: {}", t.clave, t.en);
+            assert!(huecos(t.es).is_empty(), "{}: tiene huecos", t.clave);
+        }
+        assert!(total > 20, "solo {total} usos en el catalogo");
+    }
+
     /// Criterio de F2-8: falla si falta una traduccion. Que falte una de las
     /// dos ya no compila (macro `textos!`); aqui se comprueba que ninguna esta
     /// vacia, que el ingles no es el espanol copiado (salvo una lista

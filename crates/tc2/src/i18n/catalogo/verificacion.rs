@@ -3,8 +3,12 @@
 
 crate::i18n::textos! {
     USO_CONFIAR {
-        es: "uso: confiar [--json] <clave> (se pueden confiar: {claves})",
-        en: "usage: confiar [--json] <key> (keys that can be trusted: {claves})",
+        es: "uso: confiar [--json] <clave>",
+        en: "usage: confiar [--json] <key>",
+    }
+    CLAVES_CONFIABLES {
+        es: "{uso} (se pueden confiar: {claves})",
+        en: "{uso} (keys that can be trusted: {claves})",
     }
     CLAVE_DESCONOCIDA {
         es: "tc2 no sabe confiar la clave «{clave}»: las que se pueden confiar son {claves}",
