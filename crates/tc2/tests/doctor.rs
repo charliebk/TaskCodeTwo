@@ -137,8 +137,7 @@ fn tc2(
     // El inventario (F3-9) lee una carpeta de Claude Code propia, nunca la de
     // la maquina.
     e.push(("CLAUDE_CONFIG_DIR".into(), f.raiz.join("claude").into()));
-    e.extend(env.iter().map(|(k, v)| ((*k).into(), (*v).into())));
-    comun::partes(&comun::lanzar(dir, e, args))
+    comun::correr(dir, comun::con_pares(e, env), args)
 }
 
 /// C6: sin `git` en el PATH, `falla motivo=sin-git` (codigo 3) y lo demas

@@ -140,7 +140,7 @@ fn tc2_con_path(
     }
     e.push(("GIT_CEILING_DIRECTORIES".into(), f.raiz.clone().into()));
     e.push(("CLAUDE_CONFIG_DIR".into(), claude.as_os_str().to_owned()));
-    comun::partes(&comun::lanzar(dir, e, args))
+    comun::correr(dir, e, args)
 }
 
 fn json(out: &str) -> serde_json::Value {

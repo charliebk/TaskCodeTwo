@@ -18,7 +18,7 @@ use tc2::toma::Entorno;
 
 use super::git::{git_en, git_salida};
 use super::ops::{Escribir, Poner, sin_catalogo};
-use super::{Fixture, escribir, lanzar, volcado};
+use super::{Fixture, con_pares, escribir, lanzar, volcado};
 
 /// `origin` de los clones: GitHub por el host, servido por el «ssh» falso.
 pub const ORIGIN: &str = "ssh://git@github.com/o/r.git";
@@ -75,9 +75,7 @@ impl Fixture {
 
     /// Como [`Fixture::git_ssh`], con variables de mas (fechas de un commit).
     pub fn git_ssh_con(&self, dir: &Path, args: &[&str], vars: &[(&str, &str)]) -> String {
-        let mut e = self.entorno_ssh();
-        e.extend(vars.iter().map(|(k, v)| ((*k).into(), (*v).into())));
-        git_en(dir, &e, args)
+        git_en(dir, &con_pares(self.entorno_ssh(), vars), args)
     }
 
     /// Remoto con `personas.yml` (y `config.yml`, si se da) en `develop` y

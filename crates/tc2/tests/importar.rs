@@ -32,7 +32,7 @@ fn fichero(f: &Fixture, nombre: &str, contenido: &str) -> PathBuf {
 fn importar(f: &Fixture, dir: &Path, ruta: &Path, mas: &[&str]) -> (Option<i32>, String, String) {
     let mut args = vec!["import", ruta.to_str().unwrap()];
     args.extend_from_slice(mas);
-    comun::partes(&tc2(f, dir, &args))
+    comun::correr(dir, f.entorno(), &args)
 }
 
 /// Un lote de `n` entradas `H<i>` con cabecera; `deps(i)` da la linea de

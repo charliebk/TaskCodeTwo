@@ -24,7 +24,8 @@ use tc2::tarea::{Asignado, Cuerpo, Tarea};
 const SHA: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const PERSONAS: &str = "personas:\n  - {id: 7, login: \"ana\", correos: [\"ana@x.com\"]}\n";
 
-/// (codigo, stdout, stderr) de `tc2 <args>` en `dir`, sin tokens.
+/// (codigo, stdout, stderr) de `tc2 <args>` en `dir` con el idioma `idioma`
+/// y los pares `env`, sin tokens.
 fn tc2(
     f: &Fixture,
     dir: &Path,
@@ -32,10 +33,8 @@ fn tc2(
     args: &[&str],
     env: &[(&str, &str)],
 ) -> (Option<i32>, String, String) {
-    let mut e = f.entorno();
-    e.push((tc2::i18n::VARIABLE.into(), idioma.into()));
-    e.extend(env.iter().map(|(k, v)| ((*k).into(), (*v).into())));
-    comun::partes(&comun::lanzar(dir, e, args))
+    let e = comun::con_pares(f.entorno(), &[(tc2::i18n::VARIABLE, idioma)]);
+    comun::correr(dir, comun::con_pares(e, env), args)
 }
 
 /// [`tarea_con`] en el sprint 1 con su rama y, si se da, asignada a `quien`.

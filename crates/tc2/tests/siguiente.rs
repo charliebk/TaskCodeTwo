@@ -19,9 +19,8 @@ const RAMA: &str = estado::RAMA;
 fn next(f: &Fixture, dir: &Path, idioma: &str, args: &[&str]) -> (Option<i32>, String, String) {
     let mut v = vec!["next"];
     v.extend_from_slice(args);
-    let mut e = f.entorno();
-    e.push((tc2::i18n::VARIABLE.into(), idioma.into()));
-    comun::partes(&comun::lanzar(dir, e, &v))
+    let e = comun::con_pares(f.entorno(), &[(tc2::i18n::VARIABLE, idioma)]);
+    comun::correr(dir, e, &v)
 }
 
 /// Clon con la rama de estado ya traida, publicada con el juego de tareas
@@ -122,7 +121,7 @@ fn next_sin_red_usa_la_copia_del_clon() {
             "ssh://git@github.com/o/r.git",
         ],
     );
-    let (c, out, err) = comun::partes(&comun::lanzar(&clon, f.entorno_sin_red(), &["next"]));
+    let (c, out, err) = comun::correr(&clon, f.entorno_sin_red(), &["next"]);
     assert_eq!(c, Some(0), "{out} {err}");
     // El clon trajo la rama con un `git fetch` a mano: la marca no se
     // renovo, asi que es `nunca` (la hora nunca sale mas fresca de lo real).

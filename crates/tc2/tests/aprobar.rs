@@ -19,9 +19,8 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use comun::{
-    Fixture,
+    Fixture, correr,
     git::git_salida,
-    lanzar, partes,
     remoto::{CONFIG_AUTOMATICO, Preparar, como_persona, cuenta},
     texto, valor,
 };
@@ -62,7 +61,7 @@ fn tc2_con(
     entorno: Vec<(OsString, OsString)>,
     args: &[&str],
 ) -> (Option<i32>, String, String) {
-    let (c, out, err) = partes(&lanzar(dir, entorno, args));
+    let (c, out, err) = correr(dir, entorno, args);
     assert_eq!(out.lines().count(), 1, "{out}");
     (c, out.trim_end().to_owned(), err)
 }
@@ -513,7 +512,7 @@ fn tc2_local(
 ) -> (Option<i32>, String, String) {
     let mut e = f.entorno();
     e.push(("CLAUDE_CONFIG_DIR".into(), claude.as_os_str().to_owned()));
-    partes(&lanzar(dir, e, args))
+    correr(dir, e, args)
 }
 
 /// F4-6, criterio 3 (E2E): `plan` con «check» en un criterio detecta

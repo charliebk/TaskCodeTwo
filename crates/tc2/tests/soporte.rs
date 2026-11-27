@@ -151,6 +151,35 @@ fn partes_da_codigo_stdout_y_stderr_en_su_sitio() {
     );
 }
 
+/// IMP-1 (revision 1): `correr` lanza `tc2` con el entorno que se le da y
+/// devuelve codigo, stdout y stderr.
+#[test]
+fn correr_lanza_con_el_entorno_dado() {
+    let f = comun::Fixture::nueva("soporte-correr");
+    let ingles = comun::con_pares(f.entorno(), &[(tc2::i18n::VARIABLE, "en")]);
+    assert_eq!(
+        comun::correr(&f.raiz, ingles, &["next", "x"]),
+        (
+            Some(2),
+            "next uso motivo=argumentos-de-mas\n".to_owned(),
+            "usage: next [--json]\n".to_owned()
+        )
+    );
+}
+
+/// IMP-1 (revision 1): `con_pares` pone los pares detras del entorno, en
+/// orden (en `Command` gana el ultimo).
+#[test]
+fn con_pares_anade_los_pares_detras() {
+    let e = comun::con_pares(vec![("A".into(), "1".into())], &[("B", "2"), ("A", "3")]);
+    let esperado: Vec<(std::ffi::OsString, std::ffi::OsString)> = vec![
+        ("A".into(), "1".into()),
+        ("B".into(), "2".into()),
+        ("A".into(), "3".into()),
+    ];
+    assert_eq!(e, esperado);
+}
+
 /// 4D-44: `es_hora` acepta la hora que escribe `fecha::instante` y rechaza
 /// otra forma, una hora con texto de mas y una fecha que no existe.
 #[test]
