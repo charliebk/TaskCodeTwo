@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos
 asignado_a: charlie.bk@gmail.com
@@ -43,6 +43,7 @@ un lanzador con partes de Output, es_hora, tarea, bloque/leer2, fotos de carpeta
 |---|---|---|---|---|
 | 2026-11-27T04:43:25Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-27T04:52:49Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-27T04:52:50Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
