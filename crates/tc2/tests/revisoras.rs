@@ -293,6 +293,25 @@ fn plugin_con_skills_ilegible_da_aviso() {
     );
 }
 
+/// 4D-70 (A5-01, C8): sin `--plugin`, lo que `inventario::leer` no puede
+/// leer tambien sale como aviso: una carpeta `skills` de Claude Code que es
+/// un fichero da `ilegible:no-se-lee:skills`.
+#[test]
+fn sin_plugin_skills_ilegibles_dan_aviso() {
+    let f = Fixture::nueva("revisoras-ilegible-sin-plugin");
+    let (_bare, clon) = f.remoto_y_clon();
+    escribir(&f.raiz, "claude-vacia/skills", "no soy una carpeta");
+    let args = ["--json", "--rutas", "-", "--complejidad", "simple"];
+    let (codigo, json) = revisoras(&f, &clon, &args, "src/a.rs\n");
+    assert_eq!(codigo, Some(0), "{json}");
+    let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let avisos = v["claves"]["avisos"].as_array().unwrap();
+    assert!(
+        avisos.contains(&serde_json::json!("ilegible:no-se-lee:skills")),
+        "{json}"
+    );
+}
+
 /// MEN-1 de TASK-156: un `--rutas <fichero>` de `TOPE_RUTAS + 1` bytes es
 /// `error` con «mas de», igual que por stdin (nunca una lista vacia).
 #[test]
