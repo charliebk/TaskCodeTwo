@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-159-regla-4d-tests-comun-entornos-y-git
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 dependencias: []
 ---
 ## Objetivo
@@ -37,3 +37,9 @@ entorno ssh y sin red, puerto cerrado, clave ssh, hook que deniega, ficheros de 
 - [ ] 4D-39 (Desviacion MENOR, crates/tc2/tests/actualizar_cli.rs:130) corregido y comprobado contra el informe: Lanza la copia del binario sin la base de orden_tc2 (LC_ALL, GIT_TERMINAL_PROMPT y tokens quitados)
 - [ ] 4D-40 (Desviacion MENOR, crates/tc2/tests/agente_git/mod.rs:56) corregido y comprobado contra el informe: Rehace la carpeta temporal, el gitconfig aislado y el Drop de Fixture::nueva (crates/tc2/tests/comun/mod.rs:42-63)
 - [ ] 4D-41 (Desviacion MENOR, crates/tc2/tests/progreso.rs:266) corregido y comprobado contra el informe: Crea una carpeta temporal fuera de una Fixture que nadie borra
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-27T02:03:50Z | plan | automatico | persona | 0.19.0 |
