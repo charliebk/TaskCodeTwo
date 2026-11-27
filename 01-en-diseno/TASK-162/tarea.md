@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 dependencias: []
 ---
 ## Objetivo
@@ -32,3 +32,9 @@ un lector de celdas y de Transiciones, una lista de eventos que comparten progre
 - [ ] 4D-61 (Duplicacion IMPORTANTE, crates/tc2/src/progreso/calculo.rs:70) corregido y comprobado contra el informe: La lista de eventos (commits, coste y transiciones, ordenados y sin repetir) se decide aparte de crates/tc2/src/estimacion/real.rs:265-269
 - [ ] 4D-62 (Duplicacion IMPORTANTE, crates/tc2/src/progreso/calculo.rs:21) corregido y comprobado contra el informe: Los nombres de estado se redefinen como constantes en varios sitios (aquí, crates/tc2/src/toma/operacion.rs:47, revision/operacion.rs:38, estimacion/historico.rs:23, grafo.rs:27-29, ciclo/liberar.rs:69) y como literales en roadmap/generar.rs:102-104,...
 - [ ] 4D-63 (Duplicacion IMPORTANTE, crates/tc2/src/seleccion/tabla.rs:17) corregido y comprobado contra el informe: CARRILES escrito a mano otra vez; la fuente es Carril::TODOS y Carril::nombre (crates/tc2/src/carril.rs:27-43)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-27T12:26:01Z | plan | automatico | persona | 0.19.0 |
