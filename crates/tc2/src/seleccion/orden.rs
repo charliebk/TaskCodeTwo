@@ -18,11 +18,11 @@
 //! Inventario y catalogo:
 //! - con `--plugin <nombre>=<dir>` (el revisor en CI, con el plugin a una
 //!   version fijada), solo esos plugins (`<dir>/skills/<n>/SKILL.md`), las
-//!   skills del proyecto en la base y los agentes integrados: no se lee la
-//!   carpeta de Claude Code de la maquina, y el resultado no depende de lo
+//!   skills y los agentes del proyecto en la base y los agentes integrados:
+//!   no se lee la carpeta de Claude Code de la maquina, y el resultado no depende de lo
 //!   que tenga instalado el runner;
 //! - sin `--plugin`, el inventario de la maquina ([`crate::inventario::leer`])
-//!   con las skills del proyecto sustituidas por las de la base.
+//!   con las skills y los agentes del proyecto sustituidos por los de la base.
 //!
 //! Carril y complejidad: con `--tarea`, los de la tarea en la rama de estado
 //! (carril: el mayor del declarado por el tipo y el congelado; complejidad:

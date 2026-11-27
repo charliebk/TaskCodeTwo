@@ -17,8 +17,9 @@
 //!   skills;
 //! - [`de_instalados`]: los plugins habilitados del inventario, por la
 //!   carpeta que el inventario eligio para cada uno;
-//! - [`de_base`]: `.claude/skills` del proyecto **en la base**
-//!   (`origin/develop`), nunca del worktree del PR (decision 2).
+//! - [`de_base`]: `.claude/skills` y `.claude/agents` del proyecto **en la
+//!   base** (`origin/develop`), nunca del worktree del PR (decision 2); los
+//!   agentes solo entran en el inventario.
 
 use std::path::Path;
 
@@ -187,7 +188,7 @@ pub fn recurso_de(id: &str, texto: &str, ruta: &str) -> Option<Revisora> {
 /// metadatos de seleccion.
 #[derive(Debug, Clone, Default)]
 pub struct Lectura {
-    /// Skills encontradas (para el inventario).
+    /// Skills y agentes encontrados (para el inventario).
     pub entradas: Vec<Entrada>,
     /// Entradas del catalogo (revisoras y skills de diseno o ejecucion).
     pub revisoras: Vec<Revisora>,
@@ -256,9 +257,27 @@ pub fn de_instalados(inv: &Inventario) -> Vec<Revisora> {
     salida
 }
 
-/// Las skills de `.claude/skills` del proyecto en `base` (un commit o una
-/// ref, en produccion `origin/develop`), leidas con git: lo que el PR anada
-/// en su arbol no cuenta (decision 2).
+/// El tipo y el nombre de carpeta o fichero de una ruta del proyecto:
+/// `.claude/skills/<n>/SKILL.md` o `.claude/agents/<n>.md` (`.md` sin
+/// distinguir mayusculas), sin subcarpetas; lo demas, `None`.
+fn de_ruta(ruta: &str) -> Option<(Tipo, &str)> {
+    let (tipo, n) = match ruta.strip_prefix(".claude/skills/") {
+        Some(r) => (Tipo::Skill, r.strip_suffix("/SKILL.md")?),
+        None => {
+            let (n, ext) = ruta.strip_prefix(".claude/agents/")?.rsplit_once('.')?;
+            if !ext.eq_ignore_ascii_case("md") {
+                return None;
+            }
+            (Tipo::Agente, n)
+        }
+    };
+    (!n.is_empty() && !n.contains('/')).then_some((tipo, n))
+}
+
+/// Las skills de `.claude/skills` y los agentes de `.claude/agents` del
+/// proyecto en `base` (un commit o una ref, en produccion `origin/develop`),
+/// leidos con git: lo que el PR anada en su arbol no cuenta (decision 2).
+/// Los agentes van al inventario, nunca al catalogo.
 pub fn de_base(git: &Git, dir: &Path, base: &str) -> Result<Lectura, Informe> {
     const OP: &str = "revisoras";
     let listado = crate::git::exigir(
@@ -274,32 +293,28 @@ pub fn de_base(git: &Git, dir: &Path, base: &str) -> Result<Lectura, Informe> {
             base,
             "--",
             ".claude/skills",
+            ".claude/agents",
         ],
     )?;
-    let rutas: Vec<&str> = listado
+    let (rutas, tipos): (Vec<&str>, Vec<(Tipo, &str)>) = listado
         .lines()
-        .filter(|r| {
-            r.strip_prefix(".claude/skills/")
-                .and_then(|r| r.strip_suffix("/SKILL.md"))
-                .is_some_and(|n| !n.is_empty() && !n.contains('/'))
-        })
-        .collect();
+        .filter_map(|r| de_ruta(r).map(|t| (r, t)))
+        .unzip();
     let contenidos = crate::git::estado::leer_blobs(git, dir, OP, base, &rutas)?;
     let mut l = Lectura::default();
-    for (ruta, texto) in rutas.iter().zip(contenidos) {
+    for ((ruta, (tipo, carpeta)), texto) in rutas.iter().zip(tipos).zip(contenidos) {
         let Some(texto) = texto else { continue };
-        let carpeta = ruta
-            .trim_start_matches(".claude/skills/")
-            .trim_end_matches("/SKILL.md");
         let nombre = inventario::nombre_de(&texto, carpeta);
-        l.entradas.push(Entrada {
-            tipo: Tipo::Skill,
-            id: nombre.clone(),
-            origen: Origen::Proyecto,
-        });
-        if let Some(r) = recurso_de(&nombre, &texto, &format!("{base}:{ruta}")) {
+        if tipo == Tipo::Skill
+            && let Some(r) = recurso_de(&nombre, &texto, &format!("{base}:{ruta}"))
+        {
             l.revisoras.push(r);
         }
+        l.entradas.push(Entrada {
+            tipo,
+            id: nombre,
+            origen: Origen::Proyecto,
+        });
     }
     Ok(l)
 }
@@ -340,6 +355,48 @@ mod tests {
             "a".repeat(MAX_CABECERA as usize)
         );
         assert!(revisora_de("p:x", &lejos, "x").is_none());
+    }
+
+    /// A5-04: `de_base` lee tambien los agentes de `.claude/agents` de la
+    /// base (`<n>.md`, sin subcarpetas) y los da al inventario con origen
+    /// `Proyecto`; un bloque yaml en un agente no lo mete en el catalogo.
+    #[test]
+    fn de_base_lee_los_agentes_del_proyecto() -> crate::git::prueba::R<()> {
+        use crate::git::prueba::{aislar, carpeta, entorno, sh};
+        let raiz = carpeta("catalogo-agentes-de-base")?;
+        aislar(&raiz)?;
+        sh(&raiz, &raiz, &["init", "-q", "-b", "develop", "repo"])?;
+        let repo = raiz.join("repo");
+        let revisor = "```yaml\nrol: revisor\n```\n";
+        for (ruta, texto) in [
+            (
+                ".claude/agents/mi-agente.MD",
+                format!("---\nname: mi-agente\n---\n{revisor}"),
+            ),
+            (".claude/agents/sub/x.md", "---\nname: x\n---\n".to_owned()),
+            (".claude/agents/nota.txt", "nota".to_owned()),
+            (".claude/skills/s/SKILL.md", format!("---\nname: s\n---\n{revisor}")),
+        ] {
+            let f = repo.join(ruta);
+            std::fs::create_dir_all(f.parent().ok_or("sin padre")?)?;
+            std::fs::write(f, texto)?;
+        }
+        sh(&raiz, &repo, &["add", "."])?;
+        sh(&raiz, &repo, &["commit", "-q", "-m", "inicial"])?;
+        let git = Git::nuevo().con_entorno(entorno(&raiz));
+        let l = de_base(&git, &repo, "develop").map_err(|i| i.linea())?;
+        let entrada = |tipo, id: &str| Entrada {
+            tipo,
+            id: id.to_owned(),
+            origen: Origen::Proyecto,
+        };
+        assert_eq!(
+            l.entradas,
+            [entrada(Tipo::Agente, "mi-agente"), entrada(Tipo::Skill, "s")]
+        );
+        let ids: Vec<&str> = l.revisoras.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["s"]);
+        Ok(())
     }
 
     #[test]
