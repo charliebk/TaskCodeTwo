@@ -129,6 +129,7 @@ relativas a `crates/tc2/`):
     ROJO: `ronda_mayor_y_juegos_coinciden_con_ceros_delante`. Restaurado. (Un
     mutante que solo agrupaba `juegos_de_rondas` por `parse` quedo VERDE: la
     comparacion con `nombre_peticion_rol` ya rechaza `-01`; doble defensa.)
+- rust-wasm-reviewer — 93f5c39
 
 ## Transiciones
 
