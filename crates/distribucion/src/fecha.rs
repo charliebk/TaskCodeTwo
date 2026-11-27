@@ -40,6 +40,28 @@ pub fn fecha_de_dias(dias: i64) -> String {
     format!("{a:04}-{m:02}-{d:02}")
 }
 
+/// Dias desde 1970-01-01 de una fecha civil, la inversa de [`fecha_de_dias`]
+/// (algoritmo de Howard Hinnant, `days_from_civil`).
+pub fn dias_desde_epoca(anio: i64, mes: i64, dia: i64) -> i64 {
+    let y = if mes <= 2 { anio - 1 } else { anio };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (mes + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + dia - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+/// Dias del mes `mes` (1-12) del ano `anio` (gregoriano proleptico).
+pub fn dias_del_mes(anio: i64, mes: i64) -> i64 {
+    match mes {
+        2 if anio % 4 == 0 && (anio % 100 != 0 || anio % 400 == 0) => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -53,6 +75,25 @@ mod tests {
         assert_eq!(fecha_de_dias(-1), "1969-12-31");
         // Antes del 0000-03-01 la era es negativa: exige `div_euclid`.
         assert_eq!(fecha_de_dias(-719_469), "0000-02-29");
+    }
+
+    /// 4D-52: `dias_desde_epoca` deshace `fecha_de_dias`, tambien en los 29
+    /// de febrero y antes de 1970.
+    #[test]
+    fn dias_desde_epoca_es_la_inversa_de_fecha_de_dias() {
+        for (dias, a, m, d) in [
+            (-1, 1969, 12, 31),
+            (0, 1970, 1, 1),
+            (11_016, 2000, 2, 29),
+            (19_782, 2024, 2, 29),
+            (20_772, 2026, 11, 15),
+        ] {
+            assert_eq!(dias_desde_epoca(a, m, d), dias, "{a}-{m}-{d}");
+            assert_eq!(fecha_de_dias(dias), format!("{a:04}-{m:02}-{d:02}"));
+        }
+        assert_eq!(dias_del_mes(2024, 2), 29);
+        assert_eq!(dias_del_mes(1900, 2), 28);
+        assert_eq!(dias_del_mes(2000, 2), 29);
     }
 
     /// 4D-51: el reloj da un instante posterior al 2026-11-15 (cuando se

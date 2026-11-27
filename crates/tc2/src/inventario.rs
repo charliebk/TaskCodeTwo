@@ -657,93 +657,6 @@ fn cargar_plugin(
     true
 }
 
-/// Dias desde 1970-01-01 de una fecha civil (algoritmo de H. Hinnant).
-fn dias_desde_epoca(anio: i64, mes: i64, dia: i64) -> i64 {
-    let y = if mes <= 2 { anio - 1 } else { anio };
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let mp = (mes + 9) % 12;
-    let doy = (153 * mp + 2) / 5 + dia - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    era * 146_097 + doe - 719_468
-}
-
-/// Dias del mes `mes` (1-12) del ano `anio` (gregoriano proleptico).
-fn dias_del_mes(anio: i64, mes: i64) -> i64 {
-    match mes {
-        2 if anio % 4 == 0 && (anio % 100 != 0 || anio % 400 == 0) => 29,
-        2 => 28,
-        4 | 6 | 9 | 11 => 30,
-        _ => 31,
-    }
-}
-
-/// Milisegundos desde la epoca de un texto ISO 8601 / RFC 3339
-/// (`AAAA-MM-DD`, opcionalmente `THH:MM[:SS[.fff]]` y `Z` o `+HH:MM`);
-/// `None` si no tiene esa forma o algun campo esta fuera de rango.
-pub(crate) fn ms_de_iso(s: &str) -> Option<i64> {
-    let num = |x: &str| -> Option<i64> {
-        (!x.is_empty() && x.bytes().all(|b| b.is_ascii_digit()))
-            .then(|| x.parse().ok())
-            .flatten()
-    };
-    let (fecha, resto) = s.split_at_checked(10)?;
-    let mut f = fecha.split('-');
-    let (anio, mes, dia) = (num(f.next()?)?, num(f.next()?)?, num(f.next()?)?);
-    if f.next().is_some()
-        || !(1..=12).contains(&mes)
-        || !(1..=dias_del_mes(anio, mes)).contains(&dia)
-    {
-        return None;
-    }
-    let mut ms = dias_desde_epoca(anio, mes, dia) * 86_400_000;
-    if resto.is_empty() {
-        return Some(ms);
-    }
-    let resto = resto.strip_prefix(['T', 't', ' '])?;
-    // Zona: `Z`, `+HH:MM` o `-HH:MM` al final.
-    let (hora, zona) = match resto.find(['Z', 'z', '+', '-']) {
-        Some(i) => resto.split_at(i),
-        None => (resto, ""),
-    };
-    let desfase = match zona {
-        "" | "Z" | "z" => 0,
-        z => {
-            let signo = if z.starts_with('-') { -1 } else { 1 };
-            let (h, m) = z.get(1..)?.split_once(':')?;
-            let (h, m) = (num(h)?, num(m)?);
-            if h > 23 || m > 59 {
-                return None;
-            }
-            signo * (h * 60 + m) * 60_000
-        }
-    };
-    let (hms, frac) = hora.split_once('.').unwrap_or((hora, ""));
-    let mut p = hms.split(':');
-    let h = num(p.next()?)?;
-    let mi = num(p.next()?)?;
-    let se = p.next().map_or(Some(0), num)?;
-    // Sin segundo intercalar (como `strptime` de la PoC de F1-17).
-    if p.next().is_some() || h > 23 || mi > 59 || se > 59 {
-        return None;
-    }
-    let fr = if frac.is_empty() {
-        0
-    } else {
-        if !frac.bytes().all(|b| b.is_ascii_digit()) {
-            return None;
-        }
-        // Los tres primeros digitos son milisegundos.
-        let mut d: String = frac.chars().take(3).collect();
-        while d.len() < 3 {
-            d.push('0');
-        }
-        num(&d)?
-    };
-    ms += ((h * 60 + mi) * 60 + se) * 1000 + fr - desfase;
-    Some(ms)
-}
-
 /// Clave de orden de `lastUpdated`: milisegundos desde la epoca, de un
 /// numero (ms) o de un texto ISO 8601. Un valor ausente, negativo, no
 /// finito, fuera de rango o que no es fecha da `None`, que nunca gana a una
@@ -763,7 +676,7 @@ fn orden_de_fecha(v: Option<&Value>) -> Option<i64> {
             let ms = (f.is_finite() && (0.0..9.0e15).contains(&f)).then(|| f.trunc() as i64);
             ms
         }
-        Value::String(s) => ms_de_iso(s.trim()).filter(|ms| *ms >= 0),
+        Value::String(s) => crate::fecha::ms_de_iso(s.trim()).filter(|ms| *ms >= 0),
         _ => None,
     }
 }
@@ -1680,36 +1593,6 @@ mod tests {
             assert_eq!(f(malo.clone()), None, "{malo}");
         }
         assert_eq!(orden_de_fecha(None), None);
-        // Dias que no existen en su mes y segundo 60 (H2 de TASK-083, ronda
-        // 1): ninguna fecha, como `strptime`.
-        for malo in [
-            "2026-02-29T10:00:00Z",
-            "2026-02-31T10:00:00Z",
-            "2026-04-31T10:00:00Z",
-            "2026-06-31",
-            "2026-09-31",
-            "2026-11-31",
-            "1900-02-29",
-            "2026-01-01T10:00:60Z",
-            "2026-01-32",
-            "2026-01-00",
-        ] {
-            assert_eq!(ms_de_iso(malo), None, "{malo}");
-        }
-        for bueno in [
-            "2024-02-29T10:00:00Z",
-            "2000-02-29",
-            "2026-02-28T23:59:59Z",
-            "2026-04-30",
-            "2026-12-31T00:00:00Z",
-            "2026-01-31",
-        ] {
-            assert!(ms_de_iso(bueno).is_some(), "{bueno}");
-        }
-        assert_eq!(
-            ms_de_iso("2024-02-29"),
-            ms_de_iso("2024-03-01").map(|x| x - 86_400_000)
-        );
         // Numero mas reciente contra texto ISO mas antiguo (y contra uno
         // invalido que, por texto, ordenaria despues): gana el numero.
         let m = Tmp::nueva("h4")?;

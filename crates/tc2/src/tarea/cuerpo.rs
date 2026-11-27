@@ -246,7 +246,7 @@ impl Cuerpo {
             .lines()
             .rev()
             .filter_map(|l| l.trim().strip_prefix('|')?.split('|').next())
-            .find_map(|fecha| crate::inventario::ms_de_iso(fecha.trim()))
+            .find_map(|fecha| crate::fecha::ms_de_iso(fecha.trim()))
             .and_then(|ms| u64::try_from(ms / 1000).ok())
     }
 }

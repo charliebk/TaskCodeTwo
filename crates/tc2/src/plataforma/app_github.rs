@@ -254,7 +254,7 @@ impl CredencialesApp {
             return Err(fallo_estado(&r, causas::PERMISOS_NO_CONCEDIDOS));
         }
         let t: TokenApi = leer(&r)?;
-        let expira = crate::inventario::ms_de_iso(&t.expires_at)
+        let expira = crate::fecha::ms_de_iso(&t.expires_at)
             .and_then(|ms| u64::try_from(ms / 1000).ok())
             .ok_or_else(|| FalloCredencial::Acunar {
                 causa: causas::RESPUESTA_INESPERADA,
