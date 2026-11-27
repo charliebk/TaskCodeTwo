@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2478041
 tokens_implementacion: 22989054
-tokens_revision: null
+tokens_revision: 9764685
 creado: 2026-11-26
 actualizado: 2026-11-27
 dependencias: []
@@ -155,6 +155,11 @@ relanzar nada.
   - M7 (4D-70): quitar `avisos_de_ilegibles` de la rama sin `--plugin`. ROJO:
     `sin_plugin_skills_ilegibles_dan_aviso`. Restaurado.
 - rust-wasm-reviewer — 640c669
+- rust-wasm-reviewer — 2989e25
+- 4D ronda 2 — 2989e25: helper buscado (Fixture::subir_a_develop, revisoras), usos buscados, IMP-1 y MEN-1 citados, 2 mutantes
+  - A (IMP-1): `fuentes` descarta los agentes de la base. ROJO:
+    `agente_del_proyecto_cuenta_solo_desde_la_base`. Restaurado.
+  - B (IMP-1): sin el filtro `origen != Proyecto`. ROJO: el mismo test. Restaurado.
 
 ## Transiciones
 
@@ -172,3 +177,4 @@ relanzar nada.
 | 2026-11-27T19:20:46Z | diseno | agente:a49fab454d0156f5f | 80 | 100343 | 2348771 | 28847 | 60 | 2478041 | - | - |
 | 2026-11-27T20:30:46Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 22 | 8283 | 9563617 | 3846 | 0 | 9575768 | - | - |
 | 2026-11-27T20:30:46Z | implementacion | agente:a74ce667f7ab06987 | 172 | 407563 | 12958808 | 46743 | 17 | 13413286 | - | - |
+| 2026-11-27T21:21:38Z | revision | agente:aa300fe3cd325d531 | 124 | 195765 | 9530516 | 38280 | 15 | 9764685 | 1 | rust-wasm-reviewer |
