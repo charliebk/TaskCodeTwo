@@ -72,9 +72,8 @@ pub(crate) const CLAVES: [&str; 21] = [
 /// una tarea de antes se lee y se reescribe byte a byte igual).
 pub(crate) const OPCIONALES: [&str; 1] = ["lote"];
 
-// Sin `zonas` (F1-17) ni `hito` (F1-18) ni el `roles` ampliado de F1-15:
-// hasta que los recoja la tarea que los usa, `zonas` y `hito` se conservan
-// como claves desconocidas.
+// Sin `zonas` (F1-17) ni `hito` (F1-18): se conservan como claves
+// desconocidas.
 
 /// Claves del formato 1 (`TASK_FIELD_ORDER` del plugin 0.16.1).
 pub(crate) const CLAVES_V1: [&str; 22] = [

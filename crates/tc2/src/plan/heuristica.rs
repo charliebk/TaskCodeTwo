@@ -283,7 +283,7 @@ pub fn por_nivel(nivel: &str) -> u8 {
         .unwrap_or(0)
 }
 
-/// Roles que pide un nivel para un tipo: el tope de `hotfix` es un minimo.
+/// Roles que pide un nivel para un tipo: el tope de `hotfix` es un maximo.
 fn con_tope(nivel: &str, tipo: &str) -> u8 {
     let n = por_nivel(nivel);
     if tipo == "hotfix" {
