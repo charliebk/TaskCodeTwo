@@ -6,13 +6,12 @@
 //! tambien usa `xtask`; aqui se reexportan para que `tc2` siga llamando a
 //! `crate::fecha`.
 
-pub(crate) use distribucion::fecha::fecha_de_dias;
 pub use distribucion::fecha::{ahora, instante};
 use distribucion::fecha::{dias_del_mes, dias_desde_epoca};
 
 /// Fecha de hoy en UTC, `AAAA-MM-DD`.
 pub(crate) fn hoy() -> String {
-    fecha_de_dias(i64::try_from(ahora() / 86_400).unwrap_or(0))
+    instante(ahora()).get(..10).unwrap_or_default().to_owned()
 }
 
 /// Milisegundos desde la epoca de un texto ISO 8601 / RFC 3339
@@ -87,6 +86,22 @@ mod tests {
 
     /// Dias que no existen en su mes y segundo 60 (H2 de TASK-083, ronda
     /// 1): ninguna fecha, como `strptime`. Venian de `inventario` (4D-52).
+    #[test]
+    fn ms_de_iso_aplica_el_desfase_horario() {
+        // MEN-3 de TASK-161: +02:00 va dos horas por delante de UTC y
+        // -02:00 dos por detras.
+        let utc = |t: &str| ms_de_iso(t).unwrap_or_default();
+        assert_eq!(
+            utc("2026-01-01T10:00:00+02:00"),
+            utc("2026-01-01T08:00:00Z")
+        );
+        assert_eq!(
+            utc("2026-01-01T10:00:00-02:00"),
+            utc("2026-01-01T12:00:00Z")
+        );
+        assert_ne!(utc("2026-01-01T08:00:00Z"), 0);
+    }
+
     #[test]
     fn ms_de_iso_rechaza_lo_que_no_es_fecha() {
         for malo in [

@@ -211,14 +211,19 @@ pub fn leer_sumas(texto: &str) -> Result<Vec<(String, String)>, String> {
 
 /// 64 hex en minusculas.
 pub fn hash_valido(hash: &str) -> bool {
-    hash.len() == 64 && hash.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    hash.len() == 64 && hex_minuscula(hash)
 }
 
 /// Un SHA de commit completo (SHA-1 o SHA-256), en minusculas, como lo dan
 /// git y las APIs de GitHub y GitLab. La unica regla para `tc2` y `xtask`
 /// (MEN-4 de TASK-153).
 pub fn es_sha(t: &str) -> bool {
-    matches!(t.len(), 40 | 64) && t.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    matches!(t.len(), 40 | 64) && hex_minuscula(t)
+}
+
+/// Solo cifras hexadecimales en minusculas (MEN-1 de TASK-161).
+fn hex_minuscula(t: &str) -> bool {
+    t.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 /// Una linea con el formato de `sha256sum` (modo texto): `<hex>  <fichero>`.
