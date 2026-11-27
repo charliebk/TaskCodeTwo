@@ -30,20 +30,11 @@ fn tc2(
     idioma: &str,
     args: &[&str],
     env: &[(&str, &str)],
-) -> (i32, String, String) {
-    let o = comun::orden_tc2()
-        .current_dir(dir)
-        .args(args)
-        .envs(f.entorno())
-        .env("TC2_IDIOMA", idioma)
-        .envs(env.iter().copied())
-        .output()
-        .expect("lanzar tc2");
-    (
-        o.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&o.stdout).into_owned(),
-        String::from_utf8_lossy(&o.stderr).into_owned(),
-    )
+) -> (Option<i32>, String, String) {
+    let mut e = f.entorno();
+    e.push((tc2::i18n::VARIABLE.into(), idioma.into()));
+    e.extend(env.iter().map(|(k, v)| ((*k).into(), (*v).into())));
+    comun::partes(&comun::lanzar(dir, e, args))
 }
 
 fn tarea(id: &str, estado: &str, rama: Option<&str>, quien: Option<&str>) -> String {
@@ -244,7 +235,7 @@ fn dos_clones_dan_lo_mismo() {
     ] {
         let (ca, oa, _) = tc2(&f, &a, "es", &args, &[]);
         let (cb, ob, _) = tc2(&f, &b, "en", &args, &[]);
-        assert_eq!((ca, cb), (0, 0), "{args:?}: {oa}");
+        assert_eq!((ca, cb), (Some(0), Some(0)), "{args:?}: {oa}");
         assert_eq!(sin_hora(&oa), sin_hora(&ob), "{args:?}");
         assert!(
             oa.contains(&format!("\"commit\":\"{}\"", &commit[..12])),
@@ -253,7 +244,7 @@ fn dos_clones_dan_lo_mismo() {
     }
     for args in [vec!["next", "--json"], vec!["roadmap", "--json"]] {
         let (c, o, _) = tc2(&f, &a, "es", &args, &[]);
-        assert_eq!(c, 0, "{args:?}: {o}");
+        assert_eq!(c, Some(0), "{args:?}: {o}");
         assert!(
             o.contains(&format!("\"commit\":\"{}\"", &commit[..12])),
             "{o}"
@@ -305,14 +296,14 @@ fn board_y_status_no_escriben_nada() {
         vec!["board", "--json", "--sin-plataforma"],
     ] {
         let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
-        assert_eq!(c, 0, "{args:?}: {out} {err}");
+        assert_eq!(c, Some(0), "{args:?}: {out} {err}");
         assert_eq!(foto(&f, &clon), antes, "{args:?} cambio algo");
     }
     let (c, out, err) = tc2(&f, &clon, "es", &["board", "--escribir"], &[]);
     assert_eq!(
         (c, out.as_str(), err.as_str()),
         (
-            2,
+            Some(2),
             "board uso motivo=argumentos\n",
             "uso: board [--sin-plataforma] [--json]\n"
         )
@@ -320,7 +311,7 @@ fn board_y_status_no_escriben_nada() {
     let (c, out, _) = tc2(&f, &clon, "en", &["status", "x"], &[]);
     assert_eq!(
         (c, out.as_str()),
-        (2, "status uso motivo=argumentos-de-mas\n")
+        (Some(2), "status uso motivo=argumentos-de-mas\n")
     );
     assert_eq!(foto(&f, &clon), antes);
     assert!(!clon.join("docs").join("BOARD.md").exists());
@@ -332,7 +323,7 @@ fn board_y_status_no_escriben_nada() {
         let (c, out, _) = tc2(&otra, &sin, "es", &[orden], &[]);
         assert_eq!(
             (c, out),
-            (3, format!("{orden} rechazada motivo=sin-rama-de-estado\n"))
+            (Some(3), format!("{orden} rechazada motivo=sin-rama-de-estado\n"))
         );
     }
 }
@@ -483,7 +474,7 @@ fn board_con_la_plataforma_de_produccion() {
     let t0 = std::time::Instant::now();
     let (c, out, err) = tc2(&f, &clon, "es", &["board", "--json"], &token);
     let tardo = t0.elapsed();
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     let v: serde_json::Value = serde_json::from_str(&out).unwrap();
     let k = &v["claves"];
     assert_eq!(
@@ -507,7 +498,7 @@ fn board_con_la_plataforma_de_produccion() {
     );
     // Texto: la columna de PR y los avisos en stderr con codigo 0.
     let (c, out, err) = tc2(&f, &clon, "es", &["board"], &token);
-    assert_eq!(c, 0);
+    assert_eq!(c, Some(0));
     assert!(
         out.contains("  TASK-004  Titulo de TASK-004  —     #15 (borrador)\n"),
         "{out}"
@@ -515,9 +506,9 @@ fn board_con_la_plataforma_de_produccion() {
     assert_eq!(err, "aviso: en revision sin PR abierto listo: TASK-004\n");
     // `status` no llama; sin token, `sin-credenciales` sin llamar.
     let (c, _, _) = tc2(&f, &clon, "es", &["status"], &token);
-    assert_eq!(c, 0);
+    assert_eq!(c, Some(0));
     let (c, out, err) = tc2(&f, &clon, "en", &["board", "--json"], &con_ssh);
-    assert_eq!(c, 0);
+    assert_eq!(c, Some(0));
     assert!(out.contains("\"plataforma\":\"sin-credenciales\""), "{out}");
     assert!(
         err.starts_with("warning: pull requests were not read"),
@@ -538,7 +529,7 @@ fn board_con_la_plataforma_de_produccion() {
         ],
     );
     let (c, out, err) = tc2(&f, &clon, "es", &["board", "--json"], &token);
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     assert!(out.contains("\"plataforma\":\"sin-red\""), "{out}");
     assert!(
         out.contains("\"en-revision\":[\"TASK-003\",\"TASK-004\"]"),
@@ -605,14 +596,14 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
     );
     f.crudo(&clon, &["fetch", "-q", "origin"]);
     let (c, out, err) = tc2(&f, &clon, "es", &["status", "--json"], &[]);
-    assert_eq!((c, err.as_str()), (0, ""), "{out}");
+    assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
     let v: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(v["claves"]["inactivas"], "1", "{out}");
     assert!(v["claves"].get("ya-no-tuyas").is_none(), "{out}");
     let (_, texto, _) = tc2(&f, &clon, "es", &["status"], &[]);
     assert!(texto.trim_end().ends_with(" · sin actividad 1"), "{texto}");
     let (c, texto, _) = tc2(&f, &clon, "es", &["board", "--sin-plataforma"], &[]);
-    assert_eq!(c, 0);
+    assert_eq!(c, Some(0));
     let fila = |id: &str| {
         texto
             .lines()
@@ -638,14 +629,18 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
         ],
     );
     let (c, out, err) = tc2(&f, &clon, "es", &["status", "--json"], &[]);
-    assert_eq!((c, err.as_str()), (0, ""), "sin cache no se avisa: {out}");
+    assert_eq!(
+        (c, err.as_str()),
+        (Some(0), ""),
+        "sin cache no se avisa: {out}"
+    );
     comun::remoto::identificar(&clon, 7, "ana");
     for args in [
         vec!["status", "--json"],
         vec!["board", "--json", "--sin-plataforma"],
     ] {
         let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
-        assert_eq!(c, 0, "{args:?}: {out}");
+        assert_eq!(c, Some(0), "{args:?}: {out}");
         let v: serde_json::Value = serde_json::from_str(&out).unwrap();
         assert_eq!(
             v["claves"]["ya-no-tuyas"],

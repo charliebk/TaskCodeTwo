@@ -29,15 +29,15 @@ fn fichero(f: &Fixture, nombre: &str, contenido: &str) -> PathBuf {
 }
 
 /// `import <fichero> [args]`: (codigo, stdout, stderr).
-fn importar(f: &Fixture, dir: &Path, ruta: &Path, mas: &[&str]) -> (i32, String, String) {
+fn importar(
+    f: &Fixture,
+    dir: &Path,
+    ruta: &Path,
+    mas: &[&str],
+) -> (Option<i32>, String, String) {
     let mut args = vec!["import", ruta.to_str().unwrap()];
     args.extend_from_slice(mas);
-    let o = tc2(f, dir, &args);
-    (
-        o.status.code().unwrap_or(-1),
-        texto(&o.stdout),
-        texto(&o.stderr),
-    )
+    comun::partes(&tc2(f, dir, &args))
 }
 
 /// Un lote de `n` entradas `H<i>` con cabecera; `deps(i)` da la linea de
@@ -93,7 +93,7 @@ fn c1_c3_importa_37_en_un_commit_y_repetir_no_crea_nada() {
     };
     let ruta = fichero(&f, "hito37.md", &lote("hito37", 3, 37, deps));
     let (codigo, out, err) = importar(&f, &a, &ruta, &[]);
-    assert_eq!(codigo, 0, "{out} {err}");
+    assert_eq!(codigo, Some(0), "{out} {err}");
     assert!(
         out.starts_with(&format!(
             "import ok creadas=37 existentes=0 ids={} operacion=import commit=",
@@ -148,7 +148,7 @@ fn c1_c3_importa_37_en_un_commit_y_repetir_no_crea_nada() {
     // C3: repetirlo no crea nada ni publica nada.
     let antes = f.huella(&bare, &a);
     let (codigo, out, err) = importar(&f, &a, &ruta, &[]);
-    assert_eq!(codigo, 0, "{out} {err}");
+    assert_eq!(codigo, Some(0), "{out} {err}");
     assert!(
         out.starts_with("import sin-cambios creadas=0 existentes=37 operacion=import"),
         "{out}"
@@ -172,7 +172,7 @@ fn c2_dependencias_externas_validadas_y_errores_sin_commit() {
         "### E1 Usa la existente\n> o\n- c\nDependencias: TASK-001\n### E2 Y la local\n> o\n- c\nDependencias: E1, TASK-001\n",
     );
     let (codigo, out, err) = importar(&f, &a, &ruta, &["--sprint", "2"]);
-    assert_eq!(codigo, 0, "{out} {err}");
+    assert_eq!(codigo, Some(0), "{out} {err}");
     assert_eq!(valor(&out, "ids"), Some("TASK-002,TASK-003"), "{out}");
     assert!(
         f.publicado(&bare, "TASK-002/tarea.md")
@@ -212,7 +212,7 @@ fn c2_dependencias_externas_validadas_y_errores_sin_commit() {
     ] {
         let ruta = fichero(&f, nombre, contenido);
         let (codigo, out, err) = importar(&f, &a, &ruta, &[]);
-        assert_eq!(codigo, 2, "{nombre}: {out} {err}");
+        assert_eq!(codigo, Some(2), "{nombre}: {out} {err}");
         assert!(out.starts_with("import uso "), "{out}");
         assert_eq!(valor(&out, "motivo"), Some(motivo), "{out}");
         assert_eq!(err.lines().count(), 1, "{err}");
@@ -229,7 +229,7 @@ fn c4_dos_entradas_mas_crean_solo_esas_dos() {
     let base = lote("hito", 4, 5, |_| None);
     let ruta = fichero(&f, "hito.md", &base);
     let (codigo, out, _) = importar(&f, &a, &ruta, &[]);
-    assert_eq!((codigo, valor(&out, "creadas")), (0, Some("5")), "{out}");
+    assert_eq!((codigo, valor(&out, "creadas")), (Some(0), Some("5")), "{out}");
     // Otra tarea entre medias: los nuevos IDs van detras.
     assert_eq!(tc2(&f, &a, &["new", "Entre medias"]).status.code(), Some(0));
     let ampliado = format!(
@@ -237,7 +237,7 @@ fn c4_dos_entradas_mas_crean_solo_esas_dos() {
     );
     let ruta = fichero(&f, "hito.md", &ampliado);
     let (codigo, out, err) = importar(&f, &a, &ruta, &[]);
-    assert_eq!(codigo, 0, "{out} {err}");
+    assert_eq!(codigo, Some(0), "{out} {err}");
     assert!(
         out.starts_with("import ok creadas=2 existentes=5 ids=TASK-007,TASK-008 "),
         "{out}"
@@ -268,7 +268,7 @@ fn c5_entrada_invalida_en_la_30_no_escribe_nada() {
     let ruta = fichero(&f, "malo.md", &malo);
     let antes = f.huella(&bare, &a);
     let (codigo, out, err) = importar(&f, &a, &ruta, &[]);
-    assert_eq!(codigo, 2, "{out} {err}");
+    assert_eq!(codigo, Some(2), "{out} {err}");
     assert!(
         out.starts_with("import uso motivo=enunciado-no-listo linea="),
         "{out}"
@@ -302,10 +302,10 @@ fn c5_dos_clones_importando_a_la_vez() {
                 for _ in 0..10 {
                     let (codigo, out, err) = importar(&f, &dir, &ruta, &[]);
                     // `agotada` (5) es «reintenta, nada escrito».
-                    if codigo == 5 {
+                    if codigo == Some(5) {
                         continue;
                     }
-                    assert_eq!(codigo, 0, "{out} {err}");
+                    assert_eq!(codigo, Some(0), "{out} {err}");
                     return valor(&out, "ids").unwrap().to_owned();
                 }
                 panic!("agotada 10 veces");
@@ -341,16 +341,16 @@ fn c7_limites_y_sin_red() {
     let antes = f.huella(&bare, &a);
     let grande = fichero(&f, "grande.md", &"x".repeat((1 << 20) + 1));
     let (codigo, out, _) = importar(&f, &a, &grande, &[]);
-    assert_eq!(codigo, 2, "{out}");
+    assert_eq!(codigo, Some(2), "{out}");
     assert_eq!(out, "import uso motivo=fichero-grande limite=1048576\n");
     let muchas = fichero(&f, "muchas.md", &lote("muchas", 1, 201, |_| None));
     let (codigo, out, _) = importar(&f, &a, &muchas, &[]);
-    assert_eq!(codigo, 2, "{out}");
+    assert_eq!(codigo, Some(2), "{out}");
     assert_eq!(out, "import uso motivo=demasiadas-entradas limite=200\n");
     // Vacio o solo espacios: se rechaza al leer, como en `plan` (A3-03).
     let vacio = fichero(&f, "vacio.md", " \n\t\n");
     let (codigo, out, _) = importar(&f, &a, &vacio, &[]);
-    assert_eq!(codigo, 2, "{out}");
+    assert_eq!(codigo, Some(2), "{out}");
     assert_eq!(out, "import uso motivo=vacio\n");
     assert_eq!(antes, f.huella(&bare, &a));
     // 200 justas si valen.
@@ -358,7 +358,7 @@ fn c7_limites_y_sin_red() {
     let (codigo, out, err) = importar(&f, &a, &justas, &[]);
     assert_eq!(
         (codigo, valor(&out, "creadas")),
-        (0, Some("200")),
+        (Some(0), Some("200")),
         "{out} {err}"
     );
 
@@ -374,7 +374,7 @@ fn c7_limites_y_sin_red() {
     let refs_antes = f.crudo(&a, &["for-each-ref", "--format=%(refname) %(objectname)"]);
     let otro = fichero(&f, "otro.md", &lote("otro", 1, 2, |_| None));
     let (codigo, out, _) = importar(&f, &a, &otro, &[]);
-    assert_eq!(codigo, 4, "{out}");
+    assert_eq!(codigo, Some(4), "{out}");
     assert!(out.starts_with("import sinred "), "{out}");
     assert_eq!(valor(&out, "pendiente"), Some("no"), "{out}");
     let refs_despues = f.crudo(&a, &["for-each-ref", "--format=%(refname) %(objectname)"]);
@@ -391,7 +391,7 @@ fn c6_simular_no_cambia_ni_un_byte() {
     let ruta = fichero(&f, "sim.md", &lote("sim", 5, 3, |_| None));
     let (antes_a, antes_r) = (comun::instantanea(&a, &[]), comun::instantanea(&bare, &[]));
     let (codigo, out, err) = importar(&f, &a, &ruta, &["--simular"]);
-    assert_eq!(codigo, 0, "{out} {err}");
+    assert_eq!(codigo, Some(0), "{out} {err}");
     assert_eq!(
         out,
         "import ok simular=si creadas=3 existentes=0 ids=TASK-001,TASK-002,TASK-003\n"
@@ -409,7 +409,7 @@ fn c6_simular_no_cambia_ni_un_byte() {
     assert_eq!(
         valor(&out, "ids"),
         Some("TASK-001,TASK-002,TASK-003"),
-        "{codigo} {out}"
+        "{codigo:?} {out}"
     );
     // Con estado: dos entradas mas, previstas sobre el commit conocido.
     let ampliado = format!(
@@ -419,7 +419,7 @@ fn c6_simular_no_cambia_ni_un_byte() {
     let ruta = fichero(&f, "sim.md", &ampliado);
     let (antes_a, antes_r) = (comun::instantanea(&a, &[]), comun::instantanea(&bare, &[]));
     let (codigo, out, err) = importar(&f, &a, &ruta, &["--simular", "--json"]);
-    assert_eq!(codigo, 0, "{out} {err}");
+    assert_eq!(codigo, Some(0), "{out} {err}");
     assert!(
         out.contains("\"claves\":{\"simular\":\"si\",\"creadas\":\"2\",\"existentes\":\"3\",\"ids\":[\"TASK-004\",\"TASK-005\"],\"base\":\""),
         "{out}"
@@ -436,11 +436,11 @@ fn c6_simular_no_cambia_ni_un_byte() {
     assert_eq!(
         valor(&out, "ids"),
         Some("TASK-004,TASK-005"),
-        "{codigo} {out}"
+        "{codigo:?} {out}"
     );
     // Todo importado: la simulacion dice sin-cambios.
     let (codigo, out, _) = importar(&f, &a, &ruta, &["--simular"]);
-    assert_eq!(codigo, 0, "{out}");
+    assert_eq!(codigo, Some(0), "{out}");
     assert!(
         out.starts_with("import sin-cambios simular=si creadas=0 existentes=5 base="),
         "{out}"
@@ -472,7 +472,7 @@ fn c8_fichero_016_de_la_ampliacion_se_importa_sin_tocarlo() {
     assert!(n > 10, "{texto}");
     let ruta = fichero(&f, "ampliacion.md", &texto);
     let (codigo, out, err) = importar(&f, &a, &ruta, &["--sprint", "10"]);
-    assert_eq!(codigo, 0, "{out} {err}");
+    assert_eq!(codigo, Some(0), "{out} {err}");
     assert_eq!(
         valor(&out, "creadas"),
         Some(n.to_string().as_str()),

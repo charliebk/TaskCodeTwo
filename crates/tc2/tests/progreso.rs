@@ -18,8 +18,7 @@ use tc2::tarea::{Cuerpo, Tarea};
 /// `tc2 <args>` en `dir` con el remoto de la fixture: (codigo, stdout,
 /// stderr).
 fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    let o = comun::lanzar(dir, f.entorno_ssh(), args);
-    (o.status.code(), texto(&o.stdout), texto(&o.stderr))
+    comun::partes(&comun::lanzar(dir, f.entorno_ssh(), args))
 }
 
 /// Seis terminadas ([`terminada`] con un criterio; implementacion 30..80

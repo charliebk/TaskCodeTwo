@@ -9,7 +9,6 @@
 mod comun;
 
 use std::path::Path;
-use std::process::Output;
 
 use comun::{
     Fixture,
@@ -192,14 +191,9 @@ fn c1_real_del_enunciado_igual_que_la_poc() {
 
 // ---------------------------------------------------------------- E2E
 
-fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> Output {
-    comun::lanzar(dir, f.entorno_ssh(), args)
-}
-
-/// (codigo, stdout, stderr) de `tc2 <args>`.
+/// (codigo, stdout, stderr) de `tc2 <args>` con el remoto de la fixture.
 fn correr(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    let o = tc2(f, dir, args);
-    (o.status.code(), texto(&o.stdout), texto(&o.stderr))
+    comun::partes(&comun::lanzar(dir, f.entorno_ssh(), args))
 }
 
 /// Una terminada de formato 2 ([`tareas::terminada`]) con carril

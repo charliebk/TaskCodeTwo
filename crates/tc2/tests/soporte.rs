@@ -131,6 +131,26 @@ fn salida_rechaza_stderr_en_un_exito() {
     comun::salida(&o);
 }
 
+/// 4D-42: `partes` da el codigo, stdout y stderr de una salida, cada uno en
+/// su sitio y sin exigir el contrato de `salida`.
+#[test]
+fn partes_da_codigo_stdout_y_stderr_en_su_sitio() {
+    let f = comun::Fixture::nueva("soporte-partes");
+    let o = comun::git::git_intento(
+        &f.raiz,
+        &f.entorno(),
+        &[
+            "-c",
+            "alias.tres=!echo uno; echo dos; echo aviso >&2; exit 3",
+            "tres",
+        ],
+    );
+    assert_eq!(
+        comun::partes(&o),
+        (Some(3), "uno\ndos\n".to_owned(), "aviso\n".to_owned())
+    );
+}
+
 /// 4D-38: `git_intento` devuelve la salida de un git que falla sin hacer
 /// panic, y sin `GIT_CONFIG_GLOBAL` tampoco lanza git.
 #[test]

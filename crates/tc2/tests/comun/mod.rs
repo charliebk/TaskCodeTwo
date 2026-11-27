@@ -20,7 +20,7 @@ pub mod tareas;
 pub use instantanea::instantanea;
 #[allow(unused_imports)] // cada fichero de tests usa una parte
 pub use lanzador::{
-    BINARIO, lanzar, orden_de, orden_tc2, salida, salida_acotada, texto, valor, volcado,
+    BINARIO, lanzar, orden_de, orden_tc2, partes, salida, salida_acotada, texto, valor, volcado,
 };
 
 use std::ffi::OsString;

@@ -102,12 +102,14 @@ pub fn salida_acotada(lineas: &[&str], json: &str, detalle: &str) -> serde_json:
     v
 }
 
+/// Codigo, stdout y stderr de una salida, tal cual (sin exigir el contrato
+/// de [`salida`]).
+pub fn partes(o: &Output) -> (Option<i32>, String, String) {
+    (o.status.code(), texto(&o.stdout), texto(&o.stderr))
+}
+
 /// Codigo, stdout y stderr de una salida, para el mensaje de un assert.
 pub fn volcado(o: &Output) -> String {
-    format!(
-        "codigo {:?}\nstdout: {}\nstderr: {}",
-        o.status.code(),
-        texto(&o.stdout),
-        texto(&o.stderr)
-    )
+    let (codigo, out, err) = partes(o);
+    format!("codigo {codigo:?}\nstdout: {out}\nstderr: {err}")
 }

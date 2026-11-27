@@ -129,7 +129,7 @@ fn repo(f: &Fixture, config: Option<&str>, tareas: &[(&str, String)]) -> (PathBu
 
 /// (codigo, stdout, stderr) de `tc2 <args>` en `dir` con la carpeta de
 /// Claude Code `claude`.
-fn tc2(f: &Fixture, dir: &Path, claude: &Path, args: &[&str]) -> (i32, String, String) {
+fn tc2(f: &Fixture, dir: &Path, claude: &Path, args: &[&str]) -> (Option<i32>, String, String) {
     tc2_con_path(f, dir, claude, args, None)
 }
 
@@ -140,24 +140,14 @@ fn tc2_con_path(
     claude: &Path,
     args: &[&str],
     path: Option<&OsStr>,
-) -> (i32, String, String) {
-    let mut c = comun::orden_tc2();
+) -> (Option<i32>, String, String) {
+    let mut e = f.entorno();
     if let Some(p) = path {
-        c.env("PATH", p);
+        e.push(("PATH".into(), p.to_owned()));
     }
-    let o = c
-        .current_dir(dir)
-        .args(args)
-        .envs(f.entorno())
-        .env("GIT_CEILING_DIRECTORIES", &f.raiz)
-        .env("CLAUDE_CONFIG_DIR", claude)
-        .output()
-        .expect("lanzar tc2");
-    (
-        o.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&o.stdout).into_owned(),
-        String::from_utf8_lossy(&o.stderr).into_owned(),
-    )
+    e.push(("GIT_CEILING_DIRECTORIES".into(), f.raiz.clone().into()));
+    e.push(("CLAUDE_CONFIG_DIR".into(), claude.as_os_str().to_owned()));
+    comun::partes(&comun::lanzar(dir, e, args))
 }
 
 fn json(out: &str) -> serde_json::Value {
@@ -249,7 +239,7 @@ fn recurso_de_la_config_no_instalado_falla() {
         &[],
     );
     let (c, out, err) = tc2(&f, &clon, &claude, &["doctor", "--recursos"]);
-    assert_eq!(c, 3, "{out} {err}");
+    assert_eq!(c, Some(3), "{out} {err}");
     let linea = out
         .lines()
         .find(|l| l.starts_with("recursos fantasma "))
@@ -295,7 +285,7 @@ fn skill_de_una_tarea_abierta_no_instalada_falla() {
         ],
     );
     let (c, out, _) = tc2(&f, &clon, &claude, &["doctor", "--recursos", "--json"]);
-    assert_eq!(c, 3, "{out}");
+    assert_eq!(c, Some(3), "{out}");
     let v = json(&out);
     let hs = hallazgos(&v);
     assert!(
@@ -322,7 +312,7 @@ fn skill_de_una_tarea_abierta_no_instalada_falla() {
     // Instalada la skill, ya no falla.
     escribir(&claude, "skills/no-esta/SKILL.md", &skill("no-esta"));
     let (c, out, _) = tc2(&f, &clon, &claude, &["doctor", "--recursos", "--json"]);
-    assert_eq!(c, 0, "{out}");
+    assert_eq!(c, Some(0), "{out}");
     let hs = hallazgos(&json(&out));
     assert!(hs.iter().all(|h| !h.contains(" falla")), "{hs:?}");
 }
@@ -342,7 +332,7 @@ fn texto_acotado_y_json_completo() {
         &[],
     );
     let (c, out, err) = tc2(&f, &clon, &claude, &["doctor", "--recursos"]);
-    assert_eq!(c, 3, "{out} {err}");
+    assert_eq!(c, Some(3), "{out} {err}");
     let lineas: Vec<&str> = out.lines().collect();
     assert!(lineas.len() <= 5, "{out}");
     let primera = lineas[0];
@@ -436,7 +426,7 @@ fn no_escribe_nada() {
         vec!["doctor"],
     ] {
         let (c, out, err) = tc2(&f, &clon, &claude, &args);
-        assert!(c == 0 || c == 3, "{args:?}: {out} {err}");
+        assert!(matches!(c, Some(0 | 3)), "{args:?}: {out} {err}");
         let despues = foto();
         let distinta = antes
             .iter()
@@ -464,7 +454,7 @@ fn doctor_normal_agrega_los_no_instalados() {
         &[],
     );
     let (c, out, _) = tc2(&f, &clon, &claude, &["doctor", "--json"]);
-    assert_eq!(c, 3, "{out}");
+    assert_eq!(c, Some(3), "{out}");
     let v = json(&out);
     let h = v["hallazgos"]
         .as_array()
@@ -505,7 +495,7 @@ fn plugins_ilegibles_no_comprobado() {
         hs.contains(&"taskcodetwo no-comprobado motivo=inventario-incompleto".to_owned()),
         "{hs:?}"
     );
-    assert_eq!(c, 0, "{out}");
+    assert_eq!(c, Some(0), "{out}");
     let instalados = serde_json::json!({"version": 2, "plugins": {
         "taskcodetwo@tc": [{"scope": "user", "installPath": f.raiz.join("no-existe"), "version": "2.0.0"}]
     }});
@@ -565,7 +555,7 @@ fn suelo_del_manifiesto() {
         &["doctor", "--recursos", "--json"],
         Some(&sin_rtk),
     );
-    assert_eq!(c, 3, "{out}");
+    assert_eq!(c, Some(3), "{out}");
     let v = json(&out);
     let todos = v["hallazgos"].as_array().unwrap();
     let fallas: Vec<&serde_json::Value> = todos.iter().filter(|h| h["estado"] == "falla").collect();
@@ -591,7 +581,7 @@ fn suelo_del_manifiesto() {
         &["doctor", "--recursos"],
         Some(&sin_rtk),
     );
-    assert_eq!((c, err.as_str()), (0, ""), "{out}");
+    assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
     assert!(out.starts_with("doctor ok fallos=0 avisos="), "{out}");
     assert!(
         out.contains("recursos engram aviso motivo=no-instalado tipo=mcp nivel=conveniente"),
@@ -716,6 +706,6 @@ fn argumentos_de_mas_son_uso() {
     let claude = maquina(&f, NORMAL);
     let (_, clon) = repo(&f, None, &[]);
     let (c, out, err) = tc2(&f, &clon, &claude, &["doctor", "--recursos", "x"]);
-    assert_eq!((c, out.as_str()), (2, "doctor uso motivo=argumentos\n"));
+    assert_eq!((c, out.as_str()), (Some(2), "doctor uso motivo=argumentos\n"));
     assert_eq!(err.lines().count(), 1, "{err}");
 }
