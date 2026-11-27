@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1735262
 tokens_implementacion: 29435353
-tokens_revision: null
+tokens_revision: 7527366
 creado: 2026-11-26
 actualizado: 2026-11-27
 dependencias: []
@@ -123,6 +123,7 @@ de `ciclo/liberar.rs:349`, `tests/comun/ops.rs:131` y `alta.rs:611`, que el plan
 excluye, y el test de `tablero.rs:838` de la divergencia 2); el unico lector de
 `
 - rust-wasm-reviewer — ca0b3c1
+- 4D menores — 0281794: usos buscados (`!= TERMINADA && .* != DESCARTADA` en crates: los dos sitios), 0 tests mutados (sustitucion por CERRADOS; los tests de doctor::recursos y plan::aprobar siguen en verde)
 
 ## Transiciones` es `Cuerpo::transiciones` (`anadir_transicion` escribe); la
 lista de eventos solo en `Eventos::instantes`; ningun `const` de nombre de estado
@@ -181,3 +182,8 @@ ni relanzamientos.
 | 2026-11-27T12:35:34Z | diseno | agente:a761a658a945ad332 | 50 | 98081 | 1610608 | 26523 | 45 | 1735262 | - | - |
 | 2026-11-27T13:51:51Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 24 | 13111 | 9525778 | 3994 | 0 | 9542907 | - | - |
 | 2026-11-27T13:51:51Z | implementacion | agente:a9ceaac4e2e8511f2 | 216 | 759359 | 19064130 | 68741 | 17 | 19892446 | - | - |
+| 2026-11-27T14:43:17Z | revision | agente:ade6dbdcd3f625e6c | 92 | 192402 | 7306541 | 28331 | 5 | 7527366 | 1 | rust-wasm-reviewer |
+
+## Verificacion ligera
+
+- 2026-11-27T14:45:03Z: ronda 1; commit revisado a6b575ad32dc255d9de6938591edea310e0cc546; commit verificado 0281794762013b975bd3a99229c2cc9c6c7d9498; ficheros: crates/tc2/src/doctor/recursos.rs, crates/tc2/src/plan/aprobar.rs; corregidos: MEN-2, MEN-3; pendientes: MEN-1
