@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2270527
 tokens_implementacion: 55609583
-tokens_revision: null
+tokens_revision: 8088212
 creado: 2026-11-26
 actualizado: 2026-11-27
 dependencias: []
@@ -212,6 +212,7 @@ existia).
     `ruta_que_no_se_lee_saneada` (`importar`) y
     `fichero_vacio_no_utf8_grande_y_ruta_saneada` (`plan`). Restaurado.
 - rust-wasm-reviewer — df5d96f
+- 4D menores — d67df4c: usos buscados (predicado hex en distribucion, segundos/86_400 en fecha), 2 tests mutados (signo fijo en ms_de_iso y hex con mayusculas: los dos en rojo)
 
 ## Transiciones
 
@@ -229,3 +230,8 @@ existia).
 | 2026-11-27T08:30:33Z | diseno | agente:a7aa329dd6e5b4b25 | 68 | 106478 | 2128347 | 35634 | 76 | 2270527 | - | - |
 | 2026-11-27T10:43:24Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 40 | 16314 | 14950044 | 6403 | 0 | 14972801 | - | - |
 | 2026-11-27T10:43:24Z | implementacion | agente:a564ce42766843ddc | 392 | 306882 | 40220494 | 109014 | 44 | 40636782 | - | - |
+| 2026-11-27T11:58:42Z | revision | agente:a832c77bfb23d101e | 102 | 768778 | 7293243 | 26089 | 6 | 8088212 | 1 | rust-wasm-reviewer |
+
+## Verificacion ligera
+
+- 2026-11-27T12:00:34Z: ronda 1; commit revisado e99731ce07390282cdf92bbec98a4ac4aa7a5537; commit verificado d67df4c5759a1b0f415944dc75c681bd39e19e6c; ficheros: crates/distribucion/src/lib.rs, crates/tc2/src/fecha.rs; corregidos: MEN-1, MEN-2, MEN-3; pendientes: MEN-4
