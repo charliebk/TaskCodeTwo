@@ -13,11 +13,10 @@
 mod comun;
 
 use std::collections::BTreeMap;
-use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use comun::http_mock::{Corte, Mock, Simulada, serie};
+use comun::http_mock::{Corte, Mock, Simulada, puerto_cerrado, serie};
 use comun::{Fixture, texto};
 use distribucion::Target;
 
@@ -189,11 +188,7 @@ fn comprobar_no_modifica_nada_y_sin_red_da_sinred_con_la_url() {
     );
 
     // Sin red: un puerto en el que ya no escucha nadie.
-    let muerto = {
-        let l = TcpListener::bind("127.0.0.1:0").unwrap();
-        l.local_addr().unwrap().port()
-    };
-    let base = format!("http://127.0.0.1:{muerto}");
+    let base = format!("http://127.0.0.1:{}", puerto_cerrado());
     for idioma in ["es", "en"] {
         let o = lanzar(&exe, &base, idioma, &["actualizar", "--cli", "--comprobar"]);
         assert_eq!(o.status.code(), Some(4), "{}", texto(&o.stderr));

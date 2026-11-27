@@ -90,6 +90,13 @@ pub fn serie() -> MutexGuard<'static, ()> {
     SERIE.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Un puerto de 127.0.0.1 en el que ya no escucha nadie (se abre y se
+/// suelta), para simular sin red.
+pub fn puerto_cerrado() -> u16 {
+    let l = TcpListener::bind("127.0.0.1:0").expect("abrir un puerto libre");
+    l.local_addr().expect("puerto del listener").port()
+}
+
 pub struct Mock {
     pub puerto: u16,
     rutas: Arc<Mutex<Rutas>>,

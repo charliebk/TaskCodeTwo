@@ -16,14 +16,13 @@
 
 mod comun;
 
-use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use comun::http_mock::{Mock, Recibida, Simulada, serie};
+use comun::http_mock::{Mock, Recibida, Simulada, puerto_cerrado, serie};
 use comun::{Fixture, escribir};
 use serde_json::{Value, json};
 use tc2::contrato::Resultado;
@@ -379,12 +378,6 @@ fn causa(r: Result<Secreto, FalloCredencial>) -> (&'static str, String) {
 
 fn app_del_agente(pem: &str, base: &str) -> CredencialesApp {
     CredencialesApp::nueva(APP, pem, Base::nueva(base).unwrap(), "o/r", Rol::Agente).unwrap()
-}
-
-/// Un puerto local en el que no escucha nadie.
-fn puerto_cerrado() -> u16 {
-    let l = TcpListener::bind("127.0.0.1:0").unwrap();
-    l.local_addr().unwrap().port()
 }
 
 /// IMP-1 / MENOR-3: el token se renueva cuando le quedan menos de

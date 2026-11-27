@@ -87,19 +87,8 @@ impl Arnes {
     /// Como `api`, sin entrar en panico: para limpiar desde `Drop`.
     fn intentar(&self, metodo: &str, ruta: &str, cuerpo: Option<Value>) -> Option<(u16, Value)> {
         let url = format!("https://api.github.com/repos/{}{ruta}", self.e.repo);
-        self.intentar_con(&self.e.token, metodo, &url, cuerpo)
-    }
-
-    /// Llamada a una URL completa con otro token (el de la App del agente
-    /// en F6-1).
-    fn intentar_con(
-        &self,
-        token: &str,
-        metodo: &str,
-        url: &str,
-        cuerpo: Option<Value>,
-    ) -> Option<(u16, Value)> {
-        self.cliente.intentar_con(token, metodo, url, cuerpo)
+        self.cliente
+            .intentar_con(&self.e.token, metodo, &url, cuerpo)
     }
 
     fn sha_de(&self, rama: &str) -> String {
@@ -469,6 +458,7 @@ fn persona_aprueba_pr_del_agente() {
     let slug = app.slug().unwrap();
     let bot = format!("{slug}[bot]");
     let (e, cuenta) = arnes
+        .cliente
         .intentar_con(
             &token,
             "GET",
@@ -801,6 +791,7 @@ fn revision_ia_publica_el_veredicto_y_review_lo_lee() {
     cuerpo["status"] = json!("completed");
     cuerpo["output"]["text"] = json!("texto del E2E");
     let (e, v) = arnes
+        .cliente
         .intentar_con(&token, "POST", &format!("{base}/check-runs"), Some(cuerpo))
         .expect("red");
     assert_eq!(e, 201, "{v}");
@@ -813,6 +804,7 @@ fn revision_ia_publica_el_veredicto_y_review_lo_lee() {
     let mut parche = lote.clone();
     parche["output"]["text"] = json!("texto del E2E");
     let (e, v) = arnes
+        .cliente
         .intentar_con(
             &token,
             "PATCH",

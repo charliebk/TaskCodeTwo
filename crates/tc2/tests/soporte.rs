@@ -238,6 +238,18 @@ fn http_mock_corta_una_vez_y_sirve_bytes_exactos() {
     assert_eq!(leido, cuerpo);
 }
 
+/// 4D-33: en el puerto de `puerto_cerrado` no escucha nadie.
+#[test]
+fn en_el_puerto_cerrado_no_escucha_nadie() {
+    let puerto = comun::http_mock::puerto_cerrado();
+    assert_ne!(puerto, 0);
+    let c = std::net::TcpStream::connect_timeout(
+        &std::net::SocketAddr::from(([127, 0, 0, 1], puerto)),
+        std::time::Duration::from_secs(5),
+    );
+    assert!(c.is_err(), "conecto con el puerto {puerto}");
+}
+
 /// A8-12: la instantanea comun ve una carpeta vacia nueva, un fichero en una
 /// subcarpeta y un contenido cambiado con el mismo tamano.
 #[test]

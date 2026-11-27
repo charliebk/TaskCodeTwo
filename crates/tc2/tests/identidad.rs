@@ -6,10 +6,9 @@
 
 mod comun;
 
-use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 
-use comun::http_mock::{Mock, Simulada, serie};
+use comun::http_mock::{Mock, Simulada, puerto_cerrado, serie};
 use comun::{Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
 use tc2::git::Git;
@@ -285,11 +284,7 @@ fn origin_sin_rama_base_no_es_sin_red() {
 #[test]
 fn sin_red_no_toca_la_cache_y_sin_cache_se_pide_tc2_identidad() {
     let _serie = serie();
-    let cerrado = {
-        let l = TcpListener::bind("127.0.0.1:0").unwrap();
-        l.local_addr().unwrap().port()
-    };
-    let api = format!("http://127.0.0.1:{cerrado}");
+    let api = format!("http://127.0.0.1:{}", puerto_cerrado());
     let f = Fixture::nueva("identidad-c7");
     let clon = repo(&f, Prov::GitHub, Some(&api), Some(PERSONAS));
     let cache = cache_de(&clon);
