@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3279566
 tokens_implementacion: 54245446
-tokens_revision: 10156334
+tokens_revision: 67899146
 creado: 2026-11-26
 actualizado: 2026-11-27
 dependencias: []
@@ -180,6 +180,8 @@ Verificacion (target propio en
   declara `mod comun;`, y `tarea.rs` lo declara desde 4D-46 (riesgo aceptado
   del plan: «`tarea.rs` compila `comun` entero»). No es un test nuevo.
 
+**Correccion de la revision 1 (IMP-1, ccafeb2).** `comun::con_pares` (unica conversion de pares a entorno; la usan `git_ssh_con`, `tablero`, `doctor` y `siguiente`) y `comun::correr` (`partes(&lanzar(..))`). Desaparecen los envoltorios que solo fijaban un entorno (`estimacion::correr`, `progreso::tc2`, `frescura::tc2`, `roadmap::tc2`); se quedan, sobre `correr`, los que anaden algo propio (`tablero::tc2`, `doctor::tc2`, `recursos::tc2_con_path`, `siguiente::next`, `frescura::correr`, `importar::importar`, `aprobar::tc2_con` y `tc2_local`). Mutantes: `correr` sin el entorno y `con_pares` sin los pares, los dos en rojo. Suite tras ccafeb2: 908 en verde, 0 fallos, 13 ignorados (la ronda 2 conto 943 sumando todos los bloques, doctests incluidos; con 0 fallos en las dos). MEN-1 y MEN-2 aceptados (ver el informe 1).
+
 ## Autorrevision
 
 - 4D — 60a1487: helper buscado, usos buscados, criterios citados, 6 tests mutados
@@ -216,6 +218,7 @@ Verificacion (target propio en
 | 2026-11-27T04:52:50Z | start | automatico | persona | 0.19.0 |
 | 2026-11-27T06:25:26Z | review | automatico | persona | 0.19.0 |
 | 2026-11-27T07:26:27Z | review | automatico | persona | 0.19.0 |
+| 2026-11-27T08:20:37Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -225,3 +228,12 @@ Verificacion (target propio en
 | 2026-11-27T06:25:26Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 32 | 13982 | 11098297 | 5611 | 0 | 11117922 | - | - |
 | 2026-11-27T06:25:26Z | implementacion | agente:aedf452c10f53a52e | 362 | 342731 | 42674956 | 109475 | 43 | 43127524 | - | - |
 | 2026-11-27T06:59:57Z | revision | agente:a56194e2f678d09aa | 114 | 226178 | 9896096 | 33946 | 6 | 10156334 | 1 | rust-wasm-reviewer |
+| 2026-11-27T08:00:00Z | revision | agente:ab586b558d694c8ee | 48 | 285414 | 2648304 | 21704 | 4 | 2955470 | 2 | rust-wasm-reviewer |
+| 2026-11-27T08:00:00Z | revision | agente:aedf452c10f53a52e | 428 | 720177 | 53937355 | 129382 | 50 | 54787342 | - | - |
+
+## Duracion
+
+- Estimada: 110 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 208 min
+- Paso de la hora: 208 min reales frente a 110 estimados
+- Cierre (finish): 1235 s, de 2026-11-27T08:00:02Z a 2026-11-27T08:20:37Z
