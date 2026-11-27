@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-161-regla-4d-fecha-lectura-y-proceso
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 dependencias: []
 ---
 ## Objetivo
@@ -35,3 +35,9 @@ ahora y la fecha civil solo en crate::fecha (con instante en distribucion para x
 - [ ] 4D-56 (Duplicacion IMPORTANTE, crates/tc2/src/lib.rs:338) corregido y comprobado contra el informe: El fallo de current_exe (NO_SE_LEE_EL_EJECUTABLE, ruta=current_exe, error) está igual en crates/tc2/src/actualizar_cli.rs:151-159
 - [ ] 4D-57 (Duplicacion IMPORTANTE, crates/tc2/src/proceso.rs:93) corregido y comprobado contra el informe: TASK-150 metió otra copia de la orden de shell según el sistema (cmd /c o sh -c), ya unificada en shell de crates/tc2/src/actualizar_cli.rs:770-782; otra en verificacion/ejecutar.rs:326
 - [ ] 4D-58 (Desviacion MENOR, crates/tc2/src/seleccion/orden.rs:420) corregido y comprobado contra el informe: El doc (orden.rs:9-11) promete tratar las rutas igual por fichero y por stdin, pero --rutas - se decodifica estricto (:423) y --rutas fichero lossy (:425). Anterior a TASK-150
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-27T08:21:01Z | plan | automatico | persona | 0.19.0 |
