@@ -1051,7 +1051,8 @@ mod tests {
             t.rama = Some(rama.to_owned());
             Ficha::de(&Documento::Formato2(t, Cuerpo::leer(cuerpo)))
         };
-        let vieja = "## Transiciones\n| 2026-11-01T10:20:30Z | start |\n";
+        let vieja =
+            "## Transiciones\n| fecha | fase |\n|---|---|\n| 2026-11-01T10:20:30Z | start |\n";
         let s = Situacion {
             fichas: vec![
                 ficha("TASK-002", "feature/b", vieja),
