@@ -269,7 +269,7 @@ fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
     for n in [10, 1000] {
         let f = Fixture::nueva(&format!("progreso-c1-{n}"));
         let a = repo_con(&f, n, inicio);
-        let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+        let g = f.git_remoto();
         assert_eq!(
             progreso::refrescar(&g, &a, "TASK-007", ahora),
             Ok(Refresco::Escrito)
@@ -570,7 +570,7 @@ fn c8_fichero_a_medias_da_el_ultimo_bueno() {
     let f = Fixture::nueva("progreso-c8");
     let ahora = tc2::identidad::ahora();
     let a = repo_con(&f, 8, ahora - 600);
-    let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+    let g = f.git_remoto();
     // Dos calculos: el primero hace 10 min (queda de anterior).
     assert_eq!(
         progreso::refrescar(&g, &a, "TASK-007", ahora - 600),

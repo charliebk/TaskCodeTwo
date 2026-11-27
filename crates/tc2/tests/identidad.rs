@@ -66,7 +66,7 @@ impl Prov {
     }
 
     /// `origin` en un host que no es github.com ni gitlab.com, por ssh: con
-    /// [`git_con_ssh`] el fetch llega al remoto bare de la fixture.
+    /// [`Fixture::git_remoto`] el fetch llega al remoto bare de la fixture.
     fn origin(self) -> &'static str {
         match self {
             Self::GitHub => "ssh://git@git.ejemplo.test/o/r.git",
@@ -133,34 +133,6 @@ fn cache_de(clon: &Path) -> Cache {
     Cache::en(&clon.join(".git"))
 }
 
-/// Puerto Git de la fixture cuyo «ssh» es `ssh_command` (variante simple:
-/// solo el host y la orden remota, que el guion no mira).
-fn git_ssh(f: &Fixture, ssh_command: String) -> Git {
-    let mut e = f.entorno();
-    e.push(("GIT_SSH_COMMAND".into(), ssh_command.into()));
-    e.push(("GIT_SSH_VARIANT".into(), "simple".into()));
-    Git::nuevo().con_entorno(e)
-}
-
-/// El «ssh» sirve el remoto bare de la fixture (`<raiz>/remoto.git`).
-fn git_con_ssh(f: &Fixture) -> Git {
-    let bare = f
-        .raiz
-        .join("remoto.git")
-        .to_string_lossy()
-        .replace('\\', "/");
-    git_ssh(f, format!("sh -c 'exec git upload-pack \"$0\"' '{bare}'"))
-}
-
-/// El «ssh» no llega al host, como sin red.
-fn git_sin_red(f: &Fixture) -> Git {
-    git_ssh(
-        f,
-        "sh -c 'echo \"ssh: connect to host git.ejemplo.test port 22: Connection refused\" >&2; exit 255'"
-            .to_owned(),
-    )
-}
-
 fn lanzar_con(g: &Git, clon: &Path, tty: bool) -> Informe {
     let i = identidad::orden(&[], entorno(clon, g, tty));
     comun::contrato(&i);
@@ -168,7 +140,7 @@ fn lanzar_con(g: &Git, clon: &Path, tty: bool) -> Informe {
 }
 
 fn lanzar(f: &Fixture, clon: &Path, tty: bool) -> Informe {
-    lanzar_con(&git_con_ssh(f), clon, tty)
+    lanzar_con(&f.git_remoto(), clon, tty)
 }
 
 /// C1: con token de persona y terminal, `tc2 identidad` imprime `identidad
@@ -218,7 +190,7 @@ fn identidad_con_terminal_guarda_la_cache_en_github_y_gitlab() {
         assert!(matches!(&q, Quien::Agente(c) if c.id == 1001 && c.login == "carlos"));
         assert_eq!(s.recibidas().len(), 1, "{prov:?}: con cache no hay red");
         // JSON: las mismas claves.
-        let g2 = git_con_ssh(&f);
+        let g2 = f.git_remoto();
         let j = identidad::orden(&[], entorno(&clon, &g2, true)).json();
         assert!(
             j.contains("\"resultado\":\"ok\"") && j.contains("\"login\":\"carlos\""),
@@ -303,7 +275,7 @@ fn origin_sin_rama_base_no_es_sin_red() {
     assert!(!cache_de(&clon).ruta().exists());
     // El `fetch` de siempre no cambia: el remoto sin `develop` se trae sin
     // error (solo `traer_rama` pide la rama).
-    let g = git_con_ssh(&f);
+    let g = f.git_remoto();
     assert!(tc2::git::fetch(&g, &clon).resultado.es_exito());
 }
 
@@ -340,7 +312,7 @@ fn sin_red_no_toca_la_cache_y_sin_cache_se_pide_tc2_identidad() {
     };
     cache2.guardar(&previa, AHORA - 10).unwrap();
     let antes = std::fs::read(cache2.ruta()).unwrap();
-    let i = lanzar_con(&git_sin_red(&f2), &clon2, true);
+    let i = lanzar_con(&f2.git_sin_red(), &clon2, true);
     assert_eq!(
         (i.linea().as_str(), i.resultado),
         ("identidad sinred remoto=origin", Resultado::Sinred)
@@ -447,7 +419,7 @@ fn persona_recien_anadida_se_identifica_desde_otro_clon_sin_fetch_previo() {
     f.crudo(&a, &["push", "-q", bare.to_str().unwrap(), "develop"]);
     // Sin terminal (el agente): sin red ni fetch, la lista de su copia no la
     // tiene y el diagnostico manda a `tc2 identidad`.
-    let personas_b = identidad::personas_de_base(&git_con_ssh(&f), &b).unwrap();
+    let personas_b = identidad::personas_de_base(&f.git_remoto(), &b).unwrap();
     assert!(!personas_b.contiene(1004));
     let cache = cache_de(&b);
     cache

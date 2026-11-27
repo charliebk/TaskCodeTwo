@@ -22,16 +22,9 @@ use tc2::tablero::{self, Conectada, Consulta, Entorno};
 
 const RAMA: &str = estado::RAMA;
 
-/// Entorno de git cuyo «ssh» llega y el servidor no acepta la clave.
-fn entorno_denegado(f: &Fixture) -> Vec<(OsString, OsString)> {
-    let mut e = f.entorno();
-    e.push((
-        "GIT_SSH_COMMAND".into(),
-        "sh -c 'echo \"git@github.com: Permission denied (publickey).\" >&2; exit 255'".into(),
-    ));
-    e.push(("GIT_SSH_VARIANT".into(), "simple".into()));
-    e
-}
+/// «ssh» que llega y al que el servidor no acepta la clave.
+const SSH_DENEGADO: &str =
+    "sh -c 'echo \"git@github.com: Permission denied (publickey).\" >&2; exit 255'";
 
 /// (codigo, stdout, stderr) de `tc2 <args>` en `dir` con `entorno` y el
 /// idioma `idioma`.
@@ -395,7 +388,7 @@ fn c6_denegado_y_sin_remoto() {
     let f = Fixture::nueva("frescura-c6");
     let (_bare, a) = con_tarea(&f);
     for orden in ["status", "next", "roadmap"] {
-        let (c, out, err) = correr(&a, entorno_denegado(&f), "es", &[orden, "--json"]);
+        let (c, out, err) = correr(&a, f.entorno_con_ssh(SSH_DENEGADO), "es", &[orden, "--json"]);
         assert_eq!(c, 0, "{orden}: {out} {err}");
         assert_eq!(claves(&out)["remoto"], "denegado", "{orden}: {out}");
         assert!(
@@ -405,7 +398,7 @@ fn c6_denegado_y_sin_remoto() {
     }
     let (c, out, err) = correr(
         &a,
-        entorno_denegado(&f),
+        f.entorno_con_ssh(SSH_DENEGADO),
         "es",
         &["board", "--sin-plataforma", "--json"],
     );
@@ -455,7 +448,7 @@ fn c7_pendientes_y_avisos_de_tareas() {
     assert_eq!(claves(&out)["pendientes"], "0", "{out}");
     assert!(claves(&out).get("tareas").is_none(), "{out}");
     // Una operacion sin red queda pendiente.
-    let g = tc2::git::Git::nuevo().con_entorno(f.entorno_sin_red());
+    let g = f.git_sin_red();
     let i = estado::transaccion(&Contexto::nuevo(&g, &a, &sin_catalogo, None), &Nota);
     assert_eq!(i.resultado, Resultado::Sinred, "{}", i.linea());
     assert_eq!(i.valor("pendiente"), Some("si"));
@@ -482,7 +475,7 @@ fn c7_pendientes_y_avisos_de_tareas() {
 
     // con-cambios: `tareas/` montada, atrasada y con cambios sin publicar.
     let b = f.clon_github(&bare, "b");
-    let gb = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+    let gb = f.git_remoto();
     assert!(estado::montar(&gb, &b).resultado.es_exito());
     escribir(&b.join("tareas"), "TASK-001/notas.txt", "mio\n");
     let (c, _, _) = tc2(&f, &a, &["new", "Segunda"]);
@@ -520,7 +513,7 @@ fn c8_doctor_sin_fetch_y_con_sincronizado() {
     let f = Fixture::nueva("frescura-c8");
     let (_bare, a) = con_tarea(&f);
     let conectar = |_: &Personas| Err(Consulta::NoConfigurada);
-    let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+    let g = f.git_remoto();
     // La marca la dejo el `new`: su hora.
     let hora = estado::sincronizado_texto(estado::Marca::en(&a.join(".git")).leer());
     assert!(es_hora(&hora), "{hora}");

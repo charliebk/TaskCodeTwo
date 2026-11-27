@@ -138,12 +138,7 @@ fn next_sin_red_usa_la_copia_del_clon() {
     let o = comun::orden_tc2()
         .current_dir(&clon)
         .arg("next")
-        .envs(f.entorno())
-        .env(
-            "GIT_SSH_COMMAND",
-            "sh -c 'echo \"ssh: connect to host github.com port 22: Connection refused\" >&2; exit 255'",
-        )
-        .env("GIT_SSH_VARIANT", "simple")
+        .envs(f.entorno_sin_red())
         .output()
         .expect("lanzar tc2");
     let out = String::from_utf8_lossy(&o.stdout);

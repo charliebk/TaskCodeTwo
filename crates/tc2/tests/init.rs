@@ -44,34 +44,6 @@ fn config_con_plataforma(api: &str) -> String {
     format!("---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"{api}\"\n")
 }
 
-/// Puerto Git de la fixture cuyo «ssh» es `ssh_command`.
-fn git_ssh(f: &Fixture, ssh_command: String) -> Git {
-    let mut e = f.entorno();
-    e.push(("GIT_SSH_COMMAND".into(), ssh_command.into()));
-    e.push(("GIT_SSH_VARIANT".into(), "simple".into()));
-    Git::nuevo().con_entorno(e)
-}
-
-/// El «ssh» sirve el remoto bare `bare` (lectura y escritura).
-fn git_con_ssh(f: &Fixture, bare: &Path) -> Git {
-    let bare = bare.to_string_lossy().replace('\\', "/");
-    git_ssh(
-        f,
-        format!(
-            "sh -c 'case \"$2\" in *receive-pack*) exec git receive-pack \"$0\" ;; *) exec git upload-pack \"$0\" ;; esac' '{bare}'"
-        ),
-    )
-}
-
-/// El «ssh» no llega al host, como sin red.
-fn git_sin_red(f: &Fixture) -> Git {
-    git_ssh(
-        f,
-        "sh -c 'echo \"ssh: connect to host git.ejemplo.test port 22: Connection refused\" >&2; exit 255'"
-            .to_owned(),
-    )
-}
-
 /// `git init` sin remoto ni commits (HEAD sin nacer en `develop`).
 fn repo_vacio(f: &Fixture) -> PathBuf {
     f.crudo(&f.raiz, &["init", "-q", "-b", "develop", "repo"]);
@@ -374,8 +346,8 @@ fn sin_remoto_completa_al_anadirlo() {
         ".taskcode/config.yml",
         &config_con_plataforma(&s.base()),
     );
-    let b = bare(&f);
-    let g = git_con_ssh(&f, &b);
+    bare(&f);
+    let g = f.git_remoto();
     let primera = correr(&repo, &g, false, &con_token);
     assert_eq!(
         primera.informe.resultado,
@@ -480,7 +452,7 @@ fn sin_red_no_escribe() {
     f.crudo(&repo, &["remote", "add", "origin", ORIGIN]);
     let antes = comun::instantanea(&repo, &[]);
     for simular in [false, true] {
-        let h = correr(&repo, &git_sin_red(&f), simular, &con_token);
+        let h = correr(&repo, &f.git_sin_red(), simular, &con_token);
         let s = h.salida_en(false, Idioma::Es);
         assert_eq!(s.codigo, 4, "{}", s.stdout);
         assert_eq!(s.stdout, "init sinred pendiente=no\n");
@@ -504,7 +476,7 @@ fn repo_vacio_con_remoto_publica() {
     );
     let b = bare(&f);
     f.crudo(&repo, &["remote", "add", "origin", ORIGIN]);
-    let g = git_con_ssh(&f, &b);
+    let g = f.git_remoto();
     let h = correr(&repo, &g, false, &con_token);
     assert_eq!(h.informe.resultado, Resultado::Ok, "{}", stdout(&h));
     let remoto = f.crudo(&b, &["for-each-ref", "--format=%(refname)"]);
@@ -686,7 +658,7 @@ fn remoto_con_historia_no_es_repo_vacio() {
         let b = bare_con_rama(&f, rama);
         let antes = ramas_de(&f, &b);
         f.crudo(&repo, &["remote", "add", "origin", ORIGIN]);
-        let g = git_con_ssh(&f, &b);
+        let g = f.git_remoto();
         let h = correr(&repo, &g, false, &sin_token);
         assert_eq!(h.informe.resultado, Resultado::Ok, "{rama}: {}", stdout(&h));
         let lineas: Vec<(String, Option<String>)> = h
@@ -759,7 +731,7 @@ fn historia_local_sin_relacion_no_propone_publicar() {
     let antes = ramas_de(&f, &b);
 
     let sin_traer = clon_con_historia_propia(&f, "sin-traer");
-    let h = correr(&sin_traer, &git_con_ssh(&f, &b), true, &sin_token);
+    let h = correr(&sin_traer, &f.git_remoto(), true, &sin_token);
     let s = h.salida_en(false, Idioma::Es);
     assert_eq!(s.codigo, 0, "{}", s.stdout);
     assert_eq!(develop(&h).motivo.as_deref(), Some("no-comprobado"));
@@ -787,7 +759,7 @@ fn historia_local_sin_relacion_no_propone_publicar() {
             "main:refs/remotes/origin/main",
         ],
     );
-    let h = correr(&repo, &git_con_ssh(&f, &b), false, &sin_token);
+    let h = correr(&repo, &f.git_remoto(), false, &sin_token);
     let s = h.salida_en(false, Idioma::Es);
     assert_eq!(s.codigo, 0, "{}", s.stdout);
     assert_eq!(develop(&h).decision, Decision::Persona);
@@ -873,7 +845,7 @@ fn ancestro_traido_por_sha_cuenta_como_relacionada() {
             .is_empty(),
         "no debe haber refs remotas"
     );
-    let h = correr(&repo, &git_con_ssh(&f, &b), true, &sin_token);
+    let h = correr(&repo, &f.git_remoto(), true, &sin_token);
     let s = h.salida_en(false, Idioma::Es);
     assert_eq!(
         develop(&h).motivo.as_deref(),
@@ -906,7 +878,7 @@ fn rama_local_sin_relacion_lleva_su_orden() {
             "main:refs/remotes/origin/main",
         ],
     );
-    let h = correr(&repo, &git_con_ssh(&f, &b), true, &sin_token);
+    let h = correr(&repo, &f.git_remoto(), true, &sin_token);
     assert_eq!(develop(&h).motivo.as_deref(), Some("historia-sin-relacion"));
     assert_eq!(
         develop(&h).orden.as_deref(),
@@ -1013,12 +985,12 @@ fn plataforma_rechazada_conserva_el_motivo() {
         ".taskcode/config.yml",
         "---\nformato: 2\nplataforma:\n  proveedor: \"gitlab\"\n  api: \"https://gitlab.com/api/v4\"\n",
     );
-    let b = bare(&f);
+    bare(&f);
     f.crudo(
         &repo,
         &["remote", "add", "origin", "ssh://git@github.com/o/r.git"],
     );
-    let h = correr(&repo, &git_con_ssh(&f, &b), false, &con_token);
+    let h = correr(&repo, &f.git_remoto(), false, &con_token);
     assert_eq!(h.informe.resultado, Resultado::Ok, "{}", stdout(&h));
     let motivos: Vec<Option<String>> = h
         .acciones
@@ -1135,9 +1107,9 @@ fn config_puertas(proveedor: &str, api: &str, revisor: Option<u64>) -> String {
 fn repo_listo(f: &Fixture, config: &str) -> (PathBuf, Git) {
     let repo = repo_vacio(f);
     escribir(&repo, ".taskcode/config.yml", config);
-    let b = bare(f);
+    bare(f);
     f.crudo(&repo, &["remote", "add", "origin", ORIGIN]);
-    let g = git_con_ssh(f, &b);
+    let g = f.git_remoto();
     let h = correr(&repo, &g, false, &con_token);
     assert_eq!(h.informe.resultado, Resultado::Ok, "{}", stdout(&h));
     assert!(
