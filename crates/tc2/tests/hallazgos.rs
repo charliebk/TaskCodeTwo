@@ -38,14 +38,6 @@ fn fixture(nombre: &str) -> PathBuf {
         .join(nombre)
 }
 
-/// Carpeta temporal propia del test, vacia.
-fn carpeta(nombre: &str) -> PathBuf {
-    let d = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("hallazgos-{nombre}"));
-    let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).unwrap();
-    d
-}
-
 /// Lanza `tc2 hallazgos <args>`; da (codigo, stdout, stderr).
 fn hallazgos(args: &[&str]) -> (Option<i32>, String, String) {
     let o = comun::orden_tc2()
@@ -75,7 +67,8 @@ const REVISORA: &str = "taskcode-plugin:rust-wasm-reviewer";
 /// esquema y el resumen lista aceptados y rechazados.
 #[test]
 fn sin_evidencia_o_fuera_del_diff_se_rechaza() {
-    let d = carpeta("mixta");
+    let fx = comun::Fixture::en_target("hallazgos-mixta");
+    let d = &fx.raiz;
     let (salida, resumen) = (d.join("hallazgos.json"), d.join("resumen.md"));
     let diff = fixture("hallazgos/diff.txt");
     let respuesta = fixture("hallazgos/respuesta-mixta.md");
@@ -195,7 +188,8 @@ fn una_respuesta_en_prosa_se_rechaza_entera() {
 /// `U+FFFD`, como antes, y `validar` sigue dando `ok` con salida 0.
 #[test]
 fn diff_y_respuesta_no_utf8_se_leen() {
-    let d = carpeta("latin1");
+    let fx = comun::Fixture::en_target("hallazgos-latin1");
+    let d = &fx.raiz;
     let mut bytes = std::fs::read(fixture("hallazgos/diff.txt")).unwrap();
     bytes.extend_from_slice(b"+// caf\xE9\n");
     let diff = d.join("diff-latin1.txt");
@@ -243,7 +237,8 @@ fn instrucciones_y_errores_de_uso() {
     ] {
         assert!(texto.contains(m), "falta {m}");
     }
-    let d = carpeta("instrucciones");
+    let fx = comun::Fixture::en_target("hallazgos-instrucciones");
+    let d = &fx.raiz;
     let p = d.join("instrucciones.md");
     std::fs::write(&p, &texto).unwrap();
     let (codigo, linea, _) = hallazgos(&[
@@ -341,7 +336,8 @@ fn veredicto(d: &Path, nombre: &str, entradas: &[&Path]) -> (String, Value) {
 /// del rojo sin GitHub.
 #[test]
 fn el_check_refleja_los_hallazgos() {
-    let d = carpeta("veredicto");
+    let fx = comun::Fixture::en_target("hallazgos-veredicto");
+    let d = &fx.raiz;
     let a = validados(&d, "a", "rev:a", "respuesta-importante.md");
     let b = validados(&d, "b", "rev:b", "respuesta-menor.md");
     let c = validados(&d, "c", "rev:c", "respuesta-prosa.md");
@@ -475,7 +471,8 @@ fn el_check_refleja_los_hallazgos() {
 /// contra el esquema v2; una conclusion `neutral` o una anotacion de mas no.
 #[test]
 fn veredicto_e_informe_validan_contra_el_esquema() {
-    let d = carpeta("esquema-v2");
+    let fx = comun::Fixture::en_target("hallazgos-esquema-v2");
+    let d = &fx.raiz;
     let a = validados(&d, "a", "rev:a", "respuesta-mixta.md");
     let i = validados(&d, "i", "rev:i", "respuesta-importante.md");
     let (_, check) = veredicto(&d, "v", &[&a, &i]);
@@ -562,7 +559,8 @@ const ORIGEN: &str = "99001";
 /// `check.json` de la ronda 2 validan contra el esquema v3.
 #[test]
 fn la_ronda_siguiente_mide_nuevos_y_cerrados() {
-    let d = carpeta("rondas");
+    let fx = comun::Fixture::en_target("hallazgos-rondas");
+    let d = &fx.raiz;
     // Ronda 1: I1 (IMPORTANTE, rev:a) y M1 (MENOR en docs/nota.md, rev:b).
     let a = validados(&d, "r1-a", "rev:a", "respuesta-importante.md");
     let b = validados(&d, "r1-b", "rev:b", "respuesta-menor-nota.md");

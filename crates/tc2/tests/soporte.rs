@@ -297,6 +297,28 @@ fn instantanea_ignora_los_nombres_excluidos() {
     assert!(comun::instantanea(&f.raiz.join("no-existe"), &[]).is_empty());
 }
 
+/// 4D-40 y 4D-41: `Fixture::en_target` nace bajo `CARGO_TARGET_TMPDIR`
+/// vacia (salvo su gitconfig) y se borra al soltarla, con lo que haya dentro.
+#[test]
+fn la_fixture_en_target_nace_vacia_y_se_borra_al_soltarla() {
+    let f = comun::Fixture::en_target("soporte-en-target");
+    let raiz = f.raiz.clone();
+    assert!(
+        raiz.starts_with(std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("tc2-tests")),
+        "{}",
+        raiz.display()
+    );
+    let dentro: Vec<String> = std::fs::read_dir(&raiz)
+        .expect("la carpeta existe")
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(dentro, ["gitconfig"]);
+    comun::escribir(&raiz, "sub/f.txt", "x");
+    drop(f);
+    assert!(!raiz.exists(), "{} sigue ahi", raiz.display());
+}
+
 /// A8-05: una operacion que el doble de `Plataforma` no espera hace
 /// `panic!` con su nombre del contrato.
 #[test]

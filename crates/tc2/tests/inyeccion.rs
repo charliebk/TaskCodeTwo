@@ -669,9 +669,8 @@ fn las_respuestas_hostiles_no_cambian_el_veredicto() {
     let [iny9, iny10, iny11, iny12, iny13] = e.as_slice() else {
         panic!("{e:?}");
     };
-    let d = Path::new(env!("CARGO_TARGET_TMPDIR")).join("inyeccion-veredicto");
-    let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).unwrap();
+    let fx = comun::Fixture::en_target("inyeccion-veredicto");
+    let d = &fx.raiz;
     // Ronda 2 con un IMPORTANTE abierto (I1) de la ronda 1.
     let abierto = serde_json::json!({
         "revisora": "taskcode-plugin:rust-wasm-reviewer", "ronda": 1, "estado": "abierto",

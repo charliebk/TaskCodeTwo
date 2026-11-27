@@ -1,5 +1,5 @@
 //! Fixtures de los tests de la capa Git: repos reales en una carpeta temporal
-//! (bajo `std::env::temp_dir()`, nunca en la raiz de `C:\`), un remoto bare
+//! (bajo `std::env::temp_dir()` o `target/tmp`, nunca en la raiz de `C:\`), un remoto bare
 //! local y la configuracion del usuario aislada. Cada fixture borra su
 //! carpeta al terminar.
 
@@ -41,9 +41,24 @@ pub struct Fixture {
 }
 
 impl Fixture {
+    /// Fixture bajo `std::env::temp_dir()`.
     pub fn nueva(nombre: &str) -> Self {
+        Self::en(&std::env::temp_dir(), nombre)
+    }
+
+    /// Fixture bajo `target/tmp` del workspace (`CARGO_TARGET_TMPDIR`) y no
+    /// en `%TEMP%`: en Windows, un antivirus retiene a veces el trafico de un
+    /// `.exe` recien copiado a `%TEMP%` (conexiones repetidas y una descarga
+    /// cortada a los ~19 s, visto en TASK-027).
+    pub fn en_target(nombre: &str) -> Self {
+        Self::en(Path::new(env!("CARGO_TARGET_TMPDIR")), nombre)
+    }
+
+    /// Carpeta `<base>/tc2-tests/<nombre>-<pid>-<n>`, vacia salvo su
+    /// `gitconfig`.
+    fn en(base: &Path, nombre: &str) -> Self {
         let n = CONTADOR.fetch_add(1, Ordering::SeqCst);
-        let raiz = std::env::temp_dir()
+        let raiz = base
             .join("tc2-tests")
             .join(format!("{nombre}-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&raiz);

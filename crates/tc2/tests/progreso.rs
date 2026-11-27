@@ -263,10 +263,9 @@ fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
     let inicio = ahora - 20 * 60;
     let mut salidas = Vec::new();
     let mut ficheros = Vec::new();
-    let vacio = std::env::temp_dir()
-        .join("tc2-tests")
-        .join(format!("progreso-c1-path-{}", std::process::id()));
-    std::fs::create_dir_all(&vacio).unwrap();
+    // PATH sin git: la carpeta de una fixture (solo tiene su gitconfig).
+    let sin_git = Fixture::nueva("progreso-c1-path");
+    let vacio = &sin_git.raiz;
     for n in [10, 1000] {
         let f = Fixture::nueva(&format!("progreso-c1-{n}"));
         let a = repo_con(&f, n, inicio);

@@ -751,9 +751,8 @@ fn revision_ia_publica_el_veredicto_y_review_lo_lee() {
 
     // tc2 hallazgos veredicto sobre una salida de validar con 51 aceptados
     // (uno IMPORTANTE) anclados al fichero del PR: dos lotes.
-    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("e2e-revision-ia");
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let fx = comun::Fixture::en_target("e2e-revision-ia");
+    let dir = &fx.raiz;
     let aceptados: Vec<Value> = (0..51)
         .map(|k| {
             let severidad = if k == 0 { "IMPORTANTE" } else { "MENOR" };
