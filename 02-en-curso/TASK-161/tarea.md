@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-161-regla-4d-fecha-lectura-y-proceso
 asignado_a: charlie.bk@gmail.com
@@ -42,6 +42,7 @@ ahora y la fecha civil solo en crate::fecha (con instante en distribucion para x
 |---|---|---|---|---|
 | 2026-11-27T08:21:01Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-27T08:30:33Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-27T08:30:35Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
