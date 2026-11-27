@@ -15,7 +15,7 @@ mod comun;
 use std::collections::BTreeMap;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::Output;
 
 use comun::http_mock::{Corte, Mock, Simulada, serie};
 use comun::texto;
@@ -127,7 +127,7 @@ fn lanzar_con(
     args: &[&str],
     entorno: &[(&str, &std::ffi::OsStr)],
 ) -> Output {
-    let mut c = Command::new(exe);
+    let mut c = comun::orden_de(exe);
     c.args(args)
         .env("TC2_BASE_URL", base)
         .env("TC2_IDIOMA", idioma)
@@ -280,7 +280,10 @@ fn actualizar_sustituye_vx_por_vy_servida_en_127_0_0_1() {
     let vy = binario_vy();
     let srv = servir(release(VERSION_Y, &vy, None));
 
-    let antes = Command::new(&exe).arg("--version").output().unwrap();
+    let antes = comun::orden_de(&exe)
+        .arg("--version")
+        .output()
+        .expect("lanzar tc2");
     assert_eq!(texto(&antes.stdout), format!("tc2 {VERSION_X}\n"));
 
     let o = lanzar(&exe, &srv.base(), "es", &["actualizar", "--cli"]);
@@ -293,7 +296,10 @@ fn actualizar_sustituye_vx_por_vy_servida_en_127_0_0_1() {
         )
     );
 
-    let despues = Command::new(&exe).arg("--version").output().unwrap();
+    let despues = comun::orden_de(&exe)
+        .arg("--version")
+        .output()
+        .expect("lanzar tc2");
     assert_eq!(texto(&despues.stdout), format!("tc2 {VERSION_Y}\n"));
     assert_eq!(sha256(&exe), hash_vy);
     // No queda la descarga. En Windows queda `tc2.exe.old` (el proceso que
@@ -333,7 +339,10 @@ fn sha256_que_no_casa_es_rechazada_y_no_toca_nada() {
         assert!(quedan.is_empty(), "{quedan:?}");
     }
     // Y sigue siendo la vX.
-    let v = Command::new(&exe).arg("--version").output().unwrap();
+    let v = comun::orden_de(&exe)
+        .arg("--version")
+        .output()
+        .expect("lanzar tc2");
     assert_eq!(texto(&v.stdout), format!("tc2 {VERSION_X}\n"));
 }
 
@@ -632,7 +641,10 @@ fn la_siguiente_ejecucion_borra_el_old() {
     let exe = instalar_vx(&dir);
     let old = tc2::actualizar_cli::ruta_old(&exe);
     std::fs::write(&old, b"binario anterior").unwrap();
-    let o = Command::new(&exe).arg("--version").output().unwrap();
+    let o = comun::orden_de(&exe)
+        .arg("--version")
+        .output()
+        .expect("lanzar tc2");
     assert_eq!(texto(&o.stdout), format!("tc2 {VERSION_X}\n"));
     assert!(!old.exists(), "{} sigue ahi", old.display());
 }

@@ -14,6 +14,22 @@ use std::ffi::OsStr;
 #[test]
 fn el_lanzador_quita_credenciales_y_fija_el_idioma() {
     let c = comun::orden_tc2();
+    base_del_lanzador(&c);
+    assert_eq!(c.get_program(), OsStr::new(comun::BINARIO));
+}
+
+/// 4D-39: la copia del binario se lanza con la misma base que `orden_tc2`.
+#[test]
+fn el_lanzador_de_otro_binario_lleva_la_misma_base() {
+    let otro = std::path::Path::new("otra-copia").join("tc2");
+    let c = comun::orden_de(&otro);
+    base_del_lanzador(&c);
+    assert_eq!(c.get_program(), otro.as_os_str());
+}
+
+/// La base comun del lanzador en `c`: sin credenciales de la maquina y con
+/// el idioma y el locale fijados.
+fn base_del_lanzador(c: &std::process::Command) {
     let envs: BTreeMap<&OsStr, Option<&OsStr>> = c.get_envs().collect();
     for quitada in [
         "TC2_TOKEN_PERSONA",
@@ -41,7 +57,6 @@ fn el_lanzador_quita_credenciales_y_fija_el_idioma() {
             "{clave}"
         );
     }
-    assert_eq!(c.get_program(), OsStr::new(comun::BINARIO));
 }
 
 /// A8-20: el git de sistema comun lee la configuracion de la fixture, no la
