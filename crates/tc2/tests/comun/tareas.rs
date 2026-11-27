@@ -73,6 +73,23 @@ pub fn tarea_con(
     t.escribir(&Cuerpo::leer(""))
 }
 
+/// El bloque `estimacion:` de un `tarea.md` (F3-13), tal cual: desde su
+/// linea hasta la de `tokens_diseno:`, sin ella.
+pub fn bloque_estimacion(md: &str) -> String {
+    let i = md.find("\nestimacion:").expect("sin bloque estimacion") + 1;
+    let fin = md[i..].find("\ntokens_diseno:").expect("sin tokens_diseno") + i + 1;
+    md[i..fin].to_owned()
+}
+
+/// Modelo y cuerpo de un `tarea.md` de formato 2; otra cosa hace fallar el
+/// test.
+pub fn leer2(md: &str) -> (Tarea, Cuerpo) {
+    match tc2::tarea::leer(md) {
+        Ok(tc2::tarea::Documento::Formato2(t, c)) => (t, c),
+        otro => panic!("se esperaba formato 2: {otro:?}"),
+    }
+}
+
 /// Juego de tareas de `next` (rutas y textos): H2 va antes que H1 en la
 /// zona manual del ROADMAP; TASK-005 es ilegible y bloquea a TASK-010;
 /// TASK-007 esta descartada y bloquea a TASK-008.

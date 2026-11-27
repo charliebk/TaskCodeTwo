@@ -14,7 +14,8 @@ use comun::{
     Fixture,
     ops::sin_catalogo,
     remoto::{Preparar, identificar},
-    tareas, texto, valor,
+    tareas::{self, bloque_estimacion, leer2},
+    texto, valor,
 };
 use tc2::carril::Carril;
 use tc2::contrato::Resultado;
@@ -205,20 +206,6 @@ fn terminada(id: &str, dia: u64, imp: u64) -> (String, String) {
     })
 }
 
-/// El bloque `estimacion:` de un `tarea.md`.
-fn bloque(md: &str) -> String {
-    let i = md.find("\nestimacion:").unwrap() + 1;
-    let fin = md[i..].find("\ntokens_diseno:").unwrap() + i + 1;
-    md[i..fin].to_owned()
-}
-
-fn leer2(md: &str) -> (Tarea, Cuerpo) {
-    match tarea::leer(md) {
-        Ok(tarea::Documento::Formato2(t, c)) => (t, c),
-        otro => panic!("{otro:?}"),
-    }
-}
-
 /// C3: con menos de 5 terminadas parecidas en todos los niveles,
 /// `tc2 estimar TASK-NNN` dice «sin tareas parecidas (n=3<5)» sin cifras, y
 /// el `tarea.md` de `new` lleva `nivel: sin-datos`, `n`, `por_fase: null` y
@@ -242,7 +229,7 @@ fn c3_sin_datos_nunca_un_numero_inventado() {
     assert_eq!(valor(&out, "estimacion-n"), Some("3"), "{out}");
     assert_eq!(valor(&out, "estimacion-p80"), None, "{out}");
     let md = f.publicado(&bare, "TASK-004/tarea.md");
-    let b = bloque(&md);
+    let b = bloque_estimacion(&md);
     assert!(
         b.contains("\n  nivel: \"sin-datos\"\n  n: 3\n  por_fase: null\n  total: null\n"),
         "{b}"
@@ -347,7 +334,7 @@ fn c4_new_import_y_estimar_rellenan_sin_tocar_las_terminadas() {
             // Solo cambia el bloque de la estimacion.
             let viejo = &antes[i - 1];
             assert_eq!(
-                md.replace(&bloque(&md), "estimacion: null\n"),
+                md.replace(&bloque_estimacion(&md), "estimacion: null\n"),
                 *viejo,
                 "{id}"
             );
@@ -399,9 +386,9 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
     assert_eq!(valor(&out, "estimacion-n"), Some("6"), "{out}");
     assert_eq!(valor(&out, "estimacion-nivel"), Some("repo"), "{out}");
     let despues = f.publicado(&bare, "TASK-006/tarea.md");
-    let nuevo = bloque(&despues);
+    let nuevo = bloque_estimacion(&despues);
     let e = Estimacion::leer(&nuevo).unwrap();
-    assert_eq!(e.n, Estimacion::leer(&bloque(&antes)).unwrap().n + 1);
+    assert_eq!(e.n, Estimacion::leer(&bloque_estimacion(&antes)).unwrap().n + 1);
     let cuando = estimacion::real::segundos_de(&e.calculada).unwrap();
     assert!(
         (t0 as i64..=t1 as i64).contains(&cuando),
@@ -430,7 +417,7 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
             &format!("actualizado: \"{}\"", &e.calculada[..10]),
             1,
         )
-        .replacen(&bloque(&antes), &nuevo, 1);
+        .replacen(&bloque_estimacion(&antes), &nuevo, 1);
     assert_eq!(despues, format!("{esperado}{fila}\n"));
     // Las terminadas, byte a byte.
     for (ruta, md) in cinco.iter().chain(std::iter::once(&sexta)) {
@@ -449,7 +436,7 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
         assert_eq!(c, Some(0), "{args:?}: {out} {err}");
         assert_eq!(valor(&out, "estimacion"), None, "{out}");
         assert_eq!(
-            bloque(&f.publicado(&bare, "TASK-006/tarea.md")),
+            bloque_estimacion(&f.publicado(&bare, "TASK-006/tarea.md")),
             nuevo,
             "{args:?}"
         );
@@ -460,7 +447,7 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
     assert_eq!(c, Some(0), "{out} {err}");
     let md = f.publicado(&bare, "TASK-006/tarea.md");
     assert!(md.contains("\nasignado_a: null\n"), "{md}");
-    assert_eq!(bloque(&md), nuevo, "liberar");
+    assert_eq!(bloque_estimacion(&md), nuevo, "liberar");
 }
 
 /// La tarea de C6: terminada con la estimacion `por_fase.implementacion:
