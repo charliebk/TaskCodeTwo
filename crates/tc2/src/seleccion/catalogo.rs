@@ -375,7 +375,10 @@ mod tests {
             ),
             (".claude/agents/sub/x.md", "---\nname: x\n---\n".to_owned()),
             (".claude/agents/nota.txt", "nota".to_owned()),
-            (".claude/skills/s/SKILL.md", format!("---\nname: s\n---\n{revisor}")),
+            (
+                ".claude/skills/s/SKILL.md",
+                format!("---\nname: s\n---\n{revisor}"),
+            ),
         ] {
             let f = repo.join(ruta);
             std::fs::create_dir_all(f.parent().ok_or("sin padre")?)?;
@@ -392,7 +395,10 @@ mod tests {
         };
         assert_eq!(
             l.entradas,
-            [entrada(Tipo::Agente, "mi-agente"), entrada(Tipo::Skill, "s")]
+            [
+                entrada(Tipo::Agente, "mi-agente"),
+                entrada(Tipo::Skill, "s")
+            ]
         );
         let ids: Vec<&str> = l.revisoras.iter().map(|r| r.id.as_str()).collect();
         assert_eq!(ids, ["s"]);
