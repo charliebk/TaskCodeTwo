@@ -214,6 +214,13 @@ pub fn hash_valido(hash: &str) -> bool {
     hash.len() == 64 && hash.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
+/// Un SHA de commit completo (SHA-1 o SHA-256), en minusculas, como lo dan
+/// git y las APIs de GitHub y GitLab. La unica regla para `tc2` y `xtask`
+/// (MEN-4 de TASK-153).
+pub fn es_sha(t: &str) -> bool {
+    matches!(t.len(), 40 | 64) && t.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
 /// Una linea con el formato de `sha256sum` (modo texto): `<hex>  <fichero>`.
 pub fn linea_suma(hash: &str, fichero: &str) -> String {
     format!("{hash}  {fichero}\n")
@@ -316,6 +323,29 @@ pub fn cli_lock(tag: &str, version: &str, texto_sumas: &str) -> Result<String, S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 4D-06: la unica regla de SHA de commit admite SHA-1 y SHA-256 en
+    /// minusculas y nada mas.
+    #[test]
+    fn es_sha_admite_40_y_64_en_minusculas() {
+        for t in [
+            "0123456789abcdef".repeat(4)[..40].to_owned(),
+            "a".repeat(64),
+        ] {
+            assert!(es_sha(&t), "{t}");
+        }
+        let mayusculas = "A".repeat(40);
+        let con_g = format!("{}g", "a".repeat(39));
+        for t in [
+            "a".repeat(39),
+            "a".repeat(41),
+            mayusculas,
+            con_g,
+            String::new(),
+        ] {
+            assert!(!es_sha(&t), "{t}");
+        }
+    }
 
     #[test]
     fn cli_lock_con_los_6_targets_desde_sha256sums() {

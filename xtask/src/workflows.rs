@@ -41,6 +41,8 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+use distribucion::es_sha;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Nodo {
     Escalar(String),
@@ -410,10 +412,6 @@ fn escribe(permisos: Option<&Nodo>) -> Result<bool, String> {
         Some(Nodo::Escalar(s)) if s == "{}" => Ok(false),
         Some(otro) => Err(format!("permissions no admitido: {otro:?}")),
     }
-}
-
-fn es_sha(texto: &str) -> bool {
-    texto.len() == 40 && texto.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 /// Lo que cambia entre los workflows de la lista blanca: el de verificacion
@@ -1855,13 +1853,17 @@ fn uses_a_nivel_de_job_exige_sha() {
         lint_github(&llamador("0123456789abcdef0123456789abcdef01234567")),
         Vec::<String>::new()
     );
-    let errores = lint_github(&llamador("v1"));
-    assert!(
-        errores
-            .iter()
-            .any(|e| e.contains("job v: workflow reutilizable sin fijar por SHA")),
-        "{errores:?}"
-    );
+    // MEN-4 (TASK-153): la regla es `distribucion::es_sha`, en minusculas
+    // como lo da git; un pin en mayusculas no vale.
+    for version in ["v1", "0123456789ABCDEF0123456789ABCDEF01234567"] {
+        let errores = lint_github(&llamador(version));
+        assert!(
+            errores
+                .iter()
+                .any(|e| e.contains("job v: workflow reutilizable sin fijar por SHA")),
+            "{version}: {errores:?}"
+        );
+    }
 }
 
 /// El grupo de concurrencia incluye la PR o la ref: solo se encolan las

@@ -405,7 +405,7 @@ fn escribir_informe(ruta: &Path, json: &str) -> Result<(), String> {
     std::fs::write(ruta, json).map_err(|e| format!("informe {}: {e}", ruta.display()))
 }
 
-/// `git rev-parse HEAD`, solo si da 40 hex en minusculas.
+/// `git rev-parse HEAD`, solo si es un SHA de commit ([`dist::es_sha`]).
 fn commit_actual() -> Option<String> {
     let raiz = raiz_workspace().ok()?;
     let salida = Command::new("git")
@@ -415,8 +415,7 @@ fn commit_actual() -> Option<String> {
         .ok()?;
     let texto = String::from_utf8(salida.stdout).ok()?;
     let sha = texto.trim();
-    let hex = |c: char| c.is_ascii_digit() || ('a'..='f').contains(&c);
-    (salida.status.success() && sha.len() == 40 && sha.chars().all(hex)).then(|| sha.to_owned())
+    (salida.status.success() && dist::es_sha(sha)).then(|| sha.to_owned())
 }
 
 fn raiz_workspace() -> Result<PathBuf, String> {
