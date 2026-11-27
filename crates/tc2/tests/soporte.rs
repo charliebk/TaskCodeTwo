@@ -151,6 +151,21 @@ fn partes_da_codigo_stdout_y_stderr_en_su_sitio() {
     );
 }
 
+/// 4D-44: `es_hora` acepta la hora que escribe `fecha::instante` y rechaza
+/// otra forma, una hora con texto de mas y una fecha que no existe.
+#[test]
+fn es_hora_acepta_solo_horas_utc_validas() {
+    assert!(comun::es_hora(&tc2::fecha::instante(comun::tareas::BASE)));
+    for mala in [
+        "2026-10-01 09:00:00Z",
+        "2026-10-01T09:00:00Z ",
+        "2026-02-30T09:00:00Z",
+        "",
+    ] {
+        assert!(!comun::es_hora(mala), "{mala:?}");
+    }
+}
+
 /// 4D-38: `git_intento` devuelve la salida de un git que falla sin hacer
 /// panic, y sin `GIT_CONFIG_GLOBAL` tampoco lanza git.
 #[test]

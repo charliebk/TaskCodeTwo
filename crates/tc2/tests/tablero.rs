@@ -121,21 +121,10 @@ fn prs() -> Vec<PrAbierto> {
 /// `s` con cada hora UTC `AAAA-MM-DDTHH:MM:SSZ` cambiada por `HORA`: la de
 /// la ultima sincronizacion (F3-5b) es de cada clon.
 fn sin_hora(s: &str) -> String {
-    let b = s.as_bytes();
-    let es_hora = |v: &[u8]| {
-        v.len() == 20
-            && v.iter().enumerate().all(|(i, c)| match i {
-                4 | 7 => *c == b'-',
-                10 => *c == b'T',
-                13 | 16 => *c == b':',
-                19 => *c == b'Z',
-                _ => c.is_ascii_digit(),
-            })
-    };
     let mut o = String::new();
     let mut i = 0;
-    while i < b.len() {
-        if i + 20 <= b.len() && es_hora(&b[i..i + 20]) {
+    while i < s.len() {
+        if s.get(i..i + 20).is_some_and(comun::es_hora) {
             o.push_str("HORA");
             i += 20;
         } else {

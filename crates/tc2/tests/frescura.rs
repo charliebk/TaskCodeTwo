@@ -13,7 +13,7 @@ mod comun;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use comun::{Fixture, escribir, ops::sin_catalogo, remoto::ORIGIN, valor};
+use comun::{Fixture, es_hora, escribir, ops::sin_catalogo, remoto::ORIGIN, valor};
 use tc2::contrato::Resultado;
 use tc2::estado::{self, Cambio, Contexto, Estado, Fallo, Operacion};
 use tc2::i18n::Idioma;
@@ -47,19 +47,6 @@ fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String, String) 
 fn claves(json: &str) -> serde_json::Value {
     let v: serde_json::Value = serde_json::from_str(json).unwrap_or_else(|e| panic!("{e}: {json}"));
     v["claves"].clone()
-}
-
-/// Si `h` es una hora `AAAA-MM-DDTHH:MM:SSZ`.
-fn es_hora(h: &str) -> bool {
-    let b = h.as_bytes();
-    b.len() == 20
-        && b.iter().enumerate().all(|(i, c)| match i {
-            4 | 7 => *c == b'-',
-            10 => *c == b'T',
-            13 | 16 => *c == b':',
-            19 => *c == b'Z',
-            _ => c.is_ascii_digit(),
-        })
 }
 
 /// `tc2 new <titulo>` con exito; devuelve su linea.
