@@ -24,7 +24,7 @@ use crate::inventario::{self, Inventario};
 use crate::recursos::{
     self, Fuente, Manifiesto, Momento, NO_INSTALADO, Nivel, Recomendado, Recurso, TipoRecurso,
 };
-use crate::tarea::{DESCARTADA, Documento, TERMINADA};
+use crate::tarea::{CERRADOS, Documento};
 
 /// Area de los hallazgos.
 pub const AREA: &str = "recursos";
@@ -93,7 +93,7 @@ fn sin_leer(id: &str, i: &Informe) -> Hallazgo {
 /// Si las recomendaciones de una tarea en `estado` cuentan (D1a): las de
 /// una tarea terminada o descartada no.
 fn cuenta_la_tarea(estado: &str) -> bool {
-    estado != TERMINADA && estado != DESCARTADA
+    !CERRADOS.contains(&estado)
 }
 
 /// Un elemento de `recursos:` de la configuracion como recomendado. Un
@@ -289,6 +289,7 @@ pub fn agregado(e: &Entorno<'_>) -> Hallazgo {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tarea::{DESCARTADA, TERMINADA};
 
     /// C2 (parte pura): la linea de un recomendado que falta.
     #[test]

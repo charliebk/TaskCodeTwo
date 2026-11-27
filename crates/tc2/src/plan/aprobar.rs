@@ -35,7 +35,7 @@ use crate::fecha::instante;
 use crate::i18n::catalogo::plan as txt;
 use crate::i18n::{Mensaje, Texto};
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Cuerpo, DESCARTADA, Documento, EN_DISENO, TERMINADA, Tarea};
+use crate::tarea::{Asignado, CERRADOS, Cuerpo, Documento, EN_DISENO, Tarea};
 
 /// Nombre de la orden, de la operacion y de su fila.
 pub const NOMBRE: &str = "approve";
@@ -333,7 +333,7 @@ impl AprobarHito {
 /// y si ya esta aprobada. `None` si no se entiende (no se sabe su sprint):
 /// entonces cuenta como fallo `ilegible` del hito.
 fn del_hito(d: &Result<Documento, crate::tarea::ErrorTarea>) -> Option<(u32, bool, bool)> {
-    let abierta = |e: &str| e != TERMINADA && e != DESCARTADA;
+    let abierta = |e: &str| !CERRADOS.contains(&e);
     match d.as_ref().ok()? {
         Documento::Formato2(t, _) => Some((t.sprint, abierta(&t.estado), t.plan_aprobado)),
         Documento::Formato1(t, _) => Some((t.sprint, abierta(&t.estado), t.plan_aprobado)),
@@ -557,7 +557,7 @@ impl Operacion for PedirCambios {
 mod tests {
     use super::*;
     use crate::estado::prueba::{EnMemoria, ana, cuenta, motivo};
-    use crate::tarea::{Cuerpo, Transicion};
+    use crate::tarea::{Cuerpo, DESCARTADA, Transicion};
     use std::collections::BTreeMap;
 
     /// 2026-11-19T10:20:30Z.
