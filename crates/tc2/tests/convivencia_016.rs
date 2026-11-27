@@ -134,19 +134,8 @@ fn la_huella_de_la_016_queda_intacta_tras_new_y_start() {
     let raiz_antes = nombres(&clon);
 
     // `tc2 new` por el binario, como lo lanza la persona.
-    let o = comun::orden_tc2()
-        .current_dir(&clon)
-        .args(["new", "Convivir con la 0.16"])
-        .envs(f.entorno())
-        .output()
-        .expect("lanzar tc2");
-    let out = String::from_utf8_lossy(&o.stdout);
-    assert_eq!(
-        o.status.code(),
-        Some(0),
-        "{out} {}",
-        String::from_utf8_lossy(&o.stderr)
-    );
+    let o = comun::lanzar(&clon, f.entorno(), &["new", "Convivir con la 0.16"]);
+    assert_eq!(o.status.code(), Some(0), "{}", comun::volcado(&o));
     // El «start» de la 2.0: rama y worktree de tarea.
     let g = f.git();
     let i = git::crear_rama_y_worktree(

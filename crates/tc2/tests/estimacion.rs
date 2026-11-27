@@ -662,13 +662,9 @@ fn r1_01_un_commit_de_develop_cambia_el_real() {
 fn llamadas(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String, Vec<String>) {
     let traza = f.raiz.join(format!("traza-{}.txt", args[0]));
     let _ = std::fs::remove_file(&traza);
-    let o = comun::orden_tc2()
-        .current_dir(dir)
-        .args(args)
-        .envs(f.entorno_ssh())
-        .env("GIT_TRACE", &traza)
-        .output()
-        .unwrap();
+    let mut e = f.entorno_ssh();
+    e.push(("GIT_TRACE".into(), traza.clone().into()));
+    let o = comun::lanzar(dir, e, args);
     let t = std::fs::read_to_string(&traza).unwrap_or_default();
     let subs = t
         .lines()

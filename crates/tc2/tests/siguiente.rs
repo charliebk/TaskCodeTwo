@@ -122,15 +122,8 @@ fn next_sin_red_usa_la_copia_del_clon() {
             "ssh://git@github.com/o/r.git",
         ],
     );
-    let o = comun::orden_tc2()
-        .current_dir(&clon)
-        .arg("next")
-        .envs(f.entorno_sin_red())
-        .output()
-        .expect("lanzar tc2");
-    let out = String::from_utf8_lossy(&o.stdout);
-    let err = String::from_utf8_lossy(&o.stderr);
-    assert_eq!(o.status.code(), Some(0), "{out} {err}");
+    let (c, out, err) = comun::partes(&comun::lanzar(&clon, f.entorno_sin_red(), &["next"]));
+    assert_eq!(c, Some(0), "{out} {err}");
     // El clon trajo la rama con un `git fetch` a mano: la marca no se
     // renovo, asi que es `nunca` (la hora nunca sale mas fresca de lo real).
     con_frescura(&out, &commit, "sin-red");

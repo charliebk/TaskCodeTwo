@@ -516,17 +516,12 @@ fn c11_init_propone_la_status_line_sin_tocar_settings() {
         if json {
             args.push("--json");
         }
-        let o = comun::orden_tc2()
-            .current_dir(&repo)
-            .args(&args)
-            .envs(f.entorno())
-            .env("HOME", &home)
-            .env("USERPROFILE", &home)
-            .env("CLAUDE_CONFIG_DIR", &claude)
-            .output()
-            .unwrap();
-        let out = texto(&o.stdout);
-        assert_eq!(o.status.code(), Some(0), "{out} {}", texto(&o.stderr));
+        let mut e = f.entorno();
+        e.push(("HOME".into(), home.clone().into()));
+        e.push(("USERPROFILE".into(), home.clone().into()));
+        e.push(("CLAUDE_CONFIG_DIR".into(), claude.clone().into()));
+        let (c, out, err) = comun::partes(&comun::lanzar(&repo, e, &args));
+        assert_eq!(c, Some(0), "{out} {err}");
         let linea = out
             .lines()
             .find(|l| l.contains("status-line"))
