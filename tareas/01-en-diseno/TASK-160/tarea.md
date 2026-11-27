@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 3279566
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -42,3 +42,10 @@ un lanzador con partes de Output, es_hora, tarea, bloque/leer2, fotos de carpeta
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-27T04:43:25Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-27T04:52:49Z | approve | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-27T04:52:49Z | diseno | agente:a3307a880f42015b8 | 74 | 133668 | 3114176 | 31648 | 65 | 3279566 | - | - |
