@@ -135,10 +135,11 @@ fn skills_de_la_base_e_informe_con_tope() {
     let f = Fixture::nueva("revisoras-c2");
     let (_bare, clon) = f.remoto_y_clon();
     let sql = "---\nname: revisora-sql\n---\n\n```yaml\nrol: revisor\npatrones_archivo: [\"**/*.sql\"]\n```\n";
-    escribir(&clon, ".claude/skills/revisora-sql/SKILL.md", sql);
-    f.crudo(&clon, &["add", ".claude"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "revisora del proyecto"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(
+        &clon,
+        &[(".claude/skills/revisora-sql/SKILL.md", sql)],
+        "revisora del proyecto",
+    );
     f.crudo(&clon, &["fetch", "-q", "origin"]);
     // Solo en el arbol de trabajo (lo que anadiria un PR): no cuenta.
     let colada =

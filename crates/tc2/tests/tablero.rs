@@ -414,14 +414,9 @@ fn board_con_la_plataforma_de_produccion() {
         ),
     );
     let config = |api: &str| {
-        escribir(
-            &clon,
-            ".taskcode/config.yml",
-            &format!("---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"{api}\"\n"),
-        );
-        f.crudo(&clon, &["add", ".taskcode/config.yml"]);
-        f.crudo(&clon, &["commit", "-q", "-m", "config"]);
-        f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+        let texto =
+            format!("---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"{api}\"\n");
+        f.subir_a_develop(&clon, &[(".taskcode/config.yml", &texto)], "config");
         f.crudo(&clon, &["fetch", "-q", "origin"]);
     };
     config(&m.base());

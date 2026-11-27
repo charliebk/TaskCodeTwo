@@ -269,12 +269,7 @@ fn c4_new_import_y_estimar_rellenan_sin_tocar_las_terminadas() {
         ("TASK-008", "en-curso"),
         ("TASK-009", "descartada"),
     ] {
-        let mut t = Tarea::nueva(id, &format!("Vieja {id}"), "2026-11-01");
-        estado.clone_into(&mut t.estado);
-        if estado == "descartada" {
-            t.motivo = Some("no".to_owned());
-        }
-        ficheros.push((format!("{id}/tarea.md"), t.escribir(&Cuerpo::plantilla())));
+        ficheros.push((format!("{id}/tarea.md"), tareas::tarea(id, 0, estado, &[])));
     }
     f.poner(&a, &ficheros);
     // new

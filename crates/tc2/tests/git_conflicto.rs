@@ -28,9 +28,7 @@ fn actualizar_rama_con_conflicto_se_resuelve_con_guardar() {
 
     // Otra persona integra en develop un cambio en la misma linea.
     let otro = f.otro_clon(&bare, "otro");
-    escribir(&otro, "README.md", "linea 1 de otro PR\n");
-    f.crudo(&otro, &["commit", "-q", "-am", "otro PR"]);
-    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&otro, &[("README.md", "linea 1 de otro PR\n")], "otro PR");
 
     let i = dos_veces(&f, &bare, &clon, || git::actualizar_rama(&g, &wt, &[]));
     assert_eq!(
