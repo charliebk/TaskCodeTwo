@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 dependencias: []
 ---
 ## Objetivo
@@ -36,3 +36,9 @@ un lanzador con partes de Output, es_hora, tarea, bloque/leer2, fotos de carpeta
 - [ ] 4D-48 (Duplicacion IMPORTANTE, crates/tc2/tests/aprobar.rs:546) corregido y comprobado contra el informe: Caso A8-16, parcial. plan_approve_review_usan_la_seleccion repite paso a paso Fixture::preparar (crates/tc2/tests/comun/remoto.rs:81-96)
 - [ ] 4D-49 (Duplicacion IMPORTANTE, crates/tc2/tests/progreso.rs:442) corregido y comprobado contra el informe: Bucle try_wait con plazo y sleep, la misma lógica que proceso::esperar_con_plazo (crates/tc2/src/proceso.rs:32-51). Pendiente anotado en TASK-150
 - [ ] 4D-50 (Diluvio MENOR, crates/tc2/tests/identidades.rs:364) corregido y comprobado contra el informe: iso_formatea_como_github repite el test de fecha::instante de crates/tc2/src/fecha.rs:51-56
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-27T04:43:25Z | plan | automatico | persona | 0.19.0 |
