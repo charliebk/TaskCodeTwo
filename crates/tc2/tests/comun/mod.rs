@@ -133,6 +133,15 @@ impl Fixture {
         )
     }
 
+    /// Ficheros de la rama de estado de `repo` (`ls-tree -r --name-only`),
+    /// uno por linea.
+    pub fn ficheros_estado(&self, repo: &Path) -> String {
+        self.crudo(
+            repo,
+            &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
+        )
+    }
+
     /// Clave SSH ed25519 desechable y sin frase en `<raiz>/clave` (la
     /// publica, en `clave.pub`); devuelve la ruta de la privada.
     pub fn clave_ssh(&self) -> PathBuf {

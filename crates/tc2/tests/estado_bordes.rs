@@ -7,20 +7,12 @@
 
 mod comun;
 
-use std::path::Path;
 use std::time::Duration;
 
 use comun::ops::{Anotar, CrearUnico, FallaSi, catalogo, escribir_estado, rapida};
 use comun::{Fixture, contrato, escribir, registro_permitido};
 use tc2::contrato::Resultado;
 use tc2::estado::{self, Cerrojo, Contexto, Operacion, Politica};
-
-fn ficheros(f: &Fixture, repo: &Path) -> String {
-    f.crudo(
-        repo,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    )
-}
 
 #[test]
 fn remoto_anadido_despues_publica_la_historia_local() {
@@ -41,7 +33,7 @@ fn remoto_anadido_despues_publica_la_historia_local() {
     let i = escribir_estado(&g, &solo, &Anotar::nueva("notas/b.md", true));
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("tareas"), Some("al-dia"), "{}", i.linea());
-    assert_eq!(ficheros(&f, &bare), "LEEME.md\nnotas/a.md\nnotas/b.md\n");
+    assert_eq!(f.ficheros_estado(&bare), "LEEME.md\nnotas/a.md\nnotas/b.md\n");
     assert_eq!(f.rama_en(&solo), f.rama_en(&bare));
     assert!(solo.join("tareas/notas/b.md").exists());
 }
@@ -60,7 +52,7 @@ fn tareas_con_cambios_o_divergente_lo_dice_y_no_pierde_nada() {
     let i = escribir_estado(&g, &clon, &Anotar::nueva("notas/y.md", true));
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("tareas"), Some("con-cambios"));
-    assert!(ficheros(&f, &bare).contains("notas/y.md"));
+    assert!(f.ficheros_estado(&bare).contains("notas/y.md"));
     assert_eq!(
         std::fs::read_to_string(tareas.join("notas/y.md")).unwrap(),
         "de la persona\n"
@@ -258,7 +250,7 @@ fn pendientes_que_ya_no_proceden_o_fallan_van_a_rechazadas_sin_reutilizar_numero
     let i = escribir_estado(&g, &clon, &Anotar::nueva("notas/g.md", true));
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("rechazadas"), Some("1"), "{}", i.linea());
-    assert!(!ficheros(&f, &bare).contains("notas/f.md"));
+    assert!(!f.ficheros_estado(&bare).contains("notas/f.md"));
 
     // La siguiente pendiente no reutiliza el numero de la rechazada.
     sin_red();
@@ -280,7 +272,7 @@ fn pendientes_que_ya_no_proceden_o_fallan_van_a_rechazadas_sin_reutilizar_numero
     con_red();
     let i = escribir_estado(&g, &clon, &Anotar::nueva("notas/i.md", true));
     assert_eq!(i.valor("pendientes"), Some("1"), "{}", i.linea());
-    assert!(ficheros(&f, &bare).contains("notas/h.md"));
+    assert!(f.ficheros_estado(&bare).contains("notas/h.md"));
     registro_permitido(&g.registro());
 }
 
@@ -312,7 +304,7 @@ fn pendiente_que_choca_por_mayusculas_no_bloquea_el_clon() {
     let i = escribir_estado(&g, &clon, &Anotar::nueva("notas/h.md", true));
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("rechazadas"), None, "{}", i.linea());
-    let publicados = ficheros(&f, &bare);
+    let publicados = f.ficheros_estado(&bare);
     assert!(publicados.contains("notas/g.md") && publicados.contains("notas/h.md"));
     assert!(!publicados.contains("notas/Mayus.md"), "{publicados}");
     assert_eq!(

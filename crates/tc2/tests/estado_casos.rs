@@ -177,10 +177,7 @@ fn el_remoto_que_deniega_no_se_reintenta_y_la_contencion_acaba_en_agotada() {
     assert_eq!(i.salida(false).codigo, 5);
     assert_eq!(op.n.get(), 3, "re-ejecutada en cada intento");
     // Nada escrito: ni en el remoto (solo lo del otro), ni en local.
-    let notas = f.crudo(
-        &bare,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    );
+    let notas = f.ficheros_estado(&bare);
     assert!(!notas.contains("notas/pisada.md"), "{notas}");
     assert_eq!(f.rama_en(&clon), local_antes);
     assert!(!clon.join("tareas/notas/pisada.md").exists());
@@ -276,10 +273,7 @@ fn sin_red_quedan_pendientes_y_se_re_ejecutan_al_volver() {
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("pendientes"), Some("1"), "{}", i.linea());
     assert_eq!(i.valor("rechazadas"), Some("1"), "{}", i.linea());
-    let notas = f.crudo(
-        &bare,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    );
+    let notas = f.ficheros_estado(&bare);
     for n in ["notas/a.md", "notas/c.md", "notas/d.md"] {
         assert!(notas.contains(n), "{n}: {notas}");
     }
@@ -502,10 +496,7 @@ fn las_pendientes_no_entran_en_el_commit_firmado() {
     );
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("pendientes"), None, "{}", i.linea());
-    let arbol = f.crudo(
-        &bare,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    );
+    let arbol = f.ficheros_estado(&bare);
     assert!(arbol.contains("notas/firmada.md"), "{arbol}");
     assert!(!arbol.contains("notas/pendiente.md"), "{arbol}");
     let cuerpo = f.crudo(&bare, &["cat-file", "-p", "taskcodetwo/tareas"]);
@@ -522,10 +513,7 @@ fn las_pendientes_no_entran_en_el_commit_firmado() {
     // La siguiente operacion normal publica la pendiente, sin firmar.
     let i = escribir_estado(&g, &clon, &Anotar::nueva("notas/otra.md", true));
     assert_eq!(i.valor("pendientes"), Some("1"), "{}", i.linea());
-    let arbol = f.crudo(
-        &bare,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    );
+    let arbol = f.ficheros_estado(&bare);
     assert!(arbol.contains("notas/pendiente.md"), "{arbol}");
     let cuerpo = f.crudo(&bare, &["cat-file", "-p", "taskcodetwo/tareas"]);
     assert!(!cuerpo.contains("gpgsig "), "{cuerpo}");
