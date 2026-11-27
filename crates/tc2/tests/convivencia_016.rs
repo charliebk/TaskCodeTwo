@@ -55,7 +55,9 @@ const ARBOL_016: [(&str, &str); 4] = [
 fn huella_016(f: &Fixture, bare: &Path, clon: &Path) -> BTreeMap<String, String> {
     let mut h = BTreeMap::new();
     for raiz in [clon.join(".git").join("taskcode"), clon.join(".taskcode")] {
-        recorrer(&raiz, &raiz, &mut h);
+        for (rel, v) in comun::instantanea(&raiz, &[]) {
+            h.insert(format!("{}:{rel}", raiz.display()), v);
+        }
     }
     for (dir, refs) in [
         (
@@ -64,33 +66,17 @@ fn huella_016(f: &Fixture, bare: &Path, clon: &Path) -> BTreeMap<String, String>
         ),
         (bare, "refs/heads/develop refs/heads/main refs/taskcode/"),
     ] {
-        let mut args = vec!["for-each-ref", "--format=%(refname) %(objectname)"];
-        args.extend(refs.split(' '));
-        h.insert(format!("refs@{}", dir.display()), f.crudo(dir, &args));
+        let patrones: Vec<&str> = refs.split(' ').collect();
+        h.insert(
+            format!("refs@{}", dir.display()),
+            f.refs(dir, &patrones),
+        );
     }
     h.insert(
         "arbol-develop".to_owned(),
         f.crudo(bare, &["ls-tree", "-r", "develop"]),
     );
     h
-}
-
-fn recorrer(base: &Path, dir: &Path, h: &mut BTreeMap<String, String>) {
-    let Ok(entradas) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for e in entradas.flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            recorrer(base, &p, h);
-        } else {
-            let rel = p.strip_prefix(base).unwrap().display().to_string();
-            h.insert(
-                format!("{}:{rel}", base.display()),
-                String::from_utf8_lossy(&std::fs::read(&p).unwrap()).into_owned(),
-            );
-        }
-    }
 }
 
 /// Nombres de primer nivel de una carpeta.

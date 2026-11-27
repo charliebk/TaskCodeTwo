@@ -330,10 +330,7 @@ fn personas_ilegibles_se_avisan() {
 fn refs(f: &Fixture, bare: &Path, clon: &Path) -> BTreeMap<String, String> {
     let mut m = BTreeMap::new();
     for (lado, dir) in [("remoto", bare), ("clon", clon)] {
-        for l in f
-            .crudo(dir, &["for-each-ref", "--format=%(refname) %(objectname)"])
-            .lines()
-        {
+        for l in f.refs(dir, &[]).lines() {
             let (r, sha) = l.split_once(' ').unwrap();
             m.insert(format!("{lado}:{r}"), sha.to_owned());
         }

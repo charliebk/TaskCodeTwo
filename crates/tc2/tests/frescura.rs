@@ -231,23 +231,20 @@ fn c3_la_hora_en_texto_y_en_json() {
 }
 
 /// Lo que puede cambiar una lectura: todo menos la ref remota de la rama de
-/// estado y la marca. Refs del clon y del bare, status del principal y de
-/// `tareas/`, `.git/taskcodetwo/` sin la marca y commits del bare.
+/// estado y la marca. Refs del clon y del bare, worktrees y status de cada
+/// uno (el principal y `tareas/`), `.git/taskcodetwo/` sin la marca y
+/// commits del bare.
 fn foto(f: &Fixture, bare: &Path, clon: &Path) -> String {
     let remota = format!("refs/remotes/origin/{RAMA} ");
     let mut s: String = f
-        .crudo(clon, &["for-each-ref", "--format=%(refname) %(objectname)"])
+        .refs(clon, &[])
         .lines()
         .filter(|l| !l.starts_with(&remota))
         .map(|l| format!("{l}\n"))
         .collect();
-    s += &f.crudo(bare, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    s += &f.refs(bare, &[]);
     s += &f.crudo(bare, &["rev-list", "--all", "--count"]);
-    s += &f.crudo(clon, &["status", "--porcelain", "--ignored"]);
-    s += &f.crudo(
-        &clon.join("tareas"),
-        &["status", "--porcelain", "--ignored"],
-    );
+    s += &f.worktrees_con(clon, &[&["status", "--porcelain", "--ignored"]]);
     s += &format!(
         "{:?}
 ",

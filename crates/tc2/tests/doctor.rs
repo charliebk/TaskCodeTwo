@@ -956,14 +956,8 @@ fn salida_acotada_y_json_con_todo() {
 /// trabajo de cada worktree (con ignorados), el indice, `config`,
 /// `info/exclude` y `<git-common-dir>/taskcodetwo/` (rutas y contenido).
 fn foto(f: &Fixture, clon: &Path) -> String {
-    let mut s = f.crudo(clon, &["for-each-ref", "--format=%(refname) %(objectname)"]);
-    let wts = f.crudo(clon, &["worktree", "list", "--porcelain"]);
-    s += &wts;
-    for l in wts.lines() {
-        if let Some(r) = l.strip_prefix("worktree ") {
-            s += &f.crudo(Path::new(r), &["status", "--porcelain", "--ignored"]);
-        }
-    }
+    let mut s = f.refs(clon, &[]);
+    s += &f.worktrees_con(clon, &[&["status", "--porcelain", "--ignored"]]);
     let git = clon.join(".git");
     for fichero in ["index", "config", "info/exclude"] {
         s += &format!("{fichero}:{:?}\n", std::fs::read(git.join(fichero)).ok());

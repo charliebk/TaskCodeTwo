@@ -183,6 +183,47 @@ fn tarea_con_aplica_el_ajuste_sobre_la_base() {
     assert!(t.motivo.is_some(), "{md}");
 }
 
+/// 4D-47: `Fixture::refs` da `<ref> <objeto>` de todas las refs, o solo de
+/// las de los patrones.
+#[test]
+fn refs_filtra_por_los_patrones() {
+    let f = comun::Fixture::nueva("soporte-refs");
+    let (_bare, clon) = f.remoto_y_clon();
+    let main = f.crudo(&clon, &["rev-parse", "main"]);
+    assert_eq!(
+        f.refs(&clon, &["refs/heads/main"]),
+        format!("refs/heads/main {main}")
+    );
+    let todas = f.refs(&clon, &[]);
+    for r in [
+        "refs/heads/develop ",
+        "refs/heads/main ",
+        "refs/remotes/origin/develop ",
+    ] {
+        assert!(todas.lines().any(|l| l.starts_with(r)), "{r}: {todas}");
+    }
+}
+
+/// 4D-47: `Fixture::worktrees_con` da la lista de worktrees y la salida de
+/// cada orden en cada uno, tambien en los que no son el principal.
+#[test]
+fn worktrees_con_lanza_las_ordenes_en_cada_worktree() {
+    let f = comun::Fixture::nueva("soporte-worktrees");
+    let repo = f.repo_sin_remoto("repo");
+    f.crudo(&repo, &["worktree", "add", "-q", "-b", "otra", "../otro"]);
+    comun::escribir(&f.raiz.join("otro"), "suelto.txt", "x\n");
+    comun::escribir(&repo, "principal.txt", "y\n");
+    let s = f.worktrees_con(&repo, &[&["status", "--porcelain"], &["rev-parse", "--abbrev-ref", "HEAD"]]);
+    assert_eq!(
+        s.lines().filter(|l| l.starts_with("worktree ")).count(),
+        2,
+        "{s}"
+    );
+    for linea in ["?? principal.txt", "?? suelto.txt", "develop", "otra"] {
+        assert!(s.lines().any(|l| l == linea), "falta {linea:?}: {s}");
+    }
+}
+
 /// 4D-38: `git_intento` devuelve la salida de un git que falla sin hacer
 /// panic, y sin `GIT_CONFIG_GLOBAL` tampoco lanza git.
 #[test]

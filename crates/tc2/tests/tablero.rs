@@ -241,17 +241,13 @@ fn dos_clones_dan_lo_mismo() {
     }
 }
 
-/// Lo que no puede cambiar: status (con ignorados) del clon y de `tareas/`,
-/// refs, arbol de `develop` y `.git/taskcodetwo/` (rutas y contenido) salvo
-/// la marca de sincronizacion, que F3-5b renueva en cada lectura con red (y
-/// la comprueba `tests/frescura.rs`).
+/// Lo que no puede cambiar: worktrees y status (con ignorados) de cada uno
+/// (el clon y `tareas/`), refs, arbol de `develop` y `.git/taskcodetwo/`
+/// (rutas y contenido) salvo la marca de sincronizacion, que F3-5b renueva
+/// en cada lectura con red (y la comprueba `tests/frescura.rs`).
 fn foto(f: &Fixture, clon: &Path) -> String {
-    let mut s = f.crudo(clon, &["status", "--porcelain", "--ignored"]);
-    s += &f.crudo(
-        &clon.join("tareas"),
-        &["status", "--porcelain", "--ignored"],
-    );
-    s += &f.crudo(clon, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    let mut s = f.worktrees_con(clon, &[&["status", "--porcelain", "--ignored"]]);
+    s += &f.refs(clon, &[]);
     s += &f.crudo(clon, &["rev-parse", "develop^{tree}"]);
     s += &format!(
         "{:?}

@@ -224,7 +224,7 @@ fn rama_solo_en_local_ocupa_su_id() {
 fn ls_remote_previo_sin_red_o_denegado_no_deja_nada() {
     let f = Fixture::nueva("alta-lsremote");
     let (_bare, a) = f.remoto_y_clon();
-    let antes = f.crudo(&a, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    let antes = f.refs(&a, &[]);
     f.crudo(
         &a,
         &[
@@ -258,7 +258,7 @@ fn ls_remote_previo_sin_red_o_denegado_no_deja_nada() {
     assert_eq!(o.status.code(), Some(8), "{out} {}", texto(&o.stderr));
     assert!(out.starts_with("new denegada "), "{out}");
     assert_eq!(valor(&out, "operacion"), None, "{out}");
-    let despues = f.crudo(&a, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    let despues = f.refs(&a, &[]);
     assert_eq!(antes, despues, "new dejo refs");
 }
 
@@ -299,7 +299,7 @@ fn sin_red_falla_sin_dejar_nada() {
             "http://127.0.0.1:1/remoto.git",
         ],
     );
-    let antes = f.crudo(&a, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    let antes = f.refs(&a, &[]);
     let o = tc2(&f, &a, &["new", "Sin red"]);
     let out = texto(&o.stdout);
     assert_eq!(o.status.code(), Some(4), "{out} {}", texto(&o.stderr));
@@ -307,7 +307,7 @@ fn sin_red_falla_sin_dejar_nada() {
     assert!(out.contains(" pendiente=no"), "{out}");
     assert_eq!(valor(&out, "operacion"), None, "{out}");
     assert_eq!(valor(&out, "remoto"), Some("origin"), "{out}");
-    let despues = f.crudo(&a, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    let despues = f.refs(&a, &[]);
     assert_eq!(antes, despues, "new sin red dejo refs");
 }
 
@@ -367,10 +367,7 @@ fn c9_new_con_los_campos_de_rf_01_y_rechazo_de_un_enunciado_no_listo() {
     }
     assert!(!md.contains("\nlote:"), "{md}");
 
-    let antes = f.crudo(
-        &bare,
-        &["for-each-ref", "--format=%(refname) %(objectname)"],
-    );
+    let antes = f.refs(&bare, &[]);
     // 13 criterios distintos: uno mas de los que admite `plan` (A3-08).
     let trece: Vec<String> = (1..=13).map(|i| format!("criterio {i}")).collect();
     let mut demasiados = vec!["new", "Demasiados", "--objetivo", "Algo"];
@@ -418,10 +415,7 @@ fn c9_new_con_los_campos_de_rf_01_y_rechazo_de_un_enunciado_no_listo() {
         assert_eq!(valor(&out, "causa"), causa, "{out}");
         assert_eq!(err.lines().count(), 1, "{err}");
     }
-    let despues = f.crudo(
-        &bare,
-        &["for-each-ref", "--format=%(refname) %(objectname)"],
-    );
+    let despues = f.refs(&bare, &[]);
     assert_eq!(antes, despues, "un new rechazado publico algo");
     let o = tc2(&f, &a, &["new", "Sin criterios", "--objetivo", "Algo"]);
     assert!(

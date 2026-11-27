@@ -74,12 +74,6 @@ fn ids(desde: u32, hasta: u32) -> String {
         .join(",")
 }
 
-/// Refs del remoto (la rama de estado incluida): si no cambian, no se
-/// publico nada.
-fn refs(f: &Fixture, bare: &Path) -> String {
-    f.crudo(bare, &["for-each-ref", "--format=%(refname) %(objectname)"])
-}
-
 /// C1 y C3: 37 entradas dan un commit, 37 carpetas consecutivas con su
 /// sprint, objetivo, criterios y dependencias; repetirlo no crea nada.
 #[test]
@@ -192,7 +186,9 @@ fn c2_dependencias_externas_validadas_y_errores_sin_commit() {
             .contains("\nlote: \"externas/E1\"\n")
     );
 
-    let sha = refs(&f, &bare);
+    // Refs del remoto (la rama de estado incluida): si no cambian, no se
+    // publico nada.
+    let sha = f.refs(&bare, &[]);
     for (nombre, contenido, motivo) in [
         (
             "inexistente.md",
@@ -216,7 +212,7 @@ fn c2_dependencias_externas_validadas_y_errores_sin_commit() {
         assert!(out.starts_with("import uso "), "{out}");
         assert_eq!(valor(&out, "motivo"), Some(motivo), "{out}");
         assert_eq!(err.lines().count(), 1, "{err}");
-        assert_eq!(sha, refs(&f, &bare), "{nombre}: la rama de estado cambio");
+        assert_eq!(sha, f.refs(&bare, &[]), "{nombre}: la rama de estado cambio");
     }
 }
 
@@ -371,13 +367,13 @@ fn c7_limites_y_sin_red() {
             "http://127.0.0.1:1/remoto.git",
         ],
     );
-    let refs_antes = f.crudo(&a, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    let refs_antes = f.refs(&a, &[]);
     let otro = fichero(&f, "otro.md", &lote("otro", 1, 2, |_| None));
     let (codigo, out, _) = importar(&f, &a, &otro, &[]);
     assert_eq!(codigo, Some(4), "{out}");
     assert!(out.starts_with("import sinred "), "{out}");
     assert_eq!(valor(&out, "pendiente"), Some("no"), "{out}");
-    let refs_despues = f.crudo(&a, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    let refs_despues = f.refs(&a, &[]);
     assert_eq!(refs_antes, refs_despues, "import sin red dejo refs");
 }
 

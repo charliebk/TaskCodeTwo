@@ -353,39 +353,11 @@ fn texto_acotado_y_json_completo() {
     assert!(v["inventario"].as_array().is_some_and(|a| a.len() == 10));
 }
 
-/// Huella de una carpeta: rutas, fecha de modificacion y contenido,
-/// ordenados. `.git` no entra: sus refs y su arbol los dicen `for-each-ref`
-/// y `status`, y el propio `git status` de la foto refresca el indice.
-fn huella_carpeta(raiz: &Path) -> Vec<String> {
-    let mut pila = vec![raiz.to_path_buf()];
-    let mut v = Vec::new();
-    while let Some(d) = pila.pop() {
-        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
-            let p = e.path();
-            if e.file_name() == ".git" {
-                continue;
-            }
-            if p.is_dir() {
-                v.push(format!("{} dir", p.display()));
-                pila.push(p);
-            } else {
-                let m = std::fs::metadata(&p).unwrap();
-                v.push(format!(
-                    "{} {:?} {:?}",
-                    p.display(),
-                    m.modified().ok(),
-                    std::fs::read(&p).unwrap()
-                ));
-            }
-        }
-    }
-    v.sort();
-    v
-}
-
-/// C6: no escribe nada: las huellas de las carpetas temporales, `git
-/// status --porcelain` y `git for-each-ref` son iguales antes y despues de
-/// `--recursos` (texto y JSON) y del `doctor` normal.
+/// C6: no escribe nada: las instantaneas de las carpetas temporales (sin
+/// `.git`: sus refs y su arbol los dicen `for-each-ref` y `status`, y el
+/// propio `git status` de la foto refresca el indice), los worktrees con su
+/// `git status --porcelain` y `git for-each-ref` son iguales antes y despues
+/// de `--recursos` (texto y JSON) y del `doctor` normal.
 #[test]
 fn no_escribe_nada() {
     let f = Fixture::nueva("recursos-c6");
@@ -396,21 +368,20 @@ fn no_escribe_nada() {
         &[("TASK-002", tarea("TASK-002", "planificada", &["no-esta"]))],
     );
     let foto = || {
-        let mut s = huella_carpeta(&claude);
-        s.extend(huella_carpeta(&f.raiz.join("cache")));
-        s.extend(huella_carpeta(&clon));
-        for (dir, args) in [
-            (&clon, vec!["status", "--porcelain", "--ignored"]),
-            (
-                &clon,
-                vec!["for-each-ref", "--format=%(refname) %(objectname)"],
-            ),
-            (
-                &bare,
-                vec!["for-each-ref", "--format=%(refname) %(objectname)"],
-            ),
+        let mut s: Vec<String> = Vec::new();
+        for dir in [&claude, &f.raiz.join("cache"), &clon] {
+            s.extend(
+                comun::instantanea(dir, &[".git"])
+                    .into_iter()
+                    .map(|(ruta, v)| format!("{}/{ruta} {v}", dir.display())),
+            );
+        }
+        for git in [
+            f.worktrees_con(&clon, &[&["status", "--porcelain", "--ignored"]]),
+            f.refs(&clon, &[]),
+            f.refs(&bare, &[]),
         ] {
-            s.extend(f.crudo(dir, &args).lines().map(str::to_owned));
+            s.extend(git.lines().map(str::to_owned));
         }
         s
     };

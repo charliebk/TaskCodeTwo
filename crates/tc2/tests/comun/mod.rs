@@ -162,16 +162,33 @@ impl Fixture {
     /// Huella del estado: refs del remoto y del clon, worktrees y status de
     /// cada worktree. Si no cambia, la operacion no toco nada.
     pub fn huella(&self, bare: &Path, clon: &Path) -> String {
-        let mut h = self.crudo(bare, &["for-each-ref", "--format=%(refname) %(objectname)"]);
-        h += &self.crudo(clon, &["for-each-ref", "--format=%(refname) %(objectname)"]);
-        let wts = self.crudo(clon, &["worktree", "list", "--porcelain"]);
-        h += &wts;
+        let mut h = self.refs(bare, &[]);
+        h += &self.refs(clon, &[]);
+        h += &self.worktrees_con(clon, &[&["status", "--porcelain"]]);
+        h
+    }
+
+    /// Refs de `dir` (`<ref> <objeto>` por linea); solo las de `patrones`
+    /// si se dan (los de `for-each-ref`).
+    pub fn refs(&self, dir: &Path, patrones: &[&str]) -> String {
+        let mut args = vec!["for-each-ref", "--format=%(refname) %(objectname)"];
+        args.extend_from_slice(patrones);
+        self.crudo(dir, &args)
+    }
+
+    /// `git worktree list --porcelain` de `dir` seguido, para cada worktree,
+    /// de la salida de cada una de `ordenes` lanzada en el.
+    pub fn worktrees_con(&self, dir: &Path, ordenes: &[&[&str]]) -> String {
+        let wts = self.crudo(dir, &["worktree", "list", "--porcelain"]);
+        let mut s = wts.clone();
         for l in wts.lines() {
             if let Some(r) = l.strip_prefix("worktree ") {
-                h += &self.crudo(Path::new(r), &["status", "--porcelain"]);
+                for orden in ordenes {
+                    s += &self.crudo(Path::new(r), orden);
+                }
             }
         }
-        h
+        s
     }
 }
 
