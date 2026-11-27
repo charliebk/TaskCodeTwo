@@ -63,6 +63,7 @@ pub mod seleccion;
 pub mod siguiente;
 pub mod situacion;
 pub mod solape;
+mod tabla_md;
 pub mod tablero;
 pub mod tarea;
 pub mod toma;

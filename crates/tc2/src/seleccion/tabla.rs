@@ -136,17 +136,12 @@ pub(crate) fn filas(texto: &str, marca: &str) -> Result<Vec<Vec<String>>, String
         .ok_or_else(|| format!("falta la marca {fin}"))?;
     let cuerpo = resto.get(..hasta).unwrap_or_default();
     let mut salida = Vec::new();
-    for l in cuerpo.lines().map(str::trim).filter(|l| l.starts_with('|')) {
-        let celdas: Vec<String> = l
-            .trim_matches('|')
-            .split('|')
-            .map(|c| c.trim().to_owned())
-            .collect();
-        let primera = celdas.first().map(String::as_str).unwrap_or_default();
+    for celdas in cuerpo.lines().filter_map(crate::tabla_md::celdas) {
+        let primera = celdas.first().copied().unwrap_or_default();
         if primera == "Id" || primera.starts_with("---") {
             continue;
         }
-        salida.push(celdas);
+        salida.push(celdas.into_iter().map(str::to_owned).collect());
     }
     if salida.is_empty() {
         return Err(format!("{marca} sin filas"));

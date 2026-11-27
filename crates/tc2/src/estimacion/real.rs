@@ -15,6 +15,7 @@
 //!
 //! Puro: no lee git ni ficheros.
 
+use crate::tabla_md::{celda, tabla};
 use crate::tarea::Cuerpo;
 
 /// Minutos a partir de los cuales un hueco sin eventos cuenta solo eso
@@ -124,41 +125,6 @@ pub fn segundos_de(fecha: &str) -> Option<i64> {
         return None;
     }
     crate::fecha::ms_de_iso(fecha).map(|ms| ms.div_euclid(1000))
-}
-
-/// Las filas de la primera tabla Markdown de `texto` como mapas cabecera →
-/// celda (como `tabla_md` de la PoC: la primera fila es la cabecera y la
-/// segunda, el separador). Sin cabecera y separador, ninguna.
-pub fn tabla(texto: &str) -> Vec<Vec<(String, String)>> {
-    let filas: Vec<Vec<String>> = texto
-        .lines()
-        .map(str::trim)
-        .filter(|l| l.starts_with('|'))
-        .map(|l| {
-            l.trim_matches('|')
-                .split('|')
-                .map(|c| c.trim().to_owned())
-                .collect()
-        })
-        .collect();
-    let Some(cabecera) = filas.first() else {
-        return Vec::new();
-    };
-    if filas.len() < 2 {
-        return Vec::new();
-    }
-    filas
-        .iter()
-        .skip(2)
-        .map(|f| cabecera.iter().cloned().zip(f.iter().cloned()).collect())
-        .collect()
-}
-
-/// Celda `clave` de una fila de [`tabla`].
-fn celda<'a>(fila: &'a [(String, String)], clave: &str) -> Option<&'a str> {
-    fila.iter()
-        .find(|(k, _)| k == clave)
-        .map(|(_, v)| v.as_str())
 }
 
 /// Los eventos de `cuerpo` mas los commits de la tarea.
@@ -315,7 +281,7 @@ mod tests {
     }
 
     #[test]
-    fn fechas_exactas_y_tablas() {
+    fn fechas_exactas() {
         assert_eq!(segundos_de("2026-11-17T10:00:00Z"), Some(h(10, 0)));
         for malo in [
             "2026-11-17",
@@ -327,16 +293,6 @@ mod tests {
         ] {
             assert_eq!(segundos_de(malo), None, "{malo}");
         }
-        let t = tabla("## X\n| a | b |\n|---|---|\n| 1 | 2 |\n|| 3 |\ntexto\n| 4 |\n");
-        assert_eq!(
-            t,
-            vec![
-                vec![("a".into(), "1".into()), ("b".into(), "2".into())],
-                vec![("a".into(), "3".into())],
-                vec![("a".into(), "4".into())],
-            ]
-        );
-        assert!(tabla("| solo cabecera |\n").is_empty());
     }
 
     /// C1: el real por fase con la regla de F1-17 (paridad con la PoC en
