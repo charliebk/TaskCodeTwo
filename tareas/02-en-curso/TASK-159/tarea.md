@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-159-regla-4d-tests-comun-entornos-y-git
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ entorno ssh y sin red, puerto cerrado, clave ssh, hook que deniega, ficheros de 
 |---|---|---|---|---|
 | 2026-11-27T02:03:50Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-27T02:22:50Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-27T02:22:54Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
