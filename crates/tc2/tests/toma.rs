@@ -22,8 +22,7 @@ use comun::{
     salida, texto, valor,
 };
 use tc2::estado::{self};
-use tc2::identidad::{Cache, Cuenta};
-use tc2::plataforma::Proveedor;
+use tc2::identidad::Cache;
 
 const RAMA_ESTADO: &str = estado::RAMA;
 
@@ -567,11 +566,7 @@ fn c8_sin_identidad_no_se_toma() {
         texto(&o.stderr)
     );
     // Caducada: igual.
-    let vieja = Cuenta {
-        proveedor: Proveedor::GitHub,
-        id: 1001,
-        login: "ana".to_owned(),
-    };
+    let vieja = comun::remoto::cuenta(1001, "ana");
     cache
         .guardar(
             &vieja,

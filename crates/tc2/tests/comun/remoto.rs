@@ -236,7 +236,8 @@ pub fn worktree(dir: &Path, id: &str) -> PathBuf {
     dir.join(".taskcodetwo").join("worktrees").join(id)
 }
 
-/// La cuenta de GitHub `id`/`login`.
+/// La cuenta de GitHub `id`/`login`. Gemela de `estado::prueba::cuenta`
+/// (`src/estado/prueba.rs`), que es `pub(crate)` y no se ve desde aqui.
 pub fn cuenta(id: u64, login: &str) -> Cuenta {
     Cuenta {
         proveedor: Proveedor::GitHub,

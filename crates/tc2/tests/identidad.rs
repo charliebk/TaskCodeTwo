@@ -300,11 +300,7 @@ fn sin_red_no_toca_la_cache_y_sin_cache_se_pide_tc2_identidad() {
     let f2 = Fixture::nueva("identidad-c7b");
     let clon2 = repo(&f2, Prov::GitHub, Some(&s.base()), Some(PERSONAS));
     let cache2 = cache_de(&clon2);
-    let previa = Cuenta {
-        proveedor: Proveedor::GitHub,
-        id: 1001,
-        login: "carlos".to_owned(),
-    };
+    let previa = comun::remoto::cuenta(1001, "carlos");
     cache2.guardar(&previa, AHORA - 10).unwrap();
     let antes = std::fs::read(cache2.ruta()).unwrap();
     let i = lanzar_con(&f2.git_sin_red(), &clon2, true);
@@ -332,11 +328,7 @@ fn sin_red_no_toca_la_cache_y_sin_cache_se_pide_tc2_identidad() {
             .unwrap()
             .contains("tc2 identidad")
     );
-    let c = Cuenta {
-        proveedor: gh,
-        id: 1001,
-        login: "carlos".to_owned(),
-    };
+    let c = comun::remoto::cuenta(1001, "carlos");
     cache.guardar(&c, AHORA).unwrap();
     let r = quien_ejecuta(
         p.as_ref(),
@@ -419,11 +411,7 @@ fn persona_recien_anadida_se_identifica_desde_otro_clon_sin_fetch_previo() {
     let cache = cache_de(&b);
     cache
         .guardar(
-            &Cuenta {
-                proveedor: Proveedor::GitHub,
-                id: 1004,
-                login: "nueva".to_owned(),
-            },
+            &comun::remoto::cuenta(1004, "nueva"),
             AHORA,
         )
         .unwrap();

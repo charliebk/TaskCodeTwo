@@ -639,16 +639,7 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
     );
     let (c, out, err) = tc2(&f, &clon, "es", &["status", "--json"], &[]);
     assert_eq!((c, err.as_str()), (0, ""), "sin cache no se avisa: {out}");
-    tc2::identidad::Cache::en(&clon.join(".git"))
-        .guardar(
-            &tc2::identidad::Cuenta {
-                proveedor: tc2::plataforma::Proveedor::GitHub,
-                id: 7,
-                login: "ana".to_owned(),
-            },
-            tc2::identidad::ahora(),
-        )
-        .unwrap();
+    comun::remoto::identificar(&clon, 7, "ana");
     for args in [
         vec!["status", "--json"],
         vec!["board", "--json", "--sin-plataforma"],
