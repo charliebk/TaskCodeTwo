@@ -485,11 +485,7 @@ fn review_guarda_el_informe_del_head_anterior_antes_del_push() {
             estado::RAMA,
             &sha[..12]
         );
-        let o = std::process::Command::new("git")
-            .args(["show", &ruta])
-            .current_dir(&bare)
-            .output()
-            .unwrap();
+        let o = comun::git::git_intento(&bare, &f.entorno(), &["show", &ruta]);
         o.status
             .success()
             .then(|| serde_json::from_slice(&o.stdout).unwrap())

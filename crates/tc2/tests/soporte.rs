@@ -103,16 +103,41 @@ fn git_en_fija_locale_y_prompt() {
 fn salida_rechaza_stderr_en_un_exito() {
     // El stderr lo escribe un alias de git, que trae su propio `sh`: el test
     // no depende de que haya un `sh` en el PATH (IMP-2 de la revision 2).
-    let o = std::process::Command::new("git")
-        .args([
+    let f = comun::Fixture::nueva("soporte-dos-salidas");
+    let o = comun::git::git_salida(
+        &f.raiz,
+        &f.entorno(),
+        &[
             "-c",
             "alias.dos-salidas=!echo ok; echo aviso >&2",
             "dos-salidas",
-        ])
-        .output()
-        .unwrap();
-    assert!(o.status.success(), "{}", comun::volcado(&o));
+        ],
+    );
     comun::salida(&o);
+}
+
+/// 4D-38: `git_intento` devuelve la salida de un git que falla sin hacer
+/// panic, y sin `GIT_CONFIG_GLOBAL` tampoco lanza git.
+#[test]
+fn git_intento_devuelve_el_fallo_y_exige_gitconfig_propio() {
+    let f = comun::Fixture::nueva("soporte-git-intento");
+    let repo = f.repo_sin_remoto("repo");
+    let o = comun::git::git_intento(&repo, &f.entorno(), &["rev-parse", "no-existe"]);
+    assert!(!o.status.success(), "{}", comun::volcado(&o));
+    assert!(
+        comun::texto(&o.stderr).contains("no-existe"),
+        "{}",
+        comun::volcado(&o)
+    );
+    let sin_config = std::panic::catch_unwind(|| {
+        comun::git::git_intento(&f.raiz, &[], &["--version"]);
+    });
+    let error = sin_config.expect_err("sin GIT_CONFIG_GLOBAL no se lanza git");
+    let mensaje = error
+        .downcast_ref::<String>()
+        .cloned()
+        .unwrap_or_default();
+    assert!(mensaje.contains("GIT_CONFIG_GLOBAL"), "{mensaje}");
 }
 
 /// A8-16 (MEN-3 de la revision 1): `con_fila` exige que la fila escrita sea

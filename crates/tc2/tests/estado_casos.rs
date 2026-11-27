@@ -33,11 +33,11 @@ fn montar_crea_monta_repite_y_vuelve_a_montar() {
         "1"
     );
     // Huerfana: sin historia comun con develop.
-    let mb = std::process::Command::new("git")
-        .current_dir(&bare)
-        .args(["merge-base", "develop", "taskcodetwo/tareas"])
-        .output()
-        .unwrap();
+    let mb = comun::git::git_intento(
+        &bare,
+        &f.entorno(),
+        &["merge-base", "develop", "taskcodetwo/tareas"],
+    );
     assert!(!mb.status.success());
     assert_eq!(
         f.crudo(&clon, &["status", "--porcelain"]),
