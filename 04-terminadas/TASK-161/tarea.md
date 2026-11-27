@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-161-regla-4d-fecha-lectura-y-proceso
 asignado_a: charlie.bk@gmail.com
@@ -222,6 +222,7 @@ existia).
 | 2026-11-27T08:30:33Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-27T08:30:35Z | start | automatico | persona | 0.19.0 |
 | 2026-11-27T10:43:24Z | review | automatico | persona | 0.19.0 |
+| 2026-11-27T12:25:34Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -235,3 +236,10 @@ existia).
 ## Verificacion ligera
 
 - 2026-11-27T12:00:34Z: ronda 1; commit revisado e99731ce07390282cdf92bbec98a4ac4aa7a5537; commit verificado d67df4c5759a1b0f415944dc75c681bd39e19e6c; ficheros: crates/distribucion/src/lib.rs, crates/tc2/src/fecha.rs; corregidos: MEN-1, MEN-2, MEN-3; pendientes: MEN-4
+
+## Duracion
+
+- Estimada: 85 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 235 min
+- Paso de la hora: 235 min reales frente a 85 estimados
+- Cierre (finish): 1498 s, de 2026-11-27T12:00:36Z a 2026-11-27T12:25:34Z
