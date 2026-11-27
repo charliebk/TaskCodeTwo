@@ -211,6 +211,7 @@ existia).
   - M13: `fichero_o_uso` con la ruta vacia en el diagnostico. ROJO:
     `ruta_que_no_se_lee_saneada` (`importar`) y
     `fichero_vacio_no_utf8_grande_y_ruta_saneada` (`plan`). Restaurado.
+- rust-wasm-reviewer — df5d96f
 
 ## Transiciones
 
