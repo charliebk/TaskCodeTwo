@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-27. No editar a mano.
 
-## Planificadas (00-planificadas) — 55
+## Planificadas (00-planificadas) — 54
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -52,7 +52,6 @@ TASK-133  F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona 
 TASK-134  F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135  F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb                (sin asignar)
-TASK-161  Regla 4D: Fecha, lectura y proceso                                                               (sin asignar)
 TASK-162  Regla 4D: Tablas Markdown, eventos y estados                                                     (sin asignar)
 TASK-163  Regla 4D: Listas repetidas en verificacion, revision e i18n                                      (sin asignar)
 TASK-164  Regla 4D: Seleccion                                                                              (sin asignar)
@@ -72,7 +71,7 @@ ID        Titulo                                Asignado
 TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 102
+## Terminadas (04-terminadas) — 103
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -179,4 +178,5 @@ TASK-157   Regla 4D: Adaptadores de plataforma                                  
 TASK-158   Regla 4D: Soporte de tests unitarios                                                                                       charlie.bk@gmail.com
 TASK-159   Regla 4D: tests/comun, entornos y git                                                                                      charlie.bk@gmail.com
 TASK-160   Regla 4D: tests/comun, lanzadores y fotos                                                                                  charlie.bk@gmail.com
+TASK-161   Regla 4D: Fecha, lectura y proceso                                                                                         charlie.bk@gmail.com
 ```
