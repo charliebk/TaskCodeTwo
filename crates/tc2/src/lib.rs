@@ -1272,7 +1272,10 @@ mod tests {
             let desconocida = ejecutar_en(idioma, ["no-existe"]).stderr;
             let global = uso_global(idioma);
             assert!(sin_orden.ends_with(&format!("{global}\n")), "{sin_orden}");
-            assert!(desconocida.ends_with(&format!("{global}\n")), "{desconocida}");
+            assert!(
+                desconocida.ends_with(&format!("{global}\n")),
+                "{desconocida}"
+            );
             for orden in [
                 "tc2 doctor [--recursos]",
                 "tc2 init [--simular] [--aplicar-puertas]",

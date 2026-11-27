@@ -700,7 +700,10 @@ mod tests {
         );
         assert_eq!(
             peticiones,
-            ["peticion-brainstorm-arquitectura-1.md", "peticion-plan-1.md"]
+            [
+                "peticion-brainstorm-arquitectura-1.md",
+                "peticion-plan-1.md"
+            ]
         );
         let arquitectura: Vec<Rol> = roles::todos()
             .filter(|r| r.id == "brainstorm-arquitectura")
