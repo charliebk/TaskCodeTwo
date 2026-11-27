@@ -98,6 +98,22 @@ Que se hizo, por ID (en el orden del plan; rutas relativas a `crates/tc2/`):
   `identidades.rs`; lo cubre `fecha::tests::instante_en_utc`.
 - **Estilo — `60a1487`.** `cargo fmt` de lo anterior (incluida la firma de
   `esperar_con_plazo` en una linea).
+- **Resto de 4D-48 y 4D-45 — `adc62ec`** (pedido por la coordinacion antes de
+  la revision: mismo concepto que el plan unifica). Pasan a
+  `Fixture::subir_a_develop`: `tablero.rs` (la clausura `config` con la `api`
+  del mock; el `fetch` de despues se queda), `config.rs` (los dos de
+  `config.yml`; su `add .` solo cogia ese fichero en un clon recien hecho),
+  `identidad.rs` (`repo`: `config.yml` y, si se da, `personas.yml`),
+  `revision.rs` (los dos, con el mismo texto, que pasa a la constante
+  `CONFIG_REVISOR`), `revisoras.rs` (la skill del proyecto) y, ademas de la
+  lista, `git_conflicto.rs:33` (`commit -am` de un `README.md` ya seguido +
+  push a develop: la misma forma). Se queda `estimacion.rs:638`: es un commit
+  vacio con fechas fijas por el «ssh» de la fixture (`git_ssh_con`), no
+  escribe ficheros. Las tareas «Vieja» de `estimacion.rs` (C4) pasan a
+  `comun::tareas::tarea(id, 0, estado, &[])`: el test solo mira el estado, la
+  descartada y que `estimar` rellene las abiertas, no el titulo, la fecha, el
+  motivo ni el cuerpo `plantilla` que llevaban; `estimacion` en verde. No es
+  `tarea_con` porque no hay nada que ajustar.
 
 Arrastre del plan (decision 5), todo hecho: `subir_a_develop`; los lanzadores
 en linea de `siguiente`, `estimacion` y `progreso`; los `refs` de `alta`,
@@ -135,12 +151,11 @@ Divergencias y pendientes:
 - Los mutantes M4 (`refs`) y M5 (`worktrees_con`) se metieron a la vez y se
   lanzaron los dos tests juntos: cada test solo usa su ayudante, asi que cada
   ROJO es de su mutante.
-- Fuera del plan y sin tocar (Desviacion): `tablero.rs:421` repite la forma
-  de `subir_a_develop` (config con `api` del mock) y otros tests la repiten
-  tambien (`config.rs:348` y `:405`, `identidad.rs:113`, `revision.rs:318` y
-  `:468`, `revisoras.rs:141`); y `estimacion.rs:271-277` construye tareas
-  «Vieja» con su propia descartada (cuerpo `plantilla`, motivo «no»), que el
-  informe no cita. Quedan para la siguiente auditoria.
+- El arrastre de `subir_a_develop` y las tareas «Vieja» de `estimacion.rs`,
+  que la primera entrega dejaba como pendientes, quedan hechos en `adc62ec`
+  (salvo `estimacion.rs:638`, con su motivo arriba). Tras ese commit,
+  `git grep '"push", "-q", "origin", "develop"'` en `tests/` solo da `comun/`,
+  `estimacion.rs:638` y el push que el hook rechaza en `soporte.rs`.
 - `iso_formatea_como_github` probaba tambien 2099-01-01 y 2000-02-29 a
   medianoche; `instante_en_utc` cubre 2000-02-29T23:59:59 y otras: se acepta
   como el plan.
@@ -151,13 +166,19 @@ Verificacion (target propio en
 - `cargo fmt --all`: aplicado (`60a1487`).
 - `cargo clippy -p tc2 --all-targets -- -D warnings`: sin avisos.
 - `cargo test -p tc2 --no-run`: compila todo, E2E incluidos.
-- **Suite completa** (`cargo test --workspace --no-fail-fast`): 51 binarios,
-  **906 en verde, 0 fallos, 13 ignorados**, exit 0. No hubo fallos
-  intermitentes ni relanzamientos. Los `#[test]` del workspace pasan de 870
-  (`a14a302`) a 875: +6 de `soporte.rs` y -1 de 4D-50, como pedia el plan.
-  TASK-159 anoto 900, asi que se esperaban 905; el +1 de diferencia no sale de
-  los `#[test]` de esta tarea (los commits de TASK-159 posteriores a su
-  recuento no anaden tests) y no se ha investigado mas.
+- **Suite completa** (`cargo test --workspace --no-fail-fast`), dos veces: en
+  `60a1487` y, tras el arrastre, en `adc62ec` (con `cargo fmt` y clippy
+  `-D warnings` sin avisos antes). Las dos: 51 binarios, **906 en verde, 0
+  fallos, 13 ignorados**, exit 0. No hubo fallos intermitentes ni
+  relanzamientos.
+- El test de mas (906 y no 905): `cargo test --workspace -- --list` en
+  `a14a302` (igual a `develop` en `crates/`, compilado en un worktree aparte,
+  ya borrado) da 913 (900 + 13 ignorados) y en `adc62ec` 919. La diferencia
+  son los 6 tests nuevos de `soporte.rs`, -1 de 4D-50 y una copia mas de
+  `comun::http_mock::tras_una_respuesta_completa_el_mock_no_manda_fin`: es un
+  `#[test]` dentro de `comun/http_mock.rs` y entra en cada binario que
+  declara `mod comun;`, y `tarea.rs` lo declara desde 4D-46 (riesgo aceptado
+  del plan: «`tarea.rs` compila `comun` entero»). No es un test nuevo.
 
 ## Autorrevision
 
