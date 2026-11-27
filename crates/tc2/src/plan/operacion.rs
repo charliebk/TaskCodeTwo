@@ -225,15 +225,12 @@ impl Planificar {
 
 /// El modo de la ultima fila `plan` de `## Transiciones`, si es uno valido.
 pub fn modo_congelado(cuerpo: &Cuerpo) -> Option<String> {
-    let s = cuerpo.seccion("Transiciones")?;
-    s.texto
-        .lines()
+    cuerpo
+        .transiciones()
+        .iter()
         .rev()
-        .filter_map(|l| {
-            let mut c = l.trim().strip_prefix('|')?.split('|').map(str::trim);
-            let (_fecha, fase, modo) = (c.next()?, c.next()?, c.next()?);
-            (fase == NOMBRE).then_some(modo)
-        })
+        .filter(|f| f.fase == NOMBRE)
+        .map(|f| f.modo)
         .find(|m| MODOS.contains(m))
         .map(str::to_owned)
 }

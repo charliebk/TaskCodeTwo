@@ -179,7 +179,7 @@ fn c1_real_del_enunciado_igual_que_la_poc() {
             .as_array()
             .unwrap()
             .iter()
-            .map(|c| estimacion::real::segundos_de(c.as_str().unwrap()).unwrap())
+            .map(|c| tc2::fecha::segundos_de(c.as_str().unwrap()).unwrap())
             .collect();
         let r = real(&eventos(&cuerpo, commits)).unwrap();
         for f in ["implementacion", "rondas", "cierre", "total"] {
@@ -382,7 +382,7 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
         e.n,
         Estimacion::leer(&bloque_estimacion(&antes)).unwrap().n + 1
     );
-    let cuando = estimacion::real::segundos_de(&e.calculada).unwrap();
+    let cuando = tc2::fecha::segundos_de(&e.calculada).unwrap();
     assert!(
         (t0 as i64..=t1 as i64).contains(&cuando),
         "{} fuera de [{t0}, {t1}]",

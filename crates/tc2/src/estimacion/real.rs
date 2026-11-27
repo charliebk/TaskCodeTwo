@@ -15,6 +15,7 @@
 //!
 //! Puro: no lee git ni ficheros.
 
+use crate::fecha::segundos_de;
 use crate::tabla_md::{celda, tabla};
 use crate::tarea::Cuerpo;
 
@@ -108,44 +109,24 @@ impl Descarte {
     }
 }
 
-/// Segundos desde 1970 de `AAAA-MM-DDTHH:MM:SSZ` exacto (la fecha que
-/// escriben la 0.16 y la 2.0); cualquier otra forma, `None` (fila ilegible,
-/// como `fecha()` de la PoC).
-pub fn segundos_de(fecha: &str) -> Option<i64> {
-    let b = fecha.as_bytes();
-    let forma = b.len() == 20
-        && b.iter().enumerate().all(|(i, c)| match i {
-            4 | 7 => *c == b'-',
-            10 => *c == b'T',
-            13 | 16 => *c == b':',
-            19 => *c == b'Z',
-            _ => c.is_ascii_digit(),
-        });
-    if !forma {
-        return None;
-    }
-    crate::fecha::ms_de_iso(fecha).map(|ms| ms.div_euclid(1000))
-}
-
 /// Los eventos de `cuerpo` mas los commits de la tarea.
 pub fn eventos(cuerpo: &Cuerpo, commits: Vec<i64>) -> Eventos {
     let mut ev = Eventos {
         commits,
         ..Eventos::default()
     };
-    let texto = |t: &str| cuerpo.seccion(t).map_or("", |s| s.texto.as_str());
-    let filas = tabla(texto("Transiciones"));
+    let filas = cuerpo.transiciones();
     ev.con_filas = !filas.is_empty();
     for f in &filas {
-        match segundos_de(celda(f, "fecha").unwrap_or_default()) {
+        match f.fecha {
             Some(ts) => ev.transiciones.push(Paso {
                 ts,
-                fase: celda(f, "fase").unwrap_or_default().to_owned(),
+                fase: f.fase.to_owned(),
             }),
             None => ev.filas_malas += 1,
         }
     }
-    for f in tabla(texto("Coste")) {
+    for f in tabla(cuerpo.seccion("Coste").map_or("", |s| s.texto.as_str())) {
         let total = celda(&f, "total").unwrap_or_default();
         let total_ok = total.is_empty() || total.parse::<i64>().is_ok();
         match celda(&f, "fecha").and_then(segundos_de) {
@@ -277,21 +258,6 @@ mod tests {
             con_filas: true,
             commits,
             ..Eventos::default()
-        }
-    }
-
-    #[test]
-    fn fechas_exactas() {
-        assert_eq!(segundos_de("2026-11-17T10:00:00Z"), Some(h(10, 0)));
-        for malo in [
-            "2026-11-17",
-            "2026-11-17T10:00:00",
-            "2026-11-17 10:00:00Z",
-            "2026-11-17T10:00:00+00:00",
-            "2026-13-17T10:00:00Z",
-            "x",
-        ] {
-            assert_eq!(segundos_de(malo), None, "{malo}");
         }
     }
 
