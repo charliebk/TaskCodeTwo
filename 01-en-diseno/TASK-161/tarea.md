@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-161-regla-4d-fecha-lectura-y-proceso
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2270527
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -41,3 +41,10 @@ ahora y la fecha civil solo en crate::fecha (con instante en distribucion para x
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-27T08:21:01Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-27T08:30:33Z | approve | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-27T08:30:33Z | diseno | agente:a7aa329dd6e5b4b25 | 68 | 106478 | 2128347 | 35634 | 76 | 2270527 | - | - |
