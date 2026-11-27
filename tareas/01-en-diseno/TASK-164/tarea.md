@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-164-regla-4d-seleccion
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2478041
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -38,3 +38,10 @@ avisos de ilegibles sin --plugin, agentes del proyecto, el test de orden del cat
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-27T19:09:44Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-27T19:20:48Z | approve | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-27T19:20:46Z | diseno | agente:a49fab454d0156f5f | 80 | 100343 | 2348771 | 28847 | 60 | 2478041 | - | - |
