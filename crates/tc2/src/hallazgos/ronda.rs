@@ -101,6 +101,17 @@ impl CheckRun {
             .and_then(|o| o.title.as_deref())
             .unwrap_or_default()
     }
+
+    /// Si es un check `revision-ia` publicado por la App `origen`.
+    pub fn es_revision_de(&self, origen: u64) -> bool {
+        self.name == crate::revision::REVISION_IA
+            && self.app.as_ref().is_some_and(|a| a.id == origen)
+    }
+
+    /// Si ya termino y tiene `id` (un `id` 0 es que la API no lo dio).
+    pub fn terminado(&self) -> bool {
+        self.status == "completed" && self.id != 0
+    }
 }
 
 /// El check `revision-ia` de un commit que cuenta: el mas nuevo de ese
@@ -109,10 +120,8 @@ impl CheckRun {
 /// ronda siguiente (F6-6) mira todos los del commit ([`elegir`]).
 pub fn revision_de_origen(runs: Vec<CheckRun>, origen: u64) -> Option<CheckRun> {
     runs.into_iter()
-        .find(|r| {
-            r.name == crate::revision::REVISION_IA && r.app.as_ref().is_some_and(|a| a.id == origen)
-        })
-        .filter(|r| r.status == "completed" && r.id != 0)
+        .find(|r| r.es_revision_de(origen))
+        .filter(CheckRun::terminado)
 }
 
 /// El modo de una ronda leido del resumen de su check: la linea `Ronda N
@@ -156,12 +165,7 @@ pub struct Eleccion {
 pub fn elegir(commits: Vec<Vec<CheckRun>>, origen: u64) -> Eleccion {
     let mut ligera_pendiente = false;
     for mut runs in commits {
-        runs.retain(|r| {
-            r.name == crate::revision::REVISION_IA
-                && r.app.as_ref().is_some_and(|a| a.id == origen)
-                && r.status == "completed"
-                && r.id != 0
-        });
+        runs.retain(|r| r.es_revision_de(origen) && r.terminado());
         runs.sort_by_key(|r| std::cmp::Reverse(r.id));
         for r in runs {
             if !matches!(
@@ -515,6 +519,30 @@ mod tests {
         let mut cerrado = i1;
         cerrado.estado = Estado::Cerrado;
         assert_eq!(anterior(&c, vec![cerrado]), None);
+    }
+
+    /// 4D-65: `revision_de_origen` y `elegir` comparten la regla del check
+    /// que cuenta. El mas nuevo en curso tapa al terminado anterior en
+    /// `revision_de_origen` (F6-5) y `elegir` lo salta; un `id` 0 no cuenta
+    /// en ninguna de las dos.
+    #[test]
+    fn una_sola_regla_del_check_revision_ia() {
+        let rojo = "revision-ia: rojo (ronda=1 criticos=0 importantes=1 menores=0)";
+        let en_curso = vec![
+            check(9, 7, rojo, "in_progress"),
+            check(8, 7, rojo, "completed"),
+        ];
+        assert_eq!(revision_de_origen(en_curso.clone(), 7), None);
+        assert_eq!(elegir(vec![en_curso], 7).check.map(|c| c.id), Some(8));
+        let sin_id = vec![check(0, 7, rojo, "completed")];
+        assert_eq!(revision_de_origen(sin_id.clone(), 7), None);
+        assert_eq!(elegir(vec![sin_id], 7).check, None);
+        let terminado = vec![check(8, 7, rojo, "completed")];
+        assert_eq!(
+            revision_de_origen(terminado.clone(), 7).map(|c| c.id),
+            Some(8)
+        );
+        assert_eq!(revision_de_origen(terminado, 99), None);
     }
 
     /// 4D-06: `anterior` acepta el SHA de un repo SHA-256 (64), igual que
