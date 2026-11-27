@@ -25,6 +25,7 @@ pub use lanzador::{
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tc2::contrato::{Informe, Resultado};
@@ -132,6 +133,17 @@ impl Fixture {
         )
     }
 
+    /// Clave SSH ed25519 desechable y sin frase en `<raiz>/clave` (la
+    /// publica, en `clave.pub`); devuelve la ruta de la privada.
+    pub fn clave_ssh(&self) -> PathBuf {
+        let clave = self.raiz.join("clave");
+        ssh_keygen(
+            &["-q", "-t", "ed25519", "-N", "", "-C", "prueba", "-f"],
+            &clave,
+        );
+        clave
+    }
+
     /// Otro clon del mismo remoto (otra persona).
     pub fn otro_clon(&self, bare: &Path, nombre: &str) -> PathBuf {
         self.crudo(&self.raiz, &["clone", "-q", bare.to_str().unwrap(), nombre]);
@@ -158,6 +170,22 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.raiz);
     }
+}
+
+/// `ssh-keygen <args> <fichero>`; exige exito y devuelve la salida.
+pub fn ssh_keygen(args: &[&str], fichero: &Path) -> Output {
+    let o = Command::new("ssh-keygen")
+        .args(args)
+        .arg(fichero)
+        .output()
+        .expect("lanzar ssh-keygen");
+    assert!(
+        o.status.success(),
+        "ssh-keygen {args:?} {}: {}",
+        fichero.display(),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    o
 }
 
 pub fn escribir(dir: &Path, rel: &str, contenido: &str) {

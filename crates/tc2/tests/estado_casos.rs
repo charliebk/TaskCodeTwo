@@ -474,13 +474,7 @@ impl Operacion for Firmada {
 fn las_pendientes_no_entran_en_el_commit_firmado() {
     let f = Fixture::nueva("estado-firmado");
     let (bare, clon) = f.remoto_y_clon();
-    let clave = f.raiz.join("clave");
-    let k = std::process::Command::new("ssh-keygen")
-        .args(["-q", "-t", "ed25519", "-N", "", "-C", "prueba", "-f"])
-        .arg(&clave)
-        .output()
-        .unwrap();
-    assert!(k.status.success(), "{}", String::from_utf8_lossy(&k.stderr));
+    let clave = f.clave_ssh();
     let mut entorno = f.entorno();
     for (k, v) in [
         ("GIT_CONFIG_COUNT", "2".to_owned()),

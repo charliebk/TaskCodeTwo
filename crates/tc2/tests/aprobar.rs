@@ -17,7 +17,6 @@ mod comun;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use comun::{
     Fixture, escribir,
@@ -118,18 +117,6 @@ fn verificar_firma(f: &Fixture, bare: &Path, clave: &Path, sha: &str) {
     assert!(texto(&v.stderr).contains("Good \"git\" signature"));
 }
 
-/// Clave SSH desechable sin frase en la carpeta de la fixture.
-fn clave(f: &Fixture) -> PathBuf {
-    let c = f.raiz.join("clave");
-    let o = Command::new("ssh-keygen")
-        .args(["-q", "-t", "ed25519", "-N", "", "-C", "prueba", "-f"])
-        .arg(&c)
-        .output()
-        .expect("lanzar ssh-keygen");
-    assert!(o.status.success(), "{}", texto(&o.stderr));
-    c
-}
-
 /// Criterio 1 (E2E): el agente (sin terminal) no aprueba: `approve
 /// rechazada motivo=identidad rol=persona` y el remoto intacto, tambien con
 /// `--decidido-por automatico` (que ni existe: `uso`).
@@ -183,7 +170,7 @@ fn c1_el_agente_no_aprueba_y_el_remoto_queda_intacto() {
 fn c3_la_persona_aprueba_con_su_firma_y_el_plan_blob() {
     let f = Fixture::nueva("approve-c3");
     let (bare, a) = planificada(&f);
-    let clave = clave(&f);
+    let clave = f.clave_ssh();
     let firma = con_firma(f.entorno_ssh(), &clave);
     guardar_plan(&f, &a, firma.clone(), "# Plan\n\nhecho\n");
     let guardado = f.punta(&bare);
@@ -253,7 +240,7 @@ fn c3_el_esqueleto_no_se_aprueba() {
     let f = Fixture::nueva("approve-esqueleto");
     let (bare, a) = planificada(&f);
     let antes = f.huella(&bare, &a);
-    let clave = clave(&f);
+    let clave = f.clave_ssh();
     let out = como_persona(
         &a,
         con_firma(f.entorno_ssh(), &clave),
@@ -365,7 +352,7 @@ fn preparar_hito(f: &Fixture, n: usize) -> (PathBuf, PathBuf) {
 fn f4_3_approve_hito_aprueba_diez_en_un_commit_firmado() {
     let f = Fixture::nueva("approve-hito");
     let (bare, a) = preparar_hito(&f, 10);
-    let clave = clave(&f);
+    let clave = f.clave_ssh();
     let firma = con_firma(f.entorno_ssh(), &clave);
     let antes = f.punta(&bare);
 
@@ -468,7 +455,7 @@ fn f4_3_approve_hito_todo_o_nada() {
     let (c, out) = tc2(&f, &a, &v);
     assert_eq!(c, Some(0), "{out}");
     let antes = f.huella(&bare, &a);
-    let clave = clave(&f);
+    let clave = f.clave_ssh();
     let out = como_persona(
         &a,
         con_firma(f.entorno_ssh(), &clave),
@@ -599,7 +586,7 @@ fn plan_approve_review_usan_la_seleccion() {
     );
 
     // approve: la persona ve lo que firma.
-    let clave = clave(&f);
+    let clave = f.clave_ssh();
     let firma = con_firma(f.entorno_ssh(), &clave);
     guardar_plan(&f, &a, firma.clone(), "# Plan\n\nhecho\n");
     let out = como_persona(&a, firma, cuenta(1001, "ana"), |e| {

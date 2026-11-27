@@ -17,7 +17,6 @@
 mod comun;
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::Engine as _;
@@ -41,21 +40,14 @@ const APP: &str = "123456";
 /// se prueba.
 fn clave_rsa(dir: &Path) -> (PathBuf, Vec<u8>) {
     let ruta = dir.join("app.pem");
-    let o = Command::new("ssh-keygen")
-        .args(["-q", "-t", "rsa", "-b", "2048", "-m", "PEM", "-N", "", "-f"])
-        .arg(&ruta)
-        .output()
-        .expect("lanzar ssh-keygen");
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    comun::ssh_keygen(
+        &["-q", "-t", "rsa", "-b", "2048", "-m", "PEM", "-N", "", "-f"],
+        &ruta,
+    );
     let pem = std::fs::read_to_string(&ruta).unwrap();
     // Suposicion del plan: GitHub da (y ssh-keygen -m PEM genera) PKCS#1.
     assert!(pem.starts_with("-----BEGIN RSA PRIVATE KEY-----"), "{pem}");
-    let o = Command::new("ssh-keygen")
-        .args(["-e", "-m", "PEM", "-f"])
-        .arg(dir.join("app.pem.pub"))
-        .output()
-        .expect("lanzar ssh-keygen -e");
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let o = comun::ssh_keygen(&["-e", "-m", "PEM", "-f"], &dir.join("app.pem.pub"));
     let publica = String::from_utf8(o.stdout).unwrap();
     let b64: String = publica
         .lines()
