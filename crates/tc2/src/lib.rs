@@ -595,7 +595,7 @@ fn orden_revisoras(args: &[String]) -> Informe {
     let g = git::Git::nuevo();
     let claude = dir_claude();
     // Con tope: la orden falla si pasa, como con fichero.
-    let stdin = || lectura::acotado(std::io::stdin(), seleccion::orden::TOPE_RUTAS);
+    let stdin = || lectura::texto_acotado_lossy(std::io::stdin(), seleccion::orden::TOPE_RUTAS);
     seleccion::orden::orden(
         args,
         &seleccion::orden::Entorno {
@@ -618,7 +618,7 @@ fn orden_seleccion(args: &[String]) -> Informe {
     };
     let g = git::Git::nuevo();
     let claude = dir_claude();
-    let stdin = || Ok(Some(Vec::new()));
+    let stdin = || Ok(Some(String::new()));
     seleccion::orden::orden_seleccion(
         args,
         &seleccion::orden::Entorno {

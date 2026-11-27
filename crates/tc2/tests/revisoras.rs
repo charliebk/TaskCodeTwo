@@ -232,6 +232,26 @@ fn rutas_por_stdin_por_encima_del_tope_fallan() {
     assert!(linea.starts_with("revisoras error"), "{linea}");
 }
 
+/// 4D-58: las mismas rutas con un byte que no es UTF-8 dan el mismo informe
+/// por stdin (`--rutas -`) que por fichero (`--rutas <fichero>`): las dos
+/// con `U+FFFD`, como promete el doc de `seleccion::orden`.
+#[test]
+fn rutas_no_utf8_igual_por_stdin_que_por_fichero() -> std::io::Result<()> {
+    let f = Fixture::nueva("revisoras-no-utf8");
+    let (_bare, clon) = f.remoto_y_clon();
+    let p = format!("taskcode-plugin={}", plugin().display());
+    let rutas = b"src/a.rs\n\xff.rs\n";
+    let fichero = f.raiz.join("rutas-no-utf8.txt");
+    std::fs::write(&fichero, rutas)?;
+    let fichero = fichero.display().to_string();
+    let resto = ["--complejidad", "simple", "--plugin", &p];
+    let por_stdin = revisoras(&f, &clon, &[&["--rutas", "-"][..], &resto].concat(), rutas);
+    let por_fichero = revisoras(&f, &clon, &[&["--rutas", &fichero][..], &resto].concat(), "");
+    assert_eq!(por_stdin.0, Some(0), "{}", por_stdin.1);
+    assert_eq!(por_stdin, por_fichero);
+    Ok(())
+}
+
 /// A5-01 (TASK-143, C8): con `--plugin`, una carpeta `skills` que no se
 /// puede listar (un fichero en su lugar, como sin permiso) no desaparece sin
 /// rastro: sale el aviso `ilegible:no-se-lee:<plugin>:skills`; el plugin
