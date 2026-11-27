@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-163-regla-4d-listas-repetidas-en-verificacio
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 dependencias: []
 ---
 ## Objetivo
@@ -33,3 +33,9 @@ perfiles, check revision-ia y nombres de petición con una sola fuente; USO glob
 - [ ] 4D-67 (Duplicacion IMPORTANTE, crates/tc2/src/i18n/catalogo/cli.rs:13) corregido y comprobado contra el informe: Divergente. El USO global reescribe a mano el uso de cada orden y ya le faltan doctor --recursos, init --aplicar-puertas, status --seguir y la orden seleccion entera; la fuente son los USO_* de cada orden
 - [ ] 4D-68 (Duplicacion IMPORTANTE, crates/tc2/src/i18n/catalogo/mod.rs:33) corregido y comprobado contra el informe: todos() repite a mano los pub mod de mod.rs:4-27; si se quita uno, catalogo_completo (crates/tc2/src/i18n/mod.rs:441) deja de revisarlo sin avisar
 - [ ] 4D-69 (Duplicacion IMPORTANTE, crates/tc2/src/i18n/mod.rs:289) corregido y comprobado contra el informe: El recorrido de huecos con llaves está en Mensaje::texto y en huecos (crates/tc2/src/i18n/mod.rs:341-357); si cambia la sintaxis, catalogo_completo compara otros huecos
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-27T15:27:19Z | plan | automatico | persona | 0.19.0 |
