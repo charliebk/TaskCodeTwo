@@ -386,3 +386,26 @@ pub fn almacen_del_proceso(op: &str) -> Result<PathBuf, Informe> {
                 .diagnostico(&t::SIN_ALMACEN)
         })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::i18n::Idioma;
+
+    /// TASK-163 (MEN-1 de la revision 1): el uso de `confiar`, compuesto de
+    /// `USO_CONFIAR` y `CLAVES_CONFIABLES`, dice las claves que se pueden
+    /// confiar.
+    #[test]
+    fn el_uso_de_confiar_nombra_las_claves() {
+        let i = orden(&[]);
+        assert_eq!(i.linea(), "confiar uso motivo=argumentos");
+        let texto = i
+            .diagnostico
+            .map(|m| m.texto(Idioma::Es))
+            .unwrap_or_default();
+        assert_eq!(
+            texto,
+            "uso: confiar [--json] <clave> (se pueden confiar: verificacion.comando)"
+        );
+    }
+}
