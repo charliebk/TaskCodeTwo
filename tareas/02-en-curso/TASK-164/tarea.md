@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-164-regla-4d-seleccion
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ avisos de ilegibles sin --plugin, agentes del proyecto, el test de orden del cat
 |---|---|---|---|---|
 | 2026-11-27T19:09:44Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-27T19:20:48Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-27T19:20:52Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
