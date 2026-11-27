@@ -24,7 +24,7 @@ use std::time::{Duration, Instant};
 
 use crate::Salida;
 use crate::confianza::{self, Estado};
-use crate::config::{PerfilVerificacion, Verificacion};
+use crate::config::{Perfiles, Verificacion};
 use crate::contrato::{Informe, Resultado};
 use crate::git::Git;
 use crate::i18n::catalogo::verificacion as t;
@@ -35,9 +35,6 @@ pub const NOMBRE: &str = "verificar";
 
 /// Clave de la configuracion que se confia y se ejecuta.
 pub const CLAVE: &str = "verificacion.comando";
-
-/// Perfiles de F1-7 (decision 4).
-pub const PERFILES: [&str; 4] = ["rapida", "impacto", "completa", "pesada"];
 
 /// Lineas de la salida del comando que `--hook` pasa al agente en rojo.
 const LINEAS_RESUMEN: usize = 15;
@@ -113,7 +110,7 @@ fn leer_argumentos(args: &[String]) -> Result<String, Informe> {
         }
     }
     perfil
-        .filter(|p| PERFILES.contains(&p.as_str()))
+        .filter(|p| Perfiles::NOMBRES.contains(&p.as_str()))
         .ok_or_else(uso)
 }
 
@@ -216,7 +213,7 @@ fn decidir_y_lanzar(
             Mensaje::nuevo(&t::SIN_VERIFICACION).con("ruta", crate::config::RUTA),
         ));
     };
-    let Some(p) = perfil_de(v, perfil) else {
+    let Some(p) = v.perfiles.de(perfil) else {
         return Err(rechazo(
             "sin-perfil",
             Mensaje::nuevo(&t::SIN_PERFIL)
@@ -269,7 +266,7 @@ fn decidir_y_lanzar(
             .con("resultado", "verde")
             .con("segundos", segundos),
         // F1-11 decision 8: en la rapida, agotar el presupuesto no es rojo.
-        Fin::Timeout if perfil == "rapida" => base(Resultado::Ok)
+        Fin::Timeout if perfil == Perfiles::RAPIDA => base(Resultado::Ok)
             .con("resultado", "excedido")
             .con("segundos", segundos),
         Fin::Timeout => base(Resultado::Rechazada)
@@ -292,16 +289,6 @@ fn decidir_y_lanzar(
                     .con("codigo", c.to_string()),
             ),
     })
-}
-
-fn perfil_de<'a>(v: &'a Verificacion, perfil: &str) -> Option<&'a PerfilVerificacion> {
-    match perfil {
-        "rapida" => v.perfiles.rapida.as_ref(),
-        "impacto" => v.perfiles.impacto.as_ref(),
-        "completa" => Some(&v.perfiles.completa),
-        "pesada" => v.perfiles.pesada.as_ref(),
-        _ => None,
-    }
 }
 
 /// Como termino el comando.

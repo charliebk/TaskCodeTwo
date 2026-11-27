@@ -124,6 +124,32 @@ pub struct Perfiles {
     pub pesada: Option<PerfilVerificacion>,
 }
 
+impl Perfiles {
+    /// Nombre del perfil `rapida`.
+    pub const RAPIDA: &'static str = "rapida";
+    /// Nombre del perfil `impacto`.
+    pub const IMPACTO: &'static str = "impacto";
+    /// Nombre del perfil `completa`.
+    pub const COMPLETA: &'static str = "completa";
+    /// Nombre del perfil `pesada`.
+    pub const PESADA: &'static str = "pesada";
+    /// Perfiles de F1-7 (decision 4): unica lista de sus nombres.
+    pub const NOMBRES: [&'static str; 4] =
+        [Self::RAPIDA, Self::IMPACTO, Self::COMPLETA, Self::PESADA];
+
+    /// El perfil de ese nombre, si esta declarado. `None` si no lo esta o
+    /// si el nombre no es de F1-7.
+    pub fn de(&self, nombre: &str) -> Option<&PerfilVerificacion> {
+        match nombre {
+            Self::RAPIDA => self.rapida.as_ref(),
+            Self::IMPACTO => self.impacto.as_ref(),
+            Self::COMPLETA => Some(&self.completa),
+            Self::PESADA => self.pesada.as_ref(),
+            _ => None,
+        }
+    }
+}
+
 /// Un perfil de `verificacion`.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -615,6 +641,34 @@ fn texto_de_base(git: &Git, dir: &Path) -> Paso<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 4D-64: cada nombre de `NOMBRES` lleva a su campo, lo que no es de
+    /// F1-7 no da perfil y el uso de `verificar` lista los mismos nombres.
+    #[test]
+    fn perfiles_una_sola_fuente() {
+        let p = |timeout| PerfilVerificacion {
+            timeout,
+            runner: None,
+        };
+        let perfiles = Perfiles {
+            rapida: Some(p(1)),
+            impacto: Some(p(2)),
+            completa: p(3),
+            pesada: Some(p(4)),
+        };
+        for (i, nombre) in Perfiles::NOMBRES.into_iter().enumerate() {
+            assert_eq!(
+                perfiles.de(nombre).map(|p| p.timeout as usize),
+                Some(i + 1),
+                "{nombre}"
+            );
+        }
+        assert_eq!(perfiles.de("x"), None);
+        let lista = Perfiles::NOMBRES.join("|");
+        let uso = &crate::i18n::catalogo::verificacion::USO_VERIFICAR;
+        assert!(uso.es.contains(&lista), "{}", uso.es);
+        assert!(uso.en.contains(&lista), "{}", uso.en);
+    }
 
     #[test]
     fn config_minima_da_los_valores_por_defecto() {
