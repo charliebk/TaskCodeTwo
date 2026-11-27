@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-163-regla-4d-listas-repetidas-en-verificacio
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ perfiles, check revision-ia y nombres de petición con una sola fuente; USO glob
 |---|---|---|---|---|
 | 2026-11-27T15:27:19Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-27T15:41:34Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-27T15:41:36Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
