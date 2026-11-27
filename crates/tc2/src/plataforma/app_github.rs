@@ -16,7 +16,6 @@
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
@@ -28,6 +27,7 @@ use super::credenciales::{Credenciales, FalloCredencial, Rol, Secreto, causas, i
 use super::errores::sanear;
 use super::github::repo_valido;
 use super::http::{Base, Cliente, FalloHttp, Metodo, Respuesta};
+use crate::fecha::ahora;
 
 /// Antes de `expires_at` se deja de usar un token y se pide otro (los
 /// tokens de instalacion duran 1 h).
@@ -254,7 +254,7 @@ impl CredencialesApp {
             return Err(fallo_estado(&r, causas::PERMISOS_NO_CONCEDIDOS));
         }
         let t: TokenApi = leer(&r)?;
-        let expira = crate::inventario::ms_de_iso(&t.expires_at)
+        let expira = crate::fecha::ms_de_iso(&t.expires_at)
             .and_then(|ms| u64::try_from(ms / 1000).ok())
             .ok_or_else(|| FalloCredencial::Acunar {
                 causa: causas::RESPUESTA_INESPERADA,
@@ -301,13 +301,6 @@ impl Credenciales for CredencialesApp {
     fn tiene(&self, rol: Rol) -> bool {
         rol == self.rol
     }
-}
-
-/// Segundos desde 1970.
-fn ahora() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
 }
 
 /// Primer permiso del rol que el token no concede con el nivel pedido

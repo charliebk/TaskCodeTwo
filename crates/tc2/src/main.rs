@@ -47,7 +47,7 @@ fn main() -> ExitCode {
         let _ = tc2::progreso::seguir(
             &dir,
             &mut stdout,
-            &tc2::identidad::ahora,
+            &tc2::fecha::ahora,
             &|| false,
             tc2::progreso::ESPERA_SEGUIR,
             repetir,

@@ -818,11 +818,7 @@ fn protecciones_y_bordes() {
     assert_eq!(mock.recibidas().len(), antes, "el revisor no llama");
 
     // Limite primario (con reinicio) y secundario (sin cabeceras).
-    let reinicio = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_secs()
-        + 600;
+    let reinicio = tc2::fecha::ahora() + 600;
     let mock = Mock::nuevo();
     mock.responder(
         "GET",

@@ -230,7 +230,7 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
     let resto = resto?;
     match nombre {
         DESCARTAR if motivo_valido(resto) => Some(Box::new(Descartar {
-            base: Lanzada::nueva(id, asignado, "agente", crate::identidad::ahora()),
+            base: Lanzada::nueva(id, asignado, "agente", crate::fecha::ahora()),
             motivo: resto.to_owned(),
         })),
         PAUSA | REANUDAR => {

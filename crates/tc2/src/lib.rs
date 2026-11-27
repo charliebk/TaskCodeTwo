@@ -341,17 +341,7 @@ fn orden_version(json: bool, args: &[String], idioma: Idioma) -> Salida {
             .diagnostico(&i18n::catalogo::actualizar::USO_VERSION)
             .salida_en(json, idioma);
     }
-    let datos = std::env::current_exe()
-        .map_err(|e| {
-            lectura::no_se_lee(
-                version::VERSION,
-                &i18n::catalogo::actualizar::NO_SE_LEE_EL_EJECUTABLE,
-                std::path::Path::new("current_exe"),
-                e,
-                false,
-            )
-        })
-        .and_then(|exe| version::datos(&exe));
+    let datos = version::ejecutable(version::VERSION).and_then(|exe| version::datos(&exe));
     match datos {
         Ok(d) if json => Salida {
             codigo: 0,
@@ -409,7 +399,7 @@ fn orden_identidad(args: &[String]) -> Informe {
             git: &g,
             tty: std::io::stdin().is_terminal(),
             credenciales: plataforma::de_entorno(),
-            ahora: identidad::ahora(),
+            ahora: fecha::ahora(),
         },
     )
 }
@@ -439,7 +429,7 @@ fn de_una_tarea(
         }
     };
     let g = git::Git::nuevo();
-    let ahora = identidad::ahora();
+    let ahora = fecha::ahora();
     let i = transicion(&dir, &g, ahora, orden);
     // `start` que publico la toma (`estado=`) ya escribio el progreso con lo
     // que calculo dentro (un solo `git log` y una sola lectura de todos los
@@ -595,7 +585,7 @@ fn orden_revisoras(args: &[String]) -> Informe {
     let g = git::Git::nuevo();
     let claude = dir_claude();
     // Con tope: la orden falla si pasa, como con fichero.
-    let stdin = || lectura::acotado(std::io::stdin(), seleccion::orden::TOPE_RUTAS);
+    let stdin = || lectura::texto_acotado_lossy(std::io::stdin(), seleccion::orden::TOPE_RUTAS);
     seleccion::orden::orden(
         args,
         &seleccion::orden::Entorno {
@@ -618,7 +608,7 @@ fn orden_seleccion(args: &[String]) -> Informe {
     };
     let g = git::Git::nuevo();
     let claude = dir_claude();
-    let stdin = || Ok(Some(Vec::new()));
+    let stdin = || Ok(Some(String::new()));
     seleccion::orden::orden_seleccion(
         args,
         &seleccion::orden::Entorno {
@@ -647,7 +637,7 @@ fn orden_estimar(args: &[String], json: bool, idioma: Idioma) -> Salida {
         dir: &dir,
         git: &g,
         catalogo: &catalogo,
-        ahora: identidad::ahora(),
+        ahora: fecha::ahora(),
     };
     let (i, linea) = estimacion::orden(args, &e);
     let mut s = i.salida_en(json, idioma);

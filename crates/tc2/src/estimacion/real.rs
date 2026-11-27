@@ -123,7 +123,7 @@ pub fn segundos_de(fecha: &str) -> Option<i64> {
     if !forma {
         return None;
     }
-    crate::inventario::ms_de_iso(fecha).map(|ms| ms.div_euclid(1000))
+    crate::fecha::ms_de_iso(fecha).map(|ms| ms.div_euclid(1000))
 }
 
 /// Las filas de la primera tabla Markdown de `texto` como mapas cabecera →

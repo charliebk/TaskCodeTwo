@@ -7,7 +7,7 @@
 //! compararlo con `cli.lock`, pero quien comprueba es siempre otro proceso
 //! (punto 4): un binario manipulado podria mentir sobre si mismo.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use distribucion::Target;
 
@@ -59,11 +59,21 @@ pub fn target_actual() -> String {
     )
 }
 
+/// El ejecutable de este proceso (`current_exe`), o el informe `{op} error`
+/// de [`ilegible`] si no se sabe (4D-56: `version` y `actualizar --cli`).
+pub(crate) fn ejecutable(op: &str) -> Result<PathBuf, Informe> {
+    std::env::current_exe().map_err(|e| ilegible(op, Path::new("current_exe"), e))
+}
+
+/// Informe `{op} error` de que el ejecutable de `ruta` no se lee
+/// (`NO_SE_LEE_EL_EJECUTABLE`, sin `ruta=` en la linea).
+fn ilegible(op: &str, ruta: &Path, e: impl std::fmt::Display) -> Informe {
+    crate::lectura::no_se_lee(op, &txt::NO_SE_LEE_EL_EJECUTABLE, ruta, e, false)
+}
+
 /// Datos de `version` para el ejecutable de `ruta`.
 pub fn datos(ruta: &Path) -> Result<DatosVersion, Informe> {
-    let bytes = std::fs::read(ruta).map_err(|e| {
-        crate::lectura::no_se_lee(VERSION, &txt::NO_SE_LEE_EL_EJECUTABLE, ruta, e, false)
-    })?;
+    let bytes = std::fs::read(ruta).map_err(|e| ilegible(VERSION, ruta, e))?;
     Ok(DatosVersion {
         version: crate::VERSION.to_owned(),
         protocolo: PROTOCOLO,
@@ -131,6 +141,18 @@ pub fn compatible(args: &[String]) -> Informe {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 4D-56: el fallo de `current_exe` es `{op} error` sin `ruta=` en la
+    /// linea, y el diagnostico dice `current_exe` y el error.
+    #[test]
+    fn ilegible_sin_ruta_en_la_linea() {
+        let i = ilegible(VERSION, Path::new("current_exe"), "sin permiso");
+        assert_eq!(i.linea(), "version error");
+        assert_eq!(
+            i.diagnostico_en(crate::i18n::Idioma::Es).as_deref(),
+            Some("no se puede leer el ejecutable de tc2 (current_exe): sin permiso")
+        );
+    }
 
     #[test]
     fn rangos_de_protocolo() {

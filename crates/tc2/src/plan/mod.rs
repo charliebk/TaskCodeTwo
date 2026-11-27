@@ -59,6 +59,7 @@ use crate::git::{self, Git};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::plan as txt;
 use crate::identidad::Quien;
+use crate::lectura::{MAX_BYTES, TextosDeFichero, fichero_o_uso};
 use crate::plataforma::errores::sanear;
 use crate::toma::Entorno;
 
@@ -127,35 +128,33 @@ fn orden_guardar(args: &[String], e: &Entorno<'_>) -> Informe {
                     .con("roles", nombres.join(", ")),
             );
     }
-    let contenido = match leer_fichero(&e.dir.join(fichero)) {
+    let contenido = match fichero_o_uso(NOMBRE, &e.dir.join(fichero), MAX_BYTES, &TEXTOS, grande) {
         Ok(c) => c,
         Err(i) => return i,
     };
     guardar_en(e, id, destino, &contenido)
 }
 
-/// Lee el fichero a publicar con [`crate::lectura::fichero`]: UTF-8, no
-/// vacio y de [`crate::lectura::MAX_BYTES`] como mucho. Un fallo es `uso`
-/// (como el fichero de `import`).
-fn leer_fichero(ruta: &Path) -> Result<String, Informe> {
-    use crate::lectura::{self, Motivo};
-    lectura::fichero(ruta, lectura::MAX_BYTES).map_err(|n| {
-        let (motivo, m) = match n.motivo {
-            Motivo::NoSeLee => (
-                "no-se-lee",
-                Mensaje::nuevo(&txt::NO_SE_LEE).con("error", n.error),
-            ),
-            Motivo::Grande => (
-                "grande",
-                Mensaje::nuevo(&txt::GRANDE).con("max", lectura::MAX_BYTES.to_string()),
-            ),
-            Motivo::NoUtf8 => ("no-utf8", Mensaje::nuevo(&txt::NO_UTF8)),
-            Motivo::Vacio => ("vacio", Mensaje::nuevo(&txt::VACIO)),
-        };
-        Informe::nuevo(NOMBRE, Resultado::Uso)
-            .con("motivo", motivo)
-            .diagnostico(m.con("ruta", n.ruta))
-    })
+/// Textos de la lectura del fichero a publicar
+/// ([`crate::lectura::fichero_o_uso`]: UTF-8, no vacio y de
+/// [`crate::lectura::MAX_BYTES`] como mucho; un fallo es `uso`, como el
+/// fichero de `import`).
+const TEXTOS: TextosDeFichero = TextosDeFichero {
+    no_se_lee: &txt::NO_SE_LEE,
+    no_utf8: &txt::NO_UTF8,
+    vacio: &txt::VACIO,
+};
+
+/// El fichero a publicar que pasa de [`crate::lectura::MAX_BYTES`]:
+/// `motivo=grande`, con el tope y la ruta saneada en el diagnostico.
+fn grande(ruta: String) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Uso)
+        .con("motivo", "grande")
+        .diagnostico(
+            Mensaje::nuevo(&txt::GRANDE)
+                .con("max", MAX_BYTES.to_string())
+                .con("ruta", ruta),
+        )
 }
 
 /// `plan` de la tarea `id` con el carril pedido en el repo de `e`.
@@ -201,7 +200,7 @@ pub fn orden_approve(args: &[String], e: &Entorno<'_>) -> Informe {
     }
     match fichero {
         None => aprobar_en(e, id),
-        Some(f) => match leer_fichero(&e.dir.join(f)) {
+        Some(f) => match fichero_o_uso(NOMBRE, &e.dir.join(f), MAX_BYTES, &TEXTOS, grande) {
             Ok(c) => pedir_cambios_en(e, id, &c),
             Err(i) => i.renombrado(aprobar::NOMBRE),
         },
@@ -590,7 +589,7 @@ mod tests {
         ] {
             let ruta = raiz.join(nombre);
             std::fs::write(&ruta, bytes)?;
-            let r = leer_fichero(&ruta);
+            let r = fichero_o_uso(NOMBRE, &ruta, MAX_BYTES, &TEXTOS, grande);
             assert_eq!(
                 r.as_ref().err().and_then(|i| i.valor("motivo")),
                 motivo,
@@ -598,9 +597,25 @@ mod tests {
             );
             if let Err(i) = r {
                 assert_eq!(i.resultado, Resultado::Uso, "{nombre}");
+                // El diagnostico nombra el fichero; el de grande, tambien el
+                // tope (texto propio de `plan`, no el de `import`).
+                let d = i.diagnostico_en(Idioma::Es).unwrap_or_default();
+                assert!(d.contains(nombre), "{d}");
+                assert_eq!(
+                    nombre == "grande.md",
+                    d.contains(&format!("{tope} bytes")),
+                    "{d}"
+                );
             }
         }
-        let i = leer_fichero(&raiz.join("no\nexiste.md")).err();
+        let i = fichero_o_uso(
+            NOMBRE,
+            &raiz.join("no\nexiste.md"),
+            MAX_BYTES,
+            &TEXTOS,
+            grande,
+        )
+        .err();
         assert_eq!(
             i.as_ref().and_then(|i| i.valor("motivo")),
             Some("no-se-lee")

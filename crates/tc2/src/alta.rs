@@ -9,7 +9,6 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::estado::{Cambio, Estado, Fallo, Leida, Operacion};
 use crate::estimacion::{Commits, Estimacion, Historico, historico};
@@ -321,7 +320,7 @@ pub struct Alta {
 impl Alta {
     /// Alta con `titulo` y la fecha de hoy (UTC).
     pub fn nueva(titulo: &str) -> Self {
-        Self::con_fecha(titulo, &hoy())
+        Self::con_fecha(titulo, &crate::fecha::hoy())
     }
 
     /// Alta con una fecha `AAAA-MM-DD` dada.
@@ -331,7 +330,7 @@ impl Alta {
 
     /// Alta de `entrada` con la fecha de hoy (UTC).
     pub fn con_entrada(entrada: Entrada) -> Self {
-        Self::de_entrada(entrada, &hoy())
+        Self::de_entrada(entrada, &crate::fecha::hoy())
     }
 
     fn de_entrada(entrada: Entrada, fecha: &str) -> Self {
@@ -341,7 +340,7 @@ impl Alta {
             ocupados: BTreeSet::new(),
             id: Cell::new(None),
             parecidas: RefCell::new(Vec::new()),
-            ahora: crate::identidad::ahora(),
+            ahora: crate::fecha::ahora(),
             commits: Commits::vacios(),
             estimacion: RefCell::new(None),
         }
@@ -715,15 +714,6 @@ fn tarea_y_cuerpo(id: &str, e: &Entrada, fecha: &str) -> (Tarea, Cuerpo) {
     t.lote.clone_from(&e.lote);
     t.rama = Some(rama_de(id, &e.tipo, &e.titulo));
     (t, Cuerpo::con_enunciado(&e.objetivo, &e.criterios))
-}
-
-/// Fecha de hoy en UTC, `AAAA-MM-DD`, sin dependencias.
-pub(crate) fn hoy() -> String {
-    let segundos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
-    crate::fecha::fecha_de_dias(i64::try_from(segundos / 86_400).unwrap_or(0))
 }
 
 #[cfg(test)]

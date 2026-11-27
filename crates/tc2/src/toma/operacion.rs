@@ -251,7 +251,7 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
         a.id,
         a.asignado,
         "agente",
-        crate::identidad::ahora(),
+        crate::fecha::ahora(),
     )))
 }
 

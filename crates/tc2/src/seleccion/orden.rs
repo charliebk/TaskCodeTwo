@@ -79,9 +79,9 @@ pub struct Entorno<'a> {
     /// Carpeta de Claude Code, si se sabe.
     pub claude: Option<&'a Path>,
     /// Lee la entrada estandar (para `--rutas -`) con un tope de
-    /// [`TOPE_RUTAS`] bytes (`crate::lectura::acotado`): `None` si pasa, y
-    /// la orden falla igual que con fichero.
-    pub stdin: &'a dyn Fn() -> std::io::Result<Option<Vec<u8>>>,
+    /// [`TOPE_RUTAS`] bytes y `U+FFFD` (`crate::lectura::texto_acotado_lossy`):
+    /// `None` si pasa, y la orden falla igual que con fichero.
+    pub stdin: &'a dyn Fn() -> std::io::Result<Option<String>>,
 }
 
 /// Inventario y catalogo con los que se selecciona, y los avisos de
@@ -245,7 +245,23 @@ fn tabla_ilegible(comando: &str, error: String) -> Informe {
 /// lee o pasa del tope.
 fn leer_con_tope(comando: &str, ruta: &str) -> Result<String, Informe> {
     let p = Path::new(ruta);
-    crate::lectura::texto_con_tope_lossy(p, TOPE_RUTAS)
+    texto_o_informe(
+        comando,
+        p,
+        crate::lectura::texto_con_tope_lossy(p, TOPE_RUTAS),
+    )
+}
+
+/// Lo `leido` de `p` (un fichero, o `-` para stdin) con
+/// `texto_con_tope_lossy` o `texto_acotado_lossy`, o el informe
+/// [`no_se_lee`] de `comando` si no se leyo o paso del tope: el mismo
+/// camino por fichero y por stdin (4D-58).
+fn texto_o_informe(
+    comando: &str,
+    p: &Path,
+    leido: std::io::Result<Option<String>>,
+) -> Result<String, Informe> {
+    leido
         .map_err(|x| no_se_lee(comando, &txt::NO_SE_LEE, p, x, false))?
         .ok_or_else(|| {
             let e = format!("mas de {TOPE_RUTAS} bytes");
@@ -423,13 +439,7 @@ pub fn orden(a: &[String], e: &Entorno<'_>) -> Informe {
 fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     let a = args(a)?;
     let texto = match a.rutas.as_deref() {
-        Some("-") => {
-            let ilegible = |x: String| no_se_lee(NOMBRE, &txt::NO_SE_LEE, Path::new("-"), x, false);
-            let b = (e.stdin)()
-                .map_err(|x| ilegible(x.to_string()))?
-                .ok_or_else(|| ilegible(format!("mas de {TOPE_RUTAS} bytes")))?;
-            String::from_utf8(b).map_err(|x| ilegible(x.to_string()))?
-        }
+        Some("-") => texto_o_informe(NOMBRE, Path::new("-"), (e.stdin)())?,
         Some(f) => leer_con_tope(NOMBRE, f)?,
         None => return Err(uso("sin-rutas")),
     };

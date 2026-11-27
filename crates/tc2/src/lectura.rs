@@ -55,14 +55,19 @@ pub(crate) fn no_se_lee(
     )
 }
 
-/// Lee un fichero; `None` si no existe y [`no_se_lee`] (con `ruta=`) si
-/// no se lee.
-pub(crate) fn opcional(op: &str, ruta: &Path) -> Result<Option<Vec<u8>>, Informe> {
+/// Lee un fichero; `Ok(None)` si no existe y el error del sistema si no se
+/// lee (el inventario lo necesita, 4D-54).
+pub(crate) fn si_existe(ruta: &Path) -> io::Result<Option<Vec<u8>>> {
     match std::fs::read(ruta) {
         Ok(b) => Ok(Some(b)),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(no_se_lee(op, &NO_SE_LEE, ruta, e, true)),
+        Err(e) => Err(e),
     }
+}
+
+/// [`si_existe`] con el informe [`no_se_lee`] (con `ruta=`) si no se lee.
+pub(crate) fn opcional(op: &str, ruta: &Path) -> Result<Option<Vec<u8>>, Informe> {
+    si_existe(ruta).map_err(|e| no_se_lee(op, &NO_SE_LEE, ruta, e, true))
 }
 
 /// Lee de `r` como mucho `tope` bytes: se lee un byte de mas, y si llega a
@@ -86,10 +91,28 @@ pub(crate) fn texto_con_tope(ruta: &Path, tope: u64) -> io::Result<Option<String
         .transpose()
 }
 
-/// El texto de `ruta` con [`con_tope`]: `None` si pasa de `tope`, y los
-/// bytes que no son UTF-8 como `U+FFFD` (IMP-1 de TASK-150).
+/// El texto de `r` con [`acotado`]: `None` si pasa de `tope`, y los bytes
+/// que no son UTF-8 como `U+FFFD` (IMP-1 de TASK-150). Vale para stdin
+/// (4D-55).
+pub(crate) fn texto_acotado_lossy(r: impl io::Read, tope: u64) -> io::Result<Option<String>> {
+    Ok(acotado(r, tope)?.map(|b| String::from_utf8_lossy(&b).into_owned()))
+}
+
+/// El texto de `ruta` con [`texto_acotado_lossy`].
 pub(crate) fn texto_con_tope_lossy(ruta: &Path, tope: u64) -> io::Result<Option<String>> {
-    Ok(con_tope(ruta, tope)?.map(|b| String::from_utf8_lossy(&b).into_owned()))
+    texto_acotado_lossy(std::fs::File::open(ruta)?, tope)
+}
+
+/// Tope del JSON que Claude Code pasa por stdin (status line y hook `Stop`).
+const TOPE_STDIN: u64 = 1 << 20;
+
+/// El JSON que Claude Code pasa por stdin, con [`texto_acotado_lossy`] y
+/// [`TOPE_STDIN`]: vacio si no se lee o pasa del tope (D3 de TASK-161).
+pub(crate) fn stdin_de_claude_code() -> String {
+    texto_acotado_lossy(io::stdin().lock(), TOPE_STDIN)
+        .ok()
+        .flatten()
+        .unwrap_or_default()
 }
 
 /// Tope de un fichero externo (D4 de TASK-029).
@@ -141,6 +164,44 @@ pub fn fichero(ruta: &Path, tope: usize) -> Result<String, NoSeLeyo> {
     Ok(texto)
 }
 
+/// Los textos del catalogo de una orden para [`fichero_o_uso`].
+pub(crate) struct TextosDeFichero {
+    /// No se abre o falla la lectura (`{ruta}` y `{error}`).
+    pub(crate) no_se_lee: &'static Texto,
+    /// No es UTF-8 (`{ruta}`).
+    pub(crate) no_utf8: &'static Texto,
+    /// Vacio o solo con espacios (`{ruta}`).
+    pub(crate) vacio: &'static Texto,
+}
+
+/// El texto de [`fichero`] o el informe `{op} uso` con su `motivo=`
+/// (`no-se-lee`, `no-utf8`, `vacio`) y el diagnostico de `textos` con la ruta
+/// saneada; pasar del tope da lo que diga `grande` con esa ruta (cada orden
+/// tiene su motivo y su limite). La lectura de `import` y de `plan guardar`
+/// / `approve --pedir-cambios`, una sola vez.
+pub(crate) fn fichero_o_uso(
+    op: &str,
+    ruta: &Path,
+    tope: usize,
+    textos: &TextosDeFichero,
+    grande: impl FnOnce(String) -> Informe,
+) -> Result<String, Informe> {
+    fichero(ruta, tope).map_err(|n| {
+        let (motivo, m) = match n.motivo {
+            Motivo::Grande => return grande(n.ruta),
+            Motivo::NoSeLee => (
+                "no-se-lee",
+                Mensaje::nuevo(textos.no_se_lee).con("error", n.error),
+            ),
+            Motivo::NoUtf8 => ("no-utf8", Mensaje::nuevo(textos.no_utf8)),
+            Motivo::Vacio => ("vacio", Mensaje::nuevo(textos.vacio)),
+        };
+        Informe::nuevo(op, Resultado::Uso)
+            .con("motivo", motivo)
+            .diagnostico(m.con("ruta", n.ruta))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -158,6 +219,32 @@ mod tests {
         let b = fichero(&bueno, MAX_BYTES).map_err(|n| n.motivo);
         assert_eq!(r, Err(Motivo::NoUtf8));
         assert_eq!(b, Ok("a\u{f1}b".to_owned()));
+        Ok(())
+    }
+
+    /// 4D-54: lo que no existe da `Ok(None)`; lo que existe y no se lee (una
+    /// carpeta), el error del sistema, nunca `None`.
+    #[test]
+    fn si_existe_distingue_ausente_de_ilegible() -> io::Result<()> {
+        let dir = crate::git::prueba::carpeta("lectura-si-existe")?;
+        let f = dir.join("f");
+        std::fs::write(&f, "x")?;
+        assert_eq!(si_existe(&dir.join("no-esta"))?, None);
+        assert_eq!(si_existe(&f)?, Some(b"x".to_vec()));
+        assert!(si_existe(&dir).is_err());
+        Ok(())
+    }
+
+    /// 4D-55: lo de un `Read` (stdin) que no es UTF-8 sale con `U+FFFD`, no
+    /// vacio; `tope + 1` bytes, `None`.
+    #[test]
+    fn texto_acotado_lossy_reemplaza_y_respeta_el_tope() -> io::Result<()> {
+        let bytes = [b'{', 0xff, b'}'];
+        assert_eq!(
+            texto_acotado_lossy(&bytes[..], 3)?,
+            Some("{\u{fffd}}".to_owned())
+        );
+        assert_eq!(texto_acotado_lossy(&bytes[..], 2)?, None);
         Ok(())
     }
 

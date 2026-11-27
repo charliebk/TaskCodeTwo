@@ -67,7 +67,7 @@ fn sin_anterior_en_start_y_en_una_transicion() {
 /// La linea de `tc2 estado --stdin` para la carpeta `dir` (codigo 0 y
 /// stderr vacio comprobados).
 fn linea(dir: &Path) -> String {
-    let o = estado_stdin(dir, &json_de(dir), &[]);
+    let o = estado_stdin(dir, json_de(dir), &[]);
     assert_eq!(o.status.code(), Some(0));
     assert!(o.stderr.is_empty(), "{}", texto(&o.stderr));
     let s = texto(&o.stdout);
@@ -260,7 +260,7 @@ fn repo_con(f: &Fixture, n: usize, inicio: u64) -> PathBuf {
 /// menos de 200 ms (mediana de 7 en caliente).
 #[test]
 fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
-    let ahora = tc2::identidad::ahora();
+    let ahora = tc2::fecha::ahora();
     let inicio = ahora - 20 * 60;
     let mut salidas = Vec::new();
     let mut ficheros = Vec::new();
@@ -281,13 +281,13 @@ fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
         ficheros.push(bytes);
         let l = linea(&a);
         // Sin git en el PATH: la misma linea (no lanza ningun proceso).
-        let o = estado_stdin(&a, &json_de(&a), &[("PATH", vacio.as_os_str())]);
+        let o = estado_stdin(&a, json_de(&a), &[("PATH", vacio.as_os_str())]);
         assert_eq!(texto(&o.stdout).trim_end(), l, "{}", texto(&o.stderr));
         // Tiempo en caliente.
         let mut ms: Vec<u128> = (0..7)
             .map(|_| {
                 let t0 = std::time::Instant::now();
-                let o = estado_stdin(&a, &json_de(&a), &[]);
+                let o = estado_stdin(&a, json_de(&a), &[]);
                 let d = t0.elapsed().as_millis();
                 assert_eq!(texto(&o.stdout).trim_end(), l);
                 d
@@ -358,7 +358,7 @@ fn c9_status_seguir_como_proceso() {
     let f = Fixture::nueva("progreso-c9");
     let (_bare, clon) = f.remoto_y_clon();
     let carpeta = carpeta(&clon);
-    let ahora = tc2::identidad::ahora();
+    let ahora = tc2::fecha::ahora();
     progreso::fichero::escribir(&carpeta, &ejemplo("TASK-001", "implementacion", ahora)).unwrap();
     let vacio = f.raiz.join("path-vacio");
     std::fs::create_dir_all(&vacio).unwrap();
@@ -556,7 +556,7 @@ fn c11_init_propone_la_status_line_sin_tocar_settings() {
 #[test]
 fn c8_fichero_a_medias_da_el_ultimo_bueno() {
     let f = Fixture::nueva("progreso-c8");
-    let ahora = tc2::identidad::ahora();
+    let ahora = tc2::fecha::ahora();
     let a = repo_con(&f, 8, ahora - 600);
     let g = f.git_remoto();
     // Dos calculos: el primero hace 10 min (queda de anterior).
@@ -582,8 +582,41 @@ fn c8_fichero_a_medias_da_el_ultimo_bueno() {
     assert_eq!(linea(&a), "TASK-007 · progreso ilegible");
 }
 
+/// 4D-55: un byte que no es UTF-8 en el JSON de stdin no lo deja vacio
+/// (que daria la carpeta del proceso): sale `U+FFFD` y cuenta la carpeta del
+/// JSON, como con el JSON limpio.
+#[test]
+fn stdin_no_utf8_sigue_leyendo_la_carpeta_del_json() -> std::io::Result<()> {
+    let f = Fixture::nueva("progreso-no-utf8");
+    let ahora = tc2::fecha::ahora();
+    let a = repo_con(&f, 7, ahora - 600);
+    assert_eq!(
+        progreso::refrescar(&f.git_remoto(), &a, "TASK-007", ahora),
+        Ok(Refresco::Escrito)
+    );
+    let fuera = f.raiz.join("fuera");
+    std::fs::create_dir_all(&fuera)?;
+    let esperado = linea(&a);
+    assert!(esperado.starts_with("TASK-007 · "), "{esperado}");
+    // El valor de `session_id` pasa a ser el byte 0xff.
+    let json = json_de(&a);
+    let (antes, despues) = json
+        .split_once("\"session_id\":\"s\"")
+        .ok_or_else(|| std::io::Error::other(json.clone()))?;
+    let bytes = [
+        antes.as_bytes(),
+        b"\"session_id\":\"\xff\"",
+        despues.as_bytes(),
+    ]
+    .concat();
+    let o = estado_stdin(&fuera, &bytes, &[]);
+    assert_eq!(o.status.code(), Some(0));
+    assert_eq!(texto(&o.stdout), format!("{esperado}\n"));
+    Ok(())
+}
+
 /// `tc2 estado --stdin` en `dir` con `json` por stdin y el entorno `vars`.
-fn estado_stdin(dir: &Path, json: &str, vars: &[(&str, &std::ffi::OsStr)]) -> Output {
+fn estado_stdin(dir: &Path, json: impl AsRef<[u8]>, vars: &[(&str, &std::ffi::OsStr)]) -> Output {
     let mut c = comun::orden_tc2();
     c.current_dir(dir)
         .args(["estado", "--stdin"])
@@ -594,11 +627,7 @@ fn estado_stdin(dir: &Path, json: &str, vars: &[(&str, &std::ffi::OsStr)]) -> Ou
         c.env(k, v);
     }
     let mut hijo = c.spawn().expect("lanzar tc2");
-    hijo.stdin
-        .take()
-        .unwrap()
-        .write_all(json.as_bytes())
-        .unwrap();
+    hijo.stdin.take().unwrap().write_all(json.as_ref()).unwrap();
     hijo.wait_with_output().unwrap()
 }
 

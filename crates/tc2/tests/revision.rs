@@ -146,7 +146,7 @@ fn empezada(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
         git: g,
         quien: &ana,
         catalogo: &catalogo,
-        ahora: tc2::identidad::ahora(),
+        ahora: tc2::fecha::ahora(),
     };
     let i = toma::start_en(&e, "TASK-001");
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
@@ -174,7 +174,7 @@ fn review_como(
         git: g,
         quien,
         catalogo: &catalogo,
-        ahora: tc2::identidad::ahora(),
+        ahora: tc2::fecha::ahora(),
     };
     let d = Rc::clone(doble);
     let conectar = move || -> Paso<Box<dyn Plataforma>> { Ok(Box::new(Doble(Rc::clone(&d)))) };

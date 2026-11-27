@@ -227,7 +227,7 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
         // El mismo `fetch` que la transaccion y la lectura fresca: con
         // exito renueva la marca de la ultima sincronizacion.
         let marca = Marca::en(&comun);
-        match traer_estado(git, &principal, &marca, crate::identidad::ahora())?.repartir(OP)? {
+        match traer_estado(git, &principal, &marca, crate::fecha::ahora())?.repartir(OP)? {
             Repartida::Hecha => {
                 exigir(git, &principal, OP, Subcomando::Branch, &[RAMA, &remota])?;
             }

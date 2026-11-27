@@ -392,7 +392,7 @@ fn start_de_luis(
         git: &g,
         quien: &luis,
         catalogo: &sin_catalogo,
-        ahora: tc2::identidad::ahora(),
+        ahora: tc2::fecha::ahora(),
     };
     let (i, s) = tc2::toma::start_con_solape(&entorno, id);
     (i, s, g.registro())

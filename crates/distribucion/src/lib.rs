@@ -2,11 +2,13 @@
 //! cada binario publicado, el sha256, el formato de `SHA256SUMS` (escribirlo
 //! y leerlo) y la regla tag↔version.
 //!
-//! Es logica pura, sin E/S, para probarla en local. La comparten `xtask`
+//! Es logica pura, sin E/S, para probarla en local; lo unico que lee de
+//! fuera es el reloj, en [`fecha::ahora`] (4D-51). La comparten `xtask`
 //! (empaquetado y release de `.github/workflows/release.yml`) y `tc2`
 //! (`tc2 version --json` y `tc2 actualizar --cli`): asi el nombre que se
 //! publica y el que se busca al actualizar salen de la misma tabla.
 
+pub mod fecha;
 pub mod sha256;
 
 /// Protocolo entre el plugin y el CLI (ADR F1-14, punto 5): sube cuando
@@ -209,7 +211,19 @@ pub fn leer_sumas(texto: &str) -> Result<Vec<(String, String)>, String> {
 
 /// 64 hex en minusculas.
 pub fn hash_valido(hash: &str) -> bool {
-    hash.len() == 64 && hash.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    hash.len() == 64 && hex_minuscula(hash)
+}
+
+/// Un SHA de commit completo (SHA-1 o SHA-256), en minusculas, como lo dan
+/// git y las APIs de GitHub y GitLab. La unica regla para `tc2` y `xtask`
+/// (MEN-4 de TASK-153).
+pub fn es_sha(t: &str) -> bool {
+    matches!(t.len(), 40 | 64) && hex_minuscula(t)
+}
+
+/// Solo cifras hexadecimales en minusculas (MEN-1 de TASK-161).
+fn hex_minuscula(t: &str) -> bool {
+    t.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 /// Una linea con el formato de `sha256sum` (modo texto): `<hex>  <fichero>`.
@@ -314,6 +328,29 @@ pub fn cli_lock(tag: &str, version: &str, texto_sumas: &str) -> Result<String, S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 4D-06: la unica regla de SHA de commit admite SHA-1 y SHA-256 en
+    /// minusculas y nada mas.
+    #[test]
+    fn es_sha_admite_40_y_64_en_minusculas() {
+        for t in [
+            "0123456789abcdef".repeat(4)[..40].to_owned(),
+            "a".repeat(64),
+        ] {
+            assert!(es_sha(&t), "{t}");
+        }
+        let mayusculas = "A".repeat(40);
+        let con_g = format!("{}g", "a".repeat(39));
+        for t in [
+            "a".repeat(39),
+            "a".repeat(41),
+            mayusculas,
+            con_g,
+            String::new(),
+        ] {
+            assert!(!es_sha(&t), "{t}");
+        }
+    }
 
     #[test]
     fn cli_lock_con_los_6_targets_desde_sha256sums() {

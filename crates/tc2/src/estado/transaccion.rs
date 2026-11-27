@@ -339,7 +339,7 @@ fn intento(
         // 1 de TASK-079, H1): no se guardan como pendiente. La rama reescrita
         // no la arregla reintentar; la ref bloqueada es un fallo de este
         // clon, como `FalloRemoto::Local`.
-        match traer_estado(git, principal, marca, crate::identidad::ahora())?.repartir(OP)? {
+        match traer_estado(git, principal, marca, crate::fecha::ahora())?.repartir(OP)? {
             Repartida::Hecha => commit_de(git, principal, OP, &rama_remota())?,
             // El remoto aun no tiene la rama. Si existe la local (un repo
             // que se monto sin remoto y al que luego se anadio `origin`),
@@ -443,7 +443,7 @@ fn intento(
             // el clon esta sincronizado ahora (C5 de TASK-079: tambien el
             // primer `new` de un remoto sin rama de estado, cuyo `fetch` no
             // salio). Un fallo al escribir la marca no cambia el resultado.
-            let _ = marca.registrar(crate::identidad::ahora());
+            let _ = marca.registrar(crate::fecha::ahora());
             let (publicadas, rechazadas) = pendientes::resolver(git, principal, &destinos)?;
             let t = adelantar(git, principal, &sha)?;
             Ok(Intento::Hecho(ok(op, &sha, n, t, publicadas, rechazadas)))

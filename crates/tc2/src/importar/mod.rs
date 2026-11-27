@@ -35,6 +35,7 @@ use crate::git;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::cli as txt_cli;
 use crate::i18n::catalogo::importar as txt;
+use crate::lectura::{TextosDeFichero, fichero_o_uso};
 use fichero::{EntradaLote, ErrorLote, Limites};
 
 /// Nombre de la operacion y de la orden.
@@ -72,10 +73,10 @@ impl Importar {
             lote: lote.to_owned(),
             sprint,
             entradas,
-            fecha: alta::hoy(),
+            fecha: crate::fecha::hoy(),
             ocupados: BTreeSet::new(),
             plan: RefCell::new(None),
-            ahora: crate::identidad::ahora(),
+            ahora: crate::fecha::ahora(),
             commits: crate::estimacion::Commits::vacios(),
         }
     }
@@ -240,25 +241,15 @@ fn de_error(e: ErrorLote) -> Informe {
     i.diagnostico(e.mensaje)
 }
 
-/// Lee el fichero con [`crate::lectura::fichero`] (tope de `limites`,
-/// UTF-8, no vacio; ruta y error saneados, F1-8). Un fallo es `uso`.
-fn leer_fichero(ruta: &Path, limites: Limites) -> Result<String, Informe> {
-    use crate::lectura::{self, Motivo};
-    lectura::fichero(ruta, limites.bytes).map_err(|n| {
-        let (motivo, m) = match n.motivo {
-            Motivo::Grande => return de_error(fichero::grande(limites)),
-            Motivo::NoSeLee => (
-                "no-se-lee",
-                Mensaje::nuevo(&txt::NO_SE_LEE).con("error", n.error),
-            ),
-            Motivo::NoUtf8 => ("no-utf8", Mensaje::nuevo(&txt::NO_UTF8)),
-            Motivo::Vacio => ("vacio", Mensaje::nuevo(&txt::VACIO)),
-        };
-        Informe::nuevo(NOMBRE, Resultado::Uso)
-            .con("motivo", motivo)
-            .diagnostico(m.con("ruta", n.ruta))
-    })
-}
+/// Textos de la lectura del fichero de `import`
+/// ([`crate::lectura::fichero_o_uso`]: tope de `limites`, UTF-8, no vacio;
+/// ruta y error saneados, F1-8; un fallo es `uso`). Pasar del tope es
+/// `motivo=fichero-grande` con su `limite=` ([`fichero::grande`]).
+const TEXTOS: TextosDeFichero = TextosDeFichero {
+    no_se_lee: &txt::NO_SE_LEE,
+    no_utf8: &txt::NO_UTF8,
+    vacio: &txt::VACIO,
+};
 
 /// `import [--simular] [--sprint N] <fichero>` en la carpeta actual. Las
 /// tareas abiertas parecidas quedan en `parecidas` para el aviso.
@@ -287,7 +278,9 @@ fn importar_en(
 ) -> Informe {
     let limites = Limites::default();
     let ruta = dir.join(&o.fichero);
-    let texto = match leer_fichero(&ruta, limites) {
+    let texto = match fichero_o_uso(NOMBRE, &ruta, limites.bytes, &TEXTOS, |_| {
+        de_error(fichero::grande(limites))
+    }) {
         Ok(t) => t,
         Err(i) => return i,
     };
@@ -444,7 +437,11 @@ mod tests {
         let ruta = std::env::temp_dir()
             .join("tc2-tests")
             .join("no\nexiste\u{1b}[31m.md");
-        let i = leer_fichero(&ruta, Limites::default()).err();
+        let l = Limites::default();
+        let i = fichero_o_uso(NOMBRE, &ruta, l.bytes, &TEXTOS, |_| {
+            de_error(fichero::grande(l))
+        })
+        .err();
         assert_eq!(
             i.as_ref().map(|i| (i.resultado, i.valor("motivo"))),
             Some((Resultado::Uso, Some("no-se-lee")))
