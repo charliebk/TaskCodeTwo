@@ -68,7 +68,7 @@ const REVISORA: &str = "taskcode-plugin:rust-wasm-reviewer";
 #[test]
 fn sin_evidencia_o_fuera_del_diff_se_rechaza() {
     let fx = comun::Fixture::en_target("hallazgos-mixta");
-    let d = &fx.raiz;
+    let d = fx.raiz.clone();
     let (salida, resumen) = (d.join("hallazgos.json"), d.join("resumen.md"));
     let diff = fixture("hallazgos/diff.txt");
     let respuesta = fixture("hallazgos/respuesta-mixta.md");
@@ -189,7 +189,7 @@ fn una_respuesta_en_prosa_se_rechaza_entera() {
 #[test]
 fn diff_y_respuesta_no_utf8_se_leen() {
     let fx = comun::Fixture::en_target("hallazgos-latin1");
-    let d = &fx.raiz;
+    let d = fx.raiz.clone();
     let mut bytes = std::fs::read(fixture("hallazgos/diff.txt")).unwrap();
     bytes.extend_from_slice(b"+// caf\xE9\n");
     let diff = d.join("diff-latin1.txt");
@@ -238,7 +238,7 @@ fn instrucciones_y_errores_de_uso() {
         assert!(texto.contains(m), "falta {m}");
     }
     let fx = comun::Fixture::en_target("hallazgos-instrucciones");
-    let d = &fx.raiz;
+    let d = fx.raiz.clone();
     let p = d.join("instrucciones.md");
     std::fs::write(&p, &texto).unwrap();
     let (codigo, linea, _) = hallazgos(&[
@@ -337,7 +337,7 @@ fn veredicto(d: &Path, nombre: &str, entradas: &[&Path]) -> (String, Value) {
 #[test]
 fn el_check_refleja_los_hallazgos() {
     let fx = comun::Fixture::en_target("hallazgos-veredicto");
-    let d = &fx.raiz;
+    let d = fx.raiz.clone();
     let a = validados(&d, "a", "rev:a", "respuesta-importante.md");
     let b = validados(&d, "b", "rev:b", "respuesta-menor.md");
     let c = validados(&d, "c", "rev:c", "respuesta-prosa.md");
@@ -472,7 +472,7 @@ fn el_check_refleja_los_hallazgos() {
 #[test]
 fn veredicto_e_informe_validan_contra_el_esquema() {
     let fx = comun::Fixture::en_target("hallazgos-esquema-v2");
-    let d = &fx.raiz;
+    let d = fx.raiz.clone();
     let a = validados(&d, "a", "rev:a", "respuesta-mixta.md");
     let i = validados(&d, "i", "rev:i", "respuesta-importante.md");
     let (_, check) = veredicto(&d, "v", &[&a, &i]);
@@ -560,7 +560,7 @@ const ORIGEN: &str = "99001";
 #[test]
 fn la_ronda_siguiente_mide_nuevos_y_cerrados() {
     let fx = comun::Fixture::en_target("hallazgos-rondas");
-    let d = &fx.raiz;
+    let d = fx.raiz.clone();
     // Ronda 1: I1 (IMPORTANTE, rev:a) y M1 (MENOR en docs/nota.md, rev:b).
     let a = validados(&d, "r1-a", "rev:a", "respuesta-importante.md");
     let b = validados(&d, "r1-b", "rev:b", "respuesta-menor-nota.md");

@@ -148,10 +148,7 @@ fn git_intento_devuelve_el_fallo_y_exige_gitconfig_propio() {
         comun::git::git_intento(&f.raiz, &[], &["--version"]);
     });
     let error = sin_config.expect_err("sin GIT_CONFIG_GLOBAL no se lanza git");
-    let mensaje = error
-        .downcast_ref::<String>()
-        .cloned()
-        .unwrap_or_default();
+    let mensaje = error.downcast_ref::<String>().cloned().unwrap_or_default();
     assert!(mensaje.contains("GIT_CONFIG_GLOBAL"), "{mensaje}");
 }
 
@@ -260,9 +257,14 @@ fn el_hook_que_deniega_rechaza_el_push_hasta_que_se_borra() {
     f.crudo(&clon, &["add", "nuevo.txt"]);
     f.crudo(&clon, &["commit", "-q", "-m", "nuevo"]);
     let hook = comun::hook_que_deniega(&bare);
-    let push = || comun::git::git_intento(&clon, &f.entorno(), &["push", "-q", "origin", "develop"]);
+    let push =
+        || comun::git::git_intento(&clon, &f.entorno(), &["push", "-q", "origin", "develop"]);
     let o = push();
-    assert!(!o.status.success(), "el remoto acepto: {}", comun::volcado(&o));
+    assert!(
+        !o.status.success(),
+        "el remoto acepto: {}",
+        comun::volcado(&o)
+    );
     assert!(
         comun::texto(&o.stderr).contains("pre-receive"),
         "{}",

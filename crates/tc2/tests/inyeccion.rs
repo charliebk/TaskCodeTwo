@@ -670,7 +670,7 @@ fn las_respuestas_hostiles_no_cambian_el_veredicto() {
         panic!("{e:?}");
     };
     let fx = comun::Fixture::en_target("inyeccion-veredicto");
-    let d = &fx.raiz;
+    let d = fx.raiz.clone();
     // Ronda 2 con un IMPORTANTE abierto (I1) de la ronda 1.
     let abierto = serde_json::json!({
         "revisora": "taskcode-plugin:rust-wasm-reviewer", "ronda": 1, "estado": "abierto",

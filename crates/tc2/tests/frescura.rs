@@ -388,7 +388,12 @@ fn c6_denegado_y_sin_remoto() {
     let f = Fixture::nueva("frescura-c6");
     let (_bare, a) = con_tarea(&f);
     for orden in ["status", "next", "roadmap"] {
-        let (c, out, err) = correr(&a, f.entorno_con_ssh(SSH_DENEGADO), "es", &[orden, "--json"]);
+        let (c, out, err) = correr(
+            &a,
+            f.entorno_con_ssh(SSH_DENEGADO),
+            "es",
+            &[orden, "--json"],
+        );
         assert_eq!(c, 0, "{orden}: {out} {err}");
         assert_eq!(claves(&out)["remoto"], "denegado", "{orden}: {out}");
         assert!(

@@ -410,10 +410,7 @@ fn persona_recien_anadida_se_identifica_desde_otro_clon_sin_fetch_previo() {
     assert!(!personas_b.contiene(1004));
     let cache = cache_de(&b);
     cache
-        .guardar(
-            &comun::remoto::cuenta(1004, "nueva"),
-            AHORA,
-        )
+        .guardar(&comun::remoto::cuenta(1004, "nueva"), AHORA)
         .unwrap();
     let p = Prov::GitHub.adaptador(&s.base());
     let r = quien_ejecuta(

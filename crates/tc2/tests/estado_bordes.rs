@@ -33,7 +33,10 @@ fn remoto_anadido_despues_publica_la_historia_local() {
     let i = escribir_estado(&g, &solo, &Anotar::nueva("notas/b.md", true));
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("tareas"), Some("al-dia"), "{}", i.linea());
-    assert_eq!(f.ficheros_estado(&bare), "LEEME.md\nnotas/a.md\nnotas/b.md\n");
+    assert_eq!(
+        f.ficheros_estado(&bare),
+        "LEEME.md\nnotas/a.md\nnotas/b.md\n"
+    );
     assert_eq!(f.rama_en(&solo), f.rama_en(&bare));
     assert!(solo.join("tareas/notas/b.md").exists());
 }

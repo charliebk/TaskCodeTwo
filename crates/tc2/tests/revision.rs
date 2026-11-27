@@ -578,9 +578,7 @@ fn review_de_una_tarea_de_otra_persona_dice_quien_la_lleva() {
     let f = Fixture::nueva("review-otra-persona");
     let g = f.git();
     let (bare, clon, _wt) = empezada(&f, &g);
-    let beto = || -> Result<Quien, Informe> {
-        Ok(Quien::Agente(comun::remoto::cuenta(8, "beto")))
-    };
+    let beto = || -> Result<Quien, Informe> { Ok(Quien::Agente(comun::remoto::cuenta(8, "beto"))) };
     let doble = Rc::new(Apuntes::default());
     let antes = f.crudo(&bare, &["rev-parse", estado::RAMA]);
 

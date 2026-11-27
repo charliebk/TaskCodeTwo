@@ -300,7 +300,6 @@ fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
         assert!(ms[3] < 200, "mediana {} ms: {ms:?}", ms[3]);
         salidas.push(l);
     }
-    let _ = std::fs::remove_dir_all(&vacio);
     assert_eq!(ficheros[0], ficheros[1]);
     assert_eq!(salidas[0], salidas[1]);
     assert!(
