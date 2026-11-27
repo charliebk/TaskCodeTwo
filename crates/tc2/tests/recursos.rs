@@ -10,8 +10,8 @@ mod comun;
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
+use comun::tareas::tarea_con;
 use comun::{Fixture, escribir};
-use tc2::tarea::{Cuerpo, Tarea};
 
 fn skill(nombre: &str) -> String {
     format!("---\nname: {nombre}\ndescription: prueba\n---\n# {nombre}\n")
@@ -90,17 +90,13 @@ fn maquina(f: &Fixture, m: Maquina) -> PathBuf {
     claude
 }
 
+/// [`tarea_con`] en el sprint 1 con las `skills` de revision y el agente
+/// `general-purpose`.
 fn tarea(id: &str, estado: &str, skills: &[&str]) -> String {
-    let mut t = Tarea::nueva(id, &format!("Titulo de {id}"), "2026-01-01");
-    t.sprint = 1;
-    t.estado = estado.to_owned();
-    // Una descartada sin `motivo` no se lee (y no probaria nada).
-    if estado == "descartada" {
-        t.motivo = Some("ya no hace falta".to_owned());
-    }
-    t.roles.revision.skills = skills.iter().map(|s| (*s).to_owned()).collect();
-    t.roles.revision.agente = Some("general-purpose".to_owned());
-    t.escribir(&Cuerpo::leer(""))
+    tarea_con(id, 1, estado, &[], |t| {
+        t.roles.revision.skills = skills.iter().map(|s| (*s).to_owned()).collect();
+        t.roles.revision.agente = Some("general-purpose".to_owned());
+    })
 }
 
 /// Remoto bare y clon con `config` en `develop` (si se da), la rama de

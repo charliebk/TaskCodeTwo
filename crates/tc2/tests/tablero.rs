@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 
 use comun::http_mock::{Mock, Simulada, serie};
 use comun::plataforma::{Doble, Parcial};
+use comun::tareas::tarea_con;
 use comun::{Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado;
@@ -37,15 +38,14 @@ fn tc2(
     comun::partes(&comun::lanzar(dir, e, args))
 }
 
+/// [`tarea_con`] en el sprint 1 con su rama y, si se da, asignada a `quien`.
 fn tarea(id: &str, estado: &str, rama: Option<&str>, quien: Option<&str>) -> String {
-    let mut t = Tarea::nueva(id, &format!("Titulo de {id}"), "2026-01-01");
-    t.sprint = 1;
-    t.estado = estado.to_owned();
-    t.rama = rama.map(str::to_owned);
-    if let Some(l) = quien {
-        t.asignado_a = Asignado::persona(7, l);
-    }
-    t.escribir(&Cuerpo::leer(""))
+    tarea_con(id, 1, estado, &[], |t| {
+        t.rama = rama.map(str::to_owned);
+        if let Some(l) = quien {
+            t.asignado_a = Asignado::persona(7, l);
+        }
+    })
 }
 
 /// Remoto con personas en `develop` y la rama de estado publicada desde un

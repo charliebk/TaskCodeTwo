@@ -49,13 +49,27 @@ pub fn terminada(
 /// `tarea.md` de `id` («Titulo de {id}») en `sprint` y `estado`, con sus
 /// dependencias; una descartada lleva `motivo` (sin el no se lee).
 pub fn tarea(id: &str, sprint: u32, estado: &str, deps: &[&str]) -> String {
+    tarea_con(id, sprint, estado, deps, |_| {})
+}
+
+/// Como [`tarea`], con lo que ponga `ajustar` (rama, asignado, roles...)
+/// antes de escribirla.
+pub fn tarea_con(
+    id: &str,
+    sprint: u32,
+    estado: &str,
+    deps: &[&str],
+    ajustar: impl FnOnce(&mut Tarea),
+) -> String {
     let mut t = Tarea::nueva(id, &format!("Titulo de {id}"), "2026-01-01");
     t.sprint = sprint;
     t.estado = estado.to_owned();
+    // Una descartada sin `motivo` no se lee.
     if estado == "descartada" {
         t.motivo = Some("ya no hace falta".to_owned());
     }
     t.dependencias = deps.iter().map(|d| (*d).to_owned()).collect();
+    ajustar(&mut t);
     t.escribir(&Cuerpo::leer(""))
 }
 

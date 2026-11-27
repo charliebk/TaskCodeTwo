@@ -166,6 +166,23 @@ fn es_hora_acepta_solo_horas_utc_validas() {
     }
 }
 
+/// 4D-45: `tarea_con` escribe lo que pone `ajustar` encima de la base de
+/// `tarea` (sprint, estado, dependencias y el motivo de una descartada).
+#[test]
+fn tarea_con_aplica_el_ajuste_sobre_la_base() {
+    use tc2::tarea::{self, Documento};
+    let md = comun::tareas::tarea_con("TASK-009", 3, "descartada", &["TASK-001"], |t| {
+        t.rama = Some("fix/task-009-x".to_owned());
+    });
+    let Ok(Documento::Formato2(t, _)) = tarea::leer(&md) else {
+        panic!("no se lee: {md}");
+    };
+    assert_eq!(t.rama.as_deref(), Some("fix/task-009-x"), "{md}");
+    assert_eq!((t.sprint, t.estado.as_str()), (3, "descartada"), "{md}");
+    assert_eq!(t.dependencias, ["TASK-001"], "{md}");
+    assert!(t.motivo.is_some(), "{md}");
+}
+
 /// 4D-38: `git_intento` devuelve la salida de un git que falla sin hacer
 /// panic, y sin `GIT_CONFIG_GLOBAL` tampoco lanza git.
 #[test]
