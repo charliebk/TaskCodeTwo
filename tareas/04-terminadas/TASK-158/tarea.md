@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-158-regla-4d-soporte-de-tests-unitarios
 asignado_a: charlie.bk@gmail.com
@@ -17,9 +17,9 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 26530926
-tokens_revision: 8651072
+tokens_revision: 10920040
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 dependencias: []
 ---
 ## Objetivo
@@ -148,6 +148,7 @@ Verificacion:
 | 2026-11-26T21:38:07Z | start | automatico | persona | 0.19.0 |
 | 2026-11-26T22:52:00Z | review | automatico | persona | 0.19.0 |
 | 2026-11-26T23:57:32Z | review | automatico | persona | 0.19.0 |
+| 2026-11-27T02:02:06Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -156,3 +157,11 @@ Verificacion:
 | 2026-11-26T22:52:00Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 24 | 11415 | 7270119 | 6567 | 0 | 7288125 | - | - |
 | 2026-11-26T22:52:00Z | implementacion | agente:a56371676ba28ddb4 | 212 | 795925 | 18369056 | 77608 | 54 | 19242801 | - | - |
 | 2026-11-26T23:53:20Z | revision | agente:a06ae759dde400ce2 | 100 | 587606 | 8038119 | 25247 | 7 | 8651072 | 1 | rust-wasm-reviewer |
+| 2026-11-27T01:15:38Z | revision | agente:a709233a1e2980df1 | 44 | 505092 | 1749215 | 14617 | 6 | 2268968 | 2 | rust-wasm-reviewer |
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 264 min
+- Paso de la hora: 264 min reales frente a 60 estimados
+- Cierre (finish): 2785 s, de 2026-11-27T01:15:41Z a 2026-11-27T02:02:06Z
