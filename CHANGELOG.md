@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-160 (fix) — Regla 4D: tests/comun, lanzadores y fotos (2026-11-27)
 - TASK-159 (fix) — Regla 4D: tests/comun, entornos y git (2026-11-27)
 - TASK-158 (fix) — Regla 4D: Soporte de tests unitarios (2026-11-27)
 - TASK-157 (fix) — Regla 4D: Adaptadores de plataforma (2026-11-26)
