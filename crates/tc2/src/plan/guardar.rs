@@ -41,9 +41,10 @@ pub fn destino_valido(destino: &str) -> Option<Option<String>> {
         .strip_prefix("/salida-")?
         .strip_suffix(".md")?;
     let (rol, n) = resto.rsplit_once('-')?;
-    let numero = !n.is_empty() && !n.starts_with('0') && n.bytes().all(|b| b.is_ascii_digit());
-    let conocido = roles::todos().any(|r| r.id == rol);
-    (numero && conocido && n.parse::<u32>().is_ok()).then(|| Some(format!("peticion-{rol}-{n}.md")))
+    let n = p::numero_de_ronda(n)?;
+    roles::todos()
+        .find(|r| r.id == rol)
+        .map(|r| Some(p::nombre_peticion_rol(r, n)))
 }
 
 /// Publicar `contenido` en `TASK-NNN/planificacion/<destino>`.

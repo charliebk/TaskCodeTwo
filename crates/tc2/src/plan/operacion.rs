@@ -242,20 +242,16 @@ pub(super) fn ronda_mayor(rutas: &[String], id: &str) -> (u32, Vec<String>, bool
         .filter_map(|r| r.strip_prefix(&prefijo))
         .filter(|n| !n.contains('/'))
         .collect();
-    let numero = |n: &str| -> Option<u32> {
-        let resto = n
-            .strip_prefix("peticion-unificador-")
-            .or_else(|| n.strip_prefix("peticion-plan-"))?
-            .strip_suffix(".md")?;
-        (!resto.is_empty() && resto.bytes().all(|b| b.is_ascii_digit()))
-            .then(|| resto.parse().ok())
-            .flatten()
+    // Testigo de una ronda: la peticion del unificador o la de redaccion.
+    let testigo = |n: &str| -> Option<u32> {
+        p::ronda_de_peticion(n).filter(|&r| {
+            n == p::nombre_peticion_unificador(r) || n == p::nombre_peticion_redaccion(r)
+        })
     };
-    let r = nombres.iter().filter_map(|n| numero(n)).max().unwrap_or(0);
-    let sufijo = format!("-{r}.md");
+    let r = nombres.iter().filter_map(|n| testigo(n)).max().unwrap_or(0);
     let mut de_r: Vec<String> = nombres
         .iter()
-        .filter(|n| n.starts_with("peticion-") && n.ends_with(&sufijo))
+        .filter(|n| p::ronda_de_peticion(n) == Some(r))
         .map(|n| (*n).to_owned())
         .collect();
     de_r.sort();
