@@ -338,14 +338,14 @@ confianza_incluye: ['*.*', '.*']
 fn de_base_lee_origin_develop_y_no_el_worktree() {
     let fx = Fixture::nueva("config-base");
     let (_bare, clon) = fx.remoto_y_clon();
-    escribir(
+    fx.subir_a_develop(
         &clon,
-        ".taskcode/config.yml",
-        &format!("{CABECERA}tope_rondas: 3\n"),
+        &[(
+            ".taskcode/config.yml",
+            &format!("{CABECERA}tope_rondas: 3\n"),
+        )],
+        "config",
     );
-    fx.crudo(&clon, &["add", "."]);
-    fx.crudo(&clon, &["commit", "-q", "-m", "config"]);
-    fx.crudo(&clon, &["push", "-q", "origin", "develop"]);
     // Un commit local sin subir y un cambio sin commitear, los dos invalidos:
     // ninguno cuenta.
     escribir(
@@ -395,14 +395,14 @@ fn sin_config_o_de_la_016_rechazada_con_el_contrato() {
     assert!(s.stderr.contains("tc2 init"), "{}", s.stderr);
 
     // La configuracion de la 0.16 (sin `---` ni `formato`).
-    escribir(
+    fx.subir_a_develop(
         &clon,
-        ".taskcode/config.yml",
-        "modo_flujo: automatico\ncomando_verificacion: \"cargo test\"\n",
+        &[(
+            ".taskcode/config.yml",
+            "modo_flujo: automatico\ncomando_verificacion: \"cargo test\"\n",
+        )],
+        "config 0.16",
     );
-    fx.crudo(&clon, &["add", "."]);
-    fx.crudo(&clon, &["commit", "-q", "-m", "config 0.16"]);
-    fx.crudo(&clon, &["push", "-q", "origin", "develop"]);
     fx.crudo(&clon, &["fetch", "-q", "origin"]);
     let s = config::de_base(&fx.git(), &clon).unwrap_err().salida(false);
     assert_eq!(

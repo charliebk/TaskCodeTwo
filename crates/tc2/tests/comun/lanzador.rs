@@ -48,6 +48,26 @@ pub fn lanzar(dir: &Path, entorno: Vec<(OsString, OsString)>, args: &[&str]) -> 
         .expect("lanzar tc2")
 }
 
+/// Codigo, stdout y stderr de `tc2 <args>` en `dir` con la base comun y
+/// `entorno` ([`partes`] de [`lanzar`]).
+pub fn correr(
+    dir: &Path,
+    entorno: Vec<(OsString, OsString)>,
+    args: &[&str],
+) -> (Option<i32>, String, String) {
+    partes(&lanzar(dir, entorno, args))
+}
+
+/// `entorno` con los pares `(variable, valor)` de `pares` detras: en
+/// `Command` gana la ultima operacion sobre cada variable.
+pub fn con_pares(
+    mut entorno: Vec<(OsString, OsString)>,
+    pares: &[(&str, &str)],
+) -> Vec<(OsString, OsString)> {
+    entorno.extend(pares.iter().map(|(k, v)| ((*k).into(), (*v).into())));
+    entorno
+}
+
 /// Bytes de una salida como texto.
 pub fn texto(b: &[u8]) -> String {
     String::from_utf8_lossy(b).into_owned()
@@ -102,12 +122,14 @@ pub fn salida_acotada(lineas: &[&str], json: &str, detalle: &str) -> serde_json:
     v
 }
 
+/// Codigo, stdout y stderr de una salida, tal cual (sin exigir el contrato
+/// de [`salida`]).
+pub fn partes(o: &Output) -> (Option<i32>, String, String) {
+    (o.status.code(), texto(&o.stdout), texto(&o.stderr))
+}
+
 /// Codigo, stdout y stderr de una salida, para el mensaje de un assert.
 pub fn volcado(o: &Output) -> String {
-    format!(
-        "codigo {:?}\nstdout: {}\nstderr: {}",
-        o.status.code(),
-        texto(&o.stdout),
-        texto(&o.stderr)
-    )
+    let (codigo, out, err) = partes(o);
+    format!("codigo {codigo:?}\nstdout: {out}\nstderr: {err}")
 }

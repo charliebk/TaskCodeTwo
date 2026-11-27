@@ -4,8 +4,11 @@
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
+mod comun;
+
 use std::path::{Path, PathBuf};
 
+use comun::tareas::leer2;
 use serde_yaml::Value;
 use tc2::alta::tarea_md;
 use tc2::identidad::convertir_heredado;
@@ -109,13 +112,6 @@ Texto con `## dentro de codigo`:
 ## Nota de la persona
 libre
 "#;
-
-fn leer2(t: &str) -> (Tarea, Cuerpo) {
-    match tarea::leer(t) {
-        Ok(Documento::Formato2(m, c)) => (m, c),
-        otro => panic!("se esperaba formato 2: {otro:?}"),
-    }
-}
 
 /// Frontmatter de `t` leido con el parser independiente.
 fn estandar(t: &str) -> Value {

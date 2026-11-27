@@ -100,17 +100,11 @@ fn repo(f: &Fixture, prov: Prov, api: Option<&str>, personas: Option<&str>) -> P
         ),
         None => "---\nformato: 2\n".to_owned(),
     };
-    escribir(&clon, ".taskcode/config.yml", &config);
-    let mut rutas = vec![".taskcode/config.yml"];
+    let mut ficheros = vec![(".taskcode/config.yml", config.as_str())];
     if let Some(p) = personas {
-        escribir(&clon, ".taskcode/personas.yml", p);
-        rutas.push(".taskcode/personas.yml");
+        ficheros.push((".taskcode/personas.yml", p));
     }
-    let mut add = vec!["add"];
-    add.extend(rutas);
-    f.crudo(&clon, &add);
-    f.crudo(&clon, &["commit", "-q", "-m", "taskcode"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &ficheros, "taskcode");
     f.crudo(&clon, &["fetch", "-q", "origin"]);
     f.crudo(&clon, &["remote", "set-url", "origin", prov.origin()]);
     clon

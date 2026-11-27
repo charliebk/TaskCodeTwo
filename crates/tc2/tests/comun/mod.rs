@@ -20,7 +20,8 @@ pub mod tareas;
 pub use instantanea::instantanea;
 #[allow(unused_imports)] // cada fichero de tests usa una parte
 pub use lanzador::{
-    BINARIO, lanzar, orden_de, orden_tc2, salida, salida_acotada, texto, valor, volcado,
+    BINARIO, con_pares, correr, lanzar, orden_de, orden_tc2, partes, salida, salida_acotada, texto,
+    valor, volcado,
 };
 
 use std::ffi::OsString;
@@ -111,6 +112,17 @@ impl Fixture {
         (bare, clon)
     }
 
+    /// Escribe `ficheros` (ruta relativa y texto) en el clon `dir` y los sube
+    /// a `develop` de `origin` en un commit con `mensaje`.
+    pub fn subir_a_develop(&self, dir: &Path, ficheros: &[(&str, &str)], mensaje: &str) {
+        for (rel, texto) in ficheros {
+            escribir(dir, rel, texto);
+            self.crudo(dir, &["add", rel]);
+        }
+        self.crudo(dir, &["commit", "-q", "-m", mensaje]);
+        self.crudo(dir, &["push", "-q", "origin", "develop"]);
+    }
+
     /// Repo `nombre` en la raiz, en `develop` con un commit y sin remoto.
     pub fn repo_sin_remoto(&self, nombre: &str) -> PathBuf {
         let repo = self.raiz.join(nombre);
@@ -162,16 +174,33 @@ impl Fixture {
     /// Huella del estado: refs del remoto y del clon, worktrees y status de
     /// cada worktree. Si no cambia, la operacion no toco nada.
     pub fn huella(&self, bare: &Path, clon: &Path) -> String {
-        let mut h = self.crudo(bare, &["for-each-ref", "--format=%(refname) %(objectname)"]);
-        h += &self.crudo(clon, &["for-each-ref", "--format=%(refname) %(objectname)"]);
-        let wts = self.crudo(clon, &["worktree", "list", "--porcelain"]);
-        h += &wts;
+        let mut h = self.refs(bare, &[]);
+        h += &self.refs(clon, &[]);
+        h += &self.worktrees_con(clon, &[&["status", "--porcelain"]]);
+        h
+    }
+
+    /// Refs de `dir` (`<ref> <objeto>` por linea); solo las de `patrones`
+    /// si se dan (los de `for-each-ref`).
+    pub fn refs(&self, dir: &Path, patrones: &[&str]) -> String {
+        let mut args = vec!["for-each-ref", "--format=%(refname) %(objectname)"];
+        args.extend_from_slice(patrones);
+        self.crudo(dir, &args)
+    }
+
+    /// `git worktree list --porcelain` de `dir` seguido, para cada worktree,
+    /// de la salida de cada una de `ordenes` lanzada en el.
+    pub fn worktrees_con(&self, dir: &Path, ordenes: &[&[&str]]) -> String {
+        let wts = self.crudo(dir, &["worktree", "list", "--porcelain"]);
+        let mut s = wts.clone();
         for l in wts.lines() {
             if let Some(r) = l.strip_prefix("worktree ") {
-                h += &self.crudo(Path::new(r), &["status", "--porcelain"]);
+                for orden in ordenes {
+                    s += &self.crudo(Path::new(r), orden);
+                }
             }
         }
-        h
+        s
     }
 }
 
@@ -218,6 +247,12 @@ pub fn escribir(dir: &Path, rel: &str, contenido: &str) {
         std::fs::create_dir_all(padre).unwrap();
     }
     std::fs::write(p, contenido).unwrap();
+}
+
+/// Si `h` es una hora UTC `AAAA-MM-DDTHH:MM:SSZ` valida (la que escribe
+/// `tc2::fecha::instante`).
+pub fn es_hora(h: &str) -> bool {
+    tc2::estimacion::real::segundos_de(h).is_some()
 }
 
 /// Comprueba el contrato de salida de F1-4 (decision 4) en una salida.

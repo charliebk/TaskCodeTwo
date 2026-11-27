@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use comun::tareas::{juego_de_next, tarea};
-use comun::{Fixture, escribir, texto, valor};
+use comun::{Fixture, escribir, valor};
 use tc2::estado::{self, Estado, Fallo};
 use tc2::plataforma::Personas;
 use tc2::roadmap::{self, generar::ids_de_la_linea, mermaid, zona};
@@ -18,20 +18,10 @@ use tc2::tarea::{Cuerpo, Tarea};
 
 const RAMA: &str = estado::RAMA;
 
-/// (codigo, stdout, stderr) de `tc2 <args>` en `dir`.
-fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (i32, String, String) {
-    let o = comun::lanzar(dir, f.entorno(), args);
-    (
-        o.status.code().unwrap_or(-1),
-        texto(&o.stdout),
-        texto(&o.stderr),
-    )
-}
-
 /// `tc2 <args>` que tiene que salir con `codigo`; devuelve stdout.
 fn con_codigo(f: &Fixture, dir: &Path, args: &[&str], codigo: i32) -> String {
-    let (c, out, err) = tc2(f, dir, args);
-    assert_eq!(c, codigo, "tc2 {args:?}: {out} {err}");
+    let (c, out, err) = comun::correr(dir, f.entorno(), args);
+    assert_eq!(c, Some(codigo), "tc2 {args:?}: {out} {err}");
     out
 }
 
@@ -135,8 +125,8 @@ fn zona_rota_no_bloquea_y_se_avisa() {
     let roto = "# Roadmap\n<!-- manual:inicio -->\n### H1 — Uno\n";
     std::fs::write(&fichero, roto).unwrap();
     let antes = f.huella(&bare, &clon);
-    let (c, out, err) = tc2(&f, &clon, &["roadmap", "--escribir"]);
-    assert_eq!(c, 3, "{out}");
+    let (c, out, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--escribir"]);
+    assert_eq!(c, Some(3), "{out}");
     assert!(
         out.starts_with("roadmap rechazada motivo=roadmap-roto roto=sin-fin"),
         "{out}"
@@ -198,8 +188,8 @@ fn zona_editada_a_la_vez_por_dos_no_se_pisa() {
     let fichero_b = b.join("tareas").join(ROADMAP);
     let editado_b = std::fs::read_to_string(&fichero_b).unwrap();
     let antes = f.huella(&bare, &b);
-    let (c, out, err) = tc2(&f, &b, &["roadmap", "--escribir"]);
-    assert_eq!(c, 3, "{out} {err}");
+    let (c, out, err) = comun::correr(&b, f.entorno(), &["roadmap", "--escribir"]);
+    assert_eq!(c, Some(3), "{out} {err}");
     assert!(
         out.starts_with("roadmap rechazada ") && out.contains(" motivo=zona-divergente"),
         "{out}"
@@ -254,8 +244,8 @@ fn escribir_que_falla_deja_el_indice_como_estaba() {
         &clon,
         &["remote", "set-url", "origin", lejos.to_str().unwrap()],
     );
-    let (c, out, _) = tc2(&f, &clon, &["roadmap", "--escribir"]);
-    assert_ne!(c, 0, "{out}");
+    let (c, out, _) = comun::correr(&clon, f.entorno(), &["roadmap", "--escribir"]);
+    assert_ne!(c, Some(0), "{out}");
     assert_eq!(
         f.crudo(&clon.join("tareas"), &["status", "--porcelain"]),
         " M ROADMAP.md\n"
@@ -300,8 +290,8 @@ fn cambio_fuera_de_la_zona_se_avisa() {
         t.replace("\n## En curso\n", "\n## En curso EDIT\n"),
     )
     .unwrap();
-    let (c, out, err) = tc2(&f, &clon, &["roadmap", "--escribir"]);
-    assert_eq!(c, 0, "{out} {err}");
+    let (c, out, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--escribir"]);
+    assert_eq!(c, Some(0), "{out} {err}");
     assert!(out.contains(" avisos=fuera-de-zona"), "{out}");
     assert!(
         err.starts_with("aviso: tareas/ROADMAP.md tiene cambios fuera de la zona manual"),
@@ -316,14 +306,15 @@ fn cambio_fuera_de_la_zona_se_avisa() {
 fn personas_ilegibles_se_avisan() {
     let f = Fixture::nueva("roadmap-personas");
     let (_bare, clon) = con_estado_montado(&f);
-    let (c, _, err) = tc2(&f, &clon, &["roadmap", "--comparar"]);
-    assert_eq!((c, err.as_str()), (0, ""));
-    escribir(&clon, ".taskcode/personas.yml", "personas: [ esto no\n");
-    f.crudo(&clon, &["add", ".taskcode/personas.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "personas rotas"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
-    let (c, out, err) = tc2(&f, &clon, &["roadmap", "--comparar"]);
-    assert_eq!(c, 0, "{out}");
+    let (c, _, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--comparar"]);
+    assert_eq!((c, err.as_str()), (Some(0), ""));
+    f.subir_a_develop(
+        &clon,
+        &[(".taskcode/personas.yml", "personas: [ esto no\n")],
+        "personas rotas",
+    );
+    let (c, out, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--comparar"]);
+    assert_eq!(c, Some(0), "{out}");
     assert!(out.contains(" avisos=personas-ilegibles"), "{out}");
     assert!(
         err.starts_with("aviso: no se pudo leer la lista de personas"),
@@ -335,10 +326,7 @@ fn personas_ilegibles_se_avisan() {
 fn refs(f: &Fixture, bare: &Path, clon: &Path) -> BTreeMap<String, String> {
     let mut m = BTreeMap::new();
     for (lado, dir) in [("remoto", bare), ("clon", clon)] {
-        for l in f
-            .crudo(dir, &["for-each-ref", "--format=%(refname) %(objectname)"])
-            .lines()
-        {
+        for l in f.refs(dir, &[]).lines() {
             let (r, sha) = l.split_once(' ').unwrap();
             m.insert(format!("{lado}:{r}"), sha.to_owned());
         }
@@ -502,11 +490,11 @@ fn roadmap_uso() {
         vec!["roadmap", "x"],
         vec!["roadmap", "--comparar", "--escribir"],
     ] {
-        let (c, out, err) = tc2(&f, &f.raiz, &args);
+        let (c, out, err) = comun::correr(&f.raiz, f.entorno(), &args);
         assert_eq!(
             (c, out.as_str(), err.as_str()),
             (
-                2,
+                Some(2),
                 "roadmap uso motivo=argumentos\n",
                 "uso: roadmap [--comparar | --escribir] [--json]\n"
             )
@@ -517,8 +505,8 @@ fn roadmap_uso() {
         s.stderr,
         "usage: roadmap [--comparar | --escribir] [--json]\n"
     );
-    let (c, out, _) = tc2(&f, &f.raiz, &["roadmap"]);
-    assert_eq!(c, 3, "{out}");
+    let (c, out, _) = comun::correr(&f.raiz, f.entorno(), &["roadmap"]);
+    assert_eq!(c, Some(3), "{out}");
 }
 
 /// Estado en memoria.

@@ -24,10 +24,7 @@ const PERSONAS: &str = "personas:\n  - {id: 1001, login: \"ana\"}\n";
 /// desde un repo aparte (con `extra` de mas); devuelve (bare, clon).
 fn con_estado(f: &Fixture, extra: &[(&str, &str)]) -> (PathBuf, PathBuf) {
     let (bare, clon) = f.remoto_y_clon();
-    escribir(&clon, ".taskcode/personas.yml", PERSONAS);
-    f.crudo(&clon, &["add", ".taskcode/personas.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "personas"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &[(".taskcode/personas.yml", PERSONAS)], "personas");
     let mut ficheros = vec![(
         "TASK-001/tarea.md".to_owned(),
         tarea("TASK-001", 1, "planificada", &[]),
@@ -129,23 +126,18 @@ fn rama_de_estado_ausente_o_corrupta_falla() {
 }
 
 /// (codigo, stdout, stderr) de `tc2 <args>` en `dir`, sin tokens.
-fn tc2(f: &Fixture, dir: &Path, args: &[&str], env: &[(&str, &str)]) -> (i32, String, String) {
-    let o = comun::orden_tc2()
-        .current_dir(dir)
-        .args(args)
-        .envs(f.entorno())
-        .env("GIT_CEILING_DIRECTORIES", &f.raiz)
-        // El inventario (F3-9) lee una carpeta de Claude Code propia, nunca
-        // la de la maquina.
-        .env("CLAUDE_CONFIG_DIR", f.raiz.join("claude"))
-        .envs(env.iter().copied())
-        .output()
-        .expect("lanzar tc2");
-    (
-        o.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&o.stdout).into_owned(),
-        String::from_utf8_lossy(&o.stderr).into_owned(),
-    )
+fn tc2(
+    f: &Fixture,
+    dir: &Path,
+    args: &[&str],
+    env: &[(&str, &str)],
+) -> (Option<i32>, String, String) {
+    let mut e = f.entorno();
+    e.push(("GIT_CEILING_DIRECTORIES".into(), f.raiz.clone().into()));
+    // El inventario (F3-9) lee una carpeta de Claude Code propia, nunca la de
+    // la maquina.
+    e.push(("CLAUDE_CONFIG_DIR".into(), f.raiz.join("claude").into()));
+    comun::correr(dir, comun::con_pares(e, env), args)
 }
 
 /// C6: sin `git` en el PATH, `falla motivo=sin-git` (codigo 3) y lo demas
@@ -162,7 +154,7 @@ fn sin_git_falla_y_fuera_de_un_repo_rechaza() {
         &["doctor"],
         &[("PATH", vacia.to_str().unwrap())],
     );
-    assert_eq!(c, 3, "{out} {err}");
+    assert_eq!(c, Some(3), "{out} {err}");
     let primera = out.lines().next().unwrap();
     assert!(
         primera.starts_with("doctor rechazada fallos=1 avisos=0 no-comprobado=4"),
@@ -180,18 +172,21 @@ fn sin_git_falla_y_fuera_de_un_repo_rechaza() {
     let (c, out, err) = tc2(&f, &vacia, &["doctor"], &[]);
     assert_eq!(
         (c, out.as_str()),
-        (3, "doctor rechazada motivo=no-es-repo\n"),
+        (Some(3), "doctor rechazada motivo=no-es-repo\n"),
         "{err}"
     );
     assert_eq!(err.lines().count(), 1, "{err}");
     // C11 de TASK-080: `--recursos` con algo de mas es uso.
     let (c, out, _) = tc2(&f, &vacia, &["doctor", "--recursos", "x"], &[]);
-    assert_eq!((c, out.as_str()), (2, "doctor uso motivo=argumentos\n"));
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(2), "doctor uso motivo=argumentos\n")
+    );
     // Fuera de un repo, `--recursos` rechaza como `doctor`.
     let (c, out, _) = tc2(&f, &vacia, &["doctor", "--recursos"], &[]);
     assert_eq!(
         (c, out.as_str()),
-        (3, "doctor rechazada motivo=no-es-repo\n")
+        (Some(3), "doctor rechazada motivo=no-es-repo\n")
     );
 }
 
@@ -946,7 +941,7 @@ fn salida_acotada_y_json_con_todo() {
     let f = Fixture::nueva("doctor-c7");
     let (_, clon) = con_estado(&f, &[]);
     let (c, out, err) = tc2(&f, &clon, &["doctor"], &[]);
-    assert!(c == 0 || c == 3, "{out} {err}");
+    assert!(matches!(c, Some(0 | 3)), "{out} {err}");
     let lineas: Vec<&str> = out.lines().collect();
     assert!(lineas.len() <= 5, "{out}");
     assert!(lineas[0].starts_with("doctor "), "{out}");
@@ -960,14 +955,8 @@ fn salida_acotada_y_json_con_todo() {
 /// trabajo de cada worktree (con ignorados), el indice, `config`,
 /// `info/exclude` y `<git-common-dir>/taskcodetwo/` (rutas y contenido).
 fn foto(f: &Fixture, clon: &Path) -> String {
-    let mut s = f.crudo(clon, &["for-each-ref", "--format=%(refname) %(objectname)"]);
-    let wts = f.crudo(clon, &["worktree", "list", "--porcelain"]);
-    s += &wts;
-    for l in wts.lines() {
-        if let Some(r) = l.strip_prefix("worktree ") {
-            s += &f.crudo(Path::new(r), &["status", "--porcelain", "--ignored"]);
-        }
-    }
+    let mut s = f.refs(clon, &[]);
+    s += &f.worktrees_con(clon, &[&["status", "--porcelain", "--ignored"]]);
     let git = clon.join(".git");
     for fichero in ["index", "config", "info/exclude"] {
         s += &format!("{fichero}:{:?}\n", std::fs::read(git.join(fichero)).ok());
@@ -1027,7 +1016,7 @@ fn doctor_no_escribe_nada() {
     }
     for args in [vec!["doctor"], vec!["doctor", "--json"]] {
         let (c, out, err) = tc2(&f, &clon, &args, &[]);
-        assert!(c == 0 || c == 3, "{args:?}: {out} {err}");
+        assert!(matches!(c, Some(0 | 3)), "{args:?}: {out} {err}");
         assert_eq!(foto(&f, &clon), antes, "{args:?} cambio algo");
     }
 }
@@ -1094,7 +1083,7 @@ fn sin_red_sin_credenciales_o_sin_plataforma_no_comprueba() {
     // El binario, con la plataforma de produccion: `origin` es una carpeta,
     // asi que no hay plataforma reconocida.
     let (c, out, err) = tc2(&f, &clon, &["doctor"], &[]);
-    assert!(c == 0 || c == 3, "{out} {err}");
+    assert!(matches!(c, Some(0 | 3)), "{out} {err}");
     assert!(
         out.lines()
             .next()

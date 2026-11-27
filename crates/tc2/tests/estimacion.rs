@@ -9,13 +9,13 @@
 mod comun;
 
 use std::path::Path;
-use std::process::Output;
 
 use comun::{
     Fixture,
     ops::sin_catalogo,
     remoto::{Preparar, identificar},
-    tareas, texto, valor,
+    tareas::{self, bloque_estimacion, leer2},
+    texto, valor,
 };
 use tc2::carril::Carril;
 use tc2::contrato::Resultado;
@@ -192,16 +192,6 @@ fn c1_real_del_enunciado_igual_que_la_poc() {
 
 // ---------------------------------------------------------------- E2E
 
-fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> Output {
-    comun::lanzar(dir, f.entorno_ssh(), args)
-}
-
-/// (codigo, stdout, stderr) de `tc2 <args>`.
-fn correr(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    let o = tc2(f, dir, args);
-    (o.status.code(), texto(&o.stdout), texto(&o.stderr))
-}
-
 /// Una terminada de formato 2 ([`tareas::terminada`]) con carril
 /// funcionalidad, complejidad media y dos criterios.
 fn terminada(id: &str, dia: u64, imp: u64) -> (String, String) {
@@ -209,20 +199,6 @@ fn terminada(id: &str, dia: u64, imp: u64) -> (String, String) {
         t.carril = Some("funcionalidad".to_owned());
         t.complejidad = Some("media".to_owned());
     })
-}
-
-/// El bloque `estimacion:` de un `tarea.md`.
-fn bloque(md: &str) -> String {
-    let i = md.find("\nestimacion:").unwrap() + 1;
-    let fin = md[i..].find("\ntokens_diseno:").unwrap() + i + 1;
-    md[i..fin].to_owned()
-}
-
-fn leer2(md: &str) -> (Tarea, Cuerpo) {
-    match tarea::leer(md) {
-        Ok(tarea::Documento::Formato2(t, c)) => (t, c),
-        otro => panic!("{otro:?}"),
-    }
 }
 
 /// C3: con menos de 5 terminadas parecidas en todos los niveles,
@@ -237,9 +213,9 @@ fn c3_sin_datos_nunca_un_numero_inventado() {
         .map(|i| terminada(&format!("TASK-{i:03}"), i, 10 * i))
         .collect();
     f.poner(&a, &tres);
-    let (c, out, err) = correr(
-        &f,
+    let (c, out, err) = comun::correr(
         &a,
+        f.entorno_ssh(),
         &["new", "Abierta", "--objetivo", "o", "--criterio", "uno"],
     );
     assert_eq!(c, Some(0), "{out} {err}");
@@ -248,12 +224,12 @@ fn c3_sin_datos_nunca_un_numero_inventado() {
     assert_eq!(valor(&out, "estimacion-n"), Some("3"), "{out}");
     assert_eq!(valor(&out, "estimacion-p80"), None, "{out}");
     let md = f.publicado(&bare, "TASK-004/tarea.md");
-    let b = bloque(&md);
+    let b = bloque_estimacion(&md);
     assert!(
         b.contains("\n  nivel: \"sin-datos\"\n  n: 3\n  por_fase: null\n  total: null\n"),
         "{b}"
     );
-    let (c, out, err) = correr(&f, &a, &["estimar", "TASK-004"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["estimar", "TASK-004"]);
     assert_eq!(c, Some(0), "{out} {err}");
     let lineas: Vec<&str> = out.lines().collect();
     assert_eq!(lineas.len(), 2, "{out}");
@@ -264,7 +240,7 @@ fn c3_sin_datos_nunca_un_numero_inventado() {
     assert_eq!(lineas[1], "estimacion: sin tareas parecidas (n=3<5)");
     assert!(!lineas[1].chars().any(|c| c == '≈'), "{out}");
     // En JSON, una linea con las claves y sin la de la persona.
-    let (c, out, _) = correr(&f, &a, &["estimar", "--json", "TASK-004"]);
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["estimar", "--json", "TASK-004"]);
     assert_eq!((c, out.lines().count()), (Some(0), 1), "{out}");
     let j: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(j["claves"]["estimacion"], "sin-datos");
@@ -288,18 +264,13 @@ fn c4_new_import_y_estimar_rellenan_sin_tocar_las_terminadas() {
         ("TASK-008", "en-curso"),
         ("TASK-009", "descartada"),
     ] {
-        let mut t = Tarea::nueva(id, &format!("Vieja {id}"), "2026-11-01");
-        estado.clone_into(&mut t.estado);
-        if estado == "descartada" {
-            t.motivo = Some("no".to_owned());
-        }
-        ficheros.push((format!("{id}/tarea.md"), t.escribir(&Cuerpo::plantilla())));
+        ficheros.push((format!("{id}/tarea.md"), tareas::tarea(id, 0, estado, &[])));
     }
     f.poner(&a, &ficheros);
     // new
-    let (c, out, err) = correr(
-        &f,
+    let (c, out, err) = comun::correr(
         &a,
+        f.entorno_ssh(),
         &[
             "new",
             "Nueva",
@@ -326,7 +297,7 @@ fn c4_new_import_y_estimar_rellenan_sin_tocar_las_terminadas() {
     let lote = "---\nlote: c4\nsprint: 1\n---\n# Plan\n\n### A Uno\n> Objetivo uno\n- Criterio a\n\n### B Dos\n> Objetivo dos\n- Criterio b\n\n### C Tres\n> Objetivo tres\n- Criterio c\n";
     let ruta = f.raiz.join("c4.md");
     std::fs::write(&ruta, lote).unwrap();
-    let (c, out, err) = correr(&f, &a, &["import", ruta.to_str().unwrap()]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["import", ruta.to_str().unwrap()]);
     assert_eq!(c, Some(0), "{out} {err}");
     for id in ["TASK-011", "TASK-012", "TASK-013"] {
         let (t, _) = leer2(&f.publicado(&bare, &format!("{id}/tarea.md")));
@@ -337,7 +308,7 @@ fn c4_new_import_y_estimar_rellenan_sin_tocar_las_terminadas() {
         .map(|i| f.publicado(&bare, &format!("TASK-{i:03}/tarea.md")))
         .collect();
     // estimar
-    let (c, out, err) = correr(&f, &a, &["estimar"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["estimar"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(
         out.starts_with("estimar ok actualizadas=2 ids=TASK-007,TASK-008 commit="),
@@ -353,7 +324,7 @@ fn c4_new_import_y_estimar_rellenan_sin_tocar_las_terminadas() {
             // Solo cambia el bloque de la estimacion.
             let viejo = &antes[i - 1];
             assert_eq!(
-                md.replace(&bloque(&md), "estimacion: null\n"),
+                md.replace(&bloque_estimacion(&md), "estimacion: null\n"),
                 *viejo,
                 "{id}"
             );
@@ -365,7 +336,7 @@ fn c4_new_import_y_estimar_rellenan_sin_tocar_las_terminadas() {
         }
     }
     // Repetirla no cambia nada.
-    let (c, out, _) = correr(&f, &a, &["estimar"]);
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["estimar"]);
     assert_eq!(c, Some(0), "{out}");
     assert!(
         out.starts_with("estimar sin-cambios actualizadas=0"),
@@ -385,9 +356,9 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
         .map(|i| terminada(&format!("TASK-{i:03}"), i, 5 * i + 5))
         .collect();
     f.poner(&a, &cinco);
-    let (c, out, err) = correr(
-        &f,
+    let (c, out, err) = comun::correr(
         &a,
+        f.entorno_ssh(),
         &["new", "Abierta", "--objetivo", "o", "--criterio", "uno"],
     );
     assert_eq!(c, Some(0), "{out} {err}");
@@ -397,7 +368,7 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
     f.poner(&a, std::slice::from_ref(&sexta));
     let antes = f.publicado(&bare, "TASK-006/tarea.md");
     let t0 = tc2::identidad::ahora();
-    let (c, out, err) = correr(&f, &a, &["start", "TASK-006"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-006"]);
     let t1 = tc2::identidad::ahora();
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(err.is_empty(), "{err}");
@@ -405,9 +376,12 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
     assert_eq!(valor(&out, "estimacion-n"), Some("6"), "{out}");
     assert_eq!(valor(&out, "estimacion-nivel"), Some("repo"), "{out}");
     let despues = f.publicado(&bare, "TASK-006/tarea.md");
-    let nuevo = bloque(&despues);
+    let nuevo = bloque_estimacion(&despues);
     let e = Estimacion::leer(&nuevo).unwrap();
-    assert_eq!(e.n, Estimacion::leer(&bloque(&antes)).unwrap().n + 1);
+    assert_eq!(
+        e.n,
+        Estimacion::leer(&bloque_estimacion(&antes)).unwrap().n + 1
+    );
     let cuando = estimacion::real::segundos_de(&e.calculada).unwrap();
     assert!(
         (t0 as i64..=t1 as i64).contains(&cuando),
@@ -436,7 +410,7 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
             &format!("actualizado: \"{}\"", &e.calculada[..10]),
             1,
         )
-        .replacen(&bloque(&antes), &nuevo, 1);
+        .replacen(&bloque_estimacion(&antes), &nuevo, 1);
     assert_eq!(despues, format!("{esperado}{fila}\n"));
     // Las terminadas, byte a byte.
     for (ruta, md) in cinco.iter().chain(std::iter::once(&sexta)) {
@@ -451,22 +425,22 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
         vec!["reanudar", "TASK-006"],
         vec!["reasignar", "TASK-006", "beto"],
     ] {
-        let (c, out, err) = correr(&f, &a, &args);
+        let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &args);
         assert_eq!(c, Some(0), "{args:?}: {out} {err}");
         assert_eq!(valor(&out, "estimacion"), None, "{out}");
         assert_eq!(
-            bloque(&f.publicado(&bare, "TASK-006/tarea.md")),
+            bloque_estimacion(&f.publicado(&bare, "TASK-006/tarea.md")),
             nuevo,
             "{args:?}"
         );
     }
     let b = f.clon_github(&bare, "b");
     identificar(&b, 1002, "beto");
-    let (c, out, err) = correr(&f, &b, &["liberar", "TASK-006"]);
+    let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["liberar", "TASK-006"]);
     assert_eq!(c, Some(0), "{out} {err}");
     let md = f.publicado(&bare, "TASK-006/tarea.md");
     assert!(md.contains("\nasignado_a: null\n"), "{md}");
-    assert_eq!(bloque(&md), nuevo, "liberar");
+    assert_eq!(bloque_estimacion(&md), nuevo, "liberar");
 }
 
 /// La tarea de C6: terminada con la estimacion `por_fase.implementacion:
@@ -532,7 +506,7 @@ fn c6_error_por_fase_y_total() {
         &[tarea_c6("TASK-001", true), tarea_c6("TASK-002", false)],
     );
     let punta = f.crudo(&bare, &["rev-parse", RAMA_ESTADO]);
-    let (c, out, err) = correr(&f, &a, &["estimar", "--error", "TASK-001"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["estimar", "--error", "TASK-001"]);
     assert_eq!(c, Some(0), "{out} {err}");
     let primera = out.lines().next().unwrap();
     for (k, v) in [
@@ -556,7 +530,7 @@ fn c6_error_por_fase_y_total() {
         )
     );
     // Sin estimacion guardada.
-    let (c, out, err) = correr(&f, &a, &["estimar", "--error", "TASK-002"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["estimar", "--error", "TASK-002"]);
     assert_eq!(c, Some(3), "{out} {err}");
     assert_eq!(out, "estimar rechazada id=TASK-002 motivo=sin-estimacion\n");
     assert!(
@@ -571,9 +545,9 @@ fn c6_error_por_fase_y_total() {
     // Solo lectura: la rama de estado no se movio.
     assert_eq!(f.crudo(&bare, &["rev-parse", RAMA_ESTADO]), punta);
     // Uso.
-    let (c, out, _) = correr(&f, &a, &["estimar", "--error"]);
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["estimar", "--error"]);
     assert_eq!((c, out.as_str()), (Some(2), "estimar uso motivo=sin-id\n"));
-    let (c, out, _) = correr(&f, &a, &["estimar", "TASK-1"]);
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["estimar", "TASK-1"]);
     assert_eq!(
         (c, out.as_str()),
         (Some(2), "estimar uso motivo=id-invalido\n")
@@ -636,7 +610,7 @@ fn r1_01_un_commit_de_develop_cambia_el_real() {
     let (bare, a) = f.preparar(&Preparar::default());
     f.poner(&a, &[tarea_c6("TASK-001", true)]);
     let error = |f: &Fixture| {
-        let (c, out, err) = correr(f, &a, &["estimar", "--error", "TASK-001"]);
+        let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["estimar", "--error", "TASK-001"]);
         assert_eq!(c, Some(0), "{out} {err}");
         assert_eq!(valor(&out, "historia"), None, "{out}");
         valor(&out, "error-implementacion").map(str::to_owned)
@@ -668,13 +642,9 @@ fn r1_01_un_commit_de_develop_cambia_el_real() {
 fn llamadas(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String, Vec<String>) {
     let traza = f.raiz.join(format!("traza-{}.txt", args[0]));
     let _ = std::fs::remove_file(&traza);
-    let o = comun::orden_tc2()
-        .current_dir(dir)
-        .args(args)
-        .envs(f.entorno_ssh())
-        .env("GIT_TRACE", &traza)
-        .output()
-        .unwrap();
+    let mut e = f.entorno_ssh();
+    e.push(("GIT_TRACE".into(), traza.clone().into()));
+    let o = comun::lanzar(dir, e, args);
     let t = std::fs::read_to_string(&traza).unwrap_or_default();
     let subs = t
         .lines()

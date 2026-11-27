@@ -49,11 +49,7 @@ fn hallazgos(args: &[&str]) -> (Option<i32>, String, String) {
         )
         .output()
         .unwrap_or_else(|e| panic!("no se pudo lanzar tc2: {e}"));
-    (
-        o.status.code(),
-        String::from_utf8_lossy(&o.stdout).into_owned(),
-        String::from_utf8_lossy(&o.stderr).into_owned(),
-    )
+    comun::partes(&o)
 }
 
 fn ruta(p: &Path) -> &str {

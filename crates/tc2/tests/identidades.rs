@@ -352,14 +352,6 @@ fn el_entorno_git_del_agente_lleva_cabecera_y_autor_sin_token_en_argv() {
 // --- Ronda 1 de revision de TASK-047 (IMP-1, MEN-1, MEN-2, MEN-4,
 // MENOR-1, MENOR-3, MENOR-4) ---
 
-/// El `expires_at` que da GitHub, con la funcion del crate (A8-03).
-#[test]
-fn iso_formatea_como_github() {
-    assert_eq!(tc2::fecha::instante(0), "1970-01-01T00:00:00Z");
-    assert_eq!(tc2::fecha::instante(951_782_400), "2000-02-29T00:00:00Z");
-    assert_eq!(tc2::fecha::instante(4_070_908_800), "2099-01-01T00:00:00Z");
-}
-
 /// La causa de un fallo al acunar, o panico si no lo es.
 fn causa(r: Result<Secreto, FalloCredencial>) -> (&'static str, String) {
     match r {

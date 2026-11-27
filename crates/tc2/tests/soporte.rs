@@ -131,6 +131,149 @@ fn salida_rechaza_stderr_en_un_exito() {
     comun::salida(&o);
 }
 
+/// 4D-42: `partes` da el codigo, stdout y stderr de una salida, cada uno en
+/// su sitio y sin exigir el contrato de `salida`.
+#[test]
+fn partes_da_codigo_stdout_y_stderr_en_su_sitio() {
+    let f = comun::Fixture::nueva("soporte-partes");
+    let o = comun::git::git_intento(
+        &f.raiz,
+        &f.entorno(),
+        &[
+            "-c",
+            "alias.tres=!echo uno; echo dos; echo aviso >&2; exit 3",
+            "tres",
+        ],
+    );
+    assert_eq!(
+        comun::partes(&o),
+        (Some(3), "uno\ndos\n".to_owned(), "aviso\n".to_owned())
+    );
+}
+
+/// IMP-1 (revision 1): `correr` lanza `tc2` con el entorno que se le da y
+/// devuelve codigo, stdout y stderr.
+#[test]
+fn correr_lanza_con_el_entorno_dado() {
+    let f = comun::Fixture::nueva("soporte-correr");
+    let ingles = comun::con_pares(f.entorno(), &[(tc2::i18n::VARIABLE, "en")]);
+    assert_eq!(
+        comun::correr(&f.raiz, ingles, &["next", "x"]),
+        (
+            Some(2),
+            "next uso motivo=argumentos-de-mas\n".to_owned(),
+            "usage: next [--json]\n".to_owned()
+        )
+    );
+}
+
+/// IMP-1 (revision 1): `con_pares` pone los pares detras del entorno, en
+/// orden (en `Command` gana el ultimo).
+#[test]
+fn con_pares_anade_los_pares_detras() {
+    let e = comun::con_pares(vec![("A".into(), "1".into())], &[("B", "2"), ("A", "3")]);
+    let esperado: Vec<(std::ffi::OsString, std::ffi::OsString)> = vec![
+        ("A".into(), "1".into()),
+        ("B".into(), "2".into()),
+        ("A".into(), "3".into()),
+    ];
+    assert_eq!(e, esperado);
+}
+
+/// 4D-44: `es_hora` acepta la hora que escribe `fecha::instante` y rechaza
+/// otra forma, una hora con texto de mas y una fecha que no existe.
+#[test]
+fn es_hora_acepta_solo_horas_utc_validas() {
+    assert!(comun::es_hora(&tc2::fecha::instante(comun::tareas::BASE)));
+    for mala in [
+        "2026-10-01 09:00:00Z",
+        "2026-10-01T09:00:00Z ",
+        "2026-02-30T09:00:00Z",
+        "",
+    ] {
+        assert!(!comun::es_hora(mala), "{mala:?}");
+    }
+}
+
+/// 4D-45: `tarea_con` escribe lo que pone `ajustar` encima de la base de
+/// `tarea` (sprint, estado, dependencias y el motivo de una descartada).
+#[test]
+fn tarea_con_aplica_el_ajuste_sobre_la_base() {
+    use tc2::tarea::{self, Documento};
+    let md = comun::tareas::tarea_con("TASK-009", 3, "descartada", &["TASK-001"], |t| {
+        t.rama = Some("fix/task-009-x".to_owned());
+    });
+    let Ok(Documento::Formato2(t, _)) = tarea::leer(&md) else {
+        panic!("no se lee: {md}");
+    };
+    assert_eq!(t.rama.as_deref(), Some("fix/task-009-x"), "{md}");
+    assert_eq!((t.sprint, t.estado.as_str()), (3, "descartada"), "{md}");
+    assert_eq!(t.dependencias, ["TASK-001"], "{md}");
+    assert!(t.motivo.is_some(), "{md}");
+}
+
+/// 4D-47: `Fixture::refs` da `<ref> <objeto>` de todas las refs, o solo de
+/// las de los patrones.
+#[test]
+fn refs_filtra_por_los_patrones() {
+    let f = comun::Fixture::nueva("soporte-refs");
+    let (_bare, clon) = f.remoto_y_clon();
+    let main = f.crudo(&clon, &["rev-parse", "main"]);
+    assert_eq!(
+        f.refs(&clon, &["refs/heads/main"]),
+        format!("refs/heads/main {main}")
+    );
+    let todas = f.refs(&clon, &[]);
+    for r in [
+        "refs/heads/develop ",
+        "refs/heads/main ",
+        "refs/remotes/origin/develop ",
+    ] {
+        assert!(todas.lines().any(|l| l.starts_with(r)), "{r}: {todas}");
+    }
+}
+
+/// 4D-47: `Fixture::worktrees_con` da la lista de worktrees y la salida de
+/// cada orden en cada uno, tambien en los que no son el principal.
+#[test]
+fn worktrees_con_lanza_las_ordenes_en_cada_worktree() {
+    let f = comun::Fixture::nueva("soporte-worktrees");
+    let repo = f.repo_sin_remoto("repo");
+    f.crudo(&repo, &["worktree", "add", "-q", "-b", "otra", "../otro"]);
+    comun::escribir(&f.raiz.join("otro"), "suelto.txt", "x\n");
+    comun::escribir(&repo, "principal.txt", "y\n");
+    let s = f.worktrees_con(
+        &repo,
+        &[
+            &["status", "--porcelain"],
+            &["rev-parse", "--abbrev-ref", "HEAD"],
+        ],
+    );
+    assert_eq!(
+        s.lines().filter(|l| l.starts_with("worktree ")).count(),
+        2,
+        "{s}"
+    );
+    for linea in ["?? principal.txt", "?? suelto.txt", "develop", "otra"] {
+        assert!(s.lines().any(|l| l == linea), "falta {linea:?}: {s}");
+    }
+}
+
+/// 4D-48: `Fixture::subir_a_develop` deja los ficheros en `develop` del
+/// remoto, en un commit con el mensaje dado.
+#[test]
+fn subir_a_develop_publica_los_ficheros_en_el_remoto() {
+    let f = comun::Fixture::nueva("soporte-subir");
+    let (bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(&clon, &[("a/uno.txt", "1\n"), ("dos.txt", "2\n")], "subida");
+    assert_eq!(
+        f.crudo(&bare, &["log", "-1", "--format=%s", "develop"]),
+        "subida\n"
+    );
+    assert_eq!(f.crudo(&bare, &["show", "develop:a/uno.txt"]), "1\n");
+    assert_eq!(f.crudo(&bare, &["show", "develop:dos.txt"]), "2\n");
+}
+
 /// 4D-38: `git_intento` devuelve la salida de un git que falla sin hacer
 /// panic, y sin `GIT_CONFIG_GLOBAL` tampoco lanza git.
 #[test]

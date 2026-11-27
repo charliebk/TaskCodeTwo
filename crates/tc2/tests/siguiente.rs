@@ -7,7 +7,6 @@
 mod comun;
 
 use std::path::{Path, PathBuf};
-use std::process::Output;
 
 use comun::tareas::{juego_de_next, tarea};
 use comun::{Fixture, escribir};
@@ -15,26 +14,13 @@ use tc2::estado;
 
 const RAMA: &str = estado::RAMA;
 
-fn tc2(f: &Fixture, dir: &Path, idioma: &str, args: &[&str]) -> Output {
-    comun::orden_tc2()
-        .current_dir(dir)
-        .args(args)
-        .envs(f.entorno())
-        .env("TC2_IDIOMA", idioma)
-        .output()
-        .expect("lanzar tc2")
-}
-
-/// (codigo, stdout, stderr).
-fn next(f: &Fixture, dir: &Path, idioma: &str, args: &[&str]) -> (i32, String, String) {
+/// `tc2 next <args>` en `dir` con el idioma `idioma`: (codigo, stdout,
+/// stderr).
+fn next(f: &Fixture, dir: &Path, idioma: &str, args: &[&str]) -> (Option<i32>, String, String) {
     let mut v = vec!["next"];
     v.extend_from_slice(args);
-    let o = tc2(f, dir, idioma, &v);
-    (
-        o.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&o.stdout).into_owned(),
-        String::from_utf8_lossy(&o.stderr).into_owned(),
-    )
+    let e = comun::con_pares(f.entorno(), &[(tc2::i18n::VARIABLE, idioma)]);
+    comun::correr(dir, e, &v)
 }
 
 /// Clon con la rama de estado ya traida, publicada con el juego de tareas
@@ -80,7 +66,7 @@ fn next_en_es_y_en() {
     let antes = f.huella(&bare, &clon);
     for idioma in ["es", "en"] {
         let (c, out, err) = next(&f, &clon, idioma, &[]);
-        assert_eq!((c, err.as_str()), (0, ""), "{out}");
+        assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
         con_frescura(&out, &commit, "consultado");
     }
     assert_eq!(antes, f.huella(&bare, &clon), "next escribio algo");
@@ -96,7 +82,7 @@ fn next_json_valido() {
     let f = Fixture::nueva("next-json");
     let (_bare, clon, commit) = con_estado(&f);
     let (c, out, err) = next(&f, &clon, "es", &["--json"]);
-    assert_eq!((c, err.as_str()), (0, ""));
+    assert_eq!((c, err.as_str()), (Some(0), ""));
     assert_eq!(out.lines().count(), 1);
     let v: serde_json::Value = serde_json::from_str(&out).expect("JSON valido");
     assert_eq!(v["comando"], "next");
@@ -135,15 +121,8 @@ fn next_sin_red_usa_la_copia_del_clon() {
             "ssh://git@github.com/o/r.git",
         ],
     );
-    let o = comun::orden_tc2()
-        .current_dir(&clon)
-        .arg("next")
-        .envs(f.entorno_sin_red())
-        .output()
-        .expect("lanzar tc2");
-    let out = String::from_utf8_lossy(&o.stdout);
-    let err = String::from_utf8_lossy(&o.stderr);
-    assert_eq!(o.status.code(), Some(0), "{out} {err}");
+    let (c, out, err) = comun::correr(&clon, f.entorno_sin_red(), &["next"]);
+    assert_eq!(c, Some(0), "{out} {err}");
     // El clon trajo la rama con un `git fetch` a mano: la marca no se
     // renovo, asi que es `nunca` (la hora nunca sale mas fresca de lo real).
     con_frescura(&out, &commit, "sin-red");
@@ -159,10 +138,10 @@ fn next_sin_rama_de_estado_es_rechazada() {
     let (c, out, es) = next(&f, &clon, "es", &[]);
     assert_eq!(
         (c, out.as_str()),
-        (3, "next rechazada motivo=sin-rama-de-estado\n")
+        (Some(3), "next rechazada motivo=sin-rama-de-estado\n")
     );
     let (c, _, en) = next(&f, &clon, "en", &[]);
-    assert_eq!(c, 3);
+    assert_eq!(c, Some(3));
     assert_eq!(es, "monta la rama de estado en tareas/ primero\n");
     assert_eq!(en, "mount the state branch in tareas/ first\n");
 }
@@ -174,7 +153,7 @@ fn next_con_argumentos_de_mas_es_uso() {
     let (c, out, es) = next(&f, &f.raiz, "es", &["x"]);
     assert_eq!(
         (c, out.as_str()),
-        (2, "next uso motivo=argumentos-de-mas\n")
+        (Some(2), "next uso motivo=argumentos-de-mas\n")
     );
     let (_, _, en) = next(&f, &f.raiz, "en", &["x"]);
     assert_eq!(

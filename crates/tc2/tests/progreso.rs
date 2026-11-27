@@ -15,13 +15,6 @@ use comun::{Fixture, remoto::Preparar, remoto::worktree, texto};
 use tc2::progreso::{self, Refresco};
 use tc2::tarea::{Cuerpo, Tarea};
 
-/// `tc2 <args>` en `dir` con el remoto de la fixture: (codigo, stdout,
-/// stderr).
-fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    let o = comun::lanzar(dir, f.entorno_ssh(), args);
-    (o.status.code(), texto(&o.stdout), texto(&o.stderr))
-}
-
 /// Seis terminadas ([`terminada`] con un criterio; implementacion 30..80
 /// min).
 fn seis() -> Vec<(String, String)> {
@@ -44,16 +37,16 @@ fn sin_anterior_en_start_y_en_una_transicion() {
     let f = Fixture::nueva("progreso-sin-anterior");
     let (_bare, a) = f.preparar(&Preparar::default());
     f.poner(&a, &seis());
-    let (c, out, err) = tc2(
-        &f,
+    let (c, out, err) = comun::correr(
         &a,
+        f.entorno_ssh(),
         &["new", "Siete", "--objetivo", "o", "--criterio", "uno"],
     );
     assert_eq!(c, Some(0), "{out} {err}");
     let p = carpeta(&a);
     std::fs::create_dir_all(&p).unwrap();
     std::fs::write(p.join("TASK-007.json"), "a medias").unwrap();
-    let (c, out, err) = tc2(&f, &a, &["start", "TASK-007"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-007"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(out.starts_with("start ok id=TASK-007 "), "{out}");
     assert!(out.contains(" progreso=sin-anterior"), "{out}");
@@ -61,7 +54,7 @@ fn sin_anterior_en_start_y_en_una_transicion() {
     let anterior = p.join("TASK-007.anterior.json");
     let _ = std::fs::remove_file(&anterior);
     std::fs::create_dir_all(anterior.join("ocupada")).unwrap();
-    let (c, out, err) = tc2(&f, &a, &["pausa", "TASK-007"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["pausa", "TASK-007"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(
         out.starts_with("pausa ok id=TASK-007 ")
@@ -103,7 +96,11 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     let (_bare, a) = f.preparar(&Preparar::default());
     f.poner(&a, &seis());
     for t in ["Siete", "Ocho"] {
-        let (c, out, err) = tc2(&f, &a, &["new", t, "--objetivo", "o", "--criterio", "uno"]);
+        let (c, out, err) = comun::correr(
+            &a,
+            f.entorno_ssh(),
+            &["new", t, "--objetivo", "o", "--criterio", "uno"],
+        );
         assert_eq!(c, Some(0), "{out} {err}");
     }
     let p = carpeta(&a);
@@ -111,7 +108,7 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     let anterior = p.join("TASK-007.anterior.json");
     assert_eq!(linea(&a), "tc2 · sin tarea en curso");
     // start
-    let (c, out, err) = tc2(&f, &a, &["start", "TASK-007"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-007"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(err.is_empty() && !out.contains("progreso="), "{out} {err}");
     let tras_start = std::fs::read(&actual).unwrap();
@@ -129,7 +126,7 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     assert_eq!(linea(&wt.join("src")), l_start);
     assert_eq!(linea(&a), l_start);
     // pausa
-    let (c, out, err) = tc2(&f, &a, &["pausa", "TASK-007"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["pausa", "TASK-007"]);
     assert_eq!(c, Some(0), "{out} {err}");
     let tras_pausa = std::fs::read(&actual).unwrap();
     assert_ne!(tras_pausa, tras_start);
@@ -140,7 +137,7 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
         "{l_pausa}"
     );
     // reanudar
-    let (c, out, err) = tc2(&f, &a, &["reanudar", "TASK-007"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["reanudar", "TASK-007"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert_ne!(std::fs::read(&actual).unwrap(), tras_pausa);
     rotado(&out, &anterior, &tras_pausa);
@@ -150,7 +147,7 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
         "{l_reanudar}"
     );
     // Otra en curso: el principal ensena la mas reciente y `+1 en curso`.
-    let (c, out, err) = tc2(&f, &a, &["start", "TASK-008"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-008"]);
     assert_eq!(c, Some(0), "{out} {err}");
     let l = linea(&a);
     assert!(
@@ -162,7 +159,7 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     let ocho = p.join("TASK-008.json");
     std::fs::remove_file(&ocho).unwrap();
     std::fs::create_dir_all(ocho.join("bloqueo")).unwrap();
-    let (c, out, err) = tc2(&f, &a, &["pausa", "TASK-008"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["pausa", "TASK-008"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(
         out.starts_with("pausa ok id=TASK-008 ")
@@ -175,12 +172,16 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     );
     assert_eq!(err.lines().count(), 1, "{err}");
     std::fs::remove_dir_all(&ocho).unwrap();
-    let (c, out, err) = tc2(&f, &a, &["reanudar", "TASK-008"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["reanudar", "TASK-008"]);
     assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
     assert!(ocho.is_file());
     // descartar: sin tarea en curso en su worktree (ya quitado) y el
     // principal sigue con la otra.
-    let (c, out, err) = tc2(&f, &a, &["descartar", "TASK-007", "ya no hace falta"]);
+    let (c, out, err) = comun::correr(
+        &a,
+        f.entorno_ssh(),
+        &["descartar", "TASK-007", "ya no hace falta"],
+    );
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(!actual.exists() && !anterior.exists());
     assert_eq!(linea(&wt), "tc2 · sin tarea en curso");
@@ -191,7 +192,7 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     );
     // liberar (con la rama publicada): sin tarea en curso.
     f.git_ssh(&a, &["push", "-q", "origin", "feature/task-008-ocho"]);
-    let (c, out, err) = tc2(&f, &a, &["liberar", "TASK-008"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["liberar", "TASK-008"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(!ocho.exists());
     assert_eq!(linea(&a), "tc2 · sin tarea en curso");
@@ -205,20 +206,20 @@ fn m4_reasignar_borra_el_progreso() {
     let f = Fixture::nueva("progreso-reasignar");
     let (_bare, a) = f.preparar(&Preparar::default());
     f.poner(&a, &seis());
-    let (c, out, err) = tc2(
-        &f,
+    let (c, out, err) = comun::correr(
         &a,
+        f.entorno_ssh(),
         &["new", "Siete", "--objetivo", "o", "--criterio", "uno"],
     );
     assert_eq!(c, Some(0), "{out} {err}");
-    let (c, out, err) = tc2(&f, &a, &["start", "TASK-007"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-007"]);
     assert_eq!(c, Some(0), "{out} {err}");
     let actual = carpeta(&a).join("TASK-007.json");
     assert!(actual.is_file());
     assert!(linea(&a).starts_with("TASK-007 · "));
     // Con la rama publicada (si no, `reasignar` se niega).
     f.git_ssh(&a, &["push", "-q", "origin", "feature/task-007-siete"]);
-    let (c, out, err) = tc2(&f, &a, &["reasignar", "TASK-007", "beto"]);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["reasignar", "TASK-007", "beto"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(out.starts_with("reasignar ok id=TASK-007 "), "{out}");
     assert!(!out.contains("progreso="), "{out}");
@@ -437,15 +438,8 @@ fn r1_01_status_seguir_termina_al_cerrarse_stdout_con_la_linea_fija() {
     assert_eq!(primera, "tc2 · sin tarea en curso\n");
     let t0 = std::time::Instant::now();
     let limite = std::time::Duration::from_secs(10);
-    let estado = loop {
-        if let Some(e) = hijo.0.try_wait().unwrap() {
-            break Some(e);
-        }
-        if t0.elapsed() > limite {
-            break None;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(100));
-    };
+    let estado = tc2::proceso::esperar_con_plazo(&mut hijo.0, limite)
+        .expect("esperar a tc2 status --seguir");
     let estado = estado.unwrap_or_else(|| {
         panic!("tc2 status --seguir sigue vivo {limite:?} despues de cerrarse stdout")
     });
@@ -485,7 +479,7 @@ fn r1_03_estado_stdin_con_stdout_cerrado_sale_con_0_y_calla() {
 fn status_seguir_con_json_es_uso() {
     let f = Fixture::nueva("progreso-seguir-json");
     let (_bare, clon) = f.remoto_y_clon();
-    let (c, out, err) = tc2(&f, &clon, &["status", "--seguir", "--json"]);
+    let (c, out, err) = comun::correr(&clon, f.entorno_ssh(), &["status", "--seguir", "--json"]);
     assert_eq!(c, Some(2), "{out} {err}");
     assert!(out.contains("\"motivo\":\"seguir-con-json\""), "{out}");
     assert!(err.contains("status --seguir"), "{err}");
@@ -524,17 +518,12 @@ fn c11_init_propone_la_status_line_sin_tocar_settings() {
         if json {
             args.push("--json");
         }
-        let o = comun::orden_tc2()
-            .current_dir(&repo)
-            .args(&args)
-            .envs(f.entorno())
-            .env("HOME", &home)
-            .env("USERPROFILE", &home)
-            .env("CLAUDE_CONFIG_DIR", &claude)
-            .output()
-            .unwrap();
-        let out = texto(&o.stdout);
-        assert_eq!(o.status.code(), Some(0), "{out} {}", texto(&o.stderr));
+        let mut e = f.entorno();
+        e.push(("HOME".into(), home.clone().into()));
+        e.push(("USERPROFILE".into(), home.clone().into()));
+        e.push(("CLAUDE_CONFIG_DIR".into(), claude.clone().into()));
+        let (c, out, err) = comun::correr(&repo, e, &args);
+        assert_eq!(c, Some(0), "{out} {err}");
         let linea = out
             .lines()
             .find(|l| l.contains("status-line"))

@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 
 use comun::http_mock::{Mock, Simulada, serie};
 use comun::plataforma::{Doble, Parcial};
+use comun::tareas::tarea_con;
 use comun::{Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado;
@@ -23,48 +24,34 @@ use tc2::tarea::{Asignado, Cuerpo, Tarea};
 const SHA: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const PERSONAS: &str = "personas:\n  - {id: 7, login: \"ana\", correos: [\"ana@x.com\"]}\n";
 
-/// (codigo, stdout, stderr) de `tc2 <args>` en `dir`, sin tokens.
+/// (codigo, stdout, stderr) de `tc2 <args>` en `dir` con el idioma `idioma`
+/// y los pares `env`, sin tokens.
 fn tc2(
     f: &Fixture,
     dir: &Path,
     idioma: &str,
     args: &[&str],
     env: &[(&str, &str)],
-) -> (i32, String, String) {
-    let o = comun::orden_tc2()
-        .current_dir(dir)
-        .args(args)
-        .envs(f.entorno())
-        .env("TC2_IDIOMA", idioma)
-        .envs(env.iter().copied())
-        .output()
-        .expect("lanzar tc2");
-    (
-        o.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&o.stdout).into_owned(),
-        String::from_utf8_lossy(&o.stderr).into_owned(),
-    )
+) -> (Option<i32>, String, String) {
+    let e = comun::con_pares(f.entorno(), &[(tc2::i18n::VARIABLE, idioma)]);
+    comun::correr(dir, comun::con_pares(e, env), args)
 }
 
+/// [`tarea_con`] en el sprint 1 con su rama y, si se da, asignada a `quien`.
 fn tarea(id: &str, estado: &str, rama: Option<&str>, quien: Option<&str>) -> String {
-    let mut t = Tarea::nueva(id, &format!("Titulo de {id}"), "2026-01-01");
-    t.sprint = 1;
-    t.estado = estado.to_owned();
-    t.rama = rama.map(str::to_owned);
-    if let Some(l) = quien {
-        t.asignado_a = Asignado::persona(7, l);
-    }
-    t.escribir(&Cuerpo::leer(""))
+    tarea_con(id, 1, estado, &[], |t| {
+        t.rama = rama.map(str::to_owned);
+        if let Some(l) = quien {
+            t.asignado_a = Asignado::persona(7, l);
+        }
+    })
 }
 
 /// Remoto con personas en `develop` y la rama de estado publicada desde un
 /// repo aparte; devuelve (bare, clon, commit de la rama de estado).
 fn con_estado(f: &Fixture) -> (PathBuf, PathBuf, String) {
     let (bare, clon) = f.remoto_y_clon();
-    escribir(&clon, ".taskcode/personas.yml", PERSONAS);
-    f.crudo(&clon, &["add", ".taskcode/personas.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "personas"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &[(".taskcode/personas.yml", PERSONAS)], "personas");
     let ficheros = [
         ("TASK-001", tarea("TASK-001", "terminada", None, None)),
         (
@@ -130,21 +117,10 @@ fn prs() -> Vec<PrAbierto> {
 /// `s` con cada hora UTC `AAAA-MM-DDTHH:MM:SSZ` cambiada por `HORA`: la de
 /// la ultima sincronizacion (F3-5b) es de cada clon.
 fn sin_hora(s: &str) -> String {
-    let b = s.as_bytes();
-    let es_hora = |v: &[u8]| {
-        v.len() == 20
-            && v.iter().enumerate().all(|(i, c)| match i {
-                4 | 7 => *c == b'-',
-                10 => *c == b'T',
-                13 | 16 => *c == b':',
-                19 => *c == b'Z',
-                _ => c.is_ascii_digit(),
-            })
-    };
     let mut o = String::new();
     let mut i = 0;
-    while i < b.len() {
-        if i + 20 <= b.len() && es_hora(&b[i..i + 20]) {
+    while i < s.len() {
+        if s.get(i..i + 20).is_some_and(comun::es_hora) {
             o.push_str("HORA");
             i += 20;
         } else {
@@ -244,7 +220,7 @@ fn dos_clones_dan_lo_mismo() {
     ] {
         let (ca, oa, _) = tc2(&f, &a, "es", &args, &[]);
         let (cb, ob, _) = tc2(&f, &b, "en", &args, &[]);
-        assert_eq!((ca, cb), (0, 0), "{args:?}: {oa}");
+        assert_eq!((ca, cb), (Some(0), Some(0)), "{args:?}: {oa}");
         assert_eq!(sin_hora(&oa), sin_hora(&ob), "{args:?}");
         assert!(
             oa.contains(&format!("\"commit\":\"{}\"", &commit[..12])),
@@ -253,7 +229,7 @@ fn dos_clones_dan_lo_mismo() {
     }
     for args in [vec!["next", "--json"], vec!["roadmap", "--json"]] {
         let (c, o, _) = tc2(&f, &a, "es", &args, &[]);
-        assert_eq!(c, 0, "{args:?}: {o}");
+        assert_eq!(c, Some(0), "{args:?}: {o}");
         assert!(
             o.contains(&format!("\"commit\":\"{}\"", &commit[..12])),
             "{o}"
@@ -261,17 +237,13 @@ fn dos_clones_dan_lo_mismo() {
     }
 }
 
-/// Lo que no puede cambiar: status (con ignorados) del clon y de `tareas/`,
-/// refs, arbol de `develop` y `.git/taskcodetwo/` (rutas y contenido) salvo
-/// la marca de sincronizacion, que F3-5b renueva en cada lectura con red (y
-/// la comprueba `tests/frescura.rs`).
+/// Lo que no puede cambiar: worktrees y status (con ignorados) de cada uno
+/// (el clon y `tareas/`), refs, arbol de `develop` y `.git/taskcodetwo/`
+/// (rutas y contenido) salvo la marca de sincronizacion, que F3-5b renueva
+/// en cada lectura con red (y la comprueba `tests/frescura.rs`).
 fn foto(f: &Fixture, clon: &Path) -> String {
-    let mut s = f.crudo(clon, &["status", "--porcelain", "--ignored"]);
-    s += &f.crudo(
-        &clon.join("tareas"),
-        &["status", "--porcelain", "--ignored"],
-    );
-    s += &f.crudo(clon, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    let mut s = f.worktrees_con(clon, &[&["status", "--porcelain", "--ignored"]]);
+    s += &f.refs(clon, &[]);
     s += &f.crudo(clon, &["rev-parse", "develop^{tree}"]);
     s += &format!(
         "{:?}
@@ -305,14 +277,14 @@ fn board_y_status_no_escriben_nada() {
         vec!["board", "--json", "--sin-plataforma"],
     ] {
         let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
-        assert_eq!(c, 0, "{args:?}: {out} {err}");
+        assert_eq!(c, Some(0), "{args:?}: {out} {err}");
         assert_eq!(foto(&f, &clon), antes, "{args:?} cambio algo");
     }
     let (c, out, err) = tc2(&f, &clon, "es", &["board", "--escribir"], &[]);
     assert_eq!(
         (c, out.as_str(), err.as_str()),
         (
-            2,
+            Some(2),
             "board uso motivo=argumentos\n",
             "uso: board [--sin-plataforma] [--json]\n"
         )
@@ -320,7 +292,7 @@ fn board_y_status_no_escriben_nada() {
     let (c, out, _) = tc2(&f, &clon, "en", &["status", "x"], &[]);
     assert_eq!(
         (c, out.as_str()),
-        (2, "status uso motivo=argumentos-de-mas\n")
+        (Some(2), "status uso motivo=argumentos-de-mas\n")
     );
     assert_eq!(foto(&f, &clon), antes);
     assert!(!clon.join("docs").join("BOARD.md").exists());
@@ -332,7 +304,10 @@ fn board_y_status_no_escriben_nada() {
         let (c, out, _) = tc2(&otra, &sin, "es", &[orden], &[]);
         assert_eq!(
             (c, out),
-            (3, format!("{orden} rechazada motivo=sin-rama-de-estado\n"))
+            (
+                Some(3),
+                format!("{orden} rechazada motivo=sin-rama-de-estado\n")
+            )
         );
     }
 }
@@ -438,14 +413,9 @@ fn board_con_la_plataforma_de_produccion() {
         ),
     );
     let config = |api: &str| {
-        escribir(
-            &clon,
-            ".taskcode/config.yml",
-            &format!("---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"{api}\"\n"),
-        );
-        f.crudo(&clon, &["add", ".taskcode/config.yml"]);
-        f.crudo(&clon, &["commit", "-q", "-m", "config"]);
-        f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+        let texto =
+            format!("---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"{api}\"\n");
+        f.subir_a_develop(&clon, &[(".taskcode/config.yml", &texto)], "config");
         f.crudo(&clon, &["fetch", "-q", "origin"]);
     };
     config(&m.base());
@@ -483,7 +453,7 @@ fn board_con_la_plataforma_de_produccion() {
     let t0 = std::time::Instant::now();
     let (c, out, err) = tc2(&f, &clon, "es", &["board", "--json"], &token);
     let tardo = t0.elapsed();
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     let v: serde_json::Value = serde_json::from_str(&out).unwrap();
     let k = &v["claves"];
     assert_eq!(
@@ -507,7 +477,7 @@ fn board_con_la_plataforma_de_produccion() {
     );
     // Texto: la columna de PR y los avisos en stderr con codigo 0.
     let (c, out, err) = tc2(&f, &clon, "es", &["board"], &token);
-    assert_eq!(c, 0);
+    assert_eq!(c, Some(0));
     assert!(
         out.contains("  TASK-004  Titulo de TASK-004  —     #15 (borrador)\n"),
         "{out}"
@@ -515,9 +485,9 @@ fn board_con_la_plataforma_de_produccion() {
     assert_eq!(err, "aviso: en revision sin PR abierto listo: TASK-004\n");
     // `status` no llama; sin token, `sin-credenciales` sin llamar.
     let (c, _, _) = tc2(&f, &clon, "es", &["status"], &token);
-    assert_eq!(c, 0);
+    assert_eq!(c, Some(0));
     let (c, out, err) = tc2(&f, &clon, "en", &["board", "--json"], &con_ssh);
-    assert_eq!(c, 0);
+    assert_eq!(c, Some(0));
     assert!(out.contains("\"plataforma\":\"sin-credenciales\""), "{out}");
     assert!(
         err.starts_with("warning: pull requests were not read"),
@@ -538,7 +508,7 @@ fn board_con_la_plataforma_de_produccion() {
         ],
     );
     let (c, out, err) = tc2(&f, &clon, "es", &["board", "--json"], &token);
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     assert!(out.contains("\"plataforma\":\"sin-red\""), "{out}");
     assert!(
         out.contains("\"en-revision\":[\"TASK-003\",\"TASK-004\"]"),
@@ -560,10 +530,7 @@ fn board_con_la_plataforma_de_produccion() {
 fn c9_c10_inactivas_y_ya_no_tuyas() {
     let f = Fixture::nueva("tablero-f3-10");
     let (bare, clon) = f.remoto_y_clon();
-    escribir(&clon, ".taskcode/personas.yml", PERSONAS);
-    f.crudo(&clon, &["add", ".taskcode/personas.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "personas"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &[(".taskcode/personas.yml", PERSONAS)], "personas");
     let vieja = "## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2020-01-01T00:00:00Z | start | manual | persona | 0.1 |\n";
     let md = |id: &str, estado: &str, rama: &str, quien: Option<Asignado>| {
         let mut t = Tarea::nueva(id, &format!("Titulo de {id}"), "2026-01-01");
@@ -605,14 +572,14 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
     );
     f.crudo(&clon, &["fetch", "-q", "origin"]);
     let (c, out, err) = tc2(&f, &clon, "es", &["status", "--json"], &[]);
-    assert_eq!((c, err.as_str()), (0, ""), "{out}");
+    assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
     let v: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(v["claves"]["inactivas"], "1", "{out}");
     assert!(v["claves"].get("ya-no-tuyas").is_none(), "{out}");
     let (_, texto, _) = tc2(&f, &clon, "es", &["status"], &[]);
     assert!(texto.trim_end().ends_with(" · sin actividad 1"), "{texto}");
     let (c, texto, _) = tc2(&f, &clon, "es", &["board", "--sin-plataforma"], &[]);
-    assert_eq!(c, 0);
+    assert_eq!(c, Some(0));
     let fila = |id: &str| {
         texto
             .lines()
@@ -638,14 +605,18 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
         ],
     );
     let (c, out, err) = tc2(&f, &clon, "es", &["status", "--json"], &[]);
-    assert_eq!((c, err.as_str()), (0, ""), "sin cache no se avisa: {out}");
+    assert_eq!(
+        (c, err.as_str()),
+        (Some(0), ""),
+        "sin cache no se avisa: {out}"
+    );
     comun::remoto::identificar(&clon, 7, "ana");
     for args in [
         vec!["status", "--json"],
         vec!["board", "--json", "--sin-plataforma"],
     ] {
         let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
-        assert_eq!(c, 0, "{args:?}: {out}");
+        assert_eq!(c, Some(0), "{args:?}: {out}");
         let v: serde_json::Value = serde_json::from_str(&out).unwrap();
         assert_eq!(
             v["claves"]["ya-no-tuyas"],

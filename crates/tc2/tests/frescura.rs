@@ -13,7 +13,7 @@ mod comun;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use comun::{Fixture, escribir, ops::sin_catalogo, remoto::ORIGIN, texto, valor};
+use comun::{Fixture, es_hora, escribir, ops::sin_catalogo, remoto::ORIGIN, valor};
 use tc2::contrato::Resultado;
 use tc2::estado::{self, Cambio, Contexto, Estado, Fallo, Operacion};
 use tc2::i18n::Idioma;
@@ -33,19 +33,9 @@ fn correr(
     mut entorno: Vec<(OsString, OsString)>,
     idioma: &str,
     args: &[&str],
-) -> (i32, String, String) {
+) -> (Option<i32>, String, String) {
     entorno.push((tc2::i18n::VARIABLE.into(), idioma.into()));
-    let o = comun::lanzar(dir, entorno, args);
-    (
-        o.status.code().unwrap_or(-1),
-        texto(&o.stdout),
-        texto(&o.stderr),
-    )
-}
-
-/// `tc2 <args>` con el remoto de la fixture (ruta local o ssh servido).
-fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (i32, String, String) {
-    correr(dir, f.entorno_ssh(), "es", args)
+    comun::correr(dir, entorno, args)
 }
 
 /// Las claves del JSON de una orden.
@@ -54,23 +44,10 @@ fn claves(json: &str) -> serde_json::Value {
     v["claves"].clone()
 }
 
-/// Si `h` es una hora `AAAA-MM-DDTHH:MM:SSZ`.
-fn es_hora(h: &str) -> bool {
-    let b = h.as_bytes();
-    b.len() == 20
-        && b.iter().enumerate().all(|(i, c)| match i {
-            4 | 7 => *c == b'-',
-            10 => *c == b'T',
-            13 | 16 => *c == b':',
-            19 => *c == b'Z',
-            _ => c.is_ascii_digit(),
-        })
-}
-
 /// `tc2 new <titulo>` con exito; devuelve su linea.
 fn nueva(f: &Fixture, dir: &Path, titulo: &str) -> String {
-    let (c, out, err) = tc2(f, dir, &["new", titulo]);
-    assert_eq!(c, 0, "{out} {err}");
+    let (c, out, err) = comun::correr(dir, f.entorno_ssh(), &["new", titulo]);
+    assert_eq!(c, Some(0), "{out} {err}");
     out
 }
 
@@ -107,8 +84,8 @@ fn c1_b_ve_lo_que_publica_a_sin_fetch_previo() {
         vec!["board", "--sin-plataforma", "--json"],
         vec!["roadmap", "--json"],
     ] {
-        let (c, out, err) = tc2(&f, &b, &args);
-        assert_eq!((c, err.as_str()), (0, ""), "{args:?}: {out}");
+        let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &args);
+        assert_eq!((c, err.as_str()), (Some(0), ""), "{args:?}: {out}");
         let k = claves(&out);
         assert_eq!(k["commit"], commit.as_str(), "{args:?}: {out}");
         assert_eq!(k["remoto"], "consultado", "{args:?}: {out}");
@@ -128,8 +105,8 @@ fn c2_sin_red_la_ultima_foto_con_su_hora() {
     // la que escribe este `status` (H3 de la revision 1).
     let marca = estado::Marca::en(&a.join(".git"));
     std::fs::remove_file(marca.ruta()).unwrap();
-    let (c, out, err) = tc2(&f, &a, &["status", "--json"]);
-    assert_eq!((c, err.as_str()), (0, ""), "{out}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["status", "--json"]);
+    assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
     let k = claves(&out);
     let hora = k["sincronizado"].as_str().unwrap().to_owned();
     assert!(es_hora(&hora), "la lectura no recreo la marca: {out}");
@@ -145,7 +122,7 @@ fn c2_sin_red_la_ultima_foto_con_su_hora() {
             &["status"]
         };
         let (c, out, err) = correr(&a, f.entorno_sin_red(), "es", args);
-        assert_eq!(c, 0, "{out} {err}");
+        assert_eq!(c, Some(0), "{out} {err}");
         if json {
             let k = claves(&out);
             assert_eq!(k["remoto"], "sin-red", "{out}");
@@ -173,7 +150,7 @@ fn c2_sin_red_la_ultima_foto_con_su_hora() {
     // Un clon que nunca sincronizo con `tc2`.
     let nuevo = f.clon_github(&bare, "nuevo");
     let (c, out, err) = correr(&nuevo, f.entorno_sin_red(), "es", &["status", "--json"]);
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     let k = claves(&out);
     assert_eq!(
         (k["remoto"].as_str(), k["sincronizado"].as_str()),
@@ -195,7 +172,7 @@ fn c3_la_hora_en_texto_y_en_json() {
     let (_bare, a) = con_tarea(&f);
     let marca = estado::Marca::en(&a.join(".git"));
     std::fs::remove_file(marca.ruta()).unwrap();
-    let (_, out, _) = tc2(&f, &a, &["status", "--json"]);
+    let (_, out, _) = comun::correr(&a, f.entorno_ssh(), &["status", "--json"]);
     let hora = claves(&out)["sincronizado"].as_str().unwrap().to_owned();
     assert!(es_hora(&hora), "la lectura no recreo la marca: {out}");
     for orden in ["status", "next", "board", "roadmap"] {
@@ -205,8 +182,8 @@ fn c3_la_hora_en_texto_y_en_json() {
         if orden == "board" {
             args.push("--sin-plataforma");
         }
-        let (c, out, err) = tc2(&f, &a, &args);
-        assert_eq!((c, err.as_str()), (0, ""), "{orden}: {out}");
+        let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &args);
+        assert_eq!((c, err.as_str()), (Some(0), ""), "{orden}: {out}");
         let k = claves(&out);
         assert_eq!(k["remoto"], "consultado", "{orden}: {out}");
         assert!(
@@ -215,28 +192,28 @@ fn c3_la_hora_en_texto_y_en_json() {
         );
         assert!(marca.leer().is_some(), "{orden} no recreo la marca");
     }
-    let (c, out, err) = tc2(&f, &a, &["status"]);
-    assert_eq!((c, err.as_str()), (0, ""));
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["status"]);
+    assert_eq!((c, err.as_str()), (Some(0), ""));
     let linea = out.trim_end();
     let h = linea.rsplit(" · sincronizado ").next().unwrap();
     assert!(es_hora(h) && h >= hora.as_str(), "{out}");
-    let (c, out, _) = tc2(&f, &a, &["board", "--sin-plataforma"]);
-    assert_eq!(c, 0);
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["board", "--sin-plataforma"]);
+    assert_eq!(c, Some(0));
     let cabecera = out.lines().next().unwrap();
     assert!(
         cabecera.starts_with("Tablero · commit ") && cabecera.contains(" · sincronizado "),
         "{cabecera}"
     );
     assert!(es_hora(cabecera.rsplit(' ').next().unwrap()), "{cabecera}");
-    let (c, out, _) = tc2(&f, &a, &["next"]);
-    assert_eq!(c, 0);
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["next"]);
+    assert_eq!(c, Some(0));
     assert!(
         valor(&out, "remoto") == Some("consultado")
             && valor(&out, "sincronizado").is_some_and(es_hora),
         "{out}"
     );
-    let (c, out, err) = tc2(&f, &a, &["roadmap"]);
-    assert_eq!(c, 0);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["roadmap"]);
+    assert_eq!(c, Some(0));
     assert!(!out.contains("sincronizado"), "la hora entro en el ROADMAP");
     assert_eq!(err.lines().count(), 1, "{err}");
     assert!(
@@ -249,23 +226,20 @@ fn c3_la_hora_en_texto_y_en_json() {
 }
 
 /// Lo que puede cambiar una lectura: todo menos la ref remota de la rama de
-/// estado y la marca. Refs del clon y del bare, status del principal y de
-/// `tareas/`, `.git/taskcodetwo/` sin la marca y commits del bare.
+/// estado y la marca. Refs del clon y del bare, worktrees y status de cada
+/// uno (el principal y `tareas/`), `.git/taskcodetwo/` sin la marca y
+/// commits del bare.
 fn foto(f: &Fixture, bare: &Path, clon: &Path) -> String {
     let remota = format!("refs/remotes/origin/{RAMA} ");
     let mut s: String = f
-        .crudo(clon, &["for-each-ref", "--format=%(refname) %(objectname)"])
+        .refs(clon, &[])
         .lines()
         .filter(|l| !l.starts_with(&remota))
         .map(|l| format!("{l}\n"))
         .collect();
-    s += &f.crudo(bare, &["for-each-ref", "--format=%(refname) %(objectname)"]);
+    s += &f.refs(bare, &[]);
     s += &f.crudo(bare, &["rev-list", "--all", "--count"]);
-    s += &f.crudo(clon, &["status", "--porcelain", "--ignored"]);
-    s += &f.crudo(
-        &clon.join("tareas"),
-        &["status", "--porcelain", "--ignored"],
-    );
+    s += &f.worktrees_con(clon, &[&["status", "--porcelain", "--ignored"]]);
     s += &format!(
         "{:?}
 ",
@@ -354,7 +328,7 @@ fn c5_tras_new_la_hora_es_la_de_ese_new() {
     let antes = estado::sincronizado_texto(Some(tc2::identidad::ahora()));
     nueva(&f, &a, "Segunda");
     let (c, out, err) = correr(&a, f.entorno_sin_red(), "es", &["status", "--json"]);
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     let k = claves(&out);
     assert_eq!(k["remoto"], "sin-red", "{out}");
     let h = k["sincronizado"].as_str().unwrap();
@@ -394,7 +368,7 @@ fn c6_denegado_y_sin_remoto() {
             "es",
             &[orden, "--json"],
         );
-        assert_eq!(c, 0, "{orden}: {out} {err}");
+        assert_eq!(c, Some(0), "{orden}: {out} {err}");
         assert_eq!(claves(&out)["remoto"], "denegado", "{orden}: {out}");
         assert!(
             err.starts_with("aviso: origin no deja leer la rama de estado (credenciales)"),
@@ -407,12 +381,12 @@ fn c6_denegado_y_sin_remoto() {
         "es",
         &["board", "--sin-plataforma", "--json"],
     );
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     assert_eq!(claves(&out)["remoto"], "denegado", "{out}");
     // Sin remoto: la rama local es el estado.
     let solo = f.repo_sin_remoto("solo");
     let (c, out, err) = correr(&solo, f.entorno(), "es", &["new", "Sola"]);
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     let g = f.git();
     let conectar = sin_plataforma;
     let e = Entorno {
@@ -448,8 +422,8 @@ fn c6_denegado_y_sin_remoto() {
 fn c7_pendientes_y_avisos_de_tareas() {
     let f = Fixture::nueva("frescura-c7");
     let (bare, a) = con_tarea(&f);
-    let (c, out, _) = tc2(&f, &a, &["status", "--json"]);
-    assert_eq!(c, 0);
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["status", "--json"]);
+    assert_eq!(c, Some(0));
     assert_eq!(claves(&out)["pendientes"], "0", "{out}");
     assert!(claves(&out).get("tareas").is_none(), "{out}");
     // Una operacion sin red queda pendiente.
@@ -458,21 +432,21 @@ fn c7_pendientes_y_avisos_de_tareas() {
     assert_eq!(i.resultado, Resultado::Sinred, "{}", i.linea());
     assert_eq!(i.valor("pendiente"), Some("si"));
     let (c, out, err) = correr(&a, f.entorno_sin_red(), "es", &["status", "--json"]);
-    assert_eq!(c, 0, "{out} {err}");
+    assert_eq!(c, Some(0), "{out} {err}");
     assert_eq!(claves(&out)["pendientes"], "1", "{out}");
     let refs = f.crudo(&a, &["for-each-ref", "refs/taskcodetwo/pendientes/"]);
     assert_eq!(refs.lines().count(), 1, "{refs}");
     // En texto tambien, al final, solo con alguna (M2 de la revision 1; con
     // cero no sale, lo comprueba C2). `status` solo lee: no la publica.
     let (c, out, _) = correr(&a, f.entorno_sin_red(), "es", &["status"]);
-    assert_eq!(c, 0, "{out}");
+    assert_eq!(c, Some(0), "{out}");
     let linea = out.trim_end();
     assert!(
         linea.ends_with(" · pendientes 1") && linea.contains(" · sincronizado "),
         "{out}"
     );
-    let (c, out, _) = tc2(&f, &a, &["status"]);
-    assert_eq!(c, 0, "{out}");
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["status"]);
+    assert_eq!(c, Some(0), "{out}");
     assert!(
         out.trim_end().ends_with(" · pendientes 1"),
         "con red: {out}"
@@ -483,25 +457,25 @@ fn c7_pendientes_y_avisos_de_tareas() {
     let gb = f.git_remoto();
     assert!(estado::montar(&gb, &b).resultado.es_exito());
     escribir(&b.join("tareas"), "TASK-001/notas.txt", "mio\n");
-    let (c, _, _) = tc2(&f, &a, &["new", "Segunda"]);
-    assert_eq!(c, 0);
-    let (c, out, err) = tc2(&f, &b, &["status", "--json"]);
-    assert_eq!(c, 0, "{out} {err}");
+    let (c, _, _) = comun::correr(&a, f.entorno_ssh(), &["new", "Segunda"]);
+    assert_eq!(c, Some(0));
+    let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["status", "--json"]);
+    assert_eq!(c, Some(0), "{out} {err}");
     assert_eq!(claves(&out)["tareas"], "con-cambios", "{out}");
     assert!(
         err.starts_with("aviso: tareas/ tiene cambios sin publicar"),
         "{err}"
     );
-    let (c, out, err) = tc2(&f, &b, &["status"]);
-    assert_eq!(c, 0, "{out}");
+    let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["status"]);
+    assert_eq!(c, Some(0), "{out}");
     assert!(err.starts_with("aviso: tareas/"), "{err}");
 
     // diverge: la rama local tiene un commit que no esta en lo publicado.
     let tareas = b.join("tareas");
     f.crudo(&tareas, &["add", "TASK-001/notas.txt"]);
     f.crudo(&tareas, &["commit", "-q", "-m", "a mano"]);
-    let (c, out, err) = tc2(&f, &b, &["status", "--json"]);
-    assert_eq!(c, 0, "{out} {err}");
+    let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["status", "--json"]);
+    assert_eq!(c, Some(0), "{out} {err}");
     assert_eq!(claves(&out)["tareas"], "diverge", "{out}");
     assert!(
         err.starts_with("aviso: la rama local taskcodetwo/tareas tiene commits"),
@@ -565,27 +539,31 @@ fn c9_el_stdout_de_roadmap_es_lo_que_publicaria_escribir() {
     );
     f.crudo(&dir, &["commit", "-q", "-am", "roadmap viejo"]);
     f.crudo(&dir, &["push", "-q", "origin", RAMA]);
-    let (c, impreso, err) = tc2(&f, &a, &["roadmap"]);
-    assert_eq!(c, 0, "{impreso} {err}");
+    let (c, impreso, err) = comun::correr(&a, f.entorno_ssh(), &["roadmap"]);
+    assert_eq!(c, Some(0), "{impreso} {err}");
     assert!(!impreso.contains("sincronizado"), "{impreso}");
-    let (c, out, _) = tc2(&f, &a, &["roadmap", "--comparar"]);
-    assert_eq!((c, valor(&out, "motivo")), (3, Some("desfasado")), "{out}");
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["roadmap", "--comparar"]);
+    assert_eq!(
+        (c, valor(&out, "motivo")),
+        (Some(3), Some("desfasado")),
+        "{out}"
+    );
     // `--comparar` tambien dice la frescura (M1 de la revision 1).
     assert_eq!(valor(&out, "remoto"), Some("consultado"), "{out}");
     assert!(valor(&out, "sincronizado").is_some_and(es_hora), "{out}");
     let (c, out, err) = correr(&a, f.entorno_sin_red(), "es", &["roadmap", "--comparar"]);
-    assert_eq!(c, 3, "{out} {err}");
+    assert_eq!(c, Some(3), "{out} {err}");
     assert_eq!(valor(&out, "remoto"), Some("sin-red"), "{out}");
     assert!(valor(&out, "sincronizado").is_some_and(es_hora), "{out}");
     // El JSON lleva el mismo texto.
-    let (_, json, _) = tc2(&f, &a, &["roadmap", "--json"]);
+    let (_, json, _) = comun::correr(&a, f.entorno_ssh(), &["roadmap", "--json"]);
     assert_eq!(claves(&json)["texto"], impreso.as_str());
-    let (c, out, err) = tc2(&f, &a, &["roadmap", "--escribir"]);
-    assert_eq!(c, 0, "{out} {err}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["roadmap", "--escribir"]);
+    assert_eq!(c, Some(0), "{out} {err}");
     let publicado = f.crudo(&bare, &["show", &format!("{RAMA}:ROADMAP.md")]);
     assert_eq!(publicado, impreso);
-    let (c, out, _) = tc2(&f, &a, &["roadmap", "--comparar"]);
-    assert_eq!(c, 0, "{out}");
+    let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["roadmap", "--comparar"]);
+    assert_eq!(c, Some(0), "{out}");
 }
 
 /// Refs de pendientes del clon.
@@ -601,7 +579,7 @@ fn pendientes(f: &Fixture, clon: &Path) -> String {
 fn c10_rama_reescrita_en_origin_no_es_sin_red() {
     let f = Fixture::nueva("frescura-c10");
     let (bare, a) = con_tarea(&f);
-    let commit = claves(&tc2(&f, &a, &["status", "--json"]).1)["commit"]
+    let commit = claves(&comun::correr(&a, f.entorno_ssh(), &["status", "--json"]).1)["commit"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -622,8 +600,8 @@ fn c10_rama_reescrita_en_origin_no_es_sin_red() {
         &bare,
         &["update-ref", &format!("refs/heads/{RAMA}"), &huerfano],
     );
-    let (c, out, err) = tc2(&f, &a, &["status", "--json"]);
-    assert_eq!(c, 0, "{out} {err}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["status", "--json"]);
+    assert_eq!(c, Some(0), "{out} {err}");
     let k = claves(&out);
     assert_eq!(k["remoto"], "rechazado", "{out}");
     assert_eq!(k["commit"], commit.as_str(), "lo ultimo traido: {out}");
@@ -636,8 +614,8 @@ fn c10_rama_reescrita_en_origin_no_es_sin_red() {
         en.starts_with("warning: origin has the state branch rewritten"),
         "{en}"
     );
-    let (c, out, err) = tc2(&f, &a, &["new", "Tras reescribir"]);
-    assert_eq!(c, 1, "{out} {err}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["new", "Tras reescribir"]);
+    assert_eq!(c, Some(1), "{out} {err}");
     assert!(
         format!("{out}{err}").contains("motivo=rama-reescrita"),
         "{out} {err}"
@@ -657,8 +635,8 @@ fn c10_rama_reescrita_en_origin_no_es_sin_red() {
 fn c11_ref_remota_bloqueada_no_es_sin_red() {
     let f = Fixture::nueva("frescura-c11");
     let (bare, a) = con_tarea(&f);
-    let (c, _, _) = tc2(&f, &a, &["status"]);
-    assert_eq!(c, 0);
+    let (c, _, _) = comun::correr(&a, f.entorno_ssh(), &["status"]);
+    assert_eq!(c, Some(0));
     // Algo nuevo en `origin`, para que el `fetch` tenga que mover la ref.
     let b = f.clon_github(&bare, "b");
     nueva(&f, &b, "Segunda");
@@ -670,8 +648,8 @@ fn c11_ref_remota_bloqueada_no_es_sin_red() {
         .join(format!("{RAMA}.lock"));
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "").unwrap();
-    let (c, out, err) = tc2(&f, &a, &["status", "--json"]);
-    assert_eq!(c, 0, "{out} {err}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["status", "--json"]);
+    assert_eq!(c, Some(0), "{out} {err}");
     let k = claves(&out);
     assert_eq!(k["remoto"], "error-local", "{out}");
     assert!(!out.contains("TASK-002"), "no se trajo: {out}");
@@ -681,16 +659,16 @@ fn c11_ref_remota_bloqueada_no_es_sin_red() {
             && err.contains("cannot lock ref"),
         "{err}"
     );
-    let (c, out, err) = tc2(&f, &a, &["new", "Con el lock"]);
-    assert_eq!(c, 1, "{out} {err}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["new", "Con el lock"]);
+    assert_eq!(c, Some(1), "{out} {err}");
     assert!(
         format!("{out}{err}").contains("motivo=error-local"),
         "{out} {err}"
     );
     assert_eq!(pendientes(&f, &a), "", "no queda pendiente");
     std::fs::remove_file(&lock).unwrap();
-    let (c, out, err) = tc2(&f, &a, &["status", "--json"]);
-    assert_eq!((c, err.as_str()), (0, ""), "{out}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["status", "--json"]);
+    assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
     assert_eq!(claves(&out)["remoto"], "consultado", "{out}");
     assert!(out.contains("TASK-002"), "{out}");
 }

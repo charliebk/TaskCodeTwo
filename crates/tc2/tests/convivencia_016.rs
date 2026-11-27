@@ -55,7 +55,9 @@ const ARBOL_016: [(&str, &str); 4] = [
 fn huella_016(f: &Fixture, bare: &Path, clon: &Path) -> BTreeMap<String, String> {
     let mut h = BTreeMap::new();
     for raiz in [clon.join(".git").join("taskcode"), clon.join(".taskcode")] {
-        recorrer(&raiz, &raiz, &mut h);
+        for (rel, v) in comun::instantanea(&raiz, &[]) {
+            h.insert(format!("{}:{rel}", raiz.display()), v);
+        }
     }
     for (dir, refs) in [
         (
@@ -64,33 +66,14 @@ fn huella_016(f: &Fixture, bare: &Path, clon: &Path) -> BTreeMap<String, String>
         ),
         (bare, "refs/heads/develop refs/heads/main refs/taskcode/"),
     ] {
-        let mut args = vec!["for-each-ref", "--format=%(refname) %(objectname)"];
-        args.extend(refs.split(' '));
-        h.insert(format!("refs@{}", dir.display()), f.crudo(dir, &args));
+        let patrones: Vec<&str> = refs.split(' ').collect();
+        h.insert(format!("refs@{}", dir.display()), f.refs(dir, &patrones));
     }
     h.insert(
         "arbol-develop".to_owned(),
         f.crudo(bare, &["ls-tree", "-r", "develop"]),
     );
     h
-}
-
-fn recorrer(base: &Path, dir: &Path, h: &mut BTreeMap<String, String>) {
-    let Ok(entradas) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for e in entradas.flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            recorrer(base, &p, h);
-        } else {
-            let rel = p.strip_prefix(base).unwrap().display().to_string();
-            h.insert(
-                format!("{}:{rel}", base.display()),
-                String::from_utf8_lossy(&std::fs::read(&p).unwrap()).into_owned(),
-            );
-        }
-    }
 }
 
 /// Nombres de primer nivel de una carpeta.
@@ -116,12 +99,7 @@ fn refs(f: &Fixture, dir: &Path) -> Vec<String> {
 fn la_huella_de_la_016_queda_intacta_tras_new_y_start() {
     let f = Fixture::nueva("convivencia-016");
     let (bare, clon) = f.remoto_y_clon();
-    for (rel, txt) in ARBOL_016 {
-        escribir(&clon, rel, txt);
-    }
-    f.crudo(&clon, &["add", "."]);
-    f.crudo(&clon, &["commit", "-q", "-m", "chore: tareas de la 0.16"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &ARBOL_016, "chore: tareas de la 0.16");
     f.crudo(&clon, &["fetch", "-q", "origin"]);
     let comun_016 = clon.join(".git").join("taskcode");
     for (rel, txt) in COMUN_016 {
@@ -134,19 +112,8 @@ fn la_huella_de_la_016_queda_intacta_tras_new_y_start() {
     let raiz_antes = nombres(&clon);
 
     // `tc2 new` por el binario, como lo lanza la persona.
-    let o = comun::orden_tc2()
-        .current_dir(&clon)
-        .args(["new", "Convivir con la 0.16"])
-        .envs(f.entorno())
-        .output()
-        .expect("lanzar tc2");
-    let out = String::from_utf8_lossy(&o.stdout);
-    assert_eq!(
-        o.status.code(),
-        Some(0),
-        "{out} {}",
-        String::from_utf8_lossy(&o.stderr)
-    );
+    let o = comun::lanzar(&clon, f.entorno(), &["new", "Convivir con la 0.16"]);
+    assert_eq!(o.status.code(), Some(0), "{}", comun::volcado(&o));
     // El «start» de la 2.0: rama y worktree de tarea.
     let g = f.git();
     let i = git::crear_rama_y_worktree(

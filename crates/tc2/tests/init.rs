@@ -102,16 +102,12 @@ fn de_clase(h: &Hecho, clase: &str) -> Vec<(String, &'static str, Option<String>
 /// Lo que no debe cambiar en una segunda ejecucion: refs, worktrees,
 /// `exclude` y el arbol (hashes) de cada worktree.
 fn huella_repo(f: &Fixture, dir: &Path) -> String {
-    let mut h = f.crudo(dir, &["for-each-ref", "--format=%(refname) %(objectname)"]);
-    let wts = f.crudo(dir, &["worktree", "list", "--porcelain"]);
-    h += &wts;
+    let mut h = f.refs(dir, &[]);
+    h += &f.worktrees_con(
+        dir,
+        &[&["status", "--porcelain", "--ignored"], &["ls-files", "-s"]],
+    );
     h += &std::fs::read_to_string(dir.join(".git").join("info").join("exclude")).unwrap();
-    for l in wts.lines() {
-        if let Some(r) = l.strip_prefix("worktree ") {
-            h += &f.crudo(Path::new(r), &["status", "--porcelain", "--ignored"]);
-            h += &f.crudo(Path::new(r), &["ls-files", "-s"]);
-        }
-    }
     h
 }
 

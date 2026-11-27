@@ -49,14 +49,45 @@ pub fn terminada(
 /// `tarea.md` de `id` («Titulo de {id}») en `sprint` y `estado`, con sus
 /// dependencias; una descartada lleva `motivo` (sin el no se lee).
 pub fn tarea(id: &str, sprint: u32, estado: &str, deps: &[&str]) -> String {
+    tarea_con(id, sprint, estado, deps, |_| {})
+}
+
+/// Como [`tarea`], con lo que ponga `ajustar` (rama, asignado, roles...)
+/// antes de escribirla.
+pub fn tarea_con(
+    id: &str,
+    sprint: u32,
+    estado: &str,
+    deps: &[&str],
+    ajustar: impl FnOnce(&mut Tarea),
+) -> String {
     let mut t = Tarea::nueva(id, &format!("Titulo de {id}"), "2026-01-01");
     t.sprint = sprint;
     t.estado = estado.to_owned();
+    // Una descartada sin `motivo` no se lee.
     if estado == "descartada" {
         t.motivo = Some("ya no hace falta".to_owned());
     }
     t.dependencias = deps.iter().map(|d| (*d).to_owned()).collect();
+    ajustar(&mut t);
     t.escribir(&Cuerpo::leer(""))
+}
+
+/// El bloque `estimacion:` de un `tarea.md` (F3-13), tal cual: desde su
+/// linea hasta la de `tokens_diseno:`, sin ella.
+pub fn bloque_estimacion(md: &str) -> String {
+    let i = md.find("\nestimacion:").expect("sin bloque estimacion") + 1;
+    let fin = md[i..].find("\ntokens_diseno:").expect("sin tokens_diseno") + i + 1;
+    md[i..fin].to_owned()
+}
+
+/// Modelo y cuerpo de un `tarea.md` de formato 2; otra cosa hace fallar el
+/// test.
+pub fn leer2(md: &str) -> (Tarea, Cuerpo) {
+    match tc2::tarea::leer(md) {
+        Ok(tc2::tarea::Documento::Formato2(t, c)) => (t, c),
+        otro => panic!("se esperaba formato 2: {otro:?}"),
+    }
 }
 
 /// Juego de tareas de `next` (rutas y textos): H2 va antes que H1 en la

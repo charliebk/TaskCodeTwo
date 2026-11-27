@@ -19,7 +19,9 @@ use std::sync::{Arc, Barrier};
 use comun::{
     Fixture, escribir, lanzar,
     remoto::{Preparar, editar, identificar, worktree},
-    salida, texto, valor,
+    salida,
+    tareas::bloque_estimacion,
+    texto, valor,
 };
 use tc2::estado::{self};
 use tc2::identidad::Cache;
@@ -492,9 +494,9 @@ fn c7_lo_publicado_la_rama_y_el_worktree() {
         )
         // F3-13: la toma recalcula la estimacion (sin terminadas, sin-datos);
         // el resto, byte a byte.
-        .replacen(&estimacion(&antes), &estimacion(&despues), 1);
+        .replacen(&bloque_estimacion(&antes), &bloque_estimacion(&despues), 1);
     assert!(
-        estimacion(&despues).contains("\n  nivel: \"sin-datos\"\n  n: 0\n"),
+        bloque_estimacion(&despues).contains("\n  nivel: \"sin-datos\"\n  n: 0\n"),
         "{despues}"
     );
     let fila = despues.lines().last().unwrap();
@@ -533,13 +535,6 @@ fn c7_lo_publicado_la_rama_y_el_worktree() {
     );
     assert_eq!(f.crudo(&a, &["status", "--porcelain"]), "");
     assert_eq!(f.crudo(&wt, &["status", "--porcelain"]), "");
-}
-
-/// El bloque `estimacion:` de un `tarea.md` (F3-13).
-fn estimacion(md: &str) -> String {
-    let i = md.find("\nestimacion:").unwrap() + 1;
-    let fin = md[i..].find("\ntokens_diseno:").unwrap() + i + 1;
-    md[i..fin].to_owned()
 }
 
 /// C8: sin terminal y sin cache de identidad que valga (no hay, o caducada)

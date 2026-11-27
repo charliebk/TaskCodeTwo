@@ -46,6 +46,10 @@ use tc2::{revision, toma};
 
 type Entorno = Vec<(OsString, OsString)>;
 
+/// `config.yml` de la base con el origen del check (GitHub y el revisor
+/// 99001).
+const CONFIG_REVISOR: &str = "---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n";
+
 /// Estado de la plataforma doble (`Doble<Rc<Apuntes>>`): da `extra` como
 /// entorno de push y abre un PR (el 12) la primera vez; apunta las URL y los
 /// PR pedidos.
@@ -308,14 +312,7 @@ fn review_guarda_el_informe_de_la_revision_ia() {
     let g = f.git();
     let (bare, clon, wt) = empezada(&f, &g);
     // El origen del check en la configuracion de la base.
-    escribir(
-        &clon,
-        ".taskcode/config.yml",
-        "---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n",
-    );
-    f.crudo(&clon, &["add", ".taskcode/config.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "config"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", CONFIG_REVISOR)], "config");
     let cabeza = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
     let sha12 = &cabeza[..12];
     let doble = Rc::new(Apuntes::default());
@@ -458,14 +455,7 @@ fn review_guarda_el_informe_del_head_anterior_antes_del_push() {
     let f = Fixture::nueva("review-rondas");
     let g = f.git();
     let (bare, clon, wt) = empezada(&f, &g);
-    escribir(
-        &clon,
-        ".taskcode/config.yml",
-        "---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n",
-    );
-    f.crudo(&clon, &["add", ".taskcode/config.yml"]);
-    f.crudo(&clon, &["commit", "-q", "-m", "config"]);
-    f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", CONFIG_REVISOR)], "config");
     let doble = Rc::new(Apuntes::default());
     let cabeza = || f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
     let commit = |n: &str| {

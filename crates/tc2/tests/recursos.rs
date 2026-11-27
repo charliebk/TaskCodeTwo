@@ -10,8 +10,8 @@ mod comun;
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
+use comun::tareas::tarea_con;
 use comun::{Fixture, escribir};
-use tc2::tarea::{Cuerpo, Tarea};
 
 fn skill(nombre: &str) -> String {
     format!("---\nname: {nombre}\ndescription: prueba\n---\n# {nombre}\n")
@@ -90,17 +90,13 @@ fn maquina(f: &Fixture, m: Maquina) -> PathBuf {
     claude
 }
 
+/// [`tarea_con`] en el sprint 1 con las `skills` de revision y el agente
+/// `general-purpose`.
 fn tarea(id: &str, estado: &str, skills: &[&str]) -> String {
-    let mut t = Tarea::nueva(id, &format!("Titulo de {id}"), "2026-01-01");
-    t.sprint = 1;
-    t.estado = estado.to_owned();
-    // Una descartada sin `motivo` no se lee (y no probaria nada).
-    if estado == "descartada" {
-        t.motivo = Some("ya no hace falta".to_owned());
-    }
-    t.roles.revision.skills = skills.iter().map(|s| (*s).to_owned()).collect();
-    t.roles.revision.agente = Some("general-purpose".to_owned());
-    t.escribir(&Cuerpo::leer(""))
+    tarea_con(id, 1, estado, &[], |t| {
+        t.roles.revision.skills = skills.iter().map(|s| (*s).to_owned()).collect();
+        t.roles.revision.agente = Some("general-purpose".to_owned());
+    })
 }
 
 /// Remoto bare y clon con `config` en `develop` (si se da), la rama de
@@ -109,10 +105,7 @@ fn tarea(id: &str, estado: &str, skills: &[&str]) -> String {
 fn repo(f: &Fixture, config: Option<&str>, tareas: &[(&str, String)]) -> (PathBuf, PathBuf) {
     let (bare, clon) = f.remoto_y_clon();
     if let Some(c) = config {
-        escribir(&clon, ".taskcode/config.yml", c);
-        f.crudo(&clon, &["add", ".taskcode/config.yml"]);
-        f.crudo(&clon, &["commit", "-q", "-m", "config"]);
-        f.crudo(&clon, &["push", "-q", "origin", "develop"]);
+        f.subir_a_develop(&clon, &[(".taskcode/config.yml", c)], "config");
     }
     let mut ficheros = vec![("LEEME.md".to_owned(), "estado\n".to_owned())];
     ficheros.extend(
@@ -129,7 +122,7 @@ fn repo(f: &Fixture, config: Option<&str>, tareas: &[(&str, String)]) -> (PathBu
 
 /// (codigo, stdout, stderr) de `tc2 <args>` en `dir` con la carpeta de
 /// Claude Code `claude`.
-fn tc2(f: &Fixture, dir: &Path, claude: &Path, args: &[&str]) -> (i32, String, String) {
+fn tc2(f: &Fixture, dir: &Path, claude: &Path, args: &[&str]) -> (Option<i32>, String, String) {
     tc2_con_path(f, dir, claude, args, None)
 }
 
@@ -140,24 +133,14 @@ fn tc2_con_path(
     claude: &Path,
     args: &[&str],
     path: Option<&OsStr>,
-) -> (i32, String, String) {
-    let mut c = comun::orden_tc2();
+) -> (Option<i32>, String, String) {
+    let mut e = f.entorno();
     if let Some(p) = path {
-        c.env("PATH", p);
+        e.push(("PATH".into(), p.to_owned()));
     }
-    let o = c
-        .current_dir(dir)
-        .args(args)
-        .envs(f.entorno())
-        .env("GIT_CEILING_DIRECTORIES", &f.raiz)
-        .env("CLAUDE_CONFIG_DIR", claude)
-        .output()
-        .expect("lanzar tc2");
-    (
-        o.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&o.stdout).into_owned(),
-        String::from_utf8_lossy(&o.stderr).into_owned(),
-    )
+    e.push(("GIT_CEILING_DIRECTORIES".into(), f.raiz.clone().into()));
+    e.push(("CLAUDE_CONFIG_DIR".into(), claude.as_os_str().to_owned()));
+    comun::correr(dir, e, args)
 }
 
 fn json(out: &str) -> serde_json::Value {
@@ -249,7 +232,7 @@ fn recurso_de_la_config_no_instalado_falla() {
         &[],
     );
     let (c, out, err) = tc2(&f, &clon, &claude, &["doctor", "--recursos"]);
-    assert_eq!(c, 3, "{out} {err}");
+    assert_eq!(c, Some(3), "{out} {err}");
     let linea = out
         .lines()
         .find(|l| l.starts_with("recursos fantasma "))
@@ -295,7 +278,7 @@ fn skill_de_una_tarea_abierta_no_instalada_falla() {
         ],
     );
     let (c, out, _) = tc2(&f, &clon, &claude, &["doctor", "--recursos", "--json"]);
-    assert_eq!(c, 3, "{out}");
+    assert_eq!(c, Some(3), "{out}");
     let v = json(&out);
     let hs = hallazgos(&v);
     assert!(
@@ -322,7 +305,7 @@ fn skill_de_una_tarea_abierta_no_instalada_falla() {
     // Instalada la skill, ya no falla.
     escribir(&claude, "skills/no-esta/SKILL.md", &skill("no-esta"));
     let (c, out, _) = tc2(&f, &clon, &claude, &["doctor", "--recursos", "--json"]);
-    assert_eq!(c, 0, "{out}");
+    assert_eq!(c, Some(0), "{out}");
     let hs = hallazgos(&json(&out));
     assert!(hs.iter().all(|h| !h.contains(" falla")), "{hs:?}");
 }
@@ -342,7 +325,7 @@ fn texto_acotado_y_json_completo() {
         &[],
     );
     let (c, out, err) = tc2(&f, &clon, &claude, &["doctor", "--recursos"]);
-    assert_eq!(c, 3, "{out} {err}");
+    assert_eq!(c, Some(3), "{out} {err}");
     let lineas: Vec<&str> = out.lines().collect();
     assert!(lineas.len() <= 5, "{out}");
     let primera = lineas[0];
@@ -367,39 +350,11 @@ fn texto_acotado_y_json_completo() {
     assert!(v["inventario"].as_array().is_some_and(|a| a.len() == 10));
 }
 
-/// Huella de una carpeta: rutas, fecha de modificacion y contenido,
-/// ordenados. `.git` no entra: sus refs y su arbol los dicen `for-each-ref`
-/// y `status`, y el propio `git status` de la foto refresca el indice.
-fn huella_carpeta(raiz: &Path) -> Vec<String> {
-    let mut pila = vec![raiz.to_path_buf()];
-    let mut v = Vec::new();
-    while let Some(d) = pila.pop() {
-        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
-            let p = e.path();
-            if e.file_name() == ".git" {
-                continue;
-            }
-            if p.is_dir() {
-                v.push(format!("{} dir", p.display()));
-                pila.push(p);
-            } else {
-                let m = std::fs::metadata(&p).unwrap();
-                v.push(format!(
-                    "{} {:?} {:?}",
-                    p.display(),
-                    m.modified().ok(),
-                    std::fs::read(&p).unwrap()
-                ));
-            }
-        }
-    }
-    v.sort();
-    v
-}
-
-/// C6: no escribe nada: las huellas de las carpetas temporales, `git
-/// status --porcelain` y `git for-each-ref` son iguales antes y despues de
-/// `--recursos` (texto y JSON) y del `doctor` normal.
+/// C6: no escribe nada: las instantaneas de las carpetas temporales (sin
+/// `.git`: sus refs y su arbol los dicen `for-each-ref` y `status`, y el
+/// propio `git status` de la foto refresca el indice), los worktrees con su
+/// `git status --porcelain` y `git for-each-ref` son iguales antes y despues
+/// de `--recursos` (texto y JSON) y del `doctor` normal.
 #[test]
 fn no_escribe_nada() {
     let f = Fixture::nueva("recursos-c6");
@@ -410,21 +365,20 @@ fn no_escribe_nada() {
         &[("TASK-002", tarea("TASK-002", "planificada", &["no-esta"]))],
     );
     let foto = || {
-        let mut s = huella_carpeta(&claude);
-        s.extend(huella_carpeta(&f.raiz.join("cache")));
-        s.extend(huella_carpeta(&clon));
-        for (dir, args) in [
-            (&clon, vec!["status", "--porcelain", "--ignored"]),
-            (
-                &clon,
-                vec!["for-each-ref", "--format=%(refname) %(objectname)"],
-            ),
-            (
-                &bare,
-                vec!["for-each-ref", "--format=%(refname) %(objectname)"],
-            ),
+        let mut s: Vec<String> = Vec::new();
+        for dir in [&claude, &f.raiz.join("cache"), &clon] {
+            s.extend(
+                comun::instantanea(dir, &[".git"])
+                    .into_iter()
+                    .map(|(ruta, v)| format!("{}/{ruta} {v}", dir.display())),
+            );
+        }
+        for git in [
+            f.worktrees_con(&clon, &[&["status", "--porcelain", "--ignored"]]),
+            f.refs(&clon, &[]),
+            f.refs(&bare, &[]),
         ] {
-            s.extend(f.crudo(dir, &args).lines().map(str::to_owned));
+            s.extend(git.lines().map(str::to_owned));
         }
         s
     };
@@ -436,7 +390,7 @@ fn no_escribe_nada() {
         vec!["doctor"],
     ] {
         let (c, out, err) = tc2(&f, &clon, &claude, &args);
-        assert!(c == 0 || c == 3, "{args:?}: {out} {err}");
+        assert!(matches!(c, Some(0 | 3)), "{args:?}: {out} {err}");
         let despues = foto();
         let distinta = antes
             .iter()
@@ -464,7 +418,7 @@ fn doctor_normal_agrega_los_no_instalados() {
         &[],
     );
     let (c, out, _) = tc2(&f, &clon, &claude, &["doctor", "--json"]);
-    assert_eq!(c, 3, "{out}");
+    assert_eq!(c, Some(3), "{out}");
     let v = json(&out);
     let h = v["hallazgos"]
         .as_array()
@@ -505,7 +459,7 @@ fn plugins_ilegibles_no_comprobado() {
         hs.contains(&"taskcodetwo no-comprobado motivo=inventario-incompleto".to_owned()),
         "{hs:?}"
     );
-    assert_eq!(c, 0, "{out}");
+    assert_eq!(c, Some(0), "{out}");
     let instalados = serde_json::json!({"version": 2, "plugins": {
         "taskcodetwo@tc": [{"scope": "user", "installPath": f.raiz.join("no-existe"), "version": "2.0.0"}]
     }});
@@ -565,7 +519,7 @@ fn suelo_del_manifiesto() {
         &["doctor", "--recursos", "--json"],
         Some(&sin_rtk),
     );
-    assert_eq!(c, 3, "{out}");
+    assert_eq!(c, Some(3), "{out}");
     let v = json(&out);
     let todos = v["hallazgos"].as_array().unwrap();
     let fallas: Vec<&serde_json::Value> = todos.iter().filter(|h| h["estado"] == "falla").collect();
@@ -591,7 +545,7 @@ fn suelo_del_manifiesto() {
         &["doctor", "--recursos"],
         Some(&sin_rtk),
     );
-    assert_eq!((c, err.as_str()), (0, ""), "{out}");
+    assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
     assert!(out.starts_with("doctor ok fallos=0 avisos="), "{out}");
     assert!(
         out.contains("recursos engram aviso motivo=no-instalado tipo=mcp nivel=conveniente"),
@@ -716,6 +670,9 @@ fn argumentos_de_mas_son_uso() {
     let claude = maquina(&f, NORMAL);
     let (_, clon) = repo(&f, None, &[]);
     let (c, out, err) = tc2(&f, &clon, &claude, &["doctor", "--recursos", "x"]);
-    assert_eq!((c, out.as_str()), (2, "doctor uso motivo=argumentos\n"));
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(2), "doctor uso motivo=argumentos\n")
+    );
     assert_eq!(err.lines().count(), 1, "{err}");
 }
