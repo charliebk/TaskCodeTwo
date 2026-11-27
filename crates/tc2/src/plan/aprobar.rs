@@ -118,24 +118,18 @@ fn es_esqueleto(plan: &str, t: &Tarea, rutas: &[String]) -> bool {
 /// (`peticion-brainstorm-<rol>-<n>.md`), en el orden de [`roles::todos`].
 fn juegos_de_rondas(rutas: &[String], id: &str) -> Vec<Vec<Rol>> {
     let prefijo = p::ruta_brainstorm(id, "");
-    let mut por_ronda: std::collections::BTreeMap<&str, Vec<&str>> =
+    let mut por_ronda: std::collections::BTreeMap<u32, Vec<&str>> =
         std::collections::BTreeMap::new();
     for nombre in rutas.iter().filter_map(|r| r.strip_prefix(&prefijo)) {
-        let Some(resto) = nombre
-            .strip_prefix("peticion-")
-            .and_then(|n| n.strip_suffix(".md"))
-        else {
-            continue;
-        };
-        if let Some((rol, n)) = resto.rsplit_once('-') {
-            por_ronda.entry(n).or_default().push(rol);
+        if let Some(n) = p::ronda_de_peticion(nombre) {
+            por_ronda.entry(n).or_default().push(nombre);
         }
     }
     por_ronda
-        .values()
-        .map(|ids| {
+        .iter()
+        .map(|(&n, nombres)| {
             roles::todos()
-                .filter(|r| ids.contains(&r.id))
+                .filter(|r| nombres.contains(&p::nombre_peticion_rol(r, n).as_str()))
                 .copied()
                 .collect()
         })
@@ -684,6 +678,38 @@ mod tests {
             .copied()
             .collect();
         assert_eq!(juegos_de_rondas(&rutas, "TASK-001"), vec![dos]);
+    }
+
+    /// 4D-66: `ronda_mayor` y `juegos_de_rondas` leen los nombres con la
+    /// misma regla: una peticion con ceros delante no es de ninguna ronda.
+    #[test]
+    fn ronda_mayor_y_juegos_coinciden_con_ceros_delante() {
+        let b = "TASK-001/planificacion/brainstorm/";
+        let rutas = vec![
+            format!("{b}peticion-brainstorm-arquitectura-1.md"),
+            format!("{b}peticion-plan-1.md"),
+            format!("{b}peticion-brainstorm-riesgos-01.md"),
+            format!("{b}peticion-plan-01.md"),
+            format!("{b}peticion-unificador-02.md"),
+        ];
+        let (ronda, peticiones, cerrada) = ronda_mayor(&rutas, "TASK-001");
+        assert_eq!(
+            (ronda, cerrada),
+            (1, false),
+            "ronda_mayor cuenta peticion-plan-01.md"
+        );
+        assert_eq!(
+            peticiones,
+            [
+                "peticion-brainstorm-arquitectura-1.md",
+                "peticion-plan-1.md"
+            ]
+        );
+        let arquitectura: Vec<Rol> = roles::todos()
+            .filter(|r| r.id == "brainstorm-arquitectura")
+            .copied()
+            .collect();
+        assert_eq!(juegos_de_rondas(&rutas, "TASK-001"), vec![arquitectura]);
     }
 
     /// Los roles elegidos por dominio (F4-6): carril `fix` con la etiqueta

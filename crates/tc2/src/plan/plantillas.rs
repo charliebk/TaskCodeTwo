@@ -92,6 +92,26 @@ pub fn nombre_peticion_redaccion(ronda: u32) -> String {
     format!("peticion-plan-{ronda}.md")
 }
 
+/// El numero de ronda de un nombre de fichero: un entero positivo, sin
+/// ceros delante y que quepa en `u32`, como lo escriben los escritores de
+/// nombres.
+pub fn numero_de_ronda(n: &str) -> Option<u32> {
+    let digitos = !n.is_empty() && !n.starts_with('0') && n.bytes().all(|b| b.is_ascii_digit());
+    digitos.then(|| n.parse().ok()).flatten()
+}
+
+/// La ronda de un nombre de peticion, solo si sale identico de uno de sus
+/// escritores ([`nombre_peticion_rol`] con un rol de [`super::roles::todos`],
+/// [`nombre_peticion_unificador`] o [`nombre_peticion_redaccion`]).
+pub fn ronda_de_peticion(nombre: &str) -> Option<u32> {
+    let (_, n) = nombre.strip_suffix(".md")?.rsplit_once('-')?;
+    let n = numero_de_ronda(n)?;
+    let escrito = nombre == nombre_peticion_unificador(n)
+        || nombre == nombre_peticion_redaccion(n)
+        || super::roles::todos().any(|r| nombre_peticion_rol(r, n) == nombre);
+    escrito.then_some(n)
+}
+
 /// `cambios-pedidos-<ronda>.md`: lo que la persona pide cambiar del plan
 /// de esa ronda (`tc2 approve --pedir-cambios`). Es el testigo de que la
 /// ronda esta cerrada: el siguiente `plan` abre la siguiente (D1a de
@@ -402,6 +422,29 @@ mod tests {
         );
         assert_eq!(nombre_peticion_unificador(3), "peticion-unificador-3.md");
         assert_eq!(nombre_peticion_redaccion(1), "peticion-plan-1.md");
+        // 4D-66: el lector da la ronda de lo que escriben los escritores, y
+        // nada mas.
+        for n in [1, 2, 10, u32::MAX] {
+            for rol in super::super::roles::todos() {
+                assert_eq!(ronda_de_peticion(&nombre_peticion_rol(rol, n)), Some(n));
+            }
+            assert_eq!(ronda_de_peticion(&nombre_peticion_unificador(n)), Some(n));
+            assert_eq!(ronda_de_peticion(&nombre_peticion_redaccion(n)), Some(n));
+        }
+        for malo in [
+            "peticion-plan-01.md",
+            "peticion-plan-.md",
+            "peticion-plan-99999999999.md",
+            "peticion-plan-abc.md",
+            "peticion-otro-1.md",
+            "salida-brainstorm-arquitectura-1.md",
+        ] {
+            assert_eq!(ronda_de_peticion(malo), None, "{malo}");
+        }
+        for malo in ["01", "", "0", "99999999999", "abc", "-1", "+1"] {
+            assert_eq!(numero_de_ronda(malo), None, "{malo}");
+        }
+        assert_eq!(numero_de_ronda("10"), Some(10));
         assert_eq!(
             ruta_plan_final("TASK-001"),
             "TASK-001/planificacion/plan-final.md"

@@ -14,11 +14,10 @@
 
 use serde::Deserialize;
 
+use crate::config::Perfiles;
+
 /// Unica version del contrato que se lee.
 pub const VERSION: u32 = 1;
-
-/// Perfiles de F1-7 (decision 4).
-const PERFILES: [&str; 4] = ["rapida", "impacto", "completa", "pesada"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -81,7 +80,7 @@ pub fn leer(texto: &str) -> Result<Informe, String> {
             informe.version
         ));
     }
-    if !PERFILES.contains(&informe.perfil.as_str()) {
+    if !Perfiles::NOMBRES.contains(&informe.perfil.as_str()) {
         return Err(format!(
             "informe de verificacion: perfil desconocido «{}»",
             informe.perfil
@@ -256,6 +255,11 @@ mod tests {
             ]
         );
         assert_eq!(esquema["properties"]["version"]["const"], VERSION);
+        // 4D-64: el esquema admite los mismos perfiles que el lector.
+        assert_eq!(
+            esquema["properties"]["perfil"]["enum"],
+            serde_json::json!(Perfiles::NOMBRES)
+        );
     }
 
     #[test]

@@ -149,37 +149,24 @@ impl Mensaje {
     pub fn texto(&self, idioma: Idioma) -> String {
         let plantilla = self.texto.en_idioma(idioma);
         let mut s = String::with_capacity(plantilla.len() + 16);
-        let mut resto = plantilla;
-        while let Some(ini) = resto.find('{') {
-            s.push_str(&resto[..ini]);
-            let tras = &resto[ini + 1..];
-            match tras.find('}') {
-                Some(fin) if es_nombre(&tras[..fin]) => {
-                    let nombre = &tras[..fin];
-                    match self.args.iter().find(|(n, _)| *n == nombre) {
-                        Some((_, Arg::Texto(t))) => s.push_str(t),
-                        Some((_, Arg::Mensaje(m))) => s.push_str(&m.texto(idioma)),
-                        None => {
-                            // Un hueco sin valor es un fallo de quien arma el
-                            // mensaje: en los tests (debug) revienta; en
-                            // release se deja visible, sin perder el resto.
-                            debug_assert!(
-                                false,
-                                "{}: falta el valor del hueco {{{nombre}}}",
-                                self.texto.clave
-                            );
-                            let _ = write!(s, "{{{nombre}}}");
-                        }
-                    }
-                    resto = &tras[fin + 1..];
+        recorrer(plantilla, |trozo| match trozo {
+            Trozo::Literal(t) => s.push_str(t),
+            Trozo::Hueco(nombre) => match self.args.iter().find(|(n, _)| *n == nombre) {
+                Some((_, Arg::Texto(t))) => s.push_str(t),
+                Some((_, Arg::Mensaje(m))) => s.push_str(&m.texto(idioma)),
+                None => {
+                    // Un hueco sin valor es un fallo de quien arma el
+                    // mensaje: en los tests (debug) revienta; en
+                    // release se deja visible, sin perder el resto.
+                    debug_assert!(
+                        false,
+                        "{}: falta el valor del hueco {{{nombre}}}",
+                        self.texto.clave
+                    );
+                    let _ = write!(s, "{{{nombre}}}");
                 }
-                _ => {
-                    s.push('{');
-                    resto = tras;
-                }
-            }
-        }
-        s.push_str(resto);
+            },
+        });
         s
     }
 }
@@ -197,20 +184,41 @@ fn es_nombre(t: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
 }
 
-/// Huecos `{nombre}` de una plantilla, ordenados y sin repetir.
-pub fn huecos(plantilla: &str) -> Vec<&str> {
-    let mut v = Vec::new();
+/// Trozo de una plantilla: texto tal cual o un hueco `{nombre}`.
+enum Trozo<'a> {
+    Literal(&'a str),
+    Hueco(&'a str),
+}
+
+/// Unico recorrido de la sintaxis de huecos: entrega la plantilla en trozos,
+/// en orden. Una `{` que no abre un hueco valido sale como literal.
+fn recorrer<'a>(plantilla: &'a str, mut cada: impl FnMut(Trozo<'a>)) {
     let mut resto = plantilla;
     while let Some(ini) = resto.find('{') {
+        cada(Trozo::Literal(&resto[..ini]));
         let tras = &resto[ini + 1..];
         match tras.find('}') {
             Some(fin) if es_nombre(&tras[..fin]) => {
-                v.push(&tras[..fin]);
+                cada(Trozo::Hueco(&tras[..fin]));
                 resto = &tras[fin + 1..];
             }
-            _ => resto = tras,
+            _ => {
+                cada(Trozo::Literal("{"));
+                resto = tras;
+            }
         }
     }
+    cada(Trozo::Literal(resto));
+}
+
+/// Huecos `{nombre}` de una plantilla, ordenados y sin repetir.
+pub fn huecos(plantilla: &str) -> Vec<&str> {
+    let mut v = Vec::new();
+    recorrer(plantilla, |trozo| {
+        if let Trozo::Hueco(nombre) = trozo {
+            v.push(nombre);
+        }
+    });
     v.sort_unstable();
     v.dedup();
     v
@@ -291,6 +299,33 @@ mod tests {
             anidado.texto(Idioma::En),
             "push: {op} does not exist {x-y} {"
         );
+        // Bordes de la sintaxis: huecos pegados, llaves vacias, mayusculas y
+        // `{` al final. `texto` y `huecos` deben verlos igual.
+        static B: Texto = Texto {
+            clave: "prueba::B",
+            es: "{a}{b} {} {A} {",
+            en: "{b}{a} {} {A} {",
+        };
+        let b = Mensaje::nuevo(&B).con("a", "1").con("b", "2");
+        assert_eq!(b.texto(Idioma::Es), "12 {} {A} {");
+        assert_eq!(b.texto(Idioma::En), "21 {} {A} {");
+        assert_eq!(huecos(B.es), vec!["a", "b"]);
+        assert_eq!(huecos("{}"), Vec::<&str>::new());
+        assert_eq!(huecos("{A}"), Vec::<&str>::new());
+    }
+
+    /// 4D-67: cada `USO_*` lleva el prefijo de uso y no tiene huecos, porque
+    /// el uso global le quita el prefijo y lo copia tal cual.
+    #[test]
+    fn usos_con_prefijo_y_sin_huecos() {
+        let mut total = 0;
+        for t in catalogo::usos() {
+            total += 1;
+            assert!(t.es.starts_with("uso: "), "{}: {}", t.clave, t.es);
+            assert!(t.en.starts_with("usage: "), "{}: {}", t.clave, t.en);
+            assert!(huecos(t.es).is_empty(), "{}: tiene huecos", t.clave);
+        }
+        assert!(total > 20, "solo {total} usos en el catalogo");
     }
 
     /// Criterio de F2-8: falla si falta una traduccion. Que falte una de las

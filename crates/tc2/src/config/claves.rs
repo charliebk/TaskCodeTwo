@@ -4,6 +4,7 @@
 
 use serde_json::{Map, Value, json};
 
+use super::Perfiles;
 use crate::carril::Carril;
 use crate::i18n::catalogo::config as t;
 use crate::i18n::{Idioma, Texto};
@@ -254,10 +255,10 @@ fn verificacion() -> Nodo {
         Campo::obligatorio(
             "perfiles",
             Nodo::Objeto(vec![
-                perfil("rapida", false, false),
-                perfil("impacto", false, false),
-                perfil("completa", true, true),
-                perfil("pesada", true, false),
+                perfil(Perfiles::RAPIDA, false, false),
+                perfil(Perfiles::IMPACTO, false, false),
+                perfil(Perfiles::COMPLETA, true, true),
+                perfil(Perfiles::PESADA, true, false),
             ]),
             "perfiles de F1-7; completa obligatoria",
         ),

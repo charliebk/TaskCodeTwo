@@ -279,7 +279,7 @@ where
                 "{}
 ",
                 Mensaje::nuevo(&txt::FALTA_LA_ORDEN)
-                    .con_mensaje("uso", &txt::USO)
+                    .con("uso", uso_global(idioma))
                     .texto(idioma)
             ),
         },
@@ -291,11 +291,27 @@ where
 ",
                 Mensaje::nuevo(&txt::ORDEN_DESCONOCIDA)
                     .con("orden", otro.as_str())
-                    .con_mensaje("uso", &txt::USO)
+                    .con("uso", uso_global(idioma))
                     .texto(idioma)
             ),
         },
     }
+}
+
+/// Uso global de `tc2`: une el uso de cada orden (los `USO_*` del catalogo,
+/// sin su prefijo «uso: »), sin reescribirlo.
+fn uso_global(idioma: Idioma) -> String {
+    let ordenes: Vec<&str> = i18n::catalogo::usos()
+        .map(|t| {
+            let plantilla = t.en_idioma(idioma);
+            plantilla
+                .split_once(": ")
+                .map_or(plantilla, |(_, cuerpo)| cuerpo)
+        })
+        .collect();
+    Mensaje::nuevo(&txt::USO)
+        .con("ordenes", ordenes.join(" | tc2 "))
+        .texto(idioma)
 }
 
 /// El aviso de titulos parecidos va a stderr con codigo 0: es la unica
@@ -1228,9 +1244,49 @@ mod tests {
                 assert_eq!(es.stdout, en.stdout, "{args:?}");
             }
         }
+        // D1 de TASK-163: un solo uso de `new`, el que lleva los campos.
         assert_eq!(
             ejecutar_en(Idioma::En, ["new"]).stderr,
-            "usage: new [--json] \"<title>\"\n"
+            format!("{}\n", i18n::catalogo::importar::USO_NEW_CAMPOS.en)
         );
+    }
+
+    /// 4D-67: el uso global sale de los `USO_*` de cada orden, en los dos
+    /// idiomas; las cuatro que faltaban en el texto escrito a mano aparecen.
+    #[test]
+    fn uso_global_sale_de_los_uso() {
+        for (idioma, prefijo, completos) in [
+            (
+                Idioma::Es,
+                "tc2: falta la orden. Uso: tc2 --version | tc2 ",
+                ["confiar [--json] <clave> |", "seleccion [--json] TASK-NNN"],
+            ),
+            (
+                Idioma::En,
+                "tc2: missing command. Usage: tc2 --version | tc2 ",
+                ["confiar [--json] <key> |", "seleccion [--json] TASK-NNN"],
+            ),
+        ] {
+            let sin_orden = ejecutar_en(idioma, Vec::<&str>::new()).stderr;
+            assert!(sin_orden.starts_with(prefijo), "{sin_orden}");
+            let desconocida = ejecutar_en(idioma, ["no-existe"]).stderr;
+            let global = uso_global(idioma);
+            assert!(sin_orden.ends_with(&format!("{global}\n")), "{sin_orden}");
+            assert!(
+                desconocida.ends_with(&format!("{global}\n")),
+                "{desconocida}"
+            );
+            for orden in [
+                "tc2 doctor [--recursos]",
+                "tc2 init [--simular] [--aplicar-puertas]",
+                "status --seguir",
+                "tc2 seleccion ",
+            ]
+            .into_iter()
+            .chain(completos)
+            {
+                assert!(global.contains(orden), "{idioma:?}: falta «{orden}»");
+            }
+        }
     }
 }

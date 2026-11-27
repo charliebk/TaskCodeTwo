@@ -217,7 +217,7 @@ pub fn entrada_de_args(args: &[String]) -> Result<Entrada, crate::contrato::Info
     let titulo = match titulos.as_slice() {
         [t] if titulo_valido(t) => (*t).clone(),
         [_] => return Err(uso("titulo-invalido", &tc::TITULO_INVALIDO)),
-        [] => return Err(uso("sin-titulo", &tc::USO_NEW)),
+        [] => return Err(uso("sin-titulo", &ti::USO_NEW_CAMPOS)),
         _ => return Err(uso("argumentos-de-mas", &tc::TITULO_ENTRE_COMILLAS)),
     };
     e.titulo = titulo;

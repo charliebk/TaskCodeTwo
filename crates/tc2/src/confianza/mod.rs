@@ -293,8 +293,11 @@ impl Calculo {
 /// tal como esta en el arbol de trabajo y en lo que ejecuta.
 pub fn orden(args: &[String]) -> Informe {
     let uso = || {
-        Informe::nuevo(NOMBRE, Resultado::Uso)
-            .diagnostico(Mensaje::nuevo(&t::USO_CONFIAR).con("claves", CLAVES.join(", ")))
+        Informe::nuevo(NOMBRE, Resultado::Uso).diagnostico(
+            Mensaje::nuevo(&t::CLAVES_CONFIABLES)
+                .con_mensaje("uso", &t::USO_CONFIAR)
+                .con("claves", CLAVES.join(", ")),
+        )
     };
     let [clave] = args else {
         return uso().con("motivo", "argumentos");
@@ -382,4 +385,27 @@ pub fn almacen_del_proceso(op: &str) -> Result<PathBuf, Informe> {
                 .con("motivo", "sin-almacen")
                 .diagnostico(&t::SIN_ALMACEN)
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::i18n::Idioma;
+
+    /// TASK-163 (MEN-1 de la revision 1): el uso de `confiar`, compuesto de
+    /// `USO_CONFIAR` y `CLAVES_CONFIABLES`, dice las claves que se pueden
+    /// confiar.
+    #[test]
+    fn el_uso_de_confiar_nombra_las_claves() {
+        let i = orden(&[]);
+        assert_eq!(i.linea(), "confiar uso motivo=argumentos");
+        let texto = i
+            .diagnostico
+            .map(|m| m.texto(Idioma::Es))
+            .unwrap_or_default();
+        assert_eq!(
+            texto,
+            "uso: confiar [--json] <clave> (se pueden confiar: verificacion.comando)"
+        );
+    }
 }
