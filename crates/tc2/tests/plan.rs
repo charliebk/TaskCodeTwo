@@ -17,9 +17,6 @@ use comun::{
     remoto::{CONFIG_AUTOMATICO, Preparar, editar},
     salida, texto, valor,
 };
-use tc2::estado::{self};
-
-const RAMA_ESTADO: &str = estado::RAMA;
 
 /// `tc2 <args>` en `dir` con el remoto: (codigo, la unica linea de stdout).
 /// Un exito no escribe en stderr; un fallo, una linea.
@@ -30,7 +27,7 @@ fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String) {
 /// Los ficheros publicados bajo `TASK-NNN/planificacion/`, relativos a ella.
 fn planificacion(f: &Fixture, bare: &Path, id: &str) -> Vec<String> {
     let dentro = format!("{id}/planificacion/");
-    f.crudo(bare, &["ls-tree", "-r", "--name-only", RAMA_ESTADO])
+    f.ficheros_estado(bare)
         .lines()
         .filter_map(|l| l.strip_prefix(&dentro).map(str::to_owned))
         .collect()

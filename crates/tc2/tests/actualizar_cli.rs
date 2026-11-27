@@ -13,39 +13,12 @@
 mod comun;
 
 use std::collections::BTreeMap;
-use std::net::TcpListener;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::Output;
 
-use comun::http_mock::{Corte, Mock, Simulada, serie};
-use comun::texto;
+use comun::http_mock::{Corte, Mock, Simulada, puerto_cerrado, serie};
+use comun::{Fixture, texto};
 use distribucion::Target;
-
-/// Carpeta temporal de una prueba, bajo `target/tmp` del workspace
-/// (`CARGO_TARGET_TMPDIR`) y no en `%TEMP%`: en Windows, un antivirus retiene
-/// a veces el trafico de un `.exe` recien copiado a `%TEMP%` (conexiones
-/// repetidas y una descarga cortada a los ~19 s, visto en TASK-027). Se borra
-/// al terminar.
-struct Carpeta {
-    raiz: PathBuf,
-}
-
-impl Carpeta {
-    fn nueva(nombre: &str) -> Self {
-        let raiz = Path::new(env!("CARGO_TARGET_TMPDIR"))
-            .join("tc2-actualizar")
-            .join(format!("{nombre}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&raiz);
-        std::fs::create_dir_all(&raiz).unwrap();
-        Self { raiz }
-    }
-}
-
-impl Drop for Carpeta {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.raiz);
-    }
-}
 
 /// Version del doble `tc2_falso`.
 const VERSION_Y: &str = "9.9.9";
@@ -127,7 +100,7 @@ fn lanzar_con(
     args: &[&str],
     entorno: &[(&str, &std::ffi::OsStr)],
 ) -> Output {
-    let mut c = Command::new(exe);
+    let mut c = comun::orden_de(exe);
     c.args(args)
         .env("TC2_BASE_URL", base)
         .env("TC2_IDIOMA", idioma)
@@ -157,7 +130,7 @@ fn restos(dir: &Path, exe: &Path) -> Vec<String> {
 #[test]
 fn comprobar_no_modifica_nada_y_sin_red_da_sinred_con_la_url() {
     let _serie = serie();
-    let f = Carpeta::nueva("actualizar-comprobar");
+    let f = Fixture::en_target("actualizar-comprobar");
     let dir = f.raiz.join("bin");
     let exe = instalar_vx(&dir);
     let antes = sha256(&exe);
@@ -215,11 +188,7 @@ fn comprobar_no_modifica_nada_y_sin_red_da_sinred_con_la_url() {
     );
 
     // Sin red: un puerto en el que ya no escucha nadie.
-    let muerto = {
-        let l = TcpListener::bind("127.0.0.1:0").unwrap();
-        l.local_addr().unwrap().port()
-    };
-    let base = format!("http://127.0.0.1:{muerto}");
+    let base = format!("http://127.0.0.1:{}", puerto_cerrado());
     for idioma in ["es", "en"] {
         let o = lanzar(&exe, &base, idioma, &["actualizar", "--cli", "--comprobar"]);
         assert_eq!(o.status.code(), Some(4), "{}", texto(&o.stderr));
@@ -239,7 +208,7 @@ fn comprobar_no_modifica_nada_y_sin_red_da_sinred_con_la_url() {
 #[test]
 fn el_tc2_de_la_cache_del_plugin_no_se_sustituye() {
     let _serie = serie();
-    let f = Carpeta::nueva("actualizar-plugin");
+    let f = Fixture::en_target("actualizar-plugin");
     let dir = f.raiz.join("taskcodetwo").join("cli").join(VERSION_X);
     let exe = instalar_vx(&dir);
     let antes = sha256(&exe);
@@ -274,13 +243,16 @@ fn actualizar_sin_cli_es_uso() {
 #[test]
 fn actualizar_sustituye_vx_por_vy_servida_en_127_0_0_1() {
     let _serie = serie();
-    let f = Carpeta::nueva("actualizar-vx-vy");
+    let f = Fixture::en_target("actualizar-vx-vy");
     let dir = f.raiz.join("bin");
     let exe = instalar_vx(&dir);
     let vy = binario_vy();
     let srv = servir(release(VERSION_Y, &vy, None));
 
-    let antes = Command::new(&exe).arg("--version").output().unwrap();
+    let antes = comun::orden_de(&exe)
+        .arg("--version")
+        .output()
+        .expect("lanzar tc2");
     assert_eq!(texto(&antes.stdout), format!("tc2 {VERSION_X}\n"));
 
     let o = lanzar(&exe, &srv.base(), "es", &["actualizar", "--cli"]);
@@ -293,7 +265,10 @@ fn actualizar_sustituye_vx_por_vy_servida_en_127_0_0_1() {
         )
     );
 
-    let despues = Command::new(&exe).arg("--version").output().unwrap();
+    let despues = comun::orden_de(&exe)
+        .arg("--version")
+        .output()
+        .expect("lanzar tc2");
     assert_eq!(texto(&despues.stdout), format!("tc2 {VERSION_Y}\n"));
     assert_eq!(sha256(&exe), hash_vy);
     // No queda la descarga. En Windows queda `tc2.exe.old` (el proceso que
@@ -312,7 +287,7 @@ fn actualizar_sustituye_vx_por_vy_servida_en_127_0_0_1() {
 #[test]
 fn sha256_que_no_casa_es_rechazada_y_no_toca_nada() {
     let _serie = serie();
-    let f = Carpeta::nueva("actualizar-hash");
+    let f = Fixture::en_target("actualizar-hash");
     let dir = f.raiz.join("bin");
     let exe = instalar_vx(&dir);
     let antes = sha256(&exe);
@@ -333,7 +308,10 @@ fn sha256_que_no_casa_es_rechazada_y_no_toca_nada() {
         assert!(quedan.is_empty(), "{quedan:?}");
     }
     // Y sigue siendo la vX.
-    let v = Command::new(&exe).arg("--version").output().unwrap();
+    let v = comun::orden_de(&exe)
+        .arg("--version")
+        .output()
+        .expect("lanzar tc2");
     assert_eq!(texto(&v.stdout), format!("tc2 {VERSION_X}\n"));
 }
 
@@ -358,7 +336,7 @@ fn el_binario_nuevo_que_no_responde_bien_es_rechazado_y_no_toca_nada() {
             .map(|s| ("TC2_FALSO_SHA256", std::ffi::OsStr::new(s)))
             .into_iter()
             .collect();
-        let f = Carpeta::nueva(&format!("actualizar-{nombre}"));
+        let f = Fixture::en_target(&format!("actualizar-{nombre}"));
         let dir = f.raiz.join("bin");
         let exe = instalar_vx(&dir);
         let antes = sha256(&exe);
@@ -391,7 +369,7 @@ fn attestation_con_gh_ausente_valido_y_que_falla() {
     let srv = servir(release(VERSION_Y, &vy, None));
 
     // gh ausente.
-    let f = Carpeta::nueva("attestation-sin-gh");
+    let f = Fixture::en_target("attestation-sin-gh");
     let exe = instalar_vx(&f.raiz.join("bin"));
     let no_hay = f
         .raiz
@@ -412,7 +390,7 @@ fn attestation_con_gh_ausente_valido_y_que_falla() {
     assert_eq!(sha256(&exe), hash_vy);
 
     // gh que da la attestation por buena, con los argumentos del instalador.
-    let f = Carpeta::nueva("attestation-ok");
+    let f = Fixture::en_target("attestation-ok");
     let exe = instalar_vx(&f.raiz.join("bin"));
     let registro = f.raiz.join("gh.log");
     let o = lanzar_con(
@@ -459,7 +437,7 @@ fn attestation_con_gh_ausente_valido_y_que_falla() {
     );
 
     // gh que la rechaza: rechazada y nada cambia.
-    let f = Carpeta::nueva("attestation-falla");
+    let f = Fixture::en_target("attestation-falla");
     let dir = f.raiz.join("bin");
     let exe = instalar_vx(&dir);
     let antes = sha256(&exe);
@@ -508,7 +486,7 @@ fn un_corte_en_la_descarga_del_binario_se_reintenta_una_vez() {
         ("corte-antes", Corte::AntesDeCabeceras),
         ("corte-mitad", Corte::AMitadDelCuerpo),
     ] {
-        let f = Carpeta::nueva(nombre);
+        let f = Fixture::en_target(nombre);
         let dir = f.raiz.join("bin");
         let exe = instalar_vx(&dir);
         // La primera peticion al binario se corta; la segunda lo da entero.
@@ -549,7 +527,7 @@ fn un_corte_en_la_descarga_del_binario_se_reintenta_una_vez() {
 #[test]
 fn redireccion_no_permitida_no_se_sigue_ni_reintenta() {
     let _serie = serie();
-    let f = Carpeta::nueva("actualizar-redireccion");
+    let f = Fixture::en_target("actualizar-redireccion");
     let dir = f.raiz.join("bin");
     let exe = instalar_vx(&dir);
     let antes = sha256(&exe);
@@ -592,7 +570,7 @@ fn redireccion_no_permitida_no_se_sigue_ni_reintenta() {
 #[test]
 fn binario_mayor_que_el_limite_se_rechaza() {
     let _serie = serie();
-    let f = Carpeta::nueva("actualizar-grande");
+    let f = Fixture::en_target("actualizar-grande");
     let dir = f.raiz.join("bin");
     let exe = instalar_vx(&dir);
     let antes = sha256(&exe);
@@ -627,12 +605,15 @@ fn binario_mayor_que_el_limite_se_rechaza() {
 #[cfg(windows)]
 #[test]
 fn la_siguiente_ejecucion_borra_el_old() {
-    let f = Carpeta::nueva("old-al-arrancar");
+    let f = Fixture::en_target("old-al-arrancar");
     let dir = f.raiz.join("bin");
     let exe = instalar_vx(&dir);
     let old = tc2::actualizar_cli::ruta_old(&exe);
     std::fs::write(&old, b"binario anterior").unwrap();
-    let o = Command::new(&exe).arg("--version").output().unwrap();
+    let o = comun::orden_de(&exe)
+        .arg("--version")
+        .output()
+        .expect("lanzar tc2");
     assert_eq!(texto(&o.stdout), format!("tc2 {VERSION_X}\n"));
     assert!(!old.exists(), "{} sigue ahi", old.display());
 }

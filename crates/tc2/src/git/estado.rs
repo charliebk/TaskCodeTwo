@@ -623,6 +623,8 @@ mod tests_stdin {
     fn plan_blob_es_el_del_arbol_del_propio_commit() {
         let d = repo("plan-blob");
         let clave = d.join("clave");
+        // Gemela de `Fixture::clave_ssh` (tests/comun), que no se ve desde
+        // los tests unitarios del crate (4D-34, TASK-159).
         let k = std::process::Command::new("ssh-keygen")
             .args(["-q", "-t", "ed25519", "-N", "", "-C", "prueba", "-f"])
             .arg(&clave)

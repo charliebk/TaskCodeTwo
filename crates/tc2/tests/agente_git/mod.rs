@@ -15,6 +15,7 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
+use crate::comun::Fixture;
 use crate::comun::git::git_en;
 use tc2::contrato::Resultado;
 use tc2::git::{self, Git};
@@ -22,18 +23,13 @@ use tc2::plataforma::{AutorGit, Proveedor, Secreto, entorno_git};
 
 /// Clon temporal del agente.
 pub struct Clon {
-    raiz: PathBuf,
+    /// Carpeta temporal con la configuracion aislada; se borra al soltar.
+    fixture: Fixture,
     pub dir: PathBuf,
     env: Vec<(OsString, OsString)>,
     /// Solo el aislamiento de la configuracion del usuario, sin token: el
     /// entorno base del puerto `Git` de F6-2.
     pub aislado: Vec<(OsString, OsString)>,
-}
-
-impl Drop for Clon {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.raiz);
-    }
 }
 
 impl Clon {
@@ -53,28 +49,17 @@ pub fn preparar_rama(
     autor: &AutorGit,
     (base, rama): (&str, &str),
 ) -> (Clon, String) {
-    let raiz = std::env::temp_dir().join("tc2-tests").join(format!(
-        "e2e-agente-{}-{}",
-        std::process::id(),
-        rama.replace('/', "-")
-    ));
-    let _ = std::fs::remove_dir_all(&raiz);
-    std::fs::create_dir_all(&raiz).unwrap();
-    let config = raiz.join("gitconfig");
-    std::fs::write(&config, "[core]\n\tautocrlf = false\n").unwrap();
-    let aislado: Vec<(OsString, OsString)> = vec![
-        ("GIT_CONFIG_NOSYSTEM".into(), "1".into()),
-        ("GIT_CONFIG_GLOBAL".into(), config.into_os_string()),
-    ];
+    let fixture = Fixture::nueva(&format!("e2e-agente-{}", rama.replace('/', "-")));
+    let aislado = fixture.entorno();
     let mut env = aislado.clone();
     env.extend(entorno_git(proveedor, prefijo, token, Some(autor)));
     let clon = Clon {
-        dir: raiz.join("clon"),
-        raiz,
+        dir: fixture.raiz.join("clon"),
+        fixture,
         env,
         aislado,
     };
-    clon.git(&clon.raiz, &["init", "-q", "-b", base, "clon"]);
+    clon.git(&clon.fixture.raiz, &["init", "-q", "-b", base, "clon"]);
     clon.git(&clon.dir, &["remote", "add", "origin", url_repo]);
     clon.git(&clon.dir, &["fetch", "-q", "origin", base]);
     clon.git(

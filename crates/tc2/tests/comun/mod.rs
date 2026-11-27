@@ -1,5 +1,5 @@
 //! Fixtures de los tests de la capa Git: repos reales en una carpeta temporal
-//! (bajo `std::env::temp_dir()`, nunca en la raiz de `C:\`), un remoto bare
+//! (bajo `std::env::temp_dir()` o `target/tmp`, nunca en la raiz de `C:\`), un remoto bare
 //! local y la configuracion del usuario aislada. Cada fixture borra su
 //! carpeta al terminar.
 
@@ -19,10 +19,13 @@ pub mod tareas;
 #[allow(unused_imports)] // cada fichero de tests usa una parte
 pub use instantanea::instantanea;
 #[allow(unused_imports)] // cada fichero de tests usa una parte
-pub use lanzador::{BINARIO, lanzar, orden_tc2, salida, salida_acotada, texto, valor, volcado};
+pub use lanzador::{
+    BINARIO, lanzar, orden_de, orden_tc2, salida, salida_acotada, texto, valor, volcado,
+};
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tc2::contrato::{Informe, Resultado};
@@ -39,9 +42,24 @@ pub struct Fixture {
 }
 
 impl Fixture {
+    /// Fixture bajo `std::env::temp_dir()`.
     pub fn nueva(nombre: &str) -> Self {
+        Self::en(&std::env::temp_dir(), nombre)
+    }
+
+    /// Fixture bajo `target/tmp` del workspace (`CARGO_TARGET_TMPDIR`) y no
+    /// en `%TEMP%`: en Windows, un antivirus retiene a veces el trafico de un
+    /// `.exe` recien copiado a `%TEMP%` (conexiones repetidas y una descarga
+    /// cortada a los ~19 s, visto en TASK-027).
+    pub fn en_target(nombre: &str) -> Self {
+        Self::en(Path::new(env!("CARGO_TARGET_TMPDIR")), nombre)
+    }
+
+    /// Carpeta `<base>/tc2-tests/<nombre>-<pid>-<n>`, vacia salvo su
+    /// `gitconfig`.
+    fn en(base: &Path, nombre: &str) -> Self {
         let n = CONTADOR.fetch_add(1, Ordering::SeqCst);
-        let raiz = std::env::temp_dir()
+        let raiz = base
             .join("tc2-tests")
             .join(format!("{nombre}-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&raiz);
@@ -115,6 +133,26 @@ impl Fixture {
         )
     }
 
+    /// Ficheros de la rama de estado de `repo` (`ls-tree -r --name-only`),
+    /// uno por linea.
+    pub fn ficheros_estado(&self, repo: &Path) -> String {
+        self.crudo(
+            repo,
+            &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
+        )
+    }
+
+    /// Clave SSH ed25519 desechable y sin frase en `<raiz>/clave` (la
+    /// publica, en `clave.pub`); devuelve la ruta de la privada.
+    pub fn clave_ssh(&self) -> PathBuf {
+        let clave = self.raiz.join("clave");
+        ssh_keygen(
+            &["-q", "-t", "ed25519", "-N", "", "-C", "prueba", "-f"],
+            &clave,
+        );
+        clave
+    }
+
     /// Otro clon del mismo remoto (otra persona).
     pub fn otro_clon(&self, bare: &Path, nombre: &str) -> PathBuf {
         self.crudo(&self.raiz, &["clone", "-q", bare.to_str().unwrap(), nombre]);
@@ -141,6 +179,37 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.raiz);
     }
+}
+
+/// Hook `pre-receive` en el remoto bare `bare` que rechaza todo push (como
+/// una regla del remoto); devuelve su ruta, para quitarlo borrandola.
+pub fn hook_que_deniega(bare: &Path) -> PathBuf {
+    let hook = bare.join("hooks").join("pre-receive");
+    std::fs::write(&hook, "#!/bin/sh\necho rama protegida >&2\nexit 1\n")
+        .expect("escribir el hook");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755))
+            .expect("hacer ejecutable el hook");
+    }
+    hook
+}
+
+/// `ssh-keygen <args> <fichero>`; exige exito y devuelve la salida.
+pub fn ssh_keygen(args: &[&str], fichero: &Path) -> Output {
+    let o = Command::new("ssh-keygen")
+        .args(args)
+        .arg(fichero)
+        .output()
+        .expect("lanzar ssh-keygen");
+    assert!(
+        o.status.success(),
+        "ssh-keygen {args:?} {}: {}",
+        fichero.display(),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    o
 }
 
 pub fn escribir(dir: &Path, rel: &str, contenido: &str) {

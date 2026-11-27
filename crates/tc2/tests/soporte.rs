@@ -14,6 +14,22 @@ use std::ffi::OsStr;
 #[test]
 fn el_lanzador_quita_credenciales_y_fija_el_idioma() {
     let c = comun::orden_tc2();
+    base_del_lanzador(&c);
+    assert_eq!(c.get_program(), OsStr::new(comun::BINARIO));
+}
+
+/// 4D-39: la copia del binario se lanza con la misma base que `orden_tc2`.
+#[test]
+fn el_lanzador_de_otro_binario_lleva_la_misma_base() {
+    let otro = std::path::Path::new("otra-copia").join("tc2");
+    let c = comun::orden_de(&otro);
+    base_del_lanzador(&c);
+    assert_eq!(c.get_program(), otro.as_os_str());
+}
+
+/// La base comun del lanzador en `c`: sin credenciales de la maquina y con
+/// el idioma y el locale fijados.
+fn base_del_lanzador(c: &std::process::Command) {
     let envs: BTreeMap<&OsStr, Option<&OsStr>> = c.get_envs().collect();
     for quitada in [
         "TC2_TOKEN_PERSONA",
@@ -41,7 +57,6 @@ fn el_lanzador_quita_credenciales_y_fija_el_idioma() {
             "{clave}"
         );
     }
-    assert_eq!(c.get_program(), OsStr::new(comun::BINARIO));
 }
 
 /// A8-20: el git de sistema comun lee la configuracion de la fixture, no la
@@ -103,16 +118,38 @@ fn git_en_fija_locale_y_prompt() {
 fn salida_rechaza_stderr_en_un_exito() {
     // El stderr lo escribe un alias de git, que trae su propio `sh`: el test
     // no depende de que haya un `sh` en el PATH (IMP-2 de la revision 2).
-    let o = std::process::Command::new("git")
-        .args([
+    let f = comun::Fixture::nueva("soporte-dos-salidas");
+    let o = comun::git::git_salida(
+        &f.raiz,
+        &f.entorno(),
+        &[
             "-c",
             "alias.dos-salidas=!echo ok; echo aviso >&2",
             "dos-salidas",
-        ])
-        .output()
-        .unwrap();
-    assert!(o.status.success(), "{}", comun::volcado(&o));
+        ],
+    );
     comun::salida(&o);
+}
+
+/// 4D-38: `git_intento` devuelve la salida de un git que falla sin hacer
+/// panic, y sin `GIT_CONFIG_GLOBAL` tampoco lanza git.
+#[test]
+fn git_intento_devuelve_el_fallo_y_exige_gitconfig_propio() {
+    let f = comun::Fixture::nueva("soporte-git-intento");
+    let repo = f.repo_sin_remoto("repo");
+    let o = comun::git::git_intento(&repo, &f.entorno(), &["rev-parse", "no-existe"]);
+    assert!(!o.status.success(), "{}", comun::volcado(&o));
+    assert!(
+        comun::texto(&o.stderr).contains("no-existe"),
+        "{}",
+        comun::volcado(&o)
+    );
+    let sin_config = std::panic::catch_unwind(|| {
+        comun::git::git_intento(&f.raiz, &[], &["--version"]);
+    });
+    let error = sin_config.expect_err("sin GIT_CONFIG_GLOBAL no se lanza git");
+    let mensaje = error.downcast_ref::<String>().cloned().unwrap_or_default();
+    assert!(mensaje.contains("GIT_CONFIG_GLOBAL"), "{mensaje}");
 }
 
 /// A8-16 (MEN-3 de la revision 1): `con_fila` exige que la fila escrita sea
@@ -198,6 +235,46 @@ fn http_mock_corta_una_vez_y_sirve_bytes_exactos() {
     assert_eq!(leido, cuerpo);
 }
 
+/// 4D-33: en el puerto de `puerto_cerrado` no escucha nadie.
+#[test]
+fn en_el_puerto_cerrado_no_escucha_nadie() {
+    let puerto = comun::http_mock::puerto_cerrado();
+    assert_ne!(puerto, 0);
+    let c = std::net::TcpStream::connect_timeout(
+        &std::net::SocketAddr::from(([127, 0, 0, 1], puerto)),
+        std::time::Duration::from_secs(5),
+    );
+    assert!(c.is_err(), "conecto con el puerto {puerto}");
+}
+
+/// 4D-35: con `hook_que_deniega` el remoto rechaza el push, y lo acepta al
+/// borrar la ruta que devuelve.
+#[test]
+fn el_hook_que_deniega_rechaza_el_push_hasta_que_se_borra() {
+    let f = comun::Fixture::nueva("soporte-hook");
+    let (bare, clon) = f.remoto_y_clon();
+    comun::escribir(&clon, "nuevo.txt", "x\n");
+    f.crudo(&clon, &["add", "nuevo.txt"]);
+    f.crudo(&clon, &["commit", "-q", "-m", "nuevo"]);
+    let hook = comun::hook_que_deniega(&bare);
+    let push =
+        || comun::git::git_intento(&clon, &f.entorno(), &["push", "-q", "origin", "develop"]);
+    let o = push();
+    assert!(
+        !o.status.success(),
+        "el remoto acepto: {}",
+        comun::volcado(&o)
+    );
+    assert!(
+        comun::texto(&o.stderr).contains("pre-receive"),
+        "{}",
+        comun::volcado(&o)
+    );
+    std::fs::remove_file(&hook).expect("borrar el hook");
+    let o = push();
+    assert!(o.status.success(), "{}", comun::volcado(&o));
+}
+
 /// A8-12: la instantanea comun ve una carpeta vacia nueva, un fichero en una
 /// subcarpeta y un contenido cambiado con el mismo tamano.
 #[test]
@@ -255,6 +332,28 @@ fn instantanea_ignora_los_nombres_excluidos() {
     );
 
     assert!(comun::instantanea(&f.raiz.join("no-existe"), &[]).is_empty());
+}
+
+/// 4D-40 y 4D-41: `Fixture::en_target` nace bajo `CARGO_TARGET_TMPDIR`
+/// vacia (salvo su gitconfig) y se borra al soltarla, con lo que haya dentro.
+#[test]
+fn la_fixture_en_target_nace_vacia_y_se_borra_al_soltarla() {
+    let f = comun::Fixture::en_target("soporte-en-target");
+    let raiz = f.raiz.clone();
+    assert!(
+        raiz.starts_with(std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("tc2-tests")),
+        "{}",
+        raiz.display()
+    );
+    let dentro: Vec<String> = std::fs::read_dir(&raiz)
+        .expect("la carpeta existe")
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(dentro, ["gitconfig"]);
+    comun::escribir(&raiz, "sub/f.txt", "x");
+    drop(f);
+    assert!(!raiz.exists(), "{} sigue ahi", raiz.display());
 }
 
 /// A8-05: una operacion que el doble de `Plataforma` no espera hace

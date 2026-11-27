@@ -591,7 +591,7 @@ fn c7_un_git_log_y_nunca_ella_misma() {
         .map(|i| terminada(&format!("TASK-{i:03}"), i, 5 * i + 5))
         .collect();
     f.poner(&a, &seis);
-    let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+    let g = f.git_remoto();
     let e = estimacion::Entorno {
         dir: &a,
         git: &g,
@@ -748,7 +748,7 @@ fn doctor_cuenta_el_historico() {
     let mal = mal.replacen("| review-x |", "| review |", 1);
     fs.push((r, mal));
     f.poner(&a, &fs);
-    let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+    let g = f.git_remoto();
     let sin =
         |_: &tc2::plataforma::Personas| -> Result<tc2::tablero::Conectada, tc2::tablero::Consulta> {
             Err(tc2::tablero::Consulta::NoConfigurada)

@@ -187,7 +187,9 @@ impl Operacion for Poner {
     }
 }
 
-/// Catalogo vacio: ninguna pendiente que re-ejecutar.
+/// Catalogo vacio: ninguna pendiente que re-ejecutar. Gemelo de
+/// `estado::prueba::sin_catalogo` (`src/estado/prueba.rs`), que es
+/// `pub(crate)` y no se ve desde aqui.
 pub fn sin_catalogo(_: &str) -> Option<Box<dyn Operacion>> {
     None
 }

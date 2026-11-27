@@ -37,7 +37,7 @@ use comun::{Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado::{self, Operacion};
 use tc2::git::Git;
-use tc2::identidad::{Cuenta, Quien};
+use tc2::identidad::Quien;
 use tc2::plataforma::{
     LEER_REVISION, ModeloPuertas, Paso, Plataforma, PrAbierto, Proveedor, RevisionPublicada, Rol,
     Secreto, entorno_git, puertas,
@@ -117,11 +117,7 @@ fn catalogo(a: &str) -> Option<Box<dyn Operacion>> {
 }
 
 fn ana() -> Result<Quien, Informe> {
-    Ok(Quien::Agente(Cuenta {
-        proveedor: Proveedor::GitHub,
-        id: 7,
-        login: "ana".to_owned(),
-    }))
+    Ok(Quien::Agente(comun::remoto::cuenta(7, "ana")))
 }
 
 const RAMA: &str = "feature/task-001-uno";
@@ -485,11 +481,7 @@ fn review_guarda_el_informe_del_head_anterior_antes_del_push() {
             estado::RAMA,
             &sha[..12]
         );
-        let o = std::process::Command::new("git")
-            .args(["show", &ruta])
-            .current_dir(&bare)
-            .output()
-            .unwrap();
+        let o = comun::git::git_intento(&bare, &f.entorno(), &["show", &ruta]);
         o.status
             .success()
             .then(|| serde_json::from_slice(&o.stdout).unwrap())
@@ -586,13 +578,7 @@ fn review_de_una_tarea_de_otra_persona_dice_quien_la_lleva() {
     let f = Fixture::nueva("review-otra-persona");
     let g = f.git();
     let (bare, clon, _wt) = empezada(&f, &g);
-    let beto = || -> Result<Quien, Informe> {
-        Ok(Quien::Agente(Cuenta {
-            proveedor: Proveedor::GitHub,
-            id: 8,
-            login: "beto".to_owned(),
-        }))
-    };
+    let beto = || -> Result<Quien, Informe> { Ok(Quien::Agente(comun::remoto::cuenta(8, "beto"))) };
     let doble = Rc::new(Apuntes::default());
     let antes = f.crudo(&bare, &["rev-parse", estado::RAMA]);
 

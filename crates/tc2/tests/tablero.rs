@@ -418,7 +418,7 @@ fn status_no_construye_adaptador_y_board_aguanta_los_fallos() {
 fn board_con_la_plataforma_de_produccion() {
     let _serie = serie();
     let f = Fixture::nueva("tablero-e2e");
-    let (bare, clon, _) = con_estado(&f);
+    let (_, clon, _) = con_estado(&f);
     let m = Mock::nuevo();
     let pr = |n: u64, rama: &str, draft: bool| {
         format!(
@@ -462,19 +462,18 @@ fn board_con_la_plataforma_de_produccion() {
     // `origin` va por ssh a un host inventado (para detectar la plataforma):
     // el «ssh» sirve el remoto bare, como en `tests/toma.rs`, para que el
     // `fetch` de F3-5b no salga sin red.
-    let ssh = format!(
-        "sh -c 'exec git upload-pack \"$0\"' '{}'",
-        bare.to_string_lossy().replace('\\', "/")
-    );
-    let con_ssh = [
-        ("GIT_SSH_COMMAND", ssh.as_str()),
-        ("GIT_SSH_VARIANT", "simple"),
-    ];
-    let token = [
-        ("TC2_TOKEN_AGENTE", "token-de-prueba"),
-        con_ssh[0],
-        con_ssh[1],
-    ];
+    let ssh = f.entorno_ssh();
+    let con_ssh: Vec<(&str, &str)> = ssh
+        .iter()
+        .map(|(k, v)| {
+            (
+                k.to_str().expect("variable en UTF-8"),
+                v.to_str().expect("valor en UTF-8"),
+            )
+        })
+        .collect();
+    let mut token = vec![("TC2_TOKEN_AGENTE", "token-de-prueba")];
+    token.extend_from_slice(&con_ssh);
     // H5 de la revision 1 de TASK-079: una vez (1 de 4, con la maquina
     // cargada) salio `plataforma` distinto de `ok` aqui sin que se viera cual.
     // No se reprodujo (18 pasadas del binario, 6 a la vez). Si vuelve, el
@@ -640,16 +639,7 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
     );
     let (c, out, err) = tc2(&f, &clon, "es", &["status", "--json"], &[]);
     assert_eq!((c, err.as_str()), (0, ""), "sin cache no se avisa: {out}");
-    tc2::identidad::Cache::en(&clon.join(".git"))
-        .guardar(
-            &tc2::identidad::Cuenta {
-                proveedor: tc2::plataforma::Proveedor::GitHub,
-                id: 7,
-                login: "ana".to_owned(),
-            },
-            tc2::identidad::ahora(),
-        )
-        .unwrap();
+    comun::remoto::identificar(&clon, 7, "ana");
     for args in [
         vec!["status", "--json"],
         vec!["board", "--json", "--sin-plataforma"],

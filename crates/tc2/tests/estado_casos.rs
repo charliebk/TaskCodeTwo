@@ -33,11 +33,11 @@ fn montar_crea_monta_repite_y_vuelve_a_montar() {
         "1"
     );
     // Huerfana: sin historia comun con develop.
-    let mb = std::process::Command::new("git")
-        .current_dir(&bare)
-        .args(["merge-base", "develop", "taskcodetwo/tareas"])
-        .output()
-        .unwrap();
+    let mb = comun::git::git_intento(
+        &bare,
+        &f.entorno(),
+        &["merge-base", "develop", "taskcodetwo/tareas"],
+    );
     assert!(!mb.status.success());
     assert_eq!(
         f.crudo(&clon, &["status", "--porcelain"]),
@@ -144,13 +144,7 @@ fn el_remoto_que_deniega_no_se_reintenta_y_la_contencion_acaba_en_agotada() {
     let antes = f.rama_en(&bare);
 
     // Hook o regla del remoto: `denegada` (8), un solo push.
-    let hook = bare.join("hooks").join("pre-receive");
-    std::fs::write(&hook, "#!/bin/sh\necho rama protegida >&2\nexit 1\n").unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    let hook = comun::hook_que_deniega(&bare);
     let pushes = |g: &Git| {
         g.registro()
             .iter()
@@ -183,10 +177,7 @@ fn el_remoto_que_deniega_no_se_reintenta_y_la_contencion_acaba_en_agotada() {
     assert_eq!(i.salida(false).codigo, 5);
     assert_eq!(op.n.get(), 3, "re-ejecutada en cada intento");
     // Nada escrito: ni en el remoto (solo lo del otro), ni en local.
-    let notas = f.crudo(
-        &bare,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    );
+    let notas = f.ficheros_estado(&bare);
     assert!(!notas.contains("notas/pisada.md"), "{notas}");
     assert_eq!(f.rama_en(&clon), local_antes);
     assert!(!clon.join("tareas/notas/pisada.md").exists());
@@ -282,10 +273,7 @@ fn sin_red_quedan_pendientes_y_se_re_ejecutan_al_volver() {
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("pendientes"), Some("1"), "{}", i.linea());
     assert_eq!(i.valor("rechazadas"), Some("1"), "{}", i.linea());
-    let notas = f.crudo(
-        &bare,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    );
+    let notas = f.ficheros_estado(&bare);
     for n in ["notas/a.md", "notas/c.md", "notas/d.md"] {
         assert!(notas.contains(n), "{n}: {notas}");
     }
@@ -474,13 +462,7 @@ impl Operacion for Firmada {
 fn las_pendientes_no_entran_en_el_commit_firmado() {
     let f = Fixture::nueva("estado-firmado");
     let (bare, clon) = f.remoto_y_clon();
-    let clave = f.raiz.join("clave");
-    let k = std::process::Command::new("ssh-keygen")
-        .args(["-q", "-t", "ed25519", "-N", "", "-C", "prueba", "-f"])
-        .arg(&clave)
-        .output()
-        .unwrap();
-    assert!(k.status.success(), "{}", String::from_utf8_lossy(&k.stderr));
+    let clave = f.clave_ssh();
     let mut entorno = f.entorno();
     for (k, v) in [
         ("GIT_CONFIG_COUNT", "2".to_owned()),
@@ -514,10 +496,7 @@ fn las_pendientes_no_entran_en_el_commit_firmado() {
     );
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("pendientes"), None, "{}", i.linea());
-    let arbol = f.crudo(
-        &bare,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    );
+    let arbol = f.ficheros_estado(&bare);
     assert!(arbol.contains("notas/firmada.md"), "{arbol}");
     assert!(!arbol.contains("notas/pendiente.md"), "{arbol}");
     let cuerpo = f.crudo(&bare, &["cat-file", "-p", "taskcodetwo/tareas"]);
@@ -534,10 +513,7 @@ fn las_pendientes_no_entran_en_el_commit_firmado() {
     // La siguiente operacion normal publica la pendiente, sin firmar.
     let i = escribir_estado(&g, &clon, &Anotar::nueva("notas/otra.md", true));
     assert_eq!(i.valor("pendientes"), Some("1"), "{}", i.linea());
-    let arbol = f.crudo(
-        &bare,
-        &["ls-tree", "-r", "--name-only", "taskcodetwo/tareas"],
-    );
+    let arbol = f.ficheros_estado(&bare);
     assert!(arbol.contains("notas/pendiente.md"), "{arbol}");
     let cuerpo = f.crudo(&bare, &["cat-file", "-p", "taskcodetwo/tareas"]);
     assert!(!cuerpo.contains("gpgsig "), "{cuerpo}");

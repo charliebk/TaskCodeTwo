@@ -8,7 +8,7 @@
 mod comun;
 
 use comun::adaptadores;
-use comun::http_mock::{Mock, Simulada, serie};
+use comun::http_mock::{Mock, Simulada, puerto_cerrado, serie};
 use tc2::plataforma::http::{Base, Cliente, FalloHttp, Metodo};
 use tc2::plataforma::{GitHub, ModeloPuertas, Personas, Plataforma, Rol, Secreto};
 
@@ -476,12 +476,8 @@ fn errores_dirigidos_a_la_persona() {
     );
 
     // Sin red: un puerto cerrado.
-    let cerrado = {
-        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        l.local_addr().unwrap().port()
-    };
     let gh = adaptadores::github(
-        &format!("http://127.0.0.1:{cerrado}"),
+        &format!("http://127.0.0.1:{}", puerto_cerrado()),
         TOKEN,
         &[Rol::Agente],
         Personas::default(),

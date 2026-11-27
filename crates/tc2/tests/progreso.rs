@@ -263,14 +263,13 @@ fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
     let inicio = ahora - 20 * 60;
     let mut salidas = Vec::new();
     let mut ficheros = Vec::new();
-    let vacio = std::env::temp_dir()
-        .join("tc2-tests")
-        .join(format!("progreso-c1-path-{}", std::process::id()));
-    std::fs::create_dir_all(&vacio).unwrap();
+    // PATH sin git: la carpeta de una fixture (solo tiene su gitconfig).
+    let sin_git = Fixture::nueva("progreso-c1-path");
+    let vacio = &sin_git.raiz;
     for n in [10, 1000] {
         let f = Fixture::nueva(&format!("progreso-c1-{n}"));
         let a = repo_con(&f, n, inicio);
-        let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+        let g = f.git_remoto();
         assert_eq!(
             progreso::refrescar(&g, &a, "TASK-007", ahora),
             Ok(Refresco::Escrito)
@@ -301,7 +300,6 @@ fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
         assert!(ms[3] < 200, "mediana {} ms: {ms:?}", ms[3]);
         salidas.push(l);
     }
-    let _ = std::fs::remove_dir_all(&vacio);
     assert_eq!(ficheros[0], ficheros[1]);
     assert_eq!(salidas[0], salidas[1]);
     assert!(
@@ -571,7 +569,7 @@ fn c8_fichero_a_medias_da_el_ultimo_bueno() {
     let f = Fixture::nueva("progreso-c8");
     let ahora = tc2::identidad::ahora();
     let a = repo_con(&f, 8, ahora - 600);
-    let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+    let g = f.git_remoto();
     // Dos calculos: el primero hace 10 min (queda de anterior).
     assert_eq!(
         progreso::refrescar(&g, &a, "TASK-007", ahora - 600),

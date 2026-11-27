@@ -16,14 +16,12 @@
 
 mod comun;
 
-use std::net::TcpListener;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use comun::http_mock::{Mock, Recibida, Simulada, serie};
+use comun::http_mock::{Mock, Recibida, Simulada, puerto_cerrado, serie};
 use comun::{Fixture, escribir};
 use serde_json::{Value, json};
 use tc2::contrato::Resultado;
@@ -42,21 +40,14 @@ const APP: &str = "123456";
 /// se prueba.
 fn clave_rsa(dir: &Path) -> (PathBuf, Vec<u8>) {
     let ruta = dir.join("app.pem");
-    let o = Command::new("ssh-keygen")
-        .args(["-q", "-t", "rsa", "-b", "2048", "-m", "PEM", "-N", "", "-f"])
-        .arg(&ruta)
-        .output()
-        .expect("lanzar ssh-keygen");
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    comun::ssh_keygen(
+        &["-q", "-t", "rsa", "-b", "2048", "-m", "PEM", "-N", "", "-f"],
+        &ruta,
+    );
     let pem = std::fs::read_to_string(&ruta).unwrap();
     // Suposicion del plan: GitHub da (y ssh-keygen -m PEM genera) PKCS#1.
     assert!(pem.starts_with("-----BEGIN RSA PRIVATE KEY-----"), "{pem}");
-    let o = Command::new("ssh-keygen")
-        .args(["-e", "-m", "PEM", "-f"])
-        .arg(dir.join("app.pem.pub"))
-        .output()
-        .expect("lanzar ssh-keygen -e");
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let o = comun::ssh_keygen(&["-e", "-m", "PEM", "-f"], &dir.join("app.pem.pub"));
     let publica = String::from_utf8(o.stdout).unwrap();
     let b64: String = publica
         .lines()
@@ -379,12 +370,6 @@ fn causa(r: Result<Secreto, FalloCredencial>) -> (&'static str, String) {
 
 fn app_del_agente(pem: &str, base: &str) -> CredencialesApp {
     CredencialesApp::nueva(APP, pem, Base::nueva(base).unwrap(), "o/r", Rol::Agente).unwrap()
-}
-
-/// Un puerto local en el que no escucha nadie.
-fn puerto_cerrado() -> u16 {
-    let l = TcpListener::bind("127.0.0.1:0").unwrap();
-    l.local_addr().unwrap().port()
 }
 
 /// IMP-1 / MENOR-3: el token se renueva cuando le quedan menos de

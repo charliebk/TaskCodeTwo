@@ -19,7 +19,13 @@ pub const BINARIO: &str = env!("CARGO_BIN_EXE_tc2");
 /// `tc2` listo para lanzar con la base comun; el test pone carpeta,
 /// argumentos y lo que le haga falta.
 pub fn orden_tc2() -> Command {
-    let mut c = Command::new(BINARIO);
+    orden_de(Path::new(BINARIO))
+}
+
+/// Como [`orden_tc2`], con el ejecutable `exe` (una copia del binario, como
+/// la «instalacion» de `actualizar --cli`).
+pub fn orden_de(exe: &Path) -> Command {
+    let mut c = Command::new(exe);
     c.env("LC_ALL", "C")
         .env("GIT_TERMINAL_PROMPT", "0")
         .env(tc2::i18n::VARIABLE, "es");

@@ -29,6 +29,15 @@ pub const PERSONAS: &str =
 pub const CONFIG_AUTOMATICO: &str = "---\nformato: 2\nmodo_flujo: automatico\n";
 
 impl Fixture {
+    /// Entorno de git cuyo «ssh» es `guion` (variante simple: solo el host y
+    /// la orden remota).
+    pub fn entorno_con_ssh(&self, guion: &str) -> Vec<(OsString, OsString)> {
+        let mut e = self.entorno();
+        e.push(("GIT_SSH_COMMAND".into(), guion.into()));
+        e.push(("GIT_SSH_VARIANT".into(), "simple".into()));
+        e
+    }
+
     /// Entorno de git con el «ssh» que sirve el remoto bare de la fixture
     /// (`upload-pack` para leer, `receive-pack` para publicar).
     pub fn entorno_ssh(&self) -> Vec<(OsString, OsString)> {
@@ -37,28 +46,26 @@ impl Fixture {
             .join("remoto.git")
             .to_string_lossy()
             .replace('\\', "/");
-        let mut e = self.entorno();
-        e.push((
-            "GIT_SSH_COMMAND".into(),
-            format!(
-                "sh -c 'case \"$2\" in *receive-pack*) exec git receive-pack \"$0\";; *) exec git upload-pack \"$0\";; esac' '{bare}'"
-            )
-            .into(),
-        ));
-        e.push(("GIT_SSH_VARIANT".into(), "simple".into()));
-        e
+        self.entorno_con_ssh(&format!(
+            "sh -c 'case \"$2\" in *receive-pack*) exec git receive-pack \"$0\";; *) exec git upload-pack \"$0\";; esac' '{bare}'"
+        ))
     }
 
     /// Entorno de git cuyo «ssh» no llega al host, como sin red.
     pub fn entorno_sin_red(&self) -> Vec<(OsString, OsString)> {
-        let mut e = self.entorno();
-        e.push((
-            "GIT_SSH_COMMAND".into(),
-            "sh -c 'echo \"ssh: connect to host github.com port 22: Connection refused\" >&2; exit 255'"
-                .into(),
-        ));
-        e.push(("GIT_SSH_VARIANT".into(), "simple".into()));
-        e
+        self.entorno_con_ssh(
+            "sh -c 'echo \"ssh: connect to host github.com port 22: Connection refused\" >&2; exit 255'",
+        )
+    }
+
+    /// Puerto Git de la capa con el remoto de la fixture ([`Fixture::entorno_ssh`]).
+    pub fn git_remoto(&self) -> Git {
+        Git::nuevo().con_entorno(self.entorno_ssh())
+    }
+
+    /// Puerto Git de la capa sin red ([`Fixture::entorno_sin_red`]).
+    pub fn git_sin_red(&self) -> Git {
+        Git::nuevo().con_entorno(self.entorno_sin_red())
     }
 
     /// `git <args>` en `dir` con el remoto de la fixture.
@@ -100,7 +107,7 @@ impl Fixture {
     /// `op` por la transaccion desde `dir`, con el remoto de la fixture;
     /// tiene que salir `ok`.
     pub fn transaccion(&self, dir: &Path, op: &dyn Operacion) {
-        let g = Git::nuevo().con_entorno(self.entorno_ssh());
+        let g = self.git_remoto();
         let i = estado::transaccion(&Contexto::nuevo(&g, dir, &sin_catalogo, None), op);
         assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     }
@@ -229,7 +236,8 @@ pub fn worktree(dir: &Path, id: &str) -> PathBuf {
     dir.join(".taskcodetwo").join("worktrees").join(id)
 }
 
-/// La cuenta de GitHub `id`/`login`.
+/// La cuenta de GitHub `id`/`login`. Gemela de `estado::prueba::cuenta`
+/// (`src/estado/prueba.rs`), que es `pub(crate)` y no se ve desde aqui.
 pub fn cuenta(id: u64, login: &str) -> Cuenta {
     Cuenta {
         proveedor: Proveedor::GitHub,
