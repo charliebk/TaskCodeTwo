@@ -37,6 +37,151 @@ un lanzador con partes de Output, es_hora, tarea, bloque/leer2, fotos de carpeta
 - [ ] 4D-49 (Duplicacion IMPORTANTE, crates/tc2/tests/progreso.rs:442) corregido y comprobado contra el informe: Bucle try_wait con plazo y sleep, la misma lógica que proceso::esperar_con_plazo (crates/tc2/src/proceso.rs:32-51). Pendiente anotado en TASK-150
 - [ ] 4D-50 (Diluvio MENOR, crates/tc2/tests/identidades.rs:364) corregido y comprobado contra el informe: iso_formatea_como_github repite el test de fecha::instante de crates/tc2/src/fecha.rs:51-56
 
+## Resultado
+
+Que se hizo, por ID (en el orden del plan; rutas relativas a `crates/tc2/`):
+
+- **4D-49 — `c127224`.** `src/lib.rs`: `mod proceso` pasa a `pub mod proceso`;
+  `proceso::esperar_con_plazo` pasa de `pub(crate)` a `pub` (unico cambio de
+  produccion; `grupo_propio` sigue `pub(crate)`). El bucle `try_wait` + plazo +
+  `sleep` de `tests/progreso.rs` (R1-01) pasa a
+  `tc2::proceso::esperar_con_plazo(&mut hijo.0, limite)`; `Hijo` y su `Drop`
+  se quedan. Sin test nuevo (`esperar_con_plazo` ya tiene los suyos).
+- **4D-42 — `7071df2`.** Nuevo `comun::partes(&Output) -> (Option<i32>,
+  String, String)` en `comun/lanzador.rs`, reexportado; `volcado` la usa. Los
+  lanzadores locales de `tablero`, `siguiente`, `frescura`, `progreso`,
+  `roadmap`, `estimacion`, `doctor` y `recursos` (y de arrastre `importar`,
+  `hallazgos` y los dos de `aprobar`) pasan a `partes(&comun::lanzar(dir,
+  entorno, args))`, con su entorno propio como pares (`tc2::i18n::VARIABLE`
+  para el idioma). El codigo pasa a `Option<i32>` en todos (decision 1): las
+  comparaciones `c == 0`, `(0, "")`, `c == 0 || c == 3`... pasan a `Some(..)`
+  / `matches!(c, Some(0 | 3))`. Se borran el `tc2` de `siguiente` y
+  `estimacion` que solo envolvian. Test nuevo:
+  `partes_da_codigo_stdout_y_stderr_en_su_sitio`.
+- **4D-43 — `a492abe`.** `convivencia_016.rs` lanza `new` con `comun::lanzar`
+  + `volcado`. Arrastre: `siguiente.rs` (`next` sin red), `estimacion.rs`
+  (`llamadas`, con `GIT_TRACE` como par) y `progreso.rs` (C11, con `HOME`,
+  `USERPROFILE` y `CLAUDE_CONFIG_DIR` como pares) pasan a `comun::lanzar`.
+- **4D-44 — `5935f09`.** Nuevo `comun::es_hora(h)` en `comun/mod.rs`, que
+  delega en `tc2::estimacion::real::segundos_de(h).is_some()`. Se borra la de
+  `frescura.rs` (11 usos pasan a la comun) y la clausura de `tablero.rs`
+  (`sin_hora` usa `s.get(i..i + 20).is_some_and(comun::es_hora)`). Test nuevo:
+  `es_hora_acepta_solo_horas_utc_validas`.
+- **4D-45 — `3c175a4`.** Nuevo `comun::tareas::tarea_con(id, sprint, estado,
+  deps, ajustar)`; `tarea()` delega en ella y la regla de la descartada queda
+  en un solo sitio. Los `tarea()` de `recursos.rs` y `tablero.rs` pasan a
+  delegar en `tarea_con` con solo lo suyo (skills y agente de revision; rama
+  y asignado). Test nuevo: `tarea_con_aplica_el_ajuste_sobre_la_base`.
+- **4D-46 — `742e524`.** Nuevos `comun::tareas::bloque_estimacion(md)` y
+  `comun::tareas::leer2(md)`. Se borran `bloque` y `leer2` de
+  `estimacion.rs`, `estimacion` de `toma.rs` y `leer2` de `tarea.rs`, que gana
+  `mod comun;`. Sin test propio (plan): se prueban por sus usos.
+- **4D-47 — `549e13b`.** Nuevos `Fixture::refs(dir, patrones)` y
+  `Fixture::worktrees_con(dir, ordenes)` en `comun/mod.rs`; `huella` se
+  reescribe encima. Los usan las fotos de `doctor.rs`, `init.rs`
+  (`huella_repo`), `tablero.rs` y `frescura.rs` (estas dos pasan de «status
+  del clon + status de `tareas/`» a «worktree list + status de cada
+  worktree»). Arrastre de `refs`: `alta.rs` (6), `importar.rs` (se borra su
+  `refs` local; 4 usos), `convivencia_016.rs`, `recursos.rs` y `roadmap.rs`.
+  Carpetas: se borran `huella_carpeta` de `recursos.rs` (pasa a
+  `comun::instantanea(dir, &[".git"])`, sin la mtime, decision 2; la foto gana
+  los worktrees con su status) y `recorrer` de `convivencia_016.rs` (pasa a
+  `comun::instantanea`). Tests nuevos: `refs_filtra_por_los_patrones` y
+  `worktrees_con_lanza_las_ordenes_en_cada_worktree`.
+- **4D-48 — `fc24d08`.** `plan_approve_review_usan_la_seleccion` de
+  `aprobar.rs` pasa a `f.preparar(&Preparar { config, altas, .. })`. Arrastre:
+  nuevo `Fixture::subir_a_develop(dir, ficheros, mensaje)`; lo usan
+  `Fixture::preparar`, `tablero.rs` (2), `doctor.rs`, `recursos.rs`,
+  `roadmap.rs` y `convivencia_016.rs`. Test nuevo:
+  `subir_a_develop_publica_los_ficheros_en_el_remoto`.
+- **4D-50 — `eb2ac33`.** Se borra `iso_formatea_como_github` de
+  `identidades.rs`; lo cubre `fecha::tests::instante_en_utc`.
+- **Estilo — `60a1487`.** `cargo fmt` de lo anterior (incluida la firma de
+  `esperar_con_plazo` en una linea).
+
+Arrastre del plan (decision 5), todo hecho: `subir_a_develop`; los lanzadores
+en linea de `siguiente`, `estimacion` y `progreso`; los `refs` de `alta`,
+`importar`, `roadmap` y `convivencia_016`; y los lanzadores de `importar`,
+`hallazgos` y `aprobar`.
+
+Suposiciones del plan comprobadas:
+
+- `Cargo.toml` del workspace: `publish = false` (linea 13), asi que publicar
+  `tc2::proceso::esperar_con_plazo` no la expone fuera del repo.
+- `es_hora` mas estricta (valida el calendario): `frescura` y `tablero` en
+  verde con ella; el test nuevo rechaza `2026-02-30T09:00:00Z`.
+- `tareas/` es un worktree del clon en las fotos de `tablero` y `frescura`
+  (`estado::montar`): las dos en verde con `worktrees_con`.
+- `tarea.rs` compila `comun` entero sin avisos (el `allow(dead_code)` de
+  `comun` basta); clippy limpio.
+
+Comprobacion por ID (`git grep` en `crates/tc2/tests`, sin contar `comun/` ni
+los tests de `soporte.rs`): `unwrap_or(-1)` 0; `fn es_hora`/`let es_hora` 0;
+`fn bloque(` de estimacion, `fn estimacion(`, `fn leer2` 0; `try_wait` 0;
+`huella_carpeta` 0 y `recorrer` solo el de `comun/instantanea.rs` y el de
+`config.rs` (recorre YAML, otra cosa); `iso_formatea_como_github` 0;
+`"for-each-ref", "--format=%(refname) %(objectname)"` 0; `"worktree",
+"list"` solo los que el plan deja (`init.rs:946`, `desinstalar.rs:492`) y la
+asercion de `init.rs:132` (no es una foto). Ningun lanzador local queda que
+descomponga un `Output` con la forma de `lanzar`: los que quedan con
+`from_utf8_lossy` son `inyeccion.rs` y `revisoras.rs`, que el plan deja por
+no tener esa forma, y `llamadas` de `estimacion.rs` devuelve las llamadas de
+git, no stderr.
+
+Divergencias y pendientes:
+
+- Un commit de estilo (`60a1487`) ademas de uno por ID: `cargo fmt` reflowo
+  lineas tocadas en varios IDs.
+- Los mutantes M4 (`refs`) y M5 (`worktrees_con`) se metieron a la vez y se
+  lanzaron los dos tests juntos: cada test solo usa su ayudante, asi que cada
+  ROJO es de su mutante.
+- Fuera del plan y sin tocar (Desviacion): `tablero.rs:421` repite la forma
+  de `subir_a_develop` (config con `api` del mock) y otros tests la repiten
+  tambien (`config.rs:348` y `:405`, `identidad.rs:113`, `revision.rs:318` y
+  `:468`, `revisoras.rs:141`); y `estimacion.rs:271-277` construye tareas
+  «Vieja» con su propia descartada (cuerpo `plantilla`, motivo «no»), que el
+  informe no cita. Quedan para la siguiente auditoria.
+- `iso_formatea_como_github` probaba tambien 2099-01-01 y 2000-02-29 a
+  medianoche; `instante_en_utc` cubre 2000-02-29T23:59:59 y otras: se acepta
+  como el plan.
+
+Verificacion (target propio en
+`%LOCALAPPDATA%\pruebas-claude\TaskCodeTwo\task-160`):
+
+- `cargo fmt --all`: aplicado (`60a1487`).
+- `cargo clippy -p tc2 --all-targets -- -D warnings`: sin avisos.
+- `cargo test -p tc2 --no-run`: compila todo, E2E incluidos.
+- **Suite completa** (`cargo test --workspace --no-fail-fast`): 51 binarios,
+  **906 en verde, 0 fallos, 13 ignorados**, exit 0. No hubo fallos
+  intermitentes ni relanzamientos. Los `#[test]` del workspace pasan de 870
+  (`a14a302`) a 875: +6 de `soporte.rs` y -1 de 4D-50, como pedia el plan.
+  TASK-159 anoto 900, asi que se esperaban 905; el +1 de diferencia no sale de
+  los `#[test]` de esta tarea (los commits de TASK-159 posteriores a su
+  recuento no anaden tests) y no se ha investigado mas.
+
+## Autorrevision
+
+- 4D — 60a1487: helper buscado, usos buscados, criterios citados, 6 tests mutados
+  - M1 (4D-42): `partes` intercambia stdout y stderr. ROJO:
+    `partes_da_codigo_stdout_y_stderr_en_su_sitio`. Restaurado.
+  - M2 (4D-44): `es_hora` devuelve siempre `true`. ROJO:
+    `es_hora_acepta_solo_horas_utc_validas`. Restaurado.
+  - M3 (4D-45): `tarea_con` no llama a `ajustar`. ROJO:
+    `tarea_con_aplica_el_ajuste_sobre_la_base` (sin la rama). Restaurado.
+  - M4 (4D-47): `Fixture::refs` ignora los patrones. ROJO:
+    `refs_filtra_por_los_patrones`. Restaurado.
+  - M5 (4D-47): `Fixture::worktrees_con` se salta el bucle de los worktrees
+    (`lines().take(0)`). ROJO:
+    `worktrees_con_lanza_las_ordenes_en_cada_worktree`. Restaurado.
+  - M6 (4D-48): `Fixture::subir_a_develop` sin el `push`. ROJO:
+    `subir_a_develop_publica_los_ficheros_en_el_remoto`. Restaurado.
+  - Antes de cada ayudante se busco con `git grep` si ya existia en `comun` o
+    en el crate (de ahi `proceso::esperar_con_plazo`,
+    `estimacion::real::segundos_de` y `comun::instantanea`). Ningun fichero
+    nuevo en `tests/comun`; ningun envoltorio de una sola llamada (los
+    `tarea()` locales de `recursos` y `tablero` anaden lo suyo sobre
+    `tarea_con`).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
