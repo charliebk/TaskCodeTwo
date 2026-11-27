@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-163-regla-4d-listas-repetidas-en-verificacio
 asignado_a: charlie.bk@gmail.com
@@ -140,6 +140,7 @@ relativas a `crates/tc2/`):
 | 2026-11-27T15:41:34Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-27T15:41:36Z | start | automatico | persona | 0.19.0 |
 | 2026-11-27T16:46:12Z | review | automatico | persona | 0.19.0 |
+| 2026-11-27T19:09:18Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -153,3 +154,10 @@ relativas a `crates/tc2/`):
 ## Verificacion ligera
 
 - 2026-11-27T18:16:11Z: ronda 1; commit revisado 781a577710f11198874b3eda21f4228c5fc322c2; commit verificado 1daedda3c2da36a69d11789ee7d84c451c193b15; ficheros: crates/tc2/src/confianza/mod.rs; corregidos: MEN-1; pendientes: MEN-2
+
+## Duracion
+
+- Estimada: 95 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 208 min
+- Paso de la hora: 208 min reales frente a 95 estimados
+- Cierre (finish): 3173 s, de 2026-11-27T18:16:25Z a 2026-11-27T19:09:18Z
