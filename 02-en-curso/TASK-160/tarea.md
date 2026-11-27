@@ -203,6 +203,7 @@ Verificacion (target propio en
     `tarea()` locales de `recursos` y `tablero` anaden lo suyo sobre
     `tarea_con`).
 - 4D — adc62ec: usos buscados, 0 tests mutados (sustitucion sin salida nueva)
+- rust-wasm-reviewer — 2c2d97a
 
 ## Transiciones
 
