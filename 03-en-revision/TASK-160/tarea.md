@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3279566
 tokens_implementacion: 54245446
-tokens_revision: null
+tokens_revision: 10156334
 creado: 2026-11-26
 actualizado: 2026-11-27
 dependencias: []
@@ -204,6 +204,8 @@ Verificacion (target propio en
     `tarea_con`).
 - 4D — adc62ec: usos buscados, 0 tests mutados (sustitucion sin salida nueva)
 - rust-wasm-reviewer — 2c2d97a
+- rust-wasm-reviewer — ccafeb2
+- 4D ronda 1 — ccafeb2: usos buscados (`(*k).into(), (*v).into()` y `partes(&lanzar(` en crates/tc2/tests), tests mutados por el corrector en soporte.rs
 
 ## Transiciones
 
@@ -213,6 +215,7 @@ Verificacion (target propio en
 | 2026-11-27T04:52:49Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-27T04:52:50Z | start | automatico | persona | 0.19.0 |
 | 2026-11-27T06:25:26Z | review | automatico | persona | 0.19.0 |
+| 2026-11-27T07:26:27Z | review | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -221,3 +224,4 @@ Verificacion (target propio en
 | 2026-11-27T04:52:49Z | diseno | agente:a3307a880f42015b8 | 74 | 133668 | 3114176 | 31648 | 65 | 3279566 | - | - |
 | 2026-11-27T06:25:26Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 32 | 13982 | 11098297 | 5611 | 0 | 11117922 | - | - |
 | 2026-11-27T06:25:26Z | implementacion | agente:aedf452c10f53a52e | 362 | 342731 | 42674956 | 109475 | 43 | 43127524 | - | - |
+| 2026-11-27T06:59:57Z | revision | agente:a56194e2f678d09aa | 114 | 226178 | 9896096 | 33946 | 6 | 10156334 | 1 | rust-wasm-reviewer |
