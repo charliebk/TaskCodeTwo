@@ -24,6 +24,51 @@ pub(crate) fn grupo_propio(c: &mut Command) -> &mut Command {
     c
 }
 
+/// La orden que lanza `linea` con la shell `shell` (`cmd`, `pwsh` o una
+/// POSIX con `-c`), la unica de `tc2` (4D-57): la de `tc2 verificar` y la
+/// de los tests de [`prueba::shell`].
+pub(crate) fn orden_de_shell(shell: &str, linea: &str) -> Command {
+    match shell {
+        "cmd" => {
+            let mut c = Command::new("cmd");
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                c.raw_arg(format!("/d /s /c \"{linea}\""));
+            }
+            #[cfg(not(windows))]
+            c.args(["/d", "/s", "/c", linea]);
+            c
+        }
+        "pwsh" => {
+            let mut c = Command::new("pwsh");
+            c.args(["-NoProfile", "-NonInteractive", "-Command", linea]);
+            c
+        }
+        otra => {
+            let mut c = Command::new(otra);
+            c.args(["-c", linea]);
+            c
+        }
+    }
+}
+
+/// Soporte de los tests que lanzan una shell.
+#[cfg(test)]
+pub(crate) mod prueba {
+    use std::process::Command;
+
+    /// [`super::orden_de_shell`] con la shell del sistema: `cmd` con
+    /// `windows` en Windows y `sh` con `unix` en los demas.
+    pub(crate) fn shell(windows: &str, unix: &str) -> Command {
+        if cfg!(windows) {
+            super::orden_de_shell("cmd", windows)
+        } else {
+            super::orden_de_shell("sh", unix)
+        }
+    }
+}
+
 /// Espera a `hijo` como mucho `plazo`: `Ok(Some(estado))` si acabo y
 /// `Ok(None)` si se cumplio el plazo. Al cumplirse, o si falla `try_wait`
 /// (sin saber si sigue vivo), se mata el arbol entero ([`matar_arbol`]) y el
@@ -87,18 +132,10 @@ mod tests {
     #[test]
     fn al_plazo_mata_el_arbol_entero() -> io::Result<()> {
         use std::io::Read as _;
-        let mut c = if cfg!(windows) {
-            let mut c = Command::new("cmd");
-            c.args([
-                "/c",
-                "start /b ping -n 30 127.0.0.1 & ping -n 30 127.0.0.1 >nul",
-            ]);
-            c
-        } else {
-            let mut c = Command::new("sh");
-            c.args(["-c", "sleep 30 & sleep 30"]);
-            c
-        };
+        let mut c = prueba::shell(
+            "start /b ping -n 30 127.0.0.1 & ping -n 30 127.0.0.1 >nul",
+            "sleep 30 & sleep 30",
+        );
         grupo_propio(&mut c)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())

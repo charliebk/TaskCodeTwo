@@ -19,7 +19,7 @@
 
 use std::io::{IsTerminal, Read};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 use crate::Salida;
@@ -312,33 +312,6 @@ enum Fin {
     Timeout,
 }
 
-/// La linea de la shell: `<shell> <opciones> "<comando> --perfil <p>"`.
-fn orden_de_shell(shell: &str, linea: &str) -> Command {
-    match shell {
-        "cmd" => {
-            let mut c = Command::new("cmd");
-            #[cfg(windows)]
-            {
-                use std::os::windows::process::CommandExt;
-                c.raw_arg(format!("/d /s /c \"{linea}\""));
-            }
-            #[cfg(not(windows))]
-            c.args(["/d", "/s", "/c", linea]);
-            c
-        }
-        "pwsh" => {
-            let mut c = Command::new("pwsh");
-            c.args(["-NoProfile", "-NonInteractive", "-Command", linea]);
-            c
-        }
-        otra => {
-            let mut c = Command::new(otra);
-            c.args(["-c", linea]);
-            c
-        }
-    }
-}
-
 fn lanzar(
     raiz: &Path,
     v: &Verificacion,
@@ -347,7 +320,7 @@ fn lanzar(
     captura: Option<&Path>,
 ) -> std::io::Result<Fin> {
     let linea = format!("{} --perfil {perfil}", v.comando);
-    let mut c = orden_de_shell(&v.shell, &linea);
+    let mut c = crate::proceso::orden_de_shell(&v.shell, &linea);
     c.current_dir(raiz)
         .env("TC2_PERFIL", perfil)
         .stdin(Stdio::null());

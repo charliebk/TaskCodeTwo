@@ -758,22 +758,7 @@ pub fn sustituir_con(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Una orden de shell segun el sistema (`cmd /c` en Windows, `sh -c` en
-    /// los demas), con `TC2_PRUEBA=1`.
-    fn shell(windows: &str, unix: &str) -> Command {
-        let mut c = if cfg!(windows) {
-            let mut c = Command::new("cmd");
-            c.args(["/c", windows]);
-            c
-        } else {
-            let mut c = Command::new("sh");
-            c.args(["-c", unix]);
-            c
-        };
-        c.env("TC2_PRUEBA", "1");
-        c
-    }
+    use crate::proceso::prueba::shell;
 
     /// Revision 2, MEN-6: el plazo se cumple aunque el hijo deje un nieto
     /// con las tuberias heredadas (aqui, un shell que lanza una espera larga
