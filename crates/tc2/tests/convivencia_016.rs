@@ -67,10 +67,7 @@ fn huella_016(f: &Fixture, bare: &Path, clon: &Path) -> BTreeMap<String, String>
         (bare, "refs/heads/develop refs/heads/main refs/taskcode/"),
     ] {
         let patrones: Vec<&str> = refs.split(' ').collect();
-        h.insert(
-            format!("refs@{}", dir.display()),
-            f.refs(dir, &patrones),
-        );
+        h.insert(format!("refs@{}", dir.display()), f.refs(dir, &patrones));
     }
     h.insert(
         "arbol-develop".to_owned(),

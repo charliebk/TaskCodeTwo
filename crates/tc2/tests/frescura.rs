@@ -548,7 +548,11 @@ fn c9_el_stdout_de_roadmap_es_lo_que_publicaria_escribir() {
     assert_eq!(c, Some(0), "{impreso} {err}");
     assert!(!impreso.contains("sincronizado"), "{impreso}");
     let (c, out, _) = tc2(&f, &a, &["roadmap", "--comparar"]);
-    assert_eq!((c, valor(&out, "motivo")), (Some(3), Some("desfasado")), "{out}");
+    assert_eq!(
+        (c, valor(&out, "motivo")),
+        (Some(3), Some("desfasado")),
+        "{out}"
+    );
     // `--comparar` tambien dice la frescura (M1 de la revision 1).
     assert_eq!(valor(&out, "remoto"), Some("consultado"), "{out}");
     assert!(valor(&out, "sincronizado").is_some_and(es_hora), "{out}");

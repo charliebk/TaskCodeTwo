@@ -388,7 +388,10 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
     let despues = f.publicado(&bare, "TASK-006/tarea.md");
     let nuevo = bloque_estimacion(&despues);
     let e = Estimacion::leer(&nuevo).unwrap();
-    assert_eq!(e.n, Estimacion::leer(&bloque_estimacion(&antes)).unwrap().n + 1);
+    assert_eq!(
+        e.n,
+        Estimacion::leer(&bloque_estimacion(&antes)).unwrap().n + 1
+    );
     let cuando = estimacion::real::segundos_de(&e.calculada).unwrap();
     assert!(
         (t0 as i64..=t1 as i64).contains(&cuando),

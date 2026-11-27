@@ -29,12 +29,7 @@ fn fichero(f: &Fixture, nombre: &str, contenido: &str) -> PathBuf {
 }
 
 /// `import <fichero> [args]`: (codigo, stdout, stderr).
-fn importar(
-    f: &Fixture,
-    dir: &Path,
-    ruta: &Path,
-    mas: &[&str],
-) -> (Option<i32>, String, String) {
+fn importar(f: &Fixture, dir: &Path, ruta: &Path, mas: &[&str]) -> (Option<i32>, String, String) {
     let mut args = vec!["import", ruta.to_str().unwrap()];
     args.extend_from_slice(mas);
     comun::partes(&tc2(f, dir, &args))
@@ -212,7 +207,11 @@ fn c2_dependencias_externas_validadas_y_errores_sin_commit() {
         assert!(out.starts_with("import uso "), "{out}");
         assert_eq!(valor(&out, "motivo"), Some(motivo), "{out}");
         assert_eq!(err.lines().count(), 1, "{err}");
-        assert_eq!(sha, f.refs(&bare, &[]), "{nombre}: la rama de estado cambio");
+        assert_eq!(
+            sha,
+            f.refs(&bare, &[]),
+            "{nombre}: la rama de estado cambio"
+        );
     }
 }
 
@@ -225,7 +224,11 @@ fn c4_dos_entradas_mas_crean_solo_esas_dos() {
     let base = lote("hito", 4, 5, |_| None);
     let ruta = fichero(&f, "hito.md", &base);
     let (codigo, out, _) = importar(&f, &a, &ruta, &[]);
-    assert_eq!((codigo, valor(&out, "creadas")), (Some(0), Some("5")), "{out}");
+    assert_eq!(
+        (codigo, valor(&out, "creadas")),
+        (Some(0), Some("5")),
+        "{out}"
+    );
     // Otra tarea entre medias: los nuevos IDs van detras.
     assert_eq!(tc2(&f, &a, &["new", "Entre medias"]).status.code(), Some(0));
     let ampliado = format!(

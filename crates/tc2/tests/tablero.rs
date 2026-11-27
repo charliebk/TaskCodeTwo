@@ -305,7 +305,10 @@ fn board_y_status_no_escriben_nada() {
         let (c, out, _) = tc2(&otra, &sin, "es", &[orden], &[]);
         assert_eq!(
             (c, out),
-            (Some(3), format!("{orden} rechazada motivo=sin-rama-de-estado\n"))
+            (
+                Some(3),
+                format!("{orden} rechazada motivo=sin-rama-de-estado\n")
+            )
         );
     }
 }

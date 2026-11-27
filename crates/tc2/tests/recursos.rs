@@ -670,6 +670,9 @@ fn argumentos_de_mas_son_uso() {
     let claude = maquina(&f, NORMAL);
     let (_, clon) = repo(&f, None, &[]);
     let (c, out, err) = tc2(&f, &clon, &claude, &["doctor", "--recursos", "x"]);
-    assert_eq!((c, out.as_str()), (Some(2), "doctor uso motivo=argumentos\n"));
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(2), "doctor uso motivo=argumentos\n")
+    );
     assert_eq!(err.lines().count(), 1, "{err}");
 }

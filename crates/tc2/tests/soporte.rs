@@ -213,7 +213,13 @@ fn worktrees_con_lanza_las_ordenes_en_cada_worktree() {
     f.crudo(&repo, &["worktree", "add", "-q", "-b", "otra", "../otro"]);
     comun::escribir(&f.raiz.join("otro"), "suelto.txt", "x\n");
     comun::escribir(&repo, "principal.txt", "y\n");
-    let s = f.worktrees_con(&repo, &[&["status", "--porcelain"], &["rev-parse", "--abbrev-ref", "HEAD"]]);
+    let s = f.worktrees_con(
+        &repo,
+        &[
+            &["status", "--porcelain"],
+            &["rev-parse", "--abbrev-ref", "HEAD"],
+        ],
+    );
     assert_eq!(
         s.lines().filter(|l| l.starts_with("worktree ")).count(),
         2,
@@ -231,7 +237,10 @@ fn subir_a_develop_publica_los_ficheros_en_el_remoto() {
     let f = comun::Fixture::nueva("soporte-subir");
     let (bare, clon) = f.remoto_y_clon();
     f.subir_a_develop(&clon, &[("a/uno.txt", "1\n"), ("dos.txt", "2\n")], "subida");
-    assert_eq!(f.crudo(&bare, &["log", "-1", "--format=%s", "develop"]), "subida\n");
+    assert_eq!(
+        f.crudo(&bare, &["log", "-1", "--format=%s", "develop"]),
+        "subida\n"
+    );
     assert_eq!(f.crudo(&bare, &["show", "develop:a/uno.txt"]), "1\n");
     assert_eq!(f.crudo(&bare, &["show", "develop:dos.txt"]), "2\n");
 }

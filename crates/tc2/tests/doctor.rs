@@ -179,7 +179,10 @@ fn sin_git_falla_y_fuera_de_un_repo_rechaza() {
     assert_eq!(err.lines().count(), 1, "{err}");
     // C11 de TASK-080: `--recursos` con algo de mas es uso.
     let (c, out, _) = tc2(&f, &vacia, &["doctor", "--recursos", "x"], &[]);
-    assert_eq!((c, out.as_str()), (Some(2), "doctor uso motivo=argumentos\n"));
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(2), "doctor uso motivo=argumentos\n")
+    );
     // Fuera de un repo, `--recursos` rechaza como `doctor`.
     let (c, out, _) = tc2(&f, &vacia, &["doctor", "--recursos"], &[]);
     assert_eq!(
