@@ -250,6 +250,29 @@ fn en_el_puerto_cerrado_no_escucha_nadie() {
     assert!(c.is_err(), "conecto con el puerto {puerto}");
 }
 
+/// 4D-35: con `hook_que_deniega` el remoto rechaza el push, y lo acepta al
+/// borrar la ruta que devuelve.
+#[test]
+fn el_hook_que_deniega_rechaza_el_push_hasta_que_se_borra() {
+    let f = comun::Fixture::nueva("soporte-hook");
+    let (bare, clon) = f.remoto_y_clon();
+    comun::escribir(&clon, "nuevo.txt", "x\n");
+    f.crudo(&clon, &["add", "nuevo.txt"]);
+    f.crudo(&clon, &["commit", "-q", "-m", "nuevo"]);
+    let hook = comun::hook_que_deniega(&bare);
+    let push = || comun::git::git_intento(&clon, &f.entorno(), &["push", "-q", "origin", "develop"]);
+    let o = push();
+    assert!(!o.status.success(), "el remoto acepto: {}", comun::volcado(&o));
+    assert!(
+        comun::texto(&o.stderr).contains("pre-receive"),
+        "{}",
+        comun::volcado(&o)
+    );
+    std::fs::remove_file(&hook).expect("borrar el hook");
+    let o = push();
+    assert!(o.status.success(), "{}", comun::volcado(&o));
+}
+
 /// A8-12: la instantanea comun ve una carpeta vacia nueva, un fichero en una
 /// subcarpeta y un contenido cambiado con el mismo tamano.
 #[test]

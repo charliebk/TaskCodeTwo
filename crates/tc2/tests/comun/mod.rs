@@ -172,6 +172,21 @@ impl Drop for Fixture {
     }
 }
 
+/// Hook `pre-receive` en el remoto bare `bare` que rechaza todo push (como
+/// una regla del remoto); devuelve su ruta, para quitarlo borrandola.
+pub fn hook_que_deniega(bare: &Path) -> PathBuf {
+    let hook = bare.join("hooks").join("pre-receive");
+    std::fs::write(&hook, "#!/bin/sh\necho rama protegida >&2\nexit 1\n")
+        .expect("escribir el hook");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755))
+            .expect("hacer ejecutable el hook");
+    }
+    hook
+}
+
 /// `ssh-keygen <args> <fichero>`; exige exito y devuelve la salida.
 pub fn ssh_keygen(args: &[&str], fichero: &Path) -> Output {
     let o = Command::new("ssh-keygen")

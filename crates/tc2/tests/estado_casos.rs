@@ -144,13 +144,7 @@ fn el_remoto_que_deniega_no_se_reintenta_y_la_contencion_acaba_en_agotada() {
     let antes = f.rama_en(&bare);
 
     // Hook o regla del remoto: `denegada` (8), un solo push.
-    let hook = bare.join("hooks").join("pre-receive");
-    std::fs::write(&hook, "#!/bin/sh\necho rama protegida >&2\nexit 1\n").unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    let hook = comun::hook_que_deniega(&bare);
     let pushes = |g: &Git| {
         g.registro()
             .iter()

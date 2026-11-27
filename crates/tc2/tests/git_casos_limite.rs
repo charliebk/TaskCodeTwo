@@ -108,13 +108,7 @@ fn rechazo_del_remoto_es_denegada_sin_reintento() {
     let g = f.git();
     escribir(&wt, "g.txt", "g\n");
     git::guardar(&g, &wt, "g", &["g.txt"]);
-    let hook = bare.join("hooks").join("pre-receive");
-    std::fs::write(&hook, "#!/bin/sh\necho protegida >&2\nexit 1\n").unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    let hook = comun::hook_que_deniega(&bare);
     let i = git::push(&g, &wt, &[std::time::Duration::ZERO; 2]);
     contrato(&i);
     assert_eq!(
@@ -132,19 +126,7 @@ fn rechazo_del_remoto_es_denegada_sin_reintento() {
     );
     std::fs::remove_file(&hook).unwrap();
     assert_eq!(git::push(&g, &wt, &[]).resultado, Resultado::Ok);
-    std::fs::write(
-        &hook,
-        "#!/bin/sh
-echo protegida >&2
-exit 1
-",
-    )
-    .unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    comun::hook_que_deniega(&bare);
     // develop avanza en el remoto (sin pasar por el hook: escribe el bare).
     let otro = f.otro_clon(&bare, "otro");
     escribir(
