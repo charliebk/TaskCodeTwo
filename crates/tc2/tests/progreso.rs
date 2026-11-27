@@ -67,7 +67,7 @@ fn sin_anterior_en_start_y_en_una_transicion() {
 /// La linea de `tc2 estado --stdin` para la carpeta `dir` (codigo 0 y
 /// stderr vacio comprobados).
 fn linea(dir: &Path) -> String {
-    let o = estado_stdin(dir, &json_de(dir), &[]);
+    let o = estado_stdin(dir, json_de(dir), &[]);
     assert_eq!(o.status.code(), Some(0));
     assert!(o.stderr.is_empty(), "{}", texto(&o.stderr));
     let s = texto(&o.stdout);
@@ -281,13 +281,13 @@ fn c1_misma_salida_con_10_y_1000_tareas_sin_procesos_y_rapida() {
         ficheros.push(bytes);
         let l = linea(&a);
         // Sin git en el PATH: la misma linea (no lanza ningun proceso).
-        let o = estado_stdin(&a, &json_de(&a), &[("PATH", vacio.as_os_str())]);
+        let o = estado_stdin(&a, json_de(&a), &[("PATH", vacio.as_os_str())]);
         assert_eq!(texto(&o.stdout).trim_end(), l, "{}", texto(&o.stderr));
         // Tiempo en caliente.
         let mut ms: Vec<u128> = (0..7)
             .map(|_| {
                 let t0 = std::time::Instant::now();
-                let o = estado_stdin(&a, &json_de(&a), &[]);
+                let o = estado_stdin(&a, json_de(&a), &[]);
                 let d = t0.elapsed().as_millis();
                 assert_eq!(texto(&o.stdout).trim_end(), l);
                 d
@@ -603,7 +603,12 @@ fn stdin_no_utf8_sigue_leyendo_la_carpeta_del_json() -> std::io::Result<()> {
     let (antes, despues) = json
         .split_once("\"session_id\":\"s\"")
         .ok_or_else(|| std::io::Error::other(json.clone()))?;
-    let bytes = [antes.as_bytes(), b"\"session_id\":\"\xff\"", despues.as_bytes()].concat();
+    let bytes = [
+        antes.as_bytes(),
+        b"\"session_id\":\"\xff\"",
+        despues.as_bytes(),
+    ]
+    .concat();
     let o = estado_stdin(&fuera, &bytes, &[]);
     assert_eq!(o.status.code(), Some(0));
     assert_eq!(texto(&o.stdout), format!("{esperado}\n"));
@@ -622,11 +627,7 @@ fn estado_stdin(dir: &Path, json: impl AsRef<[u8]>, vars: &[(&str, &std::ffi::Os
         c.env(k, v);
     }
     let mut hijo = c.spawn().expect("lanzar tc2");
-    hijo.stdin
-        .take()
-        .unwrap()
-        .write_all(json.as_ref())
-        .unwrap();
+    hijo.stdin.take().unwrap().write_all(json.as_ref()).unwrap();
     hijo.wait_with_output().unwrap()
 }
 

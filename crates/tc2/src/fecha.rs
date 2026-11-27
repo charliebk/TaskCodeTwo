@@ -6,9 +6,9 @@
 //! tambien usa `xtask`; aqui se reexportan para que `tc2` siga llamando a
 //! `crate::fecha`.
 
-use distribucion::fecha::{dias_del_mes, dias_desde_epoca};
 pub(crate) use distribucion::fecha::fecha_de_dias;
 pub use distribucion::fecha::{ahora, instante};
+use distribucion::fecha::{dias_del_mes, dias_desde_epoca};
 
 /// Fecha de hoy en UTC, `AAAA-MM-DD`.
 pub(crate) fn hoy() -> String {

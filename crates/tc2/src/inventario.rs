@@ -291,7 +291,10 @@ pub fn ruta_instalados(dir_claude: &Path) -> PathBuf {
 pub fn leer_instalados(
     dir_claude: &Path,
 ) -> std::io::Result<Option<Result<Value, serde_json::Error>>> {
-    Ok(crate::lectura::si_existe(&ruta_instalados(dir_claude))?.map(|b| serde_json::from_slice(&b)))
+    Ok(
+        crate::lectura::si_existe(&ruta_instalados(dir_claude))?
+            .map(|b| serde_json::from_slice(&b)),
+    )
 }
 
 /// Un JSON de configuracion: `None` si no existe; incidencia si no se lee o

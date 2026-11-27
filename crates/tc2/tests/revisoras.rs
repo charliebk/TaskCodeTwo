@@ -246,7 +246,12 @@ fn rutas_no_utf8_igual_por_stdin_que_por_fichero() -> std::io::Result<()> {
     let fichero = fichero.display().to_string();
     let resto = ["--complejidad", "simple", "--plugin", &p];
     let por_stdin = revisoras(&f, &clon, &[&["--rutas", "-"][..], &resto].concat(), rutas);
-    let por_fichero = revisoras(&f, &clon, &[&["--rutas", &fichero][..], &resto].concat(), "");
+    let por_fichero = revisoras(
+        &f,
+        &clon,
+        &[&["--rutas", &fichero][..], &resto].concat(),
+        "",
+    );
     assert_eq!(por_stdin.0, Some(0), "{}", por_stdin.1);
     assert_eq!(por_stdin, por_fichero);
     Ok(())
