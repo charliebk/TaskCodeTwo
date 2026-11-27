@@ -138,17 +138,35 @@ patron, fuera de las filas del informe).
 - Commit extra de estilo (`3e943bf`): fmt y clippy salieron al final y se
   juntaron en uno, en vez de repartirlos por ID.
 
-**Observado fuera del plan (no se toca):** `importar::leer_fichero` y
-`plan::leer_fichero` traducen `lectura::fichero` a informe casi igual (otra
-semantica que el de inventario; candidata a una futura fila 4D);
-`descarga.rs:377` repite el `take(limite + 1)` de `lectura::acotado` sobre la
-respuesta HTTP.
+- **Un solo `leer_fichero` para `import` y `plan` — `ffbb896`** (pedido por
+  la coordinacion antes de la revision: lo habia anotado como observado fuera
+  del plan). Nuevo `lectura::fichero_o_uso(op, ruta, tope, textos, grande)`
+  sobre `lectura::fichero`, con `lectura::TextosDeFichero` (los `NO_SE_LEE`,
+  `NO_UTF8` y `VACIO` del catalogo de cada orden). La diferencia real de
+  salida entra como parametro: pasar del tope es `motivo=fichero-grande
+  limite=N` en `import` (`fichero::grande`) y `motivo=grande` con el tope y la
+  ruta en el diagnostico en `plan` (nueva `plan::grande`). Se borran
+  `importar::leer_fichero` y `plan::leer_fichero`; las tres llamadas (y sus
+  tests) llaman a `fichero_o_uso` con su `const TEXTOS`. Ninguna linea de
+  salida cambia: verdes `importar` (9), `plan` (7) y `aprobar` (10) de
+  integracion, y los unitarios de `plan`, `importar` y `lectura`.
+  `fichero_vacio_no_utf8_grande_y_ruta_saneada` (`plan`) comprueba ademas que
+  el diagnostico nombra el fichero y que solo el de grande lleva el tope:
+  sin eso, el texto de `plan::grande` no tenia test.
+
+**Observado fuera del plan (no se toca):** `descarga.rs:377` repite el
+`take(limite + 1)` de `lectura::acotado` sobre la respuesta HTTP; la
+coordinacion decide dejarlo (streaming a un escritor con clasificacion de
+error, otro concepto, ya decidido en TASK-150).
 
 **Suite:** `cargo fmt --all` sin cambios pendientes, `cargo clippy --workspace
 --all-targets -- -D warnings` limpio y `cargo test --workspace --no-fail-fast`
 sobre `3e943bf` (target propio en `%LOCALAPPDATA%\pruebas-claude`): 51
 binarios de test, 916 pasan, 0 fallan, 13 ignorados; codigo de salida 0, sin
-relanzar nada.
+relanzar nada. Otra vez sobre `ffbb896` (fmt sin cambios, clippy limpio): 51
+binarios, 916 pasan, 0 fallan, 13 ignorados, salida 0, sin relanzar nada (el
+recuento no cambia: la union no anade tests, solo asserts en uno que ya
+existia).
 
 ## Autorrevision
 
@@ -180,6 +198,19 @@ relanzar nada.
     `texto_con_tope_lossy` y `leer_con_tope` encima de lo nuevo). Ningun
     envoltorio de una sola llamada: `ejecutable` e `ilegible` tienen tres y dos
     usos con el op; `stdin_de_claude_code`, dos.
+- 4D — ffbb896: usos buscados, 3 tests mutados
+  - Usos buscados con `git grep` (`fn leer_fichero`, `lectura::fichero(`,
+    `Motivo::` en `crates/tc2`): solo quedaban los de `importar` y `plan`;
+    ahora `lectura::fichero` solo lo llama `fichero_o_uso`.
+  - M11: `fichero_o_uso` ignora `grande` y da `motivo=grande` generico. ROJO:
+    `c7_limites_y_sin_red` (`tests/importar.rs`: `import uso motivo=grande`
+    contra `motivo=fichero-grande limite=1048576`). Restaurado.
+  - M12: `plan::grande` sin el tope (`max` vacio). ROJO:
+    `fichero_vacio_no_utf8_grande_y_ruta_saneada` (con la comprobacion nueva
+    del diagnostico). Restaurado.
+  - M13: `fichero_o_uso` con la ruta vacia en el diagnostico. ROJO:
+    `ruta_que_no_se_lee_saneada` (`importar`) y
+    `fichero_vacio_no_utf8_grande_y_ruta_saneada` (`plan`). Restaurado.
 
 ## Transiciones
 
