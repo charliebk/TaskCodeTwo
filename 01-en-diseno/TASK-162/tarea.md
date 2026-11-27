@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1735262
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -38,3 +38,10 @@ un lector de celdas y de Transiciones, una lista de eventos que comparten progre
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-27T12:26:01Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-27T12:35:35Z | approve | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-27T12:35:34Z | diseno | agente:a761a658a945ad332 | 50 | 98081 | 1610608 | 26523 | 45 | 1735262 | - | - |
