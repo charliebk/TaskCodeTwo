@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1793658
 tokens_implementacion: 21589923
-tokens_revision: null
+tokens_revision: 13981584
 creado: 2026-11-26
 actualizado: 2026-11-27
 dependencias: []
@@ -130,6 +130,7 @@ relativas a `crates/tc2/`):
     mutante que solo agrupaba `juegos_de_rondas` por `parse` quedo VERDE: la
     comparacion con `nombre_peticion_rol` ya rechaza `-01`; doble defensa.)
 - rust-wasm-reviewer — 93f5c39
+- 4D menores — 1daedda: usos buscados (CLAVES_CONFIABLES, USO_CONFIAR), 1 test mutado (claves cambiadas: rojo)
 
 ## Transiciones
 
@@ -147,3 +148,8 @@ relativas a `crates/tc2/`):
 | 2026-11-27T15:41:33Z | diseno | agente:a06a34a84cea14718 | 64 | 89318 | 1677385 | 26891 | 46 | 1793658 | - | - |
 | 2026-11-27T16:46:12Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 22 | 12869 | 9175543 | 3805 | 0 | 9192239 | - | - |
 | 2026-11-27T16:46:12Z | implementacion | agente:af81f70f9cd3cd2e0 | 174 | 402992 | 11939618 | 54900 | 24 | 12397684 | - | - |
+| 2026-11-27T18:13:31Z | revision | agente:ac255d28aa9ec8be5 | 160 | 213125 | 13726595 | 41704 | 33 | 13981584 | 1 | rust-wasm-reviewer |
+
+## Verificacion ligera
+
+- 2026-11-27T18:16:11Z: ronda 1; commit revisado 781a577710f11198874b3eda21f4228c5fc322c2; commit verificado 1daedda3c2da36a69d11789ee7d84c451c193b15; ficheros: crates/tc2/src/confianza/mod.rs; corregidos: MEN-1; pendientes: MEN-2
