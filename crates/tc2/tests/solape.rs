@@ -383,7 +383,7 @@ fn start_de_luis(
     e: &Escena,
     id: &str,
 ) -> (tc2::contrato::Informe, Option<solape::Solape>, Vec<String>) {
-    let g = tc2::git::Git::nuevo().con_entorno(e.f.entorno_ssh());
+    let g = e.f.git_remoto();
     let luis = || -> Result<Quien, tc2::contrato::Informe> {
         Ok(Quien::Persona(comun::remoto::cuenta(1002, "luis")))
     };
@@ -448,7 +448,7 @@ fn c10_uno_mas_k_mas_uno_procesos() {
     let l = i.linea();
     assert_eq!(valor(&l, "en-curso-modulos"), Some("TASK-001:src/x"), "{l}");
     // Sin otra tarea en curso, ningun proceso.
-    let g = tc2::git::Git::nuevo().con_entorno(e.f.entorno_ssh());
+    let g = e.f.git_remoto();
     let solo: Vec<EnCurso> = en_curso()
         .into_iter()
         .filter(|t| t.id == "TASK-002")
@@ -492,7 +492,7 @@ fn c5_sin_red_y_sin_origin_sin_claves() {
     let c = e.f.otro_clon(&e.bare, "sin-origin");
     e.f.crudo(&c, &["branch", "-q", RAMA_2, "origin/develop"]);
     e.f.crudo(&c, &["remote", "remove", "origin"]);
-    let g = tc2::git::Git::nuevo().con_entorno(e.f.entorno_ssh());
+    let g = e.f.git_remoto();
     assert_eq!(
         solape::calcular(&g, &c, "TASK-002", RAMA_2, &cuenta_de_luis(), &en_curso()),
         None
