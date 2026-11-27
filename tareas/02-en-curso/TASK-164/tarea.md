@@ -154,6 +154,7 @@ relanzar nada.
     Restaurado.
   - M7 (4D-70): quitar `avisos_de_ilegibles` de la rama sin `--plugin`. ROJO:
     `sin_plugin_skills_ilegibles_dan_aviso`. Restaurado.
+- rust-wasm-reviewer — 640c669
 
 ## Transiciones
 
