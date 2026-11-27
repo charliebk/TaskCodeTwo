@@ -437,15 +437,8 @@ fn r1_01_status_seguir_termina_al_cerrarse_stdout_con_la_linea_fija() {
     assert_eq!(primera, "tc2 · sin tarea en curso\n");
     let t0 = std::time::Instant::now();
     let limite = std::time::Duration::from_secs(10);
-    let estado = loop {
-        if let Some(e) = hijo.0.try_wait().unwrap() {
-            break Some(e);
-        }
-        if t0.elapsed() > limite {
-            break None;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(100));
-    };
+    let estado = tc2::proceso::esperar_con_plazo(&mut hijo.0, limite)
+        .expect("esperar a tc2 status --seguir");
     let estado = estado.unwrap_or_else(|| {
         panic!("tc2 status --seguir sigue vivo {limite:?} despues de cerrarse stdout")
     });

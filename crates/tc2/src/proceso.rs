@@ -29,7 +29,7 @@ pub(crate) fn grupo_propio(c: &mut Command) -> &mut Command {
 /// (sin saber si sigue vivo), se mata el arbol entero ([`matar_arbol`]) y el
 /// hijo, y se espera a que muera. En Unix el arbol entero solo cae si el
 /// hijo se lanzo con [`grupo_propio`].
-pub(crate) fn esperar_con_plazo(
+pub fn esperar_con_plazo(
     hijo: &mut Child,
     plazo: Duration,
 ) -> io::Result<Option<ExitStatus>> {
