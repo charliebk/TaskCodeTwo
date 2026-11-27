@@ -186,6 +186,7 @@ Verificacion:
     `CARGO_TARGET_TMPDIR`). Restaurado.
   - M8 (4D-41): el `Drop` de `Fixture` solo borra el gitconfig. ROJO: el mismo
     test (la carpeta sigue tras soltarla). Restaurado.
+- rust-wasm-reviewer — b3c1bf6
 
 ## Transiciones
 
