@@ -164,6 +164,44 @@ pub fn fichero(ruta: &Path, tope: usize) -> Result<String, NoSeLeyo> {
     Ok(texto)
 }
 
+/// Los textos del catalogo de una orden para [`fichero_o_uso`].
+pub(crate) struct TextosDeFichero {
+    /// No se abre o falla la lectura (`{ruta}` y `{error}`).
+    pub(crate) no_se_lee: &'static Texto,
+    /// No es UTF-8 (`{ruta}`).
+    pub(crate) no_utf8: &'static Texto,
+    /// Vacio o solo con espacios (`{ruta}`).
+    pub(crate) vacio: &'static Texto,
+}
+
+/// El texto de [`fichero`] o el informe `{op} uso` con su `motivo=`
+/// (`no-se-lee`, `no-utf8`, `vacio`) y el diagnostico de `textos` con la ruta
+/// saneada; pasar del tope da lo que diga `grande` con esa ruta (cada orden
+/// tiene su motivo y su limite). La lectura de `import` y de `plan guardar`
+/// / `approve --pedir-cambios`, una sola vez.
+pub(crate) fn fichero_o_uso(
+    op: &str,
+    ruta: &Path,
+    tope: usize,
+    textos: &TextosDeFichero,
+    grande: impl FnOnce(String) -> Informe,
+) -> Result<String, Informe> {
+    fichero(ruta, tope).map_err(|n| {
+        let (motivo, m) = match n.motivo {
+            Motivo::Grande => return grande(n.ruta),
+            Motivo::NoSeLee => (
+                "no-se-lee",
+                Mensaje::nuevo(textos.no_se_lee).con("error", n.error),
+            ),
+            Motivo::NoUtf8 => ("no-utf8", Mensaje::nuevo(textos.no_utf8)),
+            Motivo::Vacio => ("vacio", Mensaje::nuevo(textos.vacio)),
+        };
+        Informe::nuevo(op, Resultado::Uso)
+            .con("motivo", motivo)
+            .diagnostico(m.con("ruta", n.ruta))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
