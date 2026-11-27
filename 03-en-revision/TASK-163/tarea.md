@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-163-regla-4d-listas-repetidas-en-verificacio
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1793658
-tokens_implementacion: null
+tokens_implementacion: 21589923
 tokens_revision: null
 creado: 2026-11-26
 actualizado: 2026-11-27
@@ -138,9 +138,12 @@ relativas a `crates/tc2/`):
 | 2026-11-27T15:27:19Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-27T15:41:34Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-27T15:41:36Z | start | automatico | persona | 0.19.0 |
+| 2026-11-27T16:46:12Z | review | automatico | persona | 0.19.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-27T15:41:33Z | diseno | agente:a06a34a84cea14718 | 64 | 89318 | 1677385 | 26891 | 46 | 1793658 | - | - |
+| 2026-11-27T16:46:12Z | implementacion | sesion:6d586b4b-ce56-4c3e-946e-1fba162b4dca | 22 | 12869 | 9175543 | 3805 | 0 | 9192239 | - | - |
+| 2026-11-27T16:46:12Z | implementacion | agente:af81f70f9cd3cd2e0 | 174 | 402992 | 11939618 | 54900 | 24 | 12397684 | - | - |
