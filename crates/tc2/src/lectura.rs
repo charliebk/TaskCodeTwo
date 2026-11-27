@@ -55,14 +55,19 @@ pub(crate) fn no_se_lee(
     )
 }
 
-/// Lee un fichero; `None` si no existe y [`no_se_lee`] (con `ruta=`) si
-/// no se lee.
-pub(crate) fn opcional(op: &str, ruta: &Path) -> Result<Option<Vec<u8>>, Informe> {
+/// Lee un fichero; `Ok(None)` si no existe y el error del sistema si no se
+/// lee (el inventario lo necesita, 4D-54).
+pub(crate) fn si_existe(ruta: &Path) -> io::Result<Option<Vec<u8>>> {
     match std::fs::read(ruta) {
         Ok(b) => Ok(Some(b)),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(no_se_lee(op, &NO_SE_LEE, ruta, e, true)),
+        Err(e) => Err(e),
     }
+}
+
+/// [`si_existe`] con el informe [`no_se_lee`] (con `ruta=`) si no se lee.
+pub(crate) fn opcional(op: &str, ruta: &Path) -> Result<Option<Vec<u8>>, Informe> {
+    si_existe(ruta).map_err(|e| no_se_lee(op, &NO_SE_LEE, ruta, e, true))
 }
 
 /// Lee de `r` como mucho `tope` bytes: se lee un byte de mas, y si llega a
@@ -158,6 +163,19 @@ mod tests {
         let b = fichero(&bueno, MAX_BYTES).map_err(|n| n.motivo);
         assert_eq!(r, Err(Motivo::NoUtf8));
         assert_eq!(b, Ok("a\u{f1}b".to_owned()));
+        Ok(())
+    }
+
+    /// 4D-54: lo que no existe da `Ok(None)`; lo que existe y no se lee (una
+    /// carpeta), el error del sistema, nunca `None`.
+    #[test]
+    fn si_existe_distingue_ausente_de_ilegible() -> io::Result<()> {
+        let dir = crate::git::prueba::carpeta("lectura-si-existe")?;
+        let f = dir.join("f");
+        std::fs::write(&f, "x")?;
+        assert_eq!(si_existe(&dir.join("no-esta"))?, None);
+        assert_eq!(si_existe(&f)?, Some(b"x".to_vec()));
+        assert!(si_existe(&dir).is_err());
         Ok(())
     }
 

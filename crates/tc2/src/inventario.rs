@@ -278,15 +278,6 @@ fn t(p: &Path) -> String {
     p.display().to_string()
 }
 
-/// Lee un fichero; `Ok(None)` si no existe.
-fn leer_fichero(p: &Path) -> std::io::Result<Option<Vec<u8>>> {
-    match std::fs::read(p) {
-        Ok(b) => Ok(Some(b)),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(e),
-    }
-}
-
 /// Ruta de `installed_plugins.json` en la carpeta de Claude Code.
 pub fn ruta_instalados(dir_claude: &Path) -> PathBuf {
     INSTALADOS
@@ -300,13 +291,13 @@ pub fn ruta_instalados(dir_claude: &Path) -> PathBuf {
 pub fn leer_instalados(
     dir_claude: &Path,
 ) -> std::io::Result<Option<Result<Value, serde_json::Error>>> {
-    Ok(leer_fichero(&ruta_instalados(dir_claude))?.map(|b| serde_json::from_slice(&b)))
+    Ok(crate::lectura::si_existe(&ruta_instalados(dir_claude))?.map(|b| serde_json::from_slice(&b)))
 }
 
 /// Un JSON de configuracion: `None` si no existe; incidencia si no se lee o
 /// no es JSON.
 fn json_de(p: &Path, a: &mut Acumulado, id: &str) -> Option<Value> {
-    match leer_fichero(p) {
+    match crate::lectura::si_existe(p) {
         Ok(None) => None,
         Ok(Some(b)) => match serde_json::from_slice(&b) {
             Ok(v) => Some(v),
