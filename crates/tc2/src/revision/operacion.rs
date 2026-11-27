@@ -28,13 +28,10 @@ use crate::estado::{
 use crate::fecha::instante;
 use crate::i18n::catalogo::revision as txt;
 use crate::identidad::Quien;
-use crate::tarea::Asignado;
-use crate::toma::operacion::{EN_CURSO, MODO};
+use crate::tarea::{Asignado, EN_CURSO, EN_REVISION};
+use crate::toma::operacion::MODO;
 
 use super::NOMBRE;
-
-/// Estado en el que queda la tarea revisada.
-pub const EN_REVISION: &str = "en-revision";
 
 /// Lo que la seleccion de revision anota en `roles.revision`.
 #[derive(Debug, Clone, PartialEq, Eq)]

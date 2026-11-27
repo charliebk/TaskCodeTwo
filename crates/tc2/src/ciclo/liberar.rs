@@ -28,14 +28,13 @@
 
 use std::cell::RefCell;
 
-use super::operacion::{ABIERTAS, Lanzada};
+use super::operacion::Lanzada;
 use crate::estado::{AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_de};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
 use crate::situacion::dias_sin_actividad;
-use crate::tarea::{Asignado, Cuerpo, Tarea};
-use crate::toma::operacion::EN_CURSO;
+use crate::tarea::{ABIERTOS, Asignado, Cuerpo, EN_CURSO, EN_DISENO, PLANIFICADA, Tarea};
 
 /// Nombre de `liberar`, de su operacion y de su fila de transicion.
 pub const LIBERAR: &str = "liberar";
@@ -65,11 +64,9 @@ pub fn actividad_conocida(
     conocida(ultima_transicion).max(conocida(commit_rama))
 }
 
-/// Estado al que vuelve una tarea en curso liberada.
-const PLANIFICADA: &str = "planificada";
-
-/// Estados desde los que se libera (D6a).
-pub const LIBERABLES: [&str; 3] = [PLANIFICADA, "en-diseno", EN_CURSO];
+/// Estados desde los que se libera (D6a); una en curso vuelve a
+/// [`PLANIFICADA`].
+pub const LIBERABLES: [&str; 3] = [PLANIFICADA, EN_DISENO, EN_CURSO];
 
 /// Lo comun de las dos: la tarea, quien la lanza y cuando, la actividad de
 /// su rama publicada y el umbral de dias; y lo que vio el ultimo intento.
@@ -320,8 +317,8 @@ impl Operacion for Reasignar {
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
         *self.d.anterior.borrow_mut() = None;
         let (mut t, cuerpo) = tarea_de(estado, &self.d.base.id)?;
-        if !ABIERTAS.contains(&t.estado.as_str()) {
-            return Err(por_estado(&self.d.base.id, &t.estado, REASIGNAR, &ABIERTAS));
+        if !ABIERTOS.contains(&t.estado.as_str()) {
+            return Err(por_estado(&self.d.base.id, &t.estado, REASIGNAR, &ABIERTOS));
         }
         if t.asignado_a
             .as_ref()
@@ -385,7 +382,7 @@ mod tests {
     use crate::estado::prueba::{
         AHORA, EnMemoria, Extra, ana, cuenta, estado, fila, motivo, texto,
     };
-    use crate::grafo::DESCARTADA;
+    use crate::tarea::DESCARTADA;
 
     const DIA: u64 = 86_400;
 
@@ -437,7 +434,7 @@ mod tests {
     #[test]
     fn reasignar_escribe_solo_el_asignado() {
         let yo = ana().asignado();
-        for e in ABIERTAS {
+        for e in ABIERTOS {
             let antes = md("TASK-001", e, Some(yo.clone()), 0);
             let s = estado(&[("TASK-001", antes.clone())]);
             let op = Reasignar::nueva("TASK-001", &ana(), persona(9, "beto"), AHORA, None, 7);

@@ -6,15 +6,14 @@
 //! vocabulario cerrado de la decision 1 es un error de lectura (el test
 //! `las_tablas_del_adr_se_leen` lo comprueba en cada compilacion de tests).
 
+use crate::carril::Carril;
+
 /// El ADR F1-15 entero.
 pub const ADR: &str =
     include_str!("../../../../docs/adr/F1-15-seleccion-de-skills-agentes-y-modelo.md");
 
 /// Escala de modelos, de menor a mayor (F1-15 decision 7).
 pub const ESCALA: [&str; 3] = ["haiku", "sonnet", "opus"];
-
-/// Carriles que puede nombrar un atomo `carril=`.
-const CARRILES: [&str; 4] = ["errata", "fix", "funcionalidad", "riesgo-alto"];
 
 /// Dominios cerrados (F1-15 decision 3).
 pub const DOMINIOS: [&str; 2] = ["puertas-seguridad", "rendimiento"];
@@ -136,17 +135,12 @@ pub(crate) fn filas(texto: &str, marca: &str) -> Result<Vec<Vec<String>>, String
         .ok_or_else(|| format!("falta la marca {fin}"))?;
     let cuerpo = resto.get(..hasta).unwrap_or_default();
     let mut salida = Vec::new();
-    for l in cuerpo.lines().map(str::trim).filter(|l| l.starts_with('|')) {
-        let celdas: Vec<String> = l
-            .trim_matches('|')
-            .split('|')
-            .map(|c| c.trim().to_owned())
-            .collect();
-        let primera = celdas.first().map(String::as_str).unwrap_or_default();
+    for celdas in cuerpo.lines().filter_map(crate::tabla_md::celdas) {
+        let primera = celdas.first().copied().unwrap_or_default();
         if primera == "Id" || primera.starts_with("---") {
             continue;
         }
-        salida.push(celdas);
+        salida.push(celdas.into_iter().map(str::to_owned).collect());
     }
     if salida.is_empty() {
         return Err(format!("{marca} sin filas"));
@@ -167,7 +161,7 @@ fn atomo_valido(a: &str) -> bool {
     ATOMOS_FIJOS.contains(&a)
         || a.strip_prefix("carril=")
             .or_else(|| a.strip_prefix("carril!="))
-            .is_some_and(|c| CARRILES.contains(&c))
+            .is_some_and(|c| Carril::desde(c).is_some())
         || a.strip_prefix("dominio=")
             .is_some_and(|d| DOMINIOS.contains(&d))
         || numero(a, "roles>=").is_some()
@@ -268,7 +262,7 @@ pub fn modelo(texto: &str) -> Result<Vec<FilaModelo>, String> {
             return Err(format!("fila de tabla-modelo incompleta: {c:?}"));
         };
         let carril = sin_comillas(carril);
-        if !CARRILES.contains(&carril.as_str()) {
+        if Carril::desde(&carril).is_none() {
             return Err(format!("{id}: carril desconocido {carril}"));
         }
         let cx = sin_comillas(cx);
@@ -306,7 +300,7 @@ pub fn modelo(texto: &str) -> Result<Vec<FilaModelo>, String> {
         });
     }
     // Cada combinacion de carril y complejidad, exactamente una fila.
-    for carril in CARRILES {
+    for carril in Carril::TODOS.map(Carril::nombre) {
         for cx in crate::tarea::COMPLEJIDADES {
             let n = v
                 .iter()
@@ -427,6 +421,13 @@ mod tests {
         assert!(con("`a-ojo`", "`lanzador`").is_err());
         assert!(con("`siempre`", "`preguntar-al-modelo`").is_err());
         assert!(con("`carril=otro`", "`lanzador`").is_err());
+        // 4D-63: todo carril de `Carril::TODOS` se acepta, con `=` y `!=`.
+        for c in Carril::TODOS {
+            for op in ["=", "!="] {
+                let atomo = format!("`carril{op}{}`", c.nombre());
+                assert!(con(&atomo, "`lanzador`").is_ok(), "{atomo}");
+            }
+        }
         // Una accion con candidatos exige su atomo.
         assert!(con("`siempre`", "`revisora-del-dominio`").is_err());
         assert!(con("`dominio-con-revisora`", "`revisora-del-dominio`").is_ok());

@@ -13,23 +13,33 @@ use super::yaml::{self, Partes};
 pub const TIPOS: [&str; 4] = ["feature", "fix", "hotfix", "release"];
 /// Valores de `complejidad` (los de la 0.16).
 pub const COMPLEJIDADES: [&str; 5] = ["trivial", "simple", "media", "alta", "critica"];
+/// Estado de una tarea dada de alta y sin empezar.
+pub const PLANIFICADA: &str = "planificada";
+/// Estado de una tarea en la fase de diseno (`plan`).
+pub const EN_DISENO: &str = "en-diseno";
+/// Estado de una tarea en la fase de implementacion (`start`).
+pub const EN_CURSO: &str = "en-curso";
+/// Estado de una tarea en la fase de rondas (`review`).
+pub const EN_REVISION: &str = "en-revision";
+/// Estado de una tarea cerrada con su trabajo integrado (`finish`).
+pub const TERMINADA: &str = "terminada";
+/// Estado de una tarea cerrada sin integrar (`descartar`).
+pub const DESCARTADA: &str = "descartada";
 /// Valores de `estado` del formato 2 (F1-9: gana `descartada`).
 pub const ESTADOS: [&str; 6] = [
-    "planificada",
-    "en-diseno",
-    "en-curso",
-    "en-revision",
-    "terminada",
-    "descartada",
+    PLANIFICADA,
+    EN_DISENO,
+    EN_CURSO,
+    EN_REVISION,
+    TERMINADA,
+    DESCARTADA,
 ];
 /// Valores de `estado` del formato 1 (0.16).
-const ESTADOS_V1: [&str; 5] = [
-    "planificada",
-    "en-diseno",
-    "en-curso",
-    "en-revision",
-    "terminada",
-];
+const ESTADOS_V1: [&str; 5] = [PLANIFICADA, EN_DISENO, EN_CURSO, EN_REVISION, TERMINADA];
+/// Estados en los que una tarea esta abierta.
+pub const ABIERTOS: [&str; 4] = [PLANIFICADA, EN_DISENO, EN_CURSO, EN_REVISION];
+/// Estados en los que una tarea esta cerrada.
+pub const CERRADOS: [&str; 2] = [TERMINADA, DESCARTADA];
 /// Valores de la regla de seleccion de skill (0.16; el contenido es de F1-15).
 pub const REGLAS: [&str; 3] = ["solape", "prioridad", "llm"];
 
@@ -537,7 +547,7 @@ impl Tarea {
             etiquetas: Vec::new(),
             complejidad: None,
             carril: None,
-            estado: "planificada".to_owned(),
+            estado: PLANIFICADA.to_owned(),
             motivo: None,
             plan_aprobado: false,
             // La pone el alta (F2-4b) derivada del ID y del titulo.
@@ -616,7 +626,7 @@ impl Tarea {
         }
         let estado = uno_de("estado", exigir("estado", c.estado)?, &ESTADOS)?;
         let motivo = texto_opcional("motivo", c.motivo)?;
-        if estado == "descartada" && motivo.as_deref().is_none_or(|m| m.trim().is_empty()) {
+        if estado == DESCARTADA && motivo.as_deref().is_none_or(|m| m.trim().is_empty()) {
             return Err(ErrorTarea::en(
                 "motivo",
                 "obligatorio con `estado: descartada`",
@@ -954,7 +964,19 @@ impl TareaV1 {
 
 #[cfg(test)]
 mod tests {
-    use super::id_de_carpeta;
+    use super::{ABIERTOS, CERRADOS, ESTADOS, ESTADOS_V1, id_de_carpeta};
+
+    /// 4D-62 (venia de `alta`): `ABIERTOS` y `CERRADOS` parten `ESTADOS` en
+    /// dos, sin solaparse, y el formato 1 es el 2 sin `descartada`. Si el
+    /// modelo gana o renombra un estado, este test obliga a decidir si esta
+    /// abierto.
+    #[test]
+    fn estados_salen_de_sus_constantes() {
+        let unidos: Vec<&str> = ABIERTOS.iter().chain(&CERRADOS).copied().collect();
+        assert_eq!(unidos, ESTADOS);
+        assert_eq!(CERRADOS, ["terminada", "descartada"]);
+        assert_eq!(ESTADOS_V1, ESTADOS[..5]);
+    }
 
     /// TASK-151 (4D-01): la carpeta de una tarea sigue la regla del `id:`,
     /// con el prefijo sin mayusculas. Las de menos de tres cifras (`TASK-1`,

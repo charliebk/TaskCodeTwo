@@ -52,11 +52,11 @@ use crate::i18n::Mensaje;
 use crate::i18n::catalogo::revision as txt;
 use crate::plataforma::{ModeloPuertas, Paso, Plataforma, Rol};
 use crate::seleccion;
-use crate::tarea::Tarea;
+use crate::tarea::{EN_REVISION, Tarea};
 use crate::toma;
 
 pub use guardar::GuardarRevision;
-pub use operacion::{AnotacionRevision, EN_REVISION, Revisar, desde_anotacion};
+pub use operacion::{AnotacionRevision, Revisar, desde_anotacion};
 
 /// Nombre de la orden y de la operacion de la rama de estado.
 pub const NOMBRE: &str = "review";

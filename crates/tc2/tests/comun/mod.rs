@@ -252,7 +252,7 @@ pub fn escribir(dir: &Path, rel: &str, contenido: &str) {
 /// Si `h` es una hora UTC `AAAA-MM-DDTHH:MM:SSZ` valida (la que escribe
 /// `tc2::fecha::instante`).
 pub fn es_hora(h: &str) -> bool {
-    tc2::estimacion::real::segundos_de(h).is_some()
+    tc2::fecha::segundos_de(h).is_some()
 }
 
 /// Comprueba el contrato de salida de F1-4 (decision 4) en una salida.

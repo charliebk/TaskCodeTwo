@@ -15,6 +15,8 @@
 //!
 //! Puro: no lee git ni ficheros.
 
+use crate::fecha::segundos_de;
+use crate::tabla_md::{celda, tabla};
 use crate::tarea::Cuerpo;
 
 /// Minutos a partir de los cuales un hueco sin eventos cuenta solo eso
@@ -47,6 +49,19 @@ pub struct Eventos {
     pub commits: Vec<i64>,
     /// Filas que no se entendieron (fecha o total ilegibles).
     pub filas_malas: usize,
+}
+
+impl Eventos {
+    /// Los instantes de todos los eventos (commits, coste y transiciones),
+    /// ordenados y sin repetir (4D-61: la unica lista de eventos).
+    pub fn instantes(&self) -> Vec<i64> {
+        let mut todos: Vec<i64> = self.commits.clone();
+        todos.extend(&self.coste);
+        todos.extend(self.transiciones.iter().map(|p| p.ts));
+        todos.sort_unstable();
+        todos.dedup();
+        todos
+    }
 }
 
 /// Minutos reales por fase.
@@ -107,79 +122,24 @@ impl Descarte {
     }
 }
 
-/// Segundos desde 1970 de `AAAA-MM-DDTHH:MM:SSZ` exacto (la fecha que
-/// escriben la 0.16 y la 2.0); cualquier otra forma, `None` (fila ilegible,
-/// como `fecha()` de la PoC).
-pub fn segundos_de(fecha: &str) -> Option<i64> {
-    let b = fecha.as_bytes();
-    let forma = b.len() == 20
-        && b.iter().enumerate().all(|(i, c)| match i {
-            4 | 7 => *c == b'-',
-            10 => *c == b'T',
-            13 | 16 => *c == b':',
-            19 => *c == b'Z',
-            _ => c.is_ascii_digit(),
-        });
-    if !forma {
-        return None;
-    }
-    crate::fecha::ms_de_iso(fecha).map(|ms| ms.div_euclid(1000))
-}
-
-/// Las filas de la primera tabla Markdown de `texto` como mapas cabecera →
-/// celda (como `tabla_md` de la PoC: la primera fila es la cabecera y la
-/// segunda, el separador). Sin cabecera y separador, ninguna.
-pub fn tabla(texto: &str) -> Vec<Vec<(String, String)>> {
-    let filas: Vec<Vec<String>> = texto
-        .lines()
-        .map(str::trim)
-        .filter(|l| l.starts_with('|'))
-        .map(|l| {
-            l.trim_matches('|')
-                .split('|')
-                .map(|c| c.trim().to_owned())
-                .collect()
-        })
-        .collect();
-    let Some(cabecera) = filas.first() else {
-        return Vec::new();
-    };
-    if filas.len() < 2 {
-        return Vec::new();
-    }
-    filas
-        .iter()
-        .skip(2)
-        .map(|f| cabecera.iter().cloned().zip(f.iter().cloned()).collect())
-        .collect()
-}
-
-/// Celda `clave` de una fila de [`tabla`].
-fn celda<'a>(fila: &'a [(String, String)], clave: &str) -> Option<&'a str> {
-    fila.iter()
-        .find(|(k, _)| k == clave)
-        .map(|(_, v)| v.as_str())
-}
-
 /// Los eventos de `cuerpo` mas los commits de la tarea.
 pub fn eventos(cuerpo: &Cuerpo, commits: Vec<i64>) -> Eventos {
     let mut ev = Eventos {
         commits,
         ..Eventos::default()
     };
-    let texto = |t: &str| cuerpo.seccion(t).map_or("", |s| s.texto.as_str());
-    let filas = tabla(texto("Transiciones"));
+    let filas = cuerpo.transiciones();
     ev.con_filas = !filas.is_empty();
     for f in &filas {
-        match segundos_de(celda(f, "fecha").unwrap_or_default()) {
+        match f.fecha {
             Some(ts) => ev.transiciones.push(Paso {
                 ts,
-                fase: celda(f, "fase").unwrap_or_default().to_owned(),
+                fase: f.fase.to_owned(),
             }),
             None => ev.filas_malas += 1,
         }
     }
-    for f in tabla(texto("Coste")) {
+    for f in tabla(cuerpo.seccion("Coste").map_or("", |s| s.texto.as_str())) {
         let total = celda(&f, "total").unwrap_or_default();
         let total_ok = total.is_empty() || total.parse::<i64>().is_ok();
         match celda(&f, "fecha").and_then(segundos_de) {
@@ -262,11 +222,7 @@ pub fn real(ev: &Eventos) -> Result<Real, Descarte> {
     if !(start <= r1 && rn <= finish) {
         return Err(Descarte::DuracionNegativa);
     }
-    let mut todos: Vec<i64> = ev.commits.clone();
-    todos.extend(&ev.coste);
-    todos.extend(ev.transiciones.iter().map(|p| p.ts));
-    todos.sort_unstable();
-    todos.dedup();
+    let todos = ev.instantes();
     let pausas = ventanas_pausa(&ev.transiciones);
     Ok(Real {
         implementacion: tramo(start, r1, &todos, &pausas),
@@ -312,31 +268,6 @@ mod tests {
             commits,
             ..Eventos::default()
         }
-    }
-
-    #[test]
-    fn fechas_exactas_y_tablas() {
-        assert_eq!(segundos_de("2026-11-17T10:00:00Z"), Some(h(10, 0)));
-        for malo in [
-            "2026-11-17",
-            "2026-11-17T10:00:00",
-            "2026-11-17 10:00:00Z",
-            "2026-11-17T10:00:00+00:00",
-            "2026-13-17T10:00:00Z",
-            "x",
-        ] {
-            assert_eq!(segundos_de(malo), None, "{malo}");
-        }
-        let t = tabla("## X\n| a | b |\n|---|---|\n| 1 | 2 |\n|| 3 |\ntexto\n| 4 |\n");
-        assert_eq!(
-            t,
-            vec![
-                vec![("a".into(), "1".into()), ("b".into(), "2".into())],
-                vec![("a".into(), "3".into())],
-                vec![("a".into(), "4".into())],
-            ]
-        );
-        assert!(tabla("| solo cabecera |\n").is_empty());
     }
 
     /// C1: el real por fase con la regla de F1-17 (paridad con la PoC en
@@ -401,6 +332,17 @@ mod tests {
             ..Eventos::default()
         };
         assert_eq!(real(&e).map(|r| r.cierre), Ok(10.0));
+    }
+
+    #[test]
+    fn instantes_ordenados_sin_repetir() {
+        let e = Eventos {
+            transiciones: vec![paso(30, "start"), paso(10, "review")],
+            coste: vec![20, 10],
+            commits: vec![30, 5],
+            ..Eventos::default()
+        };
+        assert_eq!(e.instantes(), vec![5, 10, 20, 30]);
     }
 
     /// Las filas de Coste y de Transiciones del cuerpo, con las ilegibles

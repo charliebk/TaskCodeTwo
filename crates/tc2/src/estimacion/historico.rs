@@ -17,10 +17,7 @@ use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet};
 use super::real::{self, Real};
 use crate::carril::Carril;
 use crate::estado::Leida;
-use crate::tarea::{Cuerpo, Documento};
-
-/// Estado de una tarea terminada.
-const TERMINADA: &str = "terminada";
+use crate::tarea::{Cuerpo, Documento, TERMINADA};
 
 /// Los commits de `develop` por tarea, de un solo `git log`.
 #[derive(Debug, Clone, Default)]

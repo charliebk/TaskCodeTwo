@@ -15,13 +15,7 @@
 use super::fichero::{MAX_AVISOS, PASO_MIN, PUNTOS, Progreso, Punto, VERSION};
 use crate::estimacion::real::{tramo, ventanas_pausa};
 use crate::estimacion::{self, Commits, Fase, Historico, eventos, parecidas, restante};
-use crate::tarea::{Cuerpo, Tarea};
-
-/// Estado de una tarea en la fase de implementacion.
-pub const EN_CURSO: &str = "en-curso";
-
-/// Estado de una tarea en la fase de rondas.
-pub const EN_REVISION: &str = "en-revision";
+use crate::tarea::{Cuerpo, EN_CURSO, EN_REVISION, Tarea};
 
 /// Longitud maxima de un aviso.
 pub const MAX_AVISO: usize = 120;
@@ -67,12 +61,8 @@ pub fn calcular(
         .map(|p| p.ts)
         .min()
         .unwrap_or(ahora_i);
-    let mut todos: Vec<i64> = ev.commits.clone();
-    todos.extend(&ev.coste);
-    todos.extend(ev.transiciones.iter().map(|p| p.ts));
+    let mut todos = ev.instantes();
     todos.retain(|x| *x <= ahora_i);
-    todos.sort_unstable();
-    todos.dedup();
     let ultimo = todos.last().copied().unwrap_or(inicio).max(inicio);
     let pausas = ventanas_pausa(&ev.transiciones);
     let transcurrido = tramo(inicio, ultimo, &todos, &pausas);

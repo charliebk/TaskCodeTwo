@@ -33,19 +33,17 @@ use crate::grafo::{Nodo, dependencia_cumplida};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::toma as txt;
 use crate::identidad::Quien;
-use crate::tarea::Asignado;
+use crate::tarea::{Asignado, EN_CURSO, EN_DISENO, EN_REVISION, PLANIFICADA};
 
 use super::NOMBRE;
 
 /// Estados en los que la tarea de quien la toma ya esta empezada: `start`
 /// la reanuda sin escribir estado (F1-3, decision 2, caso c).
-pub const EMPEZADA: [&str; 2] = ["en-curso", "en-revision"];
+pub const EMPEZADA: [&str; 2] = [EN_CURSO, EN_REVISION];
 
-/// Estados desde los que `start` empieza una tarea (D1 de TASK-033).
-pub const EMPEZABLES: [&str; 2] = ["planificada", "en-diseno"];
-
-/// Estado en el que queda la tarea tomada.
-pub const EN_CURSO: &str = "en-curso";
+/// Estados desde los que `start` empieza una tarea (D1 de TASK-033); queda
+/// en [`EN_CURSO`].
+pub const EMPEZABLES: [&str; 2] = [PLANIFICADA, EN_DISENO];
 
 /// Modo de la fila de transicion: la 2.0 aun no congela el modo en la
 /// tarea (F1-10 lo hara en `plan`); hasta entonces, `manual`.

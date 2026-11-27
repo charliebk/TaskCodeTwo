@@ -21,9 +21,9 @@ use crate::estado::{
 use crate::hallazgos::InformeTarea;
 use crate::i18n::catalogo::revision as txt;
 use crate::identidad::Quien;
-use crate::tarea::Asignado;
+use crate::tarea::{Asignado, EN_REVISION};
 
-use super::{EN_REVISION, NOMBRE};
+use super::NOMBRE;
 
 /// Nombre de la operacion (en el commit y en la anotacion).
 pub const NOMBRE_OP: &str = "revision-guardar";

@@ -1,6 +1,8 @@
 //! Cuerpo Markdown de `tarea.md` por secciones (ADR F1-9, punto 4): se
 //! reconocen por su titulo, no por su posicion, y se conservan byte a byte.
 
+use crate::tabla_md::{celda, tabla};
+
 /// Cuerpo de la plantilla de una tarea recien creada (F1-9, punto 6).
 const PLANTILLA: &str = "## Objetivo
 
@@ -218,19 +220,31 @@ impl Cuerpo {
 }
 
 impl Cuerpo {
+    /// Las filas de `## Transiciones` en el orden del fichero (4D-59: el
+    /// unico lector), por su cabecera y con la fecha estricta de
+    /// [`crate::fecha::segundos_de`]. Sin seccion o sin cabecera y
+    /// separador, ninguna.
+    pub fn transiciones(&self) -> Vec<FilaTransicion<'_>> {
+        let texto = self.seccion(TRANSICIONES).map_or("", |s| s.texto.as_str());
+        tabla(texto)
+            .iter()
+            .map(|f| FilaTransicion {
+                fecha: celda(f, "fecha").and_then(crate::fecha::segundos_de),
+                fase: celda(f, "fase").unwrap_or_default(),
+                modo: celda(f, "modo").unwrap_or_default(),
+            })
+            .collect()
+    }
+
     /// Si la tarea esta en pausa (D1 de TASK-034): de las filas de
     /// `## Transiciones` con fase [`PAUSA`] o [`REANUDAR`], la ultima es
     /// `pausa`. Sin ninguna de las dos, no. La pausa no es un estado (F1-9
     /// cierra la lista): son estas filas, las que F1-17 descuenta.
     pub fn en_pausa(&self) -> bool {
-        let Some(s) = self.seccion(TRANSICIONES) else {
-            return false;
-        };
-        s.texto
-            .lines()
+        self.transiciones()
+            .iter()
             .rev()
-            .filter_map(|l| l.trim().strip_prefix('|')?.split('|').nth(1))
-            .map(str::trim)
+            .map(|f| f.fase)
             .find(|fase| *fase == PAUSA || *fase == REANUDAR)
             == Some(PAUSA)
     }
@@ -238,17 +252,26 @@ impl Cuerpo {
     /// Instante, en segundos desde 1970 (UTC), de la ultima fila de
     /// `## Transiciones` cuya fecha se entiende (F3-10, D2a: la actividad de
     /// la tarea; cuentan tambien `pausa` y `reanudar`). Sin seccion o sin
-    /// ninguna fila fechada, `None`. La cabecera y el separador no son
-    /// fechas y se saltan.
+    /// ninguna fila fechada, `None`.
     pub fn ultima_fecha(&self) -> Option<u64> {
-        let s = self.seccion(TRANSICIONES)?;
-        s.texto
-            .lines()
+        self.transiciones()
+            .iter()
             .rev()
-            .filter_map(|l| l.trim().strip_prefix('|')?.split('|').next())
-            .find_map(|fecha| crate::fecha::ms_de_iso(fecha.trim()))
-            .and_then(|ms| u64::try_from(ms / 1000).ok())
+            .find_map(|f| f.fecha)
+            .and_then(|s| u64::try_from(s).ok())
     }
+}
+
+/// Una fila de `## Transiciones` leida ([`Cuerpo::transiciones`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FilaTransicion<'a> {
+    /// Instante en segundos desde 1970 (UTC); `None` si la fecha no tiene
+    /// la forma exacta `AAAA-MM-DDTHH:MM:SSZ`.
+    pub fecha: Option<i64>,
+    /// Fase (`start`, `review`, `pausa`...); vacia sin la columna.
+    pub fase: &'a str,
+    /// Modo (`manual`, `automatico`...); vacio sin la columna.
+    pub modo: &'a str,
 }
 
 /// Fase de la fila que pone una tarea en pausa (`tc2 pausa`).
@@ -468,6 +491,38 @@ mod tests {
         );
         assert_eq!(c.ultima_fecha(), None);
         assert_eq!(Cuerpo::leer("").ultima_fecha(), None);
+    }
+
+    /// 4D-59: las cuatro lecturas de `## Transiciones` van por la cabecera
+    /// (columnas en otro orden) y con la fecha estricta (una fila
+    /// `2026-11-20` no tiene fecha: `ultima_fecha` la salta y `eventos` la
+    /// cuenta como mala, pero su fase cuenta para `en_pausa`).
+    #[test]
+    fn transiciones_por_cabecera_y_fecha_estricta() {
+        let c = Cuerpo::leer(
+            "## Transiciones\n\n| modo | fecha | fase |\n|---|---|---|\n| automatico | 2026-11-17T10:00:00Z | plan |\n| manual | 2026-11-17T10:00:01Z | start |\n| manual | 2026-11-20 | pausa |\n",
+        );
+        let filas = c.transiciones();
+        assert_eq!(
+            filas
+                .iter()
+                .map(|f| (f.fecha, f.fase, f.modo))
+                .collect::<Vec<_>>(),
+            [
+                (Some(1_794_909_600), "plan", "automatico"),
+                (Some(1_794_909_601), "start", "manual"),
+                (None, PAUSA, "manual"),
+            ]
+        );
+        assert_eq!(c.ultima_fecha(), Some(1_794_909_601));
+        assert!(c.en_pausa());
+        assert_eq!(
+            crate::plan::operacion::modo_congelado(&c).as_deref(),
+            Some("automatico")
+        );
+        let ev = crate::estimacion::eventos(&c, Vec::new());
+        assert_eq!(ev.filas_malas, 1);
+        assert_eq!(ev.transiciones.len(), 2);
     }
 
     #[test]

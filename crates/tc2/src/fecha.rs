@@ -14,6 +14,25 @@ pub(crate) fn hoy() -> String {
     instante(ahora()).get(..10).unwrap_or_default().to_owned()
 }
 
+/// Segundos desde 1970 de `AAAA-MM-DDTHH:MM:SSZ` exacto (la fecha que
+/// escriben [`instante`] y la 0.16, de la que es la inversa); cualquier otra
+/// forma, `None` (fila ilegible, como `fecha()` de la PoC de F1-17).
+pub fn segundos_de(fecha: &str) -> Option<i64> {
+    let b = fecha.as_bytes();
+    let forma = b.len() == 20
+        && b.iter().enumerate().all(|(i, c)| match i {
+            4 | 7 => *c == b'-',
+            10 => *c == b'T',
+            13 | 16 => *c == b':',
+            19 => *c == b'Z',
+            _ => c.is_ascii_digit(),
+        });
+    if !forma {
+        return None;
+    }
+    ms_de_iso(fecha).map(|ms| ms.div_euclid(1000))
+}
+
 /// Milisegundos desde la epoca de un texto ISO 8601 / RFC 3339
 /// (`AAAA-MM-DD`, opcionalmente `THH:MM[:SS[.fff]]` y `Z` o `+HH:MM`);
 /// `None` si no tiene esa forma o algun campo esta fuera de rango.
@@ -83,6 +102,22 @@ pub(crate) fn ms_de_iso(s: &str) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Venia de `estimacion::real` (`fechas_exactas`).
+    #[test]
+    fn segundos_de_solo_la_forma_exacta() {
+        assert_eq!(segundos_de("2026-11-17T10:00:00Z"), Some(1_794_909_600));
+        for malo in [
+            "2026-11-17",
+            "2026-11-17T10:00:00",
+            "2026-11-17 10:00:00Z",
+            "2026-11-17T10:00:00+00:00",
+            "2026-13-17T10:00:00Z",
+            "x",
+        ] {
+            assert_eq!(segundos_de(malo), None, "{malo}");
+        }
+    }
 
     /// Dias que no existen en su mes y segundo 60 (H2 de TASK-083, ronda
     /// 1): ninguna fecha, como `strptime`. Venian de `inventario` (4D-52).

@@ -22,18 +22,13 @@ use crate::estado::{
     tarea_propia,
 };
 use crate::fecha::instante;
-use crate::grafo::DESCARTADA;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Cuerpo, PAUSA, REANUDAR, Tarea};
+use crate::tarea::{ABIERTOS, Asignado, Cuerpo, DESCARTADA, PAUSA, REANUDAR, Tarea};
 use crate::toma::operacion::MODO;
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
 pub const DESCARTAR: &str = "descartar";
-
-/// Estados de una tarea abierta (ni terminada ni descartada): desde ellos se
-/// descarta, se pausa o se reanuda.
-pub const ABIERTAS: [&str; 4] = ["planificada", "en-diseno", "en-curso", "en-revision"];
 
 /// Largo maximo del motivo de un descarte, en caracteres: cabe en una
 /// linea del ROADMAP y en la anotacion del commit.
@@ -86,9 +81,9 @@ impl Lanzada {
         )
     }
 
-    /// `terminada`, `descartada` u otro estado que no es de [`ABIERTAS`].
+    /// `terminada`, `descartada` u otro estado que no es de [`ABIERTOS`].
     fn estado_no_valido(&self, estado: &str, orden: &str) -> Fallo {
-        por_estado(&self.id, estado, orden, &ABIERTAS)
+        por_estado(&self.id, estado, orden, &ABIERTOS)
     }
 
     /// El `tarea.md` con `actualizado` de hoy y la fila `fase`.
@@ -154,7 +149,7 @@ impl Operacion for Descartar {
         match t.estado.as_str() {
             // Ya descartada: nada que escribir; el motivo es el de entonces.
             DESCARTADA => return Ok(Vec::new()),
-            e if ABIERTAS.contains(&e) => {}
+            e if ABIERTOS.contains(&e) => {}
             otro => return Err(self.base.estado_no_valido(otro, DESCARTAR)),
         }
         DESCARTADA.clone_into(&mut t.estado);
@@ -204,7 +199,7 @@ impl Operacion for Pausar {
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
         let (t, cuerpo) = self.base.tarea(estado, self.fase())?;
-        if !ABIERTAS.contains(&t.estado.as_str()) {
+        if !ABIERTOS.contains(&t.estado.as_str()) {
             return Err(self.base.estado_no_valido(&t.estado, self.fase()));
         }
         if cuerpo.en_pausa() != self.reanudar {

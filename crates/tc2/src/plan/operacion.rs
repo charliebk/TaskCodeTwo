@@ -57,13 +57,10 @@ use crate::i18n::{Mensaje, Texto};
 use crate::identidad::Quien;
 use crate::inventario::Inventario;
 use crate::seleccion::{self, Catalogo};
-use crate::tarea::{Asignado, Cuerpo};
+use crate::tarea::{Asignado, Cuerpo, EN_DISENO, PLANIFICADA};
 
-/// Estados desde los que se planifica.
-pub const PLANIFICABLES: [&str; 2] = ["planificada", "en-diseno"];
-
-/// Estado en el que queda la tarea.
-pub const EN_DISENO: &str = "en-diseno";
+/// Estados desde los que se planifica; queda en [`EN_DISENO`].
+pub const PLANIFICABLES: [&str; 2] = [PLANIFICADA, EN_DISENO];
 
 /// Modos validos de la columna `modo` (los de `modo_flujo`).
 const MODOS: [&str; 3] = ["manual", "semiautomatico", "automatico"];
@@ -225,15 +222,12 @@ impl Planificar {
 
 /// El modo de la ultima fila `plan` de `## Transiciones`, si es uno valido.
 pub fn modo_congelado(cuerpo: &Cuerpo) -> Option<String> {
-    let s = cuerpo.seccion("Transiciones")?;
-    s.texto
-        .lines()
+    cuerpo
+        .transiciones()
+        .iter()
         .rev()
-        .filter_map(|l| {
-            let mut c = l.trim().strip_prefix('|')?.split('|').map(str::trim);
-            let (_fecha, fase, modo) = (c.next()?, c.next()?, c.next()?);
-            (fase == NOMBRE).then_some(modo)
-        })
+        .filter(|f| f.fase == NOMBRE)
+        .map(|f| f.modo)
         .find(|m| MODOS.contains(m))
         .map(str::to_owned)
 }

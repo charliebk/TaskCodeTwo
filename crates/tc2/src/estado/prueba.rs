@@ -8,10 +8,9 @@
 use std::collections::BTreeMap;
 
 use super::{Cambio, Estado, Fallo, Operacion};
-use crate::grafo::DESCARTADA;
 use crate::identidad::{Cuenta, Quien};
 use crate::plataforma::Proveedor;
-use crate::tarea::{Asignado, Cuerpo, Tarea};
+use crate::tarea::{Asignado, Cuerpo, DESCARTADA, Tarea};
 
 /// Catalogo de anotaciones que no reconoce ninguna.
 pub(crate) fn sin_catalogo(_: &str) -> Option<Box<dyn Operacion>> {

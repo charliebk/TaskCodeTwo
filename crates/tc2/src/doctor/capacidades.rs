@@ -665,14 +665,14 @@ mod tests {
             .map(str::trim)
             .filter(|l| l.starts_with("| G"))
             .map(|l| {
-                let c: Vec<&str> = l.split('|').map(str::trim).collect();
-                assert_eq!(c.len(), 11, "{l}");
-                let (gh, gl) = c[8].split_once(" / GitLab: ").unwrap_or(("", ""));
+                let c = crate::tabla_md::celdas(l).unwrap_or_default();
+                assert_eq!(c.len(), 9, "{l}");
+                let (gh, gl) = c[7].split_once(" / GitLab: ").unwrap_or(("", ""));
                 (
-                    c[1].to_owned(),
-                    tier_github(c[5]),
+                    c[0].to_owned(),
+                    tier_github(c[4]),
                     sustituto(gh.strip_prefix("GitHub: ").unwrap_or("?")),
-                    tier_gitlab(c[7]),
+                    tier_gitlab(c[6]),
                     sustituto(gl),
                 )
             })
