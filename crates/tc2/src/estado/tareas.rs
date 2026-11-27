@@ -5,10 +5,11 @@
 use super::lectura::Estado;
 use super::transaccion::Fallo;
 use crate::git::Cambio;
-use crate::grafo::{DESCARTADA, TERMINADA};
 use crate::i18n::catalogo::comun as txt;
 use crate::i18n::{Mensaje, Texto};
-use crate::tarea::{Asignado, Cuerpo, Documento, ErrorTarea, Tarea, Transicion};
+use crate::tarea::{
+    Asignado, Cuerpo, DESCARTADA, Documento, ErrorTarea, TERMINADA, Tarea, Transicion,
+};
 
 /// `<carpeta de tarea>/tarea.md` en la raiz (la rama de estado es plana,
 /// ADR F1-1), con la carpeta segun [`crate::tarea::id_de_carpeta`].

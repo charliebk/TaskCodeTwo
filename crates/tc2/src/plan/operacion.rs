@@ -57,13 +57,10 @@ use crate::i18n::{Mensaje, Texto};
 use crate::identidad::Quien;
 use crate::inventario::Inventario;
 use crate::seleccion::{self, Catalogo};
-use crate::tarea::{Asignado, Cuerpo};
+use crate::tarea::{Asignado, Cuerpo, EN_DISENO, PLANIFICADA};
 
-/// Estados desde los que se planifica.
-pub const PLANIFICABLES: [&str; 2] = ["planificada", "en-diseno"];
-
-/// Estado en el que queda la tarea.
-pub const EN_DISENO: &str = "en-diseno";
+/// Estados desde los que se planifica; queda en [`EN_DISENO`].
+pub const PLANIFICABLES: [&str; 2] = [PLANIFICADA, EN_DISENO];
 
 /// Modos validos de la columna `modo` (los de `modo_flujo`).
 const MODOS: [&str; 3] = ["manual", "semiautomatico", "automatico"];

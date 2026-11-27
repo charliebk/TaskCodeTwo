@@ -20,12 +20,11 @@ use super::{Entorno, Estado, Hallazgo, NOMBRE, entorno};
 use crate::contrato::Informe;
 use crate::estado::Estado as _;
 use crate::git::{Subcomando, correr};
-use crate::grafo::{DESCARTADA, TERMINADA};
 use crate::inventario::{self, Inventario};
 use crate::recursos::{
     self, Fuente, Manifiesto, Momento, NO_INSTALADO, Nivel, Recomendado, Recurso, TipoRecurso,
 };
-use crate::tarea::Documento;
+use crate::tarea::{DESCARTADA, Documento, TERMINADA};
 
 /// Area de los hallazgos.
 pub const AREA: &str = "recursos";

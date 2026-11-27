@@ -518,9 +518,6 @@ pub(crate) fn reservar(
         .collect()
 }
 
-/// Estados en los que una tarea esta abierta: contra ellas se avisa.
-const ABIERTOS: [&str; 4] = ["planificada", "en-diseno", "en-curso", "en-revision"];
-
 /// Una tarea abierta con un titulo igual o casi igual al del alta (RR-12).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Parecida {
@@ -558,7 +555,7 @@ pub(crate) fn de_formato2(leidas: &[Leida]) -> Vec<Tarea> {
 fn parecidas_a(tareas: &[Tarea], titulo: &str) -> Vec<Parecida> {
     tareas
         .iter()
-        .filter(|t| ABIERTOS.contains(&t.estado.as_str()))
+        .filter(|t| crate::tarea::ABIERTOS.contains(&t.estado.as_str()))
         .filter_map(|t| {
             parecido(titulo, &t.titulo).map(|p| Parecida {
                 id: t.id.clone(),
@@ -1045,21 +1042,6 @@ mod tests {
                 "warning: there are already open tasks with the same or a similar title: TASK-009 \"Exprotar informes\" (similarity 0.86)"
             )
         );
-    }
-
-    /// `ABIERTOS` es `tarea::ESTADOS` menos los dos de cierre: si el modelo
-    /// gana o renombra un estado, este test obliga a decidir si esta abierto.
-    #[test]
-    fn abiertos_son_los_estados_del_modelo_menos_los_de_cierre() {
-        for e in ABIERTOS {
-            assert!(crate::tarea::ESTADOS.contains(&e), "{e} no es un estado");
-        }
-        let cerrados: Vec<&str> = crate::tarea::ESTADOS
-            .iter()
-            .copied()
-            .filter(|e| !ABIERTOS.contains(e))
-            .collect();
-        assert_eq!(cerrados, ["terminada", "descartada"]);
     }
 
     /// La regla de `plan` en el alta (A3-08): con objetivo, 12 criterios

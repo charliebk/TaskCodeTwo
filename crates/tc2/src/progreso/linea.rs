@@ -145,11 +145,12 @@ pub fn con_mas(l: &str, otras: usize) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::super::calculo::calcular;
     use super::super::calculo::tests::{T0, historico, tarea};
-    use super::super::calculo::{EN_CURSO, calcular};
     use super::super::fichero::tests::ejemplo;
     use super::*;
     use crate::estimacion::{Commits, Historico};
+    use crate::tarea::EN_CURSO;
 
     /// C2: muestras conocidas y 20 min transcurridos dan exactamente la
     /// linea (fase, fases que faltan, ≈mediana, p80, n y nivel).

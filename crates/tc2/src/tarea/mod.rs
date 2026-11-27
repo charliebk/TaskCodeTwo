@@ -19,7 +19,8 @@ use std::fmt;
 
 pub use cuerpo::{Cuerpo, FilaTransicion, PAUSA, REANUDAR, Seccion, Transicion};
 pub use modelo::{
-    Asignado, COMPLEJIDADES, ESTADOS, Heredado, LOGIN_MAX, REGLAS, Rol, Roles, TIPOS, Tarea,
+    ABIERTOS, Asignado, CERRADOS, COMPLEJIDADES, DESCARTADA, EN_CURSO, EN_DISENO, EN_REVISION,
+    ESTADOS, Heredado, LOGIN_MAX, PLANIFICADA, REGLAS, Rol, Roles, TERMINADA, TIPOS, Tarea,
     TareaV1, id_de_carpeta, id_valido, login_valido, titulo_valido,
 };
 

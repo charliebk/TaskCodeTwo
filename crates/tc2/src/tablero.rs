@@ -40,13 +40,14 @@ use crate::Salida;
 use crate::contrato::{Informe, Resultado, corto};
 use crate::estado::{self, Fallo, Frescura, Local};
 use crate::git::Git;
-use crate::grafo::{Fase, TERMINADA};
+use crate::grafo::Fase;
 use crate::i18n::catalogo::cli as txt_cli;
 use crate::i18n::catalogo::roadmap as txt_roadmap;
 use crate::i18n::catalogo::tablero as txt;
 use crate::i18n::{Idioma, Mensaje};
 use crate::plataforma::{Personas, PrAbierto};
 use crate::situacion::{self, Ficha, Quien, Situacion};
+use crate::tarea::{ABIERTOS, EN_CURSO, EN_DISENO, EN_REVISION, TERMINADA};
 
 /// Nombre de `board`.
 pub const BOARD: &str = "board";
@@ -107,9 +108,9 @@ impl Tablero {
     /// Los cuatro grupos con su clave de contrato y su titulo.
     pub fn grupos(&self) -> [(&'static str, &'static str, &[Fila]); 4] {
         [
-            ("en-diseno", "En diseño", &self.en_diseno),
-            ("en-curso", "En curso", &self.en_curso),
-            ("en-revision", "En revisión", &self.en_revision),
+            (EN_DISENO, "En diseño", &self.en_diseno),
+            (EN_CURSO, "En curso", &self.en_curso),
+            (EN_REVISION, "En revisión", &self.en_revision),
             ("listas", "Listas para empezar", &self.listas),
         ]
     }
@@ -149,9 +150,9 @@ pub fn tablero(s: &Situacion, personas: &Personas, commit: &str) -> Tablero {
     for id in &s.en_marcha {
         let estado = fichas.get(id.as_str()).and_then(|f| f.nodo.estado());
         let grupo = match estado {
-            Some("en-diseno") => &mut t.en_diseno,
-            Some("en-curso") => &mut t.en_curso,
-            Some("en-revision") => &mut t.en_revision,
+            Some(EN_DISENO) => &mut t.en_diseno,
+            Some(EN_CURSO) => &mut t.en_curso,
+            Some(EN_REVISION) => &mut t.en_revision,
             _ => continue,
         };
         grupo.extend(fila(id));
@@ -235,11 +236,7 @@ fn ya_no_tuyas(
         let Some(f) = s.fichas.iter().find(|f| f.nodo.id == id) else {
             continue;
         };
-        if !f
-            .nodo
-            .estado()
-            .is_some_and(|e| crate::ciclo::operacion::ABIERTAS.contains(&e))
-        {
+        if !f.nodo.estado().is_some_and(|e| ABIERTOS.contains(&e)) {
             continue;
         }
         let mia = f

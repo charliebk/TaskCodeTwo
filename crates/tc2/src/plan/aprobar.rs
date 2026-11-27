@@ -23,7 +23,7 @@
 
 use std::cell::RefCell;
 
-use super::operacion::{EN_DISENO, modo_congelado, ronda_mayor};
+use super::operacion::{modo_congelado, ronda_mayor};
 use super::plantillas as p;
 use super::roles::{self, Rol};
 use crate::config::Config;
@@ -32,11 +32,10 @@ use crate::estado::{
     de_otra_persona, por_estado, tarea_propia, tareas,
 };
 use crate::fecha::instante;
-use crate::grafo::{DESCARTADA, TERMINADA};
 use crate::i18n::catalogo::plan as txt;
 use crate::i18n::{Mensaje, Texto};
 use crate::identidad::Quien;
-use crate::tarea::{Asignado, Cuerpo, Documento, Tarea};
+use crate::tarea::{Asignado, Cuerpo, DESCARTADA, Documento, EN_DISENO, TERMINADA, Tarea};
 
 /// Nombre de la orden, de la operacion y de su fila.
 pub const NOMBRE: &str = "approve";

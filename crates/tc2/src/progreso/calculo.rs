@@ -15,13 +15,7 @@
 use super::fichero::{MAX_AVISOS, PASO_MIN, PUNTOS, Progreso, Punto, VERSION};
 use crate::estimacion::real::{tramo, ventanas_pausa};
 use crate::estimacion::{self, Commits, Fase, Historico, eventos, parecidas, restante};
-use crate::tarea::{Cuerpo, Tarea};
-
-/// Estado de una tarea en la fase de implementacion.
-pub const EN_CURSO: &str = "en-curso";
-
-/// Estado de una tarea en la fase de rondas.
-pub const EN_REVISION: &str = "en-revision";
+use crate::tarea::{Cuerpo, EN_CURSO, EN_REVISION, Tarea};
 
 /// Longitud maxima de un aviso.
 pub const MAX_AVISO: usize = 120;

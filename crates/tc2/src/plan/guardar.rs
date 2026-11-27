@@ -23,9 +23,7 @@ use crate::estado::{
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::plan as txt;
 use crate::identidad::Quien;
-use crate::tarea::Asignado;
-
-use super::operacion::EN_DISENO;
+use crate::tarea::{Asignado, EN_DISENO};
 
 /// Nombre de la operacion (en el commit y en la anotacion).
 pub const NOMBRE_OP: &str = "plan-guardar";

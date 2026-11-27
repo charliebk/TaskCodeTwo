@@ -11,10 +11,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use super::mermaid;
-use crate::grafo::{self, Fase, PLANIFICADA, TERMINADA};
+use crate::grafo::{self, Fase};
 use crate::plataforma::Personas;
 use crate::situacion::{self, Ficha, Quien, Situacion};
 use crate::tarea::Asignado;
+use crate::tarea::{EN_CURSO, EN_DISENO, EN_REVISION, PLANIFICADA, TERMINADA};
 
 /// Tercera linea del fichero: lo generado y su formato.
 pub const MARCA: &str = "<!-- generado por tc2; formato 2; no editar fuera de la zona manual -->";
@@ -99,9 +100,9 @@ impl<'a> Datos<'a> {
         let id = f.nodo.id.as_str();
         match e {
             TERMINADA => ("terminada".to_owned(), "terminada"),
-            "en-diseno" => ("en diseño".to_owned(), "marcha"),
-            "en-curso" => ("en curso".to_owned(), "marcha"),
-            "en-revision" => ("en revisión".to_owned(), "marcha"),
+            EN_DISENO => ("en diseño".to_owned(), "marcha"),
+            EN_CURSO => ("en curso".to_owned(), "marcha"),
+            EN_REVISION => ("en revisión".to_owned(), "marcha"),
             PLANIFICADA if self.listas.contains(id) => ("lista para empezar".to_owned(), "lista"),
             PLANIFICADA => {
                 let faltan: Vec<String> = deps(f)
@@ -187,8 +188,8 @@ pub fn generar(s: &Situacion, zona: &str, personas: &Personas) -> String {
         o.push('\n');
     }
     estado_del_trabajo(&d, &mut o);
-    en_marcha(&d, &mut o, "En curso", &["en-diseno", "en-curso"]);
-    en_marcha(&d, &mut o, "En revisión", &["en-revision"]);
+    en_marcha(&d, &mut o, "En curso", &[EN_DISENO, EN_CURSO]);
+    en_marcha(&d, &mut o, "En revisión", &[EN_REVISION]);
     hitos(&d, &mut o);
     plegadas(&d, &mut o, "Terminadas", false, |f| {
         f.nodo.estado() == Some(TERMINADA)

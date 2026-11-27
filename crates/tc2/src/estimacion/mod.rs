@@ -28,7 +28,7 @@ use crate::estado::{self, Cambio, Catalogo, Estado, Fallo, Operacion};
 use crate::git::{self, Git};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::estimacion as txt;
-use crate::tarea::{Cuerpo, Documento, Tarea};
+use crate::tarea::{CERRADOS, Cuerpo, Documento, Tarea};
 
 pub use estimar::{
     ErrorFase, Estimacion, Fase, N_MIN, NIVELES, Objetivo, P80, PorFase, Rango, Restante,
@@ -40,9 +40,6 @@ pub use real::{Descarte, Eventos, FASES, Real, UMBRAL_MIN, eventos};
 
 /// Nombre de la orden y de la operacion de la rama de estado.
 pub const NOMBRE: &str = "estimar";
-
-/// Estados en los que una tarea ya no se estima.
-const CERRADOS: [&str; 2] = ["terminada", "descartada"];
 
 /// Los commits de `develop` de un solo `git log` ([`git::historia`]). Si no
 /// se pueden leer, ninguno: la estimacion sale igual, con los eventos de los

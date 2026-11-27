@@ -21,16 +21,12 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
 use crate::roadmap::zona;
-use crate::tarea::Documento;
+use crate::tarea::{
+    DESCARTADA, Documento, EN_CURSO, EN_DISENO, EN_REVISION, PLANIFICADA, TERMINADA,
+};
 
-/// Estado de una tarea `planificada` (la unica que puede estar lista).
-pub const PLANIFICADA: &str = "planificada";
-/// Estado de una tarea terminada.
-pub const TERMINADA: &str = "terminada";
-/// Estado (formato 2) o etiqueta (formato 1) de una tarea descartada.
-pub const DESCARTADA: &str = "descartada";
 /// Estados de las tareas que alguien lleva entre manos.
-pub const EN_MARCHA: [&str; 3] = ["en-diseno", "en-curso", "en-revision"];
+pub const EN_MARCHA: [&str; 3] = [EN_DISENO, EN_CURSO, EN_REVISION];
 
 /// Si una tarea cuenta para el orden, esta descartada o no se pudo leer.
 #[derive(Debug, Clone, PartialEq, Eq)]

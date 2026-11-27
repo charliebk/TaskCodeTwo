@@ -26,11 +26,11 @@ use crate::i18n::Mensaje;
 use crate::i18n::catalogo::toma as txt;
 use crate::plataforma::Personas;
 use crate::situacion::{self, Ficha};
-use crate::tarea::{Asignado, Documento};
+use crate::tarea::{Asignado, Documento, EN_CURSO, EN_REVISION};
 
 /// Estados que cuentan para el solape (D2a de TASK-082): las tareas que
 /// alguien esta cambiando o que esperan revision con sus cambios en la rama.
-pub const ESTADOS: [&str; 2] = ["en-curso", "en-revision"];
+pub const ESTADOS: [&str; 2] = [EN_CURSO, EN_REVISION];
 
 /// Una tarea en curso o en revision, como la proyecta [`Ficha::de`] (la
 /// misma lectura de `board`, `status` y `roadmap`).
