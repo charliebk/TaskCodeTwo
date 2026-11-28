@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-165-regla-4d-init-desinstalar-y-doctor
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-28
 dependencias: []
 ---
 ## Objetivo
@@ -33,3 +33,9 @@ Accion, Paso y Hecho compartidos, avisos de hooks en un ayudante, un solo envolt
 - [ ] 4D-78 (Desviacion MENOR, crates/tc2/src/init/aplicar.rs:160) corregido y comprobado contra el informe: Si falla publicar, el diagnóstico se envuelve dos veces en FALLO_AL_APLICAR (init/mod.rs:451 y :499-503) y stderr repite el mensaje; ningún test cubre ese fallo
 - [ ] 4D-79 (Diluvio MENOR, crates/tc2/src/doctor/plataforma.rs:301) corregido y comprobado contra el informe: Vuelve a buscar la lectura de RAMA_CHECKS que ya se buscó en :277-282
 - [ ] 4D-80 (Diluvio MENOR, crates/tc2/src/doctor/recursos.rs:41) corregido y comprobado contra el informe: Casos A5-11 y A5-12, abiertos. Dos enums Estado con un match que traduce (doctor/mod.rs:55-64) y los dos bucles de skills y agentes (recursos.rs:162-190)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-28T22:36:55Z | plan | automatico | persona | 0.19.0 |
