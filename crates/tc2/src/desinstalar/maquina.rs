@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 
 use distribucion::{MARCA_INICIO_PERFIL, STATUS_LINE};
 
-use super::texto::{hooks_con_tc2, quitar_bloque, quitar_del_path, quitar_miembro};
-use super::{Accion, Contexto, Decision, Efecto, NOMBRE, orden_borrar, t};
+use super::texto::{quitar_bloque, quitar_del_path, quitar_miembro};
+use super::{Accion, Contexto, Decision, Efecto, NOMBRE, avisos_de_hooks, orden_borrar, t};
 use crate::contrato::Informe;
 use crate::git::misma_ruta;
 use crate::i18n::catalogo::comun::NO_SE_LEE;
@@ -493,17 +493,7 @@ fn claude(
                         ));
                     }
                 }
-                for _ in hooks_con_tc2(&valor) {
-                    v.push(
-                        Accion::nueva(
-                            format!("{}#hooks", t(&settings)),
-                            "hook",
-                            "ajeno",
-                            Decision::Conserva,
-                        )
-                        .motivo("nombra-tc2"),
-                    );
-                }
+                v.extend(avisos_de_hooks(&settings, &valor));
             }
             _ => v.push(
                 Accion::nueva(t(&settings), "settings", "claude-code", Decision::Conserva)

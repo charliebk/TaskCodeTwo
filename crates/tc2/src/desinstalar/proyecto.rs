@@ -6,8 +6,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use super::texto::hooks_con_tc2;
-use super::{Accion, Contexto, Decision, Efecto, NOMBRE, Opciones, t};
+use super::{Accion, Contexto, Decision, Efecto, NOMBRE, Opciones, avisos_de_hooks, t};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
 use crate::git::estado::dir_comun;
@@ -336,17 +335,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
         if let Some(bytes) = opcional(NOMBRE, &p)?
             && let Ok(valor) = serde_json::from_slice::<serde_json::Value>(&bytes)
         {
-            for _ in hooks_con_tc2(&valor) {
-                v.push(
-                    Accion::nueva(
-                        format!("{}#hooks", t(&p)),
-                        "hook",
-                        "ajeno",
-                        Decision::Conserva,
-                    )
-                    .motivo("nombra-tc2"),
-                );
-            }
+            v.extend(avisos_de_hooks(&p, &valor));
         }
     }
     Ok(())

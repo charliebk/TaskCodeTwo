@@ -300,6 +300,23 @@ pub(crate) fn orden_borrar(sistema: Sistema, ruta: &Path) -> String {
     }
 }
 
+/// Una linea `hook ajeno conserva motivo=nombra-tc2` por cada hook de
+/// `settings` que nombra `tc2`: se avisa, nunca se edita (C4).
+pub(crate) fn avisos_de_hooks(settings: &Path, valor: &serde_json::Value) -> Vec<Accion> {
+    texto::hooks_con_tc2(valor)
+        .iter()
+        .map(|_| {
+            Accion::nueva(
+                format!("{}#hooks", t(settings)),
+                "hook",
+                "ajeno",
+                Decision::Conserva,
+            )
+            .motivo("nombra-tc2")
+        })
+        .collect()
+}
+
 /// El plan completo: primero el proyecto y luego la maquina (el orden
 /// recomendado).
 pub fn plan(op: &Opciones, c: &Contexto<'_>) -> Result<Vec<Accion>, Informe> {
@@ -486,6 +503,25 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Un aviso por cada hook que nombra `tc2`, ninguno por los ajenos.
+    #[test]
+    fn avisos_de_hooks_uno_por_hook_que_nombra_tc2() {
+        let valor = serde_json::json!({"hooks": {"Stop": [
+            {"hooks": [{"command": "tc2 estado"}, {"command": "otra-cosa"}]},
+            {"hooks": [{"command": "/x/tc2.exe guardar"}]},
+        ]}});
+        let v = avisos_de_hooks(Path::new("/p/settings.json"), &valor);
+        let lineas: Vec<String> = v.iter().map(Accion::linea).collect();
+        let esperada = format!(
+            "accion ruta={} clase=hook dueno=ajeno decision=conserva motivo=nombra-tc2",
+            crate::contrato::escapar_valor(
+                &format!("{}#hooks", t(Path::new("/p/settings.json"))),
+                false
+            )
+        );
+        assert_eq!(lineas, [esperada.clone(), esperada]);
+    }
 
     #[test]
     fn opciones() {
