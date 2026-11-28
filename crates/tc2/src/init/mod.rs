@@ -225,38 +225,28 @@ impl Accion {
         self
     }
 
-    fn comun(&self) -> LineaAccion<'_> {
-        LineaAccion {
+    /// Formato comun de [`LineaAccion`] con `motivo` y `orden`.
+    fn comun<R>(&self, f: impl Fn(&LineaAccion<'_>) -> R) -> R {
+        f(&LineaAccion {
             ruta: &self.ruta,
             clase: self.clase,
             dueno: self.dueno,
             decision: self.decision.texto(),
-            extra: &[],
-        }
+            extra: &[
+                ("motivo", self.motivo.as_deref()),
+                ("orden", self.orden.as_deref()),
+            ],
+        })
     }
 
     /// Linea `accion ruta=... clase=... dueno=... decision=...`.
     pub fn linea(&self) -> String {
-        LineaAccion {
-            extra: &[
-                ("motivo", self.motivo.as_deref()),
-                ("orden", self.orden.as_deref()),
-            ],
-            ..self.comun()
-        }
-        .texto()
+        self.comun(|l| l.texto())
     }
 
     /// La misma linea en JSON, con la propuesta si la hay.
     pub fn json(&self) -> String {
-        let mut s = LineaAccion {
-            extra: &[
-                ("motivo", self.motivo.as_deref()),
-                ("orden", self.orden.as_deref()),
-            ],
-            ..self.comun()
-        }
-        .json();
+        let mut s = self.comun(|l| l.json());
         if let Some(p) = &self.propuesta
             && let Some(sin_cierre) = s.strip_suffix("}}")
         {
