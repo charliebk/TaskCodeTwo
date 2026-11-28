@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-039 (en diseño), TASK-164 (en diseño)
+- **En marcha:** TASK-039 (en diseño)
 - **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-165, TASK-166, TASK-167, TASK-168, TASK-169
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -223,7 +223,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-37 de 52 terminadas.
+38 de 52 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -273,9 +273,9 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-161 | Regla 4D: Fecha, lectura y proceso | — | — | ✅ terminada |
 | — | TASK-162 | Regla 4D: Tablas Markdown, eventos y estados | — | — | ✅ terminada |
 | — | TASK-163 | Regla 4D: Listas repetidas en verificacion, revision e i18n | — | — | ✅ terminada |
-| 48 | TASK-164 | Regla 4D: Seleccion | — | — | ▶ en diseño |
-| 49 | TASK-165 | Regla 4D: init, desinstalar y doctor | — | — | lista para empezar |
-| 50 | TASK-166 | Regla 4D: Tests que no prueban | — | — | lista para empezar |
-| 51 | TASK-167 | Regla 4D: Scripts, workflows y xtask | — | — | lista para empezar |
-| 52 | TASK-168 | Regla 4D: Menores de codigo | — | — | lista para empezar |
-| 53 | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | lista para empezar |
+| — | TASK-164 | Regla 4D: Seleccion | — | — | ✅ terminada |
+| 48 | TASK-165 | Regla 4D: init, desinstalar y doctor | — | — | lista para empezar |
+| 49 | TASK-166 | Regla 4D: Tests que no prueban | — | — | lista para empezar |
+| 50 | TASK-167 | Regla 4D: Scripts, workflows y xtask | — | — | lista para empezar |
+| 51 | TASK-168 | Regla 4D: Menores de codigo | — | — | lista para empezar |
+| 52 | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | lista para empezar |

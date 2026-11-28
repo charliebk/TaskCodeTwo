@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-164 (fix) — Regla 4D: Seleccion (2026-11-28)
 - TASK-163 (fix) — Regla 4D: Listas repetidas en verificacion, revision e i18n (2026-11-27)
 - TASK-162 (fix) — Regla 4D: Tablas Markdown, eventos y estados (2026-11-27)
 - TASK-161 (fix) — Regla 4D: Fecha, lectura y proceso (2026-11-27)
