@@ -39,6 +39,7 @@ use crate::i18n::catalogo::doctor as txt;
 use crate::i18n::{Idioma, Mensaje};
 use crate::identidad::Conectar;
 
+pub use crate::recursos::Estado;
 pub use entorno::{hallazgo_git, version_de_git};
 
 /// Nombre de la orden.
@@ -49,31 +50,6 @@ pub const MAX_LINEAS: usize = 5;
 
 /// Arreglo de lo que deja `tc2 init`.
 pub const ARREGLO_INIT: &str = "tc2-init";
-
-/// Estado de una comprobacion.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Estado {
-    /// Falla: el codigo es 3.
-    Falla,
-    /// Funciona, pero algo esta degradado o falta.
-    Aviso,
-    /// No se pudo comprobar (sin red, sin token...): nunca se da por buena.
-    NoComprobado,
-    /// Bien.
-    Ok,
-}
-
-impl Estado {
-    /// Valor en la linea.
-    pub fn texto(self) -> &'static str {
-        match self {
-            Self::Falla => "falla",
-            Self::Aviso => "aviso",
-            Self::NoComprobado => "no-comprobado",
-            Self::Ok => "ok",
-        }
-    }
-}
 
 /// Lo que se encontro en una comprobacion.
 #[derive(Debug, Clone, PartialEq, Eq)]

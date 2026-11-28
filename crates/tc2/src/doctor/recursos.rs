@@ -24,7 +24,7 @@ use crate::inventario::{self, Inventario};
 use crate::recursos::{
     self, Fuente, Manifiesto, Momento, NO_INSTALADO, Nivel, Recomendado, Recurso, TipoRecurso,
 };
-use crate::tarea::{CERRADOS, Documento};
+use crate::tarea::{CERRADOS, Documento, Roles};
 
 /// Area de los hallazgos.
 pub const AREA: &str = "recursos";
@@ -37,13 +37,7 @@ const CONVENIENTES: [&str; 1] = ["rtk"];
 
 /// El hallazgo de un recurso evaluado (funcion pura).
 pub fn hallazgo(x: &Recurso) -> Hallazgo {
-    let estado = match x.estado {
-        recursos::Estado::Falla => Estado::Falla,
-        recursos::Estado::Aviso => Estado::Aviso,
-        recursos::Estado::NoComprobado => Estado::NoComprobado,
-        recursos::Estado::Ok => Estado::Ok,
-    };
-    let mut h = Hallazgo::nuevo(AREA, x.id.clone(), estado);
+    let mut h = Hallazgo::nuevo(AREA, x.id.clone(), x.estado);
     if let Some(c) = x.comprobacion {
         h = h.motivo(c);
     }
@@ -156,39 +150,30 @@ fn recomendados(e: &Entorno<'_>) -> (Vec<Recomendado>, Vec<Hallazgo>) {
         if !cuenta_la_tarea(&t.estado) {
             continue;
         }
-        let fuente = Fuente::Tarea(t.id.clone());
-        let r = &t.roles;
-        for s in r
-            .diseno
-            .skills
-            .iter()
-            .chain(&r.implementacion.skills)
-            .chain(&r.revision.skills)
-        {
-            v.push(Recomendado {
-                id: s.clone(),
-                tipo: TipoRecurso::Skill,
-                fuente: fuente.clone(),
-            });
-        }
-        // Los agentes que anoto la seleccion (F4-6) y el lanzador de la
-        // revision.
-        for a in r
-            .diseno
-            .agentes
-            .iter()
-            .chain(&r.implementacion.agentes)
-            .chain(&r.revision.agentes)
-            .chain(&r.revision.agente)
-        {
-            v.push(Recomendado {
-                id: a.clone(),
-                tipo: TipoRecurso::Agente,
-                fuente: fuente.clone(),
-            });
-        }
+        v.extend(de_roles(&Fuente::Tarea(t.id.clone()), &t.roles));
     }
     (v, hs)
+}
+
+/// Lo que recomiendan los `roles` de una tarea: primero las skills de las
+/// tres fases, despues los agentes que anoto la seleccion (F4-6) y por
+/// ultimo el lanzador de la revision.
+fn de_roles<'a>(fuente: &'a Fuente, r: &'a Roles) -> impl Iterator<Item = Recomendado> + 'a {
+    let fases = [&r.diseno, &r.implementacion, &r.revision];
+    let skills = fases
+        .into_iter()
+        .flat_map(|f| &f.skills)
+        .map(|id| (id, TipoRecurso::Skill));
+    let agentes = fases
+        .into_iter()
+        .flat_map(|f| &f.agentes)
+        .chain(&r.revision.agente)
+        .map(|id| (id, TipoRecurso::Agente));
+    skills.chain(agentes).map(|(id, tipo)| Recomendado {
+        id: id.clone(),
+        tipo,
+        fuente: fuente.clone(),
+    })
 }
 
 /// Si hay un ejecutable `nombre` en alguna carpeta del PATH (en Windows,
@@ -289,7 +274,7 @@ pub fn agregado(e: &Entorno<'_>) -> Hallazgo {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tarea::{DESCARTADA, TERMINADA};
+    use crate::tarea::{DESCARTADA, Rol, TERMINADA};
 
     /// C2 (parte pura): la linea de un recomendado que falta.
     #[test]
@@ -319,6 +304,38 @@ mod tests {
             hallazgo(&r).linea(),
             "recursos fantasma aviso motivo=no-instalado tipo=skill tarea=TASK-001 nivel=estorba version=0.16.1 arreglo=instalar-skill-o-quitarla-de-recursos"
         );
+    }
+
+    /// 4D-80: las skills de las tres fases, luego los agentes de las tres y
+    /// por ultimo el lanzador de la revision, cada uno con su tipo.
+    #[test]
+    fn de_roles_ordena_skills_agentes_y_lanzador() {
+        let rol = |skills: &[&str], agentes: &[&str]| Rol {
+            skills: skills.iter().map(|s| (*s).to_owned()).collect(),
+            agentes: agentes.iter().map(|s| (*s).to_owned()).collect(),
+            ..Rol::default()
+        };
+        let r = Roles {
+            diseno: rol(&["s1"], &["a1"]),
+            implementacion: rol(&["s2"], &[]),
+            revision: Rol {
+                agente: Some("lanzador".to_owned()),
+                ..rol(&["s3"], &["a2"])
+            },
+        };
+        let fuente = Fuente::Tarea("TASK-001".to_owned());
+        let v: Vec<(String, TipoRecurso)> = de_roles(&fuente, &r).map(|x| (x.id, x.tipo)).collect();
+        let (s, a) = (TipoRecurso::Skill, TipoRecurso::Agente);
+        let esperado = [
+            ("s1", s),
+            ("s2", s),
+            ("s3", s),
+            ("a1", a),
+            ("a2", a),
+            ("lanzador", a),
+        ]
+        .map(|(id, t)| (id.to_owned(), t));
+        assert_eq!(v, esperado);
     }
 
     /// H5 (ronda 1): las recomendaciones de una tarea terminada o

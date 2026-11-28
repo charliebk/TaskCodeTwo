@@ -62,14 +62,27 @@ impl Nivel {
 /// Como salio la comprobacion de un recurso.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Estado {
-    /// Falta algo obligatorio o necesario.
+    /// Falta algo obligatorio o necesario (en `doctor`, el codigo es 3).
     Falla,
-    /// Falta algo conveniente o hay algo que estorba.
+    /// Falta algo conveniente o hay algo que estorba: funciona, pero algo
+    /// esta degradado o falta.
     Aviso,
-    /// No se pudo decidir.
+    /// No se pudo decidir (sin red, sin token...): nunca se da por bueno.
     NoComprobado,
     /// Esta.
     Ok,
+}
+
+impl Estado {
+    /// Valor en la linea.
+    pub fn texto(self) -> &'static str {
+        match self {
+            Self::Falla => "falla",
+            Self::Aviso => "aviso",
+            Self::NoComprobado => "no-comprobado",
+            Self::Ok => "ok",
+        }
+    }
 }
 
 /// Que es un recurso recomendado.
