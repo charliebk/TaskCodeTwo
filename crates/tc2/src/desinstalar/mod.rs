@@ -25,13 +25,13 @@ pub mod texto;
 use std::path::{Path, PathBuf};
 
 use crate::Salida;
-use crate::contrato::{Informe, LineaAccion, Resultado};
+use crate::contrato::{Informe, Resultado};
 use crate::git::Git;
 use crate::i18n::catalogo::comun::CAMBIO_DESDE_EL_PLAN;
 use crate::i18n::catalogo::desinstalar as txt;
 use crate::i18n::{Idioma, Mensaje};
 use crate::instalacion::{Entorno, Sistema};
-use crate::plan_dato::{self, Paso, externo, t};
+use crate::plan_dato::{self, externo, t};
 pub use puertos::{Maquina, MaquinaEnMemoria, MaquinaReal};
 
 /// Nombre de la orden.
@@ -122,10 +122,20 @@ impl Decision {
     }
 }
 
+impl plan_dato::Decision for Decision {
+    const APLICA: Self = Self::Borra;
+    const PENDIENTE: Self = Self::Pendiente;
+
+    fn texto(self) -> &'static str {
+        Self::texto(self)
+    }
+}
+
 /// Lo que hace una accion `borra` al aplicarse.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum Efecto {
     /// Nada (lineas informativas).
+    #[default]
     Ninguno,
     /// Borrar un fichero.
     Fichero(PathBuf),
@@ -186,99 +196,36 @@ pub enum Efecto {
     },
 }
 
-/// Una linea del plan.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Accion {
-    /// Ruta (o ref, o entrada del PATH).
-    pub ruta: String,
-    /// Que es: `binario`, `perfil`, `status-line`, `worktree-estado`...
-    pub clase: &'static str,
-    /// De quien es: `taskcodetwo`, `claude-code`, `taskcode-016`, `gestor`,
-    /// `ajeno`.
-    pub dueno: &'static str,
-    /// Que se hace.
-    pub decision: Decision,
-    /// Por que (si no es evidente).
-    pub motivo: Option<String>,
-    /// La orden que lo quita, cuando la decision es de la persona.
-    pub orden: Option<String>,
+/// Lo propio de una accion de `desinstalar`.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Extra {
     /// Commit que se pierde si se aplica (la rama de estado adelantada).
-    pub sha: Option<String>,
+    pub(crate) sha: Option<String>,
     /// Si impide aplicar el plan (`rechazada` sin tocar nada).
-    pub bloquea: bool,
-    /// Lo que se hace al aplicar.
-    pub efecto: Efecto,
+    pub(crate) bloquea: bool,
 }
 
+/// Una linea del plan.
+pub type Accion = plan_dato::Accion<Decision, Efecto, Extra>;
+
 impl Accion {
-    /// Linea informativa sin efecto.
-    pub(crate) fn nueva(
-        ruta: impl Into<String>,
-        clase: &'static str,
-        dueno: &'static str,
-        decision: Decision,
-    ) -> Self {
-        Self {
-            ruta: ruta.into(),
-            clase,
-            dueno,
-            decision,
-            motivo: None,
-            orden: None,
-            sha: None,
-            bloquea: false,
-            efecto: Efecto::Ninguno,
-        }
-    }
-
-    /// Accion `borra` de la 2.0 con su efecto.
-    pub(crate) fn borra(ruta: impl Into<String>, clase: &'static str, efecto: Efecto) -> Self {
-        let mut a = Self::nueva(ruta, clase, "taskcodetwo", Decision::Borra);
-        a.efecto = efecto;
-        a
-    }
-
-    #[must_use]
-    pub(crate) fn motivo(mut self, m: impl Into<String>) -> Self {
-        self.motivo = Some(m.into());
-        self
-    }
-
-    #[must_use]
-    pub(crate) fn orden(mut self, o: impl Into<String>) -> Self {
-        self.orden = Some(o.into());
-        self
-    }
-
     /// Linea `accion ruta=... clase=... dueno=... decision=...` (formato
     /// comun de [`LineaAccion`]).
     pub fn linea(&self) -> String {
-        self.comun(|l| l.texto())
+        self.comun(&[("sha", self.extra.sha.as_deref())], |l| l.texto())
     }
 
     /// La misma linea en JSON.
     pub fn json(&self) -> String {
-        self.comun(|l| l.json())
-    }
-
-    fn comun(&self, f: impl Fn(&LineaAccion<'_>) -> String) -> String {
-        f(&LineaAccion {
-            ruta: &self.ruta,
-            clase: self.clase,
-            dueno: self.dueno,
-            decision: self.decision.texto(),
-            extra: &[
-                ("motivo", self.motivo.as_deref()),
-                ("orden", self.orden.as_deref()),
-                ("sha", self.sha.as_deref()),
-            ],
-        })
+        self.comun(&[("sha", self.extra.sha.as_deref())], |l| l.json())
     }
 
     /// Aviso para la persona por stderr (aunque la orden salga bien): la
     /// orden que tiene que ejecutar, o el hook que nombra `tc2`.
     fn aviso(&self) -> Option<Mensaje> {
-        if let (Some("adelantada-del-remoto"), Some(sha)) = (self.motivo.as_deref(), &self.sha) {
+        if let (Some("adelantada-del-remoto"), Some(sha)) =
+            (self.motivo.as_deref(), &self.extra.sha)
+        {
             return Some(
                 Mensaje::nuevo(&txt::AVISO_ADELANTADA)
                     .con("rama", crate::huella::RAMA_ESTADO)
@@ -300,19 +247,6 @@ impl Accion {
     }
 }
 
-impl Paso for Accion {
-    fn aplicable(&self) -> bool {
-        self.decision == Decision::Borra
-    }
-    fn aplazar(&mut self, motivo: &str) {
-        self.decision = Decision::Pendiente;
-        self.motivo = Some(motivo.to_owned());
-    }
-    fn ruta(&self) -> &str {
-        &self.ruta
-    }
-}
-
 /// Lo que se necesita para desinstalar, inyectable en los tests.
 pub struct Contexto<'a> {
     /// HOME, `LOCALAPPDATA`, el ejecutable...
@@ -327,22 +261,9 @@ pub struct Contexto<'a> {
 
 /// Resultado: las acciones (ya aplicadas, salvo con `--simular`) y la linea
 /// final.
-#[derive(Debug, Clone)]
-pub struct Hecho {
-    /// Una por ruta.
-    pub acciones: Vec<Accion>,
-    /// La linea de contrato final.
-    pub informe: Informe,
-}
+pub type Hecho = plan_dato::Hecho<Accion>;
 
 impl Hecho {
-    fn solo(informe: Informe) -> Self {
-        Self {
-            acciones: Vec::new(),
-            informe,
-        }
-    }
-
     /// La salida del proceso: las lineas de accion y la final; en stderr, el
     /// diagnostico si fallo y los avisos para la persona.
     pub fn salida_en(&self, json: bool, idioma: Idioma) -> Salida {
@@ -414,7 +335,7 @@ pub fn desinstalar(op: &Opciones, c: &Contexto<'_>) -> Hecho {
             .con("persona", n(Decision::Persona).to_string())
             .con("pendiente", n(Decision::Pendiente).to_string())
     };
-    if let Some(b) = acciones.iter().find(|a| a.bloquea).cloned() {
+    if let Some(b) = acciones.iter().find(|a| a.extra.bloquea).cloned() {
         // No se toca nada: lo que se habria borrado queda pendiente, y el
         // resumen no cuenta borrados que no hay.
         plan_dato::rechazar(&mut acciones);

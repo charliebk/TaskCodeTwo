@@ -101,12 +101,12 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
             Some(m) => {
                 let mut a =
                     Accion::nueva(t(&w.ruta), clase, "taskcodetwo", Decision::Conserva).motivo(m);
-                a.bloquea = true;
+                a.extra.bloquea = true;
                 v.push(a);
             }
             None => {
                 quitados.push(w.ruta.clone());
-                v.push(Accion::borra(
+                v.push(Accion::con_efecto(
                     t(&w.ruta),
                     clase,
                     Efecto::QuitarWorktree {
@@ -118,7 +118,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
         }
     }
     if podar {
-        v.push(Accion::borra(
+        v.push(Accion::con_efecto(
             t(&comun.join("worktrees")),
             "registro-worktree",
             Efecto::PodarWorktrees {
@@ -140,7 +140,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
             .unwrap_or(false);
         if todo_se_va {
             quitados.push(d.clone());
-            v.push(Accion::borra(
+            v.push(Accion::con_efecto(
                 t(&d),
                 "carpeta",
                 Efecto::CarpetaSiVacia(d.clone()),
@@ -163,7 +163,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
             .filter(|l| !propias.iter().any(|p| l.trim() == *p))
             .collect();
         if nuevo != texto {
-            v.push(Accion::borra(
+            v.push(Accion::con_efecto(
                 t(&exclude),
                 "exclude",
                 Efecto::Reescribir {
@@ -178,7 +178,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
     // sincronizacion (F3-5b), indices. Se borra entera.
     let propia = huella::en_comun(&comun);
     if propia.is_dir() {
-        v.push(Accion::borra(
+        v.push(Accion::con_efecto(
             t(&propia),
             "carpeta-comun",
             Efecto::Carpeta(propia.clone()),
@@ -198,7 +198,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
             continue;
         };
         if op.borrar_tareas.is_some() {
-            v.push(Accion::borra(
+            v.push(Accion::con_efecto(
                 r,
                 "ref-propia",
                 Efecto::BorrarRef {
@@ -226,7 +226,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
                 Some(r) => es_ancestro(g, &principal, NOMBRE, &sha, r)?,
                 None => false,
             };
-            let mut a = Accion::borra(
+            let mut a = Accion::con_efecto(
                 local,
                 "rama-estado",
                 Efecto::BorrarRamaEstado {
@@ -236,7 +236,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
             );
             if !publicada {
                 a = a.motivo("adelantada-del-remoto");
-                a.sha = Some(sha);
+                a.extra.sha = Some(sha);
             }
             v.push(a);
         } else {
@@ -273,7 +273,9 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
         de_la_016 = !de_la_2;
         v.push(match (de_la_2, op.config) {
             (false, _) => Accion::nueva(t(&config), "config", "taskcode-016", Decision::Conserva),
-            (true, true) => Accion::borra(t(&config), "config", Efecto::Fichero(config.clone())),
+            (true, true) => {
+                Accion::con_efecto(t(&config), "config", Efecto::Fichero(config.clone()))
+            }
             (true, false) => Accion::nueva(t(&config), "config", "taskcodetwo", Decision::Conserva)
                 .motivo("sin-config"),
         });
@@ -283,7 +285,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
         v.push(if de_la_016 {
             Accion::nueva(t(&personas), "config", "taskcode-016", Decision::Conserva)
         } else if op.config {
-            Accion::borra(t(&personas), "config", Efecto::Fichero(personas.clone()))
+            Accion::con_efecto(t(&personas), "config", Efecto::Fichero(personas.clone()))
         } else {
             Accion::nueva(t(&personas), "config", "taskcodetwo", Decision::Conserva)
                 .motivo("sin-config")

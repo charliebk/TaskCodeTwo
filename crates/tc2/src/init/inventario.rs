@@ -72,7 +72,7 @@ pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Cone
     // `plataforma.revisor_id` (TASK-118): el origen de `revision-ia`.
     let mut revisor: Option<u64> = None;
     match opcional(NOMBRE, &ruta_config)? {
-        None => v.push(Accion::crea(
+        None => v.push(Accion::con_efecto(
             t(&ruta_config),
             "config",
             Efecto::Escribir {
@@ -97,7 +97,7 @@ pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Cone
             Err(e) => {
                 let mut a = Accion::nueva(t(&ruta_config), "config", "ajeno", Decision::Rechaza)
                     .motivo(e.motivo.nombre());
-                a.diagnostico = Some(
+                a.extra.diagnostico = Some(
                     Mensaje::nuevo(&txt::CONFIG_NO_VALE)
                         .con("ruta", config::RUTA)
                         .con("motivo", e.motivo.nombre()),
@@ -116,7 +116,7 @@ pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Cone
     v.push(if lineas.is_empty() {
         Accion::nueva(t(&gitignore), "gitignore", "taskcodetwo", Decision::Existe)
     } else {
-        Accion::crea(
+        Accion::con_efecto(
             t(&gitignore),
             "gitignore",
             Efecto::Anadir {
@@ -156,7 +156,7 @@ pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Cone
     v.push(if faltan(&texto, &LINEAS_EXCLUDE).is_empty() {
         Accion::nueva(t(&exclude), "exclude", "taskcodetwo", Decision::Existe)
     } else {
-        Accion::crea(
+        Accion::con_efecto(
             t(&exclude),
             "exclude",
             Efecto::Excluir {
@@ -174,7 +174,7 @@ pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Cone
             "taskcodetwo",
             Decision::Existe,
         ),
-        Previsto::Local | Previsto::DelRemoto | Previsto::Crear => Accion::crea(
+        Previsto::Local | Previsto::DelRemoto | Previsto::Crear => Accion::con_efecto(
             t(&carpeta),
             "worktree-estado",
             Efecto::MontarEstado {
@@ -283,8 +283,8 @@ fn puertas_a_aplicar(
             a.motivo = Some(motivo.clone());
         }
         if let Some(a) = ls.first_mut() {
-            a.faltan = faltan;
-            a.diagnostico = Some(diag);
+            a.extra.faltan = faltan;
+            a.extra.diagnostico = Some(diag);
         }
         ls
     };
@@ -391,13 +391,13 @@ fn puertas_a_aplicar(
             EstadoPuerta::Falta => {
                 // El efecto en lote va en la primera que se crea; las demas
                 // las hace esa misma linea.
-                let mut a = Accion::crea(
+                let mut a = Accion::con_efecto(
                     nombre.clone(),
                     "ruleset",
                     efecto.take().unwrap_or(Efecto::Ninguno),
                 );
                 if prov == Proveedor::GitHub {
-                    a.propuesta = Some(ruleset_github(puerta, Some(&origenes)));
+                    a.extra.propuesta = Some(ruleset_github(puerta, Some(&origenes)));
                 }
                 a
             }
@@ -428,7 +428,7 @@ fn status_line(principal: &Path) -> Accion {
     )
     .motivo("pegar-a-mano")
     .orden(distribucion::STATUS_LINE);
-    a.propuesta = Some(serde_json::json!({
+    a.extra.propuesta = Some(serde_json::json!({
         "statusLine": {"type": "command", "command": distribucion::STATUS_LINE}
     }));
     a
@@ -439,7 +439,7 @@ fn rechazo_016(ruta: String, clase: &'static str) -> Accion {
     let mut a = Accion::nueva(ruta.clone(), clase, "taskcode-016", Decision::Rechaza)
         .motivo("proyecto-016")
         .orden(ARREGLO_016);
-    a.diagnostico = Some(
+    a.extra.diagnostico = Some(
         Mensaje::nuevo(&txt::PROYECTO_016)
             .con("ruta", ruta)
             .con("arreglo", ARREGLO_016),
@@ -798,7 +798,7 @@ fn personas_yml(principal: &Path, plataforma: &Conexion) -> Result<Accion, Infor
             Err(_) => {
                 let mut a = nueva(Decision::Rechaza).motivo("personas");
                 a.dueno = "ajeno";
-                a.diagnostico =
+                a.extra.diagnostico =
                     Some(Mensaje::nuevo(&txt::PERSONAS_NO_VALE).con("ruta", personas::RUTA));
                 a
             }
@@ -819,7 +819,7 @@ fn personas_yml(principal: &Path, plataforma: &Conexion) -> Result<Accion, Infor
     if Personas::leer(&texto).is_err() {
         return Ok(nueva(Decision::Pendiente).motivo("login-no-valido"));
     }
-    Ok(Accion::crea(
+    Ok(Accion::con_efecto(
         t(&ruta),
         "personas",
         Efecto::Escribir {
@@ -850,7 +850,7 @@ fn puertas(plataforma: &Conexion, v: &mut Vec<Accion>) {
                     .motivo("aplicar-con-task-118")
                     .orden(ORDEN_PUERTAS);
                 if *prov == Proveedor::GitHub {
-                    a.propuesta = Some(ruleset_github(&puerta, None));
+                    a.extra.propuesta = Some(ruleset_github(&puerta, None));
                 }
                 a
             }

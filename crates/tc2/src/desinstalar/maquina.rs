@@ -114,12 +114,16 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
             .collect();
         temporales.sort();
         for p in temporales {
-            grupo.push(Accion::borra(t(&p), "temporal", Efecto::Fichero(p.clone())));
+            grupo.push(Accion::con_efecto(
+                t(&p),
+                "temporal",
+                Efecto::Fichero(p.clone()),
+            ));
             del_grupo.insert(p);
         }
         let old = ruta_old(&bin);
         if old.is_file() {
-            grupo.push(Accion::borra(
+            grupo.push(Accion::con_efecto(
                 t(&old),
                 "binario-old",
                 Efecto::Fichero(old.clone()),
@@ -132,7 +136,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
                 // un proceso auxiliar al salir (D4).
                 autoborrado = Some(v.len() + grupo.len());
                 grupo.push(
-                    Accion::borra(
+                    Accion::con_efecto(
                         t(&bin),
                         "binario",
                         Efecto::Autoborrado {
@@ -143,7 +147,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
                     .motivo("al-salir"),
                 );
             } else {
-                grupo.push(Accion::borra(
+                grupo.push(Accion::con_efecto(
                     t(&bin),
                     "binario",
                     Efecto::Fichero(bin.clone()),
@@ -170,7 +174,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
                         .motivo("al-salir"),
                 );
             } else {
-                grupo.push(Accion::borra(
+                grupo.push(Accion::con_efecto(
                     t(&dir),
                     "carpeta",
                     Efecto::CarpetaSiVacia(dir.clone()),
@@ -182,7 +186,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
         if let Some(valor) = path.clone()
             && let Some(nuevo) = quitar_del_path(&valor, &t(&dir), |x| expandir(c, x))
         {
-            grupo.push(Accion::borra(
+            grupo.push(Accion::con_efecto(
                 format!("HKCU\\Environment\\Path:{}", t(&dir)),
                 "path-usuario",
                 Efecto::PathUsuario {
@@ -262,7 +266,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
             };
             match quitar_bloque(&texto) {
                 Ok(None) => {}
-                Ok(Some(nuevo)) => v.push(Accion::borra(
+                Ok(Some(nuevo)) => v.push(Accion::con_efecto(
                     t(&p),
                     "perfil",
                     Efecto::Reescribir {
@@ -297,7 +301,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
                                 .orden(orden_borrar(e.sistema, &ver)),
                         );
                     } else {
-                        v.push(Accion::borra(
+                        v.push(Accion::con_efecto(
                             t(&ver),
                             "cache-cli",
                             Efecto::Carpeta(ver.clone()),
@@ -305,7 +309,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
                     }
                 }
             } else {
-                v.push(Accion::borra(
+                v.push(Accion::con_efecto(
                     t(&cli),
                     "cache-cli",
                     Efecto::Carpeta(cli.clone()),
@@ -317,7 +321,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
         // vuelve a `nunca` (falla cerrado).
         let confianza = raiz.join("confianza");
         if confianza.is_dir() {
-            v.push(Accion::borra(
+            v.push(Accion::con_efecto(
                 t(&confianza),
                 "confianza",
                 Efecto::Carpeta(confianza.clone()),
@@ -336,7 +340,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
                             .motivo("al-salir"),
                     );
                 }
-                _ => v.push(Accion::borra(
+                _ => v.push(Accion::con_efecto(
                     t(&raiz),
                     "carpeta",
                     Efecto::CarpetaSiVacia(raiz.clone()),
@@ -456,7 +460,7 @@ fn claude(
                     let ruta = format!("{}#statusLine", t(&settings));
                     if cmd.trim() == STATUS_LINE {
                         match quitar_miembro(&texto, "statusLine") {
-                            Some(nuevo) => v.push(Accion::borra(
+                            Some(nuevo) => v.push(Accion::con_efecto(
                                 ruta,
                                 "status-line",
                                 Efecto::Reescribir {
