@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-165-regla-4d-init-desinstalar-y-doctor
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1914779
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -39,3 +39,10 @@ Accion, Paso y Hecho compartidos, avisos de hooks en un ayudante, un solo envolt
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-28T22:36:55Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-28T22:46:43Z | approve | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28T22:46:41Z | diseno | agente:acb599d61eba164d2 | 54 | 101986 | 1785214 | 27525 | 45 | 1914779 | - | - |
