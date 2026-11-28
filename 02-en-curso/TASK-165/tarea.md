@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-165-regla-4d-init-desinstalar-y-doctor
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ Accion, Paso y Hecho compartidos, avisos de hooks en un ayudante, un solo envolt
 |---|---|---|---|---|
 | 2026-11-28T22:36:55Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-28T22:46:43Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-28T22:46:53Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
