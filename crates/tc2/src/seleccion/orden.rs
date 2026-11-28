@@ -18,11 +18,11 @@
 //! Inventario y catalogo:
 //! - con `--plugin <nombre>=<dir>` (el revisor en CI, con el plugin a una
 //!   version fijada), solo esos plugins (`<dir>/skills/<n>/SKILL.md`), las
-//!   skills del proyecto en la base y los agentes integrados: no se lee la
-//!   carpeta de Claude Code de la maquina, y el resultado no depende de lo
+//!   skills y los agentes del proyecto en la base y los agentes integrados:
+//!   no se lee la carpeta de Claude Code de la maquina, y el resultado no depende de lo
 //!   que tenga instalado el runner;
 //! - sin `--plugin`, el inventario de la maquina ([`crate::inventario::leer`])
-//!   con las skills del proyecto sustituidas por las de la base.
+//!   con las skills y los agentes del proyecto sustituidos por los de la base.
 //!
 //! Carril y complejidad: con `--tarea`, los de la tarea en la rama de estado
 //! (carril: el mayor del declarado por el tipo y el congelado; complejidad:
@@ -93,9 +93,16 @@ pub struct Fuentes {
     /// Las entradas con metadatos (revisoras y skills de diseno o
     /// ejecucion).
     pub catalogo: Catalogo,
-    /// Avisos (`sin-base`, `sin-skills-de-base` y, con `--plugin`,
-    /// `ilegible:<motivo>:<id>` de lo que no se pudo leer).
+    /// Avisos (`sin-base`, `sin-skills-de-base` y `ilegible:<motivo>:<id>`
+    /// de lo que no se pudo leer: de los `--plugin` o, sin ellos, del
+    /// inventario de la maquina).
     pub avisos: Vec<String>,
+}
+
+/// Los avisos `ilegible:<motivo>:<id>` de lo que no se pudo leer: no
+/// desaparece sin rastro (C8).
+fn avisos_de_ilegibles(i: &[inventario::Incidencia]) -> impl Iterator<Item = String> + '_ {
+    i.iter().map(|i| format!("ilegible:{}:{}", i.motivo, i.id))
 }
 
 /// Inventario y catalogo para `dir` (ver el comentario del modulo).
@@ -121,6 +128,7 @@ pub fn fuentes(
     let mut lista_plugins = Vec::new();
     if plugins.is_empty() {
         let l = inventario::leer(claude, dir);
+        avisos.extend(avisos_de_ilegibles(&l.ilegibles));
         revisoras.extend(catalogo::de_instalados(&l.inventario));
         entradas.extend(
             l.inventario
@@ -137,12 +145,7 @@ pub fn fuentes(
                 version: None,
             };
             let l = catalogo::de_carpeta(&d.join("skills"), &format!("{nombre}:"), &origen);
-            // Lo que no se lee no desaparece sin rastro (C8).
-            avisos.extend(
-                l.ilegibles
-                    .iter()
-                    .map(|i| format!("ilegible:{}:{}", i.motivo, i.id)),
-            );
+            avisos.extend(avisos_de_ilegibles(&l.ilegibles));
             entradas.extend(l.entradas);
             revisoras.extend(l.revisoras);
         }

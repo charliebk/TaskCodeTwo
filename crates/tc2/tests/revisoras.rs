@@ -293,6 +293,25 @@ fn plugin_con_skills_ilegible_da_aviso() {
     );
 }
 
+/// 4D-70 (A5-01, C8): sin `--plugin`, lo que `inventario::leer` no puede
+/// leer tambien sale como aviso: una carpeta `skills` de Claude Code que es
+/// un fichero da `ilegible:no-se-lee:skills`.
+#[test]
+fn sin_plugin_skills_ilegibles_dan_aviso() {
+    let f = Fixture::nueva("revisoras-ilegible-sin-plugin");
+    let (_bare, clon) = f.remoto_y_clon();
+    escribir(&f.raiz, "claude-vacia/skills", "no soy una carpeta");
+    let args = ["--json", "--rutas", "-", "--complejidad", "simple"];
+    let (codigo, json) = revisoras(&f, &clon, &args, "src/a.rs\n");
+    assert_eq!(codigo, Some(0), "{json}");
+    let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let avisos = v["claves"]["avisos"].as_array().unwrap();
+    assert!(
+        avisos.contains(&serde_json::json!("ilegible:no-se-lee:skills")),
+        "{json}"
+    );
+}
+
 /// MEN-1 de TASK-156: un `--rutas <fichero>` de `TOPE_RUTAS + 1` bytes es
 /// `error` con «mas de», igual que por stdin (nunca una lista vacia).
 #[test]
@@ -318,4 +337,65 @@ fn rutas_en_fichero_por_encima_del_tope_fallan() -> std::io::Result<()> {
     assert!(out.starts_with("revisoras error"), "{out}");
     assert!(err.contains("mas de"), "{err}");
     Ok(())
+}
+
+/// IMP-1 de TASK-164 (4D-71): un agente de `.claude/agents` en la base,
+/// declarado revisor de `puertas-seguridad` en `recursos:`, cuenta como
+/// instalado y revisa `.github/workflows`; el mismo agente solo en el arbol
+/// de trabajo no cuenta (F1-15 decision 2).
+#[test]
+fn agente_del_proyecto_cuenta_solo_desde_la_base() {
+    let config = "---
+formato: 2
+recursos:
+  - {id: ag-puertas, tipo: agente, rol: revisor, dominios: [puertas-seguridad]}
+";
+    let agente = "---
+name: ag-puertas
+description: revisa puertas
+---
+
+Revisa.
+";
+    let args = ["--json", "--rutas", "-", "--complejidad", "simple"];
+    let rutas = ".github/workflows/ci.yml
+";
+    let revisoras_de = |json: &str| -> serde_json::Value {
+        let v: serde_json::Value = serde_json::from_str(json).unwrap();
+        v["claves"].clone()
+    };
+    // En la base: entra y no hay aviso de dominio sin revisora.
+    let f = Fixture::nueva("revisoras-agente-base");
+    let (_bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(
+        &clon,
+        &[
+            (".taskcode/config.yml", config),
+            (".claude/agents/ag-puertas.md", agente),
+        ],
+        "agente del proyecto",
+    );
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    let (codigo, json) = revisoras(&f, &clon, &args, rutas);
+    assert_eq!(codigo, Some(0), "{json}");
+    let c = revisoras_de(&json);
+    assert_eq!(c["revisoras"], serde_json::json!(["ag-puertas"]), "{json}");
+    assert!(
+        !json.contains("dominio-sin-revisora:puertas-seguridad"),
+        "{json}"
+    );
+    // Solo en el arbol de trabajo: no cuenta.
+    let f = Fixture::nueva("revisoras-agente-worktree");
+    let (_bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", config)], "config");
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    escribir(&clon, ".claude/agents/ag-puertas.md", agente);
+    let (codigo, json) = revisoras(&f, &clon, &args, rutas);
+    assert_eq!(codigo, Some(0), "{json}");
+    let c = revisoras_de(&json);
+    assert!(!c["revisoras"].to_string().contains("ag-puertas"), "{json}");
+    assert!(
+        json.contains("dominio-sin-revisora:puertas-seguridad"),
+        "{json}"
+    );
 }

@@ -11,6 +11,11 @@
 //! binario es la dorada `tabla.md` de la fixture (la de la evidencia de
 //! TASK-085); si la propuesta coincide con la de una persona lo marca Carlos
 //! sobre esa tabla (columna «Comprobado a mano (Carlos)»).
+//!
+//! Tienen asercion propia los estratos `fix`, `toca-github`, `solo-adr`,
+//! `rust-y-workflow`, `puertas-sin-ruta` y `simple-sin-dominio`;
+//! `seguimiento`, `H2`, `H6` y `sustituto-H5` son solo caracterizacion
+//! (tabla dorada), y un estrato sin regla hace fallar el test.
 //! `TC2_TABLA_SELECCION=1` la imprime.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
@@ -66,11 +71,23 @@ fn lista(v: &serde_json::Value) -> String {
     }
 }
 
+/// Senal de `puertas-seguridad` por una ruta de `.github/`.
+const SENAL_GITHUB: &str = "puertas-seguridad:ruta:.github/**";
+
+/// Si alguna de las `senales` de las claves `c` cumple `f`.
+fn tiene_senal(c: &serde_json::Value, f: impl Fn(&str) -> bool) -> bool {
+    c["senales"]
+        .as_array()
+        .is_some_and(|v| v.iter().filter_map(|x| x.as_str()).any(f))
+}
+
 /// Criterio 1: las 10 tareas dan una seleccion por rol, dos ejecuciones dan
 /// el mismo JSON, lo que la regla garantiza por estrato se cumple (la fix
 /// va por el carril fix; la que toca `.github/` tiene `puertas-seguridad`
-/// por esa ruta y su aviso; la de solo ADR va a la generica) y la tabla es
-/// la dorada.
+/// por esa ruta y su aviso; la de solo ADR va a la generica; la de Rust y
+/// workflow tiene `rust-wasm-reviewer` y la senal de `.github/`; la de
+/// puertas sin ruta tiene `puertas-seguridad` en diseno sin senal de ruta;
+/// la simple sin dominio es `simple` sin dominios) y la tabla es la dorada.
 #[test]
 fn diez_tareas_de_taskcodetwo() {
     let f = Fixture::nueva("seleccion-diez");
@@ -106,12 +123,7 @@ fn diez_tareas_de_taskcodetwo() {
             "toca-github" => {
                 assert!(dominios.contains("puertas-seguridad"), "{a}");
                 // Por la ruta del diff, diga lo que diga el texto.
-                assert!(
-                    c["senales"].as_array().is_some_and(|v| v
-                        .iter()
-                        .any(|x| x == "puertas-seguridad:ruta:.github/**")),
-                    "{a}"
-                );
+                assert!(tiene_senal(c, |s| s == SENAL_GITHUB), "{a}");
                 assert!(lista(&c["avisos"]).contains("puertas-seguridad"), "{a}");
             }
             "solo-adr" => assert_eq!(
@@ -119,7 +131,34 @@ fn diez_tareas_de_taskcodetwo() {
                 "code-quality-reviewer",
                 "{a}"
             ),
-            _ => {}
+            "rust-y-workflow" => {
+                assert!(
+                    lista(&c["revision-revisoras"]).contains("rust-wasm-reviewer"),
+                    "{a}"
+                );
+                assert!(tiene_senal(c, |s| s == SENAL_GITHUB), "{a}");
+            }
+            "puertas-sin-ruta" => {
+                assert!(
+                    c["dominios-diseno"]
+                        .as_str()
+                        .is_some_and(|d| d.contains("puertas-seguridad")),
+                    "{a}"
+                );
+                assert!(
+                    !tiene_senal(c, |s| s.starts_with("puertas-seguridad:ruta:")),
+                    "{a}"
+                );
+            }
+            "simple-sin-dominio" => {
+                assert_eq!(c["complejidad"], "simple", "{a}");
+                assert_eq!(c["dominios-diseno"], "ninguno", "{a}");
+                assert_eq!(dominios, "ninguno", "{a}");
+            }
+            // Solo caracterizacion (tabla dorada): la regla del estrato no
+            // garantiza nada de la seleccion.
+            "seguimiento" | "H2" | "H6" | "sustituto-H5" => {}
+            otro => panic!("estrato sin regla: {otro}"),
         }
         let roles = c["diseno-agentes"].as_array().map_or(0, |v| {
             v.iter()

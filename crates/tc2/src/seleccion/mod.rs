@@ -912,6 +912,7 @@ mod tests {
     }
 
     /// Las tres selecciones de una tarea.
+    #[derive(Debug, PartialEq)]
     struct Tres {
         d: Seleccion,
         i: Seleccion,
@@ -1069,7 +1070,7 @@ mod tests {
         assert_eq!(filas.len(), 10);
         let (cat, inv) = catalogo_muestra(&[]);
         let permitidos = todos();
-        let mut hash = Vec::new();
+        let mut primera = Vec::new();
         for t in &tareas {
             let fila = filas
                 .iter()
@@ -1108,14 +1109,38 @@ mod tests {
                 .map(|x| x.iter().map(|c| c.replace('`', "")).collect())
                 .unwrap_or_default();
             assert_eq!(celdas(&s), esperado, "{}", t.tarea);
-            hash.push(celdas(&s));
+            primera.push((t, texto, carril, cx.to_owned(), s));
         }
-        // Determinista: otra vez, con el catalogo en otro orden, lo mismo.
+        // Determinista: con el catalogo y el inventario en otro orden, los
+        // constructores dan el mismo valor (y la misma huella, el «mismo
+        // hash» de la PoC); la repeticion confirma la misma seleccion.
         let mut rs: Vec<Revisora> = cat.revisoras().to_vec();
         rs.extend(cat.otros().iter().cloned());
         rs.reverse();
         let cat2 = Catalogo::nuevo(rs);
+        let mut es: Vec<Entrada> = inv.entradas().to_vec();
+        es.reverse();
+        let mut ps = inv.plugins().to_vec();
+        ps.reverse();
+        let inv2 = Inventario::nuevo(es, ps);
         assert_eq!(cat2, cat);
+        assert_eq!(inv2, inv);
+        assert_eq!(cat2.huella(), cat.huella());
+        assert_eq!(inv2.huella(), inv.huella());
+        for (t, texto, carril, cx, s) in &primera {
+            let s2 = tres(
+                &t.tipo,
+                *carril,
+                cx,
+                texto,
+                &t.rutas,
+                &cat2,
+                &inv2,
+                &permitidos,
+                1,
+            );
+            assert_eq!(&s2, s, "{}", t.tarea);
+        }
     }
 
     /// Criterio 2: el modelo cambia con el carril y la complejidad en los
