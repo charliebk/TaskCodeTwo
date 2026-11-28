@@ -165,11 +165,9 @@ fn ramas_raiz(
                 &[],
             )?;
             if !p.resultado.es_exito() {
-                return Err(Informe::nuevo(NOMBRE, p.resultado).diagnostico(
-                    Mensaje::nuevo(&txt::FALLO_AL_APLICAR)
-                        .con("ruta", format!("refs/heads/{r}"))
-                        .con("error", p.ultimo),
-                ));
+                // Un solo envoltorio: `FALLO_AL_APLICAR` lo pone `init`.
+                return Err(Informe::nuevo(NOMBRE, p.resultado)
+                    .diagnostico(externo(format!("refs/heads/{r}: {}", p.ultimo))));
             }
         }
     }
