@@ -128,6 +128,7 @@ warnings` ok; `cargo test --workspace --locked --no-fail-fast`: 51 suites,
 | 2026-11-29T20:19:11Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T21:38:52Z | review | automatico | persona | 0.20.0 |
 | 2026-11-29T22:30:35Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T23:15:07Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -140,3 +141,7 @@ warnings` ok; `cargo test --workspace --locked --no-fail-fast`: 51 suites,
 ## Rondas extra
 
 - Ronda 3: la decide el orquestador con la consigna de Carlos «tenemos que terminar estas tareas» y el ciclo corto (2026-11-29): el IMP-2 de la ronda 2 es de cobertura de test (titulo plegado en la segunda via), ya corregido en 79dc7f1; una ronda acotada con un solo revisor cierra con revision.
+
+## Revisores no relanzados
+
+- ronda 3: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
