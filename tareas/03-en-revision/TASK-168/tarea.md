@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3016017
 tokens_implementacion: 16496927
-tokens_revision: null
+tokens_revision: 5243918
 creado: 2026-11-26
 actualizado: 2026-11-29
 dependencias: []
@@ -218,6 +218,7 @@ desde TASK-167), no se esperan ni se relanzan: NO VERIFICADO en CI.
     restauro desde esa copia (`cmp` igual) con `touch` para recompilar;
     M6 y M7 se repitieron sobre el codigo final de los tests (tras
     `b78e5bb`) con el mismo ROJO.
+- 4D menores — 2e23f2b: MEN-1 de code-quality, usos buscados (`USO_GUARDAR` en el catalogo, los dos tests que fijan su texto: `tests/git_binario.rs` y `contrato.rs`; los otros 29 `USO_*` ya llevan `[--json]`), 0 tests nuevos (los dos existentes fijan el texto nuevo; con el texto viejo caen); tc2 lib 475 ok, git_binario 2 ok, clippy limpio.
 
 ## Transiciones
 
@@ -227,6 +228,7 @@ desde TASK-167), no se esperan ni se relanzan: NO VERIFICADO en CI.
 | 2026-11-29T04:29:40Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-29T04:29:42Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T05:19:09Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T06:01:06Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -235,3 +237,9 @@ desde TASK-167), no se esperan ni se relanzan: NO VERIFICADO en CI.
 | 2026-11-29T04:29:40Z | diseno | agente:a23f25bf8bfa5c998 | 86 | 106143 | 2880488 | 29300 | 67 | 3016017 | - | - |
 | 2026-11-29T05:19:09Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 12 | 5831 | 878583 | 2010 | 0 | 886436 | - | - |
 | 2026-11-29T05:19:09Z | implementacion | agente:afd9375acb7b7280f | 228 | 411244 | 15136662 | 62357 | 22 | 15610491 | - | - |
+| 2026-11-29T06:01:05Z | revision | agente:a2aed3dd9d5c7aa6b | 76 | 342531 | 3316181 | 14007 | 3 | 3672795 | 1 | rust-wasm-reviewer |
+| 2026-11-29T06:01:06Z | revision | agente:a2ee500244cf73982 | 36 | 102754 | 1458291 | 10042 | 15 | 1571123 | 1 | code-quality-reviewer |
+
+## Revisores no relanzados
+
+- ronda 2: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
