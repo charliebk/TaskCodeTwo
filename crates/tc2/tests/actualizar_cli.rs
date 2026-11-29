@@ -92,7 +92,7 @@ fn lanzar(exe: &Path, base: &str, idioma: &str, args: &[&str]) -> Output {
 }
 
 /// Como [`lanzar`], con variables de mas. Sin `TC2_GH`, `GH_FALSO*` ni
-/// `TC2_FALSO_SHA256` heredadas de quien corre los tests.
+/// `TC2_FALSO_JSON` heredadas de quien corre los tests.
 fn lanzar_con(
     exe: &Path,
     base: &str,
@@ -107,7 +107,7 @@ fn lanzar_con(
         .env_remove("TC2_GH")
         .env_remove("GH_FALSO")
         .env_remove("GH_FALSO_REGISTRO")
-        .env_remove("TC2_FALSO_SHA256");
+        .env_remove("TC2_FALSO_JSON");
     for (k, v) in entorno {
         c.env(k, v);
     }
@@ -315,25 +315,42 @@ fn sha256_que_no_casa_es_rechazada_y_no_toca_nada() {
     assert_eq!(texto(&v.stdout), format!("tc2 {VERSION_X}\n"));
 }
 
-/// TASK-146 (A9-02): un binario nuevo que no responde bien a
-/// `version --json` se rechaza con `binario-no-arranca` (3), el instalado no
-/// cambia y no quedan restos. Tres casos: no arranca (no es un ejecutable),
-/// dice otra version (se publica como 9.9.8 el doble que dice 9.9.9) y da
-/// otro sha256 (`TC2_FALSO_SHA256`).
+/// TASK-146 (A9-02) y TASK-166 (4D-81): un binario nuevo que no responde bien
+/// a `version --json` se rechaza con `binario-no-arranca` (3), el instalado
+/// no cambia y no quedan restos. Cinco casos, cada uno con un solo campo mal:
+/// no arranca (no es un ejecutable), dice otra version (se publica como 9.9.8
+/// el doble que dice 9.9.9), da otro sha256, dice ser de otro target o no da
+/// protocolo (los tres con `TC2_FALSO_JSON`).
 #[test]
 fn el_binario_nuevo_que_no_responde_bien_es_rechazado_y_no_toca_nada() {
     let _serie = serie();
     let vy = binario_vy();
-    let otro = "0".repeat(64);
-    // (caso, version publicada, binario, sha256 que dice el doble)
-    let casos: [(&str, &str, &[u8], Option<&str>); 3] = [
+    // Lo que diria un binario bueno; cada caso estropea un campo.
+    let bueno = serde_json::json!({
+        "version": VERSION_Y,
+        "protocolo": distribucion::PROTOCOLO,
+        "target": target().alias,
+        "sha256": distribucion::sha256::hex(&vy),
+    });
+    let con = |campo: &str, valor: serde_json::Value| {
+        let mut j = bueno.clone();
+        j[campo] = valor;
+        Some(j.to_string())
+    };
+    let mut sin_protocolo = bueno.clone();
+    sin_protocolo.as_object_mut().unwrap().remove("protocolo");
+    // (caso, version publicada, binario, JSON que dice el doble)
+    let casos: [(&str, &str, &[u8], Option<String>); 5] = [
         ("no-arranca", VERSION_Y, b"binario-y", None),
         ("otra-version", "9.9.8", &vy, None),
-        ("otro-sha256", VERSION_Y, &vy, Some(&otro)),
+        ("otro-sha256", VERSION_Y, &vy, con("sha256", "0".repeat(64).into())),
+        ("otro-target", VERSION_Y, &vy, con("target", "otro-target".into())),
+        ("sin-protocolo", VERSION_Y, &vy, Some(sin_protocolo.to_string())),
     ];
-    for (nombre, version, binario, dice_sha256) in casos {
-        let entorno: Vec<(&str, &std::ffi::OsStr)> = dice_sha256
-            .map(|s| ("TC2_FALSO_SHA256", std::ffi::OsStr::new(s)))
+    for (nombre, version, binario, dice) in casos {
+        let entorno: Vec<(&str, &std::ffi::OsStr)> = dice
+            .as_deref()
+            .map(|j| ("TC2_FALSO_JSON", std::ffi::OsStr::new(j)))
             .into_iter()
             .collect();
         let f = Fixture::en_target(&format!("actualizar-{nombre}"));
