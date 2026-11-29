@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-167-regla-4d-scripts-workflows-y-xtask
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2981636
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -42,3 +42,10 @@ oráculo independiente para ultima_estable, un script común para la release de 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T02:32:33Z | plan | automatico | persona | 0.20.0 |
+| 2026-11-29T02:41:56Z | approve | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29T02:41:55Z | diseno | agente:af6f196100e3f980e | 70 | 132812 | 2810945 | 37809 | 55 | 2981636 | - | - |
