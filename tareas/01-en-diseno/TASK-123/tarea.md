@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [roadmap, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-123-seguimiento-de-f3-4-menores-aceptados-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
-actualizado: 2026-11-17
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Cerrar los MENORES aceptados en TASK-031.
 - [ ] Una zona manual con CRLF puro o con CR sueltos se conserva byte a byte (test)
 - [ ] Dos clones con distinto origin/develop dan el mismo ROADMAP para un asignado_a heredado o --comparar lo explica (test)
 - [ ] Un ROADMAP de la 0.16 con texto dentro de la marca de fin se migra o se avisa con el arreglo (test)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T18:18:42Z | plan | automatico | persona | 0.20.0 |
