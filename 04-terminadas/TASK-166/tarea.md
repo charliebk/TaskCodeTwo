@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-166-regla-4d-tests-que-no-prueban
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1849852
 tokens_implementacion: 12505334
-tokens_revision: null
+tokens_revision: 6612962
 creado: 2026-11-26
 actualizado: 2026-11-29
 dependencias: []
@@ -143,6 +143,7 @@ pasados, 0 fallidos, 13 ignorados** (51 suites), una sola pasada.
   - M13 (arrastre): quitar `.rev()` en `modo_congelado`. ROJO:
     `modo_de_la_ultima_fila_plan`. Restaurado.
   - 4D-85 sin test (solo documentacion), como dice el plan.
+- 4D menores — 2675b1d: usos buscados (`--ff-only` en `puerto.rs`, unico uso en `comprobar_argumentos`; `rutas_sin_windows` en `inyeccion.rs`, unico uso), 0 tests mutados (solo documentacion y comentario, sin test nuevo).
 
 ## Transiciones
 
@@ -152,6 +153,7 @@ pasados, 0 fallidos, 13 ignorados** (51 suites), una sola pasada.
 | 2026-11-29T00:36:30Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-29T00:36:31Z | start | automatico | persona | 0.19.0 |
 | 2026-11-29T01:07:43Z | review | automatico | persona | 0.19.0 |
+| 2026-11-29T02:32:20Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -160,7 +162,16 @@ pasados, 0 fallidos, 13 ignorados** (51 suites), una sola pasada.
 | 2026-11-29T00:36:30Z | diseno | agente:aeab3ae1710672574 | 60 | 95291 | 1727453 | 27048 | 49 | 1849852 | - | - |
 | 2026-11-29T01:07:43Z | implementacion | sesion:1dfb9d75-4b39-4e7e-8f18-412fcaaa0e30 | 16 | 12151 | 1280488 | 3210 | 0 | 1295865 | - | - |
 | 2026-11-29T01:07:43Z | implementacion | agente:af88015b7e21b4590 | 180 | 170912 | 10990005 | 48372 | 20 | 11209469 | - | - |
+| 2026-11-29T02:16:21Z | revision | agente:adc01ad1532f0f0fc | 12 | 61030 | 375305 | 5701 | 5 | 442048 | 1 | code-quality-reviewer |
+| 2026-11-29T02:16:22Z | revision | agente:a720c3301cfaa28f0 | 118 | 105213 | 6042706 | 22877 | 7 | 6170914 | 1 | rust-wasm-reviewer |
 
 ## Verificacion ligera
 
 - 2026-11-29T02:16:06Z: ronda 1; commit revisado a06883c178883f686d5f510eebcaae7ae4528f43; commit verificado 2675b1d6fb4d5a3c861ad53b08d4b3a9f2766696; ficheros: crates/tc2/tests/inyeccion.rs, docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md; corregidos: MEN-1, MEN-1; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 90 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 116 min
+- Paso de la hora: 116 min reales frente a 90 estimados
+- Cierre (finish): 952 s, de 2026-11-29T02:16:28Z a 2026-11-29T02:32:20Z
