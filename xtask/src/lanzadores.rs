@@ -557,9 +557,10 @@ mod en_windows {
     use super::{CMD, PS1, ficheros, temporal};
     use crate::instaladores::leer_del_repo;
 
-    /// Imprime sus argumentos entre corchetes y lo que le llega por la
-    /// entrada, y sale con 7; a `compatible` responde 0 sin mas, como un
-    /// `tc2` aparte compatible.
+    /// Imprime sus argumentos entre corchetes, lo que le llega por la entrada
+    /// y si la primera carpeta de su PSModulePath es la `pwsh7` del plugin
+    /// de ensayo (la de quien lanza), y sale con 7; a `compatible` responde
+    /// 0 sin mas, como un `tc2` aparte compatible.
     const ECO_RS: &str = "use std::io::Read;\nfn main() {\n    \
         let a: Vec<String> = std::env::args().skip(1).collect();\n    \
         if a.first().is_some_and(|x| x == \"compatible\") {\n        \
@@ -568,12 +569,26 @@ mod en_windows {
         let _ = std::io::stdin().read_to_string(&mut e);\n    \
         let mut s = format!(\"n={}\", a.len());\n    \
         for x in &a {\n        s.push_str(&format!(\" [{x}]\"));\n    }\n    \
-        println!(\"{s} entrada=[{e}]\");\n    std::process::exit(7);\n}\n";
+        let p = std::env::var(\"PSModulePath\").unwrap_or_default();\n    \
+        let pwsh7 = p.split(';').next().is_some_and(|d| d.ends_with(\"pwsh7\"));\n    \
+        println!(\"{s} entrada=[{e}] pwsh7={pwsh7}\");\n    std::process::exit(7);\n}\n";
 
     /// Los argumentos que pierde Windows PowerShell 5.1 al llamar a un exe
-    /// con `&` (Q-MEN-1 de la ronda 1).
-    const RAROS: [&str; 5] = ["a b", "c\"d", "", "*", "x&y"];
-    const ESPERADO: &str = "n=5 [a b] [c\"d] [] [*] [x&y] entrada=[entrada]";
+    /// con `&` (Q-MEN-1 de la ronda 1) y las barras que `Invoke-Tc2` dobla
+    /// antes de una comilla o al final (MEN-1 de la ronda 2).
+    const RAROS: [&str; 10] = [
+        "a b",
+        "c\"d",
+        "",
+        "*",
+        "x&y",
+        r"a\",
+        r"p q\",
+        r#"z\"w"#,
+        r"a\\",
+        r#"m\\"n o"#,
+    ];
+    const ESPERADO: &str = r#"n=10 [a b] [c"d] [] [*] [x&y] [a\] [p q\] [z\"w] [a\\] [m\\"n o] entrada=[entrada] pwsh7=true"#;
 
     /// La carpeta de LOCALAPPDATA, con letras que no estan en las paginas de
     /// codigos de consola de Europa occidental (850, 437): la ruta de la cache
@@ -635,10 +650,8 @@ mod en_windows {
     /// `cli.lock` con `version` como linea de la version y el sha256 del eco
     /// en todos los targets, [`LOCAL`] y `tmp` vacias para LOCALAPPDATA y
     /// TEMP, y en `pwsh7` un `Microsoft.PowerShell.Utility` que no carga,
-    /// como el de pwsh 7 que la 5.1 hereda en PSModulePath: lo que se ejecute
-    /// con el PSModulePath de quien lanza no puede autocargar ese modulo. El
-    /// caso real (el modulo de la 7) lo prueba la CI de Windows, que corre
-    /// estas pruebas desde pwsh.
+    /// como el de pwsh 7 que la 5.1 hereda en PSModulePath (ver
+    /// [`utility_que_no_carga`]).
     fn plugin(version: &str) -> PathBuf {
         let raiz = temporal("plugin");
         let bin = raiz.join("bin");
@@ -646,16 +659,7 @@ mod en_windows {
         for d in [&bin, &raiz.join(LOCAL), &raiz.join("tmp"), &utility] {
             std::fs::create_dir_all(d).unwrap_or_else(|e| panic!("{e}"));
         }
-        for (nombre, texto) in [
-            (
-                "Microsoft.PowerShell.Utility.psd1",
-                "@{ ModuleVersion = '7.0.0.0'; RootModule = 'u.psm1'; \
-                 CmdletsToExport = @('Get-FileHash', 'Invoke-WebRequest', 'New-Object') }\n",
-            ),
-            ("u.psm1", "throw 'modulo de pwsh 7'\n"),
-        ] {
-            std::fs::write(utility.join(nombre), texto).unwrap_or_else(|e| panic!("{e}"));
-        }
+        utility_que_no_carga(&utility);
         for (ruta, nombre) in [(CMD, "tc2.cmd"), (PS1, "tc2.ps1")] {
             std::fs::write(bin.join(nombre), leer_del_repo(ruta)).unwrap_or_else(|e| panic!("{e}"));
         }
@@ -670,6 +674,52 @@ mod en_windows {
             .replace("version: \"2.0.0\"", version);
         std::fs::write(raiz.join("cli.lock"), lock).unwrap_or_else(|e| panic!("{e}"));
         raiz
+    }
+
+    /// Deja en `dir` un `Microsoft.PowerShell.Utility` que exporta lo mismo
+    /// que el de serie de la 5.1 pero no carga, como el de pwsh 7: con el
+    /// PSModulePath de quien lanza, la 5.1 no encuentra ninguna orden de
+    /// Utility. Exportar solo unas pocas no vale: la primera que falta (el
+    /// `Start-Sleep` del reintento de `Get-Descarga`) carga la de serie, y
+    /// con ella las demas (IMP-1 de la ronda 2). El manifiesto es el de
+    /// serie, en Latin-1 como el original, con `NestedModules` cambiado por
+    /// un `u.psm1` que lanza un error.
+    fn utility_que_no_carga(dir: &Path) {
+        let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| panic!("no hay SystemRoot"));
+        let de_serie = Path::new(&windows)
+            .join(r"System32\WindowsPowerShell\v1.0\Modules\Microsoft.PowerShell.Utility")
+            .join("Microsoft.PowerShell.Utility.psd1");
+        let bytes =
+            std::fs::read(&de_serie).unwrap_or_else(|e| panic!("{}: {e}", de_serie.display()));
+        let texto: String = bytes.iter().map(|&b| char::from(b)).collect();
+        let mut cambiadas = 0;
+        let manifiesto: String = texto
+            .split_inclusive('\n')
+            .map(|l| {
+                if l.starts_with("NestedModules") {
+                    cambiadas += 1;
+                    "NestedModules=\"u.psm1\"\r\n"
+                } else {
+                    l
+                }
+            })
+            .collect();
+        assert_eq!(
+            cambiadas,
+            1,
+            "{}: sin una linea NestedModules",
+            de_serie.display()
+        );
+        let latin1: Vec<u8> = manifiesto
+            .chars()
+            .map(|c| u8::try_from(c).unwrap_or_else(|e| panic!("{e}")))
+            .collect();
+        for (nombre, contenido) in [
+            ("Microsoft.PowerShell.Utility.psd1", latin1.as_slice()),
+            ("u.psm1", b"throw 'modulo de pwsh 7'\n".as_slice()),
+        ] {
+            std::fs::write(dir.join(nombre), contenido).unwrap_or_else(|e| panic!("{e}"));
+        }
     }
 
     #[derive(Clone, Copy, Debug)]
@@ -742,10 +792,12 @@ mod en_windows {
         )
     }
 
-    /// Q-MEN-1 de la ronda 1: por `tc2.cmd` (camino frio y caliente) y por
-    /// `tc2.ps1` (frio y caliente), los cinco argumentos llegan intactos,
-    /// con la entrada y el codigo de salida del binario. El frio deja en la
-    /// cache solo el binario y en TEMP nada.
+    /// Q-MEN-1 de la ronda 1 y MEN-1 de la ronda 2: por `tc2.cmd` (camino
+    /// frio y caliente) y por `tc2.ps1` (frio y caliente), los argumentos
+    /// llegan intactos, con la entrada, el PSModulePath de quien lanza y el
+    /// codigo de salida del binario. El frio deja en la cache solo el
+    /// binario y en TEMP nada. IMP-1 de la ronda 2: el frio baja y comprueba
+    /// el sha256 con el `Utility` de [`utility_que_no_carga`] delante.
     #[test]
     fn los_argumentos_llegan_intactos_por_los_lanzadores_de_windows() {
         let base = servir(eco());
@@ -790,7 +842,10 @@ mod en_windows {
         );
         assert_eq!(
             (codigo, salida.as_str()),
-            (Some(7), "n=2 [estado] [--stdin] entrada=[entrada]"),
+            (
+                Some(7),
+                "n=2 [estado] [--stdin] entrada=[entrada] pwsh7=true"
+            ),
             "{error}"
         );
         assert!(ficheros(&raiz.join("tmp")).is_empty());
