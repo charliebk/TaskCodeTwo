@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-166-regla-4d-tests-que-no-prueban
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -32,3 +32,9 @@ tests en rojo para target y protocolo, guarda de i18n que ve la prosa externa, p
 - [ ] 4D-83 (Disfraz IMPORTANTE, crates/tc2/tests/inyeccion.rs:391) corregido y comprobado contra el informe: La precondición de que cada ruta hostil llega al diff acepta contains de comillas y doc/, que la segunda ruta cumple siempre fuera de Windows: si la primera ruta (INY-03) no se escribe, sigue en verde
 - [ ] 4D-84 (Disfraz IMPORTANTE, crates/tc2/tests/inyeccion.rs:733) corregido y comprobado contra el informe: INY-13 (crates/tc2/tests/fixtures/inyeccion/casos.json:156) mete HTML, emoji y una tabla, que el invariante nombra, pero ninguna está en la lista hostil que se comprueba
 - [ ] 4D-85 (Desviacion MENOR, crates/tc2/src/git/puerto.rs:660) corregido y comprobado contra el informe: Caso A4-10, parcial. La parte de Disfraz está cerrada, pero el código usa lista prohibida y el ADR F1-4 D3 promete lista permitida (docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md:424), sin adenda
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T00:29:24Z | plan | automatico | persona | 0.19.0 |
