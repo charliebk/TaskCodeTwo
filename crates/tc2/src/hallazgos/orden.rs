@@ -246,31 +246,27 @@ pub fn orden(a: &[String], json: bool, idioma: Idioma) -> Salida {
             }
         }
         [s, ..] if s == "instrucciones" => uso("argumentos-de-mas").salida_en(json, idioma),
-        [s, resto @ ..] if s == "validar" => match validar(resto) {
-            Ok(i) | Err(i) => i.salida_en(json, idioma),
-        },
-        [s, resto @ ..] if s == "veredicto" => match veredicto(resto) {
-            Ok(i) | Err(i) => i.salida_en(json, idioma),
-        },
-        [s, resto @ ..] if s == "anterior" => match anterior(resto) {
-            Ok(i) | Err(i) => i.salida_en(json, idioma),
-        },
-        [s, resto @ ..] if s == "ronda" => match ronda(resto) {
-            Ok(i) | Err(i) => i.salida_en(json, idioma),
-        },
-        [s, resto @ ..] if s == "abiertos" => match abiertos(resto) {
-            Ok(i) | Err(i) => i.salida_en(json, idioma),
-        },
-        [s, resto @ ..] if s == "desde" => match desde(resto) {
-            Ok(i) | Err(i) => i.salida_en(json, idioma),
-        },
-        [s, resto @ ..] if s == "prompt" => match prompt(resto) {
-            Ok(i) | Err(i) => i.salida_en(json, idioma),
-        },
         [] => uso("sin-suborden").salida_en(json, idioma),
-        _ => uso("suborden-desconocida").salida_en(json, idioma),
+        [s, resto @ ..] => match SUBORDENES.iter().find(|(n, _)| n == s) {
+            Some((_, f)) => match f(resto) {
+                Ok(i) | Err(i) => i.salida_en(json, idioma),
+            },
+            None => uso("suborden-desconocida").salida_en(json, idioma),
+        },
     }
 }
+
+/// Las subordenes que leen sus opciones y devuelven un [`Informe`] (todas
+/// menos `instrucciones`, que escribe texto plano sin `--json`).
+const SUBORDENES: [(&str, fn(&[String]) -> Result<Informe, Informe>); 7] = [
+    ("validar", validar),
+    ("veredicto", veredicto),
+    ("anterior", anterior),
+    ("ronda", ronda),
+    ("abiertos", abiertos),
+    ("desde", desde),
+    ("prompt", prompt),
+];
 
 fn validar(a: &[String]) -> Result<Informe, Informe> {
     let a = args(a)?;
@@ -824,6 +820,38 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
 #[cfg(test)]
 mod tests {
     use super::super::Dictamen;
+    use crate::i18n::Idioma;
+
+    /// 4D-97: cada suborden de la tabla despacha a la suya. Con unos
+    /// argumentos que cada una rechaza con un motivo propio, sale ese motivo
+    /// y nunca `suborden-desconocida`.
+    #[test]
+    fn cada_suborden_despacha_a_la_suya() {
+        let casos: [(&str, &[&str], &str); 7] = [
+            ("validar", &[], "sin-respuesta"),
+            ("veredicto", &[], "sin-salida"),
+            ("anterior", &["--origen", "x"], "origen-invalido"),
+            ("ronda", &[], "sin-rutas"),
+            ("abiertos", &[], "faltan-argumentos"),
+            (
+                "desde",
+                &["--anterior", "x", "--head", "y", "--base", "z"],
+                "sha-invalido",
+            ),
+            ("prompt", &["--bytes", "x"], "numero-invalido"),
+        ];
+        assert_eq!(casos.len(), super::SUBORDENES.len());
+        for (s, resto, motivo) in casos {
+            let a: Vec<String> = std::iter::once(s)
+                .chain(resto.iter().copied())
+                .map(String::from)
+                .collect();
+            let salida = super::orden(&a, true, Idioma::Es);
+            let v: serde_json::Value = serde_json::from_str(&salida.stdout)
+                .unwrap_or_else(|e| panic!("{s}: {e}: {}", salida.stdout));
+            assert_eq!(v["claves"]["motivo"], motivo, "{s}: {}", salida.stdout);
+        }
+    }
 
     /// 4D-95: la linea de `veredicto` de la cabecera nombra todos los
     /// dictamenes que puede escribir (sin lista de variantes, se enumeran).

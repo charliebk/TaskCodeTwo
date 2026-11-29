@@ -754,6 +754,34 @@ fn la_ronda_siguiente_mide_nuevos_y_cerrados() {
     );
 }
 
+/// 4D-96: una respuesta de ronda incremental solo con cierres cumple
+/// `$defs/respuesta` y `validar_con` la acepta (un cierre, cero rechazos);
+/// esquema y codigo dicen lo mismo.
+#[test]
+fn respuesta_solo_con_cierres_cumple_el_esquema_y_se_acepta() {
+    let esquema: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("esquemas/hallazgos.schema.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let cierre = r#"{"id":"I1","fichero":"src/calculo.rs","linea":12,"motivo":"arreglado"}"#;
+    let bloque: Value = serde_json::from_str(&format!(r#"{{"cierres":[{cierre}]}}"#)).unwrap();
+    let r = validar_esquema(&esquema, &esquema["$defs"]["respuesta"], &bloque, "$r");
+    assert_eq!(r, Vec::<String>::new());
+    let diff = tc2::hallazgos::Diff::leer(
+        &std::fs::read_to_string(fixture("hallazgos/diff.txt")).unwrap(),
+    );
+    let abierto: tc2::hallazgos::AceptadoDe = serde_json::from_str(
+        r#"{"revisora":"r","hallazgo":{"id":"I1","severidad":"IMPORTANTE","clase":"correccion","fichero":"src/calculo.rs","linea":12,"descripcion":"d","evidencia":{"tipo":"borde","entrada":"x","esperado":"1","obtenido":"2"}}}"#,
+    )
+    .unwrap();
+    let respuesta = format!("Informe.\n\n```json\n{bloque}\n```\n");
+    let v = tc2::hallazgos::validar_con("r", &respuesta, &diff, None, &[abierto]);
+    assert_eq!((v.cierres.len(), v.rechazados.len()), (1, 0), "{v:?}");
+}
+
 // --- Validador del subconjunto de JSON Schema que usa el esquema ------------
 
 fn tipo_de(v: &Value) -> &'static str {
