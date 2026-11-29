@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, plugin]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v
 asignado_a: charlie.bk@gmail.com
@@ -36,6 +36,7 @@ Lanzador del plugin (tc2, tc2.cmd, tc2.ps1) que lee cli.lock, comprueba la versi
 |---|---|---|---|---|
 | 2026-11-29T08:39:08Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-29T08:44:45Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-29T08:44:47Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
