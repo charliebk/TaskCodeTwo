@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [importar, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-120-seguimiento-de-f3-2-menores-aceptados-de
 asignado_a: charlie.bk@gmail.com
@@ -129,6 +129,7 @@ warnings` ok; `cargo test --workspace --locked --no-fail-fast`: 51 suites,
 | 2026-11-29T21:38:52Z | review | automatico | persona | 0.20.0 |
 | 2026-11-29T22:30:35Z | review | automatico | persona | 0.20.0 |
 | 2026-11-29T23:15:07Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T23:58:31Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -145,3 +146,10 @@ warnings` ok; `cargo test --workspace --locked --no-fail-fast`: 51 suites,
 ## Revisores no relanzados
 
 - ronda 3: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
+
+## Duracion
+
+- Estimada: 110 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 219 min
+- Paso de la hora: 219 min reales frente a 110 estimados
+- Cierre (finish): 1411 s, de 2026-11-29T23:35:00Z a 2026-11-29T23:58:31Z

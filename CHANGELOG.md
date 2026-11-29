@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-120 (fix) — Seguimiento de F3-2: menores aceptados de tc2 import (2026-11-29)
 - TASK-119 (fix) — Seguimiento de F3-1: menores aceptados de tc2 init (2026-11-29)
 - TASK-117 (fix) — Seguimiento de F2-14: menores aceptados de tc2 desinstalar (2026-11-29)
 - TASK-114 (feature) — F2-12b Lanzador del plugin que fija la version del CLI (2026-11-29)
