@@ -595,6 +595,18 @@ mod tests {
         let op =
             Importar::nuevo("lote-copia", 0, entradas("### A1 Uno\n> o\n- c\n")).sin_cabecera();
         assert_eq!(plan_de(&op, &e), (0, vec!["TASK-001".to_owned()]));
+        // Plegado, no identico: mayusculas y signos no cuentan.
+        let e = prueba::estado(&[(
+            "TASK-001",
+            importada("TASK-001", "A1 Exportar informes", "lote/A1"),
+        )]);
+        let op = Importar::nuevo(
+            "lote-copia",
+            0,
+            entradas("### A1 exportar INFORMES!!\n> o\n- c\n"),
+        )
+        .sin_cabecera();
+        assert_eq!(plan_de(&op, &e), (0, vec!["TASK-001".to_owned()]));
     }
 
     /// TASK-120 C2: la segunda via exige el titulo plegado igual y solo vale
