@@ -205,8 +205,8 @@ crate::i18n::textos! {
         en: "GitLab does not enforce approvals in this project: create an approval rule with at least one approval (requires Premium or Ultimate) or remove the guarantee from the policy",
     }
     ARREGLO_RAMA_PROTEGIDA_GITLAB {
-        es: "la rama destino no esta protegida con merge solo para Maintainers y sin force-push: protegela (tc2 init --aplicar-puertas la protege)",
-        en: "the target branch is not protected with merge only for Maintainers and no force-push: protect it (tc2 init --aplicar-puertas protects it)",
+        es: "la rama destino no esta protegida con merge solo para Maintainers y sin force-push: protegela (tc2 init --aplicar-puertas la protege si no lo esta; si ya lo esta con otros niveles, corrigelos a mano)",
+        en: "the target branch is not protected with merge only for Maintainers and no force-push: protect it (tc2 init --aplicar-puertas protects it if it is not; if it already is with other levels, fix them by hand)",
     }
 
     // --- Puertas (puertas.rs) ---
