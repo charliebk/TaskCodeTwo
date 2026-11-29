@@ -33,8 +33,10 @@ fn main() -> ExitCode {
         ["--version"] => format!("tc2 {VERSION}\n"),
         ["version", "--json"] => {
             if let Ok(json) = std::env::var("TC2_FALSO_JSON") {
-                format!("{json}
-")
+                format!(
+                    "{json}
+"
+                )
             } else {
                 let sha256 = std::env::current_exe()
                     .and_then(std::fs::read)

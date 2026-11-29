@@ -234,7 +234,10 @@ fn las_formas_de_prosa_se_cuentan() {
     );
     assert_eq!(con_prosa("x.con(\"error\", e.to_string())", ".con(", 1), 0);
     assert_eq!(usos_de_externo("use crate::plan_dato::externo;"), 0);
-    assert_eq!(usos_de_externo("use crate::plan_dato::{self, externo, t};"), 0);
+    assert_eq!(
+        usos_de_externo("use crate::plan_dato::{self, externo, t};"),
+        0
+    );
     assert_eq!(usos_de_externo("pub(crate) fn externo(e: u8) {}"), 0);
     assert_eq!(usos_de_externo("Mensaje::externo(e)"), 0);
 }

@@ -343,9 +343,24 @@ fn el_binario_nuevo_que_no_responde_bien_es_rechazado_y_no_toca_nada() {
     let casos: [(&str, &str, &[u8], Option<String>); 5] = [
         ("no-arranca", VERSION_Y, b"binario-y", None),
         ("otra-version", "9.9.8", &vy, None),
-        ("otro-sha256", VERSION_Y, &vy, con("sha256", "0".repeat(64).into())),
-        ("otro-target", VERSION_Y, &vy, con("target", "otro-target".into())),
-        ("sin-protocolo", VERSION_Y, &vy, Some(sin_protocolo.to_string())),
+        (
+            "otro-sha256",
+            VERSION_Y,
+            &vy,
+            con("sha256", "0".repeat(64).into()),
+        ),
+        (
+            "otro-target",
+            VERSION_Y,
+            &vy,
+            con("target", "otro-target".into()),
+        ),
+        (
+            "sin-protocolo",
+            VERSION_Y,
+            &vy,
+            Some(sin_protocolo.to_string()),
+        ),
     ];
     for (nombre, version, binario, dice) in casos {
         let entorno: Vec<(&str, &std::ffi::OsStr)> = dice
