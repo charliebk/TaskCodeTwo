@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-167-regla-4d-scripts-workflows-y-xtask
 asignado_a: charlie.bk@gmail.com
@@ -43,6 +43,7 @@ oráculo independiente para ultima_estable, un script común para la release de 
 |---|---|---|---|---|
 | 2026-11-29T02:32:33Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-29T02:41:56Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-29T02:42:00Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
