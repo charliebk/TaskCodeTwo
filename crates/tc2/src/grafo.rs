@@ -343,6 +343,16 @@ pub fn en_marcha(o: &Orden, nodos: &[Nodo]) -> Vec<String> {
         .collect()
 }
 
+/// Instantanea de ToolsaWeb (D1): el lector de `tareas.tsv` de los tests de
+/// integracion, el mismo fichero (4D-91). En ese commit
+/// `grafo-tareas.py --comprobar` sale 0. Fuera de `mod tests`: alli la ruta
+/// pasaria por `src/grafo/tests/`, que no existe, y en Linux y macOS
+/// `cargo fmt` no la resuelve (TASK-114).
+#[cfg(test)]
+#[path = "../tests/comun/toolsaweb.rs"]
+#[allow(dead_code, clippy::panic)]
+mod toolsaweb;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -599,13 +609,7 @@ mod tests {
         assert_eq!(Nodo::de(&d2).estado(), Some("en-curso"));
     }
 
-    /// Instantanea de ToolsaWeb (D1): el lector de `tareas.tsv` de los tests
-    /// de integracion, el mismo fichero (4D-91). En ese commit
-    /// `grafo-tareas.py --comprobar` sale 0.
-    #[path = "../../../tests/comun/toolsaweb.rs"]
-    #[allow(dead_code, clippy::panic)]
-    mod toolsaweb;
-    use toolsaweb::{TW_ESPERADO, TW_HITOS, TW_TAREAS};
+    use super::toolsaweb::{self, TW_ESPERADO, TW_HITOS, TW_TAREAS};
 
     /// Los nodos de las filas de `tareas.tsv`.
     fn nodos_tsv(tsv: &str) -> Vec<Nodo> {
