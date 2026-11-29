@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [estimacion]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-126-seguimiento-de-f3-13-historia-sin-log-en
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-18
-actualizado: 2026-11-18
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -29,3 +29,9 @@ Cerrar lo que quedo fuera de los ficheros citados en la revision de TASK-083.
 ## Criterios de aceptacion
 - [ ] tc2 new y tc2 import anaden historia=sin-log a su salida cuando el git log de develop falla (test)
 - [ ] El script que genera tests/fixtures/estimacion/paridad-poc-f1-17.json vive en el repo junto al fixture y regenerarlo da el mismo fichero
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T18:18:48Z | plan | automatico | persona | 0.20.0 |
