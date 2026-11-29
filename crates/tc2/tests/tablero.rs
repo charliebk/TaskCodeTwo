@@ -558,6 +558,17 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
                 Asignado::persona(7, "ana"),
             ),
         ),
+        // Terminada, de beto y con worktree: no es de las abiertas, no se
+        // avisa (MEN-1 de TASK-162, TASK-166).
+        (
+            "TASK-004/tarea.md",
+            md(
+                "TASK-004",
+                "terminada",
+                "feature/task-004-d",
+                Asignado::persona(8, "beto"),
+            ),
+        ),
     ];
     f.publicar_estado(&bare, &ficheros);
     // La rama de TASK-003 con un commit de ahora; la de TASK-002 no esta.
@@ -602,6 +613,17 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
             "-b",
             "feature/task-002-b",
             ".taskcodetwo/worktrees/TASK-002",
+        ],
+    );
+    f.crudo(
+        &clon,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            "feature/task-004-d",
+            ".taskcodetwo/worktrees/TASK-004",
         ],
     );
     let (c, out, err) = tc2(&f, &clon, "es", &["status", "--json"], &[]);

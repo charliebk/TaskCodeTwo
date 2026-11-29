@@ -753,9 +753,12 @@ mod tests {
     fn modo_de_la_ultima_fila_plan() {
         let mut c = Cuerpo::plantilla();
         assert_eq!(modo_congelado(&c), None);
+        // La ultima fila `plan` con un modo valido gana (MEN-1 de TASK-162,
+        // TASK-166): la primera es otra, y la ultima de todas no es valida.
         for (fase, modo) in [
-            ("plan", "automatico"),
+            ("plan", "manual"),
             ("start", "manual"),
+            ("plan", "automatico"),
             ("plan", "raro"),
         ] {
             c.anadir_transicion(&Transicion {
