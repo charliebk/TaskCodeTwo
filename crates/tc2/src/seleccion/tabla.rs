@@ -435,7 +435,8 @@ mod tests {
         // MEN-1 de TASK-162 (TASK-166): un carril fuera de `Carril::TODOS` en
         // `tabla-modelo` es error de lectura.
         let e = modelo(&ADR.replace("| M01 | `errata` |", "| M01 | `otro` |"))
-            .expect_err("el carril `otro` no existe");
+            .err()
+            .unwrap_or_default();
         assert!(e.contains("carril desconocido"), "{e}");
     }
 }
