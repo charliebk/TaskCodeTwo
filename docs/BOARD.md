@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-29. No editar a mano.
 
-## Planificadas (00-planificadas) — 48
+## Planificadas (00-planificadas) — 47
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -52,7 +52,6 @@ TASK-133  F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona 
 TASK-134  F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135  F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb                (sin asignar)
-TASK-168  Regla 4D: Menores de codigo                                                                      (sin asignar)
 TASK-169  Regla 4D: Menores de documentacion, tests y fixtures                                             (sin asignar)
 TASK-170  F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
 ```
@@ -65,7 +64,7 @@ ID        Titulo                                Asignado
 TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 109
+## Terminadas (04-terminadas) — 110
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -179,4 +178,5 @@ TASK-164   Regla 4D: Seleccion                                                  
 TASK-165   Regla 4D: init, desinstalar y doctor                                                                                       charlie.bk@gmail.com
 TASK-166   Regla 4D: Tests que no prueban                                                                                             charlie.bk@gmail.com
 TASK-167   Regla 4D: Scripts, workflows y xtask                                                                                       charlie.bk@gmail.com
+TASK-168   Regla 4D: Menores de codigo                                                                                                charlie.bk@gmail.com
 ```

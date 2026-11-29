@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-168-regla-4d-menores-de-codigo
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3016017
 tokens_implementacion: 16496927
-tokens_revision: 6353094
+tokens_revision: 7430780
 creado: 2026-11-26
 actualizado: 2026-11-29
 dependencias: []
@@ -235,6 +235,7 @@ desde TASK-167), no se esperan ni se relanzan: NO VERIFICADO en CI.
 | 2026-11-29T05:19:09Z | review | automatico | persona | 0.20.0 |
 | 2026-11-29T06:01:06Z | review | automatico | persona | 0.20.0 |
 | 2026-11-29T06:23:40Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T06:43:23Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -246,7 +247,15 @@ desde TASK-167), no se esperan ni se relanzan: NO VERIFICADO en CI.
 | 2026-11-29T06:01:05Z | revision | agente:a2aed3dd9d5c7aa6b | 76 | 342531 | 3316181 | 14007 | 3 | 3672795 | 1 | rust-wasm-reviewer |
 | 2026-11-29T06:01:06Z | revision | agente:a2ee500244cf73982 | 36 | 102754 | 1458291 | 10042 | 15 | 1571123 | 1 | code-quality-reviewer |
 | 2026-11-29T06:23:31Z | revision | agente:a69d82d880d907fc6 | 28 | 90327 | 1008128 | 10693 | 2 | 1109176 | 2 | rust-wasm-reviewer |
+| 2026-11-29T06:27:10Z | revision | agente:a0bf2b175ddb868e9 | 28 | 85731 | 983731 | 8196 | 5 | 1077686 | 3 | rust-wasm-reviewer |
 
 ## Revisores no relanzados
 
 - ronda 2: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
+
+## Duracion
+
+- Estimada: 180 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 134 min
+- Paso de la hora: 134 min reales frente a 180 estimados
+- Cierre (finish): 967 s, de 2026-11-29T06:27:16Z a 2026-11-29T06:43:23Z

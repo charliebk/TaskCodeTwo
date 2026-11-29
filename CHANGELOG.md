@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-168 (fix) — Regla 4D: Menores de codigo (2026-11-29)
 - TASK-167 (fix) — Regla 4D: Scripts, workflows y xtask (2026-11-29)
 - TASK-166 (fix) — Regla 4D: Tests que no prueban (2026-11-29)
 - TASK-165 (fix) — Regla 4D: init, desinstalar y doctor (2026-11-29)
