@@ -502,15 +502,10 @@ fn fallo_al_publicar_un_solo_envoltorio() {
         &config_con_plataforma(&s.base()),
     );
     let b = bare(&f);
-    // El remoto rechaza todo push: `[remote rejected]`, sin reintentos.
-    let gancho = b.join("hooks").join("pre-receive");
-    std::fs::write(
-        &gancho,
-        "#!/bin/sh
-exit 1
-",
-    )
-    .unwrap();
+    // El remoto rechaza todo push: `[remote rejected]`, sin reintentos. Con
+    // el ayudante comun, que lo hace ejecutable (en Linux y macOS, un hook
+    // sin permiso de ejecucion no corre y el push pasaba; TASK-114).
+    comun::hook_que_deniega(&b);
     f.crudo(&repo, &["remote", "add", "origin", ORIGIN]);
     let g = f.git_remoto();
     let h = correr(&repo, &g, false, &con_token);

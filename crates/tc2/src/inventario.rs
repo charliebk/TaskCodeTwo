@@ -1455,6 +1455,10 @@ mod tests {
     /// H2 (ronda 1): un nombre de carpeta o fichero que no es UTF-8 es una
     /// incidencia `nombre-no-utf8`, no un descarte silencioso.
     #[test]
+    #[cfg_attr(
+        target_os = "macos",
+        ignore = "APFS no admite nombres que no son UTF-8: no se puede crear el caso"
+    )]
     fn nombre_no_utf8_es_incidencia() -> std::io::Result<()> {
         let m = Tmp::nueva("h2-utf8")?;
         let claude = m.0.join("claude");
