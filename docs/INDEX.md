@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-119 — Seguimiento de F3-1: menores aceptados de tc2 init · etiquetas: init, tests · rama fix/task-119-seguimiento-de-f3-1-menores-aceptados-de · terminada 2026-11-29 · tareas/04-terminadas/TASK-119/
 - TASK-117 — Seguimiento de F2-14: menores aceptados de tc2 desinstalar · etiquetas: distribucion, tests · rama fix/task-117-seguimiento-de-f2-14-menores-aceptados-d · terminada 2026-11-29 · tareas/04-terminadas/TASK-117/
 - TASK-114 — F2-12b Lanzador del plugin que fija la version del CLI · etiquetas: distribucion, plugin · rama feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v · terminada 2026-11-29 · tareas/04-terminadas/TASK-114/
 - TASK-169 — Regla 4D: Menores de documentacion, tests y fixtures · etiquetas: regla-4d · rama fix/task-169-regla-4d-menores-de-documentacion-tests · terminada 2026-11-29 · tareas/04-terminadas/TASK-169/

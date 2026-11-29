@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-29. No editar a mano.
 
-## Planificadas (00-planificadas) — 44
+## Planificadas (00-planificadas) — 37
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -35,13 +35,6 @@ TASK-090  F8-7 Metricas finales de cada tarea y de cada lote                    
 TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas                                                    (sin asignar)
 TASK-092  F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
 TASK-093  F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
-TASK-119  Seguimiento de F3-1: menores aceptados de tc2 init                                               (sin asignar)
-TASK-120  Seguimiento de F3-2: menores aceptados de tc2 import                                             (sin asignar)
-TASK-121  Seguimiento de F3-3: menores aceptados de tc2 next                                               (sin asignar)
-TASK-122  tc2 roadmap --grafo: grafo completo de tareas (RF-04)                                            (sin asignar)
-TASK-123  Seguimiento de F3-4: menores aceptados de tc2 roadmap                                            (sin asignar)
-TASK-124  Seguimiento de F3-5: menores aceptados de tc2 board y status                                     (sin asignar)
-TASK-126  Seguimiento de F3-13: historia=sin-log en new e import y generador de la paridad                 (sin asignar)
 TASK-129  F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos            (sin asignar)
 TASK-130  F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas  (sin asignar)
 TASK-131  F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache    (sin asignar)
@@ -53,15 +46,21 @@ TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia d
 TASK-170  F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 1
+## En diseno (01-en-diseno) — 7
 
 ```text
-ID        Titulo                                Asignado
---------  ------------------------------------  --------------------
-TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
+ID        Titulo                                                                            Asignado
+--------  --------------------------------------------------------------------------------  --------------------
+TASK-039  F4-4 Orquestador del modo automatico                                              charlie.bk@gmail.com
+TASK-120  Seguimiento de F3-2: menores aceptados de tc2 import                              charlie.bk@gmail.com
+TASK-121  Seguimiento de F3-3: menores aceptados de tc2 next                                charlie.bk@gmail.com
+TASK-122  tc2 roadmap --grafo: grafo completo de tareas (RF-04)                             charlie.bk@gmail.com
+TASK-123  Seguimiento de F3-4: menores aceptados de tc2 roadmap                             charlie.bk@gmail.com
+TASK-124  Seguimiento de F3-5: menores aceptados de tc2 board y status                      charlie.bk@gmail.com
+TASK-126  Seguimiento de F3-13: historia=sin-log en new e import y generador de la paridad  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 113
+## Terminadas (04-terminadas) — 114
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -138,6 +137,7 @@ TASK-115   Seguimiento de F2-12: menores de actualizar --cli y mock HTTP estable
 TASK-116   Nombres de la 2.0 alineados con F1-12 D1a                                                                                  charlie.bk@gmail.com
 TASK-117   Seguimiento de F2-14: menores aceptados de tc2 desinstalar                                                                 charlie.bk@gmail.com
 TASK-118   Aplicar las puertas (rulesets) desde tc2 init                                                                              charlie.bk@gmail.com
+TASK-119   Seguimiento de F3-1: menores aceptados de tc2 init                                                                         charlie.bk@gmail.com
 TASK-125   Seguimiento de F3-10: quitar la copia vieja de la regla de actividad                                                       charlie.bk@gmail.com
 TASK-127   Escrituras de estado con muchos ficheros fallan en Windows (git hash-object)                                               charlie.bk@gmail.com
 TASK-128   Seguimiento de F3-11 y F3-12: aviso de solape contra uno mismo, textos al catalogo y test intermitente de progreso         charlie.bk@gmail.com
