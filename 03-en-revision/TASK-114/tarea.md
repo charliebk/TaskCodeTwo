@@ -240,6 +240,19 @@ esta cache.
   reproduce el caso real) y su rojo es el de la CI 46260162957.
 - 4D ronda 1 — aceptados sin cambio: Q-MEN-2, Q-MEN-5 y Q-MEN-7 (motivo en
   el informe).
+- 4D ronda 2 — ad148d0: usos buscados (`plugin`, `lanzar`, `ECO_RS`,
+  `RAROS`, `ESPERADO` en `lanzadores.rs`; sin equivalente fuera de
+  `mod en_windows`), 2 tests mutados
+  (`los_argumentos_llegan_intactos_por_los_lanzadores_de_windows` y
+  `tc2_cmd_ejecuta_el_tc2_aparte_que_elige_tc2_ps1`, este solo por el
+  `pwsh7=true` del eco), IMP-1: `utility_que_no_carga` copia el manifiesto
+  de serie con `NestedModules` roto (el falso de antes no exportaba
+  `Start-Sleep`, que cargaba el `Utility` bueno) y el eco dice si recibe el
+  PSModulePath de quien lanza; MEN-1: barras en `RAROS`. 4 mutantes en
+  `tc2.ps1`, todos ROJO, restaurados desde copia con `cmp`: sin aislar
+  PSModulePath (Cmd frio, sale con 4), sin devolverlo en `finally` (Ps1
+  frio, `pwsh7=false`), sin doblar barras finales (`n=8`) y sin doblar las
+  de antes de comilla (`n=9`). MEN-2 aceptado (tarea aparte).
 
 ## Transiciones
 
