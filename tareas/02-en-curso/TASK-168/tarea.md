@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-168-regla-4d-menores-de-codigo
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ cabeceras y esquema de hallazgos, envoltorios que reenvían, ayudantes ya existe
 |---|---|---|---|---|
 | 2026-11-29T04:21:05Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-29T04:29:40Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-29T04:29:42Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
