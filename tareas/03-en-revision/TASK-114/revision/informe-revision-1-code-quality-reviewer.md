@@ -10,7 +10,7 @@ Alcance: lanzadores del plugin (`plugin/bin/tc2`, `tc2.cmd`, `tc2.ps1`), `.githu
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| MEN-1 | MENOR | corregido (ea573cc) | plugin/bin/tc2.ps1:1085 (y tc2.cmd:832, tc2/sh en Windows) | implementacion |
+| MEN-1 | MENOR | corregido (ea573cc, 1d40b1c) | plugin/bin/tc2.ps1:1085 (y tc2.cmd:832, tc2/sh en Windows) | implementacion |
 | MEN-2 | MENOR | aceptado: la descarga es copia byte a byte de la del instalador, atada por test; acotarla cambia las dos y queda fuera de esta tarea; la status line nunca descarga | plugin/bin/tc2:707, plugin/bin/tc2.ps1:887 | implementacion |
 | MEN-3 | MENOR | corregido (ea573cc) | plugin/bin/tc2:771 | implementacion |
 | MEN-4 | MENOR | corregido (ea573cc) | plugin/bin/tc2.cmd:824 | implementacion |

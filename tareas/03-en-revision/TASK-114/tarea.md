@@ -226,6 +226,18 @@ esta cache.
   `la_descarga_de_ps1_solo_deja_en_la_cache_un_binario_comprobado` con un
   `Get-Descarga` falso: bueno, hash alterado (sale con 3, nada en la cache) y
   descarga cortada. Mutante `if ($false)`: ROJO.
+- 4D menores — 1d40b1c: sigue a Q-MEN-1. La CI de ea573cc (ci 46260162957)
+  dio rojo en Windows en `los_argumentos_llegan_intactos_...`: la CI corre
+  las pruebas desde pwsh 7 y la 5.1 heredaba en PSModulePath los modulos de
+  la 7 (`Get-FileHash` no se reconoce); a una persona le pasaria igual
+  lanzando `tc2.cmd` desde pwsh. `tc2.ps1` elige y baja el binario con
+  PSModulePath en `$PSHOME\Modules` y devuelve a tc2 el de antes;
+  `Invoke-Tc2` sin cmdlets (`ProcessStartInfo::new()`). Las pruebas de
+  Windows ponen delante un `Microsoft.PowerShell.Utility` que no carga.
+  Mutantes: `New-Object` en `Invoke-Tc2` ROJO en local (Ps1 caliente); no
+  fijar PSModulePath sobrevive en local (la 5.1 de esta maquina carga el
+  `Utility` bueno al autocargar `Invoke-WebRequest`; sin pwsh 7 aqui no se
+  reproduce el caso real) y su rojo es el de la CI 46260162957.
 - 4D menores — aceptados sin cambio: Q-MEN-2, Q-MEN-5 y Q-MEN-7 (motivo en
   el informe).
 
