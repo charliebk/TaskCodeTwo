@@ -2,7 +2,7 @@
 
 - Commit revisado: 68c163bd8a991a72c346bd3d964eabdfea5797d2
 - Revisor: code-quality-reviewer
-- Veredicto: aprobada con correcciones
+- Veredicto: cambios-solicitados
 
 Alcance: lanzadores del plugin (`plugin/bin/tc2`, `tc2.cmd`, `tc2.ps1`), `.github/scripts/probar-lanzador.sh`, jobs `cli-lock-ensayo` y `lanzador-ensayo` de `release.yml`, cambios de `install.sh`/`install.ps1`, `.gitattributes` y el texto de arreglo de `version.rs`. Pase generico completo (no llegue por exceso de dominios).
 
