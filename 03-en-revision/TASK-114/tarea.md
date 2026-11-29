@@ -254,6 +254,10 @@ esta cache.
   frio, `pwsh7=false`), sin doblar barras finales (`n=8`) y sin doblar las
   de antes de comilla (`n=9`). MEN-2 aceptado (tarea aparte).
 
+## Rondas extra
+
+- Ronda 3: la decide el orquestador con la consigna de Carlos «terminamos todas las de H0» y opcion recomendada (2026-11-29): el IMP-1 de la ronda 2 es de cobertura de test (PSModulePath) ya corregido en ad148d0; una ronda acotada con un solo revisor cierra con revision.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -263,6 +267,7 @@ esta cache.
 | 2026-11-29T08:44:47Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T10:51:11Z | review | automatico | persona | 0.20.0 |
 | 2026-11-29T13:47:15Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T14:56:23Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -271,3 +276,7 @@ esta cache.
 | 2026-11-29T08:44:45Z | diseno | agente:a47896100d34017da,ad77a3b651aad11c9,a1174d0f096ab4d48 | 46 | 146024 | 621017 | 27762 | 41 | 794849 | - | - |
 | 2026-11-29T10:51:11Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 6 | 51285 | 682118 | 2515 | 0 | 735924 | - | - |
 | 2026-11-29T10:51:11Z | implementacion | agente:a6084d7a8a9904ef8 | 402 | 392387 | 58234785 | 179654 | 56 | 58807228 | - | - |
+
+## Revisores no relanzados
+
+- ronda 3: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
