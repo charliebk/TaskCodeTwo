@@ -86,10 +86,14 @@ variables:
     TC2_INFORME: $CI_PROJECT_DIR/.tc2/informe-verificacion.json
     TC2_HUELLA_ARBOL: "$[[ inputs.huella-arbol ]]"
     TC2_HUELLA_LOCAL: "$[[ inputs.huella-local ]]"
+    TC2_COMANDO: "$[[ inputs.comando ]]"
   # F5-2: la linea `arbol=` solo si el comando salio en verde. Va en
   # after_script (sh), que no cambia el estado del job: en un runner sin sh
   # no hay linea, pero el resultado del perfil es el mismo. `runner` son las
   # etiquetas del runner; la version del workflow va vacia (GitLab no la da).
+  # Las ordenes (comando, argumentos del perfil y huella local) entran en la
+  # clave, como en el workflow: un verde de otras ordenes no se reutiliza
+  # (sin `shell`, que GitLab no tiene, ni JSON: divergencia 17 de la guia).
   # La impacto nunca deja linea (adenda F5-3 de F1-7, D3).
   after_script:
     - |
@@ -100,7 +104,8 @@ variables:
         if [ -n "$TC2_HUELLA_ARBOL" ]; then huella=$(git ls-tree -r HEAD -- $TC2_HUELLA_ARBOL); fi
         huella=$(printf '%s' "$huella" | sha256sum | cut -d' ' -f1)
         runner=$(printf '%s' "$CI_RUNNER_TAGS" | tr -d '[]" ')
-        clave=$(printf '%s|%s|%s|%s' "$TC2_PERFIL" "$runner" "$huella" "" | sha256sum | cut -d' ' -f1)
+        ordenes=$(printf '%s\n%s\n%s' "$TC2_COMANDO" "$TC2_ARGUMENTOS" "$TC2_HUELLA_LOCAL" | sha256sum | cut -d' ' -f1)
+        clave=$(printf '%s|%s|%s|%s|%s' "$TC2_PERFIL" "$runner" "$huella" "" "$ordenes" | sha256sum | cut -d' ' -f1)
         if [ -n "$TC2_HUELLA_LOCAL" ]; then sh -c "$TC2_HUELLA_LOCAL" > .tc2/huella-local.txt; else : > .tc2/huella-local.txt; fi
         local_h=$(sha256sum .tc2/huella-local.txt | cut -d' ' -f1)
         echo "arbol=$arbol perfil=$TC2_PERFIL runner=$runner clave=$clave local=$local_h origen=$CI_COMMIT_SHA ejecutada" | tee ".tc2/cache-verificacion-$TC2_PERFIL.txt"
@@ -117,6 +122,7 @@ verificacion-rapida:
   tags: $[[ inputs.tags-rapida ]]
   variables:
     TC2_PERFIL: rapida
+    TC2_ARGUMENTOS: "$[[ inputs.argumentos-rapida ]]"
   rules:
     - if: $TC2_PERFILES =~ / rapida /
   script:
@@ -127,6 +133,7 @@ verificacion-impacto:
   tags: $[[ inputs.tags-impacto ]]
   variables:
     TC2_PERFIL: impacto
+    TC2_ARGUMENTOS: "$[[ inputs.argumentos-impacto ]]"
   rules:
     - if: $TC2_PERFILES =~ / impacto /
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TC2_COLA_DE_MERGE =~ / true / && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME != "main" || $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME != "develop")
@@ -138,6 +145,7 @@ verificacion-completa:
   tags: $[[ inputs.tags-completa ]]
   variables:
     TC2_PERFIL: completa
+    TC2_ARGUMENTOS: "$[[ inputs.argumentos-completa ]]"
   rules:
     - if: $TC2_PERFILES =~ / completa /
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $TC2_COLA_DE_MERGE !~ / true /
@@ -151,6 +159,7 @@ verificacion-pesada:
   tags: $[[ inputs.tags-pesada ]]
   variables:
     TC2_PERFIL: pesada
+    TC2_ARGUMENTOS: "$[[ inputs.argumentos-pesada ]]"
   rules:
     - if: $TC2_PERFILES =~ / pesada /
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "develop"

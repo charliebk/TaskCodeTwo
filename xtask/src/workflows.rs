@@ -2119,6 +2119,80 @@ fn las_reglas_de_gitlab_no_leen_variables_de_job() {
     );
 }
 
+/// Las lineas `ordenes=` y `clave=` del `after_script` de la plantilla, tal
+/// cual, para ejecutarlas con `bash`.
+fn clave_de_gitlab(texto: &str) -> String {
+    let (_, cuerpo) = plantilla(texto);
+    let mut despues = Vec::new();
+    if let Some(s) = cuerpo
+        .get(".tc2-verificacion")
+        .and_then(|b| b.get("after_script"))
+    {
+        s.escalares("after_script", &mut despues);
+    }
+    let lineas: Vec<&str> = despues
+        .iter()
+        .flat_map(|(_, bloque)| bloque.lines())
+        .map(str::trim)
+        .filter(|l| l.starts_with("ordenes=") || l.starts_with("clave="))
+        .collect();
+    assert_eq!(lineas.len(), 2, "{despues:?}");
+    lineas.join("\n")
+}
+
+/// 4D-93 (A10-03): en GitLab la clave de la cache lleva las ordenes
+/// (comando, argumentos del perfil y huella local), como la del workflow
+/// (`verificacion.yml`, `ordenes`): otro comando, otros argumentos u otra
+/// huella local dan otra clave. Se ejecutan las lineas reales del
+/// `after_script`. Y cada job enlaza `TC2_ARGUMENTOS` con los argumentos de
+/// su perfil.
+#[test]
+fn la_clave_de_gitlab_lleva_las_ordenes() {
+    let texto = leer(PLANTILLA);
+    let script = format!(
+        "runner=r; huella=h\n{}\nprintf '%s' \"$clave\"",
+        clave_de_gitlab(&texto)
+    );
+    let base = [
+        ("TC2_PERFIL", "completa"),
+        ("TC2_COMANDO", "scripts/verificar.sh"),
+        ("TC2_ARGUMENTOS", "--perfil completa"),
+        ("TC2_HUELLA_LOCAL", "rustc -V"),
+    ];
+    let clave = |cambio: Option<(&str, &str)>| {
+        let entorno: Vec<(&str, &str)> = base
+            .iter()
+            .map(|&(k, v)| match cambio {
+                Some((c, nuevo)) if c == k => (k, nuevo),
+                _ => (k, v),
+            })
+            .collect();
+        bash(&script, &entorno).unwrap_or_else(|e| panic!("{e}"))
+    };
+    let original = clave(None);
+    assert!(es_sha(&original), "{original}");
+    for (variable, otro) in [
+        ("TC2_COMANDO", "scripts/otro.sh"),
+        ("TC2_ARGUMENTOS", "--perfil pesada"),
+        ("TC2_HUELLA_LOCAL", "cargo -V"),
+    ] {
+        assert_ne!(clave(Some((variable, otro))), original, "{variable}");
+    }
+    let (_, cuerpo) = plantilla(&texto);
+    for perfil in ["rapida", "impacto", "completa", "pesada"] {
+        let variables = cuerpo
+            .get(&format!("verificacion-{perfil}"))
+            .and_then(|j| j.get("variables"));
+        assert_eq!(
+            variables
+                .and_then(|v| v.get("TC2_ARGUMENTOS"))
+                .and_then(Nodo::texto),
+            Some(format!("$[[ inputs.argumentos-{perfil} ]]").as_str()),
+            "{perfil}"
+        );
+    }
+}
+
 // --- Revisor IA (F6-3) -----------------------------------------------------------
 
 const REVISION_IA: &str = ".github/workflows/revision-ia.yml";
