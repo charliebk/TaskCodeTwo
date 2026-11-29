@@ -415,8 +415,9 @@ impl Operacion for Alta {
         self.id.set(ids.first().copied());
         // Sobre el mismo estado fresco del intento: dos altas a la vez se ven
         // (la segunda en publicar avisa de la primera, TASK-076 C1). Una sola
-        // lectura de los `tarea.md` para las parecidas y el historico.
-        let leidas = leidas(estado, &rutas)?;
+        // lectura de los `tarea.md` (los dos formatos, en orden de ruta, en un
+        // solo proceso, F2-4b) para las parecidas y el historico (F3-13).
+        let leidas = crate::estado::tareas(estado, &rutas)?;
         let h = historico(&leidas, &self.commits);
         let a = altas(
             &de_formato2(&leidas),
@@ -529,17 +530,9 @@ pub struct Parecida {
     pub parecido: Parecido,
 }
 
-/// Todos los `tarea.md` del estado, de los dos formatos, en orden de ruta y
-/// leidos en un solo proceso (F2-4b) con [`crate::estado::tareas`]: los
-/// mismos sirven para las parecidas ([`de_formato2`]) y para el historico de
-/// la estimacion (F3-13).
-pub(crate) fn leidas(estado: &dyn Estado, rutas: &[String]) -> Result<Vec<Leida>, Fallo> {
-    crate::estado::tareas(estado, rutas)
-}
-
-/// Las tareas de formato 2 de `leidas`. Los `tarea.md` que no se leen o son
-/// de formato 1 se saltan sin fallar, y las carpetas con sufijo no cuentan
-/// aqui (filtro de siempre del alta).
+/// Las tareas de formato 2 de lo que lee [`crate::estado::tareas`]. Los
+/// `tarea.md` que no se leen o son de formato 1 se saltan sin fallar, y las
+/// carpetas con sufijo no cuentan aqui (filtro de siempre del alta).
 pub(crate) fn de_formato2(leidas: &[Leida]) -> Vec<Tarea> {
     leidas
         .iter()
