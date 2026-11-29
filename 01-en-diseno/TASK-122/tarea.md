@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 712342
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
@@ -35,3 +35,11 @@ TASK-031 (F3-4) deja fuera el grafo completo de RF-04. Esta tarea anade tc2 road
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T18:18:39Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29T18:31:00Z | diseno | agente:adee5151a2ec5ad9f | 20 | 42008 | 253806 | 6408 | 11 | 302242 | - | - |
+| 2026-11-29T18:31:01Z | diseno | agente:a40a0288346bce4a6 | 18 | 47761 | 239665 | 6144 | 11 | 293588 | - | - |
+| 2026-11-29T18:31:02Z | diseno | agente:a39a7bae24ddb25e7 | 10 | 28914 | 80248 | 7340 | 5 | 116512 | - | - |

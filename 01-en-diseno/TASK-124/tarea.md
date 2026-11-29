@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1048755
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
@@ -38,3 +38,9 @@ Cerrar los MENORES aceptados en TASK-032.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T18:18:44Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29T18:31:05Z | diseno | agente:a22bd339eefc9f053 | 38 | 76464 | 956584 | 15669 | 29 | 1048755 | - | - |

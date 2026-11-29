@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 634239
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
@@ -38,3 +38,9 @@ Cerrar los MENORES aceptados en TASK-030.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T18:18:37Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29T18:30:59Z | diseno | agente:a861e924ad0025191 | 30 | 69568 | 550605 | 14036 | 24 | 634239 | - | - |
