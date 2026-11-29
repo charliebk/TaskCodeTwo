@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-166-regla-4d-tests-que-no-prueban
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ tests en rojo para target y protocolo, guarda de i18n que ve la prosa externa, p
 |---|---|---|---|---|
 | 2026-11-29T00:29:24Z | plan | automatico | persona | 0.19.0 |
 | 2026-11-29T00:36:30Z | approve | automatico | persona | 0.19.0 |
+| 2026-11-29T00:36:31Z | start | automatico | persona | 0.19.0 |
 
 ## Coste
 
