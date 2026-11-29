@@ -794,12 +794,7 @@ fn lint_gitlab(texto: &str) -> Vec<String> {
 // --- Pruebas -------------------------------------------------------------------
 
 fn leer(relativa: &str) -> String {
-    let ruta = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join(relativa);
-    let texto =
-        std::fs::read_to_string(&ruta).unwrap_or_else(|e| panic!("{}: {e}", ruta.display()));
-    sin_crlf(&texto)
+    sin_crlf(&crate::instaladores::leer_del_repo(relativa))
 }
 
 /// Fines de linea LF, con independencia de `core.autocrlf` en el clon.

@@ -271,7 +271,7 @@ main() {
   if [ "$#" -eq 2 ] && [ "$1" = estado ] && [ "$2" = --stdin ]; then
     usar_aparte "$@" ||
       fallo "tc2 $lock_version no esta en la cache ($bin) y la status line no lo descarga" \
-        "lo baja el primer hook de la sesion, o ejecuta: '$dir/tc2' version"
+        "lo baja la primera orden de tc2 que no sea la status line; por ejemplo: '$(cd "$dir" && pwd)/tc2' version"
   fi
 
   alias_p12=$(detectar_alias)

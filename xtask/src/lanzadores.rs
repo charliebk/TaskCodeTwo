@@ -154,9 +154,9 @@ fn la_tabla_de_alias_de_los_lanzadores_es_la_de_p12() {
 }
 
 /// sh sin `\r` (lo ejecuta su shebang) y `.cmd` con CRLF (lo lee cmd.exe),
-/// los tres ASCII; en el `.cmd`, cada ejecucion va seguida de
-/// `exit /b %ERRORLEVEL%` y sin bloques entre parentesis (alli `%ERRORLEVEL%`
-/// se leeria antes de ejecutar).
+/// los tres ASCII; en el `.cmd`, cada ejecucion va seguida de la lectura de
+/// `%ERRORLEVEL%` y sin bloques entre parentesis (alli `%ERRORLEVEL%` se
+/// leeria antes de ejecutar).
 #[test]
 fn lanzadores_ascii_con_sus_finales_de_linea() {
     let (sh, ps1, cmd) = (leer_del_repo(SH), leer_del_repo(PS1), leer_del_repo(CMD));
@@ -166,7 +166,7 @@ fn lanzadores_ascii_con_sus_finales_de_linea() {
     assert!(sh.starts_with("#!/bin/sh\n"));
     assert!(!sh.contains('\r'), "{SH} tiene \\r");
     assert_eq!(sh.lines().last(), Some("main \"$@\""));
-    assert_eq!(ps1.lines().last(), Some("exit $LASTEXITCODE"));
+    assert_eq!(ps1.lines().last(), Some("exit (Invoke-Tc2 $tc2.Exe $args)"));
     assert_eq!(
         cmd.matches('\n').count(),
         cmd.matches("\r\n").count(),
@@ -176,15 +176,23 @@ fn lanzadores_ascii_con_sus_finales_de_linea() {
     let ejecuciones: Vec<usize> = (0..lineas.len())
         .filter(|&i| lineas[i].ends_with(" %*"))
         .collect();
-    assert_eq!(ejecuciones.len(), 2, "{CMD}: el exe y tc2.ps1");
+    assert_eq!(
+        ejecuciones.len(),
+        3,
+        "{CMD}: el exe de la cache, tc2.ps1 y el exe que deja tc2.ps1"
+    );
     for i in ejecuciones {
-        assert_eq!(
-            lineas.get(i + 1),
-            Some(&"exit /b %ERRORLEVEL%"),
-            "{}",
-            lineas[i]
-        );
-        assert!(lineas[i].starts_with('"') || lineas[i].contains(" -File \"%~dp0"));
+        let tras = if lineas[i].starts_with('"') {
+            "exit /b %ERRORLEVEL%"
+        } else {
+            assert!(
+                lineas[i].contains(" -File \"%~dp0tc2.ps1\" "),
+                "{}",
+                lineas[i]
+            );
+            "set \"tc2_codigo=%ERRORLEVEL%\""
+        };
+        assert_eq!(lineas.get(i + 1), Some(&tras), "{}", lineas[i]);
     }
     assert!(
         !lineas
@@ -441,14 +449,7 @@ fn la_descarga_solo_deja_en_la_cache_un_binario_comprobado() {
                 ("FALSO_CODIGO", codigo),
             ],
         );
-        let mut quedan: Vec<String> = std::fs::read_dir(dir.join("cli").join("2.0.0"))
-            .map(|d| {
-                d.flatten()
-                    .map(|e| e.file_name().to_string_lossy().into_owned())
-                    .collect()
-            })
-            .unwrap_or_default();
-        quedan.sort();
+        let quedan = ficheros(&dir.join("cli").join("2.0.0"));
         let contenido = std::fs::read_to_string(dir.join("cli").join("2.0.0").join("tc2"));
         let _ = std::fs::remove_dir_all(&dir);
         (r, quedan, contenido.ok())
@@ -471,4 +472,334 @@ fn la_descarga_solo_deja_en_la_cache_un_binario_comprobado() {
     let (r, quedan, _) = correr(&buena, "56");
     assert_eq!(r, Ok("devuelve 1".to_owned()));
     assert!(quedan.is_empty(), "{quedan:?}");
+}
+
+/// Q-MEN-6 de la ronda 1: `Install-EnCache` de `tc2.ps1` baja a un temporal
+/// con el pid y solo renombra al nombre final lo que casa con el sha256; con
+/// el hash equivocado sale con el codigo de error y no queda nada, y con la
+/// descarga cortada devuelve el error sin dejar nada. Como la de sh, con un
+/// `Get-Descarga` falso que escribe y, si se le pide, falla.
+#[test]
+fn la_descarga_de_ps1_solo_deja_en_la_cache_un_binario_comprobado() {
+    let ps1 = leer_del_repo(PS1);
+    let funciones: String = ["Get-Sha256", "Install-EnCache"]
+        .iter()
+        .map(|n| funcion_ps1(&ps1, n))
+        .collect();
+    let correr = |suma: &str, cortada: bool| {
+        let dir = temporal("cache-ps1");
+        let cache = dir.join("cli").join("2.0.0");
+        std::fs::create_dir_all(&cache).unwrap_or_else(|e| panic!("{e}"));
+        let r = powershell(&format!(
+            "{CABECERA_PS1}$repo = 'o/r'\n\
+             function Get-Descarga([string]$url, [string]$fichero) {{\n    \
+             [IO.File]::WriteAllText($fichero, 'binario')\n    \
+             if (${cortada}) {{ throw 'cortada' }}\n}}\n\
+             {funciones}\n\
+             try {{\n    \
+             $r = Install-EnCache 'http://127.0.0.1:1/tc2-x' '{suma}' '{}'\n    \
+             if ($r) {{ \"devuelve $r\" }}\n\
+             }} catch {{\n    \
+             [Console]::Error.WriteLine($_.Exception.Message)\n    exit 3\n}}\n",
+            cache.join("tc2.exe").to_string_lossy().replace('\'', "''")
+        ));
+        let quedan = ficheros(&cache);
+        let contenido = std::fs::read_to_string(cache.join("tc2.exe"));
+        let _ = std::fs::remove_dir_all(&dir);
+        (r, quedan, contenido.ok())
+    };
+    let buena = sha256::hex(b"binario");
+    // Bueno: solo el binario, con lo bajado.
+    let (r, quedan, contenido) = correr(&buena, false);
+    assert_eq!(r, Ok(String::new()));
+    assert_eq!(quedan, ["tc2.exe"]);
+    assert_eq!(contenido.as_deref(), Some("binario"));
+    // Hash que no casa: sale con 3 y no queda nada.
+    let (r, quedan, _) = correr(&"0".repeat(64), false);
+    assert!(
+        r.as_ref()
+            .is_err_and(|e| e.starts_with("Some(3)") && e.contains("no casa con cli.lock")),
+        "{r:?}"
+    );
+    assert!(quedan.is_empty(), "{quedan:?}");
+    // Descarga cortada: devuelve el error, sin nada.
+    let (r, quedan, _) = correr(&buena, true);
+    assert_eq!(r, Ok("devuelve cortada".to_owned()));
+    assert!(quedan.is_empty(), "{quedan:?}");
+}
+
+/// Los ficheros de `dir`, ordenados; ninguno si no existe.
+fn ficheros(dir: &std::path::Path) -> Vec<String> {
+    let mut v: Vec<String> = std::fs::read_dir(dir)
+        .map(|d| {
+            d.flatten()
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .collect()
+        })
+        .unwrap_or_default();
+    v.sort();
+    v
+}
+
+/// Los lanzadores de Windows ejecutados de verdad, con un `tc2.exe` de
+/// mentira (un eco compilado con el `rustc` de la build) que se baja de un
+/// servidor en 127.0.0.1.
+#[cfg(windows)]
+mod en_windows {
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::path::{Path, PathBuf};
+    use std::process::{Command, Stdio};
+    use std::sync::OnceLock;
+
+    use distribucion::{TARGETS, sha256};
+
+    use super::{CMD, PS1, ficheros, temporal};
+    use crate::instaladores::leer_del_repo;
+
+    /// Imprime sus argumentos entre corchetes y lo que le llega por la
+    /// entrada, y sale con 7; a `compatible` responde 0 sin mas, como un
+    /// `tc2` aparte compatible.
+    const ECO_RS: &str = "use std::io::Read;\nfn main() {\n    \
+        let a: Vec<String> = std::env::args().skip(1).collect();\n    \
+        if a.first().is_some_and(|x| x == \"compatible\") {\n        \
+        std::process::exit(0);\n    }\n    \
+        let mut e = String::new();\n    \
+        let _ = std::io::stdin().read_to_string(&mut e);\n    \
+        let mut s = format!(\"n={}\", a.len());\n    \
+        for x in &a {\n        s.push_str(&format!(\" [{x}]\"));\n    }\n    \
+        println!(\"{s} entrada=[{e}]\");\n    std::process::exit(7);\n}\n";
+
+    /// Los argumentos que pierde Windows PowerShell 5.1 al llamar a un exe
+    /// con `&` (Q-MEN-1 de la ronda 1).
+    const RAROS: [&str; 5] = ["a b", "c\"d", "", "*", "x&y"];
+    const ESPERADO: &str = "n=5 [a b] [c\"d] [] [*] [x&y] entrada=[entrada]";
+
+    /// La carpeta de LOCALAPPDATA, con letras que no estan en las paginas de
+    /// codigos de consola de Europa occidental (850, 437): la ruta de la cache
+    /// no puede pasar por ellas.
+    const LOCAL: &str = "local-\u{142}\u{f3}d\u{17a}-\u{732b}";
+
+    /// Los bytes del eco, compilado una vez por ejecucion de las pruebas.
+    fn eco() -> &'static [u8] {
+        static ECO: OnceLock<Vec<u8>> = OnceLock::new();
+        ECO.get_or_init(|| {
+            let dir = temporal("eco");
+            let fuente = dir.join("eco.rs");
+            let exe = dir.join("eco.exe");
+            std::fs::write(&fuente, ECO_RS).unwrap_or_else(|e| panic!("{e}"));
+            let rustc = Path::new(env!("CARGO")).with_file_name("rustc.exe");
+            let estado = Command::new(&rustc)
+                .arg(&fuente)
+                .arg("-o")
+                .arg(&exe)
+                .current_dir(&dir)
+                .status()
+                .unwrap_or_else(|e| panic!("{}: {e}", rustc.display()));
+            assert!(estado.success(), "no compila el eco: {estado}");
+            let bytes = std::fs::read(&exe).unwrap_or_else(|e| panic!("{e}"));
+            let _ = std::fs::remove_dir_all(&dir);
+            bytes
+        })
+    }
+
+    /// Sirve `cuerpo` a cualquier GET en 127.0.0.1; devuelve la base.
+    fn servir(cuerpo: &'static [u8]) -> String {
+        let escucha = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|e| panic!("{e}"));
+        let puerto = escucha
+            .local_addr()
+            .unwrap_or_else(|e| panic!("{e}"))
+            .port();
+        std::thread::spawn(move || {
+            for mut s in escucha.incoming().flatten() {
+                let mut leido = Vec::new();
+                let mut trozo = [0u8; 4096];
+                while !leido.windows(4).any(|v| v == b"\r\n\r\n") {
+                    match s.read(&mut trozo) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => leido.extend_from_slice(&trozo[..n]),
+                    }
+                }
+                let cabecera = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    cuerpo.len()
+                );
+                let _ = s.write_all(cabecera.as_bytes());
+                let _ = s.write_all(cuerpo);
+            }
+        });
+        format!("http://127.0.0.1:{puerto}/")
+    }
+
+    /// Un plugin de ensayo: `bin/` con los dos lanzadores del repo,
+    /// `cli.lock` con `version` como linea de la version y el sha256 del eco
+    /// en todos los targets, y [`LOCAL`] y `tmp` vacias para LOCALAPPDATA y
+    /// TEMP.
+    fn plugin(version: &str) -> PathBuf {
+        let raiz = temporal("plugin");
+        let bin = raiz.join("bin");
+        for d in [&bin, &raiz.join(LOCAL), &raiz.join("tmp")] {
+            std::fs::create_dir_all(d).unwrap_or_else(|e| panic!("{e}"));
+        }
+        for (ruta, nombre) in [(CMD, "tc2.cmd"), (PS1, "tc2.ps1")] {
+            std::fs::write(bin.join(nombre), leer_del_repo(ruta)).unwrap_or_else(|e| panic!("{e}"));
+        }
+        let hash = sha256::hex(eco());
+        let entradas: Vec<(String, String)> = TARGETS
+            .iter()
+            .map(|t| (t.fichero("2.0.0"), hash.clone()))
+            .collect();
+        let sumas = distribucion::sumas(&entradas).unwrap_or_else(|e| panic!("{e}"));
+        let lock = distribucion::cli_lock("v2.0.0", "2.0.0", &sumas)
+            .unwrap_or_else(|e| panic!("{e}"))
+            .replace("version: \"2.0.0\"", version);
+        std::fs::write(raiz.join("cli.lock"), lock).unwrap_or_else(|e| panic!("{e}"));
+        raiz
+    }
+
+    #[derive(Clone, Copy, Debug)]
+    enum Via {
+        Cmd,
+        Ps1,
+    }
+
+    /// El PATH de las pruebas, con `aparte` delante.
+    fn path_con(aparte: Option<&Path>) -> std::ffi::OsString {
+        let mut dirs: Vec<PathBuf> = aparte.into_iter().map(Path::to_path_buf).collect();
+        if let Some(path) = std::env::var_os("PATH") {
+            dirs.extend(std::env::split_paths(&path));
+        }
+        std::env::join_paths(dirs).unwrap_or_else(|e| panic!("{e}"))
+    }
+
+    /// Ejecuta el lanzador por `via` con `args` y "entrada" por la entrada;
+    /// devuelve el codigo, la salida y el error. Con `aparte`, esa carpeta
+    /// va la primera del PATH.
+    fn lanzar(
+        raiz: &Path,
+        via: Via,
+        args: &[&str],
+        base: &str,
+        aparte: Option<&Path>,
+    ) -> (Option<i32>, String, String) {
+        let bin = raiz.join("bin");
+        let mut orden = match via {
+            Via::Cmd => Command::new(bin.join("tc2.cmd")),
+            Via::Ps1 => {
+                let mut c = Command::new("powershell.exe");
+                c.args([
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-File",
+                ])
+                .arg(bin.join("tc2.ps1"));
+                c
+            }
+        };
+        let mut hijo = orden
+            .args(args)
+            .env("LOCALAPPDATA", raiz.join(LOCAL))
+            .env("TEMP", raiz.join("tmp"))
+            .env("TMP", raiz.join("tmp"))
+            .env("TC2_BASE_URL", base)
+            .env_remove("TC2_LANZADOR_RUTA")
+            .env("PATH", path_con(aparte))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap_or_else(|e| panic!("{via:?}: {e}"));
+        if let Some(mut entrada) = hijo.stdin.take() {
+            let _ = entrada.write_all(b"entrada");
+        }
+        let salida = hijo.wait_with_output().unwrap_or_else(|e| panic!("{e}"));
+        (
+            salida.status.code(),
+            String::from_utf8_lossy(&salida.stdout).trim().to_owned(),
+            String::from_utf8_lossy(&salida.stderr).trim().to_owned(),
+        )
+    }
+
+    /// Q-MEN-1 de la ronda 1: por `tc2.cmd` (camino frio y caliente) y por
+    /// `tc2.ps1` (frio y caliente), los cinco argumentos llegan intactos,
+    /// con la entrada y el codigo de salida del binario. El frio deja en la
+    /// cache solo el binario y en TEMP nada.
+    #[test]
+    fn los_argumentos_llegan_intactos_por_los_lanzadores_de_windows() {
+        let base = servir(eco());
+        let raiz = plugin("version: \"2.0.0\"");
+        let cache = raiz
+            .join(LOCAL)
+            .join("taskcodetwo")
+            .join("cli")
+            .join("2.0.0");
+        for via in [Via::Cmd, Via::Ps1] {
+            let _ = std::fs::remove_dir_all(&cache);
+            for camino in ["frio", "caliente"] {
+                let (codigo, salida, error) = lanzar(&raiz, via, &RAROS, &base, None);
+                assert_eq!(
+                    (codigo, salida.as_str()),
+                    (Some(7), ESPERADO),
+                    "{via:?} {camino}: {error}"
+                );
+                assert_eq!(ficheros(&cache), ["tc2.exe"], "{via:?} {camino}");
+                assert!(ficheros(&raiz.join("tmp")).is_empty(), "{via:?} {camino}");
+            }
+        }
+        let _ = std::fs::remove_dir_all(&raiz);
+    }
+
+    /// Sin el binario en la cache, la status line no descarga y usa el
+    /// `tc2.exe` aparte compatible que elige `tc2.ps1`: `tc2.cmd` lo ejecuta
+    /// por la ruta que este le deja en TC2_LANZADOR_RUTA, con sus
+    /// argumentos, y no queda nada en TEMP ni en la cache.
+    #[test]
+    fn tc2_cmd_ejecuta_el_tc2_aparte_que_elige_tc2_ps1() {
+        let raiz = plugin("version: \"2.0.0\"");
+        let aparte = raiz.join("aparte");
+        std::fs::create_dir_all(&aparte).unwrap_or_else(|e| panic!("{e}"));
+        std::fs::write(aparte.join("tc2.exe"), eco()).unwrap_or_else(|e| panic!("{e}"));
+        let (codigo, salida, error) = lanzar(
+            &raiz,
+            Via::Cmd,
+            &["estado", "--stdin"],
+            "http://127.0.0.1:1/",
+            Some(&aparte),
+        );
+        assert_eq!(
+            (codigo, salida.as_str()),
+            (Some(7), "n=2 [estado] [--stdin] entrada=[entrada]"),
+            "{error}"
+        );
+        assert!(ficheros(&raiz.join("tmp")).is_empty());
+        assert!(ficheros(&raiz.join(LOCAL)).is_empty());
+        let _ = std::fs::remove_dir_all(&raiz);
+    }
+
+    /// R-MEN-3 / Q-MEN-4 de la ronda 1: una version de `cli.lock` con `"`,
+    /// `&`, `%` o `!` no rompe `tc2.cmd` ni se ejecuta: delega en `tc2.ps1`,
+    /// que sale con 3 y el arreglo.
+    #[test]
+    fn tc2_cmd_con_una_version_rara_delega_en_tc2_ps1() {
+        for version in [
+            "version: \"2.0.0\" & echo INYECTADO & rem \"",
+            "version: \"9.9.9\" & echo INYECTADO",
+            "version: \"2.0.0&echo INYECTADO\"",
+            "version: \"2.0.0%PATH%\"",
+            "version: \"2.0.0!PATH!\"",
+        ] {
+            let raiz = plugin(version);
+            let (codigo, salida, error) =
+                lanzar(&raiz, Via::Cmd, &["version"], "http://127.0.0.1:1/", None);
+            assert_eq!(codigo, Some(3), "{version}: {salida} {error}");
+            assert!(
+                error.contains("cli.lock trae una version que no vale"),
+                "{version}: {error}"
+            );
+            assert!(salida.is_empty(), "{version}: {salida}");
+            let _ = std::fs::remove_dir_all(&raiz);
+        }
+    }
 }

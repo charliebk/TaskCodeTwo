@@ -5,7 +5,14 @@
 #
 # Ejecuta, con los mismos argumentos y el mismo codigo de salida, el tc2.exe de
 # la version que fija ..\cli.lock, desde
-# %LOCALAPPDATA%\taskcodetwo\cli\<version>\tc2.exe. Si no esta en la cache:
+# %LOCALAPPDATA%\taskcodetwo\cli\<version>\tc2.exe. Los argumentos se pasan
+# con una linea escapada a mano (Invoke-Tc2): la 5.1, con &, pierde las
+# comillas de dentro y los argumentos vacios.
+#
+# Con TC2_LANZADOR_RUTA (el modo de tc2.cmd) no ejecuta nada: deja el binario
+# y escribe su ruta en ese fichero; tc2.cmd lo ejecuta con %*.
+#
+# Si no esta en la cache:
 #
 # - lo baja de `base_url` a un temporal con el pid junto al destino, comprueba
 #   el sha256 de cli.lock y solo entonces lo renombra: el nombre final siempre
@@ -145,6 +152,38 @@ function Get-Tc2Lanzador([string[]]$argumentos) {
         return $null
     }
 
+    # Baja $url a un temporal con el pid junto a $final, comprueba el sha256 y
+    # solo entonces lo renombra a $final, que asi siempre es un binario
+    # comprobado. Devuelve el error de la descarga si no se pudo bajar y $null
+    # si el binario quedo; si el hash no casa, Fallo. Si el renombrado falla
+    # pero $final ya es el bueno (otro lanzador a la vez), vale.
+    function Install-EnCache([string]$url, [string]$sha256, [string]$final) {
+        $dir = Split-Path -Parent $final
+        $tmp = Join-Path $dir ".tc2-$(Split-Path -Leaf $dir)-$PID.descarga"
+        try {
+            try {
+                Get-Descarga $url $tmp
+            } catch {
+                return $_.Exception.Message
+            }
+            $real = Get-Sha256 $tmp
+            if ($real -cne $sha256) {
+                Fallo "el sha256 de $url ($real) no casa con cli.lock ($sha256); no se ha guardado nada" "repite; si sigue, avisa en https://github.com/$repo/issues"
+            }
+            try {
+                Move-Item -LiteralPath $tmp -Destination $final
+            } catch {
+                $hay = Test-Path -LiteralPath $final -PathType Leaf
+                if (-not ($hay -and (Get-Sha256 $final) -ceq $sha256)) {
+                    Fallo "no se pudo dejar el binario en $final ($($_.Exception.Message))" "comprueba el permiso de escritura en $dir y repite"
+                }
+            }
+        } finally {
+            Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        }
+        return $null
+    }
+
     $reinstalar = 'reinstala el plugin taskcodetwo con /plugin en Claude Code'
     $rutaLock = Join-Path $PSScriptRoot '..\cli.lock'
     if (-not (Test-Path -LiteralPath $rutaLock -PathType Leaf)) {
@@ -175,7 +214,7 @@ function Get-Tc2Lanzador([string[]]$argumentos) {
         if ($r) {
             return $r
         }
-        Fallo "tc2 $($lock.version) no esta en la cache ($final) y la status line no lo descarga" "lo baja el primer hook de la sesion, o ejecuta: & '$PSCommandPath' version"
+        Fallo "tc2 $($lock.version) no esta en la cache ($final) y la status line no lo descarga" "lo baja la primera orden de tc2 que no sea la status line; por ejemplo: & '$PSCommandPath' version"
     }
 
     $alias = Get-AliasP12
@@ -200,38 +239,40 @@ function Get-Tc2Lanzador([string[]]$argumentos) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
     New-Item -ItemType Directory -Force -Path $cache | Out-Null
-    $tmp = Join-Path $cache ".tc2-$($lock.version)-$PID.descarga"
-    try {
-        try {
-            Get-Descarga $url $tmp
-        } catch {
-            $sinRed = $_.Exception.Message
-            Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-            $r = Use-Aparte $lock.protocolo
-            if ($r) {
-                return $r
-            }
-            [Console]::Error.WriteLine($sinRed)
-            [Console]::Error.WriteLine("tc2-lanzador: ERROR: no se pudo bajar $url y no hay un tc2.exe compatible en el PATH")
-            [Console]::Error.WriteLine("tc2-lanzador: arreglo: comprueba la conexion y repite, o baja ese fichero a mano y dejalo como $final")
-            return @{ Exe = $null; Codigo = 4 }
+    $sinRed = Install-EnCache $url $lock.sha256 $final
+    if ($sinRed) {
+        $r = Use-Aparte $lock.protocolo
+        if ($r) {
+            return $r
         }
-        $real = Get-Sha256 $tmp
-        if ($real -cne $lock.sha256) {
-            Fallo "el sha256 de $url ($real) no casa con cli.lock ($($lock.sha256)); no se ha guardado nada" "repite; si sigue, avisa en https://github.com/$repo/issues"
-        }
-        try {
-            Move-Item -LiteralPath $tmp -Destination $final
-        } catch {
-            $hay = Test-Path -LiteralPath $final -PathType Leaf
-            if (-not ($hay -and (Get-Sha256 $final) -ceq $lock.sha256)) {
-                Fallo "no se pudo dejar el binario en $final ($($_.Exception.Message))" "comprueba el permiso de escritura en $cache y repite"
-            }
-        }
-    } finally {
-        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        [Console]::Error.WriteLine($sinRed)
+        [Console]::Error.WriteLine("tc2-lanzador: ERROR: no se pudo bajar $url y no hay un tc2.exe compatible en el PATH")
+        [Console]::Error.WriteLine("tc2-lanzador: arreglo: comprueba la conexion y repite, o baja ese fichero a mano y dejalo como $final")
+        return @{ Exe = $null; Codigo = 4 }
     }
     return @{ Exe = $final; Codigo = 0 }
+}
+
+# La linea de argumentos que CommandLineToArgvW (y el arranque de tc2) parte
+# en $argumentos tal cual: entre comillas lo que este vacio o lleve blancos
+# o comillas, \" por cada comilla y dobladas las barras que van antes de una
+# comilla. Inicia tc2 sin redirigir nada (hereda stdin, stdout y stderr) y
+# devuelve su codigo de salida.
+function Invoke-Tc2([string]$exe, [string[]]$argumentos) {
+    $partes = foreach ($a in $argumentos) {
+        if ($a -cmatch '^[^\s"]+\z') {
+            $a
+        } else {
+            '"' + ($a -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1') + '"'
+        }
+    }
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = $exe
+    $info.Arguments = $partes -join ' '
+    $info.UseShellExecute = $false
+    $proceso = [System.Diagnostics.Process]::Start($info)
+    $proceso.WaitForExit()
+    return $proceso.ExitCode
 }
 
 try {
@@ -243,5 +284,9 @@ try {
 if (-not $tc2.Exe) {
     exit $tc2.Codigo
 }
-& $tc2.Exe @args
-exit $LASTEXITCODE
+if ($env:TC2_LANZADOR_RUTA) {
+    # En la pagina de codigos de la consola, que es con la que lee set /p.
+    [IO.File]::WriteAllBytes($env:TC2_LANZADOR_RUTA, [Console]::OutputEncoding.GetBytes($tc2.Exe))
+    exit 0
+}
+exit (Invoke-Tc2 $tc2.Exe $args)

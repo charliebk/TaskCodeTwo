@@ -363,7 +363,12 @@ tc2 compatible --protocolo 1-1
 ```
 
 Si el protocolo no cae en el rango, `compatible` sale con `rechazada` (3),
-`motivo=protocolo-incompatible` y el arreglo `tc2 actualizar --cli`. El
+`motivo=protocolo-incompatible` y un arreglo que depende de hacia dónde va el
+desajuste y de quién gestiona ese `tc2`: si el `tc2` es más nuevo que el
+rango, o es el de la caché del plugin, `arreglo=actualizar-el-plugin`; si es
+más viejo y lo puso el instalador, `arreglo=tc2 actualizar --cli`; si es más
+viejo y lo puso un gestor de paquetes,
+`arreglo=actualizar-con-el-gestor gestor=<g>`. El
 `cli.lock` del plugin lo genera `cargo xtask cli-lock <SHA256SUMS> [--tag
 <tag>]` desde el `SHA256SUMS` de la release, nunca desde un build local.
 
