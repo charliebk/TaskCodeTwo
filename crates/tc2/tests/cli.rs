@@ -64,7 +64,7 @@ fn tc2_idioma_en_da_el_diagnostico_en_ingles_con_el_mismo_codigo() {
     assert_eq!(es.stdout, en.stdout);
     assert_eq!(
         String::from_utf8_lossy(&en.stderr),
-        "usage: guardar \"<message>\" <paths...>\n"
+        "usage: guardar \"<message>\" <paths...> [--json]\n"
     );
 }
 
