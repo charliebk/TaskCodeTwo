@@ -387,8 +387,10 @@ fn el_prompt_encierra_todo_dato_del_pr() {
     )
     .unwrap();
     let texto_diff = std::fs::read_to_string(&diff).unwrap();
-    // Cada ruta hostil llega al diff con su contenido, en su linea 1: el
-    // parser de `hallazgos` ya deshace las comillas de git (4D-83).
+    // Cada ruta hostil llega al diff con su contenido, en su linea 1 (4D-83).
+    // Solo la ruta con salto de linea (`rutas_sin_windows`) obliga a git a
+    // entrecomillar: en Windows no se ejercita el decodificador de comillas
+    // de `hallazgos` (MEN-1 de la revision de TASK-166).
     let d = tc2::hallazgos::Diff::leer(&texto_diff);
     for r in &rutas_hostiles {
         assert_eq!(
