@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-29. No editar a mano.
 
-## Planificadas (00-planificadas) — 46
+## Planificadas (00-planificadas) — 45
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -35,7 +35,6 @@ TASK-090  F8-7 Metricas finales de cada tarea y de cada lote                    
 TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas                                                    (sin asignar)
 TASK-092  F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
 TASK-093  F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
-TASK-114  F2-12b Lanzador del plugin que fija la version del CLI                                           (sin asignar)
 TASK-117  Seguimiento de F2-14: menores aceptados de tc2 desinstalar                                       (sin asignar)
 TASK-119  Seguimiento de F3-1: menores aceptados de tc2 init                                               (sin asignar)
 TASK-120  Seguimiento de F3-2: menores aceptados de tc2 import                                             (sin asignar)
@@ -63,7 +62,7 @@ ID        Titulo                                Asignado
 TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 111
+## Terminadas (04-terminadas) — 112
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -135,6 +134,7 @@ TASK-085   F4-6 plan propone skills, agentes y modelo por rol                   
 TASK-094   F1-18 ADR hito de decisiones (ADR) en init y en actualizar                                                                 charlie.bk@gmail.com
 TASK-095   F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda                                                   charlie.bk@gmail.com
 TASK-113   Puerta de valor F10: informe, datos y descarte del H10                                                                     charlie.bk@gmail.com
+TASK-114   F2-12b Lanzador del plugin que fija la version del CLI                                                                     charlie.bk@gmail.com
 TASK-115   Seguimiento de F2-12: menores de actualizar --cli y mock HTTP estable                                                      charlie.bk@gmail.com
 TASK-116   Nombres de la 2.0 alineados con F1-12 D1a                                                                                  charlie.bk@gmail.com
 TASK-118   Aplicar las puertas (rulesets) desde tc2 init                                                                              charlie.bk@gmail.com

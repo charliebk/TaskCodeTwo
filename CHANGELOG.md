@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-114 (feature) — F2-12b Lanzador del plugin que fija la version del CLI (2026-11-29)
 - TASK-169 (fix) — Regla 4D: Menores de documentacion, tests y fixtures (2026-11-29)
 - TASK-168 (fix) — Regla 4D: Menores de codigo (2026-11-29)
 - TASK-167 (fix) — Regla 4D: Scripts, workflows y xtask (2026-11-29)
