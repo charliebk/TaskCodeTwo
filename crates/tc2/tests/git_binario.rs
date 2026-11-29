@@ -84,5 +84,8 @@ fn guardar_y_actualizar_rama_por_el_binario_cumplen_el_contrato() {
     let o = tc2(&f, &wt, &["guardar", "mensaje"], None);
     assert_eq!(o.status.code(), Some(2));
     assert_eq!(texto(&o.stdout), "guardar uso motivo=sin-rutas\n");
-    assert_eq!(texto(&o.stderr), "uso: guardar \"<mensaje>\" <rutas...>\n");
+    assert_eq!(
+        texto(&o.stderr),
+        "uso: guardar \"<mensaje>\" <rutas...> [--json]\n"
+    );
 }
