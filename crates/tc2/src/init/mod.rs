@@ -36,11 +36,11 @@ mod inventario;
 use std::path::{Path, PathBuf};
 
 use crate::Salida;
-use crate::contrato::{Informe, LineaAccion, Resultado, Valor};
+use crate::contrato::{Informe, Resultado, Valor};
 use crate::git::Git;
 use crate::i18n::catalogo::init as txt;
 use crate::i18n::{Idioma, Mensaje};
-use crate::plan_dato::{self, Paso, t};
+use crate::plan_dato::{self, t};
 use crate::plataforma::Credenciales;
 use crate::plataforma::puertas::Origenes;
 
@@ -108,10 +108,20 @@ impl Decision {
     }
 }
 
+impl plan_dato::Decision for Decision {
+    const APLICA: Self = Self::Crea;
+    const PENDIENTE: Self = Self::Pendiente;
+
+    fn texto(self) -> &'static str {
+        Self::texto(self)
+    }
+}
+
 /// Lo que hace una accion `crea` al aplicarse.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Efecto {
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub enum Efecto {
     /// Nada (la hace otra linea, o es informativa).
+    #[default]
     Ninguno,
     /// Crear un fichero que no existe.
     Escribir {
@@ -160,122 +170,35 @@ pub(crate) enum Efecto {
     },
 }
 
-/// Una linea del plan.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Accion {
-    /// Ruta, ref o nombre.
-    pub ruta: String,
-    /// Que es: `config`, `gitignore`, `rama`, `worktree-estado`...
-    pub clase: &'static str,
-    /// De quien es: `taskcodetwo` o `proyecto`.
-    pub dueno: &'static str,
-    /// Que se hace.
-    pub decision: Decision,
-    /// Por que (si no es evidente).
-    pub motivo: Option<String>,
-    /// La orden de la persona.
-    pub orden: Option<String>,
+/// Lo propio de una accion de `init`.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Extra {
     /// Propuesta para la plataforma (el ruleset), solo en JSON.
-    pub propuesta: Option<serde_json::Value>,
+    pub(crate) propuesta: Option<serde_json::Value>,
     /// Que decir a la persona si bloquea.
     pub(crate) diagnostico: Option<Mensaje>,
     /// Si bloquea, lo que falta (`faltan=` de la linea final).
     pub(crate) faltan: Vec<String>,
-    /// Lo que se hace al aplicar.
-    pub(crate) efecto: Efecto,
 }
 
+/// Una linea del plan.
+pub type Accion = plan_dato::Accion<Decision, Efecto, Extra>;
+
 impl Accion {
-    pub(crate) fn nueva(
-        ruta: impl Into<String>,
-        clase: &'static str,
-        dueno: &'static str,
-        decision: Decision,
-    ) -> Self {
-        Self {
-            ruta: ruta.into(),
-            clase,
-            dueno,
-            decision,
-            motivo: None,
-            orden: None,
-            propuesta: None,
-            diagnostico: None,
-            faltan: Vec::new(),
-            efecto: Efecto::Ninguno,
-        }
-    }
-
-    /// Accion `crea` de la 2.0 con su efecto.
-    pub(crate) fn crea(ruta: impl Into<String>, clase: &'static str, efecto: Efecto) -> Self {
-        let mut a = Self::nueva(ruta, clase, "taskcodetwo", Decision::Crea);
-        a.efecto = efecto;
-        a
-    }
-
-    #[must_use]
-    pub(crate) fn motivo(mut self, m: impl Into<String>) -> Self {
-        self.motivo = Some(m.into());
-        self
-    }
-
-    #[must_use]
-    pub(crate) fn orden(mut self, o: impl Into<String>) -> Self {
-        self.orden = Some(o.into());
-        self
-    }
-
-    fn comun(&self) -> LineaAccion<'_> {
-        LineaAccion {
-            ruta: &self.ruta,
-            clase: self.clase,
-            dueno: self.dueno,
-            decision: self.decision.texto(),
-            extra: &[],
-        }
-    }
-
     /// Linea `accion ruta=... clase=... dueno=... decision=...`.
     pub fn linea(&self) -> String {
-        LineaAccion {
-            extra: &[
-                ("motivo", self.motivo.as_deref()),
-                ("orden", self.orden.as_deref()),
-            ],
-            ..self.comun()
-        }
-        .texto()
+        self.comun(&[], |l| l.texto())
     }
 
     /// La misma linea en JSON, con la propuesta si la hay.
     pub fn json(&self) -> String {
-        let mut s = LineaAccion {
-            extra: &[
-                ("motivo", self.motivo.as_deref()),
-                ("orden", self.orden.as_deref()),
-            ],
-            ..self.comun()
-        }
-        .json();
-        if let Some(p) = &self.propuesta
+        let mut s = self.comun(&[], |l| l.json());
+        if let Some(p) = &self.extra.propuesta
             && let Some(sin_cierre) = s.strip_suffix("}}")
         {
             s = format!("{sin_cierre},\"propuesta\":{p}}}}}");
         }
         s
-    }
-}
-
-impl Paso for Accion {
-    fn aplicable(&self) -> bool {
-        self.decision == Decision::Crea
-    }
-    fn aplazar(&mut self, motivo: &str) {
-        self.decision = Decision::Pendiente;
-        self.motivo = Some(motivo.to_owned());
-    }
-    fn ruta(&self) -> &str {
-        &self.ruta
     }
 }
 
@@ -291,22 +214,9 @@ pub struct Contexto<'a> {
 
 /// Resultado: las acciones (ya aplicadas, salvo con `--simular`) y la linea
 /// final.
-#[derive(Debug, Clone)]
-pub struct Hecho {
-    /// Una por artefacto.
-    pub acciones: Vec<Accion>,
-    /// La linea de contrato final.
-    pub informe: Informe,
-}
+pub type Hecho = plan_dato::Hecho<Accion>;
 
 impl Hecho {
-    fn solo(informe: Informe) -> Self {
-        Self {
-            acciones: Vec::new(),
-            informe,
-        }
-    }
-
     /// La salida del proceso: las lineas de accion y la final; en stderr, el
     /// diagnostico si fallo y un aviso si hay acciones de la persona.
     pub fn salida_en(&self, json: bool, idioma: Idioma) -> Salida {
@@ -421,11 +331,11 @@ pub fn init(op: Opciones, c: &Contexto<'_>) -> Hecho {
         if let Some(o) = &b.orden {
             cabeza.push(("arreglo", texto(o)));
         }
-        if !b.faltan.is_empty() {
-            cabeza.push(("faltan", Valor::Lista(b.faltan.clone())));
+        if !b.extra.faltan.is_empty() {
+            cabeza.push(("faltan", Valor::Lista(b.extra.faltan.clone())));
         }
         cabeza.push(("ruta", texto(&b.ruta)));
-        let diag = b.diagnostico.clone().unwrap_or_else(|| {
+        let diag = b.extra.diagnostico.clone().unwrap_or_else(|| {
             Mensaje::nuevo(&txt::BLOQUEADA)
                 .con("ruta", b.ruta.clone())
                 .con("motivo", motivo)
@@ -585,7 +495,7 @@ mod tests {
             a.linea(),
             "accion ruta=taskcodetwo-main clase=ruleset dueno=taskcodetwo decision=persona motivo=aplicar-con-task-118 orden=tc2%20init%20--aplicar-puertas"
         );
-        a.propuesta = Some(serde_json::json!({"name": "taskcodetwo-main"}));
+        a.extra.propuesta = Some(serde_json::json!({"name": "taskcodetwo-main"}));
         let v: serde_json::Value = serde_json::from_str(&a.json()).unwrap_or_default();
         assert_eq!(v["accion"]["propuesta"]["name"], "taskcodetwo-main");
         assert_eq!(v["accion"]["orden"], ORDEN_PUERTAS);

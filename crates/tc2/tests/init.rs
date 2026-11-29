@@ -487,6 +487,52 @@ fn repo_vacio_con_remoto_publica() {
     comun::registro_permitido(&g.registro());
 }
 
+/// 4D-78: si el remoto rechaza publicar, el diagnostico se envuelve una sola
+/// vez (la causa de git tras la ref) y stderr no repite el mensaje; lo que
+/// venia detras queda `pendiente motivo=no-aplicada`.
+#[test]
+fn fallo_al_publicar_un_solo_envoltorio() {
+    let _serie = serie();
+    let s = github();
+    let f = Fixture::nueva("init-publicar-falla");
+    let repo = repo_vacio(&f);
+    escribir(
+        &repo,
+        ".taskcode/config.yml",
+        &config_con_plataforma(&s.base()),
+    );
+    let b = bare(&f);
+    // El remoto rechaza todo push: `[remote rejected]`, sin reintentos.
+    let gancho = b.join("hooks").join("pre-receive");
+    std::fs::write(
+        &gancho,
+        "#!/bin/sh
+exit 1
+",
+    )
+    .unwrap();
+    f.crudo(&repo, &["remote", "add", "origin", ORIGIN]);
+    let g = f.git_remoto();
+    let h = correr(&repo, &g, false, &con_token);
+    assert_eq!(h.informe.resultado, Resultado::Error, "{}", stdout(&h));
+    assert_eq!(h.informe.valor("ruta"), Some("refs/heads/main"));
+    let err = h.salida_en(false, Idioma::Es).stderr;
+    assert_eq!(err.matches("no se pudo crear").count(), 1, "{err}");
+    assert_eq!(
+        err.matches("Lo de las lineas anteriores").count(),
+        1,
+        "{err}"
+    );
+    assert!(err.contains("pre-receive hook declined"), "{err}");
+    assert!(
+        h.acciones.iter().any(
+            |a| a.decision == Decision::Pendiente && a.motivo.as_deref() == Some("no-aplicada")
+        ),
+        "{}",
+        stdout(&h)
+    );
+}
+
 /// HEAD sin nacer en otra rama (`master`): `main` y `develop` se crean, HEAD
 /// se queda donde estaba y la linea `HEAD` da a la persona la orden que la
 /// pasa a `develop` (`git switch` se negaria con los ficheros en el disco).

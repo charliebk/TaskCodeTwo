@@ -275,12 +275,13 @@ pub(super) fn comprobar(
     for ((nombre, rama), r) in ramas.iter().zip(&leidas) {
         hs.push(proteccion(prov, nombre, rama, r));
     }
-    if let Some(r) = ramas
+    // Lo leido de la rama de los checks (`develop`), una sola busqueda.
+    let de_checks = ramas
         .iter()
         .zip(&leidas)
         .find(|((_, rama), _)| rama == RAMA_CHECKS)
-        .map(|(_, r)| r)
-    {
+        .map(|(_, r)| r);
+    if let Some(r) = de_checks {
         hs.extend(checks(prov, r));
     }
     // Un 403 al leer las puertas: una sola falla con su permiso.
@@ -299,11 +300,7 @@ pub(super) fn comprobar(
     hs.push(permisos_ci(prov, &p.leer_permisos_ci()));
     // `capacidades` con el plan observado y las puertas de `develop`.
     let observado = p.leer_plan(c.rol).ok();
-    let develop = ramas
-        .iter()
-        .zip(&leidas)
-        .find(|((_, rama), _)| rama == RAMA_CHECKS)
-        .and_then(|(_, r)| r.as_ref().ok());
+    let develop = de_checks.and_then(|r| r.as_ref().ok());
     let (h, cuentas) = super::capacidades::de_lo_leido(prov, observado.as_ref(), develop);
     hs.extend(h);
     (hs, plataforma.to_owned(), Some(cuentas))

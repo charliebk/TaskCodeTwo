@@ -7,6 +7,7 @@
 
 use std::path::Path;
 
+use crate::contrato::{Informe, LineaAccion};
 use crate::i18n::Mensaje;
 
 /// Una linea del plan, vista desde el bucle de aplicacion.
@@ -18,6 +19,137 @@ pub(crate) trait Paso {
     fn aplazar(&mut self, motivo: &str);
     /// Ruta (o ref, o nombre) de la linea.
     fn ruta(&self) -> &str;
+}
+
+/// Las decisiones de una orden, vistas desde la [`Accion`] comun.
+pub trait Decision: Copy + Eq {
+    /// La que se aplica al ejecutar el plan (`crea` en init, `borra` en
+    /// desinstalar).
+    const APLICA: Self;
+    /// La que queda tras aplazar una linea aplicable.
+    const PENDIENTE: Self;
+    /// Valor de `decision=`.
+    fn texto(self) -> &'static str;
+}
+
+/// Una linea del plan, igual en `init` y `desinstalar` (A7-01): cada orden
+/// pone su decision `D`, su efecto `E` y las claves propias `X`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Accion<D, E, X> {
+    /// Ruta, ref o nombre.
+    pub ruta: String,
+    /// Que es: `config`, `binario`, `worktree-estado`...
+    pub clase: &'static str,
+    /// De quien es.
+    pub dueno: &'static str,
+    /// Que se hace.
+    pub decision: D,
+    /// Por que (si no es evidente).
+    pub motivo: Option<String>,
+    /// La orden de la persona.
+    pub orden: Option<String>,
+    /// Lo que se hace al aplicar.
+    pub(crate) efecto: E,
+    /// Lo propio de cada orden.
+    pub(crate) extra: X,
+}
+
+impl<D: Decision, E: Default, X: Default> Accion<D, E, X> {
+    /// Linea informativa sin efecto.
+    pub(crate) fn nueva(
+        ruta: impl Into<String>,
+        clase: &'static str,
+        dueno: &'static str,
+        decision: D,
+    ) -> Self {
+        Self {
+            ruta: ruta.into(),
+            clase,
+            dueno,
+            decision,
+            motivo: None,
+            orden: None,
+            efecto: E::default(),
+            extra: X::default(),
+        }
+    }
+
+    /// Accion de la 2.0 que se aplica, con su efecto.
+    pub(crate) fn con_efecto(ruta: impl Into<String>, clase: &'static str, efecto: E) -> Self {
+        let mut a = Self::nueva(ruta, clase, "taskcodetwo", D::APLICA);
+        a.efecto = efecto;
+        a
+    }
+
+    #[must_use]
+    pub(crate) fn motivo(mut self, m: impl Into<String>) -> Self {
+        self.motivo = Some(m.into());
+        self
+    }
+
+    #[must_use]
+    pub(crate) fn orden(mut self, o: impl Into<String>) -> Self {
+        self.orden = Some(o.into());
+        self
+    }
+}
+
+impl<D: Decision, E, X> Accion<D, E, X> {
+    /// Formato comun de [`LineaAccion`]: `motivo` y `orden`, y detras las
+    /// claves `mas` de la orden.
+    pub(crate) fn comun<R>(
+        &self,
+        mas: &[(&str, Option<&str>)],
+        f: impl Fn(&LineaAccion<'_>) -> R,
+    ) -> R {
+        let extra = [
+            &[
+                ("motivo", self.motivo.as_deref()),
+                ("orden", self.orden.as_deref()),
+            ][..],
+            mas,
+        ]
+        .concat();
+        f(&LineaAccion {
+            ruta: &self.ruta,
+            clase: self.clase,
+            dueno: self.dueno,
+            decision: self.decision.texto(),
+            extra: &extra,
+        })
+    }
+}
+
+impl<D: Decision, E, X> Paso for Accion<D, E, X> {
+    fn aplicable(&self) -> bool {
+        self.decision == D::APLICA
+    }
+    fn aplazar(&mut self, motivo: &str) {
+        self.decision = D::PENDIENTE;
+        self.motivo = Some(motivo.to_owned());
+    }
+    fn ruta(&self) -> &str {
+        &self.ruta
+    }
+}
+
+/// Resultado de una orden: las acciones (ya aplicadas, salvo con
+/// `--simular`) y la linea final.
+#[derive(Debug, Clone)]
+pub struct Hecho<A> {
+    /// Una por artefacto.
+    pub acciones: Vec<A>,
+    /// La linea de contrato final.
+    pub informe: Informe,
+}
+
+impl<A> Hecho<A> {
+    pub(crate) fn solo(informe: Informe) -> Self {
+        Self {
+            acciones: Vec::new(),
+            informe,
+        }
+    }
 }
 
 /// El plan no se aplica: lo que se habria hecho queda `pendiente
@@ -66,29 +198,38 @@ pub(crate) fn t(p: &Path) -> String {
 mod tests {
     use super::*;
 
-    /// Linea de prueba: (ruta, aplicable, motivo).
-    #[derive(Debug, PartialEq)]
-    struct L(&'static str, bool, Option<String>);
+    /// Decision de prueba: aplica `Hacer`, aplaza a `Luego`.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum D {
+        Hacer,
+        Nada,
+        Luego,
+    }
 
-    impl Paso for L {
-        fn aplicable(&self) -> bool {
-            self.1
-        }
-        fn aplazar(&mut self, motivo: &str) {
-            self.1 = false;
-            self.2 = Some(motivo.to_owned());
-        }
-        fn ruta(&self) -> &str {
-            self.0
+    impl Decision for D {
+        const APLICA: Self = Self::Hacer;
+        const PENDIENTE: Self = Self::Luego;
+        fn texto(self) -> &'static str {
+            match self {
+                Self::Hacer => "hacer",
+                Self::Nada => "nada",
+                Self::Luego => "luego",
+            }
         }
     }
 
-    fn plan() -> Vec<L> {
+    type A = Accion<D, (), ()>;
+
+    fn linea(ruta: &'static str, d: D) -> A {
+        A::nueva(ruta, "prueba", "taskcodetwo", d)
+    }
+
+    fn plan() -> Vec<A> {
         vec![
-            L("a", true, None),
-            L("b", false, None),
-            L("c", true, None),
-            L("d", true, None),
+            linea("a", D::Hacer),
+            linea("b", D::Nada),
+            linea("c", D::Hacer),
+            linea("d", D::Hacer),
         ]
     }
 
@@ -99,18 +240,18 @@ mod tests {
         let mut v = plan();
         let mut intentadas = Vec::new();
         let fallo = aplicar_en_orden(&mut v, |l| {
-            intentadas.push(l.0);
-            if l.0 == "c" { Err("roto") } else { Ok(()) }
+            intentadas.push(l.ruta.clone());
+            if l.ruta == "c" { Err("roto") } else { Ok(()) }
         });
         assert_eq!(fallo, Some(("c".to_owned(), "roto")));
         assert_eq!(intentadas, ["a", "c"]);
         assert_eq!(
             v,
             [
-                L("a", true, None),
-                L("b", false, None),
-                L("c", false, Some("error".to_owned())),
-                L("d", false, Some("no-aplicada".to_owned())),
+                linea("a", D::Hacer),
+                linea("b", D::Nada),
+                linea("c", D::Luego).motivo("error"),
+                linea("d", D::Luego).motivo("no-aplicada"),
             ]
         );
         let mut v = plan();
@@ -123,15 +264,17 @@ mod tests {
     fn rechazar_aplaza_las_aplicables() {
         let mut v = plan();
         rechazar(&mut v);
-        let no = || Some("no-aplicada".to_owned());
+        let no = |r| linea(r, D::Luego).motivo("no-aplicada");
+        assert_eq!(v, [no("a"), linea("b", D::Nada), no("c"), no("d")]);
+    }
+
+    /// `comun` pone `motivo` y `orden` y detras las claves de la orden.
+    #[test]
+    fn comun_lleva_motivo_orden_y_las_claves_de_la_orden() {
+        let a = linea("x", D::Hacer).motivo("m").orden("o");
         assert_eq!(
-            v,
-            [
-                L("a", false, no()),
-                L("b", false, None),
-                L("c", false, no()),
-                L("d", false, no()),
-            ]
+            a.comun(&[("sha", Some("abc"))], |l| l.texto()),
+            "accion ruta=x clase=prueba dueno=taskcodetwo decision=hacer motivo=m orden=o sha=abc"
         );
     }
 }
