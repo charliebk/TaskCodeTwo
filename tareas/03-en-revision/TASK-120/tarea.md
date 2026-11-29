@@ -136,3 +136,7 @@ warnings` ok; `cargo test --workspace --locked --no-fail-fast`: 51 suites,
 | 2026-11-29T18:30:59Z | diseno | agente:a19be0ff7f8582876 | 28 | 64669 | 565471 | 16149 | 22 | 646317 | - | - |
 | 2026-11-29T21:38:52Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 10 | 54628 | 1097963 | 2223 | 0 | 1154824 | - | - |
 | 2026-11-29T21:38:52Z | implementacion | agente:a8f451911dad4ab52 | 194 | 176375 | 14675981 | 56469 | 17 | 14909019 | - | - |
+
+## Rondas extra
+
+- Ronda 3: la decide el orquestador con la consigna de Carlos «tenemos que terminar estas tareas» y el ciclo corto (2026-11-29): el IMP-2 de la ronda 2 es de cobertura de test (titulo plegado en la segunda via), ya corregido en 79dc7f1; una ronda acotada con un solo revisor cierra con revision.
