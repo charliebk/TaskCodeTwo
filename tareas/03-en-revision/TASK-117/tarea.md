@@ -141,3 +141,7 @@ pasa a `t` (misma conversion en todo el plan de init).
 | 2026-11-29T15:40:25Z | diseno | agente:afe79b865cfa68b8e | 42 | 71109 | 855618 | 16332 | 36 | 943101 | - | - |
 | 2026-11-29T17:23:00Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 36 | 15596 | 2001529 | 3442 | 0 | 2020603 | - | - |
 | 2026-11-29T17:23:00Z | implementacion | agente:a31f9a0733e590376 | 212 | 1060775 | 12117387 | 53647 | 17 | 13232021 | - | - |
+
+## Verificacion ligera
+
+- 2026-11-29T17:54:55Z: ronda 1; commit revisado f2096f0457de8f5abe273ddf56e0d748b7d2db62; commit verificado 5a16d1775b67efbb7f429776b7e6941448c1eb21; ficheros: docs/distribucion/instalar.md; corregidos: MEN-2; pendientes: ninguno
