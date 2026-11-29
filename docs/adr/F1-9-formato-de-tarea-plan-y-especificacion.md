@@ -532,8 +532,13 @@ nueva, decisión D1 de TASK-029 (aceptada por Carlos con la consigna del
 - **Lo que no hace**: un import no sincroniza. La tarea ya importada no se
   actualiza aunque su entrada cambie en el fichero; sale en `existentes=`.
 - **Sin cabecera** (TASK-120, D2): además del prefijo `<lote>/`, cuenta
-  como ya importada una tarea de cualquier lote con la misma `<clave>` y el
-  título idéntico, así que renombrar el fichero no duplica. Se recomienda
+  como ya importada una tarea de cualquier lote con la misma `<clave>` (su
+  `lote` acaba en `/<clave>`) y el título plegado igual: igual salvo
+  mayúsculas, tildes y signos (`plegar`, el mismo criterio que `Duplicado`
+  en las parecidas), así que renombrar el fichero no duplica. Riesgo
+  aceptado: una entrada de otro plan con la misma clave y el título plegado
+  igual también cuenta como existente (sale en `existentes=` sin crearse) y
+  no queda ninguna señal de que se reconoció por esta vía. Se recomienda
   poner `lote:` en la cabecera.
 - **Hito**: es `sprint` (D2 de TASK-029); el «hito de decisiones» de F1-18
   sigue fuera y se conserva como clave desconocida.

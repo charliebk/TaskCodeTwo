@@ -25,7 +25,8 @@
 //! La cabecera puede llevar lineas en blanco delante y espacios tras cada
 //! `---`. Se recomienda poner `lote:`: sin el, el lote es el slug del
 //! nombre del fichero y un fichero renombrado solo reconoce lo ya importado
-//! por la clave y el titulo identico (TASK-120).
+//! por la clave y el titulo plegado igual (sin mayusculas, tildes ni
+//! signos; TASK-120).
 
 use std::collections::{BTreeMap, BTreeSet};
 

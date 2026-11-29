@@ -105,9 +105,11 @@ impl Importar {
     }
 
     /// El lote sale del nombre del fichero (sin `lote:` en la cabecera):
-    /// una tarea de otro lote con la misma clave y el titulo identico
-    /// tambien cuenta como importada, y renombrar el fichero no duplica
-    /// (TASK-120, D2).
+    /// una tarea de otro lote con la misma clave y el titulo plegado igual
+    /// (sin mayusculas, tildes ni signos) tambien cuenta como importada, y
+    /// renombrar el fichero no duplica (TASK-120, D2). Riesgo aceptado: una
+    /// entrada de otro plan con esa clave y ese titulo plegado cuenta como
+    /// existente sin ningun aviso.
     #[must_use]
     pub fn sin_cabecera(mut self) -> Self {
         self.sin_cabecera = true;
@@ -170,7 +172,7 @@ impl Operacion for Importar {
             }
         }
         // Sin cabecera, la segunda via: misma clave en cualquier lote y
-        // titulo duplicado exacto (TASK-120, D2).
+        // titulo plegado igual, `Parecido::Duplicado` (TASK-120, D2).
         let mut renombradas: BTreeSet<String> = BTreeSet::new();
         if self.sin_cabecera {
             for e in &self.entradas {
@@ -586,7 +588,7 @@ mod tests {
     }
 
     /// TASK-120 C2: sin cabecera, el mismo fichero renombrado reconoce lo
-    /// que ya importo (misma clave y titulo identico) y no lo duplica.
+    /// que ya importo (misma clave y titulo plegado igual) y no lo duplica.
     #[test]
     fn renombrar_sin_cabecera_no_duplica() {
         let e = prueba::estado(&[("TASK-001", importada("TASK-001", "A1 Uno", "lote/A1"))]);
@@ -595,8 +597,8 @@ mod tests {
         assert_eq!(plan_de(&op, &e), (0, vec!["TASK-001".to_owned()]));
     }
 
-    /// TASK-120 C2: la segunda via exige el titulo identico y solo vale sin
-    /// cabecera; una dependencia a la reconocida apunta a ella.
+    /// TASK-120 C2: la segunda via exige el titulo plegado igual y solo vale
+    /// sin cabecera; una dependencia a la reconocida apunta a ella.
     #[test]
     fn la_segunda_via_exige_titulo_y_solo_sin_cabecera() {
         let e = prueba::estado(&[("TASK-001", importada("TASK-001", "A1 Uno", "lote/A1"))]);
@@ -610,6 +612,29 @@ mod tests {
         let e = prueba::estado(&[("TASK-001", importada("TASK-001", "A1 Uno", "lote/A2"))]);
         let op = Importar::nuevo("x", 0, entradas("### A1 Uno\n> o\n- c\n")).sin_cabecera();
         assert_eq!(plan_de(&op, &e), (1, Vec::new()));
+        // La clave casa por el final del lote tras la barra: `A1` no es
+        // `x/A10` aunque el titulo plegado sea igual.
+        let e = prueba::estado(&[("TASK-001", importada("TASK-001", "A1 Uno", "x/A10"))]);
+        let op = Importar::nuevo("y", 0, entradas("### A1 Uno\n> o\n- c\n")).sin_cabecera();
+        assert_eq!(plan_de(&op, &e), (1, Vec::new()));
+        // La reconocida es del mismo plan: no sale como parecida de una
+        // entrada nueva de titulo casi igual.
+        let titulo = "Exportar los informes semanales del equipo";
+        let e = prueba::estado(&[(
+            "TASK-001",
+            importada("TASK-001", &format!("A1 {titulo}"), "lote/A1"),
+        )]);
+        let op = Importar::nuevo(
+            "x",
+            0,
+            entradas(&format!(
+                "### A1 {titulo}\n> o\n- c\n### A2 {titulo}\n> o\n- c\n"
+            )),
+        )
+        .sin_cabecera();
+        assert_eq!(plan_de(&op, &e), (1, vec!["TASK-001".to_owned()]));
+        let p = op.plan().unwrap_or_default();
+        assert!(p.parecidas.is_empty(), "{:?}", p.parecidas);
         // Reconocida, una entrada nueva que depende de ella la resuelve.
         let e = prueba::estado(&[("TASK-001", importada("TASK-001", "A1 Uno", "lote/A1"))]);
         let op = Importar::nuevo(

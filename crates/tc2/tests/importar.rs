@@ -227,6 +227,56 @@ fn c2_dependencias_externas_validadas_y_errores_sin_commit() {
     assert!(err.contains("sprint 0"), "{err}");
 }
 
+/// TASK-120 C4a de extremo a extremo: depender de una descartada crea la
+/// tarea (codigo 0) y avisa en stderr, tanto en `import` como en
+/// `new --dependencia`.
+#[test]
+fn dependencia_descartada_avisa_en_stderr_en_import_y_new() {
+    let f = Fixture::nueva("import-descartada");
+    let (_bare, a) = f.remoto_y_clon();
+    for args in [&["new", "Se descarta"][..], &["new", "Sigue abierta"][..]] {
+        let o = tc2(&f, &a, args);
+        assert_eq!(o.status.code(), Some(0), "{}", texto(&o.stdout));
+    }
+    // Descartada en la rama de estado como la deja `descartar` (que pide
+    // identidad de plataforma; aqui no hace falta).
+    for (de, a_) in [
+        ("estado: \"planificada\"", "estado: \"descartada\""),
+        ("motivo: null", "motivo: \"ya no hace falta\""),
+    ] {
+        comun::remoto::editar(&f, &a, "TASK-001", de, a_);
+    }
+    let aviso = "aviso: se depende de tareas descartadas: TASK-001";
+
+    let ruta = fichero(
+        &f,
+        "descartada.md",
+        "### D1 Usa la descartada\n> o\n- c\nDependencias: TASK-001, TASK-002\n",
+    );
+    let (codigo, out, err) = importar(&f, &a, &ruta, &["--sprint", "1"]);
+    assert_eq!(codigo, Some(0), "{out} {err}");
+    assert!(out.starts_with("import ok creadas=1 "), "{out}");
+    assert_eq!(err.matches(aviso).count(), 1, "{err}");
+
+    let o = tc2(
+        &f,
+        &a,
+        &["new", "Usa la descartada", "--dependencia", "TASK-001"],
+    );
+    let err = texto(&o.stderr);
+    assert_eq!(o.status.code(), Some(0), "{} {err}", texto(&o.stdout));
+    assert!(err.contains(aviso), "{err}");
+    // Sin descartadas, ningun aviso.
+    let o = tc2(
+        &f,
+        &a,
+        &["new", "Usa la abierta", "--dependencia", "TASK-002"],
+    );
+    let err = texto(&o.stderr);
+    assert_eq!(o.status.code(), Some(0), "{} {err}", texto(&o.stdout));
+    assert!(!err.contains("descartadas"), "{err}");
+}
+
 /// C4: el mismo fichero con 2 entradas mas crea solo esas 2, con sus
 /// dependencias hacia las ya importadas resueltas.
 #[test]
