@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-169-regla-4d-menores-de-documentacion-tests
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 5228246
 tokens_implementacion: 14121218
-tokens_revision: null
+tokens_revision: 4147935
 creado: 2026-11-26
 actualizado: 2026-11-29
 dependencias: []
@@ -184,6 +184,7 @@ espera: NO VERIFICADO en CI.
     `c2_paridad_exacta_con_la_poc` (0.9 frente a 0.8). Restaurado.
   - Cada mutante se aplico sobre una copia guardada del fichero y se
     restauro desde esa copia (`cmp` igual) con `touch` para recompilar.
+- 4D menores — bcdc4be: usos buscados (`ARREGLO_RAMA_PROTEGIDA_GITLAB`: un uso en `gitlab.rs` G01; ningun test fija su texto, `catalogo_sin_ordenes_de_taskctl` sigue exigiendo `tc2 init --aplicar-puertas`), 0 tests nuevos; suite completa del workspace sin fallos, clippy y fmt limpios. MEN-2 aceptado (Objetivo historico de TASK-027, copia de PLAN:191).
 
 ## Transiciones
 
@@ -193,6 +194,7 @@ espera: NO VERIFICADO en CI.
 | 2026-11-29T06:53:23Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-29T06:53:25Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T07:43:28Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T08:38:51Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -201,7 +203,16 @@ espera: NO VERIFICADO en CI.
 | 2026-11-29T06:53:23Z | diseno | agente:a87892bb1567c0ff1 | 128 | 138917 | 5057586 | 31615 | 78 | 5228246 | - | - |
 | 2026-11-29T07:43:28Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 12 | 5546 | 1092274 | 2037 | 0 | 1099869 | - | - |
 | 2026-11-29T07:43:28Z | implementacion | agente:a495741e8823d12b8 | 204 | 363509 | 12608538 | 49098 | 50 | 13021349 | - | - |
+| 2026-11-29T08:22:47Z | revision | agente:a1f48996718d842cc | 62 | 198855 | 2341835 | 13243 | 2 | 2553995 | 1 | rust-wasm-reviewer |
+| 2026-11-29T08:22:47Z | revision | agente:afcc3a944032a87a4 | 38 | 102324 | 1480309 | 11269 | 13 | 1593940 | 1 | code-quality-reviewer |
 
 ## Verificacion ligera
 
 - 2026-11-29T08:22:46Z: ronda 1; commit revisado 1a65fcc427f7df776d7028248866ff862bd2aef8; commit verificado bcdc4becc97e641a5d0c45c7edec217e7b27d511; ficheros: crates/tc2/src/i18n/catalogo/plataforma.rs; corregidos: MEN-1; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 90 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 105 min
+- Paso de la hora: 105 min reales frente a 90 estimados
+- Cierre (finish): 959 s, de 2026-11-29T08:22:52Z a 2026-11-29T08:38:51Z

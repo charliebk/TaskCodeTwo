@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-039 (en diseño), TASK-169 (en diseño)
+- **En marcha:** TASK-039 (en diseño)
 - **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -90,7 +90,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-024 | F2-8 i18n de mensajes | — | TASK-016 | ✅ terminada |
 | — | TASK-025 | F2-10 Build de ejecutables por sistema en la CI, firmados | — | TASK-014, TASK-016 | ✅ terminada |
 | — | TASK-026 | F2-11 Instaladores de una linea | — | TASK-025 | ✅ terminada |
-| — | TASK-027 | F2-12 taskctl actualizar --cli y aviso de version nueva | — | TASK-025 | ✅ terminada |
+| — | TASK-027 | F2-12 tc2 actualizar --cli y aviso de version nueva | — | TASK-025 | ✅ terminada |
 | — | TASK-076 | F2-4b Nombres unicos de tarea y rama | — | TASK-019 | ✅ terminada |
 | — | TASK-077 | F2-13 Identidad de la persona desde la plataforma | — | TASK-007, TASK-021, TASK-022 | ✅ terminada |
 | — | TASK-078 | F2-14 tc2 desinstalar: quitar TaskCodeTwo de forma limpia | — | TASK-018, TASK-025, TASK-027, TASK-116 | ✅ terminada |
@@ -223,7 +223,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-42 de 52 terminadas.
+43 de 52 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -278,4 +278,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-166 | Regla 4D: Tests que no prueban | — | — | ✅ terminada |
 | — | TASK-167 | Regla 4D: Scripts, workflows y xtask | — | — | ✅ terminada |
 | — | TASK-168 | Regla 4D: Menores de codigo | — | — | ✅ terminada |
-| 48 | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | ▶ en diseño |
+| — | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | ✅ terminada |

@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-29. No editar a mano.
 
-## Planificadas (00-planificadas) — 47
+## Planificadas (00-planificadas) — 46
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -52,7 +52,6 @@ TASK-133  F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona 
 TASK-134  F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135  F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb                (sin asignar)
-TASK-169  Regla 4D: Menores de documentacion, tests y fixtures                                             (sin asignar)
 TASK-170  F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
 ```
 
@@ -64,7 +63,7 @@ ID        Titulo                                Asignado
 TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 110
+## Terminadas (04-terminadas) — 111
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -95,7 +94,7 @@ TASK-023   F2-7 Configuracion minima con esquema validado y valores por defecto 
 TASK-024   F2-8 i18n de mensajes                                                                                                      charlie.bk@gmail.com
 TASK-025   F2-10 Build de ejecutables por sistema en la CI, firmados                                                                  charlie.bk@gmail.com
 TASK-026   F2-11 Instaladores de una linea                                                                                            charlie.bk@gmail.com
-TASK-027   F2-12 taskctl actualizar --cli y aviso de version nueva                                                                    charlie.bk@gmail.com
+TASK-027   F2-12 tc2 actualizar --cli y aviso de version nueva                                                                        charlie.bk@gmail.com
 TASK-028   F3-1 tc2 init                                                                                                              charlie.bk@gmail.com
 TASK-029   F3-2 tc2 new e import en bloque con dependencias e hito                                                                    charlie.bk@gmail.com
 TASK-030   F3-3 tc2 next: lo listo para empezar por dependencias y prioridad                                                          charlie.bk@gmail.com
@@ -179,4 +178,5 @@ TASK-165   Regla 4D: init, desinstalar y doctor                                 
 TASK-166   Regla 4D: Tests que no prueban                                                                                             charlie.bk@gmail.com
 TASK-167   Regla 4D: Scripts, workflows y xtask                                                                                       charlie.bk@gmail.com
 TASK-168   Regla 4D: Menores de codigo                                                                                                charlie.bk@gmail.com
+TASK-169   Regla 4D: Menores de documentacion, tests y fixtures                                                                       charlie.bk@gmail.com
 ```
