@@ -26,6 +26,7 @@ use crate::i18n::Mensaje;
 use crate::i18n::catalogo::toma as txt;
 use crate::plataforma::Personas;
 use crate::situacion::{self, Ficha};
+use crate::tablero::sanear;
 use crate::tarea::{Asignado, Documento, EN_CURSO, EN_REVISION};
 
 /// Estados que cuentan para el solape (D2a de TASK-082): las tareas que
@@ -401,10 +402,6 @@ const MAX_RUTA: usize = 120;
 
 /// Elementos como mucho de una lista en el aviso; el resto, `+N`.
 const MAX_EN_AVISO: usize = 5;
-
-fn sanear(t: &str, max: usize) -> String {
-    crate::tablero::sanear(t, max)
-}
 
 /// Las rutas de un aviso: saneadas, separadas por comas y, pasadas
 /// [`MAX_EN_AVISO`], `+N`.

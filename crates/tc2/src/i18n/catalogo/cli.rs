@@ -26,8 +26,8 @@ crate::i18n::textos! {
         en: "cannot read the current folder: {error}",
     }
     USO_GUARDAR {
-        es: "uso: guardar \"<mensaje>\" <rutas...>",
-        en: "usage: guardar \"<message>\" <paths...>",
+        es: "uso: guardar \"<mensaje>\" <rutas...> [--json]",
+        en: "usage: guardar \"<message>\" <paths...> [--json]",
     }
     USO_ACTUALIZAR_RAMA {
         es: "uso: actualizar-rama [--json]",

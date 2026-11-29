@@ -1089,13 +1089,7 @@ mod tests {
             ]
         );
         assert_eq!(l.ilegibles, []);
-        assert_eq!(
-            l.avisos
-                .iter()
-                .map(|i| format!("{} {}", i.id, i.motivo))
-                .collect::<Vec<_>>(),
-            ["otro-nombre nombre-distinto"]
-        );
+        assert_eq!(incidencias(&l.avisos), ["otro-nombre nombre-distinto"]);
         assert_eq!(
             l.inventario.plugins(),
             [Plugin {
@@ -1126,13 +1120,7 @@ mod tests {
         let claude = m.0.join("claude");
         m.escribir("claude/plugins/installed_plugins.json", "{ no es json");
         let l = leer(Some(&claude), &m.0);
-        assert_eq!(
-            l.ilegibles
-                .iter()
-                .map(|i| format!("{} {}", i.id, i.motivo))
-                .collect::<Vec<_>>(),
-            ["plugins json-invalido"]
-        );
+        assert_eq!(incidencias(&l.ilegibles), ["plugins json-invalido"]);
         let instalados = serde_json::json!({"version": 2, "plugins": {
             "taskcodetwo@mk": [{"scope": "user", "installPath": m.0.join("no-existe")}],
             "sin@mk": [{"scope": "user"}]
@@ -1143,10 +1131,7 @@ mod tests {
         );
         let l = leer(Some(&claude), &m.0);
         assert_eq!(
-            l.ilegibles
-                .iter()
-                .map(|i| format!("{} {}", i.id, i.motivo))
-                .collect::<Vec<_>>(),
+            incidencias(&l.ilegibles),
             [
                 "sin@mk sin-install-path",
                 "taskcodetwo@mk install-path-inexistente"
@@ -1253,10 +1238,7 @@ mod tests {
             ["bueno bueno@mk None", "data datos@synced Some(\"1.0.0\")"]
         );
         assert_eq!(
-            l.ilegibles
-                .iter()
-                .map(|i| format!("{} {}", i.id, i.motivo))
-                .collect::<Vec<_>>(),
+            incidencias(&l.ilegibles),
             [
                 "falta@synced sin-carpeta",
                 "synced/cuenta-rota json-invalido"

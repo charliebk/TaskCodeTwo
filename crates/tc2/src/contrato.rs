@@ -487,8 +487,14 @@ mod tests {
             assert_eq!(es.codigo, en.codigo);
             assert_eq!(es.codigo, 2);
             // stderr cambia con el idioma y no con --json.
-            assert_eq!(es.stderr, "uso: guardar \"<mensaje>\" <rutas...>\n");
-            assert_eq!(en.stderr, "usage: guardar \"<message>\" <paths...>\n");
+            assert_eq!(
+                es.stderr,
+                "uso: guardar \"<mensaje>\" <rutas...> [--json]\n"
+            );
+            assert_eq!(
+                en.stderr,
+                "usage: guardar \"<message>\" <paths...> [--json]\n"
+            );
             if json {
                 assert!(es.stdout.contains("\"diagnostico\":\"uso: guardar"));
                 assert!(en.stdout.contains("\"diagnostico\":\"usage: guardar"));

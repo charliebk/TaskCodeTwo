@@ -8,15 +8,16 @@
 //! no llama a la red ni a un modelo: el modelo no decide, lo que devuelve es
 //! un dato que se valida.
 //!
-//! Contrato (`crates/tc2/esquemas/hallazgos.schema.json`, version 2): la
-//! respuesta trae exactamente un bloque `json` cercado con acentos graves con
-//! una lista de hallazgos (`$defs/respuesta` del esquema); cada hallazgo
-//! apunta a una linea del lado nuevo del diff, lleva su clase de la lista
-//! cerrada de F1-15 ([`Clase`], F6-5) y trae evidencia de su tipo
+//! Contrato (`crates/tc2/esquemas/hallazgos.schema.json`, version
+//! [`VERSION`]): la respuesta trae exactamente un bloque `json` cercado con
+//! acentos graves con una lista de hallazgos (`$defs/respuesta` del esquema);
+//! cada hallazgo apunta a una linea del lado nuevo del diff, lleva su clase de
+//! la lista cerrada de F1-15 ([`Clase`], F6-5) y trae evidencia de su tipo
 //! (`reproduccion`, `mutante` o `borde`), tambien los MENOR. La evidencia se
-//! declara y se ancla al diff, pero no se ejecuta: eso es de F6-6 (adenda
-//! F6-4 de F1-8). [`instrucciones`] es el texto que va al prompt, hecho con
-//! las mismas constantes que el validador para que no se separen.
+//! declara y se ancla al diff, pero no se ejecuta: no la ejecuta nadie (F1-8
+//! decision 3, revisada el 2026-11-22). [`instrucciones`] es el texto que va
+//! al prompt, hecho con las mismas constantes que el validador para que no se
+//! separen.
 //!
 //! F6-5: [`veredicto`] junta los [`Validados`] de todas las revisoras y saca
 //! la conclusion del check `revision-ia` (`failure` si queda abierto un

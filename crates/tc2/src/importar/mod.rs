@@ -120,7 +120,7 @@ impl Operacion for Importar {
         let rutas = estado.rutas();
         // Una sola lectura de los `tarea.md` y un solo historico para todo
         // el lote (F3-13).
-        let leidas = alta::leidas(estado, &rutas)?;
+        let leidas = crate::estado::tareas(estado, &rutas)?;
         let historico = crate::estimacion::historico(&leidas, &self.commits);
         let tareas = alta::de_formato2(&leidas);
         let prefijo = format!("{}/", self.lote);

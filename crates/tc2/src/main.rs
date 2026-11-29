@@ -6,6 +6,7 @@
 use std::io::Write;
 use std::process::ExitCode;
 
+use tc2::contrato::Resultado;
 use tc2::i18n::catalogo::cli as txt;
 use tc2::i18n::{Idioma, Mensaje};
 
@@ -31,7 +32,7 @@ fn main() -> ExitCode {
             Err(_) => {
                 let m = Mensaje::nuevo(&txt::ARGUMENTO_NO_UTF8);
                 let _ = writeln!(std::io::stderr(), "{}", m.texto(idioma));
-                return ExitCode::from(2);
+                return ExitCode::from(Resultado::Uso.codigo());
             }
         }
     }
@@ -72,7 +73,7 @@ fn main() -> ExitCode {
     if let Err(e) = escrito {
         let m = Mensaje::nuevo(&txt::NO_SE_PUDO_ESCRIBIR).con("error", e.to_string());
         let _ = writeln!(std::io::stderr(), "{}", m.texto(idioma));
-        return ExitCode::from(1);
+        return ExitCode::from(Resultado::Error.codigo());
     }
     // Un fallo al escribir en stderr no tiene a donde avisarse.
     let _ = std::io::stderr().write_all(salida.stderr.as_bytes());

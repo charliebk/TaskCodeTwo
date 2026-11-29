@@ -31,13 +31,12 @@
   },
   "$defs": {
     "respuesta": {
-      "description": "contenido del unico bloque json de la respuesta de la revisora: la lista de hallazgos (vacia si no hay ninguno) o, en una ronda incremental (F6-6), un objeto con los hallazgos nuevos y los cierres de abiertos",
+      "description": "contenido del unico bloque json de la respuesta de la revisora: la lista de hallazgos (vacia si no hay ninguno) o, en una ronda incremental (F6-6), un objeto con los hallazgos nuevos y los cierres de abiertos (las dos claves son opcionales: sin hallazgos es una lista vacia, MEN-4 de TASK-052)",
       "oneOf": [
         { "$ref": "#/$defs/lista-hallazgos" },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["hallazgos"],
           "properties": {
             "hallazgos": { "$ref": "#/$defs/lista-hallazgos" },
             "cierres": {

@@ -118,75 +118,43 @@ where
     let args: Vec<String> = args.into_iter().map(|a| a.as_ref().to_owned()).collect();
     match args.as_slice() {
         // F3-12: la status line, lo primero y sin identidad, catalogo ni git.
-        [a, b] if a == progreso::ESTADO && b == "--stdin" => progreso::estado_del_proceso(),
-        [a] if a == "--version" || a == "-V" => Salida {
-            codigo: 0,
-            stdout: format!(
-                "tc2 {VERSION}
-"
-            ),
-            stderr: String::new(),
-        },
-        [orden, resto @ ..] if orden == "guardar" || orden == "actualizar-rama" => {
-            let (json, resto) = match resto {
-                [j, r @ ..] if j == "--json" => (true, r),
-                r => (false, r),
+        [a, b] if a == progreso::ESTADO && b == "--stdin" => return progreso::estado_del_proceso(),
+        [a] if a == "--version" || a == "-V" => {
+            return Salida {
+                codigo: 0,
+                stdout: format!("tc2 {VERSION}\n"),
+                stderr: String::new(),
             };
-            orden_git(orden, resto).salida_en(json, idioma)
         }
-        [orden, resto @ ..] if orden == alta::NOMBRE => {
-            let (json, resto) = match resto {
-                [j, r @ ..] if j == "--json" => (true, r),
-                r => (false, r),
-            };
+        _ => {}
+    }
+    let Some((orden, resto)) = args.split_first() else {
+        return uso_de_tc2(Mensaje::nuevo(&txt::FALTA_LA_ORDEN), idioma);
+    };
+    // `--json` en cualquier posicion tras la orden, en todas (4D-103).
+    let (json, resto) = con_json(resto);
+    match orden.as_str() {
+        "guardar" | "actualizar-rama" => orden_git(orden, &resto).salida_en(json, idioma),
+        alta::NOMBRE => {
             let mut parecidas = Vec::new();
-            let s = orden_new(resto, &mut parecidas).salida_en(json, idioma);
+            let s = orden_new(&resto, &mut parecidas).salida_en(json, idioma);
             con_aviso(s, &parecidas, idioma)
         }
-        [orden, resto @ ..] if orden == importar::NOMBRE => {
-            let (json, resto) = con_json(resto);
+        importar::NOMBRE => {
             let mut parecidas = Vec::new();
             let s = importar::orden(&resto, &catalogo, &mut parecidas).salida_en(json, idioma);
             con_aviso(s, &parecidas, idioma)
         }
-        [orden, resto @ ..] if orden == siguiente::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            siguiente::orden(&resto, json, idioma)
-        }
-        [orden, resto @ ..] if orden == roadmap::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            roadmap::orden(&resto, json, idioma, &catalogo)
-        }
-        [orden, resto @ ..] if orden == tablero::STATUS || orden == tablero::BOARD => {
-            let (json, resto) = con_json(resto);
-            orden_tablero(orden, &resto, json, idioma)
-        }
-        [orden, resto @ ..] if orden == version::VERSION => {
-            let (json, resto) = con_json(resto);
-            orden_version(json, &resto, idioma)
-        }
-        [orden, resto @ ..] if orden == version::COMPATIBLE => {
-            let (json, resto) = con_json(resto);
-            version::compatible(&resto).salida_en(json, idioma)
-        }
-        [orden, resto @ ..] if orden == actualizar_cli::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            actualizar_cli::orden(&resto).salida_en(json, idioma)
-        }
-        [orden, resto @ ..] if orden == desinstalar::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            desinstalar::orden(&resto, json, idioma)
-        }
-        [orden, resto @ ..] if orden == init::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            init::orden(&resto, json, idioma)
-        }
-        [orden, resto @ ..] if orden == doctor::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            orden_doctor(&resto, json, idioma)
-        }
-        [orden, resto @ ..] if orden == toma::NOMBRE => {
-            let (json, resto) = con_json(resto);
+        siguiente::NOMBRE => siguiente::orden(&resto, json, idioma),
+        roadmap::NOMBRE => roadmap::orden(&resto, json, idioma, &catalogo),
+        tablero::STATUS | tablero::BOARD => orden_tablero(orden, &resto, json, idioma),
+        version::VERSION => orden_version(json, &resto, idioma),
+        version::COMPATIBLE => version::compatible(&resto).salida_en(json, idioma),
+        actualizar_cli::NOMBRE => actualizar_cli::orden(&resto).salida_en(json, idioma),
+        desinstalar::NOMBRE => desinstalar::orden(&resto, json, idioma),
+        init::NOMBRE => init::orden(&resto, json, idioma),
+        doctor::NOMBRE => orden_doctor(&resto, json, idioma),
+        toma::NOMBRE => {
             let mut solape = None;
             let s = de_una_tarea(toma::NOMBRE, (json, idioma), |e| {
                 let (i, s) = toma::orden_con_solape(&resto, e);
@@ -195,69 +163,34 @@ where
             });
             con_aviso_de_solape(s, solape.as_ref(), idioma)
         }
-        [orden, resto @ ..] if orden == ciclo::DESCARTAR => {
-            let (json, resto) = con_json(resto);
-            de_una_tarea(ciclo::DESCARTAR, (json, idioma), |e| {
-                ciclo::orden_descartar(&resto, e)
-            })
-        }
-        [orden, resto @ ..] if orden == ciclo::PAUSA || orden == ciclo::REANUDAR => {
-            let (json, resto) = con_json(resto);
+        ciclo::DESCARTAR => de_una_tarea(ciclo::DESCARTAR, (json, idioma), |e| {
+            ciclo::orden_descartar(&resto, e)
+        }),
+        ciclo::PAUSA | ciclo::REANUDAR => {
             let reanudar = orden == ciclo::REANUDAR;
             de_una_tarea(orden, (json, idioma), |e| {
                 ciclo::orden_pausa(&resto, reanudar, e)
             })
         }
-        [orden, resto @ ..] if orden == ciclo::LIBERAR => {
-            let (json, resto) = con_json(resto);
-            de_una_tarea(ciclo::LIBERAR, (json, idioma), |e| {
-                ciclo::orden_liberar(&resto, e)
-            })
-        }
-        [orden, resto @ ..] if orden == ciclo::REASIGNAR => {
-            let (json, resto) = con_json(resto);
-            de_una_tarea(ciclo::REASIGNAR, (json, idioma), |e| {
-                ciclo::orden_reasignar(&resto, e)
-            })
-        }
-        [orden, resto @ ..] if orden == plan::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            de_una_tarea(plan::NOMBRE, (json, idioma), |e| plan::orden(&resto, e))
-        }
-        [orden, resto @ ..] if orden == plan::aprobar::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
-                plan::orden_approve(&resto, e)
-            })
-        }
-        [orden, resto @ ..] if orden == revision::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            de_una_tarea(revision::NOMBRE, (json, idioma), |e| {
-                orden_review(&resto, e)
-            })
-        }
-        [orden, resto @ ..] if orden == seleccion::orden::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            orden_revisoras(&resto).salida_en(json, idioma)
-        }
-        [orden, resto @ ..] if orden == seleccion::orden::SELECCION => {
-            let (json, resto) = con_json(resto);
-            orden_seleccion(&resto).salida_en(json, idioma)
-        }
-        [orden, resto @ ..] if orden == hallazgos::orden::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            hallazgos::orden::orden(&resto, json, idioma)
-        }
-        [orden, resto @ ..] if orden == estimacion::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            orden_estimar(&resto, json, idioma)
-        }
-        [orden, resto @ ..] if orden == verificacion::ejecutar::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            verificacion::ejecutar::orden(&resto, json, idioma)
-        }
-        [orden, resto @ ..] if orden == confianza::NOMBRE => {
-            let (json, resto) = con_json(resto);
+        ciclo::LIBERAR => de_una_tarea(ciclo::LIBERAR, (json, idioma), |e| {
+            ciclo::orden_liberar(&resto, e)
+        }),
+        ciclo::REASIGNAR => de_una_tarea(ciclo::REASIGNAR, (json, idioma), |e| {
+            ciclo::orden_reasignar(&resto, e)
+        }),
+        plan::NOMBRE => de_una_tarea(plan::NOMBRE, (json, idioma), |e| plan::orden(&resto, e)),
+        plan::aprobar::NOMBRE => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
+            plan::orden_approve(&resto, e)
+        }),
+        revision::NOMBRE => de_una_tarea(revision::NOMBRE, (json, idioma), |e| {
+            orden_review(&resto, e)
+        }),
+        seleccion::orden::NOMBRE => orden_revisoras(&resto).salida_en(json, idioma),
+        seleccion::orden::SELECCION => orden_seleccion(&resto).salida_en(json, idioma),
+        hallazgos::orden::NOMBRE => hallazgos::orden::orden(&resto, json, idioma),
+        estimacion::NOMBRE => orden_estimar(&resto, json, idioma),
+        verificacion::ejecutar::NOMBRE => verificacion::ejecutar::orden(&resto, json, idioma),
+        confianza::NOMBRE => {
             let i = confianza::orden(&resto);
             let mut s = i.salida_en(json, idioma);
             if s.codigo == 0
@@ -268,33 +201,21 @@ where
             }
             s
         }
-        [orden, resto @ ..] if orden == identidad::NOMBRE => {
-            let (json, resto) = con_json(resto);
-            orden_identidad(&resto).salida_en(json, idioma)
-        }
-        [] => Salida {
-            codigo: 2,
-            stdout: String::new(),
-            stderr: format!(
-                "{}
-",
-                Mensaje::nuevo(&txt::FALTA_LA_ORDEN)
-                    .con("uso", uso_global(idioma))
-                    .texto(idioma)
-            ),
-        },
-        [otro, ..] => Salida {
-            codigo: 2,
-            stdout: String::new(),
-            stderr: format!(
-                "{}
-",
-                Mensaje::nuevo(&txt::ORDEN_DESCONOCIDA)
-                    .con("orden", otro.as_str())
-                    .con("uso", uso_global(idioma))
-                    .texto(idioma)
-            ),
-        },
+        identidad::NOMBRE => orden_identidad(&resto).salida_en(json, idioma),
+        otro => uso_de_tc2(
+            Mensaje::nuevo(&txt::ORDEN_DESCONOCIDA).con("orden", otro),
+            idioma,
+        ),
+    }
+}
+
+/// Sin orden o con una que no existe: el mensaje con el uso global en stderr
+/// y el codigo de `uso` (2, `contrato.rs`).
+fn uso_de_tc2(m: Mensaje, idioma: Idioma) -> Salida {
+    Salida {
+        codigo: Resultado::Uso.codigo(),
+        stdout: String::new(),
+        stderr: format!("{}\n", m.con("uso", uso_global(idioma)).texto(idioma)),
     }
 }
 
@@ -340,7 +261,10 @@ fn con_aviso_de_solape(mut s: Salida, solape: Option<&solape::Solape>, idioma: I
     s
 }
 
-/// Quita `--json` de donde este y dice si estaba.
+/// Quita `--json` de donde este y dice si estaba. Contrato de todas las
+/// ordenes (ADR F1-4 decision 4, adenda de TASK-168): `--json` vale en
+/// cualquier posicion tras la orden y un valor literal `--json` (un titulo,
+/// un mensaje, una ruta) no se puede pasar; una ruta asi va como `./--json`.
 fn con_json(args: &[String]) -> (bool, Vec<String>) {
     let json = args.iter().any(|a| a == "--json");
     (
@@ -372,12 +296,9 @@ fn orden_version(json: bool, args: &[String], idioma: Idioma) -> Salida {
 
 /// Las dos operaciones Git publicas (ADR F1-4 D1a), en la carpeta actual.
 fn orden_git(orden: &str, args: &[String]) -> Informe {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(orden) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(orden, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     if orden == "guardar" {
@@ -401,12 +322,9 @@ fn orden_git(orden: &str, args: &[String]) -> Informe {
 /// tokens del proceso.
 fn orden_identidad(args: &[String]) -> Informe {
     use std::io::IsTerminal;
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(identidad::NOMBRE) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(identidad::NOMBRE, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     identidad::orden(
@@ -437,13 +355,9 @@ fn de_una_tarea(
     (json, idioma): (bool, Idioma),
     orden: impl FnOnce(&toma::Entorno<'_>) -> Informe,
 ) -> Salida {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(nombre) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(nombre, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()))
-                .salida_en(json, idioma);
-        }
+        Err(i) => return i.salida_en(json, idioma),
     };
     let g = git::Git::nuevo();
     let ahora = fecha::ahora();
@@ -592,12 +506,9 @@ pub(crate) fn dir_claude() -> Option<std::path::PathBuf> {
 /// `revisoras [--json] ...` (F6-3) en la carpeta actual: la entrada
 /// estandar para `--rutas -`.
 fn orden_revisoras(args: &[String]) -> Informe {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(seleccion::orden::NOMBRE) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(seleccion::orden::NOMBRE, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     let claude = dir_claude();
@@ -616,12 +527,9 @@ fn orden_revisoras(args: &[String]) -> Informe {
 
 /// `seleccion [--json] ...` (F4-6) en la carpeta actual.
 fn orden_seleccion(args: &[String]) -> Informe {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(seleccion::orden::SELECCION) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(seleccion::orden::SELECCION, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     let claude = dir_claude();
@@ -641,13 +549,9 @@ fn orden_seleccion(args: &[String]) -> Informe {
 /// actual. Sin `--json` y con exito, la linea para la persona va detras de
 /// la de contrato (como mucho 5 lineas, F1-4 decision 4).
 fn orden_estimar(args: &[String], json: bool, idioma: Idioma) -> Salida {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(estimacion::NOMBRE) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(estimacion::NOMBRE, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()))
-                .salida_en(json, idioma);
-        }
+        Err(i) => return i.salida_en(json, idioma),
     };
     let g = git::Git::nuevo();
     let e = estimacion::Entorno {
@@ -724,12 +628,9 @@ fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
         Ok(e) => e,
         Err(i) => return i,
     };
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(alta::NOMBRE) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(alta::NOMBRE, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     let ocupados = match alta::ocupados_de(&g, &dir, alta::NOMBRE) {
@@ -1194,9 +1095,61 @@ mod tests {
         assert!(s.stderr.contains("decision 6"), "{}", s.stderr);
     }
 
+    /// 4D-103 (3): sin orden o con una que no existe sigue siendo `uso`, con
+    /// su mensaje y el uso global en stderr.
     #[test]
-    fn sin_orden_falla() {
-        assert_eq!(ejecutar(Vec::<String>::new()).codigo, 2);
+    fn sin_orden_o_desconocida_es_uso_con_su_mensaje() {
+        let global = uso_global(Idioma::Es);
+        for (args, mensaje) in [
+            (vec![], "tc2: falta la orden. ".to_owned()),
+            (vec!["nada"], "tc2: orden desconocida «nada». ".to_owned()),
+            (
+                vec!["--json"],
+                "tc2: orden desconocida «--json». ".to_owned(),
+            ),
+        ] {
+            let s = ejecutar(&args);
+            assert_eq!(s.codigo, Resultado::Uso.codigo(), "{args:?}");
+            assert_eq!(s.stdout, "", "{args:?}");
+            assert_eq!(s.stderr, format!("{mensaje}{global}\n"), "{args:?}");
+        }
+    }
+
+    /// 4D-103 (1): `guardar`, `actualizar-rama` y `new` aceptan `--json` en
+    /// cualquier posicion, como las demas ordenes.
+    #[test]
+    fn json_detras_en_guardar_actualizar_rama_y_new() {
+        for (args, motivo) in [
+            (vec!["guardar", "mensaje", "--json"], "sin-rutas"),
+            (
+                vec!["actualizar-rama", "de-mas", "--json"],
+                "argumentos-de-mas",
+            ),
+            (vec!["new", "--json"], "sin-titulo"),
+            (vec!["new", "x", "y", "--json"], "argumentos-de-mas"),
+        ] {
+            let s = ejecutar(&args);
+            assert_eq!(s.codigo, Resultado::Uso.codigo(), "{args:?}");
+            let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap_or_default();
+            assert_eq!(v["comando"], args[0], "{args:?}: {}", s.stdout);
+            assert_eq!(v["claves"]["motivo"], motivo, "{args:?}: {}", s.stdout);
+        }
+    }
+
+    /// 4D-103 (2): `--json` se quita de cualquier posicion; lo que queda son
+    /// los argumentos de la orden (aqui, uno de mas en `version`).
+    #[test]
+    fn json_en_cualquier_posicion_se_quita_de_los_argumentos() {
+        for args in [["version", "x", "--json"], ["version", "--json", "x"]] {
+            let s = ejecutar(args);
+            assert_eq!(s.codigo, Resultado::Uso.codigo(), "{args:?}");
+            let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap_or_default();
+            assert_eq!(
+                v["claves"]["motivo"], "argumentos-de-mas",
+                "{args:?}: {}",
+                s.stdout
+            );
+        }
     }
 
     #[test]

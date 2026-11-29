@@ -438,7 +438,10 @@ para esta PoC: **no verificado** en la plataforma.
      bloquea). Es solo para la persona: el canal fiable es la clave
      `parecidas=` de la línea de stdout y del JSON. Con `--json`, stderr sigue
      siendo esa línea en texto plano, fuera del JSON.
-   - `--json` con la misma información, para CI.
+   - `--json` con la misma información, para CI. **Adenda (TASK-168,
+     4D-103)**: `--json` se acepta en cualquier posición tras la orden, en
+     todas, y un valor literal `--json` no se puede pasar (una ruta así va
+     como `./--json`).
 5. **Códigos de salida** (extienden los de F1-2; propuestos, los fija F2-3):
 
    | Código | Resultado | Qué hace quien lo recibe | Observado en la PoC |
