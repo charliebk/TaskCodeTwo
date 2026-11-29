@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [importar, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-120-seguimiento-de-f3-2-menores-aceptados-de
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ Cerrar los MENORES aceptados en TASK-029.
 |---|---|---|---|---|
 | 2026-11-29T18:18:34Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-29T20:19:09Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-29T20:19:11Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
