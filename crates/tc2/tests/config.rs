@@ -377,6 +377,38 @@ fn de_base_o_suelo_con_aviso_sin_base_da_el_suelo_y_el_aviso() {
     assert_eq!(avisos, ["previo", "config-de-base-no-leida"]);
 }
 
+/// A8-10 (4D-108, venia de `ciclo`): la politica comun de `plan` y de
+/// `liberar`: sin configuracion en la base, el suelo; con una que no vale, su
+/// rechazo a nombre de la orden que la pidio.
+#[test]
+fn de_base_o_suelo_a_nombre_de_la_orden() {
+    let fx = Fixture::nueva("config-suelo");
+    let (_bare, clon) = fx.remoto_y_clon();
+    assert_eq!(
+        config::de_base_o_suelo(&fx.git(), &clon, "plan").map_err(|i| i.linea()),
+        Ok(Config::suelo())
+    );
+    fx.subir_a_develop(
+        &clon,
+        &[(
+            config::RUTA,
+            "---
+formato: 9
+",
+        )],
+        "config",
+    );
+    fx.crudo(&clon, &["fetch", "-q", "origin"]);
+    let i = config::de_base_o_suelo(&fx.git(), &clon, "plan").unwrap_err();
+    assert_eq!(i.comando, "plan", "{}", i.linea());
+    assert_eq!(
+        i.resultado,
+        tc2::contrato::Resultado::Rechazada,
+        "{}",
+        i.linea()
+    );
+}
+
 #[test]
 fn sin_config_o_de_la_016_rechazada_con_el_contrato() {
     let fx = Fixture::nueva("config-contrato");

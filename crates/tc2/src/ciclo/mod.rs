@@ -481,48 +481,6 @@ mod tests {
         Ok(())
     }
 
-    /// A8-10: la politica comun de `plan` y de `liberar`: sin configuracion
-    /// en la base, el suelo; con una que no vale, su rechazo a nombre de la
-    /// orden que la pidio.
-    #[test]
-    fn config_de_la_base_o_suelo_a_nombre_de_la_orden() -> R<()> {
-        let Repo {
-            _borrar,
-            raiz,
-            clon,
-            git: g,
-        } = repo_con_remoto(
-            "ciclo-suelo",
-            &[(
-                "README.md",
-                "linea 1
-",
-            )],
-            &[],
-        )?;
-        assert_eq!(
-            crate::config::de_base_o_suelo(&g, &clon, "plan").map_err(|i| i.linea()),
-            Ok(crate::config::Config::suelo())
-        );
-        std::fs::create_dir_all(clon.join(".taskcode"))?;
-        std::fs::write(
-            clon.join(crate::config::RUTA),
-            "---
-formato: 9
-",
-        )?;
-        sh(&raiz, &clon, &["add", "."])?;
-        sh(&raiz, &clon, &["commit", "-q", "-m", "config"])?;
-        sh(&raiz, &clon, &["push", "-q", "origin", "develop"])?;
-        sh(&raiz, &clon, &["fetch", "-q", "origin"])?;
-        let i = crate::config::de_base_o_suelo(&g, &clon, "plan")
-            .err()
-            .ok_or("acepto formato 9")?;
-        assert_eq!(i.comando, "plan", "{}", i.linea());
-        assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
-        Ok(())
-    }
-
     /// M-4 de la ronda 1: sin configuracion, el umbral de por defecto; con
     /// una que no vale, el rechazo de la configuracion a nombre de la orden
     /// (no el de por defecto en silencio); con una valida, su valor.

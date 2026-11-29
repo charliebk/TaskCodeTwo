@@ -327,10 +327,7 @@ fn review_guarda_el_informe_de_la_revision_ia() {
     };
 
     // Check pendiente: ni se lee la revision ni se escribe nada.
-    *doble.puertas.borrow_mut() = Some(
-        Informe::nuevo("estado-puertas", Resultado::Esperando)
-            .con_lista("falta", vec!["revision-ia".to_owned()]),
-    );
+    *doble.puertas.borrow_mut() = Some(pendiente());
     let i = review(&g, &clon, &doble, &[]);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert!(
@@ -343,11 +340,7 @@ fn review_guarda_el_informe_de_la_revision_ia() {
     assert_eq!(en_estado("TASK-001/revision"), "");
 
     // Terminado en rojo: se lee con el agente y se guarda.
-    *doble.puertas.borrow_mut() = Some(
-        Informe::nuevo("estado-puertas", Resultado::Rechazada)
-            .con("motivo", "check-rojo")
-            .con_lista("checks", vec!["revision-ia".to_owned()]),
-    );
+    *doble.puertas.borrow_mut() = Some(rojo());
     let aceptado: tc2::hallazgos::AceptadoDe = serde_json::from_str(
         r#"{"revisora":"rev:a","hallazgo":{"id":"I1","severidad":"IMPORTANTE","clase":"contrato","fichero":"a.txt","linea":1,"descripcion":"falta | algo","evidencia":{"tipo":"borde","entrada":"x","esperado":"1","obtenido":"2"}}}"#,
     )
