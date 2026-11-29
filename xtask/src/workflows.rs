@@ -1643,6 +1643,46 @@ jobs:
           gh api repos/x/check-runs
 ";
 
+/// Aplica cada caso `(original, mutado, esperado)` sobre `base` (la primera
+/// aparicion de `original`) y exige que `errores` del texto mutado traiga uno
+/// que contenga `esperado`. El unico bucle de mutaciones del lint (4D-89):
+/// los validadores que devuelven `Result<(), String>` entran con
+/// `|t| f(t).err().into_iter().collect()`.
+fn mutaciones_dan_su_error(
+    base: &str,
+    casos: &[(&str, &str, &str)],
+    errores: impl Fn(&str) -> Vec<String>,
+) {
+    for (original, mutado, esperado) in casos {
+        assert!(base.contains(original), "el caso no casa: {original}");
+        let errores = errores(&base.replacen(original, mutado, 1));
+        assert!(
+            errores.iter().any(|e| e.contains(esperado)),
+            "«{esperado}» no salio; errores: {errores:?}"
+        );
+    }
+}
+
+/// Un validador sin errores no cumple ninguna mutacion.
+#[test]
+#[should_panic(expected = "no salio")]
+fn una_mutacion_sin_su_error_da_rojo() {
+    mutaciones_dan_su_error(
+        BUENO,
+        &[("permissions: {}", "permissions: {}", "x")],
+        |_| Vec::new(),
+    );
+}
+
+/// Un caso cuyo `original` no esta en la base es un caso roto.
+#[test]
+#[should_panic(expected = "el caso no casa")]
+fn un_caso_que_no_casa_da_rojo() {
+    mutaciones_dan_su_error(BUENO, &[("no esta en BUENO", "x", "x")], |_| {
+        vec!["x".to_owned()]
+    });
+}
+
 #[test]
 fn el_caso_positivo_pasa() {
     assert_eq!(lint_github(BUENO), Vec::<String>::new());
@@ -1713,15 +1753,7 @@ fn cada_mutacion_prohibida_da_su_error() {
             "accion no admitida: actions/github-script",
         ),
     ];
-    for (original, mutado, esperado) in casos {
-        assert!(BUENO.contains(original), "el caso no casa: {original}");
-        let texto = BUENO.replacen(original, mutado, 1);
-        let errores = lint_github(&texto);
-        assert!(
-            errores.iter().any(|e| e.contains(esperado)),
-            "«{esperado}» no salio; errores: {errores:?}"
-        );
-    }
+    mutaciones_dan_su_error(BUENO, &casos, lint_github);
     let llamador = "on:\n  push:\npermissions: {}\njobs:\n  v:\n    permissions:\n      contents: read\n    uses: o/r/.github/workflows/x.yml@0000000000000000000000000000000000000000\n    secrets: inherit\n";
     assert!(
         lint_github(llamador)
@@ -1830,14 +1862,7 @@ fn el_lint_ve_la_raiz_y_las_formas_alternativas() {
             "tojson(github en run",
         ),
     ];
-    for (original, mutado, esperado) in casos {
-        assert!(BUENO.contains(original), "el caso no casa: {original}");
-        let errores = lint_github(&BUENO.replacen(original, mutado, 1));
-        assert!(
-            errores.iter().any(|e| e.contains(esperado)),
-            "«{esperado}» no salio; errores: {errores:?}"
-        );
-    }
+    mutaciones_dan_su_error(BUENO, &casos, lint_github);
 }
 
 /// Un job que llama a otro workflow reutilizable lo fija por SHA.
@@ -2796,14 +2821,7 @@ fn cada_mutacion_del_revisor_da_su_error() {
             "inputs. en run",
         ),
     ];
-    for (original, mutado, esperado) in casos {
-        assert!(texto.contains(original), "el caso no casa: {original}");
-        let errores = lint_revision(&texto.replacen(original, mutado, 1));
-        assert!(
-            errores.iter().any(|e| e.contains(esperado)),
-            "«{esperado}» no salio; errores: {errores:?}"
-        );
-    }
+    mutaciones_dan_su_error(&texto, &casos, lint_revision);
     // Un checkout en el publicador: privilegio por el entorno.
     let con_checkout = texto.replacen(
         "    steps:\n      - name: Publicar",
@@ -2846,14 +2864,12 @@ fn cada_mutacion_del_revisor_da_su_error() {
             "publicar no lee el artefacto revision-ia-hallazgos",
         ),
     ];
-    for (original, mutado, esperado) in artefactos {
-        assert!(texto.contains(original), "el caso no casa: {original}");
-        let r = validar_sube_lo_que_lee_publicar(&texto.replacen(original, mutado, 1));
-        assert!(
-            r.as_ref().is_err_and(|e| e.contains(esperado)),
-            "«{esperado}» no salio: {r:?}"
-        );
-    }
+    mutaciones_dan_su_error(&texto, &artefactos, |t| {
+        validar_sube_lo_que_lee_publicar(t)
+            .err()
+            .into_iter()
+            .collect()
+    });
     // F6-5: una mutacion por regla del veredicto da rojo.
     let veredicto: [(&str, &str, &str); 8] = [
         (
@@ -2901,14 +2917,12 @@ fn cada_mutacion_del_revisor_da_su_error() {
             "success como literal",
         ),
     ];
-    for (original, mutado, esperado) in veredicto {
-        assert!(texto.contains(original), "el caso no casa: {original}");
-        let r = publicar_transporta_el_veredicto(&texto.replacen(original, mutado, 1));
-        assert!(
-            r.as_ref().is_err_and(|e| e.contains(esperado)),
-            "«{esperado}» no salio: {r:?}"
-        );
-    }
+    mutaciones_dan_su_error(&texto, &veredicto, |t| {
+        publicar_transporta_el_veredicto(t)
+            .err()
+            .into_iter()
+            .collect()
+    });
     // F6-6: una mutacion por regla de las rondas da rojo.
     let rondas: [(&str, &str, &str); 9] = [
         (
@@ -2957,14 +2971,9 @@ fn cada_mutacion_del_revisor_da_su_error() {
             "validar sin --abiertos",
         ),
     ];
-    for (original, mutado, esperado) in rondas {
-        assert!(texto.contains(original), "el caso no casa: {original}");
-        let r = rondas_en_el_workflow(&texto.replacen(original, mutado, 1));
-        assert!(
-            r.as_ref().is_err_and(|e| e.contains(esperado)),
-            "«{esperado}» no salio: {r:?}"
-        );
-    }
+    mutaciones_dan_su_error(&texto, &rondas, |t| {
+        rondas_en_el_workflow(t).err().into_iter().collect()
+    });
     // F6-7: una mutacion por regla de los datos inertes da rojo.
     let inertes: [(&str, &str, &str); 7] = [
         (
@@ -3003,14 +3012,9 @@ fn cada_mutacion_del_revisor_da_su_error() {
             "job consultar: run envia a stdout datos del PR o del modelo",
         ),
     ];
-    for (original, mutado, esperado) in inertes {
-        assert!(texto.contains(original), "el caso no casa: {original}");
-        let r = datos_inertes_en_el_workflow(&texto.replacen(original, mutado, 1));
-        assert!(
-            r.as_ref().is_err_and(|e| e.contains(esperado)),
-            "«{esperado}» no salio: {r:?}"
-        );
-    }
+    mutaciones_dan_su_error(&texto, &inertes, |t| {
+        datos_inertes_en_el_workflow(t).err().into_iter().collect()
+    });
 }
 
 /// F6-7, menores de la ronda 1: el lint de datos a stdout ve las variantes
