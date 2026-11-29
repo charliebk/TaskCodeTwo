@@ -133,14 +133,24 @@ detectar_alias() {
   esac
 }
 
+# sha256_de <fichero>: su sha256 en 64 hex minusculas. Si la herramienta
+# falla o no da 64 hex, falla: nunca se compara una suma vacia o rota.
 sha256_de() {
   if hay sha256sum; then
-    sha256sum "$1" | cut -d ' ' -f 1
+    suma=$(sha256sum "$1") || fallo "sha256sum no pudo leer $1" "repite; si sigue, comprueba el disco"
   elif hay shasum; then
-    shasum -a 256 "$1" | cut -d ' ' -f 1
+    suma=$(shasum -a 256 "$1") || fallo "shasum no pudo leer $1" "repite; si sigue, comprueba el disco"
   else
     fallo "no hay sha256sum ni shasum" "instala coreutils y repite"
   fi
+  # GNU antepone una \ a la linea si la ruta lleva \ (Windows, sh de Git).
+  suma=${suma#\\}
+  suma=${suma%% *}
+  case "$suma" in
+    *[!0-9a-f]* | '') fallo "la suma de $1 no es un sha256: '$suma'" "repite; si sigue, comprueba sha256sum o shasum" ;;
+  esac
+  [ "${#suma}" -eq 64 ] || fallo "la suma de $1 no tiene 64 hex: '$suma'" "repite; si sigue, comprueba sha256sum o shasum"
+  printf '%s\n' "$suma"
 }
 
 # escribir_bloque <perfil> <dir>: idempotente, entre marcas. Si el perfil ya
