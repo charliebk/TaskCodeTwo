@@ -99,6 +99,7 @@ pasa a `t` (misma conversion en todo el plan de init).
 
 ## Autorrevision
 
+- 4D — 2da1200: helper buscado (ejecutar_con_limite, seguro, Accion::aviso, orden_borrar, config::leer reutilizados; solo nuevo el enum privado Veredicto), usos buscados (plan_dato::t, fn t de inventario, init/aplicar.rs), criterios citados (C1-C6), 10 tests mutados (M1-M8, M6a/M6b) en rojo.
 - **4D.** Duplicacion: el `fn t` de `inventario.rs` desaparece; la
   conversion vive solo en `Sistema::ruta`. Desviacion: `init/aplicar.rs`
   dejaba de ser la unica ruta->texto con `display()` en mensajes de plan;
