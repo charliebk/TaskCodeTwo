@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-165-regla-4d-init-desinstalar-y-doctor
 asignado_a: charlie.bk@gmail.com
@@ -17,9 +17,9 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1914779
 tokens_implementacion: 10518764
-tokens_revision: null
+tokens_revision: 5190976
 creado: 2026-11-26
-actualizado: 2026-11-28
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -143,6 +143,7 @@ pasados, 0 fallidos, 13 ignorados** (51 suites), una sola pasada.
 | 2026-11-28T22:46:43Z | approve | automatico | persona | 0.19.0 |
 | 2026-11-28T22:46:53Z | start | automatico | persona | 0.19.0 |
 | 2026-11-28T23:34:42Z | review | automatico | persona | 0.19.0 |
+| 2026-11-29T00:29:12Z | finish | automatico | persona | 0.19.0 |
 
 ## Coste
 
@@ -151,3 +152,11 @@ pasados, 0 fallidos, 13 ignorados** (51 suites), una sola pasada.
 | 2026-11-28T22:46:41Z | diseno | agente:acb599d61eba164d2 | 54 | 101986 | 1785214 | 27525 | 45 | 1914779 | - | - |
 | 2026-11-28T23:34:42Z | implementacion | agente:a6810cf62109c89e0 | 146 | 162912 | 9020691 | 39580 | 9 | 9223329 | - | - |
 | 2026-11-28T23:34:42Z | implementacion | sesion:1dfb9d75-4b39-4e7e-8f18-412fcaaa0e30 | 18 | 11042 | 1280487 | 3888 | 1 | 1295435 | - | - |
+| 2026-11-29T00:07:29Z | revision | agente:adb50ea1e5fdf3331 | 88 | 117719 | 5054887 | 18282 | 2 | 5190976 | 1 | rust-wasm-reviewer |
+
+## Duracion
+
+- Estimada: 120 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 102 min
+- Paso de la hora: 102 min reales frente a 120 estimados
+- Cierre (finish): 1296 s, de 2026-11-29T00:07:36Z a 2026-11-29T00:29:12Z
