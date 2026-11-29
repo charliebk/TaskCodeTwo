@@ -973,6 +973,14 @@ impl GitHub {
     }
 }
 
+/// El doble HTTP de los tests de integracion, el mismo fichero. Fuera de
+/// `mod tests`: alli la ruta pasaria por `src/plataforma/github/tests/`, que
+/// no existe, y en Linux y macOS `cargo fmt` no la resuelve (TASK-114).
+#[cfg(test)]
+#[path = "../../tests/comun/http_mock.rs"]
+#[allow(dead_code, clippy::expect_used, clippy::panic, clippy::unwrap_used)]
+mod http_mock;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -990,10 +998,7 @@ mod tests {
         }
     }
 
-    /// El doble HTTP de los tests de integracion, el mismo fichero.
-    #[path = "../../../../tests/comun/http_mock.rs"]
-    #[allow(dead_code, clippy::expect_used, clippy::panic, clippy::unwrap_used)]
-    mod http_mock;
+    use super::http_mock;
 
     const SHA: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
