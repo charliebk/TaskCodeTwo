@@ -372,12 +372,9 @@ fn orden_version(json: bool, args: &[String], idioma: Idioma) -> Salida {
 
 /// Las dos operaciones Git publicas (ADR F1-4 D1a), en la carpeta actual.
 fn orden_git(orden: &str, args: &[String]) -> Informe {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(orden) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(orden, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     if orden == "guardar" {
@@ -401,12 +398,9 @@ fn orden_git(orden: &str, args: &[String]) -> Informe {
 /// tokens del proceso.
 fn orden_identidad(args: &[String]) -> Informe {
     use std::io::IsTerminal;
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(identidad::NOMBRE) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(identidad::NOMBRE, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     identidad::orden(
@@ -437,13 +431,9 @@ fn de_una_tarea(
     (json, idioma): (bool, Idioma),
     orden: impl FnOnce(&toma::Entorno<'_>) -> Informe,
 ) -> Salida {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(nombre) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(nombre, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()))
-                .salida_en(json, idioma);
-        }
+        Err(i) => return i.salida_en(json, idioma),
     };
     let g = git::Git::nuevo();
     let ahora = fecha::ahora();
@@ -592,12 +582,9 @@ pub(crate) fn dir_claude() -> Option<std::path::PathBuf> {
 /// `revisoras [--json] ...` (F6-3) en la carpeta actual: la entrada
 /// estandar para `--rutas -`.
 fn orden_revisoras(args: &[String]) -> Informe {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(seleccion::orden::NOMBRE) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(seleccion::orden::NOMBRE, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     let claude = dir_claude();
@@ -616,12 +603,9 @@ fn orden_revisoras(args: &[String]) -> Informe {
 
 /// `seleccion [--json] ...` (F4-6) en la carpeta actual.
 fn orden_seleccion(args: &[String]) -> Informe {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(seleccion::orden::SELECCION) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(seleccion::orden::SELECCION, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     let claude = dir_claude();
@@ -641,13 +625,9 @@ fn orden_seleccion(args: &[String]) -> Informe {
 /// actual. Sin `--json` y con exito, la linea para la persona va detras de
 /// la de contrato (como mucho 5 lineas, F1-4 decision 4).
 fn orden_estimar(args: &[String], json: bool, idioma: Idioma) -> Salida {
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(estimacion::NOMBRE) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(estimacion::NOMBRE, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()))
-                .salida_en(json, idioma);
-        }
+        Err(i) => return i.salida_en(json, idioma),
     };
     let g = git::Git::nuevo();
     let e = estimacion::Entorno {
@@ -724,12 +704,9 @@ fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
         Ok(e) => e,
         Err(i) => return i,
     };
-    let dir = match std::env::current_dir() {
+    let dir = match tablero::carpeta_actual(alta::NOMBRE) {
         Ok(d) => d,
-        Err(e) => {
-            return Informe::nuevo(alta::NOMBRE, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_ACTUAL).con("error", e.to_string()));
-        }
+        Err(i) => return i,
     };
     let g = git::Git::nuevo();
     let ocupados = match alta::ocupados_de(&g, &dir, alta::NOMBRE) {
