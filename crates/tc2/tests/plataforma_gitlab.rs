@@ -1103,3 +1103,48 @@ fn aplicar_puertas_gitlab_corte_tras_proteger_converge() {
     assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
     assert!(escrituras(&m).is_empty(), "{:?}", escrituras(&m));
 }
+
+/// 4D-94 (A10-04): en `tests/fixtures/plataforma/{github,gitlab}` solo hay
+/// casos que se leen con [`fixture`] (los `observado*.json` del E2E son
+/// evidencia de TASK-021 y TASK-022, no fixtures), y la ruta que cita su
+/// `"origen"` existe.
+#[test]
+fn los_fixtures_de_plataforma_son_casos_y_su_origen_existe() {
+    let manifiesto = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let raiz = manifiesto.join("../..");
+    for plataforma in ["github", "gitlab"] {
+        let dir = manifiesto
+            .join("tests/fixtures/plataforma")
+            .join(plataforma);
+        let mut casos = 0;
+        for entrada in std::fs::read_dir(&dir).unwrap() {
+            let ruta = entrada.unwrap().path();
+            let caso = ruta.file_stem().unwrap().to_str().unwrap().to_owned();
+            assert_eq!(
+                ruta.extension().and_then(|e| e.to_str()),
+                Some("json"),
+                "{}",
+                ruta.display()
+            );
+            let f = fixture(plataforma, &caso);
+            assert_eq!(
+                f["caso"].as_str(),
+                Some(caso.as_str()),
+                "{plataforma}/{caso}"
+            );
+            assert!(f["respuestas"].is_object(), "{plataforma}/{caso}");
+            let origen = f["origen"].as_str().unwrap();
+            let citado = origen
+                .split_once("(ver ")
+                .and_then(|(_, r)| r.split_once(')'))
+                .map(|(c, _)| c)
+                .unwrap_or_else(|| panic!("{plataforma}/{caso}: origen sin (ver ...)"));
+            assert!(
+                raiz.join(citado).is_file(),
+                "{plataforma}/{caso}: cita {citado}, que no existe"
+            );
+            casos += 1;
+        }
+        assert_eq!(casos, 6, "{plataforma}");
+    }
+}

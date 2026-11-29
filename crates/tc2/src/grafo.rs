@@ -599,39 +599,36 @@ mod tests {
         assert_eq!(Nodo::de(&d2).estado(), Some("en-curso"));
     }
 
-    /// Instantanea de ToolsaWeb (SHA en la cabecera de cada fichero; D1):
-    /// `tareas.tsv` y `hitos.txt` salen de `cargar` y `titulos_de_hitos` de
-    /// `scripts/grafo-tareas.py`, y `esperado.txt` son las lineas «En
-    /// marcha» y «Listas para empezar» del `ROADMAP.md` de ese commit, en el
-    /// que `grafo-tareas.py --comprobar` sale 0.
-    const TW_TAREAS: &str = include_str!("../tests/fixtures/toolsaweb-1fc94425/tareas.tsv");
-    const TW_HITOS: &str = include_str!("../tests/fixtures/toolsaweb-1fc94425/hitos.txt");
-    const TW_ESPERADO: &str = include_str!("../tests/fixtures/toolsaweb-1fc94425/esperado.txt");
+    /// Instantanea de ToolsaWeb (D1): el lector de `tareas.tsv` de los tests
+    /// de integracion, el mismo fichero (4D-91). En ese commit
+    /// `grafo-tareas.py --comprobar` sale 0.
+    #[path = "../../../tests/comun/toolsaweb.rs"]
+    #[allow(dead_code, clippy::panic)]
+    mod toolsaweb;
+    use toolsaweb::{TW_ESPERADO, TW_HITOS, TW_TAREAS};
 
-    /// `id\tsprint\testado\tdescartada(si|no)\tdependencias(,)`.
+    /// Los nodos de las filas de `tareas.tsv`.
     fn nodos_tsv(tsv: &str) -> Vec<Nodo> {
-        tsv.lines()
-            .map(|l| l.trim_end_matches('\r'))
-            .filter(|l| !l.is_empty() && !l.starts_with('#'))
-            .map(|l| {
-                let c: Vec<&str> = l.split('\t').collect();
-                let campo = |i: usize| c.get(i).copied().unwrap_or_default();
-                Nodo {
-                    id: campo(0).to_owned(),
-                    sprint: campo(1).parse().unwrap_or(u32::MAX),
-                    fase: if campo(3) == "si" {
-                        Fase::Descartada
-                    } else {
-                        Fase::Viva(campo(2).to_owned())
-                    },
-                    dependencias: campo(4)
-                        .split(',')
-                        .filter(|d| !d.is_empty())
-                        .map(str::to_owned)
-                        .collect(),
-                }
+        toolsaweb::leer(tsv)
+            .into_iter()
+            .map(|f| Nodo {
+                id: f.id,
+                sprint: f.sprint,
+                fase: if f.descartada {
+                    Fase::Descartada
+                } else {
+                    Fase::Viva(f.estado)
+                },
+                dependencias: f.dependencias,
             })
             .collect()
+    }
+
+    /// Un sprint que no es un numero es un fixture roto, no un nodo al final.
+    #[test]
+    #[should_panic(expected = "sprint no numerico")]
+    fn tsv_con_sprint_no_numerico_es_fixture_roto() {
+        nodos_tsv("TASK-001\tx\ten-curso\tno\t\n");
     }
 
     /// IDs de la linea `- **<titulo>:** TASK-1 (x), TASK-2` del ROADMAP.

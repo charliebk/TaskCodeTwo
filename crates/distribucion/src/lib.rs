@@ -169,11 +169,16 @@ pub fn version_valida(v: &str) -> bool {
         && partes
             .iter()
             .all(|p| !p.is_empty() && p.len() <= 9 && p.bytes().all(|b| b.is_ascii_digit()))
-        && sufijo.is_none_or(|s| {
-            !s.is_empty()
-                && s.bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
-        })
+        && sufijo.is_none_or(sufijo_valido)
+}
+
+/// El sufijo de una version o de un tag de prerelease: no vacio, con
+/// alfanumericos, `.` y `-`. La unica regla para [`version_valida`] y
+/// [`clase_de_tag`] (4D-92).
+fn sufijo_valido(s: &str) -> bool {
+    !s.is_empty()
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
 }
 
 /// Lee un `SHA256SUMS` con el formato de [`sumas`] (tambien el modo binario
@@ -270,25 +275,17 @@ pub enum Clase {
 /// (prerelease), con `<version>` la del workspace: asi el `tc2 --version` del
 /// binario publicado coincide con el tag.
 pub fn clase_de_tag(tag: &str, version: &str) -> Result<Clase, String> {
+    let error = || format!("el tag «{tag}» no es v{version} ni v{version}-<sufijo>");
     let resto = tag
         .strip_prefix('v')
         .and_then(|r| r.strip_prefix(version))
-        .ok_or_else(|| format!("el tag «{tag}» no es v{version} ni v{version}-<sufijo>"))?;
+        .ok_or_else(error)?;
     if resto.is_empty() {
         return Ok(Clase::Estable);
     }
     match resto.strip_prefix('-') {
-        Some(sufijo)
-            if !sufijo.is_empty()
-                && sufijo
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-') =>
-        {
-            Ok(Clase::Prerelease)
-        }
-        _ => Err(format!(
-            "el tag «{tag}» no es v{version} ni v{version}-<sufijo>"
-        )),
+        Some(sufijo) if sufijo_valido(sufijo) => Ok(Clase::Prerelease),
+        _ => Err(error()),
     }
 }
 
@@ -523,6 +520,19 @@ mod tests {
             "v0.0.0-a/b",
         ] {
             assert!(clase_de_tag(malo, "0.0.0").is_err(), "{malo}");
+        }
+    }
+
+    #[test]
+    fn los_dos_caminos_de_error_del_tag_dan_el_mismo_mensaje() {
+        let esperado = "el tag «X» no es v0.0.0 ni v0.0.0-<sufijo>";
+        // Sin el prefijo `v<version>` y con un sufijo que no vale.
+        for (malo, prueba) in [("v0.0.1", "prefijo"), ("v0.0.0-a b", "sufijo")] {
+            assert_eq!(
+                clase_de_tag(malo, "0.0.0"),
+                Err(esperado.replace('X', malo)),
+                "{prueba}"
+            );
         }
     }
 }

@@ -689,7 +689,12 @@ y avisa.
     GitLab tiene un solo archivo de artefactos; la línea va en
     `.tc2/cache-verificacion-<perfil>.txt` dentro de
     `informe-verificacion-<perfil>`, sin la versión del workflow en la clave.
-    Sin pipeline real (D2): solo el lint de la plantilla.
+    Las órdenes sí entran (TASK-167, 4D-93): `órdenes = sha256` de
+    `comando`, `argumentos-<perfil>` y `huella-local` separados por saltos de
+    línea, sin `shell` (GitLab no tiene esa entrada) y sin JSON (no hay `jq`
+    en el runner); la clave queda `sha256(perfil|runner|huella-arbol||órdenes)`.
+    Sin pipeline real (D2): solo el lint de la plantilla y el test de xtask
+    que ejecuta esas líneas.
 
 ## Prueba E2E (2026-11-19, workflow y plantilla en `790b72d`)
 

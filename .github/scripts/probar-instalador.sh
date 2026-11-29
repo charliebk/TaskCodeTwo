@@ -2,27 +2,35 @@
 # Prueba de los instaladores de una linea (TASK-026, F2-11). POSIX sh: corre
 # en los runners (Windows con el sh de Git) y dentro de un contenedor alpine.
 #
-# Uso: probar-instalador.sh local|publico <url> <TC2_VERSION> <version-del-binario>
+# Uso: probar-instalador.sh local <url> <TC2_VERSION> <version-del-binario>
+#      probar-instalador.sh publico <url> <TC2_VERSION> <version-del-binario> <ultima-estable>
 #
 # - <url>: donde estan install.sh e install.ps1.
-# - local: la release servida en 127.0.0.1 (<url> tiene tambien SHA256SUMS y
-#   el binario, y <url>/malo los mismos con un SHA256SUMS alterado). Mide la
-#   instalacion, comprueba que un hash que no casa no instala nada y que el
+# - local: la release servida en 127.0.0.1 con release-ensayo.sh (<url> tiene
+#   tambien SHA256SUMS y el binario, <url>/malo los mismos con un SHA256SUMS
+#   alterado y <url>/a-http/ redirige a http). Mide la instalacion, comprueba
+#   que un hash que no casa o una redireccion a http no instalan nada y que el
 #   PATH queda una sola vez aunque se instale dos veces.
 # - publico: la linea real contra la release publicada. Mide la instalacion y
-#   comprueba que sin TC2_VERSION instala la ultima estable (el binario y su
-#   --version, la del tag de /releases/latest) o, si no la hay, falla
-#   diciendo que se use TC2_VERSION.
+#   comprueba que sin TC2_VERSION instala <ultima-estable> (el binario y su
+#   --version) o, si va vacia (no hay release estable), falla diciendo que se
+#   use TC2_VERSION. <ultima-estable> la calcula quien llama con la API de
+#   GitHub, no con el algoritmo de install.sh (4D-87): un oraculo
+#   independiente del producto.
 #
 # La medida va desde antes de lanzar la linea hasta que un proceso nuevo, que
 # lee el PATH como una terminal nueva (sh -l en Unix, el registro en Windows),
 # encuentra tc2 y escribe exactamente "tc2 <version>". Limite: 60 s.
 set -eu
 
-if [ "$#" -ne 4 ]; then
-  echo "Uso: $0 local|publico <url> <TC2_VERSION> <version-del-binario>" >&2
-  exit 2
-fi
+case "$#/${1:-}" in
+  4/local | 5/publico) ;;
+  *)
+    echo "Uso: $0 local <url> <TC2_VERSION> <version-del-binario>" >&2
+    echo "     $0 publico <url> <TC2_VERSION> <version-del-binario> <ultima-estable>" >&2
+    exit 2
+    ;;
+esac
 modo=$1
 url=${2%/}
 export TC2_VERSION="$3"
@@ -168,6 +176,37 @@ hash_alterado() {
   echo "probar: VERDE: un hash que no casa no instala nada"
 }
 
+# 4D-86 (A10-05): una release que redirige a http (el /a-http/ del servidor
+# de release-ensayo.sh) no instala nada. Con curl, --proto-redir no sigue la
+# redireccion; con wget (alpine), install.sh la ve en las cabeceras y borra lo
+# bajado. Solo Unix: install.ps1 no entra en esta tarea.
+redireccion_http() {
+  if [ "$so" = windows ]; then
+    echo "probar: (redireccion a http: solo Unix)"
+    return 0
+  fi
+  if command -v curl >/dev/null 2>&1; then
+    esperado_msg="no se pudo bajar $url/a-http/SHA256SUMS"
+  else
+    esperado_msg="$url/a-http/SHA256SUMS redirige fuera de https"
+  fi
+  export TC2_BASE_URL="$url/a-http"
+  mkdir -p "$tmp/home-http"
+  set +e
+  salida=$(linea_unix "$tmp/home-http" 2>&1)
+  codigo=$?
+  set -e
+  echo "$salida"
+  export TC2_BASE_URL="$url"
+  [ "$codigo" -ne 0 ] || rojo "con una redireccion a http el instalador salio con 0"
+  case "$salida" in
+    *"$esperado_msg"*) ;;
+    *) rojo "con una redireccion a http el instalador fallo, pero sin decir '$esperado_msg'" ;;
+  esac
+  [ ! -e "$tmp/home-http/.local/bin/tc2" ] || rojo "con una redireccion a http quedo tc2 instalado"
+  echo "probar: VERDE: una redireccion a http no instala nada"
+}
+
 path_idempotente() {
   if [ "$so" = windows ]; then
     dest=$(dir_windows "$tmp/dest-doble")
@@ -280,25 +319,10 @@ desinstalar_maquina() {
   echo "probar: VERDE: tc2 desinstalar --maquina deja la maquina como antes de instalar"
 }
 
-# La version de la ultima release estable, como la saca install.sh
-# (ultima_version): la redireccion de /releases/latest a /releases/tag/v<v>.
-# En modo publico, <url> es .../releases/download/<tag>.
-ultima_estable() {
-  latest="${url%/releases/download/*}/releases/latest"
-  if command -v curl >/dev/null 2>&1; then
-    final=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$latest") || rojo "no se pudo consultar $latest"
-  else
-    final=$(wget -S --spider "$latest" 2>&1 | sed -n 's/^ *[Ll]ocation: *//p' | tail -n 1)
-  fi
-  final=$(printf '%s' "$final" | tr -d '\r')
-  case "$final" in
-    */releases/tag/v*) printf '%s\n' "${final##*/releases/tag/v}" ;;
-    '') rojo "no se pudo consultar $latest" ;;
-    *) rojo "$latest no lleva a ninguna release estable ('$final')" ;;
-  esac
-}
-
-sin_version() {
+# Sin TC2_VERSION se instala <esperada> (la ultima estable segun la API) o,
+# si va vacia, falla diciendo que se use TC2_VERSION y no instala nada.
+sin_version() { # <esperada>
+  esperada=$1
   unset TC2_VERSION
   set +e
   if [ "$so" = windows ]; then
@@ -313,19 +337,21 @@ sin_version() {
   fi
   set -e
   echo "$salida"
-  if [ "$codigo" -ne 0 ]; then
+  if [ -z "$esperada" ]; then
+    [ "$codigo" -ne 0 ] || rojo "sin release estable (segun la API) y sin TC2_VERSION el instalador salio con 0"
     case "$salida" in
       *"no hay ninguna release estable"*TC2_VERSION*) ;;
-      *) rojo "sin TC2_VERSION fallo sin decir que se use TC2_VERSION" ;;
+      *) rojo "sin release estable y sin TC2_VERSION fallo sin decir que se use TC2_VERSION" ;;
     esac
+    [ ! -e "$instalado" ] || rojo "sin release estable y sin TC2_VERSION quedo $instalado"
     echo "probar: VERDE: sin TC2_VERSION y sin release estable, error con el arreglo"
     return 0
   fi
+  [ "$codigo" -eq 0 ] || rojo "sin TC2_VERSION el instalador salio con $codigo, y la ultima estable es $esperada"
   [ -e "$instalado" ] || rojo "sin TC2_VERSION el instalador salio con 0, pero no se instalo $instalado"
-  ultima=$(ultima_estable)
   v=$("$instalado" --version | tr -d '\r')
-  [ "$v" = "tc2 $ultima" ] || rojo "sin TC2_VERSION se instalo '$v', se esperaba 'tc2 $ultima' (la de /releases/latest)"
-  echo "probar: VERDE: sin TC2_VERSION, instala la ultima estable ($ultima)"
+  [ "$v" = "tc2 $esperada" ] || rojo "sin TC2_VERSION se instalo '$v', se esperaba 'tc2 $esperada' (la ultima estable de la API)"
+  echo "probar: VERDE: sin TC2_VERSION, instala la ultima estable ($esperada)"
 }
 
 case "$modo" in
@@ -333,12 +359,13 @@ case "$modo" in
     export TC2_BASE_URL="$url"
     medir
     hash_alterado
+    redireccion_http
     path_idempotente
     desinstalar_maquina
     ;;
   publico)
     medir
-    sin_version
+    sin_version "$5"
     ;;
   *) rojo "modo desconocido: $modo" ;;
 esac

@@ -1,7 +1,7 @@
 {
  "caso": "plan",
  "descripcion": "el plan no impone aprobaciones y la politica exige G03 impuesta",
- "origen": "fixture inventado con los nombres de campo observados (ver observado.json); lo no observado se marca en la PoC",
+ "origen": "fixture inventado con los nombres de campo observados (ver tareas/04-terminadas/TASK-021/evidencia/observado.json); lo no observado se marca en la PoC",
  "politica": {
   "exigir_impuestas": [
    "G03"

@@ -44,12 +44,34 @@ hay() {
   command -v "$1" >/dev/null 2>&1
 }
 
-# descargar <url> <fichero>: solo se aceptan redirecciones a https.
+# destinos <cabeceras>: los Location de la salida de `wget -S`, uno por linea,
+# sin \r y sin lo que va tras la URL (GNU wget anade ` [following]`). El
+# nombre de la cabecera no distingue mayusculas.
+destinos() {
+  printf '%s\n' "$1" | sed -n 's/^ *[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *\([^ ]*\).*/\1/p' | tr -d '\r'
+}
+
+# redirecciones_https <cabeceras>: falla si algun Location de `wget -S` no
+# empieza por https:// (uno relativo tambien falla).
+redirecciones_https() {
+  ! destinos "$1" | grep -qv '^https://'
+}
+
+# descargar <url> <fichero>: lo bajado tras una redireccion que no es a https
+# no se usa. curl no la sigue (--proto-redir); wget si la sigue (ni el de GNU
+# ni el de busybox lo limitan), asi que se miran sus cabeceras y, si alguna
+# redireccion no es a https, lo bajado se borra sin usarlo. El sha256 de
+# SHA256SUMS se comprueba despues en los dos casos.
 descargar() {
   if hay curl; then
     curl -fsSL --proto-redir '=https' --retry 3 -o "$2" "$1"
   elif hay wget; then
-    wget -q -O "$2" "$1"
+    # Sin -q: en GNU wget, -q calla tambien las cabeceras de -S.
+    cabeceras=$(wget -S -O "$2" "$1" 2>&1) || return 1
+    redirecciones_https "$cabeceras" || {
+      rm -f "$2"
+      fallo "$1 redirige fuera de https; no se ha usado lo bajado" "instala curl o comprueba la red y el proxy"
+    }
   else
     fallo "no hay curl ni wget" "instala curl (apt-get install curl, apk add curl...) y repite"
   fi
@@ -73,7 +95,9 @@ ultima_version() {
     case "$cabeceras" in
       *HTTP/*) conectado=1 ;;
     esac
-    final=$(printf '%s\n' "$cabeceras" | sed -n 's/^ *[Ll]ocation: *//p' | tail -n 1)
+    redirecciones_https "$cabeceras" ||
+      fallo "$url redirige fuera de https; no se ha usado la respuesta" "instala curl o comprueba la red y el proxy"
+    final=$(destinos "$cabeceras" | tail -n 1)
   else
     fallo "no hay curl ni wget" "instala curl (apt-get install curl, apk add curl...) y repite"
   fi
