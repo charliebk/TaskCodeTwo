@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [grafo, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-121-seguimiento-de-f3-3-menores-aceptados-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
-actualizado: 2026-11-17
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -32,3 +32,9 @@ Cerrar los MENORES aceptados en TASK-030.
 - [ ] Una carpeta ilegible en minusculas casa con la dependencia en mayusculas (test)
 - [ ] Una tarea en curso dentro de un ciclo sale en en-marcha= y ciclos= (test)
 - [ ] Hay test que fija la diferencia con el oraculo para una dependencia descartada por etiqueta y terminada (grafo.rs)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T18:18:37Z | plan | automatico | persona | 0.20.0 |
