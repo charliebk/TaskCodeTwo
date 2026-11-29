@@ -5,9 +5,10 @@
 # Uso: probar-instalador.sh local|publico <url> <TC2_VERSION> <version-del-binario>
 #
 # - <url>: donde estan install.sh e install.ps1.
-# - local: la release servida en 127.0.0.1 (<url> tiene tambien SHA256SUMS y
-#   el binario, y <url>/malo los mismos con un SHA256SUMS alterado). Mide la
-#   instalacion, comprueba que un hash que no casa no instala nada y que el
+# - local: la release servida en 127.0.0.1 con release-ensayo.sh (<url> tiene
+#   tambien SHA256SUMS y el binario, <url>/malo los mismos con un SHA256SUMS
+#   alterado y <url>/a-http/ redirige a http). Mide la instalacion, comprueba
+#   que un hash que no casa o una redireccion a http no instalan nada y que el
 #   PATH queda una sola vez aunque se instale dos veces.
 # - publico: la linea real contra la release publicada. Mide la instalacion y
 #   comprueba que sin TC2_VERSION instala la ultima estable (el binario y su
@@ -166,6 +167,37 @@ hash_alterado() {
   [ ! -e "$instalado" ] || rojo "con un hash alterado quedo $instalado"
   export TC2_BASE_URL="$url"
   echo "probar: VERDE: un hash que no casa no instala nada"
+}
+
+# 4D-86 (A10-05): una release que redirige a http (el /a-http/ del servidor
+# de release-ensayo.sh) no instala nada. Con curl, --proto-redir no sigue la
+# redireccion; con wget (alpine), install.sh la ve en las cabeceras y borra lo
+# bajado. Solo Unix: install.ps1 no entra en esta tarea.
+redireccion_http() {
+  if [ "$so" = windows ]; then
+    echo "probar: (redireccion a http: solo Unix)"
+    return 0
+  fi
+  if command -v curl >/dev/null 2>&1; then
+    esperado_msg="no se pudo bajar $url/a-http/SHA256SUMS"
+  else
+    esperado_msg="$url/a-http/SHA256SUMS redirige fuera de https"
+  fi
+  export TC2_BASE_URL="$url/a-http"
+  mkdir -p "$tmp/home-http"
+  set +e
+  salida=$(linea_unix "$tmp/home-http" 2>&1)
+  codigo=$?
+  set -e
+  echo "$salida"
+  export TC2_BASE_URL="$url"
+  [ "$codigo" -ne 0 ] || rojo "con una redireccion a http el instalador salio con 0"
+  case "$salida" in
+    *"$esperado_msg"*) ;;
+    *) rojo "con una redireccion a http el instalador fallo, pero sin decir '$esperado_msg'" ;;
+  esac
+  [ ! -e "$tmp/home-http/.local/bin/tc2" ] || rojo "con una redireccion a http quedo tc2 instalado"
+  echo "probar: VERDE: una redireccion a http no instala nada"
 }
 
 path_idempotente() {
@@ -333,6 +365,7 @@ case "$modo" in
     export TC2_BASE_URL="$url"
     medir
     hash_alterado
+    redireccion_http
     path_idempotente
     desinstalar_maquina
     ;;

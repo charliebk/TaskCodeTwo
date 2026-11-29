@@ -45,29 +45,16 @@ suma() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
 
-# --- Las tres releases -------------------------------------------------------
-mkdir -p "$tmp/srv/x" "$tmp/srv/y" "$tmp/srv/malo"
-cp "$vx_dir"/tc2-* "$tmp/srv/x/"
-rm -f "$tmp"/srv/x/*.sha256
-cat "$vx_dir"/*.sha256 >"$tmp/srv/x/SHA256SUMS"
+# --- Las tres releases (montaje comun: release-ensayo.sh, 4D-88) -------------
+. "$(dirname "$0")/release-ensayo.sh"
+ensayo_montar "$vx_dir" "$tmp/srv/x"
 cp "$raiz/instalar/install.sh" "$raiz/instalar/install.ps1" "$tmp/srv/x/"
-cp "$vy_dir"/tc2-* "$tmp/srv/y/"
-rm -f "$tmp"/srv/y/*.sha256
-cat "$vy_dir"/*.sha256 >"$tmp/srv/y/SHA256SUMS"
-cp "$tmp"/srv/y/tc2-* "$tmp/srv/malo/"
-awk '{ c = substr($1, 1, 1); print (c == "0" ? "1" : "0") substr($1, 2) "  " $2 }' \
-  "$tmp/srv/y/SHA256SUMS" >"$tmp/srv/malo/SHA256SUMS"
-! cmp -s "$tmp/srv/y/SHA256SUMS" "$tmp/srv/malo/SHA256SUMS" || rojo "el SHA256SUMS alterado es igual al bueno"
+ensayo_montar "$vy_dir" "$tmp/srv/y"
+ensayo_malo "$tmp/srv/y" "$tmp/srv/malo"
 
-py=python
-command -v python >/dev/null 2>&1 || py=python3
-"$py" -m http.server "$PUERTO" --bind 127.0.0.1 --directory "$tmp/srv" >/dev/null 2>&1 &
-servidor=$!
+ensayo_servir "$tmp/srv" "$PUERTO" x/SHA256SUMS
+servidor=$ENSAYO_SERVIDOR
 trap 'kill "$servidor" 2>/dev/null || true' EXIT
-for _ in $(seq 1 30); do
-  curl -fsS -o /dev/null "http://127.0.0.1:$PUERTO/x/SHA256SUMS" && break
-  sleep 1
-done
 url="http://127.0.0.1:$PUERTO"
 
 # --- Instalar vX con la linea de instalacion ---------------------------------
