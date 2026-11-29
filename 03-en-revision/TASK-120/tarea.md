@@ -89,7 +89,7 @@ warnings` ok; `cargo test --workspace --locked --no-fail-fast`: 51 suites,
 ## Autorrevision
 
 - 4D — 56820e2: helper buscado, usos buscados, criterios citados, 8 tests mutados
-- 4D ronda 2 — cb08b44: helper buscado, usos buscados, criterios citados, 2 tests mutados
+- 4D ronda 1 — cb08b44: helper buscado, usos buscados, criterios citados, 2 tests mutados
 - **Detalle 4D:** helper buscado (`tarea::texto::parecido`/`Parecido::Duplicado`,
   `tarea::DESCARTADA`, `alta::numero`, `alta::referencia_a_uso`,
   `REFERENCIA_INEXISTENTE`, patron `RefCell` de `plan`/`parecidas`, canal
