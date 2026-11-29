@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [tablero, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-124-seguimiento-de-f3-5-menores-aceptados-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
-actualizado: 2026-11-17
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -32,3 +32,9 @@ Cerrar los MENORES aceptados en TASK-032.
 - [ ] El test de C3a distingue el orden de listas (estado con al menos dos listas)
 - [ ] El texto de board y status sin --json sale en el idioma de la persona sin cambiar el --json (test)
 - [ ] La adenda de F1-4 dice que solo board escribe avisos en stderr
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T18:18:44Z | plan | automatico | persona | 0.20.0 |

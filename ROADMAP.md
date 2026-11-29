@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-039 (en diseño), TASK-119 (en diseño), TASK-120 (en diseño), TASK-121 (en diseño), TASK-122 (en diseño), TASK-123 (en diseño)
-- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-124, TASK-126
+- **En marcha:** TASK-039 (en diseño), TASK-119 (en diseño), TASK-120 (en diseño), TASK-121 (en diseño), TASK-122 (en diseño), TASK-123 (en diseño), TASK-124 (en diseño)
+- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-126
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -237,7 +237,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 38 | TASK-121 | Seguimiento de F3-3: menores aceptados de tc2 next | simple | — | ▶ en diseño |
 | 39 | TASK-122 | tc2 roadmap --grafo: grafo completo de tareas (RF-04) | media | — | ▶ en diseño |
 | 43 | TASK-123 | Seguimiento de F3-4: menores aceptados de tc2 roadmap | simple | — | ▶ en diseño |
-| 44 | TASK-124 | Seguimiento de F3-5: menores aceptados de tc2 board y status | simple | — | lista para empezar |
+| 44 | TASK-124 | Seguimiento de F3-5: menores aceptados de tc2 board y status | simple | — | ▶ en diseño |
 | — | TASK-125 | Seguimiento de F3-10: quitar la copia vieja de la regla de actividad | simple | — | ✅ terminada |
 | 45 | TASK-126 | Seguimiento de F3-13: historia=sin-log en new e import y generador de la paridad | simple | — | lista para empezar |
 | — | TASK-127 | Escrituras de estado con muchos ficheros fallan en Windows (git hash-object) | simple | — | ✅ terminada |
