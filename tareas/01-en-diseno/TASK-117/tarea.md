@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [distribucion, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
-actualizado: 2026-11-17
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -32,3 +32,9 @@ Cerrar los MENORES aceptados en TASK-078.
 - [ ] escribir_atomico preserva enlaces duros o lo documenta, y las ordenes de claude plugin uninstall valen en cmd.exe y en sh (test)
 - [ ] Una config con formato: 2 y esquema roto no se borra con --config sin aviso (test)
 - [ ] Rutas de la salida con un solo separador por sistema (test)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T15:35:11Z | plan | automatico | persona | 0.20.0 |
