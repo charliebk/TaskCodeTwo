@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use comun::tareas::{juego_de_next, tarea};
+use comun::toolsaweb::{self, TW_ESPERADO, TW_HITOS};
 use comun::{Fixture, escribir, valor};
 use tc2::estado::{self, Estado, Fallo};
 use tc2::plataforma::Personas;
@@ -521,10 +522,6 @@ impl Estado for EnMemoria {
     }
 }
 
-const TW_TAREAS: &str = include_str!("fixtures/toolsaweb-1fc94425/tareas.tsv");
-const TW_HITOS: &str = include_str!("fixtures/toolsaweb-1fc94425/hitos.txt");
-const TW_ESPERADO: &str = include_str!("fixtures/toolsaweb-1fc94425/esperado.txt");
-
 /// Titulo de 60 caracteres (C6).
 fn titulo_60(id: &str) -> String {
     let mut t = format!("{id} — Título largo de prueba con ñ para medir");
@@ -538,28 +535,17 @@ fn titulo_60(id: &str) -> String {
 /// formato 2 por fila de `tareas.tsv` y la zona manual con `hitos.txt`.
 fn toolsaweb() -> EnMemoria {
     let mut m = BTreeMap::new();
-    for l in TW_TAREAS
-        .lines()
-        .map(|l| l.trim_end_matches('\r'))
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-    {
-        let c: Vec<&str> = l.split('\t').collect();
-        let mut t = Tarea::nueva(c[0], &titulo_60(c[0]), "2026-01-01");
-        t.sprint = c[1].parse().unwrap();
-        if c[3] == "si" {
+    for f in toolsaweb::filas() {
+        let mut t = Tarea::nueva(&f.id, &titulo_60(&f.id), "2026-01-01");
+        t.sprint = f.sprint;
+        if f.descartada {
             t.estado = "descartada".to_owned();
             t.motivo = Some("descartada".to_owned());
         } else {
-            t.estado = c[2].to_owned();
+            t.estado = f.estado;
         }
-        t.dependencias = c
-            .get(4)
-            .unwrap_or(&"")
-            .split(',')
-            .filter(|d| !d.is_empty())
-            .map(str::to_owned)
-            .collect();
-        m.insert(format!("{}/tarea.md", c[0]), t.escribir(&Cuerpo::leer("")));
+        t.dependencias = f.dependencias;
+        m.insert(format!("{}/tarea.md", f.id), t.escribir(&Cuerpo::leer("")));
     }
     let hitos: String = TW_HITOS
         .lines()

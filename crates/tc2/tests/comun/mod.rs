@@ -15,6 +15,7 @@ pub mod ops;
 pub mod plataforma;
 pub mod remoto;
 pub mod tareas;
+pub mod toolsaweb;
 
 #[allow(unused_imports)] // cada fichero de tests usa una parte
 pub use instantanea::instantanea;
