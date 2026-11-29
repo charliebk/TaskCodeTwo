@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2981636
 tokens_implementacion: 22144320
-tokens_revision: null
+tokens_revision: 5857332
 creado: 2026-11-26
 actualizado: 2026-11-29
 dependencias: []
@@ -27,9 +27,9 @@ dependencias: []
 oráculo independiente para ultima_estable, un script común para la release de ensayo, ayudantes de mutación y de bash en xtask, un lector del TSV y los menores de distribucion, plantillas y fixtures. 4D-86 (A10-05) sigue a decisión de la persona. (docs/auditoria-4d-2026-11-25.md, ola 17)
 
 ## Criterios de aceptacion
-- [ ] 4D-86 (Disfraz IMPORTANTE, instalar/install.sh:52) corregido y comprobado contra el informe: Caso A10-05, abierto por decisión de la persona (TASK-147). El comentario de :47 promete solo redirecciones a https y la rama wget no lo limita (tampoco :72 en ultima_version); lo acota el sha256
-- [ ] 4D-87 (Duplicacion IMPORTANTE, .github/scripts/probar-instalador.sh:286) corregido y comprobado contra el informe: ultima_estable (TASK-147) copia ultima_version de instalar/install.sh:63-89, y el oráculo de sin_version (:325-327) calcula lo esperado con el mismo algoritmo que el producto: un defecto común seguiría en verde
-- [ ] 4D-88 (Duplicacion IMPORTANTE, .github/workflows/release.yml:207) corregido y comprobado contra el informe: El montaje de la release de ensayo en 127.0.0.1 (SHA256SUMS, carpeta malo con el mismo awk, guarda cmp y http.server con espera) está otra vez en .github/scripts/probar-actualizar.sh:49-70
+- [x] 4D-86 (Disfraz IMPORTANTE, instalar/install.sh:52) corregido y comprobado contra el informe: Caso A10-05, abierto por decisión de la persona (TASK-147). El comentario de :47 promete solo redirecciones a https y la rama wget no lo limita (tampoco :72 en ultima_version); lo acota el sha256
+- [x] 4D-87 (Duplicacion IMPORTANTE, .github/scripts/probar-instalador.sh:286) corregido y comprobado contra el informe: ultima_estable (TASK-147) copia ultima_version de instalar/install.sh:63-89, y el oráculo de sin_version (:325-327) calcula lo esperado con el mismo algoritmo que el producto: un defecto común seguiría en verde
+- [x] 4D-88 (Duplicacion IMPORTANTE, .github/workflows/release.yml:207) corregido y comprobado contra el informe: El montaje de la release de ensayo en 127.0.0.1 (SHA256SUMS, carpeta malo con el mismo awk, guarda cmp y http.server con espera) está otra vez en .github/scripts/probar-actualizar.sh:49-70
 - [x] 4D-89 (Duplicacion IMPORTANTE, xtask/src/workflows.rs:1719) corregido y comprobado contra el informe: El bucle de mutaciones del lint está escrito siete veces: :1719, :1836, :2798, :2848, :2903, :2959 y :3005
 - [x] 4D-90 (Duplicacion IMPORTANTE, xtask/src/workflows.rs:997) corregido y comprobado contra el informe: Lanzar bash con un run: y convertir su salida se repite en xtask/src/workflows.rs:1091-1105 (runner_propio)
 - [x] 4D-91 (Duplicacion IMPORTANTE, crates/tc2/src/grafo.rs:616) corregido y comprobado contra el informe: Dos lectores del fixture toolsaweb tareas.tsv con el mismo contrato: el otro en crates/tc2/tests/roadmap.rs:527-549, ya distintos (unwrap_or(u32::MAX) frente a unwrap); los include_str! también se repiten (grafo.rs:611-613 y roadmap.rs:520-522)
@@ -162,6 +162,8 @@ Que se hizo, por ID, en el orden del plan (92, 90, 89, 91, 94, 93, 86, 88,
 
 **CI:** push de `486cd6d`: `ci` 46220182982 y `release` 46220183053 terminan en failure a los 50 s con 0 jobs («This run likely failed because of a workflow file issue»), sin check-runs ni anotaciones. `ci.yml` no se toca en esta rama y falla igual; los YAML cargan con `yaml.safe_load` y las Actions del repo estan habilitadas. Causa NO DIAGNOSTICADA; el ensayo de `release.yml` (instaladores-ensayo, actualizar-ensayo) NO se ha ejecutado: 4D-86 (busybox), 4D-87 y 4D-88 quedan sin verificar en CI.
 
+Nota del orquestador (2026-11-29): 4D-86, 4D-87 y 4D-88 se marcan con la comprobacion local (tests de xtask, mutantes M12-M15, piezas de `release-ensayo.sh` reproducidas por los dos revisores). El ensayo de `release.yml` en GitHub Actions NO se ha ejecutado: los workflows del repo fallan sin arrancar jobs, tambien `ci.yml`, que la rama no toca; queda pendiente de verlo en verde cuando Actions vuelva a funcionar.
+
 ## Autorrevision
 
 - 4D — 486cd6d: helper buscado (`ruta_bash`, `run_del_paso`, `plantilla`,
@@ -217,6 +219,7 @@ Que se hizo, por ID, en el orden del plan (92, 90, 89, 91, 94, 93, 86, 88,
     alterado es igual al bueno». Sin ejecucion extra de mutantes en CI (D5 = A).
   - Cada mutante se restauro con `git checkout` del fichero commiteado y
     `touch` para recompilar; `git status` limpio tras cada uno.
+- 4D menores — MEN-1 de code-quality: usos buscados (`destinos` en `install.sh`, 2 llamadas; el patron del `sed` en `las_dos_ramas_de_wget_miran_las_redirecciones`), 1 test nuevo (`destinos_deja_solo_la_url`) mutado: `sed` sin cortar tras la URL -> ROJO; restaurado, xtask 41 ok, clippy limpio.
 
 ## Transiciones
 
@@ -226,6 +229,7 @@ Que se hizo, por ID, en el orden del plan (92, 90, 89, 91, 94, 93, 86, 88,
 | 2026-11-29T02:41:56Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-29T02:42:00Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T03:35:12Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T04:00:08Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -234,3 +238,5 @@ Que se hizo, por ID, en el orden del plan (92, 90, 89, 91, 94, 93, 86, 88,
 | 2026-11-29T02:41:55Z | diseno | agente:af6f196100e3f980e | 70 | 132812 | 2810945 | 37809 | 55 | 2981636 | - | - |
 | 2026-11-29T03:35:12Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 20 | 14327 | 1367568 | 5729 | 0 | 1387644 | - | - |
 | 2026-11-29T03:35:12Z | implementacion | agente:ad3573545df41d233 | 266 | 461100 | 20221552 | 73758 | 46 | 20756676 | - | - |
+| 2026-11-29T04:00:07Z | revision | agente:a6c37d7e4c4c2f2da | 76 | 116151 | 3370983 | 14675 | 4 | 3501885 | 1 | rust-wasm-reviewer |
+| 2026-11-29T04:00:07Z | revision | agente:a676ae1216b8690ab | 46 | 127667 | 2205356 | 22378 | 4 | 2355447 | 1 | code-quality-reviewer |
