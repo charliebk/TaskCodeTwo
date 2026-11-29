@@ -696,27 +696,34 @@ impl Tarea {
                 ampliado(x)
             )
         };
-        let mut s = String::from("---\nformato: 2\n");
-        let mut linea = |clave: &str, valor: String| {
+        // Una linea `clave: valor` del frontmatter.
+        fn linea(s: &mut String, clave: &str, valor: &str) {
             s.push_str(clave);
             s.push_str(": ");
-            s.push_str(&valor);
+            s.push_str(valor);
             s.push('\n');
-        };
-        linea("id", yaml::cadena(&self.id));
-        linea("titulo", yaml::cadena(&self.titulo));
-        linea("tipo", yaml::cadena(&self.tipo));
-        linea("sprint", self.sprint.to_string());
-        linea("etiquetas", yaml::lista(&self.etiquetas));
-        linea("complejidad", yaml::opcional(self.complejidad.as_deref()));
-        linea("carril", yaml::opcional(self.carril.as_deref()));
-        linea("estado", yaml::cadena(&self.estado));
-        linea("motivo", yaml::opcional(self.motivo.as_deref()));
-        linea("plan_aprobado", self.plan_aprobado.to_string());
-        linea("rama", yaml::opcional(self.rama.as_deref()));
+        }
+        let mut s = String::from("---\nformato: 2\n");
+        linea(&mut s, "id", &yaml::cadena(&self.id));
+        linea(&mut s, "titulo", &yaml::cadena(&self.titulo));
+        linea(&mut s, "tipo", &yaml::cadena(&self.tipo));
+        linea(&mut s, "sprint", &self.sprint.to_string());
+        linea(&mut s, "etiquetas", &yaml::lista(&self.etiquetas));
         linea(
+            &mut s,
+            "complejidad",
+            &yaml::opcional(self.complejidad.as_deref()),
+        );
+        linea(&mut s, "carril", &yaml::opcional(self.carril.as_deref()));
+        linea(&mut s, "estado", &yaml::cadena(&self.estado));
+        linea(&mut s, "motivo", &yaml::opcional(self.motivo.as_deref()));
+        linea(&mut s, "plan_aprobado", &self.plan_aprobado.to_string());
+        linea(&mut s, "rama", &yaml::opcional(self.rama.as_deref()));
+        linea(
+            &mut s,
             "asignado_a",
-            self.asignado_a
+            &self
+                .asignado_a
                 .as_ref()
                 .map_or_else(|| "null".to_owned(), Asignado::yaml),
         );
@@ -733,23 +740,22 @@ impl Tarea {
             Some(crudo) => s.push_str(crudo),
             None => s.push_str("estimacion: null\n"),
         }
-        let mut linea = |clave: &str, valor: String| {
-            s.push_str(clave);
-            s.push_str(": ");
-            s.push_str(&valor);
-            s.push('\n');
-        };
-        linea("tokens_diseno", yaml::numero(self.tokens_diseno));
+        linea(&mut s, "tokens_diseno", &yaml::numero(self.tokens_diseno));
         linea(
+            &mut s,
             "tokens_implementacion",
-            yaml::numero(self.tokens_implementacion),
+            &yaml::numero(self.tokens_implementacion),
         );
-        linea("tokens_revision", yaml::numero(self.tokens_revision));
-        linea("creado", yaml::cadena(&self.creado));
-        linea("actualizado", yaml::cadena(&self.actualizado));
-        linea("dependencias", yaml::lista(&self.dependencias));
+        linea(
+            &mut s,
+            "tokens_revision",
+            &yaml::numero(self.tokens_revision),
+        );
+        linea(&mut s, "creado", &yaml::cadena(&self.creado));
+        linea(&mut s, "actualizado", &yaml::cadena(&self.actualizado));
+        linea(&mut s, "dependencias", &yaml::lista(&self.dependencias));
         if let Some(l) = &self.lote {
-            linea("lote", yaml::cadena(l));
+            linea(&mut s, "lote", &yaml::cadena(l));
         }
         for (_, crudo) in &self.desconocidas {
             s.push_str(crudo);

@@ -3,6 +3,9 @@
 //! por regla fija (ID mas alto por estrato, escrita en `estratos.txt` de la
 //! fixture), con su `tarea.md` (formato 1 de la 0.16) y las rutas de su
 //! merge en `develop` copiadas en `tests/fixtures/seleccion-taskcodetwo/`.
+//! Del `tarea.md` se conserva, byte a byte, lo que la seleccion lee: el
+//! frontmatter, `## Objetivo` y `## Criterios de aceptacion` (4D-113); los
+//! originales enteros siguen en `tareas/04-terminadas/`.
 //!
 //! El inventario es una carpeta de Claude Code propia con los agentes de
 //! brainstorm del plugin (nunca la de la maquina) y el repo un Git temporal

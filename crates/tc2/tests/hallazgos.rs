@@ -52,6 +52,12 @@ fn hallazgos(args: &[&str]) -> (Option<i32>, String, String) {
     comun::partes(&o)
 }
 
+/// `esquemas/hallazgos.schema.json`, el esquema publicado del contrato.
+fn esquema() -> Value {
+    let ruta = Path::new(env!("CARGO_MANIFEST_DIR")).join("esquemas/hallazgos.schema.json");
+    serde_json::from_str(&std::fs::read_to_string(ruta).unwrap()).unwrap()
+}
+
 fn ruta(p: &Path) -> &str {
     p.to_str().unwrap()
 }
@@ -93,13 +99,7 @@ fn sin_evidencia_o_fuera_del_diff_se_rechaza() {
         )
     );
     let v: Value = serde_json::from_str(&std::fs::read_to_string(&salida).unwrap()).unwrap();
-    let esquema: Value = serde_json::from_str(
-        &std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("esquemas/hallazgos.schema.json"),
-        )
-        .unwrap(),
-    )
-    .unwrap();
+    let esquema = esquema();
     let errores = validar_esquema(&esquema, &esquema, &v, "$");
     assert!(errores.is_empty(), "{errores:?}");
     let tipos: Vec<&str> = v["aceptados"]
@@ -472,13 +472,7 @@ fn veredicto_e_informe_validan_contra_el_esquema() {
     let a = validados(&d, "a", "rev:a", "respuesta-mixta.md");
     let i = validados(&d, "i", "rev:i", "respuesta-importante.md");
     let (_, check) = veredicto(&d, "v", &[&a, &i]);
-    let esquema: Value = serde_json::from_str(
-        &std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("esquemas/hallazgos.schema.json"),
-        )
-        .unwrap(),
-    )
-    .unwrap();
+    let esquema = esquema();
     let contra = |def: &str, v: &Value| validar_esquema(&esquema, &esquema["$defs"][def], v, "$");
     assert_eq!(contra("veredicto", &check), Vec::<String>::new());
     let lote = serde_json::json!({"output": check["output"].clone()});
@@ -734,13 +728,7 @@ fn la_ronda_siguiente_mide_nuevos_y_cerrados() {
     );
     assert_eq!(check2f["conclusion"], "failure");
     // Criterio 2: ronda.json y check.json v3 validan contra el esquema.
-    let esquema: Value = serde_json::from_str(
-        &std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("esquemas/hallazgos.schema.json"),
-        )
-        .unwrap(),
-    )
-    .unwrap();
+    let esquema = esquema();
     let contra = |def: &str, v: &Value| validar_esquema(&esquema, &esquema["$defs"][def], v, "$");
     assert_eq!(contra("ronda", &r), Vec::<String>::new());
     assert_eq!(contra("veredicto", &check2), Vec::<String>::new());
@@ -759,13 +747,7 @@ fn la_ronda_siguiente_mide_nuevos_y_cerrados() {
 /// esquema y codigo dicen lo mismo.
 #[test]
 fn respuesta_solo_con_cierres_cumple_el_esquema_y_se_acepta() {
-    let esquema: Value = serde_json::from_str(
-        &std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("esquemas/hallazgos.schema.json"),
-        )
-        .unwrap(),
-    )
-    .unwrap();
+    let esquema = esquema();
     let cierre = r#"{"id":"I1","fichero":"src/calculo.rs","linea":12,"motivo":"arreglado"}"#;
     let bloque: Value = serde_json::from_str(&format!(r#"{{"cierres":[{cierre}]}}"#)).unwrap();
     let r = validar_esquema(&esquema, &esquema["$defs"]["respuesta"], &bloque, "$r");

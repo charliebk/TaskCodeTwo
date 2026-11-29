@@ -1,7 +1,9 @@
 # CI de TaskCodeTwo. comprobar-repo (TASK-001, F1-0) valida tareas/ y los
 # enlaces de la documentacion; codigo (F2-1) verifica el workspace de Rust en
-# los tres sistemas con el mismo comando que en local. La CI de verdad (check
-# `verificacion`, cache por arbol) llega con F5-1.
+# los tres sistemas con el mismo comando que en local. F5-1 (TASK-041) entrego
+# el reutilizable `verificacion.yml` (check `verificacion`, cache por arbol de
+# F5-2) para los proyectos; este repo no lo usa para si mismo y sigue con
+# `cargo xtask verificar` en la matriz hasta el relevo.
 name: ci
 
 on:

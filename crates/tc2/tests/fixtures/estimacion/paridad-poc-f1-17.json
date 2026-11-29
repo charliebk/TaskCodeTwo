@@ -598,7 +598,6 @@
    }
   }
  ],
- "fuente": "poc-f1-17.py (TASK-075) ejecutada con python -I -B por t083-paridad.py",
  "n_min": 5,
  "pct": 0.8,
  "umbral": 45

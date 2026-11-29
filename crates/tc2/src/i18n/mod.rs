@@ -366,4 +366,20 @@ mod tests {
         }
         assert!(total > 1, "el catalogo esta vacio");
     }
+
+    /// 4D-107: los mensajes remiten a ordenes de `tc2`, no a las de la 0.16;
+    /// la rama protegida de GitLab la pone `tc2 init --aplicar-puertas`.
+    #[test]
+    fn catalogo_sin_ordenes_de_taskctl() {
+        for t in catalogo::todos() {
+            assert!(
+                !t.es.contains("taskctl") && !t.en.contains("taskctl"),
+                "{}: remite a taskctl",
+                t.clave
+            );
+        }
+        let t = &catalogo::plataforma::ARREGLO_RAMA_PROTEGIDA_GITLAB;
+        assert!(t.es.contains("tc2 init --aplicar-puertas"), "{}", t.es);
+        assert!(t.en.contains("tc2 init --aplicar-puertas"), "{}", t.en);
+    }
 }

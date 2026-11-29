@@ -1,6 +1,7 @@
 //! F3-13 (TASK-083): estimacion por fase de cada tarea. Paridad con la PoC
-//! de F1-17 sobre un corpus fijo (el fixture lo genero `poc-f1-17.py` una
-//! vez; aqui no hace falta Python) y E2E con el binario real contra un
+//! de F1-17 sobre un corpus fijo (el fixture lo genero una vez
+//! `poc-f1-17.py` (TASK-075), ejecutada con `python -I -B` por
+//! `t083-paridad.py`; aqui no hace falta Python) y E2E con el binario real contra un
 //! remoto bare, como `tests/toma.rs` (GitHub por el host y el transporte ssh
 //! sustituido por `GIT_SSH_COMMAND`).
 
@@ -51,6 +52,7 @@ fn c2_paridad_exacta_con_la_poc() {
     let v: serde_json::Value = serde_json::from_str(FIXTURE).unwrap();
     assert_eq!(v["umbral"], 45);
     assert_eq!(v["n_min"], estimacion::N_MIN);
+    assert_eq!(f64_de(&v["pct"]), estimacion::P80);
     let mut comprobadas = 0;
     for c in v["corpus"].as_array().unwrap() {
         let nombre = c["nombre"].as_str().unwrap();

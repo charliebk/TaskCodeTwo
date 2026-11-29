@@ -82,7 +82,7 @@ por tarea, renderizada desde su frontmatter.
 - TASK-116 (fix) — Nombres de la 2.0 alineados con F1-12 D1a (2026-11-16)
 - TASK-077 (feature) — F2-13 Identidad de la persona desde la plataforma (2026-11-16)
 - TASK-076 (feature) — F2-4b Nombres unicos de tarea y rama (2026-11-16)
-- TASK-027 (feature) — F2-12 taskctl actualizar --cli y aviso de version nueva (2026-11-16)
+- TASK-027 (feature) — F2-12 tc2 actualizar --cli y aviso de version nueva (2026-11-16)
 - TASK-113 (feature) — Puerta de valor F10: informe, datos y descarte del H10 (2026-11-16)
 - TASK-095 (feature) — F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda (2026-11-16)
 - TASK-026 (feature) — F2-11 Instaladores de una linea (2026-11-16)

@@ -156,6 +156,25 @@ fn zona_rota_no_bloquea_y_se_avisa() {
     );
 }
 
+/// 4D-112: un `tareas/ROADMAP.md` sin marcas de zona (la rama `Ok(None)` de
+/// la lectura) se rechaza como zona rota `sin-zona`, sin publicar nada.
+#[test]
+fn roadmap_sin_zona_se_rechaza_sin_zona() {
+    let f = Fixture::nueva("roadmap-sin-zona");
+    let (bare, clon) = con_estado_montado(&f);
+    let fichero = clon.join("tareas").join(ROADMAP);
+    std::fs::write(&fichero, "# Roadmap\n\n### H1 — Uno\n").unwrap();
+    let antes = f.huella(&bare, &clon);
+    let (c, out, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--escribir"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.starts_with("roadmap rechazada motivo=roadmap-roto roto=sin-zona"),
+        "{out}"
+    );
+    assert!(err.contains("tareas/ROADMAP.md"), "{err}");
+    assert_eq!(antes, f.huella(&bare, &clon));
+}
+
 /// Cambia la linea `## Hitos` de la zona de `tareas/ROADMAP.md` de `clon`
 /// por ella mas `nota`.
 fn anotar_zona(clon: &Path, nota: &str) {

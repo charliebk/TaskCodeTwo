@@ -149,6 +149,11 @@ fn roto(donde: &str, motivo: &str) -> Fallo {
     )
 }
 
+/// El informe de una zona rota: [`roto`] con su `roto=<motivo>`.
+fn informe_roto(donde: &str, motivo: &str) -> Informe {
+    roto(donde, motivo).informe(NOMBRE).con("roto", motivo)
+}
+
 /// La zona manual de un ROADMAP para comparar ediciones: la zona; sin zona,
 /// ninguna; rota, el texto entero (cualquier cambio cuenta).
 fn zona_de(texto: &str) -> Option<String> {
@@ -362,10 +367,7 @@ fn imprimir(g: &Git, dir: &Path, ahora: u64) -> Result<(String, Informe, Frescur
 
 fn zona_rota(s: &Situacion, commit: &str) -> Informe {
     let motivo = s.roadmap_roto().map_or("", zona::Rota::motivo);
-    roto(ROADMAP, motivo)
-        .informe(NOMBRE)
-        .con("roto", motivo)
-        .con("commit", commit)
+    informe_roto(ROADMAP, motivo).con("commit", commit)
 }
 
 /// `--comparar`: `ok` si el `ROADMAP.md` publicado es el que toca;
@@ -447,18 +449,11 @@ fn editado_en(g: &Git, carpeta: &Path) -> Result<Lectura, Informe> {
         &["blob", sha.trim()],
     )?;
     let mia = match zona::extraer(&texto) {
-        Ok(Some(z)) => z.to_owned(),
-        Ok(None) => {
-            return Err(roto(&donde(), "sin-zona")
-                .informe(NOMBRE)
-                .con("roto", "sin-zona"));
-        }
-        Err(r) => {
-            return Err(roto(&donde(), r.motivo())
-                .informe(NOMBRE)
-                .con("roto", r.motivo()));
-        }
-    };
+        Ok(Some(z)) => Ok(z.to_owned()),
+        Ok(None) => Err("sin-zona"),
+        Err(r) => Err(r.motivo()),
+    }
+    .map_err(|motivo| informe_roto(&donde(), motivo))?;
     let base = crate::git::estado::leer_blob(g, carpeta, NOMBRE, "HEAD", ROADMAP)
         .ok()
         .and_then(|t| zona_de(&t));
