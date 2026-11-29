@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [importar, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-120-seguimiento-de-f3-2-menores-aceptados-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
-actualizado: 2026-11-17
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Cerrar los MENORES aceptados en TASK-029.
 - [ ] Sin cabecera, el lote no depende solo del slug del nombre del fichero o se avisa de ello; renombrar no duplica (test)
 - [ ] Un tarea.md ilegible no hace que un import repetido la vuelva a crear (test)
 - [ ] Una dependencia a una tarea descartada avisa; el error de TASK-NNN externa lleva referencia= y linea=; sprint 0 sin cabecera ni --sprint avisa (tests)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T18:18:34Z | plan | automatico | persona | 0.20.0 |
