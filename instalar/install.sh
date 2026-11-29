@@ -44,10 +44,11 @@ hay() {
   command -v "$1" >/dev/null 2>&1
 }
 
-# destinos <cabeceras>: los Location de la salida de `wget -S`, uno por linea
-# y sin \r.
+# destinos <cabeceras>: los Location de la salida de `wget -S`, uno por linea,
+# sin \r y sin lo que va tras la URL (GNU wget anade ` [following]`). El
+# nombre de la cabecera no distingue mayusculas.
 destinos() {
-  printf '%s\n' "$1" | sed -n 's/^ *[Ll]ocation: *//p' | tr -d '\r'
+  printf '%s\n' "$1" | sed -n 's/^ *[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *\([^ ]*\).*/\1/p' | tr -d '\r'
 }
 
 # redirecciones_https <cabeceras>: falla si algun Location de `wget -S` no

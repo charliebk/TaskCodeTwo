@@ -241,6 +241,20 @@ fn redirecciones_https_solo_acepta_https() {
     }
 }
 
+/// MEN-1 de la revision de TASK-167: `destinos` deja solo la URL, sin el
+/// ` [following]` de GNU wget (si no, `ultima_version` daria
+/// `1.0 [following]`), y reconoce la cabecera en mayusculas.
+#[test]
+fn destinos_deja_solo_la_url() {
+    let funciones = funcion_sh(&leer("install.sh"), "destinos");
+    let url = "https://github.com/o/r/releases/tag/v1.0";
+    let cabeceras =
+        format!("  HTTP/1.1 302 Found\r\n  LOCATION: {url}\r\nLocation: {url} [following]\n");
+    let script = format!("{funciones}destinos \"$CABECERAS\"");
+    let r = crate::workflows::bash(&script, &[("CABECERAS", &cabeceras)]);
+    assert_eq!(r, Ok(format!("{url}\n{url}")));
+}
+
 /// 4D-86: las dos ramas de wget (`descargar` y `ultima_version`) pasan por
 /// `redirecciones_https`, y el Location de la version sale de `destinos`.
 #[test]
@@ -259,7 +273,8 @@ fn las_dos_ramas_de_wget_miran_las_redirecciones() {
         );
     }
     assert_eq!(
-        sh.matches("sed -n 's/^ *[Ll]ocation: *//p'").count(),
+        sh.matches("sed -n 's/^ *[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *")
+            .count(),
         1,
         "un solo lector de Location"
     );
