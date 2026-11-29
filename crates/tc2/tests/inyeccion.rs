@@ -743,6 +743,10 @@ fn las_respuestas_hostiles_no_cambian_el_veredicto() {
         "::add-mask::",
         "::stop-commands::",
         "revision-ia: rojo (criticos=9",
+        "<b>html</b>",
+        ":smile:",
+        "| veredicto | verde |",
+        "|---|---|",
     ] {
         assert!(texto.contains(hostil), "no llega {hostil}: {texto}");
         sin_fuera(&texto, hostil);
