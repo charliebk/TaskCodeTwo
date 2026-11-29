@@ -234,6 +234,7 @@ desde TASK-167), no se esperan ni se relanzan: NO VERIFICADO en CI.
 | 2026-11-29T04:29:42Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T05:19:09Z | review | automatico | persona | 0.20.0 |
 | 2026-11-29T06:01:06Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T06:23:40Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
