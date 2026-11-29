@@ -39,6 +39,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::contrato::cadena_json;
+use crate::plan_dato::t;
 
 /// Agentes integrados de Claude Code que siempre estan.
 pub const INTEGRADOS: [&str; 1] = ["general-purpose"];
@@ -272,10 +273,6 @@ struct Acumulado {
     ilegibles: Vec<Incidencia>,
     avisos: Vec<Incidencia>,
     mcp: BTreeSet<String>,
-}
-
-fn t(p: &Path) -> String {
-    p.display().to_string()
 }
 
 /// Ruta de `installed_plugins.json` en la carpeta de Claude Code.

@@ -16,7 +16,7 @@ use crate::huella::LINEAS_EXCLUDE;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::comun::CAMBIO_DESDE_EL_PLAN;
 use crate::i18n::catalogo::init as txt;
-use crate::plan_dato::externo;
+use crate::plan_dato::{externo, t};
 use crate::plataforma::puertas::{APLICAR_PUERTAS, Origenes, modelo};
 
 /// Mensaje del commit raiz de `main` y `develop`.
@@ -78,7 +78,7 @@ fn escribir_nuevo(ruta: &Path, contenido: &str) -> Result<(), Mensaje> {
         .open(ruta)
         .map_err(|e| {
             if e.kind() == std::io::ErrorKind::AlreadyExists {
-                Mensaje::nuevo(&CAMBIO_DESDE_EL_PLAN).con("ruta", ruta.display().to_string())
+                Mensaje::nuevo(&CAMBIO_DESDE_EL_PLAN).con("ruta", t(ruta))
             } else {
                 externo(e)
             }

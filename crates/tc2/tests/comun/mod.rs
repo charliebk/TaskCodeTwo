@@ -35,7 +35,11 @@ use tc2::git::Git;
 
 static CONTADOR: AtomicUsize = AtomicUsize::new(0);
 
-const CONFIG: &str = "[user]\n\tname = Prueba\n\temail = prueba@example.com\n[core]\n\tautocrlf = false\n[init]\n\tdefaultBranch = develop\n[commit]\n\tgpgsign = false\n[tag]\n\tgpgsign = false\n";
+/// Gitconfig de cada fixture. Sin mantenimiento ni gc automaticos: tras un
+/// `git commit`, git los lanza en segundo plano y crean y borran
+/// `.git/objects/maintenance.lock` mientras el test toma una instantanea
+/// (carrera vista en macOS, TASK-117).
+const CONFIG: &str = "[user]\n\tname = Prueba\n\temail = prueba@example.com\n[core]\n\tautocrlf = false\n[init]\n\tdefaultBranch = develop\n[commit]\n\tgpgsign = false\n[tag]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n";
 
 /// Una carpeta temporal con su configuracion de git aislada.
 pub struct Fixture {

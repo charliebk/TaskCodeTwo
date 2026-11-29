@@ -189,9 +189,10 @@ pub(crate) fn externo(e: impl std::fmt::Display) -> Mensaje {
     Mensaje::externo(e.to_string())
 }
 
-/// Ruta como texto para la linea.
+/// Ruta como texto para la linea, con un solo separador: el del sistema en
+/// que corre `tc2` ([`Sistema::ruta`]).
 pub(crate) fn t(p: &Path) -> String {
-    p.display().to_string()
+    crate::instalacion::Sistema::actual().ruta(p)
 }
 
 #[cfg(test)]
