@@ -24,7 +24,7 @@
 //! las primeras 50 anotaciones) y un `anotaciones-<k>.json` por cada lote
 //! siguiente. `--extra` son lineas que van al final del resumen (la
 //! seleccion y el estado de cada revisora). Linea: `hallazgos ok
-//! veredicto=<rojo|verde|incompleta> conclusion=<success|failure>
+//! veredicto=<rojo|verde|incompleta|tope> conclusion=<success|failure>
 //! criticos=N importantes=M menores=K revisoras=R incompletas=I lotes=L`.
 //! Un veredicto rojo no es un fallo de la orden: sale `ok`.
 //!
@@ -819,4 +819,32 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
         .con("bytes", texto.len().to_string())
         .con("cortado", si(partes.cortado()))
         .con("abiertos", si(partes.abiertos.is_some())))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::Dictamen;
+
+    /// 4D-95: la linea de `veredicto` de la cabecera nombra todos los
+    /// dictamenes que puede escribir (sin lista de variantes, se enumeran).
+    #[test]
+    fn cabecera_nombra_todos_los_dictamenes() {
+        let fuente = include_str!("orden.rs");
+        let inicio = fuente.find("veredicto=<").expect("linea de veredicto") + "veredicto=<".len();
+        let fin = inicio + fuente[inicio..].find('>').expect("cierre de veredicto");
+        let nombrados: Vec<&str> = fuente[inicio..fin].split('|').collect();
+        for d in [
+            Dictamen::Rojo,
+            Dictamen::Verde,
+            Dictamen::Incompleta,
+            Dictamen::Tope,
+        ] {
+            assert!(
+                nombrados.contains(&d.texto()),
+                "falta {} en veredicto=<{}>",
+                d.texto(),
+                nombrados.join("|")
+            );
+        }
+    }
 }

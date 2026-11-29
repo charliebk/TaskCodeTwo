@@ -10,9 +10,12 @@
 //! | conveniente | engram, context7 y rtk: avisa y sigue |
 //! | estorba | la 0.16 (`taskcode-plugin`) habilitada a la vez: avisa |
 //!
-//! No depende de `doctor`: `init`, `start` y `seleccionar` lo usan con su
-//! propio adaptador. Sin E/S: lo que hay en la maquina entra ya leido
-//! (inventario, servidores MCP y ejecutables encontrados en el PATH).
+//! No depende de `doctor`, pero hoy solo lo llama `doctor --recursos`
+//! ([`Momento::Doctor`]). [`Momento::Init`] y [`Momento::Start`] son los
+//! momentos de F1-14 punto 8 aun sin conectar: `start` que para por recursos
+//! queda fuera (adenda F4-6 de F1-15, punto 7). Sin E/S: lo que hay en la
+//! maquina entra ya leido (inventario, servidores MCP y ejecutables
+//! encontrados en el PATH).
 
 use std::collections::BTreeSet;
 
@@ -37,7 +40,8 @@ pub const INCOMPLETO: &str = "inventario-incompleto";
 /// Nivel de un recurso (F1-14, punto 8).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Nivel {
-    /// Para con el arreglo en `init`, `doctor` y `start`.
+    /// Para con el arreglo en `doctor --recursos` (en `init` y `start`
+    /// cuando se conecten, F1-14 punto 8).
     Obligatorio,
     /// Lo declara el proyecto o la tarea.
     Necesario,
