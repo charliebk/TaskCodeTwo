@@ -22,6 +22,14 @@ crate::i18n::textos! {
         es: "este tc2 habla el protocolo {protocolo} y se pide {rango}: motivo=protocolo-incompatible arreglo=\"tc2 actualizar --cli\"",
         en: "this tc2 speaks protocol {protocolo} and {rango} is required: motivo=protocolo-incompatible arreglo=\"tc2 actualizar --cli\"",
     }
+    PROTOCOLO_INCOMPATIBLE_PLUGIN {
+        es: "este tc2 habla el protocolo {protocolo} y el plugin pide {rango}: motivo=protocolo-incompatible arreglo=\"actualiza el plugin taskcodetwo con /plugin en Claude Code\"",
+        en: "this tc2 speaks protocol {protocolo} and the plugin requires {rango}: motivo=protocolo-incompatible arreglo=\"update the taskcodetwo plugin with /plugin in Claude Code\"",
+    }
+    PROTOCOLO_INCOMPATIBLE_GESTOR {
+        es: "este tc2 habla el protocolo {protocolo} y se pide {rango}; lo ha instalado {gestor}: motivo=protocolo-incompatible arreglo=\"actualiza tc2 con {gestor}\"",
+        en: "this tc2 speaks protocol {protocolo} and {rango} is required; it was installed by {gestor}: motivo=protocolo-incompatible arreglo=\"update tc2 with {gestor}\"",
+    }
     USO_ACTUALIZAR {
         es: "uso: actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json] (actualizar un proyecto, sin --cli, llega con F9-2)",
         en: "usage: actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json] (updating a project, without --cli, comes with F9-2)",
