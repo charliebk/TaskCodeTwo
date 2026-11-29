@@ -1,6 +1,6 @@
 ---
 id: TASK-027
-titulo: "F2-12 taskctl actualizar --cli y aviso de version nueva"
+titulo: "F2-12 tc2 actualizar --cli y aviso de version nueva"
 tipo: feature
 sprint: 2
 etiquetas: []
