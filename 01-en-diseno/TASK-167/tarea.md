@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-167-regla-4d-scripts-workflows-y-xtask
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -36,3 +36,9 @@ oráculo independiente para ultima_estable, un script común para la release de 
 - [ ] 4D-92 (Diluvio MENOR, crates/distribucion/src/lib.rs:258) corregido y comprobado contra el informe: Caso A9-04, abierto. Predicado del sufijo y mensaje de error repetidos (frente a :170-174)
 - [ ] 4D-93 (Desviacion MENOR, plantillas/gitlab/verificacion.gitlab-ci.yml:103) corregido y comprobado contra el informe: Caso A10-03, abierto. La clave sigue con 4 campos y sin ordenes (frente a .github/workflows/verificacion.yml:242-243)
 - [ ] 4D-94 (Diluvio MENOR, crates/tc2/tests/fixtures/plataforma/github/observado.json:1) corregido y comprobado contra el informe: Caso A10-04, abierto. observado.json y gitlab/observado-e2e.json no los lee ningún test y los 6 de GitLab citan un observado.json que no está en su carpeta
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T02:32:33Z | plan | automatico | persona | 0.20.0 |
