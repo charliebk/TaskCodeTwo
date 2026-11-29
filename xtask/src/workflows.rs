@@ -973,14 +973,17 @@ fn ruta_bash() -> PathBuf {
     ruta
 }
 
-/// Ejecuta `script` con el `bash` de [`ruta_bash`] (`bash -c`) y el `entorno`
-/// dado: `Ok` con lo que imprime, recortado, o `Err` con el codigo de salida y
-/// el error. La unica forma de lanzar un `run:` o un trozo de script desde
-/// las pruebas de `xtask` (4D-90).
+/// Ejecuta `script` con el `bash` de [`ruta_bash`] y el `entorno` dado: `Ok`
+/// con lo que imprime, recortado, o `Err` con el codigo de salida y el error.
+/// La unica forma de lanzar un `run:` o un trozo de script desde las pruebas
+/// de `xtask` (4D-90). El script va en una variable de entorno y no como
+/// argumento de `bash -c`: en Windows, el bash de Git deshace un `\\` de la
+/// linea de ordenes y `${x#\\}` llegaria como `${x#\}` (TASK-114).
 pub(crate) fn bash(script: &str, entorno: &[(&str, &str)]) -> Result<String, String> {
     let proceso = std::process::Command::new(ruta_bash())
         .arg("-c")
-        .arg(script)
+        .arg("eval \"$XTASK_SCRIPT\"")
+        .env("XTASK_SCRIPT", script)
         .envs(entorno.iter().copied())
         .output()
         .unwrap_or_else(|e| panic!("bash no arranca (hace falta bash en el PATH): {e}"));

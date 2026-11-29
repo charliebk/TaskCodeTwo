@@ -29,6 +29,8 @@
 #[cfg(test)]
 mod instaladores;
 #[cfg(test)]
+mod lanzadores;
+#[cfg(test)]
 mod workflows;
 
 use std::path::{Path, PathBuf};
