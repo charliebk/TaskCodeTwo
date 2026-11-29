@@ -219,6 +219,7 @@ mod tests {
             dir: &principal,
             git: &git,
             credenciales: &credenciales,
+            shell: crate::instalacion::Shell::Sh,
         };
         let r = aplicar(
             &Efecto::Excluir {
