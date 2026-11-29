@@ -86,3 +86,38 @@ fn version_json_del_binario_con_su_sha256() {
     assert_eq!(v["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(v.as_object().map(serde_json::Map::len), Some(4));
 }
+
+/// 4D-104: un argumento que no es UTF-8 sale con el codigo de `uso`
+/// (`Resultado::Uso`), no con un numero escrito a mano.
+#[test]
+fn argumento_no_utf8_sale_con_el_codigo_de_uso() {
+    #[cfg(unix)]
+    let malo = {
+        use std::os::unix::ffi::OsStringExt;
+        std::ffi::OsString::from_vec(vec![b'a', 0xff, b'b'])
+    };
+    #[cfg(windows)]
+    let malo = {
+        use std::os::windows::ffi::OsStringExt;
+        // Una mitad de par sustituto sola: UTF-16 invalido.
+        std::ffi::OsString::from_wide(&[u16::from(b'a'), 0xD800, u16::from(b'b')])
+    };
+    let o = match comun::orden_tc2()
+        .arg("status")
+        .arg(&malo)
+        .env("TC2_IDIOMA", "es")
+        .output()
+    {
+        Ok(o) => o,
+        Err(e) => panic!("no se pudo lanzar tc2: {e}"),
+    };
+    assert_eq!(
+        o.status.code(),
+        Some(i32::from(tc2::contrato::Resultado::Uso.codigo()))
+    );
+    assert!(o.stdout.is_empty());
+    assert_eq!(
+        String::from_utf8_lossy(&o.stderr),
+        "tc2: argumento que no es UTF-8\n"
+    );
+}
