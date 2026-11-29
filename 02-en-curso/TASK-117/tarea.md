@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ Cerrar los MENORES aceptados en TASK-078.
 |---|---|---|---|---|
 | 2026-11-29T15:35:11Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-29T15:40:26Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-29T15:40:27Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
