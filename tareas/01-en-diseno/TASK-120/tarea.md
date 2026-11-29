@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 646317
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
@@ -37,3 +37,9 @@ Cerrar los MENORES aceptados en TASK-029.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T18:18:34Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29T18:30:59Z | diseno | agente:a19be0ff7f8582876 | 28 | 64669 | 565471 | 16149 | 22 | 646317 | - | - |
