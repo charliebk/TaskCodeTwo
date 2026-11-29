@@ -973,6 +973,28 @@ fn ruta_bash() -> PathBuf {
     ruta
 }
 
+/// Ejecuta `script` con el `bash` de [`ruta_bash`] (`bash -c`) y el `entorno`
+/// dado: `Ok` con lo que imprime, recortado, o `Err` con el codigo de salida y
+/// el error. La unica forma de lanzar un `run:` o un trozo de script desde
+/// las pruebas de `xtask` (4D-90).
+pub(crate) fn bash(script: &str, entorno: &[(&str, &str)]) -> Result<String, String> {
+    let proceso = std::process::Command::new(ruta_bash())
+        .arg("-c")
+        .arg(script)
+        .envs(entorno.iter().copied())
+        .output()
+        .unwrap_or_else(|e| panic!("bash no arranca (hace falta bash en el PATH): {e}"));
+    if proceso.status.success() {
+        Ok(String::from_utf8_lossy(&proceso.stdout).trim().to_owned())
+    } else {
+        Err(format!(
+            "{:?}: {}",
+            proceso.status.code(),
+            String::from_utf8_lossy(&proceso.stderr).trim()
+        ))
+    }
+}
+
 /// Ejecuta con `bash` el `run:` de «Perfiles del evento» extraido de `texto`,
 /// con el entorno del paso simulado, y devuelve lo que escribe en
 /// `GITHUB_OUTPUT` (o el error y el codigo de salida).
@@ -992,28 +1014,20 @@ fn perfiles_del_evento(
         N.fetch_add(1, Ordering::Relaxed)
     ));
     std::fs::write(&salida, "").unwrap_or_else(|e| panic!("{}: {e}", salida.display()));
-    let proceso = std::process::Command::new(ruta_bash())
-        .arg("-c")
-        .arg(&script)
-        .env("EVENTO", evento)
-        .env("BASE", base)
-        .env("ORIGEN", origen)
-        .env("FORZADOS", "")
-        .env("COLA", cola)
-        .env("GITHUB_OUTPUT", &salida)
-        .output()
-        .unwrap_or_else(|e| panic!("bash no arranca (hace falta bash en el PATH): {e}"));
+    let resultado = bash(
+        &script,
+        &[
+            ("EVENTO", evento),
+            ("BASE", base),
+            ("ORIGEN", origen),
+            ("FORZADOS", ""),
+            ("COLA", cola),
+            ("GITHUB_OUTPUT", &salida.to_string_lossy()),
+        ],
+    );
     let escrito = std::fs::read_to_string(&salida).unwrap_or_default();
     let _ = std::fs::remove_file(&salida);
-    if proceso.status.success() {
-        Ok(escrito.trim().to_owned())
-    } else {
-        Err(format!(
-            "{:?}: {}",
-            proceso.status.code(),
-            String::from_utf8_lossy(&proceso.stderr).trim()
-        ))
-    }
+    resultado.map(|_| escrito.trim().to_owned())
 }
 
 /// Adenda F5-3 de F1-7 (D1): con `cola-de-merge` el PR corre la impacto y el
@@ -1085,22 +1099,7 @@ fn la_cola_de_merge_elige_los_perfiles_del_evento() {
 /// entorno del paso simulado; devuelve lo que imprime o el codigo de salida y
 /// el error.
 fn runner_propio(texto: &str, entorno: &[(&str, &str)]) -> Result<String, String> {
-    let script = run_del_paso(texto, "buscar", "Runner propio");
-    let proceso = std::process::Command::new(ruta_bash())
-        .arg("-c")
-        .arg(&script)
-        .envs(entorno.iter().copied())
-        .output()
-        .unwrap_or_else(|e| panic!("bash no arranca (hace falta bash en el PATH): {e}"));
-    if proceso.status.success() {
-        Ok(String::from_utf8_lossy(&proceso.stdout).trim().to_owned())
-    } else {
-        Err(format!(
-            "{:?}: {}",
-            proceso.status.code(),
-            String::from_utf8_lossy(&proceso.stderr).trim()
-        ))
-    }
+    bash(&run_del_paso(texto, "buscar", "Runner propio"), entorno)
 }
 
 /// Entradas del workflow con el runner de la pesada dado (JSON de runs-on) y
