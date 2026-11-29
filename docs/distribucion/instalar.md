@@ -161,8 +161,10 @@ tc2 desinstalar --maquina
   su `command` exactos): el binario de `TC2_INSTALL_DIR` y del directorio por
   defecto (si es este `tc2`, está en la carpeta propia de Windows o responde
   a `tc2 version --json`; otro `tc2` queda `dueno=ajeno`, con
-  `motivo=no-es-tc2` si arranca y no responde como `tc2` o
-  `motivo=no-arranca` si no se puede ejecutar), su `tc2.exe.old` y los temporales `.tc2-*.descarga` y
+  `motivo=no-arranca` si no se puede ejecutar y `motivo=no-es-tc2` en
+  los demás casos: arranca y no responde como `tc2`, no contesta en 10 s o
+  es un enlace simbólico, que no se ejecuta), su `tc2.exe.old` y los
+  temporales `.tc2-*.descarga` y
   `.tc2.nuevo.*`; el bloque entre marcas de `~/.profile`, `~/.bashrc`,
   `~/.zshrc` y `~/.bash_profile` (el resto del perfil queda igual byte a
   byte, salvo el salto de línea final que `install.sh` añadió a un perfil que
