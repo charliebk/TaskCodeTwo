@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-29. No editar a mano.
 
-## Planificadas (00-planificadas) — 50
+## Planificadas (00-planificadas) — 49
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -52,7 +52,6 @@ TASK-133  F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona 
 TASK-134  F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135  F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb                (sin asignar)
-TASK-166  Regla 4D: Tests que no prueban                                                                   (sin asignar)
 TASK-167  Regla 4D: Scripts, workflows y xtask                                                             (sin asignar)
 TASK-168  Regla 4D: Menores de codigo                                                                      (sin asignar)
 TASK-169  Regla 4D: Menores de documentacion, tests y fixtures                                             (sin asignar)
@@ -67,7 +66,7 @@ ID        Titulo                                Asignado
 TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 107
+## Terminadas (04-terminadas) — 108
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -179,4 +178,5 @@ TASK-162   Regla 4D: Tablas Markdown, eventos y estados                         
 TASK-163   Regla 4D: Listas repetidas en verificacion, revision e i18n                                                                charlie.bk@gmail.com
 TASK-164   Regla 4D: Seleccion                                                                                                        charlie.bk@gmail.com
 TASK-165   Regla 4D: init, desinstalar y doctor                                                                                       charlie.bk@gmail.com
+TASK-166   Regla 4D: Tests que no prueban                                                                                             charlie.bk@gmail.com
 ```
