@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-169-regla-4d-menores-de-documentacion-tests
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ textos que citan la 0.16 o fases viejas, tests en su sitio y sin bloques repetid
 |---|---|---|---|---|
 | 2026-11-29T06:43:38Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-29T06:53:23Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-29T06:53:25Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
