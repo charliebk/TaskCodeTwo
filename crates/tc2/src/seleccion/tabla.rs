@@ -432,5 +432,10 @@ mod tests {
         assert!(con("`siempre`", "`revisora-del-dominio`").is_err());
         assert!(con("`dominio-con-revisora`", "`revisora-del-dominio`").is_ok());
         assert!(con("`siempre`", "`revisoras-de-rutas+generica-si-sueltas`").is_err());
+        // MEN-1 de TASK-162 (TASK-166): un carril fuera de `Carril::TODOS` en
+        // `tabla-modelo` es error de lectura.
+        let e = modelo(&ADR.replace("| M01 | `errata` |", "| M01 | `otro` |"))
+            .expect_err("el carril `otro` no existe");
+        assert!(e.contains("carril desconocido"), "{e}");
     }
 }
