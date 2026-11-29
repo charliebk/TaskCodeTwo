@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 943101
 tokens_implementacion: 15252624
-tokens_revision: null
+tokens_revision: 9059685
 creado: 2026-11-17
 actualizado: 2026-11-29
 dependencias: []
@@ -99,6 +99,7 @@ pasa a `t` (misma conversion en todo el plan de init).
 
 ## Autorrevision
 
+- 4D menores — 5a16d17: MEN-2 (calidad) solo doc; usos buscados de no-es-tc2 en docs/ y maquina.rs:367-405; 0 tests mutados (sin codigo).
 - 4D — 2da1200: helper buscado (ejecutar_con_limite, seguro, Accion::aviso, orden_borrar, config::leer reutilizados; solo nuevo el enum privado Veredicto), usos buscados (plan_dato::t, fn t de inventario, init/aplicar.rs), criterios citados (C1-C6), 10 tests mutados (M1-M8, M6a/M6b) en rojo.
 - **4D.** Duplicacion: el `fn t` de `inventario.rs` desaparece; la
   conversion vive solo en `Sistema::ruta`. Desviacion: `init/aplicar.rs`
@@ -133,6 +134,7 @@ pasa a `t` (misma conversion en todo el plan de init).
 | 2026-11-29T15:40:26Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-29T15:40:27Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T17:23:00Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T18:18:11Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -141,7 +143,16 @@ pasa a `t` (misma conversion en todo el plan de init).
 | 2026-11-29T15:40:25Z | diseno | agente:afe79b865cfa68b8e | 42 | 71109 | 855618 | 16332 | 36 | 943101 | - | - |
 | 2026-11-29T17:23:00Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 36 | 15596 | 2001529 | 3442 | 0 | 2020603 | - | - |
 | 2026-11-29T17:23:00Z | implementacion | agente:a31f9a0733e590376 | 212 | 1060775 | 12117387 | 53647 | 17 | 13232021 | - | - |
+| 2026-11-29T17:55:01Z | revision | agente:ac59093f4bc5dc7a1 | 90 | 118201 | 4365297 | 16674 | 5 | 4500262 | 1 | rust-wasm-reviewer |
+| 2026-11-29T17:55:01Z | revision | agente:acd9922a5596252f2 | 106 | 120963 | 4421237 | 17117 | 9 | 4559423 | 1 | code-quality-reviewer |
 
 ## Verificacion ligera
 
 - 2026-11-29T17:54:55Z: ronda 1; commit revisado f2096f0457de8f5abe273ddf56e0d748b7d2db62; commit verificado 5a16d1775b67efbb7f429776b7e6941448c1eb21; ficheros: docs/distribucion/instalar.md; corregidos: MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 130 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 158 min
+- Paso de la hora: 158 min reales frente a 130 estimados
+- Cierre (finish): 1383 s, de 2026-11-29T17:55:08Z a 2026-11-29T18:18:11Z

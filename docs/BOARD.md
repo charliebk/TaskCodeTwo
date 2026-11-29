@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-11-29. No editar a mano.
 
-## Planificadas (00-planificadas) — 45
+## Planificadas (00-planificadas) — 44
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -35,7 +35,6 @@ TASK-090  F8-7 Metricas finales de cada tarea y de cada lote                    
 TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas                                                    (sin asignar)
 TASK-092  F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
 TASK-093  F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
-TASK-117  Seguimiento de F2-14: menores aceptados de tc2 desinstalar                                       (sin asignar)
 TASK-119  Seguimiento de F3-1: menores aceptados de tc2 init                                               (sin asignar)
 TASK-120  Seguimiento de F3-2: menores aceptados de tc2 import                                             (sin asignar)
 TASK-121  Seguimiento de F3-3: menores aceptados de tc2 next                                               (sin asignar)
@@ -62,7 +61,7 @@ ID        Titulo                                Asignado
 TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 112
+## Terminadas (04-terminadas) — 113
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -137,6 +136,7 @@ TASK-113   Puerta de valor F10: informe, datos y descarte del H10               
 TASK-114   F2-12b Lanzador del plugin que fija la version del CLI                                                                     charlie.bk@gmail.com
 TASK-115   Seguimiento de F2-12: menores de actualizar --cli y mock HTTP estable                                                      charlie.bk@gmail.com
 TASK-116   Nombres de la 2.0 alineados con F1-12 D1a                                                                                  charlie.bk@gmail.com
+TASK-117   Seguimiento de F2-14: menores aceptados de tc2 desinstalar                                                                 charlie.bk@gmail.com
 TASK-118   Aplicar las puertas (rulesets) desde tc2 init                                                                              charlie.bk@gmail.com
 TASK-125   Seguimiento de F3-10: quitar la copia vieja de la regla de actividad                                                       charlie.bk@gmail.com
 TASK-127   Escrituras de estado con muchos ficheros fallan en Windows (git hash-object)                                               charlie.bk@gmail.com
