@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [distribucion, plugin]
 complejidad: media
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-16
-actualizado: 2026-11-16
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -29,3 +29,9 @@ Lanzador del plugin (tc2, tc2.cmd, tc2.ps1) que lee cli.lock, comprueba la versi
 ## Criterios de aceptacion
 - [ ] El lanzador arranca el tc2 de la version de cli.lock en Windows, macOS y Linux (test por sistema)
 - [ ] Con un tc2 de protocolo incompatible el lanzador avisa con el comando que lo arregla y sale distinto de 0 (test)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T08:39:08Z | plan | automatico | persona | 0.20.0 |
