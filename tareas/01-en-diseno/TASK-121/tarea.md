@@ -7,7 +7,7 @@ etiquetas: [grafo, tests]
 complejidad: simple
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-121-seguimiento-de-f3-3-menores-aceptados-de
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -38,6 +38,7 @@ Cerrar los MENORES aceptados en TASK-030.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T18:18:37Z | plan | automatico | persona | 0.20.0 |
+| 2026-11-29T23:58:44Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
