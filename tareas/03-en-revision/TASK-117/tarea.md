@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 943101
-tokens_implementacion: null
+tokens_implementacion: 15252624
 tokens_revision: null
 creado: 2026-11-17
 actualizado: 2026-11-29
@@ -131,9 +131,12 @@ pasa a `t` (misma conversion en todo el plan de init).
 | 2026-11-29T15:35:11Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-29T15:40:26Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-29T15:40:27Z | start | automatico | persona | 0.20.0 |
+| 2026-11-29T17:23:00Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-29T15:40:25Z | diseno | agente:afe79b865cfa68b8e | 42 | 71109 | 855618 | 16332 | 36 | 943101 | - | - |
+| 2026-11-29T17:23:00Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 36 | 15596 | 2001529 | 3442 | 0 | 2020603 | - | - |
+| 2026-11-29T17:23:00Z | implementacion | agente:a31f9a0733e590376 | 212 | 1060775 | 12117387 | 53647 | 17 | 13232021 | - | - |
