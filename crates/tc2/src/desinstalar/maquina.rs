@@ -89,11 +89,14 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
         // Solo es nuestro si es este `tc2`, si esta en la carpeta propia de
         // Windows o si dice ser `tc2` (`version --json`). Un enlace a otra
         // cosa o una herramienta ajena llamada `tc2` se quedan.
-        let hay_bin = bin.is_file() && (es_exe || e.dir_propio(&dir) || es_tc2(&bin));
-        if bin.is_file() && !hay_bin {
-            v.push(
-                Accion::nueva(t(&bin), "binario", "ajeno", Decision::Conserva).motivo("no-es-tc2"),
-            );
+        let ajeno = if !bin.is_file() || es_exe || e.dir_propio(&dir) {
+            None
+        } else {
+            es_tc2(&bin).motivo_de_ajeno()
+        };
+        let hay_bin = bin.is_file() && ajeno.is_none();
+        if let Some(motivo) = ajeno {
+            v.push(Accion::nueva(t(&bin), "binario", "ajeno", Decision::Conserva).motivo(motivo));
         }
         let en_uso = hay_bin
             && windows
@@ -219,7 +222,7 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
         match e.modo() {
             Modo::Plugin => {
                 let orden = plugins.first().map_or_else(
-                    || "claude plugin uninstall 'taskcodetwo'".to_owned(),
+                    || format!("claude plugin uninstall {}", crate::huella::NOMBRE),
                     Clone::clone,
                 );
                 v.push(
@@ -355,21 +358,52 @@ pub(super) fn plan(c: &Contexto<'_>, v: &mut Vec<Accion>) -> Result<(), Informe>
 /// Tiempo maximo de `<binario> version --json` al comprobar si es `tc2`.
 const ESPERA_VERSION: std::time::Duration = std::time::Duration::from_secs(10);
 
+/// Lo que se sabe de un binario llamado `tc2` tras ejecutar su
+/// `version --json`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Veredicto {
+    /// Responde como `tc2`.
+    Tc2,
+    /// Arranca (o se pasa del plazo, o es un enlace) y no es `tc2`.
+    Otro,
+    /// No se puede ejecutar.
+    NoArranca,
+}
+
+impl Veredicto {
+    /// Motivo de la linea `ajeno`, o `None` si es `tc2`.
+    fn motivo_de_ajeno(self) -> Option<&'static str> {
+        match self {
+            Self::Tc2 => None,
+            Self::Otro => Some("no-es-tc2"),
+            Self::NoArranca => Some("no-arranca"),
+        }
+    }
+}
+
 /// Si `bin` es un `tc2`: no es un enlace simbolico y responde a
 /// `version --json` con su version y su protocolo (ADR F1-14, punto 5).
-fn es_tc2(bin: &Path) -> bool {
+/// Se ejecuta tambien con `--simular` (`docs/distribucion/instalar.md`).
+fn es_tc2(bin: &Path) -> Veredicto {
     if std::fs::symlink_metadata(bin).is_ok_and(|m| m.file_type().is_symlink()) {
-        return false;
+        return Veredicto::Otro;
     }
     let mut cmd = std::process::Command::new(bin);
     cmd.args(["version", "--json"]);
-    let Ok(Some(o)) = crate::actualizar_cli::ejecutar_con_limite(cmd, ESPERA_VERSION) else {
-        return false;
+    let o = match crate::actualizar_cli::ejecutar_con_limite(cmd, ESPERA_VERSION) {
+        Err(_) => return Veredicto::NoArranca,
+        Ok(None) => return Veredicto::Otro,
+        Ok(Some(o)) => o,
     };
     let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap_or_default();
-    o.status.success()
+    if o.status.success()
         && v.get("version").is_some_and(serde_json::Value::is_string)
         && v.get("protocolo").is_some_and(serde_json::Value::is_u64)
+    {
+        Veredicto::Tc2
+    } else {
+        Veredicto::Otro
+    }
 }
 
 /// `plugins/installed_plugins.json` de Claude Code (solo lectura), si esta
@@ -400,7 +434,8 @@ fn seguro(t: &str) -> bool {
 
 /// Ordenes `claude plugin uninstall` del plugin de la 2.0, una por scope en
 /// que este instalado. Una clave o un scope con otros caracteres no se pone
-/// en una orden; la clave va entre comillas simples.
+/// en una orden; asi, sin comillas, la orden vale igual en cmd.exe,
+/// PowerShell y `sh`.
 fn plugins(instalados: Option<&serde_json::Value>) -> Vec<String> {
     let mut ordenes = Vec::new();
     let Some(m) = instalados
@@ -423,10 +458,10 @@ fn plugins(instalados: Option<&serde_json::Value>) -> Vec<String> {
             })
             .unwrap_or_default();
         if scopes.is_empty() {
-            ordenes.push(format!("claude plugin uninstall '{clave}'"));
+            ordenes.push(format!("claude plugin uninstall {clave}"));
         }
         for s in scopes {
-            ordenes.push(format!("claude plugin uninstall '{clave}' --scope {s}"));
+            ordenes.push(format!("claude plugin uninstall {clave} --scope {s}"));
         }
     }
     ordenes
@@ -528,4 +563,38 @@ fn claude(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// TASK-117: las ordenes de `claude plugin uninstall` no llevan comillas
+    /// ni nada que un shell interprete, asi que valen igual en cmd.exe,
+    /// PowerShell y `sh`; con scope y sin el.
+    #[test]
+    fn ordenes_de_plugin_sin_comillas_ni_metacaracteres() {
+        let instalados = serde_json::json!({"plugins": {
+            "taskcodetwo@m": [{"scope": "user"}, {"scope": "project"}],
+            "taskcodetwo@otro": [],
+            "taskcodetwo@m;rm -rf": [{"scope": "user"}],
+            "taskcodetwo@x": [{"scope": "user'"}],
+        }});
+        let ordenes = plugins(Some(&instalados));
+        assert_eq!(
+            ordenes,
+            vec![
+                "claude plugin uninstall taskcodetwo@m --scope user",
+                "claude plugin uninstall taskcodetwo@m --scope project",
+                "claude plugin uninstall taskcodetwo@otro",
+                "claude plugin uninstall taskcodetwo@x",
+            ]
+        );
+        for o in &ordenes {
+            assert!(
+                !o.contains(['\'', '"', '%', '^', '&', '|', ';', '$']),
+                "{o}"
+            );
+        }
+    }
 }

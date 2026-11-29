@@ -131,6 +131,17 @@ impl Sistema {
         }
     }
 
+    /// Ruta como texto con un solo separador, el de este sistema: en Windows,
+    /// `/` pasa a `\`; en Unix `\` es valido dentro de un nombre y no se toca
+    /// (TASK-117).
+    pub fn ruta(self, p: &Path) -> String {
+        let s = p.display().to_string();
+        match self {
+            Self::Windows => s.replace('/', "\\"),
+            Self::Mac | Self::Linux => s,
+        }
+    }
+
     /// Argumento entrecomillado para el shell de la persona: una ruta con
     /// espacios, `;` o `'` no parte la orden ni ejecuta nada. Comillas
     /// simples en los dos, que no expanden nada; dentro, la `'` se escribe

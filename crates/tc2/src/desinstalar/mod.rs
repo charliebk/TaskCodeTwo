@@ -288,9 +288,10 @@ impl Hecho {
     }
 }
 
-/// Orden `rm` para la persona, segun el sistema.
+/// Orden `rm` para la persona, segun el sistema (tambien el separador de la
+/// ruta).
 pub(crate) fn orden_borrar(sistema: Sistema, ruta: &Path) -> String {
-    let r = ruta.display().to_string();
+    let r = sistema.ruta(ruta);
     match sistema {
         Sistema::Windows => format!(
             "Remove-Item -LiteralPath {} -Recurse -Force",
@@ -599,9 +600,11 @@ mod tests {
             "rm -rf '/a'\\''b'"
         );
         // TASK-152 (MEN-1 de la revision 1): la rama de PowerShell dobla la `'`.
+        // TASK-117: y la ruta va con el separador de Windows, en cualquier
+        // anfitrion; la de Unix queda tal cual (arriba).
         assert_eq!(
             orden_borrar(Sistema::Windows, Path::new("C:/a'b")),
-            "Remove-Item -LiteralPath 'C:/a''b' -Recurse -Force"
+            r"Remove-Item -LiteralPath 'C:\a''b' -Recurse -Force"
         );
     }
 }

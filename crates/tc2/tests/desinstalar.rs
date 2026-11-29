@@ -609,6 +609,99 @@ fn config_solo_con_la_opcion() {
     assert_eq!(decisiones(&h, "config"), vec!["borra", "borra"]);
 }
 
+/// TASK-117: una config de la 2.0 (`formato: 2`) con el esquema roto no se
+/// borra con `--config`: queda para la persona, con la orden en stderr.
+#[test]
+fn config_formato_2_rota_queda_para_la_persona() {
+    let f = Fixture::nueva("desinstalar-config-rota");
+    let (_bare, clon) = f.remoto_y_clon();
+    let rota = "---\nformato: 2\nclave_que_no_existe: 1\n";
+    escribir(&clon, ".taskcode/config.yml", rota);
+    let e = entorno(Sistema::Linux, &f.raiz.join("home"), f.raiz.join("tc2"));
+    let h = correr(
+        &e,
+        &clon,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--proyecto", "--config"],
+    );
+    let s = h.salida_en(false, Idioma::Es);
+    assert_eq!(
+        std::fs::read_to_string(clon.join(".taskcode/config.yml")).unwrap(),
+        rota
+    );
+    assert!(
+        s.stdout.contains(
+            "clase=config dueno=taskcodetwo decision=persona motivo=config-invalida orden=rm%20-rf%20"
+        ),
+        "{}",
+        s.stdout
+    );
+    assert!(
+        s.stderr.contains("rm -rf '") && s.stderr.contains("config.yml'"),
+        "{}",
+        s.stderr
+    );
+}
+
+/// TASK-117 (criterio 5): las rutas y ordenes de la salida llevan un solo
+/// separador, el del sistema, aunque lleguen con `/` mezclados (como
+/// `LOCALAPPDATA` o el ejecutable leidos del entorno). El sufijo `#...` de
+/// un miembro de `settings.json` no es ruta.
+#[test]
+fn rutas_con_un_solo_separador() {
+    let f = Fixture::nueva("desinstalar-separador");
+    let home = f.raiz.join("home");
+    let sistema = Sistema::actual();
+    // Fuera de los instaladores: su linea lleva una orden con la ruta.
+    let exe = home.join("otro/sitio").join(sistema.binario());
+    escribir(exe.parent().unwrap(), sistema.binario(), "fuera");
+    if sistema == Sistema::Windows {
+        let _ = instalacion_windows(&home);
+    } else {
+        let _ = instalacion_unix(&home);
+    }
+    escribir(
+        &home.join(".claude"),
+        "settings.json",
+        "{\"statusLine\": {\"type\": \"command\", \"command\": \"tc2 estado --stdin\"}}\n",
+    );
+    let mut e = entorno(sistema, &home, exe);
+    e.local_app_data = Some(home.join("AppData/Local"));
+    let h = correr(
+        &e,
+        &f.raiz,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--maquina", "--simular"],
+    );
+    let otro = if cfg!(windows) { '/' } else { '\\' };
+    for a in &h.acciones {
+        for texto in std::iter::once(a.ruta.as_str()).chain(a.orden.as_deref()) {
+            let ruta = texto.split('#').next().unwrap();
+            assert!(!ruta.contains(otro), "{texto}\n{}", stdout(&h));
+        }
+    }
+    assert!(
+        h.acciones
+            .iter()
+            .any(|a| a.motivo.as_deref() == Some("fuera-de-los-instaladores") && a.orden.is_some()),
+        "{}",
+        stdout(&h)
+    );
+}
+
+/// TASK-117 (criterio 6): el gitconfig de las fixtures apaga el
+/// mantenimiento y el gc automaticos, que en macOS creaban
+/// `.git/objects/maintenance.lock` mientras se tomaba una instantanea.
+#[test]
+fn la_fixture_desactiva_el_mantenimiento_automatico() {
+    let f = Fixture::nueva("desinstalar-mantenimiento");
+    let valor = |clave: &str| f.crudo(&f.raiz, &["config", "--get", clave]);
+    assert_eq!(valor("maintenance.auto").trim(), "false");
+    assert_eq!(valor("gc.auto").trim(), "0");
+}
+
 /// Revision 1, MEN-3: lanzado desde dentro de un worktree que se va a
 /// quitar, o con un worktree bloqueado (`git worktree lock`), `rechazada`
 /// sin tocar nada.
@@ -692,8 +785,9 @@ fn rama_de_estado_adelantada_avisa_con_el_sha() {
     );
 }
 
-/// Revision 1, MEN-5 de rust: un `tc2` que no es el nuestro (no responde a
-/// `version --json`) en `~/.local/bin` se queda como `ajeno`.
+/// Revision 1, MEN-5 de rust: un `tc2` que no es el nuestro en
+/// `~/.local/bin` se queda como `ajeno`. TASK-117: este no arranca (no es
+/// ejecutable), y la linea lo dice.
 #[test]
 fn un_tc2_ajeno_no_se_borra() {
     let f = Fixture::nueva("desinstalar-ajeno");
@@ -709,8 +803,72 @@ fn un_tc2_ajeno_no_se_borra() {
         &["--maquina"],
     );
     assert!(bin.join("tc2").is_file());
-    assert!(stdout(&h).contains("clase=binario dueno=ajeno decision=conserva motivo=no-es-tc2"));
+    assert!(
+        stdout(&h).contains("clase=binario dueno=ajeno decision=conserva motivo=no-arranca"),
+        "{}",
+        stdout(&h)
+    );
     assert_eq!(h.informe.resultado, Resultado::SinCambios);
+}
+
+/// Entorno del sistema anfitrion con `install_dir/tc2[.exe]`, copia de
+/// `origen`. La fixture va en `target/tmp` (antivirus, ver `en_target`).
+fn con_binario_instalado(f: &Fixture, origen: &Path) -> (Entorno, PathBuf) {
+    let sistema = Sistema::actual();
+    let dir = f.raiz.join("instalado");
+    std::fs::create_dir_all(&dir).unwrap();
+    let bin = dir.join(sistema.binario());
+    std::fs::copy(origen, &bin).unwrap();
+    let mut e = entorno(
+        sistema,
+        &f.raiz.join("home"),
+        f.raiz.join("otro").join(sistema.binario()),
+    );
+    e.install_dir = Some(dir);
+    (e, bin)
+}
+
+/// TASK-117: un binario llamado `tc2` que arranca y no es `tc2` (el propio
+/// ejecutable de este test: a `version --json` responde libtest con una
+/// opcion desconocida y sale 101) se queda como `ajeno` con `no-es-tc2`.
+#[test]
+fn un_tc2_ajeno_que_arranca_no_se_borra() {
+    let f = Fixture::en_target("desinstalar-ajeno-arranca");
+    let (e, bin) = con_binario_instalado(&f, &std::env::current_exe().unwrap());
+    let h = correr(
+        &e,
+        &f.raiz,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--maquina"],
+    );
+    assert!(bin.is_file());
+    assert!(
+        stdout(&h).contains("clase=binario dueno=ajeno decision=conserva motivo=no-es-tc2"),
+        "{}",
+        stdout(&h)
+    );
+}
+
+/// TASK-117: la rama positiva de `es_tc2`: un `tc2` de verdad en
+/// `TC2_INSTALL_DIR` (que no es el que se ejecuta) es nuestro y se borra.
+#[test]
+fn un_tc2_de_verdad_en_install_dir_se_borra() {
+    let f = Fixture::en_target("desinstalar-tc2-de-verdad");
+    let (e, bin) = con_binario_instalado(&f, Path::new(comun::BINARIO));
+    let h = correr(
+        &e,
+        &f.raiz,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--maquina", "--simular"],
+    );
+    assert!(bin.is_file(), "con --simular no se borra");
+    assert!(
+        stdout(&h).contains("clase=binario dueno=taskcodetwo decision=borra"),
+        "{}",
+        stdout(&h)
+    );
 }
 
 /// C7: la rama local de estado solo con `--borrar-tareas <nombre exacto>`;
@@ -786,12 +944,12 @@ fn plugin_y_gestor_no_borran_el_binario() {
         "las otras versiones de la cache si"
     );
     assert!(s.stdout.contains(
-        "clase=binario dueno=plugin decision=persona orden=claude%20plugin%20uninstall%20'taskcodetwo@taskcodetwo'%20--scope%20user"
+        "clase=binario dueno=plugin decision=persona orden=claude%20plugin%20uninstall%20taskcodetwo@taskcodetwo%20--scope%20user"
     ), "{}", s.stdout);
     assert!(s.stdout.contains("clase=cache-cli dueno=taskcodetwo decision=persona motivo=en-uso-por-el-plugin orden=rm%20-rf"));
     assert!(
         s.stderr
-            .contains("claude plugin uninstall 'taskcodetwo@taskcodetwo' --scope user")
+            .contains("claude plugin uninstall taskcodetwo@taskcodetwo --scope user")
     );
     // Gestor: cargo.
     let exe = home.join(".cargo").join("bin").join("tc2");

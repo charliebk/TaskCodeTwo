@@ -6,7 +6,9 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use super::{Accion, Contexto, Decision, Efecto, NOMBRE, Opciones, avisos_de_hooks, t};
+use super::{
+    Accion, Contexto, Decision, Efecto, NOMBRE, Opciones, avisos_de_hooks, orden_borrar, t,
+};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
 use crate::git::estado::dir_comun;
@@ -262,16 +264,24 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
     let config = principal.join(crate::config::RUTA);
     let mut de_la_016 = false;
     if let Some(bytes) = opcional(NOMBRE, &config)? {
-        let de_la_2 = match crate::config::leer(&String::from_utf8_lossy(&bytes)) {
-            Ok(_) => true,
-            Err(e) => matches!(
-                e.motivo,
-                crate::config::Motivo::ConfigInvalida | crate::config::Motivo::FormatoNuevo
-            ),
-        };
+        use crate::config::Motivo;
+        let motivo = crate::config::leer(&String::from_utf8_lossy(&bytes))
+            .err()
+            .map(|e| e.motivo);
+        let de_la_2 = matches!(
+            motivo,
+            None | Some(Motivo::ConfigInvalida | Motivo::FormatoNuevo)
+        );
         de_la_016 = !de_la_2;
         v.push(match (de_la_2, op.config) {
             (false, _) => Accion::nueva(t(&config), "config", "taskcode-016", Decision::Conserva),
+            // Con el esquema roto puede ser una config a medio editar: no se
+            // borra sin que la persona lo vea; se le da la orden (TASK-117).
+            (true, true) if motivo == Some(Motivo::ConfigInvalida) => {
+                Accion::nueva(t(&config), "config", "taskcodetwo", Decision::Persona)
+                    .motivo("config-invalida")
+                    .orden(orden_borrar(c.entorno.sistema, &config))
+            }
             (true, true) => {
                 Accion::con_efecto(t(&config), "config", Efecto::Fichero(config.clone()))
             }

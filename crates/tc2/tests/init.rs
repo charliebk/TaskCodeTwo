@@ -986,6 +986,8 @@ fn montada_en_otra_ruta_da_la_orden_entrecomillada() {
         .find(|l| l.contains("con espacios"))
         .unwrap()
         .to_owned();
+    // git la da con `/`; la salida, con el separador del sistema (TASK-117).
+    let ruta = tc2::instalacion::Sistema::actual().ruta(Path::new(&ruta));
     let orden = h
         .acciones
         .iter()
