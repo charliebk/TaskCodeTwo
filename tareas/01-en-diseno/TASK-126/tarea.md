@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1256440
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-18
@@ -35,3 +35,9 @@ Cerrar lo que quedo fuera de los ficheros citados en la revision de TASK-083.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T18:18:48Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29T20:19:07Z | diseno | agente:a0e9fc4904d0cab57 | 58 | 75702 | 1161667 | 19013 | 40 | 1256440 | - | - |
