@@ -149,7 +149,13 @@ where
         roadmap::NOMBRE => roadmap::orden(&resto, json, idioma, &catalogo),
         tablero::STATUS | tablero::BOARD => orden_tablero(orden, &resto, json, idioma),
         version::VERSION => orden_version(json, &resto, idioma),
-        version::COMPATIBLE => version::compatible(&resto).salida_en(json, idioma),
+        version::COMPATIBLE => {
+            // Sin `current_exe` (no deberia pasar) se toma el del
+            // instalador: el arreglo por defecto del ADR F1-14, punto 5.
+            let modo = instalacion::Entorno::del_proceso()
+                .map_or(instalacion::Modo::Instalador, |e| e.modo());
+            version::compatible(&resto, modo).salida_en(json, idioma)
+        }
         actualizar_cli::NOMBRE => actualizar_cli::orden(&resto).salida_en(json, idioma),
         desinstalar::NOMBRE => desinstalar::orden(&resto, json, idioma),
         init::NOMBRE => init::orden(&resto, json, idioma),

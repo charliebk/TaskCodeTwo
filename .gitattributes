@@ -17,3 +17,10 @@ docs/mediciones/** -text
 # Salidas de referencia del ROADMAP (TASK-031): mezclan CRLF (zona manual)
 # y LF (lo generado) y se comparan byte a byte.
 crates/tc2/tests/fixtures/roadmap/** -text
+# Lanzadores del plugin (TASK-114): `bin/tc2` lo ejecuta su shebang y no
+# admite \r; `tc2.cmd` lo lee cmd.exe, que quiere CRLF (en .gitattributes
+# gana la ultima regla). Los .ps1, LF: xtask compara byte a byte las
+# funciones que `tc2.ps1` copia de `install.ps1`.
+*.ps1 text eol=lf
+plugin/bin/* text eol=lf
+plugin/bin/*.cmd text eol=crlf

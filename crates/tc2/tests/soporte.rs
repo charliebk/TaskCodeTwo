@@ -104,7 +104,9 @@ fn git_en_fija_locale_y_prompt() {
         &e,
         &[
             "-c",
-            "alias.entorno=!printenv LC_ALL GIT_TERMINAL_PROMPT GIT_CONFIG_NOSYSTEM",
+            // Un echo por variable y no `printenv A B C`: el de macOS solo
+            // admite un nombre.
+            "alias.entorno=!echo \"$LC_ALL\"; echo \"$GIT_TERMINAL_PROMPT\"; echo \"$GIT_CONFIG_NOSYSTEM\"",
             "entorno",
         ],
     );

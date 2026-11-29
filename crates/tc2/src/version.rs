@@ -14,6 +14,7 @@ use distribucion::Target;
 use crate::contrato::{Informe, Resultado, cadena_json};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
+use crate::instalacion::Modo;
 
 /// Protocolo entre el plugin y el CLI: sube cuando cambia algo que el plugin
 /// usa (subcomandos, `--json`, codigos de salida). ADR F1-14, punto 5. Es
@@ -108,9 +109,12 @@ pub fn leer_rango(texto: &str) -> Option<(u32, u32)> {
     (a <= b).then_some((a, b))
 }
 
-/// `compatible --protocolo A-B`: `ok` si [`PROTOCOLO`] cae en el rango;
-/// si no, `rechazada` (3) con `motivo=protocolo-incompatible` y el arreglo.
-pub fn compatible(args: &[String]) -> Informe {
+/// `compatible --protocolo A-B` sobre este `tc2`, que gestiona `modo`
+/// ([`crate::instalacion::Entorno::modo`]): `ok` si [`PROTOCOLO`] cae en el
+/// rango; si no, `rechazada` (3) con `motivo=protocolo-incompatible` y el
+/// arreglo de [`fuera_de_rango`]. Lo pregunta el lanzador del plugin a un
+/// `tc2` instalado aparte y propaga su salida tal cual (D1 de TASK-114).
+pub fn compatible(args: &[String], modo: Modo) -> Informe {
     let rango = match args {
         [p, r] if p == "--protocolo" => leer_rango(r).map(|x| (x, r.as_str())),
         _ => None,
@@ -128,14 +132,37 @@ pub fn compatible(args: &[String]) -> Informe {
     if (a..=b).contains(&PROTOCOLO) {
         return base(Resultado::Ok);
     }
-    base(Resultado::Rechazada)
-        .con("motivo", "protocolo-incompatible")
-        .con("arreglo", "tc2 actualizar --cli")
-        .diagnostico(
-            Mensaje::nuevo(&txt::PROTOCOLO_INCOMPATIBLE)
-                .con("protocolo", PROTOCOLO.to_string())
-                .con("rango", texto),
-        )
+    fuera_de_rango(base(Resultado::Rechazada), modo, PROTOCOLO > b, texto)
+}
+
+/// El arreglo de un protocolo fuera de rango, segun hacia donde va el
+/// desajuste y quien gestiona este `tc2` (D1 de TASK-114):
+///
+/// - este `tc2` es mas nuevo que el rango (`mas_nuevo`): el viejo es el
+///   plugin, y se actualiza el plugin;
+/// - es mas viejo: se actualiza este `tc2` con quien lo gestiona: el
+///   instalador (`tc2 actualizar --cli`), el plugin (es el de su cache, donde
+///   `actualizar --cli` se niega con `gestionado-por-plugin`) o su gestor de
+///   paquetes.
+fn fuera_de_rango(informe: Informe, modo: Modo, mas_nuevo: bool, rango: &str) -> Informe {
+    let informe = informe.con("motivo", "protocolo-incompatible");
+    let mensaje = |m: &'static crate::i18n::Texto| {
+        Mensaje::nuevo(m)
+            .con("protocolo", PROTOCOLO.to_string())
+            .con("rango", rango)
+    };
+    match (mas_nuevo, modo) {
+        (true, _) | (false, Modo::Plugin) => informe
+            .con("arreglo", "actualizar-el-plugin")
+            .diagnostico(mensaje(&txt::PROTOCOLO_INCOMPATIBLE_PLUGIN)),
+        (false, Modo::Instalador) => informe
+            .con("arreglo", "tc2 actualizar --cli")
+            .diagnostico(mensaje(&txt::PROTOCOLO_INCOMPATIBLE)),
+        (false, Modo::Gestor(g)) => informe
+            .con("arreglo", "actualizar-con-el-gestor")
+            .con("gestor", g)
+            .diagnostico(mensaje(&txt::PROTOCOLO_INCOMPATIBLE_GESTOR).con("gestor", g)),
+    }
 }
 
 #[cfg(test)]
@@ -162,6 +189,56 @@ mod tests {
         for malo in ["", "-", "1-", "-1", "3-1", "a-b", "1-2-3", "+1-2", "1 - 2"] {
             assert_eq!(leer_rango(malo), None, "{malo}");
         }
+    }
+
+    /// D1 de TASK-114: el arreglo segun la direccion del desajuste y quien
+    /// gestiona el `tc2`: el instalador se actualiza solo, la cache del plugin
+    /// y un plugin viejo con el plugin, y un gestor con el gestor.
+    #[test]
+    fn el_arreglo_depende_de_la_direccion_y_del_modo() {
+        let mas_viejo = format!("{}-{}", PROTOCOLO + 1, PROTOCOLO + 2);
+        let mas_nuevo = format!("0-{}", PROTOCOLO - 1);
+        let linea = |rango: &str, modo| {
+            compatible(&["--protocolo".to_owned(), rango.to_owned()], modo).linea()
+        };
+        let fin = |rango: &str, arreglo: &str| {
+            format!(
+                "compatible rechazada protocolo={PROTOCOLO} rango={rango} motivo=protocolo-incompatible arreglo={arreglo}"
+            )
+        };
+        assert_eq!(
+            linea(&mas_viejo, Modo::Instalador),
+            fin(&mas_viejo, "tc2%20actualizar%20--cli")
+        );
+        assert_eq!(
+            linea(&mas_viejo, Modo::Plugin),
+            fin(&mas_viejo, "actualizar-el-plugin")
+        );
+        assert_eq!(
+            linea(&mas_viejo, Modo::Gestor("scoop")),
+            format!(
+                "{} gestor=scoop",
+                fin(&mas_viejo, "actualizar-con-el-gestor")
+            )
+        );
+        for modo in [Modo::Instalador, Modo::Plugin, Modo::Gestor("npm")] {
+            assert_eq!(
+                linea(&mas_nuevo, modo),
+                fin(&mas_nuevo, "actualizar-el-plugin"),
+                "{modo:?}"
+            );
+        }
+        let gestor = compatible(
+            &["--protocolo".to_owned(), mas_viejo.clone()],
+            Modo::Gestor("winget"),
+        );
+        assert!(
+            gestor
+                .diagnostico_en(crate::i18n::Idioma::Es)
+                .is_some_and(|d| d.ends_with("arreglo=\"actualiza tc2 con winget\"")),
+            "{:?}",
+            gestor.diagnostico_en(crate::i18n::Idioma::Es)
+        );
     }
 
     #[test]

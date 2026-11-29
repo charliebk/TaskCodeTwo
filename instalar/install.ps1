@@ -99,6 +99,24 @@ function Install-Tc2 {
         }
     }
 
+    # Falla si TC2_BASE_URL no es https, o http a 127.0.0.1 o localhost. Sin
+    # @: "http://127.0.0.1:80@otro" iria a "otro".
+    function Assert-BaseUrl([string]$url) {
+        if ($url -match '@' -or $url -notmatch '^(https://|http://(127\.0\.0\.1|localhost)(:|/))') {
+            Fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $url" 'corrige TC2_BASE_URL o quitala'
+        }
+    }
+
+    # sha256 de un fichero en 64 hex minusculas. Si Get-FileHash falla o no
+    # da 64 hex, falla: nunca se compara una suma vacia o rota.
+    function Get-Sha256([string]$fichero) {
+        $suma = "$((Get-FileHash -LiteralPath $fichero -Algorithm SHA256 -ErrorAction Stop).Hash)".ToLowerInvariant()
+        if ($suma -cnotmatch '^[0-9a-f]{64}$') {
+            Fallo "la suma de $fichero no es un sha256: '$suma'" 'repite; si sigue, comprueba PowerShell (Get-FileHash)'
+        }
+        return $suma
+    }
+
     function Add-PathUsuario([string]$dir) {
         $normal = $dir.TrimEnd('\')
         if ($env:TC2_NO_MODIFY_PATH -eq '1') {
@@ -143,10 +161,7 @@ function Install-Tc2 {
 
     $comprobarAttestation = $true
     if ($env:TC2_BASE_URL) {
-        # Sin @: "http://127.0.0.1:80@otro" iria a "otro".
-        if ($env:TC2_BASE_URL -match '@' -or $env:TC2_BASE_URL -notmatch '^(https://|http://(127\.0\.0\.1|localhost)(:|/))') {
-            Fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $env:TC2_BASE_URL" 'corrige TC2_BASE_URL o quitala'
-        }
+        Assert-BaseUrl $env:TC2_BASE_URL
         if (-not $env:TC2_VERSION) {
             Fallo 'TC2_BASE_URL exige TC2_VERSION' "define `$env:TC2_VERSION = '<version>'"
         }
@@ -204,7 +219,7 @@ function Install-Tc2 {
         }
         $descargado = Join-Path $tmp $fichero
         Get-Descarga "$base/$fichero" $descargado
-        $real = (Get-FileHash -LiteralPath $descargado -Algorithm SHA256).Hash.ToLowerInvariant()
+        $real = Get-Sha256 $descargado
         if ($real -cne $esperados[0]) {
             Fallo "el sha256 de $fichero no casa con SHA256SUMS (esperado $($esperados[0]), obtenido $real); no se ha instalado nada" "repite la descarga; si sigue, avisa en https://github.com/$repo/issues"
         }

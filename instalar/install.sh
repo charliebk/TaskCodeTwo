@@ -77,6 +77,16 @@ descargar() {
   fi
 }
 
+# base_admitida <url>: falla si TC2_BASE_URL no es https, o http a 127.0.0.1
+# o localhost. Sin @: "http://127.0.0.1:80@otro" iria a "otro".
+base_admitida() {
+  case "$1" in
+    *@*) fallo "TC2_BASE_URL no puede llevar @: $1" "corrige TC2_BASE_URL o quitala" ;;
+    https://* | http://127.0.0.1:* | http://127.0.0.1/* | http://localhost:* | http://localhost/*) ;;
+    *) fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $1" "corrige TC2_BASE_URL o quitala" ;;
+  esac
+}
+
 # La ultima release estable, sin la API (tiene limite anonimo): la redireccion
 # de /releases/latest a /releases/tag/v<version>.
 #
@@ -133,14 +143,24 @@ detectar_alias() {
   esac
 }
 
+# sha256_de <fichero>: su sha256 en 64 hex minusculas. Si la herramienta
+# falla o no da 64 hex, falla: nunca se compara una suma vacia o rota.
 sha256_de() {
   if hay sha256sum; then
-    sha256sum "$1" | cut -d ' ' -f 1
+    suma=$(sha256sum "$1") || fallo "sha256sum no pudo leer $1" "repite; si sigue, comprueba el disco"
   elif hay shasum; then
-    shasum -a 256 "$1" | cut -d ' ' -f 1
+    suma=$(shasum -a 256 "$1") || fallo "shasum no pudo leer $1" "repite; si sigue, comprueba el disco"
   else
     fallo "no hay sha256sum ni shasum" "instala coreutils y repite"
   fi
+  # GNU antepone una \ a la linea si la ruta lleva \ (Windows, sh de Git).
+  suma=${suma#\\}
+  suma=${suma%% *}
+  case "$suma" in
+    *[!0-9a-f]* | '') fallo "la suma de $1 no es un sha256: '$suma'" "repite; si sigue, comprueba sha256sum o shasum" ;;
+  esac
+  [ "${#suma}" -eq 64 ] || fallo "la suma de $1 no tiene 64 hex: '$suma'" "repite; si sigue, comprueba sha256sum o shasum"
+  printf '%s\n' "$suma"
 }
 
 # escribir_bloque <perfil> <dir>: idempotente, entre marcas. Si el perfil ya
@@ -228,12 +248,7 @@ anadir_al_path() {
 main() {
   comprobar_attestation=1
   if [ -n "${TC2_BASE_URL:-}" ]; then
-    # Sin @: "http://127.0.0.1:80@otro" iria a "otro".
-    case "$TC2_BASE_URL" in
-      *@*) fallo "TC2_BASE_URL no puede llevar @: $TC2_BASE_URL" "corrige TC2_BASE_URL o quitala" ;;
-      https://* | http://127.0.0.1:* | http://127.0.0.1/* | http://localhost:* | http://localhost/*) ;;
-      *) fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $TC2_BASE_URL" "corrige TC2_BASE_URL o quitala" ;;
-    esac
+    base_admitida "$TC2_BASE_URL"
     if [ -z "${TC2_VERSION:-}" ]; then
       fallo "TC2_BASE_URL exige TC2_VERSION" "define TC2_VERSION=<version>"
     fi

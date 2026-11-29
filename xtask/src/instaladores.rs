@@ -12,17 +12,21 @@ use std::path::PathBuf;
 
 use distribucion::TARGETS;
 
-fn leer(nombre: &str) -> String {
+/// Un fichero del repositorio, por su ruta relativa a la raiz.
+pub(crate) fn leer_del_repo(relativa: &str) -> String {
     let ruta = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
-        .join("instalar")
-        .join(nombre);
+        .join(relativa);
     std::fs::read_to_string(&ruta).unwrap_or_else(|e| panic!("{}: {e}", ruta.display()))
+}
+
+fn leer(nombre: &str) -> String {
+    leer_del_repo(&format!("instalar/{nombre}"))
 }
 
 /// Alias de la forma de P12 que aparecen en `texto`: `win-`, `darwin-` o
 /// `linux-` al principio de una palabra, seguido de minusculas y digitos.
-fn alias_en(texto: &str) -> BTreeSet<String> {
+pub(crate) fn alias_en(texto: &str) -> BTreeSet<String> {
     let mut encontrados = BTreeSet::new();
     for prefijo in ["win-", "darwin-", "linux-"] {
         for (i, _) in texto.match_indices(prefijo) {
@@ -43,7 +47,7 @@ fn alias_en(texto: &str) -> BTreeSet<String> {
     encontrados
 }
 
-fn alias_de_p12(windows: bool) -> BTreeSet<String> {
+pub(crate) fn alias_de_p12(windows: bool) -> BTreeSet<String> {
     TARGETS
         .iter()
         .filter(|t| t.es_windows() == windows)
@@ -179,7 +183,7 @@ fn install_sh_usa_las_marcas_que_quita_desinstalar() {
 
 /// La definicion de la funcion `nombre` de un script sh: de `nombre() {` a la
 /// primera `}` en la columna 0.
-fn funcion_sh(texto: &str, nombre: &str) -> String {
+pub(crate) fn funcion_sh(texto: &str, nombre: &str) -> String {
     let inicio = format!("{nombre}() {{\n");
     let desde = texto
         .find(&inicio)
