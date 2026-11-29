@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-166-regla-4d-tests-que-no-prueban
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1849852
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -38,3 +38,10 @@ tests en rojo para target y protocolo, guarda de i18n que ve la prosa externa, p
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T00:29:24Z | plan | automatico | persona | 0.19.0 |
+| 2026-11-29T00:36:30Z | approve | automatico | persona | 0.19.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29T00:36:30Z | diseno | agente:aeab3ae1710672574 | 60 | 95291 | 1727453 | 27048 | 49 | 1849852 | - | - |
