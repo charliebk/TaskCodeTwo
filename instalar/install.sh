@@ -77,6 +77,16 @@ descargar() {
   fi
 }
 
+# base_admitida <url>: falla si TC2_BASE_URL no es https, o http a 127.0.0.1
+# o localhost. Sin @: "http://127.0.0.1:80@otro" iria a "otro".
+base_admitida() {
+  case "$1" in
+    *@*) fallo "TC2_BASE_URL no puede llevar @: $1" "corrige TC2_BASE_URL o quitala" ;;
+    https://* | http://127.0.0.1:* | http://127.0.0.1/* | http://localhost:* | http://localhost/*) ;;
+    *) fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $1" "corrige TC2_BASE_URL o quitala" ;;
+  esac
+}
+
 # La ultima release estable, sin la API (tiene limite anonimo): la redireccion
 # de /releases/latest a /releases/tag/v<version>.
 #
@@ -238,12 +248,7 @@ anadir_al_path() {
 main() {
   comprobar_attestation=1
   if [ -n "${TC2_BASE_URL:-}" ]; then
-    # Sin @: "http://127.0.0.1:80@otro" iria a "otro".
-    case "$TC2_BASE_URL" in
-      *@*) fallo "TC2_BASE_URL no puede llevar @: $TC2_BASE_URL" "corrige TC2_BASE_URL o quitala" ;;
-      https://* | http://127.0.0.1:* | http://127.0.0.1/* | http://localhost:* | http://localhost/*) ;;
-      *) fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $TC2_BASE_URL" "corrige TC2_BASE_URL o quitala" ;;
-    esac
+    base_admitida "$TC2_BASE_URL"
     if [ -z "${TC2_VERSION:-}" ]; then
       fallo "TC2_BASE_URL exige TC2_VERSION" "define TC2_VERSION=<version>"
     fi

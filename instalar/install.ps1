@@ -99,6 +99,14 @@ function Install-Tc2 {
         }
     }
 
+    # Falla si TC2_BASE_URL no es https, o http a 127.0.0.1 o localhost. Sin
+    # @: "http://127.0.0.1:80@otro" iria a "otro".
+    function Assert-BaseUrl([string]$url) {
+        if ($url -match '@' -or $url -notmatch '^(https://|http://(127\.0\.0\.1|localhost)(:|/))') {
+            Fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $url" 'corrige TC2_BASE_URL o quitala'
+        }
+    }
+
     # sha256 de un fichero en 64 hex minusculas. Si Get-FileHash falla o no
     # da 64 hex, falla: nunca se compara una suma vacia o rota.
     function Get-Sha256([string]$fichero) {
@@ -153,10 +161,7 @@ function Install-Tc2 {
 
     $comprobarAttestation = $true
     if ($env:TC2_BASE_URL) {
-        # Sin @: "http://127.0.0.1:80@otro" iria a "otro".
-        if ($env:TC2_BASE_URL -match '@' -or $env:TC2_BASE_URL -notmatch '^(https://|http://(127\.0\.0\.1|localhost)(:|/))') {
-            Fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $env:TC2_BASE_URL" 'corrige TC2_BASE_URL o quitala'
-        }
+        Assert-BaseUrl $env:TC2_BASE_URL
         if (-not $env:TC2_VERSION) {
             Fallo 'TC2_BASE_URL exige TC2_VERSION' "define `$env:TC2_VERSION = '<version>'"
         }
