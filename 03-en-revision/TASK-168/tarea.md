@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3016017
 tokens_implementacion: 16496927
-tokens_revision: 5243918
+tokens_revision: 6353094
 creado: 2026-11-26
 actualizado: 2026-11-29
 dependencias: []
@@ -218,7 +218,12 @@ desde TASK-167), no se esperan ni se relanzan: NO VERIFICADO en CI.
     restauro desde esa copia (`cmp` igual) con `touch` para recompilar;
     M6 y M7 se repitieron sobre el codigo final de los tests (tras
     `b78e5bb`) con el mismo ROJO.
-- 4D menores — 2e23f2b: MEN-1 de code-quality, usos buscados (`USO_GUARDAR` en el catalogo, los dos tests que fijan su texto: `tests/git_binario.rs` y `contrato.rs`; los otros 29 `USO_*` ya llevan `[--json]`), 0 tests nuevos (los dos existentes fijan el texto nuevo; con el texto viejo caen); tc2 lib 475 ok, git_binario 2 ok, clippy limpio.
+- 4D ronda 1 — 2e23f2b: MEN-1 de code-quality, usos buscados (`USO_GUARDAR` en el catalogo, los dos tests que fijan su texto: `tests/git_binario.rs` y `contrato.rs`; los otros 29 `USO_*` ya llevan `[--json]`), 0 tests nuevos (los dos existentes fijan el texto nuevo; con el texto viejo caen); tc2 lib 475 ok, git_binario 2 ok, clippy limpio.
+- 4D ronda 2 — b65ed26: IMP-1, usos buscados (`grep -rn "paths...>"` en crates y docs: solo quedaba `tests/cli.rs:67`; el ejemplo historico de `docs/adr/F1-4...:222` es una traza de la PoC y no se toca), 0 tests nuevos; suite completa del workspace 950 ok, 13 ignorados, clippy y fmt limpios.
+
+## Rondas extra
+
+- Ronda 3: la decide el orquestador con la consigna de Carlos «si necesitas respuestas usa la opcion recomendada» (2026-11-26): el IMP-1 de la ronda 2 es una linea de test (`tests/cli.rs:67`) ya corregida con la suite completa en verde; una ronda acotada mas cuesta poco y cierra con revision.
 
 ## Transiciones
 
@@ -239,6 +244,7 @@ desde TASK-167), no se esperan ni se relanzan: NO VERIFICADO en CI.
 | 2026-11-29T05:19:09Z | implementacion | agente:afd9375acb7b7280f | 228 | 411244 | 15136662 | 62357 | 22 | 15610491 | - | - |
 | 2026-11-29T06:01:05Z | revision | agente:a2aed3dd9d5c7aa6b | 76 | 342531 | 3316181 | 14007 | 3 | 3672795 | 1 | rust-wasm-reviewer |
 | 2026-11-29T06:01:06Z | revision | agente:a2ee500244cf73982 | 36 | 102754 | 1458291 | 10042 | 15 | 1571123 | 1 | code-quality-reviewer |
+| 2026-11-29T06:23:31Z | revision | agente:a69d82d880d907fc6 | 28 | 90327 | 1008128 | 10693 | 2 | 1109176 | 2 | rust-wasm-reviewer |
 
 ## Revisores no relanzados
 
