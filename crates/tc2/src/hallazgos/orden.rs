@@ -256,9 +256,12 @@ pub fn orden(a: &[String], json: bool, idioma: Idioma) -> Salida {
     }
 }
 
+/// Una suborden: lee sus opciones y devuelve el informe (o el de uso).
+type Suborden = fn(&[String]) -> Result<Informe, Informe>;
+
 /// Las subordenes que leen sus opciones y devuelven un [`Informe`] (todas
 /// menos `instrucciones`, que escribe texto plano sin `--json`).
-const SUBORDENES: [(&str, fn(&[String]) -> Result<Informe, Informe>); 7] = [
+const SUBORDENES: [(&str, Suborden); 7] = [
     ("validar", validar),
     ("veredicto", veredicto),
     ("anterior", anterior),
@@ -818,6 +821,7 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
 }
 
 #[cfg(test)]
+#[allow(clippy::panic, clippy::expect_used)]
 mod tests {
     use super::super::Dictamen;
     use crate::i18n::Idioma;

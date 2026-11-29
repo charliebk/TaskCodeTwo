@@ -1130,10 +1130,9 @@ mod tests {
         ] {
             let s = ejecutar(&args);
             assert_eq!(s.codigo, Resultado::Uso.codigo(), "{args:?}");
-            let v: serde_json::Value = serde_json::from_str(&s.stdout)
-                .unwrap_or_else(|e| panic!("{args:?}: no es JSON ({e}): {}", s.stdout));
-            assert_eq!(v["comando"], args[0], "{args:?}");
-            assert_eq!(v["claves"]["motivo"], motivo, "{args:?}");
+            let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap_or_default();
+            assert_eq!(v["comando"], args[0], "{args:?}: {}", s.stdout);
+            assert_eq!(v["claves"]["motivo"], motivo, "{args:?}: {}", s.stdout);
         }
     }
 
@@ -1144,9 +1143,12 @@ mod tests {
         for args in [["version", "x", "--json"], ["version", "--json", "x"]] {
             let s = ejecutar(args);
             assert_eq!(s.codigo, Resultado::Uso.codigo(), "{args:?}");
-            let v: serde_json::Value = serde_json::from_str(&s.stdout)
-                .unwrap_or_else(|e| panic!("{args:?}: no es JSON ({e}): {}", s.stdout));
-            assert_eq!(v["claves"]["motivo"], "argumentos-de-mas", "{args:?}");
+            let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap_or_default();
+            assert_eq!(
+                v["claves"]["motivo"], "argumentos-de-mas",
+                "{args:?}: {}",
+                s.stdout
+            );
         }
     }
 
