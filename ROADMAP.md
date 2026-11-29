@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-039 (en diseño)
-- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-168, TASK-169
+- **En marcha:** TASK-039 (en diseño), TASK-168 (en diseño)
+- **Listas para empezar:** TASK-054, TASK-056, TASK-058, TASK-061, TASK-063, TASK-067, TASK-129, TASK-114, TASK-117, TASK-119, TASK-120, TASK-121, TASK-122, TASK-123, TASK-124, TASK-126, TASK-169
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -277,5 +277,5 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-165 | Regla 4D: init, desinstalar y doctor | — | — | ✅ terminada |
 | — | TASK-166 | Regla 4D: Tests que no prueban | — | — | ✅ terminada |
 | — | TASK-167 | Regla 4D: Scripts, workflows y xtask | — | — | ✅ terminada |
-| 48 | TASK-168 | Regla 4D: Menores de codigo | — | — | lista para empezar |
+| 48 | TASK-168 | Regla 4D: Menores de codigo | — | — | ▶ en diseño |
 | 49 | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | lista para empezar |

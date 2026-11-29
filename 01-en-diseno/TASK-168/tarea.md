@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-168-regla-4d-menores-de-codigo
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -37,3 +37,9 @@ cabeceras y esquema de hallazgos, envoltorios que reenvían, ayudantes ya existe
 - [ ] 4D-102 (Diluvio MENOR, crates/tc2/src/lib.rs:360) corregido y comprobado contra el informe: Caso A8-14, abierto. Siete bloques current_dir aunque existe tablero::carpeta_actual (tablero.rs:811-816)
 - [ ] 4D-103 (Diluvio MENOR, crates/tc2/src/lib.rs:140) corregido y comprobado contra el informe: Caso A8-21, abierto. 25 veces con_json(resto); además --json solo se acepta primero en lib.rs:124-134 y con_json lo acepta en cualquier posición
 - [ ] 4D-104 (Desviacion MENOR, crates/tc2/src/main.rs:34) corregido y comprobado contra el informe: Caso A11-05, abierto. ExitCode escritos a mano en :34 y :75 en vez de Resultado::codigo
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T04:21:05Z | plan | automatico | persona | 0.20.0 |
