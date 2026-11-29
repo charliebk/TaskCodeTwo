@@ -201,3 +201,7 @@ espera: NO VERIFICADO en CI.
 | 2026-11-29T06:53:23Z | diseno | agente:a87892bb1567c0ff1 | 128 | 138917 | 5057586 | 31615 | 78 | 5228246 | - | - |
 | 2026-11-29T07:43:28Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 12 | 5546 | 1092274 | 2037 | 0 | 1099869 | - | - |
 | 2026-11-29T07:43:28Z | implementacion | agente:a495741e8823d12b8 | 204 | 363509 | 12608538 | 49098 | 50 | 13021349 | - | - |
+
+## Verificacion ligera
+
+- 2026-11-29T08:22:46Z: ronda 1; commit revisado 1a65fcc427f7df776d7028248866ff862bd2aef8; commit verificado bcdc4becc97e641a5d0c45c7edec217e7b27d511; ficheros: crates/tc2/src/i18n/catalogo/plataforma.rs; corregidos: MEN-1; pendientes: ninguno
