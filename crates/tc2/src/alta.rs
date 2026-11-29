@@ -315,6 +315,7 @@ pub struct Alta {
     ahora: u64,
     commits: Commits,
     estimacion: RefCell<Option<Estimacion>>,
+    descartadas: RefCell<Vec<String>>,
 }
 
 impl Alta {
@@ -343,6 +344,7 @@ impl Alta {
             ahora: crate::fecha::ahora(),
             commits: Commits::vacios(),
             estimacion: RefCell::new(None),
+            descartadas: RefCell::new(Vec::new()),
         }
     }
 
@@ -383,6 +385,11 @@ impl Alta {
     pub fn parecidas(&self) -> Vec<Parecida> {
         self.parecidas.borrow().clone()
     }
+
+    /// Dependencias descartadas vistas en el ultimo intento (TASK-120).
+    pub fn descartadas(&self) -> Vec<String> {
+        self.descartadas.borrow().clone()
+    }
 }
 
 impl Operacion for Alta {
@@ -419,8 +426,10 @@ impl Operacion for Alta {
         // solo proceso, F2-4b) para las parecidas y el historico (F3-13).
         let leidas = crate::estado::tareas(estado, &rutas)?;
         let h = historico(&leidas, &self.commits);
+        let tareas = de_formato2(&leidas);
+        *self.descartadas.borrow_mut() = descartadas(&tareas, &self.entrada.dependencias);
         let a = altas(
-            &de_formato2(&leidas),
+            &tareas,
             &ids,
             std::slice::from_ref(&self.entrada),
             &self.fecha,
@@ -544,6 +553,35 @@ pub(crate) fn de_formato2(leidas: &[Leida]) -> Vec<Tarea> {
         .collect()
 }
 
+/// Las `dependencias` que son tareas descartadas de `tareas`, sin repetir y
+/// en su orden (TASK-120): depender de una descartada se avisa, no se
+/// rechaza (`new` e `import`).
+pub(crate) fn descartadas<'a>(
+    tareas: &[Tarea],
+    dependencias: impl IntoIterator<Item = &'a String>,
+) -> Vec<String> {
+    let mut v: Vec<String> = Vec::new();
+    for d in dependencias {
+        if !v.contains(d)
+            && tareas
+                .iter()
+                .any(|t| t.id == *d && t.estado == crate::tarea::DESCARTADA)
+        {
+            v.push(d.clone());
+        }
+    }
+    v
+}
+
+/// El aviso de dependencias descartadas (stderr con codigo 0, como el de
+/// parecidas); `None` si no hay.
+pub(crate) fn aviso_descartadas(ids: &[String]) -> Option<Mensaje> {
+    (!ids.is_empty()).then(|| {
+        Mensaje::nuevo(&crate::i18n::catalogo::importar::DEPENDENCIA_DESCARTADA)
+            .con("ids", ids.join(", "))
+    })
+}
+
 /// Tareas abiertas de `tareas` cuyo titulo se parece a `titulo`.
 fn parecidas_a(tareas: &[Tarea], titulo: &str) -> Vec<Parecida> {
     tareas
@@ -616,7 +654,7 @@ pub fn formato_id(n: u32) -> String {
 /// primer componente de `ruta`: una `task-013/` puesta a mano tambien ocupa
 /// el 13. Las carpetas con sufijo de troceo no dan numero (su parte con
 /// letra no se lee como cifras): no cuentan para el siguiente ID.
-fn numero(ruta: &str) -> Option<u32> {
+pub(crate) fn numero(ruta: &str) -> Option<u32> {
     let id = crate::tarea::id_de_carpeta(ruta.split('/').next()?)?;
     id.get(PREFIJO.len()..)?.parse().ok()
 }
@@ -1103,5 +1141,33 @@ mod tests {
         assert!(!titulo_valido("a\u{85}b"));
         assert!(!titulo_valido("   "));
         assert!(titulo_valido("Título con ñ"));
+    }
+
+    /// TASK-120 (D5): `new --dependencia` a una descartada se da de alta y
+    /// queda para el aviso, como en `import`; a una abierta, no.
+    #[test]
+    fn new_con_dependencia_descartada_avisa() {
+        use crate::estado::prueba::{self, Extra};
+        let e = prueba::estado(&[
+            (
+                "TASK-001",
+                prueba::md("TASK-001", crate::tarea::DESCARTADA, None, Extra::default()),
+            ),
+            (
+                "TASK-002",
+                prueba::md("TASK-002", crate::tarea::EN_CURSO, None, Extra::default()),
+            ),
+        ]);
+        for (deps, esperadas) in [
+            (vec!["TASK-002", "TASK-001"], vec!["TASK-001"]),
+            (vec!["TASK-002"], vec![]),
+        ] {
+            let mut entrada = Entrada::nueva("Nueva");
+            entrada.dependencias = rutas(&deps);
+            let a = Alta::con_entrada(entrada);
+            let r = a.aplicar(&e);
+            assert!(r.is_ok(), "{r:?}");
+            assert_eq!(a.descartadas(), rutas(&esperadas), "{deps:?}");
+        }
     }
 }

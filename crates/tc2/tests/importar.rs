@@ -207,12 +207,24 @@ fn c2_dependencias_externas_validadas_y_errores_sin_commit() {
         assert!(out.starts_with("import uso "), "{out}");
         assert_eq!(valor(&out, "motivo"), Some(motivo), "{out}");
         assert_eq!(err.lines().count(), 1, "{err}");
+        // La externa lleva `linea=` y `referencia=` como la local (TASK-120).
+        if nombre == "inexistente.md" {
+            assert!(out.contains(" linea=1 referencia=TASK-099"), "{out}");
+        }
         assert_eq!(
             sha,
             f.refs(&bare, &[]),
             "{nombre}: la rama de estado cambio"
         );
     }
+
+    // Sin `sprint:` ni `--sprint`: importa y avisa en stderr con codigo 0
+    // (TASK-120); stdout no cambia.
+    let ruta = fichero(&f, "sin-sprint.md", "### S1 a\n> o\n- c\n");
+    let (codigo, out, err) = importar(&f, &a, &ruta, &[]);
+    assert_eq!(codigo, Some(0), "{out} {err}");
+    assert!(out.starts_with("import ok creadas=1 "), "{out}");
+    assert!(err.contains("sprint 0"), "{err}");
 }
 
 /// C4: el mismo fichero con 2 entradas mas crea solo esas 2, con sus

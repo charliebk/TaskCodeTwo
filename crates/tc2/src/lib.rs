@@ -136,14 +136,15 @@ where
     match orden.as_str() {
         "guardar" | "actualizar-rama" => orden_git(orden, &resto).salida_en(json, idioma),
         alta::NOMBRE => {
-            let mut parecidas = Vec::new();
-            let s = orden_new(&resto, &mut parecidas).salida_en(json, idioma);
-            con_aviso(s, &parecidas, idioma)
+            let (mut parecidas, mut avisos) = (Vec::new(), Vec::new());
+            let s = orden_new(&resto, &mut parecidas, &mut avisos).salida_en(json, idioma);
+            con_aviso(s, &parecidas, &avisos, idioma)
         }
         importar::NOMBRE => {
-            let mut parecidas = Vec::new();
-            let s = importar::orden(&resto, &catalogo, &mut parecidas).salida_en(json, idioma);
-            con_aviso(s, &parecidas, idioma)
+            let (mut parecidas, mut avisos) = (Vec::new(), Vec::new());
+            let s = importar::orden(&resto, &catalogo, &mut parecidas, &mut avisos)
+                .salida_en(json, idioma);
+            con_aviso(s, &parecidas, &avisos, idioma)
         }
         siguiente::NOMBRE => siguiente::orden(&resto, json, idioma),
         roadmap::NOMBRE => roadmap::orden(&resto, json, idioma, &catalogo),
@@ -242,11 +243,22 @@ fn uso_global(idioma: Idioma) -> String {
 }
 
 /// El aviso de titulos parecidos va a stderr con codigo 0: es la unica
-/// excepcion a «diagnostico solo si falla» (F2-4b, D1).
-fn con_aviso(mut s: Salida, parecidas: &[alta::Parecida], idioma: Idioma) -> Salida {
-    if s.codigo == 0
-        && let Some(a) = alta::aviso_parecidas(parecidas, idioma)
-    {
+/// excepcion a «diagnostico solo si falla» (F2-4b, D1). Por el mismo canal
+/// van los `avisos` de `new` e `import` (dependencias descartadas, sprint 0;
+/// TASK-120): solo para la persona, sin claves en el contrato.
+fn con_aviso(
+    mut s: Salida,
+    parecidas: &[alta::Parecida],
+    avisos: &[Mensaje],
+    idioma: Idioma,
+) -> Salida {
+    if s.codigo != 0 {
+        return s;
+    }
+    let textos = alta::aviso_parecidas(parecidas, idioma)
+        .into_iter()
+        .chain(avisos.iter().map(|m| m.texto(idioma)));
+    for a in textos {
         s.stderr.push_str(&a);
         s.stderr.push('\n');
     }
@@ -629,7 +641,11 @@ fn catalogo(anotacion: &str) -> Option<Box<dyn estado::Operacion>> {
 /// rama=... [parecidas=...]`; las tareas abiertas parecidas quedan ademas en
 /// `parecidas` para el aviso. Un enunciado que no esta listo o una
 /// dependencia que no existe es `uso` sin escribir nada (TASK-029).
-fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
+fn orden_new(
+    args: &[String],
+    parecidas: &mut Vec<alta::Parecida>,
+    avisos: &mut Vec<Mensaje>,
+) -> Informe {
     let entrada = match alta::entrada_de_args(args) {
         Ok(e) => e,
         Err(i) => return i,
@@ -663,6 +679,7 @@ fn orden_new(args: &[String], parecidas: &mut Vec<alta::Parecida>) -> Informe {
                 .insert(2, ("parecidas".to_owned(), contrato::Valor::Lista(ids)));
         }
         i = estimacion::con_claves(i, op.estimacion().as_ref());
+        avisos.extend(alta::aviso_descartadas(&op.descartadas()));
     }
     i
 }

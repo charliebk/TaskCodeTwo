@@ -1,6 +1,7 @@
 //! Los `tarea.md` de la rama de estado, de los dos formatos, leidos en un
 //! solo proceso (F2-4b). Quien los usa decide que hacer con los que no se
-//! leen: `next` los cuenta en `ilegibles=` (TASK-030 C4), el alta los salta.
+//! leen: `next` los cuenta en `ilegibles=` (TASK-030 C4), `new` los salta e
+//! `import` se rechaza con `tarea-ilegible` (TASK-120).
 
 use super::lectura::Estado;
 use super::transaccion::Fallo;
