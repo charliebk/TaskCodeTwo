@@ -176,3 +176,91 @@ fn install_sh_usa_las_marcas_que_quita_desinstalar() {
     assert!(ps1.contains("function Add-PathUsuario"));
     assert!(ps1.contains(r"taskcodetwo\bin"));
 }
+
+/// La definicion de la funcion `nombre` de un script sh: de `nombre() {` a la
+/// primera `}` en la columna 0.
+fn funcion_sh(texto: &str, nombre: &str) -> String {
+    let inicio = format!("{nombre}() {{\n");
+    let desde = texto
+        .find(&inicio)
+        .unwrap_or_else(|| panic!("sin funcion {nombre}"));
+    let resto = &texto[desde..];
+    let fin = resto
+        .find("\n}\n")
+        .unwrap_or_else(|| panic!("{nombre} sin cerrar"));
+    resto[..fin + 3].to_owned()
+}
+
+/// 4D-86 (A10-05): con wget, `redirecciones_https` (de `install.sh`, tal
+/// cual) acepta las cabeceras de `wget -S` de busybox y de GNU con todas las
+/// redirecciones a https, y rechaza una a http, una relativa o la de GNU con
+/// `[following]`, tambien con finales CRLF.
+#[test]
+fn redirecciones_https_solo_acepta_https() {
+    let sh = leer("install.sh");
+    let funciones = format!(
+        "{}{}",
+        funcion_sh(&sh, "destinos"),
+        funcion_sh(&sh, "redirecciones_https")
+    );
+    let busybox_https = "Connecting to github.com (140.82.121.4:443)\n  HTTP/1.1 302 Found\n  Location: https://objects.githubusercontent.com/x\n  HTTP/1.1 200 OK\n";
+    let gnu_https = "  HTTP/1.1 302 Found\n  location: https://objects.githubusercontent.com/x\nLocation: https://objects.githubusercontent.com/x [following]\n  HTTP/1.1 200 OK\n";
+    let casos = [
+        ("sin redireccion", "  HTTP/1.1 200 OK\n".to_owned(), true),
+        ("busybox a https", busybox_https.to_owned(), true),
+        ("gnu a https", gnu_https.to_owned(), true),
+        ("crlf a https", busybox_https.replace('\n', "\r\n"), true),
+        (
+            "busybox a http",
+            busybox_https.replace("Location: https://", "Location: http://"),
+            false,
+        ),
+        (
+            "gnu a http con [following]",
+            "  HTTP/1.1 302 Found\n  Location: https://a/x\nLocation: http://b/x [following]\n"
+                .to_owned(),
+            false,
+        ),
+        (
+            "crlf a http",
+            busybox_https
+                .replace("Location: https://", "Location: http://")
+                .replace('\n', "\r\n"),
+            false,
+        ),
+        (
+            "relativa",
+            "  HTTP/1.1 302 Found\n  Location: /releases/x\n".to_owned(),
+            false,
+        ),
+    ];
+    for (caso, cabeceras, acepta) in casos {
+        let script = format!("{funciones}redirecciones_https \"$CABECERAS\"");
+        let r = crate::workflows::bash(&script, &[("CABECERAS", &cabeceras)]);
+        assert_eq!(r.is_ok(), acepta, "{caso}: {r:?}");
+    }
+}
+
+/// 4D-86: las dos ramas de wget (`descargar` y `ultima_version`) pasan por
+/// `redirecciones_https`, y el Location de la version sale de `destinos`.
+#[test]
+fn las_dos_ramas_de_wget_miran_las_redirecciones() {
+    let sh = leer("install.sh");
+    for nombre in ["descargar", "ultima_version"] {
+        let f = funcion_sh(&sh, nombre);
+        let rama = f
+            .split_once("elif hay wget; then")
+            .and_then(|(_, r)| r.split_once("  else\n"))
+            .map(|(r, _)| r)
+            .unwrap_or_else(|| panic!("{nombre} sin rama wget"));
+        assert!(
+            rama.contains("redirecciones_https \"$cabeceras\""),
+            "{nombre}: la rama wget no mira las redirecciones"
+        );
+    }
+    assert_eq!(
+        sh.matches("sed -n 's/^ *[Ll]ocation: *//p'").count(),
+        1,
+        "un solo lector de Location"
+    );
+}
