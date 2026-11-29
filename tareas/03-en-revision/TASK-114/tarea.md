@@ -187,6 +187,47 @@ esta cache.
 - Los cambios fuera del plan (`grafo.rs`, `github.rs`, `init.rs`,
   `inventario.rs`, `soporte.rs`) no tienen test nuevo: son tests que ya
   existian y ahora corren en Linux y macOS.
+- 4D menores — ea573cc: R-MEN-1, la doc de `compatible` en
+  `docs/distribucion/instalar.md` da los tres arreglos de `fuera_de_rango`
+  (leidos en `version.rs`).
+- 4D menores — ea573cc: R-MEN-2, `workflows::leer` es
+  `sin_crlf(&leer_del_repo(..))`; ya no hay dos lectores del repo en xtask
+  (`git grep CARGO_MANIFEST_DIR xtask`: el de `instaladores.rs`, la raiz del
+  workspace de `main.rs` y el fixture de `main.rs`, que devuelve `Result`).
+  Suite de xtask en verde.
+- 4D menores — ea573cc: R-MEN-3 = Q-MEN-4, `tc2.cmd` mira la version con
+  `!tc2_v!` en un `setlocal EnableDelayedExpansion` acotado y cerrado con
+  `endlocal` antes de cualquier `%*`; con `"`, `&`, `%` o `!` delega en
+  `tc2.ps1`, que sale con 3. Test `tc2_cmd_con_una_version_rara_delega_en_tc2_ps1`
+  (5 versiones, solo Windows); mutante: volver a `("%tc2_v%")` da ROJO con
+  «No se esperaba & en este momento».
+- 4D menores — ea573cc: Q-MEN-1, (a) en el camino frio `tc2.cmd` llama a
+  `tc2.ps1` con `TC2_LANZADOR_RUTA` (un fichero en TEMP): este deja el
+  binario y escribe la ruta sin ejecutar; `tc2.cmd` ejecuta con `%*` el de la
+  cache por su ruta de `%LOCALAPPDATA%` (la del fichero pasa por la pagina de
+  codigos: una ruta con letras polacas fallaba con cp850) o el aparte por la del
+  fichero, y lo borra; (b) `tc2.ps1` ejecuta con `Invoke-Tc2`
+  (`ProcessStartInfo` con la linea escapada segun CommandLineToArgvW, sin
+  redirigir nada) en todas las versiones. Tests
+  `los_argumentos_llegan_intactos_por_los_lanzadores_de_windows` (eco
+  compilado con `rustc`, servido en 127.0.0.1; `'a b' 'c"d' '' '*' 'x&y'` y la
+  entrada por cmd frio y caliente y por ps1 frio y caliente, con LOCALAPPDATA
+  fuera de cp850; TEMP vacio) y `tc2_cmd_ejecuta_el_tc2_aparte_que_elige_tc2_ps1`.
+  Mutantes, todos ROJO: `& $tc2.Exe @args` en ps1 (Ps1 frio), sin `%*` en el
+  exe de la cache (Cmd frio), sin `%*` en el aparte, sin el `goto caliente`
+  tras `tc2.ps1` («El sistema no puede encontrar la ruta especificada»), sin
+  borrar el fichero de la ruta (TEMP no vacio).
+- 4D menores — ea573cc: Q-MEN-3, el arreglo de la status line en sh y ps1
+  dice que lo baja la primera orden de tc2 que no sea la status line, con la
+  ruta absoluta (`cd "$dir" && pwd` en sh, `$PSCommandPath` en ps1);
+  comprobado a mano con `uname` falso (Linux) y con `powershell -File`.
+- 4D menores — ea573cc: Q-MEN-6, el tramo de descarga de `tc2.ps1` pasa a
+  `Install-EnCache` (como `instalar_en_cache` del sh) y lo prueba
+  `la_descarga_de_ps1_solo_deja_en_la_cache_un_binario_comprobado` con un
+  `Get-Descarga` falso: bueno, hash alterado (sale con 3, nada en la cache) y
+  descarga cortada. Mutante `if ($false)`: ROJO.
+- 4D menores — aceptados sin cambio: Q-MEN-2, Q-MEN-5 y Q-MEN-7 (motivo en
+  el informe).
 
 ## Transiciones
 
