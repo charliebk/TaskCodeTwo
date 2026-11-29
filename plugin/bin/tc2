@@ -1,0 +1,309 @@
+#!/bin/sh
+# Lanzador del plugin TaskCodeTwo para macOS y Linux, y para el sh de Git en
+# Windows (TASK-114, F2-12b; ADR F1-14, puntos 4 y 5).
+#
+# Ejecuta, con los mismos argumentos y el mismo codigo de salida, el tc2 de la
+# version que fija ../cli.lock, desde la cache
+# ${XDG_CACHE_HOME:-~/.cache}/taskcodetwo/cli/<version>/tc2. El camino
+# caliente solo lee `version:` de cli.lock y hace exec. Si no esta en la
+# cache:
+#
+# - lo baja de `base_url` a un temporal con el pid junto al destino, comprueba
+#   el sha256 de cli.lock y solo entonces lo renombra: el nombre final siempre
+#   es un binario comprobado. Si el hash no casa, sale con 3 y no guarda nada;
+# - la status line (`tc2 estado --stdin`) no descarga (D2): usa un tc2 aparte
+#   compatible o falla rapido con el arreglo;
+# - si no se pudo bajar, un tc2 instalado aparte (en el PATH, fuera de esta
+#   carpeta) se usa si `tc2 compatible --protocolo A-B` lo acepta; si no, sale
+#   con el codigo y el arreglo de `compatible` (D1). Sin ninguno, sale con 4,
+#   la URL y la ruta de la cache.
+#
+# En Windows (sh de Git) el camino caliente es el mismo con tc2.exe en
+# %LOCALAPPDATA%\taskcodetwo\cli\<version>\; lo demas lo hace tc2.ps1.
+#
+# hay, destinos, redirecciones_https, descargar, detectar_alias, sha256_de y
+# base_admitida son copia literal de instalar/install.sh: xtask exige que sean
+# iguales byte a byte.
+#
+# TC2_BASE_URL, solo para ensayos (https, o http a 127.0.0.1 o localhost):
+# cambia de donde se baja el binario, nunca el hash ni la ruta de cli.lock.
+#
+# Codigo de salida: el de tc2; 3 precondicion (cli.lock, sistema, hash o
+# protocolo); 4 sin red y sin un tc2 compatible.
+
+set -eu
+
+REPO="charliebk/TaskCodeTwo"
+
+fallo() {
+  printf 'tc2-lanzador: ERROR: %s\n' "$1" >&2
+  printf 'tc2-lanzador: arreglo: %s\n' "$2" >&2
+  exit 3
+}
+
+# --- Copias de instalar/install.sh ------------------------------------------
+
+hay() {
+  command -v "$1" >/dev/null 2>&1
+}
+destinos() {
+  printf '%s\n' "$1" | sed -n 's/^ *[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *\([^ ]*\).*/\1/p' | tr -d '\r'
+}
+redirecciones_https() {
+  ! destinos "$1" | grep -qv '^https://'
+}
+descargar() {
+  if hay curl; then
+    curl -fsSL --proto-redir '=https' --retry 3 -o "$2" "$1"
+  elif hay wget; then
+    # Sin -q: en GNU wget, -q calla tambien las cabeceras de -S.
+    cabeceras=$(wget -S -O "$2" "$1" 2>&1) || return 1
+    redirecciones_https "$cabeceras" || {
+      rm -f "$2"
+      fallo "$1 redirige fuera de https; no se ha usado lo bajado" "instala curl o comprueba la red y el proxy"
+    }
+  else
+    fallo "no hay curl ni wget" "instala curl (apt-get install curl, apk add curl...) y repite"
+  fi
+}
+detectar_alias() {
+  so=$(uname -s)
+  arq=$(uname -m)
+  # Un shell x64 bajo Rosetta en un Mac arm64: se instala el binario nativo.
+  if [ "$so" = Darwin ] && [ "$arq" = x86_64 ]; then
+    if [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || echo 0)" = 1 ]; then
+      arq=arm64
+    fi
+  fi
+  case "$so/$arq" in
+    Linux/x86_64 | Linux/amd64) echo linux-x64 ;;
+    Linux/aarch64 | Linux/arm64) echo linux-arm64 ;;
+    Darwin/x86_64) echo darwin-x64 ;;
+    Darwin/arm64 | Darwin/aarch64) echo darwin-arm64 ;;
+    MINGW* | MSYS* | CYGWIN*)
+      fallo "install.sh es para macOS y Linux" \
+        "en Windows, desde PowerShell: irm https://github.com/$REPO/releases/latest/download/install.ps1 | iex" ;;
+    *) fallo "sistema no soportado: $so/$arq" "tc2 se publica para Windows, macOS y Linux en x64 y arm64" ;;
+  esac
+}
+sha256_de() {
+  if hay sha256sum; then
+    suma=$(sha256sum "$1") || fallo "sha256sum no pudo leer $1" "repite; si sigue, comprueba el disco"
+  elif hay shasum; then
+    suma=$(shasum -a 256 "$1") || fallo "shasum no pudo leer $1" "repite; si sigue, comprueba el disco"
+  else
+    fallo "no hay sha256sum ni shasum" "instala coreutils y repite"
+  fi
+  # GNU antepone una \ a la linea si la ruta lleva \ (Windows, sh de Git).
+  suma=${suma#\\}
+  suma=${suma%% *}
+  case "$suma" in
+    *[!0-9a-f]* | '') fallo "la suma de $1 no es un sha256: '$suma'" "repite; si sigue, comprueba sha256sum o shasum" ;;
+  esac
+  [ "${#suma}" -eq 64 ] || fallo "la suma de $1 no tiene 64 hex: '$suma'" "repite; si sigue, comprueba sha256sum o shasum"
+  printf '%s\n' "$suma"
+}
+base_admitida() {
+  case "$1" in
+    *@*) fallo "TC2_BASE_URL no puede llevar @: $1" "corrige TC2_BASE_URL o quitala" ;;
+    https://* | http://127.0.0.1:* | http://127.0.0.1/* | http://localhost:* | http://localhost/*) ;;
+    *) fallo "TC2_BASE_URL tiene que ser https, o http a 127.0.0.1 o localhost: $1" "corrige TC2_BASE_URL o quitala" ;;
+  esac
+}
+# --- Propias del lanzador ----------------------------------------------------
+
+# leer_lock <cli.lock> <alias>: deja en lock_formato, lock_version,
+# lock_protocolo (A-B), lock_base, lock_fichero y lock_sha256 los campos de
+# las lineas con la forma que escribe `cargo xtask cli-lock`
+# (distribucion::cli_lock); lo que no esta queda vacio. Cada valor se corta en
+# su comilla o su corchete de cierre (formato, en la primera no cifra): el \r
+# de un checkout con CRLF nunca entra en un valor. Sin procesos: lo usa el
+# camino caliente.
+leer_lock() {
+  lock_formato='' lock_version='' lock_protocolo='' lock_base='' lock_fichero='' lock_sha256=''
+  while IFS= read -r l || [ -n "$l" ]; do
+    case $l in
+      'formato: '[0-9]*)
+        l=${l#formato: }
+        lock_formato=${l%%[!0-9]*}
+        ;;
+      'version: "'*'"'*)
+        l=${l#*\"}
+        lock_version=${l%%\"*}
+        ;;
+      'protocolo: ['[0-9]*', '[0-9]*']'*)
+        l=${l#*[}
+        lock_protocolo="${l%%,*}-"
+        l=${l#*, }
+        lock_protocolo="$lock_protocolo${l%%]*}"
+        ;;
+      'base_url: "'*'"'*)
+        l=${l#*\"}
+        lock_base=${l%%\"*}
+        ;;
+      "  $2: {fichero: \""*'", sha256: "'*'"}'*)
+        l=${l#*\"}
+        lock_fichero=${l%%\"*}
+        l=${l#*sha256: \"}
+        lock_sha256=${l%%\"*}
+        ;;
+    esac
+  done <"$1"
+}
+
+# version_valida <v>: la regla de distribucion::version_valida, X.Y.Z o
+# X.Y.Z-sufijo, cada numero de 1 a 9 cifras y el sufijo no vacio, de
+# alfanumericos, . y -. xtask la compara con la de Rust caso a caso.
+version_valida() {
+  case $1 in
+    *-*) vv_nucleo=${1%%-*} vv_sufijo=${1#*-} ;;
+    *) vv_nucleo=$1 vv_sufijo=x ;;
+  esac
+  case $vv_sufijo in
+    '' | *[!0-9A-Za-z.-]*) return 1 ;;
+  esac
+  case $vv_nucleo in
+    *[!0-9.]* | .* | *. | *..* | *.*.*.* | *[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]*) return 1 ;;
+    *.*.*) return 0 ;;
+  esac
+  return 1
+}
+
+# usar_aparte <argumentos>: el primer tc2 del PATH fuera de la carpeta de este
+# lanzador. Si `compatible --protocolo` acepta el rango de cli.lock, lo
+# ejecuta con los argumentos; si no, sale con su codigo (su linea y su
+# arreglo, a stderr). Devuelve 1 si no hay ninguno. Un lanzador al que otro
+# pregunta como "tc2 aparte" (TC2_LANZADOR_APARTE) no busca a su vez: sin
+# bucles entre lanzadores.
+usar_aparte() {
+  [ -z "${TC2_LANZADOR_APARTE:-}" ] || return 1
+  ua_propio=$(cd "$dir" && pwd -P)
+  ua_ifs=$IFS
+  set -f
+  IFS=:
+  for ua_d in $PATH; do
+    IFS=$ua_ifs
+    [ -n "$ua_d" ] && [ -f "$ua_d/tc2" ] && [ -x "$ua_d/tc2" ] || continue
+    [ "$(cd "$ua_d" 2>/dev/null && pwd -P)" != "$ua_propio" ] || continue
+    set +f
+    ua_codigo=0
+    TC2_LANZADOR_APARTE=1 "$ua_d/tc2" compatible --protocolo "$lock_protocolo" >&2 || ua_codigo=$?
+    [ "$ua_codigo" -eq 0 ] || exit "$ua_codigo"
+    exec "$ua_d/tc2" "$@"
+  done
+  IFS=$ua_ifs
+  set +f
+  return 1
+}
+
+# instalar_en_cache <url> <sha256> <destino>: baja <url> a un temporal con el
+# pid junto a <destino>, comprueba el sha256 y solo entonces lo renombra a
+# <destino>, que asi siempre es un binario comprobado. Devuelve 1 si no se
+# pudo bajar; si el hash no casa o no se puede calcular, borra la descarga y
+# sale con 3. Si el renombrado falla pero <destino> ya es el bueno (otro
+# lanzador a la vez), vale.
+instalar_en_cache() {
+  ic_dir=${3%/*}
+  ic_tmp="$ic_dir/.tc2-${ic_dir##*/}-$$.descarga"
+  trap 'rm -f "$ic_tmp"; exit 130' INT TERM
+  if ! descargar "$1" "$ic_tmp"; then
+    rm -f "$ic_tmp"
+    trap - INT TERM
+    return 1
+  fi
+  ic_real=$(sha256_de "$ic_tmp") || {
+    rm -f "$ic_tmp"
+    exit 3
+  }
+  if [ "$ic_real" != "$2" ]; then
+    rm -f "$ic_tmp"
+    fallo "el sha256 de $1 ($ic_real) no casa con cli.lock ($2); no se ha guardado nada" \
+      "repite; si sigue, avisa en https://github.com/$REPO/issues"
+  fi
+  if ! { chmod 755 "$ic_tmp" && mv -f "$ic_tmp" "$3"; }; then
+    rm -f "$ic_tmp"
+    if ! { [ -f "$3" ] && [ "$(sha256_de "$3")" = "$2" ]; }; then
+      fallo "no se pudo dejar el binario en $3" "comprueba el permiso de escritura en $ic_dir y repite"
+    fi
+  fi
+  trap - INT TERM
+}
+
+main() {
+  case $0 in
+    */*) dir=${0%/*} ;;
+    *) dir=. ;;
+  esac
+  lock="$dir/../cli.lock"
+  [ -f "$lock" ] || fallo "no hay cli.lock junto al lanzador ($lock)" "reinstala el plugin taskcodetwo con /plugin en Claude Code"
+  leer_lock "$lock" ''
+  [ "$lock_formato" = 1 ] ||
+    fallo "cli.lock tiene formato '$lock_formato' y este lanzador lee el 1" "actualiza el plugin taskcodetwo con /plugin en Claude Code"
+  version_valida "$lock_version" ||
+    fallo "cli.lock trae una version que no vale: '$lock_version'" "reinstala el plugin taskcodetwo con /plugin en Claude Code"
+  [ -n "${XDG_CACHE_HOME:-}${HOME:-}" ] || fallo "no hay HOME ni XDG_CACHE_HOME: no hay cache" "define HOME"
+  cache="${XDG_CACHE_HOME:-${HOME:-}/.cache}/taskcodetwo/cli/$lock_version"
+  bin="$cache/tc2"
+
+  # Camino caliente.
+  if [ -f "$bin" ] && [ -x "$bin" ]; then
+    exec "$bin" "$@"
+  fi
+
+  case "$(uname -s)" in
+    MINGW* | MSYS* | CYGWIN*)
+      [ -n "${LOCALAPPDATA:-}" ] || fallo "no hay LOCALAPPDATA" "abre la sesion con tu usuario de Windows"
+      exe="$LOCALAPPDATA/taskcodetwo/cli/$lock_version/tc2.exe"
+      if [ -f "$exe" ]; then
+        exec "$exe" "$@"
+      fi
+      exec powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$(cygpath -w "$dir/tc2.ps1")" "$@"
+      ;;
+  esac
+
+  case $lock_protocolo in
+    *[!0-9-]* | *-*-*) fallo "cli.lock trae un protocolo que no vale: '$lock_protocolo'" "reinstala el plugin taskcodetwo con /plugin en Claude Code" ;;
+    [0-9]*-[0-9]*) ;;
+    *) fallo "cli.lock trae un protocolo que no vale: '$lock_protocolo'" "reinstala el plugin taskcodetwo con /plugin en Claude Code" ;;
+  esac
+
+  # D2: la status line no descarga.
+  if [ "$#" -eq 2 ] && [ "$1" = estado ] && [ "$2" = --stdin ]; then
+    usar_aparte "$@" ||
+      fallo "tc2 $lock_version no esta en la cache ($bin) y la status line no lo descarga" \
+        "lo baja el primer hook de la sesion, o ejecuta: '$dir/tc2' version"
+  fi
+
+  alias_p12=$(detectar_alias)
+  leer_lock "$lock" "$alias_p12"
+  [ "$lock_fichero" = "tc2-$lock_version-$alias_p12" ] ||
+    fallo "cli.lock no trae el binario de $alias_p12 (fichero '$lock_fichero')" "actualiza el plugin taskcodetwo con /plugin en Claude Code"
+  case $lock_sha256 in
+    *[!0-9a-f]* | '') fallo "cli.lock trae un sha256 que no vale para $alias_p12: '$lock_sha256'" "reinstala el plugin taskcodetwo con /plugin en Claude Code" ;;
+  esac
+  [ "${#lock_sha256}" -eq 64 ] ||
+    fallo "cli.lock trae un sha256 que no vale para $alias_p12: '$lock_sha256'" "reinstala el plugin taskcodetwo con /plugin en Claude Code"
+  if [ -n "${TC2_BASE_URL:-}" ]; then
+    base_admitida "$TC2_BASE_URL"
+    base=$TC2_BASE_URL
+  else
+    case $lock_base in
+      *@*) fallo "cli.lock trae una base_url con @: '$lock_base'" "reinstala el plugin taskcodetwo con /plugin en Claude Code" ;;
+      https://*) ;;
+      *) fallo "cli.lock trae una base_url que no es https: '$lock_base'" "reinstala el plugin taskcodetwo con /plugin en Claude Code" ;;
+    esac
+    base=$lock_base
+  fi
+  url="${base%/}/$lock_fichero"
+
+  mkdir -p "$cache" || fallo "no se pudo crear $cache" "comprueba el permiso de escritura en ${cache%/*} y repite"
+  if instalar_en_cache "$url" "$lock_sha256" "$bin"; then
+    exec "$bin" "$@"
+  fi
+  usar_aparte "$@" || true
+  printf 'tc2-lanzador: ERROR: no se pudo bajar %s y no hay un tc2 compatible en el PATH\n' "$url" >&2
+  printf 'tc2-lanzador: arreglo: comprueba la conexion y repite, o baja ese fichero a mano y dejalo en %s con permiso de ejecucion\n' "$bin" >&2
+  exit 4
+}
+
+main "$@"
