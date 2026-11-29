@@ -422,11 +422,24 @@ jobs:
           VERSION: ${{ needs.preparar.outputs.version }}
           ALPINE: ${{ matrix.alpine }}
         run: |
+          # La ultima estable que se espera sin TC2_VERSION, por la API y no
+          # con el algoritmo de install.sh (4D-87): un 404 es «no hay
+          # estable» (vacia); cualquier otro fallo para el paso. Se calcula
+          # aqui, fuera del contenedor alpine (alli no hay gh).
+          if ultima=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>gh-error.txt); then
+            ultima=${ultima#v}
+          elif grep -q 'HTTP 404' gh-error.txt; then
+            ultima=""
+          else
+            cat gh-error.txt >&2
+            exit 1
+          fi
+          echo "ultima estable segun la API: '${ultima}'"
           if [ "$ALPINE" = "true" ]; then
             imagen="$(sed -n 's/^imagen="\(.*\)"$/\1/p' .github/scripts/humo.sh)"
             test -n "$imagen"
             docker run --rm -v "$PWD:/w:ro" -w /w "$imagen" \
-              sh .github/scripts/probar-instalador.sh publico "$URL" "${TAG#v}" "$VERSION"
+              sh .github/scripts/probar-instalador.sh publico "$URL" "${TAG#v}" "$VERSION" "$ultima"
           else
-            sh .github/scripts/probar-instalador.sh publico "$URL" "${TAG#v}" "$VERSION"
+            sh .github/scripts/probar-instalador.sh publico "$URL" "${TAG#v}" "$VERSION" "$ultima"
           fi
