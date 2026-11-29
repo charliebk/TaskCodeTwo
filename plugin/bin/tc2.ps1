@@ -266,7 +266,8 @@ function Invoke-Tc2([string]$exe, [string[]]$argumentos) {
             '"' + ($a -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1') + '"'
         }
     }
-    $info = New-Object System.Diagnostics.ProcessStartInfo
+    # Sin cmdlets: aqui PSModulePath ya es el de quien lanzo esto.
+    $info = [System.Diagnostics.ProcessStartInfo]::new()
     $info.FileName = $exe
     $info.Arguments = $partes -join ' '
     $info.UseShellExecute = $false
@@ -275,11 +276,19 @@ function Invoke-Tc2([string]$exe, [string[]]$argumentos) {
     return $proceso.ExitCode
 }
 
+# Lanzada desde una sesion de pwsh 7, PSModulePath trae primero los modulos
+# de la 7, que la 5.1 no carga (Get-FileHash no se reconoce). Mientras se
+# elige el binario, solo los de serie de esta PowerShell; tc2 recibe el
+# PSModulePath de antes.
+$psModulePath = $env:PSModulePath
+$env:PSModulePath = "$PSHOME\Modules"
 try {
     $tc2 = Get-Tc2Lanzador $args
 } catch {
     [Console]::Error.WriteLine("$($_.Exception.Message)")
     exit 3
+} finally {
+    $env:PSModulePath = $psModulePath
 }
 if (-not $tc2.Exe) {
     exit $tc2.Codigo

@@ -633,13 +633,28 @@ mod en_windows {
 
     /// Un plugin de ensayo: `bin/` con los dos lanzadores del repo,
     /// `cli.lock` con `version` como linea de la version y el sha256 del eco
-    /// en todos los targets, y [`LOCAL`] y `tmp` vacias para LOCALAPPDATA y
-    /// TEMP.
+    /// en todos los targets, [`LOCAL`] y `tmp` vacias para LOCALAPPDATA y
+    /// TEMP, y en `pwsh7` un `Microsoft.PowerShell.Utility` que no carga,
+    /// como el de pwsh 7 que la 5.1 hereda en PSModulePath: lo que se ejecute
+    /// con el PSModulePath de quien lanza no puede autocargar ese modulo. El
+    /// caso real (el modulo de la 7) lo prueba la CI de Windows, que corre
+    /// estas pruebas desde pwsh.
     fn plugin(version: &str) -> PathBuf {
         let raiz = temporal("plugin");
         let bin = raiz.join("bin");
-        for d in [&bin, &raiz.join(LOCAL), &raiz.join("tmp")] {
+        let utility = raiz.join("pwsh7").join("Microsoft.PowerShell.Utility");
+        for d in [&bin, &raiz.join(LOCAL), &raiz.join("tmp"), &utility] {
             std::fs::create_dir_all(d).unwrap_or_else(|e| panic!("{e}"));
+        }
+        for (nombre, texto) in [
+            (
+                "Microsoft.PowerShell.Utility.psd1",
+                "@{ ModuleVersion = '7.0.0.0'; RootModule = 'u.psm1'; \
+                 CmdletsToExport = @('Get-FileHash', 'Invoke-WebRequest', 'New-Object') }\n",
+            ),
+            ("u.psm1", "throw 'modulo de pwsh 7'\n"),
+        ] {
+            std::fs::write(utility.join(nombre), texto).unwrap_or_else(|e| panic!("{e}"));
         }
         for (ruta, nombre) in [(CMD, "tc2.cmd"), (PS1, "tc2.ps1")] {
             std::fs::write(bin.join(nombre), leer_del_repo(ruta)).unwrap_or_else(|e| panic!("{e}"));
@@ -663,11 +678,12 @@ mod en_windows {
         Ps1,
     }
 
-    /// El PATH de las pruebas, con `aparte` delante.
-    fn path_con(aparte: Option<&Path>) -> std::ffi::OsString {
-        let mut dirs: Vec<PathBuf> = aparte.into_iter().map(Path::to_path_buf).collect();
-        if let Some(path) = std::env::var_os("PATH") {
-            dirs.extend(std::env::split_paths(&path));
+    /// La lista de carpetas de la variable `var` de las pruebas, con
+    /// `delante` la primera.
+    fn con_delante(var: &str, delante: Option<&Path>) -> std::ffi::OsString {
+        let mut dirs: Vec<PathBuf> = delante.into_iter().map(Path::to_path_buf).collect();
+        if let Some(lista) = std::env::var_os(var) {
+            dirs.extend(std::env::split_paths(&lista));
         }
         std::env::join_paths(dirs).unwrap_or_else(|e| panic!("{e}"))
     }
@@ -705,7 +721,11 @@ mod en_windows {
             .env("TMP", raiz.join("tmp"))
             .env("TC2_BASE_URL", base)
             .env_remove("TC2_LANZADOR_RUTA")
-            .env("PATH", path_con(aparte))
+            .env("PATH", con_delante("PATH", aparte))
+            .env(
+                "PSModulePath",
+                con_delante("PSModulePath", Some(&raiz.join("pwsh7"))),
+            )
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
