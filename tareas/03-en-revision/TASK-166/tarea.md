@@ -160,3 +160,7 @@ pasados, 0 fallidos, 13 ignorados** (51 suites), una sola pasada.
 | 2026-11-29T00:36:30Z | diseno | agente:aeab3ae1710672574 | 60 | 95291 | 1727453 | 27048 | 49 | 1849852 | - | - |
 | 2026-11-29T01:07:43Z | implementacion | sesion:1dfb9d75-4b39-4e7e-8f18-412fcaaa0e30 | 16 | 12151 | 1280488 | 3210 | 0 | 1295865 | - | - |
 | 2026-11-29T01:07:43Z | implementacion | agente:af88015b7e21b4590 | 180 | 170912 | 10990005 | 48372 | 20 | 11209469 | - | - |
+
+## Verificacion ligera
+
+- 2026-11-29T02:16:06Z: ronda 1; commit revisado a06883c178883f686d5f510eebcaae7ae4528f43; commit verificado 2675b1d6fb4d5a3c861ad53b08d4b3a9f2766696; ficheros: crates/tc2/tests/inyeccion.rs, docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md; corregidos: MEN-1, MEN-1; pendientes: ninguno
