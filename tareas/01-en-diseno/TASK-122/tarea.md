@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [roadmap, grafo]
 complejidad: media
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
-actualizado: 2026-11-17
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -29,3 +29,9 @@ TASK-031 (F3-4) deja fuera el grafo completo de RF-04. Esta tarea anade tc2 road
 ## Criterios de aceptacion
 - [ ] tc2 roadmap --grafo imprime el grafo completo en Mermaid sin escribir nada (test)
 - [ ] Coincide con el orden de tc2 next (test)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T18:18:39Z | plan | automatico | persona | 0.20.0 |
