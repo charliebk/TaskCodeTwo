@@ -8,9 +8,9 @@
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| MEN-1 | MENOR | corregido (ea573cc) | docs/distribucion/instalar.md:366 | implementacion |
-| MEN-2 | MENOR | corregido (ea573cc) | xtask/src/instaladores.rs:16 (y xtask/src/workflows.rs:796) | implementacion |
-| MEN-3 | MENOR | corregido (ea573cc) | plugin/bin/tc2.cmd:14 | implementacion |
+| MEN-1 | MENOR | corregido | docs/distribucion/instalar.md:366 | implementacion |
+| MEN-2 | MENOR | corregido | xtask/src/instaladores.rs:16 (y xtask/src/workflows.rs:796) | implementacion |
+| MEN-3 | MENOR | corregido | plugin/bin/tc2.cmd:14 | implementacion |
 
 ### MEN-1 — La doc sigue diciendo que el arreglo de `compatible` es siempre `tc2 actualizar --cli` (4D, Desviacion)
 
@@ -116,3 +116,9 @@ crate no se compila a `wasm32` en esta tarea. No hay `unsafe` nuevo, ni `unwrap`
 - `plugin/bin/tc2`, `tc2.cmd`, `tc2.ps1` y `.github/scripts/probar-lanzador.sh` (cabecera): son lo que prueban los
   tests de xtask; no se podia juzgar `lanzadores.rs` sin ellos.
 - `xtask/src/main.rs:640-655`: descartar un tercer lector de ficheros del repo (no lo es).
+
+## Estado de los hallazgos (ronda 1)
+
+- MEN-1: corregido (ea573cc)
+- MEN-2: corregido (ea573cc)
+- MEN-3: corregido (ea573cc)

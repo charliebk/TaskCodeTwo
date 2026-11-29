@@ -187,21 +187,21 @@ esta cache.
 - Los cambios fuera del plan (`grafo.rs`, `github.rs`, `init.rs`,
   `inventario.rs`, `soporte.rs`) no tienen test nuevo: son tests que ya
   existian y ahora corren en Linux y macOS.
-- 4D menores — ea573cc: R-MEN-1, la doc de `compatible` en
+- 4D ronda 1 — ea573cc: R-MEN-1, la doc de `compatible` en
   `docs/distribucion/instalar.md` da los tres arreglos de `fuera_de_rango`
   (leidos en `version.rs`).
-- 4D menores — ea573cc: R-MEN-2, `workflows::leer` es
+- 4D ronda 1 — ea573cc: R-MEN-2, `workflows::leer` es
   `sin_crlf(&leer_del_repo(..))`; ya no hay dos lectores del repo en xtask
   (`git grep CARGO_MANIFEST_DIR xtask`: el de `instaladores.rs`, la raiz del
   workspace de `main.rs` y el fixture de `main.rs`, que devuelve `Result`).
   Suite de xtask en verde.
-- 4D menores — ea573cc: R-MEN-3 = Q-MEN-4, `tc2.cmd` mira la version con
+- 4D ronda 1 — ea573cc: R-MEN-3 = Q-MEN-4, `tc2.cmd` mira la version con
   `!tc2_v!` en un `setlocal EnableDelayedExpansion` acotado y cerrado con
   `endlocal` antes de cualquier `%*`; con `"`, `&`, `%` o `!` delega en
   `tc2.ps1`, que sale con 3. Test `tc2_cmd_con_una_version_rara_delega_en_tc2_ps1`
   (5 versiones, solo Windows); mutante: volver a `("%tc2_v%")` da ROJO con
   «No se esperaba & en este momento».
-- 4D menores — ea573cc: Q-MEN-1, (a) en el camino frio `tc2.cmd` llama a
+- 4D ronda 1 — ea573cc: Q-MEN-1, (a) en el camino frio `tc2.cmd` llama a
   `tc2.ps1` con `TC2_LANZADOR_RUTA` (un fichero en TEMP): este deja el
   binario y escribe la ruta sin ejecutar; `tc2.cmd` ejecuta con `%*` el de la
   cache por su ruta de `%LOCALAPPDATA%` (la del fichero pasa por la pagina de
@@ -217,16 +217,16 @@ esta cache.
   exe de la cache (Cmd frio), sin `%*` en el aparte, sin el `goto caliente`
   tras `tc2.ps1` («El sistema no puede encontrar la ruta especificada»), sin
   borrar el fichero de la ruta (TEMP no vacio).
-- 4D menores — ea573cc: Q-MEN-3, el arreglo de la status line en sh y ps1
+- 4D ronda 1 — ea573cc: Q-MEN-3, el arreglo de la status line en sh y ps1
   dice que lo baja la primera orden de tc2 que no sea la status line, con la
   ruta absoluta (`cd "$dir" && pwd` en sh, `$PSCommandPath` en ps1);
   comprobado a mano con `uname` falso (Linux) y con `powershell -File`.
-- 4D menores — ea573cc: Q-MEN-6, el tramo de descarga de `tc2.ps1` pasa a
+- 4D ronda 1 — ea573cc: Q-MEN-6, el tramo de descarga de `tc2.ps1` pasa a
   `Install-EnCache` (como `instalar_en_cache` del sh) y lo prueba
   `la_descarga_de_ps1_solo_deja_en_la_cache_un_binario_comprobado` con un
   `Get-Descarga` falso: bueno, hash alterado (sale con 3, nada en la cache) y
   descarga cortada. Mutante `if ($false)`: ROJO.
-- 4D menores — 1d40b1c: sigue a Q-MEN-1. La CI de ea573cc (ci 46260162957)
+- 4D ronda 1 — 1d40b1c: sigue a Q-MEN-1. La CI de ea573cc (ci 46260162957)
   dio rojo en Windows en `los_argumentos_llegan_intactos_...`: la CI corre
   las pruebas desde pwsh 7 y la 5.1 heredaba en PSModulePath los modulos de
   la 7 (`Get-FileHash` no se reconoce); a una persona le pasaria igual
@@ -238,7 +238,7 @@ esta cache.
   fijar PSModulePath sobrevive en local (la 5.1 de esta maquina carga el
   `Utility` bueno al autocargar `Invoke-WebRequest`; sin pwsh 7 aqui no se
   reproduce el caso real) y su rojo es el de la CI 46260162957.
-- 4D menores — aceptados sin cambio: Q-MEN-2, Q-MEN-5 y Q-MEN-7 (motivo en
+- 4D ronda 1 — aceptados sin cambio: Q-MEN-2, Q-MEN-5 y Q-MEN-7 (motivo en
   el informe).
 
 ## Transiciones

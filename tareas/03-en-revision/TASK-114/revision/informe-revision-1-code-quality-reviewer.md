@@ -10,13 +10,13 @@ Alcance: lanzadores del plugin (`plugin/bin/tc2`, `tc2.cmd`, `tc2.ps1`), `.githu
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| MEN-1 | MENOR | corregido (ea573cc, 1d40b1c) | plugin/bin/tc2.ps1:1085 (y tc2.cmd:832, tc2/sh en Windows) | implementacion |
-| MEN-2 | MENOR | aceptado: la descarga es copia byte a byte de la del instalador, atada por test; acotarla cambia las dos y queda fuera de esta tarea; la status line nunca descarga | plugin/bin/tc2:707, plugin/bin/tc2.ps1:887 | implementacion |
-| MEN-3 | MENOR | corregido (ea573cc) | plugin/bin/tc2:771 | implementacion |
-| MEN-4 | MENOR | corregido (ea573cc) | plugin/bin/tc2.cmd:824 | implementacion |
-| MEN-5 | MENOR | aceptado: tercera copia de rojo() en un guion de CI autonomo, sin incoherencia demostrable | .github/scripts/probar-lanzador.sh:40 | implementacion |
-| MEN-6 | MENOR | corregido (ea573cc) | plugin/bin/tc2.ps1:1058 / xtask/src/lanzadores.rs | implementacion |
-| MEN-7 | MENOR | aceptado: es la convencion existente (ciclo y dueno usan `tc2 actualizar`, doctor usa identificadores); unificarla seria otra tarea | crates/tc2/src/version.rs:150-160 | implementacion |
+| MEN-1 | MENOR | corregido | plugin/bin/tc2.ps1:1085 (y tc2.cmd:832, tc2/sh en Windows) | implementacion |
+| MEN-2 | MENOR | aceptado | plugin/bin/tc2:707, plugin/bin/tc2.ps1:887 | implementacion |
+| MEN-3 | MENOR | corregido | plugin/bin/tc2:771 | implementacion |
+| MEN-4 | MENOR | corregido | plugin/bin/tc2.cmd:824 | implementacion |
+| MEN-5 | MENOR | aceptado | .github/scripts/probar-lanzador.sh:40 | implementacion |
+| MEN-6 | MENOR | corregido | plugin/bin/tc2.ps1:1058 / xtask/src/lanzadores.rs | implementacion |
+| MEN-7 | MENOR | aceptado | crates/tc2/src/version.rs:150-160 | implementacion |
 
 Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
 plan era ambiguo o equivocado y el codigo lo siguio; `especificacion` si el fallo esta en el
@@ -102,3 +102,13 @@ Clon en `%LOCALAPPDATA%\pruebas-claude\TaskCodeTwo\task-114-r1-calidad` (borrado
 ## Veredicto
 
 Aprobada con correcciones: ningun CRITICO ni IMPORTANTE; 7 MENOR documentados (MEN-1 a MEN-7), ninguno bloquea el cierre.
+
+## Estado de los hallazgos (ronda 1)
+
+- MEN-1: corregido (ea573cc, 1d40b1c)
+- MEN-2: aceptado: la descarga es copia byte a byte de la del instalador, atada por test; acotarla cambia las dos y queda fuera de esta tarea; la status line nunca descarga
+- MEN-3: corregido (ea573cc)
+- MEN-4: corregido (ea573cc)
+- MEN-5: aceptado: tercera copia de rojo() en un guion de CI autonomo, sin incoherencia demostrable
+- MEN-6: corregido (ea573cc)
+- MEN-7: aceptado: es la convencion existente (ciclo y dueno usan `tc2 actualizar`, doctor usa identificadores); unificarla seria otra tarea
