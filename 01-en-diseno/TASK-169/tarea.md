@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-169-regla-4d-menores-de-documentacion-tests
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-11-29
 dependencias: []
 ---
 ## Objetivo
@@ -37,3 +37,9 @@ textos que citan la 0.16 o fases viejas, tests en su sitio y sin bloques repetid
 - [ ] 4D-112 (Diluvio MENOR, crates/tc2/src/roadmap/mod.rs:434) corregido y comprobado contra el informe: Las ramas Ok(None) y Err(r) construyen el mismo informe y solo cambia el motivo
 - [ ] 4D-113 (Diluvio MENOR, crates/tc2/tests/fixtures/seleccion-taskcodetwo/TASK-046/tarea.md:25) corregido y comprobado contra el informe: Los 10 tarea.md del fixture llevan entre el 70 y el 85 por ciento de secciones que seleccion no lee
 - [ ] 4D-114 (Diluvio MENOR, crates/tc2/tests/fixtures/estimacion/paridad-poc-f1-17.json:209) corregido y comprobado contra el informe: Unos 44 KB son 21 tarea.md casi idénticos y campos (pct, fuente) que el test no lee; bastarían especificaciones compactas
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-29T06:43:38Z | plan | automatico | persona | 0.20.0 |
