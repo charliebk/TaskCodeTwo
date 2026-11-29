@@ -17,6 +17,7 @@ use tc2::contrato::Resultado;
 use tc2::git::Git;
 use tc2::i18n::Idioma;
 use tc2::init::{Contexto, Decision, Hecho, Opciones, init};
+use tc2::instalacion::{Shell, Sistema};
 use tc2::plataforma::{Credenciales, CredencialesFijas, Rol, Secreto};
 
 /// Rutas de GitHub que lee `init`: la persona y los rulesets (ninguno).
@@ -66,16 +67,29 @@ fn con_token() -> Box<dyn Credenciales> {
     Box::new(CredencialesFijas::nuevas().con(Rol::Persona, Secreto::nuevo("tok-persona")))
 }
 
+/// `init` con la shell `sh`: las ordenes encadenadas con `&&`.
 fn correr(
     dir: &Path,
     g: &Git,
     simular: bool,
     credenciales: &dyn Fn() -> Box<dyn Credenciales>,
 ) -> Hecho {
+    correr_con(dir, g, simular, credenciales, Shell::Sh)
+}
+
+/// `init` con la shell de la persona fijada (TASK-119).
+fn correr_con(
+    dir: &Path,
+    g: &Git,
+    simular: bool,
+    credenciales: &dyn Fn() -> Box<dyn Credenciales>,
+    shell: Shell,
+) -> Hecho {
     let c = Contexto {
         dir,
         git: g,
         credenciales,
+        shell,
     };
     init(
         Opciones {
@@ -987,7 +1001,7 @@ fn montada_en_otra_ruta_da_la_orden_entrecomillada() {
         .unwrap()
         .to_owned();
     // git la da con `/`; la salida, con el separador del sistema (TASK-117).
-    let ruta = tc2::instalacion::Sistema::actual().ruta(Path::new(&ruta));
+    let ruta = Sistema::actual().ruta(Path::new(&ruta));
     let orden = h
         .acciones
         .iter()
@@ -1058,7 +1072,7 @@ fn init_y_desinstalar_se_reconocen() {
     assert_eq!(h.informe.resultado, Resultado::Ok, "{}", stdout(&h));
     let home = f.raiz.join("home");
     let entorno = tc2::instalacion::Entorno {
-        sistema: tc2::instalacion::Sistema::Linux,
+        sistema: Sistema::Linux,
         home: Some(home.clone()),
         local_app_data: Some(home.join("AppData").join("Local")),
         xdg_cache_home: None,
@@ -1121,6 +1135,7 @@ fn aplicar(dir: &Path, g: &Git, simular: bool) -> Hecho {
         dir,
         git: g,
         credenciales: &con_token,
+        shell: Shell::Sh,
     };
     init(
         Opciones {
@@ -1685,4 +1700,203 @@ fn aplicar_puertas_exige_personas_ramas_y_persona() {
     );
     assert!(linea.contains(" faltan=develop "), "{linea}");
     assert!(escrituras(&m, 0).is_empty(), "{:?}", escrituras(&m, 0));
+}
+
+// TASK-119: menores aceptados de F3-1 (comillas y encadenado por shell,
+// `merge-base` con error, separadores de las rutas de salida).
+
+/// Mueve la rama de estado de `repo` (ya iniciado) a `nombre`, dentro de la
+/// raiz de la fixture, y devuelve la ruta que da git, con el separador del
+/// sistema.
+fn mover_estado(f: &Fixture, repo: &Path, nombre: &str) -> String {
+    let otra = f.raiz.join(nombre);
+    f.crudo(
+        repo,
+        &["worktree", "move", "tareas", otra.to_str().unwrap()],
+    );
+    let ruta = f
+        .crudo(repo, &["worktree", "list", "--porcelain"])
+        .lines()
+        .filter_map(|l| l.strip_prefix("worktree "))
+        .find(|l| l.contains(nombre))
+        .unwrap()
+        .to_owned();
+    Sistema::actual().ruta(Path::new(&ruta))
+}
+
+/// La orden de la linea `worktree-estado`.
+fn orden_de_estado(h: &Hecho) -> String {
+    h.acciones
+        .iter()
+        .find(|a| a.clase == "worktree-estado")
+        .and_then(|a| a.orden.clone())
+        .unwrap()
+}
+
+/// Criterio 1: las comillas de la orden van segun la shell indicada, no
+/// segun el sistema: la `'` de la ruta se escribe `'\''` en `sh` y `''` en
+/// PowerShell, en cualquier sistema.
+#[test]
+fn orden_de_worktree_move_por_shell() {
+    let f = Fixture::nueva("init-shell-comillas");
+    let repo = repo_vacio(&f);
+    let g = f.git();
+    assert_eq!(
+        correr(&repo, &g, false, &sin_token).informe.resultado,
+        Resultado::Ok
+    );
+    let ruta = mover_estado(&f, &repo, "de ana's; echo X");
+    for (shell, esperada) in [
+        (Shell::Sh, ruta.replace('\'', "'\\''")),
+        (Shell::PowerShell, ruta.replace('\'', "''")),
+    ] {
+        let h = correr_con(&repo, &g, true, &sin_token, shell);
+        assert_eq!(h.informe.valor("motivo"), Some("montada-en-otra-ruta"));
+        assert_eq!(
+            orden_de_estado(&h),
+            format!("git worktree move '{esperada}' tareas"),
+            "{shell:?}"
+        );
+    }
+}
+
+/// Tres repos que dan todas las ordenes encadenadas de `init`: HEAD sin
+/// nacer en `master` (la de HEAD), `origin` con historia y nada local (las
+/// de ramas con `fetch`, `branch` y `push`, y la de versionar) y una rama
+/// local sin relacion con `origin` (la de `merge-base`). Se simulan.
+fn planes_encadenados(f: &Fixture, shell: Shell) -> Vec<Hecho> {
+    let mut v = Vec::new();
+    f.crudo(&f.raiz, &["init", "-q", "-b", "master", "master"]);
+    v.push(correr_con(
+        &f.raiz.join("master"),
+        &f.git(),
+        true,
+        &sin_token,
+        shell,
+    ));
+    let b = bare_con_rama(f, "main");
+    let repo = repo_vacio(f);
+    f.crudo(&repo, &["remote", "add", "origin", ORIGIN]);
+    v.push(correr_con(&repo, &f.git_remoto(), true, &sin_token, shell));
+    let otro = clon_con_historia_propia(f, "propio");
+    f.crudo(&otro, &["branch", "develop"]);
+    f.crudo(
+        &otro,
+        &[
+            "fetch",
+            "-q",
+            b.to_str().unwrap(),
+            "main:refs/remotes/origin/main",
+        ],
+    );
+    v.push(correr_con(&otro, &f.git_remoto(), true, &sin_token, shell));
+    v
+}
+
+/// Las ordenes de unos planes, con la clase de su linea.
+fn ordenes(v: &[Hecho]) -> Vec<(&'static str, String)> {
+    v.iter()
+        .flat_map(|h| h.acciones.iter())
+        .filter_map(|a| Some((a.clase, a.orden.clone()?)))
+        .collect()
+}
+
+/// Criterio 3: con PowerShell ninguna orden lleva `&&` (Windows PowerShell
+/// 5.1 no lo tiene): los mismos pasos que con `sh`, encadenados con
+/// `if ($?)`.
+#[test]
+fn con_powershell_ninguna_orden_lleva_and_and() {
+    let sh = ordenes(&planes_encadenados(
+        &Fixture::nueva("init-and-sh"),
+        Shell::Sh,
+    ));
+    let ps = ordenes(&planes_encadenados(
+        &Fixture::nueva("init-and-ps"),
+        Shell::PowerShell,
+    ));
+    let clases: Vec<&str> = sh
+        .iter()
+        .filter(|(_, o)| o.contains(" && "))
+        .map(|(c, _)| *c)
+        .collect();
+    for c in ["head", "rama", "versionar"] {
+        assert!(clases.contains(&c), "{c}: {sh:?}");
+    }
+    assert!(ps.iter().all(|(_, o)| !o.contains("&&")), "{ps:?}");
+    let esperadas: Vec<(&str, String)> = sh
+        .into_iter()
+        .map(|(c, o)| {
+            let pasos: Vec<String> = o.split(" && ").map(str::to_owned).collect();
+            (c, Shell::PowerShell.encadenar(&pasos))
+        })
+        .collect();
+    assert_eq!(ps, esperadas);
+}
+
+/// Criterio 3, en Windows PowerShell 5.1 de verdad: la orden de HEAD sin
+/// nacer en `master`, ejecutada con `powershell.exe`, deja HEAD en
+/// `develop` y el worktree limpio.
+#[cfg(windows)]
+#[test]
+fn orden_de_head_funciona_en_powershell_51() {
+    let f = Fixture::nueva("init-ps51");
+    f.crudo(&f.raiz, &["init", "-q", "-b", "master", "repo"]);
+    let repo = f.raiz.join("repo");
+    let h = correr_con(&repo, &f.git(), false, &sin_token, Shell::PowerShell);
+    assert_eq!(h.informe.resultado, Resultado::Ok, "{}", stdout(&h));
+    let orden = h
+        .acciones
+        .iter()
+        .find(|a| a.clase == "head")
+        .and_then(|a| a.orden.clone())
+        .unwrap();
+    let s = std::process::Command::new("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &orden])
+        .current_dir(&repo)
+        .envs(f.entorno())
+        .output()
+        .unwrap();
+    assert!(
+        s.status.success(),
+        "{orden}: {}{}",
+        String::from_utf8_lossy(&s.stdout),
+        String::from_utf8_lossy(&s.stderr)
+    );
+    assert_eq!(
+        f.crudo(&repo, &["symbolic-ref", "HEAD"]).trim(),
+        "refs/heads/develop"
+    );
+    assert_eq!(f.crudo(&repo, &["status", "--porcelain"]), "");
+}
+
+/// Criterio 4: las rutas de salida de `init` llevan un solo separador, el
+/// del sistema (`\` en Windows; en Unix `\` es parte del nombre y no se
+/// mira). Las refs (`rama`, `ruleset`, `head`) no son rutas. Tambien la
+/// ruta de la orden de una rama de estado montada en otro sitio.
+#[test]
+fn rutas_de_init_con_un_solo_separador() {
+    let f = Fixture::nueva("init-separador");
+    let repo = repo_vacio(&f);
+    let g = f.git();
+    let h = correr(&repo, &g, false, &sin_token);
+    assert_eq!(h.informe.resultado, Resultado::Ok, "{}", stdout(&h));
+    let ruta = mover_estado(&f, &repo, "estado-movido");
+    let h2 = correr(&repo, &g, true, &sin_token);
+    assert_eq!(
+        orden_de_estado(&h2),
+        format!("git worktree move '{ruta}' tareas")
+    );
+    let ajeno = if cfg!(windows) { '/' } else { '\\' };
+    let rutas: Vec<&str> = [&h, &h2]
+        .iter()
+        .flat_map(|h| h.acciones.iter())
+        .filter(|a| !matches!(a.clase, "rama" | "ruleset" | "head"))
+        .map(|a| a.ruta.as_str())
+        .collect();
+    assert!(rutas.len() >= 4, "{rutas:?}");
+    assert!(rutas.iter().all(|r| !r.contains(ajeno)), "{rutas:?}");
+    assert!(
+        rutas.iter().any(|r| r.contains(std::path::MAIN_SEPARATOR)),
+        "{rutas:?}"
+    );
 }

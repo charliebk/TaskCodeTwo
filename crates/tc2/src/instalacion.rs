@@ -141,16 +141,85 @@ impl Sistema {
             Self::Mac | Self::Linux => s,
         }
     }
+}
 
-    /// Argumento entrecomillado para el shell de la persona: una ruta con
-    /// espacios, `;` o `'` no parte la orden ni ejecuta nada. Comillas
-    /// simples en los dos, que no expanden nada; dentro, la `'` se escribe
-    /// `''` en PowerShell (Windows) y `'\''` en `sh`, cuya forma PowerShell
-    /// trocearia.
+/// Shell en la que la persona pega las ordenes que se le dan (TASK-119):
+/// las comillas y el encadenado dependen de ella, no del sistema.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shell {
+    /// PowerShell (5.1 o 7), la de Windows.
+    PowerShell,
+    /// `sh` y compatibles (bash, zsh; tambien Git Bash en Windows).
+    Sh,
+}
+
+/// Comillas simples tipograficas que PowerShell trata como `'`: U+2018,
+/// U+2019, U+201A y U+201B.
+const COMILLAS_TIPOGRAFICAS: [char; 4] = ['\u{2018}', '\u{2019}', '\u{201A}', '\u{201B}'];
+
+impl Shell {
+    /// La shell probable segun el entorno, leido con `leer`: en Windows,
+    /// `Sh` si hay `MSYSTEM` o `SHELL` (Git Bash, MSYS) y si no
+    /// `PowerShell`; en Unix, siempre `Sh`. Es una heuristica: cmd.exe y
+    /// pwsh 7 salen `PowerShell`.
+    pub fn de_entorno(sistema: Sistema, leer: impl Fn(&str) -> Option<String>) -> Self {
+        let hay = |k: &str| leer(k).is_some_and(|v| !v.is_empty());
+        match sistema {
+            Sistema::Windows if !hay("MSYSTEM") && !hay("SHELL") => Self::PowerShell,
+            Sistema::Windows | Sistema::Mac | Sistema::Linux => Self::Sh,
+        }
+    }
+
+    /// La shell del entorno de este proceso.
+    pub fn del_proceso() -> Self {
+        Self::de_entorno(Sistema::actual(), |k| std::env::var(k).ok())
+    }
+
+    /// La shell propia de cada sistema, sin mirar el entorno: PowerShell en
+    /// Windows, `sh` en el resto.
+    pub fn de_sistema(sistema: Sistema) -> Self {
+        match sistema {
+            Sistema::Windows => Self::PowerShell,
+            Sistema::Mac | Sistema::Linux => Self::Sh,
+        }
+    }
+
+    /// Argumento entrecomillado para esta shell: una ruta con espacios, `;`
+    /// o `'` no parte la orden ni ejecuta nada. Comillas simples en las dos,
+    /// que no expanden nada; dentro, en PowerShell la `'` (y las tipograficas,
+    /// que cierran igual) se dobla, y en `sh` se escribe `'\''`, cuya forma
+    /// PowerShell trocearia.
     pub fn comillas(self, s: &str) -> String {
         match self {
-            Self::Windows => format!("'{}'", s.replace('\'', "''")),
-            Self::Mac | Self::Linux => format!("'{}'", s.replace('\'', "'\\''")),
+            Self::PowerShell => {
+                let mut r = String::with_capacity(s.len() + 2);
+                r.push('\'');
+                for ch in s.chars() {
+                    if ch == '\'' || COMILLAS_TIPOGRAFICAS.contains(&ch) {
+                        r.push(ch);
+                    }
+                    r.push(ch);
+                }
+                r.push('\'');
+                r
+            }
+            Self::Sh => format!("'{}'", s.replace('\'', "'\\''")),
+        }
+    }
+
+    /// Una sola orden que ejecuta `pasos` en orden y para en el primero que
+    /// falla: `a && b` en `sh`; en PowerShell, que no tiene `&&` hasta la 7,
+    /// `a; if ($?) { b }`, anidado.
+    pub fn encadenar(self, pasos: &[String]) -> String {
+        match self {
+            Self::Sh => pasos.join(" && "),
+            Self::PowerShell => match pasos.split_first() {
+                None => String::new(),
+                Some((primero, [])) => primero.clone(),
+                Some((primero, resto)) => {
+                    format!("{primero}; if ($?) {{ {} }}", self.encadenar(resto))
+                }
+            },
         }
     }
 }
@@ -304,18 +373,76 @@ mod tests {
     /// dentro en los dos.
     #[test]
     fn comillas_para_sh_y_powershell() {
-        assert_eq!(Sistema::Linux.comillas("/r/a b"), "'/r/a b'");
+        assert_eq!(Shell::Sh.comillas("/r/a b"), "'/r/a b'");
         assert_eq!(
-            Sistema::Linux.comillas("/r/a'; echo X; 'b"),
+            Shell::Sh.comillas("/r/a'; echo X; 'b"),
             "'/r/a'\\''; echo X; '\\''b'"
         );
-        assert_eq!(Sistema::Mac.comillas("/a'b"), "'/a'\\''b'");
-        assert_eq!(Sistema::Windows.comillas("C:/r/a b"), "'C:/r/a b'");
+        assert_eq!(Shell::Sh.comillas("/a'b"), "'/a'\\''b'");
+        assert_eq!(Shell::PowerShell.comillas("C:/r/a b"), "'C:/r/a b'");
         assert_eq!(
-            Sistema::Windows.comillas("C:/r/a'; calc; 'b $x `y"),
+            Shell::PowerShell.comillas("C:/r/a'; calc; 'b $x `y"),
             "'C:/r/a''; calc; ''b $x `y'"
         );
-        assert_eq!(Sistema::Windows.comillas("C:/a'b"), "'C:/a''b'");
+        assert_eq!(Shell::PowerShell.comillas("C:/a'b"), "'C:/a''b'");
+    }
+
+    /// TASK-119, criterio 1: PowerShell cierra una cadena entre comillas
+    /// simples tambien con U+2018, U+2019, U+201A y U+201B; se doblan como
+    /// la `'`. En `sh` son letras y no se tocan.
+    #[test]
+    fn comillas_tipograficas_en_powershell() {
+        for c in ['\u{2018}', '\u{2019}', '\u{201A}', '\u{201B}'] {
+            assert_eq!(
+                Shell::PowerShell.comillas(&format!("C:/a{c}; calc; {c}b")),
+                format!("'C:/a{c}{c}; calc; {c}{c}b'")
+            );
+            assert_eq!(Shell::Sh.comillas(&format!("/a{c}b")), format!("'/a{c}b'"));
+        }
+        // Las dobles tipograficas no cierran una cadena de comillas simples.
+        assert_eq!(Shell::PowerShell.comillas("a\u{201C}b"), "'a\u{201C}b'");
+    }
+
+    /// TASK-119, criterio 1: la shell sale del entorno, no del sistema. En
+    /// Windows, Git Bash (`MSYSTEM` o `SHELL`) es `sh`; sin ellas,
+    /// PowerShell. En Unix, siempre `sh`.
+    #[test]
+    fn shell_segun_el_entorno() {
+        let con = |k: &'static str, v: &'static str| move |x: &str| (x == k).then(|| v.to_owned());
+        let nada = |_: &str| None;
+        assert_eq!(Shell::de_entorno(Sistema::Windows, nada), Shell::PowerShell);
+        assert_eq!(
+            Shell::de_entorno(Sistema::Windows, con("MSYSTEM", "MINGW64")),
+            Shell::Sh
+        );
+        assert_eq!(
+            Shell::de_entorno(Sistema::Windows, con("SHELL", "/usr/bin/bash")),
+            Shell::Sh
+        );
+        assert_eq!(
+            Shell::de_entorno(Sistema::Windows, con("MSYSTEM", "")),
+            Shell::PowerShell
+        );
+        for s in [Sistema::Linux, Sistema::Mac] {
+            assert_eq!(Shell::de_entorno(s, nada), Shell::Sh);
+        }
+        assert_eq!(Shell::de_sistema(Sistema::Windows), Shell::PowerShell);
+        assert_eq!(Shell::de_sistema(Sistema::Linux), Shell::Sh);
+    }
+
+    /// TASK-119, criterio 3: Windows PowerShell 5.1 no tiene `&&`; los pasos
+    /// se encadenan con `if ($?)`, que para en el primer fallo.
+    #[test]
+    fn encadenar_por_shell() {
+        let p = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        assert_eq!(Shell::Sh.encadenar(&p(&["a", "b", "c"])), "a && b && c");
+        assert_eq!(
+            Shell::PowerShell.encadenar(&p(&["a", "b", "c"])),
+            "a; if ($?) { b; if ($?) { c } }"
+        );
+        assert_eq!(Shell::PowerShell.encadenar(&p(&["a"])), "a");
+        assert_eq!(Shell::Sh.encadenar(&p(&["a"])), "a");
+        assert_eq!(Shell::PowerShell.encadenar(&[]), "");
     }
 
     /// TASK-027, criterio 6: la cache del plugin se reconoce en los tres

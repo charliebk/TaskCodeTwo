@@ -19,6 +19,7 @@ use crate::contrato::corto;
 use crate::estado;
 use crate::git::{Git, Subcomando, correr};
 use crate::init::{self, Accion, Decision};
+use crate::instalacion::Shell;
 use crate::plataforma::{Credenciales, CredencialesFijas};
 
 /// La ref de la rama de estado que lee `board` (la misma que
@@ -92,6 +93,7 @@ pub(super) fn instalacion(g: &Git, dir: &Path) -> Vec<Hallazgo> {
         dir,
         git: g,
         credenciales: &sin_token,
+        shell: Shell::del_proceso(),
     };
     match init::plan(&c) {
         Ok(acciones) => acciones

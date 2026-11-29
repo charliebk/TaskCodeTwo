@@ -40,6 +40,7 @@ use crate::contrato::{Informe, Resultado, Valor};
 use crate::git::Git;
 use crate::i18n::catalogo::init as txt;
 use crate::i18n::{Idioma, Mensaje};
+use crate::instalacion::Shell;
 use crate::plan_dato::{self, t};
 use crate::plataforma::Credenciales;
 use crate::plataforma::puertas::Origenes;
@@ -210,6 +211,9 @@ pub struct Contexto<'a> {
     pub git: &'a Git,
     /// Tokens por rol (se piden al construir el adaptador de la plataforma).
     pub credenciales: &'a dyn Fn() -> Box<dyn Credenciales>,
+    /// Shell de la persona: comillas y encadenado de las ordenes que se le
+    /// dan (TASK-119).
+    pub shell: Shell,
 }
 
 /// Resultado: las acciones (ya aplicadas, salvo con `--simular`) y la linea
@@ -440,6 +444,7 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
         dir: &dir,
         git: &git,
         credenciales: &credenciales,
+        shell: Shell::del_proceso(),
     };
     init(op, &c).salida_en(json, idioma)
 }

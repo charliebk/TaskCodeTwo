@@ -30,7 +30,7 @@ use crate::git::Git;
 use crate::i18n::catalogo::comun::CAMBIO_DESDE_EL_PLAN;
 use crate::i18n::catalogo::desinstalar as txt;
 use crate::i18n::{Idioma, Mensaje};
-use crate::instalacion::{Entorno, Sistema};
+use crate::instalacion::{Entorno, Shell, Sistema};
 use crate::plan_dato::{self, externo, t};
 pub use puertos::{Maquina, MaquinaEnMemoria, MaquinaReal};
 
@@ -289,15 +289,17 @@ impl Hecho {
 }
 
 /// Orden `rm` para la persona, segun el sistema (tambien el separador de la
-/// ruta).
+/// ruta). La shell sale del sistema, no del entorno (TASK-119, D3): la orden
+/// es `Remove-Item` o `rm` segun el sistema y las comillas van con ella.
 pub(crate) fn orden_borrar(sistema: Sistema, ruta: &Path) -> String {
     let r = sistema.ruta(ruta);
+    let shell = Shell::de_sistema(sistema);
     match sistema {
         Sistema::Windows => format!(
             "Remove-Item -LiteralPath {} -Recurse -Force",
-            sistema.comillas(&r)
+            shell.comillas(&r)
         ),
-        Sistema::Mac | Sistema::Linux => format!("rm -rf {}", sistema.comillas(&r)),
+        Sistema::Mac | Sistema::Linux => format!("rm -rf {}", shell.comillas(&r)),
     }
 }
 

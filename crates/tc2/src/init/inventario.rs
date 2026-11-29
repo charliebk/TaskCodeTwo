@@ -15,7 +15,6 @@ use crate::git::{
 use crate::huella::{LINEAS_EXCLUDE, LINEAS_GITIGNORE, RUTA_WORKFLOW};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::init as txt;
-use crate::instalacion::Sistema;
 use crate::lectura::opcional;
 use crate::plataforma::personas::{self, Personas};
 use crate::plataforma::puertas::{modelo, ruleset_github};
@@ -191,7 +190,7 @@ pub(super) fn plan(c: &Contexto<'_>, aplicar: bool) -> Result<(Vec<Accion>, Cone
         .motivo("montada-en-otra-ruta")
         .orden(format!(
             "git worktree move {} {}",
-            Sistema::actual().comillas(&t(&r)),
+            c.shell.comillas(&t(&r)),
             CARPETA
         )),
         Previsto::SinRed(_) | Previsto::Denegada(..) => {
@@ -488,6 +487,17 @@ enum Historia {
 }
 
 impl Historia {
+    /// Lo que dice `git merge-base A B` (TASK-119): 0 con un sha, que tienen
+    /// un ancestro comun; 1, que no lo tienen; cualquier otro codigo (un
+    /// objeto que falta, un repo roto), que no se pudo comprobar.
+    fn de_merge_base(codigo: i32, stdout: &str) -> Self {
+        match codigo {
+            0 if !stdout.trim().is_empty() => Self::Relacionada,
+            1 => Self::SinRelacion,
+            _ => Self::NoComprobable,
+        }
+    }
+
     /// Motivo de las lineas cuando no se propone publicar.
     fn motivo(self) -> Option<&'static str> {
         match self {
@@ -548,8 +558,10 @@ fn historia_relacionada(
                 Subcomando::MergeBase,
                 &[&local, &candidato],
             )?;
-            if s.exito() && !s.stdout.trim().is_empty() {
-                return Ok(Historia::Relacionada);
+            match Historia::de_merge_base(s.codigo, &s.stdout) {
+                Historia::Relacionada => return Ok(Historia::Relacionada),
+                Historia::NoComprobable => falta_alguna = true,
+                Historia::SinRelacion => {}
             }
         }
     }
@@ -632,7 +644,10 @@ fn ramas(
                 // suya: la orden trae el remoto y comprueba si tienen algo en
                 // comun (`merge-base` vacio: nada).
                 let comprobar = match otra_remota {
-                    Some(b) => format!("git fetch {REMOTO} && git merge-base {r} {REMOTO}/{b}"),
+                    Some(b) => c.shell.encadenar(&[
+                        format!("git fetch {REMOTO}"),
+                        format!("git merge-base {r} {REMOTO}/{b}"),
+                    ]),
                     None => format!("git fetch {REMOTO}"),
                 };
                 persona(a, m, comprobar)
@@ -645,19 +660,25 @@ fn ramas(
             persona(
                 a,
                 "en-el-remoto",
-                format!("git fetch {REMOTO} {r} && git branch {r} {REMOTO}/{r}"),
+                c.shell.encadenar(&[
+                    format!("git fetch {REMOTO} {r}"),
+                    format!("git branch {r} {REMOTO}/{r}"),
+                ]),
             )
         } else if !vacio {
             // Si `origin` tiene historia, desde ella; si no, desde la otra
             // rama local (HEAD puede estar sin nacer en esta, tras un `init`
             // cortado a medias) o desde HEAD.
-            let mut o = match (otra_remota, locales.first()) {
-                (Some(b), _) => format!("git fetch {REMOTO} {b} && git branch {r} {REMOTO}/{b}"),
-                (None, Some(l)) => format!("git branch {r} {l}"),
-                (None, None) => format!("git branch {r} HEAD"),
+            let mut pasos = match (otra_remota, locales.first()) {
+                (Some(b), _) => vec![
+                    format!("git fetch {REMOTO} {b}"),
+                    format!("git branch {r} {REMOTO}/{b}"),
+                ],
+                (None, Some(l)) => vec![format!("git branch {r} {l}")],
+                (None, None) => vec![format!("git branch {r} HEAD")],
             };
             if remoto && sin_publicar.is_none() {
-                o.push_str(&format!(" && git push {REMOTO} {r}"));
+                pasos.push(format!("git push {REMOTO} {r}"));
             }
             let motivo = if let Some(m) = sin_publicar {
                 m
@@ -666,7 +687,7 @@ fn ramas(
             } else {
                 "remoto-con-historia"
             };
-            persona(a, motivo, o)
+            persona(a, motivo, c.shell.encadenar(&pasos))
         } else {
             nuevas.push(r.to_owned());
             let mut a = a;
@@ -694,7 +715,10 @@ fn ramas(
         v.push(persona(
             Accion::nueva("HEAD", "head", "proyecto", Decision::Persona),
             &format!("head-en-{h}"),
-            "git symbolic-ref HEAD refs/heads/develop && git reset -q".to_owned(),
+            c.shell.encadenar(&[
+                "git symbolic-ref HEAD refs/heads/develop".to_owned(),
+                "git reset -q".to_owned(),
+            ]),
         ));
     }
     Ok(vacio)
@@ -722,10 +746,10 @@ fn versionar(c: &Contexto<'_>, principal: &Path, v: &[Accion]) -> Result<Option<
                 Decision::Persona,
             ),
             "sin-versionar",
-            format!(
-                "git add -- {} && git commit -m \"chore: configura TaskCodeTwo\"",
-                FICHEROS.join(" ")
-            ),
+            c.shell.encadenar(&[
+                format!("git add -- {}", FICHEROS.join(" ")),
+                "git commit -m \"chore: configura TaskCodeTwo\"".to_owned(),
+            ]),
         )
     }))
 }
@@ -867,5 +891,24 @@ mod tests {
         assert!(misma_linea("/tareas", "/tareas/"));
         assert!(misma_linea("  /tareas/ ", "/tareas/"));
         assert!(!misma_linea("/tareas-viejas/", "/tareas/"));
+    }
+
+    /// TASK-119, criterio 2: un `merge-base` que falla por otro motivo que
+    /// no sea «sin ancestro» (codigo 128: objeto que falta) es no
+    /// comprobado, no sin relacion.
+    #[test]
+    fn merge_base_con_error_no_es_sin_relacion() {
+        assert_eq!(
+            Historia::de_merge_base(
+                0,
+                "0123abcd
+"
+            ),
+            Historia::Relacionada
+        );
+        assert_eq!(Historia::de_merge_base(1, ""), Historia::SinRelacion);
+        assert_eq!(Historia::de_merge_base(128, ""), Historia::NoComprobable);
+        assert_eq!(Historia::de_merge_base(-1, ""), Historia::NoComprobable);
+        assert_eq!(Historia::de_merge_base(0, ""), Historia::NoComprobable);
     }
 }
