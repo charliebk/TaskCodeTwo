@@ -21,6 +21,12 @@
 //! otro nivel cierra la entrada y sin cabecera el sprint llega por
 //! `--sprint`. A diferencia de la 0.16, una entrada mala no se salta: el
 //! lote entero se rechaza (todo o nada, F1-2).
+//!
+//! La cabecera puede llevar lineas en blanco delante y espacios tras cada
+//! `---`. Se recomienda poner `lote:`: sin el, el lote es el slug del
+//! nombre del fichero y un fichero renombrado solo reconoce lo ya importado
+//! por la clave y el titulo plegado igual (sin mayusculas, tildes ni
+//! signos; TASK-120).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -178,26 +184,37 @@ pub fn grande(limites: Limites) -> ErrorLote {
     .con("limite", limites.bytes.to_string())
 }
 
-/// Cabecera `---` opcional: (lote, sprint, primera linea tras ella).
+/// Una linea `---` de la cabecera (con espacios al final tambien).
+fn es_raya(l: &str) -> bool {
+    l.trim_end() == "---"
+}
+
+/// Cabecera `---` opcional: (lote, sprint, primera linea tras ella). Puede
+/// llevar lineas en blanco delante; los numeros de linea son los del
+/// fichero (TASK-120).
 fn cabecera(lineas: &[&str]) -> Result<(Option<String>, Option<u32>, usize), ErrorLote> {
-    if lineas.first() != Some(&"---") {
+    let inicio = lineas
+        .iter()
+        .position(|l| !l.trim().is_empty())
+        .unwrap_or(lineas.len());
+    if !lineas.get(inicio).is_some_and(|l| es_raya(l)) {
         return Ok((None, None, 0));
     }
     let Some(fin) = lineas
         .iter()
-        .skip(1)
-        .position(|l| *l == "---")
-        .map(|p| p + 1)
+        .skip(inicio + 1)
+        .position(|l| es_raya(l))
+        .map(|p| p + inicio + 1)
     else {
         return Err(ErrorLote::en(
             "cabecera-sin-cerrar",
-            1,
+            inicio + 1,
             Mensaje::nuevo(&txt::CABECERA_SIN_CERRAR),
         ));
     };
     let mut nombre = None;
     let mut sprint = None;
-    for (i, l) in lineas.iter().enumerate().take(fin).skip(1) {
+    for (i, l) in lineas.iter().enumerate().take(fin).skip(inicio + 1) {
         let l = l.trim();
         if l.is_empty() || l.starts_with('#') {
             continue;
@@ -557,6 +574,40 @@ mod tests {
             ("---\nlote: a/b\n---\n### A1 x\n- c\n", "lote-invalido"),
         ] {
             assert_eq!(motivo(t), m, "{t}");
+        }
+    }
+
+    /// TASK-120 C1: `--- ` con espacio final o con lineas en blanco delante
+    /// es la cabecera; `linea=` sigue contando desde la primera del fichero.
+    #[test]
+    fn cabecera_tolerante_a_espacio_final_y_blancos_previos() {
+        for (t, linea) in [
+            ("--- \nlote: x\nsprint: 3\n--- \n### A1 a\n> o\n- c\n", 5),
+            ("\n\n---\nlote: x\n---\n### A1 a\n> o\n- c\n", 6),
+            (
+                "  \r\n---\t\r\nlote: x\r\n---\r\n### A1 a\r\n> o\r\n- c\r\n",
+                5,
+            ),
+        ] {
+            let l = ok(t);
+            assert_eq!(l.nombre.as_deref(), Some("x"), "{t:?}");
+            assert_eq!(l.entradas[0].linea, linea, "{t:?}");
+        }
+        // Una cabecera mala tras blancos da la linea del fichero.
+        for (t, m, linea) in [
+            (
+                "\n\n---\nhito: 3\n---\n### A1 a\n> o\n- c\n",
+                "cabecera-invalida",
+                "4",
+            ),
+            ("\n---\nlote: x\n", "cabecera-sin-cerrar", "2"),
+        ] {
+            let e = leer(t, Limites::default()).err();
+            assert_eq!(
+                e.map(|e| (e.motivo, e.claves)),
+                Some((m, vec![("linea", linea.to_owned())])),
+                "{t:?}"
+            );
         }
     }
 

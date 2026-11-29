@@ -30,8 +30,8 @@ crate::i18n::textos! {
         en: "the file has no «### <title>» entry. Nothing was imported",
     }
     CABECERA_SIN_CERRAR {
-        es: "la cabecera que abre «---» en la linea 1 no se cierra con otra linea «---». No se ha importado nada",
-        en: "the header opened by «---» on line 1 is not closed by another «---» line. Nothing was imported",
+        es: "la cabecera que abre «---» en la linea {linea} no se cierra con otra linea «---». No se ha importado nada",
+        en: "the header opened by «---» on line {linea} is not closed by another «---» line. Nothing was imported",
     }
     CABECERA_INVALIDA {
         es: "linea {linea} de la cabecera: solo valen «lote: <nombre>» y «sprint: <numero>», una vez cada una. No se ha importado nada",
@@ -98,8 +98,20 @@ crate::i18n::textos! {
         en: "line {linea}: the dependency «{referencia}» is neither a key of this file nor a TASK-NNN. Nothing was imported",
     }
     EXTERNA_INEXISTENTE {
-        es: "la dependencia {referencia} de «{clave}» no existe en la rama de estado. No se ha importado nada",
-        en: "the dependency {referencia} of «{clave}» does not exist in the state branch. Nothing was imported",
+        es: "linea {linea}: la dependencia {referencia} de «{clave}» no existe en la rama de estado. No se ha importado nada",
+        en: "line {linea}: the dependency {referencia} of «{clave}» does not exist in the state branch. Nothing was imported",
+    }
+    DEPENDENCIA_DESCARTADA {
+        es: "aviso: se depende de tareas descartadas: {ids}",
+        en: "warning: depending on discarded tasks: {ids}",
+    }
+    SPRINT_CERO {
+        es: "aviso: sin «sprint:» en la cabecera ni --sprint, las tareas quedan en el sprint 0",
+        en: "warning: without «sprint:» in the header or --sprint, the tasks go to sprint 0",
+    }
+    TAREA_ILEGIBLE {
+        es: "{ruta} no se puede leer (tc2 doctor lo senala): arreglalo antes de importar. No se ha importado nada",
+        en: "{ruta} cannot be read (tc2 doctor reports it): fix it before importing. Nothing was imported",
     }
     DEPENDENCIA_INEXISTENTE {
         es: "la dependencia {referencia} no existe en la rama de estado. No se ha creado nada",
