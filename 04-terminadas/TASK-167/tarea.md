@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-167-regla-4d-scripts-workflows-y-xtask
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2981636
 tokens_implementacion: 22144320
-tokens_revision: 5857332
+tokens_revision: 8001516
 creado: 2026-11-26
 actualizado: 2026-11-29
 dependencias: []
@@ -230,6 +230,7 @@ Nota del orquestador (2026-11-29): 4D-86, 4D-87 y 4D-88 se marcan con la comprob
 | 2026-11-29T02:42:00Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T03:35:12Z | review | automatico | persona | 0.20.0 |
 | 2026-11-29T04:00:08Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T04:20:49Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -240,3 +241,12 @@ Nota del orquestador (2026-11-29): 4D-86, 4D-87 y 4D-88 se marcan con la comprob
 | 2026-11-29T03:35:12Z | implementacion | agente:ad3573545df41d233 | 266 | 461100 | 20221552 | 73758 | 46 | 20756676 | - | - |
 | 2026-11-29T04:00:07Z | revision | agente:a6c37d7e4c4c2f2da | 76 | 116151 | 3370983 | 14675 | 4 | 3501885 | 1 | rust-wasm-reviewer |
 | 2026-11-29T04:00:07Z | revision | agente:a676ae1216b8690ab | 46 | 127667 | 2205356 | 22378 | 4 | 2355447 | 1 | code-quality-reviewer |
+| 2026-11-29T04:02:32Z | revision | agente:ac55fd50ffa548ef2 | 24 | 85435 | 807690 | 9386 | 2 | 902535 | 2 | rust-wasm-reviewer |
+| 2026-11-29T04:02:32Z | revision | agente:aa839ae8f369fa1b5 | 30 | 70193 | 1158094 | 13332 | 5 | 1241649 | 2 | code-quality-reviewer |
+
+## Duracion
+
+- Estimada: 420 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 99 min
+- Paso de la hora: 99 min reales frente a 420 estimados
+- Cierre (finish): 1091 s, de 2026-11-29T04:02:38Z a 2026-11-29T04:20:49Z

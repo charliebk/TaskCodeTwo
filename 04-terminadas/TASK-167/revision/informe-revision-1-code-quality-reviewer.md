@@ -8,7 +8,7 @@
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| MEN-1 | MENOR | abierto | instalar/install.sh:99 | implementacion |
+| MEN-1 | MENOR | corregido | instalar/install.sh:99 | implementacion |
 
 ### MEN-1 (MENOR, preexistente): con GNU wget, `ultima_version` toma la linea `Location: ... [following]` como destino final
 
