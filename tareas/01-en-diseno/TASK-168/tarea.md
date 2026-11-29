@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-168-regla-4d-menores-de-codigo
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 3016017
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -43,3 +43,10 @@ cabeceras y esquema de hallazgos, envoltorios que reenvían, ayudantes ya existe
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T04:21:05Z | plan | automatico | persona | 0.20.0 |
+| 2026-11-29T04:29:40Z | approve | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29T04:29:40Z | diseno | agente:a23f25bf8bfa5c998 | 86 | 106143 | 2880488 | 29300 | 67 | 3016017 | - | - |
