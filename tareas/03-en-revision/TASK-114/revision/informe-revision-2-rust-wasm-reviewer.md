@@ -2,7 +2,7 @@
 
 - Commit revisado: b1d973e (HEAD de la rama). La peticion indica c5328541: es ancestro de HEAD y entre ambos solo cambian ficheros de `tareas/`; el codigo es identico (`git diff --stat` vacio fuera de `tareas/`).
 - Revisor: rust-wasm-reviewer
-- Veredicto: aprobada con correcciones
+- Veredicto: cambios-solicitados
 
 ## Hallazgos
 
