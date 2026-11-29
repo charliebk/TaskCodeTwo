@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [init, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-119-seguimiento-de-f3-1-menores-aceptados-de
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1126520
 tokens_implementacion: 10809386
-tokens_revision: null
+tokens_revision: 1070005
 creado: 2026-11-17
 actualizado: 2026-11-29
 dependencias: []
@@ -117,6 +117,7 @@ warnings` ok; `cargo test --workspace --locked --no-fail-fast`: 51 suites,
 | 2026-11-29T18:31:18Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-29T18:31:22Z | start | automatico | persona | 0.20.0 |
 | 2026-11-29T19:51:28Z | review | automatico | persona | 0.20.0 |
+| 2026-11-29T20:18:51Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -126,3 +127,11 @@ warnings` ok; `cargo test --workspace --locked --no-fail-fast`: 51 suites,
 | 2026-11-29T19:51:28Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 30 | 25709 | 3351576 | 12508 | 0 | 3389823 | - | - |
 | 2026-11-29T19:51:28Z | implementacion | agente:a0e9fc4904d0cab57 | 6 | 3781 | 220956 | 6366 | 2 | 231109 | - | - |
 | 2026-11-29T19:51:28Z | implementacion | agente:abb78f10c790c5e40 | 130 | 726168 | 6417719 | 44437 | 8 | 7188454 | - | - |
+| 2026-11-29T19:58:05Z | revision | agente:adca3db56aaef2663 | 26 | 92075 | 969640 | 8264 | 3 | 1070005 | 1 | rust-wasm-reviewer |
+
+## Duracion
+
+- Estimada: 150 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 107 min
+- Paso de la hora: 107 min reales frente a 150 estimados
+- Cierre (finish): 1240 s, de 2026-11-29T19:58:11Z a 2026-11-29T20:18:51Z
