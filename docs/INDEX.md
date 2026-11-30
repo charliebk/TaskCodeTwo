@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-123 — Seguimiento de F3-4: menores aceptados de tc2 roadmap · etiquetas: roadmap, tests · rama fix/task-123-seguimiento-de-f3-4-menores-aceptados-de · terminada 2026-11-30 · tareas/04-terminadas/TASK-123/
 - TASK-122 — tc2 roadmap --grafo: grafo completo de tareas (RF-04) · etiquetas: roadmap, grafo · rama feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare · terminada 2026-11-30 · tareas/04-terminadas/TASK-122/
 - TASK-121 — Seguimiento de F3-3: menores aceptados de tc2 next · etiquetas: grafo, tests · rama fix/task-121-seguimiento-de-f3-3-menores-aceptados-de · terminada 2026-11-30 · tareas/04-terminadas/TASK-121/
 - TASK-120 — Seguimiento de F3-2: menores aceptados de tc2 import · etiquetas: importar, tests · rama fix/task-120-seguimiento-de-f3-2-menores-aceptados-de · terminada 2026-11-29 · tareas/04-terminadas/TASK-120/
