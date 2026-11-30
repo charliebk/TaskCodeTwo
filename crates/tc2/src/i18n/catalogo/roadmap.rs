@@ -6,8 +6,8 @@ crate::i18n::textos! {
         en: "usage: roadmap [--comparar | --escribir | --grafo] [--json]",
     }
     DESFASADO {
-        es: "el ROADMAP.md publicado no esta al dia: ejecuta tc2 roadmap --escribir",
-        en: "the published ROADMAP.md is out of date: run tc2 roadmap --escribir",
+        es: "el ROADMAP.md publicado no esta al dia: ejecuta tc2 roadmap --escribir; si otro clon lo acaba de publicar, puede deberse a que vuestro origin/develop es distinto (de su lista de personas sale como se muestran los asignados heredados): trae antes develop con git fetch origin y vuelve a comparar",
+        en: "the published ROADMAP.md is out of date: run tc2 roadmap --escribir; if another clone has just published it, it may be because your origin/develop differs (its list of people decides how inherited assignees are shown): first bring in develop with git fetch origin and compare again",
     }
     ZONA_DIVERGENTE {
         es: "la zona manual publicada cambio desde que editaste {donde}: no se ha publicado nada y tu edicion sigue en la carpeta; guarda una copia, descarta el cambio, trae lo publicado con tc2 roadmap --escribir y vuelve a aplicar tu edicion a mano",
