@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-039-f4-4-orquestador-del-modo-automatico
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 37873935
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-11-30
@@ -74,3 +74,11 @@ No verificado:
 | 2026-11-22T20:54:40Z | plan | automatico | persona | 0.16.1 |
 | 2026-11-30T07:12:19Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-30T07:12:20Z | start | automatico | persona | 0.20.0 |
+| 2026-11-30T08:41:26Z | review | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-30T08:41:26Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 14 | 53792 | 974217 | 2817 | 1 | 1030840 | - | - |
+| 2026-11-30T08:41:26Z | implementacion | agente:a6a55e67f0fa0c7d4 | 264 | 1481851 | 35250189 | 110791 | 43 | 36843095 | - | - |
