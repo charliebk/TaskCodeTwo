@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-039-f4-4-orquestador-del-modo-automatico
 asignado_a: charlie.bk@gmail.com
@@ -40,3 +40,4 @@ Contexto (Carlos, 2026-11-14, RR-17, imprescindible): para cada tarea y cada rol
 |---|---|---|---|---|
 | 2026-11-22T20:54:40Z | plan | automatico | persona | 0.16.1 |
 | 2026-11-30T07:12:19Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-30T07:12:20Z | start | automatico | persona | 0.20.0 |
