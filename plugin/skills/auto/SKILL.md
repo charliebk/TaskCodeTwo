@@ -1,6 +1,6 @@
 ---
 name: auto
-description: Modo automatico de TaskCodeTwo (F4-4). Lleva una tarea TASK-NNN por plan, start, implementacion, review y correcciones repitiendo `tc2 auto` y para en las puertas del carril. Se invoca como /auto TASK-NNN.
+description: Modo automatico de TaskCodeTwo (F4-4) y lotes (F4-7). Lleva una tarea TASK-NNN por plan, start, implementacion, review y correcciones repitiendo `tc2 auto`, o una secuencia de tareas sin preguntas repitiendo `tc2 lote`, y para en las puertas. Se invoca como /auto TASK-NNN o /auto lote TASK-a..TASK-b --nombre <n>.
 ---
 
 # Modo automatico: `tc2 auto` en bucle
@@ -32,3 +32,22 @@ dice la linea. No decide ninguna fase ni ninguna parada; las decide el CLI
      merge lo hace la persona (`finish`).
 3. Nunca lances `approve`, `finish`, `gh pr merge` ni nada que integre: son
    puertas de la persona en cualquier modo.
+
+## Lote: `tc2 lote` en bucle (F4-7)
+
+Para una secuencia de tareas sin preguntas (`/auto lote TASK-a..TASK-b
+--nombre <n>`, o una lista de IDs) el bucle es el mismo con
+`tc2 lote --json <TASK-a..TASK-b | lista> --nombre <n>`:
+
+- La linea trae `etapa=` y, cuando toca una tarea, `tarea=TASK-NNN`: lo que
+  delegues (`delegar=`) es sobre esa tarea, igual que arriba.
+- `accion=continuar` sin `delegar` (`crear-rama-lote`, `reservar`,
+  `integrar`, una orden ejecutada o `revision-ia-pendiente`): repite.
+- `etapa=final` o `etapa=fin` con `motivo=merge-pr`: el lote termino y su
+  unico PR (`pr`) contra `develop` espera a la persona.
+- `etapa=parar`: el lote para; dile a la persona `tarea`, `motivo` y `pr`.
+  Nunca lo arregles saltandote la parada.
+- El CLI rechaza el lote si el entorno trae la credencial de la persona
+  (`TC2_TOKEN_PERSONA`): lanzalo en una sesion sin ella. Lanza los agentes
+  sin entrada por teclado (sin stdin): nadie escribe en el lote mientras
+  trabaja.

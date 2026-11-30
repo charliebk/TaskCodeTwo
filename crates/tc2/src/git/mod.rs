@@ -6,8 +6,9 @@
 //! de fase (F2-3, F3-6, F7-3); en el binario solo se ven `guardar` y
 //! `actualizar-rama` (D1a).
 //!
-//! El remoto es siempre `origin` y las bases, `origin/develop` u
-//! `origin/main` (ADR F1-3).
+//! El remoto es siempre `origin` y las bases, `origin/develop`,
+//! `origin/main` (ADR F1-3) u `origin/lote/<nombre>` (F4-7); la de cada
+//! tarea la da [`crate::tarea::base_de`] y quien llama la pasa.
 
 mod diff;
 pub(crate) mod estado;
@@ -189,14 +190,10 @@ pub(crate) fn es_protegida(rama: &str) -> bool {
 /// tambien usa `xtask`.
 pub(crate) use distribucion::es_sha;
 
-/// Base de una rama de tarea segun su prefijo (ADR F1-3): `hotfix/` sale de
-/// `main`; el resto, de `develop`.
-pub fn base_de_rama(rama: &str) -> &'static str {
-    if rama.starts_with("hotfix/") {
-        "origin/main"
-    } else {
-        "origin/develop"
-    }
+/// La rama `rama` de `origin` (`origin/<rama>`): la forma en que se compara
+/// con la base de una tarea ([`crate::tarea::base_de`]).
+pub fn en_origin(rama: &str) -> String {
+    format!("{REMOTO}/{rama}")
 }
 
 /// Un worktree de `git worktree list --porcelain`.
@@ -349,7 +346,6 @@ mod tests {
             nombre_de_rama("TASK-007", "feature", "login"),
             "feature/task-007-login"
         );
-        assert_eq!(base_de_rama("hotfix/task-009-x"), "origin/main");
-        assert_eq!(base_de_rama("feature/task-007-login"), "origin/develop");
+        assert_eq!(en_origin("lote/noche"), "origin/lote/noche");
     }
 }

@@ -30,7 +30,9 @@ fn actualizar_rama_con_conflicto_se_resuelve_con_guardar() {
     let otro = f.otro_clon(&bare, "otro");
     f.subir_a_develop(&otro, &[("README.md", "linea 1 de otro PR\n")], "otro PR");
 
-    let i = dos_veces(&f, &bare, &clon, || git::actualizar_rama(&g, &wt, &[]));
+    let i = dos_veces(&f, &bare, &clon, || {
+        git::actualizar_rama(&g, &wt, "origin/develop", &[])
+    });
     assert_eq!(
         i.linea(),
         "actualizar-rama conflicto base=origin/develop ficheros=README.md"
@@ -77,11 +79,13 @@ fn actualizar_rama_con_conflicto_se_resuelve_con_guardar() {
 
     // Ya resuelto: la base esta contenida y publica la rama.
     std::fs::remove_file(wt.join("nota.txt")).unwrap();
-    let i = git::actualizar_rama(&g, &wt, &[]);
+    let i = git::actualizar_rama(&g, &wt, "origin/develop", &[]);
     contrato(&i);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("publicada"), Some("si"));
-    let i = dos_veces(&f, &bare, &clon, || git::actualizar_rama(&g, &wt, &[]));
+    let i = dos_veces(&f, &bare, &clon, || {
+        git::actualizar_rama(&g, &wt, "origin/develop", &[])
+    });
     assert_eq!(i.linea(), "actualizar-rama sin-cambios base=origin/develop");
 
     let local = f.crudo(&wt, &["rev-parse", "HEAD"]);

@@ -20,8 +20,9 @@ use std::fmt;
 pub use cuerpo::{Cuerpo, FilaTransicion, PAUSA, REANUDAR, Seccion, Transicion};
 pub use modelo::{
     ABIERTOS, Asignado, CERRADOS, COMPLEJIDADES, DESCARTADA, EN_CURSO, EN_DISENO, EN_REVISION,
-    ESTADOS, Heredado, LOGIN_MAX, PLANIFICADA, REGLAS, Rol, Roles, TERMINADA, TIPOS, Tarea,
-    TareaV1, id_de_carpeta, id_valido, login_valido, titulo_valido,
+    ESTADOS, Heredado, LOGIN_MAX, PLANIFICADA, PREFIJO_LOTE, REGLAS, Rol, Roles, TERMINADA, TIPOS,
+    Tarea, TareaV1, base_de, id_de_carpeta, id_valido, login_valido, rama_de_lote_valida,
+    titulo_valido,
 };
 
 /// Un `tarea.md` leido.

@@ -358,7 +358,7 @@ fn review_guarda_el_informe_de_la_revision_ia() {
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert!(
         i.linea().contains(&format!(
-            " revision-ia=fallo hallazgos=rojo informe={ruta} ronda=1 nuevos=1 cerrados=0 revisoras="
+            " revision-ia=fallo hallazgos=rojo informe={ruta} ronda=1 nuevos=1 cerrados=0 sha={cabeza} revisoras="
         )),
         "{}",
         i.linea()
@@ -502,7 +502,7 @@ fn review_guarda_el_informe_del_head_anterior_antes_del_push() {
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert!(
         i.linea().contains(&format!(
-            " revision-ia=pendiente hallazgos=rojo informe=TASK-001/revision/revision-ia-{}.json ronda=1 nuevos=1 cerrados=0 revisoras=",
+            " revision-ia=pendiente hallazgos=rojo informe=TASK-001/revision/revision-ia-{}.json ronda=1 nuevos=1 cerrados=0 sha={h1} revisoras=",
             &h1[..12]
         )),
         "{}",
@@ -531,7 +531,7 @@ fn review_guarda_el_informe_del_head_anterior_antes_del_push() {
     let i = review(&g, &clon, &doble, &[]);
     assert!(
         i.linea().contains(&format!(
-            " hallazgos=verde informe=TASK-001/revision/revision-ia-{}.json ronda=2 nuevos=1 cerrados=1 revisoras=",
+            " hallazgos=verde informe=TASK-001/revision/revision-ia-{}.json ronda=2 nuevos=1 cerrados=1 sha={h2} revisoras=",
             &h2[..12]
         )),
         "{}",

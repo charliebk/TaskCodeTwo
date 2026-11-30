@@ -141,7 +141,7 @@ fn rechazo_del_remoto_es_denegada_sin_reintento() {
         &["fetch", "-q", otro.to_str().unwrap(), "develop:develop"],
     );
     assert_eq!(f.crudo(&bare, &["rev-parse", "develop"]), develop);
-    let i = git::actualizar_rama(&g, &wt, &[std::time::Duration::ZERO; 2]);
+    let i = git::actualizar_rama(&g, &wt, "origin/develop", &[std::time::Duration::ZERO; 2]);
     contrato(&i);
     // La linea y el diagnostico enteros (TASK-142, A4-04: el informe de un
     // publicar fallido es uno solo para push, tag-anotado y actualizar-rama).
@@ -172,7 +172,7 @@ fn actualizar_rama_trae_lo_publicado_en_la_rama_por_fast_forward() {
     f.crudo(&otro, &["commit", "-q", "-m", "de otro"]);
     f.crudo(&otro, &["push", "-q", "origin", "feature/task-007-login"]);
 
-    let i = git::actualizar_rama(&g, &wt, &[]);
+    let i = git::actualizar_rama(&g, &wt, "origin/develop", &[]);
     contrato(&i);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     let padres = f.crudo(&wt, &["rev-list", "--parents", "-n", "1", "HEAD"]);

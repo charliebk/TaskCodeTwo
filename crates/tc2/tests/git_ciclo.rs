@@ -52,7 +52,9 @@ fn ciclo_de_una_tarea_es_idempotente_y_solo_usa_la_lista_permitida() {
     assert_eq!(i.valor("ficheros"), Some("1"));
     assert_eq!(i.valor("sin-guardar"), Some("0"));
 
-    let i = dos_veces(&f, &bare, &clon, || git::diff_tarea(&g, &wt));
+    let i = dos_veces(&f, &bare, &clon, || {
+        git::diff_tarea(&g, &wt, "origin/develop")
+    });
     assert!(
         i.linea().ends_with("ficheros=1 mas=1 menos=0"),
         "{}",

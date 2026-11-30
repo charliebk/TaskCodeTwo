@@ -25,8 +25,8 @@
 //! Quien llama (la skill `auto` del plugin, o un doble en los tests) repite
 //! `tc2 auto` mientras la linea diga `accion=continuar`, lanzando el agente
 //! que diga `delegar=`. El fin del trabajo delegado se deduce de los hechos
-//! (D2): commits en la rama frente a su base ([`git::base_de_rama`]:
-//! `develop`, o `main` para `hotfix/*`); un worktree con cambios sin
+//! (D2): commits en la rama frente a su base ([`crate::tarea::base_de`]:
+//! `develop`, `main` para `hotfix/*` o su lote); un worktree con cambios sin
 //! guardar para (`worktree-sucio`), nunca se hace `git add` (RF-23). Un
 //! fallo del entorno (git, red, plataforma) para con
 //! `motivo=entorno-no-responde` sin gastar ronda. El lote (F4-7) reutiliza
@@ -34,12 +34,12 @@
 //!
 //! Linea: `auto <resultado> id= fase= accion= [motivo=] [carril=
 //! carril-minimo= paradas=] [ejecutado=] [delegar= agente= modelo=
-//! peticion=|plan=|informe=] [pr= revision-ia= hallazgos= ronda=]`.
+//! peticion=|plan=|informe=] [pr= revision-ia= hallazgos= ronda= sha=]`.
 
 pub mod fase;
 
 use crate::carril::{self, Accion, Carril, Fase, Politica, Situacion};
-use crate::config;
+use crate::config::{self, ModoFlujo};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{self, Estado, como_orden};
 use crate::git;
@@ -86,7 +86,14 @@ pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
 
 /// Un paso del orquestador sobre la tarea `id` en el repo de `e`.
 pub fn auto_en(e: &revision::Entorno<'_>, id: &str) -> Informe {
-    let i = match paso(e, id) {
+    auto_con(e, id, false)
+}
+
+/// Como [`auto_en`], y con `en_lote` el paso de una tarea de un lote
+/// (F4-7): el modo es `automatico` aunque la tarea congelara otro (D4a de
+/// TASK-086). Las paradas son las mismas: las traduce `tc2 lote`.
+pub fn auto_con(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Informe {
+    let i = match paso(e, id, en_lote) {
         Ok(i) | Err(i) => i,
     };
     como_orden(i, NOMBRE, "id", id)
@@ -161,7 +168,7 @@ fn con_rol(i: Informe, d: Delegado, r: &crate::tarea::Rol) -> Informe {
         .con("modelo", r.modelo.as_deref().unwrap_or("-"))
 }
 
-fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
+fn paso(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Result<Informe, Informe> {
     let b = e.base;
     let g = b.git;
     // 1. Lo de ahora del remoto y la tarea.
@@ -185,10 +192,12 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     // minimo: un fallo de git para (falla cerrado), no se lee como «sin
     // cambios».
     let de_estado = fase::fase_de(Paso::Parar(""), &t.estado);
+    // La base de la tarea: `develop`, `main` o su lote (F4-7).
+    let base = t.base_en(&rama);
     let (worktree, ficheros): (_, Vec<String>) = if con_worktree {
         (
             git::worktree_publicado(g, &principal, NOMBRE, id)?,
-            git::ficheros_de_rama(g, &principal, NOMBRE, git::base_de_rama(&rama), &rama)
+            git::ficheros_de_rama(g, &principal, NOMBRE, &git::en_origin(base), &rama)
                 .map_err(|i| fallo(de_estado, i))?
                 .into_iter()
                 .collect(),
@@ -204,29 +213,30 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     } else {
         fase::congelado(&t, &cuerpo)
     };
+    // En un lote se aceptan las recomendaciones: el modo es `automatico`
+    // (D4a de TASK-086, RR-18).
+    let congelado = congelado.map(|(c, m)| (c, if en_lote { ModoFlujo::Automatico } else { m }));
     // Sin ficheros no hay minimo; otro error (una ruta con `..`) para.
     let minimo = match carril::minimo(&ficheros, &config) {
         Ok((c, _)) => Some(c),
         Err("sin-ficheros") => None,
         Err(motivo) => return Ok(linea(de_estado, (Accion::Detener, motivo), None)),
     };
-    let carriles = congelado.ok().and_then(|(declarado, _)| {
+    // Sin fila (o un carril que no admite su lote, F4-7), el motivo.
+    let carriles = congelado.and_then(|(declarado, _)| {
         let efectivo = carril::efectivo(declarado, minimo.unwrap_or(declarado));
-        let base = git::base_de_rama(&rama).trim_start_matches("origin/");
-        carril::politica(efectivo, &t.tipo, (base, &rama), &config)
-            .ok()
-            .map(|politica| Carriles {
-                efectivo,
-                minimo,
-                politica,
-            })
+        carril::politica(efectivo, &t.tipo, (base, &rama), &config).map(|politica| Carriles {
+            efectivo,
+            minimo,
+            politica,
+        })
     });
     let obs = Observado {
         estado: &t.estado,
         en_pausa: cuerpo.en_pausa(),
         plan_redactado,
         plan_aprobado: t.plan_aprobado,
-        exige_plan: carriles.as_ref().is_some_and(|c| c.politica.plan),
+        exige_plan: carriles.as_ref().is_ok_and(|c| c.politica.plan),
         con_worktree,
         worktree,
         con_commits: !ficheros.is_empty(),
@@ -234,14 +244,15 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let que = paso_de(&obs);
     let f = fase::fase_de(que, &t.estado);
     if let Paso::Parar(motivo) = que {
-        return Ok(linea(f, (Accion::Detener, motivo), carriles.as_ref()));
+        return Ok(linea(f, (Accion::Detener, motivo), carriles.as_ref().ok()));
     }
     let (declarado, modo) = match congelado {
         Ok(x) => x,
         Err(motivo) => return Ok(linea(f, (Accion::Detener, motivo), None)),
     };
-    let Some(c) = carriles else {
-        return Ok(linea(f, (Accion::Detener, "sin-fila"), None));
+    let c = match carriles {
+        Ok(c) => c,
+        Err(motivo) => return Ok(linea(f, (Accion::Detener, motivo), None)),
     };
     let tope = crate::hallazgos::ronda::tope_efectivo(&config, Some(&cuerpo));
     let situacion = |ronda: u32| Situacion {
@@ -355,7 +366,7 @@ impl Ctx<'_> {
             Err((f, a)) => linea(f, a, Some(self.carriles)),
         };
         i = i.con("ejecutado", Fase::Review.nombre());
-        for k in ["pr", revision::REVISION_IA, "hallazgos", "ronda"] {
+        for k in ["pr", revision::REVISION_IA, "hallazgos", "ronda", "sha"] {
             if let Some(v) = r.valor(k) {
                 i = i.con(k, v);
             }

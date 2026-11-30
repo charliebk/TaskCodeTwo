@@ -1143,3 +1143,67 @@ fn leer_revision_filtra_por_origen_y_pagina() {
     let i = gl.leer_revision(Rol::Agente, 12, 99001).unwrap_err();
     assert_eq!(i.linea(), "leer-revision rechazada motivo=no-soportada");
 }
+
+/// Criterio 2 de TASK-086 (`integrar-en-lote`, ADR F1-16 decision 5): con
+/// el agente, solo un PR contra `lote/*` (contra `develop`, `rechazada` sin
+/// PUT), con el sha revisado (otro head, `head-cambiado` sin PUT) y el
+/// trailer `Tarea:` en el mensaje del merge.
+#[test]
+fn integrar_en_lote_solo_contra_lote_y_con_sha() {
+    let _serie = serie();
+    let al_lote = pr(5, false, "open").replace("\"ref\":\"develop\"", "\"ref\":\"lote/noche\"");
+    let puts = |m: &Mock| {
+        m.recibidas()
+            .iter()
+            .filter(|r| r.linea.starts_with("PUT"))
+            .count()
+    };
+    let mock = Mock::nuevo();
+    mock.responder(
+        "GET",
+        "/repos/o/r/pulls/5",
+        Simulada::json(200, &pr(5, false, "open")),
+    );
+    let gh = adaptador(&mock, &[Rol::Agente]);
+    assert_eq!(
+        gh.integrar_en_lote(5, SHA, "TASK-001").linea(),
+        "integrar-en-lote rechazada pr=5 base=develop motivo=base-no-es-lote"
+    );
+    assert_eq!(puts(&mock), 0);
+    assert_eq!(
+        gh.integrar_en_lote(5, "abc", "TASK-001").linea(),
+        "integrar-en-lote uso motivo=sha-invalido"
+    );
+    let mock = Mock::nuevo();
+    mock.responder("GET", "/repos/o/r/pulls/5", Simulada::json(200, &al_lote));
+    mock.responder(
+        "PUT",
+        "/repos/o/r/pulls/5/merge",
+        Simulada::json(
+            200,
+            &format!("{{\"merged\":true,\"sha\":\"{}\"}}", "b".repeat(40)),
+        ),
+    );
+    let gh = adaptador(&mock, &[Rol::Agente]);
+    assert_eq!(
+        gh.integrar_en_lote(5, &"c".repeat(40), "TASK-001").linea(),
+        "integrar-en-lote rechazada pr=5 motivo=head-cambiado"
+    );
+    assert_eq!(puts(&mock), 0);
+    assert_eq!(
+        gh.integrar_en_lote(5, SHA, "TASK-001").linea(),
+        "integrar-en-lote ok pr=5 commit=bbbbbbbbbbbb"
+    );
+    let put = mock
+        .recibidas()
+        .into_iter()
+        .find(|r| r.linea.starts_with("PUT"))
+        .unwrap();
+    let cuerpo: serde_json::Value = serde_json::from_str(&put.cuerpo).unwrap();
+    assert_eq!(
+        (cuerpo["sha"].as_str(), cuerpo["commit_message"].as_str()),
+        (Some(SHA), Some("Tarea: TASK-001"))
+    );
+    // Con el token del agente: ni `GET /user` de la persona.
+    assert!(!mock.recibidas().iter().any(|r| r.linea == "GET /user"));
+}

@@ -1,0 +1,60 @@
+//! Mensajes de `tc2 lote` (F4-7).
+
+crate::i18n::textos! {
+    USO_LOTE {
+        es: "uso: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre>",
+        en: "usage: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name>",
+    }
+    NADA {
+        es: "ninguna tarea pedida entra en el lote: mira fuera= (motivo de cada una), arreglalo y repite tc2 lote",
+        en: "none of the requested tasks can go in the batch: see fuera= (the reason for each), fix it and run tc2 lote again",
+    }
+    MANIFIESTO {
+        es: "las tareas del lote ya no son las que se lanzaron (orden= frente al diario): el lote para; lanza otro con otro --nombre",
+        en: "the batch tasks are no longer the ones it was launched with (orden= against the log): the batch stops; launch another one with another --nombre",
+    }
+    AJENOS {
+        es: "la rama del lote tiene un commit que no es un merge del lote con lo revisado (commit=): el lote para y no abre el PR final; lo decide una persona",
+        en: "the batch branch has a commit that is not a batch merge of reviewed work (commit=): the batch stops and does not open the final PR; a person decides",
+    }
+    RAMA_AJENA {
+        es: "la rama del lote ya existe en origin y el lote no tiene diario: no es de este lote; elige otro --nombre o lo decide una persona",
+        en: "the batch branch already exists on origin and the batch has no log: it is not this batch's; choose another --nombre or a person decides",
+    }
+    INTERFERIDA {
+        es: "la rama de la tarea en origin ya no esta en el commit revisado: el lote para sin integrar",
+        en: "the task branch on origin is no longer at the reviewed commit: the batch stops without merging",
+    }
+    SIN_DEVELOP {
+        es: "no hay origin/develop de donde sacar la rama del lote",
+        en: "there is no origin/develop to branch the batch from",
+    }
+    SIN_ORIGIN {
+        es: "el repo no tiene remoto origin: el lote necesita la plataforma",
+        en: "the repo has no origin remote: the batch needs the platform",
+    }
+    CREDENCIAL_DE_PERSONA {
+        es: "el lote no se lanza con la credencial de la persona en el entorno (TC2_TOKEN_PERSONA o su App; ADR F1-16 D2a, mientras A5 siga abierto): lanzalo en una sesion sin ella",
+        en: "the batch is not run with the person's credential in the environment (TC2_TOKEN_PERSONA or their App; ADR F1-16 D2a, while A5 is open): run it in a session without it",
+    }
+    DIARIO_ILEGIBLE {
+        es: "el diario {ruta} de la rama de estado no se entiende: no se adivina, el lote para",
+        en: "the log {ruta} in the state branch cannot be read: nothing is guessed, the batch stops",
+    }
+    LOTE_YA_EXISTE {
+        es: "ya hay un lote {nombre} con otras tareas: elige otro --nombre",
+        en: "there is already a batch {nombre} with other tasks: choose another --nombre",
+    }
+    SIN_DIARIO {
+        es: "el lote {nombre} no tiene diario: lanzalo con tc2 lote",
+        en: "batch {nombre} has no log: launch it with tc2 lote",
+    }
+    DE_OTRO_LOTE {
+        es: "la tarea {id} ya es de otro lote (base:)",
+        en: "task {id} already belongs to another batch (base:)",
+    }
+    EMPEZADA_FUERA {
+        es: "la tarea {id} ya tiene rama de trabajo fuera del lote: no se le cambia la base",
+        en: "task {id} already has a work branch outside the batch: its base is not changed",
+    }
+}

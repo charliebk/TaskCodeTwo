@@ -6,14 +6,15 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::{Git, Paso, Subcomando, base_de_rama, commit_de, exigir, rama_actual};
+use super::{Git, Paso, Subcomando, commit_de, exigir, rama_actual};
 use crate::contrato::{Informe, Resultado, corto};
 use crate::i18n::catalogo::git as txt;
 
-/// Ficheros y lineas que cambian desde el `merge-base` con la base de la rama
-/// (incluye lo no guardado del worktree; no los ficheros sin seguimiento).
-pub fn diff_tarea(git: &Git, dir: &Path) -> Informe {
-    diff_paso(git, dir).unwrap_or_else(|i| i)
+/// Ficheros y lineas que cambian desde el `merge-base` con `base`, la base
+/// de la tarea en `origin` ([`crate::tarea::base_de`]; incluye lo no
+/// guardado del worktree, no los ficheros sin seguimiento).
+pub fn diff_tarea(git: &Git, dir: &Path, base: &str) -> Informe {
+    diff_paso(git, dir, base).unwrap_or_else(|i| i)
 }
 
 /// Los ficheros que cambia `rama` desde su `merge-base` con `base` (F3-11):
@@ -43,14 +44,13 @@ pub fn ficheros_de_rama(
         .collect())
 }
 
-fn diff_paso(git: &Git, dir: &Path) -> Paso<Informe> {
+fn diff_paso(git: &Git, dir: &Path, base: &str) -> Paso<Informe> {
     const OP: &str = "diff-tarea";
-    let Some(rama) = rama_actual(git, dir, OP)? else {
+    if rama_actual(git, dir, OP)?.is_none() {
         return Ok(Informe::nuevo(OP, Resultado::Rechazada)
             .con("motivo", "sin-rama")
             .diagnostico(&txt::LANZALO_EN_EL_WORKTREE));
-    };
-    let base = base_de_rama(&rama);
+    }
     if commit_de(git, dir, OP, base)?.is_none() {
         return Ok(Informe::nuevo(OP, Resultado::Rechazada)
             .con("base", base)

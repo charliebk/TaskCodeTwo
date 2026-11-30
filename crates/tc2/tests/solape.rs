@@ -367,6 +367,7 @@ fn en_curso() -> Vec<EnCurso> {
         id: id.to_owned(),
         quien: quien.to_owned(),
         rama: Some(rama.to_owned()),
+        base: None,
         asignado: Asignado::persona(cuenta, &quien[1..]),
     };
     vec![
@@ -454,7 +455,14 @@ fn c10_uno_mas_k_mas_uno_procesos() {
         .filter(|t| t.id == "TASK-002")
         .collect();
     assert_eq!(
-        solape::calcular(&g, &e.b, "TASK-002", RAMA_2, &cuenta_de_luis(), &solo),
+        solape::calcular(
+            &g,
+            &e.b,
+            "TASK-002",
+            (RAMA_2, "origin/develop"),
+            &cuenta_de_luis(),
+            &solo
+        ),
         None
     );
     assert!(g.registro().is_empty(), "{:#?}", g.registro());
@@ -494,7 +502,14 @@ fn c5_sin_red_y_sin_origin_sin_claves() {
     e.f.crudo(&c, &["remote", "remove", "origin"]);
     let g = e.f.git_remoto();
     assert_eq!(
-        solape::calcular(&g, &c, "TASK-002", RAMA_2, &cuenta_de_luis(), &en_curso()),
+        solape::calcular(
+            &g,
+            &c,
+            "TASK-002",
+            (RAMA_2, "origin/develop"),
+            &cuenta_de_luis(),
+            &en_curso()
+        ),
         None
     );
     let r = g.registro();
@@ -602,11 +617,20 @@ fn h3_tope_de_diffs() {
             id: format!("TASK-{:03}", 100 + i),
             quien: "@ana".to_owned(),
             rama: Some(r.clone()),
+            base: None,
             asignado: Asignado::persona(1001, "ana"),
         })
         .collect();
     let g = tc2::git::Git::nuevo().con_entorno(f.entorno());
-    let s = solape::calcular(&g, &c, "TASK-002", RAMA_2, &cuenta_de_luis(), &lista).unwrap();
+    let s = solape::calcular(
+        &g,
+        &c,
+        "TASK-002",
+        (RAMA_2, "origin/develop"),
+        &cuenta_de_luis(),
+        &lista,
+    )
+    .unwrap();
     let r = g.registro();
     assert_eq!(r.len(), 1 + 1 + solape::MAX_DIFFS, "{r:#?}");
     assert!(s.truncado);
@@ -666,4 +690,53 @@ fn c11_ruta_con_control_saneada_y_escapada() {
     assert_eq!(err.lines().count(), 1, "{err:?}");
     assert!(!notas[0].chars().any(|c| c.is_control()), "{err:?}");
     assert!(notas[0].contains("TASK-001 (@ana: m [31m"), "{err:?}");
+}
+
+/// IMP-2 de la ronda 1 de TASK-086: el diff de una tarea de lote se lee
+/// frente a la rama de su lote (`base:`), no frente a `develop`. `lote/x`
+/// ya trae `src/x/lote.rs` (de una tarea integrada) y TASK-005 sale de el y
+/// toca solo `web/b.ts`; la propia toca `src/x/lote.rs`: sin cruce. Frente a
+/// `develop`, TASK-005 tocaria tambien `src/x/lote.rs`.
+#[test]
+fn tarea_de_lote_se_compara_con_su_lote() {
+    let f = Fixture::nueva("solape-lote");
+    let (_bare, c) = f.remoto_y_clon();
+    let commit = |fichero: &str| {
+        escribir(&c, fichero, "x\n");
+        f.crudo(&c, &["add", fichero]);
+        f.crudo(&c, &["commit", "-q", "-m", fichero]);
+    };
+    f.crudo(&c, &["checkout", "-q", "-b", "lote/x", "develop"]);
+    commit("src/x/lote.rs");
+    f.crudo(&c, &["checkout", "-q", "-b", "fix/task-005-y"]);
+    commit("web/b.ts");
+    f.crudo(&c, &["checkout", "-q", "-b", RAMA_2, "develop"]);
+    commit("src/x/lote.rs");
+    f.crudo(&c, &["push", "-q", "origin", "lote/x", "fix/task-005-y"]);
+    f.crudo(&c, &["fetch", "-q", "origin"]);
+    let lista = [EnCurso {
+        id: "TASK-005".to_owned(),
+        quien: "@ana".to_owned(),
+        rama: Some("fix/task-005-y".to_owned()),
+        base: Some("lote/x".to_owned()),
+        asignado: Asignado::persona(1001, "ana"),
+    }];
+    let g = tc2::git::Git::nuevo().con_entorno(f.entorno());
+    let s = solape::calcular(
+        &g,
+        &c,
+        "TASK-002",
+        (RAMA_2, "origin/develop"),
+        &cuenta_de_luis(),
+        &lista,
+    )
+    .unwrap();
+    assert!(s.incompletas.is_empty(), "{s:?}");
+    let ficheros: Vec<&str> = s
+        .publicadas
+        .iter()
+        .flat_map(|p| p.ficheros.iter().map(String::as_str))
+        .collect();
+    assert_eq!(ficheros, ["web/b.ts"], "{s:?}");
+    assert!(s.cruces.is_empty(), "{s:?}");
 }

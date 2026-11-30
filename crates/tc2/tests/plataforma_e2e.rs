@@ -615,7 +615,7 @@ fn review_abre_el_pr_del_agente_contra_develop() {
     let g = Git::nuevo().con_entorno(clon.aislado.clone());
     let t = tc2::tarea::Tarea::nueva("TASK-999", "E2E de review (TASK-048)", "2026-11-19");
     let (titulo, cuerpo) = (revision::titulo_pr(&t), revision::cuerpo_pr(&t));
-    let datos = (rama.as_str(), titulo.as_str(), cuerpo.as_str());
+    let datos = (rama.as_str(), "develop", titulo.as_str(), cuerpo.as_str());
 
     let p = revision::publicar(&gh, &g, &clon.dir, &url, datos, &git::ESPERAS_PUSH)
         .unwrap_or_else(|i| panic!("{}", ver(&i)));

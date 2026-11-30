@@ -1,0 +1,545 @@
+//! `tc2 lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <n>`
+//! (F4-7; RF-27, RR-18; ADR F1-16): una secuencia de tareas sin preguntas,
+//! cada una integrada en `lote/<nombre>` (la siguiente ve el codigo de la
+//! anterior) y un unico PR del lote contra `develop` que mergea la persona.
+//!
+//! Es un adaptador sobre el paso de `tc2 auto` (F4-4), no un segundo
+//! orquestador: un paso por llamada y sin estado propio (D1a de TASK-086).
+//! Cada llamada lee los hechos (la rama de estado, el diario
+//! `lotes/<nombre>.yml` y el primer padre de `lote/<nombre>`), deduce lo que
+//! toca ([`paso::siguiente_paso`]) y hace una cosa:
+//!
+//! - `crear-rama-lote`: reserva el diario (`lanzado`, CAS del nombre) y crea
+//!   `lote/<nombre>` en `origin` desde `origin/develop`, con el agente;
+//! - `reservar`: `base: lote/<nombre>` en el `tarea.md` de la siguiente
+//!   (`empezada`): desde ahi `start`, `review`, `auto` y `actualizar-rama`
+//!   usan esa base;
+//! - `tarea`: un paso de [`auto::auto_con`] en modo `automatico` (D4a); lo
+//!   que siga (`accion=continuar`, con `delegar=`) pasa tal cual a quien
+//!   llama; `merge-pr` en verde se integra (`integrar-en-lote` con el sha
+//!   revisado, tras comprobar que la rama en `origin` sigue en el); cualquier
+//!   otra parada **para el lote** (D3a: apartar, presupuesto, `--reanudar` e
+//!   informe son de TASK-087);
+//! - `final`: con todas integradas, el PR de `lote/<nombre>` contra
+//!   `develop` (`pr-final`); `fin`: ya abierto, lo mergea la persona.
+//!
+//! Antes de cualquier paso, [`primer_padre::integradas`] (D3a de F1-16): un
+//! commit ajeno en `lote/<nombre>` para el lote y el PR final no se abre.
+//!
+//! Linea: `lote <resultado> nombre= etapa= accion= [tarea=] [motivo=] [pr=]
+//! [orden=] [fuera=]` y, en `etapa=tarea`, las claves de `auto`.
+
+pub mod diario;
+pub mod paso;
+pub mod planificar;
+mod primer_padre;
+
+use std::collections::BTreeMap;
+
+use crate::carril::Accion;
+use crate::contrato::{Informe, Resultado};
+use crate::estado::{self, Estado, Fallo, como_orden};
+use crate::git;
+use crate::grafo::Nodo;
+use crate::i18n::Mensaje;
+use crate::i18n::catalogo::lote as txt;
+use crate::plataforma::Rol;
+use crate::revision;
+use crate::tarea::{PREFIJO_LOTE, Tarea};
+
+use diario::{Anotar, Diario, Evento, Lanzar};
+use paso::{Hechos, Paso, TrasAuto};
+
+/// Nombre de la orden.
+pub const NOMBRE: &str = "lote";
+
+/// Tareas de un lote como mucho.
+const MAX_TAREAS: usize = 100;
+
+/// Lo que pide la orden: el nombre del lote y sus tareas, en el orden dado.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pedido {
+    /// `<nombre>` de `lote/<nombre>`.
+    pub nombre: String,
+    /// IDs, sin repetir.
+    pub ids: Vec<String>,
+}
+
+/// Lee los argumentos (sin `--json`): `--nombre <n>` y un rango
+/// `TASK-a..TASK-b` (mismas cifras, sin sufijo) o una lista de IDs. El
+/// error es el `motivo=` del uso.
+pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
+    let mut nombre = None;
+    let mut resto = Vec::new();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        if a == "--nombre" {
+            nombre = Some(it.next().ok_or("sin-nombre")?.clone());
+        } else {
+            resto.push(a.as_str());
+        }
+    }
+    let nombre = nombre.ok_or("sin-nombre")?;
+    if !crate::tarea::rama_de_lote_valida(&format!("{PREFIJO_LOTE}{nombre}")) {
+        return Err("nombre-invalido");
+    }
+    let ids = match resto.as_slice() {
+        [] => return Err("sin-tareas"),
+        [r] if r.contains("..") => rango(r)?,
+        lista => {
+            let mut v: Vec<String> = Vec::new();
+            for id in lista {
+                if !crate::tarea::id_valido(id) {
+                    return Err("id-invalido");
+                }
+                if v.iter().any(|x| x == id) {
+                    return Err("id-repetido");
+                }
+                v.push((*id).to_owned());
+            }
+            v
+        }
+    };
+    if ids.len() > MAX_TAREAS {
+        return Err("demasiadas-tareas");
+    }
+    Ok(Pedido { nombre, ids })
+}
+
+/// `TASK-a..TASK-b` con las mismas cifras y sin sufijo, `a <= b`; el error
+/// es el `motivo=`: `rango-invalido` o, si pasa de [`MAX_TAREAS`],
+/// `demasiadas-tareas` (sin crear la lista).
+fn rango(r: &str) -> Result<Vec<String>, &'static str> {
+    let cifras = |id: &str| -> Option<(usize, u64)> {
+        let n = id.strip_prefix("TASK-")?;
+        (crate::tarea::id_valido(id) && n.bytes().all(|c| c.is_ascii_digit()))
+            .then(|| Some((n.len(), n.parse().ok()?)))
+            .flatten()
+    };
+    let par = r
+        .split_once("..")
+        .and_then(|(a, b)| Some((cifras(a)?, cifras(b)?)));
+    let Some(((ancho, desde), (ancho_b, hasta))) = par else {
+        return Err("rango-invalido");
+    };
+    if ancho != ancho_b || desde > hasta {
+        return Err("rango-invalido");
+    }
+    if hasta - desde >= MAX_TAREAS as u64 {
+        return Err("demasiadas-tareas");
+    }
+    Ok((desde..=hasta)
+        .map(|n| format!("TASK-{n:0ancho$}"))
+        .collect())
+}
+
+/// D2a de F1-16, mientras F1-8 A5 siga abierto: el lote no se lanza en una
+/// sesion con la credencial de la persona (su token o su App) en el entorno
+/// que da `leer`, con o sin terminal.
+pub fn con_credencial_de_persona(leer: impl Fn(&str) -> Option<String>) -> bool {
+    let hay = |v: &str| leer(v).is_some_and(|x| !x.trim().is_empty());
+    hay(Rol::Persona.variable())
+        || Rol::Persona
+            .variables_app()
+            .is_some_and(|(a, b)| hay(a) || hay(b))
+}
+
+/// `lote ...` (sin `--json`, que quita `lib.rs`). El entorno es el de
+/// `review`, como `auto`.
+pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
+    match pedido_de(args) {
+        Ok(p) => lote_en(e, &p),
+        Err(motivo) => Informe::nuevo(NOMBRE, Resultado::Uso)
+            .con("motivo", motivo)
+            .diagnostico(&txt::USO_LOTE),
+    }
+}
+
+/// Un paso del lote `p` en el repo de `e`.
+pub fn lote_en(e: &revision::Entorno<'_>, p: &Pedido) -> Informe {
+    let i = match Lote::nuevo(e, p).and_then(|l| l.paso()) {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, NOMBRE, "nombre", &p.nombre)
+}
+
+/// Una linea del lote.
+fn linea(r: Resultado, etapa: &str, accion: Accion) -> Informe {
+    Informe::nuevo(NOMBRE, r)
+        .con("etapa", etapa)
+        .con("accion", accion.nombre())
+}
+
+/// Lo que comparte una llamada.
+struct Lote<'a> {
+    e: &'a revision::Entorno<'a>,
+    p: &'a Pedido,
+    principal: std::path::PathBuf,
+    /// `lote/<nombre>`.
+    rama: String,
+    tareas: Vec<Tarea>,
+    plan: planificar::Plan,
+    diario: Option<Diario>,
+}
+
+impl<'a> Lote<'a> {
+    /// Lee los hechos: el remoto, las tareas, sus dependencias de fuera, la
+    /// configuracion, el plan y el diario.
+    fn nuevo(e: &'a revision::Entorno<'a>, p: &'a Pedido) -> Result<Self, Informe> {
+        let b = e.base;
+        let principal = git::traer(b.git, b.dir, NOMBRE)?;
+        let vista = estado::leer(b.git, b.dir)?;
+        let config = crate::config::de_base_o_suelo(b.git, &principal, NOMBRE)?;
+        let tareas = p
+            .ids
+            .iter()
+            .map(|id| estado::tarea_de(&vista, id).map(|(t, _)| t))
+            .collect::<Result<Vec<_>, Fallo>>()
+            .map_err(|f| f.informe(NOMBRE))?;
+        let mut externas: BTreeMap<String, Option<String>> = BTreeMap::new();
+        for d in tareas.iter().flat_map(|t| &t.dependencias) {
+            if p.ids.contains(d) || externas.contains_key(d) {
+                continue;
+            }
+            let texto = vista
+                .leer(&format!("{d}/tarea.md"))
+                .map_err(|f| f.informe(NOMBRE))?;
+            // La regla de `start`: una que no existe no bloquea; una
+            // ilegible o descartada, si.
+            let e = texto.map(|x| match crate::tarea::leer(&x) {
+                Ok(doc) => match Nodo::de(&doc).estado() {
+                    Some(s) => s.to_owned(),
+                    None => crate::tarea::DESCARTADA.to_owned(),
+                },
+                Err(_) => "ilegible".to_owned(),
+            });
+            externas.insert(d.clone(), e);
+        }
+        let rama = format!("{PREFIJO_LOTE}{}", p.nombre);
+        let refs: Vec<&Tarea> = tareas.iter().collect();
+        let plan = planificar::planificar(&rama, &refs, &externas, &config);
+        let diario = diario::leer(&vista, &p.nombre).map_err(|f| f.informe(NOMBRE))?;
+        Ok(Self {
+            e,
+            p,
+            principal,
+            rama,
+            tareas,
+            plan,
+            diario,
+        })
+    }
+
+    /// Las claves del plan: el orden y lo que no entra.
+    fn con_plan(&self, i: Informe) -> Informe {
+        let i = i.con_lista("orden", self.plan.orden.clone());
+        if self.plan.fuera.is_empty() {
+            return i;
+        }
+        i.con_lista(
+            "fuera",
+            self.plan
+                .fuera
+                .iter()
+                .map(|(id, m)| format!("{id}:{m}"))
+                .collect(),
+        )
+    }
+
+    /// Una parada del lote que no viene de `auto`: `rechazada` con motivo.
+    fn parar(&self, motivo: &str, m: Mensaje) -> Informe {
+        linea(Resultado::Rechazada, "parar", Accion::Detener)
+            .con("motivo", motivo)
+            .diagnostico(m)
+    }
+
+    fn paso(&self) -> Result<Informe, Informe> {
+        let g = self.e.base.git;
+        // Con el PR final abierto el lote ya acabo: las tareas pueden estar
+        // terminadas y la rama borrada, y no se mira nada mas.
+        let pr_final = self.diario.as_ref().and_then(Diario::pr_final);
+        if pr_final.is_none() && self.plan.orden.is_empty() {
+            return Ok(self.con_plan(self.parar("nada-que-integrar", Mensaje::nuevo(&txt::NADA))));
+        }
+        let punta = git::en_origin(&self.rama);
+        let rama_creada = git::commit_de(g, &self.principal, NOMBRE, &punta)?.is_some();
+        let integradas = match &self.diario {
+            Some(_) if pr_final.is_some() => Vec::new(),
+            // El manifiesto se fija al lanzar: si el plan cambio, para.
+            Some(d) if d.tareas != self.plan.orden => {
+                return Ok(self.con_plan(
+                    self.parar("manifiesto-cambiado", Mensaje::nuevo(&txt::MANIFIESTO)),
+                ));
+            }
+            Some(d) if rama_creada => {
+                match primer_padre::integradas(g, &self.principal, NOMBRE, &punta, d)? {
+                    Ok(v) => v,
+                    Err(sha) => {
+                        return Ok(self
+                            .parar("lote-con-commits-ajenos", Mensaje::nuevo(&txt::AJENOS))
+                            .con("commit", sha));
+                    }
+                }
+            }
+            Some(_) => Vec::new(),
+            None if rama_creada => {
+                return Ok(self.parar("rama-de-lote-ajena", Mensaje::nuevo(&txt::RAMA_AJENA)));
+            }
+            None => Vec::new(),
+        };
+        let reservadas: Vec<String> = self
+            .tareas
+            .iter()
+            .filter(|t| t.base.as_deref() == Some(self.rama.as_str()))
+            .map(|t| t.id.clone())
+            .collect();
+        let h = Hechos {
+            rama_creada,
+            orden: &self.plan.orden,
+            integradas: &integradas,
+            reservadas: &reservadas,
+            pr_final,
+        };
+        match paso::siguiente_paso(&h) {
+            Paso::CrearRama => self.crear_rama(),
+            Paso::Reservar(id) => {
+                self.anotar(Evento::nuevo(diario::EMPEZADA, self.e.base.ahora).de(&id))?;
+                Ok(linea(Resultado::Ok, "reservar", Accion::Continuar).con("tarea", id))
+            }
+            Paso::Tarea(id) => self.tarea(&id),
+            Paso::Final => self.final_(),
+            Paso::Fin(pr) => Ok(linea(Resultado::Esperando, "fin", Accion::Detener)
+                .con("motivo", "merge-pr")
+                .con("pr", pr.to_string())),
+        }
+    }
+
+    /// Escribe `op` por el punto unico de escritura; `ok` o `sin-cambios`.
+    fn escribir(&self, op: &dyn estado::Operacion) -> Result<(), Informe> {
+        let b = self.e.base;
+        let t = crate::roadmap::transaccion_con_roadmap(b.git, b.dir, b.catalogo, op);
+        match t.resultado {
+            Resultado::Ok | Resultado::SinCambios => Ok(()),
+            _ => Err(t),
+        }
+    }
+
+    fn anotar(&self, evento: Evento) -> Result<(), Informe> {
+        self.escribir(&Anotar {
+            nombre: self.p.nombre.clone(),
+            evento,
+        })
+    }
+
+    /// El diario (`lanzado`) y `lote/<nombre>` en `origin` desde
+    /// `origin/develop`, con el agente.
+    fn crear_rama(&self) -> Result<Informe, Informe> {
+        let b = self.e.base;
+        let desde = match &self.diario {
+            Some(d) => d.desde.clone(),
+            None => git::commit_de(b.git, &self.principal, NOMBRE, &git::en_origin("develop"))?
+                .ok_or_else(|| self.parar("sin-develop", Mensaje::nuevo(&txt::SIN_DEVELOP)))?,
+        };
+        self.escribir(&Lanzar::nuevo(
+            &self.p.nombre,
+            &desde,
+            &self.plan.orden,
+            b.ahora,
+        ))?;
+        let Some(url) = git::estado::url_origin(b.git, &self.principal, NOMBRE)? else {
+            return Err(self.parar("plataforma", Mensaje::nuevo(&txt::SIN_ORIGIN)));
+        };
+        let p = (self.e.conectar)()?;
+        let agente = b.git.derivado(p.entorno_push(&url)?);
+        let refspec = format!("{desde}:refs/heads/{}", self.rama);
+        let pub_ =
+            git::remoto::publicar(&agente, &self.principal, NOMBRE, &refspec, self.e.esperas)?;
+        if !matches!(pub_.resultado, Resultado::Ok | Resultado::SinCambios) {
+            return Err(Informe::nuevo(NOMBRE, pub_.resultado)
+                .con("etapa", "crear-rama-lote")
+                .con(
+                    "motivo",
+                    if pub_.motivo.is_empty() {
+                        "push"
+                    } else {
+                        pub_.motivo
+                    },
+                ));
+        }
+        Ok(self.con_plan(
+            linea(Resultado::Ok, "crear-rama-lote", Accion::Continuar)
+                .con("rama", self.rama.as_str())
+                .con("desde", crate::contrato::corto(&desde)),
+        ))
+    }
+
+    /// Un paso de `auto` sobre `id` y lo que toca con su linea.
+    fn tarea(&self, id: &str) -> Result<Informe, Informe> {
+        let a = crate::auto::auto_con(self.e, id, true);
+        match paso::tras_auto(&a) {
+            TrasAuto::Seguir => {
+                let mut i = Informe::nuevo(NOMBRE, a.resultado)
+                    .con("etapa", "tarea")
+                    .con("tarea", id);
+                i.claves
+                    .extend(a.claves.into_iter().filter(|(k, _)| k != "id"));
+                i.diagnostico = a.diagnostico;
+                Ok(i)
+            }
+            TrasAuto::Parar(motivo) => {
+                let mut i = Informe::nuevo(NOMBRE, a.resultado)
+                    .con("etapa", "parar")
+                    .con("accion", Accion::Detener.nombre())
+                    .con("tarea", id)
+                    .con("motivo", motivo.as_str());
+                i.claves.extend(
+                    a.claves
+                        .into_iter()
+                        .filter(|(k, _)| !["id", "accion", "motivo"].contains(&k.as_str())),
+                );
+                i.diagnostico = a.diagnostico;
+                let mut e = Evento::nuevo(diario::PARADA, self.e.base.ahora).de(id);
+                e.motivo = Some(motivo);
+                if self.anotar(e).is_err() {
+                    i = i.con("diario", "no-escrito");
+                }
+                Ok(i)
+            }
+            TrasAuto::Integrar { pr, sha } => self.integrar(id, pr, &sha),
+        }
+    }
+
+    /// `integrar-en-lote` del PR `pr` de `id` en `sha` (el revisado), si la
+    /// rama de la tarea en `origin` sigue en el (D5a: la guarda de
+    /// procedencia acotada; el CAS lo hace la plataforma).
+    fn integrar(&self, id: &str, pr: u64, sha: &str) -> Result<Informe, Informe> {
+        let b = self.e.base;
+        let rama = self
+            .tareas
+            .iter()
+            .find(|t| t.id == id)
+            .and_then(|t| t.rama.clone())
+            .unwrap_or_default();
+        let remota = git::commit_de(b.git, &self.principal, NOMBRE, &git::en_origin(&rama))?;
+        if remota.as_deref() != Some(sha) {
+            return Ok(self
+                .parar("interferida-rama", Mensaje::nuevo(&txt::INTERFERIDA))
+                .con("tarea", id)
+                .con("pr", pr.to_string()));
+        }
+        let p = (self.e.conectar)()?;
+        let r = p.integrar_en_lote(pr, sha, id);
+        if r.resultado != Resultado::Ok {
+            let motivo = match r.valor("motivo") {
+                Some("head-cambiado") => "interferida-cas",
+                Some(m) => m,
+                None => "integrar-en-lote",
+            };
+            let mut i = linea(r.resultado, "parar", Accion::Detener)
+                .con("tarea", id)
+                .con("pr", pr.to_string())
+                .con("motivo", motivo);
+            i.diagnostico = r.diagnostico;
+            return Ok(i);
+        }
+        let mut e = Evento::nuevo(diario::INTEGRADA, b.ahora).de(id);
+        e.sha = Some(sha.to_owned());
+        e.pr = Some(pr);
+        self.anotar(e)?;
+        let mut i = linea(Resultado::Ok, "integrar", Accion::Continuar)
+            .con("tarea", id)
+            .con("pr", pr.to_string());
+        if let Some(c) = r.valor("commit") {
+            i = i.con("commit", c);
+        }
+        Ok(i)
+    }
+
+    /// El PR de `lote/<nombre>` contra `develop` con el agente; lo mergea la
+    /// persona (`merge-pr`, F1-6 decision 4).
+    fn final_(&self) -> Result<Informe, Informe> {
+        let p = (self.e.conectar)()?;
+        let titulo = format!("Lote {}: {} tareas", self.p.nombre, self.plan.orden.len());
+        let cuerpo = format!(
+            "Lote `{}` ({}), abierto por `tc2 lote` (F4-7).\n\n{}\n",
+            self.p.nombre,
+            self.rama,
+            self.plan
+                .orden
+                .iter()
+                .map(|id| format!("- {id}"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        let r = p.abrir_pr(&self.rama, "develop", &titulo, &cuerpo);
+        let Some(pr) = r.valor("pr").and_then(|n| n.parse::<u64>().ok()) else {
+            return Err(r);
+        };
+        let mut e = Evento::nuevo(diario::PR_FINAL, self.e.base.ahora);
+        e.pr = Some(pr);
+        self.anotar(e)?;
+        Ok(self.con_plan(
+            linea(Resultado::Esperando, "final", Accion::Detener)
+                .con("motivo", "merge-pr")
+                .con("pr", pr.to_string()),
+        ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(v: &[&str]) -> Vec<String> {
+        v.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    /// El uso de la orden: rango con las mismas cifras, lista sin repetir y
+    /// `--nombre` valido; y la guarda D2a de F1-16 con la credencial de la
+    /// persona en el entorno.
+    #[test]
+    fn pedido_y_guarda_de_persona() {
+        let p = pedido_de(&args(&["TASK-008..TASK-010", "--nombre", "noche"]));
+        assert_eq!(
+            p,
+            Ok(Pedido {
+                nombre: "noche".to_owned(),
+                ids: args(&["TASK-008", "TASK-009", "TASK-010"]),
+            })
+        );
+        let p = pedido_de(&args(&["--nombre", "n1", "TASK-002", "TASK-001"]));
+        assert_eq!(p.map(|p| p.ids), Ok(args(&["TASK-002", "TASK-001"])));
+        for (a, m) in [
+            (args(&["TASK-001"]), "sin-nombre"),
+            (args(&["TASK-001", "--nombre", "Mal"]), "nombre-invalido"),
+            (args(&["--nombre", "n"]), "sin-tareas"),
+            (
+                args(&["TASK-010..TASK-008", "--nombre", "n"]),
+                "rango-invalido",
+            ),
+            (
+                args(&["TASK-010..TASK-0100", "--nombre", "n"]),
+                "rango-invalido",
+            ),
+            (
+                args(&["TASK-001", "TASK-001", "--nombre", "n"]),
+                "id-repetido",
+            ),
+            (args(&["task-1", "--nombre", "n"]), "id-invalido"),
+            (
+                args(&["TASK-001..TASK-300", "--nombre", "n"]),
+                "demasiadas-tareas",
+            ),
+            (args(&["TASK-001..", "--nombre", "n"]), "rango-invalido"),
+        ] {
+            assert_eq!(pedido_de(&a), Err(m), "{a:?}");
+        }
+        assert!(con_credencial_de_persona(
+            |v| (v == "TC2_TOKEN_PERSONA").then(|| "t".to_owned())
+        ));
+        assert!(!con_credencial_de_persona(
+            |v| (v == "TC2_TOKEN_AGENTE").then(|| "t".to_owned())
+        ));
+        assert!(!con_credencial_de_persona(|_| Some(" ".to_owned())));
+    }
+}

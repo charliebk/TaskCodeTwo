@@ -156,6 +156,14 @@ crate::i18n::textos! {
         es: "el titulo no puede estar vacio ni llevar controles",
         en: "the title cannot be empty or contain control characters",
     }
+    INTEGRAR_SIN_TAREA {
+        es: "integrar-en-lote necesita el ID TASK-NNN de la tarea para el trailer Tarea: del merge",
+        en: "integrar-en-lote needs the task ID TASK-NNN for the Tarea: trailer of the merge",
+    }
+    BASE_NO_ES_LOTE {
+        es: "integrar-en-lote solo mergea un PR contra una rama lote/<nombre>, y este va contra {base}: el merge en develop o main es de la persona",
+        en: "integrar-en-lote only merges a PR into a lote/<name> branch, and this one targets {base}: merging into develop or main is up to the person",
+    }
     SHA_ESPERADO_COMPLETO {
         es: "el sha esperado tiene que ser completo (40 o 64 hex en minusculas)",
         en: "the expected sha must be complete (40 or 64 lowercase hex)",

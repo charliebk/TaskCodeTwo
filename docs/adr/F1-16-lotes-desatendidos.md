@@ -943,3 +943,71 @@ taskcodetwo/tareas: lotes/noche-173-210.yml (diario), tareas/TASK-NNN/tarea.md (
   ronda extra la decide la persona por la mañana. Si el agente la escribiera,
   solo ganaría rondas (tokens), no saltaría ninguna puerta: la aprobación de
   la persona sigue siendo obligatoria.
+
+## Adenda (F4-7, TASK-086) — `tc2 lote` como adaptador del paso de `auto`
+
+Lo que implementa TASK-086 de este ADR y lo que se aparta de él (decisiones
+D1a a D6a del plan de la tarea):
+
+- **Un paso por llamada (D1a; diverge de la decisión 3).** `tc2 lote
+  <TASK-a..TASK-b | lista> --nombre <n>` no lanza el agente: como `tc2 auto`
+  (D3 de TASK-039), cada llamada lee los hechos (rama de estado, diario y
+  primer padre de `lote/<n>`), hace un paso y, si toca trabajo de un agente,
+  sale `accion=continuar delegar=... tarea=TASK-NNN`. Quien llama (la skill
+  `auto`, o un doble en los tests) repite mientras diga `continuar`. Que el
+  agente corra **sin stdin** es de la skill, no del CLI; el commit con
+  trailers por el CLI y `escritura-no-declarada` van con el lanzador (D5a).
+- **La base vive en la tarea (D2a).** Clave nueva opcional `base:
+  "lote/<nombre>"` en `tarea.md` (la clave `lote:` ya es la del import,
+  F3-2). La escribe `tc2 lote` al reservar la tarea (evento `empezada`) y la
+  leen `start` (rama desde `origin/lote/<n>`), `review` (PR contra
+  `lote/<n>`), `auto` (fila de la política), el solape y `actualizar-rama`.
+  Es el sitio único de la base (`tarea::base_de`): sustituye a
+  `git::base_de_rama` y `revision::BASE`. `config::BASE` sigue siendo de
+  dónde se lee la configuración (`origin/develop`), no la base de una tarea.
+- **Fila de política de `lote/<n>`.** `carril::politica` con esa base da la
+  fila del carril si su columna «Lote» lo admite (y la tarea no es `release`
+  ni `hotfix`); si no, `carril-no-admitido`.
+- **`integrar-en-lote(pr, sha, tarea)`** en el puerto `Plataforma` (decisión
+  5), con el agente: lee el PR, exige base `lote/<n>` (si no, `rechazada
+  motivo=base-no-es-lote` sin escribir), CAS del `sha` (`head-cambiado`) y
+  merge con el trailer `Tarea: <tarea>` en el mensaje. **Desviación de la
+  firma del plan** (`pr, sha`): lleva la tarea porque el trailer lo escribe
+  el merge de la plataforma. El cuerpo del merge es uno por adaptador
+  (`merge_con`), compartido con `merge-pr`.
+- **Qué para (D3a).** `merge-pr` en verde con el `sha` revisado (nueva clave
+  `sha=` de `review`, que `auto` copia) se integra; cualquier otra parada de
+  `auto` (tope de rondas, subida de carril, vuelve a plan, entorno, guardas)
+  **para el lote** con `etapa=parar` y un evento `parada`. Apartar con el
+  cierre transitivo, presupuesto, `--reanudar` con reconciliación e informe
+  de la mañana son de TASK-087. `planificar` sí deja fuera lo que no entra
+  (riesgo alto, funcionalidad sin firmar, dependencia externa sin terminar,
+  ciclo, ya empezada fuera, de otro lote) con sus dependientes y sigue.
+- **Modo (D4a).** Dentro del lote el modo es `automatico` aunque la tarea
+  congelara `manual` o `semiautomatico` («aceptando las recomendaciones»).
+- **Procedencia acotada (D5a).** Antes de integrar: worktree limpio (lo
+  para `auto`), la rama de la tarea en `origin` en el `sha` revisado
+  (`interferida-rama`) y el CAS de la plataforma (`interferida-cas`). En cada
+  llamada y antes del PR final, el primer padre de `lote/<n>` desde el
+  `desde` del diario: merges con primer padre el anterior, trailer `Tarea:`
+  de una tarea del lote una sola vez, segundo padre el `sha` que el diario
+  anotó y el árbol de `git merge-tree`; lo demás para con
+  `lote-con-commits-ajenos` y no abre el PR final.
+- **Dependencias dentro del lote.** `start` da por cumplida una dependencia
+  que el diario del lote de la tarea anota como `integrada` (la rama sale de
+  `lote/<n>`, que ya la tiene); fuera del lote, la regla de siempre.
+- **Diario.** `lotes/<n>.yml` con `nombre`, `desde`, `tareas` (el manifiesto:
+  si el plan cambia, para con `manifiesto-cambiado`) y los eventos
+  `lanzado`, `empezada`, `integrada` (con `sha` y `pr`), `parada` y
+  `pr-final`, por la transacción de F1-2 (CAS del nombre:
+  `lote-ya-existe`).
+- **D2a de este ADR (A5).** Sin lectura reutilizable en
+  `doctor/capacidades.rs` (suposición del plan que no se cumple): `tc2 lote`
+  se rechaza con `credencial-de-persona` si el entorno trae
+  `TC2_TOKEN_PERSONA` o la App de la persona, con o sin terminal (lo más
+  simple que falla cerrado).
+- **No hecho aquí:** núcleo del manifiesto (hash), `develop-movido-por-agente`,
+  `asignado` al lote, presupuesto, informe y GitLab `.gitlab-ci.yml` en el
+  carril mínimo. Que `verificacion` y `revision-ia` se disparen con base
+  `lote/<n>` sigue siendo de F5-1: sin check, `auto` espera y el lote no
+  integra (falla cerrado).

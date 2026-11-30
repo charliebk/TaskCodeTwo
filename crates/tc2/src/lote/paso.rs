@@ -1,0 +1,193 @@
+//! Que toca en un lote, deducido de los hechos (ADR F1-16, decision 3,
+//! `siguiente_paso`): puro, sin E/S. Ningun paso se guarda como «actual»:
+//! cada llamada lo vuelve a deducir de Git y del diario.
+//!
+//! [`tras_auto`] traduce la linea de `tc2 auto` de la tarea en curso
+//! (divergencia 11 de F1-16): `merge-pr` con el PR en verde pasa a
+//! `integrar`; `continuar` sigue (delegar, esperar el check); cualquier otra
+//! parada (tope de rondas, subida de carril, vuelve a plan, un fallo del
+//! entorno, una guarda) **para el lote** (D3a de TASK-086: apartar en
+//! cascada es de TASK-087).
+
+use crate::contrato::{Informe, Resultado};
+use crate::git::es_sha;
+
+/// Lo que toca en el lote.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Paso {
+    /// Crear `lote/<nombre>` desde `develop` y el diario (`lanzado`).
+    CrearRama,
+    /// Reservar la tarea para el lote (`base:` y `empezada`).
+    Reservar(String),
+    /// Un paso de `auto` sobre la tarea.
+    Tarea(String),
+    /// Todas integradas: abrir el PR del lote contra `develop`.
+    Final,
+    /// PR final abierto: lo mergea la persona.
+    Fin(u64),
+}
+
+/// Los hechos de una llamada.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Hechos<'a> {
+    /// Si `lote/<nombre>` existe en `origin`.
+    pub rama_creada: bool,
+    /// El orden de `planificar`.
+    pub orden: &'a [String],
+    /// Las integradas en el primer padre de `lote/<nombre>`.
+    pub integradas: &'a [String],
+    /// Las que ya tienen `base: lote/<nombre>`.
+    pub reservadas: &'a [String],
+    /// El PR final, si el diario lo anota.
+    pub pr_final: Option<u64>,
+}
+
+/// El paso que toca.
+pub fn siguiente_paso(h: &Hechos<'_>) -> Paso {
+    if let Some(pr) = h.pr_final {
+        return Paso::Fin(pr);
+    }
+    if !h.rama_creada {
+        return Paso::CrearRama;
+    }
+    match h.orden.iter().find(|id| !h.integradas.contains(id)) {
+        Some(id) if !h.reservadas.contains(id) => Paso::Reservar(id.clone()),
+        Some(id) => Paso::Tarea(id.clone()),
+        None => Paso::Final,
+    }
+}
+
+/// Lo que toca tras un paso de `auto` de la tarea en curso.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TrasAuto {
+    /// PR en verde: `integrar-en-lote` del PR `pr` en el head revisado `sha`.
+    Integrar {
+        /// Numero del PR.
+        pr: u64,
+        /// Head revisado (40 hex).
+        sha: String,
+    },
+    /// `auto` sigue (delega, ejecuta o espera el check): la linea pasa tal
+    /// cual a quien llama.
+    Seguir,
+    /// Para el lote, con el motivo.
+    Parar(String),
+}
+
+/// Traduce la linea `i` de `tc2 auto`. `merge-pr` solo integra con
+/// `hallazgos=verde`, el PR y el sha completo: nunca se integra en rojo ni
+/// sin saber que se reviso.
+pub fn tras_auto(i: &Informe) -> TrasAuto {
+    let motivo = i.valor("motivo").unwrap_or("fallo-del-paso");
+    if i.valor("accion") == Some("continuar") {
+        return TrasAuto::Seguir;
+    }
+    if i.resultado == Resultado::Esperando && motivo == "merge-pr" {
+        let pr = i.valor("pr").and_then(|n| n.parse::<u64>().ok());
+        let sha = i.valor("sha").filter(|s| es_sha(s));
+        return match (i.valor("hallazgos"), pr, sha) {
+            (Some("verde"), Some(pr), Some(sha)) => TrasAuto::Integrar {
+                pr,
+                sha: sha.to_owned(),
+            },
+            (Some("verde"), _, _) => TrasAuto::Parar("sin-sha-revisado".to_owned()),
+            _ => TrasAuto::Parar("sin-verde".to_owned()),
+        };
+    }
+    TrasAuto::Parar(motivo.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn auto(resultado: Resultado, accion: &str, motivo: &str) -> Informe {
+        Informe::nuevo("auto", resultado)
+            .con("id", "TASK-001")
+            .con("accion", accion)
+            .con("motivo", motivo)
+    }
+
+    /// Criterio 1 de TASK-086 (unitario): `merge-pr` en verde -> integrar;
+    /// tope de rondas, subida de carril, vuelve a plan y un fallo del
+    /// entorno -> parar; lo que sigue pasa; todas integradas -> final; con
+    /// el PR final abierto -> fin.
+    #[test]
+    fn tabla_siguiente_paso() {
+        let sha = "c".repeat(40);
+        let verde = auto(Resultado::Esperando, "detener", "merge-pr")
+            .con("pr", "12")
+            .con("hallazgos", "verde")
+            .con("sha", sha.as_str());
+        assert_eq!(
+            tras_auto(&verde),
+            TrasAuto::Integrar {
+                pr: 12,
+                sha: sha.clone()
+            }
+        );
+        let sin_sha = auto(Resultado::Esperando, "detener", "merge-pr")
+            .con("pr", "12")
+            .con("hallazgos", "verde");
+        assert_eq!(
+            tras_auto(&sin_sha),
+            TrasAuto::Parar("sin-sha-revisado".to_owned())
+        );
+        let rojo = auto(Resultado::Esperando, "detener", "merge-pr")
+            .con("pr", "12")
+            .con("hallazgos", "rojo")
+            .con("sha", sha.as_str());
+        assert_eq!(tras_auto(&rojo), TrasAuto::Parar("sin-verde".to_owned()));
+        for (r, accion, motivo) in [
+            (Resultado::Esperando, "preguntar", "tope-de-rondas"),
+            (Resultado::Esperando, "preguntar", "subida-de-carril"),
+            (Resultado::Esperando, "detener", "vuelve-a-plan"),
+            (Resultado::Sinred, "detener", "entorno-no-responde"),
+            (Resultado::Rechazada, "detener", "sin-revisor"),
+        ] {
+            let i = auto(r, accion, motivo)
+                .con("pr", "12")
+                .con("hallazgos", "verde")
+                .con("sha", sha.as_str());
+            assert_eq!(
+                tras_auto(&i),
+                TrasAuto::Parar(motivo.to_owned()),
+                "{motivo}"
+            );
+        }
+        let sigue = auto(Resultado::Esperando, "continuar", "revision-ia-pendiente");
+        assert_eq!(tras_auto(&sigue), TrasAuto::Seguir);
+
+        let ids = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let orden = ids(&["TASK-001", "TASK-002"]);
+        let h = |creada, integradas: &[String], reservadas: &[String], pr| {
+            siguiente_paso(&Hechos {
+                rama_creada: creada,
+                orden: &orden,
+                integradas,
+                reservadas,
+                pr_final: pr,
+            })
+        };
+        assert_eq!(h(false, &[], &[], None), Paso::CrearRama);
+        let una = ids(&["TASK-001"]);
+        let dos = ids(&["TASK-001", "TASK-002"]);
+        assert_eq!(
+            h(true, &[], &[], None),
+            Paso::Reservar("TASK-001".to_owned())
+        );
+        assert_eq!(h(true, &[], &una, None), Paso::Tarea("TASK-001".to_owned()));
+        assert_eq!(
+            h(true, &una, &una, None),
+            Paso::Reservar("TASK-002".to_owned())
+        );
+        assert_eq!(
+            h(true, &una, &dos, None),
+            Paso::Tarea("TASK-002".to_owned())
+        );
+        assert_eq!(h(true, &dos, &dos, None), Paso::Final);
+        assert_eq!(h(true, &dos, &dos, Some(30)), Paso::Fin(30));
+        // Con el PR final abierto, fin aunque la rama ya no este.
+        assert_eq!(h(false, &[], &[], Some(30)), Paso::Fin(30));
+    }
+}

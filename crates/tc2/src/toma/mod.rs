@@ -141,8 +141,9 @@ fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, In
         .informe(NOMBRE)
         .con("rama", rama.as_str()));
     };
-    // 4. La base, valida antes de escribir nada (F1-3).
-    let base = base_de(g, &principal, id, &rama)?;
+    // 4. La base, valida antes de escribir nada (F1-3; la del lote, F4-7).
+    let (t, _) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
+    let base = base_de(g, &principal, (id, t.base.as_deref()), &rama)?;
     let v = git::validar_base(g, &principal, &base);
     if !v.resultado.es_exito() {
         return Err(v);
@@ -241,17 +242,24 @@ fn en_curso_de(e: &dyn Estado) -> Option<Vec<EnCurso>> {
     ))
 }
 
-/// Base de la rama (ADR F1-3, decision 1; D4 de TASK-033): `origin/develop`;
-/// para `hotfix/`, el ultimo tag (por version) contenido en `origin/main` o,
-/// sin tags, su punta; `release/` no se empieza con `start`.
-fn base_de(g: &Git, principal: &Path, id: &str, rama: &str) -> Result<String, Informe> {
+/// Base de la rama (ADR F1-3, decision 1; D4 de TASK-033): la de la tarea
+/// en `origin` ([`crate::tarea::base_de`]: su lote con `base:`, F4-7, o
+/// `develop`); para `hotfix/`, el ultimo tag (por version) contenido en
+/// `origin/main` o, sin tags, su punta; `release/` no se empieza con `start`.
+fn base_de(
+    g: &Git,
+    principal: &Path,
+    (id, de_la_tarea): (&str, Option<&str>),
+    rama: &str,
+) -> Result<String, Informe> {
     if rama.starts_with("release/") {
         return Err(
             Fallo::de_tarea("tipo-release", Mensaje::nuevo(&txt::TIPO_RELEASE), id).informe(NOMBRE),
         );
     }
-    if !rama.starts_with("hotfix/") {
-        return Ok(git::base_de_rama(rama).to_owned());
+    let base = crate::tarea::base_de(de_la_tarea, rama);
+    if base != "main" {
+        return Ok(git::en_origin(base));
     }
     if git::commit_de(g, principal, NOMBRE, MAIN)?.is_none() {
         // `validar-base` lo rechaza con su motivo.
@@ -355,8 +363,14 @@ impl Destino<'_> {
             return i;
         };
         let propio = quien.asignado();
-        let Some(s) = solape::calcular(self.g, self.principal, self.id, self.rama, &propio, &lista)
-        else {
+        let Some(s) = solape::calcular(
+            self.g,
+            self.principal,
+            self.id,
+            (self.rama, self.base),
+            &propio,
+            &lista,
+        ) else {
             return i;
         };
         let i = s.con_claves(i);

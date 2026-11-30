@@ -1,5 +1,6 @@
 //! `tc2 review [--json] TASK-NNN` (F6-2): empuja la rama de la tarea y abre
-//! su PR contra `develop` con la identidad del agente (ADR F1-6, decision 1;
+//! su PR contra su base (`develop`, o su lote con `base:`, F4-7) con la
+//! identidad del agente (ADR F1-6, decision 1;
 //! adenda F6-2), pasa la tarea a `en-revision` y dice como esta el check
 //! `revision-ia`.
 //!
@@ -33,7 +34,7 @@
 //! Linea: `review ok id=TASK-NNN rama=<r> pr=<n> estado=en-revision
 //! revision-ia=<ok|pendiente|fallo|sin-revisor|sin-leer>
 //! [hallazgos=<rojo|verde|incompleta|tope|sin-leer> [informe=<ruta> ronda=R
-//! nuevos=N cerrados=C]] revisoras=<ids>
+//! nuevos=N cerrados=C sha=<head revisado>]] revisoras=<ids>
 //! modelo=<m> reglas=<ids> avisos=<...>` (la seleccion de F6-3, anotada en
 //! `roles.revision`). Repetirla sin
 //! nada nuevo sale `sin-cambios`.
@@ -60,9 +61,6 @@ pub use operacion::{AnotacionRevision, Revisar, desde_anotacion};
 
 /// Nombre de la orden y de la operacion de la rama de estado.
 pub const NOMBRE: &str = "review";
-
-/// Rama contra la que se abre el PR (D3: los `hotfix` llegan con F7).
-pub const BASE: &str = "develop";
 
 /// Nombre del check del revisor IA.
 pub const REVISION_IA: &str = "revision-ia";
@@ -140,15 +138,16 @@ pub struct Publicado {
 }
 
 /// Empuja la rama actual del worktree `wt` a `url_remoto` (la de `origin`)
-/// con el entorno del agente que da `p` y abre su PR contra [`BASE`] con
-/// `titulo` y `cuerpo`. El puerto `g` no cambia: el push corre con un
+/// con el entorno del agente que da `p` y abre su PR de `rama` contra
+/// `base` (la de la tarea, [`crate::tarea::base_de`]: `develop` o su lote)
+/// con `titulo` y `cuerpo`. El puerto `g` no cambia: el push corre con un
 /// [`Git::derivado`]. Lo usan `review` y su E2E.
 pub fn publicar(
     p: &dyn Plataforma,
     g: &Git,
     wt: &Path,
     url_remoto: &str,
-    (rama, titulo, cuerpo): (&str, &str, &str),
+    (rama, base, titulo, cuerpo): (&str, &str, &str, &str),
     esperas: &[Duration],
 ) -> Result<Publicado, Informe> {
     let agente = g.derivado(p.entorno_push(url_remoto)?);
@@ -156,7 +155,7 @@ pub fn publicar(
     if !push.resultado.es_exito() {
         return Err(push);
     }
-    let pr = p.abrir_pr(rama, BASE, titulo, cuerpo);
+    let pr = p.abrir_pr(rama, base, titulo, cuerpo);
     let numero = pr.valor("pr").and_then(|n| n.parse::<u64>().ok());
     match (pr.resultado, numero) {
         (Resultado::Ok | Resultado::SinCambios, Some(n)) => Ok(Publicado {
@@ -208,13 +207,14 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         return Err(estado::con_dueno(i, sondeo.dueno.login()));
     }
     let (t, cuerpo) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
-    // 3. La rama, contra `develop` (D3) y con su worktree.
+    // 3. La rama, contra `develop` (D3) o su lote (F4-7) y con su worktree.
     let Some(rama) = t.rama.clone() else {
         return Err(
             Fallo::de_tarea("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA), id).informe(NOMBRE),
         );
     };
-    if git::base_de_rama(&rama) != config::BASE {
+    let base = t.base_en(&rama).to_owned();
+    if base == "main" {
         return Err(Fallo::de_tarea(
             "carril-no-soportado",
             Mensaje::nuevo(&txt::CARRIL_NO_SOPORTADO).con("rama", rama.as_str()),
@@ -247,7 +247,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     };
     // 4. La seleccion de revision (F6-3), con el diff de la rama y lo de la
     // base; no cambia nada si falla: lo dice en `avisos`.
-    let sel = seleccion_de(g, &principal, &rama, (&t, &cuerpo), e.claude);
+    let sel = seleccion_de(g, &principal, (&rama, &base), (&t, &cuerpo), e.claude);
     // 5. Push y PR con el agente. F6-6: antes de empujar, si el PR de la rama
     // ya existe y su check `revision-ia` termino, el informe de ese head (la
     // ronda anterior): despues del push el PR apunta al commit nuevo y ese
@@ -281,7 +281,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         g,
         &wt,
         &url,
-        (&rama, &titulo_pr(&t), &cuerpo_pr(&t)),
+        (&rama, &base, &titulo_pr(&t), &cuerpo_pr(&t)),
         e.esperas,
     )?;
     let pr = publicado.pr.to_string();
@@ -350,6 +350,9 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
                 .con("nuevos", nuevos.to_string())
                 .con("cerrados", cerrados.to_string());
         }
+        if let Some(sha) = g.sha {
+            i = i.con("sha", sha);
+        }
     }
     Ok(i.con_lista("revisoras", sel.revisoras)
         .con("modelo", sel.modelo)
@@ -363,6 +366,9 @@ struct Guardado {
     veredicto: &'static str,
     /// Ruta del JSON en la rama de estado, ronda, nuevos y cerrados.
     informe: Option<(String, u32, usize, usize)>,
+    /// El head del PR en que se leyo el check (40 hex): lo que se revisa,
+    /// el `sha` del CAS de `integrar-en-lote` (F4-7).
+    sha: Option<String>,
     /// Si se escribio algo en la rama de estado.
     escrito: bool,
 }
@@ -372,6 +378,7 @@ impl Guardado {
         Self {
             veredicto: "sin-leer",
             informe: None,
+            sha: None,
             escrito: false,
         }
     }
@@ -416,29 +423,32 @@ fn guardar_informe(
             informe.nuevos,
             informe.cerrados,
         )),
+        sha: Some(informe.sha.clone()),
         escrito,
     }))
 }
 
-/// La seleccion de revision de la tarea `t` en la rama `rama` (F6-3): rutas
-/// de `git diff --no-renames origin/develop...<rama>`, inventario y catalogo
-/// de [`seleccion::orden::fuentes`], carril y complejidad de
-/// [`seleccion::orden::de_tarea`] y `modelos_permitidos` de la base. Lo que
-/// no se puede leer sale en `avisos` (`sin-diff`, `sin-base`...).
+/// La seleccion de revision de la tarea `t` en la rama `rama` con su base
+/// `base` (F6-3): rutas de `git diff --no-renames origin/<base>...<rama>`,
+/// inventario y catalogo de [`seleccion::orden::fuentes`], carril y
+/// complejidad de [`seleccion::orden::de_tarea`] y `modelos_permitidos` de
+/// la base. Lo que no se puede leer sale en `avisos` (`sin-diff`,
+/// `sin-base`...).
 pub fn seleccion_de(
     g: &Git,
     principal: &Path,
-    rama: &str,
+    (rama, base): (&str, &str),
     (t, cuerpo): (&Tarea, &crate::tarea::Cuerpo),
     claude: Option<&Path>,
 ) -> seleccion::Seleccion {
     let mut avisos = Vec::new();
-    let rutas: Vec<String> = git::ficheros_de_rama(g, principal, NOMBRE, config::BASE, rama)
-        .map(|r| r.into_iter().collect())
-        .unwrap_or_else(|_| {
-            avisos.push("sin-diff".to_owned());
-            Vec::new()
-        });
+    let rutas: Vec<String> =
+        git::ficheros_de_rama(g, principal, NOMBRE, &git::en_origin(base), rama)
+            .map(|r| r.into_iter().collect())
+            .unwrap_or_else(|_| {
+                avisos.push("sin-diff".to_owned());
+                Vec::new()
+            });
     let f = seleccion::orden::fuentes(g, principal, claude, &[]);
     avisos.extend(f.avisos.iter().cloned());
     let (carril, r) = seleccion::orden::de_tarea(t, cuerpo);

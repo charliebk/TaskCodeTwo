@@ -16,9 +16,10 @@ use super::credenciales::{Credenciales, Rol};
 use super::errores::{self, es_aviso_de_plan};
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
-    self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, LEER_PERMISOS_CI, LEER_PLAN,
-    LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, entrada_estado, entrada_merge, merge_fallido,
-    mismo_head, segun_estado, sin_revisor,
+    self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, INTEGRAR_EN_LOTE, LEER_PERMISOS_CI,
+    LEER_PLAN, LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, base_de_lote, entrada_estado,
+    entrada_integrar, entrada_merge, mensaje_integracion, merge_fallido, mismo_head, segun_estado,
+    sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Origenes, Puerta};
 use super::{
@@ -430,6 +431,61 @@ impl AbrePr for GitHub {
     }
 }
 
+impl GitHub {
+    /// El merge commit por API del PR `pr` si su head sigue siendo `sha`
+    /// (CAS), con el rol `rol`: el cuerpo comun de `merge-pr` (persona) y de
+    /// `integrar-en-lote` (agente, con `tarea`: solo contra `lote/*` y con
+    /// el trailer `Tarea:` en el mensaje). La entrada ya esta validada.
+    fn merge_con(&self, op: &str, rol: Rol, pr: u64, sha: &str, tarea: Option<&str>) -> Informe {
+        let permiso = "contents:write";
+        let p: PrApi = match self.con.leer(op, rol, permiso, self.ep(&Endpoint::Pr(pr))) {
+            Ok(p) => p,
+            Err(i) => return i,
+        };
+        if let Err(i) = segun_estado(op, pr, p.merged, p.state == "open", &t::PR_CERRADO) {
+            return i;
+        }
+        if tarea.is_some()
+            && let Err(i) = base_de_lote(pr, &p.base.nombre)
+        {
+            return i;
+        }
+        if let Err(i) = mismo_head(op, pr, Some(&p.head.sha), sha) {
+            return i;
+        }
+        let mut datos = serde_json::json!({ "merge_method": "merge", "sha": sha });
+        if let Some(id) = tarea {
+            let (titulo, cuerpo) = mensaje_integracion(id, pr);
+            datos["commit_title"] = titulo.into();
+            datos["commit_message"] = cuerpo.into();
+        }
+        let datos = datos.to_string();
+        let r = match self
+            .con
+            .pedir(op, rol, self.ep(&Endpoint::Merge(pr)), Some(&datos))
+        {
+            Ok(r) => r,
+            Err(i) => return i,
+        };
+        if !r.exito() {
+            return merge_fallido(pr, self.con.traducir(op, rol, permiso, &r));
+        }
+        match self.con.parsear::<MergeApi>(op, &r.cuerpo) {
+            Ok(MergeApi {
+                merged: true,
+                sha: Some(s),
+            }) if es_sha(&s) => Informe::nuevo(op, Resultado::Ok)
+                .con("pr", pr.to_string())
+                .con("commit", corto(&s)),
+            // Mergeado aunque la respuesta no traiga un sha legible: se dice
+            // que esta hecho, sin inventar el commit.
+            Ok(m) if m.merged => Informe::nuevo(op, Resultado::Ok).con("pr", pr.to_string()),
+            Ok(_) => self.con.invalida(op, "merged"),
+            Err(i) => i,
+        }
+    }
+}
+
 impl Plataforma for GitHub {
     fn prs_abiertos(&self, rol: Rol) -> Paso<Vec<PrAbierto>> {
         let leer = || {
@@ -643,47 +699,14 @@ impl Plataforma for GitHub {
         if let Err(i) = entrada_merge(sha, || self.exigir_persona(MERGE_PR)) {
             return i;
         }
-        let permiso = "contents:write";
-        let p: PrApi =
-            match self
-                .con
-                .leer(MERGE_PR, Rol::Persona, permiso, self.ep(&Endpoint::Pr(pr)))
-            {
-                Ok(p) => p,
-                Err(i) => return i,
-            };
-        if let Err(i) = segun_estado(MERGE_PR, pr, p.merged, p.state == "open", &t::PR_CERRADO) {
+        self.merge_con(MERGE_PR, Rol::Persona, pr, sha, None)
+    }
+
+    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str) -> Informe {
+        if let Err(i) = entrada_integrar(sha, tarea) {
             return i;
         }
-        if let Err(i) = mismo_head(pr, Some(&p.head.sha), sha) {
-            return i;
-        }
-        let datos = serde_json::json!({ "merge_method": "merge", "sha": sha }).to_string();
-        let r = match self.con.pedir(
-            MERGE_PR,
-            Rol::Persona,
-            self.ep(&Endpoint::Merge(pr)),
-            Some(&datos),
-        ) {
-            Ok(r) => r,
-            Err(i) => return i,
-        };
-        if !r.exito() {
-            return merge_fallido(pr, self.con.traducir(MERGE_PR, Rol::Persona, permiso, &r));
-        }
-        match self.con.parsear::<MergeApi>(MERGE_PR, &r.cuerpo) {
-            Ok(MergeApi {
-                merged: true,
-                sha: Some(s),
-            }) if es_sha(&s) => Informe::nuevo(MERGE_PR, Resultado::Ok)
-                .con("pr", pr.to_string())
-                .con("commit", corto(&s)),
-            // Mergeado aunque la respuesta no traiga un sha legible: se dice
-            // que esta hecho, sin inventar el commit.
-            Ok(m) if m.merged => Informe::nuevo(MERGE_PR, Resultado::Ok).con("pr", pr.to_string()),
-            Ok(_) => self.con.invalida(MERGE_PR, "merged"),
-            Err(i) => i,
-        }
+        self.merge_con(INTEGRAR_EN_LOTE, Rol::Agente, pr, sha, Some(tarea))
     }
 
     fn leer_puertas(&self, rol: Rol, rama: &str) -> Paso<ReglasLeidas> {
