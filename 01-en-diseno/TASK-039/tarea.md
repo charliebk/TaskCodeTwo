@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-039-f4-4-orquestador-del-modo-automatico
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-22
+actualizado: 2026-11-30
 dependencias: [TASK-033, TASK-037, TASK-048, TASK-085]
 ---
 ## Objetivo
@@ -39,3 +39,4 @@ Contexto (Carlos, 2026-11-14, RR-17, imprescindible): para cada tarea y cada rol
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-22T20:54:40Z | plan | automatico | persona | 0.16.1 |
+| 2026-11-30T07:12:19Z | approve | automatico | persona | 0.20.0 |
