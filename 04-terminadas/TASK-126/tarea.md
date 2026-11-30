@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [estimacion]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-126-seguimiento-de-f3-13-historia-sin-log-en
 asignado_a: charlie.bk@gmail.com
@@ -59,6 +59,7 @@ D4 = solo en exito; sin trocear.
   del sistema, git 2.56); no esta en la CI (D3 = a). El E2E de `sin-log`
   depende de que git siga resolviendo con `rev-parse` un commit cuyo padre
   falta.
+- **Revision ronda 1:** rust-wasm-reviewer aprobada sin hallazgos; code-quality-reviewer aprobada con MEN-1 aceptado (carpeta de trabajo fija del generador: se lanza a mano y de uno en uno, fuera de la CI).
 
 ## Autorrevision
 
@@ -88,6 +89,7 @@ D4 = solo en exito; sin trocear.
 | 2026-11-30T05:51:34Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-30T05:51:36Z | start | automatico | persona | 0.20.0 |
 | 2026-11-30T06:42:36Z | review | automatico | persona | 0.20.0 |
+| 2026-11-30T07:08:04Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -96,3 +98,9 @@ D4 = solo en exito; sin trocear.
 | 2026-11-29T20:19:07Z | diseno | agente:a0e9fc4904d0cab57 | 58 | 75702 | 1161667 | 19013 | 40 | 1256440 | - | - |
 | 2026-11-30T06:42:36Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 8 | 4920 | 688420 | 1874 | 0 | 695222 | - | - |
 | 2026-11-30T06:42:36Z | implementacion | agente:af8b2dee398e08b64 | 168 | 168542 | 10328882 | 48842 | 3 | 10546434 | - | - |
+
+## Duracion
+
+- Estimada: — (no se entiende: 160 min (de la rama abierta al merge; ~40 min `historia=sin-log`, ~90 min generador, ~30 revision y cierre). El generador `t083-paridad.py` se perdio (`tareas/04-terminadas/TASK-083/tarea.md:75`): hay que reconstruirlo. Trocear: no; dos commits en la misma rama.)
+- Real (de la rama abierta al cierre con merge, sin pausas): 76 min
+- Cierre (finish): 1282 s, de 2026-11-30T06:46:42Z a 2026-11-30T07:08:04Z
