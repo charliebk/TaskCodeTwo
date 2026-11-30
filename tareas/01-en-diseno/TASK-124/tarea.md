@@ -7,7 +7,7 @@ etiquetas: [tablero, tests]
 complejidad: simple
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-124-seguimiento-de-f3-5-menores-aceptados-de
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -19,7 +19,7 @@ tokens_diseno: 1048755
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
-actualizado: 2026-11-29
+actualizado: 2026-11-30
 dependencias: []
 ---
 ## Objetivo
@@ -38,6 +38,7 @@ Cerrar los MENORES aceptados en TASK-032.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T18:18:44Z | plan | automatico | persona | 0.20.0 |
+| 2026-11-30T04:20:48Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
