@@ -102,3 +102,7 @@ Un commit de codigo, `a2c12f71`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
 | 2026-11-29T18:31:05Z | diseno | agente:a22bd339eefc9f053 | 38 | 76464 | 956584 | 15669 | 29 | 1048755 | - | - |
 | 2026-11-30T05:22:58Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 12 | 6009 | 811971 | 1550 | 0 | 819542 | - | - |
 | 2026-11-30T05:22:58Z | implementacion | agente:a520e2c7d9e2d5caf | 106 | 491979 | 6130254 | 36659 | 11 | 6658998 | - | - |
+
+## Verificacion ligera
+
+- 2026-11-30T05:29:00Z: ronda 1; commit revisado 1453efdb564640bdbb12f4ffb8c0f0503aeaca2a; commit verificado 5b4ce9ac07e94c0c8109fc5a9c200154c389e1bf; ficheros: docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md; corregidos: MEN-2; pendientes: ninguno
