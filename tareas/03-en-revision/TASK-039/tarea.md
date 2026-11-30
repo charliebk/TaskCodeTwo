@@ -47,6 +47,8 @@ Hecho, según el plan aprobado (sin trocear; D2 a, D3 b, D4 a):
 
 Mutantes (los del plan de pruebas, todos en rojo y restaurados reescribiendo el fichero; `git diff` vacío): `accion(merge-pr)` → `continuar` (2 unitarios de `carril` y el E2E C1 en rojo); paradas fijas tomadas de `politica.paradas` (2 unitarios); sin filtro de versión en `modo_congelado` (3 unitarios); modo `manual` fijo en `ciclo` (`la_pausa_lleva_el_modo_congelado`); `sin-revisor` leído como verde (`sin_revisor_para`); `sinred` no clasificado como entorno (`un_fallo_del_entorno_para_sin_gastar_ronda`).
 
+Ronda 1 (commit `e4dd026f`): la tabla de `review` es la función pura `auto::tras_review`, con el unitario `tabla_tras_review`; E2E `una_fix_que_toca_github_vuelve_a_plan` (subida de carril por ficheros → `vuelve-a-plan`). Los ficheros de la rama se comparan con `git::base_de_rama` (`main` para `hotfix/*`) y un fallo de git al leerlos para con `entorno-no-responde` (falla cerrado; antes se leía como «sin commits»); de `carril::minimo` solo `sin-ficheros` es benigno. `hallazgos::ronda::tope_efectivo` sustituye el cálculo repetido en `auto` y `hallazgos/orden.rs`. Suite completa: 1023 pasados, 0 fallados, 13 ignorados (52 binarios); fmt y clippy limpios. Mutantes en rojo y restaurados: `ronda + 1` → `ronda`, rojo → `Continuar`, `incompleta` → `merge-pr`, `hallazgos-incompleta` → `hallazgos-sin-leer` (`tabla_tras_review`) y `minimo.unwrap_or(declarado)` → `declarado` (el E2E nuevo). El fallo de git a mitad del paso no tiene test (sin andamiaje).
+
 Desviaciones del plan (lo más cercano, anotado también en la adenda):
 
 - Las delegaciones no consultan `accion` (no son fases); se consulta antes de cada orden, en `approve`/`merge-pr` y antes de delegar una corrección. Con `paradas_extra` o en `manual`, `auto` para cada vez que llega a esa fase y la persona sigue con la orden suelta.
@@ -66,6 +68,7 @@ No verificado:
 ## Autorrevision
 
 - 4D — f67b0cc3: helper buscado, usos buscados, criterios citados, 6 tests mutados
+- 4D ronda 1 — e4dd026f: helper buscado, usos buscados, criterios citados, 5 tests mutados
 
 ## Transiciones
 
