@@ -46,15 +46,7 @@ TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia d
 TASK-170  F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 1
-
-```text
-ID        Titulo                                Asignado
---------  ------------------------------------  --------------------
-TASK-039  F4-4 Orquestador del modo automatico  charlie.bk@gmail.com
-```
-
-## Terminadas (04-terminadas) — 120
+## Terminadas (04-terminadas) — 121
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -97,6 +89,7 @@ TASK-035   F3-8 doctor: entorno, rama de estado, permisos, rulesets y checks    
 TASK-036   F4-1 plan con brainstorm de roles                                                                                          charlie.bk@gmail.com
 TASK-037   F4-2 approve con la identidad de la persona                                                                                charlie.bk@gmail.com
 TASK-038   F4-3 Aprobacion de un hito en lote                                                                                         charlie.bk@gmail.com
+TASK-039   F4-4 Orquestador del modo automatico                                                                                       charlie.bk@gmail.com
 TASK-041   F5-1 Workflow reutilizable de GitHub Actions y plantilla de GitLab                                                         charlie.bk@gmail.com
 TASK-042   F5-2 Cache por SHA del arbol compartida                                                                                    charlie.bk@gmail.com
 TASK-043   F5-3 Verificacion por impacto como paso de CI y completa en la cola                                                        charlie.bk@gmail.com

@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-039 (feature) — F4-4 Orquestador del modo automatico (2026-11-30)
 - TASK-126 (fix) — Seguimiento de F3-13: historia=sin-log en new e import y generador de la paridad (2026-11-30)
 - TASK-124 (fix) — Seguimiento de F3-5: menores aceptados de tc2 board y status (2026-11-30)
 - TASK-123 (fix) — Seguimiento de F3-4: menores aceptados de tc2 roadmap (2026-11-30)

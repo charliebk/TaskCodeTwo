@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-039-f4-4-orquestador-del-modo-automatico
 asignado_a: charlie.bk@gmail.com
@@ -79,6 +79,7 @@ No verificado:
 | 2026-11-30T07:12:20Z | start | automatico | persona | 0.20.0 |
 | 2026-11-30T08:41:26Z | review | automatico | persona | 0.20.0 |
 | 2026-11-30T10:05:52Z | review | automatico | persona | 0.20.0 |
+| 2026-11-30T10:39:23Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -86,3 +87,9 @@ No verificado:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-30T08:41:26Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 14 | 53792 | 974217 | 2817 | 1 | 1030840 | - | - |
 | 2026-11-30T08:41:26Z | implementacion | agente:a6a55e67f0fa0c7d4 | 264 | 1481851 | 35250189 | 110791 | 43 | 36843095 | - | - |
+
+## Duracion
+
+- Estimada: — (no se entiende: 420 min (de la rama abierta al cierre con merge; senales: ~10 ficheros de codigo previstos, 4 capas carril/auto/contrato-CLI/skill, 2 criterios el segundo abierto). Conviene trocear en (a) `carril` puro y (b) `auto`: decision abajo.)
+- Real (de la rama abierta al cierre con merge, sin pausas): 207 min
+- Cierre (finish): 1534 s, de 2026-11-30T10:13:49Z a 2026-11-30T10:39:23Z
