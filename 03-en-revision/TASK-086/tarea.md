@@ -64,9 +64,12 @@ Mutantes (los del plan y tres más; cada uno en rojo y restaurado reescribiendo 
 
 No verificado: con el modelo real, con GitHub o GitLab reales (agente, revisor y merge por API son dobles); que `verificacion` y `revision-ia` se disparen con base `lote/*` (F5-1; sin check el lote espera y no integra); que el árbol del merge de la plataforma coincida con `git merge-tree` (F2-6; si no, para). El corte entre el merge y la escritura de `integrada` en el diario deja el lote parado con `lote-con-commits-ajenos` (falla cerrado; la reconciliación es de TASK-087). Fuera de alcance (TASK-087): apartar en cascada, presupuesto, `--reanudar`, informe, núcleo del manifiesto, `develop-movido-por-agente` y `asignado` al lote.
 
+Ronda 1 (commit `f3674e72`): corregidos IMP-1 de los dos revisores, IMP-2 de calidad, MEN-1 de los dos, MEN-2 y MEN-3 de calidad; aceptados MEN-2 de rust (cambiar la firma de `integrar_en_lote` no es trivial; la barrera de `develop`/`main` esta probada) y MEN-4 de calidad (desviacion justificada). Tests nuevos: tres unitarios con repo git real en `lote/primer_padre.rs` (segundo padre no revisado, trailer repetido, arbol distinto de `git merge-tree`) y el camino bueno; en `tests/lote.rs`, `manifiesto-cambiado` e `interferida-rama` (lote de dos, empuje a la rama de TASK-002 tras su revision en verde) y `actualizar-rama` por el binario con `base=origin/lote/noche`; `tests/solape.rs::tarea_de_lote_se_compara_con_su_lote`; `base_de_leidas_falla_cerrado` (`actualizar-rama` da `rechazada motivo=tarea-ilegible` si el `tarea.md` de la rama no se entiende). `rama_de_lote_valida` rechaza acabar en `.` o `.lock`, `rama-de-lote-ajena` tiene mensaje propio y un rango de mas de 100 da `demasiadas-tareas`. Mutantes, cada uno por separado en rojo y en verde al restaurar: segundo padre, trailer una vez, arbol, `manifiesto-cambiado`, `interferida-rama`, `t.base` -> `None` en `lib.rs` (unitario y E2E), en `solape::en_curso` y en `solape::calcular`, `Err` de tarea ilegible, `.lock`, `.` final y `demasiadas-tareas`: 13 de 13. Suite completa 1039 pasados, 0 fallados, 13 ignorados (53 binarios); fmt y clippy limpios.
+
 ## Autorrevision
 
 - 4D — 71893bc4: helper buscado, usos buscados, criterios citados, 10 tests mutados
+- 4D ronda 1 — f3674e72: helper buscado, usos buscados, criterios citados, 13 tests mutados
 
 ## Transiciones
 
