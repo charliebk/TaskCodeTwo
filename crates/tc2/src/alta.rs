@@ -369,6 +369,12 @@ impl Alta {
         self.estimacion.borrow().clone()
     }
 
+    /// Los commits de `develop` con los que se estimo (para
+    /// [`crate::estimacion::con_historia`]).
+    pub fn commits(&self) -> &Commits {
+        &self.commits
+    }
+
     /// Rama derivada del ID del ultimo intento (F2-4b).
     pub fn rama(&self) -> Option<String> {
         self.id()

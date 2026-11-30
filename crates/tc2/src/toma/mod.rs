@@ -175,7 +175,6 @@ fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, In
     // para la estimacion (F3-13), un solo `git log` antes de la transaccion;
     // cada intento recalcula con el estado fresco.
     let commits = crate::estimacion::commits_de(g, &principal);
-    let leido = commits.leido();
     let op = Tomar::nueva(id, &quien, e.ahora).con_commits(commits);
     let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
@@ -185,9 +184,7 @@ fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, In
             // Las claves de la estimacion publicada (F3-13) y, si el `git
             // log` fallo, `historia=sin-log` (R1-04).
             i = crate::estimacion::con_claves(i, op.estimacion().as_ref());
-            if !leido {
-                i = i.con("historia", crate::estimacion::SIN_LOG);
-            }
+            i = crate::estimacion::con_historia(i, op.commits());
             // El progreso en vivo (F3-12), con lo que ya calculo la toma.
             // Un fallo no cambia el resultado: `progreso=no-escrito`, y
             // `lib.rs` lo avisa por stderr; sin rotar el anterior,

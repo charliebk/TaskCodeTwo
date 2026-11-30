@@ -703,6 +703,120 @@ fn r1_05_un_git_log_en_new_import_y_start() {
     assert_eq!(cuantas(&subs, "cat-file --batch"), 2, "start: {subs:?}");
 }
 
+/// Con seis terminadas, `new` de una tarea, `import` de un lote de dos y
+/// `import --simular` del mismo lote, en el clon `a`.
+fn new_e_import(f: &Fixture, a: &Path) -> [String; 3] {
+    let seis: Vec<(String, String)> = (1..=6)
+        .map(|i| terminada(&format!("TASK-{i:03}"), i, 5 * i + 5))
+        .collect();
+    f.poner(a, &seis);
+    let (c, new, err) = comun::correr(
+        a,
+        f.entorno_ssh(),
+        &["new", "Nueva", "--objetivo", "o", "--criterio", "uno"],
+    );
+    assert_eq!(c, Some(0), "{new} {err}");
+    assert!(valor(&new, "estimacion").is_some(), "{new}");
+    assert_eq!(valor(&new, "estimacion-n"), Some("6"), "{new}");
+    let lote = "---
+lote: historia
+sprint: 1
+---
+# Plan
+
+### A Uno
+> Objetivo uno
+- Criterio a
+
+### B Dos
+> Objetivo dos
+- Criterio b
+";
+    let ruta = f.raiz.join("historia.md");
+    std::fs::write(&ruta, lote).unwrap();
+    let ruta = ruta.to_str().unwrap();
+    let (c, simular, err) = comun::correr(a, f.entorno_ssh(), &["import", "--simular", ruta]);
+    assert_eq!(c, Some(0), "{simular} {err}");
+    assert_eq!(valor(&simular, "simular"), Some("si"), "{simular}");
+    let (c, import, err) = comun::correr(a, f.entorno_ssh(), &["import", ruta]);
+    assert_eq!(c, Some(0), "{import} {err}");
+    assert_eq!(valor(&import, "creadas"), Some("2"), "{import}");
+    [new, simular, import]
+}
+
+/// R1-04 en `new`, `import`, `import --simular` y `start` (TASK-126): si el
+/// `git log` de `develop` falla, la orden sale bien, estima con los
+/// `tarea.md` y lo dice con `historia=sin-log`. El fallo es solo del `git
+/// log`: `develop` del remoto y `origin/develop` del clon apuntan a un
+/// commit cuyo padre no existe (`rev-parse` lo resuelve y el `fetch` de
+/// `start` no trae nada; recorrer la historia, no).
+#[test]
+fn sin_log_en_new_import_y_start() {
+    let f = Fixture::nueva("estimacion-sin-log");
+    let (bare, a) = f.preparar(&Preparar::default());
+    let arbol = f.crudo(&a, &["rev-parse", "origin/develop^{tree}"]);
+    let roto = f.raiz.join("commit-roto.txt");
+    std::fs::write(
+        &roto,
+        format!(
+            "tree {}
+parent {}
+author A <a@a> 1700000000 +0000
+committer A <a@a> 1700000000 +0000
+
+feat(TASK-001): sin padre
+",
+            arbol.trim(),
+            "1".repeat(40)
+        ),
+    )
+    .unwrap();
+    for (repo, rama) in [
+        (&bare, "refs/heads/develop"),
+        (&a, "refs/remotes/origin/develop"),
+    ] {
+        let sha = f.crudo(
+            repo,
+            &[
+                "hash-object",
+                "-t",
+                "commit",
+                "-w",
+                "--literally",
+                roto.to_str().unwrap(),
+            ],
+        );
+        f.crudo(repo, &["update-ref", rama, sha.trim()]);
+    }
+    assert!(
+        !comun::git::git_intento(&a, &f.entorno(), &["log", "-1", "origin/develop", "--"])
+            .status
+            .success(),
+        "el git log deberia fallar"
+    );
+    for out in new_e_import(&f, &a) {
+        assert_eq!(valor(&out, "historia"), Some("sin-log"), "{out}");
+    }
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-008"]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    assert_eq!(valor(&out, "estimacion-n"), Some("6"), "{out}");
+    assert_eq!(valor(&out, "historia"), Some("sin-log"), "{out}");
+}
+
+/// Con el `git log` sano, ni `new` ni `import` (con o sin `--simular`) ni
+/// `start` llevan la clave `historia`.
+#[test]
+fn con_log_sin_clave_historia() {
+    let f = Fixture::nueva("estimacion-con-log");
+    let (_, a) = f.preparar(&Preparar::default());
+    for out in new_e_import(&f, &a) {
+        assert_eq!(valor(&out, "historia"), None, "{out}");
+    }
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-008"]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    assert_eq!(valor(&out, "historia"), None, "{out}");
+}
+
 /// `doctor` cuenta el historico: `estado historico ok usables=N
 /// descartadas=M`.
 #[test]

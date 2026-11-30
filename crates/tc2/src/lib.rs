@@ -679,6 +679,8 @@ fn orden_new(
                 .insert(2, ("parecidas".to_owned(), contrato::Valor::Lista(ids)));
         }
         i = estimacion::con_claves(i, op.estimacion().as_ref());
+        // Si el `git log` fallo, `historia=sin-log` (R1-04), como `start`.
+        i = estimacion::con_historia(i, op.commits());
         avisos.extend(alta::aviso_descartadas(&op.descartadas()));
     }
     i
