@@ -6,7 +6,7 @@
 //! solo [`Estado::leer_varios`] (un `git cat-file --batch` sobre una
 //! [`crate::estado::Vista`]) y calcula el orden con [`grafo`].
 
-use crate::estado::{Estado, Fallo, es_tarea_md};
+use crate::estado::{Estado, Fallo, es_tarea_md, leidas};
 use crate::grafo::{self, Hitos, Nodo};
 use crate::identidad::convertir_heredado;
 use crate::plataforma::Personas;
@@ -156,11 +156,17 @@ pub fn calcular(estado: &dyn Estado) -> Result<Situacion, Fallo> {
     rutas.pop();
     let mut fichas = Vec::new();
     let mut ilegibles = Vec::new();
-    for (ruta, texto) in rutas.iter().zip(textos) {
-        let Some(texto) = texto else { continue };
-        match crate::tarea::leer(&texto) {
+    for (ruta, leida) in leidas(rutas, textos) {
+        match leida {
             Ok(d) => fichas.push(Ficha::de(&d)),
-            Err(_) => ilegibles.push(ruta.split('/').next().unwrap_or(ruta).to_owned()),
+            // Con el ID de la carpeta (`task-013/` es la `TASK-013`), para
+            // que case con quien dependa de ella (TASK-121).
+            Err(_) => ilegibles.push(
+                ruta.split('/')
+                    .next()
+                    .and_then(crate::tarea::id_de_carpeta)
+                    .unwrap_or(ruta),
+            ),
         }
     }
     let mut nodos: Vec<Nodo> = fichas.iter().map(|f| f.nodo.clone()).collect();
@@ -204,6 +210,26 @@ mod tests {
     fn ficha(cuerpo: &str) -> Ficha {
         let t = Tarea::nueva("TASK-001", "Uno", "2026-11-01");
         Ficha::de(&Documento::Formato2(t, Cuerpo::leer(cuerpo)))
+    }
+
+    /// TASK-121 (C3): una carpeta ilegible en minusculas (`task-013/`) es la
+    /// `TASK-013`: casa con quien depende de ella, que queda bloqueada, y no
+    /// es una dependencia inexistente.
+    #[test]
+    fn ilegible_en_minusculas_casa_con_su_dependiente() {
+        let mut t = Tarea::nueva("TASK-014", "t", "2026-01-01");
+        t.dependencias = vec!["TASK-013".to_owned()];
+        let e = crate::estado::prueba::EnMemoria::de_rutas(&[
+            ("task-013/tarea.md", "---\nid: roto\n".to_owned()),
+            ("TASK-014/tarea.md", t.escribir(&Cuerpo::leer(""))),
+        ]);
+        let s = calcular(&e);
+        let Ok(s) = s else {
+            unreachable!("{s:?}");
+        };
+        assert_eq!(s.ilegibles, ["TASK-013"]);
+        assert!(s.listas.is_empty(), "{:?}", s.listas);
+        assert!(s.orden.avisos.dependencias_inexistentes.is_empty());
     }
 
     /// TASK-081 (D2a): la ultima fila cuenta tambien si es `pausa`. Los dias

@@ -197,6 +197,28 @@ mod tests {
         );
     }
 
+    /// TASK-121 (C4): una tarea en curso dentro de un ciclo sale en
+    /// `en-marcha=` y en `ciclos=`.
+    #[test]
+    fn en_curso_en_ciclo_sale_en_marcha_y_en_ciclos() {
+        let mut m = BTreeMap::new();
+        m.insert(
+            "TASK-001/tarea.md".into(),
+            tarea("TASK-001", 0, "en-curso", &["TASK-002"]),
+        );
+        m.insert(
+            "TASK-002/tarea.md".into(),
+            tarea("TASK-002", 0, "planificada", &["TASK-001"]),
+        );
+        let c = calcular(&EnMemoria(m));
+        assert!(c.is_ok(), "{c:?}");
+        let Ok(c) = c else { return };
+        assert_eq!(
+            c.informe("0123456789ab").linea(),
+            "next ok listas= en-marcha=TASK-001 commit=0123456789ab ciclos=TASK-001,TASK-002"
+        );
+    }
+
     #[test]
     fn argumentos_de_mas_es_uso() {
         let s = orden(&["x".to_owned()], false, Idioma::Es);

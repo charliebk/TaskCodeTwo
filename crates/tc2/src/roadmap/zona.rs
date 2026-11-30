@@ -93,8 +93,9 @@ pub fn extraer(texto: &str) -> Result<Option<&str>, Rota> {
 }
 
 /// Las lineas de dentro de la zona (sin las marcas), con LF. Tolerante: un
-/// inicio sin fin llega hasta el final y una segunda marca de inicio se
-/// salta; sin inicio, nada.
+/// inicio sin fin llega hasta el final, una segunda marca de inicio se
+/// salta, un fin suelto no corta y una segunda zona se suma a la primera
+/// (TASK-121; [`extraer`] la avisa como rota); sin inicio, nada.
 pub fn interior_tolerante(texto: &str) -> String {
     let mut dentro = false;
     let mut zona = String::new();
@@ -102,7 +103,7 @@ pub fn interior_tolerante(texto: &str) -> String {
         if es_inicio(l) {
             dentro = true;
         } else if es_fin(l) {
-            break;
+            dentro = false;
         } else if dentro {
             zona.push_str(l);
             zona.push('\n');
