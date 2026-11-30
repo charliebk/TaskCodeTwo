@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [roadmap, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-123-seguimiento-de-f3-4-menores-aceptados-de
 asignado_a: charlie.bk@gmail.com
@@ -105,6 +105,7 @@ Un commit de codigo, `f1a3134`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
 | 2026-11-30T03:01:57Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-30T03:01:59Z | start | automatico | persona | 0.20.0 |
 | 2026-11-30T03:54:37Z | review | automatico | persona | 0.20.0 |
+| 2026-11-30T04:20:41Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -113,3 +114,9 @@ Un commit de codigo, `f1a3134`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
 | 2026-11-29T18:31:03Z | diseno | agente:a5338c68e63629331 | 32 | 74344 | 637502 | 17010 | 23 | 728888 | - | - |
 | 2026-11-30T03:54:37Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 12 | 6059 | 749838 | 1742 | 0 | 757651 | - | - |
 | 2026-11-30T03:54:37Z | implementacion | agente:a849b77674f16ef71 | 146 | 478598 | 8716754 | 36379 | 13 | 9231877 | - | - |
+
+## Duracion
+
+- Estimada: — (no se entiende: 95 min (de la rama abierta al merge; senales: cuatro criterios que se cierran con tests; solo C3 anade texto de produccion, una cadena i18n; tests en ficheros con fixtures; un test de dos clones). Trocear: no.)
+- Real (de la rama abierta al cierre con merge, sin pausas): 79 min
+- Cierre (finish): 1333 s, de 2026-11-30T03:58:28Z a 2026-11-30T04:20:41Z
