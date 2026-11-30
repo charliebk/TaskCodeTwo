@@ -127,6 +127,9 @@ mod tests {
             let texto = format!("# Roadmap{salto}{salto}{zona}{salto}## Generado{salto}");
             assert_eq!(extraer(&texto), Ok(Some(zona.as_str())));
         }
+        // CRLF puro con `\r` sueltos dentro (MEN-7 de calidad, TASK-123).
+        let t = "<!-- manual:inicio -->\r\n### H1\rx\r\n\r\r\n<!-- manual:fin -->\r\n";
+        assert_eq!(extraer(t), Ok(Some(t)));
         // Sin salto tras la marca de fin.
         let t = "x\n<!-- manual:inicio -->\ny\n<!-- manual:fin -->";
         assert_eq!(
@@ -155,6 +158,12 @@ mod tests {
                 "<!-- manual:inicio -->\n<!-- manual:fin -->\n<!-- manual:inicio -->\n<!-- manual:fin -->\n"
             ),
             Err(Rota::Repetida)
+        );
+        // La marca de fin con texto (la 0.16 la aceptaba por prefijo) no
+        // cierra: la zona queda sin fin (TASK-123).
+        assert_eq!(
+            extraer("<!-- manual:inicio -->\nx\n<!-- manual:fin (x) -->\n"),
+            Err(Rota::SinFin)
         );
         assert_eq!(Rota::SinFin.motivo(), "sin-fin");
     }

@@ -115,6 +115,47 @@ fn zona_manual_editada_sobrevive_a_new_import_y_escribir() {
     );
 }
 
+/// MEN-7 de calidad de la revision 1 (TASK-123, C2): con
+/// `tareas/ROADMAP.md` entero en CRLF, o con `\r` sueltos dentro de la
+/// zona, la zona se publica byte a byte con `--escribir` y sigue igual tras
+/// `new` (con `core.autocrlf=false`, el de las fixtures).
+#[test]
+fn zona_con_crlf_puro_o_cr_sueltos_se_conserva() {
+    for (variante, nota, salto) in [
+        ("crlf-puro", "Nota", "\r\n"),
+        ("cr-sueltos", "Nota\rcon\r\rretornos sueltos", "\n"),
+    ] {
+        let f = Fixture::nueva(&format!("roadmap-{variante}"));
+        let (bare, clon) = con_estado_montado(&f);
+        let fichero = clon.join("tareas").join(ROADMAP);
+        let antes = std::fs::read_to_string(&fichero).unwrap();
+        let Ok(Some(vieja)) = zona::extraer(&antes) else {
+            panic!("sin zona: {antes}")
+        };
+        let zona_nueva = vieja
+            .replacen("\n## Hitos\n", &format!("\n## Hitos\n{nota}\n"), 1)
+            .replace('\n', salto);
+        let editado = antes
+            .replace('\n', salto)
+            .replace(&vieja.replace('\n', salto), &zona_nueva);
+        assert!(editado.contains(&zona_nueva), "{variante}");
+        std::fs::write(&fichero, editado).unwrap();
+
+        let out = con_codigo(&f, &clon, &["roadmap", "--escribir"], 0);
+        assert!(out.contains(" tareas=al-dia"), "{variante}: {out}");
+        for paso in ["roadmap --escribir", "new"] {
+            if paso == "new" {
+                con_codigo(&f, &clon, &["new", "Segunda"], 0);
+            }
+            assert_eq!(
+                zona::extraer(&roadmap_publicado(&f, &bare)),
+                Ok(Some(zona_nueva.as_str())),
+                "{variante} tras {paso}"
+            );
+        }
+    }
+}
+
 /// D3: una zona rota en `tareas/` se rechaza sin publicar; rota en lo
 /// publicado, `new` no se bloquea y deja el ROADMAP anterior, y `next` y
 /// `--comparar` lo avisan.
@@ -154,6 +195,33 @@ fn zona_rota_no_bloquea_y_se_avisa() {
         out.starts_with("roadmap rechazada motivo=roadmap-roto roto=sin-fin"),
         "{out}"
     );
+}
+
+/// NOTA-2 de la revision 2 de TASK-031 (TASK-123, C4): un ROADMAP de la 0.16
+/// con texto dentro de la marca de fin no se migra a ciegas: `next` y
+/// `--comparar` lo avisan como `roadmap-roto=sin-fin` y el diagnostico dice
+/// el arreglo (cerrar con la marca exacta).
+#[test]
+fn roadmap_016_con_texto_en_la_marca_de_fin_avisa_el_arreglo() {
+    let f = Fixture::nueva("roadmap-fin-con-texto");
+    let (bare, clon) = f.remoto_y_clon();
+    f.publicar_estado(
+        &bare,
+        &[(
+            ROADMAP,
+            "# Roadmap\n\n<!-- manual:inicio -->\n## Hitos\n\n### H1 — Uno\n<!-- manual:fin (lo de arriba se edita a mano) -->\n",
+        )],
+    );
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    let out = con_codigo(&f, &clon, &["next"], 0);
+    assert!(out.contains(" roadmap-roto=sin-fin"), "{out}");
+    let (c, out, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--comparar"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.starts_with("roadmap rechazada motivo=roadmap-roto roto=sin-fin"),
+        "{out}"
+    );
+    assert!(err.contains("cierre con «<!-- manual:fin -->»"), "{err}");
 }
 
 /// 4D-112: un `tareas/ROADMAP.md` sin marcas de zona (la rama `Ok(None)` de
@@ -277,14 +345,21 @@ fn escribir_que_falla_deja_el_indice_como_estaba() {
     );
 }
 
+/// Repo sin remoto con la rama de estado creada por un `new` y montada en
+/// `tareas/`.
+fn sin_remoto_montado(f: &Fixture) -> PathBuf {
+    let solo = f.repo_sin_remoto("solo");
+    con_codigo(f, &solo, &["new", "Primera"], 0);
+    assert!(estado::montar(&f.git(), &solo).resultado.es_exito());
+    solo
+}
+
 /// Sin remoto, la zona editada se prepara antes de la transaccion (el
 /// adelanto de la carpeta va dentro) y se publica en la rama local.
 #[test]
 fn zona_editada_sin_remoto() {
     let f = Fixture::nueva("roadmap-sin-remoto");
-    let solo = f.repo_sin_remoto("solo");
-    con_codigo(&f, &solo, &["new", "Primera"], 0);
-    assert!(estado::montar(&f.git(), &solo).resultado.es_exito());
+    let solo = sin_remoto_montado(&f);
     anotar_zona(&solo, "LOCAL");
     let out = con_codigo(&f, &solo, &["roadmap", "--escribir"], 0);
     assert!(out.contains(" tareas=al-dia"), "{out}");
@@ -296,6 +371,41 @@ fn zona_editada_sin_remoto() {
     );
 }
 
+/// Cambia el apartado `## En curso` (fuera de la zona manual) de
+/// `tareas/ROADMAP.md` de `clon`.
+fn editar_fuera_de_la_zona(clon: &Path) {
+    let fichero = clon.join("tareas").join(ROADMAP);
+    let t = std::fs::read_to_string(&fichero).unwrap();
+    assert!(t.contains("\n## En curso\n"), "{t}");
+    std::fs::write(
+        &fichero,
+        t.replace("\n## En curso\n", "\n## En curso EDIT\n"),
+    )
+    .unwrap();
+}
+
+/// MEN-2 de la revision 1 (TASK-123, C1): sin remoto, con la zona y una
+/// linea de fuera editadas, la carpeta no se puede adelantar a lo publicado
+/// (`tareas-con-cambios`) y `restaurar_indice` deja el indice como estaba:
+/// ` M` y no `M `, con la edicion intacta en la carpeta.
+#[test]
+fn restaurar_indice_deja_el_indice_si_la_transaccion_se_rechaza() {
+    let f = Fixture::nueva("roadmap-restaurar");
+    let solo = sin_remoto_montado(&f);
+    anotar_zona(&solo, "DENTRO");
+    editar_fuera_de_la_zona(&solo);
+    let fichero = solo.join("tareas").join(ROADMAP);
+    let editado = std::fs::read(&fichero).unwrap();
+    let (c, out, err) = comun::correr(&solo, f.entorno(), &["roadmap", "--escribir"]);
+    assert_ne!(c, Some(0), "{out} {err}");
+    assert!(out.contains(" motivo=tareas-con-cambios"), "{out} {err}");
+    assert_eq!(
+        f.crudo(&solo.join("tareas"), &["status", "--porcelain"]),
+        " M ROADMAP.md\n"
+    );
+    assert_eq!(std::fs::read(&fichero).unwrap(), editado);
+}
+
 /// MEN-1 de calidad de la revision 1: un cambio solo fuera de la zona no se
 /// publica y se avisa en stderr (codigo 0).
 #[test]
@@ -303,13 +413,7 @@ fn cambio_fuera_de_la_zona_se_avisa() {
     let f = Fixture::nueva("roadmap-fuera");
     let (bare, clon) = con_estado_montado(&f);
     let antes = roadmap_publicado(&f, &bare);
-    let fichero = clon.join("tareas").join(ROADMAP);
-    let t = std::fs::read_to_string(&fichero).unwrap();
-    std::fs::write(
-        &fichero,
-        t.replace("\n## En curso\n", "\n## En curso EDIT\n"),
-    )
-    .unwrap();
+    editar_fuera_de_la_zona(&clon);
     let (c, out, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--escribir"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(out.contains(" avisos=fuera-de-zona"), "{out}");
@@ -340,6 +444,48 @@ fn personas_ilegibles_se_avisan() {
         err.starts_with("aviso: no se pudo leer la lista de personas"),
         "{err}"
     );
+}
+
+/// MEN-5 de calidad de la revision 1 (TASK-123, C3): un `asignado_a`
+/// heredado se convierte con la lista de personas de `origin/develop`; un
+/// clon con otro `origin/develop` ve desfasado lo que publico el otro y
+/// `--comparar` explica esa causa posible. Con develop traido, coincide.
+#[test]
+fn origin_develop_distinto_comparar_lo_explica() {
+    let f = Fixture::nueva("roadmap-develop-distinto");
+    let (bare, a) = f.remoto_y_clon();
+    let b = f.otro_clon(&bare, "clon-b");
+    // Los heredados se convierten por correo: `ana` con el de la tarea.
+    let personas = comun::remoto::PERSONAS.replacen(
+        "login: \"ana\"}",
+        "login: \"ana\", correos: [\"ana@x.com\"]}",
+        1,
+    );
+    assert_ne!(personas, comun::remoto::PERSONAS);
+    f.subir_a_develop(&a, &[(".taskcode/personas.yml", &personas)], "personas");
+    let heredada = tarea("TASK-001", 1, "en-curso", &[]).replacen(
+        "asignado_a: null",
+        "asignado_a: \"ana@x.com\"",
+        1,
+    );
+    assert!(heredada.contains("ana@x.com"), "{heredada}");
+    f.publicar_estado(&bare, &[("TASK-001/tarea.md", heredada)]);
+    let out = con_codigo(&f, &a, &["roadmap", "--escribir"], 0);
+    assert!(out.starts_with("roadmap ok "), "{out}");
+    con_codigo(&f, &a, &["roadmap", "--comparar"], 0);
+
+    let (c, out, err) = comun::correr(&b, f.entorno(), &["roadmap", "--comparar"]);
+    assert_eq!(c, Some(3), "{out} {err}");
+    assert!(
+        out.starts_with("roadmap rechazada motivo=desfasado"),
+        "{out}"
+    );
+    assert!(
+        err.contains("origin/develop") && err.contains("personas"),
+        "{err}"
+    );
+    f.crudo(&b, &["fetch", "-q", "origin"]);
+    con_codigo(&f, &b, &["roadmap", "--comparar"], 0);
 }
 
 /// Refs del remoto y del clon.
