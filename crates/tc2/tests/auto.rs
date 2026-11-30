@@ -1,0 +1,395 @@
+//! F4-4 (TASK-039): `tc2 auto` con repos git reales (remoto bare y clon de
+//! la fixture, nunca TaskCodeTwo), una plataforma doble y un agente doble
+//! determinista (sin modelo: RR-14, sin gasto).
+//!
+//! - Criterio 1: un bucle sobre `auto` que solo hace lo que dice la linea
+//!   (`delegar=` al agente doble; la CI doble termina el check) lleva una
+//!   tarea fix de `planificada` a `detener motivo=merge-pr` con el PR
+//!   abierto y una ronda rojo -> verde. Las filas de `plan`, `start` y
+//!   `review` quedan con `automatico | agente`.
+//! - `sin-revisor` y un fallo del entorno paran sin gastar ronda.
+//!
+//! No verificado con el modelo real: el agente y el revisor son dobles.
+
+#![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
+
+mod comun;
+
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use comun::plataforma::{Doble, Parcial};
+use comun::{Fixture, escribir};
+use tc2::contrato::{Informe, Resultado};
+use tc2::estado::{self, Operacion};
+use tc2::git::Git;
+use tc2::identidad::Quien;
+use tc2::plataforma::{
+    LEER_REVISION, ModeloPuertas, Paso, Plataforma, PrAbierto, RevisionPublicada, Rol, puertas,
+};
+use tc2::{auto, plan, revision, toma};
+
+const ID: &str = "TASK-001";
+
+/// Base con modo automatico y el origen del check `revision-ia`.
+const CONFIG: &str = "---\nformato: 2\nmodo_flujo: automatico\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n";
+
+/// Sin el origen del check: `revision-ia=sin-revisor`.
+const CONFIG_SIN_REVISOR: &str = "---\nformato: 2\nmodo_flujo: automatico\n";
+
+/// La plataforma doble: abre el PR 12 y da lo que diga la CI doble.
+#[derive(Default)]
+struct Ci {
+    prs: RefCell<Vec<String>>,
+    puertas: RefCell<Option<Informe>>,
+    revision: RefCell<Option<RevisionPublicada>>,
+}
+
+impl Parcial for Rc<Ci> {
+    fn prs_abiertos(&self, _: Rol) -> Paso<Vec<PrAbierto>> {
+        Err(Informe::nuevo("prs-abiertos", Resultado::Error))
+    }
+    fn entorno_push(&self, _: &str) -> Paso<Vec<(std::ffi::OsString, std::ffi::OsString)>> {
+        Ok(Vec::new())
+    }
+    fn abrir_pr(&self, rama: &str, _: &str, _: &str, _: &str) -> Informe {
+        let mut prs = self.prs.borrow_mut();
+        let r = if prs.is_empty() {
+            Resultado::Ok
+        } else {
+            Resultado::SinCambios
+        };
+        prs.push(rama.to_owned());
+        Informe::nuevo("abrir-pr", r).con("pr", "12")
+    }
+    fn estado_puertas(&self, _: Rol, _: u64, _: &ModeloPuertas) -> Informe {
+        self.puertas
+            .borrow()
+            .clone()
+            .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
+    }
+    fn leer_revision(&self, _: Rol, _: u64, _: u64) -> Paso<RevisionPublicada> {
+        self.revision
+            .borrow()
+            .clone()
+            .ok_or_else(|| Informe::nuevo(LEER_REVISION, Resultado::Error))
+    }
+}
+
+fn catalogo(a: &str) -> Option<Box<dyn Operacion>> {
+    toma::desde_anotacion(a).or_else(|| revision::desde_anotacion(a))
+}
+
+fn ana() -> Result<Quien, Informe> {
+    Ok(Quien::Agente(comun::remoto::cuenta(7, "ana")))
+}
+
+fn pendiente() -> Informe {
+    Informe::nuevo("estado-puertas", Resultado::Esperando)
+        .con_lista("falta", vec!["revision-ia".to_owned()])
+}
+
+fn rojo() -> Informe {
+    Informe::nuevo("estado-puertas", Resultado::Rechazada)
+        .con("motivo", "check-rojo")
+        .con_lista("checks", vec!["revision-ia".to_owned()])
+}
+
+/// El informe del revisor doble para `sha` en la ronda `ronda`.
+fn informe(sha: &str, ronda: u32, verde: bool) -> RevisionPublicada {
+    let (veredicto, importantes, estado) = if verde {
+        ("verde", 0, "cerrado")
+    } else {
+        ("rojo", 1, "abierto")
+    };
+    let aceptado: tc2::hallazgos::AceptadoDe = serde_json::from_str(&format!(
+        r#"{{"revisora":"rev:a","hallazgo":{{"id":"I1","severidad":"IMPORTANTE","clase":"contrato","fichero":"src/arreglo.txt","linea":1,"descripcion":"d","evidencia":{{"tipo":"borde","entrada":"x","esperado":"1","obtenido":"2"}}}},"ronda":1,"estado":"{estado}"}}"#
+    ))
+    .unwrap();
+    RevisionPublicada {
+        sha: sha.to_owned(),
+        conclusion: if verde { "success" } else { "failure" }.to_owned(),
+        titulo: format!(
+            "revision-ia: {veredicto} (ronda={ronda} criticos=0 importantes={importantes} menores=0)"
+        ),
+        resumen: format!("ronda {ronda}"),
+        aceptados: vec![aceptado],
+    }
+}
+
+/// Remoto bare y clon con la configuracion `config` en `develop` y una
+/// tarea fix con enunciado, planificada.
+fn repo(f: &Fixture, g: &Git, config: &str) -> (PathBuf, PathBuf) {
+    let (bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", config)], "config");
+    let args: Vec<String> = [
+        "Arreglo",
+        "--tipo",
+        "fix",
+        "--objetivo",
+        "Que no falle",
+        "--criterio",
+        "no falla",
+    ]
+    .iter()
+    .map(|s| (*s).to_owned())
+    .collect();
+    let alta = tc2::alta::Alta::con_entrada(tc2::alta::entrada_de_args(&args).unwrap());
+    let ctx = estado::Contexto::nuevo(g, &clon, &catalogo, None);
+    let i = estado::transaccion(&ctx, &alta);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    (bare, clon)
+}
+
+/// Lo que hace quien llama a `auto` (la skill del plugin): repite mientras
+/// la linea diga `accion=continuar`, lanza el agente doble con `delegar=` y,
+/// con `revision-ia` pendiente, la CI doble termina el check (rojo en la
+/// primera ronda, verde en la segunda). Devuelve las lineas.
+struct Bucle<'a> {
+    f: &'a Fixture,
+    g: &'a Git,
+    clon: &'a Path,
+    ci: Rc<Ci>,
+    sin_plataforma: bool,
+}
+
+impl Bucle<'_> {
+    fn wt(&self) -> PathBuf {
+        self.clon.join(".taskcodetwo/worktrees").join(ID)
+    }
+
+    fn cabeza(&self) -> String {
+        self.f
+            .crudo(&self.wt(), &["rev-parse", "HEAD"])
+            .trim()
+            .to_owned()
+    }
+
+    fn commit(&self, texto: &str) {
+        let wt = self.wt();
+        escribir(&wt, "src/arreglo.txt", texto);
+        self.f.crudo(&wt, &["add", "src/arreglo.txt"]);
+        self.f
+            .crudo(&wt, &["commit", "-q", "-m", "fix(TASK-001): arreglo"]);
+    }
+
+    fn correr(&self, maximo: usize) -> Vec<Informe> {
+        let base = toma::Entorno {
+            dir: self.clon,
+            git: self.g,
+            quien: &ana,
+            catalogo: &catalogo,
+            ahora: tc2::fecha::ahora(),
+        };
+        let ci = Rc::clone(&self.ci);
+        let sin = self.sin_plataforma;
+        let conectar = move || -> Paso<Box<dyn Plataforma>> {
+            if sin {
+                return Err(Informe::nuevo("estado-puertas", Resultado::Sinred));
+            }
+            Ok(Box::new(Doble(Rc::clone(&ci))))
+        };
+        let e = revision::Entorno {
+            base: &base,
+            conectar: &conectar,
+            esperas: &[],
+            claude: None,
+        };
+        let mut lineas = Vec::new();
+        let mut rondas = 0;
+        for _ in 0..maximo {
+            let i = auto::auto_en(&e, ID);
+            eprintln!("  {}", i.linea());
+            lineas.push(i.clone());
+            if i.valor("accion") != Some("continuar") {
+                break;
+            }
+            match (i.valor("delegar"), i.valor("motivo")) {
+                (Some("diseno"), _) => {
+                    let g = plan::guardar_en(
+                        &base,
+                        ID,
+                        "plan-final.md",
+                        "# Plan\n\nArreglar `src/arreglo.txt`.\n",
+                    );
+                    assert!(g.resultado.es_exito(), "{}", g.linea());
+                }
+                (Some("implementacion"), _) => {
+                    assert_eq!(i.valor("worktree"), Some(".taskcodetwo/worktrees/TASK-001"));
+                    self.commit("primera version\n");
+                    *self.ci.puertas.borrow_mut() = Some(pendiente());
+                }
+                (Some("correccion"), _) => {
+                    assert!(i.valor("informe").is_some(), "{}", i.linea());
+                    self.commit("version corregida\n");
+                    *self.ci.puertas.borrow_mut() = Some(pendiente());
+                }
+                (None, Some("revision-ia-pendiente")) => {
+                    // La CI doble termina el check del head publicado.
+                    rondas += 1;
+                    let verde = rondas > 1;
+                    *self.ci.puertas.borrow_mut() = Some(if verde {
+                        Informe::nuevo("estado-puertas", Resultado::Ok)
+                    } else {
+                        rojo()
+                    });
+                    *self.ci.revision.borrow_mut() = Some(informe(&self.cabeza(), rondas, verde));
+                }
+                (None, _) => {}
+                (Some(otro), _) => panic!("delegar desconocido: {otro}"),
+            }
+        }
+        lineas
+    }
+}
+
+fn fases(lineas: &[Informe]) -> Vec<String> {
+    lineas
+        .iter()
+        .map(|i| {
+            format!(
+                "{}:{}:{}",
+                i.valor("fase").unwrap_or("-"),
+                i.valor("delegar").or(i.valor("ejecutado")).unwrap_or("-"),
+                i.valor("motivo").unwrap_or("-")
+            )
+        })
+        .collect()
+}
+
+/// Criterio 1 de TASK-039 (E2E con agente y revisor dobles): una tarea fix
+/// va de `planificada` a PR listo (`detener motivo=merge-pr`) sin
+/// intervencion, con una ronda rojo -> verde.
+#[test]
+fn una_fix_de_planificada_a_pr_listo() {
+    let f = Fixture::nueva("auto-c1");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+    };
+    let lineas = b.correr(20);
+    assert_eq!(
+        fases(&lineas),
+        [
+            "plan:plan:-",
+            "plan:diseno:-",
+            "start:start:-",
+            "start:implementacion:-",
+            "review:review:revision-ia-pendiente",
+            "review:correccion:-",
+            "review:review:revision-ia-pendiente",
+            "merge-pr:review:merge-pr",
+        ]
+    );
+    let fin = lineas.last().unwrap();
+    assert_eq!(fin.resultado, Resultado::Esperando, "{}", fin.linea());
+    assert_eq!(fin.valor("accion"), Some("detener"));
+    assert_eq!(fin.valor("pr"), Some("12"));
+    assert_eq!(fin.valor("hallazgos"), Some("verde"));
+    assert_eq!(fin.valor("carril"), Some("fix"));
+    // La correccion se delego con la ronda 1 en rojo y el informe guardado.
+    let corr = &lineas[5];
+    assert_eq!(
+        (corr.valor("hallazgos"), corr.valor("ronda")),
+        (Some("rojo"), Some("1"))
+    );
+    assert_eq!(corr.resultado, Resultado::Esperando);
+    assert!(
+        corr.valor("modelo").is_some_and(|m| m != "-"),
+        "{}",
+        corr.linea()
+    );
+    // PR abierto una vez y la rama del remoto en el head corregido.
+    assert_eq!(b.ci.prs.borrow()[0], "fix/task-001-arreglo");
+    assert_eq!(
+        f.crudo(&bare, &["rev-parse", "fix/task-001-arreglo"])
+            .trim(),
+        b.cabeza()
+    );
+    // Criterio 2: las filas con el modo congelado y quien decidio.
+    let t = f.publicado(&bare, "TASK-001/tarea.md");
+    for fase in ["plan", "start", "review"] {
+        assert!(
+            t.contains(&format!("| {fase} | automatico | agente |")),
+            "{fase}: {t}"
+        );
+    }
+    assert!(!t.contains("| manual |"), "{t}");
+    // Repetir en la puerta no cambia nada: sigue parado en merge-pr.
+    let otra = b.correr(1);
+    assert_eq!(otra[0].valor("motivo"), Some("merge-pr"));
+}
+
+/// Criterio 1 de TASK-039: sin el origen del check (`sin-revisor`) el
+/// orquestador para, nunca lo lee como verde.
+#[test]
+fn sin_revisor_para() {
+    let f = Fixture::nueva("auto-sin-revisor");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG_SIN_REVISOR);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+    };
+    let lineas = b.correr(20);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("accion"), fin.valor("motivo")),
+        (Resultado::Rechazada, Some("detener"), Some("sin-revisor")),
+        "{}",
+        fin.linea()
+    );
+    assert_eq!(fin.valor(revision::REVISION_IA), Some("sin-revisor"));
+}
+
+/// Criterio 1 de TASK-039: un fallo del entorno (la plataforma no
+/// responde) para con `entorno-no-responde`, sin pasar a revision ni
+/// guardar informe: no gasta ronda.
+#[test]
+fn un_fallo_del_entorno_para_sin_gastar_ronda() {
+    let f = Fixture::nueva("auto-entorno");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: true,
+    };
+    let lineas = b.correr(20);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("motivo"), fin.valor("paso")),
+        (
+            Resultado::Sinred,
+            Some("entorno-no-responde"),
+            Some("review")
+        ),
+        "{}",
+        fin.linea()
+    );
+    let t = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(t.contains("estado: \"en-curso\""), "{t}");
+    let revision = f.crudo(
+        &bare,
+        &[
+            "ls-tree",
+            "-r",
+            "--name-only",
+            estado::RAMA,
+            "--",
+            "TASK-001/revision",
+        ],
+    );
+    assert_eq!(revision.trim(), "");
+}

@@ -101,7 +101,7 @@ impl Aprobar {
 /// con el de cada juego de roles posible (de 0 a 5 roles, con las etiquetas
 /// de la tarea y sin ellas) y con el de los roles de cada ronda con
 /// unificador, como `planEsPlantilla` de la 0.16.
-fn es_esqueleto(plan: &str, t: &Tarea, rutas: &[String]) -> bool {
+pub(crate) fn es_esqueleto(plan: &str, t: &Tarea, rutas: &[String]) -> bool {
     let plan = plan.replace("\r\n", "\n");
     let mut juegos: Vec<Vec<Rol>> = Vec::new();
     for n in 0..=5u8 {
@@ -571,7 +571,7 @@ mod tests {
             fase: "plan",
             modo: "semiautomatico",
             decidido_por: "agente",
-            version: "0.1",
+            version: crate::VERSION,
         });
         t.escribir(&c)
     }

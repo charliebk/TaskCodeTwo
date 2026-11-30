@@ -761,3 +761,52 @@ Evidencia: `crates/tc2/tests/aprobar.rs` y los unitarios de
   verde, la ronda no sube): los MENORES no gastan ronda. Una `ligera` no
   sirve de base del diff siguiente y no se encadena con otra: lo que entró
   en ella lo ve el modelo en la ronda siguiente.
+
+## Adenda (F4-4, TASK-039) — el orquestador `tc2 auto`
+
+`carril::{politica, minimo, efectivo, accion}` (`crates/tc2/src/carril.rs`)
+son el núcleo de la decisión 1, sin E/S; `tc2 auto [--json] TASK-NNN`
+(`crates/tc2/src/auto/`) los usa y no decide ninguna parada por su cuenta.
+Lo que el plan de TASK-039 dejó a la implementación, o fija de otra forma:
+
+- **Un paso por llamada, sin estado propio**: la fase se deduce cada vez
+  del estado real (`estado:`, `plan-final.md` frente al esqueleto, worktree
+  y ficheros de la rama). Ejecuta `plan`, `start` o `review` con las mismas
+  funciones que las órdenes sueltas, delega o para.
+- **Contrato** (D3 de TASK-039): no hay resultado nuevo. Delegar es
+  `esperando` con `delegar=diseno|implementacion|correccion agente= modelo=`
+  y lo que leer (`peticion=`, `plan=` + `worktree=`, `informe=`), con los
+  valores de `roles.*` que anotó `plan` (RR-17, sin recalcular; sin ellos,
+  `sin-roles`). Esperar el check es `esperando accion=continuar
+  motivo=revision-ia-pendiente`. Una parada de la decisión 6, el tope, la
+  subida de carril, `paradas_extra` o el modo es `esperando
+  accion=detener|preguntar` (espera a la persona); una guarda que falla
+  cerrado (`sin-carril`, `sin-modo-congelado`, `sin-roles`, `worktree-sucio`,
+  `sin-revisor`, `revision-ia-sin-leer`, `hallazgos-sin-leer`,
+  `hallazgos-incompleta`, `sin-fila`) es `rechazada`; una orden interna que
+  falla sale con su resultado y `paso=`, y un fallo del entorno (error, sin
+  red, reintentos agotados) con `motivo=entorno-no-responde`, sin gastar
+  ronda. Ninguna guarda devuelve `continuar`.
+- **Fin del trabajo delegado** (D2): implementación hecha = la rama cambia
+  ficheros frente a `develop`; un worktree con cambios sin guardar (también
+  sin seguimiento) para con `worktree-sucio`, nunca `git add` (RF-23).
+- **Modo congelado por tc2**: una fila `plan` solo congela si su versión es
+  de tc2 (la del binario o una 2.x o mayor); la de taskctl de la 0.16
+  (`0.16.1`, `0.20.0`) no, aunque diga `automatico`. Las filas de `start`,
+  `review`, `descartar`, `pausa`, `liberar`... llevan ese modo (antes,
+  `manual` fijo) y el `decidido_por` de quien lanza.
+- **Delegar no es una fase**: `accion` se consulta antes de cada orden
+  (`plan`, `start`, `review`), en `approve` y `merge-pr` y antes de delegar
+  una corrección (ronda siguiente frente al tope; un `tope` del revisor es
+  la misma parada). Con `paradas_extra` o en `manual`, `auto` para cada vez
+  que llega a esa fase: la persona la lanza con la orden suelta.
+- **`Politica` lleva las columnas que usa el orquestador** (base, roles
+  mínimos, plan, perfil, aprobaciones, paradas, lote); revisoras y checks
+  los añade F6 con el check `carril`.
+
+Evidencia: `crates/tc2/tests/auto.rs` (una tarea fix de `planificada` a
+`detener motivo=merge-pr` con una ronda rojo → verde, con agente y revisor
+dobles; `sin-revisor` y un fallo del entorno), los unitarios de
+`carril.rs` (`accion_nunca_continua_en_las_paradas_fijas`, tabla carril ×
+tipo × base × modo × configuración × ronda × fase) y de `auto/fase.rs`. No
+verificado con el modelo real.

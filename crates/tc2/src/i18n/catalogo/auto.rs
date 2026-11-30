@@ -1,0 +1,12 @@
+//! Mensajes de `tc2 auto` (F4-4).
+
+crate::i18n::textos! {
+    USO_AUTO {
+        es: "uso: auto [--json] TASK-NNN",
+        en: "usage: auto [--json] TASK-NNN",
+    }
+    GUARDA {
+        es: "el modo automatico para aqui: falta un dato o algo fallo (motivo=); arreglalo y repite tc2 auto, o sigue con las ordenes sueltas",
+        en: "automatic mode stops here: something is missing or failed (motivo=); fix it and run tc2 auto again, or go on with the individual commands",
+    }
+}

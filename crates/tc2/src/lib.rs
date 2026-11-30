@@ -22,11 +22,13 @@
 //! F3-10) y [`doctor`] (F3-8) y [`plan`] (`plan` y `plan guardar`, F4-1;
 //! `approve`, F4-2) y [`revision`] (`review`, F6-2) y [`seleccion`]
 //! (`revisoras`, revisoras y modelo de F1-15, F6-3) y [`hallazgos`]
-//! (`hallazgos`, hallazgos con evidencia, F6-4). Las capas
+//! (`hallazgos`, hallazgos con evidencia, F6-4) y [`auto`] (el orquestador
+//! del modo automatico, F4-4). Las capas
 //! que vienen entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
 pub mod alta;
+pub mod auto;
 pub mod carril;
 pub mod ciclo;
 pub mod confianza;
@@ -192,6 +194,7 @@ where
         revision::NOMBRE => de_una_tarea(revision::NOMBRE, (json, idioma), |e| {
             orden_review(&resto, e)
         }),
+        auto::NOMBRE => de_una_tarea(auto::NOMBRE, (json, idioma), |e| orden_auto(&resto, e)),
         seleccion::orden::NOMBRE => orden_revisoras(&resto).salida_en(json, idioma),
         seleccion::orden::SELECCION => orden_seleccion(&resto).salida_en(json, idioma),
         hallazgos::orden::NOMBRE => hallazgos::orden::orden(&resto, json, idioma),
@@ -492,21 +495,32 @@ fn transicion(
 /// de personas de la base y los tokens o la App del agente del proceso);
 /// `review` le pide siempre con el rol de agente.
 fn orden_review(args: &[String], e: &toma::Entorno<'_>) -> Informe {
+    con_plataforma(e, |r| revision::orden(args, r))
+}
+
+/// `auto [--json] TASK-NNN` (F4-4): con el entorno de `review`.
+fn orden_auto(args: &[String], e: &toma::Entorno<'_>) -> Informe {
+    con_plataforma(e, |r| auto::orden(args, r))
+}
+
+/// El entorno de `review` sobre el de `e`, con el adaptador de la
+/// plataforma de `origin`.
+fn con_plataforma(
+    e: &toma::Entorno<'_>,
+    orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
+) -> Informe {
     let conectar = || -> plataforma::Paso<Box<dyn plataforma::Plataforma>> {
         let destino = identidad::destino_de(e.git, e.dir)?;
         let personas = identidad::personas_de_base(e.git, e.dir)?;
         identidad::adaptador(destino, plataforma::de_entorno(), personas)
     };
     let claude = dir_claude();
-    revision::orden(
-        args,
-        &revision::Entorno {
-            base: e,
-            conectar: &conectar,
-            esperas: &git::ESPERAS_PUSH,
-            claude: claude.as_deref(),
-        },
-    )
+    orden(&revision::Entorno {
+        base: e,
+        conectar: &conectar,
+        esperas: &git::ESPERAS_PUSH,
+        claude: claude.as_deref(),
+    })
 }
 
 /// La carpeta de Claude Code (`CLAUDE_CONFIG_DIR` o `~/.claude`), solo para

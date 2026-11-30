@@ -62,9 +62,6 @@ use crate::tarea::{Asignado, Cuerpo, EN_DISENO, PLANIFICADA};
 /// Estados desde los que se planifica; queda en [`EN_DISENO`].
 pub const PLANIFICABLES: [&str; 2] = [PLANIFICADA, EN_DISENO];
 
-/// Modos validos de la columna `modo` (los de `modo_flujo`).
-const MODOS: [&str; 3] = ["manual", "semiautomatico", "automatico"];
-
 /// Como se cierra la ronda.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Forma {
@@ -220,22 +217,47 @@ impl Planificar {
     }
 }
 
-/// El modo de la ultima fila `plan` de `## Transiciones`, si es uno valido.
+/// El modo de la ultima fila `plan` de `## Transiciones` escrita por tc2
+/// ([`de_tc2`]), si es uno valido. Una fila de la 0.16 (`0.16.1`, de
+/// taskctl) no congela nada (F1-10 decision 5: congela `tc2 plan`), aunque
+/// diga `automatico`: no habilita el encadenado (TASK-039).
 pub fn modo_congelado(cuerpo: &Cuerpo) -> Option<String> {
     cuerpo
         .transiciones()
         .iter()
         .rev()
-        .filter(|f| f.fase == NOMBRE)
+        .filter(|f| f.fase == NOMBRE && de_tc2(f.version))
         .map(|f| f.modo)
-        .find(|m| MODOS.contains(m))
+        .find(|m| crate::config::ModoFlujo::desde(m).is_some())
         .map(str::to_owned)
+}
+
+/// Modo sin congelar: el de la fila de una fase de una tarea sin plan de
+/// tc2.
+pub const MODO_SIN_CONGELAR: &str = "manual";
+
+/// El modo de la columna `modo` de la fila de una fase (`start`, `review`,
+/// `descartar`, `pausa`...): el congelado en `plan` ([`modo_congelado`]) o,
+/// sin el, [`MODO_SIN_CONGELAR`] (F1-10 decision 5; RF-21).
+pub fn modo_de_fila(cuerpo: &Cuerpo) -> String {
+    modo_congelado(cuerpo).unwrap_or_else(|| MODO_SIN_CONGELAR.to_owned())
+}
+
+/// Si la version de una fila es de tc2: la de este binario o una 2.x o
+/// mayor (TaskCode 2). taskctl de la 0.16 escribe versiones 0.x.
+pub fn de_tc2(version: &str) -> bool {
+    version == crate::VERSION
+        || version
+            .split('.')
+            .next()
+            .and_then(|m| m.parse::<u32>().ok())
+            .is_some_and(|m| m >= 2)
 }
 
 /// La mayor ronda con testigo de `TASK-NNN/planificacion/brainstorm/`, sus
 /// peticiones (nombres, en orden) y si esta cerrada por
 /// `approve --pedir-cambios` (`cambios-pedidos-<n>.md`, D1a de TASK-037).
-pub(super) fn ronda_mayor(rutas: &[String], id: &str) -> (u32, Vec<String>, bool) {
+pub(crate) fn ronda_mayor(rutas: &[String], id: &str) -> (u32, Vec<String>, bool) {
     let prefijo = p::ruta_brainstorm(id, "");
     let nombres: Vec<&str> = rutas
         .iter()
@@ -755,20 +777,51 @@ mod tests {
         assert_eq!(modo_congelado(&c), None);
         // La ultima fila `plan` con un modo valido gana (MEN-1 de TASK-162,
         // TASK-166): la primera es otra, y la ultima de todas no es valida.
-        for (fase, modo) in [
-            ("plan", "manual"),
-            ("start", "manual"),
-            ("plan", "automatico"),
-            ("plan", "raro"),
+        for (fase, modo, version) in [
+            ("plan", "manual", crate::VERSION),
+            ("start", "manual", crate::VERSION),
+            ("plan", "automatico", crate::VERSION),
+            ("plan", "raro", crate::VERSION),
+            // La fila de la 0.16 (taskctl) no congela (TASK-039).
+            ("plan", "semiautomatico", "0.16.1"),
         ] {
             c.anadir_transicion(&Transicion {
                 fecha: "2026-11-17T10:20:30Z",
                 fase,
                 modo,
                 decidido_por: "agente",
-                version: "0.1",
+                version,
             });
         }
         assert_eq!(modo_congelado(&c).as_deref(), Some("automatico"));
+        assert_eq!(modo_de_fila(&c), "automatico");
+    }
+
+    /// Criterio 2 de TASK-039: una tarea con solo la fila `plan` de la 0.16
+    /// (`automatico | persona | 0.16.1`) no tiene modo congelado; sus fases
+    /// van en `manual`. Las versiones de tc2 son la propia y las 2.x.
+    #[test]
+    fn la_fila_de_la_016_no_congela() {
+        let mut c = Cuerpo::plantilla();
+        c.anadir_transicion(&Transicion {
+            fecha: "2026-11-22T20:54:40Z",
+            fase: "plan",
+            modo: "automatico",
+            decidido_por: "persona",
+            version: "0.16.1",
+        });
+        assert_eq!(modo_congelado(&c), None);
+        assert_eq!(modo_de_fila(&c), MODO_SIN_CONGELAR);
+        for (v, esperado) in [
+            (crate::VERSION, true),
+            ("2.0.0", true),
+            ("10.1", true),
+            ("0.16.1", false),
+            ("0.20.0", false),
+            ("", false),
+            ("x", false),
+        ] {
+            assert_eq!(de_tc2(v), esperado, "{v}");
+        }
     }
 }
