@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-086-f4-7-taskctl-lote-secuencia-de-tareas-si
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ Contexto (Carlos, 2026-11-14, RR-18, imprescindible): hoy se hace por instrucci√
 |---|---|---|---|---|
 | 2026-11-30T17:53:19Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-30T18:00:31Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-30T18:00:36Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
