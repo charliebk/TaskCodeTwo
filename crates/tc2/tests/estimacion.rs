@@ -1,7 +1,8 @@
 //! F3-13 (TASK-083): estimacion por fase de cada tarea. Paridad con la PoC
-//! de F1-17 sobre un corpus fijo (el fixture lo genero una vez
-//! `poc-f1-17.py` (TASK-075), ejecutada con `python -I -B` por
-//! `t083-paridad.py`; aqui no hace falta Python) y E2E con el binario real contra un
+//! de F1-17 sobre un corpus fijo (el fixture lo genera
+//! `fixtures/estimacion/generar-paridad.py` con `poc-f1-17.py` de TASK-075;
+//! `python -I -B generar-paridad.py --comprobar` dice si sigue igual byte a
+//! byte; aqui no hace falta Python) y E2E con el binario real contra un
 //! remoto bare, como `tests/toma.rs` (GitHub por el host y el transporte ssh
 //! sustituido por `GIT_SSH_COMMAND`).
 
