@@ -232,6 +232,7 @@ impl Cuerpo {
                 fecha: celda(f, "fecha").and_then(crate::fecha::segundos_de),
                 fase: celda(f, "fase").unwrap_or_default(),
                 modo: celda(f, "modo").unwrap_or_default(),
+                version: celda(f, "version").unwrap_or_default(),
             })
             .collect()
     }
@@ -272,6 +273,9 @@ pub struct FilaTransicion<'a> {
     pub fase: &'a str,
     /// Modo (`manual`, `automatico`...); vacio sin la columna.
     pub modo: &'a str,
+    /// Version de quien la escribio (`0.16.1` de taskctl, la de tc2...);
+    /// vacia sin la columna.
+    pub version: &'a str,
 }
 
 /// Fase de la fila que pone una tarea en pausa (`tc2 pausa`).
@@ -499,9 +503,10 @@ mod tests {
     /// cuenta como mala, pero su fase cuenta para `en_pausa`).
     #[test]
     fn transiciones_por_cabecera_y_fecha_estricta() {
-        let c = Cuerpo::leer(
-            "## Transiciones\n\n| modo | fecha | fase |\n|---|---|---|\n| automatico | 2026-11-17T10:00:00Z | plan |\n| manual | 2026-11-17T10:00:01Z | start |\n| manual | 2026-11-20 | pausa |\n",
-        );
+        let c = Cuerpo::leer(&format!(
+            "## Transiciones\n\n| modo | fecha | fase | version |\n|---|---|---|---|\n| automatico | 2026-11-17T10:00:00Z | plan | {v} |\n| manual | 2026-11-17T10:00:01Z | start | {v} |\n| manual | 2026-11-20 | pausa | {v} |\n",
+            v = crate::VERSION
+        ));
         let filas = c.transiciones();
         assert_eq!(
             filas

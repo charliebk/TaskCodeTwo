@@ -45,10 +45,6 @@ pub const EMPEZADA: [&str; 2] = [EN_CURSO, EN_REVISION];
 /// en [`EN_CURSO`].
 pub const EMPEZABLES: [&str; 2] = [PLANIFICADA, EN_DISENO];
 
-/// Modo de la fila de transicion: la 2.0 aun no congela el modo en la
-/// tarea (F1-10 lo hara en `plan`); hasta entonces, `manual`.
-pub const MODO: &str = "manual";
-
 /// Tomar la tarea `id` para una persona.
 #[derive(Debug)]
 pub struct Tomar {
@@ -231,13 +227,15 @@ impl Operacion for Tomar {
         if t.rama.is_none() {
             t.rama = Some(rama);
         }
+        // El modo congelado en `plan` (F1-10 decision 5), o `manual`.
+        let modo = crate::plan::operacion::modo_de_fila(&cuerpo);
         let cambio = cambio_de_fase(
             &self.id,
             &mut t,
             &mut cuerpo,
             &crate::fecha::instante(self.ahora),
             NOMBRE,
-            MODO,
+            &modo,
             self.decidido_por,
         );
         *self.progreso.borrow_mut() =

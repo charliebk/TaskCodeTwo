@@ -28,6 +28,7 @@ pub fn usos() -> impl Iterator<Item = &'static Texto> {
 
 modulos!(
     actualizar,
+    auto,
     ciclo,
     cli,
     comun,

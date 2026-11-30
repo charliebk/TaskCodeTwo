@@ -24,8 +24,8 @@ use crate::estado::{
 use crate::fecha::instante;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
+use crate::plan::operacion::modo_de_fila;
 use crate::tarea::{ABIERTOS, Asignado, Cuerpo, DESCARTADA, PAUSA, REANUDAR, Tarea};
-use crate::toma::operacion::MODO;
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
 pub const DESCARTAR: &str = "descartar";
@@ -86,15 +86,17 @@ impl Lanzada {
         por_estado(&self.id, estado, orden, &ABIERTOS)
     }
 
-    /// El `tarea.md` con `actualizado` de hoy y la fila `fase`.
+    /// El `tarea.md` con `actualizado` de hoy y la fila `fase`, con el modo
+    /// congelado en `plan` ([`modo_de_fila`]).
     pub(super) fn escribir(&self, mut t: Tarea, mut cuerpo: Cuerpo, fase: &str) -> Vec<Cambio> {
+        let modo = modo_de_fila(&cuerpo);
         vec![cambio_de_fase(
             &self.id,
             &mut t,
             &mut cuerpo,
             &instante(self.ahora),
             fase,
-            MODO,
+            &modo,
             self.decidido_por,
         )]
     }
@@ -336,6 +338,27 @@ mod tests {
         assert_eq!(pausa.aplicar(&s), Ok(Vec::new()));
         assert_eq!(texto(&reanudar.aplicar(&s)), pausada + &fila("reanudar"));
         assert_eq!(reanudar.nombre(), "reanudar");
+    }
+
+    /// Criterio 2 de TASK-039: con el modo congelado por `tc2 plan`, la
+    /// fila de la pausa lleva ese modo, no `manual` fijo.
+    #[test]
+    fn la_pausa_lleva_el_modo_congelado() {
+        let yo = ana().asignado();
+        let plan = format!(
+            "| 2026-11-16T09:00:00Z | plan | automatico | agente | {} |\n",
+            crate::VERSION
+        );
+        let antes = md("TASK-001", "en-curso", Some(yo)) + &plan;
+        let s = estado(&[("TASK-001", antes)]);
+        let pausada = texto(&Pausar::nueva("TASK-001", &ana(), false, AHORA).aplicar(&s));
+        assert!(
+            pausada.ends_with(&format!(
+                "| pausa | automatico | agente | {} |\n",
+                crate::VERSION
+            )),
+            "{pausada}"
+        );
     }
 
     /// C6 y C7 (unitarios): pausar o reanudar la de otra persona, una

@@ -2,7 +2,10 @@
 //! tabla de suelo. F2-7 solo necesita las columnas que valida la
 //! configuracion (roles de diseno minimos y perfil); F4 y F6 amplian este
 //! modulo en vez de copiar la tabla. F4-1 (`plan`) anade el carril
-//! declarado por el tipo y cuantos roles de diseno se lanzan.
+//! declarado por el tipo y cuantos roles de diseno se lanzan. F4-4 (el
+//! orquestador) anade el nucleo de la decision 1: [`politica`], [`minimo`],
+//! [`efectivo`] y [`accion`], la unica fuente de las paradas del modo
+//! automatico.
 
 use serde::Deserialize;
 
@@ -155,6 +158,325 @@ impl Perfil {
     }
 }
 
+/// Fase del flujo que mira [`accion`] (F1-10, decision 1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Fase {
+    /// Diseno.
+    Plan,
+    /// Aprobacion firmada del plan.
+    Approve,
+    /// Toma, rama y worktree.
+    Start,
+    /// Revision (cada ronda).
+    Review,
+    /// Merge del PR.
+    MergePr,
+    /// Tag de release o hotfix.
+    Tag,
+}
+
+impl Fase {
+    /// Las seis fases, en el orden del flujo.
+    pub const TODAS: [Self; 6] = [
+        Self::Plan,
+        Self::Approve,
+        Self::Start,
+        Self::Review,
+        Self::MergePr,
+        Self::Tag,
+    ];
+
+    /// Nombre en la linea y en `paradas_extra`.
+    pub fn nombre(self) -> &'static str {
+        match self {
+            Self::Plan => "plan",
+            Self::Approve => "approve",
+            Self::Start => "start",
+            Self::Review => "review",
+            Self::MergePr => "merge-pr",
+            Self::Tag => "tag",
+        }
+    }
+
+    /// Fase por su nombre.
+    pub fn desde(nombre: &str) -> Option<Self> {
+        Self::TODAS.into_iter().find(|f| f.nombre() == nombre)
+    }
+}
+
+/// Lo que dice [`accion`] (F1-10, decision 6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Accion {
+    /// Se encadena la fase.
+    Continuar,
+    /// Para: la fase la lanza una persona.
+    Detener,
+    /// Para y pregunta a la persona.
+    Preguntar,
+}
+
+impl Accion {
+    /// Nombre en la linea.
+    pub fn nombre(self) -> &'static str {
+        match self {
+            Self::Continuar => "continuar",
+            Self::Detener => "detener",
+            Self::Preguntar => "preguntar",
+        }
+    }
+}
+
+/// Politica de una tarea (F1-10, decision 1): la fila de la tabla de suelo
+/// endurecida por `politica_carriles`. Lleva las columnas que usan [`accion`]
+/// y el orquestador; revisoras y checks los anade F6 (check `carril`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Politica {
+    /// Base del PR (`develop` o `main`).
+    pub base: &'static str,
+    /// Roles de diseno minimos.
+    pub roles_min: u8,
+    /// Si exige plan aprobado (`approve` firmado).
+    pub plan: bool,
+    /// Perfil de `verificacion`.
+    pub perfil: Perfil,
+    /// Aprobaciones de persona.
+    pub aprobaciones: u8,
+    /// Paradas del automatico (las fijas de la fila y las `paradas_extra`).
+    pub paradas: Vec<Fase>,
+    /// Si puede ir en un lote (F1-16).
+    pub lote: bool,
+}
+
+impl Politica {
+    /// La fila de suelo de un carril contra `develop`.
+    fn suelo(carril: Carril) -> Self {
+        let plan = carril >= Carril::Funcionalidad;
+        Self {
+            base: "develop",
+            roles_min: u8::try_from(carril.roles_min()).unwrap_or(u8::MAX),
+            plan,
+            perfil: carril.perfil(),
+            aprobaciones: if plan { 2 } else { 1 },
+            paradas: if plan {
+                vec![Fase::Approve, Fase::MergePr]
+            } else {
+                vec![Fase::MergePr]
+            },
+            lote: carril != Carril::RiesgoAlto,
+        }
+    }
+
+    /// La fila endurecida por `politica_carriles.<carril>` (decision 2: solo
+    /// sube).
+    fn de_carril(carril: Carril, config: &Config) -> Self {
+        let mut p = Self::suelo(carril);
+        let Some(c) = config.politica_carriles.get(&carril) else {
+            return p;
+        };
+        p.roles_min = p.roles_min.max(c.roles_diseno.unwrap_or(0));
+        if c.plan_aprobado == Some(true) {
+            p.plan = true;
+            p.aprobaciones = p.aprobaciones.max(2);
+            p.anadir(Fase::Approve);
+        }
+        for f in c.paradas_extra.iter().filter_map(|f| Fase::desde(f)) {
+            p.anadir(f);
+        }
+        if c.lote == Some(false) {
+            p.lote = false;
+        }
+        p.perfil = p.perfil.max(c.perfil.unwrap_or(Perfil::Rapida));
+        p
+    }
+
+    fn anadir(&mut self, f: Fase) {
+        if !self.paradas.contains(&f) {
+            self.paradas.push(f);
+            self.paradas.sort();
+        }
+    }
+
+    /// Union columna a columna con `otra`: nunca baja ninguna.
+    fn union(mut self, otra: &Self) -> Self {
+        self.roles_min = self.roles_min.max(otra.roles_min);
+        self.plan |= otra.plan;
+        self.perfil = self.perfil.max(otra.perfil);
+        self.aprobaciones = self.aprobaciones.max(otra.aprobaciones);
+        for f in &otra.paradas {
+            self.anadir(*f);
+        }
+        self.lote &= otra.lote;
+        self
+    }
+}
+
+/// La politica de la tarea (F1-10, decision 1): contra `develop`, la del
+/// carril (el efectivo) con la configuracion; contra `main`, la fila de
+/// `release` (solo desde `develop`) o de `hotfix` (solo desde `hotfix/*`)
+/// unida a la del carril. El `tipo` es texto de `tarea.md`: solo elige fila
+/// con la base y la rama reales. Cualquier otra combinacion no tiene fila:
+/// `Err("sin-fila")`, y quien llama falla cerrado.
+pub fn politica(
+    carril: Carril,
+    tipo: &str,
+    (base, rama): (&str, &str),
+    config: &Config,
+) -> Result<Politica, &'static str> {
+    let del_carril = Politica::de_carril(carril, config);
+    match base {
+        "develop" => Ok(del_carril),
+        "main" => {
+            let fila = match tipo {
+                "release" if rama == "develop" => Politica {
+                    base: "main",
+                    roles_min: 0,
+                    plan: false,
+                    perfil: Perfil::CompletaYPesada,
+                    aprobaciones: 1,
+                    paradas: vec![Fase::MergePr, Fase::Tag],
+                    lote: false,
+                },
+                "hotfix" if rama.starts_with("hotfix/") => Politica {
+                    base: "main",
+                    roles_min: 1,
+                    plan: false,
+                    perfil: Perfil::Completa,
+                    aprobaciones: 1,
+                    paradas: vec![Fase::MergePr, Fase::Tag],
+                    lote: false,
+                },
+                _ => return Err("sin-fila"),
+            };
+            Ok(fila.union(&del_carril))
+        }
+        _ => Err("sin-fila"),
+    }
+}
+
+/// El carril mayor entre el declarado y el minimo por ficheros (F1-5): solo
+/// sube.
+pub fn efectivo(declarado: Carril, minimo: Carril) -> Carril {
+    declarado.max(minimo)
+}
+
+/// El carril minimo por los ficheros del cambio (F1-10, decision 4) y la
+/// ruta que lo da. `rutas` lleva los dos nombres de cada renombrado (el
+/// `--no-renames` de [`crate::git::ficheros_de_rama`]). Por ruta,
+/// normalizada (sin `./` ni componentes vacios): primer componente
+/// `.github` o `.taskcode`, o un `CODEOWNERS` en cualquier carpeta (sin
+/// mayusculas) -> riesgo alto; un glob de `rutas_carril.riesgo-alto` ->
+/// riesgo alto; uno de `rutas_carril.fix` -> fix; bajo `docs/` -> errata; el
+/// resto -> fix. Nunca sale funcionalidad (D2a). Sin rutas,
+/// `Err("sin-ficheros")`; una ruta con `..`, `Err("ruta-invalida")`. Un glob
+/// que no compila cuenta como si casara: solo puede subir.
+pub fn minimo<S: AsRef<str>>(
+    rutas: &[S],
+    config: &Config,
+) -> Result<(Carril, String), &'static str> {
+    let globs = |c: Carril| -> Vec<Option<globset::GlobMatcher>> {
+        config
+            .rutas_carril
+            .get(&c)
+            .map(|v| {
+                v.iter()
+                    .map(|g| crate::confianza::cierre::compilar_glob(g).ok())
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let (alto, fix) = (globs(Carril::RiesgoAlto), globs(Carril::Fix));
+    let casa = |gs: &[Option<globset::GlobMatcher>], ruta: &str| {
+        gs.iter()
+            .any(|g| g.as_ref().is_none_or(|g| g.is_match(ruta)))
+    };
+    let mut mayor: Option<(Carril, String)> = None;
+    for r in rutas {
+        let partes: Vec<&str> = r
+            .as_ref()
+            .split(['/', '\\'])
+            .filter(|p| !p.is_empty() && *p != ".")
+            .collect();
+        if partes.contains(&"..") {
+            return Err("ruta-invalida");
+        }
+        let Some(primero) = partes.first() else {
+            continue;
+        };
+        let ruta = partes.join("/");
+        let c = if [".github", ".taskcode"].contains(&primero.to_lowercase().as_str())
+            || partes.iter().any(|p| p.eq_ignore_ascii_case("CODEOWNERS"))
+            || casa(&alto, &ruta)
+        {
+            Carril::RiesgoAlto
+        } else if casa(&fix, &ruta) {
+            Carril::Fix
+        } else if *primero == "docs" && partes.len() > 1 {
+            Carril::Errata
+        } else {
+            Carril::Fix
+        };
+        if mayor.as_ref().is_none_or(|(m, _)| c > *m) {
+            mayor = Some((c, ruta));
+        }
+    }
+    mayor.ok_or("sin-ficheros")
+}
+
+/// Donde esta la tarea para [`accion`]: carril declarado y efectivo, y la
+/// ronda de revision a la que se entraria y su tope.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Situacion {
+    /// Carril congelado en `plan`.
+    pub declarado: Carril,
+    /// El mayor del declarado y el minimo por ficheros.
+    pub efectivo: Carril,
+    /// Ronda de revision a la que se entraria (0 si no aplica).
+    pub ronda: u32,
+    /// `tope_rondas` mas las rondas extra de la tarea.
+    pub tope: u32,
+}
+
+/// Que hace el modo automatico en `fase` (F1-10, decision 6) y el motivo
+/// (vacio con `continuar`). La unica fuente de paradas: `approve`,
+/// `merge-pr` y `tag` se resuelven **antes** de mirar la politica o el
+/// modo (ninguna configuracion las convierte en `continuar`); despues, la
+/// subida de carril (`vuelve-a-plan` si el carril nuevo exige plan o mas
+/// roles), el tope de rondas en `review` (`preguntar`), las `paradas_extra`
+/// de `politica` y el modo: `manual` para en cada fase, `semiautomatico`
+/// pregunta y `automatico` encadena. `politica` es la del carril efectivo.
+pub fn accion(
+    fase: Fase,
+    t: &Situacion,
+    politica: &Politica,
+    modo: crate::config::ModoFlujo,
+) -> (Accion, &'static str) {
+    use crate::config::ModoFlujo;
+    match fase {
+        Fase::Approve | Fase::MergePr | Fase::Tag => return (Accion::Detener, fase.nombre()),
+        Fase::Plan | Fase::Start | Fase::Review => {}
+    }
+    if t.efectivo > t.declarado {
+        let replan = politica.plan || t.efectivo.roles_min() > t.declarado.roles_min();
+        let motivo = if replan {
+            "vuelve-a-plan"
+        } else {
+            "subida-de-carril"
+        };
+        return (Accion::Detener, motivo);
+    }
+    if fase == Fase::Review && t.ronda > t.tope {
+        return (Accion::Preguntar, "tope-de-rondas");
+    }
+    if politica.paradas.contains(&fase) {
+        return (Accion::Detener, "parada-extra");
+    }
+    match modo {
+        ModoFlujo::Manual => (Accion::Detener, "modo-manual"),
+        ModoFlujo::Semiautomatico => (Accion::Preguntar, "modo-semiautomatico"),
+        ModoFlujo::Automatico => (Accion::Continuar, ""),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -235,6 +557,339 @@ mod tests {
         assert_eq!(Carril::declarado("fix"), Carril::Fix);
         for t in ["feature", "hotfix", "release", "otro"] {
             assert_eq!(Carril::declarado(t), Carril::Funcionalidad, "{t}");
+        }
+    }
+
+    use crate::config::{ModoFlujo, PoliticaCarril};
+
+    fn endurecida(c: Carril, p: PoliticaCarril) -> Config {
+        let mut x = Config::suelo();
+        x.politica_carriles.insert(c, p);
+        x
+    }
+
+    fn pc() -> PoliticaCarril {
+        PoliticaCarril {
+            roles_diseno: None,
+            plan_aprobado: None,
+            paradas_extra: Vec::new(),
+            revisoras_extra: Vec::new(),
+            lote: None,
+            perfil: None,
+        }
+    }
+
+    /// Configuraciones validas que endurecen (las de la PoC D de F1-10).
+    fn configs() -> Vec<Config> {
+        let mut v = vec![Config::suelo()];
+        for c in Carril::TODOS {
+            v.push(endurecida(
+                c,
+                PoliticaCarril {
+                    plan_aprobado: Some(true),
+                    lote: Some(false),
+                    roles_diseno: Some(5),
+                    ..pc()
+                },
+            ));
+            v.push(endurecida(
+                c,
+                PoliticaCarril {
+                    paradas_extra: vec!["start".into(), "review".into()],
+                    perfil: Some(Perfil::CompletaYPesada),
+                    ..pc()
+                },
+            ));
+        }
+        v
+    }
+
+    /// Criterio 2 de TASK-039 (tabla de la PoC C contra el codigo real): en
+    /// todo carril declarado y efectivo, tipo, base, rama, modo,
+    /// configuracion valida, ronda y fase, ningun `continuar` sobre
+    /// `approve`, `merge-pr` ni `tag`; en automatico sin subida ni tope, las
+    /// paradas son exactamente las de la politica.
+    #[test]
+    fn accion_nunca_continua_en_las_paradas_fijas() {
+        let modos = [
+            ModoFlujo::Manual,
+            ModoFlujo::Semiautomatico,
+            ModoFlujo::Automatico,
+        ];
+        let bases = [
+            ("develop", "feature/task-001-x"),
+            ("main", "develop"),
+            ("main", "hotfix/task-001-x"),
+            ("main", "feature/task-001-x"),
+            ("release", "develop"),
+        ];
+        let (mut combinaciones, mut sin_fila, mut fijas) = (0u32, 0u32, 0u32);
+        for cfg in configs() {
+            for declarado in Carril::TODOS {
+                for efectivo in Carril::TODOS.into_iter().filter(|e| *e >= declarado) {
+                    for tipo in ["feature", "fix", "release", "hotfix"] {
+                        for base in bases {
+                            let Ok(p) = politica(efectivo, tipo, base, &cfg) else {
+                                sin_fila += 1;
+                                continue;
+                            };
+                            for modo in modos {
+                                for ronda in [0, 2, 3] {
+                                    let s = Situacion {
+                                        declarado,
+                                        efectivo,
+                                        ronda,
+                                        tope: 2,
+                                    };
+                                    for fase in Fase::TODAS {
+                                        combinaciones += 1;
+                                        let (a, motivo) = accion(fase, &s, &p, modo);
+                                        let fija = matches!(
+                                            fase,
+                                            Fase::Approve | Fase::MergePr | Fase::Tag
+                                        );
+                                        if fija {
+                                            fijas += 1;
+                                            assert_eq!(
+                                                (a, motivo),
+                                                (Accion::Detener, fase.nombre()),
+                                                "{fase:?} {s:?} {p:?} {modo:?}"
+                                            );
+                                        }
+                                        let limpia = modo == ModoFlujo::Automatico
+                                            && !fija
+                                            && efectivo == declarado
+                                            && (fase != Fase::Review || ronda <= 2);
+                                        if limpia {
+                                            assert_eq!(
+                                                a == Accion::Continuar,
+                                                !p.paradas.contains(&fase),
+                                                "{fase:?} {s:?} {p:?}"
+                                            );
+                                        }
+                                        assert_eq!(a == Accion::Continuar, motivo.is_empty());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(combinaciones > 10_000, "{combinaciones}");
+        assert!(fijas > 5_000 && sin_fila > 0, "{fijas} {sin_fila}");
+    }
+
+    /// Las paradas fijas no salen de la politica: con una politica sin
+    /// paradas (como si `paradas_extra` vaciara la lista), `merge-pr`,
+    /// `approve` y `tag` siguen parando.
+    #[test]
+    fn las_fijas_no_dependen_de_la_politica() {
+        let mut p = Politica::suelo(Carril::Fix);
+        p.paradas.clear();
+        let s = Situacion {
+            declarado: Carril::Fix,
+            efectivo: Carril::Fix,
+            ronda: 0,
+            tope: 2,
+        };
+        for f in [Fase::Approve, Fase::MergePr, Fase::Tag] {
+            assert_eq!(
+                accion(f, &s, &p, ModoFlujo::Automatico),
+                (Accion::Detener, f.nombre())
+            );
+        }
+        assert_eq!(
+            accion(Fase::Start, &s, &p, ModoFlujo::Automatico),
+            (Accion::Continuar, "")
+        );
+    }
+
+    /// Filas de la tabla de F1-10 (PoC B) y la union de las de `main`.
+    #[test]
+    fn politica_por_carril_tipo_y_base() {
+        let suelo = Config::suelo();
+        let fila = |c, tipo, base| politica(c, tipo, base, &suelo);
+        let dev = ("develop", "feature/x");
+        let fix = fila(Carril::Fix, "fix", dev);
+        assert_eq!(
+            fix.as_ref().map(|p| (
+                p.plan,
+                p.aprobaciones,
+                p.paradas.clone(),
+                p.lote,
+                p.roles_min
+            )),
+            Ok((false, 1, vec![Fase::MergePr], true, 1))
+        );
+        let alto = fila(Carril::RiesgoAlto, "feature", dev);
+        assert_eq!(
+            alto.map(|p| (p.plan, p.aprobaciones, p.paradas, p.lote, p.roles_min)),
+            Ok((true, 2, vec![Fase::Approve, Fase::MergePr], false, 4))
+        );
+        // El tipo no baja la puerta: un hotfix contra develop es su carril.
+        assert_eq!(fila(Carril::Fix, "hotfix", dev), fix);
+        let release = fila(Carril::Errata, "release", ("main", "develop"));
+        assert_eq!(
+            release.map(|p| (p.perfil, p.paradas, p.lote)),
+            Ok((
+                Perfil::CompletaYPesada,
+                vec![Fase::MergePr, Fase::Tag],
+                false
+            ))
+        );
+        // M3: un hotfix declarado funcionalidad lleva plan y `approve`.
+        let m3 = fila(Carril::Funcionalidad, "hotfix", ("main", "hotfix/x"));
+        assert_eq!(
+            m3.map(|p| (p.plan, p.aprobaciones, p.paradas)),
+            Ok((true, 2, vec![Fase::Approve, Fase::MergePr, Fase::Tag]))
+        );
+        // M1: release desde otra rama o feature contra main, sin fila.
+        assert_eq!(
+            fila(Carril::Fix, "release", ("main", "feature/x")),
+            Err("sin-fila")
+        );
+        assert_eq!(
+            fila(Carril::Fix, "feature", ("main", "develop")),
+            Err("sin-fila")
+        );
+        // X1: la configuracion del carril tambien vale contra main.
+        let x1 = endurecida(
+            Carril::Fix,
+            PoliticaCarril {
+                plan_aprobado: Some(true),
+                ..pc()
+            },
+        );
+        assert_eq!(
+            politica(Carril::Fix, "hotfix", ("main", "hotfix/x"), &x1).map(|p| p.plan),
+            Ok(true)
+        );
+    }
+
+    /// Carril minimo por ficheros (PoC A de F1-10, casos sinteticos) y
+    /// efectivo.
+    #[test]
+    fn minimo_por_ficheros() {
+        let suelo = Config::suelo();
+        let m = |r: &[&str]| minimo(r, &suelo).map(|(c, _)| c);
+        assert_eq!(m(&[".github/x", "docs/a"]), Ok(Carril::RiesgoAlto));
+        assert_eq!(m(&["docs/a", ".taskcode"]), Ok(Carril::RiesgoAlto));
+        assert_eq!(m(&["src/a", "docs/a"]), Ok(Carril::Fix));
+        assert_eq!(m(&["docs/CODEOWNERS"]), Ok(Carril::RiesgoAlto));
+        assert_eq!(m(&[".GitHub/x"]), Ok(Carril::RiesgoAlto));
+        assert_eq!(m(&["Docs/a"]), Ok(Carril::Fix));
+        assert_eq!(m(&["docs/a", "docs/b/c"]), Ok(Carril::Errata));
+        assert_eq!(m(&["./.github/x"]), Ok(Carril::RiesgoAlto));
+        assert_eq!(m(&[".githubx/a"]), Ok(Carril::Fix));
+        assert_eq!(m(&["docs"]), Ok(Carril::Fix));
+        assert_eq!(m(&[]), Err("sin-ficheros"));
+        assert_eq!(m(&["a/../.github/x"]), Err("ruta-invalida"));
+        assert_eq!(
+            minimo(&["src/a", ".github/w.yml"], &suelo),
+            Ok((Carril::RiesgoAlto, ".github/w.yml".to_owned()))
+        );
+        let mut cfg = Config::suelo();
+        cfg.rutas_carril
+            .insert(Carril::RiesgoAlto, vec!["src/auth/**".to_owned()]);
+        assert_eq!(
+            minimo(&["src/auth/a.rs"], &cfg).map(|(c, _)| c),
+            Ok(Carril::RiesgoAlto)
+        );
+        let mut cfg = Config::suelo();
+        cfg.rutas_carril
+            .insert(Carril::Fix, vec!["docs/api/**".to_owned()]);
+        assert_eq!(
+            minimo(&["docs/api/x.md"], &cfg).map(|(c, _)| c),
+            Ok(Carril::Fix)
+        );
+        assert_eq!(
+            efectivo(Carril::Fix, Carril::RiesgoAlto),
+            Carril::RiesgoAlto
+        );
+        assert_eq!(
+            efectivo(Carril::Funcionalidad, Carril::Fix),
+            Carril::Funcionalidad
+        );
+    }
+
+    /// Subida de carril, tope de rondas, `paradas_extra` y modo.
+    #[test]
+    fn subida_tope_extra_y_modo() {
+        let suelo = Config::suelo();
+        let fix = politica(Carril::Fix, "fix", ("develop", "x"), &suelo)
+            .unwrap_or_else(|_| Politica::suelo(Carril::Fix));
+        let s = |declarado, efectivo, ronda| Situacion {
+            declarado,
+            efectivo,
+            ronda,
+            tope: 2,
+        };
+        let auto = ModoFlujo::Automatico;
+        let alto = Politica::suelo(Carril::RiesgoAlto);
+        assert_eq!(
+            accion(
+                Fase::Review,
+                &s(Carril::Fix, Carril::RiesgoAlto, 1),
+                &alto,
+                auto
+            ),
+            (Accion::Detener, "vuelve-a-plan")
+        );
+        let errata = Politica::suelo(Carril::Fix);
+        assert_eq!(
+            accion(
+                Fase::Review,
+                &s(Carril::Errata, Carril::Fix, 1),
+                &errata,
+                auto
+            ),
+            (Accion::Detener, "vuelve-a-plan")
+        );
+        assert_eq!(
+            accion(Fase::Review, &s(Carril::Fix, Carril::Fix, 2), &fix, auto),
+            (Accion::Continuar, "")
+        );
+        assert_eq!(
+            accion(Fase::Review, &s(Carril::Fix, Carril::Fix, 3), &fix, auto),
+            (Accion::Preguntar, "tope-de-rondas")
+        );
+        assert_eq!(
+            accion(Fase::Start, &s(Carril::Fix, Carril::Fix, 3), &fix, auto),
+            (Accion::Continuar, "")
+        );
+        let extra = endurecida(
+            Carril::Fix,
+            PoliticaCarril {
+                paradas_extra: vec!["start".into()],
+                ..pc()
+            },
+        );
+        let p = politica(Carril::Fix, "fix", ("develop", "x"), &extra);
+        assert_eq!(
+            p.map(|p| accion(Fase::Start, &s(Carril::Fix, Carril::Fix, 0), &p, auto)),
+            Ok((Accion::Detener, "parada-extra"))
+        );
+        assert_eq!(
+            accion(
+                Fase::Plan,
+                &s(Carril::Fix, Carril::Fix, 0),
+                &fix,
+                ModoFlujo::Manual
+            ),
+            (Accion::Detener, "modo-manual")
+        );
+        assert_eq!(
+            accion(
+                Fase::Plan,
+                &s(Carril::Fix, Carril::Fix, 0),
+                &fix,
+                ModoFlujo::Semiautomatico
+            ),
+            (Accion::Preguntar, "modo-semiautomatico")
+        );
+        for f in Fase::TODAS {
+            assert_eq!(Fase::desde(f.nombre()), Some(f));
         }
     }
 }

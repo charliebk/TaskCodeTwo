@@ -302,6 +302,13 @@ impl ModoFlujo {
             Self::Automatico => "automatico",
         }
     }
+
+    /// El modo por su nombre (el de la columna `modo`).
+    pub fn desde(nombre: &str) -> Option<Self> {
+        [Self::Manual, Self::Semiautomatico, Self::Automatico]
+            .into_iter()
+            .find(|m| m.nombre() == nombre)
+    }
 }
 
 /// `lote` (F1-16): sin cifras por defecto.

@@ -28,8 +28,8 @@ use crate::estado::{
 use crate::fecha::instante;
 use crate::i18n::catalogo::revision as txt;
 use crate::identidad::Quien;
+use crate::plan::operacion::modo_de_fila;
 use crate::tarea::{Asignado, EN_CURSO, EN_REVISION};
-use crate::toma::operacion::MODO;
 
 use super::NOMBRE;
 
@@ -150,13 +150,14 @@ impl Operacion for Revisar {
             t.roles.revision = rv;
         }
         EN_REVISION.clone_into(&mut t.estado);
+        let modo = modo_de_fila(&cuerpo);
         Ok(vec![cambio_de_fase(
             &self.id,
             &mut t,
             &mut cuerpo,
             &instante(self.ahora),
             NOMBRE,
-            MODO,
+            &modo,
             self.decidido_por,
         )])
     }
