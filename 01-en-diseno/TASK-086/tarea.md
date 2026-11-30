@@ -6,10 +6,10 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-086-f4-7-taskctl-lote-secuencia-de-tareas-si
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-11-30
 dependencias: [TASK-039, TASK-074, TASK-085]
 ---
 ## Objetivo
@@ -33,3 +33,9 @@ Contexto (Carlos, 2026-11-14, RR-18, imprescindible): hoy se hace por instrucci�
 ## Criterios de aceptacion
 - [ ] Un lote de 5 tareas termina sin intervención y deja un único PR para la persona
 - [ ] Cumple lo que pide la tarea F4-7 del plan y los requisitos que cita
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-11-30T17:53:19Z | plan | automatico | persona | 0.20.0 |
