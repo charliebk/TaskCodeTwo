@@ -7,7 +7,7 @@ etiquetas: [roadmap, grafo]
 complejidad: media
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -19,7 +19,7 @@ tokens_diseno: 712342
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-17
-actualizado: 2026-11-29
+actualizado: 2026-11-30
 dependencias: []
 ---
 ## Objetivo
@@ -35,6 +35,7 @@ TASK-031 (F3-4) deja fuera el grafo completo de RF-04. Esta tarea anade tc2 road
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-11-29T18:18:39Z | plan | automatico | persona | 0.20.0 |
+| 2026-11-30T01:22:36Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
