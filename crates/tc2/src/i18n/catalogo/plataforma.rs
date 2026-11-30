@@ -96,6 +96,14 @@ crate::i18n::textos! {
         es: "rama destino o sha del MR",
         en: "target branch or MR sha",
     }
+    SHA_DE_PR_ABIERTO {
+        es: "sha del head de un PR abierto",
+        en: "head sha of an open pull request",
+    }
+    SHA_DE_MR_ABIERTO {
+        es: "sha de un MR abierto",
+        en: "sha of an open MR",
+    }
 
     // --- Transporte comun (conexion.rs) ---
     FALTA_IDENTIDAD {

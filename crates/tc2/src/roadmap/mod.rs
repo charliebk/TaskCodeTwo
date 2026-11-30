@@ -622,7 +622,7 @@ pub(crate) mod tests {
 
     use crate::tarea::{Asignado, Cuerpo, Tarea};
 
-    fn v2(
+    pub(crate) fn v2(
         id: &str,
         titulo: &str,
         sprint: u32,

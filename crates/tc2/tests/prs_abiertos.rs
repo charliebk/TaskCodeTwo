@@ -9,6 +9,7 @@ mod comun;
 use comun::adaptadores;
 use comun::http_mock::{Mock, Simulada, serie};
 use tc2::contrato::Resultado;
+use tc2::i18n::Idioma;
 use tc2::plataforma::conexion::MAX_PAGINAS;
 use tc2::plataforma::{Personas, Plataforma, PrAbierto, Rol};
 
@@ -236,11 +237,25 @@ fn sha_invalido_falla_y_rama_rara_se_salta() {
             ),
         );
         let p = hacer(&m.base());
-        let r = p.prs_abiertos(Rol::Agente);
+        let r = p.prs_abiertos(Rol::Agente).err();
         assert_eq!(
-            r.err().map(|i| i.linea()).as_deref(),
+            r.as_ref().map(|i| i.linea()).as_deref(),
             Some("prs-abiertos error motivo=respuesta-invalida"),
             "{plataforma}"
         );
+        // TASK-124 (C2): el diagnostico nombra lo de `prs-abiertos`, no la
+        // rama base o destino de `estado-puertas`.
+        let (es, en) = if plataforma == "github" {
+            (
+                "(sha del head de un PR abierto)",
+                "(head sha of an open pull request)",
+            )
+        } else {
+            ("(sha de un MR abierto)", "(sha of an open MR)")
+        };
+        let d = r.as_ref().and_then(|i| i.diagnostico_en(Idioma::Es));
+        assert!(d.as_deref().is_some_and(|d| d.ends_with(es)), "{d:?}");
+        let d = r.as_ref().and_then(|i| i.diagnostico_en(Idioma::En));
+        assert!(d.as_deref().is_some_and(|d| d.ends_with(en)), "{d:?}");
     }
 }

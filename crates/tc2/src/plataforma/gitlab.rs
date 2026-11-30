@@ -584,7 +584,7 @@ impl Plataforma for GitLab {
                 .collect())
         };
         operaciones::prs_abiertos(rol, leer, || {
-            self.con.invalida_por(PRS_ABIERTOS, &t::RAMA_DESTINO_O_SHA)
+            self.con.invalida_por(PRS_ABIERTOS, &t::SHA_DE_MR_ABIERTO)
         })
     }
 
