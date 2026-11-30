@@ -46,19 +46,18 @@ TASK-136  F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia d
 TASK-170  F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 5
+## En diseno (01-en-diseno) — 4
 
 ```text
 ID        Titulo                                                                            Asignado
 --------  --------------------------------------------------------------------------------  --------------------
 TASK-039  F4-4 Orquestador del modo automatico                                              charlie.bk@gmail.com
-TASK-122  tc2 roadmap --grafo: grafo completo de tareas (RF-04)                             charlie.bk@gmail.com
 TASK-123  Seguimiento de F3-4: menores aceptados de tc2 roadmap                             charlie.bk@gmail.com
 TASK-124  Seguimiento de F3-5: menores aceptados de tc2 board y status                      charlie.bk@gmail.com
 TASK-126  Seguimiento de F3-13: historia=sin-log en new e import y generador de la paridad  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 116
+## Terminadas (04-terminadas) — 117
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -138,6 +137,7 @@ TASK-118   Aplicar las puertas (rulesets) desde tc2 init                        
 TASK-119   Seguimiento de F3-1: menores aceptados de tc2 init                                                                         charlie.bk@gmail.com
 TASK-120   Seguimiento de F3-2: menores aceptados de tc2 import                                                                       charlie.bk@gmail.com
 TASK-121   Seguimiento de F3-3: menores aceptados de tc2 next                                                                         charlie.bk@gmail.com
+TASK-122   tc2 roadmap --grafo: grafo completo de tareas (RF-04)                                                                      charlie.bk@gmail.com
 TASK-125   Seguimiento de F3-10: quitar la copia vieja de la regla de actividad                                                       charlie.bk@gmail.com
 TASK-127   Escrituras de estado con muchos ficheros fallan en Windows (git hash-object)                                               charlie.bk@gmail.com
 TASK-128   Seguimiento de F3-11 y F3-12: aviso de solape contra uno mismo, textos al catalogo y test intermitente de progreso         charlie.bk@gmail.com
