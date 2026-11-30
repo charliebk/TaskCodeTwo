@@ -449,16 +449,10 @@ fn lista(linea: &str, clave: &str) -> Vec<String> {
         .collect()
 }
 
-/// C4 (repo de prueba) y C5: «Listas para empezar» y «En marcha» del
-/// ROADMAP son `listas=` y `en-marcha=` de `tc2 next`; `--escribir` dos
-/// veces seguidas da `sin-cambios` la segunda, y entonces lo publicado es lo
-/// que imprime `roadmap`.
-#[test]
-fn roadmap_y_next_coinciden_y_escribir_es_idempotente() {
-    let f = Fixture::nueva("roadmap-next");
+/// Clon con remoto y, publicado y traido, el juego de `next` (terminada,
+/// ilegible, descartada, H2 antes que H1) con TASK-009 en revision.
+fn con_juego_de_next(f: &Fixture) -> (PathBuf, PathBuf) {
     let (bare, clon) = f.remoto_y_clon();
-    // El juego de `next` (ilegible, descartada, H2 antes que H1) y TASK-009
-    // en revision.
     let mut juego = juego_de_next();
     juego.push((
         "TASK-009/tarea.md".to_owned(),
@@ -466,6 +460,17 @@ fn roadmap_y_next_coinciden_y_escribir_es_idempotente() {
     ));
     f.publicar_estado(&bare, &juego);
     f.crudo(&clon, &["fetch", "-q", "origin"]);
+    (bare, clon)
+}
+
+/// C4 (repo de prueba) y C5: «Listas para empezar» y «En marcha» del
+/// ROADMAP son `listas=` y `en-marcha=` de `tc2 next`; `--escribir` dos
+/// veces seguidas da `sin-cambios` la segunda, y entonces lo publicado es lo
+/// que imprime `roadmap`.
+#[test]
+fn roadmap_y_next_coinciden_y_escribir_es_idempotente() {
+    let f = Fixture::nueva("roadmap-next");
+    let (bare, clon) = con_juego_de_next(&f);
     let next = con_codigo(&f, &clon, &["next"], 0);
     let impreso = con_codigo(&f, &clon, &["roadmap"], 0);
     assert_eq!(
@@ -502,13 +507,100 @@ fn roadmap_y_next_coinciden_y_escribir_es_idempotente() {
     assert_eq!(v["claves"]["commit"].as_str().map(str::len), Some(12));
 }
 
-/// Uso: argumentos de mas o desconocidos, con el diagnostico en es y en.
+/// Nodos de un bloque Mermaid de `--grafo`: `(TASK-NNN, clase)` en orden.
+fn nodos_del_grafo(grafo: &str) -> Vec<(String, String)> {
+    grafo
+        .lines()
+        .filter_map(|l| {
+            let (_, resto) = l.split_once("[\"")?;
+            let (etiqueta, clase) = resto.split_once("\"]:::")?;
+            let id = etiqueta.split(' ').next()?;
+            Some((id.to_owned(), clase.to_owned()))
+        })
+        .collect()
+}
+
+/// TASK-122 (C1): `roadmap --grafo` imprime en Mermaid todas las tareas
+/// (abiertas, terminada, descartada e ilegible) y sus dependencias, sin
+/// escribir nada: ni refs (la rama de estado ya estaba traida), ni el
+/// worktree principal, ni `tareas/`. Con `--json`, `ok` con el mismo texto.
+#[test]
+fn roadmap_grafo_imprime_todas_sin_escribir() {
+    let f = Fixture::nueva("roadmap-grafo");
+    let (bare, clon) = con_juego_de_next(&f);
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    let antes = (refs(&f, &bare, &clon), principal(&f, &clon));
+    let (c, grafo, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--grafo"]);
+    assert_eq!(c, Some(0), "{grafo} {err}");
+    assert!(grafo.starts_with("```mermaid\nflowchart TD\n"), "{grafo}");
+    assert!(grafo.ends_with("```\n"), "{grafo}");
+    assert!(!err.contains("aviso"), "{err}");
+    let mut ids: Vec<String> = nodos_del_grafo(&grafo).into_iter().map(|n| n.0).collect();
+    ids.sort();
+    let todas: Vec<String> = (1..=10).map(|n| format!("TASK-{n:03}")).collect();
+    assert_eq!(ids, todas, "{grafo}");
+    for linea in [
+        ":::terminada\n",
+        "  T007[\"TASK-007 · ",
+        "  T005[\"TASK-005 · (ilegible)\"]:::borde\n",
+        "  T001 --> T002\n",
+        "  T007 --> T008\n",
+        "  T005 --> T010\n",
+    ] {
+        assert!(grafo.contains(linea), "falta {linea:?} en {grafo}");
+    }
+    assert_eq!(
+        nodos_del_grafo(&grafo)
+            .into_iter()
+            .filter(|n| n.0 == "TASK-001" || n.0 == "TASK-007")
+            .map(|n| n.1)
+            .collect::<Vec<_>>(),
+        ["terminada", "descartada"]
+    );
+    let despues = (refs(&f, &bare, &clon), principal(&f, &clon));
+    assert_eq!(antes, despues, "--grafo escribio");
+    assert_eq!(
+        f.crudo(&clon.join("tareas"), &["status", "--porcelain"]),
+        ""
+    );
+    let j = con_codigo(&f, &clon, &["roadmap", "--grafo", "--json"], 0);
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap();
+    assert_eq!(v["resultado"], "ok");
+    assert_eq!(v["claves"]["texto"], grafo.as_str());
+    assert_eq!(v["claves"]["aristas"], "4");
+}
+
+/// TASK-122 (C2): las listas para empezar salen en el grafo en el orden de
+/// `listas=` de `tc2 next` y las en marcha en el de `en-marcha=`, sobre el
+/// mismo estado.
+#[test]
+fn roadmap_grafo_sigue_el_orden_de_next() {
+    let f = Fixture::nueva("roadmap-grafo-orden");
+    let (_bare, clon) = con_juego_de_next(&f);
+    let next = con_codigo(&f, &clon, &["next"], 0);
+    let grafo = con_codigo(&f, &clon, &["roadmap", "--grafo"], 0);
+    let de_clase = |clase: &str| -> Vec<String> {
+        nodos_del_grafo(&grafo)
+            .into_iter()
+            .filter(|n| n.1 == clase)
+            .map(|n| n.0)
+            .collect()
+    };
+    assert_eq!(de_clase("lista"), lista(&next, "listas"), "{grafo}");
+    assert_eq!(de_clase("marcha"), lista(&next, "en-marcha"), "{grafo}");
+    assert_eq!(de_clase("lista"), ["TASK-006", "TASK-002"]);
+}
+
+/// Uso: argumentos de mas o desconocidos, con el diagnostico en es y en;
+/// `--grafo` con otra accion tampoco (TASK-122).
 #[test]
 fn roadmap_uso() {
     let f = Fixture::nueva("roadmap-uso");
     for args in [
         vec!["roadmap", "x"],
         vec!["roadmap", "--comparar", "--escribir"],
+        vec!["roadmap", "--grafo", "--escribir"],
+        vec!["roadmap", "--comparar", "--grafo"],
     ] {
         let (c, out, err) = comun::correr(&f.raiz, f.entorno(), &args);
         assert_eq!(
@@ -516,14 +608,15 @@ fn roadmap_uso() {
             (
                 Some(2),
                 "roadmap uso motivo=argumentos\n",
-                "uso: roadmap [--comparar | --escribir] [--json]\n"
-            )
+                "uso: roadmap [--comparar | --escribir | --grafo] [--json]\n"
+            ),
+            "{args:?}"
         );
     }
     let s = tc2::ejecutar_en(tc2::i18n::Idioma::En, ["roadmap", "x"]);
     assert_eq!(
         s.stderr,
-        "usage: roadmap [--comparar | --escribir] [--json]\n"
+        "usage: roadmap [--comparar | --escribir | --grafo] [--json]\n"
     );
     let (c, out, _) = comun::correr(&f.raiz, f.entorno(), &["roadmap"]);
     assert_eq!(c, Some(3), "{out}");

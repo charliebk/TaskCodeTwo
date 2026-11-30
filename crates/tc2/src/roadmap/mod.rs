@@ -7,13 +7,16 @@
 //!   operacion; `next` y `--comparar` lo avisan). Es el generador que recibe
 //!   cada transaccion de estado ([`crate::estado::Contexto::nuevo`]): se
 //!   regenera, nunca se mergea (ADR F1-2, D2.4).
-//! - La orden `roadmap [--comparar | --escribir] [--json]` (D2): sin
+//! - La orden `roadmap [--comparar | --escribir | --grafo] [--json]` (D2): sin
 //!   opciones imprime el ROADMAP que toca sobre el estado recien traido
 //!   (F3-5b: trae la rama de estado y solo escribe
 //!   `origin/taskcodetwo/tareas` y la marca de sincronizacion); `--comparar`
 //!   dice si lo publicado esta al dia (`ok`) o no (`rechazada
 //!   motivo=desfasado|roadmap-roto`), sin escribir; `--escribir` lo publica
-//!   como una transaccion mas ([`Regenerar`]). La hora de la ultima
+//!   como una transaccion mas ([`Regenerar`]); `--grafo` (TASK-122, RF-04)
+//!   imprime el grafo completo en Mermaid con la misma lectura que sin
+//!   opciones, sin commitearlo (ADR F1-1) y sin el corte de lo que pinta
+//!   GitHub, que solo se avisa. La hora de la ultima
 //!   sincronizacion va en `remoto=` y `sincronizado=` y, en el texto, a
 //!   stderr: el stdout sigue siendo el ROADMAP byte a byte.
 //! - La zona manual se edita en `tareas/ROADMAP.md` y se publica con
@@ -65,6 +68,8 @@ pub fn personas_y_aviso(g: &Git, dir: &Path) -> (Personas, bool) {
 const FUERA_DE_ZONA: &str = "fuera-de-zona";
 /// Aviso: la lista de personas existe y no se pudo leer.
 const PERSONAS_ILEGIBLES: &str = "personas-ilegibles";
+/// Aviso: el grafo de `--grafo` pasa de lo que GitHub y GitLab pintan.
+const GRAFO_GRANDE: &str = "grafo-grande";
 
 /// `avisos=` con los avisos que haya (ninguno: sin la clave).
 fn con_avisos(i: Informe, avisos: &[&str]) -> Informe {
@@ -85,6 +90,9 @@ fn texto_de_avisos(i: &Informe, idioma: Idioma) -> String {
         let m = match a.as_str() {
             FUERA_DE_ZONA => Mensaje::nuevo(&txt::AVISO_FUERA_DE_ZONA).con("donde", donde()),
             PERSONAS_ILEGIBLES => Mensaje::nuevo(&txt::AVISO_PERSONAS_ILEGIBLES),
+            GRAFO_GRANDE => Mensaje::nuevo(&txt::AVISO_GRAFO_GRANDE)
+                .con("nodos", i.valor("nodos").unwrap_or_default())
+                .con("aristas", i.valor("aristas").unwrap_or_default()),
             _ => continue,
         };
         s.push_str(&m.texto(idioma));
@@ -251,15 +259,19 @@ pub enum Modo {
     Comparar,
     /// Publicarlo.
     Escribir,
+    /// Imprimir el grafo completo (solo lee, TASK-122).
+    Grafo,
 }
 
-/// `roadmap [--comparar | --escribir]` (sin `--json`, que quita `lib.rs`)
+/// `roadmap [--comparar | --escribir | --grafo]` (sin `--json`, que quita
+/// `lib.rs`)
 /// en la carpeta actual; `catalogo` re-ejecuta las pendientes.
 pub fn orden(args: &[String], json: bool, idioma: Idioma, catalogo: Catalogo<'_>) -> Salida {
     let modo = match args {
         [] => Modo::Imprimir,
         [a] if a == "--comparar" => Modo::Comparar,
         [a] if a == "--escribir" => Modo::Escribir,
+        [a] if a == "--grafo" => Modo::Grafo,
         _ => {
             return Informe::nuevo(NOMBRE, Resultado::Uso)
                 .con("motivo", "argumentos")
@@ -277,11 +289,13 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, catalogo: Catalogo<'_>
     };
     let g = Git::nuevo();
     let ahora = crate::fecha::ahora();
-    // La frescura de las dos que leen (F3-5b): en el texto de `roadmap`, la
-    // hora va a stderr (el stdout es el ROADMAP byte a byte, C9).
+    // La frescura de las que leen (F3-5b): en el texto de `roadmap` y de
+    // `--grafo`, la hora va a stderr (el stdout es el ROADMAP o el grafo
+    // byte a byte, C9).
     let mut frescura = None;
+    let leer = if modo == Modo::Grafo { grafo } else { imprimir };
     let i = match modo {
-        Modo::Imprimir => match imprimir(&g, &dir, ahora) {
+        Modo::Imprimir | Modo::Grafo => match leer(&g, &dir, ahora) {
             Ok((texto, i, f)) if !json => {
                 let mut stderr = texto_de_avisos(&i, idioma);
                 if let Some(m) = f.linea(ahora) {
@@ -363,6 +377,33 @@ fn imprimir(g: &Git, dir: &Path, ahora: u64) -> Result<(String, Informe, Frescur
         }
         None => Err(zona_rota(&s, &commit)),
     }
+}
+
+/// `--grafo`: el grafo completo sobre el estado recien traido, con la misma
+/// lectura que [`imprimir`] y sin escribir nada mas; el informe `ok` lleva
+/// `commit=`, `nodos=`, `aristas=` y, si pasa de lo que pinta GitHub,
+/// `avisos=grafo-grande`. No necesita la zona manual: rota, sale igual.
+fn grafo(g: &Git, dir: &Path, ahora: u64) -> Result<(String, Informe, Frescura), Informe> {
+    let (s, commit, frescura) = situacion_en(g, dir, ahora)?;
+    let grafo = generar::grafo(&s);
+    let i = informe_del_grafo(&grafo, commit);
+    Ok((grafo.texto, frescura.anotar(i), frescura))
+}
+
+/// El informe `ok` de `--grafo` (sin la frescura).
+fn informe_del_grafo(grafo: &generar::Grafo, commit: String) -> Informe {
+    let avisos = if mermaid::demasiado_grande(grafo.aristas, &grafo.texto) {
+        vec![GRAFO_GRANDE]
+    } else {
+        Vec::new()
+    };
+    con_avisos(
+        Informe::nuevo(NOMBRE, Resultado::Ok)
+            .con("commit", commit)
+            .con("nodos", grafo.nodos.to_string())
+            .con("aristas", grafo.aristas.to_string()),
+        &avisos,
+    )
 }
 
 fn zona_rota(s: &Situacion, commit: &str) -> Informe {
@@ -806,6 +847,59 @@ pub(crate) mod tests {
         // Reanudada: como sin pausa.
         let e = con_filas(&["pausa", "reanudar"]);
         assert_eq!(de_estado(&e, &personas()).ok(), Some(referencia));
+    }
+
+    /// TASK-122 (C1): por encima de lo que pinta GitHub, `--grafo` saca el
+    /// grafo entero (no la nota de [`mermaid::bloque`]) y lo avisa por
+    /// stderr; por debajo, sin aviso.
+    #[test]
+    fn grafo_grande_sale_entero_y_se_avisa() {
+        let mut m = BTreeMap::new();
+        for n in 0..=mermaid::MAX_ARISTAS {
+            let id = format!("TASK-{n:03}");
+            let deps = if n == 0 {
+                Vec::new()
+            } else {
+                vec![format!("TASK-{:03}", n - 1)]
+            };
+            let deps: Vec<&str> = deps.iter().map(String::as_str).collect();
+            m.insert(
+                format!("{id}/tarea.md"),
+                v2(&id, "t", 1, "planificada", &deps, None),
+            );
+        }
+        let s = situacion::calcular(&EnMemoria(m)).unwrap_or_default();
+        let grafo = generar::grafo(&s);
+        assert_eq!(
+            (grafo.nodos, grafo.aristas),
+            (mermaid::MAX_ARISTAS + 1, mermaid::MAX_ARISTAS)
+        );
+        assert!(
+            grafo.texto.starts_with(
+                "```mermaid
+"
+            ),
+            "{}",
+            grafo.texto
+        );
+        assert!(grafo.texto.contains(
+            "  T499 --> T500
+"
+        ));
+        let i = informe_del_grafo(&grafo, "c".to_owned());
+        assert_eq!(
+            texto_de_avisos(&i, Idioma::Es),
+            "aviso: el grafo (501 nodos, 500 aristas) pasa de lo que GitHub y GitLab dibujan; sale entero, pero pegado en un .md no se vera
+"
+        );
+        let pequeno =
+            generar::grafo(&situacion::calcular(&estado_de_referencia()).unwrap_or_default());
+        let i = informe_del_grafo(&pequeno, "c".to_owned());
+        assert_eq!(texto_de_avisos(&i, Idioma::Es), "");
+        assert_eq!(
+            i.valor("aristas"),
+            Some(pequeno.aristas.to_string().as_str())
+        );
     }
 
     /// D3: con la zona rota se devuelve el anterior tal cual.
