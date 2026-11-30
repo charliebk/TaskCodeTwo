@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [estimacion]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-126-seguimiento-de-f3-13-historia-sin-log-en
 asignado_a: charlie.bk@gmail.com
@@ -36,6 +36,7 @@ Cerrar lo que quedo fuera de los ficheros citados en la revision de TASK-083.
 |---|---|---|---|---|
 | 2026-11-29T18:18:48Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-30T05:51:34Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-30T05:51:36Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
