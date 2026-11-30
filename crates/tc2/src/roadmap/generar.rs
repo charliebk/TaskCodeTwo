@@ -64,8 +64,7 @@ impl<'a> Datos<'a> {
             .fichas
             .values()
             .copied()
-            .filter(|f| matches!(f.nodo.estado(), Some(e) if e != TERMINADA))
-            .filter(|f| filtro(f))
+            .filter(|f| abierta(f) && filtro(f))
             .collect();
         v.sort_by_key(|f| {
             (
@@ -141,6 +140,11 @@ impl<'a> Datos<'a> {
             q => q.texto(),
         }
     }
+}
+
+/// Viva y no terminada.
+fn abierta(f: &Ficha) -> bool {
+    matches!(f.nodo.estado(), Some(e) if e != TERMINADA)
 }
 
 /// Dependencias sin repetir, en su orden.
@@ -332,17 +336,9 @@ fn grafo_del_hito(d: &Datos<'_>, abiertas: &[&Ficha]) -> String {
                     Some(g) => mermaid::Nodo {
                         id: dep.to_owned(),
                         titulo: String::new(),
-                        clase: match &g.nodo.fase {
-                            Fase::Descartada => "descartada",
-                            Fase::Viva(e) if e == TERMINADA => "terminada",
-                            _ => "borde",
-                        },
+                        clase: clase(g),
                     },
-                    None if d.ilegibles.contains(dep) => mermaid::Nodo {
-                        id: dep.to_owned(),
-                        titulo: "(ilegible)".to_owned(),
-                        clase: "borde",
-                    },
+                    None if d.ilegibles.contains(dep) => ilegible(dep),
                     // Inexistente: ya se avisa arriba; no se dibuja.
                     None => continue,
                 };
@@ -353,6 +349,73 @@ fn grafo_del_hito(d: &Datos<'_>, abiertas: &[&Ficha]) -> String {
     }
     nodos.extend(borde.into_values());
     mermaid::bloque(&nodos, &aristas)
+}
+
+/// Clase Mermaid de una tarea que no esta abierta (o que se dibuja fuera de
+/// su hito): descartada, terminada o, si no, de borde.
+fn clase(f: &Ficha) -> &'static str {
+    match &f.nodo.fase {
+        Fase::Descartada => "descartada",
+        Fase::Viva(e) if e == TERMINADA => "terminada",
+        _ => "borde",
+    }
+}
+
+/// Nodo de una tarea ilegible, que solo se conoce por su ID.
+fn ilegible(id: &str) -> mermaid::Nodo {
+    mermaid::Nodo {
+        id: id.to_owned(),
+        titulo: "(ilegible)".to_owned(),
+        clase: "borde",
+    }
+}
+
+/// El grafo completo de `roadmap --grafo` (RF-04, TASK-122).
+pub struct Grafo {
+    /// El bloque ```` ```mermaid ```` entero, sin el corte de
+    /// [`mermaid::bloque`].
+    pub texto: String,
+    /// Nodos dibujados.
+    pub nodos: usize,
+    /// Aristas dibujadas.
+    pub aristas: usize,
+}
+
+/// Todas las tareas de `s` y sus dependencias: primero las abiertas en el
+/// orden de trabajo de `next` (las atascadas detras, por numero), luego las
+/// terminadas y descartadas por numero y al final las ilegibles. Una
+/// dependencia inexistente no se dibuja (como en [`grafo_del_hito`]).
+pub fn grafo(s: &Situacion) -> Grafo {
+    let personas = Personas::default();
+    let d = Datos::nuevos(s, &personas);
+    let abiertas = d.abiertas(|_| true);
+    let mut cerradas: Vec<&Ficha> = d.fichas.values().copied().filter(|f| !abierta(f)).collect();
+    cerradas.sort_by_key(|f| grafo::numero_y_sufijo(&f.nodo.id));
+    let mut nodos: Vec<mermaid::Nodo> = Vec::new();
+    let mut aristas = Vec::new();
+    for f in abiertas.iter().chain(&cerradas) {
+        nodos.push(mermaid::Nodo {
+            id: f.nodo.id.clone(),
+            titulo: f.titulo.clone(),
+            clase: if abierta(f) { d.estado(f).1 } else { clase(f) },
+        });
+        for dep in deps(f) {
+            if d.fichas.contains_key(dep) || d.ilegibles.contains(dep) {
+                aristas.push((dep.to_owned(), f.nodo.id.clone()));
+            }
+        }
+    }
+    nodos.extend(
+        d.ilegibles
+            .iter()
+            .filter(|id| !d.fichas.contains_key(*id))
+            .map(|id| ilegible(id)),
+    );
+    Grafo {
+        texto: mermaid::dibujo(&nodos, &aristas),
+        nodos: nodos.len(),
+        aristas: aristas.len(),
+    }
 }
 
 /// Las terminadas o las descartadas, plegadas; con `motivo`, cada linea

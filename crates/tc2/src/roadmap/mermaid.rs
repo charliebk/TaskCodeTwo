@@ -1,7 +1,8 @@
 //! Bloque Mermaid de un hito (ADR F1-1, decision 3: un grafo por hito no
 //! cerrado). Acotado a lo que GitHub y GitLab pintan: menos de
 //! [`MAX_ARISTAS`] aristas y de [`MAX_CARACTERES`] caracteres (C6 de
-//! TASK-031); si no cabe, una nota en su lugar.
+//! TASK-031); si no cabe, una nota en su lugar. El grafo completo de
+//! `roadmap --grafo` (TASK-122) es el mismo [`dibujo`], sin ese corte.
 //!
 //! Hoja pura.
 
@@ -75,6 +76,25 @@ pub fn escapar(texto: &str) -> String {
 /// El bloque ```` ```mermaid ```` con `nodos` y `aristas` (`(de, a)`: `a`
 /// depende de `de`), o una nota si pasa de los limites.
 pub fn bloque(nodos: &[Nodo], aristas: &[(String, String)]) -> String {
+    let s = dibujo(nodos, aristas);
+    if demasiado_grande(aristas.len(), &s) {
+        return format!(
+            "_Grafo de este hito demasiado grande para dibujarlo ({} nodos, {} aristas)._\n",
+            nodos.len(),
+            aristas.len()
+        );
+    }
+    s
+}
+
+/// Si un dibujo con `aristas` aristas y texto `dibujo` pasa de lo que GitHub
+/// y GitLab pintan.
+pub fn demasiado_grande(aristas: usize, dibujo: &str) -> bool {
+    aristas >= MAX_ARISTAS || dibujo.chars().count() >= MAX_CARACTERES
+}
+
+/// El bloque ```` ```mermaid ```` con `nodos` y `aristas`, sin limite.
+pub fn dibujo(nodos: &[Nodo], aristas: &[(String, String)]) -> String {
     let mut s = String::from("```mermaid\nflowchart TD\n");
     for n in nodos {
         let _ = if n.titulo.is_empty() {
@@ -99,13 +119,6 @@ pub fn bloque(nodos: &[Nodo], aristas: &[(String, String)]) -> String {
         }
     }
     s.push_str("```\n");
-    if aristas.len() >= MAX_ARISTAS || s.chars().count() >= MAX_CARACTERES {
-        return format!(
-            "_Grafo de este hito demasiado grande para dibujarlo ({} nodos, {} aristas)._\n",
-            nodos.len(),
-            aristas.len()
-        );
-    }
     s
 }
 

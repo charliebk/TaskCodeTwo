@@ -2,8 +2,8 @@
 
 crate::i18n::textos! {
     USO_ROADMAP {
-        es: "uso: roadmap [--comparar | --escribir] [--json]",
-        en: "usage: roadmap [--comparar | --escribir] [--json]",
+        es: "uso: roadmap [--comparar | --escribir | --grafo] [--json]",
+        en: "usage: roadmap [--comparar | --escribir | --grafo] [--json]",
     }
     DESFASADO {
         es: "el ROADMAP.md publicado no esta al dia: ejecuta tc2 roadmap --escribir",
@@ -24,6 +24,10 @@ crate::i18n::textos! {
     AVISO_PERSONAS_ILEGIBLES {
         es: "aviso: no se pudo leer la lista de personas de la base; los asignados heredados se muestran tal cual",
         en: "warning: the list of people in the base could not be read; inherited assignees are shown as they are",
+    }
+    AVISO_GRAFO_GRANDE {
+        es: "aviso: el grafo ({nodos} nodos, {aristas} aristas) pasa de lo que GitHub y GitLab dibujan; sale entero, pero pegado en un .md no se vera",
+        en: "warning: the graph ({nodos} nodes, {aristas} edges) is larger than GitHub and GitLab draw; it is printed whole, but pasted into a .md it will not render",
     }
     ZONA_ROTA {
         es: "la zona manual de {donde} esta rota ({motivo}): deja una sola zona que abra con «<!-- manual:inicio -->» y cierre con «<!-- manual:fin -->», y publicala con tc2 roadmap --escribir",
