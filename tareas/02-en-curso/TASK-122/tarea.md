@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [roadmap, grafo]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
 asignado_a: charlie.bk@gmail.com
@@ -36,6 +36,7 @@ TASK-031 (F3-4) deja fuera el grafo completo de RF-04. Esta tarea anade tc2 road
 |---|---|---|---|---|
 | 2026-11-29T18:18:39Z | plan | automatico | persona | 0.20.0 |
 | 2026-11-30T01:22:36Z | approve | automatico | persona | 0.20.0 |
+| 2026-11-30T01:22:38Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
