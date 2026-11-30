@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-086 — F4-7 taskctl lote: secuencia de tareas sin preguntas · etiquetas: (sin etiquetas) · rama feature/task-086-f4-7-taskctl-lote-secuencia-de-tareas-si · terminada 2026-11-30 · tareas/04-terminadas/TASK-086/
 - TASK-039 — F4-4 Orquestador del modo automatico · etiquetas: (sin etiquetas) · rama feature/task-039-f4-4-orquestador-del-modo-automatico · terminada 2026-11-30 · tareas/04-terminadas/TASK-039/
 - TASK-126 — Seguimiento de F3-13: historia=sin-log en new e import y generador de la paridad · etiquetas: estimacion · rama fix/task-126-seguimiento-de-f3-13-historia-sin-log-en · terminada 2026-11-30 · tareas/04-terminadas/TASK-126/
 - TASK-124 — Seguimiento de F3-5: menores aceptados de tc2 board y status · etiquetas: tablero, tests · rama fix/task-124-seguimiento-de-f3-5-menores-aceptados-de · terminada 2026-11-30 · tareas/04-terminadas/TASK-124/

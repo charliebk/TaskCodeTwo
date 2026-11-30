@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-086-f4-7-taskctl-lote-secuencia-de-tareas-si
 asignado_a: charlie.bk@gmail.com
@@ -80,6 +80,7 @@ Ronda 1 (commit `f3674e72`): corregidos IMP-1 de los dos revisores, IMP-2 de cal
 | 2026-11-30T18:00:36Z | start | automatico | persona | 0.20.0 |
 | 2026-11-30T20:08:45Z | review | automatico | persona | 0.20.0 |
 | 2026-11-30T21:37:57Z | review | automatico | persona | 0.20.0 |
+| 2026-11-30T22:10:52Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -88,3 +89,10 @@ Ronda 1 (commit `f3674e72`): corregidos IMP-1 de los dos revisores, IMP-2 de cal
 | 2026-11-30T18:00:30Z | diseno | agente:aee9ec8ee2dd44c52 | 56 | 128187 | 2285861 | 26151 | 43 | 2440255 | - | - |
 | 2026-11-30T20:08:45Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 16 | 145515 | 698971 | 2668 | 0 | 847170 | - | - |
 | 2026-11-30T20:08:45Z | implementacion | agente:a00ce4fdc57e206f4 | 372 | 2835004 | 59171272 | 162615 | 90 | 62169263 | - | - |
+
+## Duracion
+
+- Estimada: 480 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 250 min
+- Paso de la hora: 250 min reales frente a 480 estimados
+- Cierre (finish): 1561 s, de 2026-11-30T21:44:51Z a 2026-11-30T22:10:52Z
