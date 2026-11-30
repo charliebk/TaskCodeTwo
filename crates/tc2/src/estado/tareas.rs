@@ -27,11 +27,24 @@ pub type Leida = (String, Result<Documento, ErrorTarea>);
 pub fn tareas(estado: &dyn Estado, rutas: &[String]) -> Result<Vec<Leida>, Fallo> {
     let mds: Vec<String> = rutas.iter().filter(|r| es_tarea_md(r)).cloned().collect();
     let textos = estado.leer_varios(&mds)?;
-    Ok(mds
+    Ok(leidas(mds, textos))
+}
+
+/// Cada ruta con la lectura de su texto (en el mismo orden). Una ruta
+/// listada cuyo blob no se pudo leer (`None`) va con su error, no se salta
+/// en silencio (TASK-121): quien la usa la trata como ilegible.
+pub fn leidas(rutas: Vec<String>, textos: Vec<Option<String>>) -> Vec<Leida> {
+    rutas
         .into_iter()
         .zip(textos)
-        .filter_map(|(r, t)| t.map(|t| (r, crate::tarea::leer(&t))))
-        .collect())
+        .map(|(r, t)| {
+            let leida = t.map_or_else(
+                || Err(ErrorTarea::general("no se pudo leer el fichero")),
+                |t| crate::tarea::leer(&t),
+            );
+            (r, leida)
+        })
+        .collect()
 }
 
 /// El `tarea.md` de `id` en formato 2, para cambiarlo: la lectura comun de
@@ -200,6 +213,68 @@ mod tests {
                 .all(|t| t.contains("beto") && t.contains("TASK-007")),
             "{textos:?}"
         );
+    }
+
+    /// Estado que lista `TASK-002/tarea.md` pero no puede leer su blob
+    /// (`EnMemoria` nunca da `None` para una ruta que lista).
+    struct BlobPerdido(crate::estado::prueba::EnMemoria);
+
+    impl Estado for BlobPerdido {
+        fn rutas(&self) -> Vec<String> {
+            let mut r = self.0.rutas();
+            r.push("TASK-002/tarea.md".to_owned());
+            r.sort();
+            r
+        }
+        fn leer(&self, ruta: &str) -> Result<Option<String>, Fallo> {
+            self.0.leer(ruta)
+        }
+    }
+
+    /// `TASK-001` planificada y `TASK-003` que depende de `TASK-002`, cuyo
+    /// blob no se lee.
+    fn con_blob_perdido() -> BlobPerdido {
+        let md = |id: &str, deps: &[&str]| {
+            let mut t = Tarea::nueva(id, "t", "2026-01-01");
+            t.dependencias = deps.iter().map(|d| (*d).to_owned()).collect();
+            t.escribir(&Cuerpo::leer(""))
+        };
+        BlobPerdido(crate::estado::prueba::estado(&[
+            ("TASK-001", md("TASK-001", &[])),
+            ("TASK-003", md("TASK-003", &["TASK-002"])),
+        ]))
+    }
+
+    /// TASK-121 (C2): un `tarea.md` listado cuyo blob no se lee sale con su
+    /// error, no desaparece.
+    #[test]
+    fn blob_ilegible_es_error() {
+        let l = tareas(&con_blob_perdido(), &con_blob_perdido().rutas());
+        let Ok(l) = l else {
+            unreachable!("{l:?}");
+        };
+        let rutas: Vec<&str> = l.iter().map(|(r, _)| r.as_str()).collect();
+        assert_eq!(
+            rutas,
+            [
+                "TASK-001/tarea.md",
+                "TASK-002/tarea.md",
+                "TASK-003/tarea.md"
+            ]
+        );
+        assert!(l[0].1.is_ok() && l[1].1.is_err() && l[2].1.is_ok(), "{l:?}");
+    }
+
+    /// TASK-121 (C2): `next` (la situacion comun) cuenta ese blob en
+    /// `ilegibles=` y bloquea a quien depende de el.
+    #[test]
+    fn blob_ilegible_sale_en_ilegibles_de_la_situacion() {
+        let s = crate::situacion::calcular(&con_blob_perdido());
+        let Ok(s) = s else {
+            unreachable!("{s:?}");
+        };
+        assert_eq!(s.ilegibles, ["TASK-002"]);
+        assert_eq!(s.listas, ["TASK-001"]);
     }
 
     #[test]

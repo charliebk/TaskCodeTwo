@@ -125,7 +125,9 @@ impl Hitos {
 
     /// Hitos de la zona manual (`<!-- manual:inicio ... -->` hasta
     /// `<!-- manual:fin -->`) de un `ROADMAP.md`, con la lectura tolerante de
-    /// [`zona::interior_tolerante`]. Sin zona, ninguno.
+    /// [`zona::interior_tolerante`]: un fin suelto no corta y una segunda
+    /// zona se suma (un hito repetido vale por su primera posicion). Sin
+    /// zona, ninguno.
     pub fn del_roadmap(texto: &str) -> Self {
         Self::de_titulos(&zona::interior_tolerante(texto))
     }
@@ -329,11 +331,14 @@ pub fn listas(o: &Orden, nodos: &[Nodo]) -> Vec<String> {
         .collect()
 }
 
-/// Las que estan en diseno, en curso o en revision, en el orden de trabajo.
+/// Las que estan en diseno, en curso o en revision: primero las del orden
+/// de trabajo y luego las que un ciclo deja atascadas (TASK-121), que alguien
+/// lleva entre manos aunque no tengan orden.
 pub fn en_marcha(o: &Orden, nodos: &[Nodo]) -> Vec<String> {
     let idx = indice(nodos);
     o.orden
         .iter()
+        .chain(&o.atascadas)
         .filter(|id| {
             idx.get(id.as_str())
                 .and_then(|n| n.estado())
@@ -580,6 +585,57 @@ mod tests {
             (h.titulo(2), h.titulo(1), h.titulo(9)),
             (Some("Dos"), Some("Uno"), None)
         );
+    }
+
+    /// TASK-121 (C1): un fin de zona suelto no corta la lectura y una
+    /// segunda zona manual se suma a la primera.
+    #[test]
+    fn del_roadmap_tolera_fin_suelto_y_suma_zonas() {
+        let r = "<!-- manual:fin -->\n<!-- manual:inicio -->\n### H1 — Uno\n<!-- manual:fin -->\n\
+                 ### H7 — Fuera\n<!-- manual:inicio -->\n### H2 — Dos\n### H1 — Otra vez\n\
+                 <!-- manual:fin -->\n";
+        let h = Hitos::del_roadmap(r);
+        assert_eq!([h.rango(1), h.rango(2)], [0, 1]);
+        assert!(!h.tiene(7));
+        assert_eq!(h.titulo(1), Some("Uno"));
+    }
+
+    /// TASK-121 (C4): una tarea en curso dentro de un ciclo sigue en marcha,
+    /// detras de las del orden.
+    #[test]
+    fn en_curso_en_ciclo_sale_en_marcha() {
+        let nodos = [
+            n("TASK-001", 0, "en-curso", &["TASK-002"]),
+            n("TASK-002", 0, "planificada", &["TASK-001"]),
+            n("TASK-003", 0, "en-revision", &[]),
+        ];
+        let o = orden_de_trabajo(&nodos, &Hitos::default());
+        assert_eq!(o.atascadas, ids(&["TASK-001", "TASK-002"]));
+        assert_eq!(en_marcha(&o, &nodos), ids(&["TASK-003", "TASK-001"]));
+    }
+
+    /// TASK-121 (C5): en formato 1, la etiqueta `descartada` manda sobre
+    /// `estado: terminada`: sale del orden y bloquea a quien dependa de ella,
+    /// con aviso. Diferencia conocida con el oraculo, donde no bloquea
+    /// (TASK-030).
+    #[test]
+    fn descartada_por_etiqueta_y_terminada_bloquea() {
+        let v1 = "---\nid: TASK-001\ntitulo: \"t\"\ntipo: feature\nsprint: 0\netiquetas: [descartada]\n\
+                  complejidad: null\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\n\
+                  rama: feature/task-001-t\nasignado_a: null\nagente_revisor: general-purpose\n\
+                  skills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\n\
+                  revision_codex: false\ntokens_diseno: null\ntokens_implementacion: null\n\
+                  tokens_revision: null\ncreado: 2026-01-01\nactualizado: 2026-01-01\n\
+                  dependencias: []\n---\n";
+        let d = crate::tarea::leer(v1);
+        assert!(d.is_ok(), "{d:?}");
+        let Ok(d) = d else { return };
+        let nodos = [Nodo::de(&d), n("TASK-002", 0, "planificada", &["TASK-001"])];
+        assert_eq!(nodos[0].fase, Fase::Descartada);
+        let o = orden_de_trabajo(&nodos, &Hitos::default());
+        assert_eq!(o.orden, ids(&["TASK-002"]));
+        assert!(listas(&o, &nodos).is_empty());
+        assert_eq!(o.avisos.depende_de_descartada, ids(&["TASK-002>TASK-001"]));
     }
 
     #[test]
