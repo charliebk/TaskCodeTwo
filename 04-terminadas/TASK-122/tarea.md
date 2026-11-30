@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [roadmap, grafo]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
 asignado_a: charlie.bk@gmail.com
@@ -68,6 +68,11 @@ Un commit de codigo, `6c0f79e`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
 - **No verificado.** `--grafo` sobre la rama de estado real de un proyecto
   2.0 (solo la copia de este repo y fixtures); el render en GitHub de un
   grafo por encima del tope.
+- **Revision ronda 1 (rust-wasm-reviewer): aprobada.** MENOR-1 aceptado
+  (ciclo corto): ningun test ejerce el descarte de aristas a dependencias
+  inexistentes en `generar::grafo` (mutante `if true` sigue verde); el
+  codigo es correcto y sigue el criterio de `grafo_del_hito`. Queda para una
+  tarea de seguimiento de tests.
 
 ## Autorrevision
 
@@ -94,6 +99,7 @@ Un commit de codigo, `6c0f79e`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
 | 2026-11-30T01:22:36Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-30T01:22:38Z | start | automatico | persona | 0.20.0 |
 | 2026-11-30T02:33:55Z | review | automatico | persona | 0.20.0 |
+| 2026-11-30T03:01:49Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -104,3 +110,10 @@ Un commit de codigo, `6c0f79e`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
 | 2026-11-29T18:31:02Z | diseno | agente:a39a7bae24ddb25e7 | 10 | 28914 | 80248 | 7340 | 5 | 116512 | - | - |
 | 2026-11-30T02:33:55Z | implementacion | sesion:a3bd0e5a-84a6-493e-88fc-1ee15fd41bce | 22 | 9755 | 1345468 | 3306 | 1 | 1358551 | - | - |
 | 2026-11-30T02:33:55Z | implementacion | agente:aac344532496605d2 | 134 | 533506 | 8760579 | 45441 | 7 | 9339660 | - | - |
+
+## Duracion
+
+- Estimada: 150 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 99 min
+- Paso de la hora: 99 min reales frente a 150 estimados
+- Cierre (finish): 1272 s, de 2026-11-30T02:40:37Z a 2026-11-30T03:01:49Z
