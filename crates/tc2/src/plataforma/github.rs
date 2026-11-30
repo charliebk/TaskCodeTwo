@@ -451,7 +451,7 @@ impl Plataforma for GitHub {
                 .collect())
         };
         operaciones::prs_abiertos(rol, leer, || {
-            self.con.invalida_por(PRS_ABIERTOS, &t::RAMA_BASE_O_SHA)
+            self.con.invalida_por(PRS_ABIERTOS, &t::SHA_DE_PR_ABIERTO)
         })
     }
 

@@ -194,6 +194,31 @@ fn dos_clones_dan_lo_mismo() {
         "{}",
         board_b.stderr
     );
+    // TASK-124 (C4): sin `--json`, el texto en el idioma de la persona; el
+    // `texto=` del JSON sigue en espanol con cualquier idioma.
+    let texto_en = tablero::orden_board(&[], false, Idioma::En, &eb);
+    assert_eq!(texto_en.codigo, 0);
+    assert!(
+        texto_en.stdout.starts_with("Board · commit ")
+            && texto_en.stdout.contains("\nIn review (2)\n")
+            && !texto_en.stdout.contains("En revisión"),
+        "{}",
+        texto_en.stdout
+    );
+    let vb: serde_json::Value = serde_json::from_str(&board_b.stdout).unwrap();
+    let texto_json = vb["claves"]["texto"].as_str().unwrap_or_default();
+    assert!(
+        texto_json.starts_with("Tablero · commit ") && texto_json.contains("\nEn revisión (2)\n"),
+        "{texto_json}"
+    );
+    let status_en = tablero::orden_status(&[], false, Idioma::En, &eb);
+    assert!(
+        status_en
+            .stdout
+            .starts_with("in design: TASK-006 · in progress: TASK-002 @ana · "),
+        "{}",
+        status_en.stdout
+    );
     let v: serde_json::Value = serde_json::from_str(&board_a.stdout).unwrap();
     let k = &v["claves"];
     assert_eq!(k["commit"], &commit[..12]);

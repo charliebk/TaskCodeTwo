@@ -49,4 +49,61 @@ crate::i18n::textos! {
         es: "aviso: con PR abierto listo y sin pasar a revision: {ids}",
         en: "warning: with an open ready pull request but not in review: {ids}",
     }
+    // TASK-124 (C4): etiquetas del texto de `board` y `status` sin `--json`.
+    GRUPO_EN_DISENO {
+        es: "En diseño",
+        en: "In design",
+    }
+    GRUPO_EN_CURSO {
+        es: "En curso",
+        en: "In progress",
+    }
+    GRUPO_EN_REVISION {
+        es: "En revisión",
+        en: "In review",
+    }
+    GRUPO_LISTAS {
+        es: "Listas para empezar",
+        en: "Ready to start",
+    }
+    CABECERA_BOARD {
+        es: "Tablero · commit {commit} · plataforma {plataforma}",
+        en: "Board · commit {commit} · platform {plataforma}",
+    }
+    SINCRONIZADO {
+        es: "sincronizado {hora}",
+        en: "synced {hora}",
+    }
+    GRUPO_VACIO {
+        es: "ninguna",
+        en: "none",
+    }
+    SIN_ACTIVIDAD_HACE {
+        es: "· sin actividad hace {dias} días",
+        en: "· no activity for {dias} days",
+    }
+    RECUENTO_CERRADAS {
+        es: "Terminadas: {terminadas} · Descartadas: {descartadas}",
+        en: "Done: {terminadas} · Discarded: {descartadas}",
+    }
+    ILEGIBLES {
+        es: "Ilegibles: {ids}",
+        en: "Unreadable: {ids}",
+    }
+    PR_BORRADOR {
+        es: "#{numero} (borrador)",
+        en: "#{numero} (draft)",
+    }
+    NADA_EN_MARCHA {
+        es: "nada en marcha ni listo para empezar",
+        en: "nothing in progress or ready to start",
+    }
+    PENDIENTES {
+        es: "pendientes {n}",
+        en: "pending {n}",
+    }
+    SIN_ACTIVIDAD {
+        es: "sin actividad {n}",
+        en: "inactive {n}",
+    }
 }
