@@ -72,7 +72,7 @@ pub struct Observado<'a> {
     /// `cambios-sin-guardar`, `sin-rama` o `sin-publicar`.
     pub worktree: Option<&'static str>,
     /// La rama cambia algun fichero frente a su base
-    /// ([`crate::git::base_de_rama`]).
+    /// ([`crate::tarea::base_de`]).
     pub con_commits: bool,
 }
 

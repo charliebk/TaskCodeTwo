@@ -313,9 +313,11 @@ impl Politica {
 /// La politica de la tarea (F1-10, decision 1): contra `develop`, la del
 /// carril (el efectivo) con la configuracion; contra `main`, la fila de
 /// `release` (solo desde `develop`) o de `hotfix` (solo desde `hotfix/*`)
-/// unida a la del carril. El `tipo` es texto de `tarea.md`: solo elige fila
-/// con la base y la rama reales. Cualquier otra combinacion no tiene fila:
-/// `Err("sin-fila")`, y quien llama falla cerrado.
+/// unida a la del carril. Contra `lote/<nombre>` (F4-7), la del carril si
+/// su columna «Lote» lo admite y, si no, `Err("carril-no-admitido")`. El
+/// `tipo` es texto de `tarea.md`: solo elige fila con la base y la rama
+/// reales. Cualquier otra combinacion no tiene fila: `Err("sin-fila")`, y
+/// quien llama falla cerrado.
 pub fn politica(
     carril: Carril,
     tipo: &str,
@@ -325,6 +327,13 @@ pub fn politica(
     let del_carril = Politica::de_carril(carril, config);
     match base {
         "develop" => Ok(del_carril),
+        b if crate::tarea::rama_de_lote_valida(b) => {
+            if del_carril.lote && !["release", "hotfix"].contains(&tipo) {
+                Ok(del_carril)
+            } else {
+                Err("carril-no-admitido")
+            }
+        }
         "main" => {
             let fila = match tipo {
                 "release" if rama == "develop" => Politica {

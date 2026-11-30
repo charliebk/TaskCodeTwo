@@ -22,6 +22,9 @@ pub(crate) const ABRIR_PR: &str = "abrir-pr";
 /// Nombre de la operacion `merge-pr`.
 pub(crate) const MERGE_PR: &str = "merge-pr";
 
+/// Nombre de la operacion `integrar-en-lote` (F4-7; ADR F1-16, decision 5).
+pub(crate) const INTEGRAR_EN_LOTE: &str = "integrar-en-lote";
+
 /// Nombre de la operacion `prs-abiertos`.
 pub(crate) const PRS_ABIERTOS: &str = "prs-abiertos";
 
@@ -118,6 +121,47 @@ pub(crate) fn entrada_merge(sha: &str, exigir_persona: impl FnOnce() -> Paso<()>
     exigir_persona()
 }
 
+/// Entrada de `integrar-en-lote` (agente): el sha completo y el ID de la
+/// tarea del trailer, sin llamar si no valen.
+pub(crate) fn entrada_integrar(sha: &str, tarea: &str) -> Paso<()> {
+    if !es_sha(sha) {
+        return Err(uso(
+            INTEGRAR_EN_LOTE,
+            "sha-invalido",
+            &t::SHA_ESPERADO_COMPLETO,
+        ));
+    }
+    if !crate::tarea::id_valido(tarea) {
+        return Err(uso(INTEGRAR_EN_LOTE, "id-invalido", &t::INTEGRAR_SIN_TAREA));
+    }
+    Ok(())
+}
+
+/// `integrar-en-lote` solo mergea un PR cuya base es una rama de lote
+/// (`lote/<nombre>`): contra `develop`, `main` u otra, `rechazada
+/// motivo=base-no-es-lote` antes de escribir nada (el merge en `develop` es
+/// de la persona, F1-6 decision 4).
+pub(crate) fn base_de_lote(pr: u64, base: &str) -> Paso<()> {
+    if crate::tarea::rama_de_lote_valida(base) {
+        return Ok(());
+    }
+    Err(Informe::nuevo(INTEGRAR_EN_LOTE, Resultado::Rechazada)
+        .con("pr", pr.to_string())
+        .con("base", base)
+        .con("motivo", "base-no-es-lote")
+        .diagnostico(Mensaje::nuevo(&t::BASE_NO_ES_LOTE).con("base", base)))
+}
+
+/// Titulo y cuerpo del merge de `integrar-en-lote` del PR `pr` de la tarea
+/// `tarea`: el cuerpo es el trailer `Tarea:` que busca la comprobacion del
+/// primer padre del lote (ADR F1-16, decision 6).
+pub(crate) fn mensaje_integracion(tarea: &str, pr: u64) -> (String, String) {
+    (
+        format!("Integra {tarea} en el lote (#{pr})"),
+        format!("Tarea: {tarea}"),
+    )
+}
+
 /// Las lecturas que el revisor no hace (F1-6 decision 1): `rechazada
 /// motivo=identidad rol=revisor` sin llamar a la plataforma.
 pub(crate) fn sin_revisor(op: &str, rol: Rol) -> Paso<()> {
@@ -138,13 +182,13 @@ pub(crate) fn entrada_estado(rol: Rol, exigir_persona: impl FnOnce() -> Paso<()>
 }
 
 /// El head `leido` del PR tiene que ser el `sha` evaluado (los dos ya en
-/// minusculas: `es_sha` no admite otra forma); si no, `merge-pr` se rechaza
-/// con `head-cambiado`.
-pub(crate) fn mismo_head(pr: u64, leido: Option<&str>, sha: &str) -> Paso<()> {
+/// minusculas: `es_sha` no admite otra forma); si no, el merge `op`
+/// (`merge-pr` o `integrar-en-lote`) se rechaza con `head-cambiado`.
+pub(crate) fn mismo_head(op: &str, pr: u64, leido: Option<&str>, sha: &str) -> Paso<()> {
     if leido == Some(sha) {
         return Ok(());
     }
-    Err(Informe::nuevo(MERGE_PR, Resultado::Rechazada)
+    Err(Informe::nuevo(op, Resultado::Rechazada)
         .con("pr", pr.to_string())
         .con("motivo", "head-cambiado")
         .diagnostico(Mensaje::nuevo(&t::HEAD_CAMBIADO).con("cita", "")))
@@ -277,16 +321,16 @@ pub(crate) fn merge_fallido(pr: u64, mut i: Informe) -> Informe {
 
 #[cfg(test)]
 mod tests {
-    use super::mismo_head;
+    use super::{MERGE_PR, mismo_head};
 
     /// TASK-157 (MEN-1 de la revision 1): sin head leido (un MR de GitLab
     /// sin `sha`) tambien es `head-cambiado`; solo el mismo sha pasa.
     #[test]
     fn mismo_head_sin_head_leido_es_head_cambiado() {
         let sha = "a".repeat(40);
-        assert!(mismo_head(12, Some(&sha), &sha).is_ok());
+        assert!(mismo_head(MERGE_PR, 12, Some(&sha), &sha).is_ok());
         for leido in [None, Some("b".repeat(40))] {
-            let r = mismo_head(12, leido.as_deref(), &sha);
+            let r = mismo_head(MERGE_PR, 12, leido.as_deref(), &sha);
             let linea = r.err().map(|i| i.linea()).unwrap_or_default();
             assert_eq!(
                 linea, "merge-pr rechazada pr=12 motivo=head-cambiado",

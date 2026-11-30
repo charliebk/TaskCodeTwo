@@ -42,6 +42,7 @@ modulos!(
     identidad,
     importar,
     init,
+    lote,
     plan,
     plataforma,
     progreso,

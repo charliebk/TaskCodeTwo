@@ -13,7 +13,9 @@
 //! - Estado de origen (D1 de TASK-033): `planificada` o `en-diseno`; una
 //!   terminada, descartada o en otro estado se rechaza con su motivo.
 //! - Dependencias (D3): con la regla de [`crate::grafo::dependencia_cumplida`];
-//!   alguna sin cumplir, `rechazada motivo=dependencias-pendientes`.
+//!   alguna sin cumplir, `rechazada motivo=dependencias-pendientes`. En una
+//!   tarea de un lote (F4-7, `base: lote/<nombre>`) cuenta tambien como
+//!   cumplida la que su diario da por integrada en la rama del lote.
 //! - Si procede escribe `estado: en-curso`, `asignado_a`, `actualizado`,
 //!   `rama` si faltaba, la `estimacion` recalculada (F3-13: lee entonces
 //!   todos los `tarea.md` para el historico) y una fila nueva en
@@ -195,10 +197,14 @@ impl Operacion for Tomar {
             .map(|d| format!("{d}/tarea.md"))
             .collect();
         let textos = estado.leer_varios(&rutas)?;
+        // F4-7: en un lote, una dependencia ya integrada en su rama esta
+        // cumplida (la tarea sale de esa rama, que ya la tiene).
+        let en_el_lote = crate::lote::diario::integradas_en(estado, t.base.as_deref())?;
         let pendientes: Vec<String> = t
             .dependencias
             .iter()
             .zip(textos)
+            .filter(|(d, _)| !en_el_lote.contains(d))
             .filter(|(d, texto)| {
                 let nodo = texto.as_ref().map(|x| match crate::tarea::leer(x) {
                     Ok(doc) => Nodo::de(&doc),

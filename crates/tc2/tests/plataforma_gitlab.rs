@@ -1148,3 +1148,70 @@ fn los_fixtures_de_plataforma_son_casos_y_su_origen_existe() {
         assert_eq!(casos, 6, "{plataforma}");
     }
 }
+
+/// Criterio 2 de TASK-086 (`integrar-en-lote` en GitLab): la misma linea
+/// que GitHub; solo un MR contra `lote/*`, con el sha revisado y el
+/// trailer `Tarea:` en `merge_commit_message`.
+#[test]
+fn integrar_en_lote_solo_contra_lote_y_con_sha() {
+    let _serie = serie();
+    let al_lote = mr(5, "opened", SHA).replace(
+        "\"target_branch\":\"develop\"",
+        "\"target_branch\":\"lote/noche\"",
+    );
+    let puts = |m: &Mock| {
+        m.recibidas()
+            .iter()
+            .filter(|r| r.linea.starts_with("PUT"))
+            .count()
+    };
+    let mock = Mock::nuevo();
+    mock.responder(
+        "GET",
+        &format!("{P}/merge_requests/5"),
+        Simulada::json(200, &mr(5, "opened", SHA)),
+    );
+    let gl = gitlab(&mock, &[Rol::Agente]);
+    assert_eq!(
+        gl.integrar_en_lote(5, SHA, "TASK-001").linea(),
+        "integrar-en-lote rechazada pr=5 base=develop motivo=base-no-es-lote"
+    );
+    assert_eq!(puts(&mock), 0);
+    let mock = Mock::nuevo();
+    mock.responder(
+        "GET",
+        &format!("{P}/merge_requests/5"),
+        Simulada::json(200, &al_lote),
+    );
+    mock.responder(
+        "PUT",
+        &format!("{P}/merge_requests/5/merge"),
+        Simulada::json(
+            200,
+            &format!("{{\"state\":\"merged\",\"merge_commit_sha\":\"{SHA_MERGE}\"}}"),
+        ),
+    );
+    let gl = gitlab(&mock, &[Rol::Agente]);
+    assert_eq!(
+        gl.integrar_en_lote(5, &"c".repeat(40), "TASK-001").linea(),
+        "integrar-en-lote rechazada pr=5 motivo=head-cambiado"
+    );
+    assert_eq!(puts(&mock), 0);
+    assert_eq!(
+        gl.integrar_en_lote(5, SHA, "TASK-001").linea(),
+        "integrar-en-lote ok pr=5 commit=bbbbbbbbbbbb"
+    );
+    let put = mock
+        .recibidas()
+        .into_iter()
+        .find(|r| r.linea.starts_with("PUT"))
+        .unwrap();
+    let cuerpo: serde_json::Value = serde_json::from_str(&put.cuerpo).unwrap();
+    assert_eq!(cuerpo["sha"].as_str(), Some(SHA));
+    assert!(
+        cuerpo["merge_commit_message"]
+            .as_str()
+            .is_some_and(|m| m.ends_with("\n\nTarea: TASK-001")),
+        "{cuerpo}"
+    );
+}

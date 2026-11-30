@@ -44,6 +44,9 @@ pub struct EnCurso {
     pub quien: String,
     /// Su rama, si la tiene.
     pub rama: Option<String>,
+    /// Su clave `base:` (la rama de su lote, F4-7); `None`, la del prefijo
+    /// de la rama ([`crate::tarea::base_de`]).
+    pub base: Option<String>,
     /// Quien la lleva, para no avisar a una persona contra si misma
     /// (TASK-128); `None` sin asignar.
     pub asignado: Option<Asignado>,
@@ -55,12 +58,16 @@ pub fn en_curso<'a>(docs: impl IntoIterator<Item = &'a Documento>) -> Vec<EnCurs
     let sin_lista = Personas::default();
     let mut v: Vec<EnCurso> = docs
         .into_iter()
-        .map(Ficha::de)
-        .filter(|f| f.nodo.estado().is_some_and(|e| ESTADOS.contains(&e)))
-        .map(|f| EnCurso {
+        .map(|d| (Ficha::de(d), d))
+        .filter(|(f, _)| f.nodo.estado().is_some_and(|e| ESTADOS.contains(&e)))
+        .map(|(f, d)| EnCurso {
             quien: situacion::quien(f.asignado.as_ref(), &sin_lista).texto(),
             id: f.nodo.id,
             rama: f.rama,
+            base: match d {
+                Documento::Formato2(t, _) => t.base.clone(),
+                Documento::Formato1(..) => None,
+            },
             asignado: f.asignado,
         })
         .collect();
@@ -188,7 +195,8 @@ fn otras<'a>(en_curso: &'a [EnCurso], id: &str, propio: &Asignado) -> Vec<&'a En
         .collect()
 }
 
-/// El solape de la tarea `id` (rama `rama`, ya creada en local) con las
+/// El solape de la tarea `id` (rama `rama`, ya creada en local, con su base
+/// en `origin` `base`) con las
 /// tareas `en_curso`, desde la carpeta `dir` del repo. Las de la persona
 /// `propio` no cuentan. Sin red: lo que
 /// sabe el clon tras el `fetch` de `start`.
@@ -200,7 +208,7 @@ pub fn calcular(
     g: &Git,
     dir: &Path,
     id: &str,
-    rama: &str,
+    (rama, base): (&str, &str),
     propio: &Asignado,
     en_curso: &[EnCurso],
 ) -> Option<Solape> {
@@ -217,14 +225,7 @@ pub fn calcular(
             return Some(s);
         }
     };
-    let propia = git::ficheros_de_rama(
-        g,
-        dir,
-        OP,
-        git::base_de_rama(rama),
-        &format!("refs/heads/{rama}"),
-    )
-    .ok();
+    let propia = git::ficheros_de_rama(g, dir, OP, base, &format!("refs/heads/{rama}")).ok();
     if propia.is_none() {
         s.incompletas.push(id.to_owned());
     }
@@ -240,7 +241,8 @@ pub fn calcular(
         }
         diffs += 1;
         let remota = format!("refs/remotes/{}/{r}", git::REMOTO);
-        match git::ficheros_de_rama(g, dir, OP, git::base_de_rama(r), &remota) {
+        let suya = git::en_origin(crate::tarea::base_de(t.base.as_deref(), r));
+        match git::ficheros_de_rama(g, dir, OP, &suya, &remota) {
             Ok(ficheros) => s.publicadas.push(Toca {
                 id: t.id.clone(),
                 quien: t.quien.clone(),
@@ -754,12 +756,14 @@ mod tests {
                     id: "TASK-001".to_owned(),
                     quien: "@ana".to_owned(),
                     rama: Some("feature/task-001-x".to_owned()),
+                    base: None,
                     asignado: Asignado::persona(7, "ana"),
                 },
                 EnCurso {
                     id: "TASK-003".to_owned(),
                     quien: "—".to_owned(),
                     rama: Some("feature/task-003-x".to_owned()),
+                    base: None,
                     asignado: None,
                 },
             ]
@@ -776,6 +780,7 @@ mod tests {
             id: id.to_owned(),
             quien: String::new(),
             rama: None,
+            base: None,
             asignado,
         };
         let lista = [

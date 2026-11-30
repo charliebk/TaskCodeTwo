@@ -23,7 +23,7 @@
 //! `approve`, F4-2) y [`revision`] (`review`, F6-2) y [`seleccion`]
 //! (`revisoras`, revisoras y modelo de F1-15, F6-3) y [`hallazgos`]
 //! (`hallazgos`, hallazgos con evidencia, F6-4) y [`auto`] (el orquestador
-//! del modo automatico, F4-4). Las capas
+//! del modo automatico, F4-4) y [`lote`] (`lote`, F4-7). Las capas
 //! que vienen entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
@@ -53,6 +53,7 @@ pub mod init;
 pub mod instalacion;
 pub mod inventario;
 mod lectura;
+pub mod lote;
 pub mod plan;
 mod plan_dato;
 pub mod plataforma;
@@ -195,6 +196,7 @@ where
             orden_review(&resto, e)
         }),
         auto::NOMBRE => de_una_tarea(auto::NOMBRE, (json, idioma), |e| orden_auto(&resto, e)),
+        lote::NOMBRE => de_una_tarea(lote::NOMBRE, (json, idioma), |e| orden_lote(&resto, e)),
         seleccion::orden::NOMBRE => orden_revisoras(&resto).salida_en(json, idioma),
         seleccion::orden::SELECCION => orden_seleccion(&resto).salida_en(json, idioma),
         hallazgos::orden::NOMBRE => hallazgos::orden::orden(&resto, json, idioma),
@@ -331,12 +333,46 @@ fn orden_git(orden: &str, args: &[String]) -> Informe {
         let rutas: Vec<&str> = rutas.iter().map(String::as_str).collect();
         git::guardar(&g, &dir, mensaje, &rutas)
     } else if args.is_empty() {
-        git::actualizar_rama(&g, &dir, &git::ESPERAS_PUSH)
+        match base_de_la_rama_actual(&g, &dir, orden) {
+            Ok(base) => git::actualizar_rama(&g, &dir, &base, &git::ESPERAS_PUSH),
+            Err(i) => i,
+        }
     } else {
         Informe::nuevo(orden, Resultado::Uso)
             .con("motivo", "argumentos-de-mas")
             .diagnostico(&txt::USO_ACTUALIZAR_RAMA)
     }
+}
+
+/// La base en `origin` de la rama actual de `dir` (F4-7): la de la tarea
+/// de la rama de estado que tiene esa `rama:` ([`tarea::base_de`], la de su
+/// lote si va en uno) y, sin rama de estado o sin tarea con esa rama, la del
+/// prefijo. Un fallo al leer el estado falla cerrado: no se adivina la base.
+fn base_de_la_rama_actual(
+    g: &git::Git,
+    dir: &std::path::Path,
+    op: &str,
+) -> Result<String, Informe> {
+    let Some(rama) = git::rama_actual(g, dir, op)? else {
+        // Sin rama, `actualizar-rama` lo rechaza con su motivo.
+        return Ok(git::en_origin(tarea::base_de(None, "")));
+    };
+    let vista = match estado::leer(g, dir) {
+        Ok(v) => v,
+        Err(i) if i.valor("motivo") == Some("sin-rama-de-estado") => {
+            return Ok(git::en_origin(tarea::base_de(None, &rama)));
+        }
+        Err(i) => return Err(i.renombrado(op)),
+    };
+    let leidas =
+        estado::tareas(&vista, &estado::Estado::rutas(&vista)).map_err(|f| f.informe(op))?;
+    let base = leidas.iter().find_map(|(_, d)| match d {
+        Ok(tarea::Documento::Formato2(t, _)) if t.rama.as_deref() == Some(rama.as_str()) => {
+            t.base.clone()
+        }
+        _ => None,
+    });
+    Ok(git::en_origin(tarea::base_de(base.as_deref(), &rama)))
 }
 
 /// `identidad [--json]` (F2-13) en la carpeta actual, con el terminal y los
@@ -501,6 +537,18 @@ fn orden_review(args: &[String], e: &toma::Entorno<'_>) -> Informe {
 /// `auto [--json] TASK-NNN` (F4-4): con el entorno de `review`.
 fn orden_auto(args: &[String], e: &toma::Entorno<'_>) -> Informe {
     con_plataforma(e, |r| auto::orden(args, r))
+}
+
+/// `lote [--json] ... --nombre <n>` (F4-7): con el entorno de `review`, como
+/// `auto`, y nunca con la credencial de la persona en el entorno (D2a de
+/// F1-16, mientras A5 siga abierto).
+fn orden_lote(args: &[String], e: &toma::Entorno<'_>) -> Informe {
+    if lote::con_credencial_de_persona(|v| std::env::var(v).ok()) {
+        return Informe::nuevo(lote::NOMBRE, Resultado::Rechazada)
+            .con("motivo", "credencial-de-persona")
+            .diagnostico(&i18n::catalogo::lote::CREDENCIAL_DE_PERSONA);
+    }
+    con_plataforma(e, |r| lote::orden(args, r))
 }
 
 /// El entorno de `review` sobre el de `e`, con el adaptador de la

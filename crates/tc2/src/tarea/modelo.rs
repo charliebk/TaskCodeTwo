@@ -70,7 +70,35 @@ pub(crate) const CLAVES: [&str; 21] = [
 /// Claves opcionales del formato 2: si faltan valen `null` y solo se
 /// escriben con valor, despues de `dependencias` (adenda de TASK-029 a F1-9:
 /// una tarea de antes se lee y se reescribe byte a byte igual).
-pub(crate) const OPCIONALES: [&str; 1] = ["lote"];
+pub(crate) const OPCIONALES: [&str; 2] = ["lote", "base"];
+
+/// Prefijo de la rama de un lote (ADR F1-3, prefijo reservado; F1-16).
+pub const PREFIJO_LOTE: &str = "lote/";
+
+/// `lote/<nombre>` con un nombre de letras minusculas ASCII, cifras, `-`,
+/// `_` o `.`, que empieza por letra o cifra y no pasa de 64 caracteres: la
+/// rama de un lote (F4-7). Es lo unico que admite la clave `base:`.
+pub fn rama_de_lote_valida(rama: &str) -> bool {
+    rama.strip_prefix(PREFIJO_LOTE).is_some_and(|n| {
+        n.len() <= 64
+            && n.starts_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit())
+            && n.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "-_.".contains(c))
+            && !n.contains("..")
+    })
+}
+
+/// La rama base de una tarea (ADR F1-3; F4-7): la de su clave `base:` si la
+/// tiene (la rama de su lote) y, si no, por el prefijo de su rama: `main`
+/// para `hotfix/` y `develop` para el resto. El sitio unico de la base: lo
+/// usan `start`, `review`, `auto`, el solape y `actualizar-rama`.
+pub fn base_de<'a>(base: Option<&'a str>, rama: &str) -> &'a str {
+    match base {
+        Some(b) => b,
+        None if rama.starts_with("hotfix/") => "main",
+        None => "develop",
+    }
+}
 
 // Sin `zonas` (F1-17) ni `hito` (F1-18): se conservan como claves
 // desconocidas.
@@ -362,6 +390,10 @@ pub struct Tarea {
     /// `lote/clave` de la tarea importada que la creo (F3-2, D1 de TASK-029):
     /// por ella un import repetido la reconoce. Opcional.
     pub lote: Option<String>,
+    /// `lote/<nombre>` de la tarea que va en un lote (F4-7): su rama sale de
+    /// ahi y su PR va contra ahi. La escribe `tc2 lote`; sin ella, la base
+    /// sale del prefijo de la rama ([`base_de`]). Opcional.
+    pub base: Option<String>,
     /// Claves desconocidas con su texto crudo, en su orden (F1-9 D4a: se
     /// conservan en la ida y vuelta; `doctor` avisa). Privadas: solo llegan
     /// de una lectura, que las ha validado y comprobado sin duplicadas.
@@ -392,6 +424,7 @@ struct CrudoV2 {
     actualizado: Option<String>,
     dependencias: Option<Vec<String>>,
     lote: Option<String>,
+    base: Option<String>,
 }
 
 /// Valor obligatorio (presente y no `null`).
@@ -459,6 +492,15 @@ fn lote(s: Option<String>) -> Result<Option<String>, ErrorTarea> {
             "lote",
             format!("«{s}» no es <lote>/<clave>"),
         )),
+    }
+}
+
+/// `base`: `lote/<nombre>` ([`rama_de_lote_valida`]), o ausente/`null`.
+fn base(s: Option<String>) -> Result<Option<String>, ErrorTarea> {
+    match s {
+        None => Ok(None),
+        Some(s) if rama_de_lote_valida(&s) => Ok(Some(s)),
+        Some(s) => Err(ErrorTarea::en("base", format!("«{s}» no es lote/<nombre>"))),
     }
 }
 
@@ -571,8 +613,14 @@ impl Tarea {
             actualizado: fecha.to_owned(),
             dependencias: Vec::new(),
             lote: None,
+            base: None,
             desconocidas: Vec::new(),
         }
+    }
+
+    /// La rama base de la tarea con la rama `rama` ([`base_de`]).
+    pub fn base_en<'a>(&'a self, rama: &str) -> &'a str {
+        base_de(self.base.as_deref(), rama)
     }
 
     /// Claves desconocidas conservadas (para el aviso de `doctor`).
@@ -668,6 +716,7 @@ impl Tarea {
                 .map(|d| id("dependencias", d))
                 .collect::<Result<_, _>>()?,
             lote: lote(c.lote)?,
+            base: base(c.base)?,
             desconocidas: desconocidas(partes, &[&CLAVES[..], &OPCIONALES[..]].concat()),
         })
     }
@@ -756,6 +805,9 @@ impl Tarea {
         linea(&mut s, "dependencias", &yaml::lista(&self.dependencias));
         if let Some(l) = &self.lote {
             linea(&mut s, "lote", &yaml::cadena(l));
+        }
+        if let Some(b) = &self.base {
+            linea(&mut s, "base", &yaml::cadena(b));
         }
         for (_, crudo) in &self.desconocidas {
             s.push_str(crudo);
@@ -1011,5 +1063,40 @@ mod tests {
         ] {
             assert_eq!(id_de_carpeta(carpeta), None, "{carpeta}");
         }
+    }
+
+    /// F4-7 (D2a de TASK-086): la base de una tarea es su `base:` (solo
+    /// `lote/<nombre>`) y, sin ella, la del prefijo; `base:` se escribe tras
+    /// `dependencias` solo con valor y se vuelve a leer igual.
+    #[test]
+    fn base_de_la_tarea() {
+        use super::{Tarea, base_de, rama_de_lote_valida};
+        use crate::tarea::{Cuerpo, Documento, leer};
+        assert_eq!(base_de(None, "hotfix/task-009-x"), "main");
+        assert_eq!(base_de(None, "fix/task-009-x"), "develop");
+        assert_eq!(base_de(Some("lote/noche"), "fix/task-009-x"), "lote/noche");
+        for (rama, vale) in [
+            ("lote/noche", true),
+            ("lote/n-1_2.x", true),
+            ("lote/", false),
+            ("lote/Noche", false),
+            ("lote/a..b", false),
+            ("lote/a/b", false),
+            ("develop", false),
+        ] {
+            assert_eq!(rama_de_lote_valida(rama), vale, "{rama}");
+        }
+        let mut t = Tarea::nueva("TASK-001", "Uno", "2026-11-30");
+        let sin = t.escribir(&Cuerpo::plantilla());
+        assert!(!sin.contains("\nbase:"), "{sin}");
+        t.base = Some("lote/noche".to_owned());
+        let con = t.escribir(&Cuerpo::plantilla());
+        assert!(
+            con.contains("dependencias: []\nbase: \"lote/noche\"\n---"),
+            "{con}"
+        );
+        assert!(matches!(leer(&con), Ok(Documento::Formato2(l, _)) if l == t));
+        let mala = con.replace("lote/noche", "develop");
+        assert!(leer(&mala).is_err());
     }
 }

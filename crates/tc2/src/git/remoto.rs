@@ -5,8 +5,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use super::{
-    Git, Paso, REMOTO, SalidaGit, Subcomando, base_de_rama, commit_de, correr, entradas_status,
-    es_ancestro, es_protegida, exigir, git_fallo, localizar_principal, rama_actual,
+    Git, Paso, REMOTO, SalidaGit, Subcomando, commit_de, correr, entradas_status, es_ancestro,
+    es_protegida, exigir, git_fallo, localizar_principal, rama_actual,
 };
 use crate::contrato::{Informe, Resultado, corto};
 use crate::i18n::catalogo::git as txt;
@@ -437,18 +437,18 @@ pub(crate) fn merge_abierto(git: &Git, dir: &Path, op: &str) -> Paso<bool> {
     Ok(commit_de(git, dir, op, "MERGE_HEAD")?.is_some())
 }
 
-/// Lleva a la rama de la tarea lo nuevo de su base (y lo que otra persona
-/// haya publicado en la misma rama) con merge, **sin rebase**, y publica.
+/// Lleva a la rama de la tarea lo nuevo de su base `base` (la de la tarea en
+/// `origin`, [`crate::tarea::base_de`]) y lo que otra persona haya
+/// publicado en la misma rama, con merge, **sin rebase**, y publica.
 /// Conflicto → `conflicto` (6) con los ficheros; repetirlo no vuelve a
 /// mergear. Se resuelve y se lanza `guardar`.
-pub fn actualizar_rama(git: &Git, dir: &Path, esperas: &[Duration]) -> Informe {
-    actualizar(git, dir, esperas).unwrap_or_else(|i| i)
+pub fn actualizar_rama(git: &Git, dir: &Path, base: &str, esperas: &[Duration]) -> Informe {
+    actualizar(git, dir, base, esperas).unwrap_or_else(|i| i)
 }
 
-fn actualizar(git: &Git, dir: &Path, esperas: &[Duration]) -> Paso<Informe> {
+fn actualizar(git: &Git, dir: &Path, base: &str, esperas: &[Duration]) -> Paso<Informe> {
     const OP: &str = "actualizar-rama";
     let rama = rama_de_tarea(git, dir, OP)?;
-    let base = base_de_rama(&rama);
     let conflicto = |ficheros: Vec<String>| {
         let diag = if ficheros.is_empty() {
             Mensaje::nuevo(&txt::LANZA_GUARDAR_CON_RESUELTOS)

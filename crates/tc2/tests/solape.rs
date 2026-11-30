@@ -367,6 +367,7 @@ fn en_curso() -> Vec<EnCurso> {
         id: id.to_owned(),
         quien: quien.to_owned(),
         rama: Some(rama.to_owned()),
+        base: None,
         asignado: Asignado::persona(cuenta, &quien[1..]),
     };
     vec![
@@ -454,7 +455,14 @@ fn c10_uno_mas_k_mas_uno_procesos() {
         .filter(|t| t.id == "TASK-002")
         .collect();
     assert_eq!(
-        solape::calcular(&g, &e.b, "TASK-002", RAMA_2, &cuenta_de_luis(), &solo),
+        solape::calcular(
+            &g,
+            &e.b,
+            "TASK-002",
+            (RAMA_2, "origin/develop"),
+            &cuenta_de_luis(),
+            &solo
+        ),
         None
     );
     assert!(g.registro().is_empty(), "{:#?}", g.registro());
@@ -494,7 +502,14 @@ fn c5_sin_red_y_sin_origin_sin_claves() {
     e.f.crudo(&c, &["remote", "remove", "origin"]);
     let g = e.f.git_remoto();
     assert_eq!(
-        solape::calcular(&g, &c, "TASK-002", RAMA_2, &cuenta_de_luis(), &en_curso()),
+        solape::calcular(
+            &g,
+            &c,
+            "TASK-002",
+            (RAMA_2, "origin/develop"),
+            &cuenta_de_luis(),
+            &en_curso()
+        ),
         None
     );
     let r = g.registro();
@@ -602,11 +617,20 @@ fn h3_tope_de_diffs() {
             id: format!("TASK-{:03}", 100 + i),
             quien: "@ana".to_owned(),
             rama: Some(r.clone()),
+            base: None,
             asignado: Asignado::persona(1001, "ana"),
         })
         .collect();
     let g = tc2::git::Git::nuevo().con_entorno(f.entorno());
-    let s = solape::calcular(&g, &c, "TASK-002", RAMA_2, &cuenta_de_luis(), &lista).unwrap();
+    let s = solape::calcular(
+        &g,
+        &c,
+        "TASK-002",
+        (RAMA_2, "origin/develop"),
+        &cuenta_de_luis(),
+        &lista,
+    )
+    .unwrap();
     let r = g.registro();
     assert_eq!(r.len(), 1 + 1 + solape::MAX_DIFFS, "{r:#?}");
     assert!(s.truncado);
