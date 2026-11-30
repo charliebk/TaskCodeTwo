@@ -71,7 +71,8 @@ pub struct Observado<'a> {
     /// Lo que se perderia al dejarlo ([`crate::git::worktree_publicado`]):
     /// `cambios-sin-guardar`, `sin-rama` o `sin-publicar`.
     pub worktree: Option<&'static str>,
-    /// La rama cambia algun fichero frente a `develop`.
+    /// La rama cambia algun fichero frente a su base
+    /// ([`crate::git::base_de_rama`]).
     pub con_commits: bool,
 }
 

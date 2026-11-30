@@ -352,6 +352,12 @@ pub fn rondas_extra(cuerpo: &crate::tarea::Cuerpo) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
 
+/// El tope de rondas de una tarea: `tope_rondas` de la configuracion mas
+/// sus [`rondas_extra`] (sin tarea, el de la configuracion).
+pub fn tope_efectivo(config: &crate::config::Config, cuerpo: Option<&crate::tarea::Cuerpo>) -> u32 {
+    u32::from(config.tope_rondas).saturating_add(cuerpo.map_or(0, rondas_extra))
+}
+
 /// Elementos de lista de primer nivel con texto, fuera de los bloques de
 /// codigo.
 fn elementos_de_lista(texto: &str) -> usize {

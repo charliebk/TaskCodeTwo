@@ -500,15 +500,19 @@ fn rutas_nul(p: &Path) -> Result<Vec<String>, Informe> {
         .collect())
 }
 
-/// Las rondas extra de la tarea `id` en la rama de estado, o el aviso.
-fn extra_de_tarea(g: &crate::git::Git, dir: &Path, id: &str) -> Result<u32, String> {
+/// El cuerpo de la tarea `id` en la rama de estado, o el aviso.
+fn cuerpo_de_tarea(
+    g: &crate::git::Git,
+    dir: &Path,
+    id: &str,
+) -> Result<crate::tarea::Cuerpo, String> {
     let v = crate::estado::leer(g, dir)
         .map_err(|i| format!("tarea-no-leida:{}", i.valor("motivo").unwrap_or("estado")))?;
     let (_, cuerpo) = crate::estado::tarea_de(&v, id).map_err(|f| match f {
         crate::estado::Fallo::Rechazada { motivo, .. } => format!("tarea-no-leida:{motivo}"),
         crate::estado::Fallo::Error(_) => "tarea-no-leida:error".to_owned(),
     })?;
-    Ok(super::ronda::rondas_extra(&cuerpo))
+    Ok(cuerpo)
 }
 
 /// `ronda --check-runs <json>... [--anotaciones <json>]... --rutas <nul>
@@ -540,13 +544,13 @@ fn ronda(a: &[String]) -> Result<Informe, Informe> {
     let dir = carpeta_actual()?;
     let g = crate::git::Git::nuevo();
     let (origen, config, mut avisos) = origen_y_config(origen, &g, &dir);
-    let mut tope = u32::from(config.tope_rondas);
-    if let Some(id) = &tarea {
-        match extra_de_tarea(&g, &dir, id) {
-            Ok(n) => tope = tope.saturating_add(n),
-            Err(aviso) => avisos.push(aviso),
-        }
-    }
+    let cuerpo = match &tarea {
+        Some(id) => cuerpo_de_tarea(&g, &dir, id)
+            .map_err(|aviso| avisos.push(aviso))
+            .ok(),
+        None => None,
+    };
+    let tope = super::ronda::tope_efectivo(&config, cuerpo.as_ref());
     let commits = leer_checks(&checks)?;
     let eleccion = origen
         .map(|o| super::ronda::elegir(commits, o))

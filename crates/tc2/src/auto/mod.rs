@@ -25,7 +25,8 @@
 //! Quien llama (la skill `auto` del plugin, o un doble en los tests) repite
 //! `tc2 auto` mientras la linea diga `accion=continuar`, lanzando el agente
 //! que diga `delegar=`. El fin del trabajo delegado se deduce de los hechos
-//! (D2): commits en la rama frente a `develop`; un worktree con cambios sin
+//! (D2): commits en la rama frente a su base ([`git::base_de_rama`]:
+//! `develop`, o `main` para `hotfix/*`); un worktree con cambios sin
 //! guardar para (`worktree-sucio`), nunca se hace `git add` (RF-23). Un
 //! fallo del entorno (git, red, plataforma) para con
 //! `motivo=entorno-no-responde` sin gastar ronda. El lote (F4-7) reutiliza
@@ -180,17 +181,21 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         .flatten()
         .is_some_and(|plan| !crate::plan::aprobar::es_esqueleto(&plan, &t, &rutas));
     let con_worktree = principal.join(git::CARPETA_WORKTREES).join(id).exists();
-    let (worktree, ficheros) = if con_worktree {
+    // Sin los ficheros de la rama no se sabe si hay commits ni el carril
+    // minimo: un fallo de git para (falla cerrado), no se lee como «sin
+    // cambios».
+    let de_estado = fase::fase_de(Paso::Parar(""), &t.estado);
+    let (worktree, ficheros): (_, Vec<String>) = if con_worktree {
         (
             git::worktree_publicado(g, &principal, NOMBRE, id)?,
-            git::ficheros_de_rama(g, &principal, NOMBRE, config::BASE, &rama).ok(),
+            git::ficheros_de_rama(g, &principal, NOMBRE, git::base_de_rama(&rama), &rama)
+                .map_err(|i| fallo(de_estado, i))?
+                .into_iter()
+                .collect(),
         )
     } else {
-        (None, None)
+        (None, Vec::new())
     };
-    let ficheros: Vec<String> = ficheros
-        .map(|f| f.into_iter().collect())
-        .unwrap_or_default();
     // 3. Carril y modo: los de la configuracion antes de `plan`; despues,
     // los congelados (falla cerrado si faltan).
     let declarado_por_tipo = Carril::declarado(&t.tipo);
@@ -199,7 +204,12 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     } else {
         fase::congelado(&t, &cuerpo)
     };
-    let minimo = carril::minimo(&ficheros, &config).ok().map(|(c, _)| c);
+    // Sin ficheros no hay minimo; otro error (una ruta con `..`) para.
+    let minimo = match carril::minimo(&ficheros, &config) {
+        Ok((c, _)) => Some(c),
+        Err("sin-ficheros") => None,
+        Err(motivo) => return Ok(linea(de_estado, (Accion::Detener, motivo), None)),
+    };
     let carriles = congelado.ok().and_then(|(declarado, _)| {
         let efectivo = carril::efectivo(declarado, minimo.unwrap_or(declarado));
         let base = git::base_de_rama(&rama).trim_start_matches("origin/");
@@ -233,8 +243,7 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let Some(c) = carriles else {
         return Ok(linea(f, (Accion::Detener, "sin-fila"), None));
     };
-    let tope = u32::from(config.tope_rondas)
-        .saturating_add(crate::hallazgos::ronda::rondas_extra(&cuerpo));
+    let tope = crate::hallazgos::ronda::tope_efectivo(&config, Some(&cuerpo));
     let situacion = |ronda: u32| Situacion {
         declarado,
         efectivo: c.efectivo,
@@ -328,28 +337,7 @@ impl Ctx<'_> {
         }
         let ronda: u32 = r.valor("ronda").and_then(|n| n.parse().ok()).unwrap_or(0);
         let ria = r.valor(revision::REVISION_IA).unwrap_or("sin-leer");
-        let rev = Fase::Review;
-        let decision = match (ria, r.valor("hallazgos")) {
-            ("sin-revisor", _) => Err((rev, (Accion::Detener, "sin-revisor"))),
-            ("pendiente", _) => Err((rev, (Accion::Continuar, "revision-ia-pendiente"))),
-            // PR listo: la puerta `merge-pr` de la persona.
-            ("ok" | "fallo", Some("verde")) => {
-                Err((Fase::MergePr, (self.decide)(Fase::MergePr, ronda)))
-            }
-            ("ok" | "fallo", Some("rojo")) => match (self.decide)(rev, ronda + 1) {
-                (Accion::Continuar, _) => Ok(Delegado::Correccion),
-                otra => Err((rev, otra)),
-            },
-            // El revisor ya dice que se paso del tope: la misma parada.
-            ("ok" | "fallo", Some("tope")) => {
-                Err((rev, (self.decide)(rev, self.tope.saturating_add(1))))
-            }
-            ("ok" | "fallo", Some("incompleta")) => {
-                Err((rev, (Accion::Detener, "hallazgos-incompleta")))
-            }
-            ("ok" | "fallo", _) => Err((rev, (Accion::Detener, "hallazgos-sin-leer"))),
-            _ => Err((rev, (Accion::Detener, "revision-ia-sin-leer"))),
-        };
+        let decision = tras_review((ria, r.valor("hallazgos")), ronda, self.tope, self.decide);
         let mut i = match decision {
             Ok(d) => {
                 let mut i = self.delegar(d, &[]);
@@ -373,6 +361,41 @@ impl Ctx<'_> {
             }
         }
         i
+    }
+}
+
+/// Lo que sale de [`tras_review`]: la correccion que se delega, o la fase y
+/// la decision de la parada (o de la espera, con `continuar`).
+type TrasReview = Result<Delegado, (Fase, (Accion, &'static str))>;
+
+/// Lo que toca tras `review` con `revision-ia` (`ria`) y el dictamen de
+/// los hallazgos de la ronda `ronda` (pura). `decide` es [`carril::accion`]
+/// con la situacion de la tarea en la ronda dada; `tope`, el de la tarea.
+/// `sin-revisor` y lo que no se pudo leer paran: nunca son verde.
+fn tras_review(
+    (ria, hallazgos): (&str, Option<&str>),
+    ronda: u32,
+    tope: u32,
+    decide: &dyn Fn(Fase, u32) -> (Accion, &'static str),
+) -> TrasReview {
+    let rev = Fase::Review;
+    match (ria, hallazgos) {
+        ("sin-revisor", _) => Err((rev, (Accion::Detener, "sin-revisor"))),
+        ("pendiente", _) => Err((rev, (Accion::Continuar, "revision-ia-pendiente"))),
+        // PR listo: la puerta `merge-pr` de la persona.
+        ("ok" | "fallo", Some("verde")) => Err((Fase::MergePr, decide(Fase::MergePr, ronda))),
+        // La correccion entra en la ronda siguiente: `accion` mira su tope.
+        ("ok" | "fallo", Some("rojo")) => match decide(rev, ronda.saturating_add(1)) {
+            (Accion::Continuar, _) => Ok(Delegado::Correccion),
+            otra => Err((rev, otra)),
+        },
+        // El revisor ya dice que se paso del tope: la misma parada.
+        ("ok" | "fallo", Some("tope")) => Err((rev, decide(rev, tope.saturating_add(1)))),
+        ("ok" | "fallo", Some("incompleta")) => {
+            Err((rev, (Accion::Detener, "hallazgos-incompleta")))
+        }
+        ("ok" | "fallo", _) => Err((rev, (Accion::Detener, "hallazgos-sin-leer"))),
+        _ => Err((rev, (Accion::Detener, "revision-ia-sin-leer"))),
     }
 }
 
@@ -423,5 +446,95 @@ mod tests {
             Informe::nuevo("start", Resultado::Rechazada).con("motivo", "dependencias-pendientes"),
         );
         assert_eq!(f.valor("motivo"), Some("dependencias-pendientes"));
+    }
+
+    /// IMP-1 (calidad), MEN-1 y MEN-2 (rust) de la ronda 1: la tabla de
+    /// [`tras_review`], `revision-ia` x hallazgos x ronda x tope. El rojo
+    /// entra en la ronda siguiente (frontera `ronda + 1` frente al tope) y
+    /// consulta `accion`; `incompleta`, `sin-revisor` y lo que no se pudo
+    /// leer paran, nunca son verde.
+    #[test]
+    fn tabla_tras_review() {
+        use crate::config::ModoFlujo;
+        let p = carril::politica(
+            Carril::Fix,
+            "fix",
+            ("develop", "fix/x"),
+            &config::Config::suelo(),
+        );
+        assert!(p.is_ok(), "{p:?}");
+        let Ok(politica) = p else {
+            return;
+        };
+        let politica = &politica;
+        let tope = 2;
+        let con_modo = |modo: ModoFlujo| {
+            move |fase: Fase, ronda: u32| {
+                let s = Situacion {
+                    declarado: Carril::Fix,
+                    efectivo: Carril::Fix,
+                    ronda,
+                    tope,
+                };
+                carril::accion(fase, &s, politica, modo)
+            }
+        };
+        let auto = con_modo(ModoFlujo::Automatico);
+        let t = |ria: &str, h: Option<&str>, ronda: u32| tras_review((ria, h), ronda, tope, &auto);
+        let rev = Fase::Review;
+        let para = |f: Fase, a: Accion, m: &'static str| -> TrasReview { Err((f, (a, m))) };
+        // Espera del check y guardas de `revision-ia`.
+        assert_eq!(
+            t("pendiente", None, 0),
+            para(rev, Accion::Continuar, "revision-ia-pendiente")
+        );
+        assert_eq!(
+            t("sin-revisor", Some("verde"), 1),
+            para(rev, Accion::Detener, "sin-revisor")
+        );
+        for ria in ["sin-leer", "otro"] {
+            assert_eq!(
+                t(ria, Some("verde"), 1),
+                para(rev, Accion::Detener, "revision-ia-sin-leer")
+            );
+        }
+        for ria in ["ok", "fallo"] {
+            assert_eq!(
+                t(ria, Some("verde"), 1),
+                para(Fase::MergePr, Accion::Detener, "merge-pr")
+            );
+            // Rojo en la ronda 1 de 2: la correccion (ronda 2) cabe.
+            assert_eq!(t(ria, Some("rojo"), 1), Ok(Delegado::Correccion));
+            // Rojo en la ronda 2 de 2: la correccion seria la 3, sobre el tope.
+            assert_eq!(
+                t(ria, Some("rojo"), tope),
+                para(rev, Accion::Preguntar, "tope-de-rondas")
+            );
+            assert_eq!(
+                t(ria, Some("tope"), 1),
+                para(rev, Accion::Preguntar, "tope-de-rondas")
+            );
+            assert_eq!(
+                t(ria, Some("incompleta"), 1),
+                para(rev, Accion::Detener, "hallazgos-incompleta")
+            );
+            for h in [None, Some("raro")] {
+                assert_eq!(
+                    t(ria, h, 1),
+                    para(rev, Accion::Detener, "hallazgos-sin-leer")
+                );
+            }
+        }
+        // El rojo consulta `accion`: fuera de `automatico` no delega.
+        let manual = con_modo(ModoFlujo::Manual);
+        assert_eq!(
+            tras_review(("fallo", Some("rojo")), 1, tope, &manual),
+            para(rev, Accion::Detener, "modo-manual")
+        );
+        let semi = con_modo(ModoFlujo::Semiautomatico);
+        assert_eq!(
+            tras_review(("fallo", Some("rojo")), 1, tope, &semi),
+            para(rev, Accion::Preguntar, "modo-semiautomatico")
+        );
     }
 }

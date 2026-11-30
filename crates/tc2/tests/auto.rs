@@ -152,6 +152,8 @@ struct Bucle<'a> {
     clon: &'a Path,
     ci: Rc<Ci>,
     sin_plataforma: bool,
+    /// El fichero que cambia el agente doble.
+    fichero: &'a str,
 }
 
 impl Bucle<'_> {
@@ -168,8 +170,8 @@ impl Bucle<'_> {
 
     fn commit(&self, texto: &str) {
         let wt = self.wt();
-        escribir(&wt, "src/arreglo.txt", texto);
-        self.f.crudo(&wt, &["add", "src/arreglo.txt"]);
+        escribir(&wt, self.fichero, texto);
+        self.f.crudo(&wt, &["add", self.fichero]);
         self.f
             .crudo(&wt, &["commit", "-q", "-m", "fix(TASK-001): arreglo"]);
     }
@@ -272,6 +274,7 @@ fn una_fix_de_planificada_a_pr_listo() {
         clon: &clon,
         ci: Rc::new(Ci::default()),
         sin_plataforma: false,
+        fichero: "src/arreglo.txt",
     };
     let lineas = b.correr(20);
     assert_eq!(
@@ -326,6 +329,54 @@ fn una_fix_de_planificada_a_pr_listo() {
     assert_eq!(otra[0].valor("motivo"), Some("merge-pr"));
 }
 
+/// IMP-1 (rust) de la ronda 1: una fix cuya rama toca `.github/` sube por
+/// ficheros al carril de riesgo alto (ficheros de la rama ->
+/// `carril::minimo` -> `efectivo`) y para antes de `review` con
+/// `vuelve-a-plan`: ni abre PR ni encadena.
+#[test]
+fn una_fix_que_toca_github_vuelve_a_plan() {
+    let f = Fixture::nueva("auto-subida");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: ".github/workflows/ci.yml",
+    };
+    let lineas = b.correr(20);
+    assert_eq!(
+        fases(&lineas),
+        [
+            "plan:plan:-",
+            "plan:diseno:-",
+            "start:start:-",
+            "start:implementacion:-",
+            "review:-:vuelve-a-plan",
+        ]
+    );
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (
+            fin.resultado,
+            fin.valor("accion"),
+            fin.valor("carril"),
+            fin.valor("carril-minimo")
+        ),
+        (
+            Resultado::Esperando,
+            Some("detener"),
+            Some("riesgo-alto"),
+            Some("riesgo-alto")
+        ),
+        "{}",
+        fin.linea()
+    );
+    assert!(b.ci.prs.borrow().is_empty());
+}
+
 /// Criterio 1 de TASK-039: sin el origen del check (`sin-revisor`) el
 /// orquestador para, nunca lo lee como verde.
 #[test]
@@ -339,6 +390,7 @@ fn sin_revisor_para() {
         clon: &clon,
         ci: Rc::new(Ci::default()),
         sin_plataforma: false,
+        fichero: "src/arreglo.txt",
     };
     let lineas = b.correr(20);
     let fin = lineas.last().unwrap();
@@ -365,6 +417,7 @@ fn un_fallo_del_entorno_para_sin_gastar_ronda() {
         clon: &clon,
         ci: Rc::new(Ci::default()),
         sin_plataforma: true,
+        fichero: "src/arreglo.txt",
     };
     let lineas = b.correr(20);
     let fin = lineas.last().unwrap();
