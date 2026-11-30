@@ -79,6 +79,7 @@ Ronda 1 (commit `f3674e72`): corregidos IMP-1 de los dos revisores, IMP-2 de cal
 | 2026-11-30T18:00:31Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-30T18:00:36Z | start | automatico | persona | 0.20.0 |
 | 2026-11-30T20:08:45Z | review | automatico | persona | 0.20.0 |
+| 2026-11-30T21:37:57Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
