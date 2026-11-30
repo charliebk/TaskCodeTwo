@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [tablero, tests]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-124-seguimiento-de-f3-5-menores-aceptados-de
 asignado_a: charlie.bk@gmail.com
@@ -65,10 +65,12 @@ Un commit de codigo, `a2c12f71`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
   doc-tests).
 - **No verificado.** La redaccion inglesa la ha elegido el implementador sin
   revision de una persona; `status --seguir` no se toco.
+- **Revision ronda 1:** rust-wasm-reviewer aprobada; code-quality-reviewer aprobada con correcciones: MEN-2 (mayuscula en la adenda de F1-4) corregido en 5b4ce9ac; MEN-1 (sin test en ingles de `pending`/`inactive` de `status`) aceptado por ciclo corto, queda para una tarea de seguimiento de tests.
 
 ## Autorrevision
 
 - 4D — a2c12f71: helper buscado, usos buscados, criterios citados, 7 tests mutados
+- 4D menores — 5b4ce9ac: usos buscados, 0 tests mutados (solo redaccion del ADR)
 - **Detalle 4D:** helper buscado (`sanear`, `MAX_QUIEN`, `Mensaje::nuevo`,
   `Texto::en_idioma`, `invalida_por`, macro `textos!`, `estado_de_referencia`,
   `personas`, `v2`, `pr`, `fila`, `de_prueba`; ningun helper nuevo),
@@ -94,6 +96,7 @@ Un commit de codigo, `a2c12f71`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
 | 2026-11-30T04:20:48Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-30T04:20:50Z | start | automatico | persona | 0.20.0 |
 | 2026-11-30T05:22:58Z | review | automatico | persona | 0.20.0 |
+| 2026-11-30T05:51:27Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -106,3 +109,9 @@ Un commit de codigo, `a2c12f71`; D1 = a, D2 = a, D3 = a, D4 = a, sin trocear.
 ## Verificacion ligera
 
 - 2026-11-30T05:29:00Z: ronda 1; commit revisado 1453efdb564640bdbb12f4ffb8c0f0503aeaca2a; commit verificado 5b4ce9ac07e94c0c8109fc5a9c200154c389e1bf; ficheros: docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md; corregidos: MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: — (no se entiende: 60 min (de la rama abierta al merge; senales: TASK-032, en la misma zona, estimo 240 y tardo 48; cinco arreglos acotados a `tablero.rs` y dos catalogos i18n; lo mas largo es C4, que cambia firmas y unas diez llamadas de tests). Trocear: no.)
+- Real (de la rama abierta al cierre con merge, sin pausas): 91 min
+- Cierre (finish): 1333 s, de 2026-11-30T05:29:14Z a 2026-11-30T05:51:27Z
