@@ -24,3 +24,6 @@ crates/tc2/tests/fixtures/roadmap/** -text
 *.ps1 text eol=lf
 plugin/bin/* text eol=lf
 plugin/bin/*.cmd text eol=crlf
+# Paridad con la PoC de F1-17 (TASK-126): generar-paridad.py --comprobar
+# compara el fixture byte a byte con lo que genera.
+crates/tc2/tests/fixtures/estimacion/* text eol=lf

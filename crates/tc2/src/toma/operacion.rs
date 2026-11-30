@@ -116,6 +116,12 @@ impl Tomar {
         self.estimacion.borrow().clone()
     }
 
+    /// Los commits de `develop` con los que se estimo (para
+    /// [`crate::estimacion::con_historia`]).
+    pub fn commits(&self) -> &Commits {
+        &self.commits
+    }
+
     /// Dependencias sin cumplir del ultimo intento.
     pub fn pendientes(&self) -> Vec<String> {
         self.pendientes.borrow().clone()

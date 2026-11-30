@@ -396,11 +396,13 @@ fn importar_en(
         i
     };
     con_rechazo(&mut i, &op);
-    if i.resultado.es_exito()
-        && let Some(p) = op.plan()
-    {
-        avisos.extend(alta::aviso_descartadas(&p.descartadas));
-        avisos.extend(aviso_sprint_cero(lote.sprint, o.sprint, p.creadas.len()));
+    if i.resultado.es_exito() {
+        // Si el `git log` fallo, `historia=sin-log` (R1-04), tambien al simular.
+        i = crate::estimacion::con_historia(i, &op.commits);
+        if let Some(p) = op.plan() {
+            avisos.extend(alta::aviso_descartadas(&p.descartadas));
+            avisos.extend(aviso_sprint_cero(lote.sprint, o.sprint, p.creadas.len()));
+        }
     }
     i
 }
