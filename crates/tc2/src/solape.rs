@@ -730,8 +730,14 @@ mod tests {
     /// las lleva como en las vistas y por ID.
     #[test]
     fn en_curso_filtra_por_estado() {
+        // IMP-2 de la ronda 1 de TASK-086: la `base:` de una tarea de lote
+        // pasa a la ficha del solape.
+        let mut de_lote = doc("TASK-003", "en-revision", None, Some("feature/task-003-x"));
+        if let Documento::Formato2(t, _) = &mut de_lote {
+            t.base = Some("lote/noche".to_owned());
+        }
         let docs = [
-            doc("TASK-003", "en-revision", None, Some("feature/task-003-x")),
+            de_lote,
             doc(
                 "TASK-001",
                 "en-curso",
@@ -763,7 +769,7 @@ mod tests {
                     id: "TASK-003".to_owned(),
                     quien: "—".to_owned(),
                     rama: Some("feature/task-003-x".to_owned()),
-                    base: None,
+                    base: Some("lote/noche".to_owned()),
                     asignado: None,
                 },
             ]

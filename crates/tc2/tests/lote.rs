@@ -54,7 +54,12 @@ struct Ci {
     integradas: RefCell<Vec<String>>,
     /// Clon con el que la plataforma doble hace los merges.
     integra: PathBuf,
+    /// El clon de quien lanza `lote`.
+    clon: PathBuf,
     entorno: Vec<(OsString, OsString)>,
+    /// Si la siguiente lectura de una revision en verde la acompana alguien
+    /// que empuja a la rama de la tarea (IMP-1 de la ronda 1).
+    interferir: RefCell<bool>,
 }
 
 impl Ci {
@@ -87,11 +92,19 @@ impl Parcial for Rc<Ci> {
             .clone()
             .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
     }
-    fn leer_revision(&self, _: Rol, _: u64, _: u64) -> Paso<RevisionPublicada> {
-        self.revision
-            .borrow()
-            .clone()
-            .ok_or_else(|| Informe::nuevo(LEER_REVISION, Resultado::Error))
+    fn leer_revision(&self, _: Rol, pr: u64, _: u64) -> Paso<RevisionPublicada> {
+        let r = self.revision.borrow().clone();
+        if r.as_ref().is_some_and(|r| r.conclusion == "success") && self.interferir.replace(false) {
+            // Alguien empuja a la rama de la tarea tras la revision y el
+            // clon de quien lanza `lote` lo ve.
+            let rama = self.prs.borrow()[pr as usize - 1].0.clone();
+            self.git(&["fetch", "-q", "origin"]);
+            self.git(&["checkout", "-q", "-B", "intruso", &format!("origin/{rama}")]);
+            self.git(&["commit", "-q", "--allow-empty", "-m", "intruso"]);
+            self.git(&["push", "-q", "origin", &format!("HEAD:refs/heads/{rama}")]);
+            comun::git::git_salida(&self.clon, &self.entorno, &["fetch", "-q", "origin"]);
+        }
+        r.ok_or_else(|| Informe::nuevo(LEER_REVISION, Resultado::Error))
     }
     fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str) -> Informe {
         let op = "integrar-en-lote";
@@ -289,7 +302,9 @@ fn bucle<'a>(f: &'a Fixture, g: &'a Git, bare: &Path, clon: &'a Path, rojo: bool
             revision: RefCell::new(None),
             integradas: RefCell::new(Vec::new()),
             integra,
+            clon: clon.to_path_buf(),
             entorno: f.entorno(),
+            interferir: RefCell::new(false),
         }),
         rojo,
         rondas: RefCell::new(0),
@@ -400,6 +415,15 @@ fn lote_de_cinco_termina_con_un_pr() {
         (Some("fin"), Some("6"))
     );
     assert_eq!(b.ci.prs.borrow().len(), 6);
+    // IMP-2 de la ronda 1: `actualizar-rama` en el worktree de una tarea del
+    // lote toma la base de su `base:` (`origin/lote/noche`), no `develop`.
+    let o = comun::lanzar(&b.wt("TASK-005"), f.entorno(), &["actualizar-rama"]);
+    let out = comun::texto(&o.stdout);
+    assert!(
+        out.contains(" base=origin/lote/noche"),
+        "{out}{}",
+        comun::texto(&o.stderr)
+    );
 }
 
 /// Criterio 2 de TASK-086: nunca se integra en rojo (la revision en rojo
@@ -426,14 +450,40 @@ fn nunca_integra_en_rojo_ni_sobre_ajeno() {
     assert!(trailers(&f, &bare).is_empty());
     assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
 
-    // Un commit ajeno en `lote/noche` tras integrar: para y no abre el PR.
+    // Un lote de dos: TASK-001 se integra.
     let f = Fixture::nueva("lote-ajeno");
     let g = f.git();
-    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None)]);
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
     let b = bucle(&f, &g, &bare, &clon, false);
-    let p = pedido(&["TASK-001"]);
+    let p = pedido(&["TASK-001", "TASK-002"]);
     let lineas = b.correr(&p, 60, Some("integrar"));
     assert_eq!(lineas.last().unwrap().valor("etapa"), Some("integrar"));
+
+    // IMP-1 de la ronda 1: con otras tareas que las del diario, para
+    // (`manifiesto-cambiado`) sin abrir el PR final.
+    let otro = b.correr(&pedido(&["TASK-001"]), 1, None);
+    assert_eq!(
+        (otro[0].valor("etapa"), otro[0].valor("motivo")),
+        (Some("parar"), Some("manifiesto-cambiado")),
+        "{}",
+        otro[0].linea()
+    );
+
+    // IMP-1 de la ronda 1: alguien empuja a la rama de TASK-002 tras su
+    // revision en verde: para (`interferida-rama`) sin integrarla.
+    *b.ci.interferir.borrow_mut() = true;
+    let lineas = b.correr(&p, 60, None);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.valor("etapa"), fin.valor("tarea"), fin.valor("motivo")),
+        (Some("parar"), Some("TASK-002"), Some("interferida-rama")),
+        "{}",
+        fin.linea()
+    );
+    assert!(!*b.ci.interferir.borrow(), "no llego a interferir");
+    assert_eq!(*b.ci.integradas.borrow(), ["TASK-001"]);
+
+    // Un commit ajeno en `lote/noche` tras integrar: para y no abre el PR.
     let otro = f.otro_clon(&bare, "ajeno");
     f.crudo(&otro, &["checkout", "-q", RAMA]);
     escribir(&otro, "ajeno.txt", "x\n");

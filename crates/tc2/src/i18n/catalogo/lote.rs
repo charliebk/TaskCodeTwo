@@ -17,6 +17,10 @@ crate::i18n::textos! {
         es: "la rama del lote tiene un commit que no es un merge del lote con lo revisado (commit=): el lote para y no abre el PR final; lo decide una persona",
         en: "the batch branch has a commit that is not a batch merge of reviewed work (commit=): the batch stops and does not open the final PR; a person decides",
     }
+    RAMA_AJENA {
+        es: "la rama del lote ya existe en origin y el lote no tiene diario: no es de este lote; elige otro --nombre o lo decide una persona",
+        en: "the batch branch already exists on origin and the batch has no log: it is not this batch's; choose another --nombre or a person decides",
+    }
     INTERFERIDA {
         es: "la rama de la tarea en origin ya no esta en el commit revisado: el lote para sin integrar",
         en: "the task branch on origin is no longer at the reviewed commit: the batch stops without merging",

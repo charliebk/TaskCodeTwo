@@ -691,3 +691,52 @@ fn c11_ruta_con_control_saneada_y_escapada() {
     assert!(!notas[0].chars().any(|c| c.is_control()), "{err:?}");
     assert!(notas[0].contains("TASK-001 (@ana: m [31m"), "{err:?}");
 }
+
+/// IMP-2 de la ronda 1 de TASK-086: el diff de una tarea de lote se lee
+/// frente a la rama de su lote (`base:`), no frente a `develop`. `lote/x`
+/// ya trae `src/x/lote.rs` (de una tarea integrada) y TASK-005 sale de el y
+/// toca solo `web/b.ts`; la propia toca `src/x/lote.rs`: sin cruce. Frente a
+/// `develop`, TASK-005 tocaria tambien `src/x/lote.rs`.
+#[test]
+fn tarea_de_lote_se_compara_con_su_lote() {
+    let f = Fixture::nueva("solape-lote");
+    let (_bare, c) = f.remoto_y_clon();
+    let commit = |fichero: &str| {
+        escribir(&c, fichero, "x\n");
+        f.crudo(&c, &["add", fichero]);
+        f.crudo(&c, &["commit", "-q", "-m", fichero]);
+    };
+    f.crudo(&c, &["checkout", "-q", "-b", "lote/x", "develop"]);
+    commit("src/x/lote.rs");
+    f.crudo(&c, &["checkout", "-q", "-b", "fix/task-005-y"]);
+    commit("web/b.ts");
+    f.crudo(&c, &["checkout", "-q", "-b", RAMA_2, "develop"]);
+    commit("src/x/lote.rs");
+    f.crudo(&c, &["push", "-q", "origin", "lote/x", "fix/task-005-y"]);
+    f.crudo(&c, &["fetch", "-q", "origin"]);
+    let lista = [EnCurso {
+        id: "TASK-005".to_owned(),
+        quien: "@ana".to_owned(),
+        rama: Some("fix/task-005-y".to_owned()),
+        base: Some("lote/x".to_owned()),
+        asignado: Asignado::persona(1001, "ana"),
+    }];
+    let g = tc2::git::Git::nuevo().con_entorno(f.entorno());
+    let s = solape::calcular(
+        &g,
+        &c,
+        "TASK-002",
+        (RAMA_2, "origin/develop"),
+        &cuenta_de_luis(),
+        &lista,
+    )
+    .unwrap();
+    assert!(s.incompletas.is_empty(), "{s:?}");
+    let ficheros: Vec<&str> = s
+        .publicadas
+        .iter()
+        .flat_map(|p| p.ficheros.iter().map(String::as_str))
+        .collect();
+    assert_eq!(ficheros, ["web/b.ts"], "{s:?}");
+    assert!(s.cruces.is_empty(), "{s:?}");
+}

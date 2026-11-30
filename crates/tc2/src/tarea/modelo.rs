@@ -77,7 +77,9 @@ pub const PREFIJO_LOTE: &str = "lote/";
 
 /// `lote/<nombre>` con un nombre de letras minusculas ASCII, cifras, `-`,
 /// `_` o `.`, que empieza por letra o cifra y no pasa de 64 caracteres: la
-/// rama de un lote (F4-7). Es lo unico que admite la clave `base:`.
+/// rama de un lote (F4-7). Es lo unico que admite la clave `base:`. Lo que
+/// `git check-ref-format` rechaza con esos caracteres (`..`, acabar en `.`
+/// o en `.lock`) se rechaza aqui, antes de escribir el diario.
 pub fn rama_de_lote_valida(rama: &str) -> bool {
     rama.strip_prefix(PREFIJO_LOTE).is_some_and(|n| {
         n.len() <= 64
@@ -85,6 +87,8 @@ pub fn rama_de_lote_valida(rama: &str) -> bool {
             && n.chars()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "-_.".contains(c))
             && !n.contains("..")
+            && !n.ends_with('.')
+            && !n.ends_with(".lock")
     })
 }
 
@@ -1083,6 +1087,12 @@ mod tests {
             ("lote/a..b", false),
             ("lote/a/b", false),
             ("develop", false),
+            // MEN-1 de la ronda 1: lo que `git check-ref-format` rechaza.
+            ("lote/a.", false),
+            ("lote/x.lock", false),
+            ("lote/x.locks", true),
+            ("lote/.a", false),
+            ("lote/a@{1", false),
         ] {
             assert_eq!(rama_de_lote_valida(rama), vale, "{rama}");
         }

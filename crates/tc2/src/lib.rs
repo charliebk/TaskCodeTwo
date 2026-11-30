@@ -366,13 +366,43 @@ fn base_de_la_rama_actual(
     };
     let leidas =
         estado::tareas(&vista, &estado::Estado::rutas(&vista)).map_err(|f| f.informe(op))?;
-    let base = leidas.iter().find_map(|(_, d)| match d {
-        Ok(tarea::Documento::Formato2(t, _)) if t.rama.as_deref() == Some(rama.as_str()) => {
-            t.base.clone()
-        }
-        _ => None,
-    });
+    let base = base_de_leidas(&leidas, &rama).map_err(|(id, error)| {
+        Informe::nuevo(op, Resultado::Rechazada)
+            .con("motivo", "tarea-ilegible")
+            .con("id", id.as_str())
+            .diagnostico(
+                Mensaje::nuevo(&i18n::catalogo::comun::TAREA_ILEGIBLE)
+                    .con("id", id)
+                    .con("error", error),
+            )
+    })?;
     Ok(git::en_origin(tarea::base_de(base.as_deref(), &rama)))
+}
+
+/// La clave `base:` de la tarea de `leidas` cuya `rama:` es `rama`. Falla
+/// cerrado (MEN-1 de la ronda 1 de TASK-086): si el `tarea.md` de la tarea
+/// cuyo ID lleva la rama (`<tipo>/task-nnn-...`) no se entiende, `Err((id,
+/// error))` en vez de caer a la base del prefijo.
+fn base_de_leidas(
+    leidas: &[estado::Leida],
+    rama: &str,
+) -> Result<Option<String>, (String, String)> {
+    let nombre = rama.split_once('/').map_or("", |(_, n)| n);
+    for (ruta, d) in leidas {
+        match d {
+            Ok(tarea::Documento::Formato2(t, _)) if t.rama.as_deref() == Some(rama) => {
+                return Ok(t.base.clone());
+            }
+            Ok(_) => {}
+            Err(e) => {
+                let id = ruta.split('/').next().unwrap_or_default();
+                if nombre.starts_with(&format!("{}-", id.to_lowercase())) {
+                    return Err((id.to_owned(), e.to_string()));
+                }
+            }
+        }
+    }
+    Ok(None)
 }
 
 /// `identidad [--json]` (F2-13) en la carpeta actual, con el terminal y los
@@ -751,6 +781,31 @@ fn orden_new(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// MEN-1 de la ronda 1 de TASK-086: la base de la rama actual es la
+    /// `base:` de la tarea con esa `rama:`; sin tarea, `None` (el prefijo);
+    /// con el `tarea.md` de la tarea de la rama ilegible, error (no se cae a
+    /// `develop`), y uno ilegible de otra tarea no molesta.
+    #[test]
+    fn base_de_leidas_falla_cerrado() {
+        let mut t = tarea::Tarea::nueva("TASK-002", "Dos", "2026-11-30");
+        t.rama = Some("fix/task-002-dos".to_owned());
+        t.base = Some("lote/noche".to_owned());
+        let bien = tarea::Documento::Formato2(t, tarea::Cuerpo::plantilla());
+        let roto = || tarea::leer("---\nroto\n");
+        assert!(roto().is_err());
+        let leidas: Vec<estado::Leida> = vec![
+            ("TASK-001/tarea.md".to_owned(), roto()),
+            ("TASK-002/tarea.md".to_owned(), Ok(bien)),
+        ];
+        assert_eq!(
+            base_de_leidas(&leidas, "fix/task-002-dos"),
+            Ok(Some("lote/noche".to_owned()))
+        );
+        assert_eq!(base_de_leidas(&leidas, "fix/task-009-x"), Ok(None));
+        let r = base_de_leidas(&leidas, "feature/task-001-uno");
+        assert_eq!(r.map_err(|(id, _)| id), Err("TASK-001".to_owned()));
+    }
 
     #[test]
     fn new_sin_titulo_o_con_salto_de_linea_es_uso() {

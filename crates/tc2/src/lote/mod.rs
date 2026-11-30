@@ -85,7 +85,7 @@ pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
     }
     let ids = match resto.as_slice() {
         [] => return Err("sin-tareas"),
-        [r] if r.contains("..") => rango(r).ok_or("rango-invalido")?,
+        [r] if r.contains("..") => rango(r)?,
         lista => {
             let mut v: Vec<String> = Vec::new();
             for id in lista {
@@ -106,24 +106,31 @@ pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
     Ok(Pedido { nombre, ids })
 }
 
-/// `TASK-a..TASK-b` con las mismas cifras y sin sufijo, `a <= b`.
-fn rango(r: &str) -> Option<Vec<String>> {
-    let (a, b) = r.split_once("..")?;
+/// `TASK-a..TASK-b` con las mismas cifras y sin sufijo, `a <= b`; el error
+/// es el `motivo=`: `rango-invalido` o, si pasa de [`MAX_TAREAS`],
+/// `demasiadas-tareas` (sin crear la lista).
+fn rango(r: &str) -> Result<Vec<String>, &'static str> {
     let cifras = |id: &str| -> Option<(usize, u64)> {
         let n = id.strip_prefix("TASK-")?;
         (crate::tarea::id_valido(id) && n.bytes().all(|c| c.is_ascii_digit()))
             .then(|| Some((n.len(), n.parse().ok()?)))
             .flatten()
     };
-    let ((ancho, desde), (ancho_b, hasta)) = (cifras(a)?, cifras(b)?);
-    if ancho != ancho_b || desde > hasta || hasta - desde >= MAX_TAREAS as u64 {
-        return None;
+    let par = r
+        .split_once("..")
+        .and_then(|(a, b)| Some((cifras(a)?, cifras(b)?)));
+    let Some(((ancho, desde), (ancho_b, hasta))) = par else {
+        return Err("rango-invalido");
+    };
+    if ancho != ancho_b || desde > hasta {
+        return Err("rango-invalido");
     }
-    Some(
-        (desde..=hasta)
-            .map(|n| format!("TASK-{n:0ancho$}"))
-            .collect(),
-    )
+    if hasta - desde >= MAX_TAREAS as u64 {
+        return Err("demasiadas-tareas");
+    }
+    Ok((desde..=hasta)
+        .map(|n| format!("TASK-{n:0ancho$}"))
+        .collect())
 }
 
 /// D2a de F1-16, mientras F1-8 A5 siga abierto: el lote no se lanza en una
@@ -276,7 +283,7 @@ impl<'a> Lote<'a> {
             }
             Some(_) => Vec::new(),
             None if rama_creada => {
-                return Ok(self.parar("rama-de-lote-ajena", Mensaje::nuevo(&txt::AJENOS)));
+                return Ok(self.parar("rama-de-lote-ajena", Mensaje::nuevo(&txt::RAMA_AJENA)));
             }
             None => Vec::new(),
         };
@@ -519,6 +526,11 @@ mod tests {
                 "id-repetido",
             ),
             (args(&["task-1", "--nombre", "n"]), "id-invalido"),
+            (
+                args(&["TASK-001..TASK-300", "--nombre", "n"]),
+                "demasiadas-tareas",
+            ),
+            (args(&["TASK-001..", "--nombre", "n"]), "rango-invalido"),
         ] {
             assert_eq!(pedido_de(&a), Err(m), "{a:?}");
         }
