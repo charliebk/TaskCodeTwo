@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1193448
 tokens_implementacion: 28707164
-tokens_revision: null
+tokens_revision: 11824377
 creado: 2026-12-01
 actualizado: 2026-12-01
 dependencias: []
@@ -56,8 +56,11 @@ Objetivo de la tarea entera:
 | 2026-12-01T15:59:32Z | diseno | agente:a11aa6b636682821e,a17a576cd8de8706b,a3f5be549e3b21854 | 60 | 136819 | 1031449 | 25120 | 47 | 1193448 | - | - |
 | 2026-12-01T16:35:15Z | implementacion | agente:aa3cf58f5a522adb0 | 202 | 314871 | 23226479 | 96585 | 30 | 23638137 | - | - |
 | 2026-12-01T16:35:18Z | implementacion | sesion:940ae0b2-00e1-413d-8ffb-ac7dac528bb6 | 16 | 16269 | 5048938 | 3804 | 1 | 5069027 | - | - |
+| 2026-12-01T17:17:16Z | revision | agente:ac1485c4b476e74cc | 136 | 216321 | 11567946 | 39974 | 15 | 11824377 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 6cbb7f58
 - 4D — 6cbb7f58: helper buscado (guardar_paso, entradas_status, push, rama_de_tarea, Pausar, git::reanudar, motivo_valido), usos buscados (guardar_todo solo en pausa_en; Pausar ampliada, sin segunda operacion), criterios citados (C1-C5), 3 tests mutados
+- rust-wasm-reviewer — da1fb49e
+- 4D ronda 1 — da1fb49e: usos buscados (es_secreto solo en guardar_todo; con_push en pausa y reanudar; retomada() en ciclo y operacion), 7 tests mutados
