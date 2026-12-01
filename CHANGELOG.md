@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-172b (feature) — coste al parar (parte b de TASK-172) (2026-12-01)
 - TASK-172a (feature) — pausa con worktree, push, nota y reanudar (parte a de TASK-172) (2026-12-01)
 - TASK-171 (feature) — F9-0 Rectificar el H9: piloto unico en Topoplanet (2026-12-01)
 - TASK-087e (feature) — Informe del lote (parte e de TASK-087) (2026-12-01)
