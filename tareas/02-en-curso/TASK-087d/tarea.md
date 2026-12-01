@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Presupuesto de tokens y de tiempo del lote, comprobado antes de reservar cada ta
 |---|---|---|---|---|
 | 2026-12-01T12:23:52Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T12:30:22Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T12:30:24Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
