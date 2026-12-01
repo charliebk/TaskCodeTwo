@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1780973
-tokens_implementacion: 8993146
+tokens_implementacion: 11832775
 tokens_revision: null
 creado: 2026-12-01
 actualizado: 2026-12-01
@@ -40,6 +40,7 @@ Presupuesto de tokens y de tiempo del lote, comprobado antes de reservar cada ta
 | 2026-12-01T12:23:52Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T12:30:22Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-01T12:30:24Z | start | automatico | persona | 0.20.0 |
+| 2026-12-01T12:56:58Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -47,6 +48,7 @@ Presupuesto de tokens y de tiempo del lote, comprobado antes de reservar cada ta
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T12:30:21Z | diseno | agente:aeaf727353661dd80 | 48 | 107066 | 1650576 | 23283 | 33 | 1780973 | - | - |
 | 2026-12-01T12:56:55Z | implementacion | agente:a9df638ccacf3f5a3 | 106 | 212415 | 8728958 | 51667 | 8 | 8993146 | - | - |
+| 2026-12-01T12:56:58Z | implementacion | sesion:940ae0b2-00e1-413d-8ffb-ac7dac528bb6 | 12 | 12536 | 2824380 | 2701 | 1 | 2839629 | - | - |
 
 ## Autorrevision
 
