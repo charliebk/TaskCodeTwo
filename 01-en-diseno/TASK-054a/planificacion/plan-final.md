@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 190 min
+Duracion estimada: 75 min (parte a del troceo; la tarea entera estimaba 190 min)
 
 Senales: orden nueva + operacion de estado + integracion con la plataforma; 6 tests nuevos (2 de integracion con repos git reales); dos verificaciones rapidas (25-40 min cada una, una por parte); al menos una ronda de revision. Pasa de 60 min: ver `## Troceo`.
 
@@ -133,3 +133,7 @@ Duracion estimada: 115 min
 - [ ] `cargo xtask verificar` (perfil rapida) en verde
 
 **Suposiciones no verificadas:** que GitHub rechaza el merge REST cuando `develop` exige cola; como usa `gitlab::estado_puertas` (`gitlab.rs:681+`) `modelo.checks`; que la guarda de `review` se extrae sin cambiar su salida (lo confirman `tests/revision.rs`); si la documentacion del plugin lista las ordenes de `tc2` y hay que anadir `finish`.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-01: TASK-054a, TASK-054b, todas en la misma rama. Este plan es el de TASK-054a; las demas partes se planifican al empezarlas.
