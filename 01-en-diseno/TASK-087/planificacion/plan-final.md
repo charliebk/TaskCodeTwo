@@ -77,12 +77,16 @@ Pendiente de la persona: D7, el troceo (abajo).
 
 ### Parte a: Arrastres de TASK-086 y TASK-039
 
+Cierra los arrastres aceptados: `integrar_en_lote` comprueba la base exacta del lote y `base_de_leidas` falla cerrado ante una rama editada a mano.
+
 Duracion estimada: 35 min
 
 - [ ] `integrar_en_lote(pr, sha, tarea, base)` rechaza un PR cuya base no sea exactamente `lote/<nombre>`, en GitHub, GitLab, el valor por defecto del trait y los dobles
 - [ ] `base_de_leidas` falla cerrado si el ID de la rama es de una tarea cuya `rama:` no coincide
 
 ### Parte b: Apartar en cascada
+
+Una parada de tarea aparta la tarea y sus dependientes del lote y el lote sigue; lo que afecta a todo el lote sigue parando.
 
 Duracion estimada: 55 min
 
@@ -93,6 +97,8 @@ Duracion estimada: 55 min
 
 ### Parte c: --reanudar y reconciliacion
 
+Un lote parado solo sigue con `--reanudar`, sin repetir integradas ni apartadas, y un merge sin anotar en el diario se reconcilia.
+
 Duracion estimada: 55 min
 
 - [ ] Una `parada` sin `reanudado` detras no avanza sin `--reanudar` y borra el progreso huerfano
@@ -101,6 +107,8 @@ Duracion estimada: 55 min
 
 ### Parte d: Presupuesto
 
+Presupuesto de tokens y de tiempo del lote, comprobado antes de reservar cada tarea con lo gastado segun `metricas::fila`.
+
 Duracion estimada: 50 min
 
 - [ ] `--presupuesto-tokens` y `--presupuesto-tiempo` quedan en `lanzado`; ampliarlos con `--reanudar` deja un evento `presupuesto`, y un diario viejo se sigue leyendo
@@ -108,6 +116,8 @@ Duracion estimada: 50 min
 - [ ] Lo gastado sale de `metricas::fila` sobre las tareas del lote y del tiempo desde `lanzado`
 
 ### Parte e: Informe del lote
+
+Informe puro del lote como cuerpo del PR final y con `tc2 lote --informe`.
 
 Duracion estimada: 50 min
 
