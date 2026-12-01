@@ -43,6 +43,7 @@ modulos!(
     importar,
     init,
     lote,
+    metricas,
     plan,
     plataforma,
     progreso,

@@ -1,0 +1,235 @@
+//! De donde lee `tc2 metricas` las tareas de un repo (F8-1):
+//!
+//! - en un repo de la 2.0, la rama de estado ([`estado::leer`]);
+//! - sin rama de estado, las carpetas de la 0.16 (`tareas/00-planificadas`
+//!   .. `tareas/04-terminadas`) del commit de `develop` (o de `HEAD` si no
+//!   hay `develop`), leidas en bloque como la rama de estado: [`Fuente016`]
+//!   es un [`Estado`] que llama `TASK-NNN/...` a
+//!   `tareas/0N-x/TASK-NNN/...`, asi que sirven [`estado::tareas`] y
+//!   [`estado::es_tarea_md`] tal cual. Como taskctl, si un ID esta en dos
+//!   carpetas gana la primera; `05-archivadas` no se lee.
+//!
+//! Solo lectura: ni `fetch`, ni worktree, ni ficheros.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use super::NOMBRE;
+use super::fila::{Fila, fila};
+use crate::contrato::{Informe, Resultado};
+use crate::estado::{self, Estado, Fallo, Vista};
+use crate::git::{self, Git};
+use crate::i18n::Mensaje;
+use crate::i18n::catalogo::metricas as txt;
+
+/// Las carpetas de estado de la 0.16 (`STATE_FOLDER` de taskctl), en el
+/// orden en que se buscan.
+pub const CARPETAS_016: [&str; 5] = [
+    "00-planificadas",
+    "01-en-diseno",
+    "02-en-curso",
+    "03-en-revision",
+    "04-terminadas",
+];
+
+/// `TASK-NNN/...` → `tareas/0N-x/TASK-NNN/...` de las `rutas` de un commit
+/// (ordenadas): solo las de [`CARPETAS_016`], y de cada ID solo la primera
+/// carpeta en que aparece.
+pub fn mapear(rutas: &[String]) -> BTreeMap<String, String> {
+    let mut carpeta_de: BTreeMap<String, &str> = BTreeMap::new();
+    let mut mapa = BTreeMap::new();
+    for ruta in rutas {
+        let Some((carpeta, resto)) = ruta.strip_prefix("tareas/").and_then(|r| r.split_once('/'))
+        else {
+            continue;
+        };
+        let Some(id) = resto.split_once('/').map(|(id, _)| id) else {
+            continue;
+        };
+        if !CARPETAS_016.contains(&carpeta) || crate::tarea::id_de_carpeta(id).is_none() {
+            continue;
+        }
+        let primera = *carpeta_de.entry(id.to_owned()).or_insert(carpeta);
+        if primera == carpeta {
+            mapa.insert(resto.to_owned(), ruta.clone());
+        }
+    }
+    mapa
+}
+
+/// Las tareas de la 0.16 de un commit como un [`Estado`] de la 2.0.
+#[derive(Debug)]
+pub struct Fuente016<'a> {
+    vista: Vista<'a>,
+    mapa: BTreeMap<String, String>,
+}
+
+impl<'a> Fuente016<'a> {
+    /// Sobre la vista de un commit.
+    pub fn nueva(vista: Vista<'a>) -> Self {
+        let mapa = mapear(&vista.rutas());
+        Self { vista, mapa }
+    }
+}
+
+impl Estado for Fuente016<'_> {
+    fn rutas(&self) -> Vec<String> {
+        self.mapa.keys().cloned().collect()
+    }
+
+    fn leer(&self, ruta: &str) -> Result<Option<String>, Fallo> {
+        match self.mapa.get(ruta) {
+            Some(real) => self.vista.leer(real),
+            None => Ok(None),
+        }
+    }
+
+    fn leer_varios(&self, rutas: &[String]) -> Result<Vec<Option<String>>, Fallo> {
+        // Una ruta que no es de la 0.16 no existe aqui: `None`, sin leerla.
+        let reales: Vec<String> = rutas
+            .iter()
+            .filter_map(|r| self.mapa.get(r).cloned())
+            .collect();
+        let mut leidos = self.vista.leer_varios(&reales)?.into_iter();
+        Ok(rutas
+            .iter()
+            .map(|r| {
+                if self.mapa.contains_key(r) {
+                    leidos.next().flatten()
+                } else {
+                    None
+                }
+            })
+            .collect())
+    }
+}
+
+/// Un repo abierto: su raiz (la del worktree principal, la misma desde una
+/// subcarpeta o desde un worktree de tarea) y el estado de sus tareas.
+pub struct Abierto<'a> {
+    /// Raiz del worktree principal.
+    pub raiz: PathBuf,
+    /// Sus tareas.
+    pub estado: Box<dyn Estado + 'a>,
+}
+
+/// El repo de `dir`: la rama de estado si la hay; si no, las carpetas de la
+/// 0.16 de `develop` (o `HEAD`).
+pub fn abrir<'a>(g: &'a Git, dir: &Path) -> Result<Abierto<'a>, Informe> {
+    let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
+    match estado::leer(g, &principal) {
+        Ok(v) => {
+            return Ok(Abierto {
+                raiz: principal,
+                estado: Box::new(v),
+            });
+        }
+        Err(i) if i.valor("motivo") == Some("sin-rama-de-estado") => {}
+        Err(i) => return Err(i.renombrado(NOMBRE)),
+    }
+    let mut commit = None;
+    for r in ["refs/heads/develop", "HEAD"] {
+        commit = git::commit_de(g, &principal, NOMBRE, r)?;
+        if commit.is_some() {
+            break;
+        }
+    }
+    let Some(c) = commit else {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "sin-commit")
+            .diagnostico(
+                Mensaje::nuevo(&txt::SIN_COMMIT).con("repo", principal.display().to_string()),
+            ));
+    };
+    let vista = Vista::nueva(g, &principal, Some(c)).map_err(|i| i.renombrado(NOMBRE))?;
+    Ok(Abierto {
+        raiz: principal,
+        estado: Box::new(Fuente016::nueva(vista)),
+    })
+}
+
+/// Las filas de las tareas de `estado`, de `proyecto`, y cuantos
+/// `tarea.md` no se pudieron leer.
+pub fn filas(estado: &dyn Estado, proyecto: &str) -> Result<(Vec<Fila>, usize), Fallo> {
+    let rutas = estado.rutas();
+    let leidas = estado::tareas(estado, &rutas)?;
+    let mut filas = Vec::new();
+    let mut ilegibles = 0;
+    for (ruta, doc) in &leidas {
+        let Ok(doc) = doc else {
+            ilegibles += 1;
+            continue;
+        };
+        let carpeta = ruta.split_once('/').map_or("", |(c, _)| c);
+        let prefijo = format!("{carpeta}/revision/");
+        let informes: Vec<&str> = rutas
+            .iter()
+            .filter_map(|r| r.strip_prefix(&prefijo))
+            .filter(|n| !n.contains('/'))
+            .collect();
+        filas.push(fila(proyecto, doc, &informes));
+    }
+    Ok((filas, ilegibles))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Criterio 2: el prefijo `tareas/0N-x/` se quita (la ruta corta es la
+    /// de la rama de estado), solo de las carpetas de la 0.16, y un ID
+    /// repetido se queda con la primera carpeta.
+    #[test]
+    fn fuente_016_mapea_rutas() {
+        let rutas: Vec<String> = [
+            "README.md",
+            "tareas/00-planificadas/TASK-002/tarea.md",
+            "tareas/04-terminadas/TASK-001/revision/informe-revision-2-x.md",
+            "tareas/04-terminadas/TASK-001/tarea.md",
+            "tareas/04-terminadas/TASK-002/tarea.md",
+            "tareas/05-archivadas/TASK-003/tarea.md",
+            "tareas/ROADMAP.md",
+        ]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+        let m = mapear(&rutas);
+        let claves: Vec<&str> = m.keys().map(String::as_str).collect();
+        assert_eq!(
+            claves,
+            vec![
+                "TASK-001/revision/informe-revision-2-x.md",
+                "TASK-001/tarea.md",
+                "TASK-002/tarea.md"
+            ]
+        );
+        assert_eq!(
+            m.get("TASK-002/tarea.md").map(String::as_str),
+            Some("tareas/00-planificadas/TASK-002/tarea.md")
+        );
+        assert!(claves.iter().all(|r| !r.starts_with("tareas/")));
+    }
+
+    /// Solo cuentan los informes de `revision/` mismo (uno en una
+    /// subcarpeta no es una ronda) y un `tarea.md` que no se lee cuenta en
+    /// `ilegibles`, sin fila.
+    #[test]
+    fn informes_en_subcarpeta_e_ilegibles() -> Result<(), Fallo> {
+        let md =
+            crate::metricas::fila::tests::md_016(&[("2026-11-01T10:00:00Z", "finish", "0.16.1")]);
+        let e = crate::estado::prueba::EnMemoria::de_rutas(&[
+            ("TASK-001/tarea.md", md),
+            ("TASK-001/revision/informe-revision-1.md", "x".to_owned()),
+            (
+                "TASK-001/revision/rondas/informe-revision-9.md",
+                "x".to_owned(),
+            ),
+            ("TASK-002/tarea.md", "no es un tarea.md".to_owned()),
+        ]);
+        let (f, ilegibles) = filas(&e, "p")?;
+        assert_eq!(f.len(), 1);
+        assert_eq!(f.first().and_then(|x| x.rondas), Some(1));
+        assert_eq!(ilegibles, 1);
+        Ok(())
+    }
+}

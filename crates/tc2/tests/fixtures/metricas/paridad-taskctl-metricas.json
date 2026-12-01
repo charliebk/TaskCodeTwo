@@ -1,0 +1,409 @@
+{
+ "filas": {
+  "TASK-001": {
+   "curso": 75,
+   "diseno": 25,
+   "revision": 65,
+   "rondas": 2,
+   "tokens": [
+    1000,
+    20000,
+    9000
+   ]
+  },
+  "TASK-002": {
+   "curso": 60,
+   "diseno": 10,
+   "revision": 30,
+   "rondas": 1,
+   "tokens": [
+    2000,
+    null,
+    4000
+   ]
+  },
+  "TASK-003": {
+   "curso": 45,
+   "diseno": 5,
+   "revision": 310,
+   "rondas": 3,
+   "tokens": [
+    3000,
+    30000,
+    12000
+   ]
+  },
+  "TASK-004": {
+   "curso": 45,
+   "diseno": 60,
+   "revision": 15,
+   "rondas": null,
+   "tokens": [
+    null,
+    null,
+    null
+   ]
+  },
+  "TASK-005": {
+   "curso": 180,
+   "diseno": 15,
+   "revision": 50,
+   "rondas": 2,
+   "tokens": [
+    500,
+    8000,
+    null
+   ]
+  },
+  "TASK-006": {
+   "curso": 30,
+   "diseno": 30,
+   "revision": 10,
+   "rondas": 1,
+   "tokens": [
+    100,
+    200,
+    300
+   ]
+  },
+  "TASK-007": {
+   "curso": "dia",
+   "diseno": "dia",
+   "revision": "dia",
+   "rondas": 2,
+   "tokens": [
+    700,
+    7000,
+    1700
+   ]
+  },
+  "TASK-008": {
+   "curso": null,
+   "diseno": 30,
+   "revision": null,
+   "rondas": null,
+   "tokens": [
+    50,
+    null,
+    null
+   ]
+  },
+  "TASK-009": {
+   "curso": 80,
+   "diseno": 40,
+   "revision": 5,
+   "rondas": 1,
+   "tokens": [
+    900,
+    9000,
+    900
+   ]
+  },
+  "TASK-010": {
+   "curso": 60,
+   "diseno": 30,
+   "revision": 180,
+   "rondas": 4,
+   "tokens": [
+    1100,
+    11000,
+    5100
+   ]
+  }
+ },
+ "por_version": {
+  "sinVersion": {
+   "aprobadasPrimera": 0,
+   "completaS": null,
+   "conHallazgos": 0,
+   "conRevision": 1,
+   "hallazgosPorOrigen": {
+    "especificacion": 0,
+    "implementacion": 0,
+    "plan": 0,
+    "sin clasificar": 0
+   },
+   "hallazgosPorSeveridad": {
+    "CRITICO": 0,
+    "IMPORTANTE": 0,
+    "MENOR": 0,
+    "desconocida": 0
+   },
+   "n": 1,
+   "pctAprobadaPrimera": 0,
+   "rondasMedia": 1,
+   "sinRevision": 0,
+   "sinTablaHallazgos": 1,
+   "tests": null,
+   "tokens": {
+    "diseno": {
+     "conDato": 1,
+     "media": 100,
+     "suma": 100
+    },
+    "implementacion": {
+     "conDato": 1,
+     "media": 200,
+     "suma": 200
+    },
+    "revision": {
+     "conDato": 1,
+     "media": 300,
+     "suma": 300
+    }
+   },
+   "version": null
+  },
+  "terminadas": 9,
+  "versiones": [
+   {
+    "aprobadasPrimera": 0,
+    "completaS": null,
+    "conHallazgos": 0,
+    "conRevision": 1,
+    "hallazgosPorOrigen": {
+     "especificacion": 0,
+     "implementacion": 0,
+     "plan": 0,
+     "sin clasificar": 0
+    },
+    "hallazgosPorSeveridad": {
+     "CRITICO": 0,
+     "IMPORTANTE": 0,
+     "MENOR": 0,
+     "desconocida": 0
+    },
+    "n": 1,
+    "pctAprobadaPrimera": 0,
+    "rondasMedia": 1,
+    "sinRevision": 0,
+    "sinTablaHallazgos": 1,
+    "tests": null,
+    "tokens": {
+     "diseno": {
+      "conDato": 1,
+      "media": 900,
+      "suma": 900
+     },
+     "implementacion": {
+      "conDato": 1,
+      "media": 9000,
+      "suma": 9000
+     },
+     "revision": {
+      "conDato": 1,
+      "media": 900,
+      "suma": 900
+     }
+    },
+    "version": "0.9.0"
+   },
+   {
+    "aprobadasPrimera": 0,
+    "completaS": null,
+    "conHallazgos": 0,
+    "conRevision": 2,
+    "hallazgosPorOrigen": {
+     "especificacion": 0,
+     "implementacion": 0,
+     "plan": 0,
+     "sin clasificar": 0
+    },
+    "hallazgosPorSeveridad": {
+     "CRITICO": 0,
+     "IMPORTANTE": 0,
+     "MENOR": 0,
+     "desconocida": 0
+    },
+    "n": 2,
+    "pctAprobadaPrimera": 0,
+    "rondasMedia": 3,
+    "sinRevision": 0,
+    "sinTablaHallazgos": 2,
+    "tests": null,
+    "tokens": {
+     "diseno": {
+      "conDato": 2,
+      "media": 900,
+      "suma": 1800
+     },
+     "implementacion": {
+      "conDato": 2,
+      "media": 9000,
+      "suma": 18000
+     },
+     "revision": {
+      "conDato": 2,
+      "media": 3400,
+      "suma": 6800
+     }
+    },
+    "version": "0.12.0"
+   },
+   {
+    "aprobadasPrimera": 0,
+    "completaS": null,
+    "conHallazgos": 0,
+    "conRevision": 2,
+    "hallazgosPorOrigen": {
+     "especificacion": 0,
+     "implementacion": 0,
+     "plan": 0,
+     "sin clasificar": 0
+    },
+    "hallazgosPorSeveridad": {
+     "CRITICO": 0,
+     "IMPORTANTE": 0,
+     "MENOR": 0,
+     "desconocida": 0
+    },
+    "n": 2,
+    "pctAprobadaPrimera": 0,
+    "rondasMedia": 1.5,
+    "sinRevision": 0,
+    "sinTablaHallazgos": 2,
+    "tests": null,
+    "tokens": {
+     "diseno": {
+      "conDato": 2,
+      "media": 1500,
+      "suma": 3000
+     },
+     "implementacion": {
+      "conDato": 1,
+      "media": 20000,
+      "suma": 20000
+     },
+     "revision": {
+      "conDato": 2,
+      "media": 6500,
+      "suma": 13000
+     }
+    },
+    "version": "0.14.0"
+   },
+   {
+    "aprobadasPrimera": 0,
+    "completaS": null,
+    "conHallazgos": 0,
+    "conRevision": 2,
+    "hallazgosPorOrigen": {
+     "especificacion": 0,
+     "implementacion": 0,
+     "plan": 0,
+     "sin clasificar": 0
+    },
+    "hallazgosPorSeveridad": {
+     "CRITICO": 0,
+     "IMPORTANTE": 0,
+     "MENOR": 0,
+     "desconocida": 0
+    },
+    "n": 3,
+    "pctAprobadaPrimera": 0,
+    "rondasMedia": 2.5,
+    "sinRevision": 1,
+    "sinTablaHallazgos": 2,
+    "tests": null,
+    "tokens": {
+     "diseno": {
+      "conDato": 2,
+      "media": 1750,
+      "suma": 3500
+     },
+     "implementacion": {
+      "conDato": 2,
+      "media": 19000,
+      "suma": 38000
+     },
+     "revision": {
+      "conDato": 1,
+      "media": 12000,
+      "suma": 12000
+     }
+    },
+    "version": "0.16.1"
+   }
+  ]
+ },
+ "tareas": {
+  "TASK-001": {
+   "carpeta": "04-terminadas",
+   "revision": [
+    "informe-revision-1.md",
+    "informe-revision-2.md",
+    "peticion-revision-1.md"
+   ],
+   "tarea": "---\nid: TASK-001\ntitulo: \"Tarea sintetica 1\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-001-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 1000\ntokens_implementacion: 20000\ntokens_revision: 9000\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 1.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-01T09:00:00Z | plan | manual | persona | 0.14.0 |\n| 2026-10-01T09:20:00Z | approve | manual | persona | 0.14.0 |\n| 2026-10-01T09:25:00Z | start | manual | persona | 0.14.0 |\n| 2026-10-01T10:40:00Z | review | manual | persona | 0.14.0 |\n| 2026-10-01T11:30:00Z | review | manual | persona | 0.14.0 |\n| 2026-10-01T11:45:00Z | finish | manual | persona | 0.14.0 |\n"
+  },
+  "TASK-002": {
+   "carpeta": "04-terminadas",
+   "revision": [
+    "informe-revision-1-rust-wasm-reviewer.md",
+    "informe-revision-1-code-quality-reviewer.md"
+   ],
+   "tarea": "---\nid: TASK-002\ntitulo: \"Tarea sintetica 2\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-002-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 2000\ntokens_implementacion: null\ntokens_revision: 4000\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 2.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-02T09:00:00Z | plan | manual | persona | 0.14.0 |\n| 2026-10-02T09:10:00Z | start | manual | persona | 0.14.0 |\n| 2026-10-02T09:40:00Z | pausa | manual | persona | 0.14.0 |\n| 2026-10-02T10:00:00Z | pausa | manual | persona | 0.14.0 |\n| 2026-10-02T11:30:00Z | start | manual | persona | 0.14.0 |\n| 2026-10-02T12:00:00Z | review | manual | persona | 0.14.0 |\n| 2026-10-02T12:30:00Z | finish | manual | persona | 0.14.0 |\n"
+  },
+  "TASK-003": {
+   "carpeta": "04-terminadas",
+   "revision": [
+    "informe-revision-1.md",
+    "informe-revision-2-x.md",
+    "informe-revision-3-x.md"
+   ],
+   "tarea": "---\nid: TASK-003\ntitulo: \"Tarea sintetica 3\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-003-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 3000\ntokens_implementacion: 30000\ntokens_revision: 12000\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 3.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-03T09:00:00Z | plan | manual | persona | 0.14.0 |\n| 2026-10-03T09:05:00Z | start | manual | persona | 0.14.0 |\n| 2026-10-03T09:50:00Z | review | manual | persona | 0.14.0 |\n| 2026-10-03T10:30:00Z | finish | manual | persona | 0.14.0 |\n| 2026-10-03T14:00:00Z | review | manual | persona | 0.16.1 |\n| 2026-10-03T14:40:00Z | review | manual | persona | 0.16.1 |\n| 2026-10-03T15:00:00Z | finish | manual | persona | 0.16.1 |\n"
+  },
+  "TASK-004": {
+   "carpeta": "04-terminadas",
+   "revision": [],
+   "tarea": "---\nid: TASK-004\ntitulo: \"Tarea sintetica 4\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-004-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: null\ntokens_implementacion: null\ntokens_revision: null\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 4.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-04T08:00:00Z | plan | manual | persona | 0.16.1 |\n| 2026-10-04T08:30:00Z | plan | manual | persona | 0.16.1 |\n| 2026-10-04T09:00:00Z | start | manual | persona | 0.16.1 |\n| 2026-10-04T09:45:00Z | review | manual | persona | 0.16.1 |\n| 2026-10-04T10:00:00Z | finish | manual | persona | 0.16.1 |\n"
+  },
+  "TASK-005": {
+   "carpeta": "04-terminadas",
+   "revision": [
+    "informe-revision-1.md",
+    "informe-revision-2.md",
+    "peticion-revision-2.md"
+   ],
+   "tarea": "---\nid: TASK-005\ntitulo: \"Tarea sintetica 5\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-005-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 500\ntokens_implementacion: 8000\ntokens_revision: null\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 5.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-05T09:00:00Z | plan | manual | persona | 0.16.1 |\n| 2026-10-05T09:15:00Z | start | manual | persona | 0.16.1 |\n| 2026-10-05T12:15:00Z | review | manual | persona | 0.16.1 |\n| 2026-10-05T12:45:00Z | pausa | manual | persona | 0.16.1 |\n| 2026-10-05T14:00:00Z | review | manual | persona | 0.16.1 |\n| 2026-10-05T14:20:00Z | finish | manual | persona | 0.16.1 |\n"
+  },
+  "TASK-006": {
+   "carpeta": "04-terminadas",
+   "revision": [
+    "informe-revision-1.md"
+   ],
+   "tarea": "---\nid: TASK-006\ntitulo: \"Tarea sintetica 6\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-006-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 100\ntokens_implementacion: 200\ntokens_revision: 300\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 6.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-06T09:00:00Z | plan | manual | persona |  |\n| 2026-10-06T09:30:00Z | start | manual | persona |  |\n| 2026-10-06T10:00:00Z | review | manual | persona |  |\n| 2026-10-06T10:10:00Z | finish | manual | persona |  |\n"
+  },
+  "TASK-007": {
+   "carpeta": "04-terminadas",
+   "revision": [
+    "informe-revision-1.md",
+    "informe-revision-2.md"
+   ],
+   "tarea": "---\nid: TASK-007\ntitulo: \"Tarea sintetica 7\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-007-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 700\ntokens_implementacion: 7000\ntokens_revision: 1700\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 7.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-07 | plan | manual | persona |  |\n| 2026-10-07 | start | manual | persona |  |\n| 2026-10-08 | review | manual | persona |  |\n| 2026-10-08 | finish | manual | persona | 0.12.0 |\n"
+  },
+  "TASK-008": {
+   "carpeta": "02-en-curso",
+   "revision": [],
+   "tarea": "---\nid: TASK-008\ntitulo: \"Tarea sintetica 8\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: en-curso\nplan_aprobado: true\nrama: feature/task-008-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 50\ntokens_implementacion: null\ntokens_revision: null\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 8.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-08T09:00:00Z | plan | manual | persona | 0.16.1 |\n| 2026-10-08T09:30:00Z | start | manual | persona | 0.16.1 |\n"
+  },
+  "TASK-009": {
+   "carpeta": "04-terminadas",
+   "revision": [
+    "informe-revision-1.md"
+   ],
+   "tarea": "---\nid: TASK-009\ntitulo: \"Tarea sintetica 9\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-009-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 900\ntokens_implementacion: 9000\ntokens_revision: 900\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 9.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-09T09:00:00Z | plan | manual | persona | 0.9.0 |\n| 2026-10-09T09:40:00Z | start | manual | persona | 0.9.0 |\n| 2026-10-09T11:00:00Z | review | manual | persona | 0.9.0 |\n| 2026-10-09T11:05:00Z | finish | manual | persona | 0.9.0 |\n"
+  },
+  "TASK-010": {
+   "carpeta": "04-terminadas",
+   "revision": [
+    "informe-revision-1.md",
+    "informe-revision-2.md",
+    "informe-revision-3.md",
+    "informe-revision-4.md"
+   ],
+   "tarea": "---\nid: TASK-010\ntitulo: \"Tarea sintetica 10\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-010-sintetica\nasignado_a: ana@example.com\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: 1100\ntokens_implementacion: 11000\ntokens_revision: 5100\ncreado: 2026-10-01\nactualizado: 2026-10-01\ndependencias: []\n---\n## Objetivo\n\nObjetivo de la tarea 10.\n\n## Criterios de aceptacion\n- [x] C1\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n| 2026-10-10T09:00:00Z | plan | manual | persona | 0.12.0 |\n| 2026-10-10T09:30:00Z | start | manual | persona | 0.12.0 |\n| 2026-10-10T10:30:00Z | review | manual | persona | 0.12.0 |\n| 2026-10-10T13:00:00Z | review | manual | persona | 0.12.0 |\n| 2026-10-10T13:30:00Z | finish | manual | persona | 0.12.0 |\n"
+  }
+ },
+ "taskctl": "0.20.0"
+}

@@ -175,6 +175,27 @@ pub fn ventanas_pausa(transiciones: &[Paso]) -> Vec<(i64, i64)> {
     v
 }
 
+/// Minutos de calendario de `ini` a `fin` sin la union de las `pausas` que
+/// caen dentro, y sin tope (la cifra de la 0.16 para F8-1, TASK-086 de
+/// taskctl: `duracionSinPausas`). `None` si `fin` es anterior a `ini`.
+pub fn sin_pausas(ini: i64, fin: i64, pausas: &[(i64, i64)]) -> Option<f64> {
+    if fin < ini {
+        return None;
+    }
+    let mut dentro: Vec<(i64, i64)> = pausas
+        .iter()
+        .map(|(a, b)| ((*a).max(ini), (*b).min(fin)))
+        .filter(|(a, b)| a < b)
+        .collect();
+    dentro.sort_unstable();
+    let (mut pausado, mut hasta) = (0, ini);
+    for (a, b) in dentro {
+        pausado += b - a.max(hasta).min(b);
+        hasta = hasta.max(b);
+    }
+    Some((fin - ini - pausado) as f64 / 60.0)
+}
+
 /// Minutos activos entre `ini` y `fin`: los huecos entre los eventos de
 /// dentro (y los bordes de las pausas), sin los que caen en una pausa, y
 /// con cada hueco de mas de [`UMBRAL_MIN`] contado como [`UMBRAL_MIN`].
@@ -332,6 +353,25 @@ mod tests {
             ..Eventos::default()
         };
         assert_eq!(real(&e).map(|r| r.cierre), Ok(10.0));
+    }
+
+    /// F8-1: calendario sin tope menos la union de las pausas (dos `pausa`
+    /// seguidas dan ventanas solapadas que se cuentan una vez); la parte de
+    /// una pausa fuera del tramo no resta; fin antes que inicio, `None`.
+    #[test]
+    fn sin_pausas_union_y_sin_tope() {
+        let t = vec![
+            paso(h(10, 0), "plan"),
+            paso(h(10, 20), "pausa"),
+            paso(h(10, 25), "pausa"),
+            paso(h(11, 20), "start"),
+            paso(h(14, 0), "finish"),
+        ];
+        let v = ventanas_pausa(&t);
+        assert_eq!(sin_pausas(h(10, 0), h(14, 0), &v), Some(180.0));
+        assert_eq!(sin_pausas(h(10, 50), h(14, 0), &v), Some(160.0));
+        assert_eq!(sin_pausas(h(12, 0), h(14, 0), &[]), Some(120.0));
+        assert_eq!(sin_pausas(h(14, 0), h(12, 0), &v), None);
     }
 
     #[test]

@@ -1,0 +1,280 @@
+//! La fila de metricas de una tarea (F8-1), con las reglas de
+//! `calcularFila` de taskctl 0.16 (`src/core/metricas.ts`), que es lo que
+//! midio `docs/auditoria/EFECTO-016-2026-11-13.md`:
+//!
+//! - version de cierre: la columna `version` del ultimo `finish` de
+//!   `## Transiciones`, en el orden del fichero; si no es una version semver,
+//!   ninguna (nunca se deduce por la fecha);
+//! - duraciones de calendario, sin tope y sin las pausas
+//!   ([`sin_pausas`] sobre [`ventanas_pausa`], la misma regla que la
+//!   estimacion): diseno del primer `plan` al primer `start`, curso de ahi a
+//!   la primera `review`, revision de ahi al ultimo `finish`, y total del
+//!   primer `plan` al ultimo `finish`;
+//! - rondas: el mayor N de `revision/informe-revision-N[-revisor].md`;
+//!   ninguna sin informes (no es 0);
+//! - tokens: los del frontmatter (`None` = sin registrar, no 0).
+//!
+//! Una tarea con alguna fila de solo dia (`AAAA-MM-DD`, anteriores a
+//! TASK-052 de la 0.16) no tiene duraciones: taskctl las daba en dias
+//! enteros, una precision que no se suma a minutos. Las filas con una fecha
+//! que no es ni dia ni instante no cuentan, como en taskctl.
+//!
+//! Puro: no lee git ni ficheros.
+
+use crate::estimacion::real::{Paso, sin_pausas, ventanas_pausa};
+use crate::tarea::{Cuerpo, Documento, FilaTransicion};
+
+/// Las fases de los tokens, en el orden de [`Fila::tokens`].
+pub const FASES_TOKENS: [&str; 3] = ["diseno", "implementacion", "revision"];
+
+/// Lo que se mide de una tarea.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Fila {
+    /// Proyecto (la carpeta del repo): `TASK-NNN` se repite entre repos.
+    pub proyecto: String,
+    /// `TASK-NNN`.
+    pub id: String,
+    /// Estado del frontmatter (`terminada`...).
+    pub estado: String,
+    /// Version del ultimo `finish`, si es semver.
+    pub version_cierre: Option<String>,
+    /// Dia (`AAAA-MM-DD`) del ultimo `finish` en el tiempo.
+    pub dia_cierre: Option<String>,
+    /// Minutos del primer `plan` al ultimo `finish`, sin pausas.
+    pub total_min: Option<f64>,
+    /// Minutos del primer `plan` al primer `start`, sin pausas.
+    pub diseno_min: Option<f64>,
+    /// Minutos del primer `start` a la primera `review`, sin pausas.
+    pub curso_min: Option<f64>,
+    /// Minutos de la primera `review` al ultimo `finish`, sin pausas.
+    pub revision_min: Option<f64>,
+    /// Mayor N de los informes de revision.
+    pub rondas: Option<u32>,
+    /// Tokens de diseno, implementacion y revision ([`FASES_TOKENS`]).
+    pub tokens: [Option<u64>; 3],
+}
+
+/// Una fila de transicion legible: instante (a medianoche si es de dia) y
+/// si es de solo dia.
+fn marca(f: &FilaTransicion<'_>) -> Option<(i64, bool)> {
+    if let Some(ts) = f.fecha {
+        return Some((ts, false));
+    }
+    let t = f.texto_fecha;
+    let es_dia = t.len() == 10 && t.bytes().filter(|b| *b == b'-').count() == 2;
+    es_dia
+        .then(|| crate::fecha::ms_de_iso(t))
+        .flatten()
+        .map(|ms| (ms.div_euclid(1000), true))
+}
+
+/// La ronda de un nombre `informe-revision-N[-revisor].md` (revisor en
+/// `[a-z0-9-]`, como `INFORME_REVISION_RE` de taskctl); otro nombre, `None`.
+pub fn ronda_de_informe(nombre: &str) -> Option<u32> {
+    let resto = nombre
+        .strip_prefix("informe-revision-")?
+        .strip_suffix(".md")?;
+    let (num, revisor) = match resto.split_once('-') {
+        Some((n, r)) => (n, Some(r)),
+        None => (resto, None),
+    };
+    let revisor_ok = revisor.is_none_or(|r| {
+        !r.is_empty()
+            && r.bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    });
+    (revisor_ok && !num.is_empty() && num.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| num.parse().ok())
+        .flatten()
+}
+
+/// La fila de `doc` en `proyecto`, con los nombres de los ficheros de su
+/// carpeta `revision/` (`informes`).
+pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
+    let (id, estado, tokens, cuerpo) = match doc {
+        Documento::Formato1(t, c) => (
+            &t.id,
+            &t.estado,
+            [t.tokens_diseno, t.tokens_implementacion, t.tokens_revision],
+            c,
+        ),
+        Documento::Formato2(t, c) => (
+            &t.id,
+            &t.estado,
+            [t.tokens_diseno, t.tokens_implementacion, t.tokens_revision],
+            c,
+        ),
+    };
+    let rondas = informes
+        .iter()
+        .filter_map(|n| ronda_de_informe(n))
+        .max()
+        .filter(|n| *n > 0);
+    let mut f = Fila {
+        proyecto: proyecto.to_owned(),
+        id: id.clone(),
+        estado: estado.clone(),
+        version_cierre: None,
+        dia_cierre: None,
+        total_min: None,
+        diseno_min: None,
+        curso_min: None,
+        revision_min: None,
+        rondas,
+        tokens,
+    };
+    duraciones(cuerpo, &mut f);
+    f
+}
+
+/// Version y dia de cierre y duraciones de `cuerpo`, en `f`.
+fn duraciones(cuerpo: &Cuerpo, f: &mut Fila) {
+    let filas: Vec<(FilaTransicion<'_>, (i64, bool))> = cuerpo
+        .transiciones()
+        .into_iter()
+        .filter_map(|t| marca(&t).map(|m| (t, m)))
+        .collect();
+    let finishes = || filas.iter().filter(|(t, _)| t.fase == "finish");
+    f.version_cierre = finishes()
+        .next_back()
+        .map(|(t, _)| t.version)
+        .filter(|v| distribucion::version_valida(v))
+        .map(str::to_owned);
+    // El ultimo en el tiempo; a igual instante, el ultimo del fichero.
+    f.dia_cierre = finishes()
+        .fold(None::<&(FilaTransicion<'_>, (i64, bool))>, |a, x| match a {
+            Some(y) if y.1.0 > x.1.0 => Some(y),
+            _ => Some(x),
+        })
+        .and_then(|(t, _)| t.texto_fecha.get(..10))
+        .map(str::to_owned);
+    if filas.iter().any(|(_, (_, dia))| *dia) {
+        return;
+    }
+    let pasos: Vec<Paso> = filas
+        .iter()
+        .map(|(t, (ts, _))| Paso {
+            ts: *ts,
+            fase: t.fase.to_owned(),
+        })
+        .collect();
+    let de = |fase: &'static str| pasos.iter().filter(move |p| p.fase == fase).map(|p| p.ts);
+    let (plan, start, review) = (de("plan").min(), de("start").min(), de("review").min());
+    let finish = de("finish").max();
+    let pausas = ventanas_pausa(&pasos);
+    let entre = |a: Option<i64>, b: Option<i64>| sin_pausas(a?, b?, &pausas);
+    f.diseno_min = entre(plan, start);
+    f.curso_min = entre(start, review);
+    f.revision_min = entre(review, finish);
+    f.total_min = entre(plan, finish);
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+    use crate::tarea::ErrorTarea;
+
+    /// Un `tarea.md` de la 0.16 con `filas` de `## Transiciones`
+    /// (`fecha | fase | version`).
+    pub(crate) fn md_016(filas: &[(&str, &str, &str)]) -> String {
+        let mut t = String::from(
+            "---\nid: TASK-001\ntitulo: \"Uno\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-001-uno\nasignado_a: ana\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: null\ntokens_implementacion: 1000\ntokens_revision: null\ncreado: 2026-11-01\nactualizado: 2026-11-01\ndependencias: []\n---\n## Objetivo\n\nUno.\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n",
+        );
+        for (fecha, fase, version) in filas {
+            t.push_str(&format!(
+                "| {fecha} | {fase} | manual | persona | {version} |\n"
+            ));
+        }
+        t
+    }
+
+    /// [`md_016`] leido.
+    pub(crate) fn doc_016(filas: &[(&str, &str, &str)]) -> Result<Documento, ErrorTarea> {
+        crate::tarea::leer(&md_016(filas))
+    }
+
+    /// Criterio 1: un hueco de 3 h sin eventos con una pausa de 1 h dentro
+    /// cuenta 120 min (calendario, sin el tope de 45 de la estimacion), mas
+    /// el resto de tramos.
+    #[test]
+    fn plan_a_finish_sin_pausas_sin_tope() -> Result<(), ErrorTarea> {
+        let d = doc_016(&[
+            ("2026-11-01T09:00:00Z", "plan", "0.16.1"),
+            ("2026-11-01T09:10:00Z", "start", "0.16.1"),
+            ("2026-11-01T10:00:00Z", "pausa", "0.16.1"),
+            ("2026-11-01T11:00:00Z", "review", "0.16.1"),
+            ("2026-11-01T12:10:00Z", "review", "0.16.1"),
+            ("2026-11-01T12:20:00Z", "finish", "0.16.1"),
+        ])?;
+        let f = fila("p", &d, &[]);
+        assert_eq!(f.diseno_min, Some(10.0));
+        assert_eq!(f.curso_min, Some(50.0));
+        assert_eq!(f.revision_min, Some(80.0));
+        assert_eq!(f.total_min, Some(140.0));
+        assert_eq!(f.tokens, [None, Some(1000), None]);
+        assert_eq!(f.rondas, None);
+        let d = doc_016(&[
+            ("2026-11-01T09:00:00Z", "plan", "0.16.1"),
+            ("2026-11-01T09:30:00Z", "pausa", "0.16.1"),
+            ("2026-11-01T10:30:00Z", "start", "0.16.1"),
+            ("2026-11-01T12:00:00Z", "finish", "0.16.1"),
+        ])?;
+        // De 09:00 a 12:00 (3 h) sin la pausa de 1 h: 120.
+        assert_eq!(fila("p", &d, &[]).total_min, Some(120.0));
+        Ok(())
+    }
+
+    /// La version es la del ultimo `finish` del fichero (una tarea
+    /// reabierta se cierra con la version nueva), y solo si es semver; el
+    /// dia de cierre, el del ultimo `finish` en el tiempo.
+    #[test]
+    fn version_del_ultimo_finish() -> Result<(), ErrorTarea> {
+        let d = doc_016(&[
+            ("2026-11-01T09:00:00Z", "plan", "0.14.0"),
+            ("2026-11-01T10:00:00Z", "finish", "0.14.0"),
+            ("2026-11-03T10:00:00Z", "finish", "0.16.1"),
+        ])?;
+        let f = fila("p", &d, &[]);
+        assert_eq!(f.version_cierre.as_deref(), Some("0.16.1"));
+        assert_eq!(f.dia_cierre.as_deref(), Some("2026-11-03"));
+        let d = doc_016(&[("2026-11-01T10:00:00Z", "finish", "abc1234")])?;
+        assert_eq!(fila("p", &d, &[]).version_cierre, None);
+        Ok(())
+    }
+
+    /// Con una fila de solo dia no hay duraciones (ni se inventan), pero si
+    /// version y dia de cierre.
+    #[test]
+    fn precision_de_dia_sin_duraciones() -> Result<(), ErrorTarea> {
+        let d = doc_016(&[
+            ("2026-10-01", "plan", ""),
+            ("2026-10-01T10:00:00Z", "start", "0.12.0"),
+            ("2026-10-02", "finish", "0.12.0"),
+        ])?;
+        let f = fila("p", &d, &[]);
+        assert_eq!((f.total_min, f.diseno_min), (None, None));
+        assert_eq!(f.version_cierre.as_deref(), Some("0.12.0"));
+        assert_eq!(f.dia_cierre.as_deref(), Some("2026-10-02"));
+        Ok(())
+    }
+
+    #[test]
+    fn rondas_por_el_mayor_informe() -> Result<(), ErrorTarea> {
+        let d = doc_016(&[("2026-11-01T10:00:00Z", "finish", "0.16.1")])?;
+        let f = fila(
+            "p",
+            &d,
+            &[
+                "informe-revision-1.md",
+                "informe-revision-3-rust-wasm-reviewer.md",
+                "peticion-revision-4.md",
+                "informe-revision-9-X.md",
+            ],
+        );
+        assert_eq!(f.rondas, Some(3));
+        assert_eq!(ronda_de_informe("informe-revision-2-.md"), None);
+        assert_eq!(ronda_de_informe("informe-revision-0.md"), Some(0));
+        assert_eq!(fila("p", &d, &["informe-revision-0.md"]).rondas, None);
+        Ok(())
+    }
+}
