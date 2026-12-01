@@ -1,5 +1,5 @@
 ## Enfoque propuesto
-Duracion estimada: 115 min
+Duracion estimada: 75 min (parte a del troceo; la tarea entera estimaba 115 min)
 Senales: unos 6 ficheros de codigo (git/guardar.rs, ciclo/operacion.rs, ciclo/mod.rs, orden_pausa, i18n, tests), 3 capas (git, ciclo, CLI), 4 criterios mas un escritor de `## Coste` que no existe. Pasa de 60: se trocea (abajo).
 Se extiende `tc2 pausa` (TASK-034), sin orden nueva (arquitectura): `guardar_todo` en git/guardar.rs → `push` → `Pausar` con nota y SHA → progreso sin cambios.
 Despues, `reanudar`: transaccion, `git::reanudar` si falta worktree o rama, reintento del push, y muestra nota, fase y coste (arquitectura). El coste va a la parte b.
@@ -63,3 +63,7 @@ Decididas por Carlos (2026-12-01): trocear en parte a (pausa con worktree, push,
 Decididas con la opcion recomendada (consigna de la cadena):
 - Untracked: incluir los no ignorados y fallar cerrado ante patron de secreto o tamano excesivo, con la lista de patrones y el tope fijados en la parte a.
 - Pausar en revision: avisar del SHA revisado (no invalidar la revision).
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-01: TASK-172a, TASK-172b, todas en la misma rama. Este plan es el de TASK-172a; las demas partes se planifican al empezarlas.
