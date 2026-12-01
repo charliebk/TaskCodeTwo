@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1780973
-tokens_implementacion: null
+tokens_implementacion: 8993146
 tokens_revision: null
 creado: 2026-12-01
 actualizado: 2026-12-01
@@ -46,3 +46,9 @@ Presupuesto de tokens y de tiempo del lote, comprobado antes de reservar cada ta
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T12:30:21Z | diseno | agente:aeaf727353661dd80 | 48 | 107066 | 1650576 | 23283 | 33 | 1780973 | - | - |
+| 2026-12-01T12:56:55Z | implementacion | agente:a9df638ccacf3f5a3 | 106 | 212415 | 8728958 | 51667 | 8 | 8993146 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 4227ef22
+- 4D — 4227ef22: helper buscado (metricas::fila, estimacion::mediana, fecha::segundos_de, patron rev() de pr_final), usos buscados (Evento::con_presupuesto en Lanzar y en la ampliacion; Lanzar::nuevo sin cambiar), criterios citados (C1-C3), 4 tests mutados
