@@ -1,6 +1,6 @@
 //! Diario `lotes/<nombre>.yml` de un lote en la rama de estado (ADR F1-16,
-//! decision 12; F4-7 solo escribe `lanzado`, `empezada`, `integrada`,
-//! `parada` y `pr-final`). Se escribe por el punto unico de escritura
+//! decision 12; F4-7 escribe `lanzado`, `empezada`, `integrada`, `parada`
+//! y `pr-final`, y F4-8 `apartada`). Se escribe por el punto unico de escritura
 //! ([`crate::estado::transaccion`]) con su CAS: un segundo lanzamiento con
 //! el mismo nombre y otras tareas se rechaza.
 //!
@@ -29,7 +29,7 @@ pub fn ruta(nombre: &str) -> String {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Evento {
-    /// `lanzado`, `empezada`, `integrada`, `parada` o `pr-final`.
+    /// `lanzado`, `empezada`, `integrada`, `parada`, `apartada` o `pr-final`.
     pub evento: String,
     /// Instante ISO.
     pub fecha: String,
@@ -42,7 +42,7 @@ pub struct Evento {
     /// El PR (`integrada`, `pr-final`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pr: Option<u64>,
-    /// Por que paro (`parada`).
+    /// Por que paro (`parada`) o se aparto (`apartada`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub motivo: Option<String>,
 }
@@ -115,21 +115,42 @@ impl Diario {
         s
     }
 
-    /// Las tareas integradas segun el diario, con su sha, en orden.
-    pub fn integradas(&self) -> Vec<(&str, &str)> {
+    /// `(id, dato)` de los eventos `clase` que tienen ambos, en orden.
+    fn de_clase<'d>(
+        &'d self,
+        clase: &str,
+        dato: fn(&Evento) -> Option<&str>,
+    ) -> Vec<(&'d str, &'d str)> {
         self.eventos
             .iter()
-            .filter(|e| e.evento == INTEGRADA)
-            .filter_map(|e| Some((e.id.as_deref()?, e.sha.as_deref()?)))
+            .filter(|e| e.evento == clase)
+            .filter_map(|e| Some((e.id.as_deref()?, dato(e)?)))
             .collect()
+    }
+
+    /// Los IDs de `pares`, en orden.
+    fn ids(pares: &[(&str, &str)]) -> Vec<String> {
+        pares.iter().map(|(id, _)| (*id).to_owned()).collect()
+    }
+
+    /// Las tareas integradas segun el diario, con su sha, en orden.
+    pub fn integradas(&self) -> Vec<(&str, &str)> {
+        self.de_clase(INTEGRADA, |e| e.sha.as_deref())
     }
 
     /// Los IDs de las integradas segun el diario, en orden.
     pub fn ids_integradas(&self) -> Vec<String> {
-        self.integradas()
-            .iter()
-            .map(|(id, _)| (*id).to_owned())
-            .collect()
+        Self::ids(&self.integradas())
+    }
+
+    /// Las tareas apartadas segun el diario, con su motivo, en orden.
+    pub fn apartadas(&self) -> Vec<(&str, &str)> {
+        self.de_clase(APARTADA, |e| e.motivo.as_deref())
+    }
+
+    /// Los IDs de las apartadas segun el diario, en orden.
+    pub fn ids_apartadas(&self) -> Vec<String> {
+        Self::ids(&self.apartadas())
     }
 
     /// El PR final, si se abrio.
@@ -156,6 +177,9 @@ pub const EMPEZADA: &str = "empezada";
 pub const INTEGRADA: &str = "integrada";
 /// Evento de una parada del lote.
 pub const PARADA: &str = "parada";
+/// Evento de una tarea apartada del lote (con `motivo`; sus dependientes,
+/// con `depende-de-apartada`).
+pub const APARTADA: &str = "apartada";
 /// Evento del PR final contra `develop`.
 pub const PR_FINAL: &str = "pr-final";
 
@@ -239,15 +263,15 @@ impl Operacion for Lanzar {
     }
 }
 
-/// Anade un evento al diario del lote (sin repetir uno igual). Con
-/// `empezada`, reserva la tarea: `base: lote/<nombre>` en su `tarea.md`,
-/// solo si aun no tiene rama de trabajo (`planificada` o `en-diseno`) y no
-/// es de otro lote.
+/// Anade eventos al diario del lote en una sola transaccion (una cascada de
+/// `apartada` no queda a medias), sin repetir uno igual. Con `empezada`,
+/// reserva la tarea: `base: lote/<nombre>` en su `tarea.md`, solo si aun no
+/// tiene rama de trabajo (`planificada` o `en-diseno`) y no es de otro lote.
 pub struct Anotar {
     /// Nombre del lote.
     pub nombre: String,
-    /// El evento.
-    pub evento: Evento,
+    /// Los eventos, en el orden en que se anotan.
+    pub eventos: Vec<Evento>,
 }
 
 impl Operacion for Anotar {
@@ -256,12 +280,11 @@ impl Operacion for Anotar {
     }
 
     fn anotacion(&self) -> String {
-        format!(
-            "{OPERACION}|{}|{}|{}",
-            self.nombre,
-            self.evento.evento,
-            self.evento.id.as_deref().unwrap_or("-")
-        )
+        let mut s = format!("{OPERACION}|{}", self.nombre);
+        for e in &self.eventos {
+            s.push_str(&format!("|{}|{}", e.evento, e.id.as_deref().unwrap_or("-")));
+        }
+        s
     }
 
     fn exige_red(&self) -> bool {
@@ -276,22 +299,29 @@ impl Operacion for Anotar {
             ));
         };
         let mut cambios = Vec::new();
-        if self.evento.evento == EMPEZADA
-            && let Some(id) = self.evento.id.as_deref()
-            && let Some(c) = reservar(estado, id, &format!("{}{}", tarea::PREFIJO_LOTE, d.nombre))?
-        {
-            cambios.push(c);
+        let mut nuevos = false;
+        let rama = format!("{}{}", tarea::PREFIJO_LOTE, d.nombre);
+        for evento in &self.eventos {
+            if evento.evento == EMPEZADA
+                && let Some(id) = evento.id.as_deref()
+                && let Some(c) = reservar(estado, id, &rama)?
+            {
+                cambios.push(c);
+            }
+            // Un evento igual al ultimo de su clase no se repite (repetir la
+            // orden converge).
+            let repetido = d
+                .eventos
+                .iter()
+                .rev()
+                .find(|e| e.evento == evento.evento && e.id == evento.id)
+                .is_some_and(|e| e.clave() == evento.clave());
+            if !repetido {
+                d.eventos.push(evento.clone());
+                nuevos = true;
+            }
         }
-        // Un evento igual al ultimo de su clase no se repite (repetir la
-        // orden converge).
-        let repetido = d
-            .eventos
-            .iter()
-            .rev()
-            .find(|e| e.evento == self.evento.evento && e.id == self.evento.id)
-            .is_some_and(|e| e.clave() == self.evento.clave());
-        if !repetido {
-            d.eventos.push(self.evento.clone());
+        if nuevos {
             cambios.push(Cambio::nuevo(ruta(&d.nombre), d.texto()));
         }
         Ok(cambios)

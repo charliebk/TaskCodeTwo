@@ -9,9 +9,12 @@
 //!   `develop`: 5 merges con trailer `Tarea:` en el primer padre de
 //!   `lote/<n>`, cada PR de tarea contra `lote/<n>` y ninguna llamada a
 //!   `merge-pr` (el doble la rechaza con `panic!`).
-//! - Criterio 2: con la revision siempre en rojo el lote para en el tope de
-//!   rondas sin integrar nada; con un commit ajeno en `lote/<n>` para y no
-//!   abre el PR final.
+//! - Criterio 2: con la revision siempre en rojo la tarea se aparta en el
+//!   tope de rondas y, sin ninguna integrada, el lote para sin integrar
+//!   nada (TASK-087b); con un commit ajeno en `lote/<n>` para y no abre el
+//!   PR final.
+//! - TASK-087b: una parada de tarea (`interferida-rama`) aparta la tarea y
+//!   sus dependientes y el lote sigue hasta el PR final con el resto.
 //!
 //! No verificado con el modelo real ni con la plataforma real: el agente,
 //! el revisor y el merge por API son dobles.
@@ -441,23 +444,46 @@ fn lote_de_cinco_termina_con_un_pr() {
     );
 }
 
-/// Criterio 2 de TASK-086: nunca se integra en rojo (la revision en rojo
-/// hasta el tope de rondas para el lote sin merge) ni sobre algo ajeno (un
-/// commit directo en `lote/noche` para el lote y no abre el PR final).
+/// Criterio 2 de TASK-086, con el apartar de TASK-087b: nunca se integra en
+/// rojo (la revision en rojo hasta el tope de rondas aparta la unica tarea y
+/// el lote para con `nada-que-integrar`, sin merge ni PR final) ni sobre
+/// algo ajeno (un commit directo en `lote/noche` para el lote y no abre el
+/// PR final).
 #[test]
 fn nunca_integra_en_rojo_ni_sobre_ajeno() {
-    // En rojo hasta el tope: para, sin integrar y con `lote/noche` en develop.
-    // Con `modo_flujo: manual` en la base: en el lote cuenta como
+    // En rojo hasta el tope: se aparta, sin integrar y con `lote/noche` en
+    // develop. Con `modo_flujo: manual` en la base: en el lote cuenta como
     // `automatico` (D4a), y por eso llega al tope sin parar en `modo-manual`.
     let f = Fixture::nueva("lote-rojo");
     let g = f.git();
     let (bare, clon) = repo(&f, &g, CONFIG_MANUAL, &[("Uno", None)]);
     let b = bucle(&f, &g, &bare, &clon, true);
     let lineas = b.correr(&pedido(&["TASK-001"]), 60, None);
+    let apartar: Vec<_> = lineas
+        .iter()
+        .filter(|i| i.valor("etapa") == Some("apartar"))
+        .collect();
+    assert_eq!(apartar.len(), 1, "{lineas:?}");
+    assert_eq!(
+        (
+            apartar[0].resultado,
+            apartar[0].valor("accion"),
+            apartar[0].valor("tarea"),
+            apartar[0].valor("motivo")
+        ),
+        (
+            Resultado::Ok,
+            Some("continuar"),
+            Some("TASK-001"),
+            Some("tope-con-bloqueantes")
+        ),
+        "{}",
+        apartar[0].linea()
+    );
     let fin = lineas.last().unwrap();
     assert_eq!(
         (fin.valor("etapa"), fin.valor("accion"), fin.valor("motivo")),
-        (Some("parar"), Some("detener"), Some("tope-de-rondas")),
+        (Some("parar"), Some("detener"), Some("nada-que-integrar")),
         "{}",
         fin.linea()
     );
@@ -484,21 +510,9 @@ fn nunca_integra_en_rojo_ni_sobre_ajeno() {
         otro[0].linea()
     );
 
-    // IMP-1 de la ronda 1: alguien empuja a la rama de TASK-002 tras su
-    // revision en verde: para (`interferida-rama`) sin integrarla.
-    *b.ci.interferir.borrow_mut() = true;
-    let lineas = b.correr(&p, 60, None);
-    let fin = lineas.last().unwrap();
-    assert_eq!(
-        (fin.valor("etapa"), fin.valor("tarea"), fin.valor("motivo")),
-        (Some("parar"), Some("TASK-002"), Some("interferida-rama")),
-        "{}",
-        fin.linea()
-    );
-    assert!(!*b.ci.interferir.borrow(), "no llego a interferir");
-    assert_eq!(*b.ci.integradas.borrow(), ["TASK-001"]);
-
     // Un commit ajeno en `lote/noche` tras integrar: para y no abre el PR.
+    // (La `interferida-rama` de TASK-002 que iba aqui ya no para: aparta y
+    // abriria el PR final; la cubre `rojo_aparta_con_dependientes_y_sigue`.)
     let otro = f.otro_clon(&bare, "ajeno");
     f.crudo(&otro, &["checkout", "-q", RAMA]);
     escribir(&otro, "ajeno.txt", "x\n");
@@ -518,4 +532,79 @@ fn nunca_integra_en_rojo_ni_sobre_ajeno() {
         fin.linea()
     );
     assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
+}
+
+/// C1 y C3 de TASK-087b: alguien empuja a la rama de TASK-001 tras su
+/// revision en verde (`interferida-rama`, IMP-1 de la ronda 1 de TASK-086):
+/// TASK-001 se aparta sin integrarla, arrastra a TASK-002 (que depende de
+/// ella, `depende-de-apartada`) en la misma linea, y el lote sigue con
+/// TASK-003 hasta un unico PR contra `develop` con solo la integrada.
+#[test]
+fn rojo_aparta_con_dependientes_y_sigue() {
+    let f = Fixture::nueva("lote-apartar");
+    let g = f.git();
+    let (bare, clon) = repo(
+        &f,
+        &g,
+        CONFIG,
+        &[("Uno", None), ("Dos", Some("TASK-001")), ("Tres", None)],
+    );
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.ci.interferir.borrow_mut() = true;
+    let lineas = b.correr(&pedido(&["TASK-001", "TASK-002", "TASK-003"]), 200, None);
+    assert!(!*b.ci.interferir.borrow(), "no llego a interferir");
+    let apartar: Vec<_> = lineas
+        .iter()
+        .filter(|i| i.valor("etapa") == Some("apartar"))
+        .collect();
+    assert_eq!(apartar.len(), 1, "{lineas:?}");
+    let l = apartar[0].linea();
+    assert_eq!(
+        (
+            apartar[0].resultado,
+            apartar[0].valor("accion"),
+            apartar[0].valor("tarea"),
+            apartar[0].valor("motivo")
+        ),
+        (
+            Resultado::Ok,
+            Some("continuar"),
+            Some("TASK-001"),
+            Some("interferida-rama")
+        ),
+        "{l}"
+    );
+    assert!(l.contains(" apartadas=TASK-001,TASK-002"), "{l}");
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("etapa"), fin.valor("motivo")),
+        (Resultado::Esperando, Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    // Nunca se integra una apartada: solo TASK-003, y un unico PR contra
+    // `develop`.
+    assert_eq!(*b.ci.integradas.borrow(), ["TASK-003"]);
+    assert_eq!(trailers(&f, &bare), ["TASK-003"]);
+    let prs = b.ci.prs.borrow().clone();
+    let al_develop: Vec<_> = prs.iter().filter(|(_, base)| base == "develop").collect();
+    assert_eq!(al_develop, [&(RAMA.to_owned(), "develop".to_owned())]);
+    // El diario: la cascada en el mismo instante, con sus motivos.
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    for (id, motivo) in [
+        ("TASK-001", "interferida-rama"),
+        ("TASK-002", "depende-de-apartada"),
+    ] {
+        let linea = diario
+            .lines()
+            .find(|x| {
+                x.contains("\"evento\":\"apartada\",") && x.contains(&format!("\"id\":\"{id}\""))
+            })
+            .unwrap_or_else(|| panic!("sin apartada de {id}: {diario}"));
+        assert!(
+            linea.contains(&format!("\"motivo\":\"{motivo}\"")),
+            "{linea}"
+        );
+    }
+    assert!(!diario.contains("\"evento\":\"parada\""), "{diario}");
 }
