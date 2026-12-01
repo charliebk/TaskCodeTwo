@@ -2,8 +2,8 @@
 
 crate::i18n::textos! {
     USO_LOTE {
-        es: "uso: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutos>] (enteros mayores que 0)",
-        en: "usage: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutes>] (integers greater than 0)",
+        es: "uso: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutos>] [--informe] (enteros mayores que 0)",
+        en: "usage: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutes>] [--informe] (integers greater than 0)",
     }
     PRESUPUESTO {
         es: "la siguiente tarea (tarea=) pasaria del presupuesto del lote: lo gastado (gastado=) mas una tarea tipica (tipica=) supera el tope (presupuesto=) en excede=; no se reserva ni se aparta nada. Para seguir, amplialo: repite tc2 lote con --reanudar y la cifra nueva",

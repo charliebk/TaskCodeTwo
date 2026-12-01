@@ -261,6 +261,12 @@ pub const REANUDADO: &str = "reanudado";
 /// Evento de una tarea apartada del lote (con `motivo`; sus dependientes,
 /// con `depende-de-apartada`).
 pub const APARTADA: &str = "apartada";
+/// Motivo de las dependientes de una `apartada`, anotadas en la misma
+/// transaccion justo detras de ella.
+pub const DEPENDE_DE_APARTADA: &str = "depende-de-apartada";
+/// Motivo de una `integrada` que el diario no anoto y se reconcilio desde el
+/// primer padre de `lote/<nombre>` (TASK-087c).
+pub const RECONCILIADA: &str = "reconciliada";
 /// Evento del PR final contra `develop`.
 pub const PR_FINAL: &str = "pr-final";
 /// Evento de un presupuesto cambiado al reanudar (`--reanudar` con

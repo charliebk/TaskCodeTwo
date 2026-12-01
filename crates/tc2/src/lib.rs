@@ -198,6 +198,9 @@ where
             orden_review(&resto, e)
         }),
         auto::NOMBRE => de_una_tarea(auto::NOMBRE, (json, idioma), |e| orden_auto(&resto, e)),
+        lote::NOMBRE if resto.iter().any(|a| a == lote::INFORME) => {
+            orden_lote_informe(&resto, json, idioma)
+        }
         lote::NOMBRE => de_una_tarea(lote::NOMBRE, (json, idioma), |e| orden_lote(&resto, e)),
         seleccion::orden::NOMBRE => orden_revisoras(&resto).salida_en(json, idioma),
         seleccion::orden::SELECCION => orden_seleccion(&resto).salida_en(json, idioma),
@@ -619,6 +622,31 @@ fn orden_lote(args: &[String], e: &toma::Entorno<'_>) -> Informe {
             .diagnostico(&i18n::catalogo::lote::CREDENCIAL_DE_PERSONA);
     }
     con_plataforma(e, |r| lote::orden(args, r))
+}
+
+/// `lote --informe ...` (TASK-087e) en la carpeta actual: solo lectura, sin
+/// la guarda de la credencial de la persona (D-e2) ni el progreso de las
+/// transiciones. Sin `--json` y con exito, el informe va detras de la linea
+/// de contrato (como `estimar`).
+fn orden_lote_informe(args: &[String], json: bool, idioma: Idioma) -> Salida {
+    let dir = match tablero::carpeta_actual(lote::NOMBRE) {
+        Ok(d) => d,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    let g = git::Git::nuevo();
+    let mut texto = None;
+    let i = transicion(&dir, &g, fecha::ahora(), |e| {
+        con_plataforma(e, |r| {
+            let (i, t) = lote::orden_informe(args, r);
+            texto = t;
+            i
+        })
+    });
+    let mut s = i.salida_en(json, idioma);
+    if let (false, true, Some(t)) = (json, i.resultado.es_exito(), texto) {
+        s.stdout.push_str(&t);
+    }
+    s
 }
 
 /// El entorno de `review` sobre el de `e`, con el adaptador de la

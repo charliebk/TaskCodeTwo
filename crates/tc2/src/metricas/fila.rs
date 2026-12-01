@@ -54,6 +54,17 @@ pub struct Fila {
     pub tokens: [Option<u64>; 3],
 }
 
+impl Fila {
+    /// Los tokens de las 3 fases sumados (las sin registrar no cuentan);
+    /// `None` si no hay ninguna registrada.
+    pub fn tokens_total(&self) -> Option<u64> {
+        self.tokens
+            .into_iter()
+            .flatten()
+            .reduce(u64::saturating_add)
+    }
+}
+
 /// Una fila de transicion legible: instante (a medianoche si es de dia) y
 /// si es de solo dia.
 fn marca(f: &FilaTransicion<'_>) -> Option<(i64, bool)> {
