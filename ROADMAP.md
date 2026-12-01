@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-054, TASK-056, TASK-087, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
+- **En marcha:** TASK-087 (en diseño)
+- **Listas para empezar:** TASK-054, TASK-056, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -129,7 +129,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-039 | F4-4 Orquestador del modo automatico | — | TASK-033, TASK-037, TASK-048, TASK-085 | ✅ terminada |
 | — | TASK-086 | F4-7 taskctl lote: secuencia de tareas sin preguntas | — | TASK-039, TASK-074, TASK-085 | ✅ terminada |
 | — | TASK-088 | F4-9 Progreso del lote en el terminal | — | TASK-084, TASK-086 | ✅ terminada |
-| 6 | TASK-087 | F4-8 Fallos, presupuesto, reanudacion e informe del lote | — | TASK-058a, TASK-086 | lista para empezar |
+| 6 | TASK-087 | F4-8 Fallos, presupuesto, reanudacion e informe del lote | — | TASK-058a, TASK-086 | ▶ en diseño |
 | 22 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064, TASK-069 | espera a TASK-064, TASK-069 |
 
 ## H5 — Verificación sin redundancia
