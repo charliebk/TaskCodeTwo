@@ -369,43 +369,80 @@ fn base_de_la_rama_actual(
     };
     let leidas =
         estado::tareas(&vista, &estado::Estado::rutas(&vista)).map_err(|f| f.informe(op))?;
-    let base = base_de_leidas(&leidas, &rama).map_err(|(id, error)| {
-        Informe::nuevo(op, Resultado::Rechazada)
-            .con("motivo", "tarea-ilegible")
-            .con("id", id.as_str())
-            .diagnostico(
+    let base = base_de_leidas(&leidas, &rama).map_err(|e| {
+        let (motivo, id, diag) = match e {
+            SinBase::Ilegible { id, error } => (
+                "tarea-ilegible",
+                id.clone(),
                 Mensaje::nuevo(&i18n::catalogo::comun::TAREA_ILEGIBLE)
                     .con("id", id)
                     .con("error", error),
-            )
+            ),
+            SinBase::RamaEditada { id, declarada } => (
+                "rama-editada",
+                id.clone(),
+                Mensaje::nuevo(&txt::RAMA_EDITADA)
+                    .con("rama", rama.as_str())
+                    .con("id", id)
+                    .con("declarada", declarada),
+            ),
+        };
+        Informe::nuevo(op, Resultado::Rechazada)
+            .con("motivo", motivo)
+            .con("id", id.as_str())
+            .diagnostico(diag)
     })?;
     Ok(git::en_origin(tarea::base_de(base.as_deref(), &rama)))
 }
 
+/// Por que [`base_de_leidas`] no da la base de la rama: la tarea cuyo ID
+/// lleva la rama no se entiende, o su `rama:` es otra.
+#[derive(Debug, PartialEq, Eq)]
+enum SinBase {
+    Ilegible {
+        id: String,
+        error: String,
+    },
+    /// `declarada`: la `rama:` del `tarea.md` (vacia si no tiene).
+    RamaEditada {
+        id: String,
+        declarada: String,
+    },
+}
+
 /// La clave `base:` de la tarea de `leidas` cuya `rama:` es `rama`. Falla
-/// cerrado (MEN-1 de la ronda 1 de TASK-086): si el `tarea.md` de la tarea
-/// cuyo ID lleva la rama (`<tipo>/task-nnn-...`) no se entiende, `Err((id,
-/// error))` en vez de caer a la base del prefijo.
-fn base_de_leidas(
-    leidas: &[estado::Leida],
-    rama: &str,
-) -> Result<Option<String>, (String, String)> {
+/// cerrado en vez de caer a la base del prefijo si la tarea cuyo ID lleva
+/// la rama (`<tipo>/task-nnn-...`) no se entiende (MEN-1 de la ronda 1 de
+/// TASK-086) o, sin ninguna tarea con esa `rama:`, la suya es otra (la rama
+/// se edito a mano; arrastre de TASK-039).
+fn base_de_leidas(leidas: &[estado::Leida], rama: &str) -> Result<Option<String>, SinBase> {
     let nombre = rama.split_once('/').map_or("", |(_, n)| n);
+    let es_de_la_rama = |id: &str| nombre.starts_with(&format!("{}-", id.to_lowercase()));
+    let mut editada = None;
     for (ruta, d) in leidas {
         match d {
             Ok(tarea::Documento::Formato2(t, _)) if t.rama.as_deref() == Some(rama) => {
                 return Ok(t.base.clone());
             }
+            Ok(tarea::Documento::Formato2(t, _)) if es_de_la_rama(&t.id) => {
+                editada.get_or_insert_with(|| SinBase::RamaEditada {
+                    id: t.id.clone(),
+                    declarada: t.rama.clone().unwrap_or_default(),
+                });
+            }
             Ok(_) => {}
             Err(e) => {
                 let id = ruta.split('/').next().unwrap_or_default();
-                if nombre.starts_with(&format!("{}-", id.to_lowercase())) {
-                    return Err((id.to_owned(), e.to_string()));
+                if es_de_la_rama(id) {
+                    return Err(SinBase::Ilegible {
+                        id: id.to_owned(),
+                        error: e.to_string(),
+                    });
                 }
             }
         }
     }
-    Ok(None)
+    editada.map_or(Ok(None), Err)
 }
 
 /// `identidad [--json]` (F2-13) en la carpeta actual, con el terminal y los
@@ -817,7 +854,49 @@ mod tests {
         );
         assert_eq!(base_de_leidas(&leidas, "fix/task-009-x"), Ok(None));
         let r = base_de_leidas(&leidas, "feature/task-001-uno");
-        assert_eq!(r.map_err(|(id, _)| id), Err("TASK-001".to_owned()));
+        assert!(matches!(r, Err(SinBase::Ilegible { id, .. }) if id == "TASK-001"));
+    }
+
+    /// Arrastre de TASK-039 (Parte a de TASK-087a): si la rama lleva el ID
+    /// de una tarea cuya `rama:` es otra (rama editada a mano), error en vez
+    /// de caer a `develop`; si otra tarea si tiene esa `rama:`, manda esa.
+    #[test]
+    fn base_de_leidas_rama_editada_falla_cerrado() {
+        let tarea_con = |id: &str, rama: Option<&str>| {
+            let mut t = tarea::Tarea::nueva(id, "Una", "2026-12-01");
+            t.rama = rama.map(str::to_owned);
+            t.base = Some("lote/noche".to_owned());
+            tarea::Documento::Formato2(t, tarea::Cuerpo::plantilla())
+        };
+        let leidas: Vec<estado::Leida> = vec![
+            (
+                "TASK-001/tarea.md".to_owned(),
+                Ok(tarea_con("TASK-001", Some("feature/task-001-uno"))),
+            ),
+            (
+                "TASK-002/tarea.md".to_owned(),
+                Ok(tarea_con("TASK-002", None)),
+            ),
+        ];
+        assert_eq!(
+            base_de_leidas(&leidas, "feature/task-001-uno-bis"),
+            Err(SinBase::RamaEditada {
+                id: "TASK-001".to_owned(),
+                declarada: "feature/task-001-uno".to_owned(),
+            })
+        );
+        assert_eq!(
+            base_de_leidas(&leidas, "fix/task-002-dos"),
+            Err(SinBase::RamaEditada {
+                id: "TASK-002".to_owned(),
+                declarada: String::new(),
+            })
+        );
+        assert_eq!(
+            base_de_leidas(&leidas, "feature/task-001-uno"),
+            Ok(Some("lote/noche".to_owned()))
+        );
+        assert_eq!(base_de_leidas(&leidas, "fix/task-009-x"), Ok(None));
     }
 
     #[test]

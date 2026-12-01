@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1414923
-tokens_implementacion: null
+tokens_implementacion: 7033423
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-12-01
@@ -47,9 +47,18 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-01T08:48:36Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T08:56:12Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T08:56:13Z | start | automatico | persona | 0.20.0 |
+| 2026-12-01T09:10:34Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T08:55:50Z | diseno | agente:a02532b568a7b64ce | 34 | 109877 | 1283859 | 21153 | 26 | 1414923 | - | - |
+| 2026-12-01T09:10:32Z | implementacion | agente:a2e752fe90f8bc18f | 88 | 144169 | 4964683 | 26476 | 6 | 5135416 | - | - |
+| 2026-12-01T09:10:34Z | implementacion | sesion:940ae0b2-00e1-413d-8ffb-ac7dac528bb6 | 10 | 8091 | 1886879 | 3027 | 1 | 1898007 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — d1bb8568
+- 4D — d1bb8568: helper buscado (rama_de_lote_valida, base_de_lote, merge_con compartido), usos buscados (integrar_en_lote en github, gitlab, trait, dobles y lote; base_de_leidas en base_de_la_rama_actual), criterios citados (parte a: C1, C2), 2 tests mutados (prefijo, Ok(None))

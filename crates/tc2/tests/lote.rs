@@ -106,12 +106,12 @@ impl Parcial for Rc<Ci> {
         }
         r.ok_or_else(|| Informe::nuevo(LEER_REVISION, Resultado::Error))
     }
-    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str) -> Informe {
+    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str, lote: &str) -> Informe {
         let op = "integrar-en-lote";
         let Some((rama, base)) = self.prs.borrow().get(pr as usize - 1).cloned() else {
             return Informe::nuevo(op, Resultado::Rechazada).con("motivo", "sin-pr");
         };
-        assert!(base.starts_with("lote/"), "integrar contra {base}");
+        assert_eq!(base, lote, "integrar contra {base} y no contra su lote");
         self.git(&["fetch", "-q", "origin"]);
         let head = self.git(&["rev-parse", &format!("origin/{rama}")]);
         if head.trim() != sha {
