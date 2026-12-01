@@ -2,8 +2,12 @@
 
 crate::i18n::textos! {
     USO_LOTE {
-        es: "uso: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre>",
-        en: "usage: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name>",
+        es: "uso: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre> [--reanudar]",
+        en: "usage: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name> [--reanudar]",
+    }
+    PARADO {
+        es: "el lote esta parado (parada=, en su diario) y no sigue solo: lo decide una persona; para seguir sin repetir lo integrado ni lo apartado, repite tc2 lote con --reanudar",
+        en: "the batch is stopped (parada=, in its log) and does not go on by itself: a person decides; to go on without repeating what was merged or set aside, run tc2 lote again with --reanudar",
     }
     NADA {
         es: "ninguna tarea pedida entra en el lote: mira fuera= (motivo de cada una), arreglalo y repite tc2 lote",

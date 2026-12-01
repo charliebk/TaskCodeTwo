@@ -1,4 +1,5 @@
-//! `tc2 lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <n>`
+//! `tc2 lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <n>
+//! [--reanudar]`
 //! (F4-7; RF-27, RR-18; ADR F1-16): una secuencia de tareas sin preguntas,
 //! cada una integrada en `lote/<nombre>` (la siguiente ve el codigo de la
 //! anterior) y un unico PR del lote contra `develop` que mergea la persona.
@@ -20,26 +21,39 @@
 //!   revisado, tras comprobar que la rama en `origin` sigue en el); una
 //!   parada de la tarea ([`paso::efecto`], D6 de TASK-087) la aparta con sus
 //!   dependientes (`apartar`, una transaccion) y el lote sigue; cualquier
-//!   otra **para el lote** (presupuesto, `--reanudar` e informe son de otras
-//!   partes de TASK-087);
+//!   otra **para el lote** y anota `parada` (presupuesto e informe son de
+//!   otras partes de TASK-087);
 //! - `final`: con todas integradas o apartadas (y alguna integrada), el PR
 //!   de `lote/<nombre>` contra `develop` (`pr-final`); sin ninguna
 //!   integrada, para con `nada-que-integrar`; `fin`: ya abierto, lo mergea
 //!   la persona.
 //!
-//! Antes de cualquier paso, [`primer_padre::integradas`] (D3a de F1-16): un
-//! commit ajeno en `lote/<nombre>` para el lote y el PR final no se abre.
+//! Antes de cualquier paso, con el diario: si las tareas no son las del
+//! manifiesto, para (`manifiesto-cambiado`); si tiene una `parada` sin
+//! `reanudado` detras ([`Diario::parada_pendiente`], TASK-087c), para con
+//! `motivo=parado parada=<motivo>` sin tocar nada hasta que la persona
+//! repite con `--reanudar`, que anota `reanudado` y sigue en la misma
+//! llamada (`reanudado=si`) sin repetir integradas ni apartadas (las del
+//! primer padre y del diario); `--reanudar` sin parada da el paso normal.
+//! Solo anotan `parada` las paradas de la tarea que no la apartan (D-c1); las
+//! de esta comprobacion se vuelven a detectar en cada llamada. Despues,
+//! [`primer_padre::integradas`] (D3a de F1-16): un commit ajeno en
+//! `lote/<nombre>` para el lote y el PR final no se abre; un merge de una
+//! tarea del lote ausente del diario cuyo segundo padre es la punta de su
+//! rama en `origin` se anota `integrada` con `motivo: reconciliada`
+//! (`reconciliadas=`).
 //!
 //! Progreso (F4-9): tras `crear-rama-lote`, `reservar` e `integrar`
-//! correctos (cuando cambian los recuentos), o en cualquier paso `ok` si
-//! falta (reanudar tras parar), se escribe `progreso/lote-<nombre>.json`
-//! ([`crate::progreso::lote`]), que la status line y `status --seguir`
-//! pintan; en `final`, `fin` y cualquier `parar` se borra. Si no se puede, la linea lleva `progreso=no-escrito` y el paso
-//! sigue.
+//! correctos (cuando cambian los recuentos), en el paso en marcha que sigue
+//! a `--reanudar`, o en cualquier paso `ok` si falta, se escribe
+//! `progreso/lote-<nombre>.json` ([`crate::progreso::lote`]), que la status
+//! line y `status --seguir` pintan; en `final`, `fin` y cualquier `parar` se
+//! borra (tambien el huerfano de un lote parado). Si no se puede, la linea
+//! lleva `progreso=no-escrito` y el paso sigue.
 //!
 //! Linea: `lote <resultado> nombre= etapa= accion= [tarea=] [motivo=] [pr=]
-//! [orden=] [fuera=] [apartadas=] [progreso=]` y, en `etapa=tarea`, las
-//! claves de `auto`.
+//! [orden=] [fuera=] [apartadas=] [parada=] [reanudado=si] [reconciliadas=]
+//! [progreso=]` y, en `etapa=tarea`, las claves de `auto`.
 
 pub mod diario;
 pub mod paso;
@@ -75,18 +89,23 @@ pub struct Pedido {
     pub nombre: String,
     /// IDs, sin repetir.
     pub ids: Vec<String>,
+    /// `--reanudar`: seguir tras una `parada` del diario (TASK-087c).
+    pub reanudar: bool,
 }
 
-/// Lee los argumentos (sin `--json`): `--nombre <n>` y un rango
-/// `TASK-a..TASK-b` (mismas cifras, sin sufijo) o una lista de IDs. El
-/// error es el `motivo=` del uso.
+/// Lee los argumentos (sin `--json`): `--nombre <n>`, `--reanudar` y un
+/// rango `TASK-a..TASK-b` (mismas cifras, sin sufijo) o una lista de IDs.
+/// El error es el `motivo=` del uso.
 pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
     let mut nombre = None;
+    let mut reanudar = false;
     let mut resto = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         if a == "--nombre" {
             nombre = Some(it.next().ok_or("sin-nombre")?.clone());
+        } else if a == "--reanudar" {
+            reanudar = true;
         } else {
             resto.push(a.as_str());
         }
@@ -115,7 +134,11 @@ pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
     if ids.len() > MAX_TAREAS {
         return Err("demasiadas-tareas");
     }
-    Ok(Pedido { nombre, ids })
+    Ok(Pedido {
+        nombre,
+        ids,
+        reanudar,
+    })
 }
 
 /// `TASK-a..TASK-b` con las mismas cifras y sin sufijo, `a <= b`; el error
@@ -201,12 +224,18 @@ enum QueProgreso {
 
 /// Que hacer con el progreso tras un paso de `etapa` con resultado `r`:
 /// borrarlo en `parar`, `final` y `fin`; escribirlo si el paso cambio los
-/// recuentos (`crear-rama-lote`, `reservar` o `integrar` con `ok`) o si
-/// cualquier otro paso que sigue en marcha (`ok`, `sin-cambios` o
-/// `esperando`: delegar en `auto` o esperar el check) no lo encuentra
-/// (`existe`, que solo se mira entonces: reanudar tras parar, o reintentar
-/// un `no-escrito`; el historico O(N) no se abre en cada paso).
-fn que_progreso(etapa: &str, r: Resultado, existe: impl FnOnce() -> bool) -> QueProgreso {
+/// recuentos (`crear-rama-lote`, `reservar` o `integrar` con `ok`), si es
+/// el paso en marcha (`ok`, `sin-cambios` o `esperando`: delegar en `auto`
+/// o esperar el check) que sigue a `--reanudar` (`reanudado`, TASK-087c), o
+/// si cualquier otro paso en marcha no lo encuentra (`existe`, que solo se
+/// mira entonces: reintentar un `no-escrito`; el historico O(N) no se abre
+/// en cada paso).
+fn que_progreso(
+    etapa: &str,
+    r: Resultado,
+    reanudado: bool,
+    existe: impl FnOnce() -> bool,
+) -> QueProgreso {
     let en_marcha = matches!(
         r,
         Resultado::Ok | Resultado::SinCambios | Resultado::Esperando
@@ -214,7 +243,7 @@ fn que_progreso(etapa: &str, r: Resultado, existe: impl FnOnce() -> bool) -> Que
     match etapa {
         "parar" | "final" | "fin" => QueProgreso::Borrar,
         "crear-rama-lote" | "reservar" | "integrar" if r == Resultado::Ok => QueProgreso::Escribir,
-        _ if !en_marcha || existe() => QueProgreso::Nada,
+        _ if !en_marcha || (!reanudado && existe()) => QueProgreso::Nada,
         _ => QueProgreso::Escribir,
     }
 }
@@ -349,19 +378,37 @@ impl<'a> Lote<'a> {
         if pr_final.is_none() && self.plan.orden.is_empty() {
             return Ok(self.con_plan(self.parar("nada-que-integrar", Mensaje::nuevo(&txt::NADA))));
         }
+        let abierto = self.diario.as_ref().filter(|_| pr_final.is_none());
+        // El manifiesto se fija al lanzar: si el plan cambio, para.
+        if abierto.is_some_and(|d| d.tareas != self.plan.orden) {
+            return Ok(
+                self.con_plan(self.parar("manifiesto-cambiado", Mensaje::nuevo(&txt::MANIFIESTO)))
+            );
+        }
+        // Parado: no sigue sin `--reanudar` (TASK-087c; D-c2: sin parada,
+        // `--reanudar` da el paso normal y no anota nada).
+        let mut reanudado = false;
+        if let Some(motivo) = abierto.and_then(Diario::parada_pendiente) {
+            if !self.p.reanudar {
+                return Ok(self
+                    .parar("parado", Mensaje::nuevo(&txt::PARADO))
+                    .con("parada", motivo));
+            }
+            self.anotar(vec![Evento::nuevo(diario::REANUDADO, self.e.base.ahora)])?;
+            reanudado = true;
+        }
         let punta = git::en_origin(&self.rama);
         let rama_creada = git::commit_de(g, &self.principal, NOMBRE, &punta)?.is_some();
+        let mut reconciliadas = Vec::new();
         let integradas = match &self.diario {
             Some(_) if pr_final.is_some() => Vec::new(),
-            // El manifiesto se fija al lanzar: si el plan cambio, para.
-            Some(d) if d.tareas != self.plan.orden => {
-                return Ok(self.con_plan(
-                    self.parar("manifiesto-cambiado", Mensaje::nuevo(&txt::MANIFIESTO)),
-                ));
-            }
             Some(d) if rama_creada => {
-                match primer_padre::integradas(g, &self.principal, NOMBRE, &punta, d)? {
-                    Ok(v) => v,
+                let punta_de = |id: &str| self.punta_de(id);
+                match primer_padre::integradas(g, &self.principal, NOMBRE, &punta, d, &punta_de)? {
+                    Ok((v, r)) => {
+                        reconciliadas = r;
+                        v
+                    }
                     Err(sha) => {
                         return Ok(self
                             .parar("lote-con-commits-ajenos", Mensaje::nuevo(&txt::AJENOS))
@@ -385,6 +432,19 @@ impl<'a> Lote<'a> {
             Some(d) if pr_final.is_none() => d.ids_apartadas(),
             _ => Vec::new(),
         };
+        if !reconciliadas.is_empty() {
+            self.anotar(
+                reconciliadas
+                    .iter()
+                    .map(|(id, sha)| {
+                        let mut e = Evento::nuevo(diario::INTEGRADA, self.e.base.ahora).de(id);
+                        e.sha = Some(sha.clone());
+                        e.motivo = Some("reconciliada".to_owned());
+                        e
+                    })
+                    .collect(),
+            )?;
+        }
         let h = Hechos {
             rama_creada,
             orden: &self.plan.orden,
@@ -393,7 +453,19 @@ impl<'a> Lote<'a> {
             reservadas: &reservadas,
             pr_final,
         };
-        match paso::siguiente_paso(&h) {
+        let marcar = |mut i: Informe| {
+            if reanudado {
+                i = i.con("reanudado", "si");
+            }
+            if !reconciliadas.is_empty() {
+                i = i.con_lista(
+                    "reconciliadas",
+                    reconciliadas.iter().map(|(id, _)| id.clone()).collect(),
+                );
+            }
+            i
+        };
+        let i = match paso::siguiente_paso(&h) {
             Paso::CrearRama => self.crear_rama(),
             Paso::Reservar(id) => {
                 self.anotar(vec![
@@ -409,7 +481,8 @@ impl<'a> Lote<'a> {
             Paso::Fin(pr) => Ok(linea(Resultado::Esperando, "fin", Accion::Detener)
                 .con("motivo", "merge-pr")
                 .con("pr", pr.to_string())),
-        }
+        };
+        i.map(marcar).map_err(marcar)
     }
 
     /// El progreso del lote tras la linea `i` de este paso (F4-9), segun
@@ -417,7 +490,8 @@ impl<'a> Lote<'a> {
     fn con_progreso(&self, i: Informe) -> Informe {
         let b = self.e.base;
         let etapa = i.valor("etapa").unwrap_or_default().to_owned();
-        let que = que_progreso(&etapa, i.resultado, || {
+        let reanudado = i.valor("reanudado") == Some("si");
+        let que = que_progreso(&etapa, i.resultado, reanudado, || {
             crate::progreso::hay_lote(b.git, b.dir, &self.p.nombre)
         });
         let hecho = match que {
@@ -619,14 +693,7 @@ impl<'a> Lote<'a> {
     /// procedencia acotada; el CAS lo hace la plataforma).
     fn integrar(&self, id: &str, pr: u64, sha: &str) -> Result<Informe, Informe> {
         let b = self.e.base;
-        let rama = self
-            .tareas
-            .iter()
-            .find(|(t, _)| t.id == id)
-            .and_then(|(t, _)| t.rama.clone())
-            .unwrap_or_default();
-        let remota = git::commit_de(b.git, &self.principal, NOMBRE, &git::en_origin(&rama))?;
-        if remota.as_deref() != Some(sha) {
+        if self.punta_de(id)?.as_deref() != Some(sha) {
             return Ok(self
                 .parar("interferida-rama", Mensaje::nuevo(&txt::INTERFERIDA))
                 .con("tarea", id)
@@ -658,6 +725,24 @@ impl<'a> Lote<'a> {
             i = i.con("commit", c);
         }
         Ok(i)
+    }
+
+    /// La punta en `origin` de la rama de la tarea `id` del lote (`None` si
+    /// no esta): la guarda de `integrar` y la reconciliacion del primer
+    /// padre.
+    fn punta_de(&self, id: &str) -> Result<Option<String>, Informe> {
+        let rama = self
+            .tareas
+            .iter()
+            .find(|(t, _)| t.id == id)
+            .and_then(|(t, _)| t.rama.as_deref())
+            .unwrap_or_default();
+        git::commit_de(
+            self.e.base.git,
+            &self.principal,
+            NOMBRE,
+            &git::en_origin(rama),
+        )
     }
 
     /// El PR de `lote/<nombre>` contra `develop` con el agente; lo mergea la
@@ -710,10 +795,18 @@ mod tests {
             Ok(Pedido {
                 nombre: "noche".to_owned(),
                 ids: args(&["TASK-008", "TASK-009", "TASK-010"]),
+                reanudar: false,
             })
         );
         let p = pedido_de(&args(&["--nombre", "n1", "TASK-002", "TASK-001"]));
         assert_eq!(p.map(|p| p.ids), Ok(args(&["TASK-002", "TASK-001"])));
+        // C2 de TASK-087c: `--reanudar` en cualquier sitio, sin tomarlo por
+        // una tarea.
+        let p = pedido_de(&args(&["TASK-001", "--reanudar", "--nombre", "n1"]));
+        assert_eq!(
+            p.map(|p| (p.ids, p.reanudar)),
+            Ok((args(&["TASK-001"]), true))
+        );
         for (a, m) in [
             (args(&["TASK-001"]), "sin-nombre"),
             (args(&["TASK-001", "--nombre", "Mal"]), "nombre-invalido"),
@@ -760,32 +853,44 @@ mod tests {
         use Resultado::{Error, Esperando, Ok as Hecho, Rechazada, SinCambios};
         for etapa in ["parar", "final", "fin"] {
             for r in [Hecho, Esperando, Error] {
-                assert_eq!(
-                    que_progreso(etapa, r, nunca),
-                    QueProgreso::Borrar,
-                    "{etapa}"
-                );
+                for reanudado in [false, true] {
+                    assert_eq!(
+                        que_progreso(etapa, r, reanudado, nunca),
+                        QueProgreso::Borrar,
+                        "{etapa}"
+                    );
+                }
             }
         }
         for etapa in ["crear-rama-lote", "reservar", "integrar"] {
             assert_eq!(
-                que_progreso(etapa, Hecho, nunca),
+                que_progreso(etapa, Hecho, false, nunca),
                 QueProgreso::Escribir,
                 "{etapa}"
             );
             assert_eq!(
-                que_progreso(etapa, Rechazada, nunca),
+                que_progreso(etapa, Rechazada, false, nunca),
                 QueProgreso::Nada,
                 "{etapa}"
             );
         }
-        // Reanudar: el paso `tarea` sigue en marcha (`ok`, `sin-cambios` o
-        // `esperando`, IMP-1 de la ronda 2) y reescribe si falta el fichero.
+        // El paso `tarea` sigue en marcha (`ok`, `sin-cambios` o
+        // `esperando`, IMP-1 de la ronda 2) y reescribe si falta el fichero;
+        // tras `--reanudar` (C2 de TASK-087c), aunque exista y sin mirarlo.
         for r in [Hecho, SinCambios, Esperando] {
-            assert_eq!(que_progreso("tarea", r, || false), QueProgreso::Escribir);
-            assert_eq!(que_progreso("tarea", r, || true), QueProgreso::Nada);
+            assert_eq!(
+                que_progreso("tarea", r, false, || false),
+                QueProgreso::Escribir
+            );
+            assert_eq!(que_progreso("tarea", r, false, || true), QueProgreso::Nada);
+            assert_eq!(que_progreso("tarea", r, true, nunca), QueProgreso::Escribir);
         }
-        assert_eq!(que_progreso("tarea", Error, nunca), QueProgreso::Nada);
+        for reanudado in [false, true] {
+            assert_eq!(
+                que_progreso("tarea", Error, reanudado, nunca),
+                QueProgreso::Nada
+            );
+        }
     }
 
     /// IMP-2 de la ronda 1 de TASK-088: las integradas son las del diario y

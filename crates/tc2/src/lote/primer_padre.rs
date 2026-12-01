@@ -5,7 +5,12 @@
 //! de una tarea del lote (una sola vez), segundo padre el sha revisado que
 //! el diario anoto para ella y el arbol que da `git merge-tree` de sus dos
 //! padres. Lo demas para el lote (`lote-con-commits-ajenos`) y el PR final no
-//! se abre. Que el motor de merge de la plataforma de el mismo arbol que
+//! se abre.
+//!
+//! Reconciliacion (TASK-087c): un merge de una tarea del lote que el diario
+//! no anoto (un corte entre `integrar-en-lote` y la escritura del diario)
+//! vale si su segundo padre es la punta de la rama de la tarea en `origin`;
+//! sale aparte para que se anote `integrada` con `motivo: reconciliada`. Que el motor de merge de la plataforma de el mismo arbol que
 //! `git merge-tree` no esta verificado (F2-6): si no coincide, falla
 //! cerrado.
 
@@ -15,16 +20,24 @@ use super::diario::Diario;
 use crate::contrato::{Informe, corto};
 use crate::git::{Git, Subcomando, exigir};
 
+/// Las integradas de [`integradas`]: todas, en orden, y las reconciliadas
+/// (`(id, segundo padre)`, ausentes del diario).
+pub type Integradas = (Vec<String>, Vec<(String, String)>);
+
 /// Las tareas integradas en `punta` (la rama del lote en `origin`) desde
-/// `d.desde`, en orden. `Ok(Err(sha))`: el primer commit que no es un merge
-/// del lote con lo revisado. `Err`: git fallo.
+/// `d.desde`, en orden, y las reconciliadas: un merge de una tarea del lote,
+/// no integrada antes y sin `integrada` en el diario, cuyo segundo padre es
+/// `punta_de(id)` (la punta de su rama en `origin`, que solo se pide
+/// entonces). `Ok(Err(sha))`: el primer commit que no es un merge del lote
+/// con lo revisado. `Err`: git (o `punta_de`) fallo.
 pub fn integradas(
     g: &Git,
     dir: &Path,
     op: &str,
     punta: &str,
     d: &Diario,
-) -> Result<Result<Vec<String>, String>, Informe> {
+    punta_de: &dyn Fn(&str) -> Result<Option<String>, Informe>,
+) -> Result<Result<Integradas, String>, Informe> {
     let rango = format!("{}..{punta}", d.desde);
     let log = exigir(
         g,
@@ -42,6 +55,7 @@ pub fn integradas(
     let revisadas = d.integradas();
     let mut anterior = d.desde.clone();
     let mut hechas: Vec<String> = Vec::new();
+    let mut reconciliadas: Vec<(String, String)> = Vec::new();
     for registro in log.split('\x1e').map(str::trim).filter(|r| !r.is_empty()) {
         let campos: Vec<&str> = registro.split('\x1f').collect();
         let [sha, padres, arbol, tarea] = campos.as_slice() else {
@@ -53,11 +67,15 @@ pub fn integradas(
         let [primero, segundo] = padres.as_slice() else {
             return ajeno();
         };
-        let del_lote = *primero == anterior
+        let candidata = *primero == anterior
             && d.tareas.iter().any(|t| t == tarea)
-            && !hechas.iter().any(|h| h == tarea)
-            && revisadas.contains(&(tarea, *segundo));
-        if !del_lote {
+            && !hechas.iter().any(|h| h == tarea);
+        if !candidata {
+            return ajeno();
+        }
+        let anotada = revisadas.iter().any(|(t, _)| *t == tarea);
+        let reconciliada = !anotada && punta_de(tarea)?.as_deref() == Some(*segundo);
+        if !reconciliada && !revisadas.contains(&(tarea, *segundo)) {
             return ajeno();
         }
         let esperado = exigir(
@@ -71,9 +89,12 @@ pub fn integradas(
             return ajeno();
         }
         hechas.push(tarea.to_owned());
+        if reconciliada {
+            reconciliadas.push((tarea.to_owned(), (*segundo).to_owned()));
+        }
         (*sha).clone_into(&mut anterior);
     }
-    Ok(Ok(hechas))
+    Ok(Ok((hechas, reconciliadas)))
 }
 
 #[cfg(test)]
@@ -131,9 +152,70 @@ mod tests {
         d
     }
 
+    /// [`integradas`] con la punta en `origin` de cada tarea que da
+    /// `puntas` (sin ella, `None`).
+    fn integradas_con(
+        r: &Path,
+        d: &Diario,
+        puntas: &[(&str, &str)],
+    ) -> R<Result<Integradas, String>> {
+        let g = Git::nuevo().con_entorno(prueba::entorno(r));
+        let punta_de = |id: &str| {
+            Ok(puntas
+                .iter()
+                .find(|(t, _)| *t == id)
+                .map(|(_, sha)| (*sha).to_owned()))
+        };
+        integradas(&g, r, "lote", "lote/n", d, &punta_de).map_err(|i| i.linea().into())
+    }
+
+    /// Las integradas sin reconciliar ninguna (`punta_de` no se llama).
     fn integradas_de(r: &Path, d: &Diario) -> R<Result<Vec<String>, String>> {
         let g = Git::nuevo().con_entorno(prueba::entorno(r));
-        integradas(&g, r, "lote", "lote/n", d).map_err(|i| i.linea().into())
+        let nunca = |id: &str| -> Result<Option<String>, Informe> {
+            Err(Informe::nuevo("punta-de", crate::contrato::Resultado::Error).con("tarea", id))
+        };
+        let v = integradas(&g, r, "lote", "lote/n", d, &nunca).map_err(|i| i.linea())?;
+        Ok(v.map(|(hechas, reconciliadas)| {
+            assert!(reconciliadas.is_empty(), "{reconciliadas:?}");
+            hechas
+        }))
+    }
+
+    /// C3 de TASK-087c: un merge de TASK-002 que el diario no anoto (corte
+    /// tras `integrar-en-lote`) con segundo padre la punta de su rama en
+    /// `origin` se reconcilia; el de TASK-001, anotado, no pide su punta.
+    #[test]
+    fn merge_sin_diario_se_reconcilia() -> R<()> {
+        let (raiz, desde, t1, t2) = repo("primer-padre-reconcilia")?;
+        merge(&raiz, &t1, "TASK-001")?;
+        merge(&raiz, &t2, "TASK-002")?;
+        let d = diario(&desde, &[("TASK-001", &t1)]);
+        assert_eq!(
+            integradas_con(&raiz, &d, &[("TASK-002", &t2)])?,
+            Ok((
+                vec!["TASK-001".to_owned(), "TASK-002".to_owned()],
+                vec![("TASK-002".to_owned(), t2.clone())]
+            ))
+        );
+        Ok(())
+    }
+
+    /// C3 de TASK-087c: si la punta de la rama en `origin` no es el segundo
+    /// padre (alguien empujo tras el merge, o no hay rama), el merge sin
+    /// diario sigue siendo ajeno.
+    #[test]
+    fn segundo_padre_distinto_de_origin_sigue_ajeno() -> R<()> {
+        let (raiz, desde, t1, _) = repo("primer-padre-reconcilia-ajeno")?;
+        let m = merge(&raiz, &t1, "TASK-001")?;
+        let d = diario(&desde, &[]);
+        for puntas in [&[("TASK-001", desde.as_str())][..], &[]] {
+            assert_eq!(
+                integradas_con(&raiz, &d, puntas)?,
+                Err(corto(&m).to_owned())
+            );
+        }
+        Ok(())
     }
 
     /// El camino bueno: dos merges con su trailer y lo revisado.
