@@ -24,9 +24,9 @@ dependencias: []
 ---
 ## Objetivo
 
-Carlos decidio el 2026-11-28 que el piloto de la 2.0 se hace solo en Topoplanet (C:\Users\nullcad2025\Documents\sources\Personal\Topoplanet), que sustituye a OpenDockTrading (TASK-069) y a ToolsaWeb (TASK-070). Esta tarea rectifica la planificacion del H9 sin tocar codigo: TASK-069 pasa a ser el piloto en Topoplanet (titulo, objetivo y criterios: Topoplanet actualizado con taskctl actualizar y 10 tareas con la 2.0, metricas frente a la 0.16); TASK-070 se cancela (tc2 descartar con motivo) o se fusiona en la 069; se ajustan las dependencias de TASK-040, TASK-092 y TASK-072 que apuntaban a la 070; se reescribe el texto del hito H9 en la zona manual de tareas/ROADMAP.md y se revisan las menciones a OpenDockTrading y ToolsaWeb como pilotos en docs/plan/PLAN-TASKCODE-2.md (F9-7, F9-8, F9-8b).
+Carlos decidio el 2026-11-28 que el piloto de la 2.0 se hace solo en Topoplanet (C:\Users\nullcad2025\Documents\sources\Personal\Topoplanet), que sustituye a OpenDockTrading (TASK-069) y a ToolsaWeb (TASK-070). Esta tarea rectifica la planificacion del H9 sin tocar codigo: TASK-069 pasa a ser el piloto en Topoplanet (titulo, objetivo y criterios: Topoplanet actualizado con taskctl actualizar y 10 tareas con la 2.0, metricas frente a la 0.16); TASK-070 se descarta con su motivo (decision de Carlos 2026-12-01: no se fusiona nada en la 069); se ajustan las dependencias de TASK-040, TASK-092 y TASK-072 que apuntaban a la 070; se reescribe el texto del hito H9 en la zona manual de tareas/ROADMAP.md y se revisan las menciones a OpenDockTrading y ToolsaWeb como pilotos en docs/plan/PLAN-TASKCODE-2.md (F9-7, F9-8, F9-8b).
 
 ## Criterios de aceptacion
-- [ ] TASK-069 describe el piloto en Topoplanet con criterios comprobables y TASK-070 queda descartada o fusionada con su motivo
+- [ ] TASK-069 describe el piloto en Topoplanet con criterios comprobables y TASK-070 queda descartada con su motivo, sin fusionar nada
 - [ ] Ninguna tarea planificada depende de TASK-070 y taskctl roadmap no avisa de dependencias rotas
 - [ ] El texto del H9 en ROADMAP.md y las fases F9-7, F9-8 y F9-8b del plan nombran a Topoplanet como unico piloto
