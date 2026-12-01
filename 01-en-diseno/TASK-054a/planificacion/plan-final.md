@@ -137,3 +137,7 @@ Duracion estimada: 115 min
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-01: TASK-054a, TASK-054b, todas en la misma rama. Este plan es el de TASK-054a; las demas partes se planifican al empezarlas.
+
+## Motivo para no trocear mas
+
+TASK-054a ya es una parte del troceo de TASK-054. De sus 75 min, unos 30 son la verificacion rapida de esta maquina; partirla otra vez dejaria piezas sin valor propio (un helper sin quien lo use) y duplicaria esa verificacion. Decidido por Carlos dentro de la consigna de la cadena del H7 (opcion recomendada).
