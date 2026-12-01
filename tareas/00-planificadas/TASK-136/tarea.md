@@ -1,6 +1,6 @@
 ---
 id: TASK-136
-titulo: "F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb"
+titulo: "F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"
 tipo: feature
 sprint: 11
 etiquetas: [panel, e2e]
@@ -30,5 +30,5 @@ Tarea F11-8 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 
 ## Criterios de aceptacion
 - [ ] Suite E2E que abre las dos pestanas sobre un proyecto de pruebas con dos personas y dependencias cruzadas
-- [ ] Con una copia de ToolsaWeb, mismas cifras que el dashboard de referencia
+- [ ] Con una copia de Topoplanet, mismas cifras que su panel (herramientas/panel)
 - [ ] Pasa en Windows, macOS y Linux en la CI

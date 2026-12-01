@@ -30,5 +30,5 @@ Tarea F11-2 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 
 ## Criterios de aceptacion
 - [ ] tc2 panel --json devuelve por tarea id, titulo, hito, estado, asignado_a, persona que la cerro (autor del commit de cierre), dependencias, tokens por fase y fechas de alta, inicio y cierre (test)
-- [ ] Con una copia de ToolsaWeb da 399 tareas y 171 terminadas a 2026-11-18, como el dashboard de referencia (test)
+- [ ] Sobre una copia de Topoplanet da las mismas tareas, terminadas y pendientes que su panel (herramientas/panel) en la misma fecha (test)
 - [ ] Lee tanto las carpetas por estado de la 0.16 como la rama de estado de la 2.0 (test)
