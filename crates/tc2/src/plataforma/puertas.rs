@@ -294,10 +294,19 @@ pub fn origenes(
     proveedor: super::Proveedor,
     revisor_id: Option<u64>,
 ) -> Result<Origenes, Vec<&'static str>> {
+    origenes_de(proveedor, revisor_id, &checks_del_modelo())
+}
+
+/// [`origenes`] solo de `checks`.
+fn origenes_de(
+    proveedor: super::Proveedor,
+    revisor_id: Option<u64>,
+    checks: &[&'static str],
+) -> Result<Origenes, Vec<&'static str>> {
     let revisor = revisor_id.filter(|id| *id != 0);
     let mut o = Origenes::default();
     let mut faltan = Vec::new();
-    for c in checks_del_modelo() {
+    for &c in checks {
         let del_revisor = CHECKS_DEL_REVISOR.contains(&c);
         match (del_revisor, proveedor, revisor) {
             (true, _, Some(id)) => o.checks.push((c.to_owned(), id)),
@@ -311,6 +320,29 @@ pub fn origenes(
     } else {
         Err(faltan)
     }
+}
+
+/// El modelo que evalua `estado-puertas` antes de mergear un PR contra
+/// `base` (F7-1, TASK-054): los checks de la puerta de `base` en
+/// [`modelo`] con su origen fijo de [`origenes`]. Los de GitLab sin origen
+/// fijo (los del pipeline) no entran: los impone «Pipelines must succeed».
+/// Una base sin puerta en el modelo exige todos sus checks (falla cerrado).
+/// `exigir_impuestas` va vacio: lo impone la plataforma y lo comprueba
+/// `doctor`. Pura. `Err` con los checks que se quedan sin origen.
+pub fn modelo_de_base(
+    proveedor: super::Proveedor,
+    revisor_id: Option<u64>,
+    base: &str,
+) -> Result<super::ModeloPuertas, Vec<&'static str>> {
+    let checks = modelo()
+        .into_iter()
+        .find(|p| p.nombre == base)
+        .map_or_else(checks_del_modelo, |p| p.checks);
+    let o = origenes_de(proveedor, revisor_id, &checks)?;
+    Ok(super::ModeloPuertas {
+        checks: o.checks,
+        exigir_impuestas: Vec::new(),
+    })
 }
 
 /// La puerta traducida a un ruleset de GitHub (la forma de los JSON de la
@@ -481,6 +513,36 @@ mod tests {
         let gl = origenes(Proveedor::GitLab, Some(2002)).unwrap_or_default();
         assert_eq!(gl.checks, [("revision-ia".to_owned(), 2002)]);
         assert_eq!(gl.del_pipeline, ["verificacion", "carril"]);
+    }
+
+    /// TASK-054a T3 (unitario): el modelo de `develop` lleva sus tres checks
+    /// con su origen; sin revisor, `revision-ia` sin origen; `main` no lo
+    /// necesita; en GitLab solo entran los de origen fijo; una base sin
+    /// puerta exige todos los checks.
+    #[test]
+    fn modelo_de_la_base_para_finish() {
+        use super::super::Proveedor;
+        let d = modelo_de_base(Proveedor::GitHub, Some(99), "develop");
+        let esperado = [
+            ("verificacion".to_owned(), ID_ACTIONS),
+            ("revision-ia".to_owned(), 99),
+            ("carril".to_owned(), ID_ACTIONS),
+        ];
+        assert_eq!(d.as_ref().map(|m| m.checks.as_slice()), Ok(&esperado[..]));
+        assert_eq!(d.map(|m| m.exigir_impuestas), Ok(Vec::new()));
+        for revisor in [None, Some(0)] {
+            let r = modelo_de_base(Proveedor::GitHub, revisor, "develop");
+            assert_eq!(r, Err(vec!["revision-ia"]));
+        }
+        let main = modelo_de_base(Proveedor::GitHub, None, "main").map(|m| m.checks);
+        let solo = |c: &[&str]| -> Vec<(String, u64)> {
+            c.iter().map(|n| ((*n).to_owned(), ID_ACTIONS)).collect()
+        };
+        assert_eq!(main, Ok(solo(&["verificacion", "carril"])));
+        let gl = modelo_de_base(Proveedor::GitLab, Some(7), "develop").map(|m| m.checks);
+        assert_eq!(gl, Ok(vec![("revision-ia".to_owned(), 7)]));
+        let otra = modelo_de_base(Proveedor::GitHub, Some(99), "release/1.0").map(|m| m.checks);
+        assert_eq!(otra, Ok(esperado.to_vec()));
     }
 
     /// Con origenes, el ruleset lleva el `integration_id` de cada check y no

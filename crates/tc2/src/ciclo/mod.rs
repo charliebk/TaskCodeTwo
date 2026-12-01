@@ -64,7 +64,9 @@ use crate::toma::Entorno;
 use crate::transcripcion::{Medida, medir};
 
 pub use liberar::{DIAS_POR_DEFECTO, Dejar, LIBERAR, Liberar, REASIGNAR, Reasignar};
-pub use operacion::{DESCARTAR, Descartar, MOTIVO_MAX, Pausar, motivo_valido, nota_valida};
+pub use operacion::{
+    DESCARTAR, Descartar, MOTIVO_MAX, Pausar, TERMINAR, Terminar, motivo_valido, nota_valida,
+};
 
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): las de [`operacion`] y las de [`liberar`].

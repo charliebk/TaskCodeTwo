@@ -1,5 +1,5 @@
-//! Descartar, pausar y reanudar una tarea como operaciones de la rama de
-//! estado (F3-7; ADR F1-2 y F1-9). Como [`crate::toma::Tomar`], pasan por el
+//! Descartar, pausar, reanudar y terminar una tarea como operaciones de la
+//! rama de estado (F3-7 y F7-1; ADR F1-2 y F1-9). Como [`crate::toma::Tomar`], pasan por el
 //! punto unico de escritura y deciden solo con el estado que reciben; leen
 //! unicamente el `tarea.md` de su tarea y lo reescriben: frontmatter, una
 //! fila nueva en `## Transiciones` y el resto byte a byte.
@@ -29,6 +29,9 @@
 //!   `...|<instante>|<commit>|<nota>|<sesion>|<fase>|<e>|<cw>|<cr>|<s>`. La
 //!   re-ejecucion nunca vuelve a medir: una pendiente sin cifra (las de
 //!   TASK-172a) se aplica sin coste, y una con la cifra ilegible, tambien.
+//! - [`Terminar`] (F7-1): de `en-revision` a `terminada` con la fila
+//!   `finish`, detras del merge en la plataforma; ya terminada,
+//!   `sin-cambios`. Exige red.
 
 use std::cell::Cell;
 
@@ -42,11 +45,16 @@ use crate::identidad::Quien;
 use crate::metricas::FASES_TOKENS;
 use crate::plan::operacion::modo_de_fila;
 use crate::tarea::{
-    ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, PAUSA, REANUDAR, Retomada, Tarea, Uso,
+    ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, EN_REVISION, PAUSA, REANUDAR,
+    Retomada, TERMINADA, Tarea, Uso,
 };
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
 pub const DESCARTAR: &str = "descartar";
+
+/// Nombre de la operacion de `finish` y de su fila de transicion (la fase
+/// `finish` que leen la estimacion y las metricas).
+pub const TERMINAR: &str = "finish";
 
 /// Largo maximo del motivo de un descarte, en caracteres: cabe en una
 /// linea del ROADMAP y en la anotacion del commit.
@@ -196,6 +204,52 @@ impl Operacion for Descartar {
     }
 }
 
+/// Terminar la tarea `id` tras su merge en `develop` (F7-1, TASK-054):
+/// de `en-revision` a `terminada` con su fila `finish`, la fase que ya leen
+/// la estimacion y las metricas. El resto del `tarea.md`, incluido un
+/// `## Resultado` ya escrito, byte a byte: exigirlo es F7-2.
+#[derive(Debug)]
+pub struct Terminar {
+    pub(super) base: Lanzada,
+}
+
+impl Terminar {
+    /// El cierre de `id` por `quien` en el instante `ahora` (segundos desde
+    /// 1970, UTC).
+    pub fn nueva(id: &str, quien: &Quien, ahora: u64) -> Self {
+        Self {
+            base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
+        }
+    }
+}
+
+impl Operacion for Terminar {
+    fn nombre(&self) -> &str {
+        TERMINAR
+    }
+
+    fn anotacion(&self) -> String {
+        self.base.anotacion(TERMINAR, &self.base.ahora.to_string())
+    }
+
+    fn exige_red(&self) -> bool {
+        // Va detras de un merge en la plataforma: sin red no hay nada.
+        true
+    }
+
+    fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
+        let (mut t, cuerpo) = self.base.tarea(estado, TERMINAR)?;
+        match t.estado.as_str() {
+            // Ya terminada (un `finish` repetido tras el merge): nada.
+            TERMINADA => return Ok(Vec::new()),
+            EN_REVISION => {}
+            otro => return Err(por_estado(&self.base.id, otro, TERMINAR, &[EN_REVISION])),
+        }
+        TERMINADA.clone_into(&mut t.estado);
+        Ok(self.base.escribir(t, cuerpo, TERMINAR))
+    }
+}
+
 /// Pausar (o reanudar) la tarea `id` (RF-08).
 #[derive(Debug)]
 pub struct Pausar {
@@ -331,7 +385,8 @@ impl Operacion for Pausar {
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): `descartar|TASK-NNN|<id>|<login>|<motivo>`,
 /// `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>[|<sesion>|<fase>|<e>|<cw>|<cr>|<s>]]` o
-/// `reanudar|TASK-NNN|<id>|<login>|<instante>`. Se re-ejecuta
+/// `reanudar|TASK-NNN|<id>|<login>|<instante>` o
+/// `finish|TASK-NNN|<id>|<login>|<instante>`. Se re-ejecuta
 /// sin persona delante: `decidido_por: agente`, como en
 /// [`crate::toma::desde_anotacion`].
 pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
@@ -346,6 +401,9 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
         DESCARTAR if motivo_valido(resto) => Some(Box::new(Descartar {
             base: Lanzada::nueva(id, asignado, "agente", crate::fecha::ahora()),
             motivo: resto.to_owned(),
+        })),
+        TERMINAR => Some(Box::new(Terminar {
+            base: Lanzada::nueva(id, asignado, "agente", resto.parse().ok()?),
         })),
         PAUSA | REANUDAR => {
             let campos: Vec<&str> = resto.split('|').collect();
@@ -478,6 +536,48 @@ mod tests {
             let r = Descartar::nueva(id, &ana(), "m", AHORA).aplicar(&s);
             assert_eq!(motivo(&r), Some(esperado), "{id}");
         }
+    }
+
+    /// TASK-054a T6 (unitario): `en-revision` pasa a `terminada` con la fila
+    /// `finish` y el `## Resultado` escrito, byte a byte; ya terminada, nada;
+    /// `en-curso` u otro estado abierto, `estado-no-valido`; descartada,
+    /// `descartada`; de otra persona,
+    /// rechazada. La anotacion va y vuelve.
+    #[test]
+    fn terminar_solo_desde_en_revision() {
+        let yo = ana().asignado();
+        let antes = md("TASK-001", "en-revision", Some(yo.clone())).replace(
+            "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>",
+            "Hecho | con `finish`.\n\n- sin hallazgos",
+        );
+        assert!(antes.contains("Hecho | con `finish`."), "{antes}");
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA);
+        let r = op.aplicar(&estado(&[("TASK-001", antes.clone())]));
+        let esperado = antes
+            .replace("estado: \"en-revision\"", "estado: \"terminada\"")
+            .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
+            + &fila("finish");
+        assert_eq!(texto(&r), esperado);
+        assert!(op.exige_red());
+        assert_eq!(op.nombre(), "finish");
+        let ya = md("TASK-001", "terminada", Some(yo.clone()));
+        assert_eq!(op.aplicar(&estado(&[("TASK-001", ya)])), Ok(Vec::new()));
+        for (e, esperado) in [
+            ("planificada", "estado-no-valido"),
+            ("en-diseno", "estado-no-valido"),
+            ("en-curso", "estado-no-valido"),
+            (DESCARTADA, "descartada"),
+        ] {
+            let s = estado(&[("TASK-001", md("TASK-001", e, Some(yo.clone())))]);
+            assert_eq!(motivo(&op.aplicar(&s)), Some(esperado), "{e}");
+        }
+        let beto = Asignado::persona(9, "beto");
+        let s = estado(&[("TASK-001", md("TASK-001", "en-revision", beto))]);
+        assert_eq!(motivo(&op.aplicar(&s)), Some("de-otra-persona"));
+        assert_eq!(op.anotacion(), format!("finish|TASK-001|7|ana|{AHORA}"));
+        let vuelta = desde_anotacion(&op.anotacion()).map(|o| o.anotacion());
+        assert_eq!(vuelta, Some(op.anotacion()));
+        assert!(desde_anotacion("finish|TASK-001|7|ana|x").is_none());
     }
 
     /// C9 y C10 (unitarios): la pausa anade su fila sin tocar estado,
