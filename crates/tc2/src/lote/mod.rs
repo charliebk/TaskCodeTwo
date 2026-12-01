@@ -59,9 +59,10 @@
 //! paradas); la tarea tipica, la mediana de las integradas (0 sin ninguna,
 //! D-d2). Divergencias con el ADR F1-16, anotadas sin editarlo (D-d4): los
 //! tokens salen del frontmatter de cada tarea y no de un contador del lote
-//! (D3; ningun codigo de `tc2` escribe aun `tokens_*`, asi que
-//! `--presupuesto-tokens` solo para con lo que alguien anoto, y el tope
-//! fiable es `--presupuesto-tiempo`), y el tiempo va en minutos y no en
+//! (D3; en `tc2` solo `pausa --sesion` escribe `tokens_implementacion`,
+//! desde TASK-172b, asi que `--presupuesto-tokens` para con lo que se
+//! registro al pausar o anoto alguien, y el tope fiable sigue siendo
+//! `--presupuesto-tiempo`), y el tiempo va en minutos y no en
 //! horas (D-d3).
 //!
 //! Progreso (F4-9): tras `crear-rama-lote`, `reservar` e `integrar`
