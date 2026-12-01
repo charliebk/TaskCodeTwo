@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2375428
-tokens_implementacion: null
+tokens_implementacion: 20976384
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-12-01
@@ -53,3 +53,10 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T01:54:50Z | diseno | agente:a98e5b1d5784aa986 | 52 | 150643 | 2206377 | 18356 | 47 | 2375428 | - | - |
+| 2026-12-01T07:49:05Z | implementacion | agente:a5623b399b0151e06 | 184 | 306692 | 20587486 | 82022 | 14 | 20976384 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 51401e4f
+- code-quality-reviewer — 51401e4f
+- 4D — 51401e4f: helper buscado (ventanas_pausa, tramo, mediana, tabla_md, transiciones), usos buscados (sin_pausas solo en metricas::fila; texto_fecha en lector unico de transiciones), criterios citados (parte a: C1 evidencia, C2 paridad, C3 API), 2 tests mutados (primer finish, tramo)
