@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1193448
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
@@ -37,3 +37,9 @@ Peticion de Carlos (2026-12-01): un comando de TaskCodeTwo para parar una tarea 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-01T15:52:31Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-01T15:59:32Z | diseno | agente:a11aa6b636682821e,a17a576cd8de8706b,a3f5be549e3b21854 | 60 | 136819 | 1031449 | 25120 | 47 | 1193448 | - | - |
