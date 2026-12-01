@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -45,6 +45,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-01T01:48:17Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-01T07:27:25Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
