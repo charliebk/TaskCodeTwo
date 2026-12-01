@@ -24,8 +24,7 @@ TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                       
 TASK-066   F9-4 Suite E2E del flujo con dos personas a la vez                                               (sin asignar)
 TASK-067   F9-5 Prueba de seguridad                                                                         (sin asignar)
 TASK-068   F9-6 Auditoria externa repetida con el mismo encargo                                             (sin asignar)
-TASK-069   F9-7 Piloto: OpenDockTrading actualizado y 10 tareas con la 2.0                                  (sin asignar)
-TASK-070   F9-8 ToolsaWeb actualizado y 10 tareas con la 2.0                                                (sin asignar)
+TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                  (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
 TASK-089   F8-6 Medicion del acierto de skills, agentes y modelo                                            (sin asignar)
@@ -40,11 +39,12 @@ TASK-132   F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build
 TASK-133   F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea              (sin asignar)
 TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
-TASK-136   F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb                (sin asignar)
+TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-170   F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
+TASK-172   F3-14 Parar una tarea guardando todos sus datos                                                  (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 129
+## Terminadas (04-terminadas) — 130
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -178,4 +178,5 @@ TASK-166   Regla 4D: Tests que no prueban                                       
 TASK-167   Regla 4D: Scripts, workflows y xtask                                                                                       charlie.bk@gmail.com
 TASK-168   Regla 4D: Menores de codigo                                                                                                charlie.bk@gmail.com
 TASK-169   Regla 4D: Menores de documentacion, tests y fixtures                                                                       charlie.bk@gmail.com
+TASK-171   F9-0 Rectificar el H9: piloto unico en Topoplanet                                                                          charlie.bk@gmail.com
 ```
