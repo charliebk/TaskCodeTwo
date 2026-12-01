@@ -6,16 +6,16 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 438510
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
@@ -33,3 +33,16 @@ Una parada de tarea aparta la tarea y sus dependientes del lote y el lote sigue;
 - [ ] Lo que afecta a todo el lote (entorno, commits ajenos, rama ajena, manifiesto, fallo de plataforma) sigue parando
 - [ ] Nunca se integra una apartada; con el resto integrado o apartado se abre el PR final, y sin ninguna integrada para con `nada-que-integrar`
 - [ ] El progreso lista las apartadas del diario junto a las de `fuera`
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-01T09:49:49Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-01T09:53:42Z | approve | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-01T09:53:41Z | diseno | agente:ad33fda547efafdbb | 18 | 70215 | 352164 | 16113 | 12 | 438510 | - | - |
