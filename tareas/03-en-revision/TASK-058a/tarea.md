@@ -67,3 +67,7 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 85ba6568
 - code-quality-reviewer — 85ba6568
 - 4D ronda 1 — 85ba6568: usos buscados (proyecto_de eliminado, localizar_principal en fuente::abrir, etiquetas), 4 tests mutados (hasta <, sin retain, finish del fichero, media por mediana)
+
+## Rondas extra
+
+- Ronda 2: orquestador con la consigna de Carlos (opcion recomendada); la ronda 1 aprobo con correcciones de 4 IMPORTANTE (tests de --hasta y mediana, proyecto por la raiz) y el codigo corregido no lo ha visto ningun revisor
