@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-01. No editar a mano.
 
-## Planificadas (00-planificadas) — 37
+## Planificadas (00-planificadas) — 36
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -28,7 +28,6 @@ TASK-069   F9-7 Piloto: OpenDockTrading actualizado y 10 tareas con la 2.0      
 TASK-070   F9-8 ToolsaWeb actualizado y 10 tareas con la 2.0                                                (sin asignar)
 TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                  (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
-TASK-087d  Presupuesto (parte d de TASK-087)                                                                (sin asignar)
 TASK-087e  Informe del lote (parte e de TASK-087)                                                           (sin asignar)
 TASK-089   F8-6 Medicion del acierto de skills, agentes y modelo                                            (sin asignar)
 TASK-090   F8-7 Metricas finales de cada tarea y de cada lote                                               (sin asignar)
@@ -46,7 +45,7 @@ TASK-136   F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia 
 TASK-170   F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 127
+## Terminadas (04-terminadas) — 128
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -121,6 +120,7 @@ TASK-086   F4-7 taskctl lote: secuencia de tareas sin preguntas                 
 TASK-087a  Arrastres de TASK-086 y TASK-039 (parte a de TASK-087)                                                                     charlie.bk@gmail.com
 TASK-087b  Apartar en cascada (parte b de TASK-087)                                                                                   charlie.bk@gmail.com
 TASK-087c  --reanudar y reconciliacion (parte c de TASK-087)                                                                          charlie.bk@gmail.com
+TASK-087d  Presupuesto (parte d de TASK-087)                                                                                          charlie.bk@gmail.com
 TASK-088   F4-9 Progreso del lote en el terminal                                                                                      charlie.bk@gmail.com
 TASK-094   F1-18 ADR hito de decisiones (ADR) en init y en actualizar                                                                 charlie.bk@gmail.com
 TASK-095   F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda                                                   charlie.bk@gmail.com
