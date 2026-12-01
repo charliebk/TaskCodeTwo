@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Un lote parado solo sigue con `--reanudar`, sin repetir integradas ni apartadas,
 |---|---|---|---|---|
 | 2026-12-01T10:58:24Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T11:02:23Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T11:02:25Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
