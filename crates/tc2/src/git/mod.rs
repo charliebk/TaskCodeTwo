@@ -23,7 +23,9 @@ mod worktree;
 
 pub use diff::{diff_tarea, ficheros_de_rama};
 pub use estado::{Cambio, Sello};
-pub use guardar::{EXCEPCIONES_SECRETO, PATRONES_SECRETO, TAMANO_MAX, guardar, guardar_todo};
+pub use guardar::{
+    DIRECTORIOS_SECRETO, EXCEPCIONES_SECRETO, PATRONES_SECRETO, TAMANO_MAX, guardar, guardar_todo,
+};
 pub use puerto::{ErrorGit, Git, PREFIJO_REFS_PROPIAS, SalidaCruda, SalidaGit, Subcomando};
 pub use rama::{
     comprobar_id, comprobar_id_salvo, crear_rama_y_worktree, fechas_de_ramas, ids_con_rama,

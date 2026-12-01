@@ -360,18 +360,18 @@ struct Trabajo {
     /// Punta antes de guardar: la que vio la revision, si estaba en ella.
     antes: String,
     /// Como acabo el push de la rama.
-    push: Resultado,
+    push: Informe,
 }
 
 impl Trabajo {
     /// La linea de la pausa con `trabajo=guardado|limpio`, `trabajo-commit=`
-    /// y `push=`; en revision y con commit nuevo, `revision=desfasada` y el
-    /// commit revisado (`revisado=`).
+    /// y el push ([`con_push`]); en revision y con commit nuevo,
+    /// `revision=desfasada` y el commit revisado (`revisado=`).
     fn en(&self, i: Informe, en_revision: bool) -> Informe {
-        let mut i = i
+        let i = i
             .con("trabajo", if self.guardado { "guardado" } else { "limpio" })
-            .con("trabajo-commit", corto(&self.commit))
-            .con("push", valor_push(self.push));
+            .con("trabajo-commit", corto(&self.commit));
+        let mut i = con_push(i, &self.push, &self.commit);
         if self.guardado && en_revision {
             i = i
                 .con("revision", "desfasada")
@@ -379,6 +379,33 @@ impl Trabajo {
         }
         i
     }
+}
+
+/// El push de la rama de la tarea en la linea de `pausa` o `reanudar`:
+/// `push=` ([`valor_push`]), `publicado=si|no` y, si fallo con motivo,
+/// `push-motivo=`. Un push rechazado, denegado o con error no lo arregla un
+/// reintento (sin force): si la orden habia salido bien, toma el resultado
+/// del push (con su codigo de salida) y un diagnostico que dice que el
+/// trabajo (`commit`) queda solo en este clon, con lo que diria `tc2 push`
+/// (IMP-2 de la ronda 1). Sin red no cambia el resultado: lo publica la
+/// siguiente `pausa` o `reanudar` con red.
+fn con_push(i: Informe, push: &Informe, commit: &str) -> Informe {
+    let publicado = push.resultado.es_exito();
+    let mut i = i
+        .con("push", valor_push(push.resultado))
+        .con("publicado", if publicado { "si" } else { "no" });
+    if let (false, Some(m)) = (publicado, push.valor("motivo")) {
+        i = i.con("push-motivo", m);
+    }
+    if !publicado && push.resultado != Resultado::Sinred && i.resultado.es_exito() {
+        i.resultado = push.resultado;
+        i = i.diagnostico(
+            Mensaje::nuevo(&txt::TRABAJO_SIN_PUBLICAR)
+                .con("commit", corto(commit))
+                .con_mensaje("causa", push.mensaje()),
+        );
+    }
+    i
 }
 
 /// `push=` de la linea: `ok`, `al-dia`, `pendiente` (sin red: lo publica la
@@ -396,7 +423,9 @@ fn valor_push(r: Resultado) -> &'static str {
 /// Guarda todo el trabajo del worktree `wt` en un commit de su rama
 /// ([`git::guardar_todo`]) y la publica sin force ([`git::push`]). Un
 /// rechazo de `guardar_todo` corta sin escribir nada; un push que falla no:
-/// el commit queda en local y se dice en `push=`.
+/// el commit queda en local y la fila se escribe igual (el plan ordena
+/// commit, push y fila; quien reanude en otra copia falla cerrado sin el
+/// commit, [`commit_disponible`]), pero la linea lo dice ([`con_push`]).
 fn guardar_trabajo(g: &Git, wt: &Path, id: &str) -> Result<Trabajo, Informe> {
     let antes = git::commit_de(g, wt, PAUSA, "HEAD")?.unwrap_or_default();
     let guardado = git::guardar_todo(g, wt, &mensaje_de_trabajo(id));
@@ -406,7 +435,7 @@ fn guardar_trabajo(g: &Git, wt: &Path, id: &str) -> Result<Trabajo, Informe> {
         _ => return Err(guardado.renombrado(PAUSA)),
     };
     let commit = git::commit_de(g, wt, PAUSA, "HEAD")?.unwrap_or_default();
-    let push = git::push(g, wt, &git::ESPERAS_PUSH).resultado;
+    let push = git::push(g, wt, &git::ESPERAS_PUSH);
     Ok(Trabajo {
         commit,
         guardado,
@@ -462,10 +491,18 @@ fn paso_reanudar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let previa = estado::tarea_de(&vista, id)
         .ok()
         .filter(|(_, c)| c.en_pausa());
-    let retomada = previa
-        .as_ref()
-        .and_then(|(_, c)| c.retomada())
-        .unwrap_or_default();
+    let retomada = match previa.as_ref().map(|(_, c)| c.retomada()) {
+        Some(Err(malo)) => {
+            // MEN-1 de la ronda 1: sin un SHA no hay nada que comprobar en
+            // origin; reanudar no sigue a ciegas.
+            let malo: String = malo.chars().take(40).collect();
+            return Err(Informe::nuevo(REANUDAR, Resultado::Rechazada)
+                .con("motivo", "retomada-ilegible")
+                .diagnostico(Mensaje::nuevo(&txt::RETOMADA_ILEGIBLE).con("commit", malo)));
+        }
+        Some(Ok(r)) => r.unwrap_or_default(),
+        None => Retomada::default(),
+    };
     let rama = previa.as_ref().and_then(|(t, _)| t.rama.clone());
     if let (Some(sha), Some(rama)) = (&retomada.commit, &rama) {
         commit_disponible(g, e.dir, rama, sha)?;
@@ -487,14 +524,14 @@ fn paso_reanudar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let Some((t, c)) = levantada else {
         return Ok(i);
     };
-    let retomada = c.retomada().unwrap_or_default();
+    let retomada = c.retomada().ok().flatten().unwrap_or_default();
     let rama = t.rama.clone();
     i = i.con("fase", t.estado.as_str());
     if let Some(n) = &retomada.nota {
         i = i.con("nota", n.as_str());
     }
     Ok(match (&retomada.commit, &rama) {
-        (Some(_), Some(rama)) => con_rama_recuperada(i, g, e.dir, id, rama),
+        (Some(sha), Some(rama)) => con_rama_recuperada(i, g, e.dir, id, (rama, sha)),
         _ => i,
     })
 }
@@ -539,8 +576,15 @@ fn commit_disponible(g: &Git, dir: &Path, rama: &str, sha: &str) -> Result<(), I
 /// Tras reanudar una pausa con commit de trabajo: la rama y el worktree de
 /// la tarea en este clon ([`git::reanudar`] crea lo que falte:
 /// `worktree=recuperado`; si no puede, `worktree=no-recuperado` con
-/// `worktree-motivo=`) y el push de la rama que quedo pendiente (`push=`).
-fn con_rama_recuperada(i: Informe, g: &Git, dir: &Path, id: &str, rama: &str) -> Informe {
+/// `worktree-motivo=`) y el push de la rama que quedo pendiente
+/// ([`con_push`], con el commit de trabajo `sha`).
+fn con_rama_recuperada(
+    i: Informe,
+    g: &Git,
+    dir: &Path,
+    id: &str,
+    (rama, sha): (&str, &str),
+) -> Informe {
     let no_recuperado = |i: Informe, motivo: &str| {
         i.con("worktree", "no-recuperado")
             .con("worktree-motivo", motivo)
@@ -560,10 +604,7 @@ fn con_rama_recuperada(i: Informe, g: &Git, dir: &Path, id: &str, rama: &str) ->
     match git::localizar_principal(g, dir) {
         Ok(p) => {
             let wt = p.join(git::CARPETA_WORKTREES).join(id);
-            i.con(
-                "push",
-                valor_push(git::push(g, &wt, &git::ESPERAS_PUSH).resultado),
-            )
+            con_push(i, &git::push(g, &wt, &git::ESPERAS_PUSH), sha)
         }
         Err(_) => i,
     }

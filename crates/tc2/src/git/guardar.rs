@@ -28,11 +28,14 @@ pub fn guardar(git: &Git, dir: &Path, mensaje: &str, rutas: &[&str]) -> Informe 
 
 /// Nombres de fichero que [`guardar_todo`] no publica nunca (TASK-172a): se
 /// comparan con el ultimo componente de la ruta, sin distinguir mayusculas.
-/// `*.x` casa con lo que acaba en `.x`; `x.*`, con lo que empieza por `x.`;
-/// el resto, con el nombre exacto. Salvo [`EXCEPCIONES_SECRETO`].
+/// Cada `*` casa con cualquier texto (tambien vacio): `*.x` con lo que
+/// acaba en `.x`, `x*` con lo que empieza por `x`, `a*b` con lo que empieza
+/// por `a` y acaba en `b`; sin `*`, el nombre exacto. Salvo
+/// [`EXCEPCIONES_SECRETO`].
 pub const PATRONES_SECRETO: &[&str] = &[
     ".env",
     ".env.*",
+    ".envrc",
     "*.pem",
     "*.key",
     "*.p12",
@@ -41,44 +44,76 @@ pub const PATRONES_SECRETO: &[&str] = &[
     "*.keystore",
     "*.kdbx",
     "*.ppk",
-    "id_rsa",
-    "id_dsa",
-    "id_ecdsa",
-    "id_ed25519",
+    "*.gpg",
+    "*.tfvars",
+    "*.tfstate",
+    "*.tfstate.*",
+    "id_rsa*",
+    "id_dsa*",
+    "id_ecdsa*",
+    "id_ed25519*",
     ".netrc",
     "_netrc",
     ".npmrc",
     ".pypirc",
     ".git-credentials",
+    ".htpasswd",
+    "credentials",
     "credentials.json",
+    "service-account*.json",
     "secrets.json",
     "secrets.yaml",
     "secrets.yml",
 ];
 
-/// Plantillas sin secretos que casan con [`PATRONES_SECRETO`] y si se
-/// guardan.
-pub const EXCEPCIONES_SECRETO: &[&str] = &[".env.example", ".env.sample", ".env.template"];
+/// Carpetas cuyo contenido [`guardar_todo`] no publica nunca: casan con
+/// cualquier componente de directorio de la ruta (no con el nombre del
+/// fichero), sin distinguir mayusculas. Las excepciones no valen dentro.
+pub const DIRECTORIOS_SECRETO: &[&str] = &[".env", ".aws", ".ssh", ".gnupg", "secrets"];
+
+/// Nombres sin secretos que casan con [`PATRONES_SECRETO`] y si se guardan:
+/// plantillas de `.env` y claves publicas (`*.pub`). Misma forma que los
+/// patrones.
+pub const EXCEPCIONES_SECRETO: &[&str] = &[".env.example", ".env.sample", ".env.template", "*.pub"];
 
 /// Tamano maximo de un fichero que guarda [`guardar_todo`], en bytes (5 MiB):
 /// lo que pasa de ahi es un binario o un volcado que no va en la rama.
 pub const TAMANO_MAX: u64 = 5 * 1024 * 1024;
 
-/// Si el nombre de `ruta` casa con [`PATRONES_SECRETO`].
-fn es_secreto(ruta: &str) -> bool {
-    let nombre = ruta.rsplit('/').next().unwrap_or(ruta).to_lowercase();
-    if EXCEPCIONES_SECRETO.contains(&nombre.as_str()) {
+/// Si `nombre` (en minusculas) casa con `patron` (forma de
+/// [`PATRONES_SECRETO`]).
+fn casa(patron: &str, nombre: &str) -> bool {
+    let mut partes = patron.split('*');
+    let primera = partes.next().unwrap_or_default();
+    let Some(mut resto) = nombre.strip_prefix(primera) else {
         return false;
-    }
-    PATRONES_SECRETO.iter().any(|p| {
-        if let Some(fin) = p.strip_prefix('*') {
-            nombre.ends_with(fin)
-        } else if let Some(inicio) = p.strip_suffix('*') {
-            nombre.starts_with(inicio)
-        } else {
-            nombre == *p
+    };
+    let siguientes: Vec<&str> = partes.collect();
+    let Some((ultima, medias)) = siguientes.split_last() else {
+        // Sin `*`: el nombre exacto.
+        return resto.is_empty();
+    };
+    for m in medias {
+        match resto.find(m) {
+            Some(i) => resto = &resto[i + m.len()..],
+            None => return false,
         }
-    })
+    }
+    resto.ends_with(ultima)
+}
+
+/// Si `ruta` (relativa, con `/`) esta en una carpeta de
+/// [`DIRECTORIOS_SECRETO`] o su nombre casa con [`PATRONES_SECRETO`] sin
+/// casar con [`EXCEPCIONES_SECRETO`].
+fn es_secreto(ruta: &str) -> bool {
+    let ruta = ruta.to_lowercase();
+    let mut partes: Vec<&str> = ruta.split('/').collect();
+    let nombre = partes.pop().unwrap_or_default();
+    if partes.iter().any(|d| DIRECTORIOS_SECRETO.contains(d)) {
+        return true;
+    }
+    !EXCEPCIONES_SECRETO.iter().any(|p| casa(p, nombre))
+        && PATRONES_SECRETO.iter().any(|p| casa(p, nombre))
 }
 
 /// Guarda en un commit todo el trabajo del worktree de `dir` con `mensaje`
@@ -370,30 +405,94 @@ fn relativa_a_la_raiz(prefijo: &str, ruta: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{entradas_con_origen, es_secreto, relativa_a_la_raiz};
+    use super::{
+        DIRECTORIOS_SECRETO, EXCEPCIONES_SECRETO, PATRONES_SECRETO, casa, entradas_con_origen,
+        es_secreto, relativa_a_la_raiz,
+    };
 
-    /// TASK-172a: los patrones de secreto por el nombre del fichero, sin
-    /// distinguir mayusculas, con las plantillas de `.env` fuera.
+    /// Un nombre de ejemplo que casa con `patron`: cada `*` por `x` (y, si
+    /// el patron empieza o acaba en `*`, tambien con texto delante o detras).
+    fn ejemplos(patron: &str) -> Vec<String> {
+        let base = patron.replace('*', "x");
+        let mut v = vec![base.clone(), patron.replace('*', "")];
+        if patron.contains('*') {
+            v.push(patron.replacen('*', "algo.largo", 1).replace('*', ""));
+        }
+        v.retain(|e| !e.is_empty());
+        v
+    }
+
+    /// TASK-172a (IMP-1 de la ronda 1): cada patron para (con mayusculas y en
+    /// una subcarpeta), cada carpeta de secretos para lo que haya dentro,
+    /// cada excepcion pasa, y los casos que publico la sonda del revisor se
+    /// paran.
     #[test]
     fn patrones_de_secreto() {
+        for p in PATRONES_SECRETO {
+            for e in ejemplos(p) {
+                // `*.pub` es excepcion: un ejemplo que acabe asi no cuenta.
+                if casa("*.pub", &e) {
+                    continue;
+                }
+                assert!(es_secreto(&e), "{p}: {e}");
+                assert!(es_secreto(&format!("a/b/{}", e.to_uppercase())), "{p}: {e}");
+            }
+        }
+        for d in DIRECTORIOS_SECRETO {
+            for dentro in [
+                format!("{d}/x.txt"),
+                format!("a/{d}/b/README.md"),
+                format!("{}/config", d.to_uppercase()),
+                format!("{d}/id_rsa.pub"),
+            ] {
+                assert!(es_secreto(&dentro), "{d}: {dentro}");
+            }
+        }
+        for p in EXCEPCIONES_SECRETO {
+            for e in ejemplos(p) {
+                assert!(!es_secreto(&e), "{p}: {e}");
+            }
+        }
+        // La sonda de la ronda 1 (todos se publicaban) y otros obvios.
         for s in [
-            ".env",
+            ".envrc",
+            ".aws/credentials",
+            "terraform.tfvars",
+            "a.tfstate",
+            "a.tfstate.backup",
+            ".env/x",
+            "secrets/db.txt",
+            "service-account.json",
+            "service-account-prod.json",
+            "claves.gpg",
+            ".htpasswd",
+            "id_rsa.bak",
+            "id_ed25519.old",
+            "credentials",
+            ".ssh/config",
+            ".gnupg/pubring.kbx",
             "conf/.ENV.local",
-            "a/b/servidor.pem",
-            "clave.KEY",
-            "id_ed25519",
-            ".git-credentials",
-            "infra/secrets.yaml",
+            "cert.P12",
+            "cert.pfx",
+            ".netrc",
+            ".npmrc",
+            ".pypirc",
         ] {
             assert!(es_secreto(s), "{s}");
         }
         for no in [
             ".env.example",
-            "src/env.rs",
+            "conf/.env.sample",
+            "id_rsa.pub",
             "id_ed25519.pub",
+            "src/env.rs",
             "keys.rs",
             "README.md",
             "secretos.md",
+            "docs/secrets.md",
+            "credentials.md",
+            "environment/x.txt",
+            "a.tf",
         ] {
             assert!(!es_secreto(no), "{no}");
         }

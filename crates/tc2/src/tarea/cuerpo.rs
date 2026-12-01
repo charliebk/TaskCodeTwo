@@ -252,18 +252,27 @@ impl Cuerpo {
     }
 
     /// Lo que dejo la ultima `tc2 pausa` para retomar la tarea (TASK-172a),
-    /// leido de `## Retomada`; sin esa seccion, `None`.
-    pub fn retomada(&self) -> Option<Retomada> {
-        let s = self.seccion(RETOMADA)?;
+    /// leido de `## Retomada`; sin esa seccion, `Ok(None)`. Un commit que no
+    /// es un SHA completo ([`crate::git::es_sha`]; p. ej. `develop`, editado a
+    /// mano) no es una retomada valida: `Err` con ese texto, y quien reanuda
+    /// falla cerrado (MEN-1 de la ronda 1).
+    pub fn retomada(&self) -> Result<Option<Retomada>, String> {
+        let Some(s) = self.seccion(RETOMADA) else {
+            return Ok(None);
+        };
         let mut r = Retomada::default();
         for l in s.texto.lines() {
             if let Some(c) = l.strip_prefix(COMMIT_RETOMADA) {
-                r.commit = Some(c.trim().to_owned());
+                let c = c.trim();
+                if !crate::git::es_sha(c) {
+                    return Err(c.to_owned());
+                }
+                r.commit = Some(c.to_owned());
             } else if let Some(n) = l.strip_prefix(NOTA_RETOMADA) {
                 r.nota = Some(n.to_owned());
             }
         }
-        Some(r)
+        Ok(Some(r))
     }
 
     /// Escribe `## Retomada` con `r` (la reescribe si ya estaba; si no, va
@@ -564,7 +573,7 @@ mod tests {
     fn retomada_antes_de_transiciones_ida_y_vuelta() {
         let mut c = Cuerpo::plantilla();
         c.anadir_transicion(&T);
-        assert_eq!(c.retomada(), None);
+        assert_eq!(c.retomada(), Ok(None));
         let r = Retomada {
             commit: Some("a".repeat(40)),
             nota: Some("seguir por el test | de C3".to_owned()),
@@ -579,19 +588,19 @@ mod tests {
             "{t}"
         );
         assert!(t.ends_with(FILA), "{t}");
-        assert_eq!(Cuerpo::leer(&t).retomada(), Some(r));
+        assert_eq!(Cuerpo::leer(&t).retomada(), Ok(Some(r)));
         let solo_nota = Retomada {
             commit: None,
             nota: Some("otra".to_owned()),
         };
         c.poner_retomada(&solo_nota);
-        assert_eq!(c.retomada(), Some(solo_nota));
+        assert_eq!(c.retomada(), Ok(Some(solo_nota)));
         assert_eq!(
             c.secciones.iter().filter(|s| s.titulo == RETOMADA).count(),
             1
         );
         c.poner_retomada(&Retomada::default());
-        assert_eq!(c.retomada(), None);
+        assert_eq!(c.retomada(), Ok(None));
         assert_eq!(c.escribir(), format!("{PLANTILLA}{FILA}"));
         // Sin `## Transiciones`, al final.
         let mut c = Cuerpo::leer("## Objetivo\nx");
@@ -602,6 +611,24 @@ mod tests {
         assert_eq!(
             c.escribir(),
             "## Objetivo\nx\n\n## Retomada\n\n- nota: n\n\n"
+        );
+    }
+
+    /// MEN-1 de la ronda 1: un commit de `## Retomada` que no es un SHA
+    /// completo (editado a mano: una rama, uno corto, uno en mayusculas) no
+    /// es una retomada valida.
+    #[test]
+    fn retomada_con_commit_que_no_es_sha_no_vale() {
+        for malo in ["develop", "abc1234", &"A".repeat(40), ""] {
+            let c = Cuerpo::leer(&format!(
+                "## Retomada\n\n- commit: {malo}\n- nota: n\n\n## Transiciones\n"
+            ));
+            assert_eq!(c.retomada(), Err(malo.to_owned()), "{malo}");
+        }
+        let c = Cuerpo::leer(&format!("## Retomada\n\n- commit: {}\n", "b".repeat(40)));
+        assert_eq!(
+            c.retomada().map(|r| r.and_then(|r| r.commit)),
+            Ok(Some("b".repeat(40)))
         );
     }
 

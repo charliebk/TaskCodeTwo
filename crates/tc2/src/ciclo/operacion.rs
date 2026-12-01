@@ -260,8 +260,8 @@ impl Operacion for Pausar {
             return Ok(self.base.escribir(t, cuerpo, PAUSA));
         }
         // Ya en pausa: sin fila nueva; solo lo nuevo de la retomada (otro
-        // commit de trabajo u otra nota).
-        let antes = cuerpo.retomada().unwrap_or_default();
+        // commit de trabajo u otra nota). Una ilegible se reescribe entera.
+        let antes = cuerpo.retomada().ok().flatten().unwrap_or_default();
         let nueva = Retomada {
             commit: self
                 .retomada
@@ -446,7 +446,7 @@ mod tests {
         let pausada = texto(&pausa.aplicar(&s));
         let c = Cuerpo::leer(&pausada);
         assert!(c.en_pausa());
-        assert_eq!(c.retomada(), Some(r(&c1, Some("seguir por C3"))));
+        assert_eq!(c.retomada(), Ok(Some(r(&c1, Some("seguir por C3")))));
         assert!(pausada.ends_with(&fila("pausa")), "{pausada}");
         let s = estado(&[("TASK-001", pausada.clone())]);
         let otra = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_retomada(r(&c2, None));
@@ -461,7 +461,7 @@ mod tests {
         assert_eq!(vuelta, repetida.clone() + &fila("reanudar"));
         let s = estado(&[("TASK-001", vuelta)]);
         let sin = texto(&Pausar::nueva("TASK-001", &ana(), false, AHORA).aplicar(&s));
-        assert_eq!(Cuerpo::leer(&sin).retomada(), None);
+        assert_eq!(Cuerpo::leer(&sin).retomada(), Ok(None));
         assert!(nota_valida("seguir por C3") && !nota_valida("a | b") && !nota_valida("a\nb"));
     }
 
