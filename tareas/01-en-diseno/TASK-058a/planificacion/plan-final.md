@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 60 min
+Duracion estimada: 60 min (parte a del troceo; la tarea entera estimaba 60 min)
 
 Senales: solo la parte a del troceo (ver «## Troceo»); nucleo puro y orden en el crate conocido; dos dependencias cerradas (TASK-042, TASK-051) que esta parte no toca; paridad con un fixture generado una vez (como `tests/estimacion.rs`). F8-1 completo no cabe en 60 min.
 
@@ -112,3 +112,7 @@ Duracion estimada: 60 min
 
 - [ ] `tc2 metricas` da los minutos de CI repetidos por tarea (PR) y por repo desde las lineas `arbol=… ejecutada|reutilizada` de F5-2 leidas por el puerto `Plataforma`
 - [ ] La salida documenta que la cifra de TASK-403 (15 de 44) no es reproducible por la API y por que
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-01: TASK-058a, TASK-058b, TASK-058c, todas en la misma rama. Este plan es el de TASK-058a; las demas partes se planifican al empezarlas.
