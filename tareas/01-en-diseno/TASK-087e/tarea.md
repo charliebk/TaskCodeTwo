@@ -6,10 +6,10 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -32,3 +32,9 @@ Informe puro del lote como cuerpo del PR final y con `tc2 lote --informe`.
 - [ ] `lote::informe::informe` es pura y trae cabecera con recuentos, terminadas (rondas, PR/sha, tokens), apartadas (motivo y dependientes), las que no entraron, paradas, reanudaciones y reconciliadas, y totales de tokens y tiempo
 - [ ] Es el cuerpo del PR final y `tc2 lote --informe` lo imprime sin dar paso
 - [ ] El mismo diario con las mismas filas da el mismo texto
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-01T14:01:25Z | plan | automatico | persona | 0.20.0 |
