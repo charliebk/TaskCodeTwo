@@ -65,3 +65,7 @@ Contexto (Carlos, 2026-11-14, RR-19, imprescindible): mientras se trabaja lo imp
 - code-quality-reviewer — 0bc9aa51
 - 4D ronda 2 — 0bc9aa51: helper buscado (json_de, quitar_si_existe en progreso/fichero.rs), usos buscados (Progreso::json, fichero::borrar, ProgresoLote::json, lote::borrar, Diario::ids_integradas), criterios citados (C1, C2), 1 test mutado (T2 semilla con reloj, rojo)
 - 4D ronda 3 — f9a5a890: usos buscados (que_progreso solo en con_progreso y su test), 1 test mutado (E2E lote_de_cinco con Borrar sin quitar_lote, rojo)
+
+## Rondas extra
+
+- Ronda 3: orquestador con la consigna de Carlos (opcion recomendada, cadena 088-058-087); IMP-1 de la ronda 2 corregido en f9a5a890 sin verificar por un revisor; un solo revisor acotado al diff
