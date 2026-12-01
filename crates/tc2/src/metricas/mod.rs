@@ -75,22 +75,36 @@ fn opciones(args: &[String]) -> Result<Opciones, Informe> {
     Ok(o)
 }
 
-/// El nombre del proyecto de `dir`: su carpeta.
-fn proyecto_de(dir: &Path) -> String {
-    let real = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
-    real.file_name().map_or_else(
-        || real.display().to_string(),
-        |n| n.to_string_lossy().into_owned(),
-    )
+/// La etiqueta de cada raiz de repo: el nombre de su carpeta o, si otra
+/// raiz distinta se llama igual, su ruta entera (las tareas de dos repos
+/// homonimos no se juntan en un proyecto).
+fn etiquetas(raices: &[PathBuf]) -> Vec<String> {
+    let nombre = |r: &PathBuf| {
+        r.file_name().map_or_else(
+            || r.display().to_string(),
+            |n| n.to_string_lossy().into_owned(),
+        )
+    };
+    raices
+        .iter()
+        .map(|r| {
+            let n = nombre(r);
+            if raices.iter().filter(|o| nombre(o) == n).count() > 1 {
+                r.display().to_string()
+            } else {
+                n
+            }
+        })
+        .collect()
 }
 
-/// Las filas del repo de `dir`.
-fn filas_de(g: &Git, dir: &Path) -> Result<(String, Vec<Fila>, usize), Informe> {
-    let estado = fuente::abrir(g, dir)?;
-    let proyecto = proyecto_de(dir);
-    let (filas, ilegibles) =
-        fuente::filas(estado.as_ref(), &proyecto).map_err(|f| f.informe(NOMBRE))?;
-    Ok((proyecto, filas, ilegibles))
+/// Las filas cuyo ultimo `finish` (en el tiempo) es de `hasta` o anterior;
+/// sin `finish` fechado, ninguna. Sin `hasta`, todas.
+fn hasta_el_dia(mut filas: Vec<Fila>, hasta: Option<&str>) -> Vec<Fila> {
+    if let Some(h) = hasta {
+        filas.retain(|f| f.dia_cierre.as_deref().is_some_and(|d| d <= h));
+    }
+    filas
 }
 
 /// `tc2 metricas` (sin `--json`, que quita `lib.rs`) en `dir`.
@@ -104,9 +118,10 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
     } else {
         o.repos.clone()
     };
-    let mut proyectos = Vec::new();
-    let mut filas = Vec::new();
-    let mut ilegibles = 0;
+    // Un repo por raiz (canonica): dos `--repo` que son el mismo repo, o
+    // una subcarpeta suya, se leen una vez.
+    let mut abiertos: Vec<fuente::Abierto<'_>> = Vec::new();
+    let mut vistos: Vec<PathBuf> = Vec::new();
     for r in &repos {
         if !r.is_dir() {
             return Informe::nuevo(NOMBRE, Resultado::Rechazada)
@@ -116,11 +131,13 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
                 )
                 .salida_en(json, idioma);
         }
-        match filas_de(g, r) {
-            Ok((p, f, n)) => {
-                proyectos.push(p);
-                filas.extend(f);
-                ilegibles += n;
+        match fuente::abrir(g, r) {
+            Ok(a) => {
+                let clave = std::fs::canonicalize(&a.raiz).unwrap_or_else(|_| a.raiz.clone());
+                if !vistos.contains(&clave) {
+                    vistos.push(clave);
+                    abiertos.push(a);
+                }
             }
             Err(i) => {
                 return i
@@ -129,9 +146,25 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
             }
         }
     }
-    if let Some(h) = &o.hasta {
-        filas.retain(|f| f.dia_cierre.as_deref().is_some_and(|d| d <= h.as_str()));
+    let raices: Vec<PathBuf> = abiertos.iter().map(|a| a.raiz.clone()).collect();
+    let proyectos = etiquetas(&raices);
+    let mut filas = Vec::new();
+    let mut ilegibles = 0;
+    for ((a, p), raiz) in abiertos.iter().zip(&proyectos).zip(&raices) {
+        match fuente::filas(a.estado.as_ref(), p) {
+            Ok((f, n)) => {
+                filas.extend(f);
+                ilegibles += n;
+            }
+            Err(e) => {
+                return e
+                    .informe(NOMBRE)
+                    .con("repo", raiz.display().to_string())
+                    .salida_en(json, idioma);
+            }
+        }
     }
+    let filas = hasta_el_dia(filas, o.hasta.as_deref());
     let terminadas = filas
         .iter()
         .filter(|f| f.estado == crate::tarea::TERMINADA)
@@ -327,6 +360,50 @@ mod tests {
             Some("2026-11-13")
         );
         Ok(())
+    }
+
+    /// `--hasta`: entra la tarea cuyo ultimo `finish` es del mismo dia; no
+    /// la que lo tiene al dia siguiente (aunque el ultimo `finish` del
+    /// fichero sea anterior: cuenta el ultimo en el tiempo) ni la que no
+    /// tiene `finish` fechado. Sin `--hasta`, todas.
+    #[test]
+    fn hasta_por_el_ultimo_finish_en_el_tiempo() -> Result<(), crate::tarea::ErrorTarea> {
+        use fila::tests::doc_016;
+        let mismo_dia = doc_016(&[
+            ("2026-11-13T09:00:00Z", "plan", "0.16.0"),
+            ("2026-11-13T23:59:59Z", "finish", "0.16.0"),
+        ])?;
+        let dia_siguiente = doc_016(&[
+            ("2026-11-14T00:00:01Z", "finish", "0.16.0"),
+            ("2026-11-13T10:00:00Z", "finish", "0.16.0"),
+        ])?;
+        let sin_finish = doc_016(&[("2026-11-10T09:00:00Z", "plan", "0.16.0")])?;
+        let filas = vec![
+            fila("mismo-dia", &mismo_dia, &[]),
+            fila("dia-siguiente", &dia_siguiente, &[]),
+            fila("sin-finish", &sin_finish, &[]),
+        ];
+        let quedan = |h: Option<&str>| -> Vec<String> {
+            hasta_el_dia(filas.clone(), h)
+                .into_iter()
+                .map(|f| f.proyecto)
+                .collect()
+        };
+        assert_eq!(quedan(Some("2026-11-13")), vec!["mismo-dia"]);
+        assert_eq!(quedan(None).len(), 3);
+        Ok(())
+    }
+
+    /// Dos raices distintas con la misma carpeta se rotulan con su ruta (no
+    /// se juntan); las demas, con el nombre de la carpeta.
+    #[test]
+    fn etiquetas_de_repos_homonimos() {
+        let r = |s: &str| PathBuf::from(s);
+        assert_eq!(
+            etiquetas(&[r("C:/a/app"), r("C:/b/app"), r("C:/c/otro")]),
+            vec!["C:/a/app", "C:/b/app", "otro"]
+        );
+        assert_eq!(etiquetas(&[r("C:/a/app")]), vec!["app"]);
     }
 
     #[test]

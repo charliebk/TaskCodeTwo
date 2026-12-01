@@ -170,13 +170,13 @@ fn duraciones(cuerpo: &Cuerpo, f: &mut Fila) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::tarea::ErrorTarea;
 
     /// Un `tarea.md` de la 0.16 con `filas` de `## Transiciones`
     /// (`fecha | fase | version`).
-    fn doc_016(filas: &[(&str, &str, &str)]) -> Result<Documento, ErrorTarea> {
+    pub(crate) fn md_016(filas: &[(&str, &str, &str)]) -> String {
         let mut t = String::from(
             "---\nid: TASK-001\ntitulo: \"Uno\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: terminada\nplan_aprobado: true\nrama: feature/task-001-uno\nasignado_a: ana\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: null\ntokens_implementacion: 1000\ntokens_revision: null\ncreado: 2026-11-01\nactualizado: 2026-11-01\ndependencias: []\n---\n## Objetivo\n\nUno.\n\n## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n",
         );
@@ -185,7 +185,12 @@ mod tests {
                 "| {fecha} | {fase} | manual | persona | {version} |\n"
             ));
         }
-        crate::tarea::leer(&t)
+        t
+    }
+
+    /// [`md_016`] leido.
+    pub(crate) fn doc_016(filas: &[(&str, &str, &str)]) -> Result<Documento, ErrorTarea> {
+        crate::tarea::leer(&md_016(filas))
     }
 
     /// Criterio 1: un hueco de 3 h sin eventos con una pausa de 1 h dentro

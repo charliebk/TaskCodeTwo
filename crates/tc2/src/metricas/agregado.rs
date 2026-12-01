@@ -169,4 +169,32 @@ mod tests {
         assert_eq!(g[1].rondas_media, None);
         assert_eq!(redondeo(2.0 / 3.0, 2), 0.67);
     }
+
+    /// La cifra de plan a finish es la mediana, no la media: con 10, 20 y
+    /// 90 es 20 (la media seria 40).
+    #[test]
+    fn mediana_y_no_media() {
+        let filas: Vec<Fila> = [10.0, 90.0, 20.0]
+            .iter()
+            .map(|t| f(Some("0.16.1"), TERMINADA, Some(*t), None))
+            .collect();
+        let g = por_version(&filas);
+        assert_eq!(g.first().and_then(|x| x.mediana_total_min), Some(20.0));
+    }
+
+    /// La media de tokens se redondea a la unidad como `Math.round` de
+    /// taskctl: [1, 2] da 2, no 1,5.
+    #[test]
+    fn media_de_tokens_redondeada_a_la_unidad() {
+        let c = cifra([Some(1), None, Some(2)].into_iter());
+        assert_eq!(
+            c,
+            CifraTokens {
+                suma: 3,
+                con_dato: 2,
+                media: Some(2.0)
+            }
+        );
+        assert_eq!(cifra([None].into_iter()).media, None);
+    }
 }

@@ -156,6 +156,41 @@ fn repo_016(f: &Fixture) -> std::path::PathBuf {
     repo
 }
 
+/// El proyecto es la raiz del repo: desde una subcarpeta se rotula con el
+/// nombre del repo, y el mismo repo pasado dos veces (por su raiz y por una
+/// subcarpeta) se lee una sola vez.
+#[test]
+fn proyecto_por_la_raiz_y_repos_repetidos() {
+    let f = Fixture::nueva("metricas-raiz");
+    let repo = repo_016(&f);
+    let sub = repo.join("tareas");
+    let (c, out, err) = correr(&sub, f.entorno(), &["metricas", "--json"]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    let j: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(j["claves"]["proyectos"], serde_json::json!(["repo-016"]));
+    let (c, out, _) = correr(
+        &f.raiz,
+        f.entorno(),
+        &[
+            "metricas",
+            "--json",
+            "--por-version",
+            "--repo",
+            repo.to_str().unwrap(),
+            "--repo",
+            sub.to_str().unwrap(),
+            "--repo",
+            repo.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, Some(0), "{out}");
+    let j: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(j["claves"]["proyectos"], serde_json::json!(["repo-016"]));
+    assert_eq!(j["claves"]["tareas"], "1");
+    assert_eq!(j["por_version"].as_array().map(Vec::len), Some(1));
+    assert_eq!(j["por_version"][0]["grupos"][0]["n"], 1);
+}
+
 /// Criterio 2: sobre un repo de la 0.16 sin rama de estado, `--json` da una
 /// linea con la fila de la tarea (rondas 2: el prefijo `tareas/0N-x/` se
 /// quita para leer `revision/`), sin las archivadas; con `--por-version`,

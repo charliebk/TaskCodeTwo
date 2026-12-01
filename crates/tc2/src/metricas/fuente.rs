@@ -12,7 +12,7 @@
 //! Solo lectura: ni `fetch`, ni worktree, ni ficheros.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::NOMBRE;
 use super::fila::{Fila, fila};
@@ -104,15 +104,29 @@ impl Estado for Fuente016<'_> {
     }
 }
 
-/// El estado de las tareas del repo de `dir`: la rama de estado si la
-/// hay; si no, las carpetas de la 0.16 de `develop` (o `HEAD`).
-pub fn abrir<'a>(g: &'a Git, dir: &Path) -> Result<Box<dyn Estado + 'a>, Informe> {
-    match estado::leer(g, dir) {
-        Ok(v) => return Ok(Box::new(v)),
+/// Un repo abierto: su raiz (la del worktree principal, la misma desde una
+/// subcarpeta o desde un worktree de tarea) y el estado de sus tareas.
+pub struct Abierto<'a> {
+    /// Raiz del worktree principal.
+    pub raiz: PathBuf,
+    /// Sus tareas.
+    pub estado: Box<dyn Estado + 'a>,
+}
+
+/// El repo de `dir`: la rama de estado si la hay; si no, las carpetas de la
+/// 0.16 de `develop` (o `HEAD`).
+pub fn abrir<'a>(g: &'a Git, dir: &Path) -> Result<Abierto<'a>, Informe> {
+    let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
+    match estado::leer(g, &principal) {
+        Ok(v) => {
+            return Ok(Abierto {
+                raiz: principal,
+                estado: Box::new(v),
+            });
+        }
         Err(i) if i.valor("motivo") == Some("sin-rama-de-estado") => {}
         Err(i) => return Err(i.renombrado(NOMBRE)),
     }
-    let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
     let mut commit = None;
     for r in ["refs/heads/develop", "HEAD"] {
         commit = git::commit_de(g, &principal, NOMBRE, r)?;
@@ -128,7 +142,10 @@ pub fn abrir<'a>(g: &'a Git, dir: &Path) -> Result<Box<dyn Estado + 'a>, Informe
             ));
     };
     let vista = Vista::nueva(g, &principal, Some(c)).map_err(|i| i.renombrado(NOMBRE))?;
-    Ok(Box::new(Fuente016::nueva(vista)))
+    Ok(Abierto {
+        raiz: principal,
+        estado: Box::new(Fuente016::nueva(vista)),
+    })
 }
 
 /// Las filas de las tareas de `estado`, de `proyecto`, y cuantos
@@ -191,5 +208,28 @@ mod tests {
             Some("tareas/00-planificadas/TASK-002/tarea.md")
         );
         assert!(claves.iter().all(|r| !r.starts_with("tareas/")));
+    }
+
+    /// Solo cuentan los informes de `revision/` mismo (uno en una
+    /// subcarpeta no es una ronda) y un `tarea.md` que no se lee cuenta en
+    /// `ilegibles`, sin fila.
+    #[test]
+    fn informes_en_subcarpeta_e_ilegibles() -> Result<(), Fallo> {
+        let md =
+            crate::metricas::fila::tests::md_016(&[("2026-11-01T10:00:00Z", "finish", "0.16.1")]);
+        let e = crate::estado::prueba::EnMemoria::de_rutas(&[
+            ("TASK-001/tarea.md", md),
+            ("TASK-001/revision/informe-revision-1.md", "x".to_owned()),
+            (
+                "TASK-001/revision/rondas/informe-revision-9.md",
+                "x".to_owned(),
+            ),
+            ("TASK-002/tarea.md", "no es un tarea.md".to_owned()),
+        ]);
+        let (f, ilegibles) = filas(&e, "p")?;
+        assert_eq!(f.len(), 1);
+        assert_eq!(f.first().and_then(|x| x.rondas), Some(1));
+        assert_eq!(ilegibles, 1);
+        Ok(())
     }
 }
