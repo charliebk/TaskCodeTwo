@@ -111,7 +111,9 @@ Respuestas (Carlos, 2026-12-01): 1) `merge-pr` por API; encolar en merge queue q
 
 ### Parte a: modelo de puertas y operacion Terminar
 
-75 min. `modelo_de_base` en `puertas.rs`, `terminar/operacion.rs` registrada en `desde_anotacion`, catalogo i18n. Tests T3 y T6. Sin plataforma ni orden: deja `terminada` escribible y probado.
+Duracion estimada: 75 min
+
+`modelo_de_base` en `puertas.rs`, `terminar/operacion.rs` registrada en `desde_anotacion`, catalogo i18n. Tests T3 y T6. Sin plataforma ni orden: deja `terminada` escribible y probado.
 
 - [ ] `puertas::modelo_de_base(GitHub, Some(id), "develop")` devuelve los checks `verificacion`, `revision-ia` y `carril` con su origen, y con `revisor_id` ausente devuelve `Err(["revision-ia"])` (test T3 en `crates/tc2/src/plataforma/puertas.rs`)
 - [ ] La operacion `Terminar` (`crates/tc2/src/terminar/operacion.rs`) pasa `en-revision` a `terminada` con fila de fase `finish`, da `sin-cambios` si ya esta `terminada` y rechaza `en-curso` y las tareas de otra persona (test T6)
@@ -120,7 +122,9 @@ Respuestas (Carlos, 2026-12-01): 1) `merge-pr` por API; encolar en merge queue q
 
 ### Parte b: orden finish
 
-115 min. `terminar/mod.rs`, brazo en `lib.rs`, extraccion de la guarda de `review`, `con_worktree` en `pub(crate)`, convergencia al repetir. Tests T1, T2, T4 y T5. Depende de la parte a.
+Duracion estimada: 115 min
+
+`terminar/mod.rs`, brazo en `lib.rs`, extraccion de la guarda de `review`, `con_worktree` en `pub(crate)`, convergencia al repetir. Tests T1, T2, T4 y T5. Depende de la parte a.
 
 - [ ] Con `estado-puertas` en `rechazada` (check en rojo) `tc2 finish TASK-NNN` sale `rechazada`, no llama a `merge-pr` y la tarea sigue `en-revision` (test T1)
 - [ ] Con `estado-puertas` en `esperando` (falta aprobacion u otro check) `tc2 finish` sale `esperando`, sin `merge-pr` ni escritura (test T2)
