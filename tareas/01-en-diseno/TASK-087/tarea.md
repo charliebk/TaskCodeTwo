@@ -6,10 +6,10 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-01
 dependencias: [TASK-058a, TASK-086]
 ---
 ## Objetivo
@@ -35,3 +35,9 @@ Contexto (Carlos, 2026-11-14, RR-18, imprescindible): hoy se hace por instrucci√
 - [ ] una tarea en rojo se aparta con sus dependientes y el resto sigue
 - [ ] informe completo
 - [ ] Cumple lo que pide la tarea F4-8 del plan y los requisitos que cita
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-01T08:48:36Z | plan | automatico | persona | 0.20.0 |
