@@ -16,6 +16,14 @@
 //! - `pausa [--json] TASK-NNN` y `reanudar [--json] TASK-NNN`: quien la
 //!   lanza y la fila por la transaccion; sin red quedan pendientes y la
 //!   siguiente transaccion con red las publica (D4, ADR F1-2 punto 5).
+//!   Desde TASK-172a, `pausa [--json] TASK-NNN [--nota "<texto>"]` guarda
+//!   antes todo el trabajo del worktree de la tarea en un commit de su rama
+//!   ([`git::guardar_todo`], que falla cerrado ante secretos, ficheros
+//!   grandes o un estado roto) y lo publica sin force; la fila lleva el
+//!   commit y la nota en `## Retomada`. Sin red el commit queda en local
+//!   (`push=pendiente`) y lo publica la siguiente `pausa` o `reanudar` con
+//!   red. `reanudar` exige ese commit en la rama local o en `origin`,
+//!   recupera rama y worktree y dice fase y nota.
 //!
 //! - `liberar [--json] TASK-NNN` y `reasignar [--json] TASK-NNN <login>`
 //!   (F3-10, RR-12): como `descartar`, `fetch` completo (exigen red), quien
@@ -37,16 +45,16 @@ pub mod operacion;
 
 use std::path::Path;
 
-use crate::contrato::{Informe, Resultado};
+use crate::contrato::{Informe, Resultado, corto};
 use crate::estado::{self, Operacion, como_orden, con_arreglo, con_dueno};
 use crate::git::{self, Git};
 use crate::i18n::catalogo::ciclo as txt;
 use crate::i18n::{Mensaje, Texto};
-use crate::tarea::Asignado;
+use crate::tarea::{Asignado, EN_REVISION, Retomada};
 use crate::toma::Entorno;
 
 pub use liberar::{DIAS_POR_DEFECTO, Dejar, LIBERAR, Liberar, REASIGNAR, Reasignar};
-pub use operacion::{DESCARTAR, Descartar, MOTIVO_MAX, Pausar, motivo_valido};
+pub use operacion::{DESCARTAR, Descartar, MOTIVO_MAX, Pausar, motivo_valido, nota_valida};
 
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): las de [`operacion`] y las de [`liberar`].
@@ -86,7 +94,13 @@ pub fn orden_descartar(args: &[String], e: &Entorno<'_>) -> Informe {
     }
 }
 
-/// `pausa TASK-NNN` o, con `reanudar`, `reanudar TASK-NNN`.
+/// Opcion de `pausa` con la nota de retomada (TASK-172a).
+pub const OPCION_NOTA: &str = "--nota";
+
+/// `pausa TASK-NNN [--nota "<texto>"]` o, con `reanudar`, `reanudar
+/// TASK-NNN`. Una nota vacia, con saltos de linea, caracteres de control o
+/// `|`, o de mas de [`MOTIVO_MAX`] caracteres, `uso motivo=nota-invalida`
+/// sin leer ni escribir nada.
 pub fn orden_pausa(args: &[String], reanudar: bool, e: &Entorno<'_>) -> Informe {
     let (nombre, m): (&str, &'static Texto) = if reanudar {
         (REANUDAR, &txt::USO_REANUDAR)
@@ -94,9 +108,21 @@ pub fn orden_pausa(args: &[String], reanudar: bool, e: &Entorno<'_>) -> Informe 
         (PAUSA, &txt::USO_PAUSA)
     };
     match args {
-        [id] if crate::tarea::id_valido(id) => pausa_en(e, id, reanudar),
-        [_] => uso(nombre, "id-invalido", m),
         [] => uso(nombre, "sin-id", m),
+        [id, ..] if !crate::tarea::id_valido(id) => uso(nombre, "id-invalido", m),
+        [id] => pausa_en(e, id, reanudar, None),
+        [_, o] if !reanudar && o == OPCION_NOTA => uso(nombre, "sin-nota", m),
+        [id, o, nota] if !reanudar && o == OPCION_NOTA => {
+            if nota_valida(nota) {
+                pausa_en(e, id, false, Some(nota))
+            } else {
+                uso(
+                    nombre,
+                    "nota-invalida",
+                    Mensaje::nuevo(&txt::NOTA_INVALIDA).con("max", MOTIVO_MAX.to_string()),
+                )
+            }
+        }
         _ => uso(nombre, "argumentos-de-mas", m),
     }
 }
@@ -305,15 +331,242 @@ pub fn descartar_en(e: &Entorno<'_>, id: &str, motivo: &str) -> Informe {
     como_orden(i, DESCARTAR, "id", id)
 }
 
-/// `pausa` (o `reanudar`) de la tarea `id` en el repo de `e`.
-pub fn pausa_en(e: &Entorno<'_>, id: &str, reanudar: bool) -> Informe {
-    let op = match (e.quien)() {
-        Ok(q) => Pausar::nueva(id, &q, reanudar, e.ahora),
-        Err(i) => return como_orden(i, if reanudar { REANUDAR } else { PAUSA }, "id", id),
+/// `pausa` (o `reanudar`) de la tarea `id` en el repo de `e`; la pausa, con
+/// la nota de retomada `nota` (ya validada, [`nota_valida`]).
+pub fn pausa_en(e: &Entorno<'_>, id: &str, reanudar: bool, nota: Option<&str>) -> Informe {
+    let (nombre, paso) = if reanudar {
+        (REANUDAR, paso_reanudar(e, id))
+    } else {
+        (PAUSA, paso_pausa(e, id, nota))
     };
-    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
+    let i = match paso {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, nombre, "id", id)
+}
+
+/// Mensaje del commit de trabajo de `tc2 pausa` (TASK-172a): reconocible en
+/// la historia de la rama (y en `develop` si la plataforma no aplasta).
+fn mensaje_de_trabajo(id: &str) -> String {
+    format!("wip({id}): trabajo guardado por tc2 pausa")
+}
+
+/// El trabajo del worktree de la tarea que guardo `pausa` (TASK-172a).
+struct Trabajo {
+    /// SHA completo de la punta de la rama tras guardar.
+    commit: String,
+    /// Si hubo commit de trabajo (si no, el worktree ya estaba limpio).
+    guardado: bool,
+    /// Punta antes de guardar: la que vio la revision, si estaba en ella.
+    antes: String,
+    /// Como acabo el push de la rama.
+    push: Resultado,
+}
+
+impl Trabajo {
+    /// La linea de la pausa con `trabajo=guardado|limpio`, `trabajo-commit=`
+    /// y `push=`; en revision y con commit nuevo, `revision=desfasada` y el
+    /// commit revisado (`revisado=`).
+    fn en(&self, i: Informe, en_revision: bool) -> Informe {
+        let mut i = i
+            .con("trabajo", if self.guardado { "guardado" } else { "limpio" })
+            .con("trabajo-commit", corto(&self.commit))
+            .con("push", valor_push(self.push));
+        if self.guardado && en_revision {
+            i = i
+                .con("revision", "desfasada")
+                .con("revisado", corto(&self.antes));
+        }
+        i
+    }
+}
+
+/// `push=` de la linea: `ok`, `al-dia`, `pendiente` (sin red: lo publica la
+/// siguiente `pausa` o `reanudar` con red) o el resultado del fallo
+/// (`rechazada`, `denegada`, `error`).
+fn valor_push(r: Resultado) -> &'static str {
+    match r {
+        Resultado::Ok => "ok",
+        Resultado::SinCambios => "al-dia",
+        Resultado::Sinred => "pendiente",
+        otro => otro.texto(),
+    }
+}
+
+/// Guarda todo el trabajo del worktree `wt` en un commit de su rama
+/// ([`git::guardar_todo`]) y la publica sin force ([`git::push`]). Un
+/// rechazo de `guardar_todo` corta sin escribir nada; un push que falla no:
+/// el commit queda en local y se dice en `push=`.
+fn guardar_trabajo(g: &Git, wt: &Path, id: &str) -> Result<Trabajo, Informe> {
+    let antes = git::commit_de(g, wt, PAUSA, "HEAD")?.unwrap_or_default();
+    let guardado = git::guardar_todo(g, wt, &mensaje_de_trabajo(id));
+    let guardado = match guardado.resultado {
+        Resultado::Ok => true,
+        Resultado::SinCambios => false,
+        _ => return Err(guardado.renombrado(PAUSA)),
+    };
+    let commit = git::commit_de(g, wt, PAUSA, "HEAD")?.unwrap_or_default();
+    let push = git::push(g, wt, &git::ESPERAS_PUSH).resultado;
+    Ok(Trabajo {
+        commit,
+        guardado,
+        antes,
+        push,
+    })
+}
+
+/// `pausa` (TASK-172a): con worktree de la tarea en este clon, primero la
+/// pausa en seco sobre el estado conocido (sus rechazos, sin tocar nada),
+/// despues el trabajo guardado y publicado, y por ultimo la fila con la
+/// retomada (commit y nota) por la transaccion. Sin worktree, solo la fila.
+fn paso_pausa(e: &Entorno<'_>, id: &str, nota: Option<&str>) -> Result<Informe, Informe> {
+    let g = e.git;
+    let quien = (e.quien)()?;
+    let wt = git::localizar_principal(g, e.dir)?
+        .join(git::CARPETA_WORKTREES)
+        .join(id);
+    let mut trabajo = None;
+    let mut en_revision = false;
+    if wt.is_dir() {
+        let vista = estado::leer(g, e.dir)?;
+        let seco = Pausar::nueva(id, &quien, false, e.ahora);
+        if let Err(f) = seco.aplicar(&vista) {
+            return Err(con_dueno(f.informe(PAUSA), seco.base.dueno.login()));
+        }
+        en_revision = estado::tarea_de(&vista, id).is_ok_and(|(t, _)| t.estado == EN_REVISION);
+        trabajo = Some(guardar_trabajo(g, &wt, id)?);
+    }
+    let op = Pausar::nueva(id, &quien, false, e.ahora).con_retomada(Retomada {
+        commit: trabajo.as_ref().map(|t| t.commit.clone()),
+        nota: nota.map(str::to_owned),
+    });
+    let t = crate::roadmap::transaccion_con_roadmap(g, e.dir, e.catalogo, &op);
     let i = con_dueno(t, op.base.dueno.login());
-    como_orden(i, op.nombre(), "id", id)
+    Ok(match &trabajo {
+        Some(tr) => tr.en(i, en_revision),
+        None => i,
+    })
+}
+
+/// `reanudar` (TASK-172a): si la pausa dejo commit de trabajo, falla cerrado
+/// antes de escribir si no esta ni en la rama local ni en `origin`
+/// ([`commit_disponible`]); despues la fila por la transaccion y, levantada
+/// una pausa, `fase=` y `nota=` en la linea, la rama y el worktree que
+/// falten ([`git::reanudar`]) y el push pendiente de la rama.
+fn paso_reanudar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
+    let g = e.git;
+    let quien = (e.quien)()?;
+    // La pausa publicada mas reciente: otra persona puede reanudar en otro
+    // clon. Sin red, lo ultimo traido.
+    let (vista, _) = estado::leer_fresco(g, e.dir, e.ahora)?;
+    let previa = estado::tarea_de(&vista, id)
+        .ok()
+        .filter(|(_, c)| c.en_pausa());
+    let retomada = previa
+        .as_ref()
+        .and_then(|(_, c)| c.retomada())
+        .unwrap_or_default();
+    let rama = previa.as_ref().and_then(|(t, _)| t.rama.clone());
+    if let (Some(sha), Some(rama)) = (&retomada.commit, &rama) {
+        commit_disponible(g, e.dir, rama, sha)?;
+    }
+    let op = Pausar::nueva(id, &quien, true, e.ahora);
+    let t = crate::roadmap::transaccion_con_roadmap(g, e.dir, e.catalogo, &op);
+    let mut i = con_dueno(t, op.base.dueno.login());
+    // La pausa levantada: con `ok`, la que acaba de leer la transaccion (si
+    // la pausa era una pendiente de este clon sin publicar, no estaba en lo
+    // traido antes); `## Retomada` sigue tras la fila `reanudar`. Sin red,
+    // la de antes.
+    let levantada = match i.resultado {
+        Resultado::Ok => estado::leer(g, e.dir)
+            .ok()
+            .and_then(|v| estado::tarea_de(&v, id).ok()),
+        Resultado::Sinred => previa,
+        _ => None,
+    };
+    let Some((t, c)) = levantada else {
+        return Ok(i);
+    };
+    let retomada = c.retomada().unwrap_or_default();
+    let rama = t.rama.clone();
+    i = i.con("fase", t.estado.as_str());
+    if let Some(n) = &retomada.nota {
+        i = i.con("nota", n.as_str());
+    }
+    Ok(match (&retomada.commit, &rama) {
+        (Some(_), Some(rama)) => con_rama_recuperada(i, g, e.dir, id, rama),
+        _ => i,
+    })
+}
+
+/// Falla cerrado si el commit de trabajo `sha` de la pausa no esta en la
+/// rama local `rama` ni en `origin/<rama>` (TASK-172a): reanudar sin el
+/// seguiria encima de un trabajo que no esta. Si esta en `origin` pero la
+/// rama local existe sin el, tambien (`rama-local-atrasada`: lo trae `tc2
+/// actualizar-rama`). Sin red y sin el commit en local, el `sinred` del
+/// `fetch`. Nada se escribe.
+fn commit_disponible(g: &Git, dir: &Path, rama: &str, sha: &str) -> Result<(), Informe> {
+    let principal = git::localizar_principal(g, dir)?;
+    let contiene = |referencia: &str| -> Result<bool, Informe> {
+        Ok(git::commit_de(g, &principal, REANUDAR, sha)?.is_some()
+            && git::commit_de(g, &principal, REANUDAR, referencia)?.is_some()
+            && git::es_ancestro(g, &principal, REANUDAR, sha, referencia)?)
+    };
+    let local = format!("refs/heads/{rama}");
+    if contiene(&local)? {
+        return Ok(());
+    }
+    git::traer(g, dir, REANUDAR)?;
+    let rechazo = |motivo: &str, m: &'static Texto| {
+        Err(Informe::nuevo(REANUDAR, Resultado::Rechazada)
+            .con("motivo", motivo)
+            .con("commit", corto(sha))
+            .diagnostico(
+                Mensaje::nuevo(m)
+                    .con("commit", corto(sha))
+                    .con("rama", rama),
+            ))
+    };
+    if !contiene(&format!("refs/remotes/{}/{rama}", git::REMOTO))? {
+        return rechazo("commit-no-publicado", &txt::COMMIT_NO_PUBLICADO);
+    }
+    if git::commit_de(g, &principal, REANUDAR, &local)?.is_some() {
+        return rechazo("rama-local-atrasada", &txt::RAMA_LOCAL_ATRASADA);
+    }
+    Ok(())
+}
+
+/// Tras reanudar una pausa con commit de trabajo: la rama y el worktree de
+/// la tarea en este clon ([`git::reanudar`] crea lo que falte:
+/// `worktree=recuperado`; si no puede, `worktree=no-recuperado` con
+/// `worktree-motivo=`) y el push de la rama que quedo pendiente (`push=`).
+fn con_rama_recuperada(i: Informe, g: &Git, dir: &Path, id: &str, rama: &str) -> Informe {
+    let no_recuperado = |i: Informe, motivo: &str| {
+        i.con("worktree", "no-recuperado")
+            .con("worktree-motivo", motivo)
+    };
+    let Some((tipo, slug)) = git::partes_de_rama(id, rama) else {
+        return no_recuperado(i, "rama-invalida");
+    };
+    let r = git::reanudar(g, dir, id, &tipo, &slug);
+    let i = match r.resultado {
+        Resultado::Ok => i.con("worktree", "recuperado"),
+        Resultado::SinCambios => i,
+        _ => {
+            let motivo = r.valor("motivo").unwrap_or("error").to_owned();
+            return no_recuperado(i, &motivo);
+        }
+    };
+    match git::localizar_principal(g, dir) {
+        Ok(p) => {
+            let wt = p.join(git::CARPETA_WORKTREES).join(id);
+            i.con(
+                "push",
+                valor_push(git::push(g, &wt, &git::ESPERAS_PUSH).resultado),
+            )
+        }
+        Err(_) => i,
+    }
 }
 
 fn paso_descartar(e: &Entorno<'_>, id: &str, motivo: &str) -> Result<Informe, Informe> {

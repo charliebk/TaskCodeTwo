@@ -2,10 +2,18 @@
 //! ellas, nunca `add -A` (RF-23, ADR F1-4 D2a). Con un merge abierto (lo deja
 //! `actualizar-rama` tras un conflicto) cierra el merge si las rutas resuelven
 //! todos los conflictos y ya no tienen marcas.
+//!
+//! [`guardar_todo`] (TASK-172a, `tc2 pausa`) guarda todo el trabajo del
+//! worktree con la misma lista explicita: lo que da `status` (seguidos y no
+//! seguidos no ignorados; los ignorados no salen y no se guardan nunca).
+//! Falla cerrado, sin commit, ante un merge, rebase, cherry-pick o revert a
+//! medias, HEAD suelto o `develop`/`main`, una ruta que casa con
+//! [`PATRONES_SECRETO`] o un fichero de mas de [`TAMANO_MAX`] bytes: lo que se
+//! guarda se publica y sin force no hay vuelta atras.
 
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 
-use super::remoto::{merge_abierto, sin_resolver};
+use super::remoto::{merge_abierto, rama_de_tarea, sin_resolver};
 use super::{Git, Paso, Subcomando, commit_de, entradas_status, exigir, registros_status};
 use crate::contrato::{Informe, Resultado, corto};
 use crate::i18n::Mensaje;
@@ -16,6 +24,153 @@ const OP: &str = "guardar";
 /// Guarda `rutas` (relativas a `dir`) con `mensaje`.
 pub fn guardar(git: &Git, dir: &Path, mensaje: &str, rutas: &[&str]) -> Informe {
     guardar_paso(git, dir, mensaje, rutas).unwrap_or_else(|i| i)
+}
+
+/// Nombres de fichero que [`guardar_todo`] no publica nunca (TASK-172a): se
+/// comparan con el ultimo componente de la ruta, sin distinguir mayusculas.
+/// `*.x` casa con lo que acaba en `.x`; `x.*`, con lo que empieza por `x.`;
+/// el resto, con el nombre exacto. Salvo [`EXCEPCIONES_SECRETO`].
+pub const PATRONES_SECRETO: &[&str] = &[
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.pfx",
+    "*.jks",
+    "*.keystore",
+    "*.kdbx",
+    "*.ppk",
+    "id_rsa",
+    "id_dsa",
+    "id_ecdsa",
+    "id_ed25519",
+    ".netrc",
+    "_netrc",
+    ".npmrc",
+    ".pypirc",
+    ".git-credentials",
+    "credentials.json",
+    "secrets.json",
+    "secrets.yaml",
+    "secrets.yml",
+];
+
+/// Plantillas sin secretos que casan con [`PATRONES_SECRETO`] y si se
+/// guardan.
+pub const EXCEPCIONES_SECRETO: &[&str] = &[".env.example", ".env.sample", ".env.template"];
+
+/// Tamano maximo de un fichero que guarda [`guardar_todo`], en bytes (5 MiB):
+/// lo que pasa de ahi es un binario o un volcado que no va en la rama.
+pub const TAMANO_MAX: u64 = 5 * 1024 * 1024;
+
+/// Si el nombre de `ruta` casa con [`PATRONES_SECRETO`].
+fn es_secreto(ruta: &str) -> bool {
+    let nombre = ruta.rsplit('/').next().unwrap_or(ruta).to_lowercase();
+    if EXCEPCIONES_SECRETO.contains(&nombre.as_str()) {
+        return false;
+    }
+    PATRONES_SECRETO.iter().any(|p| {
+        if let Some(fin) = p.strip_prefix('*') {
+            nombre.ends_with(fin)
+        } else if let Some(inicio) = p.strip_suffix('*') {
+            nombre.starts_with(inicio)
+        } else {
+            nombre == *p
+        }
+    })
+}
+
+/// Guarda en un commit todo el trabajo del worktree de `dir` con `mensaje`
+/// (TASK-172a): `ok` con `commit=`, `sin-cambios` si no hay nada, o
+/// `rechazada` sin commit (`motivo=estado-roto` con `a-medias=`, `sin-rama`,
+/// `rama-protegida`, `secreto` o `demasiado-grande`, con `ficheros=`).
+pub fn guardar_todo(git: &Git, dir: &Path, mensaje: &str) -> Informe {
+    guardar_todo_paso(git, dir, mensaje).unwrap_or_else(|i| i)
+}
+
+fn guardar_todo_paso(git: &Git, dir: &Path, mensaje: &str) -> Paso<Informe> {
+    let raiz =
+        PathBuf::from(exigir(git, dir, OP, Subcomando::RevParse, &["--show-toplevel"])?.trim());
+    if let Some(operacion) = a_medias(git, &raiz)? {
+        return Ok(Informe::nuevo(OP, Resultado::Rechazada)
+            .con("motivo", "estado-roto")
+            .con("a-medias", operacion)
+            .diagnostico(Mensaje::nuevo(&txt::ESTADO_ROTO).con("operacion", operacion)));
+    }
+    rama_de_tarea(git, &raiz, OP)?;
+    let salida = exigir(
+        git,
+        &raiz,
+        OP,
+        Subcomando::Status,
+        &["--porcelain", "-z", "--untracked-files=all"],
+    )?;
+    let mut rutas = Vec::new();
+    for (xy, ruta, origen) in registros_status(&salida) {
+        // El origen de un renombrado tambien entra: si no, su borrado queda
+        // en el indice y el worktree no queda limpio.
+        if let (Some(o), true) = (origen, xy.starts_with('R')) {
+            rutas.push(o);
+        }
+        rutas.push(ruta);
+    }
+    if rutas.is_empty() {
+        return Ok(Informe::nuevo(OP, Resultado::SinCambios));
+    }
+    let en_disco = |r: &String| raiz.join(r).symlink_metadata().ok();
+    let secretos: Vec<String> = rutas
+        .iter()
+        .filter(|r| es_secreto(r) && en_disco(r).is_some())
+        .cloned()
+        .collect();
+    if !secretos.is_empty() {
+        return Ok(Informe::nuevo(OP, Resultado::Rechazada)
+            .con("motivo", "secreto")
+            .con_lista("ficheros", secretos.clone())
+            .diagnostico(
+                Mensaje::nuevo(&txt::SECRETO_SIN_PUBLICAR).con("ficheros", secretos.join(" ")),
+            ));
+    }
+    let grandes: Vec<String> = rutas
+        .iter()
+        .filter(|r| en_disco(r).is_some_and(|m| m.len() > TAMANO_MAX))
+        .cloned()
+        .collect();
+    if !grandes.is_empty() {
+        return Ok(Informe::nuevo(OP, Resultado::Rechazada)
+            .con("motivo", "demasiado-grande")
+            .con_lista("ficheros", grandes.clone())
+            .diagnostico(
+                Mensaje::nuevo(&txt::DEMASIADO_GRANDE)
+                    .con("ficheros", grandes.join(" "))
+                    .con("max", TAMANO_MAX.to_string()),
+            ));
+    }
+    let lista: Vec<&str> = rutas.iter().map(String::as_str).collect();
+    guardar_paso(git, &raiz, mensaje, &lista)
+}
+
+/// La operacion de git que esta a medias en `dir` (merge, rebase,
+/// cherry-pick o revert), si hay una.
+fn a_medias(git: &Git, dir: &Path) -> Paso<Option<&'static str>> {
+    for (r, nombre) in [
+        ("MERGE_HEAD", "merge"),
+        ("CHERRY_PICK_HEAD", "cherry-pick"),
+        ("REVERT_HEAD", "revert"),
+        ("REBASE_HEAD", "rebase"),
+    ] {
+        if commit_de(git, dir, OP, r)?.is_some() {
+            return Ok(Some(nombre));
+        }
+    }
+    for carpeta in ["rebase-merge", "rebase-apply"] {
+        let p = exigir(git, dir, OP, Subcomando::RevParse, &["--git-path", carpeta])?;
+        if dir.join(p.trim()).exists() {
+            return Ok(Some("rebase"));
+        }
+    }
+    Ok(None)
 }
 
 fn uso(motivo: &str) -> Informe {
@@ -215,7 +370,34 @@ fn relativa_a_la_raiz(prefijo: &str, ruta: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{entradas_con_origen, relativa_a_la_raiz};
+    use super::{entradas_con_origen, es_secreto, relativa_a_la_raiz};
+
+    /// TASK-172a: los patrones de secreto por el nombre del fichero, sin
+    /// distinguir mayusculas, con las plantillas de `.env` fuera.
+    #[test]
+    fn patrones_de_secreto() {
+        for s in [
+            ".env",
+            "conf/.ENV.local",
+            "a/b/servidor.pem",
+            "clave.KEY",
+            "id_ed25519",
+            ".git-credentials",
+            "infra/secrets.yaml",
+        ] {
+            assert!(es_secreto(s), "{s}");
+        }
+        for no in [
+            ".env.example",
+            "src/env.rs",
+            "id_ed25519.pub",
+            "keys.rs",
+            "README.md",
+            "secretos.md",
+        ] {
+            assert!(!es_secreto(no), "{no}");
+        }
+    }
 
     /// Un renombrado (`R`) aporta su origen como `D `; una copia (`C`), no.
     #[test]

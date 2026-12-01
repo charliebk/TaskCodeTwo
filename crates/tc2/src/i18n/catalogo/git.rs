@@ -148,6 +148,18 @@ crate::i18n::textos! {
     }
 
     // `guardar`.
+    ESTADO_ROTO {
+        es: "hay un {operacion} a medias en el worktree: terminalo o abortalo a mano antes de pausar (tc2 no guarda un estado roto)",
+        en: "there is a {operacion} in progress in the worktree: finish or abort it by hand before pausing (tc2 does not save a broken state)",
+    }
+    SECRETO_SIN_PUBLICAR {
+        es: "estos ficheros parecen secretos y no se publican ({ficheros}): sacalos del worktree o anadelos a .gitignore antes de pausar",
+        en: "these files look like secrets and are not published ({ficheros}): move them out of the worktree or add them to .gitignore before pausing",
+    }
+    DEMASIADO_GRANDE {
+        es: "estos ficheros pasan de {max} bytes y no se publican ({ficheros}): sacalos del worktree o anadelos a .gitignore antes de pausar",
+        en: "these files are larger than {max} bytes and are not published ({ficheros}): move them out of the worktree or add them to .gitignore before pausing",
+    }
     RESUELVE_Y_GUARDA_CON_EL_RESTO {
         es: "resuelve {ficheros} y guardalo con el resto",
         en: "resolve {ficheros} and save it with the rest",
