@@ -1,0 +1,35 @@
+---
+id: TASK-087b
+titulo: "Apartar en cascada (parte b de TASK-087)"
+tipo: feature
+sprint: 4
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-01
+actualizado: 2026-12-01
+dependencias: [TASK-087a]
+---
+## Objetivo
+
+Parte b del troceo de TASK-087 (F4-8 Fallos, presupuesto, reanudacion e informe del lote), partes TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e en la rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in.
+
+Una parada de tarea aparta la tarea y sus dependientes del lote y el lote sigue; lo que afecta a todo el lote sigue parando.
+
+## Criterios de aceptacion
+- [ ] Una parada de tarea anota `apartada` para la tarea y sus dependientes del lote (`depende-de-apartada`) y el lote sigue con la siguiente
+- [ ] Lo que afecta a todo el lote (entorno, commits ajenos, rama ajena, manifiesto, fallo de plataforma) sigue parando
+- [ ] Nunca se integra una apartada; con el resto integrado o apartado se abre el PR final, y sin ninguna integrada para con `nada-que-integrar`
+- [ ] El progreso lista las apartadas del diario junto a las de `fuera`

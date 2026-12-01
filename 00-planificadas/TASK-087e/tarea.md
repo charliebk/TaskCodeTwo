@@ -1,0 +1,34 @@
+---
+id: TASK-087e
+titulo: "Informe del lote (parte e de TASK-087)"
+tipo: feature
+sprint: 4
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-01
+actualizado: 2026-12-01
+dependencias: [TASK-087d]
+---
+## Objetivo
+
+Parte e del troceo de TASK-087 (F4-8 Fallos, presupuesto, reanudacion e informe del lote), partes TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e en la rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in.
+
+Informe puro del lote como cuerpo del PR final y con `tc2 lote --informe`.
+
+## Criterios de aceptacion
+- [ ] `lote::informe::informe` es pura y trae cabecera con recuentos, terminadas (rondas, PR/sha, tokens), apartadas (motivo y dependientes), las que no entraron, paradas, reanudaciones y reconciliadas, y totales de tokens y tiempo
+- [ ] Es el cuerpo del PR final y `tc2 lote --informe` lo imprime sin dar paso
+- [ ] El mismo diario con las mismas filas da el mismo texto
