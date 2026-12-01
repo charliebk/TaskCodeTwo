@@ -88,8 +88,18 @@ Pendiente de la persona: aceptar o no el troceo de abajo.
 ### Parte a: nucleo metricas, fuente de la 0.16 y orden
 Esta tarea (60 min): `fila` y `por_version`, fuente de la 0.16, orden `tc2 metricas`. Reproduce la tabla de EFECTO.
 
+- [ ] `tc2 metricas --por-version --hasta 2026-11-13` sobre ToolsaWeb y OpenDockTrading reproduce n, mediana plan→finish, rondas medias y tokens medios de la tabla de docs/auditoria/EFECTO-016-2026-11-13.md (diferencias anotadas con su causa)
+- [ ] Paridad exacta por fila y por version con `taskctl metricas --json --por-version` sobre un fixture sintetico
+- [ ] API publica sin E/S `metricas::{fila, por_version, Fila, GrupoVersion}` para TASK-087 y F8-7
+
 ### Parte b: hallazgos por severidad y «a la primera»
 ~45 min: desde las tablas de `revision/informe-revision-*.md` de la 0.16 y las anotaciones del check `revision-ia` de la 2.0 (F6-5, ya en `hallazgos`). Reproduce el 0 % y el 4–5 %.
 
+- [ ] `tc2 metricas` da hallazgos por severidad y el porcentaje «a la primera» por version y repo, desde las tablas de informes de la 0.16 y las anotaciones del check `revision-ia` de la 2.0
+- [ ] Reproduce el 0 % de la 0.16 y el 4–5 % de la 0.14 de docs/auditoria/EFECTO-016-2026-11-13.md
+
 ### Parte c: minutos de CI repetidos por la API
 ~60 min: (arbol, perfil) con mas de un `ejecutada` en las lineas de F5-2, por tarea (PR) y por repo, via el puerto `Plataforma`. La cifra de 15 de 44 de TASK-403 sale de ficheros locales de ToolsaWeb y no se reproduce por la API: se dice asi, no se finge.
+
+- [ ] `tc2 metricas` da los minutos de CI repetidos por tarea (PR) y por repo desde las lineas `arbol=… ejecutada|reutilizada` de F5-2 leidas por el puerto `Plataforma`
+- [ ] La salida documenta que la cifra de TASK-403 (15 de 44) no es reproducible por la API y por que
