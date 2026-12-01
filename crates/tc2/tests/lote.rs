@@ -17,6 +17,8 @@
 //!   sus dependientes y el lote sigue hasta el PR final con el resto.
 //! - TASK-087c: un lote parado no avanza sin `--reanudar`, que sigue sin
 //!   repetir nada; un merge que el diario no anoto se reconcilia.
+//! - TASK-087d: el presupuesto de tokens para el lote antes de reservar la
+//!   siguiente, y `--reanudar` con otra cifra lo amplia y sigue.
 //!
 //! No verificado con el modelo real ni con la plataforma real: el agente,
 //! el revisor y el merge por API son dobles.
@@ -328,6 +330,7 @@ fn pedido(ids: &[&str]) -> Pedido {
         nombre: "noche".to_owned(),
         ids: ids.iter().map(|s| (*s).to_owned()).collect(),
         reanudar: false,
+        presupuesto: lote::diario::Presupuesto::default(),
     }
 }
 
@@ -848,4 +851,127 @@ fn corte_tras_merge_se_reconcilia() {
     let orden = ["TASK-001", "TASK-002"];
     assert_eq!(*b.ci.integradas.borrow(), orden);
     assert_eq!(trailers(&f, &bare), orden);
+}
+
+/// Anota `tokens_implementacion: n` en el `tarea.md` de `id` (lo que
+/// registraria quien la hizo).
+struct ConTokens(&'static str, u64);
+
+impl Operacion for ConTokens {
+    fn nombre(&self) -> &str {
+        "con-tokens"
+    }
+    fn anotacion(&self) -> String {
+        format!("con-tokens|{}|{}", self.0, self.1)
+    }
+    fn exige_red(&self) -> bool {
+        true
+    }
+    fn aplicar(&self, e: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
+        let (mut t, cuerpo) = estado::tarea_de(e, self.0)?;
+        t.tokens_implementacion = Some(self.1);
+        Ok(vec![Cambio::nuevo(
+            format!("{}/tarea.md", self.0),
+            t.escribir(&cuerpo),
+        )])
+    }
+}
+
+/// C2 de TASK-087d: con `--presupuesto-tokens 1500`, TASK-001 integrada y
+/// 1000 tokens anotados, reservar TASK-002 (1000 gastados mas 1000 de la
+/// tipica) pasaria del tope: el lote para con `presupuesto-de-lote` antes de
+/// reservarla, sin apartarla ni anotar `parada`, y vuelve a parar al
+/// repetir. Con `--reanudar --presupuesto-tokens 3000` se anota un solo
+/// `presupuesto` y el lote llega al PR final.
+#[test]
+fn presupuesto_para_y_reanuda_ampliado() {
+    let f = Fixture::nueva("lote-presupuesto");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    let mut p = pedido(&["TASK-001", "TASK-002"]);
+    p.presupuesto.tokens = Some(1500);
+    let l = b.correr(&p, 200, Some("integrar"));
+    assert_eq!(l.last().unwrap().valor("etapa"), Some("integrar"));
+    let ctx = estado::Contexto::nuevo(&g, &clon, &catalogo, None);
+    let i = estado::transaccion(&ctx, &ConTokens("TASK-001", 1000));
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    for _ in 0..2 {
+        let l = b.correr(&p, 200, None);
+        let fin = l.last().unwrap();
+        assert_eq!(
+            (
+                fin.resultado,
+                fin.valor("etapa"),
+                fin.valor("motivo"),
+                fin.valor("tarea"),
+                fin.valor("excede"),
+                fin.valor("gastado"),
+                fin.valor("tipica"),
+                fin.valor("presupuesto"),
+            ),
+            (
+                Resultado::Rechazada,
+                Some("parar"),
+                Some("presupuesto-de-lote"),
+                Some("TASK-002"),
+                Some("tokens"),
+                Some("1000"),
+                Some("1000"),
+                Some("1500"),
+            ),
+            "{}",
+            fin.linea()
+        );
+        assert!(!tc2::progreso::hay_lote(&g, &clon, "noche"));
+    }
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    assert!(diario.contains("\"tokens\":1500"), "{diario}");
+    for evento in ["apartada", "parada", "presupuesto"] {
+        assert!(
+            !diario.contains(&format!("\"evento\":\"{evento}\"")),
+            "{evento}: {diario}"
+        );
+    }
+    assert!(
+        !diario
+            .lines()
+            .any(|x| x.contains("\"evento\":\"empezada\"") && x.contains("TASK-002")),
+        "{diario}"
+    );
+    let t2 = f.publicado(&bare, "TASK-002/tarea.md");
+    assert!(!t2.contains("\nbase:"), "{t2}");
+
+    // Otra cifra sin `--reanudar` no cambia nada.
+    let mut sin_reanudar = p.clone();
+    sin_reanudar.presupuesto.tokens = Some(3000);
+    let otra = b.correr(&sin_reanudar, 1, None);
+    assert_eq!(
+        (otra[0].valor("etapa"), otra[0].valor("motivo")),
+        (Some("parar"), Some("presupuesto-sin-reanudar")),
+        "{}",
+        otra[0].linea()
+    );
+    assert_eq!(f.publicado(&bare, "lotes/noche.yml"), diario);
+
+    // Con `--reanudar` y la cifra nueva sigue hasta el PR final.
+    p.reanudar = true;
+    p.presupuesto.tokens = Some(3000);
+    let lineas = b.correr(&p, 200, None);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("etapa"), fin.valor("motivo")),
+        (Resultado::Esperando, Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    let orden = ["TASK-001", "TASK-002"];
+    assert_eq!(*b.ci.integradas.borrow(), orden);
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    let ampliaciones: Vec<&str> = diario
+        .lines()
+        .filter(|x| x.contains("\"evento\":\"presupuesto\""))
+        .collect();
+    assert_eq!(ampliaciones.len(), 1, "{diario}");
+    assert!(ampliaciones[0].contains("\"tokens\":3000"), "{diario}");
 }
