@@ -32,7 +32,7 @@ finish en develop, Resultado obligatorio, release y hotfix.
 Métricas, presupuesto de tokens, ciclo de iteración, guía.
 
 ### H9 — Actualización de proyectos, piloto y 2.0.0
-taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTrading y ToolsaWeb.
+taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topoplanet (ToolsaWeb descartada el 2026-12-01, TASK-171) y piloto final en TaskCodeTwo.
 
 ### H11 — Panel web: dashboard y planificación
 `tc2 panel`: pestaña Dashboard con los mismos bloques y estadísticas que el panel de Topoplanet (`herramientas/panel`), más la persona de cada tarea, y pestaña Planificación (tareas por persona y predecesoras).
