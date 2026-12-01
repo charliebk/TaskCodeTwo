@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1414923
 tokens_implementacion: 7033423
-tokens_revision: null
+tokens_revision: 1657158
 creado: 2026-11-14
 actualizado: 2026-12-01
 dependencias: [TASK-058a, TASK-086]
@@ -38,8 +38,8 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `integrar_en_lote(pr, sha, tarea, base)` rechaza un PR cuya base no sea exactamente `lote/<nombre>`, en GitHub, GitLab, el valor por defecto del trait y los dobles
-- [ ] `base_de_leidas` falla cerrado si el ID de la rama es de una tarea cuya `rama:` no coincide
+- [x] `integrar_en_lote(pr, sha, tarea, base)` rechaza un PR cuya base no sea exactamente `lote/<nombre>`, en GitHub, GitLab, el valor por defecto del trait y los dobles
+- [x] `base_de_leidas` falla cerrado si el ID de la rama es de una tarea cuya `rama:` no coincide
 
 ## Transiciones
 
@@ -49,6 +49,7 @@ Objetivo de la tarea entera:
 | 2026-12-01T08:56:12Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-01T08:56:13Z | start | automatico | persona | 0.20.0 |
 | 2026-12-01T09:10:34Z | review | automatico | persona | 0.20.0 |
+| 2026-12-01T09:49:31Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -57,8 +58,25 @@ Objetivo de la tarea entera:
 | 2026-12-01T08:55:50Z | diseno | agente:a02532b568a7b64ce | 34 | 109877 | 1283859 | 21153 | 26 | 1414923 | - | - |
 | 2026-12-01T09:10:32Z | implementacion | agente:a2e752fe90f8bc18f | 88 | 144169 | 4964683 | 26476 | 6 | 5135416 | - | - |
 | 2026-12-01T09:10:34Z | implementacion | sesion:940ae0b2-00e1-413d-8ffb-ac7dac528bb6 | 10 | 8091 | 1886879 | 3027 | 1 | 1898007 | - | - |
+| 2026-12-01T09:17:07Z | revision | agente:abfdefe333c80cf74 | 30 | 123257 | 1526080 | 7791 | 3 | 1657158 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — d1bb8568
 - 4D — d1bb8568: helper buscado (rama_de_lote_valida, base_de_lote, merge_con compartido), usos buscados (integrar_en_lote en github, gitlab, trait, dobles y lote; base_de_leidas en base_de_la_rama_actual), criterios citados (parte a: C1, C2), 2 tests mutados (prefijo, Ok(None))
+
+## Resultado
+
+**Implementado (F4-8, parte a del troceo aceptado por Carlos).** `integrar_en_lote(pr, sha, tarea, base)` en GitHub, GitLab, el valor por defecto del trait y los dobles: `base_de_lote` compara la base del PR con `lote/<nombre>` por igualdad exacta (antes solo el prefijo; MEN-2 de TASK-086) y una base pedida que no es una rama de lote valida da `uso motivo=base-invalida` sin llamar a la plataforma. `base_de_leidas` devuelve `SinBase::RamaEditada` cuando el ID de la rama es de una tarea cuya `rama:` no coincide (o no tiene), y `actualizar-rama` lo rechaza con `motivo=rama-editada` y un diagnostico que dice como arreglarlo, en vez de caer a develop (arrastre de TASK-039).
+
+**Criterios.** C1: `integrar_en_lote_solo_contra_su_lote` en `tests/plataforma.rs` y `tests/plataforma_gitlab.rs` (mutante «solo prefijo» rojo en los dos). C2: `lib.rs::tests::base_de_leidas_rama_editada_falla_cerrado` (mutante `Ok(None)` rojo).
+
+**Revision (1 ronda, rust-wasm).** Aprobada sin hallazgos. El candidato 4D (`integrar_en_lote` igual en GitHub y GitLab) es preexistente en develop. El caso de borde (tarea sin `rama:`) no afecta a `start`, que escribe `rama:` en `toma/operacion.rs`; solo rechaza una rama creada a mano para una tarea sin empezar.
+
+**No corregido / para despues.** Ninguno.
+
+## Duracion
+
+- Estimada: 35 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 53 min
+- Cierre (finish): 1943 s, de 2026-12-01T09:17:08Z a 2026-12-01T09:49:31Z
