@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ Una parada de tarea aparta la tarea y sus dependientes del lote y el lote sigue;
 |---|---|---|---|---|
 | 2026-12-01T09:49:49Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T09:53:42Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T09:53:43Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
