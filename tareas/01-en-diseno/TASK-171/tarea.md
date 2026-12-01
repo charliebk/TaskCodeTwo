@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: simple
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1047565
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
@@ -36,3 +36,10 @@ Carlos decidio el 2026-11-28 que el piloto de la 2.0 se hace solo en Topoplanet 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-01T15:39:01Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-01T15:44:41Z | approve | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-01T15:44:41Z | diseno | agente:a39d478caba65ff67 | 52 | 58663 | 973634 | 15216 | 42 | 1047565 | - | - |
