@@ -42,6 +42,7 @@ Contexto (Carlos, 2026-11-14, RR-19, imprescindible): mientras se trabaja lo imp
 | 2026-11-30T23:46:42Z | approve | automatico | persona | 0.20.0 |
 | 2026-11-30T23:46:43Z | start | automatico | persona | 0.20.0 |
 | 2026-12-01T00:05:36Z | review | automatico | persona | 0.20.0 |
+| 2026-12-01T00:36:45Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
