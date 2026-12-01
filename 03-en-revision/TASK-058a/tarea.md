@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2375428
 tokens_implementacion: 23040476
-tokens_revision: 10760422
+tokens_revision: 15142081
 creado: 2026-11-14
 actualizado: 2026-12-01
 dependencias: [TASK-042, TASK-051]
@@ -59,6 +59,8 @@ Objetivo de la tarea entera:
 | 2026-12-01T07:49:16Z | implementacion | sesion:940ae0b2-00e1-413d-8ffb-ac7dac528bb6 | 14 | 12420 | 2047619 | 4039 | 1 | 2064092 | - | - |
 | 2026-12-01T08:03:23Z | revision | agente:a0914197b2ab25412 | 64 | 166066 | 4504065 | 20400 | 9 | 4690595 | 1 | rust-wasm-reviewer |
 | 2026-12-01T08:03:23Z | revision | agente:ae983cb77d138c562 | 70 | 214001 | 5827815 | 27941 | 19 | 6069827 | 1 | code-quality-reviewer |
+| 2026-12-01T08:20:11Z | revision | agente:a9d03d28836b9c4af | 34 | 130834 | 1815270 | 21905 | 11 | 1968043 | 2 | code-quality-reviewer |
+| 2026-12-01T08:20:11Z | revision | agente:ac0a9312e31e17579 | 40 | 138928 | 2250627 | 24021 | 3 | 2413616 | 2 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -69,3 +71,8 @@ Objetivo de la tarea entera:
 - code-quality-reviewer — 85ba6568
 - 4D ronda 1 — 85ba6568: usos buscados (proyecto_de eliminado, localizar_principal en fuente::abrir, etiquetas), 4 tests mutados (hasta <, sin retain, finish del fichero, media por mediana)
 
+- 4D ronda 2 — 8d357c64: usos buscados (hasta_el_dia solo en orden y su test), 1 test mutado (orden con hasta None, rojo)
+
+## Rondas extra
+
+- Ronda 3: orquestador con la consigna de Carlos (opcion recomendada); IMP-1 de la ronda 2 (cableado de --hasta) corregido en 8d357c64 con un test de binario, sin verificar por un revisor
