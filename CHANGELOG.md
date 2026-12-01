@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-058a (feature) — nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058) (2026-12-01)
 - TASK-088 (feature) — F4-9 Progreso del lote en el terminal (2026-12-01)
 - TASK-086 (feature) — F4-7 taskctl lote: secuencia de tareas sin preguntas (2026-11-30)
 - TASK-039 (feature) — F4-4 Orquestador del modo automatico (2026-11-30)
