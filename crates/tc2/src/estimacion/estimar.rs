@@ -552,11 +552,19 @@ mod tests {
     /// de 0 aunque la suma de medianas sea 0 (no es la suma de medianas).
     #[test]
     fn t2_suma_remuestreada_determinista_y_no_suma_de_medianas() {
-        let listas = vec![vec![10.0, 20.0, 30.0], vec![5.0, 50.0]];
-        assert_eq!(
-            suma_remuestreada(&listas, VUELTAS),
-            suma_remuestreada(&listas, VUELTAS)
-        );
+        // IMP-2 de la ronda 1: 20 listas de 10 valores distintos dan
+        // muchisimas sumas posibles; con otra semilla (p. ej. del reloj) la
+        // mediana y el p80 cambian, asi que solo una semilla fija da lo mismo.
+        let listas: Vec<Vec<f64>> = (0..20)
+            .map(|i| {
+                (0..10)
+                    .map(|j| f64::from(i * 17 + j * j * 11) + f64::from(j) * 0.37 + 1.0)
+                    .collect()
+            })
+            .collect();
+        let una = suma_remuestreada(&listas, VUELTAS);
+        assert!(una.is_some());
+        assert_eq!(una, suma_remuestreada(&listas, VUELTAS));
         let constantes = vec![vec![10.0; 3], vec![20.0], Vec::new(), vec![5.0; 2]];
         assert_eq!(
             suma_remuestreada(&constantes, 50),

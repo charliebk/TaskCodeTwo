@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use super::fichero::LIMITE;
+use super::fichero::{LIMITE, json_de, quitar_si_existe};
 use super::linea::{SEP, con_antiguedad_de};
 use crate::estimacion::{
     self, Historico, P80_CORTO, Rango, UMBRAL_MIN, VUELTAS, minutos, parecidas, suma_remuestreada,
@@ -105,9 +105,7 @@ impl ProgresoLote {
 
     /// El JSON del fichero.
     pub fn json(&self) -> Vec<u8> {
-        let mut v = serde_json::to_vec(self).unwrap_or_default();
-        v.push(b'\n');
-        v
+        json_de(self)
     }
 }
 
@@ -217,7 +215,9 @@ fn fin(p: &ProgresoLote, actual: Option<(Rango, bool)>, ahora: u64) -> String {
 /// `tramo(progreso, restante_actual, ahora)` (puro): la parte del lote de
 /// la linea. `restante_actual` es lo que falta de la tarea en curso segun su
 /// fichero (y si es solo una cota); sin el se usa su total estimado. Pasados
-/// 45 min desde el calculo, con la antiguedad del dato.
+/// 45 min desde el calculo y sin restante en vivo, con la antiguedad del
+/// dato: con la tarea en curso viva, los recuentos valen hasta el siguiente
+/// limite de tarea (el fichero solo cambia ahi) y el aviso enganaria.
 pub fn tramo(p: &ProgresoLote, restante_actual: Option<(Rango, bool)>, ahora: u64) -> String {
     let nombre = sanear(&p.nombre, MAX_NOMBRE);
     let mut partes = Vec::new();
@@ -241,7 +241,7 @@ pub fn tramo(p: &ProgresoLote, restante_actual: Option<(Rango, bool)>, ahora: u6
         partes.push(fin(p, restante_actual, ahora));
     }
     let l = partes.join(SEP);
-    if ahora.saturating_sub(p.calculada) as f64 / 60.0 > UMBRAL_MIN {
+    if restante_actual.is_none() && ahora.saturating_sub(p.calculada) as f64 / 60.0 > UMBRAL_MIN {
         con_antiguedad_de(&l, p.calculada, ahora)
     } else {
         l
@@ -275,10 +275,7 @@ pub fn escribir(carpeta: &Path, p: &ProgresoLote) -> std::io::Result<()> {
 
 /// Borra el progreso del lote `nombre`. Que no exista no es un fallo.
 pub fn borrar(carpeta: &Path, nombre: &str) -> std::io::Result<()> {
-    match std::fs::remove_file(ruta(carpeta, nombre)) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
-        _ => Ok(()),
-    }
+    quitar_si_existe(&ruta(carpeta, nombre))
 }
 
 /// El progreso de lote valido de calculo mas reciente en `carpeta` (en la
@@ -411,6 +408,17 @@ pub(crate) mod tests {
         assert_eq!(
             tramo(&t, None, T0 + 46 * 60),
             "lote noche: 5 de 5 integradas · (dato de hace 46 min)"
+        );
+        // MEN-2 de la ronda 1: con la tarea en curso viva, los recuentos
+        // siguen valiendo y no hay aviso de antiguedad; sin ella, si.
+        assert_eq!(
+            tramo(&p, Some((vivo, false)), T0 + 46 * 60),
+            "lote noche: tarea 3 de 5 · faltan 3 · apartadas 1 · fin ≈12:36 UTC (p80 12:51, p80 corto)"
+        );
+        assert!(
+            tramo(&p, None, T0 + 46 * 60).ends_with(" · (dato de hace 46 min)"),
+            "{}",
+            tramo(&p, None, T0 + 46 * 60)
         );
         // Al dia siguiente, con la fecha.
         let largo = ProgresoLote {

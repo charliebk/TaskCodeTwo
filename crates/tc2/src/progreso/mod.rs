@@ -339,6 +339,12 @@ pub fn escribir_lote_en(g: &Git, dir: &Path, p: &lote::ProgresoLote) -> Result<(
     lote::escribir(&carpeta, p).map_err(|e| e.to_string())
 }
 
+/// Si el clon de `dir` tiene un progreso valido del lote `nombre` (sin
+/// recorrer el historico: un fichero con tope). Si no se sabe, `false`.
+pub fn hay_lote(g: &Git, dir: &Path, nombre: &str) -> bool {
+    carpeta_de(g, dir).is_ok_and(|(_, carpeta)| lote::leer(&carpeta, nombre).is_some())
+}
+
 /// Borra el progreso del lote `nombre` en el clon de `dir` (al abrir el PR
 /// final o al parar el lote).
 pub fn quitar_lote(g: &Git, dir: &Path, nombre: &str) -> Result<(), String> {

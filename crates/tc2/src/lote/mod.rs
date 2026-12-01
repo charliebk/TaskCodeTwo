@@ -27,10 +27,10 @@
 //! commit ajeno en `lote/<nombre>` para el lote y el PR final no se abre.
 //!
 //! Progreso (F4-9): tras `crear-rama-lote`, `reservar` e `integrar`
-//! correctos (cuando cambian los recuentos) se escribe
-//! `progreso/lote-<nombre>.json` ([`crate::progreso::lote`]), que la status
-//! line y `status --seguir` pintan; en `final`, `fin` y cualquier `parar` se
-//! borra. Si no se puede, la linea lleva `progreso=no-escrito` y el paso
+//! correctos (cuando cambian los recuentos), o en cualquier paso `ok` si
+//! falta (reanudar tras parar), se escribe `progreso/lote-<nombre>.json`
+//! ([`crate::progreso::lote`]), que la status line y `status --seguir`
+//! pintan; en `final`, `fin` y cualquier `parar` se borra. Si no se puede, la linea lleva `progreso=no-escrito` y el paso
 //! sigue.
 //!
 //! Linea: `lote <resultado> nombre= etapa= accion= [tarea=] [motivo=] [pr=]
@@ -183,6 +183,53 @@ fn linea(r: Resultado, etapa: &str, accion: Accion) -> Informe {
         .con("accion", accion.nombre())
 }
 
+/// Que hacer con el progreso del lote tras un paso (F4-9).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum QueProgreso {
+    /// Calcularlo y escribirlo.
+    Escribir,
+    /// Borrarlo.
+    Borrar,
+    /// Dejarlo como esta.
+    Nada,
+}
+
+/// Que hacer con el progreso tras un paso de `etapa` (`ok` si su resultado
+/// es `ok`): borrarlo en `parar`, `final` y `fin`; escribirlo si el paso
+/// cambio los recuentos (`crear-rama-lote`, `reservar`, `integrar`) o si
+/// cualquier otro paso `ok` no lo encuentra (`existe`, que solo se mira
+/// entonces: reanudar tras parar, o reintentar un `no-escrito`; el
+/// historico O(N) no se abre en cada paso).
+fn que_progreso(etapa: &str, ok: bool, existe: impl FnOnce() -> bool) -> QueProgreso {
+    match etapa {
+        "parar" | "final" | "fin" => QueProgreso::Borrar,
+        _ if !ok => QueProgreso::Nada,
+        "crear-rama-lote" | "reservar" | "integrar" => QueProgreso::Escribir,
+        _ if existe() => QueProgreso::Nada,
+        _ => QueProgreso::Escribir,
+    }
+}
+
+/// Las integradas del progreso: las del diario y `recien` (la que se acaba
+/// de integrar, que el diario leido al empezar aun no tiene), sin repetir.
+fn integradas_con(diario: Option<&Diario>, recien: Option<&str>) -> Vec<String> {
+    let mut v = diario.map(Diario::ids_integradas).unwrap_or_default();
+    if let Some(id) = recien.filter(|id| !v.iter().any(|x| x == id)) {
+        v.push(id.to_owned());
+    }
+    v
+}
+
+/// `i` con `progreso=no-escrito` si el progreso no se pudo escribir ni
+/// borrar (`hecho` falso); el paso sigue igual.
+fn con_no_escrito(i: Informe, hecho: bool) -> Informe {
+    if hecho {
+        i
+    } else {
+        i.con(crate::progreso::CLAVE, crate::progreso::NO_ESCRITO)
+    }
+}
+
 /// Lo que comparte una llamada.
 struct Lote<'a> {
     e: &'a revision::Entorno<'a>,
@@ -331,48 +378,33 @@ impl<'a> Lote<'a> {
         }
     }
 
-    /// El progreso del lote tras la linea `i` de este paso (F4-9): se
-    /// escribe si el paso cambio los recuentos (`crear-rama-lote`,
-    /// `reservar` o `integrar` correctos) y se borra en `final`, `fin` y
-    /// cualquier `parar`; si no se puede, `progreso=no-escrito`.
+    /// El progreso del lote tras la linea `i` de este paso (F4-9), segun
+    /// [`que_progreso`]; si no se puede, `progreso=no-escrito`.
     fn con_progreso(&self, i: Informe) -> Informe {
         let b = self.e.base;
         let etapa = i.valor("etapa").unwrap_or_default().to_owned();
         let ok = i.resultado == Resultado::Ok;
-        let hecho = match etapa.as_str() {
-            "crear-rama-lote" | "reservar" | "integrar" if ok => {
+        let que = que_progreso(&etapa, ok, || {
+            crate::progreso::hay_lote(b.git, b.dir, &self.p.nombre)
+        });
+        let hecho = match que {
+            QueProgreso::Escribir => {
                 let recien = (etapa == "integrar").then(|| i.valor("tarea")).flatten();
                 self.escribir_progreso(recien)
             }
-            "parar" | "final" | "fin" => {
+            QueProgreso::Borrar => {
                 crate::progreso::quitar_lote(b.git, b.dir, &self.p.nombre).is_ok()
             }
-            _ => true,
+            QueProgreso::Nada => true,
         };
-        if hecho {
-            i
-        } else {
-            i.con(crate::progreso::CLAVE, crate::progreso::NO_ESCRITO)
-        }
+        con_no_escrito(i, hecho)
     }
 
     /// Calcula y escribe el progreso del lote con las integradas del diario
     /// y `recien` (la que se acaba de integrar). `false` si no se pudo.
     fn escribir_progreso(&self, recien: Option<&str>) -> bool {
         let b = self.e.base;
-        let mut integradas: Vec<String> = self
-            .diario
-            .as_ref()
-            .map(|d| {
-                d.integradas()
-                    .iter()
-                    .map(|(id, _)| (*id).to_owned())
-                    .collect()
-            })
-            .unwrap_or_default();
-        if let Some(id) = recien.filter(|id| !integradas.iter().any(|x| x == id)) {
-            integradas.push(id.to_owned());
-        }
+        let integradas = integradas_con(self.diario.as_ref(), recien);
         let Ok((h, _)) = crate::estimacion::historico_de(b.git, &self.principal, &self.vista)
         else {
             return false;
@@ -622,5 +654,77 @@ mod tests {
             |v| (v == "TC2_TOKEN_AGENTE").then(|| "t".to_owned())
         ));
         assert!(!con_credencial_de_persona(|_| Some(" ".to_owned())));
+    }
+
+    /// IMP-1 e IMP-2 de la ronda 1 de TASK-088: que se hace con el progreso
+    /// del lote tras cada paso. Parar, final y fin borran (aunque el
+    /// resultado no sea `ok`); crear la rama, reservar e integrar escriben;
+    /// cualquier otro paso `ok` escribe solo si falta el fichero (reanudar
+    /// tras parar) y sin mirarlo si no hace falta; un paso que no es `ok` no
+    /// escribe.
+    #[test]
+    fn que_progreso_tras_cada_paso() {
+        let nunca = || -> bool { unreachable!("no hace falta mirar el fichero") };
+        for etapa in ["parar", "final", "fin"] {
+            for ok in [true, false] {
+                assert_eq!(
+                    que_progreso(etapa, ok, nunca),
+                    QueProgreso::Borrar,
+                    "{etapa}"
+                );
+            }
+        }
+        for etapa in ["crear-rama-lote", "reservar", "integrar"] {
+            assert_eq!(
+                que_progreso(etapa, true, nunca),
+                QueProgreso::Escribir,
+                "{etapa}"
+            );
+            assert_eq!(
+                que_progreso(etapa, false, nunca),
+                QueProgreso::Nada,
+                "{etapa}"
+            );
+        }
+        assert_eq!(que_progreso("tarea", true, || false), QueProgreso::Escribir);
+        assert_eq!(que_progreso("tarea", true, || true), QueProgreso::Nada);
+        assert_eq!(que_progreso("tarea", false, nunca), QueProgreso::Nada);
+    }
+
+    /// IMP-2 de la ronda 1 de TASK-088: las integradas son las del diario y
+    /// la recien integrada (que el diario leido aun no tiene), sin repetir;
+    /// un fallo al escribir o borrar deja `progreso=no-escrito` en la linea.
+    #[test]
+    fn integradas_y_no_escrito() {
+        let mut d = Lanzar::nuevo(
+            "noche",
+            &"a".repeat(40),
+            &[
+                "TASK-001".to_owned(),
+                "TASK-002".to_owned(),
+                "TASK-003".to_owned(),
+            ],
+            0,
+        )
+        .diario;
+        let mut e = Evento::nuevo(diario::INTEGRADA, 60).de("TASK-001");
+        e.sha = Some("b".repeat(40));
+        d.eventos.push(e);
+        assert_eq!(integradas_con(Some(&d), None), ["TASK-001"]);
+        assert_eq!(
+            integradas_con(Some(&d), Some("TASK-002")),
+            ["TASK-001", "TASK-002"]
+        );
+        assert_eq!(integradas_con(Some(&d), Some("TASK-001")), ["TASK-001"]);
+        assert_eq!(integradas_con(None, Some("TASK-001")), ["TASK-001"]);
+        assert!(integradas_con(None, None).is_empty());
+        let i = linea(Resultado::Ok, "integrar", Accion::Continuar);
+        assert_eq!(con_no_escrito(i.clone(), true), i);
+        let mal = con_no_escrito(i, false);
+        assert_eq!(
+            mal.valor(crate::progreso::CLAVE),
+            Some(crate::progreso::NO_ESCRITO)
+        );
+        assert_eq!(mal.resultado, Resultado::Ok);
     }
 }
