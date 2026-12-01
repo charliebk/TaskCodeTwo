@@ -41,6 +41,7 @@ Presupuesto de tokens y de tiempo del lote, comprobado antes de reservar cada ta
 | 2026-12-01T12:30:22Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-01T12:30:24Z | start | automatico | persona | 0.20.0 |
 | 2026-12-01T12:56:58Z | review | automatico | persona | 0.20.0 |
+| 2026-12-01T13:17:06Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
