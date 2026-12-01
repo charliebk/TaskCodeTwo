@@ -544,7 +544,7 @@ impl<'a> Lote<'a> {
                 .con("pr", pr.to_string()));
         }
         let p = (self.e.conectar)()?;
-        let r = p.integrar_en_lote(pr, sha, id);
+        let r = p.integrar_en_lote(pr, sha, id, &self.rama);
         if r.resultado != Resultado::Ok {
             let motivo = match r.valor("motivo") {
                 Some("head-cambiado") => "interferida-cas",

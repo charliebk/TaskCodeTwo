@@ -160,9 +160,13 @@ crate::i18n::textos! {
         es: "integrar-en-lote necesita el ID TASK-NNN de la tarea para el trailer Tarea: del merge",
         en: "integrar-en-lote needs the task ID TASK-NNN for the Tarea: trailer of the merge",
     }
+    INTEGRAR_SIN_LOTE {
+        es: "integrar-en-lote necesita la rama lote/<nombre> del lote contra la que va el PR",
+        en: "integrar-en-lote needs the batch's lote/<name> branch the PR targets",
+    }
     BASE_NO_ES_LOTE {
-        es: "integrar-en-lote solo mergea un PR contra una rama lote/<nombre>, y este va contra {base}: el merge en develop o main es de la persona",
-        en: "integrar-en-lote only merges a PR into a lote/<name> branch, and this one targets {base}: merging into develop or main is up to the person",
+        es: "integrar-en-lote solo mergea un PR contra la rama de su lote, {esperada}, y este va contra {base}: cambia la base del PR a {esperada}; el merge en develop, main u otro lote no es suyo",
+        en: "integrar-en-lote only merges a PR into its batch branch, {esperada}, and this one targets {base}: change the PR base to {esperada}; merging into develop, main or another batch is not its job",
     }
     SHA_ESPERADO_COMPLETO {
         es: "el sha esperado tiene que ser completo (40 o 64 hex en minusculas)",

@@ -16,10 +16,10 @@ use super::credenciales::{Credenciales, Rol};
 use super::errores::{self, es_aviso_de_plan};
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
-    self, ABRIR_PR, AbrePr, Creado, FIRMA_COMMIT, IDENTIDAD, INTEGRAR_EN_LOTE, LEER_PERMISOS_CI,
-    LEER_PLAN, LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, base_de_lote, entrada_estado,
-    entrada_integrar, entrada_merge, mensaje_integracion, merge_fallido, mismo_head, segun_estado,
-    sin_revisor,
+    self, ABRIR_PR, AbrePr, Creado, EnLote, FIRMA_COMMIT, IDENTIDAD, INTEGRAR_EN_LOTE,
+    LEER_PERMISOS_CI, LEER_PLAN, LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, base_de_lote,
+    entrada_estado, entrada_integrar, entrada_merge, mensaje_integracion, merge_fallido,
+    mismo_head, segun_estado, sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Origenes, Puerta};
 use super::{
@@ -434,9 +434,16 @@ impl AbrePr for GitHub {
 impl GitHub {
     /// El merge commit por API del PR `pr` si su head sigue siendo `sha`
     /// (CAS), con el rol `rol`: el cuerpo comun de `merge-pr` (persona) y de
-    /// `integrar-en-lote` (agente, con `tarea`: solo contra `lote/*` y con
+    /// `integrar-en-lote` (agente, con `lote`: solo contra su `lote/<nombre>` y con
     /// el trailer `Tarea:` en el mensaje). La entrada ya esta validada.
-    fn merge_con(&self, op: &str, rol: Rol, pr: u64, sha: &str, tarea: Option<&str>) -> Informe {
+    fn merge_con(
+        &self,
+        op: &str,
+        rol: Rol,
+        pr: u64,
+        sha: &str,
+        lote: Option<EnLote<'_>>,
+    ) -> Informe {
         let permiso = "contents:write";
         let p: PrApi = match self.con.leer(op, rol, permiso, self.ep(&Endpoint::Pr(pr))) {
             Ok(p) => p,
@@ -445,8 +452,8 @@ impl GitHub {
         if let Err(i) = segun_estado(op, pr, p.merged, p.state == "open", &t::PR_CERRADO) {
             return i;
         }
-        if tarea.is_some()
-            && let Err(i) = base_de_lote(pr, &p.base.nombre)
+        if let Some(l) = lote
+            && let Err(i) = base_de_lote(pr, &p.base.nombre, l.base)
         {
             return i;
         }
@@ -454,8 +461,8 @@ impl GitHub {
             return i;
         }
         let mut datos = serde_json::json!({ "merge_method": "merge", "sha": sha });
-        if let Some(id) = tarea {
-            let (titulo, cuerpo) = mensaje_integracion(id, pr);
+        if let Some(l) = lote {
+            let (titulo, cuerpo) = mensaje_integracion(l.tarea, pr);
             datos["commit_title"] = titulo.into();
             datos["commit_message"] = cuerpo.into();
         }
@@ -702,11 +709,12 @@ impl Plataforma for GitHub {
         self.merge_con(MERGE_PR, Rol::Persona, pr, sha, None)
     }
 
-    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str) -> Informe {
-        if let Err(i) = entrada_integrar(sha, tarea) {
+    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str, base: &str) -> Informe {
+        let lote = EnLote { tarea, base };
+        if let Err(i) = entrada_integrar(sha, lote) {
             return i;
         }
-        self.merge_con(INTEGRAR_EN_LOTE, Rol::Agente, pr, sha, Some(tarea))
+        self.merge_con(INTEGRAR_EN_LOTE, Rol::Agente, pr, sha, Some(lote))
     }
 
     fn leer_puertas(&self, rol: Rol, rama: &str) -> Paso<ReglasLeidas> {

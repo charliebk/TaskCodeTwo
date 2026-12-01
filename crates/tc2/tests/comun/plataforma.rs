@@ -35,7 +35,7 @@ pub trait Parcial {
     fn merge_pr(&self, _pr: u64, _sha: &str) -> Informe {
         inesperada("merge-pr")
     }
-    fn integrar_en_lote(&self, _pr: u64, _sha: &str, _tarea: &str) -> Informe {
+    fn integrar_en_lote(&self, _pr: u64, _sha: &str, _tarea: &str, _base: &str) -> Informe {
         inesperada("integrar-en-lote")
     }
     fn leer_puertas(&self, _rol: Rol, _rama: &str) -> Paso<ReglasLeidas> {
@@ -79,8 +79,8 @@ impl<P: Parcial> Plataforma for Doble<P> {
     fn merge_pr(&self, pr: u64, sha: &str) -> Informe {
         self.0.merge_pr(pr, sha)
     }
-    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str) -> Informe {
-        self.0.integrar_en_lote(pr, sha, tarea)
+    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str, base: &str) -> Informe {
+        self.0.integrar_en_lote(pr, sha, tarea, base)
     }
     fn leer_puertas(&self, rol: Rol, rama: &str) -> Paso<ReglasLeidas> {
         self.0.leer_puertas(rol, rama)
