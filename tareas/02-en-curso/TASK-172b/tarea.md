@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2190611
-tokens_implementacion: null
+tokens_implementacion: 17338092
 tokens_revision: null
 creado: 2026-12-01
 actualizado: 2026-12-01
@@ -45,3 +45,9 @@ Objetivo: operacion `RegistrarCoste` en la transaccion, con su fuente, y `pausa`
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T18:55:10Z | diseno | agente:a0f31fe73d8fa5ef4,a4cf20d5d034909d5,a9ca6be219600a43b | 82 | 194429 | 1961457 | 34643 | 63 | 2190611 | - | - |
+| 2026-12-01T19:23:24Z | implementacion | agente:a82bdfc0ac234748d | 156 | 302829 | 16938406 | 96701 | 8 | 17338092 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 77eb3cd6
+- 4D — 77eb3cd6: helper buscado (anadir_transicion extraido a anadir_fila, tabla_md::tabla, Fila::tokens_total, FASES_TOKENS), usos buscados (lector de ## Coste unico en Cuerpo::costes y real.rs migrado; Pausar ampliada sin operacion nueva), criterios citados (C1, C2), 5 tests mutados
