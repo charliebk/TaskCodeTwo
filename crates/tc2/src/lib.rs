@@ -23,7 +23,8 @@
 //! `approve`, F4-2) y [`revision`] (`review`, F6-2) y [`seleccion`]
 //! (`revisoras`, revisoras y modelo de F1-15, F6-3) y [`hallazgos`]
 //! (`hallazgos`, hallazgos con evidencia, F6-4) y [`auto`] (el orquestador
-//! del modo automatico, F4-4) y [`lote`] (`lote`, F4-7). Las capas
+//! del modo automatico, F4-4) y [`lote`] (`lote`, F4-7) y [`metricas`]
+//! (`metricas`, F8-1). Las capas
 //! que vienen entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
@@ -54,6 +55,7 @@ pub mod instalacion;
 pub mod inventario;
 mod lectura;
 pub mod lote;
+pub mod metricas;
 pub mod plan;
 mod plan_dato;
 pub mod plataforma;
@@ -201,6 +203,7 @@ where
         seleccion::orden::SELECCION => orden_seleccion(&resto).salida_en(json, idioma),
         hallazgos::orden::NOMBRE => hallazgos::orden::orden(&resto, json, idioma),
         estimacion::NOMBRE => orden_estimar(&resto, json, idioma),
+        metricas::NOMBRE => orden_metricas(&resto, json, idioma),
         verificacion::ejecutar::NOMBRE => verificacion::ejecutar::orden(&resto, json, idioma),
         confianza::NOMBRE => {
             let i = confianza::orden(&resto);
@@ -677,6 +680,16 @@ fn orden_estimar(args: &[String], json: bool, idioma: Idioma) -> Salida {
         s.stdout.push('\n');
     }
     s
+}
+
+/// `metricas [--json] [--por-version] [--hasta AAAA-MM-DD] [--repo DIR]...`
+/// (F8-1) en la carpeta actual (solo lectura).
+fn orden_metricas(args: &[String], json: bool, idioma: Idioma) -> Salida {
+    let dir = match tablero::carpeta_actual(metricas::NOMBRE) {
+        Ok(d) => d,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    metricas::orden(args, json, idioma, &dir, &git::Git::nuevo())
 }
 
 /// `status` o `board` (F3-5) en la carpeta actual.

@@ -230,6 +230,7 @@ impl Cuerpo {
             .iter()
             .map(|f| FilaTransicion {
                 fecha: celda(f, "fecha").and_then(crate::fecha::segundos_de),
+                texto_fecha: celda(f, "fecha").unwrap_or_default(),
                 fase: celda(f, "fase").unwrap_or_default(),
                 modo: celda(f, "modo").unwrap_or_default(),
                 version: celda(f, "version").unwrap_or_default(),
@@ -269,6 +270,10 @@ pub struct FilaTransicion<'a> {
     /// Instante en segundos desde 1970 (UTC); `None` si la fecha no tiene
     /// la forma exacta `AAAA-MM-DDTHH:MM:SSZ`.
     pub fecha: Option<i64>,
+    /// La celda `fecha` tal cual (vacia sin la columna): las filas de solo
+    /// dia de la 0.16 (`AAAA-MM-DD`, anteriores a TASK-052) no tienen
+    /// instante, pero si dia (F8-1).
+    pub texto_fecha: &'a str,
     /// Fase (`start`, `review`, `pausa`...); vacia sin la columna.
     pub fase: &'a str,
     /// Modo (`manual`, `automatico`...); vacio sin la columna.
