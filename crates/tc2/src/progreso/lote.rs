@@ -9,8 +9,8 @@
 //! escritores, y entre dos tareas no hay progreso de tarea.
 //!
 //! Lleva lo que la vista necesita sin recorrer el historico (L1): la tarea
-//! actual y su posicion, cuantas faltan (las no integradas, la actual
-//! incluida), las apartadas, el total estimado de la actual y la suma
+//! actual y su posicion, cuantas faltan (las ni integradas ni apartadas, la
+//! actual incluida), las apartadas, el total estimado de la actual y la suma
 //! remuestreada de las siguientes ([`crate::estimacion::suma_remuestreada`]).
 //! La hora de fin la pone la vista: ahora + lo que falta de la actual (de su
 //! propio fichero, en vivo) + la suma de las siguientes, con el aviso de que
@@ -49,15 +49,15 @@ pub struct ProgresoLote {
     pub version: u32,
     /// `<nombre>` de `lote/<nombre>`.
     pub nombre: String,
-    /// La primera no integrada del orden; `None` con todas integradas.
+    /// La primera ni integrada ni apartada del orden; `None` si no queda.
     pub actual: Option<String>,
     /// Posicion de la actual en el orden, desde 1 (0 sin actual).
     pub posicion: usize,
     /// Tareas que entran en el lote.
     pub total: usize,
-    /// Las no integradas, la actual incluida.
+    /// Las ni integradas ni apartadas, la actual incluida.
     pub faltan: usize,
-    /// `(id, motivo)` de las que no entran.
+    /// `(id, motivo)` de las que no entran y de las apartadas.
     pub apartadas: Vec<(String, String)>,
     /// Mediana y p80 de la suma remuestreada de las siguientes a la actual
     /// con estimacion; `None` si ninguna la tiene.
@@ -110,8 +110,9 @@ impl ProgresoLote {
 }
 
 /// `calcular(nombre, hechos, fuera, tareas, historico, ahora)` (puro): el
-/// progreso del lote `nombre` con el orden y las integradas de `hechos`, lo
-/// que no entra (`fuera`, el de `planificar`) y las tareas con su cuerpo.
+/// progreso del lote `nombre` con el orden, las integradas y las apartadas
+/// de `hechos`, lo que no entra (`fuera`: el de `planificar` mas las
+/// apartadas del diario) y las tareas con su cuerpo.
 /// La distribucion de cada siguiente son los totales reales de sus
 /// parecidas (la misma cascada de `estimar`).
 pub fn calcular(
@@ -125,7 +126,7 @@ pub fn calcular(
     let pendientes: Vec<&String> = hechos
         .orden
         .iter()
-        .filter(|id| !hechos.integradas.contains(id))
+        .filter(|id| !hechos.integradas.contains(id) && !hechos.apartadas.contains(id))
         .collect();
     let actual = pendientes.first().map(|id| (*id).clone());
     let posicion = actual
@@ -347,6 +348,7 @@ pub(crate) mod tests {
             rama_creada: true,
             orden: &orden,
             integradas: &integradas,
+            apartadas: &[],
             reservadas: &[],
             pr_final: None,
         };
@@ -432,6 +434,40 @@ pub(crate) mod tests {
             tramo(&largo, None, T0).ends_with("fin ≈11-18 01:45 UTC (p80 11-18 03:25, p80 corto)"),
             "{}",
             tramo(&largo, None, T0)
+        );
+    }
+
+    /// C4 de TASK-087b: una apartada no cuenta en `faltan` ni es la actual;
+    /// sale entre las apartadas con su motivo.
+    #[test]
+    fn faltan_sin_apartadas() {
+        let tareas: Vec<(Tarea, Cuerpo)> = (101..=103)
+            .map(|n| {
+                let (mut t, c) = tarea(PLANIFICADA, &[]);
+                t.id = format!("TASK-{n}");
+                (t, c)
+            })
+            .collect();
+        let orden = ids(&["TASK-101", "TASK-102", "TASK-103"]);
+        let apartadas = ids(&["TASK-101"]);
+        let hechos = Hechos {
+            rama_creada: true,
+            orden: &orden,
+            integradas: &[],
+            apartadas: &apartadas,
+            reservadas: &[],
+            pr_final: None,
+        };
+        let fuera = [("TASK-101".to_owned(), "tope-con-bloqueantes")];
+        let p = calcular("noche", &hechos, &fuera, &tareas, &Historico::default(), T0);
+        assert!(p.valido(), "{p:?}");
+        assert_eq!(
+            (p.actual.as_deref(), p.posicion, p.total, p.faltan),
+            (Some("TASK-102"), 2, 3, 2)
+        );
+        assert_eq!(
+            p.apartadas,
+            [("TASK-101".to_owned(), "tope-con-bloqueantes".to_owned())]
         );
     }
 

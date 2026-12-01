@@ -17,11 +17,15 @@
 //! - `tarea`: un paso de [`auto::auto_con`] en modo `automatico` (D4a); lo
 //!   que siga (`accion=continuar`, con `delegar=`) pasa tal cual a quien
 //!   llama; `merge-pr` en verde se integra (`integrar-en-lote` con el sha
-//!   revisado, tras comprobar que la rama en `origin` sigue en el); cualquier
-//!   otra parada **para el lote** (D3a: apartar, presupuesto, `--reanudar` e
-//!   informe son de TASK-087);
-//! - `final`: con todas integradas, el PR de `lote/<nombre>` contra
-//!   `develop` (`pr-final`); `fin`: ya abierto, lo mergea la persona.
+//!   revisado, tras comprobar que la rama en `origin` sigue en el); una
+//!   parada de la tarea ([`paso::efecto`], D6 de TASK-087) la aparta con sus
+//!   dependientes (`apartar`, una transaccion) y el lote sigue; cualquier
+//!   otra **para el lote** (presupuesto, `--reanudar` e informe son de otras
+//!   partes de TASK-087);
+//! - `final`: con todas integradas o apartadas (y alguna integrada), el PR
+//!   de `lote/<nombre>` contra `develop` (`pr-final`); sin ninguna
+//!   integrada, para con `nada-que-integrar`; `fin`: ya abierto, lo mergea
+//!   la persona.
 //!
 //! Antes de cualquier paso, [`primer_padre::integradas`] (D3a de F1-16): un
 //! commit ajeno en `lote/<nombre>` para el lote y el PR final no se abre.
@@ -34,14 +38,15 @@
 //! sigue.
 //!
 //! Linea: `lote <resultado> nombre= etapa= accion= [tarea=] [motivo=] [pr=]
-//! [orden=] [fuera=] [progreso=]` y, en `etapa=tarea`, las claves de `auto`.
+//! [orden=] [fuera=] [apartadas=] [progreso=]` y, en `etapa=tarea`, las
+//! claves de `auto`.
 
 pub mod diario;
 pub mod paso;
 pub mod planificar;
 mod primer_padre;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::carril::Accion;
 use crate::contrato::{Informe, Resultado};
@@ -55,7 +60,7 @@ use crate::revision;
 use crate::tarea::{Cuerpo, PREFIJO_LOTE, Tarea};
 
 use diario::{Anotar, Diario, Evento, Lanzar};
-use paso::{Hechos, Paso, TrasAuto};
+use paso::{Efecto, Hechos, Paso, TrasAuto};
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "lote";
@@ -224,6 +229,21 @@ fn integradas_con(diario: Option<&Diario>, recien: Option<&str>) -> Vec<String> 
     v
 }
 
+/// Las apartadas del progreso: lo que no entra (`fuera`, de `planificar`) y
+/// las apartadas del diario con su motivo, sin repetir una tarea.
+fn fuera_con_apartadas<'a>(
+    fuera: &'a [(String, &'static str)],
+    diario: Option<&'a Diario>,
+) -> Vec<(String, &'a str)> {
+    let mut v: Vec<(String, &str)> = fuera.iter().map(|(id, m)| (id.clone(), *m)).collect();
+    for (id, m) in diario.map(Diario::apartadas).unwrap_or_default() {
+        if !v.iter().any(|(x, _)| x == id) {
+            v.push((id.to_owned(), m));
+        }
+    }
+    v
+}
+
 /// `i` con `progreso=no-escrito` si el progreso no se pudo escribir ni
 /// borrar (`hecho` falso); el paso sigue igual.
 fn con_no_escrito(i: Informe, hecho: bool) -> Informe {
@@ -361,21 +381,31 @@ impl<'a> Lote<'a> {
             .filter(|(t, _)| t.base.as_deref() == Some(self.rama.as_str()))
             .map(|(t, _)| t.id.clone())
             .collect();
+        let apartadas = match &self.diario {
+            Some(d) if pr_final.is_none() => d.ids_apartadas(),
+            _ => Vec::new(),
+        };
         let h = Hechos {
             rama_creada,
             orden: &self.plan.orden,
             integradas: &integradas,
+            apartadas: &apartadas,
             reservadas: &reservadas,
             pr_final,
         };
         match paso::siguiente_paso(&h) {
             Paso::CrearRama => self.crear_rama(),
             Paso::Reservar(id) => {
-                self.anotar(Evento::nuevo(diario::EMPEZADA, self.e.base.ahora).de(&id))?;
+                self.anotar(vec![
+                    Evento::nuevo(diario::EMPEZADA, self.e.base.ahora).de(&id),
+                ])?;
                 Ok(linea(Resultado::Ok, "reservar", Accion::Continuar).con("tarea", id))
             }
-            Paso::Tarea(id) => self.tarea(&id),
-            Paso::Final => self.final_(),
+            Paso::Tarea(id) => self.tarea(&id).map(|i| self.apartar_o_parar(&id, i)),
+            Paso::Final => self.final_(&integradas),
+            Paso::NadaQueIntegrar => {
+                Ok(self.con_plan(self.parar("nada-que-integrar", Mensaje::nuevo(&txt::NADA))))
+            }
             Paso::Fin(pr) => Ok(linea(Resultado::Esperando, "fin", Accion::Detener)
                 .con("motivo", "merge-pr")
                 .con("pr", pr.to_string())),
@@ -412,17 +442,23 @@ impl<'a> Lote<'a> {
         else {
             return false;
         };
+        let apartadas = self
+            .diario
+            .as_ref()
+            .map(Diario::ids_apartadas)
+            .unwrap_or_default();
         let hechos = Hechos {
             rama_creada: true,
             orden: &self.plan.orden,
             integradas: &integradas,
+            apartadas: &apartadas,
             reservadas: &[],
             pr_final: None,
         };
         let p = crate::progreso::lote::calcular(
             &self.p.nombre,
             &hechos,
-            &self.plan.fuera,
+            &fuera_con_apartadas(&self.plan.fuera, self.diario.as_ref()),
             &self.tareas,
             &h,
             b.ahora,
@@ -440,11 +476,69 @@ impl<'a> Lote<'a> {
         }
     }
 
-    fn anotar(&self, evento: Evento) -> Result<(), Informe> {
+    /// Anota `eventos` en el diario, en una sola transaccion.
+    fn anotar(&self, eventos: Vec<Evento>) -> Result<(), Informe> {
         self.escribir(&Anotar {
             nombre: self.p.nombre.clone(),
-            evento,
+            eventos,
         })
+    }
+
+    /// El punto unico de decision ante una parada de la tarea `id` (la
+    /// linea `i` de [`Self::tarea`] o de [`Self::integrar`]; las demas pasan
+    /// tal cual). Si su motivo es de la tarea ([`paso::efecto`]), la aparta
+    /// con sus dependientes del lote (`depende-de-apartada`) en una sola
+    /// transaccion y el lote sigue (`etapa=apartar accion=continuar`); si
+    /// no, para el lote y anota `parada`. Si el diario no se puede escribir,
+    /// la parada queda con `diario=no-escrito` (la llamada siguiente vuelve
+    /// a decidir).
+    fn apartar_o_parar(&self, id: &str, i: Informe) -> Informe {
+        if i.valor("etapa") != Some("parar") {
+            return i;
+        }
+        let ahora = self.e.base.ahora;
+        let motivo = i.valor("motivo").unwrap_or_default().to_owned();
+        let evento = |evento: &str, tarea: &str, motivo: &str| {
+            let mut e = Evento::nuevo(evento, ahora).de(tarea);
+            e.motivo = Some(motivo.to_owned());
+            e
+        };
+        match paso::efecto(&motivo) {
+            Efecto::Apartar(m) => {
+                let del_lote: Vec<&Tarea> = self
+                    .tareas
+                    .iter()
+                    .map(|(t, _)| t)
+                    .filter(|t| self.plan.orden.contains(&t.id))
+                    .collect();
+                let semilla = BTreeSet::from([id.to_owned()]);
+                let mut apartadas = vec![id.to_owned()];
+                apartadas.extend(planificar::arrastrar(&del_lote, &semilla));
+                let eventos = apartadas
+                    .iter()
+                    .map(|a| {
+                        let m = if a == id { m } else { "depende-de-apartada" };
+                        evento(diario::APARTADA, a, m)
+                    })
+                    .collect();
+                if self.anotar(eventos).is_err() {
+                    return i.con("diario", "no-escrito");
+                }
+                linea(Resultado::Ok, "apartar", Accion::Continuar)
+                    .con("tarea", id)
+                    .con("motivo", m)
+                    .con_lista("apartadas", apartadas)
+            }
+            Efecto::Parar => {
+                if self
+                    .anotar(vec![evento(diario::PARADA, id, &motivo)])
+                    .is_err()
+                {
+                    return i.con("diario", "no-escrito");
+                }
+                i
+            }
+        }
     }
 
     /// El diario (`lanzado`) y `lote/<nombre>` en `origin` desde
@@ -514,11 +608,6 @@ impl<'a> Lote<'a> {
                         .filter(|(k, _)| !["id", "accion", "motivo"].contains(&k.as_str())),
                 );
                 i.diagnostico = a.diagnostico;
-                let mut e = Evento::nuevo(diario::PARADA, self.e.base.ahora).de(id);
-                e.motivo = Some(motivo);
-                if self.anotar(e).is_err() {
-                    i = i.con("diario", "no-escrito");
-                }
                 Ok(i)
             }
             TrasAuto::Integrar { pr, sha } => self.integrar(id, pr, &sha),
@@ -561,7 +650,7 @@ impl<'a> Lote<'a> {
         let mut e = Evento::nuevo(diario::INTEGRADA, b.ahora).de(id);
         e.sha = Some(sha.to_owned());
         e.pr = Some(pr);
-        self.anotar(e)?;
+        self.anotar(vec![e])?;
         let mut i = linea(Resultado::Ok, "integrar", Accion::Continuar)
             .con("tarea", id)
             .con("pr", pr.to_string());
@@ -572,16 +661,16 @@ impl<'a> Lote<'a> {
     }
 
     /// El PR de `lote/<nombre>` contra `develop` con el agente; lo mergea la
-    /// persona (`merge-pr`, F1-6 decision 4).
-    fn final_(&self) -> Result<Informe, Informe> {
+    /// persona (`merge-pr`, F1-6 decision 4). El cuerpo enumera solo las
+    /// `integradas` (Dc3 de TASK-087b: las apartadas no van en el PR).
+    fn final_(&self, integradas: &[String]) -> Result<Informe, Informe> {
         let p = (self.e.conectar)()?;
-        let titulo = format!("Lote {}: {} tareas", self.p.nombre, self.plan.orden.len());
+        let titulo = format!("Lote {}: {} tareas", self.p.nombre, integradas.len());
         let cuerpo = format!(
             "Lote `{}` ({}), abierto por `tc2 lote` (F4-7).\n\n{}\n",
             self.p.nombre,
             self.rama,
-            self.plan
-                .orden
+            integradas
                 .iter()
                 .map(|id| format!("- {id}"))
                 .collect::<Vec<_>>()
@@ -593,7 +682,7 @@ impl<'a> Lote<'a> {
         };
         let mut e = Evento::nuevo(diario::PR_FINAL, self.e.base.ahora);
         e.pr = Some(pr);
-        self.anotar(e)?;
+        self.anotar(vec![e])?;
         Ok(self.con_plan(
             linea(Resultado::Esperando, "final", Accion::Detener)
                 .con("motivo", "merge-pr")
@@ -734,5 +823,39 @@ mod tests {
             Some(crate::progreso::NO_ESCRITO)
         );
         assert_eq!(mal.resultado, Resultado::Ok);
+    }
+
+    /// C4 de TASK-087b: el progreso lista las apartadas del diario, con su
+    /// motivo, junto a las de `fuera`, sin repetir.
+    #[test]
+    fn progreso_con_apartadas() {
+        let mut d = Lanzar::nuevo(
+            "noche",
+            &"a".repeat(40),
+            &["TASK-001".to_owned(), "TASK-002".to_owned()],
+            0,
+        )
+        .diario;
+        for (id, m) in [
+            ("TASK-001", "tope-con-bloqueantes"),
+            ("TASK-002", "depende-de-apartada"),
+            ("TASK-002", "depende-de-apartada"),
+        ] {
+            let mut e = Evento::nuevo(diario::APARTADA, 60).de(id);
+            e.motivo = Some(m.to_owned());
+            d.eventos.push(e);
+        }
+        let fuera = [("TASK-009".to_owned(), "plan-sin-firmar")];
+        let v = fuera_con_apartadas(&fuera, Some(&d));
+        let v: Vec<(&str, &str)> = v.iter().map(|(i, m)| (i.as_str(), *m)).collect();
+        assert_eq!(
+            v,
+            [
+                ("TASK-009", "plan-sin-firmar"),
+                ("TASK-001", "tope-con-bloqueantes"),
+                ("TASK-002", "depende-de-apartada"),
+            ]
+        );
+        assert_eq!(fuera_con_apartadas(&fuera, None).len(), 1);
     }
 }
