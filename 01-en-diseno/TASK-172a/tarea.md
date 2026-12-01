@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: media
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -45,6 +45,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-01T15:52:31Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-01T15:59:44Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
