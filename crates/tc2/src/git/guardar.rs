@@ -69,7 +69,12 @@ pub const PATRONES_SECRETO: &[&str] = &[
 /// Carpetas cuyo contenido [`guardar_todo`] no publica nunca: casan con
 /// cualquier componente de directorio de la ruta (no con el nombre del
 /// fichero), sin distinguir mayusculas. Las excepciones no valen dentro.
-pub const DIRECTORIOS_SECRETO: &[&str] = &[".env", ".aws", ".ssh", ".gnupg", "secrets"];
+pub const DIRECTORIOS_SECRETO: &[&str] = &[".env", ".aws", ".ssh", ".gnupg"];
+
+/// Carpetas de secretos que solo cuentan en la raiz del repositorio: un
+/// `secrets/` arriba del todo guarda secretos, pero `src/secrets/mod.rs` es
+/// codigo (IMP-4 de la ronda 2 de TASK-172a).
+pub const DIRECTORIOS_SECRETO_RAIZ: &[&str] = &["secrets"];
 
 /// Nombres sin secretos que casan con [`PATRONES_SECRETO`] y si se guardan:
 /// plantillas de `.env` y claves publicas (`*.pub`). Misma forma que los
@@ -109,7 +114,11 @@ fn es_secreto(ruta: &str) -> bool {
     let ruta = ruta.to_lowercase();
     let mut partes: Vec<&str> = ruta.split('/').collect();
     let nombre = partes.pop().unwrap_or_default();
-    if partes.iter().any(|d| DIRECTORIOS_SECRETO.contains(d)) {
+    if partes.iter().any(|d| DIRECTORIOS_SECRETO.contains(d))
+        || partes
+            .first()
+            .is_some_and(|d| DIRECTORIOS_SECRETO_RAIZ.contains(d))
+    {
         return true;
     }
     !EXCEPCIONES_SECRETO.iter().any(|p| casa(p, nombre))
@@ -406,8 +415,8 @@ fn relativa_a_la_raiz(prefijo: &str, ruta: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        DIRECTORIOS_SECRETO, EXCEPCIONES_SECRETO, PATRONES_SECRETO, casa, entradas_con_origen,
-        es_secreto, relativa_a_la_raiz,
+        DIRECTORIOS_SECRETO, DIRECTORIOS_SECRETO_RAIZ, EXCEPCIONES_SECRETO, PATRONES_SECRETO, casa,
+        entradas_con_origen, es_secreto, relativa_a_la_raiz,
     };
 
     /// Un nombre de ejemplo que casa con `patron`: cada `*` por `x` (y, si
@@ -447,6 +456,12 @@ mod tests {
             ] {
                 assert!(es_secreto(&dentro), "{d}: {dentro}");
             }
+        }
+        for d in DIRECTORIOS_SECRETO_RAIZ {
+            assert!(es_secreto(&format!("{d}/db.txt")), "{d}");
+            assert!(es_secreto(&format!("{}/x", d.to_uppercase())), "{d}");
+            assert!(!es_secreto(&format!("src/{d}/mod.rs")), "{d}");
+            assert!(!es_secreto(&format!("crates/a/{d}/b.rs")), "{d}");
         }
         for p in EXCEPCIONES_SECRETO {
             for e in ejemplos(p) {
