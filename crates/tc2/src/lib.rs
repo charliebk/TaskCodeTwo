@@ -72,6 +72,7 @@ mod tabla_md;
 pub mod tablero;
 pub mod tarea;
 pub mod toma;
+pub mod transcripcion;
 pub mod verificacion;
 pub mod version;
 mod yaml;
@@ -180,8 +181,9 @@ where
         }),
         ciclo::PAUSA | ciclo::REANUDAR => {
             let reanudar = orden == ciclo::REANUDAR;
+            let claude = dir_claude();
             de_una_tarea(orden, (json, idioma), |e| {
-                ciclo::orden_pausa(&resto, reanudar, e)
+                ciclo::orden_pausa(&resto, reanudar, e, claude.as_deref())
             })
         }
         ciclo::LIBERAR => de_una_tarea(ciclo::LIBERAR, (json, idioma), |e| {

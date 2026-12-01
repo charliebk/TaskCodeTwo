@@ -189,7 +189,17 @@ impl Cuerpo {
             "| {} | {} | {} | {} | {} |\n",
             t.fecha, t.fase, t.modo, t.decidido_por, t.version
         );
-        if let Some(s) = self.secciones.iter_mut().find(|s| s.titulo == TRANSICIONES) {
+        self.anadir_fila(TRANSICIONES, CABECERA_TRANSICIONES, &fila);
+    }
+
+    /// Anade `fila` (con su salto de linea) a la tabla de la seccion
+    /// `titulo`, justo detras de su ultima fila; el resto del cuerpo queda
+    /// byte a byte. Sin tabla, la crea con `cabecera` (cabecera y separador)
+    /// al final de la seccion; sin seccion, la crea al final del cuerpo. El
+    /// mismo algoritmo para `## Transiciones` y `## Coste` (como
+    /// `anadirFilaATabla` de la 0.16, TASK-160c).
+    pub(super) fn anadir_fila(&mut self, titulo: &str, cabecera: &str, fila: &str) {
+        if let Some(s) = self.secciones.iter_mut().find(|s| s.titulo == titulo) {
             let lineas: Vec<&str> = s.texto.split_inclusive('\n').collect();
             let texto = match lineas.iter().rposition(|l| l.trim_start().starts_with('|')) {
                 Some(i) => {
@@ -202,7 +212,7 @@ impl Cuerpo {
                 None => {
                     let mut t = s.texto.clone();
                     separar(&mut t);
-                    format!("{t}{CABECERA_TRANSICIONES}{fila}")
+                    format!("{t}{cabecera}{fila}")
                 }
             };
             s.texto = texto;
@@ -213,8 +223,8 @@ impl Cuerpo {
             None => separar(&mut self.preambulo),
         }
         self.secciones.push(Seccion {
-            titulo: TRANSICIONES.to_owned(),
-            texto: format!("## {TRANSICIONES}\n\n{CABECERA_TRANSICIONES}{fila}"),
+            titulo: titulo.to_owned(),
+            texto: format!("## {titulo}\n\n{cabecera}{fila}"),
         });
     }
 }

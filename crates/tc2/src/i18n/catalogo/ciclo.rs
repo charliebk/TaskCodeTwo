@@ -31,8 +31,8 @@ crate::i18n::textos! {
         en: "usage: descartar [--json] TASK-NNN \"<reason>\"",
     }
     USO_PAUSA {
-        es: "uso: pausa [--json] TASK-NNN [--nota \"<texto>\"]",
-        en: "usage: pausa [--json] TASK-NNN [--nota \"<text>\"]",
+        es: "uso: pausa [--json] TASK-NNN [--nota \"<texto>\"] [--sesion <id>]",
+        en: "usage: pausa [--json] TASK-NNN [--nota \"<text>\"] [--sesion <id>]",
     }
     NOTA_INVALIDA {
         es: "la nota de retomada no puede estar vacia ni llevar saltos de linea, caracteres de control o |, y tiene como mucho {max} caracteres",

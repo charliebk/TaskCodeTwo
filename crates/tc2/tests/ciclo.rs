@@ -1111,3 +1111,151 @@ fn c21_reanudar_con_retomada_ilegible_falla_cerrado() {
     assert_eq!(valor(&out, "motivo"), Some("retomada-ilegible"), "{out}");
     assert_eq!(f.punta(&bare), p);
 }
+
+/// Una linea de asistente sintetica de una transcripcion de Claude Code.
+fn linea_transcripcion(id: &str, ts: &str, rama: &str, cwd: &Path, uso: [u64; 4]) -> String {
+    let [e, cw, cr, s] = uso;
+    let id = if id.is_empty() {
+        String::new()
+    } else {
+        format!("\"id\":\"{id}\",")
+    };
+    let cwd = cwd.to_string_lossy().replace('\\', "/");
+    format!(
+        "{{\"type\":\"assistant\",\"timestamp\":\"{ts}\",\"gitBranch\":\"{rama}\",\"cwd\":\"{cwd}\",\"message\":{{{id}\"usage\":{{\"input_tokens\":{e},\"cache_creation_input_tokens\":{cw},\"cache_read_input_tokens\":{cr},\"output_tokens\":{s}}}}}}}\n"
+    )
+}
+
+/// Las filas de `## Coste` de un `tarea.md` (las que siguen a su cabecera).
+fn filas_de_coste(md: &str) -> Vec<String> {
+    md.split("\n## Coste\n")
+        .nth(1)
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| l.starts_with("| 2"))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// TASK-172b C1 y C2: `pausa --sesion <id>` con una transcripcion sintetica
+/// (en el `CLAUDE_CONFIG_DIR` de la fixture) registra en `## Coste` una
+/// fila `sesion:<id>` de 11 columnas con lo de la ventana de la tarea (no
+/// lo de antes del `start`, de otra rama ni de otro repo) y suma
+/// `tokens_implementacion` en el mismo `tarea.md`; `reanudar` dice
+/// `coste=`. Pausar otra vez con la misma transcripcion no anade nada; con
+/// mas (ya en pausa), solo la diferencia como `sesion:dif:<id>`. Sin
+/// transcripcion de esa sesion, la pausa se hace y dice `coste-no-medido`.
+#[test]
+fn c22_pausa_registra_el_coste_de_la_sesion_y_reanudar_lo_dice() {
+    let f = Fixture::nueva("ciclo-c22");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    // El `start` en un instante fijo del pasado: la ventana va de ahi a la
+    // pausa.
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    let fila = md.lines().find(|l| l.contains(" | start | ")).unwrap();
+    let fecha = fila.split('|').nth(1).unwrap().trim().to_owned();
+    editar(
+        &f,
+        &a,
+        "TASK-001",
+        &format!("| {fecha} | start |"),
+        "| 2026-01-01T00:00:00Z | start |",
+    );
+    let wt = worktree(&a, "TASK-001");
+    let sesion = "c22-sesion-sintetica";
+    let claude = f.raiz.join("claude");
+    let proyecto = claude.join("projects").join("proyecto");
+    std::fs::create_dir_all(&proyecto).unwrap();
+    let transcripcion = proyecto.join(format!("{sesion}.jsonl"));
+    let en = "2026-01-01T00:10:00.000Z";
+    let mut t = String::new();
+    t += &linea_transcripcion("m1", en, RAMA_UNO, &wt, [1, 1, 1, 1]);
+    t += &linea_transcripcion("m1", en, RAMA_UNO, &wt, [10, 200, 3000, 40]);
+    t += &linea_transcripcion("", en, RAMA_UNO, &a, [1, 0, 0, 0]);
+    t += &linea_transcripcion("m2", "2025-12-31T23:59:59Z", RAMA_UNO, &wt, [9000, 0, 0, 0]);
+    t += &linea_transcripcion("m3", en, "otra-rama", &wt, [9000, 0, 0, 0]);
+    t += &linea_transcripcion(
+        "m4",
+        en,
+        RAMA_UNO,
+        &f.raiz.join("otro-repo"),
+        [9000, 0, 0, 0],
+    );
+    std::fs::write(&transcripcion, &t).unwrap();
+    let con_claude = || {
+        let mut e = f.entorno_ssh();
+        e.push(("CLAUDE_CONFIG_DIR".into(), claude.clone().into_os_string()));
+        e
+    };
+    let pausa = |args: &[&str]| salida(&lanzar(&a, con_claude(), args));
+
+    let (c, out) = pausa(&["pausa", "TASK-001", "--sesion", sesion]);
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(valor(&out, "coste-sumado"), Some("3251"), "{out}");
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(md.contains("\ntokens_implementacion: 3251\n"), "{md}");
+    assert!(
+        md.contains("\n## Coste\n\n| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |\n|---|---|---|---|---|---|---|---|---|---|---|\n"),
+        "{md}"
+    );
+    let filas = filas_de_coste(&md);
+    assert_eq!(filas.len(), 1, "{md}");
+    assert!(
+        filas[0].ends_with(&format!(
+            " | implementacion | sesion:{sesion} | 11 | 200 | 3000 | 40 | - | 3251 | - | - |"
+        )),
+        "{md}"
+    );
+    assert_eq!(filas[0].split('|').count(), 13, "{md}");
+
+    let (c, out) = tc2(&f, &a, &["reanudar", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(valor(&out, "coste"), Some("3251"), "{out}");
+
+    // Otra pausa con la misma transcripcion: nada nuevo.
+    let (c, out) = pausa(&["pausa", "TASK-001", "--sesion", sesion]);
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(valor(&out, "coste-sumado"), Some("0"), "{out}");
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert_eq!(filas_de_coste(&md).len(), 1, "{md}");
+    assert!(md.contains("\ntokens_implementacion: 3251\n"), "{md}");
+
+    // Ya en pausa, la transcripcion crecio: solo la diferencia.
+    t += &linea_transcripcion("m5", en, RAMA_UNO, &wt, [0, 0, 100, 5]);
+    std::fs::write(&transcripcion, &t).unwrap();
+    let (c, out) = pausa(&["pausa", "--sesion", sesion, "TASK-001"]);
+    assert_eq!(c, Some(2), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("id-invalido"), "{out}");
+    let (c, out) = pausa(&["pausa", "TASK-001", "--sesion", sesion]);
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(valor(&out, "coste-sumado"), Some("105"), "{out}");
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(md.contains("\ntokens_implementacion: 3356\n"), "{md}");
+    let filas = filas_de_coste(&md);
+    assert_eq!(filas.len(), 2, "{md}");
+    assert!(
+        filas[1].ends_with(&format!(
+            " | implementacion | sesion:dif:{sesion} | 0 | 0 | 100 | 5 | - | 105 | - | - |"
+        )),
+        "{md}"
+    );
+
+    // Otra sesion sin transcripcion: la pausa sigue, sin cifra.
+    let p = f.punta(&bare);
+    let (c, out) = pausa(&["pausa", "TASK-001", "--sesion", "no-existe"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(
+        valor(&out, "coste-no-medido"),
+        Some("sin-transcripcion"),
+        "{out}"
+    );
+    assert_eq!(valor(&out, "coste-sumado"), None, "{out}");
+    assert_eq!(f.punta(&bare), p);
+    let (c, out) = pausa(&["pausa", "TASK-001", "--sesion"]);
+    assert_eq!((c, out.as_str()), (Some(2), "pausa uso motivo=sin-sesion"));
+}

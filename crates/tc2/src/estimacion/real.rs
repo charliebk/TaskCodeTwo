@@ -15,8 +15,6 @@
 //!
 //! Puro: no lee git ni ficheros.
 
-use crate::fecha::segundos_de;
-use crate::tabla_md::{celda, tabla};
 use crate::tarea::Cuerpo;
 
 /// Minutos a partir de los cuales un hueco sin eventos cuenta solo eso
@@ -139,10 +137,10 @@ pub fn eventos(cuerpo: &Cuerpo, commits: Vec<i64>) -> Eventos {
             None => ev.filas_malas += 1,
         }
     }
-    for f in tabla(cuerpo.seccion("Coste").map_or("", |s| s.texto.as_str())) {
-        let total = celda(&f, "total").unwrap_or_default();
+    for f in cuerpo.costes() {
+        let total = f.total();
         let total_ok = total.is_empty() || total.parse::<i64>().is_ok();
-        match celda(&f, "fecha").and_then(segundos_de) {
+        match f.fecha {
             Some(ts) if total_ok => ev.coste.push(ts),
             _ => ev.filas_malas += 1,
         }

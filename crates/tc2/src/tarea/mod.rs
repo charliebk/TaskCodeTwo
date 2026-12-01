@@ -10,6 +10,7 @@
 //!
 //! Hoja pura: no depende de git, de la red ni de la rama de estado.
 
+mod coste;
 mod cuerpo;
 mod modelo;
 pub mod texto;
@@ -17,6 +18,7 @@ pub(crate) mod yaml;
 
 use std::fmt;
 
+pub use coste::{Aplicado, Coste, FASE_PAUSA, FilaCoste, Uso};
 pub use cuerpo::{Cuerpo, FilaTransicion, PAUSA, REANUDAR, Retomada, Seccion, Transicion};
 pub use modelo::{
     ABIERTOS, Asignado, CERRADOS, COMPLEJIDADES, DESCARTADA, EN_CURSO, EN_DISENO, EN_REVISION,

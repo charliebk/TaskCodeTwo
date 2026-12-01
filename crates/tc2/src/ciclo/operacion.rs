@@ -21,6 +21,16 @@
 //!   `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>]` (sin
 //!   retomada, la forma de antes). Repetida con algo nuevo, reescribe solo
 //!   `## Retomada`, sin otra fila.
+//!   Desde TASK-172b puede llevar ademas lo medido de una sesion
+//!   ([`Coste`], cifra ACUMULADA), que aplica en el mismo `tarea.md` (fila
+//!   de `## Coste` y `tokens_<fase>`, [`Coste::aplicar_a`]) restando lo ya
+//!   anotado: repetirla o re-ejecutar la pendiente no duplica. La anotacion
+//!   lo lleva detras de la retomada:
+//!   `...|<instante>|<commit>|<nota>|<sesion>|<fase>|<e>|<cw>|<cr>|<s>`. La
+//!   re-ejecucion nunca vuelve a medir: una pendiente sin cifra (las de
+//!   TASK-172a) se aplica sin coste, y una con la cifra ilegible, tambien.
+
+use std::cell::Cell;
 
 use crate::estado::{
     AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
@@ -29,8 +39,11 @@ use crate::estado::{
 use crate::fecha::instante;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
+use crate::metricas::FASES_TOKENS;
 use crate::plan::operacion::modo_de_fila;
-use crate::tarea::{ABIERTOS, Asignado, Cuerpo, DESCARTADA, PAUSA, REANUDAR, Retomada, Tarea};
+use crate::tarea::{
+    ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, PAUSA, REANUDAR, Retomada, Tarea, Uso,
+};
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
 pub const DESCARTAR: &str = "descartar";
@@ -189,6 +202,9 @@ pub struct Pausar {
     pub(super) base: Lanzada,
     reanudar: bool,
     retomada: Retomada,
+    coste: Option<Coste>,
+    /// Lo que hizo el coste en la ultima aplicacion (para la linea).
+    aplicado: Cell<Option<Aplicado>>,
 }
 
 impl Pausar {
@@ -199,6 +215,8 @@ impl Pausar {
             base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
             reanudar,
             retomada: Retomada::default(),
+            coste: None,
+            aplicado: Cell::new(None),
         }
     }
 
@@ -210,8 +228,32 @@ impl Pausar {
         self
     }
 
+    /// La pausa con lo medido de una sesion (TASK-172b), cifra acumulada.
+    #[must_use]
+    pub fn con_coste(mut self, c: Coste) -> Self {
+        self.coste = Some(c);
+        self
+    }
+
+    /// Lo que hizo el coste en la ultima aplicacion; `None` sin coste o si
+    /// no se llego a aplicar (rechazada).
+    pub fn aplicado(&self) -> Option<Aplicado> {
+        self.aplicado.get()
+    }
+
     fn fase(&self) -> &'static str {
         if self.reanudar { REANUDAR } else { PAUSA }
+    }
+
+    /// Aplica el coste (si lo lleva) a la tarea y su cuerpo con la fecha de
+    /// la pausa; si sumo algo, `true`.
+    fn aplicar_coste(&self, t: &mut Tarea, cuerpo: &mut Cuerpo) -> bool {
+        let Some(c) = &self.coste else {
+            return false;
+        };
+        let r = c.aplicar_a(t, cuerpo, &instante(self.base.ahora));
+        self.aplicado.set(Some(r));
+        matches!(r, Aplicado::Sumado(n) if n > 0)
     }
 }
 
@@ -225,7 +267,7 @@ impl Operacion for Pausar {
         // de la pausa y no la de su publicacion (F1-17 mide las pausas).
         let instante = self.base.ahora.to_string();
         let r = &self.retomada;
-        let resto = if r.vacia() {
+        let mut resto = if r.vacia() && self.coste.is_none() {
             instante
         } else {
             format!(
@@ -234,6 +276,10 @@ impl Operacion for Pausar {
                 r.nota.as_deref().unwrap_or_default()
             )
         };
+        if let Some(c) = &self.coste {
+            let [e, cw, cr, s] = c.uso.campos();
+            resto.push_str(&format!("|{}|{}|{e}|{cw}|{cr}|{s}", c.sesion, c.fase));
+        }
         self.base.anotacion(self.fase(), &resto)
     }
 
@@ -243,7 +289,8 @@ impl Operacion for Pausar {
     }
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
-        let (t, mut cuerpo) = self.base.tarea(estado, self.fase())?;
+        self.aplicado.set(None);
+        let (mut t, mut cuerpo) = self.base.tarea(estado, self.fase())?;
         if !ABIERTOS.contains(&t.estado.as_str()) {
             return Err(self.base.estado_no_valido(&t.estado, self.fase()));
         }
@@ -257,6 +304,7 @@ impl Operacion for Pausar {
         if !cuerpo.en_pausa() {
             // La retomada de una pausa anterior no vale para esta.
             cuerpo.poner_retomada(&self.retomada);
+            self.aplicar_coste(&mut t, &mut cuerpo);
             return Ok(self.base.escribir(t, cuerpo, PAUSA));
         }
         // Ya en pausa: sin fila nueva; solo lo nuevo de la retomada (otro
@@ -270,7 +318,9 @@ impl Operacion for Pausar {
                 .or_else(|| antes.commit.clone()),
             nota: self.retomada.nota.clone().or_else(|| antes.nota.clone()),
         };
-        if nueva == antes {
+        // Y la diferencia del coste, si crecio desde lo ya anotado.
+        let sumado = self.aplicar_coste(&mut t, &mut cuerpo);
+        if nueva == antes && !sumado {
             return Ok(Vec::new());
         }
         cuerpo.poner_retomada(&nueva);
@@ -280,7 +330,7 @@ impl Operacion for Pausar {
 
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): `descartar|TASK-NNN|<id>|<login>|<motivo>`,
-/// `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>]` o
+/// `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>[|<sesion>|<fase>|<e>|<cw>|<cr>|<s>]]` o
 /// `reanudar|TASK-NNN|<id>|<login>|<instante>`. Se re-ejecuta
 /// sin persona delante: `decidido_por: agente`, como en
 /// [`crate::toma::desde_anotacion`].
@@ -298,24 +348,50 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
             motivo: resto.to_owned(),
         })),
         PAUSA | REANUDAR => {
-            let mut campos = resto.split('|');
-            let ahora: u64 = campos.next()?.parse().ok()?;
-            let retomada = match (nombre, campos.next(), campos.next(), campos.next()) {
-                (_, None, _, _) => Retomada::default(),
-                (PAUSA, Some(commit), Some(nota), None) => Retomada {
-                    commit: campo(commit, crate::git::es_sha)?,
-                    nota: campo(nota, nota_valida)?,
-                },
+            let campos: Vec<&str> = resto.split('|').collect();
+            let ahora: u64 = campos.first()?.parse().ok()?;
+            let (retomada, coste) = match (nombre, campos.get(1..).unwrap_or_default()) {
+                (_, []) => (Retomada::default(), None),
+                (PAUSA, [commit, nota, medido @ ..]) if matches!(medido.len(), 0 | 6) => (
+                    Retomada {
+                        commit: campo(commit, crate::git::es_sha)?,
+                        nota: campo(nota, nota_valida)?,
+                    },
+                    coste_de(medido),
+                ),
                 _ => return None,
             };
             Some(Box::new(Pausar {
                 base: Lanzada::nueva(id, asignado, "agente", ahora),
                 reanudar: nombre == REANUDAR,
                 retomada,
+                coste,
+                aplicado: Cell::new(None),
             }))
         }
         _ => None,
     }
+}
+
+/// El coste de la anotacion de una pausa (`<sesion>|<fase>|<e>|<cw>|<cr>|<s>`);
+/// sin esos campos o con alguno ilegible, `None`: la pausa se re-ejecuta
+/// sin coste (nunca vuelve a medir) en vez de perderse.
+fn coste_de(medido: &[&str]) -> Option<Coste> {
+    let [sesion, fase, e, cw, cr, s] = medido else {
+        return None;
+    };
+    let n = |x: &str| -> Option<u64> {
+        (!x.is_empty() && x.bytes().all(|b| b.is_ascii_digit()))
+            .then(|| x.parse().ok())
+            .flatten()
+    };
+    let uso = Uso::de_campos([n(e)?, n(cw)?, n(cr)?, n(s)?]);
+    let vale = crate::transcripcion::sesion_valida(sesion) && FASES_TOKENS.contains(fase);
+    vale.then(|| Coste {
+        sesion: (*sesion).to_owned(),
+        fase: (*fase).to_owned(),
+        uso,
+    })
 }
 
 /// Un campo opcional de la anotacion de la pausa: vacio, `Some(None)`; que
@@ -508,6 +584,129 @@ mod tests {
         ] {
             assert!(desde_anotacion(&mala).is_none(), "{mala}");
         }
+    }
+
+    /// Lo medido de la sesion `s-1`, acumulado.
+    fn medido(uso: [u64; 4]) -> Coste {
+        Coste {
+            sesion: "s-1".to_owned(),
+            fase: crate::tarea::FASE_PAUSA.to_owned(),
+            uso: Uso::de_campos(uso),
+        }
+    }
+
+    /// `tokens_implementacion` de un `tarea.md`.
+    fn tokens(md: &str) -> Option<u64> {
+        match crate::tarea::leer(md) {
+            Ok(crate::tarea::Documento::Formato2(t, _)) => t.tokens_implementacion,
+            _ => None,
+        }
+    }
+
+    /// TASK-172b C1 y C2 (unitario): la pausa con coste escribe la fila de
+    /// `## Coste` y `tokens_implementacion` en el mismo `tarea.md` que su
+    /// fila `pausa`; repetida con la misma cifra no escribe nada; con una
+    /// mayor, solo la diferencia (`dif:`), sin otra fila de transicion.
+    #[test]
+    fn pausa_con_coste_resta_lo_ya_anotado() {
+        let antes = md("TASK-001", "en-curso", Some(ana().asignado()));
+        let s = estado(&[("TASK-001", antes)]);
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_coste(medido([1, 2, 3, 4]));
+        let r = op.aplicar(&s);
+        assert_eq!(r.as_ref().map(Vec::len), Ok(1));
+        let pausada = texto(&r);
+        assert_eq!(op.aplicado(), Some(Aplicado::Sumado(10)));
+        assert_eq!(tokens(&pausada), Some(10));
+        let c = Cuerpo::leer(&pausada);
+        assert!(c.en_pausa());
+        let filas = c.costes();
+        assert_eq!(
+            filas
+                .iter()
+                .map(|f| (f.fuente, f.total()))
+                .collect::<Vec<_>>(),
+            [("sesion:s-1", "10")]
+        );
+        assert_eq!(filas[0].texto_fecha, instante(AHORA));
+        let s = estado(&[("TASK-001", pausada)]);
+        assert_eq!(op.aplicar(&s), Ok(Vec::new()));
+        assert_eq!(op.aplicado(), Some(Aplicado::Sumado(0)));
+        let mas = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_coste(medido([1, 2, 13, 4]));
+        let otra = texto(&mas.aplicar(&s));
+        assert_eq!(tokens(&otra), Some(20));
+        let c2 = Cuerpo::leer(&otra);
+        assert_eq!(c2.transiciones().len(), c.transiciones().len());
+        assert_eq!(
+            c2.costes()
+                .iter()
+                .map(|f| (f.fuente, f.total()))
+                .collect::<Vec<_>>(),
+            [("sesion:s-1", "10"), ("sesion:dif:s-1", "10")]
+        );
+        // Reanudar no toca el coste.
+        let s = estado(&[("TASK-001", otra.clone())]);
+        let vuelta = texto(&Pausar::nueva("TASK-001", &ana(), true, AHORA).aplicar(&s));
+        assert_eq!(tokens(&vuelta), Some(20));
+        assert_eq!(Cuerpo::leer(&vuelta).costes().len(), 2);
+    }
+
+    /// TASK-172b C2 (unitario): la anotacion lleva la cifra ACUMULADA y va y
+    /// vuelta (con y sin retomada); re-ejecutar la pendiente dos veces deja
+    /// una sola fila; una pendiente sin cifra (la de TASK-172a) o con la
+    /// cifra ilegible se re-ejecuta como pausa sin coste: nunca mide.
+    #[test]
+    fn pendiente_con_coste_no_duplica() -> Result<(), String> {
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_coste(medido([1, 2, 3, 4]));
+        let a = op.anotacion();
+        assert_eq!(
+            a,
+            "pausa|TASK-001|7|ana|1794910830|||s-1|implementacion|1|2|3|4"
+        );
+        let leida = |a: &str| desde_anotacion(a).ok_or_else(|| format!("ilegible: {a}"));
+        assert_eq!(leida(&a)?.anotacion(), a);
+        let s = estado(&[(
+            "TASK-001",
+            md("TASK-001", "en-curso", Some(ana().asignado())),
+        )]);
+        let una = texto(&leida(&a)?.aplicar(&s));
+        assert_eq!(tokens(&una), Some(10));
+        let s2 = estado(&[("TASK-001", una.clone())]);
+        assert_eq!(leida(&a)?.aplicar(&s2), Ok(Vec::new()));
+        assert_eq!(Cuerpo::leer(&una).costes().len(), 1);
+        for sin in [
+            "pausa|TASK-001|7|ana|1794910830",
+            "pausa|TASK-001|7|ana|1794910830||",
+            "pausa|TASK-001|7|ana|1794910830|||s-1|implementacion|1|x|3|4",
+            "pausa|TASK-001|7|ana|1794910830|||s-1|implementacion|1||3|4",
+            "pausa|TASK-001|7|ana|1794910830|||../s|implementacion|1|2|3|4",
+            "pausa|TASK-001|7|ana|1794910830|||s-1|plan|1|2|3|4",
+        ] {
+            let p = texto(&leida(sin)?.aplicar(&s));
+            let c = Cuerpo::leer(&p);
+            assert!(c.en_pausa(), "{sin}");
+            assert!(c.costes().is_empty(), "{sin}");
+            assert_eq!(tokens(&p), None, "{sin}");
+        }
+        for mala in [
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3",
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5",
+            "pausa|TASK-001|7|ana|1|xyz||s-1|implementacion|1|2|3|4",
+            "reanudar|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4",
+        ] {
+            assert!(desde_anotacion(mala).is_none(), "{mala}");
+        }
+        let sha = "a".repeat(40);
+        let con = op.con_retomada(Retomada {
+            commit: Some(sha.clone()),
+            nota: Some("n".to_owned()),
+        });
+        let a = con.anotacion();
+        assert_eq!(
+            a,
+            format!("pausa|TASK-001|7|ana|1794910830|{sha}|n|s-1|implementacion|1|2|3|4")
+        );
+        assert_eq!(leida(&a)?.anotacion(), a);
+        Ok(())
     }
 
     /// Criterio 2 de TASK-039: con el modo congelado por `tc2 plan`, la

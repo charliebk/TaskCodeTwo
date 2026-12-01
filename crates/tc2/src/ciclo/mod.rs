@@ -24,6 +24,15 @@
 //!   (`push=pendiente`) y lo publica la siguiente `pausa` o `reanudar` con
 //!   red. `reanudar` exige ese commit en la rama local o en `origin`,
 //!   recupera rama y worktree y dice fase y nota.
+//!   Desde TASK-172b, `pausa ... [--sesion <id>]` mide lo que gasto la
+//!   sesion de Claude Code `<id>` (la de `CLAUDE_CODE_SESSION_ID`) con la
+//!   tarea en curso ([`crate::transcripcion::medir`]) y la pausa lo registra
+//!   en `## Coste` y `tokens_<fase>` en su mismo commit, restando lo ya
+//!   anotado: `coste-sumado=<n>` (0 si no habia nada nuevo). Si no se puede
+//!   medir o registrar, la pausa se hace igual y lo dice
+//!   (`coste-no-medido=<motivo>` o `coste-no-registrado=<motivo>`), nunca
+//!   con una cifra inventada. `reanudar` dice el coste registrado de la
+//!   tarea (`coste=`, la suma de sus `tokens_*`, la cifra del lote).
 //!
 //! - `liberar [--json] TASK-NNN` y `reasignar [--json] TASK-NNN <login>`
 //!   (F3-10, RR-12): como `descartar`, `fetch` completo (exigen red), quien
@@ -50,8 +59,9 @@ use crate::estado::{self, Operacion, como_orden, con_arreglo, con_dueno};
 use crate::git::{self, Git};
 use crate::i18n::catalogo::ciclo as txt;
 use crate::i18n::{Mensaje, Texto};
-use crate::tarea::{Asignado, EN_REVISION, Retomada};
+use crate::tarea::{Aplicado, Asignado, Coste, Documento, EN_REVISION, FASE_PAUSA, Retomada};
 use crate::toma::Entorno;
+use crate::transcripcion::{Medida, medir};
 
 pub use liberar::{DIAS_POR_DEFECTO, Dejar, LIBERAR, Liberar, REASIGNAR, Reasignar};
 pub use operacion::{DESCARTAR, Descartar, MOTIVO_MAX, Pausar, motivo_valido, nota_valida};
@@ -97,34 +107,70 @@ pub fn orden_descartar(args: &[String], e: &Entorno<'_>) -> Informe {
 /// Opcion de `pausa` con la nota de retomada (TASK-172a).
 pub const OPCION_NOTA: &str = "--nota";
 
-/// `pausa TASK-NNN [--nota "<texto>"]` o, con `reanudar`, `reanudar
-/// TASK-NNN`. Una nota vacia, con saltos de linea, caracteres de control o
-/// `|`, o de mas de [`MOTIVO_MAX`] caracteres, `uso motivo=nota-invalida`
-/// sin leer ni escribir nada.
-pub fn orden_pausa(args: &[String], reanudar: bool, e: &Entorno<'_>) -> Informe {
+/// Opcion de `pausa` con el id de la sesion cuyo coste se registra
+/// (TASK-172b).
+pub const OPCION_SESION: &str = "--sesion";
+
+/// Lo que lleva una `pausa` ademas del id.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct OpcionesPausa<'a> {
+    /// Nota de retomada, ya validada ([`nota_valida`]).
+    pub nota: Option<&'a str>,
+    /// Sesion de Claude Code cuyo coste se mide (sin validar: una que no
+    /// vale no bloquea la pausa).
+    pub sesion: Option<&'a str>,
+    /// Carpeta de configuracion de Claude Code, donde estan las
+    /// transcripciones (`CLAUDE_CONFIG_DIR` o `~/.claude`).
+    pub claude: Option<&'a Path>,
+}
+
+/// `pausa TASK-NNN [--nota "<texto>"] [--sesion <id>]` (en cualquier orden)
+/// o, con `reanudar`, `reanudar TASK-NNN`. Una nota vacia, con saltos de
+/// linea, caracteres de control o `|`, o de mas de [`MOTIVO_MAX`]
+/// caracteres, `uso motivo=nota-invalida`; una opcion sin valor,
+/// `sin-nota` o `sin-sesion`; repetida o desconocida, `argumentos-de-mas`.
+/// Nada se lee ni se escribe antes. `claude` es la carpeta de
+/// configuracion de Claude Code.
+pub fn orden_pausa(
+    args: &[String],
+    reanudar: bool,
+    e: &Entorno<'_>,
+    claude: Option<&Path>,
+) -> Informe {
     let (nombre, m): (&str, &'static Texto) = if reanudar {
         (REANUDAR, &txt::USO_REANUDAR)
     } else {
         (PAUSA, &txt::USO_PAUSA)
     };
-    match args {
-        [] => uso(nombre, "sin-id", m),
-        [id, ..] if !crate::tarea::id_valido(id) => uso(nombre, "id-invalido", m),
-        [id] => pausa_en(e, id, reanudar, None),
-        [_, o] if !reanudar && o == OPCION_NOTA => uso(nombre, "sin-nota", m),
-        [id, o, nota] if !reanudar && o == OPCION_NOTA => {
-            if nota_valida(nota) {
-                pausa_en(e, id, false, Some(nota))
-            } else {
-                uso(
-                    nombre,
-                    "nota-invalida",
-                    Mensaje::nuevo(&txt::NOTA_INVALIDA).con("max", MOTIVO_MAX.to_string()),
-                )
-            }
-        }
-        _ => uso(nombre, "argumentos-de-mas", m),
+    let id = match args.first() {
+        None => return uso(nombre, "sin-id", m),
+        Some(id) if !crate::tarea::id_valido(id) => return uso(nombre, "id-invalido", m),
+        Some(id) => id,
+    };
+    let mut o = OpcionesPausa {
+        claude,
+        ..OpcionesPausa::default()
+    };
+    let mut resto = args.get(1..).unwrap_or_default().iter();
+    while let Some(opcion) = resto.next() {
+        let (hueco, sin_valor) = match opcion.as_str() {
+            OPCION_NOTA if !reanudar && o.nota.is_none() => (&mut o.nota, "sin-nota"),
+            OPCION_SESION if !reanudar && o.sesion.is_none() => (&mut o.sesion, "sin-sesion"),
+            _ => return uso(nombre, "argumentos-de-mas", m),
+        };
+        let Some(valor) = resto.next() else {
+            return uso(nombre, sin_valor, m);
+        };
+        *hueco = Some(valor.as_str());
     }
+    if o.nota.is_some_and(|n| !nota_valida(n)) {
+        return uso(
+            nombre,
+            "nota-invalida",
+            Mensaje::nuevo(&txt::NOTA_INVALIDA).con("max", MOTIVO_MAX.to_string()),
+        );
+    }
+    pausa_en(e, id, reanudar, &o)
 }
 
 /// `liberar TASK-NNN` (sin `--json`, que quita `lib.rs`).
@@ -332,12 +378,12 @@ pub fn descartar_en(e: &Entorno<'_>, id: &str, motivo: &str) -> Informe {
 }
 
 /// `pausa` (o `reanudar`) de la tarea `id` en el repo de `e`; la pausa, con
-/// la nota de retomada `nota` (ya validada, [`nota_valida`]).
-pub fn pausa_en(e: &Entorno<'_>, id: &str, reanudar: bool, nota: Option<&str>) -> Informe {
+/// lo de `o` (nota y sesion).
+pub fn pausa_en(e: &Entorno<'_>, id: &str, reanudar: bool, o: &OpcionesPausa<'_>) -> Informe {
     let (nombre, paso) = if reanudar {
         (REANUDAR, paso_reanudar(e, id))
     } else {
-        (PAUSA, paso_pausa(e, id, nota))
+        (PAUSA, paso_pausa(e, id, o))
     };
     let i = match paso {
         Ok(i) | Err(i) => i,
@@ -444,11 +490,65 @@ fn guardar_trabajo(g: &Git, wt: &Path, id: &str) -> Result<Trabajo, Informe> {
     })
 }
 
+/// Lo que gasto la sesion `sesion` con la tarea `id` en curso hasta ahora
+/// (TASK-172b), como [`Coste`] de la pausa; si no se puede medir, el
+/// motivo. Lee la tarea del estado conocido y la transcripcion, antes de
+/// la transaccion: la re-ejecucion de la pendiente no vuelve a medir.
+fn medir_sesion(
+    e: &Entorno<'_>,
+    id: &str,
+    sesion: &str,
+    claude: Option<&Path>,
+) -> Result<Coste, &'static str> {
+    let vista = estado::leer(e.git, e.dir).map_err(|_| "sin-tarea")?;
+    let (t, cuerpo) = estado::tarea_de(&vista, id).map_err(|_| "sin-tarea")?;
+    let raiz = git::localizar_principal(e.git, e.dir).map_err(|_| "sin-raiz")?;
+    let hasta_ms = i64::try_from(e.ahora)
+        .unwrap_or(i64::MAX)
+        .saturating_mul(1000);
+    let uso = medir(&Medida {
+        config: claude,
+        sesion,
+        cuerpo: &cuerpo,
+        rama: t.rama.as_deref(),
+        raiz: &raiz,
+        hasta_ms,
+    })?;
+    Ok(Coste {
+        sesion: sesion.to_owned(),
+        fase: FASE_PAUSA.to_owned(),
+        uso,
+    })
+}
+
+/// El coste en la linea de una pausa que salio bien (o quedo pendiente):
+/// `coste-sumado=<n>`, `coste-no-registrado=<motivo>` (medido, pero la
+/// tabla no admite sumarlo) o `coste-no-medido=<motivo>`. Sin `--sesion`,
+/// nada.
+fn con_coste(
+    i: Informe,
+    medido: Option<&Result<Coste, &'static str>>,
+    aplicado: Option<Aplicado>,
+) -> Informe {
+    if !i.resultado.es_exito() && i.resultado != Resultado::Sinred {
+        return i;
+    }
+    match (medido, aplicado) {
+        (Some(Err(m)), _) => i.con("coste-no-medido", *m),
+        (Some(Ok(_)), Some(Aplicado::Sumado(n))) => i.con("coste-sumado", n.to_string()),
+        (Some(Ok(_)), Some(Aplicado::Omitido(m))) => i.con("coste-no-registrado", m),
+        _ => i,
+    }
+}
+
 /// `pausa` (TASK-172a): con worktree de la tarea en este clon, primero la
 /// pausa en seco sobre el estado conocido (sus rechazos, sin tocar nada),
 /// despues el trabajo guardado y publicado, y por ultimo la fila con la
 /// retomada (commit y nota) por la transaccion. Sin worktree, solo la fila.
-fn paso_pausa(e: &Entorno<'_>, id: &str, nota: Option<&str>) -> Result<Informe, Informe> {
+/// Con `--sesion` (TASK-172b), antes de la transaccion se mide el coste
+/// ([`medir_sesion`]) y la pausa lo registra; si no se puede, la pausa
+/// sigue sin el ([`con_coste`]).
+fn paso_pausa(e: &Entorno<'_>, id: &str, o: &OpcionesPausa<'_>) -> Result<Informe, Informe> {
     let g = e.git;
     let quien = (e.quien)()?;
     let wt = git::localizar_principal(g, e.dir)?
@@ -465,12 +565,17 @@ fn paso_pausa(e: &Entorno<'_>, id: &str, nota: Option<&str>) -> Result<Informe, 
         en_revision = estado::tarea_de(&vista, id).is_ok_and(|(t, _)| t.estado == EN_REVISION);
         trabajo = Some(guardar_trabajo(g, &wt, id)?);
     }
-    let op = Pausar::nueva(id, &quien, false, e.ahora).con_retomada(Retomada {
+    let medido = o.sesion.map(|s| medir_sesion(e, id, s, o.claude));
+    let mut op = Pausar::nueva(id, &quien, false, e.ahora).con_retomada(Retomada {
         commit: trabajo.as_ref().map(|t| t.commit.clone()),
-        nota: nota.map(str::to_owned),
+        nota: o.nota.map(str::to_owned),
     });
+    if let Some(Ok(c)) = &medido {
+        op = op.con_coste(c.clone());
+    }
     let t = crate::roadmap::transaccion_con_roadmap(g, e.dir, e.catalogo, &op);
     let i = con_dueno(t, op.base.dueno.login());
+    let i = con_coste(i, medido.as_ref(), op.aplicado());
     Ok(match &trabajo {
         Some(tr) => tr.en(i, en_revision),
         None => i,
@@ -529,6 +634,11 @@ fn paso_reanudar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     i = i.con("fase", t.estado.as_str());
     if let Some(n) = &retomada.nota {
         i = i.con("nota", n.as_str());
+    }
+    // TASK-172b: el coste registrado, la misma cifra que lee el lote.
+    let doc = Documento::Formato2(t, c);
+    if let Some(n) = crate::metricas::fila("", &doc, &[]).tokens_total() {
+        i = i.con("coste", n.to_string());
     }
     Ok(match (&retomada.commit, &rama) {
         (Some(sha), Some(rama)) => con_rama_recuperada(i, g, e.dir, id, (rama, sha)),
