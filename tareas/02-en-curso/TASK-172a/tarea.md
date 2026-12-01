@@ -6,7 +6,7 @@ sprint: 3
 etiquetas: []
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
 asignado_a: charlie.bk@gmail.com
@@ -46,6 +46,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-01T15:52:31Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T15:59:44Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T15:59:46Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
