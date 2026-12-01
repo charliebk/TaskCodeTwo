@@ -191,6 +191,27 @@ fn proyecto_por_la_raiz_y_repos_repetidos() {
     assert_eq!(j["por_version"][0]["grupos"][0]["n"], 1);
 }
 
+/// IMP-1 de la ronda 2 de TASK-058a: `--hasta` llega al filtro de la orden.
+/// TASK-001 cierra el 2026-10-01: con `--hasta` ese mismo dia entra, con el
+/// dia anterior no.
+#[test]
+fn orden_metricas_filtra_por_hasta() {
+    let f = Fixture::nueva("metricas-hasta");
+    let repo = repo_016(&f);
+    let tareas_con = |hasta: &str| {
+        let (c, out, err) = correr(
+            &repo,
+            f.entorno(),
+            &["metricas", "--json", "--hasta", hasta],
+        );
+        assert_eq!(c, Some(0), "{out}{err}");
+        let j: Value = serde_json::from_str(&out).unwrap();
+        j["claves"]["tareas"].as_str().map(str::to_owned)
+    };
+    assert_eq!(tareas_con("2026-10-01").as_deref(), Some("1"));
+    assert_eq!(tareas_con("2026-09-30").as_deref(), Some("0"));
+}
+
 /// Criterio 2: sobre un repo de la 0.16 sin rama de estado, `--json` da una
 /// linea con la fila de la tarea (rondas 2: el prefijo `tareas/0N-x/` se
 /// quita para leer `revision/`), sin las archivadas; con `--por-version`,
