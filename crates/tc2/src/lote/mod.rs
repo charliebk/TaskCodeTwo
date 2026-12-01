@@ -194,18 +194,22 @@ enum QueProgreso {
     Nada,
 }
 
-/// Que hacer con el progreso tras un paso de `etapa` (`ok` si su resultado
-/// es `ok`): borrarlo en `parar`, `final` y `fin`; escribirlo si el paso
-/// cambio los recuentos (`crear-rama-lote`, `reservar`, `integrar`) o si
-/// cualquier otro paso `ok` no lo encuentra (`existe`, que solo se mira
-/// entonces: reanudar tras parar, o reintentar un `no-escrito`; el
-/// historico O(N) no se abre en cada paso).
-fn que_progreso(etapa: &str, ok: bool, existe: impl FnOnce() -> bool) -> QueProgreso {
+/// Que hacer con el progreso tras un paso de `etapa` con resultado `r`:
+/// borrarlo en `parar`, `final` y `fin`; escribirlo si el paso cambio los
+/// recuentos (`crear-rama-lote`, `reservar` o `integrar` con `ok`) o si
+/// cualquier otro paso que sigue en marcha (`ok`, `sin-cambios` o
+/// `esperando`: delegar en `auto` o esperar el check) no lo encuentra
+/// (`existe`, que solo se mira entonces: reanudar tras parar, o reintentar
+/// un `no-escrito`; el historico O(N) no se abre en cada paso).
+fn que_progreso(etapa: &str, r: Resultado, existe: impl FnOnce() -> bool) -> QueProgreso {
+    let en_marcha = matches!(
+        r,
+        Resultado::Ok | Resultado::SinCambios | Resultado::Esperando
+    );
     match etapa {
         "parar" | "final" | "fin" => QueProgreso::Borrar,
-        _ if !ok => QueProgreso::Nada,
-        "crear-rama-lote" | "reservar" | "integrar" => QueProgreso::Escribir,
-        _ if existe() => QueProgreso::Nada,
+        "crear-rama-lote" | "reservar" | "integrar" if r == Resultado::Ok => QueProgreso::Escribir,
+        _ if !en_marcha || existe() => QueProgreso::Nada,
         _ => QueProgreso::Escribir,
     }
 }
@@ -383,8 +387,7 @@ impl<'a> Lote<'a> {
     fn con_progreso(&self, i: Informe) -> Informe {
         let b = self.e.base;
         let etapa = i.valor("etapa").unwrap_or_default().to_owned();
-        let ok = i.resultado == Resultado::Ok;
-        let que = que_progreso(&etapa, ok, || {
+        let que = que_progreso(&etapa, i.resultado, || {
             crate::progreso::hay_lote(b.git, b.dir, &self.p.nombre)
         });
         let hecho = match que {
@@ -665,10 +668,11 @@ mod tests {
     #[test]
     fn que_progreso_tras_cada_paso() {
         let nunca = || -> bool { unreachable!("no hace falta mirar el fichero") };
+        use Resultado::{Error, Esperando, Ok as Hecho, Rechazada, SinCambios};
         for etapa in ["parar", "final", "fin"] {
-            for ok in [true, false] {
+            for r in [Hecho, Esperando, Error] {
                 assert_eq!(
-                    que_progreso(etapa, ok, nunca),
+                    que_progreso(etapa, r, nunca),
                     QueProgreso::Borrar,
                     "{etapa}"
                 );
@@ -676,19 +680,23 @@ mod tests {
         }
         for etapa in ["crear-rama-lote", "reservar", "integrar"] {
             assert_eq!(
-                que_progreso(etapa, true, nunca),
+                que_progreso(etapa, Hecho, nunca),
                 QueProgreso::Escribir,
                 "{etapa}"
             );
             assert_eq!(
-                que_progreso(etapa, false, nunca),
+                que_progreso(etapa, Rechazada, nunca),
                 QueProgreso::Nada,
                 "{etapa}"
             );
         }
-        assert_eq!(que_progreso("tarea", true, || false), QueProgreso::Escribir);
-        assert_eq!(que_progreso("tarea", true, || true), QueProgreso::Nada);
-        assert_eq!(que_progreso("tarea", false, nunca), QueProgreso::Nada);
+        // Reanudar: el paso `tarea` sigue en marcha (`ok`, `sin-cambios` o
+        // `esperando`, IMP-1 de la ronda 2) y reescribe si falta el fichero.
+        for r in [Hecho, SinCambios, Esperando] {
+            assert_eq!(que_progreso("tarea", r, || false), QueProgreso::Escribir);
+            assert_eq!(que_progreso("tarea", r, || true), QueProgreso::Nada);
+        }
+        assert_eq!(que_progreso("tarea", Error, nunca), QueProgreso::Nada);
     }
 
     /// IMP-2 de la ronda 1 de TASK-088: las integradas son las del diario y
