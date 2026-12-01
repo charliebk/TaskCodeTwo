@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1176840
 tokens_implementacion: 11807940
-tokens_revision: null
+tokens_revision: 13835673
 creado: 2026-11-14
 actualizado: 2026-12-01
 dependencias: [TASK-084, TASK-086]
@@ -50,9 +50,14 @@ Contexto (Carlos, 2026-11-14, RR-19, imprescindible): mientras se trabaja lo imp
 | 2026-11-30T23:46:30Z | diseno | agente:afd48667e3960b8df | 32 | 102490 | 1056548 | 17770 | 28 | 1176840 | - | - |
 | 2026-12-01T00:04:57Z | implementacion | agente:a0cc3026168983808 | 100 | 255119 | 9525075 | 54080 | 21 | 9834374 | - | - |
 | 2026-12-01T00:05:36Z | implementacion | sesion:940ae0b2-00e1-413d-8ffb-ac7dac528bb6 | 28 | 28684 | 1940174 | 4680 | 0 | 1973566 | - | - |
+| 2026-12-01T00:30:19Z | revision | agente:ac44134ce8776d3ed | 70 | 250209 | 4421845 | 16420 | 10 | 4688544 | 1 | rust-wasm-reviewer |
+| 2026-12-01T00:30:19Z | revision | agente:a5a78dd284eeaffcd | 116 | 161027 | 8950033 | 35953 | 15 | 9147129 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — f6e153ce
 - code-quality-reviewer — f6e153ce
 - 4D — f6e153ce: helper buscado (remuestre|bootstrap|suma, historico), usos buscados (historico_de en estimacion::leer y progreso::refrescar), criterios citados (C1 T1-T3, C2 T4-T6), 0 tests mutados (mutacion al revisor)
+- rust-wasm-reviewer — 0bc9aa51
+- code-quality-reviewer — 0bc9aa51
+- 4D ronda 2 — 0bc9aa51: helper buscado (json_de, quitar_si_existe en progreso/fichero.rs), usos buscados (Progreso::json, fichero::borrar, ProgresoLote::json, lote::borrar, Diario::ids_integradas), criterios citados (C1, C2), 1 test mutado (T2 semilla con reloj, rojo)
