@@ -1,6 +1,6 @@
 //! Diario `lotes/<nombre>.yml` de un lote en la rama de estado (ADR F1-16,
 //! decision 12; F4-7 escribe `lanzado`, `empezada`, `integrada`, `parada`
-//! y `pr-final`, y F4-8 `apartada` y `reanudado`). Se escribe por el punto unico de escritura
+//! y `pr-final`, y F4-8 `apartada`, `reanudado` y `presupuesto`). Se escribe por el punto unico de escritura
 //! ([`crate::estado::transaccion`]) con su CAS: un segundo lanzamiento con
 //! el mismo nombre y otras tareas se rechaza.
 //!
@@ -29,9 +29,10 @@ pub fn ruta(nombre: &str) -> String {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Evento {
-    /// `lanzado`, `empezada`, `integrada` (tambien la reconciliada, con
-    /// `motivo: reconciliada`), `parada`, `reanudado`, `apartada` o
-    /// `pr-final`.
+    /// `lanzado` (con el presupuesto, si se pidio), `empezada`, `integrada`
+    /// (tambien la reconciliada, con `motivo: reconciliada`), `parada`,
+    /// `reanudado`, `apartada`, `presupuesto` (una ampliacion con
+    /// `--reanudar`, TASK-087d) o `pr-final`.
     pub evento: String,
     /// Instante ISO.
     pub fecha: String,
@@ -48,7 +49,25 @@ pub struct Evento {
     /// integrarla en esta llamada (`integrada` reconciliada).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub motivo: Option<String>,
+    /// Tope de tokens del lote (`lanzado`, `presupuesto`). Dos campos
+    /// planos y no un `flatten`: serde no lo admite con `deny_unknown_fields`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tokens: Option<u64>,
+    /// Tope de minutos del lote (`lanzado`, `presupuesto`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub minutos: Option<u64>,
 }
+
+/// Lo que identifica un evento sin la fecha ([`Evento::clave`]).
+type Clave<'e> = (
+    &'e str,
+    Option<&'e str>,
+    Option<&'e str>,
+    Option<u64>,
+    Option<&'e str>,
+    Option<u64>,
+    Option<u64>,
+);
 
 impl Evento {
     /// Evento `evento` en `ahora` (segundos desde 1970).
@@ -60,6 +79,8 @@ impl Evento {
             sha: None,
             pr: None,
             motivo: None,
+            tokens: None,
+            minutos: None,
         }
     }
 
@@ -69,16 +90,36 @@ impl Evento {
         self
     }
 
-    /// Lo que lo identifica, sin la fecha: dos iguales no se repiten.
-    fn clave(&self) -> (&str, Option<&str>, Option<&str>, Option<u64>, Option<&str>) {
+    /// Con las cifras de `p` (las que tiene).
+    pub fn con_presupuesto(mut self, p: Presupuesto) -> Self {
+        self.tokens = p.tokens;
+        self.minutos = p.minutos;
+        self
+    }
+
+    /// Lo que lo identifica, sin la fecha: dos iguales no se repiten (con
+    /// las cifras: una ampliacion a otras no es un repetido).
+    fn clave(&self) -> Clave<'_> {
         (
             &self.evento,
             self.id.as_deref(),
             self.sha.as_deref(),
             self.pr,
             self.motivo.as_deref(),
+            self.tokens,
+            self.minutos,
         )
     }
+}
+
+/// El presupuesto de un lote (TASK-087d): tope de tokens y de minutos de
+/// calendario desde `lanzado`; `None`, sin tope en esa dimension.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Presupuesto {
+    /// Tokens (`--presupuesto-tokens`).
+    pub tokens: Option<u64>,
+    /// Minutos (`--presupuesto-tiempo`).
+    pub minutos: Option<u64>,
 }
 
 /// El diario leido.
@@ -165,6 +206,30 @@ impl Diario {
             .and_then(|e| e.pr)
     }
 
+    /// El presupuesto vigente: por cada dimension, la ultima cifra anotada
+    /// en `lanzado` o en un `presupuesto` (TASK-087d).
+    pub fn presupuesto(&self) -> Presupuesto {
+        let ultima = |dato: fn(&Evento) -> Option<u64>| {
+            self.eventos
+                .iter()
+                .rev()
+                .filter(|e| e.evento == LANZADO || e.evento == PRESUPUESTO)
+                .find_map(dato)
+        };
+        Presupuesto {
+            tokens: ultima(|e| e.tokens),
+            minutos: ultima(|e| e.minutos),
+        }
+    }
+
+    /// El instante del `lanzado` (segundos desde 1970), si se entiende.
+    pub fn lanzado_en(&self) -> Option<i64> {
+        self.eventos
+            .iter()
+            .find(|e| e.evento == LANZADO)
+            .and_then(|e| crate::fecha::segundos_de(&e.fecha))
+    }
+
     /// El motivo de la ultima `parada` sin un `reanudado` detras: el lote
     /// no sigue sin `--reanudar` (TASK-087c).
     pub fn parada_pendiente(&self) -> Option<&str> {
@@ -198,6 +263,9 @@ pub const REANUDADO: &str = "reanudado";
 pub const APARTADA: &str = "apartada";
 /// Evento del PR final contra `develop`.
 pub const PR_FINAL: &str = "pr-final";
+/// Evento de un presupuesto cambiado al reanudar (`--reanudar` con
+/// `--presupuesto-*`, TASK-087d), con las cifras nuevas.
+pub const PRESUPUESTO: &str = "presupuesto";
 
 /// Si `evento` es `parada` o `reanudado`: las dos clases que se comparan
 /// entre si (la ultima decide si el lote esta parado).
@@ -255,6 +323,13 @@ impl Lanzar {
                 eventos: vec![Evento::nuevo(LANZADO, ahora)],
             },
         }
+    }
+
+    /// Con el presupuesto `p` en el evento `lanzado` (TASK-087d).
+    pub fn con_presupuesto(mut self, p: Presupuesto) -> Self {
+        let eventos = std::mem::take(&mut self.diario.eventos);
+        self.diario.eventos = eventos.into_iter().map(|e| e.con_presupuesto(p)).collect();
+        self
     }
 }
 
@@ -404,6 +479,87 @@ mod tests {
         assert_eq!(Diario::de_texto(&texto), Some(d.clone()));
         assert_eq!(d.integradas(), [("TASK-001", "b".repeat(40).as_str())]);
         assert_eq!(Diario::de_texto("nombre: [\n"), None);
+    }
+
+    fn presupuesto(tokens: Option<u64>, minutos: Option<u64>) -> Presupuesto {
+        Presupuesto { tokens, minutos }
+    }
+
+    /// C1 de TASK-087d: el presupuesto va en `lanzado` y se vuelve a leer
+    /// igual; sin presupuesto el diario no lleva `tokens` ni `minutos` y uno
+    /// de antes se sigue leyendo; el vigente es la ultima cifra de cada
+    /// dimension entre `lanzado` y los `presupuesto`.
+    #[test]
+    fn presupuesto_en_lanzado_y_compat() -> Result<(), String> {
+        let tareas = ["TASK-001".to_owned()];
+        let sin = Lanzar::nuevo("noche", &"a".repeat(40), &tareas, 0).diario;
+        let texto = sin.texto();
+        assert!(
+            !texto.contains("tokens") && !texto.contains("minutos"),
+            "{texto}"
+        );
+        assert_eq!(sin.presupuesto(), Presupuesto::default());
+        assert_eq!(sin.lanzado_en(), Some(0));
+        // Un diario escrito antes de TASK-087d.
+        let viejo = "nombre: \"noche\"\ndesde: \"aaaa\"\ntareas: [\"TASK-001\"]\neventos:\n  - {\"evento\":\"lanzado\",\"fecha\":\"2026-11-30T10:00:00Z\"}\n";
+        let viejo = Diario::de_texto(viejo).ok_or("diario viejo ilegible")?;
+        assert_eq!(viejo.presupuesto(), Presupuesto::default());
+        assert_eq!(
+            viejo.lanzado_en(),
+            crate::fecha::segundos_de("2026-11-30T10:00:00Z")
+        );
+
+        let mut d = Lanzar::nuevo("noche", &"a".repeat(40), &tareas, 0)
+            .con_presupuesto(presupuesto(Some(1500), Some(60)))
+            .diario;
+        let texto = d.texto();
+        assert!(
+            texto.contains("{\"evento\":\"lanzado\",\"fecha\":\"1970-01-01T00:00:00Z\",\"tokens\":1500,\"minutos\":60}"),
+            "{texto}"
+        );
+        assert_eq!(Diario::de_texto(&texto), Some(d.clone()));
+        assert_eq!(d.presupuesto(), presupuesto(Some(1500), Some(60)));
+        d.eventos
+            .push(Evento::nuevo(PRESUPUESTO, 60).con_presupuesto(presupuesto(Some(3000), None)));
+        // Una cifra en otro evento no cuenta.
+        let mut otro = Evento::nuevo(EMPEZADA, 61).de("TASK-001");
+        otro.tokens = Some(1);
+        d.eventos.push(otro);
+        assert_eq!(d.presupuesto(), presupuesto(Some(3000), Some(60)));
+        d.eventos
+            .push(Evento::nuevo(PRESUPUESTO, 62).con_presupuesto(presupuesto(None, Some(90))));
+        assert_eq!(d.presupuesto(), presupuesto(Some(3000), Some(90)));
+        assert_eq!(Diario::de_texto(&d.texto()), Some(d));
+        Ok(())
+    }
+
+    /// C1 de TASK-087d: dos ampliaciones con otras cifras son dos eventos;
+    /// repetir la ultima converge.
+    #[test]
+    fn anotar_presupuesto_ampliado() -> Result<(), String> {
+        use crate::estado::prueba::EnMemoria;
+        let error = |f: Fallo| format!("{f:?}");
+        let d = Lanzar::nuevo("noche", &"a".repeat(40), &["TASK-001".to_owned()], 0)
+            .con_presupuesto(presupuesto(Some(1500), None))
+            .diario;
+        let mut s = EnMemoria::de_rutas(&[(ruta("noche").as_str(), d.texto())]);
+        for n in [2000, 3000] {
+            let op = Anotar {
+                nombre: "noche".to_owned(),
+                eventos: vec![
+                    Evento::nuevo(PRESUPUESTO, n).con_presupuesto(presupuesto(Some(n), None)),
+                ],
+            };
+            let cambios = op.aplicar(&s).map_err(error)?;
+            assert_eq!(cambios.len(), 1, "{cambios:?}");
+            s.0.insert(cambios[0].ruta.clone(), cambios[0].contenido.clone());
+            assert_eq!(op.aplicar(&s), Ok(Vec::new()));
+        }
+        let d = leer(&s, "noche").map_err(error)?.ok_or("sin diario")?;
+        let clases: Vec<&str> = d.eventos.iter().map(|e| e.evento.as_str()).collect();
+        assert_eq!(clases, [LANZADO, PRESUPUESTO, PRESUPUESTO]);
+        assert_eq!(d.presupuesto(), presupuesto(Some(3000), None));
+        Ok(())
     }
 
     fn parada(id: &str, motivo: &str) -> Evento {

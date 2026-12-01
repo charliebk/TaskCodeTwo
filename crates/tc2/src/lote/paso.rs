@@ -12,6 +12,8 @@
 use crate::contrato::{Informe, Resultado};
 use crate::git::es_sha;
 
+use super::diario::Presupuesto;
+
 /// Lo que toca en el lote.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Paso {
@@ -88,6 +90,35 @@ pub fn efecto(motivo: &str) -> Efecto {
         "interferida-rama" => Efecto::Apartar("interferida-rama"),
         "interferida-cas" => Efecto::Apartar("interferida-cas"),
         _ => Efecto::Parar,
+    }
+}
+
+/// Lo gastado por el lote, o lo que gasta una tarea tipica (TASK-087d).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Gasto {
+    /// Tokens.
+    pub tokens: u64,
+    /// Minutos.
+    pub minutos: u64,
+}
+
+/// Si reservar otra tarea pasaria del presupuesto `limite` (TASK-087d): la
+/// dimension (`tokens` o `tiempo`) en la que lo `gastado` mas una tarea
+/// `tipica` supera el tope; igualarlo no lo supera. Sin tope, nunca.
+pub fn sobre_presupuesto(
+    limite: Presupuesto,
+    gastado: Gasto,
+    tipica: Gasto,
+) -> Option<&'static str> {
+    let pasa = |tope: Option<u64>, gastado: u64, tipica: u64| {
+        tope.is_some_and(|t| gastado.saturating_add(tipica) > t)
+    };
+    if pasa(limite.tokens, gastado.tokens, tipica.tokens) {
+        Some("tokens")
+    } else if pasa(limite.minutos, gastado.minutos, tipica.minutos) {
+        Some("tiempo")
+    } else {
+        None
     }
 }
 
@@ -256,6 +287,69 @@ mod tests {
         ] {
             assert_eq!(efecto(motivo), Efecto::Parar, "{motivo}");
         }
+    }
+
+    /// C2 de TASK-087d: reservar otra para si lo gastado mas una tarea
+    /// tipica pasa del tope (igualarlo no), en la dimension que pasa; sin
+    /// tope no para nunca.
+    #[test]
+    fn sobre_presupuesto() {
+        let g = |tokens, minutos| Gasto { tokens, minutos };
+        let tokens = Presupuesto {
+            tokens: Some(1500),
+            minutos: None,
+        };
+        assert_eq!(
+            super::sobre_presupuesto(tokens, g(1000, 0), g(501, 0)),
+            Some("tokens")
+        );
+        assert_eq!(
+            super::sobre_presupuesto(tokens, g(1000, 0), g(500, 0)),
+            None
+        );
+        // La tipica cuenta: sin ella no pasaria.
+        assert_eq!(
+            super::sobre_presupuesto(tokens, g(1000, 0), g(1000, 0)),
+            Some("tokens")
+        );
+        // Sin tope de minutos, los minutos no paran.
+        assert_eq!(
+            super::sobre_presupuesto(tokens, g(0, u64::MAX), g(0, 9)),
+            None
+        );
+        let tiempo = Presupuesto {
+            tokens: None,
+            minutos: Some(60),
+        };
+        assert_eq!(
+            super::sobre_presupuesto(tiempo, g(50, 40), g(9, 21)),
+            Some("tiempo")
+        );
+        assert_eq!(
+            super::sobre_presupuesto(tiempo, g(u64::MAX, 40), g(9, 20)),
+            None
+        );
+        // Cifras enormes no desbordan.
+        assert_eq!(
+            super::sobre_presupuesto(tiempo, g(0, u64::MAX), g(0, u64::MAX)),
+            Some("tiempo")
+        );
+        let ambos = Presupuesto {
+            tokens: Some(10),
+            minutos: Some(10),
+        };
+        assert_eq!(
+            super::sobre_presupuesto(ambos, g(5, 20), g(0, 0)),
+            Some("tiempo")
+        );
+        assert_eq!(
+            super::sobre_presupuesto(ambos, g(20, 20), g(0, 0)),
+            Some("tokens")
+        );
+        assert_eq!(
+            super::sobre_presupuesto(Presupuesto::default(), g(u64::MAX, u64::MAX), g(1, 1)),
+            None
+        );
     }
 
     /// C3 de TASK-087b: una apartada se salta; todas apartadas, nada que

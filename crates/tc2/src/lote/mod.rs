@@ -1,5 +1,5 @@
 //! `tc2 lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <n>
-//! [--reanudar]`
+//! [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <MIN>]`
 //! (F4-7; RF-27, RR-18; ADR F1-16): una secuencia de tareas sin preguntas,
 //! cada una integrada en `lote/<nombre>` (la siguiente ve el codigo de la
 //! anterior) y un unico PR del lote contra `develop` que mergea la persona.
@@ -14,15 +14,19 @@
 //!   `lote/<nombre>` en `origin` desde `origin/develop`, con el agente;
 //! - `reservar`: `base: lote/<nombre>` en el `tarea.md` de la siguiente
 //!   (`empezada`): desde ahi `start`, `review`, `auto` y `actualizar-rama`
-//!   usan esa base;
+//!   usan esa base. Antes, la puerta del presupuesto (TASK-087d): si lo
+//!   gastado mas una tarea tipica pasa del tope, para con
+//!   `presupuesto-de-lote` sin reservar, sin apartar y sin anotar `parada`
+//!   (D-d5: se vuelve a detectar en cada llamada); una tarea ya reservada
+//!   no se corta (D2);
 //! - `tarea`: un paso de [`auto::auto_con`] en modo `automatico` (D4a); lo
 //!   que siga (`accion=continuar`, con `delegar=`) pasa tal cual a quien
 //!   llama; `merge-pr` en verde se integra (`integrar-en-lote` con el sha
 //!   revisado, tras comprobar que la rama en `origin` sigue en el); una
 //!   parada de la tarea ([`paso::efecto`], D6 de TASK-087) la aparta con sus
 //!   dependientes (`apartar`, una transaccion) y el lote sigue; cualquier
-//!   otra **para el lote** y anota `parada` (presupuesto e informe son de
-//!   otras partes de TASK-087);
+//!   otra **para el lote** y anota `parada` (el informe es de otra parte de
+//!   TASK-087);
 //! - `final`: con todas integradas o apartadas (y alguna integrada), el PR
 //!   de `lote/<nombre>` contra `develop` (`pr-final`); sin ninguna
 //!   integrada, para con `nada-que-integrar`; `fin`: ya abierto, lo mergea
@@ -43,6 +47,22 @@
 //! rama en `origin` se anota `integrada` con `motivo: reconciliada`
 //! (`reconciliadas=`).
 //!
+//! Presupuesto (TASK-087d): `--presupuesto-tokens` y `--presupuesto-tiempo`
+//! se anotan en `lanzado`; el vigente es la ultima cifra de cada dimension
+//! ([`Diario::presupuesto`]). Otras cifras solo con `--reanudar`, que anota
+//! `presupuesto` (en la misma transaccion que `reanudado`, si lo hay) y ya
+//! cuentan en esa llamada; sin `--reanudar`, para con
+//! `presupuesto-sin-reanudar` (D-d1); las mismas, nada. Lo gastado
+//! ([`gasto_del_lote`]): los tokens del frontmatter de las tareas del lote
+//! (las 3 fases) y los minutos de calendario desde `lanzado` (sin descontar
+//! paradas); la tarea tipica, la mediana de las integradas (0 sin ninguna,
+//! D-d2). Divergencias con el ADR F1-16, anotadas sin editarlo (D-d4): los
+//! tokens salen del frontmatter de cada tarea y no de un contador del lote
+//! (D3; ningun codigo de `tc2` escribe aun `tokens_*`, asi que
+//! `--presupuesto-tokens` solo para con lo que alguien anoto, y el tope
+//! fiable es `--presupuesto-tiempo`), y el tiempo va en minutos y no en
+//! horas (D-d3).
+//!
 //! Progreso (F4-9): tras `crear-rama-lote`, `reservar` e `integrar`
 //! correctos (cuando cambian los recuentos), en el paso en marcha que sigue
 //! a `--reanudar`, o en cualquier paso `ok` si falta, se escribe
@@ -52,8 +72,9 @@
 //! lleva `progreso=no-escrito` y el paso sigue.
 //!
 //! Linea: `lote <resultado> nombre= etapa= accion= [tarea=] [motivo=] [pr=]
-//! [orden=] [fuera=] [apartadas=] [parada=] [reanudado=si] [reconciliadas=]
-//! [progreso=]` y, en `etapa=tarea`, las claves de `auto`.
+//! [orden=] [fuera=] [apartadas=] [parada=] [excede= gastado= tipica=
+//! presupuesto=] [reanudado=si] [reconciliadas=] [progreso=]` y, en
+//! `etapa=tarea`, las claves de `auto`.
 
 pub mod diario;
 pub mod paso;
@@ -71,10 +92,10 @@ use crate::i18n::Mensaje;
 use crate::i18n::catalogo::lote as txt;
 use crate::plataforma::Rol;
 use crate::revision;
-use crate::tarea::{Cuerpo, PREFIJO_LOTE, Tarea};
+use crate::tarea::{Cuerpo, Documento, PREFIJO_LOTE, Tarea};
 
-use diario::{Anotar, Diario, Evento, Lanzar};
-use paso::{Efecto, Hechos, Paso, TrasAuto};
+use diario::{Anotar, Diario, Evento, Lanzar, Presupuesto};
+use paso::{Efecto, Gasto, Hechos, Paso, TrasAuto};
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "lote";
@@ -91,21 +112,36 @@ pub struct Pedido {
     pub ids: Vec<String>,
     /// `--reanudar`: seguir tras una `parada` del diario (TASK-087c).
     pub reanudar: bool,
+    /// `--presupuesto-tokens` y `--presupuesto-tiempo` (TASK-087d).
+    pub presupuesto: Presupuesto,
 }
 
-/// Lee los argumentos (sin `--json`): `--nombre <n>`, `--reanudar` y un
-/// rango `TASK-a..TASK-b` (mismas cifras, sin sufijo) o una lista de IDs.
-/// El error es el `motivo=` del uso.
+/// Lee los argumentos (sin `--json`): `--nombre <n>`, `--reanudar`,
+/// `--presupuesto-tokens <N>` y `--presupuesto-tiempo <MIN>` (enteros
+/// mayores que 0) y un rango `TASK-a..TASK-b` (mismas cifras, sin sufijo) o
+/// una lista de IDs. El error es el `motivo=` del uso.
 pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
     let mut nombre = None;
     let mut reanudar = false;
+    let mut presupuesto = Presupuesto::default();
     let mut resto = Vec::new();
     let mut it = args.iter();
+    let cifra = |it: &mut std::slice::Iter<'_, String>| {
+        it.next()
+            .and_then(|n| n.parse::<u64>().ok())
+            .filter(|n| *n > 0)
+            .ok_or("presupuesto-invalido")
+            .map(Some)
+    };
     while let Some(a) = it.next() {
         if a == "--nombre" {
             nombre = Some(it.next().ok_or("sin-nombre")?.clone());
         } else if a == "--reanudar" {
             reanudar = true;
+        } else if a == "--presupuesto-tokens" {
+            presupuesto.tokens = cifra(&mut it)?;
+        } else if a == "--presupuesto-tiempo" {
+            presupuesto.minutos = cifra(&mut it)?;
         } else {
             resto.push(a.as_str());
         }
@@ -138,6 +174,7 @@ pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
         nombre,
         ids,
         reanudar,
+        presupuesto,
     })
 }
 
@@ -273,6 +310,81 @@ fn fuera_con_apartadas<'a>(
     v
 }
 
+/// El presupuesto de esta llamada y lo que hay que anotar (TASK-087d): las
+/// cifras `pedido` que difieren de las del `vigente` son la ampliacion
+/// (`None` si no hay ninguna), y el limite es el vigente con ellas.
+fn ampliar(vigente: Presupuesto, pedido: Presupuesto) -> (Presupuesto, Option<Presupuesto>) {
+    let nueva = |v: Option<u64>, p: Option<u64>| p.filter(|p| v != Some(*p));
+    let a = Presupuesto {
+        tokens: nueva(vigente.tokens, pedido.tokens),
+        minutos: nueva(vigente.minutos, pedido.minutos),
+    };
+    let limite = Presupuesto {
+        tokens: a.tokens.or(vigente.tokens),
+        minutos: a.minutos.or(vigente.minutos),
+    };
+    (limite, (a != Presupuesto::default()).then_some(a))
+}
+
+/// Lo gastado por el lote y lo que gasta una tarea tipica (TASK-087d), sin
+/// E/S. Tokens: los del frontmatter de las tareas del diario, las 3 fases
+/// ([`crate::metricas::fila`]; sin registrar, 0). Minutos: de calendario
+/// desde `lanzado` hasta `ahora`. La tipica: la mediana de los tokens de las
+/// `integradas` que los tienen y de sus minutos de `empezada` a `integrada`
+/// en el diario; sin ninguna, 0 (D-d2).
+fn gasto_del_lote(
+    tareas: &[(Tarea, Cuerpo)],
+    diario: &Diario,
+    integradas: &[String],
+    ahora: u64,
+) -> (Gasto, Gasto) {
+    let tokens_de = |id: &String| -> Option<u64> {
+        let (t, c) = tareas.iter().find(|(t, _)| t.id == *id)?;
+        let doc = Documento::Formato2(t.clone(), c.clone());
+        crate::metricas::fila("", &doc, &[])
+            .tokens
+            .into_iter()
+            .flatten()
+            .reduce(u64::saturating_add)
+    };
+    let tokens = diario
+        .tareas
+        .iter()
+        .filter_map(tokens_de)
+        .fold(0, u64::saturating_add);
+    let minutos = diario
+        .lanzado_en()
+        .and_then(|l| u64::try_from(l).ok())
+        .map_or(0, |l| ahora.saturating_sub(l) / 60);
+    let instante = |clase: &str, id: &str| {
+        diario
+            .eventos
+            .iter()
+            .find(|e| e.evento == clase && e.id.as_deref() == Some(id))
+            .and_then(|e| crate::fecha::segundos_de(&e.fecha))
+    };
+    let mediana = |xs: Vec<f64>| crate::estimacion::mediana(&xs).map_or(0, |m| m.round() as u64);
+    let tipica = Gasto {
+        tokens: mediana(
+            integradas
+                .iter()
+                .filter_map(tokens_de)
+                .map(|n| n as f64)
+                .collect(),
+        ),
+        minutos: mediana(
+            integradas
+                .iter()
+                .filter_map(|id| {
+                    let s = instante(diario::INTEGRADA, id)? - instante(diario::EMPEZADA, id)?;
+                    Some(s as f64 / 60.0)
+                })
+                .collect(),
+        ),
+    };
+    (Gasto { tokens, minutos }, tipica)
+}
+
 /// `i` con `progreso=no-escrito` si el progreso no se pudo escribir ni
 /// borrar (`hecho` falso); el paso sigue igual.
 fn con_no_escrito(i: Informe, hecho: bool) -> Informe {
@@ -387,16 +499,36 @@ impl<'a> Lote<'a> {
         }
         // Parado: no sigue sin `--reanudar` (TASK-087c; D-c2: sin parada,
         // `--reanudar` da el paso normal y no anota nada).
-        let mut reanudado = false;
-        if let Some(motivo) = abierto.and_then(Diario::parada_pendiente) {
-            if !self.p.reanudar {
-                return Ok(self
-                    .parar("parado", Mensaje::nuevo(&txt::PARADO))
-                    .con("parada", motivo));
-            }
-            self.anotar(vec![Evento::nuevo(diario::REANUDADO, self.e.base.ahora)])?;
-            reanudado = true;
+        let parada = abierto.and_then(Diario::parada_pendiente);
+        if let Some(motivo) = parada.filter(|_| !self.p.reanudar) {
+            return Ok(self
+                .parar("parado", Mensaje::nuevo(&txt::PARADO))
+                .con("parada", motivo));
         }
+        // Un presupuesto con otras cifras que el vigente solo cambia con
+        // `--reanudar` (D-d1 de TASK-087d), en la misma transaccion que el
+        // `reanudado`; el limite de esta llamada ya cuenta con el.
+        let (limite, ampliacion) = match abierto {
+            Some(d) => ampliar(d.presupuesto(), self.p.presupuesto),
+            None => (self.p.presupuesto, None),
+        };
+        let mut eventos = Vec::new();
+        if parada.is_some() {
+            eventos.push(Evento::nuevo(diario::REANUDADO, self.e.base.ahora));
+        }
+        if let Some(a) = ampliacion {
+            if !self.p.reanudar {
+                return Ok(self.parar(
+                    "presupuesto-sin-reanudar",
+                    Mensaje::nuevo(&txt::PRESUPUESTO_SIN_REANUDAR),
+                ));
+            }
+            eventos.push(Evento::nuevo(diario::PRESUPUESTO, self.e.base.ahora).con_presupuesto(a));
+        }
+        if !eventos.is_empty() {
+            self.anotar(eventos)?;
+        }
+        let reanudado = parada.is_some();
         let punta = git::en_origin(&self.rama);
         let rama_creada = git::commit_de(g, &self.principal, NOMBRE, &punta)?.is_some();
         let mut reconciliadas = Vec::new();
@@ -467,12 +599,17 @@ impl<'a> Lote<'a> {
         };
         let i = match paso::siguiente_paso(&h) {
             Paso::CrearRama => self.crear_rama(),
-            Paso::Reservar(id) => {
-                self.anotar(vec![
-                    Evento::nuevo(diario::EMPEZADA, self.e.base.ahora).de(&id),
-                ])?;
-                Ok(linea(Resultado::Ok, "reservar", Accion::Continuar).con("tarea", id))
-            }
+            // La puerta del presupuesto (TASK-087d) solo antes de reservar:
+            // una tarea reservada no se corta (D2).
+            Paso::Reservar(id) => match self.sobre_presupuesto(&id, limite, &integradas) {
+                Some(i) => Ok(i),
+                None => {
+                    self.anotar(vec![
+                        Evento::nuevo(diario::EMPEZADA, self.e.base.ahora).de(&id),
+                    ])?;
+                    Ok(linea(Resultado::Ok, "reservar", Accion::Continuar).con("tarea", id))
+                }
+            },
             Paso::Tarea(id) => self.tarea(&id).map(|i| self.apartar_o_parar(&id, i)),
             Paso::Final => self.final_(&integradas),
             Paso::NadaQueIntegrar => {
@@ -483,6 +620,36 @@ impl<'a> Lote<'a> {
                 .con("pr", pr.to_string())),
         };
         i.map(marcar).map_err(marcar)
+    }
+
+    /// La parada `presupuesto-de-lote` si reservar `id` pasaria del
+    /// presupuesto `limite` (TASK-087d): lo gastado ([`gasto_del_lote`]) mas
+    /// una tarea tipica. Ni aparta ni anota `parada` (D-d5): se vuelve a
+    /// detectar en cada llamada hasta que la persona amplia con `--reanudar`.
+    fn sobre_presupuesto(
+        &self,
+        id: &str,
+        limite: Presupuesto,
+        integradas: &[String],
+    ) -> Option<Informe> {
+        if limite == Presupuesto::default() {
+            return None;
+        }
+        let diario = self.diario.as_ref()?;
+        let (gastado, tipica) = gasto_del_lote(&self.tareas, diario, integradas, self.e.base.ahora);
+        let excede = paso::sobre_presupuesto(limite, gastado, tipica)?;
+        let (g, t, tope) = match excede {
+            "tokens" => (gastado.tokens, tipica.tokens, limite.tokens),
+            _ => (gastado.minutos, tipica.minutos, limite.minutos),
+        };
+        Some(
+            self.parar("presupuesto-de-lote", Mensaje::nuevo(&txt::PRESUPUESTO))
+                .con("tarea", id)
+                .con("excede", excede)
+                .con("gastado", g.to_string())
+                .con("tipica", t.to_string())
+                .con("presupuesto", tope.unwrap_or_default().to_string()),
+        )
     }
 
     /// El progreso del lote tras la linea `i` de este paso (F4-9), segun
@@ -624,12 +791,10 @@ impl<'a> Lote<'a> {
             None => git::commit_de(b.git, &self.principal, NOMBRE, &git::en_origin("develop"))?
                 .ok_or_else(|| self.parar("sin-develop", Mensaje::nuevo(&txt::SIN_DEVELOP)))?,
         };
-        self.escribir(&Lanzar::nuevo(
-            &self.p.nombre,
-            &desde,
-            &self.plan.orden,
-            b.ahora,
-        ))?;
+        self.escribir(
+            &Lanzar::nuevo(&self.p.nombre, &desde, &self.plan.orden, b.ahora)
+                .con_presupuesto(self.p.presupuesto),
+        )?;
         let Some(url) = git::estado::url_origin(b.git, &self.principal, NOMBRE)? else {
             return Err(self.parar("plataforma", Mensaje::nuevo(&txt::SIN_ORIGIN)));
         };
@@ -796,6 +961,41 @@ mod tests {
                 nombre: "noche".to_owned(),
                 ids: args(&["TASK-008", "TASK-009", "TASK-010"]),
                 reanudar: false,
+                presupuesto: Presupuesto::default(),
+            })
+        );
+        // C1 de TASK-087d: cada flag en su dimension, en cualquier sitio.
+        let p = pedido_de(&args(&[
+            "--presupuesto-tiempo",
+            "90",
+            "TASK-001",
+            "--nombre",
+            "n1",
+            "--presupuesto-tokens",
+            "2000",
+        ]));
+        assert_eq!(
+            p.map(|p| (p.ids, p.presupuesto)),
+            Ok((
+                args(&["TASK-001"]),
+                Presupuesto {
+                    tokens: Some(2000),
+                    minutos: Some(90)
+                }
+            ))
+        );
+        let p = pedido_de(&args(&[
+            "TASK-001",
+            "--nombre",
+            "n1",
+            "--presupuesto-tokens",
+            "7",
+        ]));
+        assert_eq!(
+            p.map(|p| p.presupuesto),
+            Ok(Presupuesto {
+                tokens: Some(7),
+                minutos: None
             })
         );
         let p = pedido_de(&args(&["--nombre", "n1", "TASK-002", "TASK-001"]));
@@ -829,6 +1029,22 @@ mod tests {
                 "demasiadas-tareas",
             ),
             (args(&["TASK-001..", "--nombre", "n"]), "rango-invalido"),
+            (
+                args(&["TASK-001", "--nombre", "n", "--presupuesto-tokens", "0"]),
+                "presupuesto-invalido",
+            ),
+            (
+                args(&["TASK-001", "--nombre", "n", "--presupuesto-tiempo", "1h"]),
+                "presupuesto-invalido",
+            ),
+            (
+                args(&["TASK-001", "--nombre", "n", "--presupuesto-tiempo", "-5"]),
+                "presupuesto-invalido",
+            ),
+            (
+                args(&["TASK-001", "--nombre", "n", "--presupuesto-tokens"]),
+                "presupuesto-invalido",
+            ),
         ] {
             assert_eq!(pedido_de(&a), Err(m), "{a:?}");
         }
@@ -928,6 +1144,80 @@ mod tests {
             Some(crate::progreso::NO_ESCRITO)
         );
         assert_eq!(mal.resultado, Resultado::Ok);
+    }
+
+    /// C3 de TASK-087d: lo gastado suma las 3 fases de tokens de las tareas
+    /// del diario (no la que no entro) y los minutos desde `lanzado`; la
+    /// tipica es la mediana de las integradas (tokens y de `empezada` a
+    /// `integrada`), y 0 sin integradas (D-d2).
+    #[test]
+    fn gasto_del_lote() {
+        let t0 = 1_800_000_000;
+        let tarea = |id: &str, tokens: [Option<u64>; 3]| {
+            let mut t = Tarea::nueva(id, "x", "2026-12-01");
+            [t.tokens_diseno, t.tokens_implementacion, t.tokens_revision] = tokens;
+            (t, Cuerpo::default())
+        };
+        let tareas = [
+            tarea("TASK-001", [Some(100), Some(1000), Some(200)]),
+            tarea("TASK-002", [None, Some(500), None]),
+            tarea("TASK-003", [None, None, None]),
+            tarea("TASK-009", [Some(9999), Some(9999), Some(9999)]),
+        ];
+        let mut d = Lanzar::nuevo(
+            "noche",
+            &"a".repeat(40),
+            &args(&["TASK-001", "TASK-002", "TASK-003"]),
+            t0,
+        )
+        .diario;
+        for (evento, id, s) in [
+            (diario::EMPEZADA, "TASK-001", 60),
+            (diario::INTEGRADA, "TASK-001", 180),
+            (diario::EMPEZADA, "TASK-002", 200),
+            (diario::INTEGRADA, "TASK-002", 440),
+            (diario::EMPEZADA, "TASK-003", 450),
+        ] {
+            d.eventos.push(Evento::nuevo(evento, t0 + s).de(id));
+        }
+        let integradas = args(&["TASK-001", "TASK-002"]);
+        let (gastado, tipica) = super::gasto_del_lote(&tareas, &d, &integradas, t0 + 600);
+        assert_eq!(
+            gastado,
+            Gasto {
+                tokens: 1800,
+                minutos: 10
+            }
+        );
+        // Mediana de 1300 y 500 tokens, y de 2 y 4 minutos.
+        assert_eq!(
+            tipica,
+            Gasto {
+                tokens: 900,
+                minutos: 3
+            }
+        );
+        let (gastado, tipica) = super::gasto_del_lote(&tareas, &d, &[], t0 + 600);
+        assert_eq!(gastado.tokens, 1800);
+        assert_eq!(tipica, Gasto::default());
+    }
+
+    /// C1 de TASK-087d: solo las cifras distintas de las vigentes se anotan,
+    /// y el limite de la llamada ya cuenta con ellas.
+    #[test]
+    fn ampliar_presupuesto() {
+        let p = |tokens, minutos| Presupuesto { tokens, minutos };
+        let vigente = p(Some(1500), Some(60));
+        assert_eq!(ampliar(vigente, p(None, None)), (vigente, None));
+        assert_eq!(ampliar(vigente, p(Some(1500), None)), (vigente, None));
+        assert_eq!(
+            ampliar(vigente, p(Some(3000), Some(60))),
+            (p(Some(3000), Some(60)), Some(p(Some(3000), None)))
+        );
+        assert_eq!(
+            ampliar(p(None, None), p(None, Some(30))),
+            (p(None, Some(30)), Some(p(None, Some(30))))
+        );
     }
 
     /// C4 de TASK-087b: el progreso lista las apartadas del diario, con su
