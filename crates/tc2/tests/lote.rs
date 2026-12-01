@@ -954,6 +954,18 @@ fn presupuesto_para_y_reanuda_ampliado() {
     );
     assert_eq!(f.publicado(&bare, "lotes/noche.yml"), diario);
 
+    // IMP-1 de la ronda 1: sin flags, el tope sale del diario y sigue parando.
+    let mut sin_flags = p.clone();
+    sin_flags.presupuesto = Default::default();
+    let l = b.correr(&sin_flags, 1, None);
+    assert_eq!(
+        (l[0].valor("motivo"), l[0].valor("presupuesto")),
+        (Some("presupuesto-de-lote"), Some("1500")),
+        "{}",
+        l[0].linea()
+    );
+    assert_eq!(f.publicado(&bare, "lotes/noche.yml"), diario);
+
     // Con `--reanudar` y la cifra nueva sigue hasta el PR final.
     p.reanudar = true;
     p.presupuesto.tokens = Some(3000);
