@@ -1,6 +1,6 @@
 //! Diario `lotes/<nombre>.yml` de un lote en la rama de estado (ADR F1-16,
 //! decision 12; F4-7 escribe `lanzado`, `empezada`, `integrada`, `parada`
-//! y `pr-final`, y F4-8 `apartada`). Se escribe por el punto unico de escritura
+//! y `pr-final`, y F4-8 `apartada` y `reanudado`). Se escribe por el punto unico de escritura
 //! ([`crate::estado::transaccion`]) con su CAS: un segundo lanzamiento con
 //! el mismo nombre y otras tareas se rechaza.
 //!
@@ -29,7 +29,9 @@ pub fn ruta(nombre: &str) -> String {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Evento {
-    /// `lanzado`, `empezada`, `integrada`, `parada`, `apartada` o `pr-final`.
+    /// `lanzado`, `empezada`, `integrada` (tambien la reconciliada, con
+    /// `motivo: reconciliada`), `parada`, `reanudado`, `apartada` o
+    /// `pr-final`.
     pub evento: String,
     /// Instante ISO.
     pub fecha: String,
@@ -42,7 +44,8 @@ pub struct Evento {
     /// El PR (`integrada`, `pr-final`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pr: Option<u64>,
-    /// Por que paro (`parada`) o se aparto (`apartada`).
+    /// Por que paro (`parada`), se aparto (`apartada`) o se anoto sin
+    /// integrarla en esta llamada (`integrada` reconciliada).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub motivo: Option<String>,
 }
@@ -161,6 +164,17 @@ impl Diario {
             .find(|e| e.evento == PR_FINAL)
             .and_then(|e| e.pr)
     }
+
+    /// El motivo de la ultima `parada` sin un `reanudado` detras: el lote
+    /// no sigue sin `--reanudar` (TASK-087c).
+    pub fn parada_pendiente(&self) -> Option<&str> {
+        self.eventos
+            .iter()
+            .rev()
+            .find(|e| de_parada(&e.evento))
+            .filter(|e| e.evento == PARADA)
+            .map(|e| e.motivo.as_deref().unwrap_or_default())
+    }
 }
 
 /// `v` en una linea JSON (que tambien es YAML). Cadenas, numeros, listas y
@@ -177,11 +191,19 @@ pub const EMPEZADA: &str = "empezada";
 pub const INTEGRADA: &str = "integrada";
 /// Evento de una parada del lote.
 pub const PARADA: &str = "parada";
+/// Evento de la persona que reanuda un lote parado (`--reanudar`).
+pub const REANUDADO: &str = "reanudado";
 /// Evento de una tarea apartada del lote (con `motivo`; sus dependientes,
 /// con `depende-de-apartada`).
 pub const APARTADA: &str = "apartada";
 /// Evento del PR final contra `develop`.
 pub const PR_FINAL: &str = "pr-final";
+
+/// Si `evento` es `parada` o `reanudado`: las dos clases que se comparan
+/// entre si (la ultima decide si el lote esta parado).
+fn de_parada(evento: &str) -> bool {
+    evento == PARADA || evento == REANUDADO
+}
 
 /// El diario del lote `nombre` de `estado`: `Ok(None)` si no existe; un
 /// texto que no se entiende es un rechazo (no se adivina).
@@ -309,12 +331,21 @@ impl Operacion for Anotar {
                 cambios.push(c);
             }
             // Un evento igual al ultimo de su clase no se repite (repetir la
-            // orden converge).
+            // orden converge). `parada` y `reanudado` se comparan con el
+            // ultimo de cualquiera de las dos: una `parada` igual a la de
+            // antes de un `reanudado` es otra parada.
+            let misma_clase = |e: &&Evento| {
+                if de_parada(&evento.evento) {
+                    de_parada(&e.evento)
+                } else {
+                    e.evento == evento.evento && e.id == evento.id
+                }
+            };
             let repetido = d
                 .eventos
                 .iter()
                 .rev()
-                .find(|e| e.evento == evento.evento && e.id == evento.id)
+                .find(misma_clase)
                 .is_some_and(|e| e.clave() == evento.clave());
             if !repetido {
                 d.eventos.push(evento.clone());
@@ -373,5 +404,57 @@ mod tests {
         assert_eq!(Diario::de_texto(&texto), Some(d.clone()));
         assert_eq!(d.integradas(), [("TASK-001", "b".repeat(40).as_str())]);
         assert_eq!(Diario::de_texto("nombre: [\n"), None);
+    }
+
+    fn parada(id: &str, motivo: &str) -> Evento {
+        let mut e = Evento::nuevo(PARADA, 60).de(id);
+        e.motivo = Some(motivo.to_owned());
+        e
+    }
+
+    /// C1 de TASK-087c: la parada pendiente es la ultima `parada` sin un
+    /// `reanudado` detras, con su motivo.
+    #[test]
+    fn parada_pendiente() {
+        let mut d = Lanzar::nuevo("noche", &"a".repeat(40), &["TASK-001".to_owned()], 0).diario;
+        assert_eq!(d.parada_pendiente(), None);
+        d.eventos.push(parada("TASK-001", "plataforma"));
+        d.eventos.push(Evento::nuevo(EMPEZADA, 61).de("TASK-001"));
+        assert_eq!(d.parada_pendiente(), Some("plataforma"));
+        d.eventos.push(Evento::nuevo(REANUDADO, 62));
+        assert_eq!(d.parada_pendiente(), None);
+        d.eventos.push(parada("TASK-001", "integrar-en-lote"));
+        assert_eq!(d.parada_pendiente(), Some("integrar-en-lote"));
+    }
+
+    /// C2 de TASK-087c (D-c3): `parada(X)`, `reanudado` y otra vez
+    /// `parada(X)` son tres eventos y el lote queda parado; repetir el
+    /// ultimo no anota nada.
+    #[test]
+    fn anotar_parada_tras_reanudado() -> Result<(), String> {
+        use crate::estado::prueba::EnMemoria;
+        let error = |f: Fallo| format!("{f:?}");
+        let d = Lanzar::nuevo("noche", &"a".repeat(40), &["TASK-001".to_owned()], 0).diario;
+        let mut s = EnMemoria::de_rutas(&[(ruta("noche").as_str(), d.texto())]);
+        for e in [
+            parada("TASK-001", "plataforma"),
+            Evento::nuevo(REANUDADO, 61),
+            parada("TASK-001", "plataforma"),
+        ] {
+            let op = Anotar {
+                nombre: "noche".to_owned(),
+                eventos: vec![e],
+            };
+            let cambios = op.aplicar(&s).map_err(error)?;
+            assert_eq!(cambios.len(), 1, "{cambios:?}");
+            s.0.insert(cambios[0].ruta.clone(), cambios[0].contenido.clone());
+            // Repetir el mismo converge: nada que escribir.
+            assert_eq!(op.aplicar(&s), Ok(Vec::new()));
+        }
+        let d = leer(&s, "noche").map_err(error)?.ok_or("sin diario")?;
+        let clases: Vec<&str> = d.eventos.iter().map(|e| e.evento.as_str()).collect();
+        assert_eq!(clases, [LANZADO, PARADA, REANUDADO, PARADA]);
+        assert_eq!(d.parada_pendiente(), Some("plataforma"));
+        Ok(())
     }
 }
