@@ -2,7 +2,7 @@
 
 - Commit revisado: 688672ae0a33fa53f61465a6dd0740b3729a9d83
 - Revisor: rust-wasm-reviewer
-- Veredicto: aprobada con correcciones
+- Veredicto: cambios-solicitados
 
 ## Hallazgos
 
