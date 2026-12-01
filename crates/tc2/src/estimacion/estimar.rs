@@ -47,7 +47,7 @@ pub struct Objetivo {
 }
 
 /// Mediana y p80, en minutos.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Rango {
     /// Mediana.
     pub mediana: f64,
@@ -298,6 +298,45 @@ pub fn restante(parecidas: &[&Muestra], fase: Fase, transcurrido: f64) -> Option
     })
 }
 
+/// Vueltas de [`suma_remuestreada`] (las `REMUESTREOS` de `poc-f1-17.py`).
+pub const VUELTAS: usize = 4000;
+
+/// Aviso de la hora de fin de un lote: el p80 de la suma remuestreada no
+/// cubre el 80 % (46,2 % en ToolsaWeb, PoC F de F1-17).
+pub const P80_CORTO: &str = "p80 corto";
+
+/// Semilla fija de [`suma_remuestreada`]: la misma entrada da siempre la
+/// misma salida.
+const SEMILLA: u64 = 0x9e37_79b9_7f4a_7c15;
+
+/// `suma_remuestreada(listas, vueltas)`: mediana y p80 de la suma de un
+/// valor tomado al azar de cada lista, repetida `vueltas` veces (punto 8 de
+/// F1-17: la hora de fin de un lote, nunca la suma de medianas). Las listas
+/// vacias no cuentan. Pura y determinista: xorshift64 con semilla fija, sin
+/// dependencias. Sin ninguna lista con valores o sin vueltas, `None`.
+pub fn suma_remuestreada(listas: &[Vec<f64>], vueltas: usize) -> Option<Rango> {
+    let llenas: Vec<&Vec<f64>> = listas.iter().filter(|l| !l.is_empty()).collect();
+    if llenas.is_empty() || vueltas == 0 {
+        return None;
+    }
+    let mut x = SEMILLA;
+    let mut azar = |n: usize| {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        (x % n as u64) as usize
+    };
+    let sumas: Vec<f64> = (0..vueltas)
+        .map(|_| {
+            llenas
+                .iter()
+                .map(|l| l.get(azar(l.len())).copied().unwrap_or_default())
+                .sum()
+        })
+        .collect();
+    rango(&sumas)
+}
+
 /// Error de una fase (o del total): estimado (la mediana guardada) frente a
 /// real.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -506,6 +545,35 @@ mod tests {
         let r = restante(&p, Fase::Rondas, 0.0);
         assert_eq!(r.map(|r| r.mediana), Some(15.0));
         assert_eq!(restante(&[], Fase::Rondas, 0.0), None);
+    }
+
+    /// T2 de TASK-088: la suma remuestreada es determinista; con listas
+    /// constantes da la suma exacta; con cinco `[0, 0, 100]` su mediana pasa
+    /// de 0 aunque la suma de medianas sea 0 (no es la suma de medianas).
+    #[test]
+    fn t2_suma_remuestreada_determinista_y_no_suma_de_medianas() {
+        let listas = vec![vec![10.0, 20.0, 30.0], vec![5.0, 50.0]];
+        assert_eq!(
+            suma_remuestreada(&listas, VUELTAS),
+            suma_remuestreada(&listas, VUELTAS)
+        );
+        let constantes = vec![vec![10.0; 3], vec![20.0], Vec::new(), vec![5.0; 2]];
+        assert_eq!(
+            suma_remuestreada(&constantes, 50),
+            Some(Rango {
+                mediana: 35.0,
+                p80: 35.0
+            })
+        );
+        let cinco = vec![vec![0.0, 0.0, 100.0]; 5];
+        let medianas: f64 = cinco.iter().filter_map(|l| mediana(l)).sum();
+        assert_eq!(medianas, 0.0);
+        let r = suma_remuestreada(&cinco, VUELTAS).unwrap_or_else(|| unreachable!());
+        assert!(r.mediana > 0.0, "{r:?}");
+        assert!(r.p80 >= r.mediana && r.p80 <= 500.0, "{r:?}");
+        assert_eq!(suma_remuestreada(&[], VUELTAS), None);
+        assert_eq!(suma_remuestreada(&[Vec::new()], VUELTAS), None);
+        assert_eq!(suma_remuestreada(&cinco, 0), None);
     }
 
     /// C6: [30, 52] guardado frente a 75 de real: 45 min, 0,60 y 0,40.

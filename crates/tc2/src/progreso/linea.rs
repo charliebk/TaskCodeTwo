@@ -13,7 +13,7 @@
 //! worktree), cada hueco con el tope de 45 min de F1-17. Pausada, el reloj
 //! no corre. Todo lo que viene del fichero se sanea (F1-17, punto 8).
 
-use super::fichero::{PASO_MIN, Progreso, TOPE_MIN};
+use super::fichero::{PASO_MIN, Progreso, Punto, TOPE_MIN};
 use crate::estimacion::{UMBRAL_MIN, minutos};
 use crate::tablero::sanear;
 
@@ -21,7 +21,7 @@ use crate::tablero::sanear;
 pub const SIN_TAREA: &str = "tc2 · sin tarea en curso";
 
 /// Separador de las partes de la linea.
-const SEP: &str = " · ";
+pub(crate) const SEP: &str = " · ";
 
 /// Longitud maxima del nivel en la linea.
 const MAX_NIVEL: usize = 40;
@@ -63,15 +63,21 @@ pub const SATURADA: &str = "estimacion saturada: mas de 480 min en la fase";
 /// ([`TOPE_MIN`]), el dato es el de ese punto y la linea lo avisa: la tabla
 /// no se alarga porque una fase de mas de 8 h activas ya no se parece a sus
 /// parecidas y el fichero creceria sin aportar nada.
-fn lo_que_falta(p: &Progreso, t: f64) -> String {
+/// El punto de la tabla de `p` para `t` minutos transcurridos (el del
+/// tramo en que cae; pasado [`TOPE_MIN`], el ultimo); `None` sin tabla.
+pub fn punto(p: &Progreso, t: f64) -> Option<&Punto> {
     let i = ((t / PASO_MIN as f64).floor().max(0.0) as usize).min(p.tabla.len().saturating_sub(1));
+    p.tabla.get(i)
+}
+
+fn lo_que_falta(p: &Progreso, t: f64) -> String {
     let nivel = sanear(&p.nivel, MAX_NIVEL);
     let saturada = if t > TOPE_MIN as f64 {
         format!("{SEP}{SATURADA}")
     } else {
         String::new()
     };
-    let parte = match p.tabla.get(i) {
+    let parte = match punto(p, t) {
         None => return format!("faltan: sin estimacion (n={})", p.n),
         Some(x) if x.desbordada => format!(
             "faltan ≥{} min (fase en curso por encima de sus parecidas){SEP}n={} {nivel}",
@@ -122,9 +128,14 @@ pub fn linea(p: &Progreso, ahora: u64, actividad: Option<u64>) -> String {
 /// La linea de un dato que no es el ultimo (el `.anterior` de un fichero
 /// ilegible): con su antiguedad.
 pub fn con_antiguedad(l: &str, p: &Progreso, ahora: u64) -> String {
+    con_antiguedad_de(l, p.calculada, ahora)
+}
+
+/// `l` con la antiguedad de un dato calculado a las `calculada`.
+pub fn con_antiguedad_de(l: &str, calculada: u64, ahora: u64) -> String {
     format!(
         "{l}{SEP}(dato de hace {} min)",
-        min_entre(p.calculada, ahora).floor() as u64
+        min_entre(calculada, ahora).floor() as u64
     )
 }
 

@@ -26,8 +26,15 @@
 //! Antes de cualquier paso, [`primer_padre::integradas`] (D3a de F1-16): un
 //! commit ajeno en `lote/<nombre>` para el lote y el PR final no se abre.
 //!
+//! Progreso (F4-9): tras `crear-rama-lote`, `reservar` e `integrar`
+//! correctos (cuando cambian los recuentos) se escribe
+//! `progreso/lote-<nombre>.json` ([`crate::progreso::lote`]), que la status
+//! line y `status --seguir` pintan; en `final`, `fin` y cualquier `parar` se
+//! borra. Si no se puede, la linea lleva `progreso=no-escrito` y el paso
+//! sigue.
+//!
 //! Linea: `lote <resultado> nombre= etapa= accion= [tarea=] [motivo=] [pr=]
-//! [orden=] [fuera=]` y, en `etapa=tarea`, las claves de `auto`.
+//! [orden=] [fuera=] [progreso=]` y, en `etapa=tarea`, las claves de `auto`.
 
 pub mod diario;
 pub mod paso;
@@ -45,7 +52,7 @@ use crate::i18n::Mensaje;
 use crate::i18n::catalogo::lote as txt;
 use crate::plataforma::Rol;
 use crate::revision;
-use crate::tarea::{PREFIJO_LOTE, Tarea};
+use crate::tarea::{Cuerpo, PREFIJO_LOTE, Tarea};
 
 use diario::{Anotar, Diario, Evento, Lanzar};
 use paso::{Hechos, Paso, TrasAuto};
@@ -54,7 +61,7 @@ use paso::{Hechos, Paso, TrasAuto};
 pub const NOMBRE: &str = "lote";
 
 /// Tareas de un lote como mucho.
-const MAX_TAREAS: usize = 100;
+pub(crate) const MAX_TAREAS: usize = 100;
 
 /// Lo que pide la orden: el nombre del lote y sus tareas, en el orden dado.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -157,8 +164,14 @@ pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
 
 /// Un paso del lote `p` en el repo de `e`.
 pub fn lote_en(e: &revision::Entorno<'_>, p: &Pedido) -> Informe {
-    let i = match Lote::nuevo(e, p).and_then(|l| l.paso()) {
-        Ok(i) | Err(i) => i,
+    let i = match Lote::nuevo(e, p) {
+        Ok(l) => {
+            let i = match l.paso() {
+                Ok(i) | Err(i) => i,
+            };
+            l.con_progreso(i)
+        }
+        Err(i) => i,
     };
     como_orden(i, NOMBRE, "nombre", &p.nombre)
 }
@@ -177,9 +190,12 @@ struct Lote<'a> {
     principal: std::path::PathBuf,
     /// `lote/<nombre>`.
     rama: String,
-    tareas: Vec<Tarea>,
+    /// Las tareas pedidas con su cuerpo (la estimacion del progreso).
+    tareas: Vec<(Tarea, Cuerpo)>,
     plan: planificar::Plan,
     diario: Option<Diario>,
+    /// El estado leido al empezar (el historico del progreso).
+    vista: estado::Vista<'a>,
 }
 
 impl<'a> Lote<'a> {
@@ -193,11 +209,11 @@ impl<'a> Lote<'a> {
         let tareas = p
             .ids
             .iter()
-            .map(|id| estado::tarea_de(&vista, id).map(|(t, _)| t))
+            .map(|id| estado::tarea_de(&vista, id))
             .collect::<Result<Vec<_>, Fallo>>()
             .map_err(|f| f.informe(NOMBRE))?;
         let mut externas: BTreeMap<String, Option<String>> = BTreeMap::new();
-        for d in tareas.iter().flat_map(|t| &t.dependencias) {
+        for d in tareas.iter().flat_map(|(t, _)| &t.dependencias) {
             if p.ids.contains(d) || externas.contains_key(d) {
                 continue;
             }
@@ -216,7 +232,7 @@ impl<'a> Lote<'a> {
             externas.insert(d.clone(), e);
         }
         let rama = format!("{PREFIJO_LOTE}{}", p.nombre);
-        let refs: Vec<&Tarea> = tareas.iter().collect();
+        let refs: Vec<&Tarea> = tareas.iter().map(|(t, _)| t).collect();
         let plan = planificar::planificar(&rama, &refs, &externas, &config);
         let diario = diario::leer(&vista, &p.nombre).map_err(|f| f.informe(NOMBRE))?;
         Ok(Self {
@@ -227,6 +243,7 @@ impl<'a> Lote<'a> {
             tareas,
             plan,
             diario,
+            vista,
         })
     }
 
@@ -290,8 +307,8 @@ impl<'a> Lote<'a> {
         let reservadas: Vec<String> = self
             .tareas
             .iter()
-            .filter(|t| t.base.as_deref() == Some(self.rama.as_str()))
-            .map(|t| t.id.clone())
+            .filter(|(t, _)| t.base.as_deref() == Some(self.rama.as_str()))
+            .map(|(t, _)| t.id.clone())
             .collect();
         let h = Hechos {
             rama_creada,
@@ -312,6 +329,70 @@ impl<'a> Lote<'a> {
                 .con("motivo", "merge-pr")
                 .con("pr", pr.to_string())),
         }
+    }
+
+    /// El progreso del lote tras la linea `i` de este paso (F4-9): se
+    /// escribe si el paso cambio los recuentos (`crear-rama-lote`,
+    /// `reservar` o `integrar` correctos) y se borra en `final`, `fin` y
+    /// cualquier `parar`; si no se puede, `progreso=no-escrito`.
+    fn con_progreso(&self, i: Informe) -> Informe {
+        let b = self.e.base;
+        let etapa = i.valor("etapa").unwrap_or_default().to_owned();
+        let ok = i.resultado == Resultado::Ok;
+        let hecho = match etapa.as_str() {
+            "crear-rama-lote" | "reservar" | "integrar" if ok => {
+                let recien = (etapa == "integrar").then(|| i.valor("tarea")).flatten();
+                self.escribir_progreso(recien)
+            }
+            "parar" | "final" | "fin" => {
+                crate::progreso::quitar_lote(b.git, b.dir, &self.p.nombre).is_ok()
+            }
+            _ => true,
+        };
+        if hecho {
+            i
+        } else {
+            i.con(crate::progreso::CLAVE, crate::progreso::NO_ESCRITO)
+        }
+    }
+
+    /// Calcula y escribe el progreso del lote con las integradas del diario
+    /// y `recien` (la que se acaba de integrar). `false` si no se pudo.
+    fn escribir_progreso(&self, recien: Option<&str>) -> bool {
+        let b = self.e.base;
+        let mut integradas: Vec<String> = self
+            .diario
+            .as_ref()
+            .map(|d| {
+                d.integradas()
+                    .iter()
+                    .map(|(id, _)| (*id).to_owned())
+                    .collect()
+            })
+            .unwrap_or_default();
+        if let Some(id) = recien.filter(|id| !integradas.iter().any(|x| x == id)) {
+            integradas.push(id.to_owned());
+        }
+        let Ok((h, _)) = crate::estimacion::historico_de(b.git, &self.principal, &self.vista)
+        else {
+            return false;
+        };
+        let hechos = Hechos {
+            rama_creada: true,
+            orden: &self.plan.orden,
+            integradas: &integradas,
+            reservadas: &[],
+            pr_final: None,
+        };
+        let p = crate::progreso::lote::calcular(
+            &self.p.nombre,
+            &hechos,
+            &self.plan.fuera,
+            &self.tareas,
+            &h,
+            b.ahora,
+        );
+        crate::progreso::escribir_lote_en(b.git, b.dir, &p).is_ok()
     }
 
     /// Escribe `op` por el punto unico de escritura; `ok` o `sin-cambios`.
@@ -417,8 +498,8 @@ impl<'a> Lote<'a> {
         let rama = self
             .tareas
             .iter()
-            .find(|t| t.id == id)
-            .and_then(|t| t.rama.clone())
+            .find(|(t, _)| t.id == id)
+            .and_then(|(t, _)| t.rama.clone())
             .unwrap_or_default();
         let remota = git::commit_de(b.git, &self.principal, NOMBRE, &git::en_origin(&rama))?;
         if remota.as_deref() != Some(sha) {

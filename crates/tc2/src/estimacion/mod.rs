@@ -31,8 +31,9 @@ use crate::i18n::catalogo::estimacion as txt;
 use crate::tarea::{CERRADOS, Cuerpo, Documento, Tarea};
 
 pub use estimar::{
-    ErrorFase, Estimacion, Fase, N_MIN, NIVELES, Objetivo, P80, PorFase, Rango, Restante,
-    SIN_DATOS, cuantil, error, estimar, mediana, parecidas, restante,
+    ErrorFase, Estimacion, Fase, N_MIN, NIVELES, Objetivo, P80, P80_CORTO, PorFase, Rango,
+    Restante, SIN_DATOS, VUELTAS, cuantil, error, estimar, mediana, parecidas, restante,
+    suma_remuestreada,
 };
 pub use forma::minutos;
 pub use historico::{Commits, Historico, Muestra, criterios, historico};
@@ -47,6 +48,19 @@ pub const NOMBRE: &str = "estimar";
 /// ([`Commits::leido`] y la clave `historia=sin-log`, R1-04).
 pub fn commits_de(g: &Git, dir: &Path) -> Commits {
     de_historia(git::historia(g, dir, NOMBRE))
+}
+
+/// El historico de las tareas de `estado` y los commits de `develop` del
+/// repo de `dir` (todos los `tarea.md` y un `git log`: O(N)). Si los
+/// `tarea.md` no se leen, no se lanza el `git log`.
+pub fn historico_de(
+    g: &Git,
+    dir: &Path,
+    estado: &dyn Estado,
+) -> Result<(Historico, Commits), Fallo> {
+    let leidas = estado::tareas(estado, &estado.rutas())?;
+    let commits = commits_de(g, dir);
+    Ok((historico(&leidas, &commits), commits))
 }
 
 /// Los commits de lo que dio [`git::historia`]: si fallo, [`Commits::sin_log`].
@@ -247,9 +261,7 @@ fn leer(e: &Entorno<'_>, id: &str) -> Result<(Tarea, Cuerpo, Historico, Commits)
     let vista = estado::leer(e.git, e.dir).map_err(|i| i.renombrado(NOMBRE))?;
     let rechazo = |f: Fallo| con_id_si_rechazada(f.informe(NOMBRE), id);
     let (t, c) = estado::tarea_de(&vista, id).map_err(rechazo)?;
-    let leidas = estado::tareas(&vista, &vista.rutas()).map_err(rechazo)?;
-    let commits = commits_de(e.git, e.dir);
-    let h = historico(&leidas, &commits);
+    let (h, commits) = historico_de(e.git, e.dir, &vista).map_err(rechazo)?;
     Ok((t, c, h, commits))
 }
 

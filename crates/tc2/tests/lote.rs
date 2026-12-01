@@ -358,8 +358,23 @@ fn lote_de_cinco_termina_con_un_pr() {
     );
     let b = bucle(&f, &g, &bare, &clon, false);
     let p = pedido(&["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005"]);
+    // T3 de TASK-088 (F4-9): tras reservar la 3.ª, la status line del clon
+    // dice cuantas faltan y la hora de fin (sin historico: sin estimacion).
+    for _ in 0..3 {
+        let l = b.correr(&p, 200, Some("reservar"));
+        assert_eq!(l.last().unwrap().valor("etapa"), Some("reservar"));
+        assert_eq!(l.last().unwrap().valor("progreso"), None);
+    }
+    let estado = tc2::progreso::linea_en(&clon, tc2::fecha::ahora());
+    assert!(
+        estado.contains("lote noche: tarea 3 de 5 · faltan 3 · fin"),
+        "{estado}"
+    );
     let lineas = b.correr(&p, 200, None);
     let fin = lineas.last().unwrap();
+    // Con el PR final abierto, el lote ya no sale en la status line.
+    let estado = tc2::progreso::linea_en(&clon, tc2::fecha::ahora());
+    assert!(!estado.contains("lote noche"), "{estado}");
     assert_eq!(
         (fin.resultado, fin.valor("etapa"), fin.valor("motivo")),
         (Resultado::Esperando, Some("final"), Some("merge-pr")),

@@ -7,7 +7,8 @@
 //! ultimo evento, el nivel, `n` y la tabla de lo que falta de 0 a
 //! [`TOPE_MIN`] minutos cada [`PASO_MIN`] (sacada de
 //! [`crate::estimacion::restante`]). Su tamano no depende del numero de
-//! tareas. Lleva `version` para poder anadir el lote (F4-9).
+//! tareas. Lleva `version`; el lote (F4-9) va en un fichero aparte
+//! ([`super::lote`]).
 //!
 //! Lo que se lee es texto no confiable (otro proceso o una persona puede
 //! tocarlo): se valida al leer y se sanea al pintar.
