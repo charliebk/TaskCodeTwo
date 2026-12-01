@@ -41,10 +41,10 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-170   F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
-TASK-172   F3-14 Parar una tarea guardando todos sus datos                                                  (sin asignar)
+TASK-172b  coste al parar (parte b de TASK-172)                                                             (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 130
+## Terminadas (04-terminadas) — 131
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -179,4 +179,5 @@ TASK-167   Regla 4D: Scripts, workflows y xtask                                 
 TASK-168   Regla 4D: Menores de codigo                                                                                                charlie.bk@gmail.com
 TASK-169   Regla 4D: Menores de documentacion, tests y fixtures                                                                       charlie.bk@gmail.com
 TASK-171   F9-0 Rectificar el H9: piloto unico en Topoplanet                                                                          charlie.bk@gmail.com
+TASK-172a  pausa con worktree, push, nota y reanudar (parte a de TASK-172)                                                            charlie.bk@gmail.com
 ```

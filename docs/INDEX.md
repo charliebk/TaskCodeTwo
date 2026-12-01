@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-172a — pausa con worktree, push, nota y reanudar (parte a de TASK-172) · etiquetas: (sin etiquetas) · rama feature/task-172-f3-14-parar-una-tarea-guardando-todos-su · terminada 2026-12-01 · tareas/04-terminadas/TASK-172a/
 - TASK-171 — F9-0 Rectificar el H9: piloto unico en Topoplanet · etiquetas: (sin etiquetas) · rama feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to · terminada 2026-12-01 · tareas/04-terminadas/TASK-171/
 - TASK-087e — Informe del lote (parte e de TASK-087) · etiquetas: (sin etiquetas) · rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in · terminada 2026-12-01 · tareas/04-terminadas/TASK-087e/
 - TASK-087d — Presupuesto (parte d de TASK-087) · etiquetas: (sin etiquetas) · rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in · terminada 2026-12-01 · tareas/04-terminadas/TASK-087d/

@@ -6,16 +6,16 @@ sprint: 3
 etiquetas: []
 complejidad: media
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2190611
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
@@ -31,3 +31,16 @@ Objetivo: operacion `RegistrarCoste` en la transaccion, con su fuente, y `pausa`
 ## Criterios de aceptacion
 - [ ] Parar registra el coste acumulado en `## Coste` y `reanudar` lo muestra (test)
 - [ ] Repetir la pausa o volver a ejecutar la pendiente no duplica el coste (test)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-01T18:29:16Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-01T18:55:11Z | approve | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-01T18:55:10Z | diseno | agente:a0f31fe73d8fa5ef4,a4cf20d5d034909d5,a9ca6be219600a43b | 82 | 194429 | 1961457 | 34643 | 63 | 2190611 | - | - |
