@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Informe puro del lote como cuerpo del PR final y con `tc2 lote --informe`.
 |---|---|---|---|---|
 | 2026-12-01T14:01:25Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T14:05:37Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T14:05:39Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
