@@ -6,10 +6,10 @@ sprint: 3
 etiquetas: []
 complejidad: media
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -31,3 +31,9 @@ Peticion de Carlos (2026-12-01): un comando de TaskCodeTwo para parar una tarea 
 - [ ] Parar guarda el coste acumulado, la fase y una nota de retomada en la tarea, y reanudar los muestra y continua en la misma fase (test)
 - [ ] Sin red, parar guarda todo en local y lo publica en la siguiente orden con red, sin perder nada (test)
 - [ ] Reutiliza la pausa de TASK-034 (Cuerpo::en_pausa, operacion Pausar) sin duplicarla, y la status line muestra la tarea como pausada
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-01T15:52:31Z | plan | automatico | persona | 0.20.0 |
