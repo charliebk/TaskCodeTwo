@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1193448
 tokens_implementacion: 28707164
-tokens_revision: 11824377
+tokens_revision: 27219299
 creado: 2026-12-01
 actualizado: 2026-12-01
 dependencias: []
@@ -58,6 +58,7 @@ Objetivo de la tarea entera:
 | 2026-12-01T16:35:15Z | implementacion | agente:aa3cf58f5a522adb0 | 202 | 314871 | 23226479 | 96585 | 30 | 23638137 | - | - |
 | 2026-12-01T16:35:18Z | implementacion | sesion:940ae0b2-00e1-413d-8ffb-ac7dac528bb6 | 16 | 16269 | 5048938 | 3804 | 1 | 5069027 | - | - |
 | 2026-12-01T17:17:16Z | revision | agente:ac1485c4b476e74cc | 136 | 216321 | 11567946 | 39974 | 15 | 11824377 | 1 | rust-wasm-reviewer |
+| 2026-12-01T17:52:25Z | revision | agente:ad0dc83d620acb3a1 | 184 | 270419 | 15068831 | 55488 | 21 | 15394922 | 2 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -65,3 +66,8 @@ Objetivo de la tarea entera:
 - 4D — 6cbb7f58: helper buscado (guardar_paso, entradas_status, push, rama_de_tarea, Pausar, git::reanudar, motivo_valido), usos buscados (guardar_todo solo en pausa_en; Pausar ampliada, sin segunda operacion), criterios citados (C1-C5), 3 tests mutados
 - rust-wasm-reviewer — da1fb49e
 - 4D ronda 1 — da1fb49e: usos buscados (es_secreto solo en guardar_todo; con_push en pausa y reanudar; retomada() en ciclo y operacion), 7 tests mutados
+- 4D ronda 2 — 32bf36c7: usos buscados (DIRECTORIOS_SECRETO solo en es_secreto), 1 test mutado (raiz nunca, rojo)
+
+## Rondas extra
+
+- Ronda 3: orquestador con la consigna de Carlos (opcion recomendada); IMP-4 de la ronda 2 corregido en 32bf36c7 sin verificar por un revisor
