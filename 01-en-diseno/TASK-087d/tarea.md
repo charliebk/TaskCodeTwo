@@ -6,10 +6,10 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -32,3 +32,9 @@ Presupuesto de tokens y de tiempo del lote, comprobado antes de reservar cada ta
 - [ ] `--presupuesto-tokens` y `--presupuesto-tiempo` quedan en `lanzado`; ampliarlos con `--reanudar` deja un evento `presupuesto`, y un diario viejo se sigue leyendo
 - [ ] Antes de reservar, si lo gastado mas una tarea tipica pasa el presupuesto, el lote para con `presupuesto-de-lote` sin apartar nada
 - [ ] Lo gastado sale de `metricas::fila` sobre las tareas del lote y del tiempo desde `lanzado`
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-01T12:23:52Z | plan | automatico | persona | 0.20.0 |

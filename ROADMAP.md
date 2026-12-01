@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-054, TASK-056, TASK-087d, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
+- **En marcha:** TASK-087d (en diseño)
+- **Listas para empezar:** TASK-054, TASK-056, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -132,7 +132,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-087a | Arrastres de TASK-086 y TASK-039 (parte a de TASK-087) | — | TASK-058a, TASK-086 | ✅ terminada |
 | — | TASK-087b | Apartar en cascada (parte b de TASK-087) | — | TASK-087a | ✅ terminada |
 | — | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | ✅ terminada |
-| 6 | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | lista para empezar |
+| 6 | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | ▶ en diseño |
 | 7 | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | espera a TASK-087d |
 | 23 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064, TASK-069 | espera a TASK-064, TASK-069 |
 
