@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -30,3 +30,9 @@ Carlos decidio el 2026-11-28 que el piloto de la 2.0 se hace solo en Topoplanet 
 - [ ] TASK-069 describe el piloto en Topoplanet con criterios comprobables y TASK-070 queda descartada con su motivo, sin fusionar nada
 - [ ] Ninguna tarea planificada depende de TASK-070 y taskctl roadmap no avisa de dependencias rotas
 - [ ] El texto del H9 en ROADMAP.md y las fases F9-7, F9-8 y F9-8b del plan nombran a Topoplanet como unico piloto
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-01T15:39:01Z | plan | automatico | persona | 0.20.0 |
