@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
 asignado_a: charlie.bk@gmail.com
@@ -47,6 +47,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-01T23:05:05Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T23:12:49Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T23:13:01Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
