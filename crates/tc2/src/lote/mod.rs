@@ -1,5 +1,6 @@
 //! `tc2 lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <n>
-//! [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <MIN>]`
+//! [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <MIN>]
+//! [--informe]`
 //! (F4-7; RF-27, RR-18; ADR F1-16): una secuencia de tareas sin preguntas,
 //! cada una integrada en `lote/<nombre>` (la siguiente ve el codigo de la
 //! anterior) y un unico PR del lote contra `develop` que mergea la persona.
@@ -25,10 +26,10 @@
 //!   revisado, tras comprobar que la rama en `origin` sigue en el); una
 //!   parada de la tarea ([`paso::efecto`], D6 de TASK-087) la aparta con sus
 //!   dependientes (`apartar`, una transaccion) y el lote sigue; cualquier
-//!   otra **para el lote** y anota `parada` (el informe es de otra parte de
-//!   TASK-087);
+//!   otra **para el lote** y anota `parada`;
 //! - `final`: con todas integradas o apartadas (y alguna integrada), el PR
-//!   de `lote/<nombre>` contra `develop` (`pr-final`); sin ninguna
+//!   de `lote/<nombre>` contra `develop` (`pr-final`), con el informe del
+//!   lote ([`informe::informe`], TASK-087e) como cuerpo; sin ninguna
 //!   integrada, para con `nada-que-integrar`; `fin`: ya abierto, lo mergea
 //!   la persona.
 //!
@@ -71,12 +72,19 @@
 //! borra (tambien el huerfano de un lote parado). Si no se puede, la linea
 //! lleva `progreso=no-escrito` y el paso sigue.
 //!
+//! Informe (TASK-087e): `--informe` imprime el informe del lote tras la
+//! linea `lote ok nombre= etapa=informe accion=detener`, sin dar paso: solo
+//! lee los hechos (ni plataforma, ni diario, ni progreso; por eso no pasa la
+//! guarda de la credencial de la persona, D-e2); sin diario, `rechazada
+//! motivo=sin-diario`.
+//!
 //! Linea: `lote <resultado> nombre= etapa= accion= [tarea=] [motivo=] [pr=]
 //! [orden=] [fuera=] [apartadas=] [parada=] [excede= gastado= tipica=
 //! presupuesto=] [reanudado=si] [reconciliadas=] [progreso=]` y, en
 //! `etapa=tarea`, las claves de `auto`.
 
 pub mod diario;
+pub mod informe;
 pub mod paso;
 pub mod planificar;
 mod primer_padre;
@@ -90,6 +98,7 @@ use crate::git;
 use crate::grafo::Nodo;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::lote as txt;
+use crate::metricas::Fila;
 use crate::plataforma::Rol;
 use crate::revision;
 use crate::tarea::{Cuerpo, Documento, PREFIJO_LOTE, Tarea};
@@ -99,6 +108,9 @@ use paso::{Efecto, Gasto, Hechos, Paso, TrasAuto};
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "lote";
+
+/// Flag del informe del lote (TASK-087e).
+pub const INFORME: &str = "--informe";
 
 /// Tareas de un lote como mucho.
 pub(crate) const MAX_TAREAS: usize = 100;
@@ -114,15 +126,18 @@ pub struct Pedido {
     pub reanudar: bool,
     /// `--presupuesto-tokens` y `--presupuesto-tiempo` (TASK-087d).
     pub presupuesto: Presupuesto,
+    /// `--informe`: imprimir el informe del lote sin dar paso (TASK-087e).
+    pub informe: bool,
 }
 
 /// Lee los argumentos (sin `--json`): `--nombre <n>`, `--reanudar`,
-/// `--presupuesto-tokens <N>` y `--presupuesto-tiempo <MIN>` (enteros
+/// `--informe`, `--presupuesto-tokens <N>` y `--presupuesto-tiempo <MIN>` (enteros
 /// mayores que 0) y un rango `TASK-a..TASK-b` (mismas cifras, sin sufijo) o
 /// una lista de IDs. El error es el `motivo=` del uso.
 pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
     let mut nombre = None;
     let mut reanudar = false;
+    let mut informe = false;
     let mut presupuesto = Presupuesto::default();
     let mut resto = Vec::new();
     let mut it = args.iter();
@@ -138,6 +153,8 @@ pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
             nombre = Some(it.next().ok_or("sin-nombre")?.clone());
         } else if a == "--reanudar" {
             reanudar = true;
+        } else if a == INFORME {
+            informe = true;
         } else if a == "--presupuesto-tokens" {
             presupuesto.tokens = cifra(&mut it)?;
         } else if a == "--presupuesto-tiempo" {
@@ -175,6 +192,7 @@ pub fn pedido_de(args: &[String]) -> Result<Pedido, &'static str> {
         ids,
         reanudar,
         presupuesto,
+        informe,
     })
 }
 
@@ -219,12 +237,44 @@ pub fn con_credencial_de_persona(leer: impl Fn(&str) -> Option<String>) -> bool 
 /// `lote ...` (sin `--json`, que quita `lib.rs`). El entorno es el de
 /// `review`, como `auto`.
 pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
+    orden_informe(args, e).0
+}
+
+/// `lote ...` con el texto del informe si es `--informe` y sale bien: un
+/// paso del lote ([`lote_en`]) o su informe ([`informe_en`]).
+pub fn orden_informe(args: &[String], e: &revision::Entorno<'_>) -> (Informe, Option<String>) {
     match pedido_de(args) {
-        Ok(p) => lote_en(e, &p),
-        Err(motivo) => Informe::nuevo(NOMBRE, Resultado::Uso)
-            .con("motivo", motivo)
-            .diagnostico(&txt::USO_LOTE),
+        Ok(p) if p.informe => informe_en(e, &p),
+        Ok(p) => (lote_en(e, &p), None),
+        Err(motivo) => (
+            Informe::nuevo(NOMBRE, Resultado::Uso)
+                .con("motivo", motivo)
+                .diagnostico(&txt::USO_LOTE),
+            None,
+        ),
     }
+}
+
+/// El informe del lote `p` en el repo de `e`, sin dar paso (TASK-087e):
+/// solo lee los hechos ([`Lote::nuevo`]); ni plataforma, ni diario, ni
+/// progreso. Sin diario, `rechazada motivo=sin-diario`.
+pub fn informe_en(e: &revision::Entorno<'_>, p: &Pedido) -> (Informe, Option<String>) {
+    let r = Lote::nuevo(e, p).and_then(|l| match &l.diario {
+        Some(d) => Ok(informe::informe(d, &l.plan.fuera, &l.filas_del_lote())),
+        None => Err(sin_diario(&p.nombre)),
+    });
+    let (i, texto) = match r {
+        Ok(t) => (linea(Resultado::Ok, "informe", Accion::Detener), Some(t)),
+        Err(i) => (i, None),
+    };
+    (como_orden(i, NOMBRE, "nombre", &p.nombre), texto)
+}
+
+/// El rechazo de un lote `nombre` sin diario.
+fn sin_diario(nombre: &str) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "sin-diario")
+        .diagnostico(Mensaje::nuevo(&txt::SIN_DIARIO).con("nombre", nombre))
 }
 
 /// Un paso del lote `p` en el repo de `e`.
@@ -341,11 +391,7 @@ fn gasto_del_lote(
     let tokens_de = |id: &String| -> Option<u64> {
         let (t, c) = tareas.iter().find(|(t, _)| t.id == *id)?;
         let doc = Documento::Formato2(t.clone(), c.clone());
-        crate::metricas::fila("", &doc, &[])
-            .tokens
-            .into_iter()
-            .flatten()
-            .reduce(u64::saturating_add)
+        crate::metricas::fila("", &doc, &[]).tokens_total()
     };
     let tokens = diario
         .tareas
@@ -564,18 +610,17 @@ impl<'a> Lote<'a> {
             Some(d) if pr_final.is_none() => d.ids_apartadas(),
             _ => Vec::new(),
         };
-        if !reconciliadas.is_empty() {
-            self.anotar(
-                reconciliadas
-                    .iter()
-                    .map(|(id, sha)| {
-                        let mut e = Evento::nuevo(diario::INTEGRADA, self.e.base.ahora).de(id);
-                        e.sha = Some(sha.clone());
-                        e.motivo = Some("reconciliada".to_owned());
-                        e
-                    })
-                    .collect(),
-            )?;
+        let anotadas: Vec<Evento> = reconciliadas
+            .iter()
+            .map(|(id, sha)| {
+                let mut e = Evento::nuevo(diario::INTEGRADA, self.e.base.ahora).de(id);
+                e.sha = Some(sha.clone());
+                e.motivo = Some(diario::RECONCILIADA.to_owned());
+                e
+            })
+            .collect();
+        if !anotadas.is_empty() {
+            self.anotar(anotadas.clone())?;
         }
         let h = Hechos {
             rama_creada,
@@ -611,7 +656,7 @@ impl<'a> Lote<'a> {
                 }
             },
             Paso::Tarea(id) => self.tarea(&id).map(|i| self.apartar_o_parar(&id, i)),
-            Paso::Final => self.final_(&integradas),
+            Paso::Final => self.final_(&integradas, &anotadas),
             Paso::NadaQueIntegrar => {
                 Ok(self.con_plan(self.parar("nada-que-integrar", Mensaje::nuevo(&txt::NADA))))
             }
@@ -758,7 +803,11 @@ impl<'a> Lote<'a> {
                 let eventos = apartadas
                     .iter()
                     .map(|a| {
-                        let m = if a == id { m } else { "depende-de-apartada" };
+                        let m = if a == id {
+                            m
+                        } else {
+                            diario::DEPENDE_DE_APARTADA
+                        };
                         evento(diario::APARTADA, a, m)
                     })
                     .collect();
@@ -910,22 +959,38 @@ impl<'a> Lote<'a> {
         )
     }
 
+    /// Las filas de metricas de las tareas del diario (rondas y tokens del
+    /// informe, TASK-087e), con los informes de `revision/` de cada una; sin
+    /// diario, ninguna.
+    fn filas_del_lote(&self) -> Vec<Fila> {
+        let Some(d) = &self.diario else {
+            return Vec::new();
+        };
+        let rutas = self.vista.rutas();
+        self.tareas
+            .iter()
+            .filter(|(t, _)| d.tareas.contains(&t.id))
+            .map(|(t, c)| {
+                let doc = Documento::Formato2(t.clone(), c.clone());
+                let informes = crate::metricas::fuente::informes_de(&rutas, &t.id);
+                crate::metricas::fila("", &doc, &informes)
+            })
+            .collect()
+    }
+
     /// El PR de `lote/<nombre>` contra `develop` con el agente; lo mergea la
-    /// persona (`merge-pr`, F1-6 decision 4). El cuerpo enumera solo las
-    /// `integradas` (Dc3 de TASK-087b: las apartadas no van en el PR).
-    fn final_(&self, integradas: &[String]) -> Result<Informe, Informe> {
+    /// persona (`merge-pr`, F1-6 decision 4). El cuerpo es el informe del
+    /// lote (D-e1 de TASK-087e, que revoca la Dc3 de TASK-087b: tambien las
+    /// apartadas y las que no entraron), sobre el diario leido mas las
+    /// reconciliadas que esta llamada acaba de anotar (`anotadas`).
+    fn final_(&self, integradas: &[String], anotadas: &[Evento]) -> Result<Informe, Informe> {
+        let Some(mut diario) = self.diario.clone() else {
+            return Err(sin_diario(&self.p.nombre));
+        };
+        diario.eventos.extend_from_slice(anotadas);
+        let cuerpo = informe::informe(&diario, &self.plan.fuera, &self.filas_del_lote());
         let p = (self.e.conectar)()?;
         let titulo = format!("Lote {}: {} tareas", self.p.nombre, integradas.len());
-        let cuerpo = format!(
-            "Lote `{}` ({}), abierto por `tc2 lote` (F4-7).\n\n{}\n",
-            self.p.nombre,
-            self.rama,
-            integradas
-                .iter()
-                .map(|id| format!("- {id}"))
-                .collect::<Vec<_>>()
-                .join("\n")
-        );
         let r = p.abrir_pr(&self.rama, "develop", &titulo, &cuerpo);
         let Some(pr) = r.valor("pr").and_then(|n| n.parse::<u64>().ok()) else {
             return Err(r);
@@ -962,6 +1027,7 @@ mod tests {
                 ids: args(&["TASK-008", "TASK-009", "TASK-010"]),
                 reanudar: false,
                 presupuesto: Presupuesto::default(),
+                informe: false,
             })
         );
         // C1 de TASK-087d: cada flag en su dimension, en cualquier sitio.
@@ -1006,6 +1072,13 @@ mod tests {
         assert_eq!(
             p.map(|p| (p.ids, p.reanudar)),
             Ok((args(&["TASK-001"]), true))
+        );
+        // C2 de TASK-087e: `--informe` en cualquier sitio, sin tomarlo por
+        // una tarea.
+        let p = pedido_de(&args(&["TASK-001", "--informe", "--nombre", "n1"]));
+        assert_eq!(
+            p.map(|p| (p.ids, p.informe, p.reanudar)),
+            Ok((args(&["TASK-001"]), true, false))
         );
         for (a, m) in [
             (args(&["TASK-001"]), "sin-nombre"),
