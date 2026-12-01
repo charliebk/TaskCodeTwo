@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-171 (en diseño)
+- **En marcha:** ninguna
 - **Listas para empezar:** TASK-172, TASK-054, TASK-056, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -195,7 +195,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
-0 de 14 terminadas.
+1 de 13 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -205,14 +205,13 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 18 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054, TASK-055, TASK-056, TASK-057, TASK-076, TASK-077, TASK-081, TASK-082 | espera a TASK-054, TASK-055, TASK-056, TASK-057 |
 | 19 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
 | 20 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
-| 21 | TASK-069 | F9-7 Piloto: OpenDockTrading actualizado y 10 tareas con la 2.0 | — | TASK-064 | espera a TASK-064 |
-| 23 | TASK-070 | F9-8 ToolsaWeb actualizado y 10 tareas con la 2.0 | — | TASK-069, TASK-040 | espera a TASK-069, TASK-040 |
-| 24 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062 | espera a TASK-062 |
-| 25 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066 |
-| 26 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-070 | espera a TASK-040, TASK-070 |
-| 27 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064 | espera a TASK-064 |
-| 28 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-070, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-070, TASK-071, TASK-092, TASK-093 |
-| 29 | TASK-171 | F9-0 Rectificar el H9: piloto unico en Topoplanet | simple | — | ▶ en diseño |
+| 21 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064 | espera a TASK-064 |
+| 23 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062 | espera a TASK-062 |
+| 24 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066 |
+| 25 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
+| 26 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064 | espera a TASK-064 |
+| 27 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 |
+| — | TASK-171 | F9-0 Rectificar el H9: piloto unico en Topoplanet | simple | — | ✅ terminada |
 
 ## H11 — Panel web: dashboard y planificación
 
@@ -220,14 +219,14 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
-| 30 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | media | — | lista para empezar |
-| 31 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | media | TASK-129 | espera a TASK-129 |
-| 32 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | media | TASK-130, TASK-058a | espera a TASK-130 |
-| 33 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | media | TASK-129 | espera a TASK-129 |
-| 34 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | media | TASK-131, TASK-132 | espera a TASK-131, TASK-132 |
-| 35 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | alta | TASK-130, TASK-132, TASK-122 | espera a TASK-130, TASK-132 |
-| 36 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | media | TASK-134 | espera a TASK-134 |
-| 37 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | media | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 |
+| 28 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | media | — | lista para empezar |
+| 29 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | media | TASK-129 | espera a TASK-129 |
+| 30 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | media | TASK-130, TASK-058a | espera a TASK-130 |
+| 31 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | media | TASK-129 | espera a TASK-129 |
+| 32 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | media | TASK-131, TASK-132 | espera a TASK-131, TASK-132 |
+| 33 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | alta | TASK-130, TASK-132, TASK-122 | espera a TASK-130, TASK-132 |
+| 34 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | media | TASK-134 | espera a TASK-134 |
+| 35 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | media | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 |
 
 ## H0 — H0
 

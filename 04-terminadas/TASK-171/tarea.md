@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Carlos decidio el 2026-11-28 que el piloto de la 2.0 se hace solo en Topoplanet 
 | 2026-12-01T15:44:41Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-01T15:44:43Z | start | automatico | persona | 0.20.0 |
 | 2026-12-01T15:46:04Z | review | automatico | persona | 0.20.0 |
+| 2026-12-01T15:48:26Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -64,3 +65,9 @@ Carlos decidio el 2026-11-28 que el piloto de la 2.0 se hace solo en Topoplanet 
 ## Verificacion de documentacion
 
 - 2026-12-01T15:48:16Z: la tarea solo cambia documentacion (16 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
+
+## Duracion
+
+- Estimada: 25 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 4 min
+- Cierre (finish): 10 s, de 2026-12-01T15:48:16Z a 2026-12-01T15:48:26Z
