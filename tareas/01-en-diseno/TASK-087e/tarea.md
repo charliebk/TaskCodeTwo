@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1007510
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
@@ -38,3 +38,10 @@ Informe puro del lote como cuerpo del PR final y con `tc2 lote --informe`.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-01T14:01:25Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-01T14:05:37Z | approve | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-01T14:05:37Z | diseno | agente:acd61574b78eac9c2 | 38 | 67611 | 926969 | 12892 | 26 | 1007510 | - | - |
