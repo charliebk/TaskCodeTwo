@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -46,6 +46,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-01T08:48:36Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-01T08:56:12Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
