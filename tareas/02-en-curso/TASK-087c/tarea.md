@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 514137
-tokens_implementacion: null
+tokens_implementacion: 11416856
 tokens_revision: null
 creado: 2026-12-01
 actualizado: 2026-12-01
@@ -46,3 +46,9 @@ Un lote parado solo sigue con `--reanudar`, sin repetir integradas ni apartadas,
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T11:02:22Z | diseno | agente:a551df0d52686b70f | 20 | 79427 | 419100 | 15590 | 16 | 514137 | - | - |
+| 2026-12-01T11:28:45Z | implementacion | agente:abef1f52d0015fc9e | 134 | 211916 | 11149460 | 55346 | 17 | 11416856 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — df49a35d
+- 4D — df49a35d: helper buscado (punta en origin extraida a Lote::punta_de, patron rev().find de pr_final, Lote::parar y que_progreso para borrar), usos buscados (punta_de en integrar y reconciliacion; Anotar solo en lote/mod.rs), criterios citados (C1-C3), 4 tests mutados
