@@ -41,6 +41,11 @@ Objetivo de la tarea entera:
 - [ ] `Terminar` deja el resto de `tarea.md`, incluido un `## Resultado` existente, byte a byte (test T6)
 - [ ] `cargo xtask verificar` (perfil rapida) en verde
 
+## Autorrevision
+
+- 4D — 3f295ddf: helper buscado (Lanzada, tarea_propia, por_estado, cambio_de_fase via Lanzada::escribir, origenes, modelo, checks_del_modelo); usos buscados (ModeloPuertas construido solo en revision::revision_ia; origenes extraido a origenes_de sin cambiar su contrato; catalogo de anotaciones ya cubierto por ciclo::desde_anotacion); criterios citados (C1 modelo_de_base, C2 y C3 Terminar); 6 tests mutados (admite en-curso, fase terminar, sin sin-cambios, checks de main, revisor forzado, base sin puerta abierta), los 6 en rojo
+- Divergencia con el plan: Terminar vive en ciclo/operacion.rs y no en terminar/operacion.rs. Reutiliza Lanzada (tarea propia, escritura con fila, anotacion), como Descartar y Pausar; una operacion gemela de Revisar en un modulo nuevo duplicaba ese andamiaje (Regla 4D). Por lo mismo no hay catalogo i18n terminar.rs: el rechazo por otra persona usa ciclo::DE_OTRA_PERSONA, ampliado con «terminarla». El modulo terminar/ y su catalogo llegan con la orden en TASK-054b.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
