@@ -6,7 +6,7 @@ sprint: 3
 etiquetas: []
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ Objetivo: operacion `RegistrarCoste` en la transaccion, con su fuente, y `pausa`
 |---|---|---|---|---|
 | 2026-12-01T18:29:16Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T18:55:11Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T18:55:12Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
