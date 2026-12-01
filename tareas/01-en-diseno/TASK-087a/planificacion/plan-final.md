@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 245 min
+Duracion estimada: 35 min (parte a del troceo; la tarea entera estimaba 245 min)
 
 Senales: 4 frentes independientes en `crates/tc2/src/lote/` (apartar, reanudar, presupuesto, informe) y 2 arrastres que tocan el trait de plataforma y `lib.rs`; TASK-086, en este mismo modulo, llevo varias rondas. No cabe en 60 min: troceo en 5 partes (ver «## Troceo»).
 
@@ -124,3 +124,7 @@ Duracion estimada: 50 min
 - [ ] `lote::informe::informe` es pura y trae cabecera con recuentos, terminadas (rondas, PR/sha, tokens), apartadas (motivo y dependientes), las que no entraron, paradas, reanudaciones y reconciliadas, y totales de tokens y tiempo
 - [ ] Es el cuerpo del PR final y `tc2 lote --informe` lo imprime sin dar paso
 - [ ] El mismo diario con las mismas filas da el mismo texto
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-01: TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, todas en la misma rama. Este plan es el de TASK-087a; las demas partes se planifican al empezarlas.
