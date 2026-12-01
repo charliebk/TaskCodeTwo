@@ -35,7 +35,7 @@ Métricas, presupuesto de tokens, ciclo de iteración, guía.
 taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTrading y ToolsaWeb.
 
 ### H11 — Panel web: dashboard y planificación
-`tc2 panel`: pestaña Dashboard (progreso, producción diaria, coste por tarea y persona) y pestaña Planificación (tareas por persona y predecesoras).
+`tc2 panel`: pestaña Dashboard con los mismos bloques y estadísticas que el panel de Topoplanet (`herramientas/panel`), más la persona de cada tarea, y pestaña Planificación (tareas por persona y predecesoras).
 <!-- manual:fin -->
 
 ## Estado del trabajo

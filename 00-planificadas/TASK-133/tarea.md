@@ -24,13 +24,14 @@ dependencias: [TASK-131, TASK-132]
 ---
 ## Objetivo
 
-Lleva a TaskCodeTwo el dashboard de referencia de ToolsaWeb y le anade la persona que hizo cada tarea.
+Lleva a TaskCodeTwo el panel de Topoplanet (herramientas/panel de C:\Users\nullcad2025\Documents\sources\Personal\Topoplanet) con los mismos bloques y estadisticas, y le anade la persona que hizo cada tarea.
 
 Tarea F11-5 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 
 ## Criterios de aceptacion
-- [ ] Tarjetas de progreso, tareas terminadas, coste total, coste medio por tarea y tokens
-- [ ] Graficas de tareas terminadas por dia y de coste diario y acumulado; avance y coste por hito
-- [ ] Tabla de coste por tarea con la persona que la hizo y tokens por fase, ordenable
+- [ ] Tarjetas como en Topoplanet: avance, terminadas de total, pendientes, coste total, coste medio por tarea terminada, tokens con desglose diseno/implementacion/revision, ritmo de 7 dias y dias restantes
+- [ ] Tareas por estado con lo que esta en marcha, lo siguiente listo y las bloqueadas
+- [ ] Por hito en el orden del roadmap: terminadas, progreso, coste, horas plan, horas estimadas, lo que falta y real frente a estimada
+- [ ] Tareas y coste por dia, coste por tarea con la persona que la hizo y tokens por fase (ordenable), horas estimadas y reales con su desviacion, y avisos de lectura
 - [ ] Filtro por persona y por hito que afecta a toda la pestana
-- [ ] Con ToolsaWeb reproduce las cifras del dashboard de referencia (test)
+- [ ] Sobre una copia de Topoplanet reproduce las cifras de su panel (test)
