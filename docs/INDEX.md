@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-087c — --reanudar y reconciliacion (parte c de TASK-087) · etiquetas: (sin etiquetas) · rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in · terminada 2026-12-01 · tareas/04-terminadas/TASK-087c/
 - TASK-087b — Apartar en cascada (parte b de TASK-087) · etiquetas: (sin etiquetas) · rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in · terminada 2026-12-01 · tareas/04-terminadas/TASK-087b/
 - TASK-087a — Arrastres de TASK-086 y TASK-039 (parte a de TASK-087) · etiquetas: (sin etiquetas) · rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in · terminada 2026-12-01 · tareas/04-terminadas/TASK-087a/
 - TASK-058a — nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058) · etiquetas: (sin etiquetas) · rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal · terminada 2026-12-01 · tareas/04-terminadas/TASK-058a/
