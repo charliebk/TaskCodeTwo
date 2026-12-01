@@ -5,17 +5,22 @@
 //!   anterior en `TASK-NNN.anterior.json`.
 //! - [`calculo`]: `calcular`, puro, sobre la estimacion de TASK-083.
 //! - [`linea`]: la linea de la status line y de `status --seguir`, pura.
+//! - [`lote`]: `progreso/lote-<nombre>.json`, el progreso de un lote (F4-9),
+//!   que escribe `tc2 lote`; la linea le anade su tramo.
 //! - [`orden_estado`]: `tc2 estado --stdin`, la status line de Claude Code.
 //!   No recibe [`crate::git::Git`]: sin red ni subprocesos por
 //!   construccion. Busca el repo subiendo desde `workspace.current_dir` del
 //!   JSON (o `cwd`, o la carpeta del proceso) hasta un `.git` (carpeta, o
 //!   fichero `gitdir:` con `commondir`), y lee uno o pocos ficheros. Dentro
 //!   de `.taskcodetwo/worktrees/<ID>` la tarea es esa; en el principal, la
-//!   de calculo mas reciente y `+N en curso`. Siempre una linea y codigo 0.
+//!   de calculo mas reciente y `+N en curso`. Con un lote en marcha, mas
+//!   ` · lote <nombre>: ...` (o solo eso, entre dos tareas). Siempre una
+//!   linea y codigo 0.
 
 pub mod calculo;
 pub mod fichero;
 pub mod linea;
+pub mod lote;
 
 use std::path::{Path, PathBuf};
 
@@ -151,29 +156,72 @@ fn gitdirs_de_tareas(comun: &Path) -> std::collections::HashMap<String, PathBuf>
         .collect()
 }
 
-/// La linea de progreso para la carpeta `dir` a las `ahora`.
+/// La linea de la tarea para el repo `repo` (la suya en un worktree de
+/// tarea; en el principal, la de calculo mas reciente y `+N en curso`).
+fn linea_de_tarea(repo: &Repo, carpeta: &Path, ahora: u64) -> Option<String> {
+    if let Some(id) = &repo.id {
+        return linea_de(&fichero::leer(carpeta, id), id, Some(&repo.gitdir), ahora)
+            .map(|(_, l)| l);
+    }
+    let ids = fichero::ids(carpeta);
+    let gitdirs = gitdirs_de_tareas(&repo.comun);
+    ids.iter()
+        .filter_map(|id| {
+            let gitdir = gitdirs.get(id).map(PathBuf::as_path);
+            linea_de(&fichero::leer(carpeta, id), id, gitdir, ahora)
+        })
+        .max_by_key(|(calculada, _)| *calculada)
+        .map(|(_, l)| linea::con_mas(&l, ids.len().saturating_sub(1)))
+}
+
+/// Lo que falta de la tarea `id` segun su fichero a las `ahora` (con el
+/// reloj, como su linea) y si es solo una cota (desbordada).
+fn restante_de(
+    repo: &Repo,
+    carpeta: &Path,
+    id: &str,
+    ahora: u64,
+) -> Option<(crate::estimacion::Rango, bool)> {
+    let p = match fichero::leer(carpeta, id) {
+        Lectura::Bueno(p) | Lectura::Anterior(p) => p,
+        Lectura::Ninguno | Lectura::Ilegible => return None,
+    };
+    let gitdir = if repo.id.as_deref() == Some(id) {
+        Some(repo.gitdir.clone())
+    } else {
+        gitdirs_de_tareas(&repo.comun).remove(id)
+    };
+    let (t, _) = linea::transcurrido(&p, ahora, gitdir.as_deref().and_then(actividad));
+    linea::punto(&p, t).map(|x| {
+        (
+            crate::estimacion::Rango {
+                mediana: x.mediana,
+                p80: x.p80,
+            },
+            x.desbordada,
+        )
+    })
+}
+
+/// La linea de progreso para la carpeta `dir` a las `ahora`: la de la tarea
+/// y, con un lote en marcha, su tramo detras (o solo el tramo).
 pub fn linea_en(dir: &Path, ahora: u64) -> String {
     let Some(repo) = buscar(dir) else {
         return linea::SIN_TAREA.to_owned();
     };
     let carpeta = fichero::carpeta(&repo.comun);
-    if let Some(id) = &repo.id {
-        return linea_de(&fichero::leer(&carpeta, id), id, Some(&repo.gitdir), ahora)
-            .map_or_else(|| linea::SIN_TAREA.to_owned(), |(_, l)| l);
-    }
-    // En el principal (o en `tareas/`): la de calculo mas reciente.
-    let ids = fichero::ids(&carpeta);
-    let gitdirs = gitdirs_de_tareas(&repo.comun);
-    let mejor = ids
-        .iter()
-        .filter_map(|id| {
-            let gitdir = gitdirs.get(id).map(PathBuf::as_path);
-            linea_de(&fichero::leer(&carpeta, id), id, gitdir, ahora)
-        })
-        .max_by_key(|(calculada, _)| *calculada);
-    match mejor {
-        Some((_, l)) => linea::con_mas(&l, ids.len().saturating_sub(1)),
-        None => linea::SIN_TAREA.to_owned(),
+    let tarea = linea_de_tarea(&repo, &carpeta, ahora);
+    let lote = lote::mas_reciente(&carpeta).map(|p| {
+        let restante = p
+            .actual
+            .as_deref()
+            .and_then(|id| restante_de(&repo, &carpeta, id, ahora));
+        lote::tramo(&p, restante, ahora)
+    });
+    match (tarea, lote) {
+        (Some(t), Some(l)) => format!("{t}{}{l}", linea::SEP),
+        (Some(x), None) | (None, Some(x)) => x,
+        (None, None) => linea::SIN_TAREA.to_owned(),
     }
 }
 
@@ -248,10 +296,7 @@ pub fn refrescar(g: &Git, dir: &Path, id: &str, ahora: u64) -> Result<Refresco, 
     if calculo::fase_de(&t.estado).is_none() {
         return quitar_en(&carpeta, id);
     }
-    let leidas =
-        crate::estado::tareas(&vista, &crate::estado::Estado::rutas(&vista)).map_err(texto)?;
-    let commits = crate::estimacion::commits_de(g, &principal);
-    let h = crate::estimacion::historico(&leidas, &commits);
+    let (h, commits) = crate::estimacion::historico_de(g, &principal, &vista).map_err(texto)?;
     match calcular(&t, &c, &h, &commits, ahora) {
         Some(p) => fichero::escribir(&carpeta, &p)
             .map(|a| match a {
@@ -285,6 +330,26 @@ pub const SIN_ANTERIOR: &str = "sin-anterior";
 pub fn escribir_en(g: &Git, dir: &Path, p: &Progreso) -> Result<fichero::Anterior, String> {
     let (_, carpeta) = carpeta_de(g, dir)?;
     fichero::escribir(&carpeta, p).map_err(|e| e.to_string())
+}
+
+/// Escribe el progreso del lote `p`, ya calculado, en el clon de `dir` (lo
+/// usa `tc2 lote` cuando cambian sus recuentos).
+pub fn escribir_lote_en(g: &Git, dir: &Path, p: &lote::ProgresoLote) -> Result<(), String> {
+    let (_, carpeta) = carpeta_de(g, dir)?;
+    lote::escribir(&carpeta, p).map_err(|e| e.to_string())
+}
+
+/// Si el clon de `dir` tiene un progreso valido del lote `nombre` (sin
+/// recorrer el historico: un fichero con tope). Si no se sabe, `false`.
+pub fn hay_lote(g: &Git, dir: &Path, nombre: &str) -> bool {
+    carpeta_de(g, dir).is_ok_and(|(_, carpeta)| lote::leer(&carpeta, nombre).is_some())
+}
+
+/// Borra el progreso del lote `nombre` en el clon de `dir` (al abrir el PR
+/// final o al parar el lote).
+pub fn quitar_lote(g: &Git, dir: &Path, nombre: &str) -> Result<(), String> {
+    let (_, carpeta) = carpeta_de(g, dir)?;
+    lote::borrar(&carpeta, nombre).map_err(|e| e.to_string())
 }
 
 /// Borra el progreso de `id` en el clon de `dir` (tras `descartar`,
@@ -669,6 +734,83 @@ mod tests {
         std::fs::create_dir_all(&wt3)?;
         std::fs::write(wt3.join(".git"), "gitdir: ../../../.git/worktrees/TASK-003")?;
         assert_eq!(linea_en(&wt3, 1_000), linea::SIN_TAREA);
+        Ok(())
+    }
+
+    /// T4 de TASK-088 (status line, sin `Git` en la firma): en el principal
+    /// con solo el fichero del lote sale su tramo solo; con el de la tarea en
+    /// curso, la linea de la tarea y ` · lote ...`, con lo que falta de la
+    /// tarea en vivo en la hora de fin.
+    #[test]
+    fn t4_status_line_con_el_tramo_del_lote() -> std::io::Result<()> {
+        let raiz = dir("progreso-busca-lote")?;
+        let principal = raiz.join("p");
+        let comun = principal.join(".git");
+        std::fs::create_dir_all(&comun)?;
+        let carpeta = fichero::carpeta(&comun);
+        let json = format!(
+            "{{\"cwd\":{}}}",
+            serde_json::Value::from(principal.display().to_string())
+        );
+        let l = lote::tests::ejemplo();
+        lote::escribir(&carpeta, &l)?;
+        assert_eq!(
+            orden_estado(&json, None, 1_000),
+            "lote noche: tarea 3 de 5 · faltan 3 · apartadas 1 · fin: sin estimacion"
+        );
+        // La tarea en curso del lote, con su fichero: ≈50 (p80 65) a las
+        // 1000 s de 1970 (00:16 UTC) -> fin ≥01:06, con las 2 sin datos.
+        fichero::escribir(&carpeta, &fichero::tests::ejemplo("TASK-001"))?;
+        assert_eq!(
+            orden_estado(&json, None, 1_000),
+            "TASK-001 · implementacion · fases que faltan: rondas, cierre · faltan ≈50 min (p80 65) · n=6 repo · lote noche: tarea 3 de 5 · faltan 3 · apartadas 1 · fin ≥01:06 UTC (2 sin estimacion)"
+        );
+        Ok(())
+    }
+
+    /// T5 de TASK-088: `seguir` emite una linea nueva cuando `tc2 lote`
+    /// reescribe su fichero (una integrada mas: `faltan` uno menos).
+    #[test]
+    fn t5_seguir_ve_el_lote_reescrito() -> std::io::Result<()> {
+        let raiz = dir("progreso-busca-lote-seguir")?;
+        let principal = raiz.join("p");
+        let comun = principal.join(".git");
+        std::fs::create_dir_all(&comun)?;
+        let carpeta = fichero::carpeta(&comun);
+        lote::escribir(&carpeta, &lote::tests::ejemplo())?;
+        let vueltas = std::cell::Cell::new(0);
+        let parar = || {
+            vueltas.set(vueltas.get() + 1);
+            if vueltas.get() == 1 {
+                let mut q = lote::tests::ejemplo();
+                q.actual = Some("TASK-002".to_owned());
+                q.posicion = 4;
+                q.faltan = 2;
+                q.sin_estimar = 1;
+                let _ = lote::escribir(&carpeta, &q);
+            }
+            vueltas.get() >= 3
+        };
+        let mut out = Vec::new();
+        seguir(
+            &principal,
+            &mut out,
+            &|| 1_000,
+            &parar,
+            std::time::Duration::ZERO,
+            None,
+        )?;
+        let texto = String::from_utf8_lossy(&out).into_owned();
+        let lineas: Vec<&str> = texto.lines().collect();
+        assert_eq!(lineas.len(), 2, "{texto}");
+        assert!(
+            lineas[0].starts_with("lote noche: tarea 3 de 5 · faltan 3 · "),
+            "{texto}"
+        );
+        assert!(
+            lineas[1].starts_with("lote noche: tarea 4 de 5 · faltan 2 · "),
+            "{texto}"
+        );
         Ok(())
     }
 }

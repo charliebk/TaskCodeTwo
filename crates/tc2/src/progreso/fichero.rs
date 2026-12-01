@@ -7,7 +7,8 @@
 //! ultimo evento, el nivel, `n` y la tabla de lo que falta de 0 a
 //! [`TOPE_MIN`] minutos cada [`PASO_MIN`] (sacada de
 //! [`crate::estimacion::restante`]). Su tamano no depende del numero de
-//! tareas. Lleva `version` para poder anadir el lote (F4-9).
+//! tareas. Lleva `version`; el lote (F4-9) va en un fichero aparte
+//! ([`super::lote`]).
 //!
 //! Lo que se lee es texto no confiable (otro proceso o una persona puede
 //! tocarlo): se valida al leer y se sanea al pintar.
@@ -99,9 +100,24 @@ impl Progreso {
 
     /// El JSON del fichero.
     pub fn json(&self) -> Vec<u8> {
-        let mut v = serde_json::to_vec(self).unwrap_or_default();
-        v.push(b'\n');
-        v
+        json_de(self)
+    }
+}
+
+/// El JSON de un fichero de progreso (el de una tarea o el de un lote):
+/// una linea con el salto final. Un valor que no se serializa da solo el
+/// salto, que la lectura rechaza.
+pub(crate) fn json_de<T: Serialize>(v: &T) -> Vec<u8> {
+    let mut b = serde_json::to_vec(v).unwrap_or_default();
+    b.push(b'\n');
+    b
+}
+
+/// Borra el fichero `r`. Que no exista no es un fallo.
+pub(crate) fn quitar_si_existe(r: &Path) -> std::io::Result<()> {
+    match std::fs::remove_file(r) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
     }
 }
 
@@ -211,13 +227,8 @@ pub fn escribir(carpeta: &Path, p: &Progreso) -> std::io::Result<Anterior> {
 
 /// Borra el progreso de `id` (y su anterior). Que no exista no es un fallo.
 pub fn borrar(carpeta: &Path, id: &str) -> std::io::Result<()> {
-    for r in [ruta(carpeta, id), ruta_anterior(carpeta, id)] {
-        match std::fs::remove_file(&r) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
-            _ => {}
-        }
-    }
-    Ok(())
+    quitar_si_existe(&ruta(carpeta, id))?;
+    quitar_si_existe(&ruta_anterior(carpeta, id))
 }
 
 /// IDs con fichero de progreso en `carpeta` (sin los anteriores), en orden.

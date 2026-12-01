@@ -124,6 +124,14 @@ impl Diario {
             .collect()
     }
 
+    /// Los IDs de las integradas segun el diario, en orden.
+    pub fn ids_integradas(&self) -> Vec<String> {
+        self.integradas()
+            .iter()
+            .map(|(id, _)| (*id).to_owned())
+            .collect()
+    }
+
     /// El PR final, si se abrio.
     pub fn pr_final(&self) -> Option<u64> {
         self.eventos
@@ -175,12 +183,7 @@ pub fn integradas_en(estado: &dyn Estado, base: Option<&str>) -> Result<Vec<Stri
         return Ok(Vec::new());
     };
     Ok(leer(estado, nombre)?
-        .map(|d| {
-            d.integradas()
-                .iter()
-                .map(|(id, _)| (*id).to_owned())
-                .collect()
-        })
+        .map(|d| d.ids_integradas())
         .unwrap_or_default())
 }
 
