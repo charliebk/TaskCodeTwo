@@ -6,16 +6,16 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 514137
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
@@ -32,3 +32,16 @@ Un lote parado solo sigue con `--reanudar`, sin repetir integradas ni apartadas,
 - [ ] Una `parada` sin `reanudado` detras no avanza sin `--reanudar` y borra el progreso huerfano
 - [ ] `--reanudar` anota `reanudado`, sigue sin repetir integradas ni apartadas y reescribe el progreso
 - [ ] Un merge con el trailer de una tarea del lote y segundo padre igual a la punta de su rama en `origin`, ausente del diario, se anota `integrada` con `motivo: reconciliada`; cualquier otro sigue siendo `lote-con-commits-ajenos`
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-01T10:58:24Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-01T11:02:23Z | approve | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-01T11:02:22Z | diseno | agente:a551df0d52686b70f | 20 | 79427 | 419100 | 15590 | 16 | 514137 | - | - |

@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-087b (feature) — Apartar en cascada (parte b de TASK-087) (2026-12-01)
 - TASK-087a (feature) — Arrastres de TASK-086 y TASK-039 (parte a de TASK-087) (2026-12-01)
 - TASK-058a (feature) — nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058) (2026-12-01)
 - TASK-088 (feature) — F4-9 Progreso del lote en el terminal (2026-12-01)

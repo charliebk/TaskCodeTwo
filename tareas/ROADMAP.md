@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTradin
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-087b (en diseño)
+- **En marcha:** TASK-087c (en diseño)
 - **Listas para empezar:** TASK-054, TASK-056, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -118,7 +118,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H4 — Diseño, aprobación y relevo
 
-8 de 13 terminadas.
+9 de 13 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -130,11 +130,11 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-086 | F4-7 taskctl lote: secuencia de tareas sin preguntas | — | TASK-039, TASK-074, TASK-085 | ✅ terminada |
 | — | TASK-088 | F4-9 Progreso del lote en el terminal | — | TASK-084, TASK-086 | ✅ terminada |
 | — | TASK-087a | Arrastres de TASK-086 y TASK-039 (parte a de TASK-087) | — | TASK-058a, TASK-086 | ✅ terminada |
-| 6 | TASK-087b | Apartar en cascada (parte b de TASK-087) | — | TASK-087a | ▶ en diseño |
-| 7 | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | espera a TASK-087b |
-| 8 | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | espera a TASK-087c |
-| 9 | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | espera a TASK-087d |
-| 25 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064, TASK-069 | espera a TASK-064, TASK-069 |
+| — | TASK-087b | Apartar en cascada (parte b de TASK-087) | — | TASK-087a | ✅ terminada |
+| 6 | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | ▶ en diseño |
+| 7 | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | espera a TASK-087c |
+| 8 | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | espera a TASK-087d |
+| 24 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064, TASK-069 | espera a TASK-064, TASK-069 |
 
 ## H5 — Verificación sin redundancia
 
@@ -183,14 +183,14 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
 | — | TASK-058a | nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058) | — | TASK-042, TASK-051 | ✅ terminada |
-| 10 | TASK-058b | hallazgos por severidad y «a la primera» (parte b de TASK-058) | — | TASK-058a | lista para empezar |
-| 11 | TASK-058c | minutos de CI repetidos por la API (parte c de TASK-058) | — | TASK-058b | espera a TASK-058b |
-| 12 | TASK-059 | F8-2 Presupuesto de tokens por carril con desglose | — | TASK-058a | lista para empezar |
-| 13 | TASK-060 | F8-3 Ciclo de iteracion | — | TASK-058a, TASK-058b, TASK-058c | espera a TASK-058b, TASK-058c |
-| 14 | TASK-061 | F8-4 Espejo opcional en issues de GitHub o GitLab | — | TASK-032 | lista para empezar |
-| 15 | TASK-062 | F8-5 Guia de una pagina y referencia generada desde el codigo | — | TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054, TASK-055, TASK-056, TASK-057, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084 | espera a TASK-054, TASK-055, TASK-056, TASK-057 |
-| 16 | TASK-089 | F8-6 Medicion del acierto de skills, agentes y modelo | — | TASK-058a, TASK-085 | lista para empezar |
-| 17 | TASK-090 | F8-7 Metricas finales de cada tarea y de cada lote | — | TASK-058a, TASK-058b, TASK-083 | espera a TASK-058b |
+| 9 | TASK-058b | hallazgos por severidad y «a la primera» (parte b de TASK-058) | — | TASK-058a | lista para empezar |
+| 10 | TASK-058c | minutos de CI repetidos por la API (parte c de TASK-058) | — | TASK-058b | espera a TASK-058b |
+| 11 | TASK-059 | F8-2 Presupuesto de tokens por carril con desglose | — | TASK-058a | lista para empezar |
+| 12 | TASK-060 | F8-3 Ciclo de iteracion | — | TASK-058a, TASK-058b, TASK-058c | espera a TASK-058b, TASK-058c |
+| 13 | TASK-061 | F8-4 Espejo opcional en issues de GitHub o GitLab | — | TASK-032 | lista para empezar |
+| 14 | TASK-062 | F8-5 Guia de una pagina y referencia generada desde el codigo | — | TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054, TASK-055, TASK-056, TASK-057, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084 | espera a TASK-054, TASK-055, TASK-056, TASK-057 |
+| 15 | TASK-089 | F8-6 Medicion del acierto de skills, agentes y modelo | — | TASK-058a, TASK-085 | lista para empezar |
+| 16 | TASK-090 | F8-7 Metricas finales de cada tarea y de cada lote | — | TASK-058a, TASK-058b, TASK-083 | espera a TASK-058b |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -198,19 +198,19 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
-| 18 | TASK-063 | F9-1 taskctl actualizar --simular | — | TASK-013, TASK-020 | lista para empezar |
-| 19 | TASK-064 | F9-2 taskctl actualizar | — | TASK-018, TASK-063 | espera a TASK-063 |
-| 20 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064 | espera a TASK-064 |
-| 21 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054, TASK-055, TASK-056, TASK-057, TASK-076, TASK-077, TASK-081, TASK-082 | espera a TASK-054, TASK-055, TASK-056, TASK-057 |
-| 22 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
-| 23 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
-| 24 | TASK-069 | F9-7 Piloto: OpenDockTrading actualizado y 10 tareas con la 2.0 | — | TASK-064 | espera a TASK-064 |
-| 26 | TASK-070 | F9-8 ToolsaWeb actualizado y 10 tareas con la 2.0 | — | TASK-069, TASK-040 | espera a TASK-069, TASK-040 |
-| 27 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062 | espera a TASK-062 |
-| 28 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066, TASK-087b, TASK-087c, TASK-087d, TASK-087e |
-| 29 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-070 | espera a TASK-040, TASK-070 |
-| 30 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064 | espera a TASK-064 |
-| 31 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-070, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-070, TASK-071, TASK-092, TASK-093 |
+| 17 | TASK-063 | F9-1 taskctl actualizar --simular | — | TASK-013, TASK-020 | lista para empezar |
+| 18 | TASK-064 | F9-2 taskctl actualizar | — | TASK-018, TASK-063 | espera a TASK-063 |
+| 19 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064 | espera a TASK-064 |
+| 20 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054, TASK-055, TASK-056, TASK-057, TASK-076, TASK-077, TASK-081, TASK-082 | espera a TASK-054, TASK-055, TASK-056, TASK-057 |
+| 21 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
+| 22 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
+| 23 | TASK-069 | F9-7 Piloto: OpenDockTrading actualizado y 10 tareas con la 2.0 | — | TASK-064 | espera a TASK-064 |
+| 25 | TASK-070 | F9-8 ToolsaWeb actualizado y 10 tareas con la 2.0 | — | TASK-069, TASK-040 | espera a TASK-069, TASK-040 |
+| 26 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062 | espera a TASK-062 |
+| 27 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066, TASK-087c, TASK-087d, TASK-087e |
+| 28 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-070 | espera a TASK-040, TASK-070 |
+| 29 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064 | espera a TASK-064 |
+| 30 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-070, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-070, TASK-071, TASK-092, TASK-093 |
 
 ## H11 — Panel web: dashboard y planificación
 
@@ -218,14 +218,14 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
-| 32 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | media | — | lista para empezar |
-| 33 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | media | TASK-129 | espera a TASK-129 |
-| 34 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | media | TASK-130, TASK-058a | espera a TASK-130 |
-| 35 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | media | TASK-129 | espera a TASK-129 |
-| 36 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | media | TASK-131, TASK-132 | espera a TASK-131, TASK-132 |
-| 37 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | alta | TASK-130, TASK-132, TASK-122 | espera a TASK-130, TASK-132 |
-| 38 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | media | TASK-134 | espera a TASK-134 |
-| 39 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb | media | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 |
+| 31 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | media | — | lista para empezar |
+| 32 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | media | TASK-129 | espera a TASK-129 |
+| 33 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | media | TASK-130, TASK-058a | espera a TASK-130 |
+| 34 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | media | TASK-129 | espera a TASK-129 |
+| 35 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | media | TASK-131, TASK-132 | espera a TASK-131, TASK-132 |
+| 36 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | alta | TASK-130, TASK-132, TASK-122 | espera a TASK-130, TASK-132 |
+| 37 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | media | TASK-134 | espera a TASK-134 |
+| 38 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb | media | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 |
 
 ## H0 — H0
 
