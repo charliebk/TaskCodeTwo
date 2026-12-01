@@ -698,3 +698,7 @@ Este ADR se planificó con un solo rol (arquitectura). Lo que no cubrió:
   Homebrew y del índice de winget el 2026-11-14; pueden cambiar.
 - **`taskctl doctor`** de este repo no se ejecutó en la implementación (la
   tarea pidió no lanzar `taskctl` aquí); queda para el cierre.
+
+## Adenda TASK-171 (2026-12-01)
+
+Revisa la decisión 9 (D3a, orden de pilotos): por decisión de Carlos del 2026-11-28 el piloto único de la 2.0 es Topoplanet (F9-7), que sustituye a OpenDockTrading y a ToolsaWeb; F9-8 (ToolsaWeb) queda descartada sin fusionar nada en F9-7. Se mantiene que el relevo de TaskCodeTwo (F4-5) depende de F9-7. Lo demás del ADR no cambia.
