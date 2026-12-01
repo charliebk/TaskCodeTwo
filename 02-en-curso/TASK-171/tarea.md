@@ -44,3 +44,8 @@ Carlos decidio el 2026-11-28 que el piloto de la 2.0 se hace solo en Topoplanet 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T15:44:41Z | diseno | agente:a39d478caba65ff67 | 52 | 58663 | 973634 | 15216 | 42 | 1047565 | - | - |
+
+## Autorrevision
+
+- code-quality-reviewer — 24a8752b
+- 4D — 24a8752b: precedente buscado (descarte de TASK-113, formato tachado de la Fase 10), usos buscados (TASK-070 en todas las planificadas, OpenDockTrading/ToolsaWeb como piloto en Fase 9, ROADMAP y AMPLIACION), criterios citados (C1-C3), 0 tests mutados (sin codigo)
