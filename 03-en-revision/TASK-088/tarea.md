@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1176840
 tokens_implementacion: 11807940
-tokens_revision: 13835673
+tokens_revision: 18328607
 creado: 2026-11-14
 actualizado: 2026-12-01
 dependencias: [TASK-084, TASK-086]
@@ -53,6 +53,8 @@ Contexto (Carlos, 2026-11-14, RR-19, imprescindible): mientras se trabaja lo imp
 | 2026-12-01T00:05:36Z | implementacion | sesion:940ae0b2-00e1-413d-8ffb-ac7dac528bb6 | 28 | 28684 | 1940174 | 4680 | 0 | 1973566 | - | - |
 | 2026-12-01T00:30:19Z | revision | agente:ac44134ce8776d3ed | 70 | 250209 | 4421845 | 16420 | 10 | 4688544 | 1 | rust-wasm-reviewer |
 | 2026-12-01T00:30:19Z | revision | agente:a5a78dd284eeaffcd | 116 | 161027 | 8950033 | 35953 | 15 | 9147129 | 1 | code-quality-reviewer |
+| 2026-12-01T00:48:33Z | revision | agente:a08321b3ba67b0309 | 30 | 153780 | 1716093 | 30765 | 12 | 1900668 | 2 | rust-wasm-reviewer |
+| 2026-12-01T00:48:33Z | revision | agente:ab59bbd2d14ce2e0a | 42 | 153873 | 2408739 | 29612 | 4 | 2592266 | 2 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -62,3 +64,4 @@ Contexto (Carlos, 2026-11-14, RR-19, imprescindible): mientras se trabaja lo imp
 - rust-wasm-reviewer — 0bc9aa51
 - code-quality-reviewer — 0bc9aa51
 - 4D ronda 2 — 0bc9aa51: helper buscado (json_de, quitar_si_existe en progreso/fichero.rs), usos buscados (Progreso::json, fichero::borrar, ProgresoLote::json, lote::borrar, Diario::ids_integradas), criterios citados (C1, C2), 1 test mutado (T2 semilla con reloj, rojo)
+- 4D ronda 3 — f9a5a890: usos buscados (que_progreso solo en con_progreso y su test), 1 test mutado (E2E lote_de_cinco con Borrar sin quitar_lote, rojo)
