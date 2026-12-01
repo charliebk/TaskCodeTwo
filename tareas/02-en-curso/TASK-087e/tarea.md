@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1007510
-tokens_implementacion: null
+tokens_implementacion: 12771408
 tokens_revision: null
 creado: 2026-12-01
 actualizado: 2026-12-01
@@ -46,3 +46,9 @@ Informe puro del lote como cuerpo del PR final y con `tc2 lote --informe`.
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T14:05:37Z | diseno | agente:acd61574b78eac9c2 | 38 | 67611 | 926969 | 12892 | 26 | 1007510 | - | - |
+| 2026-12-01T14:37:15Z | implementacion | agente:a6541a30d82de0071 | 130 | 489403 | 12211066 | 70809 | 19 | 12771408 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 38f1be67
+- 4D — 38f1be67: helper buscado (lista de revision/ extraida a informes_de, suma de fases a Fila::tokens_total, constantes DEPENDE_DE_APARTADA y RECONCILIADA), usos buscados (informes_de en fuente::filas y filas_del_lote; tokens_total en gasto_del_lote e informe), criterios citados (C1-C3), 11 tests mutados
