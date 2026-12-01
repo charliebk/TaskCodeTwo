@@ -16,6 +16,11 @@
 //!   `reanudar` sin tocar estado, asignado ni rama
 //!   ([`crate::tarea::Cuerpo::en_pausa`]). Repetirla, o reanudar una que no
 //!   esta en pausa, `sin-cambios`. Sin red queda pendiente (D4).
+//!   Desde TASK-172a la pausa lleva su [`Retomada`] (commit de trabajo y
+//!   nota) en `## Retomada` y en la anotacion:
+//!   `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>]` (sin
+//!   retomada, la forma de antes). Repetida con algo nuevo, reescribe solo
+//!   `## Retomada`, sin otra fila.
 
 use crate::estado::{
     AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
@@ -25,7 +30,7 @@ use crate::fecha::instante;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
 use crate::plan::operacion::modo_de_fila;
-use crate::tarea::{ABIERTOS, Asignado, Cuerpo, DESCARTADA, PAUSA, REANUDAR, Tarea};
+use crate::tarea::{ABIERTOS, Asignado, Cuerpo, DESCARTADA, PAUSA, REANUDAR, Retomada, Tarea};
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
 pub const DESCARTAR: &str = "descartar";
@@ -39,6 +44,12 @@ pub const MOTIVO_MAX: usize = 500;
 /// caracteres como mucho.
 pub fn motivo_valido(motivo: &str) -> bool {
     crate::tarea::titulo_valido(motivo) && motivo.chars().count() <= MOTIVO_MAX
+}
+
+/// Si `nota` vale como nota de retomada de `tc2 pausa` (TASK-172a): la regla
+/// de [`motivo_valido`] y sin `|`, que separa los campos de la anotacion.
+pub fn nota_valida(nota: &str) -> bool {
+    motivo_valido(nota) && !nota.contains('|')
 }
 
 /// Lo comun de las operaciones de una tarea (tambien las de
@@ -98,6 +109,18 @@ impl Lanzada {
             fase,
             &modo,
             self.decidido_por,
+        )]
+    }
+
+    /// El `tarea.md` con `actualizado` de hoy y sin fila nueva.
+    fn reescribir(&self, mut t: Tarea, cuerpo: &Cuerpo) -> Vec<Cambio> {
+        instante(self.ahora)
+            .get(..10)
+            .unwrap_or_default()
+            .clone_into(&mut t.actualizado);
+        vec![Cambio::nuevo(
+            format!("{}/tarea.md", self.id),
+            t.escribir(cuerpo),
         )]
     }
 
@@ -165,6 +188,7 @@ impl Operacion for Descartar {
 pub struct Pausar {
     pub(super) base: Lanzada,
     reanudar: bool,
+    retomada: Retomada,
 }
 
 impl Pausar {
@@ -174,7 +198,16 @@ impl Pausar {
         Self {
             base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
             reanudar,
+            retomada: Retomada::default(),
         }
+    }
+
+    /// La pausa con lo que deja para retomarla (TASK-172a): el commit de
+    /// trabajo y la nota, ya validada ([`nota_valida`]).
+    #[must_use]
+    pub fn con_retomada(mut self, r: Retomada) -> Self {
+        self.retomada = r;
+        self
     }
 
     fn fase(&self) -> &'static str {
@@ -190,8 +223,18 @@ impl Operacion for Pausar {
     fn anotacion(&self) -> String {
         // Con el instante: si queda pendiente sin red, la fila lleva la hora
         // de la pausa y no la de su publicacion (F1-17 mide las pausas).
-        self.base
-            .anotacion(self.fase(), &self.base.ahora.to_string())
+        let instante = self.base.ahora.to_string();
+        let r = &self.retomada;
+        let resto = if r.vacia() {
+            instante
+        } else {
+            format!(
+                "{instante}|{}|{}",
+                r.commit.as_deref().unwrap_or_default(),
+                r.nota.as_deref().unwrap_or_default()
+            )
+        };
+        self.base.anotacion(self.fase(), &resto)
     }
 
     fn exige_red(&self) -> bool {
@@ -200,21 +243,45 @@ impl Operacion for Pausar {
     }
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
-        let (t, cuerpo) = self.base.tarea(estado, self.fase())?;
+        let (t, mut cuerpo) = self.base.tarea(estado, self.fase())?;
         if !ABIERTOS.contains(&t.estado.as_str()) {
             return Err(self.base.estado_no_valido(&t.estado, self.fase()));
         }
-        if cuerpo.en_pausa() != self.reanudar {
-            // Ya en pausa (o ya sin ella): nada que escribir.
+        if self.reanudar {
+            if !cuerpo.en_pausa() {
+                // Ya sin pausa: nada que escribir.
+                return Ok(Vec::new());
+            }
+            return Ok(self.base.escribir(t, cuerpo, REANUDAR));
+        }
+        if !cuerpo.en_pausa() {
+            // La retomada de una pausa anterior no vale para esta.
+            cuerpo.poner_retomada(&self.retomada);
+            return Ok(self.base.escribir(t, cuerpo, PAUSA));
+        }
+        // Ya en pausa: sin fila nueva; solo lo nuevo de la retomada (otro
+        // commit de trabajo u otra nota). Una ilegible se reescribe entera.
+        let antes = cuerpo.retomada().ok().flatten().unwrap_or_default();
+        let nueva = Retomada {
+            commit: self
+                .retomada
+                .commit
+                .clone()
+                .or_else(|| antes.commit.clone()),
+            nota: self.retomada.nota.clone().or_else(|| antes.nota.clone()),
+        };
+        if nueva == antes {
             return Ok(Vec::new());
         }
-        Ok(self.base.escribir(t, cuerpo, self.fase()))
+        cuerpo.poner_retomada(&nueva);
+        Ok(self.base.reescribir(t, &cuerpo))
     }
 }
 
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): `descartar|TASK-NNN|<id>|<login>|<motivo>`,
-/// `pausa|TASK-NNN|<id>|<login>|<instante>` o `reanudar|...`. Se re-ejecuta
+/// `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>]` o
+/// `reanudar|TASK-NNN|<id>|<login>|<instante>`. Se re-ejecuta
 /// sin persona delante: `decidido_por: agente`, como en
 /// [`crate::toma::desde_anotacion`].
 pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
@@ -231,13 +298,33 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
             motivo: resto.to_owned(),
         })),
         PAUSA | REANUDAR => {
-            let ahora: u64 = resto.parse().ok()?;
+            let mut campos = resto.split('|');
+            let ahora: u64 = campos.next()?.parse().ok()?;
+            let retomada = match (nombre, campos.next(), campos.next(), campos.next()) {
+                (_, None, _, _) => Retomada::default(),
+                (PAUSA, Some(commit), Some(nota), None) => Retomada {
+                    commit: campo(commit, crate::git::es_sha)?,
+                    nota: campo(nota, nota_valida)?,
+                },
+                _ => return None,
+            };
             Some(Box::new(Pausar {
                 base: Lanzada::nueva(id, asignado, "agente", ahora),
                 reanudar: nombre == REANUDAR,
+                retomada,
             }))
         }
         _ => None,
+    }
+}
+
+/// Un campo opcional de la anotacion de la pausa: vacio, `Some(None)`; que
+/// vale, `Some(Some(_))`; que no vale, `None` (anotacion ilegible).
+fn campo(texto: &str, vale: fn(&str) -> bool) -> Option<Option<String>> {
+    if texto.is_empty() {
+        Some(None)
+    } else {
+        vale(texto).then(|| Some(texto.to_owned()))
     }
 }
 
@@ -338,6 +425,89 @@ mod tests {
         assert_eq!(pausa.aplicar(&s), Ok(Vec::new()));
         assert_eq!(texto(&reanudar.aplicar(&s)), pausada + &fila("reanudar"));
         assert_eq!(reanudar.nombre(), "reanudar");
+    }
+
+    /// TASK-172a (C3, unitario): la pausa con retomada escribe `## Retomada`
+    /// y su fila; repetida con otro commit, solo reescribe la retomada
+    /// (conserva la nota, sin fila); repetida igual, nada; reanudar anade
+    /// su fila y deja la retomada; la pausa siguiente sin retomada la quita.
+    #[test]
+    fn pausa_con_retomada() {
+        let yo = ana().asignado();
+        let antes = md("TASK-001", "en-curso", Some(yo));
+        let s = estado(&[("TASK-001", antes)]);
+        let (c1, c2) = ("1".repeat(40), "2".repeat(40));
+        let r = |commit: &str, nota: Option<&str>| Retomada {
+            commit: Some(commit.to_owned()),
+            nota: nota.map(str::to_owned),
+        };
+        let pausa = Pausar::nueva("TASK-001", &ana(), false, AHORA)
+            .con_retomada(r(&c1, Some("seguir por C3")));
+        let pausada = texto(&pausa.aplicar(&s));
+        let c = Cuerpo::leer(&pausada);
+        assert!(c.en_pausa());
+        assert_eq!(c.retomada(), Ok(Some(r(&c1, Some("seguir por C3")))));
+        assert!(pausada.ends_with(&fila("pausa")), "{pausada}");
+        let s = estado(&[("TASK-001", pausada.clone())]);
+        let otra = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_retomada(r(&c2, None));
+        let repetida = texto(&otra.aplicar(&s));
+        assert_eq!(
+            repetida,
+            pausada.replace(&format!("- commit: {c1}"), &format!("- commit: {c2}"))
+        );
+        assert_eq!(pausa.aplicar(&s), Ok(Vec::new()));
+        let s = estado(&[("TASK-001", repetida.clone())]);
+        let vuelta = texto(&Pausar::nueva("TASK-001", &ana(), true, AHORA).aplicar(&s));
+        assert_eq!(vuelta, repetida.clone() + &fila("reanudar"));
+        let s = estado(&[("TASK-001", vuelta)]);
+        let sin = texto(&Pausar::nueva("TASK-001", &ana(), false, AHORA).aplicar(&s));
+        assert_eq!(Cuerpo::leer(&sin).retomada(), Ok(None));
+        assert!(nota_valida("seguir por C3") && !nota_valida("a | b") && !nota_valida("a\nb"));
+    }
+
+    /// TASK-172a (C3, unitario): la anotacion con retomada va y vuelta; la
+    /// de antes (solo el instante) se sigue leyendo; con un commit que no es
+    /// SHA, una nota con control o campos de mas, ilegible.
+    #[test]
+    fn anotacion_de_la_pausa_con_retomada() {
+        let sha = "a".repeat(40);
+        let con = |commit: Option<&str>, nota: Option<&str>| {
+            Pausar::nueva("TASK-001", &ana(), false, AHORA).con_retomada(Retomada {
+                commit: commit.map(str::to_owned),
+                nota: nota.map(str::to_owned),
+            })
+        };
+        for (op, esperada) in [
+            (
+                con(Some(&sha), Some("seguir")),
+                format!("pausa|TASK-001|7|ana|1794910830|{sha}|seguir"),
+            ),
+            (
+                con(Some(&sha), None),
+                format!("pausa|TASK-001|7|ana|1794910830|{sha}|"),
+            ),
+            (
+                con(None, Some("solo nota")),
+                "pausa|TASK-001|7|ana|1794910830||solo nota".to_owned(),
+            ),
+            (
+                con(None, None),
+                "pausa|TASK-001|7|ana|1794910830".to_owned(),
+            ),
+        ] {
+            assert_eq!(op.anotacion(), esperada);
+            let r = desde_anotacion(&esperada).map(|x| x.anotacion());
+            assert_eq!(r.as_deref(), Some(esperada.as_str()));
+        }
+        for mala in [
+            "pausa|TASK-001|7|ana|1|xyz|nota".to_owned(),
+            format!("pausa|TASK-001|7|ana|1|{sha}|a\u{7}b"),
+            format!("pausa|TASK-001|7|ana|1|{sha}|n|de-mas"),
+            format!("pausa|TASK-001|7|ana|1|{sha}"),
+            format!("reanudar|TASK-001|7|ana|1|{sha}|n"),
+        ] {
+            assert!(desde_anotacion(&mala).is_none(), "{mala}");
+        }
     }
 
     /// Criterio 2 de TASK-039: con el modo congelado por `tc2 plan`, la

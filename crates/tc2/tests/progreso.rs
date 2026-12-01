@@ -175,8 +175,8 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["reanudar", "TASK-008"]);
     assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
     assert!(ocho.is_file());
-    // descartar: sin tarea en curso en su worktree (ya quitado) y el
-    // principal sigue con la otra.
+    // descartar: su worktree se quita (la pausa publico la rama, TASK-172a)
+    // y el principal sigue con la otra.
     let (c, out, err) = comun::correr(
         &a,
         f.entorno_ssh(),
@@ -184,7 +184,8 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     );
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(!actual.exists() && !anterior.exists());
-    assert_eq!(linea(&wt), "tc2 · sin tarea en curso");
+    assert!(out.contains(" worktree=quitado"), "{out}");
+    assert!(!wt.exists());
     let l = linea(&a);
     assert!(
         l.starts_with("TASK-008 · ") && !l.contains("en curso ·"),

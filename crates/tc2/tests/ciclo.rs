@@ -572,12 +572,20 @@ fn c9_pausa_sin_cambiar_estado_fuera_de_next_y_start_la_rechaza() {
     assert_eq!(c, Some(0), "{out}");
     assert!(out.starts_with("pausa sin-cambios id=TASK-001"), "{out}");
     assert_eq!(f.punta(&bare), p);
-    // Una en curso: estado, asignado, rama y worktree, igual.
+    // Una en curso: estado, asignado, rama y worktree, igual; con worktree,
+    // la pausa deja ademas su `## Retomada` con la punta de la rama
+    // (TASK-172a).
     let antes = f.publicado(&bare, "TASK-002/tarea.md");
     let (c, out) = tc2(&f, &a, &["pausa", "TASK-002"]);
     assert_eq!(c, Some(0), "{out}");
     let despues = f.publicado(&bare, "TASK-002/tarea.md");
-    assert_eq!(despues, con_fila(&antes, &despues, "pausa", "agente"));
+    let punta = f.crudo(&worktree(&a, "TASK-002"), &["rev-parse", "HEAD"]);
+    let retomada = format!("## Retomada\n\n- commit: {}\n\n", punta.trim());
+    assert!(despues.contains(&retomada), "{despues}");
+    assert_eq!(
+        despues.replacen(&retomada, "", 1),
+        con_fila(&antes, &despues, "pausa", "agente")
+    );
     assert!(worktree(&a, "TASK-002").join("README.md").is_file());
     let roadmap = f.publicado(&bare, "ROADMAP.md");
     assert!(
@@ -606,11 +614,13 @@ fn c10_reanudar_la_devuelve_a_next() {
     let (c, out) = tc2(&f, &a, &["reanudar", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
     assert!(out.starts_with("reanudar ok id=TASK-001 commit="), "{out}");
+    // TASK-172a: levantada la pausa, dice la fase en la que sigue.
     assert_eq!(
         claves(&out),
-        ["id", "commit", "intentos", "tareas"],
+        ["id", "commit", "intentos", "tareas", "fase"],
         "{out}"
     );
+    assert_eq!(valor(&out, "fase"), Some("planificada"), "{out}");
     let despues = f.publicado(&bare, "TASK-001/tarea.md");
     assert_eq!(despues, con_fila(&antes, &despues, "reanudar", "agente"));
     let (_, out) = tc2(&f, &a, &["next"]);
@@ -663,4 +673,441 @@ fn c11_uso_y_json_en_una_linea() {
     let (c, out) = tc2(&f, &a, &["reanudar", "--json", "TASK-050"]);
     assert_eq!(c, Some(3), "{out}");
     assert!(out.contains("\"motivo\":\"no-existe\""), "{out}");
+}
+
+/// Rama de la TASK-001 «Uno» en los tests de TASK-172a.
+const RAMA_UNO: &str = "feature/task-001-uno";
+
+/// La punta (SHA completo) de `rama` en `dir`, o vacia si no existe.
+fn punta_de(f: &Fixture, dir: &Path, rama: &str) -> String {
+    f.refs(dir, &[&format!("refs/heads/{rama}")])
+        .split(' ')
+        .nth(1)
+        .unwrap_or_default()
+        .trim()
+        .to_owned()
+}
+
+/// TASK-172a C1, C3 y C5: con un fichero seguido cambiado, uno nuevo sin
+/// seguir y uno ignorado, `pausa --nota` deja un commit de trabajo con los
+/// dos primeros (no el ignorado), lo publica en origin, el worktree queda
+/// limpio y `## Retomada` lleva el SHA y la nota; la status line dice
+/// «pausada». Otra copia de la misma persona reanuda: recupera rama y
+/// worktree con el trabajo y la linea dice fase y nota.
+#[test]
+fn c12_pausa_guarda_y_publica_el_trabajo_y_otra_copia_lo_recupera() {
+    let f = Fixture::nueva("ciclo-c12");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    let wt = worktree(&a, "TASK-001");
+    escribir(&wt, "README.md", "cambiado a medias\n");
+    escribir(&wt, "nuevo/dato.txt", "sin seguir\n");
+    escribir(&wt, ".gitignore", "local.log\n");
+    escribir(&wt, "local.log", "solo aqui\n");
+    let nota = "seguir por el test de C3";
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001", "--nota", nota]);
+    assert_eq!(c, Some(0), "{out}");
+    assert!(out.starts_with("pausa ok id=TASK-001 commit="), "{out}");
+    assert_eq!(valor(&out, "trabajo"), Some("guardado"), "{out}");
+    assert_eq!(valor(&out, "push"), Some("ok"), "{out}");
+    // Worktree limpio (el ignorado sigue, fuera del commit).
+    assert_eq!(f.crudo(&wt, &["status", "--porcelain"]), "");
+    assert!(wt.join("local.log").is_file());
+    let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    assert_eq!(
+        valor(&out, "trabajo-commit"),
+        Some(&sha[..12]),
+        "{out} {sha}"
+    );
+    // Publicado en origin, con lo seguido y lo nuevo, sin el ignorado.
+    assert_eq!(punta_de(&f, &bare, RAMA_UNO), sha);
+    let arbol = f.crudo(&bare, &["ls-tree", "-r", "--name-only", &sha]);
+    let arbol: Vec<&str> = arbol.lines().collect();
+    assert!(
+        arbol.contains(&"nuevo/dato.txt") && arbol.contains(&".gitignore"),
+        "{arbol:?}"
+    );
+    assert!(!arbol.contains(&"local.log"), "{arbol:?}");
+    let asunto = f.crudo(&bare, &["log", "-1", "--format=%s", &sha]);
+    assert_eq!(
+        asunto.trim(),
+        "wip(TASK-001): trabajo guardado por tc2 pausa"
+    );
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(
+        md.contains(&format!(
+            "\n## Retomada\n\n- commit: {sha}\n- nota: {nota}\n\n## Transiciones\n"
+        )),
+        "{md}"
+    );
+    // C5: la status line, desde el worktree.
+    let linea = tc2::progreso::orden_estado("", Some(&wt), tc2::fecha::ahora());
+    assert!(
+        linea.starts_with("TASK-001 · pausada en implementacion"),
+        "{linea}"
+    );
+    // Otra copia, la misma persona.
+    let b = f.clon_github(&bare, "b");
+    identificar(&b, 1001, "ana");
+    let (c, out) = tc2(&f, &b, &["reanudar", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert!(out.starts_with("reanudar ok id=TASK-001 "), "{out}");
+    assert_eq!(valor(&out, "fase"), Some("en-curso"), "{out}");
+    assert_eq!(
+        valor(&out, "nota"),
+        Some("seguir%20por%20el%20test%20de%20C3"),
+        "{out}"
+    );
+    assert_eq!(valor(&out, "worktree"), Some("recuperado"), "{out}");
+    let wt_b = worktree(&b, "TASK-001");
+    assert_eq!(
+        std::fs::read_to_string(wt_b.join("nuevo").join("dato.txt")).unwrap(),
+        "sin seguir\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(wt_b.join("README.md")).unwrap(),
+        "cambiado a medias\n"
+    );
+    assert_eq!(punta_de(&f, &b, RAMA_UNO), sha);
+}
+
+/// TASK-172a C2: un fichero con nombre de secreto, uno de mas de
+/// `TAMANO_MAX`, un merge a medias o HEAD suelto hacen fallar la pausa con
+/// 3 sin commit, sin push y sin fila (nada cambia en origin ni en el clon);
+/// una nota con `|` es uso. Un `.env` ignorado no la para: no se guarda.
+#[test]
+fn c13_secretos_grandes_y_estado_roto_fallan_cerrado() {
+    let f = Fixture::nueva("ciclo-c13");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    let wt = worktree(&a, "TASK-001");
+    escribir(&wt, "trabajo.txt", "a medias\n");
+    let sin_pausa = |f: &Fixture| {
+        assert!(
+            !f.publicado(&bare, "TASK-001/tarea.md")
+                .contains("| pausa |"),
+            "hay fila de pausa"
+        );
+    };
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001", "--nota", "a | b"]);
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(2), "pausa uso motivo=nota-invalida")
+    );
+    // Secreto.
+    escribir(&wt, "conf/.env", "TOKEN=secreto\n");
+    let antes = f.huella(&bare, &a);
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(out.starts_with("pausa rechazada id=TASK-001 "), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("secreto"), "{out}");
+    assert_eq!(valor(&out, "ficheros"), Some("conf/.env"), "{out}");
+    assert_eq!(f.huella(&bare, &a), antes);
+    sin_pausa(&f);
+    std::fs::remove_file(wt.join("conf").join(".env")).unwrap();
+    // Demasiado grande.
+    let grande = vec![b'x'; usize::try_from(tc2::git::TAMANO_MAX).unwrap() + 1];
+    std::fs::write(wt.join("volcado.bin"), grande).unwrap();
+    let antes = f.huella(&bare, &a);
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("demasiado-grande"), "{out}");
+    assert_eq!(valor(&out, "ficheros"), Some("volcado.bin"), "{out}");
+    assert_eq!(f.huella(&bare, &a), antes);
+    sin_pausa(&f);
+    std::fs::remove_file(wt.join("volcado.bin")).unwrap();
+    // Merge a medias (MERGE_HEAD, como lo deja un conflicto).
+    let dir_git = f.crudo(&wt, &["rev-parse", "--absolute-git-dir"]);
+    let merge_head = Path::new(dir_git.trim()).join("MERGE_HEAD");
+    let punta = f.crudo(&wt, &["rev-parse", "HEAD"]);
+    std::fs::write(&merge_head, &punta).unwrap();
+    let antes = f.huella(&bare, &a);
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("estado-roto"), "{out}");
+    assert_eq!(valor(&out, "a-medias"), Some("merge"), "{out}");
+    assert_eq!(f.huella(&bare, &a), antes);
+    sin_pausa(&f);
+    std::fs::remove_file(&merge_head).unwrap();
+    // HEAD suelto.
+    f.crudo(&wt, &["checkout", "-q", "--detach"]);
+    let antes = f.huella(&bare, &a);
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("sin-rama"), "{out}");
+    assert_eq!(f.huella(&bare, &a), antes);
+    sin_pausa(&f);
+    f.crudo(&wt, &["checkout", "-q", RAMA_UNO]);
+    // Un `.env` ignorado no la para y no sale de aqui.
+    escribir(&wt, ".gitignore", ".env\n");
+    escribir(&wt, ".env", "TOKEN=secreto\n");
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(valor(&out, "trabajo"), Some("guardado"), "{out}");
+    let sha = punta_de(&f, &bare, RAMA_UNO);
+    let arbol = f.crudo(&bare, &["ls-tree", "-r", "--name-only", &sha]);
+    assert!(arbol.lines().any(|l| l == "trabajo.txt"), "{arbol}");
+    assert!(!arbol.lines().any(|l| l == ".env"), "{arbol}");
+}
+
+/// TASK-172a C3: si origin no tiene el commit de trabajo que dice la pausa
+/// (publicada la fila, la rama no), `reanudar` en otra copia falla con 3
+/// `commit-no-publicado` sin escribir nada ni crear el worktree.
+#[test]
+fn c14_reanudar_falla_cerrado_sin_el_commit_en_origin() {
+    let f = Fixture::nueva("ciclo-c14");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    escribir(&worktree(&a, "TASK-001"), "trabajo.txt", "a medias\n");
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    // La rama desaparece de origin; la pausa publicada sigue.
+    f.crudo(
+        &bare,
+        &["update-ref", "-d", &format!("refs/heads/{RAMA_UNO}")],
+    );
+    let b = f.clon_github(&bare, "b");
+    identificar(&b, 1001, "ana");
+    let p = f.punta(&bare);
+    let (c, out) = tc2(&f, &b, &["reanudar", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(out.starts_with("reanudar rechazada id=TASK-001 "), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("commit-no-publicado"), "{out}");
+    assert_eq!(f.punta(&bare), p);
+    assert!(!worktree(&b, "TASK-001").exists());
+    assert!(
+        f.publicado(&bare, "TASK-001/tarea.md")
+            .lines()
+            .last()
+            .unwrap()
+            .contains("| pausa |")
+    );
+}
+
+/// TASK-172a C4: sin red la pausa guarda el commit en local (worktree
+/// limpio), queda pendiente y dice `push=pendiente`; repetir `tc2 pausa`
+/// con red publica la rama y la fila con su commit. Lo mismo con
+/// `tc2 reanudar` en vez de repetir la pausa.
+#[test]
+fn c15_sin_red_guarda_en_local_y_publica_la_siguiente_pausa_o_reanudar() {
+    let f = Fixture::nueva("ciclo-c15");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"], &["Dos"]],
+        ..Default::default()
+    });
+    for (id, repite) in [("TASK-001", "pausa"), ("TASK-002", "reanudar")] {
+        let (c, out) = tc2(&f, &a, &["start", id]);
+        assert_eq!(c, Some(0), "{out}");
+        let wt = worktree(&a, id);
+        escribir(&wt, "trabajo.txt", "a medias\n");
+        let o = lanzar(&a, f.entorno_sin_red(), &["pausa", id]);
+        let (c, out) = salida(&o);
+        assert_eq!(c, Some(4), "{out}");
+        assert!(out.starts_with(&format!("pausa sinred id={id} ")), "{out}");
+        assert_eq!(valor(&out, "pendiente"), Some("si"), "{out}");
+        assert_eq!(valor(&out, "trabajo"), Some("guardado"), "{out}");
+        assert_eq!(valor(&out, "push"), Some("pendiente"), "{out}");
+        assert_eq!(f.crudo(&wt, &["status", "--porcelain"]), "");
+        let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+        let rama = f
+            .crudo(&wt, &["branch", "--show-current"])
+            .trim()
+            .to_owned();
+        assert_eq!(punta_de(&f, &bare, &rama), "", "{id}");
+        // Con red, la siguiente pausa (o reanudar) publica rama y fila.
+        let (c, out) = tc2(&f, &a, &[repite, id]);
+        assert_eq!(c, Some(0), "{out}");
+        assert_eq!(valor(&out, "push"), Some("ok"), "{out}");
+        assert_eq!(punta_de(&f, &bare, &rama), sha, "{id}");
+        let md = f.publicado(&bare, &format!("{id}/tarea.md"));
+        assert!(
+            md.contains(&format!("\n## Retomada\n\n- commit: {sha}\n\n")),
+            "{md}"
+        );
+        assert!(md.contains("| pausa |"), "{md}");
+    }
+}
+
+/// TASK-001 empezada en `a`, con `trabajo.txt` a medias en su worktree.
+fn empezada_con_trabajo(nombre: &str) -> (Fixture, std::path::PathBuf, std::path::PathBuf) {
+    let f = Fixture::nueva(nombre);
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    escribir(&worktree(&a, "TASK-001"), "trabajo.txt", "a medias\n");
+    (f, bare, a)
+}
+
+/// TASK-172a, IMP-2 de la ronda 1: con la rama divergida en origin, el push
+/// se rechaza; `pausa` no sale `ok`: 3 `rechazada` con `push=rechazada
+/// publicado=no` y el diagnostico de que el trabajo queda solo en este clon
+/// (y el de `tc2 push`: lanza actualizar-rama). El commit queda en local y
+/// la fila se escribe con su SHA. `reanudar` reintenta el push y dice lo
+/// mismo.
+#[test]
+fn c16_push_rechazado_no_sale_ok_y_dice_que_no_esta_publicado() {
+    let (f, bare, a) = empezada_con_trabajo("ciclo-c16");
+    // Otra copia publica la rama con otra historia.
+    let b = f.clon_github(&bare, "b");
+    f.git_ssh(&b, &["switch", "-q", "-c", RAMA_UNO, "origin/develop"]);
+    escribir(&b, "otro.txt", "otra historia\n");
+    f.git_ssh(&b, &["add", "otro.txt"]);
+    f.git_ssh(&b, &["commit", "-q", "-m", "otra historia"]);
+    f.git_ssh(&b, &["push", "-q", "origin", RAMA_UNO]);
+    let ajena = punta_de(&f, &bare, RAMA_UNO);
+    let wt = worktree(&a, "TASK-001");
+    for orden in ["pausa", "reanudar"] {
+        let o = lanzar(&a, f.entorno_ssh(), &[orden, "TASK-001"]);
+        let (c, out) = salida(&o);
+        let err = String::from_utf8_lossy(&o.stderr);
+        assert_eq!(c, Some(3), "{out} {err}");
+        assert!(
+            out.starts_with(&format!("{orden} rechazada id=TASK-001 ")),
+            "{out}"
+        );
+        assert_eq!(valor(&out, "push"), Some("rechazada"), "{out}");
+        assert_eq!(valor(&out, "publicado"), Some("no"), "{out}");
+        assert_eq!(valor(&out, "push-motivo"), Some("no-fast-forward"), "{out}");
+        assert!(
+            err.contains("solo en este clon") && err.contains("actualizar-rama"),
+            "{err}"
+        );
+        assert_eq!(punta_de(&f, &bare, RAMA_UNO), ajena, "{orden}");
+    }
+    let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    assert_ne!(sha, ajena);
+    assert_eq!(f.crudo(&wt, &["status", "--porcelain"]), "");
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(md.contains(&format!("- commit: {sha}\n")), "{md}");
+}
+
+/// TASK-172a, IMP-3 (M6) de la ronda 1: un renombrado con `git mv` y un
+/// borrado en el worktree; tras la pausa la punta publicada tiene el nuevo
+/// y no el viejo ni el borrado, y el worktree queda limpio.
+#[test]
+fn c17_renombrado_y_borrado_se_publican_enteros() {
+    let (f, bare, a) = empezada_con_trabajo("ciclo-c17");
+    let wt = worktree(&a, "TASK-001");
+    escribir(&wt, "viejo.txt", "se renombra\n");
+    escribir(&wt, "borrar.txt", "se borra\n");
+    for orden in ["pausa", "reanudar"] {
+        let (c, out) = tc2(&f, &a, &[orden, "TASK-001"]);
+        assert_eq!(c, Some(0), "{out}");
+    }
+    f.crudo(&wt, &["mv", "viejo.txt", "nuevo.txt"]);
+    std::fs::remove_file(wt.join("borrar.txt")).unwrap();
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(valor(&out, "trabajo"), Some("guardado"), "{out}");
+    assert_eq!(f.crudo(&wt, &["status", "--porcelain"]), "");
+    let sha = punta_de(&f, &bare, RAMA_UNO);
+    let arbol = f.crudo(&bare, &["ls-tree", "-r", "--name-only", &sha]);
+    let arbol: Vec<&str> = arbol.lines().collect();
+    assert!(arbol.contains(&"nuevo.txt"), "{arbol:?}");
+    assert!(
+        !arbol.contains(&"viejo.txt") && !arbol.contains(&"borrar.txt"),
+        "{arbol:?}"
+    );
+}
+
+/// TASK-172a, IMP-3 (M8) de la ronda 1: otra copia con la rama local de la
+/// tarea sin el commit de la pausa (que si esta en origin) no reanuda: 3
+/// `rama-local-atrasada` sin escribir nada ni crear el worktree.
+#[test]
+fn c18_reanudar_con_la_rama_local_atrasada_falla_cerrado() {
+    let (f, bare, a) = empezada_con_trabajo("ciclo-c18");
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    let b = f.clon_github(&bare, "b");
+    identificar(&b, 1001, "ana");
+    f.crudo(&b, &["branch", RAMA_UNO, "origin/develop"]);
+    let p = f.punta(&bare);
+    let (c, out) = tc2(&f, &b, &["reanudar", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(out.starts_with("reanudar rechazada id=TASK-001 "), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("rama-local-atrasada"), "{out}");
+    assert_eq!(f.punta(&bare), p);
+    assert!(!worktree(&b, "TASK-001").exists());
+}
+
+/// TASK-172a, IMP-3 (M15) de la ronda 1: pausar una tarea en revision con
+/// trabajo nuevo avisa de que la revision queda desfasada y de que commit
+/// se reviso (la punta de antes del commit de trabajo).
+#[test]
+fn c19_pausar_en_revision_avisa_del_commit_revisado() {
+    let (f, _bare, a) = empezada_con_trabajo("ciclo-c19");
+    editar(
+        &f,
+        &a,
+        "TASK-001",
+        "estado: \"en-curso\"",
+        "estado: \"en-revision\"",
+    );
+    let wt = worktree(&a, "TASK-001");
+    let revisado = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(valor(&out, "trabajo"), Some("guardado"), "{out}");
+    assert_eq!(valor(&out, "revision"), Some("desfasada"), "{out}");
+    assert_eq!(valor(&out, "revisado"), Some(&revisado[..12]), "{out}");
+}
+
+/// TASK-172a, IMP-3 (M16) de la ronda 1: pausar la tarea de otra persona con
+/// trabajo en el worktree de este clon da 3 `de-otra-persona` sin commit de
+/// trabajo ni push (nada cambia en origin, el clon ni el worktree).
+#[test]
+fn c20_pausar_la_de_otra_persona_no_guarda_ni_publica() {
+    let (f, bare, a) = empezada_con_trabajo("ciclo-c20");
+    editar(
+        &f,
+        &a,
+        "TASK-001",
+        "asignado_a: {id: 1001, login: \"ana\"}",
+        "asignado_a: {id: 1002, login: \"beto\"}",
+    );
+    let antes = f.huella(&bare, &a);
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("de-otra-persona"), "{out}");
+    assert_eq!(valor(&out, "asignado"), Some("beto"), "{out}");
+    assert_eq!(f.huella(&bare, &a), antes);
+    assert_eq!(punta_de(&f, &bare, RAMA_UNO), "");
+}
+
+/// TASK-172a, MEN-1 de la ronda 1: un `## Retomada` con un commit que no es
+/// SHA (editado a mano, `develop`) hace fallar `reanudar` con 3
+/// `retomada-ilegible` sin escribir nada.
+#[test]
+fn c21_reanudar_con_retomada_ilegible_falla_cerrado() {
+    let (f, bare, a) = empezada_con_trabajo("ciclo-c21");
+    let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    let sha = punta_de(&f, &bare, RAMA_UNO);
+    editar(
+        &f,
+        &a,
+        "TASK-001",
+        &format!("- commit: {sha}\n"),
+        "- commit: develop\n",
+    );
+    let p = f.punta(&bare);
+    let (c, out) = tc2(&f, &a, &["reanudar", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("retomada-ilegible"), "{out}");
+    assert_eq!(f.punta(&bare), p);
 }

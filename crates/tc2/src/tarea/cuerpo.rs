@@ -251,6 +251,72 @@ impl Cuerpo {
             == Some(PAUSA)
     }
 
+    /// Lo que dejo la ultima `tc2 pausa` para retomar la tarea (TASK-172a),
+    /// leido de `## Retomada`; sin esa seccion, `Ok(None)`. Un commit que no
+    /// es un SHA completo ([`crate::git::es_sha`]; p. ej. `develop`, editado a
+    /// mano) no es una retomada valida: `Err` con ese texto, y quien reanuda
+    /// falla cerrado (MEN-1 de la ronda 1).
+    pub fn retomada(&self) -> Result<Option<Retomada>, String> {
+        let Some(s) = self.seccion(RETOMADA) else {
+            return Ok(None);
+        };
+        let mut r = Retomada::default();
+        for l in s.texto.lines() {
+            if let Some(c) = l.strip_prefix(COMMIT_RETOMADA) {
+                let c = c.trim();
+                if !crate::git::es_sha(c) {
+                    return Err(c.to_owned());
+                }
+                r.commit = Some(c.to_owned());
+            } else if let Some(n) = l.strip_prefix(NOTA_RETOMADA) {
+                r.nota = Some(n.to_owned());
+            }
+        }
+        Ok(Some(r))
+    }
+
+    /// Escribe `## Retomada` con `r` (la reescribe si ya estaba; si no, va
+    /// justo antes de `## Transiciones`, o al final sin ella); con `r` vacia,
+    /// la quita. El resto del cuerpo queda byte a byte, salvo la linea en
+    /// blanco que separa la seccion de la anterior.
+    pub fn poner_retomada(&mut self, r: &Retomada) {
+        let ya = self.secciones.iter().position(|s| s.titulo == RETOMADA);
+        if r.vacia() {
+            if let Some(i) = ya {
+                self.secciones.remove(i);
+            }
+            return;
+        }
+        let mut texto = format!("## {RETOMADA}\n\n");
+        if let Some(c) = &r.commit {
+            texto.push_str(&format!("{COMMIT_RETOMADA}{c}\n"));
+        }
+        if let Some(n) = &r.nota {
+            texto.push_str(&format!("{NOTA_RETOMADA}{n}\n"));
+        }
+        texto.push('\n');
+        if let Some(i) = ya {
+            self.secciones[i].texto = texto;
+            return;
+        }
+        let i = self
+            .secciones
+            .iter()
+            .position(|s| s.titulo == TRANSICIONES)
+            .unwrap_or(self.secciones.len());
+        match i.checked_sub(1).and_then(|j| self.secciones.get_mut(j)) {
+            Some(s) => separar(&mut s.texto),
+            None => separar(&mut self.preambulo),
+        }
+        self.secciones.insert(
+            i,
+            Seccion {
+                titulo: RETOMADA.to_owned(),
+                texto,
+            },
+        );
+    }
+
     /// Instante, en segundos desde 1970 (UTC), de la ultima fila de
     /// `## Transiciones` cuya fecha se entiende (F3-10, D2a: la actividad de
     /// la tarea; cuentan tambien `pausa` y `reanudar`). Sin seccion o sin
@@ -291,6 +357,30 @@ pub const REANUDAR: &str = "reanudar";
 
 /// Titulo de la seccion de transiciones.
 const TRANSICIONES: &str = "Transiciones";
+
+/// Titulo de la seccion que deja `tc2 pausa` (TASK-172a).
+const RETOMADA: &str = "Retomada";
+/// Linea del commit de trabajo en `## Retomada`.
+const COMMIT_RETOMADA: &str = "- commit: ";
+/// Linea de la nota en `## Retomada`.
+const NOTA_RETOMADA: &str = "- nota: ";
+
+/// Lo que deja `tc2 pausa` para retomar la tarea (TASK-172a): el commit de
+/// trabajo de la rama (el que `reanudar` exige en `origin`) y la nota.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Retomada {
+    /// SHA completo del commit de trabajo; `None` sin worktree en el clon.
+    pub commit: Option<String>,
+    /// Nota de retomada, ya validada; `None` sin `--nota`.
+    pub nota: Option<String>,
+}
+
+impl Retomada {
+    /// Si no lleva nada.
+    pub fn vacia(&self) -> bool {
+        self.commit.is_none() && self.nota.is_none()
+    }
+}
 
 /// Cabecera de la tabla de transiciones (plantilla de F1-9, punto 6).
 const CABECERA_TRANSICIONES: &str =
@@ -474,6 +564,72 @@ mod tests {
         );
         assert!(!c.en_pausa());
         assert!(!Cuerpo::leer("").en_pausa());
+    }
+
+    /// TASK-172a: `## Retomada` va justo antes de `## Transiciones` (cuya
+    /// ultima linea sigue siendo la ultima fila), se reescribe en su sitio,
+    /// se lee igual y con una retomada vacia se quita.
+    #[test]
+    fn retomada_antes_de_transiciones_ida_y_vuelta() {
+        let mut c = Cuerpo::plantilla();
+        c.anadir_transicion(&T);
+        assert_eq!(c.retomada(), Ok(None));
+        let r = Retomada {
+            commit: Some("a".repeat(40)),
+            nota: Some("seguir por el test | de C3".to_owned()),
+        };
+        c.poner_retomada(&r);
+        let t = c.escribir();
+        assert!(
+            t.contains(&format!(
+                "\n\n## Retomada\n\n- commit: {}\n- nota: seguir por el test | de C3\n\n## Transiciones\n",
+                "a".repeat(40)
+            )),
+            "{t}"
+        );
+        assert!(t.ends_with(FILA), "{t}");
+        assert_eq!(Cuerpo::leer(&t).retomada(), Ok(Some(r)));
+        let solo_nota = Retomada {
+            commit: None,
+            nota: Some("otra".to_owned()),
+        };
+        c.poner_retomada(&solo_nota);
+        assert_eq!(c.retomada(), Ok(Some(solo_nota)));
+        assert_eq!(
+            c.secciones.iter().filter(|s| s.titulo == RETOMADA).count(),
+            1
+        );
+        c.poner_retomada(&Retomada::default());
+        assert_eq!(c.retomada(), Ok(None));
+        assert_eq!(c.escribir(), format!("{PLANTILLA}{FILA}"));
+        // Sin `## Transiciones`, al final.
+        let mut c = Cuerpo::leer("## Objetivo\nx");
+        c.poner_retomada(&Retomada {
+            commit: None,
+            nota: Some("n".to_owned()),
+        });
+        assert_eq!(
+            c.escribir(),
+            "## Objetivo\nx\n\n## Retomada\n\n- nota: n\n\n"
+        );
+    }
+
+    /// MEN-1 de la ronda 1: un commit de `## Retomada` que no es un SHA
+    /// completo (editado a mano: una rama, uno corto, uno en mayusculas) no
+    /// es una retomada valida.
+    #[test]
+    fn retomada_con_commit_que_no_es_sha_no_vale() {
+        for malo in ["develop", "abc1234", &"A".repeat(40), ""] {
+            let c = Cuerpo::leer(&format!(
+                "## Retomada\n\n- commit: {malo}\n- nota: n\n\n## Transiciones\n"
+            ));
+            assert_eq!(c.retomada(), Err(malo.to_owned()), "{malo}");
+        }
+        let c = Cuerpo::leer(&format!("## Retomada\n\n- commit: {}\n", "b".repeat(40)));
+        assert_eq!(
+            c.retomada().map(|r| r.and_then(|r| r.commit)),
+            Ok(Some("b".repeat(40)))
+        );
     }
 
     /// TASK-081 (D2a): la ultima fila fechada de `## Transiciones`, tambien

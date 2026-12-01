@@ -31,8 +31,28 @@ crate::i18n::textos! {
         en: "usage: descartar [--json] TASK-NNN \"<reason>\"",
     }
     USO_PAUSA {
-        es: "uso: pausa [--json] TASK-NNN",
-        en: "usage: pausa [--json] TASK-NNN",
+        es: "uso: pausa [--json] TASK-NNN [--nota \"<texto>\"]",
+        en: "usage: pausa [--json] TASK-NNN [--nota \"<text>\"]",
+    }
+    NOTA_INVALIDA {
+        es: "la nota de retomada no puede estar vacia ni llevar saltos de linea, caracteres de control o |, y tiene como mucho {max} caracteres",
+        en: "the resume note cannot be empty or contain line breaks, control characters or |, and has at most {max} characters",
+    }
+    TRABAJO_SIN_PUBLICAR {
+        es: "el trabajo de la pausa queda en el commit {commit} solo en este clon, sin publicar: {causa}",
+        en: "the work saved by the pause stays in commit {commit} only in this clone, not published: {causa}",
+    }
+    RETOMADA_ILEGIBLE {
+        es: "la seccion ## Retomada no tiene un SHA de commit completo ({commit}): reanudar no puede comprobar que el trabajo de la pausa esta publicado; vuelve a pausar desde el clon que lo tiene",
+        en: "the ## Retomada section does not hold a full commit SHA ({commit}): resuming cannot check that the work saved by the pause is published; pause again from the clone that has it",
+    }
+    COMMIT_NO_PUBLICADO {
+        es: "el trabajo de la pausa (commit {commit}) no esta en origin/{rama} ni en este clon: publicalo con tc2 pausa o tc2 reanudar desde el clon que lo tiene antes de reanudar aqui",
+        en: "the work saved by the pause (commit {commit}) is neither on origin/{rama} nor in this clone: publish it with tc2 pausa or tc2 reanudar from the clone that has it before resuming here",
+    }
+    RAMA_LOCAL_ATRASADA {
+        es: "la rama local {rama} no tiene el trabajo de la pausa (commit {commit}), que si esta en origin: traelo con tc2 actualizar-rama en su worktree y vuelve a reanudar",
+        en: "the local branch {rama} does not have the work saved by the pause (commit {commit}), which is on origin: bring it with tc2 actualizar-rama in its worktree and resume again",
     }
     USO_REANUDAR {
         es: "uso: reanudar [--json] TASK-NNN",
