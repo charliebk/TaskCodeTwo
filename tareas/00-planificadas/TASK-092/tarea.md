@@ -20,18 +20,18 @@ tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-11-14
-dependencias: [TASK-040, TASK-070]
+dependencias: [TASK-040, TASK-069]
 ---
 ## Objetivo
 
 Piloto final: TaskCodeTwo actualizado a la 2.0 completa con `taskctl actualizar` y 10 tareas suyas trabajadas con ella, incluida al menos una en paralelo por dos personas o agentes
 
-Tarea F9-8b del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F9-8, F4-5.
+Tarea F9-8b del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F9-7, F4-5.
 
-Contexto (Carlos, 2026-11-14): en H9 el último piloto es el propio TaskCodeTwo, después de OpenDockTrading (F9-7) y ToolsaWeb (F9-8) y antes de publicar la 2.0.0 (F9-9). El relevo de F4-5 pasa TaskCodeTwo a la 2.0 a mitad de camino con lo que haya hasta H4; este piloto lo valida con la 2.0 completa. Detalle completo: docs/plan/AMPLIACION-2026-11-14.md §5.
+Contexto (Carlos, 2026-11-14): en H9 el último piloto es el propio TaskCodeTwo, después del piloto en Topoplanet (F9-7; ToolsaWeb, F9-8, descartada el 2026-12-01, TASK-171) y antes de publicar la 2.0.0 (F9-9). El relevo de F4-5 pasa TaskCodeTwo a la 2.0 a mitad de camino con lo que haya hasta H4; este piloto lo valida con la 2.0 completa. Detalle completo: docs/plan/AMPLIACION-2026-11-14.md §5.
 
 ## Criterios de aceptacion
 - [ ] Sin pérdida de tareas ni historial
-- [ ] métricas frente a ToolsaWeb y OpenDockTrading
+- [ ] métricas frente al piloto de Topoplanet (F9-7) y frente a la 0.16
 - [ ] lo que falle bloquea la 2.0.0
 - [ ] Cumple lo que pide la tarea F9-8b del plan y los requisitos que cita

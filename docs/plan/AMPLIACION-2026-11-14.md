@@ -275,6 +275,8 @@ F4-9 ← F4-7, F3-12 · F8-7 ← F8-1, F3-13.
 ## 5. H9: el último piloto es el propio TaskCodeTwo
 
 > Decidido por Carlos el 2026-11-14. Se añade junto con lo anterior.
+>
+> Revisado el 2026-12-01 (TASK-171): el piloto único es Topoplanet (decisión de Carlos del 2026-11-28); F9-8 (ToolsaWeb) queda descartada y el orden pasa a Topoplanet (F9-7) → TaskCodeTwo (F9-8b) → 2.0.0 (F9-9).
 
 Orden de pilotos en H9: OpenDockTrading (F9-7) → ToolsaWeb (F9-8) →
 **TaskCodeTwo (F9-8b)** → publicar 2.0.0 (F9-9). El relevo de F4-5 pasa
