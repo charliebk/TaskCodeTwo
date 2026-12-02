@@ -2,13 +2,14 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-02. No editar a mano.
 
-## Planificadas (00-planificadas) — 33
+## Planificadas (00-planificadas) — 34
 
 ```text
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
-TASK-055   F7-2 Resultado obligatorio en cada tarea                                                         (sin asignar)
+TASK-055b  Regla 4D en las instrucciones de la revisora y en el informe (parte b de TASK-055)               (sin asignar)
+TASK-055c  finish exige Regla 4D en el ultimo informe de revision (parte c de TASK-055)                     (sin asignar)
 TASK-056   F7-3 release y hotfix con tag y notas desde los PR                                               (sin asignar)
 TASK-057   F7-4 CHANGELOG generado al publicar, no en cada cierre                                           (sin asignar)
 TASK-058b  hallazgos por severidad y «a la primera» (parte b de TASK-058)                                   (sin asignar)
@@ -42,7 +43,7 @@ TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet     
 TASK-170   F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 134
+## Terminadas (04-terminadas) — 135
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -101,6 +102,7 @@ TASK-052   F6-6 Rondas incrementales                                            
 TASK-053   F6-7 Defensa contra prompt injection en PR y tareas                                                                        charlie.bk@gmail.com
 TASK-054a  modelo de puertas y operacion Terminar (parte a de TASK-054)                                                               charlie.bk@gmail.com
 TASK-054b  orden finish (parte b de TASK-054)                                                                                         charlie.bk@gmail.com
+TASK-055a  Resultado obligatorio en finish y autorrevision en la peticion de implementacion (parte a de TASK-055)                     charlie.bk@gmail.com
 TASK-058a  nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058)                                                           charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                            charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                  charlie.bk@gmail.com
