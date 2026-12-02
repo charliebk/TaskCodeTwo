@@ -35,7 +35,7 @@ use std::path::Path;
 
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{self, Catalogo, Estado, Fallo, Operacion, como_orden, con_arreglo};
-use crate::git::{self, Git, Subcomando};
+use crate::git::{self, Git};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::toma as txt;
 use crate::identidad::Quien;
@@ -265,25 +265,8 @@ fn base_de(
         // `validar-base` lo rechaza con su motivo.
         return Ok(MAIN.to_owned());
     }
-    let tags = git::exigir(
-        g,
-        principal,
-        NOMBRE,
-        Subcomando::ForEachRef,
-        &[
-            "--merged",
-            MAIN,
-            "--sort=-v:refname",
-            "--count=1",
-            "--format=%(refname)",
-            "refs/tags/",
-        ],
-    )?;
-    Ok(tags
-        .lines()
-        .map(str::trim)
-        .find(|t| !t.is_empty())
-        .map_or_else(|| MAIN.to_owned(), str::to_owned))
+    Ok(git::ultimo_tag(g, principal, NOMBRE, MAIN)?
+        .map_or_else(|| MAIN.to_owned(), |t| format!("refs/tags/{t}")))
 }
 
 /// La carpeta `.taskcodetwo/worktrees/TASK-NNN` no existe o es el worktree

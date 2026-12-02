@@ -74,7 +74,7 @@ fn ciclo_de_una_tarea_es_idempotente_y_solo_usa_la_lista_permitida() {
     );
 
     let i = dos_veces(&f, &bare, &clon, || {
-        git::tag_anotado(&g, &clon, "v0.1.0", "origin/main", &SIN_ESPERA)
+        git::tag_anotado(&g, &clon, "v0.1.0", "v0.1.0", "origin/main", &SIN_ESPERA)
     });
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert!(f.crudo(&bare, &["tag", "--list"]).contains("v0.1.0"));
