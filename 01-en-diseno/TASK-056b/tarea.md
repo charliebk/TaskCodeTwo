@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 4351322
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
@@ -39,3 +39,9 @@ Entrega: la orden `release` registrada en `lib.rs` con textos es/en: abre el PR 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T11:02:08Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T11:11:48Z | diseno | agente:a9bb48e9ef4d34c90 | 90 | 133834 | 4187277 | 30121 | 61 | 4351322 | - | - |
