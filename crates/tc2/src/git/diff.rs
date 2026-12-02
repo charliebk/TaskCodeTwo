@@ -44,6 +44,22 @@ pub fn ficheros_de_rama(
         .collect())
 }
 
+/// El `merge-base` de `HEAD` con `base` y el diff sin contexto desde el
+/// hasta el worktree (`-U0`, sin renombrados: un fichero movido sale entero
+/// nuevo), para los candidatos 4D de `tc2 hallazgos candidatos` (TASK-170c).
+pub(crate) fn texto_de_rama(git: &Git, dir: &Path, op: &str, base: &str) -> Paso<(String, String)> {
+    let desde = exigir(git, dir, op, Subcomando::MergeBase, &["HEAD", base])?;
+    let desde = desde.trim().to_owned();
+    let diff = exigir(
+        git,
+        dir,
+        op,
+        Subcomando::Diff,
+        &["-U0", "--no-color", "--no-ext-diff", "--no-renames", &desde],
+    )?;
+    Ok((desde, diff))
+}
+
 fn diff_paso(git: &Git, dir: &Path, base: &str) -> Paso<Informe> {
     const OP: &str = "diff-tarea";
     if rama_actual(git, dir, OP)?.is_none() {

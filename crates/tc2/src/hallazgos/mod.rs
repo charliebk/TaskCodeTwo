@@ -587,6 +587,11 @@ impl Diff {
             .and_then(|m| m.get(&n))
             .map(String::as_str)
     }
+
+    /// Los ficheros del lado nuevo con sus lineas, en orden de ruta.
+    pub fn ficheros(&self) -> impl Iterator<Item = (&str, &BTreeMap<u32, String>)> {
+        self.lineas.iter().map(|(f, l)| (f.as_str(), l))
+    }
 }
 
 /// La ruta de una linea `+++ `: sin el tabulador final que git pone a las

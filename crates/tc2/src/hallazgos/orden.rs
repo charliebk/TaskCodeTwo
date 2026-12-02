@@ -57,6 +57,14 @@
 //!   escribe el prompt de la revisora ([`super::prompt::componer`]); el
 //!   workflow ya no lo arma. Linea: `hallazgos ok revisora=<id> bytes=<n>
 //!   cortado=<si|no> abiertos=<si|no>`.
+//!
+//! TASK-170c (Candidatos 4D): `candidatos --base <ref>` compara el diff de
+//! la rama desde su `merge-base` con `<ref>` contra el arbol de ese
+//! `merge-base` ([`crate::regla4d::duplicacion`]). Sin `--json` escribe la
+//! seccion `## Candidatos 4D` en Markdown (o `hallazgos ok total=0 ...` si no
+//! hay); con `--json`, `total`, `mostrados` y la lista `candidatos`. Son
+//! pistas: un fallo de git sale `hallazgos ok candidatos=0 aviso=<motivo>`
+//! con codigo 0.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -246,6 +254,7 @@ pub fn orden(a: &[String], json: bool, idioma: Idioma) -> Salida {
             }
         }
         [s, ..] if s == "instrucciones" => uso("argumentos-de-mas").salida_en(json, idioma),
+        [s, resto @ ..] if s == "candidatos" => candidatos(resto, json, idioma),
         [] => uso("sin-suborden").salida_en(json, idioma),
         [s, resto @ ..] => match SUBORDENES.iter().find(|(n, _)| n == s) {
             Some((_, f)) => match f(resto) {
@@ -703,6 +712,82 @@ fn desde(a: &[String]) -> Result<Informe, Informe> {
         .con("motivo", motivo))
 }
 
+// --- Candidatos 4D (TASK-170c) -------------------------------------------------
+
+/// `candidatos --base <ref>`: los candidatos de duplicacion de la rama
+/// frente a `base` ([`candidatos_en`]). Solo un error de argumentos da `uso`.
+fn candidatos(a: &[String], json: bool, idioma: Idioma) -> Salida {
+    let base = opciones(a, &["--base"], &[]).and_then(|o| match o.una("--base") {
+        None => Err(uso("sin-base")),
+        Some(b) if !es_ref(&b) => Err(uso("base-invalida")),
+        Some(b) => Ok(b),
+    });
+    let r = base.and_then(|b| Ok((b, carpeta_actual()?)));
+    match r {
+        Ok((base, dir)) => candidatos_en(&crate::git::Git::nuevo(), &dir, &base, json, idioma),
+        Err(i) => i.salida_en(json, idioma),
+    }
+}
+
+/// Los candidatos de `dir` frente a `base`: sin `--json`, la seccion
+/// Markdown (o la linea si no hay ninguno); con `--json`, `total`,
+/// `mostrados` y la lista `candidatos`. Un fallo de git no hace fallar la
+/// orden: `hallazgos ok candidatos=0 aviso=<motivo>`, codigo 0.
+fn candidatos_en(
+    g: &crate::git::Git,
+    dir: &Path,
+    base: &str,
+    json: bool,
+    idioma: Idioma,
+) -> Salida {
+    use crate::regla4d::duplicacion::{TOPE, markdown};
+    let lista = match leer_candidatos(g, dir, base) {
+        Ok(l) => l,
+        Err(aviso) => {
+            return Informe::nuevo(NOMBRE, Resultado::Ok)
+                .con("candidatos", "0")
+                .con("aviso", aviso)
+                .salida_en(json, idioma);
+        }
+    };
+    if !json && !lista.is_empty() {
+        return Salida {
+            codigo: 0,
+            stdout: markdown(&lista, TOPE),
+            stderr: String::new(),
+        };
+    }
+    let mostrados: Vec<String> = lista.iter().take(TOPE).map(|c| c.texto()).collect();
+    Informe::nuevo(NOMBRE, Resultado::Ok)
+        .con("total", lista.len().to_string())
+        .con("mostrados", mostrados.len().to_string())
+        .con_lista("candidatos", mostrados)
+        .salida_en(json, idioma)
+}
+
+/// El diff desde el `merge-base` con `base` frente al arbol de ese
+/// `merge-base` (sin `tareas/`), leido con un `ls-tree` y un `cat-file
+/// --batch`; el `Err` es el motivo del aviso.
+fn leer_candidatos(
+    g: &crate::git::Git,
+    dir: &Path,
+    base: &str,
+) -> Result<Vec<crate::regla4d::duplicacion::Candidato>, &'static str> {
+    use crate::git::estado::{leer_blobs, listar_arbol};
+    use crate::regla4d::duplicacion::{candidatos, fuera};
+    let (desde, texto) = crate::git::texto_de_rama(g, dir, NOMBRE, base).map_err(|_| "sin-diff")?;
+    let mut rutas = listar_arbol(g, dir, NOMBRE, &desde).map_err(|_| "sin-arbol")?;
+    rutas.retain(|r| !fuera(r));
+    let refs: Vec<&str> = rutas.iter().map(String::as_str).collect();
+    let blobs = leer_blobs(g, dir, NOMBRE, &desde, &refs).map_err(|_| "sin-blobs")?;
+    let corpus: Vec<(String, String)> = rutas
+        .into_iter()
+        .zip(blobs)
+        .filter_map(|(r, b)| b.map(|b| (r, b)))
+        .collect();
+    Ok(candidatos(super::Diff::leer(&texto).ficheros(), &corpus))
+}
+
 /// Una `ronda.json` del contrato vigente.
 fn leer_decision(p: &Path) -> Result<super::ronda::Decision, Informe> {
     let d: super::ronda::Decision = leer_json(p, "una ronda.json de tc2 hallazgos ronda")?;
@@ -828,6 +913,8 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
 #[allow(clippy::panic, clippy::expect_used)]
 mod tests {
     use super::super::Dictamen;
+    use crate::git::Git;
+    use crate::git::prueba::{Carpeta, R, aislar, carpeta, entorno, sh};
     use crate::i18n::Idioma;
 
     /// 4D-97: cada suborden de la tabla despacha a la suya. Con unos
@@ -859,6 +946,66 @@ mod tests {
                 .unwrap_or_else(|e| panic!("{s}: {e}: {}", salida.stdout));
             assert_eq!(v["claves"]["motivo"], motivo, "{s}: {}", salida.stdout);
         }
+    }
+
+    /// Repo con `src/a.rs` y `scripts/b.sh` en `develop` y una rama `feat`
+    /// que los copia en `src/c.rs` y `scripts/d.sh`; da la raiz y el repo.
+    fn repo_con_copias(nombre: &str) -> R<(Carpeta, std::path::PathBuf)> {
+        use crate::regla4d::duplicacion::ejemplo::{A_RS, B_SH, C_RS, D_SH};
+        let raiz = carpeta(nombre)?;
+        aislar(&raiz)?;
+        let r = raiz.join("repo");
+        std::fs::create_dir_all(r.join("src"))?;
+        std::fs::create_dir_all(r.join("scripts"))?;
+        sh(&raiz, &r, &["init", "-q"])?;
+        std::fs::write(r.join("src/a.rs"), A_RS)?;
+        std::fs::write(r.join("scripts/b.sh"), B_SH)?;
+        sh(&raiz, &r, &["add", "-A"])?;
+        sh(&raiz, &r, &["commit", "-q", "-m", "base"])?;
+        sh(&raiz, &r, &["checkout", "-q", "-b", "feat"])?;
+        std::fs::write(r.join("src/c.rs"), C_RS)?;
+        std::fs::write(r.join("scripts/d.sh"), D_SH)?;
+        sh(&raiz, &r, &["add", "-A"])?;
+        sh(&raiz, &r, &["commit", "-q", "-m", "copias"])?;
+        Ok((raiz, r))
+    }
+
+    /// C1: `candidatos --base develop` en un repo real sale con codigo 0, la
+    /// seccion Candidatos 4D y las dos copias con la linea del original.
+    #[test]
+    fn candidatos_de_la_rama_salen_en_markdown() -> R<()> {
+        let (raiz, r) = repo_con_copias("hallazgos-candidatos")?;
+        let g = Git::nuevo().con_entorno(entorno(&raiz));
+        let s = super::candidatos_en(&g, &r, "develop", false, Idioma::Es);
+        assert_eq!(s.codigo, 0, "{}", s.stderr);
+        assert!(s.stdout.starts_with("## Candidatos 4D\n"), "{}", s.stdout);
+        let vinetas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with("- ")).collect();
+        assert_eq!(
+            vinetas,
+            [
+                "- `scripts/d.sh:2` ~ `scripts/b.sh:2`",
+                "- `src/c.rs:3` ~ `src/a.rs:3`"
+            ],
+            "{}",
+            s.stdout
+        );
+        Ok(())
+    }
+
+    /// C4: con una `--base` que no existe, git falla y la orden sale `ok`
+    /// con codigo 0, `candidatos=0` y el aviso.
+    #[test]
+    fn candidatos_con_base_inexistente_no_falla() -> R<()> {
+        let (raiz, r) = repo_con_copias("hallazgos-candidatos-sin-base")?;
+        let g = Git::nuevo().con_entorno(entorno(&raiz));
+        let s = super::candidatos_en(&g, &r, "no-existe", false, Idioma::Es);
+        assert_eq!(
+            (s.codigo, s.stdout.as_str()),
+            (0, "hallazgos ok candidatos=0 aviso=sin-diff\n"),
+            "{}",
+            s.stderr
+        );
+        Ok(())
     }
 
     /// 4D-95: la linea de `veredicto` de la cabecera nombra todos los
