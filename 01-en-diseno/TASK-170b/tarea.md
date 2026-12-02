@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2418635
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
@@ -40,3 +40,9 @@ Entrega: `Revisar::aplicar` lee `- 4D — <sha>: ... N tests mutados` (sha de la
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T19:51:49Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T20:00:23Z | diseno | agente:ac803c2e8bfc7eb86 | 78 | 90942 | 2300494 | 27121 | 59 | 2418635 | - | - |
