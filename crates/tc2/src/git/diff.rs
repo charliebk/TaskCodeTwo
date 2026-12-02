@@ -55,7 +55,17 @@ pub(crate) fn texto_de_rama(git: &Git, dir: &Path, op: &str, base: &str) -> Paso
         dir,
         op,
         Subcomando::Diff,
-        &["-U0", "--no-color", "--no-ext-diff", "--no-renames", &desde],
+        // Prefijos fijos: con `diff.mnemonicPrefix` o `diff.noprefix` la
+        // ruta saldria como `w/...` o sin quitar (IMP-2 de la ronda 1).
+        &[
+            "-U0",
+            "--no-color",
+            "--no-ext-diff",
+            "--no-renames",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
+            &desde,
+        ],
     )?;
     Ok((desde, diff))
 }

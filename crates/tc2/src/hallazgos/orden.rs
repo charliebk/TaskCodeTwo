@@ -773,11 +773,17 @@ fn leer_candidatos(
     dir: &Path,
     base: &str,
 ) -> Result<Vec<crate::regla4d::duplicacion::Candidato>, &'static str> {
-    use crate::git::estado::{leer_blobs, listar_arbol};
-    use crate::regla4d::duplicacion::{candidatos, fuera};
+    use crate::git::estado::{leer_blobs, listar_arbol_hasta};
+    use crate::regla4d::duplicacion::{TOPE_BLOB, candidatos, fuera};
     let (desde, texto) = crate::git::texto_de_rama(g, dir, NOMBRE, base).map_err(|_| "sin-diff")?;
-    let mut rutas = listar_arbol(g, dir, NOMBRE, &desde).map_err(|_| "sin-arbol")?;
-    rutas.retain(|r| !fuera(r));
+    // El tope se mira en el arbol, antes de leer: un binario grande de la
+    // base no llega a memoria (IMP-1 de la ronda 1).
+    let mut rutas =
+        listar_arbol_hasta(g, dir, NOMBRE, &desde, TOPE_BLOB as u64).map_err(|_| "sin-arbol")?;
+    let diff = super::Diff::leer(&texto);
+    // Un fichero que el diff borra no es original de nada: si se movio, su
+    // copia nueva no es una duplicacion (MEN-1 de la ronda 1).
+    rutas.retain(|r| !fuera(r) && !diff.borra(r));
     let refs: Vec<&str> = rutas.iter().map(String::as_str).collect();
     let blobs = leer_blobs(g, dir, NOMBRE, &desde, &refs).map_err(|_| "sin-blobs")?;
     let corpus: Vec<(String, String)> = rutas
@@ -785,7 +791,7 @@ fn leer_candidatos(
         .zip(blobs)
         .filter_map(|(r, b)| b.map(|b| (r, b)))
         .collect();
-    Ok(candidatos(super::Diff::leer(&texto).ficheros(), &corpus))
+    Ok(candidatos(diff.ficheros(), &corpus))
 }
 
 /// Una `ronda.json` del contrato vigente.
@@ -986,6 +992,28 @@ mod tests {
                 "- `scripts/d.sh:2` ~ `scripts/b.sh:2`",
                 "- `src/c.rs:3` ~ `src/a.rs:3`"
             ],
+            "{}",
+            s.stdout
+        );
+        Ok(())
+    }
+
+    /// IMP-2 y MEN-1 de la ronda 1: con `diff.mnemonicPrefix` (el diff contra
+    /// el worktree usaria `w/`) las rutas salen sin prefijo, y un fichero
+    /// movido sin commitear no sale como copia de su ruta vieja.
+    #[test]
+    fn candidatos_con_prefijos_mnemonicos_y_fichero_movido() -> R<()> {
+        let (raiz, r) = repo_con_copias("hallazgos-candidatos-movido")?;
+        sh(&raiz, &r, &["config", "diff.mnemonicPrefix", "true"])?;
+        std::fs::create_dir_all(r.join("src/nuevo"))?;
+        sh(&raiz, &r, &["mv", "src/a.rs", "src/nuevo/a.rs"])?;
+        let g = Git::nuevo().con_entorno(entorno(&raiz));
+        let s = super::candidatos_en(&g, &r, "develop", false, Idioma::Es);
+        assert_eq!(s.codigo, 0, "{}", s.stderr);
+        let vinetas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with("- ")).collect();
+        assert_eq!(
+            vinetas,
+            ["- `scripts/d.sh:2` ~ `scripts/b.sh:2`"],
             "{}",
             s.stdout
         );
