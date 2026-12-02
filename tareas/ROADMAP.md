@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-057, TASK-170, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
+- **En marcha:** TASK-057 (en diseño)
+- **Listas para empezar:** TASK-170, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -180,7 +180,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-056a | primitivas Git de tag y notas (parte a de TASK-056) | — | TASK-017 | ✅ terminada |
 | — | TASK-056b | orden tc2 release (parte b de TASK-056) | — | TASK-056a | ✅ terminada |
 | — | TASK-056c | hotfix por review y finish y release reproducible (parte c de TASK-056) | — | TASK-056b | ✅ terminada |
-| 1 | TASK-057 | F7-4 CHANGELOG generado al publicar, no en cada cierre | — | TASK-056a, TASK-056b, TASK-056c | lista para empezar |
+| 1 | TASK-057 | F7-4 CHANGELOG generado al publicar, no en cada cierre | — | TASK-056a, TASK-056b, TASK-056c | ▶ en diseño |
 | 2 | TASK-170 | F7-5 Regla 4D preventiva en todo el ciclo del plugin | — | TASK-055a, TASK-055b, TASK-055c | lista para empezar |
 
 ## H8 — Equipo, métricas e iteración del método
