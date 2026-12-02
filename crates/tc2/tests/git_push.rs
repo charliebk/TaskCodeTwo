@@ -92,7 +92,7 @@ fn push_reintenta_lo_transitorio_y_rechaza_lo_que_no_procede() {
         &["tag", "-a", "-m", "v0.2.0", "v0.2.0", "origin/develop"],
     );
     f.crudo(&otro, &["push", "-q", "origin", "v0.2.0"]);
-    let i = git::tag_anotado(&g, &clon, "v0.2.0", rama, &SIN_ESPERA);
+    let i = git::tag_anotado(&g, &clon, "v0.2.0", "v0.2.0", rama, &SIN_ESPERA);
     contrato(&i);
     assert_eq!(
         i.linea(),
@@ -100,7 +100,7 @@ fn push_reintenta_lo_transitorio_y_rechaza_lo_que_no_procede() {
     );
     assert_eq!(i.salida(false).codigo, 3);
     f.crudo(&clon, &["tag", "v0.0.9", "origin/develop"]);
-    let i = git::tag_anotado(&g, &clon, "v0.0.9", rama, &SIN_ESPERA);
+    let i = git::tag_anotado(&g, &clon, "v0.0.9", "v0.0.9", rama, &SIN_ESPERA);
     contrato(&i);
     assert_eq!(
         i.linea(),
@@ -142,7 +142,7 @@ fn push_reintenta_lo_transitorio_y_rechaza_lo_que_no_procede() {
         "comprobar-id denegada remoto=origin motivo=remoto-no-existe"
     );
     assert_eq!(i.salida(false).codigo, 8);
-    let i = git::tag_anotado(&g, &clon, "v9.0.0", rama, &SIN_ESPERA);
+    let i = git::tag_anotado(&g, &clon, "v9.0.0", "v9.0.0", rama, &SIN_ESPERA);
     contrato(&i);
     assert_eq!(
         i.linea(),
