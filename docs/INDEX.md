@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-170b — autorrevision 4D exigida en review y Disfraz mas estricto (parte b de TASK-170) · etiquetas: regla-4d · rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl · terminada 2026-12-02 · tareas/04-terminadas/TASK-170b/
 - TASK-170a — reutilizacion obligatoria en approve (parte a de TASK-170) · etiquetas: regla-4d · rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl · terminada 2026-12-02 · tareas/04-terminadas/TASK-170a/
 - TASK-057b — hotfix, convergencia y adendas de ADR (parte b de TASK-057) · etiquetas: (sin etiquetas) · rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e · terminada 2026-12-02 · tareas/04-terminadas/TASK-057b/
 - TASK-057a — CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057) · etiquetas: (sin etiquetas) · rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e · terminada 2026-12-02 · tareas/04-terminadas/TASK-057a/
