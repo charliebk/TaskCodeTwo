@@ -117,3 +117,7 @@ Entrega: `review` y `finish` aceptan `hotfix/*` contra `main`; `finish` mergea e
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-02: TASK-056a, TASK-056b, TASK-056c, todas en la misma rama. Este plan es el de TASK-056a; las demas partes se planifican al empezarlas.
+
+## Motivo para no trocear mas
+
+TASK-056a ya es una parte del troceo de TASK-056 aceptado por Carlos. De sus 90 min, unos 30 son la verificacion rapida; partirla otra vez dejaria primitivas sueltas sin valor propio y duplicaria esa verificacion.
