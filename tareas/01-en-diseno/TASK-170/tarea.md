@@ -6,10 +6,10 @@ sprint: 7
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
-actualizado: 2026-11-26
+actualizado: 2026-12-02
 dependencias: [TASK-055a, TASK-055b, TASK-055c]
 ---
 ## Objetivo
@@ -35,3 +35,9 @@ Que todo el codigo y todos los procesos (scripts, workflows, config) que se gene
 - [ ] Revision: las revisoras locales y la de CI reciben la Regla 4D, los Candidatos 4D y la orden de buscar todos los usos fuera del diff; duplicacion y disfraz reales son IMPORTANTE como minimo; se reutiliza lo que deje hecho TASK-055 sin duplicarlo
 - [ ] Procesos: la misma regla se aplica a scripts, workflows, plantillas y config, no solo al codigo Rust; con un caso de prueba en un script
 - [ ] Medicion: tc2 deja por tarea el recuento 4D (candidatos, hallazgos por D, mutantes) y la tendencia entre auditorias docs/auditoria-4d-*.md, para comprobar que las auditorias a posteriori van a menos
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T18:41:19Z | plan | automatico | persona | 0.20.0 |
