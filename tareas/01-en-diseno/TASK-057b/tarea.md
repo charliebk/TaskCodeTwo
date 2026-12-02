@@ -6,10 +6,10 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -37,3 +37,9 @@ Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin 
 - [ ] Con el tag de la release ya puesto sobre el merge y sin seccion en el CHANGELOG, `tc2 release` sale `ok` y la escribe
 - [ ] Las adendas de 2026-12-02 en `docs/adr/F1-1-carpeta-fija-y-rama-de-estado.md` y `docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md` nombran `CHANGELOG.md` en la rama de estado y TASK-057
 - [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T16:55:27Z | plan | automatico | persona | 0.20.0 |
