@@ -8,7 +8,7 @@
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
-TASK-057   F7-4 CHANGELOG generado al publicar, no en cada cierre                                           (sin asignar)
+TASK-057b  hotfix, convergencia y adendas de ADR (parte b de TASK-057)                                      (sin asignar)
 TASK-058b  hallazgos por severidad y «a la primera» (parte b de TASK-058)                                   (sin asignar)
 TASK-058c  minutos de CI repetidos por la API (parte c de TASK-058)                                         (sin asignar)
 TASK-059   F8-2 Presupuesto de tokens por carril con desglose                                               (sin asignar)
@@ -40,7 +40,7 @@ TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet     
 TASK-170   F7-5 Regla 4D preventiva en todo el ciclo del plugin                                             (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 140
+## Terminadas (04-terminadas) — 141
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -105,6 +105,7 @@ TASK-055c  finish exige Regla 4D en el ultimo informe de revision (parte c de TA
 TASK-056a  primitivas Git de tag y notas (parte a de TASK-056)                                                                        charlie.bk@gmail.com
 TASK-056b  orden tc2 release (parte b de TASK-056)                                                                                    charlie.bk@gmail.com
 TASK-056c  hotfix por review y finish y release reproducible (parte c de TASK-056)                                                    charlie.bk@gmail.com
+TASK-057a  CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057)                                               charlie.bk@gmail.com
 TASK-058a  nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058)                                                           charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                            charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                  charlie.bk@gmail.com

@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-057a (feature) — CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057) (2026-12-02)
 - TASK-056c (feature) — hotfix por review y finish y release reproducible (parte c de TASK-056) (2026-12-02)
 - TASK-056b (feature) — orden tc2 release (parte b de TASK-056) (2026-12-02)
 - TASK-056a (feature) — primitivas Git de tag y notas (parte a de TASK-056) (2026-12-02)
