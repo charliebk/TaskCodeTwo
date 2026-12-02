@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -39,6 +39,7 @@ Entrega: la orden `release` registrada en `lib.rs` con textos es/en: abre el PR 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T11:02:08Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-02T11:11:50Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
