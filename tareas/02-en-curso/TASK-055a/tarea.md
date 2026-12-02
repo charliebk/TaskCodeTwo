@@ -44,6 +44,12 @@ Objetivo de la tarea entera:
 - [ ] La vineta `delegar=implementacion|correccion` de `plugin/skills/auto/SKILL.md` exige, antes de pedir revision y anotado en `## Autorrevision`, buscar el helper existente, citar el criterio de cada cambio y mutar cada test nuevo (test con `include_str!`)
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — ae586c38
+- 4D — ae586c38: helper buscado (Cuerpo::seccion, patron OBJETIVO_PLANTILLA, Fallo::de_tarea, catalogo ciclo, estado::prueba, Fixture::cambiar_estado, Nada y finish de tests/terminar.rs); usos buscados (Terminar::nueva, terminar_en y "finish" en todo el repo: solo tests/terminar.rs, ajustado); criterios citados (C1 a C4 de la parte a); 8 tests mutados, los 8 en rojo
+- Divergencias: el texto del hueco sigue escrito en el literal de PLANTILLA y en RESULTADO_PLANTILLA (mismo patron que OBJETIVO_PLANTILLA; la coherencia la fija el test de cuerpo); la mutacion «comprobar despues del merge» se cubre quitando la comprobacion (finish llega a la plataforma Nada y hace panic).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
