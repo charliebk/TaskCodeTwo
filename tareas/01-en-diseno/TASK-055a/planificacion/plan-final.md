@@ -122,3 +122,7 @@ Entrega: `Terminar` (y `tc2 finish`) rechaza una tarea cuyo ultimo informe de re
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-02: TASK-055a, TASK-055b, TASK-055c, todas en la misma rama. Este plan es el de TASK-055a; las demas partes se planifican al empezarlas.
+
+## Motivo para no trocear mas
+
+TASK-055a ya es una parte del troceo de TASK-055 aceptado por Carlos. De sus 75 min, unos 30 son la verificacion rapida de esta maquina; partirla otra vez dejaria piezas sin valor propio y duplicaria esa verificacion.
