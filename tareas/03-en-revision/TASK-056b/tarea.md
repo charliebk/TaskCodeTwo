@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 4351322
-tokens_implementacion: null
+tokens_implementacion: 19098117
 tokens_revision: null
 creado: 2026-12-02
 actualizado: 2026-12-02
@@ -47,9 +47,12 @@ Entrega: la orden `release` registrada en `lib.rs` con textos es/en: abre el PR 
 | 2026-12-02T11:02:08Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T11:11:50Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-02T11:11:51Z | start | automatico | persona | 0.20.0 |
+| 2026-12-02T12:09:49Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-02T11:11:48Z | diseno | agente:a9bb48e9ef4d34c90 | 90 | 133834 | 4187277 | 30121 | 61 | 4351322 | - | - |
+| 2026-12-02T12:09:49Z | implementacion | sesion:6d482018-73bb-4d45-a5fe-cfaccadcf4be | 34 | 23168 | 8983486 | 6858 | 0 | 9013546 | - | - |
+| 2026-12-02T12:09:49Z | implementacion | agente:aef83c271b22e2594 | 116 | 231240 | 9799108 | 54107 | 19 | 10084571 | - | - |
