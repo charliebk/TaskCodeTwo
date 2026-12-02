@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ Entrega: `review` y `finish` aceptan `hotfix/*` contra `main`; `finish` mergea e
 |---|---|---|---|---|
 | 2026-12-02T13:11:55Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T13:18:39Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T13:18:41Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
