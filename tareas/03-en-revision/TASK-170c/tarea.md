@@ -57,6 +57,7 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 | 2026-12-02T22:22:12Z | start | automatico | persona | 0.20.0 |
 | 2026-12-02T22:38:02Z | review | automatico | persona | 0.20.0 |
 | 2026-12-02T22:53:56Z | review | automatico | persona | 0.20.0 |
+| 2026-12-02T23:06:59Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
