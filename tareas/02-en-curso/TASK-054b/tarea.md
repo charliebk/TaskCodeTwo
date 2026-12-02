@@ -38,6 +38,12 @@ Parte b del troceo de TASK-054 (F7-1 finish: merge en develop por la cola cuando
 - [ ] Repetir `tc2 finish` tras un merge ya hecho converge a `sin-cambios` sin volver a mergear (test T5)
 - [ ] `cargo xtask verificar` (perfil rapida) en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — c584b799
+- 4D — c584b799: helper buscado (git::traer, es_ancestro, actualizar_principal; estado::leer, tarea_de, con_dueno, como_orden; roadmap::transaccion_con_roadmap; ciclo::con_worktree y Terminar; config::de_base; puertas::modelo_de_base; revision::Entorno; con_plataforma y de_una_tarea; dobles Doble y Parcial, Fixture); usos buscados (guarda rama/base de review extraida a revision::rama_y_base y usada por review y finish; CONFIG_REVISOR movido a tests/comun y usado por revision.rs y terminar.rs; sin metodos nuevos en Plataforma ni Entorno propio); criterios citados (CA1 rechazada, CA2 esperando, CA3 verde, CA4 convergencia, MEN-1 de 054a); 13 tests mutados, los 13 en rojo
+- Divergencias con el plan: rama_y_base recibe el texto del carril (&'static Texto) y un con_lote en vez de un Mensaje; dentro_de sigue privado (finish no lo usa); T1b dentro de T1 y T5 detras de T4 para no montar mas repos reales; T5 con una plataforma que hace panic en cualquier llamada (con prs_abiertos vacio la mutacion del atajo sobrevivia por es_ancestro); la tarea ya terminada pasa por la transaccion, que contesta sin-cambios sin escribir.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
