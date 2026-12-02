@@ -345,7 +345,7 @@ pub fn politica(
                     paradas: vec![Fase::MergePr, Fase::Tag],
                     lote: false,
                 },
-                "hotfix" if rama.starts_with("hotfix/") => Politica {
+                "hotfix" if rama.starts_with(crate::tarea::PREFIJO_HOTFIX) => Politica {
                     base: "main",
                     roles_min: 1,
                     plan: false,

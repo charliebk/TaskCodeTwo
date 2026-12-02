@@ -18,35 +18,29 @@
 //!    solo una persona (`rechazada motivo=requiere-persona`), sin
 //!    plataforma, sobre el merge cuyo segundo padre es `origin/develop`.
 //!    Si no, el merge del PR `develop` -> `main` de
-//!    [`terminar::integrar_pr`]; sin PR, lo abre con las notas (idempotente)
-//!    y sale `esperando pr=<n>`.
+//!    [`terminar::integrar_pr`]; sin PR, lo abre con las notas (idempotente,
+//!    [`terminar::abrir_esperando`]) y sale `esperando pr=<n>`.
 //! 5. Con el merge hecho, el tag sobre el merge de `origin/main` cuyo
-//!    segundo padre es lo mergeado ([`git::merge_con_segundo_padre`]; sin
-//!    el, `rechazada motivo=merge-no-encontrado`, nunca la punta a ciegas),
-//!    con las notas como mensaje.
+//!    segundo padre es lo mergeado ([`terminar::merge_en_main`]; sin el,
+//!    `rechazada motivo=merge-no-encontrado`, nunca la punta a ciegas), con
+//!    las notas como mensaje ([`terminar::tag_sobre_merge`]).
 //!
 //! Linea: `release ok tag=vX.Y.Z commit=<c> [pr=<n>] notas=<k>`.
 
 use std::cmp::Ordering;
-use std::path::Path;
 
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{Fallo, como_orden};
-use crate::git::{self, Git, Paso};
+use crate::git;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::release as txt;
 use crate::identidad::Quien;
 use crate::plataforma::Plataforma;
-use crate::{revision, terminar};
+use crate::revision;
+use crate::terminar::{self, DEVELOP, MAIN};
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "release";
-
-/// Rama de la que sale la release.
-const DEVELOP: &str = "develop";
-
-/// Rama en la que se publica.
-const MAIN: &str = "main";
 
 /// `release vX.Y.Z` (sin `--json`, que quita `lib.rs`).
 pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
@@ -124,7 +118,11 @@ fn paso(e: &revision::Entorno<'_>, tag: &str) -> Result<Informe, Informe> {
     } else {
         let titulo = format!("Release {tag}");
         let cuerpo = notas.join("\n");
-        let sin_pr = |pl: &dyn Plataforma| Err(abrir(pl, tag, &titulo, &cuerpo));
+        let sin_pr = |pl: &dyn Plataforma| {
+            let pr = (DEVELOP, MAIN, titulo.as_str(), cuerpo.as_str());
+            let diag = Mensaje::nuevo(&txt::ESPERANDO_PR).con("tag", tag);
+            Err(terminar::abrir_esperando(pl, NOMBRE, pr, ("pr", diag)))
+        };
         let ramas = (DEVELOP, MAIN);
         // `sin_pr` nunca da `Ok`: sin PR mergeado no hay release que seguir.
         let Some(pr) = terminar::integrar_pr(e, p, NOMBRE, ramas, sin_pr)? else {
@@ -138,55 +136,14 @@ fn paso(e: &revision::Entorno<'_>, tag: &str) -> Result<Informe, Informe> {
         Some(n) => i.con("pr", n.to_string()),
         None => i,
     };
-    let (t, k) = poner_tag(g, p, (tag, &padre), ultimo.as_deref(), e.esperas).map_err(con_pr)?;
+    let merge = terminar::merge_en_main(g, p, NOMBRE, &padre).map_err(con_pr)?;
+    let notas = (ultimo.as_deref(), padre.as_str());
+    let (t, k) =
+        terminar::tag_sobre_merge(g, p, NOMBRE, (tag, &merge), notas, e.esperas).map_err(con_pr)?;
     if !t.resultado.es_exito() {
         return Err(con_pr(t));
     }
     let commit = t.valor("commit").unwrap_or_default().to_owned();
     let i = con_pr(Informe::nuevo(NOMBRE, t.resultado).con("commit", commit));
     Ok(i.con("notas", k.to_string()))
-}
-
-/// Sin PR de `develop` a `main`: lo abre (o da el que ya este abierto) con
-/// `titulo` y las notas, y la release queda `esperando pr=<n>`; si no se
-/// pudo abrir, el informe de `abrir-pr`.
-fn abrir(pl: &dyn Plataforma, tag: &str, titulo: &str, cuerpo: &str) -> Informe {
-    let a = pl.abrir_pr(DEVELOP, MAIN, titulo, cuerpo);
-    match (a.resultado, a.valor("pr")) {
-        (Resultado::Ok | Resultado::SinCambios, Some(n)) => {
-            Informe::nuevo(NOMBRE, Resultado::Esperando)
-                .con("pr", n)
-                .diagnostico(
-                    Mensaje::nuevo(&txt::ESPERANDO_PR)
-                        .con("pr", n)
-                        .con("tag", tag),
-                )
-        }
-        _ => a,
-    }
-}
-
-/// El tag anotado `tag` sobre el merge de `origin/main` cuyo segundo padre
-/// es `padre`, con las notas de `ultimo..padre` como mensaje; sin ese merge,
-/// `rechazada motivo=merge-no-encontrado`. Con el informe, cuantas notas.
-fn poner_tag(
-    g: &Git,
-    p: &Path,
-    (tag, padre): (&str, &str),
-    ultimo: Option<&str>,
-    esperas: &[std::time::Duration],
-) -> Paso<(Informe, usize)> {
-    let main = git::en_origin(MAIN);
-    let Some(merge) = git::merge_con_segundo_padre(g, p, NOMBRE, &main, padre)? else {
-        return Err(Fallo::rechazada(
-            "merge-no-encontrado",
-            Mensaje::nuevo(&txt::MERGE_NO_ENCONTRADO)
-                .con("tag", tag)
-                .con("padre", padre),
-        )
-        .informe(NOMBRE));
-    };
-    let notas = git::notas_release(g, p, NOMBRE, ultimo, padre)?;
-    let t = git::tag_anotado(g, p, tag, &notas.join("\n"), &merge, esperas);
-    Ok((t, notas.len()))
 }

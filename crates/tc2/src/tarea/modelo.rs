@@ -75,6 +75,10 @@ pub(crate) const OPCIONALES: [&str; 2] = ["lote", "base"];
 /// Prefijo de la rama de un lote (ADR F1-3, prefijo reservado; F1-16).
 pub const PREFIJO_LOTE: &str = "lote/";
 
+/// Prefijo de la rama de un hotfix (ADR F1-3): sale del ultimo tag de
+/// `main` y vuelve a `main` (F7-3).
+pub const PREFIJO_HOTFIX: &str = "hotfix/";
+
 /// `lote/<nombre>` con un nombre de letras minusculas ASCII, cifras, `-`,
 /// `_` o `.`, que empieza por letra o cifra y no pasa de 64 caracteres: la
 /// rama de un lote (F4-7). Es lo unico que admite la clave `base:`. Lo que
@@ -99,7 +103,7 @@ pub fn rama_de_lote_valida(rama: &str) -> bool {
 pub fn base_de<'a>(base: Option<&'a str>, rama: &str) -> &'a str {
     match base {
         Some(b) => b,
-        None if rama.starts_with("hotfix/") => "main",
+        None if rama.starts_with(PREFIJO_HOTFIX) => "main",
         None => "develop",
     }
 }

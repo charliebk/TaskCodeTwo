@@ -6,8 +6,20 @@ crate::i18n::textos! {
         en: "usage: finish [--json] TASK-NNN",
     }
     CARRIL_NO_SOPORTADO {
-        es: "la rama {rama} de la tarea {id} no va contra develop: finish solo integra en develop por ahora (los lotes los integra lote y los hotfix llegan con F7)",
-        en: "branch {rama} of task {id} does not target develop: finish only merges into develop for now (batches are merged by lote and hotfixes come with F7)",
+        es: "la rama {rama} de la tarea {id} no va contra develop ni es un hotfix/* contra main: finish integra en develop y los hotfix/* en main (los lotes los integra lote)",
+        en: "branch {rama} of task {id} neither targets develop nor is a hotfix/* against main: finish merges into develop and hotfix/* into main (batches are merged by lote)",
+    }
+    SIN_RELEASE_PREVIA {
+        es: "main no tiene ningun tag vX.Y.Z: el hotfix {rama} de la tarea {id} no tiene version que parchear; publica antes una release con tc2 release",
+        en: "main has no vX.Y.Z tag: hotfix {rama} of task {id} has no version to patch; publish a release first with tc2 release",
+    }
+    ESPERANDO_VUELTA {
+        es: "hotfix {rama} de la tarea {id} en main con el tag {tag}; PR {pr} de vuelta a develop abierto: relanza tc2 finish {id} cuando sus puertas esten en verde",
+        en: "hotfix {rama} of task {id} in main with tag {tag}; PR {pr} back to develop open: run tc2 finish {id} again when its gates are green",
+    }
+    MERGE_NO_ENCONTRADO {
+        es: "no hay en main un merge cuyo segundo padre sea {padre}: {orden} no pone el tag sobre la punta a ciegas",
+        en: "main has no merge whose second parent is {padre}: {orden} does not put the tag on the tip blindly",
     }
     SIN_PR {
         es: "la rama {rama} de la tarea {id} no tiene PR abierto ni esta integrada en develop: abrelo con tc2 review {id}",

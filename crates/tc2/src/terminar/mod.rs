@@ -10,8 +10,10 @@
 //!    `arreglo=tc2 review TASK-NNN`) salen sin conectar. Ya
 //!    `terminada`, salta al paso 5 (repetir converge a `sin-cambios`).
 //! 2. La rama y su base con la guarda de `review`
-//!    ([`revision::rama_y_base`]); `main` y `lote/*`,
-//!    `carril-no-soportado`. El modelo de la puerta de la base con su origen
+//!    ([`revision::rama_y_base`]); `lote/*` y `main` desde una rama que no
+//!    es `hotfix/*`, `carril-no-soportado`. Un `hotfix/*` contra `main` sigue
+//!    el flujo de [`hotfix`] (merge en `main`, tag de parche y vuelta a
+//!    `develop`) antes del paso 4. El modelo de la puerta de la base con su origen
 //!    de la configuracion ([`puertas::modelo_de_base`]); sin el,
 //!    `rechazada motivo=puertas-sin-origen` antes de conectar.
 //! 3. El PR abierto de la rama ([`Plataforma::prs_abiertos`] con la
@@ -25,16 +27,20 @@
 //! 5. El worktree de la tarea como en `descartar` (la rama se conserva) y
 //!    `develop` del principal al dia (`develop=`).
 //!
-//! Linea: `finish ok id=TASK-NNN rama=<r> [pr=<n>] worktree=<...>
-//! develop=<actualizado|al-dia|no-actualizado develop-motivo=<m>>`.
+//! Linea: `finish ok id=TASK-NNN rama=<r> [pr=<n>] [tag=vX.Y.Z [vuelta=<n>]]
+//! worktree=<...> develop=<actualizado|al-dia|no-actualizado
+//! develop-motivo=<m>>`.
+
+mod hotfix;
 
 use std::path::Path;
+use std::time::Duration;
 
 use crate::ciclo::{self, Terminar};
 use crate::config;
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{self, Fallo, Operacion, como_orden};
-use crate::git;
+use crate::git::{self, Git, Paso};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::terminar as txt;
 use crate::plataforma::{Plataforma, PrAbierto, Rol, puertas};
@@ -43,8 +49,12 @@ use crate::revision;
 /// Nombre de la orden y de la operacion de la rama de estado.
 pub const NOMBRE: &str = ciclo::TERMINAR;
 
-/// Rama del principal que se pone al dia tras el merge.
-const DEVELOP: &str = "develop";
+/// Rama del principal que se pone al dia tras el merge, de la que sale una
+/// release y a la que vuelve un hotfix.
+pub(crate) const DEVELOP: &str = "develop";
+
+/// Rama en la que se publican las releases y los hotfix.
+pub(crate) const MAIN: &str = "main";
 
 /// `finish TASK-NNN` (sin `--json`, que quita `lib.rs`).
 pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
@@ -94,11 +104,16 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     if !cambios.is_empty() {
         let (t, _) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
         let (rama, base) = revision::rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, false)?;
-        let pr = integrar(e, &principal, id, (&rama, &base))?;
+        let de_la_rama = if base == MAIN {
+            hotfix::integrar(e, &principal, &t, &rama)?
+        } else {
+            let pr = integrar(e, &principal, id, (&rama, &base))?;
+            pr.map(|p| ("pr", p.numero.to_string()))
+                .into_iter()
+                .collect()
+        };
         claves.push(("rama", rama));
-        if let Some(n) = pr {
-            claves.push(("pr", n.to_string()));
-        }
+        claves.extend(de_la_rama);
     }
     let con_claves = |mut i: Informe| {
         for (k, v) in &claves {
@@ -133,7 +148,7 @@ fn integrar(
     principal: &Path,
     id: &str,
     (rama, base): (&str, &str),
-) -> Result<Option<u64>, Informe> {
+) -> Result<Option<PrAbierto>, Informe> {
     let g = e.base.git;
     let sin_pr = |_: &dyn Plataforma| {
         let (r, b) = (git::en_origin(rama), git::en_origin(base));
@@ -145,8 +160,62 @@ fn integrar(
                 .informe(NOMBRE),
         )
     };
-    let pr = integrar_pr(e, principal, NOMBRE, (rama, base), sin_pr)?;
-    Ok(pr.map(|p| p.numero))
+    integrar_pr(e, principal, NOMBRE, (rama, base), sin_pr)
+}
+
+/// Sin PR de `rama` a `base`: lo abre (o da el que ya este abierto) con
+/// `titulo` y `cuerpo`, y la orden `op` queda `esperando` con el numero en
+/// la clave `clave` y el diagnostico `diag` con su `pr`; si no se pudo
+/// abrir, el informe de `abrir-pr`. Lo comun de `release` (el PR
+/// `develop` -> `main`) y del hotfix de `finish` (la vuelta a `develop`).
+pub(crate) fn abrir_esperando(
+    pl: &dyn Plataforma,
+    op: &str,
+    (rama, base, titulo, cuerpo): (&str, &str, &str, &str),
+    (clave, diag): (&str, Mensaje),
+) -> Informe {
+    let a = pl.abrir_pr(rama, base, titulo, cuerpo);
+    match (a.resultado, a.valor("pr")) {
+        (Resultado::Ok | Resultado::SinCambios, Some(n)) => {
+            Informe::nuevo(op, Resultado::Esperando)
+                .con(clave, n)
+                .diagnostico(diag.con("pr", n))
+        }
+        _ => a,
+    }
+}
+
+/// El merge del primer padre de `origin/main` cuyo segundo padre es `padre`
+/// ([`git::merge_con_segundo_padre`]): el unico sitio del tag de una release
+/// o de un hotfix. Sin el, `rechazada motivo=merge-no-encontrado` de la
+/// orden `op`, nunca la punta a ciegas.
+pub(crate) fn merge_en_main(g: &Git, p: &Path, op: &str, padre: &str) -> Paso<String> {
+    let main = git::en_origin(MAIN);
+    git::merge_con_segundo_padre(g, p, op, &main, padre)?.ok_or_else(|| {
+        Fallo::rechazada(
+            "merge-no-encontrado",
+            Mensaje::nuevo(&txt::MERGE_NO_ENCONTRADO)
+                .con("padre", padre)
+                .con("orden", op),
+        )
+        .informe(op)
+    })
+}
+
+/// El tag anotado `tag` sobre `merge` (el de [`merge_en_main`]) con las
+/// notas de `ultimo..hasta` ([`git::notas_release`]) como mensaje; repetirlo
+/// sobre el mismo commit converge. Con el informe, cuantas notas.
+pub(crate) fn tag_sobre_merge(
+    g: &Git,
+    p: &Path,
+    op: &str,
+    (tag, merge): (&str, &str),
+    (ultimo, hasta): (Option<&str>, &str),
+    esperas: &[Duration],
+) -> Paso<(Informe, usize)> {
+    let notas = git::notas_release(g, p, op, ultimo, hasta)?;
+    let t = git::tag_anotado(g, p, tag, &notas.join("\n"), merge, esperas);
+    Ok((t, notas.len()))
 }
 
 /// El merge del PR abierto de `rama` contra `base` si sus puertas estan en
