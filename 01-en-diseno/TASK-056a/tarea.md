@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -48,6 +48,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T07:08:45Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-02T08:50:53Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
