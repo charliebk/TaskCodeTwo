@@ -34,6 +34,12 @@ Entrega: `review` y `finish` aceptan `hotfix/*` contra `main`; `finish` mergea e
 - [ ] `crates/tc2/tests/terminar.rs` y `crates/tc2/tests/revision.rs` siguen en verde, salvo el test que esperaba el rechazo de `hotfix/`, que se adapta
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — f58e6469
+- 4D — f58e6469: helper buscado (integrar_pr, integrar, git::ultimo_tag/merge_con_segundo_padre/notas_release/tag_anotado/traer/es_ancestro/en_origin, distribucion::partes_version, revision::titulo_pr/cuerpo_pr, Terminar y con_worktree; release::poner_tag y release::abrir movidos a terminar como tag_sobre_merge, merge_en_main y abrir_esperando, sin copia; literal hotfix/ a PREFIJO_HOTFIX en los tres sitios; fixtures en_revision* generalizados con Caso y lanzar() comun a finish y release); usos buscados (dobles Apuntes reutilizados tras mergear: solo con Nada; test que esperaba el rechazo de hotfix/ adaptado); criterios citados (T7, T7b, T7c, T8, T9 y no regresion); 11 tests mutados, los 11 en rojo
+- Divergencias: la busqueda del merge (merge_en_main, con merge-no-encontrado) va aparte de tag_sobre_merge porque el hotfix necesita M antes del tag; abrir_esperando recibe la clave (pr o vuelta); MERGE_NO_ENCONTRADO sin el hueco del tag.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
