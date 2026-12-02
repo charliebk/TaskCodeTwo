@@ -28,6 +28,8 @@
 //! Linea: `finish ok id=TASK-NNN rama=<r> [pr=<n>] worktree=<...>
 //! develop=<actualizado|al-dia|no-actualizado develop-motivo=<m>>`.
 
+use std::path::Path;
+
 use crate::ciclo::{self, Terminar};
 use crate::config;
 use crate::contrato::{Informe, Resultado};
@@ -35,7 +37,7 @@ use crate::estado::{self, Fallo, Operacion, como_orden};
 use crate::git;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::terminar as txt;
-use crate::plataforma::{Rol, puertas};
+use crate::plataforma::{Plataforma, PrAbierto, Rol, puertas};
 use crate::revision;
 
 /// Nombre de la orden y de la operacion de la rama de estado.
@@ -123,18 +125,47 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     })
 }
 
-/// El merge del PR de `rama` contra `base` si sus puertas estan en verde:
-/// `Ok(Some(pr))` mergeado, `Ok(None)` si ya estaba en `origin/<base>` sin
-/// PR abierto; `Err` con el rechazo, la espera o el fallo, sin escribir.
+/// El merge del PR de la tarea `id`: el de [`integrar_pr`] con la rama
+/// «sin PR» de `finish`: si la rama ya esta en `origin/<base>`, el merge ya
+/// esta hecho (`Ok(None)`); si no, `rechazada motivo=sin-pr`.
 fn integrar(
     e: &revision::Entorno<'_>,
-    principal: &std::path::Path,
+    principal: &Path,
     id: &str,
     (rama, base): (&str, &str),
 ) -> Result<Option<u64>, Informe> {
     let g = e.base.git;
+    let sin_pr = |_: &dyn Plataforma| {
+        let (r, b) = (git::en_origin(rama), git::en_origin(base));
+        if git::es_ancestro(g, principal, NOMBRE, &r, &b)? {
+            return Ok(None);
+        }
+        Err(
+            Fallo::de_tarea("sin-pr", Mensaje::nuevo(&txt::SIN_PR).con("rama", rama), id)
+                .informe(NOMBRE),
+        )
+    };
+    let pr = integrar_pr(e, principal, NOMBRE, (rama, base), sin_pr)?;
+    Ok(pr.map(|p| p.numero))
+}
+
+/// El merge del PR abierto de `rama` contra `base` si sus puertas estan en
+/// verde (lo comun de `finish` y `release`): el modelo de la puerta de
+/// `base` con su origen de la configuracion (sin el, `rechazada
+/// motivo=puertas-sin-origen` antes de conectar), el PR de la rama leido con
+/// la persona, sus puertas y `merge-pr` con el `sha` evaluado.
+/// `Ok(Some(pr))` mergeado; sin PR abierto, lo que diga `sin_pr` (con la
+/// plataforma ya conectada); `Err` con el rechazo, la espera o el fallo, sin
+/// escribir. Los `Err` llevan `rama=` (y `pr=` si lo hay); `op` es la orden.
+pub(crate) fn integrar_pr(
+    e: &revision::Entorno<'_>,
+    principal: &Path,
+    op: &str,
+    (rama, base): (&str, &str),
+    sin_pr: impl FnOnce(&dyn Plataforma) -> Result<Option<PrAbierto>, Informe>,
+) -> Result<Option<PrAbierto>, Informe> {
     let con_rama = |i: Informe| i.con("rama", rama);
-    let modelo = config::de_base(g, principal)
+    let modelo = config::de_base(e.base.git, principal)
         .ok()
         .and_then(|c| c.plataforma)
         .and_then(|p| puertas::modelo_de_base(p.proveedor, p.revisor_id, base).ok());
@@ -142,9 +173,11 @@ fn integrar(
         return Err(con_rama(
             Fallo::rechazada(
                 "puertas-sin-origen",
-                Mensaje::nuevo(&txt::PUERTAS_SIN_ORIGEN).con("base", base),
+                Mensaje::nuevo(&txt::PUERTAS_SIN_ORIGEN)
+                    .con("base", base)
+                    .con("orden", op),
             )
-            .informe(NOMBRE),
+            .informe(op),
         ));
     };
     let p = (e.conectar)().map_err(con_rama)?;
@@ -154,17 +187,7 @@ fn integrar(
         .into_iter()
         .find(|x| x.rama == rama);
     let Some(abierto) = abierto else {
-        let (r, b) = (
-            format!("{}/{rama}", git::REMOTO),
-            format!("{}/{base}", git::REMOTO),
-        );
-        if git::es_ancestro(g, principal, NOMBRE, &r, &b).map_err(con_rama)? {
-            return Ok(None);
-        }
-        return Err(con_rama(
-            Fallo::de_tarea("sin-pr", Mensaje::nuevo(&txt::SIN_PR).con("rama", rama), id)
-                .informe(NOMBRE),
-        ));
+        return sin_pr(p.as_ref()).map_err(con_rama);
     };
     let con_pr = |i: Informe| con_rama(i).con("pr", abierto.numero.to_string());
     let puertas = p.estado_puertas(Rol::Persona, abierto.numero, &modelo);
@@ -175,5 +198,5 @@ fn integrar(
     if m.resultado != Resultado::Ok {
         return Err(con_pr(m));
     }
-    Ok(Some(abierto.numero))
+    Ok(Some(abierto))
 }

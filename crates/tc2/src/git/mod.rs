@@ -28,7 +28,7 @@ pub use guardar::{
     DIRECTORIOS_SECRETO, DIRECTORIOS_SECRETO_RAIZ, EXCEPCIONES_SECRETO, PATRONES_SECRETO,
     TAMANO_MAX, guardar, guardar_todo,
 };
-pub use notas::notas_release;
+pub use notas::{merge_con_segundo_padre, notas_release};
 pub use puerto::{ErrorGit, Git, PREFIJO_REFS_PROPIAS, SalidaCruda, SalidaGit, Subcomando};
 pub use rama::{
     comprobar_id, comprobar_id_salvo, crear_rama_y_worktree, fechas_de_ramas, ids_con_rama,
@@ -38,7 +38,7 @@ pub use remoto::{
     ESPERAS_PUSH, FalloRemoto, actualizar_principal, actualizar_rama, clasificar_fallo_remoto,
     fetch, push,
 };
-pub use tag::{tag_anotado, ultimo_tag};
+pub use tag::{es_tag_de_release, tag_anotado, ultimo_tag};
 pub use worktree::{quitar_worktree, worktree_publicado};
 
 use std::path::{Component, Path, PathBuf};

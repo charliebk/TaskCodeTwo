@@ -2,7 +2,7 @@
 //! de `calcularPorVersion` de taskctl 0.16 (`src/core/versiones-metricas.ts`):
 //!
 //! - solo las tareas `terminada`; las de cada version, en orden semver
-//!   ([`crate::actualizar_cli::comparar`]); las que no tienen version, en un
+//!   ([`distribucion::comparar`]); las que no tienen version, en un
 //!   grupo aparte al final (nunca se reparten por fecha);
 //! - rondas medias con dos decimales, sobre las tareas con informes;
 //! - tokens por fase: suma, cuantas tienen dato y media redondeada a la
@@ -93,7 +93,7 @@ pub fn por_version(filas: &[Fila]) -> Vec<GrupoVersion> {
         .iter()
         .filter_map(|f| f.version_cierre.as_deref())
         .collect();
-    versiones.sort_by(|a, b| crate::actualizar_cli::comparar(a, b).unwrap_or(a.cmp(b)));
+    versiones.sort_by(|a, b| distribucion::comparar(a, b).unwrap_or(a.cmp(b)));
     versiones.dedup();
     let de = |v: Option<&str>| -> Vec<&Fila> {
         terminadas

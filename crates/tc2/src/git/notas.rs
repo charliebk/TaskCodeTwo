@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::{Git, Paso, Subcomando, es_ancestro, exigir};
+use super::{Git, Paso, Subcomando, commit_de, es_ancestro, exigir};
 use crate::contrato::{Informe, Resultado};
 
 /// Las notas de una release: una linea por merge del primer padre en
@@ -23,6 +23,50 @@ pub fn notas_release(
         return Err(Informe::nuevo(op, Resultado::Uso).con("motivo", "argumento-invalido"));
     }
     let rango = desde.map_or_else(|| hasta.to_owned(), |d| format!("{d}..{hasta}"));
+    let mut notas = Vec::new();
+    for m in merges_del_primer_padre(git, dir, op, &rango)? {
+        if let (Some(d), Some(s)) = (desde, m.segundo.as_deref())
+            && es_ancestro(git, dir, op, s, d)?
+        {
+            continue;
+        }
+        notas.push(linea_de_merge(&m.mensaje));
+    }
+    Ok(notas)
+}
+
+/// El merge del primer padre de `en` (p. ej. `origin/main`) cuyo segundo
+/// padre es exactamente el commit de `padre` (p. ej. el `sha` de un PR
+/// mergeado u `origin/develop`), del mas nuevo al mas viejo, o `None` si no
+/// hay ninguno (o `padre` no existe). Nunca la punta a ciegas: es el commit
+/// que pone el tag de una release (F7-3).
+pub fn merge_con_segundo_padre(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    en: &str,
+    padre: &str,
+) -> Paso<Option<String>> {
+    let Some(padre) = commit_de(git, dir, op, padre)? else {
+        return Ok(None);
+    };
+    Ok(merges_del_primer_padre(git, dir, op, en)?
+        .into_iter()
+        .find(|m| m.segundo.as_deref() == Some(padre.as_str()))
+        .map(|m| m.commit))
+}
+
+/// Un merge del primer padre: su commit, su segundo padre y su mensaje.
+struct Merge {
+    commit: String,
+    segundo: Option<String>,
+    mensaje: String,
+}
+
+/// Los merges del primer padre de `rango`, del mas nuevo al mas viejo: el
+/// unico parser del `log --first-parent --merges` de las notas y del merge
+/// de una release.
+fn merges_del_primer_padre(git: &Git, dir: &Path, op: &str, rango: &str) -> Paso<Vec<Merge>> {
     let log = exigir(
         git,
         dir,
@@ -31,23 +75,30 @@ pub fn notas_release(
         &[
             "--first-parent",
             "--merges",
-            "--format=%P%x1f%B%x1e",
-            &rango,
+            "--format=%H%x1f%P%x1f%B%x1e",
+            rango,
             "--",
         ],
     )?;
-    let mut notas = Vec::new();
-    for registro in log.split('\x1e').map(str::trim).filter(|r| !r.is_empty()) {
-        let (padres, mensaje) = registro.split_once('\x1f').unwrap_or((registro, ""));
-        let segundo = padres.split_whitespace().nth(1);
-        if let (Some(d), Some(s)) = (desde, segundo)
-            && es_ancestro(git, dir, op, s, d)?
-        {
-            continue;
-        }
-        notas.push(linea_de_merge(mensaje));
-    }
-    Ok(notas)
+    Ok(log
+        .split('\x1e')
+        .map(str::trim)
+        .filter(|r| !r.is_empty())
+        .map(|registro| {
+            let mut campos = registro.splitn(3, '\x1f');
+            let commit = campos.next().unwrap_or_default().to_owned();
+            let segundo = campos
+                .next()
+                .and_then(|p| p.split_whitespace().nth(1))
+                .map(str::to_owned);
+            let mensaje = campos.next().unwrap_or_default().to_owned();
+            Merge {
+                commit,
+                segundo,
+                mensaje,
+            }
+        })
+        .collect())
 }
 
 /// La linea de notas de un mensaje de merge:

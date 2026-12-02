@@ -14,7 +14,7 @@ crate::i18n::textos! {
         en: "branch {rama} of task {id} has no open PR and is not merged into develop: open it with tc2 review {id}",
     }
     PUERTAS_SIN_ORIGEN {
-        es: "la configuracion de la base no da el origen de los checks de la puerta de {base} (plataforma y revisor_id): finish no mergea sin poder evaluarlos",
-        en: "the base configuration does not give the origin of the checks of the {base} gate (plataforma and revisor_id): finish does not merge without evaluating them",
+        es: "la configuracion de la base no da el origen de los checks de la puerta de {base} (plataforma y revisor_id): {orden} no mergea sin poder evaluarlos",
+        en: "the base configuration does not give the origin of the checks of the {base} gate (plataforma and revisor_id): {orden} does not merge without evaluating them",
     }
 }
