@@ -1,0 +1,57 @@
+---
+id: TASK-055a
+titulo: "Resultado obligatorio en finish y autorrevision en la peticion de implementacion (parte a de TASK-055)"
+tipo: feature
+sprint: 7
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: en-diseno
+plan_aprobado: false
+rama: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+asignado_a: charlie.bk@gmail.com
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: 1836258
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-11-14
+actualizado: 2026-12-02
+dependencias: [TASK-054a, TASK-054b]
+---
+## Objetivo
+
+Parte a del troceo de TASK-055 (F7-2 Resultado obligatorio en cada tarea), partes TASK-055a, TASK-055b, TASK-055c en la rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea.
+
+Entrega: `Terminar` (y por tanto `tc2 finish`) rechaza una tarea sin `## Resultado` relleno antes del merge, con el hueco de la plantilla en una sola constante, y la skill `auto` pide la autorrevision 4D al implementador.
+
+Objetivo de la tarea entera:
+
+> `## Resultado` obligatorio (qué se hizo, divergencias, hallazgos no corregidos)
+>
+> Tarea F7-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F7-1.
+>
+> Ampliacion (Carlos, 2026-11-22; equivalente a TASK-137 del repo TaskCode): regla 4D. El cierre y la revision aseguran que no se entrega codigo 4D: 1) Duplicacion: dos funciones o tipos que hacen lo mismo con pequenas diferencias; se reutiliza y generaliza (POO, traits o composicion como eje). 2) Desviacion: salir del objetivo de la tarea; si hay que cambiar la expectativa se bifurca una tarea o se propone el cambio sin salir del objetivo. 3) Diluvio: avalanchas de lineas y tipos donde bastan pocas lineas eficientes. 4) Disfraz: premisas de caso resuelto que no hacen nada o no se comprueban (tests que no prueban, stubs que aparentan).
+
+## Criterios de aceptacion
+
+- [ ] `tc2 finish TASK-NNN` con la tarea `en-revision` y `## Resultado` ausente, vacio o con el hueco `<obligatoria al cerrar: ...>` sale `rechazada motivo=resultado-sin-rellenar`, sin `merge_pr` y con la rama de estado intacta (test de integracion en `crates/tc2/tests/terminar.rs`)
+- [ ] Test unitario `terminar_exige_resultado` en `crates/tc2/src/ciclo/operacion.rs` con los tres rechazos y el caso relleno, que pasa a `terminada` con el `## Resultado` byte a byte
+- [ ] El hueco sale de una sola constante `RESULTADO_PLANTILLA` en `crates/tc2/src/tarea/cuerpo.rs` y `secciones_por_titulo_y_byte_a_byte` sigue en verde
+- [ ] La vineta `delegar=implementacion|correccion` de `plugin/skills/auto/SKILL.md` exige, antes de pedir revision y anotado en `## Autorrevision`, buscar el helper existente, citar el criterio de cada cambio y mutar cada test nuevo (test con `include_str!`)
+- [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T02:44:13Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T02:54:57Z | diseno | agente:a0db4b17267d5a2b8 | 54 | 96696 | 1715136 | 24372 | 40 | 1836258 | - | - |

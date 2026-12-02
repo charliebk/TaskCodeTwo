@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 255 min
+Duracion estimada: 75 min (parte a del troceo; la tarea entera estimaba 255 min)
 
 Senales: tres cambios con su verificacion (~30 min cada uno) y su revision (30-60 min cada uno); la parte b cambia el contrato de `hallazgos` (esquema, ejemplo, tablas). Se trocea: ver `## Troceo`.
 
@@ -118,3 +118,7 @@ Entrega: `Terminar` (y `tc2 finish`) rechaza una tarea cuyo ultimo informe de re
 - [ ] Si el informe de la ronda mas alta no tiene `## Regla 4D` o le falta alguna D, sale `rechazada motivo=regla-4d-sin-seccion`; si una ronda anterior no la tiene pero la ultima si, pasa (test con dos informes cuyos sha12 van en orden contrario a sus rondas)
 - [ ] Repetir `tc2 review` republica el `.md` con la seccion (test sobre `GuardarRevision::aplicar` con un `.md` antiguo)
 - [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-02: TASK-055a, TASK-055b, TASK-055c, todas en la misma rama. Este plan es el de TASK-055a; las demas partes se planifican al empezarlas.
