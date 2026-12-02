@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 345 min
+Duracion estimada: 90 min (parte a del troceo; la tarea entera estimaba 345 min)
 
 Senales: tres partes de 90, 120 y 135 min (implementacion, verificacion rapida ~30 min y revision 30-45 min cada una); toca `review` y `finish`, crea `release` y anade tres primitivas en `git/`. El hotfix cambia el contrato de `finish`. Va troceada (ver `## Troceo`).
 
@@ -113,3 +113,7 @@ Entrega: `review` y `finish` aceptan `hotfix/*` contra `main`; `finish` mergea e
 - [ ] T8 en verde: otra rama contra `main` sigue saliendo `carril-no-soportado`
 - [ ] `crates/tc2/tests/terminar.rs` y `crates/tc2/tests/revision.rs` siguen en verde, salvo el test que esperaba el rechazo de `hotfix/`, que se adapta
 - [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-02: TASK-056a, TASK-056b, TASK-056c, todas en la misma rama. Este plan es el de TASK-056a; las demas partes se planifican al empezarlas.

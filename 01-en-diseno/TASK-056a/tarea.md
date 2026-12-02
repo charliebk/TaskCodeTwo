@@ -1,0 +1,56 @@
+---
+id: TASK-056a
+titulo: "primitivas Git de tag y notas (parte a de TASK-056)"
+tipo: feature
+sprint: 7
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: en-diseno
+plan_aprobado: false
+rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+asignado_a: charlie.bk@gmail.com
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: 3018162
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-11-14
+actualizado: 2026-12-02
+dependencias: [TASK-017]
+---
+## Objetivo
+
+Parte a del troceo de TASK-056 (F7-3 release y hotfix con tag y notas desde los PR), partes TASK-056a, TASK-056b, TASK-056c en la rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de.
+
+Entrega: `git::ultimo_tag` (con `start` ya usandola), `git::notas_release` con el filtro de F1-3 y el formato de las tres plataformas, y `tag_anotado` con mensaje. Sin orden nueva todavia.
+
+Objetivo de la tarea entera:
+
+> `release` y `hotfix` con tag y notas desde los PR
+>
+> Tarea F7-3 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F2-2.
+
+## Criterios de aceptacion
+
+- [ ] T1 y T2 en verde: el ultimo tag es el de mayor version contenido en `origin/main` y `start` de un hotfix no cambia (tests en `crates/tc2/src/git/` y `crates/tc2/tests/toma.rs`)
+- [ ] T3 y T4 en verde: las notas de v0.2.0 omiten la vuelta del hotfix y el formato reconoce `#N`, `!N` y el respaldo
+- [ ] T5 en verde: el tag anotado lleva las notas y repetirlo da `sin-cambios`
+- [ ] Cada mutacion de T1 a T5 deja su test en rojo
+- [ ] Adenda en `docs/adr/F1-4-*.md`: sin comando `hotfix` (basta `new --tipo hotfix` + `start`/`review`/`finish`, F1-3) y las notas de la release en la descripcion del PR y en el mensaje del tag, sin fichero en el repo (el fichero es el CHANGELOG de TASK-057), con el motivo y la fecha
+- [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T07:08:45Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T08:50:41Z | diseno | agente:a305c2244d03a56ed | 68 | 132382 | 2859746 | 25966 | 59 | 3018162 | - | - |
