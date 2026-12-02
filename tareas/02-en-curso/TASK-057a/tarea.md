@@ -43,6 +43,13 @@ Objetivo de la tarea entera:
 - [ ] Dos tareas cerradas en paralelo con `finish`: ningun commit de `origin/develop` ni de la rama de estado toca `CHANGELOG.md`
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — 8b958e9c
+- code-quality-reviewer — 8b958e9c
+- 4D — 8b958e9c: helper buscado (estado::transaccion con Contexto::nuevo como estimacion, Operacion, Cambio, fecha::hoy, git::notas_release, ultimo_tag, terminar::tag_sobre_merge; la reserva de ROADMAP.md en config/validar.rs ampliada a CHANGELOG.md en la misma rama del match; fixtures de tests/terminar.rs con Caso generalizado); usos buscados (llamadores de tag_sobre_merge: release y hotfix; lector de tareas que ya ignoraba la raiz); criterios citados (C1 a C6 de la parte a); 9 tests mutados, los 9 en rojo
+- Divergencias: la publicacion en la convergencia del paso 2 de release se adelanta de la parte b porque el criterio 4 (repetir da changelog=sin-cambios) la necesita; la seccion ya presente se detecta por el tag del encabezado con cualquier fecha; la reserva de CHANGELOG.md en derivados[].escribe renombra el texto a GENERADOS_RESERVADOS y regenera config.schema.json.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
