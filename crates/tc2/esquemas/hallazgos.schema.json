@@ -292,6 +292,7 @@
             "fuera-de-tope",
             "hallazgo-invalido",
             "id-repetido",
+            "severidad-bajo-minimo-4d",
             "sin-evidencia",
             "evidencia-incompleta",
             "linea-fuera-del-diff",

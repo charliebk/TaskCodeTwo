@@ -21,15 +21,18 @@
 //! anotacion de la rama de estado no lleva la seleccion: `review` exige red
 //! y nunca queda pendiente.
 
+use std::cmp::Ordering;
+
 use crate::estado::{
     AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
     tarea_propia,
 };
 use crate::fecha::instante;
+use crate::i18n::Mensaje;
 use crate::i18n::catalogo::revision as txt;
 use crate::identidad::Quien;
 use crate::plan::operacion::modo_de_fila;
-use crate::tarea::{Asignado, EN_CURSO, EN_REVISION};
+use crate::tarea::{Asignado, Cuerpo, EN_CURSO, EN_REVISION};
 
 use super::NOMBRE;
 
@@ -129,6 +132,18 @@ impl Operacion for Revisar {
             ("de-otra-persona", &txt::DE_OTRA_PERSONA),
             &self.dueno,
         )?;
+        // TASK-170b: la autorrevision 4D, antes de mirar el estado, en las
+        // tareas aprobadas desde AUTORREVISION_4D_DESDE.
+        if matches!(t.estado.as_str(), EN_CURSO | EN_REVISION)
+            && exige_autorrevision_4d(&cuerpo)
+            && !matches!(cuerpo.autorrevision_4d(), Ok(Some(_)))
+        {
+            return Err(Fallo::de_tarea(
+                "sin-autorrevision-4d",
+                Mensaje::nuevo(&txt::SIN_AUTORREVISION_4D),
+                &self.id,
+            ));
+        }
         let anotada = self.anotar(&t);
         match t.estado.as_str() {
             EN_REVISION => {
@@ -161,6 +176,25 @@ impl Operacion for Revisar {
             self.decidido_por,
         )])
     }
+}
+
+/// Version de tc2 desde la que `review` exige la linea 4D de
+/// `## Autorrevision` (TASK-170b, adenda a F1-9). La columna `version` de
+/// `## Transiciones` mezcla la de taskctl (0.16.x, 0.20.x) y la de tc2: con
+/// un umbral 0.x se bloquearian las tareas de taskctl.
+pub const AUTORREVISION_4D_DESDE: &str = "2.0.0";
+
+/// Si `review` exige la autorrevision 4D: la ultima fila `approve` de
+/// `## Transiciones` es de [`AUTORREVISION_4D_DESDE`] o posterior. Sin fila
+/// `approve` o con una version que no es semver, no.
+pub(super) fn exige_autorrevision_4d(cuerpo: &Cuerpo) -> bool {
+    cuerpo
+        .transiciones()
+        .iter()
+        .rev()
+        .find(|f| f.fase == crate::plan::aprobar::NOMBRE)
+        .and_then(|f| distribucion::comparar(f.version, AUTORREVISION_4D_DESDE))
+        .is_some_and(|o| o != Ordering::Less)
 }
 
 /// Reconstruye un [`Revisar`] desde su anotacion
@@ -255,6 +289,67 @@ mod tests {
             .and_then(|c| c.first().map(|c| c.contenido.clone()))
             .unwrap_or_default();
         assert_eq!(nuevo, ya.replace("[\"p:rust\"]", "[\"p:vue\"]"));
+    }
+
+    /// Una tarea `en-curso` de ana con la fila `approve` de `version` (si
+    /// hay) y `autorrevision` como `## Autorrevision` (si hay).
+    fn aprobada(version: Option<&str>, autorrevision: Option<&str>) -> String {
+        let mut t = md("en-curso", ana().asignado().into());
+        if let Some(a) = autorrevision {
+            t = t.replace(
+                "## Transiciones",
+                &format!("## Autorrevision\n\n{a}\n\n## Transiciones"),
+            );
+        }
+        if let Some(v) = version {
+            t.push_str(&format!(
+                "| 2026-11-01T00:00:00Z | approve | manual | persona | {v} |\n"
+            ));
+        }
+        t
+    }
+
+    /// TASK-170b (C1): aprobada con 2.0.0, sin la linea 4D o sin `N tests
+    /// mutados`, `sin-autorrevision-4d` (tambien ya en revision); con `0
+    /// tests mutados` pasa.
+    #[test]
+    fn review_exige_la_autorrevision_4d() {
+        let op = Revisar::nueva("TASK-001", &ana(), AHORA);
+        let aplicar = |md: String| op.aplicar(&estado(&[("TASK-001", md)]));
+        for (caso, a) in [
+            ("sin linea", None),
+            ("sin N", Some("- 4D — e4dd026f: helper buscado")),
+        ] {
+            let r = aplicar(aprobada(Some("2.0.0"), a));
+            assert_eq!(motivo(&r), Some("sin-autorrevision-4d"), "{caso}: {r:?}");
+        }
+        let en_revision = aprobada(Some("2.0.0"), None).replace("en-curso", "en-revision");
+        assert_eq!(motivo(&aplicar(en_revision)), Some("sin-autorrevision-4d"));
+        let r = aplicar(aprobada(
+            Some("2.0.0"),
+            Some("- 4D — e4dd026f: usos buscados; 0 tests mutados"),
+        ));
+        assert!(r.as_ref().is_ok_and(|c| c.len() == 1), "{r:?}");
+    }
+
+    /// TASK-170b (C2): aprobada con 0.20.0 (taskctl), 0.0.0, una prerelease
+    /// de la 2.0.0, una version que no es semver o sin fila `approve`, no se
+    /// exige la linea 4D.
+    #[test]
+    fn aprobada_antes_del_umbral_no_se_bloquea() {
+        let op = Revisar::nueva("TASK-001", &ana(), AHORA);
+        for v in [
+            Some("0.20.0"),
+            Some("0.0.0"),
+            Some("2.0.0-rc.1"),
+            Some("dos"),
+            None,
+        ] {
+            let r = op.aplicar(&estado(&[("TASK-001", aprobada(v, None))]));
+            assert!(r.as_ref().is_ok_and(|c| c.len() == 1), "{v:?}: {r:?}");
+        }
+        let r = op.aplicar(&estado(&[("TASK-001", aprobada(Some("2.1.0"), None))]));
+        assert_eq!(motivo(&r), Some("sin-autorrevision-4d"));
     }
 
     #[test]

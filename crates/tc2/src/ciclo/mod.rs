@@ -657,11 +657,7 @@ fn paso_reanudar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
 /// `fetch`. Nada se escribe.
 fn commit_disponible(g: &Git, dir: &Path, rama: &str, sha: &str) -> Result<(), Informe> {
     let principal = git::localizar_principal(g, dir)?;
-    let contiene = |referencia: &str| -> Result<bool, Informe> {
-        Ok(git::commit_de(g, &principal, REANUDAR, sha)?.is_some()
-            && git::commit_de(g, &principal, REANUDAR, referencia)?.is_some()
-            && git::es_ancestro(g, &principal, REANUDAR, sha, referencia)?)
-    };
+    let contiene = |referencia: &str| git::contiene(g, &principal, REANUDAR, sha, referencia);
     let local = format!("refs/heads/{rama}");
     if contiene(&local)? {
         return Ok(());

@@ -269,7 +269,9 @@ Evidencia mínima por tipo (`tipo` y sus campos, llenos, ninguno de otro tipo):
 Motivos de rechazo (ids estables, en el orden en que se comprueban):
 `sin-bloque`, `bloque-repetido`, `json-invalido` (no se cierra, no es JSON o
 no es una lista), `fuera-de-tope` (más de 100 hallazgos),
-`hallazgo-invalido`, `id-repetido`, `sin-evidencia`, `evidencia-incompleta`,
+`hallazgo-invalido`, `id-repetido`, `severidad-bajo-minimo-4d` (con
+`regla_4d` por debajo de la severidad mínima de esa D), `sin-evidencia`,
+`evidencia-incompleta`,
 `linea-fuera-del-diff`, `mutante-no-coincide`, `mutante-sin-cambio`,
 `borde-sin-diferencia` y `paso-rojo-no-esta`. Que haya rechazos no es un
 fallo de la orden: sale `ok`, y qué hallazgos ponen el check en rojo lo

@@ -157,6 +157,15 @@ pub(crate) fn es_ancestro(git: &Git, dir: &Path, op: &str, a: &str, b: &str) -> 
     }
 }
 
+/// Si el commit `sha`, que viene de texto, existe y esta contenido en
+/// `referencia` (que tambien tiene que existir). Unico sitio que combina
+/// [`commit_de`] con [`es_ancestro`] para validar un sha leido de una tarea.
+pub(crate) fn contiene(git: &Git, dir: &Path, op: &str, sha: &str, referencia: &str) -> Paso<bool> {
+    Ok(commit_de(git, dir, op, sha)?.is_some()
+        && commit_de(git, dir, op, referencia)?.is_some()
+        && es_ancestro(git, dir, op, sha, referencia)?)
+}
+
 /// Rama local en la que esta `dir`, o `None` si HEAD esta suelto.
 pub(crate) fn rama_actual(git: &Git, dir: &Path, op: &str) -> Paso<Option<String>> {
     let s = exigir(

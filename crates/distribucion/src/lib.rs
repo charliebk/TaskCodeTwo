@@ -293,8 +293,9 @@ pub fn es_sha(t: &str) -> bool {
     matches!(t.len(), 40 | 64) && hex_minuscula(t)
 }
 
-/// Solo cifras hexadecimales en minusculas (MEN-1 de TASK-161).
-fn hex_minuscula(t: &str) -> bool {
+/// Solo cifras hexadecimales en minusculas (MEN-1 de TASK-161); tambien
+/// valida el sha corto de la linea 4D de `## Autorrevision` (TASK-170b).
+pub fn hex_minuscula(t: &str) -> bool {
     t.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 

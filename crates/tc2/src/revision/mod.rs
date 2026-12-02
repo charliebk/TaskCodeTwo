@@ -225,6 +225,35 @@ pub(crate) fn rama_y_base(
     Ok((rama, base))
 }
 
+/// TASK-170b: el commit `sha` de la linea 4D de `## Autorrevision` tiene que
+/// estar en la rama local `rama` (ancestro: anotar la linea crea commits
+/// detras) y no en `origin/<base>` (ya traido). Si no, `rechazada
+/// motivo=autorrevision-4d-fuera-de-rama` con `commit=` y `rama=`.
+fn autorrevision_en_rama(
+    g: &Git,
+    principal: &Path,
+    id: &str,
+    (rama, base): (&str, &str),
+    sha: &str,
+) -> Result<(), Informe> {
+    let en_rama = git::contiene(g, principal, NOMBRE, sha, &format!("refs/heads/{rama}"))?;
+    let base_remota = format!("refs/remotes/{}", git::en_origin(base));
+    if en_rama && !git::contiene(g, principal, NOMBRE, sha, &base_remota)? {
+        return Ok(());
+    }
+    Err(Fallo::de_tarea(
+        "autorrevision-4d-fuera-de-rama",
+        Mensaje::nuevo(&txt::AUTORREVISION_4D_FUERA_DE_RAMA)
+            .con("commit", sha)
+            .con("rama", rama)
+            .con("base", base),
+        id,
+    )
+    .informe(NOMBRE)
+    .con("commit", sha)
+    .con("rama", rama))
+}
+
 fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let (g, dir, ahora) = (e.base.git, e.base.dir, e.base.ahora);
     // 1. Lo de ahora del remoto: el estado y la rama.
@@ -263,6 +292,13 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
             Fallo::rechazada("plataforma", Mensaje::nuevo(&txt::SIN_ORIGIN)).informe(NOMBRE),
         );
     };
+    // TASK-170b: el sha de la linea 4D (la puerta de `Revisar` ya exigio que
+    // se lea), de la rama y no de la base, antes de empujar.
+    if operacion::exige_autorrevision_4d(&cuerpo)
+        && let Ok(Some(a)) = cuerpo.autorrevision_4d()
+    {
+        autorrevision_en_rama(g, &principal, id, (&rama, &base), &a.sha)?;
+    }
     // 4. La seleccion de revision (F6-3), con el diff de la rama y lo de la
     // base; no cambia nada si falla: lo dice en `avisos`.
     let sel = seleccion_de(g, &principal, (&rama, &base), (&t, &cuerpo), e.claude);
@@ -569,6 +605,60 @@ mod tests {
              - Plan: `taskcodetwo/tareas:TASK-048/planificacion/plan-final.md`\n\n\
              Abierto por `tc2 review TASK-048` con la identidad del agente (F6-2).\n"
         );
+    }
+
+    /// TASK-170b (C1): el sha de la linea 4D vale si es un commit de la rama
+    /// que no esta en `origin/<base>`; el de la base o uno que no existe dan
+    /// `autorrevision-4d-fuera-de-rama` con `commit=` y `rama=`.
+    #[test]
+    fn contiene_el_sha_de_la_rama_y_no_el_de_la_base() -> crate::git::prueba::R<()> {
+        use crate::git::prueba::{aislar, carpeta, entorno, sh};
+        let raiz = carpeta("revision-autorrevision-4d")?;
+        aislar(&raiz)?;
+        sh(&raiz, &raiz, &["init", "-q", "-b", "develop", "repo"])?;
+        let repo = raiz.join("repo");
+        let commit = |m: &str| -> crate::git::prueba::R<String> {
+            sh(&raiz, &repo, &["commit", "-q", "--allow-empty", "-m", m])?;
+            sh(&raiz, &repo, &["rev-parse", "HEAD"])
+        };
+        let de_base = commit("base")?;
+        sh(
+            &raiz,
+            &repo,
+            &["update-ref", "refs/remotes/origin/develop", &de_base],
+        )?;
+        sh(
+            &raiz,
+            &repo,
+            &["switch", "-q", "-c", "feature/task-001-uno"],
+        )?;
+        let de_rama = commit("trabajo")?;
+        commit("anota la autorrevision")?;
+        let g = Git::nuevo().con_entorno(entorno(&raiz));
+        let comprobar = |sha: &str| {
+            autorrevision_en_rama(
+                &g,
+                &repo,
+                "TASK-001",
+                ("feature/task-001-uno", "develop"),
+                sha,
+            )
+        };
+        comprobar(&de_rama[..8]).map_err(|i| i.linea())?;
+        for sha in [&de_base[..8], "deadbeef"] {
+            let i = comprobar(sha)
+                .err()
+                .ok_or(format!("{sha} tenia que fallar"))?;
+            assert_eq!(
+                i.valor("motivo"),
+                Some("autorrevision-4d-fuera-de-rama"),
+                "{}",
+                i.linea()
+            );
+            assert_eq!(i.valor("commit"), Some(sha), "{}", i.linea());
+            assert_eq!(i.valor("rama"), Some("feature/task-001-uno"));
+        }
+        Ok(())
     }
 
     /// TASK-054b T8 y TASK-056c T8: la guarda de rama y base de `review` y
