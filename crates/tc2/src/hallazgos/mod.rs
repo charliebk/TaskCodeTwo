@@ -373,7 +373,6 @@ struct Cabecera {
     fichero: String,
     linea: u32,
     descripcion: String,
-    #[serde(default)]
     regla_4d: Option<Regla4d>,
 }
 
