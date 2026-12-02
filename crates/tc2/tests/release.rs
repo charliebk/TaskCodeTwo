@@ -11,6 +11,8 @@
 //! - T6c: sin merges nuevos en `develop`, `nada-que-publicar`.
 //! - T6d: con el merge ya hecho y sin PR, el agente recibe
 //!   `requiere-persona` sin tag; la persona pone el tag sobre ese merge.
+//! - IMP-1: un tag sobre la punta de `develop` ya en `main` no es una
+//!   release publicada: `version-no-mayor`, no `sin-cambios`.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -178,6 +180,11 @@ fn release_abre_el_pr_mergea_pone_el_tag_y_repetir_converge() {
             // `main` avanza antes del tag: el tag no va a su punta.
             git(&["commit", "-q", "--allow-empty", "-m", "otro en main"]);
             git(&["push", "-q", "origin", "main"]);
+            // `develop` avanza tras el merge: el merge se busca por el `sha`
+            // evaluado, no por la punta de `develop`.
+            git(&["checkout", "-q", "-B", "develop", "origin/develop"]);
+            git(&["commit", "-q", "--allow-empty", "-m", "otro en develop"]);
+            git(&["push", "-q", "origin", "develop"]);
         })),
         ..Apuntes::default()
     });
@@ -243,6 +250,31 @@ fn release_sin_merges_nuevos_no_publica_nada() {
     assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
     assert_eq!(i.valor("motivo"), Some("nada-que-publicar"));
     assert_eq!(tags(&f, &bare), "");
+}
+
+/// IMP-1 de la ronda 1: un `v0.1.0` publicado sobre la punta de `develop`
+/// (ancestro de `main` por el segundo padre del merge, pero no un merge de
+/// `main`) no da por publicada la release: sin el atajo, `v0.1.0` ya esta en
+/// `main` y sale `version-no-mayor`, nunca `sin-cambios`.
+#[test]
+fn release_con_el_tag_fuera_del_merge_de_main_no_converge() {
+    let f = Fixture::nueva("release-tag-fuera");
+    let g = f.git();
+    let (bare, clon) = con_un_merge(&f);
+    f.crudo(
+        &clon,
+        &["tag", "-a", "-m", "v0.1.0", "v0.1.0", "origin/develop"],
+    );
+    f.crudo(&clon, &["push", "-q", "origin", "v0.1.0"]);
+    let otro = f.otro_clon(&bare, "otro");
+    mergear_develop_en_main(&f, &otro, "release a mano");
+    let antes = tags(&f, &bare);
+
+    let i = release_con(&g, &clon, &Nada, &persona, &["v0.1.0"]);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("version-no-mayor"));
+    assert_eq!(tags(&f, &bare), antes);
 }
 
 /// T6d: con `develop` ya mergeado en `main` a mano y sin PR, el agente
