@@ -38,6 +38,13 @@ Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin 
 - [ ] Las adendas de 2026-12-02 en `docs/adr/F1-1-carpeta-fija-y-rama-de-estado.md` y `docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md` nombran `CHANGELOG.md` en la rama de estado y TASK-057
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — e60363c9
+- code-quality-reviewer — e60363c9
+- 4D — e60363c9: helper buscado (release::changelog::publicar y PublicarChangelog, terminar::tag_sobre_merge, con de hotfix.rs; fixtures repo, merge_en_develop, mergear, lanzar con Nada, release_en_verde, notas_de, changelog_de); usos buscados (correspondencia escrito/sin-cambios solo en changelog.rs con la constante ESCRITO; unico llamador previo de publicar); criterios citados (C1 a C5 de la parte b); 11 tests mutados, los 11 en rojo (M4a y M7 en aserciones previas del mismo test; M4b dirigida para T2)
+- Divergencias: se expone changelog::ESCRITO para no repetir el literal en release/mod.rs; el paso 2 de release sale ok cuando escribe la seccion (D2).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
