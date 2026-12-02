@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1309652
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
@@ -39,3 +39,9 @@ Entrega: las instrucciones del revisor IA describen las cuatro D, cada hallazgo 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T04:10:01Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T04:15:05Z | diseno | agente:a6733d72ed2c228f7 | 48 | 74478 | 1218971 | 16155 | 36 | 1309652 | - | - |
