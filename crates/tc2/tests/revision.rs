@@ -33,7 +33,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use comun::http_mock::{Mock, serie};
 use comun::plataforma::{Doble, Parcial};
-use comun::{Fixture, escribir};
+use comun::{CONFIG_REVISOR, Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado::{self, Operacion};
 use tc2::git::Git;
@@ -45,10 +45,6 @@ use tc2::plataforma::{
 use tc2::{revision, toma};
 
 type Entorno = Vec<(OsString, OsString)>;
-
-/// `config.yml` de la base con el origen del check (GitHub y el revisor
-/// 99001).
-const CONFIG_REVISOR: &str = "---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n";
 
 /// Estado de la plataforma doble (`Doble<Rc<Apuntes>>`): da `extra` como
 /// entorno de push y abre un PR (el 12) la primera vez; apunta las URL y los
