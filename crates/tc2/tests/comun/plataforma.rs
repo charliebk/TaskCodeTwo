@@ -98,8 +98,9 @@ impl<P: Parcial> Plataforma for Doble<P> {
     }
 }
 
-/// Estado de la plataforma doble de `finish` y `release`: da `abiertos` y
-/// `puertas`, apunta los roles, los modelos, los PR abiertos (rama, base,
+/// Estado de la plataforma doble de `finish` y `release`: da `abiertos` (sin
+/// los ya mergeados) y `puertas`, apunta los roles, los modelos, los PR
+/// abiertos (rama, base,
 /// titulo y cuerpo; `abrir-pr` da el PR `pr_nuevo`) y los merges pedidos y,
 /// al mergear, corre `mergear` (el merge de verdad en el remoto).
 #[derive(Default)]
@@ -117,7 +118,10 @@ pub struct Apuntes {
 impl Parcial for Rc<Apuntes> {
     fn prs_abiertos(&self, rol: Rol) -> Paso<Vec<PrAbierto>> {
         self.roles.borrow_mut().push(rol);
-        Ok(self.abiertos.clone())
+        // Como la plataforma real: un PR ya mergeado no esta abierto.
+        let merges = self.merges.borrow();
+        let abierto = |p: &&PrAbierto| !merges.iter().any(|(n, _)| *n == p.numero);
+        Ok(self.abiertos.iter().filter(abierto).cloned().collect())
     }
     fn abrir_pr(&self, rama: &str, base: &str, titulo: &str, cuerpo: &str) -> Informe {
         let pedido = [rama, base, titulo, cuerpo].map(str::to_owned);
