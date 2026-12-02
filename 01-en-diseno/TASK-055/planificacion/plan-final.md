@@ -89,6 +89,8 @@ Respuestas (Carlos, 2026-12-01): 6) trocear en a, b y c; 3) solo en `finish`, si
 
 Duracion estimada: 75 min
 
+Entrega: `Terminar` (y por tanto `tc2 finish`) rechaza una tarea sin `## Resultado` relleno antes del merge, con el hueco de la plantilla en una sola constante, y la skill `auto` pide la autorrevision 4D al implementador.
+
 - [ ] `tc2 finish TASK-NNN` con la tarea `en-revision` y `## Resultado` ausente, vacio o con el hueco `<obligatoria al cerrar: ...>` sale `rechazada motivo=resultado-sin-rellenar`, sin `merge_pr` y con la rama de estado intacta (test de integracion en `crates/tc2/tests/terminar.rs`)
 - [ ] Test unitario `terminar_exige_resultado` en `crates/tc2/src/ciclo/operacion.rs` con los tres rechazos y el caso relleno, que pasa a `terminada` con el `## Resultado` byte a byte
 - [ ] El hueco sale de una sola constante `RESULTADO_PLANTILLA` en `crates/tc2/src/tarea/cuerpo.rs` y `secciones_por_titulo_y_byte_a_byte` sigue en verde
@@ -99,6 +101,8 @@ Duracion estimada: 75 min
 
 Duracion estimada: 100 min
 
+Entrega: las instrucciones del revisor IA describen las cuatro D, cada hallazgo puede llevar su D en el contrato `hallazgos` y el informe de la tarea escribe la seccion `## Regla 4D`.
+
 - [ ] `tc2 hallazgos instrucciones` (y `prompt::componer`) describe las cuatro D con un ejemplo cada una y clasifica como IMPORTANTE la duplicacion y el disfraz reales (test sobre `instrucciones()` que recorre `Regla4d::TODAS`)
 - [ ] El hallazgo admite `regla_4d` opcional con los cuatro valores; `esquemas/hallazgos.schema.json` y `EJEMPLO` lo recogen, el test esquema/ejemplo sigue en verde y un valor desconocido se rechaza
 - [ ] `InformeTarea::markdown()` escribe `## Regla 4D` con una linea por D (`- Duplicacion: <ids abiertos>` o `cumple`), con test de un abierto de duplicacion y un cerrado de disfraz
@@ -107,6 +111,8 @@ Duracion estimada: 100 min
 ### Parte c: finish exige Regla 4D en el ultimo informe de revision
 
 Duracion estimada: 80 min
+
+Entrega: `Terminar` (y `tc2 finish`) rechaza una tarea cuyo ultimo informe de revision guardado no trae `## Regla 4D` completa, leyendo los informes de la rama de estado.
 
 - [ ] Sin `TASK-NNN/revision/revision-ia-*.json` en la rama de estado, `tc2 finish` sale `rechazada motivo=regla-4d-sin-informe`, sin merge (test unitario en `crates/tc2/src/ciclo/operacion.rs` y de integracion en `crates/tc2/tests/terminar.rs`)
 - [ ] Si el informe de la ronda mas alta no tiene `## Regla 4D` o le falta alguna D, sale `rechazada motivo=regla-4d-sin-seccion`; si una ronda anterior no la tiene pero la ultima si, pasa (test con dos informes cuyos sha12 van en orden contrario a sus rondas)
