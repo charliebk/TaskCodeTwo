@@ -14,6 +14,8 @@
 //!   (T5b).
 //! - F7-2 (TASK-055a): sin `## Resultado` relleno, rechazo sin `merge-pr`
 //!   ni escritura.
+//! - TASK-055c: sin informe de la revision IA guardado, rechazo con
+//!   `arreglo=tc2 review TASK-001`, sin conectar ni escribir.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -28,6 +30,7 @@ use comun::{CONFIG_REVISOR, Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado::{self, Operacion};
 use tc2::git::Git;
+use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::identidad::Quien;
 use tc2::plataforma::{ModeloPuertas, Paso, Plataforma, PrAbierto, Rol, puertas};
 use tc2::tarea::Documento;
@@ -86,9 +89,30 @@ fn ana() -> Result<Quien, Informe> {
     Ok(Quien::Agente(comun::remoto::cuenta(7, "ana")))
 }
 
-/// Como [`en_revision_con_hueco`], con `## Resultado` relleno en la rama de
-/// estado (lo que exige `finish`, F7-2).
+/// Como [`en_revision_sin_informe`], con el informe en verde de la revision
+/// IA de la cabeza de su rama guardado por `GuardarRevision` (lo que deja
+/// `tc2 review`, con la seccion de la Regla 4D que exige `finish`,
+/// TASK-055c).
 fn en_revision(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
+    let (bare, clon, wt) = en_revision_sin_informe(f, g);
+    let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    let informe = InformeTarea::nuevo(
+        "TASK-001",
+        (12, &sha, 1),
+        ("success", Dictamen::Verde),
+        "r",
+        Vec::new(),
+    );
+    let op = revision::GuardarRevision::nueva("TASK-001", &ana().unwrap(), &informe);
+    let ctx = estado::Contexto::nuevo(g, &clon, &catalogo, None);
+    let i = estado::transaccion(&ctx, &op);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    (bare, clon, wt)
+}
+
+/// Como [`en_revision_con_hueco`], con `## Resultado` relleno en la rama de
+/// estado (lo que exige `finish`, F7-2), sin informe de la revision IA.
+fn en_revision_sin_informe(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
     let (bare, clon, wt) = en_revision_con_hueco(f, g);
     f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
         let md = md.expect("TASK-001/tarea.md en la rama de estado");
@@ -393,6 +417,27 @@ fn finish_sin_resultado_rechaza_sin_merge_ni_escritura() {
 
     assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
     assert_eq!(i.valor("motivo"), Some("resultado-sin-rellenar"));
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+    assert!(wt.exists());
+}
+
+/// TASK-055c criterio 1: con `## Resultado` relleno y sin ningun informe de
+/// la revision IA guardado, `rechazada motivo=regla-4d-sin-informe
+/// arreglo=tc2 review TASK-001` antes de conectar (`Nada`) y con la rama de
+/// estado intacta.
+#[test]
+fn finish_sin_informe_rechaza_sin_merge() {
+    let f = Fixture::nueva("finish-sin-informe");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_sin_informe(&f, &g);
+    let antes = rama_estado(&f, &bare);
+
+    let i = finish(&g, &clon, &Nada);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("regla-4d-sin-informe"));
+    assert_eq!(i.valor("arreglo"), Some("tc2 review TASK-001"));
     assert_eq!(estado_en(&f, &bare), "en-revision");
     assert_eq!(rama_estado(&f, &bare), antes);
     assert!(wt.exists());

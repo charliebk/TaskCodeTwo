@@ -65,7 +65,8 @@ use crate::transcripcion::{Medida, medir};
 
 pub use liberar::{DIAS_POR_DEFECTO, Dejar, LIBERAR, Liberar, REASIGNAR, Reasignar};
 pub use operacion::{
-    DESCARTAR, Descartar, MOTIVO_MAX, Pausar, TERMINAR, Terminar, motivo_valido, nota_valida,
+    DESCARTAR, Descartar, MOTIVO_MAX, Pausar, REGLA_4D_SIN_INFORME, REGLA_4D_SIN_SECCION, TERMINAR,
+    Terminar, motivo_valido, nota_valida,
 };
 
 /// Reconstruye una operacion de este modulo desde su anotacion (para el

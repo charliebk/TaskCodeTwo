@@ -33,7 +33,10 @@
 //!   `finish`, detras del merge en la plataforma; ya terminada,
 //!   `sin-cambios`. Sin `## Resultado` relleno (F7-2,
 //!   [`Cuerpo::resultado_relleno`]), `rechazada
-//!   motivo=resultado-sin-rellenar`. Exige red.
+//!   motivo=resultado-sin-rellenar`. Sin informe de la revision IA
+//!   guardado, `motivo=regla-4d-sin-informe`; con alguno de la ronda mas
+//!   alta sin la seccion `## Regla 4D` completa, `motivo=regla-4d-sin-seccion`
+//!   (TASK-055c, [`informes_de_ultima_ronda`]). Exige red.
 
 use std::cell::Cell;
 
@@ -42,11 +45,13 @@ use crate::estado::{
     tarea_propia,
 };
 use crate::fecha::instante;
+use crate::hallazgos::regla_4d_completa;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
 use crate::metricas::FASES_TOKENS;
 use crate::plan::operacion::modo_de_fila;
+use crate::revision::guardar::informes_de_ultima_ronda;
 use crate::tarea::{
     ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, EN_REVISION, PAUSA, REANUDAR,
     Retomada, TERMINADA, Tarea, Uso,
@@ -58,6 +63,15 @@ pub const DESCARTAR: &str = "descartar";
 /// Nombre de la operacion de `finish` y de su fila de transicion (la fase
 /// `finish` que leen la estimacion y las metricas).
 pub const TERMINAR: &str = "finish";
+
+/// Motivo del rechazo de [`Terminar`] sin ningun informe de la revision IA
+/// guardado (TASK-055c); se arregla relanzando `tc2 review`.
+pub const REGLA_4D_SIN_INFORME: &str = "regla-4d-sin-informe";
+
+/// Motivo del rechazo de [`Terminar`] con algun informe de la ronda mas alta
+/// sin la seccion de la Regla 4D completa (TASK-055c); se arregla
+/// relanzando `tc2 review`.
+pub const REGLA_4D_SIN_SECCION: &str = "regla-4d-sin-seccion";
 
 /// Largo maximo del motivo de un descarte, en caracteres: cabe en una
 /// linea del ROADMAP y en la anotacion del commit.
@@ -258,6 +272,22 @@ impl Operacion for Terminar {
             return Err(Fallo::de_tarea(
                 "resultado-sin-rellenar",
                 Mensaje::nuevo(&txt::RESULTADO_SIN_RELLENAR),
+                &self.base.id,
+            ));
+        }
+        // TASK-055c: la Regla 4D en el informe de la ronda mas alta.
+        let informes = informes_de_ultima_ronda(estado, &self.base.id)?;
+        let falta = if informes.is_empty() {
+            Some((REGLA_4D_SIN_INFORME, &txt::REGLA_4D_SIN_INFORME))
+        } else if !informes.iter().all(|md| regla_4d_completa(md)) {
+            Some((REGLA_4D_SIN_SECCION, &txt::REGLA_4D_SIN_SECCION))
+        } else {
+            None
+        };
+        if let Some((motivo, texto)) = falta {
+            return Err(Fallo::de_tarea(
+                motivo,
+                Mensaje::nuevo(texto),
                 &self.base.id,
             ));
         }
@@ -481,11 +511,21 @@ fn campo(texto: &str, vale: fn(&str) -> bool) -> Option<Option<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::{AHORA, Extra, ana, estado, motivo, texto};
+    use crate::estado::prueba::{AHORA, EnMemoria, Extra, ana, estado, guardado, motivo, texto};
 
     /// Sin plan aprobado ni filas de transicion.
     fn md(id: &str, estado: &str, asignado: Option<Asignado>) -> String {
         crate::estado::prueba::md(id, estado, asignado, Extra::default())
+    }
+
+    /// TASK-001 con ese `tarea.md` y los informes guardados de cada
+    /// `(commit, ronda)` (lo que exige `finish` desde TASK-055c).
+    fn con_informes(tarea: String, informes: &[(char, u32)]) -> EnMemoria {
+        let mut ficheros = vec![("TASK-001/tarea.md".to_owned(), tarea)];
+        for (c, ronda) in informes {
+            ficheros.extend(guardado("TASK-001", *c, *ronda));
+        }
+        EnMemoria(ficheros.into_iter().collect())
     }
 
     /// La fila que anade el agente de Ana.
@@ -568,7 +608,7 @@ mod tests {
         );
         assert!(antes.contains("Hecho | con `finish`."), "{antes}");
         let op = Terminar::nueva("TASK-001", &ana(), AHORA);
-        let r = op.aplicar(&estado(&[("TASK-001", antes.clone())]));
+        let r = op.aplicar(&con_informes(antes.clone(), &[('a', 1)]));
         let esperado = antes
             .replace("estado: \"en-revision\"", "estado: \"terminada\"")
             .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
@@ -621,7 +661,7 @@ mod tests {
         }
         let resultado = "## Resultado\n\nHecho: `finish` exige esto.\n\n- sin hallazgos\n\n";
         let relleno = con(resultado);
-        let r = op.aplicar(&estado(&[("TASK-001", relleno.clone())]));
+        let r = op.aplicar(&con_informes(relleno.clone(), &[('a', 1)]));
         let esperado = relleno
             .replace("estado: \"en-revision\"", "estado: \"terminada\"")
             .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
@@ -632,6 +672,51 @@ mod tests {
             .seccion("Resultado")
             .map(|s| s.texto.clone());
         assert_eq!(seccion.as_deref(), Some(resultado));
+    }
+
+    /// TASK-055c criterios 1 y 2 (unitario): con `## Resultado` relleno y
+    /// sin informes guardados, `regla-4d-sin-informe`. La ronda mas alta
+    /// manda: una ronda vieja sin la seccion no frena; la ultima sin la
+    /// seccion, sin `- Diluvio:` o empatada con otra que no la trae da
+    /// `regla-4d-sin-seccion`. Nada se escribe al rechazar.
+    #[test]
+    fn terminar_exige_regla_4d() {
+        let tarea = md("TASK-001", "en-revision", Some(ana().asignado())).replace(
+            "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>",
+            "Hecho.",
+        );
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA);
+        let r = op.aplicar(&estado(&[("TASK-001", tarea.clone())]));
+        assert_eq!(motivo(&r), Some("regla-4d-sin-informe"));
+        // Quita de los `.md` de esos commits la seccion entera o una linea.
+        let sin = |informes: &[(char, u32)], quitar: &str, commits: &str| {
+            let mut s = con_informes(tarea.clone(), informes);
+            for (ruta, texto) in &mut s.0 {
+                let de_esos = commits
+                    .chars()
+                    .any(|c| ruta.contains(&format!("revision-ia-{c}")));
+                if ruta.ends_with(".md") && de_esos {
+                    *texto = texto.replace(quitar, "");
+                }
+            }
+            op.aplicar(&s)
+        };
+        let vieja_sin = sin(&[('a', 1), ('b', 2)], "## Regla 4D", "a");
+        assert_eq!(motivo(&vieja_sin), None, "{vieja_sin:?}");
+        assert_eq!(vieja_sin.map(|c| c.len()), Ok(1));
+        for (caso, r) in [
+            (
+                "ultima sin seccion",
+                sin(&[('b', 1), ('a', 2)], "## Regla 4D", "a"),
+            ),
+            (
+                "ultima sin diluvio",
+                sin(&[('a', 2)], "- Diluvio: cumple\n", "a"),
+            ),
+            ("empate", sin(&[('b', 2), ('c', 2)], "## Regla 4D", "c")),
+        ] {
+            assert_eq!(motivo(&r), Some("regla-4d-sin-seccion"), "{caso}");
+        }
     }
 
     /// C9 y C10 (unitarios): la pausa anade su fila sin tocar estado,

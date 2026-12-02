@@ -1,6 +1,6 @@
 //! Mensajes de `tc2 descartar`, `tc2 pausa` y `tc2 reanudar` (F3-7) y de
 //! `tc2 liberar` y `tc2 reasignar` (F3-10), y los rechazos de la operacion
-//! de `tc2 finish` (F7-1 y F7-2).
+//! de `tc2 finish` (F7-1 y F7-2, con la Regla 4D de TASK-055c).
 
 crate::i18n::textos! {
     USO_LIBERAR {
@@ -70,5 +70,13 @@ crate::i18n::textos! {
     RESULTADO_SIN_RELLENAR {
         es: "la tarea {id} no tiene la seccion ## Resultado rellena: escribe en su tarea.md que se hizo, las divergencias con el plan y los hallazgos no corregidos y por que (sin el texto de la plantilla) y vuelve a lanzar tc2 finish",
         en: "task {id} has no filled-in ## Resultado section: write in its tarea.md what was done, the deviations from the plan and the findings not fixed and why (without the template text) and run tc2 finish again",
+    }
+    REGLA_4D_SIN_INFORME {
+        es: "la tarea {id} no tiene guardado ningun informe de su revision IA en la rama de estado: vuelve a lanzar tc2 review {id} (lee el check revision-ia terminado y lo guarda) y despues tc2 finish",
+        en: "task {id} has no AI review report saved on the state branch: run tc2 review {id} again (it reads the finished revision-ia check and saves it) and then tc2 finish",
+    }
+    REGLA_4D_SIN_SECCION {
+        es: "el informe de la ultima ronda de la revision IA de la tarea {id} no trae la seccion ## Regla 4D con una linea por cada D: vuelve a lanzar tc2 review {id} para republicarlo y despues tc2 finish",
+        en: "the report of the last AI review round of task {id} has no ## Regla 4D section with one line per D: run tc2 review {id} again to republish it and then tc2 finish",
     }
 }
