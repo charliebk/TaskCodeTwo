@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ Entrega: `Terminar` (y `tc2 finish`) rechaza una tarea cuyo ultimo informe de re
 |---|---|---|---|---|
 | 2026-12-02T05:47:33Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T05:53:05Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T05:53:06Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
