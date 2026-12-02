@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use crate::contrato::Informe;
+use crate::contrato::{Informe, Resultado};
 use crate::estado::{self, Cambio, Catalogo, Contexto, Estado, Fallo, Operacion};
 use crate::git::Git;
 
@@ -120,19 +120,31 @@ impl Operacion for PublicarChangelog {
     }
 }
 
+/// Valor de la clave `changelog=` cuando la transaccion escribio la seccion.
+pub(crate) const ESCRITO: &str = "escrito";
+
+/// Valor de la clave `changelog=` cuando la seccion ya estaba.
+const SIN_CAMBIOS: &str = "sin-cambios";
+
 /// La seccion de `tag` con `notas` y la fecha de hoy (UTC) en el
 /// `CHANGELOG.md` de la rama de estado, por la transaccion lanzada desde
-/// `dir` (sin regenerar `ROADMAP.md`). `ok` si la escribio, `sin-cambios`
-/// si ya estaba.
+/// `dir` (sin regenerar `ROADMAP.md`). El valor de la clave `changelog=`:
+/// [`ESCRITO`] si la escribio, `sin-cambios` si ya estaba; con otro
+/// resultado, `Err` con el informe de la transaccion (repetir lo rehace).
 pub(crate) fn publicar(
     g: &Git,
     dir: &Path,
     catalogo: Catalogo<'_>,
     tag: &str,
     notas: &[String],
-) -> Informe {
+) -> Result<&'static str, Informe> {
     let op = PublicarChangelog::nueva(tag, &crate::fecha::hoy(), notas);
-    estado::transaccion(&Contexto::nuevo(g, dir, catalogo, None), &op)
+    let c = estado::transaccion(&Contexto::nuevo(g, dir, catalogo, None), &op);
+    match c.resultado {
+        Resultado::Ok => Ok(ESCRITO),
+        Resultado::SinCambios => Ok(SIN_CAMBIOS),
+        _ => Err(c),
+    }
 }
 
 #[cfg(test)]

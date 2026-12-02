@@ -7,7 +7,11 @@
 //!    lo hay, el merge de su PR en `main` ([`super::integrar`]).
 //! b. El tag de parche ([`distribucion::siguiente_parche`] del ultimo tag de
 //!    antes del merge, el del primer padre del merge) sobre el merge de
-//!    `main` cuyo segundo padre es la rama, con su nota como mensaje.
+//!    `main` cuyo segundo padre es la rama, con su nota como mensaje, y su
+//!    seccion con esa nota en el `CHANGELOG.md` de la rama de estado
+//!    ([`changelog::publicar`], F7-4, TASK-057; repetir no la cambia). Si
+//!    esa transaccion falla, sale su informe antes de la vuelta y repetir
+//!    rehace la etapa.
 //! c. La rama aun no esta en `origin/develop`: el merge de su PR de vuelta a
 //!    `develop` ([`super::integrar_pr`]); sin PR, lo abre y sale `esperando
 //!    vuelta=<n> tag=<t>`, con la tarea aun `en-revision`.
@@ -21,12 +25,13 @@ use crate::git;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::terminar as txt;
 use crate::plataforma::Plataforma;
+use crate::release::changelog;
 use crate::revision;
 use crate::tarea::Tarea;
 
 /// Las claves de la linea de `finish` que deja el hotfix de la tarea `t`
-/// en la rama `rama`: `pr=` (el merge en `main`, si se hizo ahora), `tag=`
-/// y `vuelta=` (el merge en `develop`, si se hizo ahora). `Err` con el
+/// en la rama `rama`: `pr=` (el merge en `main`, si se hizo ahora), `tag=`,
+/// `changelog=` y `vuelta=` (el merge en `develop`, si se hizo ahora). `Err` con el
 /// rechazo, la espera o el fallo, con las claves que ya hubiera.
 pub(super) fn integrar(
     e: &revision::Entorno<'_>,
@@ -86,12 +91,17 @@ pub(super) fn integrar(
     };
     let tag = format!("v{tag}");
     let notas = (Some(ultimo.as_str()), merge.as_str());
-    let (ti, _) = super::tag_sobre_merge(g, principal, NOMBRE, (&tag, &merge), notas, e.esperas)
-        .map_err(|i| con(i, &claves))?;
+    let (ti, notas) =
+        super::tag_sobre_merge(g, principal, NOMBRE, (&tag, &merge), notas, e.esperas)
+            .map_err(|i| con(i, &claves))?;
     if !ti.resultado.es_exito() {
         return Err(con(ti, &claves));
     }
     claves.push(("tag", tag.clone()));
+    // La seccion del parche en el `CHANGELOG.md`, antes de la vuelta.
+    let c = changelog::publicar(g, principal, e.base.catalogo, &tag, &notas)
+        .map_err(|i| con(i, &claves))?;
+    claves.push(("changelog", c.to_owned()));
     // c. La vuelta a `develop`: sin PR, lo abre y espera.
     if !git::es_ancestro(g, principal, NOMBRE, &en_rama, &git::en_origin(DEVELOP))? {
         let (titulo, cuerpo) = (revision::titulo_pr(t), revision::cuerpo_pr(t));

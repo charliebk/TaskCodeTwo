@@ -26,7 +26,8 @@
 //!    las notas como mensaje ([`terminar::tag_sobre_merge`]).
 //!
 //! Tras el tag (paso 2 o 5), su seccion con esas notas en el `CHANGELOG.md`
-//! de la rama de estado ([`changelog::publicar`], TASK-057); si la
+//! de la rama de estado ([`changelog::publicar`], TASK-057); si la escribe,
+//! la release sale `ok` aunque el tag ya estuviera (paso 2); si la
 //! transaccion falla, sale su informe y repetir la release lo rehace.
 //!
 //! Linea: `release ok tag=vX.Y.Z commit=<c> [pr=<n>] notas=<k>
@@ -165,19 +166,19 @@ fn paso(e: &revision::Entorno<'_>, tag: &str) -> Result<Informe, Informe> {
 }
 
 /// `i` con `changelog=escrito|sin-cambios` tras poner la seccion de `tag`
-/// con `notas` en el `CHANGELOG.md` de la rama de estado; si la transaccion
-/// falla, su informe (repetir la release lo rehace por el paso 2).
+/// con `notas` en el `CHANGELOG.md` de la rama de estado; si la escribio,
+/// `i` sale `ok` (algo se escribio, aunque el tag ya estuviera); si la
+/// transaccion falla, su informe (repetir la release lo rehace por el paso 2).
 fn con_changelog(
     e: &revision::Entorno<'_>,
     p: &Path,
-    i: Informe,
+    mut i: Informe,
     tag: &str,
     notas: &[String],
 ) -> Result<Informe, Informe> {
-    let c = changelog::publicar(e.base.git, p, e.base.catalogo, tag, notas);
-    match c.resultado {
-        Resultado::Ok => Ok(i.con("changelog", "escrito")),
-        Resultado::SinCambios => Ok(i.con("changelog", "sin-cambios")),
-        _ => Err(c),
+    let v = changelog::publicar(e.base.git, p, e.base.catalogo, tag, notas)?;
+    if v == changelog::ESCRITO {
+        i.resultado = Resultado::Ok;
     }
+    Ok(i.con("changelog", v))
 }

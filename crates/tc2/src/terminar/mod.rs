@@ -27,7 +27,8 @@
 //! 5. El worktree de la tarea como en `descartar` (la rama se conserva) y
 //!    `develop` del principal al dia (`develop=`).
 //!
-//! Linea: `finish ok id=TASK-NNN rama=<r> [pr=<n>] [tag=vX.Y.Z [vuelta=<n>]]
+//! Linea: `finish ok id=TASK-NNN rama=<r> [pr=<n>] [tag=vX.Y.Z
+//! changelog=<escrito|sin-cambios> [vuelta=<n>]]
 //! worktree=<...> develop=<actualizado|al-dia|no-actualizado
 //! develop-motivo=<m>>`.
 
