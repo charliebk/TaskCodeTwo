@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 890722
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
@@ -39,3 +39,9 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T22:16:21Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T22:22:09Z | diseno | agente:aa16c5dd380b13e5c | 36 | 67646 | 803895 | 19145 | 27 | 890722 | - | - |
