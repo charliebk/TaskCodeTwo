@@ -245,7 +245,7 @@ cita como dato: lo más que consigue es citar otro informe del mismo workflow.
 Cada revisora termina su respuesta con **un único** bloque ```` ```json ````
 con la lista de sus hallazgos (`[]` si no hay). Contrato:
 [`crates/tc2/esquemas/hallazgos.schema.json`](../../crates/tc2/esquemas/hallazgos.schema.json),
-versión 2 (`$defs/respuesta` es lo que va en el bloque). Cada hallazgo:
+versión 3 (`$defs/respuesta` es lo que va en el bloque). Cada hallazgo:
 
 | Clave | Qué es |
 |---|---|
@@ -256,6 +256,7 @@ versión 2 (`$defs/respuesta` es lo que va en el bloque). Cada hallazgo:
 | `linea` | línea del **lado nuevo** del diff que vio esa revisora (contexto o añadida) |
 | `descripcion` | qué falla y por qué |
 | `evidencia` | obligatoria en **todos**, también MENOR (decisión de la persona) |
+| `regla_4d` | opcional (TASK-055b): `duplicacion`, `desviacion`, `diluvio` o `disfraz`, la D de la Regla 4D que incumple; las instrucciones piden `IMPORTANTE` como mínimo en duplicación y disfraz reales. Otro valor, `hallazgo-invalido`. El informe de la tarea la resume en `## Regla 4D` (ids de los abiertos de cada D, o `cumple`) |
 
 Evidencia mínima por tipo (`tipo` y sus campos, llenos, ninguno de otro tipo):
 

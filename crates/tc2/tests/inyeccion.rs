@@ -180,7 +180,9 @@ fn la_carpeta_de_la_tarea_y_la_peticion_de_plan_quedan_inertes() {
     for crudo in ['<', '[', '@', '\u{202E}'] {
         assert!(!sin_escapes.contains(crudo), "{crudo} en {md}");
     }
-    assert!(!md.lines().any(|l| l.starts_with("## ")), "{md}");
+    // El unico titulo es el de la seccion fija de la Regla 4D (TASK-055b).
+    let titulos: Vec<&str> = md.lines().filter(|l| l.starts_with("## ")).collect();
+    assert_eq!(titulos, ["## Regla 4D"], "{md}");
     let e = caso(CASOS_CARPETA_Y_PLAN[1]);
     let (titulo, objetivo, criterio) = (
         texto_de(&e, "titulo"),

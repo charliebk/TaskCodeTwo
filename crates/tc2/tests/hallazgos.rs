@@ -249,7 +249,7 @@ fn instrucciones_y_errores_de_uso() {
     assert_eq!(codigo, Some(0));
     assert_eq!(
         linea.trim_end(),
-        "hallazgos ok revisora=r aceptados=2 rechazados=0 motivos="
+        "hallazgos ok revisora=r aceptados=3 rechazados=0 motivos="
     );
     let (codigo, json, _) = hallazgos(&["--json", "instrucciones"]);
     assert_eq!(codigo, Some(0));
