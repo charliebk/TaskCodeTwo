@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin 
 |---|---|---|---|---|
 | 2026-12-02T16:55:27Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T17:00:21Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T17:00:23Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
