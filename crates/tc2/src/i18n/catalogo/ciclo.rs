@@ -1,5 +1,6 @@
 //! Mensajes de `tc2 descartar`, `tc2 pausa` y `tc2 reanudar` (F3-7) y de
-//! `tc2 liberar` y `tc2 reasignar` (F3-10).
+//! `tc2 liberar` y `tc2 reasignar` (F3-10), y los rechazos de la operacion
+//! de `tc2 finish` (F7-1 y F7-2).
 
 crate::i18n::textos! {
     USO_LIBERAR {
@@ -65,5 +66,9 @@ crate::i18n::textos! {
     DE_OTRA_PERSONA {
         es: "la tarea {id} la lleva {login}: solo quien la lleva (o cualquiera, si no la lleva nadie) puede descartarla, pausarla, reanudarla o terminarla",
         en: "task {id} is taken by {login}: only whoever has it (or anyone, if nobody has it) can discard, pause, resume or finish it",
+    }
+    RESULTADO_SIN_RELLENAR {
+        es: "la tarea {id} no tiene la seccion ## Resultado rellena: escribe en su tarea.md que se hizo, las divergencias con el plan y los hallazgos no corregidos y por que (sin el texto de la plantilla) y vuelve a lanzar tc2 finish",
+        en: "task {id} has no filled-in ## Resultado section: write in its tarea.md what was done, the deviations from the plan and the findings not fixed and why (without the template text) and run tc2 finish again",
     }
 }
