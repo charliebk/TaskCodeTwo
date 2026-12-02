@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-054b, TASK-056, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
+- **En marcha:** TASK-054b (en diseño)
+- **Listas para empezar:** TASK-056, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -173,7 +173,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
 | — | TASK-054a | modelo de puertas y operacion Terminar (parte a de TASK-054) | — | TASK-018, TASK-051 | ✅ terminada |
-| 1 | TASK-054b | orden finish (parte b de TASK-054) | — | TASK-054a | lista para empezar |
+| 1 | TASK-054b | orden finish (parte b de TASK-054) | — | TASK-054a | ▶ en diseño |
 | 2 | TASK-055 | F7-2 Resultado obligatorio en cada tarea | — | TASK-054a, TASK-054b | espera a TASK-054b |
 | 3 | TASK-056 | F7-3 release y hotfix con tag y notas desde los PR | — | TASK-017 | lista para empezar |
 | 4 | TASK-057 | F7-4 CHANGELOG generado al publicar, no en cada cierre | — | TASK-056 | espera a TASK-056 |

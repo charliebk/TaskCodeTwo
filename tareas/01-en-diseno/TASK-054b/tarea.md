@@ -6,10 +6,10 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
-actualizado: 2026-12-01
+actualizado: 2026-12-02
 dependencias: [TASK-054a]
 ---
 ## Objetivo
@@ -37,3 +37,9 @@ Parte b del troceo de TASK-054 (F7-1 finish: merge en develop por la cola cuando
 - [ ] En verde, `merge-pr` recibe el `sha` evaluado; la tarea queda `terminada` con `ROADMAP.md` en el mismo commit, el worktree quitado, la rama conservada en `origin` y `develop` al dia (test T4 en `crates/tc2/tests/terminar.rs`)
 - [ ] Repetir `tc2 finish` tras un merge ya hecho converge a `sin-cambios` sin volver a mergear (test T5)
 - [ ] `cargo xtask verificar` (perfil rapida) en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T00:31:31Z | plan | automatico | persona | 0.20.0 |
