@@ -148,7 +148,8 @@ fn la_carpeta_de_la_tarea_y_la_peticion_de_plan_quedan_inertes() {
             "id": texto_de(&e, "id"), "severidad": "IMPORTANTE", "clase": "contrato",
             "fichero": texto_de(&e, "fichero"), "linea": 1,
             "descripcion": texto_de(&e, "descripcion"),
-            "evidencia": {"tipo": "borde", "entrada": "x", "esperado": "1", "obtenido": "2"}
+            "evidencia": {"tipo": "borde", "entrada": "x", "esperado": "1", "obtenido": "2"},
+            "regla_4d": "disfraz"
         }
     }))
     .unwrap();
@@ -180,7 +181,17 @@ fn la_carpeta_de_la_tarea_y_la_peticion_de_plan_quedan_inertes() {
     for crudo in ['<', '[', '@', '\u{202E}'] {
         assert!(!sin_escapes.contains(crudo), "{crudo} en {md}");
     }
-    assert!(!md.lines().any(|l| l.starts_with("## ")), "{md}");
+    // El unico titulo es el de la seccion fija de la Regla 4D (TASK-055b).
+    let titulos: Vec<&str> = md.lines().filter(|l| l.starts_with("## ")).collect();
+    assert_eq!(titulos, ["## Regla 4D"], "{md}");
+    // El id hostil tambien llega a la seccion (IMP-1 de la ronda 1): una
+    // sola linea `- Disfraz:` con el id escapado (lo comprueba el bucle de
+    // arriba) y la seccion sigue completa.
+    let disfraz: Vec<&str> = md.lines().filter(|l| l.starts_with("- Disfraz:")).collect();
+    assert_eq!(disfraz.len(), 1, "{md}");
+    // El id del caso (`I1|x`) sale por `plano`: el `|` escapado.
+    assert_eq!(disfraz[0], r"- Disfraz: I1\|x", "{md}");
+    assert!(tc2::hallazgos::regla_4d_completa(&md), "{md}");
     let e = caso(CASOS_CARPETA_Y_PLAN[1]);
     let (titulo, objetivo, criterio) = (
         texto_de(&e, "titulo"),
