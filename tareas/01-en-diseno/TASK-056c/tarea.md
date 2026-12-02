@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -39,6 +39,7 @@ Entrega: `review` y `finish` aceptan `hotfix/*` contra `main`; `finish` mergea e
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T13:11:55Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-02T13:18:39Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
