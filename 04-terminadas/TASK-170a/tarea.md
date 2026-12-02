@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 4307513
 tokens_implementacion: 12489203
-tokens_revision: null
+tokens_revision: 3095654
 creado: 2026-11-26
 actualizado: 2026-12-02
 dependencias: [TASK-055a, TASK-055b, TASK-055c]
@@ -34,11 +34,17 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `approve` de un plan sin la seccion, o con ella vacia, da `plan-sin-reutilizacion-4d` y no escribe nada
-- [ ] quitar la comprobacion pone el test en rojo
-- [ ] el esqueleto viejo y el nuevo se reconocen como esqueleto
-- [ ] el texto de la skill pide buscar todos los usos antes de crear, y su test de `include_str!` sigue en verde
-- [ ] `cargo xtask verificar --perfil rapida` en verde
+- [x] `approve` de un plan sin la seccion, o con ella vacia, da `plan-sin-reutilizacion-4d` y no escribe nada
+- [x] quitar la comprobacion pone el test en rojo
+- [x] el esqueleto viejo y el nuevo se reconocen como esqueleto
+- [x] el texto de la skill pide buscar todos los usos antes de crear, y su test de `include_str!` sigue en verde
+- [x] `cargo xtask verificar --perfil rapida` en verde
+
+## Resultado
+
+- Hecho: `tc2 approve` (y `approve --hito`) rechaza `plan-sin-reutilizacion-4d` un plan sin `## Reutilizacion (Regla 4D)` o con ella vacia o con solo el hueco, sin escribir nada; la plantilla `plan_final` y `que_trae` la llevan; `es_esqueleto` reconoce el esqueleto viejo y el nuevo (`crates/tc2/src/plan/aprobar.rs`, `plantillas.rs`); `Cuerpo::seccion_rellena` generaliza `resultado_relleno`; la skill `auto` pide buscar todos los usos y el helper antes de crear y prohibe copiar con pequenas diferencias.
+- Evidencia: `approve_exige_la_reutilizacion_4d`, `esqueleto_viejo_y_nuevo`, E2E `un_plan_sin_reutilizacion_4d_no_se_aprueba`, test de la skill; tests afectados (`plan::`, `auto::`, `tarea::`, `tests/aprobar.rs`, `tests/plan.rs`, `tests/ciclo.rs`) en verde; la suite completa la pasa `finish` (recorte aprobado por Carlos). 5 mutantes del implementador y 5 del revisor en rojo.
+- Revision ronda 1: aprobada por las dos revisoras. Aceptados sin corregir: Rust MEN-1 (la linea-hueco de taskctl 0.20 o una subcabecera sola cuentan como rellena) y calidad MEN-1/MEN-2 (el test de la skill no fija dos frases de la orden de reutilizar; frase repetida en la vineta). Tambien sin tocar: la lista de motivos de approve en la adenda de F1-4 no cita `plan-sin-reutilizacion-4d`.
 
 ## Autorrevision
 
@@ -55,6 +61,7 @@ Objetivo de la tarea entera:
 | 2026-12-02T18:56:22Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-02T18:56:24Z | start | automatico | persona | 0.20.0 |
 | 2026-12-02T19:12:00Z | review | automatico | persona | 0.20.0 |
+| 2026-12-02T19:51:31Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -63,3 +70,11 @@ Objetivo de la tarea entera:
 | 2026-12-02T18:55:54Z | diseno | agente:a988aa280a06cd02e,a3d5290cc5df4dc1e,ae1c6cf9251749ceb | 150 | 218596 | 4038842 | 49925 | 111 | 4307513 | - | - |
 | 2026-12-02T19:12:00Z | implementacion | sesion:6d482018-73bb-4d45-a5fe-cfaccadcf4be | 10 | 10198 | 3932374 | 4135 | 0 | 3946717 | - | - |
 | 2026-12-02T19:12:00Z | implementacion | agente:a3273a91d12ff3ccb | 116 | 183382 | 8328367 | 30621 | 12 | 8542486 | - | - |
+| 2026-12-02T19:20:18Z | revision | agente:a10d49e31572b51bf | 44 | 130543 | 2422183 | 13024 | 5 | 2565794 | 1 | rust-wasm-reviewer |
+| 2026-12-02T19:20:18Z | revision | agente:a1196f82505aa882d | 12 | 93885 | 431863 | 4100 | 3 | 529860 | 1 | code-quality-reviewer |
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 55 min
+- Cierre (finish): 1870 s, de 2026-12-02T19:20:21Z a 2026-12-02T19:51:31Z
