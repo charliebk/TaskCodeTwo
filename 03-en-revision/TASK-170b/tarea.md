@@ -54,6 +54,7 @@ Entrega: `Revisar::aplicar` lee `- 4D — <sha>: ... N tests mutados` (sha de la
 | 2026-12-02T20:00:24Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-02T20:00:25Z | start | automatico | persona | 0.20.0 |
 | 2026-12-02T20:17:07Z | review | automatico | persona | 0.20.0 |
+| 2026-12-02T20:31:38Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
