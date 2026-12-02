@@ -1,0 +1,31 @@
+---
+id: TASK-173
+titulo: "tc2 finish encola en la merge queue"
+tipo: feature
+sprint: 0
+etiquetas: [seguimiento-h7]
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-173-tc2-finish-encola-en-la-merge-queue
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-02
+actualizado: 2026-12-02
+dependencias: []
+---
+## Objetivo
+
+Carlos eligio merge-pr por la API en TASK-054; encolar en la merge queue de GitHub queda como opcion aparte.
+
+## Criterios de aceptacion
+- [ ] con la merge queue activa en la rama base, tc2 finish encola el PR en vez de mergearlo por la API
+- [ ] sin merge queue, tc2 finish sigue mergeando por la API como hoy
