@@ -34,6 +34,12 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 - [ ] los candidatos nunca hacen fallar ninguna orden
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — 0371fb4b
+- 4D — 0371fb4b: helper buscado (hallazgos::Diff::leer con accesor nuevo, git::estado::listar_arbol y leer_blobs sin lector nuevo, git::exigir, Subcomandos existentes, opciones/es_ref/carpeta_actual/uso, Informe::con_lista, git::prueba); usos buscados (sonda real sobre el repo: 0, 7 y 7 candidatos con bases develop~10/~40/~120; ruido solo de codigo movido); criterios citados (C1 a C4 de la parte c); 9 tests mutados, los 9 en rojo
+- Divergencias: indice HashMap<String, Vec<usize>>; fuera() tambien en la orden; formas sin vaciar comillas simples (lifetimes); originales del primer bloque del grupo; clave candidatos=0 con aviso; tests de la orden unitarios. Verificacion: tests afectados y clippy (recorte); la suite completa la pasa finish.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
