@@ -51,6 +51,7 @@ Entrega: la orden `release` registrada en `lib.rs` con textos es/en: abre el PR 
 | 2026-12-02T11:11:50Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-02T11:11:51Z | start | automatico | persona | 0.20.0 |
 | 2026-12-02T12:09:49Z | review | automatico | persona | 0.20.0 |
+| 2026-12-02T12:27:57Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
