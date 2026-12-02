@@ -18,6 +18,9 @@
 //!   `arreglo=tc2 review TASK-001`, sin conectar ni escribir.
 //! - TASK-056c (F7-3): ciclo release -> hotfix -> release reproducible
 //!   (T7); hotfix sin release previa en `main` (T7b).
+//! - TASK-057a (F7-4): la release deja su seccion en el `CHANGELOG.md` de la
+//!   rama de estado y ninguna rama de codigo lo lleva (en T7); dos `finish`
+//!   no lo tocan.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -39,20 +42,31 @@ use tc2::{ciclo, release, revision, terminar, toma};
 
 const RAMA: &str = "feature/task-001-uno";
 
-/// La tarea de los fixtures: los argumentos de su alta y su rama.
+/// La tarea de los fixtures: su ID (el que le toca en el alta), los
+/// argumentos de su alta y su rama.
 struct Caso {
+    id: &'static str,
     alta: &'static [&'static str],
     rama: &'static str,
 }
 
 /// TASK-001 de tipo `feature`, contra `develop`.
 const FEATURE: Caso = Caso {
+    id: "TASK-001",
     alta: &["Uno"],
     rama: RAMA,
 };
 
+/// TASK-002 de tipo `feature`, dada de alta tras [`FEATURE`] (TASK-057a).
+const FEATURE_2: Caso = Caso {
+    id: "TASK-002",
+    alta: &["Dos"],
+    rama: "feature/task-002-dos",
+};
+
 /// TASK-001 de tipo `hotfix`, contra `main` (F7-3).
 const HOTFIX: Caso = Caso {
+    id: "TASK-001",
     alta: &["Uno", "--tipo", "hotfix"],
     rama: "hotfix/task-001-uno",
 };
@@ -75,13 +89,13 @@ fn en_revision(f: &Fixture, g: &Git, repo: Repo, caso: &Caso) -> (PathBuf, PathB
     let (bare, clon, wt) = en_revision_sin_informe(f, g, repo, caso);
     let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
     let informe = InformeTarea::nuevo(
-        "TASK-001",
+        caso.id,
         (12, &sha, 1),
         ("success", Dictamen::Verde),
         "r",
         Vec::new(),
     );
-    let op = revision::GuardarRevision::nueva("TASK-001", &ana().unwrap(), &informe);
+    let op = revision::GuardarRevision::nueva(caso.id, &ana().unwrap(), &informe);
     let ctx = estado::Contexto::nuevo(g, &clon, &catalogo, None);
     let i = estado::transaccion(&ctx, &op);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
@@ -97,8 +111,8 @@ fn en_revision_sin_informe(
     caso: &Caso,
 ) -> (PathBuf, PathBuf, PathBuf) {
     let (bare, clon, wt) = en_revision_con_hueco(f, g, repo, caso);
-    f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
-        let md = md.expect("TASK-001/tarea.md en la rama de estado");
+    f.cambiar_estado(&clon, &format!("{}/tarea.md", caso.id), |md| {
+        let md = md.expect("tarea.md en la rama de estado");
         let Ok(Documento::Formato2(t, mut cuerpo)) = tc2::tarea::leer(&md) else {
             panic!("tarea.md sin leer: {md}");
         };
@@ -124,7 +138,7 @@ fn repo(f: &Fixture) -> Repo {
     (bare, clon)
 }
 
-/// En `repo` (el de [`repo`]), TASK-001 dada de alta como dice `caso`,
+/// En `repo` (el de [`repo`]), la tarea dada de alta como dice `caso`,
 /// empezada por ana, con un commit publicado en su rama y en `en-revision`,
 /// con `## Resultado` como en la plantilla.
 fn en_revision_con_hueco(
@@ -146,15 +160,16 @@ fn en_revision_con_hueco(
         catalogo: &catalogo,
         ahora: tc2::fecha::ahora(),
     };
-    let i = toma::start_en(&e, "TASK-001");
+    let i = toma::start_en(&e, caso.id);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
-    let wt = clon.join(".taskcodetwo/worktrees/TASK-001");
+    let wt = clon.join(format!(".taskcodetwo/worktrees/{}", caso.id));
     escribir(&wt, "a.txt", "trabajo de la tarea\n");
     f.crudo(&wt, &["add", "a.txt"]);
-    f.crudo(&wt, &["commit", "-q", "-m", "feat(TASK-001): a"]);
+    let mensaje = format!("feat({}): a", caso.id);
+    f.crudo(&wt, &["commit", "-q", "-m", &mensaje]);
     f.crudo(&wt, &["push", "-q", "origin", caso.rama]);
     let quien = ana().unwrap();
-    let op = revision::Revisar::nueva("TASK-001", &quien, tc2::fecha::ahora());
+    let op = revision::Revisar::nueva(caso.id, &quien, tc2::fecha::ahora());
     let i = estado::transaccion(&ctx, &op);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     (bare, clon, wt)
@@ -162,7 +177,7 @@ fn en_revision_con_hueco(
 
 /// `finish TASK-001` en `dir` con la plataforma `p`.
 fn finish<P: Parcial + Clone + 'static>(g: &Git, dir: &Path, p: &P) -> Informe {
-    lanzar(g, dir, p, |e| terminar::terminar_en(e, "TASK-001"))
+    lanzar(g, dir, p, |e| terminar::terminar_en(e, FEATURE.id))
 }
 
 /// La orden `orden` (`finish` o `release`) lanzada por ana en `dir` con la
@@ -539,6 +554,18 @@ fn notas_de(f: &Fixture, bare: &Path, tag: &str) -> String {
     m.trim().to_owned()
 }
 
+/// El `CHANGELOG.md` de la rama de estado del remoto (TASK-057a).
+fn changelog_de(f: &Fixture, bare: &Path) -> String {
+    let ruta = format!("{}:{}", estado::RAMA, estado::CHANGELOG);
+    f.crudo(bare, &["show", &ruta])
+}
+
+/// Los commits de `rama` del remoto que tocan `CHANGELOG.md` (TASK-057a).
+fn commits_con_changelog(f: &Fixture, bare: &Path, rama: &str) -> String {
+    let log = ["log", "--format=%h", rama, "--", estado::CHANGELOG];
+    f.crudo(bare, &log)
+}
+
 /// T7 (CA1): release `v0.1.0`, hotfix y release `v0.2.0` en un bare local.
 /// El hotfix sale de `v0.1.0`; el primer `finish` mergea en `main`, pone
 /// `v0.1.1` sobre ese merge (= `v0.1.0` + la correccion, con su nota) y
@@ -555,7 +582,35 @@ fn ciclo_release_hotfix_release_reproducible() {
     merge_en_develop(&f, &clon, ("feature/a", "a1.txt"), m1);
     let m2 = "Merge pull request #2 from o/feature/b\n\nTASK-101 b";
     merge_en_develop(&f, &clon, ("feature/b", "b1.txt"), m2);
-    release_en_verde(&f, &g, (&bare, &clon), "v0.1.0", 3);
+    let i = release_en_verde(&f, &g, (&bare, &clon), "v0.1.0", 3);
+    // TASK-057a: la seccion de `v0.1.0`, con las lineas del tag, en el
+    // CHANGELOG de la rama de estado; ninguna rama de codigo lo lleva.
+    assert_eq!(i.valor("changelog"), Some("escrito"));
+    let hoy = tc2::fecha::instante(tc2::fecha::ahora());
+    let lineas: Vec<String> = notas_de(&f, &bare, "v0.1.0")
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    assert_eq!(lineas, ["TASK-101 b (#2)", "TASK-100 a (#1)"]);
+    let plantilla = release::changelog::con_seccion(None, "v0.1.0", &hoy[..10], &lineas);
+    assert_eq!(Some(changelog_de(&f, &bare)), plantilla);
+    assert_eq!(
+        rev(&f, &bare, "main^{tree}"),
+        rev(&f, &bare, "develop^{tree}")
+    );
+    for rama in ["main", "develop"] {
+        let rutas = f.crudo(&bare, &["ls-tree", "-r", "--name-only", rama]);
+        assert!(
+            !rutas.lines().any(|r| r == estado::CHANGELOG),
+            "{rama}: {rutas}"
+        );
+    }
+    // Repetir: sin commit nuevo en la rama de estado y `changelog=sin-cambios`.
+    let antes = rama_estado(&f, &bare);
+    let i = lanzar(&g, &clon, &Nada, |e| release::release_en(e, "v0.1.0"));
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+    assert_eq!(i.valor("changelog"), Some("sin-cambios"));
+    assert_eq!(rama_estado(&f, &bare), antes);
     let (bare, clon, wt) = en_revision(&f, &g, (bare, clon), &HOTFIX);
     // El hotfix sale de `v0.1.0`.
     assert_eq!(rev(&f, &wt, "HEAD^"), rev(&f, &bare, "v0.1.0^{commit}"));
@@ -660,4 +715,43 @@ fn hotfix_sin_release_previa_rechaza_sin_conectar() {
     assert_eq!(f.refs(&bare, &[]), antes);
     assert_eq!(estado_en(&f, &bare), "en-revision");
     assert!(wt.exists());
+}
+
+/// TASK-057a: dos tareas en revision a la vez, cerradas una tras otra con
+/// `finish`; ningun commit de `develop` ni de la rama de estado toca
+/// `CHANGELOG.md` (solo lo escribe quien publica una release).
+#[test]
+fn finish_de_dos_tareas_en_paralelo_no_toca_el_changelog() {
+    let f = Fixture::nueva("finish-paralelo-changelog");
+    let g = f.git();
+    let (bare, clon, wt1) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let (bare, clon, wt2) = en_revision(&f, &g, (bare, clon), &FEATURE_2);
+    for (caso, wt, n) in [(&FEATURE, &wt1, 12), (&FEATURE_2, &wt2, 13)] {
+        let doble = Rc::new(Apuntes {
+            abiertos: vec![PrAbierto {
+                numero: n,
+                ..pr_de(&f, wt)
+            }],
+            puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
+            mergear: Some(mergear(
+                &f,
+                &bare,
+                &format!("otro-{n}"),
+                (caso.rama, "develop"),
+                &format!("merge {}", caso.id),
+            )),
+            ..Apuntes::default()
+        });
+        let i = lanzar(&g, &clon, &doble, |e| terminar::terminar_en(e, caso.id));
+        assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+        assert_eq!(doble.merges.borrow().len(), 1, "{}", caso.id);
+    }
+    let merges = f.crudo(&bare, &["log", "--merges", "--format=%s", "develop"]);
+    assert_eq!(
+        merges.lines().collect::<Vec<_>>(),
+        ["merge TASK-002", "merge TASK-001"]
+    );
+    for rama in ["develop", estado::RAMA] {
+        assert_eq!(commits_con_changelog(&f, &bare, rama), "", "{rama}");
+    }
 }
