@@ -28,7 +28,7 @@ pub use guardar::{
     DIRECTORIOS_SECRETO, DIRECTORIOS_SECRETO_RAIZ, EXCEPCIONES_SECRETO, PATRONES_SECRETO,
     TAMANO_MAX, guardar, guardar_todo,
 };
-pub use notas::{merge_con_segundo_padre, notas_release};
+pub use notas::{es_merge_del_primer_padre, merge_con_segundo_padre, notas_release};
 pub use puerto::{ErrorGit, Git, PREFIJO_REFS_PROPIAS, SalidaCruda, SalidaGit, Subcomando};
 pub use rama::{
     comprobar_id, comprobar_id_salvo, crear_rama_y_worktree, fechas_de_ramas, ids_con_rama,

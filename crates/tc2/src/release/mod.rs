@@ -5,9 +5,11 @@
 //!
 //! 1. Lo de ahora del remoto ([`git::traer`]). Un argumento que no es
 //!    `vX.Y.Z` ([`git::es_tag_de_release`]) es `uso`, sin red.
-//! 2. El tag ya existe en `origin/main` y `develop` no trae nada nuevo
-//!    desde el: [`git::tag_anotado`] sobre su propio commit (`sin-cambios`,
-//!    o lo publica si faltaba), sin conectar.
+//! 2. El tag ya existe sobre un merge del primer padre de `origin/main`
+//!    ([`git::es_merge_del_primer_padre`]; no basta un ancestro cualquiera,
+//!    como la punta de `develop`) y `develop` no trae nada nuevo desde el:
+//!    [`git::tag_anotado`] sobre su propio commit (`sin-cambios`, o lo
+//!    publica si faltaba), sin conectar.
 //! 3. La version tiene que ser mayor que el ultimo tag de `origin/main`
 //!    ([`distribucion::comparar`]; si no, `rechazada motivo=version-no-mayor`)
 //!    y `develop` tiene que traer merges nuevos desde el
@@ -74,10 +76,11 @@ fn paso(e: &revision::Entorno<'_>, tag: &str) -> Result<Informe, Informe> {
     let principal = git::traer(g, e.base.dir, NOMBRE)?;
     let p = principal.as_path();
     let (main, develop) = (git::en_origin(MAIN), git::en_origin(DEVELOP));
-    // 2. Ya publicada y sin nada nuevo en `develop`: converge sin conectar.
+    // 2. Ya publicada sobre un merge de `main` y sin nada nuevo en `develop`:
+    // converge sin conectar.
     let propio = format!("refs/tags/{tag}");
     if let Some(c) = git::commit_de(g, p, NOMBRE, &propio)?
-        && git::es_ancestro(g, p, NOMBRE, &c, &main)?
+        && git::es_merge_del_primer_padre(g, p, NOMBRE, &main, &c)?
         && git::notas_release(g, p, NOMBRE, Some(tag), &develop)?.is_empty()
     {
         return Ok(git::tag_anotado(g, p, tag, tag, &c, e.esperas));

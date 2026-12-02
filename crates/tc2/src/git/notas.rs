@@ -56,6 +56,25 @@ pub fn merge_con_segundo_padre(
         .map(|m| m.commit))
 }
 
+/// Si `commit` es uno de los merges del primer padre de `en` (p. ej.
+/// `origin/main`): el unico sitio valido del tag de una release. Un commit
+/// que solo es ancestro de `en` (p. ej. la punta de `develop`, que entro por
+/// el segundo padre del merge) no lo es. `false` si `commit` no existe.
+pub fn es_merge_del_primer_padre(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    en: &str,
+    commit: &str,
+) -> Paso<bool> {
+    let Some(commit) = commit_de(git, dir, op, commit)? else {
+        return Ok(false);
+    };
+    Ok(merges_del_primer_padre(git, dir, op, en)?
+        .iter()
+        .any(|m| m.commit == commit))
+}
+
 /// Un merge del primer padre: su commit, su segundo padre y su mensaje.
 struct Merge {
     commit: String,
