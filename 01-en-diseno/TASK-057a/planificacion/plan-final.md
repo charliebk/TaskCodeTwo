@@ -116,3 +116,7 @@ Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin 
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-02: TASK-057a, TASK-057b, todas en la misma rama. Este plan es el de TASK-057a; las demas partes se planifican al empezarlas.
+
+## Motivo para no trocear mas
+
+TASK-057a ya es una parte del troceo de TASK-057 aceptado por Carlos. De sus 80 min, unos 30 son la verificacion rapida; partirla otra vez dejaria el formateador sin su primer uso y duplicaria esa verificacion.
