@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-055a (en diseño)
-- **Listas para empezar:** TASK-056, TASK-170, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
+- **Listas para empezar:** TASK-056, TASK-058b, TASK-059, TASK-061, TASK-089, TASK-063, TASK-067, TASK-129
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -179,7 +179,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 3 | TASK-055c | finish exige Regla 4D en el ultimo informe de revision (parte c de TASK-055) | — | TASK-055b | espera a TASK-055b |
 | 4 | TASK-056 | F7-3 release y hotfix con tag y notas desde los PR | — | TASK-017 | lista para empezar |
 | 5 | TASK-057 | F7-4 CHANGELOG generado al publicar, no en cada cierre | — | TASK-056 | espera a TASK-056 |
-| 6 | TASK-170 | F7-5 Regla 4D preventiva en todo el ciclo del plugin | — | TASK-055 | lista para empezar |
+| 6 | TASK-170 | F7-5 Regla 4D preventiva en todo el ciclo del plugin | — | TASK-055a, TASK-055b, TASK-055c | espera a TASK-055a, TASK-055b, TASK-055c |
 
 ## H8 — Equipo, métricas e iteración del método
 
@@ -193,7 +193,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 9 | TASK-059 | F8-2 Presupuesto de tokens por carril con desglose | — | TASK-058a | lista para empezar |
 | 10 | TASK-060 | F8-3 Ciclo de iteracion | — | TASK-058a, TASK-058b, TASK-058c | espera a TASK-058b, TASK-058c |
 | 11 | TASK-061 | F8-4 Espejo opcional en issues de GitHub o GitLab | — | TASK-032 | lista para empezar |
-| 12 | TASK-062 | F8-5 Guia de una pagina y referencia generada desde el codigo | — | TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055, TASK-056, TASK-057, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084 | espera a TASK-056, TASK-057 |
+| 12 | TASK-062 | F8-5 Guia de una pagina y referencia generada desde el codigo | — | TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056, TASK-057, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084 | espera a TASK-055a, TASK-055b, TASK-055c, TASK-056, TASK-057 |
 | 13 | TASK-089 | F8-6 Medicion del acierto de skills, agentes y modelo | — | TASK-058a, TASK-085 | lista para empezar |
 | 14 | TASK-090 | F8-7 Metricas finales de cada tarea y de cada lote | — | TASK-058a, TASK-058b, TASK-083 | espera a TASK-058b |
 
@@ -206,7 +206,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 15 | TASK-063 | F9-1 taskctl actualizar --simular | — | TASK-013, TASK-020 | lista para empezar |
 | 16 | TASK-064 | F9-2 taskctl actualizar | — | TASK-018, TASK-063 | espera a TASK-063 |
 | 17 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064 | espera a TASK-064 |
-| 18 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054a, TASK-054b, TASK-055, TASK-056, TASK-057, TASK-076, TASK-077, TASK-081, TASK-082 | espera a TASK-056, TASK-057 |
+| 18 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056, TASK-057, TASK-076, TASK-077, TASK-081, TASK-082 | espera a TASK-055a, TASK-055b, TASK-055c, TASK-056, TASK-057 |
 | 19 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
 | 20 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
 | 21 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064 | espera a TASK-064 |
