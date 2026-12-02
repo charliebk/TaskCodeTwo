@@ -7,7 +7,7 @@ etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -40,6 +40,7 @@ Entrega: `Revisar::aplicar` lee `- 4D — <sha>: ... N tests mutados` (sha de la
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T19:51:49Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-02T20:00:24Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
