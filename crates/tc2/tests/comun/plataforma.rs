@@ -6,12 +6,14 @@
 //! lo incluye con `#[path]` (4D-29), y alli `tc2::` resuelve al propio crate
 //! por el alias `extern crate self as tc2` de `lib.rs`, solo en test.
 
+use std::cell::RefCell;
 use std::ffi::OsString;
+use std::rc::Rc;
 
-use tc2::contrato::Informe;
+use tc2::contrato::{Informe, Resultado};
 use tc2::plataforma::{
     Firma, ModeloPuertas, Paso, Plataforma, PrAbierto, ReglasLeidas, RevisionPublicada, Rol,
-    Usuario,
+    Usuario, puertas,
 };
 
 /// Las operaciones de `Plataforma` que un doble puede dar. Por defecto,
@@ -95,3 +97,52 @@ impl<P: Parcial> Plataforma for Doble<P> {
         self.0.identidad(rol)
     }
 }
+
+/// Estado de la plataforma doble de `finish` y `release`: da `abiertos` y
+/// `puertas`, apunta los roles, los modelos, los PR abiertos (rama, base,
+/// titulo y cuerpo; `abrir-pr` da el PR `pr_nuevo`) y los merges pedidos y,
+/// al mergear, corre `mergear` (el merge de verdad en el remoto).
+#[derive(Default)]
+pub struct Apuntes {
+    pub abiertos: Vec<PrAbierto>,
+    pub puertas: Option<Informe>,
+    pub pr_nuevo: u64,
+    pub roles: RefCell<Vec<Rol>>,
+    pub modelos: RefCell<Vec<ModeloPuertas>>,
+    pub abiertos_nuevos: RefCell<Vec<[String; 4]>>,
+    pub merges: RefCell<Vec<(u64, String)>>,
+    pub mergear: Option<Box<dyn Fn()>>,
+}
+
+impl Parcial for Rc<Apuntes> {
+    fn prs_abiertos(&self, rol: Rol) -> Paso<Vec<PrAbierto>> {
+        self.roles.borrow_mut().push(rol);
+        Ok(self.abiertos.clone())
+    }
+    fn abrir_pr(&self, rama: &str, base: &str, titulo: &str, cuerpo: &str) -> Informe {
+        let pedido = [rama, base, titulo, cuerpo].map(str::to_owned);
+        self.abiertos_nuevos.borrow_mut().push(pedido);
+        Informe::nuevo("abrir-pr", Resultado::Ok).con("pr", self.pr_nuevo.to_string())
+    }
+    fn estado_puertas(&self, rol: Rol, _: u64, modelo: &ModeloPuertas) -> Informe {
+        self.roles.borrow_mut().push(rol);
+        self.modelos.borrow_mut().push(modelo.clone());
+        self.puertas
+            .clone()
+            .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
+    }
+    fn merge_pr(&self, pr: u64, sha: &str) -> Informe {
+        self.merges.borrow_mut().push((pr, sha.to_owned()));
+        if let Some(m) = &self.mergear {
+            m();
+        }
+        Informe::nuevo("merge-pr", Resultado::Ok)
+    }
+}
+
+/// Plataforma a la que no se le puede pedir nada (cualquier operacion es
+/// `panic!`).
+#[derive(Clone)]
+pub struct Nada;
+
+impl Parcial for Nada {}
