@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-055a — Resultado obligatorio en finish y autorrevision en la peticion de implementacion (parte a de TASK-055) · etiquetas: (sin etiquetas) · rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea · terminada 2026-12-02 · tareas/04-terminadas/TASK-055a/
 - TASK-054b — orden finish (parte b de TASK-054) · etiquetas: (sin etiquetas) · rama feature/task-054-f7-1-finish-merge-en-develop-por-la-cola · terminada 2026-12-02 · tareas/04-terminadas/TASK-054b/
 - TASK-054a — modelo de puertas y operacion Terminar (parte a de TASK-054) · etiquetas: (sin etiquetas) · rama feature/task-054-f7-1-finish-merge-en-develop-por-la-cola · terminada 2026-12-02 · tareas/04-terminadas/TASK-054a/
 - TASK-172b — coste al parar (parte b de TASK-172) · etiquetas: (sin etiquetas) · rama feature/task-172-f3-14-parar-una-tarea-guardando-todos-su · terminada 2026-12-01 · tareas/04-terminadas/TASK-172b/

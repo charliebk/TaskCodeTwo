@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-055a (feature) — Resultado obligatorio en finish y autorrevision en la peticion de implementacion (parte a de TASK-055) (2026-12-02)
 - TASK-054b (feature) — orden finish (parte b de TASK-054) (2026-12-02)
 - TASK-054a (feature) — modelo de puertas y operacion Terminar (parte a de TASK-054) (2026-12-02)
 - TASK-172b (feature) — coste al parar (parte b de TASK-172) (2026-12-01)
