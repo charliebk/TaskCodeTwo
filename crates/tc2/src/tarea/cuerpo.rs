@@ -304,8 +304,9 @@ impl Cuerpo {
     }
 
     /// La ultima linea 4D de `## Autorrevision` (TASK-170b, adenda a F1-9):
-    /// `- 4D — <sha>: ... N tests mutados` o `- 4D ronda K — <sha>: ...`,
-    /// con el sha en hex minusculas (7 a 64) y N >= 0. Sin seccion o sin
+    /// `- 4D — <sha>: ... N tests mutados` (o `1 test mutado`),
+    /// `- 4D ronda K — <sha>: ...` o `- 4D menores — <sha>: ...`, con el sha
+    /// en hex minusculas (7 a 64) y N entero sin signo. Sin seccion o sin
     /// ninguna linea `- 4D`, `Ok(None)`; si la ultima esta mal formada,
     /// `Err` con esa linea (quien la exige falla cerrado).
     pub fn autorrevision_4d(&self) -> Result<Option<Autorrevision4d>, String> {
@@ -433,8 +434,11 @@ const AUTORREVISION: &str = "Autorrevision";
 const LINEA_4D: &str = "- 4D";
 /// Separador entre la cabecera de la linea 4D y su sha.
 const GUION_4D: &str = " — ";
-/// Lo que sigue al numero de tests mutados en la linea 4D.
-const TESTS_MUTADOS: &str = " tests mutados";
+/// Lo que sigue al numero de tests mutados en la linea 4D, en plural y en
+/// singular (`1 test mutado`).
+const TESTS_MUTADOS: [&str; 2] = [" tests mutados", " test mutado"];
+/// Cabecera de la linea 4D del ciclo corto de menores (`- 4D menores — `).
+const MENORES_4D: &str = " menores";
 
 /// La autorrevision 4D anotada en `## Autorrevision` (TASK-170b): el sha de
 /// la rama que se reviso, cuantos tests se mutaron y la ronda, si la hay.
@@ -444,7 +448,7 @@ pub struct Autorrevision4d {
     pub sha: String,
     /// N de `N tests mutados` (0 vale: tarea sin tests nuevos).
     pub mutados: u32,
-    /// K de `- 4D ronda K`; `None` en la primera.
+    /// K de `- 4D ronda K`; `None` en la primera y en la de menores.
     pub ronda: Option<u32>,
 }
 
@@ -462,21 +466,20 @@ fn leer_linea_4d(linea: &str) -> Option<Autorrevision4d> {
     let (cabecera, resto) = linea.strip_prefix(LINEA_4D)?.split_once(GUION_4D)?;
     let ronda = match cabecera.strip_prefix(" ronda ") {
         Some(k) => Some(numero(k)?),
-        None if cabecera.is_empty() => None,
+        None if cabecera.is_empty() || cabecera == MENORES_4D => None,
         None => return None,
     };
     let (sha, detalle) = resto.split_once(':')?;
     if !(7..=64).contains(&sha.len()) || !distribucion::hex_minuscula(sha) {
         return None;
     }
-    let antes = &detalle[..detalle.find(TESTS_MUTADOS)?];
+    let fin = TESTS_MUTADOS.iter().filter_map(|t| detalle.find(t)).min()?;
+    let antes = &detalle[..fin];
     let cifras = antes.len() - antes.trim_end_matches(|c: char| c.is_ascii_digit()).len();
     let (previo, n) = antes.split_at(antes.len() - cifras);
-    if previo
-        .chars()
-        .next_back()
-        .is_some_and(char::is_alphanumeric)
-    {
+    // N entero sin signo y suelto: detras de un espacio (o al inicio), no
+    // de `-`, `.` ni de una letra
+    if !(previo.is_empty() || previo.ends_with(' ')) {
         return None;
     }
     Some(Autorrevision4d {
@@ -872,5 +875,40 @@ mod tests {
         assert_eq!(leer(sin_n).autorrevision_4d(), Err(sin_n.to_owned()));
         assert_eq!(leer("- otra cosa").autorrevision_4d(), Ok(None));
         assert_eq!(Cuerpo::plantilla().autorrevision_4d(), Ok(None));
+    }
+
+    /// TASK-170b, ronda 1: formas reales de las lineas 4D del repo (singular,
+    /// ciclo corto de menores, texto entre el sha y N) y N con signo,
+    /// decimal o pegado a una letra rechazados.
+    #[test]
+    fn autorrevision_4d_lee_las_formas_reales() {
+        let leer = |t: &str| {
+            Cuerpo::leer(&format!("## Autorrevision\n\n{t}\n## Transiciones\n"))
+                .autorrevision_4d()
+                .map(|a| a.map(|a| (a.sha, a.mutados, a.ronda)))
+        };
+        let real = |sha: &str, n: u32, ronda: Option<u32>| Ok(Some((sha.to_owned(), n, ronda)));
+        assert_eq!(
+            leer(
+                "- 4D ronda 2 — 32bf36c7: usos buscados (DIRECTORIOS_SECRETO solo en es_secreto), 1 test mutado (raiz nunca, rojo)"
+            ),
+            real("32bf36c7", 1, Some(2))
+        );
+        assert_eq!(
+            leer("- 4D menores — 0281794: usos buscados, 0 tests mutados (solo doc)"),
+            real("0281794", 0, None)
+        );
+        assert_eq!(
+            leer("- 4D — e3a242bb: usos buscados, 5 tests mutados, los 5 en rojo"),
+            real("e3a242bb", 5, None)
+        );
+        for mala in [
+            "- 4D — e3a242bb: usos buscados, -3 tests mutados",
+            "- 4D — e3a242bb: usos buscados, 1.5 tests mutados",
+            "- 4D — e3a242bb: usos buscados, x5 tests mutados",
+            "- 4D otra — e3a242bb: 2 tests mutados",
+        ] {
+            assert_eq!(leer(mala), Err(mala.to_owned()));
+        }
     }
 }

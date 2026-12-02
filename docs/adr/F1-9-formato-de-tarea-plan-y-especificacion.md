@@ -588,10 +588,13 @@ Sin claves ni estados nuevos. `## Autorrevision` deja de ser opcional
   que no es semver, no se exige: la columna `version` mezcla la de taskctl
   y la de `tc2`, y un umbral `0.x` bloquearía las tareas de taskctl.
 - **Formato**: la última línea que empieza por `- 4D` de la sección manda;
-  tiene que ser `- 4D — <sha>: ... N tests mutados` o
-  `- 4D ronda K — <sha>: ... N tests mutados`, con `<sha>` en hexadecimal
-  minúscula de 7 a 64 cifras y `N` un entero sin signo; `N = 0` vale (una
-  tarea sin tests nuevos). Sin la línea, o si la última está mal formada,
+  tiene que ser `- 4D — <sha>: ... N tests mutados`,
+  `- 4D ronda K — <sha>: ... N tests mutados` o
+  `- 4D menores — <sha>: ... N tests mutados` (ciclo corto), con `<sha>` en
+  hexadecimal minúscula de 7 a 64 cifras y `N` un entero sin signo suelto
+  (detrás de un espacio: `-3`, `1.5` o `x5` no valen); el singular
+  `1 test mutado` vale igual que el plural; `N = 0` vale (una tarea sin
+  tests nuevos). Sin la línea, o si la última está mal formada,
   `review` rechaza con `motivo=sin-autorrevision-4d` antes de empujar.
 - **El sha es de la rama**: tiene que existir, ser ancestro de la rama
   local de la tarea (no igual a su último commit: anotar la línea crea
