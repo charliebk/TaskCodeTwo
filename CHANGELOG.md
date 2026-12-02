@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-170b (feature) — autorrevision 4D exigida en review y Disfraz mas estricto (parte b de TASK-170) (2026-12-02)
 - TASK-170a (feature) — reutilizacion obligatoria en approve (parte a de TASK-170) (2026-12-02)
 - TASK-057b (feature) — hotfix, convergencia y adendas de ADR (parte b de TASK-057) (2026-12-02)
 - TASK-057a (feature) — CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057) (2026-12-02)

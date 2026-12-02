@@ -6,16 +6,16 @@ sprint: 7
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 890722
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
@@ -33,3 +33,16 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 - [ ] un `match` de literales y `uses: actions/checkout@` no salen como candidatos
 - [ ] los candidatos nunca hacen fallar ninguna orden
 - [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T22:16:21Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-02T22:22:10Z | approve | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T22:22:09Z | diseno | agente:aa16c5dd380b13e5c | 36 | 67646 | 803895 | 19145 | 27 | 890722 | - | - |

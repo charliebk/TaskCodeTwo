@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-02. No editar a mano.
 
-## Planificadas (00-planificadas) — 31
+## Planificadas (00-planificadas) — 30
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -36,11 +36,10 @@ TASK-133   F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona
 TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
-TASK-170b  autorrevision 4D exigida en review y Disfraz mas estricto (parte b de TASK-170)                  (sin asignar)
 TASK-170c  candidatos de duplicacion deterministas en local (parte c de TASK-170)                           (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 143
+## Terminadas (04-terminadas) — 144
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -185,6 +184,7 @@ TASK-167   Regla 4D: Scripts, workflows y xtask                                 
 TASK-168   Regla 4D: Menores de codigo                                                                                                charlie.bk@gmail.com
 TASK-169   Regla 4D: Menores de documentacion, tests y fixtures                                                                       charlie.bk@gmail.com
 TASK-170a  reutilizacion obligatoria en approve (parte a de TASK-170)                                                                 charlie.bk@gmail.com
+TASK-170b  autorrevision 4D exigida en review y Disfraz mas estricto (parte b de TASK-170)                                            charlie.bk@gmail.com
 TASK-171   F9-0 Rectificar el H9: piloto unico en Topoplanet                                                                          charlie.bk@gmail.com
 TASK-172a  pausa con worktree, push, nota y reanudar (parte a de TASK-172)                                                            charlie.bk@gmail.com
 TASK-172b  coste al parar (parte b de TASK-172)                                                                                       charlie.bk@gmail.com
