@@ -189,7 +189,8 @@ fn la_carpeta_de_la_tarea_y_la_peticion_de_plan_quedan_inertes() {
     // arriba) y la seccion sigue completa.
     let disfraz: Vec<&str> = md.lines().filter(|l| l.starts_with("- Disfraz:")).collect();
     assert_eq!(disfraz.len(), 1, "{md}");
-    assert_ne!(disfraz[0], "- Disfraz: cumple", "{md}");
+    // El id del caso (`I1|x`) sale por `plano`: el `|` escapado.
+    assert_eq!(disfraz[0], r"- Disfraz: I1\|x", "{md}");
     assert!(tc2::hallazgos::regla_4d_completa(&md), "{md}");
     let e = caso(CASOS_CARPETA_Y_PLAN[1]);
     let (titulo, objetivo, criterio) = (
