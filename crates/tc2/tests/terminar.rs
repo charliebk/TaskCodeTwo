@@ -21,6 +21,10 @@
 //! - TASK-057a (F7-4): la release deja su seccion en el `CHANGELOG.md` de la
 //!   rama de estado y ninguna rama de codigo lo lleva (en T7); dos `finish`
 //!   no lo tocan.
+//! - TASK-057b (F7-4): el hotfix deja la seccion de `v0.1.1` encima de la de
+//!   `v0.1.0` y repetir no la cambia (T1 y T2, en T7); `v0.2.0` pone la suya
+//!   encima sin tocar las demas (T3, en T7); con el tag puesto a mano y sin
+//!   seccion, `release` sale `ok` y la escribe (T4).
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -649,6 +653,14 @@ fn ciclo_release_hotfix_release_reproducible() {
     let cambios = f.crudo(&bare, &["diff", "--name-only", "v0.1.0", "v0.1.1"]);
     assert_eq!(cambios.trim(), "a.txt");
     assert_eq!(notas_de(&f, &bare, "v0.1.1"), "TASK-001 hotfix (#12)");
+    // T1 (TASK-057b): la seccion de `v0.1.1`, con la linea del PR del
+    // hotfix, encima de la de `v0.1.0`, byte a byte.
+    assert_eq!(i.valor("changelog"), Some("escrito"));
+    let d = &hoy[..10];
+    let con_v011 = format!(
+        "# Changelog\n\nLo genera tc2 al publicar (`tc2 release` y el `finish` de un hotfix) con las notas del tag; no se edita a mano.\n\n## v0.1.1 ({d})\n- TASK-001 hotfix (#12)\n\n## v0.1.0 ({d})\n- TASK-101 b (#2)\n- TASK-100 a (#1)\n"
+    );
+    assert_eq!(changelog_de(&f, &bare), con_v011);
 
     // finish 2: merge de la vuelta y solo entonces `terminada`.
     let m13 = format!(
@@ -677,6 +689,9 @@ fn ciclo_release_hotfix_release_reproducible() {
     assert_eq!(estado_en(&f, &bare), "terminada");
     let tags = f.crudo(&bare, &["tag", "-l"]);
     assert_eq!(tags.lines().collect::<Vec<_>>(), ["v0.1.0", "v0.1.1"]);
+    // T2 (TASK-057b): repetir no cambia la seccion del parche.
+    assert_eq!(i.valor("changelog"), Some("sin-cambios"));
+    assert_eq!(changelog_de(&f, &bare), con_v011);
 
     // finish 3: converge sin pedir nada a la plataforma.
     let i = finish(&g, &clon, &Nada);
@@ -695,6 +710,53 @@ fn ciclo_release_hotfix_release_reproducible() {
     );
     let correccion = f.crudo(&bare, &["show", "v0.2.0:a.txt"]);
     assert_eq!(correccion, "trabajo de la tarea\n");
+    // T3 (TASK-057b): la seccion de `v0.2.0` encima, sin la vuelta `#13`, y
+    // las de `v0.1.1` y `v0.1.0` intactas, byte a byte.
+    assert_eq!(i.valor("changelog"), Some("escrito"));
+    assert_eq!(
+        changelog_de(&f, &bare),
+        format!(
+            "# Changelog\n\nLo genera tc2 al publicar (`tc2 release` y el `finish` de un hotfix) con las notas del tag; no se edita a mano.\n\n## v0.2.0 ({d})\n- TASK-102 c (#14)\n\n## v0.1.1 ({d})\n- TASK-001 hotfix (#12)\n\n## v0.1.0 ({d})\n- TASK-101 b (#2)\n- TASK-100 a (#1)\n"
+        )
+    );
+}
+
+/// T4 (TASK-057b): con `develop` mergeado a mano en `main`, el tag `v0.1.0`
+/// puesto a mano sobre ese merge y publicado, y sin seccion en el
+/// `CHANGELOG.md`, `release v0.1.0` converge sin plataforma (`Nada` hace
+/// `panic!`) pero sale `ok` con `changelog=escrito` y la escribe.
+#[test]
+fn release_con_el_tag_a_mano_y_sin_seccion_la_escribe() {
+    let f = Fixture::nueva("release-tag-a-mano-changelog");
+    let g = f.git();
+    let (bare, clon) = repo(&f);
+    let m1 = "Merge pull request #1 from o/feature/a\n\nTASK-100 a";
+    merge_en_develop(&f, &clon, ("feature/a", "a1.txt"), m1);
+    mergear(&f, &bare, "a-mano", ("develop", "main"), "release a mano")();
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    let tag = [
+        "tag",
+        "-a",
+        "-m",
+        "TASK-100 a (#1)",
+        "v0.1.0",
+        "origin/main",
+    ];
+    f.crudo(&clon, &tag);
+    f.crudo(&clon, &["push", "-q", "origin", "v0.1.0"]);
+    let hoy = tc2::fecha::instante(tc2::fecha::ahora());
+
+    let i = lanzar(&g, &clon, &Nada, |e| release::release_en(e, "v0.1.0"));
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("changelog"), Some("escrito"));
+    assert_eq!(
+        changelog_de(&f, &bare),
+        format!(
+            "# Changelog\n\nLo genera tc2 al publicar (`tc2 release` y el `finish` de un hotfix) con las notas del tag; no se edita a mano.\n\n## v0.1.0 ({})\n- TASK-100 a (#1)\n",
+            &hoy[..10]
+        )
+    );
 }
 
 /// T7b (CA1): un hotfix sin ningun tag de release en `main` sale `rechazada
