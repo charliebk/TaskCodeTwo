@@ -75,7 +75,17 @@ fn tag_paso(
             dir,
             OP,
             Subcomando::Tag,
-            &["-a", "-m", mensaje, "--", tag, &commit],
+            // `verbatim`: una linea de las notas que empiece por `#` (p. ej.
+            // `#12 arreglo`) no se toma por comentario.
+            &[
+                "-a",
+                "--cleanup=verbatim",
+                "-m",
+                mensaje,
+                "--",
+                tag,
+                &commit,
+            ],
         )?;
     }
     if remoto.is_none() {
@@ -116,9 +126,12 @@ fn commit_remoto(git: &Git, dir: &Path, op: &str, tag: &str) -> Paso<Option<Stri
     Ok(directo)
 }
 
-/// El ultimo tag (por version, `-v:refname`) de `refs/tags/` contenido en
-/// `referencia` (p. ej. `origin/main`), por su nombre corto, o `None` sin
-/// tags. `referencia` tiene que existir: quien llama lo comprueba antes.
+/// El ultimo tag de release (por version, `-v:refname`) de `refs/tags/`
+/// contenido en `referencia` (p. ej. `origin/main`), por su nombre corto, o
+/// `None` sin ninguno. Solo cuentan los `vX.Y.Z` sin sufijo
+/// ([`es_tag_de_release`]): una prerelease o un tag que no es version no
+/// es base de un parche ni de la release siguiente. `referencia` tiene que
+/// existir: quien llama lo comprueba antes.
 pub fn ultimo_tag(git: &Git, dir: &Path, op: &str, referencia: &str) -> Paso<Option<String>> {
     let tags = exigir(
         git,
@@ -129,7 +142,6 @@ pub fn ultimo_tag(git: &Git, dir: &Path, op: &str, referencia: &str) -> Paso<Opt
             "--merged",
             referencia,
             "--sort=-v:refname",
-            "--count=1",
             "--format=%(refname:strip=2)",
             "refs/tags/",
         ],
@@ -137,8 +149,15 @@ pub fn ultimo_tag(git: &Git, dir: &Path, op: &str, referencia: &str) -> Paso<Opt
     Ok(tags
         .lines()
         .map(str::trim)
-        .find(|t| !t.is_empty())
+        .find(|t| es_tag_de_release(t))
         .map(str::to_owned))
+}
+
+/// Si `tag` es el de una release: `v` y una version `X.Y.Z` valida
+/// ([`distribucion::version_valida`]) sin sufijo de prerelease.
+pub fn es_tag_de_release(tag: &str) -> bool {
+    tag.strip_prefix('v')
+        .is_some_and(|v| !v.contains('-') && distribucion::version_valida(v))
 }
 
 #[cfg(test)]
@@ -173,6 +192,21 @@ mod tests {
             ultimo_tag(&git, &r, "start", "main").map_err(|i| i.linea())?,
             Some("v0.10.0".to_owned())
         );
+        // IMP-1 de la ronda 1: una prerelease o un tag que no es version, en
+        // `main` y por delante en el orden de version, no cuentan.
+        sh(&["checkout", "-q", "main"])?;
+        for t in ["v0.10.1-rc1", "zeta"] {
+            sh(&["commit", "-q", "--allow-empty", "-m", t])?;
+            sh(&["tag", "-a", "-m", t, t])?;
+        }
+        assert_eq!(
+            ultimo_tag(&git, &r, "start", "main").map_err(|i| i.linea())?,
+            Some("v0.10.0".to_owned())
+        );
+        assert!(es_tag_de_release("v1.2.3"));
+        for t in ["1.2.3", "v1.2", "v1.2.3-rc1", "zeta", "v"] {
+            assert!(!es_tag_de_release(t), "{t}");
+        }
         Ok(())
     }
 
@@ -194,7 +228,9 @@ mod tests {
         prueba::sh(&raiz, &clon, &["push", "-q", "origin", "HEAD:develop"])?;
         let git = Git::nuevo().con_entorno(prueba::entorno(&raiz));
         let esperas = [Duration::ZERO; 2];
-        let notas = "TASK-010 informes (#4)\nTASK-011 export (#5)";
+        // La segunda linea empieza por `#` (MEN-2 de la ronda 1): sin
+        // `--cleanup=verbatim` git la tomaria por comentario y la quitaria.
+        let notas = "TASK-010 informes (#4)\n#5 export";
         let i = tag_anotado(&git, &clon, "v0.2.0", notas, "HEAD", &esperas);
         assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
         let contenido =
