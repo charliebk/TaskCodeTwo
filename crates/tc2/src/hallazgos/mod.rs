@@ -67,6 +67,8 @@ pub mod motivo {
     pub const HALLAZGO_INVALIDO: &str = "hallazgo-invalido";
     /// Otro hallazgo anterior usa el mismo id.
     pub const ID_REPETIDO: &str = "id-repetido";
+    /// La `regla_4d` pide una severidad mayor que la declarada (TASK-170b).
+    pub const SEVERIDAD_BAJO_MINIMO_4D: &str = "severidad-bajo-minimo-4d";
     /// Sin evidencia.
     pub const SIN_EVIDENCIA: &str = "sin-evidencia";
     /// La evidencia no tiene los campos de su tipo.
@@ -92,7 +94,7 @@ pub mod motivo {
 
 /// Los motivos de rechazo con su explicacion, en el orden en que se
 /// comprueban. Van tal cual al prompt ([`instrucciones`]) y al esquema.
-pub const MOTIVOS: [(&str, &str); 16] = [
+pub const MOTIVOS: [(&str, &str); 17] = [
     (
         motivo::SIN_BLOQUE,
         "la respuesta no trae ningun bloque json",
@@ -114,6 +116,10 @@ pub const MOTIVOS: [(&str, &str); 16] = [
         "no es un objeto, le falta una clave, trae una desconocida o un valor fuera de forma (id, severidad, linea, texto vacio)",
     ),
     (motivo::ID_REPETIDO, "un hallazgo anterior ya usa ese id"),
+    (
+        motivo::SEVERIDAD_BAJO_MINIMO_4D,
+        "trae regla_4d y su severidad es menor que la minima de esa D",
+    ),
     (motivo::SIN_EVIDENCIA, "no trae evidencia"),
     (
         motivo::EVIDENCIA_INCOMPLETA,
@@ -170,6 +176,16 @@ impl Severidad {
             Severidad::Importante => "IMPORTANTE",
             Severidad::Menor => "MENOR",
         }
+    }
+
+    /// Si es al menos tan grave como `minima` (TASK-170b).
+    fn al_menos(self, minima: Severidad) -> bool {
+        let peso = |s: Severidad| match s {
+            Severidad::Critico => 3,
+            Severidad::Importante => 2,
+            Severidad::Menor => 1,
+        };
+        peso(self) >= peso(minima)
     }
 }
 
@@ -239,7 +255,8 @@ pub struct Ficha4d {
     pub nombre: &'static str,
     pub definicion: &'static str,
     pub ejemplo: &'static str,
-    /// Severidad que pide el prompt si la D es real (imponerla es TASK-170).
+    /// Severidad que pide el prompt si la D es real; por debajo, el
+    /// validador rechaza con `severidad-bajo-minimo-4d` (TASK-170b).
     pub severidad_minima: Severidad,
 }
 
@@ -285,7 +302,7 @@ impl Regla4d {
             ),
             Regla4d::Disfraz => (
                 "Disfraz",
-                "premisas de caso resuelto que no hacen nada o no se comprueban: tests que no prueban, stubs que aparentan",
+                "premisas de caso resuelto que no hacen nada o no se comprueban: tests que no comprueban lo que dicen (siguen en verde si se rompe lo que prueban), comentarios que prometen lo que el codigo no hace y stubs que aparentan",
                 "un test que llama a `validar` y solo hace `assert!(true)`, o un `verificar_firma` que siempre devuelve `Ok(())`",
                 Severidad::Importante,
             ),
@@ -849,6 +866,20 @@ fn validar_uno(
                 c.id
             ),
         ));
+    }
+    if let Some(d) = c.regla_4d {
+        let minima = d.ficha().severidad_minima;
+        if !c.severidad.al_menos(minima) {
+            return Err(fallo(
+                motivo::SEVERIDAD_BAJO_MINIMO_4D,
+                format!(
+                    "un hallazgo de {} es como poco {}, no {}",
+                    d.texto(),
+                    minima.texto(),
+                    c.severidad.texto()
+                ),
+            ));
+        }
     }
     let e: Evidencia = serde_json::from_value(evidencia.clone())
         .map_err(|x| fallo(motivo::EVIDENCIA_INCOMPLETA, x.to_string()))?;
@@ -2369,6 +2400,16 @@ mod tests {
             }
         }
         assert_eq!(importantes, [Regla4d::Duplicacion, Regla4d::Disfraz]);
+        // TASK-170b: Disfraz nombra los tests que no comprueban, los
+        // comentarios que prometen y los stubs.
+        let disfraz = Regla4d::Disfraz.ficha().definicion;
+        for x in [
+            "tests que no comprueban",
+            "comentarios que prometen",
+            "stubs",
+        ] {
+            assert!(disfraz.contains(x), "Disfraz sin {x}: {disfraz}");
+        }
         let p = prompt::componer(&prompt::Partes {
             revisora: "r",
             contexto: "c",
@@ -2401,8 +2442,34 @@ mod tests {
         let v = validar("r", &una(BORDE), &diff(), None);
         assert_eq!((v.aceptados.len(), v.rechazados.len()), (1, 0), "{v:?}");
         assert_eq!(v.aceptados[0].regla_4d, None);
-        let v = validar("r", &con("\"disfraz\""), &diff(), None);
-        assert_eq!(v.aceptados[0].regla_4d, Some(Regla4d::Disfraz), "{v:?}");
+        let v = validar("r", &con("\"desviacion\""), &diff(), None);
+        assert_eq!(v.aceptados[0].regla_4d, Some(Regla4d::Desviacion), "{v:?}");
+    }
+
+    /// TASK-170b (C3): con `regla_4d`, la severidad no baja de la minima de
+    /// su ficha: duplicacion MENOR, `severidad-bajo-minimo-4d`; duplicacion
+    /// IMPORTANTE, disfraz CRITICO y desviacion MENOR, aceptados.
+    #[test]
+    fn severidad_bajo_minimo_4d_se_rechaza() {
+        let con = |severidad: &str, d: &str| {
+            una(&BORDE
+                .replace("\"MENOR\"", &format!("\"{severidad}\""))
+                .replace("\"linea\":5", &format!("\"linea\":5,\"regla_4d\":\"{d}\"")))
+        };
+        let v = validar("r", &con("MENOR", "duplicacion"), &diff(), None);
+        assert_eq!(v.motivos(), ["B:severidad-bajo-minimo-4d"]);
+        for (s, d) in [
+            ("IMPORTANTE", "duplicacion"),
+            ("CRITICO", "disfraz"),
+            ("MENOR", "desviacion"),
+        ] {
+            let v = validar("r", &con(s, d), &diff(), None);
+            assert_eq!(
+                (v.aceptados.len(), v.rechazados.len()),
+                (1, 0),
+                "{s} {d}: {v:?}"
+            );
+        }
     }
 
     /// TASK-055b, criterio 3: la seccion `## Regla 4D` lista los abiertos de
