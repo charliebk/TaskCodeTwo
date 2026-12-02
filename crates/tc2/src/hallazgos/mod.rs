@@ -2298,6 +2298,13 @@ mod tests {
             textos(&e["$defs"]["hallazgo"]["properties"]["regla_4d"]["enum"]),
             ds
         );
+        // `regla_4d` es opcional tambien en el esquema (MEN-1 de la ronda 1).
+        let obligatorias = textos(&e["$defs"]["hallazgo"]["required"]);
+        assert!(!obligatorias.is_empty());
+        assert!(
+            !obligatorias.iter().any(|c| c == "regla_4d"),
+            "{obligatorias:?}"
+        );
         assert_eq!(e["properties"]["version"]["const"], VERSION);
         let v = validar("r", MIXTA, &diff(), None);
         let salida = serde_json::to_value(&v).unwrap_or_else(|x| panic!("{x}"));
@@ -2408,17 +2415,19 @@ mod tests {
         let mut d2 = abierto("D2", "IMPORTANTE", 5, EV_BORDE);
         d2.hallazgo.regla_4d = Some(Regla4d::Disfraz);
         d2.estado = Estado::Cerrado;
+        let mut d3 = abierto("D3", "IMPORTANTE", 20, EV_BORDE);
+        d3.hallazgo.regla_4d = Some(Regla4d::Duplicacion);
         let md = InformeTarea::nuevo(
             "TASK-001",
             (1, &"a".repeat(40), 1),
             ("failure", Dictamen::Rojo),
             "r",
-            vec![d1, d2, abierto("S1", "MENOR", 8, EV_BORDE)],
+            vec![d1, d2, abierto("S1", "MENOR", 8, EV_BORDE), d3],
         )
         .markdown();
         assert!(
             md.ends_with(
-                "\n## Regla 4D\n\n- Duplicacion: D1\n- Desviacion: cumple\n- Diluvio: cumple\n- Disfraz: cumple\n"
+                "\n## Regla 4D\n\n- Duplicacion: D1, D3\n- Desviacion: cumple\n- Diluvio: cumple\n- Disfraz: cumple\n"
             ),
             "{md}"
         );
