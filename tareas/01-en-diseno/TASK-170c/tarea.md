@@ -6,10 +6,10 @@ sprint: 7
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -33,3 +33,9 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 - [ ] un `match` de literales y `uses: actions/checkout@` no salen como candidatos
 - [ ] los candidatos nunca hacen fallar ninguna orden
 - [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T22:16:21Z | plan | automatico | persona | 0.20.0 |
