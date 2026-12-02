@@ -6,10 +6,10 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-02
 dependencias: [TASK-054a, TASK-054b]
 ---
 ## Objetivo
@@ -37,3 +37,9 @@ Ampliacion (Carlos, 2026-11-22; equivalente a TASK-137 del repo TaskCode): regla
 - [ ] Las instrucciones de las revisoras (local y `tc2 hallazgos instrucciones` en CI) describen las 4D con un ejemplo de cada una y clasifican como IMPORTANTE la duplicacion y el disfraz reales
 - [ ] El informe de revision lleva una seccion `## Regla 4D` con una linea por D (cumple o ID del hallazgo) y `finish` la exige, con su test
 - [ ] La peticion de implementacion exige antes de pedir revision: buscar el helper existente antes de crear uno, citar el criterio que motiva cada cambio y comprobar por mutacion cada test nuevo, anotado en `## Autorrevision`
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T02:44:13Z | plan | automatico | persona | 0.20.0 |
