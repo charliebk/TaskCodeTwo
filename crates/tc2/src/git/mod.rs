@@ -22,8 +22,8 @@ pub(crate) mod remoto;
 mod tag;
 mod worktree;
 
-pub(crate) use diff::texto_de_rama;
 pub use diff::{diff_tarea, ficheros_de_rama};
+pub(crate) use diff::{renombres, texto_de_rama};
 pub use estado::{Cambio, Sello};
 pub use guardar::{
     DIRECTORIOS_SECRETO, DIRECTORIOS_SECRETO_RAIZ, EXCEPCIONES_SECRETO, PATRONES_SECRETO,

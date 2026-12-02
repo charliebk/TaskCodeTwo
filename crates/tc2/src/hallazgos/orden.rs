@@ -780,10 +780,7 @@ fn leer_candidatos(
     // base no llega a memoria (IMP-1 de la ronda 1).
     let mut rutas =
         listar_arbol_hasta(g, dir, NOMBRE, &desde, TOPE_BLOB as u64).map_err(|_| "sin-arbol")?;
-    let diff = super::Diff::leer(&texto);
-    // Un fichero que el diff borra no es original de nada: si se movio, su
-    // copia nueva no es una duplicacion (MEN-1 de la ronda 1).
-    rutas.retain(|r| !fuera(r) && !diff.borra(r));
+    rutas.retain(|r| !fuera(r));
     let refs: Vec<&str> = rutas.iter().map(String::as_str).collect();
     let blobs = leer_blobs(g, dir, NOMBRE, &desde, &refs).map_err(|_| "sin-blobs")?;
     let corpus: Vec<(String, String)> = rutas
@@ -791,7 +788,19 @@ fn leer_candidatos(
         .zip(blobs)
         .filter_map(|(r, b)| b.map(|b| (r, b)))
         .collect();
-    Ok(candidatos(diff.ficheros(), &corpus))
+    let lista = candidatos(super::Diff::leer(&texto).ficheros(), &corpus);
+    // Un fichero movido no es copia de su ruta vieja: se descarta solo ese
+    // par (MEN-1 de la ronda 1); la ruta vieja sigue en el corpus para las
+    // copias reales de lo movido (IMP-3 de la ronda 2).
+    let movidos = crate::git::renombres(g, dir, NOMBRE, &desde).map_err(|_| "sin-diff")?;
+    Ok(lista
+        .into_iter()
+        .filter_map(|mut c| {
+            c.originales
+                .retain(|(o, _)| !movidos.contains(&(o.clone(), c.nuevo.0.clone())));
+            (!c.originales.is_empty()).then_some(c)
+        })
+        .collect())
 }
 
 /// Una `ronda.json` del contrato vigente.
@@ -998,22 +1007,26 @@ mod tests {
         Ok(())
     }
 
-    /// IMP-2 y MEN-1 de la ronda 1: con `diff.mnemonicPrefix` (el diff contra
-    /// el worktree usaria `w/`) las rutas salen sin prefijo, y un fichero
-    /// movido sin commitear no sale como copia de su ruta vieja.
+    /// IMP-2 y MEN-1 de la ronda 1, IMP-3 de la ronda 2: con
+    /// `diff.mnemonicPrefix` (el diff contra el worktree usaria `w/`) las
+    /// rutas salen sin prefijo; un fichero movido sin commitear no sale como
+    /// copia de su ruta vieja, pero la copia real de lo movido si.
     #[test]
     fn candidatos_con_prefijos_mnemonicos_y_fichero_movido() -> R<()> {
         let (raiz, r) = repo_con_copias("hallazgos-candidatos-movido")?;
         sh(&raiz, &r, &["config", "diff.mnemonicPrefix", "true"])?;
         std::fs::create_dir_all(r.join("src/nuevo"))?;
-        sh(&raiz, &r, &["mv", "src/a.rs", "src/nuevo/a.rs"])?;
+        sh(&raiz, &r, &["mv", "scripts/b.sh", "src/nuevo/b.sh"])?;
         let g = Git::nuevo().con_entorno(entorno(&raiz));
         let s = super::candidatos_en(&g, &r, "develop", false, Idioma::Es);
         assert_eq!(s.codigo, 0, "{}", s.stderr);
         let vinetas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with("- ")).collect();
         assert_eq!(
             vinetas,
-            ["- `scripts/d.sh:2` ~ `scripts/b.sh:2`"],
+            [
+                "- `scripts/d.sh:2` ~ `scripts/b.sh:2`",
+                "- `src/c.rs:3` ~ `src/a.rs:3`"
+            ],
             "{}",
             s.stdout
         );

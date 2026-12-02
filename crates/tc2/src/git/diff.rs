@@ -70,6 +70,47 @@ pub(crate) fn texto_de_rama(git: &Git, dir: &Path, op: &str, base: &str) -> Paso
     Ok((desde, diff))
 }
 
+/// Los renombrados `(vieja, nueva)` desde `desde` hasta el worktree, con la
+/// deteccion de renombrados de git (`-M`), para no tomar un fichero movido
+/// por copia de su ruta vieja (TASK-170c).
+pub(crate) fn renombres(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    desde: &str,
+) -> Paso<BTreeSet<(String, String)>> {
+    let s = exigir(
+        git,
+        dir,
+        op,
+        Subcomando::Diff,
+        &[
+            "--name-status",
+            "-z",
+            "-M",
+            "--no-color",
+            "--no-ext-diff",
+            desde,
+        ],
+    )?;
+    // Con -z: `<estado>\0<ruta>\0`, y en un renombrado `R<n>\0<vieja>\0<nueva>\0`.
+    let mut v = BTreeSet::new();
+    let mut campos = s.split('\0');
+    while let Some(estado) = campos.next() {
+        if estado.starts_with('R') {
+            if let (Some(a), Some(b)) = (campos.next(), campos.next()) {
+                v.insert((a.to_owned(), b.to_owned()));
+            }
+        } else if estado.starts_with('C') {
+            campos.next();
+            campos.next();
+        } else if !estado.is_empty() {
+            campos.next();
+        }
+    }
+    Ok(v)
+}
+
 fn diff_paso(git: &Git, dir: &Path, base: &str) -> Paso<Informe> {
     const OP: &str = "diff-tarea";
     if rama_actual(git, dir, OP)?.is_none() {

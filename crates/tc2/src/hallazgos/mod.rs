@@ -515,8 +515,6 @@ impl Validados {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Diff {
     lineas: BTreeMap<String, BTreeMap<u32, String>>,
-    /// Los ficheros que el diff borra (`+++ /dev/null`), por su ruta vieja.
-    borrados: BTreeSet<String>,
 }
 
 impl Diff {
@@ -525,7 +523,6 @@ impl Diff {
     pub fn leer(texto: &str) -> Self {
         let mut d = Diff::default();
         let mut fichero: Option<String> = None;
-        let mut viejo: Option<String> = None;
         let mut nuevo: u32 = 0;
         let mut quedan_nuevo: u32 = 0;
         let mut quedan_viejo: u32 = 0;
@@ -569,16 +566,8 @@ impl Diff {
             }
             if l.starts_with("diff --git ") {
                 fichero = None;
-                viejo = None;
-            } else if let Some(r) = l.strip_prefix("--- ") {
-                viejo = ruta_de(r, "a/");
             } else if let Some(r) = l.strip_prefix("+++ ") {
-                fichero = ruta_de(r, "b/");
-                if fichero.is_none()
-                    && let Some(v) = viejo.take()
-                {
-                    d.borrados.insert(v);
-                }
+                fichero = ruta_nueva(r);
             } else if let Some(r) = l.strip_prefix("@@ ")
                 && let Some((viejo, (inicio, largo))) = cabecera_de_trozo(r)
             {
@@ -603,17 +592,12 @@ impl Diff {
     pub fn ficheros(&self) -> impl Iterator<Item = (&str, &BTreeMap<u32, String>)> {
         self.lineas.iter().map(|(f, l)| (f.as_str(), l))
     }
-
-    /// Si el diff borra `fichero` (ruta del lado viejo).
-    pub fn borra(&self, fichero: &str) -> bool {
-        self.borrados.contains(fichero)
-    }
 }
 
-/// La ruta de una linea `+++ ` o `--- `: sin el tabulador final que git
-/// pone a las rutas con espacios, sin comillas (decodificando los escapes de
-/// git) y sin `prefijo` (`b/` o `a/`); `None` si es `/dev/null`.
-fn ruta_de(r: &str, prefijo: &str) -> Option<String> {
+/// La ruta de una linea `+++ `: sin el tabulador final que git pone a las
+/// rutas con espacios, sin comillas (decodificando los escapes de git) y sin
+/// `b/`; `None` si es `/dev/null`.
+fn ruta_nueva(r: &str) -> Option<String> {
     let r = r.trim_end_matches('\t');
     if r == "/dev/null" {
         return None;
@@ -622,7 +606,7 @@ fn ruta_de(r: &str, prefijo: &str) -> Option<String> {
         Some(x) => sin_escapes_de_git(x),
         None => r.to_owned(),
     };
-    Some(r.strip_prefix(prefijo).unwrap_or(&r).to_owned())
+    Some(r.strip_prefix("b/").unwrap_or(&r).to_owned())
 }
 
 /// El interior de una ruta entrecomillada por git (`core.quotePath`): los
