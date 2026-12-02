@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-056b — orden tc2 release (parte b de TASK-056) · etiquetas: (sin etiquetas) · rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de · terminada 2026-12-02 · tareas/04-terminadas/TASK-056b/
 - TASK-056a — primitivas Git de tag y notas (parte a de TASK-056) · etiquetas: (sin etiquetas) · rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de · terminada 2026-12-02 · tareas/04-terminadas/TASK-056a/
 - TASK-055c — finish exige Regla 4D en el ultimo informe de revision (parte c de TASK-055) · etiquetas: (sin etiquetas) · rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea · terminada 2026-12-02 · tareas/04-terminadas/TASK-055c/
 - TASK-055b — Regla 4D en las instrucciones de la revisora y en el informe (parte b de TASK-055) · etiquetas: (sin etiquetas) · rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea · terminada 2026-12-02 · tareas/04-terminadas/TASK-055b/
