@@ -191,3 +191,23 @@ anterior a 2.56 en general (lo anota F1-4). Además:
 - `tareas/` se añade a `info/exclude` del clon para que el worktree
   principal no la vea como sin seguimiento; el `.gitignore` de las ramas de
   código lo pone F3-1.
+
+## Adenda (F7-4, TASK-057) — la rama de estado gana CHANGELOG.md
+
+2026-12-02. La decisión 3 deja en la raíz de la rama de estado solo el
+`ROADMAP.md`; desde TASK-057 vive a su lado un `CHANGELOG.md` que tampoco
+toca ninguna tarea ni ninguna rama de código (el árbol de `main` sigue
+siendo el de `develop`):
+
+- Lo escriben solo quienes publican: `tc2 release` tras poner el tag y el
+  `finish` de un hotfix entre su tag de parche y la vuelta a `develop`, por
+  el punto único de escritura (`release::changelog::publicar`), con las
+  mismas líneas que el mensaje del tag. Un `finish` normal no lo toca.
+- Cada release es una sección `## vX.Y.Z (AAAA-MM-DD)` con una línea
+  `- <nota>` por merge, puesta encima de la anterior; las demás quedan
+  intactas byte a byte. Repetir no la duplica (`changelog=sin-cambios`).
+- Con el tag ya publicado y sin su sección, `release` la escribe y sale
+  `ok` con `changelog=escrito`.
+- Como `ROADMAP.md`, nunca se mergea ni se edita a mano, el lector de
+  tareas lo ignora y un derivado no puede declararlo en `escribe` (adenda
+  de TASK-057 en F1-11).

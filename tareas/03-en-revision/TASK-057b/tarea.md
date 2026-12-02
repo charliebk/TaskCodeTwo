@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 948539
-tokens_implementacion: null
+tokens_implementacion: 14139195
 tokens_revision: null
 creado: 2026-12-02
 actualizado: 2026-12-02
@@ -38,15 +38,26 @@ Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin 
 - [ ] Las adendas de 2026-12-02 en `docs/adr/F1-1-carpeta-fija-y-rama-de-estado.md` y `docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md` nombran `CHANGELOG.md` en la rama de estado y TASK-057
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — e60363c9
+- code-quality-reviewer — e60363c9
+- 4D — e60363c9: helper buscado (release::changelog::publicar y PublicarChangelog, terminar::tag_sobre_merge, con de hotfix.rs; fixtures repo, merge_en_develop, mergear, lanzar con Nada, release_en_verde, notas_de, changelog_de); usos buscados (correspondencia escrito/sin-cambios solo en changelog.rs con la constante ESCRITO; unico llamador previo de publicar); criterios citados (C1 a C5 de la parte b); 11 tests mutados, los 11 en rojo (M4a y M7 en aserciones previas del mismo test; M4b dirigida para T2)
+- Divergencias: se expone changelog::ESCRITO para no repetir el literal en release/mod.rs; el paso 2 de release sale ok cuando escribe la seccion (D2).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T16:55:27Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T17:00:21Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T17:00:23Z | start | automatico | persona | 0.20.0 |
+| 2026-12-02T17:54:34Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-02T17:00:20Z | diseno | agente:a0c0673aebcc08ba9 | 34 | 80772 | 849666 | 18067 | 31 | 948539 | - | - |
+| 2026-12-02T17:54:34Z | implementacion | sesion:6d482018-73bb-4d45-a5fe-cfaccadcf4be | 24 | 19101 | 7754761 | 6096 | 0 | 7779982 | - | - |
+| 2026-12-02T17:54:34Z | implementacion | agente:adc837a45ed6ef8ce | 94 | 170564 | 6158947 | 29608 | 8 | 6359213 | - | - |
