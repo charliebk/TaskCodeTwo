@@ -55,6 +55,7 @@ Parte b del troceo de TASK-054 (F7-1 finish: merge en develop por la cola cuando
 | 2026-12-02T00:37:33Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-02T00:37:34Z | start | automatico | persona | 0.20.0 |
 | 2026-12-02T01:23:03Z | review | automatico | persona | 0.20.0 |
+| 2026-12-02T01:36:31Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
