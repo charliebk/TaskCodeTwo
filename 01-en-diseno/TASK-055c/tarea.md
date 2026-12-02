@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1464199
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
@@ -39,3 +39,9 @@ Entrega: `Terminar` (y `tc2 finish`) rechaza una tarea cuyo ultimo informe de re
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T05:47:33Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T05:53:04Z | diseno | agente:a0aab223fa0a403b6 | 52 | 81615 | 1365089 | 17443 | 30 | 1464199 | - | - |
