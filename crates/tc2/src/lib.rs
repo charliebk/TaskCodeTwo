@@ -24,7 +24,8 @@
 //! (`revisoras`, revisoras y modelo de F1-15, F6-3) y [`hallazgos`]
 //! (`hallazgos`, hallazgos con evidencia, F6-4) y [`auto`] (el orquestador
 //! del modo automatico, F4-4) y [`lote`] (`lote`, F4-7) y [`metricas`]
-//! (`metricas`, F8-1). Las capas
+//! (`metricas`, F8-1) y [`regla4d`] (pistas deterministas de la Regla 4D,
+//! F7-5). Las capas
 //! que vienen entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
@@ -62,6 +63,7 @@ pub mod plataforma;
 pub mod proceso;
 pub mod progreso;
 pub mod recursos;
+pub mod regla4d;
 pub mod release;
 pub mod revision;
 pub mod roadmap;
