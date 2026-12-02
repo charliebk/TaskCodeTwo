@@ -34,6 +34,13 @@ Entrega: las instrucciones del revisor IA describen las cuatro D, cada hallazgo 
 - [ ] `InformeTarea::markdown()` escribe `## Regla 4D` con una linea por D (`- Duplicacion: <ids abiertos>` o `cumple`), con test de un abierto de duplicacion y un cerrado de disfraz
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — 5f2fb162
+- code-quality-reviewer — 5f2fb162
+- 4D — 5f2fb162: helper buscado (molde Clase TODAS/texto, bucle de instrucciones, Severidad::texto, plano, AceptadoDe::abierto, motivo hallazgo-invalido; en tests abierto, EV_BORDE, BORDE, una, diff, ESQUEMA); usos buscados (tests de integracion que dependian del EJEMPLO o del informe: tests/hallazgos.rs aceptados=3 y tests/inyeccion.rs con el titulo `## Regla 4D`); criterios citados (C1 a C5 de la parte b); 12 tests mutados, 11 en rojo y 1 equivalente (serde(default) en Cabecera, quitado del codigo)
+- Divergencias: severidad_minima es campo de Ficha4d; Cabecera sin serde(default) (equivalente); H3 anclado en un fichero nuevo del diff (src/promedio.rs) para no mover las lineas fijadas por otro test; `regla_4d: null` se acepta como ausente.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
