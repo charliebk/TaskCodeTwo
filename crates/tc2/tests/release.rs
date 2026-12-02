@@ -142,17 +142,32 @@ fn release_abre_el_pr_mergea_pone_el_tag_y_repetir_converge() {
     assert!(doble.merges.borrow().is_empty());
     assert_eq!(tags(&f, &bare), "");
 
-    // (b) Con el PR en verde: merge con el `sha` evaluado y tag sobre el.
+    // Con el PR abierto y sus puertas sin `ok`: sin merge ni tag.
     let sha = rev(&f, &bare, "develop");
+    let pr = PrAbierto {
+        numero: 12,
+        rama: "develop".to_owned(),
+        sha: sha.clone(),
+        borrador: false,
+    };
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![pr.clone()],
+        puertas: Some(Informe::nuevo(
+            puertas::ESTADO_PUERTAS,
+            Resultado::Esperando,
+        )),
+        ..Apuntes::default()
+    });
+    let i = release_v010(&g, &clon, &doble);
+    assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
+    assert!(doble.merges.borrow().is_empty());
+    assert_eq!(tags(&f, &bare), "");
+
+    // (b) Con el PR en verde: merge con el `sha` evaluado y tag sobre el.
     let otro = f.otro_clon(&bare, "otro");
     let entorno = f.entorno();
     let doble = Rc::new(Apuntes {
-        abiertos: vec![PrAbierto {
-            numero: 12,
-            rama: "develop".to_owned(),
-            sha: sha.clone(),
-            borrador: false,
-        }],
+        abiertos: vec![pr],
         puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
         mergear: Some(Box::new(move || {
             let git = |args: &[&str]| comun::git::git_en(&otro, &entorno, args);
