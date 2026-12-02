@@ -71,6 +71,7 @@ pub mod solape;
 mod tabla_md;
 pub mod tablero;
 pub mod tarea;
+pub mod terminar;
 pub mod toma;
 pub mod transcripcion;
 pub mod verificacion;
@@ -198,6 +199,9 @@ where
         }),
         revision::NOMBRE => de_una_tarea(revision::NOMBRE, (json, idioma), |e| {
             orden_review(&resto, e)
+        }),
+        terminar::NOMBRE => de_una_tarea(terminar::NOMBRE, (json, idioma), |e| {
+            con_plataforma(e, |r| terminar::orden(&resto, r))
         }),
         auto::NOMBRE => de_una_tarea(auto::NOMBRE, (json, idioma), |e| orden_auto(&resto, e)),
         lote::NOMBRE if resto.iter().any(|a| a == lote::INFORME) => {

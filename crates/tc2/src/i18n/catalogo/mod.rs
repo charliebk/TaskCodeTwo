@@ -52,6 +52,7 @@ modulos!(
     seleccion,
     siguiente,
     tablero,
+    terminar,
     toma,
     verificacion,
 );

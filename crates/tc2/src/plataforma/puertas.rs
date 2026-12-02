@@ -326,7 +326,10 @@ fn origenes_de(
 /// `base` (F7-1, TASK-054): los checks de la puerta de `base` en
 /// [`modelo`] con su origen fijo de [`origenes`]. Los de GitLab sin origen
 /// fijo (los del pipeline) no entran: los impone «Pipelines must succeed».
-/// Una base sin puerta en el modelo exige todos sus checks (falla cerrado).
+/// La puerta se busca por su objetivo (`refs/heads/<base>`), no por su
+/// nombre: una base sin puerta en el modelo (`release/1.0`, o una rama que
+/// se llame como una puerta sin checks, `tareas`) exige todos sus checks
+/// (falla cerrado).
 /// `exigir_impuestas` va vacio: lo impone la plataforma y lo comprueba
 /// `doctor`. Pura. `Err` con los checks que se quedan sin origen.
 pub fn modelo_de_base(
@@ -334,9 +337,10 @@ pub fn modelo_de_base(
     revisor_id: Option<u64>,
     base: &str,
 ) -> Result<super::ModeloPuertas, Vec<&'static str>> {
+    let objetivo = format!("refs/heads/{base}");
     let checks = modelo()
         .into_iter()
-        .find(|p| p.nombre == base)
+        .find(|p| matches!(&p.objetivo, Objetivo::Ramas(r) if r.contains(&objetivo)))
         .map_or_else(checks_del_modelo, |p| p.checks);
     let o = origenes_de(proveedor, revisor_id, &checks)?;
     Ok(super::ModeloPuertas {
@@ -543,6 +547,23 @@ mod tests {
         assert_eq!(gl, Ok(vec![("revision-ia".to_owned(), 7)]));
         let otra = modelo_de_base(Proveedor::GitHub, Some(99), "release/1.0").map(|m| m.checks);
         assert_eq!(otra, Ok(esperado.to_vec()));
+    }
+
+    /// TASK-054b T7 (MEN-1 de 054a): la puerta se busca por su objetivo y
+    /// no por su nombre; una base que se llama como una puerta sin checks
+    /// exige los tres de `develop` (falla cerrado).
+    #[test]
+    fn modelo_de_base_por_objetivo_y_no_por_nombre() {
+        use super::super::Proveedor;
+        let esperado = vec![
+            ("verificacion".to_owned(), ID_ACTIONS),
+            ("revision-ia".to_owned(), 99),
+            ("carril".to_owned(), ID_ACTIONS),
+        ];
+        for base in ["develop", "tareas", "ramas-de-tarea", "tags-version"] {
+            let m = modelo_de_base(Proveedor::GitHub, Some(99), base).map(|m| m.checks);
+            assert_eq!(m, Ok(esperado.clone()), "base {base}");
+        }
     }
 
     /// Con origenes, el ruleset lleva el `integration_id` de cada check y no

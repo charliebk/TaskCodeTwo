@@ -194,6 +194,35 @@ pub fn revision_ia(p: &dyn Plataforma, pr: u64, revisor_id: Option<u64>) -> &'st
     }
 }
 
+/// La rama de la tarea `t` y su base, si la orden `nombre` la admite: sin
+/// rama, `sin-rama`; base `main` (y `lote/*` si no `con_lote`),
+/// `carril-no-soportado` con `rama=` y el texto `carril` de la orden. Lo
+/// usan `review` y `finish`.
+pub(crate) fn rama_y_base(
+    t: &Tarea,
+    nombre: &str,
+    carril: &'static crate::i18n::Texto,
+    con_lote: bool,
+) -> Result<(String, String), Informe> {
+    let id = t.id.as_str();
+    let Some(rama) = t.rama.clone() else {
+        return Err(
+            Fallo::de_tarea("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA), id).informe(nombre),
+        );
+    };
+    let base = t.base_en(&rama).to_owned();
+    if base == "main" || (!con_lote && base.starts_with(crate::tarea::PREFIJO_LOTE)) {
+        return Err(Fallo::de_tarea(
+            "carril-no-soportado",
+            Mensaje::nuevo(carril).con("rama", rama.as_str()),
+            id,
+        )
+        .informe(nombre)
+        .con("rama", rama.as_str()));
+    }
+    Ok((rama, base))
+}
+
 fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let (g, dir, ahora) = (e.base.git, e.base.dir, e.base.ahora);
     // 1. Lo de ahora del remoto: el estado y la rama.
@@ -208,21 +237,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     }
     let (t, cuerpo) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
     // 3. La rama, contra `develop` (D3) o su lote (F4-7) y con su worktree.
-    let Some(rama) = t.rama.clone() else {
-        return Err(
-            Fallo::de_tarea("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA), id).informe(NOMBRE),
-        );
-    };
-    let base = t.base_en(&rama).to_owned();
-    if base == "main" {
-        return Err(Fallo::de_tarea(
-            "carril-no-soportado",
-            Mensaje::nuevo(&txt::CARRIL_NO_SOPORTADO).con("rama", rama.as_str()),
-            id,
-        )
-        .informe(NOMBRE)
-        .con("rama", rama.as_str()));
-    }
+    let (rama, base) = rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, true)?;
     let wt = principal.join(git::CARPETA_WORKTREES).join(id);
     let registrado = wt.exists()
         && git::worktrees(g, &principal, NOMBRE)?
@@ -550,6 +565,47 @@ mod tests {
              - Tarea: `taskcodetwo/tareas:TASK-048/tarea.md`\n\
              - Plan: `taskcodetwo/tareas:TASK-048/planificacion/plan-final.md`\n\n\
              Abierto por `tc2 review TASK-048` con la identidad del agente (F6-2).\n"
+        );
+    }
+
+    /// TASK-054b T8: la guarda de rama y base de `review` y `finish`: sin
+    /// rama, `sin-rama`; `main`, `carril-no-soportado` con `rama=`; un lote
+    /// solo si la orden lo admite; `develop`, la rama y su base.
+    #[test]
+    fn rama_y_base_de_la_tarea() {
+        let txt = &txt::CARRIL_NO_SOPORTADO;
+        let mut t = Tarea::nueva("TASK-001", "Uno", "2026-12-01");
+        let motivo = |r: Result<(String, String), Informe>| {
+            r.err().and_then(|i| i.valor("motivo").map(str::to_owned))
+        };
+        assert_eq!(
+            motivo(rama_y_base(&t, NOMBRE, txt, true)).as_deref(),
+            Some("sin-rama")
+        );
+        t.rama = Some("hotfix/task-001-uno".to_owned());
+        let main = rama_y_base(&t, NOMBRE, txt, true).err();
+        assert_eq!(
+            main.as_ref().and_then(|i| i.valor("motivo")),
+            Some("carril-no-soportado")
+        );
+        assert_eq!(
+            main.as_ref().and_then(|i| i.valor("rama")),
+            Some("hotfix/task-001-uno")
+        );
+        t.rama = Some("feature/task-001-uno".to_owned());
+        t.base = Some("lote/uno".to_owned());
+        assert_eq!(
+            rama_y_base(&t, NOMBRE, txt, true),
+            Ok(("feature/task-001-uno".to_owned(), "lote/uno".to_owned()))
+        );
+        assert_eq!(
+            motivo(rama_y_base(&t, NOMBRE, txt, false)).as_deref(),
+            Some("carril-no-soportado")
+        );
+        t.base = None;
+        assert_eq!(
+            rama_y_base(&t, NOMBRE, txt, false),
+            Ok(("feature/task-001-uno".to_owned(), "develop".to_owned()))
         );
     }
 }

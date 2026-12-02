@@ -1,0 +1,167 @@
+//! `tc2 finish [--json] TASK-NNN` (F7-1, TASK-054): mergea en `develop` el
+//! PR de la rama de la tarea si sus puertas estan en verde, la pasa a
+//! `terminada`, quita su worktree y pone `develop` al dia.
+//!
+//! Une piezas que ya existen (las de `review` y `descartar`):
+//!
+//! 1. `fetch`, el estado y quien la lanza; [`Terminar`] en seco: sus
+//!    rechazos (de otra persona, no `en-revision`) salen sin conectar. Ya
+//!    `terminada`, salta al paso 5 (repetir converge a `sin-cambios`).
+//! 2. La rama y su base con la guarda de `review`
+//!    ([`revision::rama_y_base`]); `main` y `lote/*`,
+//!    `carril-no-soportado`. El modelo de la puerta de la base con su origen
+//!    de la configuracion ([`puertas::modelo_de_base`]); sin el,
+//!    `rechazada motivo=puertas-sin-origen` antes de conectar.
+//! 3. El PR abierto de la rama ([`Plataforma::prs_abiertos`] con la
+//!    persona). Sin PR y con la rama ya en `origin/<base>`, el merge ya esta
+//!    hecho (se sigue en el paso 4); si no, `rechazada motivo=sin-pr`. Con
+//!    PR, [`Plataforma::estado_puertas`] con la persona: solo `ok` sigue
+//!    (`rechazada` y `esperando` salen tal cual, sin escribir); despues
+//!    [`Plataforma::merge_pr`] con el `sha` evaluado.
+//! 4. `en-revision` -> `terminada` por el punto unico de escritura, con el
+//!    `ROADMAP.md` en el mismo commit.
+//! 5. El worktree de la tarea como en `descartar` (la rama se conserva) y
+//!    `develop` del principal al dia (`develop=`).
+//!
+//! Linea: `finish ok id=TASK-NNN rama=<r> [pr=<n>] worktree=<...>
+//! develop=<actualizado|al-dia|no-actualizado develop-motivo=<m>>`.
+
+use crate::ciclo::{self, Terminar};
+use crate::config;
+use crate::contrato::{Informe, Resultado};
+use crate::estado::{self, Fallo, Operacion, como_orden};
+use crate::git;
+use crate::i18n::Mensaje;
+use crate::i18n::catalogo::terminar as txt;
+use crate::plataforma::{Rol, puertas};
+use crate::revision;
+
+/// Nombre de la orden y de la operacion de la rama de estado.
+pub const NOMBRE: &str = ciclo::TERMINAR;
+
+/// Rama del principal que se pone al dia tras el merge.
+const DEVELOP: &str = "develop";
+
+/// `finish TASK-NNN` (sin `--json`, que quita `lib.rs`).
+pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
+    let uso = |motivo: &str| {
+        Informe::nuevo(NOMBRE, Resultado::Uso)
+            .con("motivo", motivo)
+            .diagnostico(&txt::USO_FINISH)
+    };
+    match args {
+        [id] if crate::tarea::id_valido(id) => terminar_en(e, id),
+        [_] => uso("id-invalido"),
+        [] => uso("sin-id"),
+        _ => uso("argumentos-de-mas"),
+    }
+}
+
+/// `finish` de la tarea `id` en el repo de `e`.
+pub fn terminar_en(e: &revision::Entorno<'_>, id: &str) -> Informe {
+    let i = match paso(e, id) {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, NOMBRE, "id", id)
+}
+
+fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
+    let (g, dir) = (e.base.git, e.base.dir);
+    // 1. Lo de ahora del remoto y el cierre en seco.
+    let principal = git::traer(g, dir, NOMBRE)?;
+    let vista = estado::leer(g, dir)?;
+    let quien = (e.base.quien)()?;
+    let op = Terminar::nueva(id, &quien, e.base.ahora);
+    let cambios = op
+        .aplicar(&vista)
+        .map_err(|f| estado::con_dueno(f.informe(NOMBRE), op.dueno().login()))?;
+    // 2 y 3. Si falta terminarla, el merge (o el que ya estaba hecho).
+    let mut claves: Vec<(&str, String)> = Vec::new();
+    if !cambios.is_empty() {
+        let (t, _) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
+        let (rama, base) = revision::rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, false)?;
+        let pr = integrar(e, &principal, id, (&rama, &base))?;
+        claves.push(("rama", rama));
+        if let Some(n) = pr {
+            claves.push(("pr", n.to_string()));
+        }
+    }
+    let con_claves = |mut i: Informe| {
+        for (k, v) in &claves {
+            i = i.con(k, v.as_str());
+        }
+        i
+    };
+    // 4. El estado, despues del merge.
+    let tr = crate::roadmap::transaccion_con_roadmap(g, dir, e.base.catalogo, &op);
+    if !matches!(tr.resultado, Resultado::Ok | Resultado::SinCambios) {
+        return Err(estado::con_dueno(con_claves(tr), op.dueno().login()));
+    }
+    // 5. El worktree (la rama sigue) y `develop` al dia.
+    let i = ciclo::con_worktree(con_claves(tr), g, &principal, dir, id);
+    let d = git::actualizar_principal(g, dir, DEVELOP);
+    Ok(match d.resultado {
+        Resultado::Ok => i.con("develop", "actualizado"),
+        Resultado::SinCambios => i.con("develop", "al-dia"),
+        _ => {
+            let motivo = d.valor("motivo").unwrap_or("error").to_owned();
+            i.con("develop", "no-actualizado")
+                .con("develop-motivo", motivo)
+        }
+    })
+}
+
+/// El merge del PR de `rama` contra `base` si sus puertas estan en verde:
+/// `Ok(Some(pr))` mergeado, `Ok(None)` si ya estaba en `origin/<base>` sin
+/// PR abierto; `Err` con el rechazo, la espera o el fallo, sin escribir.
+fn integrar(
+    e: &revision::Entorno<'_>,
+    principal: &std::path::Path,
+    id: &str,
+    (rama, base): (&str, &str),
+) -> Result<Option<u64>, Informe> {
+    let g = e.base.git;
+    let con_rama = |i: Informe| i.con("rama", rama);
+    let modelo = config::de_base(g, principal)
+        .ok()
+        .and_then(|c| c.plataforma)
+        .and_then(|p| puertas::modelo_de_base(p.proveedor, p.revisor_id, base).ok());
+    let Some(modelo) = modelo else {
+        return Err(con_rama(
+            Fallo::rechazada(
+                "puertas-sin-origen",
+                Mensaje::nuevo(&txt::PUERTAS_SIN_ORIGEN).con("base", base),
+            )
+            .informe(NOMBRE),
+        ));
+    };
+    let p = (e.conectar)().map_err(con_rama)?;
+    let abierto = p
+        .prs_abiertos(Rol::Persona)
+        .map_err(con_rama)?
+        .into_iter()
+        .find(|x| x.rama == rama);
+    let Some(abierto) = abierto else {
+        let (r, b) = (
+            format!("{}/{rama}", git::REMOTO),
+            format!("{}/{base}", git::REMOTO),
+        );
+        if git::es_ancestro(g, principal, NOMBRE, &r, &b).map_err(con_rama)? {
+            return Ok(None);
+        }
+        return Err(con_rama(
+            Fallo::de_tarea("sin-pr", Mensaje::nuevo(&txt::SIN_PR).con("rama", rama), id)
+                .informe(NOMBRE),
+        ));
+    };
+    let con_pr = |i: Informe| con_rama(i).con("pr", abierto.numero.to_string());
+    let puertas = p.estado_puertas(Rol::Persona, abierto.numero, &modelo);
+    if puertas.resultado != Resultado::Ok {
+        return Err(con_pr(puertas));
+    }
+    let m = p.merge_pr(abierto.numero, &abierto.sha);
+    if m.resultado != Resultado::Ok {
+        return Err(con_pr(m));
+    }
+    Ok(Some(abierto.numero))
+}
