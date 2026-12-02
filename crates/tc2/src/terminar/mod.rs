@@ -6,7 +6,8 @@
 //!
 //! 1. `fetch`, el estado y quien la lanza; [`Terminar`] en seco: sus
 //!    rechazos (de otra persona, no `en-revision`, `## Resultado` sin
-//!    rellenar) salen sin conectar. Ya
+//!    rellenar, sin la Regla 4D en el ultimo informe de la revision IA con
+//!    `arreglo=tc2 review TASK-NNN`) salen sin conectar. Ya
 //!    `terminada`, salta al paso 5 (repetir converge a `sin-cambios`).
 //! 2. La rama y su base con la guarda de `review`
 //!    ([`revision::rama_y_base`]); `main` y `lote/*`,
@@ -73,9 +74,19 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let vista = estado::leer(g, dir)?;
     let quien = (e.base.quien)()?;
     let op = Terminar::nueva(id, &quien, e.base.ahora);
-    let cambios = op
-        .aplicar(&vista)
-        .map_err(|f| estado::con_dueno(f.informe(NOMBRE), op.dueno().login()))?;
+    let cambios = op.aplicar(&vista).map_err(|f| {
+        let i = estado::con_dueno(f.informe(NOMBRE), op.dueno().login());
+        // Sin la Regla 4D en el ultimo informe, relanzar `review` lo guarda.
+        let regla_4d = matches!(
+            i.valor("motivo"),
+            Some(ciclo::REGLA_4D_SIN_INFORME | ciclo::REGLA_4D_SIN_SECCION)
+        );
+        if regla_4d {
+            i.con("arreglo", format!("tc2 review {id}"))
+        } else {
+            i
+        }
+    })?;
     // 2 y 3. Si falta terminarla, el merge (o el que ya estaba hecho).
     let mut claves: Vec<(&str, String)> = Vec::new();
     if !cambios.is_empty() {
