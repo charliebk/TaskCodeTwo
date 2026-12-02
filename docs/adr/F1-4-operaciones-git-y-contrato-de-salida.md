@@ -46,7 +46,7 @@ de tokens por tarea se fija, con qué línea base.
 
 | | Descripción | Veredicto |
 |---|---|---|
-| **D1a** | Las operaciones no son subcomandos públicos: el agente solo ve los comandos de fase (`start`, `review`, `finish`, `release`, `hotfix`, `init`, `doctor`) y dos comandos más, `guardar` y `actualizar-rama`, porque ninguna fase los cubre. | **Elegida**: superficie mínima (P8); el agente no puede encadenar operaciones sueltas en un orden no previsto. |
+| **D1a** | Las operaciones no son subcomandos públicos: el agente solo ve los comandos de fase (`start`, `review`, `finish`, `release`, `hotfix` (superado: adenda 2026-12-02, no hay comando `hotfix`), `init`, `doctor`) y dos comandos más, `guardar` y `actualizar-rama`, porque ninguna fase los cubre. | **Elegida**: superficie mínima (P8); el agente no puede encadenar operaciones sueltas en un orden no previsto. |
 | D1b | Cada operación como subcomando público (`taskctl git push`, …). | Descartada: es `git` con otro nombre; el agente vuelve a componer el flujo y la salida se multiplica. |
 | **D2a** | Commits de código del agente con `taskctl guardar "<mensaje>" <rutas…>`, rutas explícitas, sin `add -A`. | **Elegida** (RF-23; PoC B2). |
 | D2b | El agente commitea con `git commit` y la capa solo publica. | Descartada: vuelve a poner `git` en manos del agente (RR-01) y no protege del `add -A`. |
@@ -388,7 +388,7 @@ para esta PoC: **no verificado** en la plataforma.
      F1-13.
    - Los comandos de fase componen operaciones; **el agente solo ve la salida
      del comando**. Superficie pública (D1a): `start`, `review`, `finish`,
-     `release`, `hotfix`, `init`, `doctor`, más `guardar` y `actualizar-rama`.
+     `release`, `hotfix` (superado: adenda 2026-12-02), `init`, `doctor`, más `guardar` y `actualizar-rama`.
 2. **Lista cerrada de operaciones** (hereda la tabla de scripts de F1-3 y la
    lógica de `_gitflow-common.sh`). Una operación nueva entra por ADR o por
    extensión declarada (P8).
@@ -396,7 +396,7 @@ para esta PoC: **no verificado** en la plataforma.
    | Operación | Comando dueño | Idempotencia y resultados (PoC: segunda ejecución sin cambios en B1, B1b y B2 para los caminos `ok`, `sin-cambios`, `sinred`, `rechazada`, `uso` y `conflicto` que se citan; lo marcado «no verificado», sin ejercitar) |
    |---|---|---|
    | `fetch` | todo comando que lee el remoto | 2.ª vez `sin-cambios`; sin remoto → `sinred` (4) |
-   | `validar-base` | `start`, `hotfix` | lectura; base inexistente → `rechazada` (3, B1b) |
+   | `validar-base` | `start` (el `hotfix` pasa por `start`: adenda 2026-12-02) | lectura; base inexistente → `rechazada` (3, B1b) |
    | `comprobar-id` | `start` (F2-4b) | lectura; `ls-remote --heads` + `branch --list`, patrón `*/task-NNN-*`; ocupada → 3 |
    | `crear-rama-y-worktree` | `start` (caso b de F1-3) | ya creada → `sin-cambios`; rama local existente sin worktree → 3, lo cubre `reanudar` (B1b); rama solo en el remoto → 3 (no verificado) |
    | `reanudar` | `start` (caso c de F1-3) | crea solo lo que falte (rama local desde `origin`, worktree) |
@@ -408,7 +408,7 @@ para esta PoC: **no verificado** en la plataforma.
    | `actualizar-principal` | `finish`, `release` | `pull --ff-only` de `develop`; al día → `sin-cambios` |
    | `localizar-principal` | todo comando lanzado desde un worktree | lectura (primera entrada de `worktree list --porcelain`, F1-3) |
    | `tag-anotado` | `release`, `finish` de `hotfix` | compara el commit pedido con el del tag local (`refs/tags/<t>^{commit}`, aunque no esté publicado) y con el remoto (anotado o ligero); mismo commit → `sin-cambios`; en otro commit, local o remoto → 3 sin publicar nada (B1) |
-   | `notas-release` | `release` | reescribe el mismo fichero; filtro de F1-3 |
+   | `notas-release` | `release` | sin fichero: notas en la descripcion del PR y en el mensaje del tag (adenda 2026-12-02); filtro de F1-3; tambien en `finish` de un hotfix |
    | `diff-tarea` | `review`; lectura del agente | lectura; la base la calcula el CLI (`merge-base` con la base de la rama); en el caso normal, resumen de una línea; el diff completo solo a petición |
    | `abrir-pr` | `review` | plataforma; devuelve el PR que haya (no verificado) |
    | `estado-puertas` | `review`, `finish` | plataforma; lectura (no verificado) |
@@ -494,7 +494,7 @@ para esta PoC: **no verificado** en la plataforma.
 - **F2-6 / F2-9** implementan el puerto `Plataforma` en GitHub y GitLab por la
   API (con **F1-13** y **F1-5**); `abrir-pr` idempotente.
 - **F3-6, F6-2, F7-1, F7-3** componen `start`, `review`, `finish`, `release` y
-  `hotfix` con estas operaciones; **F3-8** `doctor`.
+  `hotfix` con estas operaciones (adenda 2026-12-02: `hotfix` no es comando, va por `start`/`review`/`finish`); **F3-8** `doctor`.
 - **F8-2** comprueba las tres cifras del objetivo con la misma medición que la
   PoC (A).
 - El hook de D4a (bloquear escritura y red de `git`/`gh` del agente en el
