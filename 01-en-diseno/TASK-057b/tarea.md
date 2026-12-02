@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -43,6 +43,7 @@ Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T16:55:27Z | plan | automatico | persona | 0.20.0 |
+| 2026-12-02T17:00:21Z | approve | automatico | persona | 0.20.0 |
 
 ## Coste
 
