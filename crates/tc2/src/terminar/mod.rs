@@ -204,7 +204,8 @@ pub(crate) fn merge_en_main(g: &Git, p: &Path, op: &str, padre: &str) -> Paso<St
 
 /// El tag anotado `tag` sobre `merge` (el de [`merge_en_main`]) con las
 /// notas de `ultimo..hasta` ([`git::notas_release`]) como mensaje; repetirlo
-/// sobre el mismo commit converge. Con el informe, cuantas notas.
+/// sobre el mismo commit converge. Con el informe, las notas (las lineas
+/// del mensaje, las mismas que lleva el `CHANGELOG.md`).
 pub(crate) fn tag_sobre_merge(
     g: &Git,
     p: &Path,
@@ -212,10 +213,10 @@ pub(crate) fn tag_sobre_merge(
     (tag, merge): (&str, &str),
     (ultimo, hasta): (Option<&str>, &str),
     esperas: &[Duration],
-) -> Paso<(Informe, usize)> {
+) -> Paso<(Informe, Vec<String>)> {
     let notas = git::notas_release(g, p, op, ultimo, hasta)?;
     let t = git::tag_anotado(g, p, tag, &notas.join("\n"), merge, esperas);
-    Ok((t, notas.len()))
+    Ok((t, notas))
 }
 
 /// El merge del PR abierto de `rama` contra `base` si sus puertas estan en

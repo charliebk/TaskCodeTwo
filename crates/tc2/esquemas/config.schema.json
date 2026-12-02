@@ -27,7 +27,7 @@
           "escribe": {
             "description": "lo unico que un genera puede escribir; obligatoria en genera, prohibida en comprueba",
             "items": {
-              "description": "ruta normalizada bajo tareas/, sin \\, :, comodines, caracteres de control, nombres reservados de Windows, .git, ~ ni punto o espacio al final de un segmento; nunca tareas/ entera, tareas/ROADMAP.md ni tareas/TASK-NNN/ (sin distinguir mayusculas)",
+              "description": "ruta normalizada bajo tareas/, sin \\, :, comodines, caracteres de control, nombres reservados de Windows, .git, ~ ni punto o espacio al final de un segmento; nunca tareas/ entera, tareas/ROADMAP.md, tareas/CHANGELOG.md ni tareas/TASK-NNN/ (sin distinguir mayusculas)",
               "minLength": 1,
               "type": "string"
             },

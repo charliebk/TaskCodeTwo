@@ -59,6 +59,10 @@ pub const CARPETA: &str = "tareas";
 /// escribe el generador de la transaccion y lo leen `next` y `roadmap`.
 pub const ROADMAP: &str = "ROADMAP.md";
 
+/// `CHANGELOG.md` en la raiz de la rama de estado (TASK-057): lo escribe
+/// quien publica una release, nunca una rama de codigo.
+pub const CHANGELOG: &str = "CHANGELOG.md";
+
 /// Refs de las operaciones pendientes de publicar (sin red, D2b).
 pub const REFS_PENDIENTES: &str = crate::huella::REFS_PENDIENTES;
 
