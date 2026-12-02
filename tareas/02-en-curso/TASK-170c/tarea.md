@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 |---|---|---|---|---|
 | 2026-12-02T22:16:21Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T22:22:10Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T22:22:12Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
