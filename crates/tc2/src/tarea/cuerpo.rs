@@ -303,6 +303,23 @@ impl Cuerpo {
         Ok(Some(r))
     }
 
+    /// La ultima linea 4D de `## Autorrevision` (TASK-170b, adenda a F1-9):
+    /// `- 4D — <sha>: ... N tests mutados` o `- 4D ronda K — <sha>: ...`,
+    /// con el sha en hex minusculas (7 a 64) y N >= 0. Sin seccion o sin
+    /// ninguna linea `- 4D`, `Ok(None)`; si la ultima esta mal formada,
+    /// `Err` con esa linea (quien la exige falla cerrado).
+    pub fn autorrevision_4d(&self) -> Result<Option<Autorrevision4d>, String> {
+        let Some(s) = self.seccion(AUTORREVISION) else {
+            return Ok(None);
+        };
+        let Some(linea) = s.texto.lines().rev().find(|l| es_linea_4d(l)) else {
+            return Ok(None);
+        };
+        leer_linea_4d(linea.trim())
+            .map(Some)
+            .ok_or_else(|| linea.trim().to_owned())
+    }
+
     /// Escribe `## Retomada` con `r` (la reescribe si ya estaba; si no, va
     /// justo antes de `## Transiciones`, o al final sin ella); con `r` vacia,
     /// la quita. El resto del cuerpo queda byte a byte, salvo la linea en
@@ -408,6 +425,73 @@ impl Retomada {
     pub fn vacia(&self) -> bool {
         self.commit.is_none() && self.nota.is_none()
     }
+}
+
+/// Titulo de la seccion de la autorrevision (TASK-170b).
+const AUTORREVISION: &str = "Autorrevision";
+/// Comienzo de la linea 4D en `## Autorrevision`.
+const LINEA_4D: &str = "- 4D";
+/// Separador entre la cabecera de la linea 4D y su sha.
+const GUION_4D: &str = " — ";
+/// Lo que sigue al numero de tests mutados en la linea 4D.
+const TESTS_MUTADOS: &str = " tests mutados";
+
+/// La autorrevision 4D anotada en `## Autorrevision` (TASK-170b): el sha de
+/// la rama que se reviso, cuantos tests se mutaron y la ronda, si la hay.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Autorrevision4d {
+    /// Sha (corto o completo) en hex minusculas.
+    pub sha: String,
+    /// N de `N tests mutados` (0 vale: tarea sin tests nuevos).
+    pub mutados: u32,
+    /// K de `- 4D ronda K`; `None` en la primera.
+    pub ronda: Option<u32>,
+}
+
+/// Si `linea` es una linea 4D (`- 4D` y fin o espacio detras), bien o mal
+/// formada.
+fn es_linea_4d(linea: &str) -> bool {
+    linea
+        .trim()
+        .strip_prefix(LINEA_4D)
+        .is_some_and(|r| r.is_empty() || r.starts_with(' '))
+}
+
+/// Lee una linea 4D ya recortada; `None` si no tiene la forma de la adenda.
+fn leer_linea_4d(linea: &str) -> Option<Autorrevision4d> {
+    let (cabecera, resto) = linea.strip_prefix(LINEA_4D)?.split_once(GUION_4D)?;
+    let ronda = match cabecera.strip_prefix(" ronda ") {
+        Some(k) => Some(numero(k)?),
+        None if cabecera.is_empty() => None,
+        None => return None,
+    };
+    let (sha, detalle) = resto.split_once(':')?;
+    if !(7..=64).contains(&sha.len()) || !distribucion::hex_minuscula(sha) {
+        return None;
+    }
+    let antes = &detalle[..detalle.find(TESTS_MUTADOS)?];
+    let cifras = antes.len() - antes.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    let (previo, n) = antes.split_at(antes.len() - cifras);
+    if previo
+        .chars()
+        .next_back()
+        .is_some_and(char::is_alphanumeric)
+    {
+        return None;
+    }
+    Some(Autorrevision4d {
+        sha: sha.to_owned(),
+        mutados: numero(n)?,
+        ronda,
+    })
+}
+
+/// Un numero decimal sin signo ni espacios.
+fn numero(t: &str) -> Option<u32> {
+    if t.is_empty() || !t.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    t.parse().ok()
 }
 
 /// Cabecera de la tabla de transiciones (plantilla de F1-9, punto 6).
@@ -756,5 +840,37 @@ mod tests {
             titulos("## A\n~~~ md\n~~~ no\n## B\n~~~\n## C\n"),
             ["A", "C"]
         );
+    }
+
+    /// TASK-170b: la ultima linea 4D de `## Autorrevision` manda (ronda 2
+    /// sobre ronda 1), N=0 vale; un sha que no es hex (`develop`) o sin
+    /// `N tests mutados` da `Err` con la linea; sin linea, `None`.
+    #[test]
+    fn autorrevision_4d_toma_la_ultima_linea() {
+        let leer = |t: &str| Cuerpo::leer(&format!("## Autorrevision\n\n{t}\n## Transiciones\n"));
+        let c = leer(
+            "- 4D — f67b0cc3: helper buscado; 6 tests mutados\n- 4D ronda 2 — e4dd026f: 0 tests mutados",
+        );
+        assert_eq!(
+            c.autorrevision_4d(),
+            Ok(Some(Autorrevision4d {
+                sha: "e4dd026f".to_owned(),
+                mutados: 0,
+                ronda: Some(2),
+            }))
+        );
+        let primera = leer("- 4D — f67b0cc3: criterios citados; 13 tests mutados, los 13 en rojo");
+        assert_eq!(
+            primera
+                .autorrevision_4d()
+                .map(|a| a.map(|a| (a.mutados, a.ronda))),
+            Ok(Some((13, None)))
+        );
+        let rama = "- 4D — develop: 3 tests mutados";
+        assert_eq!(leer(rama).autorrevision_4d(), Err(rama.to_owned()));
+        let sin_n = "- 4D — e4dd026f: helper buscado";
+        assert_eq!(leer(sin_n).autorrevision_4d(), Err(sin_n.to_owned()));
+        assert_eq!(leer("- otra cosa").autorrevision_4d(), Ok(None));
+        assert_eq!(Cuerpo::plantilla().autorrevision_4d(), Ok(None));
     }
 }
