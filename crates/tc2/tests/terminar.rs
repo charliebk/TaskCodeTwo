@@ -292,6 +292,40 @@ fn finish_en_verde_mergea_termina_y_repetir_converge() {
     assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
 }
 
+/// IMP-1 y MEN-1 de la ronda 1: sin PR abierto y con la rama sin integrar,
+/// `rechazada motivo=sin-pr` sin `merge-pr` ni escritura (la convergencia no
+/// da por hecho un merge que no esta); y con la configuracion de `develop`
+/// sin `revisor_id`, `rechazada motivo=puertas-sin-origen` sin pedir nada a
+/// la plataforma (`Nada` hace `panic!`).
+#[test]
+fn finish_sin_pr_ni_merge_o_sin_origen_rechaza_sin_escribir() {
+    let f = Fixture::nueva("finish-sin-pr");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g);
+    let antes = rama_estado(&f, &bare);
+    let doble = Rc::new(Apuntes::default());
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("sin-pr"));
+    assert!(doble.merges.borrow().is_empty());
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+    assert!(wt.exists());
+
+    let sin_revisor = CONFIG_REVISOR.replace("  revisor_id: 99001\n", "");
+    f.subir_a_develop(
+        &clon,
+        &[(".taskcode/config.yml", &sin_revisor)],
+        "sin revisor",
+    );
+    let i = finish(&g, &clon, &Nada);
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("puertas-sin-origen"));
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+}
+
 /// T5b (CA4): con la rama ya en `develop` del remoto y sin PR abierto,
 /// escribe `terminada` sin `merge-pr`.
 #[test]
