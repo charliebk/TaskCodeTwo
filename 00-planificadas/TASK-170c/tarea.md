@@ -1,0 +1,35 @@
+---
+id: TASK-170c
+titulo: "candidatos de duplicacion deterministas en local (parte c de TASK-170)"
+tipo: feature
+sprint: 7
+etiquetas: [regla-4d]
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-02
+actualizado: 2026-12-02
+dependencias: [TASK-170b]
+---
+## Objetivo
+
+Parte c del troceo de TASK-170 (F7-5 Regla 4D preventiva en todo el ciclo del plugin), partes TASK-170a, TASK-170b, TASK-170c en la rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl.
+
+Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el diff mas el corpus leido con `ls-tree` y `cat-file --batch`; filtro de triviales, excluye `tareas/`, tope con «y N mas»; `tc2 hallazgos candidatos` los saca como Candidatos 4D.
+
+## Criterios de aceptacion
+- [ ] un diff con una copia real en `.rs` y otra en `.sh` da los dos candidatos con fichero:linea del original
+- [ ] un `match` de literales y `uses: actions/checkout@` no salen como candidatos
+- [ ] los candidatos nunca hacen fallar ninguna orden
+- [ ] `cargo xtask verificar --perfil rapida` en verde
