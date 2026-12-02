@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-057b — hotfix, convergencia y adendas de ADR (parte b de TASK-057) · etiquetas: (sin etiquetas) · rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e · terminada 2026-12-02 · tareas/04-terminadas/TASK-057b/
 - TASK-057a — CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057) · etiquetas: (sin etiquetas) · rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e · terminada 2026-12-02 · tareas/04-terminadas/TASK-057a/
 - TASK-056c — hotfix por review y finish y release reproducible (parte c de TASK-056) · etiquetas: (sin etiquetas) · rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de · terminada 2026-12-02 · tareas/04-terminadas/TASK-056c/
 - TASK-056b — orden tc2 release (parte b de TASK-056) · etiquetas: (sin etiquetas) · rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de · terminada 2026-12-02 · tareas/04-terminadas/TASK-056b/
