@@ -53,6 +53,7 @@ Entrega: las instrucciones del revisor IA describen las cuatro D, cada hallazgo 
 | 2026-12-02T04:15:06Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-02T04:15:08Z | start | automatico | persona | 0.20.0 |
 | 2026-12-02T04:57:27Z | review | automatico | persona | 0.20.0 |
+| 2026-12-02T05:15:59Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -63,3 +64,7 @@ Entrega: las instrucciones del revisor IA describen las cuatro D, cada hallazgo 
 | 2026-12-02T04:57:27Z | implementacion | agente:ac4fbca2ea95b2309 | 120 | 181065 | 8915245 | 33842 | 21 | 9130272 | - | - |
 | 2026-12-02T05:07:40Z | revision | agente:a2b5e4dde5e96cd47 | 48 | 143654 | 2825892 | 21399 | 5 | 2990993 | 1 | rust-wasm-reviewer |
 | 2026-12-02T05:07:40Z | revision | agente:a6f0452ffc94c879f | 28 | 117827 | 1357801 | 7569 | 5 | 1483225 | 1 | code-quality-reviewer |
+
+## Revisores no relanzados
+
+- ronda 2: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
