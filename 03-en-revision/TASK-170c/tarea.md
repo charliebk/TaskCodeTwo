@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 890722
 tokens_implementacion: 11784004
-tokens_revision: null
+tokens_revision: 5348814
 creado: 2026-12-02
 actualizado: 2026-12-02
 dependencias: [TASK-170b]
@@ -39,6 +39,8 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 - rust-wasm-reviewer — 0371fb4b
 - 4D — 0371fb4b: helper buscado (hallazgos::Diff::leer con accesor nuevo, git::estado::listar_arbol y leer_blobs sin lector nuevo, git::exigir, Subcomandos existentes, opciones/es_ref/carpeta_actual/uso, Informe::con_lista, git::prueba); usos buscados (sonda real sobre el repo: 0, 7 y 7 candidatos con bases develop~10/~40/~120; ruido solo de codigo movido); criterios citados (C1 a C4 de la parte c); 9 tests mutados, los 9 en rojo
 - Divergencias: indice HashMap<String, Vec<usize>>; fuera() tambien en la orden; formas sin vaciar comillas simples (lifetimes); originales del primer bloque del grupo; clave candidatos=0 con aviso; tests de la orden unitarios. Verificacion: tests afectados y clippy (recorte); la suite completa la pasa finish.
+- rust-wasm-reviewer — c43f745d
+- 4D ronda 2 — c43f745d: helper buscado (git::estado::listar_arbol extendido en listar_arbol_hasta con ls-tree -l; Diff::leer reutilizado con ruta_de para los dos lados en vez de un lector nuevo); usos buscados (listar_arbol solo en estado/lectura.rs, que sigue igual; texto_de_rama solo en la orden); criterios citados (IMP-1, IMP-2 y MEN-1 de la ronda 1, C1 y C4); 5 mutantes de los 3 tests nuevos, los 5 en rojo
 
 ## Transiciones
 
@@ -56,3 +58,4 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 | 2026-12-02T22:22:09Z | diseno | agente:aa16c5dd380b13e5c | 36 | 67646 | 803895 | 19145 | 27 | 890722 | - | - |
 | 2026-12-02T22:38:02Z | implementacion | sesion:6d482018-73bb-4d45-a5fe-cfaccadcf4be | 10 | 15240 | 4392827 | 3664 | 0 | 4411741 | - | - |
 | 2026-12-02T22:38:02Z | implementacion | agente:abdc3446553af11d0 | 94 | 195042 | 7129542 | 47585 | 10 | 7372263 | - | - |
+| 2026-12-02T22:47:47Z | revision | agente:a25cf247384bf7ab5 | 78 | 164091 | 5157641 | 27004 | 5 | 5348814 | 1 | rust-wasm-reviewer |
