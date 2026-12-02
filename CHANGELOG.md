@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-056a (feature) — primitivas Git de tag y notas (parte a de TASK-056) (2026-12-02)
 - TASK-055c (feature) — finish exige Regla 4D en el ultimo informe de revision (parte c de TASK-055) (2026-12-02)
 - TASK-055b (feature) — Regla 4D en las instrucciones de la revisora y en el informe (parte b de TASK-055) (2026-12-02)
 - TASK-055a (feature) — Resultado obligatorio en finish y autorrevision en la peticion de implementacion (parte a de TASK-055) (2026-12-02)
