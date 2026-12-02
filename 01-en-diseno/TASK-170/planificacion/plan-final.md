@@ -60,7 +60,7 @@ Respuestas (Carlos, 2026-12-02): partes 1 a 3; desviacion y diluvio solo como av
 
 ## Troceo
 
-### Parte 1: reutilizacion obligatoria en approve
+### Parte a: reutilizacion obligatoria en approve
 Duracion estimada: 60 min
 
 Entrega: la plantilla `plan_final` y `que_trae` (plan/plantillas.rs:363 y :289) llevan `## Reutilizacion (Regla 4D)`; `aprobable` rechaza un plan sin ella o con ella vacia; `es_esqueleto` reconoce las dos plantillas; las instrucciones de la skill obligan a buscar el helper antes de crear uno y prohiben copiar con pequenas diferencias.
@@ -70,7 +70,7 @@ Entrega: la plantilla `plan_final` y `que_trae` (plan/plantillas.rs:363 y :289) 
 - [ ] el texto de la skill pide buscar todos los usos antes de crear, y su test de `include_str!` sigue en verde
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
-### Parte 2: autorrevision 4D exigida en review y Disfraz mas estricto
+### Parte b: autorrevision 4D exigida en review y Disfraz mas estricto
 Duracion estimada: 75 min
 
 Entrega: `Revisar::aplicar` lee `- 4D — <sha>: ... N tests mutados` (sha de la rama, N leido, N=0 valido), solo para tareas aprobadas con la version nueva; la ficha Disfraz suma tests que no comprueban, comentarios que prometen y stubs; `validar_uno` rechaza duplicacion o disfraz por debajo de IMPORTANTE.
@@ -80,7 +80,7 @@ Entrega: `Revisar::aplicar` lee `- 4D — <sha>: ... N tests mutados` (sha de la
 - [ ] adenda a la ADR F1-9 escrita
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
-### Parte 3: candidatos de duplicacion deterministas en local
+### Parte c: candidatos de duplicacion deterministas en local
 Duracion estimada: 90 min
 
 Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el diff mas el corpus leido con `ls-tree` y `cat-file --batch`; filtro de triviales, excluye `tareas/`, tope con «y N mas»; `tc2 hallazgos candidatos` los saca como Candidatos 4D.
