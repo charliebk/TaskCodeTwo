@@ -1,0 +1,39 @@
+---
+id: TASK-057b
+titulo: "hotfix, convergencia y adendas de ADR (parte b de TASK-057)"
+tipo: feature
+sprint: 7
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-02
+actualizado: 2026-12-02
+dependencias: [TASK-057a]
+---
+## Objetivo
+
+Parte b del troceo de TASK-057 (F7-4 CHANGELOG generado al publicar, no en cada cierre), partes TASK-057a, TASK-057b en la rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e.
+
+Entrega: la llamada a `changelog::publicar` en la etapa b del hotfix de `finish`, la escritura en la convergencia del paso 2 de `release` y las adendas en F1-1 y F1-4 que nombran `CHANGELOG.md` en la rama de estado.
+
+
+Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin `TASK-NNN` que escribe en la raiz otra ruta distinta de `ROADMAP.md` (mirar `config/validar.rs:382`, que reserva `ROADMAP.md`); que el lector de tareas (`estado/tareas.rs:291`) ignora `CHANGELOG.md` como ignora `ROADMAP.md`; que en el paso 2 `<c>^2` es el `develop` mergeado.
+
+## Criterios de aceptacion
+- [ ] Tras el hotfix `v0.1.1`, su seccion, con la linea del PR del hotfix, queda encima de `v0.1.0` en el `CHANGELOG.md` de la rama de estado
+- [ ] Tras `release v0.2.0` despues del hotfix, su seccion queda encima, sin la vuelta del hotfix, y las de `v0.1.1` y `v0.1.0` siguen intactas byte a byte
+- [ ] Con el tag de la release ya puesto sobre el merge y sin seccion en el CHANGELOG, `tc2 release` sale `ok` y la escribe
+- [ ] Las adendas de 2026-12-02 en `docs/adr/F1-1-carpeta-fija-y-rama-de-estado.md` y `docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md` nombran `CHANGELOG.md` en la rama de estado y TASK-057
+- [ ] `cargo xtask verificar --perfil rapida` en verde
