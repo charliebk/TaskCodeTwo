@@ -4,7 +4,7 @@
 
 ## Enfoque propuesto
 
-Duracion estimada: 225 min
+Duracion estimada: 60 min (parte a del troceo; la tarea entera estimaba 225 min)
 Senales: unos 12 ficheros de codigo previstos (plan, revision, hallazgos, git/diff, regla4d nuevo, skill auto), 3 capas (plantilla y puertas, detector puro, prompt y skill), 8 criterios de los que se proponen 6. Version completa con los 8 criterios: unos 480 min (los 5 pasos de arquitectura mas el cierre).
 Version minima, ordenada por lo que mas previene con menos ruido: (1) `approve` exige `## Reutilizacion (Regla 4D)` con contenido; (2) `review` exige la autorrevision 4D en el formato que ya escribe taskctl, y se endurecen las fichas y la severidad; (3) modulo puro `crates/tc2/src/regla4d/` con los candidatos de duplicacion, en local; (4) desviacion y diluvio como avisos en `review`.
 Se proponen como tarea aparte: el criterio 8 (medicion entre auditorias) y los candidatos dentro del prompt de CI (parte del criterio 6). No se crea ninguna orden de ciclo nueva (arquitectura). Lo de TASK-055a/b/c se reutiliza y no se repite (arquitectura: auto/mod.rs:421, mod.rs:1142 y :1965, ciclo/operacion.rs:278).
@@ -88,3 +88,7 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 - [ ] un `match` de literales y `uses: actions/checkout@` no salen como candidatos
 - [ ] los candidatos nunca hacen fallar ninguna orden
 - [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-02: TASK-170a, TASK-170b, TASK-170c, todas en la misma rama. Este plan es el de TASK-170a; las demas partes se planifican al empezarlas.

@@ -1,0 +1,53 @@
+---
+id: TASK-170a
+titulo: "reutilizacion obligatoria en approve (parte a de TASK-170)"
+tipo: feature
+sprint: 7
+etiquetas: [regla-4d]
+complejidad: null
+modelo_sugerido: sonnet
+estado: en-diseno
+plan_aprobado: false
+rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+asignado_a: charlie.bk@gmail.com
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: 4307513
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-11-26
+actualizado: 2026-12-02
+dependencias: [TASK-055a, TASK-055b, TASK-055c]
+---
+## Objetivo
+
+Parte a del troceo de TASK-170 (F7-5 Regla 4D preventiva en todo el ciclo del plugin), partes TASK-170a, TASK-170b, TASK-170c en la rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl.
+
+Entrega: la plantilla `plan_final` y `que_trae` (plan/plantillas.rs:363 y :289) llevan `## Reutilizacion (Regla 4D)`; `aprobable` rechaza un plan sin ella o con ella vacia; `es_esqueleto` reconoce las dos plantillas; las instrucciones de la skill obligan a buscar el helper antes de crear uno y prohiben copiar con pequenas diferencias.
+
+Objetivo de la tarea entera:
+
+> Que todo el codigo y todos los procesos (scripts, workflows, config) que se generen o revisen con el plugin TaskCodeTwo cumplan la Regla 4D por construccion: sin Duplicacion, sin Desviacion del objetivo, sin Diluvio y sin Disfraz. La 4D deja de ser una auditoria a posteriori y entra en cada fase: plan, implementacion, autorrevision, revision por pares y cierre. Complementa TASK-055 (seccion Regla 4D del informe de revision exigida en finish) sin repetirla. Origen: segunda auditoria 4D (docs/auditoria-4d-2026-11-25.md, 114 hallazgos, varios introducidos por las propias correcciones).
+
+## Criterios de aceptacion
+
+- [ ] `approve` de un plan sin la seccion, o con ella vacia, da `plan-sin-reutilizacion-4d` y no escribe nada
+- [ ] quitar la comprobacion pone el test en rojo
+- [ ] el esqueleto viejo y el nuevo se reconocen como esqueleto
+- [ ] el texto de la skill pide buscar todos los usos antes de crear, y su test de `include_str!` sigue en verde
+- [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T18:41:19Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T18:55:54Z | diseno | agente:a988aa280a06cd02e,a3d5290cc5df4dc1e,ae1c6cf9251749ceb | 150 | 218596 | 4038842 | 49925 | 111 | 4307513 | - | - |
