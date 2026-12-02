@@ -6,10 +6,10 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -33,3 +33,9 @@ Entrega: `review` y `finish` aceptan `hotfix/*` contra `main`; `finish` mergea e
 - [ ] T8 en verde: otra rama contra `main` sigue saliendo `carril-no-soportado`
 - [ ] `crates/tc2/tests/terminar.rs` y `crates/tc2/tests/revision.rs` siguen en verde, salvo el test que esperaba el rechazo de `hotfix/`, que se adapta
 - [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T13:11:55Z | plan | automatico | persona | 0.20.0 |
