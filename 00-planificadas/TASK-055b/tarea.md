@@ -1,0 +1,35 @@
+---
+id: TASK-055b
+titulo: "Regla 4D en las instrucciones de la revisora y en el informe (parte b de TASK-055)"
+tipo: feature
+sprint: 7
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-02
+actualizado: 2026-12-02
+dependencias: [TASK-055a]
+---
+## Objetivo
+
+Parte b del troceo de TASK-055 (F7-2 Resultado obligatorio en cada tarea), partes TASK-055a, TASK-055b, TASK-055c en la rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea.
+
+Entrega: las instrucciones del revisor IA describen las cuatro D, cada hallazgo puede llevar su D en el contrato `hallazgos` y el informe de la tarea escribe la seccion `## Regla 4D`.
+
+## Criterios de aceptacion
+- [ ] `tc2 hallazgos instrucciones` (y `prompt::componer`) describe las cuatro D con un ejemplo cada una y clasifica como IMPORTANTE la duplicacion y el disfraz reales (test sobre `instrucciones()` que recorre `Regla4d::TODAS`)
+- [ ] El hallazgo admite `regla_4d` opcional con los cuatro valores; `esquemas/hallazgos.schema.json` y `EJEMPLO` lo recogen, el test esquema/ejemplo sigue en verde y un valor desconocido se rechaza
+- [ ] `InformeTarea::markdown()` escribe `## Regla 4D` con una linea por D (`- Duplicacion: <ids abiertos>` o `cumple`), con test de un abierto de duplicacion y un cerrado de disfraz
+- [ ] `cargo xtask verificar --perfil rapida` en verde
