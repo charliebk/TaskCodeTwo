@@ -417,6 +417,8 @@ mod tests {
     /// TASK-055a: la vineta `delegar=implementacion|correccion` de la skill
     /// `auto` (quien lanza al implementador) exige, antes de la revision y
     /// anotado en `## Autorrevision`, las tres comprobaciones de la Regla 4D.
+    /// TASK-170a: y antes de crear, buscar todos los usos y el helper que ya
+    /// existe, sin copiarlo con pequenas diferencias.
     #[test]
     fn skill_auto_pide_la_autorrevision_al_implementador() {
         const SKILL: &str = include_str!("../../../../plugin/skills/auto/SKILL.md");
@@ -426,6 +428,9 @@ mod tests {
             .map(|v| v.split_whitespace().collect::<Vec<_>>().join(" "))
             .unwrap_or_default();
         for exigencia in [
+            "busca todos los usos de lo que vas a hacer y el helper existente",
+            "`## Reutilizacion (Regla 4D)` del plan",
+            "prohibido copiarlo con pequenas diferencias",
             "Antes de pedir la revision",
             "anotala en `## Autorrevision` de `tarea.md`",
             "busca el helper existente antes de crear uno",

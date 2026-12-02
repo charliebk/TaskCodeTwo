@@ -186,9 +186,16 @@ impl Cuerpo {
     /// Si `## Resultado` esta relleno (F7-2): la seccion existe, tiene texto
     /// detras del titulo y no conserva el hueco de la plantilla.
     pub fn resultado_relleno(&self) -> bool {
-        self.seccion("Resultado")
+        self.seccion_rellena("Resultado", RESULTADO_PLANTILLA)
+    }
+
+    /// Si la seccion `titulo` esta rellena: existe, tiene texto detras del
+    /// titulo y no conserva `hueco` (el de su plantilla). La misma regla para
+    /// `## Resultado` y para `## Reutilizacion (Regla 4D)` del plan.
+    pub fn seccion_rellena(&self, titulo: &str, hueco: &str) -> bool {
+        self.seccion(titulo)
             .and_then(|s| s.texto.split_once('\n'))
-            .is_some_and(|(_, t)| !t.trim().is_empty() && !t.contains(RESULTADO_PLANTILLA))
+            .is_some_and(|(_, t)| !t.trim().is_empty() && !t.contains(hueco))
     }
 
     /// Anade una fila a la tabla de `## Transiciones` (F1-9: la escribe el

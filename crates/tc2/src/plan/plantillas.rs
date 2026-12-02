@@ -288,7 +288,7 @@ pub fn peticion_rol(d: &Datos<'_>, rol: &Rol, otros: &[Rol]) -> String {
 /// Lo que tiene que traer el plan final.
 fn que_trae(seccion_roles: &str) -> String {
     format!(
-        "## Que tiene que traer el plan final\n\n- Enfoque propuesto, concreto: que se crea, que se extiende, en que orden.\n{seccion_roles}- Riesgos aceptados y que los contiene.\n- Plan de pruebas.\n- Lo que necesita decision de una persona antes de implementar. **El checkpoint humano es obligatorio**: este plan no vale hasta que alguien lo apruebe con `tc2 approve`.\n\n"
+        "## Que tiene que traer el plan final\n\n- Enfoque propuesto, concreto: que se crea, que se extiende, en que orden.\n- `## {REUTILIZACION}`: lo que ya existe y se reutiliza (fichero:linea y sus usos) y, si algo se crea nuevo, por que no sirve lo que hay. Busca todos los usos antes de proponer algo nuevo y no copies con pequenas diferencias. Sin esta seccion rellena, `tc2 approve` rechaza el plan.\n{seccion_roles}- Riesgos aceptados y que los contiene.\n- Plan de pruebas.\n- Lo que necesita decision de una persona antes de implementar. **El checkpoint humano es obligatorio**: este plan no vale hasta que alguien lo apruebe con `tc2 approve`.\n\n"
     )
 }
 
@@ -356,10 +356,25 @@ pub fn peticion_unificador(d: &Datos<'_>, roles: &[Rol]) -> String {
     )
 }
 
+/// Titulo de la seccion de reutilizacion del plan: el que ya escribe taskctl
+/// (TASK-170a). `tc2 approve` la exige rellena.
+pub const REUTILIZACION: &str = "Reutilizacion (Regla 4D)";
+
+/// Hueco de [`REUTILIZACION`] en el esqueleto: con el, la seccion esta sin
+/// rellenar.
+pub const HUECO_REUTILIZACION: &str = "<lo que ya existe y se reutiliza (fichero:linea y sus usos) y lo que se crea nuevo, con el motivo de no reutilizar lo que hay>";
+
+/// La seccion [`REUTILIZACION`] del esqueleto, con su hueco. Sin ella queda
+/// el esqueleto anterior a TASK-170a, que `es_esqueleto` sigue reconociendo.
+pub(crate) fn seccion_reutilizacion() -> String {
+    format!("## {REUTILIZACION}\n\n{HUECO_REUTILIZACION}\n\n")
+}
+
 /// El esqueleto de `plan-final.md` (F1-9, punto 7): los titulos de la 0.16
 /// en su orden, la cabecera de origen en una linea, `Duracion estimada: N
-/// min`, «Desacuerdos» con dos o mas roles o «Lo que el rol no cubrio» con
-/// uno (nunca las dos) y `## Troceo` opcional.
+/// min`, [`REUTILIZACION`] con su hueco, «Desacuerdos» con dos o mas roles o
+/// «Lo que el rol no cubrio» con uno (nunca las dos) y `## Troceo`
+/// opcional.
 pub fn plan_final(id: &str, titulo: &str, roles: &[Rol]) -> String {
     let titulos: Vec<&str> = roles.iter().map(|r| r.titulo).collect();
     let (origen, seccion) = match roles.len() {
@@ -383,7 +398,8 @@ pub fn plan_final(id: &str, titulo: &str, roles: &[Rol]) -> String {
         ),
     };
     format!(
-        "# Plan — {id}: {titulo}\n\n{origen}\n\n## Enfoque propuesto\n\nDuracion estimada: N min\n\n\n{seccion}## Riesgos aceptados y que los contiene\n\n\n## Plan de pruebas\n\nTests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el motivo):\n\n\n## Lo que necesita decision de una persona\n\n\n## Troceo\n\n"
+        "# Plan — {id}: {titulo}\n\n{origen}\n\n## Enfoque propuesto\n\nDuracion estimada: N min\n\n\n{reutilizacion}{seccion}## Riesgos aceptados y que los contiene\n\n\n## Plan de pruebas\n\nTests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el motivo):\n\n\n## Lo que necesita decision de una persona\n\n\n## Troceo\n\n",
+        reutilizacion = seccion_reutilizacion(),
     )
 }
 
@@ -470,6 +486,15 @@ mod tests {
         ));
         let u = peticion_unificador(&d, &roles);
         assert!(u.contains("`brainstorm-unificador`") && u.contains("tc2 approve"));
+        // TASK-170a: las dos peticiones que redactan el plan piden la
+        // seccion de reutilizacion.
+        let redaccion = peticion_redaccion(&d, &roles[0]);
+        for x in [&u, &redaccion] {
+            assert!(
+                x.contains("- `## Reutilizacion (Regla 4D)`: lo que ya existe y se reutiliza"),
+                "{x}"
+            );
+        }
         assert!(u.contains(
             "- `TASK-007/planificacion/brainstorm/salida-brainstorm-riesgos-1.md` — riesgos"
         ));
@@ -536,6 +561,14 @@ mod tests {
         assert!(!cero.contains("Desacuerdos") && !cero.contains("no cubrio"));
         for p in [&uno, &cuatro, &cero] {
             assert!(p.ends_with("## Troceo\n\n"), "{p}");
+            // TASK-170a: la seccion de reutilizacion con su hueco, detras
+            // del enfoque.
+            assert!(
+                p.contains(&format!(
+                    "N min\n\n\n## Reutilizacion (Regla 4D)\n\n{HUECO_REUTILIZACION}\n\n## "
+                )),
+                "{p}"
+            );
         }
     }
 }
