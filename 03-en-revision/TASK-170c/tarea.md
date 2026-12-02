@@ -44,6 +44,10 @@ Entrega: `regla4d::duplicacion`, puro e independiente del lenguaje, sobre el dif
 - rust-wasm-reviewer — 4c7406ce
 - 4D ronda 2 — 4c7406ce: usos buscados (Diff::borra quitado sin otros usos, ruta_nueva restaurada; git diff --name-status sin lector previo, renombres nuevo junto a texto_de_rama; leer_candidatos unico consumidor); criterios citados (IMP-3 de la ronda 2, MEN-1 de la ronda 1); 1 test ampliado, 3 mutantes en rojo (filtro de renombres anulado, parser de R anulado, ruta vieja fuera del corpus)
 
+## Rondas extra
+
+- Ronda 3: Carlos (2026-12-02), para verificar la correccion de IMP-3 (abierto por la correccion de MEN-1) antes de cerrar.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
