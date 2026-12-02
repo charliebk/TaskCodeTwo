@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 150 min
+Duracion estimada: 80 min (parte a del troceo; la tarea entera estimaba 150 min)
 
 Senales: 2 llamadas en `release`, 1 en el hotfix, un modulo nuevo pequeno y puro, cambio de firma de `tag_sobre_merge` (2 llamadores), tests de extremo a extremo con bare local que extienden `tests/terminar.rs:550`, dos adendas de ADR, verificacion (~30 min por parte) y revision (30-60 min por parte). Pasa de 60: ver `## Troceo`.
 
@@ -112,3 +112,7 @@ Entrega: la llamada a `changelog::publicar` en la etapa b del hotfix de `finish`
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
 Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin `TASK-NNN` que escribe en la raiz otra ruta distinta de `ROADMAP.md` (mirar `config/validar.rs:382`, que reserva `ROADMAP.md`); que el lector de tareas (`estado/tareas.rs:291`) ignora `CHANGELOG.md` como ignora `ROADMAP.md`; que en el paso 2 `<c>^2` es el `develop` mergeado.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-02: TASK-057a, TASK-057b, todas en la misma rama. Este plan es el de TASK-057a; las demas partes se planifican al empezarlas.
