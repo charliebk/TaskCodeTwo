@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1726710
 tokens_implementacion: 15218588
-tokens_revision: null
+tokens_revision: 2753468
 creado: 2026-11-14
 actualizado: 2026-12-02
 dependencias: [TASK-056a, TASK-056b, TASK-056c]
@@ -36,12 +36,19 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] Unitarios de `con_seccion` en `crates/tc2/src/release/changelog.rs`: comparacion exacta sin fichero, insercion encima de una seccion existente con el resto identico, e idempotencia (`None`)
-- [ ] Tras `release v0.1.0` en el bare local, el `CHANGELOG.md` de la rama de estado es igual byte a byte a la plantilla con las lineas del mensaje del tag
-- [ ] Tras la release, el arbol de `origin/main` es igual al de `origin/develop` y ninguno contiene `CHANGELOG.md`
-- [ ] Repetir `release v0.1.0` no deja commit nuevo en la rama de estado y sale `changelog=sin-cambios`
-- [ ] Dos tareas cerradas en paralelo con `finish`: ningun commit de `origin/develop` ni de la rama de estado toca `CHANGELOG.md`
-- [ ] `cargo xtask verificar --perfil rapida` en verde
+- [x] Unitarios de `con_seccion` en `crates/tc2/src/release/changelog.rs`: comparacion exacta sin fichero, insercion encima de una seccion existente con el resto identico, e idempotencia (`None`)
+- [x] Tras `release v0.1.0` en el bare local, el `CHANGELOG.md` de la rama de estado es igual byte a byte a la plantilla con las lineas del mensaje del tag
+- [x] Tras la release, el arbol de `origin/main` es igual al de `origin/develop` y ninguno contiene `CHANGELOG.md`
+- [x] Repetir `release v0.1.0` no deja commit nuevo en la rama de estado y sale `changelog=sin-cambios`
+- [x] Dos tareas cerradas en paralelo con `finish`: ningun commit de `origin/develop` ni de la rama de estado toca `CHANGELOG.md`
+- [x] `cargo xtask verificar --perfil rapida` en verde
+
+## Resultado
+
+- Hecho: `tc2 release vX.Y.Z` escribe la seccion `## vX.Y.Z (AAAA-MM-DD)` con las lineas del tag en `CHANGELOG.md` de la rama de estado `taskcodetwo/tareas` (decision de Carlos), por la transaccion de estado (`crates/tc2/src/release/changelog.rs`: `con_seccion`, `PublicarChangelog`, `publicar`), tras el tag y en la convergencia del paso 2; linea con `changelog=escrito|sin-cambios`. `terminar::tag_sobre_merge` devuelve las notas. `estado::CHANGELOG`; `derivados[].escribe` reserva tambien `tareas/CHANGELOG.md` (esquema regenerado). Ninguna rama de codigo lleva el fichero y `finish` normal no lo toca.
+- Evidencia: unitarios de `changelog.rs`, `ciclo_release_hotfix_release_reproducible` ampliado (plantilla exacta, arbol de main = develop sin CHANGELOG, repetir sin commit nuevo) y `finish_de_dos_tareas_en_paralelo_no_toca_el_changelog`; `cargo xtask verificar --perfil rapida` en verde sin bloqueos del antivirus; 9 mutantes en rojo.
+- Divergencia aceptada: la escritura en la convergencia del paso 2 se adelanto de la parte b (la exige el criterio de repetir).
+- Revision ronda 1: aprobada por las dos revisoras. Aceptados sin corregir: Rust MEN-1 (sin test de la convergencia con el tag puesto y sin seccion: es criterio de TASK-057b), MEN-2 (falta el caso inverso v0.1.10/v0.1.1 en el test; la deteccion es correcta), MEN-3 (helper de test &[&str] -> Vec<String> repetido en mas de diez ficheros; limpieza aparte), MEN-4 (`publicar` no regenera ROADMAP.md, como `estimacion`); calidad MEN-1 (F1-11 no lista `tareas/CHANGELOG.md`; va con las adendas de TASK-057b).
 
 ## Autorrevision
 
@@ -58,6 +65,7 @@ Objetivo de la tarea entera:
 | 2026-12-02T15:14:20Z | approve | automatico | persona | 0.20.0 |
 | 2026-12-02T15:14:22Z | start | automatico | persona | 0.20.0 |
 | 2026-12-02T16:05:59Z | review | automatico | persona | 0.20.0 |
+| 2026-12-02T16:55:15Z | finish | automatico | persona | 0.20.0 |
 
 ## Coste
 
@@ -66,3 +74,12 @@ Objetivo de la tarea entera:
 | 2026-12-02T15:14:03Z | diseno | agente:a60c973a9419b58aa | 52 | 98143 | 1597587 | 30928 | 38 | 1726710 | - | - |
 | 2026-12-02T16:05:59Z | implementacion | sesion:6d482018-73bb-4d45-a5fe-cfaccadcf4be | 20 | 14618 | 6608909 | 5812 | 0 | 6629359 | - | - |
 | 2026-12-02T16:05:59Z | implementacion | agente:acf7c4a4c969743fe | 108 | 205370 | 8343217 | 40534 | 17 | 8589229 | - | - |
+| 2026-12-02T16:13:48Z | revision | agente:a9fb00eec33ac642d | 34 | 133883 | 1836443 | 13688 | 4 | 1984048 | 1 | rust-wasm-reviewer |
+| 2026-12-02T16:13:48Z | revision | agente:a50eb9fdad8235263 | 16 | 106977 | 658110 | 4317 | 7 | 769420 | 1 | code-quality-reviewer |
+
+## Duracion
+
+- Estimada: 80 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 101 min
+- Paso de la hora: 101 min reales frente a 80 estimados
+- Cierre (finish): 2259 s, de 2026-12-02T16:17:36Z a 2026-12-02T16:55:15Z
