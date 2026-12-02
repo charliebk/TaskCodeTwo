@@ -14,8 +14,8 @@ crate::i18n::textos! {
         en: "task {id} has no branch: start it with tc2 start {id}",
     }
     CARRIL_NO_SOPORTADO {
-        es: "la rama {rama} de la tarea {id} no va contra develop: review solo abre PR contra develop por ahora (los hotfix llegan con F7)",
-        en: "branch {rama} of task {id} does not target develop: review only opens PRs against develop for now (hotfixes come with F7)",
+        es: "la rama {rama} de la tarea {id} va contra main sin ser hotfix/*: review abre PR contra develop, contra el lote de la tarea o, solo desde hotfix/*, contra main",
+        en: "branch {rama} of task {id} targets main without being hotfix/*: review opens PRs against develop, against the task batch or, only from hotfix/*, against main",
     }
     SIN_WORKTREE {
         es: "la tarea {id} no tiene su worktree en {ruta} con la rama {rama}: lanza tc2 start {id} para recrearlo y repite",

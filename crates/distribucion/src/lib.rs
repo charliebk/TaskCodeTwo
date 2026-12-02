@@ -190,6 +190,17 @@ pub fn comparar(a: &str, b: &str) -> Option<Ordering> {
     }))
 }
 
+/// La version del parche siguiente a `v` (`X.Y.Z` -> `X.Y.Z+1`), la de un
+/// hotfix (F7-3). `None` si `v` no es una version estable (sin sufijo de
+/// prerelease) o si el resultado deja de ser una version ([`version_valida`]).
+pub fn siguiente_parche(v: &str) -> Option<String> {
+    let ([x, y, z], None) = partes_version(v)? else {
+        return None;
+    };
+    let siguiente = format!("{x}.{y}.{}", z.checked_add(1)?);
+    version_valida(&siguiente).then_some(siguiente)
+}
+
 fn partes_version(v: &str) -> Option<([u64; 3], Option<&str>)> {
     if !version_valida(v) {
         return None;
@@ -402,6 +413,18 @@ mod tests {
         }
         assert_eq!(comparar("1.0", "1.0.0"), None);
         assert_eq!(comparar("1.0.0", "x"), None);
+    }
+
+    /// TASK-056c T7c: el parche siguiente suma uno al parche por numero (no
+    /// al menor ni por texto); lo que no es una version estable da `None`.
+    #[test]
+    fn siguiente_parche_suma_uno_al_parche() {
+        assert_eq!(siguiente_parche("0.1.0").as_deref(), Some("0.1.1"));
+        assert_eq!(siguiente_parche("0.1.9").as_deref(), Some("0.1.10"));
+        assert_eq!(siguiente_parche("2.10.99").as_deref(), Some("2.10.100"));
+        for v in ["0.1", "x", "0.1.0-rc.1", "", "0.1.999999999"] {
+            assert_eq!(siguiente_parche(v), None, "{v}");
+        }
     }
 
     /// 4D-06: la unica regla de SHA de commit admite SHA-1 y SHA-256 en

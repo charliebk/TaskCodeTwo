@@ -131,8 +131,14 @@ const SELECCION: &str = "revisoras= modelo=sonnet reglas=M04,S09,S12,S14 \
 /// Remoto bare y clon con TASK-001 dada de alta, empezada por ana (rama y
 /// worktree de `start`) y con un commit en su worktree.
 fn empezada(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
+    empezada_con(f, g, &["Uno"])
+}
+
+/// Como [`empezada`], con TASK-001 dada de alta con los argumentos `alta`.
+fn empezada_con(f: &Fixture, g: &Git, alta: &[&str]) -> (PathBuf, PathBuf, PathBuf) {
     let (bare, clon) = f.remoto_y_clon();
-    let entrada = tc2::alta::entrada_de_args(&["Uno".to_owned()]).unwrap();
+    let alta: Vec<String> = alta.iter().map(|a| (*a).to_owned()).collect();
+    let entrada = tc2::alta::entrada_de_args(&alta).unwrap();
     let alta = tc2::alta::Alta::con_entrada(entrada);
     let ctx = estado::Contexto::nuevo(g, &clon, &catalogo, None);
     let i = estado::transaccion(&ctx, &alta);
@@ -245,6 +251,29 @@ fn review_empuja_abre_el_pr_y_pasa_a_en_revision() {
     // Desde el worktree de la tarea, lo mismo.
     let i = review(&g, &wt, &doble, &[]);
     assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+}
+
+/// TASK-056c T9 (CA3): `review` de un hotfix empuja su rama y abre su PR
+/// contra `main`, no contra `develop`, y la tarea pasa a `en-revision`.
+#[test]
+fn review_de_un_hotfix_abre_el_pr_contra_main() {
+    const HOTFIX: &str = "hotfix/task-001-uno";
+    let f = Fixture::nueva("review-hotfix");
+    let g = f.git();
+    let (bare, clon, wt) = empezada_con(&f, &g, &["Uno", "--tipo", "hotfix"]);
+    let doble = Rc::new(Apuntes::default());
+
+    let i = review(&g, &clon, &doble, &[]);
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("rama"), Some(HOTFIX));
+    let cabeza = f.crudo(&wt, &["rev-parse", "HEAD"]);
+    assert_eq!(f.crudo(&bare, &["rev-parse", HOTFIX]), cabeza);
+    let (rama, base, titulo, _) = doble.prs.borrow()[0].clone();
+    assert_eq!((rama.as_str(), base.as_str()), (HOTFIX, "main"));
+    assert_eq!(titulo, "TASK-001: Uno");
+    let t = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(t.contains("estado: \"en-revision\""), "{t}");
 }
 
 /// Requisito de F6-2: el push de `review` va con la identidad del agente

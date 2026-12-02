@@ -16,6 +16,8 @@
 //!   ni escritura.
 //! - TASK-055c: sin informe de la revision IA guardado, rechazo con
 //!   `arreglo=tc2 review TASK-001`, sin conectar ni escribir.
+//! - TASK-056c (F7-3): ciclo release -> hotfix -> release reproducible
+//!   (T7); hotfix sin release previa en `main` (T7b).
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -33,9 +35,27 @@ use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::identidad::Quien;
 use tc2::plataforma::{Paso, Plataforma, PrAbierto, Rol, puertas};
 use tc2::tarea::Documento;
-use tc2::{ciclo, revision, terminar, toma};
+use tc2::{ciclo, release, revision, terminar, toma};
 
 const RAMA: &str = "feature/task-001-uno";
+
+/// La tarea de los fixtures: los argumentos de su alta y su rama.
+struct Caso {
+    alta: &'static [&'static str],
+    rama: &'static str,
+}
+
+/// TASK-001 de tipo `feature`, contra `develop`.
+const FEATURE: Caso = Caso {
+    alta: &["Uno"],
+    rama: RAMA,
+};
+
+/// TASK-001 de tipo `hotfix`, contra `main` (F7-3).
+const HOTFIX: Caso = Caso {
+    alta: &["Uno", "--tipo", "hotfix"],
+    rama: "hotfix/task-001-uno",
+};
 
 fn catalogo(a: &str) -> Option<Box<dyn Operacion>> {
     toma::desde_anotacion(a)
@@ -51,8 +71,8 @@ fn ana() -> Result<Quien, Informe> {
 /// IA de la cabeza de su rama guardado por `GuardarRevision` (lo que deja
 /// `tc2 review`, con la seccion de la Regla 4D que exige `finish`,
 /// TASK-055c).
-fn en_revision(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
-    let (bare, clon, wt) = en_revision_sin_informe(f, g);
+fn en_revision(f: &Fixture, g: &Git, repo: Repo, caso: &Caso) -> (PathBuf, PathBuf, PathBuf) {
+    let (bare, clon, wt) = en_revision_sin_informe(f, g, repo, caso);
     let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
     let informe = InformeTarea::nuevo(
         "TASK-001",
@@ -70,8 +90,13 @@ fn en_revision(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
 
 /// Como [`en_revision_con_hueco`], con `## Resultado` relleno en la rama de
 /// estado (lo que exige `finish`, F7-2), sin informe de la revision IA.
-fn en_revision_sin_informe(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
-    let (bare, clon, wt) = en_revision_con_hueco(f, g);
+fn en_revision_sin_informe(
+    f: &Fixture,
+    g: &Git,
+    repo: Repo,
+    caso: &Caso,
+) -> (PathBuf, PathBuf, PathBuf) {
+    let (bare, clon, wt) = en_revision_con_hueco(f, g, repo, caso);
     f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
         let md = md.expect("TASK-001/tarea.md en la rama de estado");
         let Ok(Documento::Formato2(t, mut cuerpo)) = tc2::tarea::leer(&md) else {
@@ -88,13 +113,28 @@ fn en_revision_sin_informe(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) 
     (bare, clon, wt)
 }
 
-/// Remoto bare y clon con la configuracion del revisor en `develop` y
-/// TASK-001 dada de alta, empezada por ana, con un commit publicado en su
-/// rama y en `en-revision`, con `## Resultado` como en la plantilla.
-fn en_revision_con_hueco(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
+/// Remoto bare y clon.
+type Repo = (PathBuf, PathBuf);
+
+/// Remoto bare y clon (en `develop`) con la configuracion del revisor en
+/// `develop`.
+fn repo(f: &Fixture) -> Repo {
     let (bare, clon) = f.remoto_y_clon();
     f.subir_a_develop(&clon, &[(".taskcode/config.yml", CONFIG_REVISOR)], "config");
-    let entrada = tc2::alta::entrada_de_args(&["Uno".to_owned()]).unwrap();
+    (bare, clon)
+}
+
+/// En `repo` (el de [`repo`]), TASK-001 dada de alta como dice `caso`,
+/// empezada por ana, con un commit publicado en su rama y en `en-revision`,
+/// con `## Resultado` como en la plantilla.
+fn en_revision_con_hueco(
+    f: &Fixture,
+    g: &Git,
+    (bare, clon): Repo,
+    caso: &Caso,
+) -> (PathBuf, PathBuf, PathBuf) {
+    let alta: Vec<String> = caso.alta.iter().map(|a| (*a).to_owned()).collect();
+    let entrada = tc2::alta::entrada_de_args(&alta).unwrap();
     let alta = tc2::alta::Alta::con_entrada(entrada);
     let ctx = estado::Contexto::nuevo(g, &clon, &catalogo, None);
     let i = estado::transaccion(&ctx, &alta);
@@ -112,7 +152,7 @@ fn en_revision_con_hueco(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
     escribir(&wt, "a.txt", "trabajo de la tarea\n");
     f.crudo(&wt, &["add", "a.txt"]);
     f.crudo(&wt, &["commit", "-q", "-m", "feat(TASK-001): a"]);
-    f.crudo(&wt, &["push", "-q", "origin", RAMA]);
+    f.crudo(&wt, &["push", "-q", "origin", caso.rama]);
     let quien = ana().unwrap();
     let op = revision::Revisar::nueva("TASK-001", &quien, tc2::fecha::ahora());
     let i = estado::transaccion(&ctx, &op);
@@ -122,6 +162,17 @@ fn en_revision_con_hueco(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
 
 /// `finish TASK-001` en `dir` con la plataforma `p`.
 fn finish<P: Parcial + Clone + 'static>(g: &Git, dir: &Path, p: &P) -> Informe {
+    lanzar(g, dir, p, |e| terminar::terminar_en(e, "TASK-001"))
+}
+
+/// La orden `orden` (`finish` o `release`) lanzada por ana en `dir` con la
+/// plataforma `p`.
+fn lanzar<P: Parcial + Clone + 'static>(
+    g: &Git,
+    dir: &Path,
+    p: &P,
+    orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
+) -> Informe {
     let base = toma::Entorno {
         dir,
         git: g,
@@ -137,9 +188,38 @@ fn finish<P: Parcial + Clone + 'static>(g: &Git, dir: &Path, p: &P) -> Informe {
         esperas: &[],
         claude: None,
     };
-    let i = terminar::terminar_en(&e, "TASK-001");
+    let i = orden(&e);
     eprintln!("  {}", i.linea());
     i
+}
+
+/// Lo que hace la plataforma doble al mergear: en un clon nuevo `nombre`,
+/// el merge `--no-ff` de `origin/<origen>` en `destino` con `mensaje`,
+/// publicado.
+fn mergear(
+    f: &Fixture,
+    bare: &Path,
+    nombre: &str,
+    (origen, destino): (&str, &str),
+    mensaje: &str,
+) -> Box<dyn Fn()> {
+    let otro = f.otro_clon(bare, nombre);
+    let entorno = f.entorno();
+    let (origen, destino) = (format!("origin/{origen}"), destino.to_owned());
+    let mensaje = mensaje.to_owned();
+    Box::new(move || {
+        let git = |args: &[&str]| comun::git::git_en(&otro, &entorno, args);
+        git(&["fetch", "-q", "origin"]);
+        git(&[
+            "checkout",
+            "-q",
+            "-B",
+            &destino,
+            &format!("origin/{destino}"),
+        ]);
+        git(&["merge", "-q", "--no-ff", "-m", &mensaje, &origen]);
+        git(&["push", "-q", "origin", &destino]);
+    })
 }
 
 /// Estado de TASK-001 en la rama de estado del remoto.
@@ -163,10 +243,15 @@ fn rama_estado(f: &Fixture, bare: &Path) -> String {
 fn pr_de(f: &Fixture, wt: &Path) -> PrAbierto {
     PrAbierto {
         numero: 12,
-        rama: RAMA.to_owned(),
-        sha: f.crudo(wt, &["rev-parse", "HEAD"]).trim().to_owned(),
+        rama: f.crudo(wt, &["branch", "--show-current"]).trim().to_owned(),
+        sha: rev(f, wt, "HEAD"),
         borrador: false,
     }
+}
+
+/// Una revision de `dir`, sin el salto final.
+fn rev(f: &Fixture, dir: &Path, r: &str) -> String {
+    f.crudo(dir, &["rev-parse", r]).trim().to_owned()
 }
 
 /// T1 (CA1) y T1b: con un check en rojo, `rechazada` sin `merge-pr` ni
@@ -176,7 +261,7 @@ fn pr_de(f: &Fixture, wt: &Path) -> PrAbierto {
 fn finish_con_check_rojo_sale_rechazada_sin_merge() {
     let f = Fixture::nueva("finish-rojo");
     let g = f.git();
-    let (bare, clon, wt) = en_revision(&f, &g);
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
     let antes = rama_estado(&f, &bare);
     let doble = Rc::new(Apuntes {
         abiertos: vec![pr_de(&f, &wt)],
@@ -216,7 +301,7 @@ fn finish_con_check_rojo_sale_rechazada_sin_merge() {
 fn finish_esperando_no_mergea_ni_escribe() {
     let f = Fixture::nueva("finish-esperando");
     let g = f.git();
-    let (bare, clon, wt) = en_revision(&f, &g);
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
     let antes = rama_estado(&f, &bare);
     let doble = Rc::new(Apuntes {
         abiertos: vec![pr_de(&f, &wt)],
@@ -244,21 +329,19 @@ fn finish_esperando_no_mergea_ni_escribe() {
 fn finish_en_verde_mergea_termina_y_repetir_converge() {
     let f = Fixture::nueva("finish-verde");
     let g = f.git();
-    let (bare, clon, wt) = en_revision(&f, &g);
-    let otro = f.otro_clon(&bare, "otro");
-    let entorno = f.entorno();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
     let pr = pr_de(&f, &wt);
     let sha = pr.sha.clone();
     let doble = Rc::new(Apuntes {
         abiertos: vec![pr],
         puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
-        mergear: Some(Box::new(move || {
-            let git = |args: &[&str]| comun::git::git_en(&otro, &entorno, args);
-            git(&["fetch", "-q", "origin"]);
-            let rama = format!("origin/{RAMA}");
-            git(&["merge", "-q", "--no-ff", "-m", "merge TASK-001", &rama]);
-            git(&["push", "-q", "origin", "develop"]);
-        })),
+        mergear: Some(mergear(
+            &f,
+            &bare,
+            "otro",
+            (RAMA, "develop"),
+            "merge TASK-001",
+        )),
         ..Apuntes::default()
     });
 
@@ -305,7 +388,7 @@ fn finish_en_verde_mergea_termina_y_repetir_converge() {
 fn finish_sin_pr_ni_merge_o_sin_origen_rechaza_sin_escribir() {
     let f = Fixture::nueva("finish-sin-pr");
     let g = f.git();
-    let (bare, clon, wt) = en_revision(&f, &g);
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
     let antes = rama_estado(&f, &bare);
     let doble = Rc::new(Apuntes::default());
 
@@ -336,7 +419,7 @@ fn finish_sin_pr_ni_merge_o_sin_origen_rechaza_sin_escribir() {
 fn finish_con_el_merge_ya_hecho_termina_sin_mergear() {
     let f = Fixture::nueva("finish-hecho");
     let g = f.git();
-    let (bare, clon, _wt) = en_revision(&f, &g);
+    let (bare, clon, _wt) = en_revision(&f, &g, repo(&f), &FEATURE);
     let otro = f.otro_clon(&bare, "otro");
     f.crudo(
         &otro,
@@ -368,7 +451,7 @@ fn finish_con_el_merge_ya_hecho_termina_sin_mergear() {
 fn finish_sin_resultado_rechaza_sin_merge_ni_escritura() {
     let f = Fixture::nueva("finish-sin-resultado");
     let g = f.git();
-    let (bare, clon, wt) = en_revision_con_hueco(&f, &g);
+    let (bare, clon, wt) = en_revision_con_hueco(&f, &g, repo(&f), &FEATURE);
     let antes = rama_estado(&f, &bare);
 
     let i = finish(&g, &clon, &Nada);
@@ -388,7 +471,7 @@ fn finish_sin_resultado_rechaza_sin_merge_ni_escritura() {
 fn finish_sin_informe_rechaza_sin_merge() {
     let f = Fixture::nueva("finish-sin-informe");
     let g = f.git();
-    let (bare, clon, wt) = en_revision_sin_informe(&f, &g);
+    let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo(&f), &FEATURE);
     let antes = rama_estado(&f, &bare);
 
     let i = finish(&g, &clon, &Nada);
@@ -398,5 +481,183 @@ fn finish_sin_informe_rechaza_sin_merge() {
     assert_eq!(i.valor("arreglo"), Some("tc2 review TASK-001"));
     assert_eq!(estado_en(&f, &bare), "en-revision");
     assert_eq!(rama_estado(&f, &bare), antes);
+    assert!(wt.exists());
+}
+
+/// En el clon `dir`, la rama `rama` desde `origin/develop` con el fichero
+/// `fichero` y su merge `--no-ff` en `develop` con `mensaje` (el de un PR),
+/// publicado.
+fn merge_en_develop(f: &Fixture, dir: &Path, (rama, fichero): (&str, &str), mensaje: &str) {
+    f.crudo(dir, &["fetch", "-q", "origin"]);
+    f.crudo(dir, &["checkout", "-q", "-B", "develop", "origin/develop"]);
+    f.crudo(dir, &["checkout", "-q", "-b", rama]);
+    escribir(dir, fichero, &format!("{rama}\n"));
+    f.crudo(dir, &["add", fichero]);
+    f.crudo(dir, &["commit", "-q", "-m", rama]);
+    f.crudo(dir, &["checkout", "-q", "develop"]);
+    f.crudo(dir, &["merge", "-q", "--no-ff", "-m", mensaje, rama]);
+    f.crudo(dir, &["push", "-q", "origin", "develop"]);
+}
+
+/// `release <tag>` lanzada en `clon` con el PR `n` de `develop` a `main` en
+/// verde, que la plataforma doble mergea; sale `ok`.
+fn release_en_verde(
+    f: &Fixture,
+    g: &Git,
+    (bare, clon): (&Path, &Path),
+    tag: &str,
+    n: u64,
+) -> Informe {
+    let pr = PrAbierto {
+        numero: n,
+        rama: "develop".to_owned(),
+        sha: rev(f, bare, "develop"),
+        borrador: false,
+    };
+    let mensaje = format!("Merge pull request #{n} from o/develop\n\nRelease {tag}");
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![pr],
+        puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
+        mergear: Some(mergear(
+            f,
+            bare,
+            &format!("release-{tag}"),
+            ("develop", "main"),
+            &mensaje,
+        )),
+        ..Apuntes::default()
+    });
+    let i = lanzar(g, clon, &doble, |e| release::release_en(e, tag));
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    i
+}
+
+/// El mensaje del tag anotado `tag` del remoto (sus notas), sin los saltos
+/// de los extremos.
+fn notas_de(f: &Fixture, bare: &Path, tag: &str) -> String {
+    let m = f.crudo(bare, &["tag", "-l", "--format=%(contents)", tag]);
+    m.trim().to_owned()
+}
+
+/// T7 (CA1): release `v0.1.0`, hotfix y release `v0.2.0` en un bare local.
+/// El hotfix sale de `v0.1.0`; el primer `finish` mergea en `main`, pone
+/// `v0.1.1` sobre ese merge (= `v0.1.0` + la correccion, con su nota) y
+/// queda `esperando` la vuelta, con la tarea `en-revision`; el segundo
+/// mergea la vuelta y solo entonces `terminada`; el tercero converge sin
+/// plataforma. `v0.2.0` es el arbol de `develop`, con la correccion, y sus
+/// notas no repiten el hotfix ni su vuelta.
+#[test]
+fn ciclo_release_hotfix_release_reproducible() {
+    let f = Fixture::nueva("finish-hotfix-ciclo");
+    let g = f.git();
+    let (bare, clon) = repo(&f);
+    let m1 = "Merge pull request #1 from o/feature/a\n\nTASK-100 a";
+    merge_en_develop(&f, &clon, ("feature/a", "a1.txt"), m1);
+    let m2 = "Merge pull request #2 from o/feature/b\n\nTASK-101 b";
+    merge_en_develop(&f, &clon, ("feature/b", "b1.txt"), m2);
+    release_en_verde(&f, &g, (&bare, &clon), "v0.1.0", 3);
+    let (bare, clon, wt) = en_revision(&f, &g, (bare, clon), &HOTFIX);
+    // El hotfix sale de `v0.1.0`.
+    assert_eq!(rev(&f, &wt, "HEAD^"), rev(&f, &bare, "v0.1.0^{commit}"));
+    let sha = rev(&f, &wt, "HEAD");
+
+    // finish 1: merge en `main`, tag `v0.1.1` y la vuelta abierta.
+    let pr = pr_de(&f, &wt);
+    assert_eq!(pr.rama, HOTFIX.rama);
+    let m12 = format!(
+        "Merge pull request #12 from o/{}\n\nTASK-001 hotfix",
+        HOTFIX.rama
+    );
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![pr.clone()],
+        puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
+        pr_nuevo: 13,
+        mergear: Some(mergear(&f, &bare, "a-main", (HOTFIX.rama, "main"), &m12)),
+        ..Apuntes::default()
+    });
+    let i = finish(&g, &clon, &doble);
+    assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
+    assert_eq!(i.valor("pr"), Some("12"));
+    assert_eq!(i.valor("tag"), Some("v0.1.1"));
+    assert_eq!(i.valor("vuelta"), Some("13"));
+    assert_eq!(*doble.merges.borrow(), [(12, sha.clone())]);
+    let pedidos = doble.abiertos_nuevos.borrow().clone();
+    let pedidos: Vec<[&str; 3]> = pedidos
+        .iter()
+        .map(|[r, b, t, _]| [r.as_str(), b.as_str(), t.as_str()])
+        .collect();
+    assert_eq!(pedidos, [[HOTFIX.rama, "develop", "TASK-001: Uno"]]);
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert!(wt.exists());
+    assert_eq!(rev(&f, &bare, "v0.1.1^{commit}"), rev(&f, &bare, "main"));
+    assert_eq!(rev(&f, &bare, "v0.1.1^{commit}^2"), sha);
+    let cambios = f.crudo(&bare, &["diff", "--name-only", "v0.1.0", "v0.1.1"]);
+    assert_eq!(cambios.trim(), "a.txt");
+    assert_eq!(notas_de(&f, &bare, "v0.1.1"), "TASK-001 hotfix (#12)");
+
+    // finish 2: merge de la vuelta y solo entonces `terminada`.
+    let m13 = format!(
+        "Merge pull request #13 from o/{}\n\nTASK-001 vuelta",
+        HOTFIX.rama
+    );
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![PrAbierto { numero: 13, ..pr }],
+        puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
+        mergear: Some(mergear(
+            &f,
+            &bare,
+            "a-develop",
+            (HOTFIX.rama, "develop"),
+            &m13,
+        )),
+        ..Apuntes::default()
+    });
+    let i = finish(&g, &clon, &doble);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("pr"), None);
+    assert_eq!(i.valor("tag"), Some("v0.1.1"));
+    assert_eq!(i.valor("vuelta"), Some("13"));
+    assert_eq!(*doble.merges.borrow(), [(13, sha.clone())]);
+    assert!(doble.abiertos_nuevos.borrow().is_empty());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+    let tags = f.crudo(&bare, &["tag", "-l"]);
+    assert_eq!(tags.lines().collect::<Vec<_>>(), ["v0.1.0", "v0.1.1"]);
+
+    // finish 3: converge sin pedir nada a la plataforma.
+    let i = finish(&g, &clon, &Nada);
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+
+    // release `v0.2.0`: el arbol de `develop`, con la correccion, y solo la
+    // nota del merge nuevo.
+    let m14 = "Merge pull request #14 from o/feature/c\n\nTASK-102 c";
+    merge_en_develop(&f, &clon, ("feature/c", "c1.txt"), m14);
+    let i = release_en_verde(&f, &g, (&bare, &clon), "v0.2.0", 15);
+    assert_eq!(i.valor("notas"), Some("1"));
+    assert_eq!(notas_de(&f, &bare, "v0.2.0"), "TASK-102 c (#14)");
+    assert_eq!(
+        rev(&f, &bare, "v0.2.0^{tree}"),
+        rev(&f, &bare, "develop^{tree}")
+    );
+    let correccion = f.crudo(&bare, &["show", "v0.2.0:a.txt"]);
+    assert_eq!(correccion, "trabajo de la tarea\n");
+}
+
+/// T7b (CA1): un hotfix sin ningun tag de release en `main` sale `rechazada
+/// motivo=sin-release-previa` sin conectar (`Nada` hace `panic!`) ni
+/// escribir nada en el remoto.
+#[test]
+fn hotfix_sin_release_previa_rechaza_sin_conectar() {
+    let f = Fixture::nueva("finish-hotfix-sin-release");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &HOTFIX);
+    let antes = f.refs(&bare, &[]);
+
+    let i = finish(&g, &clon, &Nada);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("sin-release-previa"));
+    assert_eq!(i.valor("rama"), Some(HOTFIX.rama));
+    assert_eq!(f.refs(&bare, &[]), antes);
+    assert_eq!(estado_en(&f, &bare), "en-revision");
     assert!(wt.exists());
 }
