@@ -741,7 +741,7 @@ fn paso_descartar(e: &Entorno<'_>, id: &str, motivo: &str) -> Result<Informe, In
 /// `ninguno` (no habia) o `conservado` con `worktree-motivo=` (cambios sin
 /// guardar, commits sin publicar, HEAD suelto, lanzado desde dentro o un
 /// fallo de git). La rama, local y remota, sigue.
-fn con_worktree(i: Informe, g: &Git, principal: &Path, dir: &Path, id: &str) -> Informe {
+pub(crate) fn con_worktree(i: Informe, g: &Git, principal: &Path, dir: &Path, id: &str) -> Informe {
     let wt = principal.join(git::CARPETA_WORKTREES).join(id);
     if dentro_de(dir, &wt) {
         return i

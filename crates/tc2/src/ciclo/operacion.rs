@@ -221,6 +221,12 @@ impl Terminar {
             base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
         }
     }
+
+    /// Quien lleva la tarea si la rechazo por ser de otra persona (para
+    /// [`crate::estado::con_dueno`] desde `finish`).
+    pub(crate) fn dueno(&self) -> &Dueno {
+        &self.base.dueno
+    }
 }
 
 impl Operacion for Terminar {
