@@ -187,7 +187,7 @@ pub const AUTORREVISION_4D_DESDE: &str = "2.0.0";
 /// Si `review` exige la autorrevision 4D: la ultima fila `approve` de
 /// `## Transiciones` es de [`AUTORREVISION_4D_DESDE`] o posterior. Sin fila
 /// `approve` o con una version que no es semver, no.
-fn exige_autorrevision_4d(cuerpo: &Cuerpo) -> bool {
+pub(super) fn exige_autorrevision_4d(cuerpo: &Cuerpo) -> bool {
     cuerpo
         .transiciones()
         .iter()
