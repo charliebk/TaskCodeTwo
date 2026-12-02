@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2552147
-tokens_implementacion: null
+tokens_implementacion: 7006048
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-12-01
@@ -41,15 +41,24 @@ Objetivo de la tarea entera:
 - [ ] `Terminar` deja el resto de `tarea.md`, incluido un `## Resultado` existente, byte a byte (test T6)
 - [ ] `cargo xtask verificar` (perfil rapida) en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — 3f295ddf
+- 4D — 3f295ddf: helper buscado (Lanzada, tarea_propia, por_estado, cambio_de_fase via Lanzada::escribir, origenes, modelo, checks_del_modelo); usos buscados (ModeloPuertas construido solo en revision::revision_ia; origenes extraido a origenes_de sin cambiar su contrato; catalogo de anotaciones ya cubierto por ciclo::desde_anotacion); criterios citados (C1 modelo_de_base, C2 y C3 Terminar); 6 tests mutados (admite en-curso, fase terminar, sin sin-cambios, checks de main, revisor forzado, base sin puerta abierta), los 6 en rojo
+- Divergencia con el plan: Terminar vive en ciclo/operacion.rs y no en terminar/operacion.rs. Reutiliza Lanzada (tarea propia, escritura con fila, anotacion), como Descartar y Pausar; una operacion gemela de Revisar en un modulo nuevo duplicaba ese andamiaje (Regla 4D). Por lo mismo no hay catalogo i18n terminar.rs: el rechazo por otra persona usa ciclo::DE_OTRA_PERSONA, ampliado con «terminarla». El modulo terminar/ y su catalogo llegan con la orden en TASK-054b.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-01T23:05:05Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-01T23:12:49Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-01T23:13:01Z | start | automatico | persona | 0.20.0 |
+| 2026-12-01T23:51:17Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01T23:11:50Z | diseno | agente:a30dee993fd7ac043 | 54 | 153942 | 2378696 | 19455 | 43 | 2552147 | - | - |
+| 2026-12-01T23:51:17Z | implementacion | sesion:6d482018-73bb-4d45-a5fe-cfaccadcf4be | 72 | 54826 | 6933358 | 17792 | 1 | 7006048 | - | - |

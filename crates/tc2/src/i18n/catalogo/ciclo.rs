@@ -63,7 +63,7 @@ crate::i18n::textos! {
         en: "the reason for discarding cannot be empty or contain line breaks or control characters, and has at most {max} characters",
     }
     DE_OTRA_PERSONA {
-        es: "la tarea {id} la lleva {login}: solo quien la lleva (o cualquiera, si no la lleva nadie) puede descartarla, pausarla o reanudarla",
-        en: "task {id} is taken by {login}: only whoever has it (or anyone, if nobody has it) can discard, pause or resume it",
+        es: "la tarea {id} la lleva {login}: solo quien la lleva (o cualquiera, si no la lleva nadie) puede descartarla, pausarla, reanudarla o terminarla",
+        en: "task {id} is taken by {login}: only whoever has it (or anyone, if nobody has it) can discard, pause, resume or finish it",
     }
 }
