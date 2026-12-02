@@ -34,6 +34,12 @@ Entrega: la orden `release` registrada en `lib.rs` con textos es/en: abre el PR 
 - [ ] Sin textos que falten en el catalogo `en` (test de i18n)
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — 411012eb
+- 4D — 411012eb: helper buscado (terminar::integrar extraido a integrar_pr y usado por finish y release; parser privado del log comun a notas_release y merge_con_segundo_padre; actualizar_cli::comparar movido a distribucion sin puente; git::traer, commit_de, es_ancestro, en_origin, ultimo_tag, es_tag_de_release, tag_anotado; Plataforma sin operaciones nuevas; dobles Apuntes/Nada movidos a tests/comun); usos buscados (las 3 llamadas de comparar; tests/terminar.rs sin tocar asserts); criterios citados (C1 a C7 de la parte b); 11 tests mutados, los 11 en rojo
+- Divergencias: el atajo de tag ya publicado solo converge sin conectar si develop no tiene merges nuevos desde el tag; el argumento se valida antes de traer; integrar_pr anade rama= y pr= a los errores (como finish); version-no-mayor lleva ultimo=; en release la rama Ok(None) de integrar_pr es inalcanzable y devuelve error comentado.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
