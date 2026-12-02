@@ -6,10 +6,10 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -33,3 +33,9 @@ Entrega: la orden `release` registrada en `lib.rs` con textos es/en: abre el PR 
 - [ ] El camino que solo pone el tag exige `Quien::Persona`, con un test
 - [ ] Sin textos que falten en el catalogo `en` (test de i18n)
 - [ ] `cargo xtask verificar --perfil rapida` en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-02T11:02:08Z | plan | automatico | persona | 0.20.0 |
