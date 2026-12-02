@@ -62,6 +62,7 @@ pub mod plataforma;
 pub mod proceso;
 pub mod progreso;
 pub mod recursos;
+pub mod release;
 pub mod revision;
 pub mod roadmap;
 pub mod seleccion;
@@ -208,6 +209,7 @@ where
             orden_lote_informe(&resto, json, idioma)
         }
         lote::NOMBRE => de_una_tarea(lote::NOMBRE, (json, idioma), |e| orden_lote(&resto, e)),
+        release::NOMBRE => orden_release(&resto).salida_en(json, idioma),
         seleccion::orden::NOMBRE => orden_revisoras(&resto).salida_en(json, idioma),
         seleccion::orden::SELECCION => orden_seleccion(&resto).salida_en(json, idioma),
         hallazgos::orden::NOMBRE => hallazgos::orden::orden(&resto, json, idioma),
@@ -653,6 +655,19 @@ fn orden_lote_informe(args: &[String], json: bool, idioma: Idioma) -> Salida {
         s.stdout.push_str(&t);
     }
     s
+}
+
+/// `release [--json] vX.Y.Z` (F7-3) en la carpeta actual: sin tarea, con el
+/// entorno de `review` (como `lote --informe`).
+fn orden_release(args: &[String]) -> Informe {
+    let dir = match tablero::carpeta_actual(release::NOMBRE) {
+        Ok(d) => d,
+        Err(i) => return i,
+    };
+    let g = git::Git::nuevo();
+    transicion(&dir, &g, fecha::ahora(), |e| {
+        con_plataforma(e, |r| release::orden(args, r))
+    })
 }
 
 /// El entorno de `review` sobre el de `e`, con el adaptador de la
