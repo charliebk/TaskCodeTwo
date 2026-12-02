@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-170b, TASK-058b, TASK-059, TASK-061, TASK-062, TASK-089, TASK-063, TASK-066, TASK-067, TASK-129
+- **En marcha:** TASK-170b (en diseño)
+- **Listas para empezar:** TASK-058b, TASK-059, TASK-061, TASK-062, TASK-089, TASK-063, TASK-066, TASK-067, TASK-129
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -183,7 +183,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-057a | CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057) | — | TASK-056a, TASK-056b, TASK-056c | ✅ terminada |
 | — | TASK-057b | hotfix, convergencia y adendas de ADR (parte b de TASK-057) | — | TASK-057a | ✅ terminada |
 | — | TASK-170a | reutilizacion obligatoria en approve (parte a de TASK-170) | — | TASK-055a, TASK-055b, TASK-055c | ✅ terminada |
-| 1 | TASK-170b | autorrevision 4D exigida en review y Disfraz mas estricto (parte b de TASK-170) | — | TASK-170a | lista para empezar |
+| 1 | TASK-170b | autorrevision 4D exigida en review y Disfraz mas estricto (parte b de TASK-170) | — | TASK-170a | ▶ en diseño |
 | 2 | TASK-170c | candidatos de duplicacion deterministas en local (parte c de TASK-170) | — | TASK-170b | espera a TASK-170b |
 
 ## H8 — Equipo, métricas e iteración del método
