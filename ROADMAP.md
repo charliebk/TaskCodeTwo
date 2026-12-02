@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** ninguna
-- **Listas para empezar:** TASK-058b, TASK-059, TASK-061, TASK-062, TASK-089, TASK-063, TASK-066, TASK-067, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176
+- **Listas para empezar:** TASK-058b, TASK-059, TASK-061, TASK-062, TASK-089, TASK-063, TASK-066, TASK-067, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -239,7 +239,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-52 de 56 terminadas.
+52 de 57 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -299,3 +299,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 31 | TASK-174 | tc2 finish comprueba la base del PR | — | — | lista para empezar |
 | 32 | TASK-175 | orden que escriba la Autorrevision en la rama de estado | — | — | lista para empezar |
 | 33 | TASK-176 | avisos de desviacion y diluvio de la Regla 4D | — | — | lista para empezar |
+| 34 | TASK-177 | medicion de la Regla 4D entre auditorias | — | — | lista para empezar |
