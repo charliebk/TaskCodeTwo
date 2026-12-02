@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: [regla-4d]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 4307513
-tokens_implementacion: null
+tokens_implementacion: 12489203
 tokens_revision: null
 creado: 2026-11-26
 actualizado: 2026-12-02
@@ -40,15 +40,26 @@ Objetivo de la tarea entera:
 - [ ] el texto de la skill pide buscar todos los usos antes de crear, y su test de `include_str!` sigue en verde
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — e3a242bb
+- code-quality-reviewer — e3a242bb
+- 4D — e3a242bb: helper buscado (Cuerpo::leer/seccion y resultado_relleno, generalizado a Cuerpo::seccion_rellena sin copiar; plan_final como unica fuente del esqueleto viejo y nuevo; Fallo::de_tarea y catalogo plan); usos buscados (aprobable, es_esqueleto, planes de prueba en tests/aprobar.rs y unitarios; resultado_relleno en tests/ciclo.rs); criterios citados (C1 a C4 de la parte a); 5 tests mutados, los 5 en rojo
+- Divergencias: la seccion con hueco y texto real a la vez cuenta como sin rellenar (regla de ## Resultado); auto sigue dando el plan por listo solo con es_esqueleto (fuera de alcance). Verificacion: tests afectados y clippy (recorte aprobado por Carlos); la suite completa la pasa finish.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T18:41:19Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T18:56:22Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T18:56:24Z | start | automatico | persona | 0.20.0 |
+| 2026-12-02T19:12:00Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-02T18:55:54Z | diseno | agente:a988aa280a06cd02e,a3d5290cc5df4dc1e,ae1c6cf9251749ceb | 150 | 218596 | 4038842 | 49925 | 111 | 4307513 | - | - |
+| 2026-12-02T19:12:00Z | implementacion | sesion:6d482018-73bb-4d45-a5fe-cfaccadcf4be | 10 | 10198 | 3932374 | 4135 | 0 | 3946717 | - | - |
+| 2026-12-02T19:12:00Z | implementacion | agente:a3273a91d12ff3ccb | 116 | 183382 | 8328367 | 30621 | 12 | 8542486 | - | - |
