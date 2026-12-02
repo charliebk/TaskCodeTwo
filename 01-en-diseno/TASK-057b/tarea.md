@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 948539
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
@@ -43,3 +43,9 @@ Suposiciones no verificadas: que `estado::transaccion` acepta una operacion sin 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T16:55:27Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T17:00:20Z | diseno | agente:a0c0673aebcc08ba9 | 34 | 80772 | 849666 | 18067 | 31 | 948539 | - | - |
