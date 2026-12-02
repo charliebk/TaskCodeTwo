@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
 asignado_a: charlie.bk@gmail.com
@@ -40,6 +40,7 @@ Entrega: las instrucciones del revisor IA describen las cuatro D, cada hallazgo 
 |---|---|---|---|---|
 | 2026-12-02T04:10:01Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T04:15:06Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T04:15:08Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
