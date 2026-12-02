@@ -414,6 +414,28 @@ fn tras_review(
 mod tests {
     use super::*;
 
+    /// TASK-055a: la vineta `delegar=implementacion|correccion` de la skill
+    /// `auto` (quien lanza al implementador) exige, antes de la revision y
+    /// anotado en `## Autorrevision`, las tres comprobaciones de la Regla 4D.
+    #[test]
+    fn skill_auto_pide_la_autorrevision_al_implementador() {
+        const SKILL: &str = include_str!("../../../../plugin/skills/auto/SKILL.md");
+        let vineta = SKILL
+            .split("\n   - ")
+            .find(|v| v.contains("`delegar=implementacion` o `delegar=correccion`"))
+            .map(|v| v.split_whitespace().collect::<Vec<_>>().join(" "))
+            .unwrap_or_default();
+        for exigencia in [
+            "Antes de pedir la revision",
+            "anotala en `## Autorrevision` de `tarea.md`",
+            "busca el helper existente antes de crear uno",
+            "cita el criterio de aceptacion que motiva cada cambio",
+            "comprueba por mutacion cada test nuevo",
+        ] {
+            assert!(vineta.contains(exigencia), "{exigencia}: {vineta}");
+        }
+    }
+
     /// La linea: continuar es `ok`; una puerta de la persona, `esperando`;
     /// una guarda, `rechazada` con diagnostico.
     #[test]

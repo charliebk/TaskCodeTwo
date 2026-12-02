@@ -24,6 +24,11 @@ dice la linea. No decide ninguna fase ni ninguna parada; las decide el CLI
      implementa (o corrige lo de `informe`) en `worktree`, con el modelo
      `modelo`, y haz commit de tus ficheros con `tc2 guardar`. Nunca
      `git add -A`: un worktree con cambios sin guardar para el bucle.
+     Antes de pedir la revision (la lanza el siguiente `tc2 auto`), haz la
+     autorrevision de la Regla 4D y anotala en `## Autorrevision` de
+     `tarea.md`: busca el helper existente antes de crear uno, cita el
+     criterio de aceptacion que motiva cada cambio y comprueba por mutacion
+     cada test nuevo (rompe lo que prueba y mira que falla).
    - `accion=continuar` y `motivo=revision-ia-pendiente`: espera unos
      minutos (el check corre en CI) y repite.
    - `accion=continuar` sin `delegar`: repite.
