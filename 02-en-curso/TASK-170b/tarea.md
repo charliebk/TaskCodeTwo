@@ -35,6 +35,13 @@ Entrega: `Revisar::aplicar` lee `- 4D — <sha>: ... N tests mutados` (sha de la
 - [ ] adenda a la ADR F1-9 escrita
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — 5f2e4ad0
+- code-quality-reviewer — 5f2e4ad0
+- 4D — 5f2e4ad0: helper buscado (commit_de + es_ancestro sacados de commit_disponible a git::contiene, usado por ciclo y review; Cuerpo::seccion y transiciones; distribucion::comparar y hex_minuscula publico; Regla4d::ficha().severidad_minima; md() y estado::prueba); usos buscados (todas las fixtures con fila approve: ninguna >= 2.0.0; regla_4d_desconocida_se_rechaza ajustado; docs/ci/revision-ia.md con el motivo); criterios citados (C1 a C7 de la parte b); 13 tests mutados, los 13 en rojo
+- Divergencias: el lector exige literalmente «tests mutados» («1 test mutado» da Err); caso disfraz CRITICO anadido para que la mutacion == muera; motivo nuevo tambien en docs/ci/revision-ia.md. Verificacion: tests afectados y clippy (recorte); la suite completa la pasa finish.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
