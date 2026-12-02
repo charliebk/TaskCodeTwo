@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 4307513
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-26
@@ -41,3 +41,9 @@ Que todo el codigo y todos los procesos (scripts, workflows, config) que se gene
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T18:41:19Z | plan | automatico | persona | 0.20.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02T18:55:54Z | diseno | agente:a988aa280a06cd02e,a3d5290cc5df4dc1e,ae1c6cf9251749ceb | 150 | 218596 | 4038842 | 49925 | 111 | 4307513 | - | - |
