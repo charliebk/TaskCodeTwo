@@ -21,63 +21,21 @@
 
 mod comun;
 
-use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use comun::plataforma::{Doble, Parcial};
+use comun::plataforma::{Apuntes, Doble, Nada, Parcial};
 use comun::{CONFIG_REVISOR, Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado::{self, Operacion};
 use tc2::git::Git;
 use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::identidad::Quien;
-use tc2::plataforma::{ModeloPuertas, Paso, Plataforma, PrAbierto, Rol, puertas};
+use tc2::plataforma::{Paso, Plataforma, PrAbierto, Rol, puertas};
 use tc2::tarea::Documento;
 use tc2::{ciclo, revision, terminar, toma};
 
 const RAMA: &str = "feature/task-001-uno";
-
-/// Estado de la plataforma doble: da `abiertos` y `puertas`, apunta los
-/// roles, los modelos y los merges pedidos y, al mergear, corre `mergear`
-/// (el merge de verdad en el remoto).
-#[derive(Default)]
-struct Apuntes {
-    abiertos: Vec<PrAbierto>,
-    puertas: Option<Informe>,
-    roles: RefCell<Vec<Rol>>,
-    modelos: RefCell<Vec<ModeloPuertas>>,
-    merges: RefCell<Vec<(u64, String)>>,
-    mergear: Option<Box<dyn Fn()>>,
-}
-
-impl Parcial for Rc<Apuntes> {
-    fn prs_abiertos(&self, rol: Rol) -> Paso<Vec<PrAbierto>> {
-        self.roles.borrow_mut().push(rol);
-        Ok(self.abiertos.clone())
-    }
-    fn estado_puertas(&self, rol: Rol, _: u64, modelo: &ModeloPuertas) -> Informe {
-        self.roles.borrow_mut().push(rol);
-        self.modelos.borrow_mut().push(modelo.clone());
-        self.puertas
-            .clone()
-            .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
-    }
-    fn merge_pr(&self, pr: u64, sha: &str) -> Informe {
-        self.merges.borrow_mut().push((pr, sha.to_owned()));
-        if let Some(m) = &self.mergear {
-            m();
-        }
-        Informe::nuevo("merge-pr", Resultado::Ok)
-    }
-}
-
-/// Plataforma a la que no se le puede pedir nada (cualquier operacion es
-/// `panic!`).
-#[derive(Clone)]
-struct Nada;
-
-impl Parcial for Nada {}
 
 fn catalogo(a: &str) -> Option<Box<dyn Operacion>> {
     toma::desde_anotacion(a)
