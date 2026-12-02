@@ -12,6 +12,8 @@
 //! - CA4: repetir tras el merge converge sin pedir nada a la plataforma
 //!   (T5); con el merge hecho y sin PR, escribe `terminada` sin mergear
 //!   (T5b).
+//! - F7-2 (TASK-055a): sin `## Resultado` relleno, rechazo sin `merge-pr`
+//!   ni escritura.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -84,10 +86,30 @@ fn ana() -> Result<Quien, Informe> {
     Ok(Quien::Agente(comun::remoto::cuenta(7, "ana")))
 }
 
+/// Como [`en_revision_con_hueco`], con `## Resultado` relleno en la rama de
+/// estado (lo que exige `finish`, F7-2).
+fn en_revision(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
+    let (bare, clon, wt) = en_revision_con_hueco(f, g);
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
+        let md = md.expect("TASK-001/tarea.md en la rama de estado");
+        let Ok(Documento::Formato2(t, mut cuerpo)) = tc2::tarea::leer(&md) else {
+            panic!("tarea.md sin leer: {md}");
+        };
+        let resultado = cuerpo
+            .secciones
+            .iter_mut()
+            .find(|s| s.titulo == "Resultado");
+        let resultado = resultado.expect("plantilla con ## Resultado");
+        resultado.texto = "## Resultado\n\nHecho.\n\n".to_owned();
+        t.escribir(&cuerpo)
+    });
+    (bare, clon, wt)
+}
+
 /// Remoto bare y clon con la configuracion del revisor en `develop` y
 /// TASK-001 dada de alta, empezada por ana, con un commit publicado en su
-/// rama y en `en-revision`.
-fn en_revision(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
+/// rama y en `en-revision`, con `## Resultado` como en la plantilla.
+fn en_revision_con_hueco(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
     let (bare, clon) = f.remoto_y_clon();
     f.subir_a_develop(&clon, &[(".taskcode/config.yml", CONFIG_REVISOR)], "config");
     let entrada = tc2::alta::entrada_de_args(&["Uno".to_owned()]).unwrap();
@@ -354,4 +376,24 @@ fn finish_con_el_merge_ya_hecho_termina_sin_mergear() {
     assert_eq!(i.valor("pr"), None);
     assert!(doble.merges.borrow().is_empty());
     assert_eq!(estado_en(&f, &bare), "terminada");
+}
+
+/// TASK-055a (F7-2): con `## Resultado` como en la plantilla, `rechazada
+/// motivo=resultado-sin-rellenar` antes de conectar (`Nada` hace `panic!`
+/// ante `merge-pr` o cualquier otra peticion) y con la rama de estado
+/// intacta.
+#[test]
+fn finish_sin_resultado_rechaza_sin_merge_ni_escritura() {
+    let f = Fixture::nueva("finish-sin-resultado");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_con_hueco(&f, &g);
+    let antes = rama_estado(&f, &bare);
+
+    let i = finish(&g, &clon, &Nada);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("resultado-sin-rellenar"));
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+    assert!(wt.exists());
 }
