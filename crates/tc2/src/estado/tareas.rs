@@ -289,6 +289,7 @@ mod tests {
         }
         for r in [
             "ROADMAP.md",
+            "CHANGELOG.md",
             "TASK-/tarea.md",
             // TASK-151 (4D-01): menos de tres cifras ya no es una tarea.
             "TASK-1/tarea.md",

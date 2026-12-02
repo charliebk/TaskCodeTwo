@@ -9,7 +9,7 @@
 //!    ([`git::es_merge_del_primer_padre`]; no basta un ancestro cualquiera,
 //!    como la punta de `develop`) y `develop` no trae nada nuevo desde el:
 //!    [`git::tag_anotado`] sobre su propio commit (`sin-cambios`, o lo
-//!    publica si faltaba), sin conectar.
+//!    publica si faltaba), sin conectar a la plataforma.
 //! 3. La version tiene que ser mayor que el ultimo tag de `origin/main`
 //!    ([`distribucion::comparar`]; si no, `rechazada motivo=version-no-mayor`)
 //!    y `develop` tiene que traer merges nuevos desde el
@@ -25,9 +25,17 @@
 //!    `rechazada motivo=merge-no-encontrado`, nunca la punta a ciegas), con
 //!    las notas como mensaje ([`terminar::tag_sobre_merge`]).
 //!
-//! Linea: `release ok tag=vX.Y.Z commit=<c> [pr=<n>] notas=<k>`.
+//! Tras el tag (paso 2 o 5), su seccion con esas notas en el `CHANGELOG.md`
+//! de la rama de estado ([`changelog::publicar`], TASK-057); si la
+//! transaccion falla, sale su informe y repetir la release lo rehace.
+//!
+//! Linea: `release ok tag=vX.Y.Z commit=<c> [pr=<n>] notas=<k>
+//! changelog=<escrito|sin-cambios>`.
+
+pub mod changelog;
 
 use std::cmp::Ordering;
+use std::path::Path;
 
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{Fallo, como_orden};
@@ -77,7 +85,14 @@ fn paso(e: &revision::Entorno<'_>, tag: &str) -> Result<Informe, Informe> {
         && git::es_merge_del_primer_padre(g, p, NOMBRE, &main, &c)?
         && git::notas_release(g, p, NOMBRE, Some(tag), &develop)?.is_empty()
     {
-        return Ok(git::tag_anotado(g, p, tag, tag, &c, e.esperas));
+        let t = git::tag_anotado(g, p, tag, tag, &c, e.esperas);
+        if !t.resultado.es_exito() {
+            return Err(t);
+        }
+        // Las notas del merge, como las calculo el paso 5.
+        let ultimo = git::ultimo_tag(g, p, NOMBRE, &format!("{c}^1"))?;
+        let notas = git::notas_release(g, p, NOMBRE, ultimo.as_deref(), &format!("{c}^2"))?;
+        return con_changelog(e, p, t, tag, &notas);
     }
     // 3. Version mayor que la ultima y algo que publicar.
     let ultimo = git::ultimo_tag(g, p, NOMBRE, &main)?;
@@ -138,12 +153,31 @@ fn paso(e: &revision::Entorno<'_>, tag: &str) -> Result<Informe, Informe> {
     };
     let merge = terminar::merge_en_main(g, p, NOMBRE, &padre).map_err(con_pr)?;
     let notas = (ultimo.as_deref(), padre.as_str());
-    let (t, k) =
+    let (t, notas) =
         terminar::tag_sobre_merge(g, p, NOMBRE, (tag, &merge), notas, e.esperas).map_err(con_pr)?;
     if !t.resultado.es_exito() {
         return Err(con_pr(t));
     }
     let commit = t.valor("commit").unwrap_or_default().to_owned();
     let i = con_pr(Informe::nuevo(NOMBRE, t.resultado).con("commit", commit));
-    Ok(i.con("notas", k.to_string()))
+    let i = i.con("notas", notas.len().to_string());
+    con_changelog(e, p, i, tag, &notas).map_err(con_pr)
+}
+
+/// `i` con `changelog=escrito|sin-cambios` tras poner la seccion de `tag`
+/// con `notas` en el `CHANGELOG.md` de la rama de estado; si la transaccion
+/// falla, su informe (repetir la release lo rehace por el paso 2).
+fn con_changelog(
+    e: &revision::Entorno<'_>,
+    p: &Path,
+    i: Informe,
+    tag: &str,
+    notas: &[String],
+) -> Result<Informe, Informe> {
+    let c = changelog::publicar(e.base.git, p, e.base.catalogo, tag, notas);
+    match c.resultado {
+        Resultado::Ok => Ok(i.con("changelog", "escrito")),
+        Resultado::SinCambios => Ok(i.con("changelog", "sin-cambios")),
+        _ => Err(c),
+    }
 }

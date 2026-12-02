@@ -256,9 +256,9 @@ crate::i18n::textos! {
         es: "nunca .git",
         en: "never .git",
     }
-    ROADMAP_RESERVADA {
-        es: "tareas/ROADMAP.md es reservada",
-        en: "tareas/ROADMAP.md is reserved",
+    GENERADOS_RESERVADOS {
+        es: "tareas/ROADMAP.md y tareas/CHANGELOG.md son reservadas",
+        en: "tareas/ROADMAP.md and tareas/CHANGELOG.md are reserved",
     }
     CARPETAS_DE_TAREA_RESERVADAS {
         es: "las carpetas tareas/TASK-NNN/ son reservadas",
@@ -301,8 +301,8 @@ crate::i18n::textos! {
         en: "relative glob: no negation (!), absolute paths or .., and never the whole tree (no segment made only of * and .)",
     }
     REGLA_RUTA_TAREAS {
-        es: "ruta normalizada bajo tareas/, sin \\, :, comodines, caracteres de control, nombres reservados de Windows, .git, ~ ni punto o espacio al final de un segmento; nunca tareas/ entera, tareas/ROADMAP.md ni tareas/TASK-NNN/ (sin distinguir mayusculas)",
-        en: "normalized path under tareas/, without \\, :, wildcards, control characters, reserved Windows names, .git, ~ or a dot or space at the end of a segment; never the whole tareas/, tareas/ROADMAP.md or tareas/TASK-NNN/ (case-insensitive)",
+        es: "ruta normalizada bajo tareas/, sin \\, :, comodines, caracteres de control, nombres reservados de Windows, .git, ~ ni punto o espacio al final de un segmento; nunca tareas/ entera, tareas/ROADMAP.md, tareas/CHANGELOG.md ni tareas/TASK-NNN/ (sin distinguir mayusculas)",
+        en: "normalized path under tareas/, without \\, :, wildcards, control characters, reserved Windows names, .git, ~ or a dot or space at the end of a segment; never the whole tareas/, tareas/ROADMAP.md, tareas/CHANGELOG.md or tareas/TASK-NNN/ (case-insensitive)",
     }
     REGLA_CRON {
         es: "expresion cron de 5 campos con sus rangos (minuto, hora, dia, mes, dia de la semana)",
