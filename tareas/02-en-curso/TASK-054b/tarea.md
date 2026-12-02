@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ Parte b del troceo de TASK-054 (F7-1 finish: merge en develop por la cola cuando
 |---|---|---|---|---|
 | 2026-12-02T00:31:31Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T00:37:33Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T00:37:34Z | start | automatico | persona | 0.20.0 |
 
 ## Coste
 
