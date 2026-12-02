@@ -40,6 +40,13 @@ Objetivo de la tarea entera:
 - [ ] el texto de la skill pide buscar todos los usos antes de crear, y su test de `include_str!` sigue en verde
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — e3a242bb
+- code-quality-reviewer — e3a242bb
+- 4D — e3a242bb: helper buscado (Cuerpo::leer/seccion y resultado_relleno, generalizado a Cuerpo::seccion_rellena sin copiar; plan_final como unica fuente del esqueleto viejo y nuevo; Fallo::de_tarea y catalogo plan); usos buscados (aprobable, es_esqueleto, planes de prueba en tests/aprobar.rs y unitarios; resultado_relleno en tests/ciclo.rs); criterios citados (C1 a C4 de la parte a); 5 tests mutados, los 5 en rojo
+- Divergencias: la seccion con hueco y texto real a la vez cuenta como sin rellenar (regla de ## Resultado); auto sigue dando el plan por listo solo con es_esqueleto (fuera de alcance). Verificacion: tests afectados y clippy (recorte aprobado por Carlos); la suite completa la pasa finish.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
