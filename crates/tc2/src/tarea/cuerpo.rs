@@ -30,6 +30,9 @@ const PLANTILLA: &str = "## Objetivo
 const OBJETIVO_PLANTILLA: &str = "<que se quiere y por que>";
 /// Hueco del criterio en la plantilla.
 const CRITERIO_PLANTILLA: &str = "- [ ] <criterio comprobable>";
+/// Hueco del resultado en la plantilla: con el, `## Resultado` esta sin
+/// rellenar ([`Cuerpo::resultado_relleno`]).
+const RESULTADO_PLANTILLA: &str = "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>";
 
 /// Una linea de texto libre que no abre seccion ni cerca: si empieza (con
 /// hasta 3 espacios) por `#`, `` ` `` o `~`, se le antepone `\`.
@@ -178,6 +181,14 @@ impl Cuerpo {
     /// La primera seccion con ese titulo.
     pub fn seccion(&self, titulo: &str) -> Option<&Seccion> {
         self.secciones.iter().find(|s| s.titulo == titulo)
+    }
+
+    /// Si `## Resultado` esta relleno (F7-2): la seccion existe, tiene texto
+    /// detras del titulo y no conserva el hueco de la plantilla.
+    pub fn resultado_relleno(&self) -> bool {
+        self.seccion("Resultado")
+            .and_then(|s| s.texto.split_once('\n'))
+            .is_some_and(|(_, t)| !t.trim().is_empty() && !t.contains(RESULTADO_PLANTILLA))
     }
 
     /// Anade una fila a la tabla de `## Transiciones` (F1-9: la escribe el
@@ -445,6 +456,21 @@ mod tests {
         let p = Cuerpo::plantilla();
         assert_eq!(p.escribir(), PLANTILLA);
         assert_eq!(p.secciones.len(), 5);
+    }
+
+    /// TASK-055a: la plantilla (con el hueco) no esta rellena; con texto si;
+    /// el hueco en otra seccion no cuenta; sin seccion o en blanco, no.
+    #[test]
+    fn resultado_relleno_si_hay_texto_que_no_es_el_hueco() {
+        assert!(!Cuerpo::plantilla().resultado_relleno());
+        let con = |r: &str| Cuerpo::leer(&format!("## Objetivo\n\nx\n\n## Resultado{r}"));
+        assert!(con("\n\nHecho.\n").resultado_relleno());
+        assert!(!con("").resultado_relleno());
+        assert!(!con("\n \n\t\n").resultado_relleno());
+        assert!(!con(&format!("\n\nHecho y {RESULTADO_PLANTILLA}\n")).resultado_relleno());
+        let fuera = format!("## Objetivo\n\n{RESULTADO_PLANTILLA}\n\n## Resultado\n\nHecho.\n");
+        assert!(Cuerpo::leer(&fuera).resultado_relleno());
+        assert!(!Cuerpo::leer("## Objetivo\n\nHecho.\n").resultado_relleno());
     }
 
     #[test]

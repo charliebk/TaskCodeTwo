@@ -31,7 +31,9 @@
 //!   TASK-172a) se aplica sin coste, y una con la cifra ilegible, tambien.
 //! - [`Terminar`] (F7-1): de `en-revision` a `terminada` con la fila
 //!   `finish`, detras del merge en la plataforma; ya terminada,
-//!   `sin-cambios`. Exige red.
+//!   `sin-cambios`. Sin `## Resultado` relleno (F7-2,
+//!   [`Cuerpo::resultado_relleno`]), `rechazada
+//!   motivo=resultado-sin-rellenar`. Exige red.
 
 use std::cell::Cell;
 
@@ -40,6 +42,7 @@ use crate::estado::{
     tarea_propia,
 };
 use crate::fecha::instante;
+use crate::i18n::Mensaje;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
 use crate::metricas::FASES_TOKENS;
@@ -250,6 +253,13 @@ impl Operacion for Terminar {
             TERMINADA => return Ok(Vec::new()),
             EN_REVISION => {}
             otro => return Err(por_estado(&self.base.id, otro, TERMINAR, &[EN_REVISION])),
+        }
+        if !cuerpo.resultado_relleno() {
+            return Err(Fallo::de_tarea(
+                "resultado-sin-rellenar",
+                Mensaje::nuevo(&txt::RESULTADO_SIN_RELLENAR),
+                &self.base.id,
+            ));
         }
         TERMINADA.clone_into(&mut t.estado);
         Ok(self.base.escribir(t, cuerpo, TERMINAR))
@@ -584,6 +594,44 @@ mod tests {
         let vuelta = desde_anotacion(&op.anotacion()).map(|o| o.anotacion());
         assert_eq!(vuelta, Some(op.anotacion()));
         assert!(desde_anotacion("finish|TASK-001|7|ana|x").is_none());
+    }
+
+    /// TASK-055a (unitario): `en-revision` sin `## Resultado`, con la
+    /// seccion en blanco o con el hueco de la plantilla sale `rechazada
+    /// motivo=resultado-sin-rellenar` sin escribir; relleno, pasa a
+    /// `terminada` con el `## Resultado` byte a byte.
+    #[test]
+    fn terminar_exige_resultado() {
+        let yo = ana().asignado();
+        let con_hueco = md("TASK-001", "en-revision", Some(yo));
+        // `## Resultado` de la plantilla cambiado por `resultado`.
+        let antes = con_hueco.find("## Resultado\n").unwrap_or_default();
+        let desde = con_hueco.find("## Transiciones").unwrap_or_default();
+        assert!(antes > 0 && desde > antes, "{con_hueco}");
+        let con =
+            |resultado: &str| format!("{}{resultado}{}", &con_hueco[..antes], &con_hueco[desde..]);
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA);
+        for (caso, texto_md) in [
+            ("hueco", con_hueco.clone()),
+            ("ausente", con("")),
+            ("en blanco", con("## Resultado\n\n  \n\n")),
+        ] {
+            let r = op.aplicar(&estado(&[("TASK-001", texto_md)]));
+            assert_eq!(motivo(&r), Some("resultado-sin-rellenar"), "{caso}");
+        }
+        let resultado = "## Resultado\n\nHecho: `finish` exige esto.\n\n- sin hallazgos\n\n";
+        let relleno = con(resultado);
+        let r = op.aplicar(&estado(&[("TASK-001", relleno.clone())]));
+        let esperado = relleno
+            .replace("estado: \"en-revision\"", "estado: \"terminada\"")
+            .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
+            + &fila("finish");
+        let escrito = texto(&r);
+        assert_eq!(escrito, esperado);
+        let seccion = Cuerpo::leer(&escrito)
+            .seccion("Resultado")
+            .map(|s| s.texto.clone());
+        assert_eq!(seccion.as_deref(), Some(resultado));
     }
 
     /// C9 y C10 (unitarios): la pausa anade su fila sin tocar estado,

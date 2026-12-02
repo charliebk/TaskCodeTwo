@@ -5,7 +5,8 @@
 //! Une piezas que ya existen (las de `review` y `descartar`):
 //!
 //! 1. `fetch`, el estado y quien la lanza; [`Terminar`] en seco: sus
-//!    rechazos (de otra persona, no `en-revision`) salen sin conectar. Ya
+//!    rechazos (de otra persona, no `en-revision`, `## Resultado` sin
+//!    rellenar) salen sin conectar. Ya
 //!    `terminada`, salta al paso 5 (repetir converge a `sin-cambios`).
 //! 2. La rama y su base con la guarda de `review`
 //!    ([`revision::rama_y_base`]); `main` y `lote/*`,

@@ -6,7 +6,7 @@ sprint: 7
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1836258
-tokens_implementacion: null
+tokens_implementacion: 10215152
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-12-02
@@ -44,15 +44,26 @@ Objetivo de la tarea entera:
 - [ ] La vineta `delegar=implementacion|correccion` de `plugin/skills/auto/SKILL.md` exige, antes de pedir revision y anotado en `## Autorrevision`, buscar el helper existente, citar el criterio de cada cambio y mutar cada test nuevo (test con `include_str!`)
 - [ ] `cargo xtask verificar --perfil rapida` en verde
 
+## Autorrevision
+
+- rust-wasm-reviewer — ae586c38
+- code-quality-reviewer — ae586c38
+- 4D — ae586c38: helper buscado (Cuerpo::seccion, patron OBJETIVO_PLANTILLA, Fallo::de_tarea, catalogo ciclo, estado::prueba, Fixture::cambiar_estado, Nada y finish de tests/terminar.rs); usos buscados (Terminar::nueva, terminar_en y "finish" en todo el repo: solo tests/terminar.rs, ajustado); criterios citados (C1 a C4 de la parte a); 8 tests mutados, los 8 en rojo
+- Divergencias: el texto del hueco sigue escrito en el literal de PLANTILLA y en RESULTADO_PLANTILLA (mismo patron que OBJETIVO_PLANTILLA; la coherencia la fija el test de cuerpo); la mutacion «comprobar despues del merge» se cubre quitando la comprobacion (finish llega a la plataforma Nada y hace panic).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-02T02:44:13Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-02T02:55:19Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-02T02:55:20Z | start | automatico | persona | 0.20.0 |
+| 2026-12-02T03:32:27Z | review | automatico | persona | 0.20.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-02T02:54:57Z | diseno | agente:a0db4b17267d5a2b8 | 54 | 96696 | 1715136 | 24372 | 40 | 1836258 | - | - |
+| 2026-12-02T03:32:27Z | implementacion | sesion:6d482018-73bb-4d45-a5fe-cfaccadcf4be | 16 | 13885 | 2723471 | 5260 | 1 | 2742632 | - | - |
+| 2026-12-02T03:32:27Z | implementacion | agente:a07ac88179e88f71f | 106 | 172626 | 7270135 | 29653 | 30 | 7472520 | - | - |
