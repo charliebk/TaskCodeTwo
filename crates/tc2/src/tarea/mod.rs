@@ -18,7 +18,7 @@ pub(crate) mod yaml;
 
 use std::fmt;
 
-pub use coste::{Aplicado, Coste, FASE_PAUSA, FilaCoste, Uso};
+pub use coste::{Aplicado, Coste, FASE_PAUSA, FilaCoste, Uso, anotar_operaciones_git};
 pub use cuerpo::{
     Autorrevision4d, Cuerpo, FilaTransicion, PAUSA, REANUDAR, Retomada, Seccion, Transicion,
 };

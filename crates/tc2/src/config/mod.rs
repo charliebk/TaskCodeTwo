@@ -90,6 +90,8 @@ pub struct PoliticaCarril {
     pub lote: Option<bool>,
     /// Perfil, nunca por debajo del suelo.
     pub perfil: Option<Perfil>,
+    /// Tope de tokens (suma de fases con dato) del carril (F8-2); `None` sin tope.
+    pub presupuesto_tokens: Option<u64>,
 }
 
 /// `verificacion` (F1-11, tabla `esquema`).

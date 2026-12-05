@@ -43,7 +43,7 @@ pub struct GrupoVersion {
     /// Media de sus rondas, con dos decimales.
     pub rondas_media: Option<f64>,
     /// Tokens por fase ([`super::fila::FASES_TOKENS`]).
-    pub tokens: [CifraTokens; 3],
+    pub tokens: [CifraTokens; 5],
 }
 
 /// `x` redondeado a `decimales` como `Math.round` de taskctl (a la mitad,
@@ -81,7 +81,7 @@ fn resumen(version: Option<String>, filas: &[&Fila]) -> GrupoVersion {
         mediana_total_min: mediana(&totales),
         con_revision: rondas.len(),
         rondas_media,
-        tokens: [tok(0), tok(1), tok(2)],
+        tokens: [tok(0), tok(1), tok(2), tok(3), tok(4)],
     }
 }
 
@@ -129,7 +129,7 @@ mod tests {
             curso_min: None,
             revision_min: None,
             rondas,
-            tokens: [None, Some(3), None],
+            tokens: [None, Some(3), None, None, None],
         }
     }
 

@@ -245,6 +245,8 @@ pub struct Politica {
     pub paradas: Vec<Fase>,
     /// Si puede ir en un lote (F1-16).
     pub lote: bool,
+    /// Tope de tokens del carril (F8-2); `None` sin tope.
+    pub presupuesto_tokens: Option<u64>,
 }
 
 impl Politica {
@@ -263,6 +265,7 @@ impl Politica {
                 vec![Fase::MergePr]
             },
             lote: carril != Carril::RiesgoAlto,
+            presupuesto_tokens: None,
         }
     }
 
@@ -286,6 +289,11 @@ impl Politica {
             p.lote = false;
         }
         p.perfil = p.perfil.max(c.perfil.unwrap_or(Perfil::Rapida));
+        // El tope mas estricto gana (menor cifra); sin tope previo, se toma el de la config.
+        p.presupuesto_tokens = match (p.presupuesto_tokens, c.presupuesto_tokens) {
+            (None, t) | (t, None) => t,
+            (Some(a), Some(b)) => Some(a.min(b)),
+        };
         p
     }
 
@@ -306,6 +314,10 @@ impl Politica {
             self.anadir(*f);
         }
         self.lote &= otra.lote;
+        self.presupuesto_tokens = match (self.presupuesto_tokens, otra.presupuesto_tokens) {
+            (None, t) | (t, None) => t,
+            (Some(a), Some(b)) => Some(a.min(b)),
+        };
         self
     }
 }
@@ -344,6 +356,7 @@ pub fn politica(
                     aprobaciones: 1,
                     paradas: vec![Fase::MergePr, Fase::Tag],
                     lote: false,
+                    presupuesto_tokens: None,
                 },
                 "hotfix" if rama.starts_with(crate::tarea::PREFIJO_HOTFIX) => Politica {
                     base: "main",
@@ -353,6 +366,7 @@ pub fn politica(
                     aprobaciones: 1,
                     paradas: vec![Fase::MergePr, Fase::Tag],
                     lote: false,
+                    presupuesto_tokens: None,
                 },
                 _ => return Err("sin-fila"),
             };
@@ -487,6 +501,7 @@ pub fn accion(
 }
 
 #[cfg(test)]
+#[allow(clippy::expect_used, clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -525,6 +540,7 @@ mod tests {
                     revisoras_extra: Vec::new(),
                     lote: None,
                     perfil: None,
+                    presupuesto_tokens: None,
                 },
             );
             x
@@ -585,7 +601,34 @@ mod tests {
             revisoras_extra: Vec::new(),
             lote: None,
             perfil: None,
+            presupuesto_tokens: None,
         }
+    }
+
+    /// F8-2: el tope del carril llega a la politica; el mas estricto gana.
+    #[test]
+    fn presupuesto_tokens_del_carril() {
+        let mut cfg = Config::suelo();
+        cfg.politica_carriles.insert(
+            Carril::Fix,
+            PoliticaCarril {
+                presupuesto_tokens: Some(5000),
+                ..pc()
+            },
+        );
+        let p = politica(Carril::Fix, "fix", ("develop", "x"), &cfg)
+            .expect("fix contra develop tiene fila");
+        assert_eq!(p.presupuesto_tokens, Some(5000));
+        assert!(crate::metricas::dictamen(Some(5001), p.presupuesto_tokens).excede());
+        assert!(!crate::metricas::dictamen(Some(5000), p.presupuesto_tokens).excede());
+        // Mutacion: leer lote.presupuesto_tokens no aplica (sigue None en suelo).
+        assert_eq!(
+            Config::suelo()
+                .lote
+                .as_ref()
+                .and_then(|l| l.presupuesto_tokens),
+            None
+        );
     }
 
     /// Configuraciones validas que endurecen (las de la PoC D de F1-10).

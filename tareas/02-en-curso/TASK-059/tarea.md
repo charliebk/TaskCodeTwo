@@ -32,6 +32,10 @@ Tarea F8-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-
 - [ ] Cuadra con la transcripción
 - [ ] Cumple lo que pide la tarea F8-2 del plan y los requisitos que cita
 
+## Autorrevision
+
+- 4D — (pendiente commit): helper buscado (`FASES_TOKENS`, `Coste::aplicar_a`, `politica_carriles`, `lote.presupuesto_tokens` no reutilizado como desglose), usos buscados (metricas/fila/agregado, coste, carril, lote/informe, tests/metricas), criterios citados (F8-2 desglose 5 fases + presupuesto por carril; cuadra con transcripcion via `sin-fuente` y pausa existente), tests mutados: `fila_cinco_fases_y_total`, `presupuesto_tokens_del_carril`, `anotar_operaciones_git_suma_bytes`, `dictamen`/`sin_gasto_cuenta_cero`.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
