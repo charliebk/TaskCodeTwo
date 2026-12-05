@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co
 asignado_a: charlie.bk@gmail.com
@@ -38,3 +38,4 @@ Tarea F8-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-
 |---|---|---|---|---|
 | 2026-12-05T12:06:19Z | plan | automatico | persona | 0.20.0 |
 | 2026-12-05T12:09:02Z | approve | automatico | persona | 0.20.0 |
+| 2026-12-05T12:09:13Z | start | automatico | persona | 0.20.0 |
