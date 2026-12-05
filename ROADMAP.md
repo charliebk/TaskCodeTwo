@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-058b, TASK-059, TASK-061, TASK-062, TASK-089, TASK-063, TASK-066, TASK-067, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183
+- **En marcha:** TASK-059 (en diseño)
+- **Listas para empezar:** TASK-058b, TASK-061, TASK-062, TASK-089, TASK-063, TASK-066, TASK-067, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -195,7 +195,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-058a | nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058) | — | TASK-042, TASK-051 | ✅ terminada |
 | 1 | TASK-058b | hallazgos por severidad y «a la primera» (parte b de TASK-058) | — | TASK-058a | lista para empezar |
 | 2 | TASK-058c | minutos de CI repetidos por la API (parte c de TASK-058) | — | TASK-058b | espera a TASK-058b |
-| 3 | TASK-059 | F8-2 Presupuesto de tokens por carril con desglose | — | TASK-058a | lista para empezar |
+| 3 | TASK-059 | F8-2 Presupuesto de tokens por carril con desglose | — | TASK-058a | ▶ en diseño |
 | 4 | TASK-060 | F8-3 Ciclo de iteracion | — | TASK-058a, TASK-058b, TASK-058c | espera a TASK-058b, TASK-058c |
 | 5 | TASK-061 | F8-4 Espejo opcional en issues de GitHub o GitLab | — | TASK-032 | lista para empezar |
 | 6 | TASK-062 | F8-5 Guia de una pagina y referencia generada desde el codigo | — | TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084 | lista para empezar |
