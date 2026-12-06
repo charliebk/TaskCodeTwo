@@ -1032,12 +1032,20 @@ mod tests {
         }
         for mala in [
             "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3",
-            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5",
+            // 7 campos de cola con ops no digitos, o 8 campos: ilegible.
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|x",
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5|6",
             "pausa|TASK-001|7|ana|1|xyz||s-1|implementacion|1|2|3|4",
             "reanudar|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4",
         ] {
             assert!(desde_anotacion(mala).is_none(), "{mala}");
         }
+        // Coste + ops (7 campos de cola) va y vuelta.
+        let con_ops = "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5";
+        assert_eq!(
+            desde_anotacion(con_ops).map(|x| x.anotacion()).as_deref(),
+            Some(con_ops)
+        );
         let sha = "a".repeat(40);
         let con = op.con_retomada(Retomada {
             commit: Some(sha.clone()),
