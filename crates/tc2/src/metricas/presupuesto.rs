@@ -59,11 +59,11 @@ pub fn dictamen(gasto: Option<u64>, tope: Option<u64>) -> Dictamen {
 pub const SIN_FUENTE: &str = "sin-fuente";
 
 /// Motivos de [`crate::transcripcion::medir`] que equivalen a host sin
-/// usage (p. ej. Grok Build): la linea de coste lleva [`SIN_FUENTE`].
-/// `sin-transcripcion` (sesion pedida pero fichero ausente) no: es otro
-/// fallo, no «host sin fuente».
+/// usage o sin JSONL (p. ej. Grok Build): la linea de coste lleva
+/// [`SIN_FUENTE`]. `sesion-ambigua` / `sesion-invalida` / `ilegible` no:
+/// son fallos de la peticion, no «sin fuente».
 pub fn motivo_sin_fuente(motivo: &str) -> bool {
-    motivo == "sin-config"
+    matches!(motivo, "sin-config" | "sin-transcripcion" | "sin-uso")
 }
 
 #[cfg(test)]
@@ -110,8 +110,11 @@ mod tests {
     #[test]
     fn motivo_sin_fuente_mapea_host_sin_usage() {
         assert!(motivo_sin_fuente("sin-config"));
-        assert!(!motivo_sin_fuente("sin-transcripcion"));
+        assert!(motivo_sin_fuente("sin-transcripcion"));
+        assert!(motivo_sin_fuente("sin-uso"));
         assert!(!motivo_sin_fuente("sesion-invalida"));
+        assert!(!motivo_sin_fuente("sesion-ambigua"));
+        assert!(!motivo_sin_fuente("ilegible"));
         assert_eq!(SIN_FUENTE, "sin-fuente");
     }
 }

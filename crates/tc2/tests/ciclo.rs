@@ -1273,11 +1273,7 @@ fn c22_pausa_registra_el_coste_de_la_sesion_y_reanudar_lo_dice() {
     let p = f.punta(&bare);
     let (c, out) = pausa(&["pausa", "TASK-001", "--sesion", "no-existe"]);
     assert_eq!(c, Some(0), "{out}");
-    assert_eq!(
-        valor(&out, "coste-no-medido"),
-        Some("sin-transcripcion"),
-        "{out}"
-    );
+    assert_eq!(valor(&out, "coste-no-medido"), Some("sin-fuente"), "{out}");
     assert_eq!(valor(&out, "coste-sumado"), None, "{out}");
     assert_eq!(f.punta(&bare), p);
     let (c, out) = pausa(&["pausa", "TASK-001", "--sesion"]);
