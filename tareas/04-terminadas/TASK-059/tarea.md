@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: null
-tokens_revision: 8000
+tokens_revision: 14000
 creado: 2026-11-14
 actualizado: 2026-12-06
 dependencias: [TASK-058a]
@@ -29,8 +29,24 @@ Presupuesto de tokens por carril con desglose (diseño, implementación, revisi�
 Tarea F8-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-1.
 
 ## Criterios de aceptacion
-- [ ] Cuadra con la transcripción
-- [ ] Cumple lo que pide la tarea F8-2 del plan y los requisitos que cita
+- [x] Cuadra con la transcripción
+- [x] Cumple lo que pide la tarea F8-2 del plan y los requisitos que cita
+
+## Resultado
+
+Desglose de tokens en cinco fases (`diseno`, `implementacion`, `revision`,
+`verificacion`, `operaciones_git`) y presupuesto por carril en
+`politica_carriles.*.presupuesto_tokens`. `dictamen` distingue `SinFuente` /
+`Dentro` / `Excede` / `SinTope` y no finge 0 si falta gasto. En pausa, los
+bytes de stdout de `guardar`/`push` alimentan `tokens_operaciones_git` y
+viajan en la anotacion para re-ejecutar pendientes. Host sin JSONL/usage
+informa `coste-no-medido=sin-fuente`. El ciclo automatico para con
+`presupuesto-tokens` si el gasto registrado excede el tope del carril.
+
+Revision (3 rondas; ronda 3 extra): IMP de cableado y `sin-fuente` corregidos;
+MENOR de merge de topes absorbido en `tope_tokens_mas_estricto`. Nota no
+bloqueante: el comentario de modulo de `ciclo/operacion.rs` aun no lista el
+campo de bytes en la forma corta de la anotacion.
 
 ## Autorrevision
 
@@ -57,6 +73,7 @@ Tarea F8-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-
 | 2026-12-05T17:22:01Z | review | automatico | persona | 0.20.0 |
 | 2026-12-06T10:08:31Z | review | automatico | persona | 0.20.0 |
 | 2026-12-06T16:12:28Z | review | automatico | persona | 0.20.0 |
+| 2026-12-06T18:26:59Z | finish | automatico | persona | 0.20.0 |
 
 ## Revisores no relanzados
 
@@ -67,3 +84,11 @@ Tarea F8-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-06T11:57:39Z | revision | manual | - | - | - | - | - | 8000 | - | - |
+| 2026-12-06T16:19:15Z | revision | manual | - | - | - | - | - | 6000 | - | - |
+
+## Duracion
+
+- Estimada: 100 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 1818 min
+- Paso de la hora: 1818 min reales frente a 100 estimados
+- Cierre (finish): 2052 s, de 2026-12-06T17:52:47Z a 2026-12-06T18:26:59Z

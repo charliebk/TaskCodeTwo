@@ -1,8 +1,8 @@
 # Tablero de tareas
 
-> Generado automaticamente por taskctl finish el 2026-12-02. No editar a mano.
+> Generado automaticamente por taskctl finish el 2026-12-06. No editar a mano.
 
-## Planificadas (00-planificadas) — 29
+## Planificadas (00-planificadas) — 39
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -10,7 +10,6 @@ ID         Titulo                                                               
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
 TASK-058b  hallazgos por severidad y «a la primera» (parte b de TASK-058)                                   (sin asignar)
 TASK-058c  minutos de CI repetidos por la API (parte c de TASK-058)                                         (sin asignar)
-TASK-059   F8-2 Presupuesto de tokens por carril con desglose                                               (sin asignar)
 TASK-060   F8-3 Ciclo de iteracion                                                                          (sin asignar)
 TASK-061   F8-4 Espejo opcional en issues de GitHub o GitLab                                                (sin asignar)
 TASK-062   F8-5 Guia de una pagina y referencia generada desde el codigo                                    (sin asignar)
@@ -36,9 +35,20 @@ TASK-133   F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona
 TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
+TASK-173   tc2 finish encola en la merge queue                                                              (sin asignar)
+TASK-174   tc2 finish comprueba la base del PR                                                              (sin asignar)
+TASK-175   orden que escriba la Autorrevision en la rama de estado                                          (sin asignar)
+TASK-176   avisos de desviacion y diluvio de la Regla 4D                                                    (sin asignar)
+TASK-177   medicion de la Regla 4D entre auditorias                                                         (sin asignar)
+TASK-178   candidatos 4D en el prompt del revisor IA de CI                                                  (sin asignar)
+TASK-179   descartar el codigo movido en los candidatos 4D                                                  (sin asignar)
+TASK-180   publicar el check carril en CI                                                                   (sin asignar)
+TASK-181   helper comun del parseo del id de tarea en las ordenes                                           (sin asignar)
+TASK-182   helper de test para convertir listas de str en Vec de String                                     (sin asignar)
+TASK-183   unificar los comparadores de globs                                                               (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 145
+## Terminadas (04-terminadas) — 146
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -106,6 +116,7 @@ TASK-056c  hotfix por review y finish y release reproducible (parte c de TASK-05
 TASK-057a  CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057)                                               charlie.bk@gmail.com
 TASK-057b  hotfix, convergencia y adendas de ADR (parte b de TASK-057)                                                                charlie.bk@gmail.com
 TASK-058a  nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058)                                                           charlie.bk@gmail.com
+TASK-059   F8-2 Presupuesto de tokens por carril con desglose                                                                         charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                            charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                  charlie.bk@gmail.com
 TASK-075   F1-17 ADR progreso en vivo y estimacion de tiempo                                                                          charlie.bk@gmail.com
