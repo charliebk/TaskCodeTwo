@@ -930,13 +930,17 @@ mod tests {
         let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(42);
         let a = op.anotacion();
         assert!(a.ends_with("|42"), "{a}");
-        let recon = desde_anotacion(&a).expect("legible");
-        assert_eq!(recon.anotacion(), a);
+        let vuelta = desde_anotacion(&a).map(|x| x.anotacion());
+        assert_eq!(vuelta.as_deref(), Some(a.as_str()));
         let s = estado(&[(
             "TASK-001",
             md("TASK-001", "en-curso", Some(ana().asignado())),
         )]);
-        assert_eq!(ops(&texto(&recon.aplicar(&s))), Some(42));
+        let aplicada = desde_anotacion(&a).and_then(|x| match x.aplicar(&s) {
+            Ok(c) => Some(ops(&texto(&Ok(c)))),
+            Err(_) => None,
+        });
+        assert_eq!(aplicada, Some(Some(42)));
         // 0 no entra en la anotacion (sigue siendo solo el instante).
         let cero = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(0);
         assert_eq!(cero.anotacion(), "pausa|TASK-001|7|ana|1794910830");
