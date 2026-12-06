@@ -254,6 +254,16 @@ fn paso(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Result<Informe, I
         Ok(c) => c,
         Err(motivo) => return Ok(linea(f, (Accion::Detener, motivo), None)),
     };
+    // F8-2: tope por carril; sin gasto registrado no se finge 0 (SinFuente).
+    let gasto = crate::metricas::fila(
+        "",
+        &crate::tarea::Documento::Formato2(t.clone(), cuerpo.clone()),
+        &[],
+    )
+    .tokens_total();
+    if crate::metricas::dictamen(gasto, c.politica.presupuesto_tokens).excede() {
+        return Ok(linea(f, (Accion::Detener, "presupuesto-tokens"), Some(&c)));
+    }
     let tope = crate::hallazgos::ronda::tope_efectivo(&config, Some(&cuerpo));
     let situacion = |ronda: u32| Situacion {
         declarado,
@@ -439,6 +449,35 @@ mod tests {
         ] {
             assert!(vineta.contains(exigencia), "{exigencia}: {vineta}");
         }
+    }
+
+    /// F8-2: el dictamen de presupuesto por carril para el ciclo.
+    #[test]
+    fn dictamen_presupuesto_tokens_en_politica() {
+        let mut cfg = config::Config::suelo();
+        cfg.politica_carriles.insert(
+            Carril::Fix,
+            config::PoliticaCarril {
+                presupuesto_tokens: Some(100),
+                roles_diseno: None,
+                plan_aprobado: None,
+                paradas_extra: vec![],
+                lote: None,
+                perfil: None,
+                revisoras_extra: vec![],
+            },
+        );
+        let Ok(p) = carril::politica(Carril::Fix, "fix", ("develop", "fix/x"), &cfg) else {
+            return;
+        };
+        assert!(crate::metricas::dictamen(Some(101), p.presupuesto_tokens).excede());
+        assert!(!crate::metricas::dictamen(Some(100), p.presupuesto_tokens).excede());
+        // Sin gasto no se finge 0: no excede.
+        assert!(!crate::metricas::dictamen(None, p.presupuesto_tokens).excede());
+        assert_eq!(
+            crate::metricas::dictamen(None, p.presupuesto_tokens),
+            crate::metricas::Dictamen::SinFuente { tope: 100 }
+        );
     }
 
     /// La linea: continuar es `ok`; una puerta de la persona, `esperando`;

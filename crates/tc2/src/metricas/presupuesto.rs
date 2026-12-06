@@ -10,9 +10,14 @@
 pub enum Dictamen {
     /// Sin tope en el carril: no se juzga.
     SinTope,
-    /// Hay tope y el gasto no lo supera (gasto ausente cuenta como 0).
+    /// Hay tope pero no hay gasto registrado: no se finge 0 ([`SIN_FUENTE`]).
+    SinFuente {
+        /// Tope del carril.
+        tope: u64,
+    },
+    /// Hay tope y el gasto no lo supera.
     Dentro {
-        /// Tokens gastados (0 si no habia dato).
+        /// Tokens gastados.
         gasto: u64,
         /// Tope del carril.
         tope: u64,
@@ -33,13 +38,15 @@ impl Dictamen {
     }
 }
 
-/// Compara `gasto` (`None` = sin registrar, cuenta 0 frente al tope) con
+/// Compara `gasto` (`None` = sin fuente, no cuenta como 0) con
 /// `tope` (`None` = sin presupuesto en el carril).
 pub fn dictamen(gasto: Option<u64>, tope: Option<u64>) -> Dictamen {
     let Some(tope) = tope else {
         return Dictamen::SinTope;
     };
-    let gasto = gasto.unwrap_or(0);
+    let Some(gasto) = gasto else {
+        return Dictamen::SinFuente { tope };
+    };
     if gasto > tope {
         Dictamen::Excede { gasto, tope }
     } else {
@@ -50,6 +57,14 @@ pub fn dictamen(gasto: Option<u64>, tope: Option<u64>) -> Dictamen {
 /// Motivo cerrado cuando no hay fuente de tokens del host (Grok Build u
 /// otro sin JSONL). No es 0: quien mide no inventa.
 pub const SIN_FUENTE: &str = "sin-fuente";
+
+/// Motivos de [`crate::transcripcion::medir`] que equivalen a host sin
+/// usage (p. ej. Grok Build): la linea de coste lleva [`SIN_FUENTE`].
+/// `sin-transcripcion` (sesion pedida pero fichero ausente) no: es otro
+/// fallo, no «host sin fuente».
+pub fn motivo_sin_fuente(motivo: &str) -> bool {
+    motivo == "sin-config"
+}
 
 #[cfg(test)]
 mod tests {
@@ -77,24 +92,26 @@ mod tests {
                 tope: 100
             }
         );
-        assert_eq!(
-            dictamen(None, Some(100)),
-            Dictamen::Dentro {
-                gasto: 0,
-                tope: 100
-            }
-        );
     }
 
-    /// Mutacion: tratar ausencia de gasto como tope (siempre dentro) o como
-    /// exceder; la regla es 0.
+    /// Mutacion: tratar ausencia de gasto como 0 (Dentro) o como Excede;
+    /// la regla es SinFuente y no inventa cifra.
     #[test]
-    fn sin_gasto_cuenta_cero() {
+    fn sin_gasto_es_sin_fuente() {
+        assert_eq!(dictamen(None, Some(100)), Dictamen::SinFuente { tope: 100 });
         assert!(!dictamen(None, Some(1)).excede());
         assert!(!dictamen(None, Some(0)).excede());
-        assert_eq!(
+        assert_ne!(
             dictamen(None, Some(0)),
             Dictamen::Dentro { gasto: 0, tope: 0 }
         );
+    }
+
+    #[test]
+    fn motivo_sin_fuente_mapea_host_sin_usage() {
+        assert!(motivo_sin_fuente("sin-config"));
+        assert!(!motivo_sin_fuente("sin-transcripcion"));
+        assert!(!motivo_sin_fuente("sesion-invalida"));
+        assert_eq!(SIN_FUENTE, "sin-fuente");
     }
 }

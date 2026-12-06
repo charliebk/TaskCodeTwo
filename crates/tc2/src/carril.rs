@@ -289,11 +289,7 @@ impl Politica {
             p.lote = false;
         }
         p.perfil = p.perfil.max(c.perfil.unwrap_or(Perfil::Rapida));
-        // El tope mas estricto gana (menor cifra); sin tope previo, se toma el de la config.
-        p.presupuesto_tokens = match (p.presupuesto_tokens, c.presupuesto_tokens) {
-            (None, t) | (t, None) => t,
-            (Some(a), Some(b)) => Some(a.min(b)),
-        };
+        p.presupuesto_tokens = tope_tokens_mas_estricto(p.presupuesto_tokens, c.presupuesto_tokens);
         p
     }
 
@@ -314,11 +310,17 @@ impl Politica {
             self.anadir(*f);
         }
         self.lote &= otra.lote;
-        self.presupuesto_tokens = match (self.presupuesto_tokens, otra.presupuesto_tokens) {
-            (None, t) | (t, None) => t,
-            (Some(a), Some(b)) => Some(a.min(b)),
-        };
+        self.presupuesto_tokens =
+            tope_tokens_mas_estricto(self.presupuesto_tokens, otra.presupuesto_tokens);
         self
+    }
+}
+
+/// El tope mas estricto (menor cifra); si solo uno tiene tope, ese.
+fn tope_tokens_mas_estricto(a: Option<u64>, b: Option<u64>) -> Option<u64> {
+    match (a, b) {
+        (None, t) | (t, None) => t,
+        (Some(x), Some(y)) => Some(x.min(y)),
     }
 }
 
@@ -629,6 +631,9 @@ mod tests {
                 .and_then(|l| l.presupuesto_tokens),
             None
         );
+        // El menor gana (0 es el tope mas estricto si aparece por union).
+        assert_eq!(tope_tokens_mas_estricto(Some(5000), Some(0)), Some(0));
+        assert_eq!(tope_tokens_mas_estricto(None, Some(5000)), Some(5000));
     }
 
     /// Configuraciones validas que endurecen (las de la PoC D de F1-10).

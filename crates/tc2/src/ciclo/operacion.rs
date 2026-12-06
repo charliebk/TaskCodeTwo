@@ -54,7 +54,7 @@ use crate::plan::operacion::modo_de_fila;
 use crate::revision::guardar::informes_de_ultima_ronda;
 use crate::tarea::{
     ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, EN_REVISION, PAUSA, REANUDAR,
-    Retomada, TERMINADA, Tarea, Uso,
+    Retomada, TERMINADA, Tarea, Uso, anotar_operaciones_git,
 };
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
@@ -303,6 +303,8 @@ pub struct Pausar {
     reanudar: bool,
     retomada: Retomada,
     coste: Option<Coste>,
+    /// Bytes de stdout de operaciones Git de la fase (F8-2 / D3a).
+    operaciones_git: Option<u64>,
     /// Lo que hizo el coste en la ultima aplicacion (para la linea).
     aplicado: Cell<Option<Aplicado>>,
 }
@@ -316,6 +318,7 @@ impl Pausar {
             reanudar,
             retomada: Retomada::default(),
             coste: None,
+            operaciones_git: None,
             aplicado: Cell::new(None),
         }
     }
@@ -332,6 +335,14 @@ impl Pausar {
     #[must_use]
     pub fn con_coste(mut self, c: Coste) -> Self {
         self.coste = Some(c);
+        self
+    }
+
+    /// Bytes de stdout de `guardar`/`push` (u otras operaciones de fase)
+    /// para `tokens_operaciones_git` (F8-2).
+    #[must_use]
+    pub fn con_operaciones_git(mut self, bytes: u64) -> Self {
+        self.operaciones_git = Some(bytes);
         self
     }
 
@@ -354,6 +365,15 @@ impl Pausar {
         let r = c.aplicar_a(t, cuerpo, &instante(self.base.ahora));
         self.aplicado.set(Some(r));
         matches!(r, Aplicado::Sumado(n) if n > 0)
+    }
+
+    /// Suma los bytes de operaciones Git al frontmatter; `true` si anoto.
+    fn aplicar_operaciones_git(&self, t: &mut Tarea) -> bool {
+        let Some(bytes) = self.operaciones_git.filter(|b| *b > 0) else {
+            return false;
+        };
+        anotar_operaciones_git(t, bytes);
+        true
     }
 }
 
@@ -405,6 +425,8 @@ impl Operacion for Pausar {
             // La retomada de una pausa anterior no vale para esta.
             cuerpo.poner_retomada(&self.retomada);
             self.aplicar_coste(&mut t, &mut cuerpo);
+            // Bytes de guardar/push solo al entrar en pausa (F8-2 / D3a).
+            self.aplicar_operaciones_git(&mut t);
             return Ok(self.base.escribir(t, cuerpo, PAUSA));
         }
         // Ya en pausa: sin fila nueva; solo lo nuevo de la retomada (otro
@@ -470,6 +492,7 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
                 reanudar: nombre == REANUDAR,
                 retomada,
                 coste,
+                operaciones_git: None,
                 aplicado: Cell::new(None),
             }))
         }
@@ -840,6 +863,30 @@ mod tests {
             Ok(crate::tarea::Documento::Formato2(t, _)) => t.tokens_implementacion,
             _ => None,
         }
+    }
+
+    /// F8-2: la pausa anota bytes de contrato de fase en
+    /// `tokens_operaciones_git` (no en implementacion).
+    #[test]
+    fn pausa_anota_operaciones_git_por_bytes() {
+        let ops = |md: &str| match crate::tarea::leer(md) {
+            Ok(crate::tarea::Documento::Formato2(t, _)) => {
+                (t.tokens_operaciones_git, t.tokens_implementacion)
+            }
+            _ => (None, Some(u64::MAX)),
+        };
+        let antes = md("TASK-001", "en-curso", Some(ana().asignado()));
+        let s = estado(&[("TASK-001", antes)]);
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(42);
+        let pausada = texto(&op.aplicar(&s));
+        assert_eq!(ops(&pausada), (Some(42), None));
+        // Mutacion: 0 no escribe.
+        let s = estado(&[(
+            "TASK-001",
+            md("TASK-001", "en-curso", Some(ana().asignado())),
+        )]);
+        let cero = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(0);
+        assert_eq!(ops(&texto(&cero.aplicar(&s))).0, None);
     }
 
     /// TASK-172b C1 y C2 (unitario): la pausa con coste escribe la fila de

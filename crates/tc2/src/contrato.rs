@@ -229,6 +229,14 @@ impl Informe {
             .unwrap_or_else(|| Mensaje::externo(self.linea()))
     }
 
+    /// Bytes de la linea de contrato en stdout (con el `\n` final de
+    /// [`Self::salida`]); alimenta `tokens_operaciones_git` (F8-2 / D3a).
+    pub fn bytes_stdout(&self) -> u64 {
+        u64::try_from(self.linea().len())
+            .unwrap_or(u64::MAX)
+            .saturating_add(1)
+    }
+
     /// Lo convierte en la salida del proceso, con el diagnostico en espanol.
     pub fn salida(&self, json: bool) -> Salida {
         self.salida_en(json, Idioma::Es)
@@ -407,6 +415,13 @@ mod tests {
         for (r, t, c) in tabla {
             assert_eq!((r.texto(), r.codigo()), (t, c));
         }
+    }
+
+    #[test]
+    fn bytes_stdout_cuenta_linea_y_newline() {
+        let i = Informe::nuevo("guardar", Resultado::Ok).con("rutas", "a.rs");
+        assert_eq!(i.bytes_stdout(), (i.linea().len() as u64) + 1);
+        assert_eq!(i.salida(false).stdout.len() as u64, i.bytes_stdout());
     }
 
     #[test]
