@@ -56,6 +56,7 @@ Tarea F8-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-
 | 2026-12-05T12:09:13Z | start | automatico | persona | 0.20.0 |
 | 2026-12-05T17:22:01Z | review | automatico | persona | 0.20.0 |
 | 2026-12-06T10:08:31Z | review | automatico | persona | 0.20.0 |
+| 2026-12-06T16:12:28Z | review | automatico | persona | 0.20.0 |
 
 ## Revisores no relanzados
 
