@@ -40,8 +40,8 @@ Tarea F8-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-
 - 4D ronda 2 — aa1f8168: usos buscados (`dictamen`, `SIN_FUENTE`, `anotar_operaciones_git`, `tope_tokens_mas_estricto`), tests mutados: `sin_gasto_es_sin_fuente`, `motivo_sin_fuente_mapea_host_sin_usage`, `pausa_anota_operaciones_git_por_bytes`, `bytes_stdout_cuenta_linea_y_newline`, `dictamen_presupuesto_tokens_en_politica`, `c9`/`c22` ciclo.
 - rust-wasm-reviewer — aa1f8168
 - code-quality-reviewer — aa1f8168
-- 4D ronda 3 — da91d036: usos buscados (`motivo_sin_fuente`, `ops_de`, `anotacion`/`desde_anotacion` de pausa), tests mutados: `motivo_sin_fuente_mapea_host_sin_usage`, `anotacion_conserva_operaciones_git`, `c22` ciclo.
-- rust-wasm-reviewer — da91d036
+- 4D ronda 3 — da91d036+b5e54e9a: usos buscados (`motivo_sin_fuente`, `ops_de`, `anotacion`/`desde_anotacion` de pausa), tests mutados: `motivo_sin_fuente_mapea_host_sin_usage`, `anotacion_conserva_operaciones_git`, `c22` ciclo.
+- rust-wasm-reviewer — b5e54e9a
 
 ## Rondas extra
 
