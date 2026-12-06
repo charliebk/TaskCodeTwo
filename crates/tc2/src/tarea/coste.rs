@@ -239,8 +239,17 @@ fn tokens_de<'t>(t: &'t mut Tarea, fase: &str) -> Option<&'t mut Option<u64>> {
         0 => Some(&mut t.tokens_diseno),
         1 => Some(&mut t.tokens_implementacion),
         2 => Some(&mut t.tokens_revision),
+        3 => Some(&mut t.tokens_verificacion),
+        4 => Some(&mut t.tokens_operaciones_git),
         _ => None,
     }
+}
+
+/// Suma `bytes` de salida de operaciones Git al campo
+/// `tokens_operaciones_git` (F8-2 / D3a cifra 2). No usa la transcripcion.
+pub fn anotar_operaciones_git(t: &mut Tarea, bytes: u64) {
+    let slot = t.tokens_operaciones_git.get_or_insert(0);
+    *slot = slot.saturating_add(bytes);
 }
 
 impl Coste {
@@ -331,6 +340,16 @@ mod tests {
             fase: FASE_PAUSA.to_owned(),
             uso: Uso::de_campos(uso),
         }
+    }
+
+    /// F8-2: los bytes de CLI no pasan por la transcripcion.
+    #[test]
+    fn anotar_operaciones_git_suma_bytes() {
+        let mut t = Tarea::nueva("TASK-001", "x", "2026-12-05");
+        anotar_operaciones_git(&mut t, 100);
+        anotar_operaciones_git(&mut t, 50);
+        assert_eq!(t.tokens_operaciones_git, Some(150));
+        assert_eq!(t.tokens_implementacion, None);
     }
 
     /// C1: la primera vez, una fila `sesion:<id>` de 11 columnas al final

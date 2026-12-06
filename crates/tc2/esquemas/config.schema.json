@@ -201,6 +201,11 @@
               "const": true,
               "description": "solo se puede exigir, no quitar"
             },
+            "presupuesto_tokens": {
+              "description": "tope de tokens del carril (suma de fases con dato); ausente, sin tope",
+              "minimum": 1,
+              "type": "integer"
+            },
             "revisoras_extra": {
               "default": [],
               "description": "revisoras que se anaden",
@@ -251,6 +256,11 @@
             "plan_aprobado": {
               "const": true,
               "description": "solo se puede exigir, no quitar"
+            },
+            "presupuesto_tokens": {
+              "description": "tope de tokens del carril (suma de fases con dato); ausente, sin tope",
+              "minimum": 1,
+              "type": "integer"
             },
             "revisoras_extra": {
               "default": [],
@@ -303,6 +313,11 @@
               "const": true,
               "description": "solo se puede exigir, no quitar"
             },
+            "presupuesto_tokens": {
+              "description": "tope de tokens del carril (suma de fases con dato); ausente, sin tope",
+              "minimum": 1,
+              "type": "integer"
+            },
             "revisoras_extra": {
               "default": [],
               "description": "revisoras que se anaden",
@@ -353,6 +368,11 @@
             "plan_aprobado": {
               "const": true,
               "description": "solo se puede exigir, no quitar"
+            },
+            "presupuesto_tokens": {
+              "description": "tope de tokens del carril (suma de fases con dato); ausente, sin tope",
+              "minimum": 1,
+              "type": "integer"
             },
             "revisoras_extra": {
               "default": [],

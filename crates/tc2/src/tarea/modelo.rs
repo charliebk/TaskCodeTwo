@@ -70,7 +70,14 @@ pub(crate) const CLAVES: [&str; 21] = [
 /// Claves opcionales del formato 2: si faltan valen `null` y solo se
 /// escriben con valor, despues de `dependencias` (adenda de TASK-029 a F1-9:
 /// una tarea de antes se lee y se reescribe byte a byte igual).
-pub(crate) const OPCIONALES: [&str; 2] = ["lote", "base"];
+/// `tokens_verificacion` y `tokens_operaciones_git` (F8-2) van aqui para no
+/// romper la ida y vuelta de tareas anteriores a esa tarea.
+pub(crate) const OPCIONALES: [&str; 4] = [
+    "lote",
+    "base",
+    "tokens_verificacion",
+    "tokens_operaciones_git",
+];
 
 /// Prefijo de la rama de un lote (ADR F1-3, prefijo reservado; F1-16).
 pub const PREFIJO_LOTE: &str = "lote/";
@@ -392,6 +399,10 @@ pub struct Tarea {
     pub tokens_diseno: Option<u64>,
     pub tokens_implementacion: Option<u64>,
     pub tokens_revision: Option<u64>,
+    /// Tokens de la fase verificacion (F8-2); opcional.
+    pub tokens_verificacion: Option<u64>,
+    /// Bytes de salida de operaciones Git (F8-2 / D3a cifra 2); opcional.
+    pub tokens_operaciones_git: Option<u64>,
     pub creado: String,
     pub actualizado: String,
     pub dependencias: Vec<String>,
@@ -406,6 +417,19 @@ pub struct Tarea {
     /// conservan en la ida y vuelta; `doctor` avisa). Privadas: solo llegan
     /// de una lectura, que las ha validado y comprobado sin duplicadas.
     desconocidas: Vec<(String, String)>,
+}
+
+impl Tarea {
+    /// Los cinco valores de [`crate::metricas::FASES_TOKENS`] en ese orden.
+    pub fn tokens_por_fase(&self) -> [Option<u64>; 5] {
+        [
+            self.tokens_diseno,
+            self.tokens_implementacion,
+            self.tokens_revision,
+            self.tokens_verificacion,
+            self.tokens_operaciones_git,
+        ]
+    }
 }
 
 #[derive(Deserialize)]
@@ -428,6 +452,8 @@ struct CrudoV2 {
     tokens_diseno: Option<u64>,
     tokens_implementacion: Option<u64>,
     tokens_revision: Option<u64>,
+    tokens_verificacion: Option<u64>,
+    tokens_operaciones_git: Option<u64>,
     creado: Option<String>,
     actualizado: Option<String>,
     dependencias: Option<Vec<String>>,
@@ -617,6 +643,8 @@ impl Tarea {
             tokens_diseno: None,
             tokens_implementacion: None,
             tokens_revision: None,
+            tokens_verificacion: None,
+            tokens_operaciones_git: None,
             creado: fecha.to_owned(),
             actualizado: fecha.to_owned(),
             dependencias: Vec::new(),
@@ -660,6 +688,8 @@ impl Tarea {
                 ("tokens_diseno", Canon::EnteroONull),
                 ("tokens_implementacion", Canon::EnteroONull),
                 ("tokens_revision", Canon::EnteroONull),
+                ("tokens_verificacion", Canon::EnteroONull),
+                ("tokens_operaciones_git", Canon::EnteroONull),
             ],
         )?;
         let c: CrudoV2 = yaml::decodificar(&partes.yaml())?;
@@ -717,6 +747,8 @@ impl Tarea {
             tokens_diseno: c.tokens_diseno,
             tokens_implementacion: c.tokens_implementacion,
             tokens_revision: c.tokens_revision,
+            tokens_verificacion: c.tokens_verificacion,
+            tokens_operaciones_git: c.tokens_operaciones_git,
             creado: fecha("creado", exigir("creado", c.creado)?)?,
             actualizado: fecha("actualizado", exigir("actualizado", c.actualizado)?)?,
             dependencias: exigir("dependencias", c.dependencias)?
@@ -808,6 +840,20 @@ impl Tarea {
             "tokens_revision",
             &yaml::numero(self.tokens_revision),
         );
+        if self.tokens_verificacion.is_some() {
+            linea(
+                &mut s,
+                "tokens_verificacion",
+                &yaml::numero(self.tokens_verificacion),
+            );
+        }
+        if self.tokens_operaciones_git.is_some() {
+            linea(
+                &mut s,
+                "tokens_operaciones_git",
+                &yaml::numero(self.tokens_operaciones_git),
+            );
+        }
         linea(&mut s, "creado", &yaml::cadena(&self.creado));
         linea(&mut s, "actualizado", &yaml::cadena(&self.actualizado));
         linea(&mut s, "dependencias", &yaml::lista(&self.dependencias));

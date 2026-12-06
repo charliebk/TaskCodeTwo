@@ -582,8 +582,21 @@ fn c9_pausa_sin_cambiar_estado_fuera_de_next_y_start_la_rechaza() {
     let punta = f.crudo(&worktree(&a, "TASK-002"), &["rev-parse", "HEAD"]);
     let retomada = format!("## Retomada\n\n- commit: {}\n\n", punta.trim());
     assert!(despues.contains(&retomada), "{despues}");
+    // F8-2: la pausa con worktree anota bytes de contrato en
+    // `tokens_operaciones_git`; el resto del fichero no cambia.
+    let ops = despues
+        .lines()
+        .find_map(|l| l.strip_prefix("tokens_operaciones_git: "))
+        .and_then(|v| v.parse::<u64>().ok());
+    assert!(ops.is_some_and(|n| n > 0), "{despues}");
+    let sin_ops = despues
+        .lines()
+        .filter(|l| !l.starts_with("tokens_operaciones_git:"))
+        .collect::<Vec<_>>()
+        .join("\n")
+        + if despues.ends_with('\n') { "\n" } else { "" };
     assert_eq!(
-        despues.replacen(&retomada, "", 1),
+        sin_ops.replacen(&retomada, "", 1),
         con_fila(&antes, &despues, "pausa", "agente")
     );
     assert!(worktree(&a, "TASK-002").join("README.md").is_file());
@@ -1213,9 +1226,20 @@ fn c22_pausa_registra_el_coste_de_la_sesion_y_reanudar_lo_dice() {
     );
     assert_eq!(filas[0].split('|').count(), 13, "{md}");
 
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    let ops = md
+        .lines()
+        .find_map(|l| l.strip_prefix("tokens_operaciones_git: "))
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(0);
+    // F8-2: `coste=` es tokens_total (5 fases); incluye operaciones_git.
     let (c, out) = tc2(&f, &a, &["reanudar", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
-    assert_eq!(valor(&out, "coste"), Some("3251"), "{out}");
+    assert_eq!(
+        valor(&out, "coste"),
+        Some((3251u64 + ops).to_string()).as_deref(),
+        "{out}"
+    );
 
     // Otra pausa con la misma transcripcion: nada nuevo.
     let (c, out) = pausa(&["pausa", "TASK-001", "--sesion", sesion]);
@@ -1249,11 +1273,7 @@ fn c22_pausa_registra_el_coste_de_la_sesion_y_reanudar_lo_dice() {
     let p = f.punta(&bare);
     let (c, out) = pausa(&["pausa", "TASK-001", "--sesion", "no-existe"]);
     assert_eq!(c, Some(0), "{out}");
-    assert_eq!(
-        valor(&out, "coste-no-medido"),
-        Some("sin-transcripcion"),
-        "{out}"
-    );
+    assert_eq!(valor(&out, "coste-no-medido"), Some("sin-fuente"), "{out}");
     assert_eq!(valor(&out, "coste-sumado"), None, "{out}");
     assert_eq!(f.punta(&bare), p);
     let (c, out) = pausa(&["pausa", "TASK-001", "--sesion"]);

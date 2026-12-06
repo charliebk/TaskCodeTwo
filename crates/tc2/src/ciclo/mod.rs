@@ -410,6 +410,8 @@ struct Trabajo {
     antes: String,
     /// Como acabo el push de la rama.
     push: Informe,
+    /// Bytes de stdout de `guardar` + `push` (F8-2 / D3a cifra 2).
+    bytes_contrato: u64,
 }
 
 impl Trabajo {
@@ -477,19 +479,23 @@ fn valor_push(r: Resultado) -> &'static str {
 /// commit, [`commit_disponible`]), pero la linea lo dice ([`con_push`]).
 fn guardar_trabajo(g: &Git, wt: &Path, id: &str) -> Result<Trabajo, Informe> {
     let antes = git::commit_de(g, wt, PAUSA, "HEAD")?.unwrap_or_default();
-    let guardado = git::guardar_todo(g, wt, &mensaje_de_trabajo(id));
-    let guardado = match guardado.resultado {
+    let guardado_i = git::guardar_todo(g, wt, &mensaje_de_trabajo(id));
+    let guardado = match guardado_i.resultado {
         Resultado::Ok => true,
         Resultado::SinCambios => false,
-        _ => return Err(guardado.renombrado(PAUSA)),
+        _ => return Err(guardado_i.renombrado(PAUSA)),
     };
     let commit = git::commit_de(g, wt, PAUSA, "HEAD")?.unwrap_or_default();
     let push = git::push(g, wt, &git::ESPERAS_PUSH);
+    let bytes_contrato = guardado_i
+        .bytes_stdout()
+        .saturating_add(push.bytes_stdout());
     Ok(Trabajo {
         commit,
         guardado,
         antes,
         push,
+        bytes_contrato,
     })
 }
 
@@ -537,7 +543,14 @@ fn con_coste(
         return i;
     }
     match (medido, aplicado) {
-        (Some(Err(m)), _) => i.con("coste-no-medido", *m),
+        (Some(Err(m)), _) => {
+            let motivo = if crate::metricas::motivo_sin_fuente(m) {
+                crate::metricas::SIN_FUENTE
+            } else {
+                *m
+            };
+            i.con("coste-no-medido", motivo)
+        }
         (Some(Ok(_)), Some(Aplicado::Sumado(n))) => i.con("coste-sumado", n.to_string()),
         (Some(Ok(_)), Some(Aplicado::Omitido(m))) => i.con("coste-no-registrado", m),
         _ => i,
@@ -575,6 +588,9 @@ fn paso_pausa(e: &Entorno<'_>, id: &str, o: &OpcionesPausa<'_>) -> Result<Inform
     });
     if let Some(Ok(c)) = &medido {
         op = op.con_coste(c.clone());
+    }
+    if let Some(tr) = &trabajo {
+        op = op.con_operaciones_git(tr.bytes_contrato);
     }
     let t = crate::roadmap::transaccion_con_roadmap(g, e.dir, e.catalogo, &op);
     let i = con_dueno(t, op.base.dueno.login());

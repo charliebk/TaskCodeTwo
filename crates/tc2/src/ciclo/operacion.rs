@@ -54,7 +54,7 @@ use crate::plan::operacion::modo_de_fila;
 use crate::revision::guardar::informes_de_ultima_ronda;
 use crate::tarea::{
     ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, EN_REVISION, PAUSA, REANUDAR,
-    Retomada, TERMINADA, Tarea, Uso,
+    Retomada, TERMINADA, Tarea, Uso, anotar_operaciones_git,
 };
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
@@ -303,6 +303,8 @@ pub struct Pausar {
     reanudar: bool,
     retomada: Retomada,
     coste: Option<Coste>,
+    /// Bytes de stdout de operaciones Git de la fase (F8-2 / D3a).
+    operaciones_git: Option<u64>,
     /// Lo que hizo el coste en la ultima aplicacion (para la linea).
     aplicado: Cell<Option<Aplicado>>,
 }
@@ -316,6 +318,7 @@ impl Pausar {
             reanudar,
             retomada: Retomada::default(),
             coste: None,
+            operaciones_git: None,
             aplicado: Cell::new(None),
         }
     }
@@ -332,6 +335,14 @@ impl Pausar {
     #[must_use]
     pub fn con_coste(mut self, c: Coste) -> Self {
         self.coste = Some(c);
+        self
+    }
+
+    /// Bytes de stdout de `guardar`/`push` (u otras operaciones de fase)
+    /// para `tokens_operaciones_git` (F8-2).
+    #[must_use]
+    pub fn con_operaciones_git(mut self, bytes: u64) -> Self {
+        self.operaciones_git = Some(bytes);
         self
     }
 
@@ -355,6 +366,15 @@ impl Pausar {
         self.aplicado.set(Some(r));
         matches!(r, Aplicado::Sumado(n) if n > 0)
     }
+
+    /// Suma los bytes de operaciones Git al frontmatter; `true` si anoto.
+    fn aplicar_operaciones_git(&self, t: &mut Tarea) -> bool {
+        let Some(bytes) = self.operaciones_git.filter(|b| *b > 0) else {
+            return false;
+        };
+        anotar_operaciones_git(t, bytes);
+        true
+    }
 }
 
 impl Operacion for Pausar {
@@ -367,7 +387,8 @@ impl Operacion for Pausar {
         // de la pausa y no la de su publicacion (F1-17 mide las pausas).
         let instante = self.base.ahora.to_string();
         let r = &self.retomada;
-        let mut resto = if r.vacia() && self.coste.is_none() {
+        let ops = self.operaciones_git.filter(|b| *b > 0);
+        let mut resto = if r.vacia() && self.coste.is_none() && ops.is_none() {
             instante
         } else {
             format!(
@@ -379,6 +400,10 @@ impl Operacion for Pausar {
         if let Some(c) = &self.coste {
             let [e, cw, cr, s] = c.uso.campos();
             resto.push_str(&format!("|{}|{}|{e}|{cw}|{cr}|{s}", c.sesion, c.fase));
+        }
+        // Bytes de operaciones Git: viajan con la pendiente (F8-2 / IMP-3).
+        if let Some(n) = ops {
+            resto.push_str(&format!("|{n}"));
         }
         self.base.anotacion(self.fase(), &resto)
     }
@@ -405,6 +430,8 @@ impl Operacion for Pausar {
             // La retomada de una pausa anterior no vale para esta.
             cuerpo.poner_retomada(&self.retomada);
             self.aplicar_coste(&mut t, &mut cuerpo);
+            // Bytes de guardar/push solo al entrar en pausa (F8-2 / D3a).
+            self.aplicar_operaciones_git(&mut t);
             return Ok(self.base.escribir(t, cuerpo, PAUSA));
         }
         // Ya en pausa: sin fila nueva; solo lo nuevo de la retomada (otro
@@ -430,7 +457,7 @@ impl Operacion for Pausar {
 
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): `descartar|TASK-NNN|<id>|<login>|<motivo>`,
-/// `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>[|<sesion>|<fase>|<e>|<cw>|<cr>|<s>]]` o
+/// `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>[|<sesion>|<fase>|<e>|<cw>|<cr>|<s>][|<ops>]]` o
 /// `reanudar|TASK-NNN|<id>|<login>|<instante>` o
 /// `finish|TASK-NNN|<id>|<login>|<instante>`. Se re-ejecuta
 /// sin persona delante: `decidido_por: agente`, como en
@@ -454,27 +481,53 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
         PAUSA | REANUDAR => {
             let campos: Vec<&str> = resto.split('|').collect();
             let ahora: u64 = campos.first()?.parse().ok()?;
-            let (retomada, coste) = match (nombre, campos.get(1..).unwrap_or_default()) {
-                (_, []) => (Retomada::default(), None),
-                (PAUSA, [commit, nota, medido @ ..]) if matches!(medido.len(), 0 | 6) => (
-                    Retomada {
-                        commit: campo(commit, crate::git::es_sha)?,
-                        nota: campo(nota, nota_valida)?,
-                    },
-                    coste_de(medido),
-                ),
-                _ => return None,
-            };
+            let (retomada, coste, operaciones_git) =
+                match (nombre, campos.get(1..).unwrap_or_default()) {
+                    (_, []) => (Retomada::default(), None, None),
+                    (PAUSA, [commit, nota, cola @ ..]) => {
+                        let retomada = Retomada {
+                            commit: campo(commit, crate::git::es_sha)?,
+                            nota: campo(nota, nota_valida)?,
+                        };
+                        let (coste, operaciones_git) = match cola {
+                            [] => (None, None),
+                            // Solo bytes de operaciones Git (sin coste de sesion).
+                            [ops] => (None, Some(ops_de(ops)?)),
+                            // Coste (6) o coste + ops (7).
+                            [sesion, fase, e, cw, cr, s, resto @ ..] => {
+                                let coste = coste_de(&[*sesion, *fase, *e, *cw, *cr, *s]);
+                                let operaciones_git = match resto {
+                                    [] => None,
+                                    [ops] => Some(ops_de(ops)?),
+                                    _ => return None,
+                                };
+                                (coste, operaciones_git)
+                            }
+                            _ => return None,
+                        };
+                        (retomada, coste, operaciones_git)
+                    }
+                    _ => return None,
+                };
             Some(Box::new(Pausar {
                 base: Lanzada::nueva(id, asignado, "agente", ahora),
                 reanudar: nombre == REANUDAR,
                 retomada,
                 coste,
+                operaciones_git,
                 aplicado: Cell::new(None),
             }))
         }
         _ => None,
     }
+}
+
+/// Bytes de `tokens_operaciones_git` en la anotacion; vacio o no digitos, `None`.
+fn ops_de(s: &str) -> Option<u64> {
+    (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| s.parse().ok())
+        .flatten()
+        .filter(|n| *n > 0)
 }
 
 /// El coste de la anotacion de una pausa (`<sesion>|<fase>|<e>|<cw>|<cr>|<s>`);
@@ -842,6 +895,57 @@ mod tests {
         }
     }
 
+    /// F8-2: la pausa anota bytes de contrato de fase en
+    /// `tokens_operaciones_git` (no en implementacion).
+    #[test]
+    fn pausa_anota_operaciones_git_por_bytes() {
+        let ops = |md: &str| match crate::tarea::leer(md) {
+            Ok(crate::tarea::Documento::Formato2(t, _)) => {
+                (t.tokens_operaciones_git, t.tokens_implementacion)
+            }
+            _ => (None, Some(u64::MAX)),
+        };
+        let antes = md("TASK-001", "en-curso", Some(ana().asignado()));
+        let s = estado(&[("TASK-001", antes)]);
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(42);
+        let pausada = texto(&op.aplicar(&s));
+        assert_eq!(ops(&pausada), (Some(42), None));
+        // Mutacion: 0 no escribe.
+        let s = estado(&[(
+            "TASK-001",
+            md("TASK-001", "en-curso", Some(ana().asignado())),
+        )]);
+        let cero = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(0);
+        assert_eq!(ops(&texto(&cero.aplicar(&s))).0, None);
+    }
+
+    /// F8-2 / IMP-3: los bytes viajan en la anotacion; al reconstruir y
+    /// aplicar, el frontmatter sigue en 42 (re-ejecucion de pendiente).
+    #[test]
+    fn anotacion_conserva_operaciones_git() {
+        let ops = |md: &str| match crate::tarea::leer(md) {
+            Ok(crate::tarea::Documento::Formato2(t, _)) => t.tokens_operaciones_git,
+            _ => Some(u64::MAX),
+        };
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(42);
+        let a = op.anotacion();
+        assert!(a.ends_with("|42"), "{a}");
+        let vuelta = desde_anotacion(&a).map(|x| x.anotacion());
+        assert_eq!(vuelta.as_deref(), Some(a.as_str()));
+        let s = estado(&[(
+            "TASK-001",
+            md("TASK-001", "en-curso", Some(ana().asignado())),
+        )]);
+        let aplicada = desde_anotacion(&a).and_then(|x| match x.aplicar(&s) {
+            Ok(c) => Some(ops(&texto(&Ok(c)))),
+            Err(_) => None,
+        });
+        assert_eq!(aplicada, Some(Some(42)));
+        // 0 no entra en la anotacion (sigue siendo solo el instante).
+        let cero = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(0);
+        assert_eq!(cero.anotacion(), "pausa|TASK-001|7|ana|1794910830");
+    }
+
     /// TASK-172b C1 y C2 (unitario): la pausa con coste escribe la fila de
     /// `## Coste` y `tokens_implementacion` en el mismo `tarea.md` que su
     /// fila `pausa`; repetida con la misma cifra no escribe nada; con una
@@ -928,12 +1032,20 @@ mod tests {
         }
         for mala in [
             "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3",
-            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5",
+            // 7 campos de cola con ops no digitos, o 8 campos: ilegible.
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|x",
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5|6",
             "pausa|TASK-001|7|ana|1|xyz||s-1|implementacion|1|2|3|4",
             "reanudar|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4",
         ] {
             assert!(desde_anotacion(mala).is_none(), "{mala}");
         }
+        // Coste + ops (7 campos de cola) va y vuelta.
+        let con_ops = "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5";
+        assert_eq!(
+            desde_anotacion(con_ops).map(|x| x.anotacion()).as_deref(),
+            Some(con_ops)
+        );
         let sha = "a".repeat(40);
         let con = op.con_retomada(Retomada {
             commit: Some(sha.clone()),

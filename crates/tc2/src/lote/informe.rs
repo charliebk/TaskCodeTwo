@@ -259,7 +259,7 @@ mod tests {
 
     const T0: u64 = 1_800_000_000;
 
-    fn fila(id: &str, rondas: Option<u32>, tokens: [Option<u64>; 3]) -> Fila {
+    fn fila(id: &str, rondas: Option<u32>, tokens: [Option<u64>; 5]) -> Fila {
         Fila {
             proyecto: String::new(),
             id: id.to_owned(),
@@ -332,12 +332,16 @@ mod tests {
         ]);
         let fuera = vec![("TASK-009".to_owned(), "plan-sin-firmar")];
         let filas = vec![
-            fila("TASK-001", Some(2), [Some(100), Some(1000), Some(200)]),
-            fila("TASK-002", Some(1), [None, Some(500), None]),
-            fila("TASK-003", Some(3), [None, None, None]),
-            fila("TASK-005", None, [None, Some(50), None]),
+            fila(
+                "TASK-001",
+                Some(2),
+                [Some(100), Some(1000), Some(200), None, None],
+            ),
+            fila("TASK-002", Some(1), [None, Some(500), None, None, None]),
+            fila("TASK-003", Some(3), [None, None, None, None, None]),
+            fila("TASK-005", None, [None, Some(50), None, None, None]),
             // No es del lote: no cuenta.
-            fila("TASK-009", Some(1), [Some(9999), None, None]),
+            fila("TASK-009", Some(1), [Some(9999), None, None, None, None]),
         ];
         (d, fuera, filas)
     }

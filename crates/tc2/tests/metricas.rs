@@ -11,7 +11,7 @@ mod comun;
 
 use comun::{Fixture, con_pares, correr, escribir};
 use serde_json::Value;
-use tc2::metricas::{Fila, GrupoVersion, fila, por_version};
+use tc2::metricas::{FASES_TOKENS, Fila, GrupoVersion, fila, por_version};
 use tc2::tarea;
 
 const FIXTURE: &str = include_str!("fixtures/metricas/paridad-taskctl-metricas.json");
@@ -72,12 +72,17 @@ fn paridad_con_taskctl_metricas() {
             "{} rondas",
             f.id
         );
-        let tok: Vec<Option<u64>> = e["tokens"]
+        // La 0.16 solo tenia 3 fases; F8-2 anade verificacion y
+        // operaciones_git (sin dato en la muestra).
+        let mut tok: Vec<Option<u64>> = e["tokens"]
             .as_array()
             .unwrap()
             .iter()
             .map(opcion_u64)
             .collect();
+        while tok.len() < FASES_TOKENS.len() {
+            tok.push(None);
+        }
         assert_eq!(f.tokens.to_vec(), tok, "{} tokens", f.id);
     }
     // La tarea de filas de solo dia: taskctl da dias; aqui, sin dato.
@@ -110,7 +115,8 @@ fn paridad_con_taskctl_metricas() {
             "{nombre} con revision"
         );
         assert_eq!(g.rondas_media, t["rondasMedia"].as_f64(), "{nombre} rondas");
-        for (i, k) in tc2::metricas::FASES_TOKENS.iter().enumerate() {
+        // El fixture de la 0.16 solo trae las 3 fases originales.
+        for (i, k) in FASES_TOKENS.iter().enumerate().take(3) {
             let c = &t["tokens"][k];
             assert_eq!(
                 g.tokens[i].suma,
@@ -123,6 +129,9 @@ fn paridad_con_taskctl_metricas() {
                 "{nombre} {k} con dato"
             );
             assert_eq!(g.tokens[i].media, c["media"].as_f64(), "{nombre} {k} media");
+        }
+        for (i, k) in FASES_TOKENS.iter().enumerate().skip(3) {
+            assert_eq!(g.tokens[i].con_dato, 0, "{nombre} {k} sin dato en 0.16");
         }
     }
     // El corpus cubre lo que importa: la reabierta va con su ultimo finish

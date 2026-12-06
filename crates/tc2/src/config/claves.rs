@@ -351,6 +351,10 @@ fn politica_de(c: Carril) -> Campo {
                 },
                 "perfil de verificacion; no baja del suelo",
             ),
+            opcional_entero(
+                "presupuesto_tokens",
+                "tope de tokens del carril (suma de fases con dato); ausente, sin tope",
+            ),
         ]),
         "endurece la fila del carril",
     )
