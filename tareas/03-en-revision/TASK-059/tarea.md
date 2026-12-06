@@ -35,6 +35,11 @@ Tarea F8-2 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-
 ## Autorrevision
 
 - 4D — c6085a60: helper buscado (`FASES_TOKENS`, `Coste::aplicar_a`, `politica_carriles`, `lote.presupuesto_tokens` no reutilizado como desglose), usos buscados (metricas/fila/agregado, coste, carril, lote/informe, tests/metricas), criterios citados (F8-2 desglose 5 fases + presupuesto por carril; cuadra con transcripcion via `sin-fuente` y pausa existente), tests mutados: `fila_cinco_fases_y_total`, `presupuesto_tokens_del_carril`, `anotar_operaciones_git_suma_bytes`, `dictamen`/`sin_gasto_cuenta_cero`.
+- rust-wasm-reviewer — fb55fbb4
+- code-quality-reviewer — fb55fbb4
+- 4D ronda 2 — aa1f8168: usos buscados (`dictamen`, `SIN_FUENTE`, `anotar_operaciones_git`, `tope_tokens_mas_estricto`), tests mutados: `sin_gasto_es_sin_fuente`, `motivo_sin_fuente_mapea_host_sin_usage`, `pausa_anota_operaciones_git_por_bytes`, `bytes_stdout_cuenta_linea_y_newline`, `dictamen_presupuesto_tokens_en_politica`, `c9`/`c22` ciclo.
+- rust-wasm-reviewer — aa1f8168
+- code-quality-reviewer — aa1f8168
 
 ## Transiciones
 
