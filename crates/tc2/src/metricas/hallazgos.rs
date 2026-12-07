@@ -68,15 +68,13 @@ fn es_linea_veredicto(linea: &str) -> bool {
 
 fn valor_linea_veredicto(linea: &str) -> String {
     let t = linea.trim();
-    let resto = t
-        .get(PREFIJO_VEREDICTO.len()..)
+    t.get(PREFIJO_VEREDICTO.len()..)
         .unwrap_or("")
         .trim()
         .trim_start_matches(['*', '_', '`'])
         .trim_end_matches(['*', '_', '`'])
         .trim()
-        .to_ascii_lowercase();
-    resto
+        .to_ascii_lowercase()
 }
 
 fn veredicto_aprobado(texto: &str) -> bool {
@@ -184,9 +182,7 @@ fn dentro_de_bloque(lineas: &[&str]) -> Vec<bool> {
                 && lj.chars().take(len).all(|x| x == c)
                 && lj.chars().skip(len).all(|x| x.is_whitespace());
             if ok {
-                for k in i..=j {
-                    en[k] = true;
-                }
+                en[i..=j].fill(true);
                 i = j + 1;
                 break;
             }
@@ -380,6 +376,7 @@ pub fn resumir_20(informes: &[InformeTarea]) -> ResumenHallazgos {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use crate::hallazgos::InformeTarea;
@@ -469,7 +466,7 @@ mod tests {
             "r",
             vec![aceptado],
         );
-        let h = resumir_20(&[informe.clone()]);
+        let h = resumir_20(std::slice::from_ref(&informe));
         assert_eq!(h.por_severidad, Some([0, 0, 1, 0]));
         assert!(aprobada_a_la_primera_20(Some(1), Some(Dictamen::Verde)));
         assert_eq!(resumir_20(&[]).por_severidad, None);

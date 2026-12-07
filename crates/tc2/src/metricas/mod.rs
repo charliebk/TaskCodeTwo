@@ -379,7 +379,7 @@ fn tabla_versiones(grupos: &[(String, Vec<GrupoVersion>)], idioma: Idioma) -> St
     for (p, gs) in grupos {
         for g in gs {
             let s = g.hallazgos_por_severidad;
-            let c = vec![
+            let c = [
                 p.clone(),
                 g.version.clone().unwrap_or_else(|| sin.clone()),
                 g.con_hallazgos.to_string(),

@@ -208,10 +208,10 @@ pub fn con_hallazgos(
                 revisor,
                 texto,
             });
-        } else if es_revision_ia(nombre) {
-            if let Ok(inf) = serde_json::from_str::<InformeTarea>(texto) {
-                json.push(inf);
-            }
+        } else if es_revision_ia(nombre)
+            && let Ok(inf) = serde_json::from_str::<InformeTarea>(texto)
+        {
+            json.push(inf);
         }
     }
     match doc {
