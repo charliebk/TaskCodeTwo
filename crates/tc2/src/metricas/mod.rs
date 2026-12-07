@@ -23,6 +23,7 @@ pub mod fuente;
 pub mod hallazgos;
 pub mod presupuesto;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
@@ -32,7 +33,7 @@ use crate::contrato::{Informe, Resultado, valor_de};
 use crate::git::Git;
 use crate::i18n::catalogo::metricas as txt;
 use crate::i18n::{Idioma, Mensaje};
-use crate::plataforma::{Paso, Personas, Plataforma, Rol};
+use crate::plataforma::{Paso, Personas};
 
 pub use agregado::{CifraTokens, GrupoVersion, por_version};
 pub use ci::{Linea, NOTA_TASK_403, lineas_de_resumen, parsear_linea, repetidas};
@@ -303,81 +304,75 @@ fn ci_de_filas(
             }
         };
 
-        let mut lineas_repo: Vec<ci::Linea> = Vec::new();
-        let mut intentos = 0usize;
-        let mut fallos = 0usize;
-
-        for &i in &indices {
-            let rama = ramas[i].as_deref();
-            let (pr, repetidas_t, lineas) =
-                match leer_ci_tarea(conectada.plataforma.as_ref(), conectada.rol, rama) {
-                    Ok(v) => {
-                        if rama.is_some() {
-                            intentos += 1;
-                        }
-                        v
-                    }
-                    Err(_) => {
-                        fallos += 1;
-                        intentos += 1;
-                        (None, None, Vec::new())
-                    }
-                };
-            lineas_repo.extend(lineas);
-            ci_tareas.push(CiTarea {
-                proyecto: proyecto.clone(),
-                id: filas[i].id.clone(),
-                pr,
-                repetidas: repetidas_t,
-            });
-        }
-
-        if intentos > 0 && fallos == intentos {
+        let tareas: Vec<(&str, Option<&str>)> = indices
+            .iter()
+            .map(|&i| (filas[i].id.as_str(), ramas[i].as_deref()))
+            .collect();
+        let (p, rol) = (conectada.plataforma.as_ref(), conectada.rol);
+        let (tareas_ci, repo, fallo) =
+            ci_de_proyecto(proyecto, &tareas, |r| p.verificacion_de_rama(rol, r));
+        if fallo {
             sin_leer.push(proyecto.clone());
-            for t in ci_tareas.iter_mut().filter(|t| &t.proyecto == proyecto) {
-                t.repetidas = None;
-                t.pr = None;
-            }
-            ci_repos.push(CiRepo {
-                proyecto: proyecto.clone(),
-                repetidas: None,
-            });
-        } else if intentos > fallos {
-            ci_repos.push(CiRepo {
-                proyecto: proyecto.clone(),
-                repetidas: Some(repetidas(&lineas_repo)),
-            });
-        } else {
-            ci_repos.push(CiRepo {
-                proyecto: proyecto.clone(),
-                repetidas: None,
-            });
         }
+        ci_tareas.extend(tareas_ci);
+        ci_repos.push(repo);
     }
 
     (ci_tareas, ci_repos, sin_leer)
 }
 
-/// Una tarea: sin rama → no leido; sin PR → no leido; con PR → conteo.
-fn leer_ci_tarea(
-    p: &dyn Plataforma,
-    rol: Rol,
-    rama: Option<&str>,
-) -> Paso<(Option<u64>, Option<u64>, Vec<ci::Linea>)> {
-    let Some(rama) = rama else {
-        return Ok((None, None, Vec::new()));
-    };
-    match p.verificacion_de_rama(rol, rama)? {
-        None => Ok((None, None, Vec::new())),
-        Some((pr, resumenes)) => {
-            let mut lineas = Vec::new();
-            for s in &resumenes {
-                lineas.extend(lineas_de_resumen(s));
-            }
-            let n = repetidas(&lineas);
-            Ok((Some(pr), Some(n), lineas))
-        }
+/// Lo leido de una rama: `None` = fallo de la API; `Some(None)` = sin PR;
+/// `Some(Some((pr, repetidas)))` = PR con su conteo.
+type LecturaRama = Option<Option<(u64, u64)>>;
+
+/// CI de un proyecto. Cada rama se lee una sola vez: las tareas de un lote
+/// comparten rama y PR, y sus lineas entran una vez en el agregado del repo.
+/// El repo queda en `None` si alguna lectura fallo (dato parcial) o si
+/// ninguna tarea tiene PR; el `bool` dice si hubo fallo.
+fn ci_de_proyecto(
+    proyecto: &str,
+    tareas: &[(&str, Option<&str>)],
+    mut leer: impl FnMut(&str) -> Paso<Option<(u64, Vec<String>)>>,
+) -> (Vec<CiTarea>, CiRepo, bool) {
+    let mut leidas: BTreeMap<&str, LecturaRama> = BTreeMap::new();
+    let mut lineas_repo: Vec<ci::Linea> = Vec::new();
+    let mut ci_tareas = Vec::new();
+    for &(id, rama) in tareas {
+        let lectura = match rama {
+            None => Some(None),
+            Some(r) => *leidas.entry(r).or_insert_with(|| match leer(r) {
+                Err(_) => None,
+                Ok(None) => Some(None),
+                Ok(Some((pr, resumenes))) => {
+                    let lineas: Vec<ci::Linea> = resumenes
+                        .iter()
+                        .flat_map(|s| lineas_de_resumen(s))
+                        .collect();
+                    let n = repetidas(&lineas);
+                    lineas_repo.extend(lineas);
+                    Some(Some((pr, n)))
+                }
+            }),
+        };
+        let (pr, n) = lectura.flatten().unzip();
+        ci_tareas.push(CiTarea {
+            proyecto: proyecto.to_owned(),
+            id: id.to_owned(),
+            pr,
+            repetidas: n,
+        });
     }
+    let fallo = leidas.values().any(Option::is_none);
+    let con_pr = leidas.values().any(|l| matches!(l, Some(Some(_))));
+    let repetidas_repo = (!fallo && con_pr).then(|| repetidas(&lineas_repo));
+    (
+        ci_tareas,
+        CiRepo {
+            proyecto: proyecto.to_owned(),
+            repetidas: repetidas_repo,
+        },
+        fallo,
+    )
 }
 
 fn ci_json(tareas: &[CiTarea], repos: &[CiRepo]) -> Value {
@@ -703,5 +698,55 @@ mod tests {
         assert_eq!(millones(47_612_345.0), "47,6 M");
         assert_eq!(millones(10_004_888.0), "10,0 M");
         assert_eq!(minutos(171.5), "172");
+    }
+
+    const EJECUTADA: &str =
+        "arbol=aaa perfil=rapida runner=r clave=k local=h origen=deadbeef ejecutada";
+
+    /// IMP-1 (ronda 1): tres tareas de un lote comparten rama y PR; la rama
+    /// se lee una vez y su unica `ejecutada` no cuenta como repetida en el repo.
+    #[test]
+    fn rama_compartida_se_lee_una_vez() {
+        let mut llamadas = 0;
+        let tareas = [
+            ("T-1", Some("lote")),
+            ("T-2", Some("lote")),
+            ("T-3", Some("lote")),
+        ];
+        let (t, repo, fallo) = ci_de_proyecto("p", &tareas, |_| {
+            llamadas += 1;
+            Ok(Some((7, vec![EJECUTADA.to_owned()])))
+        });
+        assert_eq!(llamadas, 1);
+        assert!(!fallo);
+        assert_eq!(repo.repetidas, Some(0));
+        assert!(t.iter().all(|x| x.pr == Some(7) && x.repetidas == Some(0)));
+    }
+
+    /// MEN-1 (ronda 1): sin ningun PR el repo es `—`, no 0; con una lectura
+    /// fallida el repo es `—` (dato parcial) y se avisa, y la tarea leida conserva su cifra.
+    #[test]
+    fn repo_sin_dato_si_no_hay_pr_o_falla_una_rama() {
+        let (_, repo, fallo) =
+            ci_de_proyecto("p", &[("T-1", Some("a")), ("T-2", None)], |_| Ok(None));
+        assert_eq!((repo.repetidas, fallo), (None, false));
+
+        let tareas = [("T-1", Some("a")), ("T-2", Some("b"))];
+        let (t, repo, fallo) = ci_de_proyecto("p", &tareas, |r| {
+            if r == "a" {
+                Ok(Some((
+                    1,
+                    vec![format!(
+                        "{EJECUTADA}
+{EJECUTADA}"
+                    )],
+                )))
+            } else {
+                Err(Informe::nuevo(NOMBRE, Resultado::Error))
+            }
+        });
+        assert_eq!((repo.repetidas, fallo), (None, true));
+        assert_eq!((t[0].pr, t[0].repetidas), (Some(1), Some(1)));
+        assert_eq!((t[1].pr, t[1].repetidas), (None, None));
     }
 }
