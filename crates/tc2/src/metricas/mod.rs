@@ -298,7 +298,9 @@ fn millones(x: f64) -> String {
 }
 
 fn pct_primera(g: &GrupoVersion) -> String {
-    celda(g.pct_aprobada_primera, |p| format!("{}% ({})", decimal(p), g.aprobadas_primera))
+    celda(g.pct_aprobada_primera, |p| {
+        format!("{}% ({})", decimal(p), g.aprobadas_primera)
+    })
 }
 
 fn tabla_filas(filas: &[Fila], idioma: Idioma) -> String {

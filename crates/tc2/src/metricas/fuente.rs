@@ -163,10 +163,7 @@ pub fn filas(estado: &dyn Estado, proyecto: &str) -> Result<(Vec<Fila>, usize), 
         let carpeta = ruta.split_once('/').map_or("", |(c, _)| c);
         let prefijo = format!("{carpeta}/revision/");
         let archivos = revision_de(&rutas, carpeta);
-        let rutas_rev: Vec<String> = archivos
-            .iter()
-            .map(|n| format!("{prefijo}{n}"))
-            .collect();
+        let rutas_rev: Vec<String> = archivos.iter().map(|n| format!("{prefijo}{n}")).collect();
         let nombres: Vec<&str> = archivos.iter().map(String::as_str).collect();
         let leidos = estado.leer_varios(&rutas_rev)?;
         let f = fila(proyecto, doc, &nombres);
@@ -273,10 +270,7 @@ mod tests {
         .unwrap();
         let e = crate::estado::prueba::EnMemoria::de_rutas(&[
             ("TASK-001/tarea.md", t.to_owned()),
-            (
-                "TASK-001/revision/revision-ia-aaaaaaaaaaaa.json",
-                json,
-            ),
+            ("TASK-001/revision/revision-ia-aaaaaaaaaaaa.json", json),
         ]);
         let (f, _) = filas(&e, "p")?;
         assert_eq!(f.len(), 1);

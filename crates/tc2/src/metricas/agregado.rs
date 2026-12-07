@@ -95,12 +95,8 @@ fn resumen(version: Option<String>, filas: &[&Fila]) -> GrupoVersion {
         .copied()
         .collect();
     let aprobadas = revisadas.iter().filter(|f| f.a_la_primera).count();
-    let pct_aprobada_primera = (!revisadas.is_empty()).then(|| {
-        redondeo(
-            aprobadas as f64 / revisadas.len() as f64 * 100.0,
-            1,
-        )
-    });
+    let pct_aprobada_primera = (!revisadas.is_empty())
+        .then(|| redondeo(aprobadas as f64 / revisadas.len() as f64 * 100.0, 1));
     let mut hallazgos_por_severidad = [0u32; 4];
     for f in &con_tabla {
         if let Some(c) = f.hallazgos.por_severidad {
@@ -155,8 +151,8 @@ pub fn por_version(filas: &[Fila]) -> Vec<GrupoVersion> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::hallazgos::ResumenHallazgos;
+    use super::*;
 
     fn f(version: Option<&str>, estado: &str, total: Option<f64>, rondas: Option<u32>) -> Fila {
         Fila {

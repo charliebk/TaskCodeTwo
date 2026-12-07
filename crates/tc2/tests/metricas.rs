@@ -34,7 +34,9 @@ fn filas_del_fixture(v: &Value) -> Vec<Fila> {
             let f = fila("corpus", &doc, &informes);
             let textos: Vec<Option<String>> = informes
                 .iter()
-                .map(|_| Some("# Informe de revision\n\nVeredicto: cambios solicitados\n".to_owned()))
+                .map(|_| {
+                    Some("# Informe de revision\n\nVeredicto: cambios solicitados\n".to_owned())
+                })
                 .collect();
             con_hallazgos(f, &doc, &informes, &textos)
         })

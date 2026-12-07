@@ -60,7 +60,10 @@ pub fn aprobada_a_la_primera_20(rondas: Option<u32>, veredicto: Option<Dictamen>
 const PREFIJO_VEREDICTO: &str = "- veredicto:";
 
 fn es_linea_veredicto(linea: &str) -> bool {
-    linea.trim().to_ascii_lowercase().starts_with(PREFIJO_VEREDICTO)
+    linea
+        .trim()
+        .to_ascii_lowercase()
+        .starts_with(PREFIJO_VEREDICTO)
 }
 
 fn valor_linea_veredicto(linea: &str) -> String {
@@ -118,7 +121,9 @@ pub fn veredicto_ronda(textos: &[&str]) -> VeredictoInforme {
         return VeredictoInforme::SinLinea;
     }
     let v: Vec<VeredictoInforme> = textos.iter().map(|t| veredicto_informe(t)).collect();
-    if v.iter().any(|x| matches!(x, VeredictoInforme::SinLinea | VeredictoInforme::Pendiente)) {
+    if v.iter()
+        .any(|x| matches!(x, VeredictoInforme::SinLinea | VeredictoInforme::Pendiente))
+    {
         return VeredictoInforme::Pendiente;
     }
     if v.contains(&VeredictoInforme::Desconocido) {
@@ -222,11 +227,7 @@ fn es_marcador_sin_hallazgos(id: &str, severidad: &str, estado: &str) -> bool {
     if estado.trim().eq_ignore_ascii_case("sin hallazgos") {
         return true;
     }
-    let guion = |s: &str| {
-        s.trim()
-            .chars()
-            .all(|c| c == '-' || c == '—' || c == '–')
-    };
+    let guion = |s: &str| s.trim().chars().all(|c| c == '-' || c == '—' || c == '–');
     guion(id) && guion(severidad)
 }
 
@@ -274,7 +275,9 @@ pub fn leer_tabla_016(texto: &str) -> Option<Vec<HallazgoLeido>> {
         if !l.starts_with('|') {
             break;
         }
-        if l.chars().all(|c| c == '|' || c == '-' || c == ':' || c.is_whitespace()) {
+        if l.chars()
+            .all(|c| c == '|' || c == '-' || c == ':' || c.is_whitespace())
+        {
             i += 1;
             continue;
         }
@@ -371,10 +374,8 @@ pub fn resumir_20(informes: &[InformeTarea]) -> ResumenHallazgos {
             }
         }
     }
-    let flat: BTreeMap<(String, String), Option<usize>> = por_clave
-        .into_iter()
-        .map(|(k, (_, s))| (k, s))
-        .collect();
+    let flat: BTreeMap<(String, String), Option<usize>> =
+        por_clave.into_iter().map(|(k, (_, s))| (k, s)).collect();
     resumir_con_claves(informes.len(), 0, flat)
 }
 
@@ -413,10 +414,7 @@ mod tests {
     /// tabla en uno → `por_severidad = None`.
     #[test]
     fn resumir_016_cuenta_una_vez_por_revisor_id() {
-        let r = resumir_016(&[
-            inf(1, "rev-a", TABLA1),
-            inf(2, "rev-a", TABLA2),
-        ]);
+        let r = resumir_016(&[inf(1, "rev-a", TABLA1), inf(2, "rev-a", TABLA2)]);
         assert_eq!(r.por_severidad, Some([0, 1, 0, 0]));
         let mixto = resumir_016(&[inf(1, "rev-a", TABLA1), inf(2, "rev-a", "# sin tabla\n")]);
         assert_eq!(mixto.por_severidad, None);
@@ -445,7 +443,10 @@ mod tests {
     #[test]
     fn leer_tabla_y_veredicto() {
         assert!(leer_tabla_016(TABLA1).is_some());
-        assert_eq!(veredicto_informe("- Veredicto: pendiente\n"), VeredictoInforme::Pendiente);
+        assert_eq!(
+            veredicto_informe("- Veredicto: pendiente\n"),
+            VeredictoInforme::Pendiente
+        );
         assert_eq!(
             veredicto_informe("- Veredicto: **aprobada** con correcciones\n"),
             VeredictoInforme::Aprobada

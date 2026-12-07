@@ -27,8 +27,8 @@ use crate::hallazgos::InformeTarea;
 use crate::tarea::{Cuerpo, Documento, FilaTransicion};
 
 use super::hallazgos::{
-    Informe016, ResumenHallazgos, VeredictoInforme, aprobada_a_la_primera_016, aprobada_a_la_primera_20,
-    resumir_016, resumir_20, veredicto_ronda1_016, veredicto_ronda1_20,
+    Informe016, ResumenHallazgos, VeredictoInforme, aprobada_a_la_primera_016,
+    aprobada_a_la_primera_20, resumir_016, resumir_20, veredicto_ronda1_016, veredicto_ronda1_20,
 };
 
 /// Las fases de los tokens, en el orden de [`Fila::tokens`] (F8-2: cinco
@@ -161,12 +161,7 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
     f
 }
 
-fn fila_vacia(
-    proyecto: &str,
-    id: &str,
-    estado: &str,
-    tokens: [Option<u64>; 5],
-) -> Fila {
+fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option<u64>; 5]) -> Fila {
     Fila {
         proyecto: proyecto.to_owned(),
         id: id.to_owned(),
