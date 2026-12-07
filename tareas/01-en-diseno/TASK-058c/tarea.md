@@ -6,10 +6,10 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
-actualizado: 2026-12-01
+actualizado: 2026-12-07
 dependencias: [TASK-058b]
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 ## Criterios de aceptacion
 - [ ] `tc2 metricas` da los minutos de CI repetidos por tarea (PR) y por repo desde las lineas `arbol=… ejecutada|reutilizada` de F5-2 leidas por el puerto `Plataforma`
 - [ ] La salida documenta que la cifra de TASK-403 (15 de 44) no es reproducible por la API y por que
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-07T17:41:33Z | plan | automatico | persona | 0.22.0 |
