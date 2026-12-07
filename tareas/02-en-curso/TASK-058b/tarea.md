@@ -48,7 +48,8 @@ Parte b del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 
 ## Autorrevision
 
-- 4D: helper buscado (`tabla_md::celdas`, `hallazgos::InformeTarea` / `AceptadoDe`, veredicto taskctl en `metricas/hallazgos.rs`), usos buscados (sin segundo parser de tablas ni `hallazgos::veredicto`), criterios 1–2 citados, 4 tests mutados (`resumir_016` sin clave revisor+id, `a_la_primera` sin veredicto, paridad `pctAprobadaPrimera`, fuente 2.0 solo nombres md).
+- code-quality-reviewer — df19850c
+- 4D — df19850c: helper buscado (`tabla_md::celdas`, `hallazgos::InformeTarea` / `AceptadoDe`, veredicto taskctl en `metricas/hallazgos.rs`), usos buscados (sin segundo parser de tablas ni `hallazgos::veredicto`), criterios 1-2 citados, 4 tests mutados (`resumir_016` sin clave revisor+id, `a_la_primera` sin veredicto, paridad `pctAprobadaPrimera`, fuente 2.0 solo nombres md).
 
 ## Resultado
 
