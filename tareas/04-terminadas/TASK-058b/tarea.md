@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 8000
 tokens_implementacion: null
-tokens_revision: null
+tokens_revision: 12000
 creado: 2026-12-01
 actualizado: 2026-12-07
 dependencias: [TASK-058a]
@@ -41,12 +41,14 @@ Parte b del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 | 2026-12-07T00:44:35Z | start | automatico | persona | 0.20.0 |
 | 2026-12-07T14:01:07Z | review | automatico | persona | 0.22.0 |
 | 2026-12-07T16:01:01Z | review | automatico | persona | 0.22.0 |
+| 2026-12-07T16:45:07Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-07T00:44:01Z | diseno | manual | - | - | - | - | - | 8000 | - | - |
+| 2026-12-07T16:04:42Z | revision | manual | - | - | - | - | - | 12000 | - | - |
 
 ## Autorrevision
 
@@ -61,4 +63,13 @@ Parte b del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 
 **Criterios.** C1: tests `resumir_016_cuenta_una_vez_por_revisor_id`, `a_la_primera_solo_ronda_1_aprobada`, `fuente_20_desde_informe_tarea`, `fila_20_desde_revision_ia`; `paridad_con_taskctl_metricas` ampliada (fixture existente). C2: `tc2 metricas --por-version --hasta 2026-11-13 --repo ToolsaWeb --repo OpenDockTrading` → 0.16.0 **0 % (0)** en ambos repos; 0.14.0 **4,8 %** (ToolsaWeb) y **3,8 %** (OpenDockTrading), dentro del 4–5 % de EFECTO.
 
-**No incluido.** Origen de hallazgos (F8-6), informe de lote (TASK-087e sigue con placeholder), TASK-058c (minutos CI).
+**Revision.** Ronda 1 (`cambios-solicitados`): IMP-1 (paridad no detectaba divisor `n` vs `con_revision`; Origen plan) y MENOR-1 (rustdoc de `pct_aprobada_primera`). Correccion en `3053ac4e` (test `pct_a_la_primera_sobre_con_revision_no_n` + doc). Ronda 2 acotada: IMP-1 verificado corregido (mutacion del divisor pone el test en rojo); veredicto `aprobada con correcciones`. MENOR-1 ya corregido en el mismo commit.
+
+**No incluido.** Origen de hallazgos (F8-6), informe de lote (TASK-087e sigue con placeholder), TASK-058c (minutos CI). Ampliacion del fixture JSON de paridad con valores no cero: no hecha; la red de mutacion queda en el test unitario de `agregado`.
+
+## Duracion
+
+- Estimada: 45 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 961 min
+- Paso de la hora: 961 min reales frente a 45 estimados
+- Cierre (finish): 2420 s, de 2026-12-07T16:04:47Z a 2026-12-07T16:45:07Z
