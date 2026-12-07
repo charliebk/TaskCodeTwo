@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-058c (feature) — minutos de CI repetidos por la API (parte c de TASK-058) (2026-12-07)
 - TASK-058b (feature) — hallazgos por severidad y «a la primera» (parte b de TASK-058) (2026-12-07)
 - TASK-059 (feature) — F8-2 Presupuesto de tokens por carril con desglose (2026-12-06)
 - TASK-170c (feature) — candidatos de duplicacion deterministas en local (parte c de TASK-170) (2026-12-02)

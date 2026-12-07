@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-058c — minutos de CI repetidos por la API (parte c de TASK-058) · etiquetas: (sin etiquetas) · rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal · terminada 2026-12-07 · tareas/04-terminadas/TASK-058c/
 - TASK-058b — hallazgos por severidad y «a la primera» (parte b de TASK-058) · etiquetas: (sin etiquetas) · rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal · terminada 2026-12-07 · tareas/04-terminadas/TASK-058b/
 - TASK-059 — F8-2 Presupuesto de tokens por carril con desglose · etiquetas: (sin etiquetas) · rama feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co · terminada 2026-12-06 · tareas/04-terminadas/TASK-059/
 - TASK-170c — candidatos de duplicacion deterministas en local (parte c de TASK-170) · etiquetas: regla-4d · rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl · terminada 2026-12-02 · tareas/04-terminadas/TASK-170c/
