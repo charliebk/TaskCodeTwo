@@ -44,6 +44,17 @@ pub struct GrupoVersion {
     pub rondas_media: Option<f64>,
     /// Tokens por fase ([`super::fila::FASES_TOKENS`]).
     pub tokens: [CifraTokens; 5],
+    /// Terminadas con revision que aprobaron en ronda 1.
+    pub aprobadas_primera: usize,
+    /// Porcentaje (un decimal) sobre [`Self::con_revision`]; `None` sin
+    /// revisadas; `Some(0.0)` si ninguna aprobo a la primera.
+    pub pct_aprobada_primera: Option<f64>,
+    /// Con tabla de hallazgos en todos los informes.
+    pub con_hallazgos: usize,
+    /// Revisadas con algun informe sin tabla (sin dato, no cero).
+    pub sin_tabla_hallazgos: usize,
+    /// Suma de hallazgos por severidad de las tareas con tabla.
+    pub hallazgos_por_severidad: [u32; 4],
 }
 
 /// `x` redondeado a `decimales` como `Math.round` de taskctl (a la mitad,
@@ -74,14 +85,40 @@ fn resumen(version: Option<String>, filas: &[&Fila]) -> GrupoVersion {
         )
     });
     let tok = |i: usize| cifra(filas.iter().map(|f| f.tokens.get(i).copied().flatten()));
+    let revisadas: Vec<&Fila> = filas
+        .iter()
+        .copied()
+        .filter(|f| f.rondas.is_some())
+        .collect();
+    let con_tabla: Vec<&Fila> = revisadas
+        .iter()
+        .filter(|f| f.hallazgos.por_severidad.is_some())
+        .copied()
+        .collect();
+    let aprobadas = revisadas.iter().filter(|f| f.a_la_primera).count();
+    let pct_aprobada_primera = (!revisadas.is_empty())
+        .then(|| redondeo(aprobadas as f64 / revisadas.len() as f64 * 100.0, 1));
+    let mut hallazgos_por_severidad = [0u32; 4];
+    for f in &con_tabla {
+        if let Some(c) = f.hallazgos.por_severidad {
+            for (i, v) in c.iter().enumerate() {
+                hallazgos_por_severidad[i] = hallazgos_por_severidad[i].saturating_add(*v);
+            }
+        }
+    }
     GrupoVersion {
         version,
         n: filas.len(),
         con_total: totales.len(),
         mediana_total_min: mediana(&totales),
-        con_revision: rondas.len(),
+        con_revision: revisadas.len(),
         rondas_media,
         tokens: [tok(0), tok(1), tok(2), tok(3), tok(4)],
+        aprobadas_primera: aprobadas,
+        pct_aprobada_primera,
+        con_hallazgos: con_tabla.len(),
+        sin_tabla_hallazgos: revisadas.len().saturating_sub(con_tabla.len()),
+        hallazgos_por_severidad,
     }
 }
 
@@ -115,6 +152,7 @@ pub fn por_version(filas: &[Fila]) -> Vec<GrupoVersion> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::hallazgos::ResumenHallazgos;
     use super::*;
 
     fn f(version: Option<&str>, estado: &str, total: Option<f64>, rondas: Option<u32>) -> Fila {
@@ -130,6 +168,9 @@ mod tests {
             revision_min: None,
             rondas,
             tokens: [None, Some(3), None, None, None],
+            hallazgos: ResumenHallazgos::default(),
+            veredicto_ronda1: None,
+            a_la_primera: false,
         }
     }
 
@@ -168,6 +209,20 @@ mod tests {
         assert_eq!(diez.tokens[0].media, None);
         assert_eq!(g[1].rondas_media, None);
         assert_eq!(redondeo(2.0 / 3.0, 2), 0.67);
+    }
+
+    /// Criterio 1 / IMP-1: el % «a la primera» divide por `con_revision`,
+    /// no por `n`. Mutacion: `aprobadas / filas.len()` → 33.3 en vez de 50.
+    #[test]
+    fn pct_a_la_primera_sobre_con_revision_no_n() {
+        let mut a = f(Some("1.0.0"), TERMINADA, Some(10.0), Some(1));
+        a.a_la_primera = true;
+        let b = f(Some("1.0.0"), TERMINADA, Some(20.0), Some(2));
+        let c = f(Some("1.0.0"), TERMINADA, Some(30.0), None);
+        let g = &por_version(&[a, b, c])[0];
+        assert_eq!((g.n, g.con_revision, g.aprobadas_primera), (3, 2, 1));
+        assert_eq!(g.pct_aprobada_primera, Some(50.0));
+        assert_ne!(g.pct_aprobada_primera, Some(redondeo(100.0 / 3.0, 1)));
     }
 
     /// La cifra de plan a finish es la mediana, no la media: con 10, 20 y

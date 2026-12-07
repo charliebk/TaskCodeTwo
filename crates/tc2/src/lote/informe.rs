@@ -272,6 +272,9 @@ mod tests {
             revision_min: None,
             rondas,
             tokens,
+            hallazgos: crate::metricas::hallazgos::ResumenHallazgos::default(),
+            veredicto_ronda1: None,
+            a_la_primera: false,
         }
     }
 

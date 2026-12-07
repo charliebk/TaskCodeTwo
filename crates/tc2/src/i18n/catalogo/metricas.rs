@@ -14,19 +14,23 @@ crate::i18n::textos! {
         en: "{repo} has neither develop nor HEAD with commits: there are no tasks to measure",
     }
     CABECERA_FILAS {
-        es: "| proyecto | tarea | estado | version | plan a finish (min) | diseno | curso | revision | rondas | tokens diseno | tokens impl. | tokens revision |",
-        en: "| project | task | state | version | plan to finish (min) | design | in progress | review | rounds | design tokens | impl. tokens | review tokens |",
+        es: "| proyecto | tarea | estado | version | plan a finish (min) | diseno | curso | revision | rondas | a la primera | hallazgos (C/I/M) | tokens diseno | tokens impl. | tokens revision |",
+        en: "| project | task | state | version | plan to finish (min) | design | in progress | review | rounds | first time | findings (C/I/M) | design tokens | impl. tokens | review tokens |",
     }
     CABECERA_VERSIONES {
-        es: "| proyecto | version | tareas | plan a finish (mediana, min) | con revision | rondas medias | tokens diseno | tokens impl. | tokens revision |",
-        en: "| project | version | tasks | plan to finish (median, min) | reviewed | mean rounds | design tokens | impl. tokens | review tokens |",
+        es: "| proyecto | version | tareas | plan a finish (mediana, min) | con revision | a la primera | rondas medias | tokens diseno | tokens impl. | tokens revision |",
+        en: "| project | version | tasks | plan to finish (median, min) | reviewed | first time | mean rounds | design tokens | impl. tokens | review tokens |",
+    }
+    CABECERA_HALLAZGOS_VERSIONES {
+        es: "| proyecto | version | con tabla | sin tabla | CRITICO | IMPORTANTE | MENOR | desconocida |",
+        en: "| project | version | with table | without table | CRITICAL | IMPORTANT | MINOR | unknown |",
     }
     SIN_VERSION {
         es: "sin version",
         en: "no version",
     }
     NOTA_VERSIONES {
-        es: "Solo terminadas, por la version del ultimo finish de ## Transiciones (sin version: nunca se deduce por fecha). Plan a finish: calendario del primer plan al ultimo finish sin pausas ni tope, mediana de las tareas con dato (n). Rondas: mayor N de revision/informe-revision-N, media de las revisadas. Tokens: media en M de las que tienen dato (n). «—» = sin dato.",
-        en: "Finished tasks only, by the version of the last finish in ## Transiciones (no version: never inferred from the date). Plan to finish: calendar time from the first plan to the last finish without pauses or cap, median of the tasks with data (n). Rounds: highest N of revision/informe-revision-N, mean over reviewed tasks. Tokens: mean in M of those with data (n). «—» = no data.",
+        es: "Solo terminadas, por la version del ultimo finish de ## Transiciones (sin version: nunca se deduce por fecha). Plan a finish: calendario del primer plan al ultimo finish sin pausas ni tope, mediana de las tareas con dato (n). «A la primera» y rondas medias, de las revisadas (una ronda y veredicto aprobada o verde en ronda 1). Hallazgos: suma de las tareas con tabla en todos los informes (una vez por revisor+ID); «sin tabla» aparte, no como cero. Tokens: media en M de las que tienen dato (n). «—» = sin dato.",
+        en: "Finished tasks only, by the version of the last finish in ## Transiciones (no version: never inferred from the date). Plan to finish: calendar time from the first plan to the last finish without pauses or cap, median of the tasks with data (n). «First time» and mean rounds over reviewed tasks (one round and approved verdict or green in round 1). Findings: sum over tasks with a findings table in every report (once per reviewer+ID); «without table» counted separately, not as zero. Tokens: mean in M of those with data (n). «—» = no data.",
     }
 }
