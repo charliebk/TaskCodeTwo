@@ -33,6 +33,10 @@ crate::i18n::textos! {
         es: "uso: actualizar-rama [--json]",
         en: "usage: actualizar-rama [--json]",
     }
+    RAMA_EDITADA {
+        es: "la rama {rama} lleva el ID de {id}, pero su tarea.md dice rama: {declarada}: vuelve a {declarada} o corrige la clave rama: de {id}; no se adivina la base",
+        en: "branch {rama} carries the ID of {id}, but its tarea.md says rama: {declarada}: go back to {declarada} or fix the rama: key of {id}; the base is not guessed",
+    }
     TITULO_INVALIDO {
         es: "el titulo no puede estar vacio ni llevar saltos de linea, tabuladores ni otros caracteres de control",
         en: "the title cannot be empty or contain line breaks, tabs or other control characters",

@@ -65,6 +65,32 @@ fn motivo(
     externa_pendiente.then_some("dependencia-externa-sin-terminar")
 }
 
+/// Los dependientes transitivos de `semilla` entre `pedidas`, en el orden
+/// de `pedidas` y sin la semilla: lo que no entra en el lote
+/// (`planificar`) o se aparta durante el lote (`tc2 lote`) los arrastra.
+/// O(N²) con N <= [`super::MAX_TAREAS`].
+pub(crate) fn arrastrar(pedidas: &[&Tarea], semilla: &BTreeSet<String>) -> Vec<String> {
+    let mut fuera = semilla.clone();
+    loop {
+        let nuevas: Vec<String> = pedidas
+            .iter()
+            .filter(|t| !fuera.contains(&t.id))
+            .filter(|t| t.dependencias.iter().any(|d| fuera.contains(d)))
+            .map(|t| t.id.clone())
+            .collect();
+        if nuevas.is_empty() {
+            break;
+        }
+        fuera.extend(nuevas);
+    }
+    // En el orden de `pedidas`, no en el de las vueltas.
+    pedidas
+        .iter()
+        .filter(|t| fuera.contains(&t.id) && !semilla.contains(&t.id))
+        .map(|t| t.id.clone())
+        .collect()
+}
+
 /// El plan del lote de la rama `rama_lote` con las tareas `pedidas` (en el
 /// orden pedido), el estado de sus dependencias de fuera y la
 /// configuracion. El orden sale de [`grafo::orden_de_trabajo`] (empate por
@@ -81,19 +107,9 @@ pub fn planificar(
         .filter_map(|t| Some((t.id.clone(), motivo(t, rama_lote, &ids, externas, config)?)))
         .collect();
     // Lo que no entra arrastra a sus dependientes del lote.
-    loop {
-        let nuevas: Vec<String> = pedidas
-            .iter()
-            .filter(|t| !fuera.contains_key(&t.id))
-            .filter(|t| t.dependencias.iter().any(|d| fuera.contains_key(d)))
-            .map(|t| t.id.clone())
-            .collect();
-        if nuevas.is_empty() {
-            break;
-        }
-        for id in nuevas {
-            fuera.insert(id, "depende-de-fuera");
-        }
+    let semilla: BTreeSet<String> = fuera.keys().cloned().collect();
+    for id in arrastrar(pedidas, &semilla) {
+        fuera.insert(id, "depende-de-fuera");
     }
     let nodos: Vec<Nodo> = pedidas
         .iter()

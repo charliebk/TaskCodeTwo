@@ -8,6 +8,7 @@
 - Adenda (2026-11-16, TASK-116): la rama de estado, el cerrojo, las refs propias y la carpeta de worktrees que nombra este ADR se leen con los nombres de la [adenda de TASK-116 en F1-12](F1-12-actualizacion-entre-versiones.md#adenda-de-task-116-2026-11-16-todos-los-nombres-de-la-huella)
 - Adenda (2026-11-17, TASK-029): clave opcional `lote` para el import en bloque; ver [la adenda al final](#adenda-f3-2-task-029--clave-opcional-lote)
 - Adenda (2026-11-17, TASK-081): filas `liberar` y `reasignar`; `reasignar` resuelve los `asignado_a` heredados; ver [la adenda al final](#adenda-f3-10-task-081--filas-liberar-y-reasignar)
+- Adenda (2026-12-02, TASK-170b): `## Autorrevision` pasa a exigida en `review` para las tareas aprobadas desde la 2.0.0, con la línea 4D y su sha de la rama; ver [la adenda al final](#adenda-f7-5-task-170b--autorrevisión-4d-exigida-en-review)
 
 ## Contexto
 
@@ -573,3 +574,36 @@ Evidencia: `crates/tc2/tests/liberar.rs`
 `c3_reasignar_y_el_nuevo_sigue_en_la_rama`, `c12_heredado_queda_como_objeto`)
 y los unitarios de `ciclo/liberar.rs` y `tarea/cuerpo.rs`
 (`ultima_fecha_de_las_transiciones`).
+
+## Adenda (F7-5, TASK-170b) — autorrevisión 4D exigida en `review`
+
+Sin claves ni estados nuevos. `## Autorrevision` deja de ser opcional
+(tabla de secciones de arriba; RF-22) para una parte de las tareas:
+
+- **Cuándo se exige**: en `review` (`en-curso` o ya `en-revision`), si la
+  última fila `approve` de `## Transiciones` lleva una versión igual o
+  posterior a `AUTORREVISION_4D_DESDE` (`2.0.0`), comparada con la única
+  comparación de versiones de `tc2`. Sin fila `approve`, con una versión
+  anterior (las `0.16.x`/`0.20.x` de taskctl, las `2.0.0-rc.N`) o con una
+  que no es semver, no se exige: la columna `version` mezcla la de taskctl
+  y la de `tc2`, y un umbral `0.x` bloquearía las tareas de taskctl.
+- **Formato**: la última línea que empieza por `- 4D` de la sección manda;
+  tiene que ser `- 4D — <sha>: ... N tests mutados`,
+  `- 4D ronda K — <sha>: ... N tests mutados` o
+  `- 4D menores — <sha>: ... N tests mutados` (ciclo corto), con `<sha>` en
+  hexadecimal minúscula de 7 a 64 cifras y `N` un entero sin signo suelto
+  (detrás de un espacio: `-3`, `1.5` o `x5` no valen); el singular
+  `1 test mutado` vale igual que el plural; `N = 0` vale (una tarea sin
+  tests nuevos). Sin la línea, o si la última está mal formada,
+  `review` rechaza con `motivo=sin-autorrevision-4d` antes de empujar.
+- **El sha es de la rama**: tiene que existir, ser ancestro de la rama
+  local de la tarea (no igual a su último commit: anotar la línea crea
+  commits detrás) y no estar ya en `origin/<base>`; si no,
+  `motivo=autorrevision-4d-fuera-de-rama` con `commit=` y `rama=`, también
+  antes del push. Un sha de una ronda anterior de la misma rama sigue
+  valiendo.
+
+Evidencia: los unitarios `autorrevision_4d_toma_la_ultima_linea`
+(`tarea/cuerpo.rs`), `review_exige_la_autorrevision_4d` y
+`aprobada_antes_del_umbral_no_se_bloquea` (`revision/operacion.rs`) y
+`contiene_el_sha_de_la_rama_y_no_el_de_la_base` (`revision/mod.rs`).

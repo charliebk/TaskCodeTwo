@@ -10,6 +10,7 @@
 //!
 //! Hoja pura: no depende de git, de la red ni de la rama de estado.
 
+mod coste;
 mod cuerpo;
 mod modelo;
 pub mod texto;
@@ -17,12 +18,15 @@ pub(crate) mod yaml;
 
 use std::fmt;
 
-pub use cuerpo::{Cuerpo, FilaTransicion, PAUSA, REANUDAR, Seccion, Transicion};
+pub use coste::{Aplicado, Coste, FASE_PAUSA, FilaCoste, Uso, anotar_operaciones_git};
+pub use cuerpo::{
+    Autorrevision4d, Cuerpo, FilaTransicion, PAUSA, REANUDAR, Retomada, Seccion, Transicion,
+};
 pub use modelo::{
     ABIERTOS, Asignado, CERRADOS, COMPLEJIDADES, DESCARTADA, EN_CURSO, EN_DISENO, EN_REVISION,
-    ESTADOS, Heredado, LOGIN_MAX, PLANIFICADA, PREFIJO_LOTE, REGLAS, Rol, Roles, TERMINADA, TIPOS,
-    Tarea, TareaV1, base_de, id_de_carpeta, id_valido, login_valido, rama_de_lote_valida,
-    titulo_valido,
+    ESTADOS, Heredado, LOGIN_MAX, PLANIFICADA, PREFIJO_HOTFIX, PREFIJO_LOTE, REGLAS, Rol, Roles,
+    TERMINADA, TIPOS, Tarea, TareaV1, base_de, id_de_carpeta, id_valido, login_valido,
+    rama_de_lote_valida, titulo_valido,
 };
 
 /// Un `tarea.md` leido.

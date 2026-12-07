@@ -749,6 +749,7 @@ mod tests {
                 revisoras_extra: Vec::new(),
                 lote: None,
                 perfil: None,
+                presupuesto_tokens: None,
             },
         );
         for (por_complejidad, tipo, config, esperado) in [

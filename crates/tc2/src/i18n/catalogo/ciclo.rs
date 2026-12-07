@@ -1,5 +1,6 @@
 //! Mensajes de `tc2 descartar`, `tc2 pausa` y `tc2 reanudar` (F3-7) y de
-//! `tc2 liberar` y `tc2 reasignar` (F3-10).
+//! `tc2 liberar` y `tc2 reasignar` (F3-10), y los rechazos de la operacion
+//! de `tc2 finish` (F7-1 y F7-2, con la Regla 4D de TASK-055c).
 
 crate::i18n::textos! {
     USO_LIBERAR {
@@ -31,8 +32,28 @@ crate::i18n::textos! {
         en: "usage: descartar [--json] TASK-NNN \"<reason>\"",
     }
     USO_PAUSA {
-        es: "uso: pausa [--json] TASK-NNN",
-        en: "usage: pausa [--json] TASK-NNN",
+        es: "uso: pausa [--json] TASK-NNN [--nota \"<texto>\"] [--sesion <id>]",
+        en: "usage: pausa [--json] TASK-NNN [--nota \"<text>\"] [--sesion <id>]",
+    }
+    NOTA_INVALIDA {
+        es: "la nota de retomada no puede estar vacia ni llevar saltos de linea, caracteres de control o |, y tiene como mucho {max} caracteres",
+        en: "the resume note cannot be empty or contain line breaks, control characters or |, and has at most {max} characters",
+    }
+    TRABAJO_SIN_PUBLICAR {
+        es: "el trabajo de la pausa queda en el commit {commit} solo en este clon, sin publicar: {causa}",
+        en: "the work saved by the pause stays in commit {commit} only in this clone, not published: {causa}",
+    }
+    RETOMADA_ILEGIBLE {
+        es: "la seccion ## Retomada no tiene un SHA de commit completo ({commit}): reanudar no puede comprobar que el trabajo de la pausa esta publicado; vuelve a pausar desde el clon que lo tiene",
+        en: "the ## Retomada section does not hold a full commit SHA ({commit}): resuming cannot check that the work saved by the pause is published; pause again from the clone that has it",
+    }
+    COMMIT_NO_PUBLICADO {
+        es: "el trabajo de la pausa (commit {commit}) no esta en origin/{rama} ni en este clon: publicalo con tc2 pausa o tc2 reanudar desde el clon que lo tiene antes de reanudar aqui",
+        en: "the work saved by the pause (commit {commit}) is neither on origin/{rama} nor in this clone: publish it with tc2 pausa or tc2 reanudar from the clone that has it before resuming here",
+    }
+    RAMA_LOCAL_ATRASADA {
+        es: "la rama local {rama} no tiene el trabajo de la pausa (commit {commit}), que si esta en origin: traelo con tc2 actualizar-rama en su worktree y vuelve a reanudar",
+        en: "the local branch {rama} does not have the work saved by the pause (commit {commit}), which is on origin: bring it with tc2 actualizar-rama in its worktree and resume again",
     }
     USO_REANUDAR {
         es: "uso: reanudar [--json] TASK-NNN",
@@ -43,7 +64,19 @@ crate::i18n::textos! {
         en: "the reason for discarding cannot be empty or contain line breaks or control characters, and has at most {max} characters",
     }
     DE_OTRA_PERSONA {
-        es: "la tarea {id} la lleva {login}: solo quien la lleva (o cualquiera, si no la lleva nadie) puede descartarla, pausarla o reanudarla",
-        en: "task {id} is taken by {login}: only whoever has it (or anyone, if nobody has it) can discard, pause or resume it",
+        es: "la tarea {id} la lleva {login}: solo quien la lleva (o cualquiera, si no la lleva nadie) puede descartarla, pausarla, reanudarla o terminarla",
+        en: "task {id} is taken by {login}: only whoever has it (or anyone, if nobody has it) can discard, pause, resume or finish it",
+    }
+    RESULTADO_SIN_RELLENAR {
+        es: "la tarea {id} no tiene la seccion ## Resultado rellena: escribe en su tarea.md que se hizo, las divergencias con el plan y los hallazgos no corregidos y por que (sin el texto de la plantilla) y vuelve a lanzar tc2 finish",
+        en: "task {id} has no filled-in ## Resultado section: write in its tarea.md what was done, the deviations from the plan and the findings not fixed and why (without the template text) and run tc2 finish again",
+    }
+    REGLA_4D_SIN_INFORME {
+        es: "la tarea {id} no tiene guardado ningun informe de su revision IA en la rama de estado: vuelve a lanzar tc2 review {id} (lee el check revision-ia terminado y lo guarda) y despues tc2 finish",
+        en: "task {id} has no AI review report saved on the state branch: run tc2 review {id} again (it reads the finished revision-ia check and saves it) and then tc2 finish",
+    }
+    REGLA_4D_SIN_SECCION {
+        es: "el informe de la ultima ronda de la revision IA de la tarea {id} no trae la seccion ## Regla 4D con una linea por cada D: vuelve a lanzar tc2 review {id} para republicarlo y despues tc2 finish",
+        en: "the report of the last AI review round of task {id} has no ## Regla 4D section with one line per D: run tc2 review {id} again to republish it and then tc2 finish",
     }
 }

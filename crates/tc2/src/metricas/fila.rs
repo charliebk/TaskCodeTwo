@@ -24,8 +24,16 @@
 use crate::estimacion::real::{Paso, sin_pausas, ventanas_pausa};
 use crate::tarea::{Cuerpo, Documento, FilaTransicion};
 
-/// Las fases de los tokens, en el orden de [`Fila::tokens`].
-pub const FASES_TOKENS: [&str; 3] = ["diseno", "implementacion", "revision"];
+/// Las fases de los tokens, en el orden de [`Fila::tokens`] (F8-2: cinco
+/// fases; `operaciones_git` guarda bytes de salida de CLI, no usage de
+/// asistente).
+pub const FASES_TOKENS: [&str; 5] = [
+    "diseno",
+    "implementacion",
+    "revision",
+    "verificacion",
+    "operaciones_git",
+];
 
 /// Lo que se mide de una tarea.
 #[derive(Debug, Clone, PartialEq)]
@@ -50,8 +58,19 @@ pub struct Fila {
     pub revision_min: Option<f64>,
     /// Mayor N de los informes de revision.
     pub rondas: Option<u32>,
-    /// Tokens de diseno, implementacion y revision ([`FASES_TOKENS`]).
-    pub tokens: [Option<u64>; 3],
+    /// Tokens (o bytes en `operaciones_git`) por fase ([`FASES_TOKENS`]).
+    pub tokens: [Option<u64>; 5],
+}
+
+impl Fila {
+    /// Los tokens de las fases sumados (las sin registrar no cuentan);
+    /// `None` si no hay ninguna registrada.
+    pub fn tokens_total(&self) -> Option<u64> {
+        self.tokens
+            .into_iter()
+            .flatten()
+            .reduce(u64::saturating_add)
+    }
 }
 
 /// Una fila de transicion legible: instante (a medianoche si es de dia) y
@@ -92,18 +111,20 @@ pub fn ronda_de_informe(nombre: &str) -> Option<u32> {
 /// carpeta `revision/` (`informes`).
 pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
     let (id, estado, tokens, cuerpo) = match doc {
+        // Formato 1 (0.16): solo tres fases; las dos de F8-2 quedan sin dato.
         Documento::Formato1(t, c) => (
             &t.id,
             &t.estado,
-            [t.tokens_diseno, t.tokens_implementacion, t.tokens_revision],
+            [
+                t.tokens_diseno,
+                t.tokens_implementacion,
+                t.tokens_revision,
+                None,
+                None,
+            ],
             c,
         ),
-        Documento::Formato2(t, c) => (
-            &t.id,
-            &t.estado,
-            [t.tokens_diseno, t.tokens_implementacion, t.tokens_revision],
-            c,
-        ),
+        Documento::Formato2(t, c) => (&t.id, &t.estado, t.tokens_por_fase(), c),
     };
     let rondas = informes
         .iter()
@@ -211,7 +232,8 @@ pub(crate) mod tests {
         assert_eq!(f.curso_min, Some(50.0));
         assert_eq!(f.revision_min, Some(80.0));
         assert_eq!(f.total_min, Some(140.0));
-        assert_eq!(f.tokens, [None, Some(1000), None]);
+        assert_eq!(f.tokens, [None, Some(1000), None, None, None]);
+        assert_eq!(f.tokens_total(), Some(1000));
         assert_eq!(f.rondas, None);
         let d = doc_016(&[
             ("2026-11-01T09:00:00Z", "plan", "0.16.1"),
@@ -255,6 +277,21 @@ pub(crate) mod tests {
         assert_eq!((f.total_min, f.diseno_min), (None, None));
         assert_eq!(f.version_cierre.as_deref(), Some("0.12.0"));
         assert_eq!(f.dia_cierre.as_deref(), Some("2026-10-02"));
+        Ok(())
+    }
+
+    /// F8-2: las cinco fases del frontmatter 2 y el total.
+    #[test]
+    fn fila_cinco_fases_y_total() -> Result<(), ErrorTarea> {
+        let mut t = "---\nformato: 2\nid: TASK-059\ntitulo: \"x\"\ntipo: feature\nsprint: 8\netiquetas: []\ncomplejidad: null\ncarril: null\nestado: terminada\nmotivo: null\nplan_aprobado: false\nrama: null\nasignado_a: null\nroles:\n  diseno: {modelo: null, skills: [], regla: null}\n  implementacion: {modelo: null, skills: [], regla: null}\n  revision: {agente: null, modelo: null, skills: [], regla: null}\nestimacion: null\ntokens_diseno: 10\ntokens_implementacion: 20\ntokens_revision: 30\ntokens_verificacion: 40\ntokens_operaciones_git: 50\ncreado: 2026-12-05\nactualizado: 2026-12-05\ndependencias: []\n---\n## Objetivo\n\nx.\n".to_owned();
+        // Sin finish no hay version; basta el desglose.
+        let d = crate::tarea::leer(&t)?;
+        let f = fila("p", &d, &[]);
+        assert_eq!(f.tokens, [Some(10), Some(20), Some(30), Some(40), Some(50)]);
+        assert_eq!(f.tokens_total(), Some(150));
+        // Mutacion: seguir en 3 fases dejaria total 60.
+        assert_ne!(f.tokens_total(), Some(60));
+        let _ = &mut t;
         Ok(())
     }
 

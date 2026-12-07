@@ -100,7 +100,9 @@ impl Aprobar {
 /// Si `plan` es el esqueleto de `plan-final.md` que dejo `plan`: se compara
 /// con el de cada juego de roles posible (de 0 a 5 roles, con las etiquetas
 /// de la tarea y sin ellas) y con el de los roles de cada ronda con
-/// unificador, como `planEsPlantilla` de la 0.16.
+/// unificador, como `planEsPlantilla` de la 0.16. Vale el esqueleto de
+/// ahora y el de antes de TASK-170a (sin [`p::REUTILIZACION`]), que ya esta
+/// publicado en tareas abiertas.
 pub(crate) fn es_esqueleto(plan: &str, t: &Tarea, rutas: &[String]) -> bool {
     let plan = plan.replace("\r\n", "\n");
     let mut juegos: Vec<Vec<Rol>> = Vec::new();
@@ -109,9 +111,18 @@ pub(crate) fn es_esqueleto(plan: &str, t: &Tarea, rutas: &[String]) -> bool {
         juegos.push(roles::seleccionar(n, &[]));
     }
     juegos.extend(juegos_de_rondas(rutas, &t.id));
-    juegos
-        .iter()
-        .any(|r| p::plan_final(&t.id, &t.titulo, r) == plan)
+    let reutilizacion = p::seccion_reutilizacion();
+    juegos.iter().any(|r| {
+        let nuevo = p::plan_final(&t.id, &t.titulo, r);
+        nuevo == plan || nuevo.replacen(&reutilizacion, "", 1) == plan
+    })
+}
+
+/// Si `plan` trae [`p::REUTILIZACION`] rellena (TASK-170a, Regla 4D): con
+/// texto que no es el hueco del esqueleto. La regla es la de
+/// [`Cuerpo::seccion_rellena`].
+fn reutilizacion_rellena(plan: &str) -> bool {
+    Cuerpo::leer(plan).seccion_rellena(p::REUTILIZACION, p::HUECO_REUTILIZACION)
 }
 
 /// Los roles de cada ronda, por los nombres de sus peticiones
@@ -202,7 +213,8 @@ struct Aprobacion<'a> {
 /// (nada que escribir), `Ok(Some)` con el `tarea.md` aprobado, o el rechazo.
 /// Las comprobaciones y su orden son las de F4-2: otra persona (la hace
 /// antes quien llama: [`tarea_propia`] en una tarea, [`de_otra_persona`] en
-/// cada una del hito), ya aprobada, estado, pausa, sin plan y esqueleto.
+/// cada una del hito), ya aprobada, estado, pausa, sin plan, esqueleto y
+/// sin reutilizacion (TASK-170a).
 fn aprobable(
     id: &str,
     mut t: Tarea,
@@ -236,6 +248,13 @@ fn aprobable(
         return Err(Fallo::de_tarea(
             "plan-esqueleto",
             Mensaje::nuevo(&txt::PLAN_ESQUELETO),
+            id,
+        ));
+    }
+    if !reutilizacion_rellena(plan) {
+        return Err(Fallo::de_tarea(
+            "plan-sin-reutilizacion-4d",
+            Mensaje::nuevo(&txt::PLAN_SIN_REUTILIZACION),
             id,
         ));
     }
@@ -576,6 +595,14 @@ mod tests {
         t.escribir(&c)
     }
 
+    /// Un plan redactado con `titulo` y `## Reutilizacion (Regla 4D)`
+    /// rellena (TASK-170a).
+    fn plan_ok(titulo: &str) -> String {
+        format!(
+            "{titulo}\n\n## Reutilizacion (Regla 4D)\n\n- `Cuerpo::seccion` (tarea/cuerpo.rs)\n"
+        )
+    }
+
     /// Criterio 1: el agente no puede construir un `Aprobar` (RR-04).
     #[test]
     fn solo_una_persona_aprueba() {
@@ -595,16 +622,16 @@ mod tests {
             .replace("asignado_a: null", "asignado_a: {id: 9, login: \"beto\"}");
         let e = EnMemoria(BTreeMap::from([
             ("TASK-001/tarea.md".to_owned(), md("TASK-001", "en-diseno")),
-            (pf("TASK-001"), "# Mi plan\n".to_owned()),
+            (pf("TASK-001"), plan_ok("# Mi plan")),
             ("TASK-002/tarea.md".to_owned(), md("TASK-002", "en-diseno")),
             (pf("TASK-002"), esqueleto.replace('\n', "\r\n")),
             ("TASK-003/tarea.md".to_owned(), otra),
-            (pf("TASK-003"), "# Plan\n".to_owned()),
+            (pf("TASK-003"), plan_ok("# Plan")),
             (
                 "TASK-004/tarea.md".to_owned(),
                 md("TASK-004", "planificada"),
             ),
-            (pf("TASK-004"), "# Plan\n".to_owned()),
+            (pf("TASK-004"), plan_ok("# Plan")),
             (
                 "TASK-005/tarea.md".to_owned(),
                 md("TASK-005", "en-diseno").replace("plan_aprobado: false", "plan_aprobado: true"),
@@ -615,7 +642,7 @@ mod tests {
                 md("TASK-007", "en-diseno")
                     + "| 2026-11-18T10:00:00Z | pausa | manual | agente | 0.1 |\n",
             ),
-            (pf("TASK-007"), "# Plan\n".to_owned()),
+            (pf("TASK-007"), plan_ok("# Plan")),
         ]));
         let aplicar = |id: &str| {
             let op = Aprobar::nueva(id, &persona(), AHORA)
@@ -653,6 +680,78 @@ mod tests {
         assert_eq!(motivo(&aplicar("TASK-006").0), Some("sin-plan"));
         assert_eq!(motivo(&aplicar("TASK-007").0), Some("pausada"));
         assert_eq!(motivo(&aplicar("TASK-009").0), Some("no-existe"));
+    }
+
+    /// TASK-170a: un plan sin `## Reutilizacion (Regla 4D)`, con ella vacia
+    /// o con solo el hueco del esqueleto da `plan-sin-reutilizacion-4d` y no
+    /// escribe nada; con contenido se aprueba. En el hito, la tarea sin ella
+    /// impide el lote con ese motivo.
+    #[test]
+    fn approve_exige_la_reutilizacion_4d() {
+        let pf = |id: &str| format!("{id}/planificacion/plan-final.md");
+        let hueco = format!(
+            "# Plan\n\n## Reutilizacion (Regla 4D)\n\n{}\n\n## Riesgos\n\nninguno\n",
+            p::HUECO_REUTILIZACION
+        );
+        let planes = [
+            (
+                "TASK-001",
+                "# Plan\n\n## Enfoque propuesto\n\nhecho\n".to_owned(),
+            ),
+            (
+                "TASK-002",
+                "# Plan\n\n## Reutilizacion (Regla 4D)\n\n \n\n## Riesgos\n\nninguno\n".to_owned(),
+            ),
+            ("TASK-003", hueco),
+            ("TASK-004", plan_ok("# Plan").replace('\n', "\r\n")),
+        ];
+        let mut m = BTreeMap::new();
+        for (id, plan) in &planes {
+            m.insert(format!("{id}/tarea.md"), md_sprint(id, "en-diseno", 4));
+            m.insert(pf(id), plan.clone());
+        }
+        let e = EnMemoria(m);
+        let aplicar = |id: &str| {
+            Aprobar::nueva(id, &persona(), AHORA)
+                .unwrap_or_else(|| unreachable!())
+                .aplicar(&e)
+        };
+        for id in ["TASK-001", "TASK-002", "TASK-003"] {
+            let r = aplicar(id);
+            assert!(matches!(r, Err(Fallo::Rechazada { .. })), "{id}: {r:?}");
+            assert_eq!(motivo(&r), Some("plan-sin-reutilizacion-4d"), "{id}");
+        }
+        let r = aplicar("TASK-004");
+        assert_eq!(
+            r.map(|c| c.iter().map(|x| x.ruta.clone()).collect::<Vec<_>>()),
+            Ok(vec!["TASK-004/tarea.md".to_owned()])
+        );
+        let op = hito(4);
+        assert_eq!(motivo(&op.aplicar(&e)), Some("no-listas"));
+        assert_eq!(
+            op.fallos(),
+            ["TASK-001", "TASK-002", "TASK-003"]
+                .map(|id| (id.to_owned(), "plan-sin-reutilizacion-4d".to_owned()))
+        );
+    }
+
+    /// TASK-170a: el esqueleto de antes (sin `## Reutilizacion (Regla 4D)`,
+    /// guardado aqui tal cual) y el de ahora son esqueleto: `approve` dice
+    /// `plan-esqueleto`, no `plan-sin-reutilizacion-4d`.
+    #[test]
+    fn esqueleto_viejo_y_nuevo() {
+        const VIEJO: &str = "# Plan — TASK-001: Uno\n\n(Sin brainstorm: el carril y la complejidad resuelven cero roles; el plan se redacta desde el enunciado.)\n\n## Enfoque propuesto\n\nDuracion estimada: N min\n\n\n## Riesgos aceptados y que los contiene\n\n\n## Plan de pruebas\n\nTests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el motivo):\n\n\n## Lo que necesita decision de una persona\n\n\n## Troceo\n\n";
+        let t = Tarea::nueva("TASK-001", "Uno", "2026-11-01");
+        let nuevo = p::plan_final("TASK-001", "Uno", &[]);
+        assert_ne!(nuevo, VIEJO);
+        assert!(es_esqueleto(VIEJO, &t, &[]));
+        assert!(es_esqueleto(&nuevo, &t, &[]));
+        let e = EnMemoria(BTreeMap::from([
+            ("TASK-001/tarea.md".to_owned(), md("TASK-001", "en-diseno")),
+            (p::ruta_plan_final("TASK-001"), VIEJO.replace('\n', "\r\n")),
+        ]));
+        let op = Aprobar::nueva("TASK-001", &persona(), AHORA).unwrap_or_else(|| unreachable!());
+        assert_eq!(motivo(&op.aplicar(&e)), Some("plan-esqueleto"));
     }
 
     /// El esqueleto de una ronda con unificador (cuatro roles) tambien se
@@ -844,14 +943,14 @@ mod tests {
                 format!("{}/tarea.md", id(n)),
                 md_sprint(&id(n), "en-diseno", 4),
             );
-            m.insert(plan_de(n), format!("# Plan {n}\n"));
+            m.insert(plan_de(n), plan_ok(&format!("# Plan {n}")));
         }
         m.insert(
             "TASK-011/tarea.md".to_owned(),
             md_sprint("TASK-011", "en-diseno", 4)
                 .replace("plan_aprobado: false", "plan_aprobado: true"),
         );
-        m.insert(plan_de(11), "# Plan\n".to_owned());
+        m.insert(plan_de(11), plan_ok("# Plan"));
         m.insert(
             "TASK-012/tarea.md".to_owned(),
             md_sprint("TASK-012", "terminada", 4),
@@ -860,7 +959,7 @@ mod tests {
             "TASK-013/tarea.md".to_owned(),
             md_sprint("TASK-013", "en-diseno", 3),
         );
-        m.insert(plan_de(13), "# Plan\n".to_owned());
+        m.insert(plan_de(13), plan_ok("# Plan"));
         let e = EnMemoria(m);
         let op = hito(4);
         let cambios = op.aplicar(&e).unwrap_or_default();
@@ -904,7 +1003,7 @@ mod tests {
             "TASK-001/tarea.md".to_owned(),
             md_sprint("TASK-001", "en-diseno", 4),
         );
-        m.insert(plan_de(1), "# Plan\n".to_owned());
+        m.insert(plan_de(1), plan_ok("# Plan"));
         m.insert(
             "TASK-002/tarea.md".to_owned(),
             md_sprint("TASK-002", "planificada", 4),
@@ -914,7 +1013,7 @@ mod tests {
             md_sprint("TASK-003", "en-diseno", 4)
                 + "| 2026-11-18T10:00:00Z | pausa | manual | agente | 0.1 |\n",
         );
-        m.insert(plan_de(3), "# Plan\n".to_owned());
+        m.insert(plan_de(3), plan_ok("# Plan"));
         // Sprint 5: solo terminadas o descartadas.
         m.insert(
             "TASK-004/tarea.md".to_owned(),
@@ -936,14 +1035,14 @@ mod tests {
             md_sprint("TASK-007", "en-diseno", 8)
                 .replace("asignado_a: null", "asignado_a: {id: 9, login: \"beto\"}"),
         );
-        m.insert(plan_de(7), "# Plan\n".to_owned());
+        m.insert(plan_de(7), plan_ok("# Plan"));
         // Sprint 6: 21 por aprobar.
         for n in 100..121 {
             m.insert(
                 format!("{}/tarea.md", id(n)),
                 md_sprint(&id(n), "en-diseno", 6),
             );
-            m.insert(plan_de(n), "# Plan\n".to_owned());
+            m.insert(plan_de(n), plan_ok("# Plan"));
         }
         let e = EnMemoria(m);
 
@@ -1004,7 +1103,7 @@ mod tests {
                 "TASK-001/tarea.md".to_owned(),
                 md_sprint("TASK-001", "en-diseno", 4),
             ),
-            (plan_de(1), "# Plan\n".to_owned()),
+            (plan_de(1), plan_ok("# Plan")),
             (
                 "TASK-002/tarea.md".to_owned(),
                 "basura sin cabecera\n".to_owned(),
@@ -1041,7 +1140,7 @@ mod tests {
                 format!("{}/tarea.md", id(n)),
                 md_sprint(&id(n), "en-diseno", 4),
             );
-            m.insert(plan_de(n), "# Plan\n".to_owned());
+            m.insert(plan_de(n), plan_ok("# Plan"));
         }
         // D5a: una ya aprobada del mismo sprint no cuenta para el tope.
         m.insert(
@@ -1075,7 +1174,7 @@ mod tests {
                 "TASK-003/tarea.md".to_owned(),
                 md_sprint("TASK-003", "en-diseno", 4),
             ),
-            (plan_de(3), "# Plan\n".to_owned()),
+            (plan_de(3), plan_ok("# Plan")),
         ]));
         let op = Aprobar::nueva("TASK-001", &persona(), AHORA).unwrap_or_else(|| unreachable!());
         let i = match op.aplicar(&e) {

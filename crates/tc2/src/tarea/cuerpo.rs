@@ -30,6 +30,9 @@ const PLANTILLA: &str = "## Objetivo
 const OBJETIVO_PLANTILLA: &str = "<que se quiere y por que>";
 /// Hueco del criterio en la plantilla.
 const CRITERIO_PLANTILLA: &str = "- [ ] <criterio comprobable>";
+/// Hueco del resultado en la plantilla: con el, `## Resultado` esta sin
+/// rellenar ([`Cuerpo::resultado_relleno`]).
+const RESULTADO_PLANTILLA: &str = "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>";
 
 /// Una linea de texto libre que no abre seccion ni cerca: si empieza (con
 /// hasta 3 espacios) por `#`, `` ` `` o `~`, se le antepone `\`.
@@ -180,6 +183,21 @@ impl Cuerpo {
         self.secciones.iter().find(|s| s.titulo == titulo)
     }
 
+    /// Si `## Resultado` esta relleno (F7-2): la seccion existe, tiene texto
+    /// detras del titulo y no conserva el hueco de la plantilla.
+    pub fn resultado_relleno(&self) -> bool {
+        self.seccion_rellena("Resultado", RESULTADO_PLANTILLA)
+    }
+
+    /// Si la seccion `titulo` esta rellena: existe, tiene texto detras del
+    /// titulo y no conserva `hueco` (el de su plantilla). La misma regla para
+    /// `## Resultado` y para `## Reutilizacion (Regla 4D)` del plan.
+    pub fn seccion_rellena(&self, titulo: &str, hueco: &str) -> bool {
+        self.seccion(titulo)
+            .and_then(|s| s.texto.split_once('\n'))
+            .is_some_and(|(_, t)| !t.trim().is_empty() && !t.contains(hueco))
+    }
+
     /// Anade una fila a la tabla de `## Transiciones` (F1-9: la escribe el
     /// CLI en cada transicion), justo detras de su ultima fila; el resto del
     /// cuerpo queda byte a byte. Sin tabla, la crea con su cabecera al final
@@ -189,7 +207,17 @@ impl Cuerpo {
             "| {} | {} | {} | {} | {} |\n",
             t.fecha, t.fase, t.modo, t.decidido_por, t.version
         );
-        if let Some(s) = self.secciones.iter_mut().find(|s| s.titulo == TRANSICIONES) {
+        self.anadir_fila(TRANSICIONES, CABECERA_TRANSICIONES, &fila);
+    }
+
+    /// Anade `fila` (con su salto de linea) a la tabla de la seccion
+    /// `titulo`, justo detras de su ultima fila; el resto del cuerpo queda
+    /// byte a byte. Sin tabla, la crea con `cabecera` (cabecera y separador)
+    /// al final de la seccion; sin seccion, la crea al final del cuerpo. El
+    /// mismo algoritmo para `## Transiciones` y `## Coste` (como
+    /// `anadirFilaATabla` de la 0.16, TASK-160c).
+    pub(super) fn anadir_fila(&mut self, titulo: &str, cabecera: &str, fila: &str) {
+        if let Some(s) = self.secciones.iter_mut().find(|s| s.titulo == titulo) {
             let lineas: Vec<&str> = s.texto.split_inclusive('\n').collect();
             let texto = match lineas.iter().rposition(|l| l.trim_start().starts_with('|')) {
                 Some(i) => {
@@ -202,7 +230,7 @@ impl Cuerpo {
                 None => {
                     let mut t = s.texto.clone();
                     separar(&mut t);
-                    format!("{t}{CABECERA_TRANSICIONES}{fila}")
+                    format!("{t}{cabecera}{fila}")
                 }
             };
             s.texto = texto;
@@ -213,8 +241,8 @@ impl Cuerpo {
             None => separar(&mut self.preambulo),
         }
         self.secciones.push(Seccion {
-            titulo: TRANSICIONES.to_owned(),
-            texto: format!("## {TRANSICIONES}\n\n{CABECERA_TRANSICIONES}{fila}"),
+            titulo: titulo.to_owned(),
+            texto: format!("## {titulo}\n\n{cabecera}{fila}"),
         });
     }
 }
@@ -249,6 +277,90 @@ impl Cuerpo {
             .map(|f| f.fase)
             .find(|fase| *fase == PAUSA || *fase == REANUDAR)
             == Some(PAUSA)
+    }
+
+    /// Lo que dejo la ultima `tc2 pausa` para retomar la tarea (TASK-172a),
+    /// leido de `## Retomada`; sin esa seccion, `Ok(None)`. Un commit que no
+    /// es un SHA completo ([`crate::git::es_sha`]; p. ej. `develop`, editado a
+    /// mano) no es una retomada valida: `Err` con ese texto, y quien reanuda
+    /// falla cerrado (MEN-1 de la ronda 1).
+    pub fn retomada(&self) -> Result<Option<Retomada>, String> {
+        let Some(s) = self.seccion(RETOMADA) else {
+            return Ok(None);
+        };
+        let mut r = Retomada::default();
+        for l in s.texto.lines() {
+            if let Some(c) = l.strip_prefix(COMMIT_RETOMADA) {
+                let c = c.trim();
+                if !crate::git::es_sha(c) {
+                    return Err(c.to_owned());
+                }
+                r.commit = Some(c.to_owned());
+            } else if let Some(n) = l.strip_prefix(NOTA_RETOMADA) {
+                r.nota = Some(n.to_owned());
+            }
+        }
+        Ok(Some(r))
+    }
+
+    /// La ultima linea 4D de `## Autorrevision` (TASK-170b, adenda a F1-9):
+    /// `- 4D — <sha>: ... N tests mutados` (o `1 test mutado`),
+    /// `- 4D ronda K — <sha>: ...` o `- 4D menores — <sha>: ...`, con el sha
+    /// en hex minusculas (7 a 64) y N entero sin signo. Sin seccion o sin
+    /// ninguna linea `- 4D`, `Ok(None)`; si la ultima esta mal formada,
+    /// `Err` con esa linea (quien la exige falla cerrado).
+    pub fn autorrevision_4d(&self) -> Result<Option<Autorrevision4d>, String> {
+        let Some(s) = self.seccion(AUTORREVISION) else {
+            return Ok(None);
+        };
+        let Some(linea) = s.texto.lines().rev().find(|l| es_linea_4d(l)) else {
+            return Ok(None);
+        };
+        leer_linea_4d(linea.trim())
+            .map(Some)
+            .ok_or_else(|| linea.trim().to_owned())
+    }
+
+    /// Escribe `## Retomada` con `r` (la reescribe si ya estaba; si no, va
+    /// justo antes de `## Transiciones`, o al final sin ella); con `r` vacia,
+    /// la quita. El resto del cuerpo queda byte a byte, salvo la linea en
+    /// blanco que separa la seccion de la anterior.
+    pub fn poner_retomada(&mut self, r: &Retomada) {
+        let ya = self.secciones.iter().position(|s| s.titulo == RETOMADA);
+        if r.vacia() {
+            if let Some(i) = ya {
+                self.secciones.remove(i);
+            }
+            return;
+        }
+        let mut texto = format!("## {RETOMADA}\n\n");
+        if let Some(c) = &r.commit {
+            texto.push_str(&format!("{COMMIT_RETOMADA}{c}\n"));
+        }
+        if let Some(n) = &r.nota {
+            texto.push_str(&format!("{NOTA_RETOMADA}{n}\n"));
+        }
+        texto.push('\n');
+        if let Some(i) = ya {
+            self.secciones[i].texto = texto;
+            return;
+        }
+        let i = self
+            .secciones
+            .iter()
+            .position(|s| s.titulo == TRANSICIONES)
+            .unwrap_or(self.secciones.len());
+        match i.checked_sub(1).and_then(|j| self.secciones.get_mut(j)) {
+            Some(s) => separar(&mut s.texto),
+            None => separar(&mut self.preambulo),
+        }
+        self.secciones.insert(
+            i,
+            Seccion {
+                titulo: RETOMADA.to_owned(),
+                texto,
+            },
+        );
     }
 
     /// Instante, en segundos desde 1970 (UTC), de la ultima fila de
@@ -291,6 +403,99 @@ pub const REANUDAR: &str = "reanudar";
 
 /// Titulo de la seccion de transiciones.
 const TRANSICIONES: &str = "Transiciones";
+
+/// Titulo de la seccion que deja `tc2 pausa` (TASK-172a).
+const RETOMADA: &str = "Retomada";
+/// Linea del commit de trabajo en `## Retomada`.
+const COMMIT_RETOMADA: &str = "- commit: ";
+/// Linea de la nota en `## Retomada`.
+const NOTA_RETOMADA: &str = "- nota: ";
+
+/// Lo que deja `tc2 pausa` para retomar la tarea (TASK-172a): el commit de
+/// trabajo de la rama (el que `reanudar` exige en `origin`) y la nota.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Retomada {
+    /// SHA completo del commit de trabajo; `None` sin worktree en el clon.
+    pub commit: Option<String>,
+    /// Nota de retomada, ya validada; `None` sin `--nota`.
+    pub nota: Option<String>,
+}
+
+impl Retomada {
+    /// Si no lleva nada.
+    pub fn vacia(&self) -> bool {
+        self.commit.is_none() && self.nota.is_none()
+    }
+}
+
+/// Titulo de la seccion de la autorrevision (TASK-170b).
+const AUTORREVISION: &str = "Autorrevision";
+/// Comienzo de la linea 4D en `## Autorrevision`.
+const LINEA_4D: &str = "- 4D";
+/// Separador entre la cabecera de la linea 4D y su sha.
+const GUION_4D: &str = " — ";
+/// Lo que sigue al numero de tests mutados en la linea 4D, en plural y en
+/// singular (`1 test mutado`).
+const TESTS_MUTADOS: [&str; 2] = [" tests mutados", " test mutado"];
+/// Cabecera de la linea 4D del ciclo corto de menores (`- 4D menores — `).
+const MENORES_4D: &str = " menores";
+
+/// La autorrevision 4D anotada en `## Autorrevision` (TASK-170b): el sha de
+/// la rama que se reviso, cuantos tests se mutaron y la ronda, si la hay.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Autorrevision4d {
+    /// Sha (corto o completo) en hex minusculas.
+    pub sha: String,
+    /// N de `N tests mutados` (0 vale: tarea sin tests nuevos).
+    pub mutados: u32,
+    /// K de `- 4D ronda K`; `None` en la primera y en la de menores.
+    pub ronda: Option<u32>,
+}
+
+/// Si `linea` es una linea 4D (`- 4D` y fin o espacio detras), bien o mal
+/// formada.
+fn es_linea_4d(linea: &str) -> bool {
+    linea
+        .trim()
+        .strip_prefix(LINEA_4D)
+        .is_some_and(|r| r.is_empty() || r.starts_with(' '))
+}
+
+/// Lee una linea 4D ya recortada; `None` si no tiene la forma de la adenda.
+fn leer_linea_4d(linea: &str) -> Option<Autorrevision4d> {
+    let (cabecera, resto) = linea.strip_prefix(LINEA_4D)?.split_once(GUION_4D)?;
+    let ronda = match cabecera.strip_prefix(" ronda ") {
+        Some(k) => Some(numero(k)?),
+        None if cabecera.is_empty() || cabecera == MENORES_4D => None,
+        None => return None,
+    };
+    let (sha, detalle) = resto.split_once(':')?;
+    if !(7..=64).contains(&sha.len()) || !distribucion::hex_minuscula(sha) {
+        return None;
+    }
+    let fin = TESTS_MUTADOS.iter().filter_map(|t| detalle.find(t)).min()?;
+    let antes = &detalle[..fin];
+    let cifras = antes.len() - antes.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    let (previo, n) = antes.split_at(antes.len() - cifras);
+    // N entero sin signo y suelto: detras de un espacio (o al inicio), no
+    // de `-`, `.` ni de una letra
+    if !(previo.is_empty() || previo.ends_with(' ')) {
+        return None;
+    }
+    Some(Autorrevision4d {
+        sha: sha.to_owned(),
+        mutados: numero(n)?,
+        ronda,
+    })
+}
+
+/// Un numero decimal sin signo ni espacios.
+fn numero(t: &str) -> Option<u32> {
+    if t.is_empty() || !t.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    t.parse().ok()
+}
 
 /// Cabecera de la tabla de transiciones (plantilla de F1-9, punto 6).
 const CABECERA_TRANSICIONES: &str =
@@ -345,6 +550,21 @@ mod tests {
         let p = Cuerpo::plantilla();
         assert_eq!(p.escribir(), PLANTILLA);
         assert_eq!(p.secciones.len(), 5);
+    }
+
+    /// TASK-055a: la plantilla (con el hueco) no esta rellena; con texto si;
+    /// el hueco en otra seccion no cuenta; sin seccion o en blanco, no.
+    #[test]
+    fn resultado_relleno_si_hay_texto_que_no_es_el_hueco() {
+        assert!(!Cuerpo::plantilla().resultado_relleno());
+        let con = |r: &str| Cuerpo::leer(&format!("## Objetivo\n\nx\n\n## Resultado{r}"));
+        assert!(con("\n\nHecho.\n").resultado_relleno());
+        assert!(!con("").resultado_relleno());
+        assert!(!con("\n \n\t\n").resultado_relleno());
+        assert!(!con(&format!("\n\nHecho y {RESULTADO_PLANTILLA}\n")).resultado_relleno());
+        let fuera = format!("## Objetivo\n\n{RESULTADO_PLANTILLA}\n\n## Resultado\n\nHecho.\n");
+        assert!(Cuerpo::leer(&fuera).resultado_relleno());
+        assert!(!Cuerpo::leer("## Objetivo\n\nHecho.\n").resultado_relleno());
     }
 
     #[test]
@@ -476,6 +696,72 @@ mod tests {
         assert!(!Cuerpo::leer("").en_pausa());
     }
 
+    /// TASK-172a: `## Retomada` va justo antes de `## Transiciones` (cuya
+    /// ultima linea sigue siendo la ultima fila), se reescribe en su sitio,
+    /// se lee igual y con una retomada vacia se quita.
+    #[test]
+    fn retomada_antes_de_transiciones_ida_y_vuelta() {
+        let mut c = Cuerpo::plantilla();
+        c.anadir_transicion(&T);
+        assert_eq!(c.retomada(), Ok(None));
+        let r = Retomada {
+            commit: Some("a".repeat(40)),
+            nota: Some("seguir por el test | de C3".to_owned()),
+        };
+        c.poner_retomada(&r);
+        let t = c.escribir();
+        assert!(
+            t.contains(&format!(
+                "\n\n## Retomada\n\n- commit: {}\n- nota: seguir por el test | de C3\n\n## Transiciones\n",
+                "a".repeat(40)
+            )),
+            "{t}"
+        );
+        assert!(t.ends_with(FILA), "{t}");
+        assert_eq!(Cuerpo::leer(&t).retomada(), Ok(Some(r)));
+        let solo_nota = Retomada {
+            commit: None,
+            nota: Some("otra".to_owned()),
+        };
+        c.poner_retomada(&solo_nota);
+        assert_eq!(c.retomada(), Ok(Some(solo_nota)));
+        assert_eq!(
+            c.secciones.iter().filter(|s| s.titulo == RETOMADA).count(),
+            1
+        );
+        c.poner_retomada(&Retomada::default());
+        assert_eq!(c.retomada(), Ok(None));
+        assert_eq!(c.escribir(), format!("{PLANTILLA}{FILA}"));
+        // Sin `## Transiciones`, al final.
+        let mut c = Cuerpo::leer("## Objetivo\nx");
+        c.poner_retomada(&Retomada {
+            commit: None,
+            nota: Some("n".to_owned()),
+        });
+        assert_eq!(
+            c.escribir(),
+            "## Objetivo\nx\n\n## Retomada\n\n- nota: n\n\n"
+        );
+    }
+
+    /// MEN-1 de la ronda 1: un commit de `## Retomada` que no es un SHA
+    /// completo (editado a mano: una rama, uno corto, uno en mayusculas) no
+    /// es una retomada valida.
+    #[test]
+    fn retomada_con_commit_que_no_es_sha_no_vale() {
+        for malo in ["develop", "abc1234", &"A".repeat(40), ""] {
+            let c = Cuerpo::leer(&format!(
+                "## Retomada\n\n- commit: {malo}\n- nota: n\n\n## Transiciones\n"
+            ));
+            assert_eq!(c.retomada(), Err(malo.to_owned()), "{malo}");
+        }
+        let c = Cuerpo::leer(&format!("## Retomada\n\n- commit: {}\n", "b".repeat(40)));
+        assert_eq!(
+            c.retomada().map(|r| r.and_then(|r| r.commit)),
+            Ok(Some("b".repeat(40)))
+        );
+    }
+
     /// TASK-081 (D2a): la ultima fila fechada de `## Transiciones`, tambien
     /// una `pausa`; sin filas, ni cabecera ni separador cuentan; una fila de
     /// otra seccion, tampoco.
@@ -557,5 +843,72 @@ mod tests {
             titulos("## A\n~~~ md\n~~~ no\n## B\n~~~\n## C\n"),
             ["A", "C"]
         );
+    }
+
+    /// TASK-170b: la ultima linea 4D de `## Autorrevision` manda (ronda 2
+    /// sobre ronda 1), N=0 vale; un sha que no es hex (`develop`) o sin
+    /// `N tests mutados` da `Err` con la linea; sin linea, `None`.
+    #[test]
+    fn autorrevision_4d_toma_la_ultima_linea() {
+        let leer = |t: &str| Cuerpo::leer(&format!("## Autorrevision\n\n{t}\n## Transiciones\n"));
+        let c = leer(
+            "- 4D — f67b0cc3: helper buscado; 6 tests mutados\n- 4D ronda 2 — e4dd026f: 0 tests mutados",
+        );
+        assert_eq!(
+            c.autorrevision_4d(),
+            Ok(Some(Autorrevision4d {
+                sha: "e4dd026f".to_owned(),
+                mutados: 0,
+                ronda: Some(2),
+            }))
+        );
+        let primera = leer("- 4D — f67b0cc3: criterios citados; 13 tests mutados, los 13 en rojo");
+        assert_eq!(
+            primera
+                .autorrevision_4d()
+                .map(|a| a.map(|a| (a.mutados, a.ronda))),
+            Ok(Some((13, None)))
+        );
+        let rama = "- 4D — develop: 3 tests mutados";
+        assert_eq!(leer(rama).autorrevision_4d(), Err(rama.to_owned()));
+        let sin_n = "- 4D — e4dd026f: helper buscado";
+        assert_eq!(leer(sin_n).autorrevision_4d(), Err(sin_n.to_owned()));
+        assert_eq!(leer("- otra cosa").autorrevision_4d(), Ok(None));
+        assert_eq!(Cuerpo::plantilla().autorrevision_4d(), Ok(None));
+    }
+
+    /// TASK-170b, ronda 1: formas reales de las lineas 4D del repo (singular,
+    /// ciclo corto de menores, texto entre el sha y N) y N con signo,
+    /// decimal o pegado a una letra rechazados.
+    #[test]
+    fn autorrevision_4d_lee_las_formas_reales() {
+        let leer = |t: &str| {
+            Cuerpo::leer(&format!("## Autorrevision\n\n{t}\n## Transiciones\n"))
+                .autorrevision_4d()
+                .map(|a| a.map(|a| (a.sha, a.mutados, a.ronda)))
+        };
+        let real = |sha: &str, n: u32, ronda: Option<u32>| Ok(Some((sha.to_owned(), n, ronda)));
+        assert_eq!(
+            leer(
+                "- 4D ronda 2 — 32bf36c7: usos buscados (DIRECTORIOS_SECRETO solo en es_secreto), 1 test mutado (raiz nunca, rojo)"
+            ),
+            real("32bf36c7", 1, Some(2))
+        );
+        assert_eq!(
+            leer("- 4D menores — 0281794: usos buscados, 0 tests mutados (solo doc)"),
+            real("0281794", 0, None)
+        );
+        assert_eq!(
+            leer("- 4D — e3a242bb: usos buscados, 5 tests mutados, los 5 en rojo"),
+            real("e3a242bb", 5, None)
+        );
+        for mala in [
+            "- 4D — e3a242bb: usos buscados, -3 tests mutados",
+            "- 4D — e3a242bb: usos buscados, 1.5 tests mutados",
+            "- 4D — e3a242bb: usos buscados, x5 tests mutados",
+            "- 4D otra — e3a242bb: 2 tests mutados",
+        ] {
+            assert_eq!(leer(mala), Err(mala.to_owned()));
+        }
     }
 }

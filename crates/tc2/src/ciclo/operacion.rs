@@ -1,5 +1,5 @@
-//! Descartar, pausar y reanudar una tarea como operaciones de la rama de
-//! estado (F3-7; ADR F1-2 y F1-9). Como [`crate::toma::Tomar`], pasan por el
+//! Descartar, pausar, reanudar y terminar una tarea como operaciones de la
+//! rama de estado (F3-7 y F7-1; ADR F1-2 y F1-9). Como [`crate::toma::Tomar`], pasan por el
 //! punto unico de escritura y deciden solo con el estado que reciben; leen
 //! unicamente el `tarea.md` de su tarea y lo reescriben: frontmatter, una
 //! fila nueva en `## Transiciones` y el resto byte a byte.
@@ -16,19 +16,62 @@
 //!   `reanudar` sin tocar estado, asignado ni rama
 //!   ([`crate::tarea::Cuerpo::en_pausa`]). Repetirla, o reanudar una que no
 //!   esta en pausa, `sin-cambios`. Sin red queda pendiente (D4).
+//!   Desde TASK-172a la pausa lleva su [`Retomada`] (commit de trabajo y
+//!   nota) en `## Retomada` y en la anotacion:
+//!   `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>]` (sin
+//!   retomada, la forma de antes). Repetida con algo nuevo, reescribe solo
+//!   `## Retomada`, sin otra fila.
+//!   Desde TASK-172b puede llevar ademas lo medido de una sesion
+//!   ([`Coste`], cifra ACUMULADA), que aplica en el mismo `tarea.md` (fila
+//!   de `## Coste` y `tokens_<fase>`, [`Coste::aplicar_a`]) restando lo ya
+//!   anotado: repetirla o re-ejecutar la pendiente no duplica. La anotacion
+//!   lo lleva detras de la retomada:
+//!   `...|<instante>|<commit>|<nota>|<sesion>|<fase>|<e>|<cw>|<cr>|<s>`. La
+//!   re-ejecucion nunca vuelve a medir: una pendiente sin cifra (las de
+//!   TASK-172a) se aplica sin coste, y una con la cifra ilegible, tambien.
+//! - [`Terminar`] (F7-1): de `en-revision` a `terminada` con la fila
+//!   `finish`, detras del merge en la plataforma; ya terminada,
+//!   `sin-cambios`. Sin `## Resultado` relleno (F7-2,
+//!   [`Cuerpo::resultado_relleno`]), `rechazada
+//!   motivo=resultado-sin-rellenar`. Sin informe de la revision IA
+//!   guardado, `motivo=regla-4d-sin-informe`; con alguno de la ronda mas
+//!   alta sin la seccion `## Regla 4D` completa, `motivo=regla-4d-sin-seccion`
+//!   (TASK-055c, [`informes_de_ultima_ronda`]). Exige red.
+
+use std::cell::Cell;
 
 use crate::estado::{
     AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
     tarea_propia,
 };
 use crate::fecha::instante;
+use crate::hallazgos::regla_4d_completa;
+use crate::i18n::Mensaje;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
+use crate::metricas::FASES_TOKENS;
 use crate::plan::operacion::modo_de_fila;
-use crate::tarea::{ABIERTOS, Asignado, Cuerpo, DESCARTADA, PAUSA, REANUDAR, Tarea};
+use crate::revision::guardar::informes_de_ultima_ronda;
+use crate::tarea::{
+    ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, EN_REVISION, PAUSA, REANUDAR,
+    Retomada, TERMINADA, Tarea, Uso, anotar_operaciones_git,
+};
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
 pub const DESCARTAR: &str = "descartar";
+
+/// Nombre de la operacion de `finish` y de su fila de transicion (la fase
+/// `finish` que leen la estimacion y las metricas).
+pub const TERMINAR: &str = "finish";
+
+/// Motivo del rechazo de [`Terminar`] sin ningun informe de la revision IA
+/// guardado (TASK-055c); se arregla relanzando `tc2 review`.
+pub const REGLA_4D_SIN_INFORME: &str = "regla-4d-sin-informe";
+
+/// Motivo del rechazo de [`Terminar`] con algun informe de la ronda mas alta
+/// sin la seccion de la Regla 4D completa (TASK-055c); se arregla
+/// relanzando `tc2 review`.
+pub const REGLA_4D_SIN_SECCION: &str = "regla-4d-sin-seccion";
 
 /// Largo maximo del motivo de un descarte, en caracteres: cabe en una
 /// linea del ROADMAP y en la anotacion del commit.
@@ -39,6 +82,12 @@ pub const MOTIVO_MAX: usize = 500;
 /// caracteres como mucho.
 pub fn motivo_valido(motivo: &str) -> bool {
     crate::tarea::titulo_valido(motivo) && motivo.chars().count() <= MOTIVO_MAX
+}
+
+/// Si `nota` vale como nota de retomada de `tc2 pausa` (TASK-172a): la regla
+/// de [`motivo_valido`] y sin `|`, que separa los campos de la anotacion.
+pub fn nota_valida(nota: &str) -> bool {
+    motivo_valido(nota) && !nota.contains('|')
 }
 
 /// Lo comun de las operaciones de una tarea (tambien las de
@@ -101,6 +150,18 @@ impl Lanzada {
         )]
     }
 
+    /// El `tarea.md` con `actualizado` de hoy y sin fila nueva.
+    fn reescribir(&self, mut t: Tarea, cuerpo: &Cuerpo) -> Vec<Cambio> {
+        instante(self.ahora)
+            .get(..10)
+            .unwrap_or_default()
+            .clone_into(&mut t.actualizado);
+        vec![Cambio::nuevo(
+            format!("{}/tarea.md", self.id),
+            t.escribir(cuerpo),
+        )]
+    }
+
     /// `<nombre>|TASK-NNN|<id>|<login>|<resto>` ([`AnotacionConDueno`]).
     pub(super) fn anotacion(&self, nombre: &str, resto: &str) -> String {
         AnotacionConDueno {
@@ -160,11 +221,92 @@ impl Operacion for Descartar {
     }
 }
 
+/// Terminar la tarea `id` tras su merge en `develop` (F7-1, TASK-054):
+/// de `en-revision` a `terminada` con su fila `finish`, la fase que ya leen
+/// la estimacion y las metricas. El resto del `tarea.md`, incluido un
+/// `## Resultado` ya escrito, byte a byte: exigirlo es F7-2.
+#[derive(Debug)]
+pub struct Terminar {
+    pub(super) base: Lanzada,
+}
+
+impl Terminar {
+    /// El cierre de `id` por `quien` en el instante `ahora` (segundos desde
+    /// 1970, UTC).
+    pub fn nueva(id: &str, quien: &Quien, ahora: u64) -> Self {
+        Self {
+            base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
+        }
+    }
+
+    /// Quien lleva la tarea si la rechazo por ser de otra persona (para
+    /// [`crate::estado::con_dueno`] desde `finish`).
+    pub(crate) fn dueno(&self) -> &Dueno {
+        &self.base.dueno
+    }
+}
+
+impl Operacion for Terminar {
+    fn nombre(&self) -> &str {
+        TERMINAR
+    }
+
+    fn anotacion(&self) -> String {
+        self.base.anotacion(TERMINAR, &self.base.ahora.to_string())
+    }
+
+    fn exige_red(&self) -> bool {
+        // Va detras de un merge en la plataforma: sin red no hay nada.
+        true
+    }
+
+    fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
+        let (mut t, cuerpo) = self.base.tarea(estado, TERMINAR)?;
+        match t.estado.as_str() {
+            // Ya terminada (un `finish` repetido tras el merge): nada.
+            TERMINADA => return Ok(Vec::new()),
+            EN_REVISION => {}
+            otro => return Err(por_estado(&self.base.id, otro, TERMINAR, &[EN_REVISION])),
+        }
+        if !cuerpo.resultado_relleno() {
+            return Err(Fallo::de_tarea(
+                "resultado-sin-rellenar",
+                Mensaje::nuevo(&txt::RESULTADO_SIN_RELLENAR),
+                &self.base.id,
+            ));
+        }
+        // TASK-055c: la Regla 4D en el informe de la ronda mas alta.
+        let informes = informes_de_ultima_ronda(estado, &self.base.id)?;
+        let falta = if informes.is_empty() {
+            Some((REGLA_4D_SIN_INFORME, &txt::REGLA_4D_SIN_INFORME))
+        } else if !informes.iter().all(|md| regla_4d_completa(md)) {
+            Some((REGLA_4D_SIN_SECCION, &txt::REGLA_4D_SIN_SECCION))
+        } else {
+            None
+        };
+        if let Some((motivo, texto)) = falta {
+            return Err(Fallo::de_tarea(
+                motivo,
+                Mensaje::nuevo(texto),
+                &self.base.id,
+            ));
+        }
+        TERMINADA.clone_into(&mut t.estado);
+        Ok(self.base.escribir(t, cuerpo, TERMINAR))
+    }
+}
+
 /// Pausar (o reanudar) la tarea `id` (RF-08).
 #[derive(Debug)]
 pub struct Pausar {
     pub(super) base: Lanzada,
     reanudar: bool,
+    retomada: Retomada,
+    coste: Option<Coste>,
+    /// Bytes de stdout de operaciones Git de la fase (F8-2 / D3a).
+    operaciones_git: Option<u64>,
+    /// Lo que hizo el coste en la ultima aplicacion (para la linea).
+    aplicado: Cell<Option<Aplicado>>,
 }
 
 impl Pausar {
@@ -174,11 +316,64 @@ impl Pausar {
         Self {
             base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
             reanudar,
+            retomada: Retomada::default(),
+            coste: None,
+            operaciones_git: None,
+            aplicado: Cell::new(None),
         }
+    }
+
+    /// La pausa con lo que deja para retomarla (TASK-172a): el commit de
+    /// trabajo y la nota, ya validada ([`nota_valida`]).
+    #[must_use]
+    pub fn con_retomada(mut self, r: Retomada) -> Self {
+        self.retomada = r;
+        self
+    }
+
+    /// La pausa con lo medido de una sesion (TASK-172b), cifra acumulada.
+    #[must_use]
+    pub fn con_coste(mut self, c: Coste) -> Self {
+        self.coste = Some(c);
+        self
+    }
+
+    /// Bytes de stdout de `guardar`/`push` (u otras operaciones de fase)
+    /// para `tokens_operaciones_git` (F8-2).
+    #[must_use]
+    pub fn con_operaciones_git(mut self, bytes: u64) -> Self {
+        self.operaciones_git = Some(bytes);
+        self
+    }
+
+    /// Lo que hizo el coste en la ultima aplicacion; `None` sin coste o si
+    /// no se llego a aplicar (rechazada).
+    pub fn aplicado(&self) -> Option<Aplicado> {
+        self.aplicado.get()
     }
 
     fn fase(&self) -> &'static str {
         if self.reanudar { REANUDAR } else { PAUSA }
+    }
+
+    /// Aplica el coste (si lo lleva) a la tarea y su cuerpo con la fecha de
+    /// la pausa; si sumo algo, `true`.
+    fn aplicar_coste(&self, t: &mut Tarea, cuerpo: &mut Cuerpo) -> bool {
+        let Some(c) = &self.coste else {
+            return false;
+        };
+        let r = c.aplicar_a(t, cuerpo, &instante(self.base.ahora));
+        self.aplicado.set(Some(r));
+        matches!(r, Aplicado::Sumado(n) if n > 0)
+    }
+
+    /// Suma los bytes de operaciones Git al frontmatter; `true` si anoto.
+    fn aplicar_operaciones_git(&self, t: &mut Tarea) -> bool {
+        let Some(bytes) = self.operaciones_git.filter(|b| *b > 0) else {
+            return false;
+        };
+        anotar_operaciones_git(t, bytes);
+        true
     }
 }
 
@@ -190,8 +385,27 @@ impl Operacion for Pausar {
     fn anotacion(&self) -> String {
         // Con el instante: si queda pendiente sin red, la fila lleva la hora
         // de la pausa y no la de su publicacion (F1-17 mide las pausas).
-        self.base
-            .anotacion(self.fase(), &self.base.ahora.to_string())
+        let instante = self.base.ahora.to_string();
+        let r = &self.retomada;
+        let ops = self.operaciones_git.filter(|b| *b > 0);
+        let mut resto = if r.vacia() && self.coste.is_none() && ops.is_none() {
+            instante
+        } else {
+            format!(
+                "{instante}|{}|{}",
+                r.commit.as_deref().unwrap_or_default(),
+                r.nota.as_deref().unwrap_or_default()
+            )
+        };
+        if let Some(c) = &self.coste {
+            let [e, cw, cr, s] = c.uso.campos();
+            resto.push_str(&format!("|{}|{}|{e}|{cw}|{cr}|{s}", c.sesion, c.fase));
+        }
+        // Bytes de operaciones Git: viajan con la pendiente (F8-2 / IMP-3).
+        if let Some(n) = ops {
+            resto.push_str(&format!("|{n}"));
+        }
+        self.base.anotacion(self.fase(), &resto)
     }
 
     fn exige_red(&self) -> bool {
@@ -200,21 +414,52 @@ impl Operacion for Pausar {
     }
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
-        let (t, cuerpo) = self.base.tarea(estado, self.fase())?;
+        self.aplicado.set(None);
+        let (mut t, mut cuerpo) = self.base.tarea(estado, self.fase())?;
         if !ABIERTOS.contains(&t.estado.as_str()) {
             return Err(self.base.estado_no_valido(&t.estado, self.fase()));
         }
-        if cuerpo.en_pausa() != self.reanudar {
-            // Ya en pausa (o ya sin ella): nada que escribir.
+        if self.reanudar {
+            if !cuerpo.en_pausa() {
+                // Ya sin pausa: nada que escribir.
+                return Ok(Vec::new());
+            }
+            return Ok(self.base.escribir(t, cuerpo, REANUDAR));
+        }
+        if !cuerpo.en_pausa() {
+            // La retomada de una pausa anterior no vale para esta.
+            cuerpo.poner_retomada(&self.retomada);
+            self.aplicar_coste(&mut t, &mut cuerpo);
+            // Bytes de guardar/push solo al entrar en pausa (F8-2 / D3a).
+            self.aplicar_operaciones_git(&mut t);
+            return Ok(self.base.escribir(t, cuerpo, PAUSA));
+        }
+        // Ya en pausa: sin fila nueva; solo lo nuevo de la retomada (otro
+        // commit de trabajo u otra nota). Una ilegible se reescribe entera.
+        let antes = cuerpo.retomada().ok().flatten().unwrap_or_default();
+        let nueva = Retomada {
+            commit: self
+                .retomada
+                .commit
+                .clone()
+                .or_else(|| antes.commit.clone()),
+            nota: self.retomada.nota.clone().or_else(|| antes.nota.clone()),
+        };
+        // Y la diferencia del coste, si crecio desde lo ya anotado.
+        let sumado = self.aplicar_coste(&mut t, &mut cuerpo);
+        if nueva == antes && !sumado {
             return Ok(Vec::new());
         }
-        Ok(self.base.escribir(t, cuerpo, self.fase()))
+        cuerpo.poner_retomada(&nueva);
+        Ok(self.base.reescribir(t, &cuerpo))
     }
 }
 
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): `descartar|TASK-NNN|<id>|<login>|<motivo>`,
-/// `pausa|TASK-NNN|<id>|<login>|<instante>` o `reanudar|...`. Se re-ejecuta
+/// `pausa|TASK-NNN|<id>|<login>|<instante>[|<commit>|<nota>[|<sesion>|<fase>|<e>|<cw>|<cr>|<s>][|<ops>]]` o
+/// `reanudar|TASK-NNN|<id>|<login>|<instante>` o
+/// `finish|TASK-NNN|<id>|<login>|<instante>`. Se re-ejecuta
 /// sin persona delante: `decidido_por: agente`, como en
 /// [`crate::toma::desde_anotacion`].
 pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
@@ -230,25 +475,110 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
             base: Lanzada::nueva(id, asignado, "agente", crate::fecha::ahora()),
             motivo: resto.to_owned(),
         })),
+        TERMINAR => Some(Box::new(Terminar {
+            base: Lanzada::nueva(id, asignado, "agente", resto.parse().ok()?),
+        })),
         PAUSA | REANUDAR => {
-            let ahora: u64 = resto.parse().ok()?;
+            let campos: Vec<&str> = resto.split('|').collect();
+            let ahora: u64 = campos.first()?.parse().ok()?;
+            let (retomada, coste, operaciones_git) =
+                match (nombre, campos.get(1..).unwrap_or_default()) {
+                    (_, []) => (Retomada::default(), None, None),
+                    (PAUSA, [commit, nota, cola @ ..]) => {
+                        let retomada = Retomada {
+                            commit: campo(commit, crate::git::es_sha)?,
+                            nota: campo(nota, nota_valida)?,
+                        };
+                        let (coste, operaciones_git) = match cola {
+                            [] => (None, None),
+                            // Solo bytes de operaciones Git (sin coste de sesion).
+                            [ops] => (None, Some(ops_de(ops)?)),
+                            // Coste (6) o coste + ops (7).
+                            [sesion, fase, e, cw, cr, s, resto @ ..] => {
+                                let coste = coste_de(&[*sesion, *fase, *e, *cw, *cr, *s]);
+                                let operaciones_git = match resto {
+                                    [] => None,
+                                    [ops] => Some(ops_de(ops)?),
+                                    _ => return None,
+                                };
+                                (coste, operaciones_git)
+                            }
+                            _ => return None,
+                        };
+                        (retomada, coste, operaciones_git)
+                    }
+                    _ => return None,
+                };
             Some(Box::new(Pausar {
                 base: Lanzada::nueva(id, asignado, "agente", ahora),
                 reanudar: nombre == REANUDAR,
+                retomada,
+                coste,
+                operaciones_git,
+                aplicado: Cell::new(None),
             }))
         }
         _ => None,
     }
 }
 
+/// Bytes de `tokens_operaciones_git` en la anotacion; vacio o no digitos, `None`.
+fn ops_de(s: &str) -> Option<u64> {
+    (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| s.parse().ok())
+        .flatten()
+        .filter(|n| *n > 0)
+}
+
+/// El coste de la anotacion de una pausa (`<sesion>|<fase>|<e>|<cw>|<cr>|<s>`);
+/// sin esos campos o con alguno ilegible, `None`: la pausa se re-ejecuta
+/// sin coste (nunca vuelve a medir) en vez de perderse.
+fn coste_de(medido: &[&str]) -> Option<Coste> {
+    let [sesion, fase, e, cw, cr, s] = medido else {
+        return None;
+    };
+    let n = |x: &str| -> Option<u64> {
+        (!x.is_empty() && x.bytes().all(|b| b.is_ascii_digit()))
+            .then(|| x.parse().ok())
+            .flatten()
+    };
+    let uso = Uso::de_campos([n(e)?, n(cw)?, n(cr)?, n(s)?]);
+    let vale = crate::transcripcion::sesion_valida(sesion) && FASES_TOKENS.contains(fase);
+    vale.then(|| Coste {
+        sesion: (*sesion).to_owned(),
+        fase: (*fase).to_owned(),
+        uso,
+    })
+}
+
+/// Un campo opcional de la anotacion de la pausa: vacio, `Some(None)`; que
+/// vale, `Some(Some(_))`; que no vale, `None` (anotacion ilegible).
+fn campo(texto: &str, vale: fn(&str) -> bool) -> Option<Option<String>> {
+    if texto.is_empty() {
+        Some(None)
+    } else {
+        vale(texto).then(|| Some(texto.to_owned()))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::{AHORA, Extra, ana, estado, motivo, texto};
+    use crate::estado::prueba::{AHORA, EnMemoria, Extra, ana, estado, guardado, motivo, texto};
 
     /// Sin plan aprobado ni filas de transicion.
     fn md(id: &str, estado: &str, asignado: Option<Asignado>) -> String {
         crate::estado::prueba::md(id, estado, asignado, Extra::default())
+    }
+
+    /// TASK-001 con ese `tarea.md` y los informes guardados de cada
+    /// `(commit, ronda)` (lo que exige `finish` desde TASK-055c).
+    fn con_informes(tarea: String, informes: &[(char, u32)]) -> EnMemoria {
+        let mut ficheros = vec![("TASK-001/tarea.md".to_owned(), tarea)];
+        for (c, ronda) in informes {
+            ficheros.extend(guardado("TASK-001", *c, *ronda));
+        }
+        EnMemoria(ficheros.into_iter().collect())
     }
 
     /// La fila que anade el agente de Ana.
@@ -317,6 +647,131 @@ mod tests {
         }
     }
 
+    /// TASK-054a T6 (unitario): `en-revision` pasa a `terminada` con la fila
+    /// `finish` y el `## Resultado` escrito, byte a byte; ya terminada, nada;
+    /// `en-curso` u otro estado abierto, `estado-no-valido`; descartada,
+    /// `descartada`; de otra persona,
+    /// rechazada. La anotacion va y vuelve.
+    #[test]
+    fn terminar_solo_desde_en_revision() {
+        let yo = ana().asignado();
+        let antes = md("TASK-001", "en-revision", Some(yo.clone())).replace(
+            "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>",
+            "Hecho | con `finish`.\n\n- sin hallazgos",
+        );
+        assert!(antes.contains("Hecho | con `finish`."), "{antes}");
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA);
+        let r = op.aplicar(&con_informes(antes.clone(), &[('a', 1)]));
+        let esperado = antes
+            .replace("estado: \"en-revision\"", "estado: \"terminada\"")
+            .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
+            + &fila("finish");
+        assert_eq!(texto(&r), esperado);
+        assert!(op.exige_red());
+        assert_eq!(op.nombre(), "finish");
+        let ya = md("TASK-001", "terminada", Some(yo.clone()));
+        assert_eq!(op.aplicar(&estado(&[("TASK-001", ya)])), Ok(Vec::new()));
+        for (e, esperado) in [
+            ("planificada", "estado-no-valido"),
+            ("en-diseno", "estado-no-valido"),
+            ("en-curso", "estado-no-valido"),
+            (DESCARTADA, "descartada"),
+        ] {
+            let s = estado(&[("TASK-001", md("TASK-001", e, Some(yo.clone())))]);
+            assert_eq!(motivo(&op.aplicar(&s)), Some(esperado), "{e}");
+        }
+        let beto = Asignado::persona(9, "beto");
+        let s = estado(&[("TASK-001", md("TASK-001", "en-revision", beto))]);
+        assert_eq!(motivo(&op.aplicar(&s)), Some("de-otra-persona"));
+        assert_eq!(op.anotacion(), format!("finish|TASK-001|7|ana|{AHORA}"));
+        let vuelta = desde_anotacion(&op.anotacion()).map(|o| o.anotacion());
+        assert_eq!(vuelta, Some(op.anotacion()));
+        assert!(desde_anotacion("finish|TASK-001|7|ana|x").is_none());
+    }
+
+    /// TASK-055a (unitario): `en-revision` sin `## Resultado`, con la
+    /// seccion en blanco o con el hueco de la plantilla sale `rechazada
+    /// motivo=resultado-sin-rellenar` sin escribir; relleno, pasa a
+    /// `terminada` con el `## Resultado` byte a byte.
+    #[test]
+    fn terminar_exige_resultado() {
+        let yo = ana().asignado();
+        let con_hueco = md("TASK-001", "en-revision", Some(yo));
+        // `## Resultado` de la plantilla cambiado por `resultado`.
+        let antes = con_hueco.find("## Resultado\n").unwrap_or_default();
+        let desde = con_hueco.find("## Transiciones").unwrap_or_default();
+        assert!(antes > 0 && desde > antes, "{con_hueco}");
+        let con =
+            |resultado: &str| format!("{}{resultado}{}", &con_hueco[..antes], &con_hueco[desde..]);
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA);
+        for (caso, texto_md) in [
+            ("hueco", con_hueco.clone()),
+            ("ausente", con("")),
+            ("en blanco", con("## Resultado\n\n  \n\n")),
+        ] {
+            let r = op.aplicar(&estado(&[("TASK-001", texto_md)]));
+            assert_eq!(motivo(&r), Some("resultado-sin-rellenar"), "{caso}");
+        }
+        let resultado = "## Resultado\n\nHecho: `finish` exige esto.\n\n- sin hallazgos\n\n";
+        let relleno = con(resultado);
+        let r = op.aplicar(&con_informes(relleno.clone(), &[('a', 1)]));
+        let esperado = relleno
+            .replace("estado: \"en-revision\"", "estado: \"terminada\"")
+            .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
+            + &fila("finish");
+        let escrito = texto(&r);
+        assert_eq!(escrito, esperado);
+        let seccion = Cuerpo::leer(&escrito)
+            .seccion("Resultado")
+            .map(|s| s.texto.clone());
+        assert_eq!(seccion.as_deref(), Some(resultado));
+    }
+
+    /// TASK-055c criterios 1 y 2 (unitario): con `## Resultado` relleno y
+    /// sin informes guardados, `regla-4d-sin-informe`. La ronda mas alta
+    /// manda: una ronda vieja sin la seccion no frena; la ultima sin la
+    /// seccion, sin `- Diluvio:` o empatada con otra que no la trae da
+    /// `regla-4d-sin-seccion`. Nada se escribe al rechazar.
+    #[test]
+    fn terminar_exige_regla_4d() {
+        let tarea = md("TASK-001", "en-revision", Some(ana().asignado())).replace(
+            "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>",
+            "Hecho.",
+        );
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA);
+        let r = op.aplicar(&estado(&[("TASK-001", tarea.clone())]));
+        assert_eq!(motivo(&r), Some("regla-4d-sin-informe"));
+        // Quita de los `.md` de esos commits la seccion entera o una linea.
+        let sin = |informes: &[(char, u32)], quitar: &str, commits: &str| {
+            let mut s = con_informes(tarea.clone(), informes);
+            for (ruta, texto) in &mut s.0 {
+                let de_esos = commits
+                    .chars()
+                    .any(|c| ruta.contains(&format!("revision-ia-{c}")));
+                if ruta.ends_with(".md") && de_esos {
+                    *texto = texto.replace(quitar, "");
+                }
+            }
+            op.aplicar(&s)
+        };
+        let vieja_sin = sin(&[('a', 1), ('b', 2)], "## Regla 4D", "a");
+        assert_eq!(motivo(&vieja_sin), None, "{vieja_sin:?}");
+        assert_eq!(vieja_sin.map(|c| c.len()), Ok(1));
+        for (caso, r) in [
+            (
+                "ultima sin seccion",
+                sin(&[('b', 1), ('a', 2)], "## Regla 4D", "a"),
+            ),
+            (
+                "ultima sin diluvio",
+                sin(&[('a', 2)], "- Diluvio: cumple\n", "a"),
+            ),
+            ("empate", sin(&[('b', 2), ('c', 2)], "## Regla 4D", "c")),
+        ] {
+            assert_eq!(motivo(&r), Some("regla-4d-sin-seccion"), "{caso}");
+        }
+    }
+
     /// C9 y C10 (unitarios): la pausa anade su fila sin tocar estado,
     /// asignado ni rama; repetirla no escribe; reanudar anade la suya y
     /// reanudar sin pausa no escribe.
@@ -338,6 +793,271 @@ mod tests {
         assert_eq!(pausa.aplicar(&s), Ok(Vec::new()));
         assert_eq!(texto(&reanudar.aplicar(&s)), pausada + &fila("reanudar"));
         assert_eq!(reanudar.nombre(), "reanudar");
+    }
+
+    /// TASK-172a (C3, unitario): la pausa con retomada escribe `## Retomada`
+    /// y su fila; repetida con otro commit, solo reescribe la retomada
+    /// (conserva la nota, sin fila); repetida igual, nada; reanudar anade
+    /// su fila y deja la retomada; la pausa siguiente sin retomada la quita.
+    #[test]
+    fn pausa_con_retomada() {
+        let yo = ana().asignado();
+        let antes = md("TASK-001", "en-curso", Some(yo));
+        let s = estado(&[("TASK-001", antes)]);
+        let (c1, c2) = ("1".repeat(40), "2".repeat(40));
+        let r = |commit: &str, nota: Option<&str>| Retomada {
+            commit: Some(commit.to_owned()),
+            nota: nota.map(str::to_owned),
+        };
+        let pausa = Pausar::nueva("TASK-001", &ana(), false, AHORA)
+            .con_retomada(r(&c1, Some("seguir por C3")));
+        let pausada = texto(&pausa.aplicar(&s));
+        let c = Cuerpo::leer(&pausada);
+        assert!(c.en_pausa());
+        assert_eq!(c.retomada(), Ok(Some(r(&c1, Some("seguir por C3")))));
+        assert!(pausada.ends_with(&fila("pausa")), "{pausada}");
+        let s = estado(&[("TASK-001", pausada.clone())]);
+        let otra = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_retomada(r(&c2, None));
+        let repetida = texto(&otra.aplicar(&s));
+        assert_eq!(
+            repetida,
+            pausada.replace(&format!("- commit: {c1}"), &format!("- commit: {c2}"))
+        );
+        assert_eq!(pausa.aplicar(&s), Ok(Vec::new()));
+        let s = estado(&[("TASK-001", repetida.clone())]);
+        let vuelta = texto(&Pausar::nueva("TASK-001", &ana(), true, AHORA).aplicar(&s));
+        assert_eq!(vuelta, repetida.clone() + &fila("reanudar"));
+        let s = estado(&[("TASK-001", vuelta)]);
+        let sin = texto(&Pausar::nueva("TASK-001", &ana(), false, AHORA).aplicar(&s));
+        assert_eq!(Cuerpo::leer(&sin).retomada(), Ok(None));
+        assert!(nota_valida("seguir por C3") && !nota_valida("a | b") && !nota_valida("a\nb"));
+    }
+
+    /// TASK-172a (C3, unitario): la anotacion con retomada va y vuelta; la
+    /// de antes (solo el instante) se sigue leyendo; con un commit que no es
+    /// SHA, una nota con control o campos de mas, ilegible.
+    #[test]
+    fn anotacion_de_la_pausa_con_retomada() {
+        let sha = "a".repeat(40);
+        let con = |commit: Option<&str>, nota: Option<&str>| {
+            Pausar::nueva("TASK-001", &ana(), false, AHORA).con_retomada(Retomada {
+                commit: commit.map(str::to_owned),
+                nota: nota.map(str::to_owned),
+            })
+        };
+        for (op, esperada) in [
+            (
+                con(Some(&sha), Some("seguir")),
+                format!("pausa|TASK-001|7|ana|1794910830|{sha}|seguir"),
+            ),
+            (
+                con(Some(&sha), None),
+                format!("pausa|TASK-001|7|ana|1794910830|{sha}|"),
+            ),
+            (
+                con(None, Some("solo nota")),
+                "pausa|TASK-001|7|ana|1794910830||solo nota".to_owned(),
+            ),
+            (
+                con(None, None),
+                "pausa|TASK-001|7|ana|1794910830".to_owned(),
+            ),
+        ] {
+            assert_eq!(op.anotacion(), esperada);
+            let r = desde_anotacion(&esperada).map(|x| x.anotacion());
+            assert_eq!(r.as_deref(), Some(esperada.as_str()));
+        }
+        for mala in [
+            "pausa|TASK-001|7|ana|1|xyz|nota".to_owned(),
+            format!("pausa|TASK-001|7|ana|1|{sha}|a\u{7}b"),
+            format!("pausa|TASK-001|7|ana|1|{sha}|n|de-mas"),
+            format!("pausa|TASK-001|7|ana|1|{sha}"),
+            format!("reanudar|TASK-001|7|ana|1|{sha}|n"),
+        ] {
+            assert!(desde_anotacion(&mala).is_none(), "{mala}");
+        }
+    }
+
+    /// Lo medido de la sesion `s-1`, acumulado.
+    fn medido(uso: [u64; 4]) -> Coste {
+        Coste {
+            sesion: "s-1".to_owned(),
+            fase: crate::tarea::FASE_PAUSA.to_owned(),
+            uso: Uso::de_campos(uso),
+        }
+    }
+
+    /// `tokens_implementacion` de un `tarea.md`.
+    fn tokens(md: &str) -> Option<u64> {
+        match crate::tarea::leer(md) {
+            Ok(crate::tarea::Documento::Formato2(t, _)) => t.tokens_implementacion,
+            _ => None,
+        }
+    }
+
+    /// F8-2: la pausa anota bytes de contrato de fase en
+    /// `tokens_operaciones_git` (no en implementacion).
+    #[test]
+    fn pausa_anota_operaciones_git_por_bytes() {
+        let ops = |md: &str| match crate::tarea::leer(md) {
+            Ok(crate::tarea::Documento::Formato2(t, _)) => {
+                (t.tokens_operaciones_git, t.tokens_implementacion)
+            }
+            _ => (None, Some(u64::MAX)),
+        };
+        let antes = md("TASK-001", "en-curso", Some(ana().asignado()));
+        let s = estado(&[("TASK-001", antes)]);
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(42);
+        let pausada = texto(&op.aplicar(&s));
+        assert_eq!(ops(&pausada), (Some(42), None));
+        // Mutacion: 0 no escribe.
+        let s = estado(&[(
+            "TASK-001",
+            md("TASK-001", "en-curso", Some(ana().asignado())),
+        )]);
+        let cero = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(0);
+        assert_eq!(ops(&texto(&cero.aplicar(&s))).0, None);
+    }
+
+    /// F8-2 / IMP-3: los bytes viajan en la anotacion; al reconstruir y
+    /// aplicar, el frontmatter sigue en 42 (re-ejecucion de pendiente).
+    #[test]
+    fn anotacion_conserva_operaciones_git() {
+        let ops = |md: &str| match crate::tarea::leer(md) {
+            Ok(crate::tarea::Documento::Formato2(t, _)) => t.tokens_operaciones_git,
+            _ => Some(u64::MAX),
+        };
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(42);
+        let a = op.anotacion();
+        assert!(a.ends_with("|42"), "{a}");
+        let vuelta = desde_anotacion(&a).map(|x| x.anotacion());
+        assert_eq!(vuelta.as_deref(), Some(a.as_str()));
+        let s = estado(&[(
+            "TASK-001",
+            md("TASK-001", "en-curso", Some(ana().asignado())),
+        )]);
+        let aplicada = desde_anotacion(&a).and_then(|x| match x.aplicar(&s) {
+            Ok(c) => Some(ops(&texto(&Ok(c)))),
+            Err(_) => None,
+        });
+        assert_eq!(aplicada, Some(Some(42)));
+        // 0 no entra en la anotacion (sigue siendo solo el instante).
+        let cero = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_operaciones_git(0);
+        assert_eq!(cero.anotacion(), "pausa|TASK-001|7|ana|1794910830");
+    }
+
+    /// TASK-172b C1 y C2 (unitario): la pausa con coste escribe la fila de
+    /// `## Coste` y `tokens_implementacion` en el mismo `tarea.md` que su
+    /// fila `pausa`; repetida con la misma cifra no escribe nada; con una
+    /// mayor, solo la diferencia (`dif:`), sin otra fila de transicion.
+    #[test]
+    fn pausa_con_coste_resta_lo_ya_anotado() {
+        let antes = md("TASK-001", "en-curso", Some(ana().asignado()));
+        let s = estado(&[("TASK-001", antes)]);
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_coste(medido([1, 2, 3, 4]));
+        let r = op.aplicar(&s);
+        assert_eq!(r.as_ref().map(Vec::len), Ok(1));
+        let pausada = texto(&r);
+        assert_eq!(op.aplicado(), Some(Aplicado::Sumado(10)));
+        assert_eq!(tokens(&pausada), Some(10));
+        let c = Cuerpo::leer(&pausada);
+        assert!(c.en_pausa());
+        let filas = c.costes();
+        assert_eq!(
+            filas
+                .iter()
+                .map(|f| (f.fuente, f.total()))
+                .collect::<Vec<_>>(),
+            [("sesion:s-1", "10")]
+        );
+        assert_eq!(filas[0].texto_fecha, instante(AHORA));
+        let s = estado(&[("TASK-001", pausada)]);
+        assert_eq!(op.aplicar(&s), Ok(Vec::new()));
+        assert_eq!(op.aplicado(), Some(Aplicado::Sumado(0)));
+        let mas = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_coste(medido([1, 2, 13, 4]));
+        let otra = texto(&mas.aplicar(&s));
+        assert_eq!(tokens(&otra), Some(20));
+        let c2 = Cuerpo::leer(&otra);
+        assert_eq!(c2.transiciones().len(), c.transiciones().len());
+        assert_eq!(
+            c2.costes()
+                .iter()
+                .map(|f| (f.fuente, f.total()))
+                .collect::<Vec<_>>(),
+            [("sesion:s-1", "10"), ("sesion:dif:s-1", "10")]
+        );
+        // Reanudar no toca el coste.
+        let s = estado(&[("TASK-001", otra.clone())]);
+        let vuelta = texto(&Pausar::nueva("TASK-001", &ana(), true, AHORA).aplicar(&s));
+        assert_eq!(tokens(&vuelta), Some(20));
+        assert_eq!(Cuerpo::leer(&vuelta).costes().len(), 2);
+    }
+
+    /// TASK-172b C2 (unitario): la anotacion lleva la cifra ACUMULADA y va y
+    /// vuelta (con y sin retomada); re-ejecutar la pendiente dos veces deja
+    /// una sola fila; una pendiente sin cifra (la de TASK-172a) o con la
+    /// cifra ilegible se re-ejecuta como pausa sin coste: nunca mide.
+    #[test]
+    fn pendiente_con_coste_no_duplica() -> Result<(), String> {
+        let op = Pausar::nueva("TASK-001", &ana(), false, AHORA).con_coste(medido([1, 2, 3, 4]));
+        let a = op.anotacion();
+        assert_eq!(
+            a,
+            "pausa|TASK-001|7|ana|1794910830|||s-1|implementacion|1|2|3|4"
+        );
+        let leida = |a: &str| desde_anotacion(a).ok_or_else(|| format!("ilegible: {a}"));
+        assert_eq!(leida(&a)?.anotacion(), a);
+        let s = estado(&[(
+            "TASK-001",
+            md("TASK-001", "en-curso", Some(ana().asignado())),
+        )]);
+        let una = texto(&leida(&a)?.aplicar(&s));
+        assert_eq!(tokens(&una), Some(10));
+        let s2 = estado(&[("TASK-001", una.clone())]);
+        assert_eq!(leida(&a)?.aplicar(&s2), Ok(Vec::new()));
+        assert_eq!(Cuerpo::leer(&una).costes().len(), 1);
+        for sin in [
+            "pausa|TASK-001|7|ana|1794910830",
+            "pausa|TASK-001|7|ana|1794910830||",
+            "pausa|TASK-001|7|ana|1794910830|||s-1|implementacion|1|x|3|4",
+            "pausa|TASK-001|7|ana|1794910830|||s-1|implementacion|1||3|4",
+            "pausa|TASK-001|7|ana|1794910830|||../s|implementacion|1|2|3|4",
+            "pausa|TASK-001|7|ana|1794910830|||s-1|plan|1|2|3|4",
+        ] {
+            let p = texto(&leida(sin)?.aplicar(&s));
+            let c = Cuerpo::leer(&p);
+            assert!(c.en_pausa(), "{sin}");
+            assert!(c.costes().is_empty(), "{sin}");
+            assert_eq!(tokens(&p), None, "{sin}");
+        }
+        for mala in [
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3",
+            // 7 campos de cola con ops no digitos, o 8 campos: ilegible.
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|x",
+            "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5|6",
+            "pausa|TASK-001|7|ana|1|xyz||s-1|implementacion|1|2|3|4",
+            "reanudar|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4",
+        ] {
+            assert!(desde_anotacion(mala).is_none(), "{mala}");
+        }
+        // Coste + ops (7 campos de cola) va y vuelta.
+        let con_ops = "pausa|TASK-001|7|ana|1|||s-1|implementacion|1|2|3|4|5";
+        assert_eq!(
+            desde_anotacion(con_ops).map(|x| x.anotacion()).as_deref(),
+            Some(con_ops)
+        );
+        let sha = "a".repeat(40);
+        let con = op.con_retomada(Retomada {
+            commit: Some(sha.clone()),
+            nota: Some("n".to_owned()),
+        });
+        let a = con.anotacion();
+        assert_eq!(
+            a,
+            format!("pausa|TASK-001|7|ana|1794910830|{sha}|n|s-1|implementacion|1|2|3|4")
+        );
+        assert_eq!(leida(&a)?.anotacion(), a);
+        Ok(())
     }
 
     /// Criterio 2 de TASK-039: con el modo congelado por `tc2 plan`, la

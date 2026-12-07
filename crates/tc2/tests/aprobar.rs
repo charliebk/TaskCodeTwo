@@ -29,6 +29,12 @@ use tc2::plan::{aprobar_en, aprobar_hito_en};
 
 const RAMA_ESTADO: &str = estado::RAMA;
 const PLAN: &str = "TASK-001/planificacion/plan-final.md";
+/// La seccion que `approve` exige rellena (TASK-170a).
+const REUTILIZACION: &str = "## Reutilizacion (Regla 4D)\n\n- `guardar_plan` de este fichero\n";
+/// Un plan redactado que se puede aprobar.
+fn plan_redactado() -> String {
+    format!("# Plan\n\nhecho\n\n{REUTILIZACION}")
+}
 const FUNC: &[&str] = &[
     "Funcion",
     "--objetivo",
@@ -122,7 +128,7 @@ fn verificar_firma(f: &Fixture, bare: &Path, clave: &Path, sha: &str) {
 fn c1_el_agente_no_aprueba_y_el_remoto_queda_intacto() {
     let f = Fixture::nueva("approve-c1");
     let (bare, a) = planificada(&f);
-    guardar_plan(&f, &a, f.entorno_ssh(), "# Plan\n\nhecho\n");
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
     let antes = f.huella(&bare, &a);
     let (c, out, err) = tc2_con(&a, f.entorno_ssh(), &["approve", "TASK-001"]);
     assert_eq!(c, Some(3), "{out}");
@@ -170,7 +176,7 @@ fn c3_la_persona_aprueba_con_su_firma_y_el_plan_blob() {
     let (bare, a) = planificada(&f);
     let clave = f.clave_ssh();
     let firma = con_firma(f.entorno_ssh(), &clave);
-    guardar_plan(&f, &a, firma.clone(), "# Plan\n\nhecho\n");
+    guardar_plan(&f, &a, firma.clone(), &plan_redactado());
     let guardado = f.punta(&bare);
     let cuerpo = f.crudo(&bare, &["cat-file", "-p", &guardado]);
     assert!(!cuerpo.contains("gpgsig"), "plan guardar firmo: {cuerpo}");
@@ -220,7 +226,7 @@ fn c3_la_persona_aprueba_con_su_firma_y_el_plan_blob() {
 fn c3_una_clave_que_no_firma_rechaza_sin_publicar() {
     let f = Fixture::nueva("approve-firma");
     let (bare, a) = planificada(&f);
-    guardar_plan(&f, &a, f.entorno_ssh(), "# Plan\n\nhecho\n");
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
     let antes = f.huella(&bare, &a);
     let out = como_persona(
         &a,
@@ -246,6 +252,27 @@ fn c3_el_esqueleto_no_se_aprueba() {
         |e| aprobar_en(e, "TASK-001"),
     );
     assert_eq!(out, "approve rechazada id=TASK-001 motivo=plan-esqueleto");
+    assert_eq!(f.huella(&bare, &a), antes);
+}
+
+/// TASK-170a (E2E): un plan sin `## Reutilizacion (Regla 4D)` rellena no se
+/// aprueba (`plan-sin-reutilizacion-4d`) y el remoto queda intacto.
+#[test]
+fn un_plan_sin_reutilizacion_4d_no_se_aprueba() {
+    let f = Fixture::nueva("approve-reutilizacion");
+    let (bare, a) = planificada(&f);
+    guardar_plan(&f, &a, f.entorno_ssh(), "# Plan\n\nhecho\n");
+    let antes = f.huella(&bare, &a);
+    let out = como_persona(
+        &a,
+        con_firma(f.entorno_ssh(), &f.clave_ssh()),
+        cuenta(1001, "ana"),
+        |e| aprobar_en(e, "TASK-001"),
+    );
+    assert_eq!(
+        out,
+        "approve rechazada id=TASK-001 motivo=plan-sin-reutilizacion-4d"
+    );
     assert_eq!(f.huella(&bare, &a), antes);
 }
 
@@ -322,7 +349,7 @@ fn preparar_hito(f: &Fixture, n: usize) -> (PathBuf, PathBuf) {
         let (c, out) = tc2(f, &a, &["plan", &id]);
         assert_eq!(c, Some(0), "{out}");
         let fuera = f.raiz.join(format!("plan-{i}.md"));
-        std::fs::write(&fuera, format!("# Plan {i}\n\nhecho\n")).unwrap();
+        std::fs::write(&fuera, format!("# Plan {i}\n\n{REUTILIZACION}")).unwrap();
         let (c, out) = tc2(
             f,
             &a,
@@ -575,7 +602,7 @@ fn plan_approve_review_usan_la_seleccion() {
     // approve: la persona ve lo que firma.
     let clave = f.clave_ssh();
     let firma = con_firma(f.entorno_ssh(), &clave);
-    guardar_plan(&f, &a, firma.clone(), "# Plan\n\nhecho\n");
+    guardar_plan(&f, &a, firma.clone(), &plan_redactado());
     let out = como_persona(&a, firma, cuenta(1001, "ana"), |e| {
         aprobar_en(e, "TASK-001")
     });

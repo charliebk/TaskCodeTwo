@@ -118,7 +118,14 @@ fn rechazo_del_remoto_es_denegada_sin_reintento() {
     assert_eq!(i.salida(false).codigo, 8);
 
     // Lo mismo en las otras operaciones que publican (adenda de F1-4).
-    let i = git::tag_anotado(&g, &wt, "v9.9.9", "HEAD", &[std::time::Duration::ZERO; 2]);
+    let i = git::tag_anotado(
+        &g,
+        &wt,
+        "v9.9.9",
+        "v9.9.9",
+        "HEAD",
+        &[std::time::Duration::ZERO; 2],
+    );
     contrato(&i);
     assert_eq!(
         i.linea(),

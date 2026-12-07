@@ -9,9 +9,18 @@
 //!   `develop`: 5 merges con trailer `Tarea:` en el primer padre de
 //!   `lote/<n>`, cada PR de tarea contra `lote/<n>` y ninguna llamada a
 //!   `merge-pr` (el doble la rechaza con `panic!`).
-//! - Criterio 2: con la revision siempre en rojo el lote para en el tope de
-//!   rondas sin integrar nada; con un commit ajeno en `lote/<n>` para y no
-//!   abre el PR final.
+//! - Criterio 2: con la revision siempre en rojo la tarea se aparta en el
+//!   tope de rondas y, sin ninguna integrada, el lote para sin integrar
+//!   nada (TASK-087b); con un commit ajeno en `lote/<n>` para y no abre el
+//!   PR final.
+//! - TASK-087b: una parada de tarea (`interferida-rama`) aparta la tarea y
+//!   sus dependientes y el lote sigue hasta el PR final con el resto.
+//! - TASK-087c: un lote parado no avanza sin `--reanudar`, que sigue sin
+//!   repetir nada; un merge que el diario no anoto se reconcilia.
+//! - TASK-087d: el presupuesto de tokens para el lote antes de reservar la
+//!   siguiente, y `--reanudar` con otra cifra lo amplia y sigue.
+//! - TASK-087e: el cuerpo del PR final es el informe del lote, y
+//!   `tc2 lote --informe` lo imprime sin dar paso.
 //!
 //! No verificado con el modelo real ni con la plataforma real: el agente,
 //! el revisor y el merge por API son dobles.
@@ -28,7 +37,7 @@ use std::rc::Rc;
 use comun::plataforma::{Doble, Parcial};
 use comun::{Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
-use tc2::estado::{self, Operacion};
+use tc2::estado::{self, Cambio, Estado, Fallo, Operacion};
 use tc2::git::Git;
 use tc2::identidad::Quien;
 use tc2::lote::{self, Pedido};
@@ -60,6 +69,11 @@ struct Ci {
     /// Si la siguiente lectura de una revision en verde la acompana alguien
     /// que empuja a la rama de la tarea (IMP-1 de la ronda 1).
     interferir: RefCell<bool>,
+    /// Si el siguiente `integrar-en-lote` falla con ese motivo sin integrar
+    /// (una parada del lote por el camino de la tarea, TASK-087c).
+    fallar_integrar: RefCell<Option<&'static str>>,
+    /// El cuerpo de cada PR abierto, en el orden de `prs` (TASK-087e).
+    cuerpos: RefCell<Vec<String>>,
 }
 
 impl Ci {
@@ -76,7 +90,7 @@ impl Parcial for Rc<Ci> {
     fn entorno_push(&self, _: &str) -> Paso<Vec<(OsString, OsString)>> {
         Ok(Vec::new())
     }
-    fn abrir_pr(&self, rama: &str, base: &str, _: &str, _: &str) -> Informe {
+    fn abrir_pr(&self, rama: &str, base: &str, _: &str, cuerpo: &str) -> Informe {
         let mut prs = self.prs.borrow_mut();
         let par = (rama.to_owned(), base.to_owned());
         if let Some(n) = prs.iter().position(|p| *p == par) {
@@ -84,6 +98,7 @@ impl Parcial for Rc<Ci> {
                 .con("pr", (n + 1).to_string());
         }
         prs.push(par);
+        self.cuerpos.borrow_mut().push(cuerpo.to_owned());
         Informe::nuevo("abrir-pr", Resultado::Ok).con("pr", prs.len().to_string())
     }
     fn estado_puertas(&self, _: Rol, _: u64, _: &ModeloPuertas) -> Informe {
@@ -106,12 +121,15 @@ impl Parcial for Rc<Ci> {
         }
         r.ok_or_else(|| Informe::nuevo(LEER_REVISION, Resultado::Error))
     }
-    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str) -> Informe {
+    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str, lote: &str) -> Informe {
         let op = "integrar-en-lote";
+        if let Some(motivo) = self.fallar_integrar.replace(None) {
+            return Informe::nuevo(op, Resultado::Error).con("motivo", motivo);
+        }
         let Some((rama, base)) = self.prs.borrow().get(pr as usize - 1).cloned() else {
             return Informe::nuevo(op, Resultado::Rechazada).con("motivo", "sin-pr");
         };
-        assert!(base.starts_with("lote/"), "integrar contra {base}");
+        assert_eq!(base, lote, "integrar contra {base} y no contra su lote");
         self.git(&["fetch", "-q", "origin"]);
         let head = self.git(&["rev-parse", &format!("origin/{rama}")]);
         if head.trim() != sha {
@@ -225,7 +243,9 @@ impl Bucle<'_> {
             .crudo(&wt, &["commit", "-q", "-m", &format!("fix({id}): arreglo")]);
     }
 
-    fn correr(&self, pedido: &Pedido, maximo: usize, parar_tras: Option<&str>) -> Vec<Informe> {
+    /// `f` con el entorno de quien lanza `lote` en el clon, con la
+    /// plataforma doble.
+    fn con_entorno<R>(&self, f: impl FnOnce(&revision::Entorno<'_>, &toma::Entorno<'_>) -> R) -> R {
         let base = toma::Entorno {
             dir: self.clon,
             git: self.g,
@@ -241,9 +261,24 @@ impl Bucle<'_> {
             esperas: &[],
             claude: None,
         };
+        f(&e, &base)
+    }
+
+    fn correr(&self, pedido: &Pedido, maximo: usize, parar_tras: Option<&str>) -> Vec<Informe> {
+        self.con_entorno(|e, base| self.correr_en(e, base, pedido, maximo, parar_tras))
+    }
+
+    fn correr_en(
+        &self,
+        e: &revision::Entorno<'_>,
+        base: &toma::Entorno<'_>,
+        pedido: &Pedido,
+        maximo: usize,
+        parar_tras: Option<&str>,
+    ) -> Vec<Informe> {
         let mut lineas = Vec::new();
         for _ in 0..maximo {
-            let i = lote::lote_en(&e, pedido);
+            let i = lote::lote_en(e, pedido);
             eprintln!("  {}", i.linea());
             lineas.push(i.clone());
             if i.valor("accion") != Some("continuar") || i.valor("etapa") == parar_tras {
@@ -253,7 +288,7 @@ impl Bucle<'_> {
             match (i.valor("delegar"), i.valor("motivo")) {
                 (Some("diseno"), _) => {
                     let g = plan::guardar_en(
-                        &base,
+                        base,
                         &id,
                         "plan-final.md",
                         "# Plan\n\nArreglar `src/a.txt`.\n",
@@ -305,6 +340,8 @@ fn bucle<'a>(f: &'a Fixture, g: &'a Git, bare: &Path, clon: &'a Path, rojo: bool
             clon: clon.to_path_buf(),
             entorno: f.entorno(),
             interferir: RefCell::new(false),
+            fallar_integrar: RefCell::new(None),
+            cuerpos: RefCell::new(Vec::new()),
         }),
         rojo,
         rondas: RefCell::new(0),
@@ -315,6 +352,9 @@ fn pedido(ids: &[&str]) -> Pedido {
     Pedido {
         nombre: "noche".to_owned(),
         ids: ids.iter().map(|s| (*s).to_owned()).collect(),
+        reanudar: false,
+        presupuesto: lote::diario::Presupuesto::default(),
+        informe: false,
     }
 }
 
@@ -441,23 +481,46 @@ fn lote_de_cinco_termina_con_un_pr() {
     );
 }
 
-/// Criterio 2 de TASK-086: nunca se integra en rojo (la revision en rojo
-/// hasta el tope de rondas para el lote sin merge) ni sobre algo ajeno (un
-/// commit directo en `lote/noche` para el lote y no abre el PR final).
+/// Criterio 2 de TASK-086, con el apartar de TASK-087b: nunca se integra en
+/// rojo (la revision en rojo hasta el tope de rondas aparta la unica tarea y
+/// el lote para con `nada-que-integrar`, sin merge ni PR final) ni sobre
+/// algo ajeno (un commit directo en `lote/noche` para el lote y no abre el
+/// PR final).
 #[test]
 fn nunca_integra_en_rojo_ni_sobre_ajeno() {
-    // En rojo hasta el tope: para, sin integrar y con `lote/noche` en develop.
-    // Con `modo_flujo: manual` en la base: en el lote cuenta como
+    // En rojo hasta el tope: se aparta, sin integrar y con `lote/noche` en
+    // develop. Con `modo_flujo: manual` en la base: en el lote cuenta como
     // `automatico` (D4a), y por eso llega al tope sin parar en `modo-manual`.
     let f = Fixture::nueva("lote-rojo");
     let g = f.git();
     let (bare, clon) = repo(&f, &g, CONFIG_MANUAL, &[("Uno", None)]);
     let b = bucle(&f, &g, &bare, &clon, true);
     let lineas = b.correr(&pedido(&["TASK-001"]), 60, None);
+    let apartar: Vec<_> = lineas
+        .iter()
+        .filter(|i| i.valor("etapa") == Some("apartar"))
+        .collect();
+    assert_eq!(apartar.len(), 1, "{lineas:?}");
+    assert_eq!(
+        (
+            apartar[0].resultado,
+            apartar[0].valor("accion"),
+            apartar[0].valor("tarea"),
+            apartar[0].valor("motivo")
+        ),
+        (
+            Resultado::Ok,
+            Some("continuar"),
+            Some("TASK-001"),
+            Some("tope-con-bloqueantes")
+        ),
+        "{}",
+        apartar[0].linea()
+    );
     let fin = lineas.last().unwrap();
     assert_eq!(
         (fin.valor("etapa"), fin.valor("accion"), fin.valor("motivo")),
-        (Some("parar"), Some("detener"), Some("tope-de-rondas")),
+        (Some("parar"), Some("detener"), Some("nada-que-integrar")),
         "{}",
         fin.linea()
     );
@@ -484,21 +547,9 @@ fn nunca_integra_en_rojo_ni_sobre_ajeno() {
         otro[0].linea()
     );
 
-    // IMP-1 de la ronda 1: alguien empuja a la rama de TASK-002 tras su
-    // revision en verde: para (`interferida-rama`) sin integrarla.
-    *b.ci.interferir.borrow_mut() = true;
-    let lineas = b.correr(&p, 60, None);
-    let fin = lineas.last().unwrap();
-    assert_eq!(
-        (fin.valor("etapa"), fin.valor("tarea"), fin.valor("motivo")),
-        (Some("parar"), Some("TASK-002"), Some("interferida-rama")),
-        "{}",
-        fin.linea()
-    );
-    assert!(!*b.ci.interferir.borrow(), "no llego a interferir");
-    assert_eq!(*b.ci.integradas.borrow(), ["TASK-001"]);
-
     // Un commit ajeno en `lote/noche` tras integrar: para y no abre el PR.
+    // (La `interferida-rama` de TASK-002 que iba aqui ya no para: aparta y
+    // abriria el PR final; la cubre `rojo_aparta_con_dependientes_y_sigue`.)
     let otro = f.otro_clon(&bare, "ajeno");
     f.crudo(&otro, &["checkout", "-q", RAMA]);
     escribir(&otro, "ajeno.txt", "x\n");
@@ -518,4 +569,549 @@ fn nunca_integra_en_rojo_ni_sobre_ajeno() {
         fin.linea()
     );
     assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
+}
+
+/// C1 y C3 de TASK-087b: alguien empuja a la rama de TASK-001 tras su
+/// revision en verde (`interferida-rama`, IMP-1 de la ronda 1 de TASK-086):
+/// TASK-001 se aparta sin integrarla, arrastra a TASK-002 (que depende de
+/// ella, `depende-de-apartada`) en la misma linea, y el lote sigue con
+/// TASK-003 hasta un unico PR contra `develop` con solo la integrada.
+#[test]
+fn rojo_aparta_con_dependientes_y_sigue() {
+    let f = Fixture::nueva("lote-apartar");
+    let g = f.git();
+    let (bare, clon) = repo(
+        &f,
+        &g,
+        CONFIG,
+        &[("Uno", None), ("Dos", Some("TASK-001")), ("Tres", None)],
+    );
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.ci.interferir.borrow_mut() = true;
+    let lineas = b.correr(&pedido(&["TASK-001", "TASK-002", "TASK-003"]), 200, None);
+    assert!(!*b.ci.interferir.borrow(), "no llego a interferir");
+    let apartar: Vec<_> = lineas
+        .iter()
+        .filter(|i| i.valor("etapa") == Some("apartar"))
+        .collect();
+    assert_eq!(apartar.len(), 1, "{lineas:?}");
+    let l = apartar[0].linea();
+    assert_eq!(
+        (
+            apartar[0].resultado,
+            apartar[0].valor("accion"),
+            apartar[0].valor("tarea"),
+            apartar[0].valor("motivo")
+        ),
+        (
+            Resultado::Ok,
+            Some("continuar"),
+            Some("TASK-001"),
+            Some("interferida-rama")
+        ),
+        "{l}"
+    );
+    assert!(l.contains(" apartadas=TASK-001,TASK-002"), "{l}");
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("etapa"), fin.valor("motivo")),
+        (Resultado::Esperando, Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    // Nunca se integra una apartada: solo TASK-003, y un unico PR contra
+    // `develop`.
+    assert_eq!(*b.ci.integradas.borrow(), ["TASK-003"]);
+    assert_eq!(trailers(&f, &bare), ["TASK-003"]);
+    let prs = b.ci.prs.borrow().clone();
+    let al_develop: Vec<_> = prs.iter().filter(|(_, base)| base == "develop").collect();
+    assert_eq!(al_develop, [&(RAMA.to_owned(), "develop".to_owned())]);
+    // El diario: la cascada en el mismo instante, con sus motivos.
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    for (id, motivo) in [
+        ("TASK-001", "interferida-rama"),
+        ("TASK-002", "depende-de-apartada"),
+    ] {
+        let linea = diario
+            .lines()
+            .find(|x| {
+                x.contains("\"evento\":\"apartada\",") && x.contains(&format!("\"id\":\"{id}\""))
+            })
+            .unwrap_or_else(|| panic!("sin apartada de {id}: {diario}"));
+        assert!(
+            linea.contains(&format!("\"motivo\":\"{motivo}\"")),
+            "{linea}"
+        );
+    }
+    assert!(!diario.contains("\"evento\":\"parada\""), "{diario}");
+}
+
+/// El progreso del lote `noche` en el clon.
+fn progreso_de(clon: &Path) -> PathBuf {
+    clon.join(".git/taskcodetwo/progreso/lote-noche.json")
+}
+
+/// Lleva el lote `p` hasta que `integrar-en-lote` de TASK-001 falla (una
+/// parada del lote por el camino de la tarea, que no la aparta) y devuelve
+/// el progreso que habia tras reservarla.
+fn parar_al_integrar(b: &Bucle<'_>, p: &Pedido) -> Vec<u8> {
+    let l = b.correr(p, 200, Some("reservar"));
+    assert_eq!(l.last().unwrap().valor("etapa"), Some("reservar"));
+    let progreso = std::fs::read(progreso_de(b.clon)).unwrap();
+    *b.ci.fallar_integrar.borrow_mut() = Some("integrar-en-lote");
+    let l = b.correr(p, 200, None);
+    let fin = l.last().unwrap();
+    assert_eq!(
+        (
+            fin.valor("etapa"),
+            fin.valor("tarea"),
+            fin.valor("motivo"),
+            fin.valor("diario")
+        ),
+        (
+            Some("parar"),
+            Some("TASK-001"),
+            Some("integrar-en-lote"),
+            None
+        ),
+        "{}",
+        fin.linea()
+    );
+    assert!(
+        b.ci.fallar_integrar.borrow().is_none(),
+        "no llego a integrar"
+    );
+    assert!(b.ci.integradas.borrow().is_empty());
+    progreso
+}
+
+/// C1 de TASK-087c (y MEN-1 de TASK-087b): una parada del lote por el
+/// camino de la tarea anota `parada`; relanzar sin `--reanudar` no avanza
+/// (`motivo=parado parada=`), no toca el diario ni integra, y borra el
+/// progreso huerfano.
+#[test]
+fn parado_no_avanza_sin_reanudar() {
+    let f = Fixture::nueva("lote-parado");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    let p = pedido(&["TASK-001", "TASK-002"]);
+    let progreso = parar_al_integrar(&b, &p);
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    let paradas: Vec<&str> = diario
+        .lines()
+        .filter(|l| l.contains("\"evento\":\"parada\""))
+        .collect();
+    assert_eq!(paradas.len(), 1, "{diario}");
+    assert!(
+        paradas[0].contains("\"id\":\"TASK-001\"")
+            && paradas[0].contains("\"motivo\":\"integrar-en-lote\""),
+        "{diario}"
+    );
+    // El progreso que quedo de antes (huerfano) se borra al relanzar.
+    assert!(!tc2::progreso::hay_lote(&g, &clon, "noche"));
+    std::fs::write(progreso_de(&clon), &progreso).unwrap();
+    assert!(tc2::progreso::hay_lote(&g, &clon, "noche"));
+    for _ in 0..2 {
+        let otra = b.correr(&p, 1, None);
+        assert_eq!(
+            (
+                otra[0].resultado,
+                otra[0].valor("etapa"),
+                otra[0].valor("accion"),
+                otra[0].valor("motivo"),
+                otra[0].valor("parada")
+            ),
+            (
+                Resultado::Rechazada,
+                Some("parar"),
+                Some("detener"),
+                Some("parado"),
+                Some("integrar-en-lote")
+            ),
+            "{}",
+            otra[0].linea()
+        );
+        assert!(!tc2::progreso::hay_lote(&g, &clon, "noche"));
+    }
+    assert_eq!(f.publicado(&bare, "lotes/noche.yml"), diario);
+    assert!(b.ci.integradas.borrow().is_empty());
+    assert!(trailers(&f, &bare).is_empty());
+}
+
+/// C2 de TASK-087c: desde el lote parado, `--reanudar` anota un
+/// `reanudado`, reescribe el progreso y sigue hasta el PR final sin repetir
+/// nada (cada tarea una vez); repetir con `--reanudar` sin parada pendiente
+/// no anota otro (D-c2).
+#[test]
+fn reanudar_sin_repetir() {
+    let f = Fixture::nueva("lote-reanudar");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    let mut p = pedido(&["TASK-001", "TASK-002"]);
+    parar_al_integrar(&b, &p);
+    p.reanudar = true;
+    let primera = b.correr(&p, 1, None);
+    assert_eq!(
+        (
+            primera[0].valor("reanudado"),
+            primera[0].valor("accion"),
+            primera[0].valor("progreso")
+        ),
+        (Some("si"), Some("continuar"), None),
+        "{}",
+        primera[0].linea()
+    );
+    let estado = tc2::progreso::linea_en(&clon, tc2::fecha::ahora());
+    assert!(estado.contains("lote noche"), "{estado}");
+    let lineas = b.correr(&p, 200, None);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("etapa"), fin.valor("motivo")),
+        (Resultado::Esperando, Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    assert!(
+        lineas.iter().all(|i| i.valor("reanudado").is_none()),
+        "{lineas:?}"
+    );
+    let orden = ["TASK-001", "TASK-002"];
+    assert_eq!(*b.ci.integradas.borrow(), orden);
+    assert_eq!(trailers(&f, &bare), orden);
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    for (evento, n) in [("parada", 1), ("reanudado", 1), ("integrada", 2)] {
+        assert_eq!(
+            diario.matches(&format!("\"evento\":\"{evento}\"")).count(),
+            n,
+            "{evento}: {diario}"
+        );
+    }
+}
+
+/// Quita del diario del lote `noche` la `integrada` de `id`: un corte entre
+/// `integrar-en-lote` y la escritura del diario.
+struct SinIntegrada(&'static str);
+
+impl Operacion for SinIntegrada {
+    fn nombre(&self) -> &str {
+        "sin-integrada"
+    }
+    fn anotacion(&self) -> String {
+        format!("sin-integrada|{}", self.0)
+    }
+    fn exige_red(&self) -> bool {
+        true
+    }
+    fn aplicar(&self, e: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
+        let mut d = lote::diario::leer(e, "noche")?.unwrap();
+        d.eventos
+            .retain(|x| !(x.evento == "integrada" && x.id.as_deref() == Some(self.0)));
+        Ok(vec![Cambio::nuevo(lote::diario::ruta("noche"), d.texto())])
+    }
+}
+
+/// C3 de TASK-087c: TASK-001 se integra pero el diario no lo anota (se
+/// quita a mano); al relanzar, su merge en `lote/noche` se reconcilia
+/// (`integrada` con `motivo: reconciliada` y su sha, `reconciliadas=`) sin
+/// volver a integrarla, y el lote llega al PR final.
+#[test]
+fn corte_tras_merge_se_reconcilia() {
+    let f = Fixture::nueva("lote-reconcilia");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    let p = pedido(&["TASK-001", "TASK-002"]);
+    let l = b.correr(&p, 200, Some("integrar"));
+    assert_eq!(l.last().unwrap().valor("etapa"), Some("integrar"));
+    let antes = f.publicado(&bare, "lotes/noche.yml");
+    let sha = antes
+        .lines()
+        .find(|x| x.contains("\"evento\":\"integrada\""))
+        .and_then(|x| x.split("\"sha\":\"").nth(1))
+        .map(|x| x[..40].to_owned())
+        .unwrap();
+    let ctx = estado::Contexto::nuevo(&g, &clon, &catalogo, None);
+    let i = estado::transaccion(&ctx, &SinIntegrada("TASK-001"));
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert!(
+        !f.publicado(&bare, "lotes/noche.yml")
+            .contains("\"evento\":\"integrada\"")
+    );
+    let otra = b.correr(&p, 1, None);
+    let l = otra[0].linea();
+    assert!(l.contains(" reconciliadas=TASK-001"), "{l}");
+    assert_eq!(
+        (otra[0].valor("accion"), otra[0].valor("motivo")),
+        (Some("continuar"), None),
+        "{l}"
+    );
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    let reconciliada = diario
+        .lines()
+        .find(|x| x.contains("\"evento\":\"integrada\""))
+        .unwrap_or_else(|| panic!("sin integrada: {diario}"));
+    assert!(
+        reconciliada.contains("\"id\":\"TASK-001\"")
+            && reconciliada.contains(&format!("\"sha\":\"{sha}\""))
+            && reconciliada.contains("\"motivo\":\"reconciliada\""),
+        "{reconciliada}"
+    );
+    let lineas = b.correr(&p, 200, None);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.valor("etapa"), fin.valor("motivo")),
+        (Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    assert!(
+        lineas
+            .iter()
+            .all(|i| !i.linea().contains(" reconciliadas=")),
+        "{lineas:?}"
+    );
+    let orden = ["TASK-001", "TASK-002"];
+    assert_eq!(*b.ci.integradas.borrow(), orden);
+    assert_eq!(trailers(&f, &bare), orden);
+}
+
+/// Anota `tokens_implementacion: n` en el `tarea.md` de `id` (lo que
+/// registraria quien la hizo).
+struct ConTokens(&'static str, u64);
+
+impl Operacion for ConTokens {
+    fn nombre(&self) -> &str {
+        "con-tokens"
+    }
+    fn anotacion(&self) -> String {
+        format!("con-tokens|{}|{}", self.0, self.1)
+    }
+    fn exige_red(&self) -> bool {
+        true
+    }
+    fn aplicar(&self, e: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
+        let (mut t, cuerpo) = estado::tarea_de(e, self.0)?;
+        t.tokens_implementacion = Some(self.1);
+        Ok(vec![Cambio::nuevo(
+            format!("{}/tarea.md", self.0),
+            t.escribir(&cuerpo),
+        )])
+    }
+}
+
+/// C2 de TASK-087d: con `--presupuesto-tokens 1500`, TASK-001 integrada y
+/// 1000 tokens anotados, reservar TASK-002 (1000 gastados mas 1000 de la
+/// tipica) pasaria del tope: el lote para con `presupuesto-de-lote` antes de
+/// reservarla, sin apartarla ni anotar `parada`, y vuelve a parar al
+/// repetir. Con `--reanudar --presupuesto-tokens 3000` se anota un solo
+/// `presupuesto` y el lote llega al PR final.
+#[test]
+fn presupuesto_para_y_reanuda_ampliado() {
+    let f = Fixture::nueva("lote-presupuesto");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    let mut p = pedido(&["TASK-001", "TASK-002"]);
+    p.presupuesto.tokens = Some(1500);
+    let l = b.correr(&p, 200, Some("integrar"));
+    assert_eq!(l.last().unwrap().valor("etapa"), Some("integrar"));
+    let ctx = estado::Contexto::nuevo(&g, &clon, &catalogo, None);
+    let i = estado::transaccion(&ctx, &ConTokens("TASK-001", 1000));
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    for _ in 0..2 {
+        let l = b.correr(&p, 200, None);
+        let fin = l.last().unwrap();
+        assert_eq!(
+            (
+                fin.resultado,
+                fin.valor("etapa"),
+                fin.valor("motivo"),
+                fin.valor("tarea"),
+                fin.valor("excede"),
+                fin.valor("gastado"),
+                fin.valor("tipica"),
+                fin.valor("presupuesto"),
+            ),
+            (
+                Resultado::Rechazada,
+                Some("parar"),
+                Some("presupuesto-de-lote"),
+                Some("TASK-002"),
+                Some("tokens"),
+                Some("1000"),
+                Some("1000"),
+                Some("1500"),
+            ),
+            "{}",
+            fin.linea()
+        );
+        assert!(!tc2::progreso::hay_lote(&g, &clon, "noche"));
+    }
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    assert!(diario.contains("\"tokens\":1500"), "{diario}");
+    for evento in ["apartada", "parada", "presupuesto"] {
+        assert!(
+            !diario.contains(&format!("\"evento\":\"{evento}\"")),
+            "{evento}: {diario}"
+        );
+    }
+    assert!(
+        !diario
+            .lines()
+            .any(|x| x.contains("\"evento\":\"empezada\"") && x.contains("TASK-002")),
+        "{diario}"
+    );
+    let t2 = f.publicado(&bare, "TASK-002/tarea.md");
+    assert!(!t2.contains("\nbase:"), "{t2}");
+
+    // Otra cifra sin `--reanudar` no cambia nada.
+    let mut sin_reanudar = p.clone();
+    sin_reanudar.presupuesto.tokens = Some(3000);
+    let otra = b.correr(&sin_reanudar, 1, None);
+    assert_eq!(
+        (otra[0].valor("etapa"), otra[0].valor("motivo")),
+        (Some("parar"), Some("presupuesto-sin-reanudar")),
+        "{}",
+        otra[0].linea()
+    );
+    assert_eq!(f.publicado(&bare, "lotes/noche.yml"), diario);
+
+    // IMP-1 de la ronda 1: sin flags, el tope sale del diario y sigue parando.
+    let mut sin_flags = p.clone();
+    sin_flags.presupuesto = Default::default();
+    let l = b.correr(&sin_flags, 1, None);
+    assert_eq!(
+        (l[0].valor("motivo"), l[0].valor("presupuesto")),
+        (Some("presupuesto-de-lote"), Some("1500")),
+        "{}",
+        l[0].linea()
+    );
+    assert_eq!(f.publicado(&bare, "lotes/noche.yml"), diario);
+
+    // Con `--reanudar` y la cifra nueva sigue hasta el PR final.
+    p.reanudar = true;
+    p.presupuesto.tokens = Some(3000);
+    let lineas = b.correr(&p, 200, None);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("etapa"), fin.valor("motivo")),
+        (Resultado::Esperando, Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    let orden = ["TASK-001", "TASK-002"];
+    assert_eq!(*b.ci.integradas.borrow(), orden);
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    let ampliaciones: Vec<&str> = diario
+        .lines()
+        .filter(|x| x.contains("\"evento\":\"presupuesto\""))
+        .collect();
+    assert_eq!(ampliaciones.len(), 1, "{diario}");
+    assert!(ampliaciones[0].contains("\"tokens\":3000"), "{diario}");
+}
+
+/// C2 de TASK-087e: el cuerpo del PR final es el informe del lote, con la
+/// reconciliada que anota la misma llamada (el diario leido al empezar aun
+/// no la tiene). Lote de una: TASK-001 se integra pero el diario no lo
+/// anota; la llamada siguiente la reconcilia y abre el PR final.
+#[test]
+fn pr_final_lleva_informe() {
+    let f = Fixture::nueva("lote-informe-pr");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    let p = pedido(&["TASK-001"]);
+    let l = b.correr(&p, 200, Some("integrar"));
+    assert_eq!(l.last().unwrap().valor("etapa"), Some("integrar"));
+    let ctx = estado::Contexto::nuevo(&g, &clon, &catalogo, None);
+    let i = estado::transaccion(&ctx, &SinIntegrada("TASK-001"));
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let otra = b.correr(&p, 1, None);
+    let l = otra[0].linea();
+    assert!(l.contains(" reconciliadas=TASK-001"), "{l}");
+    assert_eq!(otra[0].valor("etapa"), Some("final"), "{l}");
+    let prs = b.ci.prs.borrow().clone();
+    let n = prs.iter().position(|(_, base)| base == "develop").unwrap();
+    let cuerpo = b.ci.cuerpos.borrow()[n].clone();
+    assert!(
+        cuerpo.starts_with("# Informe del lote `noche`\n"),
+        "{cuerpo}"
+    );
+    assert!(
+        cuerpo.contains("- Tareas en el manifiesto: 1; integradas: 1; apartadas: 0 (0 en cascada); no entraron: 0; pendientes: 0.\n"),
+        "{cuerpo}"
+    );
+    assert!(cuerpo.contains("\n## Terminadas\n\nninguna\n"), "{cuerpo}");
+    assert!(
+        cuerpo.contains("\n## Reconciliadas\n\n| Tarea | Rondas | Head integrado | Tokens |\n|---|---|---|---|\n| TASK-001 |"),
+        "{cuerpo}"
+    );
+}
+
+/// C2 de TASK-087e: `--informe` no da paso. Sin diario, `rechazada
+/// motivo=sin-diario` sin crear `lote/noche`; con el lote recien lanzado,
+/// `tc2 lote --informe` (aun con la credencial de la persona en el entorno,
+/// D-e2) imprime el informe tras la linea, sin reservar la siguiente ni
+/// tocar el diario.
+#[test]
+fn informe_sin_dar_paso() {
+    let f = Fixture::nueva("lote-informe");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    let mut p = pedido(&["TASK-001", "TASK-002"]);
+    p.informe = true;
+    let (i, texto) = b.con_entorno(|e, _| lote::informe_en(e, &p));
+    assert_eq!(
+        (i.resultado, i.valor("motivo")),
+        (Resultado::Rechazada, Some("sin-diario")),
+        "{}",
+        i.linea()
+    );
+    assert!(texto.is_none());
+    let ramas = f.crudo(&bare, &["for-each-ref", "refs/heads/lote"]);
+    assert!(ramas.trim().is_empty(), "{ramas}");
+
+    p.informe = false;
+    let l = b.correr(&p, 1, None);
+    assert_eq!(
+        l[0].valor("etapa"),
+        Some("crear-rama-lote"),
+        "{}",
+        l[0].linea()
+    );
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    let mut entorno = f.entorno();
+    entorno.push(("TC2_TOKEN_PERSONA".into(), "t".into()));
+    let o = comun::lanzar(
+        &clon,
+        entorno,
+        &[
+            "lote",
+            "TASK-001",
+            "TASK-002",
+            "--nombre",
+            "noche",
+            "--informe",
+        ],
+    );
+    let out = comun::texto(&o.stdout);
+    let (linea, informe) = out.split_once('\n').unwrap_or((&out, ""));
+    assert_eq!(
+        linea,
+        "lote ok nombre=noche etapa=informe accion=detener",
+        "{out}{}",
+        comun::texto(&o.stderr)
+    );
+    assert!(informe.starts_with("# Informe del lote `noche`\n"), "{out}");
+    assert!(
+        informe.contains("- Tareas en el manifiesto: 2; integradas: 0; apartadas: 0 (0 en cascada); no entraron: 0; pendientes: 2.\n"),
+        "{out}"
+    );
+    assert_eq!(f.publicado(&bare, "lotes/noche.yml"), diario);
+    assert!(!diario.contains("\"evento\":\"empezada\""), "{diario}");
+    let t1 = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(!t1.contains("\nbase:"), "{t1}");
 }

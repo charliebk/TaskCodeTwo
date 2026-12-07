@@ -24,7 +24,7 @@ dependencias: [TASK-130, TASK-058a]
 ---
 ## Objetivo
 
-El dashboard de referencia estima el coste con un precio medio por millon porque la 0.16 guarda un solo total de tokens por fase. Con los tokens por tipo que mide F8-1, el coste pasa a ser exacto.
+El panel de referencia de Topoplanet estima el coste con un precio por millon y modelo (precios.toml, equivalente en precio de API) porque la 0.16 guarda un solo total de tokens por fase. Con los tokens por tipo que mide F8-1, el coste pasa a ser exacto.
 
 Tarea F11-3 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 

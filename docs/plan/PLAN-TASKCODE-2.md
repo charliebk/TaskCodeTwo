@@ -430,11 +430,11 @@ dependencias. Las fases 1 a 9 son tareas de TaskCodeTwo; la 0, del repo TaskCode
 | F9-4b | Prueba nocturna: lote de 10 tareas reales desatendido en un repo de pruebas (RR-18) | Por la mañana: PR del lote, informe y ninguna integración en rojo | F4-8, F9-4 |
 | F9-5 | Prueba de seguridad (PR malicioso, config hostil, inyección en tareas) | Ninguno ejecuta código ni salta una puerta | F6-7 |
 | F9-6 | Auditoría externa repetida con el mismo encargo | Las tres preguntas responden «sí» | F9-4, F9-5 |
-| F9-7 | Piloto: OpenDockTrading actualizado y 10 tareas con la 2.0 | Métricas frente a la 0.16 | F9-2 |
-| F9-8 | ToolsaWeb actualizado y 10 tareas con la 2.0 | Minutos de verificación repetidos ≈ 0 | F9-7, F4-5 |
-| F9-8b | Piloto final: TaskCodeTwo actualizado a la 2.0 completa con `taskctl actualizar` y 10 tareas suyas trabajadas con ella, incluida al menos una en paralelo por dos personas o agentes | Sin pérdida de tareas ni historial; métricas frente a ToolsaWeb y OpenDockTrading; lo que falle bloquea la 2.0.0 | F9-8, F4-5 |
+| F9-7 | Piloto único: Topoplanet actualizado y 10 tareas con la 2.0 (sustituye a OpenDockTrading y ToolsaWeb, decisión de Carlos del 2026-11-28) | Métricas frente a la 0.16 | F9-2 |
+| F9-8 | ~~ToolsaWeb actualizado y 10 tareas con la 2.0~~ — descartada el 2026-12-01 (TASK-171): el piloto único es Topoplanet; no se fusiona nada en F9-7 | — | — |
+| F9-8b | Piloto final: TaskCodeTwo actualizado a la 2.0 completa con `taskctl actualizar` y 10 tareas suyas trabajadas con ella, incluida al menos una en paralelo por dos personas o agentes | Sin pérdida de tareas ni historial; métricas frente al piloto de Topoplanet (F9-7) y la 0.16; lo que falle bloquea la 2.0.0 | F9-7, F4-5 |
 | F9-9a | Prueba de instalación en máquinas limpias (Windows, macOS, Linux) por ejecutable, por la línea de internet y por el marketplace | Primera tarea hecha en 15 min desde cero en cada sistema | F2-11, F8-5 |
-| F9-9 | Publicar 2.0.0 (ejecutables, instaladores y plugin en el marketplace) | Changelog, guía de actualización y release | F9-6..8, F9-8b, F9-9a, F9-10 |
+| F9-9 | Publicar 2.0.0 (ejecutables, instaladores y plugin en el marketplace) | Changelog, guía de actualización y release | F9-6, F9-7, F9-8b, F9-9a, F9-10 |
 | F9-10 | Desinstalación limpia de TaskCode 0.16 en la máquina y en los proyectos (plugin, status line, hooks, ficheros de estado bajo `.git`, `logs/`, caché del marketplace), tras actualizar o sin hacerlo, con `--simular` (RR-16) | En una máquina y un proyecto con la 0.16 no queda rastro de ella; las tareas y su historial se conservan | F9-2, F1-12 |
 
 ### Fase 10 — Memoria del proyecto (RR-20)
@@ -469,17 +469,17 @@ motivo en [AMPLIACION-2026-11-16](AMPLIACION-2026-11-16.md).
 
 ### Fase 11 — Panel web: dashboard y planificación (RR-11, RR-12)
 
-> Añadida el 2026-11-18 por decisión de Carlos. Nace del dashboard de progreso y coste que se hizo para ToolsaWeb ese día, que sirve de referencia funcional. Ocupa el hito H11 (el H10 quedó descartado con la Fase 10).
+> Añadida el 2026-11-18 por decisión de Carlos. Nace del dashboard de progreso y coste que se hizo para ToolsaWeb ese día. Desde el 2026-12-01 (decisión de Carlos) la referencia funcional es el panel de Topoplanet (`herramientas/panel`): mismos bloques y estadísticas. Ocupa el hito H11 (el H10 quedó descartado con la Fase 10).
 
 `tc2 panel` sirve en local una página Vue de solo lectura con dos pestañas para cada programador: **Dashboard** (progreso, producción diaria, coste por día, por hito y por tarea, y quién hizo cada tarea) y **Planificación** (tareas por persona, en el orden de `tc2 next`, con sus predecesoras).
 
 | ID | Tarea | Criterio de aceptación | Dep. |
 |---|---|---|---|
 | F11-1 | ADR del panel web: servidor local de solo lectura con token, Vue embebido, origen de los datos y contrato JSON v1 | ADR con alternativas, decisión y motivo | — |
-| F11-2 | Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas (`tc2 panel --json`) | Con ToolsaWeb, 399 tareas y 171 terminadas a 2026-11-18; lee la 0.16 y la rama de estado | F11-1 |
+| F11-2 | Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas (`tc2 panel --json`) | Con una copia de Topoplanet, las mismas tareas, terminadas y pendientes que su panel; lee la 0.16 y la rama de estado | F11-1 |
 | F11-3 | Coste por tarea con tarifas por modelo configurables y desglose de entrada, salida y caché | Coste exacto donde F8-1 da el desglose y estimación marcada donde no | F11-2, F8-1 |
 | F11-4 | Esqueleto web Vue servido por `tc2 panel`: pestañas, tema y build embebido | Se abre sin Node ni red; build reproducible | F11-1 |
-| F11-5 | Pestaña Dashboard con persona de cada tarea y filtros por persona e hito | Reproduce las cifras del dashboard de referencia de ToolsaWeb | F11-3, F11-4 |
+| F11-5 | Pestaña Dashboard con persona de cada tarea y filtros por persona e hito | Mismos bloques y estadísticas que el panel de Topoplanet y reproduce sus cifras | F11-3, F11-4 |
 | F11-6 | Pestaña Planificación: tareas por persona, predecesoras y sucesoras y grafo de dependencias | Mismo orden que `tc2 next`; avisa de esperas entre personas | F11-2, F11-4, TASK-122 |
 | F11-7 | Proyección de fechas por persona y por hito con el ritmo medido | Sin datos de ritmo no inventa fechas | F11-6 |
 | F11-8 | Pruebas E2E del panel y paridad con el dashboard de referencia | Pasa en Windows, macOS y Linux | F11-5..F11-7 |
@@ -494,8 +494,8 @@ motivo en [AMPLIACION-2026-11-16](AMPLIACION-2026-11-16.md).
   aprobación de una persona, en GitHub y en GitLab.
 - Dos personas trabajan a la vez sin conflictos de IDs, estado ni ficheros
   generados; el roadmap no toca la verificación.
-- ToolsaWeb y OpenDockTrading actualizados con `taskctl actualizar`, sin perder
-  tareas, dependencias ni historial.
+- Topoplanet actualizado con `taskctl actualizar`, sin perder tareas,
+  dependencias ni historial (piloto único desde el 2026-12-01, TASK-171).
 - Cero verificaciones repetidas sobre el mismo SHA.
 - Un lote nocturno de 10 tareas acaba en un único PR revisable por la mañana.
 - Durante cada tarea se ven en el terminal las fases que faltan y el tiempo estimado.
@@ -516,8 +516,8 @@ motivo en [AMPLIACION-2026-11-16](AMPLIACION-2026-11-16.md).
 3. Fase 2 → Fase 3 → Fase 4. En paralelo, F5-1 (workflow de verificación) y
    F6-1 (identidades), que no dependen del núcleo.
 4. **F4-5: relevo**, TaskCodeTwo pasa a la 2.0 (requiere F9-2).
-5. Fases 6–8, y la Fase 9 al final, con el piloto en OpenDockTrading antes que
-   ToolsaWeb.
+5. Fases 6–8, y la Fase 9 al final, con el piloto único en Topoplanet
+   (ToolsaWeb descartada el 2026-12-01, TASK-171).
 6. ~~**Fase 10** (memoria del proyecto)~~ — descartada el 2026-11-16 (TASK-113): F1-19 → F10-1 → F10-2 y F10-3 → resto;
    el conversor de tareas va pronto para medir con datos reales antes de la IA.
 

@@ -47,11 +47,13 @@ modulos!(
     plan,
     plataforma,
     progreso,
+    release,
     revision,
     roadmap,
     seleccion,
     siguiente,
     tablero,
+    terminar,
     toma,
     verificacion,
 );

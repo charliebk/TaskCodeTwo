@@ -6,11 +6,13 @@
 //! (divergencia 11 de F1-16): `merge-pr` con el PR en verde pasa a
 //! `integrar`; `continuar` sigue (delegar, esperar el check); cualquier otra
 //! parada (tope de rondas, subida de carril, vuelve a plan, un fallo del
-//! entorno, una guarda) **para el lote** (D3a de TASK-086: apartar en
-//! cascada es de TASK-087).
+//! entorno, una guarda) sale como `TrasAuto::Parar` y [`efecto`] decide si
+//! aparta la tarea (y sus dependientes) o para el lote (D6 de TASK-087).
 
 use crate::contrato::{Informe, Resultado};
 use crate::git::es_sha;
+
+use super::diario::Presupuesto;
 
 /// Lo que toca en el lote.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,8 +23,11 @@ pub enum Paso {
     Reservar(String),
     /// Un paso de `auto` sobre la tarea.
     Tarea(String),
-    /// Todas integradas: abrir el PR del lote contra `develop`.
+    /// Todas integradas o apartadas, con al menos una integrada: abrir el PR
+    /// del lote contra `develop`.
     Final,
+    /// Todas apartadas, ninguna integrada: no hay PR que abrir.
+    NadaQueIntegrar,
     /// PR final abierto: lo mergea la persona.
     Fin(u64),
 }
@@ -36,13 +41,15 @@ pub struct Hechos<'a> {
     pub orden: &'a [String],
     /// Las integradas en el primer padre de `lote/<nombre>`.
     pub integradas: &'a [String],
+    /// Las apartadas segun el diario (con sus dependientes).
+    pub apartadas: &'a [String],
     /// Las que ya tienen `base: lote/<nombre>`.
     pub reservadas: &'a [String],
     /// El PR final, si el diario lo anota.
     pub pr_final: Option<u64>,
 }
 
-/// El paso que toca.
+/// El paso que toca: la primera del orden ni integrada ni apartada.
 pub fn siguiente_paso(h: &Hechos<'_>) -> Paso {
     if let Some(pr) = h.pr_final {
         return Paso::Fin(pr);
@@ -50,10 +57,68 @@ pub fn siguiente_paso(h: &Hechos<'_>) -> Paso {
     if !h.rama_creada {
         return Paso::CrearRama;
     }
-    match h.orden.iter().find(|id| !h.integradas.contains(id)) {
+    match h
+        .orden
+        .iter()
+        .find(|id| !h.integradas.contains(id) && !h.apartadas.contains(id))
+    {
         Some(id) if !h.reservadas.contains(id) => Paso::Reservar(id.clone()),
         Some(id) => Paso::Tarea(id.clone()),
+        None if h.integradas.is_empty() => Paso::NadaQueIntegrar,
         None => Paso::Final,
+    }
+}
+
+/// Lo que hace una parada de una tarea del lote.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Efecto {
+    /// Apartar la tarea (y sus dependientes) con ese motivo y seguir.
+    Apartar(&'static str),
+    /// Parar el lote.
+    Parar,
+}
+
+/// El efecto de la parada `motivo` de una tarea (D6 de TASK-087): lista
+/// cerrada de los motivos que son de la tarea y no del entorno ni del lote;
+/// cualquier otro, o uno desconocido, para el lote (lo seguro).
+pub fn efecto(motivo: &str) -> Efecto {
+    match motivo {
+        "sin-verde" => Efecto::Apartar("verificacion-en-rojo"),
+        "tope-de-rondas" => Efecto::Apartar("tope-con-bloqueantes"),
+        "subida-de-carril" => Efecto::Apartar("carril-subio"),
+        "vuelve-a-plan" => Efecto::Apartar("decide-durante-el-lote"),
+        "interferida-rama" => Efecto::Apartar("interferida-rama"),
+        "interferida-cas" => Efecto::Apartar("interferida-cas"),
+        _ => Efecto::Parar,
+    }
+}
+
+/// Lo gastado por el lote, o lo que gasta una tarea tipica (TASK-087d).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Gasto {
+    /// Tokens.
+    pub tokens: u64,
+    /// Minutos.
+    pub minutos: u64,
+}
+
+/// Si reservar otra tarea pasaria del presupuesto `limite` (TASK-087d): la
+/// dimension (`tokens` o `tiempo`) en la que lo `gastado` mas una tarea
+/// `tipica` supera el tope; igualarlo no lo supera. Sin tope, nunca.
+pub fn sobre_presupuesto(
+    limite: Presupuesto,
+    gastado: Gasto,
+    tipica: Gasto,
+) -> Option<&'static str> {
+    let pasa = |tope: Option<u64>, gastado: u64, tipica: u64| {
+        tope.is_some_and(|t| gastado.saturating_add(tipica) > t)
+    };
+    if pasa(limite.tokens, gastado.tokens, tipica.tokens) {
+        Some("tokens")
+    } else if pasa(limite.minutos, gastado.minutos, tipica.minutos) {
+        Some("tiempo")
+    } else {
+        None
     }
 }
 
@@ -165,6 +230,7 @@ mod tests {
                 rama_creada: creada,
                 orden: &orden,
                 integradas,
+                apartadas: &[],
                 reservadas,
                 pr_final: pr,
             })
@@ -189,5 +255,127 @@ mod tests {
         assert_eq!(h(true, &dos, &dos, Some(30)), Paso::Fin(30));
         // Con el PR final abierto, fin aunque la rama ya no este.
         assert_eq!(h(false, &[], &[], Some(30)), Paso::Fin(30));
+    }
+
+    /// C1 de TASK-087b: los seis motivos de tarea de la D6 apartan, cada uno
+    /// con su nombre.
+    #[test]
+    fn efecto_de_cada_motivo() {
+        for (motivo, apartada) in [
+            ("sin-verde", "verificacion-en-rojo"),
+            ("tope-de-rondas", "tope-con-bloqueantes"),
+            ("subida-de-carril", "carril-subio"),
+            ("vuelve-a-plan", "decide-durante-el-lote"),
+            ("interferida-rama", "interferida-rama"),
+            ("interferida-cas", "interferida-cas"),
+        ] {
+            assert_eq!(efecto(motivo), Efecto::Apartar(apartada), "{motivo}");
+        }
+    }
+
+    /// C2 de TASK-087b: lo del entorno, del lote o desconocido para el lote.
+    #[test]
+    fn lo_del_lote_para() {
+        for motivo in [
+            "entorno-no-responde",
+            "sin-sha-revisado",
+            "integrar-en-lote",
+            "lote-con-commits-ajenos",
+            "manifiesto-cambiado",
+            "plataforma",
+            "motivo-inventado",
+        ] {
+            assert_eq!(efecto(motivo), Efecto::Parar, "{motivo}");
+        }
+    }
+
+    /// C2 de TASK-087d: reservar otra para si lo gastado mas una tarea
+    /// tipica pasa del tope (igualarlo no), en la dimension que pasa; sin
+    /// tope no para nunca.
+    #[test]
+    fn sobre_presupuesto() {
+        let g = |tokens, minutos| Gasto { tokens, minutos };
+        let tokens = Presupuesto {
+            tokens: Some(1500),
+            minutos: None,
+        };
+        assert_eq!(
+            super::sobre_presupuesto(tokens, g(1000, 0), g(501, 0)),
+            Some("tokens")
+        );
+        assert_eq!(
+            super::sobre_presupuesto(tokens, g(1000, 0), g(500, 0)),
+            None
+        );
+        // La tipica cuenta: sin ella no pasaria.
+        assert_eq!(
+            super::sobre_presupuesto(tokens, g(1000, 0), g(1000, 0)),
+            Some("tokens")
+        );
+        // Sin tope de minutos, los minutos no paran.
+        assert_eq!(
+            super::sobre_presupuesto(tokens, g(0, u64::MAX), g(0, 9)),
+            None
+        );
+        let tiempo = Presupuesto {
+            tokens: None,
+            minutos: Some(60),
+        };
+        assert_eq!(
+            super::sobre_presupuesto(tiempo, g(50, 40), g(9, 21)),
+            Some("tiempo")
+        );
+        assert_eq!(
+            super::sobre_presupuesto(tiempo, g(u64::MAX, 40), g(9, 20)),
+            None
+        );
+        // Cifras enormes no desbordan.
+        assert_eq!(
+            super::sobre_presupuesto(tiempo, g(0, u64::MAX), g(0, u64::MAX)),
+            Some("tiempo")
+        );
+        let ambos = Presupuesto {
+            tokens: Some(10),
+            minutos: Some(10),
+        };
+        assert_eq!(
+            super::sobre_presupuesto(ambos, g(5, 20), g(0, 0)),
+            Some("tiempo")
+        );
+        assert_eq!(
+            super::sobre_presupuesto(ambos, g(20, 20), g(0, 0)),
+            Some("tokens")
+        );
+        assert_eq!(
+            super::sobre_presupuesto(Presupuesto::default(), g(u64::MAX, u64::MAX), g(1, 1)),
+            None
+        );
+    }
+
+    /// C3 de TASK-087b: una apartada se salta; todas apartadas, nada que
+    /// integrar; una integrada y el resto apartado, el PR final.
+    #[test]
+    fn siguiente_paso_salta_apartadas() {
+        let ids = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let orden = ids(&["TASK-001", "TASK-002", "TASK-003"]);
+        let h = |integradas: &[String], apartadas: &[String]| {
+            siguiente_paso(&Hechos {
+                rama_creada: true,
+                orden: &orden,
+                integradas,
+                apartadas,
+                reservadas: &[],
+                pr_final: None,
+            })
+        };
+        assert_eq!(
+            h(&[], &ids(&["TASK-001"])),
+            Paso::Reservar("TASK-002".to_owned())
+        );
+        assert_eq!(h(&[], &orden), Paso::NadaQueIntegrar);
+        assert_eq!(
+            h(&ids(&["TASK-002"]), &ids(&["TASK-001", "TASK-003"])),
+            Paso::Final
+        );
     }
 }

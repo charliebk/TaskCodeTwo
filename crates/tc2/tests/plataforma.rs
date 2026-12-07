@@ -1166,12 +1166,14 @@ fn integrar_en_lote_solo_contra_lote_y_con_sha() {
     );
     let gh = adaptador(&mock, &[Rol::Agente]);
     assert_eq!(
-        gh.integrar_en_lote(5, SHA, "TASK-001").linea(),
+        gh.integrar_en_lote(5, SHA, "TASK-001", "lote/noche")
+            .linea(),
         "integrar-en-lote rechazada pr=5 base=develop motivo=base-no-es-lote"
     );
     assert_eq!(puts(&mock), 0);
     assert_eq!(
-        gh.integrar_en_lote(5, "abc", "TASK-001").linea(),
+        gh.integrar_en_lote(5, "abc", "TASK-001", "lote/noche")
+            .linea(),
         "integrar-en-lote uso motivo=sha-invalido"
     );
     let mock = Mock::nuevo();
@@ -1186,12 +1188,14 @@ fn integrar_en_lote_solo_contra_lote_y_con_sha() {
     );
     let gh = adaptador(&mock, &[Rol::Agente]);
     assert_eq!(
-        gh.integrar_en_lote(5, &"c".repeat(40), "TASK-001").linea(),
+        gh.integrar_en_lote(5, &"c".repeat(40), "TASK-001", "lote/noche")
+            .linea(),
         "integrar-en-lote rechazada pr=5 motivo=head-cambiado"
     );
     assert_eq!(puts(&mock), 0);
     assert_eq!(
-        gh.integrar_en_lote(5, SHA, "TASK-001").linea(),
+        gh.integrar_en_lote(5, SHA, "TASK-001", "lote/noche")
+            .linea(),
         "integrar-en-lote ok pr=5 commit=bbbbbbbbbbbb"
     );
     let put = mock
@@ -1206,4 +1210,29 @@ fn integrar_en_lote_solo_contra_lote_y_con_sha() {
     );
     // Con el token del agente: ni `GET /user` de la persona.
     assert!(!mock.recibidas().iter().any(|r| r.linea == "GET /user"));
+}
+
+/// MEN-2 de TASK-086 (Parte a de TASK-087a): la base del PR tiene que ser
+/// exactamente la `lote/<nombre>` de su lote; contra `lote/otro`,
+/// `rechazada` sin PUT. Una base pedida que no es `lote/<nombre>` es de uso
+/// y no llama.
+#[test]
+fn integrar_en_lote_solo_contra_su_lote() {
+    let _serie = serie();
+    let al_otro = pr(5, false, "open").replace("\"ref\":\"develop\"", "\"ref\":\"lote/otro\"");
+    let mock = Mock::nuevo();
+    mock.responder("GET", "/repos/o/r/pulls/5", Simulada::json(200, &al_otro));
+    let gh = adaptador(&mock, &[Rol::Agente]);
+    assert_eq!(
+        gh.integrar_en_lote(5, SHA, "TASK-001", "lote/noche")
+            .linea(),
+        "integrar-en-lote rechazada pr=5 base=lote/otro motivo=base-no-es-lote"
+    );
+    assert!(!mock.recibidas().iter().any(|r| r.linea.starts_with("PUT")));
+    let antes = mock.recibidas().len();
+    assert_eq!(
+        gh.integrar_en_lote(5, SHA, "TASK-001", "develop").linea(),
+        "integrar-en-lote uso motivo=base-invalida"
+    );
+    assert_eq!(mock.recibidas().len(), antes);
 }

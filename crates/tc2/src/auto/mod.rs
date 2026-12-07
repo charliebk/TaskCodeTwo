@@ -254,6 +254,16 @@ fn paso(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Result<Informe, I
         Ok(c) => c,
         Err(motivo) => return Ok(linea(f, (Accion::Detener, motivo), None)),
     };
+    // F8-2: tope por carril; sin gasto registrado no se finge 0 (SinFuente).
+    let gasto = crate::metricas::fila(
+        "",
+        &crate::tarea::Documento::Formato2(t.clone(), cuerpo.clone()),
+        &[],
+    )
+    .tokens_total();
+    if crate::metricas::dictamen(gasto, c.politica.presupuesto_tokens).excede() {
+        return Ok(linea(f, (Accion::Detener, "presupuesto-tokens"), Some(&c)));
+    }
     let tope = crate::hallazgos::ronda::tope_efectivo(&config, Some(&cuerpo));
     let situacion = |ronda: u32| Situacion {
         declarado,
@@ -413,6 +423,62 @@ fn tras_review(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-055a: la vineta `delegar=implementacion|correccion` de la skill
+    /// `auto` (quien lanza al implementador) exige, antes de la revision y
+    /// anotado en `## Autorrevision`, las tres comprobaciones de la Regla 4D.
+    /// TASK-170a: y antes de crear, buscar todos los usos y el helper que ya
+    /// existe, sin copiarlo con pequenas diferencias.
+    #[test]
+    fn skill_auto_pide_la_autorrevision_al_implementador() {
+        const SKILL: &str = include_str!("../../../../plugin/skills/auto/SKILL.md");
+        let vineta = SKILL
+            .split("\n   - ")
+            .find(|v| v.contains("`delegar=implementacion` o `delegar=correccion`"))
+            .map(|v| v.split_whitespace().collect::<Vec<_>>().join(" "))
+            .unwrap_or_default();
+        for exigencia in [
+            "busca todos los usos de lo que vas a hacer y el helper existente",
+            "`## Reutilizacion (Regla 4D)` del plan",
+            "prohibido copiarlo con pequenas diferencias",
+            "Antes de pedir la revision",
+            "anotala en `## Autorrevision` de `tarea.md`",
+            "busca el helper existente antes de crear uno",
+            "cita el criterio de aceptacion que motiva cada cambio",
+            "comprueba por mutacion cada test nuevo",
+        ] {
+            assert!(vineta.contains(exigencia), "{exigencia}: {vineta}");
+        }
+    }
+
+    /// F8-2: el dictamen de presupuesto por carril para el ciclo.
+    #[test]
+    fn dictamen_presupuesto_tokens_en_politica() {
+        let mut cfg = config::Config::suelo();
+        cfg.politica_carriles.insert(
+            Carril::Fix,
+            config::PoliticaCarril {
+                presupuesto_tokens: Some(100),
+                roles_diseno: None,
+                plan_aprobado: None,
+                paradas_extra: vec![],
+                lote: None,
+                perfil: None,
+                revisoras_extra: vec![],
+            },
+        );
+        let Ok(p) = carril::politica(Carril::Fix, "fix", ("develop", "fix/x"), &cfg) else {
+            return;
+        };
+        assert!(crate::metricas::dictamen(Some(101), p.presupuesto_tokens).excede());
+        assert!(!crate::metricas::dictamen(Some(100), p.presupuesto_tokens).excede());
+        // Sin gasto no se finge 0: no excede.
+        assert!(!crate::metricas::dictamen(None, p.presupuesto_tokens).excede());
+        assert_eq!(
+            crate::metricas::dictamen(None, p.presupuesto_tokens),
+            crate::metricas::Dictamen::SinFuente { tope: 100 }
+        );
+    }
 
     /// La linea: continuar es `ok`; una puerta de la persona, `esperando`;
     /// una guarda, `rechazada` con diagnostico.

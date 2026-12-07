@@ -19,6 +19,7 @@
 pub mod agregado;
 pub mod fila;
 pub mod fuente;
+pub mod presupuesto;
 
 use std::path::{Path, PathBuf};
 
@@ -32,6 +33,7 @@ use crate::i18n::{Idioma, Mensaje};
 
 pub use agregado::{CifraTokens, GrupoVersion, por_version};
 pub use fila::{FASES_TOKENS, Fila, fila};
+pub use presupuesto::{Dictamen, SIN_FUENTE, dictamen, motivo_sin_fuente};
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "metricas";

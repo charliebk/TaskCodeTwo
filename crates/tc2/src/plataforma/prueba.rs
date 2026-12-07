@@ -3,7 +3,8 @@
 //! `#[path]` para que haya una sola copia (4D-29).
 
 #[path = "../../tests/comun/plataforma.rs"]
-#[allow(clippy::panic)]
+// `Apuntes` y `Nada` solo los usan los tests de integracion.
+#[allow(clippy::panic, dead_code)]
 mod comun;
 
 pub(crate) use comun::{Doble, Parcial};

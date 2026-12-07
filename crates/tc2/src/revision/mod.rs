@@ -1,5 +1,6 @@
 //! `tc2 review [--json] TASK-NNN` (F6-2): empuja la rama de la tarea y abre
-//! su PR contra su base (`develop`, o su lote con `base:`, F4-7) con la
+//! su PR contra su base (`develop`, su lote con `base:`, F4-7, o `main` para
+//! `hotfix/*`, F7-3) con la
 //! identidad del agente (ADR F1-6, decision 1;
 //! adenda F6-2), pasa la tarea a `en-revision` y dice como esta el check
 //! `revision-ia`.
@@ -194,6 +195,65 @@ pub fn revision_ia(p: &dyn Plataforma, pr: u64, revisor_id: Option<u64>) -> &'st
     }
 }
 
+/// La rama de la tarea `t` y su base, si la orden `nombre` la admite: sin
+/// rama, `sin-rama`; base `main` desde una rama que no es `hotfix/*` (y
+/// `lote/*` si no `con_lote`), `carril-no-soportado` con `rama=` y el texto
+/// `carril` de la orden. Lo usan `review` y `finish`.
+pub(crate) fn rama_y_base(
+    t: &Tarea,
+    nombre: &str,
+    carril: &'static crate::i18n::Texto,
+    con_lote: bool,
+) -> Result<(String, String), Informe> {
+    let id = t.id.as_str();
+    let Some(rama) = t.rama.clone() else {
+        return Err(
+            Fallo::de_tarea("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA), id).informe(nombre),
+        );
+    };
+    let base = t.base_en(&rama).to_owned();
+    let main_sin_hotfix = base == "main" && !rama.starts_with(crate::tarea::PREFIJO_HOTFIX);
+    if main_sin_hotfix || (!con_lote && base.starts_with(crate::tarea::PREFIJO_LOTE)) {
+        return Err(Fallo::de_tarea(
+            "carril-no-soportado",
+            Mensaje::nuevo(carril).con("rama", rama.as_str()),
+            id,
+        )
+        .informe(nombre)
+        .con("rama", rama.as_str()));
+    }
+    Ok((rama, base))
+}
+
+/// TASK-170b: el commit `sha` de la linea 4D de `## Autorrevision` tiene que
+/// estar en la rama local `rama` (ancestro: anotar la linea crea commits
+/// detras) y no en `origin/<base>` (ya traido). Si no, `rechazada
+/// motivo=autorrevision-4d-fuera-de-rama` con `commit=` y `rama=`.
+fn autorrevision_en_rama(
+    g: &Git,
+    principal: &Path,
+    id: &str,
+    (rama, base): (&str, &str),
+    sha: &str,
+) -> Result<(), Informe> {
+    let en_rama = git::contiene(g, principal, NOMBRE, sha, &format!("refs/heads/{rama}"))?;
+    let base_remota = format!("refs/remotes/{}", git::en_origin(base));
+    if en_rama && !git::contiene(g, principal, NOMBRE, sha, &base_remota)? {
+        return Ok(());
+    }
+    Err(Fallo::de_tarea(
+        "autorrevision-4d-fuera-de-rama",
+        Mensaje::nuevo(&txt::AUTORREVISION_4D_FUERA_DE_RAMA)
+            .con("commit", sha)
+            .con("rama", rama)
+            .con("base", base),
+        id,
+    )
+    .informe(NOMBRE)
+    .con("commit", sha)
+    .con("rama", rama))
+}
+
 fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let (g, dir, ahora) = (e.base.git, e.base.dir, e.base.ahora);
     // 1. Lo de ahora del remoto: el estado y la rama.
@@ -207,22 +267,9 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         return Err(estado::con_dueno(i, sondeo.dueno.login()));
     }
     let (t, cuerpo) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
-    // 3. La rama, contra `develop` (D3) o su lote (F4-7) y con su worktree.
-    let Some(rama) = t.rama.clone() else {
-        return Err(
-            Fallo::de_tarea("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA), id).informe(NOMBRE),
-        );
-    };
-    let base = t.base_en(&rama).to_owned();
-    if base == "main" {
-        return Err(Fallo::de_tarea(
-            "carril-no-soportado",
-            Mensaje::nuevo(&txt::CARRIL_NO_SOPORTADO).con("rama", rama.as_str()),
-            id,
-        )
-        .informe(NOMBRE)
-        .con("rama", rama.as_str()));
-    }
+    // 3. La rama, contra `develop` (D3), su lote (F4-7) o `main` si es un
+    // hotfix (F7-3), y con su worktree.
+    let (rama, base) = rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, true)?;
     let wt = principal.join(git::CARPETA_WORKTREES).join(id);
     let registrado = wt.exists()
         && git::worktrees(g, &principal, NOMBRE)?
@@ -245,6 +292,13 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
             Fallo::rechazada("plataforma", Mensaje::nuevo(&txt::SIN_ORIGIN)).informe(NOMBRE),
         );
     };
+    // TASK-170b: el sha de la linea 4D (la puerta de `Revisar` ya exigio que
+    // se lea), de la rama y no de la base, antes de empujar.
+    if operacion::exige_autorrevision_4d(&cuerpo)
+        && let Ok(Some(a)) = cuerpo.autorrevision_4d()
+    {
+        autorrevision_en_rama(g, &principal, id, (&rama, &base), &a.sha)?;
+    }
     // 4. La seleccion de revision (F6-3), con el diff de la rama y lo de la
     // base; no cambia nada si falla: lo dice en `avisos`.
     let sel = seleccion_de(g, &principal, (&rama, &base), (&t, &cuerpo), e.claude);
@@ -550,6 +604,110 @@ mod tests {
              - Tarea: `taskcodetwo/tareas:TASK-048/tarea.md`\n\
              - Plan: `taskcodetwo/tareas:TASK-048/planificacion/plan-final.md`\n\n\
              Abierto por `tc2 review TASK-048` con la identidad del agente (F6-2).\n"
+        );
+    }
+
+    /// TASK-170b (C1): el sha de la linea 4D vale si es un commit de la rama
+    /// que no esta en `origin/<base>`; el de la base o uno que no existe dan
+    /// `autorrevision-4d-fuera-de-rama` con `commit=` y `rama=`.
+    #[test]
+    fn contiene_el_sha_de_la_rama_y_no_el_de_la_base() -> crate::git::prueba::R<()> {
+        use crate::git::prueba::{aislar, carpeta, entorno, sh};
+        let raiz = carpeta("revision-autorrevision-4d")?;
+        aislar(&raiz)?;
+        sh(&raiz, &raiz, &["init", "-q", "-b", "develop", "repo"])?;
+        let repo = raiz.join("repo");
+        let commit = |m: &str| -> crate::git::prueba::R<String> {
+            sh(&raiz, &repo, &["commit", "-q", "--allow-empty", "-m", m])?;
+            sh(&raiz, &repo, &["rev-parse", "HEAD"])
+        };
+        let de_base = commit("base")?;
+        sh(
+            &raiz,
+            &repo,
+            &["update-ref", "refs/remotes/origin/develop", &de_base],
+        )?;
+        sh(
+            &raiz,
+            &repo,
+            &["switch", "-q", "-c", "feature/task-001-uno"],
+        )?;
+        let de_rama = commit("trabajo")?;
+        commit("anota la autorrevision")?;
+        let g = Git::nuevo().con_entorno(entorno(&raiz));
+        let comprobar = |sha: &str| {
+            autorrevision_en_rama(
+                &g,
+                &repo,
+                "TASK-001",
+                ("feature/task-001-uno", "develop"),
+                sha,
+            )
+        };
+        comprobar(&de_rama[..8]).map_err(|i| i.linea())?;
+        for sha in [&de_base[..8], "deadbeef"] {
+            let i = comprobar(sha)
+                .err()
+                .ok_or(format!("{sha} tenia que fallar"))?;
+            assert_eq!(
+                i.valor("motivo"),
+                Some("autorrevision-4d-fuera-de-rama"),
+                "{}",
+                i.linea()
+            );
+            assert_eq!(i.valor("commit"), Some(sha), "{}", i.linea());
+            assert_eq!(i.valor("rama"), Some("feature/task-001-uno"));
+        }
+        Ok(())
+    }
+
+    /// TASK-054b T8 y TASK-056c T8: la guarda de rama y base de `review` y
+    /// `finish`: sin rama, `sin-rama`; `hotfix/*` contra `main`, la rama y
+    /// `main` (con lote o sin el); otra rama contra `main`,
+    /// `carril-no-soportado` con `rama=`; un lote solo si la orden lo admite;
+    /// `develop`, la rama y su base.
+    #[test]
+    fn rama_y_base_de_la_tarea() {
+        let txt = &txt::CARRIL_NO_SOPORTADO;
+        let mut t = Tarea::nueva("TASK-001", "Uno", "2026-12-01");
+        let motivo = |r: Result<(String, String), Informe>| {
+            r.err().and_then(|i| i.valor("motivo").map(str::to_owned))
+        };
+        assert_eq!(
+            motivo(rama_y_base(&t, NOMBRE, txt, true)).as_deref(),
+            Some("sin-rama")
+        );
+        t.rama = Some("hotfix/task-001-uno".to_owned());
+        let hotfix = Ok(("hotfix/task-001-uno".to_owned(), "main".to_owned()));
+        assert_eq!(rama_y_base(&t, NOMBRE, txt, true), hotfix);
+        assert_eq!(rama_y_base(&t, NOMBRE, txt, false), hotfix);
+        // Otra rama contra `main` (solo en memoria: `base:` no admite `main`).
+        t.rama = Some("feature/task-001-uno".to_owned());
+        t.base = Some("main".to_owned());
+        for con_lote in [true, false] {
+            let main = rama_y_base(&t, NOMBRE, txt, con_lote).err();
+            assert_eq!(
+                main.as_ref().and_then(|i| i.valor("motivo")),
+                Some("carril-no-soportado")
+            );
+            assert_eq!(
+                main.as_ref().and_then(|i| i.valor("rama")),
+                Some("feature/task-001-uno")
+            );
+        }
+        t.base = Some("lote/uno".to_owned());
+        assert_eq!(
+            rama_y_base(&t, NOMBRE, txt, true),
+            Ok(("feature/task-001-uno".to_owned(), "lote/uno".to_owned()))
+        );
+        assert_eq!(
+            motivo(rama_y_base(&t, NOMBRE, txt, false)).as_deref(),
+            Some("carril-no-soportado")
+        );
+        t.base = None;
+        assert_eq!(
+            rama_y_base(&t, NOMBRE, txt, false),
+            Ok(("feature/task-001-uno".to_owned(), "develop".to_owned()))
         );
     }
 }

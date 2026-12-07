@@ -32,18 +32,18 @@ finish en develop, Resultado obligatorio, release y hotfix.
 Métricas, presupuesto de tokens, ciclo de iteración, guía.
 
 ### H9 — Actualización de proyectos, piloto y 2.0.0
-taskctl actualizar, E2E, seguridad, auditoría externa, piloto en OpenDockTrading y ToolsaWeb.
+taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topoplanet (ToolsaWeb descartada el 2026-12-01, TASK-171) y piloto final en TaskCodeTwo.
 
 ### H11 — Panel web: dashboard y planificación
-`tc2 panel`: pestaña Dashboard (progreso, producción diaria, coste por tarea y persona) y pestaña Planificación (tareas por persona y predecesoras).
+`tc2 panel`: pestaña Dashboard con los mismos bloques y estadísticas que el panel de Topoplanet (`herramientas/panel`), más la persona de cada tarea, y pestaña Planificación (tareas por persona y predecesoras).
 <!-- manual:fin -->
 
 ## Estado del trabajo
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-058a (en diseño)
-- **Listas para empezar:** TASK-054, TASK-056, TASK-061, TASK-063, TASK-067, TASK-129
+- **En marcha:** TASK-058b (en diseño)
+- **Listas para empezar:** TASK-061, TASK-062, TASK-089, TASK-063, TASK-066, TASK-067, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -97,7 +97,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H3 — Comandos del flujo
 
-14 de 14 terminadas.
+16 de 16 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -115,10 +115,12 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-082 | F3-11 Aviso de solape entre tareas en curso | — | TASK-033 | ✅ terminada |
 | — | TASK-083 | F3-13 Estimacion por fase de cada tarea al planificar | — | TASK-029, TASK-075 | ✅ terminada |
 | — | TASK-084 | F3-12 Progreso en vivo: fases que faltan y tiempo restante | — | TASK-018, TASK-083 | ✅ terminada |
+| — | TASK-172a | pausa con worktree, push, nota y reanudar (parte a de TASK-172) | media | — | ✅ terminada |
+| — | TASK-172b | coste al parar (parte b de TASK-172) | media | TASK-172a | ✅ terminada |
 
 ## H4 — Diseño, aprobación y relevo
 
-7 de 9 terminadas.
+12 de 13 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -129,8 +131,12 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-039 | F4-4 Orquestador del modo automatico | — | TASK-033, TASK-037, TASK-048, TASK-085 | ✅ terminada |
 | — | TASK-086 | F4-7 taskctl lote: secuencia de tareas sin preguntas | — | TASK-039, TASK-074, TASK-085 | ✅ terminada |
 | — | TASK-088 | F4-9 Progreso del lote en el terminal | — | TASK-084, TASK-086 | ✅ terminada |
-| 7 | TASK-087 | F4-8 Fallos, presupuesto, reanudacion e informe del lote | — | TASK-058a, TASK-086 | espera a TASK-058a |
-| 23 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064, TASK-069 | espera a TASK-064, TASK-069 |
+| — | TASK-087a | Arrastres de TASK-086 y TASK-039 (parte a de TASK-087) | — | TASK-058a, TASK-086 | ✅ terminada |
+| — | TASK-087b | Apartar en cascada (parte b de TASK-087) | — | TASK-087a | ✅ terminada |
+| — | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | ✅ terminada |
+| — | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | ✅ terminada |
+| — | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | ✅ terminada |
+| 15 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064, TASK-069 | espera a TASK-064, TASK-069 |
 
 ## H5 — Verificación sin redundancia
 
@@ -162,51 +168,59 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H7 — Integración y publicación
 
-0 de 5 terminadas.
+13 de 13 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
-| 1 | TASK-054 | F7-1 finish: merge en develop por la cola cuando pasan las puertas | — | TASK-018, TASK-051 | lista para empezar |
-| 2 | TASK-055 | F7-2 Resultado obligatorio en cada tarea | — | TASK-054 | espera a TASK-054 |
-| 3 | TASK-056 | F7-3 release y hotfix con tag y notas desde los PR | — | TASK-017 | lista para empezar |
-| 4 | TASK-057 | F7-4 CHANGELOG generado al publicar, no en cada cierre | — | TASK-056 | espera a TASK-056 |
-| 5 | TASK-170 | F7-5 Regla 4D preventiva en todo el ciclo del plugin | — | TASK-055 | espera a TASK-055 |
+| — | TASK-054a | modelo de puertas y operacion Terminar (parte a de TASK-054) | — | TASK-018, TASK-051 | ✅ terminada |
+| — | TASK-054b | orden finish (parte b de TASK-054) | — | TASK-054a | ✅ terminada |
+| — | TASK-055a | Resultado obligatorio en finish y autorrevision en la peticion de implementacion (parte a de TASK-055) | — | TASK-054a, TASK-054b | ✅ terminada |
+| — | TASK-055b | Regla 4D en las instrucciones de la revisora y en el informe (parte b de TASK-055) | — | TASK-055a | ✅ terminada |
+| — | TASK-055c | finish exige Regla 4D en el ultimo informe de revision (parte c de TASK-055) | — | TASK-055b | ✅ terminada |
+| — | TASK-056a | primitivas Git de tag y notas (parte a de TASK-056) | — | TASK-017 | ✅ terminada |
+| — | TASK-056b | orden tc2 release (parte b de TASK-056) | — | TASK-056a | ✅ terminada |
+| — | TASK-056c | hotfix por review y finish y release reproducible (parte c de TASK-056) | — | TASK-056b | ✅ terminada |
+| — | TASK-057a | CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057) | — | TASK-056a, TASK-056b, TASK-056c | ✅ terminada |
+| — | TASK-057b | hotfix, convergencia y adendas de ADR (parte b de TASK-057) | — | TASK-057a | ✅ terminada |
+| — | TASK-170a | reutilizacion obligatoria en approve (parte a de TASK-170) | — | TASK-055a, TASK-055b, TASK-055c | ✅ terminada |
+| — | TASK-170b | autorrevision 4D exigida en review y Disfraz mas estricto (parte b de TASK-170) | — | TASK-170a | ✅ terminada |
+| — | TASK-170c | candidatos de duplicacion deterministas en local (parte c de TASK-170) | — | TASK-170b | ✅ terminada |
 
 ## H8 — Equipo, métricas e iteración del método
 
-0 de 9 terminadas.
+2 de 9 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
-| 6 | TASK-058a | nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058) | — | TASK-042, TASK-051 | ▶ en diseño |
-| 8 | TASK-058b | hallazgos por severidad y «a la primera» (parte b de TASK-058) | — | TASK-058a | espera a TASK-058a |
-| 9 | TASK-058c | minutos de CI repetidos por la API (parte c de TASK-058) | — | TASK-058b | espera a TASK-058b |
-| 10 | TASK-059 | F8-2 Presupuesto de tokens por carril con desglose | — | TASK-058a | espera a TASK-058a |
-| 11 | TASK-060 | F8-3 Ciclo de iteracion | — | TASK-058a, TASK-058b, TASK-058c | espera a TASK-058a, TASK-058b, TASK-058c |
-| 12 | TASK-061 | F8-4 Espejo opcional en issues de GitHub o GitLab | — | TASK-032 | lista para empezar |
-| 13 | TASK-062 | F8-5 Guia de una pagina y referencia generada desde el codigo | — | TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054, TASK-055, TASK-056, TASK-057, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084 | espera a TASK-054, TASK-055, TASK-056, TASK-057 |
-| 14 | TASK-089 | F8-6 Medicion del acierto de skills, agentes y modelo | — | TASK-058a, TASK-085 | espera a TASK-058a |
-| 15 | TASK-090 | F8-7 Metricas finales de cada tarea y de cada lote | — | TASK-058a, TASK-058b, TASK-083 | espera a TASK-058a, TASK-058b |
+| — | TASK-058a | nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058) | — | TASK-042, TASK-051 | ✅ terminada |
+| 1 | TASK-058b | hallazgos por severidad y «a la primera» (parte b de TASK-058) | — | TASK-058a | ▶ en diseño |
+| 2 | TASK-058c | minutos de CI repetidos por la API (parte c de TASK-058) | — | TASK-058b | espera a TASK-058b |
+| — | TASK-059 | F8-2 Presupuesto de tokens por carril con desglose | — | TASK-058a | ✅ terminada |
+| 3 | TASK-060 | F8-3 Ciclo de iteracion | — | TASK-058a, TASK-058b, TASK-058c | espera a TASK-058b, TASK-058c |
+| 4 | TASK-061 | F8-4 Espejo opcional en issues de GitHub o GitLab | — | TASK-032 | lista para empezar |
+| 5 | TASK-062 | F8-5 Guia de una pagina y referencia generada desde el codigo | — | TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084 | lista para empezar |
+| 6 | TASK-089 | F8-6 Medicion del acierto de skills, agentes y modelo | — | TASK-058a, TASK-085 | lista para empezar |
+| 7 | TASK-090 | F8-7 Metricas finales de cada tarea y de cada lote | — | TASK-058a, TASK-058b, TASK-083 | espera a TASK-058b |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
-0 de 13 terminadas.
+1 de 13 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
-| 16 | TASK-063 | F9-1 taskctl actualizar --simular | — | TASK-013, TASK-020 | lista para empezar |
-| 17 | TASK-064 | F9-2 taskctl actualizar | — | TASK-018, TASK-063 | espera a TASK-063 |
-| 18 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064 | espera a TASK-064 |
-| 19 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054, TASK-055, TASK-056, TASK-057, TASK-076, TASK-077, TASK-081, TASK-082 | espera a TASK-054, TASK-055, TASK-056, TASK-057 |
-| 20 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
-| 21 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
-| 22 | TASK-069 | F9-7 Piloto: OpenDockTrading actualizado y 10 tareas con la 2.0 | — | TASK-064 | espera a TASK-064 |
-| 24 | TASK-070 | F9-8 ToolsaWeb actualizado y 10 tareas con la 2.0 | — | TASK-069, TASK-040 | espera a TASK-069, TASK-040 |
-| 25 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062 | espera a TASK-062 |
-| 26 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087 | espera a TASK-066, TASK-087 |
-| 27 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-070 | espera a TASK-040, TASK-070 |
-| 28 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064 | espera a TASK-064 |
-| 29 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-070, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-070, TASK-071, TASK-092, TASK-093 |
+| 8 | TASK-063 | F9-1 taskctl actualizar --simular | — | TASK-013, TASK-020 | lista para empezar |
+| 9 | TASK-064 | F9-2 taskctl actualizar | — | TASK-018, TASK-063 | espera a TASK-063 |
+| 10 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064 | espera a TASK-064 |
+| 11 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-076, TASK-077, TASK-081, TASK-082 | lista para empezar |
+| 12 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
+| 13 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
+| 14 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064 | espera a TASK-064 |
+| 16 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062 | espera a TASK-062 |
+| 17 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066 |
+| 18 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
+| 19 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064 | espera a TASK-064 |
+| 20 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 |
+| — | TASK-171 | F9-0 Rectificar el H9: piloto unico en Topoplanet | simple | — | ✅ terminada |
 
 ## H11 — Panel web: dashboard y planificación
 
@@ -214,18 +228,18 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
-| 30 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | media | — | lista para empezar |
-| 31 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | media | TASK-129 | espera a TASK-129 |
-| 32 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | media | TASK-130, TASK-058a | espera a TASK-130, TASK-058a |
-| 33 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | media | TASK-129 | espera a TASK-129 |
-| 34 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | media | TASK-131, TASK-132 | espera a TASK-131, TASK-132 |
-| 35 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | alta | TASK-130, TASK-132, TASK-122 | espera a TASK-130, TASK-132 |
-| 36 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | media | TASK-134 | espera a TASK-134 |
-| 37 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el dashboard de referencia de ToolsaWeb | media | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 |
+| 21 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | media | — | lista para empezar |
+| 22 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | media | TASK-129 | espera a TASK-129 |
+| 23 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | media | TASK-130, TASK-058a | espera a TASK-130 |
+| 24 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | media | TASK-129 | espera a TASK-129 |
+| 25 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | media | TASK-131, TASK-132 | espera a TASK-131, TASK-132 |
+| 26 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | alta | TASK-130, TASK-132, TASK-122 | espera a TASK-130, TASK-132 |
+| 27 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | media | TASK-134 | espera a TASK-134 |
+| 28 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | media | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 |
 
 ## H0 — H0
 
-52 de 52 terminadas.
+52 de 63 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -281,3 +295,14 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-167 | Regla 4D: Scripts, workflows y xtask | — | — | ✅ terminada |
 | — | TASK-168 | Regla 4D: Menores de codigo | — | — | ✅ terminada |
 | — | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | ✅ terminada |
+| 29 | TASK-173 | tc2 finish encola en la merge queue | — | — | lista para empezar |
+| 30 | TASK-174 | tc2 finish comprueba la base del PR | — | — | lista para empezar |
+| 31 | TASK-175 | orden que escriba la Autorrevision en la rama de estado | — | — | lista para empezar |
+| 32 | TASK-176 | avisos de desviacion y diluvio de la Regla 4D | — | — | lista para empezar |
+| 33 | TASK-177 | medicion de la Regla 4D entre auditorias | — | — | lista para empezar |
+| 34 | TASK-178 | candidatos 4D en el prompt del revisor IA de CI | — | — | lista para empezar |
+| 35 | TASK-179 | descartar el codigo movido en los candidatos 4D | — | — | lista para empezar |
+| 36 | TASK-180 | publicar el check carril en CI | — | — | lista para empezar |
+| 37 | TASK-181 | helper comun del parseo del id de tarea en las ordenes | — | — | lista para empezar |
+| 38 | TASK-182 | helper de test para convertir listas de str en Vec de String | — | — | lista para empezar |
+| 39 | TASK-183 | unificar los comparadores de globs | — | — | lista para empezar |

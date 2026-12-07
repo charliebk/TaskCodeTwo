@@ -161,15 +161,21 @@ pub fn filas(estado: &dyn Estado, proyecto: &str) -> Result<(Vec<Fila>, usize), 
             continue;
         };
         let carpeta = ruta.split_once('/').map_or("", |(c, _)| c);
-        let prefijo = format!("{carpeta}/revision/");
-        let informes: Vec<&str> = rutas
-            .iter()
-            .filter_map(|r| r.strip_prefix(&prefijo))
-            .filter(|n| !n.contains('/'))
-            .collect();
-        filas.push(fila(proyecto, doc, &informes));
+        filas.push(fila(proyecto, doc, &informes_de(&rutas, carpeta)));
     }
     Ok((filas, ilegibles))
+}
+
+/// Los nombres de los ficheros de `<carpeta>/revision/` mismo entre `rutas`
+/// (uno en una subcarpeta no es una ronda): lo que [`fila`] espera en
+/// `informes`. Lo comparten `filas` y el informe del lote (TASK-087e).
+pub(crate) fn informes_de<'r>(rutas: &'r [String], carpeta: &str) -> Vec<&'r str> {
+    let prefijo = format!("{carpeta}/revision/");
+    rutas
+        .iter()
+        .filter_map(|r| r.strip_prefix(prefijo.as_str()))
+        .filter(|n| !n.contains('/'))
+        .collect()
 }
 
 #[cfg(test)]

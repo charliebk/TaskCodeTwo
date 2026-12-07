@@ -3,13 +3,16 @@
 //! leer lo que devuelve una operacion, el catalogo vacio de los escenarios
 //! con git real (4D-30), y el instante fijo, la persona de los escenarios, el
 //! `tarea.md` de partida y la fila de transicion que anade una operacion
-//! (A7-04; aqui desde 4D-31, antes en `ciclo::prueba`).
+//! (A7-04; aqui desde 4D-31, antes en `ciclo::prueba`), y un informe de
+//! revision IA guardado (TASK-055c).
 
 use std::collections::BTreeMap;
 
 use super::{Cambio, Estado, Fallo, Operacion};
+use crate::hallazgos::{Dictamen, InformeTarea};
 use crate::identidad::{Cuenta, Quien};
 use crate::plataforma::Proveedor;
+use crate::revision::GuardarRevision;
 use crate::tarea::{Asignado, Cuerpo, DESCARTADA, Tarea};
 
 /// Catalogo de anotaciones que no reconoce ninguna.
@@ -70,6 +73,26 @@ pub(crate) fn fila(fase: &str, por: &str) -> String {
         "| 2026-11-17T10:20:30Z | {fase} | manual | {por} | {} |\n",
         crate::VERSION
     )
+}
+
+/// El informe en verde, sin hallazgos, de la ronda `ronda` de la tarea `id`
+/// sobre el commit de 40 caracteres `c` (TASK-055c).
+pub(crate) fn informe(id: &str, c: char, ronda: u32) -> InformeTarea {
+    InformeTarea::nuevo(
+        id,
+        (1, &c.to_string().repeat(40), ronda),
+        ("success", Dictamen::Verde),
+        "r",
+        Vec::new(),
+    )
+}
+
+/// El JSON y el `.md` de [`informe`] con sus rutas, como los publica
+/// [`GuardarRevision`] (Ana).
+pub(crate) fn guardado(id: &str, c: char, ronda: u32) -> [(String, String); 2] {
+    GuardarRevision::nueva(id, &ana(), &informe(id, c, ronda))
+        .ficheros()
+        .map(|(r, t)| (r, t.to_owned()))
 }
 
 /// Estado en memoria: ruta -> contenido.

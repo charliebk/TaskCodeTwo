@@ -2,8 +2,20 @@
 
 crate::i18n::textos! {
     USO_LOTE {
-        es: "uso: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre>",
-        en: "usage: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name>",
+        es: "uso: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutos>] [--informe] (enteros mayores que 0)",
+        en: "usage: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutes>] [--informe] (integers greater than 0)",
+    }
+    PRESUPUESTO {
+        es: "la siguiente tarea (tarea=) pasaria del presupuesto del lote: lo gastado (gastado=) mas una tarea tipica (tipica=) supera el tope (presupuesto=) en excede=; no se reserva ni se aparta nada. Para seguir, amplialo: repite tc2 lote con --reanudar y la cifra nueva",
+        en: "the next task (tarea=) would exceed the batch budget: what was spent (gastado=) plus a typical task (tipica=) goes over the limit (presupuesto=) in excede=; nothing is reserved or set aside. To go on, raise it: run tc2 lote again with --reanudar and the new figure",
+    }
+    PRESUPUESTO_SIN_REANUDAR {
+        es: "el presupuesto pedido no es el del diario del lote: solo se cambia con --reanudar, que lo anota; repite con --reanudar o sin las cifras",
+        en: "the requested budget is not the one in the batch log: it only changes with --reanudar, which records it; run again with --reanudar or without the figures",
+    }
+    PARADO {
+        es: "el lote esta parado (parada=, en su diario) y no sigue solo: lo decide una persona; para seguir sin repetir lo integrado ni lo apartado, repite tc2 lote con --reanudar",
+        en: "the batch is stopped (parada=, in its log) and does not go on by itself: a person decides; to go on without repeating what was merged or set aside, run tc2 lote again with --reanudar",
     }
     NADA {
         es: "ninguna tarea pedida entra en el lote: mira fuera= (motivo de cada una), arreglalo y repite tc2 lote",

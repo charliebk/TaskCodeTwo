@@ -104,6 +104,41 @@ pub(crate) fn listar_arbol(git: &Git, dir: &Path, op: &str, commit: &str) -> Pas
     Ok(v)
 }
 
+/// Rutas de los ficheros de `commit` de `tope` bytes o menos, ordenadas, por
+/// el tamano que da `ls-tree -l` (sin leer el contenido: un binario de
+/// cientos de MB no llega a memoria; IMP-1 de TASK-170c). Los submodulos y
+/// las entradas sin tamano no cuentan.
+pub(crate) fn listar_arbol_hasta(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    commit: &str,
+    tope: u64,
+) -> Paso<Vec<String>> {
+    let s = exigir(
+        git,
+        dir,
+        op,
+        Subcomando::LsTree,
+        &["-r", "-z", "-l", "--end-of-options", commit],
+    )?;
+    // Cada entrada: `<modo> <tipo> <objeto> <tamano>\t<ruta>`, con el
+    // tamano alineado con espacios.
+    let mut v: Vec<String> = s
+        .split('\0')
+        .filter_map(|e| {
+            let (cabeza, ruta) = e.split_once('\t')?;
+            let mut c = cabeza.split_whitespace();
+            let tamano: u64 = (c.nth(1) == Some("blob"))
+                .then(|| c.nth(1)?.parse().ok())
+                .flatten()?;
+            (tamano <= tope).then(|| ruta.to_owned())
+        })
+        .collect();
+    v.sort();
+    Ok(v)
+}
+
 /// Contenido de `ruta` en `commit`.
 pub(crate) fn leer_blob(git: &Git, dir: &Path, op: &str, commit: &str, ruta: &str) -> Paso<String> {
     exigir(
@@ -535,6 +570,23 @@ mod tests_stdin {
                 "n={n}"
             );
         }
+    }
+
+    /// IMP-1 de TASK-170c: `listar_arbol_hasta` deja fuera, por el tamano
+    /// del arbol, el fichero que pasa del tope (incluido el de justo un byte
+    /// mas) y conserva el del tope exacto, tambien en subcarpetas.
+    #[test]
+    fn listar_arbol_hasta_filtra_por_tamano_sin_leer() {
+        let d = repo("arbol-hasta");
+        let git = Git::nuevo().con_entorno(entorno(&d));
+        std::fs::create_dir_all(d.join("sub")).unwrap();
+        std::fs::write(d.join("justo.txt"), "1234").unwrap();
+        std::fs::write(d.join("sub").join("chico.rs"), "12").unwrap();
+        std::fs::write(d.join("grande.bin"), "12345").unwrap();
+        sh(&d, &d, &["add", "."]).unwrap();
+        sh(&d, &d, &["commit", "-q", "-m", "uno"]).unwrap();
+        let v = listar_arbol_hasta(&git, &d, "prueba", "HEAD", 4).expect("ls-tree");
+        assert_eq!(v, vec!["justo.txt".to_owned(), "sub/chico.rs".to_owned()]);
     }
 
     /// Git falso que delega en el real salvo lo que intercepte su guion:

@@ -13,6 +13,7 @@
 mod diff;
 pub(crate) mod estado;
 mod guardar;
+mod notas;
 #[cfg(test)]
 pub(crate) mod prueba;
 mod puerto;
@@ -22,8 +23,13 @@ mod tag;
 mod worktree;
 
 pub use diff::{diff_tarea, ficheros_de_rama};
+pub(crate) use diff::{renombres, texto_de_rama};
 pub use estado::{Cambio, Sello};
-pub use guardar::guardar;
+pub use guardar::{
+    DIRECTORIOS_SECRETO, DIRECTORIOS_SECRETO_RAIZ, EXCEPCIONES_SECRETO, PATRONES_SECRETO,
+    TAMANO_MAX, guardar, guardar_todo,
+};
+pub use notas::{es_merge_del_primer_padre, merge_con_segundo_padre, notas_release};
 pub use puerto::{ErrorGit, Git, PREFIJO_REFS_PROPIAS, SalidaCruda, SalidaGit, Subcomando};
 pub use rama::{
     comprobar_id, comprobar_id_salvo, crear_rama_y_worktree, fechas_de_ramas, ids_con_rama,
@@ -33,7 +39,7 @@ pub use remoto::{
     ESPERAS_PUSH, FalloRemoto, actualizar_principal, actualizar_rama, clasificar_fallo_remoto,
     fetch, push,
 };
-pub use tag::tag_anotado;
+pub use tag::{es_tag_de_release, tag_anotado, ultimo_tag};
 pub use worktree::{quitar_worktree, worktree_publicado};
 
 use std::path::{Component, Path, PathBuf};
@@ -150,6 +156,15 @@ pub(crate) fn es_ancestro(git: &Git, dir: &Path, op: &str, a: &str, b: &str) -> 
                 .diagnostico(git_fallo(Subcomando::MergeBase, &s)))
         }
     }
+}
+
+/// Si el commit `sha`, que viene de texto, existe y esta contenido en
+/// `referencia` (que tambien tiene que existir). Unico sitio que combina
+/// [`commit_de`] con [`es_ancestro`] para validar un sha leido de una tarea.
+pub(crate) fn contiene(git: &Git, dir: &Path, op: &str, sha: &str, referencia: &str) -> Paso<bool> {
+    Ok(commit_de(git, dir, op, sha)?.is_some()
+        && commit_de(git, dir, op, referencia)?.is_some()
+        && es_ancestro(git, dir, op, sha, referencia)?)
 }
 
 /// Rama local en la que esta `dir`, o `None` si HEAD esta suelto.

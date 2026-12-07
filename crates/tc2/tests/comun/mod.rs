@@ -35,6 +35,10 @@ use tc2::git::Git;
 
 static CONTADOR: AtomicUsize = AtomicUsize::new(0);
 
+/// `config.yml` de la base con el origen de los checks (GitHub y el revisor
+/// 99001): lo usan `review` y `finish`.
+pub const CONFIG_REVISOR: &str = "---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n";
+
 /// Gitconfig de cada fixture. Sin mantenimiento ni gc automaticos: tras un
 /// `git commit`, git los lanza en segundo plano y crean y borran
 /// `.git/objects/maintenance.lock` mientras el test toma una instantanea

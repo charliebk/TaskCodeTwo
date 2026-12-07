@@ -102,6 +102,10 @@ crate::i18n::textos! {
         es: "el plan-final.md de la tarea {id} es el esqueleto sin rellenar: publica el plan con tc2 plan guardar antes de aprobarlo",
         en: "the plan-final.md of task {id} is the unfilled skeleton: publish the plan with tc2 plan guardar before approving it",
     }
+    PLAN_SIN_REUTILIZACION {
+        es: "el plan-final.md de la tarea {id} no trae ## Reutilizacion (Regla 4D) rellena: escribe que helper, funcion o script que ya existe se reutiliza (fichero:linea y sus usos) y, si algo se crea nuevo, por que no sirve lo que hay; publicalo con tc2 plan guardar y vuelve a aprobar",
+        en: "the plan-final.md of task {id} has no filled ## Reutilizacion (Regla 4D): write which existing helper, function or script is reused (file:line and its uses) and, if something new is created, why the existing one does not fit; publish it with tc2 plan guardar and approve again",
+    }
     SIN_RONDA {
         es: "la tarea {id} no tiene ninguna ronda de planificacion: lanza tc2 plan {id} antes de pedir cambios",
         en: "task {id} has no planning round: run tc2 plan {id} before requesting changes",

@@ -121,9 +121,18 @@ pub(crate) fn entrada_merge(sha: &str, exigir_persona: impl FnOnce() -> Paso<()>
     exigir_persona()
 }
 
-/// Entrada de `integrar-en-lote` (agente): el sha completo y el ID de la
-/// tarea del trailer, sin llamar si no valen.
-pub(crate) fn entrada_integrar(sha: &str, tarea: &str) -> Paso<()> {
+/// La tarea de `integrar-en-lote` (el trailer `Tarea:`) y la rama
+/// `lote/<nombre>` de su lote (la unica base que se acepta).
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct EnLote<'a> {
+    pub tarea: &'a str,
+    pub base: &'a str,
+}
+
+/// Entrada de `integrar-en-lote` (agente): el sha completo, el ID de la
+/// tarea del trailer y la rama `lote/<nombre>` del lote, sin llamar si no
+/// valen.
+pub(crate) fn entrada_integrar(sha: &str, lote: EnLote<'_>) -> Paso<()> {
     if !es_sha(sha) {
         return Err(uso(
             INTEGRAR_EN_LOTE,
@@ -131,25 +140,37 @@ pub(crate) fn entrada_integrar(sha: &str, tarea: &str) -> Paso<()> {
             &t::SHA_ESPERADO_COMPLETO,
         ));
     }
-    if !crate::tarea::id_valido(tarea) {
+    if !crate::tarea::id_valido(lote.tarea) {
         return Err(uso(INTEGRAR_EN_LOTE, "id-invalido", &t::INTEGRAR_SIN_TAREA));
+    }
+    if !crate::tarea::rama_de_lote_valida(lote.base) {
+        return Err(uso(
+            INTEGRAR_EN_LOTE,
+            "base-invalida",
+            &t::INTEGRAR_SIN_LOTE,
+        ));
     }
     Ok(())
 }
 
-/// `integrar-en-lote` solo mergea un PR cuya base es una rama de lote
-/// (`lote/<nombre>`): contra `develop`, `main` u otra, `rechazada
+/// `integrar-en-lote` solo mergea un PR cuya base es exactamente la rama de
+/// su lote (`esperada`, `lote/<nombre>`; MEN-2 de TASK-086): contra
+/// `develop`, `main`, otro `lote/*` u otra, `rechazada
 /// motivo=base-no-es-lote` antes de escribir nada (el merge en `develop` es
 /// de la persona, F1-6 decision 4).
-pub(crate) fn base_de_lote(pr: u64, base: &str) -> Paso<()> {
-    if crate::tarea::rama_de_lote_valida(base) {
+pub(crate) fn base_de_lote(pr: u64, base: &str, esperada: &str) -> Paso<()> {
+    if base == esperada {
         return Ok(());
     }
     Err(Informe::nuevo(INTEGRAR_EN_LOTE, Resultado::Rechazada)
         .con("pr", pr.to_string())
         .con("base", base)
         .con("motivo", "base-no-es-lote")
-        .diagnostico(Mensaje::nuevo(&t::BASE_NO_ES_LOTE).con("base", base)))
+        .diagnostico(
+            Mensaje::nuevo(&t::BASE_NO_ES_LOTE)
+                .con("base", base)
+                .con("esperada", esperada),
+        ))
 }
 
 /// Titulo y cuerpo del merge de `integrar-en-lote` del PR `pr` de la tarea

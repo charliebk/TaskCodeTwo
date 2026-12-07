@@ -84,7 +84,11 @@
           "type": "string",
           "minLength": 1
         },
-        "evidencia": { "$ref": "#/$defs/evidencia" }
+        "evidencia": { "$ref": "#/$defs/evidencia" },
+        "regla_4d": {
+          "description": "opcional (TASK-055b): la D de la Regla 4D que incumple el hallazgo; el informe de la tarea la resume en ## Regla 4D",
+          "enum": ["duplicacion", "desviacion", "diluvio", "disfraz"]
+        }
       }
     },
     "evidencia": {
@@ -288,6 +292,7 @@
             "fuera-de-tope",
             "hallazgo-invalido",
             "id-repetido",
+            "severidad-bajo-minimo-4d",
             "sin-evidencia",
             "evidencia-incompleta",
             "linea-fuera-del-diff",

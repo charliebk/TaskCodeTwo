@@ -245,6 +245,8 @@ pub struct Politica {
     pub paradas: Vec<Fase>,
     /// Si puede ir en un lote (F1-16).
     pub lote: bool,
+    /// Tope de tokens del carril (F8-2); `None` sin tope.
+    pub presupuesto_tokens: Option<u64>,
 }
 
 impl Politica {
@@ -263,6 +265,7 @@ impl Politica {
                 vec![Fase::MergePr]
             },
             lote: carril != Carril::RiesgoAlto,
+            presupuesto_tokens: None,
         }
     }
 
@@ -286,6 +289,7 @@ impl Politica {
             p.lote = false;
         }
         p.perfil = p.perfil.max(c.perfil.unwrap_or(Perfil::Rapida));
+        p.presupuesto_tokens = tope_tokens_mas_estricto(p.presupuesto_tokens, c.presupuesto_tokens);
         p
     }
 
@@ -306,7 +310,17 @@ impl Politica {
             self.anadir(*f);
         }
         self.lote &= otra.lote;
+        self.presupuesto_tokens =
+            tope_tokens_mas_estricto(self.presupuesto_tokens, otra.presupuesto_tokens);
         self
+    }
+}
+
+/// El tope mas estricto (menor cifra); si solo uno tiene tope, ese.
+fn tope_tokens_mas_estricto(a: Option<u64>, b: Option<u64>) -> Option<u64> {
+    match (a, b) {
+        (None, t) | (t, None) => t,
+        (Some(x), Some(y)) => Some(x.min(y)),
     }
 }
 
@@ -344,8 +358,9 @@ pub fn politica(
                     aprobaciones: 1,
                     paradas: vec![Fase::MergePr, Fase::Tag],
                     lote: false,
+                    presupuesto_tokens: None,
                 },
-                "hotfix" if rama.starts_with("hotfix/") => Politica {
+                "hotfix" if rama.starts_with(crate::tarea::PREFIJO_HOTFIX) => Politica {
                     base: "main",
                     roles_min: 1,
                     plan: false,
@@ -353,6 +368,7 @@ pub fn politica(
                     aprobaciones: 1,
                     paradas: vec![Fase::MergePr, Fase::Tag],
                     lote: false,
+                    presupuesto_tokens: None,
                 },
                 _ => return Err("sin-fila"),
             };
@@ -487,6 +503,7 @@ pub fn accion(
 }
 
 #[cfg(test)]
+#[allow(clippy::expect_used, clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -525,6 +542,7 @@ mod tests {
                     revisoras_extra: Vec::new(),
                     lote: None,
                     perfil: None,
+                    presupuesto_tokens: None,
                 },
             );
             x
@@ -585,7 +603,37 @@ mod tests {
             revisoras_extra: Vec::new(),
             lote: None,
             perfil: None,
+            presupuesto_tokens: None,
         }
+    }
+
+    /// F8-2: el tope del carril llega a la politica; el mas estricto gana.
+    #[test]
+    fn presupuesto_tokens_del_carril() {
+        let mut cfg = Config::suelo();
+        cfg.politica_carriles.insert(
+            Carril::Fix,
+            PoliticaCarril {
+                presupuesto_tokens: Some(5000),
+                ..pc()
+            },
+        );
+        let p = politica(Carril::Fix, "fix", ("develop", "x"), &cfg)
+            .expect("fix contra develop tiene fila");
+        assert_eq!(p.presupuesto_tokens, Some(5000));
+        assert!(crate::metricas::dictamen(Some(5001), p.presupuesto_tokens).excede());
+        assert!(!crate::metricas::dictamen(Some(5000), p.presupuesto_tokens).excede());
+        // Mutacion: leer lote.presupuesto_tokens no aplica (sigue None en suelo).
+        assert_eq!(
+            Config::suelo()
+                .lote
+                .as_ref()
+                .and_then(|l| l.presupuesto_tokens),
+            None
+        );
+        // El menor gana (0 es el tope mas estricto si aparece por union).
+        assert_eq!(tope_tokens_mas_estricto(Some(5000), Some(0)), Some(0));
+        assert_eq!(tope_tokens_mas_estricto(None, Some(5000)), Some(5000));
     }
 
     /// Configuraciones validas que endurecen (las de la PoC D de F1-10).

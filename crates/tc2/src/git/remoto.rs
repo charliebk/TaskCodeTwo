@@ -404,7 +404,7 @@ fn push_paso(git: &Git, dir: &Path, op: &str, esperas: &[Duration]) -> Paso<Info
 }
 
 /// La rama actual, si es de tarea (ni HEAD suelto ni `develop`/`main`).
-fn rama_de_tarea(git: &Git, dir: &Path, op: &str) -> Paso<String> {
+pub(crate) fn rama_de_tarea(git: &Git, dir: &Path, op: &str) -> Paso<String> {
     match rama_actual(git, dir, op)? {
         None => Err(Informe::nuevo(op, Resultado::Rechazada)
             .con("motivo", "sin-rama")

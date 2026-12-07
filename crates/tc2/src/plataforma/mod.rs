@@ -468,11 +468,11 @@ pub trait Plataforma {
     /// `integrar-en-lote` (agente; F4-7, ADR F1-16 decision 5): merge commit
     /// del PR `pr` de la tarea `tarea` en su rama de lote si su head sigue
     /// siendo `sha` (el revisado, CAS). Solo si la base del PR es
-    /// `lote/<nombre>` (se lee antes de escribir); el mensaje lleva el
-    /// trailer `Tarea: <tarea>`. Por defecto, `rechazada
-    /// motivo=no-soportada`.
-    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str) -> Informe {
-        let _ = (pr, sha, tarea);
+    /// exactamente `base`, la `lote/<nombre>` del lote (se lee antes de
+    /// escribir; otro `lote/*` tampoco vale); el mensaje lleva el trailer
+    /// `Tarea: <tarea>`. Por defecto, `rechazada motivo=no-soportada`.
+    fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str, base: &str) -> Informe {
+        let _ = (pr, sha, tarea, base);
         Informe::nuevo(
             operaciones::INTEGRAR_EN_LOTE,
             crate::contrato::Resultado::Rechazada,

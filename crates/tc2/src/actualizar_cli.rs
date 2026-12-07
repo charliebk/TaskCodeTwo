@@ -38,59 +38,6 @@ pub const NOMBRE: &str = "actualizar";
 
 pub use crate::instalacion::{Modo, detectar_modo, limpiar_old, ruta_old};
 
-/// Compara dos versiones `X.Y.Z[-pre]` con las reglas de semver: el nucleo
-/// por numeros y, a igual nucleo, una prerelease es anterior a la estable;
-/// entre prereleases, identificador a identificador (los numericos por valor
-/// y antes que los alfanumericos). `None` si alguna no es una version.
-pub fn comparar(a: &str, b: &str) -> Option<Ordering> {
-    let (na, pa) = partes_version(a)?;
-    let (nb, pb) = partes_version(b)?;
-    Some(na.cmp(&nb).then_with(|| match (pa, pb) {
-        (None, None) => Ordering::Equal,
-        (None, Some(_)) => Ordering::Greater,
-        (Some(_), None) => Ordering::Less,
-        (Some(x), Some(y)) => comparar_pre(x, y),
-    }))
-}
-
-fn partes_version(v: &str) -> Option<([u64; 3], Option<&str>)> {
-    if !distribucion::version_valida(v) {
-        return None;
-    }
-    let (nucleo, pre) = match v.split_once('-') {
-        Some((n, p)) => (n, Some(p)),
-        None => (v, None),
-    };
-    let mut n = [0u64; 3];
-    for (i, p) in nucleo.split('.').enumerate() {
-        *n.get_mut(i)? = p.parse().ok()?;
-    }
-    Some((n, pre))
-}
-
-fn comparar_pre(a: &str, b: &str) -> Ordering {
-    let mut ia = a.split('.');
-    let mut ib = b.split('.');
-    loop {
-        match (ia.next(), ib.next()) {
-            (None, None) => return Ordering::Equal,
-            (None, Some(_)) => return Ordering::Less,
-            (Some(_), None) => return Ordering::Greater,
-            (Some(x), Some(y)) => {
-                let o = match (x.parse::<u64>(), y.parse::<u64>()) {
-                    (Ok(m), Ok(n)) => m.cmp(&n),
-                    (Ok(_), Err(_)) => Ordering::Less,
-                    (Err(_), Ok(_)) => Ordering::Greater,
-                    (Err(_), Err(_)) => x.cmp(y),
-                };
-                if o != Ordering::Equal {
-                    return o;
-                }
-            }
-        }
-    }
-}
-
 /// Opciones de la orden.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Opciones {
@@ -204,9 +151,9 @@ fn elegir(pares: &[(String, String)], target: Target, tag: Option<&str>) -> Opti
                 || t.strip_prefix(p.version.as_str())
                     .is_some_and(|r| r.starts_with('-'))
         }),
-        None => {
-            candidatos.max_by(|a, b| comparar(&a.version, &b.version).unwrap_or(Ordering::Equal))
-        }
+        None => candidatos.max_by(|a, b| {
+            distribucion::comparar(&a.version, &b.version).unwrap_or(Ordering::Equal)
+        }),
     }
 }
 
@@ -285,7 +232,7 @@ pub fn actualizar(
             );
     };
     let actual = crate::VERSION;
-    let orden = comparar(actual, &publicado.version);
+    let orden = distribucion::comparar(actual, &publicado.version);
     // Sin --version solo se sube; con --version se instala esa, salvo si ya
     // es la que hay.
     let nada_que_hacer = match op.version {
@@ -875,28 +822,6 @@ mod tests {
             comprobar_attestation(Some("tc2-gh-que-no-existe-en-ningun-path"), f),
             Ok(Attestation::SinGh)
         );
-    }
-
-    /// TASK-027, criterio 3: orden de versiones con prereleases.
-    #[test]
-    fn comparar_versiones_con_prerelease() {
-        use Ordering::{Equal, Greater, Less};
-        for (a, b, o) in [
-            ("1.0.0", "1.0.0", Equal),
-            ("1.0.0", "1.0.1", Less),
-            ("1.10.0", "1.9.0", Greater),
-            ("2.0.0-rc.1", "2.0.0", Less),
-            ("2.0.0", "2.0.0-rc.1", Greater),
-            ("2.0.0-rc.2", "2.0.0-rc.10", Less),
-            ("2.0.0-alpha", "2.0.0-alpha.1", Less),
-            ("2.0.0-1", "2.0.0-alpha", Less),
-            ("2.0.0-beta", "2.0.0-alpha", Greater),
-            ("1.9.9", "2.0.0-rc.1", Less),
-        ] {
-            assert_eq!(comparar(a, b), Some(o), "{a} {b}");
-        }
-        assert_eq!(comparar("1.0", "1.0.0"), None);
-        assert_eq!(comparar("1.0.0", "x"), None);
     }
 
     #[test]

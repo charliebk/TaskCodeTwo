@@ -379,8 +379,11 @@ pub(crate) fn ruta_tareas(r: &str) -> Result<String, &'static Texto> {
     match partes.as_slice() {
         ["tareas", resto @ ..] if !resto.is_empty() => {
             let segunda = resto.first().copied().unwrap_or("");
-            if resto.len() == 1 && segunda.eq_ignore_ascii_case("ROADMAP.md") {
-                Err(&t::ROADMAP_RESERVADA)
+            let generado = [crate::estado::ROADMAP, crate::estado::CHANGELOG]
+                .iter()
+                .any(|g| segunda.eq_ignore_ascii_case(g));
+            if resto.len() == 1 && generado {
+                Err(&t::GENERADOS_RESERVADOS)
             } else if es_carpeta_de_tarea(segunda) {
                 Err(&t::CARPETAS_DE_TAREA_RESERVADAS)
             } else {
@@ -452,6 +455,7 @@ mod tests {
             ("tareas/../docs/x", "bajo tareas/"),
             ("../x", "raiz"),
             ("tareas/roadmap.MD", "ROADMAP"),
+            ("tareas/Changelog.md", "CHANGELOG"),
             ("tareas/task-012/tarea.md", "TASK-NNN"),
             ("tareas/.GIT/x", ".git"),
             ("tareas/aux.md", "Windows"),
