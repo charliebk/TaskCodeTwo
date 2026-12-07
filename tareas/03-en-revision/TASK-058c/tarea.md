@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 18000
 tokens_implementacion: 716898
-tokens_revision: null
+tokens_revision: 2046567
 creado: 2026-12-01
 actualizado: 2026-12-07
 dependencias: [TASK-058b]
@@ -47,11 +47,14 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-07T17:47:29Z | diseno | manual | - | - | - | - | - | 18000 | - | - |
 | 2026-12-07T22:17:29Z | implementacion | sesion:9bec67ab-3cfb-43e8-be88-ff55c82b5349 | 18 | 72824 | 642370 | 1686 | 0 | 716898 | - | - |
+| 2026-12-07T22:32:14Z | revision | agente:aad918e8fd97ffbfc | 38 | 123793 | 1911070 | 11666 | 6 | 2046567 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — e2d93bb7
 - 4D — e2d93bb7: helper buscado (`ronda::CheckRun`, `puertas::ID_ACTIONS`, `conexion::leer_paginas`, `identidad::conectar_produccion`), usos buscados (sin `leer_revision` ni `prs_abiertos` state=open), criterios 1-2 citados, 5 tests mutados (`repetidas_si_el_par…`, `el_repo_no_suma…`, `github_lee_el_resumen…`, `la_nota…` via `orden_metricas_uso_y_json`, `sin_credencial…`).
+- rust-wasm-reviewer — 68c4e97f
+- 4D ronda 1 — 68c4e97f: helper buscado (`ci::lineas_de_resumen`, `ci::repetidas`, sin doble de `Plataforma` en el crate: lectura inyectada como funcion), usos buscados (`leer_ci_tarea` eliminado, sin otros usos), criterios 1-2 citados, 2 tests mutados (`rama_compartida_se_lee_una_vez`, `repo_sin_dato_si_no_hay_pr_o_falla_una_rama`).
 
 ## Resultado
 
