@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 |---|---|---|---|---|
 | 2026-12-07T17:41:33Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-07T17:47:35Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-07T17:47:41Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
