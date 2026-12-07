@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 18000
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-01
@@ -37,3 +37,10 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-07T17:41:33Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-07T17:47:35Z | approve | automatico | automatico | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-07T17:47:29Z | diseno | manual | - | - | - | - | - | 18000 | - | - |
