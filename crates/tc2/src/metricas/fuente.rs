@@ -148,12 +148,25 @@ pub fn abrir<'a>(g: &'a Git, dir: &Path) -> Result<Abierto<'a>, Informe> {
     })
 }
 
-/// Las filas de las tareas de `estado`, de `proyecto`, y cuantos
-/// `tarea.md` no se pudieron leer.
-pub fn filas(estado: &dyn Estado, proyecto: &str) -> Result<(Vec<Fila>, usize), Fallo> {
+/// La rama declarada en el frontmatter (`None` si falta o esta vacia).
+fn rama_de(doc: &crate::tarea::Documento) -> Option<String> {
+    match doc {
+        crate::tarea::Documento::Formato1(t, _) => (!t.rama.is_empty()).then(|| t.rama.clone()),
+        crate::tarea::Documento::Formato2(t, _) => t.rama.clone().filter(|r| !r.is_empty()),
+    }
+}
+
+/// Filas, rama de cada una (paralela a las filas; no entra en [`Fila`]) e
+/// ilegibles.
+pub type FilasConRama = (Vec<Fila>, Vec<Option<String>>, usize);
+
+/// Las filas de las tareas de `estado`, de `proyecto`, la rama de cada una
+/// y cuantos `tarea.md` no se pudieron leer.
+pub fn filas(estado: &dyn Estado, proyecto: &str) -> Result<FilasConRama, Fallo> {
     let rutas = estado.rutas();
     let leidas = estado::tareas(estado, &rutas)?;
     let mut filas = Vec::new();
+    let mut ramas = Vec::new();
     let mut ilegibles = 0;
     for (ruta, doc) in &leidas {
         let Ok(doc) = doc else {
@@ -167,9 +180,10 @@ pub fn filas(estado: &dyn Estado, proyecto: &str) -> Result<(Vec<Fila>, usize), 
         let nombres: Vec<&str> = archivos.iter().map(String::as_str).collect();
         let leidos = estado.leer_varios(&rutas_rev)?;
         let f = fila(proyecto, doc, &nombres);
+        ramas.push(rama_de(doc));
         filas.push(con_hallazgos(f, doc, &nombres, &leidos));
     }
-    Ok((filas, ilegibles))
+    Ok((filas, ramas, ilegibles))
 }
 
 /// Los nombres de los ficheros de `<carpeta>/revision/` (sin subcarpetas).
@@ -248,8 +262,9 @@ mod tests {
             ),
             ("TASK-002/tarea.md", "no es un tarea.md".to_owned()),
         ]);
-        let (f, ilegibles) = filas(&e, "p")?;
+        let (f, ramas, ilegibles) = filas(&e, "p")?;
         assert_eq!(f.len(), 1);
+        assert_eq!(ramas.len(), 1);
         assert_eq!(f.first().and_then(|x| x.rondas), Some(1));
         assert_eq!(ilegibles, 1);
         Ok(())
@@ -273,7 +288,7 @@ mod tests {
             ("TASK-001/tarea.md", t.to_owned()),
             ("TASK-001/revision/revision-ia-aaaaaaaaaaaa.json", json),
         ]);
-        let (f, _) = filas(&e, "p")?;
+        let (f, _, _) = filas(&e, "p")?;
         assert_eq!(f.len(), 1);
         assert_eq!(f[0].rondas, Some(1));
         assert!(f[0].a_la_primera);

@@ -29,8 +29,8 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 ~60 min: (arbol, perfil) con mas de un `ejecutada` en las lineas de F5-2, por tarea (PR) y por repo, via el puerto `Plataforma`. La cifra de 15 de 44 de TASK-403 sale de ficheros locales de ToolsaWeb y no se reproduce por la API: se dice asi, no se finge.
 
 ## Criterios de aceptacion
-- [ ] `tc2 metricas` da los minutos de CI repetidos por tarea (PR) y por repo desde las lineas `arbol=… ejecutada|reutilizada` de F5-2 leidas por el puerto `Plataforma`
-- [ ] La salida documenta que la cifra de TASK-403 (15 de 44) no es reproducible por la API y por que
+- [x] `tc2 metricas` da los minutos de CI repetidos por tarea (PR) y por repo desde las lineas `arbol=… ejecutada|reutilizada` de F5-2 leidas por el puerto `Plataforma`
+- [x] La salida documenta que la cifra de TASK-403 (15 de 44) no es reproducible por la API y por que
 
 ## Transiciones
 
@@ -45,3 +45,16 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-07T17:47:29Z | diseno | manual | - | - | - | - | - | 18000 | - | - |
+
+## Autorrevision
+
+- code-quality-reviewer — (pendiente commit)
+- 4D — (pendiente commit): helper buscado (`ronda::CheckRun`, `puertas::ID_ACTIONS`, `conexion::leer_paginas`, `identidad::conectar_produccion`), usos buscados (sin `leer_revision` ni `prs_abiertos` state=open), criterios 1-2 citados, 5 tests mutados (`repetidas_si_el_par…`, `el_repo_no_suma…`, `github_lee_el_resumen…`, `la_nota…` via `orden_metricas_uso_y_json`, `sin_credencial…`).
+
+## Resultado
+
+**Implementado (F8-1, parte c).** Modulo puro `metricas/ci.rs` (parseo de linea F5-2 y `repetidas`), puerto `Plataforma::verificacion_de_rama` (default no-soportada; GitHub: PR `state=all`, commits, summaries verdes `verificacion`/Actions), `fuente::filas` devuelve rama en paralelo, `metricas::orden` tabla/JSON `ci` con `nota_task_403`. Sin token la tabla local sigue y la nota se imprime.
+
+**Criterios.** C1: tests `repetidas_si_el_par_tiene_dos_ejecutadas`, `el_repo_no_suma_las_tareas`, `github_lee_el_resumen_de_verificacion`. C2: `orden_metricas_uso_y_json` afirma nota con `.estado/verificar-selectiva.txt` y ausencia de `minutos=15`.
+
+**No incluido.** Minutos de reloj de Actions (`started_at`/`completed_at`); lectura del artefacto GitLab.

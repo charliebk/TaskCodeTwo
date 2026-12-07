@@ -25,7 +25,7 @@ use super::puertas::{self, EstadoCheck, Lecturas, Origenes, Puerta};
 use super::{
     Creada, EstadoPuerta, FalloLectura, Firma, LEER_REVISION, ModeloPuertas, Paso, Personas,
     PlanObservado, Plataforma, PrAbierto, Proveedor, PuertasLeidas, ReglasLeidas,
-    RevisionPublicada, Usuario, aplicar_en_lote,
+    RevisionPublicada, Usuario, VERIFICACION_DE_RAMA, aplicar_en_lote,
 };
 use crate::contrato::{Informe, Resultado, corto};
 use crate::git::es_sha;
@@ -60,7 +60,14 @@ enum Endpoint<'a> {
     Usuario,
     Repo,
     Pr(u64),
-    PrsAbiertos { cabeza: &'a str, base: &'a str },
+    PrsAbiertos {
+        cabeza: &'a str,
+        base: &'a str,
+    },
+    /// PRs de `cabeza` en cualquier estado (abierto o cerrado), mas reciente primero.
+    PrsDeCabeza {
+        cabeza: &'a str,
+    },
     TodosLosPrsAbiertos,
     CrearPr,
     Merge(u64),
@@ -71,6 +78,7 @@ enum Endpoint<'a> {
     CheckRunsDeRama(&'a str),
     Anotaciones(u64),
     Reviews(u64),
+    CommitsDelPr(u64),
     PermisosWorkflow,
     Commit(&'a str),
 }
@@ -88,6 +96,13 @@ impl Endpoint<'_> {
                     "{r}/pulls?head={}&base={}&state=open&per_page=100",
                     codificar(cabeza),
                     codificar(base)
+                ),
+            ),
+            Self::PrsDeCabeza { cabeza } => (
+                Metodo::Get,
+                format!(
+                    "{r}/pulls?head={}&state=all&per_page=100",
+                    codificar(cabeza)
                 ),
             ),
             Self::TodosLosPrsAbiertos => {
@@ -111,10 +126,17 @@ impl Endpoint<'_> {
                 format!("{r}/check-runs/{id}/annotations?per_page=100"),
             ),
             Self::Reviews(n) => (Metodo::Get, format!("{r}/pulls/{n}/reviews?per_page=100")),
+            Self::CommitsDelPr(n) => (Metodo::Get, format!("{r}/pulls/{n}/commits?per_page=100")),
             Self::PermisosWorkflow => (Metodo::Get, format!("{r}/actions/permissions/workflow")),
             Self::Commit(sha) => (Metodo::Get, format!("{r}/commits/{sha}")),
         }
     }
+}
+
+#[derive(Deserialize)]
+struct CommitDePrApi {
+    #[serde(default)]
+    sha: String,
 }
 
 #[derive(Deserialize)]
@@ -700,6 +722,58 @@ impl Plataforma for GitHub {
             resumen: salida.summary.unwrap_or_default(),
             aceptados,
         })
+    }
+
+    fn verificacion_de_rama(&self, rol: Rol, rama: &str) -> Paso<Option<(u64, Vec<String>)>> {
+        let op = VERIFICACION_DE_RAMA;
+        sin_revisor(op, rol)?;
+        if !rama_valida(rama) {
+            return Err(self.con.invalida_por(op, &t::RAMA_NO_VALIDA));
+        }
+        let permiso = &t::PERMISO_PR_Y_CHECKS;
+        let cabeza = format!("{}:{rama}", self.dueno());
+        let (_, ruta) = self.ep(&Endpoint::PrsDeCabeza { cabeza: &cabeza });
+        let prs: Vec<PrListaApi> = self
+            .con
+            .leer_paginas(op, rol, permiso, ruta, |c| self.con.parsear(op, c))?;
+        // El mas reciente del propio repo (API: created desc).
+        let Some(pr) = prs
+            .into_iter()
+            .find(|p| matches!((&p.head.repo, &p.base.repo), (Some(h), Some(b)) if h.id == b.id))
+        else {
+            return Ok(None);
+        };
+        let (_, ruta) = self.ep(&Endpoint::CommitsDelPr(pr.number));
+        let commits: Vec<CommitDePrApi> = self
+            .con
+            .leer_paginas(op, rol, permiso, ruta, |c| self.con.parsear(op, c))?;
+        let mut resumenes = Vec::new();
+        for c in &commits {
+            if !es_sha(&c.sha) {
+                return Err(self.con.invalida_por(op, &t::SHA_DE_PR_ABIERTO));
+            }
+            let (_, ruta) = self.ep(&Endpoint::CheckRuns(&c.sha));
+            let runs: Vec<ronda::CheckRun> =
+                self.con.leer_paginas(op, rol, permiso, ruta, |cuerpo| {
+                    self.con
+                        .parsear::<CheckRunsRevision>(op, cuerpo)
+                        .map(|x| x.check_runs)
+                })?;
+            for run in runs {
+                let app = run.app.as_ref().map(|a| a.id);
+                if run.name != "verificacion"
+                    || app != Some(puertas::ID_ACTIONS)
+                    || run.status != "completed"
+                    || run.conclusion.as_deref() != Some("success")
+                {
+                    continue;
+                }
+                if let Some(s) = run.output.and_then(|o| o.summary) {
+                    resumenes.push(s);
+                }
+            }
+        }
+        Ok(Some((pr.number, resumenes)))
     }
 
     fn merge_pr(&self, pr: u64, sha: &str) -> Informe {
