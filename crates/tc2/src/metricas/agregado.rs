@@ -46,7 +46,8 @@ pub struct GrupoVersion {
     pub tokens: [CifraTokens; 5],
     /// Terminadas con revision que aprobaron en ronda 1.
     pub aprobadas_primera: usize,
-    /// Porcentaje (un decimal) sobre [`Self::con_revision`]; `None` si es 0.
+    /// Porcentaje (un decimal) sobre [`Self::con_revision`]; `None` sin
+    /// revisadas; `Some(0.0)` si ninguna aprobo a la primera.
     pub pct_aprobada_primera: Option<f64>,
     /// Con tabla de hallazgos en todos los informes.
     pub con_hallazgos: usize,
@@ -208,6 +209,20 @@ mod tests {
         assert_eq!(diez.tokens[0].media, None);
         assert_eq!(g[1].rondas_media, None);
         assert_eq!(redondeo(2.0 / 3.0, 2), 0.67);
+    }
+
+    /// Criterio 1 / IMP-1: el % «a la primera» divide por `con_revision`,
+    /// no por `n`. Mutacion: `aprobadas / filas.len()` → 33.3 en vez de 50.
+    #[test]
+    fn pct_a_la_primera_sobre_con_revision_no_n() {
+        let mut a = f(Some("1.0.0"), TERMINADA, Some(10.0), Some(1));
+        a.a_la_primera = true;
+        let b = f(Some("1.0.0"), TERMINADA, Some(20.0), Some(2));
+        let c = f(Some("1.0.0"), TERMINADA, Some(30.0), None);
+        let g = &por_version(&[a, b, c])[0];
+        assert_eq!((g.n, g.con_revision, g.aprobadas_primera), (3, 2, 1));
+        assert_eq!(g.pct_aprobada_primera, Some(50.0));
+        assert_ne!(g.pct_aprobada_primera, Some(redondeo(100.0 / 3.0, 1)));
     }
 
     /// La cifra de plan a finish es la mediana, no la media: con 10, 20 y
