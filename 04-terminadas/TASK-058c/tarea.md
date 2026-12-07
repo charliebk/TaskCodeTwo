@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 18000
 tokens_implementacion: 716898
-tokens_revision: 2046567
+tokens_revision: 4234509
 creado: 2026-12-01
 actualizado: 2026-12-07
 dependencias: [TASK-058b]
@@ -41,6 +41,7 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 | 2026-12-07T17:47:41Z | start | automatico | persona | 0.22.0 |
 | 2026-12-07T22:17:29Z | review | automatico | persona | 0.22.0 |
 | 2026-12-07T22:38:23Z | review | automatico | persona | 0.22.0 |
+| 2026-12-07T23:44:28Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -49,6 +50,7 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 | 2026-12-07T17:47:29Z | diseno | manual | - | - | - | - | - | 18000 | - | - |
 | 2026-12-07T22:17:29Z | implementacion | sesion:9bec67ab-3cfb-43e8-be88-ff55c82b5349 | 18 | 72824 | 642370 | 1686 | 0 | 716898 | - | - |
 | 2026-12-07T22:32:14Z | revision | agente:aad918e8fd97ffbfc | 38 | 123793 | 1911070 | 11666 | 6 | 2046567 | 1 | rust-wasm-reviewer |
+| 2026-12-07T22:42:48Z | revision | agente:a9425b0789c028b95 | 46 | 111062 | 2061722 | 15112 | 8 | 2187942 | 2 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -63,4 +65,13 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 
 **Criterios.** C1: tests `repetidas_si_el_par_tiene_dos_ejecutadas`, `el_repo_no_suma_las_tareas`, `github_lee_el_resumen_de_verificacion`. C2: `orden_metricas_uso_y_json` afirma nota con `.estado/verificar-selectiva.txt` y ausencia de `minutos=15`.
 
+**Revision.** Ronda 1 (rust-wasm-reviewer): IMP-1 las tareas de un lote comparten rama y se leia una vez por tarea, inflando la cifra por repo y repitiendo llamadas; MEN-1 el repo daba 0 sin dato; MEN-2 sin test de la orquestacion. Los tres corregidos en 68c4e97f (`ci_de_proyecto` lee cada rama una vez, repo `—` si falla alguna lectura o no hay PR, lectura inyectada y probada con un doble). Ronda 2 acotada: aprobada sin hallazgos nuevos. Nada quedo sin corregir.
+
 **No incluido.** Minutos de reloj de Actions (`started_at`/`completed_at`); lectura del artefacto GitLab.
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 357 min
+- Paso de la hora: 357 min reales frente a 60 estimados
+- Cierre (finish): 937 s, de 2026-12-07T23:28:51Z a 2026-12-07T23:44:28Z
