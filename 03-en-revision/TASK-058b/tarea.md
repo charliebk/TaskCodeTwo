@@ -40,6 +40,7 @@ Parte b del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 | 2026-12-07T00:44:15Z | approve | automatico | automatico | 0.20.0 |
 | 2026-12-07T00:44:35Z | start | automatico | persona | 0.20.0 |
 | 2026-12-07T14:01:07Z | review | automatico | persona | 0.22.0 |
+| 2026-12-07T16:01:01Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
