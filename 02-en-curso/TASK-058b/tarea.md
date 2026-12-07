@@ -29,8 +29,8 @@ Parte b del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 ~45 min: desde las tablas de `revision/informe-revision-*.md` de la 0.16 y las anotaciones del check `revision-ia` de la 2.0 (F6-5, ya en `hallazgos`). Reproduce el 0 % y el 4–5 %.
 
 ## Criterios de aceptacion
-- [ ] `tc2 metricas` da hallazgos por severidad y el porcentaje «a la primera» por version y repo, desde las tablas de informes de la 0.16 y las anotaciones del check `revision-ia` de la 2.0
-- [ ] Reproduce el 0 % de la 0.16 y el 4–5 % de la 0.14 de docs/auditoria/EFECTO-016-2026-11-13.md
+- [x] `tc2 metricas` da hallazgos por severidad y el porcentaje «a la primera» por version y repo, desde las tablas de informes de la 0.16 y las anotaciones del check `revision-ia` de la 2.0
+- [x] Reproduce el 0 % de la 0.16 y el 4–5 % de la 0.14 de docs/auditoria/EFECTO-016-2026-11-13.md
 
 ## Transiciones
 
@@ -45,3 +45,15 @@ Parte b del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-07T00:44:01Z | diseno | manual | - | - | - | - | - | 8000 | - | - |
+
+## Autorrevision
+
+- 4D: helper buscado (`tabla_md::celdas`, `hallazgos::InformeTarea` / `AceptadoDe`, veredicto taskctl en `metricas/hallazgos.rs`), usos buscados (sin segundo parser de tablas ni `hallazgos::veredicto`), criterios 1–2 citados, 4 tests mutados (`resumir_016` sin clave revisor+id, `a_la_primera` sin veredicto, paridad `pctAprobadaPrimera`, fuente 2.0 solo nombres md).
+
+## Resultado
+
+**Implementado (F8-1, parte b).** Modulo puro `metricas/hallazgos.rs` (`leer_tabla_016`, `resumir_016` / `resumir_20`, veredictos fail-closed), extension de `Fila` (`hallazgos`, `veredicto_ronda1`, `a_la_primera`), `fuente::filas` lee blobs de `revision/`, `GrupoVersion` con `aprobadas_primera`, `pct_aprobada_primera`, hallazgos por severidad; tabla/JSON/i18n actualizados.
+
+**Criterios.** C1: tests `resumir_016_cuenta_una_vez_por_revisor_id`, `a_la_primera_solo_ronda_1_aprobada`, `fuente_20_desde_informe_tarea`, `fila_20_desde_revision_ia`; `paridad_con_taskctl_metricas` ampliada (fixture existente). C2: `tc2 metricas --por-version --hasta 2026-11-13 --repo ToolsaWeb --repo OpenDockTrading` → 0.16.0 **0 % (0)** en ambos repos; 0.14.0 **4,8 %** (ToolsaWeb) y **3,8 %** (OpenDockTrading), dentro del 4–5 % de EFECTO.
+
+**No incluido.** Origen de hallazgos (F8-6), informe de lote (TASK-087e sigue con placeholder), TASK-058c (minutos CI).
