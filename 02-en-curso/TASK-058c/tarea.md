@@ -48,7 +48,7 @@ Parte c del troceo de TASK-058 (F8-1 metricas: tiempo por fase, rondas, hallazgo
 
 ## Autorrevision
 
-- code-quality-reviewer — e2d93bb7
+- rust-wasm-reviewer — e2d93bb7
 - 4D — e2d93bb7: helper buscado (`ronda::CheckRun`, `puertas::ID_ACTIONS`, `conexion::leer_paginas`, `identidad::conectar_produccion`), usos buscados (sin `leer_revision` ni `prs_abiertos` state=open), criterios 1-2 citados, 5 tests mutados (`repetidas_si_el_par…`, `el_repo_no_suma…`, `github_lee_el_resumen…`, `la_nota…` via `orden_metricas_uso_y_json`, `sin_credencial…`).
 
 ## Resultado
