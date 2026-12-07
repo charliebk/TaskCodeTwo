@@ -10,9 +10,10 @@
 //!   estimacion): diseno del primer `plan` al primer `start`, curso de ahi a
 //!   la primera `review`, revision de ahi al ultimo `finish`, y total del
 //!   primer `plan` al ultimo `finish`;
-//! - rondas: el mayor N de `revision/informe-revision-N[-revisor].md`;
-//!   ninguna sin informes (no es 0);
-//! - tokens: los del frontmatter (`None` = sin registrar, no 0).
+//! - rondas: el mayor N de `revision/informe-revision-N[-revisor].md` (0.16)
+//!   o de `revision-ia-*.json` (2.0); ninguna sin informes (no es 0);
+//! - tokens: los del frontmatter (`None` = sin registrar, no 0);
+//! - hallazgos y «a la primera» (TASK-058b): [`super::hallazgos`].
 //!
 //! Una tarea con alguna fila de solo dia (`AAAA-MM-DD`, anteriores a
 //! TASK-052 de la 0.16) no tiene duraciones: taskctl las daba en dias
@@ -22,7 +23,13 @@
 //! Puro: no lee git ni ficheros.
 
 use crate::estimacion::real::{Paso, sin_pausas, ventanas_pausa};
+use crate::hallazgos::InformeTarea;
 use crate::tarea::{Cuerpo, Documento, FilaTransicion};
+
+use super::hallazgos::{
+    Informe016, ResumenHallazgos, VeredictoInforme, aprobada_a_la_primera_016, aprobada_a_la_primera_20,
+    resumir_016, resumir_20, veredicto_ronda1_016, veredicto_ronda1_20,
+};
 
 /// Las fases de los tokens, en el orden de [`Fila::tokens`] (F8-2: cinco
 /// fases; `operaciones_git` guarda bytes de salida de CLI, no usage de
@@ -60,6 +67,12 @@ pub struct Fila {
     pub rondas: Option<u32>,
     /// Tokens (o bytes en `operaciones_git`) por fase ([`FASES_TOKENS`]).
     pub tokens: [Option<u64>; 5],
+    /// Hallazgos sumados (una vez por revisor+id); ver [`ResumenHallazgos`].
+    pub hallazgos: ResumenHallazgos,
+    /// Veredicto de la ronda 1 (0.16); `None` sin informes de ronda 1.
+    pub veredicto_ronda1: Option<VeredictoInforme>,
+    /// Si cerro a la primera (una ronda y veredicto aprobada / verde).
+    pub a_la_primera: bool,
 }
 
 impl Fila {
@@ -90,21 +103,32 @@ fn marca(f: &FilaTransicion<'_>) -> Option<(i64, bool)> {
 /// La ronda de un nombre `informe-revision-N[-revisor].md` (revisor en
 /// `[a-z0-9-]`, como `INFORME_REVISION_RE` de taskctl); otro nombre, `None`.
 pub fn ronda_de_informe(nombre: &str) -> Option<u32> {
+    revisor_de_informe(nombre).map(|(r, _)| r)
+}
+
+/// Ronda y revisor de `informe-revision-N[-revisor].md`; otro nombre, `None`.
+pub fn revisor_de_informe(nombre: &str) -> Option<(u32, &str)> {
     let resto = nombre
         .strip_prefix("informe-revision-")?
         .strip_suffix(".md")?;
     let (num, revisor) = match resto.split_once('-') {
-        Some((n, r)) => (n, Some(r)),
-        None => (resto, None),
+        Some((n, r)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => (n, Some(r)),
+        None if resto.bytes().all(|b| b.is_ascii_digit()) => (resto, None),
+        _ => return None,
     };
     let revisor_ok = revisor.is_none_or(|r| {
         !r.is_empty()
             && r.bytes()
                 .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
     });
-    (revisor_ok && !num.is_empty() && num.bytes().all(|b| b.is_ascii_digit()))
-        .then(|| num.parse().ok())
-        .flatten()
+    if !revisor_ok || num.is_empty() {
+        return None;
+    }
+    Some((num.parse().ok()?, revisor.unwrap_or("")))
+}
+
+fn es_revision_ia(nombre: &str) -> bool {
+    nombre.starts_with("revision-ia-") && nombre.ends_with(".json")
 }
 
 /// La fila de `doc` en `proyecto`, con los nombres de los ficheros de su
@@ -126,25 +150,92 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
         ),
         Documento::Formato2(t, c) => (&t.id, &t.estado, t.tokens_por_fase(), c),
     };
-    let rondas = informes
+    let mut f = fila_vacia(proyecto, id, estado, tokens);
+    let solo_nombres: Vec<&str> = informes
         .iter()
-        .filter_map(|n| ronda_de_informe(n))
-        .max()
-        .filter(|n| *n > 0);
-    let mut f = Fila {
+        .filter(|n| ronda_de_informe(n).is_some() || es_revision_ia(n))
+        .copied()
+        .collect();
+    f.rondas = rondas_de_nombres(&solo_nombres);
+    duraciones(cuerpo, &mut f);
+    f
+}
+
+fn fila_vacia(
+    proyecto: &str,
+    id: &str,
+    estado: &str,
+    tokens: [Option<u64>; 5],
+) -> Fila {
+    Fila {
         proyecto: proyecto.to_owned(),
-        id: id.clone(),
-        estado: estado.clone(),
+        id: id.to_owned(),
+        estado: estado.to_owned(),
         version_cierre: None,
         dia_cierre: None,
         total_min: None,
         diseno_min: None,
         curso_min: None,
         revision_min: None,
-        rondas,
+        rondas: None,
         tokens,
-    };
-    duraciones(cuerpo, &mut f);
+        hallazgos: ResumenHallazgos::default(),
+        veredicto_ronda1: None,
+        a_la_primera: false,
+    }
+}
+
+fn rondas_de_nombres(informes: &[&str]) -> Option<u32> {
+    informes
+        .iter()
+        .filter_map(|n| ronda_de_informe(n))
+        .max()
+        .filter(|n| *n > 0)
+}
+
+/// Completa hallazgos y rondas 2.0 desde los blobs de `revision/` ya leidos.
+pub fn con_hallazgos(
+    mut f: Fila,
+    doc: &Documento,
+    nombres: &[&str],
+    contenidos: &[Option<String>],
+) -> Fila {
+    let mut md: Vec<Informe016<'_>> = Vec::new();
+    let mut json: Vec<InformeTarea> = Vec::new();
+    for (nombre, texto) in nombres.iter().zip(contenidos) {
+        let Some(texto) = texto.as_deref() else {
+            continue;
+        };
+        if let Some((ronda, revisor)) = revisor_de_informe(nombre) {
+            md.push(Informe016 {
+                fichero: nombre,
+                ronda,
+                revisor,
+                texto,
+            });
+        } else if es_revision_ia(nombre) {
+            if let Ok(inf) = serde_json::from_str::<InformeTarea>(texto) {
+                json.push(inf);
+            }
+        }
+    }
+    match doc {
+        Documento::Formato2(..) if !json.is_empty() => {
+            f.rondas = json.iter().map(|i| i.ronda).max().filter(|n| *n > 0);
+            let v1 = veredicto_ronda1_20(&json);
+            f.hallazgos = resumir_20(&json);
+            f.veredicto_ronda1 = None;
+            f.a_la_primera = aprobada_a_la_primera_20(f.rondas, v1);
+        }
+        _ => {
+            f.hallazgos = resumir_016(&md);
+            f.veredicto_ronda1 = veredicto_ronda1_016(&md);
+            if f.rondas.is_none() {
+                f.rondas = rondas_de_nombres(nombres);
+            }
+            f.a_la_primera = aprobada_a_la_primera_016(f.rondas, f.veredicto_ronda1);
+        }
+    }
     f
 }
 

@@ -44,6 +44,16 @@ pub struct GrupoVersion {
     pub rondas_media: Option<f64>,
     /// Tokens por fase ([`super::fila::FASES_TOKENS`]).
     pub tokens: [CifraTokens; 5],
+    /// Terminadas con revision que aprobaron en ronda 1.
+    pub aprobadas_primera: usize,
+    /// Porcentaje (un decimal) sobre [`Self::con_revision`]; `None` si es 0.
+    pub pct_aprobada_primera: Option<f64>,
+    /// Con tabla de hallazgos en todos los informes.
+    pub con_hallazgos: usize,
+    /// Revisadas con algun informe sin tabla (sin dato, no cero).
+    pub sin_tabla_hallazgos: usize,
+    /// Suma de hallazgos por severidad de las tareas con tabla.
+    pub hallazgos_por_severidad: [u32; 4],
 }
 
 /// `x` redondeado a `decimales` como `Math.round` de taskctl (a la mitad,
@@ -74,14 +84,44 @@ fn resumen(version: Option<String>, filas: &[&Fila]) -> GrupoVersion {
         )
     });
     let tok = |i: usize| cifra(filas.iter().map(|f| f.tokens.get(i).copied().flatten()));
+    let revisadas: Vec<&Fila> = filas
+        .iter()
+        .copied()
+        .filter(|f| f.rondas.is_some())
+        .collect();
+    let con_tabla: Vec<&Fila> = revisadas
+        .iter()
+        .filter(|f| f.hallazgos.por_severidad.is_some())
+        .copied()
+        .collect();
+    let aprobadas = revisadas.iter().filter(|f| f.a_la_primera).count();
+    let pct_aprobada_primera = (!revisadas.is_empty()).then(|| {
+        redondeo(
+            aprobadas as f64 / revisadas.len() as f64 * 100.0,
+            1,
+        )
+    });
+    let mut hallazgos_por_severidad = [0u32; 4];
+    for f in &con_tabla {
+        if let Some(c) = f.hallazgos.por_severidad {
+            for (i, v) in c.iter().enumerate() {
+                hallazgos_por_severidad[i] = hallazgos_por_severidad[i].saturating_add(*v);
+            }
+        }
+    }
     GrupoVersion {
         version,
         n: filas.len(),
         con_total: totales.len(),
         mediana_total_min: mediana(&totales),
-        con_revision: rondas.len(),
+        con_revision: revisadas.len(),
         rondas_media,
         tokens: [tok(0), tok(1), tok(2), tok(3), tok(4)],
+        aprobadas_primera: aprobadas,
+        pct_aprobada_primera,
+        con_hallazgos: con_tabla.len(),
+        sin_tabla_hallazgos: revisadas.len().saturating_sub(con_tabla.len()),
+        hallazgos_por_severidad,
     }
 }
 
@@ -116,6 +156,7 @@ pub fn por_version(filas: &[Fila]) -> Vec<GrupoVersion> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super::super::hallazgos::ResumenHallazgos;
 
     fn f(version: Option<&str>, estado: &str, total: Option<f64>, rondas: Option<u32>) -> Fila {
         Fila {
@@ -130,6 +171,9 @@ mod tests {
             revision_min: None,
             rondas,
             tokens: [None, Some(3), None, None, None],
+            hallazgos: ResumenHallazgos::default(),
+            veredicto_ronda1: None,
+            a_la_primera: false,
         }
     }
 

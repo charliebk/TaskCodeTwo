@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::NOMBRE;
-use super::fila::{Fila, fila};
+use super::fila::{Fila, con_hallazgos, fila};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{self, Estado, Fallo, Vista};
 use crate::git::{self, Git};
@@ -161,19 +161,37 @@ pub fn filas(estado: &dyn Estado, proyecto: &str) -> Result<(Vec<Fila>, usize), 
             continue;
         };
         let carpeta = ruta.split_once('/').map_or("", |(c, _)| c);
-        filas.push(fila(proyecto, doc, &informes_de(&rutas, carpeta)));
+        let prefijo = format!("{carpeta}/revision/");
+        let archivos = revision_de(&rutas, carpeta);
+        let rutas_rev: Vec<String> = archivos
+            .iter()
+            .map(|n| format!("{prefijo}{n}"))
+            .collect();
+        let nombres: Vec<&str> = archivos.iter().map(String::as_str).collect();
+        let leidos = estado.leer_varios(&rutas_rev)?;
+        let f = fila(proyecto, doc, &nombres);
+        filas.push(con_hallazgos(f, doc, &nombres, &leidos));
     }
     Ok((filas, ilegibles))
 }
 
-/// Los nombres de los ficheros de `<carpeta>/revision/` mismo entre `rutas`
-/// (uno en una subcarpeta no es una ronda): lo que [`fila`] espera en
-/// `informes`. Lo comparten `filas` y el informe del lote (TASK-087e).
-pub(crate) fn informes_de<'r>(rutas: &'r [String], carpeta: &str) -> Vec<&'r str> {
+/// Los nombres de los ficheros de `<carpeta>/revision/` (sin subcarpetas).
+pub(crate) fn revision_de(rutas: &[String], carpeta: &str) -> Vec<String> {
     let prefijo = format!("{carpeta}/revision/");
     rutas
         .iter()
         .filter_map(|r| r.strip_prefix(prefijo.as_str()))
+        .filter(|n| !n.contains('/'))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Los nombres como referencias (informe del lote, TASK-087e).
+pub(crate) fn informes_de<'r>(rutas: &'r [String], carpeta: &str) -> Vec<&'r str> {
+    let prefijo = format!("{carpeta}/revision/");
+    rutas
+        .iter()
+        .filter_map(|r| r.strip_prefix(&prefijo))
         .filter(|n| !n.contains('/'))
         .collect()
 }
@@ -236,6 +254,34 @@ mod tests {
         assert_eq!(f.len(), 1);
         assert_eq!(f.first().and_then(|x| x.rondas), Some(1));
         assert_eq!(ilegibles, 1);
+        Ok(())
+    }
+
+    /// Criterio 1: `revision-ia-*.json` fija rondas y hallazgos en formato 2.
+    #[test]
+    fn fila_20_desde_revision_ia() -> Result<(), Fallo> {
+        use crate::hallazgos::{Dictamen, InformeTarea};
+
+        let t = "---\nformato: 2\nid: TASK-001\ntitulo: \"x\"\ntipo: feature\nsprint: 8\netiquetas: []\ncomplejidad: null\ncarril: null\nestado: terminada\nmotivo: null\nplan_aprobado: false\nrama: null\nasignado_a: null\nroles:\n  diseno: {modelo: null, skills: [], regla: null}\n  implementacion: {modelo: null, skills: [], regla: null}\n  revision: {agente: null, modelo: null, skills: [], regla: null}\nestimacion: null\ntokens_diseno: null\ntokens_implementacion: null\ntokens_revision: null\ntokens_verificacion: null\ntokens_operaciones_git: null\ncreado: 2026-12-05\nactualizado: 2026-12-05\ndependencias: []\n---\n## Objetivo\n\nx.\n";
+        let json = serde_json::to_string(&InformeTarea::nuevo(
+            "TASK-001",
+            (1, &"a".repeat(40), 1),
+            ("success", Dictamen::Verde),
+            "r",
+            Vec::new(),
+        ))
+        .unwrap();
+        let e = crate::estado::prueba::EnMemoria::de_rutas(&[
+            ("TASK-001/tarea.md", t.to_owned()),
+            (
+                "TASK-001/revision/revision-ia-aaaaaaaaaaaa.json",
+                json,
+            ),
+        ]);
+        let (f, _) = filas(&e, "p")?;
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].rondas, Some(1));
+        assert!(f[0].a_la_primera);
         Ok(())
     }
 }

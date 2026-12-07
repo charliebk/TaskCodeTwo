@@ -1,6 +1,7 @@
-//! Metricas de las tareas (F8-1, parte a: TASK-058a): tiempo por fase,
-//! rondas y tokens por tarea y por version de cierre, con las cifras de la
-//! medicion de la 0.16 (`docs/auditoria/EFECTO-016-2026-11-13.md`).
+//! Metricas de las tareas (F8-1): tiempo por fase, rondas, hallazgos,
+//! «a la primera» y tokens por tarea y por version de cierre (TASK-058a/b),
+//! con las cifras de la medicion de la 0.16
+//! (`docs/auditoria/EFECTO-016-2026-11-13.md`).
 //!
 //! - [`fila`](mod@fila): la fila de una tarea, pura.
 //! - [`agregado`]: [`por_version`], puro.
@@ -13,12 +14,12 @@
 //!   `finish` es de ese dia o anterior (una sin `finish` fechado no entra).
 //!   Con `--json`, la linea en JSON con `filas` o `por_version` al lado.
 //!
-//! Hallazgos y «a la primera» (parte b) y los minutos de CI repetidos
-//! (parte c) no estan aqui todavia.
+//! Los minutos de CI repetidos (parte c, TASK-058c) no estan aqui todavia.
 
 pub mod agregado;
 pub mod fila;
 pub mod fuente;
+pub mod hallazgos;
 pub mod presupuesto;
 
 use std::path::{Path, PathBuf};
@@ -32,7 +33,12 @@ use crate::i18n::catalogo::metricas as txt;
 use crate::i18n::{Idioma, Mensaje};
 
 pub use agregado::{CifraTokens, GrupoVersion, por_version};
-pub use fila::{FASES_TOKENS, Fila, fila};
+pub use fila::{FASES_TOKENS, Fila, con_hallazgos, fila};
+pub use hallazgos::{
+    Informe016, ResumenHallazgos, SEVERIDADES, VeredictoInforme, aprobada_a_la_primera_016,
+    aprobada_a_la_primera_20, leer_tabla_016, resumir_016, resumir_20, veredicto_informe,
+    veredicto_ronda,
+};
 pub use presupuesto::{Dictamen, SIN_FUENTE, dictamen, motivo_sin_fuente};
 
 /// Nombre de la orden.
@@ -218,6 +224,16 @@ fn con_datos(i: &Informe, idioma: Idioma, (clave, datos): (&str, Value)) -> Sali
     s
 }
 
+fn severidad_json(c: [u32; 4]) -> Value {
+    Value::Object(
+        SEVERIDADES
+            .iter()
+            .zip(c)
+            .map(|(k, v)| ((*k).to_owned(), json!(v)))
+            .collect(),
+    )
+}
+
 fn fila_json(f: &Fila) -> Value {
     json!({
         "proyecto": f.proyecto,
@@ -230,6 +246,9 @@ fn fila_json(f: &Fila) -> Value {
         "curso_min": f.curso_min,
         "revision_min": f.revision_min,
         "rondas": f.rondas,
+        "a_la_primera": f.a_la_primera,
+        "hallazgos_por_severidad": f.hallazgos.por_severidad.map(severidad_json),
+        "sin_tabla_hallazgos": f.hallazgos.sin_tabla,
         "tokens": tokens_json(FASES_TOKENS.iter().zip(f.tokens).map(|(k, v)| (*k, json!(v)))),
     })
 }
@@ -247,6 +266,11 @@ fn grupos_json((proyecto, grupos): &(String, Vec<GrupoVersion>)) -> Value {
             "mediana_total_min": g.mediana_total_min,
             "con_revision": g.con_revision,
             "rondas_media": g.rondas_media,
+            "aprobadas_primera": g.aprobadas_primera,
+            "pct_aprobada_primera": g.pct_aprobada_primera,
+            "con_hallazgos": g.con_hallazgos,
+            "sin_tabla_hallazgos": g.sin_tabla_hallazgos,
+            "hallazgos_por_severidad": severidad_json(g.hallazgos_por_severidad),
             "tokens": tokens_json(FASES_TOKENS.iter().zip(g.tokens).map(|(k, c)| {
                 (*k, json!({"suma": c.suma, "con_dato": c.con_dato, "media": c.media}))
             })),
@@ -273,13 +297,28 @@ fn millones(x: f64) -> String {
     format!("{:.1} M", (x / 1e5).round() / 10.0).replace('.', ",")
 }
 
+fn pct_primera(g: &GrupoVersion) -> String {
+    celda(g.pct_aprobada_primera, |p| format!("{}% ({})", decimal(p), g.aprobadas_primera))
+}
+
 fn tabla_filas(filas: &[Fila], idioma: Idioma) -> String {
     let mut t = format!(
         "{}\n|{}\n",
         Mensaje::nuevo(&txt::CABECERA_FILAS).texto(idioma),
-        "---|".repeat(12)
+        "---|".repeat(14)
     );
     for f in filas {
+        let hall = f
+            .hallazgos
+            .por_severidad
+            .map(|c| format!("C{} I{} M{}", c[0], c[1], c[2]))
+            .unwrap_or_else(|| {
+                if f.hallazgos.sin_tabla {
+                    "sin tabla".to_owned()
+                } else {
+                    "—".to_owned()
+                }
+            });
         let mut c = vec![
             f.proyecto.clone(),
             f.id.clone(),
@@ -290,6 +329,12 @@ fn tabla_filas(filas: &[Fila], idioma: Idioma) -> String {
             c.push(celda(m, minutos));
         }
         c.push(celda(f.rondas, |r| r.to_string()));
+        c.push(if f.a_la_primera {
+            "si".to_owned()
+        } else {
+            "no".to_owned()
+        });
+        c.push(hall);
         c.extend(f.tokens.iter().map(|x| celda(*x, |v| v.to_string())));
         t.push_str(&format!("| {} |\n", c.join(" | ")));
     }
@@ -300,7 +345,7 @@ fn tabla_versiones(grupos: &[(String, Vec<GrupoVersion>)], idioma: Idioma) -> St
     let mut t = format!(
         "{}\n|{}\n",
         Mensaje::nuevo(&txt::CABECERA_VERSIONES).texto(idioma),
-        "---|".repeat(9)
+        "---|".repeat(10)
     );
     let sin = Mensaje::nuevo(&txt::SIN_VERSION).texto(idioma);
     for (p, gs) in grupos {
@@ -313,6 +358,7 @@ fn tabla_versiones(grupos: &[(String, Vec<GrupoVersion>)], idioma: Idioma) -> St
                     format!("{} (n={})", minutos(m), g.con_total)
                 }),
                 g.con_revision.to_string(),
+                pct_primera(g),
                 celda(g.rondas_media, decimal),
             ];
             c.extend(
@@ -320,6 +366,27 @@ fn tabla_versiones(grupos: &[(String, Vec<GrupoVersion>)], idioma: Idioma) -> St
                     .iter()
                     .map(|x| celda(x.media, |m| format!("{} (n={})", millones(m), x.con_dato))),
             );
+            t.push_str(&format!("| {} |\n", c.join(" | ")));
+        }
+    }
+    t.push_str(&format!(
+        "{}\n|{}\n",
+        Mensaje::nuevo(&txt::CABECERA_HALLAZGOS_VERSIONES).texto(idioma),
+        "---|".repeat(8)
+    ));
+    for (p, gs) in grupos {
+        for g in gs {
+            let s = g.hallazgos_por_severidad;
+            let c = vec![
+                p.clone(),
+                g.version.clone().unwrap_or_else(|| sin.clone()),
+                g.con_hallazgos.to_string(),
+                g.sin_tabla_hallazgos.to_string(),
+                s[0].to_string(),
+                s[1].to_string(),
+                s[2].to_string(),
+                s[3].to_string(),
+            ];
             t.push_str(&format!("| {} |\n", c.join(" | ")));
         }
     }

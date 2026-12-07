@@ -11,7 +11,7 @@ mod comun;
 
 use comun::{Fixture, con_pares, correr, escribir};
 use serde_json::Value;
-use tc2::metricas::{FASES_TOKENS, Fila, GrupoVersion, fila, por_version};
+use tc2::metricas::{FASES_TOKENS, Fila, GrupoVersion, con_hallazgos, fila, por_version};
 use tc2::tarea;
 
 const FIXTURE: &str = include_str!("fixtures/metricas/paridad-taskctl-metricas.json");
@@ -31,9 +31,24 @@ fn filas_del_fixture(v: &Value) -> Vec<Fila> {
                 .iter()
                 .map(|n| n.as_str().unwrap())
                 .collect();
-            fila("corpus", &doc, &informes)
+            let f = fila("corpus", &doc, &informes);
+            let textos: Vec<Option<String>> = informes
+                .iter()
+                .map(|_| Some("# Informe de revision\n\nVeredicto: cambios solicitados\n".to_owned()))
+                .collect();
+            con_hallazgos(f, &doc, &informes, &textos)
         })
         .collect()
+}
+
+fn hallazgos_json(v: &Value) -> [u32; 4] {
+    let o = v.as_object().unwrap();
+    [
+        o["CRITICO"].as_u64().unwrap() as u32,
+        o["IMPORTANTE"].as_u64().unwrap() as u32,
+        o["MENOR"].as_u64().unwrap() as u32,
+        o["desconocida"].as_u64().unwrap() as u32,
+    ]
 }
 
 /// Lo que dijo taskctl de una duracion: minutos, o `dia` (taskctl la dio en
@@ -133,6 +148,31 @@ fn paridad_con_taskctl_metricas() {
         for (i, k) in FASES_TOKENS.iter().enumerate().skip(3) {
             assert_eq!(g.tokens[i].con_dato, 0, "{nombre} {k} sin dato en 0.16");
         }
+        assert_eq!(
+            g.aprobadas_primera as u64,
+            t["aprobadasPrimera"].as_u64().unwrap(),
+            "{nombre} aprobadas primera"
+        );
+        assert_eq!(
+            g.pct_aprobada_primera,
+            t["pctAprobadaPrimera"].as_f64(),
+            "{nombre} pct primera"
+        );
+        assert_eq!(
+            g.con_hallazgos as u64,
+            t["conHallazgos"].as_u64().unwrap(),
+            "{nombre} con hallazgos"
+        );
+        assert_eq!(
+            g.sin_tabla_hallazgos as u64,
+            t["sinTablaHallazgos"].as_u64().unwrap(),
+            "{nombre} sin tabla"
+        );
+        assert_eq!(
+            g.hallazgos_por_severidad,
+            hallazgos_json(&t["hallazgosPorSeveridad"]),
+            "{nombre} severidad"
+        );
     }
     // El corpus cubre lo que importa: la reabierta va con su ultimo finish
     // (0.16.1 tiene 3 y 0.14.0, 2) y hay grupo sin version.
@@ -272,7 +312,7 @@ fn orden_metricas_uso_y_json() {
         "{out}"
     );
     assert!(
-        out.contains("| repo-016 | 0.14.0 | 1 | 165 (n=1) | 1 | 2 |"),
+        out.contains("| repo-016 | 0.14.0 | 1 | 165 (n=1) | 1 | 0% (0) | 2 |"),
         "{out}"
     );
 
