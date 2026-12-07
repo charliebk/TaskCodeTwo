@@ -8,9 +8,9 @@
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| IMP-1 | IMPORTANTE | corregido (68c4e97f) | crates/tc2/src/metricas/mod.rs:529-556 (`ci_de_filas`) | implementacion |
-| MEN-1 | MENOR | corregido (68c4e97f) | crates/tc2/src/metricas/mod.rs:558-578 | implementacion |
-| MEN-2 | MENOR | corregido (68c4e97f) | crates/tc2/src/metricas/mod.rs:480-582 y crates/tc2/tests/metricas.rs | implementacion |
+| IMP-1 | IMPORTANTE | corregido | crates/tc2/src/metricas/mod.rs:529-556 (`ci_de_filas`) | implementacion |
+| MEN-1 | MENOR | corregido | crates/tc2/src/metricas/mod.rs:558-578 | implementacion |
+| MEN-2 | MENOR | corregido | crates/tc2/src/metricas/mod.rs:480-582 y crates/tc2/tests/metricas.rs | implementacion |
 
 Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
 plan era ambiguo o equivocado y el codigo lo siguio; `especificacion` si el fallo esta en el
