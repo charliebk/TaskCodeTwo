@@ -33,4 +33,16 @@ crate::i18n::textos! {
         es: "Solo terminadas, por la version del ultimo finish de ## Transiciones (sin version: nunca se deduce por fecha). Plan a finish: calendario del primer plan al ultimo finish sin pausas ni tope, mediana de las tareas con dato (n). «A la primera» y rondas medias, de las revisadas (una ronda y veredicto aprobada o verde en ronda 1). Hallazgos: suma de las tareas con tabla en todos los informes (una vez por revisor+ID); «sin tabla» aparte, no como cero. Tokens: media en M de las que tienen dato (n). «—» = sin dato.",
         en: "Finished tasks only, by the version of the last finish in ## Transiciones (no version: never inferred from the date). Plan to finish: calendar time from the first plan to the last finish without pauses or cap, median of the tasks with data (n). «First time» and mean rounds over reviewed tasks (one round and approved verdict or green in round 1). Findings: sum over tasks with a findings table in every report (once per reviewer+ID); «without table» counted separately, not as zero. Tokens: mean in M of those with data (n). «—» = no data.",
     }
+    CABECERA_CI {
+        es: "| proyecto | tarea | pr | pares (arbol, perfil) con mas de una ejecutada |",
+        en: "| project | task | pr | (tree, profile) pairs with more than one executed |",
+    }
+    CABECERA_CI_REPO {
+        es: "| proyecto | pares (arbol, perfil) con mas de una ejecutada |",
+        en: "| project | (tree, profile) pairs with more than one executed |",
+    }
+    NOTA_CI {
+        es: "CI repetidos: pares (arbol, perfil) con mas de una linea «ejecutada» en check-run verdes verificacion (app Actions) leidos por la API. No son minutos de reloj. «—» = no se leyo (sin credencial, sin PR, GitLab o fallo).",
+        en: "Repeated CI: (tree, profile) pairs with more than one «ejecutada» line in green verificacion check-runs (Actions app) read via the API. Not wall-clock minutes. «—» = not read (no credential, no PR, GitLab, or failure).",
+    }
 }

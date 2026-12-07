@@ -281,6 +281,9 @@ pub enum PlanObservado {
 /// Nombre de la operacion `leer-revision` (adenda F6-5 a F1-4 y F1-13).
 pub const LEER_REVISION: &str = "leer-revision";
 
+/// Nombre de la operacion `verificacion-de-rama` (F8-1 parte c, TASK-058c).
+pub const VERIFICACION_DE_RAMA: &str = "verificacion-de-rama";
+
 /// Lo que `leer-revision` lee del check `revision-ia` terminado (F6-5): la
 /// conclusion, el titulo y el resumen del check, y los aceptados de sus
 /// anotaciones (`raw_details`).
@@ -454,6 +457,20 @@ pub trait Plataforma {
             Informe::nuevo(LEER_REVISION, crate::contrato::Resultado::Rechazada)
                 .con("motivo", "no-soportada")
                 .diagnostico(&crate::i18n::catalogo::plataforma::LEER_REVISION_NO_SOPORTADA),
+        )
+    }
+
+    /// `verificacion-de-rama` (agente o persona; F8-1 parte c): el numero del
+    /// PR mas reciente de `rama` en el propio repo (`state=all`) y los
+    /// resumenes de los check-run verdes `verificacion` de Actions en sus
+    /// commits. Sin PR, `Ok(None)`. Por defecto (GitLab, donde la linea vive
+    /// en un artefacto que nadie lee), `rechazada motivo=no-soportada`.
+    fn verificacion_de_rama(&self, rol: Rol, rama: &str) -> Paso<Option<(u64, Vec<String>)>> {
+        let _ = (rol, rama);
+        Err(
+            Informe::nuevo(VERIFICACION_DE_RAMA, crate::contrato::Resultado::Rechazada)
+                .con("motivo", "no-soportada")
+                .diagnostico(&crate::i18n::catalogo::plataforma::VERIFICACION_DE_RAMA_NO_SOPORTADA),
         )
     }
 

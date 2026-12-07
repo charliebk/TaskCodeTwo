@@ -1236,3 +1236,94 @@ fn integrar_en_lote_solo_contra_su_lote() {
     );
     assert_eq!(mock.recibidas().len(), antes);
 }
+
+/// TASK-058c: `verificacion_de_rama` lee summaries verdes de `verificacion`
+/// (app Actions) en todos los commits del PR (`state=all`); un `revision-ia`
+/// y un check rojo no entran. Mutacion: filtrar por `revision-ia` o solo el
+/// check mas nuevo del PR.
+#[test]
+fn github_lee_el_resumen_de_verificacion() {
+    let _serie = serie();
+    let sha2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    let linea = |origen: &str, estado: &str| {
+        format!(
+            "arbol=abc123 perfil=rapida runner=ubuntu-latest clave=k local=h origen={origen} {estado}"
+        )
+    };
+    let check = |id: u64, nombre: &str, app: u64, conclusion: &str, summary: &str| {
+        format!(
+            "{{\"id\":{id},\"name\":\"{nombre}\",\"app\":{{\"id\":{app}}},\"status\":\"completed\",\"conclusion\":\"{conclusion}\",\"head_sha\":\"{SHA}\",\"output\":{{\"title\":\"t\",\"summary\":\"{summary}\"}}}}"
+        )
+    };
+    let prs = format!(
+        "[{{\"number\":7,\"draft\":false,\"head\":{{\"ref\":\"feature/x\",\"sha\":\"{SHA}\",\"repo\":{{\"id\":1}}}},\"base\":{{\"ref\":\"develop\",\"sha\":\"{SHA}\",\"repo\":{{\"id\":1}}}}}}]"
+    );
+    let commits = format!("[{{\"sha\":\"{SHA}\"}},{{\"sha\":\"{sha2}\"}}]");
+    let runs1 = format!(
+        "{{\"check_runs\":[{},{},{}]}}",
+        check(
+            1,
+            "verificacion",
+            15368,
+            "success",
+            &linea(SHA, "ejecutada")
+        ),
+        check(2, "revision-ia", 99001, "success", "no cuenta"),
+        check(
+            3,
+            "verificacion",
+            15368,
+            "failure",
+            &linea(SHA, "ejecutada")
+        ),
+    );
+    let runs2 = format!(
+        "{{\"check_runs\":[{}]}}",
+        check(
+            4,
+            "verificacion",
+            15368,
+            "success",
+            &linea(sha2, "ejecutada")
+        )
+    );
+    let mock = Mock::nuevo();
+    mock.responder(
+        "GET",
+        "/repos/o/r/pulls?head=o%3Afeature%2Fx&state=all&per_page=100",
+        Simulada::json(200, &prs),
+    );
+    mock.responder(
+        "GET",
+        "/repos/o/r/pulls/7/commits?per_page=100",
+        Simulada::json(200, &commits),
+    );
+    mock.responder(
+        "GET",
+        &format!("/repos/o/r/commits/{SHA}/check-runs?per_page=100"),
+        Simulada::json(200, &runs1),
+    );
+    mock.responder(
+        "GET",
+        &format!("/repos/o/r/commits/{sha2}/check-runs?per_page=100"),
+        Simulada::json(200, &runs2),
+    );
+    let gh = adaptador(&mock, &[Rol::Agente]);
+    let (pr, resumenes) = gh
+        .verificacion_de_rama(Rol::Agente, "feature/x")
+        .unwrap_or_else(|i| panic!("{}", i.linea()))
+        .expect("con PR");
+    assert_eq!(pr, 7);
+    assert_eq!(resumenes.len(), 2, "{resumenes:?}");
+    assert!(resumenes.iter().all(|s| s.contains("ejecutada")));
+    assert!(!resumenes.iter().any(|s| s.contains("no cuenta")));
+
+    let gl = adaptadores::gitlab(&mock.base(), TOKEN, &[Rol::Agente], Personas::default());
+    let i = gl
+        .verificacion_de_rama(Rol::Agente, "feature/x")
+        .unwrap_err();
+    assert_eq!(
+        i.linea(),
+        "verificacion-de-rama rechazada motivo=no-soportada"
+    );
+}

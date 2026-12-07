@@ -317,6 +317,24 @@ fn orden_metricas_uso_y_json() {
         out.contains("| repo-016 | 0.14.0 | 1 | 165 (n=1) | 1 | 0% (0) | 2 |"),
         "{out}"
     );
+    // Criterio 2 TASK-058c: nota fija; sin credencial la tabla local sigue.
+    assert!(
+        out.contains(".estado/verificar-selectiva.txt") && out.contains("no se reproduce"),
+        "{out}"
+    );
+    assert!(!out.contains("minutos=15"), "{out}");
+
+    let (c, out, _) = correr(&repo, f.entorno(), &["metricas", "--json"]);
+    assert_eq!(c, Some(0), "{out}");
+    let j: Value = serde_json::from_str(&out).unwrap();
+    let nota = j["ci"]["nota_task_403"].as_str().unwrap_or("");
+    assert!(
+        nota.contains(".estado/verificar-selectiva.txt") && nota.contains("no lleva duracion"),
+        "{nota}"
+    );
+    assert!(j["filas"].as_array().is_some_and(|a| !a.is_empty()));
+    assert!(j["ci"]["por_tarea"].is_array());
+    assert!(j["ci"].get("15").is_none() && j["ci"].get("44").is_none());
 
     let (c, out, err) = correr(&repo, f.entorno(), &["metricas", "sobra"]);
     assert_eq!(c, Some(2));

@@ -1,27 +1,29 @@
 //! Metricas de las tareas (F8-1): tiempo por fase, rondas, hallazgos,
-//! «a la primera» y tokens por tarea y por version de cierre (TASK-058a/b),
-//! con las cifras de la medicion de la 0.16
+//! «a la primera», tokens y CI repetidos por tarea y por version de cierre
+//! (TASK-058a/b/c), con las cifras de la medicion de la 0.16
 //! (`docs/auditoria/EFECTO-016-2026-11-13.md`).
 //!
 //! - [`fila`](mod@fila): la fila de una tarea, pura.
 //! - [`agregado`]: [`por_version`], puro.
 //! - [`fuente`]: de donde se leen las tareas (la rama de estado o, sin ella,
 //!   las carpetas de la 0.16 de `develop`).
+//! - [`ci`]: pares `(arbol, perfil)` con mas de una `ejecutada` (F5-2).
 //! - `tc2 metricas [--json] [--por-version] [--hasta AAAA-MM-DD] [--repo
 //!   DIR]...`: la linea `metricas ok proyectos=... tareas=N terminadas=M
 //!   ilegibles=K` y, detras, la tabla por tarea o, con `--por-version`, la
-//!   de cada proyecto y version. `--hasta` deja las tareas cuyo ultimo
-//!   `finish` es de ese dia o anterior (una sin `finish` fechado no entra).
-//!   Con `--json`, la linea en JSON con `filas` o `por_version` al lado.
-//!
-//! Los minutos de CI repetidos (parte c, TASK-058c) no estan aqui todavia.
+//!   de cada proyecto y version, mas la tabla de CI y la nota de TASK-403.
+//!   `--hasta` deja las tareas cuyo ultimo `finish` es de ese dia o anterior
+//!   (una sin `finish` fechado no entra). Con `--json`, la linea en JSON con
+//!   `filas` o `por_version` y el hermano `ci`.
 
 pub mod agregado;
+pub mod ci;
 pub mod fila;
 pub mod fuente;
 pub mod hallazgos;
 pub mod presupuesto;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
@@ -31,8 +33,10 @@ use crate::contrato::{Informe, Resultado, valor_de};
 use crate::git::Git;
 use crate::i18n::catalogo::metricas as txt;
 use crate::i18n::{Idioma, Mensaje};
+use crate::plataforma::{Paso, Personas};
 
 pub use agregado::{CifraTokens, GrupoVersion, por_version};
+pub use ci::{Linea, NOTA_TASK_403, lineas_de_resumen, parsear_linea, repetidas};
 pub use fila::{FASES_TOKENS, Fila, con_hallazgos, fila};
 pub use hallazgos::{
     Informe016, ResumenHallazgos, SEVERIDADES, VeredictoInforme, aprobada_a_la_primera_016,
@@ -40,6 +44,22 @@ pub use hallazgos::{
     veredicto_ronda,
 };
 pub use presupuesto::{Dictamen, SIN_FUENTE, dictamen, motivo_sin_fuente};
+
+/// Una tarea en la tabla de CI: `None` en `repetidas` es «no se leyo» (`—`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct CiTarea {
+    proyecto: String,
+    id: String,
+    pr: Option<u64>,
+    repetidas: Option<u64>,
+}
+
+/// Agregado por repo (no es la suma de las tareas).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct CiRepo {
+    proyecto: String,
+    repetidas: Option<u64>,
+}
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "metricas";
@@ -106,15 +126,6 @@ fn etiquetas(raices: &[PathBuf]) -> Vec<String> {
         .collect()
 }
 
-/// Las filas cuyo ultimo `finish` (en el tiempo) es de `hasta` o anterior;
-/// sin `finish` fechado, ninguna. Sin `hasta`, todas.
-fn hasta_el_dia(mut filas: Vec<Fila>, hasta: Option<&str>) -> Vec<Fila> {
-    if let Some(h) = hasta {
-        filas.retain(|f| f.dia_cierre.as_deref().is_some_and(|d| d <= h));
-    }
-    filas
-}
-
 /// `tc2 metricas` (sin `--json`, que quita `lib.rs`) en `dir`.
 pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -> Salida {
     let o = match opciones(args) {
@@ -157,11 +168,13 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
     let raices: Vec<PathBuf> = abiertos.iter().map(|a| a.raiz.clone()).collect();
     let proyectos = etiquetas(&raices);
     let mut filas = Vec::new();
+    let mut ramas = Vec::new();
     let mut ilegibles = 0;
     for ((a, p), raiz) in abiertos.iter().zip(&proyectos).zip(&raices) {
         match fuente::filas(a.estado.as_ref(), p) {
-            Ok((f, n)) => {
+            Ok((f, r, n)) => {
                 filas.extend(f);
+                ramas.extend(r);
                 ilegibles += n;
             }
             Err(e) => {
@@ -172,16 +185,21 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
             }
         }
     }
-    let filas = hasta_el_dia(filas, o.hasta.as_deref());
+    // `hasta` filtra filas; las ramas van en paralelo hasta aqui.
+    let (filas, ramas) = hasta_con_ramas(filas, ramas, o.hasta.as_deref());
     let terminadas = filas
         .iter()
         .filter(|f| f.estado == crate::tarea::TERMINADA)
         .count();
-    let i = Informe::nuevo(NOMBRE, Resultado::Ok)
+    let (ci_tareas, ci_repos, sin_leer) = ci_de_filas(&filas, &ramas, &raices, &proyectos, g);
+    let mut i = Informe::nuevo(NOMBRE, Resultado::Ok)
         .con_lista("proyectos", proyectos.clone())
         .con("tareas", filas.len().to_string())
         .con("terminadas", terminadas.to_string())
         .con("ilegibles", ilegibles.to_string());
+    if !sin_leer.is_empty() {
+        i = i.con_lista("ci-sin-leer", sin_leer);
+    }
     let grupos: Vec<(String, Vec<GrupoVersion>)> = if o.por_version {
         proyectos
             .iter()
@@ -193,6 +211,7 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
     } else {
         Vec::new()
     };
+    let ci_json = ci_json(&ci_tareas, &ci_repos);
     if json {
         let datos = if o.por_version {
             (
@@ -202,7 +221,7 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
         } else {
             ("filas", Value::Array(filas.iter().map(fila_json).collect()))
         };
-        return con_datos(&i, idioma, datos);
+        return con_datos_y_ci(&i, idioma, datos, ci_json);
     }
     let mut s = i.salida_en(false, idioma);
     let tabla = if o.por_version {
@@ -211,17 +230,210 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
         tabla_filas(&filas, idioma)
     };
     s.stdout.push_str(&tabla);
+    s.stdout.push_str(&tabla_ci(&ci_tareas, &ci_repos, idioma));
     s
 }
 
-/// La linea en JSON con `datos` como una clave mas de la raiz.
-fn con_datos(i: &Informe, idioma: Idioma, (clave, datos): (&str, Value)) -> Salida {
+/// Filtra por `--hasta` manteniendo las ramas alineadas con las filas.
+fn hasta_con_ramas(
+    filas: Vec<Fila>,
+    ramas: Vec<Option<String>>,
+    hasta: Option<&str>,
+) -> (Vec<Fila>, Vec<Option<String>>) {
+    let Some(h) = hasta else {
+        return (filas, ramas);
+    };
+    let mut f2 = Vec::new();
+    let mut r2 = Vec::new();
+    for (f, r) in filas.into_iter().zip(ramas) {
+        if f.dia_cierre.as_deref().is_some_and(|d| d <= h) {
+            f2.push(f);
+            r2.push(r);
+        }
+    }
+    (f2, r2)
+}
+
+/// Lee CI por tarea y por repo via el puerto; un fallo no tumba la tabla local.
+fn ci_de_filas(
+    filas: &[Fila],
+    ramas: &[Option<String>],
+    raices: &[PathBuf],
+    proyectos: &[String],
+    g: &Git,
+) -> (Vec<CiTarea>, Vec<CiRepo>, Vec<String>) {
+    let mut por_proyecto: Vec<(String, PathBuf)> = proyectos
+        .iter()
+        .cloned()
+        .zip(raices.iter().cloned())
+        .collect();
+    por_proyecto.sort_by(|a, b| a.0.cmp(&b.0));
+    por_proyecto.dedup_by(|a, b| a.0 == b.0);
+
+    let mut ci_tareas = Vec::new();
+    let mut ci_repos = Vec::new();
+    let mut sin_leer = Vec::new();
+    let vacias = Personas::nuevas([]);
+
+    for (proyecto, raiz) in &por_proyecto {
+        let indices: Vec<usize> = filas
+            .iter()
+            .enumerate()
+            .filter(|(_, f)| &f.proyecto == proyecto)
+            .map(|(i, _)| i)
+            .collect();
+
+        let conectar = crate::identidad::conectar_produccion(g, raiz);
+        let conectada = match conectar(&vacias) {
+            Ok(c) => c,
+            Err(_) => {
+                // Sin token / sin origin: todas `—`, la nota sigue.
+                for &i in &indices {
+                    ci_tareas.push(CiTarea {
+                        proyecto: proyecto.clone(),
+                        id: filas[i].id.clone(),
+                        pr: None,
+                        repetidas: None,
+                    });
+                }
+                ci_repos.push(CiRepo {
+                    proyecto: proyecto.clone(),
+                    repetidas: None,
+                });
+                continue;
+            }
+        };
+
+        let tareas: Vec<(&str, Option<&str>)> = indices
+            .iter()
+            .map(|&i| (filas[i].id.as_str(), ramas[i].as_deref()))
+            .collect();
+        let (p, rol) = (conectada.plataforma.as_ref(), conectada.rol);
+        let (tareas_ci, repo, fallo) =
+            ci_de_proyecto(proyecto, &tareas, |r| p.verificacion_de_rama(rol, r));
+        if fallo {
+            sin_leer.push(proyecto.clone());
+        }
+        ci_tareas.extend(tareas_ci);
+        ci_repos.push(repo);
+    }
+
+    (ci_tareas, ci_repos, sin_leer)
+}
+
+/// Lo leido de una rama: `None` = fallo de la API; `Some(None)` = sin PR;
+/// `Some(Some((pr, repetidas)))` = PR con su conteo.
+type LecturaRama = Option<Option<(u64, u64)>>;
+
+/// CI de un proyecto. Cada rama se lee una sola vez: las tareas de un lote
+/// comparten rama y PR, y sus lineas entran una vez en el agregado del repo.
+/// El repo queda en `None` si alguna lectura fallo (dato parcial) o si
+/// ninguna tarea tiene PR; el `bool` dice si hubo fallo.
+fn ci_de_proyecto(
+    proyecto: &str,
+    tareas: &[(&str, Option<&str>)],
+    mut leer: impl FnMut(&str) -> Paso<Option<(u64, Vec<String>)>>,
+) -> (Vec<CiTarea>, CiRepo, bool) {
+    let mut leidas: BTreeMap<&str, LecturaRama> = BTreeMap::new();
+    let mut lineas_repo: Vec<ci::Linea> = Vec::new();
+    let mut ci_tareas = Vec::new();
+    for &(id, rama) in tareas {
+        let lectura = match rama {
+            None => Some(None),
+            Some(r) => *leidas.entry(r).or_insert_with(|| match leer(r) {
+                Err(_) => None,
+                Ok(None) => Some(None),
+                Ok(Some((pr, resumenes))) => {
+                    let lineas: Vec<ci::Linea> = resumenes
+                        .iter()
+                        .flat_map(|s| lineas_de_resumen(s))
+                        .collect();
+                    let n = repetidas(&lineas);
+                    lineas_repo.extend(lineas);
+                    Some(Some((pr, n)))
+                }
+            }),
+        };
+        let (pr, n) = lectura.flatten().unzip();
+        ci_tareas.push(CiTarea {
+            proyecto: proyecto.to_owned(),
+            id: id.to_owned(),
+            pr,
+            repetidas: n,
+        });
+    }
+    let fallo = leidas.values().any(Option::is_none);
+    let con_pr = leidas.values().any(|l| matches!(l, Some(Some(_))));
+    let repetidas_repo = (!fallo && con_pr).then(|| repetidas(&lineas_repo));
+    (
+        ci_tareas,
+        CiRepo {
+            proyecto: proyecto.to_owned(),
+            repetidas: repetidas_repo,
+        },
+        fallo,
+    )
+}
+
+fn ci_json(tareas: &[CiTarea], repos: &[CiRepo]) -> Value {
+    json!({
+        "por_tarea": tareas.iter().map(|t| json!({
+            "proyecto": t.proyecto,
+            "id": t.id,
+            "pr": t.pr,
+            "repetidas": t.repetidas,
+        })).collect::<Vec<_>>(),
+        "por_repo": repos.iter().map(|r| json!({
+            "proyecto": r.proyecto,
+            "repetidas": r.repetidas,
+        })).collect::<Vec<_>>(),
+        "nota_task_403": NOTA_TASK_403,
+    })
+}
+
+/// La linea en JSON con `datos` y el hermano `ci`.
+fn con_datos_y_ci(i: &Informe, idioma: Idioma, (clave, datos): (&str, Value), ci: Value) -> Salida {
     let mut s = i.salida_en(true, idioma);
     if let Ok(Value::Object(mut raiz)) = serde_json::from_str::<Value>(&i.json_en(idioma)) {
         raiz.insert(clave.to_owned(), datos);
+        raiz.insert("ci".to_owned(), ci);
         s.stdout = format!("{}\n", Value::Object(raiz));
     }
     s
+}
+
+fn tabla_ci(tareas: &[CiTarea], repos: &[CiRepo], idioma: Idioma) -> String {
+    let mut t = format!(
+        "\n{}\n|{}\n",
+        Mensaje::nuevo(&txt::CABECERA_CI).texto(idioma),
+        "---|".repeat(4)
+    );
+    for x in tareas {
+        t.push_str(&format!(
+            "| {} | {} | {} | {} |\n",
+            x.proyecto,
+            x.id,
+            celda(x.pr, |n| n.to_string()),
+            celda(x.repetidas, |n| n.to_string()),
+        ));
+    }
+    t.push_str(&format!(
+        "{}\n|{}\n",
+        Mensaje::nuevo(&txt::CABECERA_CI_REPO).texto(idioma),
+        "---|".repeat(2)
+    ));
+    for r in repos {
+        t.push_str(&format!(
+            "| {} | {} |\n",
+            r.proyecto,
+            celda(r.repetidas, |n| n.to_string()),
+        ));
+    }
+    t.push_str(&Mensaje::nuevo(&txt::NOTA_CI).texto(idioma));
+    t.push('\n');
+    t.push_str(NOTA_TASK_403);
+    t.push('\n');
+    t
 }
 
 fn severidad_json(c: [u32; 4]) -> Value {
@@ -455,7 +667,9 @@ mod tests {
             fila("sin-finish", &sin_finish, &[]),
         ];
         let quedan = |h: Option<&str>| -> Vec<String> {
-            hasta_el_dia(filas.clone(), h)
+            let n = filas.len();
+            hasta_con_ramas(filas.clone(), vec![None; n], h)
+                .0
                 .into_iter()
                 .map(|f| f.proyecto)
                 .collect()
@@ -484,5 +698,55 @@ mod tests {
         assert_eq!(millones(47_612_345.0), "47,6 M");
         assert_eq!(millones(10_004_888.0), "10,0 M");
         assert_eq!(minutos(171.5), "172");
+    }
+
+    const EJECUTADA: &str =
+        "arbol=aaa perfil=rapida runner=r clave=k local=h origen=deadbeef ejecutada";
+
+    /// IMP-1 (ronda 1): tres tareas de un lote comparten rama y PR; la rama
+    /// se lee una vez y su unica `ejecutada` no cuenta como repetida en el repo.
+    #[test]
+    fn rama_compartida_se_lee_una_vez() {
+        let mut llamadas = 0;
+        let tareas = [
+            ("T-1", Some("lote")),
+            ("T-2", Some("lote")),
+            ("T-3", Some("lote")),
+        ];
+        let (t, repo, fallo) = ci_de_proyecto("p", &tareas, |_| {
+            llamadas += 1;
+            Ok(Some((7, vec![EJECUTADA.to_owned()])))
+        });
+        assert_eq!(llamadas, 1);
+        assert!(!fallo);
+        assert_eq!(repo.repetidas, Some(0));
+        assert!(t.iter().all(|x| x.pr == Some(7) && x.repetidas == Some(0)));
+    }
+
+    /// MEN-1 (ronda 1): sin ningun PR el repo es `—`, no 0; con una lectura
+    /// fallida el repo es `—` (dato parcial) y se avisa, y la tarea leida conserva su cifra.
+    #[test]
+    fn repo_sin_dato_si_no_hay_pr_o_falla_una_rama() {
+        let (_, repo, fallo) =
+            ci_de_proyecto("p", &[("T-1", Some("a")), ("T-2", None)], |_| Ok(None));
+        assert_eq!((repo.repetidas, fallo), (None, false));
+
+        let tareas = [("T-1", Some("a")), ("T-2", Some("b"))];
+        let (t, repo, fallo) = ci_de_proyecto("p", &tareas, |r| {
+            if r == "a" {
+                Ok(Some((
+                    1,
+                    vec![format!(
+                        "{EJECUTADA}
+{EJECUTADA}"
+                    )],
+                )))
+            } else {
+                Err(Informe::nuevo(NOMBRE, Resultado::Error))
+            }
+        });
+        assert_eq!((repo.repetidas, fallo), (None, true));
+        assert_eq!((t[0].pr, t[0].repetidas), (Some(1), Some(1)));
+        assert_eq!((t[1].pr, t[1].repetidas), (None, None));
     }
 }
