@@ -432,6 +432,26 @@ pub(crate) mod tests {
         );
         assert_eq!(f.acierto.tokens_revisora.len(), 1);
         assert_eq!(f.acierto.escapados, None);
+        // Con un informe 0.16 que trae un IMPORTANTE de puertas, la fila
+        // lleva el desglose pero no escapados (la 0.16 no anota el diseno).
+        let doc = crate::tarea::leer(&md)?;
+        let nombre = "informe-revision-1-rust-wasm-reviewer.md";
+        let texto = "## Hallazgos
+
+| ID | Severidad | Estado | Clase |
+|---|---|---|---|
+| IMP-1 | IMPORTANTE | abierto | puerta-seguridad |
+";
+        let f = con_hallazgos(
+            fila("p", &doc, &[nombre]),
+            &doc,
+            &[nombre],
+            &[Some(texto.to_owned())],
+        );
+        let hs = f.acierto.hallazgos.as_deref().unwrap_or_default();
+        assert_eq!(hs.len(), 1);
+        assert_eq!(hs[0].revisora, "rust-wasm-reviewer");
+        assert_eq!(f.acierto.escapados, None);
 
         let md2 = "---
 formato: 2

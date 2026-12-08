@@ -629,6 +629,11 @@ mod tests {
                 ],
             ),
         ];
+        // Los `revision-ia-<sha>.json` llegan sin orden de ronda: el mismo
+        // resultado con la ronda 2 primero.
+        let mut al_reves = json.clone();
+        al_reves.reverse();
+        assert_eq!(desglose_20(&al_reves), desglose_20(&json));
         let d = desglose_20(&json).unwrap();
         let v: Vec<(&str, Option<usize>, Option<Clase>, u32)> = d
             .iter()
