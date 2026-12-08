@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 637983
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-08
@@ -37,3 +37,10 @@ Endpoints en `gitlab.rs` y la batería compartida.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-08T12:59:09Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-08T13:12:21Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-08T13:06:00Z | diseno | agente:a68fb28a035a73e4a | 26 | 68725 | 555559 | 13673 | 26 | 637983 | - | - |
