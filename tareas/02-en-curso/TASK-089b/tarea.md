@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
 asignado_a: charlie.bk@gmail.com
@@ -39,3 +39,4 @@ Toca `metricas/acierto.rs` (nuevo), `metricas/mod.rs`, `i18n/catalogo/metricas.r
 |---|---|---|---|---|
 | 2026-12-08T23:22:18Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-08T23:23:32Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-08T23:23:33Z | start | automatico | persona | 0.22.0 |
