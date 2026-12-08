@@ -17,10 +17,10 @@ use super::credenciales::{Credenciales, Rol};
 use super::errores;
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
-    self, ABRIR_PR, AbrePr, Creado, EnLote, FIRMA_COMMIT, IDENTIDAD, INTEGRAR_EN_LOTE,
-    LEER_PERMISOS_CI, LEER_PLAN, LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, base_de_lote,
-    entrada_estado, entrada_integrar, entrada_merge, mensaje_integracion, merge_fallido,
-    mismo_head, segun_estado, sin_revisor,
+    self, ABRIR_PR, AbrePr, Creado, ESPEJO_TABLERO, EnLote, EscribeEspejo, FIRMA_COMMIT, IDENTIDAD,
+    INTEGRAR_EN_LOTE, IssueLeido, LEER_PERMISOS_CI, LEER_PLAN, LEER_PUERTAS, MERGE_PR,
+    PRS_ABIERTOS, PrLeido, base_de_lote, entrada_estado, entrada_integrar, entrada_merge,
+    mensaje_integracion, merge_fallido, mismo_head, segun_estado, sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Objetivo, Origenes, Puerta};
 use super::{
@@ -110,9 +110,15 @@ enum Endpoint<'a> {
     Usuario,
     Mr(u64),
     MrConDivergencia(u64),
-    MrsAbiertos { rama: &'a str, base: &'a str },
+    MrsAbiertos {
+        rama: &'a str,
+        base: &'a str,
+    },
     TodosLosMrsAbiertos,
-    CommitsEntre { base: &'a str, rama: &'a str },
+    CommitsEntre {
+        base: &'a str,
+        rama: &'a str,
+    },
     CrearMr,
     Merge(u64),
     ReglasAprobacion,
@@ -130,6 +136,10 @@ enum Endpoint<'a> {
     CrearTagProtegido,
     AjustesProyecto,
     CrearReglaAprobacion,
+    /// Issues abiertos del proyecto (espejo del tablero, F8-4).
+    IssuesAbiertos,
+    CrearIssue,
+    EditarIssue(u64),
 }
 
 impl Endpoint<'_> {
@@ -195,6 +205,10 @@ impl Endpoint<'_> {
             Self::CrearTagProtegido => (Metodo::Post, format!("{p}/protected_tags")),
             Self::AjustesProyecto => (Metodo::Put, p),
             Self::CrearReglaAprobacion => (Metodo::Post, format!("{p}/approval_rules")),
+            // Espejo del tablero (F8-4): GitLab edita el issue con `PUT`.
+            Self::IssuesAbiertos => (Metodo::Get, format!("{p}/issues?state=opened&per_page=100")),
+            Self::CrearIssue => (Metodo::Post, format!("{p}/issues")),
+            Self::EditarIssue(iid) => (Metodo::Put, format!("{p}/issues/{iid}")),
         }
     }
 }
@@ -216,6 +230,24 @@ impl From<UsuarioApi> for Usuario {
             tipo: if u.bot { "Bot" } else { "User" }.to_owned(),
         }
     }
+}
+
+/// Un issue de la lista (`GET /projects/:id/issues`,
+/// <https://docs.gitlab.com/api/issues/>, 2026-12-08): el numero por
+/// proyecto es `iid` (no el `id` global) y el cuerpo, `description`.
+#[derive(Deserialize)]
+struct IssueApi {
+    iid: u64,
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(default)]
+    author: Option<UsuarioApi>,
+}
+
+/// La respuesta de crear un issue: solo el `iid`.
+#[derive(Deserialize)]
+struct IssueCreadoApi {
+    iid: u64,
 }
 
 #[derive(Deserialize)]
@@ -648,6 +680,64 @@ impl GitLab {
     }
 }
 
+impl EscribeEspejo for GitLab {
+    fn persona(&self) -> Paso<()> {
+        self.exigir_persona(ESPEJO_TABLERO)
+    }
+
+    fn abiertos(&self) -> Paso<Vec<IssueLeido>> {
+        let (_, ruta) = self.ep(&Endpoint::IssuesAbiertos);
+        let v: Vec<IssueApi> =
+            self.con
+                .leer_paginas(ESPEJO_TABLERO, Rol::Persona, PERMISO_LECTURA, ruta, |c| {
+                    self.con.parsear(ESPEJO_TABLERO, c)
+                })?;
+        Ok(v.into_iter()
+            .map(|i| IssueLeido {
+                numero: i.iid,
+                autor: i.author.map(Usuario::from),
+                cuerpo: i.description.unwrap_or_default(),
+            })
+            .collect())
+    }
+
+    fn crear(&self, titulo: &str, cuerpo: &str) -> Paso<u64> {
+        let datos = serde_json::json!({ "title": titulo, "description": cuerpo }).to_string();
+        let r = self.con.pedir(
+            ESPEJO_TABLERO,
+            Rol::Persona,
+            self.ep(&Endpoint::CrearIssue),
+            Some(&datos),
+        )?;
+        if !r.exito() {
+            return Err(self
+                .con
+                .traducir(ESPEJO_TABLERO, Rol::Persona, PERMISO_ESCRITURA, &r));
+        }
+        Ok(self
+            .con
+            .parsear::<IssueCreadoApi>(ESPEJO_TABLERO, &r.cuerpo)?
+            .iid)
+    }
+
+    fn actualizar(&self, n: u64, cuerpo: &str) -> Paso<()> {
+        let datos = serde_json::json!({ "description": cuerpo }).to_string();
+        let r = self.con.pedir(
+            ESPEJO_TABLERO,
+            Rol::Persona,
+            self.ep(&Endpoint::EditarIssue(n)),
+            Some(&datos),
+        )?;
+        if r.exito() {
+            Ok(())
+        } else {
+            Err(self
+                .con
+                .traducir(ESPEJO_TABLERO, Rol::Persona, PERMISO_ESCRITURA, &r))
+        }
+    }
+}
+
 impl Plataforma for GitLab {
     fn prs_abiertos(&self, rol: Rol) -> Paso<Vec<PrAbierto>> {
         let leer = || {
@@ -821,6 +911,10 @@ impl Plataforma for GitLab {
                     Some("checking" | "unchecked" | "preparing" | "conflict")
                 ),
         })
+    }
+
+    fn espejo_tablero(&self, titulo: &str, cuerpo: &str) -> Informe {
+        operaciones::espejo(self, self.con.personas(), titulo, cuerpo)
     }
 
     fn merge_pr(&self, pr: u64, sha: &str) -> Informe {
