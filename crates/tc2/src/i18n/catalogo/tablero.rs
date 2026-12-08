@@ -21,6 +21,10 @@ crate::i18n::textos! {
         es: "espejo necesita la plataforma de origin: configura la clave plataforma",
         en: "espejo needs the platform of origin: set the plataforma key",
     }
+    ESPEJO_SIN_FRESCURA {
+        es: "espejo no escribe sin traer antes la rama de estado: el issue podria quedar con un tablero mas viejo que el que ya tiene; reintentalo cuando origin responda",
+        en: "espejo does not write without fetching the state branch first: the issue could end up with an older board than the one it has; try again when origin responds",
+    }
     TITULO_ESPEJO {
         es: "Tablero de TaskCode",
         en: "TaskCode board",

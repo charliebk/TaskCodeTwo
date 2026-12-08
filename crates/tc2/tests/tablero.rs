@@ -952,3 +952,74 @@ Board · commit "
     // La rama de estado del remoto, la misma: lo editado no llega.
     assert_eq!(f.punta(&bare), punta);
 }
+
+/// F8-4, ronda 1 de TASK-061c: `espejo` se niega sin escribir y sin hablar
+/// con la plataforma si no pudo traer la rama de estado (decision de la
+/// persona: no pisar con un tablero viejo), con el aviso de frescura en
+/// stderr; con argumentos de mas (por el binario: el despacho de `lib.rs`
+/// llega a `espejo`) y sin plataforma reconocida, tambien.
+#[test]
+fn espejo_se_niega_sin_escribir() {
+    let _serie = serie();
+    let f = Fixture::nueva("espejo-niega");
+    let (bare, clon, _) = con_estado(&f);
+    // El remoto va por delante y `origin` no responde.
+    f.publicar_estado(
+        &bare,
+        &[(
+            "TASK-005/tarea.md",
+            tarea(
+                "TASK-005",
+                "en-curso",
+                Some("feature/task-005-e"),
+                Some("ana"),
+            ),
+        )],
+    );
+    let url = f.crudo(&clon, &["remote", "get-url", "origin"]);
+    let nada = f.raiz.join("no-existe.git");
+    f.crudo(
+        &clon,
+        &["remote", "set-url", "origin", nada.to_str().unwrap()],
+    );
+    let m = mock_espejo(&[issue(41, 7, "otro", false)]);
+    let s = espejo_en(&f, &clon, &m, Rol::Persona);
+    assert_eq!(s.codigo, 3, "{} {}", s.stdout, s.stderr);
+    let linea = linea_json(&s);
+    assert!(
+        linea.starts_with("espejo rechazada motivo=sin-frescura remoto=")
+            && linea.contains(" sincronizado="),
+        "{linea}"
+    );
+    assert!(m.recibidas().is_empty(), "{:?}", escrituras(&m));
+    assert!(
+        s.stderr.contains("no escribe sin traer") && s.stderr.contains("aviso: origin"),
+        "{}",
+        s.stderr
+    );
+    f.crudo(&clon, &["remote", "set-url", "origin", url.trim()]);
+
+    let (c, out, err) = tc2(&f, &clon, "es", &["espejo", "x"], &[]);
+    assert_eq!(
+        (c, out.as_str(), err.as_str()),
+        (
+            Some(2),
+            "espejo uso motivo=argumentos\n",
+            "uso: espejo [--json]\n"
+        )
+    );
+
+    let g = f.git();
+    let conectar = |_: &Personas| Err(Consulta::NoConfigurada);
+    let e = Entorno {
+        dir: &clon,
+        git: &g,
+        conectar: &conectar,
+    };
+    let s = tc2::espejo::orden(&[], true, Idioma::Es, &e);
+    assert_eq!(
+        (s.codigo, linea_json(&s)),
+        (3, "espejo rechazada motivo=plataforma".to_owned())
+    );
+    assert!(s.stderr.contains("clave plataforma"), "{}", s.stderr);
+}
