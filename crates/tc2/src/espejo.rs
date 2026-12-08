@@ -15,7 +15,7 @@
 //! plan); el issue se busca por la marca, no por el titulo. Si no se pueden
 //! leer los PR, falla sin escribir: el cuerpo no alterna entre con y sin
 //! columna de PR. Si no se pudo traer la rama de estado (sin red, `origin`
-//! que no responde), tambien: `espejo rechazada motivo=sin-frescura` con
+//! que no responde o que ya no la tiene), tambien: `espejo rechazada motivo=sin-frescura` con
 //! `remoto=` y `sincronizado=`, sin hablar con la plataforma, para no pisar
 //! con un tablero viejo el que otra persona ya publico (ronda 1 de TASK-061c,
 //! decision de la persona).

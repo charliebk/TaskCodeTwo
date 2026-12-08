@@ -648,7 +648,8 @@ del 2026-12-08 en el plan de TASK-061.
   en el plan): con dos idiomas el issue se reescribe sin cambio de estado,
   sin duplicarse (se busca por la marca). La línea:
   `espejo <resultado> issue=N [actualizado=si] [duplicados=M] commit=<12>`.
-  Si no pudo traer la rama de estado (sin red, `origin` que no responde),
+  Si no pudo traer la rama de estado (sin red, `origin` que no responde o
+  que ya no la tiene),
   `espejo rechazada motivo=sin-frescura remoto=... sincronizado=...` con el
   aviso de frescura en stderr, sin hablar con la plataforma: no pisa con un
   tablero viejo el que otra persona ya publicó (ronda 1 de la revisión,

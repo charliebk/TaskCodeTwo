@@ -22,8 +22,8 @@ crate::i18n::textos! {
         en: "espejo needs the platform of origin: set the plataforma key",
     }
     ESPEJO_SIN_FRESCURA {
-        es: "espejo no escribe sin traer antes la rama de estado: el issue podria quedar con un tablero mas viejo que el que ya tiene; reintentalo cuando origin responda",
-        en: "espejo does not write without fetching the state branch first: the issue could end up with an older board than the one it has; try again when origin responds",
+        es: "espejo no escribe sin traer antes la rama de estado de origin (el aviso de arriba dice por que no se pudo): el issue podria quedar con un tablero mas viejo que el que ya tiene; reintentalo cuando se pueda traer",
+        en: "espejo does not write without fetching the state branch from origin first (the warning above says why it could not): the issue could end up with an older board than the one it has; try again once it can be fetched",
     }
     TITULO_ESPEJO {
         es: "Tablero de TaskCode",
