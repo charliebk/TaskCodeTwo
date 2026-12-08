@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::hallazgos::{Dictamen, InformeTarea, Severidad};
+use crate::hallazgos::{Clase, Dictamen, InformeTarea, Severidad};
 use crate::tabla_md::celdas;
 
 /// CRITICO, IMPORTANTE, MENOR, desconocida (indice en [`ResumenHallazgos::por_severidad`]).
@@ -45,6 +45,24 @@ pub struct ResumenHallazgos {
 pub struct HallazgoLeido {
     pub id: String,
     pub severidad: Option<usize>,
+    /// Columna `Clase` (F1-15 decision 12); `None` sin columna o con un
+    /// valor fuera de la lista cerrada.
+    pub clase: Option<Clase>,
+}
+
+/// Un hallazgo de una tarea contado una vez por `(revisora, id)` (F8-6):
+/// severidad y clase como en [`resumir_016`] / [`resumir_20`], y la primera
+/// ronda en que aparecio.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HallazgoUnico {
+    /// Revisora (sufijo del informe 0.16, vacio sin fragmentar).
+    pub revisora: String,
+    /// Id en mayusculas.
+    pub id: String,
+    /// Indice en [`SEVERIDADES`]; `None` si no se reconoce.
+    pub severidad: Option<usize>,
+    pub clase: Option<Clase>,
+    pub primera_ronda: u32,
 }
 
 /// `true` si `rondas == 1` y el veredicto de la ronda 1 fue aprobada (0.16).
@@ -264,6 +282,7 @@ pub fn leer_tabla_016(texto: &str) -> Option<Vec<HallazgoLeido>> {
     let i_id = indice_columna(&cab, "id")?;
     let i_estado = indice_columna(&cab, "estado")?;
     let i_sev = indice_columna(&cab, "severidad");
+    let i_clase = indice_columna(&cab, "clase");
     let mut out = Vec::new();
     i += 1;
     while i < lineas.len() {
@@ -290,20 +309,23 @@ pub fn leer_tabla_016(texto: &str) -> Option<Vec<HallazgoLeido>> {
             continue;
         }
         let severidad = severidad_de(sev_celda);
+        let clase = i_clase
+            .and_then(|ix| c.get(ix))
+            .map(|s| s.trim().trim_matches('`').to_ascii_lowercase())
+            .and_then(|s| Clase::TODAS.into_iter().find(|k| k.texto() == s));
         out.push(HallazgoLeido {
             id: id.to_owned(),
             severidad,
+            clase,
         });
         i += 1;
     }
     Some(out)
 }
 
-fn resumir_con_claves(
-    informes: usize,
-    sin_tabla_en: usize,
-    por_clave: BTreeMap<(String, String), Option<usize>>,
-) -> ResumenHallazgos {
+type Unicos = BTreeMap<(String, String), HallazgoUnico>;
+
+fn resumir_con_claves(informes: usize, sin_tabla_en: usize, unicos: &Unicos) -> ResumenHallazgos {
     if informes == 0 || sin_tabla_en > 0 {
         return ResumenHallazgos {
             por_severidad: None,
@@ -311,8 +333,8 @@ fn resumir_con_claves(
         };
     }
     let mut conteo = [0u32; 4];
-    for sev in por_clave.values() {
-        let ix = sev.unwrap_or(3);
+    for h in unicos.values() {
+        let ix = h.severidad.unwrap_or(3);
         conteo[ix] = conteo[ix].saturating_add(1);
     }
     ResumenHallazgos {
@@ -321,10 +343,11 @@ fn resumir_con_claves(
     }
 }
 
-/// Hallazgos 0.16: una vez por `(revisor, id)`; severidad de la ultima ronda.
-pub fn resumir_016(informes: &[Informe016<'_>]) -> ResumenHallazgos {
+/// Unicos 0.16 y cuantos informes no tenian tabla: una vez por
+/// `(revisor, id)`; severidad y clase de la ultima ronda que las da.
+fn unicos_016(informes: &[Informe016<'_>]) -> (usize, Unicos) {
     let mut sin_tabla = 0;
-    let mut por_clave: BTreeMap<(String, String), Option<usize>> = BTreeMap::new();
+    let mut unicos = Unicos::new();
     let mut ordenados: Vec<&Informe016<'_>> = informes.iter().collect();
     ordenados.sort_by(|a, b| a.ronda.cmp(&b.ronda).then_with(|| a.fichero.cmp(b.fichero)));
     for inf in ordenados {
@@ -332,15 +355,70 @@ pub fn resumir_016(informes: &[Informe016<'_>]) -> ResumenHallazgos {
             None => sin_tabla += 1,
             Some(filas) => {
                 for h in filas {
-                    let clave = (inf.revisor.to_owned(), h.id.to_ascii_uppercase());
-                    let previo = por_clave.get(&clave).copied().flatten();
-                    let sev = h.severidad.or(previo);
-                    por_clave.insert(clave, sev);
+                    let id = h.id.to_ascii_uppercase();
+                    let u = unicos
+                        .entry((inf.revisor.to_owned(), id.clone()))
+                        .or_insert(HallazgoUnico {
+                            revisora: inf.revisor.to_owned(),
+                            id,
+                            severidad: None,
+                            clase: None,
+                            primera_ronda: inf.ronda,
+                        });
+                    u.severidad = h.severidad.or(u.severidad);
+                    u.clase = h.clase.or(u.clase);
                 }
             }
         }
     }
-    resumir_con_claves(informes.len(), sin_tabla, por_clave)
+    (sin_tabla, unicos)
+}
+
+/// Hallazgos 0.16: una vez por `(revisor, id)`; severidad de la ultima ronda.
+pub fn resumir_016(informes: &[Informe016<'_>]) -> ResumenHallazgos {
+    let (sin_tabla, unicos) = unicos_016(informes);
+    resumir_con_claves(informes.len(), sin_tabla, &unicos)
+}
+
+/// Los hallazgos unicos 0.16 (F8-6); `None` sin informes o si alguno no
+/// tiene tabla (sin dato, como [`ResumenHallazgos::por_severidad`]).
+pub fn desglose_016(informes: &[Informe016<'_>]) -> Option<Vec<HallazgoUnico>> {
+    let (sin_tabla, unicos) = unicos_016(informes);
+    (!informes.is_empty() && sin_tabla == 0).then(|| unicos.into_values().collect())
+}
+
+/// Unicos 2.0 desde JSON `revision-ia`: una vez por `(revisora, id)`;
+/// severidad y clase de la ronda mas alta que lo reconoce.
+fn unicos_20(informes: &[InformeTarea]) -> Unicos {
+    let mut unicos = Unicos::new();
+    // Ronda en que se leyo la severidad (la mas alta).
+    let mut ronda_sev: BTreeMap<(String, String), u32> = BTreeMap::new();
+    for inf in informes {
+        for a in &inf.aceptados {
+            let id = a.hallazgo.id.to_ascii_uppercase();
+            let clave = (a.revisora.clone(), id.clone());
+            let sev = match a.hallazgo.severidad {
+                Severidad::Critico => 0,
+                Severidad::Importante => 1,
+                Severidad::Menor => 2,
+            };
+            let u = unicos.entry(clave.clone()).or_insert(HallazgoUnico {
+                revisora: a.revisora.clone(),
+                id,
+                severidad: None,
+                clase: None,
+                primera_ronda: a.ronda,
+            });
+            u.primera_ronda = u.primera_ronda.min(a.ronda);
+            let previa = ronda_sev.get(&clave).copied();
+            if previa.is_none_or(|r| a.ronda >= r) {
+                u.severidad = Some(sev);
+                u.clase = Some(a.hallazgo.clase);
+                ronda_sev.insert(clave, a.ronda);
+            }
+        }
+    }
+    unicos
 }
 
 /// Hallazgos 2.0 desde JSON `revision-ia`: unicos `(revisora, id)`; severidad
@@ -349,30 +427,12 @@ pub fn resumir_20(informes: &[InformeTarea]) -> ResumenHallazgos {
     if informes.is_empty() {
         return ResumenHallazgos::default();
     }
-    let mut por_clave: BTreeMap<(String, String), (u32, Option<usize>)> = BTreeMap::new();
-    for inf in informes {
-        for a in &inf.aceptados {
-            let clave = (a.revisora.clone(), a.hallazgo.id.to_ascii_uppercase());
-            let sev = match a.hallazgo.severidad {
-                Severidad::Critico => Some(0),
-                Severidad::Importante => Some(1),
-                Severidad::Menor => Some(2),
-            };
-            let ronda = a.ronda;
-            match por_clave.get(&clave) {
-                Some((r_prev, s_prev)) if *r_prev > ronda => {}
-                Some((r_prev, s_prev)) if *r_prev == ronda => {
-                    por_clave.insert(clave, (ronda, sev.or(*s_prev)));
-                }
-                _ => {
-                    por_clave.insert(clave, (ronda, sev));
-                }
-            }
-        }
-    }
-    let flat: BTreeMap<(String, String), Option<usize>> =
-        por_clave.into_iter().map(|(k, (_, s))| (k, s)).collect();
-    resumir_con_claves(informes.len(), 0, flat)
+    resumir_con_claves(informes.len(), 0, &unicos_20(informes))
+}
+
+/// Los hallazgos unicos 2.0 (F8-6); `None` sin informes.
+pub fn desglose_20(informes: &[InformeTarea]) -> Option<Vec<HallazgoUnico>> {
+    (!informes.is_empty()).then(|| unicos_20(informes).into_values().collect())
 }
 
 #[cfg(test)]
@@ -471,5 +531,122 @@ mod tests {
         assert!(aprobada_a_la_primera_20(Some(1), Some(Dictamen::Verde)));
         assert_eq!(resumir_20(&[]).por_severidad, None);
         assert_eq!(informe.ronda, 1);
+    }
+
+    fn aceptado(
+        revisora: &str,
+        id: &str,
+        sev: &str,
+        clase: &str,
+        ronda: u32,
+    ) -> crate::hallazgos::AceptadoDe {
+        serde_json::from_str(&format!(
+            r#"{{"revisora":"{revisora}","hallazgo":{{"id":"{id}","severidad":"{sev}","clase":"{clase}","fichero":"a.txt","linea":1,"descripcion":"d","evidencia":{{"tipo":"borde","entrada":"x","esperado":"1","obtenido":"2"}}}},"ronda":{ronda},"estado":"abierto"}}"#
+        ))
+        .unwrap()
+    }
+
+    /// TASK-089a, criterio 2: el desglose cuenta una vez por `(revisora, id)`
+    /// con la misma clave que `resumir_*`, conserva la revisora, la clase
+    /// (columna `Clase` en la 0.16; fuera de lista, `None`) y la primera
+    /// ronda, y su recuento coincide con el resumen.
+    #[test]
+    fn desglose_por_revisora_clase_y_dedup() {
+        let r1 = "## Hallazgos
+
+| ID | Severidad | Estado | Clase |
+|---|---|---|---|
+                  | imp-1 | IMPORTANTE | abierto | puerta-seguridad |
+                  | MEN-1 | MENOR | abierto | inventada |
+";
+        let r2 = "## Hallazgos
+
+| ID | Severidad | Estado | Clase |
+|---|---|---|---|
+                  | IMP-1 | CRITICO | corregido | puerta-seguridad |
+";
+        let otra = "## Hallazgos
+
+| ID | Severidad | Estado |
+|---|---|---|
+| IMP-1 | IMPORTANTE | abierto |
+";
+        let infs = [
+            inf(1, "rev-a", r1),
+            inf(2, "rev-a", r2),
+            inf(2, "rev-b", otra),
+        ];
+        let d = desglose_016(&infs).unwrap();
+        type Visto<'a> = (&'a str, &'a str, Option<usize>, Option<Clase>, u32);
+        let v: Vec<Visto<'_>> = d
+            .iter()
+            .map(|h| {
+                (
+                    h.revisora.as_str(),
+                    h.id.as_str(),
+                    h.severidad,
+                    h.clase,
+                    h.primera_ronda,
+                )
+            })
+            .collect();
+        assert_eq!(
+            v,
+            [
+                ("rev-a", "IMP-1", Some(0), Some(Clase::PuertaSeguridad), 1),
+                ("rev-a", "MEN-1", Some(2), None, 1),
+                ("rev-b", "IMP-1", Some(1), None, 2),
+            ]
+        );
+        assert_eq!(resumir_016(&infs).por_severidad, Some([1, 1, 1, 0]));
+        assert_eq!(
+            desglose_016(&[inf(
+                1,
+                "rev-a",
+                "# sin tabla
+"
+            )]),
+            None
+        );
+        assert_eq!(desglose_016(&[]), None);
+
+        let json = [
+            InformeTarea::nuevo(
+                "TASK-001",
+                (1, &"c".repeat(40), 1),
+                ("failure", Dictamen::Rojo),
+                "r",
+                vec![aceptado("rev:a", "imp-1", "IMPORTANTE", "contrato", 1)],
+            ),
+            InformeTarea::nuevo(
+                "TASK-001",
+                (2, &"d".repeat(40), 1),
+                ("success", Dictamen::Verde),
+                "r",
+                vec![
+                    aceptado("rev:a", "IMP-1", "MENOR", "correccion", 2),
+                    aceptado("rev:b", "IMP-1", "IMPORTANTE", "puerta-seguridad", 2),
+                ],
+            ),
+        ];
+        // Los `revision-ia-<sha>.json` llegan sin orden de ronda: el mismo
+        // resultado con la ronda 2 primero.
+        let mut al_reves = json.clone();
+        al_reves.reverse();
+        assert_eq!(desglose_20(&al_reves), desglose_20(&json));
+        let d = desglose_20(&json).unwrap();
+        let v: Vec<(&str, Option<usize>, Option<Clase>, u32)> = d
+            .iter()
+            .map(|h| (h.revisora.as_str(), h.severidad, h.clase, h.primera_ronda))
+            .collect();
+        assert_eq!(
+            v,
+            [
+                ("rev:a", Some(2), Some(Clase::Correccion), 1),
+                ("rev:b", Some(1), Some(Clase::PuertaSeguridad), 2),
+            ]
+        );
+        assert_eq!(resumir_20(&json).por_severidad, Some([0, 1, 1, 0]));
+        assert_eq!(desglose_20(&[]), None);
     }
 }

@@ -26,9 +26,11 @@ use crate::estimacion::real::{Paso, sin_pausas, ventanas_pausa};
 use crate::hallazgos::InformeTarea;
 use crate::tarea::{Cuerpo, Documento, FilaTransicion};
 
+use super::acierto::{DatosAcierto, eleccion, escapados, tokens_por_revisora};
 use super::hallazgos::{
     Informe016, ResumenHallazgos, VeredictoInforme, aprobada_a_la_primera_016,
-    aprobada_a_la_primera_20, resumir_016, resumir_20, veredicto_ronda1_016, veredicto_ronda1_20,
+    aprobada_a_la_primera_20, desglose_016, desglose_20, resumir_016, resumir_20,
+    veredicto_ronda1_016, veredicto_ronda1_20,
 };
 
 /// Las fases de los tokens, en el orden de [`Fila::tokens`] (F8-2: cinco
@@ -75,6 +77,8 @@ pub struct Fila {
     pub a_la_primera: bool,
     /// Carril del frontmatter (2.0); las de la 0.16 no lo tienen.
     pub carril: Option<String>,
+    /// Lo que se cruza para medir el acierto de la eleccion (F8-6).
+    pub acierto: DatosAcierto,
 }
 
 impl Fila {
@@ -155,6 +159,8 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
     };
     let mut f = fila_vacia(proyecto, id, estado, tokens);
     f.carril = carril;
+    f.acierto.eleccion = eleccion(doc);
+    f.acierto.tokens_revisora = tokens_por_revisora(cuerpo);
     let solo_nombres: Vec<&str> = informes
         .iter()
         .filter(|n| ronda_de_informe(n).is_some() || es_revision_ia(n))
@@ -182,6 +188,7 @@ fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option<u64>; 5]) 
         veredicto_ronda1: None,
         a_la_primera: false,
         carril: None,
+        acierto: DatosAcierto::default(),
     }
 }
 
@@ -224,17 +231,22 @@ pub fn con_hallazgos(
             f.rondas = json.iter().map(|i| i.ronda).max().filter(|n| *n > 0);
             let v1 = veredicto_ronda1_20(&json);
             f.hallazgos = resumir_20(&json);
+            f.acierto.hallazgos = desglose_20(&json);
             f.veredicto_ronda1 = None;
             f.a_la_primera = aprobada_a_la_primera_20(f.rondas, v1);
         }
         _ => {
             f.hallazgos = resumir_016(&md);
+            f.acierto.hallazgos = desglose_016(&md);
             f.veredicto_ronda1 = veredicto_ronda1_016(&md);
             if f.rondas.is_none() {
                 f.rondas = rondas_de_nombres(nombres);
             }
             f.a_la_primera = aprobada_a_la_primera_016(f.rondas, f.veredicto_ronda1);
         }
+    }
+    if let (Documento::Formato2(..), Some(hs)) = (doc, &f.acierto.hallazgos) {
+        f.acierto.escapados = Some(escapados(&f.acierto.eleccion, hs));
     }
     f
 }
@@ -388,6 +400,120 @@ pub(crate) mod tests {
         t = t.replace("carril: null", "carril: completo");
         let f = fila("p", &crate::tarea::leer(&t)?, &[]);
         assert_eq!(f.carril.as_deref(), Some("completo"));
+        Ok(())
+    }
+
+    /// TASK-089a, criterio 2: la fila lleva la eleccion por rol (0.16:
+    /// `modelo_sugerido` en los tres, skills en implementacion, revisora
+    /// del frontmatter; 2.0: `roles`, con el `M0x` como estrato), los tokens
+    /// de revision por revisora de `## Coste` y, en la 2.0, los escapados.
+    #[test]
+    fn fila_lleva_la_eleccion_y_los_escapados() -> Result<(), Box<dyn std::error::Error>> {
+        let md = md_016(&[]).replace("skills_recomendados: []", "skills_recomendados: [rust-wasm-reviewer]")
+            + "
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+               | 2026-12-08T20:46:27Z | revision | agente:a | 1 | 1 | 1 | 1 | 1 | 100 | 1 | rust-wasm-reviewer |
+               | 2026-12-08T21:46:27Z | revision | agente:b | 1 | 1 | 1 | 1 | 1 | 50 | 2 | rust-wasm-reviewer |
+               | 2026-12-08T22:46:27Z | revision | manual | 1 | 1 | 1 | 1 | 1 | 7 | - | - |
+";
+        let f = fila("p", &crate::tarea::leer(&md)?, &[]);
+        let [d, i, r] = &f.acierto.eleccion;
+        assert_eq!(d.modelo.as_deref(), Some("sonnet"));
+        assert_eq!(r.modelo.as_deref(), Some("sonnet"));
+        assert_eq!(i.skills, ["rust-wasm-reviewer"]);
+        assert_eq!(r.agentes, ["general-purpose"]);
+        assert_eq!(d.estrato.as_deref(), Some("016/feature/media"));
+        assert_eq!(
+            f.acierto.tokens_revisora.get("rust-wasm-reviewer"),
+            Some(&150)
+        );
+        assert_eq!(f.acierto.tokens_revisora.len(), 1);
+        assert_eq!(f.acierto.escapados, None);
+        // Con un informe 0.16 que trae un IMPORTANTE de puertas, la fila
+        // lleva el desglose pero no escapados (la 0.16 no anota el diseno).
+        let doc = crate::tarea::leer(&md)?;
+        let nombre = "informe-revision-1-rust-wasm-reviewer.md";
+        let texto = "## Hallazgos
+
+| ID | Severidad | Estado | Clase |
+|---|---|---|---|
+| IMP-1 | IMPORTANTE | abierto | puerta-seguridad |
+";
+        let f = con_hallazgos(
+            fila("p", &doc, &[nombre]),
+            &doc,
+            &[nombre],
+            &[Some(texto.to_owned())],
+        );
+        let hs = f.acierto.hallazgos.as_deref().unwrap_or_default();
+        assert_eq!(hs.len(), 1);
+        assert_eq!(hs[0].revisora, "rust-wasm-reviewer");
+        assert_eq!(f.acierto.escapados, None);
+
+        let md2 = "---
+formato: 2
+id: TASK-090
+titulo: \"x\"
+tipo: feature
+sprint: 8
+etiquetas: []
+complejidad: media
+carril: completo
+estado: terminada
+motivo: null
+plan_aprobado: true
+rama: null
+asignado_a: null
+roles:
+  diseno: {modelo: opus, skills: [], regla: null, agentes: [taskcode-plugin:brainstorm-arquitectura], reglas: [M02, S01]}
+  implementacion: {modelo: sonnet, skills: [], regla: null, reglas: [M02]}
+  revision: {agente: taskcode-plugin:code-quality-reviewer, modelo: sonnet, skills: [], regla: null, reglas: [S05, M02]}
+estimacion: null
+tokens_diseno: 10
+tokens_implementacion: 20
+tokens_revision: 30
+tokens_verificacion: null
+tokens_operaciones_git: null
+creado: 2026-12-05
+actualizado: 2026-12-05
+dependencias: []
+---
+## Objetivo
+
+x.
+";
+        let doc = crate::tarea::leer(md2)?;
+        let aceptado: crate::hallazgos::AceptadoDe = serde_json::from_str(
+            r#"{"revisora":"rev:a","hallazgo":{"id":"IMP-1","severidad":"IMPORTANTE","clase":"puerta-seguridad","fichero":"a.txt","linea":1,"descripcion":"d","evidencia":{"tipo":"borde","entrada":"x","esperado":"1","obtenido":"2"}},"ronda":1,"estado":"abierto"}"#,
+        )?;
+        let informe = InformeTarea::nuevo(
+            "TASK-090",
+            (1, &"c".repeat(40), 1),
+            ("failure", crate::hallazgos::Dictamen::Rojo),
+            "r",
+            vec![aceptado],
+        );
+        let json = serde_json::to_string(&informe)?;
+        let nombre = "revision-ia-cccccccccccc.json";
+        let f = con_hallazgos(
+            fila("p", &doc, &[nombre]),
+            &doc,
+            &[nombre],
+            &[Some(json.to_owned())],
+        );
+        let [d, i, r] = &f.acierto.eleccion;
+        assert_eq!(d.modelo.as_deref(), Some("opus"));
+        assert_eq!(d.estrato.as_deref(), Some("M02"));
+        assert_eq!(i.estrato.as_deref(), Some("M02"));
+        // La primera regla de la revision no es de `tabla-modelo`: sin estrato.
+        assert_eq!(r.estrato, None);
+        assert_eq!(r.agentes, ["taskcode-plugin:code-quality-reviewer"]);
+        assert_eq!(f.acierto.hallazgos.as_ref().map(Vec::len), Some(1));
+        // Sin `brainstorm-riesgos` en el diseno, el IMPORTANTE de puertas escapa.
+        assert_eq!(f.acierto.escapados, Some(1));
         Ok(())
     }
 

@@ -20,6 +20,7 @@
 //!   auditorias en la linea y una tabla por proyecto; con `--json`, el
 //!   hermano `informe`. Incompatible con `--por-version`.
 
+pub mod acierto;
 pub mod agregado;
 pub mod ci;
 pub mod fila;
