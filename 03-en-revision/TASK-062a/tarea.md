@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3238301
 tokens_implementacion: 9681648
-tokens_revision: null
+tokens_revision: 3137585
 creado: 2026-11-14
 actualizado: 2026-12-08
 dependencias: [TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084]
@@ -56,6 +56,8 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T18:04:41Z | diseno | agente:aa41383e676ce0603,a2774394d528c08ce,a4a9856c1b8e485f1,aaf365eec527551a6,a73cdc7aa84b7c22f | 150 | 296291 | 2894808 | 47052 | 116 | 3238301 | - | - |
 | 2026-12-08T18:57:33Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 112 | 83361 | 9565903 | 32272 | 3 | 9681648 | - | - |
+| 2026-12-08T19:03:43Z | revision | agente:aead016240279b128 | 24 | 125467 | 1213030 | 8639 | 3 | 1347160 | 1 | rust-wasm-reviewer |
+| 2026-12-08T19:03:43Z | revision | agente:a716c37d05122f35d | 34 | 120647 | 1660368 | 9376 | 3 | 1790425 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -65,3 +67,11 @@ Objetivo de la tarea entera:
 - La referencia no enlaza todavia a la guia: `docs/guia.md` llega en TASK-062b, y un enlace roto lo pararia `comprobar-repo.sh`.
 - rust-wasm-reviewer — 25020ee7
 - code-quality-reviewer — 25020ee7
+- rust-wasm-reviewer — f75fd4a3
+- code-quality-reviewer — f75fd4a3
+- 4D ronda 2 — f75fd4a3: helper buscado (la lista sigue saliendo de `referencia::lista`; el test la contrasta con `entradas()` y una linea literal), usos buscados (el texto `USO` del catalogo `cli` solo lo usa `uso_global`; los tests que miran su prefijo siguen valiendo), criterios citados (IMP-1 y MEN-1 de calidad = criterio 4; MEN-2 y MEN-3 de rust = criterio 4), 2 tests mutados (`lista` con `x.uso` y `[nombre, ..]`: los dos en rojo).
+
+## Resultado
+
+- Aceptado sin corregir: `tc2 <orden> --help` (p. ej. `tc2 plan --help`) no es ayuda; solo `tc2 --help`/`-h` y `tc2 ayuda <orden>` (criterio 4). `tc2 ayuda plan guardar` da uso: la ayuda explica la orden de primer nivel, y su uso ya muestra la subforma `plan guardar`.
+- La comparacion de deriva normaliza `\r\n` antes de comparar, como el precedente del esquema; `.gitattributes` fija `eol=lf` para `docs/referencia*.md`.
