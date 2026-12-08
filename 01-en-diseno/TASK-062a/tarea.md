@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -46,6 +46,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-08T17:53:17Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-08T18:11:57Z | approve | automatico | persona | 0.22.0 |
 
 ## Coste
 
