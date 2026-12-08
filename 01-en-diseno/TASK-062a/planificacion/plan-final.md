@@ -3,7 +3,7 @@
 (Lo consolida el agente unificador a partir de 4 roles de brainstorm lanzados en paralelo: arquitectura, riesgos, testing y dominio; son 4 porque la heurística da 24 puntos, complejidad crítica, por las 24 dependencias. Han llegado las cuatro salidas. Los desacuerdos se señalan, no se promedian.)
 
 ## Enfoque propuesto
-Duracion estimada: 215 min (de la rama abierta al cierre con merge; señales: unos 8 ficheros de código, entre los `catalogo/*.rs` de las 36 `USO_*`, `i18n/mod.rs`, `lib.rs`, el nuevo `referencia.rs` y los tests; 3 capas: catálogo i18n, CLI y docs/CI; 2 criterios, uno de ellos un ensayo cronometrado de al menos 15 min más la espera de CI)
+Duracion estimada: 125 min (parte a del troceo; la tarea entera estimaba 215 min)
 1. Catálogo (arquitectura): junto a cada `USO_X` se añade un `QUE_X`, una línea que dice qué hace la orden, con su invariante de pareja.
 2. `tc2::referencia` (arquitectura), con `markdown(idioma)` y `de_orden(nombre, idioma)`. `uso_global` pasa a usarla. `docs/referencia.md` es generado y versionado, con el idioma fijado (riesgos) y `eol=lf` en `.gitattributes` (riesgos).
 3. Orden `ayuda [orden]` y alias `--help`/`-h` en `ejecutar_en` (arquitectura). Hoy `tc2 --help` da `ORDEN_DESCONOCIDA` con código 2.
@@ -76,3 +76,7 @@ Resuelto en la sección anterior. Este plan no vale hasta que Carlos lo apruebe 
 - 2. ¿Se hace ahora o después de los pasos 3, 4, 5 y 7 de la auditoría de 2026-12-04, que dice que «TASK-062 (guía) va después»? Riesgos ofrece aplazarla o acotarla a «solo Claude, revisable en F9-9a». Si se aplaza, la parte a se puede hacer ya.
 - 3. Idioma: ¿guía y referencia solo en español (riesgos, por la auditoría §9) o también en inglés (arquitectura con los `QUE_*`, testing si es bilingüe)? Ningún rol lo puede fijar.
 - 4. Superficie de la referencia: ¿`ayuda` va antes o después de `--help` en el despacho y queda como contrato público (arquitectura sí; riesgos avisa del contrato al publicar)? ¿Se exige el cruce match↔`USO_*` con una lista cerrada de excepciones (riesgos), se crea una tabla única (testing) o se acepta el hueco por escrito? Que el cruce sea factible sin una tabla no se puede decidir sin leer el código.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-08: TASK-062a, TASK-062b, todas en la misma rama. Este plan es el de TASK-062a; las demas partes se planifican al empezarlas.

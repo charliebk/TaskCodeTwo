@@ -1,6 +1,6 @@
 ---
-id: TASK-062
-titulo: "F8-5 Guia de una pagina y referencia generada desde el codigo"
+id: TASK-062a
+titulo: "referencia generada y ayuda en el terminal (parte a de TASK-062)"
 tipo: feature
 sprint: 8
 etiquetas: []
@@ -24,13 +24,22 @@ dependencias: [TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-
 ---
 ## Objetivo
 
-Guía de una página y referencia generada desde el código
+Parte a del troceo de TASK-062 (F8-5 Guia de una pagina y referencia generada desde el codigo), partes TASK-062a, TASK-062b en la rama feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen.
 
-Tarea F8-5 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F3-*, F7-*.
+Pasos 1 a 3 del enfoque, con los tests 3 a 5.
+
+Objetivo de la tarea entera:
+
+> Guía de una página y referencia generada desde el código
+>
+> Tarea F8-5 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F3-*, F7-*.
 
 ## Criterios de aceptacion
-- [ ] Una persona nueva hace su primera tarea en 15 min
-- [ ] Cumple lo que pide la tarea F8-5 del plan y los requisitos que cita
+
+- [ ] Cada `USO_*` del catalogo tiene su `QUE_*` en es y en, y la invariante de pareja lo comprueba
+- [ ] `docs/referencia.md` y `docs/referencia.en.md` coinciden byte a byte con `tc2::referencia::markdown` y un test de `cargo test` falla si derivan
+- [ ] Cada orden que lista la referencia existe en el binario (no da `ORDEN_DESCONOCIDA`)
+- [ ] `tc2 --help`, `tc2 -h` y `tc2 ayuda <orden>` salen con codigo 0 y muestran el texto generado
 
 ## Transiciones
 
