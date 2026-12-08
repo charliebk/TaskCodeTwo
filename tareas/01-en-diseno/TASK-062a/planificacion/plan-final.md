@@ -80,3 +80,7 @@ Resuelto en la sección anterior. Este plan no vale hasta que Carlos lo apruebe 
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-08: TASK-062a, TASK-062b, todas en la misma rama. Este plan es el de TASK-062a; las demas partes se planifican al empezarlas.
+
+## Motivo para no trocear mas la parte a
+
+Una parte no se vuelve a trocear (regla de taskctl). Ademas, sus piezas no se verifican por separado: los `QUE_*` sin generador no se ven, el generador sin `docs/referencia*.md` no tiene prueba de deriva, y `ayuda`/`--help` son la misma funcion pura mostrada en el terminal. Partirla dejaria piezas a medias en `develop`. La pide aprobar entera; decide Carlos en approve.
