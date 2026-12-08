@@ -8,13 +8,13 @@
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| IMP-1 | IMPORTANTE | abierto | crates/tc2/src/metricas/informe.rs (ci_de_version) | implementacion |
-| IMP-2 | IMPORTANTE | abierto | crates/tc2/src/metricas/informe.rs (CIFRAS, hallazgos_*) | plan |
-| IMP-3 | IMPORTANTE | abierto | crates/tc2/src/metricas/mod.rs (informes_de, salida_informe, tabla_informe, informe_json) | plan |
-| MEN-1 | MENOR | abierto | crates/tc2/src/metricas/informe.rs (frente_a_anterior) | implementacion |
-| MEN-2 | MENOR | abierto | crates/tc2/src/metricas/mod.rs (tabla_informe) | implementacion |
-| MEN-3 | MENOR | abierto | crates/tc2/src/metricas/mod.rs (opciones, --informe repetido) | implementacion |
-| MEN-4 | MENOR | abierto | crates/tc2/src/metricas/informe.rs (ci_de_version TERMINADA, redondeo del delta) | implementacion |
+| IMP-1 | IMPORTANTE | corregido | crates/tc2/src/metricas/informe.rs (ci_de_version) | implementacion |
+| IMP-2 | IMPORTANTE | corregido | crates/tc2/src/metricas/informe.rs (CIFRAS, hallazgos_*) | plan |
+| IMP-3 | IMPORTANTE | corregido | crates/tc2/src/metricas/mod.rs (informes_de, salida_informe, tabla_informe, informe_json) | plan |
+| MEN-1 | MENOR | corregido | crates/tc2/src/metricas/informe.rs (frente_a_anterior) | implementacion |
+| MEN-2 | MENOR | corregido | crates/tc2/src/metricas/mod.rs (tabla_informe) | implementacion |
+| MEN-3 | MENOR | aceptado | crates/tc2/src/metricas/mod.rs (opciones, --informe repetido) | implementacion |
+| MEN-4 | MENOR | corregido | crates/tc2/src/metricas/informe.rs (ci_de_version TERMINADA, redondeo del delta) | implementacion |
 
 Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
 plan era ambiguo o equivocado y el codigo lo siguio; `especificacion` si el fallo esta en el
@@ -47,3 +47,14 @@ Reproduccion:
 - Funciones auxiliares de `crates/tc2/src/metricas/mod.rs` fuera del diff (`ci_de_filas`, `celda`, `decimal`) y `agregado.rs` (`GrupoVersion`, `por_version`): para entender `parcial`, `sin_leer` y que `hallazgos_por_severidad` es una suma (IMP-1 e IMP-2).
 - Ejecucion del binario sobre el `tareas/` del clon.
 - Nota del revisor: una sonda temporal escribio por error en `informe.rs` del repo principal; la revirtio con `git checkout` de ese fichero. Quien orquesta comprobo despues `git status` limpio.
+
+## Correcciones (ronda 1 → 7edc2d4c)
+
+- IMP-1: `ci_de_version` devuelve `None` si alguna terminada de la version no tiene PR y repetidas leidas; test del caso mixto.
+- IMP-2: hallazgos por tarea con tabla (`hallazgos_*_por_tarea`), mas las filas `tareas` y `tareas_con_tabla_hallazgos`; test nuevo.
+- IMP-3: test `informe_de_punta_a_punta` (carpeta temporal con `docs/auditoria/`, texto, JSON y rechazo); mata M8 y M9.
+- MEN-1: quitado el filtro muerto; el invariante va documentado en `frente_a_anterior`.
+- MEN-2: linea en blanco antes de cada tabla y antes de la nota.
+- MEN-3: aceptado; `--por-version` repetido ya da el mismo `argumento-desconocido`, y se mantiene igual.
+- MEN-4: el redondeo del delta usa `agregado::redondeo`, con test de 1,006 → 1,01 (mata M11). M10 se acepta como equivalente: solo las terminadas tienen grupo de version.
+
