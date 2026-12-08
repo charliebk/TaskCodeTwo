@@ -2,7 +2,7 @@
 
 - Commit revisado: 90e203543eadf440dea4e4008106765ab2627391
 - Revisor: rust-wasm-reviewer (agente general-purpose, sonnet, independiente)
-- Veredicto: aprobada
+- Veredicto: cambios-solicitados
 
 Valoracion del revisor: aprobada (sin CRITICO ni IMPORTANTE; 3 MENOR, huecos de test, no defectos del codigo).
 
