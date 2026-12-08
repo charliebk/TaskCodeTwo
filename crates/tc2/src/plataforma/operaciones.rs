@@ -191,7 +191,7 @@ pub(crate) fn espejo(
         };
     };
     let n = viejo.numero.to_string();
-    if viejo.cuerpo.trim_end() == cuerpo.trim_end() {
+    if mismo_cuerpo(&viejo.cuerpo, cuerpo) {
         return con_duplicados(
             Informe::nuevo(ESPEJO_TABLERO, Resultado::SinCambios).con("issue", n),
         );
@@ -204,6 +204,13 @@ pub(crate) fn espejo(
         ),
         Err(i) => i,
     }
+}
+
+/// El mismo cuerpo salvo finales de linea y blancos al final: una edicion
+/// desde la web de la plataforma guarda `\r\n`, y sin esto cada ejecucion
+/// reescribiria el issue.
+fn mismo_cuerpo(a: &str, b: &str) -> bool {
+    a.replace("\r\n", "\n").trim_end() == b.replace("\r\n", "\n").trim_end()
 }
 
 /// Entrada de `merge-pr`: el sha completo (sin llamar si no vale) y despues
@@ -522,9 +529,23 @@ mod tests {
             lanzar(&a, &cuerpo("v2")),
             "espejo-tablero sin-cambios issue=40"
         );
+        // Guardado con CRLF (edicion web) y blancos al final: el mismo.
+        a.hay.borrow_mut()[0].2 = cuerpo("v2\r\nfin\r\n");
+        assert_eq!(
+            lanzar(&a, &cuerpo("v2\nfin")),
+            "espejo-tablero sin-cambios issue=40"
+        );
         assert_eq!(
             *a.escrito.borrow(),
-            ["leer", "crear 40", "leer", "leer", "actualizar 40", "leer"]
+            [
+                "leer",
+                "crear 40",
+                "leer",
+                "leer",
+                "actualizar 40",
+                "leer",
+                "leer"
+            ]
         );
     }
 
