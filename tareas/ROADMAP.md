@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-062a (en diseño)
-- **Listas para empezar:** TASK-089, TASK-090, TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183
+- **Listas para empezar:** TASK-089, TASK-090, TASK-063, TASK-066, TASK-067, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -219,7 +219,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 9 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
 | 10 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
 | 11 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064 | espera a TASK-064 |
-| 13 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062 | lista para empezar |
+| 13 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062b | espera a TASK-062b |
 | 14 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066 |
 | 15 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
 | 16 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064 | espera a TASK-064 |
