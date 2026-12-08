@@ -183,6 +183,17 @@ mod tests {
         let s = orden(&["nada".to_owned()], false, Idioma::En);
         assert_eq!(s.codigo, Resultado::Uso.codigo());
         assert_eq!(s.stderr, format!("{}\n", txt::USO_AYUDA.en));
+        let s = orden(
+            &["plan".to_owned(), "guardar".to_owned()],
+            false,
+            Idioma::Es,
+        );
+        assert_eq!(s.codigo, Resultado::Uso.codigo());
+        assert!(
+            s.stdout.contains("motivo=argumentos-de-mas"),
+            "{}",
+            s.stdout
+        );
         let s = orden(&[], true, Idioma::Es);
         assert!(
             s.stdout.contains("\"ordenes\":[\"actualizar\""),

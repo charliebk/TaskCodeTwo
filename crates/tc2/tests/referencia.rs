@@ -98,6 +98,25 @@ fn help_h_y_ayuda_dan_la_referencia() {
             "{args:?}: {stdout}"
         );
         assert!(stdout.ends_with(&lista), "{args:?}: {stdout}");
+        // La lista dice que hace cada orden: no se compara solo consigo misma.
+        for e in referencia::entradas(Idioma::Es) {
+            assert!(
+                stdout
+                    .lines()
+                    .any(|l| l.starts_with(&format!("  {} ", e.orden))
+                        && l.ends_with(&format!("  {}", e.que))),
+                "{args:?}: falta «{}» con su descripcion: {stdout}",
+                e.orden
+            );
+        }
+        assert!(
+            stdout.contains(
+                "
+  start            Toma una tarea y abre su rama.
+"
+            ),
+            "{args:?}: {stdout}"
+        );
         assert!(o.stderr.is_empty(), "{args:?}");
     }
     let esperado = referencia::de_orden("start", Idioma::En).unwrap();

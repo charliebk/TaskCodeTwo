@@ -10,8 +10,8 @@ crate::i18n::textos! {
         en: "tc2: could not write the output: {error}",
     }
     USO {
-        es: "Uso: tc2 --version | tc2 {ordenes}",
-        en: "Usage: tc2 --version | tc2 {ordenes}",
+        es: "Uso: tc2 --version | tc2 --help | tc2 {ordenes}",
+        en: "Usage: tc2 --version | tc2 --help | tc2 {ordenes}",
     }
     FALTA_LA_ORDEN {
         es: "tc2: falta la orden. {uso}",
