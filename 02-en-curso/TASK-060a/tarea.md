@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-060-f8-3-ciclo-de-iteracion
 asignado_a: charlie.bk@gmail.com
@@ -47,6 +47,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-07T23:46:37Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-08T00:41:46Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-08T00:41:55Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
