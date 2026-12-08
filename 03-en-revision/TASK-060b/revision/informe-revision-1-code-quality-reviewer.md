@@ -8,11 +8,11 @@
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| IMP-1 | IMPORTANTE | corregido (d3a10e2f) | crates/tc2/src/revision/mod.rs (paso, llamada a metodo_con_dato) | implementacion |
-| MEN-1 | MENOR | corregido (d3a10e2f, documentado en la adenda) | crates/tc2/src/config/mod.rs:588-593 (config ilegible = suelo) | implementacion |
+| IMP-1 | IMPORTANTE | corregido | crates/tc2/src/revision/mod.rs (paso, llamada a metodo_con_dato) | implementacion |
+| MEN-1 | MENOR | corregido | crates/tc2/src/config/mod.rs:588-593 (config ilegible = suelo) | implementacion |
 | MEN-2 | MENOR | aceptado | crates/tc2/src/tarea/cuerpo.rs (linea_con_dato) | implementacion |
 | MEN-3 | MENOR | aceptado | docs/adr/F1-11-extensiones-declaradas.md (adenda TASK-060b) | plan |
-| MEN-4 | MENOR | corregido (d3a10e2f) | crates/tc2/src/tarea/cuerpo.rs (dato_que_lo_motiva, `.skip(1)`) | implementacion |
+| MEN-4 | MENOR | corregido | crates/tc2/src/tarea/cuerpo.rs (dato_que_lo_motiva, `.skip(1)`) | implementacion |
 
 Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
 plan era ambiguo o equivocado y el codigo lo siguio; `especificacion` si el fallo esta en el
