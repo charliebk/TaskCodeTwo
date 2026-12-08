@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2220779
 tokens_implementacion: 8035577
-tokens_revision: null
+tokens_revision: 13370194
 creado: 2026-12-08
 actualizado: 2026-12-08
 dependencias: [TASK-061b]
@@ -48,9 +48,14 @@ Parte c del troceo de TASK-061 (F8-4 Espejo opcional en issues de GitHub o GitLa
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T15:07:54Z | diseno | agente:ae8c92ffb39021f8e | 64 | 106989 | 2090763 | 22963 | 42 | 2220779 | - | - |
 | 2026-12-08T15:53:29Z | implementacion | sesion:f763db95-cdcd-4fb1-bf24-798fd92b9e5b | 86 | 176428 | 7828717 | 30346 | 15 | 8035577 | - | - |
+| 2026-12-08T16:10:45Z | revision | agente:a67c857859c5d05ca | 92 | 137483 | 5325421 | 17509 | 9 | 5480505 | 1 | rust-wasm-reviewer |
+| 2026-12-08T16:10:45Z | revision | agente:a5f64296ebd73e31b | 150 | 152495 | 7708313 | 28731 | 12 | 7889689 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 3aeb8f56
 - code-quality-reviewer — 3aeb8f56
 - 4D — 3aeb8f56: helper buscado (tablero_en, board_de, conectar_produccion, espejo_tablero, con_estado; persona_en/issue/issues_en movidos a tests/comun sin tercera copia), usos buscados (github_persona de plataforma_gitlab.rs reusa persona_en), criterios citados (C1a, C1b, C2a, C2b, C3, D1, D2), 8 tests mutados
+- rust-wasm-reviewer — 3f5f54e4
+- code-quality-reviewer — 3f5f54e4
+- 4D ronda 2 — 3f5f54e4: usos buscados (frescura.aviso y anotar en espejo.rs; despacho espejo::NOMBRE en lib.rs), 5 tests mutados (escribir sin frescura, aceptar argumentos, no configurada como identidad, sin aviso en stderr, despacho a board: todos rojos)
