@@ -25,6 +25,14 @@ crate::i18n::textos! {
         es: "la tarea {id} no tiene en ## Autorrevision la linea `- 4D — <sha>: ... N tests mutados` (o `- 4D ronda K — ...`): anotala tras la autorrevision 4D y repite",
         en: "task {id} has no `- 4D — <sha>: ... N tests mutados` line (or `- 4D ronda K — ...`) in ## Autorrevision: add it after the 4D self-review and try again",
     }
+    METODO_SIN_DATO {
+        es: "la tarea {id} toca rutas del metodo (rutas_metodo) y su tarea.md no trae ## Dato que lo motiva con una linea que cite la version (vX.Y.Z) y una cifra: saca el dato con tc2 metricas --informe vX.Y.Z, anotalo y repite",
+        en: "task {id} touches method paths (rutas_metodo) and its tarea.md has no ## Dato que lo motiva with a line citing the version (vX.Y.Z) and a figure: get the figure with tc2 metricas --informe vX.Y.Z, add it and try again",
+    }
+    METODO_SIN_DIFF {
+        es: "no se pudo leer el diff de la rama de la tarea {id} y el proyecto declara rutas_metodo: sin diff no se sabe si toca el metodo; trae la base y repite",
+        en: "could not read the diff of the branch of task {id} and the project declares rutas_metodo: without the diff it is unknown whether it touches the method; fetch the base and try again",
+    }
     AUTORREVISION_4D_FUERA_DE_RAMA {
         es: "el commit {commit} de la linea 4D de la tarea {id} no esta en la rama {rama} o ya esta en {base}: cita un commit de la rama de la tarea",
         en: "commit {commit} in the 4D line of task {id} is not on branch {rama} or is already on {base}: cite a commit of the task branch",

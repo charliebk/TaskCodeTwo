@@ -625,3 +625,70 @@ fn review_de_una_tarea_de_formato_1_da_su_arreglo() {
     assert!(doble.prs.borrow().is_empty(), "PR abierto en un rechazo");
     assert_eq!(f.crudo(&bare, &["rev-parse", estado::RAMA]), antes);
 }
+
+/// IMP-1 de TASK-060b (C1, integracion): con `rutas_metodo` en la config de
+/// la base, una tarea aprobada con 2.0.0 cuyo diff toca una ruta del metodo
+/// y sin `## Dato que lo motiva` sale `rechazada motivo=metodo-sin-dato`, sin
+/// push, PR ni cambio de estado; con la seccion, `review` sigue.
+#[test]
+fn review_de_un_cambio_del_metodo_sin_dato_se_rechaza() {
+    let f = Fixture::nueva("review-metodo-sin-dato");
+    let g = f.git();
+    let (bare, clon, wt) = empezada(&f, &g);
+    f.subir_a_develop(
+        &clon,
+        &[(
+            ".taskcode/config.yml",
+            "---\nformato: 2\nrutas_metodo: ['a.txt']\n",
+        )],
+        "config",
+    );
+    // Aprobada con 2.0.0 (la columna de tc2 aun dice 0.0.0) y con la linea
+    // 4D, que a partir de 2.0.0 tambien se exige.
+    let sha = f
+        .crudo(&wt, &["rev-parse", "--short=8", "HEAD"])
+        .trim()
+        .to_owned();
+    let aprobada = |dato: &str| {
+        let (dato, sha) = (dato.to_owned(), sha.clone());
+        move |t: Option<String>| {
+            let t = t.unwrap_or_default();
+            let mut fuera = String::new();
+            for l in t.split_inclusive('\n') {
+                if l.starts_with("## Transiciones") {
+                    fuera.push_str(&format!(
+                        "## Autorrevision\n\n- 4D — {sha}: helper buscado; 1 test mutado\n\n{dato}"
+                    ));
+                }
+                if l.contains("| start |") {
+                    fuera.push_str(
+                        "| 2026-12-08T00:00:00Z | approve | manual | persona | 2.0.0 |\n",
+                    );
+                }
+                fuera.push_str(l);
+            }
+            fuera
+        }
+    };
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", aprobada(""));
+    let doble = Rc::new(Apuntes::default());
+    let antes = f.crudo(&bare, &["rev-parse", estado::RAMA]);
+
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("metodo-sin-dato"), "{}", i.linea());
+    assert!(doble.prs.borrow().is_empty(), "PR abierto en un rechazo");
+    assert!(doble.urls.borrow().is_empty(), "push en un rechazo");
+    assert_eq!(f.crudo(&bare, &["rev-parse", estado::RAMA]), antes);
+
+    // Con el dato, sigue.
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |t| {
+        t.unwrap_or_default().replace(
+            "## Transiciones",
+            "## Dato que lo motiva\n\n- v2.0.0: rondas medias 2,4 -> 1,6\n\n## Transiciones",
+        )
+    });
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(doble.prs.borrow().len(), 1);
+}

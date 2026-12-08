@@ -292,16 +292,34 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
             Fallo::rechazada("plataforma", Mensaje::nuevo(&txt::SIN_ORIGIN)).informe(NOMBRE),
         );
     };
+    // TASK-060b: la configuracion de la base y el diff de la rama, una sola
+    // vez: los usan la regla del metodo, la seleccion y `revisor_id`.
+    let mut avisos_cfg = Vec::new();
+    let cfg = config::de_base_o_suelo_con_aviso(g, &principal, &mut avisos_cfg);
+    let rutas: Option<Vec<String>> =
+        git::ficheros_de_rama(g, &principal, NOMBRE, &git::en_origin(&base), &rama)
+            .ok()
+            .map(|r| r.into_iter().collect());
     // TASK-170b: el sha de la linea 4D (la puerta de `Revisar` ya exigio que
     // se lea), de la rama y no de la base, antes de empujar.
-    if operacion::exige_autorrevision_4d(&cuerpo)
+    if operacion::aprobada_desde(&cuerpo, operacion::AUTORREVISION_4D_DESDE)
         && let Ok(Some(a)) = cuerpo.autorrevision_4d()
     {
         autorrevision_en_rama(g, &principal, id, (&rama, &base), &a.sha)?;
     }
+    // TASK-060b (F8-3): ningun cambio del metodo sin dato, antes de empujar.
+    operacion::metodo_con_dato(id, rutas.as_deref(), &cfg.rutas_metodo, &cuerpo)
+        .map_err(|f| f.informe(NOMBRE))?;
     // 4. La seleccion de revision (F6-3), con el diff de la rama y lo de la
     // base; no cambia nada si falla: lo dice en `avisos`.
-    let sel = seleccion_de(g, &principal, (&rama, &base), (&t, &cuerpo), e.claude);
+    let sel = seleccion_de(
+        g,
+        &principal,
+        (&t, &cuerpo),
+        rutas.as_deref(),
+        (&cfg, avisos_cfg),
+        e.claude,
+    );
     // 5. Push y PR con el agente. F6-6: antes de empujar, si el PR de la rama
     // ya existe y su check `revision-ia` termino, el informe de ese head (la
     // ronda anterior): despues del push el PR apunta al commit nuevo y ese
@@ -310,10 +328,7 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let escribir = |op: &dyn estado::Operacion| {
         crate::roadmap::transaccion_con_roadmap(g, dir, e.base.catalogo, op)
     };
-    let revisor = config::de_base(g, &principal)
-        .ok()
-        .and_then(|c| c.plataforma)
-        .and_then(|p| p.revisor_id);
+    let revisor = cfg.plataforma.as_ref().and_then(|p| p.revisor_id);
     let origen = revisor.filter(|id| *id != 0);
     let con_pr = |i: Informe, pr: u64| i.con("rama", rama.as_str()).con("pr", pr.to_string());
     let mut previo: Option<Guardado> = None;
@@ -482,31 +497,30 @@ fn guardar_informe(
     }))
 }
 
-/// La seleccion de revision de la tarea `t` en la rama `rama` con su base
-/// `base` (F6-3): rutas de `git diff --no-renames origin/<base>...<rama>`,
-/// inventario y catalogo de [`seleccion::orden::fuentes`], carril y
-/// complejidad de [`seleccion::orden::de_tarea`] y `modelos_permitidos` de
-/// la base. Lo que no se puede leer sale en `avisos` (`sin-diff`,
-/// `sin-base`...).
+/// La seleccion de revision de la tarea `t` (F6-3) con `rutas`, las de
+/// `git diff --no-renames origin/<base>...<rama>` (`None` si no se pudo
+/// leer: aviso `sin-diff`), inventario y catalogo de
+/// [`seleccion::orden::fuentes`], carril y complejidad de
+/// [`seleccion::orden::de_tarea`] y `modelos_permitidos` de `cfg`, la
+/// configuracion de la base que ya leyo `paso` con sus avisos (`sin-base`...).
+/// Lo que no se puede leer sale en `avisos`.
 pub fn seleccion_de(
     g: &Git,
     principal: &Path,
-    (rama, base): (&str, &str),
     (t, cuerpo): (&Tarea, &crate::tarea::Cuerpo),
+    rutas: Option<&[String]>,
+    (cfg, mut avisos_cfg): (&config::Config, Vec<String>),
     claude: Option<&Path>,
 ) -> seleccion::Seleccion {
     let mut avisos = Vec::new();
-    let rutas: Vec<String> =
-        git::ficheros_de_rama(g, principal, NOMBRE, &git::en_origin(base), rama)
-            .map(|r| r.into_iter().collect())
-            .unwrap_or_else(|_| {
-                avisos.push("sin-diff".to_owned());
-                Vec::new()
-            });
+    let rutas: &[String] = rutas.unwrap_or_else(|| {
+        avisos.push("sin-diff".to_owned());
+        &[]
+    });
     let f = seleccion::orden::fuentes(g, principal, claude, &[]);
     avisos.extend(f.avisos.iter().cloned());
     let (carril, r) = seleccion::orden::de_tarea(t, cuerpo);
-    let cfg = config::de_base_o_suelo_con_aviso(g, principal, &mut avisos);
+    avisos.append(&mut avisos_cfg);
     let ctx = seleccion::Contexto {
         carril,
         complejidad: Some(seleccion::orden::complejidad(&r)),
@@ -514,9 +528,9 @@ pub fn seleccion_de(
         ronda: 1,
     };
     // F4-6: con los dominios (texto vivo, rutas del diff y lo congelado).
-    let doms = seleccion::orden::dominios_de(Some((t, cuerpo)), &rutas, &cfg).unwrap_or_default();
+    let doms = seleccion::orden::dominios_de(Some((t, cuerpo)), rutas, cfg).unwrap_or_default();
     let entrada = seleccion::Entrada {
-        rutas: &rutas,
+        rutas,
         dominios: &doms,
         etiquetas: &t.etiquetas,
         roles_base: 0,

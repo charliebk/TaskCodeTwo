@@ -321,6 +321,16 @@ impl Cuerpo {
             .ok_or_else(|| linea.trim().to_owned())
     }
 
+    /// Si `## Dato que lo motiva` trae el dato de un cambio del metodo
+    /// (F8-3, TASK-060b): alguna linea con un token `vX.Y.Z[-pre]` (una
+    /// version de [`distribucion::version_valida`] con `v` delante) y otro
+    /// token con alguna cifra. Sin seccion, `false`. Solo la forma: la cifra
+    /// la comprueba la revision por pares.
+    pub fn dato_que_lo_motiva(&self) -> bool {
+        self.seccion(DATO_QUE_LO_MOTIVA)
+            .is_some_and(|s| s.texto.lines().any(linea_con_dato))
+    }
+
     /// Escribe `## Retomada` con `r` (la reescribe si ya estaba; si no, va
     /// justo antes de `## Transiciones`, o al final sin ella); con `r` vacia,
     /// la quita. El resto del cuerpo queda byte a byte, salvo la linea en
@@ -430,6 +440,26 @@ impl Retomada {
 
 /// Titulo de la seccion de la autorrevision (TASK-170b).
 const AUTORREVISION: &str = "Autorrevision";
+/// Titulo de la seccion con el dato de un cambio del metodo (TASK-060b).
+const DATO_QUE_LO_MOTIVA: &str = "Dato que lo motiva";
+
+/// Si la linea `l` cita una version `vX.Y.Z[-pre]` y, en otro token, una
+/// cifra ([`Cuerpo::dato_que_lo_motiva`]). Los tokens van sin la
+/// puntuacion de los bordes (`` `v0.20.0`: ``, `(2,4)`).
+fn linea_con_dato(l: &str) -> bool {
+    let tokens: Vec<&str> = l
+        .split_whitespace()
+        .map(|t| t.trim_matches(|c: char| !c.is_ascii_alphanumeric()))
+        .collect();
+    let es_version = |t: &str| {
+        t.strip_prefix('v')
+            .is_some_and(distribucion::version_valida)
+    };
+    tokens.iter().any(|t| es_version(t))
+        && tokens
+            .iter()
+            .any(|t| !es_version(t) && t.bytes().any(|b| b.is_ascii_digit()))
+}
 /// Comienzo de la linea 4D en `## Autorrevision`.
 const LINEA_4D: &str = "- 4D";
 /// Separador entre la cabecera de la linea 4D y su sha.

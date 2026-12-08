@@ -492,6 +492,16 @@
       },
       "type": "object"
     },
+    "rutas_metodo": {
+      "default": [],
+      "description": "rutas del metodo: review exige en tarea.md la seccion ## Dato que lo motiva si el diff toca alguna [F1-11 adenda de TASK-060b; F8-3]",
+      "items": {
+        "description": "glob relativo: sin negacion (!), rutas absolutas ni ..",
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
     "seleccion": {
       "additionalProperties": false,
       "default": {

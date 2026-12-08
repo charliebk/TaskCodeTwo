@@ -860,3 +860,34 @@ Evidencia: el unitario de `config/claves.rs`
 `crates/tc2/esquemas/config.schema.json` regenerado) y el umbral leído de la
 configuración en `crates/tc2/tests/liberar.rs`
 (`c5_c6_c10_tarea_de_otra_persona_por_actividad`, `umbral=3`).
+
+## Adenda (F8-3, TASK-060b) — tope de 14 claves y `rutas_metodo`
+
+Plan de TASK-060b (parte b de TASK-060), decisiones aceptadas por Carlos el
+2026-12-08:
+
+- **Clave nueva `rutas_metodo`** (lista de globs, por defecto `[]`): las
+  rutas que son «el método». Si el diff de la rama toca alguna y la tarea se
+  aprobó desde `METODO_CON_DATO_DESDE` (`2.0.0`, el mismo umbral y motivo que
+  la autorrevisión 4D), `tc2 review` exige en `tarea.md` la sección
+  `## Dato que lo motiva` con una línea que cite la versión (`vX.Y.Z`) y una
+  cifra; si falta, `rechazada motivo=metodo-sin-dato`. Vacía, no se
+  comprueba nada (los proyectos de usuario no cambian). Si el diff no se
+  puede leer con la clave declarada, `rechazada motivo=metodo-sin-diff`
+  (falla cerrado). Con la configuración de la base ilegible, `review` usa el suelo (`rutas_metodo` vacía) y la regla no se comprueba, como `revisor_id`: queda el aviso `config-de-base-no-leida`, y la configuración inválida ya la paran las demás puertas. Los globs se validan como `rutas_carril` y se comparan
+  con `confianza::cierre::compilar_glob`.
+- **El tope de claves de primer nivel sube de 13 a 14**
+  (`config::TOPE_CLAVES`): la alternativa (meter la lista en `rutas_carril`)
+  mezclaba dos efectos distintos, subir el carril y exigir un dato.
+- **Rutas del método en este repo**: `plugin/skills/**`,
+  `crates/tc2/src/plan/plantillas.rs` y `crates/tc2/src/plan/roles.rs`. No
+  se escriben aún en `.taskcode/config.yml`, que sigue en formato 0.16 y
+  `tc2` no lee: van en la configuración al migrar el repo a `formato: 2`.
+
+Evidencia: el unitario de `config/claves.rs`
+(`claves_de_primer_nivel_no_pasan_del_tope_y_cada_una_cita_su_adr`),
+`crates/tc2/tests/config.rs` (`esquema_publicado_es_el_generado` con el
+esquema regenerado, y `configs_hostiles_rechazadas_con_la_ruta` con
+`rutas_metodo`) y los de `revision/operacion.rs`
+(`metodo_sin_dato_se_rechaza`, `metodo_con_dato_pasa`,
+`metodo_no_se_exige_fuera_de_la_regla`).

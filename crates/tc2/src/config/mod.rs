@@ -51,6 +51,9 @@ pub struct Config {
     pub politica_carriles: BTreeMap<Carril, PoliticaCarril>,
     /// Globs que suben el carril minimo (solo `fix` y `riesgo-alto`).
     pub rutas_carril: BTreeMap<Carril, Vec<String>>,
+    /// Globs del metodo: si el diff toca alguno, `review` exige el dato que
+    /// motiva el cambio (F8-3, adenda de TASK-060b en F1-11).
+    pub rutas_metodo: Vec<String>,
     /// Contrato de verificacion (F1-11, F1-7); `None` si no se declara.
     pub verificacion: Option<Verificacion>,
     /// Derivados de las transiciones (F1-11).
@@ -334,6 +337,7 @@ impl Config {
             formato: 2,
             politica_carriles: BTreeMap::new(),
             rutas_carril: BTreeMap::new(),
+            rutas_metodo: Vec::new(),
             verificacion: None,
             derivados: Vec::new(),
             confianza_incluye: Vec::new(),
