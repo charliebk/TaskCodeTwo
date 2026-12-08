@@ -50,22 +50,24 @@ Duracion estimada: 225 min (de la rama abierta al cierre con merge; senales: 1 f
 Pasa de 60 min: tres partes, cada una con tests y CI propios; cada una depende de la anterior.
 
 ### Parte a: datos de eleccion, hallazgos desglosados y escapados
-
-- Criterios: `FilaCoste` expone `revisor` y `ronda`; las `Fila` llevan `DatosAcierto` (eleccion por rol y hallazgos por revisora, clase, severidad y ronda, con dedup `(revisora, id)` compartida con `resumir_20`/`resumir_016`); los escapados de puertas se cuentan segun F1-15 decision 12.
-- Toca `tarea/coste.rs`, `metricas/hallazgos.rs`, `metricas/fila.rs` (+ literales de `Fila` en `lote/informe.rs`, `metricas/agregado.rs`, `metricas/informe.rs`).
-- Duracion estimada: 70 min (3 ficheros de codigo, 1 capa de datos, 2 tests nuevos)
+Toca `tarea/coste.rs`, `metricas/hallazgos.rs`, `metricas/fila.rs` (+ literales de `Fila` en `lote/informe.rs`, `metricas/agregado.rs`, `metricas/informe.rs`); tests 4 y 5.
+Duracion estimada: 70 min
+- [ ] `Cuerpo::costes()` expone `revisor` y `ronda` de cada fila de `## Coste`, y un test lo comprueba con una tabla real
+- [ ] Cada `Fila` de `metricas` lleva la eleccion por rol (formato 2: `roles`; formato 1: `modelo_sugerido`, `skills_recomendados`, revisora del informe) y los hallazgos por revisora, clase, severidad y ronda, contados una vez por `(revisora, id)` con la misma clave de dedup que `resumir_20` y `resumir_016` (test `hallazgos::desglose_por_revisora_clase_y_dedup`)
+- [ ] Los escapados de puertas se cuentan segun F1-15 decision 12 (test `acierto::escapados_de_puertas`)
 
 ### Parte b: formula pura y `tc2 metricas --acierto`
-
-- Criterios: `tc2 metricas --acierto` dice que skill, agente, modelo o revisora rinde peor para su coste con la formula fijada (o `sin-datos-suficientes` / `sin-contraste`), en tabla y en `--json`.
-- Toca `metricas/acierto.rs` (nuevo), `metricas/mod.rs`, `i18n/catalogo/metricas.rs`.
-- Duracion estimada: 85 min (1 fichero nuevo y 2 tocados, calculo y presentacion, 3 tests nuevos)
+Toca `metricas/acierto.rs` (nuevo), `metricas/mod.rs`, `i18n/catalogo/metricas.rs`; tests 1, 2, 6 y la mitad de `--acierto` del 3. Parte de los datos de la parte a.
+Duracion estimada: 85 min
+- [ ] `tc2 metricas --acierto` da, por cada `(dimension, rol, estrato)`, que skill, agente, modelo o revisora rinde peor para su coste con la formula del plan, o `sin-datos-suficientes` / `sin-contraste` / `sin-diferencia-clara`, en tabla y con `--json`
+- [ ] Pesos 5/3/1, `N_MIN = 3` y `UMBRAL_CLARO = 1.5` estan fijados por el test `acierto::formula_fija_pesos_y_umbrales`, y el resultado no depende del orden de las tareas
+- [ ] La salida avisa de que el modelo medido es el anotado, no el usado
 
 ### Parte c: el acierto en el informe por version
-
-- Criterios: `tc2 metricas --informe X.Y.Z` incluye el bloque de acierto (`peor=` en el resumen, tabla y JSON) solo con las tareas de esa version.
-- Toca `metricas/informe.rs`, `metricas/mod.rs`, i18n.
-- Duracion estimada: 70 min (2 ficheros, presentacion, 1 test nuevo de punta a punta)
+Toca `metricas/informe.rs`, `metricas/mod.rs`, i18n; la mitad de `--informe` del test 3. Parte de la formula de la parte b.
+Duracion estimada: 70 min
+- [ ] `tc2 metricas --informe X.Y.Z` incluye el bloque de acierto (linea `peor=`, tabla y JSON) calculado solo con las tareas de esa version
+- [ ] Cumple lo que pide la tarea F8-6 del plan y los requisitos que cita (RF-15, RR-05, RR-17)
 
 ## Reutilizacion (Regla 4D)
 
