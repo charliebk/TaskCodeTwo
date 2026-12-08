@@ -70,9 +70,10 @@ tc2 review TASK-001
 
 `review` sube la rama y abre el PR/MR, que lanza en la CI la revisión por pares
 de un agente independiente. Con los checks en verde, una persona que no sea el
-agente aprueba el PR/MR. Antes de cerrar, escribe en `## Resultado` de
-`tareas/TASK-001/tarea.md` qué se hizo y qué no, y súbelo a la rama de estado:
-`git -C tareas commit -am Resultado; git -C tareas push origin HEAD`. Entonces:
+agente aprueba el PR/MR. Antes de cerrar, vuelve a la raíz del proyecto (no a
+la carpeta de la tarea), escribe en `## Resultado` de `tareas/TASK-001/tarea.md`
+qué se hizo y qué no, y súbelo a la rama de estado: `git -C tareas commit -am
+Resultado; git -C tareas push origin HEAD`. Entonces:
 
 ```text
 tc2 finish TASK-001
@@ -93,8 +94,7 @@ tc2 status
 tc2 ayuda review
 ```
 
-`status` resume el estado del proyecto; `tc2 ayuda <orden>` da su uso. Cada
-error dice qué hacer para arreglarlo.
+`status` resume el proyecto, `tc2 ayuda <orden>` da su uso y cada error, qué hacer.
 
 > Convivencia: `taskctl` es TaskCode 0.16, la versión anterior. En un repo con
 > `tc2` no lo uses para las tareas: las órdenes de esta guía son las de `tc2`.

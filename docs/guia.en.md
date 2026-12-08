@@ -70,9 +70,10 @@ tc2 review TASK-001
 
 `review` pushes the branch and opens the PR/MR, which starts in CI the peer
 review of an independent agent. With the checks green, a person who is not the
-agent approves the PR/MR. Before closing, write in `## Resultado` of
-`tareas/TASK-001/tarea.md` what was done and what was not; push it to the state
-branch: `git -C tareas commit -am Resultado; git -C tareas push origin HEAD`.
+agent approves the PR/MR. Before closing, from the project root (not the task
+folder), write in `## Resultado` of `tareas/TASK-001/tarea.md` what was done and
+what was not; push it to the state branch: `git -C tareas commit -am Resultado;
+git -C tareas push origin HEAD`.
 
 ```text
 tc2 finish TASK-001
@@ -93,8 +94,7 @@ tc2 status
 tc2 ayuda review
 ```
 
-`status` summarizes the state of the project; `tc2 ayuda <command>` gives its
-usage. Every error says what to do to fix it.
+`status` sums up the project, `tc2 ayuda <command>` its usage; errors say what to do.
 
 > Coexistence: `taskctl` is TaskCode 0.16, the previous version. In a repo with
 > `tc2`, do not use it for the tasks: the commands in this guide are the `tc2` ones.
