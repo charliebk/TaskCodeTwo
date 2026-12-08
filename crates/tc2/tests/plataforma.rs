@@ -7,7 +7,7 @@
 
 mod comun;
 
-use comun::adaptadores;
+use comun::adaptadores::{self, issue, issues_en, persona_en};
 use comun::http_mock::{Mock, Simulada, puerto_cerrado, serie};
 use tc2::plataforma::http::{Base, Cliente, FalloHttp, Metodo};
 use tc2::plataforma::{GitHub, ModeloPuertas, Personas, Plataforma, Rol, Secreto};
@@ -29,17 +29,6 @@ fn modelo(exigir: &[&str]) -> ModeloPuertas {
 
 fn adaptador(mock: &Mock, roles: &[Rol]) -> GitHub {
     con_personas(mock, roles, &[PERSONA])
-}
-
-fn persona_en(mock: &Mock, id: u64) {
-    mock.responder(
-        "GET",
-        "/user",
-        Simulada::json(
-            200,
-            &format!("{{\"login\":\"carlos\",\"id\":{id},\"type\":\"User\"}}"),
-        ),
-    );
 }
 
 fn pr(numero: u64, merged: bool, state: &str) -> String {
@@ -1325,27 +1314,6 @@ fn github_lee_el_resumen_de_verificacion() {
     assert_eq!(
         i.linea(),
         "verificacion-de-rama rechazada motivo=no-soportada"
-    );
-}
-
-/// Un issue de la lista de GitHub: `pr` lo marca como PR (la API los mezcla).
-fn issue(numero: u64, autor: u64, cuerpo: &str, pr: bool) -> serde_json::Value {
-    let mut v = serde_json::json!({
-        "number": numero,
-        "body": cuerpo,
-        "user": {"login": "alguien", "id": autor, "type": "User"},
-    });
-    if pr {
-        v["pull_request"] = serde_json::json!({"url": "x"});
-    }
-    v
-}
-
-fn issues_en(mock: &Mock, lista: &[serde_json::Value]) {
-    mock.responder(
-        "GET",
-        "/repos/o/r/issues",
-        Simulada::json(200, &serde_json::Value::from(lista.to_vec()).to_string()),
     );
 }
 

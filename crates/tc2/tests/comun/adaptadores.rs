@@ -109,3 +109,37 @@ pub fn tabla_de_errores<P: Plataforma + Debug>(
         }
     }
 }
+
+/// `GET /user` de GitHub: la persona `id` (login `carlos`).
+pub fn persona_en(mock: &Mock, id: u64) {
+    mock.responder(
+        "GET",
+        "/user",
+        Simulada::json(
+            200,
+            &format!("{{\"login\":\"carlos\",\"id\":{id},\"type\":\"User\"}}"),
+        ),
+    );
+}
+
+/// Un issue de la lista de GitHub: `pr` lo marca como PR (la API los mezcla).
+pub fn issue(numero: u64, autor: u64, cuerpo: &str, pr: bool) -> serde_json::Value {
+    let mut v = serde_json::json!({
+        "number": numero,
+        "body": cuerpo,
+        "user": {"login": "alguien", "id": autor, "type": "User"},
+    });
+    if pr {
+        v["pull_request"] = serde_json::json!({"url": "x"});
+    }
+    v
+}
+
+/// `GET /repos/o/r/issues` de GitHub con `lista`.
+pub fn issues_en(mock: &Mock, lista: &[serde_json::Value]) {
+    mock.responder(
+        "GET",
+        "/repos/o/r/issues",
+        Simulada::json(200, &serde_json::Value::from(lista.to_vec()).to_string()),
+    );
+}

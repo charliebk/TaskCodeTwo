@@ -9,6 +9,26 @@ crate::i18n::textos! {
         es: "uso: board [--sin-plataforma] [--json]",
         en: "usage: board [--sin-plataforma] [--json]",
     }
+    USO_ESPEJO {
+        es: "uso: espejo [--json]",
+        en: "usage: espejo [--json]",
+    }
+    ESPEJO_SIN_PERSONA {
+        es: "espejo escribe el issue del tablero con la identidad de una persona: lanzalo desde tu terminal con TC2_TOKEN_PERSONA",
+        en: "espejo writes the board issue with a person's identity: run it from your terminal with TC2_TOKEN_PERSONA",
+    }
+    ESPEJO_SIN_PLATAFORMA {
+        es: "espejo necesita la plataforma de origin: configura la clave plataforma",
+        en: "espejo needs the platform of origin: set the plataforma key",
+    }
+    TITULO_ESPEJO {
+        es: "Tablero de TaskCode",
+        en: "TaskCode board",
+    }
+    FUENTE_ESPEJO {
+        es: "Copia de tc2 board desde la rama de estado taskcodetwo/tareas. No lo edites aqui: tc2 espejo lo sobrescribe.",
+        en: "Copy of tc2 board from the taskcodetwo/tareas state branch. Do not edit it here: tc2 espejo overwrites it.",
+    }
     AVISO_PLATAFORMA_NO_CONFIGURADA {
         es: "aviso: no se consultaron los PR: no se reconoce la plataforma de origin; configura la clave plataforma o usa --sin-plataforma",
         en: "warning: pull requests were not read: the platform of origin is not recognised; set the plataforma key or use --sin-plataforma",
