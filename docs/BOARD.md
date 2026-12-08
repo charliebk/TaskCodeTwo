@@ -2,13 +2,12 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-08. No editar a mano.
 
-## Planificadas (00-planificadas) — 37
+## Planificadas (00-planificadas) — 36
 
 ```text
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
-TASK-061b  adaptador GitLab (parte b de TASK-061)                                                           (sin asignar)
 TASK-061c  orden tc2 espejo (parte c de TASK-061)                                                           (sin asignar)
 TASK-062   F8-5 Guia de una pagina y referencia generada desde el codigo                                    (sin asignar)
 TASK-063   F9-1 taskctl actualizar --simular                                                                (sin asignar)
@@ -46,7 +45,7 @@ TASK-182   helper de test para convertir listas de str en Vec de String         
 TASK-183   unificar los comparadores de globs                                                               (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 151
+## Terminadas (04-terminadas) — 152
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -120,6 +119,7 @@ TASK-059   F8-2 Presupuesto de tokens por carril con desglose                   
 TASK-060a  informe por versión frente a la anterior y auditorías (parte a de TASK-060)                                                charlie.bk@gmail.com
 TASK-060b  ningún cambio del método sin dato (parte b de TASK-060)                                                                    charlie.bk@gmail.com
 TASK-061a  operación espejo-tablero en el puerto y adaptador GitHub (parte a de TASK-061)                                             charlie.bk@gmail.com
+TASK-061b  adaptador GitLab (parte b de TASK-061)                                                                                     charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                            charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                  charlie.bk@gmail.com
 TASK-075   F1-17 ADR progreso en vivo y estimacion de tiempo                                                                          charlie.bk@gmail.com
