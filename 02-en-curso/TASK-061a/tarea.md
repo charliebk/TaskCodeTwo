@@ -36,9 +36,9 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `operaciones::espejo` crea el issue si no hay, da `sin-cambios issue=N` con el mismo cuerpo y `ok issue=N actualizado=si` si cambia, sin un segundo `crear` (test `espejo_idempotente`)
-- [ ] El adaptador GitHub contra `Mock` da esa línea, sin el token en la salida, y sin persona no hace ninguna llamada (test `sin_persona_no_llama`)
-- [ ] `Parcial::espejo_tablero` es `inesperada`: ninguna otra orden la llama; adenda «F8-4, TASK-061» en F1-13; `cargo test` y `cargo clippy -- -D warnings` en verde
+- [x] `operaciones::espejo` crea el issue si no hay, da `sin-cambios issue=N` con el mismo cuerpo y `ok issue=N actualizado=si` si cambia, sin un segundo `crear` (test `espejo_idempotente`)
+- [x] El adaptador GitHub contra `Mock` da esa línea, sin el token en la salida, y sin persona no hace ninguna llamada (test `sin_persona_no_llama`)
+- [x] `Parcial::espejo_tablero` es `inesperada`: ninguna otra orden la llama; adenda «F8-4, TASK-061» en F1-13; `cargo test` y `cargo clippy -- -D warnings` en verde
 
 ## Transiciones
 
@@ -53,3 +53,8 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T11:31:01Z | diseno | agente:aa804019a2009a128 | 46 | 103389 | 1438803 | 19601 | 36 | 1561839 | - | - |
+
+## Autorrevision
+
+- code-quality-reviewer — aa081af3
+- 4D — aa081af3: helper buscado (abrir_pr/AbrePr como forma, Conexion::leer_paginas/pedir/traducir/exigir_persona, Usuario::es_persona, uso, TITULO_NO_VALIDO), usos buscados (Metodo en http.rs, github.rs y gitlab.rs; Parcial/Doble), criterios citados (F8-4, RR-10, F1-1 alt. C, F1-6 tabla 2, F1-13), 10 tests mutados
