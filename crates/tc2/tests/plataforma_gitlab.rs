@@ -1250,3 +1250,229 @@ fn integrar_en_lote_solo_contra_su_lote() {
     );
     assert_eq!(mock.recibidas().len(), antes);
 }
+
+/// Un issue de la lista de GitLab: `id` global distinto del `iid` para que
+/// confundirlos cambie la linea y la ruta.
+fn issue_gl(iid: u64, autor: u64, cuerpo: Option<&str>) -> serde_json::Value {
+    serde_json::json!({
+        "id": 9000 + iid,
+        "iid": iid,
+        "description": cuerpo,
+        "author": {"username": "alguien", "id": autor},
+    })
+}
+
+fn issues_gl(mock: &Mock, lista: &[serde_json::Value]) {
+    mock.responder(
+        "GET",
+        &format!("{P}/issues"),
+        Simulada::json(200, &serde_json::Value::from(lista.to_vec()).to_string()),
+    );
+}
+
+/// GitHub con el token de la persona y su `/user` de la lista.
+fn github_persona(mock: &Mock) -> GitHub {
+    mock.responder(
+        "GET",
+        "/user",
+        Simulada::json(
+            200,
+            &format!("{{\"login\":\"carlos\",\"id\":{PERSONA},\"type\":\"User\"}}"),
+        ),
+    );
+    adaptadores::github(
+        &mock.base(),
+        TOKEN,
+        &[Rol::Persona],
+        Personas::nuevas([PERSONA]),
+    )
+}
+
+/// F8-4, criterio 1 de TASK-061b (RR-15): GitHub y GitLab dan la misma
+/// linea byte a byte al crear, sin cambios y al actualizar el espejo, y
+/// GitLab llama a sus rutas con su forma (`iid`, `description`, `PUT`).
+#[test]
+fn misma_linea_en_las_dos() {
+    let _serie = serie();
+    let marca = tc2::plataforma::MARCA_ESPEJO;
+    let v1 = format!("{marca}\nTASK-001 en-curso");
+    let v2 = format!("{marca}\nTASK-001 en-revision");
+    let titulo = "Tablero de TaskCode";
+    // (lista de GitHub, lista de GitLab, cuerpo, linea, ultima llamada de GitLab)
+    let casos = [
+        (
+            serde_json::json!([{"number": 3, "body": v1, "user": {"login": "x", "id": PERSONA, "type": "User"}, "pull_request": {}}]),
+            vec![issue_gl(3, 4242, Some(&v1))],
+            &v1,
+            "espejo-tablero ok issue=41",
+            format!("POST {P}/issues"),
+        ),
+        (
+            serde_json::json!([{"number": 41, "body": v1, "user": {"login": "x", "id": PERSONA, "type": "User"}}]),
+            vec![issue_gl(41, PERSONA, Some(&v1))],
+            &v1,
+            "espejo-tablero sin-cambios issue=41",
+            format!("GET {P}/issues?state=opened&per_page=100"),
+        ),
+        (
+            serde_json::json!([{"number": 41, "body": v1, "user": {"login": "x", "id": PERSONA, "type": "User"}}]),
+            vec![issue_gl(41, PERSONA, Some(&v1))],
+            &v2,
+            "espejo-tablero ok issue=41 actualizado=si",
+            format!("PUT {P}/issues/41"),
+        ),
+    ];
+    for (lista_gh, lista_gl, cuerpo, linea, ultima) in casos {
+        let mock = Mock::nuevo();
+        mock.responder(
+            "GET",
+            "/repos/o/r/issues",
+            Simulada::json(200, &lista_gh.to_string()),
+        );
+        mock.responder(
+            "POST",
+            "/repos/o/r/issues",
+            Simulada::json(201, "{\"number\":41}"),
+        );
+        mock.responder("PATCH", "/repos/o/r/issues/41", Simulada::json(200, "{}"));
+        let gh = github_persona(&mock).espejo_tablero(titulo, cuerpo);
+
+        let mock = Mock::nuevo();
+        persona(&mock, PERSONA, false);
+        issues_gl(&mock, &lista_gl);
+        mock.responder(
+            "POST",
+            &format!("{P}/issues"),
+            Simulada::json(201, "{\"id\":9041,\"iid\":41}"),
+        );
+        mock.responder("PUT", &format!("{P}/issues/41"), Simulada::json(200, "{}"));
+        let gl = gitlab(&mock, &[Rol::Persona]).espejo_tablero(titulo, cuerpo);
+
+        assert_eq!(gl.linea(), linea);
+        for json in [false, true] {
+            let (a, b) = (gh.salida(json), gl.salida(json));
+            assert_eq!((a.stdout, a.codigo), (b.stdout, b.codigo), "{linea}");
+        }
+        let rec = mock.recibidas();
+        assert_eq!(rec[0].linea, "GET /api/v4/user");
+        assert_eq!(
+            rec[1].linea,
+            format!("GET {P}/issues?state=opened&per_page=100")
+        );
+        let fin = rec.last().unwrap();
+        assert_eq!(fin.linea, ultima);
+        if fin.linea.starts_with("POST") {
+            let c: serde_json::Value = serde_json::from_str(&fin.cuerpo).unwrap();
+            assert_eq!(
+                c,
+                serde_json::json!({"title": titulo, "description": cuerpo})
+            );
+        }
+        if fin.linea.starts_with("PUT") {
+            let c: serde_json::Value = serde_json::from_str(&fin.cuerpo).unwrap();
+            assert_eq!(c, serde_json::json!({"description": cuerpo}));
+        }
+    }
+}
+
+/// F8-4, TASK-061b: el espejo propio en la pagina 2 se encuentra (sin crear
+/// otro), `description: null` no rompe, y un 403 al leer o al crear sale
+/// traducido con su permiso de GitLab, sin el token.
+#[test]
+fn espejo_tablero_gitlab_pagina_y_errores() {
+    let _serie = serie();
+    let v1 = format!("{}\nx", tc2::plataforma::MARCA_ESPEJO);
+    let mock = Mock::nuevo();
+    persona(&mock, PERSONA, false);
+    let b = mock.base();
+    mock.responder(
+        "GET",
+        &format!("{P}/issues?state=opened&per_page=100"),
+        Simulada::json(
+            200,
+            &serde_json::json!([issue_gl(2, PERSONA, None)]).to_string(),
+        )
+        .con(
+            "Link",
+            &format!("<{b}{P}/issues?state=opened&per_page=100&page=2>; rel=\"next\""),
+        ),
+    );
+    mock.responder(
+        "GET",
+        &format!("{P}/issues?state=opened&per_page=100&page=2"),
+        Simulada::json(
+            200,
+            &serde_json::json!([issue_gl(41, PERSONA, Some(&v1))]).to_string(),
+        ),
+    );
+    let gl = gitlab(&mock, &[Rol::Persona]);
+    assert_eq!(
+        gl.espejo_tablero("Tablero de TaskCode", &v1).linea(),
+        "espejo-tablero sin-cambios issue=41"
+    );
+    assert_eq!(mock.recibidas().len(), 3, "/user y las dos paginas");
+
+    let denegado = "{\"message\":\"403 Forbidden\"}";
+    // El PUT edita un espejo propio con otro cuerpo.
+    let v0 = format!("{}\nviejo", tc2::plataforma::MARCA_ESPEJO);
+    for (metodo, de_lectura) in [("GET", true), ("POST", false), ("PUT", false)] {
+        let mock = Mock::nuevo();
+        persona(&mock, PERSONA, false);
+        let ruta = match metodo {
+            "POST" => {
+                issues_gl(&mock, &[]);
+                format!("{P}/issues")
+            }
+            "PUT" => {
+                issues_gl(&mock, &[issue_gl(41, PERSONA, Some(&v0))]);
+                format!("{P}/issues/41")
+            }
+            _ => format!("{P}/issues"),
+        };
+        mock.responder(metodo, &ruta, Simulada::json(403, denegado));
+        let i = gitlab(&mock, &[Rol::Persona]).espejo_tablero("Tablero de TaskCode", &v1);
+        assert!(
+            i.linea().starts_with("espejo-tablero denegada"),
+            "{metodo}: {}",
+            i.linea()
+        );
+        let s = i.salida(true);
+        let todo = format!("{}{}", s.stdout, s.stderr);
+        assert!(!todo.contains(TOKEN));
+        assert_eq!(todo.contains("read_api"), de_lectura, "{metodo}: {todo}");
+    }
+}
+
+/// F8-4, criterio 2 de TASK-061b: sin token de persona GitLab no llama;
+/// una entrada mala tampoco; una persona fuera de la lista solo lee `/user`.
+#[test]
+fn espejo_tablero_gitlab_sin_persona_no_llama() {
+    let _serie = serie();
+    let v1 = format!("{}\nx", tc2::plataforma::MARCA_ESPEJO);
+    let mock = Mock::nuevo();
+    assert_eq!(
+        gitlab(&mock, &[Rol::Agente])
+            .espejo_tablero("Tablero de TaskCode", &v1)
+            .linea(),
+        "espejo-tablero rechazada motivo=identidad falta=persona"
+    );
+    assert_eq!(
+        gitlab(&mock, &[Rol::Persona])
+            .espejo_tablero("Tablero de TaskCode", "sin marca")
+            .linea(),
+        "espejo-tablero uso motivo=cuerpo-sin-marca"
+    );
+    assert!(mock.recibidas().is_empty(), "sin persona no hay peticion");
+
+    let mock = Mock::nuevo();
+    persona(&mock, 4242, false);
+    assert_eq!(
+        gitlab(&mock, &[Rol::Persona])
+            .espejo_tablero("Tablero de TaskCode", &v1)
+            .linea(),
+        "espejo-tablero rechazada motivo=identidad rol=persona"
+    );
+    let rec = mock.recibidas();
+    assert_eq!(rec.len(), 1);
+    assert_eq!(rec[0].linea, "GET /api/v4/user");
+}

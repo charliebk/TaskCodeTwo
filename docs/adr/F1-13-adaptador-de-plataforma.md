@@ -381,7 +381,7 @@ no se ha configurado nada en ninguna plataforma):
    | `leer-permisos-ci` | `GET /actions/permissions/workflow` | ninguna: el job token es fijo (G16); informa `fuente=plataforma` |
    | firma del `approve` (`carril`) | `GET /commits/{sha}` | `GET /repository/commits/{sha}/signature` |
    | `prs-abiertos` (adenda de TASK-032) | `GET /pulls?state=open&per_page=100`, paginado | `GET /merge_requests?state=opened&per_page=100`, paginado |
-   | `espejo-tablero` (adenda de TASK-061) | `GET /user` (persona de la lista), `GET /issues?state=open&per_page=100` paginado (sin los PR que mezcla) y, como mucho, `POST /issues` o `PATCH /issues/{n}` | (TASK-061b) |
+   | `espejo-tablero` (adenda de TASK-061) | `GET /user` (persona de la lista), `GET /issues?state=open&per_page=100` paginado (sin los PR que mezcla) y, como mucho, `POST /issues` o `PATCH /issues/{n}` | `GET /user` (persona de la lista), `GET /projects/:id/issues?state=opened&per_page=100` paginado y, como mucho, `POST /issues` o `PUT /issues/:iid` |
 
    La caché de F1-7 cuesta lo mismo en las dos: una lectura por commit (hasta
    7, F1-7) con `check-runs` o con `pipelines?sha=`.
@@ -622,7 +622,20 @@ del 2026-12-08 en el plan de TASK-061.
   `EditarIssue`). Con más de `MAX_PAGINAS` × 100 issues abiertos, `error
   motivo=demasiadas-paginas` (falla cerrado). El límite de tamaño del
   cuerpo no se ha comprobado: si se pasa, sale el error de la plataforma.
-- **GitLab**: TASK-061b. Hasta entonces, el defecto del trait: `rechazada
-  motivo=no-soportada`.
+- **GitLab** (TASK-061b): el mismo flujo neutral, así que la línea es la
+  de GitHub byte a byte (RR-15). El número es el `iid` del proyecto (no el
+  `id` global), el cuerpo es `description` (puede venir `null`; límite de
+  1 048 576 caracteres) y se edita con `PUT /issues/:iid`; la lista de
+  issues no trae MR. Permisos: los textos de lectura y escritura del
+  adaptador (`api` o `read_api` y rol Developer); el rol mínimo real para
+  issues no se ha comprobado y puede ser menor (se pide de más, no de
+  menos). Endpoints comprobados en la documentación de la API de issues
+  (<https://docs.gitlab.com/api/issues/>, 2026-12-08), contra el mock y no
+  contra GitLab real: siguen sin comprobar allí el rol mínimo, el límite de
+  tamaño y si el listado mezcla issues confidenciales o de tipo
+  incident/task (con la marca y autor de la lista, contarían igual). El
+  defecto `rechazada motivo=no-soportada` del trait
+  se conserva para un tercer proveedor (decisión de la persona en el plan
+  de TASK-061b).
 - **La orden** `tc2 espejo` y el cuerpo (texto de `board` sin hora ni marcas
   de inactividad) son de TASK-061c.
