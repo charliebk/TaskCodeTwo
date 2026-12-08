@@ -54,3 +54,10 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T18:04:41Z | diseno | agente:aa41383e676ce0603,a2774394d528c08ce,a4a9856c1b8e485f1,aaf365eec527551a6,a73cdc7aa84b7c22f | 150 | 296291 | 2894808 | 47052 | 116 | 3238301 | - | - |
+
+## Autorrevision
+
+- 4D — c161a40b: helper buscado (`catalogo::usos()` y `uso_global`, que pasa a usar `referencia::entradas`; no hay otro generador de ayuda), usos buscados (`catalogo::usos()` solo lo usaban `uso_global` y el test `usos_con_prefijo_y_sin_huecos`), criterios citados (QUE_* = criterio 1; deriva = criterio 2; orden existe = criterio 3; --help/-h/ayuda = criterio 4), 4 tests mutados (USO_GUARDAR cambiado sin regenerar, brazo `identidad` quitado del match, alias `--help` quitado, QUE_START borrado: los cuatro en rojo).
+- Hueco aceptado por escrito (decision 4 del plan): no se comprueba que cada brazo del `match` de `ejecutar_en` tenga su `USO_*`; si el sentido referencia -> binario. Fuera de la referencia queda `estado --stdin` (entrada interna de la status line).
+- Los textos del catalogo siguen la convencion ASCII sin tildes del resto del catalogo, tambien en `docs/referencia*.md`.
+- La referencia no enlaza todavia a la guia: `docs/guia.md` llega en TASK-062b, y un enlace roto lo pararia `comprobar-repo.sh`.
