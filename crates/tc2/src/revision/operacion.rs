@@ -135,7 +135,7 @@ impl Operacion for Revisar {
         // TASK-170b: la autorrevision 4D, antes de mirar el estado, en las
         // tareas aprobadas desde AUTORREVISION_4D_DESDE.
         if matches!(t.estado.as_str(), EN_CURSO | EN_REVISION)
-            && exige_autorrevision_4d(&cuerpo)
+            && aprobada_desde(&cuerpo, AUTORREVISION_4D_DESDE)
             && !matches!(cuerpo.autorrevision_4d(), Ok(Some(_)))
         {
             return Err(Fallo::de_tarea(
@@ -184,17 +184,67 @@ impl Operacion for Revisar {
 /// un umbral 0.x se bloquearian las tareas de taskctl.
 pub const AUTORREVISION_4D_DESDE: &str = "2.0.0";
 
-/// Si `review` exige la autorrevision 4D: la ultima fila `approve` de
-/// `## Transiciones` es de [`AUTORREVISION_4D_DESDE`] o posterior. Sin fila
-/// `approve` o con una version que no es semver, no.
-pub(super) fn exige_autorrevision_4d(cuerpo: &Cuerpo) -> bool {
+/// Version de tc2 desde la que `review` exige `## Dato que lo motiva` a un
+/// cambio del metodo (F8-3, TASK-060b). El mismo motivo que
+/// [`AUTORREVISION_4D_DESDE`]; es otra regla y puede moverse sola.
+pub const METODO_CON_DATO_DESDE: &str = "2.0.0";
+
+/// Si la tarea se aprobo con `umbral` o despues: la ultima fila `approve` de
+/// `## Transiciones` es de esa version o posterior. Sin fila `approve` o con
+/// una version que no es semver, no. La puerta de las reglas de `review`
+/// que nacen con una version ([`AUTORREVISION_4D_DESDE`],
+/// [`METODO_CON_DATO_DESDE`]).
+pub(super) fn aprobada_desde(cuerpo: &Cuerpo, umbral: &str) -> bool {
     cuerpo
         .transiciones()
         .iter()
         .rev()
         .find(|f| f.fase == crate::plan::aprobar::NOMBRE)
-        .and_then(|f| distribucion::comparar(f.version, AUTORREVISION_4D_DESDE))
+        .and_then(|f| distribucion::comparar(f.version, umbral))
         .is_some_and(|o| o != Ordering::Less)
+}
+
+/// Ningun cambio del metodo sin dato (F8-3, TASK-060b): si la tarea se
+/// aprobo desde [`METODO_CON_DATO_DESDE`] y alguna de `rutas` (las del diff
+/// de la rama) casa con un glob de `globs` (`rutas_metodo`), `tarea.md`
+/// tiene que traer `## Dato que lo motiva` ([`Cuerpo::dato_que_lo_motiva`]);
+/// si no, `rechazada motivo=metodo-sin-dato`. Con `globs` vacia no se
+/// comprueba nada. Sin diff (`rutas` `None`) no se sabe si se toca el
+/// metodo: `metodo-sin-diff` (falla cerrado). Un glob que no compila cuenta
+/// como si casara, como en [`crate::carril::minimo`].
+pub(super) fn metodo_con_dato(
+    id: &str,
+    rutas: Option<&[String]>,
+    globs: &[String],
+    cuerpo: &Cuerpo,
+) -> Result<(), Fallo> {
+    if globs.is_empty() || !aprobada_desde(cuerpo, METODO_CON_DATO_DESDE) {
+        return Ok(());
+    }
+    let Some(rutas) = rutas else {
+        return Err(Fallo::de_tarea(
+            "metodo-sin-diff",
+            Mensaje::nuevo(&txt::METODO_SIN_DIFF),
+            id,
+        ));
+    };
+    let globs: Vec<_> = globs
+        .iter()
+        .map(|g| crate::confianza::cierre::compilar_glob(g).ok())
+        .collect();
+    let toca = rutas.iter().any(|r| {
+        globs
+            .iter()
+            .any(|g| g.as_ref().is_none_or(|g| g.is_match(r)))
+    });
+    if !toca || cuerpo.dato_que_lo_motiva() {
+        return Ok(());
+    }
+    Err(Fallo::de_tarea(
+        "metodo-sin-dato",
+        Mensaje::nuevo(&txt::METODO_SIN_DATO),
+        id,
+    ))
 }
 
 /// Reconstruye un [`Revisar`] desde su anotacion
@@ -350,6 +400,95 @@ mod tests {
         }
         let r = op.aplicar(&estado(&[("TASK-001", aprobada(Some("2.1.0"), None))]));
         assert_eq!(motivo(&r), Some("sin-autorrevision-4d"));
+    }
+
+    /// Cuerpo con la fila `approve` de `version` (si hay) y `dato` como
+    /// `## Dato que lo motiva` (si hay).
+    fn con_dato(version: Option<&str>, dato: Option<&str>) -> Cuerpo {
+        let mut s = String::from("## Objetivo\n\nx\n\n");
+        if let Some(d) = dato {
+            s.push_str(&format!("## Dato que lo motiva\n\n{d}\n\n"));
+        }
+        s.push_str("## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n");
+        if let Some(v) = version {
+            s.push_str(&format!(
+                "| 2026-11-01T00:00:00Z | approve | manual | persona | {v} |\n"
+            ));
+        }
+        Cuerpo::leer(&s)
+    }
+
+    /// El motivo de [`metodo_con_dato`] (`None` si pasa).
+    fn motivo_metodo(rutas: Option<&[&str]>, globs: &[&str], c: &Cuerpo) -> Option<String> {
+        let rutas: Option<Vec<String>> = rutas.map(|r| r.iter().map(|x| (*x).to_owned()).collect());
+        let globs: Vec<String> = globs.iter().map(|x| (*x).to_owned()).collect();
+        let r = metodo_con_dato("TASK-001", rutas.as_deref(), &globs, c).map(|()| Vec::new());
+        motivo(&r).map(str::to_owned)
+    }
+
+    const SKILL: &[&str] = &["plugin/skills/plan/SKILL.md"];
+    const METODO: &[&str] = &["plugin/skills/**", "crates/tc2/src/plan/roles.rs"];
+
+    /// TASK-060b (C1): aprobada con 2.0.0 y un diff que toca el metodo, sin
+    /// la seccion, con la seccion vacia, con solo la version o con una cifra
+    /// sin `vX.Y.Z`, `metodo-sin-dato`; sin diff, `metodo-sin-diff`.
+    #[test]
+    fn metodo_sin_dato_se_rechaza() {
+        for (caso, dato) in [
+            ("sin seccion", None),
+            ("vacia", Some("")),
+            ("solo la version", Some("- v2.0.0")),
+            ("sin v", Some("- 0.20.0: rondas medias 2,4")),
+            ("sin version", Some("- rondas medias 2,4 -> 1,6")),
+        ] {
+            let c = con_dato(Some("2.0.0"), dato);
+            assert_eq!(
+                motivo_metodo(Some(SKILL), METODO, &c).as_deref(),
+                Some("metodo-sin-dato"),
+                "{caso}"
+            );
+        }
+        let c = con_dato(Some("2.1.0"), None);
+        assert_eq!(
+            motivo_metodo(None, METODO, &c).as_deref(),
+            Some("metodo-sin-diff")
+        );
+    }
+
+    /// TASK-060b (C1): con una linea que cita la version y una cifra, pasa,
+    /// tambien con la puntuacion de markdown alrededor.
+    #[test]
+    fn metodo_con_dato_pasa() {
+        for dato in [
+            "- v2.0.0: rondas medias 2,4 -> 1,6",
+            "Antes de nada.\n- `v0.22.0-rc.1`: 3 de 5 a la primera (60 %)",
+        ] {
+            let c = con_dato(Some("2.0.0"), Some(dato));
+            assert_eq!(motivo_metodo(Some(SKILL), METODO, &c), None, "{dato}");
+        }
+    }
+
+    /// TASK-060b (C2): sin `rutas_metodo`, con rutas que no casan, aprobada
+    /// antes de METODO_CON_DATO_DESDE (taskctl 0.22.0, prerelease de la 2.0.0
+    /// o sin fila `approve`) no se exige nada, ni el diff.
+    #[test]
+    fn metodo_no_se_exige_fuera_de_la_regla() {
+        let sin = con_dato(Some("2.0.0"), None);
+        assert_eq!(motivo_metodo(Some(SKILL), &[], &sin), None, "sin globs");
+        assert_eq!(motivo_metodo(None, &[], &sin), None, "sin globs ni diff");
+        let otras: &[&str] = &["crates/tc2/src/plan/aprobar.rs", "README.md"];
+        assert_eq!(motivo_metodo(Some(otras), METODO, &sin), None, "no casa");
+        assert_eq!(motivo_metodo(Some(&[]), METODO, &sin), None, "diff vacio");
+        for v in [Some("0.22.0"), Some("2.0.0-rc.1"), None] {
+            let c = con_dato(v, None);
+            assert_eq!(motivo_metodo(Some(SKILL), METODO, &c), None, "{v:?}");
+            assert_eq!(motivo_metodo(None, METODO, &c), None, "{v:?} sin diff");
+        }
+        // Un glob que no compila casa: solo puede exigir de mas.
+        assert_eq!(
+            motivo_metodo(Some(otras), &["plugin/[skills"], &sin).as_deref(),
+            Some("metodo-sin-dato")
+        );
     }
 
     #[test]
