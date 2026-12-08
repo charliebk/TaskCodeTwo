@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 150 min
+Duracion estimada: 55 min (parte a del troceo; la tarea entera estimaba 150 min)
 
 Señales: una operación nueva en el puerto cerrado `Plataforma`, con su adenda en F1-13; dos adaptadores (GitHub y GitLab) con su batería contra `http_mock`; una orden nueva en `lib.rs` con textos i18n; una prueba de integración con repos git reales. Pasa de 60 min, así que va troceada (ver `## Troceo`).
 
@@ -127,3 +127,7 @@ Duracion estimada: 55 min
 - [ ] `tc2 espejo --json` con persona da `espejo ok issue=N commit=<12>` y un único `crear` con la marca y cada ID de `board --json`; repetir sin cambios da `sin-cambios` y tras un cambio de estado `actualizado=si` (tests `c1a_crea_el_issue_con_el_tablero`, `c1b_cambio_de_estado_actualiza_el_mismo`)
 - [ ] `tc2 espejo` no cambia la rama de estado (local ni `origin`) ni `tareas/`, y sobrescribe un issue editado en la plataforma sin llevar lo leído al estado (tests `c2a_no_escribe_en_la_rama_de_estado`, `c2b_edicion_en_la_plataforma_se_sobrescribe`)
 - [ ] `cuerpo_espejo` da los mismos bytes con y sin hora de sincronización e inactivas (test `cuerpo_espejo_no_depende_de_la_hora`); `cargo test` y `cargo clippy -- -D warnings` en verde
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-08: TASK-061a, TASK-061b, TASK-061c, todas en la misma rama. Este plan es el de TASK-061a; las demas partes se planifican al empezarlas.
