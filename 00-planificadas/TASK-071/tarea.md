@@ -31,3 +31,4 @@ Tarea F9-9a del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F2
 ## Criterios de aceptacion
 - [ ] Primera tarea hecha en 15 min desde cero en cada sistema
 - [ ] Cumple lo que pide la tarea F9-9a del plan y los requisitos que cita
+- [ ] Ensayo cronometrado de docs/guia.md (derivado de TASK-062b): una sesion sin contexto, solo con la guia, va de un repo preparado a tarea terminada; en Resultado, inicio y fin en UTC, ordenes, esperas de CI restadas y tiempo neto
