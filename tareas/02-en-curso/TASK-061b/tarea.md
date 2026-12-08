@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ Endpoints en `gitlab.rs` y la batería compartida.
 |---|---|---|---|---|
 | 2026-12-08T12:59:09Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-08T13:12:21Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-08T13:12:22Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
