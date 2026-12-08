@@ -29,8 +29,8 @@ Parte b del troceo de TASK-061 (F8-4 Espejo opcional en issues de GitHub o GitLa
 Endpoints en `gitlab.rs` y la batería compartida.
 
 ## Criterios de aceptacion
-- [ ] GitHub y GitLab dan la misma línea byte a byte contra `Mock` en crear, sin cambios y actualizar (test `misma_linea_en_las_dos`)
-- [ ] Sin persona, GitLab tampoco hace ninguna llamada; `cargo test` y `cargo clippy -- -D warnings` en verde
+- [x] GitHub y GitLab dan la misma línea byte a byte contra `Mock` en crear, sin cambios y actualizar (test `misma_linea_en_las_dos`)
+- [x] Sin persona, GitLab tampoco hace ninguna llamada; `cargo test` y `cargo clippy -- -D warnings` en verde
 
 ## Transiciones
 
@@ -45,3 +45,8 @@ Endpoints en `gitlab.rs` y la batería compartida.
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T13:06:00Z | diseno | agente:a68fb28a035a73e4a | 26 | 68725 | 555559 | 13673 | 26 | 637983 | - | - |
+
+## Autorrevision
+
+- code-quality-reviewer — 817d013b
+- 4D — 817d013b: helper buscado (operaciones::espejo y EscribeEspejo de 061a, UsuarioApi y From de gitlab.rs, Conexion::leer_paginas/pedir/traducir, exigir_persona, PERMISO_LECTURA/ESCRITURA), usos buscados (Endpoint de gitlab.rs, impl EscribeEspejo de github.rs, tests de plataforma_gitlab.rs), criterios citados (F8-4, RR-15, F1-13, decisiones D1-D3 del plan), 7 tests mutados
