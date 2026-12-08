@@ -55,3 +55,8 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T22:06:29Z | diseno | agente:ab84223063253fb32 | 18 | 117820 | 553767 | 20314 | 29 | 691919 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 121374bc
+- 4D — 121374bc: helper buscado (`revisor_de_informe`, `leer_tabla_016`, `indice_columna`, `Cuerpo::costes` y `Clase::TODAS`/`texto` reutilizados; la dedup `(revisora, id)` de `resumir_016`/`resumir_20` se extrae a `unicos_016`/`unicos_20` y la usan el resumen y el desglose, sin copia; no habia nada que agrupara por eleccion, se crea `metricas/acierto.rs`), usos buscados (`FilaCoste` solo se construye en `Cuerpo::costes`; los literales de `Fila` en `lote/informe.rs`, `metricas/agregado.rs` y `metricas/informe.rs` llevan el campo nuevo; `HallazgoLeido` solo lo construye `leer_tabla_016`), criterios citados (`revisor`/`ronda` = criterio 1; eleccion por rol y desglose con dedup compartida = criterio 2; escapados = criterio 3), 7 tests mutados (revisor leido de otra columna, dedup rota en 0.16, columna `Clase` ignorada, avisos ignorados, `brainstorm-riesgos` invertido, skills 0.16 perdidas, clase 2.0 perdida: los siete en rojo).
