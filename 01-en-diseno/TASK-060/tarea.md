@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1449814
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
@@ -37,3 +37,9 @@ Tarea F8-3 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F8-
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-07T23:46:37Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-07T23:52:27Z | diseno | agente:aa6467ce63219fc41 | 50 | 82708 | 1347484 | 19572 | 41 | 1449814 | - | - |
