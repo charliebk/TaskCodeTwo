@@ -1462,3 +1462,71 @@ fn espejo_tablero_sin_persona_no_llama() {
     );
     assert!(mock.recibidas().is_empty(), "sin persona no hay peticion");
 }
+
+/// MENORES de la ronda 1 de TASK-061a: el espejo propio en la pagina 2 se
+/// encuentra (sin crear otro), un issue con `user: null` no cuenta, y un
+/// 403 al leer o al crear sale traducido, sin el token.
+#[test]
+fn espejo_tablero_pagina_y_errores() {
+    let _serie = serie();
+    let marca = tc2::plataforma::MARCA_ESPEJO;
+    let v1 = format!("{marca}\nTASK-001 en-curso");
+    let mut sin_autor = issue(2, PERSONA, &v1, false);
+    sin_autor["user"] = serde_json::Value::Null;
+
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    let base = mock.base();
+    mock.responder(
+        "GET",
+        "/repos/o/r/issues?state=open&per_page=100",
+        Simulada::json(200, &serde_json::json!([sin_autor]).to_string()).con(
+            "Link",
+            &format!("<{base}/repos/o/r/issues?state=open&per_page=100&page=2>; rel=\"next\""),
+        ),
+    );
+    mock.responder(
+        "GET",
+        "/repos/o/r/issues?state=open&per_page=100&page=2",
+        Simulada::json(
+            200,
+            &serde_json::json!([issue(41, PERSONA, &v1, false)]).to_string(),
+        ),
+    );
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    assert_eq!(
+        gh.espejo_tablero("Tablero de TaskCode", &v1).linea(),
+        "espejo-tablero sin-cambios issue=41"
+    );
+    assert_eq!(mock.recibidas().len(), 3, "/user y las dos paginas");
+
+    let denegado = "{\"message\":\"Resource not accessible by personal access token\"}";
+    for (metodo, faltan_issues) in [("GET", false), ("POST", true)] {
+        let mock = Mock::nuevo();
+        persona_en(&mock, PERSONA);
+        if faltan_issues {
+            issues_en(&mock, &[sin_autor.clone()]);
+        }
+        mock.responder(metodo, "/repos/o/r/issues", Simulada::json(403, denegado));
+        let gh = adaptador(&mock, &[Rol::Persona]);
+        let i = gh.espejo_tablero("Tablero de TaskCode", &v1);
+        assert!(
+            i.linea().starts_with("espejo-tablero denegada"),
+            "{metodo}: {}",
+            i.linea()
+        );
+        let s = i.salida(true);
+        assert!(!s.stdout.contains(TOKEN) && !s.stderr.contains(TOKEN));
+        let permiso = if faltan_issues {
+            "issues:write"
+        } else {
+            "issues:read"
+        };
+        assert!(
+            s.stdout.contains(permiso) || s.stderr.contains(permiso),
+            "{metodo}: {}{}",
+            s.stdout,
+            s.stderr
+        );
+    }
+}

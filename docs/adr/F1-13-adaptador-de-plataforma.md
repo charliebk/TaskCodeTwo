@@ -602,12 +602,19 @@ del 2026-12-08 en el plan de TASK-061.
   abiertos. Solo cuentan los que llevan la marca **y** tienen autor de
   `personas.yml` (por `id`, `Usuario::es_persona`): un issue con la marca de
   otra cuenta no suplanta el espejo. Sin ninguno, `ok issue=N` (crea); con
-  el mismo cuerpo (salvo blancos finales), `sin-cambios issue=N` sin
+  el mismo cuerpo (salvo blancos finales y `\r\n` frente a `\n`, que guarda
+  una edición web), `sin-cambios issue=N` sin
   escribir; si no, reescribe el de número menor, `ok issue=N
   actualizado=si`. Dos personas a la vez pueden dejar dos issues (los
   issues no dan «ya existe» como los PR): se acepta y la línea lo dice con
   `duplicados=M`. Lo leído del issue no sale en la línea ni vuelve al
   estado: una edición a mano en la plataforma se sobrescribe.
+- **Bordes aceptados** (MENORES de la revisión de TASK-061a): la marca se
+  busca en cualquier parte del cuerpo, así que un issue de una persona de la
+  lista que la cite (por ejemplo, documentación) y tenga número menor se
+  tomaría por el espejo; no hay suplantación porque el autor es de la lista.
+  Solo se leen issues abiertos: si alguien cierra el espejo a mano, la
+  siguiente ejecución crea otro en vez de reabrirlo.
 - **GitHub**: permisos `issues:read` e `issues:write` del token de la
   persona; endpoints comprobados en la documentación de la API de issues
   (<https://docs.github.com/en/rest/issues/issues>, 2026-12-08), contra el

@@ -133,8 +133,8 @@ pub(crate) trait EscribeEspejo {
     /// La identidad de persona, que tiene que estar en la lista.
     fn persona(&self) -> Paso<()>;
 
-    /// Los issues abiertos del repo (sin PR), todos los que de la lista
-    /// paginada.
+    /// Los issues abiertos del repo (sin PR), de todas las paginas de la
+    /// lista.
     fn abiertos(&self) -> Paso<Vec<IssueLeido>>;
 
     /// Crea el issue y da su numero.
