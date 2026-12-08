@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-062b (feature) — guía de una página y ensayo cronometrado (parte b de TASK-062) (2026-12-08)
 - TASK-062a (feature) — referencia generada y ayuda en el terminal (parte a de TASK-062) (2026-12-08)
 - TASK-061c (feature) — orden tc2 espejo (parte c de TASK-061) (2026-12-08)
 - TASK-061b (feature) — adaptador GitLab (parte b de TASK-061) (2026-12-08)

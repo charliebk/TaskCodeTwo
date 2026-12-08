@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-062b — guía de una página y ensayo cronometrado (parte b de TASK-062) · etiquetas: (sin etiquetas) · rama feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen · terminada 2026-12-08 · tareas/04-terminadas/TASK-062b/
 - TASK-062a — referencia generada y ayuda en el terminal (parte a de TASK-062) · etiquetas: (sin etiquetas) · rama feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen · terminada 2026-12-08 · tareas/04-terminadas/TASK-062a/
 - TASK-061c — orden tc2 espejo (parte c de TASK-061) · etiquetas: (sin etiquetas) · rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github · terminada 2026-12-08 · tareas/04-terminadas/TASK-061c/
 - TASK-061b — adaptador GitLab (parte b de TASK-061) · etiquetas: (sin etiquetas) · rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github · terminada 2026-12-08 · tareas/04-terminadas/TASK-061b/

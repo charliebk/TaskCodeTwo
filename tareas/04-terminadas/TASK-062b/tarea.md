@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 896977
 tokens_implementacion: 8829472
-tokens_revision: 11846237
+tokens_revision: 12800165
 creado: 2026-12-08
 actualizado: 2026-12-08
 dependencias: [TASK-062a]
@@ -29,8 +29,8 @@ Parte b del troceo de TASK-062 (F8-5 Guia de una pagina y referencia generada de
 Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la referencia de la parte a.
 
 ## Criterios de aceptacion
-- [ ] `docs/guia.md` y `docs/guia.en.md` existen, caben en el tope de lineas fijado y se enlazan desde `README.md`
-- [ ] Cada comando de las guias pasa el parser real sin error de uso y `taskctl` solo aparece en el aviso de convivencia
+- [x] `docs/guia.md` y `docs/guia.en.md` existen, caben en el tope de lineas fijado y se enlazan desde `README.md`
+- [x] Cada comando de las guias pasa el parser real sin error de uso y `taskctl` solo aparece en el aviso de convivencia
 - [ ] Un ensayo cronometrado, desde repo preparado hasta tarea terminada sin la espera de CI, queda en `## Resultado` con hora de inicio y fin
 
 ## Transiciones
@@ -44,6 +44,7 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 | 2026-12-08T20:50:12Z | review | automatico | persona | 0.22.0 |
 | 2026-12-08T21:04:37Z | review | automatico | persona | 0.22.0 |
 | 2026-12-08T21:30:17Z | review | automatico | persona | 0.22.0 |
+| 2026-12-08T21:50:41Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -57,6 +58,7 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 | 2026-12-08T20:57:05Z | revision | agente:a9fecb9ef0f5bf2dd | 26 | 102964 | 1055067 | 15669 | 2 | 1173726 | 2 | rust-wasm-reviewer |
 | 2026-12-08T21:10:26Z | revision | agente:a099df4b343609cf4 | 42 | 140747 | 2270532 | 25261 | 9 | 2436582 | 3 | code-quality-reviewer |
 | 2026-12-08T21:10:26Z | revision | agente:a219182cbafb032d3 | 34 | 98400 | 1389857 | 13412 | 3 | 1501703 | 3 | rust-wasm-reviewer |
+| 2026-12-08T21:33:00Z | revision | agente:ad54a513b4eafa705 | 24 | 101394 | 838182 | 14328 | 3 | 953928 | 4 | - |
 
 ## Autorrevision
 
@@ -78,6 +80,7 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 - Revision ronda 1: calidad encontro que la guia no decia que `start` crea un worktree donde hay que trabajar (IMP-1) ni que `finish` exige `## Resultado` relleno (IMP-2); corregidos en las dos guias. Son justo lo que el ensayo cronometrado habria detectado.
 - Revision ronda 2: IMP-3, `finish` lee el `## Resultado` de la rama de estado publicada y ninguna orden de `tc2` lo escribe; la guia da el paso real (commit y push en `tareas/`) y la orden que falta va a TASK-184 (`tc2 resultado`). MEN-3 (una `/ruta` tomada por skill) corregido.
 - Revision ronda 3 (extra): IMP-4, el `git -C tareas` del paso 5 fallaba desde la carpeta de la tarea; la guia dice volver a la raiz del proyecto. MEN-4 aceptado (una skill seguida de `/` no se comprueba; las guias no la usan).
+- Revision ronda 4 (extra): IMP-4 verificado; MEN-1 y MEN-2 de redaccion aceptados (guias en el tope; TASK-184 reescribe el paso 5).
 - Aceptado sin corregir: las ordenes `tc2` citadas en linea dentro del texto (`tc2 plan guardar ... <fichero>`, `tc2 approve ... --pedir-cambios <fichero>`, `tc2 ayuda <orden>`) no pasan por el test: llevan marcadores como `<orden>` que no son ejecutables; a mano el parser acepta las dos primeras.
 - Criterio 3 (ensayo cronometrado): NO ejecutado; derivado a TASK-071 (anadido como criterio en su tarea.md) por la decision 4 del plan (si el repo de pruebas no permite cerrar el ciclo, ensayo parcial y criterio a TASK-071, sin prepararlo aqui). Evidencia, 2026-12-08: el repo de pruebas E2E (`charliebk/taskcodetwo-e2e-github`) solo tiene `README.md` en `develop`; sin `.taskcode/` (no hay `tc2 init`), sin rulesets y sin workflow de revision por IA (`gh api repos/.../contents?ref=develop`, `.../contents/.taskcode` -> 404, `.../rulesets` vacio). Ademas la clave de Anthropic del revisor estaba sin saldo (memoria de identidades E2E) y el plugin no se puede instalar (sin `plugin/.claude-plugin/plugin.json`). No existe hoy un «repo ya preparado» del que partir, asi que ni el tramo parcial tiene sentido: todo paso de la guia exige `tc2 init` hecho. No se marca cumplido.
 - rust-wasm-reviewer — 92c71f52
@@ -92,3 +95,10 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 ## Revisores no relanzados
 
 - ronda 4: rust-wasm-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
+
+## Duracion
+
+- Estimada: 110 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 108 min
+- Paso de la hora: 108 min reales frente a 110 estimados
+- Cierre (finish): 1051 s, de 2026-12-08T21:33:10Z a 2026-12-08T21:50:41Z
