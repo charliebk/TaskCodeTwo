@@ -491,6 +491,26 @@ mod tests {
         );
     }
 
+    /// MEN-1 de la ronda 1 (rust-wasm): con varias filas `approve` manda la
+    /// ultima (una tarea re-aprobada con otra version).
+    #[test]
+    fn aprobada_desde_mira_la_ultima_approve() {
+        let filas = |a: &str, b: &str| {
+            Cuerpo::leer(&format!(
+                "## Transiciones\n\n| fecha | fase | modo | decidido_por | version |\n|---|---|---|---|---|\n\
+                 | 2026-11-01T00:00:00Z | approve | manual | persona | {a} |\n\
+                 | 2026-11-02T00:00:00Z | approve | manual | persona | {b} |\n"
+            ))
+        };
+        assert!(aprobada_desde(
+            &filas("0.22.0", "2.0.0"),
+            METODO_CON_DATO_DESDE
+        ));
+        assert!(!aprobada_desde(
+            &filas("2.0.0", "0.22.0"),
+            METODO_CON_DATO_DESDE
+        ));
+    }
     #[test]
     fn anotacion_ida_y_vuelta() {
         let op = Revisar::nueva("TASK-001", &ana(), AHORA);

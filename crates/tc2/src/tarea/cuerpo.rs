@@ -328,7 +328,7 @@ impl Cuerpo {
     /// la comprueba la revision por pares.
     pub fn dato_que_lo_motiva(&self) -> bool {
         self.seccion(DATO_QUE_LO_MOTIVA)
-            .is_some_and(|s| s.texto.lines().skip(1).any(linea_con_dato))
+            .is_some_and(|s| s.texto.lines().any(linea_con_dato))
     }
 
     /// Escribe `## Retomada` con `r` (la reescribe si ya estaba; si no, va

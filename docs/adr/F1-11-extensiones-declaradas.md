@@ -874,7 +874,7 @@ Plan de TASK-060b (parte b de TASK-060), decisiones aceptadas por Carlos el
   cifra; si falta, `rechazada motivo=metodo-sin-dato`. Vacía, no se
   comprueba nada (los proyectos de usuario no cambian). Si el diff no se
   puede leer con la clave declarada, `rechazada motivo=metodo-sin-diff`
-  (falla cerrado). Los globs se validan como `rutas_carril` y se comparan
+  (falla cerrado). Con la configuración de la base ilegible, `review` usa el suelo (`rutas_metodo` vacía) y la regla no se comprueba, como `revisor_id`: queda el aviso `config-de-base-no-leida`, y la configuración inválida ya la paran las demás puertas. Los globs se validan como `rutas_carril` y se comparan
   con `confianza::cierre::compilar_glob`.
 - **El tope de claves de primer nivel sube de 13 a 14**
   (`config::TOPE_CLAVES`): la alternativa (meter la lista en `rutas_carril`)
