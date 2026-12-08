@@ -15,12 +15,17 @@
 //!   `--hasta` deja las tareas cuyo ultimo `finish` es de ese dia o anterior
 //!   (una sin `finish` fechado no entra). Con `--json`, la linea en JSON con
 //!   `filas` o `por_version` y el hermano `ci`.
+//! - `--informe X.Y.Z` (F8-3, [`informe`](mod@informe)): en vez de las tablas,
+//!   la version frente a la anterior, con `version=`, `anterior=` y las dos
+//!   auditorias en la linea y una tabla por proyecto; con `--json`, el
+//!   hermano `informe`. Incompatible con `--por-version`.
 
 pub mod agregado;
 pub mod ci;
 pub mod fila;
 pub mod fuente;
 pub mod hallazgos;
+pub mod informe;
 pub mod presupuesto;
 
 use std::collections::BTreeMap;
@@ -68,6 +73,7 @@ pub const NOMBRE: &str = "metricas";
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 struct Opciones {
     por_version: bool,
+    informe: Option<String>,
     hasta: Option<String>,
     repos: Vec<PathBuf>,
 }
@@ -96,9 +102,20 @@ fn opciones(args: &[String]) -> Result<Opciones, Informe> {
                 }
                 o.hasta = Some(v);
             }
+            "--informe" if o.informe.is_none() => {
+                let v = valor_de(&mut it, uso)?;
+                let v = v.strip_prefix('v').unwrap_or(&v).to_owned();
+                if !distribucion::version_valida(&v) {
+                    return Err(uso("informe-invalido"));
+                }
+                o.informe = Some(v);
+            }
             "--repo" => o.repos.push(PathBuf::from(valor_de(&mut it, uso)?)),
             _ => return Err(uso("argumento-desconocido")),
         }
+    }
+    if o.por_version && o.informe.is_some() {
+        return Err(uso("informe-y-por-version"));
     }
     Ok(o)
 }
@@ -198,7 +215,11 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
         .con("terminadas", terminadas.to_string())
         .con("ilegibles", ilegibles.to_string());
     if !sin_leer.is_empty() {
-        i = i.con_lista("ci-sin-leer", sin_leer);
+        i = i.con_lista("ci-sin-leer", sin_leer.clone());
+    }
+    if let Some(v) = o.informe.as_deref() {
+        let informes = informes_de(&filas, &proyectos, &raices, v, &ci_tareas, &sin_leer);
+        return salida_informe(i, v, &informes, json, idioma);
     }
     let grupos: Vec<(String, Vec<GrupoVersion>)> = if o.por_version {
         proyectos
@@ -232,6 +253,150 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
     s.stdout.push_str(&tabla);
     s.stdout.push_str(&tabla_ci(&ci_tareas, &ci_repos, idioma));
     s
+}
+
+/// El informe de `version` de cada proyecto que la tiene, con su CI y los
+/// nombres de su `docs/auditoria/` (sin carpeta, ninguno).
+fn informes_de(
+    filas: &[Fila],
+    proyectos: &[String],
+    raices: &[PathBuf],
+    version: &str,
+    ci: &[CiTarea],
+    sin_leer: &[String],
+) -> Vec<(String, informe::InformeVersion)> {
+    proyectos
+        .iter()
+        .zip(raices)
+        .filter_map(|(p, raiz)| {
+            let de: Vec<Fila> = filas.iter().filter(|f| &f.proyecto == p).cloned().collect();
+            let ci_p: Vec<informe::CiDeTarea> = ci
+                .iter()
+                .filter(|c| &c.proyecto == p)
+                .map(|c| informe::CiDeTarea {
+                    id: c.id.clone(),
+                    pr: c.pr,
+                    repetidas: c.repetidas,
+                })
+                .collect();
+            let mut nombres: Vec<String> = std::fs::read_dir(raiz.join("docs").join("auditoria"))
+                .map(|d| {
+                    d.flatten()
+                        .map(|e| e.file_name().to_string_lossy().into_owned())
+                        .collect()
+                })
+                .unwrap_or_default();
+            nombres.sort();
+            informe::informe(&de, version, &ci_p, sin_leer.contains(p), &nombres)
+                .map(|i| (p.clone(), i))
+        })
+        .collect()
+}
+
+/// La salida de `--informe`: rechazada si ningun proyecto tiene la version.
+fn salida_informe(
+    i: Informe,
+    version: &str,
+    informes: &[(String, informe::InformeVersion)],
+    json: bool,
+    idioma: Idioma,
+) -> Salida {
+    if informes.is_empty() {
+        return Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "version-sin-tareas")
+            .con("version", version)
+            .diagnostico(Mensaje::nuevo(&txt::VERSION_SIN_TAREAS).con("version", version))
+            .salida_en(json, idioma);
+    }
+    let lista = |f: &dyn Fn(&informe::InformeVersion) -> String| -> Vec<String> {
+        informes.iter().map(|(_, x)| f(x)).collect()
+    };
+    let ninguna = "ninguna".to_owned();
+    let i = i
+        .con("version", version)
+        .con_lista(
+            "anterior",
+            lista(&|x| x.anterior.clone().unwrap_or_else(|| ninguna.clone())),
+        )
+        .con_lista(
+            "auditoria-interna",
+            lista(&|x| x.auditorias.interna.clave().to_owned()),
+        )
+        .con_lista(
+            "auditoria-externa",
+            lista(&|x| x.auditorias.externa.clave().to_owned()),
+        );
+    if json {
+        let mut s = i.salida_en(true, idioma);
+        if let Ok(Value::Object(mut raiz)) = serde_json::from_str::<Value>(&i.json_en(idioma)) {
+            raiz.insert(
+                "informe".to_owned(),
+                Value::Array(informes.iter().map(informe_json).collect()),
+            );
+            s.stdout = format!("{}\n", Value::Object(raiz));
+        }
+        return s;
+    }
+    let mut s = i.salida_en(false, idioma);
+    s.stdout.push_str(&tabla_informe(informes, idioma));
+    s
+}
+
+fn auditoria_json(a: &informe::Auditoria) -> Value {
+    match a {
+        informe::Auditoria::Presente(f) => json!({"estado": a.clave(), "fichero": f}),
+        _ => json!({"estado": a.clave()}),
+    }
+}
+
+fn informe_json((proyecto, x): &(String, informe::InformeVersion)) -> Value {
+    json!({
+        "proyecto": proyecto,
+        "version": x.version,
+        "anterior": x.anterior,
+        "auditorias": {
+            "interna": auditoria_json(&x.auditorias.interna),
+            "externa": auditoria_json(&x.auditorias.externa),
+        },
+        "cifras": x.cifras.iter().map(|c| json!({
+            "nombre": c.nombre,
+            "anterior": c.anterior,
+            "actual": c.actual,
+            "delta": c.delta(),
+        })).collect::<Vec<_>>(),
+    })
+}
+
+fn tabla_informe(informes: &[(String, informe::InformeVersion)], idioma: Idioma) -> String {
+    let num = |x: f64| decimal(agregado::redondeo(x, 2));
+    let mut t = String::new();
+    for (p, x) in informes {
+        // Una linea en blanco separa cada tabla de lo anterior: GFM pegaria
+        // dos tablas seguidas, o la nota a la ultima fila.
+        t.push_str(&format!(
+            "\n{}\n|{}\n",
+            Mensaje::nuevo(&txt::CABECERA_INFORME).texto(idioma),
+            "---|".repeat(5)
+        ));
+        for c in &x.cifras {
+            t.push_str(&format!(
+                "| {} | {} | {} | {} | {} |\n",
+                p,
+                c.nombre,
+                celda(c.anterior, num),
+                celda(c.actual, num),
+                celda(c.delta(), |d| format!(
+                    "{}{}",
+                    if d > 0.0 { "+" } else { "" },
+                    num(d)
+                )),
+            ));
+        }
+    }
+    t.push('\n');
+    t.push_str(&Mensaje::nuevo(&txt::NOTA_INFORME).texto(idioma));
+    t.push('\n');
+    t
 }
 
 /// Filtra por `--hasta` manteniendo las ramas alineadas con las filas.
@@ -633,11 +798,20 @@ mod tests {
             (&["--hasta", "2026-13-01"][..], "hasta-invalida"),
             (&["--hasta", "2026-11-13T10:00"][..], "hasta-invalida"),
             (&["--repo"][..], "falta-valor"),
+            (&["--informe", "x.y"][..], "informe-invalido"),
+            (
+                &["--informe", "1.0.0", "--por-version"][..],
+                "informe-y-por-version",
+            ),
         ] {
             let r = opciones(&a(args));
             let e = r.as_ref().err().map(|i| (i.resultado, i.valor("motivo")));
             assert_eq!(e, Some((Resultado::Uso, Some(motivo))), "{args:?}");
         }
+        assert_eq!(
+            opciones(&a(&["--informe", "v2.0.0"]))?.informe.as_deref(),
+            Some("2.0.0")
+        );
         assert_eq!(
             opciones(&a(&["--hasta", "2026-11-13"]))?.hasta.as_deref(),
             Some("2026-11-13")
@@ -689,6 +863,79 @@ mod tests {
             vec!["C:/a/app", "C:/b/app", "otro"]
         );
         assert_eq!(etiquetas(&[r("C:/a/app")]), vec!["app"]);
+    }
+
+    /// IMP-3 de la ronda 1: `--informe` de punta a punta sin red. Lee
+    /// `docs/auditoria/` de la raiz (M9: otra carpeta deja todo pendiente),
+    /// pinta anterior y actual en su columna (M8), separa la nota de la
+    /// tabla, da el hermano `informe` en JSON y rechaza una version sin
+    /// tareas.
+    #[test]
+    fn informe_de_punta_a_punta() -> crate::git::prueba::R<()> {
+        let raiz = crate::git::prueba::carpeta("metricas-informe")?;
+        let aud = raiz.join("docs").join("auditoria");
+        std::fs::create_dir_all(&aud)?;
+        std::fs::write(aud.join("AUDITORIA-v1.1.0-2026-12-07.md"), "x")?;
+        let fila_de = |id: &str, v: &str, total: f64| -> crate::git::prueba::R<Fila> {
+            let d = fila::tests::doc_016(&[
+                ("2026-11-01T10:00:00Z", "plan", v),
+                ("2026-11-01T11:00:00Z", "finish", v),
+            ])?;
+            let mut f = fila("p", &d, &[]);
+            f.id = id.to_owned();
+            f.total_min = Some(total);
+            Ok(f)
+        };
+        let filas = vec![
+            fila_de("T-1", "1.0.0", 10.0)?,
+            fila_de("T-2", "1.1.0", 25.0)?,
+        ];
+        let proyectos = vec!["p".to_owned()];
+        let raices = vec![raiz.to_path_buf()];
+        let informes = informes_de(&filas, &proyectos, &raices, "1.1.0", &[], &[]);
+        assert_eq!(informes.len(), 1);
+        assert_eq!(
+            informes[0].1.auditorias.interna,
+            informe::Auditoria::Presente("AUDITORIA-v1.1.0-2026-12-07.md".to_owned())
+        );
+        let base = || Informe::nuevo(NOMBRE, Resultado::Ok);
+        let texto = salida_informe(base(), "1.1.0", &informes, false, Idioma::Es).stdout;
+        for esperado in [
+            "anterior=1.0.0",
+            "auditoria-interna=presente",
+            "auditoria-externa=no-aplica",
+            "| p | plan_a_finish_mediana_min | 10 | 25 | +15 |\n",
+            "| p | ci_repetidas | — | — | — |\n\n",
+        ] {
+            assert!(texto.contains(esperado), "{esperado:?} en {texto}");
+        }
+        let json = salida_informe(base(), "1.1.0", &informes, true, Idioma::Es).stdout;
+        let v: Value = serde_json::from_str(&json)?;
+        let plan = v["informe"][0]["cifras"]
+            .as_array()
+            .and_then(|a| {
+                a.iter()
+                    .find(|x| x["nombre"] == "plan_a_finish_mediana_min")
+            })
+            .map(|x| {
+                (
+                    x["anterior"].clone(),
+                    x["actual"].clone(),
+                    x["delta"].clone(),
+                )
+            });
+        assert_eq!(plan, Some((json!(10.0), json!(25.0), json!(15.0))));
+        assert_eq!(
+            v["informe"][0]["auditorias"]["interna"]["estado"],
+            "presente"
+        );
+        let ninguno = salida_informe(base(), "9.9.9", &[], false, Idioma::Es);
+        assert!(
+            ninguno.stdout.contains("motivo=version-sin-tareas"),
+            "{}",
+            ninguno.stdout
+        );
+        Ok(())
     }
 
     #[test]

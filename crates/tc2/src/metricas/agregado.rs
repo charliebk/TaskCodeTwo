@@ -59,7 +59,7 @@ pub struct GrupoVersion {
 
 /// `x` redondeado a `decimales` como `Math.round` de taskctl (a la mitad,
 /// hacia arriba: las cifras son positivas).
-fn redondeo(x: f64, decimales: i32) -> f64 {
+pub(super) fn redondeo(x: f64, decimales: i32) -> f64 {
     let f = 10f64.powi(decimales);
     (x * f).round() / f
 }
@@ -171,6 +171,7 @@ mod tests {
             hallazgos: ResumenHallazgos::default(),
             veredicto_ronda1: None,
             a_la_primera: false,
+            carril: None,
         }
     }
 
