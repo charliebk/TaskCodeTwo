@@ -51,8 +51,10 @@ Si no, pide cambios: `tc2 approve TASK-001 --pedir-cambios <fichero>`.
 tc2 start TASK-001
 ```
 
-`start` toma la tarea y abre su rama. Claude Code implementa el plan; cada
-cambio se guarda con su mensaje:
+`start` toma la tarea y abre su rama en una carpeta propia,
+`.taskcodetwo/worktrees/TASK-001` (la salida la dice). Entra en ella: ahí
+implementa Claude Code el plan y, desde ahí, cada cambio se guarda con su
+mensaje (fuera de esa carpeta irías a `develop`):
 
 ```text
 tc2 guardar "Corrige el enlace de la licencia" README.md
@@ -66,9 +68,11 @@ No hace falta escribir `git`: `tc2` hace los commits, las ramas y los push.
 tc2 review TASK-001
 ```
 
-`review` sube la rama, abre el PR/MR y pide la revisión por pares de un agente
-independiente. Cuando los checks estén en verde, una persona del equipo que no
-sea el agente aprueba el PR/MR en la plataforma. Entonces:
+`review` sube la rama y abre el PR/MR, que lanza en la CI la revisión por pares
+de un agente independiente. Cuando los checks estén en verde, una persona del
+equipo que no sea el agente aprueba el PR/MR en la plataforma. Antes de cerrar,
+escribe en `## Resultado` del `tarea.md` (en `tareas/TASK-001/`) qué se hizo y
+qué quedó sin hacer. Entonces:
 
 ```text
 tc2 finish TASK-001

@@ -192,8 +192,8 @@ fn ordenes_de(guia: &str) -> Vec<String> {
     for l in guia.lines() {
         if l.starts_with("```") {
             en_bloque = !en_bloque;
-        } else if en_bloque && l.starts_with("tc2 ") {
-            ordenes.push(l.to_owned());
+        } else if en_bloque && l.trim_start().starts_with("tc2 ") {
+            ordenes.push(l.trim_start().to_owned());
         }
     }
     ordenes
@@ -232,7 +232,10 @@ fn ordenes_de_las_guias_pasan_el_parser() {
             }
         }
         let skills = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../plugin/skills");
-        for trozo in guia.split("`/").skip(1) {
+        // Las `/x` citadas en el texto y las que abren una linea de un bloque.
+        let lineas_skill = guia.lines().filter(|l| l.trim_start().starts_with('/'));
+        let citas = guia.split("`/").skip(1);
+        for trozo in citas.chain(lineas_skill.map(|l| &l.trim_start()[1..])) {
             let skill: String = trozo
                 .chars()
                 .take_while(|c| c.is_ascii_lowercase() || *c == '-')

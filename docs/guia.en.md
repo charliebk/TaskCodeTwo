@@ -51,8 +51,10 @@ If not, ask for changes: `tc2 approve TASK-001 --pedir-cambios <file>`.
 tc2 start TASK-001
 ```
 
-`start` takes the task and opens its branch. Claude Code implements the plan;
-each change is saved with its message:
+`start` takes the task and opens its branch in its own folder,
+`.taskcodetwo/worktrees/TASK-001` (the output says so). Go into it: Claude
+Code implements the plan there and, from there, each change is saved with its
+message (outside that folder you would be on `develop`):
 
 ```text
 tc2 guardar "Fix the license link" README.md
@@ -66,9 +68,11 @@ You do not need to type `git`: `tc2` makes the commits, branches and pushes.
 tc2 review TASK-001
 ```
 
-`review` pushes the branch, opens the PR/MR and asks for the peer review of an
-independent agent. When the checks are green, a team member who is not the
-agent approves the PR/MR on the platform. Then:
+`review` pushes the branch and opens the PR/MR, which starts in CI the peer
+review of an independent agent. When the checks are green, a team member who
+is not the agent approves the PR/MR on the platform. Before closing, write in
+`## Resultado` of the `tarea.md` (in `tareas/TASK-001/`) what was done and
+what was left undone. Then:
 
 ```text
 tc2 finish TASK-001
