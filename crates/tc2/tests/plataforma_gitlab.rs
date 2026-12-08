@@ -1413,17 +1413,23 @@ fn espejo_tablero_gitlab_pagina_y_errores() {
     assert_eq!(mock.recibidas().len(), 3, "/user y las dos paginas");
 
     let denegado = "{\"message\":\"403 Forbidden\"}";
-    for (metodo, de_lectura) in [("GET", true), ("POST", false)] {
+    // El PUT edita un espejo propio con otro cuerpo.
+    let v0 = format!("{}\nviejo", tc2::plataforma::MARCA_ESPEJO);
+    for (metodo, de_lectura) in [("GET", true), ("POST", false), ("PUT", false)] {
         let mock = Mock::nuevo();
         persona(&mock, PERSONA, false);
-        if !de_lectura {
-            issues_gl(&mock, &[]);
-        }
-        mock.responder(
-            metodo,
-            &format!("{P}/issues"),
-            Simulada::json(403, denegado),
-        );
+        let ruta = match metodo {
+            "POST" => {
+                issues_gl(&mock, &[]);
+                format!("{P}/issues")
+            }
+            "PUT" => {
+                issues_gl(&mock, &[issue_gl(41, PERSONA, Some(&v0))]);
+                format!("{P}/issues/41")
+            }
+            _ => format!("{P}/issues"),
+        };
+        mock.responder(metodo, &ruta, Simulada::json(403, denegado));
         let i = gitlab(&mock, &[Rol::Persona]).espejo_tablero("Tablero de TaskCode", &v1);
         assert!(
             i.linea().starts_with("espejo-tablero denegada"),

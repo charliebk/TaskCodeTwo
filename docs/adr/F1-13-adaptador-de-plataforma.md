@@ -631,7 +631,10 @@ del 2026-12-08 en el plan de TASK-061.
   issues no se ha comprobado y puede ser menor (se pide de más, no de
   menos). Endpoints comprobados en la documentación de la API de issues
   (<https://docs.gitlab.com/api/issues/>, 2026-12-08), contra el mock y no
-  contra GitLab real. El defecto `rechazada motivo=no-soportada` del trait
+  contra GitLab real: siguen sin comprobar allí el rol mínimo, el límite de
+  tamaño y si el listado mezcla issues confidenciales o de tipo
+  incident/task (con la marca y autor de la lista, contarían igual). El
+  defecto `rechazada motivo=no-soportada` del trait
   se conserva para un tercer proveedor (decisión de la persona en el plan
   de TASK-061b).
 - **La orden** `tc2 espejo` y el cuerpo (texto de `board` sin hora ni marcas
