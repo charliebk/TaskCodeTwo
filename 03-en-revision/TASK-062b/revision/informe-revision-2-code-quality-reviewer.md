@@ -34,4 +34,4 @@ Valoracion del revisor: cambios solicitados (IMP-1 e IMP-2 resueltos; la redacci
 
 - `crates/tc2/src`: `toma/mod.rs`, `git/rama.rs`, `git/guardar.rs`, `git/remoto.rs`, `git/estado.rs`, `git/mod.rs`, `estado/lectura.rs`, `ciclo/operacion.rs`, catalogos `ciclo.rs` y `git.rs`; `docs/adr/F1-1-carpeta-fija-y-rama-de-estado.md`; `plugin/skills/auto/SKILL.md`: para contrastar la guia con el comportamiento real.
 
-Corregido en 1db08dd4: la guia dice escribir el `## Resultado` en `tareas/TASK-001/tarea.md` y subirlo a la rama de estado con `git -C tareas commit -am Resultado; git -C tareas push origin HEAD`, y ya no dice que no haga falta `git`. La falta de una orden de `tc2` para esto va a una tarea de seguimiento.
+Corregido en 1db08dd4: la guia dice escribir el `## Resultado` en `tareas/TASK-001/tarea.md` y subirlo a la rama de estado con `git -C tareas commit -am Resultado; git -C tareas push origin HEAD`, y ya no dice que no haga falta `git`. La falta de una orden de `tc2` para esto va a TASK-184.
