@@ -86,3 +86,4 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 ## Rondas extra
 
 - Ronda 3: Carlos (2026-12-08), ronda acotada para verificar IMP-3 y MEN-3, corregidos en 1db08dd4 sin revision independiente.
+- Ronda 4: Carlos (2026-12-08), ronda acotada para verificar IMP-4, corregido en 395a98a1.
