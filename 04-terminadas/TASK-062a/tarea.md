@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3238301
 tokens_implementacion: 9681648
-tokens_revision: 3137585
+tokens_revision: 5919971
 creado: 2026-11-14
 actualizado: 2026-12-08
 dependencias: [TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084]
@@ -36,10 +36,10 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] Cada `USO_*` del catalogo tiene su `QUE_*` en es y en, y la invariante de pareja lo comprueba
-- [ ] `docs/referencia.md` y `docs/referencia.en.md` coinciden byte a byte con `tc2::referencia::markdown` y un test de `cargo test` falla si derivan
-- [ ] Cada orden que lista la referencia existe en el binario (no da `ORDEN_DESCONOCIDA`)
-- [ ] `tc2 --help`, `tc2 -h` y `tc2 ayuda <orden>` salen con codigo 0 y muestran el texto generado
+- [x] Cada `USO_*` del catalogo tiene su `QUE_*` en es y en, y la invariante de pareja lo comprueba
+- [x] `docs/referencia.md` y `docs/referencia.en.md` coinciden byte a byte con `tc2::referencia::markdown` y un test de `cargo test` falla si derivan
+- [x] Cada orden que lista la referencia existe en el binario (no da `ORDEN_DESCONOCIDA`)
+- [x] `tc2 --help`, `tc2 -h` y `tc2 ayuda <orden>` salen con codigo 0 y muestran el texto generado
 
 ## Transiciones
 
@@ -50,6 +50,7 @@ Objetivo de la tarea entera:
 | 2026-12-08T18:12:06Z | start | automatico | persona | 0.22.0 |
 | 2026-12-08T18:57:33Z | review | automatico | persona | 0.22.0 |
 | 2026-12-08T19:05:59Z | review | automatico | persona | 0.22.0 |
+| 2026-12-08T19:30:47Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -59,6 +60,8 @@ Objetivo de la tarea entera:
 | 2026-12-08T18:57:33Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 112 | 83361 | 9565903 | 32272 | 3 | 9681648 | - | - |
 | 2026-12-08T19:03:43Z | revision | agente:aead016240279b128 | 24 | 125467 | 1213030 | 8639 | 3 | 1347160 | 1 | rust-wasm-reviewer |
 | 2026-12-08T19:03:43Z | revision | agente:a716c37d05122f35d | 34 | 120647 | 1660368 | 9376 | 3 | 1790425 | 1 | code-quality-reviewer |
+| 2026-12-08T19:11:27Z | revision | agente:adb69046ba6b2617c | 32 | 98212 | 1300581 | 12713 | 2 | 1411538 | 2 | code-quality-reviewer |
+| 2026-12-08T19:11:27Z | revision | agente:afd4f03888c0535bc | 32 | 96413 | 1264991 | 9412 | 2 | 1370848 | 2 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -74,5 +77,15 @@ Objetivo de la tarea entera:
 
 ## Resultado
 
+- Implementado: un `QUE_*` (es y en) por cada uno de los 36 `USO_*` del catalogo, mas `USO_AYUDA`/`QUE_AYUDA`; `tc2::referencia` (funcion pura) genera `docs/referencia.md` y `docs/referencia.en.md` (37 ordenes), la lista de `tc2 ayuda` y el uso global; `tc2 ayuda [orden]` con `--help` y `-h` como alias; `eol=lf` en `.gitattributes` para los documentos generados.
+- Evidencia: `cargo xtask verificar --perfil completa` en verde sobre c161a40b (build reproducible incluida); tras las correcciones, clippy, `--lib` (648), `--test cli` (6) y `--test referencia` (4) en verde. Criterio 1: test unitario `cada_uso_tiene_su_que_y_nombre_unico`; criterio 2: `referencia_publicada_es_la_generada`; criterio 3: `cada_orden_de_la_referencia_existe_en_el_binario`; criterio 4: `help_h_y_ayuda_dan_la_referencia`. Todos mutados en rojo.
+- Revision: ronda 1, calidad pidio cambios (IMP-1, test de la lista tautologico) y 2 MENOR; rust aprobo con 3 MENOR. Corregidos IMP-1 y tres MENOR en f75fd4a3; ronda 2 (verificacion acotada) aprobada por los dos.
 - Aceptado sin corregir: `tc2 <orden> --help` (p. ej. `tc2 plan --help`) no es ayuda; solo `tc2 --help`/`-h` y `tc2 ayuda <orden>` (criterio 4). `tc2 ayuda plan guardar` da uso: la ayuda explica la orden de primer nivel, y su uso ya muestra la subforma `plan guardar`.
 - La comparacion de deriva normaliza `\r\n` antes de comparar, como el precedente del esquema; `.gitattributes` fija `eol=lf` para `docs/referencia*.md`.
+
+## Duracion
+
+- Estimada: 125 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 79 min
+- Paso de la hora: 79 min reales frente a 125 estimados
+- Cierre (finish): 1135 s, de 2026-12-08T19:11:52Z a 2026-12-08T19:30:47Z
