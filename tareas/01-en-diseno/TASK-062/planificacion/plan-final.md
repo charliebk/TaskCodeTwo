@@ -10,10 +10,19 @@ Duracion estimada: 215 min (de la rama abierta al cierre con merge; señales: un
 4. `docs/guia.md`, escrita a mano y enlazada desde `README.md` (arquitectura). Su alcance depende de la decisión 1. Se cierra con un ensayo cronometrado (testing).
 
 ## Troceo
-### Parte a: referencia generada y ayuda en el terminal (unos 125 min)
-Pasos 1 a 3 del enfoque, con los tests 3 a 5. No depende de las decisiones 1 y 2. Sí depende de las decisiones 3 y 4.
-### Parte b: guía de una página y ensayo cronometrado (unos 90 min)
-Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la referencia de la parte a. Necesita resueltas las decisiones 1 y 2.
+### Parte a: referencia generada y ayuda en el terminal
+Pasos 1 a 3 del enfoque, con los tests 3 a 5.
+Duracion estimada: 125 min
+- [ ] Cada `USO_*` del catalogo tiene su `QUE_*` en es y en, y la invariante de pareja lo comprueba
+- [ ] `docs/referencia.md` y `docs/referencia.en.md` coinciden byte a byte con `tc2::referencia::markdown` y un test de `cargo test` falla si derivan
+- [ ] Cada orden que lista la referencia existe en el binario (no da `ORDEN_DESCONOCIDA`)
+- [ ] `tc2 --help`, `tc2 -h` y `tc2 ayuda <orden>` salen con codigo 0 y muestran el texto generado
+### Parte b: guía de una página y ensayo cronometrado
+Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la referencia de la parte a.
+Duracion estimada: 90 min
+- [ ] `docs/guia.md` y `docs/guia.en.md` existen, caben en el tope de lineas fijado y se enlazan desde `README.md`
+- [ ] Cada comando de las guias pasa el parser real sin error de uso y `taskctl` solo aparece en el aviso de convivencia
+- [ ] Un ensayo cronometrado, desde repo preparado hasta tarea terminada sin la espera de CI, queda en `## Resultado` con hora de inicio y fin
 
 ## Reutilizacion (Regla 4D)
 - `catalogo::usos()` (`i18n/catalogo/mod.rs:21`) y `uso_global` (`lib.rs:255`): son la base del generador. `uso_global` pasa a usar `referencia` para no tener dos formas de recorrer los usos (arquitectura).
