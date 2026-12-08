@@ -29,9 +29,9 @@ Parte c del troceo de TASK-061 (F8-4 Espejo opcional en issues de GitHub o GitLa
 `espejo.rs`, `cuerpo_espejo` en `tablero.rs`, `tablero_en` y `Leido` a `pub(crate)`, despacho en `lib.rs::orden_tablero`, textos i18n. Depende solo de la parte a.
 
 ## Criterios de aceptacion
-- [ ] `tc2 espejo --json` con persona da `espejo ok issue=N commit=<12>` y un único `crear` con la marca y cada ID de `board --json`; repetir sin cambios da `sin-cambios` y tras un cambio de estado `actualizado=si` (tests `c1a_crea_el_issue_con_el_tablero`, `c1b_cambio_de_estado_actualiza_el_mismo`)
-- [ ] `tc2 espejo` no cambia la rama de estado (local ni `origin`) ni `tareas/`, y sobrescribe un issue editado en la plataforma sin llevar lo leído al estado (tests `c2a_no_escribe_en_la_rama_de_estado`, `c2b_edicion_en_la_plataforma_se_sobrescribe`)
-- [ ] `cuerpo_espejo` da los mismos bytes con y sin hora de sincronización e inactivas (test `cuerpo_espejo_no_depende_de_la_hora`); `cargo test` y `cargo clippy -- -D warnings` en verde
+- [x] `tc2 espejo --json` con persona da `espejo ok issue=N commit=<12>` y un único `crear` con la marca y cada ID de `board --json`; repetir sin cambios da `sin-cambios` y tras un cambio de estado `actualizado=si` (tests `c1a_crea_el_issue_con_el_tablero`, `c1b_cambio_de_estado_actualiza_el_mismo`)
+- [x] `tc2 espejo` no cambia la rama de estado (local ni `origin`) ni `tareas/`, y sobrescribe un issue editado en la plataforma sin llevar lo leído al estado (tests `c2a_no_escribe_en_la_rama_de_estado`, `c2b_edicion_en_la_plataforma_se_sobrescribe`)
+- [x] `cuerpo_espejo` da los mismos bytes con y sin hora de sincronización e inactivas (test `cuerpo_espejo_no_depende_de_la_hora`); `cargo test` y `cargo clippy -- -D warnings` en verde
 
 ## Transiciones
 
@@ -46,3 +46,9 @@ Parte c del troceo de TASK-061 (F8-4 Espejo opcional en issues de GitHub o GitLa
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T15:07:54Z | diseno | agente:ae8c92ffb39021f8e | 64 | 106989 | 2090763 | 22963 | 42 | 2220779 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 3aeb8f56
+- code-quality-reviewer — 3aeb8f56
+- 4D — 3aeb8f56: helper buscado (tablero_en, board_de, conectar_produccion, espejo_tablero, con_estado; persona_en/issue/issues_en movidos a tests/comun sin tercera copia), usos buscados (github_persona de plataforma_gitlab.rs reusa persona_en), criterios citados (C1a, C1b, C2a, C2b, C3, D1, D2), 8 tests mutados
