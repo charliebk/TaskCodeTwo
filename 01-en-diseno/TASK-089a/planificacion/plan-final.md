@@ -135,3 +135,7 @@ Ninguno es pesado.
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-08: TASK-089a, TASK-089b, TASK-089c, todas en la misma rama. Este plan es el de TASK-089a; las demas partes se planifican al empezarlas.
+
+## Motivo para no trocear mas (Carlos, 2026-12-08)
+
+70 min, 10 por encima de la hora, y ya es una parte de un troceo: partirla dejaria trozos sin test propio. Aprobada entera.
