@@ -20,7 +20,7 @@
 
 use std::collections::BTreeSet;
 
-use super::agregado::{GrupoVersion, por_version};
+use super::agregado::{GrupoVersion, por_version, redondeo};
 use super::fila::Fila;
 use crate::tarea::TERMINADA;
 
@@ -38,7 +38,7 @@ pub struct Cifra {
 impl Cifra {
     /// `actual - anterior` con dos decimales; `None` si falta un lado.
     pub fn delta(&self) -> Option<f64> {
-        Some(((self.actual? - self.anterior?) * 100.0).round() / 100.0)
+        Some(redondeo(self.actual? - self.anterior?, 2))
     }
 }
 
@@ -89,23 +89,35 @@ pub struct InformeVersion {
 /// Una cifra de un grupo.
 type Extractor = fn(&GrupoVersion) -> Option<f64>;
 
+/// Hallazgos de la severidad `i` por tarea con tabla (dos decimales): las
+/// versiones tienen tamanos distintos y un total no se compara.
 fn severidad(g: &GrupoVersion, i: usize) -> Option<f64> {
-    (g.con_hallazgos > 0).then(|| f64::from(g.hallazgos_por_severidad[i]))
+    (g.con_hallazgos > 0).then(|| {
+        redondeo(
+            f64::from(g.hallazgos_por_severidad[i]) / g.con_hallazgos as f64,
+            2,
+        )
+    })
 }
 
 fn tokens(g: &GrupoVersion, i: usize) -> Option<f64> {
     g.tokens[i].media
 }
 
-/// Las cifras de P9 que salen de un [`GrupoVersion`]. Los tokens van en el
-/// orden de `FASES_TOKENS` (lo comprueba un test).
+/// Las cifras de P9 que salen de un [`GrupoVersion`]. Las primeras dicen
+/// sobre cuantas tareas se calcula el resto; los hallazgos van por tarea con
+/// tabla; los tokens, en el orden de `FASES_TOKENS` (lo comprueba un test).
 pub const CIFRAS: &[(&str, Extractor)] = &[
+    ("tareas", |g| Some(g.n as f64)),
+    ("tareas_con_tabla_hallazgos", |g| {
+        Some(g.con_hallazgos as f64)
+    }),
     ("plan_a_finish_mediana_min", |g| g.mediana_total_min),
     ("rondas_media", |g| g.rondas_media),
     ("pct_a_la_primera", |g| g.pct_aprobada_primera),
-    ("hallazgos_critico", |g| severidad(g, 0)),
-    ("hallazgos_importante", |g| severidad(g, 1)),
-    ("hallazgos_menor", |g| severidad(g, 2)),
+    ("hallazgos_critico_por_tarea", |g| severidad(g, 0)),
+    ("hallazgos_importante_por_tarea", |g| severidad(g, 1)),
+    ("hallazgos_menor_por_tarea", |g| severidad(g, 2)),
     ("tokens_diseno_media", |g| tokens(g, 0)),
     ("tokens_implementacion_media", |g| tokens(g, 1)),
     ("tokens_revision_media", |g| tokens(g, 2)),
@@ -114,7 +126,8 @@ pub const CIFRAS: &[(&str, Extractor)] = &[
 ];
 
 /// El grupo de `version` y el anterior en `grupos` (en el orden de
-/// [`por_version`]). `None` si no hay grupo de `version`.
+/// [`por_version`], que deja el grupo sin version al final: nunca queda
+/// justo antes de uno con version). `None` si no hay grupo de `version`.
 pub fn frente_a_anterior<'a>(
     grupos: &'a [GrupoVersion],
     version: &str,
@@ -122,10 +135,7 @@ pub fn frente_a_anterior<'a>(
     let i = grupos
         .iter()
         .position(|g| g.version.as_deref() == Some(version))?;
-    let anterior = i
-        .checked_sub(1)
-        .and_then(|j| grupos.get(j))
-        .filter(|g| g.version.is_some());
+    let anterior = i.checked_sub(1).and_then(|j| grupos.get(j));
     Some((&grupos[i], anterior))
 }
 
@@ -180,7 +190,9 @@ pub struct CiDeTarea {
 
 /// Verificaciones repetidas de las terminadas de `version`: suma por PR
 /// distinto (las tareas de un lote comparten PR y cuentan una vez). `None`
-/// si la lectura del proyecto fue parcial o ninguna tarea tiene PR leido.
+/// si la lectura del proyecto fue parcial o si alguna terminada de la
+/// version no tiene su PR leido (sin PR o sin leer): una suma que deja
+/// tareas fuera no se da como cifra.
 fn ci_de_version(filas: &[Fila], version: &str, ci: &[CiDeTarea], parcial: bool) -> Option<f64> {
     if parcial {
         return None;
@@ -192,14 +204,14 @@ fn ci_de_version(filas: &[Fila], version: &str, ci: &[CiDeTarea], parcial: bool)
         .collect();
     let mut prs: BTreeSet<u64> = BTreeSet::new();
     let mut suma = 0u64;
-    for c in ci.iter().filter(|c| ids.contains(c.id.as_str())) {
-        if let (Some(pr), Some(n)) = (c.pr, c.repetidas)
-            && prs.insert(pr)
-        {
+    for id in &ids {
+        let c = ci.iter().find(|c| c.id == *id)?;
+        let (pr, n) = (c.pr?, c.repetidas?);
+        if prs.insert(pr) {
             suma = suma.saturating_add(n);
         }
     }
-    (!prs.is_empty()).then_some(suma as f64)
+    (!ids.is_empty()).then_some(suma as f64)
 }
 
 /// La mediana de plan a finish de `version` y de `anterior` en las filas
@@ -326,16 +338,8 @@ mod tests {
         assert_eq!(ant("0.10.0-dev"), Some(Some("0.9.0".to_owned())));
         assert_eq!(ant("0.9.0"), Some(None));
         assert_eq!(ant("1.0.0"), None);
-        // El grupo sin version va al final: nada lo toma como anterior.
-        let solo = vec![
-            f("T-4", None, Some(5.0), None),
-            f("T-5", Some("1.0.0"), None, None),
-        ];
-        let g2 = por_version(&solo);
-        assert_eq!(
-            frente_a_anterior(&g2, "1.0.0").map(|(_, a)| a.is_none()),
-            Some(true)
-        );
+        // El grupo sin version nunca es la anterior porque `por_version` lo
+        // deja al final (su test lo comprueba); aqui no hay nada que filtrar.
 
         let i = informe(&filas, "0.10.0", &[], false, &[]);
         let m = i
@@ -353,10 +357,18 @@ mod tests {
             actual: Some(10.5),
         };
         assert_eq!(c.delta(), Some(-19.5));
+        // El delta se redondea, no se trunca (MEN-4 de la ronda 1).
+        let c = Cifra {
+            nombre: "x".into(),
+            anterior: Some(0.0),
+            actual: Some(1.006),
+        };
+        assert_eq!(c.delta(), Some(1.01));
         assert_eq!(
             nombres_de_tokens(),
-            CIFRAS[6..]
+            CIFRAS
                 .iter()
+                .filter(|(n, _)| n.starts_with("tokens_"))
                 .map(|(n, _)| (*n).to_owned())
                 .collect::<Vec<_>>()
         );
@@ -423,6 +435,68 @@ mod tests {
             .and_then(|i| cifra(i, "ci_repetidas"))
             .map(|c| c.actual);
         assert_eq!(ci_p, Some(None));
+        // IMP-1 de la ronda 1: una terminada sin PR leido deja la cifra de
+        // su version en `None`, no una suma parcial. Mutacion: saltarla.
+        let mut ci_mixta = ci.clone();
+        ci_mixta[2].pr = None;
+        let mixta = informe(&filas, "1.1.0", &ci_mixta, false, &[]);
+        let ci_m = mixta
+            .as_ref()
+            .and_then(|i| cifra(i, "ci_repetidas"))
+            .map(|c| c.actual);
+        assert_eq!(ci_m, Some(None));
+        ci_mixta.pop();
+        ci_mixta[2].pr = Some(8);
+        let falta = informe(&filas, "1.1.0", &ci_mixta, false, &[]);
+        assert_eq!(
+            falta
+                .as_ref()
+                .and_then(|i| cifra(i, "ci_repetidas"))
+                .map(|c| c.actual),
+            Some(Some(3.0))
+        );
+    }
+
+    /// IMP-2 de la ronda 1: los hallazgos se comparan por tarea con tabla,
+    /// no en total (versiones de tamano distinto), y el informe dice sobre
+    /// cuantas tareas. Mutacion: volver a la suma.
+    #[test]
+    fn hallazgos_por_tarea_con_tabla() {
+        let con = |id: &str, v: &str, imp: u32| {
+            let mut x = f(id, Some(v), None, None);
+            x.rondas = Some(1);
+            x.hallazgos = ResumenHallazgos {
+                por_severidad: Some([0, imp, 0, 0]),
+                sin_tabla: false,
+            };
+            x
+        };
+        let filas = vec![
+            con("T-1", "1.0.0", 1),
+            con("T-2", "1.0.0", 2),
+            con("T-3", "1.0.0", 0),
+            con("T-4", "1.1.0", 1),
+            f("T-5", Some("1.1.0"), None, None),
+        ];
+        let i = informe(&filas, "1.1.0", &[], false, &[]);
+        let par = |n: &str| {
+            i.as_ref()
+                .and_then(|i| cifra(i, n))
+                .map(|c| (c.anterior, c.actual))
+        };
+        assert_eq!(
+            par("hallazgos_importante_por_tarea"),
+            Some((Some(1.0), Some(1.0)))
+        );
+        assert_eq!(par("tareas"), Some((Some(3.0), Some(2.0))));
+        assert_eq!(
+            par("tareas_con_tabla_hallazgos"),
+            Some((Some(3.0), Some(1.0)))
+        );
+        assert_eq!(
+            par("hallazgos_critico_por_tarea"),
+            Some((Some(0.0), Some(0.0)))
+        );
     }
 
     /// Criterio 2 (test 3): la externa solo aplica si sube el primer

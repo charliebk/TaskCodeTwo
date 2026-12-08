@@ -368,11 +368,13 @@ fn informe_json((proyecto, x): &(String, informe::InformeVersion)) -> Value {
 }
 
 fn tabla_informe(informes: &[(String, informe::InformeVersion)], idioma: Idioma) -> String {
-    let num = |x: f64| decimal((x * 100.0).round() / 100.0);
+    let num = |x: f64| decimal(agregado::redondeo(x, 2));
     let mut t = String::new();
     for (p, x) in informes {
+        // Una linea en blanco separa cada tabla de lo anterior: GFM pegaria
+        // dos tablas seguidas, o la nota a la ultima fila.
         t.push_str(&format!(
-            "{}\n|{}\n",
+            "\n{}\n|{}\n",
             Mensaje::nuevo(&txt::CABECERA_INFORME).texto(idioma),
             "---|".repeat(5)
         ));
@@ -391,6 +393,7 @@ fn tabla_informe(informes: &[(String, informe::InformeVersion)], idioma: Idioma)
             ));
         }
     }
+    t.push('\n');
     t.push_str(&Mensaje::nuevo(&txt::NOTA_INFORME).texto(idioma));
     t.push('\n');
     t
@@ -860,6 +863,79 @@ mod tests {
             vec!["C:/a/app", "C:/b/app", "otro"]
         );
         assert_eq!(etiquetas(&[r("C:/a/app")]), vec!["app"]);
+    }
+
+    /// IMP-3 de la ronda 1: `--informe` de punta a punta sin red. Lee
+    /// `docs/auditoria/` de la raiz (M9: otra carpeta deja todo pendiente),
+    /// pinta anterior y actual en su columna (M8), separa la nota de la
+    /// tabla, da el hermano `informe` en JSON y rechaza una version sin
+    /// tareas.
+    #[test]
+    fn informe_de_punta_a_punta() -> crate::git::prueba::R<()> {
+        let raiz = crate::git::prueba::carpeta("metricas-informe")?;
+        let aud = raiz.join("docs").join("auditoria");
+        std::fs::create_dir_all(&aud)?;
+        std::fs::write(aud.join("AUDITORIA-v1.1.0-2026-12-07.md"), "x")?;
+        let fila_de = |id: &str, v: &str, total: f64| -> crate::git::prueba::R<Fila> {
+            let d = fila::tests::doc_016(&[
+                ("2026-11-01T10:00:00Z", "plan", v),
+                ("2026-11-01T11:00:00Z", "finish", v),
+            ])?;
+            let mut f = fila("p", &d, &[]);
+            f.id = id.to_owned();
+            f.total_min = Some(total);
+            Ok(f)
+        };
+        let filas = vec![
+            fila_de("T-1", "1.0.0", 10.0)?,
+            fila_de("T-2", "1.1.0", 25.0)?,
+        ];
+        let proyectos = vec!["p".to_owned()];
+        let raices = vec![raiz.to_path_buf()];
+        let informes = informes_de(&filas, &proyectos, &raices, "1.1.0", &[], &[]);
+        assert_eq!(informes.len(), 1);
+        assert_eq!(
+            informes[0].1.auditorias.interna,
+            informe::Auditoria::Presente("AUDITORIA-v1.1.0-2026-12-07.md".to_owned())
+        );
+        let base = || Informe::nuevo(NOMBRE, Resultado::Ok);
+        let texto = salida_informe(base(), "1.1.0", &informes, false, Idioma::Es).stdout;
+        for esperado in [
+            "anterior=1.0.0",
+            "auditoria-interna=presente",
+            "auditoria-externa=no-aplica",
+            "| p | plan_a_finish_mediana_min | 10 | 25 | +15 |\n",
+            "| p | ci_repetidas | — | — | — |\n\n",
+        ] {
+            assert!(texto.contains(esperado), "{esperado:?} en {texto}");
+        }
+        let json = salida_informe(base(), "1.1.0", &informes, true, Idioma::Es).stdout;
+        let v: Value = serde_json::from_str(&json)?;
+        let plan = v["informe"][0]["cifras"]
+            .as_array()
+            .and_then(|a| {
+                a.iter()
+                    .find(|x| x["nombre"] == "plan_a_finish_mediana_min")
+            })
+            .map(|x| {
+                (
+                    x["anterior"].clone(),
+                    x["actual"].clone(),
+                    x["delta"].clone(),
+                )
+            });
+        assert_eq!(plan, Some((json!(10.0), json!(25.0), json!(15.0))));
+        assert_eq!(
+            v["informe"][0]["auditorias"]["interna"]["estado"],
+            "presente"
+        );
+        let ninguno = salida_informe(base(), "9.9.9", &[], false, Idioma::Es);
+        assert!(
+            ninguno.stdout.contains("motivo=version-sin-tareas"),
+            "{}",
+            ninguno.stdout
+        );
+        Ok(())
     }
 
     #[test]
