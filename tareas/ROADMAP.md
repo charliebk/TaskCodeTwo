@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-061b, TASK-062, TASK-089, TASK-090, TASK-063, TASK-066, TASK-067, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183
+- **En marcha:** TASK-061b (en diseño)
+- **Listas para empezar:** TASK-062, TASK-089, TASK-090, TASK-063, TASK-066, TASK-067, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -199,7 +199,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-060a | informe por versión frente a la anterior y auditorías (parte a de TASK-060) | — | TASK-058a, TASK-058b, TASK-058c | ✅ terminada |
 | — | TASK-060b | ningún cambio del método sin dato (parte b de TASK-060) | — | TASK-060a | ✅ terminada |
 | — | TASK-061a | operación espejo-tablero en el puerto y adaptador GitHub (parte a de TASK-061) | — | TASK-032 | ✅ terminada |
-| 1 | TASK-061b | adaptador GitLab (parte b de TASK-061) | — | TASK-061a | lista para empezar |
+| 1 | TASK-061b | adaptador GitLab (parte b de TASK-061) | — | TASK-061a | ▶ en diseño |
 | 2 | TASK-061c | orden tc2 espejo (parte c de TASK-061) | — | TASK-061b | espera a TASK-061b |
 | 3 | TASK-062 | F8-5 Guia de una pagina y referencia generada desde el codigo | — | TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084 | lista para empezar |
 | 4 | TASK-089 | F8-6 Medicion del acierto de skills, agentes y modelo | — | TASK-058a, TASK-085 | lista para empezar |
