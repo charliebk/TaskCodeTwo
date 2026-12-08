@@ -201,6 +201,13 @@ pub fn siguiente_parche(v: &str) -> Option<String> {
     version_valida(&siguiente).then_some(siguiente)
 }
 
+/// Si `b` sube el primer componente de `a` (`1.4.0` -> `2.0.0`, tambien a
+/// una prerelease `2.0.0-rc.1`): una version mayor. `None` si alguna no es
+/// una version ([`version_valida`]).
+pub fn sube_mayor(a: &str, b: &str) -> Option<bool> {
+    Some(partes_version(b)?.0[0] > partes_version(a)?.0[0])
+}
+
 fn partes_version(v: &str) -> Option<([u64; 3], Option<&str>)> {
     if !version_valida(v) {
         return None;

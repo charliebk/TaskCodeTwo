@@ -2,8 +2,8 @@
 
 crate::i18n::textos! {
     USO_METRICAS {
-        es: "uso: metricas [--json] [--por-version] [--hasta AAAA-MM-DD] [--repo DIR]...",
-        en: "usage: metricas [--json] [--por-version] [--hasta YYYY-MM-DD] [--repo DIR]...",
+        es: "uso: metricas [--json] [--por-version | --informe X.Y.Z] [--hasta AAAA-MM-DD] [--repo DIR]...",
+        en: "usage: metricas [--json] [--por-version | --informe X.Y.Z] [--hasta YYYY-MM-DD] [--repo DIR]...",
     }
     REPO_INEXISTENTE {
         es: "--repo {repo}: no es una carpeta; pasa la raiz de un repo git (no se ha leido nada)",
@@ -44,5 +44,17 @@ crate::i18n::textos! {
     NOTA_CI {
         es: "CI repetidos: pares (arbol, perfil) con mas de una linea «ejecutada» en check-run verdes verificacion (app Actions) leidos por la API. No son minutos de reloj. «—» = no se leyo (sin credencial, sin PR, GitLab o fallo).",
         en: "Repeated CI: (tree, profile) pairs with more than one «ejecutada» line in green verificacion check-runs (Actions app) read via the API. Not wall-clock minutes. «—» = not read (no credential, no PR, GitLab, or failure).",
+    }
+    VERSION_SIN_TAREAS {
+        es: "ningun proyecto tiene tareas terminadas con la version de cierre {version}: mira las versiones con --por-version",
+        en: "no project has finished tasks with closing version {version}: see the versions with --por-version",
+    }
+    CABECERA_INFORME {
+        es: "| proyecto | cifra | anterior | actual | diferencia |",
+        en: "| project | figure | previous | current | difference |",
+    }
+    NOTA_INFORME {
+        es: "Version del metodo (la del ultimo finish) frente a la anterior en semver con tareas terminadas, prereleases incluidas; el grupo sin version nunca es la anterior. Cifras de --por-version; por carril, la mediana de plan a finish de las de ese carril (sin_carril: las que no lo tienen, como las de la 0.16); ci_repetidas, suma por PR distinto. «—» = sin dato (nunca 0). Auditorias en docs/auditoria/ (AUDITORIA-vX.Y.Z[-AAAA-MM-DD].md; la externa, AUDITORIA-EXTERNA-..., solo si sube el primer numero): pendiente es un aviso, no bloquea.",
+        en: "Method version (that of the last finish) against the previous semver version with finished tasks, prereleases included; the no-version group is never the previous one. Figures from --por-version; per lane, the plan-to-finish median of that lane (sin_carril: tasks without one, such as 0.16 ones); ci_repetidas, sum per distinct PR. «—» = no data (never 0). Audits in docs/auditoria/ (AUDITORIA-vX.Y.Z[-YYYY-MM-DD].md; the external one, AUDITORIA-EXTERNA-..., only when the first number goes up): pending is a warning, it does not block.",
     }
 }

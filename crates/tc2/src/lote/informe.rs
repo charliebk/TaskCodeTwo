@@ -275,6 +275,7 @@ mod tests {
             hallazgos: crate::metricas::hallazgos::ResumenHallazgos::default(),
             veredicto_ronda1: None,
             a_la_primera: false,
+            carril: None,
         }
     }
 

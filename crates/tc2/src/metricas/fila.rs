@@ -73,6 +73,8 @@ pub struct Fila {
     pub veredicto_ronda1: Option<VeredictoInforme>,
     /// Si cerro a la primera (una ronda y veredicto aprobada / verde).
     pub a_la_primera: bool,
+    /// Carril del frontmatter (2.0); las de la 0.16 no lo tienen.
+    pub carril: Option<String>,
 }
 
 impl Fila {
@@ -134,7 +136,7 @@ fn es_revision_ia(nombre: &str) -> bool {
 /// La fila de `doc` en `proyecto`, con los nombres de los ficheros de su
 /// carpeta `revision/` (`informes`).
 pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
-    let (id, estado, tokens, cuerpo) = match doc {
+    let (id, estado, tokens, cuerpo, carril) = match doc {
         // Formato 1 (0.16): solo tres fases; las dos de F8-2 quedan sin dato.
         Documento::Formato1(t, c) => (
             &t.id,
@@ -147,10 +149,12 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
                 None,
             ],
             c,
+            None,
         ),
-        Documento::Formato2(t, c) => (&t.id, &t.estado, t.tokens_por_fase(), c),
+        Documento::Formato2(t, c) => (&t.id, &t.estado, t.tokens_por_fase(), c, t.carril.clone()),
     };
     let mut f = fila_vacia(proyecto, id, estado, tokens);
+    f.carril = carril;
     let solo_nombres: Vec<&str> = informes
         .iter()
         .filter(|n| ronda_de_informe(n).is_some() || es_revision_ia(n))
@@ -177,6 +181,7 @@ fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option<u64>; 5]) 
         hallazgos: ResumenHallazgos::default(),
         veredicto_ronda1: None,
         a_la_primera: false,
+        carril: None,
     }
 }
 
