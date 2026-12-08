@@ -2,7 +2,7 @@
 
 <!-- Generated from the tc2 catalog (tc2::referencia): do not edit it by hand. Regenerate it with TC2_ESCRIBIR_REFERENCIA=1 cargo test -p tc2 --test referencia. -->
 
-All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same.
+All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To get started, the [one-page guide](guia.en.md).
 
 | Command | What it does |
 |---|---|

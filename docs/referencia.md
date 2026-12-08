@@ -2,7 +2,7 @@
 
 <!-- Generado desde el catalogo de tc2 (tc2::referencia): no lo edites a mano. Regeneralo con TC2_ESCRIBIR_REFERENCIA=1 cargo test -p tc2 --test referencia. -->
 
-Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo.
+Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para empezar, la [guia de una pagina](guia.md).
 
 | Orden | Que hace |
 |---|---|

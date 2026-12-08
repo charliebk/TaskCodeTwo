@@ -6,6 +6,7 @@
 
 mod comun;
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 
 use tc2::i18n::Idioma;
@@ -44,13 +45,9 @@ fn referencia_publicada_es_la_generada() {
     }
 }
 
-/// Criterio 3: cada orden de la referencia existe en el binario. Se lanza
-/// con una opcion que no existe, en una carpeta vacia fuera de cualquier
-/// repo y con las carpetas de usuario dentro de la fixture: ninguna orden
-/// llega a trabajar, y ninguna puede responder «orden desconocida».
-#[test]
-fn cada_orden_de_la_referencia_existe_en_el_binario() {
-    let f = Fixture::nueva("referencia-ordenes");
+/// Entorno para lanzar ordenes sin que trabajen: la carpeta de la fixture
+/// fuera de cualquier repo y las carpetas de usuario dentro de ella.
+fn entorno_aislado(f: &Fixture) -> Vec<(OsString, OsString)> {
     let casa = f.raiz.join("casa");
     std::fs::create_dir_all(&casa).unwrap();
     let mut entorno = f.entorno();
@@ -68,6 +65,17 @@ fn cada_orden_de_la_referencia_existe_en_el_binario() {
         "GIT_CEILING_DIRECTORIES".into(),
         f.raiz.clone().into_os_string(),
     ));
+    entorno
+}
+
+/// Criterio 3: cada orden de la referencia existe en el binario. Se lanza
+/// con una opcion que no existe, en una carpeta vacia fuera de cualquier
+/// repo y con las carpetas de usuario dentro de la fixture: ninguna orden
+/// llega a trabajar, y ninguna puede responder «orden desconocida».
+#[test]
+fn cada_orden_de_la_referencia_existe_en_el_binario() {
+    let f = Fixture::nueva("referencia-ordenes");
+    let entorno = entorno_aislado(&f);
     let desconocida = "orden desconocida";
     let entradas = referencia::entradas(Idioma::Es);
     assert!(entradas.len() > 30, "solo {} ordenes", entradas.len());
@@ -134,4 +142,151 @@ fn help_h_y_ayuda_dan_la_referencia() {
         esperado.starts_with("tc2 start [--json] TASK-NNN\n"),
         "{esperado}"
     );
+}
+
+// --- TASK-062b: la guia de una pagina ---
+
+/// Lineas como mucho de cada guia (decision 1 del plan de TASK-062b).
+const TOPE: usize = 100;
+
+/// Ordenes de las guias cuyo control no puede dar `uso`, con su motivo. Lista
+/// cerrada (riesgo 1 del plan de TASK-062b): una orden nueva en la guia que
+/// no lo cumpla pone el test en rojo hasta que se anada aqui con su motivo.
+/// - `guardar`: toma cualquier palabra tras el mensaje como ruta, asi que la
+///   opcion inventada es una ruta mas; lo comprueba el repo antes de las rutas.
+const SIN_CONTROL: &[&str] = &["guardar"];
+
+const GUIAS: [(Idioma, &str); 2] = [(Idioma::Es, "guia.md"), (Idioma::En, "guia.en.md")];
+
+/// Parte una linea en palabras, con las comillas dobles agrupando.
+fn partir(linea: &str) -> Vec<String> {
+    let (mut palabras, mut actual, mut dentro, mut hay) = (Vec::new(), String::new(), false, false);
+    for c in linea.chars() {
+        match c {
+            '"' => {
+                dentro = !dentro;
+                hay = true;
+            }
+            c if c.is_whitespace() && !dentro => {
+                if hay {
+                    palabras.push(std::mem::take(&mut actual));
+                    hay = false;
+                }
+            }
+            c => {
+                actual.push(c);
+                hay = true;
+            }
+        }
+    }
+    if hay {
+        palabras.push(actual);
+    }
+    palabras
+}
+
+/// Las lineas `tc2 ...` de los bloques de codigo de una guia.
+fn ordenes_de(guia: &str) -> Vec<String> {
+    let mut en_bloque = false;
+    let mut ordenes = Vec::new();
+    for l in guia.lines() {
+        if l.starts_with("```") {
+            en_bloque = !en_bloque;
+        } else if en_bloque && l.trim_start().starts_with("tc2 ") {
+            ordenes.push(l.trim_start().to_owned());
+        }
+    }
+    ordenes
+}
+
+/// Criterio 2 de TASK-062b: cada orden de las guias pasa el parser real (no
+/// sale con `uso` ni «orden desconocida») y, para que no sea un falso verde,
+/// la misma orden con una opcion que no existe si sale con `uso`. Cada `/x`
+/// citada es una skill del plugin y `taskctl` solo sale en el aviso.
+#[test]
+fn ordenes_de_las_guias_pasan_el_parser() {
+    let f = Fixture::nueva("referencia-guias");
+    let entorno = entorno_aislado(&f);
+    let mut sin_control = Vec::new();
+    for (_, fichero) in GUIAS {
+        let guia = std::fs::read_to_string(ruta(fichero)).unwrap();
+        let ordenes = ordenes_de(&guia);
+        assert!(
+            ordenes.len() >= 8,
+            "{fichero}: solo {} ordenes",
+            ordenes.len()
+        );
+        for linea in &ordenes {
+            let palabras = partir(linea);
+            let mut args: Vec<&str> = palabras[1..].iter().map(String::as_str).collect();
+            let (codigo, _, stderr) = comun::correr(&f.raiz, entorno.clone(), &args);
+            assert_ne!(codigo, Some(2), "{fichero}: «{linea}» da uso: {stderr}");
+            assert!(
+                !stderr.contains("orden desconocida"),
+                "{fichero}: «{linea}»: {stderr}"
+            );
+            args.push("--opcion-que-no-existe-062b");
+            let (codigo, _, _) = comun::correr(&f.raiz, entorno.clone(), &args);
+            if codigo != Some(2) && !SIN_CONTROL.contains(&args[0]) {
+                sin_control.push(format!("{fichero}: {linea} -> {codigo:?}"));
+            }
+        }
+        let skills = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../plugin/skills");
+        // Las `/x` citadas en el texto y las que abren una linea de un bloque;
+        // una ruta (`/usr/bin/env`) no es una skill.
+        let lineas_skill = guia.lines().filter(|l| l.trim_start().starts_with('/'));
+        let citas = guia.split("`/").skip(1);
+        for trozo in citas.chain(lineas_skill.map(|l| &l.trim_start()[1..])) {
+            let skill: String = trozo
+                .chars()
+                .take_while(|c| c.is_ascii_lowercase() || *c == '-')
+                .collect();
+            if trozo[skill.len()..].starts_with('/') {
+                continue;
+            }
+            assert!(
+                skills.join(&skill).join("SKILL.md").is_file(),
+                "{fichero}: /{skill} no es una skill de plugin/skills"
+            );
+        }
+        let mut avisos = 0;
+        let mut previa_aviso = false;
+        for l in guia.lines() {
+            let aviso = l.starts_with('>');
+            if aviso && !previa_aviso {
+                avisos += 1;
+            }
+            previa_aviso = aviso;
+            assert!(
+                aviso || !l.to_lowercase().contains("taskctl"),
+                "{fichero}: taskctl fuera del aviso de convivencia: {l}"
+            );
+        }
+        assert!(avisos <= 1, "{fichero}: {avisos} avisos");
+    }
+    assert!(
+        sin_control.is_empty(),
+        "ordenes cuyo control con una opcion inexistente no da uso (falso verde posible):\n{}",
+        sin_control.join("\n")
+    );
+}
+
+/// Criterio 1 de TASK-062b: las dos guias caben en el tope y estan
+/// enlazadas desde el README y desde la referencia de su idioma.
+#[test]
+fn guias_caben_en_el_tope_y_estan_enlazadas() {
+    let readme = std::fs::read_to_string(ruta("../README.md")).unwrap();
+    for (idioma, fichero) in GUIAS {
+        let guia = std::fs::read_to_string(ruta(fichero)).unwrap();
+        let lineas = guia.lines().count();
+        assert!(lineas <= TOPE, "{fichero}: {lineas} lineas, mas que {TOPE}");
+        assert!(
+            readme.contains(&format!("(docs/{fichero})")),
+            "README sin {fichero}"
+        );
+        assert!(
+            referencia::markdown(idioma).contains(&format!("]({fichero})")),
+            "la referencia en {idioma:?} no enlaza {fichero}"
+        );
+    }
 }
