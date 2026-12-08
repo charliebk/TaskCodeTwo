@@ -46,3 +46,14 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T19:56:22Z | diseno | agente:a1e0ec1e82d091d68 | 36 | 64366 | 815155 | 17420 | 29 | 896977 | - | - |
+
+## Autorrevision
+
+- 4D — a497096c: helper buscado (`comun::Fixture`, `comun::correr` y `ruta` reutilizados; el montaje del entorno aislado de `cada_orden_de_la_referencia_existe_en_el_binario` pasa a `entorno_aislado` y lo usan los dos tests, sin copia; no hay partidor con comillas en `crates/`, se crea `partir` local al test), usos buscados (`INTRO` solo lo usa `referencia::markdown`; el entorno aislado lo usaban un solo test), criterios citados (tope y enlaces = criterio 1; parser, control de uso, skills y `taskctl` = criterio 2), 7 tests mutados (`--objetivoo`, `taskctl start` en un bloque, `/autom`, brazo `review` quitado, guia por encima de 100 lineas, viñeta del README borrada, `INTRO` sin enlace: los siete en rojo).
+- Riesgo 1 del plan confirmado: `guardar` toma cualquier palabra como ruta, asi que su control con una opcion inexistente no da `uso`; queda en la lista cerrada `SIN_CONTROL` del test con su motivo. Las demas ordenes de las guias si dan `uso` en su control.
+- rust-wasm-reviewer — a497096c
+- code-quality-reviewer — a497096c
+
+## Resultado
+
+- Criterio 3 (ensayo cronometrado): NO ejecutado; derivado a TASK-071 por la decision 4 del plan (si el repo de pruebas no permite cerrar el ciclo, ensayo parcial y criterio a TASK-071, sin prepararlo aqui). Evidencia, 2026-12-08: el repo de pruebas E2E (`charliebk/taskcodetwo-e2e-github`) solo tiene `README.md` en `develop`; sin `.taskcode/` (no hay `tc2 init`), sin rulesets y sin workflow de revision por IA (`gh api repos/.../contents?ref=develop`, `.../contents/.taskcode` -> 404, `.../rulesets` vacio). Ademas la clave de Anthropic del revisor estaba sin saldo (memoria de identidades E2E) y el plugin no se puede instalar (sin `plugin/.claude-plugin/plugin.json`). No existe hoy un «repo ya preparado» del que partir, asi que ni el tramo parcial tiene sentido: todo paso de la guia exige `tc2 init` hecho. No se marca cumplido.
