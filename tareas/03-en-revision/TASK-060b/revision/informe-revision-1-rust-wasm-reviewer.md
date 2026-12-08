@@ -8,9 +8,9 @@
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| IMP-1 | IMPORTANTE | corregido (d3a10e2f) | crates/tc2/src/revision/mod.rs (paso, llamada a operacion::metodo_con_dato) | plan |
-| MEN-1 | MENOR | corregido (d3a10e2f) | crates/tc2/src/revision/operacion.rs (aprobada_desde, `.rev()`) | implementacion |
-| MEN-2 | MENOR | corregido (d3a10e2f, documentado en la adenda) | crates/tc2/src/revision/mod.rs (paso, config ilegible = suelo) | implementacion |
+| IMP-1 | IMPORTANTE | corregido | crates/tc2/src/revision/mod.rs (paso, llamada a operacion::metodo_con_dato) | plan |
+| MEN-1 | MENOR | corregido | crates/tc2/src/revision/operacion.rs (aprobada_desde, `.rev()`) | implementacion |
+| MEN-2 | MENOR | corregido | crates/tc2/src/revision/mod.rs (paso, config ilegible = suelo) | implementacion |
 | MEN-3 | MENOR | aceptado | crates/tc2/src/tarea/cuerpo.rs (linea_con_dato) | implementacion |
 
 Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
