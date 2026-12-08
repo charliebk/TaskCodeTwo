@@ -64,6 +64,7 @@ pub mod plataforma;
 pub mod proceso;
 pub mod progreso;
 pub mod recursos;
+pub mod referencia;
 pub mod regla4d;
 pub mod release;
 pub mod revision;
@@ -233,6 +234,9 @@ where
             s
         }
         identidad::NOMBRE => orden_identidad(&resto).salida_en(json, idioma),
+        // F8-5: `--help` y `-h`, lo primero que teclea una persona nueva, son
+        // `ayuda` con todo lo que lleve detras (`tc2 -h plan`).
+        referencia::NOMBRE | "--help" | "-h" => referencia::orden(&resto, json, idioma),
         otro => uso_de_tc2(
             Mensaje::nuevo(&txt::ORDEN_DESCONOCIDA).con("orden", otro),
             idioma,
@@ -250,16 +254,12 @@ fn uso_de_tc2(m: Mensaje, idioma: Idioma) -> Salida {
     }
 }
 
-/// Uso global de `tc2`: une el uso de cada orden (los `USO_*` del catalogo,
-/// sin su prefijo «uso: »), sin reescribirlo.
+/// Uso global de `tc2`: une el uso de cada orden de la referencia (los
+/// `USO_*` del catalogo, sin su prefijo «uso: »), sin reescribirlo.
 fn uso_global(idioma: Idioma) -> String {
-    let ordenes: Vec<&str> = i18n::catalogo::usos()
-        .map(|t| {
-            let plantilla = t.en_idioma(idioma);
-            plantilla
-                .split_once(": ")
-                .map_or(plantilla, |(_, cuerpo)| cuerpo)
-        })
+    let ordenes: Vec<&str> = referencia::entradas(idioma)
+        .into_iter()
+        .map(|e| e.uso)
         .collect();
     Mensaje::nuevo(&txt::USO)
         .con("ordenes", ordenes.join(" | tc2 "))

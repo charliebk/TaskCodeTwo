@@ -10,8 +10,8 @@ crate::i18n::textos! {
         en: "tc2: could not write the output: {error}",
     }
     USO {
-        es: "Uso: tc2 --version | tc2 {ordenes}",
-        en: "Usage: tc2 --version | tc2 {ordenes}",
+        es: "Uso: tc2 --version | tc2 --help | tc2 {ordenes}",
+        en: "Usage: tc2 --version | tc2 --help | tc2 {ordenes}",
     }
     FALTA_LA_ORDEN {
         es: "tc2: falta la orden. {uso}",
@@ -29,9 +29,17 @@ crate::i18n::textos! {
         es: "uso: guardar \"<mensaje>\" <rutas...> [--json]",
         en: "usage: guardar \"<message>\" <paths...> [--json]",
     }
+    QUE_GUARDAR {
+        es: "Commitea las rutas indicadas con su mensaje.",
+        en: "Commits the given paths with their message.",
+    }
     USO_ACTUALIZAR_RAMA {
         es: "uso: actualizar-rama [--json]",
         en: "usage: actualizar-rama [--json]",
+    }
+    QUE_ACTUALIZAR_RAMA {
+        es: "Trae a la rama de la tarea lo nuevo de su base.",
+        en: "Brings the new changes of its base into the task branch.",
     }
     RAMA_EDITADA {
         es: "la rama {rama} lleva el ID de {id}, pero su tarea.md dice rama: {declarada}: vuelve a {declarada} o corrige la clave rama: de {id}; no se adivina la base",

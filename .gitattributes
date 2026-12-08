@@ -12,6 +12,9 @@ Cargo.lock text eol=lf
 # Esquema publicado de la configuracion (F2-7): se compara byte a byte con
 # el que genera el codigo.
 crates/tc2/esquemas/*.json text eol=lf
+# Referencia de ordenes (F8-5): se compara byte a byte con la que genera
+# `tc2::referencia`.
+docs/referencia*.md text eol=lf
 # Evidencia de mediciones (TASK-113): se compara por sha256 con el original.
 docs/mediciones/** -text
 # Salidas de referencia del ROADMAP (TASK-031): mezclan CRLF (zona manual)

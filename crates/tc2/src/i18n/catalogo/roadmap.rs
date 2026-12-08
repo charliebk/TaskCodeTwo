@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: roadmap [--comparar | --escribir | --grafo] [--json]",
         en: "usage: roadmap [--comparar | --escribir | --grafo] [--json]",
     }
+    QUE_ROADMAP {
+        es: "Muestra el orden de las tareas por dependencias, para todo el equipo.",
+        en: "Shows the order of the tasks by dependencies, for the whole team.",
+    }
     DESFASADO {
         es: "el ROADMAP.md publicado no esta al dia: ejecuta tc2 roadmap --escribir; si otro clon lo acaba de publicar, puede deberse a que vuestro origin/develop es distinto (de su lista de personas sale como se muestran los asignados heredados): trae antes develop con git fetch origin y vuelve a comparar",
         en: "the published ROADMAP.md is out of date: run tc2 roadmap --escribir; if another clone has just published it, it may be because your origin/develop differs (its list of people decides how inherited assignees are shown): first bring in develop with git fetch origin and compare again",

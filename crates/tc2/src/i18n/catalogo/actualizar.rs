@@ -6,6 +6,10 @@ crate::i18n::textos! {
         es: "uso: version [--json]",
         en: "usage: version [--json]",
     }
+    QUE_VERSION {
+        es: "Muestra la version instalada de tc2 y los datos de su ejecutable.",
+        en: "Shows the installed tc2 version and the data of its executable.",
+    }
     NO_SE_LEE_EL_EJECUTABLE {
         es: "no se puede leer el ejecutable de tc2 ({ruta}): {error}",
         en: "cannot read the tc2 executable ({ruta}): {error}",
@@ -17,6 +21,10 @@ crate::i18n::textos! {
     USO_COMPATIBLE {
         es: "uso: compatible [--json] --protocolo <A-B> (A y B enteros, A <= B)",
         en: "usage: compatible [--json] --protocolo <A-B> (A and B integers, A <= B)",
+    }
+    QUE_COMPATIBLE {
+        es: "Dice si este tc2 admite un rango de versiones del protocolo.",
+        en: "Says whether this tc2 supports a range of protocol versions.",
     }
     PROTOCOLO_INCOMPATIBLE {
         es: "este tc2 habla el protocolo {protocolo} y se pide {rango}: motivo=protocolo-incompatible arreglo=\"tc2 actualizar --cli\"",
@@ -33,6 +41,10 @@ crate::i18n::textos! {
     USO_ACTUALIZAR {
         es: "uso: actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json] (actualizar un proyecto, sin --cli, llega con F9-2)",
         en: "usage: actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json] (updating a project, without --cli, comes with F9-2)",
+    }
+    QUE_ACTUALIZAR {
+        es: "Actualiza el propio tc2 a la ultima version o a la indicada.",
+        en: "Updates tc2 itself to the latest or to the given version.",
     }
     GESTIONADO_POR_PLUGIN {
         es: "este tc2 es el del plugin ({ruta}) y lo actualiza el plugin: motivo=gestionado-por-plugin arreglo=\"actualiza el plugin taskcodetwo con /plugin en Claude Code\"",

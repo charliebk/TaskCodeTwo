@@ -5,13 +5,25 @@ crate::i18n::textos! {
         es: "uso: status [--json] | status --seguir",
         en: "usage: status [--json] | status --seguir",
     }
+    QUE_STATUS {
+        es: "Resume el estado del proyecto en pocas lineas.",
+        en: "Summarizes the state of the project in a few lines.",
+    }
     USO_BOARD {
         es: "uso: board [--sin-plataforma] [--json]",
         en: "usage: board [--sin-plataforma] [--json]",
     }
+    QUE_BOARD {
+        es: "Muestra el tablero de tareas por estado.",
+        en: "Shows the task board by state.",
+    }
     USO_ESPEJO {
         es: "uso: espejo [--json]",
         en: "usage: espejo [--json]",
+    }
+    QUE_ESPEJO {
+        es: "Copia el tablero en un issue de la plataforma para quien no usa tc2.",
+        en: "Copies the board into a platform issue for people who do not use tc2.",
     }
     ESPEJO_SIN_PERSONA {
         es: "espejo escribe el issue del tablero con la identidad de una persona: lanzalo desde tu terminal con TC2_TOKEN_PERSONA",

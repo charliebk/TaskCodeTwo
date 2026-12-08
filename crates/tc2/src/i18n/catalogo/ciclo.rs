@@ -7,9 +7,17 @@ crate::i18n::textos! {
         es: "uso: liberar [--json] TASK-NNN",
         en: "usage: liberar [--json] TASK-NNN",
     }
+    QUE_LIBERAR {
+        es: "Suelta una tarea asignada para que otra persona pueda tomarla.",
+        en: "Releases an assigned task so someone else can take it.",
+    }
     USO_REASIGNAR {
         es: "uso: reasignar [--json] TASK-NNN <login>",
         en: "usage: reasignar [--json] TASK-NNN <login>",
+    }
+    QUE_REASIGNAR {
+        es: "Pasa una tarea a otra persona.",
+        en: "Hands a task over to another person.",
     }
     ACTIVA {
         es: "la tarea {id} la lleva {login} y tuvo actividad hace {dias} dias (filas de Transiciones o commits de su rama publicada): solo su dueno puede lanzar tc2 {orden} sobre ella antes de {umbral} dias sin actividad (clave dias_sin_actividad)",
@@ -31,9 +39,17 @@ crate::i18n::textos! {
         es: "uso: descartar [--json] TASK-NNN \"<motivo>\"",
         en: "usage: descartar [--json] TASK-NNN \"<reason>\"",
     }
+    QUE_DESCARTAR {
+        es: "Descarta una tarea con su motivo, sin borrarla.",
+        en: "Discards a task with its reason, without deleting it.",
+    }
     USO_PAUSA {
         es: "uso: pausa [--json] TASK-NNN [--nota \"<texto>\"] [--sesion <id>]",
         en: "usage: pausa [--json] TASK-NNN [--nota \"<text>\"] [--sesion <id>]",
+    }
+    QUE_PAUSA {
+        es: "Pausa una tarea en curso y guarda una nota para retomarla.",
+        en: "Pauses a task in progress and saves a note to resume it.",
     }
     NOTA_INVALIDA {
         es: "la nota de retomada no puede estar vacia ni llevar saltos de linea, caracteres de control o |, y tiene como mucho {max} caracteres",
@@ -58,6 +74,10 @@ crate::i18n::textos! {
     USO_REANUDAR {
         es: "uso: reanudar [--json] TASK-NNN",
         en: "usage: reanudar [--json] TASK-NNN",
+    }
+    QUE_REANUDAR {
+        es: "Retoma una tarea pausada.",
+        en: "Resumes a paused task.",
     }
     MOTIVO_INVALIDO {
         es: "el motivo del descarte no puede estar vacio ni llevar saltos de linea o caracteres de control, y tiene como mucho {max} caracteres",

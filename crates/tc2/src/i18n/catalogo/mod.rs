@@ -47,6 +47,7 @@ modulos!(
     plan,
     plataforma,
     progreso,
+    referencia,
     release,
     revision,
     roadmap,

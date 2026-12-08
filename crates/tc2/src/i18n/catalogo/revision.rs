@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: review [--json] TASK-NNN",
         en: "usage: review [--json] TASK-NNN",
     }
+    QUE_REVIEW {
+        es: "Empuja la rama de la tarea y abre su PR para la revision.",
+        en: "Pushes the task branch and opens its PR for review.",
+    }
     DE_OTRA_PERSONA {
         es: "la tarea {id} la lleva {login}: solo quien la lleva la pasa a revision",
         en: "task {id} is taken by {login}: only whoever has it sends it to review",

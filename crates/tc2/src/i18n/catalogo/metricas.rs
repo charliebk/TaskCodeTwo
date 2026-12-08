@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: metricas [--json] [--por-version | --informe X.Y.Z] [--hasta AAAA-MM-DD] [--repo DIR]...",
         en: "usage: metricas [--json] [--por-version | --informe X.Y.Z] [--hasta YYYY-MM-DD] [--repo DIR]...",
     }
+    QUE_METRICAS {
+        es: "Mide tiempo por fase, rondas, hallazgos y tokens por tarea y por version.",
+        en: "Measures time per phase, rounds, findings and tokens per task and per version.",
+    }
     REPO_INEXISTENTE {
         es: "--repo {repo}: no es una carpeta; pasa la raiz de un repo git (no se ha leido nada)",
         en: "--repo {repo}: not a folder; pass the root of a git repo (nothing was read)",

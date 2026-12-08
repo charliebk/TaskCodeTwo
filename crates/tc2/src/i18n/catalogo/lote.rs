@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutos>] [--informe] (enteros mayores que 0)",
         en: "usage: lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutes>] [--informe] (integers greater than 0)",
     }
+    QUE_LOTE {
+        es: "Encadena varias tareas en modo automatico con un presupuesto de tokens o de tiempo.",
+        en: "Chains several tasks in automatic mode with a token or time budget.",
+    }
     PRESUPUESTO {
         es: "la siguiente tarea (tarea=) pasaria del presupuesto del lote: lo gastado (gastado=) mas una tarea tipica (tipica=) supera el tope (presupuesto=) en excede=; no se reserva ni se aparta nada. Para seguir, amplialo: repite tc2 lote con --reanudar y la cifra nueva",
         en: "the next task (tarea=) would exceed the batch budget: what was spent (gastado=) plus a typical task (tipica=) goes over the limit (presupuesto=) in excede=; nothing is reserved or set aside. To go on, raise it: run tc2 lote again with --reanudar and the new figure",

@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: estimar [--json] [TASK-NNN | --error TASK-NNN]",
         en: "usage: estimar [--json] [TASK-NNN | --error TASK-NNN]",
     }
+    QUE_ESTIMAR {
+        es: "Estima la duracion de una tarea o mide el error de su estimacion.",
+        en: "Estimates the duration of a task or measures the error of its estimate.",
+    }
     SIN_ESTIMACION {
         es: "sin estimacion guardada en {id}: la pone tc2 estimar (o start); sin ella no hay error que medir",
         en: "no saved estimate in {id}: tc2 estimar (or start) sets it; without it there is no error to measure",
