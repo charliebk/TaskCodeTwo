@@ -61,3 +61,5 @@ Objetivo de la tarea entera:
 - Hueco aceptado por escrito (decision 4 del plan): no se comprueba que cada brazo del `match` de `ejecutar_en` tenga su `USO_*`; si el sentido referencia -> binario. Fuera de la referencia queda `estado --stdin` (entrada interna de la status line).
 - Los textos del catalogo siguen la convencion ASCII sin tildes del resto del catalogo, tambien en `docs/referencia*.md`.
 - La referencia no enlaza todavia a la guia: `docs/guia.md` llega en TASK-062b, y un enlace roto lo pararia `comprobar-repo.sh`.
+- rust-wasm-reviewer — 25020ee7
+- code-quality-reviewer — 25020ee7
