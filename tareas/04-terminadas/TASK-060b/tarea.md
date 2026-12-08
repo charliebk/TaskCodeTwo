@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-060-f8-3-ciclo-de-iteracion
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1761821
 tokens_implementacion: 9362620
-tokens_revision: 3802214
+tokens_revision: 7201626
 creado: 2026-12-08
 actualizado: 2026-12-08
 dependencias: [TASK-060a]
@@ -34,9 +34,9 @@ Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de 
 - Exigir la cifra en `approve`: en diseño aún no se saben las rutas; en `review` el diff existe.
 
 ## Criterios de aceptacion
-- [ ] Con `rutas_metodo` declarada y un diff que casa, `tc2 review` sin sección `## Dato que lo motiva` (versión `vX.Y.Z` y una cifra) sale `rechazada motivo=metodo-sin-dato` (test de `metodo_con_dato`)
-- [ ] Con `rutas_metodo` vacía, ruta que no casa o tarea aprobada antes de `METODO_CON_DATO_DESDE`, no se exige nada (test)
-- [ ] `ficheros_de_rama` se calcula una sola vez en `paso` y se usa `confianza::cierre::compilar_glob`, sin un tercer compilador de globs; `cargo test` y `cargo clippy -- -D warnings` en verde
+- [x] Con `rutas_metodo` declarada y un diff que casa, `tc2 review` sin sección `## Dato que lo motiva` (versión `vX.Y.Z` y una cifra) sale `rechazada motivo=metodo-sin-dato` (test de `metodo_con_dato`)
+- [x] Con `rutas_metodo` vacía, ruta que no casa o tarea aprobada antes de `METODO_CON_DATO_DESDE`, no se exige nada (test)
+- [x] `ficheros_de_rama` se calcula una sola vez en `paso` y se usa `confianza::cierre::compilar_glob`, sin un tercer compilador de globs; `cargo test` y `cargo clippy -- -D warnings` en verde
 
 ## Autorrevision
 
@@ -47,6 +47,22 @@ Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de 
 - code-quality-reviewer — d3a10e2f
 - 4D ronda 1 — d3a10e2f: helper buscado (Fixture::cambiar_estado y empezada de tests/revision.rs para el test de integracion, sin fixture nuevo), usos buscados (aprobada_desde en sus dos llamadores; dato_que_lo_motiva sin otros usos), criterios citados (IMP-1 de los dos revisores: C1 por tc2 review; MEN-1 rust: ultima fila approve), 2 tests mutados (quitar la llamada a metodo_con_dato en paso; quitar .rev() en aprobada_desde): los 2 en rojo.
 
+## Resultado
+
+Implementado (F8-3, parte b):
+- Clave `rutas_metodo` (lista de globs, por defecto vacia), validada con `Regla::Glob` como `rutas_carril`. `TOPE_CLAVES` sube a 14, con el esquema regenerado y una adenda en F1-11.
+- `revision::operacion::metodo_con_dato`: si la tarea se aprobo desde `METODO_CON_DATO_DESDE` (2.0.0, el mismo umbral que la 4D) y el diff toca una ruta del metodo, exige `## Dato que lo motiva` con una linea que cite `vX.Y.Z` y otra cifra (`Cuerpo::dato_que_lo_motiva`). Si falta, `rechazada motivo=metodo-sin-dato`; sin diff, `metodo-sin-diff` (falla cerrado). Con la clave vacia no exige nada.
+- La puerta por version de la 4D se generaliza en `aprobada_desde(cuerpo, umbral)`, sin copiarla. Los globs se comparan con `confianza::cierre::compilar_glob`; no hay un tercer compilador.
+- `paso` lee la config de la base y `ficheros_de_rama` una sola vez y se los pasa a `seleccion_de`; `revisor_id` sale de esa misma config.
+- En este repo la regla aun no se activa: `.taskcode/config.yml` sigue en formato 0.16. Las rutas del metodo (`plugin/skills/**`, `plan/plantillas.rs`, `plan/roles.rs`) quedan en la adenda para cuando se migre a `formato: 2`.
+
+Revision:
+- Ronda 1 (cambios-solicitados): IMP-1 de los dos revisores, que es el mismo hallazgo: la llamada en `paso` no tenia test de extremo a extremo. Corregido con `review_de_un_cambio_del_metodo_sin_dato_se_rechaza` en `tests/revision.rs`. Corregidos tambien MEN-1 de rust (la ultima fila `approve` manda, con test), MEN-1 de calidad y MEN-2 de rust (documentado en la adenda: con la config ilegible la regla no se comprueba, igual que `revisor_id`) y MEN-4 de calidad (se quita `skip(1)`).
+- Ronda 2 (aprobada, los dos revisores): nada abierto. Los mutantes de las dos rondas dan rojo.
+
+Decidido no corregir (MENOR aceptados):
+- MEN-2 de calidad y MEN-3 de rust: el dato solo se comprueba por su forma (vale cualquier token con una cifra; un enlace markdown sobre la version no cuenta). El codigo lo documenta; la cifra la comprueba la revision por pares.
+- MEN-3 de calidad: la regla no protege este repo hasta migrar la config a `formato: 2`. Esta declarado en la adenda de F1-11.
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -56,6 +72,7 @@ Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de 
 | 2026-12-08T09:52:21Z | start | automatico | persona | 0.22.0 |
 | 2026-12-08T10:30:17Z | review | automatico | persona | 0.22.0 |
 | 2026-12-08T10:48:17Z | review | automatico | persona | 0.22.0 |
+| 2026-12-08T11:19:03Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -65,3 +82,12 @@ Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de 
 | 2026-12-08T10:30:17Z | implementacion | sesion:f763db95-cdcd-4fb1-bf24-798fd92b9e5b | 110 | 91763 | 9239393 | 31354 | 19 | 9362620 | - | - |
 | 2026-12-08T10:45:07Z | revision | agente:a6b927d9ccd1668db | 44 | 114674 | 2121012 | 14522 | 3 | 2250252 | 1 | rust-wasm-reviewer |
 | 2026-12-08T10:45:07Z | revision | agente:a178c413f1e897246 | 34 | 103191 | 1438978 | 9759 | 2 | 1551962 | 1 | code-quality-reviewer |
+| 2026-12-08T10:56:45Z | revision | agente:a91d77e60d2682702 | 42 | 117459 | 1943266 | 22001 | 9 | 2082768 | 2 | rust-wasm-reviewer |
+| 2026-12-08T10:56:45Z | revision | agente:a758b65537fcd276c | 30 | 99616 | 1204590 | 12408 | 2 | 1316644 | 2 | code-quality-reviewer |
+
+## Duracion
+
+- Estimada: 70 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 87 min
+- Paso de la hora: 87 min reales frente a 70 estimados
+- Cierre (finish): 1306 s, de 2026-12-08T10:57:17Z a 2026-12-08T11:19:03Z

@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-060b (feature) — ningún cambio del método sin dato (parte b de TASK-060) (2026-12-08)
 - TASK-060a (feature) — informe por versión frente a la anterior y auditorías (parte a de TASK-060) (2026-12-08)
 - TASK-058c (feature) — minutos de CI repetidos por la API (parte c de TASK-058) (2026-12-07)
 - TASK-058b (feature) — hallazgos por severidad y «a la primera» (parte b de TASK-058) (2026-12-07)
