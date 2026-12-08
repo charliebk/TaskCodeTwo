@@ -412,15 +412,16 @@ mod tests {
         for k in 0..3 {
             // opus: 300 tokens y un IMPORTANTE (indice 300 / 4 = 75).
             filas.push(tarea(&format!("A{k}"), "opus", 300, Some(1)));
-            // sonnet: 100 tokens y un MENOR (100 / 2 = 50).
-            filas.push(tarea(&format!("B{k}"), "sonnet", 100, Some(2)));
-            // haiku: 400 tokens sin hallazgos (400 / 1 = 400).
-            filas.push(tarea(&format!("C{k}"), "haiku", 400, None));
+            // haiku: 100 tokens y un MENOR (100 / 2 = 50).
+            filas.push(tarea(&format!("B{k}"), "haiku", 100, Some(2)));
+            // sonnet: 400 tokens sin hallazgos (400 / 1 = 400); el peor no
+            // es el primero por orden alfabetico, que es el desempate.
+            filas.push(tarea(&format!("C{k}"), "sonnet", 400, None));
         }
         let c = medir(&filas);
         let m = revision_de_modelos(&c);
-        assert_eq!(m.veredicto, Veredicto::Clara("haiku".to_owned()));
-        assert_eq!(m.culpable().as_deref(), Some("modelo:haiku:revision:M02"));
+        assert_eq!(m.veredicto, Veredicto::Clara("sonnet".to_owned()));
+        assert_eq!(m.culpable().as_deref(), Some("modelo:sonnet:revision:M02"));
         let mut al_reves = filas.clone();
         al_reves.reverse();
         al_reves.swap(0, 4);
