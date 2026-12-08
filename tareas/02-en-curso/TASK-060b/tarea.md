@@ -38,6 +38,10 @@ Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de 
 - [ ] Con `rutas_metodo` vacía, ruta que no casa o tarea aprobada antes de `METODO_CON_DATO_DESDE`, no se exige nada (test)
 - [ ] `ficheros_de_rama` se calcula una sola vez en `paso` y se usa `confianza::cierre::compilar_glob`, sin un tercer compilador de globs; `cargo test` y `cargo clippy -- -D warnings` en verde
 
+## Autorrevision
+
+- 4D — caaeec3c: helper buscado (la puerta por version de la 4D se generaliza en aprobada_desde, sin copiarla; compilar_glob como carril::minimo, sin tercer compilador; distribucion::version_valida; Regla::Glob y glob_malo para validar), usos buscados (seleccion_de y exige_autorrevision_4d solo en revision/mod.rs y operacion.rs; ficheros_de_rama y la config se leen una vez en paso; el literal de Config solo en Config::suelo), criterios citados (C1 metodo-sin-dato, C2 vacia/no casa/antes del umbral, C3 una sola lectura del diff y compilar_glob), 10 tests mutados (siempre Ok, sin puerta por version, globs vacia casa todo, la version cuenta como cifra, sin exigir la v, sin diff pasa, glob malo no casa, puerta compartida invertida, clave sin Regla::Glob, seccion aceptada solo por existir): los 10 en rojo.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
