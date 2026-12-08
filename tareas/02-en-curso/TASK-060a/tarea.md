@@ -54,3 +54,9 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-07T23:52:27Z | diseno | agente:aa6467ce63219fc41 | 50 | 82708 | 1347484 | 19572 | 41 | 1449814 | - | - |
+
+## Autorrevision
+
+- 4D — e7e7c5ce, 42187fd6: helper buscado (por_version, distribucion::comparar, celda/decimal, con_lista, fecha::ms_de_iso; el mayor semver va a distribucion::sube_mayor sobre partes_version, sin segundo parser), usos buscados (constructores de Fila en fila.rs, agregado.rs y lote/informe.rs), criterios citados (cifras y auditorias de P9/RR-05, «—» nunca 0, externa solo si sube el primer numero), 7 tests mutados (anterior i+1, delta con 0, CI sin dedupe por PR, CI parcial, nombre de auditoria cualquiera, segundo componente semver, carril no copiado): los 7 en rojo.
+- Prueba real: `tc2 metricas --informe v0.22.0` en este repo da `anterior=0.20.0 auditoria-interna=pendiente auditoria-externa=no-aplica` y la tabla; `--informe 9.9.9` sale `rechazada motivo=version-sin-tareas` (exit 3).
+- Fuera de alcance, preexistente: en `--por-version` la cabecera tiene 10 columnas y las filas 12 (tokens de 5 fases frente a 3 en la cabecera).
