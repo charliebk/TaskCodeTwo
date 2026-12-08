@@ -101,7 +101,7 @@ pub fn de_orden(nombre: &str, idioma: Idioma) -> Option<String> {
         .map(|x| format!("tc2 {}\n{}\n", x.uso, x.que))
 }
 
-/// `tc2 ayuda [--json] [<orden>]`, y `tc2 --help` / `-h` sin argumentos:
+/// `tc2 ayuda [--json] [<orden>]`, y sus alias `tc2 --help` / `-h`:
 /// linea de contrato y, sin `--json`, el texto detras.
 pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
     let (informe, texto) = match args {

@@ -100,18 +100,17 @@ fn help_h_y_ayuda_dan_la_referencia() {
         assert!(stdout.ends_with(&lista), "{args:?}: {stdout}");
         assert!(o.stderr.is_empty(), "{args:?}");
     }
-    let o = comun::orden_tc2()
-        .args(["ayuda", "start"])
-        .env(tc2::i18n::VARIABLE, "en")
-        .output()
-        .unwrap();
-    assert_eq!(o.status.code(), Some(0));
     let esperado = referencia::de_orden("start", Idioma::En).unwrap();
-    assert!(
-        texto(&o.stdout).ends_with(&esperado),
-        "{}",
-        texto(&o.stdout)
-    );
+    for args in [["ayuda", "start"], ["-h", "start"]] {
+        let o = comun::orden_tc2()
+            .args(args)
+            .env(tc2::i18n::VARIABLE, "en")
+            .output()
+            .unwrap();
+        assert_eq!(o.status.code(), Some(0), "{args:?}");
+        let stdout = texto(&o.stdout);
+        assert!(stdout.ends_with(&esperado), "{args:?}: {stdout}");
+    }
     assert!(
         esperado.starts_with("tc2 start [--json] TASK-NNN\n"),
         "{esperado}"

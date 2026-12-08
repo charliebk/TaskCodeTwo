@@ -138,8 +138,6 @@ where
                 stderr: String::new(),
             };
         }
-        // F8-5: lo primero que teclea una persona nueva.
-        [a] if a == "--help" || a == "-h" => return referencia::orden(&[], false, idioma),
         _ => {}
     }
     let Some((orden, resto)) = args.split_first() else {
@@ -236,7 +234,9 @@ where
             s
         }
         identidad::NOMBRE => orden_identidad(&resto).salida_en(json, idioma),
-        referencia::NOMBRE => referencia::orden(&resto, json, idioma),
+        // F8-5: `--help` y `-h`, lo primero que teclea una persona nueva, son
+        // `ayuda` con todo lo que lleve detras (`tc2 -h plan`).
+        referencia::NOMBRE | "--help" | "-h" => referencia::orden(&resto, json, idioma),
         otro => uso_de_tc2(
             Mensaje::nuevo(&txt::ORDEN_DESCONOCIDA).con("orden", otro),
             idioma,
