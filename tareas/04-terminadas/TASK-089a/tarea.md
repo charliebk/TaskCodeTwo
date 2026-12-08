@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 691919
 tokens_implementacion: 13205238
-tokens_revision: 1985969
+tokens_revision: 2901621
 creado: 2026-11-14
 actualizado: 2026-12-08
 dependencias: [TASK-058a, TASK-085]
@@ -51,6 +51,7 @@ Objetivo de la tarea entera:
 | 2026-12-08T22:07:26Z | start | automatico | persona | 0.22.0 |
 | 2026-12-08T22:53:28Z | review | automatico | persona | 0.22.0 |
 | 2026-12-08T23:01:40Z | review | automatico | persona | 0.22.0 |
+| 2026-12-08T23:21:53Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -59,6 +60,7 @@ Objetivo de la tarea entera:
 | 2026-12-08T22:06:29Z | diseno | agente:ab84223063253fb32 | 18 | 117820 | 553767 | 20314 | 29 | 691919 | - | - |
 | 2026-12-08T22:53:28Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 104 | 65750 | 13108419 | 30965 | 0 | 13205238 | - | - |
 | 2026-12-08T23:01:20Z | revision | agente:aed7bdb5608a06348 | 36 | 126418 | 1845703 | 13812 | 1 | 1985969 | 1 | rust-wasm-reviewer |
+| 2026-12-08T23:04:55Z | revision | agente:a7abcbdade52ad8da | 22 | 92702 | 813934 | 8994 | 2 | 915652 | 2 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -74,4 +76,12 @@ Objetivo de la tarea entera:
 - Criterio 3: escapados de `puerta-seguridad` (IMPORTANTE o CRITICO) sin `brainstorm-riesgos` en el diseno o con el aviso `dominio-sin-revisora:puertas-seguridad`; solo en la 2.0 (`None` en la 0.16, que no anota el diseno). Test `escapados_de_puertas`.
 - Datos reales de este repo: 155 tareas 0.16, todas con `modelo_sugerido: sonnet` y sin columna `Clase`; hay dos revisoras con hallazgos y coste por revisor en las recientes.
 - Revision ronda 1 aprobada: MEN-1 y MEN-2 (huecos de test) corregidos en 9f366e4d; MEN-3 aceptado (filtros defensivos de vacios y dedup del agente singular, sin efecto en los datos reales; los cubrira 089b al usarlos). Los 12 candidatos 4D de `taskctl review` son falsos positivos (homonimos y structs sin relacion).
+- Ronda 2 (acotada): `verificar-menores` toma los tests dentro de `fila.rs` y `hallazgos.rs` por codigo de produccion, asi que se abrio una ronda 2 que verifico MEN-1 y MEN-2 (M1, M2 y M9 en rojo): aprobada.
 - Divergencias con el plan: ninguna.
+
+## Duracion
+
+- Estimada: 70 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 74 min
+- Paso de la hora: 74 min reales frente a 70 estimados
+- Cierre (finish): 1009 s, de 2026-12-08T23:05:04Z a 2026-12-08T23:21:53Z
