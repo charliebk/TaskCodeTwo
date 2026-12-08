@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1561839
 tokens_implementacion: 15195427
-tokens_revision: null
+tokens_revision: 3074644
 creado: 2026-11-14
 actualizado: 2026-12-08
 dependencias: [TASK-032]
@@ -55,8 +55,14 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-08T11:31:01Z | diseno | agente:aa804019a2009a128 | 46 | 103389 | 1438803 | 19601 | 36 | 1561839 | - | - |
 | 2026-12-08T12:27:44Z | implementacion | sesion:f763db95-cdcd-4fb1-bf24-798fd92b9e5b | 132 | 229539 | 14928375 | 37381 | 22 | 15195427 | - | - |
+| 2026-12-08T12:36:40Z | revision | agente:a403bce5e04d4f206 | 28 | 100823 | 1180247 | 7889 | 2 | 1288987 | 1 | rust-wasm-reviewer |
+| 2026-12-08T12:36:40Z | revision | agente:aa31be33b7a59159a | 36 | 110941 | 1666012 | 8668 | 6 | 1785657 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - code-quality-reviewer — aa081af3
 - 4D — aa081af3: helper buscado (abrir_pr/AbrePr como forma, Conexion::leer_paginas/pedir/traducir/exigir_persona, Usuario::es_persona, uso, TITULO_NO_VALIDO), usos buscados (Metodo en http.rs, github.rs y gitlab.rs; Parcial/Doble), criterios citados (F8-4, RR-10, F1-1 alt. C, F1-6 tabla 2, F1-13), 10 tests mutados
+
+## Verificacion ligera
+
+- 2026-12-08T12:39:13Z: ronda 1; commit revisado 755991ab40c6ded3c2980dbe2a289655f08b8d9c; commit verificado 3383a833d47a1df835ddc2da4caf03af8e91811d; ficheros: crates/tc2/src/plataforma/operaciones.rs, crates/tc2/tests/plataforma.rs, docs/adr/F1-13-adaptador-de-plataforma.md; corregidos: MEN-1, MEN-2, MEN-3, MEN-4, MEN-5, MEN-6, MEN-2, MEN-3; pendientes: MEN-1
