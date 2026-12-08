@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
 asignado_a: charlie.bk@gmail.com
@@ -47,6 +47,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-08T17:53:17Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-08T18:11:57Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-08T18:12:06Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
