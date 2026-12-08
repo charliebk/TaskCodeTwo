@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -47,6 +47,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-08T21:58:29Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-08T22:07:25Z | approve | automatico | persona | 0.22.0 |
 
 ## Coste
 
