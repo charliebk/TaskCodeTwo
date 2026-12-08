@@ -12,6 +12,9 @@ como plugin del marketplace de Claude Code.
 
 ## Documentos
 
+- [Guía de una página](docs/guia.md) ([English](docs/guia.en.md)): tu primera
+  tarea con `tc2`; todas las órdenes en la [referencia](docs/referencia.md)
+  ([English](docs/referencia.en.md)).
 - [Plan](docs/plan/PLAN-TASKCODE-2.md): requisitos rectores, principios,
   fases y tareas.
 - [Ampliación del 2026-11-14](docs/plan/AMPLIACION-2026-11-14.md): skills,
