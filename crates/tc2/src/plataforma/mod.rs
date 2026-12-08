@@ -36,6 +36,7 @@ pub use deteccion::{Destino, detectar};
 pub use entorno_git::{AutorGit, entorno_git};
 pub use github::GitHub;
 pub use gitlab::GitLab;
+pub use operaciones::{ESPEJO_TABLERO, MARCA_ESPEJO};
 pub use personas::{Clave, Persona, Personas};
 pub use puertas::{EstadoCheck, Lecturas, evaluar};
 
@@ -472,6 +473,22 @@ pub trait Plataforma {
                 .con("motivo", "no-soportada")
                 .diagnostico(&crate::i18n::catalogo::plataforma::VERIFICACION_DE_RAMA_NO_SOPORTADA),
         )
+    }
+
+    /// `espejo-tablero` (persona; F8-4, adenda de TASK-061 a F1-13): un
+    /// unico issue con `titulo` y `cuerpo` (que lleva
+    /// [`operaciones::MARCA_ESPEJO`]), creado o reescrito con el token de la
+    /// persona de la lista. Nada de lo leido del issue vuelve al estado
+    /// (RR-10, F1-1 alternativa C). Por defecto, `rechazada
+    /// motivo=no-soportada`.
+    fn espejo_tablero(&self, titulo: &str, cuerpo: &str) -> Informe {
+        let _ = (titulo, cuerpo);
+        Informe::nuevo(
+            operaciones::ESPEJO_TABLERO,
+            crate::contrato::Resultado::Rechazada,
+        )
+        .con("motivo", "no-soportada")
+        .diagnostico(&crate::i18n::catalogo::plataforma::ESPEJO_NO_SOPORTADO)
     }
 
     /// `estado-puertas` (agente o persona): checks con su origen,

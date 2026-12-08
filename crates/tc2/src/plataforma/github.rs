@@ -16,10 +16,10 @@ use super::credenciales::{Credenciales, Rol};
 use super::errores::{self, es_aviso_de_plan};
 use super::http::{Base, Metodo, codificar};
 use super::operaciones::{
-    self, ABRIR_PR, AbrePr, Creado, EnLote, FIRMA_COMMIT, IDENTIDAD, INTEGRAR_EN_LOTE,
-    LEER_PERMISOS_CI, LEER_PLAN, LEER_PUERTAS, MERGE_PR, PRS_ABIERTOS, PrLeido, base_de_lote,
-    entrada_estado, entrada_integrar, entrada_merge, mensaje_integracion, merge_fallido,
-    mismo_head, segun_estado, sin_revisor,
+    self, ABRIR_PR, AbrePr, Creado, ESPEJO_TABLERO, EnLote, EscribeEspejo, FIRMA_COMMIT, IDENTIDAD,
+    INTEGRAR_EN_LOTE, IssueLeido, LEER_PERMISOS_CI, LEER_PLAN, LEER_PUERTAS, MERGE_PR,
+    PRS_ABIERTOS, PrLeido, base_de_lote, entrada_estado, entrada_integrar, entrada_merge,
+    mensaje_integracion, merge_fallido, mismo_head, segun_estado, sin_revisor,
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Origenes, Puerta};
 use super::{
@@ -81,6 +81,10 @@ enum Endpoint<'a> {
     CommitsDelPr(u64),
     PermisosWorkflow,
     Commit(&'a str),
+    /// Issues abiertos del repo (la API mezcla los PR: se quitan al leer).
+    IssuesAbiertos,
+    CrearIssue,
+    EditarIssue(u64),
 }
 
 impl Endpoint<'_> {
@@ -129,8 +133,32 @@ impl Endpoint<'_> {
             Self::CommitsDelPr(n) => (Metodo::Get, format!("{r}/pulls/{n}/commits?per_page=100")),
             Self::PermisosWorkflow => (Metodo::Get, format!("{r}/actions/permissions/workflow")),
             Self::Commit(sha) => (Metodo::Get, format!("{r}/commits/{sha}")),
+            Self::IssuesAbiertos => (Metodo::Get, format!("{r}/issues?state=open&per_page=100")),
+            Self::CrearIssue => (Metodo::Post, format!("{r}/issues")),
+            Self::EditarIssue(n) => (Metodo::Patch, format!("{r}/issues/{n}")),
         }
     }
+}
+
+/// Un issue de la lista (`GET /repos/{o}/{r}/issues`,
+/// <https://docs.github.com/en/rest/issues/issues>, 2026-12-08): la lista
+/// trae tambien los PR, con la clave `pull_request`.
+#[derive(Deserialize)]
+struct IssueApi {
+    number: u64,
+    #[serde(default)]
+    body: Option<String>,
+    /// `null` si la cuenta se borro.
+    #[serde(default)]
+    user: Option<UsuarioApi>,
+    #[serde(default)]
+    pull_request: Option<serde::de::IgnoredAny>,
+}
+
+/// La respuesta de crear un issue: solo el numero.
+#[derive(Deserialize)]
+struct IssueCreadoApi {
+    number: u64,
 }
 
 #[derive(Deserialize)]
@@ -449,6 +477,75 @@ impl AbrePr for GitHub {
         match self.con.parsear::<PrApi>(ABRIR_PR, &r.cuerpo) {
             Ok(p) => Creado::Pr(p.number),
             Err(i) => Creado::Fallo(i),
+        }
+    }
+}
+
+/// Permisos de `espejo-tablero` (token de persona de grano fino:
+/// «Issues» read y write).
+const PERMISO_LEER_ISSUES: &str = "issues:read";
+const PERMISO_ESCRIBIR_ISSUES: &str = "issues:write";
+
+impl EscribeEspejo for GitHub {
+    fn persona(&self) -> Paso<()> {
+        self.exigir_persona(ESPEJO_TABLERO)
+    }
+
+    fn abiertos(&self) -> Paso<Vec<IssueLeido>> {
+        let (_, ruta) = self.ep(&Endpoint::IssuesAbiertos);
+        let v: Vec<IssueApi> = self.con.leer_paginas(
+            ESPEJO_TABLERO,
+            Rol::Persona,
+            PERMISO_LEER_ISSUES,
+            ruta,
+            |c| self.con.parsear(ESPEJO_TABLERO, c),
+        )?;
+        Ok(v.into_iter()
+            .filter(|i| i.pull_request.is_none())
+            .map(|i| IssueLeido {
+                numero: i.number,
+                autor: i.user.map(Usuario::from),
+                cuerpo: i.body.unwrap_or_default(),
+            })
+            .collect())
+    }
+
+    fn crear(&self, titulo: &str, cuerpo: &str) -> Paso<u64> {
+        let datos = serde_json::json!({ "title": titulo, "body": cuerpo }).to_string();
+        let r = self.con.pedir(
+            ESPEJO_TABLERO,
+            Rol::Persona,
+            self.ep(&Endpoint::CrearIssue),
+            Some(&datos),
+        )?;
+        if !r.exito() {
+            return Err(self.con.traducir(
+                ESPEJO_TABLERO,
+                Rol::Persona,
+                PERMISO_ESCRIBIR_ISSUES,
+                &r,
+            ));
+        }
+        Ok(self
+            .con
+            .parsear::<IssueCreadoApi>(ESPEJO_TABLERO, &r.cuerpo)?
+            .number)
+    }
+
+    fn actualizar(&self, n: u64, cuerpo: &str) -> Paso<()> {
+        let datos = serde_json::json!({ "body": cuerpo }).to_string();
+        let r = self.con.pedir(
+            ESPEJO_TABLERO,
+            Rol::Persona,
+            self.ep(&Endpoint::EditarIssue(n)),
+            Some(&datos),
+        )?;
+        if r.exito() {
+            Ok(())
+        } else {
+            Err(self
+                .con
+                .traducir(ESPEJO_TABLERO, Rol::Persona, PERMISO_ESCRIBIR_ISSUES, &r))
         }
     }
 }
@@ -774,6 +871,10 @@ impl Plataforma for GitHub {
             }
         }
         Ok(Some((pr.number, resumenes)))
+    }
+
+    fn espejo_tablero(&self, titulo: &str, cuerpo: &str) -> Informe {
+        operaciones::espejo(self, self.con.personas(), titulo, cuerpo)
     }
 
     fn merge_pr(&self, pr: u64, sha: &str) -> Informe {

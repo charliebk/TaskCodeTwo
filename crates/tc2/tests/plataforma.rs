@@ -1327,3 +1327,138 @@ fn github_lee_el_resumen_de_verificacion() {
         "verificacion-de-rama rechazada motivo=no-soportada"
     );
 }
+
+/// Un issue de la lista de GitHub: `pr` lo marca como PR (la API los mezcla).
+fn issue(numero: u64, autor: u64, cuerpo: &str, pr: bool) -> serde_json::Value {
+    let mut v = serde_json::json!({
+        "number": numero,
+        "body": cuerpo,
+        "user": {"login": "alguien", "id": autor, "type": "User"},
+    });
+    if pr {
+        v["pull_request"] = serde_json::json!({"url": "x"});
+    }
+    v
+}
+
+fn issues_en(mock: &Mock, lista: &[serde_json::Value]) {
+    mock.responder(
+        "GET",
+        "/repos/o/r/issues",
+        Simulada::json(200, &serde_json::Value::from(lista.to_vec()).to_string()),
+    );
+}
+
+/// F8-4, criterio 2 de TASK-061a: el adaptador GitHub crea el espejo con el
+/// token de la persona (ni un PR ni un issue de alguien de fuera de la lista
+/// cuentan, aunque lleven la marca), no escribe si el cuerpo es el mismo y
+/// reescribe el mismo issue con `PATCH` si cambia. El token no sale nunca.
+#[test]
+fn espejo_tablero_github_contra_mock() {
+    let _serie = serie();
+    let marca = tc2::plataforma::MARCA_ESPEJO;
+    let v1 = format!("{marca}\nTASK-001 en-curso");
+    let v2 = format!("{marca}\nTASK-001 en-revision");
+    let falsos = [issue(3, PERSONA, &v1, true), issue(7, 4242, &v1, false)];
+
+    // Sin espejo propio: lo crea.
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    issues_en(&mock, &falsos);
+    mock.responder(
+        "POST",
+        "/repos/o/r/issues",
+        Simulada::json(201, "{\"number\":41}"),
+    );
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    let i = gh.espejo_tablero("Tablero de TaskCode", &v1);
+    assert_eq!(i.linea(), "espejo-tablero ok issue=41");
+    let rec = mock.recibidas();
+    let lineas: Vec<&str> = rec.iter().map(|r| r.linea.as_str()).collect();
+    assert_eq!(
+        lineas,
+        [
+            "GET /user",
+            "GET /repos/o/r/issues?state=open&per_page=100",
+            "POST /repos/o/r/issues"
+        ]
+    );
+    let post: serde_json::Value = serde_json::from_str(&rec[2].cuerpo).unwrap();
+    assert_eq!(post["title"], "Tablero de TaskCode");
+    assert_eq!(post["body"], v1.as_str());
+    assert!(
+        rec.iter()
+            .all(|r| r.autorizacion.as_deref() == Some(&*format!("Bearer {TOKEN}")))
+    );
+
+    // El mismo cuerpo: sin escribir.
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    issues_en(&mock, &[falsos[0].clone(), issue(41, PERSONA, &v1, false)]);
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    assert_eq!(
+        gh.espejo_tablero("Tablero de TaskCode", &v1).linea(),
+        "espejo-tablero sin-cambios issue=41"
+    );
+    assert_eq!(mock.recibidas().len(), 2, "solo /user y la lista");
+
+    // Cuerpo distinto: PATCH del mismo; si la plataforma lo niega, el error
+    // traducido, sin el token.
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    issues_en(&mock, &[issue(41, PERSONA, &v1, false)]);
+    mock.responder("PATCH", "/repos/o/r/issues/41", Simulada::json(200, "{}"));
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    assert_eq!(
+        gh.espejo_tablero("Tablero de TaskCode", &v2).linea(),
+        "espejo-tablero ok issue=41 actualizado=si"
+    );
+    let rec = mock.recibidas();
+    assert_eq!(rec[2].linea, "PATCH /repos/o/r/issues/41");
+    let patch: serde_json::Value = serde_json::from_str(&rec[2].cuerpo).unwrap();
+    assert_eq!(patch, serde_json::json!({"body": v2}));
+
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    issues_en(&mock, &[issue(41, PERSONA, &v1, false)]);
+    mock.responder(
+        "PATCH",
+        "/repos/o/r/issues/41",
+        Simulada::json(
+            403,
+            "{\"message\":\"Resource not accessible by personal access token\"}",
+        ),
+    );
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    let i = gh.espejo_tablero("Tablero de TaskCode", &v2);
+    assert!(
+        i.linea().starts_with("espejo-tablero denegada"),
+        "{}",
+        i.linea()
+    );
+    for json in [false, true] {
+        let s = i.salida(json);
+        assert!(!s.stdout.contains(TOKEN) && !s.stderr.contains(TOKEN));
+    }
+}
+
+/// F8-4, criterio 2 de TASK-061a: sin token de persona (solo el del
+/// agente) no hay ninguna peticion, y una entrada mala tampoco llama.
+#[test]
+fn espejo_tablero_sin_persona_no_llama() {
+    let _serie = serie();
+    let mock = Mock::nuevo();
+    let gh = adaptador(&mock, &[Rol::Agente]);
+    let cuerpo = format!("{}\nx", tc2::plataforma::MARCA_ESPEJO);
+    assert_eq!(
+        gh.espejo_tablero("Tablero de TaskCode", &cuerpo).linea(),
+        "espejo-tablero rechazada motivo=identidad falta=persona"
+    );
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    assert_eq!(
+        gh.espejo_tablero("Tablero de TaskCode", "sin marca")
+            .linea(),
+        "espejo-tablero uso motivo=cuerpo-sin-marca"
+    );
+    assert!(mock.recibidas().is_empty(), "sin persona no hay peticion");
+}
