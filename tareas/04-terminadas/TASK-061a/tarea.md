@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
 asignado_a: charlie.bk@gmail.com
@@ -48,6 +48,7 @@ Objetivo de la tarea entera:
 | 2026-12-08T11:51:00Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-08T11:51:01Z | start | automatico | persona | 0.22.0 |
 | 2026-12-08T12:27:44Z | review | automatico | persona | 0.22.0 |
+| 2026-12-08T12:57:46Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -62,7 +63,30 @@ Objetivo de la tarea entera:
 
 - code-quality-reviewer — aa081af3
 - 4D — aa081af3: helper buscado (abrir_pr/AbrePr como forma, Conexion::leer_paginas/pedir/traducir/exigir_persona, Usuario::es_persona, uso, TITULO_NO_VALIDO), usos buscados (Metodo en http.rs, github.rs y gitlab.rs; Parcial/Doble), criterios citados (F8-4, RR-10, F1-1 alt. C, F1-6 tabla 2, F1-13), 10 tests mutados
+- 4D menores — 3383a833: usos buscados (PERMISO_LEER_ISSUES y PERMISO_ESCRIBIR_ISSUES en github.rs; leer_paginas en el espejo), 1 test mutado (permiso de lectura cambiado: rojo)
 
 ## Verificacion ligera
 
 - 2026-12-08T12:39:13Z: ronda 1; commit revisado 755991ab40c6ded3c2980dbe2a289655f08b8d9c; commit verificado 3383a833d47a1df835ddc2da4caf03af8e91811d; ficheros: crates/tc2/src/plataforma/operaciones.rs, crates/tc2/tests/plataforma.rs, docs/adr/F1-13-adaptador-de-plataforma.md; corregidos: MEN-1, MEN-2, MEN-3, MEN-4, MEN-5, MEN-6, MEN-2, MEN-3; pendientes: MEN-1
+
+## Resultado
+
+Implementado (48cff130, aa081af3, 3383a833):
+- `Plataforma::espejo_tablero` con defecto `rechazada motivo=no-soportada` y texto es/en.
+- `operaciones::espejo` y `EscribeEspejo`: valida sin llamar (titulo, marca `<!-- tc2:espejo-tablero -->`), exige la persona, solo cuentan issues con la marca y autor de `personas.yml`; crea (`ok issue=N`), `sin-cambios` (cuerpo igual salvo CRLF y blancos finales) o reescribe el de numero menor (`ok issue=N actualizado=si`), con `duplicados=M`.
+- Adaptador GitHub: `GET /issues` paginado sin los PR, `POST /issues`, `PATCH /issues/{n}`, todo con el token de la persona (`issues:read`/`issues:write`); `Metodo::Patch` en el transporte.
+- Dobles `Parcial`/`Doble` con `espejo_tablero` inesperada; adenda F8-4 en F1-13.
+- Tests: 3 unitarios en `operaciones.rs` y 3 de integracion en `tests/plataforma.rs`; 11 mutantes propios en rojo; verificacion completa en verde (aa081af3).
+
+Revision ronda 1 (rust-wasm-reviewer y code-quality-reviewer): aprobada con correcciones, 9 MENORES y ningun CRITICO ni IMPORTANTE.
+- Corregidos: test de paginacion, `user: null` y 403 al leer y crear con su permiso; comentario de `abiertos`; adenda con la normalizacion CRLF.
+- Aceptados y documentados en la adenda: la marca se busca como subcadena (un issue de una persona de la lista que la cite podria tomarse por el espejo) y un espejo cerrado a mano no se reabre, se crea otro.
+- No corregido (backlog `revision/menores-pendientes.md`): MEN-1 de rust-wasm, ningun test fija la etiqueta `PATCH` de `Metodo::nombre` (solo etiqueta el registro; el transporte real si esta cubierto).
+- La autorrevision de la ronda 1 no incluyo la linea de rust-wasm-reviewer (el clasificador lo anadio al pedir la revision).
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 67 min
+- Paso de la hora: 67 min reales frente a 55 estimados
+- Cierre (finish): 1083 s, de 2026-12-08T12:39:43Z a 2026-12-08T12:57:46Z

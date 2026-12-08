@@ -2,50 +2,51 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-08. No editar a mano.
 
-## Planificadas (00-planificadas) — 36
+## Planificadas (00-planificadas) — 37
 
 ```text
-ID        Titulo                                                                                           Asignado
---------  -----------------------------------------------------------------------------------------------  -------------
-TASK-040  F4-5 Punto de relevo                                                                             (sin asignar)
-TASK-061  F8-4 Espejo opcional en issues de GitHub o GitLab                                                (sin asignar)
-TASK-062  F8-5 Guia de una pagina y referencia generada desde el codigo                                    (sin asignar)
-TASK-063  F9-1 taskctl actualizar --simular                                                                (sin asignar)
-TASK-064  F9-2 taskctl actualizar                                                                          (sin asignar)
-TASK-065  F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
-TASK-066  F9-4 Suite E2E del flujo con dos personas a la vez                                               (sin asignar)
-TASK-067  F9-5 Prueba de seguridad                                                                         (sin asignar)
-TASK-068  F9-6 Auditoria externa repetida con el mismo encargo                                             (sin asignar)
-TASK-069  F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
-TASK-071  F9-9a Prueba de instalacion en maquinas limpias                                                  (sin asignar)
-TASK-072  F9-9 Publicar 2.0.0                                                                              (sin asignar)
-TASK-089  F8-6 Medicion del acierto de skills, agentes y modelo                                            (sin asignar)
-TASK-090  F8-7 Metricas finales de cada tarea y de cada lote                                               (sin asignar)
-TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas                                                    (sin asignar)
-TASK-092  F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
-TASK-093  F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
-TASK-129  F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos            (sin asignar)
-TASK-130  F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas  (sin asignar)
-TASK-131  F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache    (sin asignar)
-TASK-132  F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido                   (sin asignar)
-TASK-133  F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea              (sin asignar)
-TASK-134  F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
-TASK-135  F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
-TASK-136  F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
-TASK-173  tc2 finish encola en la merge queue                                                              (sin asignar)
-TASK-174  tc2 finish comprueba la base del PR                                                              (sin asignar)
-TASK-175  orden que escriba la Autorrevision en la rama de estado                                          (sin asignar)
-TASK-176  avisos de desviacion y diluvio de la Regla 4D                                                    (sin asignar)
-TASK-177  medicion de la Regla 4D entre auditorias                                                         (sin asignar)
-TASK-178  candidatos 4D en el prompt del revisor IA de CI                                                  (sin asignar)
-TASK-179  descartar el codigo movido en los candidatos 4D                                                  (sin asignar)
-TASK-180  publicar el check carril en CI                                                                   (sin asignar)
-TASK-181  helper comun del parseo del id de tarea en las ordenes                                           (sin asignar)
-TASK-182  helper de test para convertir listas de str en Vec de String                                     (sin asignar)
-TASK-183  unificar los comparadores de globs                                                               (sin asignar)
+ID         Titulo                                                                                           Asignado
+---------  -----------------------------------------------------------------------------------------------  -------------
+TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
+TASK-061b  adaptador GitLab (parte b de TASK-061)                                                           (sin asignar)
+TASK-061c  orden tc2 espejo (parte c de TASK-061)                                                           (sin asignar)
+TASK-062   F8-5 Guia de una pagina y referencia generada desde el codigo                                    (sin asignar)
+TASK-063   F9-1 taskctl actualizar --simular                                                                (sin asignar)
+TASK-064   F9-2 taskctl actualizar                                                                          (sin asignar)
+TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
+TASK-066   F9-4 Suite E2E del flujo con dos personas a la vez                                               (sin asignar)
+TASK-067   F9-5 Prueba de seguridad                                                                         (sin asignar)
+TASK-068   F9-6 Auditoria externa repetida con el mismo encargo                                             (sin asignar)
+TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
+TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                  (sin asignar)
+TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
+TASK-089   F8-6 Medicion del acierto de skills, agentes y modelo                                            (sin asignar)
+TASK-090   F8-7 Metricas finales de cada tarea y de cada lote                                               (sin asignar)
+TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                                    (sin asignar)
+TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
+TASK-093   F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
+TASK-129   F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos            (sin asignar)
+TASK-130   F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas  (sin asignar)
+TASK-131   F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache    (sin asignar)
+TASK-132   F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido                   (sin asignar)
+TASK-133   F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea              (sin asignar)
+TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
+TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
+TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
+TASK-173   tc2 finish encola en la merge queue                                                              (sin asignar)
+TASK-174   tc2 finish comprueba la base del PR                                                              (sin asignar)
+TASK-175   orden que escriba la Autorrevision en la rama de estado                                          (sin asignar)
+TASK-176   avisos de desviacion y diluvio de la Regla 4D                                                    (sin asignar)
+TASK-177   medicion de la Regla 4D entre auditorias                                                         (sin asignar)
+TASK-178   candidatos 4D en el prompt del revisor IA de CI                                                  (sin asignar)
+TASK-179   descartar el codigo movido en los candidatos 4D                                                  (sin asignar)
+TASK-180   publicar el check carril en CI                                                                   (sin asignar)
+TASK-181   helper comun del parseo del id de tarea en las ordenes                                           (sin asignar)
+TASK-182   helper de test para convertir listas de str en Vec de String                                     (sin asignar)
+TASK-183   unificar los comparadores de globs                                                               (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 150
+## Terminadas (04-terminadas) — 151
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -118,6 +119,7 @@ TASK-058c  minutos de CI repetidos por la API (parte c de TASK-058)             
 TASK-059   F8-2 Presupuesto de tokens por carril con desglose                                                                         charlie.bk@gmail.com
 TASK-060a  informe por versión frente a la anterior y auditorías (parte a de TASK-060)                                                charlie.bk@gmail.com
 TASK-060b  ningún cambio del método sin dato (parte b de TASK-060)                                                                    charlie.bk@gmail.com
+TASK-061a  operación espejo-tablero en el puerto y adaptador GitHub (parte a de TASK-061)                                             charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                            charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                  charlie.bk@gmail.com
 TASK-075   F1-17 ADR progreso en vivo y estimacion de tiempo                                                                          charlie.bk@gmail.com
