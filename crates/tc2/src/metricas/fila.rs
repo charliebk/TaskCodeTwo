@@ -382,7 +382,12 @@ pub(crate) mod tests {
         assert_eq!(f.tokens_total(), Some(150));
         // Mutacion: seguir en 3 fases dejaria total 60.
         assert_ne!(f.tokens_total(), Some(60));
-        let _ = &mut t;
+        assert_eq!(f.carril, None);
+        // TASK-060a: el carril del frontmatter llega a la fila (el informe
+        // da el tiempo por carril). Mutacion: no copiarlo deja `None`.
+        t = t.replace("carril: null", "carril: completo");
+        let f = fila("p", &crate::tarea::leer(&t)?, &[]);
+        assert_eq!(f.carril.as_deref(), Some("completo"));
         Ok(())
     }
 
