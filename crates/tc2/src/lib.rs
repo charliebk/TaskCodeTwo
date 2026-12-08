@@ -25,7 +25,7 @@
 //! (`hallazgos`, hallazgos con evidencia, F6-4) y [`auto`] (el orquestador
 //! del modo automatico, F4-4) y [`lote`] (`lote`, F4-7) y [`metricas`]
 //! (`metricas`, F8-1) y [`regla4d`] (pistas deterministas de la Regla 4D,
-//! F7-5). Las capas
+//! F7-5) y [`espejo`] (`espejo`, el tablero en un issue, F8-4). Las capas
 //! que vienen entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
@@ -41,6 +41,7 @@ pub mod descarga;
 pub mod desinstalar;
 pub mod doctor;
 mod escritura;
+pub mod espejo;
 pub mod estado;
 pub mod estimacion;
 pub mod fecha;
@@ -158,7 +159,9 @@ where
         }
         siguiente::NOMBRE => siguiente::orden(&resto, json, idioma),
         roadmap::NOMBRE => roadmap::orden(&resto, json, idioma, &catalogo),
-        tablero::STATUS | tablero::BOARD => orden_tablero(orden, &resto, json, idioma),
+        tablero::STATUS | tablero::BOARD | espejo::NOMBRE => {
+            orden_tablero(orden, &resto, json, idioma)
+        }
         version::VERSION => orden_version(json, &resto, idioma),
         version::COMPATIBLE => {
             // Sin `current_exe` (no deberia pasar) se toma el del
@@ -780,7 +783,7 @@ fn orden_metricas(args: &[String], json: bool, idioma: Idioma) -> Salida {
     metricas::orden(args, json, idioma, &dir, &git::Git::nuevo())
 }
 
-/// `status` o `board` (F3-5) en la carpeta actual.
+/// `status` o `board` (F3-5), o `espejo` (F8-4), en la carpeta actual.
 fn orden_tablero(orden: &str, args: &[String], json: bool, idioma: Idioma) -> Salida {
     let dir = match tablero::carpeta_actual(orden) {
         Ok(d) => d,
@@ -793,10 +796,10 @@ fn orden_tablero(orden: &str, args: &[String], json: bool, idioma: Idioma) -> Sa
         git: &g,
         conectar: &conectar,
     };
-    if orden == tablero::STATUS {
-        tablero::orden_status(args, json, idioma, &e)
-    } else {
-        tablero::orden_board(args, json, idioma, &e)
+    match orden {
+        tablero::STATUS => tablero::orden_status(args, json, idioma, &e),
+        espejo::NOMBRE => espejo::orden(args, json, idioma, &e),
+        _ => tablero::orden_board(args, json, idioma, &e),
     }
 }
 

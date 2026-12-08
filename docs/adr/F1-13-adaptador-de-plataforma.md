@@ -637,5 +637,20 @@ del 2026-12-08 en el plan de TASK-061.
   defecto `rechazada motivo=no-soportada` del trait
   se conserva para un tercer proveedor (decisión de la persona en el plan
   de TASK-061b).
-- **La orden** `tc2 espejo` y el cuerpo (texto de `board` sin hora ni marcas
-  de inactividad) son de TASK-061c.
+- **La orden** `tc2 espejo [--json]` (TASK-061c, módulo `espejo.rs`): lee el
+  estado como `board` (trae antes la rama de estado), exige el token de la
+  persona (con el de agente, `espejo rechazada motivo=identidad` sin llamar a
+  la plataforma), lee los PR abiertos y, si no puede, falla sin escribir (el
+  cuerpo no alterna con y sin columna de PR). El cuerpo, `cuerpo_espejo` en
+  `tablero.rs`: la marca, una línea que dice de dónde sale y el texto de
+  `board` en un bloque, sin hora de sincronización ni marcas de inactividad.
+  Va en el idioma de quien la lanza, como el título (decisión de la persona
+  en el plan): con dos idiomas el issue se reescribe sin cambio de estado,
+  sin duplicarse (se busca por la marca). La línea:
+  `espejo <resultado> issue=N [actualizado=si] [duplicados=M] commit=<12>`.
+  Si no pudo traer la rama de estado (sin red, `origin` que no responde o
+  que ya no la tiene),
+  `espejo rechazada motivo=sin-frescura remoto=... sincronizado=...` con el
+  aviso de frescura en stderr, sin hablar con la plataforma: no pisa con un
+  tablero viejo el que otra persona ya publicó (ronda 1 de la revisión,
+  decisión de la persona). No escribe en la rama de estado ni en `tareas/`.

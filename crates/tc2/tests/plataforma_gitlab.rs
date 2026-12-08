@@ -1272,14 +1272,7 @@ fn issues_gl(mock: &Mock, lista: &[serde_json::Value]) {
 
 /// GitHub con el token de la persona y su `/user` de la lista.
 fn github_persona(mock: &Mock) -> GitHub {
-    mock.responder(
-        "GET",
-        "/user",
-        Simulada::json(
-            200,
-            &format!("{{\"login\":\"carlos\",\"id\":{PERSONA},\"type\":\"User\"}}"),
-        ),
-    );
+    adaptadores::persona_en(mock, PERSONA);
     adaptadores::github(
         &mock.base(),
         TOKEN,

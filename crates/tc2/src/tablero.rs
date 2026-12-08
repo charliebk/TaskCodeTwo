@@ -422,20 +422,20 @@ fn rellenar(t: &str, ancho: usize) -> String {
 /// Aviso: la lista de personas existe y no se pudo leer.
 const PERSONAS_ILEGIBLES: &str = "personas-ilegibles";
 
-/// Lo leido para `status` y `board`.
-struct Leido {
+/// Lo leido para `status`, `board` y `espejo`.
+pub(crate) struct Leido {
     /// El tablero, con la hora para el texto.
-    tablero: Tablero,
+    pub(crate) tablero: Tablero,
     /// Avisos de personas.
     avisos: Vec<&'static str>,
     /// La lista de personas de la base.
-    personas: Personas,
+    pub(crate) personas: Personas,
     /// La frescura de la lectura.
-    frescura: Frescura,
+    pub(crate) frescura: Frescura,
     /// Lo del propio clon, si se pidio (solo `status`).
     local: Option<Local>,
     /// Cuando se leyo, para el «hace N».
-    ahora: u64,
+    pub(crate) ahora: u64,
     /// Las tareas con worktree en este clon que ya no son de quien lo usa.
     ya_no_tuyas: Vec<(String, Quien)>,
 }
@@ -443,7 +443,7 @@ struct Leido {
 /// El tablero del estado que conoce el clon de `dir` tras traer la rama de
 /// estado (F3-5b), con los avisos de personas. Sin rama de estado,
 /// `rechazada motivo=sin-rama-de-estado`.
-fn tablero_en(g: &Git, dir: &Path, op: &str, con_local: bool) -> Result<Leido, Informe> {
+pub(crate) fn tablero_en(g: &Git, dir: &Path, op: &str, con_local: bool) -> Result<Leido, Informe> {
     let ahora = crate::fecha::ahora();
     let (vista, frescura) =
         estado::leer_fresco(g, dir, ahora).map_err(|i: Informe| i.renombrado(op))?;
@@ -748,6 +748,33 @@ pub fn board_de(
     (
         texto,
         informe_board(t, consulta.nombre(), cruce.as_ref(), avisos),
+    )
+}
+
+/// El cuerpo del issue de `tc2 espejo` (F8-4, funcion pura): la marca, una
+/// linea que dice de donde sale y el texto de `board` en `idioma`, sin la
+/// hora de sincronizacion ni las marcas de inactividad (cambian sin que
+/// cambie el estado y reescribirian el issue en cada ejecucion).
+pub fn cuerpo_espejo(t: &Tablero, consulta: &Consulta, idioma: Idioma) -> String {
+    let limpio = Tablero {
+        sincronizado: None,
+        inactivas: BTreeMap::new(),
+        ..t.clone()
+    };
+    let (texto, _) = board_de(&limpio, consulta, &[], idioma);
+    // La valla, mas larga que cualquier racha de comillas de un titulo: un
+    // titulo con tres no cierra el bloque.
+    let racha = texto.split(|c| c != '`').map(str::len).max().unwrap_or(0);
+    let valla = "`".repeat(racha.max(2) + 1);
+    format!(
+        "{}
+{}
+
+{valla}text
+{texto}{valla}
+",
+        crate::plataforma::MARCA_ESPEJO,
+        Mensaje::nuevo(&txt::FUENTE_ESPEJO).texto(idioma),
     )
 }
 
@@ -1361,6 +1388,63 @@ mod tests {
                 Idioma::En
             ),
             format!("nothing in progress or ready to start · commit {COMMIT}")
+        );
+    }
+
+    /// F8-4, C3 de TASK-061c: el cuerpo del espejo es el mismo con y sin
+    /// hora de sincronizacion y marcas de inactividad, lleva la marca y el
+    /// texto de `board` en un bloque, va en el idioma pedido y un titulo con
+    /// tres comillas no cierra el bloque.
+    #[test]
+    fn cuerpo_espejo_no_depende_de_la_hora() {
+        let limpio = de_prueba();
+        let mut sucio = de_prueba();
+        sucio.sincronizado = Some("2026-12-08T10:00:00Z".to_owned());
+        sucio.inactivas.insert("TASK-002".to_owned(), 9);
+        let hecha = Consulta::Hecha(Vec::new());
+        let es = cuerpo_espejo(&limpio, &hecha, Idioma::Es);
+        assert_eq!(cuerpo_espejo(&sucio, &hecha, Idioma::Es), es);
+        let marca = crate::plataforma::MARCA_ESPEJO;
+        assert!(
+            es.starts_with(&format!(
+                "{marca}
+"
+            )),
+            "{es}"
+        );
+        let texto = board_de(&limpio, &hecha, &[], Idioma::Es).0;
+        assert!(
+            es.ends_with(&format!(
+                "
+```text
+{texto}```
+"
+            )),
+            "{es}"
+        );
+        let en = cuerpo_espejo(&limpio, &hecha, Idioma::En);
+        assert!(
+            en.contains(
+                "
+```text
+Board · commit "
+            ),
+            "{en}"
+        );
+        let mut comillas = de_prueba();
+        comillas.listas[0].titulo = "a ```` b".to_owned();
+        let c = cuerpo_espejo(&comillas, &hecha, Idioma::Es);
+        assert!(
+            c.contains(
+                "
+`````text
+"
+            ) && c.ends_with(
+                "
+`````
+"
+            ),
+            "{c}"
         );
     }
 }

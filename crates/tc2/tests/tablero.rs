@@ -10,10 +10,12 @@ mod comun;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
+use comun::adaptadores::{self, issue, issues_en, persona_en};
 use comun::http_mock::{Mock, Simulada, serie};
 use comun::plataforma::{Doble, Parcial};
 use comun::tareas::tarea_con;
 use comun::{Fixture, escribir};
+use tc2::Salida;
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado;
 use tc2::i18n::Idioma;
@@ -681,4 +683,343 @@ fn c9_c10_inactivas_y_ya_no_tuyas() {
         en.starts_with("warning: TASK-002 is no longer yours: @beto has it"),
         "{en}"
     );
+}
+
+/// F8-4 (TASK-061c): la plataforma de `tc2 espejo` contra el mock: la
+/// persona 7 de `PERSONAS`, los PR de [`prs`], los `issues` dados y las dos
+/// escrituras (crear da el 41).
+fn mock_espejo(issues: &[serde_json::Value]) -> Mock {
+    let m = Mock::nuevo();
+    persona_en(&m, 7);
+    let pr = |p: &PrAbierto| {
+        format!(
+            r#"{{"number":{},"draft":false,"head":{{"ref":"{}","sha":"{SHA}","repo":{{"id":1}}}},"base":{{"ref":"develop","sha":"{SHA}","repo":{{"id":1}}}}}}"#,
+            p.numero, p.rama
+        )
+    };
+    let lista: Vec<String> = prs().iter().map(pr).collect();
+    m.responder(
+        "GET",
+        "/repos/o/r/pulls",
+        Simulada::json(200, &format!("[{}]", lista.join(","))),
+    );
+    issues_en(&m, issues);
+    m.responder(
+        "POST",
+        "/repos/o/r/issues",
+        Simulada::json(201, "{\"number\":41}"),
+    );
+    m.responder("PATCH", "/repos/o/r/issues/41", Simulada::json(200, "{}"));
+    m
+}
+
+/// `tc2 espejo --json` en `clon` con el adaptador GitHub real sobre `m`,
+/// con el rol `rol`, en espanol.
+fn espejo_en(f: &Fixture, clon: &Path, m: &Mock, rol: Rol) -> Salida {
+    espejo_idioma(f, clon, m, rol, Idioma::Es)
+}
+
+/// [`espejo_en`] en `idioma`.
+fn espejo_idioma(f: &Fixture, clon: &Path, m: &Mock, rol: Rol, idioma: Idioma) -> Salida {
+    let g = f.git();
+    let base = m.base();
+    let conectar = move |p: &Personas| {
+        Ok(Conectada {
+            plataforma: Box::new(adaptadores::github(&base, "tok", &[rol], p.clone())),
+            rol,
+        })
+    };
+    let e = Entorno {
+        dir: clon,
+        git: &g,
+        conectar: &conectar,
+    };
+    tc2::espejo::orden(&[], true, idioma, &e)
+}
+
+/// Las lineas `METODO ruta` de las escrituras recibidas.
+fn escrituras(m: &Mock) -> Vec<String> {
+    m.recibidas()
+        .into_iter()
+        .map(|r| r.linea)
+        .filter(|l| !l.starts_with("GET "))
+        .collect()
+}
+
+/// El `body` de la escritura recibida `linea`.
+fn cuerpo_escrito(m: &Mock, linea: &str) -> String {
+    let r = m
+        .recibidas()
+        .into_iter()
+        .find(|r| r.linea == linea)
+        .unwrap_or_else(|| panic!("sin {linea}"));
+    let v: serde_json::Value = serde_json::from_str(&r.cuerpo).unwrap();
+    v["body"].as_str().unwrap().to_owned()
+}
+
+/// La linea de contrato de una salida `--json`, con las claves en orden
+/// alfabetico (el de `serde_json`).
+fn linea_json(s: &Salida) -> String {
+    let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap();
+    let mut l = format!(
+        "{} {}",
+        v["comando"].as_str().unwrap(),
+        v["resultado"].as_str().unwrap()
+    );
+    for (k, x) in v["claves"].as_object().unwrap() {
+        l += &format!(" {k}={}", x.as_str().unwrap_or_default());
+    }
+    l
+}
+
+/// F8-4, C1a de TASK-061c: con la persona, `espejo ok issue=41 commit=<12>`
+/// y un unico crear, con el titulo, la marca y cada ID de `board --json`
+/// sobre el mismo clon.
+#[test]
+fn c1a_crea_el_issue_con_el_tablero() {
+    let _serie = serie();
+    let f = Fixture::nueva("espejo-c1a");
+    let (_, clon, commit) = con_estado(&f);
+    let m = mock_espejo(&[]);
+    let s = espejo_en(&f, &clon, &m, Rol::Persona);
+    assert_eq!(s.codigo, 0, "{} {}", s.stdout, s.stderr);
+    assert_eq!(
+        linea_json(&s),
+        format!("espejo ok commit={} issue=41", &commit[..12])
+    );
+    assert_eq!(escrituras(&m), ["POST /repos/o/r/issues"]);
+    let r = m
+        .recibidas()
+        .into_iter()
+        .find(|r| r.linea.starts_with("POST"))
+        .unwrap();
+    let post: serde_json::Value = serde_json::from_str(&r.cuerpo).unwrap();
+    assert_eq!(post["title"], "Tablero de TaskCode");
+    let cuerpo = post["body"].as_str().unwrap();
+    assert!(
+        cuerpo.starts_with(tc2::plataforma::MARCA_ESPEJO),
+        "{cuerpo}"
+    );
+    let g = f.git();
+    let conectar = |_: &Personas| {
+        Ok(Conectada {
+            plataforma: Box::new(Doble(Falsa(Ok(prs())))),
+            rol: Rol::Agente,
+        })
+    };
+    let e = Entorno {
+        dir: &clon,
+        git: &g,
+        conectar: &conectar,
+    };
+    let board = tablero::orden_board(&[], true, Idioma::Es, &e);
+    let v: serde_json::Value = serde_json::from_str(&board.stdout).unwrap();
+    let mut ids = 0;
+    for grupo in ["en-diseno", "en-curso", "en-revision", "listas"] {
+        for id in v["claves"][grupo].as_array().unwrap() {
+            let id = id.as_str().unwrap();
+            assert!(cuerpo.contains(id), "{grupo} {id}: {cuerpo}");
+            ids += 1;
+        }
+    }
+    assert_eq!(ids, 5, "las cinco abiertas de con_estado");
+    // Los PR se cruzan como en `board`.
+    assert!(cuerpo.contains("#14") && cuerpo.contains("#12"), "{cuerpo}");
+}
+
+/// F8-4, C1b de TASK-061c: repetir sin cambios no escribe (`sin-cambios`);
+/// tras un cambio de estado en el remoto, `actualizado=si` con el commit
+/// nuevo y un `PATCH` del mismo issue, sin crear otro.
+#[test]
+fn c1b_cambio_de_estado_actualiza_el_mismo() {
+    let _serie = serie();
+    let f = Fixture::nueva("espejo-c1b");
+    let (bare, clon, commit) = con_estado(&f);
+    let m = mock_espejo(&[]);
+    assert_eq!(espejo_en(&f, &clon, &m, Rol::Persona).codigo, 0);
+    let v1 = cuerpo_escrito(&m, "POST /repos/o/r/issues");
+
+    let m = mock_espejo(&[issue(41, 7, &v1, false)]);
+    let s = espejo_en(&f, &clon, &m, Rol::Persona);
+    assert_eq!(
+        linea_json(&s),
+        format!("espejo sin-cambios commit={} issue=41", &commit[..12])
+    );
+    assert!(escrituras(&m).is_empty(), "{:?}", escrituras(&m));
+
+    let nuevo = f.publicar_estado(
+        &bare,
+        &[(
+            "TASK-005/tarea.md",
+            tarea(
+                "TASK-005",
+                "en-curso",
+                Some("feature/task-005-e"),
+                Some("ana"),
+            ),
+        )],
+    );
+    assert_ne!(nuevo, commit);
+    let m = mock_espejo(&[issue(41, 7, &v1, false)]);
+    let s = espejo_en(&f, &clon, &m, Rol::Persona);
+    assert_eq!(
+        linea_json(&s),
+        format!("espejo ok actualizado=si commit={} issue=41", &nuevo[..12])
+    );
+    assert_eq!(escrituras(&m), ["PATCH /repos/o/r/issues/41"]);
+    let v2 = cuerpo_escrito(&m, "PATCH /repos/o/r/issues/41");
+    assert!(
+        v2.contains(&nuevo[..12]) && !v2.contains(&commit[..12]),
+        "{v2}"
+    );
+}
+
+/// F8-4, C2a de TASK-061c: `espejo` no cambia la rama de estado (en el
+/// remoto ni en el clon) ni `tareas/`; sin la persona se niega sin llamar a
+/// la plataforma.
+#[test]
+fn c2a_no_escribe_en_la_rama_de_estado() {
+    let _serie = serie();
+    let f = Fixture::nueva("espejo-c2a");
+    let (bare, clon, _) = con_estado(&f);
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    escribir(&clon.join("tareas"), "TASK-005/notas.txt", "sin publicar\n");
+    let (antes, punta) = (foto(&f, &clon), f.punta(&bare));
+    let m = mock_espejo(&[]);
+    assert_eq!(espejo_en(&f, &clon, &m, Rol::Persona).codigo, 0);
+    assert_eq!(escrituras(&m).len(), 1);
+    assert_eq!(foto(&f, &clon), antes);
+    assert_eq!(f.punta(&bare), punta);
+
+    let m = mock_espejo(&[]);
+    let s = espejo_en(&f, &clon, &m, Rol::Agente);
+    assert_eq!(
+        (s.codigo, linea_json(&s)),
+        (3, "espejo rechazada motivo=identidad".to_owned())
+    );
+    assert!(m.recibidas().is_empty(), "sin llamadas");
+    assert!(s.stderr.contains("TC2_TOKEN_PERSONA"), "{}", s.stderr);
+
+    // D2 del plan: si no se pueden leer los PR, falla sin escribir.
+    let roto = Mock::nuevo();
+    persona_en(&roto, 7);
+    roto.responder("GET", "/repos/o/r/pulls", Simulada::json(403, "{}"));
+    // El resto, servido: si no escribe es por los PR.
+    issues_en(&roto, &[]);
+    roto.responder(
+        "POST",
+        "/repos/o/r/issues",
+        Simulada::json(201, "{\"number\":41}"),
+    );
+    let s = espejo_en(&f, &clon, &roto, Rol::Persona);
+    assert_ne!(s.codigo, 0, "{}", s.stdout);
+    assert!(linea_json(&s).starts_with("espejo "), "{}", s.stdout);
+    assert!(escrituras(&roto).is_empty(), "{:?}", escrituras(&roto));
+    assert_eq!(foto(&f, &clon), antes);
+}
+
+/// F8-4, C2b de TASK-061c: un espejo editado en la web se sobrescribe con
+/// el tablero, y lo editado no sale en la salida ni llega al estado.
+#[test]
+fn c2b_edicion_en_la_plataforma_se_sobrescribe() {
+    let _serie = serie();
+    let f = Fixture::nueva("espejo-c2b");
+    let (bare, clon, _) = con_estado(&f);
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    let editado = format!("{}\nEDITADO A MANO", tc2::plataforma::MARCA_ESPEJO);
+    let (antes, punta) = (foto(&f, &clon), f.punta(&bare));
+    // D1 del plan: en el idioma de quien la lanza.
+    let m = mock_espejo(&[issue(41, 7, &editado, false)]);
+    let s = espejo_idioma(&f, &clon, &m, Rol::Persona, Idioma::En);
+    assert!(
+        linea_json(&s).starts_with("espejo ok actualizado=si "),
+        "{}",
+        s.stdout
+    );
+    assert_eq!(escrituras(&m), ["PATCH /repos/o/r/issues/41"]);
+    let escrito = cuerpo_escrito(&m, "PATCH /repos/o/r/issues/41");
+    assert!(
+        !escrito.contains("EDITADO")
+            && escrito.contains("TASK-002")
+            && escrito.contains(
+                "
+Board · commit "
+            ),
+        "{escrito}"
+    );
+    assert!(!format!("{}{}", s.stdout, s.stderr).contains("EDITADO"));
+    assert_eq!(foto(&f, &clon), antes);
+    // La rama de estado del remoto, la misma: lo editado no llega.
+    assert_eq!(f.punta(&bare), punta);
+}
+
+/// F8-4, ronda 1 de TASK-061c: `espejo` se niega sin escribir y sin hablar
+/// con la plataforma si no pudo traer la rama de estado (decision de la
+/// persona: no pisar con un tablero viejo), con el aviso de frescura en
+/// stderr; con argumentos de mas (por el binario: el despacho de `lib.rs`
+/// llega a `espejo`) y sin plataforma reconocida, tambien.
+#[test]
+fn espejo_se_niega_sin_escribir() {
+    let _serie = serie();
+    let f = Fixture::nueva("espejo-niega");
+    let (bare, clon, _) = con_estado(&f);
+    // El remoto va por delante y `origin` no responde.
+    f.publicar_estado(
+        &bare,
+        &[(
+            "TASK-005/tarea.md",
+            tarea(
+                "TASK-005",
+                "en-curso",
+                Some("feature/task-005-e"),
+                Some("ana"),
+            ),
+        )],
+    );
+    let url = f.crudo(&clon, &["remote", "get-url", "origin"]);
+    let nada = f.raiz.join("no-existe.git");
+    f.crudo(
+        &clon,
+        &["remote", "set-url", "origin", nada.to_str().unwrap()],
+    );
+    let m = mock_espejo(&[issue(41, 7, "otro", false)]);
+    let s = espejo_en(&f, &clon, &m, Rol::Persona);
+    assert_eq!(s.codigo, 3, "{} {}", s.stdout, s.stderr);
+    let linea = linea_json(&s);
+    assert!(
+        linea.starts_with("espejo rechazada motivo=sin-frescura remoto=")
+            && linea.contains(" sincronizado="),
+        "{linea}"
+    );
+    assert!(m.recibidas().is_empty(), "{:?}", escrituras(&m));
+    assert!(
+        s.stderr.contains("no escribe sin traer") && s.stderr.contains("aviso: origin"),
+        "{}",
+        s.stderr
+    );
+    f.crudo(&clon, &["remote", "set-url", "origin", url.trim()]);
+
+    let (c, out, err) = tc2(&f, &clon, "es", &["espejo", "x"], &[]);
+    assert_eq!(
+        (c, out.as_str(), err.as_str()),
+        (
+            Some(2),
+            "espejo uso motivo=argumentos\n",
+            "uso: espejo [--json]\n"
+        )
+    );
+
+    let g = f.git();
+    let conectar = |_: &Personas| Err(Consulta::NoConfigurada);
+    let e = Entorno {
+        dir: &clon,
+        git: &g,
+        conectar: &conectar,
+    };
+    let s = tc2::espejo::orden(&[], true, Idioma::Es, &e);
+    assert_eq!(
+        (s.codigo, linea_json(&s)),
+        (3, "espejo rechazada motivo=plataforma".to_owned())
+    );
+    assert!(s.stderr.contains("clave plataforma"), "{}", s.stderr);
 }
