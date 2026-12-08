@@ -76,3 +76,7 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 - rust-wasm-reviewer — 92c71f52
 - code-quality-reviewer — 92c71f52
 - 4D ronda 1 — 92c71f52: helper buscado (`ordenes_de` y la comprobacion de skills se amplian en su sitio, sin funcion nueva), usos buscados (`ordenes_de` solo la usa `ordenes_de_las_guias_pasan_el_parser`), criterios citados (IMP-1, IMP-2 y MEN-1 de calidad = contenido de la guia, criterio 1; MEN-1 y MEN-2 de rust = criterio 2), 2 tests mutados (orden indentada con opcion falsa y `/autom` al inicio de linea de un bloque: los dos en rojo).
+
+## Rondas extra
+
+- Ronda 3: Carlos (2026-12-08), ronda acotada para verificar IMP-3 y MEN-3, corregidos en 1db08dd4 sin revision independiente.
