@@ -127,6 +127,10 @@ pub struct FilaCoste<'a> {
     /// `entrada`, `cache_escritura`, `cache_lectura`, `salida`, `lecturas`
     /// y `total`, en ese orden.
     pub numeros: [&'a str; 6],
+    /// Ronda de revision (`-` fuera de la revision o sin dato; F8-6).
+    pub ronda: &'a str,
+    /// Revisora de la fila de revision (`-` sin dato; F8-6).
+    pub revisor: &'a str,
 }
 
 impl Cuerpo {
@@ -152,6 +156,8 @@ impl Cuerpo {
                         c("lecturas"),
                         c("total"),
                     ],
+                    ronda: c("ronda"),
+                    revisor: c("revisor"),
                 }
             })
             .collect()
@@ -377,6 +383,34 @@ mod tests {
         assert_eq!(filas[0].fuente, "sesion:s-1");
         assert_eq!(filas[0].numeros, ["1", "20", "300", "4", "-", "325"]);
         assert_eq!(filas[0].fecha, crate::fecha::segundos_de(FECHA));
+        assert_eq!((filas[0].ronda, filas[0].revisor), ("-", "-"));
+    }
+
+    /// TASK-089a: `costes()` da la ronda y la revisora de cada fila, con
+    /// una tabla como la que deja `taskctl registrar-coste --fase revision`.
+    #[test]
+    fn costes_da_ronda_y_revisora() {
+        let c = Cuerpo::leer(&format!(
+            "## Coste
+
+{CABECERA_COSTE}             | 2026-12-08T19:56:22Z | diseno | agente:a1 | 36 | 64366 | 815155 | 17420 | 29 | 896977 | - | - |
+             | 2026-12-08T20:46:27Z | revision | agente:ae | 20 | 99214 | 773933 | 7387 | 1 | 880554 | 1 | rust-wasm-reviewer |
+             | 2026-12-08T21:10:00Z | revision | agente:a0 | 20 | 9 | 7 | 3 | 1 | 39 | 2 | code-quality-reviewer |
+"
+        ));
+        let v: Vec<(&str, &str, &str)> = c
+            .costes()
+            .iter()
+            .map(|f| (f.fase, f.ronda, f.revisor))
+            .collect();
+        assert_eq!(
+            v,
+            [
+                ("diseno", "-", "-"),
+                ("revision", "1", "rust-wasm-reviewer"),
+                ("revision", "2", "code-quality-reviewer")
+            ]
+        );
     }
 
     /// C2: la misma cifra otra vez no escribe nada (ni toca los tokens); una

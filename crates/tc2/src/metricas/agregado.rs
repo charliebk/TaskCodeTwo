@@ -172,6 +172,7 @@ mod tests {
             veredicto_ronda1: None,
             a_la_primera: false,
             carril: None,
+            acierto: Default::default(),
         }
     }
 

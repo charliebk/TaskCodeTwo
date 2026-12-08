@@ -312,6 +312,7 @@ mod tests {
             veredicto_ronda1: None,
             a_la_primera: false,
             carril: carril.map(str::to_owned),
+            acierto: Default::default(),
         }
     }
 
