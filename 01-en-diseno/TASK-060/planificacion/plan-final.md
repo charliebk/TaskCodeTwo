@@ -104,10 +104,19 @@ Ninguno es pesado (todo puro, sin red ni escala).
 ## Troceo
 
 ### Parte a: informe por versión frente a la anterior y auditorías
-~60 min. `Fila::carril`, `metricas/informe.rs`, flag `--informe vX.Y.Z` (texto y JSON), catálogo i18n y los tests 1 a 3 del criterio 2. Entregable sola.
+`Fila::carril`, `metricas/informe.rs`, flag `--informe vX.Y.Z` (texto y JSON), catálogo i18n y los tests 1 a 3 del criterio 2. Entregable sola.
+Duracion estimada: 60 min
+- [ ] `tc2 metricas --informe vX.Y.Z` da la línea `version=X anterior=Y|ninguna auditoria-interna=... auditoria-externa=...` y una tabla Cifra / anterior / actual / Δ con tokens por fase, mediana de tiempo total y por carril, rondas, % a la primera, hallazgos por severidad y verificaciones repetidas; con `--json`, el hermano `informe`
+- [ ] Una cifra sin dato en un lado sale `—`, nunca 0; el grupo sin versión nunca es la anterior (test de `informe::frente_a_anterior`)
+- [ ] La auditoría externa solo aplica si sube el primer número semver; sin fichero en `docs/auditoria/` sale `pendiente` y el exit sigue siendo 0 (test)
+- [ ] Reutiliza `por_version`, `distribucion::comparar` y los formatos de `tabla_versiones`; `cargo test` y `cargo clippy -- -D warnings` en verde
 
 ### Parte b: ningún cambio del método sin dato
-~45 min. Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de `seleccion_de` a `paso`, la comprobación pura junto a `exige_autorrevision_4d`, el motivo `metodo-sin-dato` y los tests 1 y 2 del criterio 1. Depende de la parte a solo para que el dato citado tenga de dónde salir.
+Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de `seleccion_de` a `paso`, la comprobación pura junto a `exige_autorrevision_4d`, el motivo `metodo-sin-dato` y los tests 1 y 2 del criterio 1. Depende de la parte a solo para que el dato citado tenga de dónde salir.
+Duracion estimada: 45 min
+- [ ] Con `rutas_metodo` declarada y un diff que casa, `tc2 review` sin sección `## Dato que lo motiva` (versión `vX.Y.Z` y una cifra) sale `rechazada motivo=metodo-sin-dato` (test de `metodo_con_dato`)
+- [ ] Con `rutas_metodo` vacía, ruta que no casa o tarea aprobada antes de `METODO_CON_DATO_DESDE`, no se exige nada (test)
+- [ ] `ficheros_de_rama` se calcula una sola vez en `paso` y se usa `confianza::cierre::compilar_glob`, sin un tercer compilador de globs; `cargo test` y `cargo clippy -- -D warnings` en verde
 
 **Alternativas descartadas:**
 - Informe dentro de `tc2 release`: confunde versión del proyecto con versión del método y acopla red y plataforma a `metricas`.
