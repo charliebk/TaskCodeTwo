@@ -342,6 +342,14 @@ crate::i18n::textos! {
         es: "esta plataforma no publica el check revision-ia (la revision IA en CI solo existe en GitHub): no hay informe que leer",
         en: "this platform does not publish the revision-ia check (AI review in CI only exists on GitHub): there is no report to read",
     }
+    ESPEJO_NO_SOPORTADO {
+        es: "esta plataforma no tiene el espejo del tablero en issues (F8-4): el tablero sigue en tc2 board",
+        en: "this platform has no board mirror in issues (F8-4): the board is still in tc2 board",
+    }
+    ESPEJO_SIN_MARCA {
+        es: "el cuerpo del espejo tiene que llevar la marca <!-- tc2:espejo-tablero -->: sin ella, la siguiente vez no se encontraria el issue y se crearia otro",
+        en: "the mirror body must carry the marker <!-- tc2:espejo-tablero -->: without it, the next run would not find the issue and would create another",
+    }
     VERIFICACION_DE_RAMA_NO_SOPORTADA {
         es: "esta plataforma no publica la linea arbol= del check verificacion en la API (en GitLab vive en el artefacto y nadie la lee): no hay minutos de CI repetidos que medir",
         en: "this platform does not expose the arbol= line of the verificacion check via the API (on GitLab it lives in the artifact and nobody reads it): there are no repeated CI minutes to measure",

@@ -47,6 +47,8 @@ pub enum Metodo {
     Post,
     /// Mergear un PR.
     Put,
+    /// Editar en parte (el cuerpo del issue del espejo, F8-4).
+    Patch,
 }
 
 impl Metodo {
@@ -56,6 +58,7 @@ impl Metodo {
             Self::Get => "GET",
             Self::Post => "POST",
             Self::Put => "PUT",
+            Self::Patch => "PATCH",
         }
     }
 }
@@ -255,6 +258,10 @@ impl Cliente {
                 .send(cuerpo.unwrap_or("{}")),
             Metodo::Put => self
                 .cabeceras(self.agente.put(&url), token)
+                .header("Content-Type", "application/json")
+                .send(cuerpo.unwrap_or("{}")),
+            Metodo::Patch => self
+                .cabeceras(self.agente.patch(&url), token)
                 .header("Content-Type", "application/json")
                 .send(cuerpo.unwrap_or("{}")),
         };

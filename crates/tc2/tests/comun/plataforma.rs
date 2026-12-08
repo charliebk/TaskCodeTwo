@@ -37,6 +37,9 @@ pub trait Parcial {
     fn merge_pr(&self, _pr: u64, _sha: &str) -> Informe {
         inesperada("merge-pr")
     }
+    fn espejo_tablero(&self, _titulo: &str, _cuerpo: &str) -> Informe {
+        inesperada("espejo-tablero")
+    }
     fn integrar_en_lote(&self, _pr: u64, _sha: &str, _tarea: &str, _base: &str) -> Informe {
         inesperada("integrar-en-lote")
     }
@@ -80,6 +83,9 @@ impl<P: Parcial> Plataforma for Doble<P> {
     }
     fn merge_pr(&self, pr: u64, sha: &str) -> Informe {
         self.0.merge_pr(pr, sha)
+    }
+    fn espejo_tablero(&self, titulo: &str, cuerpo: &str) -> Informe {
+        self.0.espejo_tablero(titulo, cuerpo)
     }
     fn integrar_en_lote(&self, pr: u64, sha: &str, tarea: &str, base: &str) -> Informe {
         self.0.integrar_en_lote(pr, sha, tarea, base)

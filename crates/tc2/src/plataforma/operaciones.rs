@@ -10,7 +10,7 @@ use std::cell::OnceCell;
 
 use super::conexion::{rama_valida, rol_no_valido, uso};
 use super::credenciales::Rol;
-use super::{Paso, PrAbierto, ReglasLeidas, puertas};
+use super::{Paso, Personas, PrAbierto, ReglasLeidas, Usuario, puertas};
 use crate::contrato::{Informe, Resultado, Valor};
 use crate::git::es_sha;
 use crate::i18n::catalogo::plataforma as t;
@@ -42,6 +42,13 @@ pub(crate) const IDENTIDAD: &str = "identidad";
 
 /// Nombre de la operacion `leer-plan`.
 pub(crate) const LEER_PLAN: &str = "leer-plan";
+
+/// Nombre de la operacion `espejo-tablero` (F8-4, adenda de TASK-061 a F1-13).
+pub const ESPEJO_TABLERO: &str = "espejo-tablero";
+
+/// Marca que identifica el issue del espejo del tablero: lo que se busca al
+/// releer y lo que el cuerpo tiene que llevar.
+pub const MARCA_ESPEJO: &str = "<!-- tc2:espejo-tablero -->";
 
 /// Lo que dio la escritura que crea el PR.
 pub(crate) enum Creado {
@@ -110,6 +117,100 @@ pub(crate) fn abrir_pr(
         },
         Creado::Fallo(i) => i,
     }
+}
+
+/// Un issue abierto tal como lo lee un adaptador: numero, autor (`None` si
+/// la cuenta se borro) y cuerpo.
+pub(crate) struct IssueLeido {
+    pub numero: u64,
+    pub autor: Option<Usuario>,
+    pub cuerpo: String,
+}
+
+/// Las lecturas y escrituras de `espejo-tablero` de un adaptador. Todas con
+/// el token de la persona.
+pub(crate) trait EscribeEspejo {
+    /// La identidad de persona, que tiene que estar en la lista.
+    fn persona(&self) -> Paso<()>;
+
+    /// Los issues abiertos del repo (sin PR), de todas las paginas de la
+    /// lista.
+    fn abiertos(&self) -> Paso<Vec<IssueLeido>>;
+
+    /// Crea el issue y da su numero.
+    fn crear(&self, titulo: &str, cuerpo: &str) -> Paso<u64>;
+
+    /// Reescribe el cuerpo del issue `n`.
+    fn actualizar(&self, n: u64, cuerpo: &str) -> Paso<()>;
+}
+
+/// `espejo-tablero` (persona; F8-4): un unico issue con `cuerpo`, que tiene
+/// que llevar [`MARCA_ESPEJO`]. Valida sin llamar, exige la persona y busca
+/// los abiertos con la marca y autor de la lista de personas (otro autor no
+/// cuenta: nadie suplanta el espejo creando un issue con la marca). Sin
+/// ninguno, lo crea (`ok issue=N`); con el mismo cuerpo, `sin-cambios`; si
+/// no, reescribe el de numero menor (`ok issue=N actualizado=si`). Si hay
+/// mas de uno (dos personas a la vez: los issues no dan «ya existe»),
+/// `duplicados=M` dice cuantos sobran. Nada de lo leido sale en la linea.
+pub(crate) fn espejo(
+    a: &impl EscribeEspejo,
+    personas: &Personas,
+    titulo: &str,
+    cuerpo: &str,
+) -> Informe {
+    if titulo.trim().is_empty() || titulo.chars().any(char::is_control) {
+        return uso(ESPEJO_TABLERO, "titulo-invalido", &t::TITULO_NO_VALIDO);
+    }
+    if !cuerpo.contains(MARCA_ESPEJO) {
+        return uso(ESPEJO_TABLERO, "cuerpo-sin-marca", &t::ESPEJO_SIN_MARCA);
+    }
+    if let Err(i) = a.persona() {
+        return i;
+    }
+    let mut suyos: Vec<IssueLeido> = match a.abiertos() {
+        Ok(v) => v
+            .into_iter()
+            .filter(|i| i.cuerpo.contains(MARCA_ESPEJO))
+            .filter(|i| i.autor.as_ref().is_some_and(|u| u.es_persona(personas)))
+            .collect(),
+        Err(i) => return i,
+    };
+    suyos.sort_by_key(|i| i.numero);
+    let sobran = suyos.len().saturating_sub(1);
+    let con_duplicados = |i: Informe| {
+        if sobran > 0 {
+            i.con("duplicados", sobran.to_string())
+        } else {
+            i
+        }
+    };
+    let Some(viejo) = suyos.first() else {
+        return match a.crear(titulo, cuerpo) {
+            Ok(n) => Informe::nuevo(ESPEJO_TABLERO, Resultado::Ok).con("issue", n.to_string()),
+            Err(i) => i,
+        };
+    };
+    let n = viejo.numero.to_string();
+    if mismo_cuerpo(&viejo.cuerpo, cuerpo) {
+        return con_duplicados(
+            Informe::nuevo(ESPEJO_TABLERO, Resultado::SinCambios).con("issue", n),
+        );
+    }
+    match a.actualizar(viejo.numero, cuerpo) {
+        Ok(()) => con_duplicados(
+            Informe::nuevo(ESPEJO_TABLERO, Resultado::Ok)
+                .con("issue", n)
+                .con("actualizado", "si"),
+        ),
+        Err(i) => i,
+    }
+}
+
+/// El mismo cuerpo salvo finales de linea y blancos al final: una edicion
+/// desde la web de la plataforma guarda `\r\n`, y sin esto cada ejecucion
+/// reescribiria el issue.
+fn mismo_cuerpo(a: &str, b: &str) -> bool {
+    a.replace("\r\n", "\n").trim_end() == b.replace("\r\n", "\n").trim_end()
 }
 
 /// Entrada de `merge-pr`: el sha completo (sin llamar si no vale) y despues
@@ -342,7 +443,152 @@ pub(crate) fn merge_fallido(pr: u64, mut i: Informe) -> Informe {
 
 #[cfg(test)]
 mod tests {
-    use super::{MERGE_PR, mismo_head};
+    use std::cell::RefCell;
+
+    use super::{
+        ESPEJO_TABLERO, EscribeEspejo, IssueLeido, MARCA_ESPEJO, MERGE_PR, Paso, espejo, mismo_head,
+    };
+    use crate::contrato::{Informe, Resultado};
+    use crate::plataforma::{Personas, Usuario};
+
+    const PERSONA: u64 = 1001;
+
+    /// Plataforma en memoria: issues `(numero, autor, cuerpo)` y lo escrito.
+    #[derive(Default)]
+    struct Issues {
+        hay: RefCell<Vec<(u64, u64, String)>>,
+        escrito: RefCell<Vec<String>>,
+        sin_persona: bool,
+    }
+
+    impl EscribeEspejo for Issues {
+        fn persona(&self) -> Paso<()> {
+            if self.sin_persona {
+                return Err(
+                    Informe::nuevo(ESPEJO_TABLERO, Resultado::Rechazada).con("motivo", "identidad")
+                );
+            }
+            Ok(())
+        }
+        fn abiertos(&self) -> Paso<Vec<IssueLeido>> {
+            self.escrito.borrow_mut().push("leer".into());
+            Ok(self
+                .hay
+                .borrow()
+                .iter()
+                .map(|(n, autor, c)| IssueLeido {
+                    numero: *n,
+                    autor: Some(Usuario {
+                        login: "x".into(),
+                        id: *autor,
+                        tipo: "User".into(),
+                    }),
+                    cuerpo: c.clone(),
+                })
+                .collect())
+        }
+        fn crear(&self, _titulo: &str, cuerpo: &str) -> Paso<u64> {
+            let n = 40 + self.hay.borrow().len() as u64;
+            self.hay.borrow_mut().push((n, PERSONA, cuerpo.into()));
+            self.escrito.borrow_mut().push(format!("crear {n}"));
+            Ok(n)
+        }
+        fn actualizar(&self, n: u64, cuerpo: &str) -> Paso<()> {
+            for i in self.hay.borrow_mut().iter_mut().filter(|i| i.0 == n) {
+                i.2 = cuerpo.into();
+            }
+            self.escrito.borrow_mut().push(format!("actualizar {n}"));
+            Ok(())
+        }
+    }
+
+    fn cuerpo(texto: &str) -> String {
+        format!("{MARCA_ESPEJO}\n{texto}")
+    }
+
+    fn lanzar(a: &Issues, c: &str) -> String {
+        espejo(a, &Personas::nuevas([PERSONA]), "Tablero de TaskCode", c).linea()
+    }
+
+    /// F8-4, criterio 1 de TASK-061a: crea si no hay, `sin-cambios` con el
+    /// mismo cuerpo, `actualizado=si` sobre el mismo issue si cambia, y
+    /// nunca un segundo `crear`.
+    #[test]
+    fn espejo_idempotente() {
+        let a = Issues::default();
+        assert_eq!(lanzar(&a, &cuerpo("v1")), "espejo-tablero ok issue=40");
+        assert_eq!(
+            lanzar(&a, &cuerpo("v1")),
+            "espejo-tablero sin-cambios issue=40"
+        );
+        assert_eq!(
+            lanzar(&a, &cuerpo("v2")),
+            "espejo-tablero ok issue=40 actualizado=si"
+        );
+        assert_eq!(
+            lanzar(&a, &cuerpo("v2")),
+            "espejo-tablero sin-cambios issue=40"
+        );
+        // Guardado con CRLF (edicion web) y blancos al final: el mismo.
+        a.hay.borrow_mut()[0].2 = cuerpo("v2\r\nfin\r\n");
+        assert_eq!(
+            lanzar(&a, &cuerpo("v2\nfin")),
+            "espejo-tablero sin-cambios issue=40"
+        );
+        assert_eq!(
+            *a.escrito.borrow(),
+            [
+                "leer",
+                "crear 40",
+                "leer",
+                "leer",
+                "actualizar 40",
+                "leer",
+                "leer"
+            ]
+        );
+    }
+
+    /// El issue con la marca de alguien de fuera de la lista no cuenta (se
+    /// crea el propio); con dos propios se actualiza el de numero menor y se
+    /// avisa de los que sobran.
+    #[test]
+    fn espejo_ignora_autores_de_fuera_y_avisa_duplicados() {
+        let a = Issues::default();
+        a.hay.borrow_mut().push((7, 4242, cuerpo("falso")));
+        a.hay.borrow_mut().push((8, PERSONA, "sin marca".into()));
+        assert_eq!(lanzar(&a, &cuerpo("v1")), "espejo-tablero ok issue=42");
+        a.hay.borrow_mut().push((30, PERSONA, cuerpo("otro")));
+        assert_eq!(
+            lanzar(&a, &cuerpo("v1")),
+            "espejo-tablero ok issue=30 actualizado=si duplicados=1"
+        );
+        assert_eq!(
+            lanzar(&a, &cuerpo("v1")),
+            "espejo-tablero sin-cambios issue=30 duplicados=1"
+        );
+    }
+
+    /// Entrada mala o persona que no vale: sin leer ni escribir.
+    #[test]
+    fn espejo_valida_antes_de_llamar() {
+        let a = Issues::default();
+        assert_eq!(
+            lanzar(&a, "sin la marca"),
+            "espejo-tablero uso motivo=cuerpo-sin-marca"
+        );
+        let r = espejo(&a, &Personas::nuevas([PERSONA]), " ", &cuerpo("v1"));
+        assert_eq!(r.linea(), "espejo-tablero uso motivo=titulo-invalido");
+        let a = Issues {
+            sin_persona: true,
+            ..Issues::default()
+        };
+        assert_eq!(
+            lanzar(&a, &cuerpo("v1")),
+            "espejo-tablero rechazada motivo=identidad"
+        );
+        assert!(a.escrito.borrow().is_empty());
+    }
 
     /// TASK-157 (MEN-1 de la revision 1): sin head leido (un MR de GitLab
     /// sin `sha`) tambien es `head-cambiado`; solo el mismo sha pasa.
