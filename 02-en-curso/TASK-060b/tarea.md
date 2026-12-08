@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-060-f8-3-ciclo-de-iteracion
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de 
 |---|---|---|---|---|
 | 2026-12-08T09:41:07Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-08T09:52:12Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-08T09:52:21Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
