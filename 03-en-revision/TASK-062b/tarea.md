@@ -43,6 +43,7 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 | 2026-12-08T20:40:46Z | review | automatico | persona | 0.22.0 |
 | 2026-12-08T20:50:12Z | review | automatico | persona | 0.22.0 |
 | 2026-12-08T21:04:37Z | review | automatico | persona | 0.22.0 |
+| 2026-12-08T21:30:17Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -87,3 +88,7 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 
 - Ronda 3: Carlos (2026-12-08), ronda acotada para verificar IMP-3 y MEN-3, corregidos en 1db08dd4 sin revision independiente.
 - Ronda 4: Carlos (2026-12-08), ronda acotada para verificar IMP-4, corregido en 395a98a1.
+
+## Revisores no relanzados
+
+- ronda 4: rust-wasm-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
