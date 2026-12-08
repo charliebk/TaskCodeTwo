@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 105 min (de la rama abierta al cierre con merge). Señales: ninguna orden nueva; un módulo puro nuevo en `metricas/` y un campo nuevo en `Fila`; una comprobación nueva en `review` que copia el patrón de la 4D (TASK-170b); una clave de configuración. Pasa de 60 min, así que va troceada (ver `## Troceo`).
+Duracion estimada: 60 min (parte a del troceo; la tarea entera estimaba 105 min)
 
 **Dónde encaja (leído en el código):**
 - `version_cierre` de `Fila` (`crates/tc2/src/metricas/fila.rs:55`) es la versión de la herramienta que hizo el último `finish`, es decir, la **versión del método**, no el tag del proyecto. Por eso el informe "por versión frente a la anterior" sale de `tc2 metricas` y **no** de `release/`. `release/` publica el tag del proyecto del usuario y su `CHANGELOG.md` (`release/mod.rs`, `release/changelog.rs`). `ciclo/` tampoco toca esto: es `descartar`, `pausa`, `reanudar`, `liberar` y `reasignar` (`ciclo/mod.rs`).
@@ -122,3 +122,7 @@ Duracion estimada: 45 min
 - Informe dentro de `tc2 release`: confunde versión del proyecto con versión del método y acopla red y plataforma a `metricas`.
 - Orden nueva `tc2 informe`: duplicaría `opciones`, `fuente` y `ci_de_filas`; un flag respeta P8.
 - Exigir la cifra en `approve`: en diseño aún no se saben las rutas; en `review` el diff existe.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-08: TASK-060a, TASK-060b, todas en la misma rama. Este plan es el de TASK-060a; las demas partes se planifican al empezarlas.
