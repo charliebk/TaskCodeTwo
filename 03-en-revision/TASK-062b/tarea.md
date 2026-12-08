@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 896977
 tokens_implementacion: 8829472
-tokens_revision: 3818821
+tokens_revision: 7907952
 creado: 2026-12-08
 actualizado: 2026-12-08
 dependencias: [TASK-062a]
@@ -51,6 +51,8 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 | 2026-12-08T20:40:46Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 60 | 30821 | 8780136 | 18455 | 2 | 8829472 | - | - |
 | 2026-12-08T20:46:27Z | revision | agente:ae3665d8c6fb8e551 | 20 | 99214 | 773933 | 7387 | 1 | 880554 | 1 | rust-wasm-reviewer |
 | 2026-12-08T20:46:27Z | revision | agente:a86062fac78d767f0 | 58 | 120255 | 2802690 | 15264 | 3 | 2938267 | 1 | code-quality-reviewer |
+| 2026-12-08T20:57:05Z | revision | agente:a0ac0780a74a44f4a | 52 | 135957 | 2748669 | 30727 | 4 | 2915405 | 2 | code-quality-reviewer |
+| 2026-12-08T20:57:05Z | revision | agente:a9fecb9ef0f5bf2dd | 26 | 102964 | 1055067 | 15669 | 2 | 1173726 | 2 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -58,6 +60,9 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 - Riesgo 1 del plan confirmado: `guardar` toma cualquier palabra como ruta, asi que su control con una opcion inexistente no da `uso`; queda en la lista cerrada `SIN_CONTROL` del test con su motivo. Las demas ordenes de las guias si dan `uso` en su control.
 - rust-wasm-reviewer — a497096c
 - code-quality-reviewer — a497096c
+- rust-wasm-reviewer — 1db08dd4
+- code-quality-reviewer — 1db08dd4
+- 4D ronda 2 — 1db08dd4: usos buscados (el paso de escribir el `## Resultado` solo aparece en el paso 5 de las dos guias; la frase «tc2 hace los commits» se corrige en las dos; ninguna orden de `tc2` escribe el `## Resultado`: busqueda en `crates/tc2/src`), la comprobacion de skills se amplia en su sitio, criterios citados (IMP-3 = contenido de la guia, criterio 1; MEN-3 = criterio 2), 2 tests mutados (`/usr/bin/env x` en un bloque: verde, ya no es falso rojo; `/autom TASK-001`: rojo).
 
 ## Resultado
 
@@ -65,8 +70,9 @@ Paso 4, con los tests 1 y 2, el ensayo y el enlace en `README.md`. Parte de la r
 - Criterio 2: test `ordenes_de_las_guias_pasan_el_parser`: cada `tc2 ...` de los bloques (tambien indentada) pasa el parser real, con control de uso salvo `guardar` (lista `SIN_CONTROL`); cada `/x` citada o al inicio de linea es skill de `plugin/skills`; `taskctl` solo en el aviso.
 - Divergencias con el plan: el camino principal son las ordenes `tc2` y `/auto` es atajo (decision 2, sin manifiesto del plugin); el test ya no exige una linea `/auto`.
 - Revision ronda 1: calidad encontro que la guia no decia que `start` crea un worktree donde hay que trabajar (IMP-1) ni que `finish` exige `## Resultado` relleno (IMP-2); corregidos en las dos guias. Son justo lo que el ensayo cronometrado habria detectado.
+- Revision ronda 2: IMP-3, `finish` lee el `## Resultado` de la rama de estado publicada y ninguna orden de `tc2` lo escribe; la guia da el paso real (commit y push en `tareas/`) y la orden que falta va a una tarea de seguimiento. MEN-3 (una `/ruta` tomada por skill) corregido.
 - Aceptado sin corregir: las ordenes `tc2` citadas en linea dentro del texto (`tc2 plan guardar ... <fichero>`, `tc2 approve ... --pedir-cambios <fichero>`, `tc2 ayuda <orden>`) no pasan por el test: llevan marcadores como `<orden>` que no son ejecutables; a mano el parser acepta las dos primeras.
 - Criterio 3 (ensayo cronometrado): NO ejecutado; derivado a TASK-071 (anadido como criterio en su tarea.md) por la decision 4 del plan (si el repo de pruebas no permite cerrar el ciclo, ensayo parcial y criterio a TASK-071, sin prepararlo aqui). Evidencia, 2026-12-08: el repo de pruebas E2E (`charliebk/taskcodetwo-e2e-github`) solo tiene `README.md` en `develop`; sin `.taskcode/` (no hay `tc2 init`), sin rulesets y sin workflow de revision por IA (`gh api repos/.../contents?ref=develop`, `.../contents/.taskcode` -> 404, `.../rulesets` vacio). Ademas la clave de Anthropic del revisor estaba sin saldo (memoria de identidades E2E) y el plugin no se puede instalar (sin `plugin/.claude-plugin/plugin.json`). No existe hoy un «repo ya preparado» del que partir, asi que ni el tramo parcial tiene sentido: todo paso de la guia exige `tc2 init` hecho. No se marca cumplido.
 - rust-wasm-reviewer — 92c71f52
 - code-quality-reviewer — 92c71f52
-- 4D ronda 2 — 92c71f52: helper buscado (`ordenes_de` y la comprobacion de skills se amplian en su sitio, sin funcion nueva), usos buscados (`ordenes_de` solo la usa `ordenes_de_las_guias_pasan_el_parser`), criterios citados (IMP-1, IMP-2 y MEN-1 de calidad = contenido de la guia, criterio 1; MEN-1 y MEN-2 de rust = criterio 2), 2 tests mutados (orden indentada con opcion falsa y `/autom` al inicio de linea de un bloque: los dos en rojo).
+- 4D ronda 1 — 92c71f52: helper buscado (`ordenes_de` y la comprobacion de skills se amplian en su sitio, sin funcion nueva), usos buscados (`ordenes_de` solo la usa `ordenes_de_las_guias_pasan_el_parser`), criterios citados (IMP-1, IMP-2 y MEN-1 de calidad = contenido de la guia, criterio 1; MEN-1 y MEN-2 de rust = criterio 2), 2 tests mutados (orden indentada con opcion falsa y `/autom` al inicio de linea de un bloque: los dos en rojo).
