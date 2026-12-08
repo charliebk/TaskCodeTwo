@@ -6,10 +6,10 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-08
 dependencias: [TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084]
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Tarea F8-5 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F3-
 ## Criterios de aceptacion
 - [ ] Una persona nueva hace su primera tarea en 15 min
 - [ ] Cumple lo que pide la tarea F8-5 del plan y los requisitos que cita
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-08T17:53:17Z | plan | automatico | persona | 0.22.0 |
