@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <rama>] [--json]; --config y --borrar-tareas solo con --proyecto",
         en: "usage: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <branch>] [--json]; --config and --borrar-tareas only with --proyecto",
     }
+    QUE_DESINSTALAR {
+        es: "Quita tc2 de la maquina o del proyecto; con --simular solo muestra el plan.",
+        en: "Removes tc2 from the machine or the project; with --simular it only shows the plan.",
+    }
     NOMBRE_NO_COINCIDE {
         es: "--borrar-tareas exige el nombre exacto de la rama de estado, {rama}; se recibio «{nombre}». No se ha tocado nada",
         en: "--borrar-tareas needs the exact name of the state branch, {rama}; got «{nombre}». Nothing was touched",

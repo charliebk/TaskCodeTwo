@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: init [--simular] [--aplicar-puertas] [--json]",
         en: "usage: init [--simular] [--aplicar-puertas] [--json]",
     }
+    QUE_INIT {
+        es: "Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan.",
+        en: "Prepares the project to work with tc2; with --simular it only shows the plan.",
+    }
     PUERTAS_SIN_PLATAFORMA {
         es: "--aplicar-puertas necesita hablar con la plataforma como persona y no puede ({motivo}). No se ha tocado nada: resuelvelo (remoto origin, TC2_TOKEN_PERSONA en un terminal, la clave plataforma) y repite tc2 init --aplicar-puertas",
         en: "--aplicar-puertas needs to talk to the platform as the person and cannot ({motivo}). Nothing was touched: fix it (origin remote, TC2_TOKEN_PERSONA in a terminal, the plataforma key) and run tc2 init --aplicar-puertas again",

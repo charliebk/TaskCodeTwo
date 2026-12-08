@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: start [--json] TASK-NNN",
         en: "usage: start [--json] TASK-NNN",
     }
+    QUE_START {
+        es: "Toma una tarea y abre su rama.",
+        en: "Takes a task and opens its branch.",
+    }
     RAMA_INVALIDA {
         es: "la rama {rama} de la tarea {id} no tiene la forma <tipo>/task-nnn-<slug>: corrigela en su tarea.md antes de empezarla",
         en: "branch {rama} of task {id} is not of the form <tipo>/task-nnn-<slug>: fix it in its tarea.md before starting it",

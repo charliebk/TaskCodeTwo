@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: import [--json] [--simular] [--sprint <N>] <fichero>",
         en: "usage: import [--json] [--simular] [--sprint <N>] <file>",
     }
+    QUE_IMPORT {
+        es: "Da de alta varias tareas a partir de un fichero.",
+        en: "Creates several tasks from a file.",
+    }
     NO_SE_LEE {
         es: "no se puede leer {ruta}: {error}. No se ha importado nada",
         en: "cannot read {ruta}: {error}. Nothing was imported",
@@ -132,5 +136,9 @@ crate::i18n::textos! {
     USO_NEW_CAMPOS {
         es: "uso: new [--json] \"<titulo>\" [--tipo <tipo>] [--objetivo \"<texto>\"] [--criterio \"<texto>\"]... [--etiqueta <e>]... [--complejidad <c>] [--sprint <N>] [--dependencia TASK-NNN]...",
         en: "usage: new [--json] \"<title>\" [--tipo <type>] [--objetivo \"<text>\"] [--criterio \"<text>\"]... [--etiqueta <tag>]... [--complejidad <c>] [--sprint <N>] [--dependencia TASK-NNN]...",
+    }
+    QUE_NEW_CAMPOS {
+        es: "Da de alta una tarea con su titulo, objetivo y criterios.",
+        en: "Creates a task with its title, goal and criteria.",
     }
 }

@@ -6,6 +6,10 @@ crate::i18n::textos! {
         es: "uso: plan [--json] TASK-NNN [--carril fix|funcionalidad|riesgo-alto] | plan guardar [--json] TASK-NNN <destino> <fichero>",
         en: "usage: plan [--json] TASK-NNN [--carril fix|funcionalidad|riesgo-alto] | plan guardar [--json] TASK-NNN <destination> <file>",
     }
+    QUE_PLAN {
+        es: "Abre la fase de diseno de una tarea y guarda su plan.",
+        en: "Opens the design phase of a task and saves its plan.",
+    }
     DESTINO_INVALIDO {
         es: "el destino {destino} no vale: solo plan-final.md o brainstorm/salida-<rol>-<n>.md, con <rol> uno de {roles}",
         en: "destination {destino} is not valid: only plan-final.md or brainstorm/salida-<rol>-<n>.md, with <rol> one of {roles}",
@@ -65,6 +69,10 @@ crate::i18n::textos! {
     USO_APPROVE {
         es: "uso: approve [--json] TASK-NNN [--pedir-cambios <fichero>] | approve [--json] --hito <n>",
         en: "usage: approve [--json] TASK-NNN [--pedir-cambios <file>] | approve [--json] --hito <n>",
+    }
+    QUE_APPROVE {
+        es: "Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito.",
+        en: "Approves the plan of a task or asks for changes; also approves a milestone.",
     }
     HITO_VACIO {
         es: "el hito {hito} no tiene ninguna tarea abierta: comprueba el numero con tc2 roadmap",

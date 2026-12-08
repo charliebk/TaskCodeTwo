@@ -1,0 +1,341 @@
+# tc2 reference
+
+<!-- Generated from the tc2 catalog (tc2::referencia): do not edit it by hand. Regenerate it with TC2_ESCRIBIR_REFERENCIA=1 cargo test -p tc2 --test referencia. -->
+
+All the tc2 commands. In the terminal, tc2 ayuda <command> gives the same.
+
+| Command | What it does |
+|---|---|
+| [`actualizar`](#actualizar) | Updates tc2 itself to the latest or to the given version. |
+| [`actualizar-rama`](#actualizar-rama) | Brings the new changes of its base into the task branch. |
+| [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. |
+| [`auto`](#auto) | Takes a task through its whole cycle in automatic mode, stopping at the human gates. |
+| [`ayuda`](#ayuda) | Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md. |
+| [`board`](#board) | Shows the task board by state. |
+| [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
+| [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it. |
+| [`descartar`](#descartar) | Discards a task with its reason, without deleting it. |
+| [`desinstalar`](#desinstalar) | Removes tc2 from the machine or the project; with --simular it only shows the plan. |
+| [`doctor`](#doctor) | Checks that the machine and the project are ready to work. |
+| [`espejo`](#espejo) | Copies the board into a platform issue for people who do not use tc2. |
+| [`estimar`](#estimar) | Estimates the duration of a task or measures the error of its estimate. |
+| [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. |
+| [`guardar`](#guardar) | Commits the given paths with their message. |
+| [`hallazgos`](#hallazgos) | Peer review tools: validates, groups and summarizes findings. |
+| [`identidad`](#identidad) | Says which GitHub or GitLab account you work with. |
+| [`import`](#import) | Creates several tasks from a file. |
+| [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan. |
+| [`liberar`](#liberar) | Releases an assigned task so someone else can take it. |
+| [`lote`](#lote) | Chains several tasks in automatic mode with a token or time budget. |
+| [`metricas`](#metricas) | Measures time per phase, rounds, findings and tokens per task and per version. |
+| [`new`](#new) | Creates a task with its title, goal and criteria. |
+| [`next`](#next) | Says which task is ready to start, by dependencies and priority. |
+| [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
+| [`plan`](#plan) | Opens the design phase of a task and saves its plan. |
+| [`reanudar`](#reanudar) | Resumes a paused task. |
+| [`reasignar`](#reasignar) | Hands a task over to another person. |
+| [`release`](#release) | Publishes a version: opens and merges the develop to main PR with its notes. |
+| [`review`](#review) | Pushes the task branch and opens its PR for review. |
+| [`revisoras`](#revisoras) | Picks the reviewers that apply to the changed paths. |
+| [`roadmap`](#roadmap) | Shows the order of the tasks by dependencies, for the whole team. |
+| [`seleccion`](#seleccion) | Shows the roles that apply to a task, without writing anything. |
+| [`start`](#start) | Takes a task and opens its branch. |
+| [`status`](#status) | Summarizes the state of the project in a few lines. |
+| [`verificar`](#verificar) | Runs the project verification with the given profile. |
+| [`version`](#version) | Shows the installed tc2 version and the data of its executable. |
+
+## actualizar
+
+Updates tc2 itself to the latest or to the given version.
+
+```text
+tc2 actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json] (updating a project, without --cli, comes with F9-2)
+```
+
+## actualizar-rama
+
+Brings the new changes of its base into the task branch.
+
+```text
+tc2 actualizar-rama [--json]
+```
+
+## approve
+
+Approves the plan of a task or asks for changes; also approves a milestone.
+
+```text
+tc2 approve [--json] TASK-NNN [--pedir-cambios <file>] | approve [--json] --hito <n>
+```
+
+## auto
+
+Takes a task through its whole cycle in automatic mode, stopping at the human gates.
+
+```text
+tc2 auto [--json] TASK-NNN
+```
+
+## ayuda
+
+Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md.
+
+```text
+tc2 ayuda [--json] [<command>]
+```
+
+## board
+
+Shows the task board by state.
+
+```text
+tc2 board [--sin-plataforma] [--json]
+```
+
+## compatible
+
+Says whether this tc2 supports a range of protocol versions.
+
+```text
+tc2 compatible [--json] --protocolo <A-B> (A and B integers, A <= B)
+```
+
+## confiar
+
+Trusts a command from the repo configuration so tc2 can run it.
+
+```text
+tc2 confiar [--json] <key>
+```
+
+## descartar
+
+Discards a task with its reason, without deleting it.
+
+```text
+tc2 descartar [--json] TASK-NNN "<reason>"
+```
+
+## desinstalar
+
+Removes tc2 from the machine or the project; with --simular it only shows the plan.
+
+```text
+tc2 desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <branch>] [--json]; --config and --borrar-tareas only with --proyecto
+```
+
+## doctor
+
+Checks that the machine and the project are ready to work.
+
+```text
+tc2 doctor [--recursos] [--json]
+```
+
+## espejo
+
+Copies the board into a platform issue for people who do not use tc2.
+
+```text
+tc2 espejo [--json]
+```
+
+## estimar
+
+Estimates the duration of a task or measures the error of its estimate.
+
+```text
+tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
+```
+
+## finish
+
+Merges the task PR if its gates are green and marks the task as finished.
+
+```text
+tc2 finish [--json] TASK-NNN
+```
+
+## guardar
+
+Commits the given paths with their message.
+
+```text
+tc2 guardar "<message>" <paths...> [--json]
+```
+
+## hallazgos
+
+Peer review tools: validates, groups and summarizes findings.
+
+```text
+tc2 hallazgos [--json] validar --respuesta <file> --diff <file> --revisora <id> [--informe <report.json>] [--abiertos <open.json>] [--salida <output.json>] [--resumen <output.md>] [--prosa <output.md>] | hallazgos [--json] veredicto --salida <folder> [--hallazgos <validar-output.json>]... [--extra <lines.txt>] [--ronda <ronda.json>] | hallazgos [--json] anterior --check-runs <json>... [--origen <app-id>] | hallazgos [--json] ronda --check-runs <json>... [--anotaciones <json>]... --rutas <nul-file> [--tarea TASK-NNN] [--origen <app-id>] --salida <folder> | hallazgos [--json] abiertos --ronda <ronda.json> --detalle <detail.json> --salida <folder> | hallazgos [--json] desde --anterior <sha> --head <sha> --base <ref> | hallazgos [--json] prompt --revisora <id> --contexto <file> [--skill <SKILL.md>] [--seccion <section.md>] [--abiertos <open.md>] --diff <file> --bytes <n> --tope <n> --salida <prompt.md> | hallazgos [--json] candidatos --base <ref> | hallazgos [--json] instrucciones
+```
+
+## identidad
+
+Says which GitHub or GitLab account you work with.
+
+```text
+tc2 identidad [--json]
+```
+
+## import
+
+Creates several tasks from a file.
+
+```text
+tc2 import [--json] [--simular] [--sprint <N>] <file>
+```
+
+## init
+
+Prepares the project to work with tc2; with --simular it only shows the plan.
+
+```text
+tc2 init [--simular] [--aplicar-puertas] [--json]
+```
+
+## liberar
+
+Releases an assigned task so someone else can take it.
+
+```text
+tc2 liberar [--json] TASK-NNN
+```
+
+## lote
+
+Chains several tasks in automatic mode with a token or time budget.
+
+```text
+tc2 lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name> [--reanudar] [--presupuesto-tokens <N>] [--presupuesto-tiempo <minutes>] [--informe] (integers greater than 0)
+```
+
+## metricas
+
+Measures time per phase, rounds, findings and tokens per task and per version.
+
+```text
+tc2 metricas [--json] [--por-version | --informe X.Y.Z] [--hasta YYYY-MM-DD] [--repo DIR]...
+```
+
+## new
+
+Creates a task with its title, goal and criteria.
+
+```text
+tc2 new [--json] "<title>" [--tipo <type>] [--objetivo "<text>"] [--criterio "<text>"]... [--etiqueta <tag>]... [--complejidad <c>] [--sprint <N>] [--dependencia TASK-NNN]...
+```
+
+## next
+
+Says which task is ready to start, by dependencies and priority.
+
+```text
+tc2 next [--json]
+```
+
+## pausa
+
+Pauses a task in progress and saves a note to resume it.
+
+```text
+tc2 pausa [--json] TASK-NNN [--nota "<text>"] [--sesion <id>]
+```
+
+## plan
+
+Opens the design phase of a task and saves its plan.
+
+```text
+tc2 plan [--json] TASK-NNN [--carril fix|funcionalidad|riesgo-alto] | plan guardar [--json] TASK-NNN <destination> <file>
+```
+
+## reanudar
+
+Resumes a paused task.
+
+```text
+tc2 reanudar [--json] TASK-NNN
+```
+
+## reasignar
+
+Hands a task over to another person.
+
+```text
+tc2 reasignar [--json] TASK-NNN <login>
+```
+
+## release
+
+Publishes a version: opens and merges the develop to main PR with its notes.
+
+```text
+tc2 release [--json] vX.Y.Z
+```
+
+## review
+
+Pushes the task branch and opens its PR for review.
+
+```text
+tc2 review [--json] TASK-NNN
+```
+
+## revisoras
+
+Picks the reviewers that apply to the changed paths.
+
+```text
+tc2 revisoras [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN] [--carril <lane>] [--complejidad <level>] [--plugin <name>=<folder>]... [--informe <file> --seccion <output> [--artefacto <name>]] [--ronda <n>] [--detalle <output.json>]
+```
+
+## roadmap
+
+Shows the order of the tasks by dependencies, for the whole team.
+
+```text
+tc2 roadmap [--comparar | --escribir | --grafo] [--json]
+```
+
+## seleccion
+
+Shows the roles that apply to a task, without writing anything.
+
+```text
+tc2 seleccion [--json] TASK-NNN | --tarea-fichero <tarea.md> [--rutas <file>]; give the task by its ID (state branch) or by file
+```
+
+## start
+
+Takes a task and opens its branch.
+
+```text
+tc2 start [--json] TASK-NNN
+```
+
+## status
+
+Summarizes the state of the project in a few lines.
+
+```text
+tc2 status [--json] | status --seguir
+```
+
+## verificar
+
+Runs the project verification with the given profile.
+
+```text
+tc2 verificar [--json] --perfil <rapida|impacto|completa|pesada> [--hook]
+```
+
+## version
+
+Shows the installed tc2 version and the data of its executable.
+
+```text
+tc2 version [--json]
+```

@@ -6,6 +6,10 @@ crate::i18n::textos! {
         es: "uso: confiar [--json] <clave>",
         en: "usage: confiar [--json] <key>",
     }
+    QUE_CONFIAR {
+        es: "Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla.",
+        en: "Trusts a command from the repo configuration so tc2 can run it.",
+    }
     CLAVES_CONFIABLES {
         es: "{uso} (se pueden confiar: {claves})",
         en: "{uso} (keys that can be trusted: {claves})",
@@ -41,6 +45,10 @@ crate::i18n::textos! {
     USO_VERIFICAR {
         es: "uso: verificar [--json] --perfil <rapida|impacto|completa|pesada> [--hook]",
         en: "usage: verificar [--json] --perfil <rapida|impacto|completa|pesada> [--hook]",
+    }
+    QUE_VERIFICAR {
+        es: "Lanza la verificacion del proyecto con el perfil indicado.",
+        en: "Runs the project verification with the given profile.",
     }
     SIN_VERIFICACION {
         es: "{ruta} no declara verificacion: declara verificacion.comando, verificacion.shell y sus perfiles",

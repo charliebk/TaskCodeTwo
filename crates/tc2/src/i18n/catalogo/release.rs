@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: release [--json] vX.Y.Z",
         en: "usage: release [--json] vX.Y.Z",
     }
+    QUE_RELEASE {
+        es: "Publica una version: abre y mergea el PR de develop a main con sus notas.",
+        en: "Publishes a version: opens and merges the develop to main PR with its notes.",
+    }
     VERSION_NO_MAYOR {
         es: "la version {tag} no es mayor que la ultima publicada en main ({ultimo}): pide una mayor",
         en: "version {tag} is not greater than the last one published on main ({ultimo}): ask for a greater one",

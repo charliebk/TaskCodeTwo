@@ -5,6 +5,10 @@ crate::i18n::textos! {
         es: "uso: finish [--json] TASK-NNN",
         en: "usage: finish [--json] TASK-NNN",
     }
+    QUE_FINISH {
+        es: "Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada.",
+        en: "Merges the task PR if its gates are green and marks the task as finished.",
+    }
     CARRIL_NO_SOPORTADO {
         es: "la rama {rama} de la tarea {id} no va contra develop ni es un hotfix/* contra main: finish integra en develop y los hotfix/* en main (los lotes los integra lote)",
         en: "branch {rama} of task {id} neither targets develop nor is a hotfix/* against main: finish merges into develop and hotfix/* into main (batches are merged by lote)",
