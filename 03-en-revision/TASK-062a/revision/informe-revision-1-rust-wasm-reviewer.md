@@ -10,9 +10,9 @@ Valoracion del revisor: aprobado (sin CRITICO ni IMPORTANTE; 3 MENOR).
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| MEN-1 | MENOR | aceptado (anotado en ## Resultado) | crates/tc2/src/referencia.rs (`orden`, brazo `[nombre]`) | implementacion |
-| MEN-2 | MENOR | corregido (f75fd4a3) | crates/tc2/tests/referencia.rs | implementacion |
-| MEN-3 | MENOR | corregido (f75fd4a3) | crates/tc2/src/lib.rs (`uso_global`) | implementacion |
+| MEN-1 | MENOR | aceptado | crates/tc2/src/referencia.rs (`orden`, brazo `[nombre]`) | implementacion |
+| MEN-2 | MENOR | corregido | crates/tc2/tests/referencia.rs | implementacion |
+| MEN-3 | MENOR | corregido | crates/tc2/src/lib.rs (`uso_global`) | implementacion |
 
 ### MEN-1
 `tc2 ayuda plan guardar` da `motivo=argumentos-de-mas` y codigo 2, aunque `plan guardar` es una subforma documentada en el uso de `plan`. La ayuda solo explica la orden de primer nivel. Reproduccion: `tc2 ayuda plan guardar` -> rc=2, `ayuda uso motivo=argumentos-de-mas`.
@@ -52,3 +52,5 @@ Revisado sin hallazgos: los `QUE_*` de los 24 catalogos; los cuatro criterios co
 
 - `crates/tc2/tests/referencia.rs` (parte de tests del diff, excluida del embebido).
 - `.gitattributes` y `docs/referencia.md` en el clon, para comprobar `eol=lf` y ausencia de CR.
+
+Corregidos en f75fd4a3; los aceptados, con su motivo en el ## Resultado de tarea.md.

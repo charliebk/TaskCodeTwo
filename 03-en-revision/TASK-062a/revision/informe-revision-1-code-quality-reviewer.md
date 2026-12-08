@@ -10,9 +10,9 @@ Valoracion del revisor: aprobado con observaciones (sin CRITICO; 1 IMPORTANTE qu
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| IMP-1 | IMPORTANTE | corregido (f75fd4a3) | crates/tc2/tests/referencia.rs (help_h_y_ayuda_dan_la_referencia) | implementacion |
-| MEN-1 | MENOR | corregido (f75fd4a3) | crates/tc2/src/i18n/catalogo/referencia.rs (INTRO) | implementacion |
-| MEN-2 | MENOR | aceptado (anotado en ## Resultado) | crates/tc2/src/lib.rs (`<orden> --help`) | plan |
+| IMP-1 | IMPORTANTE | corregido | crates/tc2/tests/referencia.rs (help_h_y_ayuda_dan_la_referencia) | implementacion |
+| MEN-1 | MENOR | corregido | crates/tc2/src/i18n/catalogo/referencia.rs (INTRO) | implementacion |
+| MEN-2 | MENOR | aceptado | crates/tc2/src/lib.rs (`<orden> --help`) | plan |
 
 ### Reproduccion realizada
 
@@ -56,3 +56,5 @@ Nota sin severidad: la comparacion de deriva normaliza `\r\n` antes de comparar 
 
 - `crates/tc2/src/referencia.rs`, `crates/tc2/tests/referencia.rs` y el diff de `lib.rs`, del catalogo i18n y de `i18n/mod.rs`: necesarios para los mutantes.
 - `.github/scripts/comprobar-repo.sh`: ejecutado para comprobar los enlaces de `docs/`.
+
+Corregidos en f75fd4a3; los aceptados, con su motivo en el ## Resultado de tarea.md.
