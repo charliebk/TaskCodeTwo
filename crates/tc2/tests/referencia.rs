@@ -232,7 +232,8 @@ fn ordenes_de_las_guias_pasan_el_parser() {
             }
         }
         let skills = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../plugin/skills");
-        // Las `/x` citadas en el texto y las que abren una linea de un bloque.
+        // Las `/x` citadas en el texto y las que abren una linea de un bloque;
+        // una ruta (`/usr/bin/env`) no es una skill.
         let lineas_skill = guia.lines().filter(|l| l.trim_start().starts_with('/'));
         let citas = guia.split("`/").skip(1);
         for trozo in citas.chain(lineas_skill.map(|l| &l.trim_start()[1..])) {
@@ -240,6 +241,9 @@ fn ordenes_de_las_guias_pasan_el_parser() {
                 .chars()
                 .take_while(|c| c.is_ascii_lowercase() || *c == '-')
                 .collect();
+            if trozo[skill.len()..].starts_with('/') {
+                continue;
+            }
             assert!(
                 skills.join(&skill).join("SKILL.md").is_file(),
                 "{fichero}: /{skill} no es una skill de plugin/skills"
