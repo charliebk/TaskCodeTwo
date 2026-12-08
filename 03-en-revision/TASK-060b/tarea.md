@@ -55,6 +55,7 @@ Clave `rutas_metodo` (claves, validación, config), subir `ficheros_de_rama` de 
 | 2026-12-08T09:52:12Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-08T09:52:21Z | start | automatico | persona | 0.22.0 |
 | 2026-12-08T10:30:17Z | review | automatico | persona | 0.22.0 |
+| 2026-12-08T10:48:17Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
