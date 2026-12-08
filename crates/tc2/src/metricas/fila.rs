@@ -171,7 +171,7 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
     f
 }
 
-fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option<u64>; 5]) -> Fila {
+pub(crate) fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option<u64>; 5]) -> Fila {
     Fila {
         proyecto: proyecto.to_owned(),
         id: id.to_owned(),
