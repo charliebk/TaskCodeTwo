@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 225 min (de la rama abierta al cierre con merge; senales: 1 fichero de codigo nuevo y 6 tocados, 3 capas (datos, calculo puro, presentacion con i18n), 2 criterios (uno vago), 3 literales de `Fila` en tests a arreglar, revision con al menos una ronda de correcciones; sin calibrar con `tc2 estimacion`)
+Duracion estimada: 70 min (parte a del troceo; la tarea entera estimaba 225 min)
 
 **Forma.** Modulo puro nuevo `crates/tc2/src/metricas/acierto.rs`: recibe las `Fila` ya leidas y devuelve grupos con su indice y, por cada comparacion posible, cual rinde peor. Las filas ganan la eleccion anotada (`roles.<rol>`) y los hallazgos desglosados por revisora, clase, severidad y ronda. Sale por `tc2 metricas --acierto` y por una seccion nueva de `--informe X.Y.Z`. Sin fuente de datos ni orden nueva: se extiende `fuente::filas -> fila/con_hallazgos -> agregado/informe -> mod.rs`.
 
@@ -131,3 +131,7 @@ Ninguno es pesado.
 4. Comparar modelos solo dentro de un estrato, con `sin-contraste`: aceptado con la formula.
 5. Troceo: si, en a, b y c.
 6. Validez con pocas tareas: publicar siempre `n` y `sin-diferencia-clara` (parte de la formula aceptada).
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-08: TASK-089a, TASK-089b, TASK-089c, todas en la misma rama. Este plan es el de TASK-089a; las demas partes se planifican al empezarlas.
