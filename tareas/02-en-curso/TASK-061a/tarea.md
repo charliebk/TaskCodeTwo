@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
 asignado_a: charlie.bk@gmail.com
@@ -46,6 +46,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-08T11:25:12Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-08T11:51:00Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-08T11:51:01Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
