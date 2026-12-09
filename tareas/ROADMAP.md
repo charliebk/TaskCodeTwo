@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-089c, TASK-090, TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183, TASK-184
+- **En marcha:** TASK-089c (en diseño)
+- **Listas para empezar:** TASK-090, TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183, TASK-184
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -205,7 +205,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-062b | guía de una página y ensayo cronometrado (parte b de TASK-062) | — | TASK-062a | ✅ terminada |
 | — | TASK-089a | datos de eleccion, hallazgos desglosados y escapados (parte a de TASK-089) | — | TASK-058a, TASK-085 | ✅ terminada |
 | — | TASK-089b | formula pura y `tc2 metricas --acierto` (parte b de TASK-089) | — | TASK-089a | ✅ terminada |
-| 1 | TASK-089c | el acierto en el informe por version (parte c de TASK-089) | — | TASK-089b | lista para empezar |
+| 1 | TASK-089c | el acierto en el informe por version (parte c de TASK-089) | — | TASK-089b | ▶ en diseño |
 | 2 | TASK-090 | F8-7 Metricas finales de cada tarea y de cada lote | — | TASK-058a, TASK-058b, TASK-083 | lista para empezar |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
