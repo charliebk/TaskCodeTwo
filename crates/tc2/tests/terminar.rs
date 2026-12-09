@@ -40,6 +40,7 @@ use tc2::estado::{self, Operacion};
 use tc2::git::Git;
 use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::identidad::Quien;
+use tc2::metricas::resumen::Resumen;
 use tc2::plataforma::{Paso, Plataforma, PrAbierto, Rol, puertas};
 use tc2::tarea::Documento;
 use tc2::{ciclo, release, revision, terminar, toma};
@@ -181,7 +182,22 @@ fn en_revision_con_hueco(
 
 /// `finish TASK-001` en `dir` con la plataforma `p`.
 fn finish<P: Parcial + Clone + 'static>(g: &Git, dir: &Path, p: &P) -> Informe {
-    lanzar(g, dir, p, |e| terminar::terminar_en(e, FEATURE.id))
+    finish_y_resumen(g, dir, p).0
+}
+
+/// [`finish`] con el resumen de la tarea (F8-7).
+fn finish_y_resumen<P: Parcial + Clone + 'static>(
+    g: &Git,
+    dir: &Path,
+    p: &P,
+) -> (Informe, Option<Resumen>) {
+    let mut resumen = None;
+    let i = lanzar(g, dir, p, |e| {
+        let (i, r) = terminar::terminar_en(e, FEATURE.id);
+        resumen = r;
+        i
+    });
+    (i, resumen)
 }
 
 /// La orden `orden` (`finish` o `release`) lanzada por ana en `dir` con la
@@ -343,7 +359,10 @@ fn finish_esperando_no_mergea_ni_escribe() {
 /// T4 (CA3) y T5 (CA4): en verde, `merge-pr` con el `sha` del PR, la tarea
 /// `terminada` con su fila `finish` y el `ROADMAP.md` en el mismo commit, el
 /// worktree quitado, la rama en `origin` y `develop` al dia; repetir sale
-/// `sin-cambios` sin pedir nada a la plataforma.
+/// `sin-cambios` sin pedir nada a la plataforma. TASK-090a (criterios 2 a
+/// 4): el mismo commit lleva `## Duracion` (estimacion sin cifras: el motivo; con
+/// los commits de `develop` leidos tras el merge, sin `historia: sin-log`)
+/// y repetir da el mismo resumen.
 #[test]
 fn finish_en_verde_mergea_termina_y_repetir_converge() {
     let f = Fixture::nueva("finish-verde");
@@ -364,7 +383,7 @@ fn finish_en_verde_mergea_termina_y_repetir_converge() {
         ..Apuntes::default()
     });
 
-    let i = finish(&g, &clon, &doble);
+    let (i, resumen) = finish_y_resumen(&g, &clon, &doble);
 
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(i.valor("pr"), Some("12"));
@@ -384,6 +403,13 @@ fn finish_en_verde_mergea_termina_y_repetir_converge() {
         &["show", &format!("{}:TASK-001/tarea.md", estado::RAMA)],
     );
     assert!(tarea.contains("finish"), "{tarea}");
+    assert!(
+        tarea.contains("## Duracion\n\nmotivo: sin-cifras\n\n## Transiciones"),
+        "{tarea}"
+    );
+    let resumen = resumen.expect("resumen de finish");
+    assert_eq!(resumen.id, FEATURE.id);
+    assert_eq!(resumen.rondas, Some(1));
     let worktrees = f.crudo(&clon, &["worktree", "list", "--porcelain"]);
     assert!(!worktrees.contains("TASK-001"), "{worktrees}");
     let rama = format!("refs/heads/{RAMA}");
@@ -394,8 +420,9 @@ fn finish_en_verde_mergea_termina_y_repetir_converge() {
     );
 
     // T5: repetir no pide nada a la plataforma (`Nada` hace `panic!`).
-    let i = finish(&g, &clon, &Nada);
+    let (i, otra_vez) = finish_y_resumen(&g, &clon, &Nada);
     assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+    assert_eq!(otra_vez, Some(resumen));
 }
 
 /// IMP-1 y MEN-1 de la ronda 1: sin PR abierto y con la rama sin integrar,
@@ -804,7 +831,7 @@ fn finish_de_dos_tareas_en_paralelo_no_toca_el_changelog() {
             )),
             ..Apuntes::default()
         });
-        let i = lanzar(&g, &clon, &doble, |e| terminar::terminar_en(e, caso.id));
+        let i = lanzar(&g, &clon, &doble, |e| terminar::terminar_en(e, caso.id).0);
         assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
         assert_eq!(doble.merges.borrow().len(), 1, "{}", caso.id);
     }

@@ -33,6 +33,7 @@ pub mod fuente;
 pub mod hallazgos;
 pub mod informe;
 pub mod presupuesto;
+pub mod resumen;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
