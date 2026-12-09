@@ -57,8 +57,9 @@ fn tres(v: &serde_json::Value) -> (&str, &str, &str) {
 
 /// C1: sin configuracion en la base rige el suelo: codigo da fix (con la
 /// ruta que lo da), `.github/` da riesgo alto y, con la tarea de `tc2 new`
-/// (una feature), docs sube a funcionalidad. Una tarea que no existe solo
-/// avisa.
+/// (una feature), docs sube a funcionalidad y `.taskcode/` la pasa a riesgo
+/// alto (el mayor de los dos); sin nada, funcionalidad. Una tarea que no
+/// existe solo avisa.
 #[test]
 fn carril_por_rutas_y_por_tarea() {
     let f = Fixture::nueva("carril-c1");
@@ -82,6 +83,16 @@ fn carril_por_rutas_y_por_tarea() {
         ("funcionalidad", "errata", "funcionalidad"),
         "{v}"
     );
+    // ... y las rutas suben por encima de la tarea: el mayor de los dos.
+    let (_, v) = carril(&f, &clon, &["--tarea", "TASK-001"], ".taskcode/x.yml\n");
+    assert_eq!(
+        tres(&v),
+        ("riesgo-alto", "riesgo-alto", "funcionalidad"),
+        "{v}"
+    );
+    // Sin rutas ni tarea: funcionalidad.
+    let (_, v) = carril(&f, &clon, &[], "");
+    assert_eq!(tres(&v), ("funcionalidad", "ninguno", "ninguno"), "{v}");
 
     let (codigo, v) = carril(&f, &clon, &["--tarea", "TASK-009"], "docs/x.md\n");
     assert_eq!(codigo, Some(0), "{v}");
