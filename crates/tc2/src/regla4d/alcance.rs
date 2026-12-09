@@ -93,7 +93,7 @@ pub fn diluvio(numstat: &[(String, u64, u64)], minutos: Option<u64>) -> Option<(
         .filter(|(r, _, _)| !fuera_del_diluvio(r))
         .map(|(_, mas, menos)| mas + menos)
         .sum();
-    let umbral = minutos.map_or(UMBRAL_SIN_DURACION, |m| m * LINEAS_POR_MINUTO);
+    let umbral = minutos.map_or(UMBRAL_SIN_DURACION, |m| m.saturating_mul(LINEAS_POR_MINUTO));
     (lineas > umbral).then_some((lineas, umbral))
 }
 
@@ -225,6 +225,8 @@ mod tests {
         );
         assert_eq!(duracion_estimada("Duracion estimada:  min (senales)"), None);
         assert_eq!(duracion_estimada("Duracion estimada: 0 min"), None);
+        // Una duracion enorme no desborda el umbral.
+        assert_eq!(diluvio(&n(&[("src/a.rs", 1, 0)]), Some(u64::MAX)), None);
     }
 
     #[test]
