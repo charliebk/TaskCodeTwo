@@ -1221,6 +1221,31 @@ fn fin_cierra_las_integradas_con_duracion() {
         assert!(t.contains("\nestado: \"en-revision\"\n"), "{id}: {t}");
     }
 
+    // MEN-1 de la ronda 1: con solo la primera integrada en `develop` (su
+    // `sha`, sin la segunda) tampoco cierra nada.
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    let primera = diario
+        .lines()
+        .find(|x| x.contains("\"evento\":\"integrada\""))
+        .and_then(|x| x.split("\"sha\":\"").nth(1))
+        .map(|x| x[..40].to_owned())
+        .unwrap();
+    b.ci.git(&["fetch", "-q", "origin"]);
+    b.ci.git(&["checkout", "-q", "-B", "dev", "origin/develop"]);
+    b.ci.git(&["merge", "-q", "--no-ff", "-m", "Solo la primera", &primera]);
+    b.ci.git(&["push", "-q", "origin", "HEAD:refs/heads/develop"]);
+    let parcial = b.correr(&p, 1, None);
+    assert_eq!(
+        (parcial[0].resultado, parcial[0].valor("motivo")),
+        (Resultado::Esperando, Some("merge-pr")),
+        "{}",
+        parcial[0].linea()
+    );
+    for id in ["TASK-001", "TASK-002"] {
+        let t = f.publicado(&bare, &format!("{id}/tarea.md"));
+        assert!(t.contains("\nestado: \"en-revision\"\n"), "{id}: {t}");
+    }
+
     mergear_pr_final(&b);
     let cierre = b.correr(&p, 1, None);
     let l = cierre[0].linea();

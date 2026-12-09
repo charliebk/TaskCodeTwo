@@ -58,7 +58,13 @@ Para una secuencia de tareas sin preguntas (`/auto lote TASK-a..TASK-b
   (`etapa=fin` con `cerradas=`), como `finish`: cada una tiene que tener
   rellena su `## Resultado`. Las que no puede cerrar salen en
   `sin-cerrar=<id>:<motivo>`; dile a la persona el motivo y, cuando lo
-  arregle, repite la llamada.
+  arregle, repite la llamada. Si ninguna se pudo cerrar, la linea es
+  `rechazada motivo=sin-cerrar`; si ya estaban todas cerradas,
+  `sin-cambios`: en los dos casos, para.
+- Si tras el merge la linea sigue en `esperando motivo=merge-pr`, el PR se
+  integro con squash o rebase y los commits del lote no estan en
+  `develop`: no repitas en bucle; dile a la persona que lo mergee sin
+  squash (merge commit).
 - `etapa=parar`: el lote para; dile a la persona `tarea`, `motivo` y `pr`.
   Nunca lo arregles saltandote la parada.
 - El CLI rechaza el lote si el entorno trae la credencial de la persona
