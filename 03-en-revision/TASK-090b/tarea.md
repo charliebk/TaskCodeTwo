@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1133462
-tokens_implementacion: null
+tokens_implementacion: 9308122
 tokens_revision: null
 creado: 2026-12-09
 actualizado: 2026-12-09
@@ -40,12 +40,14 @@ Toca `metricas/fila.rs` (`duracion`), `metricas/agregado.rs` e `metricas/informe
 | 2026-12-09T05:36:56Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T08:46:07Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T08:46:08Z | start | automatico | persona | 0.22.0 |
+| 2026-12-09T09:15:32Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-09T08:46:06Z | diseno | agente:aa81002c0a5bee362 | 36 | 87672 | 1031987 | 13767 | 29 | 1133462 | - | - |
+| 2026-12-09T09:15:32Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 64 | 37573 | 9251347 | 19138 | 3 | 9308122 | - | - |
 
 ## Autorrevision
 
