@@ -40,6 +40,7 @@ Toca `metricas/informe.rs`, `metricas/mod.rs`, i18n; la mitad de `--informe` del
 | 2026-12-09T01:29:53Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-09T01:29:54Z | start | automatico | persona | 0.22.0 |
 | 2026-12-09T01:51:54Z | review | automatico | persona | 0.22.0 |
+| 2026-12-09T02:19:39Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
