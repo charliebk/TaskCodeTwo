@@ -187,6 +187,11 @@ where
         ciclo::resultado::NOMBRE => de_una_tarea(ciclo::resultado::NOMBRE, (json, idioma), |e| {
             ciclo::orden_resultado(&resto, e)
         }),
+        ciclo::autorrevision::NOMBRE => {
+            de_una_tarea(ciclo::autorrevision::NOMBRE, (json, idioma), |e| {
+                ciclo::orden_autorrevision(&resto, e)
+            })
+        }
         ciclo::DESCARTAR => de_una_tarea(ciclo::DESCARTAR, (json, idioma), |e| {
             ciclo::orden_descartar(&resto, e)
         }),
@@ -1477,6 +1482,20 @@ mod tests {
             "actualizar-rama uso motivo=argumentos-de-mas
 "
         );
+    }
+
+    /// MEN-2 de la ronda 1 de TASK-175: `autorrevision` (y `resultado`, de
+    /// TASK-184) llegan por el despacho a su orden: sin id, `uso`.
+    #[test]
+    fn autorrevision_y_resultado_pasan_por_el_despacho() {
+        for orden in ["autorrevision", "resultado"] {
+            let s = ejecutar([orden]);
+            assert_eq!(
+                (s.codigo, s.stdout),
+                (2, format!("{orden} uso motivo=sin-id\n")),
+                "{orden}"
+            );
+        }
     }
 
     #[test]

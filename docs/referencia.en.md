@@ -10,6 +10,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`actualizar-rama`](#actualizar-rama) | Brings the new changes of its base into the task branch. |
 | [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. |
 | [`auto`](#auto) | Takes a task through its whole cycle in automatic mode, stopping at the human gates. |
+| [`autorrevision`](#autorrevision) | Adds a 4D self-review line to ## Autorrevision of a task in progress or under review. |
 | [`ayuda`](#ayuda) | Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md. |
 | [`board`](#board) | Shows the task board by state. |
 | [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
@@ -75,6 +76,14 @@ Takes a task through its whole cycle in automatic mode, stopping at the human ga
 
 ```text
 tc2 auto [--json] TASK-NNN
+```
+
+## autorrevision
+
+Adds a 4D self-review line to ## Autorrevision of a task in progress or under review.
+
+```text
+tc2 autorrevision [--json] TASK-NNN <4D line>
 ```
 
 ## ayuda

@@ -51,6 +51,18 @@ crate::i18n::textos! {
         es: "el resultado lleva otra seccion (una linea que empieza por ## ): quitala, partiria el tarea.md",
         en: "the result contains another section (a line starting with ## ): remove it, it would split tarea.md",
     }
+    USO_AUTORREVISION {
+        es: "uso: autorrevision [--json] TASK-NNN <linea 4D>",
+        en: "usage: autorrevision [--json] TASK-NNN <4D line>",
+    }
+    QUE_AUTORREVISION {
+        es: "Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision.",
+        en: "Adds a 4D self-review line to ## Autorrevision of a task in progress or under review.",
+    }
+    LINEA_4D_INVALIDA {
+        es: "la linea no tiene la forma de la autorrevision 4D: `- 4D — <sha>: ... N tests mutados` (o `- 4D ronda K — ...`, `- 4D menores — ...`)",
+        en: "the line does not have the 4D self-review form: `- 4D — <sha>: ... N tests mutados` (or `- 4D ronda K — ...`, `- 4D menores — ...`)",
+    }
     USO_DESCARTAR {
         es: "uso: descartar [--json] TASK-NNN \"<motivo>\"",
         en: "usage: descartar [--json] TASK-NNN \"<reason>\"",

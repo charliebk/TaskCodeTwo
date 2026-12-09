@@ -50,10 +50,16 @@
 //!   de `plan guardar`); despues [`resultado::PonerResultado`] por la
 //!   transaccion, que escribe el `## Resultado` que `finish` exige.
 //!
+//! - `autorrevision [--json] TASK-NNN <linea...>` (TASK-175): los argumentos
+//!   (tras el id, unidos con un espacio, son la linea), `fetch` (exige red)
+//!   y quien la lanza; despues [`autorrevision::AnotarAutorrevision`] por la
+//!   transaccion, que anade la linea 4D que `review` exige.
+//!
 //! Lanzadas desde un worktree de tarea escriben el estado en el principal
 //! (lo localiza la transaccion). El entorno es el de `start`
 //! ([`crate::toma::Entorno`]).
 
+pub mod autorrevision;
 pub mod liberar;
 pub mod operacion;
 pub mod resultado;
@@ -144,6 +150,35 @@ fn paso_resultado(e: &Entorno<'_>, id: &str, fichero: &str) -> Result<Informe, I
         |r| crate::plan::grande_de(resultado::NOMBRE, r),
     )?;
     let op = resultado::PonerResultado::nueva(id, &quien, &texto, e.ahora);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
+    match t.resultado {
+        Resultado::Ok | Resultado::SinCambios => Ok(t),
+        _ => Err(con_dueno(t, op.base.dueno.login())),
+    }
+}
+
+/// `autorrevision TASK-NNN <linea...>` (TASK-175; sin `--json`, que quita
+/// `lib.rs`): los argumentos antes de nada; despues el remoto y quien la
+/// lanza. La linea son los argumentos tras el id unidos con un espacio, asi
+/// que va igual entrecomillada que suelta.
+pub fn orden_autorrevision(args: &[String], e: &Entorno<'_>) -> Informe {
+    let u = |motivo: &str| uso(autorrevision::NOMBRE, motivo, &txt::USO_AUTORREVISION);
+    let (id, linea) = match args {
+        [] => return u("sin-id"),
+        [id, ..] if !crate::tarea::id_valido(id) => return u("id-invalido"),
+        [_] => return u("sin-linea"),
+        [id, resto @ ..] => (id, resto.join(" ")),
+    };
+    let i = match paso_autorrevision(e, id, &linea) {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, autorrevision::NOMBRE, "id", id)
+}
+
+fn paso_autorrevision(e: &Entorno<'_>, id: &str, linea: &str) -> Result<Informe, Informe> {
+    git::traer(e.git, e.dir, autorrevision::NOMBRE)?;
+    let quien = (e.quien)()?;
+    let op = autorrevision::AnotarAutorrevision::nueva(id, &quien, linea, e.ahora);
     let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(t),
