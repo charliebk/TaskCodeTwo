@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-180-publicar-el-check-carril-en-ci
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 11142793
 tokens_revision: null
 creado: 2026-12-02
 actualizado: 2026-12-09
@@ -53,9 +53,16 @@ Objetivo de la tarea entera:
 | 2026-12-09T20:39:48Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T20:42:13Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T20:42:14Z | start | automatico | persona | 0.22.0 |
+| 2026-12-09T21:16:00Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — b19216a4
 - code-quality-reviewer — b19216a4
 - 4D — b19216a4: helper buscado (carril::minimo y efectivo, seleccion::orden::de_tarea; la lectura de rutas y de la tarea de revisoras extraida a rutas_de y tarea_de_estado en vez de copiarla; config::de_base_o_suelo para fallar cerrado; el patron de revision-ia.yml para el workflow), usos buscados (revisoras usa los dos helpers extraidos; el check carril lo exige puertas.rs con la App 15368, la que publica GITHUB_TOKEN), criterios citados (C1 en tests/carril.rs y el lint de carril.yml, C2 en carril_verde_de_actions_no_deja_esperando), 3 tests mutados (8 mutantes muertos)
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-09T21:16:00Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 94 | 68507 | 11040587 | 33605 | 1 | 11142793 | - | - |
