@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-089c (feature) — el acierto en el informe por version (parte c de TASK-089) (2026-12-09)
 - TASK-089b (feature) — formula pura y `tc2 metricas --acierto` (parte b de TASK-089) (2026-12-09)
 - TASK-089a (feature) — datos de eleccion, hallazgos desglosados y escapados (parte a de TASK-089) (2026-12-08)
 - TASK-062b (feature) — guía de una página y ensayo cronometrado (parte b de TASK-062) (2026-12-08)
