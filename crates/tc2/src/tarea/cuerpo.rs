@@ -505,10 +505,10 @@ fn es_linea_4d(linea: &str) -> bool {
 /// La linea 4D `linea` (con o sin espacios alrededor) leida con la regla
 /// que exige `review` (TASK-170b); `None` si no es una linea 4D o esta mal
 /// formada. La valida `tc2 autorrevision` antes de anotarla (TASK-175).
+/// Basta `leer_linea_4d`: entre `- 4D` y la raya solo admite nada,
+/// ` menores` o ` ronda K`, asi que ya descarta `- 4Dx`.
 pub fn linea_4d(linea: &str) -> Option<Autorrevision4d> {
-    es_linea_4d(linea)
-        .then(|| leer_linea_4d(linea.trim()))
-        .flatten()
+    leer_linea_4d(linea.trim())
 }
 
 /// Lee una linea 4D ya recortada; `None` si no tiene la forma de la adenda.
