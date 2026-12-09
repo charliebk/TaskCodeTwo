@@ -37,3 +37,6 @@ La puerta sin-autorrevision-4d despierta en la 2.0.0 y ninguna orden de tc2 escr
 | 2026-12-09T15:43:36Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T15:44:21Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T15:44:22Z | start | automatico | persona | 0.22.0 |
+- rust-wasm-reviewer — 92c366bd
+- code-quality-reviewer — 92c366bd
+- 4D — 92c366bd: helper buscado (ciclo::resultado como patron, Lanzada::tarea, Cuerpo::seccion y poner_seccion, el parser leer_linea_4d expuesto como tarea::linea_4d en vez de copiarlo), usos buscados (ninguna orden escribia ## Autorrevision; la skill auto la nombra), criterios citados (C1 y C2 en los doc de tests), 4 tests mutados (8 mutantes; uno sobrevivia y se quito el codigo redundante)
