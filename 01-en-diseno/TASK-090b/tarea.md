@@ -6,10 +6,10 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -32,3 +32,9 @@ Toca `metricas/fila.rs` (`duracion`), `metricas/agregado.rs` e `metricas/informe
 - [ ] `Fila` lee `## Duracion` (`None` en formato 1 o sin la seccion)
 - [ ] `tc2 metricas --informe X.Y.Z` da la fila `estimacion_error_medio_relativo`, la del agente y las que fije D3, con `—` si la version no tiene tareas con `## Duracion`, nunca 0
 - [ ] El JSON de `--informe` lleva las mismas cifras en `cifras`
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-09T05:36:56Z | plan | automatico | persona | 0.22.0 |
