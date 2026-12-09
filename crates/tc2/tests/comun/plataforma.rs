@@ -108,7 +108,9 @@ impl<P: Parcial> Plataforma for Doble<P> {
 /// los ya mergeados) y `puertas`, apunta los roles, los modelos, los PR
 /// abiertos (rama, base,
 /// titulo y cuerpo; `abrir-pr` da el PR `pr_nuevo`) y los merges pedidos y,
-/// al mergear, corre `mergear` (el merge de verdad en el remoto).
+/// al mergear, corre `mergear` (el merge de verdad en el remoto). Con
+/// `en_cola` (TASK-173), `merge-pr` queda `esperando motivo=en-cola` y el PR
+/// sigue abierto, como con la merge queue de GitHub.
 #[derive(Default)]
 pub struct Apuntes {
     pub abiertos: Vec<PrAbierto>,
@@ -119,6 +121,8 @@ pub struct Apuntes {
     pub abiertos_nuevos: RefCell<Vec<[String; 4]>>,
     pub merges: RefCell<Vec<(u64, String)>>,
     pub mergear: Option<Box<dyn Fn()>>,
+    pub en_cola: bool,
+    pub encolados: RefCell<Vec<(u64, String)>>,
 }
 
 impl Parcial for Rc<Apuntes> {
@@ -142,6 +146,12 @@ impl Parcial for Rc<Apuntes> {
             .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
     }
     fn merge_pr(&self, pr: u64, sha: &str) -> Informe {
+        if self.en_cola {
+            self.encolados.borrow_mut().push((pr, sha.to_owned()));
+            return Informe::nuevo("merge-pr", Resultado::Esperando)
+                .con("pr", pr.to_string())
+                .con("motivo", "en-cola");
+        }
         self.merges.borrow_mut().push((pr, sha.to_owned()));
         if let Some(m) = &self.mergear {
             m();

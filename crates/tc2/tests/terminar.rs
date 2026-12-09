@@ -960,3 +960,43 @@ fn autorrevision_publica_la_linea_4d() {
         "{md}"
     );
 }
+
+/// C1 de TASK-173: con la merge queue, `merge-pr` queda `esperando
+/// motivo=en-cola` y `finish` tambien, con `pr=`, sin escribir el estado
+/// (la tarea sigue `en-revision`). Cuando la cola mergea, el PR ya no esta
+/// abierto y el siguiente `finish` cierra la tarea por la rama «sin PR».
+#[test]
+fn finish_con_merge_queue_espera_y_despues_cierra() {
+    let f = Fixture::nueva("finish-cola");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let pr = pr_de(&f, &wt);
+    let sha = pr.sha.clone();
+    let antes = rama_estado(&f, &bare);
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![pr],
+        puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
+        en_cola: true,
+        ..Apuntes::default()
+    });
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(
+        (i.resultado, i.valor("motivo"), i.valor("pr")),
+        (Resultado::Esperando, Some("en-cola"), Some("12")),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(*doble.encolados.borrow(), [(12, sha)]);
+    assert!(doble.merges.borrow().is_empty());
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+
+    // La cola mergea en GitHub: el PR deja de estar abierto.
+    mergear(&f, &bare, "otro", (RAMA, "develop"), "merge de la cola")();
+    let sin_pr = Rc::new(Apuntes::default());
+    let i = finish(&g, &clon, &sin_pr);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+}

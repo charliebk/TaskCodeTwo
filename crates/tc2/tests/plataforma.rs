@@ -1498,3 +1498,157 @@ fn espejo_tablero_pagina_y_errores() {
         );
     }
 }
+
+/// Las reglas de `develop` con la merge queue (TASK-173) y el PR 5 abierto.
+fn mock_con_cola() -> Mock {
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    mock.responder(
+        "GET",
+        "/repos/o/r/pulls/5",
+        Simulada::json(200, &pr(5, false, "open")),
+    );
+    mock.responder(
+        "GET",
+        "/repos/o/r/rules/branches/develop",
+        Simulada::json(200, r#"[{"type":"pull_request"},{"type":"merge_queue"}]"#),
+    );
+    mock
+}
+
+fn graphql_recibidas(mock: &Mock) -> Vec<serde_json::Value> {
+    mock.recibidas()
+        .into_iter()
+        .filter(|r| r.linea == "POST /graphql")
+        .map(|r| serde_json::from_str(&r.cuerpo).unwrap())
+        .collect()
+}
+
+/// C1 de TASK-173: con la merge queue en la base, `merge-pr` lee el PR por
+/// GraphQL y lo encola con el head evaluado, sin `PUT .../merge`; ya en la
+/// cola no lo vuelve a encolar; los `errors` de GraphQL dan
+/// `cola-rechazada`.
+#[test]
+fn con_merge_queue_encola_en_vez_de_mergear() {
+    let mock = mock_con_cola();
+    mock.responder(
+        "POST",
+        "/graphql",
+        Simulada::json(
+            200,
+            r#"{"data":{"repository":{"pullRequest":{"id":"PR_kw5","isInMergeQueue":false,"mergeQueueEntry":null}}}}"#,
+        ),
+    );
+    mock.responder(
+        "POST",
+        "/graphql",
+        Simulada::json(
+            200,
+            r#"{"data":{"enqueuePullRequest":{"mergeQueueEntry":{"position":2}}}}"#,
+        ),
+    );
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    assert_eq!(
+        gh.merge_pr(5, SHA).linea(),
+        "merge-pr esperando pr=5 motivo=en-cola posicion=2"
+    );
+    assert!(!mock.recibidas().iter().any(|r| r.linea.starts_with("PUT")));
+    let g = graphql_recibidas(&mock);
+    assert_eq!(g.len(), 2);
+    assert_eq!(
+        (
+            g[0]["variables"]["dueno"].as_str(),
+            g[0]["variables"]["numero"].as_u64()
+        ),
+        (Some("o"), Some(5))
+    );
+    assert!(
+        g[1]["query"]
+            .as_str()
+            .unwrap()
+            .contains("enqueuePullRequest")
+    );
+    assert_eq!(
+        (
+            g[1]["variables"]["id"].as_str(),
+            g[1]["variables"]["sha"].as_str()
+        ),
+        (Some("PR_kw5"), Some(SHA))
+    );
+
+    // Ya en la cola: esperando sin mutacion.
+    let mock = mock_con_cola();
+    mock.responder(
+        "POST",
+        "/graphql",
+        Simulada::json(
+            200,
+            r#"{"data":{"repository":{"pullRequest":{"id":"PR_kw5","isInMergeQueue":true,"mergeQueueEntry":{"position":1}}}}}"#,
+        ),
+    );
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    assert_eq!(
+        gh.merge_pr(5, SHA).linea(),
+        "merge-pr esperando pr=5 motivo=en-cola posicion=1"
+    );
+    assert_eq!(graphql_recibidas(&mock).len(), 1);
+
+    // GraphQL con errors: rechazada sin copiar el texto externo.
+    let mock = mock_con_cola();
+    mock.responder(
+        "POST",
+        "/graphql",
+        Simulada::json(
+            200,
+            r#"{"data":null,"errors":[{"message":"secreto externo"}]}"#,
+        ),
+    );
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    let i = gh.merge_pr(5, SHA);
+    assert_eq!(i.linea(), "merge-pr rechazada pr=5 motivo=cola-rechazada");
+    assert!(!format!("{i:?}").contains("secreto externo"));
+}
+
+/// C2 de TASK-173: sin `merge_queue` entre las reglas de la base (o sin
+/// reglas que leer, 404), `merge-pr` mergea por la API como hasta ahora y no
+/// llama a GraphQL.
+#[test]
+fn sin_merge_queue_mergea_por_la_api() {
+    for reglas in [Some(r#"[{"type":"pull_request"}]"#), None] {
+        let mock = Mock::nuevo();
+        persona_en(&mock, PERSONA);
+        mock.responder(
+            "GET",
+            "/repos/o/r/pulls/5",
+            Simulada::json(200, &pr(5, false, "open")),
+        );
+        if let Some(r) = reglas {
+            mock.responder(
+                "GET",
+                "/repos/o/r/rules/branches/develop",
+                Simulada::json(200, r),
+            );
+        }
+        mock.responder(
+            "PUT",
+            "/repos/o/r/pulls/5/merge",
+            Simulada::json(
+                200,
+                &format!("{{\"merged\":true,\"sha\":\"{}\"}}", "b".repeat(40)),
+            ),
+        );
+        let gh = adaptador(&mock, &[Rol::Persona]);
+        assert_eq!(
+            gh.merge_pr(5, SHA).linea(),
+            "merge-pr ok pr=5 commit=bbbbbbbbbbbb",
+            "{reglas:?}"
+        );
+        assert!(graphql_recibidas(&mock).is_empty(), "{reglas:?}");
+        assert!(
+            mock.recibidas()
+                .iter()
+                .any(|r| r.linea == "GET /repos/o/r/rules/branches/develop"),
+            "{reglas:?}"
+        );
+    }
+}
