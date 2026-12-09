@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-062b]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-184-tc2-resultado-escribir-el-resultado-de-u
 asignado_a: charlie.bk@gmail.com
@@ -36,3 +36,4 @@ finish exige ## Resultado relleno pero ninguna orden de tc2 lo escribe: hoy hay 
 |---|---|---|---|---|
 | 2026-12-09T13:45:11Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T13:47:06Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-09T13:47:07Z | start | automatico | persona | 0.22.0 |
