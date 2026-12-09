@@ -45,24 +45,27 @@ Congelar el error en `finish` deja el informe por version en O(N) lecturas sin `
 ## Troceo
 
 ### Parte a: error guardado al cerrar y resumen de finish
+Toca `estimacion/` (`error_de_tarea`, `duracion.rs`), `tarea/cuerpo.rs` (`poner_seccion`), `ciclo` y `terminar` (Terminar con commits, resumen tras la linea), `metricas/fuente.rs` (`fila_de_tarea`) y `metricas/resumen.rs`; tests del criterio 1.
+Duracion estimada: 120 min
 - [ ] `error_de_tarea` existe y `tc2 estimar --error TASK-NNN` da la misma salida que antes (tests existentes de `medir`)
 - [ ] `finish` de una tarea con `estimacion` deja `## Duracion` en el mismo commit de estado que la pasa a `terminada`, con las filas por fase, `total` y `agente`
 - [ ] Sin estimacion o sin real, `## Duracion` lleva el motivo (`sin-estimacion`, `sin-real:<causa>`) y ninguna cifra
 - [ ] La salida de `finish` en texto termina con el resumen (estimado frente a real por fase, tokens, rondas y hallazgos por severidad); `--json` lleva el hermano `resumen`; un `finish` repetido sobre una `terminada` da el mismo resumen
 - [ ] `fuente::filas` usa `fila_de_tarea` y `tc2 metricas` no cambia
-Duracion estimada: 120 min
 
 ### Parte b: calibracion en el informe por version
+Toca `metricas/fila.rs` (`duracion`), `metricas/agregado.rs` e `metricas/informe.rs` (`CIFRAS` de calibracion de F1-17 punto 4); tests del criterio 2.
+Duracion estimada: 75 min
 - [ ] `Fila` lee `## Duracion` (`None` en formato 1 o sin la seccion)
 - [ ] `tc2 metricas --informe X.Y.Z` da la fila `estimacion_error_medio_relativo`, la del agente y las que fije D3, con `—` si la version no tiene tareas con `## Duracion`, nunca 0
 - [ ] El JSON de `--informe` lleva las mismas cifras en `cifras`
-Duracion estimada: 75 min
 
 ### Parte c: metricas finales del lote
+Toca `lote/mod.rs` (`filas_del_lote` con `fila_de_tarea`, `## Duracion` al marcar terminadas) y `lote/informe.rs` (estimado, real, hallazgos, error medio); tests del criterio 3.
+Duracion estimada: 75 min
 - [ ] `lote::filas_del_lote` usa `fila_de_tarea`, y el informe del lote saca los hallazgos por tarea (ya no «no disponible»)
 - [ ] «Terminadas» lleva estimado/real (total) por tarea y «Totales» el error medio del lote
 - [ ] Las tareas del lote quedan con `## Duracion` al pasar a `terminada`, por el mismo `error_de_tarea` (segun D6)
-Duracion estimada: 75 min
 
 ## Reutilizacion (Regla 4D)
 
