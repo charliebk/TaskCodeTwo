@@ -154,21 +154,30 @@ jobs:
           (cd base && tc2 carril --json --rutas "$salida/rutas.txt" --nul "${tarea[@]}") > "$salida/carril.json" || codigo=$?
           cat "$salida/carril.json"
           resultado=$(jq -r '.resultado // "sin-informe"' "$salida/carril.json" 2>/dev/null || echo sin-informe)
-          if [ "$codigo" = 0 ] && [ "$resultado" = ok ]; then
+          # Una rama de tarea (task-NNN) cuya tarea no se lee falla cerrado:
+          # sin ella el carril podria bajar (MEN-2 de la ronda 1).
+          no_leida=$(jq -r '[.claves.avisos[]? | select(startswith("tarea-no-leida"))] | join(",")' "$salida/carril.json" 2>/dev/null || echo "")
+          if [ "$codigo" = 0 ] && [ "$resultado" = ok ] && { [ -z "$id" ] || [ -z "$no_leida" ]; }; then
             conclusion=success
             titulo=$(jq -r '"carril: \(.claves.carril)"' "$salida/carril.json")
             resumen=$(jq -r '.claves | "carril=\(.carril) minimo=\(.minimo) declarado=\(.declarado) ruta=\(.ruta // "-") avisos=\(.avisos | join(","))"' "$salida/carril.json")
+          elif [ "$codigo" = 0 ] && [ "$resultado" = ok ]; then
+            conclusion=failure
+            titulo="carril: sin la tarea $id"
+            resumen="$no_leida: la rama nombra $id y no se lee de la rama de estado"
           else
             conclusion=failure
             titulo="carril: sin carril ($resultado)"
             resumen=$(jq -r '"\(.claves.motivo // "-"): \(.diagnostico // "")"' "$salida/carril.json" 2>/dev/null || echo "tc2 carril salio con $codigo sin informe")
           fi
+          # Delimitador aleatorio: el resumen lleva texto del PR (MEN-1).
+          fin="FIN_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
           {
             echo "conclusion=$conclusion"
             echo "titulo=$titulo"
-            echo "resumen<<FIN_CARRIL"
+            echo "resumen<<$fin"
             printf '%s\n' "$resumen"
-            echo "FIN_CARRIL"
+            echo "$fin"
           } >> "$GITHUB_OUTPUT"
 
   publicar:
