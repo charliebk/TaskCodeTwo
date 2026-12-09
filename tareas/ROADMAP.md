@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** ninguna
-- **Listas para empezar:** TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183, TASK-184
+- **Listas para empezar:** TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183, TASK-184, TASK-185
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -247,7 +247,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-52 de 64 terminadas.
+52 de 65 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -315,3 +315,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 31 | TASK-182 | helper de test para convertir listas de str en Vec de String | — | — | lista para empezar |
 | 32 | TASK-183 | unificar los comparadores de globs | — | — | lista para empezar |
 | 33 | TASK-184 | tc2 resultado: escribir el Resultado de una tarea en la rama de estado | — | — | lista para empezar |
+| 34 | TASK-185 | Columna modelo en ## Coste para medir el modelo usado | media | — | lista para empezar |
