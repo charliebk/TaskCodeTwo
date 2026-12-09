@@ -1,8 +1,8 @@
 # Tablero de tareas
 
-> Generado automaticamente por taskctl finish el 2026-12-08. No editar a mano.
+> Generado automaticamente por taskctl finish el 2026-12-09. No editar a mano.
 
-## Planificadas (00-planificadas) — 36
+## Planificadas (00-planificadas) — 35
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -17,7 +17,6 @@ TASK-068   F9-6 Auditoria externa repetida con el mismo encargo                 
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                  (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
-TASK-089b  formula pura y `tc2 metricas --acierto` (parte b de TASK-089)                                    (sin asignar)
 TASK-089c  el acierto en el informe por version (parte c de TASK-089)                                       (sin asignar)
 TASK-090   F8-7 Metricas finales de cada tarea y de cada lote                                               (sin asignar)
 TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                                    (sin asignar)
@@ -45,7 +44,7 @@ TASK-183   unificar los comparadores de globs                                   
 TASK-184   tc2 resultado: escribir el Resultado de una tarea en la rama de estado                           (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 156
+## Terminadas (04-terminadas) — 157
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -144,6 +143,7 @@ TASK-087d  Presupuesto (parte d de TASK-087)                                    
 TASK-087e  Informe del lote (parte e de TASK-087)                                                                                     charlie.bk@gmail.com
 TASK-088   F4-9 Progreso del lote en el terminal                                                                                      charlie.bk@gmail.com
 TASK-089a  datos de eleccion, hallazgos desglosados y escapados (parte a de TASK-089)                                                 charlie.bk@gmail.com
+TASK-089b  formula pura y `tc2 metricas --acierto` (parte b de TASK-089)                                                              charlie.bk@gmail.com
 TASK-094   F1-18 ADR hito de decisiones (ADR) en init y en actualizar                                                                 charlie.bk@gmail.com
 TASK-095   F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda                                                   charlie.bk@gmail.com
 TASK-113   Puerta de valor F10: informe, datos y descarte del H10                                                                     charlie.bk@gmail.com
