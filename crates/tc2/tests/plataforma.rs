@@ -1593,14 +1593,15 @@ fn con_merge_queue_encola_en_vez_de_mergear() {
     );
     assert_eq!(graphql_recibidas(&mock).len(), 1);
 
-    // GraphQL con errors: rechazada sin copiar el texto externo.
+    // GraphQL con errors (y datos parciales, como suele): rechazada sin
+    // copiar el texto externo.
     let mock = mock_con_cola();
     mock.responder(
         "POST",
         "/graphql",
         Simulada::json(
             200,
-            r#"{"data":null,"errors":[{"message":"secreto externo"}]}"#,
+            r#"{"data":{"repository":{"pullRequest":null}},"errors":[{"message":"secreto externo"}]}"#,
         ),
     );
     let gh = adaptador(&mock, &[Rol::Persona]);
