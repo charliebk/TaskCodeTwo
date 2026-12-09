@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-090c — metricas finales del lote (parte c de TASK-090) · etiquetas: (sin etiquetas) · rama feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de · terminada 2026-12-09 · tareas/04-terminadas/TASK-090c/
 - TASK-090b — calibracion en el informe por version (parte b de TASK-090) · etiquetas: (sin etiquetas) · rama feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de · terminada 2026-12-09 · tareas/04-terminadas/TASK-090b/
 - TASK-090a — error guardado al cerrar y resumen de finish (parte a de TASK-090) · etiquetas: (sin etiquetas) · rama feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de · terminada 2026-12-09 · tareas/04-terminadas/TASK-090a/
 - TASK-089c — el acierto en el informe por version (parte c de TASK-089) · etiquetas: (sin etiquetas) · rama feature/task-089-f8-6-medicion-del-acierto-de-skills-agen · terminada 2026-12-09 · tareas/04-terminadas/TASK-089c/

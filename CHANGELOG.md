@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-090c (feature) — metricas finales del lote (parte c de TASK-090) (2026-12-09)
 - TASK-090b (feature) — calibracion en el informe por version (parte b de TASK-090) (2026-12-09)
 - TASK-090a (feature) — error guardado al cerrar y resumen de finish (parte a de TASK-090) (2026-12-09)
 - TASK-089c (feature) — el acierto en el informe por version (parte c de TASK-089) (2026-12-09)
