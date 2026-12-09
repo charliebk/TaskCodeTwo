@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-173-tc2-finish-encola-en-la-merge-queue
 asignado_a: charlie.bk@gmail.com
@@ -36,3 +36,4 @@ Carlos eligio merge-pr por la API en TASK-054; encolar en la merge queue de GitH
 |---|---|---|---|---|
 | 2026-12-09T17:19:51Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T17:21:10Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-09T17:21:11Z | start | automatico | persona | 0.22.0 |
