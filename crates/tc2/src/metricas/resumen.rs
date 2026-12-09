@@ -153,8 +153,8 @@ mod tests {
 
     /// TASK-090a, criterio 4: en texto, el resumen va detras de la linea de
     /// `finish` (estimado frente a real por fase, tokens, rondas y
-    /// hallazgos); con `--json`, en el hermano `resumen` de la misma linea;
-    /// y lo mismo de lo mismo da lo mismo (repetir `finish`).
+    /// hallazgos); con `--json`, en el hermano `resumen` de la misma linea.
+    /// Que repetir `finish` da el mismo, en `tests/terminar.rs`.
     #[test]
     fn finish_resumen_detras_de_la_linea_y_repetible() {
         let d = Duracion {
@@ -189,7 +189,6 @@ mod tests {
         assert_eq!(v["resumen"]["duracion"]["filas"][0]["real_min"], 70, "{v}");
         assert_eq!(v["resumen"]["hallazgos"]["menor"], 3, "{v}");
         assert_eq!(v["resumen"]["tokens"], 1_500_000, "{v}");
-        assert_eq!(resumen(r.duracion.clone()), r);
     }
 
     /// TASK-090a, criterio 3: sin cifras, el motivo y ningun numero
