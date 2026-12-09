@@ -12,7 +12,8 @@
 //! El carril efectivo es el mayor entre el minimo por las rutas
 //! ([`crate::carril::minimo`]) y, con `--tarea`, el de la tarea en la rama de
 //! estado ([`super::orden::de_tarea`]: el declarado por el tipo y el
-//! congelado). Sin rutas ni tarea, funcionalidad. Una tarea que no se lee no
+//! congelado; de una tarea troceada, el mayor de sus partes, que comparten
+//! su rama). Sin rutas ni tarea, funcionalidad. Una tarea que no se lee no
 //! para la orden: sale el aviso `tarea-no-leida:<motivo>`.
 //!
 //! Linea: `carril ok carril=<c> minimo=<c|ninguno> declarado=<c|ninguno>
@@ -99,16 +100,13 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         }
     };
     let mut avisos = Vec::new();
-    let declarado =
-        a.tarea
-            .as_deref()
-            .and_then(|id| match super::orden::tarea_de_estado(e.git, e.dir, id) {
-                Ok((t, c)) => Some(super::orden::de_tarea(&t, &c).0),
-                Err(m) => {
-                    avisos.push(format!("tarea-no-leida:{m}"));
-                    None
-                }
-            });
+    let declarado = a.tarea.as_deref().and_then(|id| match declarado_de(e, id) {
+        Ok(c) => Some(c),
+        Err(m) => {
+            avisos.push(format!("tarea-no-leida:{m}"));
+            None
+        }
+    });
     let efectivo = match (declarado, minimo.as_ref().map(|m| m.0)) {
         (Some(d), Some(m)) => carril::efectivo(d, m),
         (Some(c), None) | (None, Some(c)) => c,
@@ -122,4 +120,26 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         i = i.con("ruta", ruta.as_str());
     }
     Ok(i.con_lista("avisos", avisos))
+}
+
+/// El carril de la tarea `id` en la rama de estado. Una tarea troceada ya no
+/// esta y sus partes (`TASK-NNNa`, `TASK-NNNb`...) comparten su rama, que es
+/// de la que sale el id en CI: entonces, el mayor de las partes. Sin tarea
+/// ni partes, el motivo de no leer `id`.
+fn declarado_de(e: &Entorno<'_>, id: &str) -> Result<Carril, String> {
+    let de = |id: &str| {
+        super::orden::tarea_de_estado(e.git, e.dir, id)
+            .map(|(t, c)| super::orden::de_tarea(&t, &c).0)
+    };
+    let motivo = match de(id) {
+        Ok(c) => return Ok(c),
+        Err(m) => m,
+    };
+    if id.ends_with(|c: char| c.is_ascii_lowercase()) {
+        return Err(motivo);
+    }
+    ('a'..='z')
+        .map_while(|l| de(&format!("{id}{l}")).ok())
+        .max()
+        .ok_or(motivo)
 }

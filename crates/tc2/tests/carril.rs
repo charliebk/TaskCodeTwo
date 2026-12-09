@@ -164,3 +164,51 @@ fn usos_de_carril() {
         );
     }
 }
+
+/// Nota 1 de la ronda 2: las partes de un troceo comparten la rama del
+/// padre, asi que el id que sale de la rama (`TASK-007`) ya no existe. El
+/// carril declarado es el mayor de sus partes, y no hay aviso. Sin padre ni
+/// partes, el aviso sigue.
+#[test]
+fn tarea_troceada_toma_el_carril_de_sus_partes() {
+    let f = Fixture::nueva("carril-troceo");
+    let (_bare, clon) = f.remoto_y_clon();
+    let (c, out, err) = comun::correr(&clon, f.entorno_ssh(), &["new", "Una"]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    // TASK-001 pasa a ser TASK-007a y TASK-007b en la rama de estado.
+    let wt = f.raiz.join("estado");
+    let wt_s = wt.to_str().unwrap();
+    f.crudo(
+        &clon,
+        &["worktree", "add", "-q", wt_s, "taskcodetwo/tareas"],
+    );
+    let ficheros = f.ficheros_estado(&clon);
+    let de_la_tarea: Vec<&str> = ficheros
+        .lines()
+        .filter(|l| l.starts_with("TASK-001/"))
+        .collect();
+    assert!(!de_la_tarea.is_empty(), "{ficheros}");
+    for parte in ["TASK-007a", "TASK-007b"] {
+        for rel in &de_la_tarea {
+            let texto = std::fs::read_to_string(wt.join(rel)).unwrap();
+            let nuevo = wt.join(rel.replace("TASK-001", parte));
+            std::fs::create_dir_all(nuevo.parent().unwrap()).unwrap();
+            std::fs::write(nuevo, texto.replace("TASK-001", parte)).unwrap();
+        }
+    }
+    f.crudo(&wt, &["rm", "-rq", "TASK-001"]);
+    f.crudo(&wt, &["add", "-A"]);
+    f.crudo(&wt, &["commit", "-qm", "troceo"]);
+    f.crudo(&wt, &["push", "-q", "origin", "taskcodetwo/tareas"]);
+
+    let (codigo, v) = carril(&f, &clon, &["--tarea", "TASK-007"], "docs/x.md\n");
+    assert_eq!(codigo, Some(0), "{v}");
+    assert_eq!(
+        tres(&v),
+        ("funcionalidad", "errata", "funcionalidad"),
+        "{v}"
+    );
+    assert_eq!(v["claves"]["avisos"], serde_json::json!([]), "{v}");
+    let (_, v) = carril(&f, &clon, &["--tarea", "TASK-008"], "docs/x.md\n");
+    assert_eq!(tres(&v), ("errata", "errata", "ninguno"), "{v}");
+}

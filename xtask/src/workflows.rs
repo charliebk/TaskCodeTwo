@@ -428,7 +428,9 @@ struct Perfil {
     sin_escritura: bool,
     /// Ningun checkout del head del PR (ni `ref:` con `head`, ni `git
     /// checkout`, `switch`, `worktree`, `restore` o `reset` en `run:`), y
-    /// ninguna `inputs.` en `run:` (la rama del PR llega por una entrada).
+    /// ninguna `inputs.`, `needs.` ni `steps.` en `run:` (la rama del PR
+    /// llega por una entrada y las salidas de otro paso o job llevan datos
+    /// del PR: van por `env:`).
     sin_head: bool,
     /// Unico workflow reutilizable al que un job puede llamar con `secrets:
     /// inherit` (prefijo de `uses:` hasta la `@`, fijado por SHA). GitHub
@@ -3291,6 +3293,13 @@ fn el_workflow_del_carril_pasa_el_lint() {
             ),
             "needs. en run",
         ),
+        (
+            texto.replace(
+                "-f \"output[title]=$TITULO\"",
+                "-f \"output[title]=${{ steps.x.outputs.titulo }}\"",
+            ),
+            "steps. en run",
+        ),
     ];
     for (malo, error) in &malos {
         assert_ne!(malo, &texto, "{error}");
@@ -3345,8 +3354,11 @@ fn el_check_carril_falla_cerrado() {
     let rechazada = r#"{"comando":"carril","resultado":"rechazada","claves":{"motivo":"formato"},"diagnostico":"no vale"}"#;
     let s = calcular(ok, 0, "fix/task-001-x");
     assert!(
-        s.contains("conclusion=success\n") && s.contains("titulo=carril: fix\n"),
-        "{s}"
+        s.contains("conclusion=success\n")
+            && s.contains("titulo=carril: fix\n")
+            && s.contains("resumen<<FIN_")
+            && !s.contains("FIN_CARRIL"),
+        "delimitador aleatorio: {s}"
     );
     let s = calcular(sin_tarea, 0, "otra-rama");
     assert!(
