@@ -1291,29 +1291,40 @@ fn fin_cierra_las_integradas_con_duracion() {
 }
 
 /// C3 de TASK-090c (P3a): una tarea que `finish` rechazaria (sin
-/// `## Resultado`) sale en `sin-cerrar=<id>:<motivo>` sin tocarla, y la otra
-/// se cierra igual.
+/// `## Resultado`) sale en `sin-cerrar=<id>:<motivo>` sin tocarla, y las
+/// que la siguen en el orden se cierran igual.
 #[test]
 fn fin_con_una_rechazada_cierra_las_demas() {
     let f = Fixture::nueva("lote-fin-rechazo");
     let g = f.git();
     let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
-    let b = lote_hasta_el_pr_final(&f, &g, &bare, &clon, &[Rellenar("TASK-001", None)]);
+    let b = lote_hasta_el_pr_final(&f, &g, &bare, &clon, &[Rellenar("TASK-002", None)]);
     mergear_pr_final(&b);
     let cierre = b.correr(&pedido(&["TASK-001", "TASK-002"]), 1, None);
     let l = cierre[0].linea();
     assert_eq!(cierre[0].resultado, Resultado::Ok, "{l}");
     assert!(
-        l.contains(" cerradas=TASK-001 ")
-            && l.ends_with(" sin-cerrar=TASK-002:resultado-sin-rellenar"),
+        l.contains(" cerradas=TASK-002 ")
+            && l.ends_with(" sin-cerrar=TASK-001:resultado-sin-rellenar"),
         "{l}"
     );
     let uno = f.publicado(&bare, "TASK-001/tarea.md");
     assert!(
-        uno.contains("\nestado: \"terminada\"\n") && uno.contains("## Duracion"),
+        uno.contains(
+            "
+estado: \"en-revision\"
+"
+        ),
         "{uno}"
     );
+    assert!(!uno.contains("## Duracion"), "{uno}");
     let dos = f.publicado(&bare, "TASK-002/tarea.md");
-    assert!(dos.contains("\nestado: \"en-revision\"\n"), "{dos}");
-    assert!(!dos.contains("## Duracion"), "{dos}");
+    assert!(
+        dos.contains(
+            "
+estado: \"terminada\"
+"
+        ) && dos.contains("## Duracion"),
+        "{dos}"
+    );
 }
