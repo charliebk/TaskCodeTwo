@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 11142793
-tokens_revision: 3926863
+tokens_revision: 5896011
 creado: 2026-12-02
 actualizado: 2026-12-09
 dependencias: []
@@ -64,6 +64,7 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 3e879095
 - code-quality-reviewer — 3e879095
 - 4D ronda 1 — 3e879095: usos buscados (el veto de needs./steps. en run vale para todo perfil con sin_head: revision-ia y carril siguen pasando el lint; run_del_paso y bash ya existian para ejecutar run: en tests; los usos de tc2 carril), 3 tests mutados (7 mutantes muertos)
+- 4D menores — fbd4a2ca: usos buscados (declarado_de solo lo usa paso de carril; el troceo comparte rama en taskctl trocear; el veto de steps. vale para todo perfil con sin_head), 2 tests mutados (5 mutantes muertos)
 
 ## Coste
 
@@ -72,3 +73,9 @@ Objetivo de la tarea entera:
 | 2026-12-09T21:16:00Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 94 | 68507 | 11040587 | 33605 | 1 | 11142793 | - | - |
 | 2026-12-09T22:17:48Z | revision | agente:adbf2ed8fb726a8e2 | 32 | 120702 | 1550926 | 13488 | 5 | 1685148 | 1 | rust-wasm-reviewer |
 | 2026-12-09T22:17:48Z | revision | agente:a5b3895bc3954403a | 46 | 113743 | 2110738 | 17188 | 2 | 2241715 | 1 | code-quality-reviewer |
+| 2026-12-09T22:39:21Z | revision | agente:a4bb2b6dac7554d30 | 26 | 95392 | 1026282 | 8118 | 1 | 1129818 | 2 | rust-wasm-reviewer |
+| 2026-12-09T22:39:21Z | revision | agente:a3d7e2ec1e8b4074f | 20 | 93116 | 739573 | 6621 | 1 | 839330 | 2 | code-quality-reviewer |
+
+## Verificacion ligera
+
+- 2026-12-09T22:39:31Z: ronda 2; commit revisado 717b79c0aa019978c61b0d8126fc8960ea8b03bd; commit verificado fbd4a2ca69ce98a803f9fb075e1e13629bebc72a; ficheros: .github/workflows/carril.yml, crates/tc2/src/seleccion/carril.rs, crates/tc2/tests/carril.rs, xtask/src/workflows.rs; corregidos: MEN-N1, MEN-N2, MEN-N3, MEN-1, MEN-2; pendientes: ninguno
