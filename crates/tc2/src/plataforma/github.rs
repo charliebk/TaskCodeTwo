@@ -644,7 +644,7 @@ impl GitHub {
 
     /// Una llamada GraphQL con `consulta` y `variables`: su `data` con la
     /// forma `T`. Con `errors`, `rechazada motivo=cola-rechazada` del PR
-    /// `pr` (sin copiar el texto externo).
+    /// `pr` (sin copiar el texto que da GitHub).
     fn graphql<T: serde::de::DeserializeOwned>(
         &self,
         (op, rol, pr): (&str, Rol, u64),
