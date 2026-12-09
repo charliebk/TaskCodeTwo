@@ -6,10 +6,10 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -32,3 +32,9 @@ Toca `lote/mod.rs` (`filas_del_lote` con `fila_de_tarea`, `## Duracion` al marca
 - [ ] `lote::filas_del_lote` usa `fila_de_tarea`, y el informe del lote saca los hallazgos por tarea (ya no «no disponible»)
 - [ ] «Terminadas» lleva estimado/real (total) por tarea y «Totales» el error medio del lote
 - [ ] Las tareas del lote quedan con `## Duracion` al pasar a `terminada`, por el mismo `error_de_tarea` (segun D6)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-09T09:49:30Z | plan | automatico | persona | 0.22.0 |
