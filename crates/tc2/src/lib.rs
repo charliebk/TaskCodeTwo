@@ -207,9 +207,20 @@ where
         revision::NOMBRE => de_una_tarea(revision::NOMBRE, (json, idioma), |e| {
             orden_review(&resto, e)
         }),
-        terminar::NOMBRE => de_una_tarea(terminar::NOMBRE, (json, idioma), |e| {
-            con_plataforma(e, |r| terminar::orden(&resto, r))
-        }),
+        terminar::NOMBRE => {
+            let mut resumen = None;
+            let mut s = de_una_tarea(terminar::NOMBRE, (json, idioma), |e| {
+                con_plataforma(e, |r| {
+                    let (i, x) = terminar::orden(&resto, r);
+                    resumen = x;
+                    i
+                })
+            });
+            if let Some(r) = resumen {
+                r.poner_en(&mut s, json, idioma);
+            }
+            s
+        }
         auto::NOMBRE => de_una_tarea(auto::NOMBRE, (json, idioma), |e| orden_auto(&resto, e)),
         lote::NOMBRE if resto.iter().any(|a| a == lote::INFORME) => {
             orden_lote_informe(&resto, json, idioma)

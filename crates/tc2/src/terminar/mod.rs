@@ -23,14 +23,18 @@
 //!    (`rechazada` y `esperando` salen tal cual, sin escribir); despues
 //!    [`Plataforma::merge_pr`] con el `sha` evaluado.
 //! 4. `en-revision` -> `terminada` por el punto unico de escritura, con el
-//!    `ROADMAP.md` en el mismo commit.
+//!    `ROADMAP.md` y el `## Duracion` de la tarea en el mismo commit (F8-7:
+//!    la estimacion guardada frente al real, con los commits de `develop`
+//!    leidos tras el merge).
 //! 5. El worktree de la tarea como en `descartar` (la rama se conserva) y
 //!    `develop` del principal al dia (`develop=`).
 //!
 //! Linea: `finish ok id=TASK-NNN rama=<r> [pr=<n>] [tag=vX.Y.Z
 //! changelog=<escrito|sin-cambios> [vuelta=<n>]]
 //! worktree=<...> develop=<actualizado|al-dia|no-actualizado
-//! develop-motivo=<m>>`.
+//! develop-motivo=<m>>`. Detras, el resumen de la tarea
+//! ([`Resumen`]: estimado frente a real por fase, tokens, rondas y
+//! hallazgos); con `--json`, en el hermano `resumen`.
 
 mod hotfix;
 
@@ -41,9 +45,12 @@ use crate::ciclo::{self, Terminar};
 use crate::config;
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{self, Fallo, Operacion, como_orden};
+use crate::estimacion;
 use crate::git::{self, Git, Paso};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::terminar as txt;
+use crate::metricas::fuente::fila_de_tarea;
+use crate::metricas::resumen::Resumen;
 use crate::plataforma::{Plataforma, PrAbierto, Rol, puertas};
 use crate::revision;
 
@@ -57,8 +64,9 @@ pub(crate) const DEVELOP: &str = "develop";
 /// Rama en la que se publican las releases y los hotfix.
 pub(crate) const MAIN: &str = "main";
 
-/// `finish TASK-NNN` (sin `--json`, que quita `lib.rs`).
-pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
+/// `finish TASK-NNN` (sin `--json`, que quita `lib.rs`) y, si cerro, el
+/// resumen de la tarea (F8-7), que `lib.rs` pone detras de la linea.
+pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> (Informe, Option<Resumen>) {
     let uso = |motivo: &str| {
         Informe::nuevo(NOMBRE, Resultado::Uso)
             .con("motivo", motivo)
@@ -66,21 +74,36 @@ pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
     };
     match args {
         [id] if crate::tarea::id_valido(id) => terminar_en(e, id),
-        [_] => uso("id-invalido"),
-        [] => uso("sin-id"),
-        _ => uso("argumentos-de-mas"),
+        [_] => (uso("id-invalido"), None),
+        [] => (uso("sin-id"), None),
+        _ => (uso("argumentos-de-mas"), None),
     }
 }
 
-/// `finish` de la tarea `id` en el repo de `e`.
-pub fn terminar_en(e: &revision::Entorno<'_>, id: &str) -> Informe {
-    let i = match paso(e, id) {
-        Ok(i) | Err(i) => i,
+/// `finish` de la tarea `id` en el repo de `e`, con su resumen si cerro.
+pub fn terminar_en(e: &revision::Entorno<'_>, id: &str) -> (Informe, Option<Resumen>) {
+    let (i, r) = match paso(e, id) {
+        Ok((i, r)) => (i, r),
+        Err(i) => (i, None),
     };
-    como_orden(i, NOMBRE, "id", id)
+    (como_orden(i, NOMBRE, "id", id), r)
 }
 
-fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
+/// El resumen de `id` (F8-7) como quedo escrita por `op` o, si ya estaba
+/// terminada, como esta en `vista`. Sin poder leerla, ninguno: el cierre
+/// ya esta hecho y no se tumba por el resumen.
+fn resumen_de(vista: &dyn estado::Estado, op: &Terminar, id: &str) -> Option<Resumen> {
+    let (t, c) = match op.escrito() {
+        Some(x) => x,
+        None => estado::tarea_de(vista, id).ok()?,
+    };
+    let duracion = estimacion::duracion::leer(&c);
+    let doc = crate::tarea::Documento::Formato2(t, c);
+    let fila = fila_de_tarea(vista, &vista.rutas(), "", id, &doc).ok()?;
+    Some(Resumen::de(&fila, duracion))
+}
+
+fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>), Informe> {
     let (g, dir) = (e.base.git, e.base.dir);
     // 1. Lo de ahora del remoto y el cierre en seco.
     let principal = git::traer(g, dir, NOMBRE)?;
@@ -116,6 +139,17 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         claves.push(("rama", rama));
         claves.extend(de_la_rama);
     }
+    // El real de `## Duracion` (F8-7) con los commits de la tarea, que se
+    // reconocen por el asunto: ya mergeada, despues de traer `develop`.
+    let op = if cambios.is_empty() {
+        op
+    } else {
+        let commits = match git::traer(g, dir, NOMBRE) {
+            Ok(_) => estimacion::commits_de(g, dir),
+            Err(_) => estimacion::Commits::sin_log(),
+        };
+        op.con_commits(commits)
+    };
     let con_claves = |mut i: Informe| {
         for (k, v) in &claves {
             i = i.con(k, v.as_str());
@@ -128,9 +162,10 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         return Err(estado::con_dueno(con_claves(tr), op.dueno().login()));
     }
     // 5. El worktree (la rama sigue) y `develop` al dia.
+    let resumen = resumen_de(&vista, &op, id);
     let i = ciclo::con_worktree(con_claves(tr), g, &principal, dir, id);
     let d = git::actualizar_principal(g, dir, DEVELOP);
-    Ok(match d.resultado {
+    let i = match d.resultado {
         Resultado::Ok => i.con("develop", "actualizado"),
         Resultado::SinCambios => i.con("develop", "al-dia"),
         _ => {
@@ -138,7 +173,8 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<Informe, Informe> {
             i.con("develop", "no-actualizado")
                 .con("develop-motivo", motivo)
         }
-    })
+    };
+    Ok((i, resumen))
 }
 
 /// El merge del PR de la tarea `id`: el de [`integrar_pr`] con la rama

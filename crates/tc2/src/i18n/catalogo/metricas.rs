@@ -65,6 +65,22 @@ crate::i18n::textos! {
         es: "Acierto de la eleccion (F8-6), solo tareas terminadas: por (dimension, valor, rol, estrato), tokens y puntos medios de las tareas con dato (hallazgos CRITICO 5, IMPORTANTE 3, MENOR 1; en diseno e implementacion solo los que llegaron a la ronda 1). Indice (en M, como los tokens): tokens / (1 + puntos) en revision, tokens x (1 + puntos) en diseno e implementacion; mayor, peor. Peor con diferencia clara si su indice es al menos 1,5 veces el del mejor, entre grupos con 3 tareas o mas. El modelo es el anotado en la tarea, no el usado (## Coste no lo guarda). Los tokens de una fase cuentan enteros para cada agente o skill del rol: se comparan tareas con X frente a tareas con Y, no un coste marginal. Escapados: IMPORTANTES o CRITICOS de puerta-seguridad sin el rol de riesgos en el diseno o sin revisora del dominio (solo tareas 2.0).",
         en: "Choice accuracy (F8-6), finished tasks only: per (dimension, value, role, stratum), mean tokens and points of the tasks with data (findings CRITICAL 5, IMPORTANT 3, MINOR 1; in design and implementation only those that reached round 1). Index (in M, like the tokens): tokens / (1 + points) in review, tokens x (1 + points) in design and implementation; higher is worse. Worst with a clear difference if its index is at least 1.5 times the best one, among groups with 3 tasks or more. The model is the one written in the task, not the one used (## Coste does not record it). A phase's tokens count in full for each agent or skill of the role: tasks with X are compared with tasks with Y, not a marginal cost. Escaped: IMPORTANT or CRITICAL puerta-seguridad findings without the risk role in design or without a domain reviewer (2.0 tasks only).",
     }
+    CABECERA_RESUMEN {
+        es: "Resumen de {id} (F8-7): la estimacion guardada frente al real",
+        en: "Summary of {id} (F8-7): the saved estimate against the actual",
+    }
+    CABECERA_RESUMEN_FASES {
+        es: "| fase | estimado_min | real_min | error_min | relativo |",
+        en: "| phase | estimated_min | actual_min | error_min | relative |",
+    }
+    RESUMEN_SIN_DURACION {
+        es: "sin cifras de duracion: {motivo}",
+        en: "no duration figures: {motivo}",
+    }
+    CABECERA_RESUMEN_COSTE {
+        es: "| tokens | rondas | critico | importante | menor |",
+        en: "| tokens | rounds | critical | important | minor |",
+    }
     VERSION_SIN_TAREAS {
         es: "ningun proyecto tiene tareas terminadas con la version de cierre {version}: mira las versiones con --por-version",
         en: "no project has finished tasks with closing version {version}: see the versions with --por-version",

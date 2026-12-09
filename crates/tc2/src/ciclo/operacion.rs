@@ -38,12 +38,13 @@
 //!   alta sin la seccion `## Regla 4D` completa, `motivo=regla-4d-sin-seccion`
 //!   (TASK-055c, [`informes_de_ultima_ronda`]). Exige red.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
 use crate::estado::{
     AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
     tarea_propia,
 };
+use crate::estimacion::{Commits, duracion, error_de_tarea};
 use crate::fecha::instante;
 use crate::hallazgos::regla_4d_completa;
 use crate::i18n::Mensaje;
@@ -137,9 +138,22 @@ impl Lanzada {
 
     /// El `tarea.md` con `actualizado` de hoy y la fila `fase`, con el modo
     /// congelado en `plan` ([`modo_de_fila`]).
-    pub(super) fn escribir(&self, mut t: Tarea, mut cuerpo: Cuerpo, fase: &str) -> Vec<Cambio> {
+    pub(super) fn escribir(&self, t: Tarea, cuerpo: Cuerpo, fase: &str) -> Vec<Cambio> {
+        self.escribir_con(t, cuerpo, fase, |_, _| {})
+    }
+
+    /// Como [`Lanzada::escribir`], y antes de escribir `despues` ve la tarea
+    /// y el cuerpo ya con la fila `fase` y puede tocar el cuerpo (el
+    /// `## Duracion` de `finish`, F8-7).
+    pub(super) fn escribir_con(
+        &self,
+        mut t: Tarea,
+        mut cuerpo: Cuerpo,
+        fase: &str,
+        despues: impl FnOnce(&Tarea, &mut Cuerpo),
+    ) -> Vec<Cambio> {
         let modo = modo_de_fila(&cuerpo);
-        vec![cambio_de_fase(
+        let mut cambio = cambio_de_fase(
             &self.id,
             &mut t,
             &mut cuerpo,
@@ -147,7 +161,10 @@ impl Lanzada {
             fase,
             &modo,
             self.decidido_por,
-        )]
+        );
+        despues(&t, &mut cuerpo);
+        cambio.contenido = t.escribir(&cuerpo);
+        vec![cambio]
     }
 
     /// El `tarea.md` con `actualizado` de hoy y sin fila nueva.
@@ -223,20 +240,53 @@ impl Operacion for Descartar {
 
 /// Terminar la tarea `id` tras su merge en `develop` (F7-1, TASK-054):
 /// de `en-revision` a `terminada` con su fila `finish`, la fase que ya leen
-/// la estimacion y las metricas. El resto del `tarea.md`, incluido un
+/// la estimacion y las metricas, y en el mismo commit su `## Duracion`
+/// (F8-7, TASK-090a): la estimacion guardada frente al real, medido con la
+/// fila `finish` ya puesta. El resto del `tarea.md`, incluido un
 /// `## Resultado` ya escrito, byte a byte: exigirlo es F7-2.
 #[derive(Debug)]
 pub struct Terminar {
     pub(super) base: Lanzada,
+    /// Los commits de `develop` para el real (un `git log` leido antes de
+    /// la transaccion, como en `start`); sin ellos, `historia: sin-log`.
+    commits: Commits,
+    /// La tarea escrita en el ultimo intento (para el resumen de `finish`).
+    escrito: RefCell<Option<(Tarea, Cuerpo)>>,
 }
 
 impl Terminar {
     /// El cierre de `id` por `quien` en el instante `ahora` (segundos desde
     /// 1970, UTC).
     pub fn nueva(id: &str, quien: &Quien, ahora: u64) -> Self {
+        Self::con_base(Lanzada::nueva(
+            id,
+            quien.asignado(),
+            quien.decidido_por(),
+            ahora,
+        ))
+    }
+
+    /// Sin commits leidos: el real sale de `tarea.md` y `## Duracion` lo
+    /// dice (`historia: sin-log`) hasta [`Terminar::con_commits`].
+    fn con_base(base: Lanzada) -> Self {
         Self {
-            base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
+            base,
+            commits: Commits::sin_log(),
+            escrito: RefCell::new(None),
         }
+    }
+
+    /// Los commits de `develop` para medir el real (F8-7).
+    #[must_use]
+    pub fn con_commits(mut self, commits: Commits) -> Self {
+        self.commits = commits;
+        self
+    }
+
+    /// La tarea como quedo escrita en el ultimo intento (`None` si no se
+    /// escribio: ya estaba terminada o se rechazo).
+    pub fn escrito(&self) -> Option<(Tarea, Cuerpo)> {
+        self.escrito.borrow().clone()
     }
 
     /// Quien lleva la tarea si la rechazo por ser de otra persona (para
@@ -292,7 +342,16 @@ impl Operacion for Terminar {
             ));
         }
         TERMINADA.clone_into(&mut t.estado);
-        Ok(self.base.escribir(t, cuerpo, TERMINAR))
+        let id = &self.base.id;
+        let cambios = self.base.escribir_con(t, cuerpo, TERMINAR, |t, c| {
+            let medida = error_de_tarea(t, c, self.commits.de_tarea(id));
+            c.poner_seccion(
+                duracion::SECCION,
+                duracion::escribir(&medida, !self.commits.leido()),
+            );
+            self.escrito.replace(Some((t.clone(), c.clone())));
+        });
+        Ok(cambios)
     }
 }
 
@@ -475,9 +534,12 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
             base: Lanzada::nueva(id, asignado, "agente", crate::fecha::ahora()),
             motivo: resto.to_owned(),
         })),
-        TERMINAR => Some(Box::new(Terminar {
-            base: Lanzada::nueva(id, asignado, "agente", resto.parse().ok()?),
-        })),
+        TERMINAR => Some(Box::new(Terminar::con_base(Lanzada::nueva(
+            id,
+            asignado,
+            "agente",
+            resto.parse().ok()?,
+        )))),
         PAUSA | REANUDAR => {
             let campos: Vec<&str> = resto.split('|').collect();
             let ahora: u64 = campos.first()?.parse().ok()?;
@@ -586,6 +648,10 @@ mod tests {
         crate::estado::prueba::fila(fase, "agente")
     }
 
+    /// El `## Duracion` de una tarea sin `estimacion` cerrada sin `git log`
+    /// (TASK-090a, criterio 3: el motivo, sin cifras).
+    const SIN_DURACION: &str = "## Duracion\n\nmotivo: sin-estimacion\nhistoria: sin-log\n\n";
+
     /// C1 (unitario): desde cada estado de origen, `estado: descartada`, el
     /// motivo, `actualizado` y la fila; asignado, rama y el resto, igual.
     #[test]
@@ -665,6 +731,7 @@ mod tests {
         let esperado = antes
             .replace("estado: \"en-revision\"", "estado: \"terminada\"")
             .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
+            .replace("## Transiciones", &format!("{SIN_DURACION}## Transiciones"))
             + &fila("finish");
         assert_eq!(texto(&r), esperado);
         assert!(op.exige_red());
@@ -687,6 +754,69 @@ mod tests {
         let vuelta = desde_anotacion(&op.anotacion()).map(|o| o.anotacion());
         assert_eq!(vuelta, Some(op.anotacion()));
         assert!(desde_anotacion("finish|TASK-001|7|ana|x").is_none());
+    }
+
+    /// TASK-090a, criterios 2 y 3 (unitario): con estimacion y real, el
+    /// commit de cierre lleva `terminada`, la fila `finish` y `## Duracion`
+    /// antes de `## Transiciones`, con las fases, `total` y `agente`
+    /// (estimado el del plan, real el total); con los commits leidos, sin
+    /// `historia: sin-log`. Sin `review`, el motivo y ninguna cifra.
+    #[test]
+    fn terminar_escribe_duracion_en_el_commit_de_cierre() {
+        let est = "estimacion:\n  calculada: \"2026-11-10\"\n  nivel: \"fase\"\n  n: 5\n  por_fase: {implementacion: [30, 50], rondas: [10, 20]}\n  total: [45, 80]\n  agente: 50\n";
+        let fila_en = |hace: u64, fase: &str| {
+            format!(
+                "| {} | {fase} | manual | persona | 0.1 |\n",
+                crate::fecha::instante(AHORA - hace)
+            )
+        };
+        let base = md("TASK-001", "en-revision", Some(ana().asignado()))
+            .replace("estimacion: null\n", est)
+            .replace(
+                "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>",
+                "Hecho.\n\n- sin hallazgos",
+            );
+        let con_review = format!(
+            "{base}{}{}",
+            fila_en(3600, "start"),
+            fila_en(1200, "review")
+        );
+        let log = format!(
+            "{}\u{1f}\u{1f}{}\u{1f}feat(TASK-001): a\n",
+            "a".repeat(40),
+            AHORA - 1800
+        );
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA).con_commits(Commits::de_log(&log));
+        let escrito = texto(&op.aplicar(&con_informes(con_review, &[('a', 1)])));
+        assert!(escrito.contains("estado: \"terminada\""), "{escrito}");
+        assert!(escrito.ends_with(&fila("finish")), "{escrito}");
+        let d = escrito.find("## Duracion").unwrap_or(usize::MAX);
+        let t = escrito.find("## Transiciones");
+        assert!(t.is_some_and(|t| d < t), "{escrito}");
+        let leida = duracion::leer(&Cuerpo::leer(&escrito)).unwrap_or_default();
+        let fases: Vec<&str> = leida.filas.iter().map(|f| f.fase.as_str()).collect();
+        assert_eq!(
+            fases,
+            ["implementacion", "rondas", "total", "agente"],
+            "{escrito}"
+        );
+        let (total, agente) = (leida.fila("total"), leida.fila("agente"));
+        assert_eq!(agente.map(|a| a.estimado), Some(50));
+        assert_eq!(agente.map(|a| a.real), total.map(|t| t.real));
+        assert!(leida.motivo.is_none() && !leida.sin_log, "{escrito}");
+        let estado_escrito = op.escrito().map(|(t, _)| t.estado);
+        assert_eq!(estado_escrito.as_deref(), Some(TERMINADA));
+
+        let sin_review = format!("{base}{}", fila_en(3600, "start"));
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA);
+        let escrito = texto(&op.aplicar(&con_informes(sin_review, &[('a', 1)])));
+        let leida = duracion::leer(&Cuerpo::leer(&escrito)).unwrap_or_default();
+        assert_eq!(
+            leida.motivo.as_deref(),
+            Some("sin-real:sin-review"),
+            "{escrito}"
+        );
+        assert!(leida.filas.is_empty() && leida.sin_log, "{escrito}");
     }
 
     /// TASK-055a (unitario): `en-revision` sin `## Resultado`, con la
@@ -718,6 +848,7 @@ mod tests {
         let esperado = relleno
             .replace("estado: \"en-revision\"", "estado: \"terminada\"")
             .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
+            .replace("## Transiciones", &format!("{SIN_DURACION}## Transiciones"))
             + &fila("finish");
         let escrito = texto(&r);
         assert_eq!(escrito, esperado);

@@ -351,8 +351,17 @@ impl Cuerpo {
             texto.push_str(&format!("{NOTA_RETOMADA}{n}\n"));
         }
         texto.push('\n');
-        if let Some(i) = ya {
-            self.secciones[i].texto = texto;
+        self.poner_seccion(RETOMADA, texto);
+    }
+
+    /// Pone la seccion `titulo` con `texto` (con su encabezado `## titulo` y
+    /// la linea en blanco final): si ya esta, la reemplaza; si no, la crea
+    /// justo antes de `## Transiciones`, o al final sin ella. El resto del
+    /// cuerpo queda byte a byte, salvo la linea en blanco que separa la
+    /// seccion de la anterior (`## Retomada`; `## Duracion` de F8-7).
+    pub fn poner_seccion(&mut self, titulo: &str, texto: String) {
+        if let Some(s) = self.secciones.iter_mut().find(|s| s.titulo == titulo) {
+            s.texto = texto;
             return;
         }
         let i = self
@@ -367,7 +376,7 @@ impl Cuerpo {
         self.secciones.insert(
             i,
             Seccion {
-                titulo: RETOMADA.to_owned(),
+                titulo: titulo.to_owned(),
                 texto,
             },
         );

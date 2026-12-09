@@ -174,16 +174,29 @@ pub fn filas(estado: &dyn Estado, proyecto: &str) -> Result<FilasConRama, Fallo>
             continue;
         };
         let carpeta = ruta.split_once('/').map_or("", |(c, _)| c);
-        let prefijo = format!("{carpeta}/revision/");
-        let archivos = revision_de(&rutas, carpeta);
-        let rutas_rev: Vec<String> = archivos.iter().map(|n| format!("{prefijo}{n}")).collect();
-        let nombres: Vec<&str> = archivos.iter().map(String::as_str).collect();
-        let leidos = estado.leer_varios(&rutas_rev)?;
-        let f = fila(proyecto, doc, &nombres);
         ramas.push(rama_de(doc));
-        filas.push(con_hallazgos(f, doc, &nombres, &leidos));
+        filas.push(fila_de_tarea(estado, &rutas, proyecto, carpeta, doc)?);
     }
     Ok((filas, ramas, ilegibles))
+}
+
+/// La fila de `doc`, la tarea de la carpeta `carpeta` de `estado` (cuyas
+/// rutas son `rutas`), con los hallazgos de sus informes de revision: la de
+/// `tc2 metricas` y la del resumen de `finish` (F8-7).
+pub fn fila_de_tarea(
+    estado: &dyn Estado,
+    rutas: &[String],
+    proyecto: &str,
+    carpeta: &str,
+    doc: &crate::tarea::Documento,
+) -> Result<Fila, Fallo> {
+    let prefijo = format!("{carpeta}/revision/");
+    let archivos = revision_de(rutas, carpeta);
+    let rutas_rev: Vec<String> = archivos.iter().map(|n| format!("{prefijo}{n}")).collect();
+    let nombres: Vec<&str> = archivos.iter().map(String::as_str).collect();
+    let leidos = estado.leer_varios(&rutas_rev)?;
+    let f = fila(proyecto, doc, &nombres);
+    Ok(con_hallazgos(f, doc, &nombres, &leidos))
 }
 
 /// Los nombres de los ficheros de `<carpeta>/revision/` (sin subcarpetas).

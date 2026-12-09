@@ -355,22 +355,29 @@ pub struct ErrorFase {
     pub razon: f64,
 }
 
+/// El error de `estimado` frente a `real` en la fase `fase` (con real de
+/// al menos 1 min en la base, como la PoC).
+pub fn error_fase(fase: &'static str, estimado: f64, real: f64) -> ErrorFase {
+    let base = real.max(1.0);
+    let absoluto = (estimado - real).abs();
+    ErrorFase {
+        fase,
+        estimado,
+        real,
+        absoluto,
+        relativo: absoluto / base,
+        razon: estimado / base,
+    }
+}
+
 /// El error de `e` frente a `r` por fase y en total, de las que `e` tiene
-/// cifra (D4a de TASK-083: funcion pura; la escritura al cerrar es de F8-7).
+/// cifra (D4a de TASK-083: funcion pura; la escritura al cerrar es de F8-7,
+/// [`super::duracion`]).
 pub fn error(e: &Estimacion, r: &Real) -> Vec<ErrorFase> {
     let mut v = Vec::new();
     let mut uno = |fase: &'static str, est: Option<Rango>, real: f64| {
         if let Some(est) = est {
-            let base = real.max(1.0);
-            let absoluto = (est.mediana - real).abs();
-            v.push(ErrorFase {
-                fase,
-                estimado: est.mediana,
-                real,
-                absoluto,
-                relativo: absoluto / base,
-                razon: est.mediana / base,
-            });
+            v.push(error_fase(fase, est.mediana, real));
         }
     };
     if let Some(p) = &e.por_fase {

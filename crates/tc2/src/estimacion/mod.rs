@@ -15,6 +15,7 @@
 //!   sin escribir; `tc2 estimar --error TASK-NNN` mide la guardada frente al
 //!   real (solo lectura, D4a).
 
+pub mod duracion;
 pub mod estimar;
 mod forma;
 pub mod historico;
@@ -294,8 +295,61 @@ fn decimales(x: f64) -> (String, String) {
     (p, c)
 }
 
+/// Por que una tarea no da error de estimacion (los motivos de
+/// `estimar --error` y de `## Duracion`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SinError {
+    /// La tarea no tiene `estimacion`.
+    SinEstimacion,
+    /// La `estimacion` no se entiende (con el error de la lectura).
+    Ilegible(String),
+    /// No hay real (con la causa).
+    SinReal(Descarte),
+    /// La estimacion no tiene ninguna cifra (`nivel: sin-datos`).
+    SinCifras,
+}
+
+impl SinError {
+    /// El motivo en `## Duracion` (`sin-real:sin-review`...).
+    pub fn motivo(&self) -> String {
+        match self {
+            Self::SinEstimacion => "sin-estimacion".to_owned(),
+            Self::Ilegible(_) => "estimacion-ilegible".to_owned(),
+            Self::SinReal(d) => format!("sin-real:{}", d.motivo()),
+            Self::SinCifras => "sin-cifras".to_owned(),
+        }
+    }
+}
+
+/// El error de la estimacion guardada de una tarea frente a su real: el de
+/// cada fase y el total ([`error`]) y, si el plan traia la del agente (D1a),
+/// el de esta frente al real total.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Medida {
+    pub errores: Vec<ErrorFase>,
+    pub agente: Option<ErrorFase>,
+}
+
+/// La [`Medida`] de `t` con su cuerpo `c` y los instantes de sus commits
+/// (F8-7): la usan `estimar --error` y `finish`, que la guarda en
+/// `## Duracion`. Mide la estimacion guardada, sin recalcularla (D4 de
+/// TASK-090: fuera de muestra).
+pub fn error_de_tarea(t: &Tarea, c: &Cuerpo, commits: Vec<i64>) -> Result<Medida, SinError> {
+    let crudo = t.estimacion().ok_or(SinError::SinEstimacion)?;
+    let est = Estimacion::leer(crudo).map_err(SinError::Ilegible)?;
+    let real = real::real(&eventos(c, commits)).map_err(SinError::SinReal)?;
+    let errores = error(&est, &real);
+    if errores.is_empty() {
+        return Err(SinError::SinCifras);
+    }
+    let agente = est
+        .agente
+        .map(|a| estimar::error_fase("agente", a as f64, real.total()));
+    Ok(Medida { errores, agente })
+}
+
 /// `estimar --error TASK-NNN`: la estimacion guardada frente al real por
-/// fase y en total (D4a: solo lectura; guardarlo al cerrar es de F8-7).
+/// fase y en total (D4a: solo lectura; lo guarda al cerrar `finish`, F8-7).
 fn medir(e: &Entorno<'_>, id: &str) -> (Informe, Option<String>) {
     let rechazada = |motivo: &str, m: Mensaje| {
         (
@@ -310,33 +364,28 @@ fn medir(e: &Entorno<'_>, id: &str) -> (Informe, Option<String>) {
         Ok(x) => x,
         Err(i) => return (i, None),
     };
-    let Some(crudo) = t.estimacion() else {
-        return rechazada("sin-estimacion", Mensaje::nuevo(&txt::SIN_ESTIMACION));
-    };
-    let est = match Estimacion::leer(crudo) {
-        Ok(x) => x,
-        Err(err) => {
+    let errores = match error_de_tarea(&t, &c, commits.de_tarea(id)) {
+        Ok(m) => m.errores,
+        Err(SinError::SinEstimacion) => {
+            return rechazada("sin-estimacion", Mensaje::nuevo(&txt::SIN_ESTIMACION));
+        }
+        Err(SinError::Ilegible(err)) => {
             return rechazada(
                 "estimacion-ilegible",
                 Mensaje::nuevo(&txt::ESTIMACION_ILEGIBLE).con("error", err),
             );
         }
-    };
-    let real = match real::real(&eventos(&c, commits.de_tarea(id))) {
-        Ok(r) => r,
-        Err(d) => {
-            let (mut i, _) = rechazada(
+        Err(SinError::SinReal(d)) => {
+            let (i, _) = rechazada(
                 "sin-real",
                 Mensaje::nuevo(&txt::SIN_REAL).con("motivo", d.motivo()),
             );
-            i = i.con("causa", d.motivo());
-            return (i, None);
+            return (i.con("causa", d.motivo()), None);
+        }
+        Err(SinError::SinCifras) => {
+            return rechazada("sin-cifras", Mensaje::nuevo(&txt::SIN_CIFRAS));
         }
     };
-    let errores = error(&est, &real);
-    if errores.is_empty() {
-        return rechazada("sin-cifras", Mensaje::nuevo(&txt::SIN_CIFRAS));
-    }
     let mut i = con_historia(
         Informe::nuevo(NOMBRE, Resultado::Ok).con("id", id),
         &commits,
