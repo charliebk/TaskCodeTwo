@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-09. No editar a mano.
 
-## Planificadas (00-planificadas) — 35
+## Planificadas (00-planificadas) — 34
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -17,7 +17,6 @@ TASK-068   F9-6 Auditoria externa repetida con el mismo encargo                 
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                  (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
-TASK-090b  calibracion en el informe por version (parte b de TASK-090)                                      (sin asignar)
 TASK-090c  metricas finales del lote (parte c de TASK-090)                                                  (sin asignar)
 TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                                    (sin asignar)
 TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
@@ -44,7 +43,7 @@ TASK-183   unificar los comparadores de globs                                   
 TASK-184   tc2 resultado: escribir el Resultado de una tarea en la rama de estado                           (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 159
+## Terminadas (04-terminadas) — 160
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -146,6 +145,7 @@ TASK-089a  datos de eleccion, hallazgos desglosados y escapados (parte a de TASK
 TASK-089b  formula pura y `tc2 metricas --acierto` (parte b de TASK-089)                                                              charlie.bk@gmail.com
 TASK-089c  el acierto en el informe por version (parte c de TASK-089)                                                                 charlie.bk@gmail.com
 TASK-090a  error guardado al cerrar y resumen de finish (parte a de TASK-090)                                                         charlie.bk@gmail.com
+TASK-090b  calibracion en el informe por version (parte b de TASK-090)                                                                charlie.bk@gmail.com
 TASK-094   F1-18 ADR hito de decisiones (ADR) en init y en actualizar                                                                 charlie.bk@gmail.com
 TASK-095   F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda                                                   charlie.bk@gmail.com
 TASK-113   Puerta de valor F10: informe, datos y descarte del H10                                                                     charlie.bk@gmail.com
