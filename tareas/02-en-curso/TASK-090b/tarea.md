@@ -46,3 +46,8 @@ Toca `metricas/fila.rs` (`duracion`), `metricas/agregado.rs` e `metricas/informe
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-09T08:46:06Z | diseno | agente:aa81002c0a5bee362 | 36 | 87672 | 1031987 | 13767 | 29 | 1133462 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — f977277f
+- 4D — f977277f: helper buscado (estimacion::mediana/cuantil/P80, agregado::redondeo, duracion::leer, fila_vacia), usos buscados (literales Fila en agregado, informe y lote/informe; lecturas de ## Duracion en terminar y resumen), criterios citados (1-3 en los doc de tests), 9 tests mutados
