@@ -214,7 +214,8 @@ fn ordenes_de_las_guias_pasan_el_parser() {
         // no con git a mano.
         assert!(!guia.contains("git -C"), "{fichero} cita git -C");
         assert!(
-            guia.contains("\ntc2 resultado TASK-001 ../resultado.md\n"),
+            // Sin el salto final: la copia de trabajo puede estar en CRLF.
+            guia.contains("\ntc2 resultado TASK-001 ../resultado.md"),
             "{fichero} sin tc2 resultado"
         );
         let ordenes = ordenes_de(&guia);
