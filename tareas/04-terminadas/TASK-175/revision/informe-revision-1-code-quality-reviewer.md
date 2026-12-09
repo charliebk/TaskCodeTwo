@@ -37,4 +37,6 @@
 
 ## Estado de los hallazgos
 
-(se rellena tras las correcciones)
+- MEN-1, corregido en 752fc13d: borrada la linea de doc antigua.
+- MEN-2, corregido en 752fc13d: la seccion se conserva tal cual (lineas en blanco, notas y finales CRLF) y la linea va detras; test conserva_la_seccion_tal_cual, que mueren dos mutantes (salto siempre LF, compactar las previas).
+- MEN-3, corregido en 752fc13d: los tests usan md, estado y motivo de estado::prueba.
