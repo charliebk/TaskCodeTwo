@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-176-avisos-de-desviacion-y-diluvio-de-la-reg
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
-actualizado: 2026-12-02
+actualizado: 2026-12-09
 dependencias: []
 ---
 ## Objetivo
@@ -30,3 +30,9 @@ Parte 4 de TASK-170, apartada por Carlos: desviacion y diluvio solo como aviso, 
 - [ ] tc2 review avisa, sin bloquear, de un diff que se desvia del plan aprobado
 - [ ] tc2 review avisa, sin bloquear, de un diff que pasa del umbral de diluvio
 - [ ] ningun aviso cambia el codigo de salida
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-09T23:17:33Z | plan | automatico | persona | 0.22.0 |
