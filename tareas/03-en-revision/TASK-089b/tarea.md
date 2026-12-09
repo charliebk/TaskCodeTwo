@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 5576509
-tokens_revision: null
+tokens_revision: 3467086
 creado: 2026-12-08
 actualizado: 2026-12-09
 dependencias: [TASK-089a]
@@ -53,3 +53,8 @@ Toca `metricas/acierto.rs` (nuevo), `metricas/mod.rs`, `i18n/catalogo/metricas.r
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-09T00:05:54Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 46 | 148191 | 5405584 | 22688 | 0 | 5576509 | - | - |
+| 2026-12-09T00:14:15Z | revision | agente:a180f53aa3f8e8cde | 30 | 104308 | 1334768 | 9648 | 4 | 1448754 | 1 | rust-wasm-reviewer |
+| 2026-12-09T00:14:15Z | revision | agente:a351a35992b6af7dd | 40 | 115073 | 1891004 | 12215 | 2 | 2018332 | 1 | code-quality-reviewer |
+- rust-wasm-reviewer — 8cc91e43
+- code-quality-reviewer — 8cc91e43
+- 4D ronda 2 — 8cc91e43: helper buscado (agregado::redondeo, fila_vacia, tarea() de los tests), usos buscados (medir y escapados_de: sus dos llamadores en mod.rs), criterios citados (IMP-1, IMP-2, H1 a H4 en los doc-comments), 13 tests mutados (12 en rojo; el desempate por valor es equivalente)
