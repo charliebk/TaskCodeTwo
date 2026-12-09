@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-180-publicar-el-check-carril-en-ci
 asignado_a: charlie.bk@gmail.com
@@ -52,3 +52,4 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-09T20:39:48Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T20:42:13Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-09T20:42:14Z | start | automatico | persona | 0.22.0 |
