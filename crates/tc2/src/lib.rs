@@ -236,6 +236,7 @@ where
         lote::NOMBRE => de_una_tarea(lote::NOMBRE, (json, idioma), |e| orden_lote(&resto, e)),
         release::NOMBRE => orden_release(&resto).salida_en(json, idioma),
         seleccion::orden::NOMBRE => orden_revisoras(&resto).salida_en(json, idioma),
+        seleccion::carril::NOMBRE => orden_carril(&resto).salida_en(json, idioma),
         seleccion::orden::SELECCION => orden_seleccion(&resto).salida_en(json, idioma),
         hallazgos::orden::NOMBRE => hallazgos::orden::orden(&resto, json, idioma),
         estimacion::NOMBRE => orden_estimar(&resto, json, idioma),
@@ -743,6 +744,25 @@ fn orden_revisoras(args: &[String]) -> Informe {
             dir: &dir,
             git: &g,
             claude: claude.as_deref(),
+            stdin: &stdin,
+        },
+    )
+}
+
+/// `carril [--json] ...` (TASK-180a) en la carpeta actual, con la entrada
+/// estandar para `--rutas -` (con el mismo tope que `revisoras`).
+fn orden_carril(args: &[String]) -> Informe {
+    let dir = match tablero::carpeta_actual(seleccion::carril::NOMBRE) {
+        Ok(d) => d,
+        Err(i) => return i,
+    };
+    let g = git::Git::nuevo();
+    let stdin = || lectura::texto_acotado_lossy(std::io::stdin(), seleccion::orden::TOPE_RUTAS);
+    seleccion::carril::orden(
+        args,
+        &seleccion::carril::Entorno {
+            dir: &dir,
+            git: &g,
             stdin: &stdin,
         },
     )

@@ -13,6 +13,7 @@
 //! envoltura de F6-3 (sin dominios). La ronda (F6-6) la da `--ronda` de
 //! `tc2 revisoras` (en CI, la de `tc2 hallazgos ronda`); sin ella es 1.
 
+pub mod carril;
 pub mod catalogo;
 pub mod dominios;
 pub mod orden;

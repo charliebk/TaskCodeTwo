@@ -428,7 +428,9 @@ struct Perfil {
     sin_escritura: bool,
     /// Ningun checkout del head del PR (ni `ref:` con `head`, ni `git
     /// checkout`, `switch`, `worktree`, `restore` o `reset` en `run:`), y
-    /// ninguna `inputs.` en `run:` (la rama del PR llega por una entrada).
+    /// ninguna `inputs.`, `needs.` ni `steps.` en `run:` (la rama del PR
+    /// llega por una entrada y las salidas de otro paso o job llevan datos
+    /// del PR: van por `env:`).
     sin_head: bool,
     /// Unico workflow reutilizable al que un job puede llamar con `secrets:
     /// inherit` (prefijo de `uses:` hasta la `@`, fijado por SHA). GitHub
@@ -467,6 +469,18 @@ const LLAMADOR_REVISION: Perfil = Perfil {
     herencia_admitida: Some("charliebk/TaskCodeTwo/.github/workflows/revision-ia.yml"),
 };
 
+/// `carril.yml` (TASK-180a): solo reutilizable, sin el head; `publicar`
+/// escribe el check con GITHUB_TOKEN (la App de Actions que espera
+/// `puertas.rs`), asi que la escritura se admite y el job queda en clase
+/// privilegio (sin checkout).
+const CARRIL: Perfil = Perfil {
+    eventos: &["workflow_call"],
+    entornos: &[],
+    sin_escritura: false,
+    sin_head: true,
+    herencia_admitida: None,
+};
+
 /// Ordenes de git que en `run:` cambiarian el arbol de trabajo a otro commit.
 const CAMBIAN_EL_ARBOL: [&str; 5] = ["checkout", "switch", "worktree", "restore", "reset"];
 
@@ -476,6 +490,11 @@ fn lint_github(texto: &str) -> Vec<String> {
 
 fn lint_revision(texto: &str) -> Vec<String> {
     lint_con(texto, &REVISION)
+}
+
+#[cfg(test)]
+fn lint_carril(texto: &str) -> Vec<String> {
+    lint_con(texto, &CARRIL)
 }
 
 #[cfg(test)]
@@ -604,8 +623,12 @@ fn lint_con(texto: &str, perfil: &Perfil) -> Vec<String> {
                     }
                 }
                 if perfil.sin_head {
-                    if normalizado.contains("inputs.") {
-                        errores.push(format!("job {nombre}: inputs. en run"));
+                    // `inputs.`, y las salidas de otro paso o job (llevan
+                    // datos del PR: rutas, diagnosticos), solo por `env:`.
+                    for dato in ["inputs.", "needs.", "steps."] {
+                        if normalizado.contains(dato) {
+                            errores.push(format!("job {nombre}: {dato} en run"));
+                        }
                     }
                     // `git [-C dir] checkout ...`: la orden de git en
                     // cualquier posicion de una linea que llama a git.
@@ -3211,4 +3234,179 @@ fn llamador_de_revision_ia_hereda_solo_hacia_revision_ia() {
         "{:?}",
         lint_llamador_revision(&con_escritura)
     );
+}
+
+// --- Check carril (TASK-180a) -----------------------------------------------
+
+/// `carril.yml` pasa el lint con su perfil: dos jobs; `calcular` sin
+/// escritura ni secretos, saca la base y tc2 (nunca el head) y corre `tc2
+/// carril`; `publicar` escribe solo `checks`, sin checkout, y publica el
+/// check-run `carril`. Sacar el head o hacer checkout en `publicar` lo pone
+/// rojo.
+#[test]
+fn el_workflow_del_carril_pasa_el_lint() {
+    let texto = leer(".github/workflows/carril.yml");
+    let raiz = yaml(&texto);
+    let jobs = raiz.get("jobs").map(Nodo::claves).unwrap_or_default();
+    assert_eq!(jobs, ["calcular", "publicar"]);
+    assert_eq!(lint_carril(&texto), Vec::<String>::new());
+    let job = |n: &str| raiz.get("jobs").and_then(|j| j.get(n));
+    let permisos = |n: &str| {
+        job(n)
+            .and_then(|j| j.get("permissions"))
+            .map(Nodo::claves)
+            .unwrap_or_default()
+    };
+    assert_eq!(permisos("calcular"), ["contents", "actions"]);
+    assert_eq!(permisos("publicar"), ["checks"]);
+    assert!(texto.contains("tc2 carril --json"), "no corre tc2 carril");
+    assert!(
+        texto.contains("-f name=carril"),
+        "no publica el check carril"
+    );
+    let malos = [
+        (
+            texto.replace("ref: ${{ inputs.base }}", "ref: ${{ inputs.head-sha }}"),
+            "checkout del head",
+        ),
+        (
+            texto.replace(
+                "    permissions:
+      checks: write
+    steps:
+",
+                "    permissions:
+      checks: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: develop
+",
+            ),
+            "checkout en clase privilegio",
+        ),
+        (
+            texto.replace(
+                "-f \"output[summary]=${RESUMEN:-sin resumen}\"",
+                "-f \"output[summary]=${{ needs.calcular.outputs.resumen }}\"",
+            ),
+            "needs. en run",
+        ),
+        (
+            texto.replace(
+                "-f \"output[title]=$TITULO\"",
+                "-f \"output[title]=${{ steps.x.outputs.titulo }}\"",
+            ),
+            "steps. en run",
+        ),
+    ];
+    for (malo, error) in &malos {
+        assert_ne!(malo, &texto, "{error}");
+        let errores = lint_carril(malo);
+        assert!(
+            errores.iter().any(|e| e.contains(error)),
+            "{error}: {errores:?}"
+        );
+    }
+}
+
+/// El check carril falla cerrado (IMP-1 de la ronda 1 de TASK-180a): con
+/// `git`, `tc2` y `gh` de pega, «Carril efectivo» da `success` solo con `tc2`
+/// en `ok`; «Publicar» publica `success` solo si `calcular` acabo bien y dio
+/// `success`, y `publicar` corre siempre (`if: always()`), tambien si
+/// `calcular` cae. Una tarea de la rama que no se lee da rojo (MEN-2).
+#[test]
+fn el_check_carril_falla_cerrado() {
+    let texto = leer(".github/workflows/carril.yml");
+    let raiz = yaml(&texto);
+    let publicar_job = raiz.get("jobs").and_then(|j| j.get("publicar"));
+    assert_eq!(
+        publicar_job.and_then(|j| j.get("if")).and_then(Nodo::texto),
+        Some("always()")
+    );
+    let dir = std::env::temp_dir().join(format!("xtask-carril-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("base")).unwrap_or_else(|e| panic!("{e}"));
+    let dir_s = dir.to_string_lossy().replace('\\', "/");
+    let efectivo = run_del_paso(&texto, "calcular", "Carril efectivo");
+    let calcular = |json: &str, codigo: u8, rama: &str| -> String {
+        let salida = format!("{dir_s}/salida.txt");
+        let _ = std::fs::remove_file(&salida);
+        let script = format!(
+            "cd '{dir_s}'\ngit() {{ :; }}\ntc2() {{ printf '%s' '{json}'; return {codigo}; }}\n{efectivo}"
+        );
+        let r = bash(
+            &script,
+            &[
+                ("RUNNER_TEMP", dir_s.as_str()),
+                ("GITHUB_OUTPUT", salida.as_str()),
+                ("HEAD_SHA", "abc123"),
+                ("BASE", "develop"),
+                ("RAMA", rama),
+            ],
+        );
+        assert!(r.is_ok(), "{r:?}");
+        std::fs::read_to_string(&salida).unwrap_or_default()
+    };
+    let ok = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":[]}}"#;
+    let sin_tarea = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":["tarea-no-leida:no-existe"]}}"#;
+    let rechazada = r#"{"comando":"carril","resultado":"rechazada","claves":{"motivo":"formato"},"diagnostico":"no vale"}"#;
+    let s = calcular(ok, 0, "fix/task-001-x");
+    assert!(
+        s.contains("conclusion=success\n")
+            && s.contains("titulo=carril: fix\n")
+            && s.contains("resumen<<FIN_")
+            && !s.contains("FIN_CARRIL"),
+        "delimitador aleatorio: {s}"
+    );
+    let s = calcular(sin_tarea, 0, "otra-rama");
+    assert!(
+        s.contains("conclusion=success\n"),
+        "sin tarea en la rama, el aviso no cuenta: {s}"
+    );
+    let s = calcular(sin_tarea, 0, "fix/task-999-x");
+    assert!(
+        s.contains("conclusion=failure\n"),
+        "tarea de la rama sin leer: {s}"
+    );
+    let s = calcular(rechazada, 3, "fix/task-001-x");
+    assert!(
+        s.contains("conclusion=failure\n") && s.contains("formato: no vale"),
+        "{s}"
+    );
+    let s = calcular("", 101, "fix/task-001-x");
+    assert!(s.contains("conclusion=failure\n"), "{s}");
+
+    let publicar = run_del_paso(&texto, "publicar", "Publicar el check carril");
+    let publica = |resultado: &str, conclusion: &str| {
+        let script = format!("gh() {{ echo \"gh $*\"; }}\n{publicar}");
+        bash(
+            &script,
+            &[
+                ("REPO", "o/r"),
+                ("HEAD_SHA", "abc123"),
+                ("RESULTADO", resultado),
+                ("CONCLUSION", conclusion),
+                ("TITULO", ""),
+                ("RESUMEN", ""),
+                ("EJECUCION", "https://x"),
+            ],
+        )
+    };
+    let r = publica("success", "success");
+    assert!(
+        r.as_ref().is_ok_and(|s| s.contains("conclusion=success")),
+        "{r:?}"
+    );
+    for (resultado, conclusion) in [
+        ("success", "failure"),
+        ("success", ""),
+        ("failure", ""),
+        ("cancelled", "success"),
+    ] {
+        let r = publica(resultado, conclusion);
+        assert!(r.is_err(), "{resultado}/{conclusion}: {r:?}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }

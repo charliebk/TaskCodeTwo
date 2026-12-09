@@ -13,6 +13,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`autorrevision`](#autorrevision) | Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision. |
 | [`ayuda`](#ayuda) | Lista las ordenes de tc2 o explica una; es lo mismo que docs/referencia.md. |
 | [`board`](#board) | Muestra el tablero de tareas por estado. |
+| [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base; es lo que publica el check carril. |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
 | [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla. |
 | [`descartar`](#descartar) | Descarta una tarea con su motivo, sin borrarla. |
@@ -100,6 +101,14 @@ Muestra el tablero de tareas por estado.
 
 ```text
 tc2 board [--sin-plataforma] [--json]
+```
+
+## carril
+
+Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base; es lo que publica el check carril.
+
+```text
+tc2 carril [--json] --rutas <fichero|-> [--nul] [--tarea TASK-NNN]
 ```
 
 ## compatible

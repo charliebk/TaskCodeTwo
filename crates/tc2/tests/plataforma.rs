@@ -1769,3 +1769,46 @@ fn cola_ramas_de_lote_plan_y_fallos() {
     );
     assert_eq!(llamadas(&mock, "POST /graphql"), 1);
 }
+
+/// C2 de TASK-180a: el check `carril` que publica `carril.yml` (con
+/// `GITHUB_TOKEN`, la App de Actions 15368) en verde no deja `estado-puertas`
+/// (lo que mira `finish`) en `esperando`; sin el, falta `carril`, y uno de
+/// otra App no cuenta.
+#[test]
+fn carril_verde_de_actions_no_deja_esperando() {
+    let _serie = serie();
+    let aprobada = format!("[{}]", review("APPROVED", "carlos", PERSONA, "User"));
+    let modelo = ModeloPuertas {
+        checks: vec![("verificacion".into(), 15368), ("carril".into(), 15368)],
+        exigir_impuestas: Vec::new(),
+    };
+    let verif = run("verificacion", 15368, "completed", "\"success\"");
+    for (runs, linea) in [
+        (
+            format!(
+                "[{verif},{}]",
+                run("carril", 15368, "completed", "\"success\"")
+            ),
+            "estado-puertas ok pr=12 aprobaciones=1 ignoradas=0",
+        ),
+        (
+            format!("[{verif}]"),
+            "estado-puertas esperando pr=12 aprobaciones=1 ignoradas=0 falta=carril",
+        ),
+        (
+            format!(
+                "[{verif},{}]",
+                run("carril", 4242, "completed", "\"success\"")
+            ),
+            "estado-puertas esperando pr=12 aprobaciones=1 ignoradas=0 falta=carril",
+        ),
+    ] {
+        let mock = puertas(&pr(12, false, "open"), &runs, &aprobada);
+        let gh = con_personas(&mock, &[Rol::Agente], &[PERSONA]);
+        assert_eq!(
+            gh.estado_puertas(Rol::Agente, 12, &modelo).linea(),
+            linea,
+            "{runs}"
+        );
+    }
+}

@@ -1,6 +1,19 @@
-//! Mensajes de `tc2 revisoras` (F6-3) y `tc2 seleccion` (F4-6).
+//! Mensajes de `tc2 revisoras` (F6-3), `tc2 seleccion` (F4-6) y `tc2 carril`
+//! (TASK-180a).
 
 crate::i18n::textos! {
+    USO_CARRIL {
+        es: "uso: carril [--json] --rutas <fichero|-> [--nul] [--tarea TASK-NNN]",
+        en: "usage: carril [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN]",
+    }
+    QUE_CARRIL {
+        es: "Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base; es lo que publica el check carril.",
+        en: "Gives the effective lane of a change (paths and task) with the base policy; it is what the carril check publishes.",
+    }
+    CARRIL_RUTA_INVALIDA {
+        es: "una ruta del cambio no vale (con `..` o vacia): no se calcula el carril",
+        en: "a path of the change is not valid (with `..` or empty): the lane is not computed",
+    }
     USO_REVISORAS {
         es: "uso: revisoras [--json] --rutas <fichero|-> [--nul] [--tarea TASK-NNN] [--carril <carril>] [--complejidad <nivel>] [--plugin <nombre>=<carpeta>]... [--informe <fichero> --seccion <salida> [--artefacto <nombre>]] [--ronda <n>] [--detalle <salida.json>]",
         en: "usage: revisoras [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN] [--carril <lane>] [--complejidad <level>] [--plugin <name>=<folder>]... [--informe <file> --seccion <output> [--artefacto <name>]] [--ronda <n>] [--detalle <output.json>]",

@@ -13,6 +13,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`autorrevision`](#autorrevision) | Adds a 4D self-review line to ## Autorrevision of a task in progress or under review. |
 | [`ayuda`](#ayuda) | Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md. |
 | [`board`](#board) | Shows the task board by state. |
+| [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy; it is what the carril check publishes. |
 | [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
 | [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it. |
 | [`descartar`](#descartar) | Discards a task with its reason, without deleting it. |
@@ -100,6 +101,14 @@ Shows the task board by state.
 
 ```text
 tc2 board [--sin-plataforma] [--json]
+```
+
+## carril
+
+Gives the effective lane of a change (paths and task) with the base policy; it is what the carril check publishes.
+
+```text
+tc2 carril [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN]
 ```
 
 ## compatible
