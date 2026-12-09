@@ -39,3 +39,9 @@ Toca `metricas/informe.rs`, `metricas/mod.rs`, i18n; la mitad de `--informe` del
 | 2026-12-09T01:29:04Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T01:29:53Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-09T01:29:54Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — baef8181
+- code-quality-reviewer — baef8181
+- 4D — baef8181: helper buscado (bloque_acierto extraido de salida_acierto y usado por las dos salidas; peor_de, medir, escapados_de de 089b; fila_vacia), usos buscados (los 3 llamadores de salida_informe en tests), criterios citados (criterio 1 en el doc-comment de los tests), 4 tests mutados (filtro de version, JSON, texto y linea: los 4 en rojo)
