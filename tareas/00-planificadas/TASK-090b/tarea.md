@@ -1,0 +1,34 @@
+---
+id: TASK-090b
+titulo: "calibracion en el informe por version (parte b de TASK-090)"
+tipo: feature
+sprint: 8
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-09
+actualizado: 2026-12-09
+dependencias: [TASK-090a]
+---
+## Objetivo
+
+Parte b del troceo de TASK-090 (F8-7 Metricas finales de cada tarea y de cada lote), partes TASK-090a, TASK-090b, TASK-090c en la rama feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de.
+
+Toca `metricas/fila.rs` (`duracion`), `metricas/agregado.rs` e `metricas/informe.rs` (`CIFRAS` de calibracion de F1-17 punto 4); tests del criterio 2.
+
+## Criterios de aceptacion
+- [ ] `Fila` lee `## Duracion` (`None` en formato 1 o sin la seccion)
+- [ ] `tc2 metricas --informe X.Y.Z` da la fila `estimacion_error_medio_relativo`, la del agente y las que fije D3, con `—` si la version no tiene tareas con `## Duracion`, nunca 0
+- [ ] El JSON de `--informe` lleva las mismas cifras en `cifras`
