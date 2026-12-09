@@ -97,10 +97,9 @@ fn resumen_de(vista: &dyn estado::Estado, op: &Terminar, id: &str) -> Option<Res
         Some(x) => x,
         None => estado::tarea_de(vista, id).ok()?,
     };
-    let duracion = estimacion::duracion::leer(&c);
     let doc = crate::tarea::Documento::Formato2(t, c);
     let fila = fila_de_tarea(vista, &vista.rutas(), "", id, &doc).ok()?;
-    Some(Resumen::de(&fila, duracion))
+    Some(Resumen::de(&fila))
 }
 
 fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>), Informe> {

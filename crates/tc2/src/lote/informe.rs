@@ -260,24 +260,9 @@ mod tests {
     const T0: u64 = 1_800_000_000;
 
     fn fila(id: &str, rondas: Option<u32>, tokens: [Option<u64>; 5]) -> Fila {
-        Fila {
-            proyecto: String::new(),
-            id: id.to_owned(),
-            estado: "en-curso".to_owned(),
-            version_cierre: None,
-            dia_cierre: None,
-            total_min: None,
-            diseno_min: None,
-            curso_min: None,
-            revision_min: None,
-            rondas,
-            tokens,
-            hallazgos: crate::metricas::hallazgos::ResumenHallazgos::default(),
-            veredicto_ronda1: None,
-            a_la_primera: false,
-            carril: None,
-            acierto: Default::default(),
-        }
+        let mut x = crate::metricas::fila::fila_vacia("", id, "en-curso", tokens);
+        x.rondas = rondas;
+        x
     }
 
     fn evento(clase: &str, s: u64, id: Option<&str>, motivo: Option<&str>) -> Evento {
