@@ -342,6 +342,8 @@ pub(crate) struct PrLeido {
     pub(crate) numero: u64,
     /// Rama de origen.
     pub(crate) rama: String,
+    /// Rama base (destino) del PR (TASK-174).
+    pub(crate) base: String,
     /// Sha de la cabeza, sin validar (vacio si la API no lo da).
     pub(crate) sha: String,
     /// Si es borrador.
@@ -373,6 +375,7 @@ pub(crate) fn prs_abiertos(
         v.push(PrAbierto {
             numero: p.numero,
             rama: p.rama,
+            base: p.base,
             sha,
             borrador: p.borrador,
         });

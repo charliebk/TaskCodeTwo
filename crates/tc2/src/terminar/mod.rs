@@ -256,7 +256,9 @@ pub(crate) fn tag_sobre_merge(
 }
 
 /// El merge del PR abierto de `rama` contra `base` si sus puertas estan en
-/// verde (lo comun de `finish` y `release`): el modelo de la puerta de
+/// verde (lo comun de `finish` y `release`), contra esa base (TASK-174: un
+/// PR de la rama contra otra base da `rechazada motivo=base-distinta`): el
+/// modelo de la puerta de
 /// `base` con su origen de la configuracion (sin el, `rechazada
 /// motivo=puertas-sin-origen` antes de conectar), el PR de la rama leido con
 /// la persona, sus puertas y `merge-pr` con el `sha` evaluado.
@@ -287,13 +289,33 @@ pub(crate) fn integrar_pr(
         ));
     };
     let p = (e.conectar)().map_err(con_rama)?;
-    let abierto = p
+    let de_la_rama: Vec<PrAbierto> = p
         .prs_abiertos(Rol::Persona)
         .map_err(con_rama)?
         .into_iter()
-        .find(|x| x.rama == rama);
-    let Some(abierto) = abierto else {
-        return sin_pr(p.as_ref()).map_err(con_rama);
+        .filter(|x| x.rama == rama)
+        .collect();
+    // TASK-174: solo el PR contra `base`; si la rama solo tiene PR contra
+    // otra base, no se mergea.
+    let Some(abierto) = de_la_rama.iter().find(|x| x.base == base).cloned() else {
+        return match de_la_rama.first() {
+            None => sin_pr(p.as_ref()).map_err(con_rama),
+            Some(otro) => Err(con_rama(
+                Fallo::rechazada(
+                    "base-distinta",
+                    Mensaje::nuevo(&txt::BASE_DISTINTA)
+                        .con("pr", otro.numero.to_string())
+                        .con("rama", rama)
+                        .con("base", base)
+                        .con("base-pr", otro.base.as_str())
+                        .con("orden", op),
+                )
+                .informe(op),
+            )
+            .con("pr", otro.numero.to_string())
+            .con("base", base)
+            .con("base-pr", otro.base.as_str())),
+        };
     };
     let con_pr = |i: Informe| con_rama(i).con("pr", abierto.numero.to_string());
     let puertas = p.estado_puertas(Rol::Persona, abierto.numero, &modelo);

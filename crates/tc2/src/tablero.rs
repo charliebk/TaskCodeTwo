@@ -1084,6 +1084,7 @@ mod tests {
         PrAbierto {
             numero,
             rama: rama.to_owned(),
+            base: "develop".to_owned(),
             sha: "a".repeat(40),
             borrador,
         }

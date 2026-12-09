@@ -104,12 +104,14 @@ fn prs() -> Vec<PrAbierto> {
         PrAbierto {
             numero: 12,
             rama: "feature/task-003-c".into(),
+            base: "develop".to_owned(),
             sha: SHA.into(),
             borrador: false,
         },
         PrAbierto {
             numero: 14,
             rama: "feature/task-002-b".into(),
+            base: "develop".to_owned(),
             sha: SHA.into(),
             borrador: false,
         },

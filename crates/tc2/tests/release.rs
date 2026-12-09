@@ -149,6 +149,7 @@ fn release_abre_el_pr_mergea_pone_el_tag_y_repetir_converge() {
     let pr = PrAbierto {
         numero: 12,
         rama: "develop".to_owned(),
+        base: "main".to_owned(),
         sha: sha.clone(),
         borrador: false,
     };

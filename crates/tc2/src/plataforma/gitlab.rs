@@ -266,6 +266,7 @@ struct MrApi {
 struct MrListaApi {
     iid: u64,
     source_branch: String,
+    target_branch: String,
     #[serde(default)]
     sha: Option<String>,
     #[serde(default)]
@@ -754,6 +755,7 @@ impl Plataforma for GitLab {
                     propio: m.source_project_id == m.target_project_id,
                     numero: m.iid,
                     rama: m.source_branch,
+                    base: m.target_branch,
                     sha: m.sha.unwrap_or_default(),
                     borrador: m.draft || m.work_in_progress,
                 })
