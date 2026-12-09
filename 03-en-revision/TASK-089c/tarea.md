@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 3586760
-tokens_revision: null
+tokens_revision: 1256487
 creado: 2026-12-08
 actualizado: 2026-12-09
 dependencias: [TASK-089b]
@@ -52,3 +52,7 @@ Toca `metricas/informe.rs`, `metricas/mod.rs`, i18n; la mitad de `--informe` del
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-09T01:51:54Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 30 | 17646 | 3558644 | 10440 | 0 | 3586760 | - | - |
+| 2026-12-09T01:59:22Z | revision | agente:a0dd26a36599b16e5 | 28 | 101145 | 1146452 | 8862 | 3 | 1256487 | 1 | rust-wasm-reviewer |
+- rust-wasm-reviewer — fa75fad2
+- code-quality-reviewer — fa75fad2
+- 4D ronda 2 — fa75fad2: helper buscado (de_version, informes_de con raiz inexistente), usos buscados (los 4 llamadores de salida_informe), criterios citados (IMP-1 y MEN-1 en el doc-comment), 2 tests mutados (M3 y M9 en rojo)
