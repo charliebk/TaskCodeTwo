@@ -30,8 +30,15 @@
 //! - `final`: con todas integradas o apartadas (y alguna integrada), el PR
 //!   de `lote/<nombre>` contra `develop` (`pr-final`), con el informe del
 //!   lote ([`informe::informe`], TASK-087e) como cuerpo; sin ninguna
-//!   integrada, para con `nada-que-integrar`; `fin`: ya abierto, lo mergea
-//!   la persona.
+//!   integrada, para con `nada-que-integrar`;
+//! - `fin`: con el PR final abierto, lo mergea la persona; mientras el
+//!   `sha` de alguna `integrada` del diario no este en `origin/develop`,
+//!   `esperando motivo=merge-pr`. Tras el merge, cierra cada integrada con
+//!   la operacion de `finish` ([`Terminar`], sus mismas guardas, una
+//!   transaccion por tarea), que deja su `## Duracion` (F8-7, D6 y P1a de
+//!   TASK-090c): `cerradas=` y las rechazadas en `sin-cerrar=<id>:<motivo>`;
+//!   repetir converge (`sin-cambios`). Un merge con squash no deja esos
+//!   `sha` en `develop`: el lote se queda esperando y no cierra nada.
 //!
 //! Antes de cualquier paso, con el diario: si las tareas no son las del
 //! manifiesto, para (`manifiesto-cambiado`); si tiene una `parada` sin
@@ -81,7 +88,8 @@
 //!
 //! Linea: `lote <resultado> nombre= etapa= accion= [tarea=] [motivo=] [pr=]
 //! [orden=] [fuera=] [apartadas=] [parada=] [excede= gastado= tipica=
-//! presupuesto=] [reanudado=si] [reconciliadas=] [progreso=]` y, en
+//! presupuesto=] [reanudado=si] [reconciliadas=] [cerradas=]
+//! [sin-cerrar=] [progreso=]` y, en
 //! `etapa=tarea`, las claves de `auto`.
 
 pub mod diario;
@@ -93,6 +101,7 @@ mod primer_padre;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::carril::Accion;
+use crate::ciclo::Terminar;
 use crate::contrato::{Informe, Resultado};
 use crate::estado::{self, Estado, Fallo, como_orden};
 use crate::git;
@@ -261,7 +270,7 @@ pub fn orden_informe(args: &[String], e: &revision::Entorno<'_>) -> (Informe, Op
 /// progreso. Sin diario, `rechazada motivo=sin-diario`.
 pub fn informe_en(e: &revision::Entorno<'_>, p: &Pedido) -> (Informe, Option<String>) {
     let r = Lote::nuevo(e, p).and_then(|l| match &l.diario {
-        Some(d) => Ok(informe::informe(d, &l.plan.fuera, &l.filas_del_lote())),
+        Some(d) => Ok(informe::informe(d, &l.plan.fuera, &l.filas_del_lote()?)),
         None => Err(sin_diario(&p.nombre)),
     });
     let (i, texto) = match r {
@@ -661,9 +670,7 @@ impl<'a> Lote<'a> {
             Paso::NadaQueIntegrar => {
                 Ok(self.con_plan(self.parar("nada-que-integrar", Mensaje::nuevo(&txt::NADA))))
             }
-            Paso::Fin(pr) => Ok(linea(Resultado::Esperando, "fin", Accion::Detener)
-                .con("motivo", "merge-pr")
-                .con("pr", pr.to_string())),
+            Paso::Fin(pr) => self.fin(pr),
         };
         i.map(marcar).map_err(marcar)
     }
@@ -960,12 +967,13 @@ impl<'a> Lote<'a> {
         )
     }
 
-    /// Las filas de metricas de las tareas del diario (rondas y tokens del
-    /// informe, TASK-087e), con los informes de `revision/` de cada una; sin
-    /// diario, ninguna.
-    fn filas_del_lote(&self) -> Vec<Fila> {
+    /// Las filas de metricas de las tareas del diario (rondas, tokens,
+    /// hallazgos y `## Duracion` del informe, TASK-087e y F8-7), las de
+    /// `tc2 metricas` ([`crate::metricas::fuente::fila_de_tarea`]); sin
+    /// diario, ninguna. Un informe de `revision/` que no se lee es un error.
+    fn filas_del_lote(&self) -> Result<Vec<Fila>, Informe> {
         let Some(d) = &self.diario else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
         let rutas = self.vista.rutas();
         self.tareas
@@ -973,10 +981,67 @@ impl<'a> Lote<'a> {
             .filter(|(t, _)| d.tareas.contains(&t.id))
             .map(|(t, c)| {
                 let doc = Documento::Formato2(t.clone(), c.clone());
-                let informes = crate::metricas::fuente::informes_de(&rutas, &t.id);
-                crate::metricas::fila("", &doc, &informes)
+                crate::metricas::fuente::fila_de_tarea(&self.vista, &rutas, "", &t.id, &doc)
+                    .map_err(|f| f.informe(NOMBRE))
             })
             .collect()
+    }
+
+    /// La etapa `fin` con el PR final `pr` (ver el doc del modulo): espera
+    /// al merge o cierra las integradas del diario con [`Terminar`].
+    fn fin(&self, pr: u64) -> Result<Informe, Informe> {
+        let Some(d) = &self.diario else {
+            return Err(sin_diario(&self.p.nombre));
+        };
+        let b = self.e.base;
+        let con_pr = |i: Informe| i.con("pr", pr.to_string());
+        let develop = git::en_origin("develop");
+        let mut ids: Vec<&str> = Vec::new();
+        let mut mergeado = false;
+        for e in d.eventos.iter().filter(|e| e.evento == diario::INTEGRADA) {
+            let (Some(id), Some(sha)) = (e.id.as_deref(), e.sha.as_deref()) else {
+                continue;
+            };
+            if !git::contiene(b.git, &self.principal, NOMBRE, sha, &develop)? {
+                mergeado = false;
+                break;
+            }
+            mergeado = true;
+            if !ids.contains(&id) {
+                ids.push(id);
+            }
+        }
+        if !mergeado {
+            return Ok(con_pr(
+                linea(Resultado::Esperando, "fin", Accion::Detener).con("motivo", "merge-pr"),
+            ));
+        }
+        let quien = (b.quien)()?;
+        let commits = crate::estimacion::commits_de(b.git, b.dir);
+        let (mut cerradas, mut sin_cerrar) = (Vec::new(), Vec::new());
+        for id in ids {
+            let op = Terminar::nueva(id, &quien, b.ahora).con_commits(commits.clone());
+            match self.escribir(&op) {
+                Ok(()) if op.escrito().is_some() => cerradas.push(id.to_owned()),
+                Ok(()) => {}
+                Err(i) => sin_cerrar.push(format!("{id}:{}", i.valor("motivo").unwrap_or("error"))),
+            }
+        }
+        let resultado = match (cerradas.is_empty(), sin_cerrar.is_empty()) {
+            (true, true) => Resultado::SinCambios,
+            (true, false) => Resultado::Rechazada,
+            _ => Resultado::Ok,
+        };
+        let mut i = con_pr(linea(resultado, "fin", Accion::Detener));
+        if !cerradas.is_empty() {
+            i = i.con_lista("cerradas", cerradas);
+        }
+        if !sin_cerrar.is_empty() {
+            i = i
+                .con("motivo", "sin-cerrar")
+                .con_lista("sin-cerrar", sin_cerrar);
+        }
+        Ok(i)
     }
 
     /// El PR de `lote/<nombre>` contra `develop` con el agente; lo mergea la
@@ -989,7 +1054,7 @@ impl<'a> Lote<'a> {
             return Err(sin_diario(&self.p.nombre));
         };
         diario.eventos.extend_from_slice(anotadas);
-        let cuerpo = informe::informe(&diario, &self.plan.fuera, &self.filas_del_lote());
+        let cuerpo = informe::informe(&diario, &self.plan.fuera, &self.filas_del_lote()?);
         let p = (self.e.conectar)()?;
         let titulo = format!("Lote {}: {} tareas", self.p.nombre, integradas.len());
         let r = p.abrir_pr(&self.rama, "develop", &titulo, &cuerpo);
