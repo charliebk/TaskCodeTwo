@@ -18,7 +18,12 @@
 //! - `--informe X.Y.Z` (F8-3, [`informe`](mod@informe)): en vez de las tablas,
 //!   la version frente a la anterior, con `version=`, `anterior=` y las dos
 //!   auditorias en la linea y una tabla por proyecto; con `--json`, el
-//!   hermano `informe`. Incompatible con `--por-version`.
+//!   hermano `informe`. Incompatible con `--por-version`. Lleva el bloque de
+//!   acierto de las tareas de esa version (TASK-089c).
+//! - `--acierto` (F8-6, [`acierto`]): `peor=` y `escapados=` en la linea y,
+//!   detras, que skill, agente, modelo o revisora rinde peor para su coste;
+//!   con `--json`, el hermano `acierto`. Incompatible con `--por-version` y
+//!   `--informe`.
 
 pub mod acierto;
 pub mod agregado;
