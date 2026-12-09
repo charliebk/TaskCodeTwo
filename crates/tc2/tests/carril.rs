@@ -188,12 +188,17 @@ fn tarea_troceada_toma_el_carril_de_sus_partes() {
         .filter(|l| l.starts_with("TASK-001/"))
         .collect();
     assert!(!de_la_tarea.is_empty(), "{ficheros}");
-    for parte in ["TASK-007a", "TASK-007b"] {
+    // La parte a es un fix y la b una feature: el mayor es funcionalidad.
+    for (parte, tipo) in [("TASK-007a", "fix"), ("TASK-007b", "feature")] {
         for rel in &de_la_tarea {
             let texto = std::fs::read_to_string(wt.join(rel)).unwrap();
+            assert!(texto.contains("\ntipo: \"feature\"\n"), "{texto}");
             let nuevo = wt.join(rel.replace("TASK-001", parte));
             std::fs::create_dir_all(nuevo.parent().unwrap()).unwrap();
-            std::fs::write(nuevo, texto.replace("TASK-001", parte)).unwrap();
+            let texto = texto
+                .replace("TASK-001", parte)
+                .replace("\ntipo: \"feature\"\n", &format!("\ntipo: \"{tipo}\"\n"));
+            std::fs::write(nuevo, texto).unwrap();
         }
     }
     f.crudo(&wt, &["rm", "-rq", "TASK-001"]);
