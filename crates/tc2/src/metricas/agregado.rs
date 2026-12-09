@@ -8,11 +8,15 @@
 //! - tokens por fase: suma, cuantas tienen dato y media redondeada a la
 //!   unidad (`None` sin ninguna: sin dato no es 0);
 //! - y ademas (la tabla de EFECTO): la mediana de plan a finish de las que
-//!   tienen ese dato.
+//!   tienen ese dato;
+//! - y la calibracion de la estimacion (F8-7; ADR F1-17, punto 4) con el
+//!   error relativo de la `## Duracion` de cada tarea: la del modelo (fila
+//!   `total`) y la del agente (fila `agente`).
 //!
 //! Puro.
 
 use super::fila::Fila;
+use crate::estimacion::estimar::{P80, cuantil};
 use crate::estimacion::mediana;
 use crate::tarea::TERMINADA;
 
@@ -25,6 +29,58 @@ pub struct CifraTokens {
     pub con_dato: usize,
     /// `suma / con_dato` redondeada; `None` si ninguna tiene dato.
     pub media: Option<f64>,
+}
+
+/// Cuantil del p90 de la calibracion (ADR F1-17, punto 4).
+const P90: f64 = 0.9;
+
+/// Error relativo hasta el que una estimacion cuenta «dentro de ±50 %»
+/// (inclusivo, E3 de TASK-090b). Se compara con el relativo que guarda
+/// `## Duracion`, ya redondeado a dos decimales: un 0,504 cuenta dentro
+/// (MEN-2 de la ronda 1); la media y los cuantiles heredan ese redondeo.
+const DENTRO: f64 = 0.5;
+
+/// La calibracion de unos errores relativos (|estimado - real| / real):
+/// sin ninguno, n 0 y el resto `None` (sin dato no es 0).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Calibracion {
+    /// Cuantos errores.
+    pub n: usize,
+    /// Media, mediana, p80 y p90, con dos decimales (fraccion, E2).
+    pub media: Option<f64>,
+    pub mediana: Option<f64>,
+    pub p80: Option<f64>,
+    pub p90: Option<f64>,
+    /// Porcentaje (un decimal) con error de [`DENTRO`] o menos.
+    pub pct_dentro_50: Option<f64>,
+}
+
+/// La [`Calibracion`] de `relativos` (F8-7; la reutiliza el lote).
+pub(crate) fn calibracion(relativos: &[f64]) -> Calibracion {
+    let n = relativos.len();
+    if n == 0 {
+        return Calibracion::default();
+    }
+    let dos = |x: Option<f64>| x.map(|v| redondeo(v, 2));
+    let dentro = relativos.iter().filter(|r| **r <= DENTRO).count();
+    Calibracion {
+        n,
+        media: dos(Some(relativos.iter().sum::<f64>() / n as f64)),
+        mediana: dos(mediana(relativos)),
+        p80: dos(cuantil(relativos, P80)),
+        p90: dos(cuantil(relativos, P90)),
+        pct_dentro_50: Some(redondeo(dentro as f64 / n as f64 * 100.0, 1)),
+    }
+}
+
+/// La calibracion de la fila `fase` de la `## Duracion` de `filas`; las que
+/// no la tienen (sin seccion, o solo con `motivo`) no cuentan.
+fn calibracion_de(filas: &[&Fila], fase: &str) -> Calibracion {
+    let relativos: Vec<f64> = filas
+        .iter()
+        .filter_map(|f| f.duracion.as_ref()?.fila(fase).map(|x| x.relativo))
+        .collect();
+    calibracion(&relativos)
 }
 
 /// Un grupo de tareas terminadas con la misma version de cierre.
@@ -55,6 +111,10 @@ pub struct GrupoVersion {
     pub sin_tabla_hallazgos: usize,
     /// Suma de hallazgos por severidad de las tareas con tabla.
     pub hallazgos_por_severidad: [u32; 4],
+    /// Calibracion de la estimacion del modelo (fila `total`, F8-7).
+    pub calibracion_modelo: Calibracion,
+    /// Calibracion de la del agente (fila `agente`, F8-7).
+    pub calibracion_agente: Calibracion,
 }
 
 /// `x` redondeado a `decimales` como `Math.round` de taskctl (a la mitad,
@@ -119,6 +179,8 @@ fn resumen(version: Option<String>, filas: &[&Fila]) -> GrupoVersion {
         con_hallazgos: con_tabla.len(),
         sin_tabla_hallazgos: revisadas.len().saturating_sub(con_tabla.len()),
         hallazgos_por_severidad,
+        calibracion_modelo: calibracion_de(filas, "total"),
+        calibracion_agente: calibracion_de(filas, "agente"),
     }
 }
 
@@ -152,28 +214,15 @@ pub fn por_version(filas: &[Fila]) -> Vec<GrupoVersion> {
 
 #[cfg(test)]
 mod tests {
-    use super::super::hallazgos::ResumenHallazgos;
+    use super::super::fila::fila_vacia;
     use super::*;
 
     fn f(version: Option<&str>, estado: &str, total: Option<f64>, rondas: Option<u32>) -> Fila {
-        Fila {
-            proyecto: "p".to_owned(),
-            id: "TASK-001".to_owned(),
-            estado: estado.to_owned(),
-            version_cierre: version.map(str::to_owned),
-            dia_cierre: None,
-            total_min: total,
-            diseno_min: None,
-            curso_min: None,
-            revision_min: None,
-            rondas,
-            tokens: [None, Some(3), None, None, None],
-            hallazgos: ResumenHallazgos::default(),
-            veredicto_ronda1: None,
-            a_la_primera: false,
-            carril: None,
-            acierto: Default::default(),
-        }
+        let mut x = fila_vacia("p", "TASK-001", estado, [None, Some(3), None, None, None]);
+        x.version_cierre = version.map(str::to_owned);
+        x.total_min = total;
+        x.rondas = rondas;
+        x
     }
 
     /// Orden semver (0.9 antes que 0.10, la prerelease antes), solo las

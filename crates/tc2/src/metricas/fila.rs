@@ -22,6 +22,7 @@
 //!
 //! Puro: no lee git ni ficheros.
 
+use crate::estimacion::duracion::{self, Duracion};
 use crate::estimacion::real::{Paso, sin_pausas, ventanas_pausa};
 use crate::hallazgos::InformeTarea;
 use crate::tarea::{Cuerpo, Documento, FilaTransicion};
@@ -79,6 +80,9 @@ pub struct Fila {
     pub carril: Option<String>,
     /// Lo que se cruza para medir el acierto de la eleccion (F8-6).
     pub acierto: DatosAcierto,
+    /// `## Duracion` de la tarea (F8-7): la estimacion guardada frente al
+    /// real al cerrar; `None` en formato 1 o sin la seccion.
+    pub duracion: Option<Duracion>,
 }
 
 impl Fila {
@@ -158,6 +162,11 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
         Documento::Formato2(t, c) => (&t.id, &t.estado, t.tokens_por_fase(), c, t.carril.clone()),
     };
     let mut f = fila_vacia(proyecto, id, estado, tokens);
+    // `## Duracion` la escribe `finish` de la 2.0 (F8-7): en formato 1 no
+    // hay, aunque un texto lo imite.
+    if let Documento::Formato2(..) = doc {
+        f.duracion = duracion::leer(cuerpo);
+    }
     f.carril = carril;
     f.acierto.eleccion = eleccion(doc);
     f.acierto.tokens_revisora = tokens_por_revisora(cuerpo);
@@ -189,6 +198,7 @@ pub(crate) fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option
         a_la_primera: false,
         carril: None,
         acierto: DatosAcierto::default(),
+        duracion: None,
     }
 }
 
@@ -315,6 +325,33 @@ pub(crate) mod tests {
     /// [`md_016`] leido.
     pub(crate) fn doc_016(filas: &[(&str, &str, &str)]) -> Result<Documento, ErrorTarea> {
         crate::tarea::leer(&md_016(filas))
+    }
+
+    /// TASK-090b, criterio 1: la fila lleva la `## Duracion` de una tarea
+    /// 2.0; sin la seccion, `None`; en formato 1, `None` aunque la traiga.
+    #[test]
+    fn fila_lee_duracion_solo_en_formato_2() -> Result<(), Box<dyn std::error::Error>> {
+        let seccion = "\n## Duracion\n\n| fase | estimado_min | real_min | error_min | relativo | razon |\n|---|---|---|---|---|---|\n| total | 96 | 70 | 26 | 0.37 | 1.37 |\n| agente | 60 | 70 | 10 | 0.14 | 0.86 |\n";
+        let sin = crate::estado::prueba::md(
+            "TASK-001",
+            "terminada",
+            None,
+            crate::estado::prueba::Extra::default(),
+        );
+        let con = sin.replace("## Transiciones", &format!("{seccion}\n## Transiciones"));
+        let f = fila("p", &crate::tarea::leer(&con)?, &[]);
+        let d = f.duracion.ok_or("sin duracion")?;
+        let fases: Vec<(&str, f64)> = d
+            .filas
+            .iter()
+            .map(|x| (x.fase.as_str(), x.relativo))
+            .collect();
+        assert_eq!(fases, [("total", 0.37), ("agente", 0.14)]);
+        assert_eq!(fila("p", &crate::tarea::leer(&sin)?, &[]).duracion, None);
+        let v1 = md_016(&[]).replace("## Transiciones", &format!("{seccion}\n## Transiciones"));
+        assert!(v1.contains("## Duracion"), "{v1}");
+        assert_eq!(fila("p", &crate::tarea::leer(&v1)?, &[]).duracion, None);
+        Ok(())
     }
 
     /// Criterio 1: un hueco de 3 h sin eventos con una pausa de 1 h dentro

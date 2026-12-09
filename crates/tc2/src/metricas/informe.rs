@@ -123,6 +123,42 @@ pub const CIFRAS: &[(&str, Extractor)] = &[
     ("tokens_revision_media", |g| tokens(g, 2)),
     ("tokens_verificacion_media", |g| tokens(g, 3)),
     ("tokens_operaciones_git_media", |g| tokens(g, 4)),
+    // Calibracion de la estimacion (F8-7; ADR F1-17, punto 4): del modelo
+    // y del agente, cada una con su n delante.
+    ("estimacion_n", |g| Some(g.calibracion_modelo.n as f64)),
+    ("estimacion_error_medio_relativo", |g| {
+        g.calibracion_modelo.media
+    }),
+    ("estimacion_error_mediana_relativo", |g| {
+        g.calibracion_modelo.mediana
+    }),
+    ("estimacion_error_p80_relativo", |g| {
+        g.calibracion_modelo.p80
+    }),
+    ("estimacion_error_p90_relativo", |g| {
+        g.calibracion_modelo.p90
+    }),
+    ("estimacion_pct_dentro_50", |g| {
+        g.calibracion_modelo.pct_dentro_50
+    }),
+    ("estimacion_agente_n", |g| {
+        Some(g.calibracion_agente.n as f64)
+    }),
+    ("estimacion_agente_error_medio_relativo", |g| {
+        g.calibracion_agente.media
+    }),
+    ("estimacion_agente_error_mediana_relativo", |g| {
+        g.calibracion_agente.mediana
+    }),
+    ("estimacion_agente_error_p80_relativo", |g| {
+        g.calibracion_agente.p80
+    }),
+    ("estimacion_agente_error_p90_relativo", |g| {
+        g.calibracion_agente.p90
+    }),
+    ("estimacion_agente_pct_dentro_50", |g| {
+        g.calibracion_agente.pct_dentro_50
+    }),
 ];
 
 /// El grupo de `version` y el anterior en `grupos` (en el orden de
@@ -284,6 +320,7 @@ pub fn informe(
 #[cfg(test)]
 mod tests {
     use super::super::fila::FASES_TOKENS;
+    use super::super::fila::fila_vacia;
     use super::super::hallazgos::ResumenHallazgos;
     use super::*;
 
@@ -296,24 +333,11 @@ mod tests {
     }
 
     fn f(id: &str, version: Option<&str>, total: Option<f64>, carril: Option<&str>) -> Fila {
-        Fila {
-            proyecto: "p".to_owned(),
-            id: id.to_owned(),
-            estado: TERMINADA.to_owned(),
-            version_cierre: version.map(str::to_owned),
-            dia_cierre: None,
-            total_min: total,
-            diseno_min: None,
-            curso_min: None,
-            revision_min: None,
-            rondas: None,
-            tokens: [None; 5],
-            hallazgos: ResumenHallazgos::default(),
-            veredicto_ronda1: None,
-            a_la_primera: false,
-            carril: carril.map(str::to_owned),
-            acierto: Default::default(),
-        }
+        let mut x = fila_vacia("p", id, TERMINADA, [None; 5]);
+        x.version_cierre = version.map(str::to_owned);
+        x.total_min = total;
+        x.carril = carril.map(str::to_owned);
+        x
     }
 
     fn cifra<'a>(i: &'a InformeVersion, nombre: &str) -> Option<&'a Cifra> {
@@ -539,5 +563,92 @@ mod tests {
             (b.interna.clave(), b.externa.clave()),
             ("pendiente", "pendiente")
         );
+    }
+
+    /// La fila `id` de `version` con una `## Duracion` de filas `total` y
+    /// `agente` con esos relativos (las que vienen), o solo con motivo.
+    fn con_duracion(id: &str, version: &str, total: Option<f64>, agente: Option<f64>) -> Fila {
+        use crate::estimacion::duracion::{Duracion, FilaDuracion};
+        let fila_de = |fase: &str, relativo: f64| FilaDuracion {
+            fase: fase.to_owned(),
+            estimado: 0,
+            real: 0,
+            error: 0,
+            relativo,
+            razon: 0.0,
+        };
+        let mut x = f(id, Some(version), None, None);
+        let filas: Vec<FilaDuracion> = [("total", total), ("agente", agente)]
+            .into_iter()
+            .filter_map(|(fase, r)| r.map(|r| fila_de(fase, r)))
+            .collect();
+        let motivo = filas.is_empty().then(|| "sin-real:sin-review".to_owned());
+        x.duracion = Some(Duracion {
+            filas,
+            motivo,
+            sin_log: false,
+        });
+        x
+    }
+
+    /// TASK-090b, criterio 2: la calibracion de la version, del modelo
+    /// (fila `total`) y del agente; los relativos dan cifras distintas para
+    /// media (0,57: dos decimales), mediana (0,5), p80 (0,55) y p90 (1,5); 0,5 cuenta dentro
+    /// y 0,55 fuera (MEN-1 de la ronda 1: el borde por los dos lados); el p80 del agente (0,4) no es su p90 (0,9)
+    /// de ±50 % (E3, inclusivo); una `## Duracion` con solo motivo no entra
+    /// en n; el delta frente a la anterior.
+    #[test]
+    fn informe_calibracion_del_modelo_y_del_agente() {
+        let filas = vec![
+            con_duracion("TASK-001", "1.1.0", Some(0.1), Some(0.1)),
+            con_duracion("TASK-002", "1.1.0", Some(0.2), Some(0.9)),
+            con_duracion("TASK-003", "1.1.0", Some(0.5), Some(0.3)),
+            con_duracion("TASK-004", "1.1.0", Some(0.55), Some(0.4)),
+            con_duracion("TASK-005", "1.1.0", Some(1.5), Some(0.2)),
+            con_duracion("TASK-006", "1.1.0", None, None),
+            con_duracion("TASK-007", "1.0.0", Some(3.0), None),
+        ];
+        let i = informe(&filas, "1.1.0", &[], false, &[]);
+        let i = i.as_ref();
+        let v = |n: &str| i.and_then(|i| cifra(i, n)).and_then(|c| c.actual);
+        assert_eq!(v("estimacion_n"), Some(5.0));
+        assert_eq!(v("estimacion_error_medio_relativo"), Some(0.57));
+        assert_eq!(v("estimacion_error_mediana_relativo"), Some(0.5));
+        assert_eq!(v("estimacion_error_p80_relativo"), Some(0.55));
+        assert_eq!(v("estimacion_error_p90_relativo"), Some(1.5));
+        assert_eq!(v("estimacion_pct_dentro_50"), Some(60.0));
+        assert_eq!(v("estimacion_agente_n"), Some(5.0));
+        assert_eq!(v("estimacion_agente_error_medio_relativo"), Some(0.38));
+        assert_eq!(v("estimacion_agente_error_p80_relativo"), Some(0.4));
+        assert_eq!(v("estimacion_agente_error_p90_relativo"), Some(0.9));
+        assert_eq!(v("estimacion_agente_pct_dentro_50"), Some(80.0));
+        let delta = i
+            .and_then(|i| cifra(i, "estimacion_error_medio_relativo"))
+            .and_then(Cifra::delta);
+        assert_eq!(delta, Some(-2.43));
+    }
+
+    /// TASK-090b, criterio 2: sin ninguna `## Duracion` con filas (una sin
+    /// la seccion y otra con solo motivo), n 0 y las diez cifras `None`
+    /// (`—` al pintar), nunca 0.
+    #[test]
+    fn informe_sin_duracion_es_guion() {
+        let filas = vec![
+            f("TASK-001", Some("1.1.0"), None, None),
+            con_duracion("TASK-002", "1.1.0", None, None),
+        ];
+        let i = informe(&filas, "1.1.0", &[], false, &[]);
+        let cifras: Vec<(String, Option<f64>)> = i
+            .map(|i| i.cifras)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|c| c.nombre.starts_with("estimacion_"))
+            .map(|c| (c.nombre, c.actual))
+            .collect();
+        assert_eq!(cifras.len(), 12, "{cifras:?}");
+        for (nombre, actual) in &cifras {
+            let esperado = nombre.ends_with("_n").then_some(0.0);
+            assert_eq!(*actual, esperado, "{nombre}");
+        }
     }
 }

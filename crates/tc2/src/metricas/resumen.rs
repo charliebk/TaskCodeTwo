@@ -26,11 +26,11 @@ pub struct Resumen {
 }
 
 impl Resumen {
-    /// El de la tarea de `fila` con su `## Duracion` ([`crate::estimacion::duracion::leer`]).
-    pub fn de(fila: &Fila, duracion: Option<Duracion>) -> Self {
+    /// El de la tarea de `fila`, con su `## Duracion` ([`Fila::duracion`]).
+    pub fn de(fila: &Fila) -> Self {
         Self {
             id: fila.id.clone(),
-            duracion,
+            duracion: fila.duracion.clone(),
             tokens: fila.tokens_total(),
             rondas: fila.rondas,
             hallazgos: fila.hallazgos.por_severidad.map(|[c, i, m, _]| [c, i, m]),
@@ -148,7 +148,8 @@ mod tests {
         );
         f.rondas = Some(2);
         f.hallazgos.por_severidad = Some([0, 1, 3, 0]);
-        Resumen::de(&f, duracion)
+        f.duracion = duracion;
+        Resumen::de(&f)
     }
 
     /// TASK-090a, criterio 4: en texto, el resumen va detras de la linea de

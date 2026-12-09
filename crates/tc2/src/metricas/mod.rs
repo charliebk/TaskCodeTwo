@@ -1124,6 +1124,73 @@ mod tests {
         Ok(())
     }
 
+    /// TASK-090b, criterio 3: el JSON de `--informe` lleva las cifras de
+    /// calibracion en `cifras` (`null` sin dato, como el agente aqui), y la
+    /// tabla pinta `—` donde no hay dato.
+    #[test]
+    fn informe_json_lleva_la_calibracion() -> Result<(), serde_json::Error> {
+        use crate::estimacion::duracion::{Duracion, FilaDuracion};
+        let tarea = |id: &str, relativo: Option<f64>| {
+            let mut f = fila::fila_vacia("p", id, "terminada", [None; 5]);
+            f.version_cierre = Some("1.1.0".to_owned());
+            f.duracion = relativo.map(|relativo| Duracion {
+                filas: vec![FilaDuracion {
+                    fase: "total".to_owned(),
+                    estimado: 0,
+                    real: 0,
+                    error: 0,
+                    relativo,
+                    razon: 0.0,
+                }],
+                ..Duracion::default()
+            });
+            f
+        };
+        let filas = vec![
+            tarea("A", Some(0.2)),
+            tarea("B", Some(0.4)),
+            tarea("C", None),
+        ];
+        let informes = informes_de(
+            &filas,
+            &["p".to_owned()],
+            &[PathBuf::from("no-existe")],
+            "1.1.0",
+            &[],
+            &[],
+        );
+        let base = || Informe::nuevo(NOMBRE, Resultado::Ok);
+        let json = salida_informe(base(), "1.1.0", &informes, &filas, true, Idioma::Es).stdout;
+        let v: Value = serde_json::from_str(&json)?;
+        let actual = |nombre: &str| {
+            v["informe"][0]["cifras"]
+                .as_array()
+                .and_then(|c| c.iter().find(|x| x["nombre"] == nombre))
+                .map(|x| x["actual"].clone())
+        };
+        assert_eq!(actual("estimacion_n"), Some(json!(2.0)), "{v}");
+        assert_eq!(
+            actual("estimacion_error_medio_relativo"),
+            Some(json!(0.3)),
+            "{v}"
+        );
+        assert_eq!(
+            actual("estimacion_agente_error_p90_relativo"),
+            Some(Value::Null),
+            "{v}"
+        );
+        let texto = salida_informe(base(), "1.1.0", &informes, &filas, false, Idioma::Es).stdout;
+        assert!(
+            texto.contains("| p | estimacion_agente_error_medio_relativo | — | — | — |\n"),
+            "{texto}"
+        );
+        assert!(
+            texto.contains("| p | estimacion_error_medio_relativo | — | 0,3 | — |\n"),
+            "{texto}"
+        );
+        Ok(())
+    }
+
     /// TASK-089c, criterio 1 (IMP-1 y MEN-1 de la ronda 1): `salida_informe`
     /// recibe las tareas de todas las versiones y su bloque de acierto solo
     /// ve las de la del informe. En 1.1.0 sonnet rinde peor con diferencia
