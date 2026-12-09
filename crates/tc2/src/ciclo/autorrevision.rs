@@ -160,6 +160,13 @@ mod tests {
         Ok(())
     }
 
+    /// MEN-3 (rust) de la ronda 1: la linea no cabe en la anotacion, asi
+    /// que sin red la orden falla en vez de quedar pendiente.
+    #[test]
+    fn exige_red() {
+        assert!(AnotarAutorrevision::nueva("TASK-001", &ana(), L1, AHORA).exige_red());
+    }
+
     /// MEN-2 de la ronda 1: una seccion con notas libres, lineas en blanco
     /// y finales CRLF se conserva tal cual; la linea va detras, con CRLF.
     #[test]

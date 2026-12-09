@@ -1484,6 +1484,20 @@ mod tests {
         );
     }
 
+    /// MEN-2 de la ronda 1 de TASK-175: `autorrevision` (y `resultado`, de
+    /// TASK-184) llegan por el despacho a su orden: sin id, `uso`.
+    #[test]
+    fn autorrevision_y_resultado_pasan_por_el_despacho() {
+        for orden in ["autorrevision", "resultado"] {
+            let s = ejecutar([orden]);
+            assert_eq!(
+                (s.codigo, s.stdout),
+                (2, format!("{orden} uso motivo=sin-id\n")),
+                "{orden}"
+            );
+        }
+    }
+
     #[test]
     fn new_y_actualizar_rama_en_ingles_mismo_stdout_y_codigo() {
         for args in [
