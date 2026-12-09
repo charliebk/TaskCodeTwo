@@ -4,8 +4,8 @@
 //!
 //! Las rutas se leen como en `tc2 revisoras` ([`super::orden::rutas_de`]);
 //! en CI, del `git diff --name-only -z --no-renames base...head` sobre el
-//! checkout de la base. La politica (`rutas_carril`) es la de la base
-//! (`origin/develop`): sin base o sin configuracion, el suelo; una
+//! checkout de la base. La politica (`rutas_carril`) es siempre la de
+//! `origin/develop` ([`crate::config::BASE`]), tambien en un PR contra `main`: sin base o sin configuracion, el suelo; una
 //! configuracion que no vale **falla cerrado** con su informe (F1-10,
 //! decision 2), y el check sale en rojo.
 //!

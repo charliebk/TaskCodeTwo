@@ -134,3 +134,33 @@ fn politica_de_la_base_invalida_falla_cerrado() {
     );
     assert!(v["claves"].get("carril").is_none(), "{v}");
 }
+
+/// Usos de `tc2 carril` (MEN-1 de la ronda 1): sin `--rutas`, un id de tarea
+/// que no vale, un argumento desconocido o repetido dan `uso` con su motivo.
+#[test]
+fn usos_de_carril() {
+    let f = Fixture::nueva("carril-usos");
+    let (_bare, clon) = f.remoto_y_clon();
+    for (args, motivo) in [
+        (&["carril"][..], "sin-rutas"),
+        (
+            &["carril", "--rutas", "-", "--tarea", "tarea-1"],
+            "id-invalido",
+        ),
+        (
+            &["carril", "--rutas", "-", "--otra"],
+            "argumento-desconocido",
+        ),
+        (
+            &["carril", "--rutas", "-", "--rutas", "-"],
+            "argumento-desconocido",
+        ),
+    ] {
+        let (codigo, out, err) = comun::correr(&clon, f.entorno(), args);
+        assert_eq!(codigo, Some(2), "{args:?}: {out} {err}");
+        assert!(
+            out.starts_with(&format!("carril uso motivo={motivo}")),
+            "{args:?}: {out}"
+        );
+    }
+}

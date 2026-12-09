@@ -46,7 +46,7 @@ on:
         type: string
         required: true
       base:
-        description: Rama base del PR, de la que sale la politica de carriles
+        description: Rama base del PR (la del diff); la politica de carriles es siempre la de origin/develop, como en todo tc2
         type: string
         default: develop
       rama:

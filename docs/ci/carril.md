@@ -25,8 +25,9 @@ Actions (ADR F1-5 y F1-10). Sin un workflow que lo publique, se quedan en
    - En rojo si no hay carril: una politica de la base que no vale (falla
      cerrado), una ruta que no vale o un job caido.
 
-El carril efectivo es el mayor entre el minimo por las rutas (con
-`rutas_carril` de la configuracion de la base) y el de la tarea. Imponer las
+El carril efectivo es el mayor entre el minimo por las rutas y el de la
+tarea. El minimo usa `rutas_carril` de la configuracion de `origin/develop`,
+como el resto de tc2, tambien en un PR contra `main`. Imponer las
 puertas de cada carril (la aprobacion del plan en funcionalidad y riesgo
 alto, `revision-ia` en hotfix) es de TASK-180b.
 
