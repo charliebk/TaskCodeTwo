@@ -133,7 +133,7 @@ jobs:
           export GIT_CONFIG_KEY_0="http.$SERVIDOR/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
           git -C base fetch --no-tags -q origin "$HEAD_SHA"
-          git -C base fetch --no-tags -q origin '+refs/heads/taskcodetwo/tareas:refs/remotes/origin/taskcodetwo/tareas' || echo "sin rama de estado: el carril va sin tarea"
+          git -C base fetch --no-tags -q origin '+refs/heads/taskcodetwo/tareas:refs/remotes/origin/taskcodetwo/tareas' || echo "sin rama de estado: una rama de tarea (task-NNN) dara el check en rojo"
           git -C base rev-parse -q --verify "origin/$BASE" > /dev/null
       - name: Carril efectivo
         id: carril

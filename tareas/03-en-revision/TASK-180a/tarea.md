@@ -61,6 +61,9 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — b19216a4
 - code-quality-reviewer — b19216a4
 - 4D — b19216a4: helper buscado (carril::minimo y efectivo, seleccion::orden::de_tarea; la lectura de rutas y de la tarea de revisoras extraida a rutas_de y tarea_de_estado en vez de copiarla; config::de_base_o_suelo para fallar cerrado; el patron de revision-ia.yml para el workflow), usos buscados (revisoras usa los dos helpers extraidos; el check carril lo exige puertas.rs con la App 15368, la que publica GITHUB_TOKEN), criterios citados (C1 en tests/carril.rs y el lint de carril.yml, C2 en carril_verde_de_actions_no_deja_esperando), 3 tests mutados (8 mutantes muertos)
+- rust-wasm-reviewer — 3e879095
+- code-quality-reviewer — 3e879095
+- 4D ronda 1 — 3e879095: usos buscados (el veto de needs./steps. en run vale para todo perfil con sin_head: revision-ia y carril siguen pasando el lint; run_del_paso y bash ya existian para ejecutar run: en tests; los usos de tc2 carril), 3 tests mutados (7 mutantes muertos)
 
 ## Coste
 
@@ -69,6 +72,3 @@ Objetivo de la tarea entera:
 | 2026-12-09T21:16:00Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 94 | 68507 | 11040587 | 33605 | 1 | 11142793 | - | - |
 | 2026-12-09T22:17:48Z | revision | agente:adbf2ed8fb726a8e2 | 32 | 120702 | 1550926 | 13488 | 5 | 1685148 | 1 | rust-wasm-reviewer |
 | 2026-12-09T22:17:48Z | revision | agente:a5b3895bc3954403a | 46 | 113743 | 2110738 | 17188 | 2 | 2241715 | 1 | code-quality-reviewer |
-- rust-wasm-reviewer — 3e879095
-- code-quality-reviewer — 3e879095
-- 4D ronda 1 — 3e879095: usos buscados (el veto de needs./steps. en run vale para todo perfil con sin_head: revision-ia y carril siguen pasando el lint; run_del_paso y bash ya existian para ejecutar run: en tests; los usos de tc2 carril), 3 tests mutados (7 mutantes muertos)
