@@ -467,6 +467,18 @@ const LLAMADOR_REVISION: Perfil = Perfil {
     herencia_admitida: Some("charliebk/TaskCodeTwo/.github/workflows/revision-ia.yml"),
 };
 
+/// `carril.yml` (TASK-180a): solo reutilizable, sin el head; `publicar`
+/// escribe el check con GITHUB_TOKEN (la App de Actions que espera
+/// `puertas.rs`), asi que la escritura se admite y el job queda en clase
+/// privilegio (sin checkout).
+const CARRIL: Perfil = Perfil {
+    eventos: &["workflow_call"],
+    entornos: &[],
+    sin_escritura: false,
+    sin_head: true,
+    herencia_admitida: None,
+};
+
 /// Ordenes de git que en `run:` cambiarian el arbol de trabajo a otro commit.
 const CAMBIAN_EL_ARBOL: [&str; 5] = ["checkout", "switch", "worktree", "restore", "reset"];
 
@@ -476,6 +488,11 @@ fn lint_github(texto: &str) -> Vec<String> {
 
 fn lint_revision(texto: &str) -> Vec<String> {
     lint_con(texto, &REVISION)
+}
+
+#[cfg(test)]
+fn lint_carril(texto: &str) -> Vec<String> {
+    lint_con(texto, &CARRIL)
 }
 
 #[cfg(test)]
@@ -3211,4 +3228,65 @@ fn llamador_de_revision_ia_hereda_solo_hacia_revision_ia() {
         "{:?}",
         lint_llamador_revision(&con_escritura)
     );
+}
+
+// --- Check carril (TASK-180a) -----------------------------------------------
+
+/// `carril.yml` pasa el lint con su perfil: dos jobs; `calcular` sin
+/// escritura ni secretos, saca la base y tc2 (nunca el head) y corre `tc2
+/// carril`; `publicar` escribe solo `checks`, sin checkout, y publica el
+/// check-run `carril`. Sacar el head o hacer checkout en `publicar` lo pone
+/// rojo.
+#[test]
+fn el_workflow_del_carril_pasa_el_lint() {
+    let texto = leer(".github/workflows/carril.yml");
+    let raiz = yaml(&texto);
+    let jobs = raiz.get("jobs").map(Nodo::claves).unwrap_or_default();
+    assert_eq!(jobs, ["calcular", "publicar"]);
+    assert_eq!(lint_carril(&texto), Vec::<String>::new());
+    let job = |n: &str| raiz.get("jobs").and_then(|j| j.get(n));
+    let permisos = |n: &str| {
+        job(n)
+            .and_then(|j| j.get("permissions"))
+            .map(Nodo::claves)
+            .unwrap_or_default()
+    };
+    assert_eq!(permisos("calcular"), ["contents", "actions"]);
+    assert_eq!(permisos("publicar"), ["checks"]);
+    assert!(texto.contains("tc2 carril --json"), "no corre tc2 carril");
+    assert!(
+        texto.contains("-f name=carril"),
+        "no publica el check carril"
+    );
+    let malos = [
+        (
+            texto.replace("ref: ${{ inputs.base }}", "ref: ${{ inputs.head-sha }}"),
+            "checkout del head",
+        ),
+        (
+            texto.replace(
+                "    permissions:
+      checks: write
+    steps:
+",
+                "    permissions:
+      checks: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: develop
+",
+            ),
+            "checkout en clase privilegio",
+        ),
+    ];
+    for (malo, error) in &malos {
+        assert_ne!(malo, &texto, "{error}");
+        let errores = lint_carril(malo);
+        assert!(
+            errores.iter().any(|e| e.contains(error)),
+            "{error}: {errores:?}"
+        );
+    }
 }

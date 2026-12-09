@@ -1,0 +1,211 @@
+# Workflow reutilizable del check `carril` (TASK-180a; ADR F1-5, F1-10
+# decision 1 y F1-8 D1b).
+#
+# `puertas.rs` exige `carril` en `main` y `develop`, publicado por la App de
+# Actions (15368): este workflow lo publica con el carril efectivo del PR.
+# El carril no lo decide el workflow: lo da `tc2 carril` con las rutas del
+# cambio, la tarea de la rama de estado y la politica de la base. Dos jobs,
+# cada uno en su clase de F1-8:
+#   - calcular (ejecuta: contents y actions de lectura, sin secretos): saca
+#     la base (nunca el head del PR) y el codigo de tc2 a la version de este
+#     workflow; trae el head como dato (`git fetch` de su SHA, sin checkout)
+#     para el diff de nombres y corre `tc2 carril --json`. No ejecuta nada
+#     del PR. Una politica de la base que no vale, o una ruta que no vale,
+#     dan `rechazada`: el check sale en rojo con el diagnostico.
+#   - publicar (privilegio: checks write, sin checkout): publica el check-run
+#     `carril` en el head con GITHUB_TOKEN (`success` con el carril en el
+#     titulo; `failure` si calcular no dio carril).
+# Imponer las puertas de cada carril (aprobacion del plan, revision-ia en
+# hotfix) es de TASK-180b: hoy el check dice el carril y falla cerrado.
+#
+# Uso desde el proyecto (fijado por SHA; `pull_request_target` corre el
+# llamador de la base, que el PR no puede cambiar, y el reutilizable nunca
+# saca el head):
+#   on:
+#     pull_request_target:
+#       branches: [develop, main]
+#       types: [opened, synchronize, reopened]
+#   permissions: {}
+#   jobs:
+#     carril:
+#       permissions: { contents: read, actions: read, checks: write }
+#       uses: charliebk/TaskCodeTwo/.github/workflows/carril.yml@<sha>
+#       with:
+#         head-sha: ${{ github.event.pull_request.head.sha }}
+#         base: ${{ github.event.pull_request.base.ref }}
+#         rama: ${{ github.event.pull_request.head.ref }}
+# Guia: docs/ci/carril.md. El lint de lista blanca (perfil carril) esta en
+# xtask/src/workflows.rs.
+name: carril
+
+on:
+  workflow_call:
+    inputs:
+      head-sha:
+        description: SHA del head del PR (github.event.pull_request.head.sha); solo como dato
+        type: string
+        required: true
+      base:
+        description: Rama base del PR, de la que sale la politica de carriles
+        type: string
+        default: develop
+      rama:
+        description: Rama del PR (dato del autor; solo se usa para sacar TASK-NNN con una expresion fija)
+        type: string
+        default: ""
+      tc2-sha:
+        description: SHA de TaskCodeTwo con el que se compila tc2; vacio, el de este workflow
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  calcular:
+    name: calcular
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      conclusion: ${{ steps.carril.outputs.conclusion }}
+      titulo: ${{ steps.carril.outputs.titulo }}
+      resumen: ${{ steps.carril.outputs.resumen }}
+    steps:
+      - name: Version de tc2
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          FORZADA: ${{ inputs.tc2-sha }}
+        run: |
+          set -eu
+          if [ -n "$FORZADA" ]; then
+            sha="$FORZADA"
+          else
+            # Como en revision-ia.yml: `github.job_workflow_sha` llega vacio
+            # en el reutilizable; se lee de la propia ejecucion.
+            sha=$(gh api --method GET "repos/$REPO/actions/runs/$RUN_ID" --jq '[.referenced_workflows[]? | select(.path | startswith("charliebk/TaskCodeTwo/.github/workflows/carril.yml@")) | .sha] | unique | if length == 1 then .[0] else "" end') || sha=""
+          fi
+          case "$sha" in
+            [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;;
+            *) echo "carril: version de tc2 desconocida ($sha); pasa tc2-sha" >&2; exit 1 ;;
+          esac
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      # La base, con historia para el merge-base; nunca el head del PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.base }}
+          fetch-depth: 0
+          path: base
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: charliebk/TaskCodeTwo
+          ref: ${{ steps.version.outputs.sha }}
+          path: tc2-src
+      - name: Compilar tc2
+        working-directory: tc2-src
+        run: |
+          set -eu
+          rustup toolchain install
+          cargo build --locked -p tc2
+          echo "$PWD/target/debug" >> "$GITHUB_PATH"
+      # Como en revision-ia.yml: el GITHUB_TOKEN (solo lectura) va en la
+      # cabecera por variables de entorno de git, ni en argv ni en el log.
+      - name: Head del PR como dato
+        env:
+          HEAD_SHA: ${{ inputs.head-sha }}
+          BASE: ${{ inputs.base }}
+          TOKEN: ${{ github.token }}
+          SERVIDOR: ${{ github.server_url }}
+        run: |
+          set -eu
+          case "$HEAD_SHA" in
+            *[!0-9a-f]*|'') echo "carril: head-sha no valido" >&2; exit 1 ;;
+          esac
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.$SERVIDOR/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          git -C base fetch --no-tags -q origin "$HEAD_SHA"
+          git -C base fetch --no-tags -q origin '+refs/heads/taskcodetwo/tareas:refs/remotes/origin/taskcodetwo/tareas' || echo "sin rama de estado: el carril va sin tarea"
+          git -C base rev-parse -q --verify "origin/$BASE" > /dev/null
+      - name: Carril efectivo
+        id: carril
+        env:
+          HEAD_SHA: ${{ inputs.head-sha }}
+          BASE: ${{ inputs.base }}
+          RAMA: ${{ inputs.rama }}
+        run: |
+          set -eu
+          salida="$RUNNER_TEMP/carril"
+          mkdir -p "$salida"
+          # Rutas literales separadas por NUL (sin -z git escapa lo no ASCII).
+          git -c core.quotepath=false --literal-pathspecs -C base diff --name-only -z --no-renames "origin/$BASE...$HEAD_SHA" > "$salida/rutas.txt"
+          tarea=()
+          id=$(printf '%s' "$RAMA" | sed -nE 's#^(feature|fix|hotfix)/task-([0-9]{3,}[a-z]?)-.*#TASK-\2#p')
+          if [ -n "$id" ]; then tarea=(--tarea "$id"); fi
+          codigo=0
+          (cd base && tc2 carril --json --rutas "$salida/rutas.txt" --nul "${tarea[@]}") > "$salida/carril.json" || codigo=$?
+          cat "$salida/carril.json"
+          resultado=$(jq -r '.resultado // "sin-informe"' "$salida/carril.json" 2>/dev/null || echo sin-informe)
+          if [ "$codigo" = 0 ] && [ "$resultado" = ok ]; then
+            conclusion=success
+            titulo=$(jq -r '"carril: \(.claves.carril)"' "$salida/carril.json")
+            resumen=$(jq -r '.claves | "carril=\(.carril) minimo=\(.minimo) declarado=\(.declarado) ruta=\(.ruta // "-") avisos=\(.avisos | join(","))"' "$salida/carril.json")
+          else
+            conclusion=failure
+            titulo="carril: sin carril ($resultado)"
+            resumen=$(jq -r '"\(.claves.motivo // "-"): \(.diagnostico // "")"' "$salida/carril.json" 2>/dev/null || echo "tc2 carril salio con $codigo sin informe")
+          fi
+          {
+            echo "conclusion=$conclusion"
+            echo "titulo=$titulo"
+            echo "resumen<<FIN_CARRIL"
+            printf '%s\n' "$resumen"
+            echo "FIN_CARRIL"
+          } >> "$GITHUB_OUTPUT"
+
+  publicar:
+    name: publicar
+    needs: [calcular]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      checks: write
+    steps:
+      - name: Publicar el check carril
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ inputs.head-sha }}
+          RESULTADO: ${{ needs.calcular.result }}
+          CONCLUSION: ${{ needs.calcular.outputs.conclusion }}
+          TITULO: ${{ needs.calcular.outputs.titulo }}
+          RESUMEN: ${{ needs.calcular.outputs.resumen }}
+          EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          case "$HEAD_SHA" in
+            *[!0-9a-f]*|'') echo "carril: head-sha no valido" >&2; exit 1 ;;
+          esac
+          # Solo `success` de calcular con su conclusion `success` da verde:
+          # cualquier otra cosa (job caido, sin salida) es rojo.
+          if [ "$RESULTADO" = success ] && [ "$CONCLUSION" = success ]; then
+            conclusion=success
+          else
+            conclusion=failure
+            if [ -z "$TITULO" ]; then TITULO="carril: incompleto (calcular: $RESULTADO)"; fi
+          fi
+          gh api --method POST "repos/$REPO/check-runs" \
+            -f name=carril -f head_sha="$HEAD_SHA" -f status=completed \
+            -f conclusion="$conclusion" -f details_url="$EJECUCION" \
+            -f "output[title]=$TITULO" \
+            -f "output[summary]=${RESUMEN:-sin resumen}" --jq '"check-run \(.id) app_id=\(.app.id) \(.name) \(.conclusion)"'
+          [ "$conclusion" = success ]

@@ -439,14 +439,41 @@ pub fn orden(a: &[String], e: &Entorno<'_>) -> Informe {
     }
 }
 
+/// Las rutas de `--rutas <fichero|->` (con `nul`, separadas por NUL), con
+/// el tope de [`TOPE_RUTAS`]; un fallo de lectura es el informe de
+/// `comando`. Lo comparten `revisoras` y `carril` (TASK-180a).
+pub fn rutas_de(
+    comando: &str,
+    rutas: &str,
+    nul: bool,
+    stdin: &dyn Fn() -> std::io::Result<Option<String>>,
+) -> Result<Vec<String>, Informe> {
+    let texto = match rutas {
+        "-" => texto_o_informe(comando, Path::new("-"), stdin())?,
+        f => leer_con_tope(comando, f)?,
+    };
+    Ok(separar_rutas(&texto, nul))
+}
+
+/// La tarea `id` de la rama de estado, o el motivo de no leerla (para el
+/// aviso `tarea-no-leida:<motivo>`). Lo comparten `revisoras` y `carril`.
+pub fn tarea_de_estado(g: &Git, dir: &Path, id: &str) -> Result<(Tarea, Cuerpo), String> {
+    crate::estado::leer(g, dir)
+        .map_err(|i| i.valor("motivo").unwrap_or("estado").to_owned())
+        .and_then(|v| {
+            crate::estado::tarea_de(&v, id).map_err(|f| match f {
+                crate::estado::Fallo::Rechazada { motivo, .. } => motivo,
+                crate::estado::Fallo::Error(_) => "error".to_owned(),
+            })
+        })
+}
+
 fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     let a = args(a)?;
-    let texto = match a.rutas.as_deref() {
-        Some("-") => texto_o_informe(NOMBRE, Path::new("-"), (e.stdin)())?,
-        Some(f) => leer_con_tope(NOMBRE, f)?,
-        None => return Err(uso("sin-rutas")),
+    let Some(r) = a.rutas.as_deref() else {
+        return Err(uso("sin-rutas"));
     };
-    let rutas = separar_rutas(&texto, a.nul);
+    let rutas = rutas_de(NOMBRE, r, a.nul, e.stdin)?;
     let f = fuentes(e.git, e.dir, e.claude, &a.plugins);
     let mut avisos = f.avisos.clone();
     let mut carril = Carril::Funcionalidad;
@@ -454,15 +481,7 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     let config = crate::config::de_base_o_suelo_con_aviso(e.git, e.dir, &mut avisos);
     let mut doms = dominios_de(None, &rutas, &config).map_err(|x| tabla_ilegible(NOMBRE, x))?;
     if let Some(id) = &a.tarea {
-        let leida = crate::estado::leer(e.git, e.dir)
-            .map_err(|i| i.valor("motivo").unwrap_or("estado").to_owned())
-            .and_then(|v| {
-                crate::estado::tarea_de(&v, id).map_err(|f| match f {
-                    crate::estado::Fallo::Rechazada { motivo, .. } => motivo,
-                    crate::estado::Fallo::Error(_) => "error".to_owned(),
-                })
-            });
-        match leida {
+        match tarea_de_estado(e.git, e.dir, id) {
             Ok((t, c)) => {
                 let (k, r) = de_tarea(&t, &c);
                 carril = k;
