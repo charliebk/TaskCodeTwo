@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1620256
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
@@ -40,3 +40,9 @@ Contexto (Carlos, 2026-11-14, RR-19, imprescindible): mientras se trabaja lo imp
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-09T02:41:11Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-09T02:47:16Z | diseno | agente:a65138817565f2be9 | 46 | 97647 | 1502464 | 20099 | 39 | 1620256 | - | - |
