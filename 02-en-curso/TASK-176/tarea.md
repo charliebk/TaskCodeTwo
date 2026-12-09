@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-176-avisos-de-desviacion-y-diluvio-de-la-reg
 asignado_a: charlie.bk@gmail.com
@@ -37,3 +37,4 @@ Parte 4 de TASK-170, apartada por Carlos: desviacion y diluvio solo como aviso, 
 |---|---|---|---|---|
 | 2026-12-09T23:17:33Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T23:20:46Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-09T23:20:48Z | start | automatico | persona | 0.22.0 |
