@@ -57,3 +57,8 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-09T02:47:16Z | diseno | agente:a65138817565f2be9 | 46 | 97647 | 1502464 | 20099 | 39 | 1620256 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 7c0eb7b6
+- 4D — 7c0eb7b6: helper buscado (poner_retomada -> poner_seccion, Lanzada::escribir -> escribir_con, error -> error_fase, bucle de fuente::filas -> fila_de_tarea, patron con_commits de toma), usos buscados (medir, Terminar::nueva/desde_anotacion, terminar_en en tests/terminar.rs), criterios citados (1-5 en los doc de tests), 7 tests mutados
