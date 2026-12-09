@@ -621,8 +621,12 @@ fn lint_con(texto: &str, perfil: &Perfil) -> Vec<String> {
                     }
                 }
                 if perfil.sin_head {
-                    if normalizado.contains("inputs.") {
-                        errores.push(format!("job {nombre}: inputs. en run"));
+                    // `inputs.`, y las salidas de otro paso o job (llevan
+                    // datos del PR: rutas, diagnosticos), solo por `env:`.
+                    for dato in ["inputs.", "needs.", "steps."] {
+                        if normalizado.contains(dato) {
+                            errores.push(format!("job {nombre}: {dato} en run"));
+                        }
                     }
                     // `git [-C dir] checkout ...`: la orden de git en
                     // cualquier posicion de una linea que llama a git.
@@ -3280,6 +3284,13 @@ fn el_workflow_del_carril_pasa_el_lint() {
             ),
             "checkout en clase privilegio",
         ),
+        (
+            texto.replace(
+                "-f \"output[summary]=${RESUMEN:-sin resumen}\"",
+                "-f \"output[summary]=${{ needs.calcular.outputs.resumen }}\"",
+            ),
+            "needs. en run",
+        ),
     ];
     for (malo, error) in &malos {
         assert_ne!(malo, &texto, "{error}");
@@ -3289,4 +3300,101 @@ fn el_workflow_del_carril_pasa_el_lint() {
             "{error}: {errores:?}"
         );
     }
+}
+
+/// El check carril falla cerrado (IMP-1 de la ronda 1 de TASK-180a): con
+/// `git`, `tc2` y `gh` de pega, «Carril efectivo» da `success` solo con `tc2`
+/// en `ok`; «Publicar» publica `success` solo si `calcular` acabo bien y dio
+/// `success`, y `publicar` corre siempre (`if: always()`), tambien si
+/// `calcular` cae. Una tarea de la rama que no se lee da rojo (MEN-2).
+#[test]
+fn el_check_carril_falla_cerrado() {
+    let texto = leer(".github/workflows/carril.yml");
+    let raiz = yaml(&texto);
+    let publicar_job = raiz.get("jobs").and_then(|j| j.get("publicar"));
+    assert_eq!(
+        publicar_job.and_then(|j| j.get("if")).and_then(Nodo::texto),
+        Some("always()")
+    );
+    let dir = std::env::temp_dir().join(format!("xtask-carril-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("base")).unwrap_or_else(|e| panic!("{e}"));
+    let dir_s = dir.to_string_lossy().replace('\\', "/");
+    let efectivo = run_del_paso(&texto, "calcular", "Carril efectivo");
+    let calcular = |json: &str, codigo: u8, rama: &str| -> String {
+        let salida = format!("{dir_s}/salida.txt");
+        let _ = std::fs::remove_file(&salida);
+        let script = format!(
+            "cd '{dir_s}'\ngit() {{ :; }}\ntc2() {{ printf '%s' '{json}'; return {codigo}; }}\n{efectivo}"
+        );
+        let r = bash(
+            &script,
+            &[
+                ("RUNNER_TEMP", dir_s.as_str()),
+                ("GITHUB_OUTPUT", salida.as_str()),
+                ("HEAD_SHA", "abc123"),
+                ("BASE", "develop"),
+                ("RAMA", rama),
+            ],
+        );
+        assert!(r.is_ok(), "{r:?}");
+        std::fs::read_to_string(&salida).unwrap_or_default()
+    };
+    let ok = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":[]}}"#;
+    let sin_tarea = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":["tarea-no-leida:no-existe"]}}"#;
+    let rechazada = r#"{"comando":"carril","resultado":"rechazada","claves":{"motivo":"formato"},"diagnostico":"no vale"}"#;
+    let s = calcular(ok, 0, "fix/task-001-x");
+    assert!(
+        s.contains("conclusion=success\n") && s.contains("titulo=carril: fix\n"),
+        "{s}"
+    );
+    let s = calcular(sin_tarea, 0, "otra-rama");
+    assert!(
+        s.contains("conclusion=success\n"),
+        "sin tarea en la rama, el aviso no cuenta: {s}"
+    );
+    let s = calcular(sin_tarea, 0, "fix/task-999-x");
+    assert!(
+        s.contains("conclusion=failure\n"),
+        "tarea de la rama sin leer: {s}"
+    );
+    let s = calcular(rechazada, 3, "fix/task-001-x");
+    assert!(
+        s.contains("conclusion=failure\n") && s.contains("formato: no vale"),
+        "{s}"
+    );
+    let s = calcular("", 101, "fix/task-001-x");
+    assert!(s.contains("conclusion=failure\n"), "{s}");
+
+    let publicar = run_del_paso(&texto, "publicar", "Publicar el check carril");
+    let publica = |resultado: &str, conclusion: &str| {
+        let script = format!("gh() {{ echo \"gh $*\"; }}\n{publicar}");
+        bash(
+            &script,
+            &[
+                ("REPO", "o/r"),
+                ("HEAD_SHA", "abc123"),
+                ("RESULTADO", resultado),
+                ("CONCLUSION", conclusion),
+                ("TITULO", ""),
+                ("RESUMEN", ""),
+                ("EJECUCION", "https://x"),
+            ],
+        )
+    };
+    let r = publica("success", "success");
+    assert!(
+        r.as_ref().is_ok_and(|s| s.contains("conclusion=success")),
+        "{r:?}"
+    );
+    for (resultado, conclusion) in [
+        ("success", "failure"),
+        ("success", ""),
+        ("failure", ""),
+        ("cancelled", "success"),
+    ] {
+        let r = publica(resultado, conclusion);
+        assert!(r.is_err(), "{resultado}/{conclusion}: {r:?}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }
