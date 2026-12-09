@@ -72,6 +72,8 @@ enum Endpoint<'a> {
     CrearPr,
     Merge(u64),
     ReglasRama(&'a str),
+    /// La API GraphQL (TASK-173: la merge queue solo existe ahi).
+    Graphql,
     Rulesets,
     CrearRuleset,
     CheckRuns(&'a str),
@@ -115,6 +117,7 @@ impl Endpoint<'_> {
             Self::CrearPr => (Metodo::Post, format!("{r}/pulls")),
             Self::Merge(n) => (Metodo::Put, format!("{r}/pulls/{n}/merge")),
             Self::ReglasRama(rama) => (Metodo::Get, format!("{r}/rules/branches/{rama}")),
+            Self::Graphql => (Metodo::Post, "/graphql".into()),
             Self::Rulesets => (Metodo::Get, format!("{r}/rulesets?per_page=100")),
             Self::CrearRuleset => (Metodo::Post, format!("{r}/rulesets")),
             Self::CheckRuns(sha) => (
@@ -579,6 +582,15 @@ impl GitHub {
         if let Err(i) = mismo_head(op, pr, Some(&p.head.sha), sha) {
             return i;
         }
+        // TASK-173: con la merge queue activa en la base, se encola en vez
+        // de mergear (no en un lote: su base es `lote/<nombre>`).
+        if lote.is_none() {
+            match self.cola_activa(op, rol, &p.base.nombre) {
+                Ok(false) => {}
+                Ok(true) => return self.encolar(op, rol, pr, sha),
+                Err(i) => return i,
+            }
+        }
         let mut datos = serde_json::json!({ "merge_method": "merge", "sha": sha });
         if let Some(l) = lote {
             let (titulo, cuerpo) = mensaje_integracion(l.tarea, pr);
@@ -610,6 +622,148 @@ impl GitHub {
             Err(i) => i,
         }
     }
+}
+
+impl GitHub {
+    /// Si la rama `base` tiene la merge queue activa: una regla de tipo
+    /// `merge_queue` entre las suyas (TASK-173). Sin reglas que leer (404)
+    /// o con el aviso de plan, no; otro fallo, el informe traducido.
+    fn cola_activa(&self, op: &str, rol: Rol, base: &str) -> Paso<bool> {
+        let r = self
+            .con
+            .pedir(op, rol, self.ep(&Endpoint::ReglasRama(base)), None)?;
+        if r.estado == 404 || es_aviso_de_plan(&r) {
+            return Ok(false);
+        }
+        if !r.exito() {
+            return Err(self.con.traducir(op, rol, "contents:read", &r));
+        }
+        let reglas: Vec<ReglaApi> = self.con.parsear(op, &r.cuerpo)?;
+        Ok(reglas.iter().any(|g| g.tipo == "merge_queue"))
+    }
+
+    /// Una llamada GraphQL con `consulta` y `variables`: su `data` con la
+    /// forma `T`. Con `errors`, `rechazada motivo=cola-rechazada` del PR
+    /// `pr` (sin copiar el texto que da GitHub).
+    fn graphql<T: serde::de::DeserializeOwned>(
+        &self,
+        (op, rol, pr): (&str, Rol, u64),
+        consulta: &str,
+        variables: serde_json::Value,
+    ) -> Paso<T> {
+        let datos = serde_json::json!({ "query": consulta, "variables": variables }).to_string();
+        let r = self
+            .con
+            .pedir(op, rol, self.ep(&Endpoint::Graphql), Some(&datos))?;
+        if !r.exito() {
+            return Err(merge_fallido(
+                pr,
+                self.con.traducir(op, rol, "pull_requests:write", &r),
+            ));
+        }
+        let g: GraphqlApi<T> = self.con.parsear(op, &r.cuerpo)?;
+        match (g.data, g.errors.is_empty()) {
+            (Some(d), true) => Ok(d),
+            (_, false) => Err(Informe::nuevo(op, Resultado::Rechazada)
+                .con("pr", pr.to_string())
+                .con("motivo", "cola-rechazada")
+                .diagnostico(Mensaje::nuevo(&t::COLA_RECHAZADA).con("pr", pr.to_string()))),
+            (None, true) => Err(self.con.invalida(op, "data")),
+        }
+    }
+
+    /// Encola el PR `pr` con el head `sha` (TASK-173): si ya esta en la
+    /// cola, no lo vuelve a encolar. En los dos casos `esperando
+    /// motivo=en-cola` con la posicion, si GitHub la da: el merge lo hace la
+    /// cola y el siguiente `finish` lo encuentra hecho.
+    fn encolar(&self, op: &str, rol: Rol, pr: u64, sha: &str) -> Informe {
+        let (dueno, nombre) = self.repo.split_once('/').unwrap_or_default();
+        let leido: Paso<DatosPrGraphql> = self.graphql(
+            (op, rol, pr),
+            CONSULTA_COLA,
+            serde_json::json!({ "dueno": dueno, "nombre": nombre, "numero": pr }),
+        );
+        let p = match leido.map(|d| d.repository.and_then(|r| r.pull_request)) {
+            Ok(Some(p)) => p,
+            Ok(None) => return self.con.invalida(op, "pullRequest"),
+            Err(i) => return i,
+        };
+        let posicion = if p.is_in_merge_queue {
+            p.merge_queue_entry.and_then(|e| e.position)
+        } else {
+            let encolado: Paso<DatosEncolar> = self.graphql(
+                (op, rol, pr),
+                MUTACION_ENCOLAR,
+                serde_json::json!({ "id": p.id, "sha": sha }),
+            );
+            match encolado {
+                Ok(d) => d
+                    .enqueue_pull_request
+                    .and_then(|e| e.merge_queue_entry)
+                    .and_then(|e| e.position),
+                Err(i) => return i,
+            }
+        };
+        let i = Informe::nuevo(op, Resultado::Esperando)
+            .con("pr", pr.to_string())
+            .con("motivo", "en-cola");
+        let i = match posicion {
+            Some(n) => i.con("posicion", n.to_string()),
+            None => i,
+        };
+        i.diagnostico(Mensaje::nuevo(&t::EN_COLA).con("pr", pr.to_string()))
+    }
+}
+
+/// Lee si el PR esta en la merge queue y su id de nodo (TASK-173).
+const CONSULTA_COLA: &str = "query($dueno:String!,$nombre:String!,$numero:Int!){repository(owner:$dueno,name:$nombre){pullRequest(number:$numero){id isInMergeQueue mergeQueueEntry{position}}}}";
+
+/// Encola el PR con el head evaluado (TASK-173).
+const MUTACION_ENCOLAR: &str = "mutation($id:ID!,$sha:GitObjectID!){enqueuePullRequest(input:{pullRequestId:$id,expectedHeadOid:$sha}){mergeQueueEntry{position}}}";
+
+/// Respuesta GraphQL: `data` y `errors`.
+#[derive(Deserialize)]
+struct GraphqlApi<T> {
+    data: Option<T>,
+    #[serde(default)]
+    errors: Vec<serde_json::Value>,
+}
+
+#[derive(Deserialize)]
+struct DatosPrGraphql {
+    repository: Option<RepoGraphql>,
+}
+
+#[derive(Deserialize)]
+struct RepoGraphql {
+    #[serde(rename = "pullRequest")]
+    pull_request: Option<PrGraphql>,
+}
+
+#[derive(Deserialize)]
+struct PrGraphql {
+    id: String,
+    #[serde(rename = "isInMergeQueue", default)]
+    is_in_merge_queue: bool,
+    #[serde(rename = "mergeQueueEntry")]
+    merge_queue_entry: Option<EntradaColaGraphql>,
+}
+
+#[derive(Deserialize)]
+struct EntradaColaGraphql {
+    position: Option<u64>,
+}
+
+#[derive(Deserialize)]
+struct DatosEncolar {
+    #[serde(rename = "enqueuePullRequest")]
+    enqueue_pull_request: Option<EncoladoGraphql>,
+}
+
+#[derive(Deserialize)]
+struct EncoladoGraphql {
+    #[serde(rename = "mergeQueueEntry")]
+    merge_queue_entry: Option<EntradaColaGraphql>,
 }
 
 impl Plataforma for GitHub {

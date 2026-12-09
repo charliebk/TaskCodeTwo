@@ -180,6 +180,14 @@ crate::i18n::textos! {
         es: "el PR esta cerrado sin mergear",
         en: "the PR is closed without being merged",
     }
+    EN_COLA {
+        es: "el PR {pr} esta en la merge queue de la rama base: la cola lo mergea; repite finish cuando GitHub lo haya integrado",
+        en: "PR {pr} is in the base branch merge queue: the queue merges it; run finish again once GitHub has merged it",
+    }
+    COLA_RECHAZADA {
+        es: "GitHub no dejo leer o encolar el PR {pr} en la merge queue: mira el PR en GitHub (permisos de la identidad, checks requeridos por la cola)",
+        en: "GitHub did not allow reading or queueing PR {pr} in the merge queue: check the PR on GitHub (identity permissions, checks required by the queue)",
+    }
     MR_CERRADO {
         es: "el MR esta cerrado sin mergear",
         en: "the MR is closed without being merged",
