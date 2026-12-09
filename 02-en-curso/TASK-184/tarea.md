@@ -37,3 +37,9 @@ finish exige ## Resultado relleno pero ninguna orden de tc2 lo escribe: hoy hay 
 | 2026-12-09T13:45:11Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T13:47:06Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T13:47:07Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 739bec1a
+- code-quality-reviewer — 739bec1a
+- 4D — 739bec1a: helper buscado (plan::guardar como patron, Lanzada::tarea, Cuerpo::poner_seccion, lectura::fichero_o_uso con los TEXTOS de plan, grande_de), usos buscados (ninguna orden escribia ## Resultado; los textos de lectura se reutilizan de plan sin copiarlos), criterios citados (C1 y C2 en los doc de tests), 5 tests mutados
