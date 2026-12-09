@@ -120,7 +120,7 @@ impl Lanzada {
 
     /// La tarea de `estado`, si quien lanza `orden` puede cambiarla (D2): la
     /// lleva el o nadie.
-    fn tarea(&self, estado: &dyn Estado, orden: &str) -> Result<(Tarea, Cuerpo), Fallo> {
+    pub(super) fn tarea(&self, estado: &dyn Estado, orden: &str) -> Result<(Tarea, Cuerpo), Fallo> {
         tarea_propia(
             estado,
             &self.id,

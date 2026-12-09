@@ -35,6 +35,22 @@ crate::i18n::textos! {
         es: "el worktree de {id} tiene trabajo que se perderia ({que}): guardalo y publica la rama (tc2 guardar y tc2 actualizar-rama) antes de dejar la tarea",
         en: "the worktree of {id} has work that would be lost ({que}): save it and publish the branch (tc2 guardar and tc2 actualizar-rama) before leaving the task",
     }
+    USO_RESULTADO {
+        es: "uso: resultado [--json] TASK-NNN <fichero>",
+        en: "usage: resultado [--json] TASK-NNN <file>",
+    }
+    QUE_RESULTADO {
+        es: "Escribe el ## Resultado de una tarea en revision con el texto de un fichero.",
+        en: "Writes the ## Resultado of a task under review with the text of a file.",
+    }
+    RESULTADO_VACIO {
+        es: "el resultado esta vacio: escribe que se hizo y que no antes de publicarlo",
+        en: "the result is empty: write what was done and what was not before publishing it",
+    }
+    SECCION_DENTRO {
+        es: "el resultado lleva otra seccion (una linea que empieza por ## ): quitala, partiria el tarea.md",
+        en: "the result contains another section (a line starting with ## ): remove it, it would split tarea.md",
+    }
     USO_DESCARTAR {
         es: "uso: descartar [--json] TASK-NNN \"<motivo>\"",
         en: "usage: descartar [--json] TASK-NNN \"<reason>\"",

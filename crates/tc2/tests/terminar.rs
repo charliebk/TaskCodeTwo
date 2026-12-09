@@ -847,3 +847,76 @@ fn finish_de_dos_tareas_en_paralelo_no_toca_el_changelog() {
         assert_eq!(commits_con_changelog(&f, &bare, rama), "", "{rama}");
     }
 }
+
+/// C1 de TASK-184: `tc2 resultado` escribe el `## Resultado` que `finish`
+/// exige. Sin el, `finish` rechaza; un fichero vacio da `uso motivo=vacio`
+/// sin tocar la rama de estado; con texto, lo publica en el `tarea.md` y
+/// `finish` termina la tarea.
+#[test]
+fn resultado_publica_y_finish_cierra() {
+    let f = Fixture::nueva("resultado");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_con_hueco(&f, &g, repo(&f), &FEATURE);
+    let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    let informe = InformeTarea::nuevo(
+        FEATURE.id,
+        (12, &sha, 1),
+        ("success", Dictamen::Verde),
+        "r",
+        Vec::new(),
+    );
+    let op = revision::GuardarRevision::nueva(FEATURE.id, &ana().unwrap(), &informe);
+    let ctx = estado::Contexto::nuevo(&g, &clon, &catalogo, None);
+    assert_eq!(estado::transaccion(&ctx, &op).resultado, Resultado::Ok);
+    let otro = f.otro_clon(&bare, "otro");
+    let rama = format!("origin/{RAMA}");
+    f.crudo(&otro, &["merge", "-q", "--no-ff", "-m", "merge", &rama]);
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    let doble = Rc::new(Apuntes::default());
+    let i = finish(&g, &clon, &doble);
+    assert_eq!(
+        i.valor("motivo"),
+        Some("resultado-sin-rellenar"),
+        "{}",
+        i.linea()
+    );
+
+    let resultado = |fichero: &Path| {
+        let e = toma::Entorno {
+            dir: &clon,
+            git: &g,
+            quien: &ana,
+            catalogo: &catalogo,
+            ahora: tc2::fecha::ahora(),
+        };
+        let args = vec![FEATURE.id.to_owned(), fichero.display().to_string()];
+        ciclo::orden_resultado(&args, &e)
+    };
+    let carpeta = clon.parent().unwrap().to_path_buf();
+    let vacio = carpeta.join("vacio.md");
+    std::fs::write(&vacio, "\n").unwrap();
+    let antes = rama_estado(&f, &bare);
+    let i = resultado(&vacio);
+    assert_eq!(
+        (i.resultado, i.valor("motivo")),
+        (Resultado::Uso, Some("vacio")),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(rama_estado(&f, &bare), antes);
+
+    let lleno = carpeta.join("resultado.md");
+    std::fs::write(&lleno, "Hecho con tc2 resultado.\r\n").unwrap();
+    let i = resultado(&lleno);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(
+        md.contains("\n## Resultado\n\nHecho con tc2 resultado.\n\n"),
+        "{md}"
+    );
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+
+    let i = finish(&g, &clon, &doble);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+}

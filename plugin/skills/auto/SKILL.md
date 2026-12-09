@@ -56,7 +56,7 @@ Para una secuencia de tareas sin preguntas (`/auto lote TASK-a..TASK-b
   unico PR (`pr`) contra `develop` espera a la persona.
 - Cuando la persona lo mergea, una llamada mas cierra las tareas del lote
   (`etapa=fin` con `cerradas=`), como `finish`: cada una tiene que tener
-  rellena su `## Resultado`. Las que no puede cerrar salen en
+  rellena su `## Resultado` (`tc2 resultado TASK-NNN <fichero>`). Las que no puede cerrar salen en
   `sin-cerrar=<id>:<motivo>`; dile a la persona el motivo y, cuando lo
   arregle, repite la llamada. Si ninguna se pudo cerrar, la linea es
   `rechazada motivo=sin-cerrar`; si ya estaban todas cerradas,

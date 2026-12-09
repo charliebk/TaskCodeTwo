@@ -210,6 +210,14 @@ fn ordenes_de_las_guias_pasan_el_parser() {
     let mut sin_control = Vec::new();
     for (_, fichero) in GUIAS {
         let guia = std::fs::read_to_string(ruta(fichero)).unwrap();
+        // C2 de TASK-184: el `## Resultado` se publica con `tc2 resultado`,
+        // no con git a mano.
+        assert!(!guia.contains("git -C"), "{fichero} cita git -C");
+        assert!(
+            // Sin el salto final: la copia de trabajo puede estar en CRLF.
+            guia.contains("\ntc2 resultado TASK-001 ../resultado.md"),
+            "{fichero} sin tc2 resultado"
+        );
         let ordenes = ordenes_de(&guia);
         assert!(
             ordenes.len() >= 8,
