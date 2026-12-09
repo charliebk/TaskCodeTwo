@@ -217,7 +217,7 @@ tc2 lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <nombre> [--rean
 Mide tiempo por fase, rondas, hallazgos y tokens por tarea y por version.
 
 ```text
-tc2 metricas [--json] [--por-version | --informe X.Y.Z] [--hasta AAAA-MM-DD] [--repo DIR]...
+tc2 metricas [--json] [--por-version | --informe X.Y.Z | --acierto] [--hasta AAAA-MM-DD] [--repo DIR]...
 ```
 
 ## new

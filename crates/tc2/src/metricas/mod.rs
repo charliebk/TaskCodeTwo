@@ -74,6 +74,7 @@ pub const NOMBRE: &str = "metricas";
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 struct Opciones {
     por_version: bool,
+    acierto: bool,
     informe: Option<String>,
     hasta: Option<String>,
     repos: Vec<PathBuf>,
@@ -96,6 +97,7 @@ fn opciones(args: &[String]) -> Result<Opciones, Informe> {
     while let Some(a) = it.next() {
         match a.as_str() {
             "--por-version" if !o.por_version => o.por_version = true,
+            "--acierto" if !o.acierto => o.acierto = true,
             "--hasta" if o.hasta.is_none() => {
                 let v = valor_de(&mut it, uso)?;
                 if !es_dia(&v) {
@@ -117,6 +119,12 @@ fn opciones(args: &[String]) -> Result<Opciones, Informe> {
     }
     if o.por_version && o.informe.is_some() {
         return Err(uso("informe-y-por-version"));
+    }
+    if o.acierto && o.por_version {
+        return Err(uso("acierto-y-por-version"));
+    }
+    if o.acierto && o.informe.is_some() {
+        return Err(uso("acierto-e-informe"));
     }
     Ok(o)
 }
@@ -221,6 +229,9 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
     if let Some(v) = o.informe.as_deref() {
         let informes = informes_de(&filas, &proyectos, &raices, v, &ci_tareas, &sin_leer);
         return salida_informe(i, v, &informes, json, idioma);
+    }
+    if o.acierto {
+        return salida_acierto(i, &filas, &ci_tareas, &ci_repos, json, idioma);
     }
     let grupos: Vec<(String, Vec<GrupoVersion>)> = if o.por_version {
         proyectos
@@ -557,6 +568,116 @@ fn ci_json(tareas: &[CiTarea], repos: &[CiRepo]) -> Value {
     })
 }
 
+/// La linea `peor=` de `--acierto`: los culpables con diferencia clara o,
+/// sin ninguno, por que no se nombra (nunca se inventa un culpable).
+fn peor_de(conjuntos: &[acierto::Conjunto]) -> Vec<String> {
+    let culpables: Vec<String> = conjuntos
+        .iter()
+        .filter_map(acierto::Conjunto::culpable)
+        .collect();
+    if !culpables.is_empty() {
+        return culpables;
+    }
+    let comparados = conjuntos.iter().any(|c| c.veredicto.peor().is_some());
+    vec![
+        if comparados {
+            "sin-diferencia-clara"
+        } else {
+            "sin-datos-suficientes"
+        }
+        .to_owned(),
+    ]
+}
+
+/// La salida de `--acierto` (F8-6).
+fn salida_acierto(
+    i: Informe,
+    filas: &[Fila],
+    ci_tareas: &[CiTarea],
+    ci_repos: &[CiRepo],
+    json: bool,
+    idioma: Idioma,
+) -> Salida {
+    let conjuntos = acierto::medir(filas);
+    let (total, tareas) = acierto::escapados_de(filas);
+    let i = i
+        .con_lista("peor", peor_de(&conjuntos))
+        .con("escapados", total.to_string());
+    let nota = Mensaje::nuevo(&txt::NOTA_ACIERTO).texto(idioma);
+    if json {
+        let datos = json!({
+            "conjuntos": conjuntos.iter().map(|c| json!({
+                "dimension": c.dimension,
+                "rol": c.rol,
+                "estrato": c.estrato,
+                "veredicto": c.veredicto.texto(),
+                "peor": c.veredicto.peor(),
+                "grupos": c.grupos.iter().map(|g| json!({
+                    "valor": g.valor,
+                    "n": g.n,
+                    "tokens_medios": g.tokens_medios,
+                    "puntos_medios": g.puntos_medios,
+                    "indice": g.indice,
+                })).collect::<Vec<_>>(),
+            })).collect::<Vec<_>>(),
+            "escapados": {
+                "total": total,
+                "tareas": tareas.iter().map(|(p, id, n)| json!({"proyecto": p, "id": id, "escapados": n})).collect::<Vec<_>>(),
+            },
+            "nota": nota,
+        });
+        return con_datos_y_ci(&i, idioma, ("acierto", datos), ci_json(ci_tareas, ci_repos));
+    }
+    let mut s = i.salida_en(false, idioma);
+    let mut t = format!(
+        "{}\n|{}\n",
+        Mensaje::nuevo(&txt::CABECERA_ACIERTO).texto(idioma),
+        "---|".repeat(8)
+    );
+    for c in &conjuntos {
+        for g in &c.grupos {
+            t.push_str(&format!(
+                "| {} | {} | {} | {} | {} | {} | {} | {} |\n",
+                c.dimension,
+                c.rol,
+                c.estrato,
+                g.valor,
+                g.n,
+                millones(g.tokens_medios),
+                decimal(agregado::redondeo(g.puntos_medios, 2)),
+                millones(g.indice),
+            ));
+        }
+    }
+    t.push_str(&format!(
+        "\n{}\n|{}\n",
+        Mensaje::nuevo(&txt::CABECERA_VEREDICTO).texto(idioma),
+        "---|".repeat(5)
+    ));
+    for c in &conjuntos {
+        t.push_str(&format!(
+            "| {} | {} | {} | {} | {} |\n",
+            c.dimension,
+            c.rol,
+            c.estrato,
+            c.veredicto.peor().unwrap_or("—"),
+            c.veredicto.texto(),
+        ));
+    }
+    t.push_str(&format!(
+        "\n{}\n|{}\n",
+        Mensaje::nuevo(&txt::CABECERA_ESCAPADOS).texto(idioma),
+        "---|".repeat(3)
+    ));
+    for (p, id, n) in &tareas {
+        t.push_str(&format!("| {p} | {id} | {n} |\n"));
+    }
+    t.push_str(&nota);
+    t.push('\n');
+    s.stdout.push_str(&t);
+    s
+}
+
 /// La linea en JSON con `datos` y el hermano `ci`.
 fn con_datos_y_ci(i: &Informe, idioma: Idioma, (clave, datos): (&str, Value), ci: Value) -> Salida {
     let mut s = i.salida_en(true, idioma);
@@ -778,6 +899,32 @@ fn tabla_versiones(grupos: &[(String, Vec<GrupoVersion>)], idioma: Idioma) -> St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// IMP-2 de la ronda 1 de TASK-089b: `peor=` nombra los culpables con
+    /// diferencia clara; si no hay, `sin-diferencia-clara` cuando algo se
+    /// comparo y `sin-datos-suficientes` si nada.
+    #[test]
+    fn peor_de_nombra_solo_diferencias_claras() {
+        let conjunto = |v: acierto::Veredicto| acierto::Conjunto {
+            dimension: "agente",
+            rol: "diseno",
+            estrato: "M02".to_owned(),
+            grupos: Vec::new(),
+            veredicto: v,
+        };
+        let falta = conjunto(acierto::Veredicto::SinDatosSuficientes);
+        let tibio = conjunto(acierto::Veredicto::SinDiferenciaClara("a".to_owned()));
+        let claro = conjunto(acierto::Veredicto::Clara("x:y".to_owned()));
+        assert_eq!(
+            peor_de(std::slice::from_ref(&falta)),
+            ["sin-datos-suficientes"]
+        );
+        assert_eq!(
+            peor_de(&[falta.clone(), tibio.clone()]),
+            ["sin-diferencia-clara"]
+        );
+        assert_eq!(peor_de(&[falta, tibio, claro]), ["agente:x:y:diseno:M02"]);
+    }
 
     fn a(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| (*s).to_owned()).collect()

@@ -349,3 +349,54 @@ fn orden_metricas_uso_y_json() {
     assert_eq!(c, Some(3), "{out}");
     assert!(out.contains("motivo=repo-inexistente"), "{out}");
 }
+
+/// TASK-089b, criterios 1 y 3: `--acierto` sobre el repo de la 0.16 da la
+/// linea con `peor=` y `escapados=`, las tablas y la nota de que el modelo
+/// es el anotado; con `--json`, el hermano `acierto`; con `--por-version` o
+/// `--informe`, `uso` (2).
+#[test]
+fn orden_metricas_acierto() {
+    let f = Fixture::nueva("metricas-acierto");
+    let repo = repo_016(&f);
+    let (c, out, err) = correr(&repo, f.entorno(), &["metricas", "--acierto"]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    // Una sola tarea: ningun grupo llega a 3, nadie es culpable.
+    assert!(
+        out.starts_with("metricas ok proyectos=repo-016 tareas=1 terminadas=1 ilegibles=0 peor=sin-datos-suficientes escapados=0"),
+        "{out}"
+    );
+    assert!(
+        out.contains("| dimension | rol | estrato | peor | veredicto |"),
+        "{out}"
+    );
+    assert!(out.contains("no el usado"), "{out}");
+
+    let (c, out, _) = correr(&repo, f.entorno(), &["metricas", "--acierto", "--json"]);
+    assert_eq!(c, Some(0), "{out}");
+    let j: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(
+        j["claves"]["peor"],
+        serde_json::json!(["sin-datos-suficientes"])
+    );
+    assert!(j["acierto"]["conjuntos"].is_array(), "{out}");
+    assert_eq!(j["acierto"]["escapados"]["total"], 0);
+    assert!(
+        j["acierto"]["nota"]
+            .as_str()
+            .is_some_and(|n| n.contains("no el usado")),
+        "{out}"
+    );
+    assert!(j["ci"].is_object(), "{out}");
+
+    for (extra, motivo) in [
+        (&["--por-version"][..], "acierto-y-por-version"),
+        (&["--informe", "0.14.0"][..], "acierto-e-informe"),
+    ] {
+        let mut args = vec!["metricas", "--acierto", "--json"];
+        args.extend_from_slice(extra);
+        let (c, out, _) = correr(&repo, f.entorno(), &args);
+        assert_eq!(c, Some(2), "{out}");
+        let j: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(j["claves"]["motivo"], motivo, "{out}");
+    }
+}

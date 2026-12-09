@@ -217,7 +217,7 @@ tc2 lote [--json] <TASK-a..TASK-b | TASK-a TASK-b ...> --nombre <name> [--reanud
 Measures time per phase, rounds, findings and tokens per task and per version.
 
 ```text
-tc2 metricas [--json] [--por-version | --informe X.Y.Z] [--hasta YYYY-MM-DD] [--repo DIR]...
+tc2 metricas [--json] [--por-version | --informe X.Y.Z | --acierto] [--hasta YYYY-MM-DD] [--repo DIR]...
 ```
 
 ## new
