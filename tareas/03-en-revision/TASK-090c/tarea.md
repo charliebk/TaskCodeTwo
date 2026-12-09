@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2848065
-tokens_implementacion: null
+tokens_implementacion: 11402180
 tokens_revision: null
 creado: 2026-12-09
 actualizado: 2026-12-09
@@ -40,12 +40,14 @@ Toca `lote/mod.rs` (`filas_del_lote` con `fila_de_tarea`, `## Duracion` al marca
 | 2026-12-09T09:49:30Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T09:58:06Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T09:58:07Z | start | automatico | persona | 0.22.0 |
+| 2026-12-09T10:44:15Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-09T09:58:05Z | diseno | agente:a27b7776088d84046 | 66 | 129823 | 2689325 | 28851 | 47 | 2848065 | - | - |
+| 2026-12-09T10:44:15Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 110 | 207667 | 11152352 | 42051 | 1 | 11402180 | - | - |
 
 ## Autorrevision
 
