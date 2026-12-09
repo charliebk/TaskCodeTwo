@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-173 (feature) — tc2 finish encola en la merge queue (2026-12-09)
 - TASK-175 (feature) — orden que escriba la Autorrevision en la rama de estado (2026-12-09)
 - TASK-184 (feature) — tc2 resultado: escribir el Resultado de una tarea en la rama de estado (2026-12-09)
 - TASK-090c (feature) — metricas finales del lote (parte c de TASK-090) (2026-12-09)

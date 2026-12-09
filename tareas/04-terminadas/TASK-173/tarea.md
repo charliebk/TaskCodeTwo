@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-173-tc2-finish-encola-en-la-merge-queue
 asignado_a: charlie.bk@gmail.com
@@ -27,8 +27,18 @@ dependencias: []
 Carlos eligio merge-pr por la API en TASK-054; encolar en la merge queue de GitHub queda como opcion aparte.
 
 ## Criterios de aceptacion
-- [ ] con la merge queue activa en la rama base, tc2 finish encola el PR en vez de mergearlo por la API
-- [ ] sin merge queue, tc2 finish sigue mergeando por la API como hoy
+- [x] con la merge queue activa en la rama base, tc2 finish encola el PR en vez de mergearlo por la API
+- [x] sin merge queue, tc2 finish sigue mergeando por la API como hoy
+
+## Resultado
+
+Hecho: `merge-pr` de GitHub (y por tanto `finish` y `release`, que lo llaman por `terminar::integrar_pr`) mira las reglas de la rama base; con una regla `merge_queue` no mergea por la API: lee el PR por GraphQL (`isInMergeQueue`) y, si no esta ya en la cola, lo encola con `enqueuePullRequest` y el head evaluado como `expectedHeadOid`. Sale `esperando motivo=en-cola` con la posicion; `finish` queda esperando sin escribir el estado y, cuando la cola mergea, el siguiente `finish` cierra por la rama sin PR. Sin cola (sin la regla, 404 o aviso de plan) mergea por la API como antes. Los `integrar-en-lote` no miran la cola. Los `errors` de GraphQL dan `rechazada motivo=cola-rechazada` sin copiar el texto de GitHub.
+
+Decisiones de Carlos (2026-12-09): entera, sin trocear; basta el mock HTTP, sin E2E con cola real (solo repos de organizacion o Enterprise la tienen).
+
+Revision, ronda 1 (rust-wasm-reviewer, aprobada con correcciones; consulta y mutacion contrastadas con la documentacion de GitHub): MEN-2, cinco ramas sin test, corregido con `cola_ramas_de_lote_plan_y_fallos` (cinco mutantes muertos). MEN-1 aceptado sin corregir: en GitHub Enterprise Server la ruta GraphQL quedaria `/api/v3/graphql` en vez de `/api/graphql`; arreglarlo pide cambiar como compone la URL el cliente HTTP y no hay GHES con que probarlo.
+
+Limites conocidos: si la cola mergea con squash, la rama no queda en `origin/<base>` y el `finish` siguiente daria `sin-pr`; GitLab (merge trains) queda fuera. Antes de la verificacion, la guarda de literales fallo por la palabra externo en un comentario (corregido).
 
 ## Transiciones
 
@@ -38,6 +48,7 @@ Carlos eligio merge-pr por la API en TASK-054; encolar en la merge queue de GitH
 | 2026-12-09T17:21:10Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T17:21:11Z | start | automatico | persona | 0.22.0 |
 | 2026-12-09T17:53:55Z | review | automatico | persona | 0.22.0 |
+| 2026-12-09T18:29:53Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -60,3 +71,10 @@ Carlos eligio merge-pr por la API en TASK-054; encolar en la merge queue de GitH
 ## Verificacion ligera
 
 - 2026-12-09T18:06:35Z: ronda 1; commit revisado 9b12aa1d39989810397f7b2f63e789c6bf8ced58; commit verificado da9eb2fe4e5f12c582feb22bcde61e6708e89e0e; ficheros: crates/tc2/tests/plataforma.rs; corregidos: MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 90 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 69 min
+- Paso de la hora: 69 min reales frente a 90 estimados
+- Cierre (finish): 1380 s, de 2026-12-09T18:06:53Z a 2026-12-09T18:29:53Z

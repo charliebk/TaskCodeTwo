@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-09. No editar a mano.
 
-## Planificadas (00-planificadas) — 32
+## Planificadas (00-planificadas) — 31
 
 ```text
 ID        Titulo                                                                                           Asignado
@@ -28,7 +28,6 @@ TASK-133  F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona 
 TASK-134  F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135  F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136  F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
-TASK-173  tc2 finish encola en la merge queue                                                              (sin asignar)
 TASK-174  tc2 finish comprueba la base del PR                                                              (sin asignar)
 TASK-176  avisos de desviacion y diluvio de la Regla 4D                                                    (sin asignar)
 TASK-177  medicion de la Regla 4D entre auditorias                                                         (sin asignar)
@@ -41,7 +40,7 @@ TASK-183  unificar los comparadores de globs                                    
 TASK-185  Columna modelo en ## Coste para medir el modelo usado                                            (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 163
+## Terminadas (04-terminadas) — 164
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -207,6 +206,7 @@ TASK-170c  candidatos de duplicacion deterministas en local (parte c de TASK-170
 TASK-171   F9-0 Rectificar el H9: piloto unico en Topoplanet                                                                          charlie.bk@gmail.com
 TASK-172a  pausa con worktree, push, nota y reanudar (parte a de TASK-172)                                                            charlie.bk@gmail.com
 TASK-172b  coste al parar (parte b de TASK-172)                                                                                       charlie.bk@gmail.com
+TASK-173   tc2 finish encola en la merge queue                                                                                        charlie.bk@gmail.com
 TASK-175   orden que escriba la Autorrevision en la rama de estado                                                                    charlie.bk@gmail.com
 TASK-184   tc2 resultado: escribir el Resultado de una tarea en la rama de estado                                                     charlie.bk@gmail.com
 ```
