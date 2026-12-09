@@ -39,10 +39,10 @@ TASK-180  publicar el check carril en CI                                        
 TASK-181  helper comun del parseo del id de tarea en las ordenes                                           (sin asignar)
 TASK-182  helper de test para convertir listas de str en Vec de String                                     (sin asignar)
 TASK-183  unificar los comparadores de globs                                                               (sin asignar)
-TASK-184  tc2 resultado: escribir el Resultado de una tarea en la rama de estado                           (sin asignar)
+TASK-185  Columna modelo en ## Coste para medir el modelo usado                                            (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 161
+## Terminadas (04-terminadas) — 162
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -208,4 +208,5 @@ TASK-170c  candidatos de duplicacion deterministas en local (parte c de TASK-170
 TASK-171   F9-0 Rectificar el H9: piloto unico en Topoplanet                                                                          charlie.bk@gmail.com
 TASK-172a  pausa con worktree, push, nota y reanudar (parte a de TASK-172)                                                            charlie.bk@gmail.com
 TASK-172b  coste al parar (parte b de TASK-172)                                                                                       charlie.bk@gmail.com
+TASK-184   tc2 resultado: escribir el Resultado de una tarea en la rama de estado                                                     charlie.bk@gmail.com
 ```

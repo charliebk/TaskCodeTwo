@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-062b]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-184-tc2-resultado-escribir-el-resultado-de-u
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ Revision, ronda 1: rust-wasm-reviewer aprobada sin hallazgos; code-quality-revie
 | 2026-12-09T13:47:06Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T13:47:07Z | start | automatico | persona | 0.22.0 |
 | 2026-12-09T14:21:51Z | review | automatico | persona | 0.22.0 |
+| 2026-12-09T15:43:16Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -67,3 +68,10 @@ Revision, ronda 1: rust-wasm-reviewer aprobada sin hallazgos; code-quality-revie
 
 - 2026-12-09T14:57:37Z: ronda 1; commit revisado d6cc83534abb9ad26a672255d065bf69d00e07fc; commit verificado 20679a7ed1cb2e88a423f810a9daebaa16c9af1a; ficheros: crates/tc2/tests/referencia.rs, docs/guia.en.md, docs/guia.md; corregidos: MEN-1, MEN-1b, MEN-2; pendientes: ninguno
 - 2026-12-09T15:20:49Z: ronda 1; commit revisado d6cc83534abb9ad26a672255d065bf69d00e07fc; commit verificado 37c3d3e9f67396ff97ce78b3a04b7c07125c8030; ficheros: crates/tc2/tests/referencia.rs, docs/guia.en.md, docs/guia.md; corregidos: MEN-1, MEN-1b, MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 116 min
+- Paso de la hora: 116 min reales frente a 55 estimados
+- Cierre (finish): 1339 s, de 2026-12-09T15:20:57Z a 2026-12-09T15:43:16Z
