@@ -187,6 +187,11 @@ where
         ciclo::resultado::NOMBRE => de_una_tarea(ciclo::resultado::NOMBRE, (json, idioma), |e| {
             ciclo::orden_resultado(&resto, e)
         }),
+        ciclo::autorrevision::NOMBRE => {
+            de_una_tarea(ciclo::autorrevision::NOMBRE, (json, idioma), |e| {
+                ciclo::orden_autorrevision(&resto, e)
+            })
+        }
         ciclo::DESCARTAR => de_una_tarea(ciclo::DESCARTAR, (json, idioma), |e| {
             ciclo::orden_descartar(&resto, e)
         }),

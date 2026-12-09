@@ -10,6 +10,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`actualizar-rama`](#actualizar-rama) | Trae a la rama de la tarea lo nuevo de su base. |
 | [`approve`](#approve) | Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. |
 | [`auto`](#auto) | Lleva una tarea por su ciclo entero en modo automatico y para en las puertas humanas. |
+| [`autorrevision`](#autorrevision) | Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision. |
 | [`ayuda`](#ayuda) | Lista las ordenes de tc2 o explica una; es lo mismo que docs/referencia.md. |
 | [`board`](#board) | Muestra el tablero de tareas por estado. |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
@@ -75,6 +76,14 @@ Lleva una tarea por su ciclo entero en modo automatico y para en las puertas hum
 
 ```text
 tc2 auto [--json] TASK-NNN
+```
+
+## autorrevision
+
+Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision.
+
+```text
+tc2 autorrevision [--json] TASK-NNN <linea 4D>
 ```
 
 ## ayuda

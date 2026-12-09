@@ -448,7 +448,9 @@ impl Retomada {
 }
 
 /// Titulo de la seccion de la autorrevision (TASK-170b).
-const AUTORREVISION: &str = "Autorrevision";
+/// Titulo de la seccion de la autorrevision (TASK-170b; la escribe
+/// `tc2 autorrevision`, TASK-175).
+pub const AUTORREVISION: &str = "Autorrevision";
 /// Titulo de la seccion con el dato de un cambio del metodo (TASK-060b).
 const DATO_QUE_LO_MOTIVA: &str = "Dato que lo motiva";
 
@@ -498,6 +500,15 @@ fn es_linea_4d(linea: &str) -> bool {
         .trim()
         .strip_prefix(LINEA_4D)
         .is_some_and(|r| r.is_empty() || r.starts_with(' '))
+}
+
+/// La linea 4D `linea` (con o sin espacios alrededor) leida con la regla
+/// que exige `review` (TASK-170b); `None` si no es una linea 4D o esta mal
+/// formada. La valida `tc2 autorrevision` antes de anotarla (TASK-175).
+pub fn linea_4d(linea: &str) -> Option<Autorrevision4d> {
+    es_linea_4d(linea)
+        .then(|| leer_linea_4d(linea.trim()))
+        .flatten()
 }
 
 /// Lee una linea 4D ya recortada; `None` si no tiene la forma de la adenda.

@@ -382,6 +382,35 @@ mod tests {
         assert!(r.as_ref().is_ok_and(|c| c.len() == 1), "{r:?}");
     }
 
+    /// C2 de TASK-175: aprobada con 2.0.0 y sin linea 4D, `review` rechaza
+    /// `sin-autorrevision-4d`; tras `tc2 autorrevision` sobre el mismo
+    /// estado, el mismo `review` pasa a revision.
+    #[test]
+    fn tras_tc2_autorrevision_review_no_rechaza() {
+        let op = Revisar::nueva("TASK-001", &ana(), AHORA);
+        let sin = aprobada(Some("2.0.0"), None);
+        let r = op.aplicar(&estado(&[("TASK-001", sin.clone())]));
+        assert_eq!(motivo(&r), Some("sin-autorrevision-4d"));
+        let anotar = crate::ciclo::autorrevision::AnotarAutorrevision::nueva(
+            "TASK-001",
+            &ana(),
+            "- 4D — e4dd026f: helper buscado, 1 test mutado",
+            AHORA,
+        );
+        let con = anotar
+            .aplicar(&estado(&[("TASK-001", sin)]))
+            .ok()
+            .and_then(|c| c.first().map(|c| c.contenido.clone()))
+            .unwrap_or_default();
+        let r = op.aplicar(&estado(&[("TASK-001", con)]));
+        let nuevo = r
+            .as_ref()
+            .ok()
+            .and_then(|c| c.first().map(|c| c.contenido.clone()))
+            .unwrap_or_default();
+        assert!(nuevo.contains("estado: \"en-revision\""), "{r:?}");
+    }
+
     /// TASK-170b (C2): aprobada con 0.20.0 (taskctl), 0.0.0, una prerelease
     /// de la 2.0.0, una version que no es semver o sin fila `approve`, no se
     /// exige la linea 4D.

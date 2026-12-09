@@ -920,3 +920,43 @@ fn resultado_publica_y_finish_cierra() {
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(estado_en(&f, &bare), "terminada");
 }
+
+/// C1 de TASK-175: `tc2 autorrevision` publica la linea 4D en el
+/// `## Autorrevision` de la rama de estado; los argumentos sueltos tras el
+/// id forman la linea. Sin linea, `uso motivo=sin-linea` sin tocar nada.
+#[test]
+fn autorrevision_publica_la_linea_4d() {
+    let f = Fixture::nueva("autorrevision");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_con_hueco(&f, &g, repo(&f), &FEATURE);
+    let anotar = |linea: &str| {
+        let e = toma::Entorno {
+            dir: &clon,
+            git: &g,
+            quien: &ana,
+            catalogo: &catalogo,
+            ahora: tc2::fecha::ahora(),
+        };
+        let mut args = vec![FEATURE.id.to_owned()];
+        args.extend(linea.split_whitespace().map(str::to_owned));
+        ciclo::orden_autorrevision(&args, &e)
+    };
+    let antes = rama_estado(&f, &bare);
+    let i = anotar("");
+    assert_eq!(
+        (i.resultado, i.valor("motivo")),
+        (Resultado::Uso, Some("sin-linea")),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(rama_estado(&f, &bare), antes);
+
+    let linea = "- 4D — e4dd026f: usos buscados, 3 tests mutados";
+    let i = anotar(linea);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(
+        md.contains(&format!("\n## Autorrevision\n\n{linea}\n\n")),
+        "{md}"
+    );
+}
