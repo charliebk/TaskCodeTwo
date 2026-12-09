@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-180-publicar-el-check-carril-en-ci
 asignado_a: charlie.bk@gmail.com
@@ -43,8 +43,39 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] un workflow publica el check carril en cada PR contra develop y main
-- [ ] tc2 finish de un PR con el carril verde no se queda en esperando por ese check
+- [x] un workflow publica el check carril en cada PR contra develop y main
+- [x] tc2 finish de un PR con el carril verde no se queda en esperando por ese check
+
+## Resultado
+
+Hecho: orden `tc2 carril [--json] --rutas <f|-> [--nul] [--tarea TASK-NNN]` (`seleccion/carril.rs`). Da el carril efectivo: el mayor entre el minimo por las rutas (`carril::minimo` con la politica de `origin/develop`) y el de la tarea (`de_tarea`; de una tarea troceada, el mayor de sus partes, que comparten su rama). Sin nada, funcionalidad. Una politica de la base que no vale, o una ruta con `..`, fallan cerrado (`rechazada`). La lectura de rutas y de la tarea se extrajo de `revisoras` (`rutas_de`, `tarea_de_estado`) en vez de copiarla.
+
+El workflow reutilizable `.github/workflows/carril.yml` tiene dos jobs:
+- `calcular`: solo lectura; saca la base y tc2, el head solo como dato, y corre `tc2 carril`.
+- `publicar`: `checks: write`, sin checkout. Publica el check-run `carril` con `GITHUB_TOKEN`, la App de Actions que espera `puertas.rs`. Sale en verde con el carril en el titulo, o en rojo si no hay carril, si `calcular` cae o si la rama nombra una tarea que no se lee.
+
+Hay perfil de lint `CARRIL` y tests que ejecutan los `run:` con `git`, `tc2` y `gh` de pega. La guia es `docs/ci/carril.md` e incluye el llamador `pull_request_target`. C2: `carril` verde de la App 15368 deja `estado-puertas` en ok, y sin el, `falta=carril`.
+
+Decisiones de Carlos (2026-12-09):
+- TASK-180 se trocea: 180a publica el check y 180b impondra las puertas del carril.
+- El llamador de TaskCodeTwo va con la migracion de su config a la 2.0, porque hoy tc2 la rechaza y `develop` no tiene rulesets. El criterio C1 queda cubierto por el reutilizable que llaman los proyectos. Anotado en TASK-180b.
+
+Revision:
+- Ronda 1 (rust-wasm y code-quality), con cambios.
+  - Corregidos: el test solo miraba la forma (mutantes de rojo y verde vivos) y el lint no vetaba `needs.` ni `steps.` en `run:`.
+  - Menores corregidos: delimitador aleatorio en `GITHUB_OUTPUT`, una tarea de la rama sin leer da rojo, test de usos y la politica de `origin/develop` documentada.
+  - Aceptados: el llamador de este repo (IMP, por decision de Carlos), la copia del paso que resuelve la version del reutilizable (el lint no admite acciones compuestas) y el parseo corto de tres opciones compartido con `revisoras`.
+- Ronda 2 (verificacion acotada): aprobada.
+  - Menores corregidos: mutacion del veto de `steps.`, test del delimitador aleatorio y mensaje obsoleto.
+  - Corregido tambien: una tarea troceada daba rojo, porque sus partes comparten la rama del padre.
+
+Limites:
+- Sin E2E en GitHub real: tests locales, el mock de la API y los `run:` ejecutados con dobles.
+- GitLab queda fuera.
+- El veto del lint es por texto (`toJSON(needs)` lo esquivaria).
+- Las opciones del `git diff` y `fetch-depth` solo se ven contra un repo real.
+
+Tropiezo durante la tarea: un `git checkout` de los mutantes deshizo cambios sin commitear y un commit intermedio quedo con el test en rojo. Se detecto y se reaplico; desde entonces se commitea antes de mutar.
 
 ## Transiciones
 
@@ -55,6 +86,7 @@ Objetivo de la tarea entera:
 | 2026-12-09T20:42:14Z | start | automatico | persona | 0.22.0 |
 | 2026-12-09T21:16:00Z | review | automatico | persona | 0.22.0 |
 | 2026-12-09T22:18:55Z | review | automatico | persona | 0.22.0 |
+| 2026-12-09T23:04:14Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -79,3 +111,10 @@ Objetivo de la tarea entera:
 ## Verificacion ligera
 
 - 2026-12-09T22:39:31Z: ronda 2; commit revisado 717b79c0aa019978c61b0d8126fc8960ea8b03bd; commit verificado fbd4a2ca69ce98a803f9fb075e1e13629bebc72a; ficheros: .github/workflows/carril.yml, crates/tc2/src/seleccion/carril.rs, crates/tc2/tests/carril.rs, xtask/src/workflows.rs; corregidos: MEN-N1, MEN-N2, MEN-N3, MEN-1, MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 142 min
+- Paso de la hora: 142 min reales frente a 60 estimados
+- Cierre (finish): 1455 s, de 2026-12-09T22:39:59Z a 2026-12-09T23:04:14Z

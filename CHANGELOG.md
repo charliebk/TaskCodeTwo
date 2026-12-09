@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-180a (fix) — tc2 carril y workflow que publica el check carril (parte a de TASK-180) (2026-12-09)
 - TASK-174 (fix) — tc2 finish comprueba la base del PR (2026-12-09)
 - TASK-173 (feature) — tc2 finish encola en la merge queue (2026-12-09)
 - TASK-175 (feature) — orden que escriba la Autorrevision en la rama de estado (2026-12-09)
