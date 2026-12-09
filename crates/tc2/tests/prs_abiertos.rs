@@ -28,11 +28,18 @@ fn gitlab(base: &str, roles: &[Rol]) -> Box<dyn Plataforma> {
     Box::new(adaptadores::gitlab(base, TOKEN, roles, Personas::default()))
 }
 
+/// Rama base del PR `n`: el 3 va contra `main` para que la base leida se
+/// distinga de una fija (TASK-174).
+fn base_de(n: u64) -> &'static str {
+    if n == 3 { "main" } else { "develop" }
+}
+
 /// Un PR de GitHub; `fork` pone la cabeza en otro repo.
 fn pr_gh(n: u64, rama: &str, sha: &str, draft: bool, fork: bool) -> String {
     let cabeza = if fork { 2 } else { 1 };
+    let base = base_de(n);
     format!(
-        r#"{{"number":{n},"draft":{draft},"title":"t","head":{{"ref":"{rama}","sha":"{sha}","repo":{{"id":{cabeza}}}}},"base":{{"ref":"develop","sha":"{SHA_C}","repo":{{"id":1}}}}}}"#
+        r#"{{"number":{n},"draft":{draft},"title":"t","head":{{"ref":"{rama}","sha":"{sha}","repo":{{"id":{cabeza}}}}},"base":{{"ref":"{base}","sha":"{SHA_C}","repo":{{"id":1}}}}}}"#
     )
 }
 
@@ -42,8 +49,9 @@ type Uno = fn(u64, &str, &str, bool, bool) -> String;
 /// Un MR de GitLab; `fork` pone el origen en otro proyecto.
 fn mr_gl(n: u64, rama: &str, sha: &str, draft: bool, fork: bool) -> String {
     let origen = if fork { 8 } else { 7 };
+    let base = base_de(n);
     format!(
-        r#"{{"iid":{n},"state":"opened","source_branch":"{rama}","target_branch":"develop","sha":"{sha}","draft":{draft},"work_in_progress":{draft},"source_project_id":{origen},"target_project_id":7}}"#
+        r#"{{"iid":{n},"state":"opened","source_branch":"{rama}","target_branch":"{base}","sha":"{sha}","draft":{draft},"work_in_progress":{draft},"source_project_id":{origen},"target_project_id":7}}"#
     )
 }
 
@@ -52,7 +60,7 @@ fn esperados() -> Vec<PrAbierto> {
         PrAbierto {
             numero: 3,
             rama: "feature/task-003-x".into(),
-            base: "develop".to_owned(),
+            base: "main".to_owned(),
             sha: SHA_B.into(),
             borrador: false,
         },
