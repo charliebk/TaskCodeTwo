@@ -214,10 +214,7 @@ fn ordenes_de_las_guias_pasan_el_parser() {
         // no con git a mano.
         assert!(!guia.contains("git -C"), "{fichero} cita git -C");
         assert!(
-            guia.contains(
-                "
-tc2 resultado TASK-001 "
-            ),
+            guia.contains("\ntc2 resultado TASK-001 ../resultado.md\n"),
             "{fichero} sin tc2 resultado"
         );
         let ordenes = ordenes_de(&guia);

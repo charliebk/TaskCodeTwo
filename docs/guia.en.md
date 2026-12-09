@@ -70,12 +70,12 @@ tc2 review TASK-001
 
 `review` pushes the branch and opens the PR/MR, which starts in CI the peer
 review of an independent agent. With the checks green, a person who is not the
-agent approves the PR/MR. Before closing, write in a file `resultado.md` what
-was done and what was not, and publish it as the task's `## Resultado` from the
-project root (not the task folder). Then close:
+agent approves the PR/MR. Before closing, write what was done and what was not
+in a `resultado.md` outside the repo (here, next to it) and publish it as the
+task's `## Resultado` from the project root (not the task folder). Then close:
 
 ```text
-tc2 resultado TASK-001 resultado.md
+tc2 resultado TASK-001 ../resultado.md
 tc2 finish TASK-001
 ```
 

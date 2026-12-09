@@ -70,12 +70,12 @@ tc2 review TASK-001
 
 `review` sube la rama y abre el PR/MR, que lanza en la CI la revisión por pares
 de un agente independiente. Con los checks en verde, una persona que no sea el
-agente aprueba el PR/MR. Antes de cerrar, escribe en un fichero
-`resultado.md` qué se hizo y qué no, y publícalo como `## Resultado` de la tarea
+agente aprueba el PR/MR. Antes de cerrar, escribe qué se hizo y qué no en un
+`resultado.md` fuera del repo (aquí, junto a él) y publícalo como `## Resultado`
 desde la raíz del proyecto (no desde la carpeta de la tarea). Entonces, cierra:
 
 ```text
-tc2 resultado TASK-001 resultado.md
+tc2 resultado TASK-001 ../resultado.md
 tc2 finish TASK-001
 ```
 
