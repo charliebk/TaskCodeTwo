@@ -210,16 +210,6 @@ pub(crate) fn revision_de(rutas: &[String], carpeta: &str) -> Vec<String> {
         .collect()
 }
 
-/// Los nombres como referencias (informe del lote, TASK-087e).
-pub(crate) fn informes_de<'r>(rutas: &'r [String], carpeta: &str) -> Vec<&'r str> {
-    let prefijo = format!("{carpeta}/revision/");
-    rutas
-        .iter()
-        .filter_map(|r| r.strip_prefix(&prefijo))
-        .filter(|n| !n.contains('/'))
-        .collect()
-}
-
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {

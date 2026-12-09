@@ -75,7 +75,7 @@ pub(crate) fn calibracion(relativos: &[f64]) -> Calibracion {
 
 /// La calibracion de la fila `fase` de la `## Duracion` de `filas`; las que
 /// no la tienen (sin seccion, o solo con `motivo`) no cuentan.
-fn calibracion_de(filas: &[&Fila], fase: &str) -> Calibracion {
+pub(crate) fn calibracion_de(filas: &[&Fila], fase: &str) -> Calibracion {
     let relativos: Vec<f64> = filas
         .iter()
         .filter_map(|f| f.duracion.as_ref()?.fila(fase).map(|x| x.relativo))

@@ -2,7 +2,8 @@
 //! como cuerpo del PR final y que imprime `tc2 lote --informe`.
 //!
 //! Puro: sale del diario, de lo que no entro en el plan (`fuera`) y de las
-//! filas de metricas de las tareas (rondas y tokens), sin E/S y sin reloj:
+//! filas de metricas de las tareas (rondas, tokens, hallazgos por severidad
+//! y `## Duracion`), sin E/S y sin reloj:
 //! el mismo diario con las mismas filas da el mismo texto, en cualquier
 //! orden de las filas. En español fijo (D-e3), como el cuerpo del PR de
 //! antes.
@@ -13,7 +14,8 @@
 //! transaccion, justo detras); las que no entraron; paradas; reanudaciones
 //! (`reanudado` y las ampliaciones de presupuesto); reconciliadas
 //! (`integrada` con `motivo: reconciliada`); totales (tokens de las tareas
-//! del manifiesto y tiempo de `lanzado` al ultimo evento); y lo que el
+//! del manifiesto, tiempo de `lanzado` al ultimo evento y error medio de la
+//! estimacion de las integradas con `## Duracion`, F8-7); y lo que el
 //! diario aun no registra, como «no disponible» (D4 de TASK-087). La parada
 //! `presupuesto-de-lote` no sale: no se anota (D-d5 de TASK-087d).
 
@@ -22,6 +24,7 @@ use std::collections::BTreeSet;
 use super::diario::{self, Diario, Evento};
 use crate::contrato::corto;
 use crate::metricas::Fila;
+use crate::metricas::agregado::calibracion_de;
 use crate::tarea::PREFIJO_LOTE;
 
 /// Una seccion sin filas.
@@ -31,8 +34,7 @@ const NINGUNA: &str = "ninguna\n";
 const SIN_DATO: &str = "-";
 
 /// Lo que el diario aun no registra, con quien lo traera.
-const NO_DISPONIBLE: &str = "- Hallazgos sin corregir: no disponible (TASK-058b).\n\
-- Contra develop: no disponible (F2-6).\n\
+const NO_DISPONIBLE: &str = "- Contra develop: no disponible (F2-6).\n\
 - Interferencias: no disponible.\n\
 - Commits ajenos aceptados (`ajeno-aceptado`): no disponible.\n";
 
@@ -43,6 +45,23 @@ pub fn informe(diario: &Diario, fuera: &[(String, &str)], filas: &[Fila]) -> Str
     let fila_de = |id: &str| filas.iter().find(|f| f.id == id);
     let rondas = |id: &str| cifra(fila_de(id).and_then(|f| f.rondas));
     let tokens = |id: &str| cifra(fila_de(id).and_then(Fila::tokens_total));
+    // Estimado y real de la fila `total` de su `## Duracion` (F8-7).
+    let total = |id: &str| {
+        fila_de(id)
+            .and_then(|f| f.duracion.as_ref())
+            .and_then(|d| d.fila("total"))
+            .map(|x| (x.estimado, x.real))
+    };
+    let estimado = |id: &str| cifra(total(id).map(|(e, _)| e));
+    let real = |id: &str| cifra(total(id).map(|(_, r)| r));
+    // CRITICO/IMPORTANTE/MENOR de sus informes de revision.
+    let hallazgos = |id: &str| {
+        cifra(
+            fila_de(id)
+                .and_then(|f| f.hallazgos.por_severidad)
+                .map(|[c, i, m, _]| format!("{c}/{i}/{m}")),
+        )
+    };
     let de = |clase: &'static str| diario.eventos.iter().filter(move |e| e.evento == clase);
     let id = |e: &Evento| cifra(e.id.as_deref());
     let sha = |e: &Evento| {
@@ -66,6 +85,12 @@ pub fn informe(diario: &Diario, fuera: &[(String, &str)], filas: &[Fila]) -> Str
         .filter(|t| !integradas.contains(t.as_str()) && !ids_apartadas.contains(t.as_str()))
         .count();
     let en_cascada: usize = apartadas.iter().map(|(_, _, deps)| deps.len()).sum();
+    // Una integrada que el lote ya cerro (etapa `fin`, TASK-090c) el plan la
+    // deja fuera como `cerrada`: entro, y no sale en «No entraron».
+    let fuera: Vec<&(String, &str)> = fuera
+        .iter()
+        .filter(|(t, _)| !integradas.contains(t.as_str()))
+        .collect();
 
     let mut s = format!("# Informe del lote `{}`\n\n", diario.nombre);
     s.push_str(&format!(
@@ -84,13 +109,31 @@ pub fn informe(diario: &Diario, fuera: &[(String, &str)], filas: &[Fila]) -> Str
     seccion(&mut s, "Terminadas");
     tabla(
         &mut s,
-        &["Tarea", "Rondas", "PR", "Head integrado", "Tokens"],
+        &[
+            "Tarea",
+            "Rondas",
+            "PR",
+            "Head integrado",
+            "Tokens",
+            "Estimado (min)",
+            "Real (min)",
+            "Hallazgos (C/I/M)",
+        ],
         de(diario::INTEGRADA)
             .filter(|e| !reconciliada(e))
             .filter_map(|e| {
                 let pr = format!("#{}", e.pr?);
                 let t = id(e);
-                Some(vec![t.clone(), rondas(&t), pr, sha(e), tokens(&t)])
+                Some(vec![
+                    t.clone(),
+                    rondas(&t),
+                    pr,
+                    sha(e),
+                    tokens(&t),
+                    estimado(&t),
+                    real(&t),
+                    hallazgos(&t),
+                ])
             })
             .collect(),
     );
@@ -172,6 +215,19 @@ pub fn informe(diario: &Diario, fuera: &[(String, &str)], filas: &[Fila]) -> Str
             "- Tiempo: {m} min, del lanzamiento al ultimo evento del diario, sin descontar paradas.\n"
         ),
         None => "- Tiempo: no disponible (sin un `lanzado` legible en el diario).\n".to_owned(),
+    });
+    // Todas las integradas, reconciliadas incluidas (P5a de TASK-090c).
+    let de_integradas: Vec<&Fila> = integradas.iter().filter_map(|t| fila_de(t)).collect();
+    let error = calibracion_de(&de_integradas, "total");
+    s.push_str(&match error.media {
+        Some(m) => format!(
+            "- Error medio de la estimacion: {} (relativo, |estimado - real| / real; {} de {} integradas con `## Duracion`).\n",
+            format!("{m:.2}").replace('.', ","),
+            error.n,
+            integradas.len(),
+        ),
+        None => "- Error medio de la estimacion: no disponible (ninguna integrada con `## Duracion`).\n"
+            .to_owned(),
     });
 
     seccion(&mut s, "No disponible");
@@ -255,6 +311,7 @@ fn tabla(s: &mut String, cabecera: &[&str], filas: Vec<Vec<String>>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::estimacion::duracion::{Duracion, FilaDuracion};
     use crate::lote::diario::{Lanzar, Presupuesto};
 
     const T0: u64 = 1_800_000_000;
@@ -344,10 +401,10 @@ mod tests {
 
 ## Terminadas
 
-| Tarea | Rondas | PR | Head integrado | Tokens |
-|---|---|---|---|---|
-| TASK-001 | 2 | #3 | `bbbbbbbbbbbb` | 1300 |
-| TASK-002 | 1 | #5 | `cccccccccccc` | 500 |
+| Tarea | Rondas | PR | Head integrado | Tokens | Estimado (min) | Real (min) | Hallazgos (C/I/M) |
+|---|---|---|---|---|---|---|---|
+| TASK-001 | 2 | #3 | `bbbbbbbbbbbb` | 1300 | - | - | - |
+| TASK-002 | 1 | #5 | `cccccccccccc` | 500 | - | - | - |
 
 ## Apartadas
 
@@ -384,10 +441,10 @@ mod tests {
 
 - Tokens: 1850 (las 3 fases del frontmatter; sin registrar en 3 de 6 tareas).
 - Tiempo: 50 min, del lanzamiento al ultimo evento del diario, sin descontar paradas.
+- Error medio de la estimacion: no disponible (ninguna integrada con `## Duracion`).
 
 ## No disponible
 
-- Hallazgos sin corregir: no disponible (TASK-058b).
 - Contra develop: no disponible (F2-6).
 - Interferencias: no disponible.
 - Commits ajenos aceptados (`ajeno-aceptado`): no disponible.
@@ -441,10 +498,135 @@ mod tests {
             "{texto}"
         );
         assert_eq!(seccion_de(&texto, "No disponible"), NO_DISPONIBLE);
-        assert!(
-            texto.contains("- Hallazgos sin corregir: no disponible (TASK-058b).\n"),
+    }
+
+    /// Lo de una fila de `## Duracion` (solo cuentan `fase`, los minutos y
+    /// el relativo).
+    fn fase(fase: &str, estimado: u64, real: u64, relativo: f64) -> FilaDuracion {
+        FilaDuracion {
+            fase: fase.to_owned(),
+            estimado,
+            real,
+            error: estimado.abs_diff(real),
+            relativo,
+            razon: 0.0,
+        }
+    }
+
+    /// Un lote de 5 para F8-7: TASK-001, TASK-002 y TASK-004 integradas con
+    /// PR, TASK-005 reconciliada y TASK-003 pendiente. `## Duracion`:
+    /// TASK-001 100/80 (0,25); TASK-002 60/120 (0,5) con un `agente` de
+    /// 9,0; TASK-005 1,0; TASK-004 solo con `motivo`. Hallazgos: TASK-001
+    /// 1/2/3 (y 0 sin severidad), TASK-002 sin dato.
+    fn lote_medido() -> (Diario, Vec<Fila>) {
+        let ids: Vec<String> = (1..=5).map(|n| format!("TASK-00{n}")).collect();
+        let mut d = Lanzar::nuevo("noche", &"a".repeat(40), &ids, T0).diario;
+        d.eventos.extend([
+            integrada(600, "TASK-001", 'b', Some(3)),
+            integrada(1200, "TASK-002", 'c', Some(5)),
+            integrada(1800, "TASK-004", 'e', Some(7)),
+            integrada(2400, "TASK-005", 'd', None),
+        ]);
+        let con = |id: &str, filas: Vec<FilaDuracion>, motivo: Option<&str>| {
+            let mut f = fila(id, Some(1), [None; 5]);
+            f.duracion = Some(Duracion {
+                filas,
+                motivo: motivo.map(str::to_owned),
+                sin_log: false,
+            });
+            f
+        };
+        let mut uno = con("TASK-001", vec![fase("total", 100, 80, 0.25)], None);
+        uno.hallazgos.por_severidad = Some([1, 2, 3, 0]);
+        let filas = vec![
+            uno,
+            con(
+                "TASK-002",
+                vec![fase("total", 60, 120, 0.5), fase("agente", 10, 1, 9.0)],
+                None,
+            ),
+            con("TASK-004", Vec::new(), Some("sin-cifras")),
+            con("TASK-005", vec![fase("total", 40, 20, 1.0)], None),
+        ];
+        (d, filas)
+    }
+
+    /// C1 de TASK-090c: los hallazgos de cada terminada salen de sus
+    /// informes como C/I/M, en ese orden; sin dato, `-` (no `0/0/0`); y ya
+    /// no figuran como «no disponible». Una integrada ya cerrada (que el
+    /// plan deja fuera como `cerrada`) no sale en «No entraron»; las demas
+    /// de fuera, si.
+    #[test]
+    fn terminadas_con_hallazgos_por_tarea() {
+        let (d, filas) = lote_medido();
+        let fuera = vec![
+            ("TASK-001".to_owned(), "cerrada"),
+            ("TASK-009".to_owned(), "plan-sin-firmar"),
+        ];
+        let texto = informe(&d, &fuera, &filas);
+        assert_eq!(
+            seccion_de(&texto, "No entraron"),
+            "| Tarea | Motivo |
+|---|---|
+| TASK-009 | plan-sin-firmar |
+",
             "{texto}"
         );
+        assert!(
+            texto.contains("; no entraron: 1; pendientes: 1."),
+            "{texto}"
+        );
+        let terminadas = seccion_de(&texto, "Terminadas");
+        assert!(
+            terminadas.contains("| TASK-001 | 1 | #3 | `bbbbbbbbbbbb` | - | 100 | 80 | 1/2/3 |"),
+            "{texto}"
+        );
+        assert!(
+            terminadas.contains("| TASK-002 | 1 | #5 | `cccccccccccc` | - | 60 | 120 | - |"),
+            "{texto}"
+        );
+        assert!(!texto.contains("Hallazgos sin corregir"), "{texto}");
+    }
+
+    /// C2 de TASK-090c: estimado y real de la fila `total` de cada terminada
+    /// (`-` si su `## Duracion` no trae cifras), y el error medio del lote
+    /// con todas las integradas, la reconciliada incluida: (0,25 + 0,5 +
+    /// 1,0) / 3 = 0,58 en 3 de 4 (TASK-004 no tiene cifras); la fila
+    /// `agente` no entra.
+    #[test]
+    fn terminadas_con_estimado_real_y_error_medio() {
+        let (d, filas) = lote_medido();
+        let texto = informe(&d, &[], &filas);
+        assert!(
+            seccion_de(&texto, "Terminadas")
+                .contains("| TASK-004 | 1 | #7 | `eeeeeeeeeeee` | - | - | - | - |"),
+            "{texto}"
+        );
+        assert!(
+            seccion_de(&texto, "Totales").contains(
+                "- Error medio de la estimacion: 0,58 (relativo, |estimado - real| / real; 3 de 4 integradas con `## Duracion`).\n"
+            ),
+            "{texto}"
+        );
+    }
+
+    /// C2 de TASK-090c: sin ninguna `## Duracion` con cifras, el error medio
+    /// es «no disponible», nunca 0.
+    #[test]
+    fn error_medio_sin_duracion_es_no_disponible() {
+        let (d, mut filas) = lote_medido();
+        for f in &mut filas {
+            f.duracion = None;
+        }
+        let texto = informe(&d, &[], &filas);
+        let totales = seccion_de(&texto, "Totales");
+        assert!(
+            totales.contains(
+                "- Error medio de la estimacion: no disponible (ninguna integrada con `## Duracion`).\n"
+            ),
+            "{texto}"
+        );
+        assert!(!totales.contains("estimacion: 0"), "{texto}");
     }
 
     /// C3: dos llamadas con lo mismo dan el mismo texto; con las filas en

@@ -54,6 +54,11 @@ Para una secuencia de tareas sin preguntas (`/auto lote TASK-a..TASK-b
   `integrar`, una orden ejecutada o `revision-ia-pendiente`): repite.
 - `etapa=final` o `etapa=fin` con `motivo=merge-pr`: el lote termino y su
   unico PR (`pr`) contra `develop` espera a la persona.
+- Cuando la persona lo mergea, una llamada mas cierra las tareas del lote
+  (`etapa=fin` con `cerradas=`), como `finish`: cada una tiene que tener
+  rellena su `## Resultado`. Las que no puede cerrar salen en
+  `sin-cerrar=<id>:<motivo>`; dile a la persona el motivo y, cuando lo
+  arregle, repite la llamada.
 - `etapa=parar`: el lote para; dile a la persona `tarea`, `motivo` y `pr`.
   Nunca lo arregles saltandote la parada.
 - El CLI rechaza el lote si el entorno trae la credencial de la persona

@@ -21,6 +21,10 @@
 //!   siguiente, y `--reanudar` con otra cifra lo amplia y sigue.
 //! - TASK-087e: el cuerpo del PR final es el informe del lote, y
 //!   `tc2 lote --informe` lo imprime sin dar paso.
+//! - TASK-090c (F8-7): tras el merge del PR final, la etapa `fin` cierra
+//!   las integradas con la operacion de `finish` (su `## Duracion`; una
+//!   rechazada no bloquea a las demas), y el informe lleva los hallazgos,
+//!   el estimado y el real de cada tarea.
 //!
 //! No verificado con el modelo real ni con la plataforma real: el agente,
 //! el revisor y el merge por API son dobles.
@@ -1114,4 +1118,202 @@ fn informe_sin_dar_paso() {
     assert!(!diario.contains("\"evento\":\"empezada\""), "{diario}");
     let t1 = f.publicado(&bare, "TASK-001/tarea.md");
     assert!(!t1.contains("\nbase:"), "{t1}");
+}
+
+/// Rellena el `## Resultado` de una tarea del lote (lo que hace quien la
+/// cierra; `finish` lo exige, y el lote cierra con sus mismas guardas, P2a
+/// de TASK-090c) y, con `estimacion`, le guarda una estimacion con total.
+struct Rellenar(&'static str, Option<&'static str>);
+
+impl Operacion for Rellenar {
+    fn nombre(&self) -> &str {
+        "rellenar"
+    }
+    fn anotacion(&self) -> String {
+        format!("rellenar|{}", self.0)
+    }
+    fn exige_red(&self) -> bool {
+        true
+    }
+    fn aplicar(&self, e: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
+        let (mut t, mut c) = estado::tarea_de(e, self.0)?;
+        c.poner_seccion(
+            "Resultado",
+            "## Resultado\n\nHecho en el lote.\n\n".to_owned(),
+        );
+        if let Some(y) = self.1 {
+            t.poner_estimacion(&tc2::estimacion::Estimacion::leer(y).unwrap());
+        }
+        Ok(vec![Cambio::nuevo(
+            format!("{}/tarea.md", self.0),
+            t.escribir(&c),
+        )])
+    }
+}
+
+/// Una estimacion con total (la forma del punto 7 de F1-17).
+const ESTIMACION: &str = "estimacion:\n  calculada: \"2026-11-15T12:00:00Z\"\n  nivel: \"carril\"\n  n: 5\n  por_fase: null\n  total: [50, 96]\n  agente: null\n";
+
+/// El lote `noche` de TASK-001 y TASK-002 hasta el PR final, con las dos
+/// tareas rellenadas por `rellenar`.
+fn lote_hasta_el_pr_final<'a>(
+    f: &'a Fixture,
+    g: &'a Git,
+    bare: &Path,
+    clon: &'a Path,
+    rellenar: &[Rellenar],
+) -> Bucle<'a> {
+    let b = bucle(f, g, bare, clon, false);
+    let l = b.correr(&pedido(&["TASK-001", "TASK-002"]), 200, None);
+    assert_eq!(l.last().unwrap().valor("etapa"), Some("final"));
+    let ctx = estado::Contexto::nuevo(g, clon, &catalogo, None);
+    for r in rellenar {
+        let i = estado::transaccion(&ctx, r);
+        assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    }
+    b
+}
+
+/// La persona mergea el PR final: `lote/noche` en `develop` con `--no-ff`.
+fn mergear_pr_final(b: &Bucle<'_>) {
+    b.ci.git(&["fetch", "-q", "origin"]);
+    b.ci.git(&["checkout", "-q", "-B", "dev", "origin/develop"]);
+    b.ci.git(&[
+        "merge",
+        "-q",
+        "--no-ff",
+        "-m",
+        "Merge lote",
+        &format!("origin/{RAMA}"),
+    ]);
+    b.ci.git(&["push", "-q", "origin", "HEAD:refs/heads/develop"]);
+}
+
+/// C3 de TASK-090c (F8-7, D6 y P1a): sin el merge del PR final, `fin`
+/// espera sin tocar las tareas; tras el merge, cierra cada integrada con la
+/// operacion de `finish`: `terminada`, la fila `finish` y su `## Duracion`
+/// calculada con `error_de_tarea` y los commits de `develop` (sin
+/// `sin-log`), igual que la recalcula el test; repetir no escribe nada.
+#[test]
+fn fin_cierra_las_integradas_con_duracion() {
+    let f = Fixture::nueva("lote-fin");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let rellenar = [
+        Rellenar("TASK-001", Some(ESTIMACION)),
+        Rellenar("TASK-002", None),
+    ];
+    let b = lote_hasta_el_pr_final(&f, &g, &bare, &clon, &rellenar);
+    let p = pedido(&["TASK-001", "TASK-002"]);
+    let espera = b.correr(&p, 1, None);
+    assert_eq!(
+        (
+            espera[0].resultado,
+            espera[0].valor("etapa"),
+            espera[0].valor("motivo")
+        ),
+        (Resultado::Esperando, Some("fin"), Some("merge-pr")),
+        "{}",
+        espera[0].linea()
+    );
+    for id in ["TASK-001", "TASK-002"] {
+        let t = f.publicado(&bare, &format!("{id}/tarea.md"));
+        assert!(t.contains("\nestado: \"en-revision\"\n"), "{id}: {t}");
+    }
+
+    mergear_pr_final(&b);
+    let cierre = b.correr(&p, 1, None);
+    let l = cierre[0].linea();
+    assert_eq!(cierre[0].resultado, Resultado::Ok, "{l}");
+    assert!(l.contains(" etapa=fin ") && l.contains(" pr=3"), "{l}");
+    assert!(l.ends_with(" cerradas=TASK-001,TASK-002"), "{l}");
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    let commits = tc2::estimacion::commits_de(&g, &clon);
+    for id in ["TASK-001", "TASK-002"] {
+        let texto = f.publicado(&bare, &format!("{id}/tarea.md"));
+        assert!(texto.contains("\nestado: \"terminada\"\n"), "{id}: {texto}");
+        assert!(texto.contains("| finish |"), "{id}: {texto}");
+        assert!(!texto.contains("sin-log"), "{id}: {texto}");
+        let tc2::tarea::Documento::Formato2(t, c) = tc2::tarea::leer(&texto).unwrap() else {
+            panic!("{id}: no es formato 2");
+        };
+        let esperada = tc2::estimacion::duracion::escribir(
+            &tc2::estimacion::error_de_tarea(&t, &c, commits.de_tarea(id)),
+            false,
+        );
+        assert!(
+            texto.contains(&esperada),
+            "{id}: falta\n{esperada}\nen\n{texto}"
+        );
+    }
+    // Con estimacion, cifras; sin ella, el motivo.
+    let uno = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(uno.contains("\n| total | 50 |"), "{uno}");
+    let dos = f.publicado(&bare, "TASK-002/tarea.md");
+    assert!(dos.contains("## Duracion\n\nmotivo: "), "{dos}");
+
+    let rama_estado = |f: &Fixture| f.crudo(&bare, &["rev-parse", estado::RAMA]);
+    let antes = rama_estado(&f);
+    let otra = b.correr(&p, 1, None);
+    assert_eq!(
+        otra[0].resultado,
+        Resultado::SinCambios,
+        "{}",
+        otra[0].linea()
+    );
+    assert_eq!(rama_estado(&f), antes);
+
+    let mut pi = pedido(&["TASK-001", "TASK-002"]);
+    pi.informe = true;
+    // C1 y C2 por `tc2 lote --informe`: los hallazgos de cada tarea salen de
+    // los informes de `revision/` (el doble acepta un IMPORTANTE), y el
+    // estimado de la que tiene estimacion, de su `## Duracion`.
+    let (_, texto) = b.con_entorno(|e, _| lote::informe_en(e, &pi));
+    let texto = texto.unwrap();
+    let fila = |id: &str| {
+        texto
+            .lines()
+            .find(|x| x.starts_with(&format!("| {id} |")))
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let (uno, dos) = (fila("TASK-001"), fila("TASK-002"));
+    assert!(
+        uno.contains(" | - | 50 | ") && uno.ends_with(" | 0/1/0 |"),
+        "{texto}"
+    );
+    assert!(dos.ends_with(" | - | - | - | 0/1/0 |"), "{texto}");
+    assert!(texto.contains("; no entraron: 0;"), "{texto}");
+    assert!(
+        texto.contains(" de 2 integradas con `## Duracion`)"),
+        "{texto}"
+    );
+}
+
+/// C3 de TASK-090c (P3a): una tarea que `finish` rechazaria (sin
+/// `## Resultado`) sale en `sin-cerrar=<id>:<motivo>` sin tocarla, y la otra
+/// se cierra igual.
+#[test]
+fn fin_con_una_rechazada_cierra_las_demas() {
+    let f = Fixture::nueva("lote-fin-rechazo");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let b = lote_hasta_el_pr_final(&f, &g, &bare, &clon, &[Rellenar("TASK-001", None)]);
+    mergear_pr_final(&b);
+    let cierre = b.correr(&pedido(&["TASK-001", "TASK-002"]), 1, None);
+    let l = cierre[0].linea();
+    assert_eq!(cierre[0].resultado, Resultado::Ok, "{l}");
+    assert!(
+        l.contains(" cerradas=TASK-001 ")
+            && l.ends_with(" sin-cerrar=TASK-002:resultado-sin-rellenar"),
+        "{l}"
+    );
+    let uno = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(
+        uno.contains("\nestado: \"terminada\"\n") && uno.contains("## Duracion"),
+        "{uno}"
+    );
+    let dos = f.publicado(&bare, "TASK-002/tarea.md");
+    assert!(dos.contains("\nestado: \"en-revision\"\n"), "{dos}");
+    assert!(!dos.contains("## Duracion"), "{dos}");
 }
