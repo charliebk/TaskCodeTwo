@@ -233,8 +233,7 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
     }
     if let Some(v) = o.informe.as_deref() {
         let informes = informes_de(&filas, &proyectos, &raices, v, &ci_tareas, &sin_leer);
-        let de_version = de_version(&filas, v);
-        return salida_informe(i, v, &informes, &de_version, json, idioma);
+        return salida_informe(i, v, &informes, &filas, json, idioma);
     }
     if o.acierto {
         return salida_acierto(i, &filas, &ci_tareas, &ci_repos, json, idioma);
@@ -322,13 +321,13 @@ fn de_version(filas: &[Fila], version: &str) -> Vec<Fila> {
 }
 
 /// La salida de `--informe`: rechazada si ningun proyecto tiene la version.
-/// Lleva el bloque de acierto (TASK-089c) de `de_version`, las tareas que
+/// Lleva el bloque de acierto (TASK-089c) de las tareas de `filas` que
 /// cierran en esa version.
 fn salida_informe(
     i: Informe,
     version: &str,
     informes: &[(String, informe::InformeVersion)],
-    de_version: &[Fila],
+    filas: &[Fila],
     json: bool,
     idioma: Idioma,
 ) -> Salida {
@@ -357,7 +356,7 @@ fn salida_informe(
             "auditoria-externa",
             lista(&|x| x.auditorias.externa.clave().to_owned()),
         );
-    let (i, acierto, tabla_acierto) = bloque_acierto(i, de_version, idioma);
+    let (i, acierto, tabla_acierto) = bloque_acierto(i, &de_version(filas, version), idioma);
     if json {
         let mut s = i.salida_en(true, idioma);
         if let Ok(Value::Object(mut raiz)) = serde_json::from_str::<Value>(&i.json_en(idioma)) {
@@ -1078,8 +1077,7 @@ mod tests {
             informe::Auditoria::Presente("AUDITORIA-v1.1.0-2026-12-07.md".to_owned())
         );
         let base = || Informe::nuevo(NOMBRE, Resultado::Ok);
-        let de = de_version(&filas, "1.1.0");
-        let texto = salida_informe(base(), "1.1.0", &informes, &de, false, Idioma::Es).stdout;
+        let texto = salida_informe(base(), "1.1.0", &informes, &filas, false, Idioma::Es).stdout;
         for esperado in [
             // TASK-089c: el bloque de acierto, con una sola tarea sin culpable.
             "peor=sin-datos-suficientes escapados=0",
@@ -1093,7 +1091,7 @@ mod tests {
         ] {
             assert!(texto.contains(esperado), "{esperado:?} en {texto}");
         }
-        let json = salida_informe(base(), "1.1.0", &informes, &de, true, Idioma::Es).stdout;
+        let json = salida_informe(base(), "1.1.0", &informes, &filas, true, Idioma::Es).stdout;
         let v: Value = serde_json::from_str(&json)?;
         assert_eq!(v["claves"]["peor"], json!(["sin-datos-suficientes"]));
         assert!(v["acierto"]["conjuntos"].is_array(), "{json}");
@@ -1125,33 +1123,50 @@ mod tests {
         Ok(())
     }
 
-    /// TASK-089c, criterio 1: el bloque de acierto del informe se calcula
-    /// solo con las tareas de esa version. En 1.1.0 sonnet rinde peor con
-    /// diferencia clara; las de 1.0.0, que lo darian al reves, no cuentan.
+    /// TASK-089c, criterio 1 (IMP-1 y MEN-1 de la ronda 1): `salida_informe`
+    /// recibe las tareas de todas las versiones y su bloque de acierto solo
+    /// ve las de la del informe. En 1.1.0 sonnet rinde peor con diferencia
+    /// clara; las de 1.0.0, que lo darian al reves, no cuentan, ni sus
+    /// escapados.
     #[test]
-    fn acierto_del_informe_solo_con_su_version() {
-        let tarea = |id: String, v: &str, modelo: &str, t: u64| {
+    fn acierto_del_informe_solo_con_su_version() -> Result<(), serde_json::Error> {
+        let tarea = |id: String, v: &str, modelo: &str, t: u64, escapados: u32| {
             let mut f = fila::fila_vacia("p", &id, "terminada", [None, None, Some(t), None, None]);
             f.version_cierre = Some(v.to_owned());
             f.acierto.eleccion[2].modelo = Some(modelo.to_owned());
             f.acierto.hallazgos = Some(Vec::new());
+            f.acierto.escapados = Some(escapados);
             f
         };
         let mut filas = Vec::new();
         for k in 0..3 {
-            filas.push(tarea(format!("A{k}"), "1.1.0", "opus", 100));
-            filas.push(tarea(format!("B{k}"), "1.1.0", "sonnet", 400));
-            filas.push(tarea(format!("C{k}"), "1.0.0", "opus", 9_000));
+            filas.push(tarea(format!("A{k}"), "1.1.0", "opus", 100, 0));
+            filas.push(tarea(format!("B{k}"), "1.1.0", "sonnet", 400, k));
+            filas.push(tarea(format!("C{k}"), "1.0.0", "opus", 9_000, 5));
         }
-        let base = Informe::nuevo(NOMBRE, Resultado::Ok);
-        let (i, datos, _) = bloque_acierto(base, &de_version(&filas, "1.1.0"), Idioma::Es);
-        let linea = i.salida_en(false, Idioma::Es).stdout;
-        assert!(linea.contains("peor=modelo:sonnet:revision:-"), "{linea}");
-        let opus = datos["conjuntos"][0]["grupos"]
+        let informes = informes_de(
+            &filas,
+            &["p".to_owned()],
+            &[PathBuf::from("no-existe")],
+            "1.1.0",
+            &[],
+            &[],
+        );
+        let base = || Informe::nuevo(NOMBRE, Resultado::Ok);
+        let texto = salida_informe(base(), "1.1.0", &informes, &filas, false, Idioma::Es).stdout;
+        assert!(
+            texto.contains("peor=modelo:sonnet:revision:- escapados=3"),
+            "{texto}"
+        );
+        let json = salida_informe(base(), "1.1.0", &informes, &filas, true, Idioma::Es).stdout;
+        let v: Value = serde_json::from_str(&json)?;
+        let opus = v["acierto"]["conjuntos"][0]["grupos"]
             .as_array()
             .and_then(|g| g.iter().find(|x| x["valor"] == "opus"))
             .map(|x| (x["n"].clone(), x["tokens_medios"].clone()));
         assert_eq!(opus, Some((json!(3), json!(100.0))));
+        assert_eq!(v["acierto"]["escapados"]["total"], 3);
+        Ok(())
     }
 
     #[test]
