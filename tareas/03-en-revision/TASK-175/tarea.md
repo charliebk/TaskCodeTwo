@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-175-orden-que-escriba-la-autorrevision-en-la
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 6847802
 tokens_revision: null
 creado: 2026-12-02
 actualizado: 2026-12-09
@@ -37,6 +37,13 @@ La puerta sin-autorrevision-4d despierta en la 2.0.0 y ninguna orden de tc2 escr
 | 2026-12-09T15:43:36Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T15:44:21Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T15:44:22Z | start | automatico | persona | 0.22.0 |
+| 2026-12-09T16:13:41Z | review | automatico | persona | 0.22.0 |
 - rust-wasm-reviewer — 92c366bd
 - code-quality-reviewer — 92c366bd
 - 4D — 92c366bd: helper buscado (ciclo::resultado como patron, Lanzada::tarea, Cuerpo::seccion y poner_seccion, el parser leer_linea_4d expuesto como tarea::linea_4d en vez de copiarlo), usos buscados (ninguna orden escribia ## Autorrevision; la skill auto la nombra), criterios citados (C1 y C2 en los doc de tests), 4 tests mutados (8 mutantes; uno sobrevivia y se quito el codigo redundante)
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-09T16:13:41Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 70 | 51591 | 6774457 | 21684 | 7 | 6847802 | - | - |
