@@ -154,3 +154,7 @@ Suposiciones sin verificar:
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-09: TASK-090a, TASK-090b, TASK-090c, todas en la misma rama. Este plan es el de TASK-090a; las demas partes se planifican al empezarlas.
+
+## Motivo para no trocear mas
+
+Carlos (2026-12-09) aprobo el troceo en a, b y c con estas duraciones (a: 120 min). La parte a es una sola costura: el error se calcula y se congela en la transaccion de `finish`, y el resumen lo lee de ahi. Partirla dejaria `## Duracion` escrita sin lector o un resumen sin dato.
