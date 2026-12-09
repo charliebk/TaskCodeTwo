@@ -447,7 +447,6 @@ impl Retomada {
     }
 }
 
-/// Titulo de la seccion de la autorrevision (TASK-170b).
 /// Titulo de la seccion de la autorrevision (TASK-170b; la escribe
 /// `tc2 autorrevision`, TASK-175).
 pub const AUTORREVISION: &str = "Autorrevision";

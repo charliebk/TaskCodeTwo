@@ -75,27 +75,23 @@ impl Operacion for AnotarAutorrevision {
                 id,
             ));
         }
-        let previas: Vec<String> = c
-            .seccion(AUTORREVISION)
-            .map(|s| {
-                s.texto
-                    .lines()
-                    .skip(1)
-                    .map(str::trim_end)
-                    .filter(|l| !l.is_empty())
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .unwrap_or_default();
-        if previas.iter().any(|l| l.trim() == self.linea) {
+        // La seccion se conserva tal cual (lineas en blanco, notas libres y
+        // finales de linea) y la linea va detras de su ultimo texto.
+        let previo = c.seccion(AUTORREVISION).map(|s| s.texto.clone());
+        if previo
+            .as_deref()
+            .is_some_and(|s| s.lines().any(|l| l.trim() == self.linea))
+        {
             return Ok(Vec::new());
         }
-        let mut texto = format!("## {AUTORREVISION}\n\n");
-        for l in previas.iter().chain(std::iter::once(&self.linea)) {
-            texto.push_str(l);
-            texto.push('\n');
-        }
-        texto.push('\n');
+        let texto = match previo {
+            Some(s) => {
+                let salto = if s.contains("\r\n") { "\r\n" } else { "\n" };
+                let cuerpo = s.trim_end_matches(['\r', '\n']);
+                format!("{cuerpo}{salto}{}{salto}{salto}", self.linea)
+            }
+            None => format!("## {AUTORREVISION}\n\n{}\n\n", self.linea),
+        };
         c.poner_seccion(AUTORREVISION, texto);
         Ok(vec![Cambio::nuevo(
             format!("{id}/tarea.md"),
@@ -107,43 +103,27 @@ impl Operacion for AnotarAutorrevision {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::estado::prueba::{EnMemoria, ana};
-    use crate::tarea::{Asignado, Cuerpo, Tarea};
-    use std::collections::BTreeMap;
+    use crate::estado::prueba::{AHORA, EnMemoria, Extra, ana, estado, md, motivo};
+    use crate::tarea::Asignado;
 
-    const T0: u64 = 1_800_000_000;
     const L1: &str = "- 4D — e4dd026f: helper buscado; 2 tests mutados";
     const L2: &str = "- 4D ronda 2 — 0a1b2c3d: usos buscados, 1 test mutado";
 
-    /// Una tarea `id` en `estado` de ana (o de otra persona), con el cuerpo
-    /// de la plantilla.
-    fn md(id: &str, estado: &str, de_ana: bool) -> String {
-        let mut t = Tarea::nueva(id, "Uno", "2026-11-01");
-        t.estado = estado.to_owned();
-        t.asignado_a = Some(if de_ana {
+    /// La tarea `id` en `estado`, de ana o de otra persona, sola en el estado.
+    fn una(id: &str, estado_: &str, de_ana: bool) -> EnMemoria {
+        let quien = if de_ana {
             ana().asignado()
         } else {
             Asignado::Persona {
                 id: 99,
                 login: "otra".to_owned(),
             }
-        });
-        t.escribir(&Cuerpo::plantilla())
+        };
+        estado(&[(id, md(id, estado_, Some(quien), Extra::default()))])
     }
 
     fn anotar(e: &EnMemoria, id: &str, linea: &str) -> Result<Vec<Cambio>, Fallo> {
-        AnotarAutorrevision::nueva(id, &ana(), linea, T0).aplicar(e)
-    }
-
-    fn motivo(r: Result<Vec<Cambio>, Fallo>) -> String {
-        match r {
-            Err(Fallo::Rechazada { motivo, .. }) => motivo,
-            otro => format!("{otro:?}"),
-        }
-    }
-
-    fn una(id: &str, md: String) -> EnMemoria {
-        EnMemoria(BTreeMap::from([(format!("{id}/tarea.md"), md)]))
+        AnotarAutorrevision::nueva(id, &ana(), linea, AHORA).aplicar(e)
     }
 
     /// C1 de TASK-175: en curso crea `## Autorrevision` antes de
@@ -152,7 +132,7 @@ mod tests {
     /// primera; la misma linea otra vez, ningun cambio.
     #[test]
     fn anota_la_linea_en_curso_y_en_revision() -> Result<(), String> {
-        let e = una("TASK-001", md("TASK-001", "en-curso", true));
+        let e = una("TASK-001", "en-curso", true);
         let c = anotar(&e, "TASK-001", &format!("  {L1} ")).map_err(|f| format!("{f:?}"))?;
         let texto = c.first().map(|c| c.contenido.clone()).unwrap_or_default();
         assert!(
@@ -165,7 +145,7 @@ mod tests {
         };
         assert_eq!(leer(&texto)?.map(|a| a.mutados), Some(2));
 
-        let en_rev = una("TASK-001", texto.replace("en-curso", "en-revision"));
+        let en_rev = estado(&[("TASK-001", texto.replace("en-curso", "en-revision"))]);
         let c = anotar(&en_rev, "TASK-001", L2).map_err(|f| format!("{f:?}"))?;
         let segundo = c.first().map(|c| c.contenido.clone()).unwrap_or_default();
         assert!(
@@ -174,10 +154,34 @@ mod tests {
         );
         assert_eq!(leer(&segundo)?.and_then(|a| a.ronda), Some(2));
         assert_eq!(
-            anotar(&una("TASK-001", segundo), "TASK-001", L1),
+            anotar(&estado(&[("TASK-001", segundo)]), "TASK-001", L1),
             Ok(Vec::new())
         );
         Ok(())
+    }
+
+    /// MEN-2 de la ronda 1: una seccion con notas libres, lineas en blanco
+    /// y finales CRLF se conserva tal cual; la linea va detras, con CRLF.
+    #[test]
+    fn conserva_la_seccion_tal_cual() {
+        let previa = "## Autorrevision\r\n\r\nnota libre\r\n\r\n- otra cosa\r\n\r\n";
+        let base = md(
+            "TASK-001",
+            "en-curso",
+            Some(ana().asignado()),
+            Extra::default(),
+        )
+        .replace("## Transiciones", &format!("{previa}## Transiciones"));
+        let r = anotar(&estado(&[("TASK-001", base)]), "TASK-001", L1);
+        let texto = r
+            .ok()
+            .and_then(|c| c.first().map(|c| c.contenido.clone()))
+            .unwrap_or_default();
+        let esperada = "## Autorrevision\r\n\r\nnota libre\r\n\r\n- otra cosa\r\n";
+        assert!(
+            texto.contains(&format!("{esperada}{L1}\r\n\r\n## Transiciones")),
+            "{texto}"
+        );
     }
 
     /// C1 de TASK-175: otro estado da `estado-no-valido`; una linea que no
@@ -185,9 +189,12 @@ mod tests {
     /// tarea de otra persona, `de-otra-persona`.
     #[test]
     fn estado_linea_o_persona_que_no_valen_se_rechazan() {
-        let e = una("TASK-002", md("TASK-002", "en-diseno", true));
-        assert_eq!(motivo(anotar(&e, "TASK-002", L1)), "estado-no-valido");
-        let e = una("TASK-001", md("TASK-001", "en-curso", true));
+        let e = una("TASK-002", "en-diseno", true);
+        assert_eq!(
+            motivo(&anotar(&e, "TASK-002", L1)),
+            Some("estado-no-valido")
+        );
+        let e = una("TASK-001", "en-curso", true);
         for mala in [
             "hecho",
             "- 4D — e4dd026f: helper buscado",
@@ -195,12 +202,12 @@ mod tests {
             &format!("{L1}\n{L2}"),
         ] {
             assert_eq!(
-                motivo(anotar(&e, "TASK-001", mala)),
-                "linea-4d-invalida",
+                motivo(&anotar(&e, "TASK-001", mala)),
+                Some("linea-4d-invalida"),
                 "{mala}"
             );
         }
-        let e = una("TASK-003", md("TASK-003", "en-curso", false));
-        assert_eq!(motivo(anotar(&e, "TASK-003", L1)), "de-otra-persona");
+        let e = una("TASK-003", "en-curso", false);
+        assert_eq!(motivo(&anotar(&e, "TASK-003", L1)), Some("de-otra-persona"));
     }
 }
