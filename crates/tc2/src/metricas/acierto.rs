@@ -11,7 +11,7 @@
 //! `T × (1 + P)` en diseno e implementacion (con `P` de los defectos que
 //! llegaron a la ronda 1). Mayor indice, peor.
 //!
-//! Puro: trabaja sobre lo que [`super::fila`] ya leyo.
+//! Puro: trabaja sobre lo que [`fila`](mod@super::fila) ya leyo.
 
 use std::collections::{BTreeMap, BTreeSet};
 

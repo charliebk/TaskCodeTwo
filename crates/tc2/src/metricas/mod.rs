@@ -18,7 +18,12 @@
 //! - `--informe X.Y.Z` (F8-3, [`informe`](mod@informe)): en vez de las tablas,
 //!   la version frente a la anterior, con `version=`, `anterior=` y las dos
 //!   auditorias en la linea y una tabla por proyecto; con `--json`, el
-//!   hermano `informe`. Incompatible con `--por-version`.
+//!   hermano `informe`. Incompatible con `--por-version`. Lleva el bloque de
+//!   acierto de las tareas de esa version (TASK-089c).
+//! - `--acierto` (F8-6, [`acierto`]): `peor=` y `escapados=` en la linea y,
+//!   detras, que skill, agente, modelo o revisora rinde peor para su coste;
+//!   con `--json`, el hermano `acierto`. Incompatible con `--por-version` y
+//!   `--informe`.
 
 pub mod acierto;
 pub mod agregado;
@@ -228,7 +233,7 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -
     }
     if let Some(v) = o.informe.as_deref() {
         let informes = informes_de(&filas, &proyectos, &raices, v, &ci_tareas, &sin_leer);
-        return salida_informe(i, v, &informes, json, idioma);
+        return salida_informe(i, v, &informes, &filas, json, idioma);
     }
     if o.acierto {
         return salida_acierto(i, &filas, &ci_tareas, &ci_repos, json, idioma);
@@ -305,11 +310,24 @@ fn informes_de(
         .collect()
 }
 
+/// Las filas que cierran en `version`: el bloque de acierto del informe no
+/// ve las de otras versiones (TASK-089c).
+fn de_version(filas: &[Fila], version: &str) -> Vec<Fila> {
+    filas
+        .iter()
+        .filter(|f| f.version_cierre.as_deref() == Some(version))
+        .cloned()
+        .collect()
+}
+
 /// La salida de `--informe`: rechazada si ningun proyecto tiene la version.
+/// Lleva el bloque de acierto (TASK-089c) de las tareas de `filas` que
+/// cierran en esa version.
 fn salida_informe(
     i: Informe,
     version: &str,
     informes: &[(String, informe::InformeVersion)],
+    filas: &[Fila],
     json: bool,
     idioma: Idioma,
 ) -> Salida {
@@ -338,6 +356,7 @@ fn salida_informe(
             "auditoria-externa",
             lista(&|x| x.auditorias.externa.clave().to_owned()),
         );
+    let (i, acierto, tabla_acierto) = bloque_acierto(i, &de_version(filas, version), idioma);
     if json {
         let mut s = i.salida_en(true, idioma);
         if let Ok(Value::Object(mut raiz)) = serde_json::from_str::<Value>(&i.json_en(idioma)) {
@@ -345,12 +364,15 @@ fn salida_informe(
                 "informe".to_owned(),
                 Value::Array(informes.iter().map(informe_json).collect()),
             );
+            raiz.insert("acierto".to_owned(), acierto);
             s.stdout = format!("{}\n", Value::Object(raiz));
         }
         return s;
     }
     let mut s = i.salida_en(false, idioma);
     s.stdout.push_str(&tabla_informe(informes, idioma));
+    s.stdout.push('\n');
+    s.stdout.push_str(&tabla_acierto);
     s
 }
 
@@ -589,46 +611,37 @@ fn peor_de(conjuntos: &[acierto::Conjunto]) -> Vec<String> {
     ]
 }
 
-/// La salida de `--acierto` (F8-6).
-fn salida_acierto(
-    i: Informe,
-    filas: &[Fila],
-    ci_tareas: &[CiTarea],
-    ci_repos: &[CiRepo],
-    json: bool,
-    idioma: Idioma,
-) -> Salida {
+/// El bloque de acierto (F8-6) de `filas`, comun a `--acierto` y a
+/// `--informe`: la linea gana `peor=` y `escapados=`, y se devuelven el JSON
+/// (`conjuntos`, `escapados`, `nota`) y las tablas con la nota.
+fn bloque_acierto(i: Informe, filas: &[Fila], idioma: Idioma) -> (Informe, Value, String) {
     let conjuntos = acierto::medir(filas);
     let (total, tareas) = acierto::escapados_de(filas);
     let i = i
         .con_lista("peor", peor_de(&conjuntos))
         .con("escapados", total.to_string());
     let nota = Mensaje::nuevo(&txt::NOTA_ACIERTO).texto(idioma);
-    if json {
-        let datos = json!({
-            "conjuntos": conjuntos.iter().map(|c| json!({
-                "dimension": c.dimension,
-                "rol": c.rol,
-                "estrato": c.estrato,
-                "veredicto": c.veredicto.texto(),
-                "peor": c.veredicto.peor(),
-                "grupos": c.grupos.iter().map(|g| json!({
-                    "valor": g.valor,
-                    "n": g.n,
-                    "tokens_medios": g.tokens_medios,
-                    "puntos_medios": g.puntos_medios,
-                    "indice": g.indice,
-                })).collect::<Vec<_>>(),
+    let datos = json!({
+        "conjuntos": conjuntos.iter().map(|c| json!({
+            "dimension": c.dimension,
+            "rol": c.rol,
+            "estrato": c.estrato,
+            "veredicto": c.veredicto.texto(),
+            "peor": c.veredicto.peor(),
+            "grupos": c.grupos.iter().map(|g| json!({
+                "valor": g.valor,
+                "n": g.n,
+                "tokens_medios": g.tokens_medios,
+                "puntos_medios": g.puntos_medios,
+                "indice": g.indice,
             })).collect::<Vec<_>>(),
-            "escapados": {
-                "total": total,
-                "tareas": tareas.iter().map(|(p, id, n)| json!({"proyecto": p, "id": id, "escapados": n})).collect::<Vec<_>>(),
-            },
-            "nota": nota,
-        });
-        return con_datos_y_ci(&i, idioma, ("acierto", datos), ci_json(ci_tareas, ci_repos));
-    }
-    let mut s = i.salida_en(false, idioma);
+        })).collect::<Vec<_>>(),
+        "escapados": {
+            "total": total,
+            "tareas": tareas.iter().map(|(p, id, n)| json!({"proyecto": p, "id": id, "escapados": n})).collect::<Vec<_>>(),
+        },
+        "nota": nota,
+    });
     let mut t = format!(
         "{}\n|{}\n",
         Mensaje::nuevo(&txt::CABECERA_ACIERTO).texto(idioma),
@@ -674,7 +687,24 @@ fn salida_acierto(
     }
     t.push_str(&nota);
     t.push('\n');
-    s.stdout.push_str(&t);
+    (i, datos, t)
+}
+
+/// La salida de `--acierto` (F8-6).
+fn salida_acierto(
+    i: Informe,
+    filas: &[Fila],
+    ci_tareas: &[CiTarea],
+    ci_repos: &[CiRepo],
+    json: bool,
+    idioma: Idioma,
+) -> Salida {
+    let (i, datos, tabla) = bloque_acierto(i, filas, idioma);
+    if json {
+        return con_datos_y_ci(&i, idioma, ("acierto", datos), ci_json(ci_tareas, ci_repos));
+    }
+    let mut s = i.salida_en(false, idioma);
+    s.stdout.push_str(&tabla);
     s
 }
 
@@ -1047,8 +1077,12 @@ mod tests {
             informe::Auditoria::Presente("AUDITORIA-v1.1.0-2026-12-07.md".to_owned())
         );
         let base = || Informe::nuevo(NOMBRE, Resultado::Ok);
-        let texto = salida_informe(base(), "1.1.0", &informes, false, Idioma::Es).stdout;
+        let texto = salida_informe(base(), "1.1.0", &informes, &filas, false, Idioma::Es).stdout;
         for esperado in [
+            // TASK-089c: el bloque de acierto, con una sola tarea sin culpable.
+            "peor=sin-datos-suficientes escapados=0",
+            "| dimension | rol | estrato | peor | veredicto |",
+            "no el usado",
             "anterior=1.0.0",
             "auditoria-interna=presente",
             "auditoria-externa=no-aplica",
@@ -1057,8 +1091,11 @@ mod tests {
         ] {
             assert!(texto.contains(esperado), "{esperado:?} en {texto}");
         }
-        let json = salida_informe(base(), "1.1.0", &informes, true, Idioma::Es).stdout;
+        let json = salida_informe(base(), "1.1.0", &informes, &filas, true, Idioma::Es).stdout;
         let v: Value = serde_json::from_str(&json)?;
+        assert_eq!(v["claves"]["peor"], json!(["sin-datos-suficientes"]));
+        assert!(v["acierto"]["conjuntos"].is_array(), "{json}");
+        assert_eq!(v["acierto"]["escapados"]["total"], 0);
         let plan = v["informe"][0]["cifras"]
             .as_array()
             .and_then(|a| {
@@ -1077,12 +1114,58 @@ mod tests {
             v["informe"][0]["auditorias"]["interna"]["estado"],
             "presente"
         );
-        let ninguno = salida_informe(base(), "9.9.9", &[], false, Idioma::Es);
+        let ninguno = salida_informe(base(), "9.9.9", &[], &[], false, Idioma::Es);
         assert!(
             ninguno.stdout.contains("motivo=version-sin-tareas"),
             "{}",
             ninguno.stdout
         );
+        Ok(())
+    }
+
+    /// TASK-089c, criterio 1 (IMP-1 y MEN-1 de la ronda 1): `salida_informe`
+    /// recibe las tareas de todas las versiones y su bloque de acierto solo
+    /// ve las de la del informe. En 1.1.0 sonnet rinde peor con diferencia
+    /// clara; las de 1.0.0, que lo darian al reves, no cuentan, ni sus
+    /// escapados.
+    #[test]
+    fn acierto_del_informe_solo_con_su_version() -> Result<(), serde_json::Error> {
+        let tarea = |id: String, v: &str, modelo: &str, t: u64, escapados: u32| {
+            let mut f = fila::fila_vacia("p", &id, "terminada", [None, None, Some(t), None, None]);
+            f.version_cierre = Some(v.to_owned());
+            f.acierto.eleccion[2].modelo = Some(modelo.to_owned());
+            f.acierto.hallazgos = Some(Vec::new());
+            f.acierto.escapados = Some(escapados);
+            f
+        };
+        let mut filas = Vec::new();
+        for k in 0..3 {
+            filas.push(tarea(format!("A{k}"), "1.1.0", "opus", 100, 0));
+            filas.push(tarea(format!("B{k}"), "1.1.0", "sonnet", 400, k));
+            filas.push(tarea(format!("C{k}"), "1.0.0", "opus", 9_000, 5));
+        }
+        let informes = informes_de(
+            &filas,
+            &["p".to_owned()],
+            &[PathBuf::from("no-existe")],
+            "1.1.0",
+            &[],
+            &[],
+        );
+        let base = || Informe::nuevo(NOMBRE, Resultado::Ok);
+        let texto = salida_informe(base(), "1.1.0", &informes, &filas, false, Idioma::Es).stdout;
+        assert!(
+            texto.contains("peor=modelo:sonnet:revision:- escapados=3"),
+            "{texto}"
+        );
+        let json = salida_informe(base(), "1.1.0", &informes, &filas, true, Idioma::Es).stdout;
+        let v: Value = serde_json::from_str(&json)?;
+        let opus = v["acierto"]["conjuntos"][0]["grupos"]
+            .as_array()
+            .and_then(|g| g.iter().find(|x| x["valor"] == "opus"))
+            .map(|x| (x["n"].clone(), x["tokens_medios"].clone()));
+        assert_eq!(opus, Some((json!(3), json!(100.0))));
+        assert_eq!(v["acierto"]["escapados"]["total"], 3);
         Ok(())
     }
 
