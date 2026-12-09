@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-174-tc2-finish-comprueba-la-base-del-pr
 asignado_a: charlie.bk@gmail.com
@@ -36,3 +36,4 @@ MEN-2 de TASK-054b: finish elige el PR por rama sin comprobar que su base es la 
 |---|---|---|---|---|
 | 2026-12-09T18:30:11Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T18:30:51Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-09T18:30:53Z | start | automatico | persona | 0.22.0 |
