@@ -35,7 +35,9 @@ pub struct CifraTokens {
 const P90: f64 = 0.9;
 
 /// Error relativo hasta el que una estimacion cuenta «dentro de ±50 %»
-/// (inclusivo, E3 de TASK-090b).
+/// (inclusivo, E3 de TASK-090b). Se compara con el relativo que guarda
+/// `## Duracion`, ya redondeado a dos decimales: un 0,504 cuenta dentro
+/// (MEN-2 de la ronda 1); la media y los cuantiles heredan ese redondeo.
 const DENTRO: f64 = 0.5;
 
 /// La calibracion de unos errores relativos (|estimado - real| / real):

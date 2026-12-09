@@ -593,17 +593,18 @@ mod tests {
 
     /// TASK-090b, criterio 2: la calibracion de la version, del modelo
     /// (fila `total`) y del agente; los relativos dan cifras distintas para
-    /// media (0,6), mediana (0,5), p80 (0,7) y p90 (1,5); 0,5 cuenta dentro
+    /// media (0,57: dos decimales), mediana (0,5), p80 (0,55) y p90 (1,5); 0,5 cuenta dentro
+    /// y 0,55 fuera (MEN-1 de la ronda 1: el borde por los dos lados); el p80 del agente (0,4) no es su p90 (0,9)
     /// de ±50 % (E3, inclusivo); una `## Duracion` con solo motivo no entra
     /// en n; el delta frente a la anterior.
     #[test]
     fn informe_calibracion_del_modelo_y_del_agente() {
         let filas = vec![
             con_duracion("TASK-001", "1.1.0", Some(0.1), Some(0.1)),
-            con_duracion("TASK-002", "1.1.0", Some(0.2), None),
+            con_duracion("TASK-002", "1.1.0", Some(0.2), Some(0.9)),
             con_duracion("TASK-003", "1.1.0", Some(0.5), Some(0.3)),
-            con_duracion("TASK-004", "1.1.0", Some(0.7), None),
-            con_duracion("TASK-005", "1.1.0", Some(1.5), None),
+            con_duracion("TASK-004", "1.1.0", Some(0.55), Some(0.4)),
+            con_duracion("TASK-005", "1.1.0", Some(1.5), Some(0.2)),
             con_duracion("TASK-006", "1.1.0", None, None),
             con_duracion("TASK-007", "1.0.0", Some(3.0), None),
         ];
@@ -611,19 +612,20 @@ mod tests {
         let i = i.as_ref();
         let v = |n: &str| i.and_then(|i| cifra(i, n)).and_then(|c| c.actual);
         assert_eq!(v("estimacion_n"), Some(5.0));
-        assert_eq!(v("estimacion_error_medio_relativo"), Some(0.6));
+        assert_eq!(v("estimacion_error_medio_relativo"), Some(0.57));
         assert_eq!(v("estimacion_error_mediana_relativo"), Some(0.5));
-        assert_eq!(v("estimacion_error_p80_relativo"), Some(0.7));
+        assert_eq!(v("estimacion_error_p80_relativo"), Some(0.55));
         assert_eq!(v("estimacion_error_p90_relativo"), Some(1.5));
         assert_eq!(v("estimacion_pct_dentro_50"), Some(60.0));
-        assert_eq!(v("estimacion_agente_n"), Some(2.0));
-        assert_eq!(v("estimacion_agente_error_medio_relativo"), Some(0.2));
-        assert_eq!(v("estimacion_agente_error_p90_relativo"), Some(0.3));
-        assert_eq!(v("estimacion_agente_pct_dentro_50"), Some(100.0));
+        assert_eq!(v("estimacion_agente_n"), Some(5.0));
+        assert_eq!(v("estimacion_agente_error_medio_relativo"), Some(0.38));
+        assert_eq!(v("estimacion_agente_error_p80_relativo"), Some(0.4));
+        assert_eq!(v("estimacion_agente_error_p90_relativo"), Some(0.9));
+        assert_eq!(v("estimacion_agente_pct_dentro_50"), Some(80.0));
         let delta = i
             .and_then(|i| cifra(i, "estimacion_error_medio_relativo"))
             .and_then(Cifra::delta);
-        assert_eq!(delta, Some(-2.4));
+        assert_eq!(delta, Some(-2.43));
     }
 
     /// TASK-090b, criterio 2: sin ninguna `## Duracion` con filas (una sin
