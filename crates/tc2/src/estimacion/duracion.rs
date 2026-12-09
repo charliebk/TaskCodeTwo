@@ -61,13 +61,16 @@ impl Duracion {
     }
 }
 
+/// La fila de `x`: `error_min` es la diferencia de los minutos ya
+/// redondeados (MEN-1 de la ronda 1: la resta de la fila cuadra); las razones
+/// salen de las cifras sin redondear.
 fn fila_de(x: &ErrorFase) -> String {
     format!(
         "| {} | {} | {} | {} | {:.2} | {:.2} |\n",
         x.fase,
         minutos(x.estimado),
         minutos(x.real),
-        minutos(x.absoluto),
+        minutos(x.estimado).abs_diff(minutos(x.real)),
         x.relativo,
         x.razon
     )
@@ -170,6 +173,19 @@ mod tests {
                 .map(|f| (f.estimado, f.real, f.error, f.relativo)),
             Some((96, 70, 26, 0.37))
         );
+    }
+
+    /// MEN-1 de la ronda 1: con medios minutos, `error_min` es la resta de
+    /// los minutos escritos (52 - 40), no el error redondeado aparte (11).
+    #[test]
+    fn el_error_de_la_fila_cuadra_con_sus_minutos() {
+        let m = Medida {
+            errores: vec![error_fase("total", 51.6, 40.4)],
+            agente: None,
+        };
+        let texto = escribir(&Ok(m), false);
+        let fila = "| total | 52 | 40 | 12 | 0.28 | 1.28 |\n";
+        assert!(texto.contains(fila), "{texto}");
     }
 
     /// TASK-090a, criterio 3: sin cifras, el motivo y ninguna fila; sin el

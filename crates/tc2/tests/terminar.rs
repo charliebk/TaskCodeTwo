@@ -410,6 +410,9 @@ fn finish_en_verde_mergea_termina_y_repetir_converge() {
     let resumen = resumen.expect("resumen de finish");
     assert_eq!(resumen.id, FEATURE.id);
     assert_eq!(resumen.rondas, Some(1));
+    // IMP-1 de la ronda 1: la `## Duracion` escrita llega al resumen.
+    let motivo = resumen.duracion.as_ref().and_then(|d| d.motivo.clone());
+    assert_eq!(motivo.as_deref(), Some("sin-cifras"), "{resumen:?}");
     let worktrees = f.crudo(&clon, &["worktree", "list", "--porcelain"]);
     assert!(!worktrees.contains("TASK-001"), "{worktrees}");
     let rama = format!("refs/heads/{RAMA}");
