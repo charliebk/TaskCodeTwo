@@ -5,7 +5,7 @@ anadio quien orquesta.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 270 min (de punta a punta, de la rama abierta al merge en `develop` de la ultima parte).
+Duracion estimada: 120 min (parte a del troceo; la tarea entera estimaba 270 min)
 
 Senales:
 - cruza 4 modulos: `ciclo`/`terminar`, `estimacion`, `metricas` y `lote`;
@@ -150,3 +150,7 @@ Suposiciones sin verificar:
 4. D1: `## Duracion` en `tarea.md`, escrita por `finish` en el mismo commit que la pasa a `terminada`.
 5. D2: el real es el de `estimacion::real`.
 6. D6: en el lote, `## Duracion` se escribe en el paso que marca las tareas como terminadas, con el mismo `error_de_tarea`.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-09: TASK-090a, TASK-090b, TASK-090c, todas en la misma rama. Este plan es el de TASK-090a; las demas partes se planifican al empezarlas.

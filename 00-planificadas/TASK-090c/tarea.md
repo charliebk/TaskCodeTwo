@@ -1,0 +1,34 @@
+---
+id: TASK-090c
+titulo: "metricas finales del lote (parte c de TASK-090)"
+tipo: feature
+sprint: 8
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-09
+actualizado: 2026-12-09
+dependencias: [TASK-090b]
+---
+## Objetivo
+
+Parte c del troceo de TASK-090 (F8-7 Metricas finales de cada tarea y de cada lote), partes TASK-090a, TASK-090b, TASK-090c en la rama feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de.
+
+Toca `lote/mod.rs` (`filas_del_lote` con `fila_de_tarea`, `## Duracion` al marcar terminadas) y `lote/informe.rs` (estimado, real, hallazgos, error medio); tests del criterio 3.
+
+## Criterios de aceptacion
+- [ ] `lote::filas_del_lote` usa `fila_de_tarea`, y el informe del lote saca los hallazgos por tarea (ya no «no disponible»)
+- [ ] «Terminadas» lleva estimado/real (total) por tarea y «Totales» el error medio del lote
+- [ ] Las tareas del lote quedan con `## Duracion` al pasar a `terminada`, por el mismo `error_de_tarea` (segun D6)
