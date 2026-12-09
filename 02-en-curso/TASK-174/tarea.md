@@ -37,3 +37,9 @@ MEN-2 de TASK-054b: finish elige el PR por rama sin comprobar que su base es la 
 | 2026-12-09T18:30:11Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T18:30:51Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T18:30:53Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 139f02db
+- code-quality-reviewer — 139f02db
+- 4D — 139f02db: helper buscado (prs_abiertos de los dos adaptadores y operaciones::prs_abiertos, Fallo::rechazada, el doble Apuntes; base_de_lote es del lote y no aplica), usos buscados (todos los constructores de PrAbierto en src y tests; integrar_pr lo usan finish y release, y el hotfix con base main), criterios citados (C1 y C2 en el doc del test), 2 tests mutados (4 mutantes muertos)
