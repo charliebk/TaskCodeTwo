@@ -46,3 +46,8 @@ Toca `lote/mod.rs` (`filas_del_lote` con `fila_de_tarea`, `## Duracion` al marca
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-09T09:58:05Z | diseno | agente:a27b7776088d84046 | 66 | 129823 | 2689325 | 28851 | 47 | 2848065 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 9b14c24d
+- 4D — 9b14c24d: helper buscado (fuente::fila_de_tarea, agregado::calibracion_de, ciclo::Terminar+con_commits, estimacion::commits_de, git::contiene, Duracion::fila), usos buscados (informes_de: unico uso en lote, borrado; filas_del_lote en informe_en y final_; metricas::fila con tokens en auto, ciclo y gasto_del_lote no se tocan), criterios citados (C1-C3 en los doc de tests), 10 tests mutados
