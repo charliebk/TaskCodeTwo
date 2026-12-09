@@ -6,10 +6,10 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-08
-actualizado: 2026-12-08
+actualizado: 2026-12-09
 dependencias: [TASK-089b]
 ---
 ## Objetivo
@@ -31,3 +31,10 @@ Toca `metricas/informe.rs`, `metricas/mod.rs`, i18n; la mitad de `--informe` del
 ## Criterios de aceptacion
 - [ ] `tc2 metricas --informe X.Y.Z` incluye el bloque de acierto (linea `peor=`, tabla y JSON) calculado solo con las tareas de esa version
 - [ ] Cumple lo que pide la tarea F8-6 del plan y los requisitos que cita (RF-15, RR-05, RR-17)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-09T01:29:04Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-09T01:29:53Z | approve | automatico | automatico | 0.22.0 |
