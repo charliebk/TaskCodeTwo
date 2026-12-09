@@ -141,7 +141,7 @@ mod tests {
     /// su cabecera y con CRLF; el resto del cuerpo, igual. Otro estado da
     /// `estado-no-valido`; el mismo texto, ningun cambio.
     #[test]
-    fn pone_resultado_solo_en_revision() {
+    fn pone_resultado_solo_en_revision() -> Result<(), String> {
         let e = EnMemoria(BTreeMap::from([
             (
                 "TASK-001/tarea.md".to_owned(),
@@ -157,11 +157,11 @@ mod tests {
             "TASK-001",
             "## Resultado\r\n\r\nHecho: a.\r\nNo: b.\r\n",
         )
-        .unwrap();
+        .map_err(|f| format!("{f:?}"))?;
         assert_eq!(cambios.len(), 1);
         let texto = &cambios[0].contenido;
-        let crate::tarea::Documento::Formato2(_, c) = crate::tarea::leer(texto).unwrap() else {
-            panic!("no es formato 2");
+        let Ok(crate::tarea::Documento::Formato2(_, c)) = crate::tarea::leer(texto) else {
+            return Err(format!("no es formato 2: {texto}"));
         };
         assert!(c.resultado_relleno(), "{texto}");
         assert!(
@@ -189,6 +189,7 @@ mod tests {
             poner(&ya, "TASK-001", "Hecho: a.\nNo: b.\n"),
             Ok(Vec::new())
         );
+        Ok(())
     }
 
     /// C1 de TASK-184: vacio (o solo la cabecera) da `resultado-vacio`; con
