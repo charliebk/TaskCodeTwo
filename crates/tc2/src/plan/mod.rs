@@ -139,7 +139,7 @@ fn orden_guardar(args: &[String], e: &Entorno<'_>) -> Informe {
 /// ([`crate::lectura::fichero_o_uso`]: UTF-8, no vacio y de
 /// [`crate::lectura::MAX_BYTES`] como mucho; un fallo es `uso`, como el
 /// fichero de `import`).
-const TEXTOS: TextosDeFichero = TextosDeFichero {
+pub(crate) const TEXTOS: TextosDeFichero = TextosDeFichero {
     no_se_lee: &txt::NO_SE_LEE,
     no_utf8: &txt::NO_UTF8,
     vacio: &txt::VACIO,
@@ -147,8 +147,13 @@ const TEXTOS: TextosDeFichero = TextosDeFichero {
 
 /// El fichero a publicar que pasa de [`crate::lectura::MAX_BYTES`]:
 /// `motivo=grande`, con el tope y la ruta saneada en el diagnostico.
-fn grande(ruta: String) -> Informe {
-    Informe::nuevo(NOMBRE, Resultado::Uso)
+pub(crate) fn grande(ruta: String) -> Informe {
+    grande_de(NOMBRE, ruta)
+}
+
+/// [`grande`] a nombre de la orden `op` (`tc2 resultado`, TASK-184).
+pub(crate) fn grande_de(op: &str, ruta: String) -> Informe {
+    Informe::nuevo(op, Resultado::Uso)
         .con("motivo", "grande")
         .diagnostico(
             Mensaje::nuevo(&txt::GRANDE)

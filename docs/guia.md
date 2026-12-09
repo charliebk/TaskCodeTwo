@@ -60,7 +60,7 @@ mensaje (fuera de esa carpeta irías a `develop`):
 tc2 guardar "Corrige el enlace de la licencia" README.md
 ```
 
-Salvo el `## Resultado` del paso 5, `tc2` hace los commits, las ramas y los push.
+`tc2` hace los commits, las ramas y los push.
 
 ## 5. Revisión y cierre (puerta 2)
 
@@ -70,12 +70,12 @@ tc2 review TASK-001
 
 `review` sube la rama y abre el PR/MR, que lanza en la CI la revisión por pares
 de un agente independiente. Con los checks en verde, una persona que no sea el
-agente aprueba el PR/MR. Antes de cerrar, vuelve a la raíz del proyecto (no a
-la carpeta de la tarea), escribe en `## Resultado` de `tareas/TASK-001/tarea.md`
-qué se hizo y qué no, y súbelo a la rama de estado: `git -C tareas commit -am
-Resultado; git -C tareas push origin HEAD`. Entonces:
+agente aprueba el PR/MR. Antes de cerrar, escribe en un fichero
+`resultado.md` qué se hizo y qué no, y publícalo como `## Resultado` de la tarea
+desde la raíz del proyecto (no desde la carpeta de la tarea). Entonces, cierra:
 
 ```text
+tc2 resultado TASK-001 resultado.md
 tc2 finish TASK-001
 ```
 

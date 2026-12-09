@@ -45,12 +45,18 @@
 //!   nada (D4). Publicada, el worktree se quita como en `descartar`. La rama
 //!   no se toca nunca: la siguiente persona la retoma con `start`.
 //!
+//! - `resultado [--json] TASK-NNN <fichero>` (TASK-184): los argumentos,
+//!   `fetch` (exige red), quien la lanza y el fichero (los textos y el tope
+//!   de `plan guardar`); despues [`resultado::PonerResultado`] por la
+//!   transaccion, que escribe el `## Resultado` que `finish` exige.
+//!
 //! Lanzadas desde un worktree de tarea escriben el estado en el principal
 //! (lo localiza la transaccion). El entorno es el de `start`
 //! ([`crate::toma::Entorno`]).
 
 pub mod liberar;
 pub mod operacion;
+pub mod resultado;
 
 use std::path::Path;
 
@@ -104,6 +110,44 @@ pub fn orden_descartar(args: &[String], e: &Entorno<'_>) -> Informe {
             Mensaje::nuevo(&txt::MOTIVO_INVALIDO).con("max", MOTIVO_MAX.to_string()),
         ),
         _ => u("argumentos-de-mas"),
+    }
+}
+
+/// `resultado TASK-NNN <fichero>` (TASK-184; sin `--json`, que quita
+/// `lib.rs`): los argumentos antes de nada; despues el remoto y quien la
+/// lanza, y solo entonces el fichero (UTF-8, no vacio y de
+/// [`crate::lectura::MAX_BYTES`] como mucho, con los textos de `plan
+/// guardar`), como `tc2 guardar`: el repo va antes que las rutas.
+pub fn orden_resultado(args: &[String], e: &Entorno<'_>) -> Informe {
+    let u = |motivo: &str| uso(resultado::NOMBRE, motivo, &txt::USO_RESULTADO);
+    let (id, fichero) = match args {
+        [] => return u("sin-id"),
+        [id, ..] if !crate::tarea::id_valido(id) => return u("id-invalido"),
+        [_] => return u("sin-fichero"),
+        [id, f] => (id, f),
+        _ => return u("argumentos-de-mas"),
+    };
+    let i = match paso_resultado(e, id, fichero) {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, resultado::NOMBRE, "id", id)
+}
+
+fn paso_resultado(e: &Entorno<'_>, id: &str, fichero: &str) -> Result<Informe, Informe> {
+    git::traer(e.git, e.dir, resultado::NOMBRE)?;
+    let quien = (e.quien)()?;
+    let texto = crate::lectura::fichero_o_uso(
+        resultado::NOMBRE,
+        &e.dir.join(fichero),
+        crate::lectura::MAX_BYTES,
+        &crate::plan::TEXTOS,
+        |r| crate::plan::grande_de(resultado::NOMBRE, r),
+    )?;
+    let op = resultado::PonerResultado::nueva(id, &quien, &texto, e.ahora);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
+    match t.resultado {
+        Resultado::Ok | Resultado::SinCambios => Ok(t),
+        _ => Err(con_dueno(t, op.base.dueno.login())),
     }
 }
 

@@ -60,7 +60,7 @@ message (outside that folder you would be on `develop`):
 tc2 guardar "Fix the license link" README.md
 ```
 
-Except the `## Resultado` of step 5, `tc2` makes the commits, branches and pushes.
+`tc2` makes the commits, branches and pushes.
 
 ## 5. Review and close (gate 2)
 
@@ -70,12 +70,12 @@ tc2 review TASK-001
 
 `review` pushes the branch and opens the PR/MR, which starts in CI the peer
 review of an independent agent. With the checks green, a person who is not the
-agent approves the PR/MR. Before closing, from the project root (not the task
-folder), write in `## Resultado` of `tareas/TASK-001/tarea.md` what was done and
-what was not; push it to the state branch: `git -C tareas commit -am Resultado;
-git -C tareas push origin HEAD`.
+agent approves the PR/MR. Before closing, write in a file `resultado.md` what
+was done and what was not, and publish it as the task's `## Resultado` from the
+project root (not the task folder). Then close:
 
 ```text
+tc2 resultado TASK-001 resultado.md
 tc2 finish TASK-001
 ```
 
