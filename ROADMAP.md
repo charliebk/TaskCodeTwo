@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-173 (en diseño)
+- **En marcha:** ninguna
 - **Listas para empezar:** TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-174, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180, TASK-181, TASK-182, TASK-183, TASK-185
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -247,7 +247,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-54 de 65 terminadas.
+55 de 65 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -303,16 +303,16 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-167 | Regla 4D: Scripts, workflows y xtask | — | — | ✅ terminada |
 | — | TASK-168 | Regla 4D: Menores de codigo | — | — | ✅ terminada |
 | — | TASK-169 | Regla 4D: Menores de documentacion, tests y fixtures | — | — | ✅ terminada |
-| 22 | TASK-173 | tc2 finish encola en la merge queue | — | — | ▶ en diseño |
-| 23 | TASK-174 | tc2 finish comprueba la base del PR | — | — | lista para empezar |
+| — | TASK-173 | tc2 finish encola en la merge queue | — | — | ✅ terminada |
+| 22 | TASK-174 | tc2 finish comprueba la base del PR | — | — | lista para empezar |
 | — | TASK-175 | orden que escriba la Autorrevision en la rama de estado | — | — | ✅ terminada |
-| 24 | TASK-176 | avisos de desviacion y diluvio de la Regla 4D | — | — | lista para empezar |
-| 25 | TASK-177 | medicion de la Regla 4D entre auditorias | — | — | lista para empezar |
-| 26 | TASK-178 | candidatos 4D en el prompt del revisor IA de CI | — | — | lista para empezar |
-| 27 | TASK-179 | descartar el codigo movido en los candidatos 4D | — | — | lista para empezar |
-| 28 | TASK-180 | publicar el check carril en CI | — | — | lista para empezar |
-| 29 | TASK-181 | helper comun del parseo del id de tarea en las ordenes | — | — | lista para empezar |
-| 30 | TASK-182 | helper de test para convertir listas de str en Vec de String | — | — | lista para empezar |
-| 31 | TASK-183 | unificar los comparadores de globs | — | — | lista para empezar |
+| 23 | TASK-176 | avisos de desviacion y diluvio de la Regla 4D | — | — | lista para empezar |
+| 24 | TASK-177 | medicion de la Regla 4D entre auditorias | — | — | lista para empezar |
+| 25 | TASK-178 | candidatos 4D en el prompt del revisor IA de CI | — | — | lista para empezar |
+| 26 | TASK-179 | descartar el codigo movido en los candidatos 4D | — | — | lista para empezar |
+| 27 | TASK-180 | publicar el check carril en CI | — | — | lista para empezar |
+| 28 | TASK-181 | helper comun del parseo del id de tarea en las ordenes | — | — | lista para empezar |
+| 29 | TASK-182 | helper de test para convertir listas de str en Vec de String | — | — | lista para empezar |
+| 30 | TASK-183 | unificar los comparadores de globs | — | — | lista para empezar |
 | — | TASK-184 | tc2 resultado: escribir el Resultado de una tarea en la rama de estado | — | — | ✅ terminada |
-| 32 | TASK-185 | Columna modelo en ## Coste para medir el modelo usado | media | — | lista para empezar |
+| 31 | TASK-185 | Columna modelo en ## Coste para medir el modelo usado | media | — | lista para empezar |
