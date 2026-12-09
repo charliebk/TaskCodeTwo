@@ -644,8 +644,8 @@ fn salida_acierto(
                 g.valor,
                 g.n,
                 millones(g.tokens_medios),
-                decimal((g.puntos_medios * 100.0).round() / 100.0),
-                decimal(g.indice.round()),
+                decimal(agregado::redondeo(g.puntos_medios, 2)),
+                millones(g.indice),
             ));
         }
     }
@@ -899,6 +899,32 @@ fn tabla_versiones(grupos: &[(String, Vec<GrupoVersion>)], idioma: Idioma) -> St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// IMP-2 de la ronda 1 de TASK-089b: `peor=` nombra los culpables con
+    /// diferencia clara; si no hay, `sin-diferencia-clara` cuando algo se
+    /// comparo y `sin-datos-suficientes` si nada.
+    #[test]
+    fn peor_de_nombra_solo_diferencias_claras() {
+        let conjunto = |v: acierto::Veredicto| acierto::Conjunto {
+            dimension: "agente",
+            rol: "diseno",
+            estrato: "M02".to_owned(),
+            grupos: Vec::new(),
+            veredicto: v,
+        };
+        let falta = conjunto(acierto::Veredicto::SinDatosSuficientes);
+        let tibio = conjunto(acierto::Veredicto::SinDiferenciaClara("a".to_owned()));
+        let claro = conjunto(acierto::Veredicto::Clara("x:y".to_owned()));
+        assert_eq!(
+            peor_de(std::slice::from_ref(&falta)),
+            ["sin-datos-suficientes"]
+        );
+        assert_eq!(
+            peor_de(&[falta.clone(), tibio.clone()]),
+            ["sin-diferencia-clara"]
+        );
+        assert_eq!(peor_de(&[falta, tibio, claro]), ["agente:x:y:diseno:M02"]);
+    }
 
     fn a(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| (*s).to_owned()).collect()

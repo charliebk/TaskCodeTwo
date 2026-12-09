@@ -322,11 +322,17 @@ fn veredicto(grupos: &[Grupo]) -> Veredicto {
     }
 }
 
-/// Los conjuntos comparables de `filas`, en orden de dimension, rol,
-/// estrato y valor (no depende del orden de las filas).
+/// Solo cuentan las terminadas: una tarea a medias tiene la revision
+/// incompleta y contaria como «sin defectos» (IMP-1 de la ronda 1).
+fn terminadas(filas: &[Fila]) -> impl Iterator<Item = &Fila> {
+    filas.iter().filter(|f| f.estado == crate::tarea::TERMINADA)
+}
+
+/// Los conjuntos comparables de las tareas terminadas de `filas`, en orden
+/// de dimension, rol, estrato y valor (no depende del orden de las filas).
 pub fn medir(filas: &[Fila]) -> Vec<Conjunto> {
     let mut m = Muestras::new();
-    for f in filas {
+    for f in terminadas(filas) {
         muestras_de(f, &mut m);
     }
     let mut conjuntos: BTreeMap<(usize, usize, String), Vec<Grupo>> = BTreeMap::new();
@@ -359,10 +365,10 @@ pub fn medir(filas: &[Fila]) -> Vec<Conjunto> {
         .collect()
 }
 
-/// Los escapados de `filas`: el total y las tareas con alguno.
+/// Los escapados de las tareas terminadas de `filas`: el total y las
+/// tareas con alguno.
 pub fn escapados_de(filas: &[Fila]) -> (u32, Vec<(&str, &str, u32)>) {
-    let tareas: Vec<(&str, &str, u32)> = filas
-        .iter()
+    let tareas: Vec<(&str, &str, u32)> = terminadas(filas)
         .filter_map(|f| {
             f.acierto
                 .escapados
@@ -453,6 +459,110 @@ mod tests {
             revision_de_modelos(&medir(&uno)).veredicto,
             Veredicto::SinContraste
         );
+    }
+
+    /// TASK-089b, criterio 1 (IMP-2 y H1 a H4 de la ronda 1): las
+    /// dimensiones agente y skill del rol, y revisora con sus propios tokens
+    /// y solo sus hallazgos; sin estrato, `-`; severidad desconocida pesa 0;
+    /// una revisora sin nombre no entra; las no terminadas no cuentan.
+    #[test]
+    fn dimensiones_agente_skill_y_revisora() {
+        let hallazgo = |rev: &str, sev: Option<usize>| HallazgoUnico {
+            revisora: rev.to_owned(),
+            id: format!("{rev}-1"),
+            severidad: sev,
+            clase: None,
+            primera_ronda: 1,
+        };
+        let una = |id: &str, estado: &str| {
+            let mut f = fila_vacia("p", id, estado, [None, Some(50), None, None, None]);
+            f.acierto.eleccion[1].agentes = vec!["ag".to_owned()];
+            f.acierto.eleccion[1].skills = vec!["sk".to_owned()];
+            f.acierto.tokens_revisora = [("ra", 300), ("rb", 100), ("", 7)]
+                .into_iter()
+                .map(|(k, v)| (k.to_owned(), v))
+                .collect();
+            f.acierto.hallazgos = Some(vec![hallazgo("ra", Some(1)), hallazgo("rb", None)]);
+            f
+        };
+        let mut filas: Vec<Fila> = (0..3).map(|k| una(&format!("T{k}"), "terminada")).collect();
+        filas.push(una("C", "en-revision"));
+        let c = medir(&filas);
+        let grupo = |d: &str, rol: &str, v: &str| {
+            c.iter()
+                .filter(|c| c.dimension == d && c.rol == rol && c.estrato == "-")
+                .flat_map(|c| c.grupos.iter())
+                .find(|g| g.valor == v)
+                .map(|g| (g.n, g.tokens_medios, g.puntos_medios))
+        };
+        // Implementacion: un IMPORTANTE de ronda 1 (3) y uno sin severidad (0).
+        assert_eq!(
+            grupo("agente", "implementacion", "ag"),
+            Some((3, 50.0, 3.0))
+        );
+        assert_eq!(grupo("skill", "implementacion", "sk"), Some((3, 50.0, 3.0)));
+        // Revisora: sus tokens y solo sus hallazgos.
+        assert_eq!(grupo("revisora", "revision", "ra"), Some((3, 300.0, 3.0)));
+        assert_eq!(grupo("revisora", "revision", "rb"), Some((3, 100.0, 0.0)));
+        assert_eq!(grupo("revisora", "revision", ""), None);
+        let revisoras = c.iter().find(|c| c.dimension == "revisora");
+        // ra: 300 / 4 = 75; rb: 100 / 1 = 100, el peor, sin llegar a 1,5x.
+        assert_eq!(
+            revisoras.map(|c| &c.veredicto),
+            Some(&Veredicto::SinDiferenciaClara("rb".to_owned()))
+        );
+    }
+
+    /// H2 y H3 de la ronda 1: con indices empatados no hay diferencia clara,
+    /// y el peor es el de menos tareas y, a igual `n`, el primero por nombre.
+    #[test]
+    fn empates_sin_diferencia_y_con_desempate() {
+        let iguales = |nombres: &[(&str, usize)]| {
+            let filas: Vec<Fila> = nombres
+                .iter()
+                .flat_map(|(m, n)| (0..*n).map(move |k| tarea(&format!("{m}{k}"), m, 100, None)))
+                .collect();
+            revision_de_modelos(&medir(&filas)).veredicto.clone()
+        };
+        assert_eq!(
+            iguales(&[("opus", 3), ("sonnet", 4)]),
+            Veredicto::SinDiferenciaClara("opus".to_owned())
+        );
+        assert_eq!(
+            iguales(&[("sonnet", 4), ("opus", 5)]),
+            Veredicto::SinDiferenciaClara("sonnet".to_owned())
+        );
+        assert_eq!(
+            iguales(&[("opus", 3), ("haiku", 3)]),
+            Veredicto::SinDiferenciaClara("haiku".to_owned())
+        );
+        // Todos a indice 0 (cero tokens): 0 >= 1,5 x 0, pero no hay peor.
+        let ceros: Vec<Fila> = ["opus", "haiku"]
+            .iter()
+            .flat_map(|m| (0..3).map(move |k| tarea(&format!("{m}{k}"), m, 0, None)))
+            .collect();
+        assert_eq!(
+            revision_de_modelos(&medir(&ceros)).veredicto,
+            Veredicto::SinDiferenciaClara("haiku".to_owned())
+        );
+    }
+
+    /// H4 de la ronda 1: una tarea con un escapado cuenta; con cero, no; una
+    /// no terminada, tampoco.
+    #[test]
+    fn escapados_de_cuenta_desde_uno() {
+        let con = |id: &str, estado: &str, n: Option<u32>| {
+            let mut f = fila_vacia("p", id, estado, [None; 5]);
+            f.acierto.escapados = n;
+            f
+        };
+        let filas = [
+            con("A", "terminada", Some(1)),
+            con("B", "terminada", Some(0)),
+            con("C", "terminada", None),
+            con("D", "en-revision", Some(4)),
+        ];
+        assert_eq!(escapados_de(&filas), (1, vec![("p", "A", 1)]));
     }
 
     /// TASK-089b, criterio 2: pesos 5/3/1/0, `N_MIN = 3`, `UMBRAL_CLARO = 1.5`
