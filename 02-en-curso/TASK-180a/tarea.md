@@ -53,3 +53,9 @@ Objetivo de la tarea entera:
 | 2026-12-09T20:39:48Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T20:42:13Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T20:42:14Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — b19216a4
+- code-quality-reviewer — b19216a4
+- 4D — b19216a4: helper buscado (carril::minimo y efectivo, seleccion::orden::de_tarea; la lectura de rutas y de la tarea de revisoras extraida a rutas_de y tarea_de_estado en vez de copiarla; config::de_base_o_suelo para fallar cerrado; el patron de revision-ia.yml para el workflow), usos buscados (revisoras usa los dos helpers extraidos; el check carril lo exige puertas.rs con la App 15368, la que publica GITHUB_TOKEN), criterios citados (C1 en tests/carril.rs y el lint de carril.yml, C2 en carril_verde_de_actions_no_deja_esperando), 3 tests mutados (8 mutantes muertos)
