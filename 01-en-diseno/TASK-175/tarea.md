@@ -7,7 +7,7 @@ etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-175-orden-que-escriba-la-autorrevision-en-la
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -35,3 +35,4 @@ La puerta sin-autorrevision-4d despierta en la 2.0.0 y ninguna orden de tc2 escr
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-09T15:43:36Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-09T15:44:21Z | approve | automatico | persona | 0.22.0 |
