@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 9538878
-tokens_revision: null
+tokens_revision: 5072209
 creado: 2026-12-08
 actualizado: 2026-12-09
 dependencias: []
@@ -50,3 +50,12 @@ finish exige ## Resultado relleno pero ninguna orden de tc2 lo escribe: hoy hay 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-09T14:21:51Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 60 | 43220 | 9475317 | 20281 | 5 | 9538878 | - | - |
+| 2026-12-09T14:56:20Z | revision | agente:a5ff23c9b26b3cdc4 | 26 | 98365 | 1077892 | 7078 | 3 | 1183361 | 1 | rust-wasm-reviewer |
+| 2026-12-09T14:56:20Z | revision | agente:a840edd2276aa909f | 80 | 339732 | 3535579 | 13457 | 9 | 3888848 | 1 | code-quality-reviewer |
+- rust-wasm-reviewer — 20679a7e
+- code-quality-reviewer — 20679a7e
+- 4D menores — 20679a7e: usos buscados (resultado.md solo en las dos guias y su test), 1 test mutado
+
+## Verificacion ligera
+
+- 2026-12-09T14:57:37Z: ronda 1; commit revisado d6cc83534abb9ad26a672255d065bf69d00e07fc; commit verificado 20679a7ed1cb2e88a423f810a9daebaa16c9af1a; ficheros: crates/tc2/tests/referencia.rs, docs/guia.en.md, docs/guia.md; corregidos: MEN-1, MEN-1b, MEN-2; pendientes: ninguno
