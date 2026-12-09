@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Toca `metricas/fila.rs` (`duracion`), `metricas/agregado.rs` e `metricas/informe
 |---|---|---|---|---|
 | 2026-12-09T05:36:56Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T08:46:07Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-09T08:46:08Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
