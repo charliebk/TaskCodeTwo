@@ -10,10 +10,17 @@ Veredicto propuesto por el revisor: aprobada-con-correcciones.
 
 | ID | Severidad | Clase | Origen | fichero:linea | Descripcion | Estado |
 |----|-----------|-------|--------|---------------|-------------|--------|
-| IMP-1 | IMPORTANTE | correccion | plan | metricas/mod.rs (`salida_acierto`), metricas/acierto.rs (`muestras_de`) | Las tareas no terminadas entran en la medicion. Una tarea en revision con el informe aun en plantilla (`Some([])`) cuenta como 0 puntos, «sin defectos». Reproducido: con la `revision/` de TASK-089b, n=93 e indice 213 267 704; sin ella, n=92 e indice 217 092 749. Sesga hacia «mejor de lo real». | corregido en 8cc91e43 (`medir` y `escapados_de` solo con terminadas, la nota lo dice; IMP1 mutado en rojo) |
-| IMP-2 | IMPORTANTE | test que seguiria verde con el comportamiento revertido | implementacion | acierto.rs (dimensiones agente, skill, revisora), mod.rs (`peor_de`) | Sobreviven M1 (revisora sin filtrar), M3 (sin skills), M4 (sin agentes) y M5 (`comparados` a false). `peor_de` con `clara` y con `sin-diferencia-clara` sin test. | corregido en 8cc91e43 (tests de agente, skill, revisora y `peor_de_nombra_solo_diferencias_claras`; M1, M3, M4 y M5 en rojo) |
-| MEN-1 | MENOR | duplicacion | implementacion | mod.rs (`salida_acierto`) | Redondeo en linea en vez de `agregado::redondeo`; el indice sale sin formato (`213267704`) mientras los tokens van en `millones`. | corregido en 8cc91e43 (`agregado::redondeo` y el indice en `millones`) |
-| MEN-2 | MENOR | presentacion | plan | mod.rs (`peor=` y JSON) | `peor=dimension:valor:rol:estrato` es ambiguo si el valor lleva `:`; el JSON expone floats sin redondear. | aceptado (MENOR): el JSON separa dimension, valor, rol y estrato; la linea es para leer |
+| IMP-1 | IMPORTANTE | correccion | plan | metricas/mod.rs (`salida_acierto`), metricas/acierto.rs (`muestras_de`) | Las tareas no terminadas entran en la medicion. Una tarea en revision con el informe aun en plantilla (`Some([])`) cuenta como 0 puntos, «sin defectos». Reproducido: con la `revision/` de TASK-089b, n=93 e indice 213 267 704; sin ella, n=92 e indice 217 092 749. Sesga hacia «mejor de lo real». | corregido |
+| IMP-2 | IMPORTANTE | test que seguiria verde con el comportamiento revertido | implementacion | acierto.rs (dimensiones agente, skill, revisora), mod.rs (`peor_de`) | Sobreviven M1 (revisora sin filtrar), M3 (sin skills), M4 (sin agentes) y M5 (`comparados` a false). `peor_de` con `clara` y con `sin-diferencia-clara` sin test. | corregido |
+| MEN-1 | MENOR | duplicacion | implementacion | mod.rs (`salida_acierto`) | Redondeo en linea en vez de `agregado::redondeo`; el indice sale sin formato (`213267704`) mientras los tokens van en `millones`. | corregido |
+| MEN-2 | MENOR | presentacion | plan | mod.rs (`peor=` y JSON) | `peor=dimension:valor:rol:estrato` es ambiguo si el valor lleva `:`; el JSON expone floats sin redondear. | aceptado |
+
+## Estado de los hallazgos
+
+- IMP-1: corregido en 8cc91e43 (`medir` y `escapados_de` solo con terminadas, la nota lo dice; IMP1 mutado en rojo)
+- IMP-2: corregido en 8cc91e43 (tests de agente, skill, revisora y `peor_de_nombra_solo_diferencias_claras`; M1, M3, M4 y M5 en rojo)
+- MEN-1: corregido en 8cc91e43 (`agregado::redondeo` y el indice en `millones`)
+- MEN-2: aceptado (MENOR): el JSON separa dimension, valor, rol y estrato; la linea es para leer
 
 ## Evidencia ejecutada
 
