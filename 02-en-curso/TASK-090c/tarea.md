@@ -6,7 +6,7 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Toca `lote/mod.rs` (`filas_del_lote` con `fila_de_tarea`, `## Duracion` al marca
 |---|---|---|---|---|
 | 2026-12-09T09:49:30Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T09:58:06Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-09T09:58:07Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
