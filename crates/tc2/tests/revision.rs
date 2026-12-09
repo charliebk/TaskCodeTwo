@@ -498,6 +498,7 @@ fn review_guarda_el_informe_del_head_anterior_antes_del_push() {
         Some(vec![PrAbierto {
             numero: 12,
             rama: RAMA.to_owned(),
+            base: "develop".to_owned(),
             sha: sha.to_owned(),
             borrador: false,
         }])

@@ -310,6 +310,8 @@ pub struct PrAbierto {
     pub numero: u64,
     /// Rama de origen.
     pub rama: String,
+    /// Rama base (destino) del PR (TASK-174).
+    pub base: String,
     /// Sha de la cabeza (40 hex).
     pub sha: String,
     /// Si es borrador.

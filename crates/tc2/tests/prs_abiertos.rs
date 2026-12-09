@@ -52,12 +52,14 @@ fn esperados() -> Vec<PrAbierto> {
         PrAbierto {
             numero: 3,
             rama: "feature/task-003-x".into(),
+            base: "develop".to_owned(),
             sha: SHA_B.into(),
             borrador: false,
         },
         PrAbierto {
             numero: 5,
             rama: "feature/task-002-y".into(),
+            base: "develop".to_owned(),
             sha: SHA_A.into(),
             borrador: true,
         },

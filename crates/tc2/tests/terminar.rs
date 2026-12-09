@@ -279,6 +279,7 @@ fn pr_de(f: &Fixture, wt: &Path) -> PrAbierto {
     PrAbierto {
         numero: 12,
         rama: f.crudo(wt, &["branch", "--show-current"]).trim().to_owned(),
+        base: "develop".to_owned(),
         sha: rev(f, wt, "HEAD"),
         borrador: false,
     }
@@ -560,6 +561,7 @@ fn release_en_verde(
     let pr = PrAbierto {
         numero: n,
         rama: "develop".to_owned(),
+        base: "main".to_owned(),
         sha: rev(f, bare, "develop"),
         borrador: false,
     };
@@ -651,7 +653,10 @@ fn ciclo_release_hotfix_release_reproducible() {
     let sha = rev(&f, &wt, "HEAD");
 
     // finish 1: merge en `main`, tag `v0.1.1` y la vuelta abierta.
-    let pr = pr_de(&f, &wt);
+    let pr = PrAbierto {
+        base: "main".to_owned(),
+        ..pr_de(&f, &wt)
+    };
     assert_eq!(pr.rama, HOTFIX.rama);
     let m12 = format!(
         "Merge pull request #12 from o/{}\n\nTASK-001 hotfix",
@@ -698,7 +703,11 @@ fn ciclo_release_hotfix_release_reproducible() {
         HOTFIX.rama
     );
     let doble = Rc::new(Apuntes {
-        abiertos: vec![PrAbierto { numero: 13, ..pr }],
+        abiertos: vec![PrAbierto {
+            numero: 13,
+            base: "develop".to_owned(),
+            ..pr
+        }],
         puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
         mergear: Some(mergear(
             &f,
@@ -999,4 +1008,58 @@ fn finish_con_merge_queue_espera_y_despues_cierra() {
     let i = finish(&g, &clon, &sin_pr);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(estado_en(&f, &bare), "terminada");
+}
+
+/// C1 y C2 de TASK-174: el unico PR abierto de la rama va contra `main`:
+/// `finish` da `rechazada motivo=base-distinta` con `base-pr=main`, sin
+/// pedir puertas ni merge ni escribir el estado. Con otro PR de la misma
+/// rama contra `develop`, mergea ese.
+#[test]
+fn finish_no_mergea_un_pr_contra_otra_base() {
+    let f = Fixture::nueva("finish-base");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let antes = rama_estado(&f, &bare);
+    let a_main = PrAbierto {
+        numero: 7,
+        base: "main".to_owned(),
+        ..pr_de(&f, &wt)
+    };
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![a_main.clone()],
+        ..Apuntes::default()
+    });
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(
+        (i.resultado, i.valor("motivo")),
+        (Resultado::Rechazada, Some("base-distinta")),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(
+        (i.valor("pr"), i.valor("base"), i.valor("base-pr")),
+        (Some("7"), Some("develop"), Some("main"))
+    );
+    assert!(doble.modelos.borrow().is_empty());
+    assert!(doble.merges.borrow().is_empty());
+    assert_eq!(rama_estado(&f, &bare), antes);
+
+    let a_develop = pr_de(&f, &wt);
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![a_main, a_develop.clone()],
+        puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
+        mergear: Some(mergear(
+            &f,
+            &bare,
+            "otro",
+            (RAMA, "develop"),
+            "merge TASK-001",
+        )),
+        ..Apuntes::default()
+    });
+    let i = finish(&g, &clon, &doble);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(*doble.merges.borrow(), [(12, a_develop.sha)]);
 }

@@ -781,6 +781,7 @@ impl Plataforma for GitHub {
                     propio: matches!((&p.head.repo, &p.base.repo), (Some(h), Some(b)) if h.id == b.id),
                     numero: p.number,
                     rama: p.head.nombre,
+                    base: p.base.nombre,
                     sha: p.head.sha,
                     borrador: p.draft,
                 })
