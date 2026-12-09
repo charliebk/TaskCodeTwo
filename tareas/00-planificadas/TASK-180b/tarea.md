@@ -1,0 +1,37 @@
+---
+id: TASK-180b
+titulo: "el check carril impone las puertas del carril (parte b de TASK-180)"
+tipo: fix
+sprint: 0
+etiquetas: [seguimiento-h7]
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: fix/task-180-publicar-el-check-carril-en-ci
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-09
+actualizado: 2026-12-09
+dependencias: [TASK-180a]
+---
+## Objetivo
+
+Parte b del troceo de TASK-180 (publicar el check carril en CI), partes TASK-180a, TASK-180b en la rama fix/task-180-publicar-el-check-carril-en-ci.
+
+El workflow de la parte a deja de publicar verde sin mas: con el carril
+efectivo, exige la aprobacion del plan en funcionalidad y riesgo alto
+(minimo 2 personas en riesgo alto, D4a/D6a), `revision-ia` en hotfix y sale
+en rojo con el motivo si falta alguna.
+
+## Criterios de aceptacion
+- [ ] el check carril sale en rojo en funcionalidad o riesgo alto sin la aprobacion del plan
+- [ ] el check carril sale en rojo en un hotfix sin revision-ia verde
+- [ ] con las puertas cumplidas el check carril sale en verde

@@ -5,7 +5,7 @@ El plan se redacta directamente a partir del enunciado.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 120 min (de la rama abierta al cierre con merge; senales: una orden nueva de tc2, un workflow reutilizable nuevo, la imposicion de las puertas del carril (aprobacion del plan, `revision-ia` en hotfix) sobre la API; 2 criterios; tres capas: CLI, workflow, plataforma)
+Duracion estimada: 60 min (parte a del troceo; la tarea entera estimaba 120 min)
 
 El check `carril` de F1-5 y F1-10 hace dos cosas: dice el carril efectivo
 del PR (el mayor entre el de la tarea y el minimo por rutas, con la politica
@@ -72,3 +72,7 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el mot
 ## Lo que necesita decision de una persona
 
 Resuelto por Carlos: minimo y trocear.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-09: TASK-180a, TASK-180b, todas en la misma rama. Este plan es el de TASK-180a; las demas partes se planifican al empezarlas.
