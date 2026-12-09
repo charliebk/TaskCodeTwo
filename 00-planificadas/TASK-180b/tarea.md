@@ -31,6 +31,8 @@ efectivo, exige la aprobacion del plan en funcionalidad y riesgo alto
 (minimo 2 personas en riesgo alto, D4a/D6a), `revision-ia` en hotfix y sale
 en rojo con el motivo si falta alguna.
 
+Nota de TASK-180a (decision de Carlos, 2026-12-09): TaskCodeTwo no llama aun al reutilizable `carril.yml`; su llamador `pull_request_target` (el de `docs/ci/carril.md`) va con la migracion de su `.taskcode/config.yml` a la 2.0, que hoy tc2 rechaza.
+
 ## Criterios de aceptacion
 - [ ] el check carril sale en rojo en funcionalidad o riesgo alto sin la aprobacion del plan
 - [ ] el check carril sale en rojo en un hotfix sin revision-ia verde
