@@ -40,3 +40,9 @@ Toca `metricas/acierto.rs` (nuevo), `metricas/mod.rs`, `i18n/catalogo/metricas.r
 | 2026-12-08T23:22:18Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-08T23:23:32Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-08T23:23:33Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — d19e046e
+- code-quality-reviewer — d19e046e
+- 4D — d19e046e: helper buscado (fila_vacia de fila.rs reutilizado en tests, con_datos_y_ci/ci_json/millones/decimal/uso de metricas/mod.rs; ROLES y HallazgoUnico de 089a), usos buscados (opciones de metricas y su motivo de uso; literales de Fila sin tocar), criterios citados (1, 2 y 3 en los doc-comments de los 4 tests), 7 tests mutados (peso, banda 1,5, N_MIN, comparador, ronda 1, indice de diseno, sin-contraste: los 7 en rojo)
