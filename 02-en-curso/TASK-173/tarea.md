@@ -37,3 +37,9 @@ Carlos eligio merge-pr por la API en TASK-054; encolar en la merge queue de GitH
 | 2026-12-09T17:19:51Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-09T17:21:10Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-09T17:21:11Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 006db177
+- code-quality-reviewer — 006db177
+- 4D — 006db177: helper buscado (Endpoint::ReglasRama y ReglaApi de estado-puertas, es_aviso_de_plan, con.pedir/parsear/traducir/invalida, merge_fallido, la espera de terminar::integrar_pr y la rama sin PR de finish; no habia cliente GraphQL), usos buscados (merge_con lo usan merge-pr e integrar-en-lote: la cola solo sin lote; finish y release heredan por integrar_pr), criterios citados (C1 y C2 en los doc de tests), 3 tests mutados (7 mutantes, uno sobrevivia y se reforzo el test)
