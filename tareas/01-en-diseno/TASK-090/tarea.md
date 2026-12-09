@@ -6,10 +6,10 @@ sprint: 8
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-09
 dependencias: [TASK-058a, TASK-058b, TASK-083]
 ---
 ## Objetivo
@@ -34,3 +34,9 @@ Contexto (Carlos, 2026-11-14, RR-19, imprescindible): mientras se trabaja lo imp
 - [ ] `finish` termina con su resumen
 - [ ] el informe por versión da el error medio de la estimación
 - [ ] Cumple lo que pide la tarea F8-7 del plan y los requisitos que cita
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-09T02:41:11Z | plan | automatico | persona | 0.22.0 |
