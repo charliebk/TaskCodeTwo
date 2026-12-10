@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-178, TASK-179, TASK-180b, TASK-181, TASK-182, TASK-183, TASK-185
+- **En marcha:** TASK-178 (en diseño)
+- **Listas para empezar:** TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-179, TASK-180b, TASK-181, TASK-182, TASK-183, TASK-185
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -308,7 +308,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-175 | orden que escriba la Autorrevision en la rama de estado | — | — | ✅ terminada |
 | — | TASK-176 | avisos de desviacion y diluvio de la Regla 4D | — | — | ✅ terminada |
 | — | TASK-177 | medicion de la Regla 4D entre auditorias | — | — | ✅ terminada |
-| 22 | TASK-178 | candidatos 4D en el prompt del revisor IA de CI | — | — | lista para empezar |
+| 22 | TASK-178 | candidatos 4D en el prompt del revisor IA de CI | — | — | ▶ en diseño |
 | 23 | TASK-179 | descartar el codigo movido en los candidatos 4D | — | — | lista para empezar |
 | — | TASK-180a | tc2 carril y workflow que publica el check carril (parte a de TASK-180) | — | — | ✅ terminada |
 | 24 | TASK-180b | el check carril impone las puertas del carril (parte b de TASK-180) | — | TASK-180a | lista para empezar |
