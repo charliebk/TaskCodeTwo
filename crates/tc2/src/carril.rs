@@ -857,6 +857,15 @@ mod tests {
             minimo(&["docs/api/x.md"], &cfg).map(|(c, _)| c),
             Ok(Carril::Fix)
         );
+        // MEN-1 de la ronda 1 de TASK-183: un glob que no compila casa con
+        // todo (falla cerrado), no se descarta.
+        let mut cfg = Config::suelo();
+        cfg.rutas_carril
+            .insert(Carril::RiesgoAlto, vec!["src/[".to_owned()]);
+        assert_eq!(
+            minimo(&["x/a.rs"], &cfg).map(|(c, _)| c),
+            Ok(Carril::RiesgoAlto)
+        );
         assert_eq!(
             efectivo(Carril::Fix, Carril::RiesgoAlto),
             Carril::RiesgoAlto
