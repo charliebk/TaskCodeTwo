@@ -36,9 +36,16 @@ Pasa de 60 min. Se propone partirla en dos, en la misma rama:
 
 Lectura y escritura de la seccion (puro), la orden que la rellena desde las transcripciones, el catalogo y las referencias. Cubre el criterio 1 y los tests de lectura con y sin la seccion del criterio 3. Unos 55 min.
 
+- [ ] `## Modelos` (`| fuente | modelo |`) se lee por cabecera y se escribe sin reescribir filas; sin seccion o sin fila, el modelo queda sin dato, nunca inventado
+- [ ] `tc2 modelos TASK-NNN` anota el modelo de cada fuente de `## Coste` (agente o sesion) desde su transcripcion, nombra las que no encuentra y es idempotente
+- [ ] Tests de lectura con y sin la seccion y de la orden con transcripciones sinteticas
+
 ### Parte b: `metricas --acierto` con el modelo usado
 
 El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuente en la salida. Cubre el criterio 2 y el test de acierto con un modelo usado distinto del anotado. Unos 45 min.
+
+- [ ] `tc2 metricas --acierto` usa el modelo de `## Modelos` cuando lo hay y el anotado solo cuando falta, y la salida dice de donde sale
+- [ ] Test del acierto con un modelo usado distinto del anotado
 
 ## Reutilizacion (Regla 4D)
 
