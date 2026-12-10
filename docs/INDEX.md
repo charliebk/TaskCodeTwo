@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-185a — `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185) · etiquetas: metricas, coste · rama feature/task-185-columna-modelo-en-coste-para-medir-el-mo · terminada 2026-12-10 · tareas/04-terminadas/TASK-185a/
 - TASK-183 — unificar los comparadores de globs · etiquetas: seguimiento-h7 · rama fix/task-183-unificar-los-comparadores-de-globs · terminada 2026-12-10 · tareas/04-terminadas/TASK-183/
 - TASK-182 — helper de test para convertir listas de str en Vec de String · etiquetas: seguimiento-h7 · rama fix/task-182-helper-de-test-para-convertir-listas-de · terminada 2026-12-10 · tareas/04-terminadas/TASK-182/
 - TASK-181 — helper comun del parseo del id de tarea en las ordenes · etiquetas: seguimiento-h7 · rama fix/task-181-helper-comun-del-parseo-del-id-de-tarea · terminada 2026-12-10 · tareas/04-terminadas/TASK-181/

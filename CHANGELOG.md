@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-185a (feature) — `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185) (2026-12-10)
 - TASK-183 (fix) — unificar los comparadores de globs (2026-12-10)
 - TASK-182 (fix) — helper de test para convertir listas de str en Vec de String (2026-12-10)
 - TASK-181 (fix) — helper comun del parseo del id de tarea en las ordenes (2026-12-10)
