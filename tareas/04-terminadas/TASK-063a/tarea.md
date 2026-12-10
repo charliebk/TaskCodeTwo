@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-063-f9-1-taskctl-actualizar-simular
 asignado_a: charlie.bk@gmail.com
@@ -36,10 +36,29 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `tc2 actualizar --simular` sobre copias de ToolsaWeb y de OpenDockTrading no cambia ningun fichero (el hash del arbol y de `.git` es igual antes y despues) y lista: - cada tarea (`de -> a`); - las archivadas a `descartada`, con su motivo; - la config antes y despues; - las precondiciones.
-- [ ] Dos llamadas seguidas dan el mismo hash de plan; con `formato: 2` el plan sale vacio y con codigo 0
-- [ ] `--json` y salida en espanol e ingles por el catalogo i18n, como las demas ordenes
-- [ ] `actualizar --cli` sigue funcionando igual (los tests de `actualizar_cli` en verde)
+- [x] `tc2 actualizar --simular` sobre copias de ToolsaWeb y de OpenDockTrading no cambia ningun fichero (el hash del arbol y de `.git` es igual antes y despues) y lista: - cada tarea (`de -> a`); - las archivadas a `descartada`, con su motivo; - la config antes y despues; - las precondiciones.
+- [x] Dos llamadas seguidas dan el mismo hash de plan; con `formato: 2` el plan sale vacio y con codigo 0
+- [x] `--json` y salida en espanol e ingles por el catalogo i18n, como las demas ordenes
+- [x] `actualizar --cli` sigue funcionando igual (los tests de `actualizar_cli` en verde)
+
+## Resultado
+
+Implementado (`crates/tc2/src/migrar.rs`, despacho en `lib.rs`, catalogo `actualizar.rs`):
+- `tc2 actualizar --simular` lee el HEAD por `Vista` (ls-tree y un solo `cat-file --batch`) y `status --porcelain`, sin escribir nada.
+- Da una linea `accion` por tarea (`mover`/`descartar` con `a`, `estado`, `claves-retiradas` y el `motivo` de `## Descartada`, o `a-pedir`), por clave de config (conservar, renombrar y anadir `formato` valor=2), por la rama de estado y por el marcador. Las precondiciones son las tareas a medias y el arbol sucio.
+- La linea final lleva los totales y el sha256 del plan. Con `formato: 2` sale `sin-cambios`; una config 2.0 invalida, de formato mas nuevo o con YAML roto se rechaza con el motivo de `config`. Sin `--simular`, uso; `--cli` sigue en la autoactualizacion.
+
+Evidencia:
+- Clon de OpenDockTrading: 96 tareas, 2 descartadas con motivo y 192 claves retiradas, como el ADR; 0 cambios y el mismo hash dos veces.
+- Clon de ToolsaWeb: 441 tareas, 28 descartadas y 3 precondiciones, en 1,9 s.
+- La revision lo reprodujo byte a byte, con `.git` y mtimes.
+- Tests: `actualizar_proyecto` (4) y `actualizar_cli` (12) en verde; verificacion rapida en verde.
+
+Revision:
+- Ronda 1. Rust: IMP-1 (config 2.0 invalida planificada como 0.16) y MEN-1..3, corregidos; MEN-4 (worktree enlazado, el plan sale de la carpeta principal) y MEN-5 (`Accion` propia en vez de `plan_dato::Accion`), aceptados para F9-2. Calidad: MEN-1 y MEN-2 (textos), corregidos.
+- Ronda 2: aprobada. MEN-6 (dos claves `aviso`) y MEN-7 (`config-config-invalida`), corregidos con verificar-menores.
+
+No corregido: MEN-4 y MEN-5 (ver arriba). Los bloques de uso, «hecho a mano» y sin clasificar van en la TASK-063b.
 
 ## Transiciones
 
@@ -50,6 +69,7 @@ Objetivo de la tarea entera:
 | 2026-12-10T16:11:07Z | start | automatico | persona | 0.22.0 |
 | 2026-12-10T16:52:53Z | review | automatico | persona | 0.22.0 |
 | 2026-12-10T17:44:53Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T18:39:39Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -75,3 +95,10 @@ Objetivo de la tarea entera:
 ## Verificacion ligera
 
 - 2026-12-10T18:14:26Z: ronda 2; commit revisado 8fbe82daaf6c632372fd47ad4db9c515d9934ad8; commit verificado 047f5c58128556e27cb3eb8deaf69b797bf7e359; ficheros: crates/tc2/src/migrar.rs, crates/tc2/tests/actualizar_proyecto.rs; corregidos: MEN-6, MEN-7; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 149 min
+- Paso de la hora: 149 min reales frente a 55 estimados
+- Cierre (finish): 1493 s, de 2026-12-10T18:14:46Z a 2026-12-10T18:39:39Z
