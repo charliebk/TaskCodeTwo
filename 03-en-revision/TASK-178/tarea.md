@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 8549660
-tokens_revision: 3824782
+tokens_revision: 11874865
 creado: 2026-12-02
 actualizado: 2026-12-10
 dependencias: []
@@ -48,6 +48,7 @@ Apartado de TASK-170: el revisor IA en CI no recibe los candidatos de tc2 hallaz
 - rust-wasm-reviewer — c10e45a1
 - code-quality-reviewer — c10e45a1
 - 4D ronda 1 — c10e45a1: usos buscados (Partes::candidatos en componer y en la linea de prompt; piezas del lint solo en rondas_en_el_workflow), test de la cerca y 4 mutaciones del lint, 6 tests mutados
+- 4D menores — sha: be4966f6: texto de la seccion solo en componer, 1 test mutado
 
 ## Coste
 
@@ -56,3 +57,9 @@ Apartado de TASK-170: el revisor IA en CI no recibe los candidatos de tc2 hallaz
 | 2026-12-10T04:11:35Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 76 | 62606 | 8459205 | 27773 | 8 | 8549660 | - | - |
 | 2026-12-10T04:23:37Z | revision | agente:a83fe32d2398f6ccd | 38 | 123001 | 1860966 | 13770 | 2 | 1997775 | 1 | rust-wasm-reviewer |
 | 2026-12-10T04:23:37Z | revision | agente:adcaf09f89443547f | 36 | 115337 | 1698401 | 13233 | 4 | 1827007 | 1 | code-quality-reviewer |
+| 2026-12-10T05:03:06Z | revision | agente:a047af10352075abe | 90 | 154642 | 5543776 | 34180 | 14 | 5732688 | 2 | rust-wasm-reviewer |
+| 2026-12-10T05:03:06Z | revision | agente:abee0406a1a3c7818 | 48 | 121046 | 2178655 | 17646 | 5 | 2317395 | 2 | code-quality-reviewer |
+
+## Verificacion ligera
+
+- 2026-12-10T05:03:07Z: ronda 2; commit revisado 6357edca3a8b77d203444d8706daaeb23dafccc9; commit verificado be4966f62958498f40689b8e39fbe531530602a7; ficheros: crates/tc2/src/hallazgos/prompt.rs; corregidos: MEN-4; pendientes: ninguno
