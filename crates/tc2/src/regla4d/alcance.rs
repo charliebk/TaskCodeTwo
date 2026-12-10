@@ -184,10 +184,9 @@ mod tests {
             s(&["xtask/src/regla4d/x.rs"])
         );
         // Sin casar por prefijo suelto: `src/regla` no es la carpeta `regla4d`.
-        assert_eq!(
-            desviadas(&diff[..1], &s(&["src/regla"])),
-            diff[..1].to_vec()
-        );
+        // La ruta empieza por la cita, pero no por la carpeta `src/regla/`.
+        let suelta = s(&["src/regla4d/alcance.rs"]);
+        assert_eq!(desviadas(&suelta, &s(&["src/regla"])), suelta);
     }
 
     #[test]
