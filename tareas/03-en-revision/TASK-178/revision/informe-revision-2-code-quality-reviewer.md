@@ -1,28 +1,31 @@
 # Informe de revision — TASK-178 (ronda 2)
 
-- Commit revisado: 6357edca3a8b77d203444d8706daaeb23dafccc9
-- Revisor: (rellenar por el agente)
-- Veredicto: PENDIENTE (escribelo con: taskctl veredicto TASK-178 aprobada | aprobada-con-correcciones | cambios-solicitados)
+- Commit revisado: 6357edca
+- Revisor: code-quality-reviewer (agente general-purpose, haiku, verificacion acotada)
+- Veredicto: aprobada
 
 ## Hallazgos
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| (ej. IMP-1) | (CRITICO / IMPORTANTE / MENOR) | (abierto / corregido / aceptado) | (ruta:linea) | (implementacion / plan / especificacion) |
+| IMP-1 | IMPORTANTE | corregido | crates/tc2/src/hallazgos/prompt.rs:157 | implementacion |
+| IMP-2 | IMPORTANTE | corregido | xtask/src/workflows.rs:2370 | implementacion |
 
-Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
-plan era ambiguo o equivocado y el codigo lo siguio; `especificacion` si el fallo esta en el
-enunciado o en los criterios de aceptacion de la tarea.
+Sin hallazgos nuevos.
 
-Debajo, la reproduccion de cada hallazgo, o "sin hallazgos" explicito.
+- IMP-2: los cuatro mutantes del workflow dan rojo en `el_workflow_del_revisor_pasa_el_lint`: sin `|| :`, sin `cd base &&`, la comprobacion cambiada por `-n` y `candidatos=()`.
+- IMP-1: el mutante sin `dato::bloque` da rojo en `el_prompt_cerca_cada_dato_y_acaba_en_lo_que_devuelves`.
+- `Partes::candidatos()` es el unico punto de filtrado: el prompt y la linea de estado no pueden discrepar.
+
+Reproduccion del revisor: clon propio. Pasan `xtask workflows` (29) y `tc2 hallazgos` (44). No se corrio la suite completa.
 
 ## Regla 4D
 
-- Duplicacion: (cumple / ID del hallazgo)
-- Desviacion: (cumple / ID del hallazgo)
-- Diluvio: (cumple / ID del hallazgo)
-- Disfraz: (cumple / ID del hallazgo)
+- Duplicacion: cumple
+- Desviacion: cumple
+- Diluvio: cumple
+- Disfraz: cumple
 
 ## Lecturas fuera del contexto permitido
 
-ninguna
+- `xtask/src/workflows.rs` (el arnes de mutaciones), `dato.rs`, `revision-ia.yml` 317-459 y `.taskcode/config.yml`.

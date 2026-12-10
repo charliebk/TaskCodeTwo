@@ -161,6 +161,8 @@ mod tests {
         // TASK-178: los candidatos, cercados, antes del diff.
         let c = s.find("## Candidatos 4D de la rama").unwrap_or(usize::MAX);
         assert!(c < s.find("## Diff de las rutas").unwrap_or(0), "{s}");
+        // MEN-2 y MEN-4 de rust: son de todo el PR.
+        assert!(s.contains("Son de todo el PR: anota solo los de ficheros de tu diff"));
         // IMP-1 de rust: el texto hostil de los candidatos va en su cerca.
         assert!(
             s.contains(&dato::bloque(
