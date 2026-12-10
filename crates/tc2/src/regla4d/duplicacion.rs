@@ -202,6 +202,44 @@ pub fn candidatos<'a>(
     v
 }
 
+/// `lista` sin el codigo movido (TASK-179). Para cada ruta de `borrados`
+/// que sale como original, la ruta nueva a la que se movio es una sola:
+/// la de su mismo nombre de fichero, si no la que mas candidatos comparte
+/// con ella, y si no la primera. Solo se quita ese par; las demas copias de
+/// la ruta borrada siguen siendo candidatos, y un candidato sin originales
+/// desaparece.
+pub fn sin_movidos(lista: Vec<Candidato>, borrados: &BTreeSet<String>) -> Vec<Candidato> {
+    let nombre = |r: &str| r.rsplit('/').next().unwrap_or(r).to_owned();
+    // (borrada, nueva) -> cuantos candidatos los unen.
+    let mut pares: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+    for c in &lista {
+        for (o, _) in c.originales.iter().filter(|(o, _)| borrados.contains(o)) {
+            *pares.entry((o.as_str(), c.nuevo.0.as_str())).or_default() += 1;
+        }
+    }
+    // Los pares van por orden de ruta: con un empate se queda el primero.
+    let clave = |o: &str, n: &str, veces: usize| (nombre(n) == nombre(o), veces);
+    let mut destino: BTreeMap<&str, (&str, (bool, usize))> = BTreeMap::new();
+    for (&(o, n), &veces) in &pares {
+        let k = clave(o, n, veces);
+        if destino.get(o).is_none_or(|(_, actual)| k > *actual) {
+            destino.insert(o, (n, k));
+        }
+    }
+    let destino: BTreeMap<String, String> = destino
+        .into_iter()
+        .map(|(o, (n, _))| (o.to_owned(), n.to_owned()))
+        .collect();
+    lista
+        .into_iter()
+        .filter_map(|mut c| {
+            c.originales
+                .retain(|(o, _)| destino.get(o).is_none_or(|d| *d != c.nuevo.0));
+            (!c.originales.is_empty()).then_some(c)
+        })
+        .collect()
+}
+
 /// La seccion Candidatos 4D en Markdown con los `tope` primeros y `- y N
 /// mas`; vacia si no hay candidatos.
 pub fn markdown(c: &[Candidato], tope: usize) -> String {
@@ -275,6 +313,57 @@ mod tests {
                 .map(|(r, l)| ((*r).to_owned(), *l))
                 .collect(),
         }
+    }
+
+    fn borrados(r: &[&str]) -> BTreeSet<String> {
+        r.iter().map(|x| (*x).to_owned()).collect()
+    }
+
+    /// TASK-179, criterio 1: `s/b.sh` movido a `z/b.sh` con una copia
+    /// exacta `a/copia.sh` que ordena antes: sale la copia, no el movido.
+    #[test]
+    fn el_movido_gana_a_la_copia_exacta_que_ordena_antes() {
+        let lista = vec![
+            c(("a/copia.sh", 2), &[("s/b.sh", 2)]),
+            c(("z/b.sh", 2), &[("s/b.sh", 2)]),
+        ];
+        assert_eq!(
+            sin_movidos(lista, &borrados(&["s/b.sh"])),
+            vec![c(("a/copia.sh", 2), &[("s/b.sh", 2)])]
+        );
+    }
+
+    /// TASK-179, criterio 2: movido y reescrito mas de la mitad (comparte un
+    /// solo bloque y con otro nombre): no sale como copia de su ruta vieja;
+    /// el original que sigue en la base, si.
+    #[test]
+    fn el_movido_reescrito_no_sale() {
+        let lista = vec![c(
+            ("nuevo/otro.rs", 40),
+            &[("src/a.rs", 3), ("viejo.rs", 7)],
+        )];
+        assert_eq!(
+            sin_movidos(lista, &borrados(&["viejo.rs"])),
+            vec![c(("nuevo/otro.rs", 40), &[("src/a.rs", 3)])]
+        );
+    }
+
+    /// TASK-179, criterio 3: la copia real de lo movido sigue saliendo; el
+    /// destino con otro nombre se elige por mas candidatos compartidos.
+    #[test]
+    fn la_copia_real_de_lo_movido_sigue() {
+        let lista = vec![
+            c(("m/destino.sh", 2), &[("s/b.sh", 2)]),
+            c(("m/destino.sh", 20), &[("s/b.sh", 20)]),
+            c(("d.sh", 2), &[("s/b.sh", 2)]),
+        ];
+        assert_eq!(
+            sin_movidos(lista, &borrados(&["s/b.sh"])),
+            vec![c(("d.sh", 2), &[("s/b.sh", 2)])]
+        );
+        // Sin borrados no se quita nada.
+        let lista = vec![c(("d.sh", 2), &[("s/b.sh", 2)])];
+        assert_eq!(sin_movidos(lista.clone(), &borrados(&[])), lista);
     }
 
     /// C1: una copia en `.rs` y otra en `.sh`, con otra sangria y otro

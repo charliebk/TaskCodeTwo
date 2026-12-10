@@ -851,16 +851,10 @@ fn leer_candidatos(
     let lista = candidatos(super::Diff::leer(&texto).ficheros(), &corpus);
     // Un fichero movido no es copia de su ruta vieja: se descarta solo ese
     // par (MEN-1 de la ronda 1); la ruta vieja sigue en el corpus para las
-    // copias reales de lo movido (IMP-3 de la ronda 2).
-    let movidos = crate::git::renombres(g, dir, NOMBRE, &desde, head).map_err(|_| "sin-diff")?;
-    Ok(lista
-        .into_iter()
-        .filter_map(|mut c| {
-            c.originales
-                .retain(|(o, _)| !movidos.contains(&(o.clone(), c.nuevo.0.clone())));
-            (!c.originales.is_empty()).then_some(c)
-        })
-        .collect())
+    // copias reales de lo movido (IMP-3 de la ronda 2). El destino lo elige
+    // `sin_movidos` entre las rutas borradas, no el `-M` de git (TASK-179).
+    let borrados = crate::git::borrados(g, dir, NOMBRE, &desde, head).map_err(|_| "sin-diff")?;
+    Ok(crate::regla4d::duplicacion::sin_movidos(lista, &borrados))
 }
 
 /// Una `ronda.json` del contrato vigente.
@@ -1127,6 +1121,41 @@ mod tests {
         assert_eq!(
             vinetas,
             [
+                "- `scripts/d.sh:2` ~ `scripts/b.sh:2`",
+                "- `src/c.rs:3` ~ `src/a.rs:3`"
+            ],
+            "{}",
+            s.stdout
+        );
+        Ok(())
+    }
+
+    /// TASK-179 en un repo real: `scripts/b.sh` se mueve a `src/nuevo/b.sh`
+    /// y se reescribe mas de la mitad (git no lo da por renombrado), y hay
+    /// una copia exacta `a/copia.sh` que ordena antes. Salen la copia y las
+    /// de siempre, no el movido.
+    #[test]
+    fn movido_reescrito_con_copia_exacta_que_ordena_antes() -> R<()> {
+        use crate::regla4d::duplicacion::ejemplo::B_SH;
+        let (raiz, r) = repo_con_copias("hallazgos-candidatos-179")?;
+        std::fs::create_dir_all(r.join("src/nuevo"))?;
+        std::fs::create_dir_all(r.join("a"))?;
+        sh(&raiz, &r, &["mv", "scripts/b.sh", "src/nuevo/b.sh"])?;
+        let extra: String = (1..=30)
+            .map(|n| format!("echo paso {n} de la copia\n"))
+            .collect();
+        std::fs::write(r.join("src/nuevo/b.sh"), format!("{B_SH}{extra}"))?;
+        std::fs::write(r.join("a/copia.sh"), B_SH)?;
+        sh(&raiz, &r, &["add", "-A"])?;
+        sh(&raiz, &r, &["commit", "-q", "-m", "mueve y copia"])?;
+        let g = Git::nuevo().con_entorno(entorno(&raiz));
+        let s = super::candidatos_en(&g, &r, "develop", Some("HEAD"), false, Idioma::Es);
+        assert_eq!(s.codigo, 0, "{}", s.stderr);
+        let vinetas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with("- ")).collect();
+        assert_eq!(
+            vinetas,
+            [
+                "- `a/copia.sh:1` ~ `scripts/b.sh:1`",
                 "- `scripts/d.sh:2` ~ `scripts/b.sh:2`",
                 "- `src/c.rs:3` ~ `src/a.rs:3`"
             ],
