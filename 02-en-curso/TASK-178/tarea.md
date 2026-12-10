@@ -37,3 +37,9 @@ Apartado de TASK-170: el revisor IA en CI no recibe los candidatos de tc2 hallaz
 | 2026-12-10T03:16:05Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T03:17:18Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T03:17:20Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — d83b47e9
+- code-quality-reviewer — d83b47e9
+- 4D — d83b47e9: helper buscado (candidatos_en, texto_de_rama, renombres, dato::bloque, runs_del_job reutilizados con un parametro), usos buscados (texto_de_rama y renombres solo en leer_candidatos; Partes en orden.rs, mod.rs y prompt.rs), criterios citados (TASK-178 en cada cambio), 6 tests mutados
