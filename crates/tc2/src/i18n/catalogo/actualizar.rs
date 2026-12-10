@@ -46,6 +46,34 @@ crate::i18n::textos! {
         es: "el inventario de lo hecho a mano no vale: {error}",
         en: "the inventory of hand-made practices is not valid: {error}",
     }
+    INVENTARIO_ILEGIBLE {
+        es: "no se puede leer {ruta}: {error}",
+        en: "cannot read {ruta}: {error}",
+    }
+    INVENTARIO_YAML {
+        es: "no es una lista YAML de practicas (fichero, alcance, cubierto_por, motivo): {error}",
+        en: "it is not a YAML list of practices (fichero, alcance, cubierto_por, motivo): {error}",
+    }
+    INVENTARIO_CAPACIDAD {
+        es: "{fichero}: capacidad desconocida \"{capacidad}\"",
+        en: "{fichero}: unknown capability \"{capacidad}\"",
+    }
+    INVENTARIO_ALCANCE {
+        es: "{fichero}: alcance \"{alcance}\" (entero o una lista de bloques)",
+        en: "{fichero}: scope \"{alcance}\" (entero or a list of blocks)",
+    }
+    INVENTARIO_BLOQUE {
+        es: "{fichero}: un bloque sin lineas validas",
+        en: "{fichero}: a block without valid lines",
+    }
+    INVENTARIO_SIN_FICHERO {
+        es: "{fichero}: no esta en el commit",
+        en: "{fichero}: it is not in the commit",
+    }
+    INVENTARIO_NO_CONTIENE {
+        es: "{fichero}:{desde}-{hasta} no contiene \"{texto}\"",
+        en: "{fichero}:{desde}-{hasta} does not contain \"{texto}\"",
+    }
     QUE_ACTUALIZAR {
         es: "Con --simular, dice que cambiaria al pasar el proyecto de la 0.16 a la 2.0; con --cli, actualiza el propio tc2 a la ultima version o a la indicada.",
         en: "With --simular, tells what would change when moving the project from 0.16 to 2.0; with --cli, updates tc2 itself to the latest or to the given version.",

@@ -319,10 +319,12 @@ fn arbol_sucio(g: &Git, dir: &Path) -> Result<usize, Informe> {
 }
 
 /// Un inventario que no vale: `error motivo=inventario`.
-fn inventario_invalido(error: String) -> Informe {
+fn inventario_invalido(error: crate::i18n::Mensaje) -> Informe {
     Informe::nuevo(NOMBRE, Resultado::Error)
         .con("motivo", "inventario")
-        .diagnostico(crate::i18n::Mensaje::nuevo(&txt::INVENTARIO_INVALIDO).con("error", error))
+        .diagnostico(
+            crate::i18n::Mensaje::nuevo(&txt::INVENTARIO_INVALIDO).con_mensaje("error", error),
+        )
 }
 
 /// Los bloques de adopcion (TASK-063b): uso, hecho a mano y lo que nombra
@@ -443,9 +445,13 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
         let inventario = match ruta {
             Some(r) => Some(
                 std::fs::read_to_string(dir.join(&r))
-                    .map_err(|e| e.to_string())
+                    .map_err(|e| {
+                        crate::i18n::Mensaje::nuevo(&txt::INVENTARIO_ILEGIBLE)
+                            .con("ruta", r.display().to_string())
+                            .con("error", e.to_string())
+                    })
                     .and_then(|t| adopcion::leer_inventario(&t))
-                    .map_err(|e| inventario_invalido(format!("{}: {e}", r.display())))?,
+                    .map_err(inventario_invalido)?,
             ),
             None => None,
         };

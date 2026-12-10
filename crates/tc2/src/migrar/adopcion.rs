@@ -13,6 +13,8 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::Accion;
+use crate::i18n::Mensaje;
+use crate::i18n::catalogo::actualizar as txt;
 use crate::tarea::CLAVES_V1;
 
 /// Defecto de cada campo de la tarea de la 0.16 (ADR F1-9, tabla
@@ -180,26 +182,29 @@ pub struct Practica {
     pub sustitucion: bool,
 }
 
-/// Lee el inventario: una lista YAML de practicas. El error es el texto que
-/// da el parser o la validacion.
-pub fn leer_inventario(texto: &str) -> Result<Vec<Practica>, String> {
+/// Lee el inventario: una lista YAML de practicas. El error dice que falla
+/// del parser o de la validacion.
+pub fn leer_inventario(texto: &str) -> Result<Vec<Practica>, Mensaje> {
     let v: Vec<Practica> = serde_saphyr::from_str_with_options(texto, crate::yaml::opciones())
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| Mensaje::nuevo(&txt::INVENTARIO_YAML).con("error", e.to_string()))?;
     for p in &v {
         if !CAPACIDADES_2_0.contains(&p.cubierto_por.as_str()) {
-            return Err(format!(
-                "{}: capacidad desconocida «{}»",
-                p.fichero, p.cubierto_por
-            ));
+            return Err(Mensaje::nuevo(&txt::INVENTARIO_CAPACIDAD)
+                .con("fichero", p.fichero.clone())
+                .con("capacidad", p.cubierto_por.clone()));
         }
         match &p.alcance {
             Alcance::Entero(s) if s != "entero" => {
-                return Err(format!("{}: alcance «{s}» (entero o bloques)", p.fichero));
+                return Err(Mensaje::nuevo(&txt::INVENTARIO_ALCANCE)
+                    .con("fichero", p.fichero.clone())
+                    .con("alcance", s.clone()));
             }
             Alcance::Bloques(b)
                 if b.is_empty() || b.iter().any(|b| b.desde == 0 || b.hasta < b.desde) =>
             {
-                return Err(format!("{}: bloque sin lineas validas", p.fichero));
+                return Err(
+                    Mensaje::nuevo(&txt::INVENTARIO_BLOQUE).con("fichero", p.fichero.clone())
+                );
             }
             _ => {}
         }
@@ -244,14 +249,16 @@ pub struct Totales {
 pub fn hecho_a_mano(
     inventario: &[Practica],
     textos: &BTreeMap<String, String>,
-) -> Result<(Vec<Accion>, Totales), String> {
+) -> Result<(Vec<Accion>, Totales), Mensaje> {
     let mut acciones = Vec::new();
     let mut t = Totales::default();
     // Lineas de parche y total por fichero, para el resto propio.
     let mut por_fichero: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
     for p in inventario {
         let Some(fuente) = textos.get(&p.fichero) else {
-            return Err(format!("{}: no esta en el commit", p.fichero));
+            return Err(
+                Mensaje::nuevo(&txt::INVENTARIO_SIN_FICHERO).con("fichero", p.fichero.clone())
+            );
         };
         let fuente = fuente.replace("\r\n", "\n");
         let lineas: Vec<&str> = fuente.trim_end_matches('\n').split('\n').collect();
@@ -277,10 +284,11 @@ pub fn hecho_a_mano(
                         .get(b.desde - 1..b.hasta.min(total))
                         .unwrap_or_default();
                     if b.hasta > total || !plano(&trozo.join(" ")).contains(&plano(&b.texto)) {
-                        return Err(format!(
-                            "{}:{}-{} no contiene «{}»",
-                            p.fichero, b.desde, b.hasta, b.texto
-                        ));
+                        return Err(Mensaje::nuevo(&txt::INVENTARIO_NO_CONTIENE)
+                            .con("fichero", p.fichero.clone())
+                            .con("desde", b.desde.to_string())
+                            .con("hasta", b.hasta.to_string())
+                            .con("texto", b.texto.clone()));
                     }
                     s.extend(b.desde..=b.hasta);
                     donde.push(if b.desde == b.hasta {
