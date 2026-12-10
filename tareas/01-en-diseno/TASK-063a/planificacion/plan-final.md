@@ -7,7 +7,7 @@ lee `tc2 actualizar --simular`, como fija la nota de nombres del ADR F1-12.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 90 min (de la rama abierta al cierre con merge). Senales:
+Duracion estimada: 55 min (parte a del troceo; la tarea entera estimaba sin cifra legible)
 - un modulo nuevo con 4-5 ficheros;
 - 2 capas (lectura git e informe);
 - 6 bloques de informe;
@@ -130,3 +130,7 @@ Resuelto por quien orquesta, con evidencia:
 Decidido por Carlos (2026-12-10):
 1. Trocear en a y b.
 2. El bloque «hecho a mano» entra en la parte b: se calcula con lo que hay y se mide en la copia de OpenDockTrading. En ToolsaWeb saldra vacio o parcial, y se dira asi.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-10: TASK-063a, TASK-063b, todas en la misma rama. Este plan es el de TASK-063a; las demas partes se planifican al empezarlas.
