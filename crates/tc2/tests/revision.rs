@@ -693,3 +693,41 @@ fn review_de_un_cambio_del_metodo_sin_dato_se_rechaza() {
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(doble.prs.borrow().len(), 1);
 }
+
+/// TASK-176 (C1, C2, C3): con el plan aprobado, `review` avisa de los
+/// ficheros que el plan no cita y del diff que pasa de 10 lineas por minuto
+/// estimado, sin rechazar: PR abierto, en revision y los avisos tambien en
+/// `roles.revision`. Sin plan aprobado (las demas pruebas), ningun aviso.
+#[test]
+fn review_avisa_de_desviacion_y_diluvio_sin_bloquear() {
+    let f = Fixture::nueva("review-4d");
+    let g = f.git();
+    let (bare, clon, wt) = empezada(&f, &g);
+    // 12 lineas mas en un fichero que el plan no cita: 13 > 10 x 1 min.
+    escribir(&wt, "b.txt", &"linea\n".repeat(12));
+    f.crudo(&wt, &["add", "b.txt"]);
+    f.crudo(&wt, &["commit", "-q", "-m", "feat(TASK-001): b"]);
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |t| {
+        t.unwrap_or_default()
+            .replace("plan_aprobado: false", "plan_aprobado: true")
+    });
+    f.cambiar_estado(&clon, "TASK-001/planificacion/plan-final.md", |_| {
+        "# Plan\n\nDuracion estimada: 1 min\n\nToca `a.txt`.\n".to_owned()
+    });
+    let doble = Rc::new(Apuntes::default());
+
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert!(
+        i.linea().ends_with(
+            " avisos=config-de-base-no-leida,no-instalado:taskcode-plugin:code-quality-reviewer,\
+             desviacion:b.txt,diluvio:13/10"
+        ),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(doble.prs.borrow().len(), 1);
+    let t = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(t.contains("estado: \"en-revision\""), "{t}");
+    assert!(t.contains("\"desviacion:b.txt\", \"diluvio:13/10\""), "{t}");
+}

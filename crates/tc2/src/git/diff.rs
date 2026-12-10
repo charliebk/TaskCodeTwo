@@ -1,7 +1,8 @@
 //! `diff-tarea`: resumen en una linea de lo que cambia la tarea frente a su
 //! base (ADR F1-4). El diff completo, a peticion, es de `review` (F6-2).
 //! [`ficheros_de_rama`]: los ficheros que toca una rama, para el aviso de
-//! solape de `start` (F3-11).
+//! solape de `start` (F3-11). [`numstat`]: lineas por fichero, para
+//! `diff-tarea` y el diluvio de `review` (TASK-176).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -42,6 +43,36 @@ pub fn ficheros_de_rama(
         .filter(|r| !r.is_empty())
         .map(str::to_owned)
         .collect())
+}
+
+/// `git diff --numstat -z <desde...>`: `(ruta, anadidas, borradas)` por
+/// fichero. Un binario cuenta 0 y 0; en un renombrado (sin `--no-renames`),
+/// la ruta nueva. Lo usan `diff-tarea` y el diluvio de `review` (TASK-176).
+pub fn numstat(git: &Git, dir: &Path, op: &str, desde: &[&str]) -> Paso<Vec<(String, u64, u64)>> {
+    let mut args = vec!["--numstat", "-z"];
+    args.extend_from_slice(desde);
+    let s = exigir(git, dir, op, Subcomando::Diff, &args)?;
+    let mut v = Vec::new();
+    // Con -z: `<mas>\t<menos>\t<ruta>\0`; en binarios, `-\t-\t`; en un
+    // renombrado la ruta va vacia y siguen dos campos con las rutas.
+    let mut campos = s.split('\0');
+    while let Some(c) = campos.next() {
+        if c.is_empty() {
+            continue;
+        }
+        let mut partes = c.splitn(3, '\t');
+        let (a, b, ruta) = (partes.next(), partes.next(), partes.next());
+        let ruta = match ruta {
+            Some("") => {
+                campos.next();
+                campos.next().unwrap_or_default()
+            }
+            r => r.unwrap_or_default(),
+        };
+        let n = |x: Option<&str>| x.and_then(|x| x.parse().ok()).unwrap_or(0);
+        v.push((ruta.to_owned(), n(a), n(b)));
+    }
+    Ok(v)
 }
 
 /// El `merge-base` de `HEAD` con `base` y el diff sin contexto desde el
@@ -125,25 +156,10 @@ fn diff_paso(git: &Git, dir: &Path, base: &str) -> Paso<Informe> {
     }
     let desde = exigir(git, dir, OP, Subcomando::MergeBase, &["HEAD", base])?;
     let desde = desde.trim();
-    let numstat = exigir(git, dir, OP, Subcomando::Diff, &["--numstat", "-z", desde])?;
-    let (mut ficheros, mut mas, mut menos) = (0usize, 0u64, 0u64);
-    // Con -z: `<mas>\t<menos>\t<ruta>\0`; en binarios, `-\t-\t`; en un
-    // renombrado la ruta va vacia y siguen dos campos con las rutas.
-    let mut campos = numstat.split('\0');
-    while let Some(c) = campos.next() {
-        if c.is_empty() {
-            continue;
-        }
-        let mut partes = c.splitn(3, '\t');
-        let (a, b, ruta) = (partes.next(), partes.next(), partes.next());
-        if ruta == Some("") {
-            campos.next();
-            campos.next();
-        }
-        ficheros += 1;
-        mas += a.and_then(|x| x.parse().ok()).unwrap_or(0);
-        menos += b.and_then(|x| x.parse().ok()).unwrap_or(0);
-    }
+    let filas = numstat(git, dir, OP, &[desde])?;
+    let ficheros = filas.len();
+    let mas: u64 = filas.iter().map(|f| f.1).sum();
+    let menos: u64 = filas.iter().map(|f| f.2).sum();
     Ok(Informe::nuevo(OP, Resultado::Ok)
         .con("base", base)
         .con("desde", corto(desde))

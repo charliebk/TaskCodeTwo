@@ -320,6 +320,18 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
         (&cfg, avisos_cfg),
         e.claude,
     );
+    // TASK-176: desviacion del plan aprobado y diluvio, solo avisos (en la
+    // linea y en `roles.revision`); nunca rechazan.
+    let mut sel = sel;
+    if t.plan_aprobado {
+        sel.avisos.extend(avisos_4d(
+            g,
+            &principal,
+            (&vista, id),
+            rutas.as_deref(),
+            (&base, &rama),
+        ));
+    }
     // 5. Push y PR con el agente. F6-6: antes de empujar, si el PR de la rama
     // ya existe y su check `revision-ia` termino, el informe de ese head (la
     // ronda anterior): despues del push el PR apunta al commit nuevo y ese
@@ -495,6 +507,30 @@ fn guardar_informe(
         sha: Some(informe.sha.clone()),
         escrito,
     }))
+}
+
+/// Los avisos de desviacion y diluvio (TASK-176) de la tarea `id` con el
+/// `plan-final.md` de la vista, las `rutas` del diff y el numstat del mismo
+/// rango (`origin/<base>...<rama>`): [`crate::regla4d::alcance::avisos`], o
+/// `plan-no-leido` si no hay plan que leer.
+fn avisos_4d(
+    g: &Git,
+    principal: &Path,
+    (vista, id): (&estado::Vista<'_>, &str),
+    rutas: Option<&[String]>,
+    (base, rama): (&str, &str),
+) -> Vec<String> {
+    use estado::Estado as _;
+    let Some(plan) = vista
+        .leer(&crate::plan::plantillas::ruta_plan_final(id))
+        .ok()
+        .flatten()
+    else {
+        return vec!["plan-no-leido".to_owned()];
+    };
+    let rango = format!("{}...{rama}", git::en_origin(base));
+    let numstat = git::numstat(g, principal, NOMBRE, &["--no-renames", &rango, "--"]).ok();
+    crate::regla4d::alcance::avisos(&plan, rutas.unwrap_or_default(), numstat.as_deref())
 }
 
 /// La seleccion de revision de la tarea `t` (F6-3) con `rutas`, las de
