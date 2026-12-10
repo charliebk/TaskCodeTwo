@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 12631935
-tokens_revision: null
+tokens_revision: 3434855
 creado: 2026-12-09
 actualizado: 2026-12-10
 dependencias: []
@@ -52,9 +52,16 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 0380bfc8
 - code-quality-reviewer — 0380bfc8
 - 4D — 0380bfc8: helper buscado (tabla_md, anadir_fila, ids_de_sesion de coste.rs, ruta_de_sesion, id_unico; el parseo de lineas de asistente de sumar_uso se comparte con modelo_de), usos buscados (lectores de ## Coste y de transcripciones), criterios citados (TASK-185a y decision de Carlos de seccion aparte), 7 tests mutados
+- 4D menores — 78e09c08: helper buscado (anadir_modelos y leer_modelos, sin helpers nuevos), usos buscados (escrituras de ## Modelos y rutas de sesion), criterios citados (MEN-1 y MEN-2 de la ronda 1), 2 tests mutados
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T13:33:24Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 80 | 57576 | 12543838 | 30441 | 4 | 12631935 | - | - |
+| 2026-12-10T14:00:02Z | revision | agente:ae31fe1d7cc7ffedf | 46 | 129500 | 2465410 | 17815 | 4 | 2612771 | 1 | rust-wasm-reviewer |
+| 2026-12-10T14:00:02Z | revision | agente:a305a416a54c8fca0 | 20 | 90724 | 726975 | 4365 | 1 | 822084 | 1 | code-quality-reviewer |
+
+## Verificacion ligera
+
+- 2026-12-10T14:00:03Z: ronda 1; commit revisado 21dabab3899d494db25158ce74563bacc3053a7b; commit verificado 78e09c082672731ee6ba883fc9fd2bdeb07372a1; ficheros: crates/tc2/src/ciclo/modelos.rs, crates/tc2/src/tarea/modelos.rs; corregidos: MEN-1, MEN-2; pendientes: ninguno
