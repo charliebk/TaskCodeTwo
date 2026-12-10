@@ -146,6 +146,21 @@ fn simular_lista_el_plan_sin_tocar_nada() {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
     }
     assert_eq!(out.matches("config.yml#formato").count(), 1, "{out}");
+    // TASK-064a: el hash es del `tarea.md` convertido, no del original: las
+    // dos TASK-001 tienen el mismo texto y estado distinto.
+    let hash_de = |carpeta: &str| {
+        out.lines()
+            .find(|l| {
+                l.starts_with(&format!(
+                    "accion ruta=tareas/{carpeta}/TASK-001 clase=tarea"
+                ))
+            })
+            .and_then(|l| l.rsplit("hash=").next())
+            .map(str::to_owned)
+    };
+    let (h1, h2) = (hash_de("00-planificadas"), hash_de("04-terminadas"));
+    assert!(h1.as_ref().is_some_and(|h| h.len() == 64), "{out}");
+    assert_ne!(h1, h2, "{out}");
     assert!(!out.contains("ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-retiradas=2 aviso"), "{out}");
     assert!(!out.contains("arbol-sucio"), "{out}");
 
@@ -659,6 +674,26 @@ fn simular_con_config_declarada() {
         &["actualizar", "--simular", "--config", &ruta],
     );
     assert_ne!(formato(&cambiada), linea, "{cambiada}");
+    // Y con la 0.16: la misma declarada con otro timeout da otro hash.
+    std::fs::write(&declarada, DECLARADA).unwrap();
+    let config = repo.join(".taskcode/config.yml");
+    let texto = std::fs::read_to_string(&config).unwrap();
+    escribir(
+        &repo,
+        ".taskcode/config.yml",
+        &texto.replace("timeout_verificacion: 60", "timeout_verificacion: 90"),
+    );
+    f.crudo(&repo, &["commit", "-q", "-am", "timeout"]);
+    let (_, timeout, _) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--config", &ruta],
+    );
+    assert!(
+        formato(&timeout).contains("decision=anadir valor=2 hash="),
+        "{timeout}"
+    );
+    assert_ne!(formato(&timeout), linea, "{timeout}");
 
     for (texto, falta) in [
         ("a: [\n", "no es un mapa YAML"),
