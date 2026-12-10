@@ -140,7 +140,8 @@ fn simular_lista_el_plan_sin_tocar_nada() {
         "accion ruta=taskcodetwo/tareas clase=rama-de-estado dueno=taskcode-0.16 decision=crear\n",
         "clase=marcador dueno=taskcode-0.16 decision=ausente\n",
         "decision=mover a=TASK-007 estado=terminada claves-retiradas=0 aviso=ilegible,id-repetido\n",
-        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=3 plan=",
+        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=3 nombran=0 sin-clasificar=0 plan=",
+        "accion ruta=- clase=hecho-a-mano dueno=taskcode-0.16 decision=sin-inventario\n",
     ] {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
     }
@@ -243,4 +244,224 @@ fn ya_migrado_uso_y_cli() {
         &["actualizar", "--cli", "--version", "x"],
     );
     assert!(out.contains("motivo=version-invalida"), "{out}");
+}
+
+/// Un `tarea.md` de la 0.16 con todo en el defecto (y `rama: null`), salvo
+/// los valores de `cambios`.
+fn tarea_defecto(id: &str, titulo: &str, cambios: &[(&str, &str)]) -> String {
+    let mut fm = format!(
+        "id: {id}
+titulo: \"{titulo}\"
+tipo: feature
+sprint: 0
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: null
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-11-01
+actualizado: 2026-11-01
+dependencias: []
+"
+    );
+    for (clave, valor) in cambios {
+        let sep = if valor.starts_with('\n') { "" } else { " " };
+        fm = fm
+            .lines()
+            .map(|l| match l.split_once(':') {
+                Some((k, _)) if k == *clave => format!(
+                    "{k}:{sep}{valor}
+"
+                ),
+                _ => format!(
+                    "{l}
+"
+                ),
+            })
+            .collect();
+    }
+    format!(
+        "---
+{fm}---
+## Objetivo
+
+Uno.
+"
+    )
+}
+
+/// Repo de la 0.16 para los bloques de adopcion (TASK-063b): tareas con
+/// campos fuera del defecto y ficheros que nombran TaskCode.
+fn repo_adopcion(f: &Fixture) -> PathBuf {
+    let repo = f.repo_sin_remoto("repo-adopcion");
+    // Todo en el defecto, salvo `rama` (la que deriva la 0.16: no cuenta).
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-001/tarea.md",
+        &tarea_defecto("TASK-001", "Ña año", &[("rama", "feature/task-001-na-ano")]),
+    );
+    // Fuera del defecto: sprint, etiquetas (en bloque), tokens, rama y
+    // `actualizado`.
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-002/tarea.md",
+        &tarea_defecto(
+            "TASK-002",
+            "Dos",
+            &[
+                ("sprint", "3"),
+                (
+                    "etiquetas",
+                    "
+  - web",
+                ),
+                ("rama", "feature/otra"),
+                ("tokens_diseno", "10"),
+                ("actualizado", "2026-11-05"),
+            ],
+        ),
+    );
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-003/tarea.md",
+        "ilegible\n",
+    );
+    escribir(
+        &repo,
+        "scripts/lector.py",
+        "# lee tareas/\nimport os\nprint(1)\n",
+    );
+    escribir(&repo, "scripts/usa.py", "import lector.py\n");
+    escribir(
+        &repo,
+        "scripts/verificar.bat",
+        "@echo off\nrem candado de la 0.16\nset X=1\ntaskctl roadmap --comparar\nexit 0\n",
+    );
+    escribir(
+        &repo,
+        "README.md",
+        "Usa taskctl.\nmitaskctl no.\nVer TaskCode.\n",
+    );
+    escribir(&repo, "otro.md", "mitaskctl y taskctl_x no cuentan\n");
+    escribir(
+        &repo,
+        ".taskcode/config.yml",
+        "modo_flujo: manual # taskctl\n",
+    );
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "adopcion"]);
+    repo
+}
+
+const INVENTARIO: &str = "- fichero: scripts/lector.py\n  alcance: entero\n  cubierto_por: tareas-json\n  motivo: lector propio\n- fichero: scripts/verificar.bat\n  alcance:\n    - {desde: 2, hasta: 2, texto: candado}\n  cubierto_por: puertas-en-ci\n  motivo: candado\n- fichero: scripts/verificar.bat\n  alcance:\n    - {desde: 4, hasta: 4, texto: \"taskctl roadmap\"}\n  cubierto_por: estado-descartada\n  motivo: ya cubierto\n";
+
+/// C1 de TASK-063b: el uso de cada campo de la 0.16 (tareas fuera del
+/// defecto de las de formato 1 leidas), con `rama` frente a la que deriva
+/// la 0.16 y los campos sin uso a 0.
+#[test]
+fn uso_de_campos_fuera_del_defecto() {
+    let f = Fixture::nueva("actualizar-uso");
+    let repo = repo_adopcion(&f);
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    for (campo, n) in [
+        ("id", 2),
+        ("tipo", 0),
+        ("sprint", 1),
+        ("etiquetas", 1),
+        ("complejidad", 0),
+        ("rama", 1),
+        ("tokens_diseno", 1),
+        ("actualizado", 1),
+        ("dependencias", 0),
+    ] {
+        let l = format!(
+            "accion ruta=tareas#{campo} clase=uso dueno=taskcode-0.16 decision=informar distintas={n} de=2\n"
+        );
+        assert!(out.contains(&l), "falta {l:?} en\n{out}");
+    }
+    assert_eq!(out.matches("clase=uso").count(), 22, "{out}");
+    assert!(
+        out.contains("clase=hecho-a-mano dueno=taskcode-0.16 decision=sin-inventario\n"),
+        "{out}"
+    );
+}
+
+/// C2 de TASK-063b: lo hecho a mano segun el inventario (sin 2.0 y con la
+/// 2.0.0 prevista, el resto propio y los totales) y lo que nombra TaskCode
+/// sin clasificar (`taskctl` como palabra; ni `tareas/` ni la config).
+#[test]
+fn hecho_a_mano_y_sin_clasificar() {
+    let f = Fixture::nueva("actualizar-hecho-a-mano");
+    let repo = repo_adopcion(&f);
+    let inventario = f.raiz.join("inventario.yml");
+    std::fs::write(&inventario, INVENTARIO).unwrap();
+    let ruta = inventario.to_str().unwrap();
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--inventario", ruta, "--simular"],
+    );
+    assert_eq!(c, Some(0), "{out}{err}");
+    for esperado in [
+        // Un fichero entero que otro de su carpeta nombra: con sustitucion.
+        "accion ruta=scripts/lector.py:1-3 clase=hecho-a-mano dueno=taskcode-0.16 decision=hueco-bloqueante con-2.0=retirar-con-sustitucion cubierto-por=tareas-json lineas=3 de=3 motivo=lector%20propio\n",
+        "accion ruta=scripts/verificar.bat:2 clase=hecho-a-mano dueno=taskcode-0.16 decision=hueco con-2.0=retirar cubierto-por=puertas-en-ci lineas=1 de=5 motivo=candado\n",
+        "accion ruta=scripts/verificar.bat:4 clase=hecho-a-mano dueno=taskcode-0.16 decision=retirar con-2.0=retirar cubierto-por=estado-descartada lineas=1 de=5 motivo=ya%20cubierto\n",
+        "accion ruta=scripts/verificar.bat:resto clase=hecho-a-mano dueno=taskcode-0.16 decision=queda-propio con-2.0=queda-propio lineas=3 de=5\n",
+        "accion ruta=README.md clase=sin-clasificar dueno=taskcode-0.16 decision=informar lineas=2 en=1,3\n",
+        "retiran=1 quedan=7 retiran-2.0=5 quedan-2.0=3 huecos-bloqueantes=3 nombran=3 sin-clasificar=1 plan=",
+    ] {
+        assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
+    }
+    assert!(!out.contains("ruta=otro.md"), "{out}");
+    assert!(!out.contains("sin-inventario"), "{out}");
+}
+
+/// C2 de TASK-063b: un inventario que no casa con el commit (capacidad
+/// desconocida, bloque sin su texto, fichero que no esta) es error, sin
+/// plan a medias.
+#[test]
+fn inventario_invalido() {
+    let f = Fixture::nueva("actualizar-inventario-invalido");
+    let repo = repo_adopcion(&f);
+    let inventario = f.raiz.join("inventario.yml");
+    let ruta = inventario.to_str().unwrap().to_owned();
+    for (texto, falta) in [
+        (
+            INVENTARIO.replace("puertas-en-ci", "otra"),
+            "capacidad desconocida",
+        ),
+        (
+            INVENTARIO.replace("texto: candado", "texto: cerrojo"),
+            "no contiene",
+        ),
+        (
+            INVENTARIO.replace("scripts/lector.py", "scripts/no.py"),
+            "no esta en el commit",
+        ),
+    ] {
+        std::fs::write(&inventario, &texto).unwrap();
+        let (c, out, err) = correr(
+            &repo,
+            f.entorno(),
+            &["actualizar", "--simular", "--inventario", &ruta],
+        );
+        assert_eq!(
+            (c, out.as_str()),
+            (Some(1), "actualizar error motivo=inventario\n"),
+            "{texto}"
+        );
+        assert!(err.contains(falta), "{err}");
+    }
 }
