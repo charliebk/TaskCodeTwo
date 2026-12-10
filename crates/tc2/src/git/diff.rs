@@ -106,42 +106,33 @@ pub(crate) fn texto_de_rama(
     Ok((desde, diff))
 }
 
-/// Los renombrados `(vieja, nueva)` desde `desde` hasta el worktree (o
-/// hasta el commit `hasta`), con la deteccion de renombrados de git (`-M`),
-/// para no tomar un fichero movido por copia de su ruta vieja (TASK-170c).
-pub(crate) fn renombres(
+/// Los ficheros de `desde` que ya no estan en el worktree (o en el commit
+/// `hasta`): las rutas viejas de lo movido o borrado, para no tomar un
+/// fichero movido por copia de su ruta vieja (TASK-179; sin la deteccion de
+/// renombrados de git, que empareja mal con copias exactas o con lo muy
+/// reescrito).
+pub(crate) fn borrados(
     git: &Git,
     dir: &Path,
     op: &str,
     desde: &str,
     hasta: Option<&str>,
-) -> Paso<BTreeSet<(String, String)>> {
+) -> Paso<BTreeSet<String>> {
     let mut args = vec![
-        "--name-status",
+        "--name-only",
         "-z",
-        "-M",
+        "--no-renames",
+        "--diff-filter=D",
         "--no-color",
         "--no-ext-diff",
         desde,
     ];
     args.extend(hasta);
     let s = exigir(git, dir, op, Subcomando::Diff, &args)?;
-    // Con -z: `<estado>\0<ruta>\0`, y en un renombrado `R<n>\0<vieja>\0<nueva>\0`.
-    let mut v = BTreeSet::new();
-    let mut campos = s.split('\0');
-    while let Some(estado) = campos.next() {
-        if estado.starts_with('R') {
-            if let (Some(a), Some(b)) = (campos.next(), campos.next()) {
-                v.insert((a.to_owned(), b.to_owned()));
-            }
-        } else if estado.starts_with('C') {
-            campos.next();
-            campos.next();
-        } else if !estado.is_empty() {
-            campos.next();
-        }
-    }
-    Ok(v)
+    Ok(s.split('\0')
+        .filter(|r| !r.is_empty())
+        .map(str::to_owned)
+        .collect())
 }
 
 fn diff_paso(git: &Git, dir: &Path, base: &str) -> Paso<Informe> {
