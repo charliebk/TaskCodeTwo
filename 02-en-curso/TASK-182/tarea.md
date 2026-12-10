@@ -37,3 +37,8 @@ MEN-3 de TASK-057a: los tests repiten la conversion de &[&str] a Vec<String>.
 | 2026-12-10T08:30:30Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T08:31:17Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T08:31:19Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 4dedf9a7
+- 4D — 4dedf9a7: helper buscado (git::prueba no encaja: es soporte de git; se crea crate::prueba), usos buscados (13 fn y 9 closures en la libreria; ninguna copia queda tras el cambio), criterios citados (TASK-182), 1 test mutado (el helper: 44 tests en rojo)
