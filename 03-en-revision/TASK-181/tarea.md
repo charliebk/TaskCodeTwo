@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-181-helper-comun-del-parseo-del-id-de-tarea
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 3184438
 tokens_revision: null
 creado: 2026-12-02
 actualizado: 2026-12-10
@@ -37,8 +37,15 @@ MEN-3 de TASK-054b: review, auto, toma, ciclo y finish repiten el parseo del arg
 | 2026-12-10T06:49:55Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T06:50:15Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T06:50:17Z | start | automatico | persona | 0.22.0 |
+| 2026-12-10T07:29:56Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — d88216ca
 - 4D — d88216ca: helper buscado (id_valido reutilizado), usos buscados (las diez copias de [] => sin-id: review, auto, start, finish, liberar, descartar, resultado, autorrevision, reasignar y plan guardar), criterios citados (TASK-181), 2 tests mutados
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-10T07:29:56Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 20 | 11803 | 3166411 | 6204 | 1 | 3184438 | - | - |
