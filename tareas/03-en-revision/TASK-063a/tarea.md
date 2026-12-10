@@ -1,0 +1,77 @@
+---
+id: TASK-063a
+titulo: "planificar y --simular con movimientos, config, precondiciones y estado real (parte a de TASK-063)"
+tipo: feature
+sprint: 9
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: en-revision
+plan_aprobado: true
+rama: feature/task-063-f9-1-taskctl-actualizar-simular
+asignado_a: charlie.bk@gmail.com
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: 297006
+tokens_implementacion: 12921466
+tokens_revision: 8870160
+creado: 2026-11-14
+actualizado: 2026-12-10
+dependencias: [TASK-013, TASK-020]
+---
+## Objetivo
+
+Parte a del troceo de TASK-063 (F9-1 taskctl actualizar --simular), partes TASK-063a, TASK-063b en la rama feature/task-063-f9-1-taskctl-actualizar-simular.
+
+`planificar` como funcion pura de lectura con su hash y `tc2 actualizar --simular`, que imprime los movimientos de tareas, la config antes y despues, las precondiciones y el estado real, sin cambiar un byte. Cubre los dos criterios de la tarea para estos bloques. Unos 55 min.
+
+Objetivo de la tarea entera:
+
+> `taskctl actualizar --simular`: informe de lo que cambiaría al pasar un proyecto de la 0.16 a la 2.0
+>
+> Tarea F9-1 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F1-12, F2-5.
+
+## Criterios de aceptacion
+
+- [ ] `tc2 actualizar --simular` sobre copias de ToolsaWeb y de OpenDockTrading no cambia ningun fichero (el hash del arbol y de `.git` es igual antes y despues) y lista: - cada tarea (`de -> a`); - las archivadas a `descartada`, con su motivo; - la config antes y despues; - las precondiciones.
+- [ ] Dos llamadas seguidas dan el mismo hash de plan; con `formato: 2` el plan sale vacio y con codigo 0
+- [ ] `--json` y salida en espanol e ingles por el catalogo i18n, como las demas ordenes
+- [ ] `actualizar --cli` sigue funcionando igual (los tests de `actualizar_cli` en verde)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-10T16:02:12Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-10T16:11:05Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-10T16:11:07Z | start | automatico | persona | 0.22.0 |
+| 2026-12-10T16:52:53Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T17:44:53Z | review | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-10T16:10:19Z | diseno | agente:a10b83b243947065d | 14 | 61211 | 227272 | 8509 | 21 | 297006 | - | - |
+| 2026-12-10T16:52:53Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 92 | 72110 | 12814033 | 35231 | 2 | 12921466 | - | - |
+| 2026-12-10T17:18:36Z | revision | agente:acccba4e1547402ac | 72 | 139647 | 4075469 | 26176 | 6 | 4241364 | 1 | rust-wasm-reviewer |
+| 2026-12-10T17:18:36Z | revision | agente:ac704caf8d4d011ff | 18 | 94446 | 638122 | 5835 | 7 | 738421 | 1 | code-quality-reviewer |
+| 2026-12-10T18:14:11Z | revision | agente:a9485cbcd04d48b47 | 28 | 107345 | 1202449 | 12401 | 2 | 1322223 | 2 | rust-wasm-reviewer |
+| 2026-12-10T18:14:11Z | revision | agente:a28f139a7c39b9884 | 56 | 105940 | 2444940 | 17216 | 5 | 2568152 | 2 | code-quality-reviewer |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 4a6f40d0
+- code-quality-reviewer — 4a6f40d0
+- 4D — 4a6f40d0: helper buscado (Vista::nueva y leer_varios para leer el commit con un cat-file --batch, LineaAccion de init y desinstalar, tarea::leer y yaml::partir, config::leer, git::commit_de, exigir y localizar_principal, huella, distribucion::sha256; GIT_OPTIONAL_LOCKS ya lo fija el puerto y se quito el entorno propio), usos buscados (despacho de actualizar y sin-cli en src y tests), criterios citados (TASK-063a, ADR F1-12 decisiones 1 y 2, decision de Carlos de trocear), 8 tests mutados (1 equivalente, quitado)
+- rust-wasm-reviewer — 739ef4ca
+- code-quality-reviewer — 739ef4ca
+- 4D ronda 1 — 739ef4ca: helper buscado (config::Motivo e Invalida para distinguir la 0.16 de una 2.0 invalida; id_de_carpeta para el ID canonico), usos buscados (lectores de config::leer y de id_de_carpeta en migrar), criterios citados (IMP-1, MEN-1, MEN-2 y MEN-3 de rust-wasm; MEN-1 y MEN-2 de code-quality), 4 tests mutados
+- 4D menores — 047f5c58: helper buscado (Motivo::nombre de config, el mismo que usan init y config), usos buscados (claves aviso en migrar y motivos config-* en tests), criterios citados (MEN-6 y MEN-7 de la ronda 2 de rust-wasm), 2 tests mutados
+
+## Verificacion ligera
+
+- 2026-12-10T18:14:26Z: ronda 2; commit revisado 8fbe82daaf6c632372fd47ad4db9c515d9934ad8; commit verificado 047f5c58128556e27cb3eb8deaf69b797bf7e359; ficheros: crates/tc2/src/migrar.rs, crates/tc2/tests/actualizar_proyecto.rs; corregidos: MEN-6, MEN-7; pendientes: ninguno

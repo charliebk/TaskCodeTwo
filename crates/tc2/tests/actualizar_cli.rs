@@ -230,12 +230,13 @@ fn el_tc2_de_la_cache_del_plugin_no_se_sustituye() {
     assert_eq!(sha256(&exe), antes);
 }
 
-/// Sin `--cli`, uso: actualizar un proyecto es de F9-2.
+/// Sin `--cli` ni `--simular`, uso: sin `--cli` la orden es la del proyecto
+/// (TASK-063a), que hoy solo simula; aplicar el plan es de F9-2.
 #[test]
 fn actualizar_sin_cli_es_uso() {
     let o = comun::orden_tc2().args(["actualizar"]).output().unwrap();
     assert_eq!(o.status.code(), Some(2));
-    assert_eq!(texto(&o.stdout), "actualizar uso motivo=sin-cli\n");
+    assert_eq!(texto(&o.stdout), "actualizar uso motivo=sin-simular\n");
 }
 
 /// Criterio 1: la instalacion vX pasa a vY sin reinstalar; despues

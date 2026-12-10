@@ -59,6 +59,7 @@ pub mod inventario;
 mod lectura;
 pub mod lote;
 pub mod metricas;
+pub mod migrar;
 pub mod plan;
 mod plan_dato;
 pub mod plataforma;
@@ -173,6 +174,12 @@ where
             let modo = instalacion::Entorno::del_proceso()
                 .map_or(instalacion::Modo::Instalador, |e| e.modo());
             version::compatible(&resto, modo).salida_en(json, idioma)
+        }
+        actualizar_cli::NOMBRE if migrar::es_de_proyecto(&resto) => {
+            match tablero::carpeta_actual(migrar::NOMBRE) {
+                Ok(dir) => migrar::orden(&resto, &git::Git::nuevo(), &dir, json, idioma),
+                Err(i) => i.salida_en(json, idioma),
+            }
         }
         actualizar_cli::NOMBRE => actualizar_cli::orden(&resto).salida_en(json, idioma),
         desinstalar::NOMBRE => desinstalar::orden(&resto, json, idioma),
