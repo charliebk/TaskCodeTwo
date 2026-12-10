@@ -253,14 +253,24 @@ mod tests {
         let texto = format!(
             "---\nid: TASK-009\ntitulo: \"Nueve\"\ntipo: fix\nsprint: 3\netiquetas: [a, b]\ncomplejidad: alta\nmodelo_sugerido: opus\nestado: planificada\nplan_aprobado: true\nrama: fix/task-009-nueve\nasignado_a: ana\nagente_revisor: rust-wasm-reviewer\nskills_recomendados: [s1]\nregla_seleccion_skill: llm\nultimo_commit_revisado: abc1234\nrevision_codex: true\ntokens_diseno: 10\ntokens_implementacion: 20\ntokens_revision: null\ncreado: 2026-11-01\nactualizado: 2026-11-05\ndependencias: [TASK-001, TASK-002]\nextra: [1, 2]\n---\n{cuerpo}"
         );
-        let Ok(crate::tarea::Documento::Formato1(v1, _)) = crate::tarea::leer(&texto) else {
-            panic!("no se lee como formato 1");
+        let leida = crate::tarea::leer(&texto);
+        assert!(
+            matches!(leida, Ok(crate::tarea::Documento::Formato1(..))),
+            "{leida:?}"
+        );
+        let Ok(crate::tarea::Documento::Formato1(v1, _)) = leida else {
+            return;
         };
         let nuevo = tarea(&v1, cuerpo, "descartada", Some("La cubre otra.".to_owned()));
         assert_eq!(nuevo.split_once("\n---\n").map(|x| x.1), Some(cuerpo));
         assert!(!nuevo.contains("revision_codex") && !nuevo.contains("ultimo_commit"));
-        let Ok(crate::tarea::Documento::Formato2(t, _)) = crate::tarea::leer(&nuevo) else {
-            panic!("no se lee como formato 2:\n{nuevo}");
+        let leida = crate::tarea::leer(&nuevo);
+        assert!(
+            matches!(leida, Ok(crate::tarea::Documento::Formato2(..))),
+            "{nuevo}"
+        );
+        let Ok(crate::tarea::Documento::Formato2(t, _)) = leida else {
+            return;
         };
         assert_eq!(
             (t.id.as_str(), t.titulo.as_str(), t.tipo.as_str(), t.sprint),
@@ -307,7 +317,7 @@ mod tests {
     #[test]
     fn config_016_y_declarada() {
         let c016 = "rama_base: develop\nmodo_flujo: automatico\ncomando_verificacion: \"scripts\\verificar.bat\"\ntimeout_verificacion: 60\nlimite_wip: 3\n";
-        let s = config(c016, DECLARADA).unwrap();
+        let s = config(c016, DECLARADA).unwrap_or_default();
         assert_eq!(
             s,
             "---\nformato: 2\nmodo_flujo: \"automatico\"\nverificacion:\n  comando: 'scripts\\verificar.bat'\n  perfiles:\n    completa:\n      runner:\n        github: 'linux'\n      timeout: 60\n  shell: 'bash'\n"
@@ -318,7 +328,7 @@ mod tests {
             c016,
             &format!("formato: 2\n{DECLARADA}  comando: 'otro'\nmodo_flujo: manual\n"),
         )
-        .unwrap();
+        .unwrap_or_default();
         assert!(
             s.contains("  comando: 'otro'\n") && s.contains("modo_flujo: \"manual\"\n"),
             "{s}"
@@ -328,8 +338,12 @@ mod tests {
 
     #[test]
     fn config_declarada_que_no_vale() {
-        let error =
-            |c016: &str, d: &str| config(c016, d).unwrap_err().texto(crate::i18n::Idioma::Es);
+        let error = |c016: &str, d: &str| {
+            config(c016, d)
+                .err()
+                .map(|m| m.texto(crate::i18n::Idioma::Es))
+                .unwrap_or_default()
+        };
         assert!(error("", "a: [").starts_with("no es un mapa YAML"));
         assert!(error("", "- a\n").starts_with("tiene que ser un mapa YAML"));
         // Sin `shell`: la clave que falta.
