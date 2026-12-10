@@ -45,3 +45,8 @@ El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuen
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T14:31:16Z | diseno | agente:a81060f432d492532,a5f30cdbf02dc536a,aef874a56ae672ecb | 42 | 127962 | 518632 | 17850 | 35 | 664486 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 7ab0aa0b
+- 4D — 7ab0aa0b: helper buscado (Cuerpo::modelos, costes, ids_de_sesion; el troceo de fuentes de fuentes_de_coste se extrae a fuentes_de y se reutiliza), usos buscados (Eleccion, Grupo y la nota NOTA_ACIERTO en src y tests), criterios citados (TASK-185b y plan: grupo mixto, procedencia contada, sin columnas nuevas), 7 tests mutados
