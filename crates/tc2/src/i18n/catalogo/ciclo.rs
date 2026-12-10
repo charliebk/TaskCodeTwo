@@ -63,6 +63,14 @@ crate::i18n::textos! {
         es: "la linea no tiene la forma de la autorrevision 4D: `- 4D — <sha>: ... N tests mutados` (o `- 4D ronda K — ...`, `- 4D menores — ...`)",
         en: "the line does not have the 4D self-review form: `- 4D — <sha>: ... N tests mutados` (or `- 4D ronda K — ...`, `- 4D menores — ...`)",
     }
+    USO_MODELOS {
+        es: "uso: modelos [--json] TASK-NNN",
+        en: "usage: modelos [--json] TASK-NNN",
+    }
+    QUE_MODELOS {
+        es: "Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion.",
+        en: "Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript.",
+    }
     USO_DESCARTAR {
         es: "uso: descartar [--json] TASK-NNN \"<motivo>\"",
         en: "usage: descartar [--json] TASK-NNN \"<reason>\"",

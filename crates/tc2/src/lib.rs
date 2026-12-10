@@ -195,6 +195,12 @@ where
                 ciclo::orden_autorrevision(&resto, e)
             })
         }
+        ciclo::modelos::NOMBRE => {
+            let claude = dir_claude();
+            de_una_tarea(ciclo::modelos::NOMBRE, (json, idioma), |e| {
+                ciclo::orden_modelos(&resto, e, claude.as_deref())
+            })
+        }
         ciclo::DESCARTAR => de_una_tarea(ciclo::DESCARTAR, (json, idioma), |e| {
             ciclo::orden_descartar(&resto, e)
         }),
@@ -1508,10 +1514,11 @@ mod tests {
     }
 
     /// MEN-2 de la ronda 1 de TASK-175: `autorrevision` (y `resultado`, de
-    /// TASK-184) llegan por el despacho a su orden: sin id, `uso`.
+    /// TASK-184, y `modelos`, de TASK-185a) llegan por el despacho a su
+    /// orden: sin id, `uso`.
     #[test]
     fn autorrevision_y_resultado_pasan_por_el_despacho() {
-        for orden in ["autorrevision", "resultado"] {
+        for orden in ["autorrevision", "resultado", "modelos"] {
             let s = ejecutar([orden]);
             assert_eq!(
                 (s.codigo, s.stdout),
