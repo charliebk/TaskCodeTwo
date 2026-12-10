@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-179 (fix) — descartar el codigo movido en los candidatos 4D (2026-12-10)
 - TASK-178 (feature) — candidatos 4D en el prompt del revisor IA de CI (2026-12-10)
 - TASK-177 (feature) — medicion de la Regla 4D entre auditorias (2026-12-10)
 - TASK-176 (feature) — avisos de desviacion y diluvio de la Regla 4D (2026-12-10)
