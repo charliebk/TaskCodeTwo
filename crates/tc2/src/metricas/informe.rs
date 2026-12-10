@@ -530,7 +530,7 @@ mod tests {
     /// componente.
     #[test]
     fn auditorias_por_nombre_y_version_mayor() {
-        let n = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let n = crate::prueba::cadenas;
         let hay = n(&[
             "AUDITORIA-EXTERNA-v2.0.0.md",
             "AUDITORIA-v2.0.0-2026-12-04.md",

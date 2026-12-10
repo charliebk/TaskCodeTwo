@@ -63,6 +63,8 @@ mod plan_dato;
 pub mod plataforma;
 pub mod proceso;
 pub mod progreso;
+#[cfg(test)]
+mod prueba;
 pub mod recursos;
 pub mod referencia;
 pub mod regla4d;

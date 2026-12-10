@@ -220,9 +220,7 @@ mod tests {
         roles.iter().map(|r| r.id).collect()
     }
 
-    fn etiquetas(e: &[&str]) -> Vec<String> {
-        e.iter().map(|x| (*x).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as etiquetas;
 
     /// Criterio 1 de TASK-036: los mismos roles que la 0.16.2, en el mismo
     /// orden, con sus preguntas literales, y el mismo unificador.

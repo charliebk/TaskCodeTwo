@@ -133,9 +133,7 @@ mod tests {
         tabla::dominios(tabla::ADR).unwrap_or_default()
     }
 
-    fn v(xs: &[&str]) -> Vec<String> {
-        xs.iter().map(|x| (*x).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as v;
 
     fn det(obj: &str, etq: &[&str], rutas: &[&str]) -> Dominios {
         let criterios = v(&["criterio"]);

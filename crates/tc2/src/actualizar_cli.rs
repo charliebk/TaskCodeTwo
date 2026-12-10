@@ -826,7 +826,7 @@ mod tests {
 
     #[test]
     fn opciones_de_la_orden() {
-        let v = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let v = crate::prueba::cadenas;
         assert_eq!(leer_opciones(&v(&["--cli"])), Ok(Opciones::default()));
         assert_eq!(
             leer_opciones(&v(&["--comprobar", "--cli", "--version", "v2.0.0-rc.1"])),

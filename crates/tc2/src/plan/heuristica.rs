@@ -332,9 +332,7 @@ mod tests {
         }
     }
 
-    fn v(x: &[&str]) -> Vec<String> {
-        x.iter().map(|s| (*s).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as v;
 
     #[test]
     fn niveles_por_cortes() {

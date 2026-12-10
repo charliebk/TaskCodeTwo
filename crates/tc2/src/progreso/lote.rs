@@ -319,9 +319,7 @@ pub(crate) mod tests {
         }
     }
 
-    fn ids(v: &[&str]) -> Vec<String> {
-        v.iter().map(|s| (*s).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as ids;
 
     /// T1 de TASK-088: un lote de 5 con 2 integradas, la 3.ª en curso y 1
     /// fuera, con un historico conocido (6 parecidas de 45 min en total) y
