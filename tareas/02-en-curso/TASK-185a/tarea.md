@@ -45,3 +45,9 @@ Objetivo de la tarea entera:
 | 2026-12-10T12:42:43Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T12:43:59Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T12:44:01Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 0380bfc8
+- code-quality-reviewer — 0380bfc8
+- 4D — 0380bfc8: helper buscado (tabla_md, anadir_fila, ids_de_sesion de coste.rs, ruta_de_sesion, id_unico; el parseo de lineas de asistente de sumar_uso se comparte con modelo_de), usos buscados (lectores de ## Coste y de transcripciones), criterios citados (TASK-185a y decision de Carlos de seccion aparte), 7 tests mutados
