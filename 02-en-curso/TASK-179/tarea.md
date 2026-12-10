@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-179-descartar-el-codigo-movido-en-los-candid
 asignado_a: charlie.bk@gmail.com
@@ -37,3 +37,4 @@ IMP-3 e IMP-4 aceptados en TASK-170c: con una copia exacta que ordena antes, git
 |---|---|---|---|---|
 | 2026-12-10T05:27:42Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T05:28:34Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-10T05:28:36Z | start | automatico | persona | 0.22.0 |
