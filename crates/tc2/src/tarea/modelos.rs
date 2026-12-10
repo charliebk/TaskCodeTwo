@@ -93,14 +93,19 @@ impl Cuerpo {
 
     /// El modelo usado en la fase `fase` segun `## Modelos` (TASK-185b):
     /// `Some` solo si todas las fuentes de sus filas de `## Coste` tienen
-    /// modelo; con varios distintos, [`MIXTO`]. Sin filas, sin fuentes con
-    /// modelo posible (`manual`) o con alguna fuente sin fila, `None`: el
-    /// llamador usa el anotado, nunca un modelo a medias.
+    /// modelo; con varios distintos, [`MIXTO`]. Sin filas, con alguna fila
+    /// sin modelo posible (`manual`, aunque haya otras de agente: MEN-1 de
+    /// la ronda 1) o con alguna fuente sin fila, `None`: el llamador usa el
+    /// anotado, nunca un modelo a medias.
     pub fn modelo_usado_en(&self, fase: &str) -> Option<String> {
         let modelos = self.modelos();
         let mut usados = BTreeSet::new();
         for f in self.costes().iter().filter(|f| f.fase == fase) {
-            for fuente in fuentes_de(f.fuente) {
+            let fuentes = fuentes_de(f.fuente);
+            if fuentes.is_empty() {
+                return None;
+            }
+            for fuente in fuentes {
                 usados.insert(modelos.get(&fuente)?.clone());
             }
         }
@@ -221,6 +226,16 @@ mod tests {
 ",
         ))?;
         assert_eq!(c.modelo_usado_en("revision").as_deref(), Some(super::MIXTO));
+        // MEN-1 de la ronda 1: `manual` junto a un agente con modelo no da
+        // el del agente (los tokens manuales no tienen modelo conocido).
+        let mas = COSTE.replace(
+            "| diseno | manual |",
+            "| diseno | agente:d1 | 1 | 1 | 1 | 1 | - | 4 | - | - |\n| 2026-12-10T14:00:00Z | diseno | manual |",
+        );
+        let c = cuerpo(&format!(
+            "{mas}\n## Modelos\n\n| fuente | modelo |\n|---|---|\n| agente:d1 | opus |\n"
+        ))?;
+        assert_eq!(c.modelo_usado_en("diseno"), None);
         Ok(())
     }
 

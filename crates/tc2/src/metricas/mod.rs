@@ -1233,6 +1233,7 @@ mod tests {
             let mut f = fila::fila_vacia("p", &id, "terminada", [None, None, Some(t), None, None]);
             f.version_cierre = Some(v.to_owned());
             f.acierto.eleccion[2].modelo = Some(modelo.to_owned());
+            f.acierto.eleccion[2].agentes = vec!["rev".to_owned()];
             f.acierto.hallazgos = Some(Vec::new());
             f.acierto.escapados = Some(escapados);
             f
@@ -1283,6 +1284,12 @@ mod tests {
             Some((json!(3), json!(100.0), json!({"usado": 1, "anotado": 2})))
         );
         assert_eq!(v["acierto"]["escapados"]["total"], 3);
+        // MEN-2 de la ronda 1: `fuente_modelo` solo en la dimension modelo.
+        let agente = v["acierto"]["conjuntos"]
+            .as_array()
+            .and_then(|c| c.iter().find(|x| x["dimension"] == "agente"))
+            .map(|x| x["grupos"][0].get("fuente_modelo").is_none());
+        assert_eq!(agente, Some(true));
         Ok(())
     }
 
