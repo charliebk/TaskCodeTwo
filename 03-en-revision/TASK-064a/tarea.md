@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 769951
 tokens_implementacion: 15382069
-tokens_revision: null
+tokens_revision: 9396995
 creado: 2026-11-14
 actualizado: 2026-12-10
 dependencias: [TASK-018, TASK-063b]
@@ -56,9 +56,14 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T21:04:30Z | diseno | agente:a9ee04ff939a7c0e7 | 20 | 104750 | 641703 | 23478 | 38 | 769951 | - | - |
 | 2026-12-10T21:50:21Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 146 | 229181 | 15096366 | 56376 | 2 | 15382069 | - | - |
+| 2026-12-10T22:22:59Z | revision | agente:ac5c7c88912ce7a3d | 100 | 150655 | 6200229 | 32725 | 9 | 6383709 | 1 | rust-wasm-reviewer |
+| 2026-12-10T22:22:59Z | revision | agente:a28d38842b942d61c | 68 | 216478 | 2783508 | 13232 | 7 | 3013286 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 871c04e8
 - code-quality-reviewer — 871c04e8
 - 4D — 871c04e8: helper buscado (Tarea::escribir, Cuerpo::leer, config::leer, CLAVES_016, sha256::hex, serde_saphyr como en adopcion), usos buscados (CONFIG_RENOMBRADAS y claves_016 sustituidos por formato2::destino y plana_016; INVENTARIO_ILEGIBLE pasa a FICHERO_ILEGIBLE en sus 2 usos), criterios citados (C1-C4 de TASK-064a, ADR F1-12 decision 2, F1-11 decision 1, decision de Carlos sobre --config), 14 tests mutados
+- rust-wasm-reviewer — 0fabe9a9
+- code-quality-reviewer — 0fabe9a9
+- 4D ronda 1 — 0fabe9a9: helper buscado (importar::fichero::sin_comillas reutilizada, crate::yaml::opciones), usos buscados (sin_comillas en importar y formato2; config_invalida e inventario_invalido en orden), criterios citados (IMP-1..3 y MEN-1..3 de rust-wasm, MEN-1..2 de code-quality, decision de Carlos sin-motivo), 9 tests mutados
