@@ -7,7 +7,7 @@ etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-182-helper-de-test-para-convertir-listas-de
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -35,3 +35,4 @@ MEN-3 de TASK-057a: los tests repiten la conversion de &[&str] a Vec<String>.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-10T08:30:30Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-10T08:31:17Z | approve | automatico | automatico | 0.22.0 |
