@@ -270,7 +270,7 @@ type Suborden = fn(&[String]) -> Result<Informe, Informe>;
 
 /// Las subordenes que leen sus opciones y devuelven un [`Informe`] (todas
 /// menos `instrucciones`, que escribe texto plano sin `--json`).
-const SUBORDENES: [(&str, Suborden); 7] = [
+const SUBORDENES: [(&str, Suborden); 8] = [
     ("validar", validar),
     ("veredicto", veredicto),
     ("anterior", anterior),
@@ -278,6 +278,7 @@ const SUBORDENES: [(&str, Suborden); 7] = [
     ("abiertos", abiertos),
     ("desde", desde),
     ("prompt", prompt),
+    ("auditorias", auditorias),
 ];
 
 fn validar(a: &[String]) -> Result<Informe, Informe> {
@@ -710,6 +711,47 @@ fn desde(a: &[String]) -> Result<Informe, Informe> {
     Ok(Informe::nuevo(NOMBRE, Resultado::Ok)
         .con("desde", desde.unwrap_or_else(|| "base".to_owned()))
         .con("motivo", motivo))
+}
+
+// --- Evolucion entre auditorias 4D (TASK-177) ----------------------------------
+
+/// `auditorias --anterior <md> --nueva <md>`: por D, los hallazgos nuevos,
+/// cerrados y abiertos ([`crate::regla4d::auditoria::comparar`]). Linea:
+/// `hallazgos ok anterior=<n> nueva=<n> nuevos= cerrados= abiertos=` y, por
+/// cada D, `<d>-nuevos= <d>-cerrados= <d>-abiertos=`. Un fichero sin tabla
+/// de hallazgos: `rechazada motivo=sin-tabla fichero=anterior|nueva`.
+fn auditorias(a: &[String]) -> Result<Informe, Informe> {
+    use crate::regla4d::auditoria::{DS, comparar, leer};
+    let o = opciones(a, &["--anterior", "--nueva"], &[])?;
+    let (Some(pa), Some(pn)) = (o.ruta("--anterior"), o.ruta("--nueva")) else {
+        return Err(uso("faltan-argumentos"));
+    };
+    let mut tablas = Vec::new();
+    for (nombre, p) in [("anterior", &pa), ("nueva", &pn)] {
+        let h = leer(&leer_entrada(p, TOPE_VALIDADOS)?);
+        if h.is_empty() {
+            return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", "sin-tabla")
+                .con("fichero", nombre)
+                .diagnostico(&txt::AUDITORIA_SIN_TABLA));
+        }
+        tablas.push(h);
+    }
+    let c = comparar(&tablas[0], &tablas[1]);
+    let total = |v: &[usize; 4]| v.iter().sum::<usize>().to_string();
+    let mut i = Informe::nuevo(NOMBRE, Resultado::Ok)
+        .con("anterior", tablas[0].len().to_string())
+        .con("nueva", tablas[1].len().to_string())
+        .con("nuevos", total(&c.nuevos))
+        .con("cerrados", total(&c.cerrados))
+        .con("abiertos", total(&c.abiertos));
+    for (k, d) in DS.iter().enumerate() {
+        i = i
+            .con(&format!("{d}-nuevos"), c.nuevos[k].to_string())
+            .con(&format!("{d}-cerrados"), c.cerrados[k].to_string())
+            .con(&format!("{d}-abiertos"), c.abiertos[k].to_string());
+    }
+    Ok(i)
 }
 
 // --- Candidatos 4D (TASK-170c) -------------------------------------------------
