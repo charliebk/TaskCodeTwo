@@ -1,0 +1,45 @@
+---
+id: TASK-185a
+titulo: "`## Modelos` y la orden `tc2 modelos` (parte a de TASK-185)"
+tipo: feature
+sprint: 0
+etiquetas: [metricas, coste]
+complejidad: media
+modelo_sugerido: sonnet
+estado: en-diseno
+plan_aprobado: false
+rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+asignado_a: charlie.bk@gmail.com
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-09
+actualizado: 2026-12-10
+dependencias: []
+---
+## Objetivo
+
+Parte a del troceo de TASK-185 (Columna modelo en ## Coste para medir el modelo usado), partes TASK-185a, TASK-185b en la rama feature/task-185-columna-modelo-en-coste-para-medir-el-mo.
+
+Lectura y escritura de la seccion (puro), la orden que la rellena desde las transcripciones, el catalogo y las referencias. Cubre el criterio 1 y los tests de lectura con y sin la seccion del criterio 3. Unos 55 min.
+
+Objetivo de la tarea entera:
+
+> Que ## Coste registre el modelo realmente usado por cada agente (columna modelo) y que tc2 metricas --acierto mida con ese modelo en lugar del anotado en el plan, como se decidio en TASK-089a (seguimiento).
+
+## Criterios de aceptacion
+
+- [ ] `## Modelos` (`| fuente | modelo |`) se lee por cabecera y se escribe sin reescribir filas; sin seccion o sin fila, el modelo queda sin dato, nunca inventado
+- [ ] `tc2 modelos TASK-NNN` anota el modelo de cada fuente de `## Coste` (agente o sesion) desde su transcripcion, nombra las que no encuentra y es idempotente
+- [ ] Tests de lectura con y sin la seccion y de la orden con transcripciones sinteticas
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-10T12:42:43Z | plan | automatico | persona | 0.22.0 |

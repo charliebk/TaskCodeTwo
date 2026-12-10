@@ -12,7 +12,7 @@ Carlos eligio la opcion recomendada: la tabla de 11 columnas no cambia y el mode
 
 ## Enfoque propuesto
 
-Duracion estimada: 100 min (de la rama abierta al cierre con merge; senales: 6 ficheros de codigo previstos (`tarea/modelos.rs` nuevo, `tarea/mod.rs`, la orden en `metricas/` o un modulo nuevo, `transcripcion.rs`, `metricas/acierto.rs`, `metricas/fila.rs`) mas el catalogo i18n y las referencias regeneradas, 2 capas (tarea y CLI), 3 criterios)
+Duracion estimada: 55 min (parte a del troceo; la tarea entera estimaba 100 min)
 
 1. **`## Modelos` en `tarea.md`.** Tabla `| fuente | modelo |`: una fila por fuente de `## Coste` (`agente:<id>` o `sesion:<id>`) con el modelo que uso.
    - Si una fuente uso varios modelos, va el de mas tokens de salida.
@@ -83,3 +83,7 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el mot
 ## Troceo aceptado
 
 Troceo aceptado por Carlos el 2026-12-10: TASK-185a (seccion ## Modelos y tc2 modelos) y TASK-185b (metricas --acierto con el modelo usado), en la misma rama.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-10: TASK-185a, TASK-185b, todas en la misma rama. Este plan es el de TASK-185a; las demas partes se planifican al empezarlas.
