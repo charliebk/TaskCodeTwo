@@ -109,3 +109,35 @@ fn ciclo_de_una_tarea_es_idempotente_y_solo_usa_la_lista_permitida() {
 
     registro_permitido(&g.registro());
 }
+
+/// H3 de la ronda 1 de TASK-176: un renombrado con cambios en `numstat`.
+/// Sin `--no-renames`, una fila con la ruta nueva y solo lo cambiado; con
+/// `--no-renames` (lo que usa el diluvio de `review`), la vieja borrada y la
+/// nueva entera.
+#[test]
+fn numstat_de_un_renombrado_con_y_sin_no_renames() {
+    let f = Fixture::nueva("numstat-renombrado");
+    let (_bare, clon) = f.remoto_y_clon();
+    let g = f.git();
+    escribir(&clon, "x.txt", &"linea\n".repeat(20));
+    f.crudo(&clon, &["add", "x.txt"]);
+    f.crudo(&clon, &["commit", "-q", "-m", "x"]);
+    f.crudo(&clon, &["mv", "x.txt", "y z.txt"]);
+    escribir(&clon, "y z.txt", &format!("{}otra\n", "linea\n".repeat(20)));
+    f.crudo(&clon, &["add", "-A"]);
+    f.crudo(&clon, &["commit", "-q", "-m", "y"]);
+
+    let con = git::numstat(&g, &clon, "prueba", &["-M", "HEAD~1", "HEAD", "--"]).unwrap();
+    assert_eq!(con, vec![("y z.txt".to_owned(), 1, 0)]);
+    let sin = git::numstat(
+        &g,
+        &clon,
+        "prueba",
+        &["--no-renames", "HEAD~1", "HEAD", "--"],
+    )
+    .unwrap();
+    assert_eq!(
+        sin,
+        vec![("x.txt".to_owned(), 0, 20), ("y z.txt".to_owned(), 21, 0)]
+    );
+}

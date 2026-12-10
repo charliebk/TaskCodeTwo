@@ -31,22 +31,29 @@ fn fuera_del_diluvio(ruta: &str) -> bool {
 }
 
 /// Los textos entre comillas invertidas de `plan` que parecen una ruta
-/// (llevan `/` o una extension, sin espacios), sin el `:linea` del final.
+/// (llevan `/` o una extension que no es solo de cifras, sin espacios, ni
+/// `*` ni `\`), sin el `:linea` ni el `#ancla` del final.
 pub fn rutas_del_plan(plan: &str) -> Vec<String> {
     let mut v: Vec<String> = Vec::new();
     for (i, trozo) in plan.split('`').enumerate() {
-        if i % 2 == 0 || trozo.is_empty() || trozo.contains(char::is_whitespace) {
+        if i % 2 == 0
+            || trozo.is_empty()
+            || trozo.contains(|c: char| c.is_whitespace() || c == '*' || c == '\\')
+        {
             continue;
         }
         let ruta = trozo
-            .split_once(':')
-            .map_or(trozo, |(r, _)| r)
+            .split([':', '#'])
+            .next()
+            .unwrap_or(trozo)
             .trim_start_matches("./");
         let nombre = ruta.rsplit('/').next().unwrap_or(ruta);
         let extension = nombre.rsplit_once('.').is_some_and(|(a, e)| {
-            !a.is_empty() && !e.is_empty() && e.chars().all(|c| c.is_ascii_alphanumeric())
+            !a.is_empty()
+                && e.chars().any(|c| c.is_ascii_alphabetic())
+                && e.chars().all(|c| c.is_ascii_alphanumeric())
         });
-        if (ruta.contains('/') || extension) && !v.iter().any(|r| r == ruta) {
+        if !ruta.is_empty() && (ruta.contains('/') || extension) && !v.iter().any(|r| r == ruta) {
             v.push(ruta.to_owned());
         }
     }
@@ -54,12 +61,14 @@ pub fn rutas_del_plan(plan: &str) -> Vec<String> {
 }
 
 /// Si `ruta` (del diff, desde la raiz) es la `citada` o esta dentro: igual,
-/// acabada en `/<citada>`, o dentro de la carpeta `citada/`.
+/// acabada en `/<citada>`, o dentro de la carpeta `citada`, con `/` final o
+/// sin el (`crates/tc2/src`, como la citan los planes: H1 de la ronda 1).
 fn casa(ruta: &str, citada: &str) -> bool {
-    match citada.strip_suffix('/') {
-        Some(carpeta) => ruta.starts_with(citada) || ruta.contains(&format!("/{carpeta}/")),
-        None => ruta == citada || ruta.ends_with(&format!("/{citada}")),
-    }
+    let carpeta = citada.strip_suffix('/').unwrap_or(citada);
+    ruta == citada
+        || ruta.ends_with(&format!("/{citada}"))
+        || ruta.starts_with(&format!("{carpeta}/"))
+        || ruta.contains(&format!("/{carpeta}/"))
 }
 
 /// Las rutas de `diff` que no casan con ninguna de `citadas`, sin las que
@@ -147,7 +156,9 @@ mod tests {
     fn rutas_del_plan_quita_linea_y_descarta_lo_que_no_es_ruta() {
         let plan = "Toca `crates/tc2/src/git/diff.rs:128-146`, `revision/mod.rs` y \
                     `lib.rs`; la carpeta `crates/tc2/src/regla4d/`. No son rutas: \
-                    `tc2 review`, `plan_aprobado`, `1.5`? y `.gitignore`. Repetida: `lib.rs`.";
+                    `tc2 review`, `plan_aprobado`, `1.5`, `v1.2`, `src/*.rs`, \
+                    `crates\\tc2\\x.rs` y `.gitignore`. Repetida: `lib.rs`. Con ancla: \
+                    `docs/guia.md#uso`.";
         assert_eq!(
             rutas_del_plan(plan),
             s(&[
@@ -155,8 +166,27 @@ mod tests {
                 "revision/mod.rs",
                 "lib.rs",
                 "crates/tc2/src/regla4d/",
-                "1.5",
+                "docs/guia.md",
             ])
+        );
+    }
+
+    /// H1 de la ronda 1: los planes citan carpetas sin `/` final.
+    #[test]
+    fn carpeta_citada_sin_barra_final() {
+        let diff = s(&[
+            "crates/tc2/src/regla4d/alcance.rs",
+            "xtask/src/regla4d/x.rs",
+        ]);
+        assert!(desviadas(&diff, &s(&["regla4d"])).is_empty());
+        assert_eq!(
+            desviadas(&diff, &s(&["crates/tc2/src/regla4d"])),
+            s(&["xtask/src/regla4d/x.rs"])
+        );
+        // Sin casar por prefijo suelto: `src/regla` no es la carpeta `regla4d`.
+        assert_eq!(
+            desviadas(&diff[..1], &s(&["src/regla"])),
+            diff[..1].to_vec()
         );
     }
 
