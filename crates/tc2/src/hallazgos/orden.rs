@@ -1112,14 +1112,18 @@ mod tests {
         sh(&raiz, &r, &["mv", "scripts/b.sh", "src/nuevo/b.sh"])?;
         sh(&raiz, &r, &["commit", "-q", "-m", "mueve"])?;
         let head = sh(&raiz, &r, &["rev-parse", "HEAD"])?;
-        sh(&raiz, &r, &["checkout", "-q", "develop"])?;
+        // El worktree, en una rama sin historia comun con `develop`: el
+        // merge-base sale de `--head`, no de `HEAD`.
+        sh(&raiz, &r, &["checkout", "-q", "--orphan", "suelta"])?;
+        sh(&raiz, &r, &["rm", "-rq", "--cached", "."])?;
+        sh(
+            &raiz,
+            &r,
+            &["commit", "-q", "--allow-empty", "-m", "suelta"],
+        )?;
         let g = Git::nuevo().con_entorno(entorno(&raiz));
         let s = super::candidatos_en(&g, &r, "develop", None, false, Idioma::Es);
-        assert!(
-            s.stdout.starts_with("hallazgos ok total=0 "),
-            "{}",
-            s.stdout
-        );
+        assert!(!s.stdout.contains("## Candidatos 4D"), "{}", s.stdout);
         let s = super::candidatos_en(&g, &r, "develop", Some(head.trim()), false, Idioma::Es);
         assert_eq!(s.codigo, 0, "{}", s.stderr);
         let vinetas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with("- ")).collect();
