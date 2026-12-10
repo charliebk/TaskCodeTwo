@@ -76,11 +76,9 @@ pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> Informe {
             .con("motivo", motivo)
             .diagnostico(&txt::USO_AUTO)
     };
-    match args {
-        [id] if crate::tarea::id_valido(id) => auto_en(e, id),
-        [_] => uso("id-invalido"),
-        [] => uso("sin-id"),
-        _ => uso("argumentos-de-mas"),
+    match crate::tarea::id_unico(args) {
+        Ok(id) => auto_en(e, id),
+        Err(motivo) => uso(motivo),
     }
 }
 

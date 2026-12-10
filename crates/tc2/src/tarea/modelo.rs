@@ -168,6 +168,27 @@ pub fn id_valido(id: &str) -> bool {
     resto.len() >= 3 && resto.bytes().all(|b| b.is_ascii_digit())
 }
 
+/// El `[id]` de una orden que empieza por el ID de la tarea y el resto de
+/// sus argumentos; el `Err` es el motivo de uso (`sin-id` o `id-invalido`)
+/// (TASK-181: lo comparten review, auto, start, finish y las de ciclo).
+pub fn id_primero(args: &[String]) -> Result<(&str, &[String]), &'static str> {
+    match args {
+        [] => Err("sin-id"),
+        [id, ..] if !id_valido(id) => Err("id-invalido"),
+        [id, resto @ ..] => Ok((id, resto)),
+    }
+}
+
+/// Como [`id_primero`] para una orden que solo recibe el ID: con mas
+/// argumentos, `argumentos-de-mas` antes de mirar el ID (IMP-1 de la ronda
+/// 1 de TASK-181: es el motivo que daban esas ordenes).
+pub fn id_unico(args: &[String]) -> Result<&str, &'static str> {
+    if args.len() > 1 {
+        return Err("argumentos-de-mas");
+    }
+    id_primero(args).map(|(id, _)| id)
+}
+
 /// El ID de la carpeta de tarea `carpeta`, con el prefijo `TASK-` comparado
 /// sin mayusculas (una `task-013/` puesta a mano es la `TASK-013`) y el resto
 /// segun [`id_valido`]. `None` si no es una carpeta de tarea.
@@ -1075,7 +1096,25 @@ impl TareaV1 {
 
 #[cfg(test)]
 mod tests {
-    use super::{ABIERTOS, CERRADOS, ESTADOS, ESTADOS_V1, id_de_carpeta};
+    use super::{ABIERTOS, CERRADOS, ESTADOS, ESTADOS_V1, id_de_carpeta, id_primero, id_unico};
+
+    /// TASK-181: el `[id]` de las ordenes, con sus motivos de uso.
+    #[test]
+    fn id_primero_e_id_unico() {
+        let a = |v: &[&str]| v.iter().map(|x| (*x).to_owned()).collect::<Vec<String>>();
+        assert_eq!(id_primero(&a(&[])), Err("sin-id"));
+        assert_eq!(id_primero(&a(&["TASK-1", "x"])), Err("id-invalido"));
+        let resto = a(&["x"]);
+        assert_eq!(
+            id_primero(&a(&["TASK-001", "x"])),
+            Ok(("TASK-001", resto.as_slice()))
+        );
+        assert_eq!(id_unico(&a(&[])), Err("sin-id"));
+        assert_eq!(id_unico(&a(&["task-001"])), Err("id-invalido"));
+        assert_eq!(id_unico(&a(&["TASK-001a"])), Ok("TASK-001a"));
+        assert_eq!(id_unico(&a(&["TASK-001", "x"])), Err("argumentos-de-mas"));
+        assert_eq!(id_unico(&a(&["TASK-1", "x"])), Err("argumentos-de-mas"));
+    }
 
     /// 4D-62 (venia de `alta`): `ABIERTOS` y `CERRADOS` parten `ESTADOS` en
     /// dos, sin solaparse, y el formato 1 es el 2 sin `descartada`. Si el

@@ -26,8 +26,8 @@ pub use cuerpo::{
 pub use modelo::{
     ABIERTOS, Asignado, CERRADOS, COMPLEJIDADES, DESCARTADA, EN_CURSO, EN_DISENO, EN_REVISION,
     ESTADOS, Heredado, LOGIN_MAX, PLANIFICADA, PREFIJO_HOTFIX, PREFIJO_LOTE, REGLAS, Rol, Roles,
-    TERMINADA, TIPOS, Tarea, TareaV1, base_de, id_de_carpeta, id_valido, login_valido,
-    rama_de_lote_valida, titulo_valido,
+    TERMINADA, TIPOS, Tarea, TareaV1, base_de, id_de_carpeta, id_primero, id_unico, id_valido,
+    login_valido, rama_de_lote_valida, titulo_valido,
 };
 
 /// Un `tarea.md` leido.

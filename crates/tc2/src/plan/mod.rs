@@ -89,12 +89,10 @@ pub fn orden(args: &[String], e: &Entorno<'_>) -> Informe {
 }
 
 fn orden_plan(args: &[String], e: &Entorno<'_>) -> Informe {
-    let Some((id, resto)) = args.split_first() else {
-        return uso("sin-id");
+    let (id, resto) = match crate::tarea::id_primero(args) {
+        Ok(par) => par,
+        Err(motivo) => return uso(motivo),
     };
-    if !crate::tarea::id_valido(id) {
-        return uso("id-invalido");
-    }
     let mut carril = None;
     let mut it = resto.iter();
     while let Some(a) = it.next() {
@@ -110,13 +108,12 @@ fn orden_plan(args: &[String], e: &Entorno<'_>) -> Informe {
 }
 
 fn orden_guardar(args: &[String], e: &Entorno<'_>) -> Informe {
-    let (id, destino, fichero) = match args {
-        [] => return uso("sin-id"),
-        [id, ..] if !crate::tarea::id_valido(id) => return uso("id-invalido"),
-        [_] => return uso("sin-destino"),
-        [_, _] => return uso("sin-fichero"),
-        [id, d, f] => (id, d, f),
-        _ => return uso("argumentos-de-mas"),
+    let (id, destino, fichero) = match crate::tarea::id_primero(args) {
+        Err(motivo) => return uso(motivo),
+        Ok((_, [])) => return uso("sin-destino"),
+        Ok((_, [_])) => return uso("sin-fichero"),
+        Ok((id, [d, f])) => (id, d, f),
+        Ok(_) => return uso("argumentos-de-mas"),
     };
     if destino_valido(destino).is_none() {
         let nombres: Vec<&str> = roles::todos().map(|r| r.id).collect();

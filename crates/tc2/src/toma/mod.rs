@@ -78,11 +78,9 @@ pub fn orden_con_solape(args: &[String], e: &Entorno<'_>) -> (Informe, Option<So
             .con("motivo", motivo)
             .diagnostico(&txt::USO_START)
     };
-    match args {
-        [id] if crate::tarea::id_valido(id) => start_con_solape(e, id),
-        [_] => (uso("id-invalido"), None),
-        [] => (uso("sin-id"), None),
-        _ => (uso("argumentos-de-mas"), None),
+    match crate::tarea::id_unico(args) {
+        Ok(id) => start_con_solape(e, id),
+        Err(motivo) => (uso(motivo), None),
     }
 }
 

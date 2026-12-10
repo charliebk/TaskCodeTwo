@@ -1,0 +1,55 @@
+---
+id: TASK-181
+titulo: "helper comun del parseo del id de tarea en las ordenes"
+tipo: fix
+sprint: 0
+etiquetas: [seguimiento-h7]
+complejidad: null
+modelo_sugerido: sonnet
+estado: en-revision
+plan_aprobado: true
+rama: fix/task-181-helper-comun-del-parseo-del-id-de-tarea
+asignado_a: charlie.bk@gmail.com
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: 3184438
+tokens_revision: 5930662
+creado: 2026-12-02
+actualizado: 2026-12-10
+dependencias: []
+---
+## Objetivo
+
+MEN-3 de TASK-054b: review, auto, toma, ciclo y finish repiten el parseo del argumento [id].
+
+## Criterios de aceptacion
+- [ ] un unico helper parsea el [id] y lo usan review, auto, toma, ciclo y finish
+- [ ] los tests de cada orden siguen en verde sin cambiar su comportamiento
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-10T06:49:55Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-10T06:50:15Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-10T06:50:17Z | start | automatico | persona | 0.22.0 |
+| 2026-12-10T07:29:56Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T08:05:22Z | review | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — d88216ca
+- 4D — d88216ca: helper buscado (id_valido reutilizado), usos buscados (las diez copias de [] => sin-id: review, auto, start, finish, liberar, descartar, resultado, autorrevision, reasignar y plan guardar), criterios citados (TASK-181), 2 tests mutados
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-10T07:29:56Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 20 | 11803 | 3166411 | 6204 | 1 | 3184438 | - | - |
+| 2026-12-10T07:44:32Z | revision | agente:a66f0d9c411103b07 | 120 | 143709 | 5760846 | 25987 | 7 | 5930662 | 1 | rust-wasm-reviewer |
+- rust-wasm-reviewer — bcc30dab
+- 4D ronda 1 — bcc30dab: helper buscado (id_primero reutilizado en pausa y plan), usos buscados (args.first y split_first seguidos de id_valido: pausa, reanudar, plan; approve queda por HITO), criterios citados (IMP-1 y MEN-1 de la ronda 1), 1 test mutado
