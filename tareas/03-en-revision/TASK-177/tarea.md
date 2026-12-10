@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 7481568
-tokens_revision: 7398625
+tokens_revision: 17714985
 creado: 2026-12-02
 actualizado: 2026-12-10
 dependencias: []
@@ -49,6 +49,7 @@ Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre a
 - rust-wasm-reviewer — 13355c93
 - code-quality-reviewer — 13355c93
 - 4D ronda 1 — 13355c93: usos buscados (comparar, leer y cita solo en auditoria.rs y la suborden auditorias), 4 tests nuevos y fixture ampliado, mutados (10 mutantes muertos)
+- 4D menores — sha: e1f936b6: ruta_sin_linea y el ID vacio solo en leer, 2 tests mutados
 
 ## Coste
 
@@ -57,3 +58,9 @@ Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre a
 | 2026-12-10T01:55:57Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 52 | 29431 | 7433808 | 18277 | 1 | 7481568 | - | - |
 | 2026-12-10T02:15:19Z | revision | agente:a72ba1353de0b58d3 | 122 | 144255 | 5835231 | 39436 | 13 | 6019044 | 1 | rust-wasm-reviewer |
 | 2026-12-10T02:15:19Z | revision | agente:aedb2fe84c03c2182 | 32 | 96827 | 1273655 | 9067 | 3 | 1379581 | 1 | code-quality-reviewer |
+| 2026-12-10T02:50:55Z | revision | agente:a1eb7e04addf26029 | 126 | 154329 | 7748858 | 42728 | 19 | 7946041 | 2 | rust-wasm-reviewer |
+| 2026-12-10T02:50:55Z | revision | agente:a6037a998c84ffd4d | 46 | 124005 | 2217127 | 29141 | 1 | 2370319 | 2 | code-quality-reviewer |
+
+## Verificacion ligera
+
+- 2026-12-10T02:51:01Z: ronda 2; commit revisado aea55fd1ca8835635da2cce19dd0cb61fd569961; commit verificado e1f936b6db604fa700960f72f998795e6f66c409; ficheros: crates/tc2/src/regla4d/auditoria.rs; corregidos: MEN-8, MEN-1; pendientes: ninguno
