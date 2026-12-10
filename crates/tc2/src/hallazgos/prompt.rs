@@ -48,6 +48,11 @@ impl Partes<'_> {
     pub fn cortado(&self) -> bool {
         self.bytes > self.tope
     }
+
+    /// Los candidatos 4D, si hay alguno (un fichero vacio no pone seccion).
+    pub fn candidatos(&self) -> Option<&str> {
+        self.candidatos.filter(|c| !c.trim().is_empty())
+    }
 }
 
 /// `t` cortado a `tope` bytes sin partir un caracter.
@@ -110,11 +115,11 @@ Estos hallazgos siguen abiertos; cierra solo los que el diff arregla (ver «Lo q
             abiertos,
         ));
     }
-    if let Some(candidatos) = p.candidatos.filter(|c| !c.trim().is_empty()) {
+    if let Some(candidatos) = p.candidatos() {
         s.push_str("\n## Candidatos 4D de la rama\n\n");
         s.push_str(
             "Posibles duplicaciones del PR que encontro `tc2 hallazgos candidatos` (Regla 4D): lineas nuevas que ya estaban en otro fichero de la base. \
-Comprueba en el diff si son duplicacion real antes de anotarlas.\n\n",
+Son de todo el PR: anota solo los de ficheros de tu diff, y comprueba en el si son duplicacion real.\n\n",
         );
         s.push_str(&dato::bloque(
             "Candidatos 4D (rutas y lineas del PR)",
@@ -156,6 +161,14 @@ mod tests {
         // TASK-178: los candidatos, cercados, antes del diff.
         let c = s.find("## Candidatos 4D de la rama").unwrap_or(usize::MAX);
         assert!(c < s.find("## Diff de las rutas").unwrap_or(0), "{s}");
+        // IMP-1 de rust: el texto hostil de los candidatos va en su cerca.
+        assert!(
+            s.contains(&dato::bloque(
+                "Candidatos 4D (rutas y lineas del PR)",
+                hostil
+            )),
+            "{s}"
+        );
         assert!(s.starts_with("Eres la revisora taskcode-plugin:rust-wasm-reviewer de TaskCode"));
         assert!(s.contains("AVISO: el diff ocupa 10 bytes y se ha cortado en 5"));
         assert!(s.ends_with(&format!(

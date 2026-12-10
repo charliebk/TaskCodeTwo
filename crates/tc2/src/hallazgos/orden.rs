@@ -986,10 +986,7 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
         .con("bytes", texto.len().to_string())
         .con("cortado", si(partes.cortado()))
         .con("abiertos", si(partes.abiertos.is_some()))
-        .con(
-            "candidatos",
-            si(texto.contains("\n## Candidatos 4D de la rama\n")),
-        ))
+        .con("candidatos", si(partes.candidatos().is_some())))
 }
 
 #[cfg(test)]
@@ -1150,7 +1147,11 @@ mod tests {
             std::fs::write(&p, t)?;
             Ok(p.to_str().ok_or("ruta no UTF-8")?.to_owned())
         };
-        let (ctx, diff, vacio) = (f("ctx.txt", "c")?, f("diff.txt", "d")?, f("vacio.md", "")?);
+        let (ctx, diff, vacio) = (
+            f("ctx.txt", "\n## Candidatos 4D de la rama\n")?,
+            f("diff.txt", "d")?,
+            f("vacio.md", "")?,
+        );
         let cand = f("cand.md", "## Candidatos 4D\n\n- `a.rs:1` ~ `b.rs:1`\n")?;
         let salida = d.join("p.md").to_str().ok_or("ruta no UTF-8")?.to_owned();
         for (extra, si) in [(Some(&cand), "si"), (Some(&vacio), "no"), (None, "no")] {
