@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i
 asignado_a: charlie.bk@gmail.com
@@ -27,8 +27,22 @@ dependencias: []
 Apartado de TASK-170: el revisor IA en CI no recibe los candidatos de tc2 hallazgos candidatos.
 
 ## Criterios de aceptacion
-- [ ] el prompt del revisor IA de CI incluye la seccion Candidatos 4D de la rama
-- [ ] sin candidatos o con fallo de git el prompt se genera igual
+- [x] el prompt del revisor IA de CI incluye la seccion Candidatos 4D de la rama
+- [x] sin candidatos o con fallo de git el prompt se genera igual
+
+## Resultado
+
+- `tc2 hallazgos candidatos --head <ref>`: lee los candidatos de ese commit, con el merge-base, el diff y los renombrados contra el, sin checkout. El revisor IA de CI sigue sin sacar nunca el arbol del PR.
+- `tc2 hallazgos prompt --candidatos <md>`: añade «Candidatos 4D de la rama» antes del diff, en una cerca de dato no fiable, y avisa de que los candidatos son de todo el PR. Sin candidatos, o con un fichero vacio, no hay seccion (`candidatos=no`).
+- `revision-ia.yml` saca los candidatos una vez con `--head "$HEAD_SHA"` desde la base, con `|| :`, y solo pasa `--candidatos` si salio la seccion. El lint de xtask exige esas piezas.
+
+Revision:
+- Ronda 1:
+  - IMPORTANTES corregidos: la cerca de los candidatos no tenia test (los dos revisores), y el lint no protegia el criterio 2 del workflow (calidad).
+  - MENORES corregidos: `candidatos=si` se decide con `Partes::candidatos()`, y el texto avisa de que son de todo el PR (no se filtran por revisora).
+- Ronda 2 (calidad aprobada; rust aprobada con correcciones):
+  - corregido: el texto de la seccion tiene test;
+  - aceptado: el lint comprueba piezas y no su orden.
 
 ## Transiciones
 
@@ -39,6 +53,7 @@ Apartado de TASK-170: el revisor IA en CI no recibe los candidatos de tc2 hallaz
 | 2026-12-10T03:17:20Z | start | automatico | persona | 0.22.0 |
 | 2026-12-10T04:11:35Z | review | automatico | persona | 0.22.0 |
 | 2026-12-10T04:23:39Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T05:27:24Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -63,3 +78,10 @@ Apartado de TASK-170: el revisor IA en CI no recibe los candidatos de tc2 hallaz
 ## Verificacion ligera
 
 - 2026-12-10T05:03:07Z: ronda 2; commit revisado 6357edca3a8b77d203444d8706daaeb23dafccc9; commit verificado be4966f62958498f40689b8e39fbe531530602a7; ficheros: crates/tc2/src/hallazgos/prompt.rs; corregidos: MEN-4; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 50 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 130 min
+- Paso de la hora: 130 min reales frente a 50 estimados
+- Cierre (finish): 1446 s, de 2026-12-10T05:03:18Z a 2026-12-10T05:27:24Z
