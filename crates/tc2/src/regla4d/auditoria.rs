@@ -117,40 +117,50 @@ fn cita(texto: &str, id: &str) -> bool {
     })
 }
 
-/// La comparacion de `anterior` con `nueva`: primero las citas de ID, despues
-/// D y fichero, cada anterior con una sola nueva.
+/// La comparacion de `anterior` con `nueva`: primero las citas de ID (una
+/// fila nueva que cita varios IDs anteriores los deja todos abiertos: IMP-1
+/// de la ronda 1), despues D y fichero, uno a uno.
+///
+/// - `abiertos`: los anteriores que siguen, en la D de la fila nueva que los
+///   recoge;
+/// - `cerrados`: los anteriores sin pareja, en su D;
+/// - `nuevos`: las filas nuevas sin pareja, en su D.
+///
+/// Asi `cerrados + abiertos` es el total de la anterior. Por D solo cuadra si
+/// ningun hallazgo cambia de D, porque `abiertos` va en la D nueva.
 pub fn comparar(anterior: &[Hallazgo], nueva: &[Hallazgo]) -> Comparacion {
-    let mut usado = vec![false; anterior.len()];
+    // Para cada anterior, la D de la fila nueva que lo recoge.
+    let mut sigue: Vec<Option<usize>> = vec![None; anterior.len()];
     let mut pareja = vec![false; nueva.len()];
     for (j, n) in nueva.iter().enumerate() {
-        if let Some(i) = (0..anterior.len()).find(|&i| !usado[i] && cita(&n.texto, &anterior[i].id))
-        {
-            usado[i] = true;
-            pareja[j] = true;
+        for (i, a) in anterior.iter().enumerate() {
+            if sigue[i].is_none() && cita(&n.texto, &a.id) {
+                sigue[i] = Some(n.d);
+                pareja[j] = true;
+            }
         }
     }
     for (j, n) in nueva.iter().enumerate() {
         if pareja[j] {
             continue;
         }
-        if let Some(i) = (0..anterior.len())
-            .find(|&i| !usado[i] && anterior[i].d == n.d && anterior[i].fichero == n.fichero)
-        {
-            usado[i] = true;
+        if let Some(i) = (0..anterior.len()).find(|&i| {
+            sigue[i].is_none() && anterior[i].d == n.d && anterior[i].fichero == n.fichero
+        }) {
+            sigue[i] = Some(n.d);
             pareja[j] = true;
         }
     }
     let mut c = Comparacion::default();
     for (n, p) in nueva.iter().zip(&pareja) {
-        if *p {
-            c.abiertos[n.d] += 1;
-        } else {
+        if !p {
             c.nuevos[n.d] += 1;
         }
     }
-    for (a, u) in anterior.iter().zip(&usado) {
-        if !u {
-            c.cerrados[a.d] += 1;
+    for (a, s) in anterior.iter().zip(&sigue) {
+        match s {
+            Some(d) => c.abiertos[*d] += 1,
+            None => c.cerrados[a.d] += 1,
         }
     }
     c
@@ -214,6 +224,25 @@ mod tests {
         sin[1].texto = "| 4D-02 | Diluvio | MENOR | crates/z.rs:3 | sigue | 1 |".to_owned();
         let c = comparar(&leer(PRIMERA), &sin);
         assert_eq!((c.abiertos[2], c.nuevos[2], c.cerrados[2]), (0, 1, 2));
+    }
+
+    /// IMP-1 de la ronda 1: `4D-80` de la segunda auditoria cita A5-11 y
+    /// A5-12; los dos siguen abiertos, y en la D de la fila nueva.
+    #[test]
+    fn una_fila_que_cita_dos_ids_los_deja_abiertos() {
+        let anterior = "| ID | Regla | fichero:línea |
+|---|---|---|
+            | [A5-11](#a5-11) | D3 | `x.rs:1` |
+            | [A5-12](#a5-12) | D1 | `y.rs:2` |
+";
+        let nueva = "| ID | D | Fichero | Hallazgo |
+|---|---|---|---|
+            | 4D-80 | Diluvio | z.rs:3 | Casos A5-11 y A5-12, abiertos |
+";
+        let c = comparar(&leer(anterior), &leer(nueva));
+        assert_eq!(c.abiertos, [0, 0, 2, 0]);
+        assert_eq!(c.cerrados, [0; 4]);
+        assert_eq!(c.nuevos, [0; 4]);
     }
 
     #[test]
