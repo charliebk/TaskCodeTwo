@@ -44,18 +44,16 @@ fn d_de(celda: &str) -> Option<usize> {
     }
 }
 
-/// La ruta de una celda sin `./` delante ni el `:linea` (o `:a-b`) del
-/// final; un `:` que no va seguido de cifras se queda (`C:\x`).
+/// La ruta de una celda sin `./` delante y cortada en el primer `:` seguido
+/// de una cifra (`a.rs:10`, `a.rs:10-12`, `a.rs:10 (fn x)`); un `:` que no
+/// va seguido de cifra se queda (`C:\x`).
 fn ruta_sin_linea(celda: &str) -> &str {
     let r = celda.trim_start_matches("./");
-    match r.rsplit_once(':') {
-        Some((ruta, linea))
-            if !linea.is_empty() && linea.chars().all(|c| c.is_ascii_digit() || c == '-') =>
-        {
-            ruta
-        }
-        _ => r,
-    }
+    let corte = r
+        .match_indices(':')
+        .map(|(i, _)| i)
+        .find(|&i| r[i + 1..].starts_with(|c: char| c.is_ascii_digit()));
+    corte.map_or(r, |i| &r[..i])
 }
 
 /// Las celdas de una fila `| a | b |`, recortadas. Una `|` dentro de una
@@ -108,6 +106,10 @@ pub fn leer(md: &str) -> Vec<Hallazgo> {
             .strip_prefix('[')
             .and_then(|r| r.split_once(']'))
             .map_or(*id, |(i, _)| i);
+        // Un ID vacio "citaria" cualquier fila (MEN-8 de calidad, ronda 2).
+        if id.is_empty() {
+            continue;
+        }
         // La fila sin su celda ID, para que el ID propio no cuente como cita
         // de uno anterior con el mismo numero (IMP-1 de rust en la ronda 1).
         let texto = c
@@ -309,11 +311,20 @@ mod tests {
     fn bom_y_rutas() {
         let md = "\u{feff}| ID | D | Fichero |\n|---|---|---|\n\
                   | A | D1 | ./crates/a.rs:3 |\n| B | D1 | C:\\x\\a.rs:10-12 |\n\
-                  | C | D1 | sin/linea.rs |\n| E | D1 | C:\\x\\b.rs |\n";
+                  | C | D1 | sin/linea.rs |\n| E | D1 | C:\\x\\b.rs |\n\
+                  | F | D1 | a.rs:10 (fn x) |\n|  | D1 | vacio.rs:1 |\n";
         let f: Vec<String> = leer(md).into_iter().map(|x| x.fichero).collect();
+        // MEN-1 de rust (ronda 2): texto tras la linea; MEN-8 de calidad: el
+        // ID vacio no entra.
         assert_eq!(
             f,
-            ["crates/a.rs", "C:\\x\\a.rs", "sin/linea.rs", "C:\\x\\b.rs"]
+            [
+                "crates/a.rs",
+                "C:\\x\\a.rs",
+                "sin/linea.rs",
+                "C:\\x\\b.rs",
+                "a.rs"
+            ]
         );
     }
 
