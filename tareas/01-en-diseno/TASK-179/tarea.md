@@ -7,7 +7,7 @@ etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-179-descartar-el-codigo-movido-en-los-candid
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -36,3 +36,4 @@ IMP-3 e IMP-4 aceptados en TASK-170c: con una copia exacta que ordena antes, git
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-10T05:27:42Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-10T05:28:34Z | approve | automatico | automatico | 0.22.0 |
