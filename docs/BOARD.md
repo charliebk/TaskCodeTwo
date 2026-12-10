@@ -8,7 +8,7 @@
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
-TASK-063   F9-1 taskctl actualizar --simular                                                                (sin asignar)
+TASK-063b  bloques de adopcion (uso, hecho a mano, sin clasificar) (parte b de TASK-063)                    (sin asignar)
 TASK-064   F9-2 taskctl actualizar                                                                          (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
 TASK-066   F9-4 Suite E2E del flujo con dos personas a la vez                                               (sin asignar)
@@ -31,7 +31,7 @@ TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet     
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 175
+## Terminadas (04-terminadas) — 176
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -109,6 +109,7 @@ TASK-061b  adaptador GitLab (parte b de TASK-061)                               
 TASK-061c  orden tc2 espejo (parte c de TASK-061)                                                                                     charlie.bk@gmail.com
 TASK-062a  referencia generada y ayuda en el terminal (parte a de TASK-062)                                                           charlie.bk@gmail.com
 TASK-062b  guía de una página y ensayo cronometrado (parte b de TASK-062)                                                             charlie.bk@gmail.com
+TASK-063a  planificar y --simular con movimientos, config, precondiciones y estado real (parte a de TASK-063)                         charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                            charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                  charlie.bk@gmail.com
 TASK-075   F1-17 ADR progreso en vivo y estimacion de tiempo                                                                          charlie.bk@gmail.com

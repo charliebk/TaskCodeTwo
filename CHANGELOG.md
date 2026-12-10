@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-063a (feature) — planificar y --simular con movimientos, config, precondiciones y estado real (parte a de TASK-063) (2026-12-10)
 - TASK-185b (feature) — `metricas --acierto` con el modelo usado (parte b de TASK-185) (2026-12-10)
 - TASK-185a (feature) — `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185) (2026-12-10)
 - TASK-183 (fix) — unificar los comparadores de globs (2026-12-10)
