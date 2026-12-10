@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-176-avisos-de-desviacion-y-diluvio-de-la-reg
 asignado_a: charlie.bk@gmail.com
@@ -27,9 +27,32 @@ dependencias: []
 Parte 4 de TASK-170, apartada por Carlos: desviacion y diluvio solo como aviso, sin bloquear.
 
 ## Criterios de aceptacion
-- [ ] tc2 review avisa, sin bloquear, de un diff que se desvia del plan aprobado
-- [ ] tc2 review avisa, sin bloquear, de un diff que pasa del umbral de diluvio
-- [ ] ningun aviso cambia el codigo de salida
+- [x] tc2 review avisa, sin bloquear, de un diff que se desvia del plan aprobado
+- [x] tc2 review avisa, sin bloquear, de un diff que pasa del umbral de diluvio
+- [x] ningun aviso cambia el codigo de salida
+
+## Resultado
+
+Hecho: con el plan aprobado, `tc2 review` añade a sus avisos (linea y `roles.revision`) la desviacion y el diluvio de la Regla 4D, sin rechazar ni cambiar el codigo de salida:
+- `desviacion:<ruta>` por cada fichero del diff que el `plan-final.md` no cita (como mucho 5, mas `desviacion-mas:<n>`), o `plan-sin-rutas`. Casan la ruta exacta, el sufijo y la carpeta, con `/` final o sin el. No cuentan tareas, tests, CHANGELOG, Cargo.lock ni la referencia generada.
+- `diluvio:<lineas>/<umbral>` si las lineas de codigo (sin docs, tests ni tareas) pasan de 10 por minuto de la `Duracion estimada`, o de 600 sin ella.
+- `plan-no-leido` o `numstat-no-leido` si falta el dato.
+
+El modulo puro es `regla4d/alcance.rs`. El parseo de `--numstat -z` se extrajo de `diff-tarea` a `git::numstat`, que ahora comparten.
+
+Decisiones de Carlos (2026-12-09):
+- Umbral de diluvio de 10 por minuto, medido en las 9 tareas anteriores: entre 1 y 7 lineas por minuto, y 11 la 180a.
+- Desviacion contra las rutas citadas en el plan.
+- Tarea entera.
+
+Revision (rust-wasm):
+- Ronda 1. Corregidos: el IMPORTANTE de las carpetas citadas sin `/` final, que daban desviacion en todos sus ficheros; la lectura de rutas del plan, que tomaba por rutas anclas, globs, barras invertidas y versiones como `v1.2`; y el test del renombrado en `numstat`. Aceptado: `duracion_estimada` solo entiende el formato de la plantilla.
+- Ronda 2 (acotada), aprobada con correcciones: IMPORTANTE verificado. Corregido el test del prefijo suelto, que no lo ejercitaba. Aceptado que el literal `--no-renames` de `avisos_4d` no tenga mutante propio.
+
+Limites:
+- El casado por sufijo es laxo: `lib.rs` citado casa con cualquier `lib.rs`.
+- Un acento grave suelto en el plan desplaza la lectura de rutas.
+- Sin plan aprobado no hay avisos 4D.
 
 ## Transiciones
 
@@ -40,6 +63,7 @@ Parte 4 de TASK-170, apartada por Carlos: desviacion y diluvio solo como aviso, 
 | 2026-12-09T23:20:48Z | start | automatico | persona | 0.22.0 |
 | 2026-12-09T23:52:35Z | review | automatico | persona | 0.22.0 |
 | 2026-12-10T00:16:06Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T01:22:18Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -60,3 +84,10 @@ Parte 4 de TASK-170, apartada por Carlos: desviacion y diluvio solo como aviso, 
 ## Verificacion ligera
 
 - 2026-12-10T00:58:33Z: ronda 2; commit revisado b6a2686ef3da11f3ae65f6315e2f452322baa528; commit verificado bc61534bbc2a2f6e1ebcbebdcc555afe7f4fe039; ficheros: crates/tc2/src/regla4d/alcance.rs; corregidos: MEN-4; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 75 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 122 min
+- Paso de la hora: 122 min reales frente a 75 estimados
+- Cierre (finish): 1411 s, de 2026-12-10T00:58:47Z a 2026-12-10T01:22:18Z
