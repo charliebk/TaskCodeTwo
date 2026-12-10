@@ -38,3 +38,9 @@ IMP-3 e IMP-4 aceptados en TASK-170c: con una copia exacta que ordena antes, git
 | 2026-12-10T05:27:42Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T05:28:34Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T05:28:36Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 3ae7e004
+- code-quality-reviewer — 3ae7e004
+- 4D — 3ae7e004: helper buscado (exigir, Candidato, hasta de TASK-178 reutilizados; renombres sustituido por borrados y borrado sin otros usos), usos buscados (renombres solo en leer_candidatos), criterios citados (TASK-179 en cada cambio), 5 tests mutados
