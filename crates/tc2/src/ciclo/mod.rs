@@ -105,12 +105,11 @@ fn uso(nombre: &str, motivo: &str, m: impl Into<Mensaje>) -> Informe {
 /// `uso motivo=motivo-invalido`. Nada se lee ni se escribe antes.
 pub fn orden_descartar(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(DESCARTAR, motivo, &txt::USO_DESCARTAR);
-    match args {
-        [] => u("sin-id"),
-        [id, ..] if !crate::tarea::id_valido(id) => u("id-invalido"),
-        [_] => u("sin-motivo"),
-        [id, m] if motivo_valido(m) => descartar_en(e, id, m),
-        [_, _] => uso(
+    match crate::tarea::id_primero(args) {
+        Err(motivo) => u(motivo),
+        Ok((_, [])) => u("sin-motivo"),
+        Ok((id, [m])) if motivo_valido(m) => descartar_en(e, id, m),
+        Ok((_, [_])) => uso(
             DESCARTAR,
             "motivo-invalido",
             Mensaje::nuevo(&txt::MOTIVO_INVALIDO).con("max", MOTIVO_MAX.to_string()),
@@ -126,12 +125,11 @@ pub fn orden_descartar(args: &[String], e: &Entorno<'_>) -> Informe {
 /// guardar`), como `tc2 guardar`: el repo va antes que las rutas.
 pub fn orden_resultado(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(resultado::NOMBRE, motivo, &txt::USO_RESULTADO);
-    let (id, fichero) = match args {
-        [] => return u("sin-id"),
-        [id, ..] if !crate::tarea::id_valido(id) => return u("id-invalido"),
-        [_] => return u("sin-fichero"),
-        [id, f] => (id, f),
-        _ => return u("argumentos-de-mas"),
+    let (id, fichero) = match crate::tarea::id_primero(args) {
+        Err(motivo) => return u(motivo),
+        Ok((_, [])) => return u("sin-fichero"),
+        Ok((id, [f])) => (id, f),
+        Ok(_) => return u("argumentos-de-mas"),
     };
     let i = match paso_resultado(e, id, fichero) {
         Ok(i) | Err(i) => i,
@@ -163,11 +161,10 @@ fn paso_resultado(e: &Entorno<'_>, id: &str, fichero: &str) -> Result<Informe, I
 /// que va igual entrecomillada que suelta.
 pub fn orden_autorrevision(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(autorrevision::NOMBRE, motivo, &txt::USO_AUTORREVISION);
-    let (id, linea) = match args {
-        [] => return u("sin-id"),
-        [id, ..] if !crate::tarea::id_valido(id) => return u("id-invalido"),
-        [_] => return u("sin-linea"),
-        [id, resto @ ..] => (id, resto.join(" ")),
+    let (id, linea) = match crate::tarea::id_primero(args) {
+        Err(motivo) => return u(motivo),
+        Ok((_, [])) => return u("sin-linea"),
+        Ok((id, resto)) => (id, resto.join(" ")),
     };
     let i = match paso_autorrevision(e, id, &linea) {
         Ok(i) | Err(i) => i,
@@ -258,11 +255,9 @@ pub fn orden_pausa(
 /// `liberar TASK-NNN` (sin `--json`, que quita `lib.rs`).
 pub fn orden_liberar(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(LIBERAR, motivo, &txt::USO_LIBERAR);
-    match args {
-        [id] if crate::tarea::id_valido(id) => dejar_en(e, id, None),
-        [_] => u("id-invalido"),
-        [] => u("sin-id"),
-        _ => u("argumentos-de-mas"),
+    match crate::tarea::id_unico(args) {
+        Ok(id) => dejar_en(e, id, None),
+        Err(motivo) => u(motivo),
     }
 }
 
@@ -270,12 +265,11 @@ pub fn orden_liberar(args: &[String], e: &Entorno<'_>) -> Informe {
 /// login, `uso motivo=sin-login`. Nada se lee ni se escribe antes.
 pub fn orden_reasignar(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(REASIGNAR, motivo, &txt::USO_REASIGNAR);
-    match args {
-        [] => u("sin-id"),
-        [id, ..] if !crate::tarea::id_valido(id) => u("id-invalido"),
-        [_] => u("sin-login"),
-        [id, login] => dejar_en(e, id, Some(login)),
-        _ => u("argumentos-de-mas"),
+    match crate::tarea::id_primero(args) {
+        Err(motivo) => u(motivo),
+        Ok((_, [])) => u("sin-login"),
+        Ok((id, [login])) => dejar_en(e, id, Some(login)),
+        Ok(_) => u("argumentos-de-mas"),
     }
 }
 

@@ -72,11 +72,9 @@ pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> (Informe, Option<Res
             .con("motivo", motivo)
             .diagnostico(&txt::USO_FINISH)
     };
-    match args {
-        [id] if crate::tarea::id_valido(id) => terminar_en(e, id),
-        [_] => (uso("id-invalido"), None),
-        [] => (uso("sin-id"), None),
-        _ => (uso("argumentos-de-mas"), None),
+    match crate::tarea::id_unico(args) {
+        Ok(id) => terminar_en(e, id),
+        Err(motivo) => (uso(motivo), None),
     }
 }
 
