@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b, TASK-181, TASK-182, TASK-183, TASK-185
+- **En marcha:** TASK-181 (en diseño)
+- **Listas para empezar:** TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b, TASK-182, TASK-183, TASK-185
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -312,7 +312,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-179 | descartar el codigo movido en los candidatos 4D | — | — | ✅ terminada |
 | — | TASK-180a | tc2 carril y workflow que publica el check carril (parte a de TASK-180) | — | — | ✅ terminada |
 | 22 | TASK-180b | el check carril impone las puertas del carril (parte b de TASK-180) | — | TASK-180a | lista para empezar |
-| 23 | TASK-181 | helper comun del parseo del id de tarea en las ordenes | — | — | lista para empezar |
+| 23 | TASK-181 | helper comun del parseo del id de tarea en las ordenes | — | — | ▶ en diseño |
 | 24 | TASK-182 | helper de test para convertir listas de str en Vec de String | — | — | lista para empezar |
 | 25 | TASK-183 | unificar los comparadores de globs | — | — | lista para empezar |
 | — | TASK-184 | tc2 resultado: escribir el Resultado de una tarea en la rama de estado | — | — | ✅ terminada |
