@@ -29,10 +29,10 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
-TASK-185   Columna modelo en ## Coste para medir el modelo usado                                            (sin asignar)
+TASK-185b  `metricas --acierto` con el modelo usado (parte b de TASK-185)                                   (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 173
+## Terminadas (04-terminadas) — 174
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -210,4 +210,5 @@ TASK-181   helper comun del parseo del id de tarea en las ordenes               
 TASK-182   helper de test para convertir listas de str en Vec de String                                                               charlie.bk@gmail.com
 TASK-183   unificar los comparadores de globs                                                                                         charlie.bk@gmail.com
 TASK-184   tc2 resultado: escribir el Resultado de una tarea en la rama de estado                                                     charlie.bk@gmail.com
+TASK-185a  `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185)                                                                charlie.bk@gmail.com
 ```

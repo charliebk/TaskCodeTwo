@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
 asignado_a: charlie.bk@gmail.com
@@ -34,9 +34,31 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `## Modelos` (`| fuente | modelo |`) se lee por cabecera y se escribe sin reescribir filas; sin seccion o sin fila, el modelo queda sin dato, nunca inventado
-- [ ] `tc2 modelos TASK-NNN` anota el modelo de cada fuente de `## Coste` (agente o sesion) desde su transcripcion, nombra las que no encuentra y es idempotente
-- [ ] Tests de lectura con y sin la seccion y de la orden con transcripciones sinteticas
+- [x] `## Modelos` (`| fuente | modelo |`) se lee por cabecera y se escribe sin reescribir filas; sin seccion o sin fila, el modelo queda sin dato, nunca inventado
+- [x] `tc2 modelos TASK-NNN` anota el modelo de cada fuente de `## Coste` (agente o sesion) desde su transcripcion, nombra las que no encuentra y es idempotente
+- [x] Tests de lectura con y sin la seccion y de la orden con transcripciones sinteticas
+
+## Resultado
+
+- Por decision de Carlos (2026-12-10), la tabla de 11 columnas de `## Coste` no cambia: el plugin descarta las filas de 12. En su lugar hay una seccion nueva, `## Modelos` (`| fuente | modelo |`, en `tarea/modelos.rs`):
+  - se lee por cabecera, en cualquier orden de columnas;
+  - solo anade filas, nunca las reescribe;
+  - sin seccion o sin fila, el modelo queda «sin dato».
+- Orden nueva, `tc2 modelos TASK-NNN` (`ciclo/modelos.rs`):
+  - para cada fuente de `## Coste` sin modelo, lee su transcripcion de Claude Code (`transcripcion::ruta_de_agente` para los subagentes y `ruta_de_sesion` para las sesiones);
+  - anota el modelo con mas tokens de salida (`transcripcion::modelo_de`, que comparte el parseo con `sumar_uso`);
+  - las fuentes sin transcripcion salen en `sin-modelo=`, sin inventar nada;
+  - es idempotente y funciona solo con la tarea abierta.
+- La referencia `docs/referencia*.md` incluye la orden.
+
+Revision (una ronda, aprobada por rust-wasm-reviewer y code-quality-reviewer):
+- Sin CRITICOS ni IMPORTANTES.
+- El revisor de Rust comprobo la orden con el binario real: idempotente, `## Coste` intacto e ids hostiles rechazados.
+- MENORES:
+  - MEN-1 (una tabla sin sus columnas no se toca) y MEN-2 (test de sesion con ruta): corregidos.
+  - MEN-3 (test de integracion de la orden): aceptado.
+  - MEN-4 (ids de Bedrock y Vertex con `:` quedan sin modelo): aceptado.
+- El uso del modelo en `metricas --acierto` es la TASK-185b.
 
 ## Transiciones
 
@@ -46,6 +68,7 @@ Objetivo de la tarea entera:
 | 2026-12-10T12:43:59Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T12:44:01Z | start | automatico | persona | 0.22.0 |
 | 2026-12-10T13:33:24Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T14:27:14Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -65,3 +88,10 @@ Objetivo de la tarea entera:
 ## Verificacion ligera
 
 - 2026-12-10T14:00:03Z: ronda 1; commit revisado 21dabab3899d494db25158ce74563bacc3053a7b; commit verificado 78e09c082672731ee6ba883fc9fd2bdeb07372a1; ficheros: crates/tc2/src/ciclo/modelos.rs, crates/tc2/src/tarea/modelos.rs; corregidos: MEN-1, MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 103 min
+- Paso de la hora: 103 min reales frente a 55 estimados
+- Cierre (finish): 1608 s, de 2026-12-10T14:00:26Z a 2026-12-10T14:27:14Z

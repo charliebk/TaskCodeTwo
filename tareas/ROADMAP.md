@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-185a (en diseño)
+- **En marcha:** TASK-185b (en diseño)
 - **Listas para empezar:** TASK-063, TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -247,7 +247,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-64 de 67 terminadas.
+65 de 67 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -316,5 +316,5 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-182 | helper de test para convertir listas de str en Vec de String | — | — | ✅ terminada |
 | — | TASK-183 | unificar los comparadores de globs | — | — | ✅ terminada |
 | — | TASK-184 | tc2 resultado: escribir el Resultado de una tarea en la rama de estado | — | — | ✅ terminada |
-| 23 | TASK-185a | `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185) | media | — | ▶ en diseño |
-| 24 | TASK-185b | `metricas --acierto` con el modelo usado (parte b de TASK-185) | media | TASK-185a | espera a TASK-185a |
+| — | TASK-185a | `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185) | media | — | ✅ terminada |
+| 23 | TASK-185b | `metricas --acierto` con el modelo usado (parte b de TASK-185) | media | TASK-185a | ▶ en diseño |

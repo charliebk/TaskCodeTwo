@@ -6,16 +6,16 @@ sprint: 0
 etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 664486
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-10
@@ -31,3 +31,16 @@ El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuen
 ## Criterios de aceptacion
 - [ ] `tc2 metricas --acierto` usa el modelo de `## Modelos` cuando lo hay y el anotado solo cuando falta, y la salida dice de donde sale
 - [ ] Test del acierto con un modelo usado distinto del anotado
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-10T14:27:40Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-10T14:31:17Z | approve | automatico | automatico | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-10T14:31:16Z | diseno | agente:a81060f432d492532,a5f30cdbf02dc536a,aef874a56ae672ecb | 42 | 127962 | 518632 | 17850 | 35 | 664486 | - | - |
