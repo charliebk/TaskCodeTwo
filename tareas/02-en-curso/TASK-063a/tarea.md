@@ -54,3 +54,9 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T16:10:19Z | diseno | agente:a10b83b243947065d | 14 | 61211 | 227272 | 8509 | 21 | 297006 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 4a6f40d0
+- code-quality-reviewer — 4a6f40d0
+- 4D — 4a6f40d0: helper buscado (Vista::nueva y leer_varios para leer el commit con un cat-file --batch, LineaAccion de init y desinstalar, tarea::leer y yaml::partir, config::leer, git::commit_de, exigir y localizar_principal, huella, distribucion::sha256; GIT_OPTIONAL_LOCKS ya lo fija el puerto y se quito el entorno propio), usos buscados (despacho de actualizar y sin-cli en src y tests), criterios citados (TASK-063a, ADR F1-12 decisiones 1 y 2, decision de Carlos de trocear), 8 tests mutados (1 equivalente, quitado)
