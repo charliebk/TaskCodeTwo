@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuen
 |---|---|---|---|---|
 | 2026-12-10T14:27:40Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T14:31:17Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-10T14:31:18Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
