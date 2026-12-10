@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
 asignado_a: charlie.bk@gmail.com
@@ -29,8 +29,27 @@ Parte b del troceo de TASK-185 (Columna modelo en ## Coste para medir el modelo 
 El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuente en la salida. Cubre el criterio 2 y el test de acierto con un modelo usado distinto del anotado. Unos 45 min.
 
 ## Criterios de aceptacion
-- [ ] `tc2 metricas --acierto` usa el modelo de `## Modelos` cuando lo hay y el anotado solo cuando falta, y la salida dice de donde sale
-- [ ] Test del acierto con un modelo usado distinto del anotado
+- [x] `tc2 metricas --acierto` usa el modelo de `## Modelos` cuando lo hay y el anotado solo cuando falta, y la salida dice de donde sale
+- [x] Test del acierto con un modelo usado distinto del anotado
+
+## Resultado
+
+- `tc2 metricas --acierto` (y el bloque de acierto de `--informe X.Y.Z`) toma el modelo de cada rol de `## Modelos`, mediante `Cuerpo::modelo_usado_en(fase)`:
+  - si todas las fuentes de las filas de `## Coste` de esa fase tienen modelo, es ese modelo;
+  - si son varios distintos, `mixto`, porque los tokens no se desglosan por modelo;
+  - si alguna fuente no tiene fila, o hay una fila `manual`, se usa el anotado en la tarea, como antes.
+- La salida dice de donde sale el modelo:
+  - JSON: campo nuevo `fuente_modelo: {usado, anotado}` en cada grupo de la dimension `modelo`; los campos que habia no cambian;
+  - texto: una linea por grupo bajo la tabla, sin columnas nuevas.
+- `NOTA_ACIERTO`, que decia «el anotado, no el usado», se reescribe en es y en junto a sus tests.
+- El troceo de fuentes de `fuentes_de_coste` se extrae a `fuentes_de` y se reutiliza.
+
+Revision (una ronda, aprobada por rust-wasm-reviewer):
+- Sin CRITICOS ni IMPORTANTES.
+- El parecido del 99 % entre `anotada` y `eleccion` que aviso `review` era una falsa alarma.
+- MENORES:
+  - MEN-1, `manual` mezclado en la fase: corregido, ahora deja el anotado.
+  - MEN-2, `fuente_modelo` en otras dimensiones sin test: corregido con aserciones.
 
 ## Transiciones
 
@@ -40,6 +59,7 @@ El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuen
 | 2026-12-10T14:31:17Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T14:31:18Z | start | automatico | persona | 0.22.0 |
 | 2026-12-10T15:08:55Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T16:01:18Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -58,3 +78,10 @@ El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuen
 ## Verificacion ligera
 
 - 2026-12-10T15:35:12Z: ronda 1; commit revisado a17ea6fa2e43486b518af2aec6b1ce1203f98764; commit verificado d6cb07247bf6aff33ab5c0f8628436dcd8b56220; ficheros: crates/tc2/src/metricas/mod.rs, crates/tc2/src/tarea/modelos.rs; corregidos: MEN-1, MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 50 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 90 min
+- Paso de la hora: 90 min reales frente a 50 estimados
+- Cierre (finish): 1545 s, de 2026-12-10T15:35:33Z a 2026-12-10T16:01:18Z
