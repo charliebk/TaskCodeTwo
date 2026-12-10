@@ -34,6 +34,8 @@ const AVISO_PUERTAS_SIN_REVISORA: &str = "dominio-sin-revisora:puertas-seguridad
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Eleccion {
     pub modelo: Option<String>,
+    /// `modelo` es el usado (de `## Modelos`, TASK-185b) y no el anotado.
+    pub modelo_usado: bool,
     pub agentes: Vec<String>,
     pub skills: Vec<String>,
     /// Ids de las filas de las tablas de F1-15 que se aplicaron (2.0).
@@ -69,6 +71,7 @@ impl Eleccion {
         }
         Eleccion {
             modelo: r.modelo.clone(),
+            modelo_usado: false,
             agentes,
             skills: r.skills.clone(),
             reglas: r.reglas.clone(),
@@ -81,7 +84,23 @@ impl Eleccion {
 /// La eleccion por rol de `doc`: `roles` en el formato 2; en el 1,
 /// `modelo_sugerido` para los tres roles, `skills_recomendados` en la
 /// implementacion y `agente_revisor` en la revision.
+///
+/// El modelo de cada rol es el usado en su fase cuando `## Modelos` lo dice
+/// ([`Cuerpo::modelo_usado_en`]); si no, el anotado (TASK-185b).
 pub fn eleccion(doc: &Documento) -> [Eleccion; 3] {
+    let (Documento::Formato2(_, cuerpo) | Documento::Formato1(_, cuerpo)) = doc;
+    let mut e = anotada(doc);
+    for (rol, e) in ROLES.iter().zip(e.iter_mut()) {
+        if let Some(m) = cuerpo.modelo_usado_en(rol) {
+            e.modelo = Some(m);
+            e.modelo_usado = true;
+        }
+    }
+    e
+}
+
+/// La eleccion anotada en el frontmatter.
+fn anotada(doc: &Documento) -> [Eleccion; 3] {
     match doc {
         Documento::Formato2(t, _) => [
             Eleccion::de_rol(&t.roles.diseno),
@@ -175,6 +194,9 @@ pub struct Grupo {
     pub valor: String,
     /// Tareas con tokens y hallazgos.
     pub n: usize,
+    /// De esas, en cuantas el modelo es el usado y no el anotado (solo en
+    /// la dimension `modelo`; en las demas, 0).
+    pub n_usado: usize,
     pub tokens_medios: f64,
     pub puntos_medios: f64,
     /// Coste por resultado: mayor, peor.
@@ -242,9 +264,9 @@ fn puntos<'a>(hs: impl Iterator<Item = &'a HallazgoUnico>) -> u64 {
     hs.map(|h| PESO[h.severidad.unwrap_or(3).min(3)]).sum()
 }
 
-/// Muestras `(tokens, puntos)` por `(dimension, rol, estrato, valor)`, en
-/// indices de [`DIMENSIONES`] y [`ROLES`].
-type Muestras = BTreeMap<(usize, usize, String, String), Vec<(u64, u64)>>;
+/// Muestras `(tokens, puntos, modelo usado)` por `(dimension, rol, estrato,
+/// valor)`, en indices de [`DIMENSIONES`] y [`ROLES`].
+type Muestras = BTreeMap<(usize, usize, String, String), Vec<(u64, u64, bool)>>;
 
 fn muestras_de(f: &Fila, m: &mut Muestras) {
     let Some(hs) = f.acierto.hallazgos.as_deref() else {
@@ -268,7 +290,7 @@ fn muestras_de(f: &Fila, m: &mut Muestras) {
             for (d, v) in valores {
                 m.entry((d, r, estrato.clone(), v.to_owned()))
                     .or_default()
-                    .push((t, p));
+                    .push((t, p, d == 0 && e.modelo_usado));
             }
         }
         if r == 2 {
@@ -283,7 +305,7 @@ fn muestras_de(f: &Fila, m: &mut Muestras) {
                     let p = puntos(hs.iter().filter(|h| h.revisora == rev));
                     m.entry((3, 2, estrato.clone(), rev.to_owned()))
                         .or_default()
-                        .push((t, p));
+                        .push((t, p, false));
                 }
             }
         }
@@ -338,6 +360,7 @@ pub fn medir(filas: &[Fila]) -> Vec<Conjunto> {
     let mut conjuntos: BTreeMap<(usize, usize, String), Vec<Grupo>> = BTreeMap::new();
     for ((d, r, estrato, valor), ms) in m {
         let n = ms.len();
+        let n_usado = ms.iter().filter(|x| x.2).count();
         let tokens_medios = media(ms.iter().map(|x| x.0), n);
         let puntos_medios = media(ms.iter().map(|x| x.1), n);
         let indice = if r == 2 {
@@ -348,6 +371,7 @@ pub fn medir(filas: &[Fila]) -> Vec<Conjunto> {
         conjuntos.entry((d, r, estrato)).or_default().push(Grupo {
             valor,
             n,
+            n_usado,
             tokens_medios,
             puntos_medios,
             indice,
@@ -408,6 +432,47 @@ mod tests {
         c.iter()
             .find(|c| c.dimension == "modelo" && c.rol == "revision")
             .unwrap_or_else(|| unreachable!("sin conjunto de modelos de revision"))
+    }
+
+    /// TASK-185b, criterio 2: con un modelo usado (opus, de `## Modelos`)
+    /// distinto del anotado (sonnet), el rol de revision mide el usado y lo
+    /// marca; los roles sin `## Modelos` siguen con el anotado; y el grupo
+    /// cuenta en cuantas tareas el modelo es el usado.
+    #[test]
+    fn el_modelo_usado_gana_al_anotado() -> Result<(), Box<dyn std::error::Error>> {
+        let md = crate::metricas::fila::tests::md_016(&[]).replace(
+            "## Transiciones",
+            "## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-10T10:00:00Z | revision | agente:r1 | 1 | 1 | 1 | 1 | - | 4 | 1 | rev |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:r1 | opus |
+
+## Transiciones",
+        );
+        let [d, i, r] = eleccion(&crate::tarea::leer(&md)?);
+        assert_eq!((r.modelo.as_deref(), r.modelo_usado), (Some("opus"), true));
+        assert_eq!(
+            (i.modelo.as_deref(), i.modelo_usado),
+            (Some("sonnet"), false)
+        );
+        assert_eq!(
+            (d.modelo.as_deref(), d.modelo_usado),
+            (Some("sonnet"), false)
+        );
+
+        let mut filas = vec![tarea("A", "opus", 10, None), tarea("B", "opus", 10, None)];
+        filas[0].acierto.eleccion[2].modelo_usado = true;
+        let c = medir(&filas);
+        let g = &revision_de_modelos(&c).grupos[0];
+        assert_eq!((g.valor.as_str(), g.n, g.n_usado), ("opus", 2, 1));
+        Ok(())
     }
 
     /// TASK-089b, criterio 1: el peor es el de mayor indice, con diferencia

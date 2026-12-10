@@ -369,7 +369,7 @@ fn orden_metricas_acierto() {
         out.contains("| dimension | rol | estrato | peor | veredicto |"),
         "{out}"
     );
-    assert!(out.contains("no el usado"), "{out}");
+    assert!(out.contains("el usado (## Modelos"), "{out}");
 
     let (c, out, _) = correr(&repo, f.entorno(), &["metricas", "--acierto", "--json"]);
     assert_eq!(c, Some(0), "{out}");
@@ -383,7 +383,7 @@ fn orden_metricas_acierto() {
     assert!(
         j["acierto"]["nota"]
             .as_str()
-            .is_some_and(|n| n.contains("no el usado")),
+            .is_some_and(|n| n.contains("el usado (## Modelos")),
         "{out}"
     );
     assert!(j["ci"].is_object(), "{out}");

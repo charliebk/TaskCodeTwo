@@ -10,7 +10,7 @@
 //!
 //! Puro: no lee ficheros; los modelos salen de [`crate::transcripcion`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::Cuerpo;
 use super::coste::ids_de_sesion;
@@ -27,6 +27,28 @@ pub const PREFIJO_AGENTE: &str = "agente:";
 
 /// Prefijo de la fuente del hilo principal de una sesion.
 pub const PREFIJO_SESION: &str = "sesion:";
+
+/// Valor del modelo usado de una fase con fuentes de modelos distintos: los
+/// tokens de `## Coste` no se desglosan por modelo (TASK-185b).
+pub const MIXTO: &str = "mixto";
+
+/// Las fuentes de una celda `fuente` de `## Coste`, una a una: cada id de
+/// `agente:a,b` como `agente:<id>` y cada sesion de `sesion:<id>` o
+/// `sesion:dif:<id>` como `sesion:<id>`; `manual` no da ninguna.
+fn fuentes_de(celda: &str) -> Vec<String> {
+    match celda.strip_prefix(PREFIJO_AGENTE) {
+        Some(resto) => resto
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|id| format!("{PREFIJO_AGENTE}{id}"))
+            .collect(),
+        None => ids_de_sesion(celda)
+            .into_iter()
+            .map(|(id, _)| format!("{PREFIJO_SESION}{id}"))
+            .collect(),
+    }
+}
 
 /// Un modelo que cabe en una celda: letras, cifras, `.`, `-` y `_`, como
 /// los ids de modelo de Claude (`claude-sonnet-5-5`). Lo demas no se anota.
@@ -60,25 +82,38 @@ impl Cuerpo {
     pub fn fuentes_de_coste(&self) -> Vec<String> {
         let mut v: Vec<String> = Vec::new();
         for f in self.costes() {
-            let ids: Vec<String> = match f.fuente.strip_prefix(PREFIJO_AGENTE) {
-                Some(resto) => resto
-                    .split(',')
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(|id| format!("{PREFIJO_AGENTE}{id}"))
-                    .collect(),
-                None => ids_de_sesion(f.fuente)
-                    .into_iter()
-                    .map(|(id, _)| format!("{PREFIJO_SESION}{id}"))
-                    .collect(),
-            };
-            for id in ids {
+            for id in fuentes_de(f.fuente) {
                 if !v.contains(&id) {
                     v.push(id);
                 }
             }
         }
         v
+    }
+
+    /// El modelo usado en la fase `fase` segun `## Modelos` (TASK-185b):
+    /// `Some` solo si todas las fuentes de sus filas de `## Coste` tienen
+    /// modelo; con varios distintos, [`MIXTO`]. Sin filas, con alguna fila
+    /// sin modelo posible (`manual`, aunque haya otras de agente: MEN-1 de
+    /// la ronda 1) o con alguna fuente sin fila, `None`: el llamador usa el
+    /// anotado, nunca un modelo a medias.
+    pub fn modelo_usado_en(&self, fase: &str) -> Option<String> {
+        let modelos = self.modelos();
+        let mut usados = BTreeSet::new();
+        for f in self.costes().iter().filter(|f| f.fase == fase) {
+            let fuentes = fuentes_de(f.fuente);
+            if fuentes.is_empty() {
+                return None;
+            }
+            for fuente in fuentes {
+                usados.insert(modelos.get(&fuente)?.clone());
+            }
+        }
+        match usados.len() {
+            0 => None,
+            1 => usados.pop_first(),
+            _ => Some(MIXTO.to_owned()),
+        }
     }
 
     /// Anade a `## Modelos` las fuentes de `nuevos` que aun no tienen fila,
@@ -153,6 +188,55 @@ mod tests {
             .iter()
             .map(|(f, m)| ((*f).to_owned(), (*m).to_owned()))
             .collect()
+    }
+
+    /// C1 de TASK-185b: el modelo usado de una fase solo si todas sus
+    /// fuentes lo tienen; varios distintos, `mixto`; `manual` o una fuente
+    /// sin fila, `None` (se usara el anotado).
+    #[test]
+    fn modelo_usado_por_fase() -> Result<(), String> {
+        let tabla = |filas: &str| {
+            format!(
+                "{COSTE}
+## Modelos
+
+| fuente | modelo |
+|---|---|
+{filas}"
+            )
+        };
+        let c = cuerpo(&tabla(
+            "| agente:a1 | sonnet |
+| sesion:s1 | opus |
+",
+        ))?;
+        assert_eq!(c.modelo_usado_en("implementacion").as_deref(), Some("opus"));
+        assert_eq!(c.modelo_usado_en("revision"), None, "b2 sin fila");
+        assert_eq!(c.modelo_usado_en("diseno"), None, "manual");
+        assert_eq!(c.modelo_usado_en("otra"), None);
+        let c = cuerpo(&tabla(
+            "| agente:a1 | sonnet |
+| agente:b2 | sonnet |
+",
+        ))?;
+        assert_eq!(c.modelo_usado_en("revision").as_deref(), Some("sonnet"));
+        let c = cuerpo(&tabla(
+            "| agente:a1 | sonnet |
+| agente:b2 | haiku |
+",
+        ))?;
+        assert_eq!(c.modelo_usado_en("revision").as_deref(), Some(super::MIXTO));
+        // MEN-1 de la ronda 1: `manual` junto a un agente con modelo no da
+        // el del agente (los tokens manuales no tienen modelo conocido).
+        let mas = COSTE.replace(
+            "| diseno | manual |",
+            "| diseno | agente:d1 | 1 | 1 | 1 | 1 | - | 4 | - | - |\n| 2026-12-10T14:00:00Z | diseno | manual |",
+        );
+        let c = cuerpo(&format!(
+            "{mas}\n## Modelos\n\n| fuente | modelo |\n|---|---|\n| agente:d1 | opus |\n"
+        ))?;
+        assert_eq!(c.modelo_usado_en("diseno"), None);
+        Ok(())
     }
 
     /// C1 de TASK-185a: sin `## Modelos`, ningun modelo (sin dato, no
