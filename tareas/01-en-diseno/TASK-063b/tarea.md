@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-063-f9-1-taskctl-actualizar-simular
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -32,3 +32,9 @@ Los bloques de uso de campos (F1-9), hecho a mano (F1-11) y lo que nombra TaskCo
 - [ ] El informe incluye el bloque «uso»: los campos de F1-9 con tareas fuera del valor por defecto, calculado de las tareas leidas
 - [ ] El bloque «hecho a mano» lista las practicas con `fichero:lineas` y su `cubierto_por` o su accion segun F1-11, y los ficheros que nombran taskctl o TaskCode sin clasificar
 - [ ] Las cifras de la copia de OpenDockTrading son comparables a las del ADR: 96 tareas, 2 a `descartada`, 192 claves retiradas, 91/973 con la 2.0.0 prevista (sin la 2.0: 0/1064)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-10T18:40:15Z | plan | automatico | persona | 0.22.0 |
