@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-177 — medicion de la Regla 4D entre auditorias · etiquetas: seguimiento-h7 · rama feature/task-177-medicion-de-la-regla-4d-entre-auditorias · terminada 2026-12-10 · tareas/04-terminadas/TASK-177/
 - TASK-176 — avisos de desviacion y diluvio de la Regla 4D · etiquetas: seguimiento-h7 · rama feature/task-176-avisos-de-desviacion-y-diluvio-de-la-reg · terminada 2026-12-10 · tareas/04-terminadas/TASK-176/
 - TASK-180a — tc2 carril y workflow que publica el check carril (parte a de TASK-180) · etiquetas: seguimiento-h7 · rama fix/task-180-publicar-el-check-carril-en-ci · terminada 2026-12-09 · tareas/04-terminadas/TASK-180a/
 - TASK-174 — tc2 finish comprueba la base del PR · etiquetas: seguimiento-h7 · rama fix/task-174-tc2-finish-comprueba-la-base-del-pr · terminada 2026-12-09 · tareas/04-terminadas/TASK-174/

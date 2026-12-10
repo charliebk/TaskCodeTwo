@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-10. No editar a mano.
 
-## Planificadas (00-planificadas) — 29
+## Planificadas (00-planificadas) — 28
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -28,7 +28,6 @@ TASK-133   F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona
 TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras                                   (sin asignar)
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
-TASK-177   medicion de la Regla 4D entre auditorias                                                         (sin asignar)
 TASK-178   candidatos 4D en el prompt del revisor IA de CI                                                  (sin asignar)
 TASK-179   descartar el codigo movido en los candidatos 4D                                                  (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
@@ -38,7 +37,7 @@ TASK-183   unificar los comparadores de globs                                   
 TASK-185   Columna modelo en ## Coste para medir el modelo usado                                            (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 167
+## Terminadas (04-terminadas) — 168
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -208,6 +207,7 @@ TASK-173   tc2 finish encola en la merge queue                                  
 TASK-174   tc2 finish comprueba la base del PR                                                                                        charlie.bk@gmail.com
 TASK-175   orden que escriba la Autorrevision en la rama de estado                                                                    charlie.bk@gmail.com
 TASK-176   avisos de desviacion y diluvio de la Regla 4D                                                                              charlie.bk@gmail.com
+TASK-177   medicion de la Regla 4D entre auditorias                                                                                   charlie.bk@gmail.com
 TASK-180a  tc2 carril y workflow que publica el check carril (parte a de TASK-180)                                                    charlie.bk@gmail.com
 TASK-184   tc2 resultado: escribir el Resultado de una tarea en la rama de estado                                                     charlie.bk@gmail.com
 ```

@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-177-medicion-de-la-regla-4d-entre-auditorias
 asignado_a: charlie.bk@gmail.com
@@ -27,8 +27,24 @@ dependencias: []
 Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre auditorias.
 
 ## Criterios de aceptacion
-- [ ] una orden compara dos auditorias 4D y da por D los hallazgos nuevos, cerrados y abiertos
-- [ ] la salida tiene forma de linea y --json
+- [x] una orden compara dos auditorias 4D y da por D los hallazgos nuevos, cerrados y abiertos
+- [x] la salida tiene forma de linea y --json
+
+## Resultado
+
+- `tc2 hallazgos auditorias --anterior <md> --nueva <md>` compara dos auditorias 4D. Lee la primera tabla con columnas de ID, D (o Regla) y fichero, en los dos formatos reales. Da `nuevos`, `cerrados` y `abiertos`, en total y por D, en linea y con `--json`; si un fichero no tiene tabla, sale `rechazada motivo=sin-tabla`. El codigo esta en `crates/tc2/src/regla4d/auditoria.rs`.
+- Emparejamiento (decision de Carlos): primero por ID citado. Una fila nueva que cita IDs anteriores los deja todos abiertos; su propio ID no cuenta como cita. Despues, por D y fichero sin linea.
+- `abiertos` cuenta los hallazgos anteriores que siguen, asi que cerrados + abiertos = anterior.
+- Con las dos auditorias reales: `anterior=116 nueva=114 nuevos=63 cerrados=63 abiertos=53`. Por D, nuevos/cerrados/abiertos: duplicacion 41/40/21, desviacion 8/2/12, diluvio 10/1/15, disfraz 4/20/5.
+
+Revision:
+- Ronda 1:
+  - IMPORTANTES corregidos: una fila que cita varios IDs solo emparejaba uno (calidad), y el ID propio contaba como cita (rust).
+  - MENORES corregidos: BOM, rutas `./` y de Windows, tests de uno a uno, D en el emparejamiento, fin de tabla, y fixture con nuevos distinto de cerrados.
+  - Aceptados: no se adivinan las D mal escritas, y no se tiene en cuenta una `|` dentro de una celda (documentado).
+- Ronda 2 (rust aprobada con correcciones; calidad aprobada):
+  - corregidos: la ruta con texto tras la linea y el ID vacio;
+  - aceptados: la ayuda no explica `abiertos` (lo explica el doc de `comparar`), y el emparejamiento voraz por orden cuando dos filas citan el mismo anterior (no pasa con los datos reales).
 
 ## Transiciones
 
@@ -39,6 +55,7 @@ Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre a
 | 2026-12-10T01:23:36Z | start | automatico | persona | 0.22.0 |
 | 2026-12-10T01:55:57Z | review | automatico | persona | 0.22.0 |
 | 2026-12-10T02:15:20Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T03:15:45Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -64,3 +81,10 @@ Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre a
 ## Verificacion ligera
 
 - 2026-12-10T02:51:01Z: ronda 2; commit revisado aea55fd1ca8835635da2cce19dd0cb61fd569961; commit verificado e1f936b6db604fa700960f72f998795e6f66c409; ficheros: crates/tc2/src/regla4d/auditoria.rs; corregidos: MEN-8, MEN-1; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 112 min
+- Paso de la hora: 112 min reales frente a 60 estimados
+- Cierre (finish): 1469 s, de 2026-12-10T02:51:16Z a 2026-12-10T03:15:45Z

@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-177 (feature) — medicion de la Regla 4D entre auditorias (2026-12-10)
 - TASK-176 (feature) — avisos de desviacion y diluvio de la Regla 4D (2026-12-10)
 - TASK-180a (fix) — tc2 carril y workflow que publica el check carril (parte a de TASK-180) (2026-12-09)
 - TASK-174 (fix) — tc2 finish comprueba la base del PR (2026-12-09)
