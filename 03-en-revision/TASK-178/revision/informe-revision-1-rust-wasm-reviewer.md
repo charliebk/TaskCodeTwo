@@ -2,7 +2,7 @@
 
 - Commit revisado: 213478ee
 - Revisor: rust-wasm-reviewer (agente general-purpose, sonnet)
-- Veredicto: PENDIENTE (escribelo con: taskctl veredicto TASK-178 aprobada | aprobada-con-correcciones | cambios-solicitados)
+- Veredicto: cambios-solicitados
 
 ## Hallazgos
 
