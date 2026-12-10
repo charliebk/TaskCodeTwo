@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -31,3 +31,9 @@ El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuen
 ## Criterios de aceptacion
 - [ ] `tc2 metricas --acierto` usa el modelo de `## Modelos` cuando lo hay y el anotado solo cuando falta, y la salida dice de donde sale
 - [ ] Test del acierto con un modelo usado distinto del anotado
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-10T14:27:40Z | plan | automatico | persona | 0.22.0 |
