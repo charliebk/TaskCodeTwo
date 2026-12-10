@@ -187,6 +187,11 @@ pub struct Practica {
 pub fn leer_inventario(texto: &str) -> Result<Vec<Practica>, Mensaje> {
     let v: Vec<Practica> = serde_saphyr::from_str_with_options(texto, crate::yaml::opciones())
         .map_err(|e| Mensaje::nuevo(&txt::INVENTARIO_YAML).con("error", e.to_string()))?;
+    // Un inventario vacio es casi siempre el fichero equivocado (MENOR-4 de
+    // rust-wasm, ronda 1).
+    if v.is_empty() {
+        return Err(Mensaje::nuevo(&txt::INVENTARIO_VACIO));
+    }
     for p in &v {
         if !CAPACIDADES_2_0.contains(&p.cubierto_por.as_str()) {
             return Err(Mensaje::nuevo(&txt::INVENTARIO_CAPACIDAD)

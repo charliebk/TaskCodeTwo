@@ -59,12 +59,16 @@ crate::i18n::textos! {
         en: "{fichero}: unknown capability \"{capacidad}\"",
     }
     INVENTARIO_ALCANCE {
-        es: "{fichero}: alcance \"{alcance}\" (entero o una lista de bloques)",
-        en: "{fichero}: scope \"{alcance}\" (entero or a list of blocks)",
+        es: "{fichero}: alcance \"{alcance}\"; tiene que ser entero o una lista de bloques con desde, hasta y texto",
+        en: "{fichero}: scope \"{alcance}\"; it must be entero or a list of blocks with desde, hasta and texto",
+    }
+    INVENTARIO_VACIO {
+        es: "esta vacio: tiene que listar al menos una practica (fichero, alcance, cubierto_por, motivo)",
+        en: "it is empty: it must list at least one practice (fichero, alcance, cubierto_por, motivo)",
     }
     INVENTARIO_BLOQUE {
-        es: "{fichero}: un bloque sin lineas validas",
-        en: "{fichero}: a block without valid lines",
+        es: "{fichero}: un bloque sin lineas validas (desde empieza en 1 y hasta no puede ser menor)",
+        en: "{fichero}: a block without valid lines (desde starts at 1 and hasta cannot be smaller)",
     }
     INVENTARIO_SIN_FICHERO {
         es: "{fichero}: no esta en el commit",
