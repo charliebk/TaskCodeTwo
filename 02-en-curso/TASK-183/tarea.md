@@ -37,3 +37,8 @@ seleccion, carril y confianza tienen cada uno su comparador de globs.
 | 2026-12-10T10:24:51Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T10:25:40Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T10:25:42Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 0870972e
+- 4D — 0870972e: helper buscado (confianza::cierre::compilar_glob movido a crate::glob::compilar, no copiado), usos buscados (compilar_glob, GlobBuilder, GlobSet e is_none_or de globs en src y tests: confianza, validar, carril, revision::operacion y seleccion con dominios), criterios citados (TASK-183), 4 tests mutados
