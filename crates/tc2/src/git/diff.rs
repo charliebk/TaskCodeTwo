@@ -75,55 +75,57 @@ pub fn numstat(git: &Git, dir: &Path, op: &str, desde: &[&str]) -> Paso<Vec<(Str
     Ok(v)
 }
 
-/// El `merge-base` de `HEAD` con `base` y el diff sin contexto desde el
-/// hasta el worktree (`-U0`, sin renombrados: un fichero movido sale entero
-/// nuevo), para los candidatos 4D de `tc2 hallazgos candidatos` (TASK-170c).
-pub(crate) fn texto_de_rama(git: &Git, dir: &Path, op: &str, base: &str) -> Paso<(String, String)> {
-    let desde = exigir(git, dir, op, Subcomando::MergeBase, &["HEAD", base])?;
+/// El `merge-base` de `HEAD` (o de `hasta`) con `base` y el diff sin
+/// contexto desde el hasta el worktree, o hasta el commit `hasta` sin
+/// checkout (`-U0`, sin renombrados: un fichero movido sale entero nuevo),
+/// para los candidatos 4D de `tc2 hallazgos candidatos` (TASK-170c; el
+/// `hasta` es el head del PR en el revisor IA de CI, TASK-178).
+pub(crate) fn texto_de_rama(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    base: &str,
+    hasta: Option<&str>,
+) -> Paso<(String, String)> {
+    let cabeza = hasta.unwrap_or("HEAD");
+    let desde = exigir(git, dir, op, Subcomando::MergeBase, &[cabeza, base])?;
     let desde = desde.trim().to_owned();
-    let diff = exigir(
-        git,
-        dir,
-        op,
-        Subcomando::Diff,
-        // Prefijos fijos: con `diff.mnemonicPrefix` o `diff.noprefix` la
-        // ruta saldria como `w/...` o sin quitar (IMP-2 de la ronda 1).
-        &[
-            "-U0",
-            "--no-color",
-            "--no-ext-diff",
-            "--no-renames",
-            "--src-prefix=a/",
-            "--dst-prefix=b/",
-            &desde,
-        ],
-    )?;
+    // Prefijos fijos: con `diff.mnemonicPrefix` o `diff.noprefix` la ruta
+    // saldria como `w/...` o sin quitar (IMP-2 de la ronda 1).
+    let mut args = vec![
+        "-U0",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-renames",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        &desde,
+    ];
+    args.extend(hasta);
+    let diff = exigir(git, dir, op, Subcomando::Diff, &args)?;
     Ok((desde, diff))
 }
 
-/// Los renombrados `(vieja, nueva)` desde `desde` hasta el worktree, con la
-/// deteccion de renombrados de git (`-M`), para no tomar un fichero movido
-/// por copia de su ruta vieja (TASK-170c).
+/// Los renombrados `(vieja, nueva)` desde `desde` hasta el worktree (o
+/// hasta el commit `hasta`), con la deteccion de renombrados de git (`-M`),
+/// para no tomar un fichero movido por copia de su ruta vieja (TASK-170c).
 pub(crate) fn renombres(
     git: &Git,
     dir: &Path,
     op: &str,
     desde: &str,
+    hasta: Option<&str>,
 ) -> Paso<BTreeSet<(String, String)>> {
-    let s = exigir(
-        git,
-        dir,
-        op,
-        Subcomando::Diff,
-        &[
-            "--name-status",
-            "-z",
-            "-M",
-            "--no-color",
-            "--no-ext-diff",
-            desde,
-        ],
-    )?;
+    let mut args = vec![
+        "--name-status",
+        "-z",
+        "-M",
+        "--no-color",
+        "--no-ext-diff",
+        desde,
+    ];
+    args.extend(hasta);
+    let s = exigir(git, dir, op, Subcomando::Diff, &args)?;
     // Con -z: `<estado>\0<ruta>\0`, y en un renombrado `R<n>\0<vieja>\0<nueva>\0`.
     let mut v = BTreeSet::new();
     let mut campos = s.split('\0');

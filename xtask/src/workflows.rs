@@ -2370,6 +2370,16 @@ fn rondas_en_el_workflow(texto: &str) -> Result<(), String> {
             "-f check_name=revision-ia -f filter=all ",
             "preparar no pide filter=all",
         ),
+        // TASK-178: los candidatos 4D del head del PR, sin checkout, y al
+        // prompt de cada revisora.
+        (
+            "tc2 hallazgos candidatos --base \"origin/$BASE\" --head \"$HEAD_SHA\"",
+            "preparar no saca los candidatos 4D del head",
+        ),
+        (
+            "\"${partes[@]}\" \"${candidatos[@]}\"",
+            "el prompt no recibe los candidatos 4D",
+        ),
     ] {
         if !preparar.contains(pieza) {
             return Err(error.to_owned());
@@ -3019,7 +3029,17 @@ fn cada_mutacion_del_revisor_da_su_error() {
             .collect()
     });
     // F6-6: una mutacion por regla de las rondas da rojo.
-    let rondas: [(&str, &str, &str); 9] = [
+    let rondas: [(&str, &str, &str); 11] = [
+        (
+            " --base \"origin/$BASE\" --head \"$HEAD_SHA\")",
+            " --base \"origin/$BASE\")",
+            "preparar no saca los candidatos 4D del head",
+        ),
+        (
+            "\"${partes[@]}\" \"${candidatos[@]}\"",
+            "\"${partes[@]}\"",
+            "el prompt no recibe los candidatos 4D",
+        ),
         (
             "linea=$(cd base && tc2 hallazgos desde ",
             "linea=$(cd base && tc2 hallazgos base ",

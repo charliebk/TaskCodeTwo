@@ -756,17 +756,32 @@ fn auditorias(a: &[String]) -> Result<Informe, Informe> {
 
 // --- Candidatos 4D (TASK-170c) -------------------------------------------------
 
-/// `candidatos --base <ref>`: los candidatos de duplicacion de la rama
-/// frente a `base` ([`candidatos_en`]). Solo un error de argumentos da `uso`.
+/// `candidatos --base <ref> [--head <ref>]`: los candidatos de duplicacion
+/// de la rama (del worktree, o del commit `--head` sin checkout: el head del
+/// PR en el revisor IA de CI, TASK-178) frente a `base` ([`candidatos_en`]).
+/// Solo un error de argumentos da `uso`.
 fn candidatos(a: &[String], json: bool, idioma: Idioma) -> Salida {
-    let base = opciones(a, &["--base"], &[]).and_then(|o| match o.una("--base") {
-        None => Err(uso("sin-base")),
-        Some(b) if !es_ref(&b) => Err(uso("base-invalida")),
-        Some(b) => Ok(b),
+    let refs = opciones(a, &["--base", "--head"], &[]).and_then(|o| {
+        let base = match o.una("--base") {
+            None => return Err(uso("sin-base")),
+            Some(b) if !es_ref(&b) => return Err(uso("base-invalida")),
+            Some(b) => b,
+        };
+        match o.una("--head") {
+            Some(h) if !es_ref(&h) => Err(uso("head-invalida")),
+            h => Ok((base, h)),
+        }
     });
-    let r = base.and_then(|b| Ok((b, carpeta_actual()?)));
+    let r = refs.and_then(|(b, h)| Ok((b, h, carpeta_actual()?)));
     match r {
-        Ok((base, dir)) => candidatos_en(&crate::git::Git::nuevo(), &dir, &base, json, idioma),
+        Ok((base, head, dir)) => candidatos_en(
+            &crate::git::Git::nuevo(),
+            &dir,
+            &base,
+            head.as_deref(),
+            json,
+            idioma,
+        ),
         Err(i) => i.salida_en(json, idioma),
     }
 }
@@ -779,11 +794,12 @@ fn candidatos_en(
     g: &crate::git::Git,
     dir: &Path,
     base: &str,
+    head: Option<&str>,
     json: bool,
     idioma: Idioma,
 ) -> Salida {
     use crate::regla4d::duplicacion::{TOPE, markdown};
-    let lista = match leer_candidatos(g, dir, base) {
+    let lista = match leer_candidatos(g, dir, base, head) {
         Ok(l) => l,
         Err(aviso) => {
             return Informe::nuevo(NOMBRE, Resultado::Ok)
@@ -814,10 +830,12 @@ fn leer_candidatos(
     g: &crate::git::Git,
     dir: &Path,
     base: &str,
+    head: Option<&str>,
 ) -> Result<Vec<crate::regla4d::duplicacion::Candidato>, &'static str> {
     use crate::git::estado::{leer_blobs, listar_arbol_hasta};
     use crate::regla4d::duplicacion::{TOPE_BLOB, candidatos, fuera};
-    let (desde, texto) = crate::git::texto_de_rama(g, dir, NOMBRE, base).map_err(|_| "sin-diff")?;
+    let (desde, texto) =
+        crate::git::texto_de_rama(g, dir, NOMBRE, base, head).map_err(|_| "sin-diff")?;
     // El tope se mira en el arbol, antes de leer: un binario grande de la
     // base no llega a memoria (IMP-1 de la ronda 1).
     let mut rutas =
@@ -834,7 +852,7 @@ fn leer_candidatos(
     // Un fichero movido no es copia de su ruta vieja: se descarta solo ese
     // par (MEN-1 de la ronda 1); la ruta vieja sigue en el corpus para las
     // copias reales de lo movido (IMP-3 de la ronda 2).
-    let movidos = crate::git::renombres(g, dir, NOMBRE, &desde).map_err(|_| "sin-diff")?;
+    let movidos = crate::git::renombres(g, dir, NOMBRE, &desde, head).map_err(|_| "sin-diff")?;
     Ok(lista
         .into_iter()
         .filter_map(|mut c| {
@@ -912,6 +930,7 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
             "--skill",
             "--seccion",
             "--abiertos",
+            "--candidatos",
             "--diff",
             "--salida",
             "--revisora",
@@ -928,6 +947,7 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
     };
     let (bytes, tope) = (numero("--bytes")?, numero("--tope")?);
     let (skill, seccion, abiertos) = (o.ruta("--skill"), o.ruta("--seccion"), o.ruta("--abiertos"));
+    let candidatos = o.ruta("--candidatos");
     let (Some(revisora), Some(contexto), Some(diff), Some(bytes), Some(tope), Some(salida)) = (
         o.una("--revisora"),
         o.ruta("--contexto"),
@@ -944,6 +964,7 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
     let skill = opcional(&skill, TOPE_SKILL)?;
     let seccion = opcional(&seccion, TOPE_JSON)?;
     let abiertos = opcional(&abiertos, TOPE_JSON)?;
+    let candidatos = opcional(&candidatos, TOPE_JSON)?;
     let diff = leer_entrada(&diff, TOPE_DIFF)?;
     let partes = super::prompt::Partes {
         revisora: &revisora,
@@ -951,6 +972,7 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
         skill: skill.as_deref(),
         seccion: seccion.as_deref(),
         abiertos: abiertos.as_deref(),
+        candidatos: candidatos.as_deref(),
         diff: &diff,
         bytes,
         tope,
@@ -963,7 +985,11 @@ fn prompt(a: &[String]) -> Result<Informe, Informe> {
         .con("revisora", revisora.as_str())
         .con("bytes", texto.len().to_string())
         .con("cortado", si(partes.cortado()))
-        .con("abiertos", si(partes.abiertos.is_some())))
+        .con("abiertos", si(partes.abiertos.is_some()))
+        .con(
+            "candidatos",
+            si(texto.contains("\n## Candidatos 4D de la rama\n")),
+        ))
 }
 
 #[cfg(test)]
@@ -1034,7 +1060,7 @@ mod tests {
     fn candidatos_de_la_rama_salen_en_markdown() -> R<()> {
         let (raiz, r) = repo_con_copias("hallazgos-candidatos")?;
         let g = Git::nuevo().con_entorno(entorno(&raiz));
-        let s = super::candidatos_en(&g, &r, "develop", false, Idioma::Es);
+        let s = super::candidatos_en(&g, &r, "develop", None, false, Idioma::Es);
         assert_eq!(s.codigo, 0, "{}", s.stderr);
         assert!(s.stdout.starts_with("## Candidatos 4D\n"), "{}", s.stdout);
         let vinetas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with("- ")).collect();
@@ -1061,7 +1087,7 @@ mod tests {
         std::fs::create_dir_all(r.join("src/nuevo"))?;
         sh(&raiz, &r, &["mv", "scripts/b.sh", "src/nuevo/b.sh"])?;
         let g = Git::nuevo().con_entorno(entorno(&raiz));
-        let s = super::candidatos_en(&g, &r, "develop", false, Idioma::Es);
+        let s = super::candidatos_en(&g, &r, "develop", None, false, Idioma::Es);
         assert_eq!(s.codigo, 0, "{}", s.stderr);
         let vinetas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with("- ")).collect();
         assert_eq!(
@@ -1076,13 +1102,88 @@ mod tests {
         Ok(())
     }
 
+    /// TASK-178: con `--head`, los candidatos son los de ese commit y no los
+    /// del worktree (el revisor IA de CI no hace checkout del PR). El
+    /// fichero movido en ese commit tampoco sale como copia de su ruta vieja.
+    #[test]
+    fn candidatos_del_head_sin_checkout() -> R<()> {
+        let (raiz, r) = repo_con_copias("hallazgos-candidatos-head")?;
+        std::fs::create_dir_all(r.join("src/nuevo"))?;
+        sh(&raiz, &r, &["mv", "scripts/b.sh", "src/nuevo/b.sh"])?;
+        sh(&raiz, &r, &["commit", "-q", "-m", "mueve"])?;
+        let head = sh(&raiz, &r, &["rev-parse", "HEAD"])?;
+        sh(&raiz, &r, &["checkout", "-q", "develop"])?;
+        let g = Git::nuevo().con_entorno(entorno(&raiz));
+        let s = super::candidatos_en(&g, &r, "develop", None, false, Idioma::Es);
+        assert!(
+            s.stdout.starts_with("hallazgos ok total=0 "),
+            "{}",
+            s.stdout
+        );
+        let s = super::candidatos_en(&g, &r, "develop", Some(head.trim()), false, Idioma::Es);
+        assert_eq!(s.codigo, 0, "{}", s.stderr);
+        let vinetas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with("- ")).collect();
+        assert_eq!(
+            vinetas,
+            [
+                "- `scripts/d.sh:2` ~ `scripts/b.sh:2`",
+                "- `src/c.rs:3` ~ `src/a.rs:3`"
+            ],
+            "{}",
+            s.stdout
+        );
+        Ok(())
+    }
+
+    /// TASK-178: `prompt --candidatos` pone la seccion y `candidatos=si`;
+    /// sin la opcion, o con un fichero vacio (sin candidatos o con fallo de
+    /// git en el workflow), el prompt sale igual con `candidatos=no`.
+    #[test]
+    fn prompt_con_y_sin_candidatos() -> R<()> {
+        let d = carpeta("hallazgos-prompt-candidatos")?;
+        let f = |n: &str, t: &str| -> R<String> {
+            let p = d.join(n);
+            std::fs::write(&p, t)?;
+            Ok(p.to_str().ok_or("ruta no UTF-8")?.to_owned())
+        };
+        let (ctx, diff, vacio) = (f("ctx.txt", "c")?, f("diff.txt", "d")?, f("vacio.md", "")?);
+        let cand = f("cand.md", "## Candidatos 4D\n\n- `a.rs:1` ~ `b.rs:1`\n")?;
+        let salida = d.join("p.md").to_str().ok_or("ruta no UTF-8")?.to_owned();
+        for (extra, si) in [(Some(&cand), "si"), (Some(&vacio), "no"), (None, "no")] {
+            let mut a: Vec<String> = [
+                "--revisora",
+                "r",
+                "--contexto",
+                &ctx,
+                "--diff",
+                &diff,
+                "--bytes",
+                "1",
+                "--tope",
+                "9",
+                "--salida",
+                &salida,
+            ]
+            .map(String::from)
+            .to_vec();
+            if let Some(c) = extra {
+                a.extend(["--candidatos".to_owned(), c.clone()]);
+            }
+            let i = super::prompt(&a).map_err(|i| format!("{i:?}"))?;
+            assert_eq!(i.valor("candidatos"), Some(si), "{extra:?}");
+            let p = std::fs::read_to_string(&salida)?;
+            assert_eq!(p.contains("`a.rs:1` ~ `b.rs:1`"), si == "si", "{p}");
+        }
+        Ok(())
+    }
+
     /// C4: con una `--base` que no existe, git falla y la orden sale `ok`
     /// con codigo 0, `candidatos=0` y el aviso.
     #[test]
     fn candidatos_con_base_inexistente_no_falla() -> R<()> {
         let (raiz, r) = repo_con_copias("hallazgos-candidatos-sin-base")?;
         let g = Git::nuevo().con_entorno(entorno(&raiz));
-        let s = super::candidatos_en(&g, &r, "no-existe", false, Idioma::Es);
+        let s = super::candidatos_en(&g, &r, "no-existe", None, false, Idioma::Es);
         assert_eq!(
             (s.codigo, s.stdout.as_str()),
             (0, "hallazgos ok candidatos=0 aviso=sin-diff\n"),

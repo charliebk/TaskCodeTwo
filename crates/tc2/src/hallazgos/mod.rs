@@ -2421,6 +2421,7 @@ mod tests {
             skill: None,
             seccion: None,
             abiertos: None,
+            candidatos: None,
             diff: "d",
             bytes: 1,
             tope: 1,
