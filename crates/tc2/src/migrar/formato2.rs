@@ -10,6 +10,7 @@ use serde_json::{Map, Value};
 use crate::config::CLAVES_016;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
+use crate::importar::fichero::sin_comillas;
 use crate::tarea::{Cuerpo, Tarea, TareaV1};
 
 /// Claves de la config de la 0.16 que cambian de nombre, con su ruta en la
@@ -51,37 +52,40 @@ pub fn tarea(v1: &TareaV1, cuerpo: &str, estado: &str, motivo: Option<String>) -
 }
 
 /// Las claves de primer nivel de la config plana de la 0.16 con su valor
-/// como lo lee la 0.16: sin espacios en los extremos y sin las comillas que
-/// lo rodean, sin escapes (un `\v` de una ruta de Windows sigue siendo dos
-/// caracteres, ADR F1-11 PoC B). `formato` lo pone la conversion.
-pub fn plana_016(texto: &str) -> Vec<(String, String)> {
+/// como lo lee la 0.16, ya con su tipo ([`escalar`]). Un valor entre
+/// comillas es siempre texto, sin las comillas y sin escapes (un `\v` de una
+/// ruta de Windows sigue siendo dos caracteres, ADR F1-11 PoC B); en uno sin
+/// comillas, un ` #` empieza un comentario (MEN-1 de rust-wasm, ronda 1).
+/// `formato` lo pone la conversion.
+pub fn plana_016(texto: &str) -> Vec<(String, Value)> {
     texto
         .lines()
         .filter(|l| !l.starts_with([' ', '\t', '#', '-']))
         .filter_map(|l| l.split_once(':'))
-        .map(|(k, v)| (k.trim().to_owned(), sin_comillas(v.trim()).to_owned()))
+        .map(|(k, v)| (k.trim().to_owned(), valor_016(v.trim())))
         .filter(|(k, _)| !k.is_empty() && k != "formato")
         .collect()
 }
 
-fn sin_comillas(v: &str) -> &str {
-    for c in ['"', '\''] {
-        if let Some(x) = v.strip_prefix(c).and_then(|x| x.strip_suffix(c)) {
-            return x;
-        }
+fn valor_016(v: &str) -> Value {
+    let sin = sin_comillas(v);
+    if sin.len() != v.len() {
+        return Value::String(sin.to_owned());
     }
-    v
+    escalar(v.split_once(" #").map_or(v, |(x, _)| x).trim_end())
 }
 
-/// Un valor de la 0.16 con su tipo: entero, booleano, nada o texto.
+/// Un valor sin comillas de la 0.16 con su tipo: entero (sin ceros a la
+/// izquierda), booleano, nada o texto.
 fn escalar(v: &str) -> Value {
     match v {
         "" | "null" => Value::Null,
         "true" => Value::Bool(true),
         "false" => Value::Bool(false),
-        _ => v
-            .parse::<u64>()
-            .map_or_else(|_| Value::String(v.to_owned()), Value::from),
+        _ => match v.parse::<u64>() {
+            Ok(n) if n.to_string() == v => Value::from(n),
+            _ => Value::String(v.to_owned()),
+        },
     }
 }
 
@@ -91,7 +95,8 @@ fn escalar(v: &str) -> Value {
 /// pasan. Empieza por `---` y `formato: 2` (D2a) y tiene que valer para
 /// [`crate::config::leer`]; si no, el error dice la clave.
 pub fn config(texto_016: &str, declarada: &str) -> Result<String, Mensaje> {
-    let leida: Value = serde_saphyr::from_str(declarada)
+    // La politica YAML comun (MEN-2 de rust-wasm, ronda 1).
+    let leida: Value = serde_saphyr::from_str_with_options(declarada, crate::yaml::opciones())
         .map_err(|e| Mensaje::nuevo(&txt::CONFIG_YAML).con("error", e.to_string()))?;
     let mut m = match leida {
         Value::Object(m) => m,
@@ -99,8 +104,7 @@ pub fn config(texto_016: &str, declarada: &str) -> Result<String, Mensaje> {
         _ => return Err(Mensaje::nuevo(&txt::CONFIG_NO_MAPA)),
     };
     m.remove("formato");
-    for (k, crudo) in plana_016(texto_016) {
-        let valor = escalar(&crudo);
+    for (k, valor) in plana_016(texto_016) {
         match destino(&k) {
             Destino::Renombrar(ruta) => poner_si_falta(&mut m, ruta, valor),
             Destino::Retirar => {}
@@ -234,15 +238,27 @@ mod tests {
             vec![
                 (
                     "comando_verificacion".to_owned(),
-                    "scripts\\verificar.bat".to_owned()
+                    Value::from("scripts\\verificar.bat")
                 ),
-                ("modo_flujo".to_owned(), "manual".to_owned()),
-                ("tope_rondas".to_owned(), "3".to_owned()),
+                ("modo_flujo".to_owned(), Value::from("manual")),
+                ("tope_rondas".to_owned(), Value::from(3u64)),
             ]
         );
         assert_eq!(escalar("3"), Value::from(3u64));
         assert_eq!(escalar("true"), Value::Bool(true));
         assert_eq!(escalar("null"), Value::Null);
+        // MEN-1 de rust-wasm, ronda 1: entre comillas es texto; ` #` sin
+        // comillas es un comentario; un cero a la izquierda no es numero.
+        assert_eq!(
+            plana_016("a: \"true\"\nb: '123'\nc: manual # nota\nd: 0123\ne: x#y\n"),
+            vec![
+                ("a".to_owned(), Value::from("true")),
+                ("b".to_owned(), Value::from("123")),
+                ("c".to_owned(), Value::from("manual")),
+                ("d".to_owned(), Value::from("0123")),
+                ("e".to_owned(), Value::from("x#y")),
+            ]
+        );
     }
 
     /// C1 y C2 de TASK-064a: la tarea convertida se lee como formato 2 con
@@ -251,7 +267,7 @@ mod tests {
     fn tarea_016_a_formato_2() {
         let cuerpo = "## Objetivo\r\n\r\nUno.\r\n\n## Descartada (2026-11-02)\n\n  espacios  \n";
         let texto = format!(
-            "---\nid: TASK-009\ntitulo: \"Nueve\"\ntipo: fix\nsprint: 3\netiquetas: [a, b]\ncomplejidad: alta\nmodelo_sugerido: opus\nestado: planificada\nplan_aprobado: true\nrama: fix/task-009-nueve\nasignado_a: ana\nagente_revisor: rust-wasm-reviewer\nskills_recomendados: [s1]\nregla_seleccion_skill: llm\nultimo_commit_revisado: abc1234\nrevision_codex: true\ntokens_diseno: 10\ntokens_implementacion: 20\ntokens_revision: null\ncreado: 2026-11-01\nactualizado: 2026-11-05\ndependencias: [TASK-001, TASK-002]\nextra: [1, 2]\n---\n{cuerpo}"
+            "---\nid: TASK-009\ntitulo: \"Nueve\"\ntipo: fix\nsprint: 3\netiquetas: [a, b]\ncomplejidad: alta\nmodelo_sugerido: opus\nestado: planificada\nplan_aprobado: true\nrama: fix/task-009-nueve\nasignado_a: ana\nagente_revisor: rust-wasm-reviewer\nskills_recomendados: [s1]\nregla_seleccion_skill: llm\nultimo_commit_revisado: abc1234\nrevision_codex: true\ntokens_diseno: 10\ntokens_implementacion: 20\ntokens_revision: 30\ncreado: 2026-11-01\nactualizado: 2026-11-05\ndependencias: [TASK-001, TASK-002]\nextra: [1, 2]\n---\n{cuerpo}"
         );
         let leida = crate::tarea::leer(&texto);
         assert!(
@@ -284,6 +300,8 @@ mod tests {
         );
         assert_eq!(t.complejidad.as_deref(), Some("alta"));
         assert!(t.plan_aprobado);
+        // IMP-3 de rust-wasm, ronda 1: `asignado_a` pasa tal cual.
+        assert!(t.asignado_a.is_some() && t.asignado_a == v1.asignado_a);
         assert_eq!(t.rama.as_deref(), Some("fix/task-009-nueve"));
         let i = &t.roles.implementacion;
         assert_eq!(
@@ -297,7 +315,7 @@ mod tests {
         assert_eq!((t.carril.as_deref(), t.estimacion()), (None, None));
         assert_eq!(
             (t.tokens_diseno, t.tokens_implementacion, t.tokens_revision),
-            (Some(10), Some(20), None)
+            (Some(10), Some(20), Some(30))
         );
         assert_eq!(
             (t.creado.as_str(), t.actualizado.as_str()),
@@ -305,9 +323,10 @@ mod tests {
         );
         assert_eq!(t.claves_desconocidas().len(), 1);
         assert_eq!(t.claves_desconocidas()[0].0, "extra");
-        // Una archivada sin `## Descartada`: `motivo: null`.
+        // Una archivada sin `## Descartada` da `motivo: null`, que la 2.0 no
+        // lee: por eso el plan la bloquea (IMP-1 de rust-wasm, ronda 1).
         let sin = tarea(&v1, cuerpo, "descartada", None);
-        assert!(sin.contains("\nmotivo: null\n"), "{sin}");
+        assert!(crate::tarea::leer(&sin).is_err(), "{sin}");
     }
 
     const DECLARADA: &str = "verificacion:\n  shell: 'bash'\n  perfiles:\n    completa:\n      runner: {github: 'linux'}\n";
@@ -346,6 +365,8 @@ mod tests {
         };
         assert!(error("", "a: [").starts_with("no es un mapa YAML"));
         assert!(error("", "- a\n").starts_with("tiene que ser un mapa YAML"));
+        // MEN-2 de rust-wasm, ronda 1: la politica YAML comun rechaza alias.
+        assert!(error("", "x: &a manual\nmodo_flujo: *a\n").starts_with("no es un mapa YAML"));
         // Sin `shell`: la clave que falta.
         let e = error(
             "comando_verificacion: x\ntimeout_verificacion: 5\n",

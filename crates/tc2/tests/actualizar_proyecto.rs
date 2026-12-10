@@ -128,7 +128,9 @@ fn simular_lista_el_plan_sin_tocar_nada() {
         "accion ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-retiradas=2 hash=",
         "accion ruta=tareas/02-en-curso/TASK-002 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-curso\n",
         "decision=descartar a=TASK-003 estado=descartada claves-retiradas=2 motivo=La%20cubre%20la%20TASK-001.%20Sin%20mas. hash=",
-        "decision=descartar a=TASK-004 estado=descartada claves-retiradas=2 motivo=a-pedir hash=",
+        // IMP-1 de rust-wasm, ronda 1: sin motivo no hay hash y bloquea.
+        "decision=descartar a=TASK-004 estado=descartada claves-retiradas=2 motivo=a-pedir\n",
+        "accion ruta=tareas/05-archivadas/TASK-004 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=sin-motivo\n",
         "accion ruta=.taskcode/config.yml#modo_flujo clase=config dueno=taskcode-0.16 decision=conservar\n",
         "accion ruta=.taskcode/config.yml#comando_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=verificacion.comando\n",
         "accion ruta=.taskcode/config.yml#timeout_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=verificacion.perfiles.completa.timeout\n",
@@ -140,7 +142,7 @@ fn simular_lista_el_plan_sin_tocar_nada() {
         "accion ruta=taskcodetwo/tareas clase=rama-de-estado dueno=taskcode-0.16 decision=crear\n",
         "clase=marcador dueno=taskcode-0.16 decision=ausente\n",
         "decision=mover a=TASK-007 estado=terminada claves-retiradas=0 aviso=ilegible,id-repetido\n",
-        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=3 nombran=0 sin-clasificar=0 plan=",
+        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=4 nombran=0 sin-clasificar=0 plan=",
         "accion ruta=- clase=hecho-a-mano dueno=taskcode-0.16 decision=sin-inventario\n",
     ] {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");

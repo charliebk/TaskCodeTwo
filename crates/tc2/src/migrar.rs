@@ -243,12 +243,29 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
             a = a.con("aviso", avisos.join(","));
         }
         // El hash del `tarea.md` que se escribira, al final (TASK-064a): el
-        // plan describe el contenido, no solo el movimiento.
+        // plan describe el contenido, no solo el movimiento. Solo si la 2.0
+        // lo lee; si no, bloquea (IMP-1 de la ronda 1): una archivada sin
+        // `## Descartada` no tiene motivo y el ADR dice «a pedir» (decision
+        // de Carlos: la persona lo escribe en la 0.16 antes de aplicar).
+        let mut bloquea = None;
         if let (Some(Ok(Documento::Formato1(v1, _))), Some(p)) = (&doc, &partes) {
+            let sin_motivo = estado == "descartada" && m.is_none();
             let nuevo = formato2::tarea(v1, p.cuerpo, estado, m);
-            a = a.con("hash", distribucion::sha256::hex(nuevo.as_bytes()));
+            if crate::tarea::leer(&nuevo).is_ok() {
+                a = a.con("hash", distribucion::sha256::hex(nuevo.as_bytes()));
+            } else if sin_motivo {
+                bloquea = Some("sin-motivo");
+            } else {
+                bloquea = Some("no-convertible");
+            }
         }
         acciones.push(a);
+        if let Some(motivo) = bloquea {
+            plan.precondiciones += 1;
+            acciones.push(
+                Accion::nueva(carpeta.clone(), "precondicion", "bloquea").con("motivo", motivo),
+            );
+        }
         if A_MEDIAS.contains(&estado) {
             plan.precondiciones += 1;
             acciones.push(
@@ -323,20 +340,26 @@ fn arbol_sucio(g: &Git, dir: &Path) -> Result<usize, Informe> {
     Ok(s.lines().filter(|l| !l.trim().is_empty()).count())
 }
 
+/// Un fichero declarado que no vale: `error motivo=<motivo>` con `texto`
+/// y el error (MEN-3 de rust-wasm y MEN-2 de code-quality, ronda 1).
+fn declarado_invalido(
+    motivo: &str,
+    texto: &'static crate::i18n::Texto,
+    error: crate::i18n::Mensaje,
+) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Error)
+        .con("motivo", motivo)
+        .diagnostico(crate::i18n::Mensaje::nuevo(texto).con_mensaje("error", error))
+}
+
 /// La config declarada que no vale: `error motivo=config`.
 fn config_invalida(error: crate::i18n::Mensaje) -> Informe {
-    Informe::nuevo(NOMBRE, Resultado::Error)
-        .con("motivo", "config")
-        .diagnostico(crate::i18n::Mensaje::nuevo(&txt::CONFIG_INVALIDA).con_mensaje("error", error))
+    declarado_invalido("config", &txt::CONFIG_INVALIDA, error)
 }
 
 /// Un inventario que no vale: `error motivo=inventario`.
 fn inventario_invalido(error: crate::i18n::Mensaje) -> Informe {
-    Informe::nuevo(NOMBRE, Resultado::Error)
-        .con("motivo", "inventario")
-        .diagnostico(
-            crate::i18n::Mensaje::nuevo(&txt::INVENTARIO_INVALIDO).con_mensaje("error", error),
-        )
+    declarado_invalido("inventario", &txt::INVENTARIO_INVALIDO, error)
 }
 
 /// Los bloques de adopcion (TASK-063b): uso, hecho a mano y lo que nombra
