@@ -7,7 +7,7 @@ etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -43,3 +43,4 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-10T12:42:43Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-10T12:43:59Z | approve | automatico | automatico | 0.22.0 |
