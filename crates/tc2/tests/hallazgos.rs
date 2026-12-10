@@ -1079,3 +1079,70 @@ fn las_subordenes_analizan_sus_opciones_igual() {
         assert!(err.contains("uso: hallazgos"), "{args:?}: {err}");
     }
 }
+
+/// TASK-177 (C1, C2): `auditorias` compara dos auditorias 4D por D, en linea
+/// y con `--json`; un fichero sin tabla se rechaza y sin opciones es uso.
+#[test]
+fn auditorias_en_linea_y_json() {
+    let fx = comun::Fixture::en_target("hallazgos-auditorias");
+    let d = fx.raiz.clone();
+    let anterior = d.join("anterior.md");
+    std::fs::write(
+        &anterior,
+        "| ID | Severidad | Regla | fichero:línea | Resumen |\n|---|---|---|---|---|\n\
+         | [A1-01](#a1-01) | IMPORTANTE | D1 | `src/a.rs:1` | x |\n\
+         | [A2-01](#a2-01) | MENOR | D3 | `src/b.rs:2` | y |\n",
+    )
+    .unwrap();
+    let nueva = d.join("nueva.md");
+    std::fs::write(
+        &nueva,
+        "| ID | D | Severidad | Fichero | Hallazgo | Ola |\n|---|---|---|---|---|---|\n\
+         | 4D-01 | Duplicacion | IMPORTANTE | src/a.rs:9 | sigue | 1 |\n\
+         | 4D-02 | Disfraz | IMPORTANTE | src/c.rs:3 | nuevo | 1 |\n\
+         | 4D-03 | Desviacion | MENOR | src/d.rs:1 | nuevo | 1 |\n",
+    )
+    .unwrap();
+    let args = [
+        "auditorias",
+        "--anterior",
+        ruta(&anterior),
+        "--nueva",
+        ruta(&nueva),
+    ];
+    let (codigo, linea, _) = hallazgos(&args);
+    assert_eq!(codigo, Some(0));
+    assert_eq!(
+        linea.trim_end(),
+        "hallazgos ok anterior=2 nueva=3 nuevos=2 cerrados=1 abiertos=1 \
+         duplicacion-nuevos=0 duplicacion-cerrados=0 duplicacion-abiertos=1 \
+         desviacion-nuevos=1 desviacion-cerrados=0 desviacion-abiertos=0 \
+         diluvio-nuevos=0 diluvio-cerrados=1 diluvio-abiertos=0 \
+         disfraz-nuevos=1 disfraz-cerrados=0 disfraz-abiertos=0"
+    );
+    let mut con_json = vec!["--json"];
+    con_json.extend(args);
+    let (codigo, json, _) = hallazgos(&con_json);
+    assert_eq!(codigo, Some(0));
+    let j: Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(j["claves"]["disfraz-nuevos"].as_str(), Some("1"), "{j}");
+    assert_eq!(j["claves"]["diluvio-cerrados"].as_str(), Some("1"), "{j}");
+
+    let sin = d.join("sin.md");
+    std::fs::write(&sin, "# Nada\n\n| a | b |\n|---|---|\n").unwrap();
+    let (codigo, linea, _) = hallazgos(&[
+        "auditorias",
+        "--anterior",
+        ruta(&anterior),
+        "--nueva",
+        ruta(&sin),
+    ]);
+    assert_eq!(codigo, Some(3), "{linea}");
+    assert!(
+        linea.starts_with("hallazgos rechazada motivo=sin-tabla fichero=nueva"),
+        "{linea}"
+    );
+    let (codigo, linea, _) = hallazgos(&["auditorias", "--anterior", ruta(&anterior)]);
+    assert_eq!(codigo, Some(2), "{linea}");
+    assert!(linea.contains("motivo=sin-auditorias"), "{linea}");
+}
