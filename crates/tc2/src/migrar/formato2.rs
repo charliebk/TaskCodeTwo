@@ -10,7 +10,6 @@ use serde_json::{Map, Value};
 use crate::config::CLAVES_016;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
-use crate::importar::fichero::sin_comillas;
 use crate::tarea::{Cuerpo, Tarea, TareaV1};
 
 /// Claves de la config de la 0.16 que cambian de nombre, con su ruta en la
@@ -68,9 +67,15 @@ pub fn plana_016(texto: &str) -> Vec<(String, Value)> {
 }
 
 fn valor_016(v: &str) -> Value {
-    let sin = sin_comillas(v);
-    if sin.len() != v.len() {
-        return Value::String(sin.to_owned());
+    // Entre comillas, hasta la que cierra (sin escapes); detras solo puede
+    // haber un comentario (NUEVO-1 de la ronda 2).
+    if let Some(q) = v.chars().next().filter(|c| *c == '"' || *c == '\'')
+        && let Some(fin) = v[1..].find(q)
+    {
+        let resto = v[1 + fin + 1..].trim_start();
+        if resto.is_empty() || resto.starts_with('#') {
+            return Value::String(v[1..1 + fin].to_owned());
+        }
     }
     escalar(v.split_once(" #").map_or(v, |(x, _)| x).trim_end())
 }
@@ -257,6 +262,16 @@ mod tests {
                 ("c".to_owned(), Value::from("manual")),
                 ("d".to_owned(), Value::from("0123")),
                 ("e".to_owned(), Value::from("x#y")),
+            ]
+        );
+        // NUEVO-1 de la ronda 2: comillas con un comentario detras.
+        assert_eq!(
+            plana_016("a: \"x\" # nota\nb: 'y' #c\nc: \"3\"#d\nd: \"a\" b\n"),
+            vec![
+                ("a".to_owned(), Value::from("x")),
+                ("b".to_owned(), Value::from("y")),
+                ("c".to_owned(), Value::from("3")),
+                ("d".to_owned(), Value::from("\"a\" b")),
             ]
         );
     }

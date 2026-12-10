@@ -247,8 +247,8 @@ fn cabecera(lineas: &[&str]) -> Result<(Option<String>, Option<u32>, usize), Err
     Ok((nombre, sprint, fin + 1))
 }
 
-/// `"x"` o `'x'` → `x` (tambien la config plana de la 0.16, [`crate::migrar::formato2`]).
-pub(crate) fn sin_comillas(v: &str) -> &str {
+/// `"x"` o `'x'` → `x`.
+fn sin_comillas(v: &str) -> &str {
     for q in ['"', '\''] {
         if let Some(s) = v.strip_prefix(q).and_then(|s| s.strip_suffix(q)) {
             return s;
