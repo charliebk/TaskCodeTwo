@@ -21,7 +21,7 @@ pub mod tabla;
 
 use std::collections::BTreeMap;
 
-use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
+use globset::GlobMatcher;
 
 use crate::carril::Carril;
 use crate::inventario::{Inventario, Tipo};
@@ -127,21 +127,19 @@ pub fn modelo_api(modelo: &str) -> &'static str {
     }
 }
 
-/// Los patrones de una revisora como un conjunto de globs: sin distinguir
-/// mayusculas (F1-15 decision 3) y con `*` sin cruzar `/`. Un patron que no
-/// es un glob valido no casa con nada.
-fn globs(patrones: &[String]) -> GlobSet {
-    let mut b = GlobSetBuilder::new();
-    for p in patrones {
-        if let Ok(g) = GlobBuilder::new(p)
-            .case_insensitive(true)
-            .literal_separator(true)
-            .build()
-        {
-            b.add(g);
-        }
-    }
-    b.build().unwrap_or_else(|_| GlobSet::empty())
+/// Los patrones de una revisora con el comparador comun ([`crate::glob`]):
+/// sin distinguir mayusculas (F1-15 decision 3). Un patron que no es un glob
+/// valido no casa con nada (no se compila).
+fn globs(patrones: &[String]) -> Vec<GlobMatcher> {
+    patrones
+        .iter()
+        .filter_map(|p| crate::glob::compilar(p, crate::glob::Mayusculas::Iguales).ok())
+        .collect()
+}
+
+/// `ruta` casa con alguno de `globs`.
+fn casa(globs: &[GlobMatcher], ruta: &str) -> bool {
+    globs.iter().any(|g| g.is_match(ruta))
 }
 
 /// Ruta con `/` y sin `./` delante.
@@ -161,7 +159,7 @@ struct Casan {
 fn casar(rutas: &[String], cat: &Catalogo) -> Casan {
     let mut por_revisora: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut sueltas = Vec::new();
-    let conjuntos: Vec<(&str, GlobSet)> = cat
+    let conjuntos: Vec<(&str, Vec<GlobMatcher>)> = cat
         .revisoras()
         .iter()
         .filter(|r| !r.fallback && !r.patrones.is_empty())
@@ -170,7 +168,7 @@ fn casar(rutas: &[String], cat: &Catalogo) -> Casan {
     for ruta in rutas {
         let mut alguna = false;
         for (id, g) in &conjuntos {
-            if g.is_match(ruta) {
+            if casa(g, ruta) {
                 alguna = true;
                 por_revisora
                     .entry((*id).to_owned())

@@ -230,13 +230,9 @@ pub(super) fn metodo_con_dato(
     };
     let globs: Vec<_> = globs
         .iter()
-        .map(|g| crate::confianza::cierre::compilar_glob(g).ok())
+        .map(|g| crate::glob::compilar(g, crate::glob::Mayusculas::SegunSistema).ok())
         .collect();
-    let toca = rutas.iter().any(|r| {
-        globs
-            .iter()
-            .any(|g| g.as_ref().is_none_or(|g| g.is_match(r)))
-    });
+    let toca = rutas.iter().any(|r| crate::glob::casa_alguno(&globs, r));
     if !toca || cuerpo.dato_que_lo_motiva() {
         return Ok(());
     }

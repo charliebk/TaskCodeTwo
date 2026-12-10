@@ -404,16 +404,13 @@ pub fn minimo<S: AsRef<str>>(
             .get(&c)
             .map(|v| {
                 v.iter()
-                    .map(|g| crate::confianza::cierre::compilar_glob(g).ok())
+                    .map(|g| crate::glob::compilar(g, crate::glob::Mayusculas::SegunSistema).ok())
                     .collect()
             })
             .unwrap_or_default()
     };
     let (alto, fix) = (globs(Carril::RiesgoAlto), globs(Carril::Fix));
-    let casa = |gs: &[Option<globset::GlobMatcher>], ruta: &str| {
-        gs.iter()
-            .any(|g| g.as_ref().is_none_or(|g| g.is_match(ruta)))
-    };
+    let casa = crate::glob::casa_alguno;
     let mut mayor: Option<(Carril, String)> = None;
     for r in rutas {
         let partes: Vec<&str> = r

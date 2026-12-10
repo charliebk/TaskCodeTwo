@@ -71,7 +71,7 @@ pub fn dominios(
             Senal::Palabra => casa_palabra(&texto, &valor),
             Senal::Ruta => {
                 let g = super::globs(std::slice::from_ref(&valor));
-                rutas.iter().any(|r| g.is_match(super::normalizar(r)))
+                rutas.iter().any(|r| super::casa(&g, &super::normalizar(r)))
             }
         };
         if ok {
