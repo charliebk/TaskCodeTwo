@@ -724,7 +724,7 @@ fn auditorias(a: &[String]) -> Result<Informe, Informe> {
     use crate::regla4d::auditoria::{DS, comparar, leer};
     let o = opciones(a, &["--anterior", "--nueva"], &[])?;
     let (Some(pa), Some(pn)) = (o.ruta("--anterior"), o.ruta("--nueva")) else {
-        return Err(uso("faltan-argumentos"));
+        return Err(uso("sin-auditorias"));
     };
     let mut tablas = Vec::new();
     for (nombre, p) in [("anterior", &pa), ("nueva", &pn)] {
@@ -979,7 +979,7 @@ mod tests {
     /// y nunca `suborden-desconocida`.
     #[test]
     fn cada_suborden_despacha_a_la_suya() {
-        let casos: [(&str, &[&str], &str); 7] = [
+        let casos: [(&str, &[&str], &str); 8] = [
             ("validar", &[], "sin-respuesta"),
             ("veredicto", &[], "sin-salida"),
             ("anterior", &["--origen", "x"], "origen-invalido"),
@@ -991,6 +991,7 @@ mod tests {
                 "sha-invalido",
             ),
             ("prompt", &["--bytes", "x"], "numero-invalido"),
+            ("auditorias", &[], "sin-auditorias"),
         ];
         assert_eq!(casos.len(), super::SUBORDENES.len());
         for (s, resto, motivo) in casos {

@@ -1143,5 +1143,5 @@ fn auditorias_en_linea_y_json() {
     );
     let (codigo, linea, _) = hallazgos(&["auditorias", "--anterior", ruta(&anterior)]);
     assert_eq!(codigo, Some(2), "{linea}");
-    assert!(linea.contains("motivo=faltan-argumentos"), "{linea}");
+    assert!(linea.contains("motivo=sin-auditorias"), "{linea}");
 }
