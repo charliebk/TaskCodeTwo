@@ -7,7 +7,7 @@ etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-183-unificar-los-comparadores-de-globs
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -35,3 +35,4 @@ seleccion, carril y confianza tienen cada uno su comparador de globs.
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-10T10:24:51Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-10T10:25:40Z | approve | automatico | automatico | 0.22.0 |
