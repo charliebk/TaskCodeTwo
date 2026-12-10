@@ -54,3 +54,9 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T21:04:30Z | diseno | agente:a9ee04ff939a7c0e7 | 20 | 104750 | 641703 | 23478 | 38 | 769951 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 871c04e8
+- code-quality-reviewer — 871c04e8
+- 4D — 871c04e8: helper buscado (Tarea::escribir, Cuerpo::leer, config::leer, CLAVES_016, sha256::hex, serde_saphyr como en adopcion), usos buscados (CONFIG_RENOMBRADAS y claves_016 sustituidos por formato2::destino y plana_016; INVENTARIO_ILEGIBLE pasa a FICHERO_ILEGIBLE en sus 2 usos), criterios citados (C1-C4 de TASK-064a, ADR F1-12 decision 2, F1-11 decision 1, decision de Carlos sobre --config), 14 tests mutados
