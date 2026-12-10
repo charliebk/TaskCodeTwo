@@ -570,6 +570,7 @@ fn hecho_a_mano_casos() {
     // Sin conversion de finales de linea: el blob guarda el CRLF.
     escribir(&repo, ".gitattributes", "*.bat -text\n");
     escribir(&repo, "scripts/solo.py", "a\nb\n");
+    escribir(&repo, "scripts/propio.py", "def leer():\n    pass\n");
     escribir(
         &repo,
         "scripts/crlf.bat",
@@ -581,7 +582,7 @@ fn hecho_a_mano_casos() {
     let inventario = f.raiz.join("inventario.yml");
     std::fs::write(
         &inventario,
-        "- fichero: scripts/solo.py\n  alcance: entero\n  cubierto_por: estado-descartada\n  motivo: solo\n- fichero: scripts/crlf.bat\n  alcance:\n    - {desde: 1, hasta: 1, texto: uno}\n    - {desde: 2, hasta: 3, texto: \"dos tres cuatro\"}\n  cubierto_por: cli-2\n  motivo: crlf\n  sustitucion: true\n",
+        "- fichero: scripts/solo.py\n  alcance: entero\n  cubierto_por: estado-descartada\n  motivo: solo\n- fichero: scripts/propio.py\n  alcance: entero\n  cubierto_por: estado-descartada\n  motivo: propio\n  sustitucion: true\n- fichero: scripts/crlf.bat\n  alcance:\n    - {desde: 1, hasta: 1, texto: uno}\n    - {desde: 2, hasta: 3, texto: \"dos tres cuatro\"}\n  cubierto_por: cli-2\n  motivo: crlf\n  sustitucion: true\n",
     )
     .unwrap();
     let (c, out, err) = correr(
@@ -596,6 +597,7 @@ fn hecho_a_mano_casos() {
     );
     assert_eq!(c, Some(0), "{out}{err}");
     for esperado in [
+        "accion ruta=scripts/propio.py:1-2 clase=hecho-a-mano dueno=taskcode-0.16 decision=retirar-con-sustitucion con-2.0=retirar-con-sustitucion cubierto-por=estado-descartada lineas=2 de=2 motivo=propio\n",
         "accion ruta=scripts/solo.py:1-2 clase=hecho-a-mano dueno=taskcode-0.16 decision=retirar con-2.0=retirar cubierto-por=estado-descartada lineas=2 de=2 motivo=solo\n",
         "accion ruta=scripts/crlf.bat:1,2-3 clase=hecho-a-mano dueno=taskcode-0.16 decision=hueco con-2.0=retirar-con-sustitucion cubierto-por=cli-2 lineas=3 de=4 motivo=crlf\n",
         "accion ruta=scripts/crlf.bat:resto clase=hecho-a-mano dueno=taskcode-0.16 decision=queda-propio con-2.0=queda-propio lineas=1 de=4\n",
