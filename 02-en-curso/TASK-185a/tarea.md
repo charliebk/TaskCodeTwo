@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
 asignado_a: charlie.bk@gmail.com
@@ -44,3 +44,4 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-10T12:42:43Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T12:43:59Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-10T12:44:01Z | start | automatico | persona | 0.22.0 |
