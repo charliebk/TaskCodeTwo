@@ -224,7 +224,7 @@ impl<'a> FilaCoste<'a> {
 
 /// Los ids de una fuente `sesion:a,dif:b`, con si son diferencia; vacio si
 /// no es de sesion (`idsDeFuente` de la 0.16, para el prefijo `sesion:`).
-fn ids_de_sesion(fuente: &str) -> Vec<(&str, bool)> {
+pub(super) fn ids_de_sesion(fuente: &str) -> Vec<(&str, bool)> {
     let Some(resto) = fuente.strip_prefix(PREFIJO_SESION) else {
         return Vec::new();
     };

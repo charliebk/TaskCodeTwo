@@ -13,6 +13,7 @@
 mod coste;
 mod cuerpo;
 mod modelo;
+mod modelos;
 pub mod texto;
 pub(crate) mod yaml;
 
@@ -29,6 +30,7 @@ pub use modelo::{
     TERMINADA, TIPOS, Tarea, TareaV1, base_de, id_de_carpeta, id_primero, id_unico, id_valido,
     login_valido, rama_de_lote_valida, titulo_valido,
 };
+pub use modelos::{MODELOS, PREFIJO_AGENTE, PREFIJO_SESION, modelo_valido};
 
 /// Un `tarea.md` leido.
 // Se lee uno a uno y se destructura enseguida: la diferencia de tamano entre
