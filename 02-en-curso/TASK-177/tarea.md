@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-177-medicion-de-la-regla-4d-entre-auditorias
 asignado_a: charlie.bk@gmail.com
@@ -36,3 +36,4 @@ Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre a
 |---|---|---|---|---|
 | 2026-12-10T01:22:41Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T01:23:35Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-10T01:23:36Z | start | automatico | persona | 0.22.0 |
