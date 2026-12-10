@@ -422,6 +422,14 @@ jobs:
               fi
             fi
           } > "$salida/contexto.txt"
+          # TASK-178: los candidatos 4D de la rama, del head del PR leido de
+          # sus objetos con --head (nunca se saca su arbol). Sin candidatos, o
+          # si git o tc2 fallan, no hay seccion y el prompt se compone igual.
+          candidatos=()
+          (cd base && tc2 hallazgos candidatos --base "origin/$BASE" --head "$HEAD_SHA") > "$salida/candidatos.md" 2>/dev/null || :
+          if [ "$(head -n 1 "$salida/candidatos.md")" = "## Candidatos 4D" ]; then
+            candidatos=(--candidatos "$salida/candidatos.md")
+          fi
           for i in $(seq 0 $((n - 1))); do
             rid=$(jq -r ".revisoras[$i].id" "$salida/detalle.json")
             skill=$(jq -r ".revisoras[$i].skill // \"\"" "$salida/detalle.json")
@@ -448,7 +456,7 @@ jobs:
             if [ "$modo" = incremental ]; then partes+=(--abiertos "$salida/abiertos/abiertos-$i.md"); fi
             # F6-7: todo dato del PR o del modelo va en una cerca que no puede
             # cerrar y «Lo que devuelves» (F6-4) va al final, fuera de cercas.
-            tc2 hallazgos prompt --revisora "$rid" --contexto "$salida/contexto.txt" "${partes[@]}" \
+            tc2 hallazgos prompt --revisora "$rid" --contexto "$salida/contexto.txt" "${partes[@]}" "${candidatos[@]}" \
               --diff "$RUNNER_TEMP/diff-$i-cortado.txt" --bytes "$bytes" --tope "$TOPE" --salida "$salida/prompts/$i.md"
             printf '%s\t%s\t%s\n' "$i" "$rid" "$modelo" >> "$salida/prompts/lista.tsv"
           done

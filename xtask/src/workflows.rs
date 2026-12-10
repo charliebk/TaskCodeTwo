@@ -2370,6 +2370,30 @@ fn rondas_en_el_workflow(texto: &str) -> Result<(), String> {
             "-f check_name=revision-ia -f filter=all ",
             "preparar no pide filter=all",
         ),
+        // TASK-178: los candidatos 4D del head del PR, sin checkout, y al
+        // prompt de cada revisora.
+        (
+            "tc2 hallazgos candidatos --base \"origin/$BASE\" --head \"$HEAD_SHA\"",
+            "preparar no saca los candidatos 4D del head",
+        ),
+        // Criterio 2 (IMP-2 de calidad, ronda 1): desde la base, y un fallo
+        // de tc2 o de git no para el paso.
+        (
+            "(cd base && tc2 hallazgos candidatos --base \"origin/$BASE\" --head \"$HEAD_SHA\") > \"$salida/candidatos.md\" 2>/dev/null || :",
+            "los candidatos 4D no salen de la base o paran el paso si fallan",
+        ),
+        (
+            "if [ \"$(head -n 1 \"$salida/candidatos.md\")\" = \"## Candidatos 4D\" ]; then",
+            "los candidatos 4D se pasan sin mirar si hay seccion",
+        ),
+        (
+            "candidatos=(--candidatos \"$salida/candidatos.md\")",
+            "el prompt no recibe los candidatos 4D",
+        ),
+        (
+            "\"${partes[@]}\" \"${candidatos[@]}\"",
+            "el prompt no recibe los candidatos 4D",
+        ),
     ] {
         if !preparar.contains(pieza) {
             return Err(error.to_owned());
@@ -3019,7 +3043,37 @@ fn cada_mutacion_del_revisor_da_su_error() {
             .collect()
     });
     // F6-6: una mutacion por regla de las rondas da rojo.
-    let rondas: [(&str, &str, &str); 9] = [
+    let rondas: [(&str, &str, &str); 15] = [
+        (
+            "2>/dev/null || :\n",
+            "2>/dev/null\n",
+            "los candidatos 4D no salen de la base o paran el paso si fallan",
+        ),
+        (
+            "(cd base && tc2 hallazgos candidatos",
+            "(tc2 hallazgos candidatos",
+            "los candidatos 4D no salen de la base o paran el paso si fallan",
+        ),
+        (
+            "\")\" = \"## Candidatos 4D\" ]; then",
+            "\")\" != \"\" ]; then",
+            "los candidatos 4D se pasan sin mirar si hay seccion",
+        ),
+        (
+            "candidatos=(--candidatos \"$salida/candidatos.md\")",
+            "candidatos=()",
+            "el prompt no recibe los candidatos 4D",
+        ),
+        (
+            " --base \"origin/$BASE\" --head \"$HEAD_SHA\")",
+            " --base \"origin/$BASE\")",
+            "preparar no saca los candidatos 4D del head",
+        ),
+        (
+            "\"${partes[@]}\" \"${candidatos[@]}\"",
+            "\"${partes[@]}\"",
+            "el prompt no recibe los candidatos 4D",
+        ),
         (
             "linea=$(cd base && tc2 hallazgos desde ",
             "linea=$(cd base && tc2 hallazgos base ",

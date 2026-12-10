@@ -983,6 +983,39 @@ fn el_diff_incremental_no_arrastra_lo_que_trae_la_base() {
     assert_eq!(codigo, Some(2), "{stderr}");
 }
 
+/// TASK-178: `tc2 hallazgos candidatos --head <sha>` lee los candidatos de
+/// ese commit aunque el worktree este en otra rama (el revisor IA de CI no
+/// saca el arbol del PR); sin `--head`, los del worktree (ninguno).
+#[test]
+fn candidatos_del_head_por_la_cli() {
+    const A_RS: &str = "use std::path::Path;\n\npub fn copiar(origen: &Path, destino: &Path) -> std::io::Result<u64> {\n    let datos = std::fs::read(origen)?;\n    let total = datos.len() as u64;\n    std::fs::write(destino, &datos)?;\n    println!(\"copiados {total} bytes\");\n    Ok(total)\n}\n";
+    let f = comun::Fixture::nueva("hallazgos-candidatos-head");
+    let r = f.raiz.join("repo");
+    f.crudo(&f.raiz, &["init", "-q", "-b", "develop", "repo"]);
+    comun::escribir(&r, "src/a.rs", A_RS);
+    f.crudo(&r, &["add", "-A"]);
+    f.crudo(&r, &["commit", "-q", "-m", "base"]);
+    f.crudo(&r, &["checkout", "-q", "-b", "feat"]);
+    comun::escribir(&r, "src/c.rs", A_RS);
+    f.crudo(&r, &["add", "-A"]);
+    f.crudo(&r, &["commit", "-q", "-m", "copia"]);
+    let head = f.crudo(&r, &["rev-parse", "HEAD"]).trim().to_owned();
+    f.crudo(&r, &["checkout", "-q", "develop"]);
+    let correr = |extra: &[&str]| {
+        let mut a = vec!["hallazgos", "candidatos", "--base", "develop"];
+        a.extend(extra);
+        comun::partes(&comun::lanzar(&r, f.entorno(), &a))
+    };
+    let (codigo, stdout, stderr) = correr(&["--head", &head]);
+    assert_eq!(codigo, Some(0), "{stderr}");
+    assert!(stdout.starts_with("## Candidatos 4D\n"), "{stdout}");
+    assert!(stdout.contains("- `src/c.rs:1` ~ `src/a.rs:1`"), "{stdout}");
+    let (_, stdout, _) = correr(&[]);
+    assert!(stdout.starts_with("hallazgos ok total=0 "), "{stdout}");
+    let (codigo, stdout, _) = correr(&["--head", "-x"]);
+    assert_eq!(codigo, Some(2), "{stdout}");
+}
+
 /// A2-05: las siete subordenes analizan sus opciones igual. Por suborden,
 /// una opcion desconocida, una unica repetida, una sin valor al final, una
 /// obligatoria ausente y un valor que no vale: la linea de uso con un solo

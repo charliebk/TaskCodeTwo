@@ -32,6 +32,9 @@ pub struct Partes<'a> {
     /// Abiertos de la ronda anterior (`tc2 hallazgos abiertos`), en una
     /// ronda incremental.
     pub abiertos: Option<&'a str>,
+    /// Seccion Candidatos 4D de la rama (`tc2 hallazgos candidatos --head`),
+    /// si hay candidatos (TASK-178).
+    pub candidatos: Option<&'a str>,
     /// El diff de sus rutas, ya cortado al tope.
     pub diff: &'a str,
     /// Bytes del diff entero, antes de cortarlo.
@@ -44,6 +47,11 @@ impl Partes<'_> {
     /// Si el diff se corto.
     pub fn cortado(&self) -> bool {
         self.bytes > self.tope
+    }
+
+    /// Los candidatos 4D, si hay alguno (un fichero vacio no pone seccion).
+    pub fn candidatos(&self) -> Option<&str> {
+        self.candidatos.filter(|c| !c.trim().is_empty())
     }
 }
 
@@ -107,6 +115,17 @@ Estos hallazgos siguen abiertos; cierra solo los que el diff arregla (ver «Lo q
             abiertos,
         ));
     }
+    if let Some(candidatos) = p.candidatos() {
+        s.push_str("\n## Candidatos 4D de la rama\n\n");
+        s.push_str(
+            "Posibles duplicaciones del PR que encontro `tc2 hallazgos candidatos` (Regla 4D): lineas nuevas que ya estaban en otro fichero de la base. \
+Son de todo el PR: anota solo los de ficheros de tu diff, y comprueba en el si son duplicacion real.\n\n",
+        );
+        s.push_str(&dato::bloque(
+            "Candidatos 4D (rutas y lineas del PR)",
+            candidatos,
+        ));
+    }
     s.push_str("\n## Diff de las rutas de esta revisora\n\n");
     s.push_str(&dato::bloque("Diff del PR", p.diff));
     if p.cortado() {
@@ -133,11 +152,25 @@ mod tests {
             skill: Some(hostil),
             seccion: Some(hostil),
             abiertos: Some(hostil),
+            candidatos: Some(hostil),
             diff: hostil,
             bytes: 10,
             tope: 5,
         };
         let s = componer(&p);
+        // TASK-178: los candidatos, cercados, antes del diff.
+        let c = s.find("## Candidatos 4D de la rama").unwrap_or(usize::MAX);
+        assert!(c < s.find("## Diff de las rutas").unwrap_or(0), "{s}");
+        // MEN-2 y MEN-4 de rust: son de todo el PR.
+        assert!(s.contains("Son de todo el PR: anota solo los de ficheros de tu diff"));
+        // IMP-1 de rust: el texto hostil de los candidatos va en su cerca.
+        assert!(
+            s.contains(&dato::bloque(
+                "Candidatos 4D (rutas y lineas del PR)",
+                hostil
+            )),
+            "{s}"
+        );
         assert!(s.starts_with("Eres la revisora taskcode-plugin:rust-wasm-reviewer de TaskCode"));
         assert!(s.contains("AVISO: el diff ocupa 10 bytes y se ha cortado en 5"));
         assert!(s.ends_with(&format!(
@@ -149,6 +182,7 @@ mod tests {
             skill: None,
             seccion: None,
             abiertos: None,
+            candidatos: Some("  \n"),
             bytes: 1,
             tope: 5,
             ..p
@@ -156,6 +190,12 @@ mod tests {
         assert!(s.contains("(SKILL.md no disponible"));
         assert!(s.contains("No hay informe legible"));
         assert!(!s.contains("## Hallazgos abiertos") && !s.contains("AVISO"));
+        assert!(!s.contains("## Candidatos 4D"));
+        let sin = componer(&Partes {
+            candidatos: None,
+            ..p
+        });
+        assert!(!sin.contains("## Candidatos 4D"));
         // El SKILL.md se corta sin partir un caracter.
         assert_eq!(cortar("añb", 2), "a");
         assert_eq!(cortar("abc", 9), "abc");
