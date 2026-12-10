@@ -38,6 +38,7 @@ Apartado de TASK-170: el revisor IA en CI no recibe los candidatos de tc2 hallaz
 | 2026-12-10T03:17:18Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T03:17:20Z | start | automatico | persona | 0.22.0 |
 | 2026-12-10T04:11:35Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T04:23:39Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
