@@ -49,6 +49,7 @@ Objetivo de la tarea entera:
 | 2026-12-10T21:04:49Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T21:04:51Z | start | automatico | persona | 0.22.0 |
 | 2026-12-10T21:50:21Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T23:04:25Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -67,3 +68,7 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 0fabe9a9
 - code-quality-reviewer — 0fabe9a9
 - 4D ronda 1 — 0fabe9a9: helper buscado (importar::fichero::sin_comillas reutilizada, crate::yaml::opciones), usos buscados (sin_comillas en importar y formato2; config_invalida e inventario_invalido en orden), criterios citados (IMP-1..3 y MEN-1..3 de rust-wasm, MEN-1..2 de code-quality, decision de Carlos sin-motivo), 9 tests mutados
+
+## Revisores no relanzados
+
+- ronda 2: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
