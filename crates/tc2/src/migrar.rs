@@ -160,7 +160,7 @@ fn motivo(doc: &Documento) -> Option<String> {
 /// orden de carpeta e ID. Devuelve tambien las precondiciones (tareas a
 /// medias) y los totales.
 fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Informe> {
-    let mut tareas: Vec<(String, &str, String)> = Vec::new();
+    let mut tareas: Vec<(String, &str, String, String)> = Vec::new();
     for ruta in vista.rutas() {
         let Some(resto) = ruta.strip_prefix("tareas/") else {
             continue;
@@ -168,16 +168,24 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
         let partes: Vec<&str> = resto.split('/').collect();
         if let [carpeta, id, "tarea.md"] = partes[..]
             && let Some((_, estado)) = CARPETAS.iter().find(|(c, _)| *c == carpeta)
-            && id_de_carpeta(id).is_some()
+            && let Some(canonico) = id_de_carpeta(id)
         {
-            tareas.push((ruta.clone(), estado, format!("tareas/{carpeta}/{id}")));
+            tareas.push((
+                ruta.clone(),
+                estado,
+                format!("tareas/{carpeta}/{id}"),
+                canonico,
+            ));
         }
     }
     let rutas: Vec<String> = tareas.iter().map(|t| t.0.clone()).collect();
     let textos = vista.leer_varios(&rutas).map_err(error_de)?;
     let mut acciones = Vec::new();
-    for ((_, estado, carpeta), texto) in tareas.into_iter().zip(textos) {
-        let id = carpeta.rsplit('/').next().unwrap_or_default().to_owned();
+    let mut vistos = std::collections::BTreeSet::new();
+    for ((_, estado, carpeta, id), texto) in tareas.into_iter().zip(textos) {
+        // MEN-3 de la ronda 1: el mismo ID en dos carpetas chocaria en el
+        // destino; el plan lo dice (F9-2 no podra aplicarlo asi).
+        let repetido = !vistos.insert(id.clone());
         let doc = texto.as_deref().map(crate::tarea::leer);
         let retiradas = match &doc {
             Some(Ok(Documento::Formato1(..))) => {
@@ -211,6 +219,9 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
             // Una tarea que no se lee se mueve igual; el plan lo dice.
             _ => a = a.con("aviso", "ilegible"),
         }
+        if repetido {
+            a = a.con("aviso", "id-repetido");
+        }
         acciones.push(a);
         if A_MEDIAS.contains(&estado) {
             plan.precondiciones += 1;
@@ -230,7 +241,8 @@ fn claves_016(texto: &str) -> Vec<String> {
         .lines()
         .filter(|l| !l.starts_with([' ', '\t', '#', '-']))
         .filter_map(|l| l.split_once(':').map(|(k, _)| k.trim().to_owned()))
-        .filter(|k| !k.is_empty())
+        // `formato` lo fija la accion `anadir` (MEN-2 de la ronda 1).
+        .filter(|k| !k.is_empty() && k != "formato")
         .collect()
 }
 
@@ -298,12 +310,23 @@ pub fn planificar(g: &Git, dir: &Path) -> Result<Plan, Informe> {
         .next()
         .flatten();
     let mut plan = Plan::default();
-    if texto_config
-        .as_deref()
-        .is_some_and(|t| crate::config::leer(t).is_ok())
-    {
-        plan.ya_migrado = true;
-        return Ok(plan);
+    // IMP-1 de la ronda 1: solo una config sin `---` o sin `formato: 2` es de
+    // la 0.16; una de la 2.0 invalida, de un formato mas nuevo o con YAML roto
+    // no se migra (el plan la pisaria).
+    match texto_config.as_deref().map(crate::config::leer) {
+        Some(Ok(_)) => {
+            plan.ya_migrado = true;
+            return Ok(plan);
+        }
+        Some(Err(e)) if e.motivo != crate::config::Motivo::Formato => {
+            let mut i = Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", format!("config-{}", e.motivo.nombre()));
+            if let Some(err) = e.errores.into_iter().next() {
+                i = i.diagnostico(err.mensaje);
+            }
+            return Err(i);
+        }
+        _ => {}
     }
     let mut acciones = movimientos(&vista, &mut plan)?;
     acciones.extend(config(texto_config.as_deref()));

@@ -48,10 +48,33 @@ fn repo(f: &Fixture) -> PathBuf {
         "tareas/05-archivadas/TASK-004/tarea.md",
         &tarea_016("TASK-004", ""),
     );
+    // MEN-1 de la ronda 1: los otros estados a medias, una tarea ilegible y
+    // el mismo ID en dos carpetas (MEN-3).
+    escribir(
+        &repo,
+        "tareas/01-en-diseno/TASK-005/tarea.md",
+        &tarea_016("TASK-005", ""),
+    );
+    escribir(
+        &repo,
+        "tareas/03-en-revision/TASK-006/tarea.md",
+        &tarea_016("TASK-006", ""),
+    );
+    escribir(
+        &repo,
+        "tareas/00-planificadas/TASK-007/tarea.md",
+        "no es una tarea\n",
+    );
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-001/tarea.md",
+        &tarea_016("TASK-001", ""),
+    );
+    // `formato` de la 0.16 no da una segunda accion (MEN-2 de la ronda 1).
     escribir(
         &repo,
         ".taskcode/config.yml",
-        "# comentario\nmodo_flujo: automatico\ncomando_verificacion: cargo test\n",
+        "# comentario: con dos puntos\nmodo_flujo: automatico\ncomando_verificacion: cargo test\ntimeout_verificacion: 60\nformato: 1\n",
     );
     f.crudo(&repo, &["add", "-A"]);
     f.crudo(&repo, &["commit", "-q", "-m", "tareas"]);
@@ -106,13 +129,20 @@ fn simular_lista_el_plan_sin_tocar_nada() {
         "decision=descartar a=TASK-004 estado=descartada claves-retiradas=2 motivo=a-pedir\n",
         "accion ruta=.taskcode/config.yml#modo_flujo clase=config dueno=taskcode-0.16 decision=conservar\n",
         "accion ruta=.taskcode/config.yml#comando_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=verificacion.comando\n",
+        "accion ruta=.taskcode/config.yml#timeout_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=perfiles.completa.timeout\n",
+        "accion ruta=tareas/01-en-diseno/TASK-005 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-diseno\n",
+        "accion ruta=tareas/03-en-revision/TASK-006 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-revision\n",
+        "decision=mover a=TASK-007 estado=planificada claves-retiradas=0 aviso=ilegible\n",
+        "accion ruta=tareas/04-terminadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=terminada claves-retiradas=2 aviso=id-repetido\n",
         "accion ruta=.taskcode/config.yml#formato clase=config dueno=taskcode-0.16 decision=anadir valor=2\n",
         "accion ruta=taskcodetwo/tareas clase=rama-de-estado dueno=taskcode-0.16 decision=crear\n",
         "clase=marcador dueno=taskcode-0.16 decision=ausente\n",
-        "actualizar ok simulado=si tareas=4 descartadas=2 claves-retiradas=8 precondiciones=1 plan=",
+        "actualizar ok simulado=si tareas=8 descartadas=2 claves-retiradas=14 precondiciones=3 plan=",
     ] {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
     }
+    assert_eq!(out.matches("config.yml#formato").count(), 1, "{out}");
+    assert!(!out.contains("ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-retiradas=2 aviso"), "{out}");
     assert!(!out.contains("arbol-sucio"), "{out}");
 
     // Arbol sucio: precondicion; el plan cambia de hash y sigue sin escribir.
@@ -142,8 +172,16 @@ fn simular_en_json() {
         .collect();
     assert_eq!(lineas[0]["accion"]["clase"], "tarea");
     let fin = lineas.last().unwrap();
-    assert_eq!(fin["claves"]["tareas"], "4");
+    assert_eq!(fin["claves"]["tareas"], "8");
     assert_eq!(fin["claves"]["simulado"], "si");
+
+    // MEN-1 de la ronda 1: una migracion a medias deja el marcador.
+    escribir(&repo, ".git/taskcodetwo/actualizar/previo.json", "{}");
+    let (_, out, _) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
+    assert!(
+        out.contains("clase=marcador dueno=taskcode-0.16 decision=presente\n"),
+        "{out}"
+    );
 }
 
 /// C2 de TASK-063a: con `formato: 2` no hay nada que migrar; sin
@@ -162,6 +200,29 @@ fn ya_migrado_uso_y_cli() {
         "{out}"
     );
     assert_eq!(out.lines().count(), 1, "{out}");
+
+    // IMP-1 de la ronda 1: una config de la 2.0 que no vale, o de un formato
+    // mas nuevo, no se planifica como de la 0.16: se rechaza.
+    for (config, motivo) in [
+        ("---\nformato: 3\n", "config-formato-nuevo"),
+        (
+            "---\nformato: 2\nclave_que_no_existe: 1\n",
+            "config-config-invalida",
+        ),
+        ("---\nformato: [\n", "config-yaml"),
+    ] {
+        escribir(&repo, ".taskcode/config.yml", config);
+        f.crudo(&repo, &["commit", "-q", "-am", motivo]);
+        let (c, out, _) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
+        assert_eq!(
+            (c, out.as_str()),
+            (
+                Some(3),
+                format!("actualizar rechazada motivo={motivo}\n").as_str()
+            ),
+            "{config}"
+        );
+    }
 
     let (c, out, _) = correr(&repo, f.entorno(), &["actualizar"]);
     assert_eq!(
