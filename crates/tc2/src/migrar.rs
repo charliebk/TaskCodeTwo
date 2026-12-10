@@ -3,7 +3,8 @@
 //!
 //! [`planificar`] lee el commit de `HEAD` (con un `ls-tree` y un `cat-file
 //! --batch`, por [`Vista`]), el estado de la rama de estado y del marcador,
-//! y el arbol con `GIT_OPTIONAL_LOCKS=0`: no escribe nada, ni el indice.
+//! y el arbol (el puerto lanza `git` con `GIT_OPTIONAL_LOCKS=0`): no escribe
+//! nada, ni el indice.
 //! Devuelve las acciones en un orden fijo y su hash (sha256 de sus lineas
 //! JSON): dos llamadas seguidas dan el mismo, y F9-2 aplicara solo el plan
 //! que tenga ese hash.
@@ -276,16 +277,10 @@ fn estado_real(g: &Git, dir: &Path) -> Result<Vec<Accion>, Informe> {
     ])
 }
 
-/// El arbol sucio, sin tocar el indice (`GIT_OPTIONAL_LOCKS=0`).
+/// El arbol sucio, sin tocar el indice (el puerto ya lanza `git` con
+/// `GIT_OPTIONAL_LOCKS=0`, F1-4).
 fn arbol_sucio(g: &Git, dir: &Path) -> Result<usize, Informe> {
-    let sin_cerrojos = g.derivado(vec![("GIT_OPTIONAL_LOCKS".into(), "0".into())]);
-    let s = git::exigir(
-        &sin_cerrojos,
-        dir,
-        NOMBRE,
-        Subcomando::Status,
-        &["--porcelain"],
-    )?;
+    let s = git::exigir(g, dir, NOMBRE, Subcomando::Status, &["--porcelain"])?;
     Ok(s.lines().filter(|l| !l.trim().is_empty()).count())
 }
 
