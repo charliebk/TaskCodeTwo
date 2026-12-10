@@ -43,7 +43,11 @@ Piezas:
 ## Troceo
 
 ### Parte a: planificar y --simular con movimientos, config, precondiciones y estado real
+
 Duracion estimada: 55 min
+
+`planificar` como funcion pura de lectura con su hash y `tc2 actualizar --simular`, que imprime los movimientos de tareas, la config antes y despues, las precondiciones y el estado real, sin cambiar un byte. Cubre los dos criterios de la tarea para estos bloques. Unos 55 min.
+
 - [ ] `tc2 actualizar --simular` sobre copias de ToolsaWeb y de OpenDockTrading no cambia ningun fichero (el hash del arbol y de `.git` es igual antes y despues) y lista:
   - cada tarea (`de -> a`);
   - las archivadas a `descartada`, con su motivo;
@@ -54,7 +58,11 @@ Duracion estimada: 55 min
 - [ ] `actualizar --cli` sigue funcionando igual (los tests de `actualizar_cli` en verde)
 
 ### Parte b: bloques de adopcion (uso, hecho a mano, sin clasificar)
+
 Duracion estimada: 35 min
+
+Los bloques de uso de campos (F1-9), hecho a mano (F1-11) y lo que nombra TaskCode sin clasificar, medidos en la copia de OpenDockTrading. Completa el informe de F9-1. Unos 35 min.
+
 - [ ] El informe incluye el bloque «uso»: los campos de F1-9 con tareas fuera del valor por defecto, calculado de las tareas leidas
 - [ ] El bloque «hecho a mano» lista las practicas con `fichero:lineas` y su `cubierto_por` o su accion segun F1-11, y los ficheros que nombran taskctl o TaskCode sin clasificar
 - [ ] Las cifras de la copia de OpenDockTrading son comparables a las del ADR: 96 tareas, 2 a `descartada`, 192 claves retiradas, 91/973 con la 2.0.0 prevista (sin la 2.0: 0/1064)
