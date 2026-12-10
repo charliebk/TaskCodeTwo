@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-181-helper-comun-del-parseo-del-id-de-tarea
 asignado_a: charlie.bk@gmail.com
@@ -36,3 +36,4 @@ MEN-3 de TASK-054b: review, auto, toma, ciclo y finish repiten el parseo del arg
 |---|---|---|---|---|
 | 2026-12-10T06:49:55Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T06:50:15Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-10T06:50:17Z | start | automatico | persona | 0.22.0 |
