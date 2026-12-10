@@ -309,9 +309,12 @@ mod tests {
     fn bom_y_rutas() {
         let md = "\u{feff}| ID | D | Fichero |\n|---|---|---|\n\
                   | A | D1 | ./crates/a.rs:3 |\n| B | D1 | C:\\x\\a.rs:10-12 |\n\
-                  | C | D1 | sin/linea.rs |\n";
+                  | C | D1 | sin/linea.rs |\n| E | D1 | C:\\x\\b.rs |\n";
         let f: Vec<String> = leer(md).into_iter().map(|x| x.fichero).collect();
-        assert_eq!(f, ["crates/a.rs", "C:\\x\\a.rs", "sin/linea.rs"]);
+        assert_eq!(
+            f,
+            ["crates/a.rs", "C:\\x\\a.rs", "sin/linea.rs", "C:\\x\\b.rs"]
+        );
     }
 
     #[test]
