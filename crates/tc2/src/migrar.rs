@@ -13,12 +13,17 @@
 //! TASK-NNN` a `TASK-NNN`, las archivadas a `descartada` con el motivo de
 //! `## Descartada`), la config antes y despues, las precondiciones (tareas
 //! en diseno, en curso o en revision; arbol sucio) y el estado real. Con
-//! `formato: 2` el plan sale vacio. Los bloques de adopcion son de TASK-063b.
+//! `formato: 2` el plan sale vacio. Los bloques de adopcion (uso de campos,
+//! hecho a mano con `--inventario` y lo que nombra TaskCode sin clasificar)
+//! estan en [`adopcion`] (TASK-063b).
 //!
 //! La orden la despacha `actualizar` sin `--cli` (`--cli` es la
 //! autoactualizacion de F2-12, [`crate::actualizar_cli`]).
 
-use std::path::Path;
+pub mod adopcion;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
 use crate::Salida;
 use crate::contrato::{Informe, LineaAccion, Resultado};
@@ -118,6 +123,14 @@ pub struct Plan {
     pub descartadas: usize,
     pub claves_retiradas: usize,
     pub precondiciones: usize,
+    /// Uso de los campos de las tareas de formato 1 (F1-9).
+    pub uso: adopcion::Uso,
+    /// Totales de lo hecho a mano; `None` sin inventario.
+    pub hecho_a_mano: Option<adopcion::Totales>,
+    /// Ficheros fuera de `tareas/` que nombran TaskCode, y de ellos los que
+    /// no estan clasificados.
+    pub nombran: usize,
+    pub sin_clasificar: usize,
 }
 
 impl Plan {
@@ -192,6 +205,9 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
                 let fm = texto
                     .as_deref()
                     .and_then(|t| crate::tarea::yaml::partir(t).ok());
+                if let Some(p) = &fm {
+                    plan.uso.sumar(&p.yaml());
+                }
                 RETIRADAS
                     .iter()
                     .filter(|k| fm.as_ref().is_some_and(|p| p.tiene(k)))
@@ -302,8 +318,58 @@ fn arbol_sucio(g: &Git, dir: &Path) -> Result<usize, Informe> {
     Ok(s.lines().filter(|l| !l.trim().is_empty()).count())
 }
 
-/// El plan de migracion del repo de `dir`, sin escribir nada.
-pub fn planificar(g: &Git, dir: &Path) -> Result<Plan, Informe> {
+/// Un inventario que no vale: `error motivo=inventario`.
+fn inventario_invalido(error: crate::i18n::Mensaje) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Error)
+        .con("motivo", "inventario")
+        .diagnostico(
+            crate::i18n::Mensaje::nuevo(&txt::INVENTARIO_INVALIDO).con_mensaje("error", error),
+        )
+}
+
+/// Los bloques de adopcion (TASK-063b): uso, hecho a mano y lo que nombra
+/// TaskCode sin clasificar. Lee de una vez los ficheros fuera de `tareas/`.
+fn adopcion(
+    vista: &Vista<'_>,
+    inventario: Option<&[adopcion::Practica]>,
+    plan: &mut Plan,
+) -> Result<Vec<Accion>, Informe> {
+    let mut acciones = plan.uso.acciones();
+    let rutas: Vec<String> = vista
+        .rutas()
+        .into_iter()
+        .filter(|r| r != "tareas" && !r.starts_with("tareas/"))
+        .collect();
+    let leidos = vista.leer_varios(&rutas).map_err(error_de)?;
+    let textos: BTreeMap<String, String> = rutas
+        .into_iter()
+        .zip(leidos)
+        .filter_map(|(r, t)| t.map(|t| (r, t)))
+        .collect();
+    let mut clasificados: BTreeSet<&str> = BTreeSet::from([CONFIG]);
+    match inventario {
+        Some(inv) => {
+            let (a, t) = adopcion::hecho_a_mano(inv, &textos).map_err(inventario_invalido)?;
+            acciones.extend(a);
+            plan.hecho_a_mano = Some(t);
+            clasificados.extend(inv.iter().map(|p| p.fichero.as_str()));
+        }
+        None => acciones.push(Accion::nueva("-", "hecho-a-mano", "sin-inventario")),
+    }
+    let (nombran, sin) = adopcion::sin_clasificar(&textos, &clasificados);
+    plan.nombran = nombran;
+    plan.sin_clasificar = sin.len();
+    acciones.extend(sin);
+    Ok(acciones)
+}
+
+/// El plan de migracion del repo de `dir`, sin escribir nada. Con
+/// `inventario`, el bloque «hecho a mano» (F1-11).
+pub fn planificar(
+    g: &Git,
+    dir: &Path,
+    inventario: Option<&[adopcion::Practica]>,
+) -> Result<Plan, Informe> {
     let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
     let Some(c) = git::commit_de(g, &principal, NOMBRE, "HEAD")? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "sin-commit"));
@@ -348,14 +414,18 @@ pub fn planificar(g: &Git, dir: &Path) -> Result<Plan, Informe> {
         );
     }
     acciones.extend(estado_real(g, &principal)?);
+    acciones.extend(adopcion(&vista, inventario, &mut plan)?);
     plan.acciones = acciones;
     Ok(plan)
 }
 
-/// Lee `--simular` (sin `--json`): actualizar de verdad es de F9-2.
-fn leer_opciones(args: &[String]) -> Result<(), Informe> {
+/// Lee `--simular [--inventario <ruta>]` (sin `--json`): actualizar de
+/// verdad es de F9-2. Devuelve la ruta del inventario.
+fn leer_opciones(args: &[String]) -> Result<Option<PathBuf>, Informe> {
+    let simular = |a: &String| a == "--simular";
     match args {
-        [a] if a == "--simular" => Ok(()),
+        [a] if simular(a) => Ok(None),
+        [a, b, r] | [b, r, a] if simular(a) && b == "--inventario" => Ok(Some(PathBuf::from(r))),
         _ => Err(Informe::nuevo(NOMBRE, Resultado::Uso)
             .con(
                 "motivo",
@@ -371,7 +441,22 @@ fn leer_opciones(args: &[String]) -> Result<(), Informe> {
 
 /// La orden `actualizar --simular` en `dir`.
 pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -> Salida {
-    let plan = match leer_opciones(args).and_then(|()| planificar(g, dir)) {
+    let plan = match leer_opciones(args).and_then(|ruta| {
+        let inventario = match ruta {
+            Some(r) => Some(
+                std::fs::read_to_string(dir.join(&r))
+                    .map_err(|e| {
+                        crate::i18n::Mensaje::nuevo(&txt::INVENTARIO_ILEGIBLE)
+                            .con("ruta", r.display().to_string())
+                            .con("error", e.to_string())
+                    })
+                    .and_then(|t| adopcion::leer_inventario(&t))
+                    .map_err(inventario_invalido)?,
+            ),
+            None => None,
+        };
+        planificar(g, dir, inventario.as_deref())
+    }) {
         Ok(p) => p,
         Err(i) => return i.salida_en(json, idioma),
     };
@@ -382,12 +467,22 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
             .con("formato", "2")
             .con("plan", hash)
     } else {
-        Informe::nuevo(NOMBRE, Resultado::Ok)
+        let mut i = Informe::nuevo(NOMBRE, Resultado::Ok)
             .con("simulado", "si")
             .con("tareas", plan.tareas.to_string())
             .con("descartadas", plan.descartadas.to_string())
             .con("claves-retiradas", plan.claves_retiradas.to_string())
-            .con("precondiciones", plan.precondiciones.to_string())
+            .con("precondiciones", plan.precondiciones.to_string());
+        if let Some(t) = &plan.hecho_a_mano {
+            i = i
+                .con("retiran", t.retiran.to_string())
+                .con("quedan", t.quedan.to_string())
+                .con("retiran-2.0", t.retiran_2_0.to_string())
+                .con("quedan-2.0", t.quedan_2_0.to_string())
+                .con("huecos-bloqueantes", t.huecos_bloqueantes.to_string());
+        }
+        i.con("nombran", plan.nombran.to_string())
+            .con("sin-clasificar", plan.sin_clasificar.to_string())
             .con("plan", hash)
     }
     .salida_en(json, idioma);

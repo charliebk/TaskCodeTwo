@@ -39,8 +39,44 @@ crate::i18n::textos! {
         en: "this tc2 speaks protocol {protocolo} and {rango} is required; it was installed by {gestor}: motivo=protocolo-incompatible arreglo=\"update tc2 with {gestor}\"",
     }
     USO_ACTUALIZAR {
-        es: "uso: actualizar --simular [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; todavia no se puede aplicar) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
-        en: "usage: actualizar --simular [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; it cannot be applied yet) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        es: "uso: actualizar --simular [--inventario <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; todavia no se puede aplicar) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        en: "usage: actualizar --simular [--inventario <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; it cannot be applied yet) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+    }
+    INVENTARIO_INVALIDO {
+        es: "el inventario de lo hecho a mano no vale: {error}",
+        en: "the inventory of hand-made practices is not valid: {error}",
+    }
+    INVENTARIO_ILEGIBLE {
+        es: "no se puede leer {ruta}: {error}",
+        en: "cannot read {ruta}: {error}",
+    }
+    INVENTARIO_YAML {
+        es: "no es una lista YAML de practicas (fichero, alcance, cubierto_por, motivo): {error}",
+        en: "it is not a YAML list of practices (fichero, alcance, cubierto_por, motivo): {error}",
+    }
+    INVENTARIO_CAPACIDAD {
+        es: "{fichero}: capacidad desconocida \"{capacidad}\"",
+        en: "{fichero}: unknown capability \"{capacidad}\"",
+    }
+    INVENTARIO_ALCANCE {
+        es: "{fichero}: alcance \"{alcance}\"; tiene que ser entero o una lista de bloques con desde, hasta y texto",
+        en: "{fichero}: scope \"{alcance}\"; it must be entero or a list of blocks with desde, hasta and texto",
+    }
+    INVENTARIO_VACIO {
+        es: "esta vacio: tiene que listar al menos una practica (fichero, alcance, cubierto_por, motivo)",
+        en: "it is empty: it must list at least one practice (fichero, alcance, cubierto_por, motivo)",
+    }
+    INVENTARIO_BLOQUE {
+        es: "{fichero}: un bloque sin lineas validas (desde empieza en 1 y hasta no puede ser menor)",
+        en: "{fichero}: a block without valid lines (desde starts at 1 and hasta cannot be smaller)",
+    }
+    INVENTARIO_SIN_FICHERO {
+        es: "{fichero}: no esta en el commit",
+        en: "{fichero}: it is not in the commit",
+    }
+    INVENTARIO_NO_CONTIENE {
+        es: "{fichero}:{desde}-{hasta} no contiene \"{texto}\"",
+        en: "{fichero}:{desde}-{hasta} does not contain \"{texto}\"",
     }
     QUE_ACTUALIZAR {
         es: "Con --simular, dice que cambiaria al pasar el proyecto de la 0.16 a la 2.0; con --cli, actualiza el propio tc2 a la ultima version o a la indicada.",

@@ -140,7 +140,8 @@ fn simular_lista_el_plan_sin_tocar_nada() {
         "accion ruta=taskcodetwo/tareas clase=rama-de-estado dueno=taskcode-0.16 decision=crear\n",
         "clase=marcador dueno=taskcode-0.16 decision=ausente\n",
         "decision=mover a=TASK-007 estado=terminada claves-retiradas=0 aviso=ilegible,id-repetido\n",
-        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=3 plan=",
+        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=3 nombran=0 sin-clasificar=0 plan=",
+        "accion ruta=- clase=hecho-a-mano dueno=taskcode-0.16 decision=sin-inventario\n",
     ] {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
     }
@@ -243,4 +244,365 @@ fn ya_migrado_uso_y_cli() {
         &["actualizar", "--cli", "--version", "x"],
     );
     assert!(out.contains("motivo=version-invalida"), "{out}");
+}
+
+/// Un `tarea.md` de la 0.16 con todo en el defecto y `rama: null` (que la
+/// 0.16 exige: hay que darla en `cambios` para que se lea), salvo
+/// los valores de `cambios`.
+fn tarea_defecto(id: &str, titulo: &str, cambios: &[(&str, &str)]) -> String {
+    let mut fm = format!(
+        "id: {id}
+titulo: \"{titulo}\"
+tipo: feature
+sprint: 0
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: null
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-11-01
+actualizado: 2026-11-01
+dependencias: []
+"
+    );
+    for (clave, valor) in cambios {
+        let sep = if valor.starts_with('\n') { "" } else { " " };
+        fm = fm
+            .lines()
+            .map(|l| match l.split_once(':') {
+                Some((k, _)) if k == *clave => format!(
+                    "{k}:{sep}{valor}
+"
+                ),
+                _ => format!(
+                    "{l}
+"
+                ),
+            })
+            .collect();
+    }
+    format!(
+        "---
+{fm}---
+## Objetivo
+
+Uno.
+"
+    )
+}
+
+/// Repo de la 0.16 para los bloques de adopcion (TASK-063b): tareas con
+/// campos fuera del defecto y ficheros que nombran TaskCode.
+fn repo_adopcion(f: &Fixture) -> PathBuf {
+    let repo = f.repo_sin_remoto("repo-adopcion");
+    // Todo en el defecto, salvo `rama` (la que deriva la 0.16: no cuenta).
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-001/tarea.md",
+        &tarea_defecto("TASK-001", "Ña año", &[("rama", "feature/task-001-na-ano")]),
+    );
+    // Fuera del defecto: sprint, etiquetas (en bloque), tokens, rama y
+    // `actualizado`.
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-002/tarea.md",
+        &tarea_defecto(
+            "TASK-002",
+            "Dos",
+            &[
+                ("sprint", "3"),
+                (
+                    "etiquetas",
+                    "
+  - web",
+                ),
+                ("rama", "feature/otra"),
+                ("tokens_diseno", "10"),
+                ("actualizado", "2026-11-05"),
+            ],
+        ),
+    );
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-003/tarea.md",
+        "ilegible\n",
+    );
+    escribir(
+        &repo,
+        "scripts/lector.py",
+        "# lee tareas/\nimport os\nprint(1)\n",
+    );
+    escribir(&repo, "scripts/usa.py", "import lector.py\n");
+    escribir(
+        &repo,
+        "scripts/verificar.bat",
+        "@echo off\nrem candado de la 0.16\nset X=1\ntaskctl roadmap --comparar\nexit 0\n",
+    );
+    escribir(
+        &repo,
+        "README.md",
+        "Usa taskctl.\nmitaskctl no.\nVer TaskCode.\n",
+    );
+    escribir(&repo, "otro.md", "mitaskctl y taskctl_x no cuentan\n");
+    // Lo de `tareas/` no se busca, aunque nombre taskctl.
+    escribir(&repo, "tareas/notas.md", "taskctl board\n");
+    escribir(
+        &repo,
+        ".taskcode/config.yml",
+        "modo_flujo: manual # taskctl\n",
+    );
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "adopcion"]);
+    repo
+}
+
+const INVENTARIO: &str = "- fichero: scripts/lector.py\n  alcance: entero\n  cubierto_por: tareas-json\n  motivo: lector propio\n- fichero: scripts/verificar.bat\n  alcance:\n    - {desde: 2, hasta: 2, texto: candado}\n  cubierto_por: puertas-en-ci\n  motivo: candado\n- fichero: scripts/verificar.bat\n  alcance:\n    - {desde: 4, hasta: 4, texto: \"taskctl roadmap\"}\n  cubierto_por: estado-descartada\n  motivo: ya cubierto\n";
+
+/// C1 de TASK-063b: el uso de cada campo de la 0.16 (tareas fuera del
+/// defecto de las de formato 1 leidas), con `rama` frente a la que deriva
+/// la 0.16 y los campos sin uso a 0.
+#[test]
+fn uso_de_campos_fuera_del_defecto() {
+    let f = Fixture::nueva("actualizar-uso");
+    let repo = repo_adopcion(&f);
+    // MEN-4 de code-quality, ronda 1: una tarea con cada campo de la tabla
+    // de defectos fuera de su defecto, y otra rama que la que deriva la 0.16.
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-004/tarea.md",
+        &tarea_defecto(
+            "TASK-004",
+            "Cuatro",
+            &[
+                ("tipo", "fix"),
+                ("sprint", "2"),
+                ("etiquetas", "[web]"),
+                ("complejidad", "media"),
+                ("modelo_sugerido", "opus"),
+                ("estado", "terminada"),
+                ("plan_aprobado", "true"),
+                ("asignado_a", "ana"),
+                ("agente_revisor", "otro"),
+                ("skills_recomendados", "[x]"),
+                ("regla_seleccion_skill", "solape"),
+                ("rama", "feature/otra-4"),
+                ("ultimo_commit_revisado", "abc"),
+                ("revision_codex", "true"),
+                ("tokens_diseno", "1"),
+                ("tokens_implementacion", "1"),
+                ("tokens_revision", "1"),
+                ("dependencias", "[TASK-001]"),
+            ],
+        ),
+    );
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "tarea 4"]);
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    // TASK-001 en el defecto (con la rama que deriva la 0.16), TASK-002 con
+    // sprint, etiquetas, tokens_diseno, rama y actualizado, y TASK-004.
+    let dos = ["sprint", "etiquetas", "tokens_diseno", "rama"];
+    let tres = ["id", "titulo", "creado"];
+    let uno_002 = ["actualizado"];
+    let campos = [
+        "id",
+        "titulo",
+        "tipo",
+        "sprint",
+        "etiquetas",
+        "complejidad",
+        "modelo_sugerido",
+        "estado",
+        "plan_aprobado",
+        "rama",
+        "asignado_a",
+        "agente_revisor",
+        "skills_recomendados",
+        "regla_seleccion_skill",
+        "ultimo_commit_revisado",
+        "revision_codex",
+        "tokens_diseno",
+        "tokens_implementacion",
+        "tokens_revision",
+        "creado",
+        "actualizado",
+        "dependencias",
+    ];
+    for campo in campos {
+        let n = if tres.contains(&campo) {
+            3
+        } else if dos.contains(&campo) {
+            2
+        } else {
+            1
+        };
+        let n = if uno_002.contains(&campo) { 1 } else { n };
+        let l = format!(
+            "accion ruta=tareas#{campo} clase=uso dueno=taskcode-0.16 decision=informar distintas={n} de=3\n"
+        );
+        assert!(out.contains(&l), "falta {l:?} en\n{out}");
+    }
+    assert_eq!(out.matches("clase=uso").count(), 22, "{out}");
+    assert!(
+        out.contains("clase=hecho-a-mano dueno=taskcode-0.16 decision=sin-inventario\n"),
+        "{out}"
+    );
+}
+
+/// C2 de TASK-063b: lo hecho a mano segun el inventario (sin 2.0 y con la
+/// 2.0.0 prevista, el resto propio y los totales) y lo que nombra TaskCode
+/// sin clasificar (`taskctl` como palabra; ni `tareas/` ni la config).
+#[test]
+fn hecho_a_mano_y_sin_clasificar() {
+    let f = Fixture::nueva("actualizar-hecho-a-mano");
+    let repo = repo_adopcion(&f);
+    let inventario = f.raiz.join("inventario.yml");
+    std::fs::write(&inventario, INVENTARIO).unwrap();
+    let ruta = inventario.to_str().unwrap();
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--inventario", ruta, "--simular"],
+    );
+    assert_eq!(c, Some(0), "{out}{err}");
+    for esperado in [
+        // Un fichero entero que otro de su carpeta nombra: con sustitucion.
+        "accion ruta=scripts/lector.py:1-3 clase=hecho-a-mano dueno=taskcode-0.16 decision=hueco-bloqueante con-2.0=retirar-con-sustitucion cubierto-por=tareas-json lineas=3 de=3 motivo=lector%20propio\n",
+        "accion ruta=scripts/verificar.bat:2 clase=hecho-a-mano dueno=taskcode-0.16 decision=hueco con-2.0=retirar cubierto-por=puertas-en-ci lineas=1 de=5 motivo=candado\n",
+        "accion ruta=scripts/verificar.bat:4 clase=hecho-a-mano dueno=taskcode-0.16 decision=retirar con-2.0=retirar cubierto-por=estado-descartada lineas=1 de=5 motivo=ya%20cubierto\n",
+        "accion ruta=scripts/verificar.bat:resto clase=hecho-a-mano dueno=taskcode-0.16 decision=queda-propio con-2.0=queda-propio lineas=3 de=5\n",
+        "accion ruta=README.md clase=sin-clasificar dueno=taskcode-0.16 decision=informar lineas=2 en=1,3\n",
+        "retiran=1 quedan=7 retiran-2.0=5 quedan-2.0=3 huecos-bloqueantes=3 nombran=3 sin-clasificar=1 plan=",
+    ] {
+        assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
+    }
+    assert!(!out.contains("ruta=otro.md"), "{out}");
+    assert!(!out.contains("sin-inventario"), "{out}");
+}
+
+/// C2 de TASK-063b: un inventario que no casa con el commit (capacidad
+/// desconocida, bloque sin su texto, fichero que no esta) es error, sin
+/// plan a medias.
+#[test]
+fn inventario_invalido() {
+    let f = Fixture::nueva("actualizar-inventario-invalido");
+    let repo = repo_adopcion(&f);
+    let inventario = f.raiz.join("inventario.yml");
+    let ruta = inventario.to_str().unwrap().to_owned();
+    for (texto, falta) in [
+        (
+            INVENTARIO.replace("puertas-en-ci", "otra"),
+            "capacidad desconocida",
+        ),
+        (
+            INVENTARIO.replace("texto: candado", "texto: cerrojo"),
+            "no contiene",
+        ),
+        (
+            INVENTARIO.replace("scripts/lector.py", "scripts/no.py"),
+            "no esta en el commit",
+        ),
+        // MEN-2 de code-quality, ronda 1: los demas errores.
+        (
+            INVENTARIO.replace("alcance: entero", "alcance: funciones"),
+            "alcance \"funciones\"",
+        ),
+        (
+            INVENTARIO.replace("{desde: 2, hasta: 2", "{desde: 0, hasta: 2"),
+            "bloque sin lineas validas",
+        ),
+        (
+            INVENTARIO.replace("{desde: 2, hasta: 2", "{desde: 2, hasta: 1"),
+            "bloque sin lineas validas",
+        ),
+        (
+            INVENTARIO.replace("{desde: 4, hasta: 4", "{desde: 4, hasta: 9"),
+            "no contiene",
+        ),
+        ("- [\n".to_owned(), "no es una lista YAML"),
+        // MENOR-4 de rust-wasm, ronda 1: vacio, no lista vacia sin aviso.
+        (String::new(), "esta vacio"),
+    ] {
+        std::fs::write(&inventario, &texto).unwrap();
+        let (c, out, err) = correr(
+            &repo,
+            f.entorno(),
+            &["actualizar", "--simular", "--inventario", &ruta],
+        );
+        assert_eq!(
+            (c, out.as_str()),
+            (Some(1), "actualizar error motivo=inventario\n"),
+            "{texto}"
+        );
+        assert!(err.contains(falta), "{err}");
+    }
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--inventario", "no-existe.yml"],
+    );
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(1), "actualizar error motivo=inventario\n")
+    );
+    assert!(err.contains("no se puede leer no-existe.yml"), "{err}");
+}
+
+/// MEN-1 y MEN-3 de code-quality y MENOR-1 de rust-wasm (ronda 1): un
+/// fichero entero que nadie carga se retira sin sustitucion; `sustitucion:
+/// true` la pide; el texto de un bloque se compara con los espacios
+/// seguidos como uno; un fichero CRLF cuenta sus lineas como LF; una
+/// practica con varios tramos; `en=` cita las 6 primeras lineas.
+#[test]
+fn hecho_a_mano_casos() {
+    let f = Fixture::nueva("actualizar-hecho-a-mano-casos");
+    let repo = repo_adopcion(&f);
+    // Sin conversion de finales de linea: el blob guarda el CRLF.
+    escribir(&repo, ".gitattributes", "*.bat -text\n");
+    escribir(&repo, "scripts/solo.py", "a\nb\n");
+    escribir(&repo, "scripts/propio.py", "def leer():\n    pass\n");
+    escribir(
+        &repo,
+        "scripts/crlf.bat",
+        "uno\r\ndos  tres\r\ncuatro\r\ncinco\r\n\r\n",
+    );
+    escribir(&repo, "docs/muchas.md", &"taskctl x\n".repeat(8));
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "casos"]);
+    let inventario = f.raiz.join("inventario.yml");
+    std::fs::write(
+        &inventario,
+        "- fichero: scripts/solo.py\n  alcance: entero\n  cubierto_por: estado-descartada\n  motivo: solo\n- fichero: scripts/propio.py\n  alcance: entero\n  cubierto_por: estado-descartada\n  motivo: propio\n  sustitucion: true\n- fichero: scripts/crlf.bat\n  alcance:\n    - {desde: 1, hasta: 1, texto: uno}\n    - {desde: 2, hasta: 3, texto: \"dos tres cuatro\"}\n  cubierto_por: cli-2\n  motivo: crlf\n  sustitucion: true\n",
+    )
+    .unwrap();
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &[
+            "actualizar",
+            "--simular",
+            "--inventario",
+            inventario.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, Some(0), "{out}{err}");
+    for esperado in [
+        "accion ruta=scripts/propio.py:1-2 clase=hecho-a-mano dueno=taskcode-0.16 decision=retirar-con-sustitucion con-2.0=retirar-con-sustitucion cubierto-por=estado-descartada lineas=2 de=2 motivo=propio\n",
+        "accion ruta=scripts/solo.py:1-2 clase=hecho-a-mano dueno=taskcode-0.16 decision=retirar con-2.0=retirar cubierto-por=estado-descartada lineas=2 de=2 motivo=solo\n",
+        "accion ruta=scripts/crlf.bat:1,2-3 clase=hecho-a-mano dueno=taskcode-0.16 decision=hueco con-2.0=retirar-con-sustitucion cubierto-por=cli-2 lineas=3 de=4 motivo=crlf\n",
+        "accion ruta=scripts/crlf.bat:resto clase=hecho-a-mano dueno=taskcode-0.16 decision=queda-propio con-2.0=queda-propio lineas=1 de=4\n",
+        "accion ruta=docs/muchas.md clase=sin-clasificar dueno=taskcode-0.16 decision=informar lineas=8 en=1,2,3,4,5,6\n",
+    ] {
+        assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
+    }
 }
