@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-063a (en diseño)
-- **Listas para empezar:** TASK-064, TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b
+- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -218,7 +218,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 |---|---|---|---|---|---|
 | 1 | TASK-063a | planificar y --simular con movimientos, config, precondiciones y estado real (parte a de TASK-063) | — | TASK-013, TASK-020 | ▶ en diseño |
 | 2 | TASK-063b | bloques de adopcion (uso, hecho a mano, sin clasificar) (parte b de TASK-063) | — | TASK-063a | espera a TASK-063a |
-| 3 | TASK-064 | F9-2 taskctl actualizar | — | TASK-018, TASK-063 | lista para empezar |
+| 3 | TASK-064 | F9-2 taskctl actualizar | — | TASK-018, TASK-063b | espera a TASK-063b |
 | 4 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064 | espera a TASK-064 |
 | 5 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-076, TASK-077, TASK-081, TASK-082 | lista para empezar |
 | 6 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |

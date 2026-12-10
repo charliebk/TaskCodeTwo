@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-063-f9-1-taskctl-actualizar-simular
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -46,6 +46,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-10T16:02:12Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-10T16:11:05Z | approve | automatico | automatico | 0.22.0 |
 
 ## Coste
 
