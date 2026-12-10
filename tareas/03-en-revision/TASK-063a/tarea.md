@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 297006
 tokens_implementacion: 12921466
-tokens_revision: null
+tokens_revision: 4979785
 creado: 2026-11-14
 actualizado: 2026-12-10
 dependencias: [TASK-013, TASK-020]
@@ -56,9 +56,14 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T16:10:19Z | diseno | agente:a10b83b243947065d | 14 | 61211 | 227272 | 8509 | 21 | 297006 | - | - |
 | 2026-12-10T16:52:53Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 92 | 72110 | 12814033 | 35231 | 2 | 12921466 | - | - |
+| 2026-12-10T17:18:36Z | revision | agente:acccba4e1547402ac | 72 | 139647 | 4075469 | 26176 | 6 | 4241364 | 1 | rust-wasm-reviewer |
+| 2026-12-10T17:18:36Z | revision | agente:ac704caf8d4d011ff | 18 | 94446 | 638122 | 5835 | 7 | 738421 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 4a6f40d0
 - code-quality-reviewer — 4a6f40d0
 - 4D — 4a6f40d0: helper buscado (Vista::nueva y leer_varios para leer el commit con un cat-file --batch, LineaAccion de init y desinstalar, tarea::leer y yaml::partir, config::leer, git::commit_de, exigir y localizar_principal, huella, distribucion::sha256; GIT_OPTIONAL_LOCKS ya lo fija el puerto y se quito el entorno propio), usos buscados (despacho de actualizar y sin-cli en src y tests), criterios citados (TASK-063a, ADR F1-12 decisiones 1 y 2, decision de Carlos de trocear), 8 tests mutados (1 equivalente, quitado)
+- rust-wasm-reviewer — 739ef4ca
+- code-quality-reviewer — 739ef4ca
+- 4D ronda 1 — 739ef4ca: helper buscado (config::Motivo e Invalida para distinguir la 0.16 de una 2.0 invalida; id_de_carpeta para el ID canonico), usos buscados (lectores de config::leer y de id_de_carpeta en migrar), criterios citados (IMP-1, MEN-1, MEN-2 y MEN-3 de rust-wasm; MEN-1 y MEN-2 de code-quality), 4 tests mutados
