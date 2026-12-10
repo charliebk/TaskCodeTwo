@@ -89,12 +89,10 @@ pub fn orden(args: &[String], e: &Entorno<'_>) -> Informe {
 }
 
 fn orden_plan(args: &[String], e: &Entorno<'_>) -> Informe {
-    let Some((id, resto)) = args.split_first() else {
-        return uso("sin-id");
+    let (id, resto) = match crate::tarea::id_primero(args) {
+        Ok(par) => par,
+        Err(motivo) => return uso(motivo),
     };
-    if !crate::tarea::id_valido(id) {
-        return uso("id-invalido");
-    }
     let mut carril = None;
     let mut it = resto.iter();
     while let Some(a) = it.next() {

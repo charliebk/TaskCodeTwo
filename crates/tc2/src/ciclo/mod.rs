@@ -221,16 +221,15 @@ pub fn orden_pausa(
     } else {
         (PAUSA, &txt::USO_PAUSA)
     };
-    let id = match args.first() {
-        None => return uso(nombre, "sin-id", m),
-        Some(id) if !crate::tarea::id_valido(id) => return uso(nombre, "id-invalido", m),
-        Some(id) => id,
+    let (id, resto) = match crate::tarea::id_primero(args) {
+        Ok(par) => par,
+        Err(motivo) => return uso(nombre, motivo, m),
     };
     let mut o = OpcionesPausa {
         claude,
         ..OpcionesPausa::default()
     };
-    let mut resto = args.get(1..).unwrap_or_default().iter();
+    let mut resto = resto.iter();
     while let Some(opcion) = resto.next() {
         let (hueco, sin_valor) = match opcion.as_str() {
             OPCION_NOTA if !reanudar && o.nota.is_none() => (&mut o.nota, "sin-nota"),

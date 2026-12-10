@@ -180,12 +180,13 @@ pub fn id_primero(args: &[String]) -> Result<(&str, &[String]), &'static str> {
 }
 
 /// Como [`id_primero`] para una orden que solo recibe el ID: con mas
-/// argumentos, `argumentos-de-mas`.
+/// argumentos, `argumentos-de-mas` antes de mirar el ID (IMP-1 de la ronda
+/// 1 de TASK-181: es el motivo que daban esas ordenes).
 pub fn id_unico(args: &[String]) -> Result<&str, &'static str> {
-    match id_primero(args)? {
-        (id, []) => Ok(id),
-        _ => Err("argumentos-de-mas"),
+    if args.len() > 1 {
+        return Err("argumentos-de-mas");
     }
+    id_primero(args).map(|(id, _)| id)
 }
 
 /// El ID de la carpeta de tarea `carpeta`, con el prefijo `TASK-` comparado
@@ -1112,6 +1113,7 @@ mod tests {
         assert_eq!(id_unico(&a(&["task-001"])), Err("id-invalido"));
         assert_eq!(id_unico(&a(&["TASK-001a"])), Ok("TASK-001a"));
         assert_eq!(id_unico(&a(&["TASK-001", "x"])), Err("argumentos-de-mas"));
+        assert_eq!(id_unico(&a(&["TASK-1", "x"])), Err("argumentos-de-mas"));
     }
 
     /// 4D-62 (venia de `alta`): `ABIERTOS` y `CERRADOS` parten `ESTADOS` en
