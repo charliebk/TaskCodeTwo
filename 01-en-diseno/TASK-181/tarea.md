@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-181-helper-comun-del-parseo-del-id-de-tarea
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
-actualizado: 2026-12-02
+actualizado: 2026-12-10
 dependencias: []
 ---
 ## Objetivo
@@ -29,3 +29,9 @@ MEN-3 de TASK-054b: review, auto, toma, ciclo y finish repiten el parseo del arg
 ## Criterios de aceptacion
 - [ ] un unico helper parsea el [id] y lo usan review, auto, toma, ciclo y finish
 - [ ] los tests de cada orden siguen en verde sin cambiar su comportamiento
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-10T06:49:55Z | plan | automatico | persona | 0.22.0 |
