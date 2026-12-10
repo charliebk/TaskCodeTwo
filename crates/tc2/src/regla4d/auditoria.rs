@@ -34,11 +34,7 @@ pub struct Comparacion {
 
 /// La D de una celda: `D1`..`D4` o el nombre, con o sin tilde.
 fn d_de(celda: &str) -> Option<usize> {
-    let c = celda
-        .trim()
-        .to_lowercase()
-        .replace('ó', "o")
-        .replace('í', "i");
+    let c = celda.trim().to_lowercase().replace('ó', "o");
     match c.as_str() {
         "d1" => Some(0),
         "d2" => Some(1),
@@ -48,7 +44,23 @@ fn d_de(celda: &str) -> Option<usize> {
     }
 }
 
-/// Las celdas de una fila `| a | b |`, recortadas.
+/// La ruta de una celda sin `./` delante ni el `:linea` (o `:a-b`) del
+/// final; un `:` que no va seguido de cifras se queda (`C:\x`).
+fn ruta_sin_linea(celda: &str) -> &str {
+    let r = celda.trim_start_matches("./");
+    match r.rsplit_once(':') {
+        Some((ruta, linea))
+            if !linea.is_empty() && linea.chars().all(|c| c.is_ascii_digit() || c == '-') =>
+        {
+            ruta
+        }
+        _ => r,
+    }
+}
+
+/// Las celdas de una fila `| a | b |`, recortadas. Una `|` dentro de una
+/// celda (escapada o entre comillas invertidas) la parte: las auditorias no
+/// la usan en las columnas de ID, D y fichero (MEN-3 aceptado).
 fn celdas(linea: &str) -> Vec<&str> {
     let l = linea.trim();
     let l = l.strip_prefix('|').unwrap_or(l);
@@ -68,7 +80,7 @@ fn columnas(cabecera: &[&str]) -> Option<(usize, usize, usize)> {
 /// Los hallazgos de la primera tabla de `md` con columnas de ID, D y
 /// fichero; vacio si no hay ninguna. Las filas sin D reconocible no cuentan.
 pub fn leer(md: &str) -> Vec<Hallazgo> {
-    let mut lineas = md.lines();
+    let mut lineas = md.trim_start_matches('\u{feff}').lines();
     let cols = loop {
         let Some(l) = lineas.next() else {
             return Vec::new();
@@ -96,13 +108,20 @@ pub fn leer(md: &str) -> Vec<Hallazgo> {
             .strip_prefix('[')
             .and_then(|r| r.split_once(']'))
             .map_or(*id, |(i, _)| i);
-        let fichero = f.trim_matches('`');
-        let fichero = fichero.split_once(':').map_or(fichero, |(r, _)| r);
+        // La fila sin su celda ID, para que el ID propio no cuente como cita
+        // de uno anterior con el mismo numero (IMP-1 de rust en la ronda 1).
+        let texto = c
+            .iter()
+            .enumerate()
+            .filter(|(k, _)| *k != ci)
+            .map(|(_, x)| *x)
+            .collect::<Vec<_>>()
+            .join(" | ");
         v.push(Hallazgo {
             id: id.to_owned(),
             d,
-            fichero: fichero.to_owned(),
-            texto: l.to_owned(),
+            fichero: ruta_sin_linea(f.trim_matches('`')).to_owned(),
+            texto,
         });
     }
     v
@@ -245,8 +264,59 @@ mod tests {
         assert_eq!(c.nuevos, [0; 4]);
     }
 
+    fn tabla(filas: &str) -> String {
+        format!("| ID | D | Fichero | Hallazgo |\n|---|---|---|---|\n{filas}")
+    }
+
+    /// IMP-1 de rust: con la numeracion `4D-NN` en las dos, el ID propio de
+    /// la fila nueva no es una cita del anterior con el mismo numero.
+    #[test]
+    fn el_id_propio_no_es_una_cita() {
+        let a = leer(&tabla(
+            "| 4D-01 | Duplicacion | a.rs:1 | x |\n| 4D-02 | Diluvio | b.rs:1 | y |\n",
+        ));
+        let n = leer(&tabla(
+            "| 4D-01 | Disfraz | z.rs:1 | x |\n| 4D-02 | Desviacion | y.rs:1 | y |\n",
+        ));
+        let c = comparar(&a, &n);
+        assert_eq!(c.nuevos, [0, 1, 0, 1]);
+        assert_eq!(c.cerrados, [1, 0, 1, 0]);
+        assert_eq!(c.abiertos, [0; 4]);
+    }
+
+    /// MEN-5 de rust: uno a uno por cita, la D en el emparejamiento por
+    /// fichero y la tabla que acaba en la primera linea que no es fila.
+    #[test]
+    fn uno_a_uno_por_cita_d_por_fichero_y_fin_de_tabla() {
+        let a = leer(&tabla(
+            "| A1 | Diluvio | a.rs:1 | x |\n| A2 | Diluvio | m.rs:1 | x |\n",
+        ));
+        // Dos filas citan A1: solo la primera lo recoge; la segunda es nueva.
+        // m.rs con otra D no empareja con A2. B4 es de despues de la tabla.
+        let n = leer(&tabla(
+            "| B1 | Diluvio | q.rs:1 | Caso A1 |\n| B2 | Diluvio | r.rs:1 | Caso A1 |\n\
+             | B3 | Disfraz | m.rs:9 | otro |\n\nTexto\n| B4 | Diluvio | s.rs:1 | fuera |\n",
+        ));
+        assert_eq!(n.len(), 3);
+        let c = comparar(&a, &n);
+        assert_eq!(c.nuevos, [0, 0, 1, 1]);
+        assert_eq!(c.cerrados, [0, 0, 1, 0]);
+        assert_eq!(c.abiertos, [0, 0, 1, 0]);
+    }
+
+    /// MEN-2 y MEN-4 de rust: BOM al principio, `./` y rutas de Windows.
+    #[test]
+    fn bom_y_rutas() {
+        let md = "\u{feff}| ID | D | Fichero |\n|---|---|---|\n\
+                  | A | D1 | ./crates/a.rs:3 |\n| B | D1 | C:\\x\\a.rs:10-12 |\n\
+                  | C | D1 | sin/linea.rs |\n";
+        let f: Vec<String> = leer(md).into_iter().map(|x| x.fichero).collect();
+        assert_eq!(f, ["crates/a.rs", "C:\\x\\a.rs", "sin/linea.rs"]);
+    }
+
     #[test]
     fn la_cita_es_palabra_entera() {
+        assert!(!cita("A4-12-b", "A4-12"));
         assert!(cita("Caso A4-12, sigue", "A4-12"));
         assert!(!cita("Caso A4-12, sigue", "A4-1"));
         assert!(!cita("XA4-12", "A4-12"));

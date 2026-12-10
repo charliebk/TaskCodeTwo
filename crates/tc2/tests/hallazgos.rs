@@ -1099,7 +1099,8 @@ fn auditorias_en_linea_y_json() {
         &nueva,
         "| ID | D | Severidad | Fichero | Hallazgo | Ola |\n|---|---|---|---|---|---|\n\
          | 4D-01 | Duplicacion | IMPORTANTE | src/a.rs:9 | sigue | 1 |\n\
-         | 4D-02 | Disfraz | IMPORTANTE | src/c.rs:3 | nuevo | 1 |\n",
+         | 4D-02 | Disfraz | IMPORTANTE | src/c.rs:3 | nuevo | 1 |\n\
+         | 4D-03 | Desviacion | MENOR | src/d.rs:1 | nuevo | 1 |\n",
     )
     .unwrap();
     let args = [
@@ -1113,9 +1114,9 @@ fn auditorias_en_linea_y_json() {
     assert_eq!(codigo, Some(0));
     assert_eq!(
         linea.trim_end(),
-        "hallazgos ok anterior=2 nueva=2 nuevos=1 cerrados=1 abiertos=1 \
+        "hallazgos ok anterior=2 nueva=3 nuevos=2 cerrados=1 abiertos=1 \
          duplicacion-nuevos=0 duplicacion-cerrados=0 duplicacion-abiertos=1 \
-         desviacion-nuevos=0 desviacion-cerrados=0 desviacion-abiertos=0 \
+         desviacion-nuevos=1 desviacion-cerrados=0 desviacion-abiertos=0 \
          diluvio-nuevos=0 diluvio-cerrados=1 diluvio-abiertos=0 \
          disfraz-nuevos=1 disfraz-cerrados=0 disfraz-abiertos=0"
     );
