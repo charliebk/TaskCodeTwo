@@ -528,7 +528,7 @@ mod tests {
 
     #[test]
     fn opciones() {
-        let v = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let v = crate::prueba::cadenas;
         assert_eq!(
             leer_opciones(&v(&["--proyecto", "--borrar-tareas", "taskcodetwo/tareas"])),
             Ok(Opciones {

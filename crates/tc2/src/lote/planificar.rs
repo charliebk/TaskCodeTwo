@@ -143,7 +143,7 @@ mod tests {
     fn tarea(id: &str, tipo: &str, deps: &[&str]) -> Tarea {
         let mut t = Tarea::nueva(id, "x", "2026-11-30");
         t.tipo = tipo.to_owned();
-        t.dependencias = deps.iter().map(|d| (*d).to_owned()).collect();
+        t.dependencias = crate::prueba::cadenas(deps);
         t
     }
 

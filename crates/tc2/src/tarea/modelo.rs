@@ -1101,7 +1101,7 @@ mod tests {
     /// TASK-181: el `[id]` de las ordenes, con sus motivos de uso.
     #[test]
     fn id_primero_e_id_unico() {
-        let a = |v: &[&str]| v.iter().map(|x| (*x).to_owned()).collect::<Vec<String>>();
+        let a = crate::prueba::cadenas;
         assert_eq!(id_primero(&a(&[])), Err("sin-id"));
         assert_eq!(id_primero(&a(&["TASK-1", "x"])), Err("id-invalido"));
         let resto = a(&["x"]);

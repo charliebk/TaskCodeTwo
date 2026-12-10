@@ -957,9 +957,7 @@ mod tests {
         assert_eq!(peor_de(&[falta, tibio, claro]), ["agente:x:y:diseno:M02"]);
     }
 
-    fn a(v: &[&str]) -> Vec<String> {
-        v.iter().map(|s| (*s).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as a;
 
     /// Criterio 2: argumentos de mas o mal formados son `uso` (2), con el
     /// uso en los dos idiomas; `--repo` se repite y `--hasta` exige un dia.

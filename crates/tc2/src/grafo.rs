@@ -371,13 +371,11 @@ mod tests {
             } else {
                 Fase::Viva(estado.to_owned())
             },
-            dependencias: deps.iter().map(|d| (*d).to_owned()).collect(),
+            dependencias: crate::prueba::cadenas(deps),
         }
     }
 
-    fn ids(v: &[&str]) -> Vec<String> {
-        v.iter().map(|s| (*s).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as ids;
 
     /// El caso de las autopruebas del oraculo (`probar`, «Roadmap»): la
     /// dependencia manda sobre el numero; a igualdad, hito y numero menores.

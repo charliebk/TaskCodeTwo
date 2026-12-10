@@ -311,8 +311,8 @@ mod tests {
     #[test]
     fn de_roles_ordena_skills_agentes_y_lanzador() {
         let rol = |skills: &[&str], agentes: &[&str]| Rol {
-            skills: skills.iter().map(|s| (*s).to_owned()).collect(),
-            agentes: agentes.iter().map(|s| (*s).to_owned()).collect(),
+            skills: crate::prueba::cadenas(skills),
+            agentes: crate::prueba::cadenas(agentes),
             ..Rol::default()
         };
         let r = Roles {

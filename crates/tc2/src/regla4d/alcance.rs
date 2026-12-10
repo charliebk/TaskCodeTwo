@@ -148,9 +148,7 @@ pub fn avisos(plan: &str, diff: &[String], numstat: Option<&[(String, u64, u64)]
 mod tests {
     use super::*;
 
-    fn s(v: &[&str]) -> Vec<String> {
-        v.iter().map(|x| (*x).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as s;
 
     #[test]
     fn rutas_del_plan_quita_linea_y_descarta_lo_que_no_es_ruta() {

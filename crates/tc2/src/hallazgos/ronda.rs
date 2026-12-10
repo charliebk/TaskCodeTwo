@@ -408,9 +408,7 @@ mod tests {
         }
     }
 
-    fn rutas(r: &[&str]) -> Vec<String> {
-        r.iter().map(|x| (*x).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as rutas;
 
     fn ids(v: &[AceptadoDe]) -> Vec<&str> {
         v.iter().map(|x| x.hallazgo.id.as_str()).collect()

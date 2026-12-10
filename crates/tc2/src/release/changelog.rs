@@ -151,9 +151,7 @@ pub(crate) fn publicar(
 mod tests {
     use super::*;
 
-    fn notas(n: &[&str]) -> Vec<String> {
-        n.iter().map(|x| (*x).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as notas;
 
     /// Sin fichero: la cabecera fija y la seccion, byte a byte.
     #[test]

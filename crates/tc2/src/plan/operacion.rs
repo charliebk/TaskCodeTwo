@@ -530,7 +530,7 @@ mod tests {
         let mut t = Tarea::nueva("TASK-001", "Uno", "2026-11-01");
         t.tipo = tipo.to_owned();
         t.estado = estado.to_owned();
-        let c: Vec<String> = criterios.iter().map(|x| (*x).to_owned()).collect();
+        let c: Vec<String> = crate::prueba::cadenas(criterios);
         t.escribir(&Cuerpo::con_enunciado("Que haga algo", &c))
     }
 

@@ -312,7 +312,7 @@ mod tests {
     use crate::plataforma::FalloLectura;
 
     fn leidas(requeridos: &[&str], publicados: Option<&[&str]>) -> ReglasLeidas {
-        let v = |x: &[&str]| x.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let v = crate::prueba::cadenas;
         ReglasLeidas {
             plan_da_reglas: true,
             checks_requeridos: Some(v(requeridos)),

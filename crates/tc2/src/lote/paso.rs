@@ -223,7 +223,7 @@ mod tests {
         let sigue = auto(Resultado::Esperando, "continuar", "revision-ia-pendiente");
         assert_eq!(tras_auto(&sigue), TrasAuto::Seguir);
 
-        let ids = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let ids = crate::prueba::cadenas;
         let orden = ids(&["TASK-001", "TASK-002"]);
         let h = |creada, integradas: &[String], reservadas: &[String], pr| {
             siguiente_paso(&Hechos {
@@ -356,7 +356,7 @@ mod tests {
     /// integrar; una integrada y el resto apartado, el PR final.
     #[test]
     fn siguiente_paso_salta_apartadas() {
-        let ids = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let ids = crate::prueba::cadenas;
         let orden = ids(&["TASK-001", "TASK-002", "TASK-003"]);
         let h = |integradas: &[String], apartadas: &[String]| {
             siguiente_paso(&Hechos {

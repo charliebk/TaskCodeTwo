@@ -434,7 +434,7 @@ mod tests {
     /// se encadenan con `if ($?)`, que para en el primer fallo.
     #[test]
     fn encadenar_por_shell() {
-        let p = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let p = crate::prueba::cadenas;
         assert_eq!(Shell::Sh.encadenar(&p(&["a", "b", "c"])), "a && b && c");
         assert_eq!(
             Shell::PowerShell.encadenar(&p(&["a", "b", "c"])),

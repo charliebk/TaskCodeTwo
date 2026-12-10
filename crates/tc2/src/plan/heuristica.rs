@@ -328,13 +328,11 @@ mod tests {
     fn e(objetivo: &str, criterios: &[&str]) -> Enunciado {
         Enunciado {
             objetivo: objetivo.to_owned(),
-            criterios: criterios.iter().map(|c| (*c).to_owned()).collect(),
+            criterios: crate::prueba::cadenas(criterios),
         }
     }
 
-    fn v(x: &[&str]) -> Vec<String> {
-        x.iter().map(|s| (*s).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as v;
 
     #[test]
     fn niveles_por_cortes() {

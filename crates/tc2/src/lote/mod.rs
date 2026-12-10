@@ -1076,9 +1076,7 @@ impl<'a> Lote<'a> {
 mod tests {
     use super::*;
 
-    fn args(v: &[&str]) -> Vec<String> {
-        v.iter().map(|s| (*s).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as args;
 
     /// El uso de la orden: rango con las mismas cifras, lista sin repetir y
     /// `--nombre` valido; y la guarda D2a de F1-16 con la credencial de la

@@ -715,7 +715,7 @@ mod tests {
             modelos_permitidos: &permitidos,
             ronda: 1,
         };
-        let rutas: Vec<String> = rutas.iter().map(|r| (*r).to_owned()).collect();
+        let rutas: Vec<String> = crate::prueba::cadenas(rutas);
         revision(&rutas, &c, &i, &ctx).unwrap_or_default()
     }
 
@@ -817,7 +817,7 @@ mod tests {
             ronda: 1,
         };
         let r = |v: &[&str]| {
-            let v: Vec<String> = v.iter().map(|x| (*x).to_owned()).collect();
+            let v: Vec<String> = crate::prueba::cadenas(v);
             revision(&v, &c, &i, &ctx).unwrap_or_default()
         };
         let s = r(&["a.rs", "b.vue"]);
@@ -1316,7 +1316,7 @@ mod tests {
         let (cat, inv) = (Catalogo::nuevo(rs), Inventario::nuevo(es, Vec::new()));
         let criterios = vec!["criterio".to_owned()];
         let con = |etq: &[&str]| {
-            let etq: Vec<String> = etq.iter().map(|e| (*e).to_owned()).collect();
+            let etq: Vec<String> = crate::prueba::cadenas(etq);
             let texto = dominios::Texto {
                 objetivo: "Cambio",
                 criterios: &criterios,

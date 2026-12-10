@@ -754,9 +754,7 @@ fn tarea_y_cuerpo(id: &str, e: &Entrada, fecha: &str) -> (Tarea, Cuerpo) {
 mod tests {
     use super::*;
 
-    fn rutas(v: &[&str]) -> Vec<String> {
-        v.iter().map(|s| (*s).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as rutas;
 
     #[test]
     fn de_formato2_salta_las_carpetas_con_sufijo() {
@@ -929,9 +927,7 @@ mod tests {
         }
     }
 
-    fn args(v: &[&str]) -> Vec<String> {
-        v.iter().map(|s| (*s).to_owned()).collect()
-    }
+    use crate::prueba::cadenas as args;
 
     /// C9 (unitario): `new` acepta los campos de RF-01 y rechaza con `uso`
     /// un valor fuera de su lista o un enunciado que no esta listo.

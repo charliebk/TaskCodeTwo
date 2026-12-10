@@ -312,7 +312,7 @@ mod tests {
         let sel = |skills: &[&str]| AnotacionRevision {
             agente: Some("general-purpose".to_owned()),
             modelo: "opus".to_owned(),
-            skills: skills.iter().map(|s| (*s).to_owned()).collect(),
+            skills: crate::prueba::cadenas(skills),
             reglas: Vec::new(),
             senales: Vec::new(),
             avisos: Vec::new(),
@@ -449,8 +449,8 @@ mod tests {
 
     /// El motivo de [`metodo_con_dato`] (`None` si pasa).
     fn motivo_metodo(rutas: Option<&[&str]>, globs: &[&str], c: &Cuerpo) -> Option<String> {
-        let rutas: Option<Vec<String>> = rutas.map(|r| r.iter().map(|x| (*x).to_owned()).collect());
-        let globs: Vec<String> = globs.iter().map(|x| (*x).to_owned()).collect();
+        let rutas: Option<Vec<String>> = rutas.map(crate::prueba::cadenas);
+        let globs: Vec<String> = crate::prueba::cadenas(globs);
         let r = metodo_con_dato("TASK-001", rutas.as_deref(), &globs, c).map(|()| Vec::new());
         motivo(&r).map(str::to_owned)
     }
