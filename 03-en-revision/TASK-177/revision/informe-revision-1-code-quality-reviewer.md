@@ -2,7 +2,7 @@
 
 - Commit revisado: 57021fdaf24ad7362655526b944d564df34d0b69
 - Revisor: code-quality-reviewer (agente general-purpose, sonnet)
-- Veredicto: aprobada con correcciones
+- Veredicto: cambios-solicitados
 
 ## Hallazgos
 

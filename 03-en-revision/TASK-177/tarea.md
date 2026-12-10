@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 7481568
-tokens_revision: null
+tokens_revision: 7398625
 creado: 2026-12-02
 actualizado: 2026-12-10
 dependencias: []
@@ -45,9 +45,14 @@ Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre a
 - code-quality-reviewer — 59cb2ac6
 - 4D — f055ffa6: el motivo de uso propio sigue el test de despacho 4D-97 (cada suborden con el suyo)
 - 4D — 59cb2ac6: helper buscado (opciones, leer_entrada, uso y SUBORDENES de hallazgos/orden.rs; ninguna lectura previa de tablas de auditoria), usos buscados (informe::leer es el JSON del revisor, no sirve), criterios citados (C1-C2 en el plan), 6 tests mutados (6 mutantes muertos)
+- rust-wasm-reviewer — 13355c93
+- code-quality-reviewer — 13355c93
+- 4D ronda 1 — 13355c93: usos buscados (comparar, leer y cita solo en auditoria.rs y la suborden auditorias), 4 tests nuevos y fixture ampliado, mutados (10 mutantes muertos)
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T01:55:57Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 52 | 29431 | 7433808 | 18277 | 1 | 7481568 | - | - |
+| 2026-12-10T02:15:19Z | revision | agente:a72ba1353de0b58d3 | 122 | 144255 | 5835231 | 39436 | 13 | 6019044 | 1 | rust-wasm-reviewer |
+| 2026-12-10T02:15:19Z | revision | agente:aedb2fe84c03c2182 | 32 | 96827 | 1273655 | 9067 | 3 | 1379581 | 1 | code-quality-reviewer |
