@@ -46,3 +46,9 @@ Los bloques de uso de campos (F1-9), hecho a mano (F1-11) y lo que nombra TaskCo
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T18:46:38Z | diseno | agente:a0daace3068200da5 | 24 | 72729 | 532236 | 18430 | 34 | 623419 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — f82f8908
+- code-quality-reviewer — f82f8908
+- 4D — f82f8908: helper buscado (Accion/LineaAccion, Vista::leer_varios, yaml::partir, CLAVES_V1, tarea::texto::plegar, crate::yaml::opciones; no habia calculo de uso ni inventario en crates/), usos buscados (planificar y leer_opciones de migrar; slug de la 2.0 no vale para la rama de la 0.16), criterios citados (C1 uso, C2 hecho a mano y sin clasificar, C3 cifras de OpenDockTrading), 13 tests mutados
