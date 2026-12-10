@@ -39,8 +39,8 @@ crate::i18n::textos! {
         en: "this tc2 speaks protocol {protocolo} and {rango} is required; it was installed by {gestor}: motivo=protocolo-incompatible arreglo=\"update tc2 with {gestor}\"",
     }
     USO_ACTUALIZAR {
-        es: "uso: actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json] (actualizar un proyecto, sin --cli, llega con F9-2)",
-        en: "usage: actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json] (updating a project, without --cli, comes with F9-2)",
+        es: "uso: actualizar --simular [--json] (plan de migracion del proyecto de la 0.16 a la 2.0; aplicarlo llega con F9-2) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        en: "usage: actualizar --simular [--json] (migration plan of the project from 0.16 to 2.0; applying it comes with F9-2) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
     }
     QUE_ACTUALIZAR {
         es: "Actualiza el propio tc2 a la ultima version o a la indicada.",
