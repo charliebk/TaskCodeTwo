@@ -675,6 +675,55 @@ impl Tarea {
         }
     }
 
+    /// La tarea de la 0.16 `v1` en formato 2 (ADR F1-12 decision 2, F9-2):
+    /// `modelo_sugerido`, `skills_recomendados` y `regla_seleccion_skill` van
+    /// a `roles.implementacion` y `agente_revisor` a `roles.revision.agente`;
+    /// `revision_codex` y `ultimo_commit_revisado` se retiran; `carril` y
+    /// `estimacion` quedan a `null`; las claves desconocidas se conservan
+    /// (F1-9 D4a). `estado` es el de la carpeta y `motivo`, el de
+    /// `## Descartada` de una archivada.
+    pub fn desde_v1(v1: &TareaV1, estado: &str, motivo: Option<String>) -> Self {
+        Self {
+            id: v1.id.clone(),
+            titulo: v1.titulo.clone(),
+            tipo: v1.tipo.clone(),
+            sprint: v1.sprint,
+            etiquetas: v1.etiquetas.clone(),
+            complejidad: v1.complejidad.clone(),
+            carril: None,
+            estado: estado.to_owned(),
+            motivo,
+            plan_aprobado: v1.plan_aprobado,
+            rama: Some(v1.rama.clone()),
+            asignado_a: v1.asignado_a.clone(),
+            roles: Roles {
+                diseno: Rol::default(),
+                implementacion: Rol {
+                    modelo: Some(v1.modelo_sugerido.clone()),
+                    skills: v1.skills_recomendados.clone(),
+                    regla: v1.regla_seleccion_skill.clone(),
+                    ..Rol::default()
+                },
+                revision: Rol {
+                    agente: Some(v1.agente_revisor.clone()),
+                    ..Rol::default()
+                },
+            },
+            estimacion: None,
+            tokens_diseno: v1.tokens_diseno,
+            tokens_implementacion: v1.tokens_implementacion,
+            tokens_revision: v1.tokens_revision,
+            tokens_verificacion: None,
+            tokens_operaciones_git: None,
+            creado: v1.creado.clone(),
+            actualizado: v1.actualizado.clone(),
+            dependencias: v1.dependencias.clone(),
+            lote: None,
+            base: None,
+            desconocidas: v1.desconocidas.clone(),
+        }
+    }
+
     /// La rama base de la tarea con la rama `rama` ([`base_de`]).
     pub fn base_en<'a>(&'a self, rama: &str) -> &'a str {
         base_de(self.base.as_deref(), rama)

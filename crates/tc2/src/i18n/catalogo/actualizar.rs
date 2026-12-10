@@ -39,14 +39,14 @@ crate::i18n::textos! {
         en: "this tc2 speaks protocol {protocolo} and {rango} is required; it was installed by {gestor}: motivo=protocolo-incompatible arreglo=\"update tc2 with {gestor}\"",
     }
     USO_ACTUALIZAR {
-        es: "uso: actualizar --simular [--inventario <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; todavia no se puede aplicar) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
-        en: "usage: actualizar --simular [--inventario <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; it cannot be applied yet) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene; todavia no se puede aplicar) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks; it cannot be applied yet) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
     }
     INVENTARIO_INVALIDO {
         es: "el inventario de lo hecho a mano no vale: {error}",
         en: "the inventory of hand-made practices is not valid: {error}",
     }
-    INVENTARIO_ILEGIBLE {
+    FICHERO_ILEGIBLE {
         es: "no se puede leer {ruta}: {error}",
         en: "cannot read {ruta}: {error}",
     }
@@ -73,6 +73,22 @@ crate::i18n::textos! {
     INVENTARIO_SIN_FICHERO {
         es: "{fichero}: no esta en el commit",
         en: "{fichero}: it is not in the commit",
+    }
+    CONFIG_INVALIDA {
+        es: "la config declarada no vale: {error}",
+        en: "the declared config is not valid: {error}",
+    }
+    CONFIG_YAML {
+        es: "no es un mapa YAML con las claves de la config de la 2.0: {error}",
+        en: "it is not a YAML map with the keys of the 2.0 config: {error}",
+    }
+    CONFIG_NO_MAPA {
+        es: "tiene que ser un mapa YAML con las claves de la config de la 2.0 (verificacion, derivados...)",
+        en: "it has to be a YAML map with the keys of the 2.0 config (verificacion, derivados...)",
+    }
+    CONFIG_CLAVE {
+        es: "con la traduccion de la 0.16, {clave}: {error}",
+        en: "with the 0.16 translation, {clave}: {error}",
     }
     INVENTARIO_NO_CONTIENE {
         es: "{fichero}:{desde}-{hasta} no contiene \"{texto}\"",
