@@ -629,13 +629,21 @@ fn bloque_acierto(i: Informe, filas: &[Fila], idioma: Idioma) -> (Informe, Value
             "estrato": c.estrato,
             "veredicto": c.veredicto.texto(),
             "peor": c.veredicto.peor(),
-            "grupos": c.grupos.iter().map(|g| json!({
-                "valor": g.valor,
-                "n": g.n,
-                "tokens_medios": g.tokens_medios,
-                "puntos_medios": g.puntos_medios,
-                "indice": g.indice,
-            })).collect::<Vec<_>>(),
+            "grupos": c.grupos.iter().map(|g| {
+                let mut v = json!({
+                    "valor": g.valor,
+                    "n": g.n,
+                    "tokens_medios": g.tokens_medios,
+                    "puntos_medios": g.puntos_medios,
+                    "indice": g.indice,
+                });
+                // TASK-185b: de donde sale el modelo, solo en su dimension.
+                if c.dimension == acierto::DIMENSIONES[0] {
+                    v["fuente_modelo"] =
+                        json!({"usado": g.n_usado, "anotado": g.n - g.n_usado});
+                }
+                v
+            }).collect::<Vec<_>>(),
         })).collect::<Vec<_>>(),
         "escapados": {
             "total": total,
@@ -662,6 +670,31 @@ fn bloque_acierto(i: Informe, filas: &[Fila], idioma: Idioma) -> (Informe, Value
                 millones(g.indice),
             ));
         }
+    }
+    // TASK-185b: de donde sale el modelo de cada grupo (linea aparte, para
+    // no cambiar las columnas de la tabla).
+    let modelos: Vec<String> = conjuntos
+        .iter()
+        .filter(|c| c.dimension == acierto::DIMENSIONES[0])
+        .flat_map(|c| {
+            c.grupos.iter().map(move |g| {
+                format!(
+                    "- {} {} {}: usado={} anotado={}\n",
+                    c.rol,
+                    c.estrato,
+                    g.valor,
+                    g.n_usado,
+                    g.n - g.n_usado
+                )
+            })
+        })
+        .collect();
+    if !modelos.is_empty() {
+        t.push_str(&format!(
+            "\n{}\n{}",
+            Mensaje::nuevo(&txt::FUENTE_MODELO).texto(idioma),
+            modelos.concat()
+        ));
     }
     t.push_str(&format!(
         "\n{}\n|{}\n",
@@ -1081,7 +1114,7 @@ mod tests {
             // TASK-089c: el bloque de acierto, con una sola tarea sin culpable.
             "peor=sin-datos-suficientes escapados=0",
             "| dimension | rol | estrato | peor | veredicto |",
-            "no el usado",
+            "el usado (## Modelos",
             "anterior=1.0.0",
             "auditoria-interna=presente",
             "auditoria-externa=no-aplica",
@@ -1210,6 +1243,8 @@ mod tests {
             filas.push(tarea(format!("B{k}"), "1.1.0", "sonnet", 400, k));
             filas.push(tarea(format!("C{k}"), "1.0.0", "opus", 9_000, 5));
         }
+        // TASK-185b: una de las tres de opus con el modelo usado.
+        filas[0].acierto.eleccion[2].modelo_usado = true;
         let informes = informes_de(
             &filas,
             &["p".to_owned()],
@@ -1224,13 +1259,29 @@ mod tests {
             texto.contains("peor=modelo:sonnet:revision:- escapados=3"),
             "{texto}"
         );
+        assert!(
+            texto.contains(
+                "- revision - opus: usado=1 anotado=2
+"
+            ),
+            "{texto}"
+        );
         let json = salida_informe(base(), "1.1.0", &informes, &filas, true, Idioma::Es).stdout;
         let v: Value = serde_json::from_str(&json)?;
         let opus = v["acierto"]["conjuntos"][0]["grupos"]
             .as_array()
             .and_then(|g| g.iter().find(|x| x["valor"] == "opus"))
-            .map(|x| (x["n"].clone(), x["tokens_medios"].clone()));
-        assert_eq!(opus, Some((json!(3), json!(100.0))));
+            .map(|x| {
+                (
+                    x["n"].clone(),
+                    x["tokens_medios"].clone(),
+                    x["fuente_modelo"].clone(),
+                )
+            });
+        assert_eq!(
+            opus,
+            Some((json!(3), json!(100.0), json!({"usado": 1, "anotado": 2})))
+        );
         assert_eq!(v["acierto"]["escapados"]["total"], 3);
         Ok(())
     }
