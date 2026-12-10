@@ -42,4 +42,5 @@ Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre a
 
 - rust-wasm-reviewer — 59cb2ac6
 - code-quality-reviewer — 59cb2ac6
+- 4D — f055ffa6: el motivo de uso propio sigue el test de despacho 4D-97 (cada suborden con el suyo)
 - 4D — 59cb2ac6: helper buscado (opciones, leer_entrada, uso y SUBORDENES de hallazgos/orden.rs; ninguna lectura previa de tablas de auditoria), usos buscados (informe::leer es el JSON del revisor, no sirve), criterios citados (C1-C2 en el plan), 6 tests mutados (6 mutantes muertos)
