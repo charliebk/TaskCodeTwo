@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-063-f9-1-taskctl-actualizar-simular
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Los bloques de uso de campos (F1-9), hecho a mano (F1-11) y lo que nombra TaskCo
 |---|---|---|---|---|
 | 2026-12-10T18:40:15Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T18:46:49Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-10T18:46:50Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
