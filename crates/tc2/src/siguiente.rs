@@ -132,7 +132,7 @@ mod tests {
         let mut t = crate::tarea::Tarea::nueva(id, "t", "2026-01-01");
         t.sprint = sprint;
         t.estado = estado.to_owned();
-        t.dependencias = deps.iter().map(|d| (*d).to_owned()).collect();
+        t.dependencias = crate::prueba::cadenas(deps);
         t.escribir(&crate::tarea::Cuerpo::leer(""))
     }
 

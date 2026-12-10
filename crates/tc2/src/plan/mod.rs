@@ -559,7 +559,7 @@ mod tests {
                 catalogo: &sin_catalogo,
                 ahora: 0,
             };
-            let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+            let args: Vec<String> = crate::prueba::cadenas(args);
             let i = orden_approve(&args, &e);
             assert_eq!(i.linea(), esperado, "{args:?}");
             assert!(g.registro().is_empty(), "{:?}", g.registro());

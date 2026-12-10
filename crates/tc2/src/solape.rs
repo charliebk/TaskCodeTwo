@@ -531,8 +531,8 @@ mod tests {
         Cruce {
             id: id.to_owned(),
             quien: quien.to_owned(),
-            ficheros: ficheros.iter().map(|s| (*s).to_owned()).collect(),
-            modulos: modulos.iter().map(|s| (*s).to_owned()).collect(),
+            ficheros: crate::prueba::cadenas(ficheros),
+            modulos: crate::prueba::cadenas(modulos),
         }
     }
 

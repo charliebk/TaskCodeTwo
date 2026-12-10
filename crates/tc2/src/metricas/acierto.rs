@@ -635,8 +635,8 @@ mod tests {
 
     fn roles(diseno: &[&str], avisos: &[&str]) -> [Eleccion; 3] {
         let mut e: [Eleccion; 3] = Default::default();
-        e[0].agentes = diseno.iter().map(|s| (*s).to_owned()).collect();
-        e[2].avisos = avisos.iter().map(|s| (*s).to_owned()).collect();
+        e[0].agentes = crate::prueba::cadenas(diseno);
+        e[2].avisos = crate::prueba::cadenas(avisos);
         e
     }
 

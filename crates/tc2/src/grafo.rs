@@ -371,7 +371,7 @@ mod tests {
             } else {
                 Fase::Viva(estado.to_owned())
             },
-            dependencias: deps.iter().map(|d| (*d).to_owned()).collect(),
+            dependencias: crate::prueba::cadenas(deps),
         }
     }
 

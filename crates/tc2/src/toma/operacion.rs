@@ -279,7 +279,7 @@ mod tests {
         if estado == "descartada" {
             t.motivo = Some("no hace falta".to_owned());
         }
-        t.dependencias = deps.iter().map(|d| (*d).to_owned()).collect();
+        t.dependencias = crate::prueba::cadenas(deps);
         t.asignado_a = asignado;
         t.rama = Some(crate::alta::rama_de(id, &t.tipo, &t.titulo));
         t.escribir(&Cuerpo::plantilla())

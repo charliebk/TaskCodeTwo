@@ -548,7 +548,7 @@ mod tests {
             vec!["--recursos", "--recursos"],
             vec!["x", "--recursos"],
         ] {
-            let args: Vec<String> = a.iter().map(|s| (*s).to_owned()).collect();
+            let args: Vec<String> = crate::prueba::cadenas(&a);
             let i = leer_opciones(&args).err();
             assert_eq!(
                 i.map(|i| i.linea()).as_deref(),

@@ -328,7 +328,7 @@ mod tests {
     fn e(objetivo: &str, criterios: &[&str]) -> Enunciado {
         Enunciado {
             objetivo: objetivo.to_owned(),
-            criterios: criterios.iter().map(|c| (*c).to_owned()).collect(),
+            criterios: crate::prueba::cadenas(criterios),
         }
     }
 

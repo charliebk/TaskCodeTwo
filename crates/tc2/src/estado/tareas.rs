@@ -236,7 +236,7 @@ mod tests {
     fn con_blob_perdido() -> BlobPerdido {
         let md = |id: &str, deps: &[&str]| {
             let mut t = Tarea::nueva(id, "t", "2026-01-01");
-            t.dependencias = deps.iter().map(|d| (*d).to_owned()).collect();
+            t.dependencias = crate::prueba::cadenas(deps);
             t.escribir(&Cuerpo::leer(""))
         };
         BlobPerdido(crate::estado::prueba::estado(&[

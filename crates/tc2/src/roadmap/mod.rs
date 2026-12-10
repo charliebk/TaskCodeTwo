@@ -636,7 +636,7 @@ pub(crate) mod tests {
         if estado == "descartada" {
             t.motivo = Some("ya no hace falta".to_owned());
         }
-        t.dependencias = deps.iter().map(|d| (*d).to_owned()).collect();
+        t.dependencias = crate::prueba::cadenas(deps);
         if let Some(login) = asignado {
             t.asignado_a = Asignado::persona(7, login);
         }
