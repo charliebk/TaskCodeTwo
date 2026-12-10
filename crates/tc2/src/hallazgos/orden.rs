@@ -1146,6 +1146,9 @@ mod tests {
             .collect();
         std::fs::write(r.join("src/nuevo/b.sh"), format!("{B_SH}{extra}"))?;
         std::fs::write(r.join("a/copia.sh"), B_SH)?;
+        // Un fichero modificado no es un borrado: su copia sigue saliendo.
+        let a_rs = std::fs::read_to_string(r.join("src/a.rs"))?;
+        std::fs::write(r.join("src/a.rs"), format!("{a_rs}// cambio\n"))?;
         sh(&raiz, &r, &["add", "-A"])?;
         sh(&raiz, &r, &["commit", "-q", "-m", "mueve y copia"])?;
         let g = Git::nuevo().con_entorno(entorno(&raiz));

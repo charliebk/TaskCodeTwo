@@ -361,6 +361,15 @@ mod tests {
             sin_movidos(lista, &borrados(&["s/b.sh"])),
             vec![c(("d.sh", 2), &[("s/b.sh", 2)])]
         );
+        // Empate sin nombre ni mas candidatos: el destino es la primera ruta.
+        let lista = vec![
+            c(("m/uno.sh", 2), &[("s/b.sh", 2)]),
+            c(("n/dos.sh", 2), &[("s/b.sh", 2)]),
+        ];
+        assert_eq!(
+            sin_movidos(lista, &borrados(&["s/b.sh"])),
+            vec![c(("n/dos.sh", 2), &[("s/b.sh", 2)])]
+        );
         // Sin borrados no se quita nada.
         let lista = vec![c(("d.sh", 2), &[("s/b.sh", 2)])];
         assert_eq!(sin_movidos(lista.clone(), &borrados(&[])), lista);
