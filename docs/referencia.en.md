@@ -30,6 +30,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`liberar`](#liberar) | Releases an assigned task so someone else can take it. |
 | [`lote`](#lote) | Chains several tasks in automatic mode with a token or time budget. |
 | [`metricas`](#metricas) | Measures time per phase, rounds, findings and tokens per task and per version. |
+| [`modelos`](#modelos) | Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript. |
 | [`new`](#new) | Creates a task with its title, goal and criteria. |
 | [`next`](#next) | Says which task is ready to start, by dependencies and priority. |
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
@@ -237,6 +238,14 @@ Measures time per phase, rounds, findings and tokens per task and per version.
 
 ```text
 tc2 metricas [--json] [--por-version | --informe X.Y.Z | --acierto] [--hasta YYYY-MM-DD] [--repo DIR]...
+```
+
+## modelos
+
+Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript.
+
+```text
+tc2 modelos [--json] TASK-NNN
 ```
 
 ## new
