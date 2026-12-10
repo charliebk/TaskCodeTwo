@@ -93,6 +93,15 @@ impl Cuerpo {
             .and_then(|s| s.texto.lines().find_map(crate::tabla_md::celdas))
             .map(|c| c.into_iter().map(str::to_owned).collect())
             .unwrap_or_else(|| vec!["fuente".to_owned(), "modelo".to_owned()]);
+        // MEN-1 de la ronda 1: una tabla sin las dos columnas (editada a
+        // mano) no se lee, asi que no se escribe en ella: cada ejecucion
+        // anadiria una fila que nadie lee.
+        if !["fuente", "modelo"]
+            .iter()
+            .all(|k| cabecera.iter().any(|c| c == k))
+        {
+            return 0;
+        }
         let mut n = 0;
         for (fuente, modelo) in nuevos {
             let fuente_valida = !fuente.is_empty() && !fuente.contains(['|', '\n', '\r']);
@@ -183,6 +192,17 @@ mod tests {
             ])
         );
         assert_eq!(c.anadir_modelos(&nuevos), 0);
+
+        // MEN-1 de la ronda 1: una tabla sin las columnas no se toca.
+        let mut rara = cuerpo(&format!(
+            "{COSTE}
+## Modelos
+
+| a | b |
+|---|---|
+"
+        ))?;
+        assert_eq!(rara.anadir_modelos(&nuevos), 0);
 
         let mut sin = cuerpo(COSTE)?;
         assert_eq!(

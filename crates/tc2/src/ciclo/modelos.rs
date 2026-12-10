@@ -129,7 +129,7 @@ mod tests {
     use super::*;
     use crate::estado::prueba::{AHORA, EnMemoria, Extra, ana, estado, md, motivo};
 
-    const COSTE: &str = "## Coste\n\n| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 2026-12-10T10:00:00Z | revision | agente:a1 | 1 | 1 | 1 | 1 | - | 4 | 1 | - |\n| 2026-12-10T11:00:00Z | implementacion | sesion:s1 | 1 | 1 | 1 | 1 | - | 4 | - | - |\n| 2026-12-10T12:00:00Z | revision | agente:a2 | 1 | 1 | 1 | 1 | - | 4 | 1 | - |\n";
+    const COSTE: &str = "## Coste\n\n| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 2026-12-10T10:00:00Z | revision | agente:a1 | 1 | 1 | 1 | 1 | - | 4 | 1 | - |\n| 2026-12-10T11:00:00Z | implementacion | sesion:s1 | 1 | 1 | 1 | 1 | - | 4 | - | - |\n| 2026-12-10T12:00:00Z | revision | agente:a2 | 1 | 1 | 1 | 1 | - | 4 | 1 | - |\n| 2026-12-10T13:00:00Z | implementacion | sesion:../p/s1 | 1 | 1 | 1 | 1 | - | 4 | - | - |\n";
 
     fn tarea(estado_: &str) -> String {
         let base = md(
@@ -177,7 +177,12 @@ mod tests {
                 ("sesion:s1".to_owned(), "claude-opus-5-5".to_owned()),
             ]
         );
-        assert_eq!(faltan, vec!["agente:a2".to_owned()]);
+        // MEN-2 de la ronda 1: un id de sesion con ruta no se compone (no
+        // sale de `projects/<proyecto>/`): queda sin modelo.
+        assert_eq!(
+            faltan,
+            vec!["agente:a2".to_owned(), "sesion:../p/s1".to_owned()]
+        );
         let mut con = c.clone();
         con.anadir_modelos(&BTreeMap::from([(
             "agente:a1".to_owned(),
@@ -187,7 +192,7 @@ mod tests {
         assert!(!hallados.contains_key("agente:a1"));
         let (hallados, faltan) = leer_modelos(&c, None);
         assert!(hallados.is_empty());
-        assert_eq!(faltan.len(), 3);
+        assert_eq!(faltan.len(), 4);
         Ok(())
     }
 
