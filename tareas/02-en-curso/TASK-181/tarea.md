@@ -37,3 +37,8 @@ MEN-3 de TASK-054b: review, auto, toma, ciclo y finish repiten el parseo del arg
 | 2026-12-10T06:49:55Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T06:50:15Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T06:50:17Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — d88216ca
+- 4D — d88216ca: helper buscado (id_valido reutilizado), usos buscados (las diez copias de [] => sin-id: review, auto, start, finish, liberar, descartar, resultado, autorrevision, reasignar y plan guardar), criterios citados (TASK-181), 2 tests mutados
