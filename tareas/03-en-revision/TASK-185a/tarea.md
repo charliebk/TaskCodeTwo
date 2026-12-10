@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 12631935
 tokens_revision: null
 creado: 2026-12-09
 actualizado: 2026-12-10
@@ -45,9 +45,16 @@ Objetivo de la tarea entera:
 | 2026-12-10T12:42:43Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T12:43:59Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T12:44:01Z | start | automatico | persona | 0.22.0 |
+| 2026-12-10T13:33:24Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 0380bfc8
 - code-quality-reviewer — 0380bfc8
 - 4D — 0380bfc8: helper buscado (tabla_md, anadir_fila, ids_de_sesion de coste.rs, ruta_de_sesion, id_unico; el parseo de lineas de asistente de sumar_uso se comparte con modelo_de), usos buscados (lectores de ## Coste y de transcripciones), criterios citados (TASK-185a y decision de Carlos de seccion aparte), 7 tests mutados
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-10T13:33:24Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 80 | 57576 | 12543838 | 30441 | 4 | 12631935 | - | - |
