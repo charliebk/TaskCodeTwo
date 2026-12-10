@@ -34,6 +34,8 @@ Pasa de 60 min. Se propone partirla en dos, en la misma rama:
 
 ### Parte a: `## Modelos` y la orden `tc2 modelos`
 
+Duracion estimada: 55 min
+
 Lectura y escritura de la seccion (puro), la orden que la rellena desde las transcripciones, el catalogo y las referencias. Cubre el criterio 1 y los tests de lectura con y sin la seccion del criterio 3. Unos 55 min.
 
 - [ ] `## Modelos` (`| fuente | modelo |`) se lee por cabecera y se escribe sin reescribir filas; sin seccion o sin fila, el modelo queda sin dato, nunca inventado
@@ -41,6 +43,8 @@ Lectura y escritura de la seccion (puro), la orden que la rellena desde las tran
 - [ ] Tests de lectura con y sin la seccion y de la orden con transcripciones sinteticas
 
 ### Parte b: `metricas --acierto` con el modelo usado
+
+Duracion estimada: 45 min
 
 El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuente en la salida. Cubre el criterio 2 y el test de acierto con un modelo usado distinto del anotado. Unos 45 min.
 
