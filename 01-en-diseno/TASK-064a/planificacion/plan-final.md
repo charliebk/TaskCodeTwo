@@ -4,7 +4,7 @@
 
 ## Enfoque propuesto
 
-Duracion estimada: 170 min
+Duracion estimada: 55 min (parte a del troceo; la tarea entera estimaba 170 min)
 
 Va de la rama abierta al cierre con merge. Señales: unas 5 piezas nuevas en `crates/tc2/src/migrar/`, 3 capas (git, tarea y config, orden), 2 criterios con 4 comprobaciones de salida, y los codigos 3, 4, 5 y 6. Se trocea en tres partes (decision de Carlos).
 
@@ -156,3 +156,7 @@ Por defecto, sin pregunta:
 - la retirada de parches queda fuera;
 - MEN-5 no se adopta;
 - un split de mas de 15 min en ToolsaWeb abre una tarea aparte.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-10: TASK-064a, TASK-064b, TASK-064c, todas en la misma rama. Este plan es el de TASK-064a; las demas partes se planifican al empezarlas.
