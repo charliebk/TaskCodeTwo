@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 769951
 tokens_implementacion: 15382069
-tokens_revision: 9396995
+tokens_revision: 11766916
 creado: 2026-11-14
 actualizado: 2026-12-10
 dependencias: [TASK-018, TASK-063b]
@@ -59,6 +59,7 @@ Objetivo de la tarea entera:
 | 2026-12-10T21:50:21Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 146 | 229181 | 15096366 | 56376 | 2 | 15382069 | - | - |
 | 2026-12-10T22:22:59Z | revision | agente:ac5c7c88912ce7a3d | 100 | 150655 | 6200229 | 32725 | 9 | 6383709 | 1 | rust-wasm-reviewer |
 | 2026-12-10T22:22:59Z | revision | agente:a28d38842b942d61c | 68 | 216478 | 2783508 | 13232 | 7 | 3013286 | 1 | code-quality-reviewer |
+| 2026-12-10T23:14:23Z | revision | agente:a0a78f84257a11ce2 | 46 | 120482 | 2222474 | 26919 | 2 | 2369921 | 2 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -72,3 +73,5 @@ Objetivo de la tarea entera:
 ## Revisores no relanzados
 
 - ronda 2: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
+- rust-wasm-reviewer — 3dc9993b
+- 4D ronda 2 — 3dc9993b: helper buscado (sin_comillas ya no encaja: valor_016 corta en la comilla de cierre), usos buscados (sin_comillas de importar vuelve a ser privada, sin otros usos), criterios citados (NUEVO-1 de la ronda 2), 3 tests mutados
