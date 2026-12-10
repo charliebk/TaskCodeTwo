@@ -250,7 +250,7 @@ pub(crate) fn comprobar(regla: Regla, s: &str) -> Option<Mensaje> {
             } else if regla == Regla::GlobAcotado {
                 // `confianza_incluye`: un glob que no compila no se ignora
                 // (F1-8 decision 5, falla cerrado).
-                crate::confianza::cierre::compilar_glob(s)
+                crate::glob::compilar(s, crate::glob::Mayusculas::SegunSistema)
                     .err()
                     .map(|e| Mensaje::nuevo(&t::GLOB_NO_COMPILA).con("error", e))
             } else {

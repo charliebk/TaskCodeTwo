@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-use globset::{GlobBuilder, GlobMatcher};
+use globset::GlobMatcher;
 use serde::{Deserialize, Serialize};
 
 /// Extensiones de lo que se ejecuta como script (`""`: sin extension).
@@ -240,29 +240,15 @@ pub enum ErrorCierre {
     },
 }
 
-/// Compila un glob de `confianza_incluye` como se comparan las rutas del
-/// cierre: con `./` inicial quitado (como lo admite el validador), `*` sin
-/// cruzar `/` y sin distinguir mayusculas en Windows y macOS.
-pub fn compilar_glob(glob: &str) -> Result<GlobMatcher, String> {
-    let mut g = glob;
-    while let Some(r) = g.strip_prefix("./") {
-        g = r;
-    }
-    GlobBuilder::new(g)
-        .literal_separator(true)
-        .case_insensitive(cfg!(any(windows, target_os = "macos")))
-        .build()
-        .map(|g| g.compile_matcher())
-        .map_err(|e| e.kind().to_string())
-}
-
 fn compilar_globs(incluye: &[String]) -> Result<Vec<GlobMatcher>, ErrorCierre> {
     incluye
         .iter()
         .map(|g| {
-            compilar_glob(g).map_err(|error| ErrorCierre::Glob {
-                glob: g.clone(),
-                error,
+            crate::glob::compilar(g, crate::glob::Mayusculas::SegunSistema).map_err(|error| {
+                ErrorCierre::Glob {
+                    glob: g.clone(),
+                    error,
+                }
             })
         })
         .collect()

@@ -46,6 +46,7 @@ pub mod estado;
 pub mod estimacion;
 pub mod fecha;
 pub mod git;
+pub mod glob;
 pub mod grafo;
 pub mod hallazgos;
 pub mod huella;
