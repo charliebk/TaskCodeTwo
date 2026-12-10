@@ -355,10 +355,10 @@ fn nombra(linea: &str) -> bool {
     })
 }
 
-/// Los ficheros fuera de `tareas/` que nombran TaskCode (los que no son
-/// texto se saltan, como `git grep -I`) y sus lineas. Devuelve cuantos son
-/// y una accion por cada uno sin clasificar (ni en el inventario ni la
-/// config).
+/// De `textos` (los ficheros fuera de `tareas/`: los filtra quien llama),
+/// los que nombran TaskCode (los que no son texto se saltan, como `git grep
+/// -I`) y sus lineas. Devuelve cuantos son y una accion por cada uno sin
+/// clasificar (ni en el inventario ni la config).
 pub fn sin_clasificar(
     textos: &BTreeMap<String, String>,
     clasificados: &BTreeSet<&str>,
@@ -366,7 +366,7 @@ pub fn sin_clasificar(
     let mut nombran = 0;
     let mut acciones = Vec::new();
     for (ruta, texto) in textos {
-        if ruta == "tareas" || ruta.starts_with("tareas/") || texto.contains('\0') {
+        if texto.contains('\0') {
             continue;
         }
         let lineas: Vec<usize> = texto

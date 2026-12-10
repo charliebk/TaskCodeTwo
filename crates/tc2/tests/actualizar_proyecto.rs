@@ -353,6 +353,8 @@ fn repo_adopcion(f: &Fixture) -> PathBuf {
         "Usa taskctl.\nmitaskctl no.\nVer TaskCode.\n",
     );
     escribir(&repo, "otro.md", "mitaskctl y taskctl_x no cuentan\n");
+    // Lo de `tareas/` no se busca, aunque nombre taskctl.
+    escribir(&repo, "tareas/notas.md", "taskctl board\n");
     escribir(
         &repo,
         ".taskcode/config.yml",
