@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [metricas, coste]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 664486
-tokens_implementacion: null
+tokens_implementacion: 3682153
 tokens_revision: null
 creado: 2026-12-10
 actualizado: 2026-12-10
@@ -39,12 +39,14 @@ El modelo de cada rol sale de `## Modelos` y, si falta, del anotado, con su fuen
 | 2026-12-10T14:27:40Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T14:31:17Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T14:31:18Z | start | automatico | persona | 0.22.0 |
+| 2026-12-10T15:08:55Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T14:31:16Z | diseno | agente:a81060f432d492532,a5f30cdbf02dc536a,aef874a56ae672ecb | 42 | 127962 | 518632 | 17850 | 35 | 664486 | - | - |
+| 2026-12-10T15:08:55Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 40 | 32636 | 3635263 | 14214 | 0 | 3682153 | - | - |
 
 ## Autorrevision
 
