@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [seguimiento-h7]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-179-descartar-el-codigo-movido-en-los-candid
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-02
-actualizado: 2026-12-02
+actualizado: 2026-12-10
 dependencias: []
 ---
 ## Objetivo
@@ -30,3 +30,9 @@ IMP-3 e IMP-4 aceptados en TASK-170c: con una copia exacta que ordena antes, git
 - [ ] un fichero movido no sale como copia de su ruta vieja aunque haya una copia exacta que ordene antes
 - [ ] un fichero movido y reescrito mas de la mitad no sale como copia de su ruta vieja
 - [ ] la copia real de un fichero movido sigue saliendo
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-10T05:27:42Z | plan | automatico | persona | 0.22.0 |
