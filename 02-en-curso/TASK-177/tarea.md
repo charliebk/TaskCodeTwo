@@ -37,3 +37,8 @@ Criterio 8 de TASK-170, apartado: medir la evolucion de los hallazgos 4D entre a
 | 2026-12-10T01:22:41Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T01:23:35Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-10T01:23:36Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 59cb2ac6
+- 4D — 59cb2ac6: helper buscado (opciones, leer_entrada, uso y SUBORDENES de hallazgos/orden.rs; ninguna lectura previa de tablas de auditoria), usos buscados (informe::leer es el JSON del revisor, no sirve), criterios citados (C1-C2 en el plan), 6 tests mutados (6 mutantes muertos)
