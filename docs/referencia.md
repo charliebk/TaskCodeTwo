@@ -30,6 +30,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`liberar`](#liberar) | Suelta una tarea asignada para que otra persona pueda tomarla. |
 | [`lote`](#lote) | Encadena varias tareas en modo automatico con un presupuesto de tokens o de tiempo. |
 | [`metricas`](#metricas) | Mide tiempo por fase, rondas, hallazgos y tokens por tarea y por version. |
+| [`modelos`](#modelos) | Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion. |
 | [`new`](#new) | Da de alta una tarea con su titulo, objetivo y criterios. |
 | [`next`](#next) | Dice que tarea esta lista para empezar, por dependencias y prioridad. |
 | [`pausa`](#pausa) | Pausa una tarea en curso y guarda una nota para retomarla. |
@@ -237,6 +238,14 @@ Mide tiempo por fase, rondas, hallazgos y tokens por tarea y por version.
 
 ```text
 tc2 metricas [--json] [--por-version | --informe X.Y.Z | --acierto] [--hasta AAAA-MM-DD] [--repo DIR]...
+```
+
+## modelos
+
+Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion.
+
+```text
+tc2 modelos [--json] TASK-NNN
 ```
 
 ## new

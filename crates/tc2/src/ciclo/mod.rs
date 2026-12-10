@@ -61,6 +61,7 @@
 
 pub mod autorrevision;
 pub mod liberar;
+pub mod modelos;
 pub mod operacion;
 pub mod resultado;
 
@@ -170,6 +171,39 @@ pub fn orden_autorrevision(args: &[String], e: &Entorno<'_>) -> Informe {
         Ok(i) | Err(i) => i,
     };
     como_orden(i, autorrevision::NOMBRE, "id", id)
+}
+
+/// `modelos TASK-NNN` (TASK-185a; sin `--json`, que quita `lib.rs`): los
+/// argumentos antes de nada; despues el remoto, quien la lanza, la tarea y
+/// sus transcripciones en `claude`, y la transaccion. Las fuentes sin
+/// modelo leido van en `sin-modelo=`.
+pub fn orden_modelos(args: &[String], e: &Entorno<'_>, claude: Option<&Path>) -> Informe {
+    let id = match crate::tarea::id_unico(args) {
+        Ok(id) => id,
+        Err(motivo) => return uso(modelos::NOMBRE, motivo, &txt::USO_MODELOS),
+    };
+    let i = match paso_modelos(e, id, claude) {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, modelos::NOMBRE, "id", id)
+}
+
+fn paso_modelos(e: &Entorno<'_>, id: &str, claude: Option<&Path>) -> Result<Informe, Informe> {
+    git::traer(e.git, e.dir, modelos::NOMBRE)?;
+    let quien = (e.quien)()?;
+    let vista = estado::leer(e.git, e.dir)?;
+    let (leidos, faltan) = match estado::tarea_de(&vista, id) {
+        Ok((_, cuerpo)) => modelos::leer_modelos(&cuerpo, claude),
+        // La transaccion dice por que no hay tarea.
+        Err(_) => Default::default(),
+    };
+    let op = modelos::AnotarModelos::nueva(id, &quien, leidos, e.ahora);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
+    match t.resultado {
+        Resultado::Ok | Resultado::SinCambios if faltan.is_empty() => Ok(t),
+        Resultado::Ok | Resultado::SinCambios => Ok(t.con("sin-modelo", faltan.join(","))),
+        _ => Err(con_dueno(t, op.base.dueno.login())),
+    }
 }
 
 fn paso_autorrevision(e: &Entorno<'_>, id: &str, linea: &str) -> Result<Informe, Informe> {

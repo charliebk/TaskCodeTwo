@@ -144,20 +144,11 @@ fn campo(usage: &Map<String, Value>, k: &str) -> u64 {
 pub fn sumar_uso(texto: &str, incluir: impl Fn(&Map<String, Value>) -> bool) -> Option<Uso> {
     let mut por_id: HashMap<String, Uso> = HashMap::new();
     let mut sin_id: Vec<Uso> = Vec::new();
-    for linea in texto.lines() {
-        if linea.trim().is_empty() {
+    for obj in lineas_de_asistente(texto) {
+        if !incluir(&obj) {
             continue;
         }
-        let Ok(Value::Object(obj)) = serde_json::from_str::<Value>(linea) else {
-            continue;
-        };
-        if obj.get("type").and_then(Value::as_str) != Some("assistant") || !incluir(&obj) {
-            continue;
-        }
-        let Some(mensaje) = obj.get("message").and_then(Value::as_object) else {
-            continue;
-        };
-        let Some(usage) = mensaje.get("usage").and_then(Value::as_object) else {
+        let Some((mensaje, usage)) = mensaje_con_uso(&obj) else {
             continue;
         };
         let uso = Uso {
@@ -202,6 +193,102 @@ pub fn ruta_de_sesion(config: &Path, id: &str) -> Result<PathBuf, &'static str> 
         [] => Err("sin-transcripcion"),
         [una] => Ok(una.clone()),
         _ => Err("sesion-ambigua"),
+    }
+}
+
+/// Las lineas de asistente de una transcripcion como objetos JSON; lo que
+/// no es JSON (la ultima linea a medio escribir) se salta.
+fn lineas_de_asistente(texto: &str) -> impl Iterator<Item = Map<String, Value>> + '_ {
+    texto.lines().filter_map(|linea| {
+        let Ok(Value::Object(obj)) = serde_json::from_str::<Value>(linea.trim()) else {
+            return None;
+        };
+        (obj.get("type").and_then(Value::as_str) == Some("assistant")).then_some(obj)
+    })
+}
+
+/// Un objeto JSON de una transcripcion.
+type Objeto = Map<String, Value>;
+
+/// El `message` de una linea de asistente con su `usage`, si los trae.
+fn mensaje_con_uso(obj: &Objeto) -> Option<(&Objeto, &Objeto)> {
+    let mensaje = obj.get("message").and_then(Value::as_object)?;
+    let usage = mensaje.get("usage").and_then(Value::as_object)?;
+    Some((mensaje, usage))
+}
+
+/// El modelo que uso la transcripcion `texto` (TASK-185a): el de mas
+/// tokens de salida entre sus lineas de asistente con `message.model` y
+/// `usage` (cada `message.id` una vez, con su ultima aparicion; con empate,
+/// el primero por nombre). Los que no son un id de modelo
+/// ([`crate::tarea::modelo_valido`], p. ej. `<synthetic>`) no cuentan.
+/// `None` si ninguna linea lo dice.
+pub fn modelo_de(texto: &str) -> Option<String> {
+    let mut por_id: HashMap<String, (String, u64)> = HashMap::new();
+    let mut sin_id: Vec<(String, u64)> = Vec::new();
+    for obj in lineas_de_asistente(texto) {
+        let Some((mensaje, usage)) = mensaje_con_uso(&obj) else {
+            continue;
+        };
+        let Some(modelo) = mensaje
+            .get("model")
+            .and_then(Value::as_str)
+            .filter(|m| crate::tarea::modelo_valido(m))
+        else {
+            continue;
+        };
+        let par = (modelo.to_owned(), campo(usage, "output_tokens"));
+        match mensaje.get("id").and_then(Value::as_str) {
+            Some(id) if !id.is_empty() => {
+                por_id.insert(id.to_owned(), par);
+            }
+            _ => sin_id.push(par),
+        }
+    }
+    let mut salida: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
+    for (m, s) in por_id.into_values().chain(sin_id) {
+        let t = salida.entry(m).or_default();
+        *t = t.saturating_add(s);
+    }
+    let mut mejor: Option<(String, u64)> = None;
+    for (m, s) in salida {
+        if mejor.as_ref().is_none_or(|(_, b)| s > *b) {
+            mejor = Some((m, s));
+        }
+    }
+    mejor.map(|(m, _)| m)
+}
+
+/// La transcripcion del subagente `id` (TASK-185a):
+/// `<config>/projects/*/*/subagents/agent-<id>.jsonl`. Un id que no vale
+/// ([`sesion_valida`]), `id-invalido`; ninguna, `sin-transcripcion`; mas de
+/// una, `agente-ambiguo`.
+pub fn ruta_de_agente(config: &Path, id: &str) -> Result<PathBuf, &'static str> {
+    if !sesion_valida(id) {
+        return Err("id-invalido");
+    }
+    let nombre = format!("agent-{id}.jsonl");
+    let mut halladas = Vec::new();
+    for proyecto in std::fs::read_dir(config.join("projects"))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        for sesion in std::fs::read_dir(proyecto.path())
+            .into_iter()
+            .flatten()
+            .flatten()
+        {
+            let p = sesion.path().join("subagents").join(&nombre);
+            if p.is_file() {
+                halladas.push(p);
+            }
+        }
+    }
+    match halladas.as_slice() {
+        [] => Err("sin-transcripcion"),
+        [una] => Ok(una.clone()),
+        _ => Err("agente-ambiguo"),
     }
 }
 
@@ -405,6 +492,60 @@ mod tests {
         });
         assert_eq!(en_diseno, Err("sin-ventana"));
         std::fs::remove_dir_all(&dir)?;
+        Ok(())
+    }
+    /// Una linea de asistente con modelo, id y tokens de salida.
+    fn con_modelo(id: &str, modelo: &str, salida: u64) -> String {
+        let id = if id.is_empty() {
+            String::new()
+        } else {
+            format!("\"id\":\"{id}\",")
+        };
+        format!(
+            "{{\"type\":\"assistant\",\"message\":{{{id}\"model\":\"{modelo}\",\"usage\":{{\"output_tokens\":{salida}}}}}}}\n"
+        )
+    }
+
+    /// C2 de TASK-185a: el modelo de mas tokens de salida; cada id una vez
+    /// con su ultima aparicion (el streaming repite el id); `<synthetic>` y
+    /// las lineas sin modelo no cuentan; sin ninguna, `None`.
+    #[test]
+    fn modelo_de_la_transcripcion() {
+        let texto = [
+            con_modelo("m1", "claude-sonnet-5-5", 10),
+            con_modelo("m1", "claude-sonnet-5-5", 30),
+            con_modelo("", "claude-haiku-5-5", 20),
+            con_modelo("m2", "<synthetic>", 500),
+            "no es json\n".to_owned(),
+        ]
+        .concat();
+        assert_eq!(modelo_de(&texto).as_deref(), Some("claude-sonnet-5-5"));
+        let mas = format!("{texto}{}", con_modelo("m3", "claude-haiku-5-5", 11));
+        assert_eq!(modelo_de(&mas).as_deref(), Some("claude-haiku-5-5"));
+        let empate = [con_modelo("a", "zeta", 5), con_modelo("b", "alfa", 5)].concat();
+        assert_eq!(modelo_de(&empate).as_deref(), Some("alfa"));
+        assert_eq!(modelo_de(&con_modelo("m2", "<synthetic>", 5)), None);
+        assert_eq!(modelo_de(""), None);
+    }
+
+    /// C2 de TASK-185a: la transcripcion de un subagente por su id, en la
+    /// carpeta de la sesion que lo lanzo; ninguna, una o mas de una; un id
+    /// con ruta no se compone.
+    #[test]
+    fn transcripcion_del_agente() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = crate::git::prueba::carpeta("transcripcion-agente")?;
+        let sub = |p: &str, s: &str| dir.join("projects").join(p).join(s).join("subagents");
+        assert_eq!(ruta_de_agente(&dir, "a1"), Err("sin-transcripcion"));
+        std::fs::create_dir_all(sub("p", "s1"))?;
+        std::fs::write(sub("p", "s1").join("agent-a1.jsonl"), "")?;
+        assert_eq!(
+            ruta_de_agente(&dir, "a1"),
+            Ok(sub("p", "s1").join("agent-a1.jsonl"))
+        );
+        assert_eq!(ruta_de_agente(&dir, "../a1"), Err("id-invalido"));
+        std::fs::create_dir_all(sub("q", "s2"))?;
+        std::fs::write(sub("q", "s2").join("agent-a1.jsonl"), "")?;
+        assert_eq!(ruta_de_agente(&dir, "a1"), Err("agente-ambiguo"));
         Ok(())
     }
 }
