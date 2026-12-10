@@ -83,6 +83,16 @@ fn instantanea(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
 fn simular_lista_el_plan_sin_tocar_nada() {
     let f = Fixture::nueva("actualizar-simular");
     let repo = repo(&f);
+    // Mismo contenido y otra fecha: un `git status` con cerrojos opcionales
+    // refrescaria el indice (lo escribiria); `--simular` no debe.
+    let fichero = std::fs::File::options()
+        .write(true)
+        .open(repo.join("tareas/00-planificadas/TASK-001/tarea.md"))
+        .unwrap();
+    fichero
+        .set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(120))
+        .unwrap();
+    drop(fichero);
     let antes = instantanea(&repo);
     let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
     assert_eq!(c, Some(0), "{out}{err}");
