@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 1139981
-tokens_revision: null
+tokens_revision: 6477655
 creado: 2026-12-02
 actualizado: 2026-12-10
 dependencias: []
@@ -49,3 +49,9 @@ seleccion, carril y confianza tienen cada uno su comparador de globs.
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10T11:07:04Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 10 | 9277 | 1124674 | 6020 | 0 | 1139981 | - | - |
+| 2026-12-10T12:13:41Z | revision | agente:a9738cc928fc7ec77 | 112 | 144452 | 6305505 | 27586 | 12 | 6477655 | 1 | rust-wasm-reviewer |
+- 4D menores — 4688e787: helper buscado (crate::glob::casa_alguno, sin cambios), usos buscados (minimo de carril), criterios citados (MEN-1 de la ronda 1), 1 test mutado (M9 muere)
+
+## Verificacion ligera
+
+- 2026-12-10T12:13:42Z: ronda 1; commit revisado 1cc7d20706b83e4bd231011965b2e5827dbc3d1a; commit verificado 4688e787be0f07b8a3f04c58a0e915e60982c58c; ficheros: crates/tc2/src/carril.rs; corregidos: MEN-1; pendientes: ninguno
