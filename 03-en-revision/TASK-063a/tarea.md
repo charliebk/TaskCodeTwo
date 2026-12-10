@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 297006
 tokens_implementacion: 12921466
-tokens_revision: 4979785
+tokens_revision: 8870160
 creado: 2026-11-14
 actualizado: 2026-12-10
 dependencias: [TASK-013, TASK-020]
@@ -59,6 +59,8 @@ Objetivo de la tarea entera:
 | 2026-12-10T16:52:53Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 92 | 72110 | 12814033 | 35231 | 2 | 12921466 | - | - |
 | 2026-12-10T17:18:36Z | revision | agente:acccba4e1547402ac | 72 | 139647 | 4075469 | 26176 | 6 | 4241364 | 1 | rust-wasm-reviewer |
 | 2026-12-10T17:18:36Z | revision | agente:ac704caf8d4d011ff | 18 | 94446 | 638122 | 5835 | 7 | 738421 | 1 | code-quality-reviewer |
+| 2026-12-10T18:14:11Z | revision | agente:a9485cbcd04d48b47 | 28 | 107345 | 1202449 | 12401 | 2 | 1322223 | 2 | rust-wasm-reviewer |
+| 2026-12-10T18:14:11Z | revision | agente:a28f139a7c39b9884 | 56 | 105940 | 2444940 | 17216 | 5 | 2568152 | 2 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -68,3 +70,8 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 739ef4ca
 - code-quality-reviewer — 739ef4ca
 - 4D ronda 1 — 739ef4ca: helper buscado (config::Motivo e Invalida para distinguir la 0.16 de una 2.0 invalida; id_de_carpeta para el ID canonico), usos buscados (lectores de config::leer y de id_de_carpeta en migrar), criterios citados (IMP-1, MEN-1, MEN-2 y MEN-3 de rust-wasm; MEN-1 y MEN-2 de code-quality), 4 tests mutados
+- 4D menores — 047f5c58: helper buscado (Motivo::nombre de config, el mismo que usan init y config), usos buscados (claves aviso en migrar y motivos config-* en tests), criterios citados (MEN-6 y MEN-7 de la ronda 2 de rust-wasm), 2 tests mutados
+
+## Verificacion ligera
+
+- 2026-12-10T18:14:26Z: ronda 2; commit revisado 8fbe82daaf6c632372fd47ad4db9c515d9934ad8; commit verificado 047f5c58128556e27cb3eb8deaf69b797bf7e359; ficheros: crates/tc2/src/migrar.rs, crates/tc2/tests/actualizar_proyecto.rs; corregidos: MEN-6, MEN-7; pendientes: ninguno
