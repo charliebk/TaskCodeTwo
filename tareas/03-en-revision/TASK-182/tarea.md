@@ -38,6 +38,7 @@ MEN-3 de TASK-057a: los tests repiten la conversion de &[&str] a Vec<String>.
 | 2026-12-10T08:31:17Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-10T08:31:19Z | start | automatico | persona | 0.22.0 |
 | 2026-12-10T09:17:36Z | review | automatico | persona | 0.22.0 |
+| 2026-12-10T09:54:31Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
