@@ -211,16 +211,22 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
             .con("a", id.clone())
             .con("estado", estado)
             .con("claves-retiradas", retiradas.to_string());
+        let mut avisos = Vec::new();
         match &doc {
             Some(Ok(d)) if estado == "descartada" => {
                 a = a.con("motivo", motivo(d).unwrap_or_else(|| "a-pedir".to_owned()));
             }
             Some(Ok(_)) => {}
             // Una tarea que no se lee se mueve igual; el plan lo dice.
-            _ => a = a.con("aviso", "ilegible"),
+            _ => avisos.push("ilegible"),
         }
         if repetido {
-            a = a.con("aviso", "id-repetido");
+            avisos.push("id-repetido");
+        }
+        // Una sola clave `aviso` (MEN-6 de la ronda 2: dos claves iguales
+        // en el JSON pierden una).
+        if !avisos.is_empty() {
+            a = a.con("aviso", avisos.join(","));
         }
         acciones.push(a);
         if A_MEDIAS.contains(&estado) {
@@ -320,7 +326,9 @@ pub fn planificar(g: &Git, dir: &Path) -> Result<Plan, Informe> {
         }
         Some(Err(e)) if e.motivo != crate::config::Motivo::Formato => {
             let mut i = Informe::nuevo(NOMBRE, Resultado::Rechazada)
-                .con("motivo", format!("config-{}", e.motivo.nombre()));
+                // El motivo de `config` tal cual, como las demas ordenes
+                // (MEN-7 de la ronda 2).
+                .con("motivo", e.motivo.nombre());
             if let Some(err) = e.errores.into_iter().next() {
                 i = i.diagnostico(err.mensaje);
             }

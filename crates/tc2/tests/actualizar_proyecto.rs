@@ -65,6 +65,8 @@ fn repo(f: &Fixture) -> PathBuf {
         "tareas/00-planificadas/TASK-007/tarea.md",
         "no es una tarea\n",
     );
+    // MEN-6 de la ronda 2: repetida e ilegible, un solo `aviso`.
+    escribir(&repo, "tareas/04-terminadas/TASK-007/tarea.md", "tampoco\n");
     escribir(
         &repo,
         "tareas/04-terminadas/TASK-001/tarea.md",
@@ -137,7 +139,8 @@ fn simular_lista_el_plan_sin_tocar_nada() {
         "accion ruta=.taskcode/config.yml#formato clase=config dueno=taskcode-0.16 decision=anadir valor=2\n",
         "accion ruta=taskcodetwo/tareas clase=rama-de-estado dueno=taskcode-0.16 decision=crear\n",
         "clase=marcador dueno=taskcode-0.16 decision=ausente\n",
-        "actualizar ok simulado=si tareas=8 descartadas=2 claves-retiradas=14 precondiciones=3 plan=",
+        "decision=mover a=TASK-007 estado=terminada claves-retiradas=0 aviso=ilegible,id-repetido\n",
+        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=3 plan=",
     ] {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
     }
@@ -172,7 +175,7 @@ fn simular_en_json() {
         .collect();
     assert_eq!(lineas[0]["accion"]["clase"], "tarea");
     let fin = lineas.last().unwrap();
-    assert_eq!(fin["claves"]["tareas"], "8");
+    assert_eq!(fin["claves"]["tareas"], "9");
     assert_eq!(fin["claves"]["simulado"], "si");
 
     // MEN-1 de la ronda 1: una migracion a medias deja el marcador.
@@ -204,12 +207,12 @@ fn ya_migrado_uso_y_cli() {
     // IMP-1 de la ronda 1: una config de la 2.0 que no vale, o de un formato
     // mas nuevo, no se planifica como de la 0.16: se rechaza.
     for (config, motivo) in [
-        ("---\nformato: 3\n", "config-formato-nuevo"),
+        ("---\nformato: 3\n", "formato-nuevo"),
         (
             "---\nformato: 2\nclave_que_no_existe: 1\n",
-            "config-config-invalida",
+            "config-invalida",
         ),
-        ("---\nformato: [\n", "config-yaml"),
+        ("---\nformato: [\n", "yaml"),
     ] {
         escribir(&repo, ".taskcode/config.yml", config);
         f.crudo(&repo, &["commit", "-q", "-am", motivo]);
