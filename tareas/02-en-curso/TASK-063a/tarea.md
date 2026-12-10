@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-063-f9-1-taskctl-actualizar-simular
 asignado_a: charlie.bk@gmail.com
@@ -47,6 +47,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-10T16:02:12Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-10T16:11:05Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-10T16:11:07Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
