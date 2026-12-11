@@ -568,6 +568,36 @@ mod tests {
         assert_eq!(refs(&r), antes);
     }
 
+    /// Un plan cuyo `hash` ya no es el del `tarea.md` sale `rechazada
+    /// motivo=plan-distinto`; y si la rama de estado aparece entre
+    /// `construir` y `fijar` sin ser antepasada (`adelantar` da `diverge`),
+    /// `rechazada motivo=rama-de-estado` y la rama sigue donde estaba.
+    #[test]
+    fn plan_distinto_y_rama_que_diverge() {
+        let (d, g) = repo_016("distinto");
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let mut otro = plan.clone();
+        for a in otro.acciones.iter_mut().filter(|a| a.clase == "tarea") {
+            for (k, v) in a.extra.iter_mut() {
+                if *k == "hash" {
+                    *v = "0".repeat(64);
+                }
+            }
+        }
+        let e = construir(&g, &r, &base, &otro, &config_2).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("plan-distinto"), "{e:?}");
+
+        let h = construir(&g, &r, &base, &plan, &config_2).unwrap();
+        sh(&d, &r, &["branch", "taskcodetwo/tareas", &base]).unwrap();
+        let e = fijar(&g, &r, &h).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("rama-de-estado"), "{e:?}");
+        assert_eq!(e.resultado, Resultado::Rechazada);
+        assert_eq!(
+            sh(&d, &r, &["rev-parse", "taskcodetwo/tareas"]).unwrap(),
+            base
+        );
+    }
+
     /// C4 (pesado): sin `git subtree` (un `GIT_EXEC_PATH` vacio), sale
     /// `rechazada motivo=sin-subtree` sin crear refs ni objetos.
     #[test]
