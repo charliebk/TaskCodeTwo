@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-186-historia-de-la-rama-de-estado-de-tc2-act
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1626549
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-11
@@ -29,7 +29,7 @@ Parte b del troceo de TASK-064b, que ya es parte de TASK-064 y no se puede troce
 ## Criterios de aceptacion
 - [ ] En un repo real, historia da los SHA del split (taskcodetwo/tareas, huerfana, solo tareas/), del aplanado (solo renombres, con el trailer Migrado-desde: <sha>) y del commit de formato 2; dos ejecuciones sobre la misma base dan los mismos arboles.
 - [ ] La rama actualizar/formato-2 sale de commit-tree sobre el arbol de la base sin tareas/, con el .gitignore y la config de formato 2, y no mueve la rama de la persona.
-- [ ] taskcodetwo/tareas solo avanza por fast-forward, con estado::transaccion::adelantar pasada a pub(crate), sin copiarla y sin abrir update-ref sobre refs/heads.
+- [ ] `taskcodetwo/tareas` solo avanza con `estado::transaccion::adelantar` (pasada a `pub(crate)`, sin copiarla): el registro de `Git` no tiene ningun `update-ref refs/heads/`, y una rama de estado previa sale `rechazada motivo=rama-de-estado-previa` antes de escribir (decision de Carlos, 2026-12-11).
 - [ ] Sin git subtree instalado, sale un error claro antes de escribir nada.
 
 ## Transiciones
@@ -37,3 +37,10 @@ Parte b del troceo de TASK-064b, que ya es parte de TASK-064 y no se puede troce
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-11T11:49:35Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-11T11:57:13Z | approve | automatico | automatico | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-11T11:57:08Z | diseno | agente:a7729e7c611f717a2 | 50 | 95775 | 1504424 | 26300 | 46 | 1626549 | - | - |
