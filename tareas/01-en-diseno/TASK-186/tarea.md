@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-186-historia-de-la-rama-de-estado-de-tc2-act
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -31,3 +31,9 @@ Parte b del troceo de TASK-064b, que ya es parte de TASK-064 y no se puede troce
 - [ ] La rama actualizar/formato-2 sale de commit-tree sobre el arbol de la base sin tareas/, con el .gitignore y la config de formato 2, y no mueve la rama de la persona.
 - [ ] taskcodetwo/tareas solo avanza por fast-forward, con estado::transaccion::adelantar pasada a pub(crate), sin copiarla y sin abrir update-ref sobre refs/heads.
 - [ ] Sin git subtree instalado, sale un error claro antes de escribir nada.
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-11T11:49:35Z | plan | automatico | persona | 0.22.0 |
