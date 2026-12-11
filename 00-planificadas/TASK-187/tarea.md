@@ -1,0 +1,36 @@
+---
+id: TASK-187
+titulo: "transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b)"
+tipo: feature
+sprint: 9
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-11
+actualizado: 2026-12-11
+dependencias: []
+---
+## Objetivo
+
+Parte c del troceo de TASK-064b (decision de Carlos, 2026-12-11). migrar/aplicar.rs aplica el plan en local con un diario de deshacer: marcador, historia (TASK-186), switch a actualizar/formato-2 y montaje de tareas/. Decisiones de Carlos en el plan-final de TASK-064b: hash de --plan sin estado_real; codigos del contrato (Rechazada con motivo); marcador rico con vuelta atras al entrar; worktree remove sin --force. Todavia sin push ni --deshacer.
+
+## Criterios de aceptacion
+- [ ] Sin escribir nada salen Rechazada (3) con motivo=plan-distinto si el --plan no es el recalculado (el hash no incluye el marcador ni la rama), motivo=hueco-bloqueante con un hueco que bloquea y motivo=precondicion con una tarea a medias, el arbol sucio o un ID repetido.
+- [ ] Escribe en orden el marcador (rama y SHA previos, SHA previo de taskcodetwo/tareas o ausente, si anade /tareas/ a .git/info/exclude), la historia de TASK-186, la rama actualizar/formato-2 y el switch; despues monta tareas/ con estado::montaje::montar con el cerrojo de aplicar, y un resultado que no es exito cuenta como fallo.
+- [ ] Un fallo en cualquier paso lanza la vuelta atras: quita el worktree sin --force, vuelve a la rama previa sin moverla, borra solo las ramas que no existian, devuelve taskcodetwo/tareas a su SHA previo si existia, quita la linea de exclude si la anadio y borra la cache de subtree y .git/taskcodetwo/actualizar/ al final. Quedan 0 refs nuevas, git status limpio y el mismo plan.
+- [ ] Antes del switch, si HEAD ya no es el SHA del marcador, aborta con la vuelta atras sin tocar la rama de la persona.
+- [ ] Una migracion a medias reanudable (marcador mas rama de estado cuyo arbol es el de tareas/ en la base) se reanuda sin duplicarse; un marcador no reanudable lanza la vuelta atras al entrar.
+- [ ] Desde un worktree enlazado sale rechazada motivo=worktree-enlazado antes de planificar (MEN-4 de F9-1).
+- [ ] El ADR F1-12 anota el marcador rico en el punto 4 y que el codigo 5 del punto 8 pasa a Rechazada con motivo=hueco-bloqueante.
