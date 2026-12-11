@@ -13,15 +13,15 @@ Duracion estimada: 265 min (de la rama abierta al cierre con merge; senales: 2 m
 - `Switch` con `--no-guess`, `ejecutar_crudo` de bytes para `ls-tree -z` (R2-1), `Plan::hash` sin estado_real, el gitlink en `planificar` y el test MEN-3 [arquitectura].
 ### Parte b: `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12)
 - plan-distinto, hueco-bloqueante, precondicion (tarea a medias, arbol sucio, ID repetido comprobado en `planificar`) y worktree-enlazado, mas el ADR F1-12 puntos 4 y 8 [arquitectura]. Ignorados y no versionados en `tareas/` y HEAD desacoplado como precondicion [riesgos; aprobado por Carlos].
-### Parte c1: marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`)
+### Parte c: marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`)
 - Marcador con version y escritura atomica (temporal y renombrado) [riesgos]; primera escritura antes de `construir` y **segunda escritura tras `fijar` con los SHA creados** [riesgos]; cerrojo de aplicar tomado **antes de leer el marcador** [riesgos].
 - Aplicar **lee y clasifica el marcador antes de validar `--plan`** [riesgos]: esto cambia el orden que deja la parte b.
 - Vuelta atras de refs, exclude, cache de subtree y carpeta: **borra ramas solo por CAS con los SHA del marcador** (si la punta no coincide, rechaza sin borrar) y **para en el primer paso que falle conservando el marcador** [riesgos]. Cache de subtree borrada tambien cuando sale bien [arquitectura].
-### Parte c2: comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch)
+### Parte d: comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch)
 - HEAD frente al SHA del marcador antes del switch; `montar_bajo(git, dir, &Cerrojo)` **con el cerrojo de aplicar ya tomado** [riesgos y arquitectura]; un resultado que no es exito cuenta como fallo; la vuelta atras quita el worktree sin `--force` y vuelve a la rama previa [arquitectura].
-### Parte d: reanudacion (55 min; criterio 5 y la mitad "migra" del 9)
+### Parte e: reanudacion (55 min; criterio 5 y la mitad "migra" del 9)
 - **"Reanudable" se redefine: compara la raiz (el split, `base:tareas`, historia.rs:432) o el arbol recalculado, nunca la punta**; no vuelve a llamar a `construir`, y recalcula el plan sobre el SHA del marcador, no sobre HEAD [riesgos]. Un marcador de una migracion completa es "terminada" y nunca se deshace [riesgos].
-- Unificador: se parte la c de arquitectura (110 min) en c1 y c2 por la frontera del switch; d pasa de 40 a 55 min por las mitigaciones de riesgos.
+- Unificador: se parte la c de arquitectura (110 min) en c y d por la frontera del switch; e (reanudacion) pasa de 40 a 55 min por las mitigaciones de riesgos.
 
 ## Reutilizacion (Regla 4D)
 - `borrar_rama` (git/puerto.rs:511, CAS con `update-ref -d`) y `excluir` (rama.rs:239) — vuelta atras de ramas y de exclude [arquitectura]. `mover_rama` se descarta (decision de Carlos).
@@ -40,7 +40,7 @@ Duracion estimada: 265 min (de la rama abierta al cierre con merge; senales: 2 m
 - Borrar `.git/subtree-cache` entero pisa un `git subtree` ajeno lanzado a la vez — riesgos (descartado a proposito) — es improbable y la cache se regenera.
 - Quitar una linea `/tareas/` de exclude que la persona anadio entre medias — riesgos (descartado) — el dano es cosmetico.
 - El plan impreso por `--simular` no es exactamente del que sale el hash — arquitectura (lo acepta) — el hash filtra las clases `rama-de-estado` y `marcador`.
-- Suposicion no verificada: que `Cerrojo` / `File::try_lock` rechaza un segundo handle del mismo proceso en Windows y en Linux — arquitectura y riesgos — hay que probarlo en las dos plataformas antes de c2.
+- Suposicion no verificada: que `Cerrojo` / `File::try_lock` rechaza un segundo handle del mismo proceso en Windows y en Linux — arquitectura y riesgos — hay que probarlo en las dos plataformas antes de la parte d.
 - Suposicion no verificada: que `planificar` lee un gitlink como blob y usa HEAD y no un SHA explicito — arquitectura y riesgos — git/estado.rs:213 y lectura.rs.
 - Suposicion no verificada: la cache en `<comun>/subtree-cache` y la deteccion de worktree enlazado con `--git-dir` frente a `--git-common-dir` — arquitectura — hay que mirarlo en un repo real.
 - Suposicion no verificada: que se detecta una `taskcodetwo/tareas` ya publicada en origin (`sin_ramas_previas` solo mira `refs/heads/`) y que no queda una carpeta vacia bloqueada en Windows tras el switch — riesgos.
@@ -50,21 +50,21 @@ Duracion estimada: 265 min (de la rama abierta al cierre con merge; senales: 2 m
 Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; aqui se agrupan por parte para caber en 7 lineas):
 - a: switch con un `origin/actualizar/formato-2` y sin la rama local no la crea; ruta con U+FFFD literal no sale ruta-no-utf8; MEN-3 borra formato-2 y `taskcodetwo/tareas` sigue; gitlink 160000 planifica — repo real — quitar `--no-guess`, volver a mirar el texto con perdida, hash con estado_real — arquitectura.
 - b: plan-distinto, hueco-bloqueante, precondicion (tarea a medias, arbol sucio, ID repetido) y worktree-enlazado sin escribir nada (0 refs, sin marcador) — repo real — meter el marcador en el hash, escribir antes de validar — arquitectura.
-- c1: CAS — tras `fijar` se anade un commit a formato-2 y se fuerza el fallo: la rama sigue y sale rechazo — repo real — que el CAS use `rev-parse` del momento en vez del SHA de la segunda escritura — riesgos.
-- c1: fallo de adelantar tras crear formato-2: 0 refs nuevas, status limpio, exclude restaurado, cache y carpeta borradas; y la cache borrada tambien con exito — repo real — saltarse un paso de la vuelta atras — arquitectura.
-- c1: la vuelta atras falla en un paso intermedio: para ahi y el marcador sigue — repo real con un fichero bloqueado — que siga con los pasos o borre el marcador — riesgos.
-- c2: HEAD movido antes del switch aborta sin tocar la rama de la persona; montar con el cerrojo tomado llega a exito; un resultado que no es exito lanza la vuelta atras — repo real — montar con `montar` en vez de `montar_bajo`, quitar la comprobacion de HEAD — riesgos y arquitectura.
-- d: corte tras el switch y tras `fijar`: reanuda sin duplicar (mismos SHA, mismo split) y la base con submodulo conserva el gitlink; marcador "terminada" no deshace — repo real — comparar la punta en vez del split, recalcular sobre HEAD — riesgos.
+- c: CAS — tras `fijar` se anade un commit a formato-2 y se fuerza el fallo: la rama sigue y sale rechazo — repo real — que el CAS use `rev-parse` del momento en vez del SHA de la segunda escritura — riesgos.
+- c: fallo de adelantar tras crear formato-2: 0 refs nuevas, status limpio, exclude restaurado, cache y carpeta borradas; y la cache borrada tambien con exito — repo real — saltarse un paso de la vuelta atras — arquitectura.
+- c: la vuelta atras falla en un paso intermedio: para ahi y el marcador sigue — repo real con un fichero bloqueado — que siga con los pasos o borre el marcador — riesgos.
+- d: HEAD movido antes del switch aborta sin tocar la rama de la persona; montar con el cerrojo tomado llega a exito; un resultado que no es exito lanza la vuelta atras — repo real — montar con `montar` en vez de `montar_bajo`, quitar la comprobacion de HEAD — riesgos y arquitectura.
+- e: corte tras el switch y tras `fijar`: reanuda sin duplicar (mismos SHA, mismo split) y la base con submodulo conserva el gitlink; marcador "terminada" no deshace — repo real — comparar la punta en vez del split, recalcular sobre HEAD — riesgos.
 
 ## Lo que necesita decision de una persona
 - Reescribir los criterios 3 y 5: "reanudable" pasa a ser raiz/split y no la punta; un marcador cuyo CAS no coincide o que es "terminada" se rechaza sin borrar, en vez de lanzar la vuelta atras — riesgos lo pide y contradice la letra actual; el dominio no se lanzo.
 - `taskcodetwo/tareas` "a su SHA previo": arquitectura dice que con `sin_ramas_previas` ese camino no se alcanza y ofrece mantener `mover_rama` con CAS o quitarlo del criterio 3 — el mismo rol deja las dos opciones abiertas.
 - Ampliar la precondicion con los ficheros ignorados en `tareas/` y el HEAD desacoplado (riesgos; sin estos, cada intento falla igual o no hay vuelta a la rama previa): no estan en los criterios; suman unos 5 min a la parte b.
-- Aprobar el plan entero y el troceo en 5 partes (a, b, c1, c2, d), cada una por debajo de 60 min, con `taskctl approve`: nada se implementa antes.
+- Aprobar el plan entero y el troceo en 5 partes (a, b, c, d, e), cada una por debajo de 60 min, con `taskctl approve`: nada se implementa antes.
 
 ## Decisiones de Carlos (2026-12-11)
 
-- Trocear en 5 partes: a, b, c1, c2 y d, cada una por debajo de 60 min.
+- Trocear en 5 partes: a, b, c, d y e, cada una por debajo de 60 min.
 - Reescribir los criterios 3 y 5 con las protecciones de riesgos: se borra solo por CAS con los SHA de la segunda escritura del marcador, y si una punta no coincide se rechaza sin borrar; una migracion completa queda terminada y nunca se deshace; «reanudable» compara la raiz (el split), no la punta; el marcador se lee antes de validar `--plan`.
 - Devolver `taskcodetwo/tareas` a su SHA previo se quita del criterio 3: TASK-186 ya rechaza una rama previa, asi que no hay `mover_rama`.
 - La precondicion se amplia con los ficheros ignorados o no versionados dentro de `tareas/` y con un HEAD desacoplado.
