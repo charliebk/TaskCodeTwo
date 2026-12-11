@@ -47,3 +47,8 @@ Troceo (decision de Carlos, 2026-12-11): esta tarea se queda con la parte a, la 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11T03:53:10Z | diseno | agente:a887de95bcae55ffc,a72e5934c466e79a4,af59b5230242b146c | 72 | 177844 | 1526187 | 33501 | 50 | 1737604 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 76cc96bb
+- 4D — 76cc96bb: helper buscado (borrar_rama_de_estado generalizado a borrar_rama(RamaPropia), forma_de_update_ref como modelo de las formas de subtree y switch, valor_016 de TASK-064a), usos buscados (borrar_rama_de_estado: solo desinstalar/proyecto.rs; plana_016: migrar::config y formato2::config), criterios citados (decision de Carlos «estrecho», notas N-1 a N-4 de la ronda 4 de TASK-064a, parseBloqueClaveValor y parsearConfig de la 0.16), 9 tests mutados
