@@ -65,6 +65,9 @@ const CONFIG: &str = crate::config::RUTA;
 /// El marcador de una migracion a medias, bajo la carpeta comun de git.
 const MARCADOR: &str = "actualizar/previo.json";
 
+/// Clases de [`estado_real`]: fuera del hash del plan ([`Plan::hash`]).
+const ESTADO_REAL: [&str; 2] = ["rama-de-estado", "marcador"];
+
 /// Dueno de lo que se migra.
 const DUENO: &str = "taskcode-0.16";
 
@@ -133,9 +136,18 @@ pub struct Plan {
 }
 
 impl Plan {
-    /// sha256 de las lineas JSON de las acciones: el plan canonico.
+    /// sha256 de las lineas JSON de las acciones: el plan canonico. Sin
+    /// las del estado real ([`ESTADO_REAL`]): la migracion escribe el
+    /// marcador y la rama de estado, y el plan que se reanuda tiene que dar
+    /// el mismo hash (decision de Carlos en TASK-064b). `--simular` las
+    /// sigue listando.
     pub fn hash(&self) -> String {
-        let lineas: Vec<String> = self.acciones.iter().map(|a| a.escribir(true)).collect();
+        let lineas: Vec<String> = self
+            .acciones
+            .iter()
+            .filter(|a| !ESTADO_REAL.contains(&a.clase))
+            .map(|a| a.escribir(true))
+            .collect();
         distribucion::sha256::hex(lineas.join("\n").as_bytes())
     }
 }
@@ -350,12 +362,12 @@ fn estado_real(g: &Git, dir: &Path) -> Result<Vec<Accion>, Informe> {
     Ok(vec![
         Accion::nueva(
             rama,
-            "rama-de-estado",
+            ESTADO_REAL[0],
             if existe { "reutilizar" } else { "crear" },
         ),
         Accion::nueva(
             format!(".git/{}/{MARCADOR}", crate::huella::CARPETA_COMUN),
-            "marcador",
+            ESTADO_REAL[1],
             if marcador.exists() {
                 "presente"
             } else {
