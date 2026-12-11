@@ -6,7 +6,7 @@ lanzados en paralelo: arquitectura, riesgos. Se lanzan 2 porque la heuristica da
 
 ## Enfoque propuesto
 
-Duracion estimada: 210 min (de la rama abierta al cierre con merge; senales: 2 ficheros nuevos y 5 extendidos, 3 capas git/estado/migrar, 6 criterios, 5 pruebas con git real; estimacion del unificador)
+Duracion estimada: 50 min (parte a tras el troceo; las tres partes juntas eran 210 min, de la rama abierta al cierre con merge; senales: 2 ficheros nuevos y 5 extendidos, 3 capas git/estado/migrar, 6 criterios, 5 pruebas con git real; estimacion del unificador)
 - Se extienden (arquitectura): `formato2::plana_016` a `Result`; el puerto con `Subtree`, `Switch` y `borrar_rama(RamaPropia)`; `transaccion::adelantar` a `pub(crate)`; `migrar.rs` con `--plan <hash>`.
 - Se crean (arquitectura): `migrar/historia.rs` (split, aplanado y formato 2 con `commit-tree` sobre indice temporal, sin mover refs) y `migrar/aplicar.rs` (marcador, ramas, `switch`, montaje, diario de deshacer).
 - Orden (arquitectura): plana_016, puerto, adelantar e historia, aplicar, despacho. Pasa de 60 min: troceo abajo.
@@ -79,4 +79,3 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; pesado = repo git 
 - **`worktree remove`** (por defecto, sin preguntar): sin `--force`. Si `tareas/` tiene cambios, la vuelta atras se para y lo dice, sin perder nada.
 - **Como se trocea:** `taskctl trocear` rechaza trocear una parte. TASK-064b se queda con la parte a; la parte b es TASK-186 y la c, TASK-187. TASK-064c pasa a depender de TASK-187.
 
-Duracion de esta tarea tras el troceo: unos 50 min (parte a).

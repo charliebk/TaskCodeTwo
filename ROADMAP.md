@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-064b (en diseño)
-- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-186, TASK-187, TASK-129, TASK-180b
+- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -136,7 +136,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | ✅ terminada |
 | — | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | ✅ terminada |
 | — | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | ✅ terminada |
-| 8 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064c, TASK-069 | espera a TASK-064c, TASK-069 |
+| 12 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064c, TASK-069 | espera a TASK-064c, TASK-069 |
 
 ## H5 — Verificación sin redundancia
 
@@ -220,20 +220,20 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-063b | bloques de adopcion (uso, hecho a mano, sin clasificar) (parte b de TASK-063) | — | TASK-063a | ✅ terminada |
 | — | TASK-064a | conversion a formato 2 y plan con hash de contenido (parte a de TASK-064) | — | TASK-018, TASK-063b | ✅ terminada |
 | 1 | TASK-064b | historia, transaccion y vuelta atras (parte b de TASK-064) | — | TASK-064a | ▶ en diseño |
-| 2 | TASK-064c | criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064) | — | TASK-064b | espera a TASK-064b |
-| 3 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | espera a TASK-064c |
-| 4 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-076, TASK-077, TASK-081, TASK-082 | lista para empezar |
-| 5 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
-| 6 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
-| 7 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | espera a TASK-064c |
-| 9 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062b | lista para empezar |
-| 10 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066 |
-| 11 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
-| 12 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c | espera a TASK-064c |
-| 13 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 |
+| 2 | TASK-066 | F9-4 Suite E2E del flujo con dos personas a la vez | — | TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-076, TASK-077, TASK-081, TASK-082 | lista para empezar |
+| 3 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
+| 4 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-066, TASK-067 |
+| 5 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062b | lista para empezar |
+| 6 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066 |
 | — | TASK-171 | F9-0 Rectificar el H9: piloto unico en Topoplanet | simple | — | ✅ terminada |
-| 14 | TASK-186 | historia de la rama de estado de tc2 actualizar (parte b de TASK-064b) | — | — | lista para empezar |
-| 15 | TASK-187 | transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b) | — | — | lista para empezar |
+| 7 | TASK-186 | historia de la rama de estado de tc2 actualizar (parte b de TASK-064b) | — | TASK-064b | espera a TASK-064b |
+| 8 | TASK-187 | transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b) | — | TASK-186 | espera a TASK-186 |
+| 9 | TASK-064c | criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064) | — | TASK-187 | espera a TASK-187 |
+| 10 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | espera a TASK-064c |
+| 11 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | espera a TASK-064c |
+| 13 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
+| 14 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c | espera a TASK-064c |
+| 15 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 |
 
 ## H11 — Panel web: dashboard y planificación
 
