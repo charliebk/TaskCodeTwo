@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
@@ -34,11 +34,11 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] El `switch` del puerto lleva `--no-guess`: con `origin/actualizar/formato-2` y sin la rama local no la crea (MEN-2 de la ronda 1 de TASK-064b).
-- [ ] Un test con un repo real borra `actualizar/formato-2` con `borrar_rama(RamaPropia::Formato2, ..)` y comprueba que `taskcodetwo/tareas` sigue (MEN-3 de la ronda 1 de TASK-064b).
-- [ ] Una base con un submodulo (gitlink 160000) planifica: `planificar` no lo lee como blob (IMP-3 de la ronda 1 de TASK-186).
-- [ ] Una ruta UTF-8 valida con un U+FFFD literal no sale rechazada motivo=ruta-no-utf8: entradas_de_arbol comprueba los bytes crudos de `ls-tree -z` (R2-1 de la ronda 2 de TASK-186).
-- [ ] `Plan::hash` no incluye las acciones del marcador ni de la rama de estado: dos planes que solo difieren en ellas dan el mismo hash, y la salida de `--simular` no cambia.
+- [x] El `switch` del puerto lleva `--no-guess`: con `origin/actualizar/formato-2` y sin la rama local no la crea (MEN-2 de la ronda 1 de TASK-064b).
+- [x] Un test con un repo real borra `actualizar/formato-2` con `borrar_rama(RamaPropia::Formato2, ..)` y comprueba que `taskcodetwo/tareas` sigue (MEN-3 de la ronda 1 de TASK-064b).
+- [x] Una base con un submodulo (gitlink 160000) planifica: `planificar` no lo lee como blob (IMP-3 de la ronda 1 de TASK-186).
+- [x] Una ruta UTF-8 valida con un U+FFFD literal no sale rechazada motivo=ruta-no-utf8: entradas_de_arbol comprueba los bytes crudos de `ls-tree -z` (R2-1 de la ronda 2 de TASK-186).
+- [x] `Plan::hash` no incluye las acciones del marcador ni de la rama de estado: dos planes que solo difieren en ellas dan el mismo hash, y la salida de `--simular` no cambia.
 
 ## Transiciones
 
@@ -48,6 +48,7 @@ Objetivo de la tarea entera:
 | 2026-12-11T15:58:59Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-11T15:59:05Z | start | automatico | persona | 0.22.0 |
 | 2026-12-11T19:42:12Z | review | automatico | persona | 0.22.0 |
+| 2026-12-11T20:14:23Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -68,3 +69,10 @@ Objetivo de la tarea entera:
 ## Verificacion ligera
 
 - 2026-12-11T19:49:58Z: ronda 1; commit revisado 7a1504e8e19a991e509b57c9bfc65553e104b2d2; commit verificado 506fb52a71f000c25d0487e8cbd93ad92e410fd9; ficheros: crates/tc2/src/git/puerto.rs; corregidos: MEN-1, MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 45 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 255 min
+- Paso de la hora: 255 min reales frente a 45 estimados
+- Cierre (finish): 1433 s, de 2026-12-11T19:50:30Z a 2026-12-11T20:14:23Z
