@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-064-f9-2-taskctl-actualizar
 asignado_a: charlie.bk@gmail.com
@@ -86,6 +86,7 @@ No corregido:
 | 2026-12-10T23:04:25Z | review | automatico | persona | 0.22.0 |
 | 2026-12-11T01:52:29Z | review | automatico | persona | 0.22.0 |
 | 2026-12-11T03:05:35Z | review | automatico | persona | 0.22.0 |
+| 2026-12-11T03:46:16Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -120,3 +121,10 @@ No corregido:
 
 - Ronda 3: la decide Carlos (2026-12-10) para que un revisor verifique la correccion de NUEVO-1 (3dc9993b), el unico hallazgo de la ronda 2
 - Ronda 4: la decide Carlos (2026-12-10) para verificar NUEVO-2, el lector de la config de la 0.16 portado tal cual (677b3dd0)
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 401 min
+- Paso de la hora: 401 min reales frente a 55 estimados
+- Cierre (finish): 1511 s, de 2026-12-11T03:21:05Z a 2026-12-11T03:46:16Z
