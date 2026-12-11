@@ -310,6 +310,132 @@ fn hashear(git: &Git, dir: &Path, op: &str, rutas: &str, n: usize) -> Paso<Vec<S
     }
 }
 
+/// Las lineas de `update-index --index-info` de `cambios`, con sus blobs ya
+/// escritos en el almacen. Rutas y entradas van por stdin, no por
+/// argumentos: con muchos ficheros la linea de ordenes pasaria del tope de
+/// Windows (unos 32 K caracteres) y los procesos no crecen con el numero de
+/// cambios (TASK-127).
+fn entradas_de_cambios(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    tmp: &Temporal,
+    cambios: &[Cambio],
+) -> Paso<String> {
+    let mut rutas = String::new();
+    for (i, c) in cambios.iter().enumerate() {
+        let f = tmp.0.join(format!("blob-{i}"));
+        std::fs::write(&f, c.contenido.as_bytes()).map_err(|e| {
+            Informe::nuevo(op, Resultado::Error).diagnostico(error_de_fichero(&f, &e))
+        })?;
+        rutas.push_str(&texto(op, &f)?);
+        rutas.push('\n');
+    }
+    let shas = hashear(git, dir, op, &rutas, cambios.len())?;
+    let mut entradas = String::new();
+    for (c, sha) in cambios.iter().zip(&shas) {
+        entradas.push_str(&format!("100644 {sha}\t{}\0", c.ruta));
+    }
+    Ok(entradas)
+}
+
+/// Un fichero de un arbol tal cual: modo, objeto y ruta (`ls-tree -r`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Entrada {
+    pub modo: String,
+    pub sha: String,
+    pub ruta: String,
+}
+
+/// Los ficheros de `commit` con su modo y su objeto, en el orden de git,
+/// con un solo `ls-tree -r -z`.
+pub(crate) fn entradas_de_arbol(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    commit: &str,
+) -> Paso<Vec<Entrada>> {
+    let s = exigir(
+        git,
+        dir,
+        op,
+        Subcomando::LsTree,
+        &["-r", "-z", "--end-of-options", commit],
+    )?;
+    // Cada entrada: `<modo> <tipo> <objeto>\t<ruta>`.
+    Ok(s.split('\0')
+        .filter_map(|e| {
+            let (cabeza, ruta) = e.split_once('\t')?;
+            let mut c = cabeza.split(' ');
+            let modo = c.next()?.to_owned();
+            let sha = c.nth(1)?.to_owned();
+            Some(Entrada {
+                modo,
+                sha,
+                ruta: ruta.to_owned(),
+            })
+        })
+        .collect())
+}
+
+/// Solo para la migracion de `tc2 actualizar` (TASK-186): un commit con
+/// exactamente `entradas` (objetos que ya estan en el almacen, byte a byte y
+/// con su modo) mas `cambios`, que pisan la entrada de su misma ruta, y
+/// `padre` como padre. A diferencia de [`construir_commit`], el arbol no
+/// parte del de `padre`: lo que no esta en `entradas` no esta (el aplanado
+/// renombra y la rama de formato 2 quita `tareas/`). No mueve ninguna rama.
+pub(crate) fn construir_commit_de_entradas(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    padre: Option<&str>,
+    entradas: &[Entrada],
+    cambios: &[Cambio],
+    mensaje: &str,
+) -> Paso<String> {
+    // Solo los cambios: las entradas ya estan en un arbol de git (las de la
+    // rama de formato 2 son el codigo del proyecto, con sus nombres).
+    if let Some(malo) = cambios
+        .iter()
+        .map(|c| c.ruta.as_str())
+        .find(|r| !ruta_valida(r))
+    {
+        return Err(Informe::nuevo(op, Resultado::Error)
+            .con("motivo", "ruta-invalida")
+            .diagnostico(Mensaje::nuevo(&txt::RUTA_INVALIDA_EN_ESTADO).con("ruta", malo)));
+    }
+    let comun = dir_comun(git, dir, op)?;
+    let tmp = Temporal::nueva(&comun, op)?;
+    let indice = tmp.0.join("indice");
+    let mut lineas: String = entradas
+        .iter()
+        .filter(|e| !cambios.iter().any(|c| c.ruta == e.ruta))
+        .map(|e| format!("{} {}\t{}\0", e.modo, e.sha, e.ruta))
+        .collect();
+    if !cambios.is_empty() {
+        lineas.push_str(&entradas_de_cambios(git, dir, op, &tmp, cambios)?);
+    }
+    if !lineas.is_empty() {
+        con_entrada(
+            git,
+            dir,
+            op,
+            Subcomando::UpdateIndex,
+            Some(&indice),
+            lineas.as_bytes(),
+        )?;
+    }
+    let arbol = con_indice(git, dir, op, Subcomando::WriteTree, &[], &indice)?;
+    let mut args = vec![arbol.trim()];
+    if let Some(p) = padre {
+        args.extend(["-p", p]);
+    }
+    args.extend(["-m", mensaje]);
+    Ok(exigir(git, dir, op, Subcomando::CommitTree, &args)?
+        .trim()
+        .to_owned())
+}
+
 /// Como se sella el commit de la rama de estado (F4-2).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum Sello {
@@ -366,24 +492,7 @@ pub(crate) fn construir_commit_sellado(
         con_indice(git, dir, op, Subcomando::ReadTree, &[b], &indice)?;
     }
     if !cambios.is_empty() {
-        // Rutas y entradas van por stdin, no por argumentos: con muchos
-        // ficheros la linea de ordenes pasaria del tope de Windows (unos
-        // 32 K caracteres) y los procesos no crecen con el numero de cambios
-        // (TASK-127).
-        let mut rutas = String::new();
-        for (i, c) in cambios.iter().enumerate() {
-            let f = tmp.0.join(format!("blob-{i}"));
-            std::fs::write(&f, c.contenido.as_bytes()).map_err(|e| {
-                Informe::nuevo(op, Resultado::Error).diagnostico(error_de_fichero(&f, &e))
-            })?;
-            rutas.push_str(&texto(op, &f)?);
-            rutas.push('\n');
-        }
-        let shas = hashear(git, dir, op, &rutas, cambios.len())?;
-        let mut entradas = String::new();
-        for (c, sha) in cambios.iter().zip(&shas) {
-            entradas.push_str(&format!("100644 {sha}\t{}\0", c.ruta));
-        }
+        let entradas = entradas_de_cambios(git, dir, op, &tmp, cambios)?;
         con_entrada(
             git,
             dir,

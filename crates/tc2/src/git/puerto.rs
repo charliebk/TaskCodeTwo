@@ -69,8 +69,9 @@ pub enum Subcomando {
     ShowRef,
     /// `git status`
     Status,
-    /// `git subtree` (solo `split -P tareas <sha>`: crea commits, no mueve
-    /// ninguna rama; la historia de `tc2 actualizar`, ADR F1-12 punto 3)
+    /// `git subtree` (solo `split -P tareas <sha>`, que crea commits y no
+    /// mueve ninguna rama, y `-h`, la sonda; la historia de
+    /// `tc2 actualizar`, ADR F1-12 punto 3)
     Subtree,
     /// `git switch` (solo `switch -q <rama>`: ni crea ni descarta)
     Switch,
@@ -647,7 +648,9 @@ fn comprobar_argumentos(sub: Subcomando, args: &[&str]) -> Result<(), ErrorGit> 
     if sub == Subcomando::UpdateRef && !forma_de_update_ref(args) {
         return prohibido(&args.join(" "));
     }
+    // `-h` es la sonda de que `git subtree` esta instalado (TASK-186).
     if sub == Subcomando::Subtree
+        && !matches!(args, ["-h"])
         && !matches!(args, ["split", "-P", "tareas", sha] if super::es_sha(sha))
     {
         return prohibido(&args.join(" "));
@@ -1139,7 +1142,7 @@ mod tests {
     fn subtree_y_switch_solo_en_su_forma() {
         let git = git_sin_binario();
         let sha = "a".repeat(40);
-        let malos: [(Subcomando, Vec<&str>); 12] = [
+        let malos: [(Subcomando, Vec<&str>); 14] = [
             (Subcomando::Subtree, vec!["split", "-P", "tareas"]),
             (Subcomando::Subtree, vec!["split", "-P", "otra", &sha]),
             (Subcomando::Subtree, vec!["split", "-P", "tareas", "HEAD"]),
@@ -1148,6 +1151,8 @@ mod tests {
                 vec!["split", "-P", "tareas", &sha, "--rejoin"],
             ),
             (Subcomando::Subtree, vec!["add", "-P", "tareas", &sha]),
+            (Subcomando::Subtree, vec!["-h", "x"]),
+            (Subcomando::Subtree, vec!["--help"]),
             (
                 Subcomando::Subtree,
                 vec!["push", "-P", "tareas", "origin", "x"],
@@ -1165,6 +1170,7 @@ mod tests {
         }
         for (sub, args) in [
             (Subcomando::Subtree, vec!["split", "-P", "tareas", &sha]),
+            (Subcomando::Subtree, vec!["-h"]),
             (Subcomando::Switch, vec!["-q", "develop"]),
         ] {
             let r = git.ejecutar(Path::new("."), sub, &args);

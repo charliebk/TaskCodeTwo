@@ -182,7 +182,7 @@ enum Intento {
 
 /// Como quedo la rama local y `tareas/` tras publicar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Tareas {
+pub(crate) enum Tareas {
     /// `tareas/` montada y adelantada.
     AlDia,
     /// Sin montar: se adelanto (o creo) la rama local.
@@ -194,7 +194,7 @@ enum Tareas {
 }
 
 impl Tareas {
-    fn texto(self) -> &'static str {
+    pub(crate) fn texto(self) -> &'static str {
         match self {
             Self::AlDia => "al-dia",
             Self::SinMontar => "sin-montar",
@@ -594,7 +594,7 @@ fn sin_red(
 
 /// Lleva la rama local `taskcodetwo/tareas` (y `tareas/` si esta montada) a
 /// `sha`, solo por fast-forward.
-fn adelantar(git: &Git, principal: &Path, sha: &str) -> Result<Tareas, Informe> {
+pub(crate) fn adelantar(git: &Git, principal: &Path, sha: &str) -> Result<Tareas, Informe> {
     let local = commit_de(git, principal, OP, &rama_local())?;
     if let Some(l) = &local
         && !es_ancestro(git, principal, OP, l, sha)?

@@ -48,6 +48,7 @@ pub use tareas::{
 pub use transaccion::{
     Catalogo, Contexto, Fallo, Operacion, Politica, Roadmap, como_orden, transaccion,
 };
+pub(crate) use transaccion::{Tareas, adelantar};
 
 /// Rama huerfana del estado (ADR F1-1; nombre en [`crate::huella`]).
 pub const RAMA: &str = crate::huella::RAMA_ESTADO;
