@@ -46,3 +46,8 @@ Parte b del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11T22:29:48Z | diseno | agente:accba23d8d3bef601 | 36 | 72264 | 830527 | 15386 | 26 | 918213 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 62418349
+- 4D — 62418349: helper buscado (rama_actual, misma_ruta, dir_comun, arbol_sucio, patron precondicion/bloquea, salida de orden extraida a con_acciones), usos buscados (leer_opciones, USO_ACTUALIZAR, QUE_ACTUALIZAR, docs/referencia), criterios citados (MEN-4 de F9-1, ADR F1-12 puntos 1, 4 y 8, decisiones de Carlos del plan), 6 tests mutados
