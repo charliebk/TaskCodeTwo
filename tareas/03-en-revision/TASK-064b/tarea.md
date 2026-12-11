@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1737604
 tokens_implementacion: 7181410
-tokens_revision: null
+tokens_revision: 8172248
 creado: 2026-12-10
 actualizado: 2026-12-11
 dependencias: [TASK-064a]
@@ -31,8 +31,31 @@ Parte b del troceo de TASK-064 (F9-2 taskctl actualizar), partes TASK-064a, TASK
 Troceo (decision de Carlos, 2026-12-11): esta tarea se queda con la parte a, la config plana y el puerto estrecho. La parte b pasa a TASK-186 (historia) y la c a TASK-187 (transaccion, vuelta atras y reanudacion), porque taskctl no trocea una parte.
 
 ## Criterios de aceptacion
-- [ ] El puerto git acepta solo estas formas y rechaza las demas antes de lanzar git, con un test por forma rechazada: `Subcomando::Subtree` como `split -P tareas <sha>`; `Subcomando::Switch` como `switch -q <rama>`, sin `-c`, `-C`, `-f` ni `--discard-changes`; y `borrar_rama(dir, RamaPropia::{Estado,Formato2}, viejo_sha)`, que generaliza `borrar_rama_de_estado` en todos sus usos (`desinstalar` incluido).
-- [ ] La config plana de la 0.16 se lee como la 0.16 en las lineas, no solo en los valores (notas N-1 a N-4 de la ronda 4 de TASK-064a): las lineas sangradas son claves, el BOM se quita, una linea sin `:` o con la clave vacia y una clave repetida dan error. Ademas, los casos `+5`, `["a\"b", c]` y dos espacios antes de `#` en el test de `plana_016`.
+- [x] El puerto git acepta solo estas formas y rechaza las demas antes de lanzar git, con un test por forma rechazada: `Subcomando::Subtree` como `split -P tareas <sha>`; `Subcomando::Switch` como `switch -q <rama>`, sin `-c`, `-C`, `-f` ni `--discard-changes`; y `borrar_rama(dir, RamaPropia::{Estado,Formato2}, viejo_sha)`, que generaliza `borrar_rama_de_estado` en todos sus usos (`desinstalar` incluido).
+- [x] La config plana de la 0.16 se lee como la 0.16 en las lineas, no solo en los valores (notas N-1 a N-4 de la ronda 4 de TASK-064a): las lineas sangradas son claves, el BOM se quita, una linea sin `:` o con la clave vacia y una clave repetida dan error. Ademas, los casos `+5`, `["a\"b", c]` y dos espacios antes de `#` en el test de `plana_016`.
+
+## Resultado
+
+Implementado (parte a tras el troceo; las partes b y c son TASK-186 y TASK-187, porque `taskctl` no trocea una parte):
+- **Puerto git estrecho (decision de Carlos):**
+  - `Subcomando::Subtree` solo como `split -P tareas <sha>`;
+  - `Subcomando::Switch` solo como `switch -q <rama>`;
+  - `Git::borrar_rama(dir, RamaPropia, viejo)` generaliza `borrar_rama_de_estado` (su unico uso, `desinstalar`, migrado);
+  - `huella::RAMA_FORMATO_2`.
+- **`plana_016` lee la config de la 0.16 linea a linea**, como `parseBloqueClaveValor`: las lineas sangradas son claves y el BOM se quita. Una linea sin `:`, una clave vacia o una repetida dan error con el numero de linea. `actualizar` sale con `rechazada motivo=config-016` y no toca nada. `migrar::config` recibe la lista ya leida.
+- Los casos `+5`, `["a\"b", c]` y dos espacios antes de `#` estan en el test.
+
+Evidencia:
+- Tests: `--lib puerto`, 8; `--lib formato2`, 7; `--test actualizar_proyecto`, 10 (uno nuevo).
+- Mutantes: 9 de 9 muertos.
+- El revisor paso un fuzz diferencial de 4000 documentos contra el lector de la 0.16 y solo difieren los enteros enormes (MEN-5).
+
+Revision (ronda 1, rust-wasm-reviewer): aprobada con cinco MENORES, todos aceptados por el ciclo corto:
+- MEN-1: las repetidas desconocidas se rechazan, y la 0.16 las ignora.
+- MEN-2: `switch` crea la rama local desde el remoto. Pasa como criterio a TASK-187.
+- MEN-3: ningun test borra una rama real. Pasa como criterio a TASK-187.
+- MEN-4: NEL.
+- MEN-5: los enteros enormes, NUEVO-3 de TASK-064a.
 
 ## Transiciones
 
@@ -49,6 +72,7 @@ Troceo (decision de Carlos, 2026-12-11): esta tarea se queda con la parte a, la 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11T03:53:10Z | diseno | agente:a887de95bcae55ffc,a72e5934c466e79a4,af59b5230242b146c | 72 | 177844 | 1526187 | 33501 | 50 | 1737604 | - | - |
 | 2026-12-11T10:08:53Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 74 | 43789 | 7116205 | 21342 | 3 | 7181410 | - | - |
+| 2026-12-11T11:24:52Z | revision | agente:a4ff028bbc20d2049 | 138 | 607577 | 7535604 | 28929 | 8 | 8172248 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
