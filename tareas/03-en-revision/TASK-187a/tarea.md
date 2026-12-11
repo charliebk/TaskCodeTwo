@@ -63,6 +63,7 @@ Objetivo de la tarea entera:
 
 - rust-wasm-reviewer — 0fb6a4da
 - 4D — 0fb6a4da: helper buscado (SalidaCruda, salida, exigida, partir_batch), usos buscados (Subcomando::Switch, entradas_de_arbol, Plan::hash), criterios citados (MEN-2 y MEN-3 de TASK-064b, IMP-3 y R2-1 de TASK-186), 4 tests mutados
+- 4D menores — 506fb52a: usos buscados (salida, salida_cruda, ejecutar_crudo), 1 test mutado
 
 ## Verificacion ligera
 
