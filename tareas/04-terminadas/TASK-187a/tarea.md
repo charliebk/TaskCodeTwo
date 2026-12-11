@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
@@ -48,6 +48,7 @@ Objetivo de la tarea entera:
 | 2026-12-11T15:58:59Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-11T15:59:05Z | start | automatico | persona | 0.22.0 |
 | 2026-12-11T19:42:12Z | review | automatico | persona | 0.22.0 |
+| 2026-12-11T20:14:23Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -68,3 +69,10 @@ Objetivo de la tarea entera:
 ## Verificacion ligera
 
 - 2026-12-11T19:49:58Z: ronda 1; commit revisado 7a1504e8e19a991e509b57c9bfc65553e104b2d2; commit verificado 506fb52a71f000c25d0487e8cbd93ad92e410fd9; ficheros: crates/tc2/src/git/puerto.rs; corregidos: MEN-1, MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 45 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 255 min
+- Paso de la hora: 255 min reales frente a 45 estimados
+- Cierre (finish): 1433 s, de 2026-12-11T19:50:30Z a 2026-12-11T20:14:23Z
