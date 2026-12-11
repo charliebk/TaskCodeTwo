@@ -75,3 +75,7 @@ Objetivo de la tarea entera:
 - ronda 2: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
 - rust-wasm-reviewer — 3dc9993b
 - 4D ronda 2 — 3dc9993b: helper buscado (sin_comillas ya no encaja: valor_016 corta en la comilla de cierre), usos buscados (sin_comillas de importar vuelve a ser privada, sin otros usos), criterios citados (NUEVO-1 de la ronda 2), 3 tests mutados
+
+## Rondas extra
+
+- Ronda 3: la decide Carlos (2026-12-10) para que un revisor verifique la correccion de NUEVO-1 (3dc9993b), el unico hallazgo de la ronda 2
