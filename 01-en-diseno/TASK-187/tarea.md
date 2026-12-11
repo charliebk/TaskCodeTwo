@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -39,3 +39,9 @@ Parte c del troceo de TASK-064b (decision de Carlos, 2026-12-11). migrar/aplicar
 - [ ] Tambien con exito se borra .git/subtree-cache tras el split, y un fallo de adelantar despues de crear actualizar/formato-2 la quita con la vuelta atras (MEN-2 y MEN-3 de la ronda 1 de TASK-186).
 - [ ] Una ruta UTF-8 valida con un U+FFFD literal no sale rechazada motivo=ruta-no-utf8: entradas_de_arbol comprueba los bytes crudos de ls-tree -z y no el texto con perdida (R2-1 de la ronda 2 de TASK-186).
 - [ ] El ADR F1-12 anota el marcador rico en el punto 4 y que el codigo 5 del punto 8 pasa a Rechazada con motivo=hueco-bloqueante.
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-11T15:12:58Z | plan | automatico | persona | 0.22.0 |
