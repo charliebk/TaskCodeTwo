@@ -73,7 +73,8 @@ pub enum Subcomando {
     /// mueve ninguna rama, y `-h`, la sonda; la historia de
     /// `tc2 actualizar`, ADR F1-12 punto 3)
     Subtree,
-    /// `git switch` (solo `switch -q <rama>`: ni crea ni descarta)
+    /// `git switch` (solo `switch -q --no-guess <rama>`: ni crea, ni
+    /// adivina una rama de `origin`, ni descarta)
     Switch,
     /// `git tag`
     Tag,
@@ -446,6 +447,25 @@ impl Git {
         self.lanzar_con_entrada(dir, sub, args, Some(indice), entrada)
     }
 
+    /// Como [`Git::ejecutar`], con stdout en bytes, sin convertir: solo
+    /// `ls-tree`, cuyas rutas pueden no ser UTF-8 y se miran tal cual
+    /// (R2-1 de la ronda 2 de TASK-186; el texto con perdida confunde una
+    /// ruta con un U+FFFD de verdad con una que no es UTF-8).
+    pub fn ejecutar_crudo(
+        &self,
+        dir: &Path,
+        sub: Subcomando,
+        args: &[&str],
+    ) -> Result<SalidaCruda, ErrorGit> {
+        if sub != Subcomando::LsTree {
+            return Err(ErrorGit::Prohibido(
+                Mensaje::nuevo(&txt::SIN_SALIDA_CRUDA).con("sub", sub.nombre()),
+            ));
+        }
+        comprobar_argumentos(sub, args)?;
+        salida_cruda(self.comando(dir, sub, args, None).output())
+    }
+
     /// `git commit-tree -S <args>` en `dir`: la unica forma firmada (F4-2,
     /// `approve`). `args` son los de un `commit-tree` normal (sin `-S`, que
     /// pone esta funcion): fuera de aqui la capa no pide ninguna firma
@@ -493,13 +513,8 @@ impl Git {
                 }
             });
             hijo.wait_with_output()
-        })
-        .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaCruda {
-            codigo: salida.status.code().unwrap_or(-1),
-            stderr: texto_de(&salida.stderr),
-            stdout: salida.stdout,
-        })
+        });
+        salida_cruda(salida)
     }
 
     /// Borra una rama propia de tc2 si sigue en `viejo`:
@@ -584,11 +599,21 @@ impl Git {
 /// senal), stdout y stderr en UTF-8 con perdida. Si no llego a lanzarse,
 /// [`ErrorGit::Lanzar`].
 fn salida(r: std::io::Result<std::process::Output>) -> Result<SalidaGit, ErrorGit> {
-    let s = r.map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
+    let s = salida_cruda(r)?;
     Ok(SalidaGit {
-        codigo: s.status.code().unwrap_or(-1),
+        codigo: s.codigo,
         stdout: texto_de(&s.stdout),
+        stderr: s.stderr,
+    })
+}
+
+/// Como [`salida`], con stdout en bytes: la [`SalidaCruda`].
+fn salida_cruda(r: std::io::Result<std::process::Output>) -> Result<SalidaCruda, ErrorGit> {
+    let s = r.map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
+    Ok(SalidaCruda {
+        codigo: s.status.code().unwrap_or(-1),
         stderr: texto_de(&s.stderr),
+        stdout: s.stdout,
     })
 }
 
@@ -655,8 +680,10 @@ fn comprobar_argumentos(sub: Subcomando, args: &[&str]) -> Result<(), ErrorGit> 
     {
         return prohibido(&args.join(" "));
     }
+    // `--no-guess`: sin la rama local, `switch` no la crea desde
+    // `origin/<rama>` (MEN-2 de la ronda 1 de TASK-064b).
     if sub == Subcomando::Switch
-        && !matches!(args, ["-q", rama] if !rama.is_empty() && !rama.starts_with('-'))
+        && !matches!(args, ["-q", "--no-guess", rama] if !rama.is_empty() && !rama.starts_with('-'))
     {
         return prohibido(&args.join(" "));
     }
@@ -1137,12 +1164,13 @@ mod tests {
     }
 
     /// TASK-064b: `subtree` solo como `split -P tareas <sha>` y `switch`
-    /// solo como `switch -q <rama>`; cualquier otra forma no lanza git.
+    /// solo como `switch -q --no-guess <rama>`; cualquier otra forma no
+    /// lanza git.
     #[test]
     fn subtree_y_switch_solo_en_su_forma() {
         let git = git_sin_binario();
         let sha = "a".repeat(40);
-        let malos: [(Subcomando, Vec<&str>); 14] = [
+        let malos: [(Subcomando, Vec<&str>); 17] = [
             (Subcomando::Subtree, vec!["split", "-P", "tareas"]),
             (Subcomando::Subtree, vec!["split", "-P", "otra", &sha]),
             (Subcomando::Subtree, vec!["split", "-P", "tareas", "HEAD"]),
@@ -1163,18 +1191,76 @@ mod tests {
             (Subcomando::Switch, vec!["-f", "x"]),
             (Subcomando::Switch, vec!["x"]),
             (Subcomando::Switch, vec!["-q", ""]),
+            (Subcomando::Switch, vec!["-q", "develop"]),
+            (Subcomando::Switch, vec!["-q", "--no-guess", "-c"]),
+            (Subcomando::Switch, vec!["-q", "--guess", "develop"]),
         ];
         for (sub, args) in malos {
             let r = git.ejecutar(Path::new("."), sub, &args);
             assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{args:?}: {r:?}");
         }
+        // Salida en bytes solo para `ls-tree` (MEN-1 de la ronda 1 de
+        // TASK-187a).
+        for sub in [Subcomando::Tag, Subcomando::CatFile, Subcomando::Show] {
+            let r = git.ejecutar_crudo(Path::new("."), sub, &[]);
+            assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{sub:?}: {r:?}");
+        }
+        let r = git.ejecutar_crudo(Path::new("."), Subcomando::LsTree, &["HEAD"]);
+        assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
         for (sub, args) in [
             (Subcomando::Subtree, vec!["split", "-P", "tareas", &sha]),
             (Subcomando::Subtree, vec!["-h"]),
-            (Subcomando::Switch, vec!["-q", "develop"]),
+            (Subcomando::Switch, vec!["-q", "--no-guess", "develop"]),
         ] {
             let r = git.ejecutar(Path::new("."), sub, &args);
             assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{args:?}: {r:?}");
         }
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
+mod tests_repo {
+    use super::*;
+    use crate::git::prueba::{aislar, carpeta, entorno, sh};
+
+    /// MEN-2 de la ronda 1 de TASK-064b: con `origin/actualizar/formato-2`
+    /// y sin la rama local, `switch` falla y no la crea desde `origin`.
+    #[test]
+    fn switch_sin_rama_local_no_la_adivina() {
+        let d = carpeta("puerto-no-guess").unwrap();
+        aislar(&d).unwrap();
+        let origen = d.join("origen");
+        sh(&d, &d, &["init", "-q", "-b", "develop", "origen"]).unwrap();
+        sh(&d, &origen, &["commit", "-q", "--allow-empty", "-m", "uno"]).unwrap();
+        sh(&d, &origen, &["branch", "actualizar/formato-2"]).unwrap();
+        sh(&d, &d, &["clone", "-q", "origen", "clon"]).unwrap();
+        let clon = d.join("clon");
+        let g = Git::nuevo().con_entorno(entorno(&d));
+        let s = g
+            .ejecutar(
+                &clon,
+                Subcomando::Switch,
+                &["-q", "--no-guess", RamaPropia::Formato2.nombre()],
+            )
+            .unwrap();
+        assert!(!s.exito(), "{s:?}");
+        assert!(
+            sh(
+                &d,
+                &clon,
+                &[
+                    "rev-parse",
+                    "--verify",
+                    "-q",
+                    "refs/heads/actualizar/formato-2"
+                ]
+            )
+            .is_err()
+        );
+        assert_eq!(
+            sh(&d, &clon, &["branch", "--show-current"]).unwrap(),
+            "develop"
+        );
     }
 }

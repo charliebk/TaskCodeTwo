@@ -10,6 +10,10 @@ crate::i18n::textos! {
         es: "argumento prohibido para la capa: {sub} con entrada por stdin (solo cat-file, hash-object -w --no-filters --stdin-paths y update-index --add -z --index-info con indice temporal)",
         en: "argument not allowed for the layer: {sub} with stdin input (only cat-file, hash-object -w --no-filters --stdin-paths and update-index --add -z --index-info with a temporary index)",
     }
+    SIN_SALIDA_CRUDA {
+        es: "argumento prohibido para la capa: {sub} con salida en bytes (solo ls-tree)",
+        en: "argument not allowed for the layer: {sub} with byte output (only ls-tree)",
+    }
     CAT_FILE_INCOMPLETO {
         es: "git cat-file --batch devolvio una salida que no se entiende",
         en: "git cat-file --batch returned output that cannot be parsed",

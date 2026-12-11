@@ -597,6 +597,87 @@ mod tests {
         );
     }
 
+    /// MEN-3 de la ronda 1 de TASK-064b: `borrar_rama(Formato2, ..)` borra
+    /// `actualizar/formato-2` y deja `taskcodetwo/tareas` donde estaba.
+    #[test]
+    fn borrar_formato_2_deja_la_rama_de_estado() {
+        let (d, g) = repo_016("borrar-formato-2");
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let h = construir(&g, &r, &base, &plan, &config_2).unwrap();
+        fijar(&g, &r, &h).unwrap();
+        let s = g
+            .borrar_rama(&r, git::RamaPropia::Formato2, &h.rama_formato2)
+            .unwrap();
+        assert!(s.exito(), "{s:?}");
+        assert!(
+            sh(
+                &d,
+                &r,
+                &[
+                    "rev-parse",
+                    "--verify",
+                    "-q",
+                    "refs/heads/actualizar/formato-2"
+                ]
+            )
+            .is_err()
+        );
+        assert_eq!(
+            sh(&d, &r, &["rev-parse", "refs/heads/taskcodetwo/tareas"]).unwrap(),
+            h.formato2
+        );
+    }
+
+    /// IMP-3 de la ronda 1 de TASK-186: una base con un submodulo (gitlink
+    /// 160000, cuyo commit no esta en el repo) planifica: `cat-file` lo da
+    /// como `submodule` y no se lee como blob.
+    #[test]
+    fn base_con_submodulo_planifica() {
+        let (d, g) = repo_016("submodulo");
+        let r = d.join("repo");
+        let sha = "1234567890123456789012345678901234567890";
+        sh(
+            &d,
+            &r,
+            &[
+                "update-index",
+                "--add",
+                "--cacheinfo",
+                &format!("160000,{sha},vendor/sub"),
+            ],
+        )
+        .unwrap();
+        sh(&d, &r, &["commit", "-q", "-m", "submodulo"]).unwrap();
+        let plan = super::super::planificar(&g, &r, None, Some(DECLARADA)).unwrap();
+        assert_eq!(plan.tareas, 2, "{plan:?}");
+        assert!(!plan.ya_migrado);
+    }
+
+    /// El hash del plan no cuenta las acciones del estado real (marcador y
+    /// rama de estado): dos planes que solo difieren en ellas dan el mismo
+    /// hash, y uno que difiere en otra accion no; `--simular` las lista.
+    #[test]
+    fn hash_sin_estado_real() {
+        let (d, g) = repo_016("hash");
+        let (_, _, plan, _) = preparar(&d, &g);
+        let mut otro = plan.clone();
+        let mut cambiadas = 0;
+        for a in &mut otro.acciones {
+            match a.clase {
+                "rama-de-estado" => a.decision = "reutilizar",
+                "marcador" => a.decision = "presente",
+                _ => continue,
+            }
+            cambiadas += 1;
+        }
+        assert_eq!(cambiadas, 2, "{:?}", plan.acciones);
+        assert_ne!(otro.acciones, plan.acciones);
+        assert_eq!(otro.hash(), plan.hash());
+        let mut distinto = plan.clone();
+        distinto.acciones.retain(|a| a.clase != "config");
+        assert_ne!(distinto.hash(), plan.hash());
+    }
+
     /// `/tareas/` se anade una vez: no se repite si ya estaba (con o sin
     /// barras) y no pega la linea a la anterior.
     #[test]

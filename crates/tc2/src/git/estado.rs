@@ -188,7 +188,8 @@ pub(crate) fn leer_blobs(
 }
 
 /// Parte la salida de `cat-file --batch` en `n` objetos: por cada uno,
-/// `<sha> <tipo> <bytes>\n<contenido>\n`, o `<nombre> missing\n`. Solo los
+/// `<sha> <tipo> <bytes>\n<contenido>\n`, o `<nombre> missing\n` (o
+/// `ambiguous`, o `<sha> submodule` en un gitlink). Solo los
 /// `blob` dan contenido. `None` si la salida no tiene esa forma.
 fn partir_batch(salida: &[u8], n: usize) -> Option<Vec<Option<String>>> {
     let mut v = Vec::with_capacity(n);
@@ -199,7 +200,9 @@ fn partir_batch(salida: &[u8], n: usize) -> Option<Vec<Option<String>>> {
         resto = resto.get(fin + 1..)?;
         let mut campos = cabecera.rsplitn(3, ' ');
         let ultimo = campos.next()?;
-        if ultimo == "missing" || ultimo == "ambiguous" {
+        // Un submodulo (gitlink 160000) no tiene contenido aqui:
+        // `<sha> submodule` (IMP-3 de la ronda 1 de TASK-186).
+        if matches!(ultimo, "missing" | "ambiguous" | "submodule") {
             v.push(None);
             continue;
         }
@@ -355,39 +358,42 @@ pub(crate) fn entradas_de_arbol(
     op: &str,
     commit: &str,
 ) -> Paso<Vec<Entrada>> {
-    let s = exigir(
-        git,
-        dir,
-        op,
-        Subcomando::LsTree,
-        &["-r", "-z", "--end-of-options", commit],
-    )?;
-    // La salida llega como texto con perdida: una ruta que no es UTF-8
-    // saldria con U+FFFD y se escribiria con otro nombre (IMP-2 de la
-    // ronda 1 de TASK-186). Mejor no migrar que renombrar en silencio.
-    if let Some(ruta) = s
-        .split('\0')
-        .filter_map(|e| e.split_once('\t').map(|(_, r)| r))
-        .find(|r| r.contains('\u{FFFD}'))
-    {
-        return Err(Informe::nuevo(op, Resultado::Rechazada)
-            .con("motivo", "ruta-no-utf8")
-            .diagnostico(Mensaje::nuevo(&txt::RUTA_NO_UTF8).con("ruta", ruta)));
-    }
-    // Cada entrada: `<modo> <tipo> <objeto>\t<ruta>`.
-    Ok(s.split('\0')
-        .filter_map(|e| {
-            let (cabeza, ruta) = e.split_once('\t')?;
-            let mut c = cabeza.split(' ');
-            let modo = c.next()?.to_owned();
-            let sha = c.nth(1)?.to_owned();
-            Some(Entrada {
-                modo,
-                sha,
+    let sub = Subcomando::LsTree;
+    let args = ["-r", "-z", "--end-of-options", commit];
+    let s = exigida(op, sub, git.ejecutar_crudo(dir, sub, &args))?;
+    // Cada entrada: `<modo> <tipo> <objeto>\t<ruta>`. Se mira en bytes: una
+    // ruta que no es UTF-8 se escribiria con otro nombre (IMP-2 de la ronda
+    // 1 de TASK-186), y en el texto con perdida no se distingue de una con
+    // un U+FFFD de verdad (R2-1 de la ronda 2). Mejor no migrar que
+    // renombrar en silencio.
+    let mut v = Vec::new();
+    for e in s.stdout.split(|b| *b == 0).filter(|e| !e.is_empty()) {
+        let Ok(e) = std::str::from_utf8(e) else {
+            let ruta = e
+                .iter()
+                .position(|b| *b == b'\t')
+                .and_then(|i| e.get(i + 1..))
+                .unwrap_or(e);
+            return Err(Informe::nuevo(op, Resultado::Rechazada)
+                .con("motivo", "ruta-no-utf8")
+                .diagnostico(
+                    Mensaje::nuevo(&txt::RUTA_NO_UTF8)
+                        .con("ruta", String::from_utf8_lossy(ruta).into_owned()),
+                ));
+        };
+        let Some((cabeza, ruta)) = e.split_once('\t') else {
+            continue;
+        };
+        let mut c = cabeza.split(' ');
+        if let (Some(modo), Some(sha)) = (c.next(), c.nth(1)) {
+            v.push(Entrada {
+                modo: modo.to_owned(),
+                sha: sha.to_owned(),
                 ruta: ruta.to_owned(),
-            })
-        })
-        .collect())
+            });
+        }
+    }
+    Ok(v)
 }
 
 /// Solo para la migracion de `tc2 actualizar` (TASK-186): un commit con
@@ -594,6 +600,11 @@ mod tests {
                 Some(String::new())
             ])
         );
+        // Un gitlink: sin contenido y sin tamano (IMP-3 de TASK-186).
+        assert_eq!(
+            partir_batch(b"abc submodule\nghi blob 1\nx\n", 2),
+            Some(vec![None, Some("x".to_owned())])
+        );
         // Bytes que no casan con el tamano, de mas o de menos: no se entiende.
         assert_eq!(partir_batch(b"abc blob 9\nhola\n", 1), None);
         assert_eq!(partir_batch(b"abc blob 2\nhola\n", 1), None);
@@ -714,18 +725,30 @@ mod tests_stdin {
                 ruta: "a b ñ.txt".to_owned(),
             }]
         );
-        // Una ruta con un byte suelto de latin-1 (0xE9), por plumbing.
-        let mut linea = format!("100644 {blob}\tlatin").into_bytes();
-        linea.extend_from_slice(&[0xE9, b'\0']);
-        let mut hijo = std::process::Command::new("git")
-            .current_dir(&*d)
-            .args(["update-index", "--add", "-z", "--index-info"])
-            .envs(entorno(&d))
-            .stdin(std::process::Stdio::piped())
-            .spawn()
-            .unwrap();
-        hijo.stdin.take().unwrap().write_all(&linea).unwrap();
-        assert!(hijo.wait().unwrap().success());
+        // Rutas por plumbing: el sistema de ficheros no las admite todas.
+        let anadir = |ruta: &[u8]| {
+            let mut linea = format!("100644 {blob}\t").into_bytes();
+            linea.extend_from_slice(ruta);
+            linea.push(b'\0');
+            let mut hijo = std::process::Command::new("git")
+                .current_dir(&*d)
+                .args(["update-index", "--add", "-z", "--index-info"])
+                .envs(entorno(&d))
+                .stdin(std::process::Stdio::piped())
+                .spawn()
+                .unwrap();
+            hijo.stdin.take().unwrap().write_all(&linea).unwrap();
+            assert!(hijo.wait().unwrap().success());
+        };
+        // R2-1 de la ronda 2 de TASK-186: un U+FFFD literal es UTF-8 valido
+        // y no sale ruta-no-utf8.
+        anadir("con-\u{FFFD}.txt".as_bytes());
+        sh(&d, &d, &["commit", "-q", "-m", "fffd"]).unwrap();
+        let v = entradas_de_arbol(&git, &d, "prueba", "HEAD").unwrap();
+        let rutas: Vec<&str> = v.iter().map(|e| e.ruta.as_str()).collect();
+        assert_eq!(rutas, ["a b ñ.txt", "con-\u{FFFD}.txt"]);
+        // Una ruta con un byte suelto de latin-1 (0xE9).
+        anadir(b"latin\xE9");
         sh(&d, &d, &["commit", "-q", "-m", "latin"]).unwrap();
         let i = entradas_de_arbol(&git, &d, "prueba", "HEAD").unwrap_err();
         assert_eq!(i.resultado, Resultado::Rechazada);

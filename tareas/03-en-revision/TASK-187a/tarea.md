@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
@@ -16,8 +16,8 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1184592
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 6965317
+tokens_revision: 1875677
 creado: 2026-12-11
 actualizado: 2026-12-11
 dependencias: [TASK-186]
@@ -46,9 +46,25 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-11T15:12:58Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-11T15:58:59Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-11T15:59:05Z | start | automatico | persona | 0.22.0 |
+| 2026-12-11T19:42:12Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11T15:18:55Z | diseno | agente:aada86e502195c449,a6d644b6ed55943af,a33939edf46d4f17a | 54 | 174388 | 976571 | 33579 | 45 | 1184592 | - | - |
+| 2026-12-11T19:42:12Z | implementacion | sesion:1c68ae43-5772-49c4-96a0-247cd70b530c | 4 | 47011 | 85427 | 751 | 0 | 133193 | - | - |
+| 2026-12-11T19:42:12Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 2 | 950 | 218366 | 561 | 0 | 219879 | - | - |
+| 2026-12-11T19:42:12Z | implementacion | sesion:c7684cd2-c0b7-4cbe-9de1-c2f5fd969e95 | 100 | 149416 | 6438220 | 24509 | 1 | 6612245 | - | - |
+| 2026-12-11T19:49:53Z | revision | agente:ad24be0953791577e | 36 | 115467 | 1749876 | 10298 | 5 | 1875677 | 1 | rust-wasm-reviewer |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 0fb6a4da
+- 4D — 0fb6a4da: helper buscado (SalidaCruda, salida, exigida, partir_batch), usos buscados (Subcomando::Switch, entradas_de_arbol, Plan::hash), criterios citados (MEN-2 y MEN-3 de TASK-064b, IMP-3 y R2-1 de TASK-186), 4 tests mutados
+- 4D menores — 506fb52a: usos buscados (salida, salida_cruda, ejecutar_crudo), 1 test mutado
+
+## Verificacion ligera
+
+- 2026-12-11T19:49:58Z: ronda 1; commit revisado 7a1504e8e19a991e509b57c9bfc65553e104b2d2; commit verificado 506fb52a71f000c25d0487e8cbd93ad92e410fd9; ficheros: crates/tc2/src/git/puerto.rs; corregidos: MEN-1, MEN-2; pendientes: ninguno
