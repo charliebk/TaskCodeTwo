@@ -77,4 +77,6 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; pesado = repo git 
   - Un marcador que no se puede reanudar lanza la vuelta atras al entrar.
   - Se anade al ADR F1-12 §4.
 - **`worktree remove`** (por defecto, sin preguntar): sin `--force`. Si `tareas/` tiene cambios, la vuelta atras se para y lo dice, sin perder nada.
+- **Como se trocea:** `taskctl trocear` rechaza trocear una parte. TASK-064b se queda con la parte a; la parte b es TASK-186 y la c, TASK-187. TASK-064c pasa a depender de TASK-187.
 
+Duracion de esta tarea tras el troceo: unos 50 min (parte a).
