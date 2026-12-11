@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-187, TASK-129, TASK-180b
+- **En marcha:** TASK-187 (en diseño)
+- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -227,7 +227,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 5 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066 |
 | — | TASK-171 | F9-0 Rectificar el H9: piloto unico en Topoplanet | simple | — | ✅ terminada |
 | — | TASK-186 | historia de la rama de estado de tc2 actualizar (parte b de TASK-064b) | — | TASK-064b | ✅ terminada |
-| 6 | TASK-187 | transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b) | — | TASK-186 | lista para empezar |
+| 6 | TASK-187 | transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b) | — | TASK-186 | ▶ en diseño |
 | 7 | TASK-064c | criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064) | — | TASK-187 | espera a TASK-187 |
 | 8 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | espera a TASK-064c |
 | 9 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | espera a TASK-064c |
