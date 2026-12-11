@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-064-f9-2-taskctl-actualizar
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-10
-actualizado: 2026-12-10
+actualizado: 2026-12-11
 dependencias: [TASK-064a]
 ---
 ## Objetivo
@@ -35,3 +35,9 @@ Parte b del troceo de TASK-064 (F9-2 taskctl actualizar), partes TASK-064a, TASK
 - [ ] Una migracion a medias (marcador mas rama de estado cuyo arbol es el de `tareas/` en la base) se reanuda sin duplicarse.
 - [ ] Desde un worktree enlazado sale `rechazada motivo=worktree-enlazado` (MEN-4 de F9-1).
 - [ ] La config plana de la 0.16 se lee como la 0.16 en las lineas, no solo en los valores (notas N-1 a N-4 de la ronda 4 de TASK-064a): las lineas sangradas son claves, el BOM se quita, una linea sin `:` o con la clave vacia y una clave repetida dan error. Ademas, los casos `+5`, `["a\"b", c]` y dos espacios antes de `#` en el test de `plana_016`.
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-11T03:46:53Z | plan | automatico | persona | 0.22.0 |
