@@ -10,6 +10,7 @@ Duracion estimada: 265 min (de la rama abierta al cierre con merge; senales: 2 m
 
 ## Troceo
 ### Parte a: puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1)
+Duracion estimada: 45 min
 - [ ] El `switch` del puerto lleva `--no-guess`: con `origin/actualizar/formato-2` y sin la rama local no la crea (MEN-2 de la ronda 1 de TASK-064b).
 - [ ] Un test con un repo real borra `actualizar/formato-2` con `borrar_rama(RamaPropia::Formato2, ..)` y comprueba que `taskcodetwo/tareas` sigue (MEN-3 de la ronda 1 de TASK-064b).
 - [ ] Una base con un submodulo (gitlink 160000) planifica: `planificar` no lo lee como blob (IMP-3 de la ronda 1 de TASK-186).
@@ -17,11 +18,13 @@ Duracion estimada: 265 min (de la rama abierta al cierre con merge; senales: 2 m
 - [ ] `Plan::hash` no incluye las acciones del marcador ni de la rama de estado: dos planes que solo difieren en ellas dan el mismo hash, y la salida de `--simular` no cambia.
 - `Switch` con `--no-guess`, `ejecutar_crudo` de bytes para `ls-tree -z` (R2-1), `Plan::hash` sin estado_real, el gitlink en `planificar` y el test MEN-3 [arquitectura].
 ### Parte b: `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12)
+Duracion estimada: 60 min
 - [ ] `tc2 actualizar --plan <hash>` sin escribir nada sale Rechazada (3) con motivo=plan-distinto si el hash no es el recalculado, motivo=hueco-bloqueante con un hueco que bloquea y motivo=precondicion con una tarea a medias, el arbol sucio, un ID repetido (comprobado en planificar), ficheros ignorados o no versionados dentro de tareas/ (nombrandolos) o HEAD desacoplado: 0 refs nuevas y sin marcador.
 - [ ] Desde un worktree enlazado sale rechazada motivo=worktree-enlazado antes de planificar (MEN-4 de F9-1).
 - [ ] El ADR F1-12 anota el marcador rico en el punto 4 y que el codigo 5 del punto 8 pasa a Rechazada con motivo=hueco-bloqueante.
 - plan-distinto, hueco-bloqueante, precondicion (tarea a medias, arbol sucio, ID repetido comprobado en `planificar`) y worktree-enlazado, mas el ADR F1-12 puntos 4 y 8 [arquitectura]. Ignorados y no versionados en `tareas/` y HEAD desacoplado como precondicion [riesgos; aprobado por Carlos].
 ### Parte c: marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`)
+Duracion estimada: 55 min
 - [ ] Con el cerrojo de aplicar tomado antes de leer el marcador, escribe el marcador (version, rama y SHA previos, si anade /tareas/ a .git/info/exclude; escritura atomica con temporal y renombrado), la historia de TASK-186 y una segunda escritura del marcador con los SHA de las ramas creadas.
 - [ ] Un fallo hasta `fijar` lanza la vuelta atras: borra las ramas creadas solo por CAS con los SHA del marcador (si una punta ya no coincide, rechaza sin borrar), quita la linea de exclude si la anadio y borra la cache de subtree y .git/taskcodetwo/actualizar/ al final; si un paso de la vuelta atras falla, para ahi y conserva el marcador.
 - [ ] Tambien con exito se borra .git/subtree-cache tras el split, y un fallo de adelantar despues de crear actualizar/formato-2 la quita con la vuelta atras: 0 refs nuevas y git status limpio (MEN-2 y MEN-3 de la ronda 1 de TASK-186).
@@ -29,11 +32,13 @@ Duracion estimada: 265 min (de la rama abierta al cierre con merge; senales: 2 m
 - Aplicar **lee y clasifica el marcador antes de validar `--plan`** [riesgos]: esto cambia el orden que deja la parte b.
 - Vuelta atras de refs, exclude, cache de subtree y carpeta: **borra ramas solo por CAS con los SHA del marcador** (si la punta no coincide, rechaza sin borrar) y **para en el primer paso que falle conservando el marcador** [riesgos]. Cache de subtree borrada tambien cuando sale bien [arquitectura].
 ### Parte d: comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch)
+Duracion estimada: 55 min
 - [ ] Antes del switch, si HEAD ya no es el SHA del marcador, aborta con la vuelta atras sin tocar la rama de la persona.
 - [ ] Hace el switch a actualizar/formato-2 y monta tareas/ con `montar_bajo`, con el cerrojo de aplicar ya tomado; un resultado que no es exito cuenta como fallo.
 - [ ] Un fallo desde el switch lanza la vuelta atras: quita el worktree sin --force y vuelve a la rama previa sin moverla, ademas de lo de la parte c; quedan 0 refs nuevas, git status limpio y el mismo plan.
 - HEAD frente al SHA del marcador antes del switch; `montar_bajo(git, dir, &Cerrojo)` **con el cerrojo de aplicar ya tomado** [riesgos y arquitectura]; un resultado que no es exito cuenta como fallo; la vuelta atras quita el worktree sin `--force` y vuelve a la rama previa [arquitectura].
 ### Parte e: reanudacion (55 min; criterio 5 y la mitad "migra" del 9)
+Duracion estimada: 55 min
 - [ ] El marcador se lee y clasifica antes de validar --plan, recalculando sobre el SHA del marcador y no sobre HEAD: una migracion a medias reanudable (la raiz de taskcodetwo/tareas, el split, tiene el arbol de tareas/ en la base) se reanuda sin volver a llamar a construir y sin duplicarse; una migracion completa queda terminada y nunca se deshace; un marcador no reanudable lanza la vuelta atras al entrar.
 - [ ] Una base con un submodulo migra de punta a punta y la rama actualizar/formato-2 conserva el gitlink (IMP-3 de la ronda 1 de TASK-186).
 - **"Reanudable" se redefine: compara la raiz (el split, `base:tareas`, historia.rs:432) o el arbol recalculado, nunca la punta**; no vuelve a llamar a `construir`, y recalcula el plan sobre el SHA del marcador, no sobre HEAD [riesgos]. Un marcador de una migracion completa es "terminada" y nunca se deshace [riesgos].
