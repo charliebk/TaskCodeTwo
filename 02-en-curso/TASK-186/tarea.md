@@ -45,3 +45,8 @@ Parte b del troceo de TASK-064b, que ya es parte de TASK-064 y no se puede troce
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11T11:57:08Z | diseno | agente:a7729e7c611f717a2 | 50 | 95775 | 1504424 | 26300 | 46 | 1626549 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 8073b913
+- 4D — 8073b913: helper buscado (git::estado::construir_commit, leer_blobs, Temporal, hashear y con_entrada reutilizados; el bucle de hash-object sale a entradas_de_cambios compartido; estado::transaccion::adelantar pasada a pub(crate) sin copiarla; la conversion de una tarea sale de movimientos a convertida/tarea_2, el mismo camino que el hash del plan), usos buscados (construir_commit_de_entradas solo desde migrar::historia; adelantar y Tareas solo desde transaccion y historia; entradas_de_cambios desde construir_commit_sellado y construir_commit_de_entradas), criterios citados (C1 a C4 de TASK-186, decision de Carlos sobre la rama previa, ADR F1-12 punto 3, F1-4 D3), 11 tests mutados
