@@ -362,6 +362,18 @@ pub(crate) fn entradas_de_arbol(
         Subcomando::LsTree,
         &["-r", "-z", "--end-of-options", commit],
     )?;
+    // La salida llega como texto con perdida: una ruta que no es UTF-8
+    // saldria con U+FFFD y se escribiria con otro nombre (IMP-2 de la
+    // ronda 1 de TASK-186). Mejor no migrar que renombrar en silencio.
+    if let Some(ruta) = s
+        .split('\0')
+        .filter_map(|e| e.split_once('\t').map(|(_, r)| r))
+        .find(|r| r.contains('\u{FFFD}'))
+    {
+        return Err(Informe::nuevo(op, Resultado::Rechazada)
+            .con("motivo", "ruta-no-utf8")
+            .diagnostico(Mensaje::nuevo(&txt::RUTA_NO_UTF8).con("ruta", ruta)));
+    }
     // Cada entrada: `<modo> <tipo> <objeto>\t<ruta>`.
     Ok(s.split('\0')
         .filter_map(|e| {
@@ -679,6 +691,45 @@ mod tests_stdin {
                 "n={n}"
             );
         }
+    }
+
+    /// IMP-2 de la ronda 1 de TASK-186: `entradas_de_arbol` da modo,
+    /// objeto y ruta (con espacios y no ASCII) y rechaza una ruta que no es
+    /// UTF-8 en vez de devolverla con otro nombre.
+    #[test]
+    fn entradas_de_arbol_y_ruta_no_utf8() {
+        use std::io::Write;
+        let d = repo("entradas");
+        let git = Git::nuevo().con_entorno(entorno(&d));
+        std::fs::write(d.join("a b ñ.txt"), "x").unwrap();
+        sh(&d, &d, &["add", "a b ñ.txt"]).unwrap();
+        sh(&d, &d, &["commit", "-q", "-m", "uno"]).unwrap();
+        let v = entradas_de_arbol(&git, &d, "prueba", "HEAD").unwrap();
+        let blob = sh(&d, &d, &["rev-parse", "HEAD:a b ñ.txt"]).unwrap();
+        assert_eq!(
+            v,
+            [Entrada {
+                modo: "100644".to_owned(),
+                sha: blob.clone(),
+                ruta: "a b ñ.txt".to_owned(),
+            }]
+        );
+        // Una ruta con un byte suelto de latin-1 (0xE9), por plumbing.
+        let mut linea = format!("100644 {blob}\tlatin").into_bytes();
+        linea.extend_from_slice(&[0xE9, b'\0']);
+        let mut hijo = std::process::Command::new("git")
+            .current_dir(&*d)
+            .args(["update-index", "--add", "-z", "--index-info"])
+            .envs(entorno(&d))
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        hijo.stdin.take().unwrap().write_all(&linea).unwrap();
+        assert!(hijo.wait().unwrap().success());
+        sh(&d, &d, &["commit", "-q", "-m", "latin"]).unwrap();
+        let i = entradas_de_arbol(&git, &d, "prueba", "HEAD").unwrap_err();
+        assert_eq!(i.resultado, Resultado::Rechazada);
+        assert_eq!(i.valor("motivo"), Some("ruta-no-utf8"));
     }
 
     /// IMP-1 de TASK-170c: `listar_arbol_hasta` deja fuera, por el tamano

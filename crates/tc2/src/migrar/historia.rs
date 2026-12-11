@@ -398,6 +398,10 @@ mod tests {
         )
         .unwrap();
         sh(&d, &r, &["commit", "-q", "-m", "0.16"]).unwrap();
+        // Un segundo commit sobre `tareas/`: la historia tiene que llegar
+        // entera a la rama de estado (IMP-1 de la ronda 1).
+        escribir("tareas/ROADMAP.md", b"# Roadmap\n\n- TASK-001\n");
+        sh(&d, &r, &["commit", "-q", "-am", "roadmap"]).unwrap();
         let g = Git::nuevo().con_entorno(entorno(&d));
         (d, g)
     }
@@ -452,6 +456,12 @@ mod tests {
             );
         }
         assert_eq!(cambios.lines().count(), 5, "{cambios}");
+        // La historia, encadenada: los dos commits de `tareas/` en el split,
+        // el aplanado sobre el split y el formato 2 sobre el aplanado.
+        let padre = |c: &str| sh(&d, &r, &["rev-parse", &format!("{c}^")]).unwrap();
+        assert_eq!(sh(&d, &r, &["rev-list", "--count", &h.split]).unwrap(), "2");
+        assert_eq!(padre(&h.aplanado), h.split);
+        assert_eq!(padre(&h.formato2), h.aplanado);
         assert!(
             sh(&d, &r, &["log", "-1", "--format=%B", &h.aplanado])
                 .unwrap()
@@ -566,6 +576,36 @@ mod tests {
         assert_eq!(e.valor("motivo"), Some("rama-de-estado-previa"));
         assert_eq!(e.resultado, Resultado::Rechazada);
         assert_eq!(refs(&r), antes);
+    }
+
+    /// Con `actualizar/formato-2` ya creada tambien se niega antes de
+    /// escribir (MEN-1 de la ronda 1).
+    #[test]
+    fn rama_de_formato_2_previa() {
+        let (d, g) = repo_016("previa");
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        sh(&d, &r, &["branch", "actualizar/formato-2", &base]).unwrap();
+        let e = construir(&g, &r, &base, &plan, &config_2).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("rama-formato-2-previa"), "{e:?}");
+        assert!(
+            sh(
+                &d,
+                &r,
+                &["rev-parse", "--verify", "-q", "taskcodetwo/tareas"]
+            )
+            .is_err()
+        );
+    }
+
+    /// `/tareas/` se anade una vez: no se repite si ya estaba (con o sin
+    /// barras) y no pega la linea a la anterior.
+    #[test]
+    fn gitignore_con_tareas() {
+        assert_eq!(con_tareas_ignoradas(""), "/tareas/\n");
+        assert_eq!(con_tareas_ignoradas("target/"), "target/\n/tareas/\n");
+        for ya in ["tareas\n", "x\n tareas/ \n", "/tareas", "/tareas/\n"] {
+            assert_eq!(con_tareas_ignoradas(ya), ya);
+        }
     }
 
     /// Un plan cuyo `hash` ya no es el del `tarea.md` sale `rechazada

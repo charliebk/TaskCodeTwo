@@ -46,6 +46,10 @@ crate::i18n::textos! {
         es: "ruta invalida en la rama de estado: {ruta}",
         en: "invalid path in the state branch: {ruta}",
     }
+    RUTA_NO_UTF8 {
+        es: "una ruta del arbol no es UTF-8 ({ruta}); renombrala antes de seguir, porque copiarla le cambiaria el nombre",
+        en: "a path in the tree is not UTF-8 ({ruta}); rename it before going on, because copying it would change its name",
+    }
     HASH_OBJECT_INCOMPLETO {
         es: "git hash-object no devolvio un hash por fichero",
         en: "git hash-object did not return one hash per file",
