@@ -822,14 +822,24 @@ fn plan_sin_escribir(
 fn plan_distinto_y_plan_valido_sin_escribir() {
     let f = Fixture::nueva("actualizar-plan-distinto");
     let repo = repo_adopcion(&f);
+    // IMP-1 de la ronda 1: un ignorado y un no versionado fuera de
+    // `tareas/` no bloquean (el pathspec de `sueltos_en_tareas`).
+    escribir(&repo, ".gitignore", "*.log\n");
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "ignora"]);
+    escribir(&repo, "fuera.log", "x");
+    escribir(&repo, "target/x.log", "x");
     let h = hash_simulado(&f, &repo, &[]);
-    let (c, out) = plan_sin_escribir(&f, &repo, &repo, &h, &[]);
-    assert_eq!(c, Some(3), "{out}");
-    assert!(
-        out.contains(&format!("actualizar rechazada motivo=sin-aplicar plan={h}")),
-        "{out}"
-    );
-    assert!(!out.contains("accion "), "{out}");
+    // MEN-1 de la ronda 1: el hash en mayusculas es el mismo.
+    for hash in [h.clone(), h.to_ascii_uppercase()] {
+        let (c, out) = plan_sin_escribir(&f, &repo, &repo, &hash, &[]);
+        assert_eq!(c, Some(3), "{out}");
+        assert!(
+            out.contains(&format!("actualizar rechazada motivo=sin-aplicar plan={h}")),
+            "{out}"
+        );
+        assert!(!out.contains("accion "), "{out}");
+    }
 
     escribir(
         &repo,
@@ -855,6 +865,22 @@ fn plan_distinto_y_plan_valido_sin_escribir() {
         &["actualizar", "--simular", "--plan", &h],
     );
     assert_eq!(c, Some(2));
+
+    // MEN-3 de la ronda 1: fuera de un repo, el mismo rechazo que
+    // `--simular`.
+    let fuera = f.raiz.join("sin-repo");
+    std::fs::create_dir_all(&fuera).unwrap();
+    for args in [
+        vec!["actualizar", "--plan", &h],
+        vec!["actualizar", "--simular"],
+    ] {
+        let (c, out, err) = correr(&fuera, f.entorno(), &args);
+        assert_eq!(c, Some(3), "{args:?}: {out}{err}");
+        assert!(
+            out.contains("actualizar rechazada motivo=no-es-repo"),
+            "{args:?}: {out}{err}"
+        );
+    }
 }
 
 /// C1 de TASK-187b: cada precondicion bloquea `--plan` con el hash recien
@@ -862,7 +888,7 @@ fn plan_distinto_y_plan_valido_sin_escribir() {
 #[test]
 fn precondiciones_bloquean_y_se_nombran() {
     type Preparar = fn(&Fixture, &Path);
-    let casos: [(&str, Preparar, &str); 6] = [
+    let casos: [(&str, Preparar, &str); 7] = [
         (
             "a-medias",
             |f, r| {
@@ -908,6 +934,15 @@ fn precondiciones_bloquean_y_se_nombran() {
             "no-versionado",
             |_, r| escribir(r, "tareas/04-terminadas/TASK-001/suelto.md", "x"),
             "accion ruta=tareas/04-terminadas/TASK-001/suelto.md clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=no-versionado\n",
+        ),
+        // MEN-2 de la ronda 1: una carpeta nueva sale fichero a fichero.
+        (
+            "carpeta-nueva",
+            |_, r| {
+                escribir(r, "tareas/nueva/a.md", "a");
+                escribir(r, "tareas/nueva/b.md", "b");
+            },
+            "accion ruta=tareas/nueva/b.md clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=no-versionado\n",
         ),
         (
             "desacoplado",

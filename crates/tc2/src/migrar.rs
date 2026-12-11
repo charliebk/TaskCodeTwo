@@ -638,8 +638,12 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
     let (modo, plan) = match leer_opciones(args).and_then(|o| {
         // Antes de planificar: `planificar` lee desde el principal y
         // taparia el worktree (MEN-4 de F9-1). `--simular` si vale ahi.
+        // Fuera de un repo, el mismo rechazo que `--simular` (MEN-3 de la
+        // ronda 1 de TASK-187b).
         if matches!(o.modo, Some(Modo::Plan(_)))
-            && git::estado::es_worktree_enlazado(g, dir, NOMBRE)?
+            && git::localizar_principal(g, dir)
+                .map_err(|i| i.renombrado(NOMBRE))
+                .and_then(|_| git::estado::es_worktree_enlazado(g, dir, NOMBRE))?
         {
             return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
                 .con("motivo", "worktree-enlazado")
@@ -741,4 +745,45 @@ fn orden_plan(plan: &Plan, esperado: &str, json: bool, idioma: Idioma) -> Salida
 /// autoactualizacion.
 pub fn es_de_proyecto(args: &[String]) -> bool {
     !args.iter().any(|a| a == "--cli")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// MEN-2 de la ronda 1 de TASK-187b: el hash de `--plan` son 64 cifras
+    /// hexadecimales, ni una mas ni una menos, ni otra letra.
+    #[test]
+    fn forma_del_hash() {
+        let bueno = "ab".repeat(32);
+        assert!(es_hash(&bueno));
+        assert!(es_hash(&bueno.to_ascii_uppercase()));
+        for malo in [
+            "z".repeat(64),
+            format!("{}g", &bueno[..63]),
+            bueno[..63].to_owned(),
+            format!("{bueno}0"),
+            String::new(),
+        ] {
+            assert!(!es_hash(&malo), "{malo}");
+        }
+    }
+
+    /// MEN-1 de la ronda 1 de TASK-187b: ya en formato 2 no hay nada que
+    /// aplicar, sea cual sea el hash (la migracion es idempotente, ADR
+    /// F1-12 punto 1): `sin-cambios` con el hash del plan vacio y sin
+    /// lineas de causas.
+    #[test]
+    fn plan_ya_migrado_no_mira_el_hash() {
+        let plan = Plan {
+            ya_migrado: true,
+            ..Plan::default()
+        };
+        let s = orden_plan(&plan, &"0".repeat(64), false, Idioma::Es);
+        assert_eq!(s.codigo, Resultado::SinCambios.codigo(), "{}", s.stdout);
+        assert_eq!(
+            s.stdout,
+            format!("actualizar sin-cambios formato=2 plan={}\n", plan.hash())
+        );
+    }
 }
