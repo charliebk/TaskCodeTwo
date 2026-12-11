@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 918213
 tokens_implementacion: 8505466
-tokens_revision: null
+tokens_revision: 16689181
 creado: 2026-12-11
 actualizado: 2026-12-11
 dependencias: [TASK-187a]
@@ -48,8 +48,13 @@ Parte b del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11T22:29:48Z | diseno | agente:accba23d8d3bef601 | 36 | 72264 | 830527 | 15386 | 26 | 918213 | - | - |
 | 2026-12-11T22:42:47Z | implementacion | sesion:c7684cd2-c0b7-4cbe-9de1-c2f5fd969e95 | 68 | 49564 | 8427807 | 28027 | 0 | 8505466 | - | - |
+| 2026-12-11T22:59:47Z | revision | agente:afd157f2fdc6cc687 | 236 | 162382 | 13011980 | 36761 | 29 | 13211359 | 1 | rust-wasm-reviewer |
+| 2026-12-11T22:59:47Z | revision | agente:af155b708114eff23 | 60 | 145015 | 3311063 | 21684 | 5 | 3477822 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 62418349
 - 4D — 62418349: helper buscado (rama_actual, misma_ruta, dir_comun, arbol_sucio, patron precondicion/bloquea, salida de orden extraida a con_acciones), usos buscados (leer_opciones, USO_ACTUALIZAR, QUE_ACTUALIZAR, docs/referencia), criterios citados (MEN-4 de F9-1, ADR F1-12 puntos 1, 4 y 8, decisiones de Carlos del plan), 6 tests mutados
+- rust-wasm-reviewer — 0e3ae801
+- code-quality-reviewer — 0e3ae801
+- 4D ronda 1 — 0e3ae801: usos buscados (sueltos_en_tareas, es_hash, orden_plan, localizar_principal en orden), 6 tests mutados
