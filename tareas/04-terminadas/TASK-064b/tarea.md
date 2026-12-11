@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-064-f9-2-taskctl-actualizar
 asignado_a: charlie.bk@gmail.com
@@ -65,6 +65,7 @@ Revision (ronda 1, rust-wasm-reviewer): aprobada con cinco MENORES, todos acepta
 | 2026-12-11T08:53:05Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-11T08:53:07Z | start | automatico | persona | 0.22.0 |
 | 2026-12-11T10:08:53Z | review | automatico | persona | 0.22.0 |
+| 2026-12-11T11:49:12Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -78,3 +79,10 @@ Revision (ronda 1, rust-wasm-reviewer): aprobada con cinco MENORES, todos acepta
 
 - rust-wasm-reviewer — 76cc96bb
 - 4D — 76cc96bb: helper buscado (borrar_rama_de_estado generalizado a borrar_rama(RamaPropia), forma_de_update_ref como modelo de las formas de subtree y switch, valor_016 de TASK-064a), usos buscados (borrar_rama_de_estado: solo desinstalar/proyecto.rs; plana_016: migrar::config y formato2::config), criterios citados (decision de Carlos «estrecho», notas N-1 a N-4 de la ronda 4 de TASK-064a, parseBloqueClaveValor y parsearConfig de la 0.16), 9 tests mutados
+
+## Duracion
+
+- Estimada: 50 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 176 min
+- Paso de la hora: 176 min reales frente a 50 estimados
+- Cierre (finish): 1442 s, de 2026-12-11T11:25:10Z a 2026-12-11T11:49:12Z

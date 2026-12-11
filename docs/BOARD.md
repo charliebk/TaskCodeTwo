@@ -2,13 +2,12 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-11. No editar a mano.
 
-## Planificadas (00-planificadas) — 22
+## Planificadas (00-planificadas) — 23
 
 ```text
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
-TASK-064b  historia, transaccion y vuelta atras (parte b de TASK-064)                                       (sin asignar)
 TASK-064c  criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)                   (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
 TASK-066   F9-4 Suite E2E del flujo con dos personas a la vez                                               (sin asignar)
@@ -29,9 +28,11 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
+TASK-186   historia de la rama de estado de tc2 actualizar (parte b de TASK-064b)                           (sin asignar)
+TASK-187   transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b)                 (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 178
+## Terminadas (04-terminadas) — 179
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -112,6 +113,7 @@ TASK-062b  guía de una página y ensayo cronometrado (parte b de TASK-062)     
 TASK-063a  planificar y --simular con movimientos, config, precondiciones y estado real (parte a de TASK-063)                         charlie.bk@gmail.com
 TASK-063b  bloques de adopcion (uso, hecho a mano, sin clasificar) (parte b de TASK-063)                                              charlie.bk@gmail.com
 TASK-064a  conversion a formato 2 y plan con hash de contenido (parte a de TASK-064)                                                  charlie.bk@gmail.com
+TASK-064b  historia, transaccion y vuelta atras (parte b de TASK-064)                                                                 charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                            charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                  charlie.bk@gmail.com
 TASK-075   F1-17 ADR progreso en vivo y estimacion de tiempo                                                                          charlie.bk@gmail.com

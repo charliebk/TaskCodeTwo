@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-064b (feature) — historia, transaccion y vuelta atras (parte b de TASK-064) (2026-12-11)
 - TASK-064a (feature) — conversion a formato 2 y plan con hash de contenido (parte a de TASK-064) (2026-12-11)
 - TASK-063b (feature) — bloques de adopcion (uso, hecho a mano, sin clasificar) (parte b de TASK-063) (2026-12-10)
 - TASK-063a (feature) — planificar y --simular con movimientos, config, precondiciones y estado real (parte a de TASK-063) (2026-12-10)
