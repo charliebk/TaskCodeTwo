@@ -86,6 +86,22 @@ crate::i18n::textos! {
         es: "tiene que ser un mapa YAML con las claves de la config de la 2.0 (verificacion, derivados...)",
         en: "it has to be a YAML map with the keys of the 2.0 config (verificacion, derivados...)",
     }
+    CONFIG_016 {
+        es: "la config de la 0.16 no vale, y la 0.16 tampoco arranca con ella: {error}",
+        en: "the 0.16 config is not valid, and 0.16 does not start with it either: {error}",
+    }
+    CONFIG_016_SIN_DOS_PUNTOS {
+        es: "linea {linea}: falta \":\" en \"{texto}\"",
+        en: "line {linea}: missing \":\" in \"{texto}\"",
+    }
+    CONFIG_016_CLAVE_VACIA {
+        es: "linea {linea}: la clave esta vacia",
+        en: "line {linea}: the key is empty",
+    }
+    CONFIG_016_REPETIDA {
+        es: "linea {linea}: la clave \"{clave}\" esta repetida",
+        en: "line {linea}: the key \"{clave}\" is repeated",
+    }
     CONFIG_CLAVE {
         es: "con la traduccion de la 0.16, {clave}: {error}",
         en: "with the 0.16 translation, {clave}: {error}",

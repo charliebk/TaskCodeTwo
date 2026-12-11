@@ -401,7 +401,7 @@ pub(super) fn borrar_ref(git: &Git, principal: &Path, r: &str, sha: &str) -> Res
 
 pub(super) fn borrar_rama(git: &Git, principal: &Path, sha: &str) -> Result<(), Mensaje> {
     let s = git
-        .borrar_rama_de_estado(principal, sha)
+        .borrar_rama(principal, crate::git::RamaPropia::Estado, sha)
         .map_err(|e| e.mensaje())?;
     if s.exito() {
         Ok(())

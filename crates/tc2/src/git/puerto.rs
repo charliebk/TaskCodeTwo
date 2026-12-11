@@ -69,6 +69,11 @@ pub enum Subcomando {
     ShowRef,
     /// `git status`
     Status,
+    /// `git subtree` (solo `split -P tareas <sha>`: crea commits, no mueve
+    /// ninguna rama; la historia de `tc2 actualizar`, ADR F1-12 punto 3)
+    Subtree,
+    /// `git switch` (solo `switch -q <rama>`: ni crea ni descarta)
+    Switch,
     /// `git tag`
     Tag,
     /// `git update-index` (solo con indice temporal)
@@ -110,6 +115,8 @@ impl Subcomando {
             Self::Show => "show",
             Self::ShowRef => "show-ref",
             Self::Status => "status",
+            Self::Subtree => "subtree",
+            Self::Switch => "switch",
             Self::Tag => "tag",
             Self::UpdateIndex => "update-index",
             Self::UpdateRef => "update-ref",
@@ -123,6 +130,25 @@ impl Subcomando {
     /// temporal ([`Git::ejecutar_con_indice`]), nunca sobre el del repo.
     pub fn exige_indice_temporal(self) -> bool {
         matches!(self, Self::ReadTree | Self::UpdateIndex | Self::WriteTree)
+    }
+}
+
+/// Las ramas de tc2 que [`Git::borrar_rama`] puede borrar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RamaPropia {
+    /// La rama de estado ([`crate::huella::RAMA_ESTADO`]).
+    Estado,
+    /// La rama de `tc2 actualizar` ([`crate::huella::RAMA_FORMATO_2`]).
+    Formato2,
+}
+
+impl RamaPropia {
+    /// Nombre de la rama, sin `refs/heads/`.
+    pub fn nombre(self) -> &'static str {
+        match self {
+            Self::Estado => crate::huella::RAMA_ESTADO,
+            Self::Formato2 => crate::huella::RAMA_FORMATO_2,
+        }
     }
 }
 
@@ -475,20 +501,25 @@ impl Git {
         })
     }
 
-    /// Borra la rama local de estado (`refs/heads/taskcodetwo/tareas`) si
-    /// sigue en `viejo`: `git update-ref -d <ref> <viejo>`. Es la unica
-    /// excepcion a «nunca `refs/heads/*`» (F1-4 D3) y solo la usa
-    /// `tc2 desinstalar --borrar-tareas` con el nombre exacto (F2-14, C7): la
-    /// ref la fija esta funcion, no quien llama, y con el valor viejo no se
-    /// borra un commit que no se ha visto.
-    pub fn borrar_rama_de_estado(&self, dir: &Path, viejo: &str) -> Result<SalidaGit, ErrorGit> {
+    /// Borra una rama propia de tc2 si sigue en `viejo`:
+    /// `git update-ref -d refs/heads/<rama> <viejo>`. Es la unica excepcion a
+    /// «nunca `refs/heads/*`» (F1-4 D3): la rama la fija [`RamaPropia`], no
+    /// quien llama, y con el valor viejo no se borra un commit que no se ha
+    /// visto. La usan `tc2 desinstalar --borrar-tareas` (F2-14, C7) y la
+    /// vuelta atras de `tc2 actualizar` (ADR F1-12 punto 4).
+    pub fn borrar_rama(
+        &self,
+        dir: &Path,
+        rama: RamaPropia,
+        viejo: &str,
+    ) -> Result<SalidaGit, ErrorGit> {
         if !super::es_sha(viejo) {
             return Err(ErrorGit::Prohibido(
                 Mensaje::nuevo(&txt::ARGUMENTO_PROHIBIDO)
                     .con("argumento", format!("update-ref -d {viejo}")),
             ));
         }
-        let r = format!("refs/heads/{}", crate::huella::RAMA_ESTADO);
+        let r = format!("refs/heads/{}", rama.nombre());
         salida(
             self.comando(dir, Subcomando::UpdateRef, &["-d", &r, viejo], None)
                 .output(),
@@ -614,6 +645,16 @@ fn comprobar_argumentos(sub: Subcomando, args: &[&str]) -> Result<(), ErrorGit> 
         return prohibido("sin --ff-only");
     }
     if sub == Subcomando::UpdateRef && !forma_de_update_ref(args) {
+        return prohibido(&args.join(" "));
+    }
+    if sub == Subcomando::Subtree
+        && !matches!(args, ["split", "-P", "tareas", sha] if super::es_sha(sha))
+    {
+        return prohibido(&args.join(" "));
+    }
+    if sub == Subcomando::Switch
+        && !matches!(args, ["-q", rama] if !rama.is_empty() && !rama.starts_with('-'))
+    {
         return prohibido(&args.join(" "));
     }
     Ok(())
@@ -1075,16 +1116,59 @@ mod tests {
         assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
     }
 
-    /// TASK-153 (MEN-3 de la revision 1): el borrado de la rama de estado
+    /// TASK-153 (MEN-3 de la revision 1): el borrado de una rama propia
     /// solo sale con un SHA completo; con otro valor ni se lanza git.
     #[test]
-    fn borrar_rama_de_estado_exige_un_sha() {
+    fn borrar_rama_exige_un_sha() {
         let git = git_sin_binario();
-        for malo in ["", "abc", "HEAD", &"A".repeat(40), &"a".repeat(41)] {
-            let r = git.borrar_rama_de_estado(Path::new("."), malo);
-            assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{malo}: {r:?}");
+        for rama in [RamaPropia::Estado, RamaPropia::Formato2] {
+            for malo in ["", "abc", "HEAD", &"A".repeat(40), &"a".repeat(41)] {
+                let r = git.borrar_rama(Path::new("."), rama, malo);
+                assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{malo}: {r:?}");
+            }
+            let r = git.borrar_rama(Path::new("."), rama, &"a".repeat(40));
+            assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
         }
-        let r = git.borrar_rama_de_estado(Path::new("."), &"a".repeat(40));
-        assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
+        assert_eq!(RamaPropia::Estado.nombre(), "taskcodetwo/tareas");
+        assert_eq!(RamaPropia::Formato2.nombre(), "actualizar/formato-2");
+    }
+
+    /// TASK-064b: `subtree` solo como `split -P tareas <sha>` y `switch`
+    /// solo como `switch -q <rama>`; cualquier otra forma no lanza git.
+    #[test]
+    fn subtree_y_switch_solo_en_su_forma() {
+        let git = git_sin_binario();
+        let sha = "a".repeat(40);
+        let malos: [(Subcomando, Vec<&str>); 12] = [
+            (Subcomando::Subtree, vec!["split", "-P", "tareas"]),
+            (Subcomando::Subtree, vec!["split", "-P", "otra", &sha]),
+            (Subcomando::Subtree, vec!["split", "-P", "tareas", "HEAD"]),
+            (
+                Subcomando::Subtree,
+                vec!["split", "-P", "tareas", &sha, "--rejoin"],
+            ),
+            (Subcomando::Subtree, vec!["add", "-P", "tareas", &sha]),
+            (
+                Subcomando::Subtree,
+                vec!["push", "-P", "tareas", "origin", "x"],
+            ),
+            (Subcomando::Switch, vec!["-c", "x"]),
+            (Subcomando::Switch, vec!["-q", "-C"]),
+            (Subcomando::Switch, vec!["-q", "x", "--discard-changes"]),
+            (Subcomando::Switch, vec!["-f", "x"]),
+            (Subcomando::Switch, vec!["x"]),
+            (Subcomando::Switch, vec!["-q", ""]),
+        ];
+        for (sub, args) in malos {
+            let r = git.ejecutar(Path::new("."), sub, &args);
+            assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{args:?}: {r:?}");
+        }
+        for (sub, args) in [
+            (Subcomando::Subtree, vec!["split", "-P", "tareas", &sha]),
+            (Subcomando::Switch, vec!["-q", "develop"]),
+        ] {
+            let r = git.ejecutar(Path::new("."), sub, &args);
+            assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{args:?}: {r:?}");
+        }
     }
 }
