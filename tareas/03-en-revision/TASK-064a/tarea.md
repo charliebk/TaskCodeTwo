@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 769951
 tokens_implementacion: 15382069
-tokens_revision: 17369617
+tokens_revision: 22109057
 creado: 2026-11-14
 actualizado: 2026-12-11
 dependencias: [TASK-018, TASK-063b]
@@ -36,10 +36,44 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `formato2::tarea(texto)` da texto que `tarea::leer` carga como formato 2. Conserva id, titulo, dependencias, sprint, etiquetas y las claves desconocidas, y el cuerpo byte a byte.
-- [ ] Aplica el ADR F1-12 punto 2: - retira `revision_codex` y `ultimo_commit_revisado`; - pasa a `roles` `modelo_sugerido`, `skills_recomendados`, `regla_seleccion_skill` y `agente_revisor`; - deja `carril` y `estimacion` a null; - las archivadas salen con `estado: "descartada"` y su `motivo`, o null.
-- [ ] `formato2::config(texto)` empieza por `---`, añade `formato: 2` y renombra las claves de `CONFIG_RENOMBRADAS`. El resultado lo acepta `config::leer`.
-- [ ] `planificar` incluye `hash=` en cada accion de tarea y de config. Dos llamadas dan el mismo hash, y con `formato: 2` el plan sigue vacio.
+- [x] `formato2::tarea(texto)` da texto que `tarea::leer` carga como formato 2. Conserva id, titulo, dependencias, sprint, etiquetas y las claves desconocidas, y el cuerpo byte a byte.
+- [x] Aplica el ADR F1-12 punto 2: - retira `revision_codex` y `ultimo_commit_revisado`; - pasa a `roles` `modelo_sugerido`, `skills_recomendados`, `regla_seleccion_skill` y `agente_revisor`; - deja `carril` y `estimacion` a null; - las archivadas salen con `estado: "descartada"` y su `motivo`, o null.
+- [x] `formato2::config(texto)` empieza por `---`, añade `formato: 2` y renombra las claves de `CONFIG_RENOMBRADAS`. El resultado lo acepta `config::leer`.
+- [x] `planificar` incluye `hash=` en cada accion de tarea y de config. Dos llamadas dan el mismo hash, y con `formato: 2` el plan sigue vacio.
+
+## Resultado
+
+Implementado (`crates/tc2/src/migrar/formato2.rs`, nuevo; `migrar.rs`; `Tarea::desde_v1` en `tarea/modelo.rs`; catalogo `actualizar.rs`; referencia):
+- **Tareas:** `formato2::tarea` convierte cada `tarea.md` de la 0.16 a formato 2 (ADR F1-12 decision 2), con el cuerpo byte a byte y las claves desconocidas conservadas. El plan simulado lleva `hash=` del texto convertido, y solo si la 2.0 lo relee.
+- **Archivadas sin motivo:** una archivada sin `## Descartada` da `precondicion decision=bloquea motivo=sin-motivo`, sin hash (decision de Carlos: el ADR dice «a pedir»). Cualquier otra conversion que no se relea da `no-convertible`.
+- **Config (decision de Carlos):** `--config <fichero>`, fuera del repo, da los valores de la 2.0 que la 0.16 no tiene. `formato2::config` los junta con los de la 0.16:
+  - `comando_verificacion` va a `verificacion.comando` y `timeout_verificacion` a `verificacion.perfiles.completa.timeout`;
+  - `modo_flujo` y las demas claves que tambien son de la 2.0 se conservan;
+  - las otras 28 de `CLAVES_016` se retiran, y el plan lo dice (antes decia `conservar`);
+  - el resultado empieza por `---` y `formato: 2`, sigue las comillas del ADR (simples en ordenes y rutas, dobles en `modo_flujo`) y se valida con `config::leer`;
+  - sin `--config`, la accion es `a-declarar`.
+- **Lectura de la config de la 0.16:** se hace con las reglas de su propio lector (`parseBloqueClaveValor` de `core/frontmatter.js`), portadas tal cual.
+- `--simular`, `--inventario` y `--config` van en cualquier orden y cada una una sola vez.
+
+Evidencia:
+- Tests: `formato2`, 7 unitarios; `actualizar_proyecto`, 9 de integracion.
+- El revisor de la ronda 2 paso `--simular` sobre este repo: 200 tareas, todas con hash, y la config real convertida.
+- El revisor de la ronda 1 convirtio las 200 tareas reales del repo y las releyo como formato 2, sin ninguna diferencia.
+- Oraculo de la ronda 4 contra el lector real de la 0.16: 83 de 85 valores iguales.
+
+Revision:
+- **Ronda 1:**
+  - Rust pidio cambios: IMP-1 (archivada sin motivo, ilegible), IMP-2 (`sin_comillas` duplicada), IMP-3 (campos sin test) y MEN-1 a MEN-3.
+  - Calidad, aprobada con correcciones: MEN-1 y MEN-2 corregidos; MEN-3 aceptado (con `formato: 2`, `--config` no se mira).
+- **Ronda 2:** NUEVO-1, abierto por mi correccion de MEN-1: comillas con un comentario detras.
+- **Ronda extra 3** (decision de Carlos): NUEVO-2, abierto por mi correccion de NUEVO-1: comillas dobles escapadas. Se resolvio portando el lector de la 0.16 en vez de inventar reglas.
+- **Ronda extra 4** (decision de Carlos): aprobada.
+- Leccion: dos rondas se perdieron por escribir a mano reglas que ya existian en el lector de la 0.16; habia que portarlo desde el principio.
+
+No corregido:
+- NUEVO-3 (enteros de 2^63 en adelante salen como texto): aceptado.
+- MEN-3 de calidad: aceptado.
+- Las notas N-1 a N-4 de la ronda 4 (lineas sangradas, BOM, lineas sin `:` y claves repetidas, todas anteriores a la ronda) y tres casos que faltan en el test pasan como criterio a la TASK-064b.
 
 ## Transiciones
 
@@ -63,6 +97,7 @@ Objetivo de la tarea entera:
 | 2026-12-10T22:22:59Z | revision | agente:a28d38842b942d61c | 68 | 216478 | 2783508 | 13232 | 7 | 3013286 | 1 | code-quality-reviewer |
 | 2026-12-10T23:14:23Z | revision | agente:a0a78f84257a11ce2 | 46 | 120482 | 2222474 | 26919 | 2 | 2369921 | 2 | rust-wasm-reviewer |
 | 2026-12-11T02:39:58Z | revision | agente:a36eb3237ed60b892 | 98 | 139982 | 5423040 | 39581 | 7 | 5602701 | 3 | rust-wasm-reviewer |
+| 2026-12-11T03:20:13Z | revision | agente:ae0d13f139f0c8225 | 74 | 164732 | 4513696 | 60938 | 10 | 4739440 | 4 | rust-wasm-reviewer |
 
 ## Autorrevision
 
