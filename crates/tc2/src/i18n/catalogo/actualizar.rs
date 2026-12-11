@@ -102,6 +102,30 @@ crate::i18n::textos! {
         es: "linea {linea}: la clave \"{clave}\" esta repetida",
         en: "line {linea}: the key \"{clave}\" is repeated",
     }
+    SIN_SUBTREE {
+        es: "git subtree no esta instalado (en algunas distribuciones es un paquete aparte, git-subtree); sin el no se puede llevar la historia de tareas/ a la rama de estado",
+        en: "git subtree is not installed (in some distributions it is a separate package, git-subtree); without it the history of tareas/ cannot be moved to the state branch",
+    }
+    RAMA_PREVIA {
+        es: "la rama {rama} ya existe; borrala o renombrala antes de migrar (la migracion no la toca)",
+        en: "the branch {rama} already exists; delete or rename it before migrating (the migration does not touch it)",
+    }
+    TAREA_SIN_HASH {
+        es: "{tarea} no tiene un tarea.md que la 2.0 lea; corrigelo en la 0.16 antes de migrar",
+        en: "{tarea} has no tarea.md that 2.0 can read; fix it in 0.16 before migrating",
+    }
+    HASH_DISTINTO {
+        es: "{tarea} ya no es como en el plan; vuelve a simular",
+        en: "{tarea} is no longer as in the plan; simulate again",
+    }
+    DESTINO_REPETIDO {
+        es: "dos ficheros de tareas/ irian a {ruta}",
+        en: "two files of tareas/ would go to {ruta}",
+    }
+    NO_SE_ADELANTO {
+        es: "la rama {rama} no se pudo adelantar ({estado})",
+        en: "the branch {rama} could not be advanced ({estado})",
+    }
     CONFIG_CLAVE {
         es: "con la traduccion de la 0.16, {clave}: {error}",
         en: "with the 0.16 translation, {clave}: {error}",

@@ -26,6 +26,7 @@
 
 pub mod adopcion;
 pub mod formato2;
+pub mod historia;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -167,6 +168,39 @@ fn motivo(doc: &Documento) -> Option<String> {
     (!parrafo.is_empty()).then(|| parrafo.join(" "))
 }
 
+/// El `tarea.md` de formato 2 de una tarea de formato 1 ya leida, o el
+/// motivo por el que bloquea si la 2.0 no lo lee (`sin-motivo`, una
+/// archivada sin `## Descartada`; `no-convertible`, cualquier otro caso);
+/// `None` si la tarea no es de formato 1. El hash del plan y la historia
+/// (TASK-186) salen de aqui, asi que no pueden discrepar.
+fn convertida(
+    doc: &Documento,
+    partes: &crate::tarea::yaml::Partes<'_>,
+    estado: &str,
+    motivo: Option<String>,
+) -> Option<Result<String, &'static str>> {
+    let Documento::Formato1(v1, _) = doc else {
+        return None;
+    };
+    let sin_motivo = estado == "descartada" && motivo.is_none();
+    let nuevo = formato2::tarea(v1, partes.cuerpo, estado, motivo);
+    Some(if crate::tarea::leer(&nuevo).is_ok() {
+        Ok(nuevo)
+    } else if sin_motivo {
+        Err("sin-motivo")
+    } else {
+        Err("no-convertible")
+    })
+}
+
+/// [`convertida`] desde el texto de un `tarea.md` de la 0.16 en `estado`.
+pub(crate) fn tarea_2(texto: &str, estado: &str) -> Option<Result<String, &'static str>> {
+    let doc = crate::tarea::leer(texto).ok()?;
+    let partes = crate::tarea::yaml::partir(texto).ok()?;
+    let m = (estado == "descartada").then(|| motivo(&doc)).flatten();
+    convertida(&doc, &partes, estado, m)
+}
+
 /// Los movimientos de las tareas de la vista: una accion por tarea, en
 /// orden de carpeta e ID. Devuelve tambien las precondiciones (tareas a
 /// medias) y los totales.
@@ -248,15 +282,13 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
         // `## Descartada` no tiene motivo y el ADR dice «a pedir» (decision
         // de Carlos: la persona lo escribe en la 0.16 antes de aplicar).
         let mut bloquea = None;
-        if let (Some(Ok(Documento::Formato1(v1, _))), Some(p)) = (&doc, &partes) {
-            let sin_motivo = estado == "descartada" && m.is_none();
-            let nuevo = formato2::tarea(v1, p.cuerpo, estado, m);
-            if crate::tarea::leer(&nuevo).is_ok() {
-                a = a.con("hash", distribucion::sha256::hex(nuevo.as_bytes()));
-            } else if sin_motivo {
-                bloquea = Some("sin-motivo");
-            } else {
-                bloquea = Some("no-convertible");
+        if let (Some(Ok(d)), Some(p)) = (&doc, &partes) {
+            match convertida(d, p, estado, m) {
+                Some(Ok(nuevo)) => {
+                    a = a.con("hash", distribucion::sha256::hex(nuevo.as_bytes()));
+                }
+                Some(Err(motivo)) => bloquea = Some(motivo),
+                None => {}
             }
         }
         acciones.push(a);

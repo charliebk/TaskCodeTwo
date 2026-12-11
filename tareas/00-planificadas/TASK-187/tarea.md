@@ -35,4 +35,7 @@ Parte c del troceo de TASK-064b (decision de Carlos, 2026-12-11). migrar/aplicar
 - [ ] Desde un worktree enlazado sale rechazada motivo=worktree-enlazado antes de planificar (MEN-4 de F9-1).
 - [ ] El `switch` no crea una rama local desde el remoto (MEN-2 de la ronda 1 de TASK-064b): o la forma del puerto lleva `--no-guess`, o se comprueba antes que la rama es local.
 - [ ] Un test con un repo real borra `actualizar/formato-2` con `borrar_rama(RamaPropia::Formato2, ..)` y comprueba que `taskcodetwo/tareas` sigue (MEN-3 de la ronda 1 de TASK-064b).
+- [ ] Una base con un submodulo (gitlink 160000) planifica y migra: `planificar` no lo lee como blob y la rama actualizar/formato-2 conserva el gitlink (IMP-3 de la ronda 1 de TASK-186).
+- [ ] Tambien con exito se borra .git/subtree-cache tras el split, y un fallo de adelantar despues de crear actualizar/formato-2 la quita con la vuelta atras (MEN-2 y MEN-3 de la ronda 1 de TASK-186).
+- [ ] Una ruta UTF-8 valida con un U+FFFD literal no sale rechazada motivo=ruta-no-utf8: entradas_de_arbol comprueba los bytes crudos de ls-tree -z y no el texto con perdida (R2-1 de la ronda 2 de TASK-186).
 - [ ] El ADR F1-12 anota el marcador rico en el punto 4 y que el codigo 5 del punto 8 pasa a Rechazada con motivo=hueco-bloqueante.
