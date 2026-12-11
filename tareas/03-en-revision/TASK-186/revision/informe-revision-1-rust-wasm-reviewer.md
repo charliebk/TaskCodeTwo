@@ -8,12 +8,12 @@
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| IMP-1 | IMPORTANTE | corregido (3a4e3dac) | crates/tc2/src/migrar/historia.rs:600 | implementacion |
-| IMP-2 | IMPORTANTE | corregido (3a4e3dac) | crates/tc2/src/git/estado.rs:146 | implementacion |
-| IMP-3 | IMPORTANTE | pasa a TASK-187 | crates/tc2/src/migrar.rs | plan |
-| MEN-1 | MENOR | corregido (3a4e3dac; el filtro equivalente se deja) | crates/tc2/src/migrar/historia.rs:502 | implementacion |
-| MEN-2 | MENOR | pasa a TASK-187 | crates/tc2/src/migrar/historia.rs:689 | plan |
-| MEN-3 | MENOR | pasa a TASK-187 | crates/tc2/src/migrar/historia.rs:605 | plan |
+| IMP-1 | IMPORTANTE | corregido | crates/tc2/src/migrar/historia.rs:600 | implementacion |
+| IMP-2 | IMPORTANTE | corregido | crates/tc2/src/git/estado.rs:146 | implementacion |
+| IMP-3 | IMPORTANTE | aceptado | crates/tc2/src/migrar.rs | plan |
+| MEN-1 | MENOR | corregido | crates/tc2/src/migrar/historia.rs:502 | implementacion |
+| MEN-2 | MENOR | aceptado | crates/tc2/src/migrar/historia.rs:689 | plan |
+| MEN-3 | MENOR | aceptado | crates/tc2/src/migrar/historia.rs:605 | plan |
 
 - **IMP-1: nada comprueba que la historia quede encadenada.** El mutante que quita el padre del aplanado (`Some(&split)` → `None`) sobrevive: la rama de estado perderia la historia del split. Faltan `aplanado^ == split` y `formato2^ == aplanado`, con un repo que tenga mas de un commit en `tareas/`.
 - **IMP-2: una ruta no UTF-8 se renombra en silencio.** `entradas_de_arbol` lee `ls-tree -z` con perdida (`from_utf8_lossy`), y `src/latin\xe9.rs` sale como `src/latin\u{FFFD}.rs` en `actualizar/formato-2`, sin aviso.
