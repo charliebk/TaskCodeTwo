@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1626549
 tokens_implementacion: 11083363
-tokens_revision: null
+tokens_revision: 6829008
 creado: 2026-12-11
 actualizado: 2026-12-11
 dependencias: [TASK-064b]
@@ -47,8 +47,11 @@ Parte b del troceo de TASK-064b, que ya es parte de TASK-064 y no se puede troce
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11T11:57:08Z | diseno | agente:a7729e7c611f717a2 | 50 | 95775 | 1504424 | 26300 | 46 | 1626549 | - | - |
 | 2026-12-11T13:36:39Z | implementacion | sesion:942a5ce5-2815-4c33-ad99-605763613359 | 76 | 85349 | 10959200 | 38738 | 2 | 11083363 | - | - |
+| 2026-12-11T14:08:03Z | revision | agente:a1fa9664adc3104d8 | 106 | 157397 | 6639848 | 31657 | 8 | 6829008 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 8073b913
 - 4D — 8073b913: helper buscado (git::estado::construir_commit, leer_blobs, Temporal, hashear y con_entrada reutilizados; el bucle de hash-object sale a entradas_de_cambios compartido; estado::transaccion::adelantar pasada a pub(crate) sin copiarla; la conversion de una tarea sale de movimientos a convertida/tarea_2, el mismo camino que el hash del plan), usos buscados (construir_commit_de_entradas solo desde migrar::historia; adelantar y Tareas solo desde transaccion y historia; entradas_de_cambios desde construir_commit_sellado y construir_commit_de_entradas), criterios citados (C1 a C4 de TASK-186, decision de Carlos sobre la rama previa, ADR F1-12 punto 3, F1-4 D3), 11 tests mutados
+- rust-wasm-reviewer — 3a4e3dac
+- 4D ronda 2 — 3a4e3dac: helper buscado (Informe, Mensaje y el catalogo git para el rechazo; repo_016 y preparar reutilizados en los tests), usos buscados (entradas_de_arbol solo desde migrar::historia; con_tareas_ignoradas solo desde construir), criterios citados (IMP-1, IMP-2 y MEN-1 de la ronda 1; IMP-3, MEN-2 y MEN-3 pasan a TASK-187), 5 tests mutados
