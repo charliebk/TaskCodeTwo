@@ -51,11 +51,7 @@ pub fn tarea(v1: &TareaV1, cuerpo: &str, estado: &str, motivo: Option<String>) -
 }
 
 /// Las claves de primer nivel de la config plana de la 0.16 con su valor
-/// como lo lee la 0.16, ya con su tipo ([`escalar`]). Un valor entre
-/// comillas es siempre texto, sin las comillas y sin escapes (un `\v` de una
-/// ruta de Windows sigue siendo dos caracteres, ADR F1-11 PoC B); en uno sin
-/// comillas, un ` #` empieza un comentario (MEN-1 de rust-wasm, ronda 1).
-/// `formato` lo pone la conversion.
+/// como lo lee la 0.16 ([`valor_016`]). `formato` lo pone la conversion.
 pub fn plana_016(texto: &str) -> Vec<(String, Value)> {
     texto
         .lines()
@@ -66,32 +62,92 @@ pub fn plana_016(texto: &str) -> Vec<(String, Value)> {
         .collect()
 }
 
+/// Un valor de la config plana con las reglas del lector de la 0.16, el
+/// unico que comparten su `config.js` y su frontmatter
+/// (`parseBloqueClaveValor` de `core/frontmatter.js`): NUEVO-2 de la
+/// ronda 3 pide copiarlas en vez de inventar otras.
+/// - Un valor que empieza por `"` llega hasta la `"` de cierre que no va
+///   tras `\` y lo de detras se descarta; sin comillas, ` #` empieza un
+///   comentario (`stripInlineComment`).
+/// - Vacio, `null` o `~` es nada; `true` y `false`, booleano; `-?\d+`,
+///   entero (`0123` es 123); `[a, b]`, lista; lo demas, texto, sin las
+///   comillas dobles de los extremos y con `\"` como `"`
+///   (`parseScalarOrArray`, `unquote`). Las simples se quedan en el valor
+///   (ADR F1-12 decision 2) y no hay mas escapes: un `\v` de una ruta de
+///   Windows son dos caracteres (ADR F1-11 PoC B).
 fn valor_016(v: &str) -> Value {
-    // Entre comillas, hasta la que cierra (sin escapes); detras solo puede
-    // haber un comentario (NUEVO-1 de la ronda 2).
-    if let Some(q) = v.chars().next().filter(|c| *c == '"' || *c == '\'')
-        && let Some(fin) = v[1..].find(q)
-    {
-        let resto = v[1 + fin + 1..].trim_start();
-        if resto.is_empty() || resto.starts_with('#') {
-            return Value::String(v[1..1 + fin].to_owned());
-        }
-    }
-    escalar(v.split_once(" #").map_or(v, |(x, _)| x).trim_end())
-}
-
-/// Un valor sin comillas de la 0.16 con su tipo: entero (sin ceros a la
-/// izquierda), booleano, nada o texto.
-fn escalar(v: &str) -> Value {
+    let v = sin_comentario(v);
     match v {
-        "" | "null" => Value::Null,
+        "" | "null" | "~" => Value::Null,
         "true" => Value::Bool(true),
         "false" => Value::Bool(false),
-        _ => match v.parse::<u64>() {
-            Ok(n) if n.to_string() == v => Value::from(n),
-            _ => Value::String(v.to_owned()),
+        _ if v.starts_with('[') && v.ends_with(']') && v.len() >= 2 => {
+            let dentro = v[1..v.len() - 1].trim();
+            if dentro.is_empty() {
+                return Value::Array(Vec::new());
+            }
+            Value::Array(
+                por_comas(dentro)
+                    .into_iter()
+                    .map(|x| Value::String(sin_dobles(x.trim())))
+                    .collect(),
+            )
+        }
+        _ => match entero(v) {
+            Some(n) => Value::from(n),
+            None => Value::String(sin_dobles(v)),
         },
     }
+}
+
+/// `stripInlineComment` de la 0.16.
+fn sin_comentario(v: &str) -> &str {
+    if v.starts_with('"') {
+        return match cierre(v) {
+            Some(i) => &v[..=i],
+            None => v,
+        };
+    }
+    v.split_once(" #").map_or(v, |(x, _)| x.trim())
+}
+
+/// La `"` de cierre de `v` (que empieza por `"`) que no va tras `\`.
+fn cierre(v: &str) -> Option<usize> {
+    let b = v.as_bytes();
+    (1..b.len()).find(|&j| b[j] == b'"' && b[j - 1] != b'\\')
+}
+
+/// `-?\d+` como entero.
+fn entero(v: &str) -> Option<i64> {
+    let digitos = v.strip_prefix('-').unwrap_or(v);
+    if digitos.is_empty() || !digitos.bytes().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    v.parse().ok()
+}
+
+/// `unquote` de la 0.16: sin las `"` de los extremos y `\"` como `"`.
+fn sin_dobles(v: &str) -> String {
+    match v.strip_prefix('"').and_then(|x| x.strip_suffix('"')) {
+        Some(x) if v.len() >= 2 => x.replace("\\\"", "\""),
+        _ => v.to_owned(),
+    }
+}
+
+/// `splitTopLevelCommas` de la 0.16: comas fuera de `"`.
+fn por_comas(v: &str) -> Vec<&str> {
+    let b = v.as_bytes();
+    let (mut partes, mut desde, mut dentro) = (Vec::new(), 0, false);
+    for (i, &c) in b.iter().enumerate() {
+        if c == b'"' && (i == 0 || b[i - 1] != b'\\') {
+            dentro = !dentro;
+        } else if c == b',' && !dentro {
+            partes.push(&v[desde..i]);
+            desde = i + 1;
+        }
+    }
+    partes.push(&v[desde..]);
+    partes
 }
 
 /// La config de la 2.0: `declarada` (lo que el proyecto declara, un mapa
@@ -236,43 +292,59 @@ mod tests {
     }
 
     #[test]
-    fn plana_016_quita_comillas_sin_escapes() {
-        let t = "# c\ncomando_verificacion: \"scripts\\verificar.bat\"\n  sangrada: x\nmodo_flujo: 'manual'\nformato: 1\ntope_rondas: 3\n";
+    fn plana_016_lee_como_la_016() {
+        let s = |x: &str| Value::from(x);
+        let t = "# c\ncomando_verificacion: \"scripts\\verificar.bat\"\n  sangrada: x\nmodo_flujo: manual\nformato: 1\ntope_rondas: 3\n";
         assert_eq!(
             plana_016(t),
             vec![
                 (
                     "comando_verificacion".to_owned(),
-                    Value::from("scripts\\verificar.bat")
+                    s("scripts\\verificar.bat")
                 ),
-                ("modo_flujo".to_owned(), Value::from("manual")),
-                ("tope_rondas".to_owned(), Value::from(3u64)),
+                ("modo_flujo".to_owned(), s("manual")),
+                ("tope_rondas".to_owned(), Value::from(3)),
             ]
         );
-        assert_eq!(escalar("3"), Value::from(3u64));
-        assert_eq!(escalar("true"), Value::Bool(true));
-        assert_eq!(escalar("null"), Value::Null);
-        // MEN-1 de rust-wasm, ronda 1: entre comillas es texto; ` #` sin
-        // comillas es un comentario; un cero a la izquierda no es numero.
+        let valores =
+            |t: &str| -> Vec<Value> { plana_016(t).into_iter().map(|(_, v)| v).collect() };
+        // Tipos (MEN-1 de la ronda 1): entre comillas es texto.
         assert_eq!(
-            plana_016("a: \"true\"\nb: '123'\nc: manual # nota\nd: 0123\ne: x#y\n"),
+            valores("a: \"true\"\nb: \"123\"\nc: 0123\nd: -4\ne: ~\nf: null\ng:\nh: false\n"),
             vec![
-                ("a".to_owned(), Value::from("true")),
-                ("b".to_owned(), Value::from("123")),
-                ("c".to_owned(), Value::from("manual")),
-                ("d".to_owned(), Value::from("0123")),
-                ("e".to_owned(), Value::from("x#y")),
+                s("true"),
+                s("123"),
+                Value::from(123),
+                Value::from(-4),
+                Value::Null,
+                Value::Null,
+                Value::Null,
+                Value::Bool(false)
             ]
         );
-        // NUEVO-1 de la ronda 2: comillas con un comentario detras.
+        // Comentarios: tras la comilla de cierre o tras ` #` sin comillas
+        // (NUEVO-1 de la ronda 2); `x#y` no lo es.
         assert_eq!(
-            plana_016("a: \"x\" # nota\nb: 'y' #c\nc: \"3\"#d\nd: \"a\" b\n"),
+            valores("a: \"x\" # nota\nb: \"3\"#d\nc: manual # nota\nd: x#y\ne: \"a # b\" # c\n"),
+            vec![s("x"), s("3"), s("manual"), s("x#y"), s("a # b")]
+        );
+        // Comillas dobles dentro (NUEVO-2 de la ronda 3): `\"` cierra solo
+        // si no va escapada y luego es `"`; las simples se quedan.
+        assert_eq!(
+            valores(
+                "a: \"cmd /c \\\"scripts\\verificar.bat\\\"\"\nb: \"cargo test -- \\\"a b\\\"\" # n\nc: 'y'\nd: \"sin cierre\n"
+            ),
             vec![
-                ("a".to_owned(), Value::from("x")),
-                ("b".to_owned(), Value::from("y")),
-                ("c".to_owned(), Value::from("3")),
-                ("d".to_owned(), Value::from("\"a\" b")),
+                s("cmd /c \"scripts\\verificar.bat\""),
+                s("cargo test -- \"a b\""),
+                s("'y'"),
+                s("\"sin cierre")
             ]
+        );
+        // Listas en flujo, con comas dentro de comillas.
+        assert_eq!(
+            valores("a: [x, \"y, z\"]\nb: []\n"),
+            vec![Value::from(vec!["x", "y, z"]), Value::Array(Vec::new())]
         );
     }
 
