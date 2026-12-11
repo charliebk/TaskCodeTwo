@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -45,6 +45,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-11T15:12:58Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-11T15:58:59Z | approve | automatico | automatico | 0.22.0 |
 
 ## Coste
 
