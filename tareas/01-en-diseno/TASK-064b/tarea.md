@@ -28,12 +28,10 @@ Parte b del troceo de TASK-064 (F9-2 taskctl actualizar), partes TASK-064a, TASK
 
 `migrar/historia.rs` y `migrar/aplicar.rs`, con el puerto git ampliado en estrecho (decision de Carlos). Se añaden `Subtree` (solo `split -P tareas`), `Switch` y el borrado de `actualizar/formato-2` y de la rama de estado con su SHA, cada uno con su forma comprobada antes de lanzar git. Todavia sin push ni `--deshacer`.
 
+Troceo (decision de Carlos, 2026-12-11): esta tarea se queda con la parte a, la config plana y el puerto estrecho. La parte b pasa a TASK-186 (historia) y la c a TASK-187 (transaccion, vuelta atras y reanudacion), porque taskctl no trocea una parte.
+
 ## Criterios de aceptacion
-- [ ] Sin escribir nada: un `--plan` distinto del recalculado sale con 3; un hueco bloqueante, con 5; una precondicion (tarea a medias, arbol sucio o ID repetido), con 4.
-- [ ] Escribe, en orden: - el marcador; - el split (`taskcodetwo/tareas`, huerfana); - el aplanado (solo renombres, con `Migrado-desde: <sha>`); - el commit de formato 2; - la rama `actualizar/formato-2`. Despues monta `tareas/` con `estado::montaje::montar`.
-- [ ] Un fallo en cualquier paso lanza la vuelta atras: quita el worktree, vuelve a la rama y el SHA previos, y borra las dos ramas y `.git/taskcodetwo/actualizar/`. Quedan 0 refs nuevas, `git status` limpio y el mismo plan recalculado.
-- [ ] Una migracion a medias (marcador mas rama de estado cuyo arbol es el de `tareas/` en la base) se reanuda sin duplicarse.
-- [ ] Desde un worktree enlazado sale `rechazada motivo=worktree-enlazado` (MEN-4 de F9-1).
+- [ ] El puerto git acepta solo estas formas y rechaza las demas antes de lanzar git, con un test por forma rechazada: `Subcomando::Subtree` como `split -P tareas <sha>`; `Subcomando::Switch` como `switch -q <rama>`, sin `-c`, `-C`, `-f` ni `--discard-changes`; y `borrar_rama(dir, RamaPropia::{Estado,Formato2}, viejo_sha)`, que generaliza `borrar_rama_de_estado` en todos sus usos (`desinstalar` incluido).
 - [ ] La config plana de la 0.16 se lee como la 0.16 en las lineas, no solo en los valores (notas N-1 a N-4 de la ronda 4 de TASK-064a): las lineas sangradas son claves, el BOM se quita, una linea sin `:` o con la clave vacia y una clave repetida dan error. Ademas, los casos `+5`, `["a\"b", c]` y dos espacios antes de `#` en el test de `plana_016`.
 
 ## Transiciones
