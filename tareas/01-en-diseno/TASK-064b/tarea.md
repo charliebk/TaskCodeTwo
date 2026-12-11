@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1737604
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-10
@@ -41,3 +41,9 @@ Parte b del troceo de TASK-064 (F9-2 taskctl actualizar), partes TASK-064a, TASK
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-11T03:46:53Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-11T03:53:10Z | diseno | agente:a887de95bcae55ffc,a72e5934c466e79a4,af59b5230242b146c | 72 | 177844 | 1526187 | 33501 | 50 | 1737604 | - | - |
