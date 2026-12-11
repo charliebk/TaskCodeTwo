@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-186-historia-de-la-rama-de-estado-de-tc2-act
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ Parte b del troceo de TASK-064b, que ya es parte de TASK-064 y no se puede troce
 |---|---|---|---|---|
 | 2026-12-11T11:49:35Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-11T11:57:13Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-11T11:57:15Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
