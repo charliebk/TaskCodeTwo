@@ -599,11 +599,11 @@ impl Git {
 /// senal), stdout y stderr en UTF-8 con perdida. Si no llego a lanzarse,
 /// [`ErrorGit::Lanzar`].
 fn salida(r: std::io::Result<std::process::Output>) -> Result<SalidaGit, ErrorGit> {
-    let s = r.map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
+    let s = salida_cruda(r)?;
     Ok(SalidaGit {
-        codigo: s.status.code().unwrap_or(-1),
+        codigo: s.codigo,
         stdout: texto_de(&s.stdout),
-        stderr: texto_de(&s.stderr),
+        stderr: s.stderr,
     })
 }
 
@@ -1199,6 +1199,14 @@ mod tests {
             let r = git.ejecutar(Path::new("."), sub, &args);
             assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{args:?}: {r:?}");
         }
+        // Salida en bytes solo para `ls-tree` (MEN-1 de la ronda 1 de
+        // TASK-187a).
+        for sub in [Subcomando::Tag, Subcomando::CatFile, Subcomando::Show] {
+            let r = git.ejecutar_crudo(Path::new("."), sub, &[]);
+            assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{sub:?}: {r:?}");
+        }
+        let r = git.ejecutar_crudo(Path::new("."), Subcomando::LsTree, &["HEAD"]);
+        assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
         for (sub, args) in [
             (Subcomando::Subtree, vec!["split", "-P", "tareas", &sha]),
             (Subcomando::Subtree, vec!["-h"]),
