@@ -53,3 +53,8 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-11T15:18:55Z | diseno | agente:aada86e502195c449,a6d644b6ed55943af,a33939edf46d4f17a | 54 | 174388 | 976571 | 33579 | 45 | 1184592 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 0fb6a4da
+- 4D — 0fb6a4da: helper buscado (SalidaCruda, salida, exigida, partir_batch), usos buscados (Subcomando::Switch, entradas_de_arbol, Plan::hash), criterios citados (MEN-2 y MEN-3 de TASK-064b, IMP-3 y R2-1 de TASK-186), 4 tests mutados
