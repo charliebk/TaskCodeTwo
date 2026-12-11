@@ -387,6 +387,15 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      **5** hueco bloqueante (punto 8); **6** criterio de salida en rojo, con la
      vuelta atrás ya hecha. Encajan en el contrato de salida de F1-4 cuando
      F2 los fije.
+   - *Nota de TASK-187b (2026-12-11, decisión de Carlos en TASK-064b):* al
+     fijarlos, el contrato de F2-3 ya tenía el 4 y el 5 ocupados (`5` es
+     `agotada`), así que plan cambiado, precondición y hueco bloqueante salen
+     los tres **`rechazada` (3)** con su `motivo`: `plan-distinto`,
+     `precondicion` y `hueco-bloqueante`. La orden es `tc2 actualizar --plan
+     <hash>` (el hash que dio `--simular`, con el mismo `--inventario` y
+     `--config`); el hash no cuenta las acciones de estado real (rama de
+     estado y marcador), que cambian al aplicar. `--inventario` no es
+     obligatorio: sin él no se detecta ningún hueco bloqueante.
 
 2. **Qué migra** (con la tabla de campos de F1-9):
 
@@ -411,6 +420,19 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
 4. **Transacción y vuelta atrás** (TR1).
    - Precondiciones: ninguna tarea en diseño, en curso ni en revisión; árbol
      limpio; plan igual al simulado; ningún hueco bloqueante.
+   - *Nota de TASK-187b (2026-12-11, decisiones de Carlos en TASK-187):* la
+     precondición se amplía con un ID repetido en dos carpetas
+     (`id-repetido`), los ficheros ignorados o no versionados dentro de
+     `tareas/`, nombrados uno a uno (`ignorado`, `no-versionado`: la
+     migración solo mueve lo versionado), y HEAD desacoplado
+     (`head-desacoplado`: sin rama no hay vuelta atrás). Desde un worktree
+     enlazado sale `rechazada motivo=worktree-enlazado` antes de planificar.
+     El marcador es **rico**: versión, rama y SHA previos, si añadió
+     `/tareas/` a `.git/info/exclude`, y una segunda escritura con los SHA de
+     las ramas creadas, tras fijarlas; se escribe de forma atómica (temporal
+     y renombrado) con el cerrojo tomado. La vuelta atrás borra cada rama
+     solo si su punta sigue en el SHA del marcador (si no, rechaza sin
+     borrar), y para en el primer paso que falle conservando el marcador.
    - Todo en local: marcador `.git/taskcodetwo/actualizar/previo.json` con la
      rama y el SHA previos; ref de la rama de estado; rama
      `actualizar/formato-2` con un commit que quita `tareas/`, la ignora y
@@ -501,7 +523,8 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      2.0 no reescribe código ajeno por heurística).
    Sin la capacidad, el parche **se queda como hueco**. Un hueco que lee la
    forma de carpetas de la 0.16 es **bloqueante**: `actualizar` se niega
-   (código 5) sin tocar nada, porque migrar dejaría ciego al proyecto
+   (código 5; *nota de TASK-187b:* `rechazada` (3) con
+   `motivo=hueco-bloqueante`, punto 1) sin tocar nada, porque migrar dejaría ciego al proyecto
    (OpenDockTrading: su lector pasa de 94 a 0 tareas). Lo propio se queda y
    pasa a los bloques de F1-11 (comando único con perfiles, F1-7).
 
