@@ -1,0 +1,53 @@
+---
+id: TASK-187a
+titulo: "puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187)"
+tipo: feature
+sprint: 9
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: en-diseno
+plan_aprobado: false
+rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+asignado_a: charlie.bk@gmail.com
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: 1184592
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-11
+actualizado: 2026-12-11
+dependencias: [TASK-186]
+---
+## Objetivo
+
+Parte a del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b)), partes TASK-187a, TASK-187b, TASK-187c, TASK-187d, TASK-187e en la rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d.
+
+- `Switch` con `--no-guess`, `ejecutar_crudo` de bytes para `ls-tree -z` (R2-1), `Plan::hash` sin estado_real, el gitlink en `planificar` y el test MEN-3 [arquitectura].
+
+Objetivo de la tarea entera:
+
+> Parte c del troceo de TASK-064b (decision de Carlos, 2026-12-11). migrar/aplicar.rs aplica el plan en local con un diario de deshacer: marcador, historia (TASK-186), switch a actualizar/formato-2 y montaje de tareas/. Decisiones de Carlos en el plan-final de TASK-064b: hash de --plan sin estado_real; codigos del contrato (Rechazada con motivo); marcador rico con vuelta atras al entrar; worktree remove sin --force. Todavia sin push ni --deshacer.
+
+## Criterios de aceptacion
+
+- [ ] El `switch` del puerto lleva `--no-guess`: con `origin/actualizar/formato-2` y sin la rama local no la crea (MEN-2 de la ronda 1 de TASK-064b).
+- [ ] Un test con un repo real borra `actualizar/formato-2` con `borrar_rama(RamaPropia::Formato2, ..)` y comprueba que `taskcodetwo/tareas` sigue (MEN-3 de la ronda 1 de TASK-064b).
+- [ ] Una base con un submodulo (gitlink 160000) planifica: `planificar` no lo lee como blob (IMP-3 de la ronda 1 de TASK-186).
+- [ ] Una ruta UTF-8 valida con un U+FFFD literal no sale rechazada motivo=ruta-no-utf8: entradas_de_arbol comprueba los bytes crudos de `ls-tree -z` (R2-1 de la ronda 2 de TASK-186).
+- [ ] `Plan::hash` no incluye las acciones del marcador ni de la rama de estado: dos planes que solo difieren en ellas dan el mismo hash, y la salida de `--simular` no cambia.
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-11T15:12:58Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-11T15:18:55Z | diseno | agente:aada86e502195c449,a6d644b6ed55943af,a33939edf46d4f17a | 54 | 174388 | 976571 | 33579 | 45 | 1184592 | - | - |

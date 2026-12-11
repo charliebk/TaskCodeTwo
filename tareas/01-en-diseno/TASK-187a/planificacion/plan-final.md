@@ -3,7 +3,7 @@
 (Consolidado por el unificador a partir de 2 roles lanzados en paralelo, arquitectura y riesgos; son 2 porque la heuristica da complejidad media, 4 puntos. Los desacuerdos se senalan, no se promedian. Este plan no vale hasta que una persona lo apruebe con `taskctl approve`.)
 
 ## Enfoque propuesto
-Duracion estimada: 265 min (de la rama abierta al cierre con merge; senales: 2 modulos nuevos, migrar/aplicar.rs y migrar/marcador.rs, y 5 extendidos: puerto.rs, rama.rs, montaje.rs, migrar.rs y el ADR F1-12; capas git, estado y migrar; 12 criterios)
+Duracion estimada: 45 min (parte a del troceo; la tarea entera estimaba 265 min)
 - Se crean `migrar/marcador.rs` (el marcador, que hace tambien de diario de deshacer) y `migrar/aplicar.rs` (el que orquesta); `--plan <hash>` entra en `leer_opciones` (migrar.rs:510) [arquitectura].
 - Se extienden `git/puerto.rs` (`--no-guess`, `ejecutar_crudo`), `git/rama.rs` (`quitar_exclusion` y `quitar_worktree` suben desde desinstalar), `estado/montaje.rs` (`montar_bajo` con el cerrojo ya tomado) y `Plan::hash` [arquitectura].
 - Orden: puerto y lecturas, luego los rechazos sin escribir, luego el marcador y la escritura hasta `fijar`, luego switch y montaje, y por ultimo la reanudacion [arquitectura]. Las mitigaciones de riesgos de mas abajo son obligatorias.
@@ -89,3 +89,7 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; aqui se agrupan po
 - Reescribir los criterios 3 y 5 con las protecciones de riesgos: se borra solo por CAS con los SHA de la segunda escritura del marcador, y si una punta no coincide se rechaza sin borrar; una migracion completa queda terminada y nunca se deshace; «reanudable» compara la raiz (el split), no la punta; el marcador se lee antes de validar `--plan`.
 - Devolver `taskcodetwo/tareas` a su SHA previo se quita del criterio 3: TASK-186 ya rechaza una rama previa, asi que no hay `mover_rama`.
 - La precondicion se amplia con los ficheros ignorados o no versionados dentro de `tareas/` y con un HEAD desacoplado.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-11: TASK-187a, TASK-187b, TASK-187c, TASK-187d, TASK-187e, todas en la misma rama. Este plan es el de TASK-187a; las demas partes se planifican al empezarlas.

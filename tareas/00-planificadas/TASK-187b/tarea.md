@@ -1,0 +1,34 @@
+---
+id: TASK-187b
+titulo: "`--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187)"
+tipo: feature
+sprint: 9
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-11
+actualizado: 2026-12-11
+dependencias: [TASK-187a]
+---
+## Objetivo
+
+Parte b del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b)), partes TASK-187a, TASK-187b, TASK-187c, TASK-187d, TASK-187e en la rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d.
+
+- plan-distinto, hueco-bloqueante, precondicion (tarea a medias, arbol sucio, ID repetido comprobado en `planificar`) y worktree-enlazado, mas el ADR F1-12 puntos 4 y 8 [arquitectura]. Ignorados y no versionados en `tareas/` y HEAD desacoplado como precondicion [riesgos; aprobado por Carlos].
+
+## Criterios de aceptacion
+- [ ] `tc2 actualizar --plan <hash>` sin escribir nada sale Rechazada (3) con motivo=plan-distinto si el hash no es el recalculado, motivo=hueco-bloqueante con un hueco que bloquea y motivo=precondicion con una tarea a medias, el arbol sucio, un ID repetido (comprobado en planificar), ficheros ignorados o no versionados dentro de tareas/ (nombrandolos) o HEAD desacoplado: 0 refs nuevas y sin marcador.
+- [ ] Desde un worktree enlazado sale rechazada motivo=worktree-enlazado antes de planificar (MEN-4 de F9-1).
+- [ ] El ADR F1-12 anota el marcador rico en el punto 4 y que el codigo 5 del punto 8 pasa a Rechazada con motivo=hueco-bloqueante.
