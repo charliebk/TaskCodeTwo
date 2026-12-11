@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 769951
 tokens_implementacion: 15382069
-tokens_revision: 11766916
+tokens_revision: 17369617
 creado: 2026-11-14
 actualizado: 2026-12-11
 dependencias: [TASK-018, TASK-063b]
@@ -61,6 +61,7 @@ Objetivo de la tarea entera:
 | 2026-12-10T22:22:59Z | revision | agente:ac5c7c88912ce7a3d | 100 | 150655 | 6200229 | 32725 | 9 | 6383709 | 1 | rust-wasm-reviewer |
 | 2026-12-10T22:22:59Z | revision | agente:a28d38842b942d61c | 68 | 216478 | 2783508 | 13232 | 7 | 3013286 | 1 | code-quality-reviewer |
 | 2026-12-10T23:14:23Z | revision | agente:a0a78f84257a11ce2 | 46 | 120482 | 2222474 | 26919 | 2 | 2369921 | 2 | rust-wasm-reviewer |
+| 2026-12-11T02:39:58Z | revision | agente:a36eb3237ed60b892 | 98 | 139982 | 5423040 | 39581 | 7 | 5602701 | 3 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -70,13 +71,16 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 0fabe9a9
 - code-quality-reviewer — 0fabe9a9
 - 4D ronda 1 — 0fabe9a9: helper buscado (importar::fichero::sin_comillas reutilizada, crate::yaml::opciones), usos buscados (sin_comillas en importar y formato2; config_invalida e inventario_invalido en orden), criterios citados (IMP-1..3 y MEN-1..3 de rust-wasm, MEN-1..2 de code-quality, decision de Carlos sin-motivo), 9 tests mutados
+- rust-wasm-reviewer — 3dc9993b
+- 4D ronda 2 — 3dc9993b: helper buscado (sin_comillas ya no encaja: valor_016 corta en la comilla de cierre), usos buscados (sin_comillas de importar vuelve a ser privada, sin otros usos), criterios citados (NUEVO-1 de la ronda 2), 3 tests mutados
+- rust-wasm-reviewer — 677b3dd0
+- 4D ronda 3 — 677b3dd0: helper buscado (el lector de la 0.16, parseBloqueClaveValor de core/frontmatter.js, portado en vez de reglas propias), usos buscados (valor_016 solo desde plana_016; sin_comillas de importar no se toca), criterios citados (NUEVO-2 de la ronda 3, ADR F1-12 decision 2 sobre comillas simples), 7 tests mutados
 
 ## Revisores no relanzados
 
 - ronda 2: code-quality-reviewer - solo tenia hallazgos MENOR pendientes y la correccion no toca sus ficheros
-- rust-wasm-reviewer — 3dc9993b
-- 4D ronda 2 — 3dc9993b: helper buscado (sin_comillas ya no encaja: valor_016 corta en la comilla de cierre), usos buscados (sin_comillas de importar vuelve a ser privada, sin otros usos), criterios citados (NUEVO-1 de la ronda 2), 3 tests mutados
 
 ## Rondas extra
 
 - Ronda 3: la decide Carlos (2026-12-10) para que un revisor verifique la correccion de NUEVO-1 (3dc9993b), el unico hallazgo de la ronda 2
+- Ronda 4: la decide Carlos (2026-12-10) para verificar NUEVO-2, el lector de la config de la 0.16 portado tal cual (677b3dd0)
