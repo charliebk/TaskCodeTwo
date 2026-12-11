@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -32,3 +32,9 @@ Parte b del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 - [ ] `tc2 actualizar --plan <hash>` sin escribir nada sale Rechazada (3) con motivo=plan-distinto si el hash no es el recalculado, motivo=hueco-bloqueante con un hueco que bloquea y motivo=precondicion con una tarea a medias, el arbol sucio, un ID repetido (comprobado en planificar), ficheros ignorados o no versionados dentro de tareas/ (nombrandolos) o HEAD desacoplado: 0 refs nuevas y sin marcador.
 - [ ] Desde un worktree enlazado sale rechazada motivo=worktree-enlazado antes de planificar (MEN-4 de F9-1).
 - [ ] El ADR F1-12 anota el marcador rico en el punto 4 y que el codigo 5 del punto 8 pasa a Rechazada con motivo=hueco-bloqueante.
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-11T22:25:22Z | plan | automatico | persona | 0.22.0 |
