@@ -463,15 +463,7 @@ impl Git {
             ));
         }
         comprobar_argumentos(sub, args)?;
-        let s = self
-            .comando(dir, sub, args, None)
-            .output()
-            .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaCruda {
-            codigo: s.status.code().unwrap_or(-1),
-            stderr: texto_de(&s.stderr),
-            stdout: s.stdout,
-        })
+        salida_cruda(self.comando(dir, sub, args, None).output())
     }
 
     /// `git commit-tree -S <args>` en `dir`: la unica forma firmada (F4-2,
@@ -521,13 +513,8 @@ impl Git {
                 }
             });
             hijo.wait_with_output()
-        })
-        .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaCruda {
-            codigo: salida.status.code().unwrap_or(-1),
-            stderr: texto_de(&salida.stderr),
-            stdout: salida.stdout,
-        })
+        });
+        salida_cruda(salida)
     }
 
     /// Borra una rama propia de tc2 si sigue en `viejo`:
@@ -617,6 +604,16 @@ fn salida(r: std::io::Result<std::process::Output>) -> Result<SalidaGit, ErrorGi
         codigo: s.status.code().unwrap_or(-1),
         stdout: texto_de(&s.stdout),
         stderr: texto_de(&s.stderr),
+    })
+}
+
+/// Como [`salida`], con stdout en bytes: la [`SalidaCruda`].
+fn salida_cruda(r: std::io::Result<std::process::Output>) -> Result<SalidaCruda, ErrorGit> {
+    let s = r.map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
+    Ok(SalidaCruda {
+        codigo: s.status.code().unwrap_or(-1),
+        stderr: texto_de(&s.stderr),
+        stdout: s.stdout,
     })
 }
 
