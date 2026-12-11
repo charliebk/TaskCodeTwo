@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Parte b del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 |---|---|---|---|---|
 | 2026-12-11T22:25:22Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-11T22:32:26Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-11T22:32:30Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
