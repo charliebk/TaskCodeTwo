@@ -50,16 +50,42 @@ pub fn tarea(v1: &TareaV1, cuerpo: &str, estado: &str, motivo: Option<String>) -
     Tarea::desde_v1(v1, estado, motivo).escribir(&Cuerpo::leer(cuerpo))
 }
 
-/// Las claves de primer nivel de la config plana de la 0.16 con su valor
-/// como lo lee la 0.16 ([`valor_016`]). `formato` lo pone la conversion.
-pub fn plana_016(texto: &str) -> Vec<(String, Value)> {
-    texto
-        .lines()
-        .filter(|l| !l.starts_with([' ', '\t', '#', '-']))
-        .filter_map(|l| l.split_once(':'))
-        .map(|(k, v)| (k.trim().to_owned(), valor_016(v.trim())))
-        .filter(|(k, _)| !k.is_empty() && k != "formato")
-        .collect()
+/// Las claves de la config plana de la 0.16 con su valor, linea a linea
+/// como `parseBloqueClaveValor` y `parsearConfig` de la 0.16 (notas N-1 a
+/// N-4 de la ronda 4 de TASK-064a): una linea vacia o que empieza por `#`
+/// (tras quitar los blancos y el BOM) no cuenta; cualquier otra, sangrada o
+/// no, es `clave: valor` y la clave va hasta el primer `:`. Una linea sin
+/// `:`, con la clave vacia o con una clave repetida es un error, porque la
+/// 0.16 tampoco arranca con ella (la 0.16 solo rechaza repetidas las claves
+/// que conoce; aqui todas, porque la conversion no sabria cual vale).
+/// `formato` lo pone la conversion.
+pub fn plana_016(texto: &str) -> Result<Vec<(String, Value)>, Mensaje> {
+    let blanco = |c: char| c.is_whitespace() || c == '\u{feff}';
+    let mut claves: Vec<(String, Value)> = Vec::new();
+    for (n, linea) in texto.lines().enumerate() {
+        let recortada = linea.trim_matches(blanco);
+        if recortada.is_empty() || recortada.starts_with('#') {
+            continue;
+        }
+        let numero = (n + 1).to_string();
+        let Some((k, v)) = linea.split_once(':') else {
+            return Err(Mensaje::nuevo(&txt::CONFIG_016_SIN_DOS_PUNTOS)
+                .con("linea", numero)
+                .con("texto", recortada));
+        };
+        let k = k.trim_matches(blanco);
+        if k.is_empty() {
+            return Err(Mensaje::nuevo(&txt::CONFIG_016_CLAVE_VACIA).con("linea", numero));
+        }
+        if claves.iter().any(|(c, _)| c == k) {
+            return Err(Mensaje::nuevo(&txt::CONFIG_016_REPETIDA)
+                .con("linea", numero)
+                .con("clave", k));
+        }
+        claves.push((k.to_owned(), valor_016(v.trim_matches(blanco))));
+    }
+    claves.retain(|(k, _)| k != "formato");
+    Ok(claves)
 }
 
 /// Un valor de la config plana con las reglas del lector de la 0.16, el
@@ -165,7 +191,7 @@ pub fn config(texto_016: &str, declarada: &str) -> Result<String, Mensaje> {
         _ => return Err(Mensaje::nuevo(&txt::CONFIG_NO_MAPA)),
     };
     m.remove("formato");
-    for (k, valor) in plana_016(texto_016) {
+    for (k, valor) in plana_016(texto_016)? {
         match destino(&k) {
             Destino::Renombrar(ruta) => poner_si_falta(&mut m, ruta, valor),
             Destino::Retirar => {}
@@ -294,20 +320,32 @@ mod tests {
     #[test]
     fn plana_016_lee_como_la_016() {
         let s = |x: &str| Value::from(x);
-        let t = "# c\ncomando_verificacion: \"scripts\\verificar.bat\"\n  sangrada: x\nmodo_flujo: manual\nformato: 1\ntope_rondas: 3\n";
+        // N-1 y N-3 de la ronda 4 de TASK-064a: el BOM se quita, una linea
+        // sangrada es una clave y los comentarios sangrados no cuentan.
+        let t = "\u{feff}# c\ncomando_verificacion: \"scripts\\verificar.bat\"\n  sangrada: x\n\t# otro\n\nmodo_flujo: manual\nformato: 1\ntope_rondas: 3\n";
         assert_eq!(
-            plana_016(t),
+            plana_016(t).unwrap_or_default(),
             vec![
                 (
                     "comando_verificacion".to_owned(),
                     s("scripts\\verificar.bat")
                 ),
+                ("sangrada".to_owned(), s("x")),
                 ("modo_flujo".to_owned(), s("manual")),
                 ("tope_rondas".to_owned(), Value::from(3)),
             ]
         );
-        let valores =
-            |t: &str| -> Vec<Value> { plana_016(t).into_iter().map(|(_, v)| v).collect() };
+        assert_eq!(
+            plana_016("\u{feff}modo_flujo: manual\n").unwrap_or_default(),
+            vec![("modo_flujo".to_owned(), s("manual"))]
+        );
+        let valores = |t: &str| -> Vec<Value> {
+            plana_016(t)
+                .unwrap_or_default()
+                .into_iter()
+                .map(|(_, v)| v)
+                .collect()
+        };
         // Tipos (MEN-1 de la ronda 1): entre comillas es texto.
         assert_eq!(
             valores("a: \"true\"\nb: \"123\"\nc: 0123\nd: -4\ne: ~\nf: null\ng:\nh: false\n"),
@@ -325,8 +363,18 @@ mod tests {
         // Comentarios: tras la comilla de cierre o tras ` #` sin comillas
         // (NUEVO-1 de la ronda 2); `x#y` no lo es.
         assert_eq!(
-            valores("a: \"x\" # nota\nb: \"3\"#d\nc: manual # nota\nd: x#y\ne: \"a # b\" # c\n"),
-            vec![s("x"), s("3"), s("manual"), s("x#y"), s("a # b")]
+            valores(
+                "a: \"x\" # nota\nb: \"3\"#d\nc: manual # nota\nd: x#y\ne: \"a # b\" # c\nf: x  #  c\ng: +5\n"
+            ),
+            vec![
+                s("x"),
+                s("3"),
+                s("manual"),
+                s("x#y"),
+                s("a # b"),
+                s("x"),
+                s("+5")
+            ]
         );
         // Comillas dobles dentro (NUEVO-2 de la ronda 3): `\"` cierra solo
         // si no va escapada y luego es `"`; las simples se quedan.
@@ -343,9 +391,31 @@ mod tests {
         );
         // Listas en flujo, con comas dentro de comillas.
         assert_eq!(
-            valores("a: [x, \"y, z\"]\nb: []\n"),
-            vec![Value::from(vec!["x", "y, z"]), Value::Array(Vec::new())]
+            valores("a: [x, \"y, z\"]\nb: []\nc: [\"a\\\"b\", c]\n"),
+            vec![
+                Value::from(vec!["x", "y, z"]),
+                Value::Array(Vec::new()),
+                Value::from(vec!["a\"b", "c"])
+            ]
         );
+        // N-2 y N-4: lo que la 0.16 rechaza es un error con su linea.
+        for (texto, clave, linea) in [
+            (
+                "a: 1\nmodo_flujo manual\n",
+                &txt::CONFIG_016_SIN_DOS_PUNTOS,
+                "2",
+            ),
+            ("a: 1\n- x\n", &txt::CONFIG_016_SIN_DOS_PUNTOS, "2"),
+            ("  : x\n", &txt::CONFIG_016_CLAVE_VACIA, "1"),
+            ("m: a\nb: c\n  m: d\n", &txt::CONFIG_016_REPETIDA, "3"),
+        ] {
+            let r = plana_016(texto);
+            assert!(r.is_err(), "{texto:?}: {r:?}");
+            let Err(e) = r else { return };
+            assert_eq!(e.clave(), clave.clave, "{texto:?}");
+            let dice = e.texto(crate::i18n::Idioma::Es);
+            assert!(dice.starts_with(&format!("linea {linea}:")), "{dice}");
+        }
     }
 
     /// C1 y C2 de TASK-064a: la tarea convertida se lee como formato 2 con

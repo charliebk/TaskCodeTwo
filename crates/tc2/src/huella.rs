@@ -34,6 +34,10 @@ pub const NOMBRE: &str = nombre!();
 /// Rama huerfana del estado (ADR F1-1 con el nombre de F1-12 D1a).
 pub const RAMA_ESTADO: &str = concat!(nombre!(), "/tareas");
 
+/// Rama que deja `tc2 actualizar` con el proyecto en formato 2 (ADR F1-12
+/// punto 4): la persona la integra cuando quiere.
+pub const RAMA_FORMATO_2: &str = "actualizar/formato-2";
+
 /// Prefijo de las unicas refs que escribe la 2.0 (y `update-ref` acepta).
 pub const PREFIJO_REFS: &str = concat!("refs/", nombre!(), "/");
 

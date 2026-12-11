@@ -30,7 +30,9 @@ pub use guardar::{
     TAMANO_MAX, guardar, guardar_todo,
 };
 pub use notas::{es_merge_del_primer_padre, merge_con_segundo_padre, notas_release};
-pub use puerto::{ErrorGit, Git, PREFIJO_REFS_PROPIAS, SalidaCruda, SalidaGit, Subcomando};
+pub use puerto::{
+    ErrorGit, Git, PREFIJO_REFS_PROPIAS, RamaPropia, SalidaCruda, SalidaGit, Subcomando,
+};
 pub use rama::{
     comprobar_id, comprobar_id_salvo, crear_rama_y_worktree, fechas_de_ramas, ids_con_rama,
     localizar_principal, partes_de_rama, reanudar, validar_base,

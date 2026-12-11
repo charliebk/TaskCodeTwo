@@ -743,3 +743,32 @@ fn simular_con_config_declarada() {
         );
     }
 }
+
+/// TASK-064b (N-4 de la ronda 4 de TASK-064a): una config de la 0.16 que la
+/// 0.16 rechaza no se migra; sale rechazada con su linea y sin tocar nada.
+#[test]
+fn config_016_que_la_016_rechaza() {
+    let f = Fixture::nueva("actualizar-config-016-rechazada");
+    let repo = repo(&f);
+    let config = repo.join(".taskcode/config.yml");
+    let texto = std::fs::read_to_string(&config).unwrap();
+    escribir(
+        &repo,
+        ".taskcode/config.yml",
+        &format!("{texto}rama_base: main\n"),
+    );
+    f.crudo(&repo, &["commit", "-q", "-am", "repetida"]);
+    let antes = instantanea(&repo);
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(3), "actualizar rechazada motivo=config-016\n"),
+        "{err}"
+    );
+    assert!(err.contains("la config de la 0.16 no vale"), "{err}");
+    assert!(
+        err.contains("la clave \"rama_base\" esta repetida"),
+        "{err}"
+    );
+    assert_eq!(instantanea(&repo), antes, "--simular ha escrito");
+}

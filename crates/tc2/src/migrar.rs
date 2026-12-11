@@ -282,12 +282,12 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
 /// retirar o conservar, [`formato2::destino`]) y la de `formato: 2`, con el
 /// hash de la config que se escribira (`convertida`) o `a-declarar` si el
 /// proyecto no ha dado la suya (`--config`, TASK-064a).
-fn config(texto: Option<&str>, convertida: Option<&str>) -> Vec<Accion> {
-    let mut v: Vec<Accion> = formato2::plana_016(texto.unwrap_or_default())
-        .into_iter()
+fn config(plana: &[(String, serde_json::Value)], convertida: Option<&str>) -> Vec<Accion> {
+    let mut v: Vec<Accion> = plana
+        .iter()
         .map(|(k, _)| {
             let ruta = format!("{CONFIG}#{k}");
-            match formato2::destino(&k) {
+            match formato2::destino(k) {
                 formato2::Destino::Renombrar(a) => {
                     Accion::nueva(ruta, "config", "renombrar").con("a", a.join("."))
                 }
@@ -438,12 +438,19 @@ pub fn planificar(
         }
         _ => {}
     }
+    // La 0.16 rechaza su config si una linea no vale (TASK-064b): migrarla
+    // tal cual inventaria claves que la 0.16 nunca leyo.
+    let plana = formato2::plana_016(texto_config.as_deref().unwrap_or_default()).map_err(|e| {
+        Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "config-016")
+            .diagnostico(crate::i18n::Mensaje::nuevo(&txt::CONFIG_016).con_mensaje("error", e))
+    })?;
     let convertida = declarada
         .map(|d| formato2::config(texto_config.as_deref().unwrap_or_default(), d))
         .transpose()
         .map_err(config_invalida)?;
     let mut acciones = movimientos(&vista, &mut plan)?;
-    acciones.extend(config(texto_config.as_deref(), convertida.as_deref()));
+    acciones.extend(config(&plana, convertida.as_deref()));
     let sucio = arbol_sucio(g, &principal)?;
     if sucio > 0 {
         plan.precondiciones += 1;
