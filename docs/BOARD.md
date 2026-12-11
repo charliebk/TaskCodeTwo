@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-11. No editar a mano.
 
-## Planificadas (00-planificadas) — 23
+## Planificadas (00-planificadas) — 22
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -28,11 +28,10 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
-TASK-186   historia de la rama de estado de tc2 actualizar (parte b de TASK-064b)                           (sin asignar)
 TASK-187   transaccion, vuelta atras y reanudacion de tc2 actualizar (parte c de TASK-064b)                 (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 179
+## Terminadas (04-terminadas) — 180
 
 ```text
 ID         Titulo                                                                                                                     Asignado
@@ -216,4 +215,5 @@ TASK-183   unificar los comparadores de globs                                   
 TASK-184   tc2 resultado: escribir el Resultado de una tarea en la rama de estado                                                     charlie.bk@gmail.com
 TASK-185a  `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185)                                                                charlie.bk@gmail.com
 TASK-185b  `metricas --acierto` con el modelo usado (parte b de TASK-185)                                                             charlie.bk@gmail.com
+TASK-186   historia de la rama de estado de tc2 actualizar (parte b de TASK-064b)                                                     charlie.bk@gmail.com
 ```

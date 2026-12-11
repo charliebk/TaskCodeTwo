@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-186-historia-de-la-rama-de-estado-de-tc2-act
 asignado_a: charlie.bk@gmail.com
@@ -69,6 +69,7 @@ En la ronda 1, los tests de `doctor` se colgaron en la maquina del revisor; no t
 | 2026-12-11T11:57:15Z | start | automatico | persona | 0.22.0 |
 | 2026-12-11T13:36:39Z | review | automatico | persona | 0.22.0 |
 | 2026-12-11T14:39:59Z | review | automatico | persona | 0.22.0 |
+| 2026-12-11T15:12:23Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -85,3 +86,10 @@ En la ronda 1, los tests de `doctor` se colgaron en la maquina del revisor; no t
 - 4D — 8073b913: helper buscado (git::estado::construir_commit, leer_blobs, Temporal, hashear y con_entrada reutilizados; el bucle de hash-object sale a entradas_de_cambios compartido; estado::transaccion::adelantar pasada a pub(crate) sin copiarla; la conversion de una tarea sale de movimientos a convertida/tarea_2, el mismo camino que el hash del plan), usos buscados (construir_commit_de_entradas solo desde migrar::historia; adelantar y Tareas solo desde transaccion y historia; entradas_de_cambios desde construir_commit_sellado y construir_commit_de_entradas), criterios citados (C1 a C4 de TASK-186, decision de Carlos sobre la rama previa, ADR F1-12 punto 3, F1-4 D3), 11 tests mutados
 - rust-wasm-reviewer — 3a4e3dac
 - 4D ronda 2 — 3a4e3dac: helper buscado (Informe, Mensaje y el catalogo git para el rechazo; repo_016 y preparar reutilizados en los tests), usos buscados (entradas_de_arbol solo desde migrar::historia; con_tareas_ignoradas solo desde construir), criterios citados (IMP-1, IMP-2 y MEN-1 de la ronda 1; IMP-3, MEN-2 y MEN-3 pasan a TASK-187), 5 tests mutados
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 195 min
+- Paso de la hora: 195 min reales frente a 60 estimados
+- Cierre (finish): 1407 s, de 2026-12-11T14:48:56Z a 2026-12-11T15:12:23Z
