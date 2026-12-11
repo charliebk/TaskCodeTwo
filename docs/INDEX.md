@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-064a — conversion a formato 2 y plan con hash de contenido (parte a de TASK-064) · etiquetas: (sin etiquetas) · rama feature/task-064-f9-2-taskctl-actualizar · terminada 2026-12-11 · tareas/04-terminadas/TASK-064a/
 - TASK-063b — bloques de adopcion (uso, hecho a mano, sin clasificar) (parte b de TASK-063) · etiquetas: (sin etiquetas) · rama feature/task-063-f9-1-taskctl-actualizar-simular · terminada 2026-12-10 · tareas/04-terminadas/TASK-063b/
 - TASK-063a — planificar y --simular con movimientos, config, precondiciones y estado real (parte a de TASK-063) · etiquetas: (sin etiquetas) · rama feature/task-063-f9-1-taskctl-actualizar-simular · terminada 2026-12-10 · tareas/04-terminadas/TASK-063a/
 - TASK-185b — `metricas --acierto` con el modelo usado (parte b de TASK-185) · etiquetas: metricas, coste · rama feature/task-185-columna-modelo-en-coste-para-medir-el-mo · terminada 2026-12-10 · tareas/04-terminadas/TASK-185b/
