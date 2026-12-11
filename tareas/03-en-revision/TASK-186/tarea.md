@@ -40,6 +40,7 @@ Parte b del troceo de TASK-064b, que ya es parte de TASK-064 y no se puede troce
 | 2026-12-11T11:57:13Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-11T11:57:15Z | start | automatico | persona | 0.22.0 |
 | 2026-12-11T13:36:39Z | review | automatico | persona | 0.22.0 |
+| 2026-12-11T14:39:59Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
