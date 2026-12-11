@@ -76,7 +76,7 @@ fn repo(f: &Fixture) -> PathBuf {
     escribir(
         &repo,
         ".taskcode/config.yml",
-        "# comentario: con dos puntos\nmodo_flujo: automatico\ncomando_verificacion: cargo test\ntimeout_verificacion: 60\nformato: 1\n",
+        "# comentario: con dos puntos\nrama_base: develop\nmodo_flujo: automatico\ncomando_verificacion: cargo test\ntimeout_verificacion: 60\nformato: 1\n",
     );
     f.crudo(&repo, &["add", "-A"]);
     f.crudo(&repo, &["commit", "-q", "-m", "tareas"]);
@@ -125,27 +125,44 @@ fn simular_lista_el_plan_sin_tocar_nada() {
     let (_, otra, _) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
     assert_eq!(otra, out);
     for esperado in [
-        "accion ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-retiradas=2\n",
+        "accion ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-retiradas=2 hash=",
         "accion ruta=tareas/02-en-curso/TASK-002 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-curso\n",
-        "decision=descartar a=TASK-003 estado=descartada claves-retiradas=2 motivo=La%20cubre%20la%20TASK-001.%20Sin%20mas.\n",
+        "decision=descartar a=TASK-003 estado=descartada claves-retiradas=2 motivo=La%20cubre%20la%20TASK-001.%20Sin%20mas. hash=",
+        // IMP-1 de rust-wasm, ronda 1: sin motivo no hay hash y bloquea.
         "decision=descartar a=TASK-004 estado=descartada claves-retiradas=2 motivo=a-pedir\n",
+        "accion ruta=tareas/05-archivadas/TASK-004 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=sin-motivo\n",
         "accion ruta=.taskcode/config.yml#modo_flujo clase=config dueno=taskcode-0.16 decision=conservar\n",
         "accion ruta=.taskcode/config.yml#comando_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=verificacion.comando\n",
-        "accion ruta=.taskcode/config.yml#timeout_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=perfiles.completa.timeout\n",
+        "accion ruta=.taskcode/config.yml#timeout_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=verificacion.perfiles.completa.timeout\n",
         "accion ruta=tareas/01-en-diseno/TASK-005 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-diseno\n",
         "accion ruta=tareas/03-en-revision/TASK-006 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-revision\n",
         "decision=mover a=TASK-007 estado=planificada claves-retiradas=0 aviso=ilegible\n",
-        "accion ruta=tareas/04-terminadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=terminada claves-retiradas=2 aviso=id-repetido\n",
-        "accion ruta=.taskcode/config.yml#formato clase=config dueno=taskcode-0.16 decision=anadir valor=2\n",
+        "accion ruta=tareas/04-terminadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=terminada claves-retiradas=2 aviso=id-repetido hash=",
+        "accion ruta=.taskcode/config.yml#formato clase=config dueno=taskcode-0.16 decision=a-declarar valor=2\n",
         "accion ruta=taskcodetwo/tareas clase=rama-de-estado dueno=taskcode-0.16 decision=crear\n",
         "clase=marcador dueno=taskcode-0.16 decision=ausente\n",
         "decision=mover a=TASK-007 estado=terminada claves-retiradas=0 aviso=ilegible,id-repetido\n",
-        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=3 nombran=0 sin-clasificar=0 plan=",
+        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=4 nombran=0 sin-clasificar=0 plan=",
         "accion ruta=- clase=hecho-a-mano dueno=taskcode-0.16 decision=sin-inventario\n",
     ] {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
     }
     assert_eq!(out.matches("config.yml#formato").count(), 1, "{out}");
+    // TASK-064a: el hash es del `tarea.md` convertido, no del original: las
+    // dos TASK-001 tienen el mismo texto y estado distinto.
+    let hash_de = |carpeta: &str| {
+        out.lines()
+            .find(|l| {
+                l.starts_with(&format!(
+                    "accion ruta=tareas/{carpeta}/TASK-001 clase=tarea"
+                ))
+            })
+            .and_then(|l| l.rsplit("hash=").next())
+            .map(str::to_owned)
+    };
+    let (h1, h2) = (hash_de("00-planificadas"), hash_de("04-terminadas"));
+    assert!(h1.as_ref().is_some_and(|h| h.len() == 64), "{out}");
+    assert_ne!(h1, h2, "{out}");
     assert!(!out.contains("ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-retiradas=2 aviso"), "{out}");
     assert!(!out.contains("arbol-sucio"), "{out}");
 
@@ -604,5 +621,125 @@ fn hecho_a_mano_casos() {
         "accion ruta=docs/muchas.md clase=sin-clasificar dueno=taskcode-0.16 decision=informar lineas=8 en=1,2,3,4,5,6\n",
     ] {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
+    }
+}
+
+/// Lo que el proyecto declara de la config de la 2.0 (`--config`).
+const DECLARADA: &str =
+    "verificacion:\n  shell: 'bash'\n  perfiles:\n    completa:\n      runner: {github: 'linux'}\n";
+
+/// C3 y C4 de TASK-064a: con `--config` (fuera del repo, en cualquier orden)
+/// la accion de `formato` lleva el hash de la config que se escribira, que
+/// cambia con lo declarado; la clave de la 0.16 que la 2.0 no tiene se
+/// retira. Una config declarada que no vale, o que no se lee, es
+/// `error motivo=config`; repetir la opcion o dejarla sin valor, uso.
+#[test]
+fn simular_con_config_declarada() {
+    let f = Fixture::nueva("actualizar-config-declarada");
+    let repo = repo(&f);
+    let declarada = f.raiz.join("config-2.yml");
+    let ruta = declarada.to_str().unwrap().to_owned();
+    std::fs::write(&declarada, DECLARADA).unwrap();
+    let antes = instantanea(&repo);
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--config", &ruta, "--simular"],
+    );
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert_eq!(instantanea(&repo), antes, "--simular ha escrito");
+    let formato = |s: &str| {
+        s.lines()
+            .find(|l| l.contains("config.yml#formato"))
+            .map(str::to_owned)
+            .unwrap_or_default()
+    };
+    let linea = formato(&out);
+    assert!(
+        linea.starts_with("accion ruta=.taskcode/config.yml#formato clase=config dueno=taskcode-0.16 decision=anadir valor=2 hash="),
+        "{out}"
+    );
+    assert!(
+        out.contains("accion ruta=.taskcode/config.yml#rama_base clase=config dueno=taskcode-0.16 decision=retirar\n"),
+        "{out}"
+    );
+    let (_, otra, _) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--config", &ruta],
+    );
+    assert_eq!(otra, out);
+    std::fs::write(&declarada, DECLARADA.replace("bash", "sh")).unwrap();
+    let (_, cambiada, _) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--config", &ruta],
+    );
+    assert_ne!(formato(&cambiada), linea, "{cambiada}");
+    // Y con la 0.16: la misma declarada con otro timeout da otro hash.
+    std::fs::write(&declarada, DECLARADA).unwrap();
+    let config = repo.join(".taskcode/config.yml");
+    let texto = std::fs::read_to_string(&config).unwrap();
+    escribir(
+        &repo,
+        ".taskcode/config.yml",
+        &texto.replace("timeout_verificacion: 60", "timeout_verificacion: 90"),
+    );
+    f.crudo(&repo, &["commit", "-q", "-am", "timeout"]);
+    let (_, timeout, _) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--config", &ruta],
+    );
+    assert!(
+        formato(&timeout).contains("decision=anadir valor=2 hash="),
+        "{timeout}"
+    );
+    assert_ne!(formato(&timeout), linea, "{timeout}");
+
+    for (texto, falta) in [
+        ("a: [\n", "no es un mapa YAML"),
+        ("- a\n", "tiene que ser un mapa YAML"),
+        (
+            "verificacion:\n  perfiles:\n    completa:\n      runner: {github: 'linux'}\n",
+            "verificacion",
+        ),
+    ] {
+        std::fs::write(&declarada, texto).unwrap();
+        let (c, out, err) = correr(
+            &repo,
+            f.entorno(),
+            &["actualizar", "--simular", "--config", &ruta],
+        );
+        assert_eq!(
+            (c, out.as_str()),
+            (Some(1), "actualizar error motivo=config\n"),
+            "{texto}"
+        );
+        assert!(err.contains("la config declarada no vale"), "{err}");
+        assert!(err.contains(falta), "{err}");
+    }
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--config", "no-existe.yml"],
+    );
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(1), "actualizar error motivo=config\n")
+    );
+    assert!(err.contains("no se puede leer no-existe.yml"), "{err}");
+    for args in [
+        &["actualizar", "--simular", "--config", "a", "--config", "b"][..],
+        &["actualizar", "--simular", "--config"][..],
+        &["actualizar", "--config", "a"][..],
+        &["actualizar", "--simular", "--simular"][..],
+    ] {
+        let (c, out, _) = correr(&repo, f.entorno(), args);
+        assert_eq!(
+            (c, out.as_str()),
+            (Some(2), "actualizar uso motivo=argumentos\n"),
+            "{args:?}"
+        );
     }
 }

@@ -15,12 +15,17 @@
 //! en diseno, en curso o en revision; arbol sucio) y el estado real. Con
 //! `formato: 2` el plan sale vacio. Los bloques de adopcion (uso de campos,
 //! hecho a mano con `--inventario` y lo que nombra TaskCode sin clasificar)
-//! estan en [`adopcion`] (TASK-063b).
+//! estan en [`adopcion`] (TASK-063b). La conversion a formato 2 esta en
+//! [`formato2`] (TASK-064a): cada tarea lleva el `hash` del `tarea.md` que
+//! se escribira y `formato`, el de la config de la 2.0 que sale de la de la
+//! 0.16 y de la que declara el proyecto con `--config` (`a-declarar` sin
+//! ella).
 //!
 //! La orden la despacha `actualizar` sin `--cli` (`--cli` es la
 //! autoactualizacion de F2-12, [`crate::actualizar_cli`]).
 
 pub mod adopcion;
+pub mod formato2;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -52,13 +57,6 @@ const A_MEDIAS: [&str; 3] = ["en-diseno", "en-curso", "en-revision"];
 
 /// Claves del frontmatter de la 0.16 que la 2.0 retira (F1-9).
 const RETIRADAS: [&str; 2] = ["revision_codex", "ultimo_commit_revisado"];
-
-/// Claves de la config de la 0.16 que cambian de nombre (ADR F1-12
-/// decision 2); las demas pasan tal cual.
-const CONFIG_RENOMBRADAS: [(&str, &str); 2] = [
-    ("comando_verificacion", "verificacion.comando"),
-    ("timeout_verificacion", "perfiles.completa.timeout"),
-];
 
 /// Ruta de la config.
 const CONFIG: &str = crate::config::RUTA;
@@ -200,18 +198,13 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
         // destino; el plan lo dice (F9-2 no podra aplicarlo asi).
         let repetido = !vistos.insert(id.clone());
         let doc = texto.as_deref().map(crate::tarea::leer);
-        let retiradas = match &doc {
-            Some(Ok(Documento::Formato1(..))) => {
-                let fm = texto
-                    .as_deref()
-                    .and_then(|t| crate::tarea::yaml::partir(t).ok());
-                if let Some(p) = &fm {
-                    plan.uso.sumar(&p.yaml());
-                }
-                RETIRADAS
-                    .iter()
-                    .filter(|k| fm.as_ref().is_some_and(|p| p.tiene(k)))
-                    .count()
+        let partes = texto
+            .as_deref()
+            .and_then(|t| crate::tarea::yaml::partir(t).ok());
+        let retiradas = match (&doc, &partes) {
+            (Some(Ok(Documento::Formato1(..))), Some(p)) => {
+                plan.uso.sumar(&p.yaml());
+                RETIRADAS.iter().filter(|k| p.tiene(k)).count()
             }
             _ => 0,
         };
@@ -228,14 +221,19 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
             .con("estado", estado)
             .con("claves-retiradas", retiradas.to_string());
         let mut avisos = Vec::new();
-        match &doc {
+        let m = match &doc {
             Some(Ok(d)) if estado == "descartada" => {
-                a = a.con("motivo", motivo(d).unwrap_or_else(|| "a-pedir".to_owned()));
+                let m = motivo(d);
+                a = a.con("motivo", m.clone().unwrap_or_else(|| "a-pedir".to_owned()));
+                m
             }
-            Some(Ok(_)) => {}
+            Some(Ok(_)) => None,
             // Una tarea que no se lee se mueve igual; el plan lo dice.
-            _ => avisos.push("ilegible"),
-        }
+            _ => {
+                avisos.push("ilegible");
+                None
+            }
+        };
         if repetido {
             avisos.push("id-repetido");
         }
@@ -244,7 +242,30 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
         if !avisos.is_empty() {
             a = a.con("aviso", avisos.join(","));
         }
+        // El hash del `tarea.md` que se escribira, al final (TASK-064a): el
+        // plan describe el contenido, no solo el movimiento. Solo si la 2.0
+        // lo lee; si no, bloquea (IMP-1 de la ronda 1): una archivada sin
+        // `## Descartada` no tiene motivo y el ADR dice «a pedir» (decision
+        // de Carlos: la persona lo escribe en la 0.16 antes de aplicar).
+        let mut bloquea = None;
+        if let (Some(Ok(Documento::Formato1(v1, _))), Some(p)) = (&doc, &partes) {
+            let sin_motivo = estado == "descartada" && m.is_none();
+            let nuevo = formato2::tarea(v1, p.cuerpo, estado, m);
+            if crate::tarea::leer(&nuevo).is_ok() {
+                a = a.con("hash", distribucion::sha256::hex(nuevo.as_bytes()));
+            } else if sin_motivo {
+                bloquea = Some("sin-motivo");
+            } else {
+                bloquea = Some("no-convertible");
+            }
+        }
         acciones.push(a);
+        if let Some(motivo) = bloquea {
+            plan.precondiciones += 1;
+            acciones.push(
+                Accion::nueva(carpeta.clone(), "precondicion", "bloquea").con("motivo", motivo),
+            );
+        }
         if A_MEDIAS.contains(&estado) {
             plan.precondiciones += 1;
             acciones.push(
@@ -257,30 +278,31 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
     Ok(acciones)
 }
 
-/// Las claves de primer nivel de la config plana de la 0.16, en orden.
-fn claves_016(texto: &str) -> Vec<String> {
-    texto
-        .lines()
-        .filter(|l| !l.starts_with([' ', '\t', '#', '-']))
-        .filter_map(|l| l.split_once(':').map(|(k, _)| k.trim().to_owned()))
-        // `formato` lo fija la accion `anadir` (MEN-2 de la ronda 1).
-        .filter(|k| !k.is_empty() && k != "formato")
-        .collect()
-}
-
-/// La config antes y despues: una accion por clave y la de `formato: 2`.
-fn config(texto: Option<&str>) -> Vec<Accion> {
-    let mut v: Vec<Accion> = claves_016(texto.unwrap_or_default())
+/// La config antes y despues: una accion por clave de la 0.16 (renombrar,
+/// retirar o conservar, [`formato2::destino`]) y la de `formato: 2`, con el
+/// hash de la config que se escribira (`convertida`) o `a-declarar` si el
+/// proyecto no ha dado la suya (`--config`, TASK-064a).
+fn config(texto: Option<&str>, convertida: Option<&str>) -> Vec<Accion> {
+    let mut v: Vec<Accion> = formato2::plana_016(texto.unwrap_or_default())
         .into_iter()
-        .map(|k| {
+        .map(|(k, _)| {
             let ruta = format!("{CONFIG}#{k}");
-            match CONFIG_RENOMBRADAS.iter().find(|(de, _)| *de == k) {
-                Some((_, a)) => Accion::nueva(ruta, "config", "renombrar").con("a", *a),
-                None => Accion::nueva(ruta, "config", "conservar"),
+            match formato2::destino(&k) {
+                formato2::Destino::Renombrar(a) => {
+                    Accion::nueva(ruta, "config", "renombrar").con("a", a.join("."))
+                }
+                formato2::Destino::Retirar => Accion::nueva(ruta, "config", "retirar"),
+                formato2::Destino::Conservar => Accion::nueva(ruta, "config", "conservar"),
             }
         })
         .collect();
-    v.push(Accion::nueva(format!("{CONFIG}#formato"), "config", "anadir").con("valor", "2"));
+    let ruta = format!("{CONFIG}#formato");
+    v.push(match convertida {
+        Some(c) => Accion::nueva(ruta, "config", "anadir")
+            .con("valor", "2")
+            .con("hash", distribucion::sha256::hex(c.as_bytes())),
+        None => Accion::nueva(ruta, "config", "a-declarar").con("valor", "2"),
+    });
     v
 }
 
@@ -318,13 +340,26 @@ fn arbol_sucio(g: &Git, dir: &Path) -> Result<usize, Informe> {
     Ok(s.lines().filter(|l| !l.trim().is_empty()).count())
 }
 
+/// Un fichero declarado que no vale: `error motivo=<motivo>` con `texto`
+/// y el error (MEN-3 de rust-wasm y MEN-2 de code-quality, ronda 1).
+fn declarado_invalido(
+    motivo: &str,
+    texto: &'static crate::i18n::Texto,
+    error: crate::i18n::Mensaje,
+) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Error)
+        .con("motivo", motivo)
+        .diagnostico(crate::i18n::Mensaje::nuevo(texto).con_mensaje("error", error))
+}
+
+/// La config declarada que no vale: `error motivo=config`.
+fn config_invalida(error: crate::i18n::Mensaje) -> Informe {
+    declarado_invalido("config", &txt::CONFIG_INVALIDA, error)
+}
+
 /// Un inventario que no vale: `error motivo=inventario`.
 fn inventario_invalido(error: crate::i18n::Mensaje) -> Informe {
-    Informe::nuevo(NOMBRE, Resultado::Error)
-        .con("motivo", "inventario")
-        .diagnostico(
-            crate::i18n::Mensaje::nuevo(&txt::INVENTARIO_INVALIDO).con_mensaje("error", error),
-        )
+    declarado_invalido("inventario", &txt::INVENTARIO_INVALIDO, error)
 }
 
 /// Los bloques de adopcion (TASK-063b): uso, hecho a mano y lo que nombra
@@ -369,6 +404,7 @@ pub fn planificar(
     g: &Git,
     dir: &Path,
     inventario: Option<&[adopcion::Practica]>,
+    declarada: Option<&str>,
 ) -> Result<Plan, Informe> {
     let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
     let Some(c) = git::commit_de(g, &principal, NOMBRE, "HEAD")? else {
@@ -402,8 +438,12 @@ pub fn planificar(
         }
         _ => {}
     }
+    let convertida = declarada
+        .map(|d| formato2::config(texto_config.as_deref().unwrap_or_default(), d))
+        .transpose()
+        .map_err(config_invalida)?;
     let mut acciones = movimientos(&vista, &mut plan)?;
-    acciones.extend(config(texto_config.as_deref()));
+    acciones.extend(config(texto_config.as_deref(), convertida.as_deref()));
     let sucio = arbol_sucio(g, &principal)?;
     if sucio > 0 {
         plan.precondiciones += 1;
@@ -419,14 +459,18 @@ pub fn planificar(
     Ok(plan)
 }
 
-/// Lee `--simular [--inventario <ruta>]` (sin `--json`): actualizar de
-/// verdad es de F9-2. Devuelve la ruta del inventario.
-fn leer_opciones(args: &[String]) -> Result<Option<PathBuf>, Informe> {
-    let simular = |a: &String| a == "--simular";
-    match args {
-        [a] if simular(a) => Ok(None),
-        [a, b, r] | [b, r, a] if simular(a) && b == "--inventario" => Ok(Some(PathBuf::from(r))),
-        _ => Err(Informe::nuevo(NOMBRE, Resultado::Uso)
+/// Las rutas de `--inventario` y `--config`.
+#[derive(Default)]
+struct Opciones {
+    inventario: Option<PathBuf>,
+    config: Option<PathBuf>,
+}
+
+/// Lee `--simular [--inventario <ruta>] [--config <ruta>]`, en cualquier
+/// orden y cada una una vez (sin `--json`): actualizar de verdad es de F9-2.
+fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
+    let uso = || {
+        Informe::nuevo(NOMBRE, Resultado::Uso)
             .con(
                 "motivo",
                 if args.is_empty() {
@@ -435,27 +479,54 @@ fn leer_opciones(args: &[String]) -> Result<Option<PathBuf>, Informe> {
                     "argumentos"
                 },
             )
-            .diagnostico(&txt::USO_ACTUALIZAR)),
+            .diagnostico(&txt::USO_ACTUALIZAR)
+    };
+    let mut o = Opciones::default();
+    let mut simular = false;
+    let mut resto = args.iter();
+    while let Some(a) = resto.next() {
+        let hueco = match a.as_str() {
+            "--simular" if !simular => {
+                simular = true;
+                continue;
+            }
+            "--inventario" => &mut o.inventario,
+            "--config" => &mut o.config,
+            _ => return Err(uso()),
+        };
+        match (hueco.is_none(), resto.next()) {
+            (true, Some(r)) => *hueco = Some(PathBuf::from(r)),
+            _ => return Err(uso()),
+        }
     }
+    if simular { Ok(o) } else { Err(uso()) }
+}
+
+/// El texto del fichero `r` (relativo a `dir`) o el error con `ilegible`.
+fn leer_fichero(dir: &Path, r: &Path) -> Result<String, crate::i18n::Mensaje> {
+    std::fs::read_to_string(dir.join(r)).map_err(|e| {
+        crate::i18n::Mensaje::nuevo(&txt::FICHERO_ILEGIBLE)
+            .con("ruta", r.display().to_string())
+            .con("error", e.to_string())
+    })
 }
 
 /// La orden `actualizar --simular` en `dir`.
 pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -> Salida {
-    let plan = match leer_opciones(args).and_then(|ruta| {
-        let inventario = match ruta {
+    let plan = match leer_opciones(args).and_then(|o| {
+        let inventario = match &o.inventario {
             Some(r) => Some(
-                std::fs::read_to_string(dir.join(&r))
-                    .map_err(|e| {
-                        crate::i18n::Mensaje::nuevo(&txt::INVENTARIO_ILEGIBLE)
-                            .con("ruta", r.display().to_string())
-                            .con("error", e.to_string())
-                    })
+                leer_fichero(dir, r)
                     .and_then(|t| adopcion::leer_inventario(&t))
                     .map_err(inventario_invalido)?,
             ),
             None => None,
         };
-        planificar(g, dir, inventario.as_deref())
+        let declarada = match &o.config {
+            Some(r) => Some(leer_fichero(dir, r).map_err(config_invalida)?),
+            None => None,
+        };
+        planificar(g, dir, inventario.as_deref(), declarada.as_deref())
     }) {
         Ok(p) => p,
         Err(i) => return i.salida_en(json, idioma),
