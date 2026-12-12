@@ -42,6 +42,11 @@ Objetivo de la tarea entera:
 - [ ] `Fixture::equipo` devuelve tres clones identificados (ana, beto, carla) y lo usan `toma.rs` C1 y `solape.rs::escena`
 - [ ] `cargo test -p tc2 --test alta --test importar --test toma --test solape` en verde sin cambiar ninguna asercion
 
+## Autorrevision
+- 4D — 4b3ec0d3: helper buscado (no habia barrera comun ni «clon + identidad» en `comun`); usos buscados con grep de `Barrier::new` (4 sitios: `alta.rs` x2, `importar.rs`, `toma.rs`; todos migrados a `comun::a_la_vez`, ninguno excluido; `estado_concurrencia.rs` usa barrera de fichero entre procesos y no entra) y de `clon_github` seguido de `identificar` (10 sitios en `ciclo.rs` x4, `estimacion.rs`, `liberar.rs` x4 via `clon_de_beto`, `solape.rs`, `toma.rs`; todos migrados a `Fixture::clon_de`/`Fixture::equipo`); criterios citados: los tres de la parte a; 2 mutaciones (quitar la identidad en `clon_de` y perder un resultado en `a_la_vez`) ponen rojo `toma::c1_dos_clones_a_la_vez_solo_uno_la_toma`.
+- Desviacion acotada del plan: `Fixture::equipo` es generico en el numero de personas (`[(id, login); N]`) en vez de fijar ana, beto y carla, porque `toma.rs` C1 y `solape.rs::escena` usan dos personas (luis en solape); la parte b lo llama con beto y carla.
+- `cargo test -p tc2 --test alta --test importar --test toma --test solape --test ciclo --test estimacion --test liberar`: 104 tests en verde, sin cambiar ninguna asercion; `cargo clippy -p tc2 --tests -- -D warnings` limpio.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
