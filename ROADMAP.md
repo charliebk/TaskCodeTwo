@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-187e, TASK-129, TASK-180b
+- **En marcha:** TASK-187e (en diseño)
+- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -231,7 +231,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-187b | `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187) | — | TASK-187a | ✅ terminada |
 | — | TASK-187c | marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187) | — | TASK-187b | ✅ terminada |
 | — | TASK-187d | comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187) | — | TASK-187c | ✅ terminada |
-| 6 | TASK-187e | reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) | — | TASK-187d | lista para empezar |
+| 6 | TASK-187e | reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) | — | TASK-187d | ▶ en diseño |
 | 7 | TASK-064c | criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064) | — | TASK-187e | espera a TASK-187e |
 | 8 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | espera a TASK-064c |
 | 9 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | espera a TASK-064c |
