@@ -48,3 +48,9 @@ Parte c del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-12T11:49:29Z | diseno | agente:a1c52ad775aa8b8aa | 54 | 95703 | 1670476 | 26881 | 37 | 1793114 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 79d7fd57
+- code-quality-reviewer — 79d7fd57
+- 4D — 79d7fd57: helper buscado (escritura::atomica, Cerrojo, borrar_rama, excluir, error_de_fichero, fixtures repo_016/preparar), usos buscados (exclude/excluir/borrar_rama: inversa de exclude y borrar_propia unificadas con desinstalar), criterios citados, 12 tests mutados
