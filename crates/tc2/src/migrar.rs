@@ -766,8 +766,8 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
 /// `--plan <hash>` con el plan ya calculado y el cerrojo tomado. Un rechazo
 /// de [`aplicar::validar`] lleva delante las lineas de sus causas y no
 /// escribe nada; si nada lo impide, [`aplicar::ejecutar`] escribe hasta
-/// `fijar`, cambia y monta, y lo deshace (el ensayo de TASK-187c y 187d), y sale `rechazada
-/// motivo=sin-aplicar` (3), porque esta version aun no aplica (decision de
+/// `fijar`, cambia y monta, y lo deshace (el ensayo de TASK-187c y 187d),
+/// y sale `rechazada motivo=sin-aplicar` (3), porque esta version aun no aplica (decision de
 /// Carlos: que un script no lo tome por un exito). Ya en formato 2 no hay
 /// nada que aplicar.
 fn orden_plan(

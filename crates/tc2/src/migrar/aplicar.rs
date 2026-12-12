@@ -70,8 +70,9 @@ fn config_a_declarar(hash: String) -> Informe {
 /// Aplica `plan`, ya validado, con el `cerrojo` del clon tomado: marcador,
 /// historia ([`historia::construir`]), segunda escritura del marcador con
 /// los SHA de las ramas, [`historia::fijar`], el switch y el montaje
-/// ([`cambiar_y_montar`]) y, de momento, la vuelta atras entera. La cache de `git subtree` se borra tras `construir`, salga bien o
-/// mal (MEN-3 de TASK-186). Un fallo lanza la vuelta atras y sale con su
+/// ([`cambiar_y_montar`]) y, de momento, la vuelta atras entera. La cache
+/// de `git subtree` se borra tras `construir`, salga bien o mal (MEN-3 de
+/// TASK-186). Un fallo lanza la vuelta atras y sale con su
 /// informe y `vuelta-atras=hecha`, o `vuelta-atras=parada paso=<paso>` si la
 /// vuelta atras no pudo acabar (el marcador se queda).
 pub(super) fn ejecutar(
