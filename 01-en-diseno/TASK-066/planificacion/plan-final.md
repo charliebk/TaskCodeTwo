@@ -1,29 +1,67 @@
 # Plan — TASK-066: F9-4 Suite E2E del flujo con dos personas a la vez
 
-(Lo consolida el agente unificador a partir de 4 roles de brainstorm
-lanzados en paralelo: arquitectura, riesgos, testing, dominio.
-Los desacuerdos entre roles se senalan, no se promedian.)
+(Lo consolida el agente unificador a partir de 4 roles de brainstorm lanzados en paralelo
+—arquitectura, riesgos, testing, dominio—; 4 porque la heuristica da «critica» por 15 dependencias.
+Los desacuerdos se senalan, no se promedian. El titulo dice «dos»; el objetivo dice «tres» y manda (dominio).)
 
 ## Enfoque propuesto
 
-Duracion estimada:  min (de la rama abierta al cierre con merge; senales: ficheros de codigo previstos, capas, criterios)
+Duracion estimada: 165 min (de la rama abierta al cierre con merge; senales: 9 ficheros de test y 0 de `src/` (arquitectura), 1 capa (tests), 4 criterios, recorrido de ~25-30 invocaciones de `tc2` a ~2,6 s = 1-1,5 min por pasada (arquitectura, sin medir), 4 partes con revision cada una)
+- Se crea `crates/tc2/tests/equipo.rs`: un recorrido acumulado con tres clones (ana 1001, beto 1002, carla 1003) del mismo bare via el ssh falso de `comun/remoto.rs` (arquitectura).
+- Se extiende `comun` con `a_la_vez(n, Fn)` y `PERSONAS_TRES` + `Fixture::equipo`, migrando los sitios que hoy copian el patron (arquitectura).
+- Se extienden `plataforma_e2e.rs` y `plataforma_gitlab_e2e.rs` con tests `#[ignore]` contra la plataforma real (arquitectura, testing).
+- Orden: helpers comunes sin cambio de comportamiento -> recorrido local por fases -> variantes reales `#[ignore]`.
 
+## Troceo
+
+### Parte a: helpers comunes (~35 min)
+`comun::a_la_vez` migrando `alta.rs:63`, `alta.rs:527`, `importar.rs:354`, `toma.rs:67`; `Fixture::equipo` migrando `toma.rs:61-66` y `solape.rs:95-108`. Commit sin cambio de expectativas (testing: «nada se rompe»).
+### Parte b: recorrido, fases de altas, toma y tablero (~45 min)
+`equipo.rs` con altas a la vez (dos con el mismo titulo), toma a la vez y comparacion de `board`/`status`/`roadmap` de los tres clones tras cada fase.
+### Parte c: recorrido, fases de solape, abandono/reasignacion y merge (~45 min)
+Extiende `equipo.rs`: solape (mismo fichero y misma carpeta), abandono de ana reasignado a carla (incluida una tarea «heredada»), `finish` con puertas sobre el doble.
+### Parte d: variantes reales `#[ignore]` (~40 min)
+Tres pushes simultaneos a la rama de estado (GitHub y GitLab) e identidad real (login de persona + agente como agente), con sufijo unico y limpieza al arrancar.
 
 ## Reutilizacion (Regla 4D)
-
-Lo que ya existe y se usa (helpers, funciones, fixtures, tests), buscado en el repo antes de disenar; y lo que se crea nuevo, con el motivo de no reutilizar:
-
+- `comun::remoto::{Fixture, preparar (remoto.rs:85), clon_github, identificar, publicado, en_target}` — `crates/tc2/tests/comun/remoto.rs` — clones, identidades en cache y lectura de lo publicado (arquitectura, testing, riesgos).
+- `comun::plataforma::{Doble, Apuntes}` + `tc2::terminar` por biblioteca — patron de `tests/terminar.rs` — «merge solo con puertas» sin mock HTTP nuevo (arquitectura, testing).
+- `arnes_e2e::{Cliente, sufijo}` y `Limpieza` (`plataforma_e2e.rs:160`) — E2E reales — limpieza y nombres unicos (arquitectura, riesgos).
+- Nuevo: `comun::a_la_vez` y `Fixture::equipo` — el patron Barrier+spawn esta copiado 4 veces y el arranque de clones 2; una copia mas es Duplicacion (arquitectura). Hueco 4D: testing cita tambien `estado_concurrencia.rs` como sitio; antes de la parte a hay que listar con grep TODOS los `Barrier::new` de `crates/tc2/tests/` y nombrar cada uno como migrado o excluido con motivo.
 
 ## Desacuerdos entre roles, y como se resuelven
-
+- Forma de la suite — arquitectura y riesgos: un recorrido acumulado (lo nuevo de F9-4 es el estado compartido) / testing: pruebas separadas mas un encadenado, avisando que el encadenado es fragil — gana el recorrido — los casos aislados ya existen con dos personas y rehacerlos con tres es Diluvio (arquitectura, riesgos); la fragilidad de testing se contiene con aserciones por clave (`valor()`) y fases con nombre en el mensaje de fallo.
+- Alcance de la barrera comun — arquitectura: migrar 4 sitios y excluir `estado_concurrencia.rs` (barrera de fichero entre procesos, otro mecanismo) / testing: extraer tambien de `estado_concurrencia.rs` — gana arquitectura — es el unico que distingue mecanismo y da lineas; queda sujeto al grep del hueco 4D.
+- Que va contra la plataforma real — arquitectura: solo pushes simultaneos, las puertas reales ya estan en `puertas_reales_contra_github` / testing: identidad real (login + agente como agente) / riesgos: parte local siempre en CI y parte real a mano, separadas y nombradas — entran los dos tests reales (cubren criterios distintos: F1-2 y F2-13) y la separacion de riesgos; no se repiten las puertas reales.
+- Que vistas son «tablero» — testing: `status --json` y `roadmap` / dominio: `board`, `status` y `roadmap`, las tres — gana dominio — el criterio dice «tablero» y RR-12 dice «roadmap y status».
+- Solape — testing: dos tareas sobre el mismo `src/x` / dominio: tambien ficheros distintos de la misma carpeta — gana dominio — es el caso que pide F3-11; se aserta en la misma fase, sin test nuevo.
+- Abandono — arquitectura supone que `liberar`/`reasignar` desde la cache de identidad bastan / dominio: sin puertas traseras (ni frontmatter ni lanzar como agente), bajar `dias_sin_actividad` o fechar la actividad en el pasado, y mostrar que le pasa a ana (`review` -> `ajena`) — gana dominio — si no, no prueba lo que vive una persona; como se hace sin terminal queda abierto (suposicion de arquitectura).
+- Evidencia de carrera real — riesgos: la suite debe observar al menos un reintento o rechazo de CAS y fallar si no lo hubo / arquitectura y testing: basta la barrera — no se decide aqui: depende de que significa «a la vez» (dominio) y sube a la persona.
 
 ## Riesgos aceptados y que los contiene
-
+- Disfraz de E2E: verde sin que intervenga la plataforma real — riesgos — tabla criterio -> doble o real en la suite y en `## Resultado`; nada contra el doble se marca «E2E».
+- Tres personas sin tres identidades reales; F2-13 se prueba con logins en cache — riesgos, dominio — limite declarado en `## Resultado`; crear cuentas es gasto (decision humana).
+- «Todos ven lo mismo» con trampa si el arnes hace `git fetch` antes de `status` — riesgos — comparar sin fetch del arnes (testing: igualdad salvo la hora de sincronizacion).
+- Dos `finish` a la vez con `sha` obsoleto que el doble quiza no reproduce — riesgos — se incluye; si el doble no puede, va a Suposiciones del `## Resultado` (arquitectura prohibe mock HTTP nuevo).
+- Variante real que muere a medias deja ramas, PR y estado en `taskcodetwo/tareas` (punto sin retorno) — riesgos — `arnes_e2e::sufijo()` y limpieza al arrancar, no solo en `Drop`.
+- Flaky en la matriz de CI (Windows, antivirus, `.lock`) — riesgos — `Fixture::en_target`, sin reintentos automaticos ni `#[ignore]` silenciosos.
+- Suposicion no verificada: `tc2::terminar` acepta un worktree creado por `tc2 start` del binario — arquitectura — mirar `terminar.rs::en_revision` (l. 93).
+- Suposicion no verificada: el aviso a quien tenia la tarea (F3-10) es observable, no solo una fila en `## Transiciones` — dominio, riesgos — revisar `tests/liberar.rs` y el plan de TASK-081.
+- Suposicion no verificada: el bare local serializa refs como GitHub; `clon_github` admite un tercer clon; aprobador distinto del dueno (ADR F1-5) — riesgos, testing, dominio — mirar antes de la parte b.
 
 ## Plan de pruebas
-
-Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el motivo):
-
+Tests nuevos por criterio (presupuesto de 1 a 3 por criterio); el recorrido es un `#[test]` pesado en `equipo.rs` con fases asertadas por separado:
+- C1 «Ningun ID, rama ni tarea pisada» -> fase altas: `cargo test -p tc2 --test equipo`; 3 IDs y 3 ramas distintas en `taskcodetwo/tareas` del bare (`f.publicado`) y aviso de titulo duplicado — bare local — mutacion: `alta::siguiente_id` ignora `ocupados` o no reintenta el push rechazado — testing. PESADO.
+- C1 -> fase toma: exactamente 1 `ok` y 2 `rechazada motivo=tomada asignado=<login ganador>`; `asignado_a` del bare es el ganador y solo el tiene rama — bare local — mutacion: publicar sin lease -> dos `ok` (si no la pone roja con 3 y si `toma::c1` ya, sobra; testing) — testing, dominio. PESADO.
+- C1 -> fase abandono: carla sigue en la misma rama con los commits de ana y ana recibe `ajena` en `review` — bare local — mutacion: `liberar`/`reasignar` borra o recrea la rama — testing, dominio. PESADO.
+- C2 «Tablero correcto y todos ven lo mismo» -> tras cada fase, `board`, `status --json` y `roadmap --json` de los tres clones iguales salvo la hora de sincronizacion, sin fetch del arnes, e iguales a la rama de estado del bare — mutacion: `status` lee la rama local sin traerla — testing, riesgos, dominio. PESADO (va dentro del recorrido).
+- C3 «Merge solo con puertas» -> fase merge: `tc2::terminar` de T2 con check rojo en `comun::plataforma::Doble` devuelve `rechazada` y `Apuntes` no registra merge, con T1 ya mergeada — doble — mutacion: saltarse la comprobacion de checks — testing. Ligero salvo por los clones.
+- C4 «Cumple F9-4» -> fase solape (mismo fichero y misma carpeta, aviso con `ana`, `T1` y fichero) + `#[ignore]` tres pushes simultaneos a la rama de estado en GitHub y GitLab — bare local y plataforma real — mutacion: el solape no lee ramas en curso / push sin CAS — testing, dominio, arquitectura. PESADO (real).
+- C4 -> `#[ignore]` identidad real: login de la persona publicado y el agente figura como agente (`TC2_E2E_REPO`, `TC2_E2E_APP_ID`) — GitHub real — mutacion: `quien` toma texto libre — testing. PESADO (real).
 
 ## Lo que necesita decision de una persona
-
+Decisiones tomadas por Carlos el 2026-12-12 (fase de diseno):
+- Identidades: **se declara el limite**. Tres personas simuladas (ana, beto, carla) contra el bare local; la identidad real solo con el token de persona y la App 5832411 (parte d). El `## Resultado` dice que F2-13 con tres usuarios reales de plataforma no queda probado.
+- Carrera: **se exige evidencia**. La suite falla si en las altas y la toma simultaneas no observa al menos un reintento o rechazo de CAS (riesgos gana).
+- CI: **`equipo.rs` corre siempre en la CI**; las pruebas contra GitHub/GitLab reales van `#[ignore]` con sufijo unico y limpieza al arrancar; se aceptan IDs y commits de estado irreversibles en el repo real de pruebas.
+- Troceo: **se trocea en las 4 partes (a-d) sin renombrar**; titulo y rama siguen diciendo «dos» y la divergencia con el objetivo (tres personas) queda anotada aqui.
