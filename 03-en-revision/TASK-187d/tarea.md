@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 896485
 tokens_implementacion: 5140638
-tokens_revision: null
+tokens_revision: 2707798
 creado: 2026-12-11
 actualizado: 2026-12-12
 dependencias: [TASK-187c]
@@ -48,9 +48,15 @@ Parte d del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-12T14:50:18Z | diseno | agente:a3ce50ebde2175059 | 32 | 76558 | 802263 | 17632 | 24 | 896485 | - | - |
 | 2026-12-12T15:05:25Z | implementacion | sesion:c7684cd2-c0b7-4cbe-9de1-c2f5fd969e95 | 72 | 64045 | 5047333 | 29188 | 14 | 5140638 | - | - |
+| 2026-12-12T15:14:05Z | revision | agente:a5bcc6d7b10d682c5 | 22 | 105903 | 946574 | 8015 | 1 | 1060514 | 1 | rust-wasm-reviewer |
+| 2026-12-12T15:14:05Z | revision | agente:a3d2ad47ba9b7b8aa | 34 | 108726 | 1529942 | 8582 | 5 | 1647284 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — f1c70df0
 - code-quality-reviewer — f1c70df0
 - 4D — f1c70df0: helper buscado (quitar_worktree de desinstalar subido a git::quitar_en; montar/montar_con comparten bajo_cerrojo con montar_bajo), usos buscados (Subcomando::Switch, worktree remove, rama_actual, worktrees), criterios citados (C1, C2, C3), 5 tests mutados
+
+## Verificacion ligera
+
+- 2026-12-12T15:15:58Z: ronda 1; commit revisado 0d47a97858f5bac0942f928ed1919d62e4e7a44f; commit verificado 56294327e2f485be6fad2bf744d4b908ec3a7752; ficheros: crates/tc2/src/git/rama.rs, crates/tc2/src/git/worktree.rs, crates/tc2/src/migrar.rs, crates/tc2/src/migrar/aplicar.rs; corregidos: MEN-1, MEN-2, MEN-1, MEN-2; pendientes: ninguno
