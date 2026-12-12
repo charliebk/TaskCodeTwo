@@ -18,7 +18,7 @@ use std::process::Output;
 use comun::{
     Fixture, escribir,
     ops::sin_catalogo,
-    remoto::{Preparar, editar, identificar, worktree},
+    remoto::{Preparar, editar, worktree},
     texto, valor,
 };
 use tc2::contrato::Resultado;
@@ -99,13 +99,14 @@ fn escena(
     antes: impl FnOnce(&Fixture, &Path),
 ) -> Escena {
     let f = Fixture::nueva(nombre);
-    let (bare, a) = f.preparar(&Preparar {
-        personas: PERSONAS,
-        altas: &[&["Uno"], &["Dos"], &["Tres"]],
-        ..Default::default()
-    });
-    let b = f.clon_github(&bare, "b");
-    identificar(&b, 1002, "luis");
+    let (bare, a, [b]) = f.equipo(
+        &Preparar {
+            personas: PERSONAS,
+            altas: &[&["Uno"], &["Dos"], &["Tres"]],
+            ..Default::default()
+        },
+        [(1002, "luis")],
+    );
     start(&f, &a, "TASK-001");
     tocar(&f, &a, "TASK-001", RAMA_1, de_ana, true);
     antes(&f, &a);

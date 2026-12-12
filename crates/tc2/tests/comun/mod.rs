@@ -28,6 +28,7 @@ pub use lanzador::{
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::Barrier;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tc2::contrato::{Informe, Resultado};
@@ -463,4 +464,24 @@ pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
         "{\"enabledPlugins\": {\"taskcode-plugin@tc\": true}}",
     );
     claude
+}
+
+/// `trabajo` sobre cada entrada en su propio hilo, soltados a la vez por una
+/// barrera (TASK-066a): los resultados, en el orden de `entradas`. Un panico
+/// en un hilo se propaga al test.
+pub fn a_la_vez<E: Send, T: Send>(entradas: Vec<E>, trabajo: impl Fn(E) -> T + Sync) -> Vec<T> {
+    let barrera = Barrier::new(entradas.len());
+    let (barrera, trabajo) = (&barrera, &trabajo);
+    std::thread::scope(|s| {
+        let hilos: Vec<_> = entradas
+            .into_iter()
+            .map(|e| {
+                s.spawn(move || {
+                    barrera.wait();
+                    trabajo(e)
+                })
+            })
+            .collect();
+        hilos.into_iter().map(|h| h.join().unwrap()).collect()
+    })
 }
