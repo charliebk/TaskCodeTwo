@@ -135,8 +135,8 @@ crate::i18n::textos! {
         en: "the migration is applied from the main folder of the repo, not from a linked worktree",
     }
     MIGRACION_A_MEDIAS {
-        es: "hay una migracion a medias (el marcador {ruta}): no se ha tocado nada",
-        en: "there is a half-done migration (the marker {ruta}): nothing was touched",
+        es: "hay una migracion a medias (el marcador {ruta}): no se ha tocado nada. Su vuelta atras se paro: borra a mano las ramas que nombra el marcador, si siguen en esos SHA, y despues su carpeta",
+        en: "there is a half-done migration (the marker {ruta}): nothing was touched. Its rollback stopped: delete by hand the branches the marker names, if they are still at those SHAs, and then its folder",
     }
     MARCADOR_INVALIDO {
         es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada",
