@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1793114
 tokens_implementacion: 11216392
-tokens_revision: 6275751
+tokens_revision: 8274976
 creado: 2026-12-11
 actualizado: 2026-12-12
 dependencias: [TASK-187b]
@@ -55,6 +55,8 @@ Parte c del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | 2026-12-12T12:21:36Z | revision | agente:a3b314e4a2660a79b | 28 | 119457 | 1300515 | 11916 | 5 | 1431916 | 1 | code-quality-reviewer |
 | 2026-12-12T12:31:35Z | revision | agente:a5768f3f039567b0e | 34 | 130874 | 1702261 | 23737 | 6 | 1856906 | 2 | rust-wasm-reviewer |
 | 2026-12-12T12:31:35Z | revision | agente:ad5c3e498ae522966 | 30 | 130577 | 1469083 | 30704 | 4 | 1630394 | 2 | code-quality-reviewer |
+| 2026-12-12T12:57:11Z | revision | agente:a4a036dd1a3e42bd1 | 22 | 90192 | 759248 | 12962 | 0 | 862424 | - | - |
+| 2026-12-12T12:57:11Z | revision | agente:a0c28eb802d8e8988 | 28 | 95334 | 1023947 | 17492 | 0 | 1136801 | - | - |
 
 ## Autorrevision
 
@@ -67,3 +69,12 @@ Parte c del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 - rust-wasm-reviewer — 9b2ef695
 - code-quality-reviewer — 9b2ef695
 - 4D ronda 2 — 9b2ef695: helper buscado (con_la_cache nuevo, sin otro igual; RamaPropia::nombre reutilizado en MARCADOR_INVALIDO), usos buscados (precedencia de errores en hasta_fijar; usos de MARCADOR_INVALIDO y a_mano), criterios citados, 1 test mutado
+
+## Verificacion posterior a la ronda 2
+
+taskctl no abre otra ronda con la ronda 2 aprobada. Por decision de Carlos (2026-12-12), los dos revisores verificaron `d4911dde..HEAD` (bc610900, aviso 4D, y 9b2ef695, MEN-4 y MEN-3 de la ronda 2) fuera del ciclo de rondas: ver `revision/anexo-verificacion-*.md`. Los dos proponen aprobar, sin CRITICO ni IMPORTANTE, y la tarea se cierra con `finish --aceptar-sin-revisar`. Quedan documentados sin corregir estos MENOR (corregirlos dejaria otra vez codigo sin revisar):
+
+- VR-1 (rust-wasm): en `MARCADOR_INVALIDO`, los pasos tras las ramas no dependen de que el marcador se lea.
+- MEN-5 (code-quality): el texto de `MARCADOR_INVALIDO` no tiene test que lo fije, y la frase «en ellos» es ambigua. Las tildes que faltan siguen la convencion del catalogo.
+- MEN-6 (code-quality): ningun test comprueba que `escritura::si_existia` propague errores distintos de NotFound.
+- MEN-7 (code-quality): con los dos fallos, `con_la_cache` deja `cache-subtree=sin-borrar` pero no la ruta ni el error de la cache.
