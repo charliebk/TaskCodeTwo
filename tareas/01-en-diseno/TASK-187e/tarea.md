@@ -6,20 +6,20 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 779073
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-11
-actualizado: 2026-12-11
+actualizado: 2026-12-12
 dependencias: [TASK-187d]
 ---
 ## Objetivo
@@ -32,3 +32,16 @@ Parte e del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 ## Criterios de aceptacion
 - [ ] El marcador se lee y clasifica antes de validar --plan, recalculando sobre el SHA del marcador y no sobre HEAD: una migracion a medias reanudable (la raiz de taskcodetwo/tareas, el split, tiene el arbol de tareas/ en la base) se reanuda sin volver a llamar a construir y sin duplicarse; una migracion completa queda terminada y nunca se deshace; un marcador no reanudable lanza la vuelta atras al entrar.
 - [ ] Una base con un submodulo migra de punta a punta y la rama actualizar/formato-2 conserva el gitlink (IMP-3 de la ronda 1 de TASK-186).
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-12T17:30:30Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-12T17:35:39Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-12T17:35:35Z | diseno | agente:acfffbb628b053720 | 26 | 88623 | 673670 | 16754 | 21 | 779073 | - | - |
