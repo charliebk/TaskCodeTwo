@@ -1187,6 +1187,23 @@ fn marcador_con_los_sha_y_paro() {
     assert!(!repo.join(".git/subtree-cache").exists());
     std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
 
+    // Un marcador de otro plan no se reanuda con este hash: `plan-distinto`
+    // con el del marcador, sin tocar nada.
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    let otro = "0".repeat(64);
+    std::fs::write(&previo, texto.replace(h.as_str(), &otro)).unwrap();
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.contains(&format!(
+            "actualizar rechazada motivo=plan-distinto plan={otro}"
+        )),
+        "{out}{err}"
+    );
+    assert_eq!(f.crudo(&repo, &["for-each-ref"]), refs);
+    std::fs::write(&previo, &texto).unwrap();
+
     let (c, out, err) = correr(&repo, f.entorno(), &args);
     assert_eq!(c, Some(3), "{out}{err}");
     assert!(
@@ -1199,7 +1216,6 @@ fn marcador_con_los_sha_y_paro() {
     assert_eq!(f.crudo(&repo, &["rev-parse", "HEAD"]), base);
 
     // Con el cerrojo de otro, ni se lee el marcador (aunque no se entienda).
-    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
     std::fs::create_dir_all(previo.parent().unwrap()).unwrap();
     std::fs::write(&previo, "{").unwrap();
     let cerrojo = std::fs::OpenOptions::new()
