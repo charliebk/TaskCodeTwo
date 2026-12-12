@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-066b, TASK-067, TASK-071, TASK-064c, TASK-129, TASK-180b
+- **En marcha:** TASK-066b (en diseño)
+- **Listas para empezar:** TASK-067, TASK-071, TASK-064c, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -221,7 +221,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-064a | conversion a formato 2 y plan con hash de contenido (parte a de TASK-064) | — | TASK-018, TASK-063b | ✅ terminada |
 | — | TASK-064b | historia, transaccion y vuelta atras (parte b de TASK-064) | — | TASK-064a | ✅ terminada |
 | — | TASK-066a | helpers comunes (parte a de TASK-066) | — | TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-076, TASK-077, TASK-081, TASK-082 | ✅ terminada |
-| 1 | TASK-066b | recorrido, fases de altas, toma y tablero (parte b de TASK-066) | — | TASK-066a | lista para empezar |
+| 1 | TASK-066b | recorrido, fases de altas, toma y tablero (parte b de TASK-066) | — | TASK-066a | ▶ en diseño |
 | 2 | TASK-066c | recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066) | — | TASK-066b | espera a TASK-066b |
 | 3 | TASK-066d | variantes reales `#[ignore]` (parte d de TASK-066) | — | TASK-066c | espera a TASK-066c |
 | 4 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
