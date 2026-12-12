@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Parte b del troceo de TASK-066 (F9-4 Suite E2E del flujo con dos personas a la v
 |---|---|---|---|---|
 | 2026-12-12T21:00:15Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-12T21:13:43Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-12T21:13:44Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
