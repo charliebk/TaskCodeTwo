@@ -9,10 +9,11 @@ mod comun;
 
 use std::time::Duration;
 
-use comun::ops::{Anotar, CrearUnico, FallaSi, catalogo, escribir_estado, rapida};
+use comun::ops::{Anotar, CrearUnico, Escribir, FallaSi, catalogo, escribir_estado, rapida};
 use comun::{Fixture, contrato, escribir, registro_permitido};
 use tc2::contrato::Resultado;
 use tc2::estado::{self, Cerrojo, Contexto, Operacion, Politica};
+use tc2::git::Git;
 
 #[test]
 fn remoto_anadido_despues_publica_la_historia_local() {
@@ -394,4 +395,61 @@ fn dos_rutas_del_mismo_lote_que_chocan_por_mayusculas() {
     assert_eq!(f.rama_en(&solo), antes);
     let i = escribir_estado(&g, &solo, &Dos("notas/A.md", "notas/B.md"));
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+}
+
+/// TASK-066b (IMP-1 de la ronda 1): dos clones construyen el mismo commit
+/// byte a byte (misma base, mismo cambio, mismo autor y segundo). El segundo
+/// push sale «up to date», pero su escritura no esta: la transaccion tiene
+/// que reintentar sobre lo publicado en vez de darla por hecha.
+#[test]
+fn commit_identico_ya_publicado_se_reintenta_en_vez_de_darse_por_hecho() {
+    let f = Fixture::nueva("bordes-commit-identico");
+    let (bare, a) = f.remoto_y_clon();
+    let b = f.clon_github(&bare, "b");
+    f.crudo(&a, &["remote", "set-url", "origin", comun::remoto::ORIGIN]);
+    let fechas = [
+        ("GIT_AUTHOR_DATE", "2026-01-01T00:00:00Z"),
+        ("GIT_COMMITTER_DATE", "2026-01-01T00:00:00Z"),
+    ];
+    let con_fechas = |mut e: Vec<(std::ffi::OsString, std::ffi::OsString)>| {
+        e.extend(fechas.iter().map(|(k, v)| ((*k).into(), (*v).into())));
+        Git::nuevo().con_entorno(e)
+    };
+    let anexar = || Escribir {
+        ruta: "notas/log.md".to_owned(),
+        cambiar: Box::new(|t| format!("{}x\n", t.unwrap_or_default())),
+    };
+    let ga = con_fechas(f.entorno_ssh());
+    let i = escribir_estado(&ga, &a, &Anotar::nueva("notas/a.md", true));
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    // Foto del remoto antes de que `a` anexe: la primera lectura de `b`.
+    let viejo = f.raiz.join("viejo.git");
+    f.crudo(
+        &f.raiz,
+        &[
+            "clone",
+            "-q",
+            "--mirror",
+            bare.to_str().unwrap(),
+            viejo.to_str().unwrap(),
+        ],
+    );
+    let i = escribir_estado(&ga, &a, &anexar());
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    // `b` lee la foto vieja la primera vez y publica en el remoto de verdad.
+    let leido = f.raiz.join("leido");
+    let [r, v, marca] = [bare.as_path(), viejo.as_path(), leido.as_path()]
+        .map(|p| p.to_string_lossy().replace('\\', "/"));
+    let guion = format!(
+        "sh -c 'case \"$2\" in *receive-pack*) exec git receive-pack \"$0\";; *) if [ -e \"{marca}\" ]; then exec git upload-pack \"$0\"; else touch \"{marca}\"; exec git upload-pack \"{v}\"; fi;; esac' '{r}'"
+    );
+    let gb = con_fechas(f.entorno_con_ssh(&guion));
+    let i = escribir_estado(&gb, &b, &anexar());
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(
+        f.publicado(&bare, "notas/log.md"),
+        "x\nx\n",
+        "la escritura de b se perdio: {}",
+        i.linea()
+    );
 }

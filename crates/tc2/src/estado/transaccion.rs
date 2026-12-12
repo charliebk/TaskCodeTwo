@@ -438,7 +438,12 @@ fn intento(
 
     let p = publicar(git, principal, OP, &format!("{sha}:refs/heads/{RAMA}"), &[])?;
     match p.resultado {
-        Resultado::Ok | Resultado::SinCambios => {
+        // «up to date»: el remoto ya tenia este commit, construido byte a
+        // byte igual por otro clon (misma base, cambio, autor y segundo).
+        // Lo publicado es su escritura, no la nuestra: se reintenta sobre
+        // ella (TASK-066b, RR-12: dos altas no se quedan en una).
+        Resultado::SinCambios => Ok(Intento::Reintentar),
+        Resultado::Ok => {
             // Publicado: lo de `origin` es lo que se acaba de escribir, asi que
             // el clon esta sincronizado ahora (C5 de TASK-079: tambien el
             // primer `new` de un remoto sin rama de estado, cuyo `fetch` no
