@@ -143,8 +143,12 @@ crate::i18n::textos! {
         en: "the marker {ruta} cannot be understood ({error}): nothing was touched. Open it by hand: if its SHAs can still be read, delete the branches {formato2} and {estado} only if they are still at them; if not, compare those branches with git log before deleting them. Then remove /tareas/ from .git/info/exclude if you did not add it, delete .git/subtree-cache and the marker folder, and run --simular again",
     }
     DESHACER_A_MANO {
-        es: "Para deshacerla a mano: borra las ramas {formato2} y {estado} si siguen en los SHA de \"formato2\" y \"estado\" del marcador {ruta} (git update-ref -d refs/heads/<rama> <sha>), quita la linea /tareas/ de .git/info/exclude si \"exclude_tareas\" es true, y borra .git/subtree-cache y la carpeta del marcador; despues repite --simular",
-        en: "To undo it by hand: delete the branches {formato2} and {estado} if they are still at the \"formato2\" and \"estado\" SHAs of the marker {ruta} (git update-ref -d refs/heads/<branch> <sha>), remove the /tareas/ line from .git/info/exclude if \"exclude_tareas\" is true, and delete .git/subtree-cache and the marker folder; then run --simular again",
+        es: "Para deshacerla a mano: si tareas/ es un worktree de {estado}, quitalo sin forzar (git worktree remove tareas); si HEAD esta en {formato2}, vuelve a la rama \"rama\" del marcador (git switch <rama>); borra las ramas {formato2} y {estado} si siguen en los SHA de \"formato2\" y \"estado\" del marcador {ruta} (git update-ref -d refs/heads/<rama> <sha>), quita la linea /tareas/ de .git/info/exclude si \"exclude_tareas\" es true, y borra .git/subtree-cache y la carpeta del marcador; despues repite --simular",
+        en: "To undo it by hand: if tareas/ is a worktree of {estado}, remove it without forcing (git worktree remove tareas); if HEAD is on {formato2}, go back to the \"rama\" branch of the marker (git switch <branch>); delete the branches {formato2} and {estado} if they are still at the \"formato2\" and \"estado\" SHAs of the marker {ruta} (git update-ref -d refs/heads/<branch> <sha>), remove the /tareas/ line from .git/info/exclude if \"exclude_tareas\" is true, and delete .git/subtree-cache and the marker folder; then run --simular again",
+    }
+    HEAD_MOVIDO {
+        es: "HEAD ya no esta en {sha}, el commit de {rama} con el que empezo la migracion: no se cambia de rama; repite --simular",
+        en: "HEAD is no longer at {sha}, the {rama} commit the migration started from: the branch is not switched; run --simular again",
     }
     VUELTA_PARADA {
         es: "la vuelta atras se paro en el paso {paso}: {parada}. {deshacer}",

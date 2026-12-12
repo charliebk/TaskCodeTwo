@@ -223,7 +223,7 @@ pub fn partes_de_rama(id: &str, rama: &str) -> Option<(String, String)> {
     (valida == rama).then(|| (tipo.to_owned(), slug.to_owned()))
 }
 
-fn ruta_texto(op: &str, p: &Path) -> Paso<String> {
+pub(super) fn ruta_texto(op: &str, p: &Path) -> Paso<String> {
     p.to_str().map(str::to_owned).ok_or_else(|| {
         Informe::nuevo(op, Resultado::Error).diagnostico(&txt::RUTA_WORKTREE_NO_UTF8)
     })

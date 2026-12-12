@@ -20,7 +20,6 @@ use crate::huella::{self, RAMA_ESTADO};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::desinstalar as txt;
 use crate::lectura::opcional;
-use crate::plan_dato::externo;
 
 /// Si la carpeta `dir` esta dentro de `ruta` (o es ella).
 fn dentro(dir: &Path, ruta: &Path) -> bool {
@@ -371,10 +370,7 @@ pub(super) fn cerrojo_libre(c: &Contexto<'_>) -> Result<(), Informe> {
 // hueco `{error}` de `FALLO_AL_APLICAR` (A7-07): se traduce al escribir.
 
 pub(super) fn quitar_worktree(git: &Git, principal: &Path, ruta: &Path) -> Result<(), Mensaje> {
-    let r = ruta.to_str().ok_or_else(|| externo(t(ruta)))?;
-    exigir(git, principal, NOMBRE, Subcomando::Worktree, &["remove", r])
-        .map(|_| ())
-        .map_err(|i| i.mensaje())
+    crate::git::quitar_en(git, principal, NOMBRE, ruta).map_err(|i| i.mensaje())
 }
 
 pub(super) fn podar(git: &Git, principal: &Path) -> Result<(), Mensaje> {

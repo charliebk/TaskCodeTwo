@@ -1097,6 +1097,41 @@ fn fallo_en_fijar_vuelve_atras() {
     como_antes(&f, &repo, &refs, &out);
 }
 
+/// C3 de TASK-187d: un hook `post-checkout` que falla solo dentro de
+/// `tareas/` deja el worktree montado con `worktree add` en error; el fallo
+/// lanza la vuelta atras, que quita el worktree sin forzar y vuelve a
+/// `develop` sin moverla: las refs de antes, `git status` limpio y el mismo
+/// plan al volver a simular.
+#[test]
+fn fallo_tras_el_montaje_vuelve_atras() {
+    let f = Fixture::nueva("actualizar-plan-fallo-montaje");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let develop = f.crudo(&repo, &["rev-parse", "develop"]);
+    escribir(
+        &repo,
+        ".git/hooks/post-checkout",
+        "#!/bin/sh\ncase \"$PWD\" in *tareas) exit 1 ;; esac\nexit 0\n",
+    );
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    assert_ne!(c, Some(0), "{out}{err}");
+    assert!(!out.contains("motivo=sin-aplicar"), "{out}{err}");
+    assert!(out.contains("vuelta-atras=hecha"), "{out}{err}");
+    como_antes(&f, &repo, &refs, &out);
+    assert_eq!(
+        f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
+            .trim(),
+        "develop"
+    );
+    assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), develop);
+    assert!(!repo.join("tareas/.git").exists(), "{out}");
+    assert_eq!(hash_simulado(&f, &repo, &["--config", &ruta]), h);
+}
+
 /// C3 de TASK-187c (MEN-2 de TASK-186): `adelantar` falla con
 /// `actualizar/formato-2` ya creada; la vuelta atras la borra por CAS con el
 /// SHA del marcador: 0 refs nuevas y `git status` limpio.

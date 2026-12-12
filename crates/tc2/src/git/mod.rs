@@ -42,6 +42,7 @@ pub use remoto::{
     fetch, push,
 };
 pub use tag::{es_tag_de_release, tag_anotado, ultimo_tag};
+pub(crate) use worktree::quitar_en;
 pub use worktree::{quitar_worktree, worktree_publicado};
 
 use std::path::{Component, Path, PathBuf};

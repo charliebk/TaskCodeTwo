@@ -101,3 +101,11 @@ fn quitar(git: &Git, dir: &Path, id: &str) -> Paso<Informe> {
         .con("id", id)
         .con("rama", rama.as_str()))
 }
+
+/// Quita el worktree de `ruta` sin forzar (el puerto no deja `--force`):
+/// con cambios o bloqueado, git lo rechaza y el fallo vuelve con `op`. Lo
+/// usan `tc2 desinstalar` y la vuelta atras de `tc2 actualizar`.
+pub(crate) fn quitar_en(git: &Git, principal: &Path, op: &str, ruta: &Path) -> Paso<()> {
+    let r = super::rama::ruta_texto(op, ruta)?;
+    exigir(git, principal, op, Subcomando::Worktree, &["remove", &r]).map(|_| ())
+}
