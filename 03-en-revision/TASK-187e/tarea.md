@@ -30,8 +30,8 @@ Parte e del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 - Unificador: se parte la c de arquitectura (110 min) en c y d por la frontera del switch; e (reanudacion) pasa de 40 a 55 min por las mitigaciones de riesgos.
 
 ## Criterios de aceptacion
-- [ ] El marcador se lee y clasifica antes de validar --plan, recalculando sobre el SHA del marcador y no sobre HEAD: una migracion a medias reanudable (la raiz de taskcodetwo/tareas, el split, tiene el arbol de tareas/ en la base) se reanuda sin volver a llamar a construir y sin duplicarse; una migracion completa queda terminada y nunca se deshace; un marcador no reanudable lanza la vuelta atras al entrar.
-- [ ] Una base con un submodulo migra de punta a punta y la rama actualizar/formato-2 conserva el gitlink (IMP-3 de la ronda 1 de TASK-186).
+- [x] El marcador se lee y clasifica antes de validar --plan, recalculando sobre el SHA del marcador y no sobre HEAD: una migracion a medias reanudable (la raiz de taskcodetwo/tareas, el split, tiene el arbol de tareas/ en la base) se reanuda sin volver a llamar a construir y sin duplicarse; una migracion completa queda terminada y nunca se deshace; un marcador no reanudable lanza la vuelta atras al entrar.
+- [x] Una base con un submodulo migra de punta a punta y la rama actualizar/formato-2 conserva el gitlink (IMP-3 de la ronda 1 de TASK-186).
 
 ## Transiciones
 
@@ -60,3 +60,4 @@ Parte e del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 ## Verificacion ligera
 
 - 2026-12-12T19:15:43Z: ronda 1; commit revisado 3b7a54b2d67b467a8db323afec2a3c0b4891913e; commit verificado dd5c063dfdb5a19ee73446af68d95a584ba18e94; ficheros: crates/tc2/src/migrar.rs, crates/tc2/tests/actualizar_proyecto.rs, docs/adr/F1-12-actualizacion-entre-versiones.md; corregidos: MEN-1, MEN-2, MEN-1; pendientes: ninguno
+- 4D menores — dd5c063d: usos buscados (planificar_sobre solo tiene la llamada de reanudar con comprobar_arbol variable; rama_actual ya lo usa cambiar_y_montar), 1 test mutado (comprobar_arbol forzado a false pone rojo marcador_con_los_sha_y_paro)
