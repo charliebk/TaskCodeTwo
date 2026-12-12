@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-12
 dependencias: [TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-076, TASK-077, TASK-081, TASK-082]
 ---
 ## Objetivo
@@ -35,3 +35,9 @@ Contexto (Carlos, 2026-11-14, RR-12 reforzado): el trabajo con varias personas d
 - [ ] Tablero correcto y todos ven lo mismo
 - [ ] Merge solo con puertas
 - [ ] Cumple lo que pide la tarea F9-4 del plan y los requisitos que cita
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-12T19:54:59Z | plan | automatico | persona | 0.22.0 |
