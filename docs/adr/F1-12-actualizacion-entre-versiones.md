@@ -466,9 +466,11 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      historia que cuadra es reanudable: la historia se relee del repo sin
      `git subtree` (el aplanado lleva el trailer `Migrado-desde: <base>`, el
      split es su padre y su árbol es el de `<base>:tareas`: se compara la
-     raíz, no la punta), el plan se recalcula sobre el SHA del marcador y no
-     sobre HEAD (sin las precondiciones del árbol de trabajo), el hash tiene
-     que ser el del marcador, y se sigue desde `fijar` (que no rehace lo que
+     raíz, no la punta; y el padre de `actualizar/formato-2` es la base), el
+     plan se recalcula sobre el SHA del marcador y no sobre HEAD (sin las
+     precondiciones del árbol de trabajo si HEAD ya está en
+     `actualizar/formato-2`), el hash tiene que ser el del marcador (si no,
+     `rechazada motivo=plan-distinto` con el del marcador), y se sigue desde `fijar` (que no rehace lo que
      ya está en su SHA; sin switch si HEAD ya está en `actualizar/formato-2`)
      con `reanudada=si`. Cualquier otro se deshace al entrar y la orden para:
      `rechazada motivo=no-reanudable vuelta-atras=hecha`. El ensayo sigue

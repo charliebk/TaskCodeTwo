@@ -1187,6 +1187,17 @@ fn marcador_con_los_sha_y_paro() {
     assert!(!repo.join(".git/subtree-cache").exists());
     std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
 
+    // Con HEAD aun en `develop`, el arbol es el de la base y cuenta: un
+    // fichero suelto en `tareas/` cambia el plan, sin tocar nada (MEN-1 de
+    // rust-wasm en la ronda 1).
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    escribir(&repo, "tareas/suelto.md", "x");
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(out.contains("motivo=plan-distinto"), "{out}{err}");
+    assert_eq!(f.crudo(&repo, &["for-each-ref"]), refs);
+    std::fs::remove_file(repo.join("tareas/suelto.md")).unwrap();
+
     // Un marcador de otro plan no se reanuda con este hash: `plan-distinto`
     // con el del marcador, sin tocar nada.
     let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");

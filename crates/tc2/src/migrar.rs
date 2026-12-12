@@ -503,9 +503,10 @@ pub fn planificar(
 
 /// El plan sobre el commit `c` del repo `principal`. Con `comprobar_arbol`,
 /// las precondiciones del arbol de trabajo (sucio, sueltos en `tareas/`,
-/// HEAD desacoplado); sin el, al reanudar sobre el SHA del marcador
-/// (TASK-187e): ese arbol ya es el de la migracion, no el de la base, y un
-/// plan que se aplico las tenia a cero, asi que el hash es el mismo.
+/// HEAD desacoplado); sin el, al reanudar con HEAD ya en
+/// `actualizar/formato-2` (TASK-187e): ese arbol ya es el de la migracion,
+/// no el de la base, y un plan que se aplico las tenia a cero, asi que el
+/// hash es el mismo.
 fn planificar_sobre(
     g: &Git,
     principal: &Path,
@@ -696,7 +697,20 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
             .and_then(|a| a.reanudable.as_ref().map(|(m, _)| (a, m)));
         let plan = match reanudable {
             Some((a, m)) => {
-                planificar_sobre(g, &a.principal, m.sha.clone(), false, inventario, declarada)?
+                // Con HEAD aun fuera de `actualizar/formato-2` el arbol es el
+                // de la base: sus precondiciones cuentan (MEN-1 de rust-wasm
+                // en la ronda 1).
+                let formato2 = crate::git::RamaPropia::Formato2.nombre();
+                let cambiada =
+                    git::rama_actual(g, &a.principal, NOMBRE)?.as_deref() == Some(formato2);
+                planificar_sobre(
+                    g,
+                    &a.principal,
+                    m.sha.clone(),
+                    !cambiada,
+                    inventario,
+                    declarada,
+                )?
             }
             None => planificar(g, dir, inventario, declarada)?,
         };
