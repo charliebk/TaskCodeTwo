@@ -46,3 +46,9 @@ Parte e del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-12T17:35:35Z | diseno | agente:acfffbb628b053720 | 26 | 88623 | 673670 | 16754 | 21 | 779073 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 04518ac9
+- code-quality-reviewer — 04518ac9
+- 4D — 04518ac9: helper buscado (git::objeto_de generaliza commit_de; historia::raiz relee con commit_de y ge::mensaje_de; trailer compartido con construir; con_submodulo compartido por los dos tests del gitlink), usos buscados (planificar delega en planificar_sobre; ensayo comun a ejecutar y reanudar; montar comun a los dos caminos de cambiar_y_montar), criterios citados (C1 y C2 en los doc de los tests), 10 tests mutados
