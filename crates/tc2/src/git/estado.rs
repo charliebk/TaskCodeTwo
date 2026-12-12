@@ -86,6 +86,25 @@ pub(crate) fn dir_comun(git: &Git, dir: &Path, op: &str) -> Paso<PathBuf> {
     Ok(PathBuf::from(s.trim()))
 }
 
+/// Si `dir` esta en un worktree enlazado: su carpeta de git no es la comun
+/// (en el principal, y en un submodulo, son la misma). Una sola llamada.
+pub(crate) fn es_worktree_enlazado(git: &Git, dir: &Path, op: &str) -> Paso<bool> {
+    let s = exigir(
+        git,
+        dir,
+        op,
+        Subcomando::RevParse,
+        &["--path-format=absolute", "--git-dir", "--git-common-dir"],
+    )?;
+    let mut l = s.lines().map(str::trim);
+    match (l.next(), l.next()) {
+        (Some(propia), Some(comun)) => Ok(!super::misma_ruta(Path::new(propia), Path::new(comun))),
+        _ => Err(Informe::nuevo(op, Resultado::Error)
+            .con("git", Subcomando::RevParse.nombre())
+            .diagnostico(Mensaje::nuevo(&txt::SALIDA_INESPERADA).con("salida", s.trim()))),
+    }
+}
+
 /// Rutas de todos los ficheros de `commit`, ordenadas.
 pub(crate) fn listar_arbol(git: &Git, dir: &Path, op: &str, commit: &str) -> Paso<Vec<String>> {
     let s = exigir(

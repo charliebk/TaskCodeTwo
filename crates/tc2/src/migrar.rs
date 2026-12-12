@@ -25,6 +25,7 @@
 //! autoactualizacion de F2-12, [`crate::actualizar_cli`]).
 
 pub mod adopcion;
+mod aplicar;
 pub mod formato2;
 pub mod historia;
 
@@ -310,6 +311,16 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
                 Accion::nueva(carpeta.clone(), "precondicion", "bloquea").con("motivo", motivo),
             );
         }
+        // Dos tareas con el mismo ID chocarian en el destino: bloquea
+        // (TASK-187b), ademas del aviso de la accion.
+        if repetido {
+            plan.precondiciones += 1;
+            acciones.push(
+                Accion::nueva(carpeta.clone(), "precondicion", "bloquea")
+                    .con("motivo", "id-repetido")
+                    .con("a", id.clone()),
+            );
+        }
         if A_MEDIAS.contains(&estado) {
             plan.precondiciones += 1;
             acciones.push(
@@ -382,6 +393,36 @@ fn estado_real(g: &Git, dir: &Path) -> Result<Vec<Accion>, Informe> {
 fn arbol_sucio(g: &Git, dir: &Path) -> Result<usize, Informe> {
     let s = git::exigir(g, dir, NOMBRE, Subcomando::Status, &["--porcelain"])?;
     Ok(s.lines().filter(|l| !l.trim().is_empty()).count())
+}
+
+/// Los ficheros ignorados o no versionados dentro de `tareas/`, con su
+/// motivo (`ignorado`, `no-versionado`): la migracion mueve solo lo
+/// versionado y los dejaria atras (TASK-187b, decision de Carlos). Con
+/// pathspec, para no listar los ignorados de todo el repo (`target/`).
+fn sueltos_en_tareas(g: &Git, dir: &Path) -> Result<Vec<(String, &'static str)>, Informe> {
+    let s = git::exigir(
+        g,
+        dir,
+        NOMBRE,
+        Subcomando::Status,
+        &[
+            "--porcelain",
+            "-z",
+            "--ignored=matching",
+            "--untracked-files=all",
+            "--",
+            "tareas",
+        ],
+    )?;
+    Ok(s.split('\0')
+        .filter_map(|e| {
+            if let Some(r) = e.strip_prefix("?? ") {
+                Some((r.to_owned(), "no-versionado"))
+            } else {
+                e.strip_prefix("!! ").map(|r| (r.to_owned(), "ignorado"))
+            }
+        })
+        .collect())
 }
 
 /// Un fichero declarado que no vale: `error motivo=<motivo>` con `texto`
@@ -504,21 +545,45 @@ pub fn planificar(
                 .con("ficheros", sucio.to_string()),
         );
     }
+    for (ruta, motivo) in sueltos_en_tareas(g, &principal)? {
+        plan.precondiciones += 1;
+        acciones.push(Accion::nueva(ruta, "precondicion", "bloquea").con("motivo", motivo));
+    }
+    // Sin rama no hay a donde volver si la migracion falla.
+    if git::rama_actual(g, &principal, NOMBRE)?.is_none() {
+        plan.precondiciones += 1;
+        acciones.push(
+            Accion::nueva("HEAD", "precondicion", "bloquea").con("motivo", "head-desacoplado"),
+        );
+    }
     acciones.extend(estado_real(g, &principal)?);
     acciones.extend(adopcion(&vista, inventario, &mut plan)?);
     plan.acciones = acciones;
     Ok(plan)
 }
 
-/// Las rutas de `--inventario` y `--config`.
+/// Lo que pide la orden: simular, o validar el plan de un hash.
+enum Modo {
+    Simular,
+    Plan(String),
+}
+
+/// El modo y las rutas de `--inventario` y `--config`.
 #[derive(Default)]
 struct Opciones {
+    modo: Option<Modo>,
     inventario: Option<PathBuf>,
     config: Option<PathBuf>,
 }
 
-/// Lee `--simular [--inventario <ruta>] [--config <ruta>]`, en cualquier
-/// orden y cada una una vez (sin `--json`): actualizar de verdad es de F9-2.
+/// Si `h` tiene la forma de un hash de plan: sha256 en hexadecimal.
+fn es_hash(h: &str) -> bool {
+    h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// Lee `--simular` o `--plan <hash>` (uno de los dos), y `--inventario
+/// <ruta>` y `--config <ruta>`, en cualquier orden y cada una una vez (sin
+/// `--json`).
 fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
     let uso = || {
         Informe::nuevo(NOMBRE, Resultado::Uso)
@@ -533,14 +598,20 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
             .diagnostico(&txt::USO_ACTUALIZAR)
     };
     let mut o = Opciones::default();
-    let mut simular = false;
     let mut resto = args.iter();
     while let Some(a) = resto.next() {
         let hueco = match a.as_str() {
-            "--simular" if !simular => {
-                simular = true;
+            "--simular" if o.modo.is_none() => {
+                o.modo = Some(Modo::Simular);
                 continue;
             }
+            "--plan" if o.modo.is_none() => match resto.next() {
+                Some(h) if es_hash(h) => {
+                    o.modo = Some(Modo::Plan(h.to_ascii_lowercase()));
+                    continue;
+                }
+                _ => return Err(uso()),
+            },
             "--inventario" => &mut o.inventario,
             "--config" => &mut o.config,
             _ => return Err(uso()),
@@ -550,7 +621,7 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
             _ => return Err(uso()),
         }
     }
-    if simular { Ok(o) } else { Err(uso()) }
+    if o.modo.is_some() { Ok(o) } else { Err(uso()) }
 }
 
 /// El texto del fichero `r` (relativo a `dir`) o el error con `ilegible`.
@@ -562,9 +633,22 @@ fn leer_fichero(dir: &Path, r: &Path) -> Result<String, crate::i18n::Mensaje> {
     })
 }
 
-/// La orden `actualizar --simular` en `dir`.
+/// La orden `actualizar --simular` o `actualizar --plan <hash>` en `dir`.
 pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -> Salida {
-    let plan = match leer_opciones(args).and_then(|o| {
+    let (modo, plan) = match leer_opciones(args).and_then(|o| {
+        // Antes de planificar: `planificar` lee desde el principal y
+        // taparia el worktree (MEN-4 de F9-1). `--simular` si vale ahi.
+        // Fuera de un repo, el mismo rechazo que `--simular` (MEN-3 de la
+        // ronda 1 de TASK-187b).
+        if matches!(o.modo, Some(Modo::Plan(_)))
+            && git::localizar_principal(g, dir)
+                .map_err(|i| i.renombrado(NOMBRE))
+                .and_then(|_| git::estado::es_worktree_enlazado(g, dir, NOMBRE))?
+        {
+            return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", "worktree-enlazado")
+                .diagnostico(&txt::WORKTREE_ENLAZADO));
+        }
         let inventario = match &o.inventario {
             Some(r) => Some(
                 leer_fichero(dir, r)
@@ -577,11 +661,15 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
             Some(r) => Some(leer_fichero(dir, r).map_err(config_invalida)?),
             None => None,
         };
-        planificar(g, dir, inventario.as_deref(), declarada.as_deref())
+        let plan = planificar(g, dir, inventario.as_deref(), declarada.as_deref())?;
+        Ok((o.modo, plan))
     }) {
-        Ok(p) => p,
+        Ok(r) => r,
         Err(i) => return i.salida_en(json, idioma),
     };
+    if let Some(Modo::Plan(esperado)) = modo {
+        return orden_plan(&plan, &esperado, json, idioma);
+    }
     let hash = plan.hash();
     let fin = if plan.ya_migrado {
         Informe::nuevo(NOMBRE, Resultado::SinCambios)
@@ -608,8 +696,12 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
             .con("plan", hash)
     }
     .salida_en(json, idioma);
-    let mut stdout: String = plan
-        .acciones
+    con_acciones(&plan.acciones.iter().collect::<Vec<_>>(), fin, json)
+}
+
+/// La salida `fin` con las lineas de `acciones` delante.
+fn con_acciones(acciones: &[&Accion], fin: Salida, json: bool) -> Salida {
+    let mut stdout: String = acciones
         .iter()
         .map(|a| format!("{}\n", a.escribir(json)))
         .collect();
@@ -621,8 +713,77 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
     }
 }
 
+/// `--plan <hash>` con el plan ya calculado: sin escribir nada (TASK-187b).
+/// Un rechazo de [`aplicar::validar`] lleva delante las lineas de sus
+/// causas; si nada lo impide, `rechazada motivo=sin-aplicar` (3), porque
+/// esta version aun no aplica (decision de Carlos: que un script no lo
+/// tome por un exito). Ya en formato 2 no hay nada que aplicar.
+fn orden_plan(plan: &Plan, esperado: &str, json: bool, idioma: Idioma) -> Salida {
+    let (causas, fin) = if plan.ya_migrado {
+        (
+            Vec::new(),
+            Informe::nuevo(NOMBRE, Resultado::SinCambios)
+                .con("formato", "2")
+                .con("plan", plan.hash()),
+        )
+    } else {
+        match aplicar::validar(plan, esperado) {
+            Err(i) => (aplicar::causas(plan, &i), i),
+            Ok(()) => (
+                Vec::new(),
+                Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                    .con("motivo", "sin-aplicar")
+                    .con("plan", plan.hash())
+                    .diagnostico(&txt::SIN_APLICAR),
+            ),
+        }
+    };
+    con_acciones(&causas, fin.salida_en(json, idioma), json)
+}
+
 /// Lo que `actualizar` sin `--cli` hace: este modulo; con `--cli`, la
 /// autoactualizacion.
 pub fn es_de_proyecto(args: &[String]) -> bool {
     !args.iter().any(|a| a == "--cli")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// MEN-2 de la ronda 1 de TASK-187b: el hash de `--plan` son 64 cifras
+    /// hexadecimales, ni una mas ni una menos, ni otra letra.
+    #[test]
+    fn forma_del_hash() {
+        let bueno = "ab".repeat(32);
+        assert!(es_hash(&bueno));
+        assert!(es_hash(&bueno.to_ascii_uppercase()));
+        for malo in [
+            "z".repeat(64),
+            format!("{}g", &bueno[..63]),
+            bueno[..63].to_owned(),
+            format!("{bueno}0"),
+            String::new(),
+        ] {
+            assert!(!es_hash(&malo), "{malo}");
+        }
+    }
+
+    /// MEN-1 de la ronda 1 de TASK-187b: ya en formato 2 no hay nada que
+    /// aplicar, sea cual sea el hash (la migracion es idempotente, ADR
+    /// F1-12 punto 1): `sin-cambios` con el hash del plan vacio y sin
+    /// lineas de causas.
+    #[test]
+    fn plan_ya_migrado_no_mira_el_hash() {
+        let plan = Plan {
+            ya_migrado: true,
+            ..Plan::default()
+        };
+        let s = orden_plan(&plan, &"0".repeat(64), false, Idioma::Es);
+        assert_eq!(s.codigo, Resultado::SinCambios.codigo(), "{}", s.stdout);
+        assert_eq!(
+            s.stdout,
+            format!("actualizar sin-cambios formato=2 plan={}\n", plan.hash())
+        );
+    }
 }

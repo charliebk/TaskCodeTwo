@@ -14,6 +14,10 @@ crate::i18n::textos! {
         es: "argumento prohibido para la capa: {sub} con salida en bytes (solo ls-tree)",
         en: "argument not allowed for the layer: {sub} with byte output (only ls-tree)",
     }
+    SALIDA_INESPERADA {
+        es: "git devolvio una salida que no se entiende: {salida}",
+        en: "git returned output that cannot be parsed: {salida}",
+    }
     CAT_FILE_INCOMPLETO {
         es: "git cat-file --batch devolvio una salida que no se entiende",
         en: "git cat-file --batch returned output that cannot be parsed",

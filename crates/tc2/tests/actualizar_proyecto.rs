@@ -142,8 +142,11 @@ fn simular_lista_el_plan_sin_tocar_nada() {
         "accion ruta=taskcodetwo/tareas clase=rama-de-estado dueno=taskcode-0.16 decision=crear\n",
         "clase=marcador dueno=taskcode-0.16 decision=ausente\n",
         "decision=mover a=TASK-007 estado=terminada claves-retiradas=0 aviso=ilegible,id-repetido\n",
-        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=4 nombran=0 sin-clasificar=0 plan=",
+        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=6 nombran=0 sin-clasificar=0 plan=",
         "accion ruta=- clase=hecho-a-mano dueno=taskcode-0.16 decision=sin-inventario\n",
+        // TASK-187b: un ID repetido tambien bloquea.
+        "accion ruta=tareas/04-terminadas/TASK-001 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=id-repetido a=TASK-001\n",
+        "accion ruta=tareas/04-terminadas/TASK-007 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=id-repetido a=TASK-007\n",
     ] {
         assert!(out.contains(esperado), "falta {esperado:?} en\n{out}");
     }
@@ -771,4 +774,240 @@ fn config_016_que_la_016_rechaza() {
         "{err}"
     );
     assert_eq!(instantanea(&repo), antes, "--simular ha escrito");
+}
+
+/// El hash de `actualizar --simular` (con `extra`) en `repo`.
+fn hash_simulado(f: &Fixture, repo: &Path, extra: &[&str]) -> String {
+    let mut args = vec!["actualizar", "--simular"];
+    args.extend_from_slice(extra);
+    let (_, out, err) = correr(repo, f.entorno(), &args);
+    out.rsplit("plan=")
+        .next()
+        .map(str::trim)
+        .filter(|h| h.len() == 64)
+        .unwrap_or_else(|| panic!("sin plan en {out}{err}"))
+        .to_owned()
+}
+
+/// `actualizar --plan <hash>` (con `extra`) en `dir`, comprobando que no
+/// escribe nada en `repo` (ni un byte, con `.git`, ni una ref, ni el
+/// marcador): codigo y stdout.
+fn plan_sin_escribir(
+    f: &Fixture,
+    repo: &Path,
+    dir: &Path,
+    hash: &str,
+    extra: &[&str],
+) -> (Option<i32>, String) {
+    let antes = instantanea(repo);
+    let refs = f.crudo(repo, &["for-each-ref"]);
+    let mut args = vec!["actualizar", "--plan", hash];
+    args.extend_from_slice(extra);
+    let (c, out, err) = correr(dir, f.entorno(), &args);
+    assert_eq!(instantanea(repo), antes, "--plan ha escrito: {out}{err}");
+    assert_eq!(f.crudo(repo, &["for-each-ref"]), refs);
+    assert!(
+        !repo
+            .join(".git/taskcodetwo/actualizar/previo.json")
+            .exists()
+    );
+    (c, format!("{out}{err}"))
+}
+
+/// C1 de TASK-187b: `--plan` con el hash simulado y nada que lo bloquee
+/// sale `rechazada motivo=sin-aplicar` (aun no aplica, decision de Carlos);
+/// si el plan cambia despues de simular, `motivo=plan-distinto`. Sin
+/// escribir nada. Un hash que no tiene la forma es `uso`.
+#[test]
+fn plan_distinto_y_plan_valido_sin_escribir() {
+    let f = Fixture::nueva("actualizar-plan-distinto");
+    let repo = repo_adopcion(&f);
+    // IMP-1 de la ronda 1: un ignorado y un no versionado fuera de
+    // `tareas/` no bloquean (el pathspec de `sueltos_en_tareas`).
+    escribir(&repo, ".gitignore", "*.log\n");
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "ignora"]);
+    escribir(&repo, "fuera.log", "x");
+    escribir(&repo, "target/x.log", "x");
+    let h = hash_simulado(&f, &repo, &[]);
+    // MEN-1 de la ronda 1: el hash en mayusculas es el mismo.
+    for hash in [h.clone(), h.to_ascii_uppercase()] {
+        let (c, out) = plan_sin_escribir(&f, &repo, &repo, &hash, &[]);
+        assert_eq!(c, Some(3), "{out}");
+        assert!(
+            out.contains(&format!("actualizar rechazada motivo=sin-aplicar plan={h}")),
+            "{out}"
+        );
+        assert!(!out.contains("accion "), "{out}");
+    }
+
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-001/tarea.md",
+        &tarea_defecto("TASK-001", "Otro", &[("rama", "feature/task-001-otro")]),
+    );
+    f.crudo(&repo, &["commit", "-q", "-am", "cambia"]);
+    let (c, out) = plan_sin_escribir(&f, &repo, &repo, &h, &[]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.contains("actualizar rechazada motivo=plan-distinto plan="),
+        "{out}"
+    );
+    assert!(out.contains(&format!("esperado={h}")), "{out}");
+
+    for malo in [&h[..63], "x"] {
+        let (c, out, _) = correr(&repo, f.entorno(), &["actualizar", "--plan", malo]);
+        assert_eq!(c, Some(2), "{malo}: {out}");
+    }
+    let (c, _, _) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--plan", &h],
+    );
+    assert_eq!(c, Some(2));
+
+    // MEN-3 de la ronda 1: fuera de un repo, el mismo rechazo que
+    // `--simular`.
+    let fuera = f.raiz.join("sin-repo");
+    std::fs::create_dir_all(&fuera).unwrap();
+    for args in [
+        vec!["actualizar", "--plan", &h],
+        vec!["actualizar", "--simular"],
+    ] {
+        let (c, out, err) = correr(&fuera, f.entorno(), &args);
+        assert_eq!(c, Some(3), "{args:?}: {out}{err}");
+        assert!(
+            out.contains("actualizar rechazada motivo=no-es-repo"),
+            "{args:?}: {out}{err}"
+        );
+    }
+}
+
+/// C1 de TASK-187b: cada precondicion bloquea `--plan` con el hash recien
+/// simulado (`rechazada motivo=precondicion`) y su linea la nombra.
+#[test]
+fn precondiciones_bloquean_y_se_nombran() {
+    type Preparar = fn(&Fixture, &Path);
+    let casos: [(&str, Preparar, &str); 7] = [
+        (
+            "a-medias",
+            |f, r| {
+                escribir(
+                    r,
+                    "tareas/02-en-curso/TASK-009/tarea.md",
+                    &tarea_defecto("TASK-009", "Nueve", &[("rama", "feature/nueve")]),
+                );
+                f.crudo(r, &["add", "-A"]);
+                f.crudo(r, &["commit", "-q", "-m", "a medias"]);
+            },
+            "accion ruta=tareas/02-en-curso/TASK-009 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias",
+        ),
+        (
+            "sucio",
+            |_, r| escribir(r, "nuevo.txt", "x"),
+            "accion ruta=. clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=arbol-sucio ficheros=1\n",
+        ),
+        (
+            "repetido",
+            |f, r| {
+                escribir(
+                    r,
+                    "tareas/00-planificadas/TASK-001/tarea.md",
+                    &tarea_defecto("TASK-001", "Otra", &[("rama", "feature/otra-1")]),
+                );
+                f.crudo(r, &["add", "-A"]);
+                f.crudo(r, &["commit", "-q", "-m", "repetido"]);
+            },
+            "clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=id-repetido a=TASK-001\n",
+        ),
+        (
+            "ignorado",
+            |f, r| {
+                escribir(r, ".gitignore", "*.log\n");
+                f.crudo(r, &["add", "-A"]);
+                f.crudo(r, &["commit", "-q", "-m", "ignora"]);
+                escribir(r, "tareas/04-terminadas/a b.log", "x");
+            },
+            "accion ruta=tareas/04-terminadas/a%20b.log clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=ignorado\n",
+        ),
+        (
+            "no-versionado",
+            |_, r| escribir(r, "tareas/04-terminadas/TASK-001/suelto.md", "x"),
+            "accion ruta=tareas/04-terminadas/TASK-001/suelto.md clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=no-versionado\n",
+        ),
+        // MEN-2 de la ronda 1: una carpeta nueva sale fichero a fichero.
+        (
+            "carpeta-nueva",
+            |_, r| {
+                escribir(r, "tareas/nueva/a.md", "a");
+                escribir(r, "tareas/nueva/b.md", "b");
+            },
+            "accion ruta=tareas/nueva/b.md clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=no-versionado\n",
+        ),
+        (
+            "desacoplado",
+            |f, r| {
+                f.crudo(r, &["switch", "-q", "--detach"]);
+            },
+            "accion ruta=HEAD clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=head-desacoplado\n",
+        ),
+    ];
+    for (nombre, preparar, linea) in casos {
+        let f = Fixture::nueva(&format!("actualizar-pre-{nombre}"));
+        let repo = repo_adopcion(&f);
+        preparar(&f, &repo);
+        let h = hash_simulado(&f, &repo, &[]);
+        let (c, out) = plan_sin_escribir(&f, &repo, &repo, &h, &[]);
+        assert_eq!(c, Some(3), "{nombre}: {out}");
+        assert!(out.contains(linea), "{nombre}: falta {linea:?} en\n{out}");
+        assert!(
+            out.contains("actualizar rechazada motivo=precondicion plan="),
+            "{nombre}: {out}"
+        );
+        // Solo las causas: ninguna accion de tarea ni de config.
+        assert!(!out.contains("clase=tarea "), "{nombre}: {out}");
+    }
+}
+
+/// C1 de TASK-187b: con un inventario que deja un hueco bloqueante, `--plan`
+/// (con el mismo `--inventario`) sale `rechazada motivo=hueco-bloqueante`.
+#[test]
+fn hueco_bloqueante_rechaza() {
+    let f = Fixture::nueva("actualizar-plan-hueco");
+    let repo = repo_adopcion(&f);
+    let inventario = f.raiz.join("inventario.yml");
+    std::fs::write(&inventario, INVENTARIO).unwrap();
+    let ruta = inventario.to_str().unwrap();
+    let h = hash_simulado(&f, &repo, &["--inventario", ruta]);
+    let (c, out) = plan_sin_escribir(&f, &repo, &repo, &h, &["--inventario", ruta]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.contains("actualizar rechazada motivo=hueco-bloqueante plan="),
+        "{out}"
+    );
+    assert!(out.contains("huecos-bloqueantes=3"), "{out}");
+    assert!(
+        out.contains("accion ruta=scripts/lector.py:1-3 clase=hecho-a-mano dueno=taskcode-0.16 decision=hueco-bloqueante"),
+        "{out}"
+    );
+}
+
+/// C2 de TASK-187b (MEN-4 de F9-1): desde un worktree enlazado, `--plan`
+/// sale `rechazada motivo=worktree-enlazado` antes de planificar, aunque el
+/// hash sea el del principal; `--simular` si vale ahi.
+#[test]
+fn worktree_enlazado_rechaza_antes_de_planificar() {
+    let f = Fixture::nueva("actualizar-plan-worktree");
+    let repo = repo_adopcion(&f);
+    let h = hash_simulado(&f, &repo, &[]);
+    let wt = f.raiz.join("wt");
+    f.crudo(&repo, &["worktree", "add", "-q", wt.to_str().unwrap()]);
+    let (c, out) = plan_sin_escribir(&f, &repo, &wt, &h, &[]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.contains("actualizar rechazada motivo=worktree-enlazado"),
+        "{out}"
+    );
+    let (c, out, err) = correr(&wt, f.entorno(), &["actualizar", "--simular"]);
+    assert_eq!(c, Some(0), "{out}{err}");
 }
