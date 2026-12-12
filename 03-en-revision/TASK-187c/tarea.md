@@ -43,6 +43,7 @@ Parte c del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | 2026-12-12T11:49:37Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-12T11:49:38Z | start | automatico | persona | 0.22.0 |
 | 2026-12-12T12:08:19Z | review | automatico | persona | 0.22.0 |
+| 2026-12-12T12:21:39Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
