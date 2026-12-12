@@ -1,8 +1,8 @@
 # Tablero de tareas
 
-> Generado automaticamente por taskctl finish el 2026-12-11. No editar a mano.
+> Generado automaticamente por taskctl finish el 2026-12-12. No editar a mano.
 
-## Planificadas (00-planificadas) — 25
+## Planificadas (00-planificadas) — 24
 
 ```text
 ID         Titulo                                                                                                 Asignado
@@ -28,13 +28,12 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                             (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                       (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                                    (sin asignar)
-TASK-187b  `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187)                   (sin asignar)
 TASK-187c  marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187)  (sin asignar)
 TASK-187d  comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187)   (sin asignar)
 TASK-187e  reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187)                        (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 181
+## Terminadas (04-terminadas) — 182
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -220,4 +219,5 @@ TASK-185a  `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185)          
 TASK-185b  `metricas --acierto` con el modelo usado (parte b de TASK-185)                                                               charlie.bk@gmail.com
 TASK-186   historia de la rama de estado de tc2 actualizar (parte b de TASK-064b)                                                       charlie.bk@gmail.com
 TASK-187a  puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187)  charlie.bk@gmail.com
+TASK-187b  `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187)                                         charlie.bk@gmail.com
 ```

@@ -6,20 +6,20 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1793114
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-11
-actualizado: 2026-12-11
+actualizado: 2026-12-12
 dependencias: [TASK-187b]
 ---
 ## Objetivo
@@ -34,3 +34,16 @@ Parte c del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 - [ ] Con el cerrojo de aplicar tomado antes de leer el marcador, escribe el marcador (version, rama y SHA previos, si anade /tareas/ a .git/info/exclude; escritura atomica con temporal y renombrado), la historia de TASK-186 y una segunda escritura del marcador con los SHA de las ramas creadas.
 - [ ] Un fallo hasta `fijar` lanza la vuelta atras: borra las ramas creadas solo por CAS con los SHA del marcador (si una punta ya no coincide, rechaza sin borrar), quita la linea de exclude si la anadio y borra la cache de subtree y .git/taskcodetwo/actualizar/ al final; si un paso de la vuelta atras falla, para ahi y conserva el marcador.
 - [ ] Tambien con exito se borra .git/subtree-cache tras el split, y un fallo de adelantar despues de crear actualizar/formato-2 la quita con la vuelta atras: 0 refs nuevas y git status limpio (MEN-2 y MEN-3 de la ronda 1 de TASK-186).
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-12T11:35:04Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-12T11:49:37Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-12T11:49:29Z | diseno | agente:a1c52ad775aa8b8aa | 54 | 95703 | 1670476 | 26881 | 37 | 1793114 | - | - |
