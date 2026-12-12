@@ -250,11 +250,12 @@ fn leer_exclude(git: &Git, principal: &Path, op: &str) -> Paso<(PathBuf, String)
     match std::fs::read_to_string(&fichero) {
         Ok(t) => Ok((fichero, t)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok((fichero, String::new())),
-        Err(e) => Err(error_de_exclude(op, &fichero, &e)),
+        Err(e) => Err(informe_de_fichero(op, &fichero, &e)),
     }
 }
 
-fn error_de_exclude(op: &str, fichero: &Path, e: &std::io::Error) -> Informe {
+/// El error de sistema `e` sobre `fichero` como informe de error de `op`.
+pub(crate) fn informe_de_fichero(op: &str, fichero: &Path, e: &std::io::Error) -> Informe {
     Informe::nuevo(op, Resultado::Error).diagnostico(error_de_fichero(fichero, e))
 }
 
@@ -286,7 +287,7 @@ pub(crate) fn quitar_exclusion(git: &Git, principal: &Path, op: &str, linea: &st
         return Ok(());
     }
     crate::escritura::atomica(&fichero, nuevo.as_bytes())
-        .map_err(|e| error_de_exclude(op, &fichero, &e))
+        .map_err(|e| informe_de_fichero(op, &fichero, &e))
 }
 
 /// Borra la rama propia `rama` si sigue en `sha` (CAS de
@@ -308,7 +309,7 @@ pub(crate) fn borrar_propia(
 /// Anade `linea` a `info/exclude` del repo comun si no esta (no versionado).
 pub(crate) fn excluir(git: &Git, principal: &Path, op: &str, linea: &str) -> Paso<()> {
     let (fichero, actual) = leer_exclude(git, principal, op)?;
-    let error = |e: std::io::Error| error_de_exclude(op, &fichero, &e);
+    let error = |e: std::io::Error| informe_de_fichero(op, &fichero, &e);
     if tiene_linea(&actual, linea) {
         return Ok(());
     }

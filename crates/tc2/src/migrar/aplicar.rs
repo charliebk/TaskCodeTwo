@@ -100,14 +100,55 @@ pub(super) fn ejecutar(
     let hecho = hasta_fijar(g, principal, comun, plan, base, config_2, &mut m);
     match (hecho, vuelta_atras(g, principal, comun, &m)) {
         (Ok(()), Ok(())) => Ok(()),
-        (Ok(()), Err((paso, i))) => Err(parada(i, paso)),
         (Err(i), Ok(())) => Err(i.con("vuelta-atras", "hecha")),
-        (Err(i), Err((paso, _))) => Err(parada(i, paso)),
+        (fallo, Err((paso, v))) => Err(parada(fallo.err(), paso, v, comun)),
     }
 }
 
-fn parada(i: Informe, paso: &str) -> Informe {
-    i.con("vuelta-atras", "parada").con("paso", paso)
+/// La vuelta atras se paro en `paso` con `v`, tras el fallo `fallo` (o tras
+/// el ensayo, sin fallo): el informe del fallo, o el de `v`, con
+/// `vuelta-atras=parada`, el paso, la causa de la parada (su `motivo` o el
+/// subcomando de git) y la ruta del marcador que queda; el diagnostico dice
+/// los dos errores y que deshacer a mano (IMP-2 y MEN-1 de la ronda 1).
+fn parada(fallo: Option<Informe>, paso: &str, v: Informe, comun: &Path) -> Informe {
+    let ruta = marcador::ruta(comun).display().to_string();
+    let causa = v
+        .valor("motivo")
+        .or_else(|| v.valor("git"))
+        .map(str::to_owned);
+    let mut diag = Mensaje::nuevo(&txt::VUELTA_PARADA)
+        .con("paso", paso)
+        .con_mensaje("deshacer", a_mano(&ruta));
+    diag = match &v.diagnostico {
+        Some(d) => diag.con_mensaje("parada", d.clone()),
+        None => diag.con("parada", v.linea()),
+    };
+    let (i, diag) = match fallo {
+        Some(i) => {
+            let d = match &i.diagnostico {
+                Some(d) => Mensaje::nuevo(&txt::TRAS_EL_FALLO)
+                    .con_mensaje("fallo", d.clone())
+                    .con_mensaje("resto", diag),
+                None => diag,
+            };
+            (i, d)
+        }
+        None => (v, diag),
+    };
+    let i = i.con("vuelta-atras", "parada").con("paso", paso);
+    let i = match causa {
+        Some(c) => i.con("causa", c),
+        None => i,
+    };
+    i.con("marcador", ruta).diagnostico(diag)
+}
+
+/// Que deshacer a mano con el marcador `ruta` delante.
+pub(super) fn a_mano(ruta: &str) -> Mensaje {
+    Mensaje::nuevo(&txt::DESHACER_A_MANO)
+        .con("ruta", ruta)
+        .con("formato2", RamaPropia::Formato2.nombre())
+        .con("estado", RamaPropia::Estado.nombre())
 }
 
 /// Del marcador a `fijar`. La segunda escritura va antes de `fijar` (decision
@@ -124,9 +165,12 @@ fn hasta_fijar(
     m: &mut Marcador,
 ) -> Result<(), Informe> {
     m.escribir(comun)?;
+    // El fallo de `construir`, si lo hubo, antes que el de la cache (MEN-2
+    // de rust-wasm en la ronda 1).
     let h = historia::construir(g, principal, base, plan, config_2);
-    borrar_cache_subtree(comun)?;
+    let cache = borrar_cache_subtree(comun);
     let h = h?;
+    cache?;
     m.formato2 = Some(h.rama_formato2.clone());
     m.estado = Some(h.formato2.clone());
     m.escribir(comun)?;
@@ -136,13 +180,7 @@ fn hasta_fijar(
 /// `<comun>/subtree-cache`, la cache que deja `git subtree split`.
 fn borrar_cache_subtree(comun: &Path) -> Result<(), Informe> {
     let c = comun.join("subtree-cache");
-    match std::fs::remove_dir_all(&c) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
-            Err(Informe::nuevo(NOMBRE, Resultado::Error)
-                .diagnostico(git::rama::error_de_fichero(&c, &e)))
-        }
-        _ => Ok(()),
-    }
+    crate::escritura::borrar_carpeta(&c).map_err(|e| git::rama::informe_de_fichero(NOMBRE, &c, &e))
 }
 
 /// Deshace lo que dice `m`, en orden: las ramas (solo por CAS con los SHA
@@ -187,7 +225,9 @@ pub(super) fn vuelta_atras(
             Some(_) => git::rama::borrar_propia(g, principal, rama, sha).map_err(|msg| {
                 (
                     "ramas",
-                    Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(msg),
+                    Informe::nuevo(NOMBRE, Resultado::Error)
+                        .con("git", "update-ref")
+                        .diagnostico(msg),
                 )
             })?,
         }
@@ -302,6 +342,46 @@ mod tests {
             base
         );
         assert_eq!(marcador::leer(&comun).unwrap(), Some(m));
+    }
+
+    /// IMP-2 y MEN-1 de la ronda 1: con un fallo y la vuelta atras parada,
+    /// el informe es el del fallo con el paso, la causa de la parada y el
+    /// marcador, y el diagnostico dice los dos errores y que deshacer; tras
+    /// el ensayo, el de la parada.
+    #[test]
+    fn parada_con_su_causa() {
+        let comun = Path::new("c");
+        let texto = |m: &Mensaje| {
+            Informe::nuevo(NOMBRE, Resultado::Error)
+                .diagnostico(m.clone())
+                .diagnostico_en(crate::i18n::Idioma::Es)
+                .unwrap()
+        };
+        let original = Mensaje::nuevo(&txt::CONFIG_A_DECLARAR);
+        let movida = Mensaje::nuevo(&txt::RAMA_MOVIDA)
+            .con("rama", "x")
+            .con("sha", "y");
+        let fallo = Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(original.clone());
+        let v = Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "rama-movida")
+            .diagnostico(movida.clone());
+        let i = parada(Some(fallo), "ramas", v.clone(), comun);
+        assert_eq!(i.resultado, Resultado::Error);
+        assert_eq!(i.valor("vuelta-atras"), Some("parada"));
+        assert_eq!(i.valor("paso"), Some("ramas"));
+        assert_eq!(i.valor("causa"), Some("rama-movida"));
+        let ruta = marcador::ruta(comun).display().to_string();
+        assert_eq!(i.valor("marcador"), Some(ruta.as_str()));
+        let d = i.diagnostico_en(crate::i18n::Idioma::Es).unwrap();
+        for trozo in [texto(&original), texto(&movida), texto(&a_mano(&ruta))] {
+            assert!(d.contains(&trozo), "{trozo}: {d}");
+        }
+        let i = parada(None, "exclude", v, comun);
+        assert_eq!(i.resultado, Resultado::Rechazada);
+        assert_eq!(i.valor("causa"), Some("rama-movida"));
+        let sin_motivo = Informe::nuevo(NOMBRE, Resultado::Error).con("git", "update-ref");
+        let i = parada(None, "ramas", sin_motivo, comun);
+        assert_eq!(i.valor("causa"), Some("update-ref"));
     }
 
     /// C2: la linea `/tareas/` de `info/exclude` se quita solo si el marcador

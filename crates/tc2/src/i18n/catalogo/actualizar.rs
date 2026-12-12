@@ -135,12 +135,24 @@ crate::i18n::textos! {
         en: "the migration is applied from the main folder of the repo, not from a linked worktree",
     }
     MIGRACION_A_MEDIAS {
-        es: "hay una migracion a medias (el marcador {ruta}): no se ha tocado nada. Su vuelta atras se paro: borra a mano las ramas que nombra el marcador, si siguen en esos SHA, y despues su carpeta",
-        en: "there is a half-done migration (the marker {ruta}): nothing was touched. Its rollback stopped: delete by hand the branches the marker names, if they are still at those SHAs, and then its folder",
+        es: "hay una migracion a medias: se corto o su vuelta atras se paro. No se ha tocado nada. {deshacer}",
+        en: "there is a half-done migration: it was cut off or its rollback stopped. Nothing was touched. {deshacer}",
     }
     MARCADOR_INVALIDO {
-        es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada",
-        en: "the marker {ruta} cannot be understood ({error}): nothing was touched",
+        es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada. {deshacer}",
+        en: "the marker {ruta} cannot be understood ({error}): nothing was touched. {deshacer}",
+    }
+    DESHACER_A_MANO {
+        es: "Para deshacerla a mano: borra las ramas {formato2} y {estado} si siguen en los SHA de \"formato2\" y \"estado\" del marcador {ruta} (git update-ref -d refs/heads/<rama> <sha>), quita la linea /tareas/ de .git/info/exclude si \"exclude_tareas\" es true, y borra .git/subtree-cache y la carpeta del marcador; despues repite --simular",
+        en: "To undo it by hand: delete the branches {formato2} and {estado} if they are still at the \"formato2\" and \"estado\" SHAs of the marker {ruta} (git update-ref -d refs/heads/<branch> <sha>), remove the /tareas/ line from .git/info/exclude if \"exclude_tareas\" is true, and delete .git/subtree-cache and the marker folder; then run --simular again",
+    }
+    VUELTA_PARADA {
+        es: "la vuelta atras se paro en el paso {paso}: {parada}. {deshacer}",
+        en: "the rollback stopped at the step {paso}: {parada}. {deshacer}",
+    }
+    TRAS_EL_FALLO {
+        es: "{fallo}; despues, {resto}",
+        en: "{fallo}; then {resto}",
     }
     CONFIG_A_DECLARAR {
         es: "falta la config de la 2.0: simula y aplica con --config <ruta>",

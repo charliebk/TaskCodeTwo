@@ -750,8 +750,10 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "migracion-a-medias")
             .diagnostico(
-                crate::i18n::Mensaje::nuevo(&txt::MIGRACION_A_MEDIAS)
-                    .con("ruta", marcador::ruta(&comun).display().to_string()),
+                crate::i18n::Mensaje::nuevo(&txt::MIGRACION_A_MEDIAS).con_mensaje(
+                    "deshacer",
+                    aplicar::a_mano(&marcador::ruta(&comun).display().to_string()),
+                ),
             ));
     }
     Ok(Aplicacion {

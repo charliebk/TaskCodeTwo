@@ -1184,3 +1184,69 @@ fn marcador_con_los_sha_y_paro() {
         "{out}{err}"
     );
 }
+
+/// IMP-1 de la ronda 1 de TASK-187c: si `/tareas/` ya estaba en
+/// `info/exclude`, el marcador dice `exclude_tareas: false` y la vuelta
+/// atras no la quita.
+#[test]
+fn exclude_previo_no_se_toca() {
+    let f = Fixture::nueva("actualizar-plan-exclude-previo");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    escribir(&repo, ".git/info/exclude", "x\n/tareas/\n");
+    escribir(&repo, ".git/packed-refs.lock", "");
+    let args = ["actualizar", "--plan", &h, "--config", &ruta];
+    let (_, out, err) = correr(&repo, f.entorno(), &args);
+    assert!(out.contains("vuelta-atras=parada"), "{out}{err}");
+    let texto =
+        std::fs::read_to_string(repo.join(".git/taskcodetwo/actualizar/previo.json")).unwrap();
+    let m: Value = serde_json::from_str(&texto).unwrap();
+    assert_eq!(m["exclude_tareas"], false);
+    // Con el marcador a mano fuera, el ensayo entero deja la linea.
+    std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
+    for rama in ["actualizar/formato-2", "taskcodetwo/tareas"] {
+        f.crudo(&repo, &["update-ref", "-d", &format!("refs/heads/{rama}")]);
+    }
+    std::fs::remove_dir_all(repo.join(".git/taskcodetwo/actualizar")).unwrap();
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(out.contains("motivo=sin-aplicar"), "{out}{err}");
+    assert_eq!(
+        std::fs::read_to_string(repo.join(".git/info/exclude")).unwrap(),
+        "x\n/tareas/\n"
+    );
+    como_antes(&f, &repo, &refs, &out);
+}
+
+/// IMP-2 de la ronda 1 de TASK-187c: un fallo (`adelantar`) y la vuelta
+/// atras parada (`packed-refs.lock`): el informe del fallo con el paso, la
+/// causa y el marcador, y el diagnostico con los dos errores y que deshacer
+/// a mano. Quedan la rama creada y el marcador.
+#[test]
+fn fallo_y_vuelta_atras_parada() {
+    let f = Fixture::nueva("actualizar-plan-fallo-y-paro");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    escribir(&repo, ".git/refs/heads/taskcodetwo/tareas.lock", "");
+    escribir(&repo, ".git/packed-refs.lock", "");
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    assert_eq!(c, Some(1), "{out}{err}");
+    assert!(
+        out.contains("git=branch vuelta-atras=parada paso=ramas causa=update-ref marcador="),
+        "{out}{err}"
+    );
+    for trozo in ["tareas.lock", "packed-refs.lock", "Para deshacerla a mano"] {
+        assert!(err.contains(trozo), "{trozo}: {out}{err}");
+    }
+    assert!(
+        repo.join(".git/taskcodetwo/actualizar/previo.json")
+            .is_file()
+    );
+    assert!(
+        !f.crudo(&repo, &["for-each-ref", "refs/heads/actualizar/formato-2"])
+            .is_empty()
+    );
+}

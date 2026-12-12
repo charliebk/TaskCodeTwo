@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{MARCADOR, NOMBRE};
 use crate::contrato::{Informe, Resultado};
-use crate::git::rama::error_de_fichero;
+use crate::git::rama::informe_de_fichero;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
 
@@ -48,7 +48,7 @@ fn carpeta(comun: &Path) -> PathBuf {
 }
 
 fn error(r: &Path, e: &std::io::Error) -> Informe {
-    Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(error_de_fichero(r, e))
+    informe_de_fichero(NOMBRE, r, e)
 }
 
 /// El marcador de `comun`, si hay. Uno que no se entiende o de otra version
@@ -66,7 +66,8 @@ pub fn leer(comun: &Path) -> Result<Option<Marcador>, Informe> {
             .diagnostico(
                 Mensaje::nuevo(&txt::MARCADOR_INVALIDO)
                     .con("ruta", r.display().to_string())
-                    .con("error", detalle),
+                    .con("error", detalle)
+                    .con_mensaje("deshacer", super::aplicar::a_mano(&r.display().to_string())),
             )
     };
     let m: Marcador = serde_json::from_str(&texto).map_err(|e| invalido(e.to_string()))?;
@@ -89,10 +90,7 @@ impl Marcador {
 /// Borra la carpeta del marcador entera; si no existe, nada.
 pub fn borrar_carpeta(comun: &Path) -> Result<(), Informe> {
     let c = carpeta(comun);
-    match std::fs::remove_dir_all(&c) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(error(&c, &e)),
-        _ => Ok(()),
-    }
+    crate::escritura::borrar_carpeta(&c).map_err(|e| error(&c, &e))
 }
 
 #[cfg(test)]
