@@ -14,14 +14,33 @@ Duracion estimada: 165 min (de la rama abierta al cierre con merge; senales: 9 f
 
 ## Troceo
 
-### Parte a: helpers comunes (~35 min)
-`comun::a_la_vez` migrando `alta.rs:63`, `alta.rs:527`, `importar.rs:354`, `toma.rs:67`; `Fixture::equipo` migrando `toma.rs:61-66` y `solape.rs:95-108`. Commit sin cambio de expectativas (testing: «nada se rompe»).
-### Parte b: recorrido, fases de altas, toma y tablero (~45 min)
-`equipo.rs` con altas a la vez (dos con el mismo titulo), toma a la vez y comparacion de `board`/`status`/`roadmap` de los tres clones tras cada fase.
-### Parte c: recorrido, fases de solape, abandono/reasignacion y merge (~45 min)
-Extiende `equipo.rs`: solape (mismo fichero y misma carpeta), abandono de ana reasignado a carla (incluida una tarea «heredada»), `finish` con puertas sobre el doble.
-### Parte d: variantes reales `#[ignore]` (~40 min)
-Tres pushes simultaneos a la rama de estado (GitHub y GitLab) e identidad real (login de persona + agente como agente), con sufijo unico y limpieza al arrancar.
+### Parte a: helpers comunes
+Extrae `comun::a_la_vez` (barrera de N hilos) y `Fixture::equipo` (tres clones identificados), migrando los sitios que hoy los repiten. Antes, grep de todos los `Barrier::new` de `crates/tc2/tests/` y nota de cuales se migran o se excluyen y por que.
+Duracion estimada: 35 min
+- [ ] `comun::a_la_vez` existe y `alta.rs`, `importar.rs` y `toma.rs` lo usan en vez de su propio `Barrier::new` (grep en `crates/tc2/tests/` sin copias sueltas salvo las excluidas con motivo)
+- [ ] `Fixture::equipo` devuelve tres clones identificados (ana, beto, carla) y lo usan `toma.rs` C1 y `solape.rs::escena`
+- [ ] `cargo test -p tc2 --test alta --test importar --test toma --test solape` en verde sin cambiar ninguna asercion
+
+### Parte b: recorrido, fases de altas, toma y tablero
+`crates/tc2/tests/equipo.rs` con las fases de altas a la vez, toma a la vez y comparacion del tablero de los tres clones tras cada fase.
+Duracion estimada: 45 min
+- [ ] `cargo test -p tc2 --test equipo`: tres altas a la vez (dos con el mismo titulo) dejan 3 IDs y 3 ramas distintas en `taskcodetwo/tareas` del bare y aviso de titulo duplicado
+- [ ] Tres `start` a la vez de la misma tarea: exactamente 1 `ok` y 2 `rechazada motivo=tomada asignado=<login ganador>`; el test falla si no observa al menos un reintento o rechazo de CAS
+- [ ] Tras cada fase, `board`, `status --json` y `roadmap --json` de los tres clones coinciden salvo la hora de sincronizacion, sin `fetch` del arnes, y con la rama de estado del bare
+
+### Parte c: recorrido, fases de solape, abandono/reasignacion y merge
+Extiende `equipo.rs` con solape, abandono reasignado y `finish` con puertas sobre el doble de plataforma.
+Duracion estimada: 45 min
+- [ ] Solape: `start` de beto avisa con `ana`, la tarea y el fichero, tanto con el mismo fichero como con otro de la misma carpeta
+- [ ] Abandono: tras `liberar`/`reasignar` a carla (sin puertas traseras: `dias_sin_actividad` bajo o actividad fechada atras), carla sigue en la misma rama con los commits de ana y ana recibe `ajena` en `review`; incluye una tarea con `asignado_a` heredado
+- [ ] Merge: `tc2::terminar` de T2 con check rojo en `comun::plataforma::Doble` devuelve `rechazada` y `Apuntes` no registra merge, con T1 ya mergeada
+
+### Parte d: variantes reales `#[ignore]`
+Pruebas contra GitHub y GitLab reales: tres pushes simultaneos a la rama de estado e identidad real, con sufijo unico y limpieza al arrancar.
+Duracion estimada: 40 min
+- [ ] `cargo test -p tc2 --test plataforma_e2e -- --ignored` y `--test plataforma_gitlab_e2e -- --ignored`: tres pushes simultaneos a la rama de estado acaban con 3 IDs distintos
+- [ ] Identidad real: el `asignado_a` publicado lleva el login de la persona del token y el agente figura como agente (App 5832411)
+- [ ] El `## Resultado` declara que F2-13 con tres usuarios reales de plataforma no queda probado (limite aceptado por Carlos)
 
 ## Reutilizacion (Regla 4D)
 - `comun::remoto::{Fixture, preparar (remoto.rs:85), clon_github, identificar, publicado, en_target}` — `crates/tc2/tests/comun/remoto.rs` — clones, identidades en cache y lectura de lo publicado (arquitectura, testing, riesgos).
