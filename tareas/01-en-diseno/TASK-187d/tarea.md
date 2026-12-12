@@ -6,20 +6,20 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 896485
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-11
-actualizado: 2026-12-11
+actualizado: 2026-12-12
 dependencias: [TASK-187c]
 ---
 ## Objetivo
@@ -32,3 +32,16 @@ Parte d del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 - [ ] Antes del switch, si HEAD ya no es el SHA del marcador, aborta con la vuelta atras sin tocar la rama de la persona.
 - [ ] Hace el switch a actualizar/formato-2 y monta tareas/ con `montar_bajo`, con el cerrojo de aplicar ya tomado; un resultado que no es exito cuenta como fallo.
 - [ ] Un fallo desde el switch lanza la vuelta atras: quita el worktree sin --force y vuelve a la rama previa sin moverla, ademas de lo de la parte c; quedan 0 refs nuevas, git status limpio y el mismo plan.
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-12T14:26:57Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-12T14:50:25Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-12T14:50:18Z | diseno | agente:a3ce50ebde2175059 | 32 | 76558 | 802263 | 17632 | 24 | 896485 | - | - |

@@ -2,38 +2,37 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-12. No editar a mano.
 
-## Planificadas (00-planificadas) — 24
+## Planificadas (00-planificadas) — 23
 
 ```text
-ID         Titulo                                                                                                 Asignado
----------  -----------------------------------------------------------------------------------------------------  -------------
-TASK-040   F4-5 Punto de relevo                                                                                   (sin asignar)
-TASK-064c  criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)                         (sin asignar)
-TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                         (sin asignar)
-TASK-066   F9-4 Suite E2E del flujo con dos personas a la vez                                                     (sin asignar)
-TASK-067   F9-5 Prueba de seguridad                                                                               (sin asignar)
-TASK-068   F9-6 Auditoria externa repetida con el mismo encargo                                                   (sin asignar)
-TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                             (sin asignar)
-TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                        (sin asignar)
-TASK-072   F9-9 Publicar 2.0.0                                                                                    (sin asignar)
-TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                                          (sin asignar)
-TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                                    (sin asignar)
-TASK-093   F9-10 Desinstalacion limpia de TaskCode 0.16                                                           (sin asignar)
-TASK-129   F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos                  (sin asignar)
-TASK-130   F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas        (sin asignar)
-TASK-131   F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache          (sin asignar)
-TASK-132   F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido                         (sin asignar)
-TASK-133   F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea                    (sin asignar)
-TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras                                         (sin asignar)
-TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                             (sin asignar)
-TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                       (sin asignar)
-TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                                    (sin asignar)
-TASK-187c  marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187)  (sin asignar)
-TASK-187d  comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187)   (sin asignar)
-TASK-187e  reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187)                        (sin asignar)
+ID         Titulo                                                                                                Asignado
+---------  ----------------------------------------------------------------------------------------------------  -------------
+TASK-040   F4-5 Punto de relevo                                                                                  (sin asignar)
+TASK-064c  criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)                        (sin asignar)
+TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                        (sin asignar)
+TASK-066   F9-4 Suite E2E del flujo con dos personas a la vez                                                    (sin asignar)
+TASK-067   F9-5 Prueba de seguridad                                                                              (sin asignar)
+TASK-068   F9-6 Auditoria externa repetida con el mismo encargo                                                  (sin asignar)
+TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                            (sin asignar)
+TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                       (sin asignar)
+TASK-072   F9-9 Publicar 2.0.0                                                                                   (sin asignar)
+TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                                         (sin asignar)
+TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                                   (sin asignar)
+TASK-093   F9-10 Desinstalacion limpia de TaskCode 0.16                                                          (sin asignar)
+TASK-129   F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos                 (sin asignar)
+TASK-130   F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas       (sin asignar)
+TASK-131   F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache         (sin asignar)
+TASK-132   F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido                        (sin asignar)
+TASK-133   F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea                   (sin asignar)
+TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras                                        (sin asignar)
+TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                            (sin asignar)
+TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                      (sin asignar)
+TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                                   (sin asignar)
+TASK-187d  comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187)  (sin asignar)
+TASK-187e  reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187)                       (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 182
+## Terminadas (04-terminadas) — 183
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -220,4 +219,5 @@ TASK-185b  `metricas --acierto` con el modelo usado (parte b de TASK-185)       
 TASK-186   historia de la rama de estado de tc2 actualizar (parte b de TASK-064b)                                                       charlie.bk@gmail.com
 TASK-187a  puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187)  charlie.bk@gmail.com
 TASK-187b  `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187)                                         charlie.bk@gmail.com
+TASK-187c  marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187)                        charlie.bk@gmail.com
 ```
