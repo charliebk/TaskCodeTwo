@@ -172,6 +172,30 @@ impl Fixture {
         self.crudo(&d, &["remote", "set-url", "origin", ORIGIN]);
         d
     }
+
+    /// Otro clon del remoto con `origin` en GitHub, identificado como la
+    /// persona `id`/`login`.
+    pub fn clon_de(&self, bare: &Path, nombre: &str, id: u64, login: &str) -> PathBuf {
+        let d = self.clon_github(bare, nombre);
+        identificar(&d, id, login);
+        d
+    }
+
+    /// [`Fixture::preparar`] (clon `a`, de ana) y un clon por cada persona
+    /// de `otros` (`b`, `c`...), cada uno con su identidad (TASK-066a).
+    pub fn equipo<const N: usize>(
+        &self,
+        p: &Preparar<'_>,
+        otros: [(u64, &str); N],
+    ) -> (PathBuf, PathBuf, [PathBuf; N]) {
+        let (bare, a) = self.preparar(p);
+        let clones = std::array::from_fn(|i| {
+            let (id, login) = otros[i];
+            let nombre = char::from(b'b' + u8::try_from(i).unwrap()).to_string();
+            self.clon_de(&bare, &nombre, id, login)
+        });
+        (bare, a, clones)
+    }
 }
 
 /// Escenario de [`Fixture::preparar`]: `personas.yml`, `config.yml` y las

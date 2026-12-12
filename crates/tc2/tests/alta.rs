@@ -9,9 +9,8 @@ mod comun;
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Output;
-use std::sync::{Arc, Barrier};
 
-use comun::{Fixture, ops::sin_catalogo, texto, valor};
+use comun::{Fixture, a_la_vez, ops::sin_catalogo, texto, valor};
 use tc2::alta::Alta;
 use tc2::contrato::Resultado;
 use tc2::estado::{self, Contexto};
@@ -57,45 +56,38 @@ fn publicadas(f: &Fixture, bare: &Path) -> Vec<(String, String)> {
 #[test]
 fn dos_clones_crean_a_la_vez_con_ids_distintos() {
     const POR_CLON: usize = 3;
-    let f = Arc::new(Fixture::nueva("alta-paralelo"));
+    let f = Fixture::nueva("alta-paralelo");
     let (bare, a) = f.remoto_y_clon();
     let b = f.otro_clon(&bare, "clon-b");
-    let barrera = Arc::new(Barrier::new(2));
-    let hilos: Vec<_> = [("a", a), ("b", b)]
-        .into_iter()
-        .map(|(etiqueta, dir)| {
-            let f = Arc::clone(&f);
-            let barrera = Arc::clone(&barrera);
-            std::thread::spawn(move || {
-                barrera.wait();
-                let mut ids = Vec::new();
-                for i in 0..POR_CLON {
-                    let titulo = format!("t-{etiqueta}-{i}");
-                    // `agotada` (5) es «reintenta, nada escrito»: se relanza.
-                    let mut intentos = 0;
-                    loop {
-                        intentos += 1;
-                        let o = tc2(&f, &dir, &["new", &titulo]);
-                        let out = texto(&o.stdout);
-                        if o.status.code() == Some(5) && intentos < 10 {
-                            continue;
-                        }
-                        assert_eq!(o.status.code(), Some(0), "{out} {}", texto(&o.stderr));
-                        let id = out
-                            .split(' ')
-                            .find_map(|kv| kv.strip_prefix("id="))
-                            .unwrap()
-                            .to_owned();
-                        ids.push((id, titulo));
-                        break;
-                    }
-                }
-                ids
-            })
-        })
-        .collect();
     let mut dichos: Vec<(String, String)> =
-        hilos.into_iter().flat_map(|h| h.join().unwrap()).collect();
+        a_la_vez(vec![("a", a), ("b", b)], |(etiqueta, dir)| {
+            let mut ids = Vec::new();
+            for i in 0..POR_CLON {
+                let titulo = format!("t-{etiqueta}-{i}");
+                // `agotada` (5) es «reintenta, nada escrito»: se relanza.
+                let mut intentos = 0;
+                loop {
+                    intentos += 1;
+                    let o = tc2(&f, &dir, &["new", &titulo]);
+                    let out = texto(&o.stdout);
+                    if o.status.code() == Some(5) && intentos < 10 {
+                        continue;
+                    }
+                    assert_eq!(o.status.code(), Some(0), "{out} {}", texto(&o.stderr));
+                    let id = out
+                        .split(' ')
+                        .find_map(|kv| kv.strip_prefix("id="))
+                        .unwrap()
+                        .to_owned();
+                    ids.push((id, titulo));
+                    break;
+                }
+            }
+            ids
+        })
+        .into_iter()
+        .flatten()
+        .collect();
     dichos.sort();
 
     let total = 2 * POR_CLON;
@@ -521,32 +513,22 @@ fn el_alta_lee_las_tareas_en_un_solo_proceso_por_intento() {
 /// `parecidas=<ID de la otra>`.
 #[test]
 fn mismo_titulo_a_la_vez_desde_dos_clones() {
-    let f = Arc::new(Fixture::nueva("alta-mismo-titulo"));
+    let f = Fixture::nueva("alta-mismo-titulo");
     let (bare, a) = f.remoto_y_clon();
     let b = f.otro_clon(&bare, "clon-b");
-    let barrera = Arc::new(Barrier::new(2));
-    let hilos: Vec<_> = [a, b]
-        .into_iter()
-        .map(|dir| {
-            let f = Arc::clone(&f);
-            let barrera = Arc::clone(&barrera);
-            std::thread::spawn(move || {
-                barrera.wait();
-                for _ in 0..10 {
-                    let o = tc2(&f, &dir, &["new", "Mismo titulo"]);
-                    let out = texto(&o.stdout);
-                    // `agotada` (5) es «reintenta, nada escrito».
-                    if o.status.code() == Some(5) {
-                        continue;
-                    }
-                    assert_eq!(o.status.code(), Some(0), "{out} {}", texto(&o.stderr));
-                    return (out, texto(&o.stderr));
-                }
-                panic!("agotada 10 veces");
-            })
-        })
-        .collect();
-    let mut salidas: Vec<(String, String)> = hilos.into_iter().map(|h| h.join().unwrap()).collect();
+    let mut salidas: Vec<(String, String)> = a_la_vez(vec![a, b], |dir| {
+        for _ in 0..10 {
+            let o = tc2(&f, &dir, &["new", "Mismo titulo"]);
+            let out = texto(&o.stdout);
+            // `agotada` (5) es «reintenta, nada escrito».
+            if o.status.code() == Some(5) {
+                continue;
+            }
+            assert_eq!(o.status.code(), Some(0), "{out} {}", texto(&o.stderr));
+            return (out, texto(&o.stderr));
+        }
+        panic!("agotada 10 veces");
+    });
     salidas.sort_by(|x, y| valor(&x.0, "id").cmp(&valor(&y.0, "id")));
     let (primera, segunda) = (&salidas[0], &salidas[1]);
     assert_eq!(valor(&primera.0, "id"), Some("TASK-001"), "{primera:?}");

@@ -12,11 +12,11 @@
 
 mod comun;
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use comun::{
     Fixture, escribir, lanzar,
-    remoto::{Preparar, como_persona, con_fila, cuenta, editar, identificar, worktree},
+    remoto::{Preparar, como_persona, con_fila, cuenta, editar, worktree},
     salida, texto, valor,
 };
 use tc2::ciclo::dejar_en;
@@ -27,13 +27,6 @@ const RAMA_ESTADO: &str = estado::RAMA;
 /// `tc2 <args>` en `dir` con el remoto: (codigo, la unica linea de stdout).
 fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String) {
     salida(&lanzar(dir, f.entorno_ssh(), args))
-}
-
-/// El clon de beto, con su identidad.
-fn clon_de_beto(f: &Fixture, bare: &Path) -> PathBuf {
-    let b = f.clon_github(bare, "b");
-    identificar(&b, 1002, "beto");
-    b
 }
 
 /// Un commit en el worktree de la tarea y su rama publicada; con `fecha`,
@@ -124,7 +117,7 @@ fn c1_c2_el_dueno_libera_y_otra_persona_la_retoma() {
         (de_ana.as_str(), de_ana.as_str())
     );
     // C2: beto la empieza en su clon y sigue en la misma rama.
-    let b = clon_de_beto(&f, &bare);
+    let b = f.clon_de(&bare, "b", 1002, "beto");
     let (c, out) = tc2(&f, &b, &["start", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
     assert!(out.starts_with("start ok id=TASK-001 "), "{out}");
@@ -164,7 +157,7 @@ fn la_rama_propia_no_debilita_ocupada() {
             "develop:refs/heads/fix/task-001-a-mano",
         ],
     );
-    let b = clon_de_beto(&f, &bare);
+    let b = f.clon_de(&bare, "b", 1002, "beto");
     let antes = f.huella(&bare, &b);
     let (c, out) = tc2(&f, &b, &["start", "TASK-001"]);
     assert_eq!(c, Some(3), "{out}");
@@ -206,7 +199,7 @@ fn c3_reasignar_y_el_nuevo_sigue_en_la_rama() {
     );
     assert_eq!(despues, esperado);
     assert!(despues.contains("\nestado: \"en-curso\"\n"));
-    let b = clon_de_beto(&f, &bare);
+    let b = f.clon_de(&bare, "b", 1002, "beto");
     let (c, out) = tc2(&f, &b, &["start", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
     assert_eq!(
@@ -250,7 +243,7 @@ fn c5_c6_c10_tarea_de_otra_persona_por_actividad() {
         altas: &[&["Uno"], &["Dos"]],
         ..Default::default()
     });
-    let b = clon_de_beto(&f, &bare);
+    let b = f.clon_de(&bare, "b", 1002, "beto");
     for (id, rama) in [
         ("TASK-001", "feature/task-001-uno"),
         ("TASK-002", "feature/task-002-dos"),
