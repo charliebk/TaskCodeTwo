@@ -1100,7 +1100,8 @@ fn fallo_en_fijar_vuelve_atras() {
 /// C3 de TASK-187d: un hook `post-checkout` que falla solo dentro de
 /// `tareas/` deja el worktree montado con `worktree add` en error; el fallo
 /// lanza la vuelta atras, que quita el worktree sin forzar y vuelve a
-/// `develop` sin moverla: las refs de antes y `git status` limpio.
+/// `develop` sin moverla: las refs de antes, `git status` limpio y el mismo
+/// plan al volver a simular.
 #[test]
 fn fallo_tras_el_montaje_vuelve_atras() {
     let f = Fixture::nueva("actualizar-plan-fallo-montaje");
@@ -1128,6 +1129,7 @@ fn fallo_tras_el_montaje_vuelve_atras() {
     );
     assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), develop);
     assert!(!repo.join("tareas/.git").exists(), "{out}");
+    assert_eq!(hash_simulado(&f, &repo, &["--config", &ruta]), h);
 }
 
 /// C3 de TASK-187c (MEN-2 de TASK-186): `adelantar` falla con
