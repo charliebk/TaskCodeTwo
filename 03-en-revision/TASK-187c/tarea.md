@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1793114
 tokens_implementacion: 11216392
-tokens_revision: 2788451
+tokens_revision: 6275751
 creado: 2026-12-11
 actualizado: 2026-12-12
 dependencias: [TASK-187b]
@@ -53,6 +53,8 @@ Parte c del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | 2026-12-12T12:08:19Z | implementacion | sesion:c7684cd2-c0b7-4cbe-9de1-c2f5fd969e95 | 118 | 100031 | 11066080 | 50163 | 0 | 11216392 | - | - |
 | 2026-12-12T12:21:36Z | revision | agente:aff1b44d397bb3611 | 24 | 129640 | 1216034 | 10837 | 5 | 1356535 | 1 | rust-wasm-reviewer |
 | 2026-12-12T12:21:36Z | revision | agente:a3b314e4a2660a79b | 28 | 119457 | 1300515 | 11916 | 5 | 1431916 | 1 | code-quality-reviewer |
+| 2026-12-12T12:31:35Z | revision | agente:a5768f3f039567b0e | 34 | 130874 | 1702261 | 23737 | 6 | 1856906 | 2 | rust-wasm-reviewer |
+| 2026-12-12T12:31:35Z | revision | agente:ad5c3e498ae522966 | 30 | 130577 | 1469083 | 30704 | 4 | 1630394 | 2 | code-quality-reviewer |
 
 ## Autorrevision
 
