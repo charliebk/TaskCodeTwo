@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 896485
-tokens_implementacion: null
+tokens_implementacion: 5140638
 tokens_revision: null
 creado: 2026-12-11
 actualizado: 2026-12-12
@@ -40,12 +40,14 @@ Parte d del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | 2026-12-12T14:26:57Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-12T14:50:25Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-12T14:50:27Z | start | automatico | persona | 0.22.0 |
+| 2026-12-12T15:05:25Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-12T14:50:18Z | diseno | agente:a3ce50ebde2175059 | 32 | 76558 | 802263 | 17632 | 24 | 896485 | - | - |
+| 2026-12-12T15:05:25Z | implementacion | sesion:c7684cd2-c0b7-4cbe-9de1-c2f5fd969e95 | 72 | 64045 | 5047333 | 29188 | 14 | 5140638 | - | - |
 
 ## Autorrevision
 
