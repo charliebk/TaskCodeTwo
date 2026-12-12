@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-187c, TASK-129, TASK-180b
+- **En marcha:** TASK-187c (en diseño)
+- **Listas para empezar:** TASK-066, TASK-067, TASK-071, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -229,7 +229,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-186 | historia de la rama de estado de tc2 actualizar (parte b de TASK-064b) | — | TASK-064b | ✅ terminada |
 | — | TASK-187a | puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187) | — | TASK-186 | ✅ terminada |
 | — | TASK-187b | `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187) | — | TASK-187a | ✅ terminada |
-| 6 | TASK-187c | marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187) | — | TASK-187b | lista para empezar |
+| 6 | TASK-187c | marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187) | — | TASK-187b | ▶ en diseño |
 | 7 | TASK-187d | comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187) | — | TASK-187c | espera a TASK-187c |
 | 8 | TASK-187e | reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) | — | TASK-187d | espera a TASK-187d |
 | 9 | TASK-064c | criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064) | — | TASK-187e | espera a TASK-187e |
