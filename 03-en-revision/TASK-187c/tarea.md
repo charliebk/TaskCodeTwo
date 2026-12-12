@@ -64,3 +64,6 @@ Parte c del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 - rust-wasm-reviewer — 4bb54eae
 - code-quality-reviewer — 4bb54eae
 - 4D ronda 1 — bc610900: helper buscado (escritura::si_existia comparte la regla de borrado tolerante con progreso::quitar_si_existe; borrar_carpeta para los dos remove_dir_all; informe_de_fichero unifica marcador::error y error_de_exclude), usos buscados (remove_dir_all con NotFound en migrar y git), criterios citados, 4 tests mutados (1 vivo: orden fallo/cache, MEN-2 rust-wasm, sin test)
+- rust-wasm-reviewer — 9b2ef695
+- code-quality-reviewer — 9b2ef695
+- 4D ronda 2 — 9b2ef695: helper buscado (con_la_cache nuevo, sin otro igual; RamaPropia::nombre reutilizado en MARCADOR_INVALIDO), usos buscados (precedencia de errores en hasta_fijar; usos de MARCADOR_INVALIDO y a_mano), criterios citados, 1 test mutado
