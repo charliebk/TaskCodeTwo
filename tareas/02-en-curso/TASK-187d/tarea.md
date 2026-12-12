@@ -46,3 +46,9 @@ Parte d del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-12T14:50:18Z | diseno | agente:a3ce50ebde2175059 | 32 | 76558 | 802263 | 17632 | 24 | 896485 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — f1c70df0
+- code-quality-reviewer — f1c70df0
+- 4D — f1c70df0: helper buscado (quitar_worktree de desinstalar subido a git::quitar_en; montar/montar_con comparten bajo_cerrojo con montar_bajo), usos buscados (Subcomando::Switch, worktree remove, rama_actual, worktrees), criterios citados (C1, C2, C3), 5 tests mutados
