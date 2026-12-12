@@ -14,7 +14,7 @@ use comun::adaptadores::{self, issue, issues_en, persona_en};
 use comun::http_mock::{Mock, Simulada, serie};
 use comun::plataforma::{Doble, Parcial};
 use comun::tareas::tarea_con;
-use comun::{Fixture, escribir};
+use comun::{Fixture, escribir, sin_hora};
 use tc2::Salida;
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado;
@@ -116,24 +116,6 @@ fn prs() -> Vec<PrAbierto> {
             borrador: false,
         },
     ]
-}
-
-/// `s` con cada hora UTC `AAAA-MM-DDTHH:MM:SSZ` cambiada por `HORA`: la de
-/// la ultima sincronizacion (F3-5b) es de cada clon.
-fn sin_hora(s: &str) -> String {
-    let mut o = String::new();
-    let mut i = 0;
-    while i < s.len() {
-        if s.get(i..i + 20).is_some_and(comun::es_hora) {
-            o.push_str("HORA");
-            i += 20;
-        } else {
-            let c = s[i..].chars().next().unwrap();
-            o.push(c);
-            i += c.len_utf8();
-        }
-    }
-    o
 }
 
 /// C1: dos clones con el mismo `commit=` y la misma respuesta (falsa) de la

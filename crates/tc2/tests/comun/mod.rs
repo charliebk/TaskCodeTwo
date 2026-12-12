@@ -265,6 +265,30 @@ pub fn es_hora(h: &str) -> bool {
     tc2::fecha::segundos_de(h).is_some()
 }
 
+/// `s` con cada hora UTC `AAAA-MM-DDTHH:MM:SSZ` cambiada por `HORA`: la de
+/// la ultima sincronizacion (F3-5b) es de cada clon.
+pub fn sin_hora(s: &str) -> String {
+    let mut o = String::new();
+    let mut i = 0;
+    while i < s.len() {
+        if s.get(i..i + 20).is_some_and(es_hora) {
+            o.push_str("HORA");
+            i += 20;
+        } else {
+            let c = s[i..].chars().next().unwrap();
+            o.push(c);
+            i += c.len_utf8();
+        }
+    }
+    o
+}
+
+/// El objeto `claves` de una salida `--json` de `tc2`.
+pub fn claves_json(json: &str) -> serde_json::Value {
+    let v: serde_json::Value = serde_json::from_str(json).unwrap_or_else(|e| panic!("{e}: {json}"));
+    v["claves"].clone()
+}
+
 /// Comprueba el contrato de salida de F1-4 (decision 4) en una salida.
 pub fn contrato(i: &Informe) {
     for s in [i.salida(false), i.salida(true)] {

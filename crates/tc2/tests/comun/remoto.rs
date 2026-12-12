@@ -41,14 +41,28 @@ impl Fixture {
     /// Entorno de git con el «ssh» que sirve el remoto bare de la fixture
     /// (`upload-pack` para leer, `receive-pack` para publicar).
     pub fn entorno_ssh(&self) -> Vec<(OsString, OsString)> {
+        self.entorno_con_ssh(&self.guion_ssh(""))
+    }
+
+    /// [`Fixture::entorno_ssh`] que apunta una linea en `registro` por cada
+    /// intento de publicar (`receive-pack`) y espera 1 s antes de servirlo,
+    /// para que publicaciones lanzadas a la vez se solapen (TASK-066b).
+    pub fn entorno_ssh_con_registro(&self, registro: &Path) -> Vec<(OsString, OsString)> {
+        let r = registro.to_string_lossy().replace('\\', "/");
+        self.entorno_con_ssh(&self.guion_ssh(&format!("echo push >> \"{r}\"; sleep 1; ")))
+    }
+
+    /// Guion del «ssh» que sirve el remoto bare de la fixture; `antes` va
+    /// delante de servir cada `receive-pack`.
+    fn guion_ssh(&self, antes: &str) -> String {
         let bare = self
             .raiz
             .join("remoto.git")
             .to_string_lossy()
             .replace('\\', "/");
-        self.entorno_con_ssh(&format!(
-            "sh -c 'case \"$2\" in *receive-pack*) exec git receive-pack \"$0\";; *) exec git upload-pack \"$0\";; esac' '{bare}'"
-        ))
+        format!(
+            "sh -c 'case \"$2\" in *receive-pack*) {antes}exec git receive-pack \"$0\";; *) exec git upload-pack \"$0\";; esac' '{bare}'"
+        )
     }
 
     /// Entorno de git cuyo «ssh» no llega al host, como sin red.
