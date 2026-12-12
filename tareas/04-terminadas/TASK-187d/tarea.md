@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
@@ -41,6 +41,7 @@ Parte d del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | 2026-12-12T14:50:25Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-12T14:50:27Z | start | automatico | persona | 0.22.0 |
 | 2026-12-12T15:05:25Z | review | automatico | persona | 0.22.0 |
+| 2026-12-12T15:40:33Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -61,3 +62,9 @@ Parte d del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 ## Verificacion ligera
 
 - 2026-12-12T15:15:58Z: ronda 1; commit revisado 0d47a97858f5bac0942f928ed1919d62e4e7a44f; commit verificado 56294327e2f485be6fad2bf744d4b908ec3a7752; ficheros: crates/tc2/src/git/rama.rs, crates/tc2/src/git/worktree.rs, crates/tc2/src/migrar.rs, crates/tc2/src/migrar/aplicar.rs; corregidos: MEN-1, MEN-2, MEN-1, MEN-2; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 75 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 50 min
+- Cierre (finish): 1461 s, de 2026-12-12T15:16:12Z a 2026-12-12T15:40:33Z
