@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2221017
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-12
@@ -38,3 +38,10 @@ Parte b del troceo de TASK-066 (F9-4 Suite E2E del flujo con dos personas a la v
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-12T21:00:15Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-12T21:13:43Z | approve | automatico | automatico | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-12T21:13:42Z | diseno | agente:a36b8a12ff085f7ad | 58 | 113764 | 2081878 | 25317 | 43 | 2221017 | - | - |
