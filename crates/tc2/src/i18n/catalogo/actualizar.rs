@@ -134,9 +134,13 @@ crate::i18n::textos! {
         es: "la migracion se aplica desde la carpeta principal del repo, no desde un worktree enlazado",
         en: "the migration is applied from the main folder of the repo, not from a linked worktree",
     }
-    MIGRACION_A_MEDIAS {
-        es: "hay una migracion a medias: se corto o su vuelta atras se paro. No se ha tocado nada. {deshacer}",
-        en: "there is a half-done migration: it was cut off or its rollback stopped. Nothing was touched. {deshacer}",
+    NO_REANUDABLE {
+        es: "hay una migracion a medias que no se puede reanudar (sus ramas o su historia ya no cuadran con el marcador): se deshace y la orden para aqui. Cuando la vuelta atras acabe, repite --simular",
+        en: "there is a half-done migration that cannot be resumed (its branches or its history no longer match the marker): it is undone and the command stops here. Once the rollback finishes, run --simular again",
+    }
+    TERMINADA {
+        es: "la migracion de este clon ya termino (marcador {ruta}): no se aplica ni se deshace nada",
+        en: "this clone's migration already finished (marker {ruta}): nothing is applied or undone",
     }
     MARCADOR_INVALIDO {
         es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada. Abrelo a mano: si aun se leen sus SHA, borra las ramas {formato2} y {estado} solo si siguen en ellos; si no, compara esas ramas con git log antes de borrarlas. Despues quita /tareas/ de .git/info/exclude si no la pusiste tu, borra .git/subtree-cache y la carpeta del marcador, y repite --simular",

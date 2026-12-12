@@ -2,14 +2,17 @@
 //! punto 4): aplica solo el plan que la persona simulo. [`validar`] dice si
 //! se puede; [`ejecutar`] escribe el marcador, la historia y las ramas hasta
 //! `fijar`, cambia a `actualizar/formato-2` y monta `tareas/` (TASK-187d) y,
-//! mientras no haya criterio de salida ni reanudacion, lo deshace entero con
+//! mientras no haya criterio de salida, lo deshace entero con
 //! [`vuelta_atras`]: un ensayo que deja el repo como estaba (decisiones de
-//! Carlos en TASK-187c y TASK-187d).
+//! Carlos en TASK-187c, 187d y 187e). Un marcador previo se [`clasificar`]:
+//! una migracion a medias que cuadra se [`reanudar`] desde `fijar`, sin
+//! volver a construir la historia (TASK-187e).
 
 use std::path::Path;
 
+use super::historia::{self, Historia};
 use super::marcador::{self, Marcador};
-use super::{Accion, NOMBRE, Plan, historia};
+use super::{Accion, NOMBRE, Plan};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
 use crate::git::{self, Git, RamaPropia, Subcomando};
@@ -100,10 +103,99 @@ pub(super) fn ejecutar(
         exclude_tareas: !git::rama::esta_excluida(g, principal, NOMBRE, EXCLUDE_TAREAS)?,
         formato2: None,
         estado: None,
+        completa: false,
     };
     let hecho = hasta_fijar(g, principal, comun, plan, base, config_2, &mut m)
         .and_then(|()| cambiar_y_montar(g, principal, cerrojo, &m));
-    match (hecho, vuelta_atras(g, principal, comun, &m)) {
+    ensayo(g, principal, comun, &m, hecho)
+}
+
+/// Lo que dice un marcador previo, leido con el cerrojo tomado (TASK-187e).
+#[derive(Debug)]
+pub(super) enum Previo {
+    /// Una migracion a medias que cuadra con el repo: se sigue desde `fijar`
+    /// con su historia.
+    Reanudable(Marcador, Historia),
+    /// Una migracion que termino: nunca se deshace.
+    Terminada,
+    /// Lo demas: se deshace al entrar.
+    NoReanudable(Marcador),
+}
+
+/// Clasifica `m`: `Terminada` si el marcador lo dice (`completa`, decision
+/// de Carlos en TASK-187e); `Reanudable` si tiene los dos SHA, cada rama
+/// propia falta o esta en el suyo y la historia releida con
+/// [`historia::raiz`] cuadra con su base (la raiz, no la punta); si no,
+/// `NoReanudable`.
+pub(super) fn clasificar(g: &Git, principal: &Path, m: Marcador) -> Result<Previo, Informe> {
+    if m.completa {
+        return Ok(Previo::Terminada);
+    }
+    let (Some(estado), Some(formato2)) = (m.estado.clone(), m.formato2.clone()) else {
+        return Ok(Previo::NoReanudable(m));
+    };
+    for (rama, sha) in [
+        (RamaPropia::Estado, &estado),
+        (RamaPropia::Formato2, &formato2),
+    ] {
+        let r = format!("refs/heads/{}", rama.nombre());
+        match git::commit_de(g, principal, NOMBRE, &r)? {
+            Some(p) if p != *sha => return Ok(Previo::NoReanudable(m)),
+            _ => {}
+        }
+    }
+    Ok(
+        match historia::raiz(g, principal, &m.sha, &estado, &formato2)? {
+            Some(h) => Previo::Reanudable(m, h),
+            None => Previo::NoReanudable(m),
+        },
+    )
+}
+
+/// Sigue la migracion de `m` desde `fijar` con su historia `h`, ya
+/// validado el plan: lo mismo que [`ejecutar`] tras construir, sin volver a
+/// llamar a [`historia::construir`].
+pub(super) fn reanudar(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    cerrojo: &Cerrojo,
+    m: &Marcador,
+    h: &Historia,
+) -> Result<(), Informe> {
+    let hecho =
+        historia::fijar(g, principal, h).and_then(|()| cambiar_y_montar(g, principal, cerrojo, m));
+    ensayo(g, principal, comun, m, hecho)
+}
+
+/// Un marcador que no se puede reanudar se deshace al entrar y la orden
+/// para ahi (decision de Carlos en TASK-187e): `rechazada
+/// motivo=no-reanudable` con `vuelta-atras=hecha`, o con la parada.
+pub(super) fn deshacer_no_reanudable(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    m: &Marcador,
+) -> Informe {
+    let i = Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "no-reanudable")
+        .diagnostico(&txt::NO_REANUDABLE);
+    match vuelta_atras(g, principal, comun, m) {
+        Ok(()) => i.con("vuelta-atras", "hecha"),
+        Err((paso, v)) => parada(Some(i), paso, v, comun),
+    }
+}
+
+/// El final del ensayo: la vuelta atras entera tras `hecho`, salga bien o
+/// mal; el fallo lleva `vuelta-atras=hecha` o la parada.
+fn ensayo(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    m: &Marcador,
+    hecho: Result<(), Informe>,
+) -> Result<(), Informe> {
+    match (hecho, vuelta_atras(g, principal, comun, m)) {
         (Ok(()), Ok(())) => Ok(()),
         (Err(i), Ok(())) => Err(i.con("vuelta-atras", "hecha")),
         (fallo, Err((paso, v))) => Err(parada(fallo.err(), paso, v, comun)),
@@ -191,17 +283,27 @@ fn con_la_cache<T>(h: Result<T, Informe>, cache: Result<(), Informe>) -> Result<
     }
 }
 
-/// Tras `fijar`: si HEAD ya no es el SHA del marcador (la persona hizo un
-/// commit mientras), `rechazada motivo=head-movido` sin switch; si no, switch
-/// a `actualizar/formato-2` y [`crate::estado::montar_bajo`] con el cerrojo de
-/// aplicar. Un montaje que no es exito es un fallo, con su informe.
+/// Tras `fijar`: si HEAD ya esta en `actualizar/formato-2` en el SHA del
+/// marcador (una migracion reanudada que ya cambio), sin switch; si HEAD ya
+/// no es el SHA de la base (la persona hizo un commit mientras),
+/// `rechazada motivo=head-movido` sin switch; si no, switch a
+/// `actualizar/formato-2`. Despues [`crate::estado::montar_bajo`] con el
+/// cerrojo de aplicar. Un montaje que no es exito es un fallo, con su
+/// informe.
 fn cambiar_y_montar(
     g: &Git,
     principal: &Path,
     cerrojo: &Cerrojo,
     m: &Marcador,
 ) -> Result<(), Informe> {
+    let formato2 = RamaPropia::Formato2.nombre();
     let head = git::commit_de(g, principal, NOMBRE, "HEAD")?;
+    let ya_cambiada = git::rama_actual(g, principal, NOMBRE)?.as_deref() == Some(formato2)
+        && head.is_some()
+        && head == m.formato2;
+    if ya_cambiada {
+        return montar(g, principal, cerrojo);
+    }
     if head.as_deref() != Some(m.sha.as_str()) {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "head-movido")
@@ -212,7 +314,12 @@ fn cambiar_y_montar(
                     .con("sha", m.sha.as_str()),
             ));
     }
-    cambiar(g, principal, RamaPropia::Formato2.nombre())?;
+    cambiar(g, principal, formato2)?;
+    montar(g, principal, cerrojo)
+}
+
+/// [`crate::estado::montar_bajo`]; lo que no es exito es un fallo.
+fn montar(g: &Git, principal: &Path, cerrojo: &Cerrojo) -> Result<(), Informe> {
     let i = crate::estado::montar_bajo(g, principal, cerrojo);
     if i.resultado.es_exito() {
         Ok(())
@@ -328,7 +435,7 @@ pub(super) fn causas<'a>(plan: &'a Plan, rechazo: &Informe) -> Vec<&'a Accion> {
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used, clippy::expect_used)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
     use crate::migrar::adopcion::Totales;
@@ -394,6 +501,7 @@ mod tests {
             exclude_tareas: exclude,
             formato2: formato2.map(str::to_owned),
             estado: estado.map(str::to_owned),
+            completa: false,
         }
     }
 
@@ -600,5 +708,139 @@ mod tests {
         assert_eq!(paso, "worktree");
         assert!(r.join("tareas").join(".git").exists());
         assert_eq!(marcador::leer(&comun).unwrap(), Some(m));
+    }
+    fn reanudable(g: &Git, r: &Path, m: &Marcador) -> Historia {
+        match clasificar(g, r, m.clone()).unwrap() {
+            Previo::Reanudable(otro, h) => {
+                assert_eq!(&otro, m);
+                h
+            }
+            p => panic!("{p:?}"),
+        }
+    }
+
+    /// C1: una migracion cortada tras `fijar` (HEAD aun en `develop`) o
+    /// tras el switch y el montaje es reanudable; reanudar no llama a
+    /// `git subtree` (no vuelve a construir), no crea otra historia (las
+    /// ramas siguen en los SHA del marcador hasta el ensayo) y deja el repo
+    /// como estaba.
+    #[test]
+    fn reanuda_sin_construir_ni_duplicar() {
+        for (nombre, montada) in [
+            ("aplicar-reanuda", false),
+            ("aplicar-reanuda-montada", true),
+        ] {
+            let (d, g, r, m, c, antes) = fijado(nombre);
+            if montada {
+                cambiar_y_montar(&g, &r, &c, &m).unwrap();
+            }
+            let comun = r.join(".git");
+            let g2 = Git::nuevo().con_entorno(crate::git::prueba::entorno(&d));
+            let h = reanudable(&g2, &r, &m);
+            assert_eq!(Some(&h.formato2), m.estado.as_ref());
+            assert_eq!(Some(&h.rama_formato2), m.formato2.as_ref());
+            historia::fijar(&g2, &r, &h).unwrap();
+            assert_eq!(
+                sh(&d, &r, &["rev-parse", "refs/heads/taskcodetwo/tareas"]).unwrap(),
+                h.formato2
+            );
+            reanudar(&g2, &r, &comun, &c, &m, &h).unwrap();
+            assert!(
+                g2.registro().iter().all(|l| !l.contains("subtree")),
+                "{:?}",
+                g2.registro()
+            );
+            assert_eq!(rama(&d, &r), "develop");
+            assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+            assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
+            assert_eq!(marcador::leer(&comun).unwrap(), None);
+        }
+    }
+
+    /// C1: un marcador sin los SHA (se corto dentro de `construir`), uno con
+    /// una base que no es la de su historia o con una rama movida no es
+    /// reanudable: se deshace al entrar y sale `no-reanudable`.
+    #[test]
+    fn no_reanudable_deshace_al_entrar() {
+        let (d, g) = repo_016("aplicar-no-reanudable");
+        let r = d.join("repo");
+        let comun = r.join(".git");
+        let antes = sh(&d, &r, &["for-each-ref"]).unwrap();
+        let m = marcador(None, None, false);
+        m.escribir(&comun).unwrap();
+        std::fs::create_dir_all(comun.join("subtree-cache")).unwrap();
+        assert!(matches!(
+            clasificar(&g, &r, m.clone()).unwrap(),
+            Previo::NoReanudable(_)
+        ));
+        let i = deshacer_no_reanudable(&g, &r, &comun, &m);
+        assert_eq!(i.resultado, Resultado::Rechazada);
+        assert_eq!(i.valor("motivo"), Some("no-reanudable"));
+        assert_eq!(i.valor("vuelta-atras"), Some("hecha"));
+        assert!(!comun.join("subtree-cache").exists());
+        assert_eq!(marcador::leer(&comun).unwrap(), None);
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+
+        let (d, g, r, mut m, _c, antes) = fijado("aplicar-no-reanudable-base");
+        let comun = r.join(".git");
+        m.sha = sh(&d, &r, &["rev-parse", "HEAD^"]).unwrap();
+        assert!(matches!(
+            clasificar(&g, &r, m.clone()).unwrap(),
+            Previo::NoReanudable(_)
+        ));
+        let i = deshacer_no_reanudable(&g, &r, &comun, &m);
+        assert_eq!(i.valor("vuelta-atras"), Some("hecha"));
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+
+        let (d, g, r, m, _c, _) = fijado("aplicar-no-reanudable-movida");
+        sh(&d, &r, &["branch", "-f", "actualizar/formato-2", &m.sha]).unwrap();
+        assert!(matches!(
+            clasificar(&g, &r, m.clone()).unwrap(),
+            Previo::NoReanudable(_)
+        ));
+        let i = deshacer_no_reanudable(&g, &r, &r.join(".git"), &m);
+        assert_eq!(i.valor("motivo"), Some("no-reanudable"));
+        assert_eq!(i.valor("vuelta-atras"), Some("parada"));
+        assert_eq!(i.valor("paso"), Some("ramas"));
+    }
+
+    /// C1: un marcador que dice `completa` es de una migracion terminada,
+    /// tenga o no los SHA y cuadre o no.
+    #[test]
+    fn terminada_no_se_deshace() {
+        let (d, g) = repo_016("aplicar-terminada");
+        let mut m = marcador(None, None, false);
+        m.completa = true;
+        let r = d.join("repo");
+        assert!(matches!(clasificar(&g, &r, m).unwrap(), Previo::Terminada));
+    }
+
+    /// C2: una base con un submodulo llega al montaje con el gitlink en
+    /// `actualizar/formato-2` y la vuelta atras deja el repo limpio.
+    #[test]
+    fn submodulo_conserva_el_gitlink() {
+        use crate::migrar::historia::tests::{GITLINK, con_submodulo};
+        let (d, g) = repo_016("aplicar-submodulo");
+        con_submodulo(&d, &d.join("repo"));
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        assert_eq!(plan.precondiciones, 0, "{plan:?}");
+        let comun = r.join(".git");
+        let antes = sh(&d, &r, &["for-each-ref"]).unwrap();
+        let c = tomar(&comun);
+        let mut m = marcador(None, None, true);
+        m.sha = base.clone();
+        hasta_fijar(&g, &r, &comun, &plan, &base, &config_2, &mut m).unwrap();
+        cambiar_y_montar(&g, &r, &c, &m).unwrap();
+        assert_eq!(rama(&d, &r), RamaPropia::Formato2.nombre());
+        assert!(
+            sh(&d, &r, &["ls-tree", "actualizar/formato-2", "vendor/sub"])
+                .unwrap()
+                .starts_with(&format!("160000 commit {GITLINK}"))
+        );
+        assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
+        vuelta_atras(&g, &r, &comun, &m).unwrap();
+        assert_eq!(rama(&d, &r), "develop");
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+        assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
     }
 }
