@@ -716,7 +716,7 @@ fn con_acciones(acciones: &[&Accion], fin: Salida, json: bool) -> Salida {
 struct Aplicacion {
     principal: PathBuf,
     comun: PathBuf,
-    _cerrojo: crate::estado::Cerrojo,
+    cerrojo: crate::estado::Cerrojo,
 }
 
 /// Antes de planificar, en este orden: fuera de un repo, el mismo rechazo
@@ -759,14 +759,14 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
     Ok(Aplicacion {
         principal,
         comun,
-        _cerrojo: cerrojo,
+        cerrojo,
     })
 }
 
 /// `--plan <hash>` con el plan ya calculado y el cerrojo tomado. Un rechazo
 /// de [`aplicar::validar`] lleva delante las lineas de sus causas y no
 /// escribe nada; si nada lo impide, [`aplicar::ejecutar`] escribe hasta
-/// `fijar` y lo deshace (el ensayo de TASK-187c), y sale `rechazada
+/// `fijar`, cambia y monta, y lo deshace (el ensayo de TASK-187c y 187d), y sale `rechazada
 /// motivo=sin-aplicar` (3), porque esta version aun no aplica (decision de
 /// Carlos: que un script no lo tome por un exito). Ya en formato 2 no hay
 /// nada que aplicar.
@@ -787,7 +787,7 @@ fn orden_plan(
         )
     } else {
         match aplicar::validar(plan, esperado)
-            .and_then(|()| aplicar::ejecutar(g, &a.principal, &a.comun, plan))
+            .and_then(|()| aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan))
         {
             Err(i) => (aplicar::causas(plan, &i), i),
             Ok(()) => (
@@ -845,7 +845,7 @@ mod tests {
         let a = Aplicacion {
             principal: comun.to_path_buf(),
             comun: comun.to_path_buf(),
-            _cerrojo: crate::estado::Cerrojo::tomar(&comun, std::time::Duration::ZERO).unwrap(),
+            cerrojo: crate::estado::Cerrojo::tomar(&comun, std::time::Duration::ZERO).unwrap(),
         };
         let s = orden_plan(&Git::nuevo(), &a, &plan, &"0".repeat(64), false, Idioma::Es);
         assert_eq!(s.codigo, Resultado::SinCambios.codigo(), "{}", s.stdout);

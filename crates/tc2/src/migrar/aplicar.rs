@@ -1,16 +1,18 @@
 //! `tc2 actualizar --plan <hash>` (F9-2, TASK-187b y TASK-187c; ADR F1-12
 //! punto 4): aplica solo el plan que la persona simulo. [`validar`] dice si
 //! se puede; [`ejecutar`] escribe el marcador, la historia y las ramas hasta
-//! `fijar` y, mientras el switch y el montaje (parte d) no existan, lo
-//! deshace entero con [`vuelta_atras`]: un ensayo que deja el repo como
-//! estaba (decision de Carlos en TASK-187c).
+//! `fijar`, cambia a `actualizar/formato-2` y monta `tareas/` (TASK-187d) y,
+//! mientras no haya criterio de salida ni reanudacion, lo deshace entero con
+//! [`vuelta_atras`]: un ensayo que deja el repo como estaba (decisiones de
+//! Carlos en TASK-187c y TASK-187d).
 
 use std::path::Path;
 
 use super::marcador::{self, Marcador};
 use super::{Accion, NOMBRE, Plan, historia};
 use crate::contrato::{Informe, Resultado};
-use crate::git::{self, Git, RamaPropia};
+use crate::estado::Cerrojo;
+use crate::git::{self, Git, RamaPropia, Subcomando};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
 
@@ -65,10 +67,10 @@ fn config_a_declarar(hash: String) -> Informe {
         .diagnostico(&txt::CONFIG_A_DECLARAR)
 }
 
-/// Aplica `plan`, ya validado, con el cerrojo del clon tomado: marcador,
+/// Aplica `plan`, ya validado, con el `cerrojo` del clon tomado: marcador,
 /// historia ([`historia::construir`]), segunda escritura del marcador con
-/// los SHA de las ramas, [`historia::fijar`] y, de momento, la vuelta atras
-/// entera. La cache de `git subtree` se borra tras `construir`, salga bien o
+/// los SHA de las ramas, [`historia::fijar`], el switch y el montaje
+/// ([`cambiar_y_montar`]) y, de momento, la vuelta atras entera. La cache de `git subtree` se borra tras `construir`, salga bien o
 /// mal (MEN-3 de TASK-186). Un fallo lanza la vuelta atras y sale con su
 /// informe y `vuelta-atras=hecha`, o `vuelta-atras=parada paso=<paso>` si la
 /// vuelta atras no pudo acabar (el marcador se queda).
@@ -76,6 +78,7 @@ pub(super) fn ejecutar(
     g: &Git,
     principal: &Path,
     comun: &Path,
+    cerrojo: &Cerrojo,
     plan: &Plan,
 ) -> Result<(), Informe> {
     // `validar` ya descarto los dos casos: sin commit no hay plan.
@@ -97,7 +100,8 @@ pub(super) fn ejecutar(
         formato2: None,
         estado: None,
     };
-    let hecho = hasta_fijar(g, principal, comun, plan, base, config_2, &mut m);
+    let hecho = hasta_fijar(g, principal, comun, plan, base, config_2, &mut m)
+        .and_then(|()| cambiar_y_montar(g, principal, cerrojo, &m));
     match (hecho, vuelta_atras(g, principal, comun, &m)) {
         (Ok(()), Ok(())) => Ok(()),
         (Err(i), Ok(())) => Err(i.con("vuelta-atras", "hecha")),
@@ -186,13 +190,58 @@ fn con_la_cache<T>(h: Result<T, Informe>, cache: Result<(), Informe>) -> Result<
     }
 }
 
+/// Tras `fijar`: si HEAD ya no es el SHA del marcador (la persona hizo un
+/// commit mientras), `rechazada motivo=head-movido` sin switch; si no, switch
+/// a `actualizar/formato-2` y [`crate::estado::montar_bajo`] con el cerrojo de
+/// aplicar. Un montaje que no es exito es un fallo, con su informe.
+fn cambiar_y_montar(
+    g: &Git,
+    principal: &Path,
+    cerrojo: &Cerrojo,
+    m: &Marcador,
+) -> Result<(), Informe> {
+    let head = git::commit_de(g, principal, NOMBRE, "HEAD")?;
+    if head.as_deref() != Some(m.sha.as_str()) {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "head-movido")
+            .con("rama", m.rama.as_str())
+            .diagnostico(
+                Mensaje::nuevo(&txt::HEAD_MOVIDO)
+                    .con("rama", m.rama.as_str())
+                    .con("sha", m.sha.as_str()),
+            ));
+    }
+    cambiar(g, principal, RamaPropia::Formato2.nombre())?;
+    let i = crate::estado::montar_bajo(g, principal, cerrojo);
+    if i.resultado.es_exito() {
+        Ok(())
+    } else {
+        Err(i.renombrado(NOMBRE))
+    }
+}
+
+/// `git switch` a `rama`, sin crearla desde el remoto.
+fn cambiar(g: &Git, principal: &Path, rama: &str) -> Result<(), Informe> {
+    git::exigir(
+        g,
+        principal,
+        NOMBRE,
+        Subcomando::Switch,
+        &["-q", "--no-guess", rama],
+    )
+    .map(|_| ())
+}
+
 /// `<comun>/subtree-cache`, la cache que deja `git subtree split`.
 fn borrar_cache_subtree(comun: &Path) -> Result<(), Informe> {
     let c = comun.join("subtree-cache");
     crate::escritura::borrar_carpeta(&c).map_err(|e| git::rama::informe_de_fichero(NOMBRE, &c, &e))
 }
 
-/// Deshace lo que dice `m`, en orden: las ramas (solo por CAS con los SHA
+/// Deshace lo que dice `m`, en orden: el worktree de la rama de estado (sin
+/// forzar) y la vuelta a la rama previa si HEAD esta en
+/// `actualizar/formato-2` (los dos se deducen del repo, no del marcador:
+/// TASK-187d), las ramas (solo por CAS con los SHA
 /// del marcador: una punta que ya no coincide es `rechazada
 /// motivo=rama-movida` sin borrar), la linea de `info/exclude` si la anadio,
 /// la cache de `git subtree` y la carpeta del marcador, la ultima. Para en el
@@ -203,6 +252,23 @@ pub(super) fn vuelta_atras(
     comun: &Path,
     m: &Marcador,
 ) -> Result<(), (&'static str, Informe)> {
+    // La rama de estado la acaba de crear `fijar`: un worktree suyo es el
+    // del montaje.
+    if m.estado.is_some() {
+        let estado = RamaPropia::Estado.nombre();
+        let wt = git::worktrees(g, principal, NOMBRE).map_err(|i| ("worktree", i))?;
+        if let Some(w) = wt.iter().find(|w| w.rama.as_deref() == Some(estado)) {
+            git::quitar_en(g, principal, NOMBRE, &w.ruta).map_err(|i| ("worktree", i))?;
+        }
+    }
+    let formato2 = RamaPropia::Formato2.nombre();
+    if git::rama_actual(g, principal, NOMBRE)
+        .map_err(|i| ("rama-previa", i))?
+        .as_deref()
+        == Some(formato2)
+    {
+        cambiar(g, principal, &m.rama).map_err(|i| ("rama-previa", i))?;
+    }
     let ramas = [
         (RamaPropia::Estado, m.estado.as_deref()),
         (RamaPropia::Formato2, m.formato2.as_deref()),
@@ -428,5 +494,110 @@ mod tests {
             assert_eq!(marcador::leer(&comun).unwrap(), None);
             assert!(!marcador::ruta(&comun).parent().unwrap().exists());
         }
+    }
+
+    type Montado = (
+        crate::git::prueba::Carpeta,
+        Git,
+        std::path::PathBuf,
+        Marcador,
+        Cerrojo,
+        String,
+    );
+
+    fn tomar(comun: &Path) -> Cerrojo {
+        Cerrojo::tomar(comun, std::time::Duration::ZERO).unwrap()
+    }
+
+    fn rama(d: &Path, r: &Path) -> String {
+        sh(d, r, &["rev-parse", "--abbrev-ref", "HEAD"]).unwrap()
+    }
+
+    /// Un repo de la 0.16 hasta `fijar`, con el cerrojo tomado, y sus refs
+    /// de antes.
+    fn fijado(nombre: &str) -> Montado {
+        let (d, g) = repo_016(nombre);
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let comun = r.join(".git");
+        let antes = sh(&d, &r, &["for-each-ref"]).unwrap();
+        let c = tomar(&comun);
+        let mut m = marcador(None, None, true);
+        m.sha = base.clone();
+        hasta_fijar(&g, &r, &comun, &plan, &base, &config_2, &mut m).unwrap();
+        (d, g, r, m, c, antes)
+    }
+
+    /// C1: un commit en la rama de la persona tras simular hace que HEAD ya
+    /// no sea el SHA del marcador: `head-movido` sin switch, la vuelta atras
+    /// hecha y la rama de la persona con su commit.
+    #[test]
+    fn head_movido_aborta_sin_switch() {
+        let (d, g) = repo_016("aplicar-head-movido");
+        let (r, base, mut plan, config_2) = preparar(&d, &g);
+        plan.base = Some(base);
+        plan.config_2 = Some(config_2);
+        sh(&d, &r, &["commit", "-q", "--allow-empty", "-m", "otro"]).unwrap();
+        let nuevo = sh(&d, &r, &["rev-parse", "HEAD"]).unwrap();
+        let antes = sh(&d, &r, &["for-each-ref"]).unwrap();
+        let comun = r.join(".git");
+        let c = tomar(&comun);
+        let e = ejecutar(&g, &r, &comun, &c, &plan).unwrap_err();
+        assert_eq!(e.resultado, Resultado::Rechazada);
+        assert_eq!(e.valor("motivo"), Some("head-movido"));
+        assert_eq!(e.valor("vuelta-atras"), Some("hecha"));
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+        assert_eq!(rama(&d, &r), "develop");
+        assert_eq!(sh(&d, &r, &["rev-parse", "HEAD"]).unwrap(), nuevo);
+        assert_eq!(marcador::leer(&comun).unwrap(), None);
+    }
+
+    /// C2 y C3: con el cerrojo de aplicar tomado, switch a
+    /// `actualizar/formato-2` y `tareas/` montada como worktree de la rama de
+    /// estado; la vuelta atras quita el worktree, vuelve a `develop` y deja
+    /// las refs y el arbol como estaban.
+    #[test]
+    fn switch_y_montaje_con_el_cerrojo_tomado() {
+        let (d, g, r, m, c, antes) = fijado("aplicar-montaje");
+        cambiar_y_montar(&g, &r, &c, &m).unwrap();
+        assert_eq!(rama(&d, &r), RamaPropia::Formato2.nombre());
+        let wt = git::worktrees(&g, &r, NOMBRE).unwrap();
+        assert!(
+            wt.iter()
+                .any(|w| w.rama.as_deref() == Some(RamaPropia::Estado.nombre())
+                    && git::misma_ruta(&w.ruta, &r.join("tareas"))),
+            "{wt:?}"
+        );
+        vuelta_atras(&g, &r, &r.join(".git"), &m).unwrap();
+        assert_eq!(rama(&d, &r), "develop");
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+        assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
+        assert_eq!(git::worktrees(&g, &r, NOMBRE).unwrap().len(), 1);
+    }
+
+    /// C2: un montaje que no es exito (`tareas/` ocupada por un fichero sin
+    /// versionar) es un fallo con su motivo; la vuelta atras vuelve igual.
+    #[test]
+    fn montaje_que_no_es_exito_es_fallo() {
+        let (d, g, r, m, c, antes) = fijado("aplicar-montaje-ocupada");
+        std::fs::write(r.join("tareas").join("suelto.txt"), "x").unwrap();
+        let e = cambiar_y_montar(&g, &r, &c, &m).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("tareas-ocupada"));
+        vuelta_atras(&g, &r, &r.join(".git"), &m).unwrap();
+        assert_eq!(rama(&d, &r), "develop");
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+    }
+
+    /// C3: un worktree bloqueado no se quita a la fuerza: la vuelta atras se
+    /// para en `worktree` y el marcador se queda.
+    #[test]
+    fn worktree_bloqueado_para_sin_forzar() {
+        let (d, g, r, m, c, _) = fijado("aplicar-worktree-bloqueado");
+        cambiar_y_montar(&g, &r, &c, &m).unwrap();
+        sh(&d, &r, &["worktree", "lock", "tareas"]).unwrap();
+        let comun = r.join(".git");
+        let (paso, _) = vuelta_atras(&g, &r, &comun, &m).unwrap_err();
+        assert_eq!(paso, "worktree");
+        assert!(r.join("tareas").join(".git").exists());
+        assert_eq!(marcador::leer(&comun).unwrap(), Some(m));
     }
 }

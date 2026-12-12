@@ -446,6 +446,17 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      no hay código nuevo. Hasta que la parte d haga el switch y el montaje,
      un plan válido se ensaya: se escribe hasta `fijar`, se deshace entero y
      sale `rechazada motivo=sin-aplicar`.
+   - *Nota de TASK-187d (2026-12-12, decisiones de Carlos en TASK-187d):*
+     tras `fijar`, si HEAD ya no es el SHA del marcador sale `rechazada
+     motivo=head-movido` (3) sin switch; si no, switch a
+     `actualizar/formato-2` y montaje de `tareas/` con el cerrojo de aplicar
+     ya tomado (`montar_bajo`); un montaje que no es éxito es un fallo. La
+     vuelta atrás empieza por quitar el worktree de la rama de estado sin
+     forzar y volver a la rama previa si HEAD está en
+     `actualizar/formato-2`; los dos pasos se deducen del repo, no del
+     marcador. El ensayo sigue: hasta que existan el criterio (punto 5) y la
+     reanudación, un plan válido hace también el switch y el montaje, lo
+     deshace todo y sale `rechazada motivo=sin-aplicar`.
    - Todo en local: marcador `.git/taskcodetwo/actualizar/previo.json` con la
      rama y el SHA previos; ref de la rama de estado; rama
      `actualizar/formato-2` con un commit que quita `tareas/`, la ignora y

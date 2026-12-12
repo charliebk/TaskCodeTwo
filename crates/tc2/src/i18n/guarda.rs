@@ -21,7 +21,6 @@ const EXTERNOS: &[(&str, usize)] = &[
     ("plan_dato.rs", 1),
     // `plan_dato::externo` sobre errores del sistema o de git (A7-07).
     ("desinstalar/mod.rs", 5),
-    ("desinstalar/proyecto.rs", 1),
     // `git::rama::borrar_propia`: la primera linea de error de git al borrar
     // una rama propia (desinstalar y la vuelta atras de actualizar).
     ("git/rama.rs", 1),
