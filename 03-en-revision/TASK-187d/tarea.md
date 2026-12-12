@@ -29,9 +29,9 @@ Parte d del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 - HEAD frente al SHA del marcador antes del switch; `montar_bajo(git, dir, &Cerrojo)` **con el cerrojo de aplicar ya tomado** [riesgos y arquitectura]; un resultado que no es exito cuenta como fallo; la vuelta atras quita el worktree sin `--force` y vuelve a la rama previa [arquitectura].
 
 ## Criterios de aceptacion
-- [ ] Antes del switch, si HEAD ya no es el SHA del marcador, aborta con la vuelta atras sin tocar la rama de la persona.
-- [ ] Hace el switch a actualizar/formato-2 y monta tareas/ con `montar_bajo`, con el cerrojo de aplicar ya tomado; un resultado que no es exito cuenta como fallo.
-- [ ] Un fallo desde el switch lanza la vuelta atras: quita el worktree sin --force y vuelve a la rama previa sin moverla, ademas de lo de la parte c; quedan 0 refs nuevas, git status limpio y el mismo plan.
+- [x] Antes del switch, si HEAD ya no es el SHA del marcador, aborta con la vuelta atras sin tocar la rama de la persona.
+- [x] Hace el switch a actualizar/formato-2 y monta tareas/ con `montar_bajo`, con el cerrojo de aplicar ya tomado; un resultado que no es exito cuenta como fallo.
+- [x] Un fallo desde el switch lanza la vuelta atras: quita el worktree sin --force y vuelve a la rama previa sin moverla, ademas de lo de la parte c; quedan 0 refs nuevas, git status limpio y el mismo plan.
 
 ## Transiciones
 
@@ -56,6 +56,7 @@ Parte d del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 - rust-wasm-reviewer — f1c70df0
 - code-quality-reviewer — f1c70df0
 - 4D — f1c70df0: helper buscado (quitar_worktree de desinstalar subido a git::quitar_en; montar/montar_con comparten bajo_cerrojo con montar_bajo), usos buscados (Subcomando::Switch, worktree remove, rama_actual, worktrees), criterios citados (C1, C2, C3), 5 tests mutados
+- 4D menores — 56294327: usos buscados (ruta_texto solo en git::rama y ahora quitar_en; quitar_en de progreso es homonimo sin relacion), 0 tests nuevos que mutar; MEN-2 de code-quality aceptado como decision (sin codigo)
 
 ## Verificacion ligera
 
