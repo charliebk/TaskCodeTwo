@@ -433,6 +433,19 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      y renombrado) con el cerrojo tomado. La vuelta atrás borra cada rama
      solo si su punta sigue en el SHA del marcador (si no, rechaza sin
      borrar), y para en el primer paso que falle conservando el marcador.
+   - *Nota de TASK-187c (2026-12-12, decisiones de Carlos en TASK-187c):* la
+     segunda escritura del marcador va **antes** de `fijar`, con los SHA que
+     `fijar` va a poner: si `adelantar` falla con `actualizar/formato-2` ya
+     creada, la vuelta atrás tiene el SHA para borrarla por CAS. El cerrojo
+     del clon se toma antes de leer el marcador, y el marcador se lee antes
+     de validar `--plan` (`cerrojo`, `migracion-a-medias`,
+     `marcador-invalido`); sin `--config` sale `config-a-declarar`. La caché
+     de `git subtree` se borra tras `construir`, salga bien o mal. Una vuelta
+     atrás por un fallo sale con el informe y el código del fallo y
+     `vuelta-atras=hecha`, o `vuelta-atras=parada paso=<paso>` si no acabó;
+     no hay código nuevo. Hasta que la parte d haga el switch y el montaje,
+     un plan válido se ensaya: se escribe hasta `fijar`, se deshace entero y
+     sale `rechazada motivo=sin-aplicar`.
    - Todo en local: marcador `.git/taskcodetwo/actualizar/previo.json` con la
      rama y el SHA previos; ref de la rama de estado; rama
      `actualizar/formato-2` con un commit que quita `tareas/`, la ignora y

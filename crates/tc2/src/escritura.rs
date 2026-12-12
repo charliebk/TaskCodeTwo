@@ -35,6 +35,19 @@ pub(crate) fn atomica(ruta: &Path, contenido: &[u8]) -> io::Result<()> {
     atomica_con(ruta, contenido, &ESPERAS_RENAME)
 }
 
+/// El resultado de borrar algo, con «no existe» como exito.
+pub(crate) fn si_existia(r: io::Result<()>) -> io::Result<()> {
+    match r {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+/// Borra la carpeta `ruta` con todo lo que tenga; si no existe, nada.
+pub(crate) fn borrar_carpeta(ruta: &Path) -> io::Result<()> {
+    si_existia(std::fs::remove_dir_all(ruta))
+}
+
 fn atomica_con(ruta: &Path, contenido: &[u8], esperas: &[Duration]) -> io::Result<()> {
     let destino = match std::fs::symlink_metadata(ruta) {
         Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(ruta)?,

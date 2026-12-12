@@ -158,11 +158,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
     if let Some(bytes) = opcional(NOMBRE, &exclude)?
         && let Ok(texto) = String::from_utf8(bytes.clone())
     {
-        let propias = huella::LINEAS_EXCLUDE;
-        let nuevo: String = texto
-            .split_inclusive('\n')
-            .filter(|l| !propias.iter().any(|p| l.trim() == *p))
-            .collect();
+        let nuevo = crate::git::rama::sin_lineas(&texto, &huella::LINEAS_EXCLUDE);
         if nuevo != texto {
             v.push(Accion::con_efecto(
                 t(&exclude),
@@ -400,12 +396,5 @@ pub(super) fn borrar_ref(git: &Git, principal: &Path, r: &str, sha: &str) -> Res
 }
 
 pub(super) fn borrar_rama(git: &Git, principal: &Path, sha: &str) -> Result<(), Mensaje> {
-    let s = git
-        .borrar_rama(principal, crate::git::RamaPropia::Estado, sha)
-        .map_err(|e| e.mensaje())?;
-    if s.exito() {
-        Ok(())
-    } else {
-        Err(externo(s.primera_linea_error()))
-    }
+    crate::git::rama::borrar_propia(git, principal, crate::git::RamaPropia::Estado, sha)
 }

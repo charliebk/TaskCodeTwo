@@ -28,6 +28,7 @@ pub mod adopcion;
 mod aplicar;
 pub mod formato2;
 pub mod historia;
+mod marcador;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -134,6 +135,11 @@ pub struct Plan {
     /// no estan clasificados.
     pub nombran: usize,
     pub sin_clasificar: usize,
+    /// El commit de `HEAD` que se planifico y la config de la 2.0 ya
+    /// convertida (con `--config`): lo que aplica `--plan` sin volver a
+    /// leerlo. Fuera del hash.
+    pub base: Option<String>,
+    pub config_2: Option<String>,
 }
 
 impl Plan {
@@ -366,10 +372,7 @@ fn estado_real(g: &Git, dir: &Path) -> Result<Vec<Accion>, Informe> {
     let rama = crate::huella::RAMA_ESTADO;
     let existe = git::commit_de(g, dir, NOMBRE, &format!("refs/heads/{rama}"))?.is_some();
     let comun = git::exigir(g, dir, NOMBRE, Subcomando::RevParse, &["--git-common-dir"])?;
-    let marcador = dir
-        .join(comun.trim())
-        .join(crate::huella::CARPETA_COMUN)
-        .join(MARCADOR);
+    let marcador = marcador::ruta(&dir.join(comun.trim()));
     Ok(vec![
         Accion::nueva(
             rama,
@@ -495,14 +498,17 @@ pub fn planificar(
     let Some(c) = git::commit_de(g, &principal, NOMBRE, "HEAD")? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "sin-commit"));
     };
-    let vista = Vista::nueva(g, &principal, Some(c)).map_err(|i| i.renombrado(NOMBRE))?;
+    let vista = Vista::nueva(g, &principal, Some(c.clone())).map_err(|i| i.renombrado(NOMBRE))?;
     let texto_config = vista
         .leer_varios(&[CONFIG.to_owned()])
         .map_err(error_de)?
         .into_iter()
         .next()
         .flatten();
-    let mut plan = Plan::default();
+    let mut plan = Plan {
+        base: Some(c),
+        ..Plan::default()
+    };
     // IMP-1 de la ronda 1: solo una config sin `---` o sin `formato: 2` es de
     // la 0.16; una de la 2.0 invalida, de un formato mas nuevo o con YAML roto
     // no se migra (el plan la pisaria).
@@ -536,6 +542,7 @@ pub fn planificar(
         .map_err(config_invalida)?;
     let mut acciones = movimientos(&vista, &mut plan)?;
     acciones.extend(config(&plana, convertida.as_deref()));
+    plan.config_2 = convertida;
     let sucio = arbol_sucio(g, &principal)?;
     if sucio > 0 {
         plan.precondiciones += 1;
@@ -635,20 +642,11 @@ fn leer_fichero(dir: &Path, r: &Path) -> Result<String, crate::i18n::Mensaje> {
 
 /// La orden `actualizar --simular` o `actualizar --plan <hash>` en `dir`.
 pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -> Salida {
-    let (modo, plan) = match leer_opciones(args).and_then(|o| {
-        // Antes de planificar: `planificar` lee desde el principal y
-        // taparia el worktree (MEN-4 de F9-1). `--simular` si vale ahi.
-        // Fuera de un repo, el mismo rechazo que `--simular` (MEN-3 de la
-        // ronda 1 de TASK-187b).
-        if matches!(o.modo, Some(Modo::Plan(_)))
-            && git::localizar_principal(g, dir)
-                .map_err(|i| i.renombrado(NOMBRE))
-                .and_then(|_| git::estado::es_worktree_enlazado(g, dir, NOMBRE))?
-        {
-            return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
-                .con("motivo", "worktree-enlazado")
-                .diagnostico(&txt::WORKTREE_ENLAZADO));
-        }
+    let (modo, plan, aplicacion) = match leer_opciones(args).and_then(|o| {
+        let aplicacion = match o.modo {
+            Some(Modo::Plan(_)) => Some(preparar_aplicacion(g, dir)?),
+            _ => None,
+        };
         let inventario = match &o.inventario {
             Some(r) => Some(
                 leer_fichero(dir, r)
@@ -662,13 +660,13 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
             None => None,
         };
         let plan = planificar(g, dir, inventario.as_deref(), declarada.as_deref())?;
-        Ok((o.modo, plan))
+        Ok((o.modo, plan, aplicacion))
     }) {
         Ok(r) => r,
         Err(i) => return i.salida_en(json, idioma),
     };
-    if let Some(Modo::Plan(esperado)) = modo {
-        return orden_plan(&plan, &esperado, json, idioma);
+    if let (Some(Modo::Plan(esperado)), Some(a)) = (modo, &aplicacion) {
+        return orden_plan(g, a, &plan, &esperado, json, idioma);
     }
     let hash = plan.hash();
     let fin = if plan.ya_migrado {
@@ -713,12 +711,73 @@ fn con_acciones(acciones: &[&Accion], fin: Salida, json: bool) -> Salida {
     }
 }
 
-/// `--plan <hash>` con el plan ya calculado: sin escribir nada (TASK-187b).
-/// Un rechazo de [`aplicar::validar`] lleva delante las lineas de sus
-/// causas; si nada lo impide, `rechazada motivo=sin-aplicar` (3), porque
-/// esta version aun no aplica (decision de Carlos: que un script no lo
-/// tome por un exito). Ya en formato 2 no hay nada que aplicar.
-fn orden_plan(plan: &Plan, esperado: &str, json: bool, idioma: Idioma) -> Salida {
+/// Lo que `--plan` prepara antes de planificar: el principal, la carpeta
+/// comun y el cerrojo del clon, tomado hasta el final de la orden.
+struct Aplicacion {
+    principal: PathBuf,
+    comun: PathBuf,
+    _cerrojo: crate::estado::Cerrojo,
+}
+
+/// Antes de planificar, en este orden: fuera de un repo, el mismo rechazo
+/// que `--simular` (MEN-3 de la ronda 1 de TASK-187b); desde un worktree
+/// enlazado, `worktree-enlazado` (`planificar` lee desde el principal y lo
+/// taparia, MEN-4 de F9-1); el cerrojo del clon, sin esperar (`cerrojo`); y
+/// el marcador, leido ya con el cerrojo tomado: si hay uno, `migracion-a-
+/// medias` sin tocar nada (TASK-187c; la reanudacion es de la parte e).
+fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
+    let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
+    if git::estado::es_worktree_enlazado(g, dir, NOMBRE)? {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "worktree-enlazado")
+            .diagnostico(&txt::WORKTREE_ENLAZADO));
+    }
+    let comun = git::estado::dir_comun(g, &principal, NOMBRE)?;
+    let cerrojo = match crate::estado::Cerrojo::tomar(&comun, std::time::Duration::ZERO) {
+        Ok(c) => c,
+        Err(crate::estado::ErrorCerrojo::Ocupado) => {
+            return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", "cerrojo")
+                .diagnostico(&crate::i18n::catalogo::desinstalar::CERROJO_OCUPADO));
+        }
+        Err(crate::estado::ErrorCerrojo::Io(e)) => {
+            return Err(Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
+                git::rama::error_de_fichero(&crate::huella::en_comun(&comun), &e),
+            ));
+        }
+    };
+    if marcador::leer(&comun)?.is_some() {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "migracion-a-medias")
+            .diagnostico(
+                crate::i18n::Mensaje::nuevo(&txt::MIGRACION_A_MEDIAS).con_mensaje(
+                    "deshacer",
+                    aplicar::a_mano(&marcador::ruta(&comun).display().to_string()),
+                ),
+            ));
+    }
+    Ok(Aplicacion {
+        principal,
+        comun,
+        _cerrojo: cerrojo,
+    })
+}
+
+/// `--plan <hash>` con el plan ya calculado y el cerrojo tomado. Un rechazo
+/// de [`aplicar::validar`] lleva delante las lineas de sus causas y no
+/// escribe nada; si nada lo impide, [`aplicar::ejecutar`] escribe hasta
+/// `fijar` y lo deshace (el ensayo de TASK-187c), y sale `rechazada
+/// motivo=sin-aplicar` (3), porque esta version aun no aplica (decision de
+/// Carlos: que un script no lo tome por un exito). Ya en formato 2 no hay
+/// nada que aplicar.
+fn orden_plan(
+    g: &Git,
+    a: &Aplicacion,
+    plan: &Plan,
+    esperado: &str,
+    json: bool,
+    idioma: Idioma,
+) -> Salida {
     let (causas, fin) = if plan.ya_migrado {
         (
             Vec::new(),
@@ -727,7 +786,9 @@ fn orden_plan(plan: &Plan, esperado: &str, json: bool, idioma: Idioma) -> Salida
                 .con("plan", plan.hash()),
         )
     } else {
-        match aplicar::validar(plan, esperado) {
+        match aplicar::validar(plan, esperado)
+            .and_then(|()| aplicar::ejecutar(g, &a.principal, &a.comun, plan))
+        {
             Err(i) => (aplicar::causas(plan, &i), i),
             Ok(()) => (
                 Vec::new(),
@@ -748,6 +809,7 @@ pub fn es_de_proyecto(args: &[String]) -> bool {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -779,7 +841,13 @@ mod tests {
             ya_migrado: true,
             ..Plan::default()
         };
-        let s = orden_plan(&plan, &"0".repeat(64), false, Idioma::Es);
+        let comun = crate::git::prueba::carpeta("migrar-ya-migrado").unwrap();
+        let a = Aplicacion {
+            principal: comun.to_path_buf(),
+            comun: comun.to_path_buf(),
+            _cerrojo: crate::estado::Cerrojo::tomar(&comun, std::time::Duration::ZERO).unwrap(),
+        };
+        let s = orden_plan(&Git::nuevo(), &a, &plan, &"0".repeat(64), false, Idioma::Es);
         assert_eq!(s.codigo, Resultado::SinCambios.codigo(), "{}", s.stdout);
         assert_eq!(
             s.stdout,

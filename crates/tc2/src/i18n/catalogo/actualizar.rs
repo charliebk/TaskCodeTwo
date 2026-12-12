@@ -134,6 +134,34 @@ crate::i18n::textos! {
         es: "la migracion se aplica desde la carpeta principal del repo, no desde un worktree enlazado",
         en: "the migration is applied from the main folder of the repo, not from a linked worktree",
     }
+    MIGRACION_A_MEDIAS {
+        es: "hay una migracion a medias: se corto o su vuelta atras se paro. No se ha tocado nada. {deshacer}",
+        en: "there is a half-done migration: it was cut off or its rollback stopped. Nothing was touched. {deshacer}",
+    }
+    MARCADOR_INVALIDO {
+        es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada. Abrelo a mano: si aun se leen sus SHA, borra las ramas {formato2} y {estado} solo si siguen en ellos; si no, compara esas ramas con git log antes de borrarlas. Despues quita /tareas/ de .git/info/exclude si no la pusiste tu, borra .git/subtree-cache y la carpeta del marcador, y repite --simular",
+        en: "the marker {ruta} cannot be understood ({error}): nothing was touched. Open it by hand: if its SHAs can still be read, delete the branches {formato2} and {estado} only if they are still at them; if not, compare those branches with git log before deleting them. Then remove /tareas/ from .git/info/exclude if you did not add it, delete .git/subtree-cache and the marker folder, and run --simular again",
+    }
+    DESHACER_A_MANO {
+        es: "Para deshacerla a mano: borra las ramas {formato2} y {estado} si siguen en los SHA de \"formato2\" y \"estado\" del marcador {ruta} (git update-ref -d refs/heads/<rama> <sha>), quita la linea /tareas/ de .git/info/exclude si \"exclude_tareas\" es true, y borra .git/subtree-cache y la carpeta del marcador; despues repite --simular",
+        en: "To undo it by hand: delete the branches {formato2} and {estado} if they are still at the \"formato2\" and \"estado\" SHAs of the marker {ruta} (git update-ref -d refs/heads/<branch> <sha>), remove the /tareas/ line from .git/info/exclude if \"exclude_tareas\" is true, and delete .git/subtree-cache and the marker folder; then run --simular again",
+    }
+    VUELTA_PARADA {
+        es: "la vuelta atras se paro en el paso {paso}: {parada}. {deshacer}",
+        en: "the rollback stopped at the step {paso}: {parada}. {deshacer}",
+    }
+    TRAS_EL_FALLO {
+        es: "{fallo}; despues, {resto}",
+        en: "{fallo}; then {resto}",
+    }
+    CONFIG_A_DECLARAR {
+        es: "falta la config de la 2.0: simula y aplica con --config <ruta>",
+        en: "the 2.0 config is missing: simulate and apply with --config <path>",
+    }
+    RAMA_MOVIDA {
+        es: "la rama {rama} ya no esta en {sha}, el commit del marcador: no se borra, la vuelta atras se para y el marcador se conserva",
+        en: "the branch {rama} is no longer at {sha}, the marker's commit: it is not deleted, the rollback stops and the marker is kept",
+    }
     HASH_DISTINTO {
         es: "{tarea} ya no es como en el plan; vuelve a simular",
         en: "{tarea} is no longer as in the plan; simulate again",

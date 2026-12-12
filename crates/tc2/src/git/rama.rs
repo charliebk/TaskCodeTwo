@@ -235,8 +235,10 @@ fn excluir_worktrees(git: &Git, principal: &Path, op: &str) -> Paso<()> {
     excluir(git, principal, op, &format!("/{CARPETA_WORKTREES}/"))
 }
 
-/// Anade `linea` a `info/exclude` del repo comun si no esta (no versionado).
-pub(crate) fn excluir(git: &Git, principal: &Path, op: &str, linea: &str) -> Paso<()> {
+/// `info/exclude` del repo comun de `principal` y su texto (vacio si no
+/// existe). Solo un fichero ausente cuenta como vacio: si no se puede leer,
+/// no se reescribe (se perderia lo que la persona tenga en el).
+fn leer_exclude(git: &Git, principal: &Path, op: &str) -> Paso<(PathBuf, String)> {
     let comun = exigir(
         git,
         principal,
@@ -244,23 +246,76 @@ pub(crate) fn excluir(git: &Git, principal: &Path, op: &str, linea: &str) -> Pas
         Subcomando::RevParse,
         &["--git-common-dir"],
     )?;
-    let comun = principal.join(comun.trim());
-    let info = comun.join("info");
-    let fichero = info.join("exclude");
-    let error = |e: std::io::Error| {
-        Informe::nuevo(op, Resultado::Error).diagnostico(error_de_fichero(&fichero, &e))
-    };
-    // Solo un fichero ausente cuenta como vacio: si no se puede leer, no se
-    // reescribe (se perderia lo que la persona tenga en el).
-    let actual = match std::fs::read_to_string(&fichero) {
-        Ok(t) => t,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
-        Err(e) => return Err(error(e)),
-    };
-    if actual.lines().any(|l| l.trim() == linea) {
+    let fichero = principal.join(comun.trim()).join("info").join("exclude");
+    match std::fs::read_to_string(&fichero) {
+        Ok(t) => Ok((fichero, t)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok((fichero, String::new())),
+        Err(e) => Err(informe_de_fichero(op, &fichero, &e)),
+    }
+}
+
+/// El error de sistema `e` sobre `fichero` como informe de error de `op`.
+pub(crate) fn informe_de_fichero(op: &str, fichero: &Path, e: &std::io::Error) -> Informe {
+    Informe::nuevo(op, Resultado::Error).diagnostico(error_de_fichero(fichero, e))
+}
+
+/// Si `info/exclude` del repo comun ya tiene `linea`.
+pub(crate) fn esta_excluida(git: &Git, principal: &Path, op: &str, linea: &str) -> Paso<bool> {
+    let (_, actual) = leer_exclude(git, principal, op)?;
+    Ok(tiene_linea(&actual, linea))
+}
+
+fn tiene_linea(texto: &str, linea: &str) -> bool {
+    texto.lines().any(|l| l.trim() == linea)
+}
+
+/// `texto` sin las lineas que, sin espacios, son una de `lineas` (la
+/// inversa de [`excluir`]); el resto, byte a byte.
+pub(crate) fn sin_lineas(texto: &str, lineas: &[&str]) -> String {
+    texto
+        .split_inclusive('\n')
+        .filter(|l| !lineas.iter().any(|p| l.trim() == *p))
+        .collect()
+}
+
+/// Quita `linea` de `info/exclude` del repo comun si esta (la inversa de
+/// [`excluir`], para la vuelta atras de `tc2 actualizar`).
+pub(crate) fn quitar_exclusion(git: &Git, principal: &Path, op: &str, linea: &str) -> Paso<()> {
+    let (fichero, actual) = leer_exclude(git, principal, op)?;
+    let nuevo = sin_lineas(&actual, &[linea]);
+    if nuevo == actual {
         return Ok(());
     }
-    std::fs::create_dir_all(&info).map_err(error)?;
+    crate::escritura::atomica(&fichero, nuevo.as_bytes())
+        .map_err(|e| informe_de_fichero(op, &fichero, &e))
+}
+
+/// Borra la rama propia `rama` si sigue en `sha` (CAS de
+/// [`Git::borrar_rama`]); el fallo, como mensaje.
+pub(crate) fn borrar_propia(
+    git: &Git,
+    dir: &Path,
+    rama: super::RamaPropia,
+    sha: &str,
+) -> Result<(), Mensaje> {
+    let s = git.borrar_rama(dir, rama, sha).map_err(|e| e.mensaje())?;
+    if s.exito() {
+        Ok(())
+    } else {
+        Err(Mensaje::externo(s.primera_linea_error()))
+    }
+}
+
+/// Anade `linea` a `info/exclude` del repo comun si no esta (no versionado).
+pub(crate) fn excluir(git: &Git, principal: &Path, op: &str, linea: &str) -> Paso<()> {
+    let (fichero, actual) = leer_exclude(git, principal, op)?;
+    let error = |e: std::io::Error| informe_de_fichero(op, &fichero, &e);
+    if tiene_linea(&actual, linea) {
+        return Ok(());
+    }
+    if let Some(info) = fichero.parent() {
+        std::fs::create_dir_all(info).map_err(error)?;
+    }
     let mut nuevo = actual;
     if !nuevo.is_empty() && !nuevo.ends_with('\n') {
         nuevo.push('\n');

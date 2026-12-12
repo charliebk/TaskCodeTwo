@@ -36,7 +36,7 @@ mod tareas;
 mod transaccion;
 
 pub use crate::git::{Cambio, Sello};
-pub use cerrojo::Cerrojo;
+pub use cerrojo::{Cerrojo, ErrorCerrojo};
 pub use dueno::{AnotacionConDueno, Dueno, con_arreglo, con_dueno, tarea_propia};
 pub use frescura::{Frescura, Marca, Remoto, hace, sincronizado_texto};
 pub(crate) use lectura::referencia_de_lectura;
