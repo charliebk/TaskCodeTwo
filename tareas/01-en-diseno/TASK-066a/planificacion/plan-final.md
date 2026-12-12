@@ -6,7 +6,7 @@ Los desacuerdos se senalan, no se promedian. El titulo dice «dos»; el objetivo
 
 ## Enfoque propuesto
 
-Duracion estimada: 165 min (de la rama abierta al cierre con merge; senales: 9 ficheros de test y 0 de `src/` (arquitectura), 1 capa (tests), 4 criterios, recorrido de ~25-30 invocaciones de `tc2` a ~2,6 s = 1-1,5 min por pasada (arquitectura, sin medir), 4 partes con revision cada una)
+Duracion estimada: 35 min (parte a del troceo; la tarea entera estimaba 165 min)
 - Se crea `crates/tc2/tests/equipo.rs`: un recorrido acumulado con tres clones (ana 1001, beto 1002, carla 1003) del mismo bare via el ssh falso de `comun/remoto.rs` (arquitectura).
 - Se extiende `comun` con `a_la_vez(n, Fn)` y `PERSONAS_TRES` + `Fixture::equipo`, migrando los sitios que hoy copian el patron (arquitectura).
 - Se extienden `plataforma_e2e.rs` y `plataforma_gitlab_e2e.rs` con tests `#[ignore]` contra la plataforma real (arquitectura, testing).
@@ -84,3 +84,7 @@ Decisiones tomadas por Carlos el 2026-12-12 (fase de diseno):
 - Carrera: **se exige evidencia**. La suite falla si en las altas y la toma simultaneas no observa al menos un reintento o rechazo de CAS (riesgos gana).
 - CI: **`equipo.rs` corre siempre en la CI**; las pruebas contra GitHub/GitLab reales van `#[ignore]` con sufijo unico y limpieza al arrancar; se aceptan IDs y commits de estado irreversibles en el repo real de pruebas.
 - Troceo: **se trocea en las 4 partes (a-d) sin renombrar**; titulo y rama siguen diciendo «dos» y la divergencia con el objetivo (tres personas) queda anotada aqui.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-12: TASK-066a, TASK-066b, TASK-066c, TASK-066d, todas en la misma rama. Este plan es el de TASK-066a; las demas partes se planifican al empezarlas.
