@@ -278,7 +278,7 @@ pub fn fijar(g: &Git, principal: &Path, h: &Historia) -> Result<(), Informe> {
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::git::prueba::{Carpeta, aislar, carpeta, entorno, sh};
 
@@ -355,7 +355,7 @@ mod tests {
 
     /// Un repo de la 0.16 con dos tareas en dos carpetas, un binario, un
     /// ejecutable, el `.gitkeep`, `ROADMAP.md` y codigo fuera de `tareas/`.
-    fn repo_016(nombre: &str) -> (Carpeta, Git) {
+    pub(in crate::migrar) fn repo_016(nombre: &str) -> (Carpeta, Git) {
         let d = carpeta(&format!("historia-{nombre}")).unwrap();
         aislar(&d).unwrap();
         let r = d.join("repo");
@@ -406,7 +406,10 @@ mod tests {
         (d, g)
     }
 
-    fn preparar(d: &Carpeta, g: &Git) -> (std::path::PathBuf, String, Plan, String) {
+    pub(in crate::migrar) fn preparar(
+        d: &Carpeta,
+        g: &Git,
+    ) -> (std::path::PathBuf, String, Plan, String) {
         let r = d.join("repo");
         let base = sh(d, &r, &["rev-parse", "HEAD"]).unwrap();
         let plan = super::super::planificar(g, &r, None, Some(DECLARADA)).unwrap();

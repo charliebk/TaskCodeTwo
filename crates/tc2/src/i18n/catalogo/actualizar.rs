@@ -134,6 +134,22 @@ crate::i18n::textos! {
         es: "la migracion se aplica desde la carpeta principal del repo, no desde un worktree enlazado",
         en: "the migration is applied from the main folder of the repo, not from a linked worktree",
     }
+    MIGRACION_A_MEDIAS {
+        es: "hay una migracion a medias (el marcador {ruta}): no se ha tocado nada",
+        en: "there is a half-done migration (the marker {ruta}): nothing was touched",
+    }
+    MARCADOR_INVALIDO {
+        es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada",
+        en: "the marker {ruta} cannot be understood ({error}): nothing was touched",
+    }
+    CONFIG_A_DECLARAR {
+        es: "falta la config de la 2.0: simula y aplica con --config <ruta>",
+        en: "the 2.0 config is missing: simulate and apply with --config <path>",
+    }
+    RAMA_MOVIDA {
+        es: "la rama {rama} ya no esta en {sha}, el commit del marcador: no se borra, la vuelta atras se para y el marcador se conserva",
+        en: "the branch {rama} is no longer at {sha}, the marker's commit: it is not deleted, the rollback stops and the marker is kept",
+    }
     HASH_DISTINTO {
         es: "{tarea} ya no es como en el plan; vuelve a simular",
         en: "{tarea} is no longer as in the plan; simulate again",

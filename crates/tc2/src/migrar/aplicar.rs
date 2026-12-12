@@ -1,18 +1,27 @@
-//! `tc2 actualizar --plan <hash>` (F9-2, TASK-187b; ADR F1-12 punto 4):
-//! aplica solo el plan que la persona simulo. En esta parte solo valida, sin
-//! escribir nada; la escritura (marcador, historia, switch y montaje) llega
-//! en las partes c, d y e de TASK-187, que leeran el marcador antes de
-//! [`validar`] sin cambiar su firma.
+//! `tc2 actualizar --plan <hash>` (F9-2, TASK-187b y TASK-187c; ADR F1-12
+//! punto 4): aplica solo el plan que la persona simulo. [`validar`] dice si
+//! se puede; [`ejecutar`] escribe el marcador, la historia y las ramas hasta
+//! `fijar` y, mientras el switch y el montaje (parte d) no existan, lo
+//! deshace entero con [`vuelta_atras`]: un ensayo que deja el repo como
+//! estaba (decision de Carlos en TASK-187c).
 
-use super::{Accion, NOMBRE, Plan};
+use std::path::Path;
+
+use super::marcador::{self, Marcador};
+use super::{Accion, NOMBRE, Plan, historia};
 use crate::contrato::{Informe, Resultado};
+use crate::git::{self, Git, RamaPropia};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
+
+/// La linea de `info/exclude` que monta `tareas/` (parte d).
+const EXCLUDE_TAREAS: &str = "/tareas/";
 
 /// Por que no se aplica `plan` con el hash `esperado`, en este orden:
 /// `plan-distinto` (el plan recalculado ya no es el simulado: las
 /// precondiciones y los huecos estan dentro de el, asi que hay que volver a
-/// simular), `precondicion` y `hueco-bloqueante`. Todos `Rechazada` (3),
+/// simular), `precondicion`, `hueco-bloqueante` y `config-a-declarar` (sin
+/// `--config` no hay config de la 2.0 que escribir). Todos `Rechazada` (3),
 /// con el hash recalculado en `plan` (ADR F1-12 punto 8, decision de
 /// Carlos en TASK-064b). `Ok` si nada lo impide.
 pub(super) fn validar(plan: &Plan, esperado: &str) -> Result<(), Informe> {
@@ -43,7 +52,152 @@ pub(super) fn validar(plan: &Plan, esperado: &str) -> Result<(), Informe> {
             .con("huecos-bloqueantes", n.clone())
             .diagnostico(Mensaje::nuevo(&txt::HUECOS_BLOQUEANTES).con("n", n)));
     }
+    if plan.config_2.is_none() {
+        return Err(config_a_declarar(hash));
+    }
     Ok(())
+}
+
+fn config_a_declarar(hash: String) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "config-a-declarar")
+        .con("plan", hash)
+        .diagnostico(&txt::CONFIG_A_DECLARAR)
+}
+
+/// Aplica `plan`, ya validado, con el cerrojo del clon tomado: marcador,
+/// historia ([`historia::construir`]), segunda escritura del marcador con
+/// los SHA de las ramas, [`historia::fijar`] y, de momento, la vuelta atras
+/// entera. La cache de `git subtree` se borra tras `construir`, salga bien o
+/// mal (MEN-3 de TASK-186). Un fallo lanza la vuelta atras y sale con su
+/// informe y `vuelta-atras=hecha`, o `vuelta-atras=parada paso=<paso>` si la
+/// vuelta atras no pudo acabar (el marcador se queda).
+pub(super) fn ejecutar(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    plan: &Plan,
+) -> Result<(), Informe> {
+    // `validar` ya descarto los dos casos: sin commit no hay plan.
+    let Some(config_2) = plan.config_2.as_deref() else {
+        return Err(config_a_declarar(plan.hash()));
+    };
+    let Some(base) = plan.base.as_deref() else {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "sin-commit"));
+    };
+    let Some(rama) = git::rama_actual(g, principal, NOMBRE)? else {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "head-desacoplado"));
+    };
+    let mut m = Marcador {
+        version: marcador::VERSION,
+        plan: plan.hash(),
+        rama,
+        sha: base.to_owned(),
+        exclude_tareas: !git::rama::esta_excluida(g, principal, NOMBRE, EXCLUDE_TAREAS)?,
+        formato2: None,
+        estado: None,
+    };
+    let hecho = hasta_fijar(g, principal, comun, plan, base, config_2, &mut m);
+    match (hecho, vuelta_atras(g, principal, comun, &m)) {
+        (Ok(()), Ok(())) => Ok(()),
+        (Ok(()), Err((paso, i))) => Err(parada(i, paso)),
+        (Err(i), Ok(())) => Err(i.con("vuelta-atras", "hecha")),
+        (Err(i), Err((paso, _))) => Err(parada(i, paso)),
+    }
+}
+
+fn parada(i: Informe, paso: &str) -> Informe {
+    i.con("vuelta-atras", "parada").con("paso", paso)
+}
+
+/// Del marcador a `fijar`. La segunda escritura va antes de `fijar` (decision
+/// de Carlos en TASK-187c): si `adelantar` falla con `actualizar/formato-2` ya
+/// creada (MEN-2 de TASK-186), el marcador ya tiene los SHA que borra la
+/// vuelta atras.
+fn hasta_fijar(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    plan: &Plan,
+    base: &str,
+    config_2: &str,
+    m: &mut Marcador,
+) -> Result<(), Informe> {
+    m.escribir(comun)?;
+    let h = historia::construir(g, principal, base, plan, config_2);
+    borrar_cache_subtree(comun)?;
+    let h = h?;
+    m.formato2 = Some(h.rama_formato2.clone());
+    m.estado = Some(h.formato2.clone());
+    m.escribir(comun)?;
+    historia::fijar(g, principal, &h)
+}
+
+/// `<comun>/subtree-cache`, la cache que deja `git subtree split`.
+fn borrar_cache_subtree(comun: &Path) -> Result<(), Informe> {
+    let c = comun.join("subtree-cache");
+    match std::fs::remove_dir_all(&c) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            Err(Informe::nuevo(NOMBRE, Resultado::Error)
+                .diagnostico(git::rama::error_de_fichero(&c, &e)))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Deshace lo que dice `m`, en orden: las ramas (solo por CAS con los SHA
+/// del marcador: una punta que ya no coincide es `rechazada
+/// motivo=rama-movida` sin borrar), la linea de `info/exclude` si la anadio,
+/// la cache de `git subtree` y la carpeta del marcador, la ultima. Para en el
+/// primer paso que falla, con su nombre, y el marcador se queda.
+pub(super) fn vuelta_atras(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    m: &Marcador,
+) -> Result<(), (&'static str, Informe)> {
+    let ramas = [
+        (RamaPropia::Estado, m.estado.as_deref()),
+        (RamaPropia::Formato2, m.formato2.as_deref()),
+    ];
+    for (rama, sha) in ramas {
+        let Some(sha) = sha else { continue };
+        let punta = git::commit_de(
+            g,
+            principal,
+            NOMBRE,
+            &format!("refs/heads/{}", rama.nombre()),
+        )
+        .map_err(|i| ("ramas", i))?;
+        match punta {
+            None => {}
+            Some(p) if p != sha => {
+                return Err((
+                    "ramas",
+                    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                        .con("motivo", "rama-movida")
+                        .con("rama", rama.nombre())
+                        .diagnostico(
+                            Mensaje::nuevo(&txt::RAMA_MOVIDA)
+                                .con("rama", rama.nombre())
+                                .con("sha", sha),
+                        ),
+                ));
+            }
+            Some(_) => git::rama::borrar_propia(g, principal, rama, sha).map_err(|msg| {
+                (
+                    "ramas",
+                    Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(msg),
+                )
+            })?,
+        }
+    }
+    if m.exclude_tareas {
+        git::rama::quitar_exclusion(g, principal, NOMBRE, EXCLUDE_TAREAS)
+            .map_err(|i| ("exclude", i))?;
+    }
+    borrar_cache_subtree(comun).map_err(|i| ("subtree-cache", i))?;
+    marcador::borrar_carpeta(comun).map_err(|i| ("marcador", i))
 }
 
 /// Las acciones que explican un rechazo de [`validar`]: las precondiciones
@@ -104,6 +258,69 @@ mod tests {
         assert_eq!(causas(&p, &e)[0].decision, "hueco-bloqueante");
 
         p.hecho_a_mano = None;
+        let e = validar(&p, &h).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("config-a-declarar"));
+        assert!(causas(&p, &e).is_empty());
+
+        p.config_2 = Some(String::new());
         assert!(validar(&p, &h).is_ok());
+    }
+
+    use crate::git::prueba::sh;
+    use crate::migrar::historia::tests::{preparar, repo_016};
+
+    fn marcador(estado: Option<&str>, formato2: Option<&str>, exclude: bool) -> Marcador {
+        Marcador {
+            version: marcador::VERSION,
+            plan: "a".repeat(64),
+            rama: "develop".into(),
+            sha: "b".repeat(40),
+            exclude_tareas: exclude,
+            formato2: formato2.map(str::to_owned),
+            estado: estado.map(str::to_owned),
+        }
+    }
+
+    /// C2: una rama que ya no esta en el SHA del marcador no se borra, la
+    /// vuelta atras para ahi y el marcador y su carpeta se quedan.
+    #[test]
+    fn rama_movida_rechaza_sin_borrar() {
+        let (d, g) = repo_016("aplicar-rama-movida");
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let comun = r.join(".git");
+        let h = historia::construir(&g, &r, &base, &plan, &config_2).unwrap();
+        historia::fijar(&g, &r, &h).unwrap();
+        sh(&d, &r, &["branch", "-f", "actualizar/formato-2", &base]).unwrap();
+        let m = marcador(Some(&h.formato2), Some(&h.rama_formato2), false);
+        m.escribir(&comun).unwrap();
+        let (paso, i) = vuelta_atras(&g, &r, &comun, &m).unwrap_err();
+        assert_eq!(paso, "ramas");
+        assert_eq!(i.valor("motivo"), Some("rama-movida"));
+        assert_eq!(i.valor("rama"), Some("actualizar/formato-2"));
+        assert_eq!(
+            sh(&d, &r, &["rev-parse", "refs/heads/actualizar/formato-2"]).unwrap(),
+            base
+        );
+        assert_eq!(marcador::leer(&comun).unwrap(), Some(m));
+    }
+
+    /// C2: la linea `/tareas/` de `info/exclude` se quita solo si el marcador
+    /// dice que la anadio; el resto del fichero queda igual.
+    #[test]
+    fn exclude_solo_si_la_anadio() {
+        let (d, g) = repo_016("aplicar-exclude");
+        let r = d.join("repo");
+        let comun = r.join(".git");
+        let exclude = comun.join("info").join("exclude");
+        for (anadio, queda) in [(false, "a\n/tareas/\nb"), (true, "a\nb")] {
+            std::fs::create_dir_all(exclude.parent().unwrap()).unwrap();
+            std::fs::write(&exclude, "a\n/tareas/\nb").unwrap();
+            let m = marcador(None, None, anadio);
+            m.escribir(&comun).unwrap();
+            vuelta_atras(&g, &r, &comun, &m).unwrap();
+            assert_eq!(std::fs::read_to_string(&exclude).unwrap(), queda);
+            assert_eq!(marcador::leer(&comun).unwrap(), None);
+            assert!(!marcador::ruta(&comun).parent().unwrap().exists());
+        }
     }
 }
