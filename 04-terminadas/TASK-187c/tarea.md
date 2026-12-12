@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ Parte c del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | 2026-12-12T11:49:38Z | start | automatico | persona | 0.22.0 |
 | 2026-12-12T12:08:19Z | review | automatico | persona | 0.22.0 |
 | 2026-12-12T12:21:39Z | review | automatico | persona | 0.22.0 |
+| 2026-12-12T13:17:30Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -78,3 +79,14 @@ taskctl no abre otra ronda con la ronda 2 aprobada. Por decision de Carlos (2026
 - MEN-5 (code-quality): el texto de `MARCADOR_INVALIDO` no tiene test que lo fije, y la frase «en ellos» es ambigua. Las tildes que faltan siguen la convencion del catalogo.
 - MEN-6 (code-quality): ningun test comprueba que `escritura::si_existia` propague errores distintos de NotFound.
 - MEN-7 (code-quality): con los dos fallos, `con_la_cache` deja `cache-subtree=sin-borrar` pero no la ruta ni el error de la cache.
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 88 min
+- Paso de la hora: 88 min reales frente a 60 estimados
+- Cierre (finish): 1217 s, de 2026-12-12T12:57:13Z a 2026-12-12T13:17:30Z
+
+## Codigo integrado sin revisar
+
+- 2026-12-12T12:57:13Z: taskctl finish --aceptar-sin-revisar; integrado sin revisar ni verificacion ligera el codigo de d4911dd..feature/task-187-transaccion-vuelta-atras-y-reanudacion-d (ronda 2): crates/tc2/src/escritura.rs, crates/tc2/src/i18n/catalogo/actualizar.rs, crates/tc2/src/migrar/aplicar.rs, crates/tc2/src/migrar/marcador.rs, crates/tc2/src/progreso/fichero.rs
