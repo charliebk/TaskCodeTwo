@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-187c (feature) — marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187) (2026-12-12)
 - TASK-187b (feature) — `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187) (2026-12-12)
 - TASK-187a (feature) — puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187) (2026-12-11)
 - TASK-186 (feature) — historia de la rama de estado de tc2 actualizar (parte b de TASK-064b) (2026-12-11)
