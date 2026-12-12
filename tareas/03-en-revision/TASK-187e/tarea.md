@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 779073
 tokens_implementacion: 12565281
-tokens_revision: null
+tokens_revision: 3330958
 creado: 2026-12-11
 actualizado: 2026-12-12
 dependencias: [TASK-187d]
@@ -48,9 +48,15 @@ Parte e del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-12T17:35:35Z | diseno | agente:acfffbb628b053720 | 26 | 88623 | 673670 | 16754 | 21 | 779073 | - | - |
 | 2026-12-12T19:02:18Z | implementacion | sesion:c7684cd2-c0b7-4cbe-9de1-c2f5fd969e95 | 142 | 127076 | 12385946 | 52117 | 4 | 12565281 | - | - |
+| 2026-12-12T19:11:58Z | revision | agente:aba975ac3d8d30f1b | 26 | 100305 | 1059567 | 6309 | 2 | 1166207 | 1 | code-quality-reviewer |
+| 2026-12-12T19:11:58Z | revision | agente:a0d1cbdab56696497 | 38 | 128504 | 2022761 | 13448 | 4 | 2164751 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 04518ac9
 - code-quality-reviewer — 04518ac9
 - 4D — 04518ac9: helper buscado (git::objeto_de generaliza commit_de; historia::raiz relee con commit_de y ge::mensaje_de; trailer compartido con construir; con_submodulo compartido por los dos tests del gitlink), usos buscados (planificar delega en planificar_sobre; ensayo comun a ejecutar y reanudar; montar comun a los dos caminos de cambiar_y_montar), criterios citados (C1 y C2 en los doc de los tests), 10 tests mutados
+
+## Verificacion ligera
+
+- 2026-12-12T19:15:43Z: ronda 1; commit revisado 3b7a54b2d67b467a8db323afec2a3c0b4891913e; commit verificado dd5c063dfdb5a19ee73446af68d95a584ba18e94; ficheros: crates/tc2/src/migrar.rs, crates/tc2/tests/actualizar_proyecto.rs, docs/adr/F1-12-actualizacion-entre-versiones.md; corregidos: MEN-1, MEN-2, MEN-1; pendientes: ninguno
