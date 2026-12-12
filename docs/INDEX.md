@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-187b — `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187) · etiquetas: (sin etiquetas) · rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d · terminada 2026-12-12 · tareas/04-terminadas/TASK-187b/
 - TASK-187a — puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187) · etiquetas: (sin etiquetas) · rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d · terminada 2026-12-11 · tareas/04-terminadas/TASK-187a/
 - TASK-186 — historia de la rama de estado de tc2 actualizar (parte b de TASK-064b) · etiquetas: (sin etiquetas) · rama feature/task-186-historia-de-la-rama-de-estado-de-tc2-act · terminada 2026-12-11 · tareas/04-terminadas/TASK-186/
 - TASK-064b — historia, transaccion y vuelta atras (parte b de TASK-064) · etiquetas: (sin etiquetas) · rama feature/task-064-f9-2-taskctl-actualizar · terminada 2026-12-11 · tareas/04-terminadas/TASK-064b/
