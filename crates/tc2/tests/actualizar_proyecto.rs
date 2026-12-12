@@ -1389,3 +1389,54 @@ fn submodulo_por_la_orden() {
     );
     como_antes(&f, &repo, &refs, &out);
 }
+
+/// C1 de TASK-187e: una migracion cortada con HEAD ya en
+/// `actualizar/formato-2` y `tareas/` montada (el hook bloquea el worktree
+/// y hace fallar el montaje, asi que la vuelta atras se para en
+/// `worktree`) se reanuda: el plan se recalcula sobre el SHA del marcador y
+/// no sobre HEAD (ahi ya es formato 2), sin switch, y el ensayo deja el
+/// repo como antes de empezar.
+#[test]
+fn reanuda_con_head_en_formato_2() {
+    let f = Fixture::nueva("actualizar-plan-reanuda-formato-2");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let develop = f.crudo(&repo, &["rev-parse", "develop"]);
+    let hook = ".git/hooks/post-checkout";
+    escribir(
+        &repo,
+        hook,
+        "#!/bin/sh\ncase \"$PWD\" in *tareas) git worktree lock \"$PWD\"; exit 1 ;; esac\nexit 0\n",
+    );
+    let args = ["actualizar", "--plan", &h, "--config", &ruta];
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_ne!(c, Some(0), "{out}{err}");
+    assert!(
+        out.contains("vuelta-atras=parada paso=worktree"),
+        "{out}{err}"
+    );
+    assert_eq!(
+        f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
+            .trim(),
+        "actualizar/formato-2"
+    );
+    std::fs::remove_file(repo.join(hook)).unwrap();
+    f.crudo(&repo, &["worktree", "unlock", "tareas"]);
+
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.contains(&format!(
+            "actualizar rechazada motivo=sin-aplicar plan={h} reanudada=si"
+        )),
+        "{out}{err}"
+    );
+    como_antes(&f, &repo, &refs, &out);
+    assert_eq!(
+        f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
+            .trim(),
+        "develop"
+    );
+    assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), develop);
+    assert!(!repo.join("tareas/.git").exists(), "{out}");
+}

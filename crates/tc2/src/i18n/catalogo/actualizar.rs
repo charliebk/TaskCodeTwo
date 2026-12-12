@@ -135,8 +135,8 @@ crate::i18n::textos! {
         en: "the migration is applied from the main folder of the repo, not from a linked worktree",
     }
     NO_REANUDABLE {
-        es: "habia una migracion a medias que no se puede reanudar (sus ramas o su historia ya no cuadran con el marcador): se ha deshecho. Repite --simular",
-        en: "there was a half-done migration that cannot be resumed (its branches or its history no longer match the marker): it has been undone. Run --simular again",
+        es: "hay una migracion a medias que no se puede reanudar (sus ramas o su historia ya no cuadran con el marcador): se deshace y la orden para aqui. Cuando la vuelta atras acabe, repite --simular",
+        en: "there is a half-done migration that cannot be resumed (its branches or its history no longer match the marker): it is undone and the command stops here. Once the rollback finishes, run --simular again",
     }
     TERMINADA {
         es: "la migracion de este clon ya termino (marcador {ruta}): no se aplica ni se deshace nada",
