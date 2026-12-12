@@ -67,7 +67,8 @@ pub fn leer(comun: &Path) -> Result<Option<Marcador>, Informe> {
                 Mensaje::nuevo(&txt::MARCADOR_INVALIDO)
                     .con("ruta", r.display().to_string())
                     .con("error", detalle)
-                    .con_mensaje("deshacer", super::aplicar::a_mano(&r.display().to_string())),
+                    .con("formato2", crate::git::RamaPropia::Formato2.nombre())
+                    .con("estado", crate::git::RamaPropia::Estado.nombre()),
             )
     };
     let m: Marcador = serde_json::from_str(&texto).map_err(|e| invalido(e.to_string()))?;

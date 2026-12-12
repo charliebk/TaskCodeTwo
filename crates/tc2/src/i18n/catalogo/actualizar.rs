@@ -139,8 +139,8 @@ crate::i18n::textos! {
         en: "there is a half-done migration: it was cut off or its rollback stopped. Nothing was touched. {deshacer}",
     }
     MARCADOR_INVALIDO {
-        es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada. {deshacer}",
-        en: "the marker {ruta} cannot be understood ({error}): nothing was touched. {deshacer}",
+        es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada. Abrelo a mano: si aun se leen sus SHA, borra las ramas {formato2} y {estado} solo si siguen en ellos; si no, compara esas ramas con git log antes de borrarlas. Despues quita /tareas/ de .git/info/exclude si no la pusiste tu, borra .git/subtree-cache y la carpeta del marcador, y repite --simular",
+        en: "the marker {ruta} cannot be understood ({error}): nothing was touched. Open it by hand: if its SHAs can still be read, delete the branches {formato2} and {estado} only if they are still at them; if not, compare those branches with git log before deleting them. Then remove /tareas/ from .git/info/exclude if you did not add it, delete .git/subtree-cache and the marker folder, and run --simular again",
     }
     DESHACER_A_MANO {
         es: "Para deshacerla a mano: borra las ramas {formato2} y {estado} si siguen en los SHA de \"formato2\" y \"estado\" del marcador {ruta} (git update-ref -d refs/heads/<rama> <sha>), quita la linea /tareas/ de .git/info/exclude si \"exclude_tareas\" es true, y borra .git/subtree-cache y la carpeta del marcador; despues repite --simular",

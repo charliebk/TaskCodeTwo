@@ -165,16 +165,25 @@ fn hasta_fijar(
     m: &mut Marcador,
 ) -> Result<(), Informe> {
     m.escribir(comun)?;
-    // El fallo de `construir`, si lo hubo, antes que el de la cache (MEN-2
-    // de rust-wasm en la ronda 1).
     let h = historia::construir(g, principal, base, plan, config_2);
-    let cache = borrar_cache_subtree(comun);
-    let h = h?;
-    cache?;
+    let h = con_la_cache(h, borrar_cache_subtree(comun))?;
     m.formato2 = Some(h.rama_formato2.clone());
     m.estado = Some(h.formato2.clone());
     m.escribir(comun)?;
     historia::fijar(g, principal, &h)
+}
+
+/// El resultado de `construir` tras borrar la cache: si fallan los dos, el
+/// fallo de `construir` (MEN-2 de rust-wasm en la ronda 1) con
+/// `cache-subtree=sin-borrar`, para que el de la cache no se pierda (MEN-4
+/// de la ronda 2).
+fn con_la_cache<T>(h: Result<T, Informe>, cache: Result<(), Informe>) -> Result<T, Informe> {
+    match (h, cache) {
+        (Err(i), Err(_)) => Err(i.con("cache-subtree", "sin-borrar")),
+        (Err(i), Ok(())) => Err(i),
+        (Ok(_), Err(c)) => Err(c),
+        (Ok(h), Ok(())) => Ok(h),
+    }
 }
 
 /// `<comun>/subtree-cache`, la cache que deja `git subtree split`.
@@ -342,6 +351,23 @@ mod tests {
             base
         );
         assert_eq!(marcador::leer(&comun).unwrap(), Some(m));
+    }
+
+    /// MEN-4 de la ronda 2: con los dos fallos gana el de `construir` y dice
+    /// que la cache no se borro; con uno solo, ese.
+    #[test]
+    fn fallo_de_construir_antes_que_la_cache() {
+        let construir =
+            || Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "no-convertible");
+        let cache = || Informe::nuevo(NOMBRE, Resultado::Error).con("ruta", "c");
+        let i = con_la_cache::<()>(Err(construir()), Err(cache())).unwrap_err();
+        assert_eq!(i.valor("motivo"), Some("no-convertible"));
+        assert_eq!(i.valor("cache-subtree"), Some("sin-borrar"));
+        let i = con_la_cache::<()>(Err(construir()), Ok(())).unwrap_err();
+        assert_eq!(i.valor("cache-subtree"), None);
+        let i = con_la_cache(Ok(1), Err(cache())).unwrap_err();
+        assert_eq!(i.valor("ruta"), Some("c"));
+        assert_eq!(con_la_cache(Ok(1), Ok(())).unwrap(), 1);
     }
 
     /// IMP-2 y MEN-1 de la ronda 1: con un fallo y la vuelta atras parada,
