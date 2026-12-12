@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-066a (en diseño)
-- **Listas para empezar:** TASK-067, TASK-071, TASK-091, TASK-064c, TASK-129, TASK-180b
+- **Listas para empezar:** TASK-067, TASK-071, TASK-064c, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -225,9 +225,9 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 3 | TASK-066c | recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066) | — | TASK-066b | espera a TASK-066b |
 | 4 | TASK-066d | variantes reales `#[ignore]` (parte d de TASK-066) | — | TASK-066c | espera a TASK-066c |
 | 5 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
-| 6 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066, TASK-067 | espera a TASK-067 |
+| 6 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066d, TASK-067 | espera a TASK-066d, TASK-067 |
 | 7 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062b | lista para empezar |
-| 8 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | lista para empezar |
+| 8 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066d, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066d |
 | — | TASK-171 | F9-0 Rectificar el H9: piloto unico en Topoplanet | simple | — | ✅ terminada |
 | — | TASK-186 | historia de la rama de estado de tc2 actualizar (parte b de TASK-064b) | — | TASK-064b | ✅ terminada |
 | — | TASK-187a | puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187) | — | TASK-186 | ✅ terminada |
