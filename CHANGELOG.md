@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-187e (feature) — reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) (2026-12-12)
 - TASK-187d (feature) — comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187) (2026-12-12)
 - TASK-187c (feature) — marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187) (2026-12-12)
 - TASK-187b (feature) — `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte b de TASK-187) (2026-12-12)

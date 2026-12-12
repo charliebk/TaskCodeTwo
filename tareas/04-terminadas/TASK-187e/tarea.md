@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
 asignado_a: charlie.bk@gmail.com
@@ -41,6 +41,7 @@ Parte e del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 | 2026-12-12T17:35:39Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-12T17:35:43Z | start | automatico | persona | 0.22.0 |
 | 2026-12-12T19:02:18Z | review | automatico | persona | 0.22.0 |
+| 2026-12-12T19:40:07Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -61,3 +62,10 @@ Parte e del troceo de TASK-187 (transaccion, vuelta atras y reanudacion de tc2 a
 
 - 2026-12-12T19:15:43Z: ronda 1; commit revisado 3b7a54b2d67b467a8db323afec2a3c0b4891913e; commit verificado dd5c063dfdb5a19ee73446af68d95a584ba18e94; ficheros: crates/tc2/src/migrar.rs, crates/tc2/tests/actualizar_proyecto.rs, docs/adr/F1-12-actualizacion-entre-versiones.md; corregidos: MEN-1, MEN-2, MEN-1; pendientes: ninguno
 - 4D menores — dd5c063d: usos buscados (planificar_sobre solo tiene la llamada de reanudar con comprobar_arbol variable; rama_actual ya lo usa cambiar_y_montar), 1 test mutado (comprobar_arbol forzado a false pone rojo marcador_con_los_sha_y_paro)
+
+## Duracion
+
+- Estimada: 70 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 124 min
+- Paso de la hora: 124 min reales frente a 70 estimados
+- Cierre (finish): 1451 s, de 2026-12-12T19:15:56Z a 2026-12-12T19:40:07Z
