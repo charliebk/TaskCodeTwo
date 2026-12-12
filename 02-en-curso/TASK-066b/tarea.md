@@ -33,6 +33,11 @@ Parte b del troceo de TASK-066 (F9-4 Suite E2E del flujo con dos personas a la v
 - [ ] Tres `start` a la vez de la misma tarea: exactamente 1 `ok` y 2 `rechazada motivo=tomada asignado=<login ganador>`; el test falla si no observa al menos un reintento o rechazo de CAS
 - [ ] Tras cada fase, `board`, `status --json` y `roadmap --json` de los tres clones coinciden salvo la hora de sincronizacion, sin `fetch` del arnes, y con la rama de estado del bare
 
+## Autorrevision
+- rust-wasm-reviewer — 8d7fecda
+- 4D — 8d7fecda: helper buscado (`sin_hora` en `tablero.rs` y `claves` JSON en `frescura.rs`, movidos a `comun` como `sin_hora` y `claves_json` al tener segundo usuario; el guion del «ssh» falso extraido a `guion_ssh` para no copiarlo en `entorno_ssh_con_registro`); usos buscados (grep de `sin_hora` y `claves(` en `crates/tc2/tests/`: solo `tablero.rs` y `frescura.rs`, migrados; `ciclo.rs::claves` y `solape.rs::claves_solape` son otras funciones de linea, no JSON); criterios citados: C1 altas, C2 toma, C3 tablero; 4 mutaciones: sin registro de pushes -> rojo (altas: pushes=0), fases en serie en vez de a la vez -> rojo (altas: pushes=3, reintentos=0), comparar el tablero sin quitar la hora -> rojo («no ve lo mismo que ana»), quitar el `sleep 1` del «ssh» -> verde (la carrera ocurre igual en esta maquina; el `sleep` solo ensancha la ventana y la guarda de evidencia sigue siendo la que decide).
+- `cargo test -p tc2 --test equipo --test tablero --test frescura --test toma` en verde; `equipo` 3 de 3 repeticiones en verde (~26 s); `cargo clippy -p tc2 --tests -- -D warnings` limpio.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
