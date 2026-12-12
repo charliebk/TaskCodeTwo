@@ -131,13 +131,18 @@ pub(crate) fn exigir(
 
 /// Commit al que apunta `referencia`, o `None` si no existe.
 pub(crate) fn commit_de(git: &Git, dir: &Path, op: &str, referencia: &str) -> Paso<Option<String>> {
-    let r = format!("{referencia}^{{commit}}");
+    objeto_de(git, dir, op, &format!("{referencia}^{{commit}}"))
+}
+
+/// SHA del objeto que nombra `expresion` (`<commit>^{tree}`,
+/// `<commit>:<ruta>`...), o `None` si no existe.
+pub(crate) fn objeto_de(git: &Git, dir: &Path, op: &str, expresion: &str) -> Paso<Option<String>> {
     let s = correr(
         git,
         dir,
         op,
         Subcomando::RevParse,
-        &["-q", "--verify", "--end-of-options", &r],
+        &["-q", "--verify", "--end-of-options", expresion],
     )?;
     Ok(s.exito().then(|| s.stdout.trim().to_owned()))
 }

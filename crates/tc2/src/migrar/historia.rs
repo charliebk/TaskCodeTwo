@@ -189,7 +189,7 @@ pub fn construir(
         Some(&split),
         &aplanadas,
         &[],
-        &format!("taskcodetwo: tareas/ aplanada\n\nMigrado-desde: {base}\n"),
+        &format!("taskcodetwo: tareas/ aplanada\n\n{}\n", trailer(base)),
     )?;
 
     let rutas: Vec<String> = movs
@@ -255,16 +255,83 @@ pub fn construir(
     })
 }
 
-/// Escribe las refs de `h`: `actualizar/formato-2` y, por fast-forward,
-/// `taskcodetwo/tareas`. No cambia de rama ni monta `tareas/`.
+/// El trailer del aplanado, que dice de que commit sale la migracion.
+fn trailer(base: &str) -> String {
+    format!("Migrado-desde: {base}")
+}
+
+/// La historia ya construida sobre `base` cuya punta de formato 2 es
+/// `estado` y cuya rama de formato 2 es `rama_formato2`, releida del repo
+/// sin `git subtree` (TASK-187e): el aplanado es `estado` o su padre (si
+/// ninguna tarea cambio, son el mismo commit) y lleva el trailer de `base`;
+/// el split es su padre y su arbol es el de `<base>:tareas` (la raiz, no la
+/// punta); y el padre de `rama_formato2` es `base`. `None` si algo no
+/// cuadra o falta algun objeto.
+pub fn raiz(
+    g: &Git,
+    principal: &Path,
+    base: &str,
+    estado: &str,
+    rama_formato2: &str,
+) -> Result<Option<Historia>, Informe> {
+    let commit = |r: &str| git::commit_de(g, principal, NOMBRE, r);
+    let lleva_trailer = |c: &str| -> Result<bool, Informe> {
+        Ok(ge::mensaje_de(g, principal, NOMBRE, c)?
+            .lines()
+            .any(|l| l.trim() == trailer(base)))
+    };
+    let Some(formato2) = commit(estado)? else {
+        return Ok(None);
+    };
+    let aplanado = if lleva_trailer(&formato2)? {
+        formato2.clone()
+    } else {
+        match commit(&format!("{formato2}^"))? {
+            Some(p) if lleva_trailer(&p)? => p,
+            _ => return Ok(None),
+        }
+    };
+    let Some(split) = commit(&format!("{aplanado}^"))? else {
+        return Ok(None);
+    };
+    let arbol = |e: String| git::objeto_de(g, principal, NOMBRE, &e);
+    let cuadra = match arbol(format!("{split}^{{tree}}"))? {
+        Some(a) => arbol(format!("{base}:tareas"))?.as_deref() == Some(a.as_str()),
+        None => false,
+    };
+    let Some(rama) = commit(rama_formato2)? else {
+        return Ok(None);
+    };
+    if !cuadra || commit(&format!("{rama}^"))?.as_deref() != Some(base) {
+        return Ok(None);
+    }
+    Ok(Some(Historia {
+        split,
+        aplanado,
+        formato2,
+        rama_formato2: rama,
+    }))
+}
+
+/// Escribe las refs de `h`: `actualizar/formato-2` (si no esta ya en su
+/// SHA: al reanudar, TASK-187e) y, por fast-forward, `taskcodetwo/tareas`.
+/// No cambia de rama ni monta `tareas/`.
 pub fn fijar(g: &Git, principal: &Path, h: &Historia) -> Result<(), Informe> {
-    git::exigir(
+    let actual = git::commit_de(
         g,
         principal,
         NOMBRE,
-        Subcomando::Branch,
-        &[RAMA_FORMATO_2, &h.rama_formato2],
+        &format!("refs/heads/{RAMA_FORMATO_2}"),
     )?;
+    if actual.as_deref() != Some(h.rama_formato2.as_str()) {
+        git::exigir(
+            g,
+            principal,
+            NOMBRE,
+            Subcomando::Branch,
+            &[RAMA_FORMATO_2, &h.rama_formato2],
+        )?;
+    }
     match crate::estado::adelantar(g, principal, &h.formato2).map_err(|i| i.renombrado(NOMBRE))? {
         Tareas::SinMontar | Tareas::AlDia => Ok(()),
         otra => Err(rechazada(
@@ -638,22 +705,76 @@ pub(super) mod tests {
     fn base_con_submodulo_planifica() {
         let (d, g) = repo_016("submodulo");
         let r = d.join("repo");
-        let sha = "1234567890123456789012345678901234567890";
+        con_submodulo(&d, &r);
+        let plan = super::super::planificar(&g, &r, None, Some(DECLARADA)).unwrap();
+        assert_eq!(plan.tareas, 2, "{plan:?}");
+        assert!(!plan.ya_migrado);
+    }
+
+    /// El commit de un submodulo sin inicializar en `vendor/sub`, el SHA de
+    /// su gitlink, que no esta en el repo.
+    pub(in crate::migrar) const GITLINK: &str = "1234567890123456789012345678901234567890";
+
+    /// Un commit con el gitlink [`GITLINK`] en `vendor/sub` (IMP-3 de la
+    /// ronda 1 de TASK-186) y su carpeta vacia, como la deja `git clone`
+    /// con un submodulo sin inicializar (sin ella, `status` lo da borrado).
+    pub(in crate::migrar) fn con_submodulo(d: &Carpeta, r: &Path) {
+        std::fs::create_dir_all(r.join("vendor").join("sub")).unwrap();
         sh(
-            &d,
-            &r,
+            d,
+            r,
             &[
                 "update-index",
                 "--add",
                 "--cacheinfo",
-                &format!("160000,{sha},vendor/sub"),
+                &format!("160000,{GITLINK},vendor/sub"),
             ],
         )
         .unwrap();
-        sh(&d, &r, &["commit", "-q", "-m", "submodulo"]).unwrap();
-        let plan = super::super::planificar(&g, &r, None, Some(DECLARADA)).unwrap();
-        assert_eq!(plan.tareas, 2, "{plan:?}");
-        assert!(!plan.ya_migrado);
+        sh(d, r, &["commit", "-q", "-m", "submodulo"]).unwrap();
+    }
+
+    /// C1 de TASK-187e: [`raiz`] relee la historia que dejo `construir` sin
+    /// `git subtree`; con otra base (el trailer no cuadra), con la punta en
+    /// el split o con una rama de formato 2 que no sale de la base, `None`.
+    #[test]
+    fn raiz_relee_la_historia() {
+        let (d, g) = repo_016("raiz");
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let h = construir(&g, &r, &base, &plan, &config_2).unwrap();
+        let g2 = Git::nuevo().con_entorno(entorno(&d));
+        assert_eq!(
+            raiz(&g2, &r, &base, &h.formato2, &h.rama_formato2).unwrap(),
+            Some(h.clone())
+        );
+        assert!(g2.registro().iter().all(|l| !l.contains("subtree")));
+        let previo = sh(&d, &r, &["rev-parse", "HEAD^"]).unwrap();
+        // Con el trailer de la base pero sobre un split cuyo arbol no es el
+        // de `<base>:tareas`: la raiz no cuadra.
+        let otra_raiz = sh(
+            &d,
+            &r,
+            &[
+                "commit-tree",
+                &format!("{}^{{tree}}", h.aplanado),
+                "-p",
+                &base,
+                "-m",
+                "x",
+                "-m",
+                &trailer(&base),
+            ],
+        )
+        .unwrap();
+        for (b, estado, rama) in [
+            (&base, &otra_raiz, &h.rama_formato2),
+            (&previo, &h.formato2, &h.rama_formato2),
+            (&base, &h.split, &h.rama_formato2),
+            (&base, &h.formato2, &h.formato2),
+            (&base, &"0".repeat(40), &h.rama_formato2),
+        ] {
+            assert_eq!(raiz(&g, &r, b, estado, rama).unwrap(), None, "{estado}");
+        }
     }
 
     /// El hash del plan no cuenta las acciones del estado real (marcador y

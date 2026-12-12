@@ -438,7 +438,7 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      `fijar` va a poner: si `adelantar` falla con `actualizar/formato-2` ya
      creada, la vuelta atrás tiene el SHA para borrarla por CAS. El cerrojo
      del clon se toma antes de leer el marcador, y el marcador se lee antes
-     de validar `--plan` (`cerrojo`, `migracion-a-medias`,
+     de validar `--plan` (`cerrojo`, `migracion-a-medias` hasta TASK-187e,
      `marcador-invalido`); sin `--config` sale `config-a-declarar`. La caché
      de `git subtree` se borra tras `construir`, salga bien o mal. Una vuelta
      atrás por un fallo sale con el informe y el código del fallo y
@@ -457,6 +457,23 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      marcador. El ensayo sigue: hasta que existan el criterio (punto 5) y la
      reanudación, un plan válido hace también el switch y el montaje, lo
      deshace todo y sale `rechazada motivo=sin-aplicar`.
+   - *Nota de TASK-187e (2026-12-12, decisiones de Carlos en TASK-187e):*
+     el marcador se clasifica con el cerrojo tomado y antes de planificar.
+     Uno con `completa: true` es de una migración terminada: sale
+     `sin-cambios motivo=terminada` y nunca se deshace (lo pondrá quien deje
+     la migración puesta, TASK-064c; un marcador sin el campo es `false`).
+     Uno con los dos SHA, las ramas propias ausentes o en ellos y una
+     historia que cuadra es reanudable: la historia se relee del repo sin
+     `git subtree` (el aplanado lleva el trailer `Migrado-desde: <base>`, el
+     split es su padre y su árbol es el de `<base>:tareas`: se compara la
+     raíz, no la punta), el plan se recalcula sobre el SHA del marcador y no
+     sobre HEAD (sin las precondiciones del árbol de trabajo), el hash tiene
+     que ser el del marcador, y se sigue desde `fijar` (que no rehace lo que
+     ya está en su SHA; sin switch si HEAD ya está en `actualizar/formato-2`)
+     con `reanudada=si`. Cualquier otro se deshace al entrar y la orden para:
+     `rechazada motivo=no-reanudable vuelta-atras=hecha`. El ensayo sigue
+     también al reanudar. Una base con un submódulo sin inicializar migra
+     de punta a punta y `actualizar/formato-2` conserva el gitlink.
    - Todo en local: marcador `.git/taskcodetwo/actualizar/previo.json` con la
      rama y el SHA previos; ref de la rama de estado; rama
      `actualizar/formato-2` con un commit que quita `tareas/`, la ignora y

@@ -33,6 +33,11 @@ pub struct Marcador {
     /// conocen (segunda escritura).
     pub formato2: Option<String>,
     pub estado: Option<String>,
+    /// Si la migracion termino de verdad: ese marcador nunca se deshace
+    /// (decision de Carlos en TASK-187e). Lo pone a `true` quien deja la
+    /// migracion puesta (TASK-064c); un marcador sin el campo es `false`.
+    #[serde(default)]
+    pub completa: bool,
 }
 
 /// La ruta del marcador bajo la carpeta comun `comun`.
@@ -114,6 +119,7 @@ mod tests {
             exclude_tareas: true,
             formato2: None,
             estado: None,
+            completa: false,
         };
         m.escribir(&comun).unwrap();
         m.formato2 = Some("c".repeat(40));
@@ -139,5 +145,24 @@ mod tests {
         borrar_carpeta(&comun).unwrap();
         assert!(!carpeta(&comun).exists());
         borrar_carpeta(&comun).unwrap();
+    }
+
+    /// Un marcador de TASK-187d, sin `completa`, se lee con `false`; uno con
+    /// `completa: true` se lee asi.
+    #[test]
+    fn marcador_sin_completa() {
+        let comun = temporal("marcador-sin-completa").unwrap();
+        std::fs::create_dir_all(carpeta(&comun)).unwrap();
+        let viejo = format!(
+            "{{\"version\":1,\"plan\":\"{}\",\"rama\":\"develop\",\"sha\":\"{}\",\"exclude_tareas\":true,\"formato2\":null,\"estado\":null}}",
+            "a".repeat(64),
+            "b".repeat(40)
+        );
+        std::fs::write(ruta(&comun), &viejo).unwrap();
+        let mut m = leer(&comun).unwrap().unwrap();
+        assert!(!m.completa);
+        m.completa = true;
+        m.escribir(&comun).unwrap();
+        assert!(leer(&comun).unwrap().unwrap().completa);
     }
 }

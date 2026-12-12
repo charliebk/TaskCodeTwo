@@ -498,7 +498,23 @@ pub fn planificar(
     let Some(c) = git::commit_de(g, &principal, NOMBRE, "HEAD")? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "sin-commit"));
     };
-    let vista = Vista::nueva(g, &principal, Some(c.clone())).map_err(|i| i.renombrado(NOMBRE))?;
+    planificar_sobre(g, &principal, c, true, inventario, declarada)
+}
+
+/// El plan sobre el commit `c` del repo `principal`. Con `comprobar_arbol`,
+/// las precondiciones del arbol de trabajo (sucio, sueltos en `tareas/`,
+/// HEAD desacoplado); sin el, al reanudar sobre el SHA del marcador
+/// (TASK-187e): ese arbol ya es el de la migracion, no el de la base, y un
+/// plan que se aplico las tenia a cero, asi que el hash es el mismo.
+fn planificar_sobre(
+    g: &Git,
+    principal: &Path,
+    c: String,
+    comprobar_arbol: bool,
+    inventario: Option<&[adopcion::Practica]>,
+    declarada: Option<&str>,
+) -> Result<Plan, Informe> {
+    let vista = Vista::nueva(g, principal, Some(c.clone())).map_err(|i| i.renombrado(NOMBRE))?;
     let texto_config = vista
         .leer_varios(&[CONFIG.to_owned()])
         .map_err(error_de)?
@@ -543,7 +559,23 @@ pub fn planificar(
     let mut acciones = movimientos(&vista, &mut plan)?;
     acciones.extend(config(&plana, convertida.as_deref()));
     plan.config_2 = convertida;
-    let sucio = arbol_sucio(g, &principal)?;
+    if comprobar_arbol {
+        precondiciones_del_arbol(g, principal, &mut plan, &mut acciones)?;
+    }
+    acciones.extend(estado_real(g, principal)?);
+    acciones.extend(adopcion(&vista, inventario, &mut plan)?);
+    plan.acciones = acciones;
+    Ok(plan)
+}
+
+/// Las precondiciones del arbol de trabajo de `principal`.
+fn precondiciones_del_arbol(
+    g: &Git,
+    principal: &Path,
+    plan: &mut Plan,
+    acciones: &mut Vec<Accion>,
+) -> Result<(), Informe> {
+    let sucio = arbol_sucio(g, principal)?;
     if sucio > 0 {
         plan.precondiciones += 1;
         acciones.push(
@@ -552,21 +584,18 @@ pub fn planificar(
                 .con("ficheros", sucio.to_string()),
         );
     }
-    for (ruta, motivo) in sueltos_en_tareas(g, &principal)? {
+    for (ruta, motivo) in sueltos_en_tareas(g, principal)? {
         plan.precondiciones += 1;
         acciones.push(Accion::nueva(ruta, "precondicion", "bloquea").con("motivo", motivo));
     }
     // Sin rama no hay a donde volver si la migracion falla.
-    if git::rama_actual(g, &principal, NOMBRE)?.is_none() {
+    if git::rama_actual(g, principal, NOMBRE)?.is_none() {
         plan.precondiciones += 1;
         acciones.push(
             Accion::nueva("HEAD", "precondicion", "bloquea").con("motivo", "head-desacoplado"),
         );
     }
-    acciones.extend(estado_real(g, &principal)?);
-    acciones.extend(adopcion(&vista, inventario, &mut plan)?);
-    plan.acciones = acciones;
-    Ok(plan)
+    Ok(())
 }
 
 /// Lo que pide la orden: simular, o validar el plan de un hash.
@@ -659,7 +688,18 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
             Some(r) => Some(leer_fichero(dir, r).map_err(config_invalida)?),
             None => None,
         };
-        let plan = planificar(g, dir, inventario.as_deref(), declarada.as_deref())?;
+        let (inventario, declarada) = (inventario.as_deref(), declarada.as_deref());
+        // Al reanudar, el plan se recalcula sobre el SHA del marcador, no
+        // sobre HEAD (TASK-187e).
+        let reanudable = aplicacion
+            .as_ref()
+            .and_then(|a| a.reanudable.as_ref().map(|(m, _)| (a, m)));
+        let plan = match reanudable {
+            Some((a, m)) => {
+                planificar_sobre(g, &a.principal, m.sha.clone(), false, inventario, declarada)?
+            }
+            None => planificar(g, dir, inventario, declarada)?,
+        };
         Ok((o.modo, plan, aplicacion))
     }) {
         Ok(r) => r,
@@ -712,19 +752,24 @@ fn con_acciones(acciones: &[&Accion], fin: Salida, json: bool) -> Salida {
 }
 
 /// Lo que `--plan` prepara antes de planificar: el principal, la carpeta
-/// comun y el cerrojo del clon, tomado hasta el final de la orden.
+/// comun, el cerrojo del clon, tomado hasta el final de la orden, y la
+/// migracion a medias que se reanuda, si hay (TASK-187e).
 struct Aplicacion {
     principal: PathBuf,
     comun: PathBuf,
     cerrojo: crate::estado::Cerrojo,
+    reanudable: Option<(marcador::Marcador, historia::Historia)>,
 }
 
 /// Antes de planificar, en este orden: fuera de un repo, el mismo rechazo
 /// que `--simular` (MEN-3 de la ronda 1 de TASK-187b); desde un worktree
 /// enlazado, `worktree-enlazado` (`planificar` lee desde el principal y lo
 /// taparia, MEN-4 de F9-1); el cerrojo del clon, sin esperar (`cerrojo`); y
-/// el marcador, leido ya con el cerrojo tomado: si hay uno, `migracion-a-
-/// medias` sin tocar nada (TASK-187c; la reanudacion es de la parte e).
+/// el marcador, leido ya con el cerrojo tomado y [`aplicar::clasificar`]
+/// (TASK-187e): uno reanudable viaja en la [`Aplicacion`]; uno de una
+/// migracion terminada sale `sin-cambios motivo=terminada` sin tocar nada;
+/// otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
+/// salida de la orden).
 fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
     let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
     if git::estado::es_worktree_enlazado(g, dir, NOMBRE)? {
@@ -746,20 +791,26 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
             ));
         }
     };
-    if marcador::leer(&comun)?.is_some() {
-        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
-            .con("motivo", "migracion-a-medias")
-            .diagnostico(
-                crate::i18n::Mensaje::nuevo(&txt::MIGRACION_A_MEDIAS).con_mensaje(
-                    "deshacer",
-                    aplicar::a_mano(&marcador::ruta(&comun).display().to_string()),
-                ),
-            ));
-    }
+    let reanudable = match marcador::leer(&comun)? {
+        None => None,
+        Some(m) => match aplicar::clasificar(g, &principal, m)? {
+            aplicar::Previo::Reanudable(m, h) => Some((m, h)),
+            aplicar::Previo::Terminada => {
+                let ruta = marcador::ruta(&comun).display().to_string();
+                return Err(Informe::nuevo(NOMBRE, Resultado::SinCambios)
+                    .con("motivo", "terminada")
+                    .diagnostico(crate::i18n::Mensaje::nuevo(&txt::TERMINADA).con("ruta", ruta)));
+            }
+            aplicar::Previo::NoReanudable(m) => {
+                return Err(aplicar::deshacer_no_reanudable(g, &principal, &comun, &m));
+            }
+        },
+    };
     Ok(Aplicacion {
         principal,
         comun,
         cerrojo,
+        reanudable,
     })
 }
 
@@ -767,9 +818,11 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
 /// de [`aplicar::validar`] lleva delante las lineas de sus causas y no
 /// escribe nada; si nada lo impide, [`aplicar::ejecutar`] escribe hasta
 /// `fijar`, cambia y monta, y lo deshace (el ensayo de TASK-187c y 187d),
-/// y sale `rechazada motivo=sin-aplicar` (3), porque esta version aun no aplica (decision de
-/// Carlos: que un script no lo tome por un exito). Ya en formato 2 no hay
-/// nada que aplicar.
+/// y sale `rechazada motivo=sin-aplicar` (3), porque esta version aun no
+/// aplica (decision de Carlos: que un script no lo tome por un exito). Con
+/// una migracion a medias, el hash tiene que ser el del marcador y
+/// [`aplicar::reanudar`] sigue desde `fijar`, con `reanudada=si`
+/// (TASK-187e). Ya en formato 2 no hay nada que aplicar.
 fn orden_plan(
     g: &Git,
     a: &Aplicacion,
@@ -786,17 +839,30 @@ fn orden_plan(
                 .con("plan", plan.hash()),
         )
     } else {
-        match aplicar::validar(plan, esperado)
-            .and_then(|()| aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan))
-        {
+        let aplicado = aplicar::validar(plan, esperado).and_then(|()| match &a.reanudable {
+            None => aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan),
+            Some((m, _)) if m.plan != esperado => Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", "plan-distinto")
+                .con("plan", m.plan.as_str())
+                .con("esperado", esperado)
+                .diagnostico(
+                    crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado),
+                )),
+            Some((m, h)) => aplicar::reanudar(g, &a.principal, &a.comun, &a.cerrojo, m, h),
+        });
+        match aplicado {
             Err(i) => (aplicar::causas(plan, &i), i),
-            Ok(()) => (
-                Vec::new(),
-                Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            Ok(()) => {
+                let i = Informe::nuevo(NOMBRE, Resultado::Rechazada)
                     .con("motivo", "sin-aplicar")
-                    .con("plan", plan.hash())
-                    .diagnostico(&txt::SIN_APLICAR),
-            ),
+                    .con("plan", plan.hash());
+                let i = if a.reanudable.is_some() {
+                    i.con("reanudada", "si")
+                } else {
+                    i
+                };
+                (Vec::new(), i.diagnostico(&txt::SIN_APLICAR))
+            }
         }
     };
     con_acciones(&causas, fin.salida_en(json, idioma), json)
@@ -846,6 +912,7 @@ mod tests {
             principal: comun.to_path_buf(),
             comun: comun.to_path_buf(),
             cerrojo: crate::estado::Cerrojo::tomar(&comun, std::time::Duration::ZERO).unwrap(),
+            reanudable: None,
         };
         let s = orden_plan(&Git::nuevo(), &a, &plan, &"0".repeat(64), false, Idioma::Es);
         assert_eq!(s.codigo, Resultado::SinCambios.codigo(), "{}", s.stdout);

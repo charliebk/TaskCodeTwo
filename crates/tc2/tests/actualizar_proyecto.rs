@@ -1154,13 +1154,15 @@ fn adelantar_falla_tras_formato_2() {
 /// C1 y C2 de TASK-187c: si la vuelta atras no puede borrar las ramas
 /// (`packed-refs.lock`), para ahi y conserva el marcador, que tiene la rama
 /// y el SHA previos y los SHA de las dos ramas creadas. El siguiente
-/// `--plan` lo ve: `migracion-a-medias`, sin tocar nada; con el cerrojo
+/// `--plan` la reanuda (TASK-187e): sin volver a construir la historia,
+/// hace el ensayo y deja el repo como antes de la primera; con el cerrojo
 /// tomado por otro, `cerrojo`, antes de leer el marcador.
 #[test]
 fn marcador_con_los_sha_y_paro() {
     let f = Fixture::nueva("actualizar-plan-paro");
     let (repo, ruta, h) = repo_aplicable(&f);
     let base = f.crudo(&repo, &["rev-parse", "HEAD"]);
+    let original = f.crudo(&repo, &["for-each-ref"]);
     escribir(&repo, ".git/packed-refs.lock", "");
     let args = ["actualizar", "--plan", &h, "--config", &ruta];
     let (c, out, err) = correr(&repo, f.entorno(), &args);
@@ -1185,21 +1187,21 @@ fn marcador_con_los_sha_y_paro() {
     assert!(!repo.join(".git/subtree-cache").exists());
     std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
 
-    let refs = f.crudo(&repo, &["for-each-ref"]);
     let (c, out, err) = correr(&repo, f.entorno(), &args);
     assert_eq!(c, Some(3), "{out}{err}");
     assert!(
-        out.contains("actualizar rechazada motivo=migracion-a-medias"),
+        out.contains(&format!(
+            "actualizar rechazada motivo=sin-aplicar plan={h} reanudada=si"
+        )),
         "{out}{err}"
     );
-    assert_eq!(f.crudo(&repo, &["for-each-ref"]), refs);
-    assert_eq!(
-        std::fs::read_to_string(repo.join(".git/taskcodetwo/actualizar/previo.json")).unwrap(),
-        texto
-    );
+    como_antes(&f, &repo, &original, &out);
+    assert_eq!(f.crudo(&repo, &["rev-parse", "HEAD"]), base);
 
     // Con el cerrojo de otro, ni se lee el marcador (aunque no se entienda).
-    std::fs::write(repo.join(".git/taskcodetwo/actualizar/previo.json"), "{").unwrap();
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    std::fs::create_dir_all(previo.parent().unwrap()).unwrap();
+    std::fs::write(&previo, "{").unwrap();
     let cerrojo = std::fs::OpenOptions::new()
         .write(true)
         .open(repo.join(".git/taskcodetwo/estado.lock"))
@@ -1284,4 +1286,106 @@ fn fallo_y_vuelta_atras_parada() {
         !f.crudo(&repo, &["for-each-ref", "refs/heads/actualizar/formato-2"])
             .is_empty()
     );
+}
+
+/// Un marcador escrito a mano en `.git/taskcodetwo/actualizar/`.
+fn marcador_a_mano(repo: &Path, json: &str) -> PathBuf {
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    std::fs::create_dir_all(previo.parent().unwrap()).unwrap();
+    std::fs::write(&previo, json).unwrap();
+    previo
+}
+
+/// C1 de TASK-187e: un marcador de una migracion terminada (`completa`)
+/// no se deshace ni se aplica: `sin-cambios motivo=terminada` y nada
+/// cambia, ni el marcador.
+#[test]
+fn marcador_terminado_no_se_toca() {
+    let f = Fixture::nueva("actualizar-plan-terminada");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let json = format!(
+        "{{\"version\":1,\"plan\":\"{h}\",\"rama\":\"develop\",\"sha\":\"{}\",\"exclude_tareas\":true,\"formato2\":null,\"estado\":null,\"completa\":true}}",
+        f.crudo(&repo, &["rev-parse", "HEAD"]).trim()
+    );
+    let previo = marcador_a_mano(&repo, &json);
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    assert!(
+        out.contains("actualizar sin-cambios motivo=terminada"),
+        "{out}{err}"
+    );
+    assert_ne!(c, Some(3), "{out}{err}");
+    assert_eq!(f.crudo(&repo, &["for-each-ref"]), refs);
+    assert_eq!(std::fs::read_to_string(&previo).unwrap(), json);
+}
+
+/// C1 de TASK-187e: un marcador que se corto dentro de `construir` (sin
+/// los SHA) no se puede reanudar: se deshace al entrar (tambien la cache
+/// de `git subtree`) y la orden para con `no-reanudable`.
+#[test]
+fn marcador_no_reanudable_se_deshace() {
+    let f = Fixture::nueva("actualizar-plan-no-reanudable");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let json = format!(
+        "{{\"version\":1,\"plan\":\"{h}\",\"rama\":\"develop\",\"sha\":\"{}\",\"exclude_tareas\":false,\"formato2\":null,\"estado\":null}}",
+        f.crudo(&repo, &["rev-parse", "HEAD"]).trim()
+    );
+    marcador_a_mano(&repo, &json);
+    std::fs::create_dir_all(repo.join(".git/subtree-cache/1")).unwrap();
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.contains("actualizar rechazada motivo=no-reanudable"),
+        "{out}{err}"
+    );
+    assert!(out.contains("vuelta-atras=hecha"), "{out}{err}");
+    como_antes(&f, &repo, &refs, &out);
+}
+
+/// C2 de TASK-187e (IMP-3 de la ronda 1 de TASK-186): una base con un
+/// submodulo sin inicializar simula sin precondiciones y `--plan` hace el
+/// ensayo de punta a punta y deja el repo como estaba.
+#[test]
+fn submodulo_por_la_orden() {
+    let f = Fixture::nueva("actualizar-plan-submodulo");
+    let (repo, ruta, _) = repo_aplicable(&f);
+    std::fs::create_dir_all(repo.join("vendor/sub")).unwrap();
+    f.crudo(
+        &repo,
+        &[
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "160000,1234567890123456789012345678901234567890,vendor/sub",
+        ],
+    );
+    f.crudo(&repo, &["commit", "-q", "-m", "submodulo"]);
+    let (_, sim, _) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--config", &ruta],
+    );
+    assert!(sim.contains("precondiciones=0"), "{sim}");
+    let h = hash_simulado(&f, &repo, &["--config", &ruta]);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.contains(&format!("actualizar rechazada motivo=sin-aplicar plan={h}")),
+        "{out}{err}"
+    );
+    como_antes(&f, &repo, &refs, &out);
 }
