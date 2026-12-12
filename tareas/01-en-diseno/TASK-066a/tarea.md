@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -47,6 +47,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-12T19:54:59Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-12T20:03:43Z | approve | automatico | automatico | 0.22.0 |
 
 ## Coste
 
