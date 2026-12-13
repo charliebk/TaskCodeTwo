@@ -4,7 +4,7 @@
 
 ## Enfoque propuesto
 
-Duracion estimada: 100 min
+Duracion estimada: 50 min (parte a del troceo; la tarea entera estimaba 100 min)
 
 Senales: 1 workflow nuevo, 1 script nuevo, 1 ampliacion de docs, 2 ensayos con red, 2 dependencias. Pasa de 60 min: se trocea en a (50) y b (50).
 
@@ -79,3 +79,7 @@ Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E 
 - [ ] `## Resultado` con la tabla sistema × canal (ejecutable, linea, marketplace) y cada celda «verificado en <runner>» o «no verificado — <motivo>»
 
 Duracion estimada: 50 min
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-13: TASK-071a, TASK-071b, todas en la misma rama. Este plan es el de TASK-071a; las demas partes se planifican al empezarlas.
