@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E 
 |---|---|---|---|---|
 | 2026-12-13T13:13:27Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T13:15:43Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-13T13:15:44Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
