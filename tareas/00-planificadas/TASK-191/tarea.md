@@ -1,0 +1,32 @@
+---
+id: TASK-191
+titulo: "plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)"
+tipo: fix
+sprint: 9
+etiquetas: [seguridad]
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-13
+actualizado: 2026-12-13
+dependencias: []
+---
+## Objetivo
+
+La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N2, ALTO, reproducido) muestra que con un host propio plataforma.api se lee de la config de origin/develop sin exigir que coincida con el host de origin: quien escribe en develop desvia los tokens TC2_TOKEN_* del equipo a su servidor. Exigir que el host de la api sea el de origin o este en una lista local de la maquina, fuera del repo.
+
+## Criterios de aceptacion
+- [ ] Con origin en un host propio y plataforma.api en otro host, tc2 board y el resto de ordenes con plataforma rechazan sin mandar ninguna peticion (test con mock en tests/plataforma.rs que cuenta peticiones)
+- [ ] Un host de api distinto declarado en la lista local de la maquina se acepta (test)
+- [ ] El caso N2 de la auditoria entra en el catalogo de fixtures/inyeccion/casos.json con su test
