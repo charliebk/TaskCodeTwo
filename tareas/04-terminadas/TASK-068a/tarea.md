@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
 asignado_a: charlie.bk@gmail.com
@@ -92,6 +92,7 @@ Objetivo de la tarea entera:
 | 2026-12-13T09:56:44Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T09:56:46Z | start | automatico | persona | 0.22.0 |
 | 2026-12-13T10:26:02Z | review | automatico | persona | 0.22.0 |
+| 2026-12-13T10:27:42Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -110,3 +111,9 @@ Objetivo de la tarea entera:
 ## Verificacion de documentacion
 
 - 2026-12-13T10:27:35Z: la tarea solo cambia documentacion (9 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
+
+## Duracion
+
+- Estimada: 50 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 31 min
+- Cierre (finish): 7 s, de 2026-12-13T10:27:35Z a 2026-12-13T10:27:42Z
