@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 159061
 tokens_implementacion: 10873619
-tokens_revision: null
+tokens_revision: 2257440
 creado: 2026-12-13
 actualizado: 2026-12-13
 dependencias: [TASK-071a]
@@ -29,7 +29,7 @@ Parte b del troceo de TASK-071 (F9-9a Prueba de instalacion en maquinas limpias)
 Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E preparado hasta tarea terminada (con la aprobacion del PR de Carlos), con inicio y fin en UTC, ordenes, esperas restadas y tiempo neto; el marketplace queda como hallazgo N6 con su tarea de seguimiento, y el `## Resultado` lleva la tabla sistema × canal.
 
 ## Criterios de aceptacion
-- [x] Ensayo de `docs/guia.md` con un subagente sin contexto: inicio y fin en UTC, ordenes, esperas restadas y tiempo neto en `## Resultado`
+- [x] Ensayo de `docs/guia.md` con un subagente sin contexto: inicio y fin en UTC, ordenes, esperas restadas y tiempo neto en `## Resultado` — parcial: llega a PR aprobado, no a tarea terminada (`finish` parado, G3)
 - [x] Hallazgo del marketplace (N6) con evidencia y tarea de seguimiento creada
 - [x] `## Resultado` con la tabla sistema × canal (ejecutable, linea, marketplace) y cada celda «verificado en <runner>» o «no verificado — <motivo>»
 
@@ -49,6 +49,7 @@ Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E 
 | 2026-12-13T13:15:43Z | diseno | agente:a45493482da631067 | 14 | 33530 | 113416 | 12101 | 9 | 159061 | - | - |
 | 2026-12-13T13:29:57Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 124 | 50139 | 9082880 | 26151 | 9 | 9159294 | - | - |
 | 2026-12-13T13:29:57Z | implementacion | agente:a2880bf2dc963a057 | 50 | 87123 | 1615684 | 11468 | 3 | 1714325 | - | - |
+| 2026-12-13T13:33:48Z | revision | agente:ac3c4652485ebc526 | 46 | 97575 | 2142322 | 17497 | 2 | 2257440 | 1 | - |
 
 ## Resultado
 
@@ -57,11 +58,11 @@ Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E 
 Un subagente sin contexto (sonnet) siguio solo `docs/guia.md` en un clon de
 `charliebk/taskcodetwo-e2e-github`, con `tc2` de develop y la identidad del
 agente (GitHub App) por variables de entorno. Registro con horas UTC de cada
-orden en el registro del ensayo (borrado al cerrar; extracto abajo).
+orden en `aceptacion/registro-ensayo.md` y esperas en `aceptacion/esperas.txt`.
 
 **Resultado: no completado. Llega a PR abierto y aprobado; `finish` se para con `motivo=regla-4d-sin-informe`.**
 
-- Inicio: 2026-12-13T13:17:46Z. Fin: 2026-12-13T13:28:28Z (ultimo intento de `finish`). Total: 642 s.
+- Inicio: 2026-12-13T13:17:46Z. Fin: 2026-12-13T13:28:28Z (ultimo intento de `finish`, hora dada por el subagente en su informe; el registro acaba en 13:28:20). Total: 642 s.
 - Esperas de persona (del alto del subagente a su reanudacion), restadas:
   1. 13:18:33 → 13:21:58 (205 s): `tc2 identidad` en un terminal de Carlos.
   2. 13:22:20 → 13:24:26 (126 s): `tc2 approve` en un terminal de Carlos (con clave de firma creada para el ensayo).
@@ -101,16 +102,16 @@ TASK-193 «Plugin instalable desde el marketplace (N6)».
 
 | Sistema | Ejecutable | Linea | Marketplace |
 |---|---|---|---|
-| Windows x64 | verificado en windows-latest (run 49107490333) y en esta maquina | verificado en windows-latest (run 49107490333) y en esta maquina (ensayo de la guia hasta PR) | no verificado — N6, TASK-193 |
+| Windows x64 | verificado en windows-latest (run 49107490333) | verificado en windows-latest (run 49107490333) | no verificado — N6, TASK-193 |
 | macOS arm64 | verificado en macos-latest (run 49107490333) | verificado en macos-latest (run 49107490333) | no verificado — N6, TASK-193 |
 | Linux x64 | verificado en ubuntu-latest y contenedor ubuntu:24.04 (run 49107490333) | verificado en ubuntu-latest y contenedor ubuntu:24.04 (run 49107490333) | no verificado — N6, TASK-193 |
-| Windows arm64 | no verificado — fuera de la matriz de primera-tarea (TASK-194) | no verificado — fuera de la matriz de primera-tarea (TASK-194) | no verificado — N6, TASK-193 |
-| macOS x64 | no verificado — fuera de la matriz de primera-tarea (TASK-194) | no verificado — fuera de la matriz de primera-tarea (TASK-194) | no verificado — N6, TASK-193 |
-| Linux arm64 | no verificado — fuera de la matriz de primera-tarea (TASK-194) | no verificado — fuera de la matriz de primera-tarea (TASK-194) | no verificado — N6, TASK-193 |
+| Windows arm64 | verificado en windows-11-arm solo por instaladores-ensayo (run 49107490333), sin quitar gh/node; primera-tarea no corre ahi (TASK-194) | igual que ejecutable | no verificado — N6, TASK-193 |
+| macOS x64 | verificado en macos-15-intel solo por instaladores-ensayo (run 49107490333), sin quitar gh/node; primera-tarea no corre ahi (TASK-194) | igual que ejecutable | no verificado — N6, TASK-193 |
+| Linux arm64 | verificado en ubuntu-24.04-arm y alpine solo por instaladores-ensayo (run 49107490333), sin quitar gh/node; primera-tarea no corre ahi (TASK-194) | igual que ejecutable | no verificado — N6, TASK-193 |
 
 «Verificado» en ejecutable y linea es contra la release de ensayo servida en
-127.0.0.1 (no hay release publicada). Los instaladores en los 6 sistemas si
-pasan `instaladores-ensayo` de release.yml, pero sin quitar gh/node del PATH.
+127.0.0.1 (no hay release publicada). El ensayo de la guia uso un `tc2.exe` de
+develop copiado a mano: no verifica ningun canal de instalacion en esta maquina.
 
 ### Seguimiento
 - TASK-193: plugin instalable (N6).
