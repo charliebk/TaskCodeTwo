@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Extiende `equipo.rs` con solape, abandono reasignado y `finish` con puertas sobr
 |---|---|---|---|---|
 | 2026-12-12T22:41:12Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T01:43:00Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-13T01:43:01Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
