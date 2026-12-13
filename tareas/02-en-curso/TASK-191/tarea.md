@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [seguridad]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
 asignado_a: charlie.bk@gmail.com
@@ -37,3 +37,4 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N2, A
 |---|---|---|---|---|
 | 2026-12-13T18:14:05Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T18:15:55Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-13T18:15:56Z | start | automatico | persona | 0.22.0 |
