@@ -114,3 +114,7 @@ pasan `instaladores-ensayo` de release.yml, pero sin quitar gh/node del PATH.
 - TASK-194: MENORES de `primera-tarea.sh` (MEN-1, 2, 4 y 5 de la 071a).
 - TASK-195: la guia con lo que exige a la persona (G1-G6).
 
+## Autorrevision
+- code-quality-reviewer — 13542009
+- 4D — 13542009: helper buscado (docs/guia.md, repo E2E y App del agente existentes, run 49107490333 de la 071a: reutilizados; sin codigo ni scripts nuevos), usos buscados (tareas abiertas de seguimiento antes de crear TASK-193..195: ninguna cubria N6, los MENOR de 071a ni la guia), criterios citados (1: ensayo con horas UTC, esperas y neto; 2: N6 con git ls-files y plugin/bin/tc2:238; 3: tabla con cada celda verificado/no verificado), 2 comprobaciones mutadas (aritmetica neto+esperas=total: 113+529=642; linea del grep 238 frente a la 243 de la auditoria)
+
