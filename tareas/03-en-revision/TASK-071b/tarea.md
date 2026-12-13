@@ -122,3 +122,5 @@ develop copiado a mano: no verifica ningun canal de instalacion en esta maquina.
 - code-quality-reviewer — 13542009
 - 4D — 13542009: helper buscado (docs/guia.md, repo E2E y App del agente existentes, run 49107490333 de la 071a: reutilizados; sin codigo ni scripts nuevos), usos buscados (tareas abiertas de seguimiento antes de crear TASK-193..195: ninguna cubria N6, los MENOR de 071a ni la guia), criterios citados (1: ensayo con horas UTC, esperas y neto; 2: N6 con git ls-files y plugin/bin/tc2:238; 3: tabla con cada celda verificado/no verificado), 2 comprobaciones mutadas (aritmetica neto+esperas=total: 113+529=642; linea del grep 238 frente a la 243 de la auditoria)
 
+- code-quality-reviewer — a3ea5609
+- 4D ronda 2 — a3ea5609: helper buscado (run 49107490333 como unica fuente de las celdas, sin la maquina local), usos buscados (las 6 filas de la tabla y la nota de debajo), criterios citados (IMP-1 y MEN-1..3 de la ronda 1), 1 comprobacion mutada (celda de Windows x64 con 'esta maquina': contradice que el ensayo uso tc2.exe copiado)
