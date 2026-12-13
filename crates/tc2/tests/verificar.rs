@@ -836,3 +836,199 @@ fn presupuesto_de_un_segundo_con_un_cierre_como_el_de_toolsaweb() {
     assert!(frio <= limite, "en frio: {frio:?}");
     assert!(caliente <= limite, "en caliente: {caliente:?}");
 }
+
+/// TASK-190: una orden que ejecuta un fichero que no nombra tal cual
+/// (`.\chequeo` en cmd, `sh chequeo` en sh), como `python -m x` o `cargo
+/// xtask`. Da `(orden, fichero, shell)`.
+fn orden_por_nombre() -> (&'static str, &'static str, &'static str) {
+    if cfg!(windows) {
+        // `cmd` de tc2 no busca en la carpeta actual: `.\chequeo` resuelve
+        // `chequeo.bat` por PATHEXT y el cierre no lo ve (extension implicita).
+        (r".\chequeo", "chequeo.bat", "cmd")
+    } else {
+        ("sh chequeo", "chequeo", "sh")
+    }
+}
+
+/// El script `chequeo`: escribe `que` en el testigo.
+fn cuerpo_chequeo(que: &str) -> String {
+    if cfg!(windows) {
+        format!("@echo {que}> \"%TESTIGO%\"\r\n@exit /b 0\r\n")
+    } else {
+        format!("echo {que} > \"$TESTIGO\"\n")
+    }
+}
+
+/// Config con la orden `comando` y, si hay, `confianza_incluye`.
+fn config_orden(comando: &str, shell: &str, incluye: Option<&str>) -> String {
+    let incluye = incluye
+        .map(|g| format!("confianza_incluye: ['{g}']\n"))
+        .unwrap_or_default();
+    format!(
+        "---\nformato: 2\nverificacion:\n  comando: '{comando}'\n  shell: '{shell}'\n  perfiles:\n    rapida: {{timeout: 60}}\n    completa: {{timeout: 600, runner: {{github: linux}}}}\n{incluye}"
+    )
+}
+
+/// Commitea todo el arbol de `c`.
+fn commitear(c: &Caso, mensaje: &str) {
+    c.fx.crudo(&c.repo, &["add", "-A"]);
+    c.fx.crudo(&c.repo, &["commit", "-q", "-m", mensaje]);
+}
+
+/// TASK-190, criterio 1 (N1 de la auditoria externa): con el cierre vacio
+/// `confiar` se niega y no guarda nada (`verificar` sigue en `nunca`); con
+/// `confianza_incluye` que nombra el fichero, confia con `ficheros=1`.
+#[test]
+fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
+    let c = Caso::nuevo("verificar-cierre-vacio");
+    let (orden, fichero, shell) = orden_por_nombre();
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-CONFIADA"));
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(orden, shell, None),
+    );
+    commitear(&c, "orden por nombre");
+
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert_eq!(clave(&o, "motivo").as_deref(), Some("cierre-vacio"));
+    assert!(
+        texto(&o.stderr).contains("confianza_incluye"),
+        "{}",
+        volcado(&o)
+    );
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("nunca"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(!c.se_ejecuto(), "se ejecuto sin confianza");
+
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(orden, shell, Some(fichero)),
+    );
+    commitear(&c, "confianza_incluye");
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "ficheros").as_deref(),
+        Some("1"),
+        "{}",
+        volcado(&o)
+    );
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("confiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(c.se_ejecuto(), "la orden confiada no se ejecuto");
+}
+
+/// TASK-190, criterio 2 en una maquina ya expuesta: una entrada que guardo
+/// una version anterior con el cierre vacio (y la huella que daba) ya no es
+/// `confiado`: `verificar` da `cambiado` y no ejecuta nada.
+#[test]
+fn una_confianza_antigua_con_cierre_vacio_ya_no_vale() {
+    let c = Caso::nuevo("verificar-cierre-vacio-antiguo");
+    let (orden, fichero, shell) = orden_por_nombre();
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-CONFIADA"));
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(orden, shell, Some(fichero)),
+    );
+    commitear(&c, "con confianza_incluye");
+    c.confiar();
+    // El almacen que dejaria una version anterior sin `confianza_incluye`:
+    // la huella de la orden sola (`cierre::huella`) y ningun fichero.
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(orden, shell, None),
+    );
+    commitear(&c, "sin confianza_incluye");
+    let almacen: Vec<_> = walk(&c.datos)
+        .into_iter()
+        .filter(|p| p.extension().is_some_and(|e| e == "json"))
+        .collect();
+    assert_eq!(almacen.len(), 1, "{almacen:?}");
+    let texto_orden = format!("{shell}\n{orden}");
+    let huella = distribucion::sha256::hex(format!("orden\0{texto_orden}\0incluye\0\0").as_bytes());
+    let mut a: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&almacen[0]).unwrap()).unwrap();
+    a["claves"][CLAVE] = serde_json::json!({"huella": huella, "ficheros": []});
+    std::fs::write(&almacen[0], serde_json::to_string(&a).unwrap()).unwrap();
+
+    let o = c.verificar("rapida");
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("cambiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(
+        !c.se_ejecuto(),
+        "se ejecuto con una confianza de cierre vacio"
+    );
+}
+
+/// Ficheros bajo `dir`, recursivo.
+fn walk(dir: &Path) -> Vec<std::path::PathBuf> {
+    let mut v = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            v.extend(walk(&p));
+        } else {
+            v.push(p);
+        }
+    }
+    v
+}
+
+/// TASK-190, criterio 3: un fichero versionado que nombra la orden entra en
+/// el cierre aunque no tenga extension de script (`tools/check.exe`), y
+/// cambiar sus bytes da `cambiado` sin ejecutar nada.
+#[test]
+fn un_binario_nombrado_por_la_orden_se_hashea() {
+    let c = Caso::nuevo("verificar-binario");
+    let (comando, shell) = if cfg!(windows) {
+        (r"tools\check.exe", "cmd")
+    } else {
+        ("tools/check.exe", "sh")
+    };
+    escribir(&c.repo, "tools/check.exe", "MZ-uno");
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(comando, shell, None),
+    );
+    commitear(&c, "binario");
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "ficheros").as_deref(),
+        Some("1"),
+        "{}",
+        volcado(&o)
+    );
+
+    escribir(&c.repo, "tools/check.exe", "MZ-dos");
+    let o = c.verificar("rapida");
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("cambiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(!c.se_ejecuto(), "se ejecuto un binario cambiado");
+}

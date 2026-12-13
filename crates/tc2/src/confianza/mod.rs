@@ -198,6 +198,9 @@ pub fn estado(
     let mut c = Calculo::nuevo(repo, almacen, clave, orden, incluye, op, true)?;
     let estado = match &c.anterior {
         None => Estado::Nunca,
+        // Un cierre vacio no protege nada (TASK-190, N1): una entrada que
+        // guardo una version anterior asi ya no vale aunque la huella case.
+        Some(_) if c.cierre.ficheros.is_empty() => Estado::Cambiado,
         Some(e) if e.huella == c.huella => Estado::Confiado,
         Some(_) => Estado::Cambiado,
     };
@@ -220,6 +223,20 @@ pub fn confiar(
     op: &str,
 ) -> Result<Evaluacion, Informe> {
     let mut c = Calculo::nuevo(repo, almacen, clave, orden, incluye, op, false)?;
+    // Falla cerrado (TASK-190, N1 de la auditoria externa): sin ningun
+    // fichero en el cierre, la huella solo cubre el texto de la orden y un
+    // cambio del codigo que ejecuta (`python -m x`, `cargo xtask`, `npm
+    // test`) seguiria confiado. No se guarda nada.
+    if c.cierre.ficheros.is_empty() {
+        return Err(Informe::nuevo(op, Resultado::Rechazada)
+            .con("motivo", "cierre-vacio")
+            .con("clave", clave)
+            .diagnostico(
+                Mensaje::nuevo(&t::CIERRE_VACIO)
+                    .con("clave", clave)
+                    .con("ruta", crate::config::RUTA),
+            ));
+    }
     c.guardar(clave, op)?;
     Ok(c.evaluacion(Estado::Confiado))
 }
