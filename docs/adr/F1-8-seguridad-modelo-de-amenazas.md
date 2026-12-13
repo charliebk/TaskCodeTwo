@@ -950,3 +950,17 @@ Lo que no se ha comprobado:
 - **`tope_rondas` y `modo_flujo` del PR** solo se observan a través de `plan` (`modo`); `tope_rondas` lo leen `hallazgos`, que SEG-08 no ejecuta.
 - **SEG-09 no prueba que `finish` ignore la rama de estado**: el doble de la plataforma da las puertas ya evaluadas. Lo que prueba es que sin aprobación de persona `evaluar` espera y `finish` no mergea. Si `finish` leyera algún día `plan_aprobado`, este test no lo vería.
 - **La firma de `approve` no tiene consumidor en producción:** la aprobación del plan no es una puerta de la plataforma. La puerta es la aprobación del PR por una persona (`puertas::evaluar`, `aprobaciones >= 1`), que es lo que prueba SEG-09.
+
+## Adenda (TASK-190) — la confianza falla cerrada sin cierre
+
+La decisión 5 se endurece tras el hallazgo N1 de la auditoría externa
+(`docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md`): `tc2 confiar` se niega si
+la orden no nombra por ruta ningún fichero versionado que no sea de datos y
+no hay `confianza_incluye` (`motivo=sin-ejecutable`), o si
+`confianza_incluye` no casa con ningún fichero (`motivo=cierre-vacio`). Una
+confianza guardada antes en ese caso da `cambiado`. Riesgo residual aceptado:
+es una heurística sobre el texto de la orden; una orden que nombra otro
+fichero ejecutable y no el que corre (`python -m x tools/otro.bat`) se confía
+sin el código de `x`. Lo decide el valor por defecto de `confianza_incluye`,
+que queda para una tarea aparte. Detalle en
+`docs/ci/verificacion-reutilizable.md`.

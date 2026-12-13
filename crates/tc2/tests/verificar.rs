@@ -989,11 +989,11 @@ fn una_confianza_antigua_con_cierre_vacio_ya_no_vale() {
     );
     commitear(&c, "con confianza_incluye");
     c.confiar();
-    // El almacen que dejaria una version anterior sin `confianza_incluye`,
-    // con la huella que hoy calcula `estado` para esa orden (la funcion
-    // real, `cierre::huella`): en cmd el cierre queda vacio; en sh entra
-    // `chequeo`, versionado sin extension. Asi solo la regla nueva de
-    // `estado` puede dar `cambiado`.
+    // El almacen que dejaria una version anterior sin `confianza_incluye`:
+    // la huella que hoy calcula `estado` para esa orden (la funcion real,
+    // `cierre::huella`), con el cierre vacio en cmd y en sh (`candidatos`
+    // ignora `chequeo` y `.\chequeo` no esta versionado tal cual). Asi solo
+    // la regla nueva de `estado` puede dar `cambiado`.
     escribir(
         &c.repo,
         ".taskcode/config.yml",
@@ -1006,19 +1006,7 @@ fn una_confianza_antigua_con_cierre_vacio_ya_no_vale() {
         .collect();
     assert_eq!(almacen.len(), 1, "{almacen:?}");
     let texto_orden = format!("{shell}\n{orden}");
-    let ficheros: Vec<_> = if cfg!(windows) {
-        Vec::new()
-    } else {
-        let datos = std::fs::read(c.repo.join(fichero)).unwrap();
-        vec![tc2::confianza::cierre::Fichero {
-            ruta: fichero.to_owned(),
-            tamano: datos.len() as u64,
-            mtime: 0,
-            sha: distribucion::sha256::hex(&datos),
-            candidatos: Vec::new(),
-        }]
-    };
-    let huella = tc2::confianza::cierre::huella(&texto_orden, &[], &ficheros);
+    let huella = tc2::confianza::cierre::huella(&texto_orden, &[], &[]);
     let mut a: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&almacen[0]).unwrap()).unwrap();
     a["claves"][CLAVE] = serde_json::json!({"huella": huella, "ficheros": []});

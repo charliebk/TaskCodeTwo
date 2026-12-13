@@ -452,7 +452,7 @@ tc2 verificar --perfil rapida --hook    # lo mismo, devuelto como lo espera el e
 [F1-8](../adr/F1-8-seguridad-modelo-de-amenazas.md), decisión 5).
 `tc2 verificar` lee `verificacion` de `.taskcode/config.yml` **del árbol de
 trabajo** (D3a), calcula la huella de la orden (con la shell) y de lo que
-ejecuta (los scripts versionados que nombra y, a su vez, los que nombran
+ejecuta (los ficheros versionados que nombra y, a su vez, los que nombran
 estos, con `%~dp0` resuelto, más los globs de `confianza_incluye`) y la
 compara con la confiada.
 
