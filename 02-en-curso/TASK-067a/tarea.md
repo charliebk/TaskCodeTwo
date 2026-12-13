@@ -52,3 +52,8 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T06:55:16Z | diseno | agente:a38aaa67353e21186 | 82 | 104902 | 2855132 | 25664 | 56 | 2985780 | - | - |
+
+## Autorrevision
+- rust-wasm-reviewer — f79e3bef
+- code-quality-reviewer — f79e3bef
+- 4D — f79e3bef: helper buscado (catalogo de inyeccion.rs y Caso de verificar.rs trasladados a comun, no copiados; sin lanzador con stdin en comun), usos buscados (todos los Command::new("git") de src: solo Git::comando fuera de tests unitarios; git falso de git/estado.rs y hooks de actualizar_proyecto.rs y agente_git/equipo.rs adaptados), criterios citados (criterio 1: traslado; criterio 2: barrido sin testigo y rama slug), 4 tests mutados (sin SIN_HOOKS, Cambiado como Confiado, rama sin slug, caso SEG fuera de CASOS_PR: los 4 en rojo)
