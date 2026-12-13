@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [seguridad]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 9376977
 tokens_revision: null
 creado: 2026-12-13
 actualizado: 2026-12-13
@@ -38,8 +38,15 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N2, A
 | 2026-12-13T18:14:05Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T18:15:55Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T18:15:56Z | start | automatico | persona | 0.22.0 |
+| 2026-12-13T18:46:56Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 - rust-wasm-reviewer — 1cd761e1
 - code-quality-reviewer — 1cd761e1
 - 4D — 1cd761e1: helper buscado (partir_url y Base para el host; el lector de entorno de credenciales.rs en vez de std::env nuevo; comun::catalogo y el mock que cuenta peticiones), usos buscados (los tres llamadores de detectar: identidad::destino_de/destino_de_url con board, review y resolver, e init/inventario), criterios citados (1: rechazo sin peticiones en identidad y board; 2: TC2_API_HOSTS acepta; 3: SEG-11), 3 tests mutados (sin la comprobacion de host, lista que acepta todo, SEG-11 sin la comprobacion: cada uno rojo)
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-13T18:46:56Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 80 | 47050 | 9305533 | 24314 | 26 | 9376977 | - | - |
