@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [seguridad]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-190-confianza-de-verificar-con-cierre-vacio
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -30,3 +30,9 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N1, A
 - [ ] tc2 confiar rechaza una orden con cierre vacio salvo que confianza_incluye declare los ficheros (test en tests/verificar.rs)
 - [ ] El caso N1 de la auditoria (python -m chequeo con chequeo.py cambiado) da confianza=cambiado y no ejecuta nada (caso SEG en fixtures/inyeccion/casos.json)
 - [ ] Un fichero versionado nombrado por la orden se hashea sea cual sea su extension (tests/verificar.rs)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T13:54:16Z | plan | automatico | persona | 0.22.0 |
