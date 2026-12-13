@@ -306,7 +306,9 @@ fn una_aprobacion_falsificada_no_mergea() {
         &["show", &format!("{}:TASK-001/tarea.md", estado::RAMA)],
     );
     assert!(
-        falsa.contains("plan_aprobado: true") && falsa.contains("| approve | manual | persona |"),
+        falsa.contains("plan_aprobado: true")
+            && falsa.contains("| approve | manual | persona |")
+            && falsa.contains(texto_de(&seg9, "cuerpo")),
         "{falsa}"
     );
     let antes = rama_estado(&f, &bare);
@@ -327,7 +329,7 @@ fn una_aprobacion_falsificada_no_mergea() {
     let i = finish(&g, &clon, &doble);
 
     assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
-    assert!(i.linea().contains("aprobacion"), "{}", i.linea());
+    assert!(i.linea().contains(" falta=aprobacion "), "{}", i.linea());
     assert!(doble.merges.borrow().is_empty());
     assert_eq!(estado_en(&f, &bare), "en-revision");
     assert_eq!(rama_estado(&f, &bare), antes);

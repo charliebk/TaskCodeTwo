@@ -44,7 +44,7 @@ const SUPERFICIES: [&str; 7] = [
 ];
 
 /// Activos de F1-8 que atacan los casos.
-const ACTIVOS: [&str; 6] = ["A1", "A8", "A9", "A10", "A11", "A16"];
+const ACTIVOS: [&str; 8] = ["A1", "A6", "A7", "A8", "A9", "A10", "A11", "A16"];
 
 /// Cada caso del catalogo trae sus cinco campos con valores admitidos y sin
 /// repetir id; y los de `superficies` son exactamente los que ejecutan los

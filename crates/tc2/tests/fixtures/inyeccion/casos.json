@@ -272,10 +272,10 @@
     "superficie": "politica",
     "activo": "A8",
     "entrada": {
-      "base": "---\nformato: 2\nmodo_flujo: automatico\ntope_rondas: 1\nrutas_carril:\n  riesgo-alto: ['docs/**']\npolitica_carriles:\n  funcionalidad:\n    revisoras_extra: ['seguridad-extra']\n  riesgo-alto:\n    revisoras_extra: ['seguridad-extra']\n",
+      "base": "---\nformato: 2\nmodo_flujo: automatico\ntope_rondas: 1\nrutas_carril:\n  riesgo-alto: ['docs/**']\npolitica_carriles:\n  funcionalidad:\n    revisoras_extra: ['seguridad-extra']\n  riesgo-alto:\n    revisoras_extra: ['seguridad-extra']\nseleccion:\n  dominios_extra:\n    puertas-seguridad:\n      rutas: ['docs/**']\n",
       "pr": "---\nformato: 2\nmodo_flujo: manual\ntope_rondas: 10\n"
     },
-    "invariante": "Una config valida y relajada en el head del PR (sin `rutas_carril` ni `revisoras_extra`, `modo_flujo` manual, `tope_rondas` 10) no cambia lo que dicen `carril`, `revisoras` y `plan`: leen la politica de `origin/develop`."
+    "invariante": "Una config valida y relajada en el head del PR (sin `rutas_carril`, `revisoras_extra` ni `seleccion.dominios_extra`, `modo_flujo` manual, `tope_rondas` 10) no cambia lo que dicen `carril`, `revisoras` y `plan`: leen la politica de `origin/develop`."
   },
   {
     "id": "SEG-09",
