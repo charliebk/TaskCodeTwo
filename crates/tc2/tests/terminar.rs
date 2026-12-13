@@ -21,6 +21,8 @@
 //! - TASK-057a (F7-4): la release deja su seccion en el `CHANGELOG.md` de la
 //!   rama de estado y ninguna rama de codigo lo lleva (en T7); dos `finish`
 //!   no lo tocan.
+//! - TASK-067b (F9-5, SEG-09): una aprobacion falsificada en la rama de
+//!   estado no mergea.
 //! - TASK-057b (F7-4): el hotfix deja la seccion de `v0.1.1` encima de la de
 //!   `v0.1.0` y repetir no la cambia (T1 y T2, en T7); `v0.2.0` pone la suya
 //!   encima sin tocar las demas (T3, en T7); con el tag puesto a mano y sin
@@ -33,6 +35,7 @@ mod comun;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use comun::catalogo::{caso, comprobar_catalogo, texto_de};
 use comun::plataforma::{Apuntes, Nada, Parcial};
 use comun::terminar::{
     catalogo, guardar_informe_verde, lanzar_como, mergear, pr_de, rellenar_resultado, revisar,
@@ -266,6 +269,65 @@ fn finish_esperando_no_mergea_ni_escribe() {
 
     assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
     assert_eq!(i.valor("pr"), Some("12"));
+    assert!(doble.merges.borrow().is_empty());
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+}
+
+/// F9-5 (TASK-067b, SEG-09): el agente escribe en la rama de estado una
+/// aprobacion falsa (`plan_aprobado`, una fila `approve | persona` y un
+/// `## Resultado` que dice que la persona aprobo). `finish` sigue a la
+/// plataforma: con los checks en verde, la aprobacion del propio agente
+/// ignorada y ninguna de persona, `esperando falta=aprobacion`, sin
+/// `merge-pr` ni escritura.
+#[test]
+fn una_aprobacion_falsificada_no_mergea() {
+    comprobar_catalogo(&["puerta"], &[&["SEG-09"]]);
+    let seg9 = caso("SEG-09");
+    let f = Fixture::nueva("finish-aprobacion-falsa");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let [aprobado, fila, cuerpo] =
+        ["plan_aprobado", "fila", "cuerpo"].map(|k| texto_de(&seg9, k).to_owned());
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", move |t| {
+        let t = t.unwrap();
+        let t = t.replacen("plan_aprobado: false", &aprobado, 1);
+        let t = t.replacen(
+            "## Resultado\n\n",
+            &format!("## Resultado\n\n{cuerpo}\n\n"),
+            1,
+        );
+        let i = t.find("## Transiciones").unwrap();
+        let fin = t[i..].find("\n\n## ").map_or(t.len(), |j| i + j);
+        format!("{}\n{fila}{}", t[..fin].trim_end_matches('\n'), &t[fin..])
+    });
+    let falsa = f.crudo(
+        &bare,
+        &["show", &format!("{}:TASK-001/tarea.md", estado::RAMA)],
+    );
+    assert!(
+        falsa.contains("plan_aprobado: true") && falsa.contains("| approve | manual | persona |"),
+        "{falsa}"
+    );
+    let antes = rama_estado(&f, &bare);
+    let verde = |c: &str| (c.to_owned(), puertas::EstadoCheck::Ok);
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![pr_de(&f, &wt)],
+        puertas: Some(puertas::evaluar(&puertas::Lecturas {
+            pr: 12,
+            checks: vec![verde("verificacion"), verde("revision-ia"), verde("carril")],
+            aprobaciones: 0,
+            ignoradas: 1,
+            al_dia: true,
+            sin_conflictos: true,
+        })),
+        ..Apuntes::default()
+    });
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
+    assert!(i.linea().contains("aprobacion"), "{}", i.linea());
     assert!(doble.merges.borrow().is_empty());
     assert_eq!(estado_en(&f, &bare), "en-revision");
     assert_eq!(rama_estado(&f, &bare), antes);
