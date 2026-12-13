@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 198207
-tokens_implementacion: null
+tokens_implementacion: 13198533
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-12-13
@@ -46,12 +46,15 @@ Objetivo de la tarea entera:
 | 2026-12-13T09:53:28Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T09:56:44Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T09:56:46Z | start | automatico | persona | 0.22.0 |
+| 2026-12-13T10:26:02Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T09:55:59Z | diseno | agente:a0e5142a277380b26 | 12 | 41138 | 146874 | 10183 | 13 | 198207 | - | - |
+| 2026-12-13T10:26:02Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 18 | 18348 | 1480380 | 10600 | 0 | 1509346 | - | - |
+| 2026-12-13T10:26:02Z | implementacion | agente:aa2aca55c179b0e9b | 160 | 386791 | 11267237 | 34999 | 7 | 11689187 | - | - |
 
 ## Autorrevision
 
