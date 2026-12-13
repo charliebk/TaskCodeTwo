@@ -103,13 +103,13 @@ impl Drop for Unidad {
     }
 }
 
-/// TASK-192 (N3 de la auditoria externa): en Windows `rev-parse` resuelve
-/// `core.hooksPath=/dev/null` en la raiz de la unidad (`X:\dev\null`), que
-/// cualquier usuario puede crear. Con la carpeta temporal montada como
-/// unidad (`subst`), un `pre-commit` en `X:\dev\null` corre si git lo busca
-/// alli (control positivo con la ruta absoluta) y no con `tc2 guardar`.
-/// (Git 2.56 para Windows, al ejecutar, no resolvio `/dev/null` alli: el
-/// valor de `tc2` ya no depende de eso.)
+/// TASK-192 (N3 de la auditoria externa), control de no regresion: con la
+/// carpeta temporal montada como unidad (`subst`), un `pre-commit` en
+/// `X:\dev\null` corre si git lo busca alli (control positivo con la ruta
+/// completa) y no con `tc2 guardar`. Se pone rojo si `tc2` apuntara los hooks
+/// a la raiz de su unidad; con `/dev/null` pasa igual, porque Git 2.56 para
+/// Windows no ejecuto un hook alli (el ataque de N3 no se reprodujo). La red
+/// del valor nuevo es `git::puerto::tests::los_hooks_se_buscan_bajo_un_fichero`.
 #[cfg(windows)]
 #[test]
 fn un_hook_en_la_raiz_de_la_unidad_no_corre_con_guardar() {

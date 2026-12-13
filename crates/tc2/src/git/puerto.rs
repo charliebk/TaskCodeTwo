@@ -291,10 +291,11 @@ const ENTORNO_FIJO: [(&str, &str); 6] = [
 ///
 /// El valor es un **fichero** que ya existe: git busca `<valor>/<hook>` y
 /// bajo un fichero no puede haber nada. Fuera de Windows, `/dev/null`. En
-/// Windows `/dev/null` no es un fichero: `rev-parse --git-path` lo resuelve
-/// en la raiz de la unidad (`C:\dev\null\pre-commit`), que puede crear
-/// cualquier usuario (N3 de la auditoria externa, TASK-192). Git 2.56 para
-/// Windows no ejecuto un hook alli, pero no se depende de eso: se usa el
+/// Windows `/dev/null` no es un fichero: `rev-parse --git-path` da
+/// `/dev/null/pre-commit`, una ruta sin unidad que la auditoria externa (N3,
+/// TASK-192) leyo como `C:\dev\null\pre-commit`, carpeta que puede crear
+/// cualquier usuario. Git 2.56 para Windows no ejecuto un hook alli, pero no
+/// se depende de eso: se usa el
 /// propio ejecutable de `tc2`, que solo cambia quien ya controla `tc2` (y, si
 /// no se sabe, `ntdll.dll` del sistema).
 fn sin_hooks() -> &'static OsStr {
@@ -856,9 +857,9 @@ mod tests {
     use super::*;
 
     /// TASK-192 (N3 de la auditoria externa): el `core.hooksPath` que pone
-    /// el puerto hace que git busque cada hook bajo un fichero que existe,
-    /// donde no se puede crear nada. Con `/dev/null` en Windows el padre era
-    /// `\dev\null` de la raiz de la unidad, una carpeta que cualquiera crea.
+    /// el puerto hace que git busque cada hook bajo algo que existe y no es
+    /// una carpeta, donde no se puede crear nada. Con `/dev/null` en Windows
+    /// el padre no existe: es una ruta sin unidad (`\dev\null`).
     #[test]
     fn los_hooks_se_buscan_bajo_un_fichero() -> crate::git::prueba::R<()> {
         let raiz = crate::git::prueba::carpeta("puerto-sin-hooks")?;
@@ -874,9 +875,11 @@ mod tests {
             .map_err(|e| format!("{e:?}"))?;
         let hook = Path::new(s.stdout.trim());
         let padre = hook.parent().ok_or("sin padre")?;
+        // Existe y no es una carpeta: un fichero en Windows, el dispositivo
+        // `/dev/null` fuera (ronda 1 de revision: no es `is_file`).
         assert!(
-            padre.is_file(),
-            "{}: el padre no es un fichero",
+            padre.exists() && !padre.is_dir(),
+            "{}: el padre no existe o es una carpeta",
             hook.display()
         );
         assert_eq!(padre.as_os_str(), ruta_sin_hooks().as_os_str());

@@ -980,9 +980,10 @@ plataforma).
 
 Completa la adenda F9-5 (TASK-067a, «ningún git de `tc2` ejecuta hooks»).
 N3 de la auditoría externa: en Windows, `core.hooksPath=/dev/null` no es un
-fichero y `git rev-parse --git-path hooks/pre-commit` lo resuelve en la raíz
-de la unidad (`C:\dev\null\pre-commit`), una carpeta que cualquier usuario
-autenticado puede crear. Ahora el valor es un **fichero** que ya existe, y
+fichero y `git rev-parse --git-path hooks/pre-commit` da
+`/dev/null/pre-commit`, una ruta sin unidad que la auditoría leyó como
+`C:\dev\null\pre-commit`, una carpeta que cualquier usuario autenticado
+puede crear. Ahora el valor es un **fichero** que ya existe, y
 bajo él no puede haber ningún hook: el propio ejecutable de `tc2` (si no se
 sabe, `%SystemRoot%\System32\ntdll.dll`). Fuera de Windows sigue
 `/dev/null`, que allí es un fichero.
@@ -995,5 +996,7 @@ análoga). El cambio se queda como defensa en profundidad: no depende de cómo
 resuelva cada versión de git una ruta sin unidad. Tests:
 `git::puerto::tests::los_hooks_se_buscan_bajo_un_fichero` y
 `tests/git_binario.rs::un_hook_en_la_raiz_de_la_unidad_no_corre_con_guardar`
-(Windows, con `subst`).
+(Windows, con `subst`). Solo el primero distingue el valor nuevo de
+`/dev/null`; el segundo es un control de no regresión (rojo si `tc2`
+apuntara los hooks a la raíz de su unidad).
 
