@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
 asignado_a: charlie.bk@gmail.com
@@ -45,6 +45,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-13T09:53:28Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T09:56:44Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-13T09:56:46Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
