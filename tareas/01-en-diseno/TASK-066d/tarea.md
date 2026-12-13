@@ -26,12 +26,12 @@ dependencias: [TASK-066c]
 
 Parte d del troceo de TASK-066 (F9-4 Suite E2E del flujo con dos personas a la vez), partes TASK-066a, TASK-066b, TASK-066c, TASK-066d en la rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona.
 
-Pruebas contra GitHub y GitLab reales: tres pushes simultaneos a la rama de estado e identidad real, con sufijo unico y limpieza al arrancar.
+Pruebas contra GitHub real (parte a del plan; la parte b, GitLab y el limite de F2-13, es TASK-188 por decision de Carlos el 2026-12-13): tres pushes simultaneos a la rama de estado e identidad real, con sufijo unico y limpieza al arrancar.
 
 ## Criterios de aceptacion
-- [ ] `cargo test -p tc2 --test plataforma_e2e -- --ignored` y `--test plataforma_gitlab_e2e -- --ignored`: tres pushes simultaneos a la rama de estado acaban con 3 IDs distintos
-- [ ] Identidad real: el `asignado_a` publicado lleva el login de la persona del token y el agente figura como agente (App 5832411)
-- [ ] El `## Resultado` declara que F2-13 con tres usuarios reales de plataforma no queda probado (limite aceptado por Carlos)
+- [ ] `cargo test -p tc2 --test plataforma_e2e -- --ignored equipo_real_contra_github`: tres `new` simultaneos a la rama de estado de GitHub acaban con 3 IDs distintos publicados y la carrera observada (registro del hook con mas de 3 pushes y algun reintento)
+- [ ] Identidad real en GitHub: el `asignado_a` publicado tras `start` lleva el id y login de `GET /user` del token de persona; la fila `start` dice `decidido_por` `agente` y el commit de estado es del bot de la App 5832411
+- [ ] Los E2E refactorizados de GitHub (`persona_aprueba_pr_del_agente`, `review_abre_el_pr_del_agente_contra_develop`) siguen en verde con red, y la suite local sin `--ignored` en verde
 
 ## Transiciones
 
