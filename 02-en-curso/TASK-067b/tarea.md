@@ -40,3 +40,8 @@ Entrega los casos SEG de la superficie `puerta` y los dos tests de puertas en `t
 | 2026-12-13T08:17:00Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T08:17:18Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T08:17:19Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+- rust-wasm-reviewer — 79d9cb7b
+- code-quality-reviewer — 79d9cb7b
+- 4D — 79d9cb7b: helper buscado (comun::catalogo, comun::terminar y los auxiliares privados de terminar.rs: el test de la aprobacion va en terminar.rs para no copiarlos), usos buscados (todos los lectores de config::de_base y del_arbol en src; revisoras_extra sin consumidor), criterios citados (1: SEG-08; 2: SEG-09; 3: adenda F9-5 en F1-8), 3 tests mutados (carril con del_arbol, plan con del_arbol, evaluar sin exigir aprobacion: los 3 en rojo)
