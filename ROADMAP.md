@@ -239,10 +239,10 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 4 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | espera a TASK-064c |
 | 6 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
 | 7 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c | espera a TASK-064c |
-| 8 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-069, TASK-071, TASK-092, TASK-093 |
 | — | TASK-188 | variantes reales GitLab y limite F2-13 (parte b de TASK-066d) | — | TASK-066d | ✅ terminada |
-| 9 | TASK-068a | encargo y auditoria volcada sin retocar (parte a de TASK-068) | — | TASK-188, TASK-067b | ▶ en diseño |
-| 10 | TASK-068b | verificacion, comparacion, barrido y seguimientos (parte b de TASK-068) | — | TASK-068a | espera a TASK-068a |
+| 8 | TASK-068a | encargo y auditoria volcada sin retocar (parte a de TASK-068) | — | TASK-188, TASK-067b | ▶ en diseño |
+| 9 | TASK-068b | verificacion, comparacion, barrido y seguimientos (parte b de TASK-068) | — | TASK-068a | espera a TASK-068a |
+| 10 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-068b, TASK-069, TASK-071, TASK-092, TASK-093 |
 | 11 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | lista para empezar |
 
 ## H11 — Panel web: dashboard y planificación
