@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [seguridad]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-190-confianza-de-verificar-con-cierre-vacio
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 11703795
-tokens_revision: 14405292
+tokens_revision: 17814016
 creado: 2026-12-13
 actualizado: 2026-12-13
 dependencias: []
@@ -41,6 +41,7 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N1, A
 | 2026-12-13T17:24:02Z | review | automatico | persona | 0.22.0 |
 | 2026-12-13T17:33:17Z | review | automatico | persona | 0.22.0 |
 | 2026-12-13T17:46:37Z | review | automatico | persona | 0.22.0 |
+| 2026-12-13T18:13:17Z | finish | automatico | persona | 0.22.0 |
 
 ## Resultado
 
@@ -71,6 +72,20 @@ en rojo (ver `## Autorrevision`).
   formula de la huella y no la probaba en sh): corregido con `cierre::huella`
   y `Fichero` reales. MEN de documentacion y de `globs-sin-ficheros`:
   corregidos.
+- Ronda 2, cambios-solicitados (tope). rust IMP-3 (regresion: `ruby
+  tasks/build.rb` y `java -jar x.jar` se rechazaban): corregido, vale todo
+  fichero nombrado que no sea de datos (`DATOS` en `cierre.rs`). calidad
+  IMP-1 (en sh el test pasaba sin la regla): corregido, la huella del cierre
+  vacio vale en cmd y sh. calidad MEN-1 (doc y adenda en F1-8): corregido.
+  **rust IMP-2 aceptado**: nombrar otro fichero ejecutable que no es el que
+  corre (`python -m x tools/otro.bat`) sigue confiando sin el codigo de `x`;
+  es una heuristica sobre el texto de la orden y no se cierra sin cambiar el
+  valor por defecto de `confianza_incluye`. Documentado en la adenda TASK-190
+  de F1-8 y en `docs/ci/verificacion-reutilizable.md`; va a una tarea nueva.
+- Ronda 3 (extra, por la regla de la cadena): aprobada por los dos
+  revisores; IMP-1, IMP-3 y MEN-1 verificados. Nota sin fila (aceptada):
+  `ant -f build.xml` se rechaza con `sin-ejecutable` (falla cerrado; se
+  resuelve con `confianza_incluye`).
 
 **Sin decidir.** El valor por defecto de `confianza_incluye` (por ejemplo,
 todo el arbol versionado) queda fuera: hoy, si la orden nombra un script, lo
@@ -91,6 +106,8 @@ F1-8, documentado).
 | 2026-12-13T17:29:03Z | revision | agente:a320f32061d8080f0 | 34 | 114227 | 1525233 | 13024 | 12 | 1652518 | 1 | code-quality-reviewer |
 | 2026-12-13T17:46:24Z | revision | agente:a5b73156e7f8a31d5 | 48 | 137492 | 2640754 | 25740 | 9 | 2804034 | 2 | rust-wasm-reviewer |
 | 2026-12-13T17:46:24Z | revision | agente:a19c7bbea1c4375d0 | 126 | 177606 | 8577674 | 38379 | 11 | 8793785 | 2 | code-quality-reviewer |
+| 2026-12-13T17:51:24Z | revision | agente:a65020ee6ada62905 | 36 | 100548 | 1714951 | 22594 | 4 | 1838129 | 3 | rust-wasm-reviewer |
+| 2026-12-13T17:51:24Z | revision | agente:adf2ec70232ba80d6 | 30 | 103038 | 1451197 | 16330 | 13 | 1570595 | 3 | code-quality-reviewer |
 - rust-wasm-reviewer — 139a1dec
 - code-quality-reviewer — 139a1dec
 - 4D ronda 1 — 139a1dec: helper buscado (Indice::por_nombre, candidatos, es_script y Indice::versionado para nombra_ejecutable; con_lista de globs-sin-ficheros como en confiar; cierre::huella y Fichero reales en el test), usos buscados (insuficiente es el unico criterio de estado y confiar; CIERRE_VACIO solo en confiar), criterios citados (1: sin-ejecutable con README.md y cierre-vacio con glob vacio; 2: entrada antigua con la huella real en cmd y sh), 3 tests mutados (nombra_ejecutable siempre cierto, sin la regla de estado, sin globs-sin-ficheros: cada uno rojo)
@@ -101,3 +118,9 @@ F1-8, documentado).
 ## Rondas extra
 - Ronda 3: la decide el agente por la regla de la cadena de Carlos (escoger lo recomendado sin preguntar): verificar con un revisor las correcciones de IMP-3 (rust) e IMP-1 (calidad) de la ronda 2, que nadie ha reproducido aun. IMP-2 (rust) queda aceptado como limite documentado (adenda TASK-190 en F1-8) y pasa a una tarea nueva: valor por defecto de confianza_incluye.
 
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 258 min
+- Paso de la hora: 258 min reales frente a 60 estimados
+- Cierre (finish): 1306 s, de 2026-12-13T17:51:31Z a 2026-12-13T18:13:17Z
