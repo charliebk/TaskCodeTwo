@@ -63,14 +63,18 @@ Decidido por delegacion de Carlos (2026-12-13: «si necesita respuestas escoge l
 
 ### Parte a: encargo y auditoria volcada sin retocar
 
-Objetivo: dejar el encargo literal reconstruido y escrito, preparar el clon limpio y el aislamiento en `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\auditoria-f9-6`, lanzar al subagente auditor y volcar su texto sin retocar en `docs/auditoria/AUDITORIA-EXTERNA-<fecha>.md`, con el veredicto en tres preguntas y la tabla de hallazgos. Duracion: 50 min. No toca codigo de produccion.
+Objetivo: dejar el encargo literal reconstruido y escrito, preparar el clon limpio y el aislamiento en `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\auditoria-f9-6`, lanzar al subagente auditor y volcar su texto sin retocar en `docs/auditoria/AUDITORIA-EXTERNA-<fecha>.md`, con el veredicto en tres preguntas y la tabla de hallazgos. No toca codigo de produccion.
+
+Duracion estimada: 50 min
 
 - [ ] `docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md` abre con el bloque «Encargo literal» (agente sin contexto, solo lo negativo, documentacion como afirmaciones por comprobar, las tres preguntas y el barrido de F9-5) y los limites del aislamiento
 - [ ] El texto del auditor va sin retocar, con el veredicto en las tres preguntas (si o no explicito) y la tabla de hallazgos `| ID | Severidad | Area | Resumen | Evidencia | Verificado |`
 
 ### Parte b: verificacion, comparacion, barrido y seguimientos
 
-Objetivo: verificar cada hallazgo CRITICO y ALTO con un comando reproducible, completar la columna «Verificado», escribir la comparacion H1..H27 y los hallazgos nuevos, hacer el barrido adicional de F9-5 con el test E, anotar el resultado de cada pregunta en `## Resultado`, abrir las tareas de seguimiento por hallazgo y borrar la carpeta temporal tras comprobar que no queda nada sin subir. Duracion: 50 min.
+Objetivo: verificar cada hallazgo CRITICO y ALTO con un comando reproducible, completar la columna «Verificado», escribir la comparacion H1..H27 y los hallazgos nuevos, hacer el barrido adicional de F9-5 con el test E, anotar el resultado de cada pregunta en `## Resultado`, abrir las tareas de seguimiento por hallazgo y borrar la carpeta temporal tras comprobar que no queda nada sin subir.
+
+Duracion estimada: 50 min
 
 - [ ] Cada hallazgo CRITICO y ALTO tiene su fila en «Comprobado por quien lo encargo» con el comando y la salida que lo reproduce o lo descarta
 - [ ] La comparacion tiene una fila por H1..H27 de la auditoria del 2026-11-13 (resuelto, sigue o ya no aplica, con evidencia) y los hallazgos nuevos
