@@ -61,10 +61,10 @@ Decidido por delegacion de Carlos (2026-12-13: «si necesita respuestas escoge l
 
 ## Troceo
 
-### Parte a
+### Parte a: encargo y auditoria volcada sin retocar
 
 Objetivo: dejar el encargo literal reconstruido y escrito, preparar el clon limpio y el aislamiento en `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\auditoria-f9-6`, lanzar al subagente auditor y volcar su texto sin retocar en `docs/auditoria/AUDITORIA-EXTERNA-<fecha>.md`, con el veredicto en tres preguntas y la tabla de hallazgos. Duracion: 50 min. No toca codigo de produccion.
 
-### Parte b
+### Parte b: verificacion, comparacion, barrido y seguimientos
 
 Objetivo: verificar cada hallazgo CRITICO y ALTO con un comando reproducible, completar la columna «Verificado», escribir la comparacion H1..H27 y los hallazgos nuevos, hacer el barrido adicional de F9-5 con el test E, anotar el resultado de cada pregunta en `## Resultado`, abrir las tareas de seguimiento por hallazgo y borrar la carpeta temporal tras comprobar que no queda nada sin subir. Duracion: 50 min.
