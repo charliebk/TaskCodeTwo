@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-188 (feature) — variantes reales GitLab y limite F2-13 (parte b de TASK-066d) (2026-12-13)
 - TASK-066d (feature) — variantes reales `#[ignore]` (parte d de TASK-066) (2026-12-13)
 - TASK-066c (feature) — recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066) (2026-12-13)
 - TASK-066b (feature) — recorrido, fases de altas, toma y tablero (parte b de TASK-066) (2026-12-12)

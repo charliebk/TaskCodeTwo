@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-188 — variantes reales GitLab y limite F2-13 (parte b de TASK-066d) · etiquetas: (sin etiquetas) · rama feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p · terminada 2026-12-13 · tareas/04-terminadas/TASK-188/
 - TASK-066d — variantes reales `#[ignore]` (parte d de TASK-066) · etiquetas: (sin etiquetas) · rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona · terminada 2026-12-13 · tareas/04-terminadas/TASK-066d/
 - TASK-066c — recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066) · etiquetas: (sin etiquetas) · rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona · terminada 2026-12-13 · tareas/04-terminadas/TASK-066c/
 - TASK-066b — recorrido, fases de altas, toma y tablero (parte b de TASK-066) · etiquetas: (sin etiquetas) · rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona · terminada 2026-12-12 · tareas/04-terminadas/TASK-066b/

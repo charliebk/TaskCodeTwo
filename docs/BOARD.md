@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-13. No editar a mano.
 
-## Planificadas (00-planificadas) — 21
+## Planificadas (00-planificadas) — 20
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -27,10 +27,9 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
-TASK-188   variantes reales GitLab y limite F2-13 (parte b de TASK-066d)                                    (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 189
+## Terminadas (04-terminadas) — 190
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -224,4 +223,5 @@ TASK-187b  `--plan` y rechazos sin escribir (55 min; criterios 1, 6 y 12) (parte
 TASK-187c  marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187)                        charlie.bk@gmail.com
 TASK-187d  comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187)                         charlie.bk@gmail.com
 TASK-187e  reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187)                                              charlie.bk@gmail.com
+TASK-188   variantes reales GitLab y limite F2-13 (parte b de TASK-066d)                                                                charlie.bk@gmail.com
 ```
