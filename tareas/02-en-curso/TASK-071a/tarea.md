@@ -53,3 +53,9 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T11:14:43Z | diseno | agente:abf679e9a79464fa2 | 16 | 64881 | 250478 | 15929 | 17 | 331304 | - | - |
+
+## Autorrevision
+
+- code-quality-reviewer — 817a808e
+- 4D — 817a808e: helper buscado (release-ensayo.sh ensayo_montar/ensayo_servir y los binarios del job build de release.yml: reutilizados en vez de un workflow nuevo que recompilara; probar-instalador.sh ya cubre PATH y redireccion), usos buscados (los 4 jobs de release.yml con matriz de sistemas), criterios citados (1: canales ejecutable y linea; 2: primera-tarea.sh con tope 900 s; 3: instalar.md), 2 mutaciones (PATH sin limpiar en ubuntu-latest: rojo real en el run 49103824766; hash alterado: el canal ejecutable no deja nada)
+
