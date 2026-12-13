@@ -60,7 +60,7 @@ Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E 
 Un subagente sin contexto (sonnet) siguio solo `docs/guia.md` en un clon de
 `charliebk/taskcodetwo-e2e-github`, con `tc2` de develop y la identidad del
 agente (GitHub App) por variables de entorno. Registro con horas UTC de cada
-orden en `aceptacion/registro-ensayo.md` y esperas en `aceptacion/esperas.txt`.
+orden en `evidencia/registro-ensayo.md` y esperas en `evidencia/esperas.txt`.
 
 **Resultado: no completado. Llega a PR abierto y aprobado; `finish` se para con `motivo=regla-4d-sin-informe`.**
 
@@ -116,7 +116,7 @@ TASK-193 «Plugin instalable desde el marketplace (N6)».
 develop copiado a mano: no verifica ningun canal de instalacion en esta maquina.
 
 ### Revision
-- Ronda 1 (code-quality-reviewer, cambios-solicitados): IMP-1 (Windows x64 «verificado en esta maquina» sin pasar por ningun canal) corregido; MEN-1 (filas fuera de la matriz sub-afirmadas), MEN-2 (criterio 1 parcial) y MEN-3 (registro del ensayo a `aceptacion/`) corregidos; MEN-4 (TASK-195 sin criterio propio para G4-G6) aceptado.
+- Ronda 1 (code-quality-reviewer, cambios-solicitados): IMP-1 (Windows x64 «verificado en esta maquina» sin pasar por ningun canal) corregido; MEN-1 (filas fuera de la matriz sub-afirmadas), MEN-2 (criterio 1 parcial) y MEN-3 (registro del ensayo a `evidencia/`) corregidos; MEN-4 (TASK-195 sin criterio propio para G4-G6) aceptado.
 - Ronda 2 (verificacion acotada, aprobada): MEN-5 aceptado — en las celdas Ejecutable de Windows arm64, macOS x64 y Linux arm64 la prueba mas directa del binario es `humo` (sha256 y arranque, verde en el mismo run), no `instaladores-ensayo`.
 
 ### Seguimiento
