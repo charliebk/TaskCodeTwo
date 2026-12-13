@@ -6,20 +6,20 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2875096
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-12
-actualizado: 2026-12-12
+actualizado: 2026-12-13
 dependencias: [TASK-066b]
 ---
 ## Objetivo
@@ -32,3 +32,16 @@ Extiende `equipo.rs` con solape, abandono reasignado y `finish` con puertas sobr
 - [ ] Solape: `start` de beto avisa con `ana`, la tarea y el fichero, tanto con el mismo fichero como con otro de la misma carpeta
 - [ ] Abandono: tras `liberar`/`reasignar` a carla (sin puertas traseras: `dias_sin_actividad` bajo o actividad fechada atras), carla sigue en la misma rama con los commits de ana y ana recibe `ajena` en `review`; incluye una tarea con `asignado_a` heredado
 - [ ] Merge: `tc2::terminar` de T2 con check rojo en `comun::plataforma::Doble` devuelve `rechazada` y `Apuntes` no registra merge, con T1 ya mergeada
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-12T22:41:12Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-13T01:43:00Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-13T01:42:55Z | diseno | agente:a68d3c9d689dcc57e | 60 | 290328 | 2559242 | 25466 | 46 | 2875096 | - | - |
