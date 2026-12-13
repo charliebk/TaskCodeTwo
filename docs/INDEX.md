@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-191 — plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) · etiquetas: seguridad · rama fix/task-191-plataforma-api-solo-hacia-el-host-de-ori · terminada 2026-12-13 · tareas/04-terminadas/TASK-191/
 - TASK-190 — Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) · etiquetas: seguridad · rama fix/task-190-confianza-de-verificar-con-cierre-vacio · terminada 2026-12-13 · tareas/04-terminadas/TASK-190/
 - TASK-071b — ensayo cronometrado de la guia y marketplace (parte b de TASK-071) · etiquetas: (sin etiquetas) · rama feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas · terminada 2026-12-13 · tareas/04-terminadas/TASK-071b/
 - TASK-071a — workflow de instalacion limpia y primera tarea en CI (parte a de TASK-071) · etiquetas: (sin etiquetas) · rama feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas · terminada 2026-12-13 · tareas/04-terminadas/TASK-071a/

@@ -24,12 +24,12 @@ TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido           
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
 TASK-189   Hooks del proyecto en tc2 guardar y en los push de codigo                                        (sin asignar)
-TASK-191   plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)                          (sin asignar)
 TASK-192   Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3)                  (sin asignar)
 TASK-193   Plugin instalable desde el marketplace (N6)                                                      (sin asignar)
 TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
 TASK-195   Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b)                              (sin asignar)
 TASK-196   Revision IA sin API de pago (subagente o suscripcion)                                            (sin asignar)
+TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)                                       (sin asignar)
 ```
 
 ## En diseno (01-en-diseno) — 1
@@ -40,7 +40,7 @@ ID        Titulo                                         Asignado
 TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 197
+## Terminadas (04-terminadas) — 198
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -242,4 +242,5 @@ TASK-187d  comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde e
 TASK-187e  reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187)                                              charlie.bk@gmail.com
 TASK-188   variantes reales GitLab y limite F2-13 (parte b de TASK-066d)                                                                charlie.bk@gmail.com
 TASK-190   Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1)                                                            charlie.bk@gmail.com
+TASK-191   plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)                                                      charlie.bk@gmail.com
 ```

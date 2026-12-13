@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [seguridad]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 9376977
-tokens_revision: 6245992
+tokens_revision: 8742331
 creado: 2026-12-13
 actualizado: 2026-12-13
 dependencias: []
@@ -41,6 +41,7 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N2, A
 | 2026-12-13T18:46:56Z | review | automatico | persona | 0.22.0 |
 | 2026-12-13T18:56:14Z | review | automatico | persona | 0.22.0 |
 | 2026-12-13T23:06:56Z | review | automatico | persona | 0.22.0 |
+| 2026-12-13T23:36:21Z | finish | automatico | persona | 0.22.0 |
 
 ## Resultado
 
@@ -70,6 +71,14 @@ comprobacion y `consulta_de_deteccion` fija: todas en rojo.
   `api-otro-host`; MEN-1 (los tests de `init` no cubren el rechazo; lo
   cubren `identidad` y `tablero`) y MEN-2 (`TC2_API_HOSTS` solo en ADR y
   mensajes, no en la guia) aceptados.
+- Ronda 2 (tope): rust aprobada (MEN-3 comentario de `doctor` y MEN-4 comparar
+  la clave exacta de `API_OTRO_HOST`: corregidos). Calidad
+  cambios-solicitados: IMP-1 (`espejo` seguia mandando a configurar la clave)
+  corregido con `causa=api-otro-host` y su propio mensaje.
+- Ronda 3 (extra, por la regla de la cadena): aprobada por los dos
+  revisores; IMP-1 de calidad, MEN-3 y MEN-4 verificados. Notas aceptadas:
+  textos casi iguales en los avisos de `board` y `espejo`; `doctor` no tiene
+  texto propio para `api-otro-host` (solo el valor `plataforma=`).
 
 ## Autorrevision
 - rust-wasm-reviewer — 1cd761e1
@@ -85,6 +94,8 @@ comprobacion y `consulta_de_deteccion` fija: todas en rojo.
 | 2026-12-13T18:56:03Z | revision | agente:a82b24060fd94ba83 | 34 | 110536 | 1522451 | 11432 | 6 | 1644453 | 1 | code-quality-reviewer |
 | 2026-12-13T23:06:54Z | revision | agente:a057adc5659ee42c5 | 38 | 139166 | 1930644 | 27230 | 15 | 2097078 | 2 | rust-wasm-reviewer |
 | 2026-12-13T23:06:54Z | revision | agente:a6fe1a4298de48229 | 24 | 116830 | 1055334 | 16790 | 7 | 1188978 | 2 | code-quality-reviewer |
+| 2026-12-13T23:11:43Z | revision | agente:a9974b87eb5fceb12 | 28 | 81794 | 1159055 | 12660 | 5 | 1253537 | 3 | code-quality-reviewer |
+| 2026-12-13T23:11:43Z | revision | agente:a1a33e22506f63dcf | 26 | 93227 | 1135116 | 14433 | 12 | 1242802 | 3 | rust-wasm-reviewer |
 - rust-wasm-reviewer — 2e009756
 - code-quality-reviewer — 2e009756
 - 4D ronda 1 — 2e009756: helper buscado (la clave del diagnostico como en init::motivo_de_deteccion; el patron de avisos de board por valor de plataforma), usos buscados (todos los match de Consulta: tablero, espejo y el nombre; conectar_produccion es el unico que convertia el rechazo), criterios citados (IMP-1 calidad y MEN-2 rust: el aviso nombra TC2_API_HOSTS), 1 test mutado (consulta_de_deteccion siempre NoConfigurada: rojo)
@@ -95,3 +106,9 @@ comprobacion y `consulta_de_deteccion` fija: todas en rojo.
 ## Rondas extra
 - Ronda 3: la decide el agente por la regla de la cadena de Carlos (escoger lo recomendado sin preguntar): verificar con un revisor la correccion de espejo (IMP-1 de calidad, ronda 2), que nadie ha reproducido aun.
 
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 320 min
+- Paso de la hora: 320 min reales frente a 55 estimados
+- Cierre (finish): 1472 s, de 2026-12-13T23:11:49Z a 2026-12-13T23:36:21Z
