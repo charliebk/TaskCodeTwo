@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-067-f9-5-prueba-de-seguridad
 asignado_a: charlie.bk@gmail.com
@@ -39,3 +39,4 @@ Entrega los casos SEG de la superficie `puerta` y los dos tests de puertas en `t
 |---|---|---|---|---|
 | 2026-12-13T08:17:00Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T08:17:18Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-13T08:17:19Z | start | automatico | persona | 0.22.0 |
