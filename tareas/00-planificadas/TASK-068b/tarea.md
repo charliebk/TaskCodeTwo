@@ -1,0 +1,35 @@
+---
+id: TASK-068b
+titulo: "verificacion, comparacion, barrido y seguimientos (parte b de TASK-068)"
+tipo: feature
+sprint: 9
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-13
+actualizado: 2026-12-13
+dependencias: [TASK-068a]
+---
+## Objetivo
+
+Parte b del troceo de TASK-068 (F9-6 Auditoria externa repetida con el mismo encargo), partes TASK-068a, TASK-068b en la rama feature/task-068-f9-6-auditoria-externa-repetida-con-el-m.
+
+Objetivo: verificar cada hallazgo CRITICO y ALTO con un comando reproducible, completar la columna «Verificado», escribir la comparacion H1..H27 y los hallazgos nuevos, hacer el barrido adicional de F9-5 con el test E, anotar el resultado de cada pregunta en `## Resultado`, abrir las tareas de seguimiento por hallazgo y borrar la carpeta temporal tras comprobar que no queda nada sin subir.
+
+## Criterios de aceptacion
+- [ ] Cada hallazgo CRITICO y ALTO tiene su fila en «Comprobado por quien lo encargo» con el comando y la salida que lo reproduce o lo descarta
+- [ ] La comparacion tiene una fila por H1..H27 de la auditoria del 2026-11-13 (resuelto, sigue o ya no aplica, con evidencia) y los hallazgos nuevos
+- [ ] Un test en `crates/tc2/tests/seguridad.rs` falla si `crates/tc2/src` lanza procesos fuera de la lista cerrada de modulos (mutacion: un `Command::new` en otro modulo da rojo)
+- [ ] `## Resultado` dice el si o el no de cada pregunta y las tareas de seguimiento abiertas por CRITICO o ALTO verificado
