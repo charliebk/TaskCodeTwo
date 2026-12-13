@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-067b (feature) — ninguna entrada hostil salta una puerta y adenda de F1-8 (parte b de TASK-067) (2026-12-13)
 - TASK-067a (feature) — catalogo comun y ningun contenido hostil ejecuta codigo (parte a de TASK-067) (2026-12-13)
 - TASK-188 (feature) — variantes reales GitLab y limite F2-13 (parte b de TASK-066d) (2026-12-13)
 - TASK-066d (feature) — variantes reales `#[ignore]` (parte d de TASK-066) (2026-12-13)
