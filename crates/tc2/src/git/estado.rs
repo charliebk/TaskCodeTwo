@@ -793,8 +793,8 @@ mod tests_stdin {
 
     /// Git falso que delega en el real salvo lo que intercepte su guion:
     /// `cmd` en Windows, `sh` en el resto, que van antes de la llamada al
-    /// git real. El subcomando es el quinto argumento (`-c color.ui=never -c
-    /// core.quotepath=false <sub>`).
+    /// git real. El subcomando es el septimo argumento (`-c color.ui=never -c
+    /// core.quotepath=false -c core.hooksPath=/dev/null <sub>`).
     fn git_falso(d: &Path, cmd: &str, sh: &str) -> Git {
         if cfg!(windows) {
             let f = d.join("git-falso.cmd");
@@ -818,8 +818,8 @@ mod tests_stdin {
         let sha = "0123456789012345678901234567890123456789";
         git_falso(
             d,
-            &format!("if \"%5\"==\"hash-object\" (\r\n  echo {sha}\r\n  exit /b 0\r\n)\r\n"),
-            &format!("if [ \"$5\" = hash-object ]; then cat >/dev/null; echo {sha}; exit 0; fi\n"),
+            &format!("if \"%7\"==\"hash-object\" (\r\n  echo {sha}\r\n  exit /b 0\r\n)\r\n"),
+            &format!("if [ \"$7\" = hash-object ]; then cat >/dev/null; echo {sha}; exit 0; fi\n"),
         )
     }
 
@@ -831,8 +831,8 @@ mod tests_stdin {
         let d = repo("leer-blobs");
         let git = git_falso(
             &d,
-            "if \"%5\"==\"cat-file\" (\r\n  >&2 echo.\r\n  >&2 echo fatal: x\r\n  exit /b 1\r\n)\r\n",
-            "if [ \"$5\" = cat-file ]; then cat >/dev/null; printf '\\nfatal: x\\n' >&2; exit 1; fi\n",
+            "if \"%7\"==\"cat-file\" (\r\n  >&2 echo.\r\n  >&2 echo fatal: x\r\n  exit /b 1\r\n)\r\n",
+            "if [ \"$7\" = cat-file ]; then cat >/dev/null; printf '\\nfatal: x\\n' >&2; exit 1; fi\n",
         );
         let i = leer_blobs(&git, &d, "prueba", "HEAD", &["a.md"]).expect_err("cat-file falla");
         assert_eq!(i.resultado, Resultado::Error);

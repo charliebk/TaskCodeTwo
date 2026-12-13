@@ -1097,8 +1097,43 @@ fn fallo_en_fijar_vuelve_atras() {
     como_antes(&f, &repo, &refs, &out);
 }
 
-/// C3 de TASK-187d: un hook `post-checkout` que falla solo dentro de
-/// `tareas/` deja el worktree montado con `worktree add` en error; el fallo
+/// Pone o quita el permiso de solo lectura de `ruta`.
+fn solo_lectura(ruta: &Path, si: bool) {
+    let mut p = std::fs::metadata(ruta).unwrap().permissions();
+    #[allow(clippy::permissions_set_readonly_false)]
+    p.set_readonly(si);
+    std::fs::set_permissions(ruta, p).unwrap();
+}
+
+/// Filtro `smudge` obligatorio en todo fichero (por `core.attributesFile`
+/// del clon) que hace `accion` al sacar ficheros dentro de `tareas/` y deja
+/// pasar el resto: hace fallar el montaje del worktree de estado sin hooks,
+/// que ningun git de `tc2` ejecuta (TASK-067a).
+fn filtro_en_tareas(f: &Fixture, repo: &Path, accion: &str) {
+    let guion = f.raiz.join("filtro.sh");
+    std::fs::write(
+        &guion,
+        format!("case \"$PWD\" in *tareas) {accion} ;; esac\ncat\n"),
+    )
+    .unwrap();
+    let atributos = f.raiz.join("atributos");
+    std::fs::write(&atributos, "* filter=tareas\n").unwrap();
+    let guion = guion.to_str().unwrap().replace('\\', "/");
+    for (clave, valor) in [
+        ("filter.tareas.smudge", format!("sh \"{guion}\"")),
+        ("filter.tareas.clean", "cat".to_owned()),
+        ("filter.tareas.required", "true".to_owned()),
+        (
+            "core.attributesFile",
+            atributos.to_str().unwrap().replace('\\', "/"),
+        ),
+    ] {
+        f.crudo(repo, &["config", clave, &valor]);
+    }
+}
+
+/// C3 de TASK-187d: un filtro `smudge` que falla solo dentro de `tareas/`
+/// deja el `worktree add` del montaje en error; el fallo
 /// lanza la vuelta atras, que quita el worktree sin forzar y vuelve a
 /// `develop` sin moverla: las refs de antes, `git status` limpio y el mismo
 /// plan al volver a simular.
@@ -1108,11 +1143,7 @@ fn fallo_tras_el_montaje_vuelve_atras() {
     let (repo, ruta, h) = repo_aplicable(&f);
     let refs = f.crudo(&repo, &["for-each-ref"]);
     let develop = f.crudo(&repo, &["rev-parse", "develop"]);
-    escribir(
-        &repo,
-        ".git/hooks/post-checkout",
-        "#!/bin/sh\ncase \"$PWD\" in *tareas) exit 1 ;; esac\nexit 0\n",
-    );
+    filtro_en_tareas(&f, &repo, "exit 1");
     let (c, out, err) = correr(
         &repo,
         f.entorno(),
@@ -1418,8 +1449,8 @@ fn submodulo_por_la_orden() {
 }
 
 /// C1 de TASK-187e: una migracion cortada con HEAD ya en
-/// `actualizar/formato-2` y `tareas/` montada (el hook bloquea el worktree
-/// y hace fallar el montaje, asi que la vuelta atras se para en
+/// `actualizar/formato-2` y `tareas/` montada (un filtro ensucia el
+/// worktree y el montaje falla despues, asi que la vuelta atras se para en
 /// `worktree`) se reanuda: el plan se recalcula sobre el SHA del marcador y
 /// no sobre HEAD (ahi ya es formato 2), sin switch, y el ensayo deja el
 /// repo como antes de empezar.
@@ -1429,12 +1460,12 @@ fn reanuda_con_head_en_formato_2() {
     let (repo, ruta, h) = repo_aplicable(&f);
     let refs = f.crudo(&repo, &["for-each-ref"]);
     let develop = f.crudo(&repo, &["rev-parse", "develop"]);
-    let hook = ".git/hooks/post-checkout";
-    escribir(
-        &repo,
-        hook,
-        "#!/bin/sh\ncase \"$PWD\" in *tareas) git worktree lock \"$PWD\"; exit 1 ;; esac\nexit 0\n",
-    );
+    // El filtro ensucia el worktree (un `worktree remove` sin forzar se
+    // niega) y `.git/info/exclude` de solo lectura hace fallar el paso de
+    // despues del montaje, que le anade `/tareas/`.
+    filtro_en_tareas(&f, &repo, "echo x > sucio.txt");
+    let exclude = repo.join(".git/info/exclude");
+    solo_lectura(&exclude, true);
     let args = ["actualizar", "--plan", &h, "--config", &ruta];
     let (c, out, err) = correr(&repo, f.entorno(), &args);
     assert_ne!(c, Some(0), "{out}{err}");
@@ -1447,8 +1478,9 @@ fn reanuda_con_head_en_formato_2() {
             .trim(),
         "actualizar/formato-2"
     );
-    std::fs::remove_file(repo.join(hook)).unwrap();
-    f.crudo(&repo, &["worktree", "unlock", "tareas"]);
+    f.crudo(&repo, &["config", "--unset", "core.attributesFile"]);
+    std::fs::remove_file(repo.join("tareas/sucio.txt")).unwrap();
+    solo_lectura(&exclude, false);
 
     let (c, out, err) = correr(&repo, f.entorno(), &args);
     assert_eq!(c, Some(3), "{out}{err}");

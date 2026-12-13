@@ -2,11 +2,11 @@
 //! pruebas, cada uno con la identidad del agente, lanzan el binario `tc2` a
 //! la vez contra la rama de estado del remoto real.
 //!
-//! La carrera no se supone: un hook `pre-push` en cada clon apunta el intento
-//! en un registro y espera 2 s antes de enviar el pack (git ya leyo las
-//! referencias del remoto), asi que los tres preparan su commit sobre la
-//! misma punta y el remoto rechaza a los que llegan tarde. El recorrido falla
-//! si el registro no muestra la carrera.
+//! La carrera no se supone: `GIT_TRACE` apunta en un registro cada `git push`
+//! que lanza `tc2` (los hooks no sirven: ningun git de `tc2` los ejecuta desde
+//! la TASK-067a). Los tres salen a la vez de una barrera, leen la misma punta
+//! y el remoto rechaza a los que llegan tarde. El recorrido falla si el
+//! registro no muestra la carrera.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -34,8 +34,8 @@ pub struct EquipoReal {
 
 impl EquipoReal {
     /// Tres clones de `develop` de `remoto` (`url` y prefijo de la cabecera)
-    /// con el `token` y el `autor` del agente, cada uno con el hook que
-    /// registra sus pushes.
+    /// con el `token` y el `autor` del agente; sus `tc2` apuntan cada push en
+    /// el registro.
     pub fn nuevo(
         proveedor: Proveedor,
         remoto: (&str, &str),
@@ -47,12 +47,7 @@ impl EquipoReal {
             let nombre = format!("e2e-equipo-{n}-{sufijo}");
             clonar(proveedor, remoto, token, autor, "develop", &nombre)
         });
-        let registro = clones[0].raiz().join("pushes.log");
-        let ruta = registro.to_string_lossy().replace('\\', "/");
-        for c in &clones {
-            let hook = format!("#!/bin/sh\necho push >> \"{ruta}\"\nsleep 2\nexit 0\n");
-            std::fs::write(c.dir.join(".git/hooks/pre-push"), hook).unwrap();
-        }
+        let registro = clones[0].raiz().join("traza-git.log");
         Self {
             clones,
             registro,
@@ -60,17 +55,23 @@ impl EquipoReal {
         }
     }
 
-    /// Intentos de publicar apuntados por el hook hasta ahora.
+    /// Intentos de publicar apuntados en la traza hasta ahora.
     pub fn pushes(&self) -> usize {
         std::fs::read_to_string(&self.registro)
-            .map(|s| s.lines().count())
+            .map(|s| {
+                s.lines()
+                    .filter(|l| l.contains("trace: built-in: git push"))
+                    .count()
+            })
             .unwrap_or(0)
     }
 
     /// `tc2 <args>` desde el clon `i`, sin terminal (el agente).
     pub fn tc2(&self, i: usize, args: &[&str]) -> Dicho {
         let c = &self.clones[i];
-        let (codigo, linea, err) = correr(&c.dir, c.entorno(), args);
+        let mut entorno = c.entorno();
+        entorno.push(("GIT_TRACE".into(), self.registro.clone().into_os_string()));
+        let (codigo, linea, err) = correr(&c.dir, entorno, args);
         Dicho { codigo, linea, err }
     }
 
