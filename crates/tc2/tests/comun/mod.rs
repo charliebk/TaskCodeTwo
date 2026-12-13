@@ -491,8 +491,6 @@ pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
     claude
 }
 
-/// `trabajo` sobre cada entrada en su propio hilo, soltados a la vez por una
-/// barrera (TASK-066a): los resultados, en el orden de `entradas`. Un panico
 /// `d` o, mientras su codigo sea 5 (`agotada`: «reintenta, nada escrito»),
 /// lo que de `otra_vez`, como mucho 10 veces (TASK-066d).
 pub fn hasta_no_agotada<T>(
@@ -509,6 +507,8 @@ pub fn hasta_no_agotada<T>(
     d
 }
 
+/// `trabajo` sobre cada entrada en su propio hilo, soltados a la vez por una
+/// barrera (TASK-066a): los resultados, en el orden de `entradas`. Un panico
 /// en un hilo se propaga al test.
 pub fn a_la_vez<E: Send, T: Send>(entradas: Vec<E>, trabajo: impl Fn(E) -> T + Sync) -> Vec<T> {
     let barrera = Barrier::new(entradas.len());
