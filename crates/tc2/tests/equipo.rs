@@ -370,6 +370,12 @@ impl Equipo {
         let d = self.en_serie("carla", &["new", "Tarea heredada"]);
         assert_eq!(d.codigo, Some(0), "abandono: {d:?}");
         let h = valor(&d.linea, "id").unwrap().to_owned();
+        // Con actividad de hoy en su rama publicada: con un login, el umbral
+        // de dias la frenaria (`activa`); heredada, no.
+        let rama_h = valor(&d.linea, "rama").unwrap();
+        let destino = format!("origin/develop:refs/heads/{rama_h}");
+        self.f
+            .git_ssh(self.clon("carla"), &["push", "-q", "origin", &destino]);
         editar(
             &self.f,
             self.clon("carla"),
