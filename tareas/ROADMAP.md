@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-066d, TASK-067, TASK-071, TASK-064c, TASK-129, TASK-180b
+- **En marcha:** TASK-066d (en diseño)
+- **Listas para empezar:** TASK-067, TASK-071, TASK-064c, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -223,7 +223,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-066a | helpers comunes (parte a de TASK-066) | — | TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-076, TASK-077, TASK-081, TASK-082 | ✅ terminada |
 | — | TASK-066b | recorrido, fases de altas, toma y tablero (parte b de TASK-066) | — | TASK-066a | ✅ terminada |
 | — | TASK-066c | recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066) | — | TASK-066b | ✅ terminada |
-| 1 | TASK-066d | variantes reales `#[ignore]` (parte d de TASK-066) | — | TASK-066c | lista para empezar |
+| 1 | TASK-066d | variantes reales `#[ignore]` (parte d de TASK-066) | — | TASK-066c | ▶ en diseño |
 | 2 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
 | 3 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066d, TASK-067 | espera a TASK-066d, TASK-067 |
 | 4 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062b | lista para empezar |
