@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-066d (en diseño)
-- **Listas para empezar:** TASK-067, TASK-071, TASK-064c, TASK-188, TASK-129, TASK-180b
+- **Listas para empezar:** TASK-067, TASK-071, TASK-064c, TASK-129, TASK-180b
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -136,7 +136,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | ✅ terminada |
 | — | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | ✅ terminada |
 | — | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | ✅ terminada |
-| 9 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064c, TASK-069 | espera a TASK-064c, TASK-069 |
+| 7 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064c, TASK-069 | espera a TASK-064c, TASK-069 |
 
 ## H5 — Verificación sin redundancia
 
@@ -225,9 +225,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-066c | recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066) | — | TASK-066b | ✅ terminada |
 | 1 | TASK-066d | variantes reales `#[ignore]` (parte d de TASK-066) | — | TASK-066c | ▶ en diseño |
 | 2 | TASK-067 | F9-5 Prueba de seguridad | — | TASK-053 | lista para empezar |
-| 3 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-066d, TASK-067 | espera a TASK-066d, TASK-067 |
-| 4 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062b | lista para empezar |
-| 5 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-066d, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-066d |
+| 3 | TASK-071 | F9-9a Prueba de instalacion en maquinas limpias | — | TASK-026, TASK-062b | lista para empezar |
 | — | TASK-171 | F9-0 Rectificar el H9: piloto unico en Topoplanet | simple | — | ✅ terminada |
 | — | TASK-186 | historia de la rama de estado de tc2 actualizar (parte b de TASK-064b) | — | TASK-064b | ✅ terminada |
 | — | TASK-187a | puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187) | — | TASK-186 | ✅ terminada |
@@ -235,13 +233,15 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-187c | marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187) | — | TASK-187b | ✅ terminada |
 | — | TASK-187d | comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187) | — | TASK-187c | ✅ terminada |
 | — | TASK-187e | reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) | — | TASK-187d | ✅ terminada |
-| 6 | TASK-064c | criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064) | — | TASK-187e | lista para empezar |
-| 7 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | espera a TASK-064c |
-| 8 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | espera a TASK-064c |
-| 10 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
-| 11 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c | espera a TASK-064c |
+| 4 | TASK-064c | criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064) | — | TASK-187e | lista para empezar |
+| 5 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | espera a TASK-064c |
+| 6 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | espera a TASK-064c |
+| 8 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
+| 9 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c | espera a TASK-064c |
+| 10 | TASK-188 | variantes reales GitLab y limite F2-13 (parte b de TASK-066d) | — | TASK-066d | espera a TASK-066d |
+| 11 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-188, TASK-067 | espera a TASK-188, TASK-067 |
 | 12 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 |
-| 13 | TASK-188 | variantes reales GitLab y limite F2-13 (parte b de TASK-066d) | — | — | lista para empezar |
+| 13 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | espera a TASK-188 |
 
 ## H11 — Panel web: dashboard y planificación
 
