@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [seguridad]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -30,3 +30,9 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N2, A
 - [ ] Con origin en un host propio y plataforma.api en otro host, tc2 board y el resto de ordenes con plataforma rechazan sin mandar ninguna peticion (test con mock en tests/plataforma.rs que cuenta peticiones)
 - [ ] Un host de api distinto declarado en la lista local de la maquina se acepta (test)
 - [ ] El caso N2 de la auditoria entra en el catalogo de fixtures/inyeccion/casos.json con su test
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T18:14:05Z | plan | automatico | persona | 0.22.0 |
