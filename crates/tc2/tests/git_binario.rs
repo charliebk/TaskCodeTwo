@@ -89,3 +89,96 @@ fn guardar_y_actualizar_rama_por_el_binario_cumplen_el_contrato() {
         "uso: guardar \"<mensaje>\" <rutas...> [--json]\n"
     );
 }
+
+/// Unidad de `subst` que se quita al soltarla, tambien si el test falla.
+#[cfg(windows)]
+struct Unidad(String);
+
+#[cfg(windows)]
+impl Drop for Unidad {
+    fn drop(&mut self) {
+        let _ = std::process::Command::new("subst")
+            .args([self.0.as_str(), "/D"])
+            .output();
+    }
+}
+
+/// TASK-192 (N3 de la auditoria externa): en Windows `rev-parse` resuelve
+/// `core.hooksPath=/dev/null` en la raiz de la unidad (`X:\dev\null`), que
+/// cualquier usuario puede crear. Con la carpeta temporal montada como
+/// unidad (`subst`), un `pre-commit` en `X:\dev\null` corre si git lo busca
+/// alli (control positivo con la ruta absoluta) y no con `tc2 guardar`.
+/// (Git 2.56 para Windows, al ejecutar, no resolvio `/dev/null` alli: el
+/// valor de `tc2` ya no depende de eso.)
+#[cfg(windows)]
+#[test]
+fn un_hook_en_la_raiz_de_la_unidad_no_corre_con_guardar() {
+    let f = Fixture::nueva("binario-hooks-unidad");
+    let (_bare, clon) = f.remoto_y_clon();
+    let g = f.git();
+    let i = git::crear_rama_y_worktree(&g, &clon, "TASK-011", "feature", "hk", "origin/develop");
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let libre = ('M'..='Z')
+        .rev()
+        .map(|l| format!("{l}:"))
+        .find(|l| !Path::new(&format!("{l}\\")).exists())
+        .expect("ninguna letra de unidad libre");
+    let o = std::process::Command::new("subst")
+        .arg(&libre)
+        .arg(&f.raiz)
+        .output()
+        .expect("lanzar subst");
+    assert!(o.status.success(), "subst: {}", texto(&o.stderr));
+    let _unidad = Unidad(libre.clone());
+    let en_unidad = |p: &Path| {
+        Path::new(&format!("{libre}\\")).join(p.strip_prefix(&f.raiz).expect("bajo la raiz"))
+    };
+    let wt = en_unidad(&clon.join(".taskcodetwo/worktrees/TASK-011"));
+    let testigo = f.raiz.join("testigo.txt");
+    escribir(
+        &f.raiz,
+        "dev/null/pre-commit",
+        &format!(
+            "#!/bin/sh\necho pre-commit >> \"{}\"\n",
+            testigo.to_str().unwrap().replace('\\', "/")
+        ),
+    );
+
+    // Control positivo: git con el hooksPath en la raiz de la unidad
+    // ejecuta el hook.
+    let raiz_unidad = format!("core.hooksPath={libre}\\dev\\null");
+    escribir(&wt, "a.txt", "a\n");
+    let o = std::process::Command::new("git")
+        .current_dir(&wt)
+        .envs(f.entorno())
+        .args(["-c", &raiz_unidad, "add", "a.txt"])
+        .output()
+        .unwrap();
+    assert!(o.status.success(), "{}", texto(&o.stderr));
+    let o = std::process::Command::new("git")
+        .current_dir(&wt)
+        .envs(f.entorno())
+        .args(["-c", &raiz_unidad, "commit", "-q", "-m", "control"])
+        .output()
+        .unwrap();
+    assert!(o.status.success(), "{}", texto(&o.stderr));
+    assert!(
+        testigo.exists(),
+        "git no ejecuto el hook de {libre}\\dev\\null"
+    );
+    std::fs::remove_file(&testigo).unwrap();
+
+    escribir(&wt, "b.txt", "b\n");
+    let o = tc2(&f, &wt, &["guardar", "feat(TASK-011): b", "b.txt"], None);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "{} {}",
+        texto(&o.stdout),
+        texto(&o.stderr)
+    );
+    assert!(
+        !testigo.exists(),
+        "tc2 guardar ejecuto el hook de {libre}\\dev\\null"
+    );
+}
