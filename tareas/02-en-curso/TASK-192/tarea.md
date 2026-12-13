@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [seguridad, git]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-192-hooks-desactivados-de-verdad-en-windows
 asignado_a: charlie.bk@gmail.com
@@ -37,3 +37,4 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N3, M
 |---|---|---|---|---|
 | 2026-12-13T23:37:47Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T23:37:48Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-13T23:37:49Z | start | automatico | persona | 0.22.0 |
