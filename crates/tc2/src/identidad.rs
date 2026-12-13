@@ -439,18 +439,23 @@ fn orden_paso(e: Entorno<'_>) -> Paso<Informe> {
 /// de la configuracion de la base (F1-13, decision 7). Sin `origin` o con
 /// una plataforma que no se reconoce, `rechazada motivo=plataforma`. La
 /// comparten `identidad`, `start` y `board`.
-pub fn destino_de(g: &Git, dir: &Path) -> Paso<Destino> {
+pub fn destino_de(g: &Git, dir: &Path, hosts_api: &[String]) -> Paso<Destino> {
     let Some(url) = git::estado::url_origin(g, dir, NOMBRE)? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "plataforma")
             .diagnostico(&t::SIN_ORIGIN));
     };
-    destino_de_url(g, dir, &url)
+    destino_de_url(g, dir, &url, hosts_api)
 }
 
-fn destino_de_url(g: &Git, dir: &Path, url: &str) -> Paso<Destino> {
+fn destino_de_url(g: &Git, dir: &Path, url: &str, hosts_api: &[String]) -> Paso<Destino> {
     let clave = clave_plataforma(g, dir)?;
-    detectar(url, clave.as_ref().map(|(p, a)| (*p, a.as_str()))).map_err(|i| i.renombrado(NOMBRE))
+    detectar(
+        url,
+        clave.as_ref().map(|(p, a)| (*p, a.as_str())),
+        hosts_api,
+    )
+    .map_err(|i| i.renombrado(NOMBRE))
 }
 
 /// El adaptador de `destino` con `credenciales` y la lista de `personas`.
@@ -483,6 +488,9 @@ pub enum Consulta {
     NoConsultada,
     /// Sin `origin` o con una plataforma que no se reconoce.
     NoConfigurada,
+    /// La API de la configuracion no esta en el host de `origin` ni en la
+    /// lista local `TC2_API_HOSTS` (TASK-191, N2).
+    ApiOtroHost,
     /// Sin token del rol, o con uno que la plataforma no acepta.
     SinCredenciales,
     /// No se pudo hablar con la plataforma.
@@ -500,6 +508,7 @@ impl Consulta {
         match self {
             Self::NoConsultada => "no-consultada",
             Self::NoConfigurada => "no-configurada",
+            Self::ApiOtroHost => "api-otro-host",
             Self::SinCredenciales => "sin-credenciales",
             Self::SinRed => "sin-red",
             Self::Error => "error",
@@ -542,10 +551,11 @@ pub fn conectar_produccion<'a>(
 ) -> impl Fn(&Personas) -> Result<Conectada, Consulta> + 'a {
     move |personas: &Personas| {
         // La misma deteccion que `identidad` y `start` (D6 de TASK-033).
-        let destino = destino_de(g, dir).map_err(|_| Consulta::NoConfigurada)?;
         // `tiene` no habla con la red: una App del agente cuenta como
         // identidad aunque su token se acune despues (F6-1).
         let credenciales = de_entorno();
+        let destino =
+            destino_de(g, dir, &credenciales.hosts_api()).map_err(|i| consulta_de_deteccion(&i))?;
         let rol = if credenciales.tiene(Rol::Persona) {
             Rol::Persona
         } else if credenciales.tiene(Rol::Agente) {
@@ -556,6 +566,21 @@ pub fn conectar_produccion<'a>(
         let plataforma = adaptador(destino, credenciales, personas.clone())
             .map_err(|_| Consulta::NoConfigurada)?;
         Ok(Conectada { plataforma, rol })
+    }
+}
+
+/// [`Consulta`] de un rechazo de [`detectar`]: la API en otro host (N2) se
+/// distingue para que el aviso diga que declarar en `TC2_API_HOSTS`, no que
+/// configurar la clave `plataforma`, que ya esta.
+fn consulta_de_deteccion(i: &Informe) -> Consulta {
+    let otro_host = i
+        .diagnostico
+        .as_ref()
+        .is_some_and(|m| m.clave() == crate::i18n::catalogo::plataforma::API_OTRO_HOST.clave);
+    if otro_host {
+        Consulta::ApiOtroHost
+    } else {
+        Consulta::NoConfigurada
     }
 }
 
@@ -579,7 +604,7 @@ pub fn resolver(e: Entorno<'_>) -> Paso<Quien> {
         let rama_base = config::BASE.strip_prefix("origin/").unwrap_or(config::BASE);
         git::remoto::traer_rama(e.git, e.dir, NOMBRE, rama_base)?;
     }
-    let destino = destino_de_url(e.git, e.dir, &url)?;
+    let destino = destino_de_url(e.git, e.dir, &url, &e.credenciales.hosts_api())?;
     let proveedor = destino.proveedor;
     let personas = personas_de_base(e.git, e.dir)?;
     let plataforma = adaptador(destino, e.credenciales, personas.clone())?;

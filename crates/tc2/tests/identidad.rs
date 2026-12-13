@@ -115,8 +115,12 @@ fn entorno<'a>(dir: &'a Path, git: &'a Git, tty: bool) -> Entorno<'a> {
         dir,
         git,
         tty,
+        // El mock escucha en 127.0.0.1 y `origin` es un host inventado: la
+        // maquina lo declara en su lista local (`TC2_API_HOSTS`, TASK-191).
         credenciales: Box::new(
-            CredencialesFijas::nuevas().con(Rol::Persona, Secreto::nuevo("tok-persona")),
+            CredencialesFijas::nuevas()
+                .con(Rol::Persona, Secreto::nuevo("tok-persona"))
+                .con_hosts_api("127.0.0.1"),
         ),
         ahora: AHORA,
     }
@@ -434,4 +438,44 @@ fn persona_recien_anadida_se_identifica_desde_otro_clon_sin_fetch_previo() {
         ["GET /user"]
     );
     assert_eq!(cache.leer().map(|g| g.cuenta.id), Some(1004));
+}
+
+/// SEG-11 (TASK-191, N2 de la auditoria externa): con `origin` en un host
+/// propio, la `plataforma.api` de la base en otro host (el servidor de quien
+/// escribio la config) no recibe nada; con el host en la lista local de la
+/// maquina (`TC2_API_HOSTS`), si (control positivo).
+#[test]
+fn la_api_en_otro_host_no_recibe_el_token() {
+    let _serie = serie();
+    comun::catalogo::comprobar_catalogo(&["credenciales"], &[&["SEG-11"]]);
+    let e = comun::catalogo::caso("SEG-11");
+    assert_eq!(
+        Prov::GitHub.origin(),
+        comun::catalogo::texto_de(&e, "origin")
+    );
+    assert_eq!(
+        Prov::GitHub.nombre(),
+        comun::catalogo::texto_de(&e, "proveedor")
+    );
+    let s = api_user(&Prov::GitHub.usuario("carlos", 1001, false));
+    let f = Fixture::nueva("identidad-seg11");
+    let clon = repo(&f, Prov::GitHub, Some(&s.base()), Some(PERSONAS));
+    let g = f.git_remoto();
+    let sin_lista = Entorno {
+        credenciales: Box::new(
+            CredencialesFijas::nuevas().con(Rol::Persona, Secreto::nuevo("tok-persona")),
+        ),
+        ..entorno(&clon, &g, true)
+    };
+    let i = identidad::orden(&[], sin_lista);
+    assert_eq!(i.linea(), "identidad rechazada motivo=plataforma");
+    assert!(
+        s.recibidas().is_empty(),
+        "N2: el token salio hacia otro host"
+    );
+    assert!(!cache_de(&clon).ruta().exists());
+    // Control positivo: con el host en la lista local, la misma config llega.
+    let i = lanzar_con(&g, &clon, true);
+    assert_eq!(i.linea(), "identidad ok rol=persona id=1001 login=carlos");
+    assert_eq!(s.recibidas().len(), 1);
 }

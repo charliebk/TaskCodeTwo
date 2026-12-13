@@ -5,6 +5,10 @@
 //!
 //! Quien llama obtiene la URL con `git ls-remote --get-url origin` y la clave
 //! de `.taskcode/config.yml` (F3-1); aqui llegan como parametros.
+//!
+//! TASK-191 (N2 de la auditoria externa): en un host propio la API tiene que
+//! estar en el host de `origin` o en la lista local `TC2_API_HOSTS`; si no,
+//! quien escribe en `develop` desviaria los tokens a su servidor.
 
 use super::http::Base;
 use crate::contrato::{Informe, Resultado};
@@ -27,9 +31,27 @@ pub struct Destino {
     pub api: Base,
 }
 
+/// Variable con la lista local de hosts de API admitidos (TASK-191).
+pub const VARIABLE_HOSTS: &str = "TC2_API_HOSTS";
+
+/// `host` o `host:puerto` separados por comas, en minusculas y sin vacios.
+pub fn hosts_de(valor: Option<&str>) -> Vec<String> {
+    valor
+        .unwrap_or("")
+        .split(',')
+        .map(|h| h.trim().to_ascii_lowercase())
+        .filter(|h| !h.is_empty())
+        .collect()
+}
+
 /// Detecta la plataforma. `clave` es `(plataforma, url_api)` de la
-/// configuracion, si esta.
-pub fn detectar(url_origin: &str, clave: Option<(&str, &str)>) -> Result<Destino, Informe> {
+/// configuracion, si esta; `permitidos`, la lista local de hosts de API
+/// (`Credenciales::hosts_api`).
+pub fn detectar(
+    url_origin: &str,
+    clave: Option<(&str, &str)>,
+    permitidos: &[String],
+) -> Result<Destino, Informe> {
     let (host, proyecto) = partir_url(url_origin).ok_or_else(|| {
         Informe::nuevo(OP, Resultado::Rechazada)
             .con("motivo", "origin")
@@ -77,7 +99,20 @@ pub fn detectar(url_origin: &str, clave: Option<(&str, &str)>) -> Result<Destino
             (h, base)
         }
         (Some(h), None) => (h, api_oficial(h).map_err(rechazo)?),
-        (None, Some((d, base))) => (d, base),
+        // Host propio: la API en el host de origin o en la lista local, o
+        // los tokens irian a quien escribio la configuracion (N2).
+        (None, Some((d, base))) => {
+            let (host_api, autoridad) = base.autoridad();
+            if host_api != host && !permitidos.iter().any(|p| *p == host_api || *p == autoridad) {
+                return Err(rechazo(
+                    Mensaje::nuevo(&t::API_OTRO_HOST)
+                        .con("api", autoridad)
+                        .con("host", host)
+                        .con("variable", VARIABLE_HOSTS),
+                ));
+            }
+            (d, base)
+        }
         (None, None) => {
             return Err(rechazo(
                 Mensaje::nuevo(&t::DECLARA_PLATAFORMA).con("host", host),
@@ -157,7 +192,7 @@ mod tests {
             "git@github.com:charliebk/TaskCodeTwo.git",
             "ssh://git@github.com/charliebk/TaskCodeTwo",
         ] {
-            let d = detectar(url, None).ok();
+            let d = detectar(url, None, &[]).ok();
             assert_eq!(
                 d.map(|d| (d.proveedor, d.proyecto, d.api.texto().to_owned())),
                 Some((
@@ -168,11 +203,12 @@ mod tests {
                 "{url}"
             );
         }
-        let d = detectar("git@gitlab.com:g/sub/p.git", None).ok();
+        let d = detectar("git@gitlab.com:g/sub/p.git", None, &[]).ok();
         assert_eq!(d.map(|d| d.proveedor), Some(Proveedor::GitLab));
         let d = detectar(
             "https://git.empresa.com/o/r.git",
             Some(("github", "https://git.empresa.com/api/v3")),
+            &[],
         )
         .ok();
         assert_eq!(
@@ -206,13 +242,51 @@ mod tests {
             ("https://github.com/o", None),
             ("file:///c/repo", None),
             ("https://github.com/o/..", None),
+            // N2: host propio con la API en otro host y sin lista local.
+            (
+                "https://git.empresa.com/o/r.git",
+                Some(("github", "http://127.0.0.1:18765")),
+            ),
+            (
+                "https://git.empresa.com/o/r.git",
+                Some(("gitlab", "https://evil.example/api/v4")),
+            ),
         ] {
-            let r = detectar(url, clave);
+            let r = detectar(url, clave, &[]);
             assert!(
                 r.as_ref()
                     .is_err_and(|i| i.resultado == Resultado::Rechazada),
                 "{url}: {r:?}"
             );
         }
+    }
+
+    /// TASK-191: la lista local admite el host o el host con puerto; otro
+    /// puerto del mismo host de la lista no.
+    #[test]
+    fn la_lista_local_admite_otro_host() {
+        let origin = "https://git.empresa.com/o/r.git";
+        let clave = Some(("github", "http://127.0.0.1:18765"));
+        for lista in ["127.0.0.1:18765", " Otro.Host , 127.0.0.1 "] {
+            assert!(
+                detectar(origin, clave, &hosts_de(Some(lista))).is_ok(),
+                "{lista}"
+            );
+        }
+        for lista in ["127.0.0.1:1", "git.empresa.com", ""] {
+            assert!(
+                detectar(origin, clave, &hosts_de(Some(lista))).is_err(),
+                "{lista}"
+            );
+        }
+        // Mismo host que origin, cualquier puerto: sin lista.
+        assert!(
+            detectar(
+                origin,
+                Some(("gitlab", "https://GIT.empresa.com:8443/api/v4")),
+                &[]
+            )
+            .is_ok()
+        );
     }
 }

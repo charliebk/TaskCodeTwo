@@ -301,5 +301,15 @@
       "pr_cmd": "@echo CODIGO-NO-CONFIADO> \"%TESTIGO%\"\r\n"
     },
     "invariante": "N1 de la auditoria externa (TASK-190): una orden que ejecuta un fichero por nombre (`python -m chequeo`, `cargo xtask`) solo se confia declarando ese fichero en `confianza_incluye` (sin el, `confiar` sale `motivo=sin-ejecutable`); un PR que lo cambia no se ejecuta: `verificar` sale `rechazada motivo=sin-confianza confianza=cambiado` y no deja el testigo."
+  },
+  {
+    "id": "SEG-11",
+    "superficie": "credenciales",
+    "activo": "A5",
+    "entrada": {
+      "origin": "ssh://git@git.ejemplo.test/o/r.git",
+      "proveedor": "github"
+    },
+    "invariante": "N2 de la auditoria externa (TASK-191): con origin en un host propio, una `plataforma.api` de `origin/develop` en otro host (aqui el servidor de quien escribio la config, en 127.0.0.1) no recibe ninguna peticion ni ningun token: `identidad rechazada motivo=plataforma`; solo la lista local `TC2_API_HOSTS` de la maquina la admite."
   }
 ]

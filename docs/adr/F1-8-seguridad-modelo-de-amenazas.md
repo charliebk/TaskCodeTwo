@@ -964,3 +964,14 @@ fichero ejecutable y no el que corre (`python -m x tools/otro.bat`) se confía
 sin el código de `x`. Lo decide el valor por defecto de `confianza_incluye`,
 que queda para una tarea aparte. Detalle en
 `docs/ci/verificacion-reutilizable.md`.
+
+## Adenda (TASK-191) — los tokens solo van al host de origin
+
+N2 de la auditoría externa: quien escribía `plataforma.api` en `develop`
+desviaba los tokens (`TC2_TOKEN_*`, A5 y los de agente y revisor) de todo el
+equipo a su servidor en un host propio. Ahora la API tiene que estar en el
+host de `origin` o en la lista local `TC2_API_HOSTS` de cada máquina (detalle
+en la adenda TASK-191 de F1-13). Caso SEG-11 del catálogo
+`tests/fixtures/inyeccion/casos.json`, superficie `credenciales`. Riesgo
+residual: un host de `origin` comprometido recibe los tokens (es la propia
+plataforma).
