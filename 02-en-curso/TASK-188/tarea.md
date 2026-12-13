@@ -27,9 +27,9 @@ dependencias: [TASK-066d]
 Segunda mitad del troceo de TASK-066d (decision de Carlos 2026-12-13; taskctl no trocea una parte): agente_servicio en plataforma_gitlab_e2e.rs y el test equipo_real_contra_gitlab sobre el recorrido agente_git::equipo de TASK-066d; ## Resultado con el limite de F2-13. Plan de referencia: tareas de TASK-066d, planificacion/plan-final.md, Parte b.
 
 ## Criterios de aceptacion
-- [ ] cargo test -p tc2 --test plataforma_gitlab_e2e -- --ignored equipo_real_contra_gitlab: tres new simultaneos a la rama de estado de GitLab acaban con 3 IDs distintos publicados y la carrera observada
-- [ ] Identidad real en GitLab: asignado_a con el id y login de la persona del token; decidido_por agente y el commit de estado de la cuenta de servicio
-- [ ] El ## Resultado declara que F2-13 con tres usuarios reales de plataforma no queda probado (limite aceptado por Carlos)
+- [x] cargo test -p tc2 --test plataforma_gitlab_e2e -- --ignored equipo_real_contra_gitlab: tres new simultaneos a la rama de estado de GitLab acaban con 3 IDs distintos publicados y la carrera observada
+- [x] Identidad real en GitLab: asignado_a con el id y login de la persona del token; decidido_por agente y el commit de estado de la cuenta de servicio
+- [x] El ## Resultado declara que F2-13 con tres usuarios reales de plataforma no queda probado (limite aceptado por Carlos)
 
 ## Transiciones
 
@@ -44,3 +44,8 @@ Segunda mitad del troceo de TASK-066d (decision de Carlos 2026-12-13; taskctl no
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T05:07:08Z | diseno | agente:a7ac672938708c228 | 34 | 63363 | 710190 | 13387 | 21 | 786974 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — e2aa108d
+- 4D — e2aa108d: helper buscado (`agente_servicio` sale de las dos copias; `Arnes::usuario` pasa a `Arnes::persona`; `recorrido` y `EquipoReal` de la 066d reutilizados), usos buscados (los tres llamadores de `usuario`, los cinco de `Arnes::commit`, los dos de `TC2_E2E_GITLAB_TOKEN_AGENTE`), criterios citados (tres altas simultaneas, identidad real, limite F2-13), 1 test mutado contra GitLab real (rechazo sin reintento: rojo con `new denegada`)
