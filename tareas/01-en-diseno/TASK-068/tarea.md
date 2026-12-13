@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-13
 dependencias: [TASK-188, TASK-067b]
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Tarea F9-6 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F9-
 ## Criterios de aceptacion
 - [ ] Las tres preguntas responden «sí»
 - [ ] Cumple lo que pide la tarea F9-6 del plan y los requisitos que cita
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T09:53:28Z | plan | automatico | persona | 0.22.0 |
