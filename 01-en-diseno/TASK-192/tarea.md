@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [seguridad, git]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-192-hooks-desactivados-de-verdad-en-windows
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -30,3 +30,9 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N3, M
 - [ ] En Windows, git -c core.hooksPath=<valor elegido> rev-parse --git-path hooks/pre-commit apunta a una ruta que tc2 controla o que no se puede crear (test unitario en git/puerto.rs)
 - [ ] Un hook pre-commit en la ruta que resolvia /dev/null no se ejecuta con tc2 guardar (test con la ruta de la unidad simulada dentro de la carpeta temporal)
 - [ ] La adenda F9-5 de docs/adr/F1-8-seguridad-modelo-de-amenazas.md recoge el cambio
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T23:37:47Z | plan | automatico | persona | 0.22.0 |
