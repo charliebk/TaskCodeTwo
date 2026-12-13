@@ -8,7 +8,7 @@
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| IMP-1 | IMPORTANTE | abierto (board corregido; espejo no) | crates/tc2/src/espejo.rs:83-86 (texto en crates/tc2/src/i18n/catalogo/tablero.rs:33) | implementacion |
+| IMP-1 | IMPORTANTE | corregido | crates/tc2/src/espejo.rs:83-86 (texto en crates/tc2/src/i18n/catalogo/tablero.rs:33) | implementacion |
 | MEN-1 | MENOR | aceptado | crates/tc2/tests/init.rs:62-76 | implementacion |
 | MEN-2 | MENOR | aceptado | docs/referencia.md (sin mencion de TC2_API_HOSTS) | implementacion |
 
