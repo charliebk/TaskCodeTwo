@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-12
-actualizado: 2026-12-12
+actualizado: 2026-12-13
 dependencias: [TASK-066c]
 ---
 ## Objetivo
@@ -32,3 +32,9 @@ Pruebas contra GitHub y GitLab reales: tres pushes simultaneos a la rama de esta
 - [ ] `cargo test -p tc2 --test plataforma_e2e -- --ignored` y `--test plataforma_gitlab_e2e -- --ignored`: tres pushes simultaneos a la rama de estado acaban con 3 IDs distintos
 - [ ] Identidad real: el `asignado_a` publicado lleva el login de la persona del token y el agente figura como agente (App 5832411)
 - [ ] El `## Resultado` declara que F2-13 con tres usuarios reales de plataforma no queda probado (limite aceptado por Carlos)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T03:39:34Z | plan | automatico | persona | 0.22.0 |
