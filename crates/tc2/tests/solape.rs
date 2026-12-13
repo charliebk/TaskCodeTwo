@@ -18,7 +18,7 @@ use std::process::Output;
 use comun::{
     Fixture, escribir,
     ops::sin_catalogo,
-    remoto::{Preparar, editar, worktree},
+    remoto::{Preparar, editar, tocar, worktree},
     texto, valor,
 };
 use tc2::contrato::Resultado;
@@ -61,20 +61,6 @@ fn start(f: &Fixture, dir: &Path, id: &str) -> (String, String) {
     assert_eq!(o.status.code(), Some(0), "{out}{err}");
     assert_eq!(out.lines().count(), 1, "{out}");
     (out.trim_end().to_owned(), err)
-}
-
-/// Escribe `ficheros` en el worktree de `id`, los guarda en un commit y, si
-/// `publicar`, empuja la rama.
-fn tocar(f: &Fixture, dir: &Path, id: &str, rama: &str, ficheros: &[&str], publicar: bool) {
-    let wt = worktree(dir, id);
-    for r in ficheros {
-        escribir(&wt, r, &format!("de {id}\n"));
-        f.crudo(&wt, &["add", "--", r]);
-    }
-    f.crudo(&wt, &["commit", "-q", "-m", &format!("trabajo de {id}")]);
-    if publicar {
-        f.git_ssh(&wt, &["push", "-q", "origin", rama]);
-    }
 }
 
 /// Lo que deja la escena comun.
