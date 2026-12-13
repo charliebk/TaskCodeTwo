@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
 asignado_a: charlie.bk@gmail.com
@@ -42,6 +42,7 @@ Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E 
 | 2026-12-13T13:15:44Z | start | automatico | persona | 0.22.0 |
 | 2026-12-13T13:29:57Z | review | automatico | persona | 0.22.0 |
 | 2026-12-13T13:33:59Z | review | automatico | persona | 0.22.0 |
+| 2026-12-13T13:36:07Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -134,3 +135,9 @@ develop copiado a mano: no verifica ningun canal de instalacion en esta maquina.
 ## Verificacion de documentacion
 
 - 2026-12-13T13:35:40Z: la tarea solo cambia documentacion (12 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 20 min
+- Cierre (finish): 5 s, de 2026-12-13T13:36:02Z a 2026-12-13T13:36:07Z

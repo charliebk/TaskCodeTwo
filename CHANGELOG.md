@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-071b (feature) — ensayo cronometrado de la guia y marketplace (parte b de TASK-071) (2026-12-13)
 - TASK-071a (feature) — workflow de instalacion limpia y primera tarea en CI (parte a de TASK-071) (2026-12-13)
 - TASK-068b (feature) — verificacion, comparacion, barrido y seguimientos (parte b de TASK-068) (2026-12-13)
 - TASK-068a (feature) — encargo y auditoria volcada sin retocar (parte a de TASK-068) (2026-12-13)

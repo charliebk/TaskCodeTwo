@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-13. No editar a mano.
 
-## Planificadas (00-planificadas) — 22
+## Planificadas (00-planificadas) — 24
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -11,7 +11,6 @@ TASK-040   F4-5 Punto de relevo                                                 
 TASK-064c  criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)                   (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
-TASK-071b  ensayo cronometrado de la guia y marketplace (parte b de TASK-071)                               (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
 TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                                    (sin asignar)
 TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
@@ -29,9 +28,12 @@ TASK-189   Hooks del proyecto en tc2 guardar y en los push de codigo            
 TASK-190   Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1)                                (sin asignar)
 TASK-191   plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)                          (sin asignar)
 TASK-192   Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3)                  (sin asignar)
+TASK-193   Plugin instalable desde el marketplace (N6)                                                      (sin asignar)
+TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
+TASK-195   Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b)                              (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 195
+## Terminadas (04-terminadas) — 196
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -122,6 +124,7 @@ TASK-067b  ninguna entrada hostil salta una puerta y adenda de F1-8 (parte b de 
 TASK-068a  encargo y auditoria volcada sin retocar (parte a de TASK-068)                                                                charlie.bk@gmail.com
 TASK-068b  verificacion, comparacion, barrido y seguimientos (parte b de TASK-068)                                                      charlie.bk@gmail.com
 TASK-071a  workflow de instalacion limpia y primera tarea en CI (parte a de TASK-071)                                                   charlie.bk@gmail.com
+TASK-071b  ensayo cronometrado de la guia y marketplace (parte b de TASK-071)                                                           charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                              charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                    charlie.bk@gmail.com
 TASK-075   F1-17 ADR progreso en vivo y estimacion de tiempo                                                                            charlie.bk@gmail.com
