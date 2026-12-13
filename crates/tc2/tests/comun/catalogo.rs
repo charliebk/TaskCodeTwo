@@ -31,9 +31,10 @@ pub fn texto_de<'a>(v: &'a Value, clave: &str) -> &'a str {
         .unwrap_or_else(|| panic!("sin {clave}: {v}"))
 }
 
-/// Superficies del catalogo: la cerca del prompt y del plan (F6-7) y la
-/// ejecucion, la politica y las puertas (F9-5).
-const SUPERFICIES: [&str; 7] = [
+/// Superficies del catalogo: la cerca del prompt y del plan (F6-7); la
+/// ejecucion, la politica y las puertas (F9-5); y las credenciales (N2,
+/// TASK-191, en `tests/identidad.rs`).
+const SUPERFICIES: [&str; 8] = [
     "prompt-ci",
     "check",
     "carpeta-tarea",
@@ -41,10 +42,11 @@ const SUPERFICIES: [&str; 7] = [
     "ejecucion",
     "politica",
     "puerta",
+    "credenciales",
 ];
 
 /// Activos de F1-8 que atacan los casos.
-const ACTIVOS: [&str; 8] = ["A1", "A6", "A7", "A8", "A9", "A10", "A11", "A16"];
+const ACTIVOS: [&str; 9] = ["A1", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A16"];
 
 /// Cada caso del catalogo trae sus cinco campos con valores admitidos y sin
 /// repetir id; y los de `superficies` son exactamente los que ejecutan los

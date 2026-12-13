@@ -439,18 +439,23 @@ fn orden_paso(e: Entorno<'_>) -> Paso<Informe> {
 /// de la configuracion de la base (F1-13, decision 7). Sin `origin` o con
 /// una plataforma que no se reconoce, `rechazada motivo=plataforma`. La
 /// comparten `identidad`, `start` y `board`.
-pub fn destino_de(g: &Git, dir: &Path) -> Paso<Destino> {
+pub fn destino_de(g: &Git, dir: &Path, hosts_api: &[String]) -> Paso<Destino> {
     let Some(url) = git::estado::url_origin(g, dir, NOMBRE)? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "plataforma")
             .diagnostico(&t::SIN_ORIGIN));
     };
-    destino_de_url(g, dir, &url)
+    destino_de_url(g, dir, &url, hosts_api)
 }
 
-fn destino_de_url(g: &Git, dir: &Path, url: &str) -> Paso<Destino> {
+fn destino_de_url(g: &Git, dir: &Path, url: &str, hosts_api: &[String]) -> Paso<Destino> {
     let clave = clave_plataforma(g, dir)?;
-    detectar(url, clave.as_ref().map(|(p, a)| (*p, a.as_str()))).map_err(|i| i.renombrado(NOMBRE))
+    detectar(
+        url,
+        clave.as_ref().map(|(p, a)| (*p, a.as_str())),
+        hosts_api,
+    )
+    .map_err(|i| i.renombrado(NOMBRE))
 }
 
 /// El adaptador de `destino` con `credenciales` y la lista de `personas`.
@@ -542,10 +547,11 @@ pub fn conectar_produccion<'a>(
 ) -> impl Fn(&Personas) -> Result<Conectada, Consulta> + 'a {
     move |personas: &Personas| {
         // La misma deteccion que `identidad` y `start` (D6 de TASK-033).
-        let destino = destino_de(g, dir).map_err(|_| Consulta::NoConfigurada)?;
         // `tiene` no habla con la red: una App del agente cuenta como
         // identidad aunque su token se acune despues (F6-1).
         let credenciales = de_entorno();
+        let destino =
+            destino_de(g, dir, &credenciales.hosts_api()).map_err(|_| Consulta::NoConfigurada)?;
         let rol = if credenciales.tiene(Rol::Persona) {
             Rol::Persona
         } else if credenciales.tiene(Rol::Agente) {
@@ -579,7 +585,7 @@ pub fn resolver(e: Entorno<'_>) -> Paso<Quien> {
         let rama_base = config::BASE.strip_prefix("origin/").unwrap_or(config::BASE);
         git::remoto::traer_rama(e.git, e.dir, NOMBRE, rama_base)?;
     }
-    let destino = destino_de_url(e.git, e.dir, &url)?;
+    let destino = destino_de_url(e.git, e.dir, &url, &e.credenciales.hosts_api())?;
     let proveedor = destino.proveedor;
     let personas = personas_de_base(e.git, e.dir)?;
     let plataforma = adaptador(destino, e.credenciales, personas.clone())?;

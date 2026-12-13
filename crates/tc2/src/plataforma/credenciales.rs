@@ -140,6 +140,13 @@ pub trait Credenciales {
     /// necesita saber que instalacion pedir. Lo llama el adaptador de
     /// GitHub al crearse; por defecto no hace nada.
     fn atar_github(&mut self, _base: &Base, _repo: &str) {}
+
+    /// Lista local de hosts de API admitidos fuera del host de `origin`
+    /// (`TC2_API_HOSTS`, TASK-191): vive con los tokens porque es la
+    /// maquina, no el repo, quien decide a donde van.
+    fn hosts_api(&self) -> Vec<String> {
+        Vec::new()
+    }
 }
 
 /// Configuracion de una App leida del entorno.
@@ -164,6 +171,7 @@ enum EstadoApp {
 pub struct CredencialesDeEntorno {
     tokens: BTreeMap<Rol, Secreto>,
     apps: BTreeMap<Rol, EstadoApp>,
+    hosts_api: Vec<String>,
 }
 
 impl std::fmt::Debug for CredencialesDeEntorno {
@@ -223,7 +231,12 @@ pub fn de_entorno_con(leer: impl Fn(&str) -> Option<String>, tty: bool) -> Crede
             tokens.insert(rol, Secreto::nuevo(t));
         }
     }
-    CredencialesDeEntorno { tokens, apps }
+    let hosts_api = super::deteccion::hosts_de(leer(super::deteccion::VARIABLE_HOSTS).as_deref());
+    CredencialesDeEntorno {
+        tokens,
+        apps,
+        hosts_api,
+    }
 }
 
 /// Id de App (numerico, un entero sin ceros a la izquierda: va sin comillas
@@ -246,6 +259,10 @@ pub(crate) fn id_valido(id: &str) -> bool {
 impl Credenciales for CredencialesDeEntorno {
     fn token(&self, rol: Rol) -> Option<Secreto> {
         self.obtener(rol).ok()
+    }
+
+    fn hosts_api(&self) -> Vec<String> {
+        self.hosts_api.clone()
     }
 
     fn obtener(&self, rol: Rol) -> Result<Secreto, FalloCredencial> {
@@ -285,7 +302,7 @@ impl Credenciales for CredencialesDeEntorno {
 
 /// Tokens fijos (tests y arneses E2E).
 #[derive(Debug, Clone, Default)]
-pub struct CredencialesFijas(BTreeMap<Rol, Secreto>);
+pub struct CredencialesFijas(BTreeMap<Rol, Secreto>, Vec<String>);
 
 impl CredencialesFijas {
     /// Sin ningun token.
@@ -299,11 +316,22 @@ impl CredencialesFijas {
         self.0.insert(rol, token);
         self
     }
+
+    /// Anade hosts a la lista local de API (`TC2_API_HOSTS`).
+    #[must_use]
+    pub fn con_hosts_api(mut self, hosts: &str) -> Self {
+        self.1.extend(super::deteccion::hosts_de(Some(hosts)));
+        self
+    }
 }
 
 impl Credenciales for CredencialesFijas {
     fn token(&self, rol: Rol) -> Option<Secreto> {
         self.0.get(&rol).cloned()
+    }
+
+    fn hosts_api(&self) -> Vec<String> {
+        self.1.clone()
     }
 }
 

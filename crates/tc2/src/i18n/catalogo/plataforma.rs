@@ -276,6 +276,10 @@ crate::i18n::textos! {
         es: "la clave plataforma dice {plataforma} y origin es de {host}",
         en: "the plataforma key says {plataforma} and origin is on {host}",
     }
+    API_OTRO_HOST {
+        es: "la API de la configuracion ({api}) no esta en el host de origin ({host}): los tokens irian a otro servidor. Si es tuyo, declaralo en esta maquina con la variable {variable} (p. ej. {variable}={api}); la configuracion del repo no puede hacerlo",
+        en: "the configured API ({api}) is not on the origin host ({host}): tokens would go to another server. If it is yours, declare it on this machine with the {variable} variable (e.g. {variable}={api}); the repository configuration cannot",
+    }
     API_NO_CAMBIABLE {
         es: "origin es de {host} y su API es {api}: la clave de la configuracion no puede cambiarla",
         en: "origin is on {host} and its API is {api}: the configuration key cannot change it",

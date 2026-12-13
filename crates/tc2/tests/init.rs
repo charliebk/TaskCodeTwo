@@ -59,12 +59,21 @@ fn bare(f: &Fixture) -> PathBuf {
     b
 }
 
+/// Los mocks de estos tests escuchan en 127.0.0.1 con `origin` en un host
+/// inventado: la maquina lo declara en su lista local (`TC2_API_HOSTS`,
+/// TASK-191), como haria la persona con un servidor propio.
+const HOSTS_API: &str = "127.0.0.1";
+
 fn sin_token() -> Box<dyn Credenciales> {
-    Box::new(CredencialesFijas::nuevas())
+    Box::new(CredencialesFijas::nuevas().con_hosts_api(HOSTS_API))
 }
 
 fn con_token() -> Box<dyn Credenciales> {
-    Box::new(CredencialesFijas::nuevas().con(Rol::Persona, Secreto::nuevo("tok-persona")))
+    Box::new(
+        CredencialesFijas::nuevas()
+            .con(Rol::Persona, Secreto::nuevo("tok-persona"))
+            .con_hosts_api(HOSTS_API),
+    )
 }
 
 /// `init` con la shell `sh`: las ordenes encadenadas con `&&`.

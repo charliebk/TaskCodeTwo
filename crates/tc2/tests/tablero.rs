@@ -444,7 +444,7 @@ fn board_con_la_plataforma_de_produccion() {
     // el «ssh» sirve el remoto bare, como en `tests/toma.rs`, para que el
     // `fetch` de F3-5b no salga sin red.
     let ssh = f.entorno_ssh();
-    let con_ssh: Vec<(&str, &str)> = ssh
+    let mut con_ssh: Vec<(&str, &str)> = ssh
         .iter()
         .map(|(k, v)| {
             (
@@ -453,6 +453,27 @@ fn board_con_la_plataforma_de_produccion() {
             )
         })
         .collect();
+    // El mock escucha en 127.0.0.1 y `origin` es un host inventado: la
+    // maquina lo declara en su lista local (TASK-191). Sin ella, N2:
+    // `plataforma=no-configurada` y el mock no recibe nada.
+    let (c, out, _) = tc2(
+        &f,
+        &clon,
+        "es",
+        &["board", "--json"],
+        &[
+            con_ssh.clone(),
+            vec![("TC2_TOKEN_AGENTE", "token-de-prueba")],
+        ]
+        .concat(),
+    );
+    assert_eq!(c, Some(0), "{out}");
+    assert!(out.contains("\"plataforma\":\"no-configurada\""), "{out}");
+    assert!(
+        m.recibidas().is_empty(),
+        "N2: el token salio hacia otro host"
+    );
+    con_ssh.push(("TC2_API_HOSTS", "127.0.0.1"));
     let mut token = vec![("TC2_TOKEN_AGENTE", "token-de-prueba")];
     token.extend_from_slice(&con_ssh);
     // H5 de la revision 1 de TASK-079: una vez (1 de 4, con la maquina
