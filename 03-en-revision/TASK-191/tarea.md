@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 9376977
-tokens_revision: null
+tokens_revision: 2959936
 creado: 2026-12-13
 actualizado: 2026-12-13
 dependencias: []
@@ -50,3 +50,9 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N2, A
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T18:46:56Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 80 | 47050 | 9305533 | 24314 | 26 | 9376977 | - | - |
+| 2026-12-13T18:56:03Z | revision | agente:ab6c898d7c1574089 | 28 | 105855 | 1200461 | 9139 | 2 | 1315483 | 1 | rust-wasm-reviewer |
+| 2026-12-13T18:56:03Z | revision | agente:a82b24060fd94ba83 | 34 | 110536 | 1522451 | 11432 | 6 | 1644453 | 1 | code-quality-reviewer |
+- rust-wasm-reviewer — 2e009756
+- code-quality-reviewer — 2e009756
+- 4D ronda 1 — 2e009756: helper buscado (la clave del diagnostico como en init::motivo_de_deteccion; el patron de avisos de board por valor de plataforma), usos buscados (todos los match de Consulta: tablero, espejo y el nombre; conectar_produccion es el unico que convertia el rechazo), criterios citados (IMP-1 calidad y MEN-2 rust: el aviso nombra TC2_API_HOSTS), 1 test mutado (consulta_de_deteccion siempre NoConfigurada: rojo)
+
