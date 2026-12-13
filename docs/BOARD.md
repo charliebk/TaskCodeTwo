@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-13. No editar a mano.
 
-## Planificadas (00-planificadas) — 20
+## Planificadas (00-planificadas) — 21
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -10,7 +10,7 @@ ID         Titulo                                                               
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
 TASK-064c  criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)                   (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
-TASK-067   F9-5 Prueba de seguridad                                                                         (sin asignar)
+TASK-067b  ninguna entrada hostil salta una puerta y adenda de F1-8 (parte b de TASK-067)                   (sin asignar)
 TASK-068   F9-6 Auditoria externa repetida con el mismo encargo                                             (sin asignar)
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                  (sin asignar)
@@ -27,9 +27,10 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
+TASK-189   Hooks del proyecto en tc2 guardar y en los push de codigo                                        (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 190
+## Terminadas (04-terminadas) — 191
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -115,6 +116,7 @@ TASK-066a  helpers comunes (parte a de TASK-066)                                
 TASK-066b  recorrido, fases de altas, toma y tablero (parte b de TASK-066)                                                              charlie.bk@gmail.com
 TASK-066c  recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066)                                              charlie.bk@gmail.com
 TASK-066d  variantes reales `#[ignore]` (parte d de TASK-066)                                                                           charlie.bk@gmail.com
+TASK-067a  catalogo comun y ningun contenido hostil ejecuta codigo (parte a de TASK-067)                                                charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                              charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                    charlie.bk@gmail.com
 TASK-075   F1-17 ADR progreso en vivo y estimacion de tiempo                                                                            charlie.bk@gmail.com
