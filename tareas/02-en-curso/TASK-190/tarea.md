@@ -38,3 +38,8 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N1, A
 | 2026-12-13T13:54:16Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T13:55:23Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T13:55:24Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+- rust-wasm-reviewer — 7141d9d9
+- code-quality-reviewer — 7141d9d9
+- 4D — 7141d9d9: helper buscado (cierre::calcular, Indice::script/rutas, Calculo, error_de_cierre y Rechazada con motivo como glob-invalido; comun::verificacion::Caso y comun::catalogo para SEG-10), usos buscados (Indice::script en la orden y en los candidatos de scripts: solo cambia el de la orden; estado y confiar son los dos puntos de entrada de la huella), criterios citados (1: cierre-vacio; 2: SEG-10 y entrada antigua; 3: binario versionado), 3 tests mutados (sin el rechazo, sin la regla de estado, Indice::script en la orden: cada uno rojo)
