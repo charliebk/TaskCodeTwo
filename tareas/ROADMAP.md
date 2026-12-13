@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-071b (en diseño)
-- **Listas para empezar:** TASK-064c, TASK-091, TASK-190, TASK-191, TASK-192, TASK-129, TASK-180b, TASK-189
+- **Listas para empezar:** TASK-064c, TASK-091, TASK-190, TASK-191, TASK-192, TASK-129, TASK-180b, TASK-189, TASK-193
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -266,7 +266,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-66 de 68 terminadas.
+66 de 69 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -338,3 +338,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-185a | `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185) | media | — | ✅ terminada |
 | — | TASK-185b | `metricas --acierto` con el modelo usado (parte b de TASK-185) | media | TASK-185a | ✅ terminada |
 | 22 | TASK-189 | Hooks del proyecto en tc2 guardar y en los push de codigo | simple | — | lista para empezar |
+| 23 | TASK-193 | Plugin instalable desde el marketplace (N6) | media | — | lista para empezar |
