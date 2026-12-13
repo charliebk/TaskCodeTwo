@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-067-f9-5-prueba-de-seguridad
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 9737428
 tokens_revision: null
 creado: 2026-12-13
 actualizado: 2026-12-13
@@ -40,8 +40,15 @@ Entrega los casos SEG de la superficie `puerta` y los dos tests de puertas en `t
 | 2026-12-13T08:17:00Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T08:17:18Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T08:17:19Z | start | automatico | persona | 0.22.0 |
+| 2026-12-13T08:49:51Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 - rust-wasm-reviewer — 79d9cb7b
 - code-quality-reviewer — 79d9cb7b
 - 4D — 79d9cb7b: helper buscado (comun::catalogo, comun::terminar y los auxiliares privados de terminar.rs: el test de la aprobacion va en terminar.rs para no copiarlos), usos buscados (todos los lectores de config::de_base y del_arbol en src; revisoras_extra sin consumidor), criterios citados (1: SEG-08; 2: SEG-09; 3: adenda F9-5 en F1-8), 3 tests mutados (carril con del_arbol, plan con del_arbol, evaluar sin exigir aprobacion: los 3 en rojo)
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-13T08:49:51Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 64 | 47892 | 9666540 | 22932 | 8 | 9737428 | - | - |
