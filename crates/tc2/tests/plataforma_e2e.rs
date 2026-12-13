@@ -36,6 +36,19 @@
 //! TC2_E2E_REPO=dueno/repo TC2_E2E_TOKEN=... TC2_E2E_APP_ID=... TC2_E2E_APP_CLAVE=/ruta/app.pem cargo test -p tc2 --test plataforma_e2e review_abre_el_pr_del_agente_contra_develop -- --ignored --nocapture --test-threads=1
 //! ```
 
+//!
+//! TASK-066d (F9-4), `equipo_real_contra_github`: las mismas variables. Tres
+//! clones con la App lanzan `tc2 new` a la vez contra la rama de estado del
+//! repo de pruebas (al arrancar se borra `taskcodetwo/tareas` y se asegura
+//! `.taskcode/personas.yml` en `develop` con la persona del token, solo si
+//! falta); despues `tc2 identidad` con la persona y `tc2 start` del agente.
+//! Deja la rama de estado para poder mirarla. Una sola persona real: F2-13
+//! con tres usuarios de plataforma queda fuera (limite aceptado).
+//!
+//! ```text
+//! TC2_E2E_REPO=dueno/repo TC2_E2E_TOKEN=... TC2_E2E_APP_ID=... TC2_E2E_APP_CLAVE=/ruta/app.pem cargo test -p tc2 --test plataforma_e2e equipo_real_contra_github -- --ignored --nocapture --test-threads=1
+//! ```
+
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
 mod agente_git;
@@ -116,6 +129,38 @@ impl Arnes {
         v["commit"]["sha"].as_str().unwrap().to_owned()
     }
 
+    /// La persona del token: `(id, login)` de `GET /user`.
+    fn persona(&self) -> (u64, String) {
+        let (e, yo) = self
+            .cliente
+            .intentar_con(&self.e.token, "GET", "https://api.github.com/user", None)
+            .expect("red");
+        assert_eq!(e, 200, "{yo}");
+        (
+            yo["id"].as_u64().unwrap(),
+            yo["login"].as_str().unwrap().to_owned(),
+        )
+    }
+
+    /// `.taskcode/personas.yml` en `develop` con la persona `(id, login)`;
+    /// solo se escribe si falta (commit irreversible en `develop`).
+    fn asegurar_personas(&self, (id, login): (u64, &str)) {
+        let ruta = "/contents/.taskcode/personas.yml";
+        let (e, v) = self.api("GET", &format!("{ruta}?ref=develop"), None);
+        if e == 200 {
+            return;
+        }
+        assert_eq!(e, 404, "{v}");
+        let texto = format!("---\npersonas:\n  - {{id: {id}, login: \"{login}\"}}\n");
+        let cuerpo = json!({
+            "message": "e2e: personas de TASK-066d",
+            "content": base64(&texto),
+            "branch": "develop",
+        });
+        let (e, v) = self.api("PUT", ruta, Some(cuerpo));
+        assert_eq!(e, 201, "{v}");
+    }
+
     fn borrar_rama(&self, rama: &str) {
         let _ = self.intentar("DELETE", &format!("/git/refs/heads/{rama}"), None);
     }
@@ -171,6 +216,64 @@ impl Drop for Limpieza<'_> {
                 .intentar("DELETE", &format!("/rulesets/{id}"), None);
         }
     }
+}
+
+/// La App del agente (`TC2_E2E_APP_ID`, `TC2_E2E_APP_CLAVE`): su token de
+/// instalacion, su autor de git y su cuenta `<slug>[bot]`, que tiene que
+/// existir y ser un bot.
+fn agente_app(arnes: &Arnes) -> (Secreto, AutorGit, String) {
+    let app_id = std::env::var("TC2_E2E_APP_ID").expect("define TC2_E2E_APP_ID");
+    let clave = std::env::var("TC2_E2E_APP_CLAVE").expect("define TC2_E2E_APP_CLAVE");
+    let app = CredencialesApp::desde_fichero(
+        &app_id,
+        std::path::Path::new(&clave),
+        &Base::github(),
+        &arnes.e.repo,
+        Rol::Agente,
+    )
+    .unwrap();
+    let slug = app.slug().unwrap();
+    let bot = format!("{slug}[bot]");
+    let (e, cuenta) = arnes
+        .cliente
+        .intentar_con(
+            &arnes.e.token,
+            "GET",
+            &format!("https://api.github.com/users/{bot}"),
+            None,
+        )
+        .expect("red");
+    assert_eq!(e, 200, "{cuenta}");
+    assert_eq!(cuenta["type"], "Bot", "{cuenta}");
+    let token_app = app.obtener(Rol::Agente).unwrap();
+    (
+        token_app,
+        AutorGit::bot_github(&slug, cuenta["id"].as_u64()),
+        bot,
+    )
+}
+
+/// `texto` en base64 (lo que pide la API de contenidos de GitHub al escribir
+/// un fichero; TASK-066d).
+fn base64(texto: &str) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut s = String::new();
+    for trozo in texto.as_bytes().chunks(3) {
+        let b = [
+            trozo[0],
+            *trozo.get(1).unwrap_or(&0),
+            *trozo.get(2).unwrap_or(&0),
+        ];
+        let n = u32::from(b[0]) << 16 | u32::from(b[1]) << 8 | u32::from(b[2]);
+        for (k, desp) in [18, 12, 6, 0].into_iter().enumerate() {
+            if k <= trozo.len() {
+                s.push(char::from(T[(n >> desp & 63) as usize]));
+            } else {
+                s.push('=');
+            }
+        }
+    }
+    s
 }
 
 fn adaptador(repo: &str, token: &str, personas: Personas) -> GitHub {
@@ -446,30 +549,7 @@ fn persona_aprueba_pr_del_agente() {
         .identidad(Rol::Persona)
         .unwrap();
 
-    // La App del agente: slug, cuenta [bot] y token de instalacion.
-    let app = CredencialesApp::desde_fichero(
-        &app_id,
-        std::path::Path::new(&clave),
-        &Base::github(),
-        &repo,
-        Rol::Agente,
-    )
-    .unwrap();
-    let slug = app.slug().unwrap();
-    let bot = format!("{slug}[bot]");
-    let (e, cuenta) = arnes
-        .cliente
-        .intentar_con(
-            &token,
-            "GET",
-            &format!("https://api.github.com/users/{bot}"),
-            None,
-        )
-        .expect("red");
-    assert_eq!(e, 200, "{cuenta}");
-    assert_eq!(cuenta["type"], "Bot", "{cuenta}");
-    let token_app = app.obtener(Rol::Agente).unwrap();
-    let autor = AutorGit::bot_github(&slug, cuenta["id"].as_u64());
+    let (token_app, autor, bot) = agente_app(&arnes);
 
     let limpieza = Limpieza::nueva(&arnes);
     let rama = format!("e2e/agente-{}", sufijo());
@@ -576,17 +656,7 @@ fn review_abre_el_pr_del_agente_contra_develop() {
     let repo = arnes.e.repo.clone();
     let app_id = std::env::var("TC2_E2E_APP_ID").expect("define TC2_E2E_APP_ID");
     let clave = std::env::var("TC2_E2E_APP_CLAVE").expect("define TC2_E2E_APP_CLAVE");
-    let app = CredencialesApp::desde_fichero(
-        &app_id,
-        std::path::Path::new(&clave),
-        &Base::github(),
-        &repo,
-        Rol::Agente,
-    )
-    .unwrap();
-    let slug = app.slug().unwrap();
-    let bot = format!("{slug}[bot]");
-    let token_app = app.obtener(Rol::Agente).unwrap();
+    let (token_app, autor, bot) = agente_app(&arnes);
 
     let limpieza = Limpieza::nueva(&arnes);
     let rama = format!("e2e/review-{}", sufijo());
@@ -597,7 +667,7 @@ fn review_abre_el_pr_del_agente_contra_develop() {
         &url,
         "https://github.com/",
         &token_app,
-        &AutorGit::bot_github(&slug, None),
+        &autor,
         ("develop", &rama),
     );
     let vars = |v: &str| match v {
@@ -859,4 +929,34 @@ fn revision_ia_publica_el_veredicto_y_review_lo_lee() {
     assert!(r.aceptados.iter().all(|a| a.revisora == "rev:e2e"));
 
     drop(limpieza);
+}
+
+/// (f) TASK-066d (F9-4): tres clones con la App lanzan `tc2 new` a la vez
+/// contra la rama de estado real: tres IDs distintos publicados y la carrera
+/// observada en el hook. Despues la persona del token se identifica por el
+/// camino de `tc2 identidad` y `tc2 start` del agente le asigna la tarea:
+/// `asignado_a` con el id y login de `GET /user`, fila `start` del agente y
+/// el commit de estado del bot de la App. Al arrancar borra la rama de
+/// estado y asegura `personas.yml`; la deja escrita al terminar.
+#[test]
+#[ignore = "E2E: escribe en el repo de pruebas de GitHub (TC2_E2E_REPO, TC2_E2E_TOKEN, TC2_E2E_APP_ID, TC2_E2E_APP_CLAVE)"]
+fn equipo_real_contra_github() {
+    let arnes = Arnes::nuevo();
+    let (token_app, autor, bot) = agente_app(&arnes);
+    let (id, login) = arnes.persona();
+    arnes.borrar_rama(tc2::estado::RAMA);
+    arnes.asegurar_personas((id, &login));
+    let url = format!("https://github.com/{}.git", arnes.e.repo);
+    let equipo = agente_git::equipo::EquipoReal::nuevo(
+        Proveedor::GitHub,
+        (&url, "https://github.com/"),
+        &token_app,
+        &autor,
+        &sufijo(),
+    );
+    let persona = Secreto::nuevo(arnes.e.token.clone());
+    let punta = agente_git::equipo::recorrido(&equipo, persona, (id, &login));
+    let (e, c) = arnes.api("GET", &format!("/commits/{punta}"), None);
+    assert_eq!(e, 200, "{c}");
+    assert_eq!(c["commit"]["author"]["name"], bot.as_str(), "{c}");
 }
