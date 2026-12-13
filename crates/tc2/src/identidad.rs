@@ -488,6 +488,9 @@ pub enum Consulta {
     NoConsultada,
     /// Sin `origin` o con una plataforma que no se reconoce.
     NoConfigurada,
+    /// La API de la configuracion no esta en el host de `origin` ni en la
+    /// lista local `TC2_API_HOSTS` (TASK-191, N2).
+    ApiOtroHost,
     /// Sin token del rol, o con uno que la plataforma no acepta.
     SinCredenciales,
     /// No se pudo hablar con la plataforma.
@@ -505,6 +508,7 @@ impl Consulta {
         match self {
             Self::NoConsultada => "no-consultada",
             Self::NoConfigurada => "no-configurada",
+            Self::ApiOtroHost => "api-otro-host",
             Self::SinCredenciales => "sin-credenciales",
             Self::SinRed => "sin-red",
             Self::Error => "error",
@@ -551,7 +555,7 @@ pub fn conectar_produccion<'a>(
         // identidad aunque su token se acune despues (F6-1).
         let credenciales = de_entorno();
         let destino =
-            destino_de(g, dir, &credenciales.hosts_api()).map_err(|_| Consulta::NoConfigurada)?;
+            destino_de(g, dir, &credenciales.hosts_api()).map_err(|i| consulta_de_deteccion(&i))?;
         let rol = if credenciales.tiene(Rol::Persona) {
             Rol::Persona
         } else if credenciales.tiene(Rol::Agente) {
@@ -562,6 +566,21 @@ pub fn conectar_produccion<'a>(
         let plataforma = adaptador(destino, credenciales, personas.clone())
             .map_err(|_| Consulta::NoConfigurada)?;
         Ok(Conectada { plataforma, rol })
+    }
+}
+
+/// [`Consulta`] de un rechazo de [`detectar`]: la API en otro host (N2) se
+/// distingue para que el aviso diga que declarar en `TC2_API_HOSTS`, no que
+/// configurar la clave `plataforma`, que ya esta.
+fn consulta_de_deteccion(i: &Informe) -> Consulta {
+    let otro_host = i
+        .diagnostico
+        .as_ref()
+        .is_some_and(|m| m.clave().ends_with("API_OTRO_HOST"));
+    if otro_host {
+        Consulta::ApiOtroHost
+    } else {
+        Consulta::NoConfigurada
     }
 }
 

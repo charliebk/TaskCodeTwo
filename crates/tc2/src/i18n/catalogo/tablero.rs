@@ -49,6 +49,10 @@ crate::i18n::textos! {
         es: "aviso: no se consultaron los PR: no se reconoce la plataforma de origin; configura la clave plataforma o usa --sin-plataforma",
         en: "warning: pull requests were not read: the platform of origin is not recognised; set the plataforma key or use --sin-plataforma",
     }
+    AVISO_PLATAFORMA_API_OTRO_HOST {
+        es: "aviso: no se consultaron los PR: la API de la clave plataforma no esta en el host de origin y los tokens irian a otro servidor; si es tuyo, declara su host en esta maquina con TC2_API_HOSTS",
+        en: "warning: pull requests were not read: the API in the plataforma key is not on the origin host and tokens would go to another server; if it is yours, declare its host on this machine with TC2_API_HOSTS",
+    }
     AVISO_PLATAFORMA_SIN_CREDENCIALES {
         es: "aviso: no se consultaron los PR: falta un token que valga (TC2_TOKEN_AGENTE, o TC2_TOKEN_PERSONA en un terminal)",
         en: "warning: pull requests were not read: no valid token (TC2_TOKEN_AGENTE, or TC2_TOKEN_PERSONA in a terminal)",

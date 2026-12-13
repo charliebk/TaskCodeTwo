@@ -367,6 +367,7 @@ fn status_no_construye_adaptador_y_board_aguanta_los_fallos() {
     let estado_entero = "\"en-diseno\":[\"TASK-006\"],\"en-curso\":[\"TASK-002\"],\"en-revision\":[\"TASK-003\",\"TASK-004\"],\"listas\":[\"TASK-005\"]";
     for (r, nombre) in [
         (Err(Consulta::NoConfigurada), "no-configurada"),
+        (Err(Consulta::ApiOtroHost), "api-otro-host"),
         (Err(Consulta::SinCredenciales), "sin-credenciales"),
         (
             Ok(Err(Informe::nuevo("prs-abiertos", Resultado::Sinred))),
@@ -455,8 +456,9 @@ fn board_con_la_plataforma_de_produccion() {
         .collect();
     // El mock escucha en 127.0.0.1 y `origin` es un host inventado: la
     // maquina lo declara en su lista local (TASK-191). Sin ella, N2:
-    // `plataforma=no-configurada` y el mock no recibe nada.
-    let (c, out, _) = tc2(
+    // `plataforma=api-otro-host`, el aviso nombra `TC2_API_HOSTS` y el
+    // mock no recibe nada.
+    let (c, out, err) = tc2(
         &f,
         &clon,
         "es",
@@ -468,7 +470,8 @@ fn board_con_la_plataforma_de_produccion() {
         .concat(),
     );
     assert_eq!(c, Some(0), "{out}");
-    assert!(out.contains("\"plataforma\":\"no-configurada\""), "{out}");
+    assert!(out.contains("\"plataforma\":\"api-otro-host\""), "{out}");
+    assert!(err.contains("TC2_API_HOSTS"), "{err}");
     assert!(
         m.recibidas().is_empty(),
         "N2: el token salio hacia otro host"

@@ -80,9 +80,11 @@ fn escribir(e: &Entorno<'_>, idioma: Idioma) -> Result<Informe, Fallo> {
         return Err(Fallo::SinFrescura(l.frescura.anotar(i), aviso));
     }
     let c = (e.conectar)(&l.personas).map_err(|c| match c {
-        Consulta::NoConfigurada => Informe::nuevo(NOMBRE, Resultado::Rechazada)
-            .con("motivo", "plataforma")
-            .diagnostico(&txt::ESPEJO_SIN_PLATAFORMA),
+        Consulta::NoConfigurada | Consulta::ApiOtroHost => {
+            Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", "plataforma")
+                .diagnostico(&txt::ESPEJO_SIN_PLATAFORMA)
+        }
         _ => sin_persona(),
     })?;
     // Solo la persona: el agente no escribe en la plataforma en su nombre.
