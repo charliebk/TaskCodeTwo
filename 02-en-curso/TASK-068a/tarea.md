@@ -52,3 +52,8 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T09:55:59Z | diseno | agente:a0e5142a277380b26 | 12 | 41138 | 146874 | 10183 | 13 | 198207 | - | - |
+
+## Autorrevision
+
+- code-quality-reviewer — 78939b03
+- 4D — 78939b03: helper buscado (estructura de docs/auditoria/AUDITORIA-EXTERNA-2026-11-13.md, reutilizada; ningun script de auditoria), usos buscados (referencias al encargo original en todo el repo: solo la cabecera de la auditoria), criterios citados (1: bloque Encargo literal y limites; 2: informe sin retocar con veredicto y tabla), 0 tests mutados (solo documentacion)
