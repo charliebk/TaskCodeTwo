@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 331304
-tokens_implementacion: null
+tokens_implementacion: 9645118
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-12-13
@@ -46,9 +46,18 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-13T11:03:56Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T11:14:51Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-13T11:14:52Z | start | automatico | persona | 0.22.0 |
+| 2026-12-13T12:40:23Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T11:14:43Z | diseno | agente:abf679e9a79464fa2 | 16 | 64881 | 250478 | 15929 | 17 | 331304 | - | - |
+| 2026-12-13T12:40:23Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 60 | 43101 | 9579779 | 22178 | 10 | 9645118 | - | - |
+
+## Autorrevision
+
+- code-quality-reviewer — 817a808e
+- 4D — 817a808e: helper buscado (release-ensayo.sh ensayo_montar/ensayo_servir y los binarios del job build de release.yml: reutilizados en vez de un workflow nuevo que recompilara; probar-instalador.sh ya cubre PATH y redireccion), usos buscados (los 4 jobs de release.yml con matriz de sistemas), criterios citados (1: canales ejecutable y linea; 2: primera-tarea.sh con tope 900 s; 3: instalar.md), 2 mutaciones (PATH sin limpiar en ubuntu-latest: rojo real en el run 49103824766; hash alterado: el canal ejecutable no deja nada)
+
