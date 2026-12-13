@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -38,6 +38,7 @@ Pruebas contra GitHub real (parte a del plan; la parte b, GitLab y el limite de 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-13T03:39:34Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-13T03:46:26Z | approve | automatico | persona | 0.22.0 |
 
 ## Coste
 
