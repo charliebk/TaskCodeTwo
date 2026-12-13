@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 198207
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
@@ -37,3 +37,9 @@ Tarea F9-6 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F9-
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-13T09:53:28Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-13T09:55:59Z | diseno | agente:a0e5142a277380b26 | 12 | 41138 | 146874 | 10183 | 13 | 198207 | - | - |
