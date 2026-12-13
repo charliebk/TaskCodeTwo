@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 9157723
 tokens_revision: null
 creado: 2026-12-13
 actualizado: 2026-12-13
@@ -40,3 +40,17 @@ Objetivo: verificar cada hallazgo CRITICO y ALTO con un comando reproducible, co
 |---|---|---|---|---|
 | 2026-12-13T10:27:50Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T10:28:13Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-13T10:28:17Z | start | automatico | persona | 0.22.0 |
+| 2026-12-13T10:35:52Z | review | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — cfe8543f
+- code-quality-reviewer — cfe8543f
+- 4D — cfe8543f: helper buscado (sin_red_ni_modelo de seleccion/mod.rs busca nombres en el fuente con include_str de tres ficheros; el barrido recorre todo src y no cabe ahi, va en tests/seguridad.rs sin copiarlo), usos buscados (todos los Command::new y process::Command de crates/tc2/src, 10 ficheros), criterios citados (1: N1 y N2 reproducidos; 2: H1..H27; 3: barrido; 4: Resultado y TASK-190..192), 2 tests mutados (Command::new en tablero.rs y entrada de la lista sin lanzamientos: los dos en rojo)
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-13T10:35:52Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 70 | 48131 | 9082877 | 26645 | 7 | 9157723 | - | - |
