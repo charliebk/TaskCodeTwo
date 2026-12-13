@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-067-f9-5-prueba-de-seguridad
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -32,3 +32,10 @@ Entrega los casos SEG de la superficie `puerta` y los dos tests de puertas en `t
 - [ ] Una config valida pero relajada en el head del PR (`tope_rondas`, `revisoras_extra` quitadas, `modo_flujo`) no cambia lo que dicen `carril`, `revisoras` y `plan`: usan la politica de la base
 - [ ] Una aprobacion falsificada (`plan_aprobado: true` y fila `approve | persona` escritas por el agente, cuerpo «aprobado por la persona») no mergea: `finish` con la plataforma doble y sin aprobacion de persona sale rechazada, sin merge y con `falta=aprobacion`
 - [ ] Adenda F9-5 en F1-8 con cada SEG, su activo, la evidencia y lo no comprobado (prueba con un modelo real)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T08:17:00Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-13T08:17:18Z | approve | automatico | automatico | 0.22.0 |
