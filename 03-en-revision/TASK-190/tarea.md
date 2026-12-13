@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 11703795
-tokens_revision: null
+tokens_revision: 2807473
 creado: 2026-12-13
 actualizado: 2026-12-13
 dependencias: []
@@ -50,3 +50,8 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N1, A
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T17:24:02Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 80 | 364421 | 11315901 | 23393 | 15 | 11703795 | - | - |
+| 2026-12-13T17:29:03Z | revision | agente:a9b138ace5c3b5831 | 26 | 99781 | 1047693 | 7455 | 1 | 1154955 | 1 | rust-wasm-reviewer |
+| 2026-12-13T17:29:03Z | revision | agente:a320f32061d8080f0 | 34 | 114227 | 1525233 | 13024 | 12 | 1652518 | 1 | code-quality-reviewer |
+- rust-wasm-reviewer — 139a1dec
+- code-quality-reviewer — 139a1dec
+- 4D ronda 1 — 139a1dec: helper buscado (Indice::por_nombre, candidatos, es_script y Indice::versionado para nombra_ejecutable; con_lista de globs-sin-ficheros como en confiar; cierre::huella y Fichero reales en el test), usos buscados (insuficiente es el unico criterio de estado y confiar; CIERRE_VACIO solo en confiar), criterios citados (1: sin-ejecutable con README.md y cierre-vacio con glob vacio; 2: entrada antigua con la huella real en cmd y sh), 3 tests mutados (nombra_ejecutable siempre cierto, sin la regla de estado, sin globs-sin-ficheros: cada uno rojo)
