@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 9466057
-tokens_revision: null
+tokens_revision: 3025350
 creado: 2026-12-13
 actualizado: 2026-12-13
 dependencias: []
@@ -50,3 +50,8 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N3, M
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T23:48:55Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 56 | 30964 | 9414675 | 20362 | 12 | 9466057 | - | - |
+| 2026-12-13T23:59:12Z | revision | agente:ac219528a95a3eed9 | 52 | 106060 | 2257482 | 17040 | 4 | 2380634 | 1 | rust-wasm-reviewer |
+| 2026-12-13T23:59:12Z | revision | agente:af30a1a6751d0c423 | 16 | 89010 | 549794 | 5896 | 4 | 644716 | 1 | code-quality-reviewer |
+- rust-wasm-reviewer — 5c4c7011
+- code-quality-reviewer — 5c4c7011
+- 4D ronda 2 — 5c4c7011: helper buscado (sin helper nuevo), usos buscados (ruta_sin_hooks solo en sin_hooks y el test), criterios citados (1 y 3; IMP-1/IMP-2 y MEN de la ronda 1), 1 test mutado (vuelta a /dev/null en Windows: rojo el unitario)
