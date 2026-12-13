@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-071, TASK-064c, TASK-068, TASK-091, TASK-129, TASK-180b, TASK-189
+- **En marcha:** TASK-068 (en diseño)
+- **Listas para empezar:** TASK-071, TASK-064c, TASK-091, TASK-129, TASK-180b, TASK-189
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -240,7 +240,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 6 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
 | 7 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c | espera a TASK-064c |
 | — | TASK-188 | variantes reales GitLab y limite F2-13 (parte b de TASK-066d) | — | TASK-066d | ✅ terminada |
-| 8 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-188, TASK-067b | lista para empezar |
+| 8 | TASK-068 | F9-6 Auditoria externa repetida con el mismo encargo | — | TASK-188, TASK-067b | ▶ en diseño |
 | 9 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-068, TASK-069, TASK-071, TASK-092, TASK-093 |
 | 10 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | lista para empezar |
 
