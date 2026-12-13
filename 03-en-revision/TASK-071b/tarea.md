@@ -41,6 +41,7 @@ Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E 
 | 2026-12-13T13:15:43Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T13:15:44Z | start | automatico | persona | 0.22.0 |
 | 2026-12-13T13:29:57Z | review | automatico | persona | 0.22.0 |
+| 2026-12-13T13:33:59Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
