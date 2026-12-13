@@ -7,7 +7,7 @@ etiquetas: [seguridad]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-190-confianza-de-verificar-con-cierre-vacio
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -36,3 +36,4 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N1, A
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-13T13:54:16Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-13T13:55:23Z | approve | automatico | automatico | 0.22.0 |
