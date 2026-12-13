@@ -38,3 +38,8 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N2, A
 | 2026-12-13T18:14:05Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T18:15:55Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T18:15:56Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+- rust-wasm-reviewer — 1cd761e1
+- code-quality-reviewer — 1cd761e1
+- 4D — 1cd761e1: helper buscado (partir_url y Base para el host; el lector de entorno de credenciales.rs en vez de std::env nuevo; comun::catalogo y el mock que cuenta peticiones), usos buscados (los tres llamadores de detectar: identidad::destino_de/destino_de_url con board, review y resolver, e init/inventario), criterios citados (1: rechazo sin peticiones en identidad y board; 2: TC2_API_HOSTS acepta; 3: SEG-11), 3 tests mutados (sin la comprobacion de host, lista que acepta todo, SEG-11 sin la comprobacion: cada uno rojo)
