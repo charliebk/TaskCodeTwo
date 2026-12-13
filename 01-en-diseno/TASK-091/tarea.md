@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-13
 dependencias: [TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e]
 ---
 ## Objetivo
@@ -33,3 +33,9 @@ Contexto (Carlos, 2026-11-14, RR-18, imprescindible): hoy se hace por instrucci�
 ## Criterios de aceptacion
 - [ ] Por la mañana: PR del lote, informe y ninguna integración en rojo
 - [ ] Cumple lo que pide la tarea F9-4b del plan y los requisitos que cita
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T13:36:53Z | plan | automatico | persona | 0.22.0 |

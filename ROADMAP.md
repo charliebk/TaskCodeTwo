@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-064c, TASK-091, TASK-190, TASK-191, TASK-192, TASK-129, TASK-180b, TASK-189, TASK-193, TASK-194, TASK-195
+- **En marcha:** TASK-091 (en diseño)
+- **Listas para empezar:** TASK-064c, TASK-190, TASK-191, TASK-192, TASK-129, TASK-180b, TASK-189, TASK-193, TASK-194, TASK-195
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -244,7 +244,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-068a | encargo y auditoria volcada sin retocar (parte a de TASK-068) | — | TASK-188, TASK-067b | ✅ terminada |
 | — | TASK-068b | verificacion, comparacion, barrido y seguimientos (parte b de TASK-068) | — | TASK-068a | ✅ terminada |
 | 7 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-069, TASK-071b, TASK-092, TASK-093 | espera a TASK-069, TASK-092, TASK-093 |
-| 8 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | lista para empezar |
+| 8 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | ▶ en diseño |
 | 9 | TASK-190 | Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) | — | — | lista para empezar |
 | 10 | TASK-191 | plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) | — | — | lista para empezar |
 | 11 | TASK-192 | Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) | simple | — | lista para empezar |
