@@ -449,5 +449,34 @@ los procesos y el autoborrado en memoria (nunca los de la máquina), y en
 de usuario y el `tc2.exe` en marcha. Hasta el primer push con ese paso, **no
 verificado** en CI (TASK-078).
 
-Los runners no son máquinas limpias (traen curl, gh y Node). La prueba en
-máquinas limpias de verdad es de F9-9a (TASK-071).
+Los runners no son máquinas limpias (traen curl, gh y Node). El job
+`primera-tarea` de `release.yml` (F9-9a, TASK-071a) se acerca todo lo que
+puede, con `.github/scripts/primera-tarea.sh`:
+
+- Antes de medir, quita `gh`, `node` y `npm` del PATH y falla si siguen. En
+  `ubuntu-latest` borra sus binarios de `/usr/bin`, solo en el runner.
+- Instala por los dos canales:
+  - **Ejecutable**: lo baja, comprueba el hash con `SHA256SUMS` y lo arranca.
+    Con un `SHA256SUMS` alterado no queda nada.
+  - **Línea de una orden.**
+- Recorre `doctor`, `init`, `new` y `plan` en un repo nuevo con un remoto
+  bare. Tope: 15 minutos.
+
+Verificado el 2026-12-13 (run 49107490333, release de ensayo servida en
+127.0.0.1). En todos, `plan` para con `motivo=origin`: sin plataforma
+(GitHub o GitLab) no hay `plan` ni `start`, el hallazgo N8 de
+[la auditoría externa](../auditoria/AUDITORIA-EXTERNA-2026-12-13.md).
+
+| Sistema | Runner | Ejecutable | Línea | Primera tarea hasta `new` |
+|---|---|---|---|---|
+| Windows | `windows-latest` | sí | sí | 6 s |
+| macOS | `macos-latest` | sí | sí | 4 s |
+| Linux | `ubuntu-latest` | sí | sí | 0 s |
+| Linux | contenedor `ubuntu:24.04` con solo git, curl y certificados | sí | sí | 0 s |
+
+**No verificado:**
+- Máquinas físicas limpias de macOS y Linux: no las hay.
+- La línea contra una release publicada: todavía no hay ninguna.
+- El ciclo completo hasta `finish` con PR y aprobación de una persona: lo
+  mide el ensayo de la guía (TASK-071b).
+- El canal del marketplace: el plugin no es instalable (hallazgo N6).
