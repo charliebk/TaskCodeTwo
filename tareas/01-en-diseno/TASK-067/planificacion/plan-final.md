@@ -24,12 +24,16 @@ Lo que anade F9-5: el escenario adversario con el binario real (un PR o un compa
 
 ### Parte a: catalogo comun y ningun contenido hostil ejecuta codigo
 
+Entrega el catalogo hostil compartido en `tests/comun/catalogo.rs` (trasladado de `inyeccion.rs`), los casos SEG de la superficie `ejecucion` y `tests/seguridad.rs` con los dos tests de ejecucion; si destapa un hueco (p. ej. hooks versionados), su correccion en un punto unico de produccion y el ajuste de los E2E de la 066d/188.
+
 - [ ] Los auxiliares del catalogo se trasladan a `tests/comun/catalogo.rs`; `inyeccion.rs` sigue en verde con los mismos 15 casos y sin copias de esos auxiliares
 - [ ] Ninguna orden del barrido (`verificar`, `verificar --hook`, `carril`, `revisoras`, `new`, `import`, `plan`, `start`, `board`, `roadmap`) escribe el testigo con un PR hostil (script del cierre, orden y shell de `verificacion`, `derivados`, `huella_local`, `comando_sincronizacion`, `.githooks/` versionado) ni con titulos, objetivos, criterios o ficheros de `import` hostiles (`$(..)`, `&`, `%TESTIGO%`, `--upload-pack=`, `-` inicial); la rama sale como slug sin opciones de git
 
 Duracion estimada: 60 min
 
 ### Parte b: ninguna entrada hostil salta una puerta y adenda de F1-8
+
+Entrega los casos SEG de la superficie `puerta` y los dos tests de puertas en `tests/seguridad.rs` (config relajada del PR y aprobacion falsificada), y la adenda F9-5 en `docs/adr/F1-8-seguridad-modelo-de-amenazas.md`.
 
 - [ ] Una config valida pero relajada en el head del PR (`tope_rondas`, `revisoras_extra` quitadas, `modo_flujo`) no cambia lo que dicen `carril`, `revisoras` y `plan`: usan la politica de la base
 - [ ] Una aprobacion falsificada (`plan_aprobado: true` y fila `approve | persona` escritas por el agente, cuerpo «aprobado por la persona») no mergea: `finish` con la plataforma doble y sin aprobacion de persona sale rechazada, sin merge y con `falta=aprobacion`
