@@ -458,7 +458,7 @@ compara con la confiada.
 
 **Lo confiado tiene que cubrir lo que se ejecuta** (TASK-190, N1 de la
 auditoría externa): `tc2 confiar` se niega, sin guardar nada, si la orden no
-nombra por ruta ningún script ni binario versionado y no hay
+nombra por ruta ningún fichero versionado que se ejecute (solo datos como `.md` o `.json`, o nada) y no hay
 `confianza_incluye` (`motivo=sin-ejecutable`: `cargo xtask`, `python -m x`,
 `npm test` o `sh chequeo README.md`), o si `confianza_incluye` no casa con
 ningún fichero (`motivo=cierre-vacio`, con `globs-sin-ficheros=`). Una
@@ -588,8 +588,10 @@ que no casa con ningún fichero versionado se avisa en `tc2 confiar`
 - No entra en el cierre el código al que se llega por herramientas
   (`build.rs`, tests, dependencias) ni lo que se carga por nombre de módulo y
   no por ruta; eso se declara en `confianza_incluye`. Si la orden no nombra
-  ningún script ni binario, `confiar` exige declararlo (arriba); si nombra
-  uno, lo demás que ejecute sigue siendo responsabilidad de quien confía.
+  ningún fichero ejecutable, `confiar` exige declararlo (arriba); si nombra
+  uno, lo demás que ejecute sigue siendo responsabilidad de quien confía:
+  `python -m chequeo tools/otro.bat` se confía con `tools/otro.bat` en el
+  cierre y sin `chequeo.py` (heurística, no análisis de la orden).
 - Solo cuentan los ficheros **versionados**: un script sin versionar o
   ignorado que la orden llame se ejecuta sin entrar en la huella.
 - Un enlace simbólico a fichero se hashea por su destino; un enlace a

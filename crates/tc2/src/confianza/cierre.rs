@@ -125,30 +125,41 @@ impl Indice {
     }
 }
 
-/// Si la orden nombra por ruta algun fichero versionado que se ejecuta: un
-/// script (`es_script`) o un binario `.exe`/`.com` (TASK-190, ronda 1 de
-/// revision: `sh chequeo README.md` nombra un fichero, pero no lo que
-/// ejecuta). Sin esto, y sin `confianza_incluye`, `confiar` se niega.
+/// Si la orden nombra por ruta algun fichero versionado que puede ser lo que
+/// ejecuta: cualquiera que no sea de datos (`es_datos`). TASK-190: `sh
+/// chequeo README.md` nombra un fichero, pero no lo que ejecuta (ronda 1);
+/// `ruby tasks/build.rb` o `java -jar tools/x.jar` si (ronda 2). Sin esto, y
+/// sin `confianza_incluye`, `confiar` se niega. Es una heuristica: una orden
+/// que nombra otro fichero ejecutable y no el que corre (`python -m x
+/// tools/otro.bat`) pasa; ese limite es el de F1-8 y queda documentado.
 pub fn nombra_ejecutable(indice: &Indice, orden: &str) -> bool {
     !indice.por_nombre(orden).is_empty()
         || candidatos(orden, "")
             .iter()
             .filter_map(|c| indice.versionado(c))
-            .any(|r| es_script(r) || es_binario(r))
+            .any(|r| !es_datos(r))
 }
 
-fn es_binario(ruta: &str) -> bool {
-    let nombre = ruta.rsplit('/').next().unwrap_or(ruta).to_ascii_lowercase();
-    nombre.ends_with(".exe") || nombre.ends_with(".com")
+/// Extensiones de ficheros que una orden lee pero no ejecuta.
+const DATOS: &[&str] = &[
+    "md", "txt", "rst", "adoc", "json", "yml", "yaml", "toml", "lock", "csv", "tsv", "xml", "html",
+    "ini", "cfg", "conf", "log", "png", "jpg", "jpeg", "gif", "svg", "pdf",
+];
+
+fn es_datos(ruta: &str) -> bool {
+    DATOS.contains(&extension(ruta).as_str())
+}
+
+fn extension(ruta: &str) -> String {
+    let nombre = ruta.rsplit('/').next().unwrap_or(ruta);
+    match nombre.rfind('.') {
+        Some(i) if i > 0 => nombre[i + 1..].to_ascii_lowercase(),
+        _ => String::new(),
+    }
 }
 
 fn es_script(ruta: &str) -> bool {
-    let nombre = ruta.rsplit('/').next().unwrap_or(ruta);
-    let ext = match nombre.rfind('.') {
-        Some(i) if i > 0 => nombre[i + 1..].to_ascii_lowercase(),
-        _ => String::new(),
-    };
-    SCRIPT.contains(&ext.as_str())
+    SCRIPT.contains(&extension(ruta).as_str())
 }
 
 /// Une `base` y `rel` y quita `.` y `..`. `None` si sale del arbol o es

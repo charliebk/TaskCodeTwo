@@ -947,6 +947,33 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
     assert!(c.se_ejecuto(), "la orden confiada no se ejecuto");
 }
 
+/// TASK-190, ronda 2 de revision: un fichero versionado que no es de datos
+/// (`ruby tools/build.rb`, `java -jar tools/x.jar`) basta para confiar sin
+/// `confianza_incluye`; solo los de datos (`README.md`) no.
+#[test]
+fn una_orden_que_nombra_un_fichero_no_de_datos_se_confia() {
+    let c = Caso::nuevo("verificar-nombra-ejecutable");
+    let shell = if cfg!(windows) { "cmd" } else { "sh" };
+    escribir(&c.repo, "tools/build.rb", "puts 1\n");
+    escribir(&c.repo, "tools/x.jar", "PK");
+    for comando in ["ruby tools/build.rb", "java -jar tools/x.jar"] {
+        escribir(
+            &c.repo,
+            ".taskcode/config.yml",
+            &config_orden(comando, shell, None),
+        );
+        commitear(&c, comando);
+        let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+        assert_eq!(o.status.code(), Some(0), "{comando}: {}", volcado(&o));
+        assert_eq!(
+            clave(&o, "ficheros").as_deref(),
+            Some("1"),
+            "{comando}: {}",
+            volcado(&o)
+        );
+    }
+}
+
 /// TASK-190, criterio 2 en una maquina ya expuesta: una entrada que guardo
 /// una version anterior con el cierre vacio (y la huella que daba) ya no es
 /// `confiado`: `verificar` da `cambiado` y no ejecuta nada.
