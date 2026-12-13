@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-091 (en diseño)
-- **Listas para empezar:** TASK-064c, TASK-191, TASK-192, TASK-129, TASK-180b, TASK-189, TASK-193, TASK-194, TASK-195, TASK-196
+- **Listas para empezar:** TASK-064c, TASK-191, TASK-192, TASK-129, TASK-180b, TASK-189, TASK-193, TASK-194, TASK-195, TASK-196, TASK-197
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -266,7 +266,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-66 de 72 terminadas.
+66 de 73 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -342,3 +342,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 21 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | simple | — | lista para empezar |
 | 22 | TASK-195 | Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b) | simple | — | lista para empezar |
 | 23 | TASK-196 | Revision IA sin API de pago (subagente o suscripcion) | alta | — | lista para empezar |
+| 25 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
