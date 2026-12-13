@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
 asignado_a: charlie.bk@gmail.com
@@ -33,6 +33,23 @@ Pruebas contra GitHub real (parte a del plan; la parte b, GitLab y el limite de 
 - [x] Identidad real en GitHub: el `asignado_a` publicado tras `start` lleva el id y login de `GET /user` del token de persona; la fila `start` dice `decidido_por` `agente` y el commit de estado es del bot de la App 5832411
 - [x] Los E2E refactorizados de GitHub (`persona_aprueba_pr_del_agente`, `review_abre_el_pr_del_agente_contra_develop`) siguen en verde con red, y la suite local sin `--ignored` en verde
 
+## Resultado
+
+Implementado (commits 0da3a0e5 y b5aa0d0f, solo tests): recorrido comun `agente_git::equipo` (tres clones del agente contra el remoto real, hook `pre-push` que registra los pushes y espera 2 s, `identificar` por el camino de produccion de `tc2 identidad`) y el test `#[ignore]` `plataforma_e2e::equipo_real_contra_github`. Al arrancar borra `taskcodetwo/tareas` y asegura `.taskcode/personas.yml` en `develop` (se escribio una vez, el 2026-12-13, en `charliebk/taskcodetwo-e2e-github`). 4D: `clonar` sale de `preparar_rama`, `agente_app` unifica las dos copias de la App y `hasta_no_agotada` el bucle de `equipo.rs`.
+
+Verificacion:
+- `equipo_real_contra_github` en verde dos de dos (47 s); lo repitio el revisor (51 s).
+- Con red, `persona_aprueba_pr_del_agente` y `review_abre_el_pr_del_agente_contra_develop` en verde tras la refactorizacion (75 s los tres juntos).
+- Suite completa de `tc2` en verde (57 binarios) y clippy `--all-targets -D warnings` limpio.
+- Mutaciones contra GitHub real, todas en rojo:
+  - rechazo del push sin reintento: `new denegada`. Prueba que GitHub rechazo de verdad un push de la carrera.
+  - agente tomado como persona: rojo en la fila `start`.
+  - (revisor) `asignado_a` con otro id: rojo.
+
+Fuera de esta parte: GitLab real y la declaracion del limite de F2-13 van en TASK-188 (Carlos decidio trocear; `taskctl` no trocea una parte).
+
+Revision (ronda 1, aprobada con correcciones): MEN-1 (la documentacion de `a_la_vez` y de `hasta_no_agotada` estaba mezclada), corregido en b5aa0d0f.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -41,6 +58,7 @@ Pruebas contra GitHub real (parte a del plan; la parte b, GitLab y el limite de 
 | 2026-12-13T03:46:26Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-13T03:46:28Z | start | automatico | persona | 0.22.0 |
 | 2026-12-13T04:34:43Z | review | automatico | persona | 0.22.0 |
+| 2026-12-13T05:03:23Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -58,3 +76,11 @@ Pruebas contra GitHub real (parte a del plan; la parte b, GitLab y el limite de 
 ## Verificacion ligera
 
 - 2026-12-13T04:41:25Z: ronda 1; commit revisado 9cffbd2812a1b00bc4a8e560ddc39ac2b3bb0995; commit verificado b5aa0d0f6bc21ec7e28118cacae9bb6eee4163bf; ficheros: crates/tc2/tests/comun/mod.rs; corregidos: ninguno; pendientes: ninguno
+- 4D menores — b5aa0d0f: usos buscados (solo comentarios de `a_la_vez` y `hasta_no_agotada`), 0 tests mutados (sin cambio de codigo)
+
+## Duracion
+
+- Estimada: 150 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 77 min
+- Paso de la hora: 77 min reales frente a 150 estimados
+- Cierre (finish): 1304 s, de 2026-12-13T04:41:39Z a 2026-12-13T05:03:23Z
