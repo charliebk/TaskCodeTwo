@@ -125,6 +125,23 @@ impl Indice {
     }
 }
 
+/// Si la orden nombra por ruta algun fichero versionado que se ejecuta: un
+/// script (`es_script`) o un binario `.exe`/`.com` (TASK-190, ronda 1 de
+/// revision: `sh chequeo README.md` nombra un fichero, pero no lo que
+/// ejecuta). Sin esto, y sin `confianza_incluye`, `confiar` se niega.
+pub fn nombra_ejecutable(indice: &Indice, orden: &str) -> bool {
+    !indice.por_nombre(orden).is_empty()
+        || candidatos(orden, "")
+            .iter()
+            .filter_map(|c| indice.versionado(c))
+            .any(|r| es_script(r) || es_binario(r))
+}
+
+fn es_binario(ruta: &str) -> bool {
+    let nombre = ruta.rsplit('/').next().unwrap_or(ruta).to_ascii_lowercase();
+    nombre.ends_with(".exe") || nombre.ends_with(".com")
+}
+
 fn es_script(ruta: &str) -> bool {
     let nombre = ruta.rsplit('/').next().unwrap_or(ruta);
     let ext = match nombre.rfind('.') {

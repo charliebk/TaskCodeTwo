@@ -454,7 +454,17 @@ tc2 verificar --perfil rapida --hook    # lo mismo, devuelto como lo espera el e
 trabajo** (D3a), calcula la huella de la orden (con la shell) y de lo que
 ejecuta (los scripts versionados que nombra y, a su vez, los que nombran
 estos, con `%~dp0` resuelto, más los globs de `confianza_incluye`) y la
-compara con la confiada:
+compara con la confiada.
+
+**Lo confiado tiene que cubrir lo que se ejecuta** (TASK-190, N1 de la
+auditoría externa): `tc2 confiar` se niega, sin guardar nada, si la orden no
+nombra por ruta ningún script ni binario versionado y no hay
+`confianza_incluye` (`motivo=sin-ejecutable`: `cargo xtask`, `python -m x`,
+`npm test` o `sh chequeo README.md`), o si `confianza_incluye` no casa con
+ningún fichero (`motivo=cierre-vacio`, con `globs-sin-ficheros=`). Una
+confianza que guardó una versión anterior en ese caso deja de valer
+(`confianza=cambiado`). Para esas órdenes se declaran en `confianza_incluye`
+los ficheros que ejecutan (p. ej. `xtask/**` y `Cargo.lock`).
 
 | Estado | Qué hace `tc2 verificar` |
 |---|---|
@@ -577,7 +587,9 @@ que no casa con ningún fichero versionado se avisa en `tc2 confiar`
 
 - No entra en el cierre el código al que se llega por herramientas
   (`build.rs`, tests, dependencias) ni lo que se carga por nombre de módulo y
-  no por ruta; eso se declara en `confianza_incluye`.
+  no por ruta; eso se declara en `confianza_incluye`. Si la orden no nombra
+  ningún script ni binario, `confiar` exige declararlo (arriba); si nombra
+  uno, lo demás que ejecute sigue siendo responsabilidad de quien confía.
 - Solo cuentan los ficheros **versionados**: un script sin versionar o
   ignorado que la orden llame se ejecuta sin entrar en la huella.
 - Un enlace simbólico a fichero se hashea por su destino; un enlace a

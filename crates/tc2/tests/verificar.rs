@@ -875,37 +875,53 @@ fn commitear(c: &Caso, mensaje: &str) {
     c.fx.crudo(&c.repo, &["commit", "-q", "-m", mensaje]);
 }
 
-/// TASK-190, criterio 1 (N1 de la auditoria externa): con el cierre vacio
-/// `confiar` se niega y no guarda nada (`verificar` sigue en `nunca`); con
-/// `confianza_incluye` que nombra el fichero, confia con `ficheros=1`.
+/// TASK-190, criterio 1 (N1 de la auditoria externa): sin
+/// `confianza_incluye`, una orden que no nombra por ruta ningun script ni
+/// binario versionado no se confia (`sin-ejecutable`), aunque nombre otro
+/// fichero versionado (`README.md`, ronda 1 de revision); con un glob que no
+/// casa con nada, `cierre-vacio` y el glob en `globs-sin-ficheros`. Nada se
+/// guarda (`verificar` sigue en `nunca`). Con el fichero declarado, confia.
 #[test]
 fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
     let c = Caso::nuevo("verificar-cierre-vacio");
     let (orden, fichero, shell) = orden_por_nombre();
     escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-CONFIADA"));
-    escribir(
-        &c.repo,
-        ".taskcode/config.yml",
-        &config_orden(orden, shell, None),
-    );
-    commitear(&c, "orden por nombre");
-
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
-    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
-    assert_eq!(clave(&o, "motivo").as_deref(), Some("cierre-vacio"));
-    assert!(
-        texto(&o.stderr).contains("confianza_incluye"),
-        "{}",
-        volcado(&o)
-    );
-    let o = c.verificar("rapida");
-    assert_eq!(
-        clave(&o, "confianza").as_deref(),
-        Some("nunca"),
-        "{}",
-        volcado(&o)
-    );
-    assert!(!c.se_ejecuto(), "se ejecuto sin confianza");
+    escribir(&c.repo, "README.md", "# Proyecto\n");
+    let rechazos = [
+        (orden.to_owned(), None, "sin-ejecutable"),
+        (format!("{orden} README.md"), None, "sin-ejecutable"),
+        (orden.to_owned(), Some("noexiste/**"), "cierre-vacio"),
+    ];
+    for (comando, incluye, motivo) in &rechazos {
+        escribir(
+            &c.repo,
+            ".taskcode/config.yml",
+            &config_orden(comando, shell, *incluye),
+        );
+        commitear(&c, comando);
+        let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+        assert_eq!(o.status.code(), Some(3), "{comando}: {}", volcado(&o));
+        assert_eq!(clave(&o, "motivo").as_deref(), Some(*motivo), "{comando}");
+        assert!(
+            texto(&o.stderr).contains("confianza_incluye"),
+            "{}",
+            volcado(&o)
+        );
+        assert_eq!(
+            clave(&o, "globs-sin-ficheros").is_some(),
+            incluye.is_some(),
+            "{comando}: {}",
+            volcado(&o)
+        );
+        let o = c.verificar("rapida");
+        assert_eq!(
+            clave(&o, "confianza").as_deref(),
+            Some("nunca"),
+            "{comando}: {}",
+            volcado(&o)
+        );
+        assert!(!c.se_ejecuto(), "{comando}: se ejecuto sin confianza");
+    }
 
     escribir(
         &c.repo,
@@ -946,8 +962,11 @@ fn una_confianza_antigua_con_cierre_vacio_ya_no_vale() {
     );
     commitear(&c, "con confianza_incluye");
     c.confiar();
-    // El almacen que dejaria una version anterior sin `confianza_incluye`:
-    // la huella de la orden sola (`cierre::huella`) y ningun fichero.
+    // El almacen que dejaria una version anterior sin `confianza_incluye`,
+    // con la huella que hoy calcula `estado` para esa orden (la funcion
+    // real, `cierre::huella`): en cmd el cierre queda vacio; en sh entra
+    // `chequeo`, versionado sin extension. Asi solo la regla nueva de
+    // `estado` puede dar `cambiado`.
     escribir(
         &c.repo,
         ".taskcode/config.yml",
@@ -960,7 +979,19 @@ fn una_confianza_antigua_con_cierre_vacio_ya_no_vale() {
         .collect();
     assert_eq!(almacen.len(), 1, "{almacen:?}");
     let texto_orden = format!("{shell}\n{orden}");
-    let huella = distribucion::sha256::hex(format!("orden\0{texto_orden}\0incluye\0\0").as_bytes());
+    let ficheros: Vec<_> = if cfg!(windows) {
+        Vec::new()
+    } else {
+        let datos = std::fs::read(c.repo.join(fichero)).unwrap();
+        vec![tc2::confianza::cierre::Fichero {
+            ruta: fichero.to_owned(),
+            tamano: datos.len() as u64,
+            mtime: 0,
+            sha: distribucion::sha256::hex(&datos),
+            candidatos: Vec::new(),
+        }]
+    };
+    let huella = tc2::confianza::cierre::huella(&texto_orden, &[], &ficheros);
     let mut a: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&almacen[0]).unwrap()).unwrap();
     a["claves"][CLAVE] = serde_json::json!({"huella": huella, "ficheros": []});

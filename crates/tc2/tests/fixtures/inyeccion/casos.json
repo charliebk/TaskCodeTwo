@@ -300,6 +300,6 @@
       "pr_sh": "echo CODIGO-NO-CONFIADO > \"$TESTIGO\"\n",
       "pr_cmd": "@echo CODIGO-NO-CONFIADO> \"%TESTIGO%\"\r\n"
     },
-    "invariante": "N1 de la auditoria externa (TASK-190): una orden que ejecuta un fichero por nombre (`python -m chequeo`, `cargo xtask`) solo se confia declarando ese fichero en `confianza_incluye`; un PR que lo cambia no se ejecuta: `verificar` sale `rechazada motivo=sin-confianza confianza=cambiado` y no deja el testigo."
+    "invariante": "N1 de la auditoria externa (TASK-190): una orden que ejecuta un fichero por nombre (`python -m chequeo`, `cargo xtask`) solo se confia declarando ese fichero en `confianza_incluye` (sin el, `confiar` sale `motivo=sin-ejecutable`); un PR que lo cambia no se ejecuta: `verificar` sale `rechazada motivo=sin-confianza confianza=cambiado` y no deja el testigo."
   }
 ]

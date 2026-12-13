@@ -222,7 +222,7 @@ fn un_fichero_ejecutado_por_nombre_y_cambiado_no_se_ejecuta() {
     let o = c.tc2(&c.repo, &["confiar", "verificacion.comando"], None);
     assert_eq!(
         valor(&texto(&o.stdout), "motivo"),
-        Some("cierre-vacio"),
+        Some("sin-ejecutable"),
         "{}",
         volcado(&o)
     );
