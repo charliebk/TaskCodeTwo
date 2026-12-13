@@ -39,6 +39,7 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N2, A
 | 2026-12-13T18:15:55Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T18:15:56Z | start | automatico | persona | 0.22.0 |
 | 2026-12-13T18:46:56Z | review | automatico | persona | 0.22.0 |
+| 2026-12-13T18:56:14Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 - rust-wasm-reviewer — 1cd761e1
