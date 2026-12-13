@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 159061
 tokens_implementacion: 10873619
-tokens_revision: 2257440
+tokens_revision: 3210385
 creado: 2026-12-13
 actualizado: 2026-12-13
 dependencias: [TASK-071a]
@@ -51,6 +51,7 @@ Objetivo: un subagente sin contexto sigue solo `docs/guia.md` desde un repo E2E 
 | 2026-12-13T13:29:57Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 124 | 50139 | 9082880 | 26151 | 9 | 9159294 | - | - |
 | 2026-12-13T13:29:57Z | implementacion | agente:a2880bf2dc963a057 | 50 | 87123 | 1615684 | 11468 | 3 | 1714325 | - | - |
 | 2026-12-13T13:33:48Z | revision | agente:ac3c4652485ebc526 | 46 | 97575 | 2142322 | 17497 | 2 | 2257440 | 1 | - |
+| 2026-12-13T13:35:35Z | revision | agente:aa0b7a29b4f8d8a1c | 20 | 89301 | 850198 | 13426 | 8 | 952945 | 2 | - |
 
 ## Resultado
 
@@ -114,6 +115,10 @@ TASK-193 «Plugin instalable desde el marketplace (N6)».
 127.0.0.1 (no hay release publicada). El ensayo de la guia uso un `tc2.exe` de
 develop copiado a mano: no verifica ningun canal de instalacion en esta maquina.
 
+### Revision
+- Ronda 1 (code-quality-reviewer, cambios-solicitados): IMP-1 (Windows x64 «verificado en esta maquina» sin pasar por ningun canal) corregido; MEN-1 (filas fuera de la matriz sub-afirmadas), MEN-2 (criterio 1 parcial) y MEN-3 (registro del ensayo a `aceptacion/`) corregidos; MEN-4 (TASK-195 sin criterio propio para G4-G6) aceptado.
+- Ronda 2 (verificacion acotada, aprobada): MEN-5 aceptado — en las celdas Ejecutable de Windows arm64, macOS x64 y Linux arm64 la prueba mas directa del binario es `humo` (sha256 y arranque, verde en el mismo run), no `instaladores-ensayo`.
+
 ### Seguimiento
 - TASK-193: plugin instalable (N6).
 - TASK-194: MENORES de `primera-tarea.sh` (MEN-1, 2, 4 y 5 de la 071a).
@@ -125,3 +130,7 @@ develop copiado a mano: no verifica ningun canal de instalacion en esta maquina.
 
 - code-quality-reviewer — a3ea5609
 - 4D ronda 2 — a3ea5609: helper buscado (run 49107490333 como unica fuente de las celdas, sin la maquina local), usos buscados (las 6 filas de la tabla y la nota de debajo), criterios citados (IMP-1 y MEN-1..3 de la ronda 1), 1 comprobacion mutada (celda de Windows x64 con 'esta maquina': contradice que el ensayo uso tc2.exe copiado)
+
+## Verificacion de documentacion
+
+- 2026-12-13T13:35:40Z: la tarea solo cambia documentacion (12 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
