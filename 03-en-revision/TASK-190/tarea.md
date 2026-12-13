@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [seguridad]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-190-confianza-de-verificar-con-cierre-vacio
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 11703795
 tokens_revision: null
 creado: 2026-12-13
 actualizado: 2026-12-13
@@ -38,8 +38,15 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N1, A
 | 2026-12-13T13:54:16Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T13:55:23Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T13:55:24Z | start | automatico | persona | 0.22.0 |
+| 2026-12-13T17:24:02Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 - rust-wasm-reviewer — 7141d9d9
 - code-quality-reviewer — 7141d9d9
 - 4D — 7141d9d9: helper buscado (cierre::calcular, Indice::script/rutas, Calculo, error_de_cierre y Rechazada con motivo como glob-invalido; comun::verificacion::Caso y comun::catalogo para SEG-10), usos buscados (Indice::script en la orden y en los candidatos de scripts: solo cambia el de la orden; estado y confiar son los dos puntos de entrada de la huella), criterios citados (1: cierre-vacio; 2: SEG-10 y entrada antigua; 3: binario versionado), 3 tests mutados (sin el rechazo, sin la regla de estado, Indice::script en la orden: cada uno rojo)
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-13T17:24:02Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 80 | 364421 | 11315901 | 23393 | 15 | 11703795 | - | - |
