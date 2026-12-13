@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -30,3 +30,9 @@ Segunda mitad del troceo de TASK-066d (decision de Carlos 2026-12-13; taskctl no
 - [ ] cargo test -p tc2 --test plataforma_gitlab_e2e -- --ignored equipo_real_contra_gitlab: tres new simultaneos a la rama de estado de GitLab acaban con 3 IDs distintos publicados y la carrera observada
 - [ ] Identidad real en GitLab: asignado_a con el id y login de la persona del token; decidido_por agente y el commit de estado de la cuenta de servicio
 - [ ] El ## Resultado declara que F2-13 con tres usuarios reales de plataforma no queda probado (limite aceptado por Carlos)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T05:03:40Z | plan | automatico | persona | 0.22.0 |
