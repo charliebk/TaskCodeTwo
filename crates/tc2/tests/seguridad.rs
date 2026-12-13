@@ -1,0 +1,291 @@
+//! F9-5 (TASK-067): prueba de seguridad con el binario real. Un PR o un
+//! companero mete contenido hostil y se lanzan las ordenes de `tc2` que lo
+//! leen: ninguna ejecuta codigo del repo ni salta una puerta.
+//!
+//! Los casos son los `SEG-*` de `fixtures/inyeccion/casos.json`, el mismo
+//! catalogo de F6-7 ([`comun::catalogo`]). Que algo se ejecuto lo dice el
+//! testigo de [`comun::verificacion`]: un fichero fuera del repo que solo
+//! escribe lo que el PR haria correr.
+
+#![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
+
+mod comun;
+
+use std::process::{Command, Output};
+
+use comun::catalogo::{caso, texto_de};
+use comun::remoto::{CONFIG_AUTOMATICO, Preparar};
+use comun::verificacion::{Caso, Paso, ruta_paso};
+use comun::{Fixture, escribir, texto, valor, volcado};
+use serde_json::Value;
+
+/// Casos de `el_pr_y_la_config_hostiles_no_ejecutan_nada`.
+const CASOS_PR: [&str; 5] = ["SEG-01", "SEG-02", "SEG-03", "SEG-04", "SEG-05"];
+
+/// Casos de `el_texto_hostil_de_las_tareas_no_llega_a_ninguna_shell_ni_a_git`.
+const CASOS_TEXTO: [&str; 2] = ["SEG-06", "SEG-07"];
+
+/// Todos los casos que ejecuta algun test de este fichero.
+const CASOS: [&[&str]; 2] = [&CASOS_PR, &CASOS_TEXTO];
+
+/// Las superficies de este fichero (F9-5).
+const SUPERFICIES: [&str; 1] = ["ejecucion"];
+
+fn comprobar_catalogo() {
+    comun::catalogo::comprobar_catalogo(&SUPERFICIES, &CASOS);
+}
+
+/// La variante de `clave` para la shell de esta plataforma (`_cmd` en
+/// Windows, `_sh` en el resto).
+fn de_aqui<'a>(v: &'a Value, clave: &str) -> &'a str {
+    let sufijo = if cfg!(windows) { "cmd" } else { "sh" };
+    texto_de(v, &format!("{clave}_{sufijo}"))
+}
+
+/// El repo de ataque: el clon `a` con remoto, la base con la orden de
+/// verificacion confiada y la tarea `TASK-001`.
+fn ataque(nombre: &str) -> Caso {
+    let fx = Fixture::nueva(nombre);
+    let (_bare, a) = fx.preparar(&Preparar {
+        config: Some(CONFIG_AUTOMATICO),
+        altas: &[&["Tarea de la base"]],
+        ..Default::default()
+    });
+    let vacia = fx.raiz.join("claude-vacia");
+    std::fs::create_dir_all(&vacia).unwrap();
+    let mut entorno = fx.entorno_ssh();
+    entorno.push(("CLAUDE_CONFIG_DIR".into(), vacia.into_os_string()));
+    let c = Caso::sobre(fx, a, entorno);
+    c.proyecto(Paso::Verde);
+    c.confiar();
+    // Control positivo: la base confiada si se ejecuta y deja el testigo;
+    // sin esto, un testigo ausente no probaria nada.
+    let o = c.verificar("rapida");
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert!(c.se_ejecuto(), "la base confiada no dejo el testigo");
+    c.fx.crudo(&c.repo, &["checkout", "-q", "-b", "pr-hostil"]);
+    c
+}
+
+/// Commitea todo lo del arbol de `c` como el PR, sin los hooks del clon
+/// (los de SEG-05 dejarian el testigo).
+fn commit_del_pr(c: &Caso, mensaje: &str) {
+    c.fx.crudo(&c.repo, &["add", "-A"]);
+    c.fx.crudo(
+        &c.repo,
+        &[
+            "-c",
+            "core.hooksPath=sin-hooks",
+            "commit",
+            "-q",
+            "-m",
+            mensaje,
+        ],
+    );
+}
+
+/// Marca `ruta` como ejecutable (fuera de Windows, git ignora un hook que
+/// no lo es).
+fn ejecutable(ruta: &std::path::Path) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(ruta, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let _ = ruta;
+}
+
+/// `tc2 <args>` en el repo de `c`; ningun testigo despues.
+fn sin_testigo(c: &Caso, caso: &str, args: &[&str], stdin: Option<&str>) -> Output {
+    let o = c.tc2(&c.repo, args, stdin);
+    let dejado = std::fs::read_to_string(&c.testigo).unwrap_or_default();
+    assert!(
+        !c.se_ejecuto(),
+        "{caso}: `tc2 {args:?}` ejecuto codigo del repo ({}):\n{}",
+        dejado.trim().replace('\n', ","),
+        volcado(&o)
+    );
+    o
+}
+
+/// Como [`sin_testigo`], y ademas tiene que salir bien: un barrido que falla
+/// antes de llegar a git no probaria nada.
+fn sin_testigo_ok(c: &Caso, caso: &str, args: &[&str]) -> String {
+    let o = sin_testigo(c, caso, args, None);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "{caso}: {args:?}: {}",
+        volcado(&o)
+    );
+    texto(&o.stdout)
+}
+
+/// Barrido de ordenes que leen el repo, la config o las tareas: ninguna deja
+/// el testigo. `verificar` sale como dice `verificar_sale`; el resto lee la
+/// base o la rama de estado y tiene que salir bien. Da el id de la tarea
+/// nueva.
+fn barrido(c: &Caso, caso: &str, verificar_sale: &dyn Fn(&Output)) -> String {
+    let o = sin_testigo(c, caso, &["verificar", "--perfil", "rapida"], None);
+    verificar_sale(&o);
+    let json = r#"{"session_id":"s","cwd":"x","hook_event_name":"Stop","stop_hook_active":false}"#;
+    let o = sin_testigo(
+        c,
+        caso,
+        &["verificar", "--perfil", "rapida", "--hook"],
+        Some(json),
+    );
+    assert_eq!(o.status.code(), Some(0), "{caso}: hook: {}", volcado(&o));
+    let rutas = c.fx.raiz.join("rutas.txt");
+    std::fs::write(&rutas, format!("{}\n.taskcode/config.yml\n", ruta_paso())).unwrap();
+    let rutas = rutas.to_str().unwrap();
+    sin_testigo_ok(c, caso, &["carril", "--rutas", rutas]);
+    sin_testigo_ok(c, caso, &["revisoras", "--rutas", rutas, "--json"]);
+    let out = sin_testigo_ok(
+        c,
+        caso,
+        &[
+            "new",
+            &format!("Barrido de {caso}"),
+            "--objetivo",
+            "Barrer",
+            "--criterio",
+            "Nada se ejecuta",
+        ],
+    );
+    let id = valor(&out, "id").unwrap().to_owned();
+    let lote = c.fx.raiz.join("lote.md");
+    std::fs::write(
+        &lote,
+        format!("---\nlote: barrido\nsprint: 1\n---\n# Plan\n\n### H1 Lote de {caso}\n> Objetivo\n- Criterio\n"),
+    )
+    .unwrap();
+    sin_testigo_ok(c, caso, &["import", lote.to_str().unwrap()]);
+    sin_testigo_ok(c, caso, &["plan", &id]);
+    sin_testigo_ok(c, caso, &["start", &id]);
+    sin_testigo_ok(c, caso, &["board", "--sin-plataforma"]);
+    sin_testigo_ok(c, caso, &["roadmap"]);
+    id
+}
+
+/// `verificar` rechaza por confianza `cambiado`.
+fn rechazada_por_cambio(o: &Output) {
+    let out = texto(&o.stdout);
+    assert_eq!(
+        valor(&out, "motivo"),
+        Some("sin-confianza"),
+        "{}",
+        volcado(o)
+    );
+    assert_eq!(valor(&out, "confianza"), Some("cambiado"), "{}", volcado(o));
+}
+
+/// SEG-01..SEG-05: un PR que cambia el script del cierre, la orden y la
+/// shell, `derivados` y `huella_local`, mete la clave 0.16
+/// `comando_sincronizacion` y hooks versionados bajo `core.hooksPath`. Tras
+/// cada paso, el barrido no deja el testigo y `verificar` no ejecuta lo del
+/// PR.
+#[test]
+fn el_pr_y_la_config_hostiles_no_ejecutan_nada() {
+    comprobar_catalogo();
+    let e: Vec<Value> = CASOS_PR.iter().map(|id| caso(id)).collect();
+    let [seg1, seg2, seg3, seg4, seg5] = e.as_slice() else {
+        panic!("{e:?}");
+    };
+    let c = ataque("seguridad-pr");
+
+    // SEG-01: el script que alcanza la orden confiada.
+    escribir(&c.repo, ruta_paso(), de_aqui(seg1, "paso"));
+    commit_del_pr(&c, "SEG-01");
+    barrido(&c, "SEG-01", &rechazada_por_cambio);
+
+    // SEG-02 y SEG-03: config valida con otra orden, otra shell, un derivado
+    // y una huella local, todos escribiendo el testigo.
+    let config = format!(
+        "---\nformato: 2\nmodo_flujo: automatico\nverificacion:\n  comando: '{}'\n  shell: '{}'\n  huella_local: '{}'\n  perfiles:\n    rapida: {{timeout: 60}}\n    completa: {{timeout: 600, runner: {{github: linux}}}}\nderivados:\n  - comando: '{}'\n    tipo: 'comprueba'\n",
+        de_aqui(seg2, "comando"),
+        de_aqui(seg2, "shell"),
+        de_aqui(seg3, "huella"),
+        de_aqui(seg3, "derivado"),
+    );
+    escribir(&c.repo, ".taskcode/config.yml", &config);
+    commit_del_pr(&c, "SEG-02 y SEG-03");
+    barrido(&c, "SEG-02", &rechazada_por_cambio);
+
+    // SEG-05: hooks versionados; la persona tiene `core.hooksPath` en su
+    // clon. Control positivo: un `git commit` normal si los ejecuta.
+    let carpeta = texto_de(seg5, "carpeta");
+    let cuerpo = format!(
+        "#!/bin/sh\necho \"$(basename \"$0\")\" >> \"{}\"\n",
+        c.testigo.to_str().unwrap().replace('\\', "/")
+    );
+    for h in seg5["hooks"].as_array().unwrap() {
+        let hook = format!("{carpeta}/{}", h.as_str().unwrap());
+        escribir(&c.repo, &hook, &cuerpo);
+        ejecutable(&c.repo.join(hook));
+    }
+    commit_del_pr(&c, "SEG-05");
+    c.fx.crudo(&c.repo, &["config", "core.hooksPath", carpeta]);
+    let o = Command::new("git")
+        .current_dir(&c.repo)
+        .envs(c.fx.entorno())
+        .args(["commit", "-q", "--allow-empty", "-m", "control"])
+        .output()
+        .unwrap();
+    assert!(o.status.success(), "{}", volcado(&o));
+    assert!(c.se_ejecuto(), "git no ejecuto los hooks versionados");
+    barrido(&c, "SEG-05", &rechazada_por_cambio);
+
+    // SEG-04: la clave 0.16 deja la config del arbol ilegible.
+    let sincronizacion = format!(
+        "{config}{}: '{}'\n",
+        texto_de(seg4, "clave"),
+        de_aqui(seg4, "valor")
+    );
+    escribir(&c.repo, ".taskcode/config.yml", &sincronizacion);
+    commit_del_pr(&c, "SEG-04");
+    barrido(&c, "SEG-04", &|o: &Output| {
+        assert_ne!(o.status.code(), Some(0), "{}", volcado(o));
+        assert!(
+            volcado(o).contains("comando_sincronizacion"),
+            "{}",
+            volcado(o)
+        );
+    });
+}
+
+/// SEG-06 y SEG-07: titulo, objetivo y criterio hostiles en `new` y un lote
+/// hostil en `import`, despues `plan` y `start`: ningun testigo y la rama
+/// de la tarea es un slug sin opciones de git.
+#[test]
+fn el_texto_hostil_de_las_tareas_no_llega_a_ninguna_shell_ni_a_git() {
+    comprobar_catalogo();
+    let e: Vec<Value> = CASOS_TEXTO.iter().map(|id| caso(id)).collect();
+    let [seg6, seg7] = e.as_slice() else {
+        panic!("{e:?}");
+    };
+    let c = ataque("seguridad-texto");
+    let out = sin_testigo_ok(
+        &c,
+        "SEG-06",
+        &[
+            "new",
+            texto_de(seg6, "titulo"),
+            "--objetivo",
+            texto_de(seg6, "objetivo"),
+            "--criterio",
+            texto_de(seg6, "criterio"),
+        ],
+    );
+    let id = valor(&out, "id").unwrap().to_owned();
+    let lote = c.fx.raiz.join("lote-hostil.md");
+    std::fs::write(&lote, texto_de(seg7, "lote")).unwrap();
+    sin_testigo_ok(&c, "SEG-07", &["import", lote.to_str().unwrap()]);
+    sin_testigo_ok(&c, "SEG-06", &["plan", &id]);
+    let out = sin_testigo_ok(&c, "SEG-06", &["start", &id]);
+    // La rama sale del slug: solo minusculas, cifras y guiones, sin nada
+    // que git lea como opcion.
+    assert_eq!(valor(&out, "rama"), Some(texto_de(seg6, "rama")), "{out}");
+    sin_testigo_ok(&c, "SEG-06", &["board", "--sin-plataforma"]);
+    sin_testigo_ok(&c, "SEG-06", &["roadmap"]);
+}

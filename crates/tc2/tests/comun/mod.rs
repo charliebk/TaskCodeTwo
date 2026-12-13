@@ -7,6 +7,7 @@
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
 pub mod adaptadores;
+pub mod catalogo;
 pub mod git;
 pub mod http_mock;
 pub mod instantanea;
@@ -17,6 +18,7 @@ pub mod remoto;
 pub mod tareas;
 pub mod terminar;
 pub mod toolsaweb;
+pub mod verificacion;
 
 #[allow(unused_imports)] // cada fichero de tests usa una parte
 pub use instantanea::instantanea;

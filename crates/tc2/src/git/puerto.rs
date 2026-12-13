@@ -282,6 +282,13 @@ const ENTORNO_FIJO: [(&str, &str); 6] = [
     ("GIT_EDITOR", "true"),
 ];
 
+/// Ningun git de `tc2` ejecuta hooks (F9-5, TASK-067a): con `core.hooksPath`
+/// en hooks versionados, un PR que los cambia correria con cada commit,
+/// push, worktree o ref que toca `tc2` (`reference-transaction` salta en
+/// cada actualizacion de ref, tambien en un `fetch`). `/dev/null` no tiene
+/// hooks en ningun sistema, y un `-c` gana a `GIT_CONFIG_*` del entorno.
+const SIN_HOOKS: &str = "core.hooksPath=/dev/null";
+
 /// Puerto `Git`: un binario `git` y un registro de cada llamada.
 #[derive(Debug)]
 pub struct Git {
@@ -554,6 +561,7 @@ impl Git {
         let mut cmd = Command::new(&self.binario);
         cmd.current_dir(dir)
             .args(["-c", "color.ui=never", "-c", "core.quotepath=false"])
+            .args(["-c", SIN_HOOKS])
             .arg(sub.nombre())
             .args(args);
         for v in ENTORNO_QUITADO {
