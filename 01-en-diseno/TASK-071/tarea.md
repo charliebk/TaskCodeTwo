@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-13
 dependencias: [TASK-026, TASK-062b]
 ---
 ## Objetivo
@@ -32,3 +32,9 @@ Tarea F9-9a del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F2
 - [ ] Primera tarea hecha en 15 min desde cero en cada sistema
 - [ ] Cumple lo que pide la tarea F9-9a del plan y los requisitos que cita
 - [ ] Ensayo cronometrado de docs/guia.md (derivado de TASK-062b): una sesion sin contexto, solo con la guia, va de un repo preparado a tarea terminada; en Resultado, inicio y fin en UTC, ordenes, esperas de CI restadas y tiempo neto
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-13T11:03:56Z | plan | automatico | persona | 0.22.0 |
