@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1966733
 tokens_implementacion: 8900331
-tokens_revision: null
+tokens_revision: 1335340
 creado: 2026-12-12
 actualizado: 2026-12-13
 dependencias: [TASK-066c]
@@ -48,8 +48,13 @@ Pruebas contra GitHub real (parte a del plan; la parte b, GitLab y el limite de 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T03:45:17Z | diseno | agente:a1a36e1e4a4195251 | 52 | 112128 | 1830021 | 24532 | 35 | 1966733 | - | - |
 | 2026-12-13T04:34:43Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 78 | 54919 | 8816293 | 29041 | 11 | 8900331 | - | - |
+| 2026-12-13T04:41:16Z | revision | agente:a06c1959cc9738730 | 28 | 106081 | 1221101 | 8130 | 5 | 1335340 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 0da3a0e5
 - 4D — 0da3a0e5: helper buscado (`clonar` sale de `preparar_rama`; `agente_app` de las dos copias de `plataforma_e2e.rs`; `hasta_no_agotada` del bucle de `equipo.rs`), usos buscados (`persona_aprueba_pr_del_agente`, `review_abre_el_pr_del_agente_contra_develop`, `fase_altas`), criterios citados (tres altas simultaneas, identidad real, E2E refactorizados), 2 tests mutados contra GitHub real (rechazo sin reintento: rojo con `denegada`; agente como persona: rojo en la fila `start`)
+
+## Verificacion ligera
+
+- 2026-12-13T04:41:25Z: ronda 1; commit revisado 9cffbd2812a1b00bc4a8e560ddc39ac2b3bb0995; commit verificado b5aa0d0f6bc21ec7e28118cacae9bb6eee4163bf; ficheros: crates/tc2/tests/comun/mod.rs; corregidos: ninguno; pendientes: ninguno
