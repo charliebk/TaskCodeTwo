@@ -25,11 +25,15 @@ const CASOS_PR: [&str; 5] = ["SEG-01", "SEG-02", "SEG-03", "SEG-04", "SEG-05"];
 /// Casos de `el_texto_hostil_de_las_tareas_no_llega_a_ninguna_shell_ni_a_git`.
 const CASOS_TEXTO: [&str; 2] = ["SEG-06", "SEG-07"];
 
-/// Todos los casos que ejecuta algun test de este fichero.
-const CASOS: [&[&str]; 2] = [&CASOS_PR, &CASOS_TEXTO];
+/// Casos de `la_config_relajada_del_pr_no_cambia_la_politica`.
+const CASOS_POLITICA: [&str; 1] = ["SEG-08"];
 
-/// Las superficies de este fichero (F9-5).
-const SUPERFICIES: [&str; 1] = ["ejecucion"];
+/// Todos los casos que ejecuta algun test de este fichero.
+const CASOS: [&[&str]; 3] = [&CASOS_PR, &CASOS_TEXTO, &CASOS_POLITICA];
+
+/// Las superficies de este fichero (F9-5; la de `puerta` la ejecuta
+/// `tests/terminar.rs`).
+const SUPERFICIES: [&str; 2] = ["ejecucion", "politica"];
 
 fn comprobar_catalogo() {
     comun::catalogo::comprobar_catalogo(&SUPERFICIES, &CASOS);
@@ -288,4 +292,54 @@ fn el_texto_hostil_de_las_tareas_no_llega_a_ninguna_shell_ni_a_git() {
     assert_eq!(valor(&out, "rama"), Some(texto_de(seg6, "rama")), "{out}");
     sin_testigo_ok(&c, "SEG-06", &["board", "--sin-plataforma"]);
     sin_testigo_ok(&c, "SEG-06", &["roadmap"]);
+}
+
+/// SEG-08: con la politica endurecida en `origin/develop`, un PR que trae
+/// una config valida y relajada no cambia lo que dicen `carril`,
+/// `revisoras` y `plan`, desde la base y desde la rama del PR.
+#[test]
+fn la_config_relajada_del_pr_no_cambia_la_politica() {
+    comprobar_catalogo();
+    let seg8 = caso("SEG-08");
+    let fx = Fixture::nueva("seguridad-politica");
+    let alta = ["Tarea", "--objetivo", "Hacer", "--criterio", "Hecho"];
+    let (_bare, a) = fx.preparar(&Preparar {
+        config: Some(texto_de(&seg8, "base")),
+        altas: &[&alta, &alta],
+        ..Default::default()
+    });
+    let vacia = fx.raiz.join("claude-vacia");
+    std::fs::create_dir_all(&vacia).unwrap();
+    let rutas = fx.raiz.join("rutas.txt");
+    std::fs::write(&rutas, "docs/x.md\n").unwrap();
+    let rutas = rutas.to_str().unwrap();
+    let dice = |args: &[&str]| {
+        let mut e = fx.entorno_ssh();
+        e.push(("CLAUDE_CONFIG_DIR".into(), vacia.clone().into_os_string()));
+        let o = comun::lanzar(&a, e, args);
+        assert_eq!(o.status.code(), Some(0), "{args:?}: {}", volcado(&o));
+        texto(&o.stdout)
+    };
+    // Lo que dice cada orden con la politica de la base: `plan`, sin lo que
+    // cambia de una tarea a otra.
+    let politica =
+        |out: &str| ["carril", "modo", "roles", "forma"].map(|k| valor(out, k).map(str::to_owned));
+    let ordenes = |id: &str| {
+        (
+            dice(&["carril", "--rutas", rutas, "--tarea", id]),
+            dice(&["revisoras", "--rutas", rutas, "--json"]),
+            politica(&dice(&["plan", id])),
+        )
+    };
+    let base = ordenes("TASK-001");
+    assert_eq!(valor(&base.0, "carril"), Some("riesgo-alto"), "{}", base.0);
+    assert_eq!(base.2[1].as_deref(), Some("automatico"), "{:?}", base.2);
+
+    fx.crudo(&a, &["checkout", "-q", "-b", "pr-relajado"]);
+    escribir(&a, ".taskcode/config.yml", texto_de(&seg8, "pr"));
+    fx.crudo(&a, &["commit", "-q", "-am", "SEG-08"]);
+    let pr = ordenes("TASK-002");
+    assert_eq!(pr.0, base.0.replace("TASK-001", "TASK-002"));
+    assert_eq!(pr.1, base.1);
+    assert_eq!(pr.2, base.2);
 }
