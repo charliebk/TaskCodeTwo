@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-13. No editar a mano.
 
-## Planificadas (00-planificadas) — 20
+## Planificadas (00-planificadas) — 22
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -10,7 +10,6 @@ ID         Titulo                                                               
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
 TASK-064c  criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)                   (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
-TASK-068b  verificacion, comparacion, barrido y seguimientos (parte b de TASK-068)                          (sin asignar)
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-071   F9-9a Prueba de instalacion en maquinas limpias                                                  (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
@@ -27,9 +26,12 @@ TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido           
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
 TASK-189   Hooks del proyecto en tc2 guardar y en los push de codigo                                        (sin asignar)
+TASK-190   Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1)                                (sin asignar)
+TASK-191   plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)                          (sin asignar)
+TASK-192   Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3)                  (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 193
+## Terminadas (04-terminadas) — 194
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -118,6 +120,7 @@ TASK-066d  variantes reales `#[ignore]` (parte d de TASK-066)                   
 TASK-067a  catalogo comun y ningun contenido hostil ejecuta codigo (parte a de TASK-067)                                                charlie.bk@gmail.com
 TASK-067b  ninguna entrada hostil salta una puerta y adenda de F1-8 (parte b de TASK-067)                                               charlie.bk@gmail.com
 TASK-068a  encargo y auditoria volcada sin retocar (parte a de TASK-068)                                                                charlie.bk@gmail.com
+TASK-068b  verificacion, comparacion, barrido y seguimientos (parte b de TASK-068)                                                      charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                              charlie.bk@gmail.com
 TASK-074   F1-16 ADR lotes desatendidos con revision humana al final                                                                    charlie.bk@gmail.com
 TASK-075   F1-17 ADR progreso en vivo y estimacion de tiempo                                                                            charlie.bk@gmail.com
