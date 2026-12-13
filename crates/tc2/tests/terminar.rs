@@ -33,15 +33,18 @@ mod comun;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use comun::plataforma::{Apuntes, Doble, Nada, Parcial};
+use comun::plataforma::{Apuntes, Nada, Parcial};
+use comun::terminar::{
+    catalogo, guardar_informe_verde, lanzar_como, mergear, pr_de, rellenar_resultado, revisar,
+};
 use comun::{CONFIG_REVISOR, Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
-use tc2::estado::{self, Operacion};
+use tc2::estado;
 use tc2::git::Git;
 use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::identidad::Quien;
 use tc2::metricas::resumen::Resumen;
-use tc2::plataforma::{Paso, Plataforma, PrAbierto, Rol, puertas};
+use tc2::plataforma::{PrAbierto, Rol, puertas};
 use tc2::tarea::Documento;
 use tc2::{ciclo, release, revision, terminar, toma};
 
@@ -76,12 +79,6 @@ const HOTFIX: Caso = Caso {
     rama: "hotfix/task-001-uno",
 };
 
-fn catalogo(a: &str) -> Option<Box<dyn Operacion>> {
-    toma::desde_anotacion(a)
-        .or_else(|| revision::desde_anotacion(a))
-        .or_else(|| ciclo::desde_anotacion(a))
-}
-
 fn ana() -> Result<Quien, Informe> {
     Ok(Quien::Agente(comun::remoto::cuenta(7, "ana")))
 }
@@ -92,18 +89,7 @@ fn ana() -> Result<Quien, Informe> {
 /// TASK-055c).
 fn en_revision(f: &Fixture, g: &Git, repo: Repo, caso: &Caso) -> (PathBuf, PathBuf, PathBuf) {
     let (bare, clon, wt) = en_revision_sin_informe(f, g, repo, caso);
-    let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
-    let informe = InformeTarea::nuevo(
-        caso.id,
-        (12, &sha, 1),
-        ("success", Dictamen::Verde),
-        "r",
-        Vec::new(),
-    );
-    let op = revision::GuardarRevision::nueva(caso.id, &ana().unwrap(), &informe);
-    let ctx = estado::Contexto::nuevo(g, &clon, &catalogo, None);
-    let i = estado::transaccion(&ctx, &op);
-    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    guardar_informe_verde(f, g, &clon, &wt, caso.id, &ana().unwrap());
     (bare, clon, wt)
 }
 
@@ -116,19 +102,7 @@ fn en_revision_sin_informe(
     caso: &Caso,
 ) -> (PathBuf, PathBuf, PathBuf) {
     let (bare, clon, wt) = en_revision_con_hueco(f, g, repo, caso);
-    f.cambiar_estado(&clon, &format!("{}/tarea.md", caso.id), |md| {
-        let md = md.expect("tarea.md en la rama de estado");
-        let Ok(Documento::Formato2(t, mut cuerpo)) = tc2::tarea::leer(&md) else {
-            panic!("tarea.md sin leer: {md}");
-        };
-        let resultado = cuerpo
-            .secciones
-            .iter_mut()
-            .find(|s| s.titulo == "Resultado");
-        let resultado = resultado.expect("plantilla con ## Resultado");
-        resultado.texto = "## Resultado\n\nHecho.\n\n".to_owned();
-        t.escribir(&cuerpo)
-    });
+    rellenar_resultado(f, &clon, caso.id);
     (bare, clon, wt)
 }
 
@@ -173,10 +147,7 @@ fn en_revision_con_hueco(
     let mensaje = format!("feat({}): a", caso.id);
     f.crudo(&wt, &["commit", "-q", "-m", &mensaje]);
     f.crudo(&wt, &["push", "-q", "origin", caso.rama]);
-    let quien = ana().unwrap();
-    let op = revision::Revisar::nueva(caso.id, &quien, tc2::fecha::ahora());
-    let i = estado::transaccion(&ctx, &op);
-    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    revisar(g, &clon, caso.id, &ana().unwrap());
     (bare, clon, wt)
 }
 
@@ -208,53 +179,7 @@ fn lanzar<P: Parcial + Clone + 'static>(
     p: &P,
     orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
 ) -> Informe {
-    let base = toma::Entorno {
-        dir,
-        git: g,
-        quien: &ana,
-        catalogo: &catalogo,
-        ahora: tc2::fecha::ahora(),
-    };
-    let p = p.clone();
-    let conectar = move || -> Paso<Box<dyn Plataforma>> { Ok(Box::new(Doble(p.clone()))) };
-    let e = revision::Entorno {
-        base: &base,
-        conectar: &conectar,
-        esperas: &[],
-        claude: None,
-    };
-    let i = orden(&e);
-    eprintln!("  {}", i.linea());
-    i
-}
-
-/// Lo que hace la plataforma doble al mergear: en un clon nuevo `nombre`,
-/// el merge `--no-ff` de `origin/<origen>` en `destino` con `mensaje`,
-/// publicado.
-fn mergear(
-    f: &Fixture,
-    bare: &Path,
-    nombre: &str,
-    (origen, destino): (&str, &str),
-    mensaje: &str,
-) -> Box<dyn Fn()> {
-    let otro = f.otro_clon(bare, nombre);
-    let entorno = f.entorno();
-    let (origen, destino) = (format!("origin/{origen}"), destino.to_owned());
-    let mensaje = mensaje.to_owned();
-    Box::new(move || {
-        let git = |args: &[&str]| comun::git::git_en(&otro, &entorno, args);
-        git(&["fetch", "-q", "origin"]);
-        git(&[
-            "checkout",
-            "-q",
-            "-B",
-            &destino,
-            &format!("origin/{destino}"),
-        ]);
-        git(&["merge", "-q", "--no-ff", "-m", &mensaje, &origen]);
-        git(&["push", "-q", "origin", &destino]);
-    })
+    lanzar_como(g, dir, &ana, p, orden)
 }
 
 /// Estado de TASK-001 en la rama de estado del remoto.
@@ -272,17 +197,6 @@ fn estado_en(f: &Fixture, bare: &Path) -> String {
 /// La cabeza de la rama de estado en el remoto.
 fn rama_estado(f: &Fixture, bare: &Path) -> String {
     f.crudo(bare, &["rev-parse", estado::RAMA])
-}
-
-/// El PR 12 de la rama de la tarea con la cabeza de su worktree.
-fn pr_de(f: &Fixture, wt: &Path) -> PrAbierto {
-    PrAbierto {
-        numero: 12,
-        rama: f.crudo(wt, &["branch", "--show-current"]).trim().to_owned(),
-        base: "develop".to_owned(),
-        sha: rev(f, wt, "HEAD"),
-        borrador: false,
-    }
 }
 
 /// Una revision de `dir`, sin el salto final.

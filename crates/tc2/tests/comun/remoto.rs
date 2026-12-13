@@ -265,6 +265,20 @@ pub fn con_fila(antes: &str, despues: &str, fase: &str, por: &str) -> String {
     )
 }
 
+/// Escribe `ficheros` en el worktree de `id` del clon `dir`, los guarda en
+/// un commit y, si `publicar`, empuja `rama`.
+pub fn tocar(f: &Fixture, dir: &Path, id: &str, rama: &str, ficheros: &[&str], publicar: bool) {
+    let wt = worktree(dir, id);
+    for r in ficheros {
+        escribir(&wt, r, &format!("de {id}\n"));
+        f.crudo(&wt, &["add", "--", r]);
+    }
+    f.crudo(&wt, &["commit", "-q", "-m", &format!("trabajo de {id}")]);
+    if publicar {
+        f.git_ssh(&wt, &["push", "-q", "origin", rama]);
+    }
+}
+
 /// Worktree de la tarea `id` en el clon `dir`.
 pub fn worktree(dir: &Path, id: &str) -> PathBuf {
     dir.join(".taskcodetwo").join("worktrees").join(id)
@@ -296,6 +310,18 @@ pub fn como_persona(
     cuenta: Cuenta,
     op: impl FnOnce(&Entorno<'_>) -> Informe,
 ) -> String {
+    como_persona_en(dir, entorno, cuenta, tc2::fecha::ahora(), op)
+}
+
+/// [`como_persona`] con el reloj en `ahora` (segundos): p. ej. pasado el
+/// umbral de dias sin actividad, sin reescribir nada publicado (TASK-066c).
+pub fn como_persona_en(
+    dir: &Path,
+    entorno: Vec<(OsString, OsString)>,
+    cuenta: Cuenta,
+    ahora: u64,
+    op: impl FnOnce(&Entorno<'_>) -> Informe,
+) -> String {
     let g = Git::nuevo().con_entorno(entorno);
     let q = move || -> Result<Quien, Informe> { Ok(Quien::Persona(cuenta.clone())) };
     let e = Entorno {
@@ -303,7 +329,7 @@ pub fn como_persona(
         git: &g,
         quien: &q,
         catalogo: &sin_catalogo,
-        ahora: tc2::fecha::ahora(),
+        ahora,
     };
     op(&e).linea()
 }
