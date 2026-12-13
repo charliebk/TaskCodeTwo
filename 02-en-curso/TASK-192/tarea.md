@@ -38,3 +38,8 @@ La auditoria externa F9-6 (docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md, N3, M
 | 2026-12-13T23:37:47Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T23:37:48Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T23:37:49Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+- rust-wasm-reviewer — 67e7a15d
+- code-quality-reviewer — 67e7a15d
+- 4D — 67e7a15d: helper buscado (Git::comando ya pone el -c; git::prueba::carpeta, aislar y entorno para el unitario; Fixture, crear_rama_y_worktree y el tc2() de git_binario.rs para el de integracion), usos buscados (SIN_HOOKS solo en Git::comando; ejecutar_firmado pasa por comando), criterios citados (1: padre del hook es un fichero; 2: pre-commit en la raiz de la unidad de subst no corre con guardar; 3: adenda TASK-192 en F1-8), 3 tests mutados (vuelta a /dev/null y a \dev\null: rojo el unitario; raiz de la unidad con letra: rojo el de integracion)
