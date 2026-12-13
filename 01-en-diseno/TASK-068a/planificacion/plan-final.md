@@ -4,7 +4,7 @@
 
 ## Enfoque propuesto
 
-Duracion estimada: 100 min
+Duracion estimada: 50 min (parte a del troceo; la tarea entera estimaba 100 min)
 
 Senales: 2 dependencias ya cerradas (TASK-066, TASK-067b), 1 fichero nuevo de documentacion, 0-1 test de Rust, 2 capas (auditoria externa y verificacion por quien encarga). Pasa de 60 min: se trocea en a y b (ver `## Troceo`).
 
@@ -80,3 +80,7 @@ Duracion estimada: 50 min
 - [ ] La comparacion tiene una fila por H1..H27 de la auditoria del 2026-11-13 (resuelto, sigue o ya no aplica, con evidencia) y los hallazgos nuevos
 - [ ] Un test en `crates/tc2/tests/seguridad.rs` falla si `crates/tc2/src` lanza procesos fuera de la lista cerrada de modulos (mutacion: un `Command::new` en otro modulo da rojo)
 - [ ] `## Resultado` dice el si o el no de cada pregunta y las tareas de seguimiento abiertas por CRITICO o ALTO verificado
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-13: TASK-068a, TASK-068b, todas en la misma rama. Este plan es el de TASK-068a; las demas partes se planifican al empezarlas.
