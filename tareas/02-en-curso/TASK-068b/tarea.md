@@ -41,3 +41,9 @@ Objetivo: verificar cada hallazgo CRITICO y ALTO con un comando reproducible, co
 | 2026-12-13T10:27:50Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T10:28:13Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-13T10:28:17Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — cfe8543f
+- code-quality-reviewer — cfe8543f
+- 4D — cfe8543f: helper buscado (sin_red_ni_modelo de seleccion/mod.rs busca nombres en el fuente con include_str de tres ficheros; el barrido recorre todo src y no cabe ahi, va en tests/seguridad.rs sin copiarlo), usos buscados (todos los Command::new y process::Command de crates/tc2/src, 10 ficheros), criterios citados (1: N1 y N2 reproducidos; 2: H1..H27; 3: barrido; 4: Resultado y TASK-190..192), 2 tests mutados (Command::new en tablero.rs y entrada de la lista sin lanzamientos: los dos en rojo)
