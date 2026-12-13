@@ -6,6 +6,9 @@
 //! catalogo de F6-7 ([`comun::catalogo`]). Que algo se ejecuto lo dice el
 //! testigo de [`comun::verificacion`]: un fichero fuera del repo que solo
 //! escribe lo que el PR haria correr.
+//!
+//! F9-6 (TASK-068b): el barrido de lo que lanza procesos en `src`, que la
+//! adenda F9-5 de F1-8 dejo para la auditoria externa.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -342,4 +345,91 @@ fn la_config_relajada_del_pr_no_cambia_la_politica() {
     assert_eq!(pr.0, base.0.replace("TASK-001", "TASK-002"));
     assert_eq!(pr.1, base.1);
     assert_eq!(pr.2, base.2);
+}
+
+/// Los modulos de `src` que lanzan procesos, cada uno con su motivo (F9-6,
+/// barrido de la auditoria externa del 2026-12-13). Uno nuevo tiene que
+/// entrar aqui a proposito: lo que ejecuta contenido del repo pasa por
+/// `proceso::orden_de_shell` (solo `verificar`, con confianza) o por
+/// `Git::comando` (sin hooks).
+const LANZAN_PROCESOS: [(&str, &str); 9] = [
+    (
+        "proceso.rs",
+        "orden_de_shell de verificar y el arbol de procesos al cortar",
+    ),
+    ("git/puerto.rs", "Git::comando: todo git de tc2, sin hooks"),
+    ("git/prueba.rs", "solo tests (#[cfg(test)] en git/mod.rs)"),
+    (
+        "actualizar_cli.rs",
+        "gh para la attestation y el binario nuevo tras su sha",
+    ),
+    (
+        "desinstalar/maquina.rs",
+        "version --json de un tc2 encontrado en la maquina",
+    ),
+    (
+        "desinstalar/puertos.rs",
+        "PowerShell y cmd con los datos por variables de entorno",
+    ),
+    (
+        "estado/montaje.rs",
+        "solo en su mod tests: git para preparar",
+    ),
+    (
+        "git/estado.rs",
+        "solo en sus mod tests: git falso y ssh-keygen",
+    ),
+    (
+        "seleccion/mod.rs",
+        "solo en su mod tests: nombre prohibido en el nucleo",
+    ),
+];
+
+/// Todos los `.rs` de `dir`, con su ruta relativa a `raiz` con `/`.
+fn fuentes(raiz: &std::path::Path, dir: &std::path::Path, out: &mut Vec<(String, String)>) {
+    for e in std::fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.is_dir() {
+            fuentes(raiz, &p, out);
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            let rel = p
+                .strip_prefix(raiz)
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/");
+            out.push((rel, std::fs::read_to_string(&p).unwrap()));
+        }
+    }
+}
+
+/// F9-6: fuera de los modulos de [`LANZAN_PROCESOS`], ningun fichero de
+/// `src` nombra `Command::new` ni `process::Command` (tampoco en sus tests:
+/// cortar en `mod tests` dejaria sin mirar lo que va detras); y cada modulo
+/// de la lista los nombra de verdad (la lista no envejece).
+#[test]
+fn solo_los_modulos_declarados_lanzan_procesos() {
+    let raiz = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut todos = Vec::new();
+    fuentes(&raiz, &raiz, &mut todos);
+    assert!(todos.len() > 50, "{}", todos.len());
+    let mut lanzan = Vec::new();
+    for (rel, texto) in &todos {
+        if ["Command::new", "process::Command"]
+            .iter()
+            .any(|m| texto.contains(m))
+        {
+            lanzan.push(rel.as_str());
+        }
+    }
+    let declarados: Vec<&str> = LANZAN_PROCESOS.iter().map(|(m, _)| *m).collect();
+    let fuera: Vec<&&str> = lanzan.iter().filter(|m| !declarados.contains(m)).collect();
+    assert!(
+        fuera.is_empty(),
+        "lanzan procesos sin estar declarados: {fuera:?}"
+    );
+    let sobran: Vec<&&str> = declarados.iter().filter(|m| !lanzan.contains(m)).collect();
+    assert!(
+        sobran.is_empty(),
+        "declarados que ya no lanzan procesos: {sobran:?}"
+    );
 }
