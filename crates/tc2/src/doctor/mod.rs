@@ -157,8 +157,8 @@ impl Hallazgo {
 /// Lo que va en la primera linea ademas de las cuentas.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Resumen {
-    /// Valor de `plataforma=`: `ok`, `no-configurada`, `sin-credenciales`,
-    /// `sin-red` o `error`.
+    /// Valor de `plataforma=`: `ok`, `no-configurada`, `api-otro-host`
+    /// (TASK-191), `sin-credenciales`, `sin-red` o `error`.
     pub plataforma: String,
     /// Plan observado y cuentas de `capacidades` (F1-13 decision 3): `None`
     /// si no se llego a la plataforma.

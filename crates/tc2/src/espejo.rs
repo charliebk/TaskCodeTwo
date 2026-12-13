@@ -80,11 +80,14 @@ fn escribir(e: &Entorno<'_>, idioma: Idioma) -> Result<Informe, Fallo> {
         return Err(Fallo::SinFrescura(l.frescura.anotar(i), aviso));
     }
     let c = (e.conectar)(&l.personas).map_err(|c| match c {
-        Consulta::NoConfigurada | Consulta::ApiOtroHost => {
-            Informe::nuevo(NOMBRE, Resultado::Rechazada)
-                .con("motivo", "plataforma")
-                .diagnostico(&txt::ESPEJO_SIN_PLATAFORMA)
-        }
+        Consulta::NoConfigurada => Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "plataforma")
+            .diagnostico(&txt::ESPEJO_SIN_PLATAFORMA),
+        // TASK-191: la clave esta; lo que falta es declarar el host.
+        Consulta::ApiOtroHost => Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "plataforma")
+            .con("causa", "api-otro-host")
+            .diagnostico(&txt::ESPEJO_API_OTRO_HOST),
         _ => sin_persona(),
     })?;
     // Solo la persona: el agente no escribe en la plataforma en su nombre.

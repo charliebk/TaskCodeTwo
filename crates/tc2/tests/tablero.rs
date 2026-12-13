@@ -780,6 +780,31 @@ fn linea_json(s: &Salida) -> String {
     l
 }
 
+/// TASK-191 (ronda 2 de revision): con la API en otro host, `espejo` no
+/// manda a configurar la clave `plataforma` (ya esta), sino a declarar el
+/// host en `TC2_API_HOSTS`; y no habla con nadie.
+#[test]
+fn espejo_con_la_api_en_otro_host_nombra_tc2_api_hosts() {
+    let _serie = serie();
+    let f = Fixture::nueva("espejo-api-otro-host");
+    let (_, clon, _) = con_estado(&f);
+    let g = f.git();
+    let conectar = |_: &Personas| Err(Consulta::ApiOtroHost);
+    let e = Entorno {
+        dir: &clon,
+        git: &g,
+        conectar: &conectar,
+    };
+    let s = tc2::espejo::orden(&[], true, Idioma::Es, &e);
+    assert_ne!(s.codigo, 0, "{}", s.stdout);
+    assert_eq!(
+        linea_json(&s),
+        "espejo rechazada causa=api-otro-host motivo=plataforma"
+    );
+    assert!(s.stderr.contains("TC2_API_HOSTS"), "{}", s.stderr);
+    assert!(!s.stderr.contains("configura la clave"), "{}", s.stderr);
+}
+
 /// F8-4, C1a de TASK-061c: con la persona, `espejo ok issue=41 commit=<12>`
 /// y un unico crear, con el titulo, la marca y cada ID de `board --json`
 /// sobre el mismo clon.

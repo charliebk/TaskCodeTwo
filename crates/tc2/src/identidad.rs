@@ -576,7 +576,7 @@ fn consulta_de_deteccion(i: &Informe) -> Consulta {
     let otro_host = i
         .diagnostico
         .as_ref()
-        .is_some_and(|m| m.clave().ends_with("API_OTRO_HOST"));
+        .is_some_and(|m| m.clave() == crate::i18n::catalogo::plataforma::API_OTRO_HOST.clave);
     if otro_host {
         Consulta::ApiOtroHost
     } else {

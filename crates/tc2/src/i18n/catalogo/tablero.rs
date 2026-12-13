@@ -33,6 +33,10 @@ crate::i18n::textos! {
         es: "espejo necesita la plataforma de origin: configura la clave plataforma",
         en: "espejo needs the platform of origin: set the plataforma key",
     }
+    ESPEJO_API_OTRO_HOST {
+        es: "espejo no habla con la plataforma: la API de la clave plataforma no esta en el host de origin y los tokens irian a otro servidor; si es tuyo, declara su host (o host:puerto) en esta maquina con TC2_API_HOSTS",
+        en: "espejo does not talk to the platform: the API in the plataforma key is not on the origin host and tokens would go to another server; if it is yours, declare its host (or host:port) on this machine with TC2_API_HOSTS",
+    }
     ESPEJO_SIN_FRESCURA {
         es: "espejo no escribe sin traer antes la rama de estado de origin (el aviso de arriba dice por que no se pudo): el issue podria quedar con un tablero mas viejo que el que ya tiene; reintentalo cuando se pueda traer",
         en: "espejo does not write without fetching the state branch from origin first (the warning above says why it could not): the issue could end up with an older board than the one it has; try again once it can be fetched",
@@ -50,8 +54,8 @@ crate::i18n::textos! {
         en: "warning: pull requests were not read: the platform of origin is not recognised; set the plataforma key or use --sin-plataforma",
     }
     AVISO_PLATAFORMA_API_OTRO_HOST {
-        es: "aviso: no se consultaron los PR: la API de la clave plataforma no esta en el host de origin y los tokens irian a otro servidor; si es tuyo, declara su host en esta maquina con TC2_API_HOSTS",
-        en: "warning: pull requests were not read: the API in the plataforma key is not on the origin host and tokens would go to another server; if it is yours, declare its host on this machine with TC2_API_HOSTS",
+        es: "aviso: no se consultaron los PR: la API de la clave plataforma no esta en el host de origin y los tokens irian a otro servidor; si es tuyo, declara su host (o host:puerto) en esta maquina con TC2_API_HOSTS",
+        en: "warning: pull requests were not read: the API in the plataforma key is not on the origin host and tokens would go to another server; if it is yours, declare its host (or host:port) on this machine with TC2_API_HOSTS",
     }
     AVISO_PLATAFORMA_SIN_CREDENCIALES {
         es: "aviso: no se consultaron los PR: falta un token que valga (TC2_TOKEN_AGENTE, o TC2_TOKEN_PERSONA en un terminal)",
