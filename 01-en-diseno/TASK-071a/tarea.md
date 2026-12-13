@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -45,6 +45,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-13T11:03:56Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-13T11:14:51Z | approve | automatico | automatico | 0.22.0 |
 
 ## Coste
 

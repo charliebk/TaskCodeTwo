@@ -243,7 +243,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-188 | variantes reales GitLab y limite F2-13 (parte b de TASK-066d) | — | TASK-066d | ✅ terminada |
 | — | TASK-068a | encargo y auditoria volcada sin retocar (parte a de TASK-068) | — | TASK-188, TASK-067b | ✅ terminada |
 | — | TASK-068b | verificacion, comparacion, barrido y seguimientos (parte b de TASK-068) | — | TASK-068a | ✅ terminada |
-| 9 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-069, TASK-071, TASK-092, TASK-093 | espera a TASK-069, TASK-092, TASK-093 |
+| 9 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-069, TASK-071b, TASK-092, TASK-093 | espera a TASK-069, TASK-071b, TASK-092, TASK-093 |
 | 10 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e | lista para empezar |
 | 11 | TASK-190 | Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) | — | — | lista para empezar |
 | 12 | TASK-191 | plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) | — | — | lista para empezar |
