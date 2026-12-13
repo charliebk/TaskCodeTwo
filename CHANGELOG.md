@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-066c (feature) — recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066) (2026-12-13)
 - TASK-066b (feature) — recorrido, fases de altas, toma y tablero (parte b de TASK-066) (2026-12-12)
 - TASK-066a (feature) — helpers comunes (parte a de TASK-066) (2026-12-12)
 - TASK-187e (feature) — reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) (2026-12-12)

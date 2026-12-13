@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-066c — recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066) · etiquetas: (sin etiquetas) · rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona · terminada 2026-12-13 · tareas/04-terminadas/TASK-066c/
 - TASK-066b — recorrido, fases de altas, toma y tablero (parte b de TASK-066) · etiquetas: (sin etiquetas) · rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona · terminada 2026-12-12 · tareas/04-terminadas/TASK-066b/
 - TASK-066a — helpers comunes (parte a de TASK-066) · etiquetas: (sin etiquetas) · rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona · terminada 2026-12-12 · tareas/04-terminadas/TASK-066a/
 - TASK-187e — reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) · etiquetas: (sin etiquetas) · rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d · terminada 2026-12-12 · tareas/04-terminadas/TASK-187e/
