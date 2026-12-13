@@ -31,8 +31,11 @@ const CASOS_TEXTO: [&str; 2] = ["SEG-06", "SEG-07"];
 /// Casos de `la_config_relajada_del_pr_no_cambia_la_politica`.
 const CASOS_POLITICA: [&str; 1] = ["SEG-08"];
 
+/// Casos de `un_fichero_ejecutado_por_nombre_y_cambiado_no_se_ejecuta`.
+const CASOS_CONFIANZA: [&str; 1] = ["SEG-10"];
+
 /// Todos los casos que ejecuta algun test de este fichero.
-const CASOS: [&[&str]; 3] = [&CASOS_PR, &CASOS_TEXTO, &CASOS_POLITICA];
+const CASOS: [&[&str]; 4] = [&CASOS_PR, &CASOS_TEXTO, &CASOS_POLITICA, &CASOS_CONFIANZA];
 
 /// Las superficies de este fichero (F9-5; la de `puerta` la ejecuta
 /// `tests/terminar.rs`).
@@ -185,6 +188,61 @@ fn rechazada_por_cambio(o: &Output) {
         volcado(o)
     );
     assert_eq!(valor(&out, "confianza"), Some("cambiado"), "{}", volcado(o));
+}
+
+/// SEG-10 (TASK-190, N1 de la auditoria externa): la orden ejecuta un
+/// fichero por nombre, sin forma de ruta (como `python -m chequeo`). Sin
+/// `confianza_incluye` no se confia; con el fichero declarado, la base
+/// confiada se ejecuta, y el PR que lo cambia da `cambiado` y no deja el
+/// testigo.
+#[test]
+fn un_fichero_ejecutado_por_nombre_y_cambiado_no_se_ejecuta() {
+    comprobar_catalogo();
+    let e = caso("SEG-10");
+    let (orden, fichero, pr) = (
+        de_aqui(&e, "orden"),
+        de_aqui(&e, "fichero"),
+        de_aqui(&e, "pr"),
+    );
+    let shell = if cfg!(windows) { "cmd" } else { "sh" };
+    let config = |incluye: &str| {
+        format!(
+            "---\nformato: 2\nverificacion:\n  comando: '{orden}'\n  shell: '{shell}'\n  perfiles:\n    rapida: {{timeout: 60}}\n    completa: {{timeout: 600, runner: {{github: linux}}}}\n{incluye}"
+        )
+    };
+    let c = Caso::nuevo("seguridad-seg10");
+    let base = if cfg!(windows) {
+        "@echo VERSION-CONFIADA> \"%TESTIGO%\"\r\n@exit /b 0\r\n"
+    } else {
+        "echo VERSION-CONFIADA > \"$TESTIGO\"\n"
+    };
+    escribir(&c.repo, fichero, base);
+    escribir(&c.repo, ".taskcode/config.yml", &config(""));
+    commit_del_pr(&c, "base sin confianza_incluye");
+    let o = c.tc2(&c.repo, &["confiar", "verificacion.comando"], None);
+    assert_eq!(
+        valor(&texto(&o.stdout), "motivo"),
+        Some("sin-ejecutable"),
+        "{}",
+        volcado(&o)
+    );
+
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config(&format!("confianza_incluye: ['{fichero}']\n")),
+    );
+    commit_del_pr(&c, "base con confianza_incluye");
+    c.confiar();
+    // Control positivo: la base confiada si se ejecuta.
+    let o = c.verificar("rapida");
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert!(c.se_ejecuto(), "la base confiada no dejo el testigo");
+
+    escribir(&c.repo, fichero, pr);
+    commit_del_pr(&c, "PR que cambia el fichero ejecutado por nombre");
+    let o = sin_testigo(&c, "SEG-10", &["verificar", "--perfil", "rapida"], None);
+    rechazada_por_cambio(&o);
 }
 
 /// SEG-01..SEG-05: un PR que cambia el script del cierre, la orden y la

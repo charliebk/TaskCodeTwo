@@ -5,7 +5,9 @@
 //! Solo se siguen tokens con forma de ruta (llevan `.` o `/`), como el
 //! prototipo de la PoC A1 de F1-8 (`tareas/04-terminadas/TASK-009/poc/
 //! poc-f1-8.sh`): lo que se carga por nombre de modulo no entra, y se declara
-//! en `confianza_incluye`.
+//! en `confianza_incluye`. De la orden entra todo fichero versionado que
+//! nombre, sea cual sea su extension; de los scripts, solo otros scripts
+//! (TASK-190). Un cierre vacio no se confia (ver `super::confiar`).
 //!
 //! La cache de D2a: un fichero cuyo `(tamano, mtime)` coincide con el de la
 //! entrada confiada no se vuelve a leer; se reutilizan su `sha` y sus
@@ -110,18 +112,54 @@ impl Indice {
 
     /// La ruta versionada que es `candidato`, si se ejecuta como script.
     fn script(&self, candidato: &str) -> Option<&str> {
-        let real = self.rutas.get(&clave_busqueda(candidato))?;
-        es_script(real).then_some(real.as_str())
+        self.versionado(candidato).filter(|r| es_script(r))
+    }
+
+    /// La ruta versionada que es `candidato`, sea cual sea su extension
+    /// (TASK-190, N1 de la auditoria externa: un `.exe` versionado que nombra
+    /// la orden tambien se ejecuta).
+    fn versionado(&self, candidato: &str) -> Option<&str> {
+        self.rutas
+            .get(&clave_busqueda(candidato))
+            .map(String::as_str)
+    }
+}
+
+/// Si la orden nombra por ruta algun fichero versionado que puede ser lo que
+/// ejecuta: cualquiera que no sea de datos (`es_datos`). TASK-190: `sh
+/// chequeo README.md` nombra un fichero, pero no lo que ejecuta (ronda 1);
+/// `ruby tasks/build.rb` o `java -jar tools/x.jar` si (ronda 2). Sin esto, y
+/// sin `confianza_incluye`, `confiar` se niega. Es una heuristica: una orden
+/// que nombra otro fichero ejecutable y no el que corre (`python -m x
+/// tools/otro.bat`) pasa; ese limite es el de F1-8 y queda documentado.
+pub fn nombra_ejecutable(indice: &Indice, orden: &str) -> bool {
+    !indice.por_nombre(orden).is_empty()
+        || candidatos(orden, "")
+            .iter()
+            .filter_map(|c| indice.versionado(c))
+            .any(|r| !es_datos(r))
+}
+
+/// Extensiones de ficheros que una orden lee pero no ejecuta.
+const DATOS: &[&str] = &[
+    "md", "txt", "rst", "adoc", "json", "yml", "yaml", "toml", "lock", "csv", "tsv", "xml", "html",
+    "ini", "cfg", "conf", "log", "png", "jpg", "jpeg", "gif", "svg", "pdf",
+];
+
+fn es_datos(ruta: &str) -> bool {
+    DATOS.contains(&extension(ruta).as_str())
+}
+
+fn extension(ruta: &str) -> String {
+    let nombre = ruta.rsplit('/').next().unwrap_or(ruta);
+    match nombre.rfind('.') {
+        Some(i) if i > 0 => nombre[i + 1..].to_ascii_lowercase(),
+        _ => String::new(),
     }
 }
 
 fn es_script(ruta: &str) -> bool {
-    let nombre = ruta.rsplit('/').next().unwrap_or(ruta);
-    let ext = match nombre.rfind('.') {
-        Some(i) if i > 0 => nombre[i + 1..].to_ascii_lowercase(),
-        _ => String::new(),
-    };
-    SCRIPT.contains(&ext.as_str())
+    SCRIPT.contains(&extension(ruta).as_str())
 }
 
 /// Une `base` y `rel` y quita `.` y `..`. `None` si sale del arbol o es
@@ -268,9 +306,12 @@ pub fn calcular(
         .iter()
         .map(|f| (f.ruta.as_str(), f))
         .collect();
+    // La orden nombra lo que ejecuta: entra todo fichero versionado que
+    // nombre, no solo los scripts (TASK-190). Lo que nombran los scripts por
+    // dentro sigue limitado a scripts.
     let mut pendientes: Vec<String> = candidatos(orden, "")
         .iter()
-        .filter_map(|c| indice.script(c).map(str::to_owned))
+        .filter_map(|c| indice.versionado(c).map(str::to_owned))
         .collect();
     pendientes.extend(indice.por_nombre(orden));
     let mut globs_vacios = Vec::new();
