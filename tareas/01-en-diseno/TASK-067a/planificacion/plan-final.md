@@ -4,7 +4,7 @@
 
 ## Enfoque propuesto
 
-Duracion estimada: 120 min (de la rama abierta al cierre con merge; senales: 0 ficheros de produccion previstos salvo hallazgo; 4 de tests/fixtures (1 nuevo, 1 nuevo por traslado, 2 ampliados); 1-2 de docs; 1 capa (tests de integracion con el binario real) mas adenda de ADR; 2 criterios; precedente TASK-053 (F6-7), estimada 210 y real 114, con la misma forma).
+Duracion estimada: 60 min (parte a del troceo; la tarea entera estimaba 120 min)
 
 F9-5 no crea defensas: ataca las que existen.
 - Ejecucion local: confianza D4b; `tc2 verificar` lee la config del arbol y no lanza nada con confianza `nunca` o `cambiado` (`verificacion/ejecutar.rs:202-249`). `proceso::orden_de_shell` es el unico sitio que lanza una shell y su unico llamador es `verificar`; `derivados[].comando`, `huella_local` y `comando_sincronizacion` se validan pero no se ejecutan en `src`.
@@ -80,3 +80,7 @@ Decisiones tomadas el 2026-12-13 con la opcion recomendada, por delegacion de Ca
 3. Si un test destapa un hueco: **se corrige dentro de TASK-067** si cabe en un punto unico de produccion (para los hooks, `git::puerto::Git::comando` con `-c core.hooksPath=` a un directorio vacio propio).
 4. Neutralizar hooks: **siempre** en los git de `tc2` (sus commits son de estado, no de codigo).
 5. Troceo: **partes a y b de 60 min**.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-13: TASK-067a, TASK-067b, todas en la misma rama. Este plan es el de TASK-067a; las demas partes se planifican al empezarlas.
