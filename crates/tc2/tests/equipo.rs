@@ -23,7 +23,9 @@ use comun::remoto::{Preparar, como_persona_en, cuenta, editar, tocar, worktree};
 use comun::terminar::{
     guardar_informe_verde, lanzar_como, mergear, pr_de, rellenar_resultado, revisar,
 };
-use comun::{CONFIG_REVISOR, Fixture, a_la_vez, claves_json, correr, sin_hora, valor};
+use comun::{
+    CONFIG_REVISOR, Fixture, a_la_vez, claves_json, correr, hasta_no_agotada, sin_hora, valor,
+};
 use tc2::ciclo::dejar_en;
 use tc2::contrato::{Informe, Resultado};
 use tc2::identidad::Quien;
@@ -132,26 +134,29 @@ impl Equipo {
     /// Fase altas: dos `new` con el mismo titulo y uno distinto, a la vez.
     fn fase_altas(&self) -> Altas {
         let antes = self.pushes();
-        let mut dichos = self.a_la_vez([
+        let dichos = self.a_la_vez([
             vec!["new", "Mismo titulo"],
             vec!["new", "Mismo titulo"],
             vec!["new", "Revisar facturas de enero"],
         ]);
         let agotadas = dichos.iter().filter(|d| d.codigo == Some(5)).count();
         // `agotada` (5) es «reintenta, nada escrito»: se relanza en serie.
-        for d in &mut dichos {
-            for _ in 0..10 {
-                if d.codigo != Some(5) {
-                    break;
-                }
-                let titulo = if d.login == "carla" {
+        let dichos: Vec<Dicho> = dichos
+            .into_iter()
+            .map(|d| {
+                let login = d.login;
+                let titulo = if login == "carla" {
                     "Revisar facturas de enero"
                 } else {
                     "Mismo titulo"
                 };
-                *d = self.tc2(d.login, self.clon(d.login), &["new", titulo]);
-            }
-        }
+                hasta_no_agotada(
+                    d,
+                    |d| d.codigo,
+                    || self.tc2(login, self.clon(login), &["new", titulo]),
+                )
+            })
+            .collect();
         for d in &dichos {
             assert_eq!(d.codigo, Some(0), "altas: {d:?}");
             assert!(d.linea.starts_with("new ok "), "altas: {d:?}");

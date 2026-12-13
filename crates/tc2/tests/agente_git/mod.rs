@@ -8,6 +8,9 @@
 //! F6-2 (TASK-048): [`preparar_rama`] deja la rama con su commit sin
 //! empujarla, para que la empuje `tc2::revision::publicar` con el entorno
 //! que da el adaptador (`entorno-push`).
+//!
+//! TASK-066d: [`clonar`] deja el clon en `base` con el entorno del agente,
+//! y [`equipo`] lanza `tc2` desde tres clones a la vez contra el remoto real.
 
 #![allow(dead_code)]
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
@@ -20,6 +23,8 @@ use crate::comun::git::git_en;
 use tc2::contrato::Resultado;
 use tc2::git::{self, Git};
 use tc2::plataforma::{AutorGit, Proveedor, Secreto, entorno_git};
+
+pub mod equipo;
 
 /// Clon temporal del agente.
 pub struct Clon {
@@ -36,20 +41,31 @@ impl Clon {
     fn git(&self, dir: &Path, args: &[&str]) -> String {
         git_en(dir, &self.env, args).trim().to_owned()
     }
+
+    /// El entorno del agente: configuracion aislada, cabecera con su token y
+    /// su autor.
+    pub fn entorno(&self) -> Vec<(OsString, OsString)> {
+        self.env.clone()
+    }
+
+    /// La carpeta temporal del clon (se borra al soltarlo).
+    pub fn raiz(&self) -> &Path {
+        &self.fixture.raiz
+    }
 }
 
-/// Clona `base` de `url_repo` (con el token del agente: tambien prueba que
-/// el agente lee por git) y crea `rama` con un commit de `autor`, sin
-/// empujarla. Devuelve el clon y el sha del commit.
-pub fn preparar_rama(
+/// Clona `base` de `url_repo` en una carpeta temporal `nombre`, con el token
+/// del agente (tambien prueba que el agente lee por git) y su autor, y deja
+/// el clon en `base` siguiendo a `origin/<base>`.
+pub fn clonar(
     proveedor: Proveedor,
-    url_repo: &str,
-    prefijo: &str,
+    (url_repo, prefijo): (&str, &str),
     token: &Secreto,
     autor: &AutorGit,
-    (base, rama): (&str, &str),
-) -> (Clon, String) {
-    let fixture = Fixture::nueva(&format!("e2e-agente-{}", rama.replace('/', "-")));
+    base: &str,
+    nombre: &str,
+) -> Clon {
+    let fixture = Fixture::nueva(nombre);
     let aislado = fixture.entorno();
     let mut env = aislado.clone();
     env.extend(entorno_git(proveedor, prefijo, token, Some(autor)));
@@ -64,8 +80,32 @@ pub fn preparar_rama(
     clon.git(&clon.dir, &["fetch", "-q", "origin", base]);
     clon.git(
         &clon.dir,
-        &["checkout", "-q", "-b", rama, &format!("origin/{base}")],
+        &[
+            "checkout",
+            "-q",
+            "-B",
+            base,
+            "--track",
+            &format!("origin/{base}"),
+        ],
     );
+    clon
+}
+
+/// Clona `base` de `url_repo` (con el token del agente: tambien prueba que
+/// el agente lee por git) y crea `rama` con un commit de `autor`, sin
+/// empujarla. Devuelve el clon y el sha del commit.
+pub fn preparar_rama(
+    proveedor: Proveedor,
+    url_repo: &str,
+    prefijo: &str,
+    token: &Secreto,
+    autor: &AutorGit,
+    (base, rama): (&str, &str),
+) -> (Clon, String) {
+    let nombre = format!("e2e-agente-{}", rama.replace('/', "-"));
+    let clon = clonar(proveedor, (url_repo, prefijo), token, autor, base, &nombre);
+    clon.git(&clon.dir, &["checkout", "-q", "-b", rama]);
     let fichero = format!("e2e/{}.txt", rama.replace('/', "-"));
     std::fs::create_dir_all(clon.dir.join("e2e")).unwrap();
     std::fs::write(clon.dir.join(&fichero), "commit del agente (TASK-047)\n").unwrap();
