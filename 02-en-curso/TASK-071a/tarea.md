@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
 asignado_a: charlie.bk@gmail.com
@@ -46,6 +46,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-13T11:03:56Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-13T11:14:51Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-13T11:14:52Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
