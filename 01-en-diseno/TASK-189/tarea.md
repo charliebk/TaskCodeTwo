@@ -7,7 +7,7 @@ etiquetas: [seguridad, git]
 complejidad: simple
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -35,3 +35,4 @@ Desde TASK-067a ningun git de tc2 ejecuta hooks (core.hooksPath=/dev/null), tamp
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-14T00:34:07Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-14T00:34:08Z | approve | automatico | automatico | 0.22.0 |
