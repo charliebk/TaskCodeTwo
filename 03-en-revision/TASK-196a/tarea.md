@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 896600
 tokens_implementacion: 10898756
-tokens_revision: 10985875
+tokens_revision: 13570135
 creado: 2026-12-13
 actualizado: 2026-12-14
 dependencias: []
@@ -60,6 +60,7 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 49bac0cc
 - code-quality-reviewer — 49bac0cc
 - 4D ronda 2 — 49bac0cc: usos buscados (jq de motivo, unico productor del estado; estados en docs/ci/revision-ia.md linea 51), 6 tests mutados (paso consultar con claude falso: ok, refusal con is_error true, http-429, is_error true sin subtipo, JSON sin is_error y refusal con is_error false dan ok, negativa, error-cli-0 success api_error http-429, error-cli-0 sin-subtipo dos veces y negativa)
+- 4D menores — 2ae8d015: usos buscados (comprobacion de salida vacia, solo en el paso consultar), 1 test mutado (claude falso con stdout solo de espacios: error-cli-0 sin-salida; vacio, no JSON, sin subtipo, refusal y correcto siguen con su estado; el lint de datos a stdout rechazo la primera version con grep)
 
 ## Rondas extra
 
@@ -75,3 +76,8 @@ Objetivo de la tarea entera:
 | 2026-12-14T23:09:49Z | revision | agente:add5e178aa333bd70 | 28 | 117574 | 1291075 | 14274 | 1 | 1422951 | 1 | code-quality-reviewer |
 | 2026-12-14T23:17:17Z | revision | agente:ae322d519a6562744 | 54 | 141947 | 2977408 | 37719 | 2 | 3157128 | 2 | code-quality-reviewer |
 | 2026-12-14T23:17:17Z | revision | agente:a8ef797d71693d232 | 54 | 146281 | 3030719 | 38848 | 7 | 3215902 | 2 | rust-wasm-reviewer |
+| 2026-12-14T23:23:13Z | revision | agente:a0d52e9c10d9c6637 | 50 | 97950 | 2456599 | 29661 | 7 | 2584260 | 3 | - |
+
+## Verificacion ligera
+
+- 2026-12-14T23:24:35Z: ronda 3; commit revisado 49bac0cc39d9f79107a208c883f4a9a9e71b1ce4; commit verificado 2ae8d01502c9e931416e57858fbcc210a3159a4c; ficheros: .github/workflows/revision-ia.yml; corregidos: MEN-6; pendientes: ninguno
