@@ -79,7 +79,8 @@ struct Ci {
     /// El cuerpo de cada PR abierto, en el orden de `prs` (TASK-087e).
     cuerpos: RefCell<Vec<String>>,
     /// La App que publica `revision-ia` (TASK-196a): como GitHub, la
-    /// plataforma doble solo la ve si es el origen que se le pide.
+    /// plataforma doble solo cuenta el check en `estado-puertas` si es el
+    /// origen que pide el modelo (el lote no llega a leer la revision).
     publica: RefCell<u64>,
 }
 
@@ -122,10 +123,7 @@ impl Parcial for Rc<Ci> {
             .clone()
             .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
     }
-    fn leer_revision(&self, _: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
-        if origen != *self.publica.borrow() {
-            return Err(Informe::nuevo(LEER_REVISION, Resultado::Error));
-        }
+    fn leer_revision(&self, _: Rol, pr: u64, _: u64) -> Paso<RevisionPublicada> {
         let r = self.revision.borrow().clone();
         if r.as_ref().is_some_and(|r| r.conclusion == "success") && self.interferir.replace(false) {
             // Alguien empuja a la rama de la tarea tras la revision y el

@@ -1060,11 +1060,15 @@ clave de API y el modelo lee el diff del PR (inyección de prompt):
 - El CLI corre sin herramientas (`--tools ""`, `--disallowedTools "mcp__*"`,
   `--strict-mcp-config`) y en un solo turno (`--max-turns 1`): solo devuelve
   texto, que sigue entrando únicamente por `tc2 hallazgos validar`.
-- Antes de la llamada se quitan del entorno `GH_TOKEN` y `ANTHROPIC_API_KEY`;
-  el job sigue sin checkout y con `actions: read`.
-- Una respuesta con código de salida distinto de 0 o `is_error` no cuenta:
-  el estado es `error-cli-<código> <subtipo>` y el hueco queda vacío (la
-  revisión sale `incompleta`), sin copiar el texto del CLI.
+- Antes de la llamada se quitan del entorno `GH_TOKEN`, `ANTHROPIC_API_KEY`
+  y `ANTHROPIC_AUTH_TOKEN`; el job sigue sin checkout y con `actions: read`.
+  La versión fijada no se actualiza sola (`DISABLE_AUTOUPDATER=1`) y cada
+  llamada tiene un tope de 900 s.
+- Una respuesta con código de salida distinto de 0, `is_error` o vacía no
+  cuenta: el estado es `negativa` o `error-cli-<código>` con el subtipo, el
+  `terminal_reason` y el estado HTTP (la cuota agotada, `http-429`), y el
+  hueco queda vacío (la revisión sale `incompleta`), sin copiar el texto ni
+  el stderr del CLI.
 - Sin el token, `sin-clave-del-modelo`: nunca hay un camino que pague.
 
 El coste pasa de «por token» a la cuota de la suscripción (ventanas de 5 h),

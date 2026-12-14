@@ -511,6 +511,8 @@ jobs:
           # La suscripcion de la persona (`claude setup-token`), no la API de
           # pago: sin gasto extra (TASK-196a, adenda en F1-8).
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # La version fijada no se actualiza sola con el token en su entorno.
+          DISABLE_AUTOUPDATER: "1"
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/revision-ia"
@@ -524,7 +526,7 @@ jobs:
           # El modelo lee el diff del PR: ni el token de GitHub ni otra clave
           # llegan a su proceso, y una clave de API nunca (el CLI la
           # preferiria al token y cobraria).
-          unset GH_TOKEN ANTHROPIC_API_KEY
+          unset GH_TOKEN ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
           huecos=6
           tope=65536
           while IFS="$(printf '\t')" read -r i rid modelo; do
@@ -540,16 +542,25 @@ jobs:
             else
               # Sin herramientas (ni las integradas ni MCP) y en un turno: el
               # modelo solo devuelve texto, aunque el diff le pida otra cosa.
+              # Con tope de 900 s por revisora, como tenia el curl.
               respuesta="$RUNNER_TEMP/respuesta-$i.json"
               codigo=0
-              claude -p --model "$modelo" --output-format json --tools "" \
+              timeout 900 claude -p --model "$modelo" --effort high --output-format json --tools "" \
                 --disallowedTools "mcp__*" --strict-mcp-config --max-turns 1 \
                 < "$dir/prompts/$i.md" > "$respuesta" 2> "$RUNNER_TEMP/cli-$i.err" || codigo=$?
-              error=$(jq -r 'if .is_error == false then "" else (.subtype // "sin-subtipo") end' "$respuesta" 2>/dev/null || echo "sin-json")
-              if [ "$codigo" != 0 ] || [ -n "$error" ]; then
-                # Solo el codigo y el subtipo: el texto del CLI no se copia
-                # (podria traer datos del PR) ni cuenta como respuesta.
-                estado="error-cli-$codigo ${error:-sin-subtipo}"
+              # Solo palabras cortas y numeros del resultado: el texto del CLI
+              # no se copia (podria traer datos del PR) ni cuenta como
+              # respuesta. Una negativa (stop_reason refusal) se distingue de
+              # un error de la API (terminal_reason y su estado HTTP: la
+              # cuota agotada sale como http-429).
+              motivo=$(jq -r 'if .is_error == false then "" elif .stop_reason == "refusal" then "negativa" else ([.subtype, .terminal_reason, (if .api_error_status then "http-\(.api_error_status)" else null end)] | map(select(. != null) | tostring | gsub("[^a-zA-Z0-9_-]"; "") | .[0:40]) | join(" ")) end' "$respuesta" 2>/dev/null || echo "sin-json")
+              if [ ! -s "$respuesta" ]; then
+                motivo="sin-salida"
+              fi
+              if [ "$motivo" = negativa ]; then
+                estado="negativa"
+              elif [ "$codigo" != 0 ] || [ -n "$motivo" ]; then
+                estado="error-cli-$codigo ${motivo:-sin-subtipo}"
               else
                 estado="ok tokens=$(jq -r '"\(.usage.input_tokens)+\(.usage.output_tokens)"' "$respuesta")"
                 completo="$RUNNER_TEMP/completo-$i.md"

@@ -48,8 +48,8 @@ informe, cuando hay informe), la que añade `validar` con `preparar=success
 consultar=<r>` (`preparar=success` va fijo: `validar` solo corre si
 `preparar` terminó bien) y una línea por revisora: `<id>: <estado>; hallazgos ok revisora=<id>
 aceptados=N rechazados=M motivos=<quien:motivo,...>`, con el estado de la
-llamada (`ok(<stop_reason>) tokens=...`, `negativa`, `error-http-<n> ...`,
-`sin-clave-del-modelo` o `sin-respuesta`; `cortada=<bytes>` si pasó de 64
+llamada (`ok tokens=...`, `negativa`, `error-cli-<código> <subtipo>
+[<terminal_reason>] [http-<n>]`, `sin-clave-del-modelo` o `sin-respuesta`; `cortada=<bytes>` si pasó de 64
 KiB). El texto lleva, por revisora, las tablas de aceptados y rechazados y
 después el informe del modelo. Si `publicar` no encuentra o no puede leer el
 artefacto `revision-ia-hallazgos` (o su `check.json`), lo avisa en el log y
@@ -82,12 +82,14 @@ en ese paso. Así no aparece en la línea de órdenes, no se escribe en
 El CLI de Claude Code en el job `consultar` (adenda TASK-196a de F1-8: la
 suscripción de la persona, nunca la API de pago). Se instala con npm a una
 versión fijada en un paso sin secretos y se llama una vez por revisora:
-`claude -p --model <id> --output-format json --tools "" --disallowedTools
-"mcp__*" --strict-mcp-config --max-turns 1`, con el prompt por la entrada
-estándar y autenticado con `CLAUDE_CODE_OAUTH_TOKEN`. Antes se quitan del
-entorno `GH_TOKEN` y `ANTHROPIC_API_KEY` (el CLI preferiría la clave y
-cobraría). El texto sale de `.result`; un código de salida distinto de 0 o
-`is_error` da `error-cli-<código> <subtipo>` y el hueco vacío. El lint
+`timeout 900 claude -p --model <id> --effort high --output-format json
+--tools "" --disallowedTools "mcp__*" --strict-mcp-config --max-turns 1`,
+con el prompt por la entrada estándar, autenticado con
+`CLAUDE_CODE_OAUTH_TOKEN` y con `DISABLE_AUTOUPDATER=1`. Antes se quitan
+del entorno `GH_TOKEN`, `ANTHROPIC_API_KEY` y `ANTHROPIC_AUTH_TOKEN` (el CLI
+preferiría la clave y cobraría). El texto sale de `.result`; una negativa
+(`stop_reason: refusal`) da `negativa`, y un código de salida distinto de 0,
+`is_error` o una salida vacía dan `error-cli-...` y el hueco vacío. El lint
 (`sin_api_de_pago`) da error si `ANTHROPIC_API_KEY` o `api.anthropic.com`
 vuelven al workflow.
 
@@ -205,16 +207,16 @@ hace en el repo E2E (rama por defecto `main`), no en TaskCodeTwo.
 4. Esperar a `verificacion` y después a `revision-ia` (pestaña Actions).
    Comprobar:
    - el check-run `revision-ia` del head lo publica la App del revisor
-     (`app.id` = su id), conclusión `success` o `failure` (sin saldo en la
-     cuenta del modelo, `failure` con título `revision-ia: incompleta ...`);
+     (`app.id` = su id), conclusión `success` o `failure` (con la cuota de la
+     suscripción agotada, `failure` con título `revision-ia: incompleta ...`);
    - el resumen dice `revisoras=taskcode-plugin:angular-vue-reviewer,taskcode-plugin:rust-wasm-reviewer`,
      `reglas=` con `S08` y `S12`, el modelo y `informe=verde` (o `rojo`);
    - el artefacto `revision-ia-prompts` tiene un prompt por revisora con la
      sección `## Informe de verificacion (F5-4)` y las instrucciones de
      `tc2 hallazgos instrucciones`, y `diffs/<i>.txt` por revisora;
    - el resumen tiene, por revisora, la línea `hallazgos ok ... aceptados=N
-     rechazados=M motivos=...`; sin saldo en la cuenta del modelo, el estado
-     es `error-http-400 ...` y la respuesta vacía sale `respuesta:sin-bloque`
+     rechazados=M motivos=...`; con la cuota agotada, el estado es
+     `error-cli-0 success api_error http-429` y la respuesta vacía sale `respuesta:sin-bloque`
      (F6-4: también así se publica el check que lo dice);
    - el log de `validar` compila `tc2` y no ejecuta nada del PR, y el de
      `consultar` avisa si una respuesta se cortó;
@@ -317,7 +319,7 @@ decide, sin GitHub:
 
 Un CRITICO rechazado (sin evidencia, fuera del diff...) no pone el check en
 rojo. Nunca sale `neutral`: GitHub da por cumplido un check obligatorio en
-`neutral`, y una revisión que no ocurrió (sin saldo, o una respuesta sin
+`neutral`, y una revisión que no ocurrió (sin cuota, o una respuesta sin
 bloque por una inyección) pasaría la puerta (decisión 1 de TASK-051, adenda
 F6-5 de F1-15).
 
@@ -472,8 +474,8 @@ F6-6 (decisión 3 de TASK-052).
   diff incremental (de cualquier fichero: un arreglo puede estar en otro,
   p. ej. en el test); que esa línea arregle el abierto lo juzga el modelo.
   Los CRITICO e IMPORTANTE sin cierre válido siguen abiertos.
-- Rondas (F6-6): sin saldo en la API la cadena real no pasa de la ronda 1
-  (`incompleta` no cuenta). Una revisora que reporta un abierto con otro id
+- Rondas (F6-6): sin saldo en la API de pago la cadena real no pasó de la
+  ronda 1 (`incompleta` no cuenta); con la suscripción (TASK-196b) se ensaya. Una revisora que reporta un abierto con otro id
   infla `nuevos`; la anotación de un abierto que persiste conserva la línea
   de la ronda en que se encontró, aunque el código se haya desplazado. Un
   force-push que reescribe los commits del PR deja fuera el check anterior:
@@ -499,7 +501,7 @@ F6-6 (decisión 3 de TASK-052).
   devolver 0 hallazgos o un cierre válido y el check sale verde. Por eso
   `revision-ia` en verde no es una aprobación (la de la persona es
   obligatoria). No se ha medido con un modelo real si la cerca reduce la
-  obediencia (sin saldo; es de F9-5). La batería de PR maliciosos es
+  obediencia (no había saldo en la API de pago; es de F9-5). La batería de PR maliciosos es
   `crates/tc2/tests/fixtures/inyeccion/casos.json`.
 - El lint que vigila que ningún `run:` del workflow saque a stdout la
   respuesta, el diff o el prompt (el procesador de Actions leería
@@ -519,6 +521,9 @@ F6-6 (decisión 3 de TASK-052).
   repositorio, 90 días por defecto), el paso lo avisa con un `::warning::`,
   el check dice `informe=sin-informe` y las revisoras van sin la sección
   (TASK-137).
-- Un error de la API sale en el check con su tipo y mensaje recortados
-  (por ejemplo, la cuenta sin saldo da `error-http-400
-  invalid_request_error: Your credit balance is too low...`).
+- Un error del CLI sale en el check solo con palabras cortas y números
+  (`error-cli-<código>`, el `subtype`, el `terminal_reason` y
+  `http-<api_error_status>`; p. ej. la cuota agotada da `error-cli-0 success
+  api_error http-429`), nunca con su mensaje ni con el stderr del CLI, que
+  podrían traer texto del PR: un `error-cli-1 sin-salida` no dice más. Cada
+  llamada tiene un tope de 900 s (`timeout`, sale `error-cli-124`).

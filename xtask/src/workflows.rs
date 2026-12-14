@@ -494,26 +494,46 @@ fn lint_revision(texto: &str) -> Vec<String> {
     errores
 }
 
+/// Lo que delata la API de pago en una linea del workflow (en minusculas):
+/// la clave, el token o la URL de la API que el CLI preferiria al token de
+/// la suscripcion, y la propia API.
+const API_DE_PAGO: [&str; 4] = [
+    "anthropic_api_key",
+    "anthropic_auth_token",
+    "anthropic_base_url",
+    "api.anthropic.com",
+];
+
 /// TASK-196a (decision de Carlos: sin gasto extra): el revisor consulta al
 /// modelo con la suscripcion de la persona (`CLAUDE_CODE_OAUTH_TOKEN`),
-/// nunca con la API de pago: ni `ANTHROPIC_API_KEY` como variable o secreto
-/// ni una llamada a `api.anthropic.com`, en ningun job. Si estuvieran la
-/// clave y el token, el CLI usaria la clave y cobraria.
+/// nunca con la API de pago: ninguna linea que no sea comentario nombra
+/// [`API_DE_PAGO`] (variable, secreto, clave entre comillas, `export`,
+/// asignacion o URL), en ningun job. Si estuvieran la clave y el token, el
+/// CLI usaria la clave y cobraria. La unica excepcion es un `unset` de
+/// nombres solos, que es justo lo que los quita del entorno.
 fn sin_api_de_pago(texto: &str) -> Result<(), String> {
     for linea in texto.lines() {
         let t = linea.trim();
-        if t.starts_with('#') {
+        if t.starts_with('#') || es_unset_de_nombres(t) {
             continue;
         }
-        let n = normalizar(t);
-        if n.contains("secrets.anthropic_api_key")
-            || n.starts_with("anthropic_api_key:")
-            || n.contains("api.anthropic.com")
-        {
+        let n = t.to_ascii_lowercase();
+        if API_DE_PAGO.iter().any(|p| n.contains(p)) {
             return Err(format!("api de pago de Anthropic en el workflow: {t}"));
         }
     }
     Ok(())
+}
+
+/// `unset A B C`: solo nombres de variable, sin nada mas en la linea.
+fn es_unset_de_nombres(t: &str) -> bool {
+    let mut partes = t.split_whitespace();
+    partes.next() == Some("unset")
+        && partes.all(|p| {
+            !p.is_empty()
+                && p.chars()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+        })
 }
 
 #[cfg(test)]
@@ -2840,24 +2860,44 @@ fn la_api_de_pago_no_vuelve_al_revisor() {
     let texto = leer(REVISION_IA);
     assert_eq!(sin_api_de_pago(&texto), Ok(()));
     let token = "          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n";
-    let casos = [
-        (
-            token,
-            "          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}\n",
-            "api de pago de Anthropic en el workflow",
-        ),
-        (
-            token,
-            "          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n          ANTHROPIC_API_KEY: ${{ secrets['ANTHROPIC_API_KEY'] }}\n",
-            "api de pago de Anthropic en el workflow",
-        ),
-        (
-            "          huecos=6\n",
-            "          huecos=6\n          curl -sS https://api.anthropic.com/v1/messages\n",
-            "api de pago de Anthropic en el workflow",
-        ),
+    let con = |extra: &str| format!("{token}          {extra}\n");
+    let error = "api de pago de Anthropic en el workflow";
+    // Una forma por linea, cada una sola (MEN-1 y MEN-2 de la ronda 1).
+    let formas = [
+        "CLAVE: ${{ secrets.ANTHROPIC_API_KEY }}",
+        "OTRA: ${{ secrets['ANTHROPIC_API_KEY'] }}",
+        "ANTHROPIC_API_KEY: sk-ant-literal",
+        "\"ANTHROPIC_API_KEY\": abc",
+        "ANTHROPIC_AUTH_TOKEN: ${{ secrets.T }}",
+        "ANTHROPIC_BASE_URL: https://proxy.example",
     ];
+    let mutados: Vec<String> = formas.iter().map(|f| con(f)).collect();
+    let mut casos: Vec<(&str, &str, &str)> =
+        mutados.iter().map(|m| (token, m.as_str(), error)).collect();
+    casos.push((
+        "          huecos=6\n",
+        "          huecos=6\n          curl -sS https://api.anthropic.com/v1/messages\n",
+        error,
+    ));
+    casos.push((
+        "          huecos=6\n",
+        "          huecos=6\n          export ANTHROPIC_API_KEY=sk-ant-x\n",
+        error,
+    ));
+    // Un `unset` con algo mas detras ya no es la excepcion.
+    casos.push((
+        "unset GH_TOKEN ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN\n",
+        "unset GH_TOKEN; export ANTHROPIC_API_KEY=x\n",
+        error,
+    ));
     mutaciones_dan_su_error(&texto, &casos, lint_revision);
+    // Un comentario que nombra la API no es usarla.
+    let comentado = texto.replacen(
+        "          huecos=6\n",
+        "          # antes: curl https://api.anthropic.com con ANTHROPIC_API_KEY\n          huecos=6\n",
+        1,
+    );
+    assert_eq!(sin_api_de_pago(&comentado), Ok(()));
 }
 
 /// El workflow del revisor pasa el lint con el perfil revision-ia: cuatro

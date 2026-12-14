@@ -987,7 +987,8 @@ modelos, no las skills de implementación ni de diseño; el orquestador
 pasa ahora a `claude -p --model` en el job `consultar`, autenticado con la
 suscripción de la persona, no a la Messages API: la decisión y su
 contención están en la adenda TASK-196a de
-[F1-8](F1-8-seguridad-modelo-de-amenazas.md). Se pierden `effort: high` y
-el `fallbacks: "default"` del servidor ante una negativa: el CLI no los
-expone, y una negativa queda como respuesta sin bloque válido (la revisora
-sale `incompleta` en `validar`).
+[F1-8](F1-8-seguridad-modelo-de-amenazas.md). `effort: high` se conserva
+(`--effort high`). Se pierde el `fallbacks: "default"` del servidor ante una
+negativa (el `--fallback-model` del CLI cubre la sobrecarga, no la negativa):
+una negativa sale con estado `negativa` y la respuesta vacía, y la revisora
+queda `incompleta` en `validar`.
