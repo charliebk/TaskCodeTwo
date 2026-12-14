@@ -34,9 +34,9 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] docs/guia.md y docs/guia.en.md explican tc2 identidad (terminal, TC2_TOKEN_PERSONA, cache) antes de tc2 plan (G1), con test en crates/tc2/tests/referencia.rs
-- [ ] docs/guia.md y docs/guia.en.md dicen que tc2 approve necesita gpg.format y user.signingkey de Git (G2), con test
-- [ ] docs/guia.md y docs/guia.en.md dicen que finish exige el workflow de revision IA y que hacer sin el, enlazando docs/ci/revision-ia.md (G3, N4), con test
+- [x] docs/guia.md y docs/guia.en.md explican tc2 identidad (terminal, TC2_TOKEN_PERSONA, cache) antes de tc2 plan (G1), con test en crates/tc2/tests/referencia.rs
+- [x] docs/guia.md y docs/guia.en.md dicen que tc2 approve necesita gpg.format y user.signingkey de Git (G2), con test
+- [x] docs/guia.md y docs/guia.en.md dicen que finish exige el workflow de revision IA y que hacer sin el, enlazando docs/ci/revision-ia.md (G3, N4), con test
 
 ## Transiciones
 
@@ -45,6 +45,12 @@ Objetivo de la tarea entera:
 | 2026-12-14T23:47:15Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-14T23:50:51Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-14T23:50:53Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 989e3425
+- code-quality-reviewer — 989e3425
+- 4D — 989e3425: helper buscado (GUIAS, ruta y el patron de la C2 de TASK-184 en referencia.rs; sin lector nuevo), usos buscados (docs/guia.md y guia.en.md; regla4d/alcance.rs y primera-tarea.sh solo las nombran), criterios citados (G1, G2 y G3 del ensayo de TASK-071b; textos de identidad.rs:100, plan.rs:94, git.rs:66 y ciclo.rs:131; motivo identidad cache=falta del ensayo), 7 tests mutados (sin TC2_TOKEN_PERSONA, sin la firma, sin el motivo, sin el enlace, sin cache=falta en ingles, sin user.signingkey en ingles, identidad movida tras plan: rojo los 7)
 
 ## Coste
 
