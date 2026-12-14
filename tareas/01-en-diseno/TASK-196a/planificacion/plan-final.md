@@ -3,7 +3,7 @@
 (Consolidado de 3 roles lanzados en paralelo: arquitectura, riesgos, testing. Se lanzan 3 porque la complejidad declarada es alta y la heuristica da simple; se toma el mayor. Los desacuerdos se senalan, no se promedian.)
 
 ## Enfoque propuesto
-Duracion estimada: 150 min
+Duracion estimada: 55 min (parte a del troceo; la tarea entera estimaba 150 min)
 Senales: 1 workflow (`revision-ia.yml`), 1 lint (`xtask/src/workflows.rs`), tests en `crates/tc2/tests/lote.rs`, 1 guia (`docs/ci/revision-ia.md`), 1 ADR, 3 criterios, uno de ellos E2E real con paso manual. Parte a ~90 min, parte b ~60 min.
 Via A (los tres roles coinciden): el paso «Consultar al modelo» de `consultar` cambia `jq`+`curl` por `claude -p --model "$modelo" --output-format json` sin herramientas, autenticado con `CLAUDE_CODE_OAUTH_TOKEN` del entorno `revisor` (arquitectura).
 El contrato `r<i>`/`e<i>` (64 KiB, base64) no cambia; `validar`, `publicar`, `leer_revision` y las puertas de `tc2` no se tocan (arquitectura).
@@ -69,3 +69,7 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 
 - [ ] La persona ejecuta claude setup-token y CLAUDE_CODE_OAUTH_TOKEN queda en el entorno revisor de charliebk/taskcodetwo-e2e-github, sin ANTHROPIC_API_KEY (gh api .../environments/revisor/secrets)
 - [ ] Un lote de 2 tareas en el repo E2E integra en lote/<nombre> con 2 check-runs revision-ia success de la App 5846307, sin gasto de API, con la evidencia en el Resultado
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-14: TASK-196a, TASK-196b, todas en la misma rama. Este plan es el de TASK-196a; las demas partes se planifican al empezarlas.
