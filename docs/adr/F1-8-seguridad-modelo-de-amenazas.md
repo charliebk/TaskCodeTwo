@@ -1035,3 +1035,52 @@ Tests: `git::puerto::tests::los_hooks_de_la_persona_solo_en_commit_y_push` y
 `tests/git_push.rs::guardar_y_push_corren_los_hooks_del_proyecto`;
 `tests/seguridad.rs` (SEG-05) sigue en verde.
 
+
+## Adenda (TASK-196a) — revisión IA con la suscripción, sin la API de pago
+
+Decisión de Carlos (2026-12-14): el revisor de CI **no usa la API de pago**
+de Anthropic. El job `consultar` de `revision-ia.yml` llama al CLI de Claude
+Code (`claude -p`, versión fijada e instalada con npm en un paso sin
+secretos) autenticado con `CLAUDE_CODE_OAUTH_TOKEN`, el token de la
+suscripción de la persona (`claude setup-token`), guardado en el entorno
+`revisor`. La rama `curl` a la Messages API con `ANTHROPIC_API_KEY` se
+quita, no queda de respaldo. Motivo: la regla de no gastar (el lote de
+TASK-091 no podía integrar nada) y que, si estuvieran la clave y el token,
+el CLI usaría la clave y cobraría sin avisar.
+
+| Vía | Decisión |
+|---|---|
+| **A. `consultar` con el CLI y el token de la suscripción** | **Elegida**: cambia solo el transporte de un paso; el contrato `r<i>`/`e<i>`, `validar`, `publicar` y la puerta de `tc2 review`, `auto` y `lote` (el check `revision-ia` de la App revisora, por su origen) no cambian |
+| B. Un subagente local revisa y la máquina publica el check con la clave de la App revisora | Descartada: es la D5b que F1-6 ya descartó (el agente leería la clave y publicaría `revision-ia` como revisor: se autoaprobaría) y la adenda 3 de esta F1-8; duplicaría `preparar` y `validar` en local y ataría `lote`, que corre desatendido, al arnés de Claude Code |
+| C. `anthropics/claude-code-action` en `consultar` | Descartada: ampliar `ACCIONES_ADMITIDAS` con código de terceros en un job con privilegio, que además trae herramientas y acceso al repo que `consultar` no debe tener |
+
+Contención, porque el token de la suscripción tiene más alcance que una
+clave de API y el modelo lee el diff del PR (inyección de prompt):
+
+- El CLI corre sin herramientas (`--tools ""`, `--disallowedTools "mcp__*"`,
+  `--strict-mcp-config`) y en un solo turno (`--max-turns 1`): solo devuelve
+  texto, que sigue entrando únicamente por `tc2 hallazgos validar`.
+- Antes de la llamada se quitan del entorno `GH_TOKEN`, `ANTHROPIC_API_KEY`
+  y `ANTHROPIC_AUTH_TOKEN`; el job sigue sin checkout y con `actions: read`.
+  La versión fijada no se actualiza sola (`DISABLE_AUTOUPDATER=1`) y cada
+  llamada tiene un tope de 900 s.
+- Una respuesta con código de salida distinto de 0, `is_error` o vacía no
+  cuenta: el estado es `negativa` o `error-cli-<código>` con el subtipo, el
+  `terminal_reason` y el estado HTTP (la cuota agotada, `http-429`), y el
+  hueco queda vacío (la revisión sale `incompleta`), sin copiar el texto ni
+  el stderr del CLI.
+- Sin el token, `sin-clave-del-modelo`: nunca hay un camino que pague.
+
+El coste pasa de «por token» a la cuota de la suscripción (ventanas de 5 h),
+que escala con tareas × revisoras × rondas de un lote; si se agota, la
+revisión sale `incompleta` y la puerta no se abre (falla cerrada).
+
+Comprobación en el repo, no en la configuración de un entorno: el lint
+(`xtask/src/workflows.rs`, `sin_api_de_pago`) da error si vuelve
+`ANTHROPIC_API_KEY` (variable o secreto) o una llamada a `api.anthropic.com`
+en cualquier job (test `la_api_de_pago_no_vuelve_al_revisor`), y
+`el_workflow_del_revisor_pasa_el_lint` fija que solo `consultar` lee
+`CLAUDE_CODE_OAUTH_TOKEN`. La puerta solo cuenta un `revision-ia` de la App
+revisora configurada (`revisor_id`): `tests/lote.rs::una_revision_de_otra_app_no_integra`.
+El ensayo real (token en el entorno `revisor` del repo E2E y un lote de 2
+tareas) es TASK-196b.

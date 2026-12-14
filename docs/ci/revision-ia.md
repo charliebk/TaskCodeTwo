@@ -18,7 +18,7 @@ cada ronda: `tc2 hallazgos ronda` (F6-6, «Rondas»). Clases de jobs y secretos:
 | Job | Clase (F1-8) | Permisos | Qué hace |
 |---|---|---|---|
 | `preparar` | ejecuta | `contents: read`, `actions: read`; sin secretos | saca la base (`base`, por defecto `develop`), el plugin taskcode a un SHA fijado y el código de `tc2` a la versión del workflow, y compila `tc2`; trae el head del PR **como dato** (`git fetch` de su SHA, sin checkout, autenticado con el `GITHUB_TOKEN` del job; ver «Credenciales del fetch»); baja `informe-verificacion-<perfil>` del run de `verificacion`, o del run que ejecutó el perfil si ese run lo reutilizó de la caché (ver «Informe de una verificación reutilizada»), con tope de 1 MiB del zip y 64 KiB del JSON; saca las rutas con `git -c core.quotepath=false diff --name-only -z` y corre `tc2 revisoras --rutas <fichero> --nul` (rutas literales separadas por NUL, también las no ASCII), y escribe un prompt por revisora; sube el artefacto `revision-ia-prompts` (prompts, el diff recortado que vio cada revisora en `diffs/<i>.txt` y el informe) |
-| `consultar` | privilegio, por el entorno `revisor` | `actions: read`; sin checkout; solo `ANTHROPIC_API_KEY` | llama a la API de Anthropic una vez por revisora y pasa cada respuesta a `validar` por `outputs` (ver «Hallazgos con evidencia») |
+| `consultar` | privilegio, por el entorno `revisor` | `actions: read`; sin checkout; solo `CLAUDE_CODE_OAUTH_TOKEN` | llama al CLI de Claude Code (`claude -p`, sin herramientas) una vez por revisora, con la suscripción de la persona, y pasa cada respuesta a `validar` por `outputs` (ver «Hallazgos con evidencia») |
 | `validar` | ejecuta | `contents: read`, `actions: read`; sin secretos | compila `tc2` de la misma versión que `preparar` (no se pasan binarios entre jobs), pasa cada respuesta por `tc2 hallazgos validar` contra el diff de su revisora, las junta con `tc2 hallazgos veredicto` (`check.json` y lotes `anotaciones-<k>.json`) y sube `revision-ia-hallazgos` |
 | `publicar` (`revision-ia`) | privilegio, por el entorno `revisor` | `actions: read`; sin checkout; solo la App del revisor | lee `revision-ia-hallazgos` como dato y publica tal cual su `check.json` como check-run `revision-ia` con la App del revisor (conclusión `success` o `failure`), y después cada lote de anotaciones con un `PATCH`; sin `check.json` legible, `failure` con veredicto `incompleta` |
 
@@ -48,8 +48,9 @@ informe, cuando hay informe), la que añade `validar` con `preparar=success
 consultar=<r>` (`preparar=success` va fijo: `validar` solo corre si
 `preparar` terminó bien) y una línea por revisora: `<id>: <estado>; hallazgos ok revisora=<id>
 aceptados=N rechazados=M motivos=<quien:motivo,...>`, con el estado de la
-llamada (`ok(<stop_reason>) tokens=...`, `negativa`, `error-http-<n> ...`,
-`sin-clave-del-modelo` o `sin-respuesta`; `cortada=<bytes>` si pasó de 64
+llamada (`ok tokens=...`, `negativa`, `error-cli-<código> <subtipo>
+[<terminal_reason>] [http-<n>]`, `error-cli-<código> sin-salida|sin-json|sin-subtipo`
+(`error-cli-124` si pasó de 900 s), `sin-clave-del-modelo` o `sin-respuesta`; `cortada=<bytes>` si pasó de 64
 KiB). El texto lleva, por revisora, las tablas de aceptados y rechazados y
 después el informe del modelo. Si `publicar` no encuentra o no puede leer el
 artefacto `revision-ia-hallazgos` (o su `check.json`), lo avisa en el log y
@@ -79,19 +80,22 @@ en ese paso. Así no aparece en la línea de órdenes, no se escribe en
 
 ## Cómo se invoca el modelo
 
-`curl` a la Messages API (`POST https://api.anthropic.com/v1/messages`) en
-el job `consultar`, con `x-api-key: $ANTHROPIC_API_KEY` y
-`anthropic-version: 2026-10-21` (decisión D1 de TASK-049: clave de API como
-secreto del entorno, no Claude Code en el runner). Cuerpo:
-`{model, max_tokens: 16000, output_config: {effort: "high"}, messages}`,
-sin `temperature` (la versión 2026-10-21 la rechaza). Con Sonnet y Opus va
-además `fallbacks: "default"` con `anthropic-beta:
-server-side-fallback-2026-07-01`, por si el clasificador del modelo se
-niega; Haiku no tiene fallback del servidor. Se comprueba `stop_reason`
-antes de leer el texto (`refusal` sale como `negativa`).
+El CLI de Claude Code en el job `consultar` (adenda TASK-196a de F1-8: la
+suscripción de la persona, nunca la API de pago). Se instala con npm a una
+versión fijada en un paso sin secretos y se llama una vez por revisora:
+`timeout 900 claude -p --model <id> --effort high --output-format json
+--tools "" --disallowedTools "mcp__*" --strict-mcp-config --max-turns 1`,
+con el prompt por la entrada estándar, autenticado con
+`CLAUDE_CODE_OAUTH_TOKEN` y con `DISABLE_AUTOUPDATER=1`. Antes se quitan
+del entorno `GH_TOKEN`, `ANTHROPIC_API_KEY` y `ANTHROPIC_AUTH_TOKEN` (el CLI
+preferiría la clave y cobraría). El texto sale de `.result`; una negativa
+(`stop_reason: refusal`) da `negativa`, y un código de salida distinto de 0,
+`is_error` o una salida vacía dan `error-cli-...` y el hueco vacío. El lint
+(`sin_api_de_pago`) da error si `ANTHROPIC_API_KEY` o `api.anthropic.com`
+vuelven al workflow.
 
 Modelo: la columna «Revisión» de `tabla-modelo` (carril efectivo y
-complejidad de la tarea) y S15. Ids de la API: `haiku` →
+complejidad de la tarea) y S15. Ids del modelo: `haiku` →
 `claude-haiku-5-5`, `sonnet` → `claude-sonnet-5-5`, `opus` →
 `claude-opus-5-5`. La tarea sale de la rama del PR (`feature/task-NNN-...`)
 leída en `taskcodetwo/tareas`; sin tarea, complejidad `media` con aviso.
@@ -107,7 +111,9 @@ leída en `taskcodetwo/tareas`; sin tarea, complejidad `media` con aviso.
    entorno:
    - `TC2_APP_REVISOR_ID`: id numérico de la App;
    - `TC2_APP_REVISOR_CLAVE`: su clave privada PEM completa;
-   - `ANTHROPIC_API_KEY`: la clave de la API de Anthropic.
+   - `CLAUDE_CODE_OAUTH_TOKEN`: el token de la suscripción de la persona,
+     que saca ella con `claude setup-token` (no el agente). Nunca
+     `ANTHROPIC_API_KEY`: el lint lo rechaza.
    Las claves no pasan por el chat ni por ningún fichero del repo.
 3. **El llamador** en la rama por defecto, con `secrets: inherit`. Es la
    única excepción a la regla R9 de F1-8 (adenda F6-3): GitHub solo entrega
@@ -166,7 +172,7 @@ commit (o del de la entrada `tc2-sha`).
 
 **Sin secretos sale limpio**: sin `TC2_APP_REVISOR_ID` o
 `TC2_APP_REVISOR_CLAVE`, `publicar` termina en verde con un aviso y no
-publica nada. Con la App y sin `ANTHROPIC_API_KEY`, publica el check
+publica nada. Con la App y sin `CLAUDE_CODE_OAUTH_TOKEN`, publica el check
 en `failure` (veredicto `incompleta`: no hubo revisión) con la selección y, por revisora, `sin-clave-del-modelo` y su
 respuesta vacía rechazada (`respuesta:sin-bloque`). Este repo
 no activa aún el llamador: hasta que existan la App y el entorno, solo
@@ -202,16 +208,16 @@ hace en el repo E2E (rama por defecto `main`), no en TaskCodeTwo.
 4. Esperar a `verificacion` y después a `revision-ia` (pestaña Actions).
    Comprobar:
    - el check-run `revision-ia` del head lo publica la App del revisor
-     (`app.id` = su id), conclusión `success` o `failure` (sin saldo en la
-     cuenta del modelo, `failure` con título `revision-ia: incompleta ...`);
+     (`app.id` = su id), conclusión `success` o `failure` (con la cuota de la
+     suscripción agotada, `failure` con título `revision-ia: incompleta ...`);
    - el resumen dice `revisoras=taskcode-plugin:angular-vue-reviewer,taskcode-plugin:rust-wasm-reviewer`,
      `reglas=` con `S08` y `S12`, el modelo y `informe=verde` (o `rojo`);
    - el artefacto `revision-ia-prompts` tiene un prompt por revisora con la
      sección `## Informe de verificacion (F5-4)` y las instrucciones de
      `tc2 hallazgos instrucciones`, y `diffs/<i>.txt` por revisora;
    - el resumen tiene, por revisora, la línea `hallazgos ok ... aceptados=N
-     rechazados=M motivos=...`; sin saldo en la cuenta del modelo, el estado
-     es `error-http-400 ...` y la respuesta vacía sale `respuesta:sin-bloque`
+     rechazados=M motivos=...`; con la cuota agotada, el estado es
+     `error-cli-0 success api_error http-429` y la respuesta vacía sale `respuesta:sin-bloque`
      (F6-4: también así se publica el check que lo dice);
    - el log de `validar` compila `tc2` y no ejecuta nada del PR, y el de
      `consultar` avisa si una respuesta se cortó;
@@ -314,7 +320,7 @@ decide, sin GitHub:
 
 Un CRITICO rechazado (sin evidencia, fuera del diff...) no pone el check en
 rojo. Nunca sale `neutral`: GitHub da por cumplido un check obligatorio en
-`neutral`, y una revisión que no ocurrió (sin saldo, o una respuesta sin
+`neutral`, y una revisión que no ocurrió (sin cuota, o una respuesta sin
 bloque por una inyección) pasaría la puerta (decisión 1 de TASK-051, adenda
 F6-5 de F1-15).
 
@@ -449,8 +455,8 @@ F6-6 (decisión 3 de TASK-052).
 
 ## Límites conocidos
 
-- Sin saldo en la API de Anthropic, `revision-ia` sale siempre en rojo
-  `incompleta` (es lo honesto: no hubo revisión); el título lo distingue de
+- Con la cuota de la suscripción agotada (o el token caducado),
+  `revision-ia` sale en rojo `incompleta` (es lo honesto: no hubo revisión); el título lo distingue de
   un rojo por hallazgos.
 - Si un `PATCH` de un lote falla a medias, el check ya está publicado con su
   conclusión y le faltan anotaciones; el job `publicar` sale en rojo.
@@ -469,8 +475,8 @@ F6-6 (decisión 3 de TASK-052).
   diff incremental (de cualquier fichero: un arreglo puede estar en otro,
   p. ej. en el test); que esa línea arregle el abierto lo juzga el modelo.
   Los CRITICO e IMPORTANTE sin cierre válido siguen abiertos.
-- Rondas (F6-6): sin saldo en la API la cadena real no pasa de la ronda 1
-  (`incompleta` no cuenta). Una revisora que reporta un abierto con otro id
+- Rondas (F6-6): sin saldo en la API de pago la cadena real no pasó de la
+  ronda 1 (`incompleta` no cuenta); con la suscripción (TASK-196b) se ensaya. Una revisora que reporta un abierto con otro id
   infla `nuevos`; la anotación de un abierto que persiste conserva la línea
   de la ronda en que se encontró, aunque el código se haya desplazado. Un
   force-push que reescribe los commits del PR deja fuera el check anterior:
@@ -496,7 +502,7 @@ F6-6 (decisión 3 de TASK-052).
   devolver 0 hallazgos o un cierre válido y el check sale verde. Por eso
   `revision-ia` en verde no es una aprobación (la de la persona es
   obligatoria). No se ha medido con un modelo real si la cerca reduce la
-  obediencia (sin saldo; es de F9-5). La batería de PR maliciosos es
+  obediencia (no había saldo en la API de pago; es de F9-5). La batería de PR maliciosos es
   `crates/tc2/tests/fixtures/inyeccion/casos.json`.
 - El lint que vigila que ningún `run:` del workflow saque a stdout la
   respuesta, el diff o el prompt (el procesador de Actions leería
@@ -516,6 +522,9 @@ F6-6 (decisión 3 de TASK-052).
   repositorio, 90 días por defecto), el paso lo avisa con un `::warning::`,
   el check dice `informe=sin-informe` y las revisoras van sin la sección
   (TASK-137).
-- Un error de la API sale en el check con su tipo y mensaje recortados
-  (por ejemplo, la cuenta sin saldo da `error-http-400
-  invalid_request_error: Your credit balance is too low...`).
+- Un error del CLI sale en el check solo con palabras cortas y números
+  (`error-cli-<código>`, el `subtype`, el `terminal_reason` y
+  `http-<api_error_status>`; p. ej. la cuota agotada da `error-cli-0 success
+  api_error http-429`), nunca con su mensaje ni con el stderr del CLI, que
+  podrían traer texto del PR: un `error-cli-1 sin-salida` no dice más. Cada
+  llamada tiene un tope de 900 s (`timeout`, sale `error-cli-124`).

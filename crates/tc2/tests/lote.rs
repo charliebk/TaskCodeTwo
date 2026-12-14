@@ -78,6 +78,10 @@ struct Ci {
     fallar_integrar: RefCell<Option<&'static str>>,
     /// El cuerpo de cada PR abierto, en el orden de `prs` (TASK-087e).
     cuerpos: RefCell<Vec<String>>,
+    /// La App que publica `revision-ia` (TASK-196a): como GitHub, la
+    /// plataforma doble solo cuenta el check en `estado-puertas` si es el
+    /// origen que pide el modelo (el lote no llega a leer la revision).
+    publica: RefCell<u64>,
 }
 
 impl Ci {
@@ -105,7 +109,15 @@ impl Parcial for Rc<Ci> {
         self.cuerpos.borrow_mut().push(cuerpo.to_owned());
         Informe::nuevo("abrir-pr", Resultado::Ok).con("pr", prs.len().to_string())
     }
-    fn estado_puertas(&self, _: Rol, _: u64, _: &ModeloPuertas) -> Informe {
+    fn estado_puertas(&self, _: Rol, _: u64, modelo: &ModeloPuertas) -> Informe {
+        let publica = *self.publica.borrow();
+        if modelo
+            .checks
+            .iter()
+            .any(|(c, origen)| c == "revision-ia" && *origen != publica)
+        {
+            return pendiente();
+        }
         self.puertas
             .borrow()
             .clone()
@@ -346,6 +358,7 @@ fn bucle<'a>(f: &'a Fixture, g: &'a Git, bare: &Path, clon: &'a Path, rojo: bool
             interferir: RefCell::new(false),
             fallar_integrar: RefCell::new(None),
             cuerpos: RefCell::new(Vec::new()),
+            publica: RefCell::new(99001),
         }),
         rojo,
         rondas: RefCell::new(0),
@@ -572,6 +585,26 @@ fn nunca_integra_en_rojo_ni_sobre_ajeno() {
         "{}",
         fin.linea()
     );
+    assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
+}
+
+/// TASK-196a, criterio 2: un `revision-ia` en verde publicado por otra App
+/// (la del agente, 5832411) que la configurada (`revisor_id: 99001`) no
+/// abre la puerta del lote: no integra nada ni abre el PR final.
+#[test]
+fn una_revision_de_otra_app_no_integra() {
+    let f = Fixture::nueva("lote-otra-app");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.ci.publica.borrow_mut() = 5_832_411;
+    let lineas = b.correr(&pedido(&["TASK-001"]), 12, None);
+    assert!(
+        lineas.iter().all(|i| i.valor("etapa") != Some("integrar")),
+        "{lineas:?}"
+    );
+    assert!(b.ci.integradas.borrow().is_empty(), "{lineas:?}");
+    assert!(trailers(&f, &bare).is_empty());
     assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
 }
 

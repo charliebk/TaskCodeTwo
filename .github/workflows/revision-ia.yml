@@ -28,7 +28,8 @@
 #     (`abiertos/abiertos-<i>.json`); en `ligera` y `tope` no hay prompts y
 #     `consultar` no llama al modelo.
 #   - consultar (privilegio por el entorno `revisor`, sin checkout, solo
-#     ANTHROPIC_API_KEY): llama a la API de Anthropic (Messages, curl) una
+#     CLAUDE_CODE_OAUTH_TOKEN, la suscripcion de la persona: TASK-196a):
+#     llama al CLI de Claude Code (`claude -p`, sin herramientas) una
 #     vez por revisora con el modelo elegido y pasa cada respuesta, cortada
 #     a 64 KiB y en base64, por `outputs` (un hueco por revisora, hasta 6).
 #     Un job con privilegio no sube artefactos (lint).
@@ -497,13 +498,21 @@ jobs:
       e4: ${{ steps.modelo.outputs.e4 }}
       e5: ${{ steps.modelo.outputs.e5 }}
     steps:
+      # El CLI de Claude Code, fijado a una version, en un paso sin secretos:
+      # lo que ejecute la instalacion no ve el token (TASK-196a).
+      - name: Instalar el CLI de Claude Code
+        run: npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.346
       - name: Consultar al modelo
         id: modelo
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # La suscripcion de la persona (`claude setup-token`), no la API de
+          # pago: sin gasto extra (TASK-196a, adenda en F1-8).
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # La version fijada no se actualiza sola con el token en su entorno.
+          DISABLE_AUTOUPDATER: "1"
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/revision-ia"
@@ -514,6 +523,10 @@ jobs:
             echo "::warning::revision-ia: no se lee el artefacto revision-ia-prompts; validar lo dira como sin-respuesta"
             exit 0
           fi
+          # El modelo lee el diff del PR: ni el token de GitHub ni otra clave
+          # llegan a su proceso, y una clave de API nunca (el CLI la
+          # preferiria al token y cobraria).
+          unset GH_TOKEN ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
           huecos=6
           tope=65536
           while IFS="$(printf '\t')" read -r i rid modelo; do
@@ -524,36 +537,37 @@ jobs:
             fi
             texto="$RUNNER_TEMP/texto-$i.md"
             : > "$texto"
-            if [ -z "$ANTHROPIC_API_KEY" ]; then
+            if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
               estado="sin-clave-del-modelo"
             else
-              # Messages API (anthropic-version 2026-10-21). Con sonnet y opus,
-              # fallbacks "default" ante una negativa del clasificador; haiku
-              # no tiene fallback del servidor.
-              cuerpo="$RUNNER_TEMP/cuerpo-$i.json"
-              cabeceras=(-H "content-type: application/json" -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2026-10-21")
-              case "$modelo" in
-                claude-haiku-*)
-                  jq -n --arg m "$modelo" --rawfile p "$dir/prompts/$i.md" '{model: $m, max_tokens: 16000, output_config: {effort: "high"}, messages: [{role: "user", content: $p}]}' > "$cuerpo" ;;
-                *)
-                  cabeceras+=(-H "anthropic-beta: server-side-fallback-2026-07-01")
-                  jq -n --arg m "$modelo" --rawfile p "$dir/prompts/$i.md" '{model: $m, max_tokens: 16000, output_config: {effort: "high"}, fallbacks: "default", messages: [{role: "user", content: $p}]}' > "$cuerpo" ;;
-              esac
+              # Sin herramientas (ni las integradas ni MCP) y en un turno: el
+              # modelo solo devuelve texto, aunque el diff le pida otra cosa.
+              # Con tope de 900 s por revisora, como tenia el curl.
               respuesta="$RUNNER_TEMP/respuesta-$i.json"
-              codigo=$(curl -sS --max-time 900 -o "$respuesta" -w '%{http_code}' "${cabeceras[@]}" --data-binary "@$cuerpo" https://api.anthropic.com/v1/messages) || codigo=000
-              parada=$(jq -r '.stop_reason // ""' "$respuesta" 2>/dev/null || echo "")
-              if [ "$codigo" != 200 ]; then
-                # Tipo y mensaje de error de la API, en una linea, con la clave
-                # sustituida si apareciera (jq la lee del entorno, no de argv) y
-                # recortado a 200 caracteres, no bytes.
-                motivo=$(jq -r '[.error.type, .error.message] | map(select(type == "string" and . != "")) | join(": ") | gsub("[\r\n]"; " ") | split(env.ANTHROPIC_API_KEY) | join("***") | .[0:200]' "$respuesta" 2>/dev/null || true)
-                estado="error-http-$codigo ${motivo:-sin-cuerpo}"
-              elif [ "$parada" = refusal ]; then
+              codigo=0
+              timeout 900 claude -p --model "$modelo" --effort high --output-format json --tools "" \
+                --disallowedTools "mcp__*" --strict-mcp-config --max-turns 1 \
+                < "$dir/prompts/$i.md" > "$respuesta" 2> "$RUNNER_TEMP/cli-$i.err" || codigo=$?
+              # Solo palabras cortas y numeros del resultado: el texto del CLI
+              # no se copia (podria traer datos del PR) ni cuenta como
+              # respuesta. Una negativa (stop_reason refusal) se distingue de
+              # un error de la API (terminal_reason y su estado HTTP: la
+              # cuota agotada sale como http-429). Solo `is_error: false`
+              # expreso cuenta como respuesta: sin el, nunca sale `ok`.
+              motivo=$(jq -r 'if .stop_reason == "refusal" then "negativa" elif .is_error == false then "" else ([.subtype, .terminal_reason, (if .api_error_status then "http-\(.api_error_status)" else null end)] | map(select(. != null) | tostring | gsub("[^a-zA-Z0-9_-]"; "") | .[0:40]) | join(" ") | if . == "" then "sin-subtipo" else . end) end' "$respuesta" 2>/dev/null || echo "sin-json")
+              # Salida vacia o solo espacios: jq no imprime nada y motivo
+              # queda vacio sin que haya un is_error false.
+              if [ -z "$motivo" ] && ! jq -e '.is_error == false' "$respuesta" > /dev/null 2>&1; then
+                motivo="sin-salida"
+              fi
+              if [ "$motivo" = negativa ]; then
                 estado="negativa"
+              elif [ "$codigo" != 0 ] || [ -n "$motivo" ]; then
+                estado="error-cli-$codigo ${motivo:-sin-subtipo}"
               else
-                estado="ok($parada) tokens=$(jq -r '"\(.usage.input_tokens)+\(.usage.output_tokens)"' "$respuesta")"
+                estado="ok tokens=$(jq -r '"\(.usage.input_tokens)+\(.usage.output_tokens)"' "$respuesta")"
                 completo="$RUNNER_TEMP/completo-$i.md"
-                jq -r '[.content[] | select(.type == "text") | .text] | join("\n")' "$respuesta" > "$completo"
+                jq -r '.result // ""' "$respuesta" > "$completo"
                 bytes=$(wc -c < "$completo")
                 if [ "$bytes" -le "$tope" ]; then
                   cp "$completo" "$texto"

@@ -980,3 +980,15 @@ La comparación juzga, por tanto, los agentes de diseño, la revisión y los
 modelos, no las skills de implementación ni de diseño; el orquestador
 (F4-4) consumiendo la selección; el revisor en CI con dominios en un PR real
 (E2E).
+
+## Adenda (TASK-196a) — el modelo se consulta con el CLI de Claude Code
+
+`modelo-api` (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`)
+pasa ahora a `claude -p --model` en el job `consultar`, autenticado con la
+suscripción de la persona, no a la Messages API: la decisión y su
+contención están en la adenda TASK-196a de
+[F1-8](F1-8-seguridad-modelo-de-amenazas.md). `effort: high` se conserva
+(`--effort high`). Se pierde el `fallbacks: "default"` del servidor ante una
+negativa (el `--fallback-model` del CLI cubre la sobrecarga, no la negativa):
+una negativa sale con estado `negativa` y la respuesta vacía, y la revisora
+queda `incompleta` en `validar`.
