@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 896600
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-13
@@ -36,3 +36,9 @@ Que tc2 review, tc2 auto y tc2 lote puedan pasar la puerta de revision IA sin ll
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-14T01:56:03Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-14T02:00:34Z | diseno | agente:a2db164400622a0f3,a09da2f823660e974,a61e08357d45bfe49,a016658cffbf5ab5c | 60 | 153330 | 716367 | 26843 | 46 | 896600 | - | - |
