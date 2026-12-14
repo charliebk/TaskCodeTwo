@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [seguridad, git]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-13
-actualizado: 2026-12-13
+actualizado: 2026-12-14
 dependencias: []
 ---
 ## Objetivo
@@ -29,3 +29,9 @@ Desde TASK-067a ningun git de tc2 ejecuta hooks (core.hooksPath=/dev/null), tamp
 ## Criterios de aceptacion
 - [ ] Decision de la persona documentada: hooks en guardar y push de codigo si o no, con motivo
 - [ ] Si se recuperan, solo en esas operaciones; tests/seguridad.rs sigue en verde y un test prueba el pre-push de LFS o equivalente
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-14T00:34:07Z | plan | automatico | persona | 0.22.0 |
