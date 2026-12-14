@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [documentacion, guia]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-13
-actualizado: 2026-12-13
+actualizado: 2026-12-14
 dependencias: []
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Que docs/guia.md diga lo que el ensayo de TASK-071b encontro: tc2 identidad y tc
 - [ ] docs/guia.md dice que tc2 approve necesita gpg.format y user.signingkey de Git (G2)
 - [ ] docs/guia.md dice que finish exige el workflow de revision IA y que hacer sin el (G3, N4)
 - [ ] Un nuevo ensayo con un subagente sin contexto llega a tc2 finish sin tropiezos de G1-G6
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-14T23:47:15Z | plan | automatico | persona | 0.22.0 |
