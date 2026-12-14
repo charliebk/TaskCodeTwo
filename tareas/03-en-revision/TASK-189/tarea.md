@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguridad, git]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 3188889
 tokens_revision: null
 creado: 2026-12-13
 actualizado: 2026-12-14
@@ -37,8 +37,15 @@ Desde TASK-067a ningun git de tc2 ejecuta hooks (core.hooksPath=/dev/null), tamp
 | 2026-12-14T00:34:07Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-14T00:34:08Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-14T00:34:10Z | start | automatico | persona | 0.22.0 |
+| 2026-12-14T00:46:38Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 - rust-wasm-reviewer — 1829f0ee
 - code-quality-reviewer — 1829f0ee
 - 4D — 1829f0ee: helper buscado (Git::comando ya decide el -c; guardia nuevo, sin equivalente previo; Fixture, remoto_y_clon, crear_rama_y_worktree, SIN_ESPERA de git_push.rs), usos buscados (git::push en pausa, reanudar y revision::publicar con derivado; publicar en push, actualizar-rama y tag: tag sin guardia; guardar y guardar_todo), criterios citados (1: decision en plan y adenda; 2: hooks solo en commit/push, seguridad.rs verde, pre-push probado), 3 tests mutados (sin guardia en guardar: rojo integracion; sin guardia en push: rojo integracion; guardia que ignora de_agente: rojos los dos)
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-14T00:46:38Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 32 | 19287 | 3157767 | 11803 | 9 | 3188889 | - | - |
