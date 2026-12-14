@@ -34,9 +34,9 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] Adenda en docs/adr/F1-8-seguridad-modelo-de-amenazas.md y F1-15 con la via A (CLI de Claude Code con CLAUDE_CODE_OAUTH_TOKEN, sin herramientas) frente a B, y la decision
-- [ ] .github/workflows/revision-ia.yml sin ANTHROPIC_API_KEY: consultar llama a claude -p con CLAUDE_CODE_OAUTH_TOKEN; el lint de xtask/src/workflows.rs da rojo si vuelve ANTHROPIC_API_KEY a cualquier job o env
-- [ ] tc2 lote y tc2 review no abren la puerta con un revision-ia verde de otra App (test en crates/tc2/tests/lote.rs que sale rojo si lote pasa otro origen)
+- [x] Adenda en docs/adr/F1-8-seguridad-modelo-de-amenazas.md y F1-15 con la via A (CLI de Claude Code con CLAUDE_CODE_OAUTH_TOKEN, sin herramientas) frente a B, y la decision
+- [x] .github/workflows/revision-ia.yml sin ANTHROPIC_API_KEY: consultar llama a claude -p con CLAUDE_CODE_OAUTH_TOKEN; el lint de xtask/src/workflows.rs da rojo si vuelve ANTHROPIC_API_KEY a cualquier job o env
+- [x] tc2 lote y tc2 review no abren la puerta con un revision-ia verde de otra App (test en crates/tc2/tests/lote.rs que sale rojo si lote pasa otro origen)
 
 ## Transiciones
 
@@ -45,6 +45,12 @@ Objetivo de la tarea entera:
 | 2026-12-14T01:56:03Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-14T02:02:30Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-14T02:02:31Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 2b2b2bab
+- code-quality-reviewer — 2b2b2bab
+- 4D — 2b2b2bab: helper buscado (mutaciones_dan_su_error, normalizar, lint_revision reutilizados; doble Ci de lote extendido, sin doble nuevo), usos buscados (ANTHROPIC_API_KEY en workflow, xtask, docs/ci/revision-ia.md, F1-8; los de tareas/ son historico), criterios citados (adenda F1-8 y F1-15; lint sin_api_de_pago; una_revision_de_otra_app_no_integra), 4 tests mutados (secreto ANTHROPIC_API_KEY en el workflow real: rojo en la_api_de_pago_no_vuelve_al_revisor y el_workflow_del_revisor_pasa_el_lint; origen de la App del agente en revision/mod.rs: rojo; control sin otra App: el test falla; puerta sin el check revision-ia sola: sobrevive porque leer_revision filtra tambien por origen)
 
 ## Coste
 
