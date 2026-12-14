@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [seguridad, git]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 3188889
-tokens_revision: 13712484
+tokens_revision: 17748932
 creado: 2026-12-13
 actualizado: 2026-12-14
 dependencias: []
@@ -27,8 +27,37 @@ dependencias: []
 Desde TASK-067a ningun git de tc2 ejecuta hooks (core.hooksPath=/dev/null), tampoco en tc2 guardar ni en el push de la rama de la tarea: un pre-commit de lint o el pre-push de Git LFS del proyecto ya no corren ahi. Decidir con la persona si esas operaciones de codigo, que equivalen a su propio git, recuperan los hooks y como, sin reabrir el hueco de F9-5 en las operaciones de estado.
 
 ## Criterios de aceptacion
-- [ ] Decision de la persona documentada: hooks en guardar y push de codigo si o no, con motivo
-- [ ] Si se recuperan, solo en esas operaciones; tests/seguridad.rs sigue en verde y un test prueba el pre-push de LFS o equivalente
+- [x] Decision de la persona documentada: hooks en guardar y push de codigo si o no, con motivo
+- [x] Si se recuperan, solo en esas operaciones; tests/seguridad.rs sigue en verde y un test prueba el pre-push de LFS o equivalente
+
+## Resultado
+
+- **Decision de Carlos** (2026-12-13): los hooks del proyecto vuelven, solo
+  en `tc2 guardar` (tambien el guardado de `pausa`) y en el push de la rama
+  de la tarea (`pausa`, `reanudar`, publicacion de `actualizar-rama`).
+  Documentada en el plan y en la adenda TASK-189 de F1-8.
+- **Implementado**: guardia `Git::hooks_de_la_persona` en `git/puerto.rs`;
+  mientras vive, solo `commit` y `push` van sin `core.hooksPath`. Un puerto
+  `derivado` (entorno del agente, con su token: `review`, `lote`) nunca
+  ejecuta hooks. Un pre-push que falla da `denegada motivo=hook-local` en un
+  intento, leido de la traza trace2 de git (`Git::push_con_traza`), filtrada
+  por el `sid` del git del push; texto de que hacer propio y adenda en F1-4.
+- **Tests**: unitarios `los_hooks_de_la_persona_solo_en_commit_y_push` y
+  `el_pre_push_fallido_se_lee_solo_del_git_del_push`; integracion
+  `tests/git_push.rs::guardar_y_push_corren_los_hooks_del_proyecto`
+  (pre-commit, pre-push, actualizar-rama, agente sin hooks, post-checkout
+  sin correr, pre-push que falla escribiendo `fatal:` y lanzando un git).
+  `tests/seguridad.rs` en verde.
+- **Revision**: 4 rondas (2 extra por la regla de la cadena). Ronda 1:
+  pre-push fallido tomado por falta de red (3 ejecuciones del hook), guardia
+  de actualizar-rama sin test, `Tag` y anidado sin cubrir. Ronda 2: la
+  heuristica por texto fallaba si el hook escribia `fatal:` -> traza trace2.
+  Ronda 3 (CRITICO de rust, IMPORTANTE de calidad): la traza no filtraba los
+  git anidados del hook -> filtro por `sid`. Ronda 4 aprobada por los dos.
+- **Aceptado**: MEN-3 de calidad (tilde en el catalogo: el catalogo entero
+  va sin tildes). Notas sin tabla: que el primer evento de la traza sea del
+  git del push es practica de git, no contrato; si la carpeta de la traza no
+  se crea, el fallo se clasifica como antes (en la adenda).
 
 ## Transiciones
 
@@ -41,6 +70,7 @@ Desde TASK-067a ningun git de tc2 ejecuta hooks (core.hooksPath=/dev/null), tamp
 | 2026-12-14T00:59:54Z | review | automatico | persona | 0.22.0 |
 | 2026-12-14T01:12:32Z | review | automatico | persona | 0.22.0 |
 | 2026-12-14T01:22:45Z | review | automatico | persona | 0.22.0 |
+| 2026-12-14T01:55:12Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 - rust-wasm-reviewer — 1829f0ee
@@ -67,7 +97,16 @@ Desde TASK-067a ningun git de tc2 ejecuta hooks (core.hooksPath=/dev/null), tamp
 | 2026-12-14T01:12:30Z | revision | agente:acc6c2bda2ce432ee | 36 | 128247 | 1725930 | 24203 | 2 | 1878416 | 2 | code-quality-reviewer |
 | 2026-12-14T01:22:35Z | revision | agente:a9635d889486150cd | 44 | 146756 | 2468595 | 39881 | 3 | 2655276 | 3 | rust-wasm-reviewer |
 | 2026-12-14T01:22:35Z | revision | agente:a8a010fe3c9556657 | 30 | 110846 | 1290107 | 23834 | 4 | 1424817 | 3 | code-quality-reviewer |
+| 2026-12-14T01:30:07Z | revision | agente:a1aeddef3f62a7143 | 44 | 134228 | 2462016 | 41657 | 6 | 2637945 | 4 | rust-wasm-reviewer |
+| 2026-12-14T01:30:07Z | revision | agente:adbc54a8a9b0fe095 | 26 | 108629 | 1264006 | 25842 | 8 | 1398503 | 4 | code-quality-reviewer |
 
 ## Rondas extra
 - Ronda 3: automatico por la regla de la cadena de Carlos (lo recomendado sin preguntar); IMP-1 de rust en la ronda 2 (pre-push que escribe fatal: caia en sinred), corregido con la traza trace2.
 - Ronda 4: automatico por la regla de la cadena de Carlos; IMP-3 de calidad y R3-1 de rust en la ronda 3 (traza sin filtrar por sid), corregidos.
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 81 min
+- Paso de la hora: 81 min reales frente a 55 estimados
+- Cierre (finish): 1490 s, de 2026-12-14T01:30:22Z a 2026-12-14T01:55:12Z

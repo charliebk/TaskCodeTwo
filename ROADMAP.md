@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-189 (en diseño), TASK-091 (en diseño)
+- **En marcha:** TASK-091 (en diseño)
 - **Listas para empezar:** TASK-064c, TASK-129, TASK-180b, TASK-193, TASK-194, TASK-195, TASK-196, TASK-197
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -247,7 +247,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-190 | Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) | — | — | ✅ terminada |
 | — | TASK-191 | plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) | — | — | ✅ terminada |
 | — | TASK-192 | Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) | simple | — | ✅ terminada |
-| 22 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196 | ▶ en diseño |
+| 21 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196 | ▶ en diseño |
 
 ## H11 — Panel web: dashboard y planificación
 
@@ -266,7 +266,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-66 de 73 terminadas.
+67 de 73 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -337,9 +337,9 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-184 | tc2 resultado: escribir el Resultado de una tarea en la rama de estado | — | — | ✅ terminada |
 | — | TASK-185a | `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185) | media | — | ✅ terminada |
 | — | TASK-185b | `metricas --acierto` con el modelo usado (parte b de TASK-185) | media | TASK-185a | ✅ terminada |
-| 17 | TASK-189 | Hooks del proyecto en tc2 guardar y en los push de codigo | simple | — | ▶ en diseño |
-| 18 | TASK-193 | Plugin instalable desde el marketplace (N6) | media | — | lista para empezar |
-| 19 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | simple | — | lista para empezar |
-| 20 | TASK-195 | Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b) | simple | — | lista para empezar |
-| 21 | TASK-196 | Revision IA sin API de pago (subagente o suscripcion) | alta | — | lista para empezar |
-| 23 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
+| — | TASK-189 | Hooks del proyecto en tc2 guardar y en los push de codigo | simple | — | ✅ terminada |
+| 17 | TASK-193 | Plugin instalable desde el marketplace (N6) | media | — | lista para empezar |
+| 18 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | simple | — | lista para empezar |
+| 19 | TASK-195 | Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b) | simple | — | lista para empezar |
+| 20 | TASK-196 | Revision IA sin API de pago (subagente o suscripcion) | alta | — | lista para empezar |
+| 22 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
