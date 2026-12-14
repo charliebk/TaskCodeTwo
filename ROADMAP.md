@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-091 (en diseño), TASK-196a (en diseño)
-- **Listas para empezar:** TASK-064c, TASK-129, TASK-180b, TASK-193, TASK-194, TASK-195, TASK-197
+- **En marcha:** TASK-091 (en diseño)
+- **Listas para empezar:** TASK-064c, TASK-129, TASK-180b, TASK-193, TASK-194, TASK-195, TASK-196b, TASK-197
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -266,7 +266,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-67 de 74 terminadas.
+68 de 74 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -341,6 +341,6 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 18 | TASK-193 | Plugin instalable desde el marketplace (N6) | media | — | lista para empezar |
 | 19 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | simple | — | lista para empezar |
 | 20 | TASK-195 | Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b) | simple | — | lista para empezar |
-| 21 | TASK-196a | ADR, workflow, lint y tests en el repo (parte a de TASK-196) | alta | — | ▶ en diseño |
-| 22 | TASK-196b | token, secreto y lote E2E real (parte b de TASK-196) | alta | TASK-196a | espera a TASK-196a |
-| 23 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
+| — | TASK-196a | ADR, workflow, lint y tests en el repo (parte a de TASK-196) | alta | — | ✅ terminada |
+| 21 | TASK-196b | token, secreto y lote E2E real (parte b de TASK-196) | alta | TASK-196a | lista para empezar |
+| 22 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
