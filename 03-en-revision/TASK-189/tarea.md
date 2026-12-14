@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 3188889
-tokens_revision: null
+tokens_revision: 4122881
 creado: 2026-12-13
 actualizado: 2026-12-14
 dependencias: []
@@ -49,3 +49,8 @@ Desde TASK-067a ningun git de tc2 ejecuta hooks (core.hooksPath=/dev/null), tamp
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-14T00:46:38Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 32 | 19287 | 3157767 | 11803 | 9 | 3188889 | - | - |
+| 2026-12-14T00:59:53Z | revision | agente:a9ba2a48bd442bf38 | 46 | 129320 | 2279264 | 14447 | 14 | 2423077 | 1 | rust-wasm-reviewer |
+| 2026-12-14T00:59:53Z | revision | agente:a7e100c5534b7ac4e | 36 | 111375 | 1574643 | 13750 | 10 | 1699804 | 1 | code-quality-reviewer |
+- rust-wasm-reviewer — 51bc0121
+- code-quality-reviewer — 51bc0121
+- 4D ronda 2 — 51bc0121: helper buscado (que_hacer_al_publicar e informe_publicacion reutilizados; otro_clon y subir_a_develop de comun), usos buscados (que_hacer_al_publicar solo en informe_publicacion; MOTIVO_HOOK_LOCAL en intento_push y que_hacer), criterios citados (2; IMP-1/IMP-2 y MENORES de la ronda 1), 3 tests mutados (sin guardia en actualizar-rama: rojo integracion; sin hook-local: rojo integracion; Drop a false: rojo unitario)
