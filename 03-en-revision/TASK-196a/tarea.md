@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 896600
 tokens_implementacion: 10898756
-tokens_revision: 4612845
+tokens_revision: 10985875
 creado: 2026-12-13
 actualizado: 2026-12-14
 dependencias: []
@@ -47,6 +47,7 @@ Objetivo de la tarea entera:
 | 2026-12-14T02:02:31Z | start | automatico | persona | 0.22.0 |
 | 2026-12-14T22:49:51Z | review | automatico | persona | 0.22.0 |
 | 2026-12-14T23:10:00Z | review | automatico | persona | 0.22.0 |
+| 2026-12-14T23:17:27Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -56,6 +57,13 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 56a9b083
 - code-quality-reviewer — 56a9b083
 - 4D ronda 1 — 56a9b083: usos buscados (API_DE_PAGO y es_unset_de_nombres solo en sin_api_de_pago; vocabulario error-http, saldo y negativa en toda docs/ci/revision-ia.md y las adendas), 9 tests mutados (lint: quitar cada uno de los 4 tokens, unset siempre admitido, unset nunca admitido, comentarios no saltados: rojo los 7; paso consultar con claude falso: ok, negativa, http-429, salida 1, no JSON y vacia dan su estado; lote: el origen que revision_ia pasa a estado_puertas fijado a la App del agente da rojo, el que usan guardar_informe y terminar no lo cubre este test)
+- rust-wasm-reviewer — 49bac0cc
+- code-quality-reviewer — 49bac0cc
+- 4D ronda 2 — 49bac0cc: usos buscados (jq de motivo, unico productor del estado; estados en docs/ci/revision-ia.md linea 51), 6 tests mutados (paso consultar con claude falso: ok, refusal con is_error true, http-429, is_error true sin subtipo, JSON sin is_error y refusal con is_error false dan ok, negativa, error-cli-0 success api_error http-429, error-cli-0 sin-subtipo dos veces y negativa)
+
+## Rondas extra
+
+- Ronda 3: coordinador (modo automatico), por IMP-3 de la ronda 2 de code-quality-reviewer, abierto al llegar al tope de 2 rondas y ya corregido en 49bac0cc; verificacion acotada a ese diff
 
 ## Coste
 
@@ -65,3 +73,5 @@ Objetivo de la tarea entera:
 | 2026-12-14T22:49:51Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 106 | 305247 | 10564046 | 29357 | 30 | 10898756 | - | - |
 | 2026-12-14T23:09:49Z | revision | agente:a6d5d2ab51faad469 | 60 | 125275 | 3042328 | 22231 | 1 | 3189894 | 1 | rust-wasm-reviewer |
 | 2026-12-14T23:09:49Z | revision | agente:add5e178aa333bd70 | 28 | 117574 | 1291075 | 14274 | 1 | 1422951 | 1 | code-quality-reviewer |
+| 2026-12-14T23:17:17Z | revision | agente:ae322d519a6562744 | 54 | 141947 | 2977408 | 37719 | 2 | 3157128 | 2 | code-quality-reviewer |
+| 2026-12-14T23:17:17Z | revision | agente:a8ef797d71693d232 | 54 | 146281 | 3030719 | 38848 | 7 | 3215902 | 2 | rust-wasm-reviewer |
