@@ -279,6 +279,61 @@ fn ordenes_de_las_guias_pasan_el_parser() {
     );
 }
 
+/// TASK-195a (tropiezos G1-G3 del ensayo de TASK-071b): cada guia dice lo
+/// que `tc2` exige a la persona, en el paso en que lo exige.
+/// - G1: `identidad` en su terminal con `TC2_TOKEN_PERSONA`, antes de `plan`.
+/// - G2: `approve` con la clave de firma de Git, entre `approve` y `start`.
+/// - G3: `finish` exige el informe de `revision-ia` (`regla-4d-sin-informe`)
+///   y enlaza la guia que instala el workflow, que existe.
+#[test]
+fn guias_dicen_lo_que_exige_a_la_persona() {
+    for (_, fichero) in GUIAS {
+        let guia = std::fs::read_to_string(ruta(fichero))
+            .unwrap()
+            .replace("\r\n", "\n");
+        let pos = |buscado: &str| {
+            guia.find(buscado)
+                .unwrap_or_else(|| panic!("{fichero} sin «{buscado}»"))
+        };
+        let plan = pos("\ntc2 plan TASK-001");
+        let identidad = pos("\ntc2 identidad");
+        let tramo = &guia[identidad..plan];
+        for buscado in ["TC2_TOKEN_PERSONA", "terminal", "identidad cache=falta"] {
+            assert!(
+                tramo.contains(buscado),
+                "{fichero}: «{buscado}» no va entre identidad y plan"
+            );
+        }
+        let approve = pos("\ntc2 approve TASK-001\n");
+        let start = pos("\ntc2 start TASK-001");
+        let tramo = &guia[plan..start];
+        assert!(
+            plan < approve && approve < start,
+            "{fichero}: orden de pasos"
+        );
+        for buscado in ["TC2_TOKEN_PERSONA", "gpg.format", "user.signingkey"] {
+            assert!(
+                tramo.contains(buscado),
+                "{fichero}: «{buscado}» no va con approve"
+            );
+        }
+        let finish = pos("\ntc2 finish TASK-001");
+        let tramo = &guia[finish..];
+        let fin = tramo.find("\n## ").unwrap_or(tramo.len());
+        let tramo = &tramo[..fin];
+        for buscado in ["revision-ia", "regla-4d-sin-informe", "](ci/revision-ia.md"] {
+            assert!(
+                tramo.contains(buscado),
+                "{fichero}: «{buscado}» no va tras finish"
+            );
+        }
+        assert!(
+            ruta("ci/revision-ia.md").is_file(),
+            "falta docs/ci/revision-ia.md"
+        );
+    }
+}
+
 /// Criterio 1 de TASK-062b: las dos guias caben en el tope y estan
 /// enlazadas desde el README y desde la referencia de su idioma.
 #[test]
