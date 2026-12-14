@@ -110,6 +110,10 @@ crate::i18n::textos! {
         es: "el remoto deniega el push: revisa sus reglas, tus permisos o avisa a la persona",
         en: "the remote denies the push: check its rules, your permissions or tell the person",
     }
+    QUE_HACER_HOOK_LOCAL {
+        es: "un hook del proyecto (pre-push) paro el push: corrige lo que dice y vuelve a publicar",
+        en: "a project hook (pre-push) stopped the push: fix what it says and publish again",
+    }
     QUE_HACER_ERROR_LOCAL {
         es: "fallo local de git: revisa los permisos de la carpeta del repo",
         en: "local git failure: check the permissions of the repo folder",

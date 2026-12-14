@@ -149,8 +149,9 @@ pub(crate) fn error_local(op: &str, detalle: &str) -> Informe {
 }
 
 /// Que hacer tras un push que no salio, segun el resultado.
-pub(crate) fn que_hacer_al_publicar(r: Resultado) -> &'static Texto {
+pub(crate) fn que_hacer_al_publicar(r: Resultado, motivo: &str) -> &'static Texto {
     match r {
+        Resultado::Denegada if motivo == MOTIVO_HOOK_LOCAL => &txt::QUE_HACER_HOOK_LOCAL,
         Resultado::Denegada => &txt::QUE_HACER_DENEGADA,
         Resultado::Error => &txt::QUE_HACER_ERROR_LOCAL,
         _ => &txt::QUE_HACER_SIN_RED,
@@ -173,7 +174,7 @@ pub(crate) fn informe_publicacion(
     i.con("intentos", p.intentos.to_string()).diagnostico(
         Mensaje::nuevo(texto)
             .con("ultimo", p.ultimo)
-            .con_mensaje("que_hacer", que_hacer_al_publicar(p.resultado)),
+            .con_mensaje("que_hacer", que_hacer_al_publicar(p.resultado, p.motivo)),
     )
 }
 
@@ -247,6 +248,10 @@ fn traer(git: &Git, dir: &Path, op: &str) -> Paso<Informe> {
     Ok(Informe::nuevo(op, r).con("remoto", REMOTO))
 }
 
+/// Motivo de la `denegada` de un push que paro un hook local de la persona
+/// (su pre-push, TASK-189).
+pub(crate) const MOTIVO_HOOK_LOCAL: &str = "hook-local";
+
 /// Como termino un intento de push, leido de `git push --porcelain`.
 enum Intento {
     Publicado,
@@ -284,6 +289,16 @@ fn intento_push(git: &Git, dir: &Path, op: &str, refspec: &str) -> Paso<Intento>
         }
         _ if resumen.starts_with("[remote rejected]") => {
             Intento::Fallo(resumen.to_owned(), Some("remoto-rechaza"))
+        }
+        // Con los hooks de la persona (TASK-189), un pre-push que sale con
+        // error para el push antes de la red: sin linea de porcelana ni
+        // `fatal:` de git. No es falta de red: no se reintenta (correria el
+        // hook otra vez).
+        None if git.con_hooks()
+            && s.stderr.contains("failed to push some refs")
+            && !s.stderr.contains("fatal:") =>
+        {
+            Intento::Fallo(s.primera_linea_error(), Some(MOTIVO_HOOK_LOCAL))
         }
         _ => {
             let detalle = if resumen.is_empty() {

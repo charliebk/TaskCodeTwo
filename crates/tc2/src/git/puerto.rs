@@ -427,6 +427,11 @@ impl Git {
     /// y de operaciones (estado, aprobaciones, worktrees, fetch, tags)
     /// siguen sin hooks (F9-5). Un puerto [`Git::derivado`] (entorno del
     /// agente, con su token) no los ejecuta nunca.
+    /// Si `commit` y `push` corren ahora con los hooks del proyecto.
+    pub(crate) fn con_hooks(&self) -> bool {
+        self.hooks.get()
+    }
+
     pub(crate) fn hooks_de_la_persona(&self) -> HooksDeLaPersona<'_> {
         let antes = self.hooks.replace(!self.de_agente);
         HooksDeLaPersona { git: self, antes }
@@ -913,12 +918,22 @@ mod tests {
             let _a = agente.hooks_de_la_persona();
             assert!(!sin_hooks_en(&g, Subcomando::Commit));
             assert!(!sin_hooks_en(&g, Subcomando::Push));
-            for sub in [Subcomando::Fetch, Subcomando::Add, Subcomando::UpdateRef] {
+            for sub in [
+                Subcomando::Fetch,
+                Subcomando::Add,
+                Subcomando::UpdateRef,
+                Subcomando::Tag,
+            ] {
                 assert!(sin_hooks_en(&g, sub), "{}", sub.nombre());
             }
             for sub in [Subcomando::Commit, Subcomando::Push] {
                 assert!(sin_hooks_en(&agente, sub), "agente: {}", sub.nombre());
             }
+            // Un guardia anidado devuelve, al soltarse, el estado de antes.
+            {
+                let _otro = g.hooks_de_la_persona();
+            }
+            assert!(!sin_hooks_en(&g, Subcomando::Commit), "anidado");
         }
         assert!(sin_hooks_en(&g, Subcomando::Commit));
         assert!(sin_hooks_en(&g, Subcomando::Push));

@@ -1019,7 +1019,9 @@ Límites, para no reabrir F9-5:
   y de `lote`, con el token del bot) no ejecuta nunca hooks: un hook
   versionado por un PR no ve ese token.
 - Un hook que falla hace fallar `guardar` o el push, como en el git de la
-  persona.
+  persona. Un pre-push que falla da `denegada motivo=hook-local`, una sola
+  vez: no se toma por falta de red ni se reintenta (el hook correría otra
+  vez).
 
 Tests: `git::puerto::tests::los_hooks_de_la_persona_solo_en_commit_y_push` y
 `tests/git_push.rs::guardar_y_push_corren_los_hooks_del_proyecto`;
