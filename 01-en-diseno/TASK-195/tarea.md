@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 482852
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-13
@@ -37,3 +37,9 @@ Que docs/guia.md diga lo que el ensayo de TASK-071b encontro: tc2 identidad y tc
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-14T23:47:15Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-14T23:50:32Z | diseno | agente:ae93802c3bfb08266 | 26 | 56044 | 414929 | 11853 | 23 | 482852 | - | - |
