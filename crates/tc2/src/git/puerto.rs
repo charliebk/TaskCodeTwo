@@ -711,12 +711,18 @@ impl Git {
 }
 
 /// El codigo distinto de 0 del pre-push en una traza trace2 de git (un
-/// evento JSON por linea), o `None` si no corrio o salio bien.
+/// evento JSON por linea), o `None` si no corrio o salio bien. Solo cuentan
+/// los eventos del git del push (el `sid` del primer evento): un git que
+/// lance el propio hook hereda la traza y escribe en ella sus hijos, con
+/// otro `sid` (ronda 3 de revision de TASK-189).
 fn pre_push_fallido(traza: &str) -> Option<i64> {
-    let eventos: Vec<serde_json::Value> = traza
+    let todos: Vec<serde_json::Value> = traza
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect();
+    let sid = todos.first()?["sid"].as_str()?.to_owned();
+    let eventos: Vec<&serde_json::Value> =
+        todos.iter().filter(|e| e["sid"] == sid.as_str()).collect();
     let id = eventos
         .iter()
         .find(|e| e["event"] == "child_start" && e["hook_name"] == "pre-push")?["child_id"]
@@ -985,6 +991,30 @@ mod tests {
         }
         assert!(sin_hooks_en(&g, Subcomando::Commit));
         assert!(sin_hooks_en(&g, Subcomando::Push));
+    }
+
+    /// Ronda 3 de revision de TASK-189: un git que lanza el propio pre-push
+    /// escribe en la misma traza, con otro `sid` y sus propios `child_id`;
+    /// solo cuentan los del git del push.
+    #[test]
+    fn el_pre_push_fallido_se_lee_solo_del_git_del_push() {
+        let ev = |sid: &str, resto: &str| format!("{{\"sid\":\"{sid}\",{resto}}}");
+        let traza = |hijo_codigo: i64, hook_codigo: i64| {
+            [
+                ev("P", r#""event":"version""#),
+                ev("P", r#""event":"child_start","child_id":0,"child_class":"transport/file""#),
+                ev("P", r#""event":"child_start","child_id":1,"child_class":"hook","hook_name":"pre-push""#),
+                ev("P/H", r#""event":"version""#),
+                ev("P/H", r#""event":"child_start","child_id":1,"child_class":"?""#),
+                ev("P/H", &format!(r#""event":"child_exit","child_id":1,"code":{hijo_codigo}"#)),
+                ev("P", &format!(r#""event":"child_exit","child_id":1,"code":{hook_codigo}"#)),
+                ev("P", r#""event":"child_exit","child_id":0,"code":0"#),
+            ]
+            .join("\n")
+        };
+        assert_eq!(pre_push_fallido(&traza(0, 1)), Some(1));
+        assert_eq!(pre_push_fallido(&traza(5, 0)), None);
+        assert_eq!(pre_push_fallido(&ev("P", r#""event":"version""#)), None);
     }
 
     /// TASK-192 (N3 de la auditoria externa): el `core.hooksPath` que pone

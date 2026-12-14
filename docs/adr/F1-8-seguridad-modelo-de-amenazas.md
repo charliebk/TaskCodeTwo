@@ -1023,7 +1023,13 @@ Límites, para no reabrir F9-5:
   vez: no se toma por falta de red ni se reintenta (el hook correría otra
   vez). Se sabe por la traza trace2 de git (`GIT_TRACE2_EVENT`, en una
   carpeta propia recién creada que se borra después: el `child_exit` del
-  hook `pre-push`), no por el texto que escriba el hook.
+  hook `pre-push` del propio git del push, filtrado por su `sid`: un git
+  que lance el hook escribe en la misma traza y no cuenta), no por el texto
+  que escriba el hook. Límites: si esa carpeta no se puede crear no hay
+  traza y el fallo se clasifica como antes (podría reintentarse); durante
+  ese push, un `GIT_TRACE2_EVENT` de la persona queda sustituido; un fallo
+  de red dentro del propio hook (p. ej. LFS sin red) es `hook-local`, porque
+  fue el hook quien paró el push.
 
 Tests: `git::puerto::tests::los_hooks_de_la_persona_solo_en_commit_y_push` y
 `tests/git_push.rs::guardar_y_push_corren_los_hooks_del_proyecto`;

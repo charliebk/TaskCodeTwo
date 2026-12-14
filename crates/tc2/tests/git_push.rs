@@ -248,7 +248,8 @@ fn guardar_y_push_corren_los_hooks_del_proyecto() {
         ".git/hooks/pre-push",
         // Escribe `fatal:` como un script que llama a git y falla: el motivo
         // sale de la traza de git, no del texto del hook.
-        &format!("{cuerpo}echo 'fatal: lfs-sin-objetos' >&2\nexit 1\n"),
+        // Y lanza un git propio (hereda la traza): sus hijos no cuentan.
+        &format!("{cuerpo}git -c alias.zz='!true' zz\necho 'fatal: lfs-sin-objetos' >&2\nexit 1\n"),
     );
     escribir(&wt, "c.txt", "c\n");
     let i = git::guardar(&g, &wt, "feat(TASK-008): c", &["c.txt"]);

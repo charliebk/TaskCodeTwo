@@ -279,13 +279,14 @@ fn intento_push(git: &Git, dir: &Path, op: &str, refspec: &str) -> Paso<Intento>
     let flag = linea.and_then(|l| l.chars().next());
     let resumen = linea.and_then(|l| l.split('\t').nth(2)).unwrap_or("");
     Ok(match flag {
+        Some('=') if s.exito() => Intento::AlDia,
+        Some(' ' | '*') if s.exito() => Intento::Publicado,
         // Con los hooks de la persona (TASK-189), el pre-push del proyecto
         // salio con error (segun la traza de git, no el texto del hook):
         // el push se paro antes de enviar nada. No es falta de red: no se
-        // reintenta (correria el hook otra vez).
+        // reintenta (correria el hook otra vez). Un push que salio bien
+        // manda sobre la traza (arriba).
         _ if hook.is_some() => Intento::Fallo(s.primera_linea_error(), Some(MOTIVO_HOOK_LOCAL)),
-        Some('=') if s.exito() => Intento::AlDia,
-        Some(' ' | '*') if s.exito() => Intento::Publicado,
         Some('!') if resumen.starts_with("[rejected]") => Intento::NoFastForward,
         _ if resumen.starts_with("[remote rejected]") && es_contencion(resumen) => {
             Intento::NoFastForward
