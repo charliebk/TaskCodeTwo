@@ -26,7 +26,7 @@ TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)  
 TASK-193   Plugin instalable desde el marketplace (N6)                                                      (sin asignar)
 TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
 TASK-195   Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b)                              (sin asignar)
-TASK-196   Revision IA sin API de pago (subagente o suscripcion)                                            (sin asignar)
+TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                                             (sin asignar)
 TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)                                       (sin asignar)
 ```
 
@@ -38,7 +38,7 @@ ID        Titulo                                         Asignado
 TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 200
+## Terminadas (04-terminadas) — 201
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -243,4 +243,5 @@ TASK-189   Hooks del proyecto en tc2 guardar y en los push de codigo            
 TASK-190   Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1)                                                            charlie.bk@gmail.com
 TASK-191   plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)                                                      charlie.bk@gmail.com
 TASK-192   Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3)                                              charlie.bk@gmail.com
+TASK-196a  ADR, workflow, lint y tests en el repo (parte a de TASK-196)                                                                 charlie.bk@gmail.com
 ```

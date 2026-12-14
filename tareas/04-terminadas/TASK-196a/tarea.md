@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [revision, ci, lote]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,38 @@ Objetivo de la tarea entera:
 - [x] .github/workflows/revision-ia.yml sin ANTHROPIC_API_KEY: consultar llama a claude -p con CLAUDE_CODE_OAUTH_TOKEN; el lint de xtask/src/workflows.rs da rojo si vuelve ANTHROPIC_API_KEY a cualquier job o env
 - [x] tc2 lote y tc2 review no abren la puerta con un revision-ia verde de otra App (test en crates/tc2/tests/lote.rs que sale rojo si lote pasa otro origen)
 
+## Resultado
+
+**Implementado** (decisiones de Carlos del 2026-12-14: trocear y quitar la API de pago):
+
+- `.github/workflows/revision-ia.yml`, job `consultar`: el `curl` a la Messages API con `ANTHROPIC_API_KEY` pasa a ser `timeout 900 claude -p --model <id> --effort high --output-format json --tools "" --disallowedTools "mcp__*" --strict-mcp-config --max-turns 1`, autenticado con `CLAUDE_CODE_OAUTH_TOKEN`. El CLI 2.1.346 se instala con npm en un paso sin secretos, con `DISABLE_AUTOUPDATER=1`. Antes de llamarlo se hace `unset GH_TOKEN ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN`.
+- Estados posibles de cada revisora: `ok tokens=`, `negativa`, `error-cli-<codigo>` con subtipo, `terminal_reason` y `http-<n>`, `sin-salida`, `sin-json`, `sin-subtipo` y `sin-clave-del-modelo`. Solo un `is_error: false` expreso cuenta como respuesta. El texto y el stderr del CLI no se copian nunca.
+- `xtask/src/workflows.rs`, lint `sin_api_de_pago` (dentro de `lint_revision`): rechaza `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL` y `api.anthropic.com` en cualquier linea que no sea un comentario ni un `unset` de nombres. La tabla de secretos invierte la expectativa: solo `consultar` lee `CLAUDE_CODE_OAUTH_TOKEN`, y `ANTHROPIC_API_KEY` no lo lee ningun job. Test nuevo: `la_api_de_pago_no_vuelve_al_revisor`.
+- `crates/tc2/tests/lote.rs`: el doble cuenta `revision-ia` solo si lo publica el origen que pide el modelo de puertas. Test nuevo: `una_revision_de_otra_app_no_integra`, que pasa a rojo si el origen que `revision_ia` le da a `estado_puertas` es el de la App del agente.
+- Adendas TASK-196a en F1-8 (eleccion de la via A frente a B y C, contencion, coste en cuota) y en F1-15 (`modelo-api` va al CLI). La guia `docs/ci/revision-ia.md` queda sin el vocabulario de la API de pago.
+
+**Verificacion**:
+
+- xtask 57/57, lote 13/13, clippy y fmt limpios.
+- Mutaciones en rojo: el secreto de pago en el workflow real; cada token del lint; la excepcion del `unset`; los comentarios; el origen de la App del agente.
+- El paso `consultar` se probo aislado con un `claude` falso: correcto, negativa (con `is_error` true y con false), 429, sin subtipo, JSON sin `is_error`, salida 1, no JSON, vacia y solo espacios.
+
+**Revision** (3 rondas; la 3 es extra):
+
+- Ronda 1, code-quality: IMP-1 (la guia con estados de la API), IMP-2 (cuota y negativa indistinguibles) y MEN-1 a MEN-4 (`--effort`, salida vacia como `ok`, autoupdater, timeout). Todos corregidos.
+- Ronda 1, rust: MEN-1 a MEN-3 (lint esquivable, clausulas sin test aislado, guard muerto en el doble). Todos corregidos.
+- Ronda 2, code-quality: IMP-3, que la correccion introdujo (un `is_error` true sin subtipo salia `ok`), y MEN-5. Los dos corregidos.
+- Ronda 2, rust: MEN-4 **aceptado**. Un lint linea a linea no puede seguir bash: backslash-newline, nombres armados con variables o `#` dentro de comillas lo esquivan. Lo que hace seguro el job es el `unset` y que el workflow corre desde la rama por defecto.
+- Ronda 3: MEN-6 (salida con solo espacios) corregido, con verificacion ligera.
+
+**Incidente**: en la ronda 2, un revisor ejecuto 6 veces el `claude` real con un token ficticio, por un fallo de ruta de su doble. Todas dieron 401: no se uso ninguna cuenta ni hubo gasto. En la ronda 3 se exigio `command -v claude` antes de cada tanda.
+
+**No verificado aqui** (es TASK-196b):
+
+- que `claude -p` funcione en el runner con el token real;
+- que la cuota aguante un lote;
+- que el origen que usan `guardar_informe` y `terminar` (lineas 342 y 277) tenga un test que llegue al merge con la App equivocada (la mutacion de esas lineas sobrevive a este test).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -48,6 +80,7 @@ Objetivo de la tarea entera:
 | 2026-12-14T22:49:51Z | review | automatico | persona | 0.22.0 |
 | 2026-12-14T23:10:00Z | review | automatico | persona | 0.22.0 |
 | 2026-12-14T23:17:27Z | review | automatico | persona | 0.22.0 |
+| 2026-12-14T23:46:41Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -81,3 +114,10 @@ Objetivo de la tarea entera:
 ## Verificacion ligera
 
 - 2026-12-14T23:24:35Z: ronda 3; commit revisado 49bac0cc39d9f79107a208c883f4a9a9e71b1ce4; commit verificado 2ae8d01502c9e931416e57858fbcc210a3159a4c; ficheros: .github/workflows/revision-ia.yml; corregidos: MEN-6; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 1304 min
+- Paso de la hora: 1304 min reales frente a 55 estimados
+- Cierre (finish): 1297 s, de 2026-12-14T23:25:04Z a 2026-12-14T23:46:41Z
