@@ -6,7 +6,7 @@
 //! argumentos prohibidos (`--force`, refspec `+`, borrar ramas o tags...) se
 //! rechazan antes de lanzar nada.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ffi::{OsStr, OsString};
 use std::io::Write as _;
 use std::path::Path;
@@ -334,6 +334,26 @@ pub struct Git {
     /// lanzar, a continuacion de las que ya traiga el proceso.
     config: Vec<(OsString, OsString)>,
     registro: RefCell<Vec<String>>,
+    /// Si `commit` y `push` corren ahora con los hooks del proyecto (solo
+    /// mientras vive un [`HooksDeLaPersona`]).
+    hooks: Cell<bool>,
+    /// Puerto con el entorno del agente ([`Git::derivado`]): nunca ejecuta
+    /// hooks, que verian su token.
+    de_agente: bool,
+}
+
+/// Guardia de [`Git::hooks_de_la_persona`]: al soltarlo, el puerto vuelve a
+/// no ejecutar ningun hook.
+#[must_use]
+pub(crate) struct HooksDeLaPersona<'a> {
+    git: &'a Git,
+    antes: bool,
+}
+
+impl Drop for HooksDeLaPersona<'_> {
+    fn drop(&mut self) {
+        self.git.hooks.set(self.antes);
+    }
 }
 
 impl Default for Git {
@@ -350,6 +370,8 @@ impl Git {
             entorno_extra: Vec::new(),
             config: Vec::new(),
             registro: RefCell::new(Vec::new()),
+            hooks: Cell::new(false),
+            de_agente: false,
         }
     }
 
@@ -392,8 +414,22 @@ impl Git {
             entorno_extra: self.entorno_extra.clone(),
             config: self.config.clone(),
             registro: RefCell::new(Vec::new()),
+            hooks: Cell::new(false),
+            de_agente: true,
         }
         .con_entorno(vars)
+    }
+
+    /// Mientras viva el guardia, `commit` y `push` ejecutan los hooks del
+    /// proyecto, como el git de la persona (TASK-189, decision de Carlos):
+    /// su pre-commit de lint, el pre-push de Git LFS. Solo lo usan
+    /// `guardar` y el push de la rama de la tarea; el resto de subcomandos
+    /// y de operaciones (estado, aprobaciones, worktrees, fetch, tags)
+    /// siguen sin hooks (F9-5). Un puerto [`Git::derivado`] (entorno del
+    /// agente, con su token) no los ejecuta nunca.
+    pub(crate) fn hooks_de_la_persona(&self) -> HooksDeLaPersona<'_> {
+        let antes = self.hooks.replace(!self.de_agente);
+        HooksDeLaPersona { git: self, antes }
     }
 
     /// Copia del registro: una linea `git <subcomando> <args>` por llamada
@@ -595,11 +631,11 @@ impl Git {
     ) -> Command {
         let mut cmd = Command::new(&self.binario);
         cmd.current_dir(dir)
-            .args(["-c", "color.ui=never", "-c", "core.quotepath=false"])
-            .arg("-c")
-            .arg(sin_hooks())
-            .arg(sub.nombre())
-            .args(args);
+            .args(["-c", "color.ui=never", "-c", "core.quotepath=false"]);
+        if !(self.hooks.get() && matches!(sub, Subcomando::Commit | Subcomando::Push)) {
+            cmd.arg("-c").arg(sin_hooks());
+        }
+        cmd.arg(sub.nombre()).args(args);
         for v in ENTORNO_QUITADO {
             cmd.env_remove(v);
         }
@@ -855,6 +891,38 @@ fn numerar_config(previas: usize, config: &[(OsString, OsString)]) -> Vec<(OsStr
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-189 (decision de Carlos): con el guardia, solo `commit` y `push`
+    /// pierden el `-c core.hooksPath`; el resto de subcomandos, un puerto
+    /// sin guardia (o con el guardia ya soltado) y un puerto derivado con el
+    /// entorno del agente lo llevan siempre.
+    #[test]
+    fn los_hooks_de_la_persona_solo_en_commit_y_push() {
+        let sin_hooks_en = |g: &Git, sub| {
+            g.comando(Path::new("."), sub, &[], None)
+                .get_args()
+                .any(|a| a == sin_hooks())
+        };
+        let g = Git::nuevo();
+        let agente = g.derivado(vec![]);
+        for sub in [Subcomando::Commit, Subcomando::Push, Subcomando::Fetch] {
+            assert!(sin_hooks_en(&g, sub), "{}", sub.nombre());
+        }
+        {
+            let _h = g.hooks_de_la_persona();
+            let _a = agente.hooks_de_la_persona();
+            assert!(!sin_hooks_en(&g, Subcomando::Commit));
+            assert!(!sin_hooks_en(&g, Subcomando::Push));
+            for sub in [Subcomando::Fetch, Subcomando::Add, Subcomando::UpdateRef] {
+                assert!(sin_hooks_en(&g, sub), "{}", sub.nombre());
+            }
+            for sub in [Subcomando::Commit, Subcomando::Push] {
+                assert!(sin_hooks_en(&agente, sub), "agente: {}", sub.nombre());
+            }
+        }
+        assert!(sin_hooks_en(&g, Subcomando::Commit));
+        assert!(sin_hooks_en(&g, Subcomando::Push));
+    }
 
     /// TASK-192 (N3 de la auditoria externa): el `core.hooksPath` que pone
     /// el puerto hace que git busque cada hook bajo algo que existe y no es

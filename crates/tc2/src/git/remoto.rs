@@ -389,6 +389,9 @@ fn push_paso(git: &Git, dir: &Path, op: &str, esperas: &[Duration]) -> Paso<Info
     let rama = rama_de_tarea(git, dir, op)?;
     let head = commit_de(git, dir, op, "HEAD")?.unwrap_or_default();
     let refspec = format!("refs/heads/{rama}:refs/heads/{rama}");
+    // El push de la rama de la tarea corre con los hooks del proyecto
+    // (TASK-189): el pre-push de LFS sube sus objetos.
+    let _hooks = git.hooks_de_la_persona();
     let p = publicar(git, dir, op, &refspec, esperas)?;
     let i = Informe::nuevo(op, p.resultado).con("rama", rama.as_str());
     Ok(match p.resultado {
@@ -520,6 +523,8 @@ fn actualizar(git: &Git, dir: &Path, base: &str, esperas: &[Duration]) -> Paso<I
     let mut publicada = false;
     if hay_remota && !es_ancestro(git, dir, OP, "HEAD", &remota)? {
         let refspec = format!("refs/heads/{rama}:refs/heads/{rama}");
+        // La misma rama de la tarea que `push`: con hooks (TASK-189).
+        let _hooks = git.hooks_de_la_persona();
         let p = publicar(git, dir, OP, &refspec, esperas)?;
         match p.resultado {
             Resultado::Ok | Resultado::SinCambios => publicada = true,

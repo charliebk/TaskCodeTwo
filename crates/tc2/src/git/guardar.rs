@@ -23,6 +23,7 @@ const OP: &str = "guardar";
 
 /// Guarda `rutas` (relativas a `dir`) con `mensaje`.
 pub fn guardar(git: &Git, dir: &Path, mensaje: &str, rutas: &[&str]) -> Informe {
+    let _hooks = git.hooks_de_la_persona();
     guardar_paso(git, dir, mensaje, rutas).unwrap_or_else(|i| i)
 }
 
@@ -130,6 +131,7 @@ fn es_secreto(ruta: &str) -> bool {
 /// `rechazada` sin commit (`motivo=estado-roto` con `a-medias=`, `sin-rama`,
 /// `rama-protegida`, `secreto` o `demasiado-grande`, con `ficheros=`).
 pub fn guardar_todo(git: &Git, dir: &Path, mensaje: &str) -> Informe {
+    let _hooks = git.hooks_de_la_persona();
     guardar_todo_paso(git, dir, mensaje).unwrap_or_else(|i| i)
 }
 
