@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-192 (fix) — Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) (2026-12-14)
 - TASK-191 (fix) — plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) (2026-12-13)
 - TASK-190 (fix) — Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) (2026-12-13)
 - TASK-071b (feature) — ensayo cronometrado de la guia y marketplace (parte b de TASK-071) (2026-12-13)
