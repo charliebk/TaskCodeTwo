@@ -7,7 +7,7 @@ etiquetas: [documentacion, guia]
 complejidad: simple
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -43,6 +43,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-14T23:47:15Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-14T23:50:51Z | approve | automatico | automatico | 0.22.0 |
 
 ## Coste
 
