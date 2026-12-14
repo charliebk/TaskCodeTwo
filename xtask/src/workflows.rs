@@ -489,7 +489,31 @@ fn lint_github(texto: &str) -> Vec<String> {
 }
 
 fn lint_revision(texto: &str) -> Vec<String> {
-    lint_con(texto, &REVISION)
+    let mut errores = lint_con(texto, &REVISION);
+    errores.extend(sin_api_de_pago(texto).err());
+    errores
+}
+
+/// TASK-196a (decision de Carlos: sin gasto extra): el revisor consulta al
+/// modelo con la suscripcion de la persona (`CLAUDE_CODE_OAUTH_TOKEN`),
+/// nunca con la API de pago: ni `ANTHROPIC_API_KEY` como variable o secreto
+/// ni una llamada a `api.anthropic.com`, en ningun job. Si estuvieran la
+/// clave y el token, el CLI usaria la clave y cobraria.
+fn sin_api_de_pago(texto: &str) -> Result<(), String> {
+    for linea in texto.lines() {
+        let t = linea.trim();
+        if t.starts_with('#') {
+            continue;
+        }
+        let n = normalizar(t);
+        if n.contains("secrets.anthropic_api_key")
+            || n.starts_with("anthropic_api_key:")
+            || n.contains("api.anthropic.com")
+        {
+            return Err(format!("api de pago de Anthropic en el workflow: {t}"));
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -2809,6 +2833,33 @@ fn datos_inertes_en_el_workflow(texto: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// TASK-196a: volver a la API de pago, en cualquier forma, es un error del
+/// lint (la decision de Carlos se comprueba en el repo, no en un entorno).
+#[test]
+fn la_api_de_pago_no_vuelve_al_revisor() {
+    let texto = leer(REVISION_IA);
+    assert_eq!(sin_api_de_pago(&texto), Ok(()));
+    let token = "          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n";
+    let casos = [
+        (
+            token,
+            "          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}\n",
+            "api de pago de Anthropic en el workflow",
+        ),
+        (
+            token,
+            "          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n          ANTHROPIC_API_KEY: ${{ secrets['ANTHROPIC_API_KEY'] }}\n",
+            "api de pago de Anthropic en el workflow",
+        ),
+        (
+            "          huecos=6\n",
+            "          huecos=6\n          curl -sS https://api.anthropic.com/v1/messages\n",
+            "api de pago de Anthropic en el workflow",
+        ),
+    ];
+    mutaciones_dan_su_error(&texto, &casos, lint_revision);
+}
+
 /// El workflow del revisor pasa el lint con el perfil revision-ia: cuatro
 /// jobs (F6-4); `consultar` y `publicar` en el entorno `revisor`, sin
 /// checkout, cada uno solo con su secreto; `preparar` y `validar` sin
@@ -2840,7 +2891,8 @@ fn el_workflow_del_revisor_pasa_el_lint() {
     assert_eq!(entorno("preparar"), None);
     assert_eq!(entorno("validar"), None);
     let secretos = [
-        ("ANTHROPIC_API_KEY", "consultar"),
+        ("CLAUDE_CODE_OAUTH_TOKEN", "consultar"),
+        ("ANTHROPIC_API_KEY", "ninguno"),
         ("TC2_APP_REVISOR_ID", "publicar"),
         ("TC2_APP_REVISOR_CLAVE", "publicar"),
     ];
@@ -2926,12 +2978,12 @@ fn cada_mutacion_del_revisor_da_su_error() {
         ),
         (
             "          CONSULTAR: ${{ needs.consultar.result }}\n          R0:",
-            "          CONSULTAR: ${{ needs.consultar.result }}\n          CLAVE: ${{ secrets.ANTHROPIC_API_KEY }}\n          R0:",
+            "          CONSULTAR: ${{ needs.consultar.result }}\n          CLAVE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n          R0:",
             "job validar: secreto en clase ejecuta",
         ),
         (
             "          FORZADA: ${{ inputs.tc2-sha }}\n",
-            "          FORZADA: ${{ secrets.ANTHROPIC_API_KEY }}\n",
+            "          FORZADA: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n",
             "job preparar: secreto en clase ejecuta",
         ),
         (

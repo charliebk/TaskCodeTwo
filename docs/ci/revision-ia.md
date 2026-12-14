@@ -18,7 +18,7 @@ cada ronda: `tc2 hallazgos ronda` (F6-6, «Rondas»). Clases de jobs y secretos:
 | Job | Clase (F1-8) | Permisos | Qué hace |
 |---|---|---|---|
 | `preparar` | ejecuta | `contents: read`, `actions: read`; sin secretos | saca la base (`base`, por defecto `develop`), el plugin taskcode a un SHA fijado y el código de `tc2` a la versión del workflow, y compila `tc2`; trae el head del PR **como dato** (`git fetch` de su SHA, sin checkout, autenticado con el `GITHUB_TOKEN` del job; ver «Credenciales del fetch»); baja `informe-verificacion-<perfil>` del run de `verificacion`, o del run que ejecutó el perfil si ese run lo reutilizó de la caché (ver «Informe de una verificación reutilizada»), con tope de 1 MiB del zip y 64 KiB del JSON; saca las rutas con `git -c core.quotepath=false diff --name-only -z` y corre `tc2 revisoras --rutas <fichero> --nul` (rutas literales separadas por NUL, también las no ASCII), y escribe un prompt por revisora; sube el artefacto `revision-ia-prompts` (prompts, el diff recortado que vio cada revisora en `diffs/<i>.txt` y el informe) |
-| `consultar` | privilegio, por el entorno `revisor` | `actions: read`; sin checkout; solo `ANTHROPIC_API_KEY` | llama a la API de Anthropic una vez por revisora y pasa cada respuesta a `validar` por `outputs` (ver «Hallazgos con evidencia») |
+| `consultar` | privilegio, por el entorno `revisor` | `actions: read`; sin checkout; solo `CLAUDE_CODE_OAUTH_TOKEN` | llama al CLI de Claude Code (`claude -p`, sin herramientas) una vez por revisora, con la suscripción de la persona, y pasa cada respuesta a `validar` por `outputs` (ver «Hallazgos con evidencia») |
 | `validar` | ejecuta | `contents: read`, `actions: read`; sin secretos | compila `tc2` de la misma versión que `preparar` (no se pasan binarios entre jobs), pasa cada respuesta por `tc2 hallazgos validar` contra el diff de su revisora, las junta con `tc2 hallazgos veredicto` (`check.json` y lotes `anotaciones-<k>.json`) y sube `revision-ia-hallazgos` |
 | `publicar` (`revision-ia`) | privilegio, por el entorno `revisor` | `actions: read`; sin checkout; solo la App del revisor | lee `revision-ia-hallazgos` como dato y publica tal cual su `check.json` como check-run `revision-ia` con la App del revisor (conclusión `success` o `failure`), y después cada lote de anotaciones con un `PATCH`; sin `check.json` legible, `failure` con veredicto `incompleta` |
 
@@ -79,19 +79,20 @@ en ese paso. Así no aparece en la línea de órdenes, no se escribe en
 
 ## Cómo se invoca el modelo
 
-`curl` a la Messages API (`POST https://api.anthropic.com/v1/messages`) en
-el job `consultar`, con `x-api-key: $ANTHROPIC_API_KEY` y
-`anthropic-version: 2026-10-21` (decisión D1 de TASK-049: clave de API como
-secreto del entorno, no Claude Code en el runner). Cuerpo:
-`{model, max_tokens: 16000, output_config: {effort: "high"}, messages}`,
-sin `temperature` (la versión 2026-10-21 la rechaza). Con Sonnet y Opus va
-además `fallbacks: "default"` con `anthropic-beta:
-server-side-fallback-2026-07-01`, por si el clasificador del modelo se
-niega; Haiku no tiene fallback del servidor. Se comprueba `stop_reason`
-antes de leer el texto (`refusal` sale como `negativa`).
+El CLI de Claude Code en el job `consultar` (adenda TASK-196a de F1-8: la
+suscripción de la persona, nunca la API de pago). Se instala con npm a una
+versión fijada en un paso sin secretos y se llama una vez por revisora:
+`claude -p --model <id> --output-format json --tools "" --disallowedTools
+"mcp__*" --strict-mcp-config --max-turns 1`, con el prompt por la entrada
+estándar y autenticado con `CLAUDE_CODE_OAUTH_TOKEN`. Antes se quitan del
+entorno `GH_TOKEN` y `ANTHROPIC_API_KEY` (el CLI preferiría la clave y
+cobraría). El texto sale de `.result`; un código de salida distinto de 0 o
+`is_error` da `error-cli-<código> <subtipo>` y el hueco vacío. El lint
+(`sin_api_de_pago`) da error si `ANTHROPIC_API_KEY` o `api.anthropic.com`
+vuelven al workflow.
 
 Modelo: la columna «Revisión» de `tabla-modelo` (carril efectivo y
-complejidad de la tarea) y S15. Ids de la API: `haiku` →
+complejidad de la tarea) y S15. Ids del modelo: `haiku` →
 `claude-haiku-5-5`, `sonnet` → `claude-sonnet-5-5`, `opus` →
 `claude-opus-5-5`. La tarea sale de la rama del PR (`feature/task-NNN-...`)
 leída en `taskcodetwo/tareas`; sin tarea, complejidad `media` con aviso.
@@ -107,7 +108,9 @@ leída en `taskcodetwo/tareas`; sin tarea, complejidad `media` con aviso.
    entorno:
    - `TC2_APP_REVISOR_ID`: id numérico de la App;
    - `TC2_APP_REVISOR_CLAVE`: su clave privada PEM completa;
-   - `ANTHROPIC_API_KEY`: la clave de la API de Anthropic.
+   - `CLAUDE_CODE_OAUTH_TOKEN`: el token de la suscripción de la persona,
+     que saca ella con `claude setup-token` (no el agente). Nunca
+     `ANTHROPIC_API_KEY`: el lint lo rechaza.
    Las claves no pasan por el chat ni por ningún fichero del repo.
 3. **El llamador** en la rama por defecto, con `secrets: inherit`. Es la
    única excepción a la regla R9 de F1-8 (adenda F6-3): GitHub solo entrega
@@ -166,7 +169,7 @@ commit (o del de la entrada `tc2-sha`).
 
 **Sin secretos sale limpio**: sin `TC2_APP_REVISOR_ID` o
 `TC2_APP_REVISOR_CLAVE`, `publicar` termina en verde con un aviso y no
-publica nada. Con la App y sin `ANTHROPIC_API_KEY`, publica el check
+publica nada. Con la App y sin `CLAUDE_CODE_OAUTH_TOKEN`, publica el check
 en `failure` (veredicto `incompleta`: no hubo revisión) con la selección y, por revisora, `sin-clave-del-modelo` y su
 respuesta vacía rechazada (`respuesta:sin-bloque`). Este repo
 no activa aún el llamador: hasta que existan la App y el entorno, solo
@@ -449,8 +452,8 @@ F6-6 (decisión 3 de TASK-052).
 
 ## Límites conocidos
 
-- Sin saldo en la API de Anthropic, `revision-ia` sale siempre en rojo
-  `incompleta` (es lo honesto: no hubo revisión); el título lo distingue de
+- Con la cuota de la suscripción agotada (o el token caducado),
+  `revision-ia` sale en rojo `incompleta` (es lo honesto: no hubo revisión); el título lo distingue de
   un rojo por hallazgos.
 - Si un `PATCH` de un lote falla a medias, el check ya está publicado con su
   conclusión y le faltan anotaciones; el job `publicar` sale en rojo.

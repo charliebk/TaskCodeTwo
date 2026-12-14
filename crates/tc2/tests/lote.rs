@@ -78,6 +78,9 @@ struct Ci {
     fallar_integrar: RefCell<Option<&'static str>>,
     /// El cuerpo de cada PR abierto, en el orden de `prs` (TASK-087e).
     cuerpos: RefCell<Vec<String>>,
+    /// La App que publica `revision-ia` (TASK-196a): como GitHub, la
+    /// plataforma doble solo la ve si es el origen que se le pide.
+    publica: RefCell<u64>,
 }
 
 impl Ci {
@@ -105,13 +108,24 @@ impl Parcial for Rc<Ci> {
         self.cuerpos.borrow_mut().push(cuerpo.to_owned());
         Informe::nuevo("abrir-pr", Resultado::Ok).con("pr", prs.len().to_string())
     }
-    fn estado_puertas(&self, _: Rol, _: u64, _: &ModeloPuertas) -> Informe {
+    fn estado_puertas(&self, _: Rol, _: u64, modelo: &ModeloPuertas) -> Informe {
+        let publica = *self.publica.borrow();
+        if modelo
+            .checks
+            .iter()
+            .any(|(c, origen)| c == "revision-ia" && *origen != publica)
+        {
+            return pendiente();
+        }
         self.puertas
             .borrow()
             .clone()
             .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
     }
-    fn leer_revision(&self, _: Rol, pr: u64, _: u64) -> Paso<RevisionPublicada> {
+    fn leer_revision(&self, _: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
+        if origen != *self.publica.borrow() {
+            return Err(Informe::nuevo(LEER_REVISION, Resultado::Error));
+        }
         let r = self.revision.borrow().clone();
         if r.as_ref().is_some_and(|r| r.conclusion == "success") && self.interferir.replace(false) {
             // Alguien empuja a la rama de la tarea tras la revision y el
@@ -346,6 +360,7 @@ fn bucle<'a>(f: &'a Fixture, g: &'a Git, bare: &Path, clon: &'a Path, rojo: bool
             interferir: RefCell::new(false),
             fallar_integrar: RefCell::new(None),
             cuerpos: RefCell::new(Vec::new()),
+            publica: RefCell::new(99001),
         }),
         rojo,
         rondas: RefCell::new(0),
@@ -572,6 +587,26 @@ fn nunca_integra_en_rojo_ni_sobre_ajeno() {
         "{}",
         fin.linea()
     );
+    assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
+}
+
+/// TASK-196a, criterio 2: un `revision-ia` en verde publicado por otra App
+/// (la del agente, 5832411) que la configurada (`revisor_id: 99001`) no
+/// abre la puerta del lote: no integra nada ni abre el PR final.
+#[test]
+fn una_revision_de_otra_app_no_integra() {
+    let f = Fixture::nueva("lote-otra-app");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.ci.publica.borrow_mut() = 5_832_411;
+    let lineas = b.correr(&pedido(&["TASK-001"]), 12, None);
+    assert!(
+        lineas.iter().all(|i| i.valor("etapa") != Some("integrar")),
+        "{lineas:?}"
+    );
+    assert!(b.ci.integradas.borrow().is_empty(), "{lineas:?}");
+    assert!(trailers(&f, &bare).is_empty());
     assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
 }
 
