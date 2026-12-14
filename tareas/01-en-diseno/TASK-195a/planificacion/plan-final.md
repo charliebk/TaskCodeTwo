@@ -4,7 +4,7 @@
 - Agente: ae93802c3bfb08266
 
 ## Enfoque propuesto
-Duracion estimada: 120 min
+Duracion estimada: 60 min (parte a del troceo; la tarea entera estimaba 120 min)
 
 Señales: documentación en dos guías y un test en un fichero que ya existe, más una CI y una o dos rondas de revisión. El ensayo con un subagente lleva tres esperas a la persona (en TASK-071b fueron 529 s) y depende de TASK-196b (ver «Troceo»).
 
@@ -77,3 +77,7 @@ Duracion estimada: 60 min
 Ensayo con un subagente sin contexto en el repo E2E, con la revisión IA de la suscripción ya configurada (depende de TASK-196b).
 
 - [ ] Un ensayo con un subagente sin contexto llega a tc2 finish sin tropiezos de G1-G6, con registro UTC en evidencia/registro-ensayo.md
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-14: TASK-195a, TASK-195b, todas en la misma rama. Este plan es el de TASK-195a; las demas partes se planifican al empezarlas.
