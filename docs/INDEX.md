@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-189 — Hooks del proyecto en tc2 guardar y en los push de codigo · etiquetas: seguridad, git · rama feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l · terminada 2026-12-14 · tareas/04-terminadas/TASK-189/
 - TASK-192 — Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) · etiquetas: seguridad, git · rama fix/task-192-hooks-desactivados-de-verdad-en-windows · terminada 2026-12-14 · tareas/04-terminadas/TASK-192/
 - TASK-191 — plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) · etiquetas: seguridad · rama fix/task-191-plataforma-api-solo-hacia-el-host-de-ori · terminada 2026-12-13 · tareas/04-terminadas/TASK-191/
 - TASK-190 — Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) · etiquetas: seguridad · rama fix/task-190-confianza-de-verificar-con-cierre-vacio · terminada 2026-12-13 · tareas/04-terminadas/TASK-190/

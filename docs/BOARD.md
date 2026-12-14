@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-14. No editar a mano.
 
-## Planificadas (00-planificadas) — 22
+## Planificadas (00-planificadas) — 21
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -23,7 +23,6 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
-TASK-189   Hooks del proyecto en tc2 guardar y en los push de codigo                                        (sin asignar)
 TASK-193   Plugin instalable desde el marketplace (N6)                                                      (sin asignar)
 TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
 TASK-195   Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b)                              (sin asignar)
@@ -39,7 +38,7 @@ ID        Titulo                                         Asignado
 TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 199
+## Terminadas (04-terminadas) — 200
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -240,6 +239,7 @@ TASK-187c  marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hast
 TASK-187d  comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187)                         charlie.bk@gmail.com
 TASK-187e  reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187)                                              charlie.bk@gmail.com
 TASK-188   variantes reales GitLab y limite F2-13 (parte b de TASK-066d)                                                                charlie.bk@gmail.com
+TASK-189   Hooks del proyecto en tc2 guardar y en los push de codigo                                                                    charlie.bk@gmail.com
 TASK-190   Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1)                                                            charlie.bk@gmail.com
 TASK-191   plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)                                                      charlie.bk@gmail.com
 TASK-192   Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3)                                              charlie.bk@gmail.com
