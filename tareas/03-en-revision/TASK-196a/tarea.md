@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 896600
 tokens_implementacion: 10898756
-tokens_revision: null
+tokens_revision: 4612845
 creado: 2026-12-13
 actualizado: 2026-12-14
 dependencias: []
@@ -46,12 +46,16 @@ Objetivo de la tarea entera:
 | 2026-12-14T02:02:30Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-14T02:02:31Z | start | automatico | persona | 0.22.0 |
 | 2026-12-14T22:49:51Z | review | automatico | persona | 0.22.0 |
+| 2026-12-14T23:10:00Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 2b2b2bab
 - code-quality-reviewer — 2b2b2bab
 - 4D — 2b2b2bab: helper buscado (mutaciones_dan_su_error, normalizar, lint_revision reutilizados; doble Ci de lote extendido, sin doble nuevo), usos buscados (ANTHROPIC_API_KEY en workflow, xtask, docs/ci/revision-ia.md, F1-8; los de tareas/ son historico), criterios citados (adenda F1-8 y F1-15; lint sin_api_de_pago; una_revision_de_otra_app_no_integra), 4 tests mutados (secreto ANTHROPIC_API_KEY en el workflow real: rojo en la_api_de_pago_no_vuelve_al_revisor y el_workflow_del_revisor_pasa_el_lint; origen de la App del agente en revision/mod.rs: rojo; control sin otra App: el test falla; puerta sin el check revision-ia sola: sobrevive porque leer_revision filtra tambien por origen)
+- rust-wasm-reviewer — 56a9b083
+- code-quality-reviewer — 56a9b083
+- 4D ronda 1 — 56a9b083: usos buscados (API_DE_PAGO y es_unset_de_nombres solo en sin_api_de_pago; vocabulario error-http, saldo y negativa en toda docs/ci/revision-ia.md y las adendas), 9 tests mutados (lint: quitar cada uno de los 4 tokens, unset siempre admitido, unset nunca admitido, comentarios no saltados: rojo los 7; paso consultar con claude falso: ok, negativa, http-429, salida 1, no JSON y vacia dan su estado; lote: el origen que revision_ia pasa a estado_puertas fijado a la App del agente da rojo, el que usan guardar_informe y terminar no lo cubre este test)
 
 ## Coste
 
@@ -59,3 +63,5 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-14T02:00:34Z | diseno | agente:a2db164400622a0f3,a09da2f823660e974,a61e08357d45bfe49,a016658cffbf5ab5c | 60 | 153330 | 716367 | 26843 | 46 | 896600 | - | - |
 | 2026-12-14T22:49:51Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 106 | 305247 | 10564046 | 29357 | 30 | 10898756 | - | - |
+| 2026-12-14T23:09:49Z | revision | agente:a6d5d2ab51faad469 | 60 | 125275 | 3042328 | 22231 | 1 | 3189894 | 1 | rust-wasm-reviewer |
+| 2026-12-14T23:09:49Z | revision | agente:add5e178aa333bd70 | 28 | 117574 | 1291075 | 14274 | 1 | 1422951 | 1 | code-quality-reviewer |
