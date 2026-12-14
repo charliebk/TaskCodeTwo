@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use super::{
     Git, Paso, REMOTO, SalidaGit, Subcomando, commit_de, correr, entradas_status, es_ancestro,
-    es_protegida, exigir, git_fallo, localizar_principal, rama_actual,
+    es_protegida, exigir, git_fallo, lanzado, localizar_principal, rama_actual,
 };
 use crate::contrato::{Informe, Resultado, corto};
 use crate::i18n::catalogo::git as txt;
@@ -149,8 +149,9 @@ pub(crate) fn error_local(op: &str, detalle: &str) -> Informe {
 }
 
 /// Que hacer tras un push que no salio, segun el resultado.
-pub(crate) fn que_hacer_al_publicar(r: Resultado) -> &'static Texto {
+pub(crate) fn que_hacer_al_publicar(r: Resultado, motivo: &str) -> &'static Texto {
     match r {
+        Resultado::Denegada if motivo == MOTIVO_HOOK_LOCAL => &txt::QUE_HACER_HOOK_LOCAL,
         Resultado::Denegada => &txt::QUE_HACER_DENEGADA,
         Resultado::Error => &txt::QUE_HACER_ERROR_LOCAL,
         _ => &txt::QUE_HACER_SIN_RED,
@@ -173,7 +174,7 @@ pub(crate) fn informe_publicacion(
     i.con("intentos", p.intentos.to_string()).diagnostico(
         Mensaje::nuevo(texto)
             .con("ultimo", p.ultimo)
-            .con_mensaje("que_hacer", que_hacer_al_publicar(p.resultado)),
+            .con_mensaje("que_hacer", que_hacer_al_publicar(p.resultado, p.motivo)),
     )
 }
 
@@ -247,6 +248,10 @@ fn traer(git: &Git, dir: &Path, op: &str) -> Paso<Informe> {
     Ok(Informe::nuevo(op, r).con("remoto", REMOTO))
 }
 
+/// Motivo de la `denegada` de un push que paro un hook local de la persona
+/// (su pre-push, TASK-189).
+pub(crate) const MOTIVO_HOOK_LOCAL: &str = "hook-local";
+
 /// Como termino un intento de push, leido de `git push --porcelain`.
 enum Intento {
     Publicado,
@@ -261,12 +266,10 @@ enum Intento {
 }
 
 fn intento_push(git: &Git, dir: &Path, op: &str, refspec: &str) -> Paso<Intento> {
-    let s = correr(
-        git,
-        dir,
+    let (s, hook) = lanzado(
         op,
         Subcomando::Push,
-        &["--porcelain", REMOTO, refspec],
+        git.push_con_traza(dir, &["--porcelain", REMOTO, refspec]),
     )?;
     // Linea de porcelana: `<flag>\t<origen>:<destino>\t<resumen>`.
     let linea = s
@@ -278,6 +281,12 @@ fn intento_push(git: &Git, dir: &Path, op: &str, refspec: &str) -> Paso<Intento>
     Ok(match flag {
         Some('=') if s.exito() => Intento::AlDia,
         Some(' ' | '*') if s.exito() => Intento::Publicado,
+        // Con los hooks de la persona (TASK-189), el pre-push del proyecto
+        // salio con error (segun la traza de git, no el texto del hook):
+        // el push se paro antes de enviar nada. No es falta de red: no se
+        // reintenta (correria el hook otra vez). Un push que salio bien
+        // manda sobre la traza (arriba).
+        _ if hook.is_some() => Intento::Fallo(s.primera_linea_error(), Some(MOTIVO_HOOK_LOCAL)),
         Some('!') if resumen.starts_with("[rejected]") => Intento::NoFastForward,
         _ if resumen.starts_with("[remote rejected]") && es_contencion(resumen) => {
             Intento::NoFastForward
@@ -389,6 +398,9 @@ fn push_paso(git: &Git, dir: &Path, op: &str, esperas: &[Duration]) -> Paso<Info
     let rama = rama_de_tarea(git, dir, op)?;
     let head = commit_de(git, dir, op, "HEAD")?.unwrap_or_default();
     let refspec = format!("refs/heads/{rama}:refs/heads/{rama}");
+    // El push de la rama de la tarea corre con los hooks del proyecto
+    // (TASK-189): el pre-push de LFS sube sus objetos.
+    let _hooks = git.hooks_de_la_persona();
     let p = publicar(git, dir, op, &refspec, esperas)?;
     let i = Informe::nuevo(op, p.resultado).con("rama", rama.as_str());
     Ok(match p.resultado {
@@ -520,6 +532,8 @@ fn actualizar(git: &Git, dir: &Path, base: &str, esperas: &[Duration]) -> Paso<I
     let mut publicada = false;
     if hay_remota && !es_ancestro(git, dir, OP, "HEAD", &remota)? {
         let refspec = format!("refs/heads/{rama}:refs/heads/{rama}");
+        // La misma rama de la tarea que `push`: con hooks (TASK-189).
+        let _hooks = git.hooks_de_la_persona();
         let p = publicar(git, dir, OP, &refspec, esperas)?;
         match p.resultado {
             Resultado::Ok | Resultado::SinCambios => publicada = true,

@@ -1000,3 +1000,38 @@ resuelva cada versión de git una ruta sin unidad. Tests:
 `/dev/null`; el segundo es un control de no regresión (rojo si `tc2`
 apuntara los hooks a la raíz de su unidad).
 
+## Adenda (TASK-189) — hooks del proyecto en `guardar` y en el push de código
+
+Decisión de Carlos (2026-12-13): **sí**, los hooks del proyecto vuelven, y
+solo en `tc2 guardar` (también el guardado de `pausa`) y en el push de la
+rama de la tarea (`push` de `pausa` y `reanudar`, y la publicación de
+`actualizar-rama`). Motivo: son las operaciones que equivalen al propio git
+de la persona; sin ellas no corrían su pre-commit de lint ni el pre-push de
+Git LFS, y un repo con LFS subía punteros sin objetos.
+
+Límites, para no reabrir F9-5:
+
+- Solo `commit` y `push`, y solo mientras dura esa operación (guardia
+  `Git::hooks_de_la_persona`). Crear o quitar worktrees, `fetch`, la rama de
+  estado, las aprobaciones, los tags y el resto de subcomandos siguen con el
+  `core.hooksPath` de la adenda TASK-192.
+- Un puerto con el entorno del agente (`Git::derivado`: el push de `review`
+  y de `lote`, con el token del bot) no ejecuta nunca hooks: un hook
+  versionado por un PR no ve ese token.
+- Un hook que falla hace fallar `guardar` o el push, como en el git de la
+  persona. Un pre-push que falla da `denegada motivo=hook-local`, una sola
+  vez: no se toma por falta de red ni se reintenta (el hook correría otra
+  vez). Se sabe por la traza trace2 de git (`GIT_TRACE2_EVENT`, en una
+  carpeta propia recién creada que se borra después: el `child_exit` del
+  hook `pre-push` del propio git del push, filtrado por su `sid`: un git
+  que lance el hook escribe en la misma traza y no cuenta), no por el texto
+  que escriba el hook. Límites: si esa carpeta no se puede crear no hay
+  traza y el fallo se clasifica como antes (podría reintentarse); durante
+  ese push, un `GIT_TRACE2_EVENT` de la persona queda sustituido; un fallo
+  de red dentro del propio hook (p. ej. LFS sin red) es `hook-local`, porque
+  fue el hook quien paró el push.
+
+Tests: `git::puerto::tests::los_hooks_de_la_persona_solo_en_commit_y_push` y
+`tests/git_push.rs::guardar_y_push_corren_los_hooks_del_proyecto`;
+`tests/seguridad.rs` (SEG-05) sigue en verde.
+

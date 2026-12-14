@@ -6,12 +6,13 @@
 //! argumentos prohibidos (`--force`, refspec `+`, borrar ramas o tags...) se
 //! rechazan antes de lanzar nada.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ffi::{OsStr, OsString};
 use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::git as txt;
@@ -334,6 +335,26 @@ pub struct Git {
     /// lanzar, a continuacion de las que ya traiga el proceso.
     config: Vec<(OsString, OsString)>,
     registro: RefCell<Vec<String>>,
+    /// Si `commit` y `push` corren ahora con los hooks del proyecto (solo
+    /// mientras vive un [`HooksDeLaPersona`]).
+    hooks: Cell<bool>,
+    /// Puerto con el entorno del agente ([`Git::derivado`]): nunca ejecuta
+    /// hooks, que verian su token.
+    de_agente: bool,
+}
+
+/// Guardia de [`Git::hooks_de_la_persona`]: al soltarlo, el puerto vuelve a
+/// no ejecutar ningun hook.
+#[must_use]
+pub(crate) struct HooksDeLaPersona<'a> {
+    git: &'a Git,
+    antes: bool,
+}
+
+impl Drop for HooksDeLaPersona<'_> {
+    fn drop(&mut self) {
+        self.git.hooks.set(self.antes);
+    }
 }
 
 impl Default for Git {
@@ -350,6 +371,8 @@ impl Git {
             entorno_extra: Vec::new(),
             config: Vec::new(),
             registro: RefCell::new(Vec::new()),
+            hooks: Cell::new(false),
+            de_agente: false,
         }
     }
 
@@ -392,8 +415,22 @@ impl Git {
             entorno_extra: self.entorno_extra.clone(),
             config: self.config.clone(),
             registro: RefCell::new(Vec::new()),
+            hooks: Cell::new(false),
+            de_agente: true,
         }
         .con_entorno(vars)
+    }
+
+    /// Mientras viva el guardia, `commit` y `push` ejecutan los hooks del
+    /// proyecto, como el git de la persona (TASK-189, decision de Carlos):
+    /// su pre-commit de lint, el pre-push de Git LFS. Solo lo usan
+    /// `guardar` y el push de la rama de la tarea; el resto de subcomandos
+    /// y de operaciones (estado, aprobaciones, worktrees, fetch, tags)
+    /// siguen sin hooks (F9-5). Un puerto [`Git::derivado`] (entorno del
+    /// agente, con su token) no los ejecuta nunca.
+    pub(crate) fn hooks_de_la_persona(&self) -> HooksDeLaPersona<'_> {
+        let antes = self.hooks.replace(!self.de_agente);
+        HooksDeLaPersona { git: self, antes }
     }
 
     /// Copia del registro: una linea `git <subcomando> <args>` por llamada
@@ -595,11 +632,11 @@ impl Git {
     ) -> Command {
         let mut cmd = Command::new(&self.binario);
         cmd.current_dir(dir)
-            .args(["-c", "color.ui=never", "-c", "core.quotepath=false"])
-            .arg("-c")
-            .arg(sin_hooks())
-            .arg(sub.nombre())
-            .args(args);
+            .args(["-c", "color.ui=never", "-c", "core.quotepath=false"]);
+        if !(self.hooks.get() && matches!(sub, Subcomando::Commit | Subcomando::Push)) {
+            cmd.arg("-c").arg(sin_hooks());
+        }
+        cmd.arg(sub.nombre()).args(args);
         for v in ENTORNO_QUITADO {
             cmd.env_remove(v);
         }
@@ -627,6 +664,40 @@ impl Git {
         cmd
     }
 
+    /// Como [`Git::ejecutar`] con `push`, y ademas el codigo con el que
+    /// salio el pre-push del proyecto si corrio y fallo (TASK-189). Solo con
+    /// [`Git::hooks_de_la_persona`]: git lo deja en su traza trace2
+    /// (`child_start` con `hook_name` y su `child_exit`), que se escribe en
+    /// una carpeta propia recien creada y se borra despues. Sin hooks, o si
+    /// esa carpeta no se puede crear, `None`.
+    pub(crate) fn push_con_traza(
+        &self,
+        dir: &Path,
+        args: &[&str],
+    ) -> Result<(SalidaGit, Option<i64>), ErrorGit> {
+        comprobar_argumentos(Subcomando::Push, args)?;
+        let mut cmd = self.comando(dir, Subcomando::Push, args, None);
+        static N: AtomicU64 = AtomicU64::new(0);
+        let carpeta = std::env::temp_dir().join(format!(
+            "tc2-traza-push-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        ));
+        // `create_dir` falla si ya existe: nadie mas puede haber dejado alli
+        // un enlace hacia otro fichero.
+        let traza = (self.hooks.get() && std::fs::create_dir(&carpeta).is_ok())
+            .then(|| carpeta.join("traza.json"));
+        if let Some(t) = &traza {
+            cmd.env("GIT_TRACE2_EVENT", t);
+        }
+        let s = salida(cmd.output());
+        let hook = traza
+            .and_then(|t| std::fs::read_to_string(t).ok())
+            .and_then(|t| pre_push_fallido(&t));
+        let _ = std::fs::remove_dir_all(&carpeta);
+        Ok((s?, hook))
+    }
+
     fn lanzar(
         &self,
         dir: &Path,
@@ -637,6 +708,30 @@ impl Git {
         comprobar_argumentos(sub, args)?;
         salida(self.comando(dir, sub, args, indice).output())
     }
+}
+
+/// El codigo distinto de 0 del pre-push en una traza trace2 de git (un
+/// evento JSON por linea), o `None` si no corrio o salio bien. Solo cuentan
+/// los eventos del git del push (el `sid` del primer evento): un git que
+/// lance el propio hook hereda la traza y escribe en ella sus hijos, con
+/// otro `sid` (ronda 3 de revision de TASK-189).
+fn pre_push_fallido(traza: &str) -> Option<i64> {
+    let todos: Vec<serde_json::Value> = traza
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    let sid = todos.first()?["sid"].as_str()?.to_owned();
+    let eventos: Vec<&serde_json::Value> =
+        todos.iter().filter(|e| e["sid"] == sid.as_str()).collect();
+    let id = eventos
+        .iter()
+        .find(|e| e["event"] == "child_start" && e["hook_name"] == "pre-push")?["child_id"]
+        .as_i64()?;
+    let codigo = eventos
+        .iter()
+        .find(|e| e["event"] == "child_exit" && e["child_id"].as_i64() == Some(id))?["code"]
+        .as_i64()?;
+    (codigo != 0).then_some(codigo)
 }
 
 /// La [`SalidaGit`] de un proceso terminado: codigo (`-1` si lo mato una
@@ -855,6 +950,72 @@ fn numerar_config(previas: usize, config: &[(OsString, OsString)]) -> Vec<(OsStr
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-189 (decision de Carlos): con el guardia, solo `commit` y `push`
+    /// pierden el `-c core.hooksPath`; el resto de subcomandos, un puerto
+    /// sin guardia (o con el guardia ya soltado) y un puerto derivado con el
+    /// entorno del agente lo llevan siempre.
+    #[test]
+    fn los_hooks_de_la_persona_solo_en_commit_y_push() {
+        let sin_hooks_en = |g: &Git, sub| {
+            g.comando(Path::new("."), sub, &[], None)
+                .get_args()
+                .any(|a| a == sin_hooks())
+        };
+        let g = Git::nuevo();
+        let agente = g.derivado(vec![]);
+        for sub in [Subcomando::Commit, Subcomando::Push, Subcomando::Fetch] {
+            assert!(sin_hooks_en(&g, sub), "{}", sub.nombre());
+        }
+        {
+            let _h = g.hooks_de_la_persona();
+            let _a = agente.hooks_de_la_persona();
+            assert!(!sin_hooks_en(&g, Subcomando::Commit));
+            assert!(!sin_hooks_en(&g, Subcomando::Push));
+            for sub in [
+                Subcomando::Fetch,
+                Subcomando::Add,
+                Subcomando::UpdateRef,
+                Subcomando::Tag,
+            ] {
+                assert!(sin_hooks_en(&g, sub), "{}", sub.nombre());
+            }
+            for sub in [Subcomando::Commit, Subcomando::Push] {
+                assert!(sin_hooks_en(&agente, sub), "agente: {}", sub.nombre());
+            }
+            // Un guardia anidado devuelve, al soltarse, el estado de antes.
+            {
+                let _otro = g.hooks_de_la_persona();
+            }
+            assert!(!sin_hooks_en(&g, Subcomando::Commit), "anidado");
+        }
+        assert!(sin_hooks_en(&g, Subcomando::Commit));
+        assert!(sin_hooks_en(&g, Subcomando::Push));
+    }
+
+    /// Ronda 3 de revision de TASK-189: un git que lanza el propio pre-push
+    /// escribe en la misma traza, con otro `sid` y sus propios `child_id`;
+    /// solo cuentan los del git del push.
+    #[test]
+    fn el_pre_push_fallido_se_lee_solo_del_git_del_push() {
+        let ev = |sid: &str, resto: &str| format!("{{\"sid\":\"{sid}\",{resto}}}");
+        let traza = |hijo_codigo: i64, hook_codigo: i64| {
+            [
+                ev("P", r#""event":"version""#),
+                ev("P", r#""event":"child_start","child_id":0,"child_class":"transport/file""#),
+                ev("P", r#""event":"child_start","child_id":1,"child_class":"hook","hook_name":"pre-push""#),
+                ev("P/H", r#""event":"version""#),
+                ev("P/H", r#""event":"child_start","child_id":1,"child_class":"?""#),
+                ev("P/H", &format!(r#""event":"child_exit","child_id":1,"code":{hijo_codigo}"#)),
+                ev("P", &format!(r#""event":"child_exit","child_id":1,"code":{hook_codigo}"#)),
+                ev("P", r#""event":"child_exit","child_id":0,"code":0"#),
+            ]
+            .join("\n")
+        };
+        assert_eq!(pre_push_fallido(&traza(0, 1)), Some(1));
+        assert_eq!(pre_push_fallido(&traza(5, 0)), None);
+        assert_eq!(pre_push_fallido(&ev("P", r#""event":"version""#)), None);
+    }
 
     /// TASK-192 (N3 de la auditoria externa): el `core.hooksPath` que pone
     /// el puerto hace que git busque cada hook bajo algo que existe y no es

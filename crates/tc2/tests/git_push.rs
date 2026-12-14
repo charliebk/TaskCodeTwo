@@ -186,3 +186,78 @@ fn comprobar_id_sin_origin_mira_lo_local() {
         "comprobar-id rechazada id=TASK-007 motivo=ocupada ramas=feature/task-007-x"
     );
 }
+
+/// TASK-189 (decision de Carlos): `guardar` y el push de la rama de la tarea
+/// corren los hooks del proyecto, como el git de la persona (su pre-commit,
+/// el pre-push de Git LFS); crear el worktree (`post-checkout`) no, y el
+/// push con el entorno del agente ([`git::Git::derivado`]) tampoco.
+#[test]
+fn guardar_y_push_corren_los_hooks_del_proyecto() {
+    let f = Fixture::nueva("push-hooks");
+    let (bare, clon) = f.remoto_y_clon();
+    let g = f.git();
+    let testigo = f.raiz.join("testigo.txt");
+    let cuerpo = format!(
+        "#!/bin/sh\necho \"$(basename \"$0\")\" >> \"{}\"\n",
+        testigo.to_str().unwrap().replace('\\', "/")
+    );
+    for h in ["pre-commit", "pre-push", "post-checkout"] {
+        escribir(&clon, &format!(".git/hooks/{h}"), &cuerpo);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let ruta = clon.join(".git/hooks").join(h);
+            std::fs::set_permissions(ruta, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+    }
+    let corridos = || std::fs::read_to_string(&testigo).unwrap_or_default();
+    let wt = clon.join(".taskcodetwo/worktrees/TASK-008");
+    let i = git::crear_rama_y_worktree(&g, &clon, "TASK-008", "feature", "lfs", "origin/develop");
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(corridos(), "", "crear el worktree ejecuto un hook");
+
+    escribir(&wt, "a.txt", "a\n");
+    let i = git::guardar(&g, &wt, "feat(TASK-008): a", &["a.txt"]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(corridos(), "pre-commit\n");
+    let i = git::push(&g, &wt, &SIN_ESPERA);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(corridos(), "pre-commit\npre-push\n");
+
+    // El entorno del agente nunca: su token no llega a un hook versionado.
+    escribir(&wt, "b.txt", "b\n");
+    let i = git::guardar(&g, &wt, "feat(TASK-008): b", &["b.txt"]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let i = git::push(&g.derivado(vec![]), &wt, &SIN_ESPERA);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(corridos(), "pre-commit\npre-push\npre-commit\n");
+    std::fs::remove_file(&testigo).unwrap();
+
+    // `actualizar-rama` publica la misma rama de la tarea: con su pre-push.
+    let otro = f.otro_clon(&bare, "otro");
+    f.subir_a_develop(&otro, &[("base.txt", "base\n")], "base");
+    let i = git::actualizar_rama(&g, &wt, "origin/develop", &SIN_ESPERA);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(corridos(), "pre-push\n", "{}", i.linea());
+    std::fs::remove_file(&testigo).unwrap();
+
+    // Un pre-push que falla para el push una vez, sin reintentos: no es
+    // falta de red.
+    escribir(
+        &clon,
+        ".git/hooks/pre-push",
+        // Escribe `fatal:` como un script que llama a git y falla: el motivo
+        // sale de la traza de git, no del texto del hook.
+        // Y lanza un git propio (hereda la traza): sus hijos no cuentan.
+        &format!("{cuerpo}git -c alias.zz='!true' zz\necho 'fatal: lfs-sin-objetos' >&2\nexit 1\n"),
+    );
+    escribir(&wt, "c.txt", "c\n");
+    let i = git::guardar(&g, &wt, "feat(TASK-008): c", &["c.txt"]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let i = git::push(&g, &wt, &SIN_ESPERA);
+    contrato(&i);
+    assert_eq!(i.resultado, Resultado::Denegada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("hook-local"), "{}", i.linea());
+    assert_eq!(i.valor("intentos"), Some("1"), "{}", i.linea());
+    assert_eq!(corridos(), "pre-commit\npre-push\n");
+}
