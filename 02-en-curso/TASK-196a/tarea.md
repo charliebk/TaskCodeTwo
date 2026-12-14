@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [revision, ci, lote]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-14T01:56:03Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-14T02:02:30Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-14T02:02:31Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
