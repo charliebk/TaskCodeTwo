@@ -55,12 +55,16 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; criterio 2 usa 3 p
 
 ## Troceo
 ### Parte a: ADR, workflow, lint y tests en el repo
+Duracion estimada: 55 min
+
 ADR (o adenda) con A frente a B; paso `consultar` con el CLI; lint y mutaciones; guia `docs/ci/revision-ia.md`; tests de lote/review. Sin token, `consultar` deja `sin-clave-del-modelo` y la revision queda `incompleta`; nunca llama a la API de pago (decision de Carlos).
 
 - [ ] Adenda en docs/adr/F1-8-seguridad-modelo-de-amenazas.md y F1-15 con la via A (CLI de Claude Code con CLAUDE_CODE_OAUTH_TOKEN, sin herramientas) frente a B, y la decision
 - [ ] .github/workflows/revision-ia.yml sin ANTHROPIC_API_KEY: consultar llama a claude -p con CLAUDE_CODE_OAUTH_TOKEN; el lint de xtask/src/workflows.rs da rojo si vuelve ANTHROPIC_API_KEY a cualquier job o env
 - [ ] tc2 lote y tc2 review no abren la puerta con un revision-ia verde de otra App (test en crates/tc2/tests/lote.rs que sale rojo si lote pasa otro origen)
 ### Parte b: token, secreto y lote E2E real
+Duracion estimada: 50 min
+
 Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; subir el SHA del llamador; lote de 2 tareas hasta `lote/<nombre>` con la evidencia del criterio 3. Depende de la parte a.
 
 - [ ] La persona ejecuta claude setup-token y CLAUDE_CODE_OAUTH_TOKEN queda en el entorno revisor de charliebk/taskcodetwo-e2e-github, sin ANTHROPIC_API_KEY (gh api .../environments/revisor/secrets)
