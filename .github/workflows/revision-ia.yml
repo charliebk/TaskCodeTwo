@@ -552,8 +552,9 @@ jobs:
               # no se copia (podria traer datos del PR) ni cuenta como
               # respuesta. Una negativa (stop_reason refusal) se distingue de
               # un error de la API (terminal_reason y su estado HTTP: la
-              # cuota agotada sale como http-429).
-              motivo=$(jq -r 'if .is_error == false then "" elif .stop_reason == "refusal" then "negativa" else ([.subtype, .terminal_reason, (if .api_error_status then "http-\(.api_error_status)" else null end)] | map(select(. != null) | tostring | gsub("[^a-zA-Z0-9_-]"; "") | .[0:40]) | join(" ")) end' "$respuesta" 2>/dev/null || echo "sin-json")
+              # cuota agotada sale como http-429). Solo `is_error: false`
+              # expreso cuenta como respuesta: sin el, nunca sale `ok`.
+              motivo=$(jq -r 'if .stop_reason == "refusal" then "negativa" elif .is_error == false then "" else ([.subtype, .terminal_reason, (if .api_error_status then "http-\(.api_error_status)" else null end)] | map(select(. != null) | tostring | gsub("[^a-zA-Z0-9_-]"; "") | .[0:40]) | join(" ") | if . == "" then "sin-subtipo" else . end) end' "$respuesta" 2>/dev/null || echo "sin-json")
               if [ ! -s "$respuesta" ]; then
                 motivo="sin-salida"
               fi

@@ -49,7 +49,8 @@ consultar=<r>` (`preparar=success` va fijo: `validar` solo corre si
 `preparar` terminó bien) y una línea por revisora: `<id>: <estado>; hallazgos ok revisora=<id>
 aceptados=N rechazados=M motivos=<quien:motivo,...>`, con el estado de la
 llamada (`ok tokens=...`, `negativa`, `error-cli-<código> <subtipo>
-[<terminal_reason>] [http-<n>]`, `sin-clave-del-modelo` o `sin-respuesta`; `cortada=<bytes>` si pasó de 64
+[<terminal_reason>] [http-<n>]`, `error-cli-<código> sin-salida|sin-json|sin-subtipo`
+(`error-cli-124` si pasó de 900 s), `sin-clave-del-modelo` o `sin-respuesta`; `cortada=<bytes>` si pasó de 64
 KiB). El texto lleva, por revisora, las tablas de aceptados y rechazados y
 después el informe del modelo. Si `publicar` no encuentra o no puede leer el
 artefacto `revision-ia-hallazgos` (o su `check.json`), lo avisa en el log y
