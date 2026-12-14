@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use super::{
     Git, Paso, REMOTO, SalidaGit, Subcomando, commit_de, correr, entradas_status, es_ancestro,
-    es_protegida, exigir, git_fallo, localizar_principal, rama_actual,
+    es_protegida, exigir, git_fallo, lanzado, localizar_principal, rama_actual,
 };
 use crate::contrato::{Informe, Resultado, corto};
 use crate::i18n::catalogo::git as txt;
@@ -266,12 +266,10 @@ enum Intento {
 }
 
 fn intento_push(git: &Git, dir: &Path, op: &str, refspec: &str) -> Paso<Intento> {
-    let s = correr(
-        git,
-        dir,
+    let (s, hook) = lanzado(
         op,
         Subcomando::Push,
-        &["--porcelain", REMOTO, refspec],
+        git.push_con_traza(dir, &["--porcelain", REMOTO, refspec]),
     )?;
     // Linea de porcelana: `<flag>\t<origen>:<destino>\t<resumen>`.
     let linea = s
@@ -281,6 +279,11 @@ fn intento_push(git: &Git, dir: &Path, op: &str, refspec: &str) -> Paso<Intento>
     let flag = linea.and_then(|l| l.chars().next());
     let resumen = linea.and_then(|l| l.split('\t').nth(2)).unwrap_or("");
     Ok(match flag {
+        // Con los hooks de la persona (TASK-189), el pre-push del proyecto
+        // salio con error (segun la traza de git, no el texto del hook):
+        // el push se paro antes de enviar nada. No es falta de red: no se
+        // reintenta (correria el hook otra vez).
+        _ if hook.is_some() => Intento::Fallo(s.primera_linea_error(), Some(MOTIVO_HOOK_LOCAL)),
         Some('=') if s.exito() => Intento::AlDia,
         Some(' ' | '*') if s.exito() => Intento::Publicado,
         Some('!') if resumen.starts_with("[rejected]") => Intento::NoFastForward,
@@ -289,16 +292,6 @@ fn intento_push(git: &Git, dir: &Path, op: &str, refspec: &str) -> Paso<Intento>
         }
         _ if resumen.starts_with("[remote rejected]") => {
             Intento::Fallo(resumen.to_owned(), Some("remoto-rechaza"))
-        }
-        // Con los hooks de la persona (TASK-189), un pre-push que sale con
-        // error para el push antes de la red: sin linea de porcelana ni
-        // `fatal:` de git. No es falta de red: no se reintenta (correria el
-        // hook otra vez).
-        None if git.con_hooks()
-            && s.stderr.contains("failed to push some refs")
-            && !s.stderr.contains("fatal:") =>
-        {
-            Intento::Fallo(s.primera_linea_error(), Some(MOTIVO_HOOK_LOCAL))
         }
         _ => {
             let detalle = if resumen.is_empty() {

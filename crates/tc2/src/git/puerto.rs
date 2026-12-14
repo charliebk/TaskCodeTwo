@@ -12,6 +12,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::git as txt;
@@ -427,11 +428,6 @@ impl Git {
     /// y de operaciones (estado, aprobaciones, worktrees, fetch, tags)
     /// siguen sin hooks (F9-5). Un puerto [`Git::derivado`] (entorno del
     /// agente, con su token) no los ejecuta nunca.
-    /// Si `commit` y `push` corren ahora con los hooks del proyecto.
-    pub(crate) fn con_hooks(&self) -> bool {
-        self.hooks.get()
-    }
-
     pub(crate) fn hooks_de_la_persona(&self) -> HooksDeLaPersona<'_> {
         let antes = self.hooks.replace(!self.de_agente);
         HooksDeLaPersona { git: self, antes }
@@ -668,6 +664,40 @@ impl Git {
         cmd
     }
 
+    /// Como [`Git::ejecutar`] con `push`, y ademas el codigo con el que
+    /// salio el pre-push del proyecto si corrio y fallo (TASK-189). Solo con
+    /// [`Git::hooks_de_la_persona`]: git lo deja en su traza trace2
+    /// (`child_start` con `hook_name` y su `child_exit`), que se escribe en
+    /// una carpeta propia recien creada y se borra despues. Sin hooks, o si
+    /// esa carpeta no se puede crear, `None`.
+    pub(crate) fn push_con_traza(
+        &self,
+        dir: &Path,
+        args: &[&str],
+    ) -> Result<(SalidaGit, Option<i64>), ErrorGit> {
+        comprobar_argumentos(Subcomando::Push, args)?;
+        let mut cmd = self.comando(dir, Subcomando::Push, args, None);
+        static N: AtomicU64 = AtomicU64::new(0);
+        let carpeta = std::env::temp_dir().join(format!(
+            "tc2-traza-push-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        ));
+        // `create_dir` falla si ya existe: nadie mas puede haber dejado alli
+        // un enlace hacia otro fichero.
+        let traza = (self.hooks.get() && std::fs::create_dir(&carpeta).is_ok())
+            .then(|| carpeta.join("traza.json"));
+        if let Some(t) = &traza {
+            cmd.env("GIT_TRACE2_EVENT", t);
+        }
+        let s = salida(cmd.output());
+        let hook = traza
+            .and_then(|t| std::fs::read_to_string(t).ok())
+            .and_then(|t| pre_push_fallido(&t));
+        let _ = std::fs::remove_dir_all(&carpeta);
+        Ok((s?, hook))
+    }
+
     fn lanzar(
         &self,
         dir: &Path,
@@ -678,6 +708,24 @@ impl Git {
         comprobar_argumentos(sub, args)?;
         salida(self.comando(dir, sub, args, indice).output())
     }
+}
+
+/// El codigo distinto de 0 del pre-push en una traza trace2 de git (un
+/// evento JSON por linea), o `None` si no corrio o salio bien.
+fn pre_push_fallido(traza: &str) -> Option<i64> {
+    let eventos: Vec<serde_json::Value> = traza
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    let id = eventos
+        .iter()
+        .find(|e| e["event"] == "child_start" && e["hook_name"] == "pre-push")?["child_id"]
+        .as_i64()?;
+    let codigo = eventos
+        .iter()
+        .find(|e| e["event"] == "child_exit" && e["child_id"].as_i64() == Some(id))?["code"]
+        .as_i64()?;
+    (codigo != 0).then_some(codigo)
 }
 
 /// La [`SalidaGit`] de un proceso terminado: codigo (`-1` si lo mato una
