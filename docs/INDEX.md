@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-202a — skills en el plugin y prefijo taskcodetwo (parte a de TASK-202) · etiquetas: ci · rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod · terminada 2026-12-15 · tareas/04-terminadas/TASK-202a/
 - TASK-193b — release, cli.lock por PR e instalacion real (parte b de TASK-193) · etiquetas: distribucion, plugin · rama feature/task-193-plugin-instalable-desde-el-marketplace-n · terminada 2026-12-15 · tareas/04-terminadas/TASK-193b/
 - TASK-193a — manifiestos, test xtask y ensayo con la forma real (parte a de TASK-193) · etiquetas: distribucion, plugin · rama feature/task-193-plugin-instalable-desde-el-marketplace-n · terminada 2026-12-15 · tareas/04-terminadas/TASK-193a/
 - TASK-195a — guia y test en el repo (parte a de TASK-195) · etiquetas: documentacion, guia · rama fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per · terminada 2026-12-15 · tareas/04-terminadas/TASK-195a/

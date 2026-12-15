@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-202a (fix) — skills en el plugin y prefijo taskcodetwo (parte a de TASK-202) (2026-12-15)
 - TASK-193b (feature) — release, cli.lock por PR e instalacion real (parte b de TASK-193) (2026-12-15)
 - TASK-193a (feature) — manifiestos, test xtask y ensayo con la forma real (parte a de TASK-193) (2026-12-15)
 - TASK-195a (fix) — guia y test en el repo (parte a de TASK-195) (2026-12-15)
