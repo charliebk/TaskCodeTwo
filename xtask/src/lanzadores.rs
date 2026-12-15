@@ -302,6 +302,39 @@ fn el_cr_de_un_cli_lock_con_crlf_no_entra_en_los_valores() {
     assert_eq!(ps1, Ok(esperado), "{PS1}");
 }
 
+/// El `plugin/cli.lock` del repo (TASK-193b) es el de la release de la
+/// version del workspace, leido por los dos lanzadores: misma version, la
+/// base de `v<version>`, el protocolo de `distribucion` y un fichero por
+/// target. Lo genera `cargo xtask cli-lock` desde el `SHA256SUMS` publicado
+/// (docs/distribucion/releases.md); subir la version sin regenerarlo falla
+/// aqui.
+#[test]
+fn el_cli_lock_del_plugin_es_el_de_la_version_del_workspace() {
+    let version = env!("CARGO_PKG_VERSION");
+    let base = format!("https://github.com/charliebk/TaskCodeTwo/releases/download/v{version}/");
+    let (sh, ps1) = leer_lock_con_los_dos(&leer_del_repo("plugin/cli.lock"));
+    for (lanzador, leido) in [(SH, sh), (PS1, ps1)] {
+        let leido = leido.unwrap_or_else(|e| panic!("{lanzador}: {e}"));
+        let lineas: Vec<&str> = leido.lines().collect();
+        assert_eq!(lineas.len(), TARGETS.len(), "{lanzador}: {leido}");
+        for (linea, t) in lineas.iter().zip(TARGETS) {
+            let campos: Vec<&str> = linea.split('|').collect();
+            assert_eq!(
+                campos[..5],
+                [
+                    "1",
+                    version,
+                    &format!("{PROTOCOLO}-{PROTOCOLO}"),
+                    &base,
+                    &t.fichero(version),
+                ],
+                "{lanzador}: {linea}"
+            );
+            assert_eq!(campos[5].len(), 64, "{lanzador}: {linea}");
+        }
+    }
+}
+
 /// La regla de version de los dos lanzadores es la de
 /// `distribucion::version_valida`, caso a caso (incluidos los que sacarian
 /// la ruta de la cache).

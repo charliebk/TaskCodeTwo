@@ -173,7 +173,9 @@ fn comprobar_no_modifica_nada_y_sin_red_da_sinred_con_la_url() {
 
     // Revision 1, MEN-6: con --version de una anterior, `ok` lo dice
     // (`cambio=anterior`) y no se confunde con una mas nueva.
-    let anterior = format!("{VERSION_X}-anterior");
+    // Fija y no derivada de VERSION_X: con una version con sufijo
+    // (`0.1.0-rc.1-anterior`) semver la pondria por delante (TASK-193b).
+    let anterior = "0.0.0-anterior".to_string();
     let srv = servir(release(&anterior, b"binario-anterior", None));
     let o = lanzar(
         &exe,

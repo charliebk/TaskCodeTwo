@@ -63,7 +63,12 @@ fn la_version_y_el_tag_del_plugin_son_los_del_workspace() {
     let source = &entrada["source"];
     let donde = "marketplace.json, source";
     assert_eq!(texto(source, "source", donde), "git-subdir");
-    assert_eq!(texto(source, "url", donde), "charliebk/TaskCodeTwo");
+    // HTTPS y no el atajo `owner/repo`, que Claude Code clona por SSH y
+    // falla sin clave (TASK-193b, instalacion real).
+    assert_eq!(
+        texto(source, "url", donde),
+        "https://github.com/charliebk/TaskCodeTwo.git"
+    );
     assert_eq!(texto(source, "path", donde), "plugin");
     assert_eq!(
         texto(source, "ref", donde),
