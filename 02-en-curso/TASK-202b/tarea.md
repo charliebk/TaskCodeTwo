@@ -29,8 +29,15 @@ Parte b del troceo de TASK-202 (Skills revisoras en el plugin de TaskCodeTwo par
 Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills de `tc2-src/plugin`, actualizar lint, docs/ci y su test, y demostrarlo con un PR real en el repo E2E. Depende de la parte a.
 
 ## Criterios de aceptacion
-- [ ] `revision-ia.yml` sin checkout externo ni entradas `plugin-*`, lint y test actualizados (`cargo test -p xtask`)
+- [x] `revision-ia.yml` sin checkout externo ni entradas `plugin-*`, lint y test actualizados (`cargo test -p xtask`)
 - [ ] PR real en el E2E con el llamador al SHA nuevo pasa `preparar`, con la asercion sobre el artefacto citada en el Resultado — trasladado a TASK-204 (decision de Carlos 2026-12-15: TaskCodeTwo y el E2E pasan a privados, por ahora, para no publicar las skills con licencia propietaria; sin credencial de solo lectura `preparar` no saca `tc2-src`)
+
+
+## Autorrevision
+
+- rust-wasm-reviewer — d0f9185d
+- code-quality-reviewer — d0f9185d
+- 4D — d0f9185d: helper buscado (`sin_api_de_pago` como precedente de regla por lineas del perfil revision; `mutaciones_dan_su_error` reutilizado; no se crea campo nuevo en `Perfil`), usos buscados (`grep plugin` en `.github`, `docs/ci`, `xtask`: sin `plugin-*` restantes; el llamador de ejemplo de docs/ci no los pasaba), criterios citados (criterio 1; el 2 trasladado a TASK-204), 6 tests mutados (5 mutaciones nuevas en `cada_mutacion_del_revisor_da_su_error` y la regla quitada de `lint_revision`: rojo)
 
 ## Transiciones
 
