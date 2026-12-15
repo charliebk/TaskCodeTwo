@@ -1,7 +1,7 @@
 {
   "name": "taskcodetwo",
   "displayName": "TaskCode 2",
-  "version": "0.0.0",
+  "version": "0.1.0-rc.1",
   "description": "TaskCode 2: tareas con plan aprobado, revision por pares y Git-Flow determinista. Expone el CLI tc2.",
   "author": {
     "name": "charlie.bk"

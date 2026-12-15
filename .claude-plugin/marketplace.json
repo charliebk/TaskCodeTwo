@@ -13,10 +13,10 @@
         "source": "git-subdir",
         "url": "charliebk/TaskCodeTwo",
         "path": "plugin",
-        "ref": "plugin-v0.0.0"
+        "ref": "plugin-v0.1.0-rc.1"
       },
       "description": "Tareas con plan aprobado, revision por pares y Git-Flow determinista. Expone el CLI tc2.",
-      "version": "0.0.0",
+      "version": "0.1.0-rc.1",
       "repository": "https://github.com/charliebk/TaskCodeTwo",
       "category": "productivity"
     }
