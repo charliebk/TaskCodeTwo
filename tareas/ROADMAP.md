@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-064c (en diseño), TASK-091 (en diseño)
-- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-196b, TASK-197, TASK-198
+- **En marcha:** TASK-064c (en diseño), TASK-196b (en diseño), TASK-091 (en diseño)
+- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -346,7 +346,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 20 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | simple | — | lista para empezar |
 | — | TASK-195a | guia y test en el repo (parte a de TASK-195) | simple | — | ✅ terminada |
 | — | TASK-196a | ADR, workflow, lint y tests en el repo (parte a de TASK-196) | alta | — | ✅ terminada |
-| 21 | TASK-196b | token, secreto y lote E2E real (parte b de TASK-196) | alta | TASK-196a | lista para empezar |
+| 21 | TASK-196b | token, secreto y lote E2E real (parte b de TASK-196) | alta | TASK-196a | ▶ en diseño |
 | 23 | TASK-195b | ensayo hasta finish (parte b de TASK-195) | simple | TASK-195a, TASK-196b | espera a TASK-196b |
 | 24 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
 | 25 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | simple | — | lista para empezar |

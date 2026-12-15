@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [revision, ci, lote]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-14
-actualizado: 2026-12-14
+actualizado: 2026-12-15
 dependencias: [TASK-196a]
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 ## Criterios de aceptacion
 - [ ] La persona ejecuta claude setup-token y CLAUDE_CODE_OAUTH_TOKEN queda en el entorno revisor de charliebk/taskcodetwo-e2e-github, sin ANTHROPIC_API_KEY (gh api .../environments/revisor/secrets)
 - [ ] Un lote de 2 tareas en el repo E2E integra en lote/<nombre> con 2 check-runs revision-ia success de la App 5846307, sin gasto de API, con la evidencia en el Resultado
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-15T13:28:08Z | plan | automatico | persona | 0.22.0 |
