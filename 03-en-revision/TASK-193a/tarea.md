@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1039907
 tokens_implementacion: 4830201
-tokens_revision: 2303662
+tokens_revision: 4685379
 creado: 2026-12-13
 actualizado: 2026-12-15
 dependencias: []
@@ -36,7 +36,7 @@ Objetivo de la tarea entera:
 
 - [x] `.claude-plugin/marketplace.json` y `plugin/.claude-plugin/plugin.json` creados y validos con `claude plugin validate .`
 - [x] `crates/tc2/tests/plugin.rs` en verde con `cargo test -p tc2 --test plugin`: nombre igual a `huella::NOMBRE`, version del workspace y source `git-subdir` con `ref` al tag `plugin-v<version>` (en tc2 y no en xtask, que no ve `huella::NOMBRE`; el `cli.lock` lo exige la parte b)
-- [x] El job `lanzador-ensayo` de `.github/workflows/release.yml` monta `.claude-plugin` y `plugin/cli.lock` de ensayo, y pasa en las 3 plataformas
+- [x] El job `lanzador-ensayo` de `.github/workflows/release.yml` monta todo `plugin/` (con `plugin/.claude-plugin/plugin.json`) y le pone junto a `bin/` el `cli.lock` de ensayo que recibe en `lock/cli.lock`, y pasa en las 3 plataformas
 
 ## Transiciones
 
@@ -65,3 +65,5 @@ Objetivo de la tarea entera:
 | 2026-12-15T01:02:34Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 58 | 34288 | 4780637 | 15218 | 15 | 4830201 | - | - |
 | 2026-12-15T01:06:41Z | revision | agente:a9418a278486932c2 | 18 | 88239 | 634649 | 6343 | 2 | 729249 | 1 | rust-wasm-reviewer |
 | 2026-12-15T01:06:41Z | revision | agente:ab3375cc448bc7884 | 34 | 106079 | 1455663 | 12637 | 1 | 1574413 | 1 | code-quality-reviewer |
+| 2026-12-15T01:11:23Z | revision | agente:ad506c2b51870ab0d | 28 | 116371 | 1216281 | 24930 | 7 | 1357610 | 2 | code-quality-reviewer |
+| 2026-12-15T01:11:23Z | revision | agente:a51b07f742172e416 | 22 | 104495 | 905780 | 13810 | 6 | 1024107 | 2 | rust-wasm-reviewer |
