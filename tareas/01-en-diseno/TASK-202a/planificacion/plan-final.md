@@ -3,7 +3,7 @@
 (Consolidado por el unificador a partir de 3 roles lanzados en paralelo: arquitectura, riesgos, testing. Se lanzaron 3 porque la complejidad declarada es alta y la heuristica da trivial sin ninguna senal: el enunciado no refleja el coste real, que toca ADR, binario, tests, workflow y E2E.)
 
 ## Enfoque propuesto
-Duracion estimada: 170 min
+Duracion estimada: 95 min (parte a del troceo; la tarea entera estimaba 170 min)
 (de la rama abierta al cierre con merge; senales: 5 SKILL.md nuevas, unos 10 ficheros de codigo/tests/docs, 4 capas (skills, ADR embebido, binario, workflow), 4 criterios, 1 run E2E real)
 - Se crean las cinco `plugin/skills/{angular-vue,code-quality,csharp-autocad-ifc,java-spring,rust-wasm}-reviewer/SKILL.md` desde la 0.23 local; `claude plugin validate plugin` (arquitectura).
 - En el mismo commit: S08/S09 del ADR F1-15 a `taskcodetwo:*-reviewer` (la tabla entra al binario por `include_str!`) y adenda a la decision 4; tests a `plugin/skills` con sustitucion literal del prefijo, solo en los `*-reviewer`; S02-S07 no se tocan (arquitectura, riesgos y testing coinciden).
@@ -70,3 +70,7 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 3. Adaptar solo las referencias a `task-workflow` y `taskctl` y la `description`; los criterios de revision no cambian; el diff respecto a la 0.23 va al Resultado.
 4. Revisoras duplicadas en local: tarea aparte (MENOR); esta tarea solo arregla la CI.
 5. PR abierto durante el cambio de prefijo: opcion recomendada, la regla «tras el cambio, ronda completa» escrita en docs/ci/revision-ia.md.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-15: TASK-202a, TASK-202b, todas en la misma rama. Este plan es el de TASK-202a; las demas partes se planifican al empezarlas.
