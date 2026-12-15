@@ -54,12 +54,18 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el mot
 
 ### Parte a: manifiestos, test xtask y ensayo con la forma real
 Duracion estimada: 55 min
+
+Los manifiestos del plugin y del marketplace, el test que los ata a `huella::NOMBRE` y a la version del workspace, y el ensayo del lanzador con la forma real del plugin.
+
 - [ ] `.claude-plugin/marketplace.json` y `plugin/.claude-plugin/plugin.json` creados y validos con `claude plugin validate .`
 - [ ] `xtask/src/plugin.rs` en verde con `cargo test -p xtask plugin`: nombre igual a `huella::NOMBRE`, version del workspace, source con `ref` a un tag `v*` y `cli.lock` opcional
 - [ ] El job `lanzador-ensayo` de `.github/workflows/release.yml` monta `.claude-plugin` y `plugin/cli.lock` de ensayo, y pasa en las 3 plataformas
 
 ### Parte b: release, cli.lock por PR e instalacion real
 Duracion estimada: 70 min
+
+La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la instalacion con `/plugin` probada de punta a punta.
+
 - [ ] Release (pre) publicada segun la decision humana, con `verificar-release` en verde (o, si se elige no publicar, constancia escrita de que la prueba va contra 127.0.0.1)
 - [ ] `plugin/cli.lock` generado con `cargo xtask cli-lock` desde el `SHA256SUMS` publicado, entrado por PR, y `cargo test -p xtask plugin` exigiendolo
 - [ ] Evidencia de `claude plugin marketplace add`, `claude plugin install taskcodetwo` y `tc2 --version` en `docs/distribucion/instalar.md`, con el sistema probado y lo que no se verifico
