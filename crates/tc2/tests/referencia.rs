@@ -320,7 +320,10 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
         }
         let finish = pos("\ntc2 finish TASK-001");
         // TASK-195b (G7): `finish` lo lanza la persona, como approve.
-        let cierre = &guia[pos("\n## 5")..finish];
+        // El parrafo justo antes del bloque de `finish` (MEN-1 de la revision).
+        let antes = &guia[pos("\n## 5")..finish];
+        let antes = &antes[..antes.rfind("\n```").unwrap_or(antes.len())];
+        let cierre = &antes[antes.rfind("\n\n").unwrap_or(0)..];
         assert!(
             cierre.contains("TC2_TOKEN_PERSONA"),
             "{fichero}: finish no dice que lo lanza la persona"
