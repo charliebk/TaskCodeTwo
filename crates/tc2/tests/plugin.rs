@@ -76,3 +76,58 @@ fn la_version_y_el_tag_del_plugin_son_los_del_workspace() {
         "{donde}: el ref es el tag del plugin de esta version, no una rama"
     );
 }
+
+/// Las revisoras de las filas S08 y S09 del ADR F1-15 (la tabla que el
+/// binario embebe): ids entre comillas invertidas con prefijo y `-reviewer`.
+fn revisoras_del_adr() -> Vec<String> {
+    let ruta = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/adr/F1-15-seleccion-de-skills-agentes-y-modelo.md");
+    let adr = std::fs::read_to_string(&ruta).unwrap_or_else(|e| panic!("{}: {e}", ruta.display()));
+    let mut ids = Vec::new();
+    for linea in adr
+        .lines()
+        .filter(|l| l.contains("| S08 |") || l.contains("| S09 |"))
+    {
+        for trozo in linea.split('`').skip(1).step_by(2) {
+            if trozo.ends_with("-reviewer") {
+                ids.push(trozo.to_owned());
+            }
+        }
+    }
+    ids
+}
+
+/// TASK-202a: cada revisora que elige `tc2 revisoras` esta en
+/// `plugin/skills`, con el prefijo del plugin, su bloque yaml de revisora y
+/// una seccion «Que se revisa» con texto; la CI la lee de ahi (sin el repo
+/// privado de TaskCode).
+#[test]
+fn las_revisoras_del_adr_estan_en_el_plugin() {
+    let ids = revisoras_del_adr();
+    assert_eq!(ids.len(), 5, "S08/S09 del ADR: {ids:?}");
+    let skills = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../plugin/skills");
+    for id in ids {
+        let (prefijo, nombre) = id
+            .split_once(':')
+            .unwrap_or_else(|| panic!("{id}: sin prefijo"));
+        assert_eq!(prefijo, huella::NOMBRE, "{id}");
+        let ruta = skills.join(nombre).join("SKILL.md");
+        let s =
+            std::fs::read_to_string(&ruta).unwrap_or_else(|e| panic!("{}: {e}", ruta.display()));
+        assert!(s.contains(&format!("\nname: {nombre}\n")), "{id}: name");
+        assert!(s.contains("\nrol: revisor\n"), "{id}: rol");
+        assert!(s.contains("\npatrones_archivo: "), "{id}: patrones");
+        let (_, resto) = s
+            .split_once("\n## Que se revisa\n")
+            .unwrap_or_else(|| panic!("{id}: sin «Que se revisa»"));
+        let seccion = resto.split("\n## ").next().unwrap_or_default();
+        assert!(
+            seccion.lines().filter(|l| !l.trim().is_empty()).count() >= 3,
+            "{id}: «Que se revisa» vacia"
+        );
+        assert!(
+            skills.join(nombre).join("LICENSE").is_file(),
+            "{id}: sin LICENSE propio"
+        );
+    }
+}

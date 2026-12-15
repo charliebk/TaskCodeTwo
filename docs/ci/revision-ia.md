@@ -210,7 +210,7 @@ hace en el repo E2E (rama por defecto `main`), no en TaskCodeTwo.
    - el check-run `revision-ia` del head lo publica la App del revisor
      (`app.id` = su id), conclusión `success` o `failure` (con la cuota de la
      suscripción agotada, `failure` con título `revision-ia: incompleta ...`);
-   - el resumen dice `revisoras=taskcode-plugin:angular-vue-reviewer,taskcode-plugin:rust-wasm-reviewer`,
+   - el resumen dice `revisoras=taskcodetwo:angular-vue-reviewer,taskcodetwo:rust-wasm-reviewer`,
      `reglas=` con `S08` y `S12`, el modelo y `informe=verde` (o `rojo`);
    - el artefacto `revision-ia-prompts` tiene un prompt por revisora con la
      sección `## Informe de verificacion (F5-4)` y las instrucciones de

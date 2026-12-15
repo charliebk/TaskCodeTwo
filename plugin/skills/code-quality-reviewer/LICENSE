@@ -1,0 +1,56 @@
+Proprietary License — Source Available
+
+Copyright (c) 2026 Carlos Gallardo Rodriguez. All rights reserved.
+
+This software and associated documentation files (the "Software") are the
+exclusive property of the copyright holder.
+
+## Grant of rights
+
+Subject to the terms below, you may use the Software only if you obtained it
+through an authorized channel of the copyright holder (including a paid
+purchase on Agensi or another marketplace designated by the copyright holder,
+or a direct private grant).
+
+Authorized end users may:
+
+1. Use the Software with their own AI agents and development environments.
+2. Make copies solely for personal or internal business use on machines they
+   control.
+3. Modify the Software for their own use.
+
+## Restrictions
+
+You may NOT, without prior written permission from the copyright holder:
+
+1. Redistribute, publish, sublicense, sell, lease, or otherwise transfer the
+   Software (or any modified version) to any third party.
+2. Upload the Software to a public repository, marketplace, or file-sharing
+   service.
+3. Offer the Software as a competing product or include it in a paid or free
+   skill pack you sell or give away.
+4. Remove or alter copyright, license, or attribution notices.
+
+Purchases fulfilled by Agensi are also subject to Agensi's buyer terms, which
+restrict redistribution of the copy Agensi delivers.
+
+## No trademark license
+
+This license does not grant rights to use the names "TaskCode", "taskctl", or
+related marks except as needed to describe an authorized use of the Software.
+
+## Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Prior MIT releases
+
+Copies obtained under the MIT License while this repository was public remain
+governed by that MIT grant for those specific copies. This Proprietary License
+applies to all subsequent versions and distributions of the Software.

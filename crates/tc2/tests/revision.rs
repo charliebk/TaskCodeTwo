@@ -126,7 +126,7 @@ const RAMA: &str = "feature/task-001-uno";
 /// que sin plugin instalado se quita con aviso (S14); sin configuracion en la
 /// base, el aviso y la escala completa.
 const SELECCION: &str = "revisoras= modelo=sonnet reglas=M04,S09,S12,S14 \
-     avisos=config-de-base-no-leida,no-instalado:taskcode-plugin:code-quality-reviewer";
+     avisos=config-de-base-no-leida,no-instalado:taskcodetwo:code-quality-reviewer";
 
 /// Remoto bare y clon con TASK-001 dada de alta, empezada por ana (rama y
 /// worktree de `start`) y con un commit en su worktree.
@@ -720,7 +720,7 @@ fn review_avisa_de_desviacion_y_diluvio_sin_bloquear() {
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert!(
         i.linea().ends_with(
-            " avisos=config-de-base-no-leida,no-instalado:taskcode-plugin:code-quality-reviewer,\
+            " avisos=config-de-base-no-leida,no-instalado:taskcodetwo:code-quality-reviewer,\
              desviacion:b.txt,diluvio:13/10"
         ),
         "{}",
