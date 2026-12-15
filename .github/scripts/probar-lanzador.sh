@@ -10,7 +10,7 @@
 #   SHA256SUMS de los 6 builds.
 #
 # Sirve la release en 127.0.0.1 (release-ensayo.sh) y, con un plugin de
-# ensayo (los lanzadores de plugin/bin y ese cli.lock) y una cache vacia en
+# ensayo (todo plugin/ del repo y ese cli.lock) y una cache vacia en
 # cada caso, comprueba:
 # 1. C1: el primer uso baja el binario a cli/<version>/, `version --json` da
 #    la version y el sha256 del build, no quedan temporales, y despues sin
@@ -67,11 +67,16 @@ lanzar() {
   fi
 }
 
-# plugin_de <dir> <cli.lock>: un plugin de ensayo con los lanzadores del repo.
+# plugin_de <dir> <cli.lock>: un plugin de ensayo con la forma real, la que
+# instala el marketplace (`git-subdir` con `path: plugin`, TASK-193a): todo
+# plugin/ del repo, con su .claude-plugin/plugin.json, y ese cli.lock junto a
+# bin/.
 plugin_de() {
   mkdir -p "$1"
-  cp -R "$raiz/plugin/bin" "$1/"
+  cp -R "$raiz/plugin/." "$1/"
   cp "$2" "$1/cli.lock"
+  [ -f "$1/.claude-plugin/plugin.json" ] || rojo "el plugin montado no tiene .claude-plugin/plugin.json"
+  [ "$so" = windows ] || [ -x "$1/bin/tc2" ] || rojo "el plugin montado pierde el bit de ejecucion de bin/tc2"
 }
 
 # ficheros_en <cache>: los ficheros que hay en la cache (vacio si ninguno).

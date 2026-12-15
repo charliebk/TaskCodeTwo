@@ -1,0 +1,24 @@
+{
+  "name": "taskcodetwo-marketplace",
+  "owner": {
+    "name": "charlie.bk",
+    "url": "https://github.com/charliebk"
+  },
+  "description": "Marketplace de TaskCode 2. El plugin se instala desde el tag plugin-v<version>, que lleva el cli.lock de esa release.",
+  "plugins": [
+    {
+      "name": "taskcodetwo",
+      "displayName": "TaskCode 2",
+      "source": {
+        "source": "git-subdir",
+        "url": "charliebk/TaskCodeTwo",
+        "path": "plugin",
+        "ref": "plugin-v0.0.0"
+      },
+      "description": "Tareas con plan aprobado, revision por pares y Git-Flow determinista. Expone el CLI tc2.",
+      "version": "0.0.0",
+      "repository": "https://github.com/charliebk/TaskCodeTwo",
+      "category": "productivity"
+    }
+  ]
+}
