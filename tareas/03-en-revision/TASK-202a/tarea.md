@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2742957
 tokens_implementacion: 10298636
-tokens_revision: null
+tokens_revision: 3787716
 creado: 2026-12-15
 actualizado: 2026-12-15
 dependencias: []
@@ -42,6 +42,9 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — a864ee01
 - code-quality-reviewer — a864ee01
 - 4D — a864ee01: helper buscado (`catalogo::revisora_de` y `--plugin` ya leian `<carpeta>/skills`; `claude_con_brainstorm` de tests/comun se amplia con un segundo plugin, no se duplica), usos buscados (`git grep "taskcode-plugin:[a-z-]*-reviewer"`: ADR, docs/ci, seleccion, prompt, tests hallazgos/inyeccion/revision/revisoras; se dejan `metricas/fila.rs` (datos historicos de tareas) y `docs/auditoria-4d.md`; `fixtures/revisoras` borrada y sus 4 usos pasan a `plugin/`), criterios citados (los 2), 4 tests mutados (`las_revisoras_del_adr_estan_en_el_plugin`: prefijo del ADR, `rol`, «Que se revisa», `name`: rojo los 4)
+- rust-wasm-reviewer — fc5e3bfc
+- code-quality-reviewer — fc5e3bfc
+- 4D ronda 2 — fc5e3bfc: helper buscado (`.gitattributes` ya fija LF por patron; se anade `plugin/skills/**`, sin normalizar en el test), usos buscados (las 5 SKILL.md: `grep "instrucciones de la\|duplicacion.md"` sin restos; los lectores de `plugin/skills`: tests/plugin.rs, seleccion, revisoras, comun), criterios citados (IMP-1 y MEN-2/3/4 de la ronda 1), 0 tests nuevos; IMP-1 reproducido en clon fresco con `core.autocrlf=true`: 11 ficheros `w/lf`, `--test plugin` 3/3 y `--test revisoras` 10/10
 
 ## Transiciones
 
@@ -58,3 +61,5 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15T14:06:13Z | diseno | agente:a088473d8713c782a,a5ba3fa86046d62d6,a399c564384be5e81,adcf8d320837fa3c1 | 120 | 224942 | 2472462 | 45433 | 105 | 2742957 | - | - |
 | 2026-12-15T14:20:00Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 60 | 48226 | 10231673 | 18677 | 12 | 10298636 | - | - |
+| 2026-12-15T14:29:24Z | revision | agente:afe63f8a5269c49c0 | 38 | 112940 | 1774962 | 11802 | 1 | 1899742 | 1 | rust-wasm-reviewer |
+| 2026-12-15T14:29:24Z | revision | agente:a8118a8ba9ac54819 | 28 | 149149 | 1728193 | 10604 | 2 | 1887974 | 1 | code-quality-reviewer |
