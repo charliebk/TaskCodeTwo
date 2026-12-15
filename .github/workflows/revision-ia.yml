@@ -10,8 +10,8 @@
 # ronda: `tc2 hallazgos ronda` la decide con el check anterior (F6-6).
 # Cuatro jobs, cada uno en su clase de F1-8:
 #   - preparar (lee, sin secretos ni escritura: contents, actions y checks): saca la
-#     base (nunca el head del PR), el plugin taskcode a un SHA fijado y el
-#     codigo de tc2 a la version de este workflow; trae el head como dato
+#     base (nunca el head del PR) y el codigo de tc2 a la version de este
+#     workflow, con las revisoras de su plugin (`plugin/skills`, TASK-202); trae el head como dato
 #     (`git fetch` de su SHA, sin checkout) para el diff; baja el informe de
 #     verificacion (F5-4) del run de `verificacion` (o, si ese run reutilizo
 #     el perfil de la cache por arbol, del run que lo ejecuto: TASK-137)
@@ -103,24 +103,8 @@ on:
         description: Perfil del informe de verificacion que se cita (artefacto informe-verificacion-<perfil>)
         type: string
         default: completa
-      plugin-repo:
-        description: Repositorio del plugin taskcode
-        type: string
-        default: charliebk/TaskCode
-      plugin-sha:
-        description: SHA fijado del plugin (v0.16.2)
-        type: string
-        default: b044e75ebbfa318c93bd4c864a877fd7f6815c23
-      plugin-ruta:
-        description: Carpeta del plugin dentro de su repositorio
-        type: string
-        default: taskcode-marketplace/plugins/taskcode-plugin
-      plugin-nombre:
-        description: Prefijo de los ids del plugin
-        type: string
-        default: taskcode-plugin
       tc2-sha:
-        description: SHA de TaskCodeTwo con el que se compila tc2; vacio, el de este workflow
+        description: SHA de TaskCodeTwo con el que se compila tc2 y del que salen las revisoras; vacio, el de este workflow
         type: string
         default: ""
       tope-diff:
@@ -160,7 +144,7 @@ jobs:
           fi
           case "$sha" in
             [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;;
-            *) echo "revision-ia: version de tc2 desconocida ($sha); pasa tc2-sha" >&2; exit 1 ;;
+            *) echo "revision-ia: version de tc2 desconocida ($sha); pasa tc2-sha (fija tambien las revisoras)" >&2; exit 1 ;;
           esac
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       # La base, con historia para el merge-base; nunca el head del PR.
@@ -170,12 +154,6 @@ jobs:
           ref: ${{ inputs.base }}
           fetch-depth: 0
           path: base
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          repository: ${{ inputs.plugin-repo }}
-          ref: ${{ inputs.plugin-sha }}
-          path: plugin
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -357,8 +335,10 @@ jobs:
           RAMA: ${{ inputs.rama }}
           PR: ${{ inputs.pr }}
           PERFIL: ${{ inputs.perfil }}
-          PLUGIN: ${{ github.workspace }}/plugin/${{ inputs.plugin-ruta }}
-          PLUGIN_NOMBRE: ${{ inputs.plugin-nombre }}
+          # Las revisoras salen del plugin de TaskCodeTwo, al mismo SHA que tc2
+          # (TASK-202): un repo externo no entra en la seleccion.
+          PLUGIN: ${{ github.workspace }}/tc2-src/plugin
+          PLUGIN_NOMBRE: taskcodetwo
           TOPE: ${{ inputs.tope-diff }}
         run: |
           set -eu
@@ -446,7 +426,7 @@ jobs:
             head -c "$TOPE" "$RUNNER_TEMP/diff-$i.txt" > "$RUNNER_TEMP/diff-$i-cortado.txt"
             # F6-4: el diff tal como lo ve el modelo, para anclar sus hallazgos.
             cp "$RUNNER_TEMP/diff-$i-cortado.txt" "$salida/diffs/$i.txt"
-            # SKILL.md de la base: del plugin fijado o de la rama base.
+            # SKILL.md de la revisora: del plugin de tc2-src o de la rama base.
             partes=()
             if [ -f "$skill" ]; then
               partes+=(--skill "$skill")

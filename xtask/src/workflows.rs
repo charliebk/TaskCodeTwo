@@ -491,6 +491,56 @@ fn lint_github(texto: &str) -> Vec<String> {
 fn lint_revision(texto: &str) -> Vec<String> {
     let mut errores = lint_con(texto, &REVISION);
     errores.extend(sin_api_de_pago(texto).err());
+    errores.extend(revisoras_del_propio_tc2(texto));
+    errores
+}
+
+/// Repositorio del unico checkout externo de `revision-ia.yml`: el de tc2,
+/// del que salen el binario y las revisoras.
+const REPO_TC2: &str = "charliebk/TaskCodeTwo";
+
+/// TASK-202: las revisoras salen del plugin de TaskCodeTwo, al mismo SHA que
+/// el binario (`tc2-src/plugin`, prefijo `taskcodetwo`), nunca de un repo
+/// externo: sin entradas `plugin-*`, ningun checkout de otro repositorio y
+/// `PLUGIN`/`PLUGIN_NOMBRE` fijos. Lineas que no son comentario.
+fn revisoras_del_propio_tc2(texto: &str) -> Vec<String> {
+    let mut errores = Vec::new();
+    let (mut plugin, mut nombre) = (false, false);
+    for linea in texto.lines() {
+        let t = linea.trim();
+        if t.starts_with('#') {
+            continue;
+        }
+        let Some((clave, valor)) = t.split_once(':') else {
+            continue;
+        };
+        let valor = valor.trim();
+        if clave.starts_with("plugin-") && !clave.contains(' ') {
+            errores.push(format!("entrada plugin-* no admitida: {clave}"));
+        } else if clave == "repository" && valor != REPO_TC2 {
+            errores.push(format!(
+                "checkout de un repository distinto de {REPO_TC2}: {valor}"
+            ));
+        } else if clave == "PLUGIN" {
+            plugin = true;
+            if valor != "${{ github.workspace }}/tc2-src/plugin" {
+                errores.push(format!("PLUGIN fuera de tc2-src/plugin: {valor}"));
+            }
+        } else if clave == "PLUGIN_NOMBRE" {
+            nombre = true;
+            if valor != "taskcodetwo" {
+                errores.push(format!(
+                    "prefijo de revisoras distinto de taskcodetwo: {valor}"
+                ));
+            }
+        }
+    }
+    if !plugin {
+        errores.push("PLUGIN fuera de tc2-src/plugin: falta".to_owned());
+    }
+    if !nombre {
+        errores.push("prefijo de revisoras distinto de taskcodetwo: falta".to_owned());
+    }
     errores
 }
 
@@ -2955,6 +3005,18 @@ fn el_workflow_del_revisor_pasa_el_lint() {
     assert_eq!(publicar_transporta_el_veredicto(&texto), Ok(()));
     assert_eq!(rondas_en_el_workflow(&texto), Ok(()));
     assert_eq!(datos_inertes_en_el_workflow(&texto), Ok(()));
+    assert_eq!(revisoras_del_propio_tc2(&texto), Vec::<String>::new());
+    let entradas = raiz
+        .get("on")
+        .and_then(|o| o.get("workflow_call"))
+        .and_then(|w| w.get("inputs"))
+        .map(Nodo::claves)
+        .unwrap_or_default();
+    assert!(entradas.contains(&"tc2-sha"), "{entradas:?}");
+    assert!(
+        !entradas.iter().any(|e| e.starts_with("plugin-")),
+        "{entradas:?}"
+    );
     // publicar: solo el artefacto validado, nunca las respuestas en bruto.
     assert!(usa("publicar", "revision-ia-hallazgos"));
     assert!(!usa("publicar", "revision-ia-prompts"));
@@ -2975,7 +3037,33 @@ fn el_workflow_del_revisor_pasa_el_lint() {
 #[test]
 fn cada_mutacion_del_revisor_da_su_error() {
     let texto = leer(REVISION_IA);
-    let casos: [(&str, &str, &str); 11] = [
+    let casos: [(&str, &str, &str); 16] = [
+        // TASK-202: revisoras solo del plugin de TaskCodeTwo.
+        (
+            "      tc2-sha:\n",
+            "      plugin-repo:\n        type: string\n      tc2-sha:\n",
+            "entrada plugin-* no admitida: plugin-repo",
+        ),
+        (
+            "          repository: charliebk/TaskCodeTwo\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "          repository: ${{ inputs.plugin-repo }}\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "checkout de un repository distinto de charliebk/TaskCodeTwo",
+        ),
+        (
+            "          repository: charliebk/TaskCodeTwo\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "          repository: charliebk/TaskCode\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "checkout de un repository distinto de charliebk/TaskCodeTwo",
+        ),
+        (
+            "          PLUGIN: ${{ github.workspace }}/tc2-src/plugin\n",
+            "          PLUGIN: ${{ github.workspace }}/plugin/x\n",
+            "PLUGIN fuera de tc2-src/plugin",
+        ),
+        (
+            "          PLUGIN_NOMBRE: taskcodetwo\n",
+            "          PLUGIN_NOMBRE: taskcode-plugin\n",
+            "prefijo de revisoras distinto de taskcodetwo",
+        ),
         (
             "  workflow_call:\n",
             "  pull_request:\n  workflow_call:\n",
