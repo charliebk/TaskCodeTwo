@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [ci]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-204-revision-ia-con-taskcodetwo-privado-cred
 asignado_a: agente-claude
@@ -59,6 +59,7 @@ Reformulada el 2026-12-15 por decision de Carlos. Se probo TaskCodeTwo privado y
 | 2026-12-15T16:11:54Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-15T16:11:56Z | start | automatico | persona | 0.22.0 |
 | 2026-12-15T16:17:23Z | review | automatico | persona | 0.22.0 |
+| 2026-12-15T16:20:36Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -71,3 +72,9 @@ Reformulada el 2026-12-15 por decision de Carlos. Se probo TaskCodeTwo privado y
 ## Verificacion de documentacion
 
 - 2026-12-15T16:20:27Z: la tarea solo cambia documentacion (16 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
+
+## Duracion
+
+- Estimada: 60 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 9 min
+- Cierre (finish): 9 s, de 2026-12-15T16:20:27Z a 2026-12-15T16:20:36Z
