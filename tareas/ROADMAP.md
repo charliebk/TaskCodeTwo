@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-195a (en diseño), TASK-091 (en diseño)
+- **En marcha:** TASK-091 (en diseño)
 - **Listas para empezar:** TASK-064c, TASK-129, TASK-180b, TASK-193, TASK-194, TASK-196b, TASK-197
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -247,7 +247,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-190 | Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) | — | — | ✅ terminada |
 | — | TASK-191 | plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) | — | — | ✅ terminada |
 | — | TASK-192 | Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) | simple | — | ✅ terminada |
-| 21 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ▶ en diseño |
+| 20 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ▶ en diseño |
 
 ## H11 — Panel web: dashboard y planificación
 
@@ -266,7 +266,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-68 de 75 terminadas.
+69 de 75 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -340,8 +340,8 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-189 | Hooks del proyecto en tc2 guardar y en los push de codigo | simple | — | ✅ terminada |
 | 17 | TASK-193 | Plugin instalable desde el marketplace (N6) | media | — | lista para empezar |
 | 18 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | simple | — | lista para empezar |
-| 19 | TASK-195a | guia y test en el repo (parte a de TASK-195) | simple | — | ▶ en diseño |
+| — | TASK-195a | guia y test en el repo (parte a de TASK-195) | simple | — | ✅ terminada |
 | — | TASK-196a | ADR, workflow, lint y tests en el repo (parte a de TASK-196) | alta | — | ✅ terminada |
-| 20 | TASK-196b | token, secreto y lote E2E real (parte b de TASK-196) | alta | TASK-196a | lista para empezar |
-| 22 | TASK-195b | ensayo hasta finish (parte b de TASK-195) | simple | TASK-195a, TASK-196b | espera a TASK-195a, TASK-196b |
-| 23 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
+| 19 | TASK-196b | token, secreto y lote E2E real (parte b de TASK-196) | alta | TASK-196a | lista para empezar |
+| 21 | TASK-195b | ensayo hasta finish (parte b de TASK-195) | simple | TASK-195a, TASK-196b | espera a TASK-196b |
+| 22 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
