@@ -1,10 +1,10 @@
 ---
 id: TASK-204
-titulo: "revision-ia con TaskCodeTwo privado: credencial de solo lectura para tc2-src"
+titulo: "E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b)"
 tipo: fix
 sprint: 9
-etiquetas: [ci, seguridad]
-complejidad: media
+etiquetas: [ci]
+complejidad: baja
 modelo_sugerido: sonnet
 estado: en-diseno
 plan_aprobado: false
@@ -24,11 +24,11 @@ dependencias: [TASK-202b]
 ---
 ## Objetivo
 
-Decision de Carlos (2026-12-15): TaskCodeTwo y el repo E2E pasan a privados, por ahora, para que solo el pueda descargar las skills revisoras con licencia propietaria. Un llamador privado puede usar el reutilizable si TaskCodeTwo lo permite en Settings > Actions > Access, pero el checkout de tc2-src en preparar necesita una credencial de solo lectura (hoy preparar no tiene secretos). Disenar la credencial minima (p. ej. token de instalacion de la App del revisor con contents:read sobre TaskCodeTwo), con su adenda a F1-8 y su lint, y probarlo en el E2E privado.
+Reformulada el 2026-12-15 por decision de Carlos. Se probo TaskCodeTwo privado y la cuenta es GitHub Free: en privado GitHub desactiva rulesets y proteccion de ramas (F1-5) y, en el E2E, el entorno `revisor` con sus secretos (API: «Upgrade to GitHub Pro or make this repository public»). Carlos decide volver TaskCodeTwo a publico; las skills revisoras se publican con su LICENSE propietaria (Source Available). Ya no hace falta credencial: esta tarea queda en el criterio 2 que TASK-202b traslado aqui. Subir develop con TASK-202a/b, fijar el llamador del repo E2E al SHA nuevo (sin entradas `plugin-*`) y demostrar con un PR real que `preparar` lee las revisoras de `tc2-src/plugin`.
 
 ## Criterios de aceptacion
-- [ ] preparar saca tc2-src de TaskCodeTwo privado con una credencial de solo lectura que no llega a ningun otro paso; adenda F1-8 y lint actualizados (cargo test -p xtask)
-- [ ] Run real del E2E privado con preparar en verde y la asercion del artefacto de TASK-202b citada en el Resultado
+- [ ] TaskCodeTwo de nuevo publico con su ruleset activo (comprobado por la API) y develop con TASK-202a/b en GitHub
+- [ ] Run real del E2E con el llamador al SHA nuevo: `preparar` en verde; `resumen.txt` con `taskcodetwo:rust-wasm-reviewer`, sin `taskcode-plugin:` ni `no-instalado`; `detalle.json` con `skill` bajo `tc2-src/plugin/skills`; cada `prompts/<i>.md` con un fragmento de «Que se revisa» igual al de `git show <sha>:plugin/skills/...`; citado en el Resultado
 
 ## Transiciones
 
