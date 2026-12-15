@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [ci]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-204-revision-ia-con-taskcodetwo-privado-cred
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -36,6 +36,7 @@ Reformulada el 2026-12-15 por decision de Carlos. Se probo TaskCodeTwo privado y
 |---|---|---|---|---|
 | 2026-12-15T16:05:28Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T16:11:54Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-15T16:11:56Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
