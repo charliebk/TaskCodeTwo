@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2134477
 tokens_implementacion: 32024746
-tokens_revision: null
+tokens_revision: 2138860
 creado: 2026-12-14
 actualizado: 2026-12-15
 dependencias: [TASK-196a]
@@ -77,8 +77,13 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15T13:34:37Z | diseno | agente:aa883d3c62a4e1871,a71341366e782e803,a7967a5f618047576,ac7cef24dd91d5a55 | 106 | 214626 | 1879039 | 40706 | 73 | 2134477 | - | - |
 | 2026-12-15T19:31:23Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 276 | 868138 | 31082154 | 74178 | 76 | 32024746 | - | - |
+| 2026-12-15T19:42:26Z | revision | agente:a7891a43deee5962e | 42 | 117401 | 2009070 | 12347 | 7 | 2138860 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 3dc82dfb
 - 4D — 3dc82dfb: helper buscado (`agente_git::identificar` extraido de `EquipoReal::identificar`; `Arnes`, `Limpieza`, `agente_app`, `hasta_no_agotada`, `correr`, `valor` reutilizados; `entorno_git` unico sitio de la cabecera), usos buscados (`entorno_git(` solo en `entorno_push`; `GIT_CONFIG_KEY_0/VALUE_0` solo en su test; `token_del_arnes` busca por prefijo), criterios citados (C1 y C2; el arreglo de la cabecera bloqueaba C2), 1 test mutado (servidor HTTP local: sin vaciar, rojo) mas el E2E real
+
+## Verificacion ligera
+
+- 2026-12-15T19:42:36Z: ronda 1; commit revisado 33cc939e93a6429b9962d1864bcea88a187dc151; commit verificado f9c350b9cb7ecdd5950e71b3b370b2c2c75757cf; ficheros: crates/tc2/tests/plataforma_e2e.rs; corregidos: ninguno; pendientes: ninguno
