@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-064c (en diseño), TASK-091 (en diseño)
-- **Listas para empezar:** TASK-199, TASK-200, TASK-201, TASK-129, TASK-180b, TASK-194, TASK-196b, TASK-197, TASK-198
+- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-196b, TASK-197, TASK-198
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -235,7 +235,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-187c | marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187) | — | TASK-187b | ✅ terminada |
 | — | TASK-187d | comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187) | — | TASK-187c | ✅ terminada |
 | — | TASK-187e | reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) | — | TASK-187d | ✅ terminada |
-| 1 | TASK-064c | criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064) | — | TASK-187e | ▶ en diseño |
+| 1 | TASK-064c | tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064) | — | TASK-187e | ▶ en diseño |
 | 2 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | espera a TASK-064c |
 | 3 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | espera a TASK-064c |
 | 5 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
@@ -247,9 +247,9 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-190 | Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) | — | — | ✅ terminada |
 | — | TASK-191 | plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) | — | — | ✅ terminada |
 | — | TASK-192 | Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) | simple | — | ✅ terminada |
-| 8 | TASK-199 | tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) | — | — | lista para empezar |
-| 9 | TASK-200 | tc2 actualizar --deshacer: revert por PR y congelacion (parte c de TASK-064c) | — | — | lista para empezar |
-| 10 | TASK-201 | tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c) | — | — | lista para empezar |
+| 8 | TASK-199 | tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) | — | TASK-064c | espera a TASK-064c |
+| 9 | TASK-200 | tc2 actualizar --deshacer: revert por PR y congelacion (parte c de TASK-064c) | — | TASK-199 | espera a TASK-199 |
+| 10 | TASK-201 | tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c) | — | TASK-200 | espera a TASK-200 |
 | 22 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ▶ en diseño |
 
 ## H11 — Panel web: dashboard y planificación
