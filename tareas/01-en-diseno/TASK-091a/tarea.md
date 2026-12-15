@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -46,6 +46,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-13T13:36:53Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-15T21:45:03Z | approve | automatico | automatico | 0.22.0 |
 
 ## Coste
 
