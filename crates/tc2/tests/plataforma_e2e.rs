@@ -1045,6 +1045,7 @@ fn lote_real_contra_github() {
     let orden = ["lote", &ids[0], &ids[1], "--nombre", &nombre];
     let mut vistos = BTreeSet::new();
     let mut final_pr = None;
+    let (mut anterior, mut repetidas) = (String::new(), 0);
     for _ in 0..240 {
         let (_, l, err) = tc2(&clon.dir, &orden);
         if let Some(pr) = valor(&l, "pr")
@@ -1092,7 +1093,14 @@ fn lote_real_contra_github() {
             (None, Some("revision-ia-pendiente")) => {
                 std::thread::sleep(std::time::Duration::from_secs(30));
             }
-            (None, _) => {}
+            (None, _) => {
+                // MEN-1: sin delegar, repite con una pausa; la misma linea
+                // muchas veces seguidas es un bucle, no un avance.
+                repetidas = if anterior == l { repetidas + 1 } else { 0 };
+                assert!(repetidas < 10, "el lote no avanza: {l} {err}");
+                anterior.clone_from(&l);
+                std::thread::sleep(std::time::Duration::from_secs(5));
+            }
             (Some(otro), _) => panic!("delegar desconocido: {otro}: {l}"),
         }
     }
@@ -1156,6 +1164,12 @@ fn lote_real_contra_github() {
         );
         assert_eq!(check["head_sha"], revisado.as_str(), "{check}");
         assert_eq!(check["conclusion"], "success", "{tarea}: {check}");
+        // MEN-2: una revision hecha y en verde, no cualquier success.
+        let titulo = check["output"]["title"].as_str().unwrap_or_default();
+        assert!(
+            titulo.starts_with("revision-ia: verde (ronda="),
+            "{tarea}: {titulo}"
+        );
     }
 
     drop(clon);
