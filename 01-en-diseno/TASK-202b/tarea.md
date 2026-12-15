@@ -7,7 +7,7 @@ etiquetas: [ci]
 complejidad: alta
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1154908
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
@@ -37,3 +37,10 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-15T15:01:42Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-15T15:07:49Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15T15:07:48Z | diseno | agente:af146adf604e6069f,a9fe844720e27ef37,a526778bb847854a3,a2caa821811f233d4 | 72 | 168493 | 952891 | 33452 | 59 | 1154908 | - | - |
