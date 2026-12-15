@@ -1,14 +1,13 @@
 # Tablero de tareas
 
-> Generado automaticamente por taskctl finish el 2026-12-14. No editar a mano.
+> Generado automaticamente por taskctl finish el 2026-12-15. No editar a mano.
 
-## Planificadas (00-planificadas) — 21
+## Planificadas (00-planificadas) — 23
 
 ```text
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
-TASK-064c  criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)                   (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
@@ -23,22 +22,26 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
-TASK-193   Plugin instalable desde el marketplace (N6)                                                      (sin asignar)
 TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
-TASK-195   Guia de una pagina: lo que exige a la persona (ensayo de TASK-071b)                              (sin asignar)
-TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                                             (sin asignar)
+TASK-195b  ensayo hasta finish (parte b de TASK-195)                                                        (sin asignar)
 TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)                                       (sin asignar)
+TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR      (sin asignar)
+TASK-199   tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c)                       (sin asignar)
+TASK-200   tc2 actualizar --deshacer: revert por PR y congelacion (parte c de TASK-064c)                    (sin asignar)
+TASK-201   tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c)                 (sin asignar)
+TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 1
+## En diseno (01-en-diseno) — 2
 
 ```text
-ID        Titulo                                         Asignado
---------  ---------------------------------------------  --------------------
-TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas  charlie.bk@gmail.com
+ID         Titulo                                                                           Asignado
+---------  -------------------------------------------------------------------------------  --------------------
+TASK-064c  tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)  charlie.bk@gmail.com
+TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                    charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 201
+## Terminadas (04-terminadas) — 208
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -243,5 +246,12 @@ TASK-189   Hooks del proyecto en tc2 guardar y en los push de codigo            
 TASK-190   Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1)                                                            charlie.bk@gmail.com
 TASK-191   plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)                                                      charlie.bk@gmail.com
 TASK-192   Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3)                                              charlie.bk@gmail.com
+TASK-193a  manifiestos, test xtask y ensayo con la forma real (parte a de TASK-193)                                                     charlie.bk@gmail.com
+TASK-193b  release, cli.lock por PR e instalacion real (parte b de TASK-193)                                                            charlie.bk@gmail.com
+TASK-195a  guia y test en el repo (parte a de TASK-195)                                                                                 charlie.bk@gmail.com
 TASK-196a  ADR, workflow, lint y tests en el repo (parte a de TASK-196)                                                                 charlie.bk@gmail.com
+TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                                                                         charlie.bk@gmail.com
+TASK-202a  skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)                                                              agente-claude
+TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                                                      agente-claude
+TASK-204   E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b)                                             agente-claude
 ```

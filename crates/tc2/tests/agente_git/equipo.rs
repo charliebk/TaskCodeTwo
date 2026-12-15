@@ -13,9 +13,7 @@ use std::path::PathBuf;
 
 use super::{Clon, clonar};
 use crate::comun::{a_la_vez, correr, hasta_no_agotada, valor};
-use tc2::git::Git;
-use tc2::identidad;
-use tc2::plataforma::{AutorGit, CredencialesFijas, Proveedor, Rol, Secreto};
+use tc2::plataforma::{AutorGit, Proveedor, Secreto};
 
 /// Lo que dijo una orden: codigo, linea de contrato y stderr.
 #[derive(Debug)]
@@ -84,16 +82,7 @@ impl EquipoReal {
     /// `tc2 identidad` en el clon `i` por el camino de produccion, con un
     /// terminal y el token de la `persona`: la linea de contrato.
     pub fn identificar(&self, i: usize, persona: Secreto) -> String {
-        let c = &self.clones[i];
-        let g = Git::nuevo().con_entorno(c.entorno());
-        let e = identidad::Entorno {
-            dir: &c.dir,
-            git: &g,
-            tty: true,
-            credenciales: Box::new(CredencialesFijas::nuevas().con(Rol::Persona, persona)),
-            ahora: tc2::fecha::ahora(),
-        };
-        identidad::orden(&[], e).linea()
+        super::identificar(&self.clones[i], persona)
     }
 
     /// `ruta` en la rama de estado del remoto, leida por git (sin `tc2`).

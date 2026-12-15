@@ -656,11 +656,11 @@ mod tests {
     use super::*;
     use crate::inventario::{Entrada, Origen};
 
-    /// El bloque yaml de las revisoras del plugin 0.16.2, copiado tal cual
-    /// (fixtures de `tests/fixtures/revisoras/`).
+    /// La SKILL.md de la revisora `n` del plugin de TaskCodeTwo
+    /// (`plugin/skills`, TASK-202a).
     fn fixture(n: &str) -> String {
         let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/revisoras/skills")
+            .join("../../plugin/skills")
             .join(n)
             .join("SKILL.md");
         std::fs::read_to_string(p).unwrap_or_default()
@@ -682,7 +682,7 @@ mod tests {
             origen: Origen::Integrado,
         }];
         for n in REVISORAS {
-            let id = format!("taskcode-plugin:{n}");
+            let id = format!("taskcodetwo:{n}");
             if let Some(r) = catalogo::revisora_de(&id, &fixture(n), n) {
                 rs.push(r);
             }
@@ -691,8 +691,8 @@ mod tests {
                     tipo: Tipo::Skill,
                     id,
                     origen: Origen::Plugin {
-                        nombre: "taskcode-plugin".to_owned(),
-                        version: Some("0.16.2".to_owned()),
+                        nombre: "taskcodetwo".to_owned(),
+                        version: Some("0.1.0".to_owned()),
                     },
                 });
             }
@@ -723,7 +723,7 @@ mod tests {
     fn las_cinco_fixtures_son_revisoras() {
         let (c, _) = catalogo(&[]);
         assert_eq!(c.revisoras().len(), 5);
-        let g = c.revisora("taskcode-plugin:code-quality-reviewer");
+        let g = c.revisora("taskcodetwo:code-quality-reviewer");
         assert_eq!(
             g.map(|g| (g.fallback, g.umbral_dominios)),
             Some((true, Some(3)))
@@ -738,8 +738,8 @@ mod tests {
         assert_eq!(
             s.revisoras,
             [
-                "taskcode-plugin:angular-vue-reviewer",
-                "taskcode-plugin:rust-wasm-reviewer"
+                "taskcodetwo:angular-vue-reviewer",
+                "taskcodetwo:rust-wasm-reviewer"
             ]
         );
         assert_eq!(s.agentes, ["general-purpose"]);
@@ -747,7 +747,7 @@ mod tests {
         assert_eq!(s.reglas, ["M04", "S08", "S12"]);
         assert!(s.avisos.is_empty(), "{:?}", s.avisos);
         assert_eq!(
-            s.rutas.get("taskcode-plugin:rust-wasm-reviewer"),
+            s.rutas.get("taskcodetwo:rust-wasm-reviewer"),
             Some(&vec!["src/a.rs".to_owned()])
         );
         // Sin distinguir mayusculas y con `\`.
@@ -761,16 +761,16 @@ mod tests {
     #[test]
     fn la_generica_por_descarte_y_por_exceso() {
         let s = sel(&["README.md"], &[], Some("simple"));
-        assert_eq!(s.revisoras, ["taskcode-plugin:code-quality-reviewer"]);
+        assert_eq!(s.revisoras, ["taskcodetwo:code-quality-reviewer"]);
         assert_eq!(s.reglas, ["M04", "S09", "S12"]);
         let s = sel(&["src/a.rs", "README.md"], &[], Some("simple"));
         assert_eq!(s.revisoras.len(), 2);
         assert_eq!(
-            s.rutas.get("taskcode-plugin:code-quality-reviewer"),
+            s.rutas.get("taskcodetwo:code-quality-reviewer"),
             Some(&vec!["README.md".to_owned()])
         );
         let s = sel(&["a.rs", "b.vue", "C.java", "d.cs"], &[], Some("media"));
-        assert_eq!(s.revisoras, ["taskcode-plugin:code-quality-reviewer"]);
+        assert_eq!(s.revisoras, ["taskcodetwo:code-quality-reviewer"]);
         assert_eq!(s.reglas, ["M05", "S09", "S12"]);
         assert_eq!(s.modelo, "opus");
         assert_eq!(s.rutas.values().map(Vec::len).sum::<usize>(), 4);
@@ -785,18 +785,12 @@ mod tests {
             &["angular-vue-reviewer"],
             Some("simple"),
         );
-        assert_eq!(s.revisoras, ["taskcode-plugin:rust-wasm-reviewer"]);
-        assert_eq!(
-            s.avisos,
-            ["no-instalado:taskcode-plugin:angular-vue-reviewer"]
-        );
+        assert_eq!(s.revisoras, ["taskcodetwo:rust-wasm-reviewer"]);
+        assert_eq!(s.avisos, ["no-instalado:taskcodetwo:angular-vue-reviewer"]);
         assert_eq!(s.reglas, ["M04", "S08", "S12", "S14"]);
         let s = sel(&["README.md"], &["code-quality-reviewer"], Some("simple"));
         assert!(s.revisoras.is_empty());
-        assert_eq!(
-            s.avisos,
-            ["no-instalado:taskcode-plugin:code-quality-reviewer"]
-        );
+        assert_eq!(s.avisos, ["no-instalado:taskcodetwo:code-quality-reviewer"]);
     }
 
     /// Modelo: complejidad desconocida (media con aviso), carril y

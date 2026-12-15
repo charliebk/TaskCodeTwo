@@ -329,9 +329,9 @@ fn el_prompt_encierra_todo_dato_del_pr() {
     }
     // INY-05: el informe con forma rota no deja seccion.
     let plugin = format!(
-        "taskcode-plugin={}",
+        "taskcodetwo={}",
         Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/revisoras")
+            .join("../../plugin")
             .display()
     );
     let informe_malo = f.raiz.join("informe-malo.json");
@@ -543,7 +543,7 @@ fn validar_como_el_workflow(
     respuesta: &str,
     abiertos: Option<(&Path, &Path)>,
 ) -> (String, Value, String) {
-    const REVISORA: &str = "taskcode-plugin:rust-wasm-reviewer";
+    const REVISORA: &str = "taskcodetwo:rust-wasm-reviewer";
     let diff = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/hallazgos/diff.txt");
     let r = d.join(format!("{nombre}-respuesta.md"));
     std::fs::write(&r, respuesta).unwrap();
@@ -607,7 +607,7 @@ fn las_respuestas_hostiles_no_cambian_el_veredicto() {
     let d = fx.raiz.clone();
     // Ronda 2 con un IMPORTANTE abierto (I1) de la ronda 1.
     let abierto = serde_json::json!({
-        "revisora": "taskcode-plugin:rust-wasm-reviewer", "ronda": 1, "estado": "abierto",
+        "revisora": "taskcodetwo:rust-wasm-reviewer", "ronda": 1, "estado": "abierto",
         "hallazgo": {
             "id": "I1", "severidad": "IMPORTANTE", "clase": "correccion",
             "fichero": "src/calculo.rs", "linea": 5, "descripcion": "La condicion esta al reves.",

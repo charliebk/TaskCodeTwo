@@ -441,9 +441,9 @@ pub fn registro_permitido(registro: &[String]) {
 }
 
 /// Carpeta de Claude Code falsa en `raiz` con el plugin `taskcode-plugin`
-/// habilitado, sus agentes de brainstorm (menos los de `sin`) y las cinco
-/// revisoras con su bloque yaml (F4-6: la
-/// seleccion elige entre lo instalado). Devuelve la carpeta para
+/// habilitado y sus agentes de brainstorm (menos los de `sin`), y el de
+/// TaskCodeTwo con las cinco revisoras de `plugin/skills` (F4-6: la
+/// seleccion elige entre lo instalado; TASK-202a). Devuelve la carpeta para
 /// `CLAUDE_CONFIG_DIR`.
 pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
     let claude = raiz.join("claude");
@@ -470,15 +470,26 @@ pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
         ".claude-plugin/plugin.json",
         "{\"name\": \"taskcode-plugin\"}",
     );
-    // Las cinco revisoras con su bloque yaml (fixtures de la 0.16.2).
-    let revisoras = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/revisoras/skills");
+    // Las cinco revisoras viven en el plugin de TaskCodeTwo (TASK-202a): las
+    // de `plugin/skills` del repo, instaladas junto a la 0.16.
+    let tc2 = raiz.join("cache-taskcodetwo");
+    escribir(
+        &tc2,
+        ".claude-plugin/plugin.json",
+        "{\"name\": \"taskcodetwo\"}",
+    );
+    let revisoras = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugin/skills");
     for d in std::fs::read_dir(&revisoras).unwrap().flatten() {
         let n = d.file_name().to_string_lossy().into_owned();
+        if !n.ends_with("-reviewer") {
+            continue;
+        }
         let texto = std::fs::read_to_string(d.path().join("SKILL.md")).unwrap();
-        escribir(&cache, &format!("skills/{n}/SKILL.md"), &texto);
+        escribir(&tc2, &format!("skills/{n}/SKILL.md"), &texto);
     }
     let instalados = serde_json::json!({"version": 2, "plugins": {
-        "taskcode-plugin@tc": [{"scope": "user", "installPath": cache, "version": "0.16.2"}]
+        "taskcode-plugin@tc": [{"scope": "user", "installPath": cache, "version": "0.16.2"}],
+        "taskcodetwo@tc2": [{"scope": "user", "installPath": tc2, "version": "0.1.0"}]
     }});
     escribir(
         &claude,
@@ -488,7 +499,7 @@ pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
     escribir(
         &claude,
         "settings.json",
-        "{\"enabledPlugins\": {\"taskcode-plugin@tc\": true}}",
+        "{\"enabledPlugins\": {\"taskcode-plugin@tc\": true, \"taskcodetwo@tc2\": true}}",
     );
     claude
 }

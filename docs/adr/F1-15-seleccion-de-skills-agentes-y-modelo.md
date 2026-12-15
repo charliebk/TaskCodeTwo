@@ -522,8 +522,8 @@ selección de cada tarea en curso necesita y no está instalado.
    | S05 | `diseno` | `roles>=2` | `mas-rol=unificador` | `taskcode-plugin:brainstorm-unificador` | con dos o más roles, más el unificador |
    | S06 | `diseno` | `hay-skill-diseno-del-dominio` | `skills-diseno-del-dominio` | — | las skills declaradas con `rol: diseno` y un dominio detectado |
    | S07 | `implementacion` | `hay-skill-ejecucion-con-solape` | `skill-ejecucion=solape,prioridad,id` | `taskcode-plugin:task-workflow` | una skill de `rol: ejecucion`: mayor solape de etiquetas o dominios, después mayor prioridad, después menor id, con aviso si hubo empate |
-   | S08 | `revision` | `rutas-casan-entre-1-y-umbral` | `revisoras-de-rutas+generica-si-sueltas` | `taskcode-plugin:angular-vue-reviewer`, `taskcode-plugin:csharp-autocad-ifc-reviewer`, `taskcode-plugin:java-spring-reviewer`, `taskcode-plugin:rust-wasm-reviewer` | las revisoras cuyos patrones casan con las rutas del diff (los dos nombres de cada renombrado), más la genérica si queda algún fichero sin dominio |
-   | S09 | `revision` | `rutas-no-casan-o-pasan-umbral` | `generica-del-plugin` | `taskcode-plugin:code-quality-reviewer` | ninguna casa, o casan más de `umbral_dominios`: la genérica, que solo puede ser la del plugin |
+   | S08 | `revision` | `rutas-casan-entre-1-y-umbral` | `revisoras-de-rutas+generica-si-sueltas` | `taskcodetwo:angular-vue-reviewer`, `taskcodetwo:csharp-autocad-ifc-reviewer`, `taskcodetwo:java-spring-reviewer`, `taskcodetwo:rust-wasm-reviewer` | las revisoras cuyos patrones casan con las rutas del diff (los dos nombres de cada renombrado), más la genérica si queda algún fichero sin dominio |
+   | S09 | `revision` | `rutas-no-casan-o-pasan-umbral` | `generica-del-plugin` | `taskcodetwo:code-quality-reviewer` | ninguna casa, o casan más de `umbral_dominios`: la genérica, que solo puede ser la del plugin |
    | S10 | `revision` | `dominio-con-revisora` | `revisora-del-dominio` | — | por cada dominio detectado con revisora declarada e instalada, esa revisora, aunque las rutas no la pidan |
    | S11 | `revision` | `dominio-sin-revisora` | `aviso=dominio-sin-revisora` | — | por cada dominio detectado sin revisora declarada, el aviso, anotado y medido |
    | S12 | `revision` | `siempre` | `lanzador` | `general-purpose` | el agente que lanza cada revisora |
@@ -992,3 +992,38 @@ contención están en la adenda TASK-196a de
 negativa (el `--fallback-model` del CLI cubre la sobrecarga, no la negativa):
 una negativa sale con estado `negativa` y la respuesta vacía, y la revisora
 queda `incompleta` en `validar`.
+
+## Adenda (TASK-202) — las revisoras viven en el plugin de TaskCodeTwo
+
+`charliebk/TaskCode` pasó a `taskcode-labs/TaskCode` y es privado: el job
+`preparar` de `revision-ia.yml` dejó de poder sacar las revisoras
+(`repository not found`, run 49556387219 del repo E2E, TASK-196b).
+Decisión de Carlos (2026-12-15):
+
+- Las cinco revisoras de S08/S09 están en `plugin/skills/<n>-reviewer/` de
+  TaskCodeTwo, con el id `taskcodetwo:<n>-reviewer` (el `name` de
+  `plugin/.claude-plugin/plugin.json`). S08 y S09 cambian de prefijo; S02-S07
+  (`brainstorm-*`, `task-workflow`) siguen en `taskcode-plugin:`, porque esas
+  skills no se mueven.
+- Su texto sale de la 0.23 de TaskCode (la única copia legible). El bloque
+  yaml de las cinco es idéntico al de la 0.16.2 (comparado), así que la
+  selección no cambia. Solo se adaptan las referencias a
+  `task-workflow/revision.md` y a `taskctl`, que no existen en la CI ni en
+  TaskCodeTwo, y la `description`; los criterios de revisión no cambian.
+  Cada carpeta lleva el `LICENSE` propio de TaskCode («Proprietary — Source
+  Available»), no la MIT del resto del repo.
+- **Decisión 4, sustituida**: el plugin en CI ya no se fija con
+  `plugin-sha`, sino con el mismo SHA de TaskCodeTwo del que se compila
+  `tc2` (`tc2-src`). Lo hace TASK-202b.
+- Un PR abierto durante el cambio de prefijo: sin equivalencia entre
+  prefijos. La ronda sigue incremental y `tc2 hallazgos abiertos` reparte los
+  abiertos de `taskcode-plugin:X` por fichero, como con una revisora que deja
+  de estar elegida; una ronda completa no se puede forzar (revision de
+  TASK-202b; regla en `docs/ci/revision-ia.md`).
+- Con los dos plugins instalados a la vez en local, las revisoras ya no se
+  duplican porque solo están en `taskcodetwo`. La deduplicación por nombre
+  frente a la 0.23 instalada es otra tarea (decisión de Carlos).
+
+**Evidencia**: unitarios de `seleccion::` y `tests/revisoras.rs` leen
+`plugin/skills` (se borró la fixture `tests/fixtures/revisoras`, que
+duplicaba el bloque yaml); `claude plugin validate plugin` pasa.

@@ -62,7 +62,7 @@ fn ruta(p: &Path) -> &str {
     p.to_str().unwrap()
 }
 
-const REVISORA: &str = "taskcode-plugin:rust-wasm-reviewer";
+const REVISORA: &str = "taskcodetwo:rust-wasm-reviewer";
 
 /// Criterio 1 y 2: tres hallazgos validos (uno de cada tipo), uno sin
 /// evidencia y otro con la linea fuera del diff. La salida valida contra el
@@ -130,7 +130,7 @@ fn sin_evidencia_o_fuera_del_diff_se_rechaza() {
     assert!(r.is_empty(), "{r:?}");
     let md = std::fs::read_to_string(&resumen).unwrap();
     for x in [
-        "### Hallazgos de taskcode-plugin:rust-wasm-reviewer: 3 aceptados, 2 rechazados",
+        "### Hallazgos de taskcodetwo:rust-wasm-reviewer: 3 aceptados, 2 rechazados",
         "| H1 | CRITICO | correccion | src/calculo.rs | 5 | borde |",
         "| H4 | sin-evidencia |",
         "| H5 | linea-fuera-del-diff |",

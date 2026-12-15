@@ -38,9 +38,11 @@ SmartScreen y macOS pone en cuarentena lo que se descarga con el navegador.
 El workflow `.github/workflows/release.yml` se lanza de dos formas:
 
 - **Tag `v<version>`** (o `v<version>-<sufijo>`, que se publica como
-  prerelease), anotado sobre el merge en `main`. `<version>` tiene que ser la
-  de `Cargo.toml`, y un tag estable tiene que estar sobre un commit de `main`:
-  si no se cumple, el job `preparar` falla y no se publica nada.
+  prerelease). `<version>` tiene que ser la de `Cargo.toml`. Si esa versión
+  ya lleva sufijo (`0.1.0-rc.1`), el tag `v<version>` también es prerelease
+  (TASK-193b). Solo un tag estable tiene que estar sobre un commit de `main`;
+  una prerelease puede ir en la rama de su tarea. Si no se cumple, el job
+  `preparar` falla y no se publica nada.
 - **`workflow_dispatch`, o un push a una rama que toque lo que entra en la
   release** (el workflow, el humo, los instaladores, `xtask`, Cargo): ensayo.
   Compila y prueba los 6 binarios y los instaladores, pero no publica.
@@ -73,7 +75,7 @@ Los mismos pasos se pueden ejecutar en local:
 ```bash
 cargo xtask empaquetar --target x86_64-pc-windows-msvc --salida dist
 cargo xtask sumas dist
-cargo xtask comprobar-tag v0.0.0
+cargo xtask comprobar-tag v0.1.0-rc.1   # dice prerelease
 ```
 
 ## El hash de referencia es el de la CI
@@ -90,8 +92,35 @@ cargo xtask cli-lock rel/SHA256SUMS --tag v2.0.0 > cli.lock
 
 `cli-lock` exige los 6 targets y que el tag case con la versión del workspace
 (como `comprobar-tag`), y escribe el rango de protocolo del CLI
-(`[PROTOCOLO, PROTOCOLO]`, de la caja `crates/distribucion`). Dónde vive el
-`cli.lock` y cómo lo usa el lanzador del plugin es de una tarea posterior.
+(`[PROTOCOLO, PROTOCOLO]`, de la caja `crates/distribucion`).
+
+## El plugin: `cli.lock` y el tag `plugin-v<version>` (TASK-193)
+
+El plugin vive en `plugin/` y se instala desde el marketplace del repo
+(`.claude-plugin/marketplace.json`), que lo pide con `git-subdir` en el tag
+`plugin-v<version>`, nunca en la punta de una rama: la rama por defecto es
+`develop`. El lanzador lee `plugin/cli.lock`, que fija el binario de la
+release `v<version>`; por eso ese tag no puede llevar su propio lock, y el
+plugin tiene un tag aparte. Una release se hace en este orden, todo en la
+rama de su tarea:
+
+1. Subir la versión en `Cargo.toml` (y `Cargo.lock`),
+   `plugin/.claude-plugin/plugin.json` y `.claude-plugin/marketplace.json`
+   (`version` y `ref: plugin-v<version>`). `cargo test -p tc2 --test plugin`
+   lo comprueba.
+2. Tag anotado `v<version>` y push: publica la release y la verifica.
+   Hasta el paso 3, `cargo test -p xtask` falla a propósito: el
+   `cli.lock` aún es el de la versión anterior.
+3. `plugin/cli.lock` desde el `SHA256SUMS` publicado (arriba) y commit;
+   `cargo test -p xtask` exige que sea el de la versión del workspace.
+4. Tag anotado `plugin-v<version>` sobre ese commit y push; comprobar con
+   `git ls-remote --tags origin plugin-v<version>`.
+5. Solo entonces se integra la rama en `develop`: el marketplace de la rama
+   por defecto nunca apunta a un tag que no existe. La siguiente versión de
+   desarrollo se sube en la tarea de la siguiente release, no antes.
+
+Ningún tag se mueve ni se borra después de empujarlo: lo que instala el
+marketplace y los hashes de `cli.lock` dependen de ellos.
 
 ## Cómo se verifica un binario descargado
 
