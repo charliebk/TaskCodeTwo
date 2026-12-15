@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [revision, ci, lote]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 |---|---|---|---|---|
 | 2026-12-15T13:28:08Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T13:40:24Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-15T13:40:25Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
