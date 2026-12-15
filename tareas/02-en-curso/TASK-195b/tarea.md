@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [documentacion, guia]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -37,6 +37,7 @@ Ensayo con un subagente sin contexto en el repo E2E, con la revisión IA de la s
 |---|---|---|---|---|
 | 2026-12-15T20:05:56Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T20:12:47Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-15T20:12:48Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
