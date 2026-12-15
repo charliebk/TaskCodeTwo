@@ -34,8 +34,14 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] Las cinco skills con «Que se revisa» en `plugin/skills`, ids de `seleccion::mod.rs`, y `claude plugin validate plugin` pasa
-- [ ] Prefijo `taskcodetwo` en S08/S09; `tc2 revisoras` y `tc2 hallazgos` pasan sus tests (`cargo test -p tc2`)
+- [x] Las cinco skills con «Que se revisa» en `plugin/skills`, ids de `seleccion::mod.rs`, y `claude plugin validate plugin` pasa
+- [x] Prefijo `taskcodetwo` en S08/S09; `tc2 revisoras` y `tc2 hallazgos` pasan sus tests (`cargo test -p tc2`)
+
+## Autorrevision
+
+- rust-wasm-reviewer — a864ee01
+- code-quality-reviewer — a864ee01
+- 4D — a864ee01: helper buscado (`catalogo::revisora_de` y `--plugin` ya leian `<carpeta>/skills`; `claude_con_brainstorm` de tests/comun se amplia con un segundo plugin, no se duplica), usos buscados (`git grep "taskcode-plugin:[a-z-]*-reviewer"`: ADR, docs/ci, seleccion, prompt, tests hallazgos/inyeccion/revision/revisoras; se dejan `metricas/fila.rs` (datos historicos de tareas) y `docs/auditoria-4d.md`; `fixtures/revisoras` borrada y sus 4 usos pasan a `plugin/`), criterios citados (los 2), 4 tests mutados (`las_revisoras_del_adr_estan_en_el_plugin`: prefijo del ADR, `rol`, «Que se revisa», `name`: rojo los 4)
 
 ## Transiciones
 
