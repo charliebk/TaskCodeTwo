@@ -34,9 +34,9 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `.claude-plugin/marketplace.json` y `plugin/.claude-plugin/plugin.json` creados y validos con `claude plugin validate .`
-- [ ] `xtask/src/plugin.rs` en verde con `cargo test -p xtask plugin`: nombre igual a `huella::NOMBRE`, version del workspace, source con `ref` a un tag `v*` y `cli.lock` opcional
-- [ ] El job `lanzador-ensayo` de `.github/workflows/release.yml` monta `.claude-plugin` y `plugin/cli.lock` de ensayo, y pasa en las 3 plataformas
+- [x] `.claude-plugin/marketplace.json` y `plugin/.claude-plugin/plugin.json` creados y validos con `claude plugin validate .`
+- [x] `xtask/src/plugin.rs` en verde con `cargo test -p xtask plugin`: nombre igual a `huella::NOMBRE`, version del workspace, source con `ref` a un tag `v*` y `cli.lock` opcional (hecho en `crates/tc2/tests/plugin.rs`, porque xtask no ve `huella::NOMBRE`; el tag es `plugin-v<version>`, porque el `v*` no puede llevar el `cli.lock` que se genera de su propia release: ver Resultado)
+- [x] El job `lanzador-ensayo` de `.github/workflows/release.yml` monta `.claude-plugin` y `plugin/cli.lock` de ensayo, y pasa en las 3 plataformas
 
 ## Transiciones
 
@@ -45,6 +45,12 @@ Objetivo de la tarea entera:
 | 2026-12-15T00:22:44Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T00:28:33Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-15T00:28:34Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 27e9da71
+- code-quality-reviewer — 27e9da71
+- 4D — 27e9da71: helper buscado (`huella::NOMBRE`, `leer_del_repo`, `leer_lock_con_los_dos`; el test va en `crates/tc2/tests/plugin.rs` porque xtask no ve `huella::NOMBRE`, y el lock es de la parte b), usos buscados (literales `taskcodetwo` fuera del alcance, anotados por el plan), criterios citados (1 y 2 de la parte a), 7 tests mutados (nombre del plugin, nombre en el marketplace, version, ref a una rama, path: rojo los 5; `plugin_de` sin `.claude-plugin`: rojo; el bit +x no se puede mutar en Windows, lo cubre la CI unix)
 
 ## Coste
 
