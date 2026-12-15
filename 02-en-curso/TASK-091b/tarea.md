@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -37,6 +37,7 @@ Ampliar `lote_real_contra_github` (TASK-196b) o una prueba hermana `#[ignore]`: 
 |---|---|---|---|---|
 | 2026-12-15T22:47:35Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T22:52:07Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-15T22:52:08Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
