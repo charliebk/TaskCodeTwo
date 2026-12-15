@@ -56,6 +56,7 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 70d13e85
 - code-quality-reviewer — 70d13e85
 - 4D ronda 1 — 70d13e85: IMP-1 y MEN-2 (calidad) en los criterios de TASK-193b (version a 0.1.0-rc.1 antes del tag, lock exigido por `tests/plugin.rs`, tag `plugin-v*` con `git ls-remote` y el orden escrito en `releases.md`); MEN-3 criterios de 193a reescritos; MEN-1 (rust) asercion del nombre del marketplace contra `huella::NOMBRE` (mutacion a "x": rojo); MEN-4 y MEN-5 aceptados (aviso informativo y `claude plugin validate` cubre el JSON)
+- 4D menores — 9a1f653e: usos buscados (solo texto de criterios en las dos tareas), 0 tests mutados (no hay codigo: MEN-3 criterio 3 de 193a dice lo que monta el job; MEN-6 el orden del criterio 4 de 193b habla de la siguiente version de desarrollo)
 
 ## Coste
 
@@ -67,3 +68,7 @@ Objetivo de la tarea entera:
 | 2026-12-15T01:06:41Z | revision | agente:ab3375cc448bc7884 | 34 | 106079 | 1455663 | 12637 | 1 | 1574413 | 1 | code-quality-reviewer |
 | 2026-12-15T01:11:23Z | revision | agente:ad506c2b51870ab0d | 28 | 116371 | 1216281 | 24930 | 7 | 1357610 | 2 | code-quality-reviewer |
 | 2026-12-15T01:11:23Z | revision | agente:a51b07f742172e416 | 22 | 104495 | 905780 | 13810 | 6 | 1024107 | 2 | rust-wasm-reviewer |
+
+## Verificacion ligera
+
+- 2026-12-15T01:11:24Z: ronda 2; commit revisado dd8bf8cb0f3518e1e8c2e85fcb7cfe2946602798; commit verificado 9a1f653e88478548fd00422b51c001ab981529cf; ficheros: ninguno; corregidos: ninguno; pendientes: MEN-3, MEN-6
