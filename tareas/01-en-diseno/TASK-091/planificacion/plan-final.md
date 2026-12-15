@@ -49,12 +49,14 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el mot
 ## Troceo
 
 ### Parte a: ampliar lote.rs a 10 tareas
+Duracion estimada: 45 min
 `crates/tc2/tests/lote.rs` con dobles: 10 tareas con una en rojo, una con CRITICO y una dependiente; mutacion de la puerta forzada a verde; diario con motivo y dependientes; muerte tras merge y `--reanudar` sin repetir. 45 min, sin red ni gasto.
 
 - [ ] lote.rs lleva un lote de 10 tareas con una en rojo, una con CRITICO y una dependiente: integra las demas, aparta esas tres con su motivo en el diario y nunca integra en rojo (mutacion de la puerta forzada a verde: rojo)
 - [ ] lote.rs mata el lote tras un merge y antes de `integrada`; `tc2 lote --reanudar` reconcilia sin repetir la integracion
 
 ### Parte b: lote real de 4 tareas en el E2E
+Duracion estimada: 50 min
 Ampliar `lote_real_contra_github` (TASK-196b) o una prueba hermana `#[ignore]`: 4 tareas, dos que se integran con `revision-ia` verde, una en rojo que se aparta y su dependiente; PR final con informe; evidencia en `evidencia/`. 45 min; una ronda de revision IA de la suscripcion por tarea integrada. Depende de la parte a.
 
 - [ ] Un lote real de 4 tareas en charliebk/taskcodetwo-e2e-github integra 2 con revision-ia verde de la App 5846307, aparta la roja y su dependiente, y abre el PR final del lote con su informe, sin ninguna integracion en rojo; evidencia en el Resultado
