@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-15. No editar a mano.
 
-## Planificadas (00-planificadas) — 24
+## Planificadas (00-planificadas) — 25
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -11,6 +11,7 @@ TASK-040   F4-5 Punto de relevo                                                 
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
+TASK-091b  lote real de 4 tareas en el E2E (parte b de TASK-091)                                            (sin asignar)
 TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
 TASK-093   F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
 TASK-129   F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos            (sin asignar)
@@ -33,16 +34,15 @@ TASK-205   carril sin pull_request_target (bloqueado por defecto en repos public
 TASK-206   finish sin salida tras mergear el PR a mano                                                      (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 2
+## En diseno (01-en-diseno) — 1
 
 ```text
 ID         Titulo                                                                           Asignado
 ---------  -------------------------------------------------------------------------------  --------------------
 TASK-064c  tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)  charlie.bk@gmail.com
-TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                    charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 209
+## Terminadas (04-terminadas) — 210
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -160,6 +160,7 @@ TASK-089c  el acierto en el informe por version (parte c de TASK-089)           
 TASK-090a  error guardado al cerrar y resumen de finish (parte a de TASK-090)                                                           charlie.bk@gmail.com
 TASK-090b  calibracion en el informe por version (parte b de TASK-090)                                                                  charlie.bk@gmail.com
 TASK-090c  metricas finales del lote (parte c de TASK-090)                                                                              charlie.bk@gmail.com
+TASK-091a  ampliar lote.rs a 10 tareas (parte a de TASK-091)                                                                            agente-claude
 TASK-094   F1-18 ADR hito de decisiones (ADR) en init y en actualizar                                                                   charlie.bk@gmail.com
 TASK-095   F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda                                                     charlie.bk@gmail.com
 TASK-113   Puerta de valor F10: informe, datos y descarte del H10                                                                       charlie.bk@gmail.com

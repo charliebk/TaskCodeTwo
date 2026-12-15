@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-091a — ampliar lote.rs a 10 tareas (parte a de TASK-091) · etiquetas: (sin etiquetas) · rama feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t · terminada 2026-12-15 · tareas/04-terminadas/TASK-091a/
 - TASK-195b — ensayo hasta finish (parte b de TASK-195) · etiquetas: documentacion, guia · rama fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per · terminada 2026-12-15 · tareas/04-terminadas/TASK-195b/
 - TASK-196b — token, secreto y lote E2E real (parte b de TASK-196) · etiquetas: revision, ci, lote · rama feature/task-196-revision-ia-sin-api-de-pago-subagente-o · terminada 2026-12-15 · tareas/04-terminadas/TASK-196b/
 - TASK-204 — E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b) · etiquetas: ci · rama fix/task-204-revision-ia-con-taskcodetwo-privado-cred · terminada 2026-12-15 · tareas/04-terminadas/TASK-204/
