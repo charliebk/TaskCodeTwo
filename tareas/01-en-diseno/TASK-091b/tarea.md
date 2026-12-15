@@ -6,16 +6,16 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
-plan_aprobado: false
+estado: en-diseno
+plan_aprobado: true
 rama: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1037039
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
@@ -30,3 +30,16 @@ Ampliar `lote_real_contra_github` (TASK-196b) o una prueba hermana `#[ignore]`: 
 
 ## Criterios de aceptacion
 - [ ] Un lote real de 4 tareas en charliebk/taskcodetwo-e2e-github integra 2 con revision-ia verde de la App 5846307, aparta la roja y su dependiente, y abre el PR final del lote con su informe, sin ninguna integracion en rojo; evidencia en el Resultado
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-15T22:47:35Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-15T22:52:07Z | approve | automatico | automatico | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15T22:52:01Z | diseno | agente:a0ddf0b7904fa56fa | 46 | 67489 | 954477 | 15027 | 30 | 1037039 | - | - |
