@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, plugin]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-193-plugin-instalable-desde-el-marketplace-n
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,31 @@ Objetivo de la tarea entera:
 - [x] `crates/tc2/tests/plugin.rs` en verde con `cargo test -p tc2 --test plugin`: nombre igual a `huella::NOMBRE`, version del workspace y source `git-subdir` con `ref` al tag `plugin-v<version>` (en tc2 y no en xtask, que no ve `huella::NOMBRE`; el `cli.lock` lo exige la parte b)
 - [x] El job `lanzador-ensayo` de `.github/workflows/release.yml` monta todo `plugin/` (con `plugin/.claude-plugin/plugin.json`) y le pone junto a `bin/` el `cli.lock` de ensayo que recibe en `lock/cli.lock`, y pasa en las 3 plataformas
 
+## Resultado
+
+**Implementado:**
+
+- `.claude-plugin/marketplace.json`: marketplace `taskcodetwo-marketplace`, con un plugin `taskcodetwo` y source `git-subdir` (`url: charliebk/TaskCodeTwo`, `path: plugin`, `ref: plugin-v<version>`).
+- `plugin/.claude-plugin/plugin.json`. Los dos pasan `claude plugin validate`.
+- Test `crates/tc2/tests/plugin.rs`. Comprueba que el nombre del plugin y el del marketplace salen de `huella::NOMBRE`, que la version es la del workspace y que el source tiene la forma de arriba con el `ref` al tag.
+- `probar-lanzador.sh`: `plugin_de` monta todo `plugin/` (con su `.claude-plugin`) y comprueba el manifiesto y el +x de `bin/tc2`.
+- Run de release 49430111783 en la rama: verde, con `lanzador-ensayo` en win-x64, darwin-arm64 y linux-x64.
+
+**Decisiones:**
+
+- La persona decidio fijar el source a un tag de release. El tag es `plugin-v<version>` y no `v*`: el `cli.lock` lleva los sha256 de los builds del propio `v*`, asi que ese tag no puede contenerlo. `plugin-v*` va sobre el commit que añade el lock (parte b) y no dispara `release.yml`.
+- El test va en `tc2` y no en xtask, porque xtask no ve `huella::NOMBRE`.
+- Hasta que la parte b cree el tag, el marketplace de `develop` apunta a `plugin-v0.0.0`, que no existe: la instalacion falla en git y no instala nada equivocado.
+
+**Revision:**
+
+- Ronda 1:
+  - code-quality: IMP-1 (a la 193b le faltaban el tag `plugin-v*`, la subida de version y `ls-remote`), corregido en los criterios de la 193b. MEN-2 (el orden de publicacion) y MEN-3 (criterios de 193a), corregidos. MEN-4 (`ICON_MISSING`, informativo) y MEN-5 (comprobacion debil en `plugin_de`), aceptados.
+  - rust: MEN-1 (el nombre del marketplace sin test), corregido y verificado en rojo.
+- Ronda 2: rust aprobada; code-quality aprobada con MEN-3 (frase del criterio 3) y MEN-6 (orden del criterio 4 de la 193b), corregidos en 5cd054a0. `verificar-menores` no los ve porque solo estan en `tareas/` (nota en `menores-pendientes.md`).
+
+**Fuera de alcance:** los literales `taskcodetwo` sueltos en `desinstalar/`, `init/`, `instalacion.rs`, `inventario.rs` y `recursos.rs`, que podrian usar `huella::NOMBRE` (hueco anotado en el plan). Tambien el camino caliente sin volver a comprobar el hash (N7), que es un riesgo heredado.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -47,6 +72,7 @@ Objetivo de la tarea entera:
 | 2026-12-15T00:28:34Z | start | automatico | persona | 0.22.0 |
 | 2026-12-15T01:02:34Z | review | automatico | persona | 0.22.0 |
 | 2026-12-15T01:07:18Z | review | automatico | persona | 0.22.0 |
+| 2026-12-15T01:32:46Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -72,3 +98,10 @@ Objetivo de la tarea entera:
 ## Verificacion ligera
 
 - 2026-12-15T01:11:24Z: ronda 2; commit revisado dd8bf8cb0f3518e1e8c2e85fcb7cfe2946602798; commit verificado 9a1f653e88478548fd00422b51c001ab981529cf; ficheros: ninguno; corregidos: ninguno; pendientes: MEN-3, MEN-6
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 64 min
+- Paso de la hora: 64 min reales frente a 55 estimados
+- Cierre (finish): 1262 s, de 2026-12-15T01:11:44Z a 2026-12-15T01:32:46Z
