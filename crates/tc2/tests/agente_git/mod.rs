@@ -11,6 +11,7 @@
 //!
 //! TASK-066d: [`clonar`] deja el clon en `base` con el entorno del agente,
 //! y [`equipo`] lanza `tc2` desde tres clones a la vez contra el remoto real.
+//! [`identificar`] deja en un clon la persona del token (TASK-066d, TASK-196b).
 
 #![allow(dead_code)]
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
@@ -22,7 +23,8 @@ use crate::comun::Fixture;
 use crate::comun::git::git_en;
 use tc2::contrato::Resultado;
 use tc2::git::{self, Git};
-use tc2::plataforma::{AutorGit, Proveedor, Secreto, entorno_git};
+use tc2::identidad;
+use tc2::plataforma::{AutorGit, CredencialesFijas, Proveedor, Rol, Secreto, entorno_git};
 
 pub mod equipo;
 
@@ -90,6 +92,21 @@ pub fn clonar(
         ],
     );
     clon
+}
+
+/// `tc2 identidad` en el clon `c` por el camino de produccion, con un
+/// terminal y el token de la `persona`: la linea de contrato (TASK-066d; el
+/// lote real de TASK-196b la necesita para que el agente actue en su nombre).
+pub fn identificar(c: &Clon, persona: Secreto) -> String {
+    let g = Git::nuevo().con_entorno(c.entorno());
+    let e = identidad::Entorno {
+        dir: &c.dir,
+        git: &g,
+        tty: true,
+        credenciales: Box::new(CredencialesFijas::nuevas().con(Rol::Persona, persona)),
+        ahora: tc2::fecha::ahora(),
+    };
+    identidad::orden(&[], e).linea()
 }
 
 /// Clona `base` de `url_repo` (con el token del agente: tambien prueba que

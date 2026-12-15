@@ -960,3 +960,205 @@ fn equipo_real_contra_github() {
     assert_eq!(e, 200, "{c}");
     assert_eq!(c["commit"]["author"]["name"], bot.as_str(), "{c}");
 }
+
+/// (g) TASK-196b, parte d (D1; la reutiliza TASK-091): un lote real de dos
+/// tareas fix en el repo de pruebas, con el binario `tc2` del agente (su
+/// App, sin terminal y sin `TC2_TOKEN_PERSONA`) y la revision IA real de la
+/// CI del repo (`verificacion` en `lote/**` y `revision-ia` con la cuota de
+/// la suscripcion, sin API de pago). El bucle solo hace lo que dice la linea
+/// de `tc2 lote`, como la skill `auto`: `delegar=diseno` guarda un plan,
+/// `delegar=implementacion|correccion` hace un commit con `tc2 guardar` y
+/// `revision-ia-pendiente` espera a la CI. Al llegar al PR final:
+/// `lote/<n>` tiene dos merges con trailer `Tarea:` en su primer padre y el
+/// segundo padre de cada uno lleva un check `revision-ia` success de la App
+/// del revisor (`TC2_E2E_APP_REVISOR_ID`). El PR final no se mergea (es de
+/// la persona): se cierran los PR y se borran `lote/<n>` y las ramas de las
+/// tareas, aunque falle a medias. Las altas quedan en la rama de estado.
+/// Un fallo de la revision real se documenta; no se relanza hasta verde.
+///
+/// ```text
+/// TC2_E2E_REPO=dueno/repo TC2_E2E_TOKEN=... TC2_E2E_APP_ID=... TC2_E2E_APP_CLAVE=/ruta/agente.pem TC2_E2E_APP_REVISOR_ID=... cargo test -p tc2 --test plataforma_e2e lote_real_contra_github -- --ignored --nocapture --test-threads=1
+/// ```
+#[test]
+#[ignore = "E2E: escribe en el repo de pruebas de GitHub y gasta cuota de la revision IA (TC2_E2E_REPO, TC2_E2E_TOKEN, TC2_E2E_APP_ID, TC2_E2E_APP_CLAVE, TC2_E2E_APP_REVISOR_ID)"]
+fn lote_real_contra_github() {
+    use comun::{correr, hasta_no_agotada, valor};
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
+    let arnes = Arnes::nuevo();
+    let var = |n: &str| std::env::var(n).unwrap_or_else(|_| panic!("define {n}"));
+    let (app_id, clave) = (var("TC2_E2E_APP_ID"), var("TC2_E2E_APP_CLAVE"));
+    let origen: u64 = var("TC2_E2E_APP_REVISOR_ID").parse().unwrap();
+    let (token_app, autor, _) = agente_app(&arnes);
+    let (id, login) = arnes.persona();
+    arnes.asegurar_personas((id, &login));
+
+    let segundos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let marca = format!("{segundos}-{}", std::process::id());
+    let nombre = format!("e2e-{marca}");
+    let lote = format!("lote/{nombre}");
+    let limpieza = Limpieza::nueva(&arnes);
+    limpieza.rama(&lote);
+
+    let url = format!("https://github.com/{}.git", arnes.e.repo);
+    let clon = agente_git::clonar(
+        Proveedor::GitHub,
+        (&url, "https://github.com/"),
+        &token_app,
+        &autor,
+        "develop",
+        &format!("e2e-lote-{marca}"),
+    );
+    let linea = agente_git::identificar(&clon, Secreto::nuevo(arnes.e.token.clone()));
+    assert!(linea.starts_with("identidad ok "), "identidad: {linea}");
+    let mut entorno = clon.entorno();
+    entorno.push(("TC2_APP_AGENTE_ID".into(), app_id.into()));
+    entorno.push(("TC2_APP_AGENTE_CLAVE".into(), clave.into()));
+    let tc2 = |dir: &Path, args: &[&str]| {
+        let d = correr(dir, entorno.clone(), args);
+        eprintln!("  tc2 {}: {}", args[0], d.1.lines().next().unwrap_or(""));
+        d
+    };
+
+    let mut ids = Vec::new();
+    for n in ["a", "b"] {
+        let titulo = format!("Lote E2E {n} {marca}");
+        let args = [
+            "new",
+            &titulo,
+            "--tipo",
+            "fix",
+            "--objetivo",
+            "Dejar una nota del lote E2E de TASK-196b",
+            "--criterio",
+            "existe la nota e2e/lote/<id>.md",
+        ];
+        let d = hasta_no_agotada(tc2(&clon.dir, &args), |d| d.0, || tc2(&clon.dir, &args));
+        assert_eq!(d.0, Some(0), "new: {} {}", d.1, d.2);
+        ids.push(valor(&d.1, "id").unwrap().to_owned());
+    }
+
+    let orden = ["lote", &ids[0], &ids[1], "--nombre", &nombre];
+    let mut vistos = BTreeSet::new();
+    let mut final_pr = None;
+    for _ in 0..240 {
+        let (_, l, err) = tc2(&clon.dir, &orden);
+        if let Some(pr) = valor(&l, "pr")
+            && vistos.insert(pr.to_owned())
+        {
+            limpieza.pr(pr);
+            let (e, v) = arnes.api("GET", &format!("/pulls/{pr}"), None);
+            assert_eq!(e, 200, "{v}");
+            let rama = v["head"]["ref"].as_str().unwrap();
+            if rama != lote {
+                limpieza.rama(rama);
+            }
+        }
+        let (etapa, motivo) = (valor(&l, "etapa"), valor(&l, "motivo"));
+        if valor(&l, "accion") != Some("continuar") {
+            assert!(
+                matches!(etapa, Some("final" | "fin")) && motivo == Some("merge-pr"),
+                "el lote paro: {l} {err}"
+            );
+            final_pr = valor(&l, "pr").map(str::to_owned);
+            break;
+        }
+        let tarea = valor(&l, "tarea").unwrap_or_default().to_owned();
+        match (valor(&l, "delegar"), motivo) {
+            (Some("diseno"), _) => {
+                let plan = clon.raiz().join(format!("plan-{tarea}.md"));
+                std::fs::write(&plan, "# Plan\n\nUna nota en `e2e/lote/`.\n").unwrap();
+                let p = plan.to_str().unwrap();
+                let d = tc2(&clon.dir, &["plan", "guardar", &tarea, "plan-final.md", p]);
+                assert_eq!(d.0, Some(0), "plan guardar: {} {}", d.1, d.2);
+            }
+            (Some(fase @ ("implementacion" | "correccion")), _) => {
+                let wt = valor(&l, "worktree").map_or_else(
+                    || clon.dir.join(".taskcodetwo/worktrees").join(&tarea),
+                    std::path::PathBuf::from,
+                );
+                let fichero = format!("e2e/lote/{tarea}.md");
+                std::fs::create_dir_all(wt.join("e2e/lote")).unwrap();
+                let texto =
+                    format!("# {tarea}\n\nNota del lote E2E de TASK-196b ({fase}, {marca}).\n");
+                std::fs::write(wt.join(&fichero), texto).unwrap();
+                let mensaje = format!("docs({tarea}): nota del lote E2E");
+                let d = tc2(&wt, &["guardar", &mensaje, &fichero]);
+                assert_eq!(d.0, Some(0), "guardar: {} {}", d.1, d.2);
+            }
+            (None, Some("revision-ia-pendiente")) => {
+                std::thread::sleep(std::time::Duration::from_secs(30));
+            }
+            (None, _) => {}
+            (Some(otro), _) => panic!("delegar desconocido: {otro}: {l}"),
+        }
+    }
+    let final_pr = final_pr.expect("el lote no llego al PR final");
+    let (e, pr) = arnes.api("GET", &format!("/pulls/{final_pr}"), None);
+    assert_eq!(e, 200, "{pr}");
+    assert_eq!(pr["base"]["ref"], "develop", "{pr}");
+    assert_eq!(pr["head"]["ref"], lote.as_str(), "{pr}");
+
+    // El primer padre de lote/<n> desde la base: los merges de las tareas.
+    let (e, cmp) = arnes.api("GET", &format!("/compare/develop...{lote}"), None);
+    assert_eq!(e, 200, "{cmp}");
+    let base = cmp["merge_base_commit"]["sha"].as_str().unwrap().to_owned();
+    let mut sha = arnes.sha_de(&lote);
+    let mut merges = Vec::new();
+    for _ in 0..30 {
+        if sha == base {
+            break;
+        }
+        let (e, c) = arnes.api("GET", &format!("/commits/{sha}"), None);
+        assert_eq!(e, 200, "{c}");
+        let padres: Vec<String> = c["parents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["sha"].as_str().unwrap().to_owned())
+            .collect();
+        if let [_, segundo] = padres.as_slice() {
+            let mensaje = c["commit"]["message"].as_str().unwrap().to_owned();
+            merges.push((sha.clone(), segundo.clone(), mensaje));
+        }
+        sha = padres[0].clone();
+    }
+    assert_eq!(
+        sha, base,
+        "lote/{nombre} no llega a la base por el primer padre"
+    );
+    eprintln!("  merges en el primer padre de {lote}: {}", merges.len());
+    assert_eq!(merges.len(), 2, "{merges:?}");
+    for tarea in &ids {
+        let trailer = format!("Tarea: {tarea}");
+        let (merge, revisado, _) = merges
+            .iter()
+            .find(|(_, _, m)| m.lines().any(|x| x.trim() == trailer))
+            .unwrap_or_else(|| panic!("sin merge con «{trailer}»: {merges:?}"));
+        let (e, v) = arnes.api(
+            "GET",
+            &format!("/commits/{revisado}/check-runs?check_name=revision-ia"),
+            None,
+        );
+        assert_eq!(e, 200, "{v}");
+        let check = v["check_runs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["app"]["id"].as_u64() == Some(origen))
+            .unwrap_or_else(|| panic!("{tarea}: sin check revision-ia de la App {origen}: {v}"));
+        eprintln!(
+            "  {tarea}: merge {merge} segundo padre {revisado} check-run {} {} «{}» {}",
+            check["id"], check["conclusion"], check["output"]["title"], check["details_url"]
+        );
+        assert_eq!(check["head_sha"], revisado.as_str(), "{check}");
+        assert_eq!(check["conclusion"], "success", "{tarea}: {check}");
+    }
+
+    drop(clon);
+    drop(limpieza);
+}
