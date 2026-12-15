@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 521892
 tokens_implementacion: 6670068
-tokens_revision: null
+tokens_revision: 4326863
 creado: 2026-11-14
 actualizado: 2026-12-15
 dependencias: [TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b]
@@ -66,9 +66,14 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T13:40:10Z | diseno | agente:affaea9b33fd812e3,a472cc6ba0a03475d,a4be94cea5b3d515b,af9859f76632c1a58 | 34 | 143871 | 361698 | 16289 | 26 | 521892 | - | - |
 | 2026-12-15T22:01:34Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 42 | 28167 | 6630704 | 11155 | 13 | 6670068 | - | - |
+| 2026-12-15T22:19:21Z | revision | agente:ae448862638d2dd9c | 82 | 122631 | 4189068 | 15082 | 7 | 4326863 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 96ed6c56
 - 4D — 96ed6c56: helper buscado (`repo`, `bucle`, `pedido`, `trailers`, `f.publicado` y el patron del diario de `rojo_aparta_con_dependientes_y_sigue`; `informe` delega en `informe_con`), usos buscados (`informe(` y `rojo` del doble: los otros tests siguen igual, 14/14), criterios citados (C1 y C2), 2 tests mutados (rojo leido como verde en `de_titulo`; reconciliadas sin anotar en `lote/mod.rs`: rojo los dos)
 - 4D ronda 1 — b5a69b42: usos buscados (`informe(` sin llamadores; `informe_con` unico), 0 tests nuevos (clippy -D warnings rc=0 con rtk proxy)
+
+## Verificacion ligera
+
+- 2026-12-15T22:19:26Z: ronda 1; commit revisado 41a2d137fdd1eece62853f519daa6d4437955854; commit verificado 3a16b896216ca930220e9f3ad1d01cadeae994dc; ficheros: crates/tc2/tests/lote.rs; corregidos: ninguno; pendientes: ninguno
