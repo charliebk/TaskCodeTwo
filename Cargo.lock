@@ -118,7 +118,7 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 
 [[package]]
 name = "distribucion"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 
 [[package]]
 name = "encoding_rs"
@@ -651,7 +651,7 @@ dependencies = [
 
 [[package]]
 name = "tc2"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "base64",
  "distribucion",
@@ -876,7 +876,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 
 [[package]]
 name = "xtask"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "distribucion",
 ]

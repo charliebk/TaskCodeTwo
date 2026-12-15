@@ -1,6 +1,6 @@
 # Release de TaskCodeTwo (TASK-025, F2-10; ADR F1-14 D4a, F1-3 D3a, F1-8).
 #
-# - Con tag `v*` (anotado sobre el merge en main): compila los 6 targets de
+# - Con tag `v*` (anotado; una estable, sobre el merge en main): compila los 6 targets de
 #   P12 en runners nativos, prueba que arrancan sin Node, publica la release
 #   con los 6 binarios, `SHA256SUMS` y attestation de procedencia (Sigstore),
 #   y la vuelve a descargar desde la URL publica para comprobarla. Publica

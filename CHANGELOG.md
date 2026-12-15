@@ -4,6 +4,10 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-193b (feature) — release, cli.lock por PR e instalacion real (parte b de TASK-193) (2026-12-15)
+- TASK-193a (feature) — manifiestos, test xtask y ensayo con la forma real (parte a de TASK-193) (2026-12-15)
+- TASK-195a (fix) — guia y test en el repo (parte a de TASK-195) (2026-12-15)
+- TASK-196a (feature) — ADR, workflow, lint y tests en el repo (parte a de TASK-196) (2026-12-14)
 - TASK-189 (feature) — Hooks del proyecto en tc2 guardar y en los push de codigo (2026-12-14)
 - TASK-192 (fix) — Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) (2026-12-14)
 - TASK-191 (fix) — plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) (2026-12-13)
