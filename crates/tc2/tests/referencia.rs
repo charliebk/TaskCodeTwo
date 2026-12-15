@@ -319,11 +319,22 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
             );
         }
         let finish = pos("\ntc2 finish TASK-001");
+        // TASK-195b (G7): `finish` lo lanza la persona, como approve.
+        let cierre = &guia[pos("\n## 5")..finish];
+        assert!(
+            cierre.contains("TC2_TOKEN_PERSONA"),
+            "{fichero}: finish no dice que lo lanza la persona"
+        );
         let tramo = &guia[finish..];
         // Hasta el siguiente encabezado, del nivel que sea.
         let fin = tramo.find("\n#").unwrap_or(tramo.len());
         let tramo = &tramo[..fin];
-        for buscado in ["revision-ia", "regla-4d-sin-informe", "](ci/revision-ia.md"] {
+        for buscado in [
+            "revision-ia",
+            "regla-4d-sin-informe",
+            "](ci/revision-ia.md",
+            "revision-ia=ok",
+        ] {
             assert!(
                 tramo.contains(buscado),
                 "{fichero}: «{buscado}» no va tras finish"
