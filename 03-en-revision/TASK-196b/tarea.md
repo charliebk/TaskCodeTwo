@@ -87,3 +87,4 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 ## Verificacion ligera
 
 - 2026-12-15T19:42:36Z: ronda 1; commit revisado 33cc939e93a6429b9962d1864bcea88a187dc151; commit verificado f9c350b9cb7ecdd5950e71b3b370b2c2c75757cf; ficheros: crates/tc2/tests/plataforma_e2e.rs; corregidos: ninguno; pendientes: ninguno
+- 4D menores — f9c350b9: usos buscados (el bucle y las aserciones solo estan en lote_real_contra_github), 0 tests mutados (la prueba es #[ignore] contra GitHub real: no se relanza solo para mutarla; clippy -D warnings y compilacion en verde)
