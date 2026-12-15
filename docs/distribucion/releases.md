@@ -109,6 +109,8 @@ rama de su tarea:
    (`version` y `ref: plugin-v<version>`). `cargo test -p tc2 --test plugin`
    lo comprueba.
 2. Tag anotado `v<version>` y push: publica la release y la verifica.
+   Hasta el paso 3, `cargo test -p xtask` falla a propósito: el
+   `cli.lock` aún es el de la versión anterior.
 3. `plugin/cli.lock` desde el `SHA256SUMS` publicado (arriba) y commit;
    `cargo test -p xtask` exige que sea el de la versión del workspace.
 4. Tag anotado `plugin-v<version>` sobre ese commit y push; comprobar con

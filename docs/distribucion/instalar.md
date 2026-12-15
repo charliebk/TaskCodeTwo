@@ -392,7 +392,7 @@ viejo y lo puso un gestor de paquetes,
 
 | variable | qué hace |
 |---|---|
-| `TC2_VERSION` | versión que se instala (`2.0.0`, `2.0.0-rc.1`...); por defecto, la última estable |
+| `TC2_VERSION` | versión que se instala (`2.0.0`, `2.0.0-rc.1`...); por defecto, la última estable. Con sufijo, instala `tc2-<versión>-*` si la release lo trae (`0.1.0-rc.1`) y si no `tc2-<versión sin sufijo>-*` |
 | `TC2_INSTALL_DIR` | directorio del binario |
 | `TC2_NO_MODIFY_PATH=1` | no toca el PATH del usuario ni los perfiles del shell |
 | `TC2_BASE_URL` | solo para ensayos: URL con los ficheros de la release (https, o http a `127.0.0.1` o `localhost`); exige `TC2_VERSION` y no comprueba la attestation |

@@ -228,6 +228,7 @@ function Install-Tc2 {
             }
         }
         if ($esperados.Count -ne 1) {
+            if ($fichero -cne $completo) { $fichero = "$completo ni $fichero" }
             Fallo "SHA256SUMS no trae una sola linea para $fichero ($($esperados.Count))" "esa release no tiene binario para ${aliasP12}: prueba otra TC2_VERSION"
         }
         $descargado = Join-Path $tmp $fichero

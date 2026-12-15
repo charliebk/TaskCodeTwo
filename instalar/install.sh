@@ -317,6 +317,7 @@ main() {
   esperado=$(awk -v f="$fichero" '$2 == f { print $1 }' "$tmp/SHA256SUMS")
   lineas=$(printf '%s\n' "$esperado" | grep -c .) || lineas=0
   if [ "$lineas" -ne 1 ]; then
+    if [ "$fichero" != "$completo" ]; then fichero="$completo ni $fichero"; fi
     fallo "SHA256SUMS no trae una sola linea para $fichero ($lineas)" "esa release no tiene binario para $alias_p12: prueba otra TC2_VERSION"
   fi
   descargar "$base/$fichero" "$tmp/$fichero" ||
