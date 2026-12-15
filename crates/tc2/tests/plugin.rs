@@ -33,6 +33,11 @@ fn texto<'a>(valor: &'a Value, clave: &str, donde: &str) -> &'a str {
 /// El plugin del marketplace: exactamente uno, el de `tc2`.
 fn entrada_del_marketplace() -> Value {
     let marketplace = json(".claude-plugin/marketplace.json");
+    // Lo que la persona teclea en `/plugin install taskcodetwo@<este>`.
+    assert_eq!(
+        texto(&marketplace, "name", "marketplace.json"),
+        format!("{}-marketplace", huella::NOMBRE)
+    );
     let plugins = marketplace["plugins"]
         .as_array()
         .expect("marketplace.json sin la lista \"plugins\"");

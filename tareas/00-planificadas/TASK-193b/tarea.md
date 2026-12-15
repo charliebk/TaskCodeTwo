@@ -30,5 +30,7 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 
 ## Criterios de aceptacion
 - [ ] Release (pre) publicada segun la decision humana, con `verificar-release` en verde (o, si se elige no publicar, constancia escrita de que la prueba va contra 127.0.0.1)
-- [ ] `plugin/cli.lock` generado con `cargo xtask cli-lock` desde el `SHA256SUMS` publicado, entrado por PR, y `cargo test -p xtask plugin` exigiendolo
+- [ ] El workspace, `plugin/.claude-plugin/plugin.json` y `.claude-plugin/marketplace.json` (version y `ref`) en `0.1.0-rc.1` antes del tag `v0.1.0-rc.1`, con `cargo test -p tc2 --test plugin` en verde
+- [ ] `plugin/cli.lock` generado con `cargo xtask cli-lock` desde el `SHA256SUMS` publicado, entrado por PR, y `crates/tc2/tests/plugin.rs` exigiendolo con la version del workspace (leido con el `leer_lock` de los lanzadores, sin otro parser)
+- [ ] Tag `plugin-v0.1.0-rc.1` creado y subido sobre el commit que ya lleva `plugin/cli.lock`, con `git ls-remote --tags origin plugin-v0.1.0-rc.1` como evidencia; el orden (`v*`, lock por PR, `plugin-v*` y solo despues subir la version de `develop`) escrito en `docs/distribucion/releases.md`
 - [ ] Evidencia de `claude plugin marketplace add`, `claude plugin install taskcodetwo` y `tc2 --version` en `docs/distribucion/instalar.md`, con el sistema probado y lo que no se verifico
