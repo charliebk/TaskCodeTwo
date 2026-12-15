@@ -4,7 +4,7 @@ titulo: "E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de T
 tipo: fix
 sprint: 9
 etiquetas: [ci]
-complejidad: baja
+complejidad: simple
 modelo_sugerido: sonnet
 estado: en-diseno
 plan_aprobado: false
