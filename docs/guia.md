@@ -74,18 +74,18 @@ tc2 review TASK-001
 
 `review` (con `tc2` en el PATH, también desde la carpeta del paso 4) sube la rama y abre el PR/MR (`pr=N`),
 que lanza en la CI la revisión IA (check `revision-ia`). Con los checks en
-verde, una persona que no sea el agente aprueba el PR/MR. Escribe qué se hizo y
+verde, una persona que no sea el agente aprueba el PR/MR, sin mergearlo. Escribe qué se hizo y
 qué no en un `resultado.md` fuera del repo (aquí, junto a él) y publícalo desde la raíz del
-proyecto. Entonces, cierra:
+proyecto. Entonces cierra: `finish` lo lanzas tú en tu terminal con `TC2_TOKEN_PERSONA`:
 
 ```text
 tc2 resultado TASK-001 ../resultado.md
 tc2 finish TASK-001
 ```
 
-`finish` lo integra en `develop` y deja la tarea terminada. Exige el informe de
+`finish` mergea el PR/MR en `develop` y deja la tarea terminada (un merge a mano lo deja sin cerrar). Exige el informe de
 `revision-ia`: sin el workflow para con `regla-4d-sin-informe`, y relanzar
-`review` no lo arregla: instala el workflow ([revisión IA](ci/revision-ia.md)); con el workflow y el check sin terminar, espera y relanza `review`.
+`review` no lo arregla: instala el workflow ([revisión IA](ci/revision-ia.md)). Con el workflow, el check tarda unos minutos: relanza `review` hasta que diga `revision-ia=ok`.
 
 ## Atajo: el modo automático
 

@@ -74,18 +74,18 @@ tc2 review TASK-001
 
 `review` (with `tc2` on the PATH, also from the step 4 folder) pushes the branch and opens the PR/MR (`pr=N`),
 which starts the AI review in CI (check `revision-ia`). With the checks green, a
-person who is not the agent approves the PR/MR. Write what was done and what
+person who is not the agent approves the PR/MR, without merging it. Write what was done and what
 was not in a `resultado.md` outside the repo (here, next to it) and publish it from the project
-root. Then close:
+root. Then close: you run `finish` in your terminal with `TC2_TOKEN_PERSONA`:
 
 ```text
 tc2 resultado TASK-001 ../resultado.md
 tc2 finish TASK-001
 ```
 
-`finish` merges it into `develop` and finishes the task. It needs the
+`finish` merges the PR/MR into `develop` and finishes the task (a manual merge leaves it unclosed). It needs the
 `revision-ia` report: without the workflow it stops with `regla-4d-sin-informe`,
-and rerunning `review` does not fix it: install it ([AI review](ci/revision-ia.md)); with the workflow and the check not yet finished, wait and rerun `review`.
+and rerunning `review` does not fix it: install it ([AI review](ci/revision-ia.md)). With the workflow, the check takes a few minutes: rerun `review` until it says `revision-ia=ok`.
 
 ## Shortcut: automatic mode
 
