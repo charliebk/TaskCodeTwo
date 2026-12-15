@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, plugin]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-193-plugin-instalable-desde-el-marketplace-n
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,29 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 ### Tras el cierre
 - [ ] `git merge-base --is-ancestor plugin-v0.1.0-rc.1 develop` tras el merge `--no-ff`
 
+## Resultado
+
+**Implementado** (N6 resuelto: el plugin se instala desde el marketplace):
+
+- **La regla de los tags.** `distribucion::clase_de_tag`: con una version del workspace que ya lleva sufijo, `v<version>` es prerelease. Decision de la persona (opcion B): el binario dice la rc y su cache del lanzador (`cli/<version>`) no se mezcla con la futura estable. `actualizar_cli.rs` pasa a una version «anterior» fija.
+- **La version.** Workspace, `plugin.json` y `marketplace.json` en `0.1.0-rc.1`, con `ref: plugin-v0.1.0-rc.1`. La `url` del marketplace va por HTTPS: con el atajo `owner/repo`, Claude Code clonaba por SSH y fallaba sin clave.
+- **Los instaladores.** `install.sh` e `install.ps1` usan `tc2-<version completa>-*` si `SHA256SUMS` lo trae, y si no la version sin sufijo. El primer ensayo con la version nueva fallo en las 6 plataformas (run 49508691830) y paso con el arreglo (run 49514587983).
+- **La prerelease `v0.1.0-rc.1`.** Publicada desde 181c8654 (run 49520034386): `publicar`, 6 `verificar-release` y 8 `verificar-instaladores` en verde. El de win-arm64 fallo una vez por tiempo (60 s, con 49 s solo de arrancar PowerShell en ese runner) y paso al relanzarlo.
+- **El lock.** `plugin/cli.lock` sale de `cargo xtask cli-lock` sobre el `SHA256SUMS` publicado. `gh attestation verify` da los mismos 6 sha256. Lo comprueba el test `el_cli_lock_del_plugin_es_el_de_la_version_del_workspace` (xtask, con los dos lanzadores).
+- **El tag del plugin.** `plugin-v0.1.0-rc.1` esta sobre 9e0865a7, el commit del lock (`git ls-remote` lo muestra).
+- **La instalacion real.** Con `CLAUDE_CONFIG_DIR` y la cache aislados, `claude plugin install` desde el tag funciono. `tc2.cmd version --json` del plugin bajo el binario con el sha256 del lock, y la configuracion real de Claude Code quedo sin rastro. La evidencia esta en `docs/distribucion/instalar.md`.
+- **El orden de release.** Esta en `docs/distribucion/releases.md`.
+
+**Revision, ronda 1:**
+
+- rust: aprobada. MEN-6 (`v0.1.0-rc.1-x` tambien es prerelease) y MEN-7 (no se comprueba que el sha256 sea hex), aceptados.
+- code-quality: aprobada con correcciones. Corregidos MEN-1 (el error nombra los dos ficheros), MEN-3 (aviso de xtask en rojo entre los pasos 1 y 3), MEN-4 (comentario de `release.yml`) y MEN-5 (tabla de `TC2_VERSION`). MEN-2 aceptado: la rama antigua del instalador ya no la recorre ningun ensayo, pero el revisor la probo aislada en sh y en PowerShell.
+
+**Pendiente fuera de la tarea:**
+
+- Subir `develop` a GitHub (iba 140 commits por delante): hasta entonces, `claude plugin marketplace add charliebk/TaskCodeTwo` no encuentra el marketplace. Lo decide la persona.
+- La siguiente version de desarrollo no se sube aqui: va en la tarea de la proxima release.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -47,6 +70,7 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 | 2026-12-15T08:49:34Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-15T08:49:39Z | start | automatico | persona | 0.22.0 |
 | 2026-12-15T11:29:21Z | review | automatico | persona | 0.22.0 |
+| 2026-12-15T11:59:25Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -67,3 +91,10 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 ## Verificacion ligera
 
 - 2026-12-15T11:36:33Z: ronda 1; commit revisado 402fca56b4b0d381f0a6fb5584f07b521e4ab9cf; commit verificado 742ae288bbb45830d4b9e3b6421c9c01586b9915; ficheros: .github/workflows/release.yml, docs/distribucion/instalar.md, docs/distribucion/releases.md, instalar/install.ps1, instalar/install.sh; corregidos: MEN-1, MEN-2, MEN-3, MEN-4, MEN-5; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 120 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 190 min
+- Paso de la hora: 190 min reales frente a 120 estimados
+- Cierre (finish): 1355 s, de 2026-12-15T11:36:50Z a 2026-12-15T11:59:25Z
