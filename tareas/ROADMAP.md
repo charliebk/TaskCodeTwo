@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-064c (en diseño), TASK-196b (en diseño), TASK-091 (en diseño)
-- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198
+- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -212,7 +212,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
-25 de 35 terminadas.
+28 de 38 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -250,6 +250,9 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 8 | TASK-199 | tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) | — | TASK-064c | espera a TASK-064c |
 | 9 | TASK-200 | tc2 actualizar --deshacer: revert por PR y congelacion (parte c de TASK-064c) | — | TASK-199 | espera a TASK-199 |
 | 10 | TASK-201 | tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c) | — | TASK-200 | espera a TASK-200 |
+| — | TASK-202a | skills en el plugin y prefijo taskcodetwo (parte a de TASK-202) | alta | — | ✅ terminada |
+| — | TASK-202b | workflow sin plugin externo y E2E (parte b de TASK-202) | alta | TASK-202a | ✅ terminada |
+| — | TASK-204 | E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b) | simple | TASK-202b | ✅ terminada |
 | 22 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ▶ en diseño |
 
 ## H11 — Panel web: dashboard y planificación
@@ -269,7 +272,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-71 de 77 terminadas.
+71 de 78 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -350,3 +353,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 23 | TASK-195b | ensayo hasta finish (parte b de TASK-195) | simple | TASK-195a, TASK-196b | espera a TASK-196b |
 | 24 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | media | — | lista para empezar |
 | 25 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | simple | — | lista para empezar |
+| 26 | TASK-203 | Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez | — | — | lista para empezar |
