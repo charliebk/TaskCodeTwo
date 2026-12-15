@@ -4,9 +4,10 @@
 its branch, reviewed by an independent agent and merged through a PR/MR. You
 decide at two gates; `tc2` and Claude Code do the rest.
 
-This guide is for someone joining a repo that is **already set up** (`tc2 init`
-done and the agent identity configured). If the repo is new, that comes first
-and does not fit here. All commands: [reference](referencia.en.md) or `tc2 ayuda`.
+This guide is for someone joining a repo that is **already set up**: `tc2 init`
+done, the agent identity configured and the AI review workflow installed (`init`
+does not install it: [AI review](ci/revision-ia.md#lo-que-hay-que-crear-la-persona), in Spanish).
+All commands: [reference](referencia.en.md) or `tc2 ayuda`.
 
 ## 1. Check that you are ready
 
@@ -15,9 +16,10 @@ tc2 doctor
 tc2 identidad
 ```
 
-`doctor` says what is missing on the machine or in the repo and how to fix it.
-`identidad` says which GitHub or GitLab account you work with: it is your name
-in the tasks.
+`doctor` says what is missing and how to fix it; if it fails, stop and fix it
+first. **You run** `identidad` **in your terminal** (not the agent, not a `!`
+line in Claude Code), with your token in `TC2_TOKEN_PERSONA`: it verifies your
+account (your name in the tasks) and caches it for 7 days. Without it, `plan` is refused with `identidad cache=falta`.
 
 ## 2. Create the task
 
@@ -34,10 +36,12 @@ The output carries its id (`id=TASK-001`). In the next steps, replace
 tc2 plan TASK-001
 ```
 
-`plan` opens the design phase and leaves the requests for the agents in the
-task folder, `tareas/TASK-001/planificacion/`. Ask Claude Code to handle
-them: it writes the plan and publishes it with
-`tc2 plan guardar TASK-001 plan-final.md <file>`. Read it. If it works for you:
+`plan` leaves the requests for the agents in `tareas/TASK-001/planificacion/`.
+Ask Claude Code to handle them: it writes the plan (with its «Reutilización
+(Regla 4D)» section) and publishes it with
+`tc2 plan guardar TASK-001 plan-final.md <file>`. Read it. If it works for you,
+approve it yourself in your terminal, with `TC2_TOKEN_PERSONA` and your Git
+signing key (`gpg.format` and `user.signingkey`): the approval is a signed commit.
 
 ```text
 tc2 approve TASK-001
@@ -60,7 +64,7 @@ message (outside that folder you would be on `develop`):
 tc2 guardar "Fix the license link" README.md
 ```
 
-`tc2` makes the commits, branches and pushes.
+It takes several paths. `tc2` makes the commits, branches and pushes.
 
 ## 5. Review and close (gate 2)
 
@@ -68,33 +72,29 @@ tc2 guardar "Fix the license link" README.md
 tc2 review TASK-001
 ```
 
-`review` pushes the branch and opens the PR/MR, which starts in CI the peer
-review of an independent agent. With the checks green, a person who is not the
-agent approves the PR/MR. Before closing, write what was done and what was not
-in a `resultado.md` outside the repo (here, next to it) and publish it as the
-task's `## Resultado` from the project root (not the task folder). Then close:
+`review` (with `tc2` on the PATH, also from the step 4 folder) pushes the branch and opens the PR/MR (`pr=N`),
+which starts the AI review in CI (check `revision-ia`). With the checks green, a
+person who is not the agent approves the PR/MR. Write what was done and what
+was not in a `resultado.md` outside the repo (here, next to it) and publish it from the project
+root. Then close:
 
 ```text
 tc2 resultado TASK-001 ../resultado.md
 tc2 finish TASK-001
 ```
 
-`finish` merges it into `develop` and marks the task as finished. Done.
+`finish` merges it into `develop` and finishes the task. It needs the
+`revision-ia` report: without the workflow it stops with `regla-4d-sin-informe`,
+and rerunning `review` does not fix it: install it ([AI review](ci/revision-ia.md)); with the workflow and the check not yet finished, wait and rerun `review`.
 
 ## Shortcut: automatic mode
 
-With the TaskCode 2 plugin in Claude Code, `/auto TASK-001` chains steps 3
-to 5 and stops only at the two gates. Without the plugin, the commands above
-do the same.
+With the TaskCode 2 plugin, `/auto TASK-001` chains steps 3 to 5 and stops
+only at the two gates; without the plugin, the commands above do the same.
 
 ## If something fails
 
-```text
-tc2 status
-tc2 ayuda review
-```
-
-`status` sums up the project, `tc2 ayuda <command>` its usage; errors say what to do.
+`tc2 status` sums up the project, `tc2 ayuda <command>` its usage; errors say what to do.
 
 > Coexistence: `taskctl` is TaskCode 0.16, the previous version. In a repo with
 > `tc2`, do not use it for the tasks: the commands in this guide are the `tc2` ones.
