@@ -29,3 +29,4 @@ Ensayo de TASK-195b: con el PR de la tarea mergeado a mano en GitHub (TASK-909, 
 ## Criterios de aceptacion
 - [ ] con el PR ya mergeado, tc2 review lee el check revision-ia del PR mergeado y guarda el informe, o finish lo lee el mismo, y la tarea llega a terminada; test con el doble de la plataforma
 - [ ] el mensaje de finish y review en ese estado dice lo que paso (PR mergeado fuera de tc2) en vez de mandar a un bucle
+- [ ] docs/guia.md y docs/guia.en.md dejan de decir que un merge a mano deja la tarea sin cerrar (frase de TASK-195b, MEN-3 de su revision), con el test de referencia.rs ajustado
