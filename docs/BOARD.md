@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-15. No editar a mano.
 
-## Planificadas (00-planificadas) — 22
+## Planificadas (00-planificadas) — 21
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -23,7 +23,6 @@ TASK-134   F11-6 Pestana Planificacion: tareas por persona y predecesoras       
 TASK-135   F11-7 Proyeccion de fechas por persona con el ritmo medido                                       (sin asignar)
 TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet                                 (sin asignar)
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
-TASK-193b  release, cli.lock por PR e instalacion real (parte b de TASK-193)                                (sin asignar)
 TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
 TASK-195b  ensayo hasta finish (parte b de TASK-195)                                                        (sin asignar)
 TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                                             (sin asignar)
@@ -39,7 +38,7 @@ ID        Titulo                                         Asignado
 TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 203
+## Terminadas (04-terminadas) — 204
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -245,6 +244,7 @@ TASK-190   Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1)    
 TASK-191   plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)                                                      charlie.bk@gmail.com
 TASK-192   Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3)                                              charlie.bk@gmail.com
 TASK-193a  manifiestos, test xtask y ensayo con la forma real (parte a de TASK-193)                                                     charlie.bk@gmail.com
+TASK-193b  release, cli.lock por PR e instalacion real (parte b de TASK-193)                                                            charlie.bk@gmail.com
 TASK-195a  guia y test en el repo (parte a de TASK-195)                                                                                 charlie.bk@gmail.com
 TASK-196a  ADR, workflow, lint y tests en el repo (parte a de TASK-196)                                                                 charlie.bk@gmail.com
 ```
