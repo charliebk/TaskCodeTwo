@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [ci]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -31,3 +31,9 @@ revision-ia.yml lee las skills de las revisoras de charliebk/TaskCode, que ahora
 - [ ] revision-ia.yml no hace checkout de ningun repo del plugin externo: el paso Seleccion y prompts lee las skills de tc2-src/plugin; las entradas plugin-repo, plugin-sha y plugin-ruta desaparecen o quedan sin uso, con el lint de workflows y su test actualizados (cargo test -p xtask)
 - [ ] El prefijo de los ids (plugin-nombre) casa con el nombre del plugin de TaskCodeTwo, y tc2 revisoras y tc2 hallazgos siguen pasando sus tests con ese prefijo
 - [ ] Un PR real en el repo E2E con el llamador fijado al SHA nuevo pasa el job preparar (run citado en el Resultado); el resto del E2E lo cierra TASK-196b
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-15T13:59:07Z | plan | automatico | persona | 0.22.0 |
