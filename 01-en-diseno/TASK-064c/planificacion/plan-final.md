@@ -1,4 +1,4 @@
-# Plan — TASK-064c: criterio de salida, push, deshacer y medida (parte c de TASK-064)
+# Plan — TASK-064c: criterio de salida y vuelta atras en rojo (parte c de TASK-064)
 
 (Es la respuesta del unico rol de brainstorm, arquitectura,
 volcada aqui por quien orquesta.
@@ -7,7 +7,9 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 300 min
+Duracion estimada: 95 min
+
+Tras el troceo (decision de Carlos, 2026-12-15) esta tarea es la parte a; el plan de las cuatro partes se conserva abajo. Sin el troceo eran 300 min.
 
 Senales: 4 criterios; 2 ficheros nuevos (`migrar/criterio.rs`, `migrar/deshacer.rs`); 5 existentes (`migrar.rs`, `migrar/aplicar.rs`, `i18n/catalogo/actualizar.rs`, `huella.rs`, nota del ADR F1-12) mas `tests/actualizar_proyecto.rs`; ejecucion sobre una copia real. Precedentes de esta orden: TASK-064b estimada en 50 min, llevo 176; TASK-187e estimada en 70, llevo 124. Por eso se trocea (ver `## Troceo`).
 
@@ -119,3 +121,11 @@ Se crea nuevo:
 5. Nombre de la rama del revert: `actualizar/deshacer`.
 
 Suposiciones no verificadas: que `Vista` implementa `estado::lectura::Estado`; que `TareaV1` y `Tarea` tienen `dependencias`; que el puerto deja pasar `log --follow` y `merge-tree --merge-base=`; que hay una orden de `tc2` para abrir el PR (si no, se imprime la de `gh`/`glab`).
+
+## Decidido por la persona (2026-12-15)
+
+1. Codigo del criterio en rojo: `rechazada motivo=criterio vuelta-atras=hecha` (3).
+2. Espera del PR: `esperando motivo=pr` (7).
+3. Piloto de la medida: copia de Topoplanet con remoto bare local.
+4. Troceo en tareas nuevas: TASK-064c se queda la parte a (95 min); la b es TASK-199, la c TASK-200 y la d TASK-201. Se aprueba la parte a con 95 min sin trocear mas: decision de la persona al elegir este troceo.
+5. Rama del revert: `actualizar/deshacer` (opcion recomendada, sin objecion).

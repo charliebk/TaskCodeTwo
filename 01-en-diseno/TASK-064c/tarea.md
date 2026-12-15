@@ -1,6 +1,6 @@
 ---
 id: TASK-064c
-titulo: "criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)"
+titulo: "tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)"
 tipo: feature
 sprint: 9
 etiquetas: []
@@ -26,7 +26,15 @@ dependencias: [TASK-187e]
 
 Parte c del troceo de TASK-064 (F9-2 taskctl actualizar), partes TASK-064a, TASK-064b, TASK-064c en la rama feature/task-064-f9-2-taskctl-actualizar.
 
-`migrar/criterio.rs`, el push, `--deshacer` y la ejecucion real sobre una copia de ToolsaWeb.
+Troceo (decision de Carlos, 2026-12-15): esta tarea se queda con la parte a del plan, el criterio de salida y la vuelta atras en rojo. El push en verde pasa a TASK-199, `--deshacer` a TASK-200 y la medida real a TASK-201 (sobre una copia de Topoplanet, porque ToolsaWeb se descarto como piloto), porque taskctl no trocea una parte.
+
+`migrar/criterio.rs` evalua el criterio sobre la base y la rama de estado ya fijadas; en rojo, `--plan` deshace todo con la `vuelta_atras` existente y sale `rechazada motivo=criterio vuelta-atras=hecha` (3); en verde, de momento, sigue el ensayo.
+
+## Criterios de aceptacion
+- [ ] `crates/tc2/src/migrar/criterio.rs` con `evaluar(...)`: instantanea (id, titulo, estado, dependencias, sprint y etiquetas) de la base y de la rama de estado, `formato: 2` en cada `tarea.md`, ROADMAP por estructura (las descartadas no cuentan), `merge-base` vacio, commits por ruta y `--follow` al menos como en la base. Tests de unidad en el mismo fichero.
+- [ ] La lectura de las carpetas 0.16 sale de `movimientos` (`migrar.rs`) a una funcion compartida `tareas_016(vista)`: no queda un segundo analizador de rutas `tareas/NN-estado/ID/tarea.md`.
+- [ ] Con el criterio en rojo (en el test, una dependencia borrada en la rama de estado), `tc2 actualizar --plan <hash>` sale `rechazada motivo=criterio vuelta-atras=hecha` (codigo 3) con las claves del criterio, y refs y `status` quedan como antes. Test en `crates/tc2/tests/actualizar_proyecto.rs`.
+- [ ] Commits por ruta con un `git log --name-only` por lado (2 procesos); `--follow` uno por tarea, como en la PoC.
 
 ## Criterios de aceptacion
 - [ ] La instantanea (id, titulo, estado, dependencias, sprint y etiquetas) es igual desde la base y desde la rama de estado, y el ROADMAP casa por estructura. Ademas: - `merge-base` vacio; - al menos tantos commits por ruta como en develop; - `--follow` igual o mayor. Si no, sale con 6 y vuelve atras.
