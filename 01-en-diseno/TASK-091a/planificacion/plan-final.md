@@ -4,7 +4,7 @@
 
 ## Enfoque propuesto
 
-Duracion estimada: 90 min (de la rama abierta al cierre con merge; senales: 1 fichero de tests ampliado, 0 cambios en `lote/`, ensayo real en repo E2E, 2 criterios)
+Duracion estimada: 45 min (parte a del troceo; la tarea entera estimaba 90 min)
 
 HECHO COMPROBADO (orquestador, manda sobre las salidas): el check `revision-ia` que exige `tc2 lote` para integrar sale de `.github/workflows/revision-ia.yml`, que llama a la API de Anthropic con `ANTHROPIC_API_KEY` (linea 506) y necesita `TC2_APP_REVISOR_ID`/`TC2_APP_REVISOR_CLAVE`. Carlos prohibio el gasto extra y el repo E2E es publico sin secretos. Con las restricciones de hoy el lote no puede integrar ninguna tarea, y el criterio «PR del lote, informe y ninguna integracion en rojo» NO se puede cumplir de verdad. La duracion de 90 min vale solo si se elige la salida (b) o (c) de la ultima seccion; con (a) la tarea se bloquea.
 - No se construye nada en `tc2 lote` (rol arquitectura): la tarea es un ensayo. Se amplia `crates/tc2/tests/lote.rs` (rol testing) y se hace un ensayo corto con evidencia en `evidencia/`.
@@ -79,3 +79,7 @@ aqui con `/taskcode-plugin:approve TASK-091`.
 ## Actualizacion (2026-12-16, decidido por Carlos)
 
 El bloqueo de la salida (a) ya no existe: TASK-196b dejo `revision-ia` con `CLAUDE_CODE_OAUTH_TOKEN` (cuota de la suscripcion, sin API de pago) y un lote real de 2 tareas integradas con su check verde (`lote_real_contra_github`). Carlos decide trocear en 091a y 091b y que el lote real sea de **4 tareas** (dos integradas, una en rojo apartada y su dependiente); el «10» se prueba en local con dobles en la parte a.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-15: TASK-091a, TASK-091b, todas en la misma rama. Este plan es el de TASK-091a; las demas partes se planifican al empezarlas.
