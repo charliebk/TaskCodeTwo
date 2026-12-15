@@ -1,0 +1,61 @@
+# Peticion de brainstorm — TASK-202b, rol riesgos (ronda 1)
+
+- Tarea: TASK-202b — workflow sin plugin externo y E2E (parte b de TASK-202)
+- Tipo: fix · Complejidad declarada: alta
+- Ronda: 1
+- Fecha: 2026-12-15
+- Rol: `brainstorm-riesgos` — lanzalo con el agente de ese mismo nombre
+- Vuelca tu respuesta en: `salida-brainstorm-riesgos-1.md`
+
+## Tu pregunta
+
+> ¿Por donde se rompe esto?
+
+## Que miras
+
+- Bordes y estados intermedios: que queda a medias si el proceso muere a mitad.
+- Fallos parciales y concurrencia: dos ejecuciones, un recurso ocupado, un permiso denegado.
+- Compatibilidad hacia atras con los datos y ficheros que YA existen.
+- La vuelta atras: si esto sale mal, como se deshace y que queda inservible.
+
+## Que NO miras
+
+No es una lista de cortesia. Si la ignoras y lo cubres todo "por si acaso", el acotado de contexto se deshace sin que se note y esta tarea deja de tener varios puntos de vista:
+
+- Donde encaja el cambio (es del rol de arquitectura).
+- Que aserciones escribir (es del rol de testing).
+- Las reglas de negocio (son del rol de dominio).
+
+## Enunciado de la tarea
+
+### Objetivo
+
+````
+Parte b del troceo de TASK-202 (Skills revisoras en el plugin de TaskCodeTwo para la revision IA de la CI), partes TASK-202a, TASK-202b en la rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod.
+
+Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills de `tc2-src/plugin`, actualizar lint, docs/ci y su test, y demostrarlo con un PR real en el repo E2E. Depende de la parte a.
+````
+
+### Criterios de aceptacion
+
+````
+`revision-ia.yml` sin checkout externo ni entradas `plugin-*`, lint y test actualizados (`cargo test -p xtask`)
+PR real en el E2E con el llamador al SHA nuevo pasa `preparar`, con la asercion sobre el artefacto citada en el Resultado
+````
+
+## Como entregas
+
+Escribe en `salida-brainstorm-riesgos-1.md`, con estas secciones y en este orden:
+
+- Riesgos, de mayor a menor dano
+- Puntos sin retorno
+- Descartado a proposito
+- Desacuerdos previstos
+- Suposiciones no verificadas
+
+## Reglas
+
+- **Propones enfoque; no implementas.** No escribas codigo de produccion ni modifiques ficheros del repo: tu salida es un documento.
+- Evidencia, no suposicion: si afirmas que algo se comporta de cierta manera, es porque lo has mirado. Di de donde lo sacas.
+- Prefiere lo concreto: rutas, nombres y casos reales por encima de recomendaciones genericas.
+- Trabajan en paralelo contigo, sin verte: **arquitectura**, **testing**. No cubras lo suyo — si lo haces, el unificador recibira el mismo punto de vista repetido y lo leera como confirmacion.
