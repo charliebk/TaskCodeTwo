@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-091 (en diseño)
-- **Listas para empezar:** TASK-064c, TASK-129, TASK-180b, TASK-193, TASK-194, TASK-196b, TASK-197, TASK-198
+- **En marcha:** TASK-193 (en diseño), TASK-091 (en diseño)
+- **Listas para empezar:** TASK-064c, TASK-129, TASK-180b, TASK-194, TASK-196b, TASK-197, TASK-198
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -338,7 +338,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-185a | `## Modelos` y la orden `tc2 modelos` (parte a de TASK-185) | media | — | ✅ terminada |
 | — | TASK-185b | `metricas --acierto` con el modelo usado (parte b de TASK-185) | media | TASK-185a | ✅ terminada |
 | — | TASK-189 | Hooks del proyecto en tc2 guardar y en los push de codigo | simple | — | ✅ terminada |
-| 17 | TASK-193 | Plugin instalable desde el marketplace (N6) | media | — | lista para empezar |
+| 17 | TASK-193 | Plugin instalable desde el marketplace (N6) | media | — | ▶ en diseño |
 | 18 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | simple | — | lista para empezar |
 | — | TASK-195a | guia y test en el repo (parte a de TASK-195) | simple | — | ✅ terminada |
 | — | TASK-196a | ADR, workflow, lint y tests en el repo (parte a de TASK-196) | alta | — | ✅ terminada |
