@@ -81,3 +81,7 @@ Ensayo con un subagente sin contexto en el repo E2E, con la revisión IA de la s
 - code-quality-reviewer — 36d0c818
 - 4D — 36d0c818: helper buscado (se amplia `guias_dicen_lo_que_exige_a_la_persona` de la 195a; ni lector ni test nuevos), usos buscados (`tc2 finish TASK-001` solo en las dos guias; su tramo ya lo leia el test), criterios citados (C1 y la D2 del plan: G7 de la tanda 2), 2 mutaciones (sin la frase de finish en ingles, sin revision-ia=ok en espanol: rojo las dos)
 - 4D menores — 29c2ac19: usos buscados (el tramo de finish solo lo lee guias_dicen_lo_que_exige_a_la_persona), 1 test mutado (token fuera del parrafo de finish: rojo)
+
+## Verificacion ligera
+
+- 2026-12-15T21:17:46Z: ronda 1; commit revisado 6761b1f0f838d868be74135436ca8362a4c0fdbc; commit verificado 105d9d9fd39a86fd71883a7dabae1691dba92ddf; ficheros: crates/tc2/tests/referencia.rs; corregidos: ninguno; pendientes: ninguno
