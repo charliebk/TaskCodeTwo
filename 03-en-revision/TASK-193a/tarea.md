@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1039907
 tokens_implementacion: 4830201
-tokens_revision: null
+tokens_revision: 2303662
 creado: 2026-12-13
 actualizado: 2026-12-15
 dependencias: []
@@ -35,7 +35,7 @@ Objetivo de la tarea entera:
 ## Criterios de aceptacion
 
 - [x] `.claude-plugin/marketplace.json` y `plugin/.claude-plugin/plugin.json` creados y validos con `claude plugin validate .`
-- [x] `xtask/src/plugin.rs` en verde con `cargo test -p xtask plugin`: nombre igual a `huella::NOMBRE`, version del workspace, source con `ref` a un tag `v*` y `cli.lock` opcional (hecho en `crates/tc2/tests/plugin.rs`, porque xtask no ve `huella::NOMBRE`; el tag es `plugin-v<version>`, porque el `v*` no puede llevar el `cli.lock` que se genera de su propia release: ver Resultado)
+- [x] `crates/tc2/tests/plugin.rs` en verde con `cargo test -p tc2 --test plugin`: nombre igual a `huella::NOMBRE`, version del workspace y source `git-subdir` con `ref` al tag `plugin-v<version>` (en tc2 y no en xtask, que no ve `huella::NOMBRE`; el `cli.lock` lo exige la parte b)
 - [x] El job `lanzador-ensayo` de `.github/workflows/release.yml` monta `.claude-plugin` y `plugin/cli.lock` de ensayo, y pasa en las 3 plataformas
 
 ## Transiciones
@@ -52,6 +52,9 @@ Objetivo de la tarea entera:
 - rust-wasm-reviewer — 27e9da71
 - code-quality-reviewer — 27e9da71
 - 4D — 27e9da71: helper buscado (`huella::NOMBRE`, `leer_del_repo`, `leer_lock_con_los_dos`; el test va en `crates/tc2/tests/plugin.rs` porque xtask no ve `huella::NOMBRE`, y el lock es de la parte b), usos buscados (literales `taskcodetwo` fuera del alcance, anotados por el plan), criterios citados (1 y 2 de la parte a), 7 tests mutados (nombre del plugin, nombre en el marketplace, version, ref a una rama, path: rojo los 5; `plugin_de` sin `.claude-plugin`: rojo; el bit +x no se puede mutar en Windows, lo cubre la CI unix)
+- rust-wasm-reviewer — 70d13e85
+- code-quality-reviewer — 70d13e85
+- 4D ronda 1 — 70d13e85: IMP-1 y MEN-2 (calidad) en los criterios de TASK-193b (version a 0.1.0-rc.1 antes del tag, lock exigido por `tests/plugin.rs`, tag `plugin-v*` con `git ls-remote` y el orden escrito en `releases.md`); MEN-3 criterios de 193a reescritos; MEN-1 (rust) asercion del nombre del marketplace contra `huella::NOMBRE` (mutacion a "x": rojo); MEN-4 y MEN-5 aceptados (aviso informativo y `claude plugin validate` cubre el JSON)
 
 ## Coste
 
@@ -59,3 +62,5 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15T00:27:38Z | diseno | agente:a3a901448114beac8,a00d58dcddf8df949,a092c7b245b8deb63 | 54 | 154655 | 860790 | 24408 | 54 | 1039907 | - | - |
 | 2026-12-15T01:02:34Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 58 | 34288 | 4780637 | 15218 | 15 | 4830201 | - | - |
+| 2026-12-15T01:06:41Z | revision | agente:a9418a278486932c2 | 18 | 88239 | 634649 | 6343 | 2 | 729249 | 1 | rust-wasm-reviewer |
+| 2026-12-15T01:06:41Z | revision | agente:ab3375cc448bc7884 | 34 | 106079 | 1455663 | 12637 | 1 | 1574413 | 1 | code-quality-reviewer |
