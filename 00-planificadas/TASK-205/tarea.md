@@ -1,0 +1,31 @@
+---
+id: TASK-205
+titulo: "carril sin pull_request_target (bloqueado por defecto en repos publicos)"
+tipo: fix
+sprint: 0
+etiquetas: [ci, seguridad]
+complejidad: media
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: fix/task-205-carril-sin-pull-request-target-bloqueado
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-15
+actualizado: 2026-12-15
+dependencias: []
+---
+## Objetivo
+
+GitHub bloquea por defecto pull_request_target en repos publicos (startup_failure del run 49640734884 del E2E, TASK-195b): el check carril que exige puertas.rs no se publica y tc2 init --aplicar-puertas se rechaza con puertas-sin-origen en cualquier repo publico. Hoy el E2E funciona con una politica de Actions creada a mano (id 33943).
+
+## Criterios de aceptacion
+- [ ] carril se publica en un repo publico sin politica de Actions especial (por ejemplo con pull_request y workflow_run, como revision-ia), con evidencia de un run real en el repo E2E tras borrar la politica 33943
+- [ ] docs/ci/carril.md y la guia de init dicen el llamador nuevo y tc2 init --aplicar-puertas sale ok en el E2E
