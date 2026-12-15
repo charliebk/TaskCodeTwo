@@ -2,13 +2,12 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-15. No editar a mano.
 
-## Planificadas (00-planificadas) — 21
+## Planificadas (00-planificadas) — 24
 
 ```text
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
-TASK-064c  criterio de salida, push, deshacer y medida en ToolsaWeb (parte c de TASK-064)                   (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
@@ -25,20 +24,26 @@ TASK-136   F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet     
 TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)                              (sin asignar)
 TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
 TASK-195b  ensayo hasta finish (parte b de TASK-195)                                                        (sin asignar)
-TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                                             (sin asignar)
 TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)                                       (sin asignar)
 TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR      (sin asignar)
+TASK-199   tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c)                       (sin asignar)
+TASK-200   tc2 actualizar --deshacer: revert por PR y congelacion (parte c de TASK-064c)                    (sin asignar)
+TASK-201   tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c)                 (sin asignar)
+TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                          (sin asignar)
+TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 1
+## En diseno (01-en-diseno) — 3
 
 ```text
-ID        Titulo                                         Asignado
---------  ---------------------------------------------  --------------------
-TASK-091  F9-4b Prueba nocturna de un lote de 10 tareas  charlie.bk@gmail.com
+ID         Titulo                                                                           Asignado
+---------  -------------------------------------------------------------------------------  --------------------
+TASK-064c  tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)  charlie.bk@gmail.com
+TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                    charlie.bk@gmail.com
+TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                             charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 204
+## Terminadas (04-terminadas) — 205
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -247,4 +252,5 @@ TASK-193a  manifiestos, test xtask y ensayo con la forma real (parte a de TASK-1
 TASK-193b  release, cli.lock por PR e instalacion real (parte b de TASK-193)                                                            charlie.bk@gmail.com
 TASK-195a  guia y test en el repo (parte a de TASK-195)                                                                                 charlie.bk@gmail.com
 TASK-196a  ADR, workflow, lint y tests en el repo (parte a de TASK-196)                                                                 charlie.bk@gmail.com
+TASK-202a  skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)                                                              agente-claude
 ```

@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [ci]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
 asignado_a: agente-claude
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2742957
 tokens_implementacion: 10298636
-tokens_revision: 3787716
+tokens_revision: 5580704
 creado: 2026-12-15
 actualizado: 2026-12-15
 dependencias: []
@@ -37,6 +37,23 @@ Objetivo de la tarea entera:
 - [x] Las cinco skills con «Que se revisa» en `plugin/skills`, ids de `seleccion::mod.rs`, y `claude plugin validate plugin` pasa
 - [x] Prefijo `taskcodetwo` en S08/S09; `tc2 revisoras` y `tc2 hallazgos` pasan sus tests (`cargo test -p tc2`)
 
+
+## Resultado
+
+**Implementado** (a864ee01, fc5e3bfc):
+- Las cinco revisoras (angular-vue, code-quality, csharp-autocad-ifc, java-spring, rust-wasm) en `plugin/skills/<n>-reviewer/`, copiadas de la 0.23 de TaskCode con su `LICENSE` propietario en cada carpeta. Solo se adaptan las referencias a `task-workflow/revision.md`, `duplicacion.md` y `taskctl` (ahora «la peticion»; en la CI, el prompt de `tc2 hallazgos`) y la `description`. Bloque yaml identico al de la 0.16.2; criterios y severidades sin cambios (comparado con `diff --strip-trailing-cr`).
+- Prefijo `taskcodetwo:` en S08/S09 del ADR F1-15 (con adenda TASK-202) y en `seleccion`, `hallazgos/prompt.rs`, tests y `docs/ci/revision-ia.md`. S02-S07 y `PLUGIN_016` sin cambios.
+- Fixture `tests/fixtures/revisoras` borrada: los tests leen `plugin/skills`; `claude_con_brainstorm` instala ademas el plugin `taskcodetwo`.
+- Test nuevo `las_revisoras_del_adr_estan_en_el_plugin` (ADR <-> skills: prefijo = `huella::NOMBRE`, `name`, `rol: revisor`, `patrones_archivo`, «Que se revisa» con texto, LICENSE); 4 mutaciones propias y 7 de la revision en rojo.
+- `.gitattributes`: `plugin/skills/** text eol=lf`.
+
+**Evidencia**: `claude plugin validate plugin` pasa; `--lib` 751, `revisoras`, `hallazgos`, `inyeccion`, `revision`, `seleccion`, `plan`, `aprobar`, `plugin` en verde; clon fresco con `core.autocrlf=true`: `plugin` 3/3 y `revisoras` 10/10.
+
+**Revision**: ronda 1 cambios solicitados por los dos (IMP-1 CRLF, mismo hallazgo); ronda 2 aprobada por los dos.
+- Corregidos: IMP-1 (LF), MEN-2 (`duplicacion.md`), MEN-3 (lo que trae la peticion), MEN-4 (redaccion) de code-quality.
+- Aceptados: MEN-5 code-quality (las skills piden ejecutar la suite y la CI no tiene herramientas: viene de la 0.23, decision de no tocar criterios); MEN-6 code-quality y MEN-2 rust (workflow y doc aun con `plugin-repo`: TASK-202b); MEN-7 code-quality (dato historico en `metricas/fila.rs`); MEN-3 rust (`len == 5` deliberado).
+
+
 ## Autorrevision
 
 - rust-wasm-reviewer — a864ee01
@@ -55,6 +72,7 @@ Objetivo de la tarea entera:
 | 2026-12-15T14:10:12Z | start | automatico | persona | 0.22.0 |
 | 2026-12-15T14:20:00Z | review | automatico | persona | 0.22.0 |
 | 2026-12-15T14:33:05Z | review | automatico | persona | 0.22.0 |
+| 2026-12-15T15:01:28Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -64,3 +82,11 @@ Objetivo de la tarea entera:
 | 2026-12-15T14:20:00Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 60 | 48226 | 10231673 | 18677 | 12 | 10298636 | - | - |
 | 2026-12-15T14:29:24Z | revision | agente:afe63f8a5269c49c0 | 38 | 112940 | 1774962 | 11802 | 1 | 1899742 | 1 | rust-wasm-reviewer |
 | 2026-12-15T14:29:24Z | revision | agente:a8118a8ba9ac54819 | 28 | 149149 | 1728193 | 10604 | 2 | 1887974 | 1 | code-quality-reviewer |
+| 2026-12-15T14:37:50Z | revision | agente:a8b3d0c30d3a6dbc2 | 22 | 69461 | 843965 | 4425 | 4 | 917873 | 2 | rust-wasm-reviewer |
+| 2026-12-15T14:37:50Z | revision | agente:abf9d529ea0fd5073 | 20 | 78750 | 790196 | 6149 | 6 | 875115 | 2 | code-quality-reviewer |
+
+## Duracion
+
+- Estimada: 95 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 51 min
+- Cierre (finish): 1401 s, de 2026-12-15T14:38:07Z a 2026-12-15T15:01:28Z
