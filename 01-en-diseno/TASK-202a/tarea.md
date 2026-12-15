@@ -7,7 +7,7 @@ etiquetas: [ci]
 complejidad: alta
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -42,6 +42,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-15T13:59:07Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-15T14:09:26Z | approve | automatico | persona | 0.22.0 |
 
 ## Coste
 
