@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 838930
 tokens_implementacion: 32247315
-tokens_revision: null
+tokens_revision: 1916405
 creado: 2026-12-14
 actualizado: 2026-12-15
 dependencias: [TASK-195a, TASK-196b]
@@ -72,9 +72,12 @@ Ensayo con un subagente sin contexto en el repo E2E, con la revisión IA de la s
 | 2026-12-15T21:12:33Z | implementacion | agente:a2140303f6b3fdc9f | 8 | 30713 | 29091 | 3199 | 0 | 63011 | - | - |
 | 2026-12-15T21:12:33Z | implementacion | agente:a614de2a974b3d356 | 42 | 82781 | 1265882 | 11485 | 1 | 1360190 | - | - |
 | 2026-12-15T21:12:33Z | implementacion | agente:afacb9ea7a81554c1 | 42 | 61725 | 1199471 | 10269 | 1 | 1271507 | - | - |
+| 2026-12-15T21:17:39Z | revision | agente:add38ac0e6fc8bfc3 | 16 | 69669 | 579872 | 5927 | 4 | 655484 | 1 | rust-wasm-reviewer |
+| 2026-12-15T21:17:39Z | revision | agente:ac45fa43ba7c5f4f6 | 28 | 80101 | 1170289 | 10503 | 3 | 1260921 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 36d0c818
 - code-quality-reviewer — 36d0c818
 - 4D — 36d0c818: helper buscado (se amplia `guias_dicen_lo_que_exige_a_la_persona` de la 195a; ni lector ni test nuevos), usos buscados (`tc2 finish TASK-001` solo en las dos guias; su tramo ya lo leia el test), criterios citados (C1 y la D2 del plan: G7 de la tanda 2), 2 mutaciones (sin la frase de finish en ingles, sin revision-ia=ok en espanol: rojo las dos)
+- 4D menores — 29c2ac19: usos buscados (el tramo de finish solo lo lee guias_dicen_lo_que_exige_a_la_persona), 1 test mutado (token fuera del parrafo de finish: rojo)
