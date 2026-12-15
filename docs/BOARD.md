@@ -32,17 +32,16 @@ TASK-201   tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de
 TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 3
+## En diseno (01-en-diseno) — 2
 
 ```text
 ID         Titulo                                                                           Asignado
 ---------  -------------------------------------------------------------------------------  --------------------
 TASK-064c  tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)  charlie.bk@gmail.com
 TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                                    charlie.bk@gmail.com
-TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                             charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 207
+## Terminadas (04-terminadas) — 208
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -251,6 +250,7 @@ TASK-193a  manifiestos, test xtask y ensayo con la forma real (parte a de TASK-1
 TASK-193b  release, cli.lock por PR e instalacion real (parte b de TASK-193)                                                            charlie.bk@gmail.com
 TASK-195a  guia y test en el repo (parte a de TASK-195)                                                                                 charlie.bk@gmail.com
 TASK-196a  ADR, workflow, lint y tests en el repo (parte a de TASK-196)                                                                 charlie.bk@gmail.com
+TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                                                                         charlie.bk@gmail.com
 TASK-202a  skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)                                                              agente-claude
 TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                                                      agente-claude
 TASK-204   E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b)                                             agente-claude

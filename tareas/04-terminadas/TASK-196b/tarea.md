@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [revision, ci, lote]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
 asignado_a: charlie.bk@gmail.com
@@ -70,6 +70,7 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 | 2026-12-15T13:40:24Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-15T13:40:25Z | start | automatico | persona | 0.22.0 |
 | 2026-12-15T19:31:23Z | review | automatico | persona | 0.22.0 |
+| 2026-12-15T20:05:34Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -88,3 +89,10 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 
 - 2026-12-15T19:42:36Z: ronda 1; commit revisado 33cc939e93a6429b9962d1864bcea88a187dc151; commit verificado f9c350b9cb7ecdd5950e71b3b370b2c2c75757cf; ficheros: crates/tc2/tests/plataforma_e2e.rs; corregidos: ninguno; pendientes: ninguno
 - 4D menores — f9c350b9: usos buscados (el bucle y las aserciones solo estan en lote_real_contra_github), 0 tests mutados (la prueba es #[ignore] contra GitHub real: no se relanza solo para mutarla; clippy -D warnings y compilacion en verde)
+
+## Duracion
+
+- Estimada: 185 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 385 min
+- Paso de la hora: 385 min reales frente a 185 estimados
+- Cierre (finish): 1366 s, de 2026-12-15T19:42:48Z a 2026-12-15T20:05:34Z
