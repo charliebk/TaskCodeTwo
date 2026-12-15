@@ -29,12 +29,12 @@ Parte b del troceo de TASK-193 (Plugin instalable desde el marketplace (N6)), pa
 La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la instalacion con `/plugin` probada de punta a punta.
 
 ## Criterios de aceptacion
-- [ ] `distribucion::clase_de_tag` da `Prerelease` para `v<version>` cuando la version del workspace ya lleva sufijo, con test en `crates/distribucion`; `crates/tc2/tests/actualizar_cli.rs` sigue en verde con una version anterior fija; `cargo xtask comprobar-tag v0.1.0-rc.1` dice `prerelease`
-- [ ] Workspace, `plugin/.claude-plugin/plugin.json` y `.claude-plugin/marketplace.json` (version y `ref` `plugin-v0.1.0-rc.1`) en `0.1.0-rc.1`, con `cargo test -p tc2 --test plugin` en verde
-- [ ] Prerelease `v0.1.0-rc.1` publicada con `verificar-release` en verde; si se corta a medias, se sigue `docs/distribucion/releases.md:65-69` sin mover tags
-- [ ] `plugin/cli.lock` generado con `cargo xtask cli-lock <SHA256SUMS publicado> --tag v0.1.0-rc.1`, con un test en `xtask/src/lanzadores.rs` que lo lee con `leer_lock_con_los_dos` y exige la version del workspace y una `base_url` con `v0.1.0-rc.1`
-- [ ] Tag `plugin-v0.1.0-rc.1` sobre el commit del lock, con `git ls-remote --tags origin plugin-v0.1.0-rc.1` como evidencia; el orden escrito en `docs/distribucion/releases.md` (y corregidas sus lineas 40-43: solo la estable exige `main`); la siguiente version de desarrollo NO se sube en esta tarea
-- [ ] `docs/distribucion/instalar.md` con la evidencia de `claude plugin marketplace add`, `claude plugin install taskcodetwo@taskcodetwo-marketplace` y `tc2 version` lanzado por ruta absoluta dentro del plugin instalado, con `CLAUDE_CONFIG_DIR` y la cache aislados, la foto antes y despues de `~/.claude/plugins` y `~/.claude.json`, el sistema probado y lo que no se verifico
+- [x] `distribucion::clase_de_tag` da `Prerelease` para `v<version>` cuando la version del workspace ya lleva sufijo, con test en `crates/distribucion`; `crates/tc2/tests/actualizar_cli.rs` sigue en verde con una version anterior fija; `cargo xtask comprobar-tag v0.1.0-rc.1` dice `prerelease`
+- [x] Workspace, `plugin/.claude-plugin/plugin.json` y `.claude-plugin/marketplace.json` (version y `ref` `plugin-v0.1.0-rc.1`) en `0.1.0-rc.1`, con `cargo test -p tc2 --test plugin` en verde
+- [x] Prerelease `v0.1.0-rc.1` publicada con `verificar-release` en verde; si se corta a medias, se sigue `docs/distribucion/releases.md:65-69` sin mover tags
+- [x] `plugin/cli.lock` generado con `cargo xtask cli-lock <SHA256SUMS publicado> --tag v0.1.0-rc.1`, con un test en `xtask/src/lanzadores.rs` que lo lee con `leer_lock_con_los_dos` y exige la version del workspace y una `base_url` con `v0.1.0-rc.1`
+- [x] Tag `plugin-v0.1.0-rc.1` sobre el commit del lock, con `git ls-remote --tags origin plugin-v0.1.0-rc.1` como evidencia; el orden escrito en `docs/distribucion/releases.md` (y corregidas sus lineas 40-43: solo la estable exige `main`); la siguiente version de desarrollo NO se sube en esta tarea
+- [x] `docs/distribucion/instalar.md` con la evidencia de `claude plugin marketplace add`, `claude plugin install taskcodetwo@taskcodetwo-marketplace` y `tc2 version` lanzado por ruta absoluta dentro del plugin instalado, con `CLAUDE_CONFIG_DIR` y la cache aislados, la foto antes y despues de `~/.claude/plugins` y `~/.claude.json`, el sistema probado y lo que no se verifico
 
 ### Tras el cierre
 - [ ] `git merge-base --is-ancestor plugin-v0.1.0-rc.1 develop` tras el merge `--no-ff`
@@ -46,6 +46,12 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 | 2026-12-15T01:33:22Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T08:49:34Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-15T08:49:39Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 05b8d3a9
+- code-quality-reviewer — 05b8d3a9
+- 4D — 05b8d3a9: helper buscado (`clase_de_tag` ampliada en su sitio, `elegir` de `actualizar_cli.rs` ya aceptaba las dos formas, `leer_lock_con_los_dos` para el lock, `cargo xtask cli-lock` para generarlo), usos buscados (el corte del sufijo solo estaba en `install.sh` e `install.ps1`; `0.0.0` atado al workspace solo en `actualizar_cli.rs:176`), criterios citados (los 6), 10 tests mutados (`clase_de_tag` sin la rama nueva: rojo; lock con version, base, protocolo o fichero cambiados: rojo los 4; url ssh, ref y nombre en `plugin.rs`: rojo; instaladores: el primer ensayo con la version nueva fallo en las 6 plataformas sin el arreglo y paso con el, run 49508691830 frente a 49514587983)
 
 ## Coste
 
