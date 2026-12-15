@@ -511,10 +511,12 @@ con Claude Code 2.1.347:
   `~/.claude/plugins/*.json` ni `~/.claude.json` mencionan el plugin o el
   marketplace después de la prueba.
 
-**No verificado:** `marketplace add charliebk/TaskCodeTwo` desde GitHub:
-clona, pero el `develop` publicado aún no trae `.claude-plugin/` (el local
-iba 140 commits por delante el 2026-12-15); funciona en cuanto se sube.
-macOS y Linux por el marketplace (los lanzadores sí, en
+Con `develop` ya publicado, el camino de las dos órdenes de arriba
+(`marketplace add charliebk/TaskCodeTwo` desde GitHub) también se probó con
+otra configuración aislada: instala y el `tc2` del plugin dice
+`tc2 0.1.0-rc.1`.
+
+**No verificado:** macOS y Linux por el marketplace (los lanzadores sí, en
 `lanzador-ensayo`), Windows ARM, `/plugin` dentro de una sesión interactiva
 (se usó la orden `claude plugin`, que es la misma operación) y que las skills
 del plugin se carguen en una sesión.

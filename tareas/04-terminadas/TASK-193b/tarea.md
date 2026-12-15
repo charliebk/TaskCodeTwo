@@ -37,7 +37,7 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 - [x] `docs/distribucion/instalar.md` con la evidencia de `claude plugin marketplace add`, `claude plugin install taskcodetwo@taskcodetwo-marketplace` y `tc2 version` lanzado por ruta absoluta dentro del plugin instalado, con `CLAUDE_CONFIG_DIR` y la cache aislados, la foto antes y despues de `~/.claude/plugins` y `~/.claude.json`, el sistema probado y lo que no se verifico
 
 ### Tras el cierre
-- [ ] `git merge-base --is-ancestor plugin-v0.1.0-rc.1 develop` tras el merge `--no-ff`
+- [x] `git merge-base --is-ancestor plugin-v0.1.0-rc.1 develop` tras el merge `--no-ff` (2026-12-15: alcanzable desde `origin/develop` tras subir develop en a127665e; y `claude plugin marketplace add charliebk/TaskCodeTwo` + `install` desde GitHub, con config aislada, dan `tc2 0.1.0-rc.1`)
 
 ## Resultado
 
