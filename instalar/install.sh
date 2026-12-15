@@ -263,7 +263,8 @@ main() {
   case "$version" in
     '' | *[!0-9A-Za-z.-]*) fallo "version no valida: '$version'" "usa una version como 2.0.0 o 2.0.0-rc.1" ;;
   esac
-  # Un tag de prerelease es v<version>-<sufijo>; el binario lleva <version>.
+  # Un tag de prerelease es v<version>-<sufijo>; el binario lleva <version>,
+  # salvo que la version ya traiga el sufijo (abajo, con SHA256SUMS).
   version_bin=${version%%-*}
   base=${TC2_BASE_URL:-https://github.com/$REPO/releases/download/v$version}
   base=${base%/}
@@ -305,6 +306,14 @@ main() {
   decir "instalando tc2 $version ($alias_p12) desde $base"
   descargar "$base/SHA256SUMS" "$tmp/SHA256SUMS" ||
     fallo "no se pudo bajar $base/SHA256SUMS" "comprueba la version en https://github.com/$REPO/releases y la conexion"
+  # Una version con sufijo propio (0.1.0-rc.1, TASK-193b) publica
+  # tc2-<version>-*: si SHA256SUMS lo trae, ese es el binario.
+  completo="tc2-$version-$alias_p12"
+  if [ "$version_bin" != "$version" ] &&
+    awk -v f="$completo" '$2 == f { e = 1 } END { exit !e }' "$tmp/SHA256SUMS"; then
+    version_bin=$version
+    fichero=$completo
+  fi
   esperado=$(awk -v f="$fichero" '$2 == f { print $1 }' "$tmp/SHA256SUMS")
   lineas=$(printf '%s\n' "$esperado" | grep -c .) || lineas=0
   if [ "$lineas" -ne 1 ]; then
