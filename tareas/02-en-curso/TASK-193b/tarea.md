@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, plugin]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-193-plugin-instalable-desde-el-marketplace-n
 asignado_a: charlie.bk@gmail.com
@@ -45,6 +45,7 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 |---|---|---|---|---|
 | 2026-12-15T01:33:22Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T08:49:34Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-15T08:49:39Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
