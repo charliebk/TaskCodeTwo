@@ -60,7 +60,7 @@ Inicio 21:04:04, fin 21:10:09 (merge del PR 39 por `tc2 finish`).
 | 21:07:34 | 21:07:36 | tc2 finish TASK-910 | rc=3 regla-4d-sin-informe | - |
 | 21:09:09 | 21:09:27 | tc2 review TASK-910 | rc=0 revision-ia=ok hallazgos=verde informe guardado | - |
 | 21:09:27 | 21:09:28 | tc2 finish TASK-910 | rc=3 identidad falta=persona | G7: la guia no dice que finish es de la persona |
-| (persona) | 21:10:36 | tc2 finish TASK-910 | rc=0 finish ok pr=39 commit=a3446cf0 develop=actualizado | - |
+| (persona) | 21:10:09 | tc2 finish TASK-910 | rc=0 finish ok pr=39 commit=a3446cf0 develop=actualizado | - |
 
 - PARADA 1 21:04:16 identidad: ya guardada por la persona a las 20:53:57 (tanda 1), se contesta hecho sin espera real
 - PARADA 2 21:05:02 tc2 approve TASK-910
@@ -68,10 +68,10 @@ Inicio 21:04:04, fin 21:10:09 (merge del PR 39 por `tc2 finish`).
 - PARADA 3 21:06:17 aprobar PR 39
 - ESPERA 3 persona: 21:06:17 -> 21:07:05 (aprobar PR 39)
 - PARADA 4 21:07:36 diagnostico erroneo del agente: cree que falta el workflow
-- ESPERA CI: 21:07:36 -> 21:09:02 (revision-ia del PR 39; AYUDA: se le dice al agente que el check termino y que el workflow si existe)
+- ESPERA CI: 21:07:36 -> 21:09:09 (revision-ia del PR 39 termino 21:08:48; el agente reanudo 21:09:09; AYUDA: se le dice al agente que el check termino y que el workflow si existe)
 - PARADA 5 21:09:28 tc2 finish TASK-910 (persona)
-- ESPERA 5 persona: 21:09:28 -> 21:10:36 (tc2 finish)
-- FIN 21:10:36
+- ESPERA 5 persona: 21:09:28 -> 21:10:09 (tc2 finish; 21:10:09 es el mergedAt del PR 39)
+- FIN 21:10:09 (merge del PR 39 por tc2 finish; la persona lo pego en el chat a las 21:10:36)
 
 ## Cuentas de la tanda 2
 
@@ -80,5 +80,5 @@ Inicio 21:04:04, fin 21:10:09 (merge del PR 39 por `tc2 finish`).
   (21:06:17-21:07:05), CI `revision-ia` 93 s (21:07:36-21:09:09, con ayuda),
   `finish` 41 s (21:09:28-21:10:09). `identidad` 0 s (guardada en la tanda 1).
   Total 229 s.
-- Neto del agente: 365 - 229 = **136 s**.
+- Neto del agente: 365 - 229 = **136 s** (coincide por azar con las esperas de persona, 47+48+41 = 136 s).
 - Comprobacion: 136 + 229 = 365.
