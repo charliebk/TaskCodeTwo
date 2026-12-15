@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 809792
 tokens_implementacion: 5725901
-tokens_revision: null
+tokens_revision: 1179680
 creado: 2026-12-15
 actualizado: 2026-12-15
 dependencias: [TASK-202b]
@@ -35,12 +35,14 @@ Reformulada el 2026-12-15 por decision de Carlos. Se probo TaskCodeTwo privado y
 **Evidencia** (2026-12-15):
 - Criterio 1: `gh api repos/charliebk/TaskCodeTwo` -> `visibility: public`; `rulesets` -> 0 y `branches/{develop,main}/protection` -> 404 «Branch not protected», igual que antes del cambio (el repo E2E tampoco tiene rulesets). develop subido: `ad81e38c9a111e0ca8c95fed6301646a6ca95e3a`, con `plugin/skills/rust-wasm-reviewer/SKILL.md` en GitHub (`gh api .../contents/...?ref=ad81e38c`).
 - Repo E2E: el llamador `revision-ia.yml` de `main` (sin entradas `plugin-*`) y el `verificacion.yml` de `develop` pasan de `@a606ecf1` a `@ad81e38c`; PR #32 (`fix/task-900-humo-196b`) con un commit nuevo `e2e/src/suma.rs` (head `5e1ef9f`).
-- Criterio 2: run `verificacion` 49586214543 success; run `revision-ia` 49586335451 success en los cuatro jobs (preparar, consultar, validar, publicar); `referenced_workflows` = `charliebk/TaskCodeTwo/.github/workflows/revision-ia.yml@ad81e38c...`. Artefacto `revision-ia-prompts` (`gh run download`):
+- Criterio 2: run `verificacion` 49586214543 success; run `revision-ia` 49586335451 success en los cuatro jobs (`preparar`, `consultar`, `validar` y `revision-ia`, el que publica); en el log de `preparar`, el checkout de `charliebk/TaskCodeTwo` con `path: tc2-src` usa `ref: ad81e38c9a111e0ca8c95fed6301646a6ca95e3a` (el SHA fijado, no `develop`); `referenced_workflows` = `charliebk/TaskCodeTwo/.github/workflows/revision-ia.yml@ad81e38c...`. Artefacto `revision-ia-prompts` (`gh run download`):
   - `resumen.txt`: `revisoras=taskcodetwo:code-quality-reviewer,taskcodetwo:rust-wasm-reviewer ... reglas=M05,S08,S12 avisos=tarea-no-leida:no-existe,complejidad-desconocida` — sin `taskcode-plugin:` ni `no-instalado` (grep sobre todo el artefacto: nada).
   - `detalle.json`: `skill` = `/home/runner/work/.../tc2-src/plugin/skills/<n>/SKILL.md` en las dos.
-  - `prompts/0.md` y `prompts/1.md`: cabecera «Tu SKILL.md» y la primera linea de «Que se revisa» de `git show ad81e38c:plugin/skills/<n>-reviewer/SKILL.md` («El orden importa: **correccion antes que estilo**...», «**Ownership, prestamos y lifetimes.**...»).
+  - `prompts/0.md` y `prompts/1.md`: cabecera «Tu SKILL.md» y el SKILL.md entero (revision: integro, CRLF normalizado; difiere del de la cache 0.22/0.23), empezando por la primera linea de «Que se revisa» de `git show ad81e38c:plugin/skills/<n>-reviewer/SKILL.md` («El orden importa: **correccion antes que estilo**...», «**Ownership, prestamos y lifetimes.**...»).
   - Check `revision-ia` publicado en `5e1ef9f` por la App 5846307: `completed success`, «revision-ia: verde (ronda=1 criticos=0 importantes=0 menores=1)».
 - Una consulta real (dos revisoras) con la cuota OAuth de la suscripcion, aceptada por Carlos.
+
+**Revision**: ronda 1 de code-quality, aprobada con correcciones; MEN-1 (nombre del cuarto job) y MEN-2 (la asercion por fragmento no prueba el SHA: se cita el log del checkout) corregidos en este Resultado.
 
 **Notas**: el contraejemplo con el run viejo (49556387219) no aplica: fallo en `preparar` y no dejo artefacto. `avisos=tarea-no-leida` es esperado (la rama `fix/task-900-...` no tiene tarea en el E2E). Topoplanet es privado y sin entornos (GitHub Free): su revision IA no tiene `revisor`; fuera de esta tarea.
 
@@ -64,3 +66,8 @@ Reformulada el 2026-12-15 por decision de Carlos. Se probo TaskCodeTwo privado y
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15T16:11:54Z | diseno | agente:a2cdb91bf7b5c0182,a2976f176f550c5ae,a67b09b3f282172fc | 44 | 142339 | 645138 | 22271 | 32 | 809792 | - | - |
 | 2026-12-15T16:17:23Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 42 | 9950 | 5709259 | 6650 | 0 | 5725901 | - | - |
+| 2026-12-15T16:20:22Z | revision | agente:a64a5edb5bf8fb0ae | 28 | 93797 | 1077794 | 8061 | 3 | 1179680 | 1 | - |
+
+## Verificacion de documentacion
+
+- 2026-12-15T16:20:27Z: la tarea solo cambia documentacion (16 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
