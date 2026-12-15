@@ -297,6 +297,7 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
         };
         let plan = pos("\ntc2 plan TASK-001");
         let identidad = pos("\ntc2 identidad");
+        assert!(identidad < plan, "{fichero}: identidad va despues de plan");
         let tramo = &guia[identidad..plan];
         for buscado in ["TC2_TOKEN_PERSONA", "terminal", "identidad cache=falta"] {
             assert!(
@@ -319,7 +320,8 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
         }
         let finish = pos("\ntc2 finish TASK-001");
         let tramo = &guia[finish..];
-        let fin = tramo.find("\n## ").unwrap_or(tramo.len());
+        // Hasta el siguiente encabezado, del nivel que sea.
+        let fin = tramo.find("\n#").unwrap_or(tramo.len());
         let tramo = &tramo[..fin];
         for buscado in ["revision-ia", "regla-4d-sin-informe", "](ci/revision-ia.md"] {
             assert!(
@@ -327,9 +329,16 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
                 "{fichero}: «{buscado}» no va tras finish"
             );
         }
+        // El enlace de la entrada lleva a la seccion que instala el workflow,
+        // y esa seccion sigue existiendo con ese titulo.
         assert!(
-            ruta("ci/revision-ia.md").is_file(),
-            "falta docs/ci/revision-ia.md"
+            guia.contains("](ci/revision-ia.md#lo-que-hay-que-crear-la-persona)"),
+            "{fichero}: sin el enlace a la seccion que instala el workflow"
+        );
+        let revision = std::fs::read_to_string(ruta("ci/revision-ia.md")).unwrap();
+        assert!(
+            revision.contains("\n## Lo que hay que crear (la persona)"),
+            "docs/ci/revision-ia.md sin la seccion del ancla"
         );
     }
 }

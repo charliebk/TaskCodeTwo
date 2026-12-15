@@ -19,7 +19,7 @@ tc2 identidad
 `doctor` says what is missing and how to fix it; if it fails, stop and fix it
 first. **You run** `identidad` **in your terminal** (not the agent, not a `!`
 line in Claude Code), with your token in `TC2_TOKEN_PERSONA`: it verifies your
-account and caches it. Without it, `plan` is refused with `identidad cache=falta`.
+account (your name in the tasks) and caches it for 7 days. Without it, `plan` is refused with `identidad cache=falta`.
 
 ## 2. Create the task
 
@@ -72,10 +72,10 @@ It takes several paths. `tc2` makes the commits, branches and pushes.
 tc2 review TASK-001
 ```
 
-`review`, from the task folder, pushes the branch and opens the PR/MR (`pr=N`),
+`review` (with `tc2` on the PATH, also from the step 4 folder) pushes the branch and opens the PR/MR (`pr=N`),
 which starts the AI review in CI (check `revision-ia`). With the checks green, a
 person who is not the agent approves the PR/MR. Write what was done and what
-was not in a `resultado.md` outside the repo and publish it from the project
+was not in a `resultado.md` outside the repo (here, next to it) and publish it from the project
 root. Then close:
 
 ```text
@@ -85,12 +85,12 @@ tc2 finish TASK-001
 
 `finish` merges it into `develop` and finishes the task. It needs the
 `revision-ia` report: without the workflow it stops with `regla-4d-sin-informe`,
-and rerunning `review` does not fix it: install it ([AI review](ci/revision-ia.md)).
+and rerunning `review` does not fix it: install it ([AI review](ci/revision-ia.md)); with the workflow and the check not yet finished, wait and rerun `review`.
 
 ## Shortcut: automatic mode
 
 With the TaskCode 2 plugin, `/auto TASK-001` chains steps 3 to 5 and stops
-only at the two gates.
+only at the two gates; without the plugin, the commands above do the same.
 
 ## If something fails
 

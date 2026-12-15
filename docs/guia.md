@@ -18,8 +18,8 @@ tc2 identidad
 
 `doctor` dice qué falta y cómo arreglarlo; si falla, para y arréglalo antes de
 seguir. `identidad` la lanzas **tú en tu terminal** (no el agente ni una línea
-`!` de Claude Code), con tu token en `TC2_TOKEN_PERSONA`: verifica tu cuenta y la
-guarda en caché. Sin ella, `plan` se rechaza con `identidad cache=falta`.
+`!` de Claude Code), con tu token en `TC2_TOKEN_PERSONA`: verifica tu cuenta (tu nombre en las
+tareas) y la guarda en caché 7 días. Sin ella, `plan` se rechaza con `identidad cache=falta`.
 
 ## 2. Da de alta la tarea
 
@@ -72,10 +72,10 @@ Admite varias rutas. `tc2` hace los commits, las ramas y los push.
 tc2 review TASK-001
 ```
 
-`review`, desde la carpeta de la tarea, sube la rama y abre el PR/MR (`pr=N`),
+`review` (con `tc2` en el PATH, también desde la carpeta del paso 4) sube la rama y abre el PR/MR (`pr=N`),
 que lanza en la CI la revisión IA (check `revision-ia`). Con los checks en
 verde, una persona que no sea el agente aprueba el PR/MR. Escribe qué se hizo y
-qué no en un `resultado.md` fuera del repo y publícalo desde la raíz del
+qué no en un `resultado.md` fuera del repo (aquí, junto a él) y publícalo desde la raíz del
 proyecto. Entonces, cierra:
 
 ```text
@@ -85,12 +85,12 @@ tc2 finish TASK-001
 
 `finish` lo integra en `develop` y deja la tarea terminada. Exige el informe de
 `revision-ia`: sin el workflow para con `regla-4d-sin-informe`, y relanzar
-`review` no lo arregla: instala el workflow ([revisión IA](ci/revision-ia.md)).
+`review` no lo arregla: instala el workflow ([revisión IA](ci/revision-ia.md)); con el workflow y el check sin terminar, espera y relanza `review`.
 
 ## Atajo: el modo automático
 
 Con el plugin de TaskCode 2, `/auto TASK-001` encadena los pasos 3 a 5 y para
-solo en las dos puertas.
+solo en las dos puertas; sin el plugin, las órdenes de arriba hacen lo mismo.
 
 ## Si algo falla
 
