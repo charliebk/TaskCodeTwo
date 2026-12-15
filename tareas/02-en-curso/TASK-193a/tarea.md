@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, plugin]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-193-plugin-instalable-desde-el-marketplace-n
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-15T00:22:44Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T00:28:33Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-15T00:28:34Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
