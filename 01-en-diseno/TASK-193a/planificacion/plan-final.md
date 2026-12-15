@@ -3,7 +3,7 @@
 (Consolidado por el unificador a partir de 2 roles lanzados en paralelo: arquitectura y riesgos. Son 2 porque la complejidad declarada es media y la heuristica, simple; se toma la mayor. Los desacuerdos se senalan, no se promedian. Este plan no vale hasta que una persona lo apruebe con `taskctl approve`.)
 
 ## Enfoque propuesto
-Duracion estimada: 125 min
+Duracion estimada: 55 min (parte a del troceo; la tarea entera estimaba 125 min)
 Senales: 5 ficheros de codigo o configuracion (2 JSON, `xtask/src/plugin.rs`, `xtask/Cargo.toml`, `release.yml`), mas `plugin/cli.lock` e `instalar.md`; 3 capas (manifiestos, test xtask, CI de release); 3 criterios, y el 3 depende de una release publicada. Supera los 60 min, asi que se trocea.
 - Se crean `.claude-plugin/marketplace.json` en la raiz (`"source": "./plugin"`) y `plugin/.claude-plugin/plugin.json`, los dos con nombre `taskcodetwo` y la version del workspace (arquitectura).
 - Se crea `xtask/src/plugin.rs` (`#[cfg(test)]`), que comprueba nombre, version y source. Tolera que falte `cli.lock` hasta la primera release y despues lo exige (arquitectura).
@@ -69,3 +69,7 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 - [ ] Release (pre) publicada segun la decision humana, con `verificar-release` en verde (o, si se elige no publicar, constancia escrita de que la prueba va contra 127.0.0.1)
 - [ ] `plugin/cli.lock` generado con `cargo xtask cli-lock` desde el `SHA256SUMS` publicado, entrado por PR, y `cargo test -p xtask plugin` exigiendolo
 - [ ] Evidencia de `claude plugin marketplace add`, `claude plugin install taskcodetwo` y `tc2 --version` en `docs/distribucion/instalar.md`, con el sistema probado y lo que no se verifico
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-15: TASK-193a, TASK-193b, todas en la misma rama. Este plan es el de TASK-193a; las demas partes se planifican al empezarlas.
