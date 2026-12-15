@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2742957
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
@@ -37,3 +37,9 @@ revision-ia.yml lee las skills de las revisoras de charliebk/TaskCode, que ahora
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-15T13:59:07Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15T14:06:13Z | diseno | agente:a088473d8713c782a,a5ba3fa86046d62d6,a399c564384be5e81,adcf8d320837fa3c1 | 120 | 224942 | 2472462 | 45433 | 105 | 2742957 | - | - |
