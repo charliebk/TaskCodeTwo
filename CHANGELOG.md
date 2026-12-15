@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-195b (fix) — ensayo hasta finish (parte b de TASK-195) (2026-12-15)
 - TASK-196b (feature) — token, secreto y lote E2E real (parte b de TASK-196) (2026-12-15)
 - TASK-204 (fix) — E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b) (2026-12-15)
 - TASK-202b (fix) — workflow sin plugin externo y E2E (parte b de TASK-202) (2026-12-15)

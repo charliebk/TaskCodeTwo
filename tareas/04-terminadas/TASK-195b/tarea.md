@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [documentacion, guia]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
 asignado_a: agente-claude
@@ -62,6 +62,7 @@ Ensayo con un subagente sin contexto en el repo E2E, con la revisión IA de la s
 | 2026-12-15T20:12:47Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-15T20:12:48Z | start | automatico | persona | 0.22.0 |
 | 2026-12-15T21:12:33Z | review | automatico | persona | 0.22.0 |
+| 2026-12-15T21:43:25Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -85,3 +86,10 @@ Ensayo con un subagente sin contexto en el repo E2E, con la revisión IA de la s
 ## Verificacion ligera
 
 - 2026-12-15T21:17:46Z: ronda 1; commit revisado 6761b1f0f838d868be74135436ca8362a4c0fdbc; commit verificado 105d9d9fd39a86fd71883a7dabae1691dba92ddf; ficheros: crates/tc2/tests/referencia.rs; corregidos: ninguno; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 90 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 91 min
+- Paso de la hora: 91 min reales frente a 90 estimados
+- Cierre (finish): 1535 s, de 2026-12-15T21:17:50Z a 2026-12-15T21:43:25Z
