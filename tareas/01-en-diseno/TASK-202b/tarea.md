@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [ci]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -31,3 +31,9 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 ## Criterios de aceptacion
 - [ ] `revision-ia.yml` sin checkout externo ni entradas `plugin-*`, lint y test actualizados (`cargo test -p xtask`)
 - [ ] PR real en el E2E con el llamador al SHA nuevo pasa `preparar`, con la asercion sobre el artefacto citada en el Resultado
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-15T15:01:42Z | plan | automatico | persona | 0.22.0 |
