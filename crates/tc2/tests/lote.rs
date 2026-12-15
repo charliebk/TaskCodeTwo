@@ -180,13 +180,8 @@ fn pendiente() -> Informe {
         .con_lista("falta", vec!["revision-ia".to_owned()])
 }
 
-/// El informe del revisor doble para `sha` en la ronda `ronda`.
-fn informe(sha: &str, ronda: u32, verde: bool) -> RevisionPublicada {
-    informe_con(sha, ronda, verde, false)
-}
-
-/// Como [`informe`]; con `critico`, el hallazgo abierto es CRITICO
-/// (TASK-091a).
+/// El informe del revisor doble para `sha` en la ronda `ronda`; con
+/// `critico`, el hallazgo abierto es CRITICO (TASK-091a).
 fn informe_con(sha: &str, ronda: u32, verde: bool, critico: bool) -> RevisionPublicada {
     let (veredicto, importantes, estado) = if verde {
         ("verde", 0, "cerrado")
