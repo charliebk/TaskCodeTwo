@@ -47,8 +47,12 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el mot
 - Un E2E real de 2-3 tareas con script en vez de agente — solo si (b)/(c) — `git log --first-parent origin/lote/<n>` distinto del diario — testing.
 
 ## Troceo
-- 091-1: ampliar `lote.rs` (10 tareas, mutacion, diario, reanudar) — 45 min, no depende de la decision de gasto.
-- 091-2: ensayo E2E y `evidencia/` — 45 min, depende de la decision humana de abajo.
+
+### Parte a: ampliar lote.rs a 10 tareas
+`crates/tc2/tests/lote.rs` con dobles: 10 tareas con una en rojo, una con CRITICO y una dependiente; mutacion de la puerta forzada a verde; diario con motivo y dependientes; muerte tras merge y `--reanudar` sin repetir. 45 min, sin red ni gasto.
+
+### Parte b: lote real de 4 tareas en el E2E
+Ampliar `lote_real_contra_github` (TASK-196b) o una prueba hermana `#[ignore]`: 4 tareas, dos que se integran con `revision-ia` verde, una en rojo que se aparta y su dependiente; PR final con informe; evidencia en `evidencia/`. 45 min; una ronda de revision IA de la suscripcion por tarea integrada. Depende de la parte a.
 
 ## Lo que necesita decision de una persona
 - Salida (a), RECOMENDADA: bloquear TASK-091 hasta una tarea nueva «revision IA sin API de pago»; respeta «sin gasto», pero retrasa F9-4b. Solo 091-1 puede adelantarse.
@@ -64,3 +68,7 @@ queda bloqueada hasta la tarea nueva «Revision IA sin API de pago» (TASK-196),
 que pasa a ser su dependencia. No se aprueba ni se trocea hasta entonces; si
 Carlos autoriza gasto y secretos en el repo E2E (salida b), se retoma desde
 aqui con `/taskcode-plugin:approve TASK-091`.
+
+## Actualizacion (2026-12-16, decidido por Carlos)
+
+El bloqueo de la salida (a) ya no existe: TASK-196b dejo `revision-ia` con `CLAUDE_CODE_OAUTH_TOKEN` (cuota de la suscripcion, sin API de pago) y un lote real de 2 tareas integradas con su check verde (`lote_real_contra_github`). Carlos decide trocear en 091a y 091b y que el lote real sea de **4 tareas** (dos integradas, una en rojo apartada y su dependiente); el «10» se prueba en local con dobles en la parte a.
