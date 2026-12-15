@@ -26,6 +26,9 @@ dependencias: []
 
 GitHub bloquea por defecto pull_request_target en repos publicos (startup_failure del run 49640734884 del E2E, TASK-195b): el check carril que exige puertas.rs no se publica y tc2 init --aplicar-puertas se rechaza con puertas-sin-origen en cualquier repo publico. Hoy el E2E funciona con una politica de Actions creada a mano (id 33943).
 
+Segundo fallo del mismo camino (TASK-195b): `preparar_puertas` (`plataforma/github.rs`) lee los check-runs de la cabeza de `develop`; tras mergear un PR con merge commit esa cabeza no tiene checks (no corre CI en el merge), asi que `init --aplicar-puertas` sigue en `puertas-sin-origen`. En el E2E se esquivo con un fast-forward de develop al head del PR #37.
+
 ## Criterios de aceptacion
 - [ ] carril se publica en un repo publico sin politica de Actions especial (por ejemplo con pull_request y workflow_run, como revision-ia), con evidencia de un run real en el repo E2E tras borrar la politica 33943
 - [ ] docs/ci/carril.md y la guia de init dicen el llamador nuevo y tc2 init --aplicar-puertas sale ok en el E2E
+- [ ] tc2 init --aplicar-puertas reconoce los checks de un develop integrado con merge commit (por ejemplo, leyendo el segundo padre o el PR mergeado), con test
