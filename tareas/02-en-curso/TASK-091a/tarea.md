@@ -38,8 +38,17 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] lote.rs lleva un lote de 10 tareas con una en rojo, una con CRITICO y una dependiente: integra las demas, aparta esas tres con su motivo en el diario y nunca integra en rojo (mutacion de la puerta forzada a verde: rojo)
-- [ ] lote.rs mata el lote tras un merge y antes de `integrada`; `tc2 lote --reanudar` reconcilia sin repetir la integracion
+- [x] lote.rs lleva un lote de 10 tareas con una en rojo, una con CRITICO y una dependiente: integra las demas, aparta esas tres con su motivo en el diario y nunca integra en rojo (mutacion de la puerta forzada a verde: rojo)
+- [x] lote.rs mata el lote tras un merge y antes de `integrada`; `tc2 lote --reanudar` reconcilia sin repetir la integracion
+
+## Resultado
+
+**Implementado** (96ed6c56, solo `crates/tc2/tests/lote.rs`; `lote/` sin tocar, como pedia el plan):
+- C1: `lote_de_diez_aparta_rojo_critico_y_dependiente`. 10 tareas; el doble de la CI da siempre rojo a TASK-003 (IMPORTANTE) y a TASK-006 (CRITICO), y TASK-007 depende de TASK-003. Asevera: integradas en orden 001, 002, 004, 005, 008, 009 y 010 (doble y trailers `Tarea:` del primer padre de `lote/noche`); un unico PR contra `develop`; en el diario `apartada` de 003 y 006 con `tope-con-bloqueantes` y de 007 con `depende-de-apartada`, y ninguna `integrada` de las tres. El doble gana `rojas` por tarea e `informe_con(.., critico)` (titulo `criticos=1`); `informe` delega en el, sin duplicar.
+- Mutacion de la puerta forzada a verde (`Dictamen::de_titulo`: `"rojo"` leido como `Verde`): el lote integra las 10 y el test sale rojo en el `assert_eq!` de integradas.
+- C2: lo cubre el test existente `corte_tras_merge_se_reconcilia` (TASK-087): corta tras el merge de TASK-001 y antes de `integrada`, y el relanzamiento reconcilia (`integrada` con `motivo: reconciliada` y su sha) sin integrarla otra vez. Ojo con el texto del criterio: tras una muerte no hace falta `--reanudar`, basta relanzar `tc2 lote`; `--reanudar` es para las paradas y lo cubre `reanudar_sin_repetir`. Mutacion (no anotar las reconciliadas, `lote/mod.rs`): rojo.
+
+**Evidencia**: `cargo test -p tc2 --test lote`: 14 passed, 0 failed (330,8 s; el nuevo, unos 210 s). `clippy -p tc2 --tests -D warnings` limpio.
 
 ## Transiciones
 
@@ -54,3 +63,8 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-13T13:40:10Z | diseno | agente:affaea9b33fd812e3,a472cc6ba0a03475d,a4be94cea5b3d515b,af9859f76632c1a58 | 34 | 143871 | 361698 | 16289 | 26 | 521892 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 96ed6c56
+- 4D — 96ed6c56: helper buscado (`repo`, `bucle`, `pedido`, `trailers`, `f.publicado` y el patron del diario de `rojo_aparta_con_dependientes_y_sigue`; `informe` delega en `informe_con`), usos buscados (`informe(` y `rojo` del doble: los otros tests siguen igual, 14/14), criterios citados (C1 y C2), 2 tests mutados (rojo leido como verde en `de_titulo`; reconciliadas sin anotar en `lote/mod.rs`: rojo los dos)
