@@ -29,8 +29,8 @@ Parte b del troceo de TASK-196 (Revision IA sin API de pago (subagente o suscrip
 Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; subir el SHA del llamador; lote de 2 tareas hasta `lote/<nombre>` con la evidencia del criterio 3. Depende de la parte a.
 
 ## Criterios de aceptacion
-- [ ] La persona ejecuta claude setup-token y CLAUDE_CODE_OAUTH_TOKEN queda en el entorno revisor de charliebk/taskcodetwo-e2e-github, sin ANTHROPIC_API_KEY (gh api .../environments/revisor/secrets)
-- [ ] Un lote de 2 tareas en el repo E2E integra en lote/<nombre> con 2 check-runs revision-ia success de la App 5846307, sin gasto de API, con la evidencia en el Resultado
+- [x] La persona ejecuta claude setup-token y CLAUDE_CODE_OAUTH_TOKEN queda en el entorno revisor de charliebk/taskcodetwo-e2e-github, sin ANTHROPIC_API_KEY (gh api .../environments/revisor/secrets)
+- [x] Un lote de 2 tareas en el repo E2E integra en lote/<nombre> con 2 check-runs revision-ia success de la App 5846307, sin gasto de API, con la evidencia en el Resultado
 
 ## Progreso (2026-12-15)
 
@@ -39,6 +39,29 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 - Parte c, humo: PR #32; `verificacion` 49556300759 success; `revision-ia` 49556387219 **failure en `preparar`**: el plugin de las skills revisoras (`charliebk/TaskCode`) es ahora `taskcode-labs/TaskCode` y es privado (`repository not found`). No se llamo al modelo: sin cuota gastada.
 - Decision de Carlos (2026-12-15): las skills revisoras pasan a TaskCodeTwo en una tarea nueva (TASK-202); esta tarea espera a que se cierre y despues repite el humo con el SHA nuevo.
 
+- Parte c, humo repetido tras TASK-202 y TASK-204 (llamadores del E2E al SHA ad81e38c, con las revisoras en `tc2-src/plugin`): PR #32 con `e2e/src/suma.rs`; `revision-ia` 49586335451 success en los cuatro jobs.
+- Parte d: `lote_real_contra_github` (`#[ignore]`, `crates/tc2/tests/plataforma_e2e.rs`) ejecutado contra el repo E2E. Dos intentos fallidos antes del verde, documentados en el Resultado.
+
+## Resultado
+
+**Implementado**
+- (a) `tests/lote.rs`: el doble `leer_revision`/`estado_puertas` filtra el origen del check como GitHub (e87310c0, mutaciones en Progreso).
+- (b) Repo E2E: `verificacion` en `lote/**`, `scripts/verificar.sh`, `revisor_id: 5846307`, llamador `revision-ia` con `checks: read` y `secrets: inherit` (hoy fijados a ad81e38c por TASK-204).
+- (d) `lote_real_contra_github`: el binario `tc2` del agente (App 5832411, sin terminal ni `TC2_TOKEN_PERSONA`) lleva un lote de dos tareas fix hasta el PR final, obedeciendo solo la linea de `tc2 lote` (como la skill `auto`); asevera los merges del primer padre de `lote/<n>` con trailer `Tarea:` y el check `revision-ia` de la App del revisor en el segundo padre; limpia PR y ramas aunque falle. `agente_git::identificar` sale de `EquipoReal` para reutilizarse (4D).
+- Fallo real encontrado y corregido (d7a20f80): con otra cabecera `Authorization` para el mismo servidor en el entorno (la que deja `actions/checkout` en `.git/config`, o la de quien lanza), git mandaba dos y GitHub respondia **400** al push de `lote/<n>` (`lote sinred etapa=crear-rama-lote motivo=push`; traza: `GET .../info/refs?service=git-receive-pack` -> `HTTP/1.1 400`, 2 cabeceras). `entorno_git` pone primero un `extraheader` vacio (vacia la lista) y despues el token. Test nuevo `el_agente_manda_una_sola_cabecera_aunque_el_clon_traiga_otra` (git real contra un servidor HTTP local): con la mutacion (sin vaciar) rojo; con el arreglo verde. `entorno_push_de_los_adaptadores` actualizado.
+
+**Evidencia**
+- C1: `gh api .../environments/revisor/secrets` -> `CLAUDE_CODE_OAUTH_TOKEN`, `TC2_APP_REVISOR_CLAVE`, `TC2_APP_REVISOR_ID`; `actions/secrets` total 0 (sin `ANTHROPIC_API_KEY`).
+- Humo (D3 i): run 49586335451; `consultar` lanza `claude -p --tools "" --disallowedTools "mcp__*" --strict-mcp-config --max-turns 1` y da `ok tokens=2+1351` y `ok tokens=2+3221` con `CLAUDE_CODE_OAUTH_TOKEN` (cuota de la suscripcion); `grep sk-ant-` sobre el artefacto `revision-ia-hallazgos` publicado: nada (rc=1).
+- C2 (tercer intento, 579,7 s, `test result: ok. 1 passed`): lote `e2e-1797361319-49292`, tareas TASK-907 y TASK-908 (PR #33 y #34 contra `lote/<n>`, MERGED), PR final #35 contra `develop`:
+  - merge 14fd4d4a (`Tarea: TASK-907`), segundo padre 04ba337d; check-run 152823545699 `success` «revision-ia: verde (ronda=1 criticos=0 importantes=0 menores=0)», App 5846307, run 49622593246 (`workflow_run`, success).
+  - merge 48ff744e (`Tarea: TASK-908`), segundo padre b8c19e86; check-run 152826464997 `success` «revision-ia: verde (ronda=1 ...)», App 5846307, run 49623562126 (success).
+  - Sin gasto de API: la revision usa `CLAUDE_CODE_OAUTH_TOKEN`; el repo no tiene `ANTHROPIC_API_KEY`.
+- Limpieza (D2): PR #35 cerrado sin merge, `lote/<n>` y ramas de las tareas borradas; PR #32 cerrado y su rama borrada; clon local borrado. Quedan en la rama de estado del E2E las altas TASK-900..908 (las de los intentos fallidos sin rama ni PR). Los llamadores siguen en `main`/`develop` del E2E para TASK-091 (D3 iii).
+
+**Intentos fallidos (no se relanzo a ciegas: cada uno tuvo su causa)**
+1. `sinred` en `crear-rama-lote`: las dos cabeceras (arreglado arriba).
+2. La prueba tomo `worktree=` (relativo al clon) relativo a su carpeta: `tc2 guardar` hizo un commit del bot en la rama de esta tarea (5699de1b, sin subir; quitado con `reset --hard` a d7a20f80 y borrada la carpeta). La prueba ahora junta la ruta con el clon y exige que exista (3dc82dfb). Ese intento acabo en `lote sinred ... fetch: no se pudo leer origin` tras 8 min en bucle; en el tercer intento no se repitio (no se investigo mas: anotado).
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -52,3 +75,8 @@ Persona: `claude setup-token` y secreto en el entorno `revisor` del repo E2E; su
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15T13:34:37Z | diseno | agente:aa883d3c62a4e1871,a71341366e782e803,a7967a5f618047576,ac7cef24dd91d5a55 | 106 | 214626 | 1879039 | 40706 | 73 | 2134477 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 3dc82dfb
+- 4D — 3dc82dfb: helper buscado (`agente_git::identificar` extraido de `EquipoReal::identificar`; `Arnes`, `Limpieza`, `agente_app`, `hasta_no_agotada`, `correr`, `valor` reutilizados; `entorno_git` unico sitio de la cabecera), usos buscados (`entorno_git(` solo en `entorno_push`; `GIT_CONFIG_KEY_0/VALUE_0` solo en su test; `token_del_arnes` busca por prefijo), criterios citados (C1 y C2; el arreglo de la cabecera bloqueaba C2), 1 test mutado (servidor HTTP local: sin vaciar, rojo) mas el E2E real
