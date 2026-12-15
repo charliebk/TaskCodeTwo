@@ -460,11 +460,15 @@ la tarea. La ejecución de la evidencia (adenda F6-4 de F1-8) no entra en
 F6-6 (decisión 3 de TASK-052).
 
 **Cambio de prefijo de las revisoras (TASK-202).** Los ids pasaron de
-`taskcode-plugin:<n>-reviewer` a `taskcodetwo:<n>-reviewer`. Un hallazgo
-abierto con el prefijo viejo no lo cierra la revisora con el nuevo: en un PR
-que ya tenía rondas antes de subir el `@sha` del llamador, la ronda siguiente
-se hace **completa** (sin equivalencia entre prefijos; decisión de la persona
-en TASK-202, adenda de [F1-15](../adr/F1-15-seleccion-de-skills-agentes-y-modelo.md)).
+`taskcode-plugin:<n>-reviewer` a `taskcodetwo:<n>-reviewer`, sin
+equivalencia entre prefijos (decisión de la persona en TASK-202, adenda de
+[F1-15](../adr/F1-15-seleccion-de-skills-agentes-y-modelo.md)). En un PR que ya
+tenía rondas antes de subir el `@sha` del llamador, la ronda sigue siendo
+incremental: `tc2 hallazgos abiertos` no encuentra elegida la revisora del
+prefijo viejo y reparte cada abierto grave por su fichero, como con cualquier
+revisora que deja de estar elegida. No hay modo de forzar una ronda
+completa: la ronda anterior se busca en los checks de los commits de la rama,
+no en el PR.
 
 ## Límites conocidos
 

@@ -501,37 +501,75 @@ const REPO_TC2: &str = "charliebk/TaskCodeTwo";
 
 /// TASK-202: las revisoras salen del plugin de TaskCodeTwo, al mismo SHA que
 /// el binario (`tc2-src/plugin`, prefijo `taskcodetwo`), nunca de un repo
-/// externo: sin entradas `plugin-*`, ningun checkout de otro repositorio y
-/// `PLUGIN`/`PLUGIN_NOMBRE` fijos. Lineas que no son comentario.
+/// externo. Sobre el arbol del YAML (bloque o flujo, claves con comillas,
+/// mayusculas indistintas): ninguna entrada `plugin-*` de `workflow_call`,
+/// ningun `actions/checkout` con `repository` distinto de [`REPO_TC2`] y,
+/// en el `env:` de los pasos, `PLUGIN` y `PLUGIN_NOMBRE` fijos (al menos una
+/// vez). Un `git clone` dentro de un `run:` queda fuera de esta regla.
 fn revisoras_del_propio_tc2(texto: &str) -> Vec<String> {
+    let raiz = match leer_yaml(texto) {
+        Ok(r) => r,
+        Err(e) => return vec![e],
+    };
     let mut errores = Vec::new();
-    let (mut plugin, mut nombre) = (false, false);
-    for linea in texto.lines() {
-        let t = linea.trim();
-        if t.starts_with('#') {
-            continue;
+    let pares = |n: Option<&Nodo>| -> Vec<(String, String)> {
+        match n {
+            Some(Nodo::Mapa(ps)) => ps
+                .iter()
+                .map(|(k, v)| {
+                    (
+                        k.to_ascii_lowercase(),
+                        v.texto().unwrap_or("").trim().to_owned(),
+                    )
+                })
+                .collect(),
+            _ => Vec::new(),
         }
-        let Some((clave, valor)) = t.split_once(':') else {
-            continue;
-        };
-        let valor = valor.trim();
-        if clave.starts_with("plugin-") && !clave.contains(' ') {
+    };
+    let entradas = raiz
+        .get("on")
+        .and_then(|o| o.get("workflow_call"))
+        .and_then(|w| w.get("inputs"));
+    for (clave, _) in pares(entradas) {
+        if clave.starts_with("plugin-") {
             errores.push(format!("entrada plugin-* no admitida: {clave}"));
-        } else if clave == "repository" && valor != REPO_TC2 {
-            errores.push(format!(
-                "checkout de un repository distinto de {REPO_TC2}: {valor}"
-            ));
-        } else if clave == "PLUGIN" {
-            plugin = true;
-            if valor != "${{ github.workspace }}/tc2-src/plugin" {
-                errores.push(format!("PLUGIN fuera de tc2-src/plugin: {valor}"));
+        }
+    }
+    let (mut plugin, mut nombre) = (false, false);
+    let jobs = match raiz.get("jobs") {
+        Some(Nodo::Mapa(js)) => js.iter().map(|(_, j)| j).collect(),
+        _ => Vec::new(),
+    };
+    for job in jobs {
+        let pasos = match job.get("steps") {
+            Some(Nodo::Lista(p)) => p.as_slice(),
+            _ => &[],
+        };
+        for paso in pasos {
+            let uses = paso.get("uses").and_then(Nodo::texto).unwrap_or("");
+            if uses.to_ascii_lowercase().starts_with("actions/checkout@") {
+                for (clave, valor) in pares(paso.get("with")) {
+                    if clave == "repository" && !valor.eq_ignore_ascii_case(REPO_TC2) {
+                        errores.push(format!(
+                            "checkout de un repository distinto de {REPO_TC2}: {valor}"
+                        ));
+                    }
+                }
             }
-        } else if clave == "PLUGIN_NOMBRE" {
-            nombre = true;
-            if valor != "taskcodetwo" {
-                errores.push(format!(
-                    "prefijo de revisoras distinto de taskcodetwo: {valor}"
-                ));
+            for (clave, valor) in pares(paso.get("env")) {
+                if clave == "plugin" {
+                    plugin = true;
+                    if valor != "${{ github.workspace }}/tc2-src/plugin" {
+                        errores.push(format!("PLUGIN fuera de tc2-src/plugin: {valor}"));
+                    }
+                } else if clave == "plugin_nombre" {
+                    nombre = true;
+                    if valor != "taskcodetwo" {
+                        errores.push(format!(
+                            "prefijo de revisoras distinto de taskcodetwo: {valor}"
+                        ));
+                    }
+                }
             }
         }
     }
@@ -3037,7 +3075,7 @@ fn el_workflow_del_revisor_pasa_el_lint() {
 #[test]
 fn cada_mutacion_del_revisor_da_su_error() {
     let texto = leer(REVISION_IA);
-    let casos: [(&str, &str, &str); 16] = [
+    let casos: [(&str, &str, &str); 19] = [
         // TASK-202: revisoras solo del plugin de TaskCodeTwo.
         (
             "      tc2-sha:\n",
@@ -3058,6 +3096,22 @@ fn cada_mutacion_del_revisor_da_su_error() {
             "          PLUGIN: ${{ github.workspace }}/tc2-src/plugin\n",
             "          PLUGIN: ${{ github.workspace }}/plugin/x\n",
             "PLUGIN fuera de tc2-src/plugin",
+        ),
+        // Formas equivalentes del YAML (revision de TASK-202b, IMP-1).
+        (
+            "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          persist-credentials: false\n          repository: charliebk/TaskCodeTwo\n          ref: ${{ steps.version.outputs.sha }}\n          path: tc2-src\n",
+            "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with: {persist-credentials: false, repository: evil/x, ref: '${{ steps.version.outputs.sha }}', path: tc2-src}\n",
+            "checkout de un repository distinto de charliebk/TaskCodeTwo: evil/x",
+        ),
+        (
+            "          repository: charliebk/TaskCodeTwo\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "          \"Repository\": evil/x\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "checkout de un repository distinto de charliebk/TaskCodeTwo: evil/x",
+        ),
+        (
+            "      tc2-sha:\n",
+            "      \"Plugin-Repo\": {type: string}\n      tc2-sha:\n",
+            "entrada plugin-* no admitida: plugin-repo",
         ),
         (
             "          PLUGIN_NOMBRE: taskcodetwo\n",

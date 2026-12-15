@@ -1015,9 +1015,11 @@ Decisión de Carlos (2026-12-15):
 - **Decisión 4, sustituida**: el plugin en CI ya no se fija con
   `plugin-sha`, sino con el mismo SHA de TaskCodeTwo del que se compila
   `tc2` (`tc2-src`). Lo hace TASK-202b.
-- Un PR abierto durante el cambio de prefijo: su ronda siguiente se hace
-  completa, porque los abiertos de `taskcode-plugin:X` no los cierra
-  `taskcodetwo:X` (regla en `docs/ci/revision-ia.md`, TASK-202b).
+- Un PR abierto durante el cambio de prefijo: sin equivalencia entre
+  prefijos. La ronda sigue incremental y `tc2 hallazgos abiertos` reparte los
+  abiertos de `taskcode-plugin:X` por fichero, como con una revisora que deja
+  de estar elegida; una ronda completa no se puede forzar (revision de
+  TASK-202b; regla en `docs/ci/revision-ia.md`).
 - Con los dos plugins instalados a la vez en local, las revisoras ya no se
   duplican porque solo están en `taskcodetwo`. La deduplicación por nombre
   frente a la 0.23 instalada es otra tarea (decisión de Carlos).
