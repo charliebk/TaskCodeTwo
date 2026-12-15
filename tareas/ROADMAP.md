@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-064c (en diseño)
-- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-091b, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206
+- **En marcha:** TASK-064c (en diseño), TASK-091b (en diseño)
+- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -254,7 +254,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-202b | workflow sin plugin externo y E2E (parte b de TASK-202) | alta | TASK-202a | ✅ terminada |
 | — | TASK-204 | E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b) | simple | TASK-202b | ✅ terminada |
 | — | TASK-091a | ampliar lote.rs a 10 tareas (parte a de TASK-091) | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ✅ terminada |
-| 21 | TASK-091b | lote real de 4 tareas en el E2E (parte b de TASK-091) | — | TASK-091a | lista para empezar |
+| 21 | TASK-091b | lote real de 4 tareas en el E2E (parte b de TASK-091) | — | TASK-091a | ▶ en diseño |
 
 ## H11 — Panel web: dashboard y planificación
 
