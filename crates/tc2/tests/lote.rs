@@ -123,7 +123,14 @@ impl Parcial for Rc<Ci> {
             .clone()
             .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
     }
-    fn leer_revision(&self, _: Rol, pr: u64, _: u64) -> Paso<RevisionPublicada> {
+    fn leer_revision(&self, _: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
+        // Como GitHub (`github.rs`, `revision_de_origen`): el check de otro
+        // origen no cuenta, se sigue esperando (TASK-196b).
+        if origen != *self.publica.borrow() {
+            return Err(Informe::nuevo(LEER_REVISION, Resultado::Esperando)
+                .con("pr", pr.to_string())
+                .con("motivo", "sin-check"));
+        }
         let r = self.revision.borrow().clone();
         if r.as_ref().is_some_and(|r| r.conclusion == "success") && self.interferir.replace(false) {
             // Alguien empuja a la rama de la tarea tras la revision y el
