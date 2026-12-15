@@ -7,7 +7,7 @@ etiquetas: [ci]
 complejidad: simple
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-204-revision-ia-con-taskcodetwo-privado-cred
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 809792
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
@@ -35,3 +35,10 @@ Reformulada el 2026-12-15 por decision de Carlos. Se probo TaskCodeTwo privado y
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-15T16:05:28Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-15T16:11:54Z | approve | automatico | automatico | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15T16:11:54Z | diseno | agente:a2cdb91bf7b5c0182,a2976f176f550c5ae,a67b09b3f282172fc | 44 | 142339 | 645138 | 22271 | 32 | 809792 | - | - |
