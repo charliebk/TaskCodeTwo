@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1039907
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-13
@@ -36,3 +36,9 @@ Que el plugin de TaskCodeTwo se instale con /plugin en Claude Code: hoy git ls-f
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-15T00:22:44Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15T00:27:38Z | diseno | agente:a3a901448114beac8,a00d58dcddf8df949,a092c7b245b8deb63 | 54 | 154655 | 860790 | 24408 | 54 | 1039907 | - | - |
