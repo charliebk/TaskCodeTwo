@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [ci]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -38,6 +38,7 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 |---|---|---|---|---|
 | 2026-12-15T15:01:42Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T15:07:49Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-15T15:08:13Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
