@@ -30,7 +30,7 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 
 ## Criterios de aceptacion
 - [ ] `revision-ia.yml` sin checkout externo ni entradas `plugin-*`, lint y test actualizados (`cargo test -p xtask`)
-- [ ] PR real en el E2E con el llamador al SHA nuevo pasa `preparar`, con la asercion sobre el artefacto citada en el Resultado
+- [ ] PR real en el E2E con el llamador al SHA nuevo pasa `preparar`, con la asercion sobre el artefacto citada en el Resultado — trasladado a TASK-204 (decision de Carlos 2026-12-15: TaskCodeTwo y el E2E pasan a privados, por ahora, para no publicar las skills con licencia propietaria; sin credencial de solo lectura `preparar` no saca `tc2-src`)
 
 ## Transiciones
 
