@@ -29,8 +29,8 @@ TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identi
 TASK-199   tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c)                       (sin asignar)
 TASK-200   tc2 actualizar --deshacer: revert por PR y congelacion (parte c de TASK-064c)                    (sin asignar)
 TASK-201   tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c)                 (sin asignar)
-TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                          (sin asignar)
 TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
+TASK-204   revision-ia con TaskCodeTwo privado: credencial de solo lectura para tc2-src                     (sin asignar)
 ```
 
 ## En diseno (01-en-diseno) — 3
@@ -43,7 +43,7 @@ TASK-091   F9-4b Prueba nocturna de un lote de 10 tareas                        
 TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                             charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 205
+## Terminadas (04-terminadas) — 206
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -253,4 +253,5 @@ TASK-193b  release, cli.lock por PR e instalacion real (parte b de TASK-193)    
 TASK-195a  guia y test en el repo (parte a de TASK-195)                                                                                 charlie.bk@gmail.com
 TASK-196a  ADR, workflow, lint y tests en el repo (parte a de TASK-196)                                                                 charlie.bk@gmail.com
 TASK-202a  skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)                                                              agente-claude
+TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                                                      agente-claude
 ```

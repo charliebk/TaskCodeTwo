@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [ci]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
 asignado_a: agente-claude
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1154908
 tokens_implementacion: 6508686
-tokens_revision: 2285467
+tokens_revision: 4264509
 creado: 2026-12-15
 actualizado: 2026-12-15
 dependencias: [TASK-202a]
@@ -32,6 +32,24 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 - [x] `revision-ia.yml` sin checkout externo ni entradas `plugin-*`, lint y test actualizados (`cargo test -p xtask`)
 - [ ] PR real en el E2E con el llamador al SHA nuevo pasa `preparar`, con la asercion sobre el artefacto citada en el Resultado — trasladado a TASK-204 (decision de Carlos 2026-12-15: TaskCodeTwo y el E2E pasan a privados, por ahora, para no publicar las skills con licencia propietaria; sin credencial de solo lectura `preparar` no saca `tc2-src`)
 
+
+
+## Resultado
+
+**Implementado** (d0f9185d, d6d96426):
+- `revision-ia.yml` sin el checkout de `charliebk/TaskCode` ni las entradas `plugin-repo`, `plugin-sha`, `plugin-ruta` y `plugin-nombre`: `PLUGIN=${{ github.workspace }}/tc2-src/plugin` y `PLUGIN_NOMBRE: taskcodetwo` literal; las revisoras salen del mismo SHA que `tc2` (`tc2-sha` las fija tambien).
+- Lint `revisoras_del_propio_tc2` en `lint_revision`, sobre el arbol del YAML: sin entradas `plugin-*`, ningun `actions/checkout` con `repository` distinto de `charliebk/TaskCodeTwo`, `PLUGIN`/`PLUGIN_NOMBRE` fijos; 8 mutaciones en `cada_mutacion_del_revisor_da_su_error` (bloque, flujo, comillas, mayusculas) y asercion de entradas en `el_workflow_del_revisor_pasa_el_lint`.
+- docs/ci/revision-ia.md: tabla de entradas, aviso de quitar `plugin-*` del llamador al subir el `@sha`, y la regla del cambio de prefijo (decision 5 de la persona): sin equivalencia; la ronda sigue incremental y `tc2 hallazgos abiertos` reparte por fichero; no se puede forzar una completa. Adenda TASK-202 de F1-15 en coherencia.
+- Desviacion del plan de TASK-202 anotada: el prefijo es literal (comprobado por el lint), no `jq -r .name` (decision 3 de la persona en esta parte).
+
+**Evidencia**: `cargo test -p xtask --locked` 58/58; mutaciones de la regla (quitarla de `lint_revision`, sin `repository`, sin `plugin-`, sin minusculas): rojo; `tc2 revisoras --plugin taskcodetwo=<clon>/plugin` da `taskcodetwo:*` con `skill` absoluta (revisor de calidad, en local).
+
+**Criterio 2 (E2E) trasladado a TASK-204** por decision de Carlos (2026-12-15): TaskCodeTwo y el repo E2E pasan a privados, por ahora, para no publicar las skills con licencia propietaria; con el repo privado, `preparar` necesita una credencial de solo lectura para sacar `tc2-src`. Nada se ha subido a GitHub.
+
+**Revision**:
+- Ronda 1: rust IMP-1 (la regla por lineas se esquivaba con YAML equivalente), MEN-1 (falsos positivos), MEN-2 (mutaciones solo de bloque): corregidos con la regla estructural. code-quality MEN-1 (la doc mandaba una «ronda completa» que no se puede forzar): corregido. El revisor de rust propuso «aprobada con correcciones»; con un IMPORTANTE abierto el veredicto quedo en cambios solicitados para pasar por verificacion (nota en su informe).
+- Ronda 2: aprobada por los dos, sin hallazgos nuevos.
+- Aceptado (notas de la ronda 2, MENOR): un paso entero en flujo con `with` anidado no lo ve esta regla (lo para `lint_con`); `PLUGIN` en `env` de job o workflow no se mira; `git clone` en `run:` fuera de la regla; la cabecera «Tu SKILL.md, de la rama base» de `prompt.rs:92` ya no es exacta (seguimiento).
 
 ## Autorrevision
 
@@ -51,6 +69,7 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 | 2026-12-15T15:08:13Z | start | automatico | persona | 0.22.0 |
 | 2026-12-15T15:29:33Z | review | automatico | persona | 0.22.0 |
 | 2026-12-15T15:35:19Z | review | automatico | persona | 0.22.0 |
+| 2026-12-15T16:05:17Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -60,3 +79,11 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 | 2026-12-15T15:29:33Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 58 | 31809 | 6460654 | 16165 | 9 | 6508686 | - | - |
 | 2026-12-15T15:32:17Z | revision | agente:a2768d7450189322a | 28 | 96319 | 1119225 | 11076 | 2 | 1226648 | 1 | rust-wasm-reviewer |
 | 2026-12-15T15:32:17Z | revision | agente:adddf33436cdd7b9f | 24 | 98183 | 954069 | 6543 | 1 | 1058819 | 1 | code-quality-reviewer |
+| 2026-12-15T15:37:57Z | revision | agente:a03935d7ca7c7ac80 | 26 | 73607 | 1023800 | 10650 | 1 | 1108083 | 2 | rust-wasm-reviewer |
+| 2026-12-15T15:37:57Z | revision | agente:a3009bc4672516187 | 20 | 77669 | 786563 | 6707 | 10 | 870959 | 2 | code-quality-reviewer |
+
+## Duracion
+
+- Estimada: 80 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 57 min
+- Cierre (finish): 1624 s, de 2026-12-15T15:38:13Z a 2026-12-15T16:05:17Z
