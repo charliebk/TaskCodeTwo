@@ -1077,10 +1077,9 @@ fn lote_real_contra_github() {
                 assert_eq!(d.0, Some(0), "plan guardar: {} {}", d.1, d.2);
             }
             (Some(fase @ ("implementacion" | "correccion")), _) => {
-                let wt = valor(&l, "worktree").map_or_else(
-                    || clon.dir.join(".taskcodetwo/worktrees").join(&tarea),
-                    std::path::PathBuf::from,
-                );
+                // `worktree=` es relativa al clon: nunca se escribe fuera.
+                let wt = clon.dir.join(valor(&l, "worktree").expect("sin worktree="));
+                assert!(wt.is_dir(), "{} no existe: {l}", wt.display());
                 let fichero = format!("e2e/lote/{tarea}.md");
                 std::fs::create_dir_all(wt.join("e2e/lote")).unwrap();
                 let texto =
