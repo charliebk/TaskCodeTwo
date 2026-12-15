@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-193a (feature) — manifiestos, test xtask y ensayo con la forma real (parte a de TASK-193) (2026-12-15)
 - TASK-195a (fix) — guia y test en el repo (parte a de TASK-195) (2026-12-15)
 - TASK-196a (feature) — ADR, workflow, lint y tests en el repo (parte a de TASK-196) (2026-12-14)
 - TASK-189 (feature) — Hooks del proyecto en tc2 guardar y en los push de codigo (2026-12-14)
