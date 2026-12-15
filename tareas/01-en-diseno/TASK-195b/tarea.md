@@ -7,7 +7,7 @@ etiquetas: [documentacion, guia]
 complejidad: simple
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 838930
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-14
@@ -36,3 +36,10 @@ Ensayo con un subagente sin contexto en el repo E2E, con la revisión IA de la s
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-15T20:05:56Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-15T20:12:47Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15T20:09:41Z | diseno | agente:adea674d094b2e62f | 36 | 72521 | 752137 | 14236 | 29 | 838930 | - | - |
