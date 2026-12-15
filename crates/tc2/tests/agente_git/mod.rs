@@ -40,7 +40,7 @@ pub struct Clon {
 }
 
 impl Clon {
-    fn git(&self, dir: &Path, args: &[&str]) -> String {
+    pub fn git(&self, dir: &Path, args: &[&str]) -> String {
         git_en(dir, &self.env, args).trim().to_owned()
     }
 

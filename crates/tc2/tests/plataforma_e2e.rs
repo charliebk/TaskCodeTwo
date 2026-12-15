@@ -961,197 +961,229 @@ fn equipo_real_contra_github() {
     assert_eq!(c["commit"]["author"]["name"], bot.as_str(), "{c}");
 }
 
-/// (g) TASK-196b, parte d (D1; la reutiliza TASK-091): un lote real de dos
-/// tareas fix en el repo de pruebas, con el binario `tc2` del agente (su
-/// App, sin terminal y sin `TC2_TOKEN_PERSONA`) y la revision IA real de la
-/// CI del repo (`verificacion` en `lote/**` y `revision-ia` con la cuota de
-/// la suscripcion, sin API de pago). El bucle solo hace lo que dice la linea
-/// de `tc2 lote`, como la skill `auto`: `delegar=diseno` guarda un plan,
-/// `delegar=implementacion|correccion` hace un commit con `tc2 guardar` y
-/// `revision-ia-pendiente` espera a la CI. Al llegar al PR final:
-/// `lote/<n>` tiene dos merges con trailer `Tarea:` en su primer padre y el
-/// segundo padre de cada uno lleva un check `revision-ia` success de la App
-/// del revisor (`TC2_E2E_APP_REVISOR_ID`). El PR final no se mergea (es de
-/// la persona): se cierran los PR y se borran `lote/<n>` y las ramas de las
-/// tareas, aunque falle a medias. Las altas quedan en la rama de estado.
-/// Un fallo de la revision real se documenta; no se relanza hasta verde.
-///
-/// ```text
-/// TC2_E2E_REPO=dueno/repo TC2_E2E_TOKEN=... TC2_E2E_APP_ID=... TC2_E2E_APP_CLAVE=/ruta/agente.pem TC2_E2E_APP_REVISOR_ID=... cargo test -p tc2 --test plataforma_e2e lote_real_contra_github -- --ignored --nocapture --test-threads=1
-/// ```
-#[test]
-#[ignore = "E2E: escribe en el repo de pruebas de GitHub y gasta cuota de la revision IA (TC2_E2E_REPO, TC2_E2E_TOKEN, TC2_E2E_APP_ID, TC2_E2E_APP_CLAVE, TC2_E2E_APP_REVISOR_ID)"]
-fn lote_real_contra_github() {
-    use comun::{correr, hasta_no_agotada, valor};
-    use std::collections::BTreeSet;
-    use std::path::Path;
+/// Un lote real en el repo de pruebas (TASK-196b; lo reutiliza TASK-091b):
+/// el clon del agente (su App, sin terminal ni `TC2_TOKEN_PERSONA`), su
+/// entorno y la limpieza de los PR y ramas que abra, aunque falle a medias.
+/// Las altas quedan en la rama de estado.
+struct LoteReal<'a> {
+    arnes: &'a Arnes,
+    origen: u64,
+    marca: String,
+    nombre: String,
+    lote: String,
+    // Se suelta antes que la limpieza (orden de declaracion).
+    clon: agente_git::Clon,
+    entorno: Vec<(std::ffi::OsString, std::ffi::OsString)>,
+    limpieza: Limpieza<'a>,
+}
 
-    let arnes = Arnes::nuevo();
-    let var = |n: &str| std::env::var(n).unwrap_or_else(|_| panic!("define {n}"));
-    let (app_id, clave) = (var("TC2_E2E_APP_ID"), var("TC2_E2E_APP_CLAVE"));
-    let origen: u64 = var("TC2_E2E_APP_REVISOR_ID").parse().unwrap();
-    let (token_app, autor, _) = agente_app(&arnes);
-    let (id, login) = arnes.persona();
-    arnes.asegurar_personas((id, &login));
+/// El contenido que deja el agente en cada fase de una tarea: la ruta y el
+/// texto del fichero.
+type Contenido<'f> = &'f dyn Fn(&str, &str) -> (String, String);
 
-    let segundos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_secs();
-    let marca = format!("{segundos}-{}", std::process::id());
-    let nombre = format!("e2e-{marca}");
-    let lote = format!("lote/{nombre}");
-    let limpieza = Limpieza::nueva(&arnes);
-    limpieza.rama(&lote);
+impl<'a> LoteReal<'a> {
+    /// Clon de `develop` con la identidad de la persona guardada y el
+    /// entorno del agente; el lote se llama `e2e-<marca>`.
+    fn nuevo(arnes: &'a Arnes) -> Self {
+        let var = |n: &str| std::env::var(n).unwrap_or_else(|_| panic!("define {n}"));
+        let (app_id, clave) = (var("TC2_E2E_APP_ID"), var("TC2_E2E_APP_CLAVE"));
+        let origen: u64 = var("TC2_E2E_APP_REVISOR_ID").parse().unwrap();
+        let (token_app, autor, _) = agente_app(arnes);
+        let (id, login) = arnes.persona();
+        arnes.asegurar_personas((id, &login));
+        let segundos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let marca = format!("{segundos}-{}", std::process::id());
+        let nombre = format!("e2e-{marca}");
+        let lote = format!("lote/{nombre}");
+        let limpieza = Limpieza::nueva(arnes);
+        limpieza.rama(&lote);
+        let url = format!("https://github.com/{}.git", arnes.e.repo);
+        let clon = agente_git::clonar(
+            Proveedor::GitHub,
+            (&url, "https://github.com/"),
+            &token_app,
+            &autor,
+            "develop",
+            &format!("e2e-lote-{marca}"),
+        );
+        let linea = agente_git::identificar(&clon, Secreto::nuevo(arnes.e.token.clone()));
+        assert!(linea.starts_with("identidad ok "), "identidad: {linea}");
+        let mut entorno = clon.entorno();
+        entorno.push(("TC2_APP_AGENTE_ID".into(), app_id.into()));
+        entorno.push(("TC2_APP_AGENTE_CLAVE".into(), clave.into()));
+        Self {
+            arnes,
+            origen,
+            marca,
+            nombre,
+            lote,
+            clon,
+            entorno,
+            limpieza,
+        }
+    }
 
-    let url = format!("https://github.com/{}.git", arnes.e.repo);
-    let clon = agente_git::clonar(
-        Proveedor::GitHub,
-        (&url, "https://github.com/"),
-        &token_app,
-        &autor,
-        "develop",
-        &format!("e2e-lote-{marca}"),
-    );
-    let linea = agente_git::identificar(&clon, Secreto::nuevo(arnes.e.token.clone()));
-    assert!(linea.starts_with("identidad ok "), "identidad: {linea}");
-    let mut entorno = clon.entorno();
-    entorno.push(("TC2_APP_AGENTE_ID".into(), app_id.into()));
-    entorno.push(("TC2_APP_AGENTE_CLAVE".into(), clave.into()));
-    let tc2 = |dir: &Path, args: &[&str]| {
-        let d = correr(dir, entorno.clone(), args);
+    /// `tc2 <args>` en `dir` con el entorno del agente.
+    fn tc2(&self, dir: &std::path::Path, args: &[&str]) -> (Option<i32>, String, String) {
+        let d = comun::correr(dir, self.entorno.clone(), args);
         eprintln!("  tc2 {}: {}", args[0], d.1.lines().next().unwrap_or(""));
         d
-    };
+    }
 
-    let mut ids = Vec::new();
-    for n in ["a", "b"] {
-        let titulo = format!("Lote E2E {n} {marca}");
-        let args = [
+    /// Alta de una tarea fix `titulo` (con `extra` detras): su id.
+    fn alta(&self, titulo: &str, extra: &[&str]) -> String {
+        let mut args = vec![
             "new",
-            &titulo,
+            titulo,
             "--tipo",
             "fix",
             "--objetivo",
-            "Dejar una nota del lote E2E de TASK-196b",
+            "Dejar una nota del lote E2E",
             "--criterio",
             "existe la nota e2e/lote/<id>.md",
         ];
-        let d = hasta_no_agotada(tc2(&clon.dir, &args), |d| d.0, || tc2(&clon.dir, &args));
+        args.extend_from_slice(extra);
+        let dir = &self.clon.dir;
+        let d = comun::hasta_no_agotada(self.tc2(dir, &args), |d| d.0, || self.tc2(dir, &args));
         assert_eq!(d.0, Some(0), "new: {} {}", d.1, d.2);
-        ids.push(valor(&d.1, "id").unwrap().to_owned());
+        comun::valor(&d.1, "id").unwrap().to_owned()
     }
 
-    let orden = ["lote", &ids[0], &ids[1], "--nombre", &nombre];
-    let mut vistos = BTreeSet::new();
-    let mut final_pr = None;
-    let (mut anterior, mut repetidas) = (String::new(), 0);
-    for _ in 0..240 {
-        let (_, l, err) = tc2(&clon.dir, &orden);
-        if let Some(pr) = valor(&l, "pr")
-            && vistos.insert(pr.to_owned())
-        {
-            limpieza.pr(pr);
-            let (e, v) = arnes.api("GET", &format!("/pulls/{pr}"), None);
-            assert_eq!(e, 200, "{v}");
-            let rama = v["head"]["ref"].as_str().unwrap();
-            if rama != lote {
-                limpieza.rama(rama);
+    /// Repite `tc2 lote <ids> --nombre <n>` haciendo solo lo que dice su
+    /// linea, como la skill `auto`: `delegar=diseno` guarda un plan,
+    /// `delegar=implementacion|correccion` guarda lo que da `contenido` y
+    /// `revision-ia-pendiente` espera a la CI. Registra cada PR en la
+    /// limpieza. Da el PR final (`etapa=final motivo=merge-pr`).
+    fn conducir(&self, ids: &[String], contenido: Contenido<'_>) -> String {
+        use comun::valor;
+        let mut orden = vec!["lote"];
+        orden.extend(ids.iter().map(String::as_str));
+        orden.extend(["--nombre", &self.nombre]);
+        let mut vistos = std::collections::BTreeSet::new();
+        let (mut anterior, mut repetidas) = (String::new(), 0);
+        for _ in 0..240 {
+            let (_, l, err) = self.tc2(&self.clon.dir, &orden);
+            if let Some(pr) = valor(&l, "pr")
+                && vistos.insert(pr.to_owned())
+            {
+                self.limpieza.pr(pr);
+                let (e, v) = self.arnes.api("GET", &format!("/pulls/{pr}"), None);
+                assert_eq!(e, 200, "{v}");
+                let rama = v["head"]["ref"].as_str().unwrap();
+                if rama != self.lote {
+                    self.limpieza.rama(rama);
+                }
+            }
+            let (etapa, motivo) = (valor(&l, "etapa"), valor(&l, "motivo"));
+            if valor(&l, "accion") != Some("continuar") {
+                assert!(
+                    matches!(etapa, Some("final" | "fin")) && motivo == Some("merge-pr"),
+                    "el lote paro: {l} {err}"
+                );
+                return valor(&l, "pr").expect("PR final sin pr=").to_owned();
+            }
+            let tarea = valor(&l, "tarea").unwrap_or_default().to_owned();
+            match (valor(&l, "delegar"), motivo) {
+                (Some("diseno"), _) => {
+                    let plan = self.clon.raiz().join(format!("plan-{tarea}.md"));
+                    std::fs::write(&plan, "# Plan\n\nUna nota en `e2e/lote/`.\n").unwrap();
+                    let p = plan.to_str().unwrap();
+                    let d = self.tc2(
+                        &self.clon.dir,
+                        &["plan", "guardar", &tarea, "plan-final.md", p],
+                    );
+                    assert_eq!(d.0, Some(0), "plan guardar: {} {}", d.1, d.2);
+                }
+                (Some(fase @ ("implementacion" | "correccion")), _) => {
+                    // `worktree=` es relativa al clon: nunca se escribe fuera.
+                    let wt = self
+                        .clon
+                        .dir
+                        .join(valor(&l, "worktree").expect("sin worktree="));
+                    assert!(wt.is_dir(), "{} no existe: {l}", wt.display());
+                    let (fichero, texto) = contenido(&tarea, fase);
+                    let ruta = wt.join(&fichero);
+                    std::fs::create_dir_all(ruta.parent().unwrap()).unwrap();
+                    std::fs::write(&ruta, texto).unwrap();
+                    let mensaje = format!("fix({tarea}): {fase} del lote E2E");
+                    let d = self.tc2(&wt, &["guardar", &mensaje, &fichero]);
+                    assert_eq!(d.0, Some(0), "guardar: {} {}", d.1, d.2);
+                }
+                (None, Some("revision-ia-pendiente")) => {
+                    std::thread::sleep(std::time::Duration::from_secs(30));
+                }
+                (None, _) => {
+                    // MEN-1 de TASK-196b: sin delegar, repite con una pausa;
+                    // la misma linea muchas veces seguidas es un bucle.
+                    repetidas = if anterior == l { repetidas + 1 } else { 0 };
+                    assert!(repetidas < 10, "el lote no avanza: {l} {err}");
+                    anterior.clone_from(&l);
+                    std::thread::sleep(std::time::Duration::from_secs(5));
+                }
+                (Some(otro), _) => panic!("delegar desconocido: {otro}: {l}"),
             }
         }
-        let (etapa, motivo) = (valor(&l, "etapa"), valor(&l, "motivo"));
-        if valor(&l, "accion") != Some("continuar") {
-            assert!(
-                matches!(etapa, Some("final" | "fin")) && motivo == Some("merge-pr"),
-                "el lote paro: {l} {err}"
-            );
-            final_pr = valor(&l, "pr").map(str::to_owned);
-            break;
-        }
-        let tarea = valor(&l, "tarea").unwrap_or_default().to_owned();
-        match (valor(&l, "delegar"), motivo) {
-            (Some("diseno"), _) => {
-                let plan = clon.raiz().join(format!("plan-{tarea}.md"));
-                std::fs::write(&plan, "# Plan\n\nUna nota en `e2e/lote/`.\n").unwrap();
-                let p = plan.to_str().unwrap();
-                let d = tc2(&clon.dir, &["plan", "guardar", &tarea, "plan-final.md", p]);
-                assert_eq!(d.0, Some(0), "plan guardar: {} {}", d.1, d.2);
-            }
-            (Some(fase @ ("implementacion" | "correccion")), _) => {
-                // `worktree=` es relativa al clon: nunca se escribe fuera.
-                let wt = clon.dir.join(valor(&l, "worktree").expect("sin worktree="));
-                assert!(wt.is_dir(), "{} no existe: {l}", wt.display());
-                let fichero = format!("e2e/lote/{tarea}.md");
-                std::fs::create_dir_all(wt.join("e2e/lote")).unwrap();
-                let texto =
-                    format!("# {tarea}\n\nNota del lote E2E de TASK-196b ({fase}, {marca}).\n");
-                std::fs::write(wt.join(&fichero), texto).unwrap();
-                let mensaje = format!("docs({tarea}): nota del lote E2E");
-                let d = tc2(&wt, &["guardar", &mensaje, &fichero]);
-                assert_eq!(d.0, Some(0), "guardar: {} {}", d.1, d.2);
-            }
-            (None, Some("revision-ia-pendiente")) => {
-                std::thread::sleep(std::time::Duration::from_secs(30));
-            }
-            (None, _) => {
-                // MEN-1: sin delegar, repite con una pausa; la misma linea
-                // muchas veces seguidas es un bucle, no un avance.
-                repetidas = if anterior == l { repetidas + 1 } else { 0 };
-                assert!(repetidas < 10, "el lote no avanza: {l} {err}");
-                anterior.clone_from(&l);
-                std::thread::sleep(std::time::Duration::from_secs(5));
-            }
-            (Some(otro), _) => panic!("delegar desconocido: {otro}: {l}"),
-        }
+        panic!("el lote no llego al PR final");
     }
-    let final_pr = final_pr.expect("el lote no llego al PR final");
-    let (e, pr) = arnes.api("GET", &format!("/pulls/{final_pr}"), None);
-    assert_eq!(e, 200, "{pr}");
-    assert_eq!(pr["base"]["ref"], "develop", "{pr}");
-    assert_eq!(pr["head"]["ref"], lote.as_str(), "{pr}");
 
-    // El primer padre de lote/<n> desde la base: los merges de las tareas.
-    let (e, cmp) = arnes.api("GET", &format!("/compare/develop...{lote}"), None);
-    assert_eq!(e, 200, "{cmp}");
-    let base = cmp["merge_base_commit"]["sha"].as_str().unwrap().to_owned();
-    let mut sha = arnes.sha_de(&lote);
-    let mut merges = Vec::new();
-    for _ in 0..30 {
-        if sha == base {
-            break;
-        }
-        let (e, c) = arnes.api("GET", &format!("/commits/{sha}"), None);
-        assert_eq!(e, 200, "{c}");
-        let padres: Vec<String> = c["parents"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|p| p["sha"].as_str().unwrap().to_owned())
-            .collect();
-        if let [_, segundo] = padres.as_slice() {
-            let mensaje = c["commit"]["message"].as_str().unwrap().to_owned();
-            merges.push((sha.clone(), segundo.clone(), mensaje));
-        }
-        sha = padres[0].clone();
+    /// El PR final `pr` va de `lote/<n>` a `develop`: su JSON.
+    fn pr_final(&self, pr: &str) -> Value {
+        let (e, v) = self.arnes.api("GET", &format!("/pulls/{pr}"), None);
+        assert_eq!(e, 200, "{v}");
+        assert_eq!(v["base"]["ref"], "develop", "{v}");
+        assert_eq!(v["head"]["ref"], self.lote.as_str(), "{v}");
+        v
     }
-    assert_eq!(
-        sha, base,
-        "lote/{nombre} no llega a la base por el primer padre"
-    );
-    eprintln!("  merges en el primer padre de {lote}: {}", merges.len());
-    assert_eq!(merges.len(), 2, "{merges:?}");
-    for tarea in &ids {
+
+    /// Los merges del primer padre de `lote/<n>` desde la base:
+    /// `(merge, segundo padre, mensaje)`.
+    fn merges(&self) -> Vec<(String, String, String)> {
+        let lote = &self.lote;
+        let (e, cmp) = self
+            .arnes
+            .api("GET", &format!("/compare/develop...{lote}"), None);
+        assert_eq!(e, 200, "{cmp}");
+        let base = cmp["merge_base_commit"]["sha"].as_str().unwrap().to_owned();
+        let mut sha = self.arnes.sha_de(lote);
+        let mut merges = Vec::new();
+        for _ in 0..30 {
+            if sha == base {
+                break;
+            }
+            let (e, c) = self.arnes.api("GET", &format!("/commits/{sha}"), None);
+            assert_eq!(e, 200, "{c}");
+            let padres: Vec<String> = c["parents"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|p| p["sha"].as_str().unwrap().to_owned())
+                .collect();
+            if let [_, segundo] = padres.as_slice() {
+                let mensaje = c["commit"]["message"].as_str().unwrap().to_owned();
+                merges.push((sha.clone(), segundo.clone(), mensaje));
+            }
+            sha = padres[0].clone();
+        }
+        assert_eq!(sha, base, "{lote} no llega a la base por el primer padre");
+        eprintln!("  merges en el primer padre de {lote}: {}", merges.len());
+        merges
+    }
+
+    /// El merge de `tarea` (trailer `Tarea:`) tiene en su segundo padre un
+    /// check `revision-ia` en verde de la App del revisor.
+    fn revision_verde(&self, merges: &[(String, String, String)], tarea: &str) {
         let trailer = format!("Tarea: {tarea}");
         let (merge, revisado, _) = merges
             .iter()
             .find(|(_, _, m)| m.lines().any(|x| x.trim() == trailer))
             .unwrap_or_else(|| panic!("sin merge con «{trailer}»: {merges:?}"));
-        let (e, v) = arnes.api(
-            "GET",
-            &format!("/commits/{revisado}/check-runs?check_name=revision-ia"),
-            None,
-        );
+        let ruta = format!("/commits/{revisado}/check-runs?check_name=revision-ia");
+        let (e, v) = self.arnes.api("GET", &ruta, None);
         assert_eq!(e, 200, "{v}");
+        let origen = self.origen;
         let check = v["check_runs"]
             .as_array()
             .unwrap()
@@ -1164,7 +1196,7 @@ fn lote_real_contra_github() {
         );
         assert_eq!(check["head_sha"], revisado.as_str(), "{check}");
         assert_eq!(check["conclusion"], "success", "{tarea}: {check}");
-        // MEN-2: una revision hecha y en verde, no cualquier success.
+        // MEN-2 de TASK-196b: una revision hecha y en verde.
         let titulo = check["output"]["title"].as_str().unwrap_or_default();
         assert!(
             titulo.starts_with("revision-ia: verde (ronda="),
@@ -1172,6 +1204,151 @@ fn lote_real_contra_github() {
         );
     }
 
-    drop(clon);
-    drop(limpieza);
+    /// El diario del lote en la rama de estado del remoto.
+    fn diario(&self) -> String {
+        let c = &self.clon;
+        c.git(&c.dir, &["fetch", "-q", "origin", tc2::estado::RAMA]);
+        c.git(
+            &c.dir,
+            &["show", &format!("FETCH_HEAD:lotes/{}.yml", self.nombre)],
+        )
+    }
+}
+
+/// La nota de una tarea verde del lote: un fichero propio en `e2e/lote/`.
+fn nota(marca: &str) -> impl Fn(&str, &str) -> (String, String) + '_ {
+    move |tarea, fase| {
+        (
+            format!("e2e/lote/{tarea}.md"),
+            format!("# {tarea}\n\nNota del lote E2E ({fase}, {marca}).\n"),
+        )
+    }
+}
+
+/// (g) TASK-196b, parte d (D1; la reutiliza TASK-091b): un lote real de dos
+/// tareas fix en el repo de pruebas, con el binario `tc2` del agente y la
+/// revision IA real de la CI del repo (`verificacion` en `lote/**` y
+/// `revision-ia` con la cuota de la suscripcion, sin API de pago). Al llegar
+/// al PR final: `lote/<n>` tiene dos merges con trailer `Tarea:` en su
+/// primer padre y el segundo padre de cada uno lleva un check `revision-ia`
+/// en verde de la App del revisor (`TC2_E2E_APP_REVISOR_ID`). El PR final no
+/// se mergea (es de la persona). Un fallo de la revision real se documenta;
+/// no se relanza hasta verde.
+///
+/// ```text
+/// TC2_E2E_REPO=dueno/repo TC2_E2E_TOKEN=... TC2_E2E_APP_ID=... TC2_E2E_APP_CLAVE=/ruta/agente.pem TC2_E2E_APP_REVISOR_ID=... cargo test -p tc2 --test plataforma_e2e lote_real_contra_github -- --ignored --nocapture --test-threads=1
+/// ```
+#[test]
+#[ignore = "E2E: escribe en el repo de pruebas de GitHub y gasta cuota de la revision IA (TC2_E2E_REPO, TC2_E2E_TOKEN, TC2_E2E_APP_ID, TC2_E2E_APP_CLAVE, TC2_E2E_APP_REVISOR_ID)"]
+fn lote_real_contra_github() {
+    let arnes = Arnes::nuevo();
+    let l = LoteReal::nuevo(&arnes);
+    let ids: Vec<String> = ["a", "b"]
+        .iter()
+        .map(|n| l.alta(&format!("Lote E2E {n} {}", l.marca), &[]))
+        .collect();
+    let pr = l.conducir(&ids, &nota(&l.marca));
+    l.pr_final(&pr);
+    let merges = l.merges();
+    assert_eq!(merges.len(), 2, "{merges:?}");
+    for tarea in &ids {
+        l.revision_verde(&merges, tarea);
+    }
+}
+
+/// Lo que deja la tarea roja del lote: un `scripts/verificar.sh` que escribe
+/// el informe F5-4 en rojo con un paso en rojo y sale con error, en todas sus
+/// rondas (la correccion no lo arregla).
+const VERIFICAR_ROJO: &str = r#"#!/usr/bin/env bash
+# TASK-091b: verificacion rota a proposito (tarea roja del lote E2E).
+set -uo pipefail
+perfil="${2:-completa}"
+ini=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+echo "verificacion de prueba ($perfil): el test e2e_lote_rojo falla"
+fin=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+if [ -n "${TC2_INFORME:-}" ]; then
+  printf '{"version":1,"perfil":"%s","resultado":"rojo","commit":"%s","inicio":"%s","fin":"%s","pasos":[{"nombre":"tests","resultado":"rojo","segundos":0}],"tests":{"total":3,"fallidos":1}}\n' \
+    "$perfil" "$(git rev-parse HEAD)" "$ini" "$fin" > "$TC2_INFORME"
+fi
+exit 1
+"#;
+
+/// (h) C1 de TASK-091b: un lote real de cuatro tareas: A y B verdes, R con
+/// la verificacion rota en todas sus rondas y D que depende de R. Al llegar
+/// al PR final: solo A y B estan en el primer padre de `lote/<n>`, cada una
+/// con su `revision-ia` en verde de la App del revisor; en el diario R esta
+/// apartada con `tope-con-bloqueantes` y D con `depende-de-apartada`, sin
+/// `integrada`; y el cuerpo del PR final lleva el informe del lote.
+///
+/// ```text
+/// (mismas variables que lote_real_contra_github) cargo test -p tc2 --test plataforma_e2e lote_real_aparta_roja_y_dependiente -- --ignored --nocapture --test-threads=1
+/// ```
+#[test]
+#[ignore = "E2E: escribe en el repo de pruebas de GitHub y gasta cuota de la revision IA (TC2_E2E_REPO, TC2_E2E_TOKEN, TC2_E2E_APP_ID, TC2_E2E_APP_CLAVE, TC2_E2E_APP_REVISOR_ID)"]
+fn lote_real_aparta_roja_y_dependiente() {
+    let arnes = Arnes::nuevo();
+    let l = LoteReal::nuevo(&arnes);
+    let m = &l.marca;
+    let a = l.alta(&format!("Lote E2E A {m}"), &[]);
+    let b = l.alta(&format!("Lote E2E B {m}"), &[]);
+    let r = l.alta(&format!("Lote E2E R roja {m}"), &[]);
+    let d = l.alta(
+        &format!("Lote E2E D depende de R {m}"),
+        &["--dependencia", &r],
+    );
+    let verde = nota(m);
+    let contenido = |tarea: &str, fase: &str| {
+        if tarea == r {
+            ("scripts/verificar.sh".to_owned(), VERIFICAR_ROJO.to_owned())
+        } else {
+            verde(tarea, fase)
+        }
+    };
+    let ids = [a.clone(), b.clone(), r.clone(), d.clone()];
+    let pr = l.conducir(&ids, &contenido);
+    let v = l.pr_final(&pr);
+
+    let merges = l.merges();
+    assert_eq!(merges.len(), 2, "{merges:?}");
+    for tarea in [&a, &b] {
+        l.revision_verde(&merges, tarea);
+    }
+    for tarea in [&r, &d] {
+        let trailer = format!("Tarea: {tarea}");
+        assert!(
+            merges
+                .iter()
+                .all(|(_, _, m)| m.lines().all(|x| x.trim() != trailer)),
+            "{tarea} integrada: {merges:?}"
+        );
+    }
+
+    let diario = l.diario();
+    eprintln!("  diario de {}:\n{diario}", l.lote);
+    for (id, motivo) in [(&r, "tope-con-bloqueantes"), (&d, "depende-de-apartada")] {
+        let de = |x: &&str| x.contains(&format!("\"id\":\"{id}\""));
+        let apartada = diario
+            .lines()
+            .filter(de)
+            .find(|x| x.contains("\"evento\":\"apartada\""))
+            .unwrap_or_else(|| panic!("sin apartada de {id}: {diario}"));
+        assert!(
+            apartada.contains(&format!("\"motivo\":\"{motivo}\"")),
+            "{apartada}"
+        );
+        assert!(
+            !diario
+                .lines()
+                .filter(de)
+                .any(|x| x.contains("\"evento\":\"integrada\"")),
+            "{id} integrada: {diario}"
+        );
+    }
+
+    let cuerpo = v["body"].as_str().unwrap_or_default();
+    eprintln!("  cuerpo del PR final #{pr}:\n{cuerpo}");
+    assert!(
+        cuerpo.contains("integradas: 2; apartadas: 2 (1 en cascada)"),
+        "{cuerpo}"
+    );
 }
