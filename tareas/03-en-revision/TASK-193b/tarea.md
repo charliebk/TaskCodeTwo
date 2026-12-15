@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1145914
 tokens_implementacion: 21126785
-tokens_revision: null
+tokens_revision: 2042513
 creado: 2026-12-15
 actualizado: 2026-12-15
 dependencias: [TASK-193a]
@@ -53,6 +53,7 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 - rust-wasm-reviewer — 05b8d3a9
 - code-quality-reviewer — 05b8d3a9
 - 4D — 05b8d3a9: helper buscado (`clase_de_tag` ampliada en su sitio, `elegir` de `actualizar_cli.rs` ya aceptaba las dos formas, `leer_lock_con_los_dos` para el lock, `cargo xtask cli-lock` para generarlo), usos buscados (el corte del sufijo solo estaba en `install.sh` e `install.ps1`; `0.0.0` atado al workspace solo en `actualizar_cli.rs:176`), criterios citados (los 6), 10 tests mutados (`clase_de_tag` sin la rama nueva: rojo; lock con version, base, protocolo o fichero cambiados: rojo los 4; url ssh, ref y nombre en `plugin.rs`: rojo; instaladores: el primer ensayo con la version nueva fallo en las 6 plataformas sin el arreglo y paso con el, run 49508691830 frente a 49514587983)
+- 4D menores — 742ae288: usos buscados (el mensaje del error en los dos instaladores; la frase de `main` en el comentario de release.yml; TC2_VERSION solo en la tabla de instalar.md), 1 caso probado (el mensaje nombra la version completa y la recortada: probado aislado en sh con un SHA256SUMS sin ese alias); docs sin tests
 
 ## Coste
 
@@ -60,3 +61,9 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15T01:38:04Z | diseno | agente:a6578307888b0a09d,ab330b67c4641477f,a5b6a23b0425f1003 | 56 | 146907 | 971766 | 27185 | 41 | 1145914 | - | - |
 | 2026-12-15T11:29:21Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 160 | 72322 | 21014852 | 39451 | 20 | 21126785 | - | - |
+| 2026-12-15T11:36:31Z | revision | agente:a1fc7b5f1789f498e | 24 | 99372 | 965168 | 8506 | 1 | 1073070 | 1 | rust-wasm-reviewer |
+| 2026-12-15T11:36:31Z | revision | agente:a8b907b1a3bb31f28 | 22 | 99636 | 859285 | 10500 | 1 | 969443 | 1 | code-quality-reviewer |
+
+## Verificacion ligera
+
+- 2026-12-15T11:36:33Z: ronda 1; commit revisado 402fca56b4b0d381f0a6fb5584f07b521e4ab9cf; commit verificado 742ae288bbb45830d4b9e3b6421c9c01586b9915; ficheros: .github/workflows/release.yml, docs/distribucion/instalar.md, docs/distribucion/releases.md, instalar/install.ps1, instalar/install.sh; corregidos: MEN-1, MEN-2, MEN-3, MEN-4, MEN-5; pendientes: ninguno
