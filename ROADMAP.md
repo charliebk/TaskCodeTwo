@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-064c (en diseño), TASK-196b (en diseño), TASK-091 (en diseño)
-- **Listas para empezar:** TASK-204, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203
+- **En marcha:** TASK-064c (en diseño), TASK-204 (en diseño), TASK-196b (en diseño), TASK-091 (en diseño)
+- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -252,7 +252,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 10 | TASK-201 | tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c) | — | TASK-200 | espera a TASK-200 |
 | — | TASK-202a | skills en el plugin y prefijo taskcodetwo (parte a de TASK-202) | alta | — | ✅ terminada |
 | — | TASK-202b | workflow sin plugin externo y E2E (parte b de TASK-202) | alta | TASK-202a | ✅ terminada |
-| 11 | TASK-204 | revision-ia con TaskCodeTwo privado: credencial de solo lectura para tc2-src | media | TASK-202b | lista para empezar |
+| 11 | TASK-204 | revision-ia con TaskCodeTwo privado: credencial de solo lectura para tc2-src | media | TASK-202b | ▶ en diseño |
 | 23 | TASK-091 | F9-4b Prueba nocturna de un lote de 10 tareas | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ▶ en diseño |
 
 ## H11 — Panel web: dashboard y planificación

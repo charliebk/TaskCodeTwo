@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [ci, seguridad]
 complejidad: media
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-204-revision-ia-con-taskcodetwo-privado-cred
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -29,3 +29,9 @@ Decision de Carlos (2026-12-15): TaskCodeTwo y el repo E2E pasan a privados, por
 ## Criterios de aceptacion
 - [ ] preparar saca tc2-src de TaskCodeTwo privado con una credencial de solo lectura que no llega a ningun otro paso; adenda F1-8 y lint actualizados (cargo test -p xtask)
 - [ ] Run real del E2E privado con preparar en verde y la asercion del artefacto de TASK-202b citada en el Resultado
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-15T16:05:28Z | plan | automatico | persona | 0.22.0 |
