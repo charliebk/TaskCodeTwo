@@ -1111,6 +1111,13 @@ impl<'a> LoteReal<'a> {
                     let mensaje = format!("fix({tarea}): {fase} del lote E2E");
                     let d = self.tc2(&wt, &["guardar", &mensaje, &fichero]);
                     assert_eq!(d.0, Some(0), "guardar: {} {}", d.1, d.2);
+                    // Un agente que no deja commit haria repetir la fase sin
+                    // fin (TASK-091b, primera ejecucion): que falle aqui.
+                    assert!(
+                        valor(&d.1, "commit").is_some(),
+                        "guardar sin commit: {}",
+                        d.1
+                    );
                 }
                 (None, Some("revision-ia-pendiente")) => {
                     std::thread::sleep(std::time::Duration::from_secs(30));
@@ -1297,9 +1304,13 @@ fn lote_real_aparta_roja_y_dependiente() {
         &["--dependencia", &r],
     );
     let verde = nota(m);
+    let vez = Cell::new(0u32);
     let contenido = |tarea: &str, fase: &str| {
         if tarea == r {
-            ("scripts/verificar.sh".to_owned(), VERIFICAR_ROJO.to_owned())
+            // Cada correccion deja un commit nuevo y sigue en rojo.
+            vez.set(vez.get() + 1);
+            let texto = format!("{VERIFICAR_ROJO}# {fase} {}\n", vez.get());
+            ("scripts/verificar.sh".to_owned(), texto)
         } else {
             verde(tarea, fase)
         }
