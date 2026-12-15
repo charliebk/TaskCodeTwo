@@ -50,6 +50,7 @@ Quitar del reutilizable el checkout y las entradas `plugin-*`, leer las skills d
 | 2026-12-15T15:07:49Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-15T15:08:13Z | start | automatico | persona | 0.22.0 |
 | 2026-12-15T15:29:33Z | review | automatico | persona | 0.22.0 |
+| 2026-12-15T15:35:19Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 

@@ -1,28 +1,26 @@
 # Informe de revision — TASK-202b (ronda 1)
 
 - Commit revisado: b0e017bd57aa982017b50e46e091047d94904c22
-- Revisor: (rellenar por el agente)
-- Veredicto: PENDIENTE (escribelo con: taskctl veredicto TASK-202b aprobada | aprobada-con-correcciones | cambios-solicitados)
+- Revisor: code-quality-reviewer
+- Veredicto: aprobada
 
 ## Hallazgos
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| (ej. IMP-1) | (CRITICO / IMPORTANTE / MENOR) | (abierto / corregido / aceptado) | (ruta:linea) | (implementacion / plan / especificacion) |
+| MEN-1 | MENOR | corregido | docs/ci/revision-ia.md («Cambio de prefijo de las revisoras») | plan |
 
-Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
-plan era ambiguo o equivocado y el codigo lo siguio; `especificacion` si el fallo esta en el
-enunciado o en los criterios de aceptacion de la tarea.
+- MEN-1: la regla dice que la ronda siguiente «se hace completa», pero `completa` solo ocurre sin ronda anterior y nada la fuerza (`ronda.rs`); ademas `tc2 hallazgos abiertos` reasigna los abiertos graves por fichero a la revisora que lo tiene entre sus rutas. El texto manda una accion que no se puede ejecutar.
 
-Debajo, la reproduccion de cada hallazgo, o "sin hallazgos" explicito.
+Comprobado: sin `inputs.plugin-*` ni carpeta `plugin/` en el workflow; `PLUGIN`/`PLUGIN_NOMBRE` como exige el lint; `tc2-src` al SHA de `steps.version.outputs.sha`; ningun llamador del repo pasa `plugin-*`. En local, `tc2 revisoras --plugin taskcodetwo=<clon>/plugin --detalle` da `taskcodetwo:code-quality-reviewer` y `taskcodetwo:rust-wasm-reviewer` con `skill` absoluta que pasa `[ -f "$skill" ]`. Doc y yml concuerdan.
 
 ## Regla 4D
 
-- Duplicacion: (cumple / ID del hallazgo)
-- Desviacion: (cumple / ID del hallazgo)
-- Diluvio: (cumple / ID del hallazgo)
-- Disfraz: (cumple / ID del hallazgo)
+- Duplicacion: cumple
+- Desviacion: cumple
+- Diluvio: cumple
+- Disfraz: cumple
 
 ## Lecturas fuera del contexto permitido
 
-ninguna
+- xtask/src/workflows.rs (`revisoras_del_propio_tc2`), crates/tc2/src/hallazgos/ronda.rs, adenda TASK-202 de F1-15, plugin/skills del clon.
