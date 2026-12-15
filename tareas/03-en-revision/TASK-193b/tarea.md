@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [distribucion, plugin]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-193-plugin-instalable-desde-el-marketplace-n
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1145914
-tokens_implementacion: null
+tokens_implementacion: 21126785
 tokens_revision: null
 creado: 2026-12-15
 actualizado: 2026-12-15
@@ -46,6 +46,7 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 | 2026-12-15T01:33:22Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T08:49:34Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-15T08:49:39Z | start | automatico | persona | 0.22.0 |
+| 2026-12-15T11:29:21Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -58,3 +59,4 @@ La prerelease `v0.1.0-rc.1` publicada, `plugin/cli.lock` entrado por PR y la ins
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15T01:38:04Z | diseno | agente:a6578307888b0a09d,ab330b67c4641477f,a5b6a23b0425f1003 | 56 | 146907 | 971766 | 27185 | 41 | 1145914 | - | - |
+| 2026-12-15T11:29:21Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 160 | 72322 | 21014852 | 39451 | 20 | 21126785 | - | - |
