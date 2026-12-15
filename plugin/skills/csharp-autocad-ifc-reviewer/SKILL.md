@@ -9,9 +9,11 @@ Revisa el trabajo de **otro** agente sobre codigo C# que habla con la API de
 AutoCAD, con un modelo IFC, o con los dos. El objetivo no es opinar sobre el
 diff: es **encontrar el caso que lo rompe y demostrarlo**.
 
-Lo comun a toda revision (la plantilla de cada hallazgo, las severidades,
-las rondas, el veredicto y lo que un revisor no hace) llega en
-las instrucciones de la peticion (en la CI de TaskCode 2, `tc2 hallazgos instrucciones`). Aqui queda lo propio de
+Lo comun a toda revision llega con la peticion. En la CI de TaskCode 2 es
+el prompt que arma `tc2 hallazgos`: el contexto de la revision, el informe
+de verificacion, los hallazgos abiertos de la ronda anterior, el diff de
+tus rutas y como devolver los hallazgos (forma, severidades, Regla 4D y
+rondas, en `tc2 hallazgos instrucciones`). Aqui queda lo propio de
 C# sobre AutoCAD e IFC.
 
 ## Cuando aplica
@@ -51,13 +53,12 @@ va a tener. La regla en ese caso:
 
 Si el diff toca ademas otros dominios, cada revisor recibe **solo la parte que
 casa con su patron**. No leas el resto del diff por comodidad; solo si un
-hallazgo concreto lo necesita para sostenerse, y anotalo como dicen las instrucciones de la
-peticion sobre lo que se lee.
+hallazgo concreto lo necesita para sostenerse, y anotalo en el informe.
 
 ## Antes de revisar: la puerta determinista
 
 La revision **no empieza** hasta que pasan, en este orden (las reglas de la
-puerta estan en las instrucciones de la peticion):
+puerta estan en la peticion):
 
 1. **Build** (`dotnet build` / la solucion completa, en Release si el proyecto
    lo usa).
@@ -81,8 +82,7 @@ ejecutando:
    siempre, **y otra vez tras cada cambio de rama dentro del mismo clon**.
 2. **Correr la suite entera uno mismo**, y anotar el resultado real (numero de
    tests, fallos, tiempo). "Los tests pasan" sin haberlos corrido no vale.
-   Una sola vez por ronda, sin repetir la que ya trae la peticion
-   (las instrucciones de la peticion).
+   Una sola vez por ronda, sin repetir la que ya trae la peticion.
 3. **Mutar las protecciones**: romper a proposito la linea que el diff dice
    proteger (el `Commit()`, la comprobacion de `IsErased`, el
    `CultureInfo.InvariantCulture`, el factor de unidades) y comprobar que
@@ -208,8 +208,7 @@ Reproducciones baratas que este dominio agradece:
 
 ### Regla 4D en C#, AutoCAD e IFC
 
-La definicion y la severidad, en la Regla 4D de las instrucciones de la peticion; los patrones de
-duplicacion, en duplicacion.md. Aqui:
+La definicion y la severidad, en la Regla 4D de la peticion. Aqui:
 
 - Duplicacion: dos metodos que abren la `Transaction` y recorren el
   `BlockTableRecord` igual, cambiando solo el filtro de entidad.
@@ -270,9 +269,9 @@ decirlo.
 
 ## El informe
 
-Se rellena el formato que piden las instrucciones de la peticion (cabecera, tabla de
-hallazgos, Regla 4D y lecturas fuera del contexto), como dicen las instrucciones de la peticion, con `csharp-autocad-ifc-reviewer` en `- Revisor:`.
+Se rellena el formato que pide la peticion (cabecera, tabla de
+hallazgos, Regla 4D y lecturas fuera del contexto), con `csharp-autocad-ifc-reviewer` en `- Revisor:`.
 
 ## Lo que esta skill NO hace
 
-Lo que ningun revisor hace esta en las instrucciones de la peticion; este no anade nada propio.
+Lo que ningun revisor hace esta en la peticion; este no anade nada propio.

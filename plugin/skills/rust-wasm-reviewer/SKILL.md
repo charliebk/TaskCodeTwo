@@ -9,9 +9,11 @@ Revisa el diff de una tarea que toca codigo Rust, compilado a nativo, a
 WebAssembly o a los dos. **Lo revisa un agente que no implemento la
 tarea**: la independencia es el punto, no un formalismo.
 
-Lo comun a toda revision (la plantilla de cada hallazgo, las severidades,
-las rondas, el veredicto y lo que un revisor no hace) llega en
-las instrucciones de la peticion (en la CI de TaskCode 2, `tc2 hallazgos instrucciones`). Aqui queda lo propio de
+Lo comun a toda revision llega con la peticion. En la CI de TaskCode 2 es
+el prompt que arma `tc2 hallazgos`: el contexto de la revision, el informe
+de verificacion, los hallazgos abiertos de la ronda anterior, el diff de
+tus rutas y como devolver los hallazgos (forma, severidades, Regla 4D y
+rondas, en `tc2 hallazgos instrucciones`). Aqui queda lo propio de
 Rust y de WebAssembly.
 
 ## Que recibe este revisor y que no
@@ -26,7 +28,7 @@ que cuesta cruzarlo. No opina sobre como la vista pinta el resultado.
 
 Si para juzgar un cambio hace falta mas contexto (el `lib.rs` que reexporta el modulo, el tipo que cruza el limite, el
 llamador de JavaScript que lo usa, el `Cargo.toml` del workspace), leelo y
-anotalo como dicen las instrucciones de la peticion sobre lo que se lee, en vez de dar por hecho lo que
+anotalo en el informe, en vez de dar por hecho lo que
 no se ve. Leer el proyecto entero "por si acaso" no es revisar mejor.
 
 **Regla obligatoria del limite JS-WASM.** Si el diff cambia una firma
@@ -38,7 +40,7 @@ que el proyecto versione), y revisa los dos lados del contrato: que el
 llamador pasa lo que la firma espera, trata el error nuevo y libera lo que
 recibe. No es opcional: con el diff partido por dominios, nadie mas ve los
 dos lados a la vez. Anotalo en `## Lecturas fuera del contexto permitido`
-(que leiste y que encontraste, ver lo que dicen las instrucciones de la peticion sobre lo que se lee); si el llamador no existe en el repo (un paquete que
+(que leiste y que encontraste, anotalo en el informe); si el llamador no existe en el repo (un paquete que
 consume un tercero), dilo tambien ahi.
 
 Si el diff toca tantos dominios distintos que fragmentarlo deja de tener
@@ -98,8 +100,7 @@ cada llamada) casi nunca se ve leyendo: se ve ejecutando.
 4. **Correr la suite entera antes de tocar nada**, para tener la linea base:
    `cargo test --locked --workspace` (y los tests de WebAssembly con
    `wasm-pack test` o `wasm-bindgen-test-runner` si el proyecto los tiene).
-   Una sola vez por ronda, sin repetir la que ya trae la peticion
-   (las instrucciones de la peticion).
+   Una sola vez por ronda, sin repetir la que ya trae la peticion.
 5. **Construir el caso que rompe**, con datos que se parezcan a los reales:
    el fichero de entrada real del proyecto si lo hay, valores extremos
    (vacio, un elemento, NaN, infinito, coordenadas grandes, longitudes casi
@@ -240,8 +241,7 @@ mutacion.
 
 ### Regla 4D en Rust y WebAssembly
 
-La definicion y la severidad, en la Regla 4D de las instrucciones de la peticion; los patrones de
-duplicacion, en duplicacion.md. Aqui:
+La definicion y la severidad, en la Regla 4D de la peticion. Aqui:
 
 - Duplicacion: `area_f32` y `area_f64` copiadas, en vez de una generica sobre
   un trait numerico.
@@ -292,8 +292,8 @@ contrario de lo que dice:
 
 ## Estructura del informe
 
-Se rellena el formato que piden las instrucciones de la peticion (cabecera, tabla de
-hallazgos, Regla 4D y lecturas fuera del contexto), como dicen las instrucciones de la peticion, con `rust-wasm-reviewer` en `- Revisor:`. Este revisor anade, despues
+Se rellena el formato que pide la peticion (cabecera, tabla de
+hallazgos, Regla 4D y lecturas fuera del contexto), con `rust-wasm-reviewer` en `- Revisor:`. Este revisor anade, despues
 de `## Hallazgos`:
 
 - `## Alcance`: los ficheros del diff que casaron con los patrones, y el limite JS-WASM
@@ -308,7 +308,7 @@ de `## Hallazgos`:
 
 ## Lo que esta skill no hace
 
-Ademas de lo que ningun revisor hace (ver las instrucciones de la peticion):
+Ademas de lo que ningun revisor hace (ver la peticion):
 
 - **No es una revision de estilo.** Lo que `cargo fmt` arregla solo, o una
   preferencia entre dos formas idiomaticas equivalentes, no es un hallazgo.

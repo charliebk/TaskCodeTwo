@@ -13,12 +13,13 @@ minimo que **todo** cambio tiene que superar.
 El objetivo no es opinar sobre el diff: es **encontrar el caso que lo rompe y
 demostrarlo**.
 
-Lee solo lo que la seccion `## Contexto permitido` de tu peticion lista (ver
-"Lo que lees" en las instrucciones de la peticion).
+Lee solo lo que la seccion `## Contexto permitido` de tu peticion lista.
 
-Lo comun a toda revision (la plantilla de cada hallazgo, las severidades,
-las rondas, el veredicto y lo que un revisor no hace) llega en
-las instrucciones de la peticion (en la CI de TaskCode 2, `tc2 hallazgos instrucciones`). Aqui queda lo propio del
+Lo comun a toda revision llega con la peticion. En la CI de TaskCode 2 es
+el prompt que arma `tc2 hallazgos`: el contexto de la revision, el informe
+de verificacion, los hallazgos abiertos de la ronda anterior, el diff de
+tus rutas y como devolver los hallazgos (forma, severidades, Regla 4D y
+rondas, en `tc2 hallazgos instrucciones`). Aqui queda lo propio del
 pase generico.
 
 ## Cuando aplica
@@ -61,7 +62,7 @@ informe que llegaste por exceso de dominios.
 ## Antes de revisar: la puerta determinista
 
 Build, linter y la suite entera, con los comandos que use el proyecto, en el
-orden y con las reglas de las instrucciones de la peticion. Si la puerta esta en rojo, la revision
+orden y con las reglas de la peticion. Si la puerta esta en rojo, la revision
 no empieza.
 
 ## Como se revisa: reproducir, no leer
@@ -77,8 +78,7 @@ ejecutando:
 2. **Correr la suite entera uno mismo** y anotar el resultado real: cuantos
    tests, cuantos fallan, cuales. "Los tests pasan" sin haberlos corrido no
    vale, y `exit 0` no prueba que ocurriera nada — hay que comprobar el hecho.
-   Una sola vez por ronda, sin repetir la que ya trae la peticion
-   (las instrucciones de la peticion); corre solo
+   Una sola vez por ronda, sin repetir la que ya trae la peticion; corre solo
    los tests de lo que revisas.
 3. **Mutar**: romper a proposito la linea que el diff dice proteger y
    comprobar que algun test se pone rojo. Si sigue verde, no hay red de
@@ -221,8 +221,7 @@ salida de otro proceso.
 
 ### 8. Regla 4D
 
-La definicion y la severidad, en la Regla 4D de las instrucciones de la peticion; los patrones de
-duplicacion, en duplicacion.md. En un pase
+La definicion y la severidad, en la Regla 4D de la peticion. En un pase
 generico:
 
 - Duplicacion: una funcion de parseo de argumentos nueva junto a la que ya
@@ -281,10 +280,10 @@ funciones.
 
 ## El informe
 
-Se rellena el formato que piden las instrucciones de la peticion (cabecera, tabla de
-hallazgos, Regla 4D y lecturas fuera del contexto), como dicen las instrucciones de la peticion, con `code-quality-reviewer` en `- Revisor:`.
+Se rellena el formato que pide la peticion (cabecera, tabla de
+hallazgos, Regla 4D y lecturas fuera del contexto), con `code-quality-reviewer` en `- Revisor:`.
 
 ## Lo que esta skill NO hace
 
-Lo que ningun revisor hace esta en las instrucciones de la peticion; el pase generico no anade nada
+Lo que ningun revisor hace esta en la peticion; el pase generico no anade nada
 propio.

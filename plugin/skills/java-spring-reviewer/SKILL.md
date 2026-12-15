@@ -9,9 +9,11 @@ Revisa el diff de una tarea que toca codigo Java o Spring Boot. **Lo revisa
 un agente que no implemento la tarea**: la independencia es el punto, no un
 formalismo.
 
-Lo comun a toda revision (la plantilla de cada hallazgo, las severidades,
-las rondas, el veredicto y lo que un revisor no hace) llega en
-las instrucciones de la peticion (en la CI de TaskCode 2, `tc2 hallazgos instrucciones`). Aqui queda lo propio de
+Lo comun a toda revision llega con la peticion. En la CI de TaskCode 2 es
+el prompt que arma `tc2 hallazgos`: el contexto de la revision, el informe
+de verificacion, los hallazgos abiertos de la ronda anterior, el diff de
+tus rutas y como devolver los hallazgos (forma, severidades, Regla 4D y
+rondas, en `tc2 hallazgos instrucciones`). Aqui queda lo propio de
 Java y Spring.
 
 ## Que recibe este revisor y que no
@@ -22,7 +24,7 @@ que casa con los patrones de mas abajo**: los ficheros de frontend, de
 infraestructura o de otro lenguaje van a su propio revisor, en paralelo.
 
 Si para juzgar un cambio hace falta mas contexto (el fichero completo, la entidad que la consulta toca, el `pom.xml`), leelo y
-anotalo como dicen las instrucciones de la peticion sobre lo que se lee, en vez de dar por hecho lo que
+anotalo en el informe, en vez de dar por hecho lo que
 no se ve. Leer el proyecto entero "por si acaso" no es revisar mejor.
 
 Si el diff toca tantos dominios distintos que fragmentarlo deja de tener
@@ -58,8 +60,7 @@ caso que lo demuestra**, no cuando parece que podria pasar.
    revision: se reporta eso y nada mas.
 3. **Correr la suite entera antes de tocar nada**, para tener la linea base.
    Un test que ya estaba rojo antes del diff no es un hallazgo de esta
-   tarea, pero si es un dato que va en el informe. Una sola vez por ronda, sin repetir la que ya trae la peticion
-   (las instrucciones de la peticion).
+   tarea, pero si es un dato que va en el informe. Una sola vez por ronda, sin repetir la que ya trae la peticion.
 4. **Construir el caso que rompe.** Un test nuevo que falla contra la rama,
    o una llamada real contra la aplicacion levantada. Lo que no se ha
    ejecutado no se afirma.
@@ -149,8 +150,7 @@ revierte el cambio.
 
 ### Regla 4D en Java y Spring
 
-La definicion y la severidad, en la Regla 4D de las instrucciones de la peticion; los patrones de
-duplicacion, en duplicacion.md. Aqui:
+La definicion y la severidad, en la Regla 4D de la peticion. Aqui:
 
 - Duplicacion: dos `@Service` con el mismo mapeo DTO a entidad escrito a
   mano, en vez de un mapper comun.
@@ -196,8 +196,8 @@ contrario de lo que dice:
 
 ## Estructura del informe
 
-Se rellena el formato que piden las instrucciones de la peticion (cabecera, tabla de
-hallazgos, Regla 4D y lecturas fuera del contexto), como dicen las instrucciones de la peticion, con `java-spring-reviewer` en `- Revisor:`. Este revisor anade, despues
+Se rellena el formato que pide la peticion (cabecera, tabla de
+hallazgos, Regla 4D y lecturas fuera del contexto), con `java-spring-reviewer` en `- Revisor:`. Este revisor anade, despues
 de `## Hallazgos`:
 
 - `## Alcance`: los ficheros del diff que casaron con los patrones.
@@ -208,4 +208,4 @@ de `## Hallazgos`:
 
 ## Lo que esta skill no hace
 
-Lo que ningun revisor hace esta en las instrucciones de la peticion; este no anade nada propio.
+Lo que ningun revisor hace esta en la peticion; este no anade nada propio.

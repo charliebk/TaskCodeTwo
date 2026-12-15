@@ -9,9 +9,11 @@ Revisa el diff de una tarea que toca la capa de interfaz en Angular o Vue.
 **Lo revisa un agente que no implemento la tarea**: la independencia es el
 punto, no un formalismo.
 
-Lo comun a toda revision (la plantilla de cada hallazgo, las severidades,
-las rondas, el veredicto y lo que un revisor no hace) llega en
-las instrucciones de la peticion (en la CI de TaskCode 2, `tc2 hallazgos instrucciones`). Aqui queda lo propio de
+Lo comun a toda revision llega con la peticion. En la CI de TaskCode 2 es
+el prompt que arma `tc2 hallazgos`: el contexto de la revision, el informe
+de verificacion, los hallazgos abiertos de la ronda anterior, el diff de
+tus rutas y como devolver los hallazgos (forma, severidades, Regla 4D y
+rondas, en `tc2 hallazgos instrucciones`). Aqui queda lo propio de
 Angular y Vue.
 
 ## Que recibe este revisor y que no
@@ -23,7 +25,7 @@ la base de datos van a su propio revisor, en paralelo. Este revisor no
 opina sobre el endpoint, solo sobre como el frontend lo consume.
 
 Si para juzgar un cambio hace falta mas contexto (el componente padre, el store que se lee, el tipo de la respuesta), leelo y
-anotalo como dicen las instrucciones de la peticion sobre lo que se lee, en vez de dar por hecho lo que
+anotalo en el informe, en vez de dar por hecho lo que
 no se ve. Leer el proyecto entero "por si acaso" no es revisar mejor.
 
 Si el diff toca tantos dominios distintos que fragmentarlo deja de tener
@@ -75,8 +77,7 @@ ejercita la vista.
    solo el servidor de desarrollo. Muchos errores de tipado solo salen ahi.
    Si no compila, ahi acaba la revision.
 4. **Correr la suite entera antes de tocar nada**, para tener la linea base.
-   Una sola vez por ronda, sin repetir la que ya trae la peticion
-   (las instrucciones de la peticion).
+   Una sola vez por ronda, sin repetir la que ya trae la peticion.
 5. **Levantar la aplicacion y ejercitar la vista de verdad**, con el
    navegador, entrando y saliendo de la ruta y con datos que se parezcan a
    los reales en volumen.
@@ -200,8 +201,7 @@ se revierte el cambio.
 
 ### Regla 4D en Angular y Vue
 
-La definicion y la severidad, en la Regla 4D de las instrucciones de la peticion; los patrones de
-duplicacion, en duplicacion.md. Aqui:
+La definicion y la severidad, en la Regla 4D de la peticion. Aqui:
 
 - Duplicacion: un composable `useFetchUsuarios` copiado de `useFetchPedidos`
   cambiando la URL, en vez de un `useFetch(url)`.
@@ -256,8 +256,8 @@ contrario de lo que dice:
 
 ## Estructura del informe
 
-Se rellena el formato que piden las instrucciones de la peticion (cabecera, tabla de
-hallazgos, Regla 4D y lecturas fuera del contexto), como dicen las instrucciones de la peticion, con `angular-vue-reviewer` en `- Revisor:`. Este revisor anade, despues
+Se rellena el formato que pide la peticion (cabecera, tabla de
+hallazgos, Regla 4D y lecturas fuera del contexto), con `angular-vue-reviewer` en `- Revisor:`. Este revisor anade, despues
 de `## Hallazgos`:
 
 - `## Alcance`: los ficheros del diff que casaron con los patrones.
@@ -269,7 +269,7 @@ de `## Hallazgos`:
 
 ## Lo que esta skill no hace
 
-Ademas de lo que ningun revisor hace (ver las instrucciones de la peticion):
+Ademas de lo que ningun revisor hace (ver la peticion):
 
 - **No es una revision de estetica.** Se revisa comportamiento,
   accesibilidad y contratos, no si el color gusta ni si el espaciado
