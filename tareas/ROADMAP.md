@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-065, TASK-069, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-208
+- **En marcha:** TASK-069 (en diseño)
+- **Listas para empezar:** TASK-065, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-208
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -237,7 +237,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-187e | reanudacion (55 min; criterio 5 y la mitad "migra" del 9) (parte e de TASK-187) | — | TASK-187d | ✅ terminada |
 | — | TASK-064c | tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064) | — | TASK-187e | ✅ terminada |
 | 1 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | lista para empezar |
-| 2 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | lista para empezar |
+| 2 | TASK-069 | F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0 | — | TASK-064c | ▶ en diseño |
 | 4 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069 | espera a TASK-040, TASK-069 |
 | 5 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c | lista para empezar |
 | — | TASK-188 | variantes reales GitLab y limite F2-13 (parte b de TASK-066d) | — | TASK-066d | ✅ terminada |
