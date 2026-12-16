@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 991865
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
@@ -38,3 +38,10 @@ Migrar una copia de Topoplanet con un remoto bare local, sin GitHub ni gasto, co
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-16T15:14:25Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-16T15:19:17Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16T15:18:58Z | diseno | agente:afee5e6c6fc34161d | 38 | 77451 | 897854 | 16522 | 29 | 991865 | - | - |
