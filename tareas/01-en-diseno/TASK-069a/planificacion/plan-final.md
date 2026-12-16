@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 500 min
+Duracion estimada: 160 min (parte a del troceo; la tarea entera estimaba 500 min)
 
 Senales: 0 ficheros de codigo en TaskCodeTwo; en Topoplanet, 3 Rust y 1 workflow (`herramientas/panel/src/lectura.rs`, `herramientas/comprobar/src/fichas.rs` y su regla en `puerta.rs`, `.github/workflows/ci.yml`); 4 criterios; `--plan` real de ~35 min (TASK-201b: 2095,6 s, criterio 1455,5 s); 10 tareas reales (las 10 ultimas 0.16 de Topoplanet: 5-49 min, ~18 de media); 6 paradas de Carlos o mas, y una por tarea. Pasa de 60 min: troceo.
 
@@ -106,3 +106,7 @@ Suposiciones no verificadas: que `--plan` acepte o rechace un `develop` local po
 ## Decidido por la persona
 
 - Carlos (2026-12-16): trocear en 069a, 069b y 069c. P1: autoriza al agente a hacer `git push origin develop` en Topoplanet tras comprobar que el arbol esta limpio (el stash no se toca). El resto de paradas (P2-P6) se le preguntan al llegar.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-16: TASK-069a, TASK-069b, TASK-069c, todas en la misma rama. Este plan es el de TASK-069a; las demas partes se planifican al empezarlas.
