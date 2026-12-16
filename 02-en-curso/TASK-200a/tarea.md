@@ -34,10 +34,26 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `leer_opciones` (migrar.rs) acepta `--deshacer`, excluyente con `--simular`, `--plan` y `--config` (test `migrar::tests::deshacer_excluyente`)
-- [ ] Sin marcador o con `completa: false` sale `rechazada motivo=sin-migracion` y refs, `status` y marcador quedan igual (test `deshacer::tests::sin_marcador_completo_no_toca_nada`)
-- [ ] Con el verde publicado y un squash en `develop` (sin segundo padre `m.formato2`) sale `rechazada motivo=sin-merge` y `for-each-ref` queda igual en el clon y en el bare (test `actualizar_proyecto::deshacer_sin_merge_no_toca_nada`)
-- [ ] Quitar el worktree y volver a la rama previa sale de `vuelta_atras` a `desmontar(g, principal, m)` y la apertura del clon a `abrir_clon`, sin cambio de comportamiento (tests de vuelta atras existentes en verde)
+- [x] `leer_opciones` (migrar.rs) acepta `--deshacer`, excluyente con `--simular`, `--plan` y `--config` (test `migrar::tests::deshacer_excluyente`)
+- [x] Sin marcador o con `completa: false` sale `rechazada motivo=sin-migracion` y refs, `status` y marcador quedan igual (test `deshacer::tests::sin_marcador_completo_no_toca_nada`)
+- [x] Con el verde publicado y un squash en `develop` (sin segundo padre `m.formato2`) sale `rechazada motivo=sin-merge` y `for-each-ref` queda igual en el clon y en el bare (test `actualizar_proyecto::deshacer_sin_merge_no_toca_nada`)
+- [x] Quitar el worktree y volver a la rama previa sale de `vuelta_atras` a `desmontar(g, principal, m)` y la apertura del clon a `abrir_clon`, sin cambio de comportamiento (tests de vuelta atras existentes en verde)
+
+## Resultado
+
+Implementado por un subagente en la rama de la tarea (9ccd3b82, 63ea95ea, 9c75fdc5), revisado por quien orquesta. Parte a del troceo de TASK-200 decidido por Carlos.
+
+- **Extracciones**: `desmontar(g, principal, m)` (`migrar/aplicar.rs`) sale de `vuelta_atras`, que la llama; `abrir_clon(g, dir)` (`migrar.rs`) sale de `preparar_aplicacion` (principal, rechazo `worktree-enlazado`, `dir_comun`, cerrojo sin espera). Sin cambio de comportamiento: tests de vuelta atras en verde.
+- **`--deshacer`**: `Modo::Deshacer`; `leer_opciones` acepta `--deshacer` solo sin otro modo (con `--plan`, `--simular` o repetido, `uso`) y con `--config` o `--inventario` sale `uso`. `orden` lo despacha a `deshacer::orden` antes de `preparar_aplicacion` y de planificar (para ello el cuerpo de `orden` se parte en `planificar_orden` y `simulado`, sin cambio de logica).
+- **`migrar/deshacer.rs`**: `leer` abre con `abrir_clon` y exige `completa && formato2` (si no, `rechazada motivo=sin-migracion`); `localizar_merge` con `git log --first-parent --merges --format=%H %P <punta> ^<m.sha>` sobre `refs/remotes/origin/<rama>` y despues `refs/heads/<rama>`, busca el merge cuyo segundo padre es `m.formato2`; si no, `rechazada motivo=sin-merge rama=<rama>` (pide `git fetch`, propone `git revert` a mano para squash o rebase). Con todo valido, **transitorio** `rechazada motivo=sin-implementar merge=<sha>` (3), que quita TASK-200b. Nada escribe refs ni toca el arbol.
+- Textos `SIN_MIGRACION`, `SIN_MERGE`, `DESHACER_SIN_IMPLEMENTAR` (es/en); `USO_ACTUALIZAR` con `--deshacer` («de momento solo comprueba»: lo cambia 200b); `docs/referencia*.md` regenerados.
+- Tests: `migrar::tests::deshacer_excluyente`; `deshacer::tests::sin_marcador_completo_no_toca_nada` (sin marcador, a medias sin SHA, `completa: false`; refs, `status`, worktrees y marcador iguales); `actualizar_proyecto::deshacer_sin_merge_no_toca_nada` (verde publicado; otro clon mete un merge ajeno y la migracion por squash en `develop`: `sin-merge` y `for-each-ref` igual en clon y bare; ademas una rama local con el merge `--no-ff` real y otro merge ajeno encima: `sin-implementar merge=<el real>` sin tocar nada).
+
+**Mutaciones** (5, todas en rojo): sin la guarda `o.modo.is_none()`; sin comprobar `completa`; pasar por `preparar_aplicacion`; aceptar el primer merge sin mirar el segundo padre; quitar `desmontar` de `vuelta_atras`.
+
+**Evidencia**: fmt y clippy `-D warnings` rc=0; `cargo xtask verificar --perfil rapida` en verde (lib 760 ok; `actualizar_proyecto` 30 ok).
+
+**Desviaciones**: marcador `completa` sin `formato2` tambien da `sin-migracion`; `sin-implementar` lleva `merge=<sha>` para que el test vea que merge encontro; `RAMA_DESHACER` queda para 200b; extraccion de `planificar_orden` y `simulado`, mayor que lo minimo; `repo_aplicable` deja el bare sin `develop` y el test lo empuja antes.
 
 ## Transiciones
 
@@ -52,3 +68,9 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-16T09:35:13Z | diseno | agente:abadf7907c676060d | 44 | 87686 | 1211537 | 20292 | 25 | 1319559 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 9c75fdc5
+- code-quality-reviewer — 9c75fdc5
+- 4D — 9c75fdc5: helper buscado (`git::{localizar_principal, commit_de, exigir}`, `marcador::{leer, ruta}`, fixtures `repo_016`, `repo_aplicable`, `publicada`, `bare`, `Fixture::otro_clon`), usos buscados (`desmontar` y `abrir_clon` extraidos, no copiados; llamadores de `vuelta_atras` y `preparar_aplicacion`), criterios citados (C1-C4 de la parte a), 5 mutaciones
