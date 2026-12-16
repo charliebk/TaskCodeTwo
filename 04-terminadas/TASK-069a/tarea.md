@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-069-f9-7-piloto-topoplanet-actualizado
 asignado_a: agente-claude
@@ -69,6 +69,7 @@ Objetivo de la tarea entera:
 | 2026-12-16T16:26:40Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T22:18:57Z | review | automatico | persona | 0.22.0 |
 | 2026-12-16T22:22:16Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T22:24:38Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -128,3 +129,10 @@ Objetivo de la tarea entera:
 ## Verificacion de documentacion
 
 - 2026-12-16T22:24:29Z: la tarea solo cambia documentacion (11 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
+
+## Duracion
+
+- Estimada: 160 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 358 min
+- Paso de la hora: 358 min reales frente a 160 estimados
+- Cierre (finish): 9 s, de 2026-12-16T22:24:29Z a 2026-12-16T22:24:38Z
