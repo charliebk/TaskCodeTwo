@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
 asignado_a: agente-claude
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1695289
 tokens_implementacion: 4512019
-tokens_revision: null
+tokens_revision: 4192421
 creado: 2026-12-15
 actualizado: 2026-12-16
 dependencias: [TASK-200b]
@@ -48,6 +48,8 @@ Objetivo de la tarea entera:
 - Mutaciones: `migracion_pr` sin `c.claves` -> rojo en 11 tests de `actualizar_proyecto` (`verde_publica_las_dos_ramas_y_pide_pr`, reanudadas, `deshacer_*`); evaluar el criterio en `reintentar` -> rojo en `completa_antes_del_primer_push` y `ref_remota_ocupada_no_es_divergencia`.
 - Verificacion: fmt y clippy `-D warnings` rc=0; `--lib migrar` 46, `--test actualizar_proyecto` 35, `--test referencia` 7.
 
+**Revision ronda 1**: rust-wasm-reviewer y code-quality-reviewer `aprobada`, sin CRITICO ni IMPORTANTE; todas las citas del ADR contrastadas y ciertas. MENORES aceptados (ciclo corto): doc de `cierre` mal ajustado; `Option<&Criterio>` como preferencia de diseno; un primer push fallido no muestra nunca las claves del criterio (limite conocido, coherente con TASK-199); omisiones de la nota del punto 4 (no-fast-forward de la rama de estado en `--plan` con `ESTADO_PUBLICADO_DISTINTO`, `ref-ocupada`, nota de TASK-187e, textos sin «borra», congelada de dos padres, `--deshacer` exige la SHA de estado), alcance de la nota del punto 9 y «codigo 6» de la PoC M2 y l.813-814 sin puntero: los recoge TASK-201b al actualizar la fila RR-13 tras la medida.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -56,6 +58,7 @@ Objetivo de la tarea entera:
 | 2026-12-16T14:27:03Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-16T14:27:04Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T14:37:29Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T15:14:12Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -64,9 +67,17 @@ Objetivo de la tarea entera:
 | 2026-12-16T14:26:19Z | diseno | agente:a937bc76ce53e6524 | 56 | 84055 | 1588757 | 22421 | 38 | 1695289 | - | - |
 | 2026-12-16T14:37:29Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 12 | 10645 | 915657 | 4152 | 0 | 930466 | - | - |
 | 2026-12-16T14:37:29Z | implementacion | agente:a426262a332591625 | 70 | 131339 | 3427665 | 22479 | 21 | 3581553 | - | - |
+| 2026-12-16T14:47:53Z | revision | agente:acee6205c7500785f | 46 | 99603 | 1973770 | 13778 | 4 | 2087197 | 1 | rust-wasm-reviewer |
+| 2026-12-16T14:47:53Z | revision | agente:ac2c41b869969733d | 42 | 122649 | 1966584 | 15949 | 1 | 2105224 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 7c57935c
 - code-quality-reviewer — 7c57935c
 - 4D — 7c57935c: helper buscado (`Criterio::claves` reutilizado, sin formateador nuevo), usos buscados (llamadores de `migracion_pr`: `cierre` y `reintentar`; verdes del test con `CLAVES_VERDE`), criterios citados (C1 a C3 del troceo), 2 tests mutados (2 mutaciones)
+
+## Duracion
+
+- Estimada: 50 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 47 min
+- Cierre (finish): 1573 s, de 2026-12-16T14:47:59Z a 2026-12-16T15:14:12Z
