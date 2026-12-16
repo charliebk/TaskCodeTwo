@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2562435
 tokens_implementacion: 152490300
-tokens_revision: null
+tokens_revision: 1699936
 creado: 2026-11-14
 actualizado: 2026-12-16
 dependencias: [TASK-064c]
@@ -39,21 +39,24 @@ Objetivo de la tarea entera:
 - [x] Topoplanet tiene una tarea 0.16 cerrada que hace que el panel y `comprobar fichas` lean las dos formas (`tareas/0N-x/TASK-NNN/` y `tareas/TASK-NNN/`) y que el CI monte `taskcodetwo/tareas`, con un test que cuenta lo mismo en las dos (mutacion: sin la rama de la carpeta fija, rojo)
 - [x] `tc2 actualizar --plan <hash>` sobre el Topoplanet real (tras `--simular` con inventario: `huecos-bloqueantes=0`) da `tareas=N/N formato2=N/N diferencias=0 roadmap=iguales merge-base=ninguna historia=N/N follow=N/N`, y el PR de `actualizar/formato-2` lo mergea Carlos con merge commit y CI verde
 - [x] Tras el merge: `tc2 doctor` da `formato: 2`, el recuento de `git ls-tree origin/taskcodetwo/tareas` casa con el de las carpetas 0.16 del primer padre, el panel cuenta las mismas tareas y el stash de Carlos sigue igual
-- [x] Nota en el ADR F1-12 (RR-13 ejecutado sobre Topoplanet real en GitHub) y puertas e identidades de la 2.0 listas en Topoplanet (P5)
+- [x] Nota en el ADR F1-12 (RR-13 ejecutado sobre Topoplanet real en GitHub)
+- [ ] Puertas e identidades de la 2.0 listas en Topoplanet (P5): no aplicable por decision de Carlos del 2026-12-16 (repo privado con cuenta gratuita: GitHub no deja rulesets, D2a de F1-5; sin gasto); `tc2 init` e identidad, a la 069b si hacen falta
 
 ## Resultado
 
 **Hecho** (Topoplanet real, charliebk/topoplanet):
 - C1: tareas 0.16 de Topoplanet TASK-1175a-c, TASK-1176, TASK-1177a-b y TASK-1178, cada una con revision por pares y merge en su develop (panel y `comprobar fichas` en las dos formas con test de recuento y mutacion; CI que monta `taskcodetwo/tareas`, probada en GitHub; fechas de cierre desde la rama de estado; `comprobar puerta --perfil`; config de formato 2; tests de muestra con copias fijas). P1: push de develop autorizado por Carlos (88 commits).
 - C2: guardian `--simular` con inventario (`huecos-bloqueantes=0 precondiciones=0`) y `--plan 3298123e...7572 --config .taskcode/config-2.yml` autorizado por Carlos (P3): `tareas=1200/1200 formato2=1200/1200 diferencias=0 roadmap=iguales merge-base=ninguna historia=1200/1200 follow=1200/1200`. PR #1 abierto y mergeado por Carlos con merge commit 80a9f67 (segundo padre 321692d), CI verde en ubuntu y windows con la rama de estado montada (P4). PR #2 borra `config-2.yml` (feff595), CI verde.
-- C3: `tc2 doctor`: `entorno config ok` (formato 2; doctor no imprime una linea `formato: 2`, lo da la comprobacion `entorno config`); 1200 TASK-* en `origin/taskcodetwo/tareas` = 1200 carpetas 0.16 del primer padre, mismos nombres; panel antes/despues con los mismos recuentos, tokens y horas; stash de Carlos intacto (ed511adc).
-- C4: adenda en el ADR F1-12. **P5 no es posible en Topoplanet**: repo privado con cuenta gratuita, GitHub responde `403 Upgrade to GitHub Pro or make this repository public` a los rulesets (D2a del ADR F1-5) y no ofrece entornos con secretos. Decision de Carlos (2026-12-16): aceptar sin puertas, sin gasto y repo privado; `doctor` queda en `aviso motivo=plan`. `tc2 init` sin opciones y `tc2 identidad` (terminal de Carlos) quedan para la 069b si los necesita.
+- C3: `tc2 doctor`: `entorno config ok` (formato 2; doctor no imprime una linea `formato: 2`, lo da la comprobacion `entorno config`); 1200 TASK-* en `origin/taskcodetwo/tareas` = 1200 carpetas 0.16 del primer padre, mismos nombres; panel antes/despues con los mismos recuentos, tokens y horas, y tras recuperar `ROADMAP.md` (A) los mismos hitos M0 a H21 y la misma siguiente lista (TASK-022, 1121 listas), comprobado de nuevo; doctor con un fallo de maquina (plugin `taskcodetwo` sin instalar); stash de Carlos intacto (ed511adc).
+- C4 (partido en revision, IMP-1): la nota en el ADR F1-12 esta hecha; la parte de P5 queda sin marcar. **P5 no es posible en Topoplanet**: repo privado con cuenta gratuita, GitHub responde `403 Upgrade to GitHub Pro or make this repository public` a los rulesets (D2a del ADR F1-5) y no ofrece entornos con secretos. Decision de Carlos (2026-12-16): aceptar sin puertas, sin gasto y repo privado; `doctor` queda en `aviso motivo=plan`. `tc2 init` sin opciones y `tc2 identidad` (terminal de Carlos) quedan para la 069b si los necesita.
 
 **Hallazgos para la parada tras la 069** (decision de Carlos: anotar, no crear tareas aun):
-- A: con el worktree `tareas/` montado, cambiar a un develop anterior a la migracion pisa sus ficheros (se borro `ROADMAP.md`; recuperado con `git -C tareas restore ROADMAP.md`, blob identico c55e46e1).
+- A: con el worktree `tareas/` montado, cambiar a un develop anterior a la migracion pisa sus ficheros (se borro `ROADMAP.md` y, mientras falto, el panel perdio los hitos y la siguiente lista; recuperado con `git -C tareas restore ROADMAP.md`, blob identico c55e46e1).
 - B: el panel de Topoplanet pone el coste a 0 US$ con el formato 2 (`herramientas/panel/src/lectura.rs:405` solo lee `modelo_sugerido`; el formato 2 lo guarda en `roles.implementacion.modelo`).
 - C y D: `tc2 doctor` dice «exclude falta», «gitignore falta» y «versionar sin-versionar» aunque `.git/info/exclude` tiene `/tareas/` y `.gitignore` y `.taskcode/config.yml` estan versionados.
 - Un clon de revisor de la 1177b quedo dentro de TaskCodeTwo (`Topoplanet/`, sin nada propio): borrado.
+
+**Revision** (ronda 1, code-quality-reviewer, aprobada con correcciones): IMP-1 (criterio 4 marcado entero sin P5) corregido partiendo el criterio; IMP-2 (la nota callaba que el panel perdio hitos y siguiente lista) corregido: era efecto de A y se comprobo que vuelven al recuperar `ROADMAP.md`; MEN-1 (fallo de maquina de doctor) anadido; MEN-2 (la mutacion de TASK-1175 no se repitio aqui) aceptado: consta en la revision de esa tarea en Topoplanet.
 
 **Pendiente movido a la 069b**: pegar el primer commit real de `tc2 finish` como comprobacion de TASK-1176 (aun no hay ninguno).
 
@@ -111,8 +114,11 @@ Objetivo de la tarea entera:
 | 2026-12-16T22:18:57Z | implementacion | agente:af45993108c033b77 | 62 | 127462 | 3111540 | 17434 | 5 | 3256498 | - | - |
 | 2026-12-16T22:18:57Z | implementacion | agente:af5650563c63caadc | 32 | 59456 | 626205 | 11119 | 22 | 696812 | - | - |
 | 2026-12-16T22:18:57Z | implementacion | agente:afcfbf5abfb8dc064 | 18 | 41427 | 245074 | 5181 | 14 | 291700 | - | - |
+| 2026-12-16T22:22:00Z | revision | agente:a9e1e380e250af72a | 36 | 118068 | 1570305 | 11527 | 3 | 1699936 | 1 | - |
 
 ## Autorrevision
 
 - code-quality-reviewer — 8bbf63d0
 - 4D — 8bbf63d0: sin codigo en TaskCodeTwo; helper buscado (no aplica), usos buscados (menciones a GitHub y PoC en «No verificado» de F1-12: se deja la adenda al final sin reescribir el historico), criterios citados (los 4), 0 tests mutados (las mutaciones estan en las tareas de Topoplanet)
+- code-quality-reviewer — 6e42efa1
+- 4D ronda 2 — 6e42efa1: usos buscados (todas las menciones al panel y a doctor en la adenda y el Resultado), criterio 4 partido, sin tests (documentacion)
