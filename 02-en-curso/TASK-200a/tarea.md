@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -45,6 +45,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-16T09:30:26Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-16T09:50:24Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-16T09:50:25Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
