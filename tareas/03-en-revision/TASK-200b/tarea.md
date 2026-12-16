@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1391085
 tokens_implementacion: 12272791
-tokens_revision: 4302679
+tokens_revision: 9743009
 creado: 2026-12-16
 actualizado: 2026-12-16
 dependencias: [TASK-200a]
@@ -56,6 +56,13 @@ Implementado por un subagente en la rama de la tarea (2e54abdd, 05511e7c, 1f795f
 - Aceptados: `tareas/` sucia con el error crudo de git; PR del revert ya mergeado; textos de `CONFLICTO_DESHACER`/`DESHACER_EXISTENTE`; orden de publicacion y `m.estado.is_some()` sin test; `develop` local no comprobado en el test principal.
 - `--lib migrar` 46, `--lib git` 63, `--test actualizar_proyecto` 34, `--test referencia` 7, `--test hallazgos` 13; fmt y clippy rc=0.
 
+**Revision ronda 2** (los dos `cambios-solicitados`): IMP-1, IMP-2 y MEN-4 verificados; la correccion abre dos IMPORTANTES. Tope de rondas: Carlos decide una ronda extra.
+- IMP-3 (rust): la regla «SHA contenido = al dia» se fiaba del tracking (`refs/remotes/origin/*`) y `tc2` no hace fetch: con la rama de estado reescrita en el remoto decia «las dos publicadas» sin estarlo. Corregido en c5dc5a71: `contenido_en_origin` consulta la punta real con `ls-remote` (`git::remoto::consultar_remoto`), solo tras un rechazo, y da al dia si esa punta existe en el clon y el SHA es su ancestro (`git::contiene`). Test `deshacer_con_el_estado_reescrito_sin_fetch_no_dice_publicadas` (3, `no-fast-forward`, bare intacto). Mutacion: volver al tracking -> rojo.
+- IMP-4 (calidad): en `--plan`, `ESTADO_REMOTO_DIVERGE` aconsejaba «integra y repite», que no cambia el SHA publicado (bucle). Corregido: `orden: &str` pasa a `Repetir { Plan, Deshacer }`; con `Plan` la rama de estado usa `ESTADO_PUBLICADO_DISTINTO` (no se fuerza ni se borra, tc2 no puede resolverlo solo, comparar y decidir con quien la publico); `ESTADO_REMOTO_DIVERGE` queda para `--deshacer`. `rama_remota_divergente_no_fast_forward` lo exige. Mutaciones: `--plan` con `ESTADO_REMOTO_DIVERGE` o con `RAMA_REMOTA_DIVERGE`; `--deshacer` con `RAMA_REMOTA_DIVERGE`: rojo.
+- MEN-6: asercion vacua sustituida por el helper `propone_borrar` (busca «borra» fuera de «nunca se borra»/«ni se borra»).
+- `--lib migrar` 46, `--lib git` 63, `--test actualizar_proyecto` 35, `--test referencia` 7; fmt y clippy rc=0. Sin test: la convergencia tras fetch en el escenario reescrito concreto (el mecanismo lo cubre `congelada_vieja_converge_sobre_la_remota`).
+- Aceptados (previos, no de esta tarea): `MARCADOR_INVALIDO` y `DESHACER_A_MANO` proponen borrar la rama de estado en algun caso; nota de `congelar` con un patron repetido tres veces.
+
 **Desviaciones y avisos**:
 - Test extra `existente_y_conflicto_no_tocan_nada`; commit `POSTERIOR.md` en el test principal (sin el, `-p M` no se detecta).
 - El aviso de `no-fast-forward` sobre la rama de estado con `--deshacer` aconseja «borra esa rama remota a mano» (texto generico de TASK-199): borrar la rama de estado publicada por otro es arriesgado; para la revision.
@@ -81,6 +88,8 @@ Implementado por un subagente en la rama de la tarea (2e54abdd, 05511e7c, 1f795f
 | 2026-12-16T13:00:53Z | implementacion | agente:ac91827009b858250 | 146 | 619139 | 10343815 | 60721 | 6 | 11023821 | - | - |
 | 2026-12-16T13:11:38Z | revision | agente:a0750965b42a75e91 | 34 | 127476 | 1724030 | 14145 | 7 | 1865685 | 1 | rust-wasm-reviewer |
 | 2026-12-16T13:11:38Z | revision | agente:a89885de1c0048ade | 52 | 127018 | 2297337 | 12587 | 4 | 2436994 | 1 | code-quality-reviewer |
+| 2026-12-16T13:34:13Z | revision | agente:a6d74c982010d3451 | 50 | 144979 | 2761399 | 33764 | 7 | 2940192 | 2 | rust-wasm-reviewer |
+| 2026-12-16T13:34:13Z | revision | agente:afd65537098f67500 | 46 | 139121 | 2320045 | 40926 | 2 | 2500138 | 2 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -90,3 +99,10 @@ Implementado por un subagente en la rama de la tarea (2e54abdd, 05511e7c, 1f795f
 - rust-wasm-reviewer — 4181107a
 - code-quality-reviewer — 4181107a
 - 4D ronda 1 — 4181107a: helper buscado (`git::contiene` reutilizado para «ya contenido»), usos buscados (textos de `no-fast-forward` por rama en `publicar_ramas`; llamadores de `congelar`), 4 tests mutados (7 mutaciones)
+
+## Rondas extra
+
+- Ronda 3: Carlos (2026-12-16), para corregir y verificar IMP-3 (regla de SHA contenido fiada del tracking) e IMP-4 (texto de --plan en bucle), abiertos por la correccion de la ronda 1.
+- rust-wasm-reviewer — 3138c309
+- code-quality-reviewer — 3138c309
+- 4D ronda 2 — 3138c309: helper buscado (`git::remoto::consultar_remoto`, `git::contiene`), usos buscados (textos de `no-fast-forward` por rama y orden en `publicar_ramas`; asertos de «borra» en los tests), 3 tests mutados (5 mutaciones)
