@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [cli, github, seguridad]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-207-el-lote-no-integra-con-la-verificacion-e
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -29,3 +29,9 @@ tc2 lote integra una tarea cuyo check verificacion del sha revisado esta en fail
 ## Criterios de aceptacion
 - [ ] con revision-ia verde y el check verificacion del sha revisado en failure (o ausente), tc2 lote no integra la tarea y la aparta con motivo verificacion-en-rojo, y sus dependientes con depende-de-apartada; test con dobles en lote.rs y mutacion (quitar la comprobacion: rojo)
 - [ ] con verificacion en success el lote integra como hoy: los tests existentes de lote.rs siguen en verde
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-16T00:10:24Z | plan | automatico | persona | 0.22.0 |
