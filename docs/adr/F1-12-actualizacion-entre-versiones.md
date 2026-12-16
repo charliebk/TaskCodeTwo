@@ -387,6 +387,15 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      **5** hueco bloqueante (punto 8); **6** criterio de salida en rojo, con la
      vuelta atrás ya hecha. Encajan en el contrato de salida de F1-4 cuando
      F2 los fije.
+   - *Nota de TASK-187b (2026-12-11, decisión de Carlos en TASK-064b):* al
+     fijarlos, el contrato de F2-3 ya tenía el 4 y el 5 ocupados (`5` es
+     `agotada`), así que plan cambiado, precondición y hueco bloqueante salen
+     los tres **`rechazada` (3)** con su `motivo`: `plan-distinto`,
+     `precondicion` y `hueco-bloqueante`. La orden es `tc2 actualizar --plan
+     <hash>` (el hash que dio `--simular`, con el mismo `--inventario` y
+     `--config`); el hash no cuenta las acciones de estado real (rama de
+     estado y marcador), que cambian al aplicar. `--inventario` no es
+     obligatorio: sin él no se detecta ningún hueco bloqueante.
 
 2. **Qué migra** (con la tabla de campos de F1-9):
 
@@ -411,6 +420,62 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
 4. **Transacción y vuelta atrás** (TR1).
    - Precondiciones: ninguna tarea en diseño, en curso ni en revisión; árbol
      limpio; plan igual al simulado; ningún hueco bloqueante.
+   - *Nota de TASK-187b (2026-12-11, decisiones de Carlos en TASK-187):* la
+     precondición se amplía con un ID repetido en dos carpetas
+     (`id-repetido`), los ficheros ignorados o no versionados dentro de
+     `tareas/`, nombrados uno a uno (`ignorado`, `no-versionado`: la
+     migración solo mueve lo versionado), y HEAD desacoplado
+     (`head-desacoplado`: sin rama no hay vuelta atrás). Desde un worktree
+     enlazado sale `rechazada motivo=worktree-enlazado` antes de planificar.
+     El marcador es **rico**: versión, rama y SHA previos, si añadió
+     `/tareas/` a `.git/info/exclude`, y una segunda escritura con los SHA de
+     las ramas creadas, tras fijarlas; se escribe de forma atómica (temporal
+     y renombrado) con el cerrojo tomado. La vuelta atrás borra cada rama
+     solo si su punta sigue en el SHA del marcador (si no, rechaza sin
+     borrar), y para en el primer paso que falle conservando el marcador.
+   - *Nota de TASK-187c (2026-12-12, decisiones de Carlos en TASK-187c):* la
+     segunda escritura del marcador va **antes** de `fijar`, con los SHA que
+     `fijar` va a poner: si `adelantar` falla con `actualizar/formato-2` ya
+     creada, la vuelta atrás tiene el SHA para borrarla por CAS. El cerrojo
+     del clon se toma antes de leer el marcador, y el marcador se lee antes
+     de validar `--plan` (`cerrojo`, `migracion-a-medias` hasta TASK-187e,
+     `marcador-invalido`); sin `--config` sale `config-a-declarar`. La caché
+     de `git subtree` se borra tras `construir`, salga bien o mal. Una vuelta
+     atrás por un fallo sale con el informe y el código del fallo y
+     `vuelta-atras=hecha`, o `vuelta-atras=parada paso=<paso>` si no acabó;
+     no hay código nuevo. Hasta que la parte d haga el switch y el montaje,
+     un plan válido se ensaya: se escribe hasta `fijar`, se deshace entero y
+     sale `rechazada motivo=sin-aplicar`.
+   - *Nota de TASK-187d (2026-12-12, decisiones de Carlos en TASK-187d):*
+     tras `fijar`, si HEAD ya no es el SHA del marcador sale `rechazada
+     motivo=head-movido` (3) sin switch; si no, switch a
+     `actualizar/formato-2` y montaje de `tareas/` con el cerrojo de aplicar
+     ya tomado (`montar_bajo`); un montaje que no es éxito es un fallo. La
+     vuelta atrás empieza por quitar el worktree de la rama de estado sin
+     forzar y volver a la rama previa si HEAD está en
+     `actualizar/formato-2`; los dos pasos se deducen del repo, no del
+     marcador. El ensayo sigue: hasta que existan el criterio (punto 5) y la
+     reanudación, un plan válido hace también el switch y el montaje, lo
+     deshace todo y sale `rechazada motivo=sin-aplicar`.
+   - *Nota de TASK-187e (2026-12-12, decisiones de Carlos en TASK-187e):*
+     el marcador se clasifica con el cerrojo tomado y antes de planificar.
+     Uno con `completa: true` es de una migración terminada: sale
+     `sin-cambios motivo=terminada` y nunca se deshace (lo pondrá quien deje
+     la migración puesta, TASK-064c; un marcador sin el campo es `false`).
+     Uno con los dos SHA, las ramas propias ausentes o en ellos y una
+     historia que cuadra es reanudable: la historia se relee del repo sin
+     `git subtree` (el aplanado lleva el trailer `Migrado-desde: <base>`, el
+     split es su padre y su árbol es el de `<base>:tareas`: se compara la
+     raíz, no la punta; y el padre de `actualizar/formato-2` es la base), el
+     plan se recalcula sobre el SHA del marcador y no sobre HEAD (sin las
+     precondiciones del árbol de trabajo si HEAD ya está en
+     `actualizar/formato-2`), el hash tiene que ser el del marcador (si no,
+     `rechazada motivo=plan-distinto` con el del marcador), y se sigue desde `fijar` (que no rehace lo que
+     ya está en su SHA; sin switch si HEAD ya está en `actualizar/formato-2`)
+     con `reanudada=si`. Cualquier otro se deshace al entrar y la orden para:
+     `rechazada motivo=no-reanudable vuelta-atras=hecha`. El ensayo sigue
+     también al reanudar. Una base con un submódulo sin inicializar migra
+     de punta a punta y `actualizar/formato-2` conserva el gitlink.
    - Todo en local: marcador `.git/taskcodetwo/actualizar/previo.json` con la
      rama y el SHA previos; ref de la rama de estado; rama
      `actualizar/formato-2` con un commit que quita `tareas/`, la ignora y
@@ -501,7 +566,8 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
      2.0 no reescribe código ajeno por heurística).
    Sin la capacidad, el parche **se queda como hueco**. Un hueco que lee la
    forma de carpetas de la 0.16 es **bloqueante**: `actualizar` se niega
-   (código 5) sin tocar nada, porque migrar dejaría ciego al proyecto
+   (código 5; *nota de TASK-187b:* `rechazada` (3) con
+   `motivo=hueco-bloqueante`, punto 1) sin tocar nada, porque migrar dejaría ciego al proyecto
    (OpenDockTrading: su lector pasa de 94 a 0 tareas). Lo propio se queda y
    pasa a los bloques de F1-11 (comando único con perfiles, F1-7).
 

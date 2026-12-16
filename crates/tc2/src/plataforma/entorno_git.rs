@@ -6,7 +6,11 @@
 //! `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_<n>` y `GIT_CONFIG_VALUE_<n>` (config
 //! de ambito «command», Git >= 2.31) se define
 //! `http.<url>.extraheader = Authorization: Basic <base64(usuario:token)>`,
-//! limitado a la URL del remoto, y, si se da, el autor y committer con
+//! limitado a la URL del remoto, precedida de un valor vacio que vacia la
+//! lista de cabeceras de git (TASK-196b: si el clon ya trae otra, como la
+//! que deja `actions/checkout` en `.git/config` o la de quien lanza, git
+//! mandaria dos `Authorization` y GitHub responde 400), y, si se da, el
+//! autor y committer con
 //! `GIT_AUTHOR_*`/`GIT_COMMITTER_*`. Ni el registro del puerto `Git` ni los
 //! argumentos de los hijos de git (`git-remote-https`) lo ven.
 //!
@@ -70,10 +74,11 @@ fn usuario(p: Proveedor) -> &'static str {
 /// `https://github.com/`; la cabecera solo va a las URL que empiezan asi)
 /// con `token` y, si se da, firme como `autor` (`review` solo empuja: sin
 /// autor, los commits siguen con la identidad local). La cabecera es un
-/// lote de una entrada de `GIT_CONFIG_*` numerado desde 0:
+/// lote de dos entradas de `GIT_CONFIG_*` numerado desde 0 (la vacia que
+/// borra las cabeceras previas y la del token):
 /// [`crate::git::Git::con_entorno`] lo renumera tras las entradas que
-/// ya tengan el puerto y el proceso, sin pisarlas. Pasadas a otro `Command`
-/// a mano, ocupan la entrada 0.
+/// ya tengan el puerto y el proceso, sin pisarlas, y git las lee despues.
+/// Pasadas a otro `Command` a mano, ocupan las entradas 0 y 1.
 pub fn entorno_git(
     proveedor: Proveedor,
     url_remoto: &str,
@@ -82,11 +87,14 @@ pub fn entorno_git(
 ) -> Vec<(OsString, OsString)> {
     let basica = STANDARD.encode(format!("{}:{}", usuario(proveedor), token.exponer()));
     let par = |k: &str, v: String| (OsString::from(k), OsString::from(v));
+    let clave = format!("http.{url_remoto}.extraheader");
     let mut v = vec![
-        par("GIT_CONFIG_COUNT", "1".to_owned()),
-        par("GIT_CONFIG_KEY_0", format!("http.{url_remoto}.extraheader")),
+        par("GIT_CONFIG_COUNT", "2".to_owned()),
+        par("GIT_CONFIG_KEY_0", clave.clone()),
+        par("GIT_CONFIG_VALUE_0", String::new()),
+        par("GIT_CONFIG_KEY_1", clave),
         par(
-            "GIT_CONFIG_VALUE_0",
+            "GIT_CONFIG_VALUE_1",
             format!("Authorization: Basic {basica}"),
         ),
     ];
@@ -152,12 +160,15 @@ mod tests {
         for (p, basica) in casos {
             let url = "https://forja.example/o/r.git";
             let v = p.entorno_push(url).unwrap_or_default();
-            assert_eq!(
-                valor(&v, "GIT_CONFIG_KEY_0"),
-                Some("http.https://forja.example/o/r.git.extraheader")
-            );
+            // TASK-196b: primero el valor vacio que borra las cabeceras que
+            // ya traiga el clon, despues la del token, con la misma clave.
+            let clave = Some("http.https://forja.example/o/r.git.extraheader");
+            assert_eq!(valor(&v, "GIT_CONFIG_COUNT"), Some("2"));
+            assert_eq!(valor(&v, "GIT_CONFIG_KEY_0"), clave);
+            assert_eq!(valor(&v, "GIT_CONFIG_VALUE_0"), Some(""));
+            assert_eq!(valor(&v, "GIT_CONFIG_KEY_1"), clave);
             let esperado = format!("Authorization: Basic {}", STANDARD.encode(basica));
-            assert_eq!(valor(&v, "GIT_CONFIG_VALUE_0"), Some(esperado.as_str()));
+            assert_eq!(valor(&v, "GIT_CONFIG_VALUE_1"), Some(esperado.as_str()));
             assert_eq!(valor(&v, "GIT_AUTHOR_NAME"), None);
             for mala in [
                 "git@forja.example:o/r.git",

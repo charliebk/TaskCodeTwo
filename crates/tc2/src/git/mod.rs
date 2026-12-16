@@ -42,6 +42,7 @@ pub use remoto::{
     fetch, push,
 };
 pub use tag::{es_tag_de_release, tag_anotado, ultimo_tag};
+pub(crate) use worktree::quitar_en;
 pub use worktree::{quitar_worktree, worktree_publicado};
 
 use std::path::{Component, Path, PathBuf};
@@ -130,13 +131,18 @@ pub(crate) fn exigir(
 
 /// Commit al que apunta `referencia`, o `None` si no existe.
 pub(crate) fn commit_de(git: &Git, dir: &Path, op: &str, referencia: &str) -> Paso<Option<String>> {
-    let r = format!("{referencia}^{{commit}}");
+    objeto_de(git, dir, op, &format!("{referencia}^{{commit}}"))
+}
+
+/// SHA del objeto que nombra `expresion` (`<commit>^{tree}`,
+/// `<commit>:<ruta>`...), o `None` si no existe.
+pub(crate) fn objeto_de(git: &Git, dir: &Path, op: &str, expresion: &str) -> Paso<Option<String>> {
     let s = correr(
         git,
         dir,
         op,
         Subcomando::RevParse,
-        &["-q", "--verify", "--end-of-options", &r],
+        &["-q", "--verify", "--end-of-options", expresion],
     )?;
     Ok(s.exito().then(|| s.stdout.trim().to_owned()))
 }

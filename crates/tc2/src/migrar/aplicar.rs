@@ -1,0 +1,846 @@
+//! `tc2 actualizar --plan <hash>` (F9-2, TASK-187b y TASK-187c; ADR F1-12
+//! punto 4): aplica solo el plan que la persona simulo. [`validar`] dice si
+//! se puede; [`ejecutar`] escribe el marcador, la historia y las ramas hasta
+//! `fijar`, cambia a `actualizar/formato-2` y monta `tareas/` (TASK-187d) y,
+//! mientras no haya criterio de salida, lo deshace entero con
+//! [`vuelta_atras`]: un ensayo que deja el repo como estaba (decisiones de
+//! Carlos en TASK-187c, 187d y 187e). Un marcador previo se [`clasificar`]:
+//! una migracion a medias que cuadra se [`reanudar`] desde `fijar`, sin
+//! volver a construir la historia (TASK-187e).
+
+use std::path::Path;
+
+use super::historia::{self, Historia};
+use super::marcador::{self, Marcador};
+use super::{Accion, NOMBRE, Plan};
+use crate::contrato::{Informe, Resultado};
+use crate::estado::Cerrojo;
+use crate::git::{self, Git, RamaPropia, Subcomando};
+use crate::i18n::Mensaje;
+use crate::i18n::catalogo::actualizar as txt;
+
+/// La linea de `info/exclude` que monta `tareas/` (parte d).
+const EXCLUDE_TAREAS: &str = "/tareas/";
+
+/// Por que no se aplica `plan` con el hash `esperado`, en este orden:
+/// `plan-distinto` (el plan recalculado ya no es el simulado: las
+/// precondiciones y los huecos estan dentro de el, asi que hay que volver a
+/// simular), `precondicion`, `hueco-bloqueante` y `config-a-declarar` (sin
+/// `--config` no hay config de la 2.0 que escribir). Todos `Rechazada` (3),
+/// con el hash recalculado en `plan` (ADR F1-12 punto 8, decision de
+/// Carlos en TASK-064b). `Ok` si nada lo impide.
+pub(super) fn validar(plan: &Plan, esperado: &str) -> Result<(), Informe> {
+    let hash = plan.hash();
+    let rechazo = |motivo: &str| {
+        Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", motivo)
+            .con("plan", hash.clone())
+    };
+    if hash != esperado {
+        return Err(rechazo("plan-distinto")
+            .con("esperado", esperado)
+            .diagnostico(Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado)));
+    }
+    if plan.precondiciones > 0 {
+        let n = plan.precondiciones.to_string();
+        return Err(rechazo("precondicion")
+            .con("precondiciones", n.clone())
+            .diagnostico(Mensaje::nuevo(&txt::PRECONDICIONES).con("n", n)));
+    }
+    let huecos = plan
+        .hecho_a_mano
+        .as_ref()
+        .map_or(0, |t| t.huecos_bloqueantes);
+    if huecos > 0 {
+        let n = huecos.to_string();
+        return Err(rechazo("hueco-bloqueante")
+            .con("huecos-bloqueantes", n.clone())
+            .diagnostico(Mensaje::nuevo(&txt::HUECOS_BLOQUEANTES).con("n", n)));
+    }
+    if plan.config_2.is_none() {
+        return Err(config_a_declarar(hash));
+    }
+    Ok(())
+}
+
+fn config_a_declarar(hash: String) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "config-a-declarar")
+        .con("plan", hash)
+        .diagnostico(&txt::CONFIG_A_DECLARAR)
+}
+
+/// Aplica `plan`, ya validado, con el `cerrojo` del clon tomado: marcador,
+/// historia ([`historia::construir`]), segunda escritura del marcador con
+/// los SHA de las ramas, [`historia::fijar`], el switch y el montaje
+/// ([`cambiar_y_montar`]) y, de momento, la vuelta atras entera. La cache
+/// de `git subtree` se borra tras `construir`, salga bien o mal (MEN-3 de
+/// TASK-186). Un fallo lanza la vuelta atras y sale con su
+/// informe y `vuelta-atras=hecha`, o `vuelta-atras=parada paso=<paso>` si la
+/// vuelta atras no pudo acabar (el marcador se queda).
+pub(super) fn ejecutar(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    cerrojo: &Cerrojo,
+    plan: &Plan,
+) -> Result<(), Informe> {
+    // `validar` ya descarto los dos casos: sin commit no hay plan.
+    let Some(config_2) = plan.config_2.as_deref() else {
+        return Err(config_a_declarar(plan.hash()));
+    };
+    let Some(base) = plan.base.as_deref() else {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "sin-commit"));
+    };
+    let Some(rama) = git::rama_actual(g, principal, NOMBRE)? else {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "head-desacoplado"));
+    };
+    let mut m = Marcador {
+        version: marcador::VERSION,
+        plan: plan.hash(),
+        rama,
+        sha: base.to_owned(),
+        exclude_tareas: !git::rama::esta_excluida(g, principal, NOMBRE, EXCLUDE_TAREAS)?,
+        formato2: None,
+        estado: None,
+        completa: false,
+    };
+    let hecho = hasta_fijar(g, principal, comun, plan, base, config_2, &mut m)
+        .and_then(|()| cambiar_y_montar(g, principal, cerrojo, &m));
+    ensayo(g, principal, comun, &m, hecho)
+}
+
+/// Lo que dice un marcador previo, leido con el cerrojo tomado (TASK-187e).
+#[derive(Debug)]
+pub(super) enum Previo {
+    /// Una migracion a medias que cuadra con el repo: se sigue desde `fijar`
+    /// con su historia.
+    Reanudable(Marcador, Historia),
+    /// Una migracion que termino: nunca se deshace.
+    Terminada,
+    /// Lo demas: se deshace al entrar.
+    NoReanudable(Marcador),
+}
+
+/// Clasifica `m`: `Terminada` si el marcador lo dice (`completa`, decision
+/// de Carlos en TASK-187e); `Reanudable` si tiene los dos SHA, cada rama
+/// propia falta o esta en el suyo y la historia releida con
+/// [`historia::raiz`] cuadra con su base (la raiz, no la punta); si no,
+/// `NoReanudable`.
+pub(super) fn clasificar(g: &Git, principal: &Path, m: Marcador) -> Result<Previo, Informe> {
+    if m.completa {
+        return Ok(Previo::Terminada);
+    }
+    let (Some(estado), Some(formato2)) = (m.estado.clone(), m.formato2.clone()) else {
+        return Ok(Previo::NoReanudable(m));
+    };
+    for (rama, sha) in [
+        (RamaPropia::Estado, &estado),
+        (RamaPropia::Formato2, &formato2),
+    ] {
+        let r = format!("refs/heads/{}", rama.nombre());
+        match git::commit_de(g, principal, NOMBRE, &r)? {
+            Some(p) if p != *sha => return Ok(Previo::NoReanudable(m)),
+            _ => {}
+        }
+    }
+    Ok(
+        match historia::raiz(g, principal, &m.sha, &estado, &formato2)? {
+            Some(h) => Previo::Reanudable(m, h),
+            None => Previo::NoReanudable(m),
+        },
+    )
+}
+
+/// Sigue la migracion de `m` desde `fijar` con su historia `h`, ya
+/// validado el plan: lo mismo que [`ejecutar`] tras construir, sin volver a
+/// llamar a [`historia::construir`].
+pub(super) fn reanudar(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    cerrojo: &Cerrojo,
+    m: &Marcador,
+    h: &Historia,
+) -> Result<(), Informe> {
+    let hecho =
+        historia::fijar(g, principal, h).and_then(|()| cambiar_y_montar(g, principal, cerrojo, m));
+    ensayo(g, principal, comun, m, hecho)
+}
+
+/// Un marcador que no se puede reanudar se deshace al entrar y la orden
+/// para ahi (decision de Carlos en TASK-187e): `rechazada
+/// motivo=no-reanudable` con `vuelta-atras=hecha`, o con la parada.
+pub(super) fn deshacer_no_reanudable(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    m: &Marcador,
+) -> Informe {
+    let i = Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "no-reanudable")
+        .diagnostico(&txt::NO_REANUDABLE);
+    match vuelta_atras(g, principal, comun, m) {
+        Ok(()) => i.con("vuelta-atras", "hecha"),
+        Err((paso, v)) => parada(Some(i), paso, v, comun),
+    }
+}
+
+/// El final del ensayo: la vuelta atras entera tras `hecho`, salga bien o
+/// mal; el fallo lleva `vuelta-atras=hecha` o la parada.
+fn ensayo(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    m: &Marcador,
+    hecho: Result<(), Informe>,
+) -> Result<(), Informe> {
+    match (hecho, vuelta_atras(g, principal, comun, m)) {
+        (Ok(()), Ok(())) => Ok(()),
+        (Err(i), Ok(())) => Err(i.con("vuelta-atras", "hecha")),
+        (fallo, Err((paso, v))) => Err(parada(fallo.err(), paso, v, comun)),
+    }
+}
+
+/// La vuelta atras se paro en `paso` con `v`, tras el fallo `fallo` (o tras
+/// el ensayo, sin fallo): el informe del fallo, o el de `v`, con
+/// `vuelta-atras=parada`, el paso, la causa de la parada (su `motivo` o el
+/// subcomando de git) y la ruta del marcador que queda; el diagnostico dice
+/// los dos errores y que deshacer a mano (IMP-2 y MEN-1 de la ronda 1).
+fn parada(fallo: Option<Informe>, paso: &str, v: Informe, comun: &Path) -> Informe {
+    let ruta = marcador::ruta(comun).display().to_string();
+    let causa = v
+        .valor("motivo")
+        .or_else(|| v.valor("git"))
+        .map(str::to_owned);
+    let mut diag = Mensaje::nuevo(&txt::VUELTA_PARADA)
+        .con("paso", paso)
+        .con_mensaje("deshacer", a_mano(&ruta));
+    diag = match &v.diagnostico {
+        Some(d) => diag.con_mensaje("parada", d.clone()),
+        None => diag.con("parada", v.linea()),
+    };
+    let (i, diag) = match fallo {
+        Some(i) => {
+            let d = match &i.diagnostico {
+                Some(d) => Mensaje::nuevo(&txt::TRAS_EL_FALLO)
+                    .con_mensaje("fallo", d.clone())
+                    .con_mensaje("resto", diag),
+                None => diag,
+            };
+            (i, d)
+        }
+        None => (v, diag),
+    };
+    let i = i.con("vuelta-atras", "parada").con("paso", paso);
+    let i = match causa {
+        Some(c) => i.con("causa", c),
+        None => i,
+    };
+    i.con("marcador", ruta).diagnostico(diag)
+}
+
+/// Que deshacer a mano con el marcador `ruta` delante.
+pub(super) fn a_mano(ruta: &str) -> Mensaje {
+    Mensaje::nuevo(&txt::DESHACER_A_MANO)
+        .con("ruta", ruta)
+        .con("formato2", RamaPropia::Formato2.nombre())
+        .con("estado", RamaPropia::Estado.nombre())
+}
+
+/// Del marcador a `fijar`. La segunda escritura va antes de `fijar` (decision
+/// de Carlos en TASK-187c): si `adelantar` falla con `actualizar/formato-2` ya
+/// creada (MEN-2 de TASK-186), el marcador ya tiene los SHA que borra la
+/// vuelta atras.
+fn hasta_fijar(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    plan: &Plan,
+    base: &str,
+    config_2: &str,
+    m: &mut Marcador,
+) -> Result<(), Informe> {
+    m.escribir(comun)?;
+    let h = historia::construir(g, principal, base, plan, config_2);
+    let h = con_la_cache(h, borrar_cache_subtree(comun))?;
+    m.formato2 = Some(h.rama_formato2.clone());
+    m.estado = Some(h.formato2.clone());
+    m.escribir(comun)?;
+    historia::fijar(g, principal, &h)
+}
+
+/// El resultado de `construir` tras borrar la cache: si fallan los dos, el
+/// fallo de `construir` (MEN-2 de rust-wasm en la ronda 1) con
+/// `cache-subtree=sin-borrar`, para que el de la cache no se pierda (MEN-4
+/// de la ronda 2).
+fn con_la_cache<T>(h: Result<T, Informe>, cache: Result<(), Informe>) -> Result<T, Informe> {
+    match (h, cache) {
+        (Err(i), Err(_)) => Err(i.con("cache-subtree", "sin-borrar")),
+        (Err(i), Ok(())) => Err(i),
+        (Ok(_), Err(c)) => Err(c),
+        (Ok(h), Ok(())) => Ok(h),
+    }
+}
+
+/// Tras `fijar`: si HEAD ya esta en `actualizar/formato-2` en el SHA del
+/// marcador (una migracion reanudada que ya cambio), sin switch; si HEAD ya
+/// no es el SHA de la base (la persona hizo un commit mientras),
+/// `rechazada motivo=head-movido` sin switch; si no, switch a
+/// `actualizar/formato-2`. Despues [`crate::estado::montar_bajo`] con el
+/// cerrojo de aplicar. Un montaje que no es exito es un fallo, con su
+/// informe.
+fn cambiar_y_montar(
+    g: &Git,
+    principal: &Path,
+    cerrojo: &Cerrojo,
+    m: &Marcador,
+) -> Result<(), Informe> {
+    let formato2 = RamaPropia::Formato2.nombre();
+    let head = git::commit_de(g, principal, NOMBRE, "HEAD")?;
+    let ya_cambiada = git::rama_actual(g, principal, NOMBRE)?.as_deref() == Some(formato2)
+        && head.is_some()
+        && head == m.formato2;
+    if ya_cambiada {
+        return montar(g, principal, cerrojo);
+    }
+    if head.as_deref() != Some(m.sha.as_str()) {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "head-movido")
+            .con("rama", m.rama.as_str())
+            .diagnostico(
+                Mensaje::nuevo(&txt::HEAD_MOVIDO)
+                    .con("rama", m.rama.as_str())
+                    .con("sha", m.sha.as_str()),
+            ));
+    }
+    cambiar(g, principal, formato2)?;
+    montar(g, principal, cerrojo)
+}
+
+/// [`crate::estado::montar_bajo`]; lo que no es exito es un fallo.
+fn montar(g: &Git, principal: &Path, cerrojo: &Cerrojo) -> Result<(), Informe> {
+    let i = crate::estado::montar_bajo(g, principal, cerrojo);
+    if i.resultado.es_exito() {
+        Ok(())
+    } else {
+        Err(i.renombrado(NOMBRE))
+    }
+}
+
+/// `git switch` a `rama`, sin crearla desde el remoto.
+fn cambiar(g: &Git, principal: &Path, rama: &str) -> Result<(), Informe> {
+    git::exigir(
+        g,
+        principal,
+        NOMBRE,
+        Subcomando::Switch,
+        &["-q", "--no-guess", rama],
+    )
+    .map(|_| ())
+}
+
+/// `<comun>/subtree-cache`, la cache que deja `git subtree split`.
+fn borrar_cache_subtree(comun: &Path) -> Result<(), Informe> {
+    let c = comun.join("subtree-cache");
+    crate::escritura::borrar_carpeta(&c).map_err(|e| git::rama::informe_de_fichero(NOMBRE, &c, &e))
+}
+
+/// Deshace lo que dice `m`, en orden: el worktree de la rama de estado (sin
+/// forzar) y la vuelta a la rama previa si HEAD esta en
+/// `actualizar/formato-2` (los dos se deducen del repo, no del marcador:
+/// TASK-187d), las ramas (solo por CAS con los SHA
+/// del marcador: una punta que ya no coincide es `rechazada
+/// motivo=rama-movida` sin borrar), la linea de `info/exclude` si la anadio,
+/// la cache de `git subtree` y la carpeta del marcador, la ultima. Para en el
+/// primer paso que falla, con su nombre, y el marcador se queda.
+pub(super) fn vuelta_atras(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    m: &Marcador,
+) -> Result<(), (&'static str, Informe)> {
+    // La rama de estado la acaba de crear `fijar`: un worktree suyo es el
+    // del montaje.
+    if m.estado.is_some() {
+        let estado = RamaPropia::Estado.nombre();
+        let wt = git::worktrees(g, principal, NOMBRE).map_err(|i| ("worktree", i))?;
+        if let Some(w) = wt.iter().find(|w| w.rama.as_deref() == Some(estado)) {
+            git::quitar_en(g, principal, NOMBRE, &w.ruta).map_err(|i| ("worktree", i))?;
+        }
+    }
+    let formato2 = RamaPropia::Formato2.nombre();
+    if git::rama_actual(g, principal, NOMBRE)
+        .map_err(|i| ("rama-previa", i))?
+        .as_deref()
+        == Some(formato2)
+    {
+        cambiar(g, principal, &m.rama).map_err(|i| ("rama-previa", i))?;
+    }
+    let ramas = [
+        (RamaPropia::Estado, m.estado.as_deref()),
+        (RamaPropia::Formato2, m.formato2.as_deref()),
+    ];
+    for (rama, sha) in ramas {
+        let Some(sha) = sha else { continue };
+        let punta = git::commit_de(
+            g,
+            principal,
+            NOMBRE,
+            &format!("refs/heads/{}", rama.nombre()),
+        )
+        .map_err(|i| ("ramas", i))?;
+        match punta {
+            None => {}
+            Some(p) if p != sha => {
+                return Err((
+                    "ramas",
+                    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                        .con("motivo", "rama-movida")
+                        .con("rama", rama.nombre())
+                        .diagnostico(
+                            Mensaje::nuevo(&txt::RAMA_MOVIDA)
+                                .con("rama", rama.nombre())
+                                .con("sha", sha),
+                        ),
+                ));
+            }
+            Some(_) => git::rama::borrar_propia(g, principal, rama, sha).map_err(|msg| {
+                (
+                    "ramas",
+                    Informe::nuevo(NOMBRE, Resultado::Error)
+                        .con("git", "update-ref")
+                        .diagnostico(msg),
+                )
+            })?,
+        }
+    }
+    if m.exclude_tareas {
+        git::rama::quitar_exclusion(g, principal, NOMBRE, EXCLUDE_TAREAS)
+            .map_err(|i| ("exclude", i))?;
+    }
+    borrar_cache_subtree(comun).map_err(|i| ("subtree-cache", i))?;
+    marcador::borrar_carpeta(comun).map_err(|i| ("marcador", i))
+}
+
+/// Las acciones que explican un rechazo de [`validar`]: las precondiciones
+/// o los huecos que bloquean; ninguna con `plan-distinto`.
+pub(super) fn causas<'a>(plan: &'a Plan, rechazo: &Informe) -> Vec<&'a Accion> {
+    let es_causa = |a: &&Accion| match rechazo.valor("motivo") {
+        Some("precondicion") => a.clase == "precondicion",
+        Some("hueco-bloqueante") => a.decision == "hueco-bloqueante",
+        _ => false,
+    };
+    plan.acciones.iter().filter(es_causa).collect()
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod tests {
+    use super::*;
+    use crate::migrar::adopcion::Totales;
+
+    fn plan(acciones: Vec<Accion>) -> Plan {
+        Plan {
+            acciones,
+            ..Plan::default()
+        }
+    }
+
+    /// El hash va antes que las precondiciones y estas antes que los
+    /// huecos; con todo en orden, `Ok`.
+    #[test]
+    fn orden_de_los_rechazos() {
+        let mut p = plan(vec![
+            Accion::nueva("tareas/02-en-curso/TASK-001", "precondicion", "bloquea")
+                .con("motivo", "tarea-a-medias"),
+            Accion::nueva("CLAUDE.md#x", "hecho-a-mano", "hueco-bloqueante"),
+        ]);
+        p.precondiciones = 1;
+        p.hecho_a_mano = Some(Totales {
+            huecos_bloqueantes: 1,
+            ..Totales::default()
+        });
+        let h = p.hash();
+        let e = validar(&p, &"0".repeat(64)).unwrap_err();
+        assert_eq!(e.resultado, Resultado::Rechazada);
+        assert_eq!(e.valor("motivo"), Some("plan-distinto"));
+        assert_eq!(e.valor("plan"), Some(h.as_str()));
+        assert!(causas(&p, &e).is_empty());
+
+        let e = validar(&p, &h).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("precondicion"));
+        assert_eq!(e.valor("precondiciones"), Some("1"));
+        let c = causas(&p, &e);
+        assert_eq!(c.len(), 1);
+        assert_eq!(c[0].clase, "precondicion");
+
+        p.precondiciones = 0;
+        let e = validar(&p, &h).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("hueco-bloqueante"));
+        assert_eq!(causas(&p, &e)[0].decision, "hueco-bloqueante");
+
+        p.hecho_a_mano = None;
+        let e = validar(&p, &h).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("config-a-declarar"));
+        assert!(causas(&p, &e).is_empty());
+
+        p.config_2 = Some(String::new());
+        assert!(validar(&p, &h).is_ok());
+    }
+
+    use crate::git::prueba::sh;
+    use crate::migrar::historia::tests::{preparar, repo_016};
+
+    fn marcador(estado: Option<&str>, formato2: Option<&str>, exclude: bool) -> Marcador {
+        Marcador {
+            version: marcador::VERSION,
+            plan: "a".repeat(64),
+            rama: "develop".into(),
+            sha: "b".repeat(40),
+            exclude_tareas: exclude,
+            formato2: formato2.map(str::to_owned),
+            estado: estado.map(str::to_owned),
+            completa: false,
+        }
+    }
+
+    /// C2: una rama que ya no esta en el SHA del marcador no se borra, la
+    /// vuelta atras para ahi y el marcador y su carpeta se quedan.
+    #[test]
+    fn rama_movida_rechaza_sin_borrar() {
+        let (d, g) = repo_016("aplicar-rama-movida");
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let comun = r.join(".git");
+        let h = historia::construir(&g, &r, &base, &plan, &config_2).unwrap();
+        historia::fijar(&g, &r, &h).unwrap();
+        sh(&d, &r, &["branch", "-f", "actualizar/formato-2", &base]).unwrap();
+        let m = marcador(Some(&h.formato2), Some(&h.rama_formato2), false);
+        m.escribir(&comun).unwrap();
+        let (paso, i) = vuelta_atras(&g, &r, &comun, &m).unwrap_err();
+        assert_eq!(paso, "ramas");
+        assert_eq!(i.valor("motivo"), Some("rama-movida"));
+        assert_eq!(i.valor("rama"), Some("actualizar/formato-2"));
+        assert_eq!(
+            sh(&d, &r, &["rev-parse", "refs/heads/actualizar/formato-2"]).unwrap(),
+            base
+        );
+        assert_eq!(marcador::leer(&comun).unwrap(), Some(m));
+    }
+
+    /// MEN-4 de la ronda 2: con los dos fallos gana el de `construir` y dice
+    /// que la cache no se borro; con uno solo, ese.
+    #[test]
+    fn fallo_de_construir_antes_que_la_cache() {
+        let construir =
+            || Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "no-convertible");
+        let cache = || Informe::nuevo(NOMBRE, Resultado::Error).con("ruta", "c");
+        let i = con_la_cache::<()>(Err(construir()), Err(cache())).unwrap_err();
+        assert_eq!(i.valor("motivo"), Some("no-convertible"));
+        assert_eq!(i.valor("cache-subtree"), Some("sin-borrar"));
+        let i = con_la_cache::<()>(Err(construir()), Ok(())).unwrap_err();
+        assert_eq!(i.valor("cache-subtree"), None);
+        let i = con_la_cache(Ok(1), Err(cache())).unwrap_err();
+        assert_eq!(i.valor("ruta"), Some("c"));
+        assert_eq!(con_la_cache(Ok(1), Ok(())).unwrap(), 1);
+    }
+
+    /// IMP-2 y MEN-1 de la ronda 1: con un fallo y la vuelta atras parada,
+    /// el informe es el del fallo con el paso, la causa de la parada y el
+    /// marcador, y el diagnostico dice los dos errores y que deshacer; tras
+    /// el ensayo, el de la parada.
+    #[test]
+    fn parada_con_su_causa() {
+        let comun = Path::new("c");
+        let texto = |m: &Mensaje| {
+            Informe::nuevo(NOMBRE, Resultado::Error)
+                .diagnostico(m.clone())
+                .diagnostico_en(crate::i18n::Idioma::Es)
+                .unwrap()
+        };
+        let original = Mensaje::nuevo(&txt::CONFIG_A_DECLARAR);
+        let movida = Mensaje::nuevo(&txt::RAMA_MOVIDA)
+            .con("rama", "x")
+            .con("sha", "y");
+        let fallo = Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(original.clone());
+        let v = Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "rama-movida")
+            .diagnostico(movida.clone());
+        let i = parada(Some(fallo), "ramas", v.clone(), comun);
+        assert_eq!(i.resultado, Resultado::Error);
+        assert_eq!(i.valor("vuelta-atras"), Some("parada"));
+        assert_eq!(i.valor("paso"), Some("ramas"));
+        assert_eq!(i.valor("causa"), Some("rama-movida"));
+        let ruta = marcador::ruta(comun).display().to_string();
+        assert_eq!(i.valor("marcador"), Some(ruta.as_str()));
+        let d = i.diagnostico_en(crate::i18n::Idioma::Es).unwrap();
+        for trozo in [texto(&original), texto(&movida), texto(&a_mano(&ruta))] {
+            assert!(d.contains(&trozo), "{trozo}: {d}");
+        }
+        let i = parada(None, "exclude", v, comun);
+        assert_eq!(i.resultado, Resultado::Rechazada);
+        assert_eq!(i.valor("causa"), Some("rama-movida"));
+        let sin_motivo = Informe::nuevo(NOMBRE, Resultado::Error).con("git", "update-ref");
+        let i = parada(None, "ramas", sin_motivo, comun);
+        assert_eq!(i.valor("causa"), Some("update-ref"));
+    }
+
+    /// C2: la linea `/tareas/` de `info/exclude` se quita solo si el marcador
+    /// dice que la anadio; el resto del fichero queda igual.
+    #[test]
+    fn exclude_solo_si_la_anadio() {
+        let (d, g) = repo_016("aplicar-exclude");
+        let r = d.join("repo");
+        let comun = r.join(".git");
+        let exclude = comun.join("info").join("exclude");
+        for (anadio, queda) in [(false, "a\n/tareas/\nb"), (true, "a\nb")] {
+            std::fs::create_dir_all(exclude.parent().unwrap()).unwrap();
+            std::fs::write(&exclude, "a\n/tareas/\nb").unwrap();
+            let m = marcador(None, None, anadio);
+            m.escribir(&comun).unwrap();
+            vuelta_atras(&g, &r, &comun, &m).unwrap();
+            assert_eq!(std::fs::read_to_string(&exclude).unwrap(), queda);
+            assert_eq!(marcador::leer(&comun).unwrap(), None);
+            assert!(!marcador::ruta(&comun).parent().unwrap().exists());
+        }
+    }
+
+    type Montado = (
+        crate::git::prueba::Carpeta,
+        Git,
+        std::path::PathBuf,
+        Marcador,
+        Cerrojo,
+        String,
+    );
+
+    fn tomar(comun: &Path) -> Cerrojo {
+        Cerrojo::tomar(comun, std::time::Duration::ZERO).unwrap()
+    }
+
+    fn rama(d: &Path, r: &Path) -> String {
+        sh(d, r, &["rev-parse", "--abbrev-ref", "HEAD"]).unwrap()
+    }
+
+    /// Un repo de la 0.16 hasta `fijar`, con el cerrojo tomado, y sus refs
+    /// de antes.
+    fn fijado(nombre: &str) -> Montado {
+        let (d, g) = repo_016(nombre);
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let comun = r.join(".git");
+        let antes = sh(&d, &r, &["for-each-ref"]).unwrap();
+        let c = tomar(&comun);
+        let mut m = marcador(None, None, true);
+        m.sha = base.clone();
+        hasta_fijar(&g, &r, &comun, &plan, &base, &config_2, &mut m).unwrap();
+        (d, g, r, m, c, antes)
+    }
+
+    /// C1: un commit en la rama de la persona tras simular hace que HEAD ya
+    /// no sea el SHA del marcador: `head-movido` sin switch, la vuelta atras
+    /// hecha y la rama de la persona con su commit.
+    #[test]
+    fn head_movido_aborta_sin_switch() {
+        let (d, g) = repo_016("aplicar-head-movido");
+        let (r, base, mut plan, config_2) = preparar(&d, &g);
+        plan.base = Some(base);
+        plan.config_2 = Some(config_2);
+        sh(&d, &r, &["commit", "-q", "--allow-empty", "-m", "otro"]).unwrap();
+        let nuevo = sh(&d, &r, &["rev-parse", "HEAD"]).unwrap();
+        let antes = sh(&d, &r, &["for-each-ref"]).unwrap();
+        let comun = r.join(".git");
+        let c = tomar(&comun);
+        let e = ejecutar(&g, &r, &comun, &c, &plan).unwrap_err();
+        assert_eq!(e.resultado, Resultado::Rechazada);
+        assert_eq!(e.valor("motivo"), Some("head-movido"));
+        assert_eq!(e.valor("vuelta-atras"), Some("hecha"));
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+        assert_eq!(rama(&d, &r), "develop");
+        assert_eq!(sh(&d, &r, &["rev-parse", "HEAD"]).unwrap(), nuevo);
+        assert_eq!(marcador::leer(&comun).unwrap(), None);
+    }
+
+    /// C2 y C3: con el cerrojo de aplicar tomado, switch a
+    /// `actualizar/formato-2` y `tareas/` montada como worktree de la rama de
+    /// estado; la vuelta atras quita el worktree, vuelve a `develop` y deja
+    /// las refs y el arbol como estaban.
+    #[test]
+    fn switch_y_montaje_con_el_cerrojo_tomado() {
+        let (d, g, r, m, c, antes) = fijado("aplicar-montaje");
+        cambiar_y_montar(&g, &r, &c, &m).unwrap();
+        assert_eq!(rama(&d, &r), RamaPropia::Formato2.nombre());
+        let wt = git::worktrees(&g, &r, NOMBRE).unwrap();
+        assert!(
+            wt.iter()
+                .any(|w| w.rama.as_deref() == Some(RamaPropia::Estado.nombre())
+                    && git::misma_ruta(&w.ruta, &r.join("tareas"))),
+            "{wt:?}"
+        );
+        vuelta_atras(&g, &r, &r.join(".git"), &m).unwrap();
+        assert_eq!(rama(&d, &r), "develop");
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+        assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
+        assert_eq!(git::worktrees(&g, &r, NOMBRE).unwrap().len(), 1);
+    }
+
+    /// C2: un montaje que no es exito (`tareas/` ocupada por un fichero sin
+    /// versionar) es un fallo con su motivo; la vuelta atras vuelve igual.
+    #[test]
+    fn montaje_que_no_es_exito_es_fallo() {
+        let (d, g, r, m, c, antes) = fijado("aplicar-montaje-ocupada");
+        std::fs::write(r.join("tareas").join("suelto.txt"), "x").unwrap();
+        let e = cambiar_y_montar(&g, &r, &c, &m).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("tareas-ocupada"));
+        vuelta_atras(&g, &r, &r.join(".git"), &m).unwrap();
+        assert_eq!(rama(&d, &r), "develop");
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+    }
+
+    /// C3: un worktree bloqueado no se quita a la fuerza: la vuelta atras se
+    /// para en `worktree` y el marcador se queda.
+    #[test]
+    fn worktree_bloqueado_para_sin_forzar() {
+        let (d, g, r, m, c, _) = fijado("aplicar-worktree-bloqueado");
+        cambiar_y_montar(&g, &r, &c, &m).unwrap();
+        sh(&d, &r, &["worktree", "lock", "tareas"]).unwrap();
+        let comun = r.join(".git");
+        let (paso, _) = vuelta_atras(&g, &r, &comun, &m).unwrap_err();
+        assert_eq!(paso, "worktree");
+        assert!(r.join("tareas").join(".git").exists());
+        assert_eq!(marcador::leer(&comun).unwrap(), Some(m));
+    }
+    fn reanudable(g: &Git, r: &Path, m: &Marcador) -> Historia {
+        match clasificar(g, r, m.clone()).unwrap() {
+            Previo::Reanudable(otro, h) => {
+                assert_eq!(&otro, m);
+                h
+            }
+            p => panic!("{p:?}"),
+        }
+    }
+
+    /// C1: una migracion cortada tras `fijar` (HEAD aun en `develop`) o
+    /// tras el switch y el montaje es reanudable; reanudar no llama a
+    /// `git subtree` (no vuelve a construir), no crea otra historia (las
+    /// ramas siguen en los SHA del marcador hasta el ensayo) y deja el repo
+    /// como estaba.
+    #[test]
+    fn reanuda_sin_construir_ni_duplicar() {
+        for (nombre, montada) in [
+            ("aplicar-reanuda", false),
+            ("aplicar-reanuda-montada", true),
+        ] {
+            let (d, g, r, m, c, antes) = fijado(nombre);
+            if montada {
+                cambiar_y_montar(&g, &r, &c, &m).unwrap();
+            }
+            let comun = r.join(".git");
+            let g2 = Git::nuevo().con_entorno(crate::git::prueba::entorno(&d));
+            let h = reanudable(&g2, &r, &m);
+            assert_eq!(Some(&h.formato2), m.estado.as_ref());
+            assert_eq!(Some(&h.rama_formato2), m.formato2.as_ref());
+            historia::fijar(&g2, &r, &h).unwrap();
+            assert_eq!(
+                sh(&d, &r, &["rev-parse", "refs/heads/taskcodetwo/tareas"]).unwrap(),
+                h.formato2
+            );
+            reanudar(&g2, &r, &comun, &c, &m, &h).unwrap();
+            assert!(
+                g2.registro().iter().all(|l| !l.contains("subtree")),
+                "{:?}",
+                g2.registro()
+            );
+            assert_eq!(rama(&d, &r), "develop");
+            assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+            assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
+            assert_eq!(marcador::leer(&comun).unwrap(), None);
+        }
+    }
+
+    /// C1: un marcador sin los SHA (se corto dentro de `construir`), uno con
+    /// una base que no es la de su historia o con una rama movida no es
+    /// reanudable: se deshace al entrar y sale `no-reanudable`.
+    #[test]
+    fn no_reanudable_deshace_al_entrar() {
+        let (d, g) = repo_016("aplicar-no-reanudable");
+        let r = d.join("repo");
+        let comun = r.join(".git");
+        let antes = sh(&d, &r, &["for-each-ref"]).unwrap();
+        let m = marcador(None, None, false);
+        m.escribir(&comun).unwrap();
+        std::fs::create_dir_all(comun.join("subtree-cache")).unwrap();
+        assert!(matches!(
+            clasificar(&g, &r, m.clone()).unwrap(),
+            Previo::NoReanudable(_)
+        ));
+        let i = deshacer_no_reanudable(&g, &r, &comun, &m);
+        assert_eq!(i.resultado, Resultado::Rechazada);
+        assert_eq!(i.valor("motivo"), Some("no-reanudable"));
+        assert_eq!(i.valor("vuelta-atras"), Some("hecha"));
+        assert!(!comun.join("subtree-cache").exists());
+        assert_eq!(marcador::leer(&comun).unwrap(), None);
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+
+        let (d, g, r, mut m, _c, antes) = fijado("aplicar-no-reanudable-base");
+        let comun = r.join(".git");
+        m.sha = sh(&d, &r, &["rev-parse", "HEAD^"]).unwrap();
+        assert!(matches!(
+            clasificar(&g, &r, m.clone()).unwrap(),
+            Previo::NoReanudable(_)
+        ));
+        let i = deshacer_no_reanudable(&g, &r, &comun, &m);
+        assert_eq!(i.valor("vuelta-atras"), Some("hecha"));
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+
+        let (d, g, r, m, _c, _) = fijado("aplicar-no-reanudable-movida");
+        sh(&d, &r, &["branch", "-f", "actualizar/formato-2", &m.sha]).unwrap();
+        assert!(matches!(
+            clasificar(&g, &r, m.clone()).unwrap(),
+            Previo::NoReanudable(_)
+        ));
+        let i = deshacer_no_reanudable(&g, &r, &r.join(".git"), &m);
+        assert_eq!(i.valor("motivo"), Some("no-reanudable"));
+        assert_eq!(i.valor("vuelta-atras"), Some("parada"));
+        assert_eq!(i.valor("paso"), Some("ramas"));
+    }
+
+    /// C1: un marcador que dice `completa` es de una migracion terminada,
+    /// tenga o no los SHA y cuadre o no.
+    #[test]
+    fn terminada_no_se_deshace() {
+        let (d, g) = repo_016("aplicar-terminada");
+        let mut m = marcador(None, None, false);
+        m.completa = true;
+        let r = d.join("repo");
+        assert!(matches!(clasificar(&g, &r, m).unwrap(), Previo::Terminada));
+    }
+
+    /// C2: una base con un submodulo llega al montaje con el gitlink en
+    /// `actualizar/formato-2` y la vuelta atras deja el repo limpio.
+    #[test]
+    fn submodulo_conserva_el_gitlink() {
+        use crate::migrar::historia::tests::{GITLINK, con_submodulo};
+        let (d, g) = repo_016("aplicar-submodulo");
+        con_submodulo(&d, &d.join("repo"));
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        assert_eq!(plan.precondiciones, 0, "{plan:?}");
+        let comun = r.join(".git");
+        let antes = sh(&d, &r, &["for-each-ref"]).unwrap();
+        let c = tomar(&comun);
+        let mut m = marcador(None, None, true);
+        m.sha = base.clone();
+        hasta_fijar(&g, &r, &comun, &plan, &base, &config_2, &mut m).unwrap();
+        cambiar_y_montar(&g, &r, &c, &m).unwrap();
+        assert_eq!(rama(&d, &r), RamaPropia::Formato2.nombre());
+        assert!(
+            sh(&d, &r, &["ls-tree", "actualizar/formato-2", "vendor/sub"])
+                .unwrap()
+                .starts_with(&format!("160000 commit {GITLINK}"))
+        );
+        assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
+        vuelta_atras(&g, &r, &comun, &m).unwrap();
+        assert_eq!(rama(&d, &r), "develop");
+        assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
+        assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
+    }
+}

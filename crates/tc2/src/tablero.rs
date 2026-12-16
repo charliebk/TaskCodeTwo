@@ -847,6 +847,7 @@ fn texto_de_avisos(i: &Informe, idioma: Idioma) -> String {
     };
     let plataforma = match i.valor("plataforma") {
         Some("no-configurada") => Some(&txt::AVISO_PLATAFORMA_NO_CONFIGURADA),
+        Some("api-otro-host") => Some(&txt::AVISO_PLATAFORMA_API_OTRO_HOST),
         Some("sin-credenciales") => Some(&txt::AVISO_PLATAFORMA_SIN_CREDENCIALES),
         Some("sin-red") => Some(&txt::AVISO_PLATAFORMA_SIN_RED),
         Some("error") => Some(&txt::AVISO_PLATAFORMA_ERROR),

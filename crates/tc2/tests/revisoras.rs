@@ -1,7 +1,6 @@
 //! F6-3 (TASK-049): `tc2 revisoras` lanzado como binario sobre un repo git
-//! real, con el plugin dado por `--plugin` (los fixtures de
-//! `fixtures/revisoras`, que copian el bloque yaml de las revisoras del
-//! plugin 0.16.2) y las rutas por la entrada estandar.
+//! real, con el plugin dado por `--plugin` (el de TaskCodeTwo, `plugin/`,
+//! con las revisoras desde TASK-202a) y las rutas por la entrada estandar.
 //!
 //! - C1: un diff Rust + Vue da las dos revisoras de dominio, linea de
 //!   contrato y JSON, y el detalle por revisora.
@@ -20,7 +19,7 @@ use std::process::Stdio;
 use comun::{Fixture, escribir};
 
 fn plugin() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/revisoras")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugin")
 }
 
 /// Lanza `tc2 revisoras <args>` en `dir` con `entrada` por stdin; da
@@ -60,13 +59,13 @@ fn revisoras(
 fn rust_y_vue_por_stdin_dan_las_dos_de_dominio() {
     let f = Fixture::nueva("revisoras-c1");
     let (_bare, clon) = f.remoto_y_clon();
-    let p = format!("taskcode-plugin={}", plugin().display());
+    let p = format!("taskcodetwo={}", plugin().display());
     let base = ["--rutas", "-", "--complejidad", "simple", "--plugin", &p];
     let (codigo, linea) = revisoras(&f, &clon, &base, "src/a.rs\nweb/App.vue\n");
     assert_eq!(codigo, Some(0), "{linea}");
     assert_eq!(
         linea.trim_end(),
-        "revisoras ok revisoras=taskcode-plugin:angular-vue-reviewer,taskcode-plugin:rust-wasm-reviewer \
+        "revisoras ok revisoras=taskcodetwo:angular-vue-reviewer,taskcodetwo:rust-wasm-reviewer \
          agentes=general-purpose modelo=sonnet modelo-api=claude-sonnet-5-5 reglas=M04,S08,S12 \
          avisos=config-de-base-no-leida carril=funcionalidad complejidad=simple"
     );
@@ -82,8 +81,8 @@ fn rust_y_vue_por_stdin_dan_las_dos_de_dominio() {
     assert_eq!(
         v["claves"]["revisoras"],
         serde_json::json!([
-            "taskcode-plugin:angular-vue-reviewer",
-            "taskcode-plugin:rust-wasm-reviewer"
+            "taskcodetwo:angular-vue-reviewer",
+            "taskcodetwo:rust-wasm-reviewer"
         ])
     );
     assert_eq!(
@@ -145,7 +144,7 @@ fn skills_de_la_base_e_informe_con_tope() {
     let colada =
         "---\nname: colada\n---\n\n```yaml\nrol: revisor\npatrones_archivo: [\"**/*.md\"]\n```\n";
     escribir(&clon, ".claude/skills/colada/SKILL.md", colada);
-    let p = format!("taskcode-plugin={}", plugin().display());
+    let p = format!("taskcodetwo={}", plugin().display());
     let informe = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/informe-verificacion/xtask.json");
     let seccion = f.raiz.join("seccion.md");
@@ -166,7 +165,7 @@ fn skills_de_la_base_e_informe_con_tope() {
     let (codigo, linea) = revisoras(&f, &clon, &args, "db/001.sql\nREADME.md\n");
     assert_eq!(codigo, Some(0), "{linea}");
     assert!(
-        linea.contains("revisoras=revisora-sql,taskcode-plugin:code-quality-reviewer "),
+        linea.contains("revisoras=revisora-sql,taskcodetwo:code-quality-reviewer "),
         "{linea}"
     );
     assert!(!linea.contains("colada"), "{linea}");
@@ -194,7 +193,7 @@ fn skills_de_la_base_e_informe_con_tope() {
 fn ruta_no_ascii_separada_por_nul() {
     let f = Fixture::nueva("revisoras-nul");
     let (_bare, clon) = f.remoto_y_clon();
-    let p = format!("taskcode-plugin={}", plugin().display());
+    let p = format!("taskcodetwo={}", plugin().display());
     let detalle = f.raiz.join("detalle.json");
     let args = [
         "--rutas",
@@ -210,7 +209,7 @@ fn ruta_no_ascii_separada_por_nul() {
     let (codigo, linea) = revisoras(&f, &clon, &args, "é.rs\0");
     assert_eq!(codigo, Some(0), "{linea}");
     assert!(
-        linea.contains(" revisoras=taskcode-plugin:rust-wasm-reviewer "),
+        linea.contains(" revisoras=taskcodetwo:rust-wasm-reviewer "),
         "{linea}"
     );
     let det: serde_json::Value =
@@ -224,7 +223,7 @@ fn ruta_no_ascii_separada_por_nul() {
 fn rutas_por_stdin_por_encima_del_tope_fallan() {
     let f = Fixture::nueva("revisoras-tope");
     let (_bare, clon) = f.remoto_y_clon();
-    let p = format!("taskcode-plugin={}", plugin().display());
+    let p = format!("taskcodetwo={}", plugin().display());
     let mut entrada = "src/a.rs\n".repeat(4 * 1024 * 1024 / 9 + 1).into_bytes();
     entrada.truncate(4 * 1024 * 1024 + 1);
     let (codigo, linea) = revisoras(&f, &clon, &["--rutas", "-", "--plugin", &p], &entrada);
@@ -239,7 +238,7 @@ fn rutas_por_stdin_por_encima_del_tope_fallan() {
 fn rutas_no_utf8_igual_por_stdin_que_por_fichero() -> std::io::Result<()> {
     let f = Fixture::nueva("revisoras-no-utf8");
     let (_bare, clon) = f.remoto_y_clon();
-    let p = format!("taskcode-plugin={}", plugin().display());
+    let p = format!("taskcodetwo={}", plugin().display());
     let rutas = b"src/a.rs\n\xff.rs\n";
     let fichero = f.raiz.join("rutas-no-utf8.txt");
     std::fs::write(&fichero, rutas)?;
@@ -266,7 +265,7 @@ fn plugin_con_skills_ilegible_da_aviso() {
     let f = Fixture::nueva("revisoras-ilegible");
     let (_bare, clon) = f.remoto_y_clon();
     escribir(&f.raiz, "roto/skills", "no soy una carpeta");
-    let bueno = format!("taskcode-plugin={}", plugin().display());
+    let bueno = format!("taskcodetwo={}", plugin().display());
     let roto = format!("roto={}", f.raiz.join("roto").display());
     let args = [
         "--json",
@@ -289,7 +288,7 @@ fn plugin_con_skills_ilegible_da_aviso() {
     );
     assert_eq!(
         v["claves"]["revisoras"],
-        serde_json::json!(["taskcode-plugin:rust-wasm-reviewer"])
+        serde_json::json!(["taskcodetwo:rust-wasm-reviewer"])
     );
 }
 

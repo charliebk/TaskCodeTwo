@@ -6,7 +6,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 
 | Command | What it does |
 |---|---|
-| [`actualizar`](#actualizar) | With --simular, tells what would change when moving the project from 0.16 to 2.0; with --cli, updates tc2 itself to the latest or to the given version. |
+| [`actualizar`](#actualizar) | With --simular, tells what would change when moving the project from 0.16 to 2.0; with --plan, checks that the plan can be applied; with --cli, updates tc2 itself to the latest or to the given version. |
 | [`actualizar-rama`](#actualizar-rama) | Brings the new changes of its base into the task branch. |
 | [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. |
 | [`auto`](#auto) | Takes a task through its whole cycle in automatic mode, stopping at the human gates. |
@@ -50,10 +50,10 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 
 ## actualizar
 
-With --simular, tells what would change when moving the project from 0.16 to 2.0; with --cli, updates tc2 itself to the latest or to the given version.
+With --simular, tells what would change when moving the project from 0.16 to 2.0; with --plan, checks that the plan can be applied; with --cli, updates tc2 itself to the latest or to the given version.
 
 ```text
-tc2 actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks; it cannot be applied yet) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]
+tc2 actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks) | actualizar --plan <hash> [--inventario <file>] [--config <file>] [--json] (checks that the plan is still the one from --simular and that nothing blocks it; it does not apply it yet) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]
 ```
 
 ## actualizar-rama

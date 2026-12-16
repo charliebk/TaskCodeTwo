@@ -489,7 +489,139 @@ fn lint_github(texto: &str) -> Vec<String> {
 }
 
 fn lint_revision(texto: &str) -> Vec<String> {
-    lint_con(texto, &REVISION)
+    let mut errores = lint_con(texto, &REVISION);
+    errores.extend(sin_api_de_pago(texto).err());
+    errores.extend(revisoras_del_propio_tc2(texto));
+    errores
+}
+
+/// Repositorio del unico checkout externo de `revision-ia.yml`: el de tc2,
+/// del que salen el binario y las revisoras.
+const REPO_TC2: &str = "charliebk/TaskCodeTwo";
+
+/// TASK-202: las revisoras salen del plugin de TaskCodeTwo, al mismo SHA que
+/// el binario (`tc2-src/plugin`, prefijo `taskcodetwo`), nunca de un repo
+/// externo. Sobre el arbol del YAML (bloque o flujo, claves con comillas,
+/// mayusculas indistintas): ninguna entrada `plugin-*` de `workflow_call`,
+/// ningun `actions/checkout` con `repository` distinto de [`REPO_TC2`] y,
+/// en el `env:` de los pasos, `PLUGIN` y `PLUGIN_NOMBRE` fijos (al menos una
+/// vez). Un `git clone` dentro de un `run:` queda fuera de esta regla.
+fn revisoras_del_propio_tc2(texto: &str) -> Vec<String> {
+    let raiz = match leer_yaml(texto) {
+        Ok(r) => r,
+        Err(e) => return vec![e],
+    };
+    let mut errores = Vec::new();
+    let pares = |n: Option<&Nodo>| -> Vec<(String, String)> {
+        match n {
+            Some(Nodo::Mapa(ps)) => ps
+                .iter()
+                .map(|(k, v)| {
+                    (
+                        k.to_ascii_lowercase(),
+                        v.texto().unwrap_or("").trim().to_owned(),
+                    )
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
+    };
+    let entradas = raiz
+        .get("on")
+        .and_then(|o| o.get("workflow_call"))
+        .and_then(|w| w.get("inputs"));
+    for (clave, _) in pares(entradas) {
+        if clave.starts_with("plugin-") {
+            errores.push(format!("entrada plugin-* no admitida: {clave}"));
+        }
+    }
+    let (mut plugin, mut nombre) = (false, false);
+    let jobs = match raiz.get("jobs") {
+        Some(Nodo::Mapa(js)) => js.iter().map(|(_, j)| j).collect(),
+        _ => Vec::new(),
+    };
+    for job in jobs {
+        let pasos = match job.get("steps") {
+            Some(Nodo::Lista(p)) => p.as_slice(),
+            _ => &[],
+        };
+        for paso in pasos {
+            let uses = paso.get("uses").and_then(Nodo::texto).unwrap_or("");
+            if uses.to_ascii_lowercase().starts_with("actions/checkout@") {
+                for (clave, valor) in pares(paso.get("with")) {
+                    if clave == "repository" && !valor.eq_ignore_ascii_case(REPO_TC2) {
+                        errores.push(format!(
+                            "checkout de un repository distinto de {REPO_TC2}: {valor}"
+                        ));
+                    }
+                }
+            }
+            for (clave, valor) in pares(paso.get("env")) {
+                if clave == "plugin" {
+                    plugin = true;
+                    if valor != "${{ github.workspace }}/tc2-src/plugin" {
+                        errores.push(format!("PLUGIN fuera de tc2-src/plugin: {valor}"));
+                    }
+                } else if clave == "plugin_nombre" {
+                    nombre = true;
+                    if valor != "taskcodetwo" {
+                        errores.push(format!(
+                            "prefijo de revisoras distinto de taskcodetwo: {valor}"
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    if !plugin {
+        errores.push("PLUGIN fuera de tc2-src/plugin: falta".to_owned());
+    }
+    if !nombre {
+        errores.push("prefijo de revisoras distinto de taskcodetwo: falta".to_owned());
+    }
+    errores
+}
+
+/// Lo que delata la API de pago en una linea del workflow (en minusculas):
+/// la clave, el token o la URL de la API que el CLI preferiria al token de
+/// la suscripcion, y la propia API.
+const API_DE_PAGO: [&str; 4] = [
+    "anthropic_api_key",
+    "anthropic_auth_token",
+    "anthropic_base_url",
+    "api.anthropic.com",
+];
+
+/// TASK-196a (decision de Carlos: sin gasto extra): el revisor consulta al
+/// modelo con la suscripcion de la persona (`CLAUDE_CODE_OAUTH_TOKEN`),
+/// nunca con la API de pago: ninguna linea que no sea comentario nombra
+/// [`API_DE_PAGO`] (variable, secreto, clave entre comillas, `export`,
+/// asignacion o URL), en ningun job. Si estuvieran la clave y el token, el
+/// CLI usaria la clave y cobraria. La unica excepcion es un `unset` de
+/// nombres solos, que es justo lo que los quita del entorno.
+fn sin_api_de_pago(texto: &str) -> Result<(), String> {
+    for linea in texto.lines() {
+        let t = linea.trim();
+        if t.starts_with('#') || es_unset_de_nombres(t) {
+            continue;
+        }
+        let n = t.to_ascii_lowercase();
+        if API_DE_PAGO.iter().any(|p| n.contains(p)) {
+            return Err(format!("api de pago de Anthropic en el workflow: {t}"));
+        }
+    }
+    Ok(())
+}
+
+/// `unset A B C`: solo nombres de variable, sin nada mas en la linea.
+fn es_unset_de_nombres(t: &str) -> bool {
+    let mut partes = t.split_whitespace();
+    partes.next() == Some("unset")
+        && partes.all(|p| {
+            !p.is_empty()
+                && p.chars()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+        })
 }
 
 #[cfg(test)]
@@ -2809,6 +2941,53 @@ fn datos_inertes_en_el_workflow(texto: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// TASK-196a: volver a la API de pago, en cualquier forma, es un error del
+/// lint (la decision de Carlos se comprueba en el repo, no en un entorno).
+#[test]
+fn la_api_de_pago_no_vuelve_al_revisor() {
+    let texto = leer(REVISION_IA);
+    assert_eq!(sin_api_de_pago(&texto), Ok(()));
+    let token = "          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n";
+    let con = |extra: &str| format!("{token}          {extra}\n");
+    let error = "api de pago de Anthropic en el workflow";
+    // Una forma por linea, cada una sola (MEN-1 y MEN-2 de la ronda 1).
+    let formas = [
+        "CLAVE: ${{ secrets.ANTHROPIC_API_KEY }}",
+        "OTRA: ${{ secrets['ANTHROPIC_API_KEY'] }}",
+        "ANTHROPIC_API_KEY: sk-ant-literal",
+        "\"ANTHROPIC_API_KEY\": abc",
+        "ANTHROPIC_AUTH_TOKEN: ${{ secrets.T }}",
+        "ANTHROPIC_BASE_URL: https://proxy.example",
+    ];
+    let mutados: Vec<String> = formas.iter().map(|f| con(f)).collect();
+    let mut casos: Vec<(&str, &str, &str)> =
+        mutados.iter().map(|m| (token, m.as_str(), error)).collect();
+    casos.push((
+        "          huecos=6\n",
+        "          huecos=6\n          curl -sS https://api.anthropic.com/v1/messages\n",
+        error,
+    ));
+    casos.push((
+        "          huecos=6\n",
+        "          huecos=6\n          export ANTHROPIC_API_KEY=sk-ant-x\n",
+        error,
+    ));
+    // Un `unset` con algo mas detras ya no es la excepcion.
+    casos.push((
+        "unset GH_TOKEN ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN\n",
+        "unset GH_TOKEN; export ANTHROPIC_API_KEY=x\n",
+        error,
+    ));
+    mutaciones_dan_su_error(&texto, &casos, lint_revision);
+    // Un comentario que nombra la API no es usarla.
+    let comentado = texto.replacen(
+        "          huecos=6\n",
+        "          # antes: curl https://api.anthropic.com con ANTHROPIC_API_KEY\n          huecos=6\n",
+        1,
+    );
+    assert_eq!(sin_api_de_pago(&comentado), Ok(()));
+}
+
 /// El workflow del revisor pasa el lint con el perfil revision-ia: cuatro
 /// jobs (F6-4); `consultar` y `publicar` en el entorno `revisor`, sin
 /// checkout, cada uno solo con su secreto; `preparar` y `validar` sin
@@ -2840,7 +3019,8 @@ fn el_workflow_del_revisor_pasa_el_lint() {
     assert_eq!(entorno("preparar"), None);
     assert_eq!(entorno("validar"), None);
     let secretos = [
-        ("ANTHROPIC_API_KEY", "consultar"),
+        ("CLAUDE_CODE_OAUTH_TOKEN", "consultar"),
+        ("ANTHROPIC_API_KEY", "ninguno"),
         ("TC2_APP_REVISOR_ID", "publicar"),
         ("TC2_APP_REVISOR_CLAVE", "publicar"),
     ];
@@ -2863,6 +3043,18 @@ fn el_workflow_del_revisor_pasa_el_lint() {
     assert_eq!(publicar_transporta_el_veredicto(&texto), Ok(()));
     assert_eq!(rondas_en_el_workflow(&texto), Ok(()));
     assert_eq!(datos_inertes_en_el_workflow(&texto), Ok(()));
+    assert_eq!(revisoras_del_propio_tc2(&texto), Vec::<String>::new());
+    let entradas = raiz
+        .get("on")
+        .and_then(|o| o.get("workflow_call"))
+        .and_then(|w| w.get("inputs"))
+        .map(Nodo::claves)
+        .unwrap_or_default();
+    assert!(entradas.contains(&"tc2-sha"), "{entradas:?}");
+    assert!(
+        !entradas.iter().any(|e| e.starts_with("plugin-")),
+        "{entradas:?}"
+    );
     // publicar: solo el artefacto validado, nunca las respuestas en bruto.
     assert!(usa("publicar", "revision-ia-hallazgos"));
     assert!(!usa("publicar", "revision-ia-prompts"));
@@ -2883,7 +3075,49 @@ fn el_workflow_del_revisor_pasa_el_lint() {
 #[test]
 fn cada_mutacion_del_revisor_da_su_error() {
     let texto = leer(REVISION_IA);
-    let casos: [(&str, &str, &str); 11] = [
+    let casos: [(&str, &str, &str); 19] = [
+        // TASK-202: revisoras solo del plugin de TaskCodeTwo.
+        (
+            "      tc2-sha:\n",
+            "      plugin-repo:\n        type: string\n      tc2-sha:\n",
+            "entrada plugin-* no admitida: plugin-repo",
+        ),
+        (
+            "          repository: charliebk/TaskCodeTwo\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "          repository: ${{ inputs.plugin-repo }}\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "checkout de un repository distinto de charliebk/TaskCodeTwo",
+        ),
+        (
+            "          repository: charliebk/TaskCodeTwo\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "          repository: charliebk/TaskCode\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "checkout de un repository distinto de charliebk/TaskCodeTwo",
+        ),
+        (
+            "          PLUGIN: ${{ github.workspace }}/tc2-src/plugin\n",
+            "          PLUGIN: ${{ github.workspace }}/plugin/x\n",
+            "PLUGIN fuera de tc2-src/plugin",
+        ),
+        // Formas equivalentes del YAML (revision de TASK-202b, IMP-1).
+        (
+            "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          persist-credentials: false\n          repository: charliebk/TaskCodeTwo\n          ref: ${{ steps.version.outputs.sha }}\n          path: tc2-src\n",
+            "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with: {persist-credentials: false, repository: evil/x, ref: '${{ steps.version.outputs.sha }}', path: tc2-src}\n",
+            "checkout de un repository distinto de charliebk/TaskCodeTwo: evil/x",
+        ),
+        (
+            "          repository: charliebk/TaskCodeTwo\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "          \"Repository\": evil/x\n          ref: ${{ steps.version.outputs.sha }}\n",
+            "checkout de un repository distinto de charliebk/TaskCodeTwo: evil/x",
+        ),
+        (
+            "      tc2-sha:\n",
+            "      \"Plugin-Repo\": {type: string}\n      tc2-sha:\n",
+            "entrada plugin-* no admitida: plugin-repo",
+        ),
+        (
+            "          PLUGIN_NOMBRE: taskcodetwo\n",
+            "          PLUGIN_NOMBRE: taskcode-plugin\n",
+            "prefijo de revisoras distinto de taskcodetwo",
+        ),
         (
             "  workflow_call:\n",
             "  pull_request:\n  workflow_call:\n",
@@ -2926,12 +3160,12 @@ fn cada_mutacion_del_revisor_da_su_error() {
         ),
         (
             "          CONSULTAR: ${{ needs.consultar.result }}\n          R0:",
-            "          CONSULTAR: ${{ needs.consultar.result }}\n          CLAVE: ${{ secrets.ANTHROPIC_API_KEY }}\n          R0:",
+            "          CONSULTAR: ${{ needs.consultar.result }}\n          CLAVE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n          R0:",
             "job validar: secreto en clase ejecuta",
         ),
         (
             "          FORZADA: ${{ inputs.tc2-sha }}\n",
-            "          FORZADA: ${{ secrets.ANTHROPIC_API_KEY }}\n",
+            "          FORZADA: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n",
             "job preparar: secreto en clase ejecuta",
         ),
         (

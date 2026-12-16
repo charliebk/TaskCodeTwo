@@ -15,7 +15,7 @@ use std::path::Path;
 use comun::{
     Fixture,
     ops::sin_catalogo,
-    remoto::{Preparar, identificar},
+    remoto::Preparar,
     tareas::{self, bloque_estimacion, leer2},
     texto, valor,
 };
@@ -437,8 +437,7 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
             "{args:?}"
         );
     }
-    let b = f.clon_github(&bare, "b");
-    identificar(&b, 1002, "beto");
+    let b = f.clon_de(&bare, "b", 1002, "beto");
     let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["liberar", "TASK-006"]);
     assert_eq!(c, Some(0), "{out} {err}");
     let md = f.publicado(&bare, "TASK-006/tarea.md");

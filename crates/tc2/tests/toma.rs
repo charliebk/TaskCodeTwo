@@ -14,11 +14,10 @@ mod comun;
 
 use std::path::Path;
 use std::process::Output;
-use std::sync::{Arc, Barrier};
 
 use comun::{
-    Fixture, escribir, lanzar,
-    remoto::{Preparar, editar, identificar, worktree},
+    Fixture, a_la_vez, escribir, lanzar,
+    remoto::{Preparar, editar, worktree},
     salida,
     tareas::bloque_estimacion,
     texto, valor,
@@ -57,31 +56,23 @@ fn start(f: &Fixture, dir: &Path, id: &str) -> (Option<i32>, String) {
 /// estado local).
 #[test]
 fn c1_dos_clones_a_la_vez_solo_uno_la_toma() {
-    let f = Arc::new(Fixture::nueva("toma-c1"));
-    let (bare, a) = f.preparar(&Preparar {
-        altas: &[&["Primera"]],
-        ..Default::default()
+    let f = Fixture::nueva("toma-c1");
+    let (bare, a, [b]) = f.equipo(
+        &Preparar {
+            altas: &[&["Primera"]],
+            ..Default::default()
+        },
+        [(1002, "beto")],
+    );
+    let mut r = a_la_vez(vec![("ana", a), ("beto", b)], |(login, dir)| {
+        let o = tc2(&f, &dir, &["start", "TASK-001"]);
+        (
+            login,
+            dir,
+            o.status.code(),
+            texto(&o.stdout).trim_end().to_owned(),
+        )
     });
-    let b = f.clon_github(&bare, "b");
-    identificar(&b, 1002, "beto");
-    let barrera = Arc::new(Barrier::new(2));
-    let hilos: Vec<_> = [("ana", a.clone()), ("beto", b.clone())]
-        .into_iter()
-        .map(|(login, dir)| {
-            let (f, barrera) = (Arc::clone(&f), Arc::clone(&barrera));
-            std::thread::spawn(move || {
-                barrera.wait();
-                let o = tc2(&f, &dir, &["start", "TASK-001"]);
-                (
-                    login,
-                    dir,
-                    o.status.code(),
-                    texto(&o.stdout).trim_end().to_owned(),
-                )
-            })
-        })
-        .collect();
-    let mut r: Vec<_> = hilos.into_iter().map(|h| h.join().unwrap()).collect();
     r.sort_by_key(|(_, _, codigo, _)| *codigo);
     let [(ganador, dir_g, c_g, out_g), (_, dir_p, c_p, out_p)] = r.as_slice() else {
         panic!("{r:?}");

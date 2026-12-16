@@ -37,6 +37,19 @@
 //! ```text
 //! TC2_E2E_GITLAB_PROYECTO=grupo/proyecto TC2_E2E_GITLAB_TOKEN=... TC2_E2E_GITLAB_TOKEN_AGENTE=... cargo test -p tc2 --test plataforma_gitlab_e2e review_abre_el_mr_del_agente_contra_develop -- --ignored --nocapture --test-threads=1
 //! ```
+//!
+//! TASK-188 (F9-4, parte b de TASK-066d), `equipo_real_contra_gitlab`: las
+//! mismas variables. Tres clones con la cuenta de servicio lanzan `tc2 new`
+//! a la vez contra la rama de estado del proyecto de pruebas (al arrancar
+//! se borra `taskcodetwo/tareas` y se asegura `.taskcode/personas.yml` en
+//! `develop` con la persona del token, solo si falta); despues `tc2
+//! identidad` con la persona y `tc2 start` del agente. Deja la rama de estado
+//! para poder mirarla. Una sola persona real: F2-13 con tres usuarios de
+//! plataforma queda fuera (limite aceptado).
+//!
+//! ```text
+//! TC2_E2E_GITLAB_PROYECTO=grupo/proyecto TC2_E2E_GITLAB_TOKEN=... TC2_E2E_GITLAB_TOKEN_AGENTE=... cargo test -p tc2 --test plataforma_gitlab_e2e equipo_real_contra_gitlab -- --ignored --nocapture --test-threads=1
+//! ```
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -102,8 +115,15 @@ impl Arnes {
     }
 
     /// Commit en `rama` (creandola desde `desde` si se da) que escribe
-    /// `fichero`; devuelve su sha.
-    fn commit(&self, rama: &str, desde: Option<&str>, fichero: &str, contenido: &str) -> String {
+    /// `fichero` con `mensaje`; devuelve su sha.
+    fn commit(
+        &self,
+        rama: &str,
+        desde: Option<&str>,
+        fichero: &str,
+        contenido: &str,
+        mensaje: &str,
+    ) -> String {
         let existe =
             self.api(
                 "GET",
@@ -117,7 +137,7 @@ impl Arnes {
             .0 == 200;
         let mut c = json!({
             "branch": rama,
-            "commit_message": "e2e: commit de prueba de TASK-022",
+            "commit_message": mensaje,
             "actions": [{
                 "action": if existe { "update" } else { "create" },
                 "file_path": fichero,
@@ -198,12 +218,56 @@ impl Arnes {
             .intentar_con(token, metodo, &format!("{API}{ruta}"), cuerpo)
     }
 
-    fn usuario(&self) -> u64 {
-        let (_, v) = self
+    /// La persona del token: `(id, login)` de `GET /user`.
+    fn persona(&self) -> (u64, String) {
+        let (e, v) = self
             .intentar_con(&self.e.token, "GET", "/user", None)
-            .unwrap();
-        v["id"].as_u64().unwrap()
+            .expect("red");
+        assert_eq!(e, 200, "{v}");
+        (
+            v["id"].as_u64().unwrap(),
+            v["username"].as_str().unwrap().to_owned(),
+        )
     }
+
+    /// `.taskcode/personas.yml` en `develop` con la persona `(id, login)`;
+    /// solo se escribe si falta (commit irreversible en `develop`).
+    fn asegurar_personas(&self, (id, login): (u64, &str)) {
+        let ruta = format!(
+            "/repository/files/{}?ref=develop",
+            cod(".taskcode/personas.yml")
+        );
+        let (e, v) = self.api("GET", &ruta, None);
+        if e == 200 {
+            return;
+        }
+        assert_eq!(e, 404, "{v}");
+        let texto = format!("---\npersonas:\n  - {{id: {id}, login: \"{login}\"}}\n");
+        let mensaje = "e2e: personas de TASK-188";
+        self.commit("develop", None, ".taskcode/personas.yml", &texto, mensaje);
+    }
+}
+
+/// El agente, cuenta de servicio (`TC2_E2E_GITLAB_TOKEN_AGENTE`): su token y
+/// su autor de git (login de `GET /user` y su correo de commits, o el
+/// noreply si la API no lo da).
+fn agente_servicio(arnes: &Arnes) -> (String, AutorGit) {
+    let token =
+        std::env::var("TC2_E2E_GITLAB_TOKEN_AGENTE").expect("define TC2_E2E_GITLAB_TOKEN_AGENTE");
+    let (e, u) = arnes
+        .intentar_con(&token, "GET", "/user", None)
+        .expect("red");
+    assert_eq!(e, 200, "{u}");
+    let login = u["username"].as_str().unwrap().to_owned();
+    let correo = ["commit_email", "email"]
+        .iter()
+        .find_map(|k| u[*k].as_str().filter(|c| !c.is_empty()))
+        .map_or_else(|| format!("{login}@noreply.gitlab.com"), str::to_owned);
+    let autor = AutorGit {
+        nombre: login,
+        correo,
+    };
+    (token, autor)
 }
 
 /// Deja el proyecto de pruebas como estaba aunque una asercion falle a
@@ -291,7 +355,7 @@ fn esperar(mut leer: impl FnMut() -> Informe, listo: impl Fn(&str) -> bool) -> S
 fn recorrido_contra_gitlab() {
     let arnes = Arnes::nuevo();
     let (proyecto, token) = (arnes.e.proyecto.clone(), arnes.e.token.clone());
-    let yo = arnes.usuario();
+    let yo = arnes.persona().0;
     let gl = adaptador(&proyecto, &token, Personas::nuevas([yo]));
     let limpieza = Limpieza::nueva(&arnes);
     let s = sufijo();
@@ -302,6 +366,7 @@ fn recorrido_contra_gitlab() {
         Some("develop"),
         &format!("e2e/a-{s}.txt"),
         "prueba E2E de TASK-022\n",
+        "e2e: commit de prueba de TASK-022",
     );
 
     eprintln!("abrir-pr:");
@@ -434,23 +499,36 @@ fn recorrido_contra_gitlab() {
 fn puertas_reales_contra_gitlab() {
     let arnes = Arnes::nuevo();
     let (proyecto, token) = (arnes.e.proyecto.clone(), arnes.e.token.clone());
-    let yo = arnes.usuario();
+    let yo = arnes.persona().0;
     let gl = adaptador(&proyecto, &token, Personas::nuevas([yo]));
     let limpieza = Limpieza::nueva(&arnes);
     let s = sufijo();
     let comun = format!("e2e/comun-{s}.txt");
     // Fichero comun en develop, y dos ramas desde ahi.
-    arnes.commit("develop", None, &comun, "base\n");
+    arnes.commit(
+        "develop",
+        None,
+        &comun,
+        "base\n",
+        "e2e: commit de prueba de TASK-022",
+    );
     let conflicto = format!("e2e/conflicto-{s}");
     let detras = format!("e2e/detras-{s}");
     limpieza.rama(&conflicto);
     limpieza.rama(&detras);
-    let sha_c = arnes.commit(&conflicto, Some("develop"), &comun, "desde la rama\n");
+    let sha_c = arnes.commit(
+        &conflicto,
+        Some("develop"),
+        &comun,
+        "desde la rama\n",
+        "e2e: commit de prueba de TASK-022",
+    );
     let sha_d = arnes.commit(
         &detras,
         Some("develop"),
         &format!("e2e/detras-{s}.txt"),
         "x\n",
+        "e2e: commit de prueba de TASK-022",
     );
     let mut iids = Vec::new();
     for rama in [&conflicto, &detras] {
@@ -460,7 +538,13 @@ fn puertas_reales_contra_gitlab() {
         iids.push(iid.parse::<u64>().unwrap());
     }
     // develop avanza y pisa el fichero comun.
-    arnes.commit("develop", None, &comun, "desde develop\n");
+    arnes.commit(
+        "develop",
+        None,
+        &comun,
+        "desde develop\n",
+        "e2e: commit de prueba de TASK-022",
+    );
     limpieza.proteger();
     arnes.estado(&sha_c, "verificacion", "success");
     arnes.estado(&sha_d, "verificacion", "success");
@@ -505,9 +589,8 @@ fn puertas_reales_contra_gitlab() {
 fn persona_aprueba_mr_del_agente() {
     let arnes = Arnes::nuevo();
     let (proyecto, token) = (arnes.e.proyecto.clone(), arnes.e.token.clone());
-    let token_agente =
-        std::env::var("TC2_E2E_GITLAB_TOKEN_AGENTE").expect("define TC2_E2E_GITLAB_TOKEN_AGENTE");
-    let yo = arnes.usuario();
+    let (token_agente, autor) = agente_servicio(&arnes);
+    let yo = arnes.persona().0;
     let vars = |v: &str| match v {
         "TC2_TOKEN_AGENTE" => Some(token_agente.clone()),
         "TC2_TOKEN_PERSONA" => Some(token.clone()),
@@ -530,21 +613,7 @@ fn persona_aprueba_mr_del_agente() {
     );
     assert_ne!(agente.id, yo, "el agente tiene que ser otra cuenta");
     assert_eq!(agente.tipo, "Bot", "la cuenta del agente no es bot");
-    let (e, u) = arnes
-        .intentar_con(&token_agente, "GET", "/user", None)
-        .expect("red");
-    assert_eq!(e, 200, "{u}");
-    let correo = ["commit_email", "email"]
-        .iter()
-        .find_map(|k| u[*k].as_str().filter(|c| !c.is_empty()))
-        .map_or_else(
-            || format!("{}@noreply.gitlab.com", agente.login),
-            str::to_owned,
-        );
-    let autor = AutorGit {
-        nombre: agente.login.clone(),
-        correo,
-    };
+    assert_eq!(autor.nombre, agente.login);
 
     let limpieza = Limpieza::nueva(&arnes);
     let rama = format!("e2e/agente-{}", sufijo());
@@ -629,8 +698,7 @@ fn review_abre_el_mr_del_agente_contra_develop() {
 
     let arnes = Arnes::nuevo();
     let proyecto = arnes.e.proyecto.clone();
-    let token_agente =
-        std::env::var("TC2_E2E_GITLAB_TOKEN_AGENTE").expect("define TC2_E2E_GITLAB_TOKEN_AGENTE");
+    let (token_agente, autor) = agente_servicio(&arnes);
     let vars = |v: &str| match v {
         "TC2_TOKEN_AGENTE" => Some(token_agente.clone()),
         _ => None,
@@ -643,10 +711,7 @@ fn review_abre_el_mr_del_agente_contra_develop() {
     )
     .unwrap();
     let agente = gl.identidad(Rol::Agente).unwrap();
-    let autor = AutorGit {
-        nombre: agente.login.clone(),
-        correo: format!("{}@noreply.gitlab.com", agente.login),
-    };
+    assert_eq!(autor.nombre, agente.login);
 
     let limpieza = Limpieza::nueva(&arnes);
     limpieza.proteger();
@@ -709,4 +774,35 @@ fn review_abre_el_mr_del_agente_contra_develop() {
 
     drop(clon);
     drop(limpieza);
+}
+
+/// TASK-188 (F9-4): tres clones con la cuenta de servicio lanzan `tc2 new`
+/// a la vez contra la rama de estado real: tres IDs distintos publicados y
+/// la carrera observada en el hook. Despues la persona del token se
+/// identifica por el camino de `tc2 identidad` y `tc2 start` del agente le
+/// asigna la tarea: `asignado_a` con el id y login de `GET /user`, fila
+/// `start` del agente y el commit de estado de la cuenta de servicio. Al
+/// arrancar borra la rama de estado y asegura `personas.yml`; la deja escrita.
+#[test]
+#[ignore = "E2E: escribe en el proyecto de pruebas de GitLab (TC2_E2E_GITLAB_PROYECTO, TC2_E2E_GITLAB_TOKEN, TC2_E2E_GITLAB_TOKEN_AGENTE)"]
+fn equipo_real_contra_gitlab() {
+    let arnes = Arnes::nuevo();
+    let (token_agente, autor) = agente_servicio(&arnes);
+    let (id, login) = arnes.persona();
+    assert_ne!(autor.nombre, login, "el agente tiene que ser otra cuenta");
+    arnes.borrar_rama(tc2::estado::RAMA);
+    arnes.asegurar_personas((id, &login));
+    let url = format!("https://gitlab.com/{}.git", arnes.e.proyecto);
+    let equipo = agente_git::equipo::EquipoReal::nuevo(
+        Proveedor::GitLab,
+        (&url, "https://gitlab.com/"),
+        &Secreto::nuevo(token_agente),
+        &autor,
+        &sufijo(),
+    );
+    let persona = Secreto::nuevo(arnes.e.token.clone());
+    let punta = agente_git::equipo::recorrido(&equipo, persona, (id, &login));
+    let (e, c) = arnes.api("GET", &format!("/repository/commits/{punta}"), None);
+    assert_eq!(e, 200, "{c}");
+    assert_eq!(c["author_name"], autor.nombre.as_str(), "{c}");
 }

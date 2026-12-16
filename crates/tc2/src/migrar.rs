@@ -25,7 +25,10 @@
 //! autoactualizacion de F2-12, [`crate::actualizar_cli`]).
 
 pub mod adopcion;
+mod aplicar;
 pub mod formato2;
+pub mod historia;
+mod marcador;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -63,6 +66,9 @@ const CONFIG: &str = crate::config::RUTA;
 
 /// El marcador de una migracion a medias, bajo la carpeta comun de git.
 const MARCADOR: &str = "actualizar/previo.json";
+
+/// Clases de [`estado_real`]: fuera del hash del plan ([`Plan::hash`]).
+const ESTADO_REAL: [&str; 2] = ["rama-de-estado", "marcador"];
 
 /// Dueno de lo que se migra.
 const DUENO: &str = "taskcode-0.16";
@@ -129,12 +135,26 @@ pub struct Plan {
     /// no estan clasificados.
     pub nombran: usize,
     pub sin_clasificar: usize,
+    /// El commit de `HEAD` que se planifico y la config de la 2.0 ya
+    /// convertida (con `--config`): lo que aplica `--plan` sin volver a
+    /// leerlo. Fuera del hash.
+    pub base: Option<String>,
+    pub config_2: Option<String>,
 }
 
 impl Plan {
-    /// sha256 de las lineas JSON de las acciones: el plan canonico.
+    /// sha256 de las lineas JSON de las acciones: el plan canonico. Sin
+    /// las del estado real ([`ESTADO_REAL`]): la migracion escribe el
+    /// marcador y la rama de estado, y el plan que se reanuda tiene que dar
+    /// el mismo hash (decision de Carlos en TASK-064b). `--simular` las
+    /// sigue listando.
     pub fn hash(&self) -> String {
-        let lineas: Vec<String> = self.acciones.iter().map(|a| a.escribir(true)).collect();
+        let lineas: Vec<String> = self
+            .acciones
+            .iter()
+            .filter(|a| !ESTADO_REAL.contains(&a.clase))
+            .map(|a| a.escribir(true))
+            .collect();
         distribucion::sha256::hex(lineas.join("\n").as_bytes())
     }
 }
@@ -165,6 +185,39 @@ fn motivo(doc: &Documento) -> Option<String> {
         .map(str::trim)
         .collect();
     (!parrafo.is_empty()).then(|| parrafo.join(" "))
+}
+
+/// El `tarea.md` de formato 2 de una tarea de formato 1 ya leida, o el
+/// motivo por el que bloquea si la 2.0 no lo lee (`sin-motivo`, una
+/// archivada sin `## Descartada`; `no-convertible`, cualquier otro caso);
+/// `None` si la tarea no es de formato 1. El hash del plan y la historia
+/// (TASK-186) salen de aqui, asi que no pueden discrepar.
+fn convertida(
+    doc: &Documento,
+    partes: &crate::tarea::yaml::Partes<'_>,
+    estado: &str,
+    motivo: Option<String>,
+) -> Option<Result<String, &'static str>> {
+    let Documento::Formato1(v1, _) = doc else {
+        return None;
+    };
+    let sin_motivo = estado == "descartada" && motivo.is_none();
+    let nuevo = formato2::tarea(v1, partes.cuerpo, estado, motivo);
+    Some(if crate::tarea::leer(&nuevo).is_ok() {
+        Ok(nuevo)
+    } else if sin_motivo {
+        Err("sin-motivo")
+    } else {
+        Err("no-convertible")
+    })
+}
+
+/// [`convertida`] desde el texto de un `tarea.md` de la 0.16 en `estado`.
+pub(crate) fn tarea_2(texto: &str, estado: &str) -> Option<Result<String, &'static str>> {
+    let doc = crate::tarea::leer(texto).ok()?;
+    let partes = crate::tarea::yaml::partir(texto).ok()?;
+    let m = (estado == "descartada").then(|| motivo(&doc)).flatten();
+    convertida(&doc, &partes, estado, m)
 }
 
 /// Los movimientos de las tareas de la vista: una accion por tarea, en
@@ -248,15 +301,13 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
         // `## Descartada` no tiene motivo y el ADR dice «a pedir» (decision
         // de Carlos: la persona lo escribe en la 0.16 antes de aplicar).
         let mut bloquea = None;
-        if let (Some(Ok(Documento::Formato1(v1, _))), Some(p)) = (&doc, &partes) {
-            let sin_motivo = estado == "descartada" && m.is_none();
-            let nuevo = formato2::tarea(v1, p.cuerpo, estado, m);
-            if crate::tarea::leer(&nuevo).is_ok() {
-                a = a.con("hash", distribucion::sha256::hex(nuevo.as_bytes()));
-            } else if sin_motivo {
-                bloquea = Some("sin-motivo");
-            } else {
-                bloquea = Some("no-convertible");
+        if let (Some(Ok(d)), Some(p)) = (&doc, &partes) {
+            match convertida(d, p, estado, m) {
+                Some(Ok(nuevo)) => {
+                    a = a.con("hash", distribucion::sha256::hex(nuevo.as_bytes()));
+                }
+                Some(Err(motivo)) => bloquea = Some(motivo),
+                None => {}
             }
         }
         acciones.push(a);
@@ -264,6 +315,16 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
             plan.precondiciones += 1;
             acciones.push(
                 Accion::nueva(carpeta.clone(), "precondicion", "bloquea").con("motivo", motivo),
+            );
+        }
+        // Dos tareas con el mismo ID chocarian en el destino: bloquea
+        // (TASK-187b), ademas del aviso de la accion.
+        if repetido {
+            plan.precondiciones += 1;
+            acciones.push(
+                Accion::nueva(carpeta.clone(), "precondicion", "bloquea")
+                    .con("motivo", "id-repetido")
+                    .con("a", id.clone()),
             );
         }
         if A_MEDIAS.contains(&estado) {
@@ -311,19 +372,16 @@ fn estado_real(g: &Git, dir: &Path) -> Result<Vec<Accion>, Informe> {
     let rama = crate::huella::RAMA_ESTADO;
     let existe = git::commit_de(g, dir, NOMBRE, &format!("refs/heads/{rama}"))?.is_some();
     let comun = git::exigir(g, dir, NOMBRE, Subcomando::RevParse, &["--git-common-dir"])?;
-    let marcador = dir
-        .join(comun.trim())
-        .join(crate::huella::CARPETA_COMUN)
-        .join(MARCADOR);
+    let marcador = marcador::ruta(&dir.join(comun.trim()));
     Ok(vec![
         Accion::nueva(
             rama,
-            "rama-de-estado",
+            ESTADO_REAL[0],
             if existe { "reutilizar" } else { "crear" },
         ),
         Accion::nueva(
             format!(".git/{}/{MARCADOR}", crate::huella::CARPETA_COMUN),
-            "marcador",
+            ESTADO_REAL[1],
             if marcador.exists() {
                 "presente"
             } else {
@@ -338,6 +396,36 @@ fn estado_real(g: &Git, dir: &Path) -> Result<Vec<Accion>, Informe> {
 fn arbol_sucio(g: &Git, dir: &Path) -> Result<usize, Informe> {
     let s = git::exigir(g, dir, NOMBRE, Subcomando::Status, &["--porcelain"])?;
     Ok(s.lines().filter(|l| !l.trim().is_empty()).count())
+}
+
+/// Los ficheros ignorados o no versionados dentro de `tareas/`, con su
+/// motivo (`ignorado`, `no-versionado`): la migracion mueve solo lo
+/// versionado y los dejaria atras (TASK-187b, decision de Carlos). Con
+/// pathspec, para no listar los ignorados de todo el repo (`target/`).
+fn sueltos_en_tareas(g: &Git, dir: &Path) -> Result<Vec<(String, &'static str)>, Informe> {
+    let s = git::exigir(
+        g,
+        dir,
+        NOMBRE,
+        Subcomando::Status,
+        &[
+            "--porcelain",
+            "-z",
+            "--ignored=matching",
+            "--untracked-files=all",
+            "--",
+            "tareas",
+        ],
+    )?;
+    Ok(s.split('\0')
+        .filter_map(|e| {
+            if let Some(r) = e.strip_prefix("?? ") {
+                Some((r.to_owned(), "no-versionado"))
+            } else {
+                e.strip_prefix("!! ").map(|r| (r.to_owned(), "ignorado"))
+            }
+        })
+        .collect())
 }
 
 /// Un fichero declarado que no vale: `error motivo=<motivo>` con `texto`
@@ -410,14 +498,34 @@ pub fn planificar(
     let Some(c) = git::commit_de(g, &principal, NOMBRE, "HEAD")? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "sin-commit"));
     };
-    let vista = Vista::nueva(g, &principal, Some(c)).map_err(|i| i.renombrado(NOMBRE))?;
+    planificar_sobre(g, &principal, c, true, inventario, declarada)
+}
+
+/// El plan sobre el commit `c` del repo `principal`. Con `comprobar_arbol`,
+/// las precondiciones del arbol de trabajo (sucio, sueltos en `tareas/`,
+/// HEAD desacoplado); sin el, al reanudar con HEAD ya en
+/// `actualizar/formato-2` (TASK-187e): ese arbol ya es el de la migracion,
+/// no el de la base, y un plan que se aplico las tenia a cero, asi que el
+/// hash es el mismo.
+fn planificar_sobre(
+    g: &Git,
+    principal: &Path,
+    c: String,
+    comprobar_arbol: bool,
+    inventario: Option<&[adopcion::Practica]>,
+    declarada: Option<&str>,
+) -> Result<Plan, Informe> {
+    let vista = Vista::nueva(g, principal, Some(c.clone())).map_err(|i| i.renombrado(NOMBRE))?;
     let texto_config = vista
         .leer_varios(&[CONFIG.to_owned()])
         .map_err(error_de)?
         .into_iter()
         .next()
         .flatten();
-    let mut plan = Plan::default();
+    let mut plan = Plan {
+        base: Some(c),
+        ..Plan::default()
+    };
     // IMP-1 de la ronda 1: solo una config sin `---` o sin `formato: 2` es de
     // la 0.16; una de la 2.0 invalida, de un formato mas nuevo o con YAML roto
     // no se migra (el plan la pisaria).
@@ -451,7 +559,24 @@ pub fn planificar(
         .map_err(config_invalida)?;
     let mut acciones = movimientos(&vista, &mut plan)?;
     acciones.extend(config(&plana, convertida.as_deref()));
-    let sucio = arbol_sucio(g, &principal)?;
+    plan.config_2 = convertida;
+    if comprobar_arbol {
+        precondiciones_del_arbol(g, principal, &mut plan, &mut acciones)?;
+    }
+    acciones.extend(estado_real(g, principal)?);
+    acciones.extend(adopcion(&vista, inventario, &mut plan)?);
+    plan.acciones = acciones;
+    Ok(plan)
+}
+
+/// Las precondiciones del arbol de trabajo de `principal`.
+fn precondiciones_del_arbol(
+    g: &Git,
+    principal: &Path,
+    plan: &mut Plan,
+    acciones: &mut Vec<Accion>,
+) -> Result<(), Informe> {
+    let sucio = arbol_sucio(g, principal)?;
     if sucio > 0 {
         plan.precondiciones += 1;
         acciones.push(
@@ -460,21 +585,42 @@ pub fn planificar(
                 .con("ficheros", sucio.to_string()),
         );
     }
-    acciones.extend(estado_real(g, &principal)?);
-    acciones.extend(adopcion(&vista, inventario, &mut plan)?);
-    plan.acciones = acciones;
-    Ok(plan)
+    for (ruta, motivo) in sueltos_en_tareas(g, principal)? {
+        plan.precondiciones += 1;
+        acciones.push(Accion::nueva(ruta, "precondicion", "bloquea").con("motivo", motivo));
+    }
+    // Sin rama no hay a donde volver si la migracion falla.
+    if git::rama_actual(g, principal, NOMBRE)?.is_none() {
+        plan.precondiciones += 1;
+        acciones.push(
+            Accion::nueva("HEAD", "precondicion", "bloquea").con("motivo", "head-desacoplado"),
+        );
+    }
+    Ok(())
 }
 
-/// Las rutas de `--inventario` y `--config`.
+/// Lo que pide la orden: simular, o validar el plan de un hash.
+enum Modo {
+    Simular,
+    Plan(String),
+}
+
+/// El modo y las rutas de `--inventario` y `--config`.
 #[derive(Default)]
 struct Opciones {
+    modo: Option<Modo>,
     inventario: Option<PathBuf>,
     config: Option<PathBuf>,
 }
 
-/// Lee `--simular [--inventario <ruta>] [--config <ruta>]`, en cualquier
-/// orden y cada una una vez (sin `--json`): actualizar de verdad es de F9-2.
+/// Si `h` tiene la forma de un hash de plan: sha256 en hexadecimal.
+fn es_hash(h: &str) -> bool {
+    h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// Lee `--simular` o `--plan <hash>` (uno de los dos), y `--inventario
+/// <ruta>` y `--config <ruta>`, en cualquier orden y cada una una vez (sin
+/// `--json`).
 fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
     let uso = || {
         Informe::nuevo(NOMBRE, Resultado::Uso)
@@ -489,14 +635,20 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
             .diagnostico(&txt::USO_ACTUALIZAR)
     };
     let mut o = Opciones::default();
-    let mut simular = false;
     let mut resto = args.iter();
     while let Some(a) = resto.next() {
         let hueco = match a.as_str() {
-            "--simular" if !simular => {
-                simular = true;
+            "--simular" if o.modo.is_none() => {
+                o.modo = Some(Modo::Simular);
                 continue;
             }
+            "--plan" if o.modo.is_none() => match resto.next() {
+                Some(h) if es_hash(h) => {
+                    o.modo = Some(Modo::Plan(h.to_ascii_lowercase()));
+                    continue;
+                }
+                _ => return Err(uso()),
+            },
             "--inventario" => &mut o.inventario,
             "--config" => &mut o.config,
             _ => return Err(uso()),
@@ -506,7 +658,7 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
             _ => return Err(uso()),
         }
     }
-    if simular { Ok(o) } else { Err(uso()) }
+    if o.modo.is_some() { Ok(o) } else { Err(uso()) }
 }
 
 /// El texto del fichero `r` (relativo a `dir`) o el error con `ilegible`.
@@ -518,9 +670,13 @@ fn leer_fichero(dir: &Path, r: &Path) -> Result<String, crate::i18n::Mensaje> {
     })
 }
 
-/// La orden `actualizar --simular` en `dir`.
+/// La orden `actualizar --simular` o `actualizar --plan <hash>` en `dir`.
 pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -> Salida {
-    let plan = match leer_opciones(args).and_then(|o| {
+    let (modo, plan, aplicacion) = match leer_opciones(args).and_then(|o| {
+        let aplicacion = match o.modo {
+            Some(Modo::Plan(_)) => Some(preparar_aplicacion(g, dir)?),
+            _ => None,
+        };
         let inventario = match &o.inventario {
             Some(r) => Some(
                 leer_fichero(dir, r)
@@ -533,11 +689,39 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
             Some(r) => Some(leer_fichero(dir, r).map_err(config_invalida)?),
             None => None,
         };
-        planificar(g, dir, inventario.as_deref(), declarada.as_deref())
+        let (inventario, declarada) = (inventario.as_deref(), declarada.as_deref());
+        // Al reanudar, el plan se recalcula sobre el SHA del marcador, no
+        // sobre HEAD (TASK-187e).
+        let reanudable = aplicacion
+            .as_ref()
+            .and_then(|a| a.reanudable.as_ref().map(|(m, _)| (a, m)));
+        let plan = match reanudable {
+            Some((a, m)) => {
+                // Con HEAD aun fuera de `actualizar/formato-2` el arbol es el
+                // de la base: sus precondiciones cuentan (MEN-1 de rust-wasm
+                // en la ronda 1).
+                let formato2 = crate::git::RamaPropia::Formato2.nombre();
+                let cambiada =
+                    git::rama_actual(g, &a.principal, NOMBRE)?.as_deref() == Some(formato2);
+                planificar_sobre(
+                    g,
+                    &a.principal,
+                    m.sha.clone(),
+                    !cambiada,
+                    inventario,
+                    declarada,
+                )?
+            }
+            None => planificar(g, dir, inventario, declarada)?,
+        };
+        Ok((o.modo, plan, aplicacion))
     }) {
-        Ok(p) => p,
+        Ok(r) => r,
         Err(i) => return i.salida_en(json, idioma),
     };
+    if let (Some(Modo::Plan(esperado)), Some(a)) = (modo, &aplicacion) {
+        return orden_plan(g, a, &plan, &esperado, json, idioma);
+    }
     let hash = plan.hash();
     let fin = if plan.ya_migrado {
         Informe::nuevo(NOMBRE, Resultado::SinCambios)
@@ -564,8 +748,12 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
             .con("plan", hash)
     }
     .salida_en(json, idioma);
-    let mut stdout: String = plan
-        .acciones
+    con_acciones(&plan.acciones.iter().collect::<Vec<_>>(), fin, json)
+}
+
+/// La salida `fin` con las lineas de `acciones` delante.
+fn con_acciones(acciones: &[&Accion], fin: Salida, json: bool) -> Salida {
+    let mut stdout: String = acciones
         .iter()
         .map(|a| format!("{}\n", a.escribir(json)))
         .collect();
@@ -577,8 +765,174 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
     }
 }
 
+/// Lo que `--plan` prepara antes de planificar: el principal, la carpeta
+/// comun, el cerrojo del clon, tomado hasta el final de la orden, y la
+/// migracion a medias que se reanuda, si hay (TASK-187e).
+struct Aplicacion {
+    principal: PathBuf,
+    comun: PathBuf,
+    cerrojo: crate::estado::Cerrojo,
+    reanudable: Option<(marcador::Marcador, historia::Historia)>,
+}
+
+/// Antes de planificar, en este orden: fuera de un repo, el mismo rechazo
+/// que `--simular` (MEN-3 de la ronda 1 de TASK-187b); desde un worktree
+/// enlazado, `worktree-enlazado` (`planificar` lee desde el principal y lo
+/// taparia, MEN-4 de F9-1); el cerrojo del clon, sin esperar (`cerrojo`); y
+/// el marcador, leido ya con el cerrojo tomado y [`aplicar::clasificar`]
+/// (TASK-187e): uno reanudable viaja en la [`Aplicacion`]; uno de una
+/// migracion terminada sale `sin-cambios motivo=terminada` sin tocar nada;
+/// otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
+/// salida de la orden).
+fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
+    let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
+    if git::estado::es_worktree_enlazado(g, dir, NOMBRE)? {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "worktree-enlazado")
+            .diagnostico(&txt::WORKTREE_ENLAZADO));
+    }
+    let comun = git::estado::dir_comun(g, &principal, NOMBRE)?;
+    let cerrojo = match crate::estado::Cerrojo::tomar(&comun, std::time::Duration::ZERO) {
+        Ok(c) => c,
+        Err(crate::estado::ErrorCerrojo::Ocupado) => {
+            return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", "cerrojo")
+                .diagnostico(&crate::i18n::catalogo::desinstalar::CERROJO_OCUPADO));
+        }
+        Err(crate::estado::ErrorCerrojo::Io(e)) => {
+            return Err(Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
+                git::rama::error_de_fichero(&crate::huella::en_comun(&comun), &e),
+            ));
+        }
+    };
+    let reanudable = match marcador::leer(&comun)? {
+        None => None,
+        Some(m) => match aplicar::clasificar(g, &principal, m)? {
+            aplicar::Previo::Reanudable(m, h) => Some((m, h)),
+            aplicar::Previo::Terminada => {
+                let ruta = marcador::ruta(&comun).display().to_string();
+                return Err(Informe::nuevo(NOMBRE, Resultado::SinCambios)
+                    .con("motivo", "terminada")
+                    .diagnostico(crate::i18n::Mensaje::nuevo(&txt::TERMINADA).con("ruta", ruta)));
+            }
+            aplicar::Previo::NoReanudable(m) => {
+                return Err(aplicar::deshacer_no_reanudable(g, &principal, &comun, &m));
+            }
+        },
+    };
+    Ok(Aplicacion {
+        principal,
+        comun,
+        cerrojo,
+        reanudable,
+    })
+}
+
+/// `--plan <hash>` con el plan ya calculado y el cerrojo tomado. Un rechazo
+/// de [`aplicar::validar`] lleva delante las lineas de sus causas y no
+/// escribe nada; si nada lo impide, [`aplicar::ejecutar`] escribe hasta
+/// `fijar`, cambia y monta, y lo deshace (el ensayo de TASK-187c y 187d),
+/// y sale `rechazada motivo=sin-aplicar` (3), porque esta version aun no
+/// aplica (decision de Carlos: que un script no lo tome por un exito). Con
+/// una migracion a medias, el hash tiene que ser el del marcador y
+/// [`aplicar::reanudar`] sigue desde `fijar`, con `reanudada=si`
+/// (TASK-187e). Ya en formato 2 no hay nada que aplicar.
+fn orden_plan(
+    g: &Git,
+    a: &Aplicacion,
+    plan: &Plan,
+    esperado: &str,
+    json: bool,
+    idioma: Idioma,
+) -> Salida {
+    let (causas, fin) = if plan.ya_migrado {
+        (
+            Vec::new(),
+            Informe::nuevo(NOMBRE, Resultado::SinCambios)
+                .con("formato", "2")
+                .con("plan", plan.hash()),
+        )
+    } else {
+        let aplicado = aplicar::validar(plan, esperado).and_then(|()| match &a.reanudable {
+            None => aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan),
+            Some((m, _)) if m.plan != esperado => Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", "plan-distinto")
+                .con("plan", m.plan.as_str())
+                .con("esperado", esperado)
+                .diagnostico(
+                    crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado),
+                )),
+            Some((m, h)) => aplicar::reanudar(g, &a.principal, &a.comun, &a.cerrojo, m, h),
+        });
+        match aplicado {
+            Err(i) => (aplicar::causas(plan, &i), i),
+            Ok(()) => {
+                let i = Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                    .con("motivo", "sin-aplicar")
+                    .con("plan", plan.hash());
+                let i = if a.reanudable.is_some() {
+                    i.con("reanudada", "si")
+                } else {
+                    i
+                };
+                (Vec::new(), i.diagnostico(&txt::SIN_APLICAR))
+            }
+        }
+    };
+    con_acciones(&causas, fin.salida_en(json, idioma), json)
+}
+
 /// Lo que `actualizar` sin `--cli` hace: este modulo; con `--cli`, la
 /// autoactualizacion.
 pub fn es_de_proyecto(args: &[String]) -> bool {
     !args.iter().any(|a| a == "--cli")
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+
+    /// MEN-2 de la ronda 1 de TASK-187b: el hash de `--plan` son 64 cifras
+    /// hexadecimales, ni una mas ni una menos, ni otra letra.
+    #[test]
+    fn forma_del_hash() {
+        let bueno = "ab".repeat(32);
+        assert!(es_hash(&bueno));
+        assert!(es_hash(&bueno.to_ascii_uppercase()));
+        for malo in [
+            "z".repeat(64),
+            format!("{}g", &bueno[..63]),
+            bueno[..63].to_owned(),
+            format!("{bueno}0"),
+            String::new(),
+        ] {
+            assert!(!es_hash(&malo), "{malo}");
+        }
+    }
+
+    /// MEN-1 de la ronda 1 de TASK-187b: ya en formato 2 no hay nada que
+    /// aplicar, sea cual sea el hash (la migracion es idempotente, ADR
+    /// F1-12 punto 1): `sin-cambios` con el hash del plan vacio y sin
+    /// lineas de causas.
+    #[test]
+    fn plan_ya_migrado_no_mira_el_hash() {
+        let plan = Plan {
+            ya_migrado: true,
+            ..Plan::default()
+        };
+        let comun = crate::git::prueba::carpeta("migrar-ya-migrado").unwrap();
+        let a = Aplicacion {
+            principal: comun.to_path_buf(),
+            comun: comun.to_path_buf(),
+            cerrojo: crate::estado::Cerrojo::tomar(&comun, std::time::Duration::ZERO).unwrap(),
+            reanudable: None,
+        };
+        let s = orden_plan(&Git::nuevo(), &a, &plan, &"0".repeat(64), false, Idioma::Es);
+        assert_eq!(s.codigo, Resultado::SinCambios.codigo(), "{}", s.stdout);
+        assert_eq!(
+            s.stdout,
+            format!("actualizar sin-cambios formato=2 plan={}\n", plan.hash())
+        );
+    }
 }

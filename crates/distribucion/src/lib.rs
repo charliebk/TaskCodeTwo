@@ -348,7 +348,9 @@ pub enum Clase {
 
 /// El tag tiene que ser `v<version>` (estable) o `v<version>-<sufijo>`
 /// (prerelease), con `<version>` la del workspace: asi el `tc2 --version` del
-/// binario publicado coincide con el tag.
+/// binario publicado coincide con el tag. Si la version del workspace ya
+/// lleva sufijo (`0.1.0-rc.1`), `v<version>` es una prerelease (TASK-193b):
+/// el binario dice la rc y su cache del lanzador no se mezcla con la estable.
 pub fn clase_de_tag(tag: &str, version: &str) -> Result<Clase, String> {
     let error = || format!("el tag «{tag}» no es v{version} ni v{version}-<sufijo>");
     let resto = tag
@@ -356,7 +358,11 @@ pub fn clase_de_tag(tag: &str, version: &str) -> Result<Clase, String> {
         .and_then(|r| r.strip_prefix(version))
         .ok_or_else(error)?;
     if resto.is_empty() {
-        return Ok(Clase::Estable);
+        return Ok(if version.contains('-') {
+            Clase::Prerelease
+        } else {
+            Clase::Estable
+        });
     }
     match resto.strip_prefix('-') {
         Some(sufijo) if sufijo_valido(sufijo) => Ok(Clase::Prerelease),
@@ -619,6 +625,12 @@ mod tests {
             clase_de_tag("v0.0.0-prueba.1", "0.0.0"),
             Ok(Clase::Prerelease)
         );
+        // Version del workspace con sufijo: su propio tag es prerelease.
+        assert_eq!(
+            clase_de_tag("v0.1.0-rc.1", "0.1.0-rc.1"),
+            Ok(Clase::Prerelease)
+        );
+        assert!(clase_de_tag("v0.1.0", "0.1.0-rc.1").is_err());
         for malo in [
             "v0.0.1",
             "0.0.0",

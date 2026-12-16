@@ -392,7 +392,7 @@ viejo y lo puso un gestor de paquetes,
 
 | variable | qué hace |
 |---|---|
-| `TC2_VERSION` | versión que se instala (`2.0.0`, `2.0.0-rc.1`...); por defecto, la última estable |
+| `TC2_VERSION` | versión que se instala (`2.0.0`, `2.0.0-rc.1`...); por defecto, la última estable. Con sufijo, instala `tc2-<versión>-*` si la release lo trae (`0.1.0-rc.1`) y si no `tc2-<versión sin sufijo>-*` |
 | `TC2_INSTALL_DIR` | directorio del binario |
 | `TC2_NO_MODIFY_PATH=1` | no toca el PATH del usuario ni los perfiles del shell |
 | `TC2_BASE_URL` | solo para ensayos: URL con los ficheros de la release (https, o http a `127.0.0.1` o `localhost`); exige `TC2_VERSION` y no comprueba la attestation |
@@ -449,5 +449,74 @@ los procesos y el autoborrado en memoria (nunca los de la máquina), y en
 de usuario y el `tc2.exe` en marcha. Hasta el primer push con ese paso, **no
 verificado** en CI (TASK-078).
 
-Los runners no son máquinas limpias (traen curl, gh y Node). La prueba en
-máquinas limpias de verdad es de F9-9a (TASK-071).
+Los runners no son máquinas limpias (traen curl, gh y Node). El job
+`primera-tarea` de `release.yml` (F9-9a, TASK-071a) se acerca todo lo que
+puede, con `.github/scripts/primera-tarea.sh`:
+
+- Antes de medir, quita `gh`, `node` y `npm` del PATH y falla si siguen. En
+  `ubuntu-latest` borra sus binarios de `/usr/bin`, solo en el runner.
+- Instala por los dos canales:
+  - **Ejecutable**: lo baja, comprueba el hash con `SHA256SUMS` y lo arranca.
+    Con un `SHA256SUMS` alterado no queda nada.
+  - **Línea de una orden.**
+- Recorre `doctor`, `init`, `new` y `plan` en un repo nuevo con un remoto
+  bare. Tope: 15 minutos.
+
+Verificado el 2026-12-13 (run 49107490333, release de ensayo servida en
+127.0.0.1). En todos, `plan` para con `motivo=origin`: sin plataforma
+(GitHub o GitLab) no hay `plan` ni `start`, el hallazgo N8 de
+[la auditoría externa](../auditoria/AUDITORIA-EXTERNA-2026-12-13.md).
+
+| Sistema | Runner | Ejecutable | Línea | Primera tarea hasta `new` |
+|---|---|---|---|---|
+| Windows | `windows-latest` | sí | sí | 6 s |
+| macOS | `macos-latest` | sí | sí | 4 s |
+| Linux | `ubuntu-latest` | sí | sí | 0 s |
+| Linux | contenedor `ubuntu:24.04` con solo git, curl y certificados | sí | sí | 0 s |
+
+**No verificado:**
+- Máquinas físicas limpias de macOS y Linux: no las hay.
+- La línea contra una release publicada: la primera es la prerelease
+  `v0.1.0-rc.1` (TASK-193b); la comprueba `verificar-instaladores` en la CI
+  de la release, no una máquina física.
+- El ciclo completo hasta `finish` con PR y aprobación de una persona: lo
+  mide el ensayo de la guía (TASK-071b).
+
+## El plugin desde el marketplace
+
+```bash
+claude plugin marketplace add charliebk/TaskCodeTwo
+claude plugin install taskcodetwo@taskcodetwo-marketplace
+```
+
+El marketplace (`.claude-plugin/marketplace.json`, en la rama por defecto)
+instala `plugin/` en el tag `plugin-v<version>`, por HTTPS: no hace falta
+clave SSH de GitHub. El primer `tc2` del plugin baja el binario de la release
+que fija `plugin/cli.lock` y comprueba su sha256 (cómo se publica:
+[releases.md](releases.md)).
+
+Verificado el 2026-12-15 (TASK-193b, hallazgo N6 resuelto) en Windows 11 x64,
+con Claude Code 2.1.347:
+
+- `CLAUDE_CONFIG_DIR` aislado en una carpeta de pruebas, el marketplace
+  añadido desde el clon local de la rama de la tarea (mismo
+  `marketplace.json`) e `install` desde GitHub en `plugin-v0.1.0-rc.1`.
+- Sin ningún `tc2` en el `PATH` y con la caché vacía (`LOCALAPPDATA`
+  aislado), `bin/tc2.cmd version --json` del plugin instalado bajó
+  `tc2-0.1.0-rc.1-win-x64.exe` a `cli/0.1.0-rc.1/` y dio
+  `"version":"0.1.0-rc.1"` y el sha256 `431246c4…9cc5`, el mismo de
+  `cli.lock` y de la attestation (`gh attestation verify`). Después, el
+  lanzador `sh` con la caché ya llena dio `tc2 0.1.0-rc.1`.
+- La configuración real de Claude Code no cambió: ni
+  `~/.claude/plugins/*.json` ni `~/.claude.json` mencionan el plugin o el
+  marketplace después de la prueba.
+
+Con `develop` ya publicado, el camino de las dos órdenes de arriba
+(`marketplace add charliebk/TaskCodeTwo` desde GitHub) también se probó con
+otra configuración aislada: instala y el `tc2` del plugin dice
+`tc2 0.1.0-rc.1`.
+
+**No verificado:** macOS y Linux por el marketplace (los lanzadores sí, en
+`lanzador-ensayo`), Windows ARM, `/plugin` dentro de una sesión interactiva
+(se usó la orden `claude plugin`, que es la misma operación) y que las skills
+del plugin se carguen en una sesión.

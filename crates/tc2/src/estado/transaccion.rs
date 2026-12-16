@@ -182,7 +182,7 @@ enum Intento {
 
 /// Como quedo la rama local y `tareas/` tras publicar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Tareas {
+pub(crate) enum Tareas {
     /// `tareas/` montada y adelantada.
     AlDia,
     /// Sin montar: se adelanto (o creo) la rama local.
@@ -194,7 +194,7 @@ enum Tareas {
 }
 
 impl Tareas {
-    fn texto(self) -> &'static str {
+    pub(crate) fn texto(self) -> &'static str {
         match self {
             Self::AlDia => "al-dia",
             Self::SinMontar => "sin-montar",
@@ -438,7 +438,12 @@ fn intento(
 
     let p = publicar(git, principal, OP, &format!("{sha}:refs/heads/{RAMA}"), &[])?;
     match p.resultado {
-        Resultado::Ok | Resultado::SinCambios => {
+        // «up to date»: el remoto ya tenia este commit, construido byte a
+        // byte igual por otro clon (misma base, cambio, autor y segundo).
+        // Lo publicado es su escritura, no la nuestra: se reintenta sobre
+        // ella (TASK-066b, RR-12: dos altas no se quedan en una).
+        Resultado::SinCambios => Ok(Intento::Reintentar),
+        Resultado::Ok => {
             // Publicado: lo de `origin` es lo que se acaba de escribir, asi que
             // el clon esta sincronizado ahora (C5 de TASK-079: tambien el
             // primer `new` de un remoto sin rama de estado, cuyo `fetch` no
@@ -594,7 +599,7 @@ fn sin_red(
 
 /// Lleva la rama local `taskcodetwo/tareas` (y `tareas/` si esta montada) a
 /// `sha`, solo por fast-forward.
-fn adelantar(git: &Git, principal: &Path, sha: &str) -> Result<Tareas, Informe> {
+pub(crate) fn adelantar(git: &Git, principal: &Path, sha: &str) -> Result<Tareas, Informe> {
     let local = commit_de(git, principal, OP, &rama_local())?;
     if let Some(l) = &local
         && !es_ancestro(git, principal, OP, l, sha)?

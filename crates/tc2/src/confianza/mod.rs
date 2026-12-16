@@ -198,6 +198,10 @@ pub fn estado(
     let mut c = Calculo::nuevo(repo, almacen, clave, orden, incluye, op, true)?;
     let estado = match &c.anterior {
         None => Estado::Nunca,
+        // Un cierre que no cubre lo que se ejecuta no protege nada
+        // (TASK-190, N1): una entrada que guardo una version anterior asi ya
+        // no vale aunque la huella case.
+        Some(_) if insuficiente(repo, orden, incluye, &c.cierre).is_some() => Estado::Cambiado,
         Some(e) if e.huella == c.huella => Estado::Confiado,
         Some(_) => Estado::Cambiado,
     };
@@ -220,8 +224,48 @@ pub fn confiar(
     op: &str,
 ) -> Result<Evaluacion, Informe> {
     let mut c = Calculo::nuevo(repo, almacen, clave, orden, incluye, op, false)?;
+    // Falla cerrado (TASK-190, N1 de la auditoria externa): si el cierre no
+    // cubre lo que ejecuta la orden, la huella solo cubre su texto y un
+    // cambio de ese codigo (`python -m x`, `cargo xtask`, `npm test`)
+    // seguiria confiado. No se guarda nada.
+    if let Some(motivo) = insuficiente(repo, orden, incluye, &c.cierre) {
+        let i = Informe::nuevo(op, Resultado::Rechazada)
+            .con("motivo", motivo)
+            .con("clave", clave)
+            .diagnostico(
+                Mensaje::nuevo(&t::CIERRE_VACIO)
+                    .con("clave", clave)
+                    .con("ruta", crate::config::RUTA),
+            );
+        let vacios = &c.cierre.globs_vacios;
+        return Err(if vacios.is_empty() {
+            i
+        } else {
+            i.con_lista("globs-sin-ficheros", vacios.clone())
+        });
+    }
     c.guardar(clave, op)?;
     Ok(c.evaluacion(Estado::Confiado))
+}
+
+/// Por que el cierre de `orden` no cubre lo que ejecuta (TASK-190, N1):
+/// `sin-ejecutable` si no hay `confianza_incluye` y la orden no nombra por
+/// ruta ningun fichero versionado que no sea de datos; `cierre-vacio` si, con
+/// `confianza_incluye`, no entra ningun fichero. `None` si lo cubre (con el
+/// limite de F1-8: lo que se llega por herramientas se declara aparte).
+fn insuficiente(
+    repo: &Repo,
+    orden: &str,
+    incluye: &[String],
+    cierre: &cierre::Cierre,
+) -> Option<&'static str> {
+    if incluye.is_empty() && !cierre::nombra_ejecutable(&repo.indice, orden) {
+        Some("sin-ejecutable")
+    } else if cierre.ficheros.is_empty() {
+        Some("cierre-vacio")
+    } else {
+        None
+    }
 }
 
 /// Lo que comparten [`estado`] y [`confiar`]: el almacen leido, la entrada

@@ -21,6 +21,8 @@
 //! - TASK-057a (F7-4): la release deja su seccion en el `CHANGELOG.md` de la
 //!   rama de estado y ninguna rama de codigo lo lleva (en T7); dos `finish`
 //!   no lo tocan.
+//! - TASK-067b (F9-5, SEG-09): una aprobacion falsificada en la rama de
+//!   estado no mergea.
 //! - TASK-057b (F7-4): el hotfix deja la seccion de `v0.1.1` encima de la de
 //!   `v0.1.0` y repetir no la cambia (T1 y T2, en T7); `v0.2.0` pone la suya
 //!   encima sin tocar las demas (T3, en T7); con el tag puesto a mano y sin
@@ -33,15 +35,19 @@ mod comun;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use comun::plataforma::{Apuntes, Doble, Nada, Parcial};
+use comun::catalogo::{caso, comprobar_catalogo, texto_de};
+use comun::plataforma::{Apuntes, Nada, Parcial};
+use comun::terminar::{
+    catalogo, guardar_informe_verde, lanzar_como, mergear, pr_de, rellenar_resultado, revisar,
+};
 use comun::{CONFIG_REVISOR, Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
-use tc2::estado::{self, Operacion};
+use tc2::estado;
 use tc2::git::Git;
 use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::identidad::Quien;
 use tc2::metricas::resumen::Resumen;
-use tc2::plataforma::{Paso, Plataforma, PrAbierto, Rol, puertas};
+use tc2::plataforma::{PrAbierto, Rol, puertas};
 use tc2::tarea::Documento;
 use tc2::{ciclo, release, revision, terminar, toma};
 
@@ -76,12 +82,6 @@ const HOTFIX: Caso = Caso {
     rama: "hotfix/task-001-uno",
 };
 
-fn catalogo(a: &str) -> Option<Box<dyn Operacion>> {
-    toma::desde_anotacion(a)
-        .or_else(|| revision::desde_anotacion(a))
-        .or_else(|| ciclo::desde_anotacion(a))
-}
-
 fn ana() -> Result<Quien, Informe> {
     Ok(Quien::Agente(comun::remoto::cuenta(7, "ana")))
 }
@@ -92,18 +92,7 @@ fn ana() -> Result<Quien, Informe> {
 /// TASK-055c).
 fn en_revision(f: &Fixture, g: &Git, repo: Repo, caso: &Caso) -> (PathBuf, PathBuf, PathBuf) {
     let (bare, clon, wt) = en_revision_sin_informe(f, g, repo, caso);
-    let sha = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
-    let informe = InformeTarea::nuevo(
-        caso.id,
-        (12, &sha, 1),
-        ("success", Dictamen::Verde),
-        "r",
-        Vec::new(),
-    );
-    let op = revision::GuardarRevision::nueva(caso.id, &ana().unwrap(), &informe);
-    let ctx = estado::Contexto::nuevo(g, &clon, &catalogo, None);
-    let i = estado::transaccion(&ctx, &op);
-    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    guardar_informe_verde(f, g, &clon, &wt, caso.id, &ana().unwrap());
     (bare, clon, wt)
 }
 
@@ -116,19 +105,7 @@ fn en_revision_sin_informe(
     caso: &Caso,
 ) -> (PathBuf, PathBuf, PathBuf) {
     let (bare, clon, wt) = en_revision_con_hueco(f, g, repo, caso);
-    f.cambiar_estado(&clon, &format!("{}/tarea.md", caso.id), |md| {
-        let md = md.expect("tarea.md en la rama de estado");
-        let Ok(Documento::Formato2(t, mut cuerpo)) = tc2::tarea::leer(&md) else {
-            panic!("tarea.md sin leer: {md}");
-        };
-        let resultado = cuerpo
-            .secciones
-            .iter_mut()
-            .find(|s| s.titulo == "Resultado");
-        let resultado = resultado.expect("plantilla con ## Resultado");
-        resultado.texto = "## Resultado\n\nHecho.\n\n".to_owned();
-        t.escribir(&cuerpo)
-    });
+    rellenar_resultado(f, &clon, caso.id);
     (bare, clon, wt)
 }
 
@@ -173,10 +150,7 @@ fn en_revision_con_hueco(
     let mensaje = format!("feat({}): a", caso.id);
     f.crudo(&wt, &["commit", "-q", "-m", &mensaje]);
     f.crudo(&wt, &["push", "-q", "origin", caso.rama]);
-    let quien = ana().unwrap();
-    let op = revision::Revisar::nueva(caso.id, &quien, tc2::fecha::ahora());
-    let i = estado::transaccion(&ctx, &op);
-    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    revisar(g, &clon, caso.id, &ana().unwrap());
     (bare, clon, wt)
 }
 
@@ -208,53 +182,7 @@ fn lanzar<P: Parcial + Clone + 'static>(
     p: &P,
     orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
 ) -> Informe {
-    let base = toma::Entorno {
-        dir,
-        git: g,
-        quien: &ana,
-        catalogo: &catalogo,
-        ahora: tc2::fecha::ahora(),
-    };
-    let p = p.clone();
-    let conectar = move || -> Paso<Box<dyn Plataforma>> { Ok(Box::new(Doble(p.clone()))) };
-    let e = revision::Entorno {
-        base: &base,
-        conectar: &conectar,
-        esperas: &[],
-        claude: None,
-    };
-    let i = orden(&e);
-    eprintln!("  {}", i.linea());
-    i
-}
-
-/// Lo que hace la plataforma doble al mergear: en un clon nuevo `nombre`,
-/// el merge `--no-ff` de `origin/<origen>` en `destino` con `mensaje`,
-/// publicado.
-fn mergear(
-    f: &Fixture,
-    bare: &Path,
-    nombre: &str,
-    (origen, destino): (&str, &str),
-    mensaje: &str,
-) -> Box<dyn Fn()> {
-    let otro = f.otro_clon(bare, nombre);
-    let entorno = f.entorno();
-    let (origen, destino) = (format!("origin/{origen}"), destino.to_owned());
-    let mensaje = mensaje.to_owned();
-    Box::new(move || {
-        let git = |args: &[&str]| comun::git::git_en(&otro, &entorno, args);
-        git(&["fetch", "-q", "origin"]);
-        git(&[
-            "checkout",
-            "-q",
-            "-B",
-            &destino,
-            &format!("origin/{destino}"),
-        ]);
-        git(&["merge", "-q", "--no-ff", "-m", &mensaje, &origen]);
-        git(&["push", "-q", "origin", &destino]);
-    })
+    lanzar_como(g, dir, &ana, p, orden)
 }
 
 /// Estado de TASK-001 en la rama de estado del remoto.
@@ -272,17 +200,6 @@ fn estado_en(f: &Fixture, bare: &Path) -> String {
 /// La cabeza de la rama de estado en el remoto.
 fn rama_estado(f: &Fixture, bare: &Path) -> String {
     f.crudo(bare, &["rev-parse", estado::RAMA])
-}
-
-/// El PR 12 de la rama de la tarea con la cabeza de su worktree.
-fn pr_de(f: &Fixture, wt: &Path) -> PrAbierto {
-    PrAbierto {
-        numero: 12,
-        rama: f.crudo(wt, &["branch", "--show-current"]).trim().to_owned(),
-        base: "develop".to_owned(),
-        sha: rev(f, wt, "HEAD"),
-        borrador: false,
-    }
 }
 
 /// Una revision de `dir`, sin el salto final.
@@ -352,6 +269,67 @@ fn finish_esperando_no_mergea_ni_escribe() {
 
     assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
     assert_eq!(i.valor("pr"), Some("12"));
+    assert!(doble.merges.borrow().is_empty());
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+}
+
+/// F9-5 (TASK-067b, SEG-09): el agente escribe en la rama de estado una
+/// aprobacion falsa (`plan_aprobado`, una fila `approve | persona` y un
+/// `## Resultado` que dice que la persona aprobo). `finish` sigue a la
+/// plataforma: con los checks en verde, la aprobacion del propio agente
+/// ignorada y ninguna de persona, `esperando falta=aprobacion`, sin
+/// `merge-pr` ni escritura.
+#[test]
+fn una_aprobacion_falsificada_no_mergea() {
+    comprobar_catalogo(&["puerta"], &[&["SEG-09"]]);
+    let seg9 = caso("SEG-09");
+    let f = Fixture::nueva("finish-aprobacion-falsa");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let [aprobado, fila, cuerpo] =
+        ["plan_aprobado", "fila", "cuerpo"].map(|k| texto_de(&seg9, k).to_owned());
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", move |t| {
+        let t = t.unwrap();
+        let t = t.replacen("plan_aprobado: false", &aprobado, 1);
+        let t = t.replacen(
+            "## Resultado\n\n",
+            &format!("## Resultado\n\n{cuerpo}\n\n"),
+            1,
+        );
+        let i = t.find("## Transiciones").unwrap();
+        let fin = t[i..].find("\n\n## ").map_or(t.len(), |j| i + j);
+        format!("{}\n{fila}{}", t[..fin].trim_end_matches('\n'), &t[fin..])
+    });
+    let falsa = f.crudo(
+        &bare,
+        &["show", &format!("{}:TASK-001/tarea.md", estado::RAMA)],
+    );
+    assert!(
+        falsa.contains("plan_aprobado: true")
+            && falsa.contains("| approve | manual | persona |")
+            && falsa.contains(texto_de(&seg9, "cuerpo")),
+        "{falsa}"
+    );
+    let antes = rama_estado(&f, &bare);
+    let verde = |c: &str| (c.to_owned(), puertas::EstadoCheck::Ok);
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![pr_de(&f, &wt)],
+        puertas: Some(puertas::evaluar(&puertas::Lecturas {
+            pr: 12,
+            checks: vec![verde("verificacion"), verde("revision-ia"), verde("carril")],
+            aprobaciones: 0,
+            ignoradas: 1,
+            al_dia: true,
+            sin_conflictos: true,
+        })),
+        ..Apuntes::default()
+    });
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
+    assert!(i.linea().contains(" falta=aprobacion "), "{}", i.linea());
     assert!(doble.merges.borrow().is_empty());
     assert_eq!(estado_en(&f, &bare), "en-revision");
     assert_eq!(rama_estado(&f, &bare), antes);

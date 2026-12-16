@@ -118,6 +118,19 @@ impl Base {
     pub fn texto(&self) -> &str {
         &self.0
     }
+
+    /// `host` y `host:puerto` de la base, en minusculas (TASK-191: se
+    /// compara con el host de `origin` y con `TC2_API_HOSTS`).
+    pub fn autoridad(&self) -> (String, String) {
+        let resto = self.0.split_once("://").map_or(self.0.as_str(), |(_, r)| r);
+        let autoridad = resto
+            .split('/')
+            .next()
+            .unwrap_or(resto)
+            .to_ascii_lowercase();
+        let host = autoridad.split(':').next().unwrap_or(&autoridad).to_owned();
+        (host, autoridad)
+    }
 }
 
 /// Puerto decimal entre 1 y 65535.

@@ -1,0 +1,76 @@
+   Compiling tc2 v0.1.0-rc.1 (C:\Users\nullcad2025\Documents\sources\Personal\TaskCodeTwo\crates\tc2)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.55s
+     Running tests\plataforma_e2e.rs (target/task-196\debug\build\tc2/ac484aa7b9304400\out\plataforma_e2e-ac484aa7b9304400.exe)
+
+running 1 test
+test lote_real_aparta_roja_y_dependiente ...   tc2 new: new ok id=TASK-915 rama=fix/task-915-lote-e2e-a-1797377431-36892 operacion=new commit=378aaef81939 intentos=1 tareas=sin-montar estimacion=sin-datos estimacion-n=1 estimacion-nivel=sin-datos
+  tc2 new: new ok id=TASK-916 rama=fix/task-916-lote-e2e-b-1797377431-36892 parecidas=TASK-915 operacion=new commit=48ccbd2f5393 intentos=1 tareas=sin-montar estimacion=sin-datos estimacion-n=1 estimacion-nivel=sin-datos
+  tc2 new: new ok id=TASK-917 rama=fix/task-917-lote-e2e-r-roja-1797377431-36892 parecidas=TASK-915,TASK-916 operacion=new commit=c56f3ea60ab8 intentos=1 tareas=sin-montar estimacion=sin-datos estimacion-n=1 estimacion-nivel=sin-datos
+  tc2 new: new ok id=TASK-918 rama=fix/task-918-lote-e2e-d-depende-de-r-1797377431-36892 operacion=new commit=bbf7d9ce6eab intentos=1 tareas=sin-montar estimacion=sin-datos estimacion-n=1 estimacion-nivel=sin-datos
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=crear-rama-lote accion=continuar rama=lote/e2e-1797377431-36892 desde=bdf2f0737329 orden=TASK-915,TASK-916,TASK-917,TASK-918
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=reservar accion=continuar tarea=TASK-915
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-915 fase=plan accion=continuar carril=fix carril-minimo=- paradas=merge-pr ejecutado=plan
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-915 fase=plan accion=continuar carril=fix carril-minimo=- paradas=merge-pr delegar=diseno agente=taskcode-plugin:brainstorm-arquitectura modelo=sonnet peticion=TASK-915/planificacion/brainstorm/peticion-plan-1.md destino=plan-final.md
+  tc2 plan: plan ok id=TASK-915 destino=plan-final.md commit=d8e6d0c49261 intentos=1 tareas=sin-montar
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-915 fase=start accion=continuar carril=fix carril-minimo=- paradas=merge-pr ejecutado=start
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-915 fase=start accion=continuar carril=fix carril-minimo=- paradas=merge-pr delegar=implementacion agente=- modelo=sonnet plan=TASK-915/planificacion/plan-final.md worktree=.taskcodetwo/worktrees/TASK-915
+  tc2 guardar: guardar ok commit=e51ff8791328 ficheros=1 sin-guardar=0
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-915 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=43 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-915 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=43 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-915 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=43 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-915 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=43 revision-ia=pendiente
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=integrar accion=continuar tarea=TASK-915 pr=43 commit=2fb0c5e9b853
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=reservar accion=continuar tarea=TASK-916
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-916 fase=plan accion=continuar carril=fix carril-minimo=- paradas=merge-pr ejecutado=plan
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-916 fase=plan accion=continuar carril=fix carril-minimo=- paradas=merge-pr delegar=diseno agente=taskcode-plugin:brainstorm-arquitectura modelo=sonnet peticion=TASK-916/planificacion/brainstorm/peticion-plan-1.md destino=plan-final.md
+  tc2 plan: plan ok id=TASK-916 destino=plan-final.md commit=9129518278a5 intentos=1 tareas=sin-montar
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-916 fase=start accion=continuar carril=fix carril-minimo=- paradas=merge-pr ejecutado=start
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-916 fase=start accion=continuar carril=fix carril-minimo=- paradas=merge-pr delegar=implementacion agente=- modelo=sonnet plan=TASK-916/planificacion/plan-final.md worktree=.taskcodetwo/worktrees/TASK-916
+  tc2 guardar: guardar ok commit=00a3cd6e00f7 ficheros=1 sin-guardar=0
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-916 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=44 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-916 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=44 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-916 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=44 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-916 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=44 revision-ia=pendiente
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=integrar accion=continuar tarea=TASK-916 pr=44 commit=8ea60001eabd
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=reservar accion=continuar tarea=TASK-917
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-917 fase=plan accion=continuar carril=fix carril-minimo=- paradas=merge-pr ejecutado=plan
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-917 fase=plan accion=continuar carril=fix carril-minimo=- paradas=merge-pr delegar=diseno agente=taskcode-plugin:brainstorm-arquitectura modelo=sonnet peticion=TASK-917/planificacion/brainstorm/peticion-plan-1.md destino=plan-final.md
+  tc2 plan: plan ok id=TASK-917 destino=plan-final.md commit=34c32866d086 intentos=1 tareas=sin-montar
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-917 fase=start accion=continuar carril=fix carril-minimo=- paradas=merge-pr ejecutado=start
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-917 fase=start accion=continuar carril=fix carril-minimo=- paradas=merge-pr delegar=implementacion agente=- modelo=sonnet plan=TASK-917/planificacion/plan-final.md worktree=.taskcodetwo/worktrees/TASK-917
+  tc2 guardar: guardar ok commit=de61ddd6ef72 ficheros=1 sin-guardar=0
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-917 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=45 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-917 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=45 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-917 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=45 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-917 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=45 revision-ia=pendiente
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=integrar accion=continuar tarea=TASK-917 pr=45 commit=3c3047e4cdbc
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=reservar accion=continuar tarea=TASK-918
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-918 fase=plan accion=continuar carril=fix carril-minimo=- paradas=merge-pr ejecutado=plan
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-918 fase=plan accion=continuar carril=fix carril-minimo=- paradas=merge-pr delegar=diseno agente=taskcode-plugin:brainstorm-arquitectura modelo=sonnet peticion=TASK-918/planificacion/brainstorm/peticion-plan-1.md destino=plan-final.md
+  tc2 plan: plan ok id=TASK-918 destino=plan-final.md commit=19c922756cf0 intentos=1 tareas=sin-montar
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-918 fase=start accion=continuar carril=fix carril-minimo=- paradas=merge-pr ejecutado=start
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-918 fase=start accion=continuar carril=fix carril-minimo=- paradas=merge-pr delegar=implementacion agente=- modelo=sonnet plan=TASK-918/planificacion/plan-final.md worktree=.taskcodetwo/worktrees/TASK-918
+  tc2 guardar: guardar ok commit=b48e597b0397 ficheros=1 sin-guardar=0
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-918 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=46 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-918 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=46 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-918 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=46 revision-ia=pendiente
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=tarea tarea=TASK-918 fase=review accion=continuar carril=fix carril-minimo=fix paradas=merge-pr motivo=revision-ia-pendiente ejecutado=review pr=46 revision-ia=pendiente
+  tc2 lote: lote ok nombre=e2e-1797377431-36892 etapa=integrar accion=continuar tarea=TASK-918 pr=46 commit=8663576b5f8b
+  tc2 lote: lote esperando nombre=e2e-1797377431-36892 etapa=final accion=detener motivo=merge-pr pr=47 orden=TASK-915,TASK-916,TASK-917,TASK-918
+  merges en el primer padre de lote/e2e-1797377431-36892: 4
+
+thread 'lote_real_aparta_roja_y_dependiente' (58652) panicked at crates\tc2\tests\plataforma_e2e.rs:1323:5:
+assertion `left == right` failed: [("8663576b5f8b3baccc2e56345939c60f69ed83af", "b48e597b039733921379d4883f63a22f5428dfc8", "Integra TASK-918 en el lote (#46)\n\nTarea: TASK-918"), ("3c3047e4cdbc4748ca30f52a52f66f6c72c408bc", "de61ddd6ef7232a9353f2b7e27fddcfb8ad5c6ba", "Integra TASK-917 en el lote (#45)\n\nTarea: TASK-917"), ("8ea60001eabdd41b4f5f2bf2a2cbfb181c1830c2", "00a3cd6e00f7dc794456cc28e1c4225a6c97bb87", "Integra TASK-916 en el lote (#44)\n\nTarea: TASK-916"), ("2fb0c5e9b853cefa2ba80f9f733db890927dd06b", "e51ff8791328e920348d20474e0ba028f1b509cb", "Integra TASK-915 en el lote (#43)\n\nTarea: TASK-915")]
+  left: 4
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    lote_real_aparta_roja_y_dependiente
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1106.54s
+
+error: test failed, to rerun pass `-p tc2 --test plataforma_e2e`

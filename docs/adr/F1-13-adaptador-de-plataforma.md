@@ -654,3 +654,16 @@ del 2026-12-08 en el plan de TASK-061.
   aviso de frescura en stderr, sin hablar con la plataforma: no pisa con un
   tablero viejo el que otra persona ya publicó (ronda 1 de la revisión,
   decisión de la persona). No escribe en la rama de estado ni en `tareas/`.
+
+## Adenda (TASK-191) — la API de un host propio, en el host de origin
+
+La decisión 7 se completa tras el hallazgo N2 de la auditoría externa
+(`docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md`): con `origin` en un host
+propio, la `api` de la clave `plataforma` (que se lee de `origin/develop`)
+tiene que estar en el host de `origin`, con cualquier puerto, o en la lista
+local de la máquina `TC2_API_HOSTS` (hosts o `host:puerto` separados por
+comas, la misma fuente que los `TC2_TOKEN_*`). Si no, `detectar` rechaza
+(`motivo=plataforma`) antes de crear el adaptador: no sale ninguna petición
+ni se lee ningún token. Un mock en 127.0.0.1 también se declara en la lista;
+no hay excepción para el bucle local. GitHub Enterprise con la API en otro
+subdominio se declara igual.

@@ -39,8 +39,8 @@ crate::i18n::textos! {
         en: "this tc2 speaks protocol {protocolo} and {rango} is required; it was installed by {gestor}: motivo=protocolo-incompatible arreglo=\"update tc2 with {gestor}\"",
     }
     USO_ACTUALIZAR {
-        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene; todavia no se puede aplicar) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
-        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks; it cannot be applied yet) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene) | actualizar --plan <hash> [--inventario <fichero>] [--config <fichero>] [--json] (comprueba que el plan sigue siendo el de --simular y que nada lo bloquea; todavia no lo aplica) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks) | actualizar --plan <hash> [--inventario <file>] [--config <file>] [--json] (checks that the plan is still the one from --simular and that nothing blocks it; it does not apply it yet) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
     }
     INVENTARIO_INVALIDO {
         es: "el inventario de lo hecho a mano no vale: {error}",
@@ -102,6 +102,86 @@ crate::i18n::textos! {
         es: "linea {linea}: la clave \"{clave}\" esta repetida",
         en: "line {linea}: the key \"{clave}\" is repeated",
     }
+    SIN_SUBTREE {
+        es: "git subtree no esta instalado (en algunas distribuciones es un paquete aparte, git-subtree); sin el no se puede llevar la historia de tareas/ a la rama de estado",
+        en: "git subtree is not installed (in some distributions it is a separate package, git-subtree); without it the history of tareas/ cannot be moved to the state branch",
+    }
+    RAMA_PREVIA {
+        es: "la rama {rama} ya existe; borrala o renombrala antes de migrar (la migracion no la toca)",
+        en: "the branch {rama} already exists; delete or rename it before migrating (the migration does not touch it)",
+    }
+    TAREA_SIN_HASH {
+        es: "{tarea} no tiene un tarea.md que la 2.0 lea; corrigelo en la 0.16 antes de migrar",
+        en: "{tarea} has no tarea.md that 2.0 can read; fix it in 0.16 before migrating",
+    }
+    PLAN_DISTINTO {
+        es: "el plan ya no es el de --simular ({esperado}); vuelve a simular y revisalo",
+        en: "the plan is no longer the one from --simular ({esperado}); simulate again and review it",
+    }
+    PRECONDICIONES {
+        es: "{n} precondiciones bloquean la migracion (las lineas de arriba); resuelvelas y vuelve a simular",
+        en: "{n} preconditions block the migration (the lines above); resolve them and simulate again",
+    }
+    HUECOS_BLOQUEANTES {
+        es: "{n} practicas hechas a mano no tienen sitio en la 2.0 (las lineas de arriba); resuelvelas y vuelve a simular",
+        en: "{n} hand-made practices have no place in 2.0 (the lines above); resolve them and simulate again",
+    }
+    SIN_APLICAR {
+        es: "el plan es valido, pero esta version todavia no aplica la migracion; no se ha cambiado nada",
+        en: "the plan is valid, but this version does not apply the migration yet; nothing was changed",
+    }
+    WORKTREE_ENLAZADO {
+        es: "la migracion se aplica desde la carpeta principal del repo, no desde un worktree enlazado",
+        en: "the migration is applied from the main folder of the repo, not from a linked worktree",
+    }
+    NO_REANUDABLE {
+        es: "hay una migracion a medias que no se puede reanudar (sus ramas o su historia ya no cuadran con el marcador): se deshace y la orden para aqui. Cuando la vuelta atras acabe, repite --simular",
+        en: "there is a half-done migration that cannot be resumed (its branches or its history no longer match the marker): it is undone and the command stops here. Once the rollback finishes, run --simular again",
+    }
+    TERMINADA {
+        es: "la migracion de este clon ya termino (marcador {ruta}): no se aplica ni se deshace nada",
+        en: "this clone's migration already finished (marker {ruta}): nothing is applied or undone",
+    }
+    MARCADOR_INVALIDO {
+        es: "el marcador {ruta} no se entiende ({error}): no se ha tocado nada. Abrelo a mano: si aun se leen sus SHA, borra las ramas {formato2} y {estado} solo si siguen en ellos; si no, compara esas ramas con git log antes de borrarlas. Despues quita /tareas/ de .git/info/exclude si no la pusiste tu, borra .git/subtree-cache y la carpeta del marcador, y repite --simular",
+        en: "the marker {ruta} cannot be understood ({error}): nothing was touched. Open it by hand: if its SHAs can still be read, delete the branches {formato2} and {estado} only if they are still at them; if not, compare those branches with git log before deleting them. Then remove /tareas/ from .git/info/exclude if you did not add it, delete .git/subtree-cache and the marker folder, and run --simular again",
+    }
+    DESHACER_A_MANO {
+        es: "Para deshacerla a mano: si tareas/ es un worktree de {estado}, quitalo sin forzar (git worktree remove tareas); si HEAD esta en {formato2}, vuelve a la rama \"rama\" del marcador (git switch <rama>); borra las ramas {formato2} y {estado} si siguen en los SHA de \"formato2\" y \"estado\" del marcador {ruta} (git update-ref -d refs/heads/<rama> <sha>), quita la linea /tareas/ de .git/info/exclude si \"exclude_tareas\" es true, y borra .git/subtree-cache y la carpeta del marcador; despues repite --simular",
+        en: "To undo it by hand: if tareas/ is a worktree of {estado}, remove it without forcing (git worktree remove tareas); if HEAD is on {formato2}, go back to the \"rama\" branch of the marker (git switch <branch>); delete the branches {formato2} and {estado} if they are still at the \"formato2\" and \"estado\" SHAs of the marker {ruta} (git update-ref -d refs/heads/<branch> <sha>), remove the /tareas/ line from .git/info/exclude if \"exclude_tareas\" is true, and delete .git/subtree-cache and the marker folder; then run --simular again",
+    }
+    HEAD_MOVIDO {
+        es: "HEAD ya no esta en {sha}, el commit de {rama} con el que empezo la migracion: no se cambia de rama; repite --simular",
+        en: "HEAD is no longer at {sha}, the {rama} commit the migration started from: the branch is not switched; run --simular again",
+    }
+    VUELTA_PARADA {
+        es: "la vuelta atras se paro en el paso {paso}: {parada}. {deshacer}",
+        en: "the rollback stopped at the step {paso}: {parada}. {deshacer}",
+    }
+    TRAS_EL_FALLO {
+        es: "{fallo}; despues, {resto}",
+        en: "{fallo}; then {resto}",
+    }
+    CONFIG_A_DECLARAR {
+        es: "falta la config de la 2.0: simula y aplica con --config <ruta>",
+        en: "the 2.0 config is missing: simulate and apply with --config <path>",
+    }
+    RAMA_MOVIDA {
+        es: "la rama {rama} ya no esta en {sha}, el commit del marcador: no se borra, la vuelta atras se para y el marcador se conserva",
+        en: "the branch {rama} is no longer at {sha}, the marker's commit: it is not deleted, the rollback stops and the marker is kept",
+    }
+    HASH_DISTINTO {
+        es: "{tarea} ya no es como en el plan; vuelve a simular",
+        en: "{tarea} is no longer as in the plan; simulate again",
+    }
+    DESTINO_REPETIDO {
+        es: "dos ficheros de tareas/ irian a {ruta}",
+        en: "two files of tareas/ would go to {ruta}",
+    }
+    NO_SE_ADELANTO {
+        es: "la rama {rama} no se pudo adelantar ({estado})",
+        en: "the branch {rama} could not be advanced ({estado})",
+    }
     CONFIG_CLAVE {
         es: "con la traduccion de la 0.16, {clave}: {error}",
         en: "with the 0.16 translation, {clave}: {error}",
@@ -111,8 +191,8 @@ crate::i18n::textos! {
         en: "{fichero}:{desde}-{hasta} does not contain \"{texto}\"",
     }
     QUE_ACTUALIZAR {
-        es: "Con --simular, dice que cambiaria al pasar el proyecto de la 0.16 a la 2.0; con --cli, actualiza el propio tc2 a la ultima version o a la indicada.",
-        en: "With --simular, tells what would change when moving the project from 0.16 to 2.0; with --cli, updates tc2 itself to the latest or to the given version.",
+        es: "Con --simular, dice que cambiaria al pasar el proyecto de la 0.16 a la 2.0; con --plan, comprueba que ese plan se puede aplicar; con --cli, actualiza el propio tc2 a la ultima version o a la indicada.",
+        en: "With --simular, tells what would change when moving the project from 0.16 to 2.0; with --plan, checks that the plan can be applied; with --cli, updates tc2 itself to the latest or to the given version.",
     }
     GESTIONADO_POR_PLUGIN {
         es: "este tc2 es el del plugin ({ruta}) y lo actualiza el plugin: motivo=gestionado-por-plugin arreglo=\"actualiza el plugin taskcodetwo con /plugin en Claude Code\"",

@@ -4,9 +4,10 @@
 su rama, la revisa un agente independiente y se integra por PR/MR. Tú decides en
 dos puertas; el resto lo hacen `tc2` y Claude Code.
 
-Esta guía es para quien entra en un repo **ya preparado** (con `tc2 init` hecho
-y la identidad del agente configurada). Si el repo es nuevo, eso va antes y no
-cabe aquí. Todas las órdenes: [referencia](referencia.md) o `tc2 ayuda`.
+Esta guía es para quien entra en un repo **ya preparado**: `tc2 init` hecho, la
+identidad del agente configurada y el workflow de revisión IA instalado (`init`
+no lo instala: [revisión IA](ci/revision-ia.md#lo-que-hay-que-crear-la-persona)).
+Todas las órdenes: [referencia](referencia.md) o `tc2 ayuda`.
 
 ## 1. Comprueba que estás listo
 
@@ -15,9 +16,10 @@ tc2 doctor
 tc2 identidad
 ```
 
-`doctor` dice qué falta en la máquina o en el repo y cómo arreglarlo.
-`identidad` dice con qué cuenta de GitHub o GitLab trabajas: es tu nombre en
-las tareas.
+`doctor` dice qué falta y cómo arreglarlo; si falla, para y arréglalo antes de
+seguir. `identidad` la lanzas **tú en tu terminal** (no el agente ni una línea
+`!` de Claude Code), con tu token en `TC2_TOKEN_PERSONA`: verifica tu cuenta (tu nombre en las
+tareas) y la guarda en caché 7 días. Sin ella, `plan` se rechaza con `identidad cache=falta`.
 
 ## 2. Da de alta la tarea
 
@@ -34,10 +36,12 @@ La salida trae su id (`id=TASK-001`). En los pasos siguientes, cambia
 tc2 plan TASK-001
 ```
 
-`plan` abre la fase de diseño y deja las peticiones para los agentes en la
-carpeta de la tarea, `tareas/TASK-001/planificacion/`. Pide a Claude Code que
-las atienda: redacta el plan y lo publica con
-`tc2 plan guardar TASK-001 plan-final.md <fichero>`. Léelo. Si te vale:
+`plan` deja las peticiones para los agentes en `tareas/TASK-001/planificacion/`.
+Pide a Claude Code que las atienda: redacta el plan (con su sección
+«Reutilización (Regla 4D)») y lo publica con
+`tc2 plan guardar TASK-001 plan-final.md <fichero>`. Léelo. Si te vale,
+apruébalo tú en tu terminal, con `TC2_TOKEN_PERSONA` y tu clave de firma en
+Git (`gpg.format` y `user.signingkey`): la aprobación es un commit firmado.
 
 ```text
 tc2 approve TASK-001
@@ -60,7 +64,7 @@ mensaje (fuera de esa carpeta irías a `develop`):
 tc2 guardar "Corrige el enlace de la licencia" README.md
 ```
 
-`tc2` hace los commits, las ramas y los push.
+Admite varias rutas. `tc2` hace los commits, las ramas y los push.
 
 ## 5. Revisión y cierre (puerta 2)
 
@@ -68,33 +72,29 @@ tc2 guardar "Corrige el enlace de la licencia" README.md
 tc2 review TASK-001
 ```
 
-`review` sube la rama y abre el PR/MR, que lanza en la CI la revisión por pares
-de un agente independiente. Con los checks en verde, una persona que no sea el
-agente aprueba el PR/MR. Antes de cerrar, escribe qué se hizo y qué no en un
-`resultado.md` fuera del repo (aquí, junto a él) y publícalo como `## Resultado`
-desde la raíz del proyecto (no desde la carpeta de la tarea). Entonces, cierra:
+`review` (con `tc2` en el PATH, también desde la carpeta del paso 4) sube la rama y abre el PR/MR (`pr=N`),
+que lanza en la CI la revisión IA (check `revision-ia`). Con los checks en
+verde, una persona que no sea el agente aprueba el PR/MR, sin mergearlo. Escribe qué se hizo y
+qué no en un `resultado.md` fuera del repo (aquí, junto a él) y publícalo desde la raíz del
+proyecto. Entonces cierra: `finish` lo lanzas tú en tu terminal con `TC2_TOKEN_PERSONA`:
 
 ```text
 tc2 resultado TASK-001 ../resultado.md
 tc2 finish TASK-001
 ```
 
-`finish` lo integra en `develop` y deja la tarea terminada. Listo.
+`finish` mergea el PR/MR en `develop` y deja la tarea terminada (un merge a mano lo deja sin cerrar). Exige el informe de
+`revision-ia`: sin el workflow para con `regla-4d-sin-informe`, y relanzar
+`review` no lo arregla: instala el workflow ([revisión IA](ci/revision-ia.md)). Con el workflow, el check tarda unos minutos: relanza `review` hasta que diga `revision-ia=ok`.
 
 ## Atajo: el modo automático
 
-Con el plugin de TaskCode 2 en Claude Code, `/auto TASK-001` encadena los
-pasos 3 a 5 y para solo en las dos puertas. Sin el plugin, las órdenes de
-arriba hacen lo mismo.
+Con el plugin de TaskCode 2, `/auto TASK-001` encadena los pasos 3 a 5 y para
+solo en las dos puertas; sin el plugin, las órdenes de arriba hacen lo mismo.
 
 ## Si algo falla
 
-```text
-tc2 status
-tc2 ayuda review
-```
-
-`status` resume el proyecto, `tc2 ayuda <orden>` da su uso y cada error, qué hacer.
+`tc2 status` resume el proyecto, `tc2 ayuda <orden>` da su uso y cada error, qué hacer.
 
 > Convivencia: `taskctl` es TaskCode 0.16, la versión anterior. En un repo con
 > `tc2` no lo uses para las tareas: las órdenes de esta guía son las de `tc2`.

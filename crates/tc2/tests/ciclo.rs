@@ -15,7 +15,7 @@ use std::path::Path;
 
 use comun::{
     Fixture, escribir, lanzar,
-    remoto::{Preparar, con_fila, editar, identificar, worktree},
+    remoto::{Preparar, con_fila, editar, worktree},
     salida, valor,
 };
 use tc2::estado::{self};
@@ -374,12 +374,13 @@ fn desde_una_subcarpeta_del_clon_o_del_worktree() {
 #[test]
 fn c6_de_otra_persona_se_rechaza_sin_asignado_o_propia_no() {
     let f = Fixture::nueva("ciclo-c6");
-    let (bare, a) = f.preparar(&Preparar {
-        altas: &[&["Uno"], &["Dos"], &["Tres"]],
-        ..Default::default()
-    });
-    let b = f.clon_github(&bare, "b");
-    identificar(&b, 1002, "beto");
+    let (bare, a, [b]) = f.equipo(
+        &Preparar {
+            altas: &[&["Uno"], &["Dos"], &["Tres"]],
+            ..Default::default()
+        },
+        [(1002, "beto")],
+    );
     let (c, out) = tc2(&f, &b, &["start", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
     f.git_ssh(&a, &["fetch", "-q", "origin"]);
@@ -764,8 +765,7 @@ fn c12_pausa_guarda_y_publica_el_trabajo_y_otra_copia_lo_recupera() {
         "{linea}"
     );
     // Otra copia, la misma persona.
-    let b = f.clon_github(&bare, "b");
-    identificar(&b, 1001, "ana");
+    let b = f.clon_de(&bare, "b", 1001, "ana");
     let (c, out) = tc2(&f, &b, &["reanudar", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
     assert!(out.starts_with("reanudar ok id=TASK-001 "), "{out}");
@@ -891,8 +891,7 @@ fn c14_reanudar_falla_cerrado_sin_el_commit_en_origin() {
         &bare,
         &["update-ref", "-d", &format!("refs/heads/{RAMA_UNO}")],
     );
-    let b = f.clon_github(&bare, "b");
-    identificar(&b, 1001, "ana");
+    let b = f.clon_de(&bare, "b", 1001, "ana");
     let p = f.punta(&bare);
     let (c, out) = tc2(&f, &b, &["reanudar", "TASK-001"]);
     assert_eq!(c, Some(3), "{out}");
@@ -1046,8 +1045,7 @@ fn c18_reanudar_con_la_rama_local_atrasada_falla_cerrado() {
     let (f, bare, a) = empezada_con_trabajo("ciclo-c18");
     let (c, out) = tc2(&f, &a, &["pausa", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
-    let b = f.clon_github(&bare, "b");
-    identificar(&b, 1001, "ana");
+    let b = f.clon_de(&bare, "b", 1001, "ana");
     f.crudo(&b, &["branch", RAMA_UNO, "origin/develop"]);
     let p = f.punta(&bare);
     let (c, out) = tc2(&f, &b, &["reanudar", "TASK-001"]);

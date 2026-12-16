@@ -78,6 +78,15 @@ struct Ci {
     fallar_integrar: RefCell<Option<&'static str>>,
     /// El cuerpo de cada PR abierto, en el orden de `prs` (TASK-087e).
     cuerpos: RefCell<Vec<String>>,
+    /// La App que publica `revision-ia` (TASK-196a): como GitHub, la
+    /// plataforma doble solo cuenta el check en `estado-puertas` si es el
+    /// origen que pide el modelo (el lote no llega a leer la revision).
+    publica: RefCell<u64>,
+    /// El check `verificacion` de los PR de las tareas cuyo id (en
+    /// minusculas, en la rama del PR) esta aqui: `rojo`, `sin-leer` o
+    /// `pendiente`; el
+    /// resto, en verde (TASK-207).
+    verificacion: RefCell<Vec<(String, &'static str)>>,
 }
 
 impl Ci {
@@ -105,13 +114,47 @@ impl Parcial for Rc<Ci> {
         self.cuerpos.borrow_mut().push(cuerpo.to_owned());
         Informe::nuevo("abrir-pr", Resultado::Ok).con("pr", prs.len().to_string())
     }
-    fn estado_puertas(&self, _: Rol, _: u64, _: &ModeloPuertas) -> Informe {
+    fn estado_puertas(&self, _: Rol, pr: u64, modelo: &ModeloPuertas) -> Informe {
+        if modelo.checks.iter().any(|(c, _)| c == "verificacion") {
+            let rama = self.prs.borrow()[pr as usize - 1].0.clone();
+            let estado = self
+                .verificacion
+                .borrow()
+                .iter()
+                .find(|(id, _)| rama.contains(id.as_str()))
+                .map(|(_, e)| *e);
+            let check = vec!["verificacion".to_owned()];
+            return match estado {
+                Some("rojo") => Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Rechazada)
+                    .con("motivo", "check-rojo")
+                    .con_lista("checks", check),
+                Some("sin-leer") => Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Sinred),
+                Some(_) => Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Esperando)
+                    .con_lista("falta", check),
+                None => Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok),
+            };
+        }
+        let publica = *self.publica.borrow();
+        if modelo
+            .checks
+            .iter()
+            .any(|(c, origen)| c == "revision-ia" && *origen != publica)
+        {
+            return pendiente();
+        }
         self.puertas
             .borrow()
             .clone()
             .unwrap_or_else(|| Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Error))
     }
-    fn leer_revision(&self, _: Rol, pr: u64, _: u64) -> Paso<RevisionPublicada> {
+    fn leer_revision(&self, _: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
+        // Como GitHub (`github.rs`, `revision_de_origen`): el check de otro
+        // origen no cuenta, se sigue esperando (TASK-196b).
+        if origen != *self.publica.borrow() {
+            return Err(Informe::nuevo(LEER_REVISION, Resultado::Esperando)
+                .con("pr", pr.to_string())
+                .con("motivo", "sin-check"));
+        }
         let r = self.revision.borrow().clone();
         if r.as_ref().is_some_and(|r| r.conclusion == "success") && self.interferir.replace(false) {
             // Alguien empuja a la rama de la tarea tras la revision y el
@@ -161,22 +204,28 @@ fn pendiente() -> Informe {
         .con_lista("falta", vec!["revision-ia".to_owned()])
 }
 
-/// El informe del revisor doble para `sha` en la ronda `ronda`.
-fn informe(sha: &str, ronda: u32, verde: bool) -> RevisionPublicada {
+/// El informe del revisor doble para `sha` en la ronda `ronda`; con
+/// `critico`, el hallazgo abierto es CRITICO (TASK-091a).
+fn informe_con(sha: &str, ronda: u32, verde: bool, critico: bool) -> RevisionPublicada {
     let (veredicto, importantes, estado) = if verde {
         ("verde", 0, "cerrado")
     } else {
         ("rojo", 1, "abierto")
     };
+    let (severidad, criticos, importantes) = if critico && !verde {
+        ("CRITICO", 1, 0)
+    } else {
+        ("IMPORTANTE", 0, importantes)
+    };
     let aceptado: tc2::hallazgos::AceptadoDe = serde_json::from_str(&format!(
-        r#"{{"revisora":"rev:a","hallazgo":{{"id":"I1","severidad":"IMPORTANTE","clase":"contrato","fichero":"src/a.txt","linea":1,"descripcion":"d","evidencia":{{"tipo":"borde","entrada":"x","esperado":"1","obtenido":"2"}}}},"ronda":1,"estado":"{estado}"}}"#
+        r#"{{"revisora":"rev:a","hallazgo":{{"id":"I1","severidad":"{severidad}","clase":"contrato","fichero":"src/a.txt","linea":1,"descripcion":"d","evidencia":{{"tipo":"borde","entrada":"x","esperado":"1","obtenido":"2"}}}},"ronda":1,"estado":"{estado}"}}"#
     ))
     .unwrap();
     RevisionPublicada {
         sha: sha.to_owned(),
         conclusion: if verde { "success" } else { "failure" }.to_owned(),
         titulo: format!(
-            "revision-ia: {veredicto} (ronda={ronda} criticos=0 importantes={importantes} menores=0)"
+            "revision-ia: {veredicto} (ronda={ronda} criticos={criticos} importantes={importantes} menores=0)"
         ),
         resumen: format!("ronda {ronda}"),
         aceptados: vec![aceptado],
@@ -223,6 +272,8 @@ struct Bucle<'a> {
     clon: &'a Path,
     ci: Rc<Ci>,
     rojo: bool,
+    /// Tareas siempre en rojo, con su hallazgo CRITICO o no (TASK-091a).
+    rojas: RefCell<Vec<(String, bool)>>,
     rondas: RefCell<u32>,
 }
 
@@ -307,7 +358,9 @@ impl Bucle<'_> {
                 (None, Some("revision-ia-pendiente")) => {
                     *self.rondas.borrow_mut() += 1;
                     let ronda = *self.rondas.borrow();
-                    let verde = !self.rojo;
+                    let roja = self.rojas.borrow().iter().find(|(r, _)| *r == id).cloned();
+                    let verde = !self.rojo && roja.is_none();
+                    let critico = roja.is_some_and(|(_, c)| c);
                     *self.ci.puertas.borrow_mut() = Some(if verde {
                         Informe::nuevo("estado-puertas", Resultado::Ok)
                     } else {
@@ -315,7 +368,8 @@ impl Bucle<'_> {
                             .con("motivo", "check-rojo")
                             .con_lista("checks", vec!["revision-ia".to_owned()])
                     });
-                    *self.ci.revision.borrow_mut() = Some(informe(&self.cabeza(&id), ronda, verde));
+                    *self.ci.revision.borrow_mut() =
+                        Some(informe_con(&self.cabeza(&id), ronda, verde, critico));
                     if verde {
                         // La ronda siguiente de otra tarea empieza de cero.
                         *self.rondas.borrow_mut() = 0;
@@ -346,8 +400,11 @@ fn bucle<'a>(f: &'a Fixture, g: &'a Git, bare: &Path, clon: &'a Path, rojo: bool
             interferir: RefCell::new(false),
             fallar_integrar: RefCell::new(None),
             cuerpos: RefCell::new(Vec::new()),
+            publica: RefCell::new(99001),
+            verificacion: RefCell::new(Vec::new()),
         }),
         rojo,
+        rojas: RefCell::new(Vec::new()),
         rondas: RefCell::new(0),
     }
 }
@@ -575,6 +632,26 @@ fn nunca_integra_en_rojo_ni_sobre_ajeno() {
     assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
 }
 
+/// TASK-196a, criterio 2: un `revision-ia` en verde publicado por otra App
+/// (la del agente, 5832411) que la configurada (`revisor_id: 99001`) no
+/// abre la puerta del lote: no integra nada ni abre el PR final.
+#[test]
+fn una_revision_de_otra_app_no_integra() {
+    let f = Fixture::nueva("lote-otra-app");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.ci.publica.borrow_mut() = 5_832_411;
+    let lineas = b.correr(&pedido(&["TASK-001"]), 12, None);
+    assert!(
+        lineas.iter().all(|i| i.valor("etapa") != Some("integrar")),
+        "{lineas:?}"
+    );
+    assert!(b.ci.integradas.borrow().is_empty(), "{lineas:?}");
+    assert!(trailers(&f, &bare).is_empty());
+    assert!(b.ci.prs.borrow().iter().all(|(_, base)| base != "develop"));
+}
+
 /// C1 y C3 de TASK-087b: alguien empuja a la rama de TASK-001 tras su
 /// revision en verde (`interferida-rama`, IMP-1 de la ronda 1 de TASK-086):
 /// TASK-001 se aparta sin integrarla, arrastra a TASK-002 (que depende de
@@ -648,6 +725,198 @@ fn rojo_aparta_con_dependientes_y_sigue() {
         );
     }
     assert!(!diario.contains("\"evento\":\"parada\""), "{diario}");
+}
+
+/// C1 de TASK-091a: un lote de 10 tareas en el que TASK-003 sale siempre en
+/// rojo (IMPORTANTE), TASK-006 siempre con un CRITICO y TASK-007 depende de
+/// TASK-003. Las tres se apartan con su motivo en el diario, las otras siete
+/// se integran en orden en `lote/noche` y el lote acaba en un unico PR contra
+/// `develop`: nada en rojo llega al lote.
+#[test]
+fn lote_de_diez_aparta_rojo_critico_y_dependiente() {
+    let f = Fixture::nueva("lote-diez");
+    let g = f.git();
+    let titulos = [
+        "Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve", "Diez",
+    ];
+    let tareas: Vec<(&str, Option<&str>)> = titulos
+        .iter()
+        .map(|t| (*t, (*t == "Siete").then_some("TASK-003")))
+        .collect();
+    let (bare, clon) = repo(&f, &g, CONFIG, &tareas);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.rojas.borrow_mut() = vec![
+        ("TASK-003".to_owned(), false),
+        ("TASK-006".to_owned(), true),
+    ];
+    let ids: Vec<String> = (1..=10).map(|n| format!("TASK-{n:03}")).collect();
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    let lineas = b.correr(&pedido(&ids), 600, None);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("etapa"), fin.valor("motivo")),
+        (Resultado::Esperando, Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    let integradas = [
+        "TASK-001", "TASK-002", "TASK-004", "TASK-005", "TASK-008", "TASK-009", "TASK-010",
+    ];
+    assert_eq!(*b.ci.integradas.borrow(), integradas);
+    assert_eq!(trailers(&f, &bare), integradas);
+    let prs = b.ci.prs.borrow().clone();
+    let al_develop: Vec<_> = prs.iter().filter(|(_, base)| base == "develop").collect();
+    assert_eq!(al_develop, [&(RAMA.to_owned(), "develop".to_owned())]);
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    for (id, motivo) in [
+        ("TASK-003", "tope-con-bloqueantes"),
+        ("TASK-006", "tope-con-bloqueantes"),
+        ("TASK-007", "depende-de-apartada"),
+    ] {
+        let linea = diario
+            .lines()
+            .find(|x| {
+                x.contains("\"evento\":\"apartada\",") && x.contains(&format!("\"id\":\"{id}\""))
+            })
+            .unwrap_or_else(|| panic!("sin apartada de {id}: {diario}"));
+        assert!(
+            linea.contains(&format!("\"motivo\":\"{motivo}\"")),
+            "{linea}"
+        );
+    }
+    // Ninguna apartada tiene `integrada` en el diario.
+    for id in ["TASK-003", "TASK-006", "TASK-007"] {
+        assert!(
+            !diario
+                .lines()
+                .any(|x| x.contains("\"evento\":\"integrada\"")
+                    && x.contains(&format!("\"id\":\"{id}\""))),
+            "{id} integrada: {diario}"
+        );
+    }
+}
+
+/// C1 de TASK-207: TASK-001 tiene la revision IA en verde pero su check
+/// `verificacion` en rojo (lo que integro el lote real de TASK-091b) y
+/// TASK-002 depende de ella. El lote no integra TASK-001: la aparta con
+/// `verificacion-en-rojo` y a TASK-002 con `depende-de-apartada`; TASK-003,
+/// en verde, se integra (C2) y el lote acaba en su PR final.
+#[test]
+fn una_verificacion_en_rojo_aparta_y_arrastra() {
+    let f = Fixture::nueva("lote-verificacion-roja");
+    let g = f.git();
+    let tareas = [("Uno", None), ("Dos", Some("TASK-001")), ("Tres", None)];
+    let (bare, clon) = repo(&f, &g, CONFIG, &tareas);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.ci.verificacion.borrow_mut() = vec![("task-001".to_owned(), "rojo")];
+    let lineas = b.correr(&pedido(&["TASK-001", "TASK-002", "TASK-003"]), 300, None);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.valor("etapa"), fin.valor("motivo")),
+        (Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    assert_eq!(*b.ci.integradas.borrow(), ["TASK-003"]);
+    assert_eq!(trailers(&f, &bare), ["TASK-003"]);
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    for (id, motivo) in [
+        ("TASK-001", "verificacion-en-rojo"),
+        ("TASK-002", "depende-de-apartada"),
+    ] {
+        let de = |x: &&str| x.contains(&format!("\"id\":\"{id}\""));
+        let linea = diario
+            .lines()
+            .filter(de)
+            .find(|x| x.contains("\"evento\":\"apartada\","))
+            .unwrap_or_else(|| panic!("sin apartada de {id}: {diario}"));
+        assert!(
+            linea.contains(&format!("\"motivo\":\"{motivo}\"")),
+            "{linea}"
+        );
+        assert!(
+            !diario
+                .lines()
+                .filter(de)
+                .any(|x| x.contains("\"evento\":\"integrada\"")),
+            "{id} integrada: {diario}"
+        );
+    }
+}
+
+/// C1 de TASK-207 (D1): con `verificacion` aun sin terminar el lote no
+/// integra ni aparta: espera (`verificacion-pendiente`, `accion=continuar`)
+/// y, cuando la CI la deja en verde, integra.
+#[test]
+fn una_verificacion_pendiente_no_integra() {
+    let f = Fixture::nueva("lote-verificacion-pendiente");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.ci.verificacion.borrow_mut() = vec![("task-001".to_owned(), "pendiente")];
+    let p = pedido(&["TASK-001", "TASK-002"]);
+    let lineas = b.correr(&p, 40, None);
+    let esperas = lineas
+        .iter()
+        .filter(|i| i.valor("motivo") == Some("verificacion-pendiente"))
+        .count();
+    assert!(esperas >= 2, "no espera la verificacion");
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("accion"), fin.valor("motivo")),
+        (
+            Resultado::Esperando,
+            Some("continuar"),
+            Some("verificacion-pendiente")
+        ),
+        "{}",
+        fin.linea()
+    );
+    assert!(b.ci.integradas.borrow().is_empty());
+    // MEN-1 de la revision: sin el progreso, la espera lo reescribe sin
+    // contar como integrada a la tarea que espera.
+    std::fs::remove_file(progreso_de(&clon)).unwrap();
+    let l = b.correr(&p, 1, None);
+    assert_eq!(l[0].valor("motivo"), Some("verificacion-pendiente"));
+    let progreso = std::fs::read_to_string(progreso_de(&clon)).unwrap();
+    assert!(progreso.contains("\"actual\":\"TASK-001\""), "{progreso}");
+    b.ci.verificacion.borrow_mut().clear();
+    let fin = b.correr(&p, 100, None).pop().unwrap();
+    assert_eq!(fin.valor("etapa"), Some("final"), "{}", fin.linea());
+    assert_eq!(*b.ci.integradas.borrow(), ["TASK-001", "TASK-002"]);
+}
+
+/// H1 de la revision de TASK-207: sin origen fijo para `verificacion`
+/// (GitLab, D2) o sin poder leerla, el lote para en esa tarea sin
+/// integrarla ni apartarla (falla cerrado).
+#[test]
+fn sin_origen_o_sin_leer_la_verificacion_para_sin_integrar() {
+    let gitlab = CONFIG.replace("\"github\"", "\"gitlab\"");
+    for (config, sin_leer, motivo) in [
+        (gitlab.as_str(), false, "verificacion-sin-origen"),
+        (CONFIG, true, "verificacion-sin-leer"),
+    ] {
+        let f = Fixture::nueva(&format!("lote-{motivo}"));
+        let g = f.git();
+        let (bare, clon) = repo(&f, &g, config, &[("Uno", None)]);
+        let b = bucle(&f, &g, &bare, &clon, false);
+        if sin_leer {
+            *b.ci.verificacion.borrow_mut() = vec![("task-001".to_owned(), "sin-leer")];
+        }
+        let fin = b.correr(&pedido(&["TASK-001"]), 100, None).pop().unwrap();
+        assert_eq!(
+            (fin.valor("etapa"), fin.valor("tarea"), fin.valor("motivo")),
+            (Some("parar"), Some("TASK-001"), Some(motivo)),
+            "{}",
+            fin.linea()
+        );
+        assert!(b.ci.integradas.borrow().is_empty(), "{motivo}");
+        let diario = f.publicado(&bare, "lotes/noche.yml");
+        assert!(
+            !diario.contains("\"evento\":\"apartada\""),
+            "{motivo}: {diario}"
+        );
+    }
 }
 
 /// El progreso del lote `noche` en el clon.

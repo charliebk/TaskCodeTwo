@@ -6,11 +6,13 @@
 //! argumentos prohibidos (`--force`, refspec `+`, borrar ramas o tags...) se
 //! rechazan antes de lanzar nada.
 
-use std::cell::RefCell;
-use std::ffi::OsString;
+use std::cell::{Cell, RefCell};
+use std::ffi::{OsStr, OsString};
 use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::git as txt;
@@ -69,10 +71,12 @@ pub enum Subcomando {
     ShowRef,
     /// `git status`
     Status,
-    /// `git subtree` (solo `split -P tareas <sha>`: crea commits, no mueve
-    /// ninguna rama; la historia de `tc2 actualizar`, ADR F1-12 punto 3)
+    /// `git subtree` (solo `split -P tareas <sha>`, que crea commits y no
+    /// mueve ninguna rama, y `-h`, la sonda; la historia de
+    /// `tc2 actualizar`, ADR F1-12 punto 3)
     Subtree,
-    /// `git switch` (solo `switch -q <rama>`: ni crea ni descarta)
+    /// `git switch` (solo `switch -q --no-guess <rama>`: ni crea, ni
+    /// adivina una rama de `origin`, ni descarta)
     Switch,
     /// `git tag`
     Tag,
@@ -280,6 +284,47 @@ const ENTORNO_FIJO: [(&str, &str); 6] = [
     ("GIT_EDITOR", "true"),
 ];
 
+/// Ningun git de `tc2` ejecuta hooks (F9-5, TASK-067a): con `core.hooksPath`
+/// en hooks versionados, un PR que los cambia correria con cada commit,
+/// push, worktree o ref que toca `tc2` (`reference-transaction` salta en
+/// cada actualizacion de ref, tambien en un `fetch`). Un `-c` gana a
+/// `GIT_CONFIG_*` del entorno.
+///
+/// El valor es un **fichero** que ya existe: git busca `<valor>/<hook>` y
+/// bajo un fichero no puede haber nada. Fuera de Windows, `/dev/null`. En
+/// Windows `/dev/null` no es un fichero: `rev-parse --git-path` da
+/// `/dev/null/pre-commit`, una ruta sin unidad que la auditoria externa (N3,
+/// TASK-192) leyo como `C:\dev\null\pre-commit`, carpeta que puede crear
+/// cualquier usuario. Git 2.56 para Windows no ejecuto un hook alli, pero no
+/// se depende de eso: se usa el
+/// propio ejecutable de `tc2`, que solo cambia quien ya controla `tc2` (y, si
+/// no se sabe, `ntdll.dll` del sistema).
+fn sin_hooks() -> &'static OsStr {
+    static VALOR: OnceLock<OsString> = OnceLock::new();
+    VALOR.get_or_init(|| {
+        let mut v = OsString::from("core.hooksPath=");
+        v.push(ruta_sin_hooks());
+        v
+    })
+}
+
+/// La ruta de [`sin_hooks`].
+fn ruta_sin_hooks() -> OsString {
+    if !cfg!(windows) {
+        return OsString::from("/dev/null");
+    }
+    if let Ok(exe) = std::env::current_exe()
+        && exe.is_file()
+    {
+        return exe.into_os_string();
+    }
+    let raiz = std::env::var_os("SystemRoot").unwrap_or_else(|| OsString::from(r"C:\Windows"));
+    Path::new(&raiz)
+        .join("System32")
+        .join("ntdll.dll")
+        .into_os_string()
+}
+
 /// Puerto `Git`: un binario `git` y un registro de cada llamada.
 #[derive(Debug)]
 pub struct Git {
@@ -290,6 +335,26 @@ pub struct Git {
     /// lanzar, a continuacion de las que ya traiga el proceso.
     config: Vec<(OsString, OsString)>,
     registro: RefCell<Vec<String>>,
+    /// Si `commit` y `push` corren ahora con los hooks del proyecto (solo
+    /// mientras vive un [`HooksDeLaPersona`]).
+    hooks: Cell<bool>,
+    /// Puerto con el entorno del agente ([`Git::derivado`]): nunca ejecuta
+    /// hooks, que verian su token.
+    de_agente: bool,
+}
+
+/// Guardia de [`Git::hooks_de_la_persona`]: al soltarlo, el puerto vuelve a
+/// no ejecutar ningun hook.
+#[must_use]
+pub(crate) struct HooksDeLaPersona<'a> {
+    git: &'a Git,
+    antes: bool,
+}
+
+impl Drop for HooksDeLaPersona<'_> {
+    fn drop(&mut self) {
+        self.git.hooks.set(self.antes);
+    }
 }
 
 impl Default for Git {
@@ -306,6 +371,8 @@ impl Git {
             entorno_extra: Vec::new(),
             config: Vec::new(),
             registro: RefCell::new(Vec::new()),
+            hooks: Cell::new(false),
+            de_agente: false,
         }
     }
 
@@ -348,8 +415,22 @@ impl Git {
             entorno_extra: self.entorno_extra.clone(),
             config: self.config.clone(),
             registro: RefCell::new(Vec::new()),
+            hooks: Cell::new(false),
+            de_agente: true,
         }
         .con_entorno(vars)
+    }
+
+    /// Mientras viva el guardia, `commit` y `push` ejecutan los hooks del
+    /// proyecto, como el git de la persona (TASK-189, decision de Carlos):
+    /// su pre-commit de lint, el pre-push de Git LFS. Solo lo usan
+    /// `guardar` y el push de la rama de la tarea; el resto de subcomandos
+    /// y de operaciones (estado, aprobaciones, worktrees, fetch, tags)
+    /// siguen sin hooks (F9-5). Un puerto [`Git::derivado`] (entorno del
+    /// agente, con su token) no los ejecuta nunca.
+    pub(crate) fn hooks_de_la_persona(&self) -> HooksDeLaPersona<'_> {
+        let antes = self.hooks.replace(!self.de_agente);
+        HooksDeLaPersona { git: self, antes }
     }
 
     /// Copia del registro: una linea `git <subcomando> <args>` por llamada
@@ -445,6 +526,25 @@ impl Git {
         self.lanzar_con_entrada(dir, sub, args, Some(indice), entrada)
     }
 
+    /// Como [`Git::ejecutar`], con stdout en bytes, sin convertir: solo
+    /// `ls-tree`, cuyas rutas pueden no ser UTF-8 y se miran tal cual
+    /// (R2-1 de la ronda 2 de TASK-186; el texto con perdida confunde una
+    /// ruta con un U+FFFD de verdad con una que no es UTF-8).
+    pub fn ejecutar_crudo(
+        &self,
+        dir: &Path,
+        sub: Subcomando,
+        args: &[&str],
+    ) -> Result<SalidaCruda, ErrorGit> {
+        if sub != Subcomando::LsTree {
+            return Err(ErrorGit::Prohibido(
+                Mensaje::nuevo(&txt::SIN_SALIDA_CRUDA).con("sub", sub.nombre()),
+            ));
+        }
+        comprobar_argumentos(sub, args)?;
+        salida_cruda(self.comando(dir, sub, args, None).output())
+    }
+
     /// `git commit-tree -S <args>` en `dir`: la unica forma firmada (F4-2,
     /// `approve`). `args` son los de un `commit-tree` normal (sin `-S`, que
     /// pone esta funcion): fuera de aqui la capa no pide ninguna firma
@@ -492,13 +592,8 @@ impl Git {
                 }
             });
             hijo.wait_with_output()
-        })
-        .map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
-        Ok(SalidaCruda {
-            codigo: salida.status.code().unwrap_or(-1),
-            stderr: texto_de(&salida.stderr),
-            stdout: salida.stdout,
-        })
+        });
+        salida_cruda(salida)
     }
 
     /// Borra una rama propia de tc2 si sigue en `viejo`:
@@ -537,9 +632,11 @@ impl Git {
     ) -> Command {
         let mut cmd = Command::new(&self.binario);
         cmd.current_dir(dir)
-            .args(["-c", "color.ui=never", "-c", "core.quotepath=false"])
-            .arg(sub.nombre())
-            .args(args);
+            .args(["-c", "color.ui=never", "-c", "core.quotepath=false"]);
+        if !(self.hooks.get() && matches!(sub, Subcomando::Commit | Subcomando::Push)) {
+            cmd.arg("-c").arg(sin_hooks());
+        }
+        cmd.arg(sub.nombre()).args(args);
         for v in ENTORNO_QUITADO {
             cmd.env_remove(v);
         }
@@ -567,6 +664,40 @@ impl Git {
         cmd
     }
 
+    /// Como [`Git::ejecutar`] con `push`, y ademas el codigo con el que
+    /// salio el pre-push del proyecto si corrio y fallo (TASK-189). Solo con
+    /// [`Git::hooks_de_la_persona`]: git lo deja en su traza trace2
+    /// (`child_start` con `hook_name` y su `child_exit`), que se escribe en
+    /// una carpeta propia recien creada y se borra despues. Sin hooks, o si
+    /// esa carpeta no se puede crear, `None`.
+    pub(crate) fn push_con_traza(
+        &self,
+        dir: &Path,
+        args: &[&str],
+    ) -> Result<(SalidaGit, Option<i64>), ErrorGit> {
+        comprobar_argumentos(Subcomando::Push, args)?;
+        let mut cmd = self.comando(dir, Subcomando::Push, args, None);
+        static N: AtomicU64 = AtomicU64::new(0);
+        let carpeta = std::env::temp_dir().join(format!(
+            "tc2-traza-push-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        ));
+        // `create_dir` falla si ya existe: nadie mas puede haber dejado alli
+        // un enlace hacia otro fichero.
+        let traza = (self.hooks.get() && std::fs::create_dir(&carpeta).is_ok())
+            .then(|| carpeta.join("traza.json"));
+        if let Some(t) = &traza {
+            cmd.env("GIT_TRACE2_EVENT", t);
+        }
+        let s = salida(cmd.output());
+        let hook = traza
+            .and_then(|t| std::fs::read_to_string(t).ok())
+            .and_then(|t| pre_push_fallido(&t));
+        let _ = std::fs::remove_dir_all(&carpeta);
+        Ok((s?, hook))
+    }
+
     fn lanzar(
         &self,
         dir: &Path,
@@ -579,15 +710,49 @@ impl Git {
     }
 }
 
+/// El codigo distinto de 0 del pre-push en una traza trace2 de git (un
+/// evento JSON por linea), o `None` si no corrio o salio bien. Solo cuentan
+/// los eventos del git del push (el `sid` del primer evento): un git que
+/// lance el propio hook hereda la traza y escribe en ella sus hijos, con
+/// otro `sid` (ronda 3 de revision de TASK-189).
+fn pre_push_fallido(traza: &str) -> Option<i64> {
+    let todos: Vec<serde_json::Value> = traza
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    let sid = todos.first()?["sid"].as_str()?.to_owned();
+    let eventos: Vec<&serde_json::Value> =
+        todos.iter().filter(|e| e["sid"] == sid.as_str()).collect();
+    let id = eventos
+        .iter()
+        .find(|e| e["event"] == "child_start" && e["hook_name"] == "pre-push")?["child_id"]
+        .as_i64()?;
+    let codigo = eventos
+        .iter()
+        .find(|e| e["event"] == "child_exit" && e["child_id"].as_i64() == Some(id))?["code"]
+        .as_i64()?;
+    (codigo != 0).then_some(codigo)
+}
+
 /// La [`SalidaGit`] de un proceso terminado: codigo (`-1` si lo mato una
 /// senal), stdout y stderr en UTF-8 con perdida. Si no llego a lanzarse,
 /// [`ErrorGit::Lanzar`].
 fn salida(r: std::io::Result<std::process::Output>) -> Result<SalidaGit, ErrorGit> {
-    let s = r.map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
+    let s = salida_cruda(r)?;
     Ok(SalidaGit {
-        codigo: s.status.code().unwrap_or(-1),
+        codigo: s.codigo,
         stdout: texto_de(&s.stdout),
+        stderr: s.stderr,
+    })
+}
+
+/// Como [`salida`], con stdout en bytes: la [`SalidaCruda`].
+fn salida_cruda(r: std::io::Result<std::process::Output>) -> Result<SalidaCruda, ErrorGit> {
+    let s = r.map_err(|e| ErrorGit::Lanzar(e.to_string()))?;
+    Ok(SalidaCruda {
+        codigo: s.status.code().unwrap_or(-1),
         stderr: texto_de(&s.stderr),
+        stdout: s.stdout,
     })
 }
 
@@ -647,13 +812,17 @@ fn comprobar_argumentos(sub: Subcomando, args: &[&str]) -> Result<(), ErrorGit> 
     if sub == Subcomando::UpdateRef && !forma_de_update_ref(args) {
         return prohibido(&args.join(" "));
     }
+    // `-h` es la sonda de que `git subtree` esta instalado (TASK-186).
     if sub == Subcomando::Subtree
+        && !matches!(args, ["-h"])
         && !matches!(args, ["split", "-P", "tareas", sha] if super::es_sha(sha))
     {
         return prohibido(&args.join(" "));
     }
+    // `--no-guess`: sin la rama local, `switch` no la crea desde
+    // `origin/<rama>` (MEN-2 de la ronda 1 de TASK-064b).
     if sub == Subcomando::Switch
-        && !matches!(args, ["-q", rama] if !rama.is_empty() && !rama.starts_with('-'))
+        && !matches!(args, ["-q", "--no-guess", rama] if !rama.is_empty() && !rama.starts_with('-'))
     {
         return prohibido(&args.join(" "));
     }
@@ -781,6 +950,102 @@ fn numerar_config(previas: usize, config: &[(OsString, OsString)]) -> Vec<(OsStr
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-189 (decision de Carlos): con el guardia, solo `commit` y `push`
+    /// pierden el `-c core.hooksPath`; el resto de subcomandos, un puerto
+    /// sin guardia (o con el guardia ya soltado) y un puerto derivado con el
+    /// entorno del agente lo llevan siempre.
+    #[test]
+    fn los_hooks_de_la_persona_solo_en_commit_y_push() {
+        let sin_hooks_en = |g: &Git, sub| {
+            g.comando(Path::new("."), sub, &[], None)
+                .get_args()
+                .any(|a| a == sin_hooks())
+        };
+        let g = Git::nuevo();
+        let agente = g.derivado(vec![]);
+        for sub in [Subcomando::Commit, Subcomando::Push, Subcomando::Fetch] {
+            assert!(sin_hooks_en(&g, sub), "{}", sub.nombre());
+        }
+        {
+            let _h = g.hooks_de_la_persona();
+            let _a = agente.hooks_de_la_persona();
+            assert!(!sin_hooks_en(&g, Subcomando::Commit));
+            assert!(!sin_hooks_en(&g, Subcomando::Push));
+            for sub in [
+                Subcomando::Fetch,
+                Subcomando::Add,
+                Subcomando::UpdateRef,
+                Subcomando::Tag,
+            ] {
+                assert!(sin_hooks_en(&g, sub), "{}", sub.nombre());
+            }
+            for sub in [Subcomando::Commit, Subcomando::Push] {
+                assert!(sin_hooks_en(&agente, sub), "agente: {}", sub.nombre());
+            }
+            // Un guardia anidado devuelve, al soltarse, el estado de antes.
+            {
+                let _otro = g.hooks_de_la_persona();
+            }
+            assert!(!sin_hooks_en(&g, Subcomando::Commit), "anidado");
+        }
+        assert!(sin_hooks_en(&g, Subcomando::Commit));
+        assert!(sin_hooks_en(&g, Subcomando::Push));
+    }
+
+    /// Ronda 3 de revision de TASK-189: un git que lanza el propio pre-push
+    /// escribe en la misma traza, con otro `sid` y sus propios `child_id`;
+    /// solo cuentan los del git del push.
+    #[test]
+    fn el_pre_push_fallido_se_lee_solo_del_git_del_push() {
+        let ev = |sid: &str, resto: &str| format!("{{\"sid\":\"{sid}\",{resto}}}");
+        let traza = |hijo_codigo: i64, hook_codigo: i64| {
+            [
+                ev("P", r#""event":"version""#),
+                ev("P", r#""event":"child_start","child_id":0,"child_class":"transport/file""#),
+                ev("P", r#""event":"child_start","child_id":1,"child_class":"hook","hook_name":"pre-push""#),
+                ev("P/H", r#""event":"version""#),
+                ev("P/H", r#""event":"child_start","child_id":1,"child_class":"?""#),
+                ev("P/H", &format!(r#""event":"child_exit","child_id":1,"code":{hijo_codigo}"#)),
+                ev("P", &format!(r#""event":"child_exit","child_id":1,"code":{hook_codigo}"#)),
+                ev("P", r#""event":"child_exit","child_id":0,"code":0"#),
+            ]
+            .join("\n")
+        };
+        assert_eq!(pre_push_fallido(&traza(0, 1)), Some(1));
+        assert_eq!(pre_push_fallido(&traza(5, 0)), None);
+        assert_eq!(pre_push_fallido(&ev("P", r#""event":"version""#)), None);
+    }
+
+    /// TASK-192 (N3 de la auditoria externa): el `core.hooksPath` que pone
+    /// el puerto hace que git busque cada hook bajo algo que existe y no es
+    /// una carpeta, donde no se puede crear nada. Con `/dev/null` en Windows
+    /// el padre no existe: es una ruta sin unidad (`\dev\null`).
+    #[test]
+    fn los_hooks_se_buscan_bajo_un_fichero() -> crate::git::prueba::R<()> {
+        let raiz = crate::git::prueba::carpeta("puerto-sin-hooks")?;
+        crate::git::prueba::aislar(&raiz)?;
+        crate::git::prueba::sh(&raiz, &raiz, &["init", "-q", "r"])?;
+        let g = Git::nuevo().con_entorno(crate::git::prueba::entorno(&raiz));
+        let s = g
+            .ejecutar(
+                &raiz.join("r"),
+                Subcomando::RevParse,
+                &["--git-path", "hooks/pre-commit"],
+            )
+            .map_err(|e| format!("{e:?}"))?;
+        let hook = Path::new(s.stdout.trim());
+        let padre = hook.parent().ok_or("sin padre")?;
+        // Existe y no es una carpeta: un fichero en Windows, el dispositivo
+        // `/dev/null` fuera (ronda 1 de revision: no es `is_file`).
+        assert!(
+            padre.exists() && !padre.is_dir(),
+            "{}: el padre no existe o es una carpeta",
+            hook.display()
+        );
+        assert_eq!(padre.as_os_str(), ruta_sin_hooks().as_os_str());
+        Ok(())
+    }
 
     /// Puerto con un binario inexistente: si una llamada llegara a lanzarse,
     /// el error seria `Lanzar`, no `Prohibido`.
@@ -1134,12 +1399,13 @@ mod tests {
     }
 
     /// TASK-064b: `subtree` solo como `split -P tareas <sha>` y `switch`
-    /// solo como `switch -q <rama>`; cualquier otra forma no lanza git.
+    /// solo como `switch -q --no-guess <rama>`; cualquier otra forma no
+    /// lanza git.
     #[test]
     fn subtree_y_switch_solo_en_su_forma() {
         let git = git_sin_binario();
         let sha = "a".repeat(40);
-        let malos: [(Subcomando, Vec<&str>); 12] = [
+        let malos: [(Subcomando, Vec<&str>); 17] = [
             (Subcomando::Subtree, vec!["split", "-P", "tareas"]),
             (Subcomando::Subtree, vec!["split", "-P", "otra", &sha]),
             (Subcomando::Subtree, vec!["split", "-P", "tareas", "HEAD"]),
@@ -1148,6 +1414,8 @@ mod tests {
                 vec!["split", "-P", "tareas", &sha, "--rejoin"],
             ),
             (Subcomando::Subtree, vec!["add", "-P", "tareas", &sha]),
+            (Subcomando::Subtree, vec!["-h", "x"]),
+            (Subcomando::Subtree, vec!["--help"]),
             (
                 Subcomando::Subtree,
                 vec!["push", "-P", "tareas", "origin", "x"],
@@ -1158,17 +1426,76 @@ mod tests {
             (Subcomando::Switch, vec!["-f", "x"]),
             (Subcomando::Switch, vec!["x"]),
             (Subcomando::Switch, vec!["-q", ""]),
+            (Subcomando::Switch, vec!["-q", "develop"]),
+            (Subcomando::Switch, vec!["-q", "--no-guess", "-c"]),
+            (Subcomando::Switch, vec!["-q", "--guess", "develop"]),
         ];
         for (sub, args) in malos {
             let r = git.ejecutar(Path::new("."), sub, &args);
             assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{args:?}: {r:?}");
         }
+        // Salida en bytes solo para `ls-tree` (MEN-1 de la ronda 1 de
+        // TASK-187a).
+        for sub in [Subcomando::Tag, Subcomando::CatFile, Subcomando::Show] {
+            let r = git.ejecutar_crudo(Path::new("."), sub, &[]);
+            assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{sub:?}: {r:?}");
+        }
+        let r = git.ejecutar_crudo(Path::new("."), Subcomando::LsTree, &["HEAD"]);
+        assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{r:?}");
         for (sub, args) in [
             (Subcomando::Subtree, vec!["split", "-P", "tareas", &sha]),
-            (Subcomando::Switch, vec!["-q", "develop"]),
+            (Subcomando::Subtree, vec!["-h"]),
+            (Subcomando::Switch, vec!["-q", "--no-guess", "develop"]),
         ] {
             let r = git.ejecutar(Path::new("."), sub, &args);
             assert!(matches!(r, Err(ErrorGit::Lanzar(_))), "{args:?}: {r:?}");
         }
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
+mod tests_repo {
+    use super::*;
+    use crate::git::prueba::{aislar, carpeta, entorno, sh};
+
+    /// MEN-2 de la ronda 1 de TASK-064b: con `origin/actualizar/formato-2`
+    /// y sin la rama local, `switch` falla y no la crea desde `origin`.
+    #[test]
+    fn switch_sin_rama_local_no_la_adivina() {
+        let d = carpeta("puerto-no-guess").unwrap();
+        aislar(&d).unwrap();
+        let origen = d.join("origen");
+        sh(&d, &d, &["init", "-q", "-b", "develop", "origen"]).unwrap();
+        sh(&d, &origen, &["commit", "-q", "--allow-empty", "-m", "uno"]).unwrap();
+        sh(&d, &origen, &["branch", "actualizar/formato-2"]).unwrap();
+        sh(&d, &d, &["clone", "-q", "origen", "clon"]).unwrap();
+        let clon = d.join("clon");
+        let g = Git::nuevo().con_entorno(entorno(&d));
+        let s = g
+            .ejecutar(
+                &clon,
+                Subcomando::Switch,
+                &["-q", "--no-guess", RamaPropia::Formato2.nombre()],
+            )
+            .unwrap();
+        assert!(!s.exito(), "{s:?}");
+        assert!(
+            sh(
+                &d,
+                &clon,
+                &[
+                    "rev-parse",
+                    "--verify",
+                    "-q",
+                    "refs/heads/actualizar/formato-2"
+                ]
+            )
+            .is_err()
+        );
+        assert_eq!(
+            sh(&d, &clon, &["branch", "--show-current"]).unwrap(),
+            "develop"
+        );
     }
 }

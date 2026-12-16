@@ -10,9 +10,8 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Output;
-use std::sync::{Arc, Barrier};
 
-use comun::{Fixture, texto, valor};
+use comun::{Fixture, a_la_vez, texto, valor};
 use tc2::estado;
 
 const RAMA: &str = estado::RAMA;
@@ -348,41 +347,35 @@ fn c5_entrada_invalida_en_la_30_no_escribe_nada() {
 #[test]
 fn c5_dos_clones_importando_a_la_vez() {
     const N: usize = 12;
-    let f = Arc::new(Fixture::nueva("import-paralelo"));
+    let f = Fixture::nueva("import-paralelo");
     let (bare, a) = f.remoto_y_clon();
     let b = f.otro_clon(&bare, "clon-b");
-    let barrera = Arc::new(Barrier::new(2));
-    let hilos: Vec<_> = [("lote-a", a), ("lote-b", b)]
+    let lotes: Vec<_> = [("lote-a", a), ("lote-b", b)]
         .into_iter()
         .map(|(nombre, dir)| {
-            let f = Arc::clone(&f);
-            let barrera = Arc::clone(&barrera);
             let ruta = fichero(&f, &format!("{nombre}.md"), &lote(nombre, 1, N, |_| None));
-            std::thread::spawn(move || {
-                barrera.wait();
-                for _ in 0..10 {
-                    let (codigo, out, err) = importar(&f, &dir, &ruta, &[]);
-                    // `agotada` (5) es «reintenta, nada escrito».
-                    if codigo == Some(5) {
-                        continue;
-                    }
-                    assert_eq!(codigo, Some(0), "{out} {err}");
-                    return valor(&out, "ids").unwrap().to_owned();
-                }
-                panic!("agotada 10 veces");
-            })
+            (dir, ruta)
         })
         .collect();
-    let listas: Vec<Vec<u32>> = hilos
-        .into_iter()
-        .map(|h| {
-            h.join()
-                .unwrap()
-                .split(',')
-                .map(|id| id.trim_start_matches("TASK-").parse().unwrap())
-                .collect()
-        })
-        .collect();
+    let listas: Vec<Vec<u32>> = a_la_vez(lotes, |(dir, ruta)| {
+        for _ in 0..10 {
+            let (codigo, out, err) = importar(&f, &dir, &ruta, &[]);
+            // `agotada` (5) es «reintenta, nada escrito».
+            if codigo == Some(5) {
+                continue;
+            }
+            assert_eq!(codigo, Some(0), "{out} {err}");
+            return valor(&out, "ids").unwrap().to_owned();
+        }
+        panic!("agotada 10 veces");
+    })
+    .into_iter()
+    .map(|ids| {
+        ids.split(',')
+            .map(|id| id.trim_start_matches("TASK-").parse().unwrap())
+            .collect()
+    })
+    .collect();
     for l in &listas {
         assert_eq!(l.len(), N);
         assert!(l.windows(2).all(|w| w[1] == w[0] + 1), "hueco en {l:?}");

@@ -115,10 +115,7 @@ pub(crate) fn json_de<T: Serialize>(v: &T) -> Vec<u8> {
 
 /// Borra el fichero `r`. Que no exista no es un fallo.
 pub(crate) fn quitar_si_existe(r: &Path) -> std::io::Result<()> {
-    match std::fs::remove_file(r) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
-        _ => Ok(()),
-    }
+    crate::escritura::si_existia(std::fs::remove_file(r))
 }
 
 /// Carpeta del progreso del repo cuya carpeta comun de git es `comun`.

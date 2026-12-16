@@ -14,7 +14,7 @@ use comun::adaptadores::{self, issue, issues_en, persona_en};
 use comun::http_mock::{Mock, Simulada, serie};
 use comun::plataforma::{Doble, Parcial};
 use comun::tareas::tarea_con;
-use comun::{Fixture, escribir};
+use comun::{Fixture, escribir, sin_hora};
 use tc2::Salida;
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado;
@@ -116,24 +116,6 @@ fn prs() -> Vec<PrAbierto> {
             borrador: false,
         },
     ]
-}
-
-/// `s` con cada hora UTC `AAAA-MM-DDTHH:MM:SSZ` cambiada por `HORA`: la de
-/// la ultima sincronizacion (F3-5b) es de cada clon.
-fn sin_hora(s: &str) -> String {
-    let mut o = String::new();
-    let mut i = 0;
-    while i < s.len() {
-        if s.get(i..i + 20).is_some_and(comun::es_hora) {
-            o.push_str("HORA");
-            i += 20;
-        } else {
-            let c = s[i..].chars().next().unwrap();
-            o.push(c);
-            i += c.len_utf8();
-        }
-    }
-    o
 }
 
 /// C1: dos clones con el mismo `commit=` y la misma respuesta (falsa) de la
@@ -385,6 +367,7 @@ fn status_no_construye_adaptador_y_board_aguanta_los_fallos() {
     let estado_entero = "\"en-diseno\":[\"TASK-006\"],\"en-curso\":[\"TASK-002\"],\"en-revision\":[\"TASK-003\",\"TASK-004\"],\"listas\":[\"TASK-005\"]";
     for (r, nombre) in [
         (Err(Consulta::NoConfigurada), "no-configurada"),
+        (Err(Consulta::ApiOtroHost), "api-otro-host"),
         (Err(Consulta::SinCredenciales), "sin-credenciales"),
         (
             Ok(Err(Informe::nuevo("prs-abiertos", Resultado::Sinred))),
@@ -462,7 +445,7 @@ fn board_con_la_plataforma_de_produccion() {
     // el «ssh» sirve el remoto bare, como en `tests/toma.rs`, para que el
     // `fetch` de F3-5b no salga sin red.
     let ssh = f.entorno_ssh();
-    let con_ssh: Vec<(&str, &str)> = ssh
+    let mut con_ssh: Vec<(&str, &str)> = ssh
         .iter()
         .map(|(k, v)| {
             (
@@ -471,6 +454,29 @@ fn board_con_la_plataforma_de_produccion() {
             )
         })
         .collect();
+    // El mock escucha en 127.0.0.1 y `origin` es un host inventado: la
+    // maquina lo declara en su lista local (TASK-191). Sin ella, N2:
+    // `plataforma=api-otro-host`, el aviso nombra `TC2_API_HOSTS` y el
+    // mock no recibe nada.
+    let (c, out, err) = tc2(
+        &f,
+        &clon,
+        "es",
+        &["board", "--json"],
+        &[
+            con_ssh.clone(),
+            vec![("TC2_TOKEN_AGENTE", "token-de-prueba")],
+        ]
+        .concat(),
+    );
+    assert_eq!(c, Some(0), "{out}");
+    assert!(out.contains("\"plataforma\":\"api-otro-host\""), "{out}");
+    assert!(err.contains("TC2_API_HOSTS"), "{err}");
+    assert!(
+        m.recibidas().is_empty(),
+        "N2: el token salio hacia otro host"
+    );
+    con_ssh.push(("TC2_API_HOSTS", "127.0.0.1"));
     let mut token = vec![("TC2_TOKEN_AGENTE", "token-de-prueba")];
     token.extend_from_slice(&con_ssh);
     // H5 de la revision 1 de TASK-079: una vez (1 de 4, con la maquina
@@ -772,6 +778,31 @@ fn linea_json(s: &Salida) -> String {
         l += &format!(" {k}={}", x.as_str().unwrap_or_default());
     }
     l
+}
+
+/// TASK-191 (ronda 2 de revision): con la API en otro host, `espejo` no
+/// manda a configurar la clave `plataforma` (ya esta), sino a declarar el
+/// host en `TC2_API_HOSTS`; y no habla con nadie.
+#[test]
+fn espejo_con_la_api_en_otro_host_nombra_tc2_api_hosts() {
+    let _serie = serie();
+    let f = Fixture::nueva("espejo-api-otro-host");
+    let (_, clon, _) = con_estado(&f);
+    let g = f.git();
+    let conectar = |_: &Personas| Err(Consulta::ApiOtroHost);
+    let e = Entorno {
+        dir: &clon,
+        git: &g,
+        conectar: &conectar,
+    };
+    let s = tc2::espejo::orden(&[], true, Idioma::Es, &e);
+    assert_ne!(s.codigo, 0, "{}", s.stdout);
+    assert_eq!(
+        linea_json(&s),
+        "espejo rechazada causa=api-otro-host motivo=plataforma"
+    );
+    assert!(s.stderr.contains("TC2_API_HOSTS"), "{}", s.stderr);
+    assert!(!s.stderr.contains("configura la clave"), "{}", s.stderr);
 }
 
 /// F8-4, C1a de TASK-061c: con la persona, `espejo ok issue=41 commit=<12>`

@@ -464,6 +464,9 @@ struct Lote<'a> {
     diario: Option<Diario>,
     /// El estado leido al empezar (el historico del progreso).
     vista: estado::Vista<'a>,
+    /// El origen del check `verificacion` (TASK-207): `None` si la
+    /// configuracion no da uno fijo (GitLab, o sin plataforma).
+    verificacion: Option<u64>,
 }
 
 impl<'a> Lote<'a> {
@@ -503,6 +506,11 @@ impl<'a> Lote<'a> {
         let refs: Vec<&Tarea> = tareas.iter().map(|(t, _)| t).collect();
         let plan = planificar::planificar(&rama, &refs, &externas, &config);
         let diario = diario::leer(&vista, &p.nombre).map_err(|f| f.informe(NOMBRE))?;
+        let verificacion = config
+            .plataforma
+            .as_ref()
+            .and_then(|c| crate::plataforma::puertas::origenes(c.proveedor, c.revisor_id).ok())
+            .and_then(|o| o.de("verificacion"));
         Ok(Self {
             e,
             p,
@@ -512,6 +520,7 @@ impl<'a> Lote<'a> {
             plan,
             diario,
             vista,
+            verificacion,
         })
     }
 
@@ -716,7 +725,11 @@ impl<'a> Lote<'a> {
         });
         let hecho = match que {
             QueProgreso::Escribir => {
-                let recien = (etapa == "integrar").then(|| i.valor("tarea")).flatten();
+                // Solo una integracion hecha: la espera de `verificacion`
+                // tambien es `etapa=integrar` (MEN-1 de TASK-207).
+                let recien = (etapa == "integrar" && i.resultado == Resultado::Ok)
+                    .then(|| i.valor("tarea"))
+                    .flatten();
                 self.escribir_progreso(recien)
             }
             QueProgreso::Borrar => {
@@ -912,7 +925,11 @@ impl<'a> Lote<'a> {
 
     /// `integrar-en-lote` del PR `pr` de `id` en `sha` (el revisado), si la
     /// rama de la tarea en `origin` sigue en el (D5a: la guarda de
-    /// procedencia acotada; el CAS lo hace la plataforma).
+    /// procedencia acotada; el CAS lo hace la plataforma) y su check
+    /// `verificacion` esta en verde (TASK-207: la revision IA en verde no
+    /// basta; `lote/*` no tiene puerta que lo exija). En rojo, `sin-verde`
+    /// (la aparta con `verificacion-en-rojo`); en curso o sin publicar,
+    /// espera (`verificacion-pendiente`); sin origen o sin leer, para.
     fn integrar(&self, id: &str, pr: u64, sha: &str) -> Result<Informe, Informe> {
         let b = self.e.base;
         if self.punta_de(id)?.as_deref() != Some(sha) {
@@ -922,6 +939,38 @@ impl<'a> Lote<'a> {
                 .con("pr", pr.to_string()));
         }
         let p = (self.e.conectar)()?;
+        let verificacion = match self.verificacion {
+            Some(origen) => revision::estado_de_check(&*p, pr, "verificacion", origen),
+            None => "sin-origen",
+        };
+        let detenida = |motivo: &str, m: &'static crate::i18n::Texto| {
+            self.parar(motivo, Mensaje::nuevo(m))
+                .con("tarea", id)
+                .con("pr", pr.to_string())
+        };
+        match verificacion {
+            "ok" => {}
+            "fallo" => return Ok(detenida("sin-verde", &txt::VERIFICACION_ROJA)),
+            "pendiente" => {
+                return Ok(linea(Resultado::Esperando, "integrar", Accion::Continuar)
+                    .con("tarea", id)
+                    .con("pr", pr.to_string())
+                    .con("motivo", "verificacion-pendiente")
+                    .diagnostico(Mensaje::nuevo(&txt::VERIFICACION_PENDIENTE)));
+            }
+            "sin-origen" => {
+                return Ok(detenida(
+                    "verificacion-sin-origen",
+                    &txt::VERIFICACION_SIN_ORIGEN,
+                ));
+            }
+            _ => {
+                return Ok(detenida(
+                    "verificacion-sin-leer",
+                    &txt::VERIFICACION_SIN_LEER,
+                ));
+            }
+        }
         let r = p.integrar_en_lote(pr, sha, id, &self.rama);
         if r.resultado != Resultado::Ok {
             let motivo = match r.valor("motivo") {

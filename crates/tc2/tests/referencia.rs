@@ -279,6 +279,84 @@ fn ordenes_de_las_guias_pasan_el_parser() {
     );
 }
 
+/// TASK-195a (tropiezos G1-G3 del ensayo de TASK-071b): cada guia dice lo
+/// que `tc2` exige a la persona, en el paso en que lo exige.
+/// - G1: `identidad` en su terminal con `TC2_TOKEN_PERSONA`, antes de `plan`.
+/// - G2: `approve` con la clave de firma de Git, entre `approve` y `start`.
+/// - G3: `finish` exige el informe de `revision-ia` (`regla-4d-sin-informe`)
+///   y enlaza la guia que instala el workflow, que existe.
+#[test]
+fn guias_dicen_lo_que_exige_a_la_persona() {
+    for (_, fichero) in GUIAS {
+        let guia = std::fs::read_to_string(ruta(fichero))
+            .unwrap()
+            .replace("\r\n", "\n");
+        let pos = |buscado: &str| {
+            guia.find(buscado)
+                .unwrap_or_else(|| panic!("{fichero} sin «{buscado}»"))
+        };
+        let plan = pos("\ntc2 plan TASK-001");
+        let identidad = pos("\ntc2 identidad");
+        assert!(identidad < plan, "{fichero}: identidad va despues de plan");
+        let tramo = &guia[identidad..plan];
+        for buscado in ["TC2_TOKEN_PERSONA", "terminal", "identidad cache=falta"] {
+            assert!(
+                tramo.contains(buscado),
+                "{fichero}: «{buscado}» no va entre identidad y plan"
+            );
+        }
+        let approve = pos("\ntc2 approve TASK-001\n");
+        let start = pos("\ntc2 start TASK-001");
+        let tramo = &guia[plan..start];
+        assert!(
+            plan < approve && approve < start,
+            "{fichero}: orden de pasos"
+        );
+        for buscado in ["TC2_TOKEN_PERSONA", "gpg.format", "user.signingkey"] {
+            assert!(
+                tramo.contains(buscado),
+                "{fichero}: «{buscado}» no va con approve"
+            );
+        }
+        let finish = pos("\ntc2 finish TASK-001");
+        // TASK-195b (G7): `finish` lo lanza la persona, como approve.
+        // El parrafo justo antes del bloque de `finish` (MEN-1 de la revision).
+        let antes = &guia[pos("\n## 5")..finish];
+        let antes = &antes[..antes.rfind("\n```").unwrap_or(antes.len())];
+        let cierre = &antes[antes.rfind("\n\n").unwrap_or(0)..];
+        assert!(
+            cierre.contains("TC2_TOKEN_PERSONA"),
+            "{fichero}: finish no dice que lo lanza la persona"
+        );
+        let tramo = &guia[finish..];
+        // Hasta el siguiente encabezado, del nivel que sea.
+        let fin = tramo.find("\n#").unwrap_or(tramo.len());
+        let tramo = &tramo[..fin];
+        for buscado in [
+            "revision-ia",
+            "regla-4d-sin-informe",
+            "](ci/revision-ia.md",
+            "revision-ia=ok",
+        ] {
+            assert!(
+                tramo.contains(buscado),
+                "{fichero}: «{buscado}» no va tras finish"
+            );
+        }
+        // El enlace de la entrada lleva a la seccion que instala el workflow,
+        // y esa seccion sigue existiendo con ese titulo.
+        assert!(
+            guia.contains("](ci/revision-ia.md#lo-que-hay-que-crear-la-persona)"),
+            "{fichero}: sin el enlace a la seccion que instala el workflow"
+        );
+        let revision = std::fs::read_to_string(ruta("ci/revision-ia.md")).unwrap();
+        assert!(
+            revision.contains("\n## Lo que hay que crear (la persona)"),
+            "docs/ci/revision-ia.md sin la seccion del ancla"
+        );
+    }
+}
+
 /// Criterio 1 de TASK-062b: las dos guias caben en el tope y estan
 /// enlazadas desde el README y desde la referencia de su idioma.
 #[test]

@@ -41,14 +41,28 @@ impl Fixture {
     /// Entorno de git con el «ssh» que sirve el remoto bare de la fixture
     /// (`upload-pack` para leer, `receive-pack` para publicar).
     pub fn entorno_ssh(&self) -> Vec<(OsString, OsString)> {
+        self.entorno_con_ssh(&self.guion_ssh(""))
+    }
+
+    /// [`Fixture::entorno_ssh`] que apunta una linea en `registro` por cada
+    /// intento de publicar (`receive-pack`) y espera 1 s antes de servirlo,
+    /// para que publicaciones lanzadas a la vez se solapen (TASK-066b).
+    pub fn entorno_ssh_con_registro(&self, registro: &Path) -> Vec<(OsString, OsString)> {
+        let r = registro.to_string_lossy().replace('\\', "/");
+        self.entorno_con_ssh(&self.guion_ssh(&format!("echo push >> \"{r}\"; sleep 1; ")))
+    }
+
+    /// Guion del «ssh» que sirve el remoto bare de la fixture; `antes` va
+    /// delante de servir cada `receive-pack`.
+    fn guion_ssh(&self, antes: &str) -> String {
         let bare = self
             .raiz
             .join("remoto.git")
             .to_string_lossy()
             .replace('\\', "/");
-        self.entorno_con_ssh(&format!(
-            "sh -c 'case \"$2\" in *receive-pack*) exec git receive-pack \"$0\";; *) exec git upload-pack \"$0\";; esac' '{bare}'"
-        ))
+        format!(
+            "sh -c 'case \"$2\" in *receive-pack*) {antes}exec git receive-pack \"$0\";; *) exec git upload-pack \"$0\";; esac' '{bare}'"
+        )
     }
 
     /// Entorno de git cuyo «ssh» no llega al host, como sin red.
@@ -172,6 +186,30 @@ impl Fixture {
         self.crudo(&d, &["remote", "set-url", "origin", ORIGIN]);
         d
     }
+
+    /// Otro clon del remoto con `origin` en GitHub, identificado como la
+    /// persona `id`/`login`.
+    pub fn clon_de(&self, bare: &Path, nombre: &str, id: u64, login: &str) -> PathBuf {
+        let d = self.clon_github(bare, nombre);
+        identificar(&d, id, login);
+        d
+    }
+
+    /// [`Fixture::preparar`] (clon `a`, de ana) y un clon por cada persona
+    /// de `otros` (`b`, `c`...), cada uno con su identidad (TASK-066a).
+    pub fn equipo<const N: usize>(
+        &self,
+        p: &Preparar<'_>,
+        otros: [(u64, &str); N],
+    ) -> (PathBuf, PathBuf, [PathBuf; N]) {
+        let (bare, a) = self.preparar(p);
+        let clones = std::array::from_fn(|i| {
+            let (id, login) = otros[i];
+            let nombre = char::from(b'b' + u8::try_from(i).unwrap()).to_string();
+            self.clon_de(&bare, &nombre, id, login)
+        });
+        (bare, a, clones)
+    }
 }
 
 /// Escenario de [`Fixture::preparar`]: `personas.yml`, `config.yml` y las
@@ -227,6 +265,20 @@ pub fn con_fila(antes: &str, despues: &str, fase: &str, por: &str) -> String {
     )
 }
 
+/// Escribe `ficheros` en el worktree de `id` del clon `dir`, los guarda en
+/// un commit y, si `publicar`, empuja `rama`.
+pub fn tocar(f: &Fixture, dir: &Path, id: &str, rama: &str, ficheros: &[&str], publicar: bool) {
+    let wt = worktree(dir, id);
+    for r in ficheros {
+        escribir(&wt, r, &format!("de {id}\n"));
+        f.crudo(&wt, &["add", "--", r]);
+    }
+    f.crudo(&wt, &["commit", "-q", "-m", &format!("trabajo de {id}")]);
+    if publicar {
+        f.git_ssh(&wt, &["push", "-q", "origin", rama]);
+    }
+}
+
 /// Worktree de la tarea `id` en el clon `dir`.
 pub fn worktree(dir: &Path, id: &str) -> PathBuf {
     dir.join(".taskcodetwo").join("worktrees").join(id)
@@ -258,6 +310,18 @@ pub fn como_persona(
     cuenta: Cuenta,
     op: impl FnOnce(&Entorno<'_>) -> Informe,
 ) -> String {
+    como_persona_en(dir, entorno, cuenta, tc2::fecha::ahora(), op)
+}
+
+/// [`como_persona`] con el reloj en `ahora` (segundos): p. ej. pasado el
+/// umbral de dias sin actividad, sin reescribir nada publicado (TASK-066c).
+pub fn como_persona_en(
+    dir: &Path,
+    entorno: Vec<(OsString, OsString)>,
+    cuenta: Cuenta,
+    ahora: u64,
+    op: impl FnOnce(&Entorno<'_>) -> Informe,
+) -> String {
     let g = Git::nuevo().con_entorno(entorno);
     let q = move || -> Result<Quien, Informe> { Ok(Quien::Persona(cuenta.clone())) };
     let e = Entorno {
@@ -265,7 +329,7 @@ pub fn como_persona(
         git: &g,
         quien: &q,
         catalogo: &sin_catalogo,
-        ahora: tc2::fecha::ahora(),
+        ahora,
     };
     op(&e).linea()
 }

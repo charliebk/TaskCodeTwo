@@ -18,7 +18,7 @@ use std::process::Output;
 use comun::{
     Fixture, escribir,
     ops::sin_catalogo,
-    remoto::{Preparar, editar, identificar, worktree},
+    remoto::{Preparar, editar, tocar, worktree},
     texto, valor,
 };
 use tc2::contrato::Resultado;
@@ -63,20 +63,6 @@ fn start(f: &Fixture, dir: &Path, id: &str) -> (String, String) {
     (out.trim_end().to_owned(), err)
 }
 
-/// Escribe `ficheros` en el worktree de `id`, los guarda en un commit y, si
-/// `publicar`, empuja la rama.
-fn tocar(f: &Fixture, dir: &Path, id: &str, rama: &str, ficheros: &[&str], publicar: bool) {
-    let wt = worktree(dir, id);
-    for r in ficheros {
-        escribir(&wt, r, &format!("de {id}\n"));
-        f.crudo(&wt, &["add", "--", r]);
-    }
-    f.crudo(&wt, &["commit", "-q", "-m", &format!("trabajo de {id}")]);
-    if publicar {
-        f.git_ssh(&wt, &["push", "-q", "origin", rama]);
-    }
-}
-
 /// Lo que deja la escena comun.
 struct Escena {
     f: Fixture,
@@ -99,13 +85,14 @@ fn escena(
     antes: impl FnOnce(&Fixture, &Path),
 ) -> Escena {
     let f = Fixture::nueva(nombre);
-    let (bare, a) = f.preparar(&Preparar {
-        personas: PERSONAS,
-        altas: &[&["Uno"], &["Dos"], &["Tres"]],
-        ..Default::default()
-    });
-    let b = f.clon_github(&bare, "b");
-    identificar(&b, 1002, "luis");
+    let (bare, a, [b]) = f.equipo(
+        &Preparar {
+            personas: PERSONAS,
+            altas: &[&["Uno"], &["Dos"], &["Tres"]],
+            ..Default::default()
+        },
+        [(1002, "luis")],
+    );
     start(&f, &a, "TASK-001");
     tocar(&f, &a, "TASK-001", RAMA_1, de_ana, true);
     antes(&f, &a);

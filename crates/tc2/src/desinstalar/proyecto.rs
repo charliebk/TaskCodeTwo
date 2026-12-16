@@ -20,7 +20,6 @@ use crate::huella::{self, RAMA_ESTADO};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::desinstalar as txt;
 use crate::lectura::opcional;
-use crate::plan_dato::externo;
 
 /// Si la carpeta `dir` esta dentro de `ruta` (o es ella).
 fn dentro(dir: &Path, ruta: &Path) -> bool {
@@ -158,11 +157,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
     if let Some(bytes) = opcional(NOMBRE, &exclude)?
         && let Ok(texto) = String::from_utf8(bytes.clone())
     {
-        let propias = huella::LINEAS_EXCLUDE;
-        let nuevo: String = texto
-            .split_inclusive('\n')
-            .filter(|l| !propias.iter().any(|p| l.trim() == *p))
-            .collect();
+        let nuevo = crate::git::rama::sin_lineas(&texto, &huella::LINEAS_EXCLUDE);
         if nuevo != texto {
             v.push(Accion::con_efecto(
                 t(&exclude),
@@ -375,10 +370,7 @@ pub(super) fn cerrojo_libre(c: &Contexto<'_>) -> Result<(), Informe> {
 // hueco `{error}` de `FALLO_AL_APLICAR` (A7-07): se traduce al escribir.
 
 pub(super) fn quitar_worktree(git: &Git, principal: &Path, ruta: &Path) -> Result<(), Mensaje> {
-    let r = ruta.to_str().ok_or_else(|| externo(t(ruta)))?;
-    exigir(git, principal, NOMBRE, Subcomando::Worktree, &["remove", r])
-        .map(|_| ())
-        .map_err(|i| i.mensaje())
+    crate::git::quitar_en(git, principal, NOMBRE, ruta).map_err(|i| i.mensaje())
 }
 
 pub(super) fn podar(git: &Git, principal: &Path) -> Result<(), Mensaje> {
@@ -400,12 +392,5 @@ pub(super) fn borrar_ref(git: &Git, principal: &Path, r: &str, sha: &str) -> Res
 }
 
 pub(super) fn borrar_rama(git: &Git, principal: &Path, sha: &str) -> Result<(), Mensaje> {
-    let s = git
-        .borrar_rama(principal, crate::git::RamaPropia::Estado, sha)
-        .map_err(|e| e.mensaje())?;
-    if s.exito() {
-        Ok(())
-    } else {
-        Err(externo(s.primera_linea_error()))
-    }
+    crate::git::rama::borrar_propia(git, principal, crate::git::RamaPropia::Estado, sha)
 }

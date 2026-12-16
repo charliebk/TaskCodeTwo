@@ -7,6 +7,7 @@
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
 pub mod adaptadores;
+pub mod catalogo;
 pub mod git;
 pub mod http_mock;
 pub mod instantanea;
@@ -15,7 +16,9 @@ pub mod ops;
 pub mod plataforma;
 pub mod remoto;
 pub mod tareas;
+pub mod terminar;
 pub mod toolsaweb;
+pub mod verificacion;
 
 #[allow(unused_imports)] // cada fichero de tests usa una parte
 pub use instantanea::instantanea;
@@ -28,6 +31,7 @@ pub use lanzador::{
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::Barrier;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tc2::contrato::{Informe, Resultado};
@@ -264,6 +268,30 @@ pub fn es_hora(h: &str) -> bool {
     tc2::fecha::segundos_de(h).is_some()
 }
 
+/// `s` con cada hora UTC `AAAA-MM-DDTHH:MM:SSZ` cambiada por `HORA`: la de
+/// la ultima sincronizacion (F3-5b) es de cada clon.
+pub fn sin_hora(s: &str) -> String {
+    let mut o = String::new();
+    let mut i = 0;
+    while i < s.len() {
+        if s.get(i..i + 20).is_some_and(es_hora) {
+            o.push_str("HORA");
+            i += 20;
+        } else {
+            let c = s[i..].chars().next().unwrap();
+            o.push(c);
+            i += c.len_utf8();
+        }
+    }
+    o
+}
+
+/// El objeto `claves` de una salida `--json` de `tc2`.
+pub fn claves_json(json: &str) -> serde_json::Value {
+    let v: serde_json::Value = serde_json::from_str(json).unwrap_or_else(|e| panic!("{e}: {json}"));
+    v["claves"].clone()
+}
+
 /// Comprueba el contrato de salida de F1-4 (decision 4) en una salida.
 pub fn contrato(i: &Informe) {
     for s in [i.salida(false), i.salida(true)] {
@@ -413,9 +441,9 @@ pub fn registro_permitido(registro: &[String]) {
 }
 
 /// Carpeta de Claude Code falsa en `raiz` con el plugin `taskcode-plugin`
-/// habilitado, sus agentes de brainstorm (menos los de `sin`) y las cinco
-/// revisoras con su bloque yaml (F4-6: la
-/// seleccion elige entre lo instalado). Devuelve la carpeta para
+/// habilitado y sus agentes de brainstorm (menos los de `sin`), y el de
+/// TaskCodeTwo con las cinco revisoras de `plugin/skills` (F4-6: la
+/// seleccion elige entre lo instalado; TASK-202a). Devuelve la carpeta para
 /// `CLAUDE_CONFIG_DIR`.
 pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
     let claude = raiz.join("claude");
@@ -442,15 +470,26 @@ pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
         ".claude-plugin/plugin.json",
         "{\"name\": \"taskcode-plugin\"}",
     );
-    // Las cinco revisoras con su bloque yaml (fixtures de la 0.16.2).
-    let revisoras = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/revisoras/skills");
+    // Las cinco revisoras viven en el plugin de TaskCodeTwo (TASK-202a): las
+    // de `plugin/skills` del repo, instaladas junto a la 0.16.
+    let tc2 = raiz.join("cache-taskcodetwo");
+    escribir(
+        &tc2,
+        ".claude-plugin/plugin.json",
+        "{\"name\": \"taskcodetwo\"}",
+    );
+    let revisoras = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugin/skills");
     for d in std::fs::read_dir(&revisoras).unwrap().flatten() {
         let n = d.file_name().to_string_lossy().into_owned();
+        if !n.ends_with("-reviewer") {
+            continue;
+        }
         let texto = std::fs::read_to_string(d.path().join("SKILL.md")).unwrap();
-        escribir(&cache, &format!("skills/{n}/SKILL.md"), &texto);
+        escribir(&tc2, &format!("skills/{n}/SKILL.md"), &texto);
     }
     let instalados = serde_json::json!({"version": 2, "plugins": {
-        "taskcode-plugin@tc": [{"scope": "user", "installPath": cache, "version": "0.16.2"}]
+        "taskcode-plugin@tc": [{"scope": "user", "installPath": cache, "version": "0.16.2"}],
+        "taskcodetwo@tc2": [{"scope": "user", "installPath": tc2, "version": "0.1.0"}]
     }});
     escribir(
         &claude,
@@ -460,7 +499,43 @@ pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
     escribir(
         &claude,
         "settings.json",
-        "{\"enabledPlugins\": {\"taskcode-plugin@tc\": true}}",
+        "{\"enabledPlugins\": {\"taskcode-plugin@tc\": true, \"taskcodetwo@tc2\": true}}",
     );
     claude
+}
+
+/// `d` o, mientras su codigo sea 5 (`agotada`: «reintenta, nada escrito»),
+/// lo que de `otra_vez`, como mucho 10 veces (TASK-066d).
+pub fn hasta_no_agotada<T>(
+    mut d: T,
+    codigo: impl Fn(&T) -> Option<i32>,
+    otra_vez: impl Fn() -> T,
+) -> T {
+    for _ in 0..10 {
+        if codigo(&d) != Some(5) {
+            break;
+        }
+        d = otra_vez();
+    }
+    d
+}
+
+/// `trabajo` sobre cada entrada en su propio hilo, soltados a la vez por una
+/// barrera (TASK-066a): los resultados, en el orden de `entradas`. Un panico
+/// en un hilo se propaga al test.
+pub fn a_la_vez<E: Send, T: Send>(entradas: Vec<E>, trabajo: impl Fn(E) -> T + Sync) -> Vec<T> {
+    let barrera = Barrier::new(entradas.len());
+    let (barrera, trabajo) = (&barrera, &trabajo);
+    std::thread::scope(|s| {
+        let hilos: Vec<_> = entradas
+            .into_iter()
+            .map(|e| {
+                s.spawn(move || {
+                    barrera.wait();
+                    trabajo(e)
+                })
+            })
+            .collect();
+        hilos.into_iter().map(|h| h.join().unwrap()).collect()
+    })
 }

@@ -10,6 +10,14 @@ crate::i18n::textos! {
         es: "argumento prohibido para la capa: {sub} con entrada por stdin (solo cat-file, hash-object -w --no-filters --stdin-paths y update-index --add -z --index-info con indice temporal)",
         en: "argument not allowed for the layer: {sub} with stdin input (only cat-file, hash-object -w --no-filters --stdin-paths and update-index --add -z --index-info with a temporary index)",
     }
+    SIN_SALIDA_CRUDA {
+        es: "argumento prohibido para la capa: {sub} con salida en bytes (solo ls-tree)",
+        en: "argument not allowed for the layer: {sub} with byte output (only ls-tree)",
+    }
+    SALIDA_INESPERADA {
+        es: "git devolvio una salida que no se entiende: {salida}",
+        en: "git returned output that cannot be parsed: {salida}",
+    }
     CAT_FILE_INCOMPLETO {
         es: "git cat-file --batch devolvio una salida que no se entiende",
         en: "git cat-file --batch returned output that cannot be parsed",
@@ -45,6 +53,10 @@ crate::i18n::textos! {
     RUTA_INVALIDA_EN_ESTADO {
         es: "ruta invalida en la rama de estado: {ruta}",
         en: "invalid path in the state branch: {ruta}",
+    }
+    RUTA_NO_UTF8 {
+        es: "una ruta del arbol no es UTF-8 ({ruta}); renombrala antes de seguir, porque copiarla le cambiaria el nombre",
+        en: "a path in the tree is not UTF-8 ({ruta}); rename it before going on, because copying it would change its name",
     }
     HASH_OBJECT_INCOMPLETO {
         es: "git hash-object no devolvio un hash por fichero",
@@ -97,6 +109,10 @@ crate::i18n::textos! {
     QUE_HACER_DENEGADA {
         es: "el remoto deniega el push: revisa sus reglas, tus permisos o avisa a la persona",
         en: "the remote denies the push: check its rules, your permissions or tell the person",
+    }
+    QUE_HACER_HOOK_LOCAL {
+        es: "un hook del proyecto (pre-push) paro el push: corrige lo que dice y vuelve a publicar",
+        en: "a project hook (pre-push) stopped the push: fix what it says and publish again",
     }
     QUE_HACER_ERROR_LOCAL {
         es: "fallo local de git: revisa los permisos de la carpeta del repo",

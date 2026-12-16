@@ -34,6 +34,10 @@ crate::i18n::textos! {
         es: "no se pudo leer un fichero de lo que ejecuta la orden: {error}",
         en: "could not read a file of what the command runs: {error}",
     }
+    CIERRE_VACIO {
+        es: "lo confiado no cubriria lo que ejecuta la orden de {clave}: no nombra por ruta ningun fichero versionado que se ejecute (solo datos como .md o .json, o nada) (p. ej. cargo xtask, python -m x, npm test) o confianza_incluye no casa con ningun fichero, y un cambio de ese codigo seguiria confiado. Declara en confianza_incluye de {ruta} los ficheros que ejecuta (p. ej. «xtask/**» y «Cargo.lock») y vuelve a confiar",
+        en: "what is trusted would not cover what the {clave} command runs: it names no tracked runnable file by path (only data such as .md or .json, or nothing) (e.g. cargo xtask, python -m x, npm test) or confianza_incluye matches no file, and a change to that code would stay trusted. List in confianza_incluye of {ruta} the files it runs (e.g. «xtask/**» and «Cargo.lock») and trust it again",
+    }
     GLOB_INVALIDO {
         es: "el glob «{glob}» de confianza_incluye no es valido ({error}) y no se confia ni se ejecuta nada: corrigelo en {ruta}",
         en: "the glob «{glob}» in confianza_incluye is not valid ({error}) and nothing is trusted or run: fix it in {ruta}",

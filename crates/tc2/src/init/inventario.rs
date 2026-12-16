@@ -769,11 +769,15 @@ fn plataforma(
     let Some(url) = url_origin(c.git, principal, NOMBRE)? else {
         return Ok(Err("sin-remoto".to_owned()));
     };
-    let destino = match detectar(&url, clave.map(|(p, a)| (*p, a.as_str()))) {
+    let credenciales = (c.credenciales)();
+    let destino = match detectar(
+        &url,
+        clave.map(|(p, a)| (*p, a.as_str())),
+        &credenciales.hosts_api(),
+    ) {
         Ok(d) => d,
         Err(i) => return Ok(Err(motivo_de_deteccion(&i))),
     };
-    let credenciales = (c.credenciales)();
     if !credenciales.tiene(Rol::Persona) {
         return Ok(Err("sin-token".to_owned()));
     }

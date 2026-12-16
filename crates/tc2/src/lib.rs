@@ -718,9 +718,10 @@ fn con_plataforma(
     orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
 ) -> Informe {
     let conectar = || -> plataforma::Paso<Box<dyn plataforma::Plataforma>> {
-        let destino = identidad::destino_de(e.git, e.dir)?;
+        let credenciales = plataforma::de_entorno();
+        let destino = identidad::destino_de(e.git, e.dir, &credenciales.hosts_api())?;
         let personas = identidad::personas_de_base(e.git, e.dir)?;
-        identidad::adaptador(destino, plataforma::de_entorno(), personas)
+        identidad::adaptador(destino, credenciales, personas)
     };
     let claude = dir_claude();
     orden(&revision::Entorno {

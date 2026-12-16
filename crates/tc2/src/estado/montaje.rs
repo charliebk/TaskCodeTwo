@@ -156,6 +156,34 @@ pub fn montar_con(git: &Git, dir: &Path, politica: Politica) -> Informe {
     paso(git, dir, politica, true).unwrap_or_else(|i| i.renombrado(OP))
 }
 
+/// Como [`montar`], con el cerrojo del clon ya tomado por quien llama
+/// (`tc2 actualizar --plan`, TASK-187d): no lo toma otra vez, que esperaria
+/// a si mismo. No crea la rama: si no existe, error `RAMA_SIGUE_SIN_EXISTIR`
+/// (la migracion la crea antes con `fijar`). `_cerrojo` solo prueba que hay
+/// un cerrojo tomado; debe ser el del clon de `dir`.
+pub fn montar_bajo(git: &Git, dir: &Path, _cerrojo: &Cerrojo) -> Informe {
+    let hecho = localizar_principal(git, dir).and_then(|principal| {
+        let comun = dir_comun(git, &principal, OP)?;
+        match bajo_cerrojo(git, &principal, &comun)? {
+            Montaje::Hecho(i) => Ok(i),
+            Montaje::Crear => Err(rama_sin_crear()),
+        }
+    });
+    hecho.unwrap_or_else(|i| i.renombrado(OP))
+}
+
+fn rama_sin_crear() -> Informe {
+    Informe::nuevo(OP, Resultado::Error)
+        .diagnostico(Mensaje::nuevo(&txt::RAMA_SIGUE_SIN_EXISTIR).con("rama", RAMA))
+}
+
+/// Lo que deja [`bajo_cerrojo`]: el informe del montaje, o que falta crear
+/// la rama (eso lo decide quien tiene el cerrojo).
+enum Montaje {
+    Hecho(Informe),
+    Crear,
+}
+
 /// `puede_crear`: si puede crear la rama con una transaccion; tras crearla
 /// se vuelve a entrar una vez, ya sin poder crear, para montarla.
 fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<Informe, Informe> {
@@ -175,6 +203,30 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
                 .diagnostico(Mensaje::nuevo(&txt::CERROJO_ERROR).con("error", e.to_string())));
         }
     };
+    match bajo_cerrojo(git, &principal, &comun)? {
+        Montaje::Hecho(i) => Ok(i),
+        Montaje::Crear if !puede_crear => Err(rama_sin_crear()),
+        Montaje::Crear => {
+            // La transaccion toma el cerrojo ella misma: se suelta antes y,
+            // creada la rama, se vuelve a empezar para montarla.
+            drop(cerrojo);
+            // Inicializar no lleva ROADMAP: el primero lo escribe la primera
+            // operacion (con la zona de por defecto).
+            let mut c = Contexto::nuevo(git, &principal, &ninguna, None);
+            c.politica = politica;
+            let i = transaccion(&c, &Inicializar);
+            if !i.resultado.es_exito() {
+                return Ok(i.renombrado(OP));
+            }
+            paso(git, dir, politica, false)
+        }
+    }
+}
+
+/// El montaje con el cerrojo del clon `comun` ya tomado: clasifica, trae la
+/// rama del remoto si hace falta y la monta; si no existe en ningun sitio,
+/// [`Montaje::Crear`].
+fn bajo_cerrojo(git: &Git, principal: &Path, comun: &Path) -> Result<Montaje, Informe> {
     let carpeta = principal.join(CARPETA);
     let ok = |r: Resultado, commit: Option<String>| {
         let i = Informe::nuevo(OP, r).con("rama", RAMA).con("ruta", CARPETA);
@@ -184,41 +236,45 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
         }
     };
 
-    let previsto = previsto_en(git, &principal)?;
+    let previsto = previsto_en(git, principal)?;
     match &previsto {
         Previsto::Montada => {
-            excluir(git, &principal, OP, &format!("/{CARPETA}/"))?;
-            return Ok(ok(Resultado::SinCambios, None));
+            excluir(git, principal, OP, &format!("/{CARPETA}/"))?;
+            return Ok(Montaje::Hecho(ok(Resultado::SinCambios, None)));
         }
         Previsto::OtraRuta(ruta) => {
-            return Ok(Informe::nuevo(OP, Resultado::Rechazada)
-                .con("rama", RAMA)
-                .con("motivo", "montada-en-otra-ruta")
-                .diagnostico(
-                    Mensaje::nuevo(&txt::MONTADA_EN_OTRA_RUTA)
-                        .con("rama", RAMA)
-                        .con("ruta", ruta.display().to_string()),
-                ));
+            return Ok(Montaje::Hecho(
+                Informe::nuevo(OP, Resultado::Rechazada)
+                    .con("rama", RAMA)
+                    .con("motivo", "montada-en-otra-ruta")
+                    .diagnostico(
+                        Mensaje::nuevo(&txt::MONTADA_EN_OTRA_RUTA)
+                            .con("rama", RAMA)
+                            .con("ruta", ruta.display().to_string()),
+                    ),
+            ));
         }
         Previsto::Ocupada => {
-            return Ok(Informe::nuevo(OP, Resultado::Rechazada)
-                .con("ruta", CARPETA)
-                .con("motivo", "tareas-ocupada")
-                .diagnostico(Mensaje::nuevo(&txt::CARPETA_OCUPADA).con("carpeta", CARPETA)));
+            return Ok(Montaje::Hecho(
+                Informe::nuevo(OP, Resultado::Rechazada)
+                    .con("ruta", CARPETA)
+                    .con("motivo", "tareas-ocupada")
+                    .diagnostico(Mensaje::nuevo(&txt::CARPETA_OCUPADA).con("carpeta", CARPETA)),
+            ));
         }
-        Previsto::SinRed(detalle) => return Ok(sin_red(detalle)),
-        Previsto::Denegada(f, detalle) => return Ok(denegada(*f, detalle)),
+        Previsto::SinRed(detalle) => return Ok(Montaje::Hecho(sin_red(detalle))),
+        Previsto::Denegada(f, detalle) => return Ok(Montaje::Hecho(denegada(*f, detalle))),
         Previsto::Local | Previsto::DelRemoto | Previsto::Crear => {}
     }
     // Un registro de la rama cuya carpeta se borro impide volver a montarla.
-    if worktrees(git, &principal, OP)?
+    if worktrees(git, principal, OP)?
         .iter()
         .any(|w| w.rama.as_deref() == Some(RAMA) && !w.ruta.exists())
     {
-        exigir(git, &principal, OP, Subcomando::Worktree, &["prune"])?;
+        exigir(git, principal, OP, Subcomando::Worktree, &["prune"])?;
     }
 
-    let remoto = hay_remoto(git, &principal, OP)?;
+    let remoto = hay_remoto(git, principal, OP)?;
     let local = format!("refs/heads/{RAMA}");
     let remota = format!("refs/remotes/{REMOTO}/{RAMA}");
 
@@ -226,34 +282,21 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
     if previsto == Previsto::DelRemoto {
         // El mismo `fetch` que la transaccion y la lectura fresca: con
         // exito renueva la marca de la ultima sincronizacion.
-        let marca = Marca::en(&comun);
-        match traer_estado(git, &principal, &marca, crate::fecha::ahora())?.repartir(OP)? {
+        let marca = Marca::en(comun);
+        match traer_estado(git, principal, &marca, crate::fecha::ahora())?.repartir(OP)? {
             Repartida::Hecha => {
-                exigir(git, &principal, OP, Subcomando::Branch, &[RAMA, &remota])?;
+                exigir(git, principal, OP, Subcomando::Branch, &[RAMA, &remota])?;
             }
             // Desaparecio del remoto entre la lectura y el fetch.
             Repartida::SinRama => crear = true,
-            Repartida::SinRed { primera } => return Ok(sin_red(&primera)),
-            Repartida::Denegada { fallo, primera, .. } => return Ok(denegada(fallo, &primera)),
+            Repartida::SinRed { primera } => return Ok(Montaje::Hecho(sin_red(&primera))),
+            Repartida::Denegada { fallo, primera, .. } => {
+                return Ok(Montaje::Hecho(denegada(fallo, &primera)));
+            }
         }
     }
     if crear {
-        if !puede_crear {
-            return Err(Informe::nuevo(OP, Resultado::Error)
-                .diagnostico(Mensaje::nuevo(&txt::RAMA_SIGUE_SIN_EXISTIR).con("rama", RAMA)));
-        }
-        // La transaccion toma el cerrojo ella misma: se suelta antes y,
-        // creada la rama, se vuelve a empezar para montarla.
-        drop(cerrojo);
-        // Inicializar no lleva ROADMAP: el primero lo escribe la primera
-        // operacion (con la zona de por defecto).
-        let mut c = Contexto::nuevo(git, &principal, &ninguna, None);
-        c.politica = politica;
-        let i = transaccion(&c, &Inicializar);
-        if !i.resultado.es_exito() {
-            return Ok(i.renombrado(OP));
-        }
-        return paso(git, dir, politica, false);
+        return Ok(Montaje::Crear);
     }
 
     let ruta = carpeta.to_str().ok_or_else(|| {
@@ -261,17 +304,17 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
     })?;
     exigir(
         git,
-        &principal,
+        principal,
         OP,
         Subcomando::Worktree,
         &["add", "-q", ruta, RAMA],
     )?;
-    excluir(git, &principal, OP, &format!("/{CARPETA}/"))?;
+    excluir(git, principal, OP, &format!("/{CARPETA}/"))?;
     if remoto
-        && let Some(r) = commit_de(git, &principal, OP, &remota)?
-        && let Some(l) = commit_de(git, &principal, OP, &local)?
+        && let Some(r) = commit_de(git, principal, OP, &remota)?
+        && let Some(l) = commit_de(git, principal, OP, &local)?
         && l != r
-        && es_ancestro(git, &principal, OP, &l, &r)?
+        && es_ancestro(git, principal, OP, &l, &r)?
     {
         // Lo publicado va por delante de la rama local: fast-forward.
         let _ = correr(
@@ -283,7 +326,7 @@ fn paso(git: &Git, dir: &Path, politica: Politica, puede_crear: bool) -> Result<
         );
     }
     let head = commit_de(git, &carpeta, OP, "HEAD")?;
-    Ok(ok(Resultado::Ok, head))
+    Ok(Montaje::Hecho(ok(Resultado::Ok, head)))
 }
 
 fn sin_red(detalle: &str) -> Informe {

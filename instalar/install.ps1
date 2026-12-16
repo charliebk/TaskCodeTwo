@@ -176,7 +176,8 @@ function Install-Tc2 {
     if ($version -notmatch '^[0-9A-Za-z.\-]+$') {
         Fallo "version no valida: '$version'" 'usa una version como 2.0.0 o 2.0.0-rc.1'
     }
-    # Un tag de prerelease es v<version>-<sufijo>; el binario lleva <version>.
+    # Un tag de prerelease es v<version>-<sufijo>; el binario lleva <version>,
+    # salvo que la version ya traiga el sufijo (abajo, con SHA256SUMS).
     $versionBin = ($version -split '-', 2)[0]
     $base = $env:TC2_BASE_URL
     if (-not $base) {
@@ -207,6 +208,18 @@ function Install-Tc2 {
         Decir "instalando tc2 $version ($aliasP12) desde $base"
         $sumas = Join-Path $tmp 'SHA256SUMS'
         Get-Descarga "$base/SHA256SUMS" $sumas
+        # Una version con sufijo propio (0.1.0-rc.1, TASK-193b) publica
+        # tc2-<version>-*: si SHA256SUMS lo trae, ese es el binario.
+        $completo = "tc2-$version-$aliasP12.exe"
+        if ($versionBin -cne $version) {
+            foreach ($linea in [IO.File]::ReadAllLines($sumas)) {
+                $partes = $linea -split '  ', 2
+                if ($partes.Count -eq 2 -and $partes[1] -ceq $completo) {
+                    $versionBin = $version
+                    $fichero = $completo
+                }
+            }
+        }
         $esperados = @()
         foreach ($linea in [IO.File]::ReadAllLines($sumas)) {
             $partes = $linea -split '  ', 2
@@ -215,6 +228,7 @@ function Install-Tc2 {
             }
         }
         if ($esperados.Count -ne 1) {
+            if ($fichero -cne $completo) { $fichero = "$completo ni $fichero" }
             Fallo "SHA256SUMS no trae una sola linea para $fichero ($($esperados.Count))" "esa release no tiene binario para ${aliasP12}: prueba otra TC2_VERSION"
         }
         $descargado = Join-Path $tmp $fichero
