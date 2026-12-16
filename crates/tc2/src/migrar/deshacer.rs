@@ -73,7 +73,7 @@ fn ejecutar(g: &Git, dir: &Path) -> Result<Informe, Informe> {
         g,
         &principal,
         &[(RAMA_ESTADO, &congelada), (RAMA_DESHACER, &revert)],
-        "--deshacer",
+        aplicar::Repetir::Deshacer,
     )?;
     Ok(aplicar::pr_pendiente(
         None,

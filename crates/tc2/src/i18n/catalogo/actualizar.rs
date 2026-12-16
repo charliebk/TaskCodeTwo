@@ -180,6 +180,10 @@ crate::i18n::textos! {
         es: "origin/{rama} ya apunta a otro commit que no contiene {sha}, el que se publica (otro clon publico estado entre medias): no se fuerza y la rama de estado nunca se borra. Haz git fetch origin; integra origin/{rama} en la local (o hablalo con quien la publico) y repite {orden}",
         en: "origin/{rama} already points to another commit that does not contain {sha}, the one being published (another clone published state in the meantime): it is not forced and the state branch is never deleted. Run git fetch origin; integrate origin/{rama} into the local one (or talk it over with whoever published it) and run {orden} again",
     }
+    ESTADO_PUBLICADO_DISTINTO {
+        es: "origin/{rama} ya apunta a otro commit que no contiene {sha}, la rama de estado de esta migracion (otra migracion u otro clon publico una rama de estado distinta): no se fuerza ni se borra, y tc2 no puede resolverlo solo; repetir --plan no lo arregla. Compara origin/{rama} con {sha} (git fetch origin y git log origin/{rama}) y decidelo con quien la publico",
+        en: "origin/{rama} already points to another commit that does not contain {sha}, the state branch of this migration (another migration or another clone published a different state branch): it is neither forced nor deleted, and tc2 cannot sort it out on its own; running --plan again does not fix it. Compare origin/{rama} with {sha} (git fetch origin and git log origin/{rama}) and decide it with whoever published it",
+    }
     DESHACER_EXISTENTE {
         es: "ya hay una rama {rama} que no es el revert del merge {merge} (no lleva la linea Deshace: {merge}): no se ha tocado nada. Mirala; si sobra, borrala a mano y repite --deshacer",
         en: "there is already a branch {rama} that is not the revert of the merge {merge} (it lacks the line Deshace: {merge}): nothing was touched. Look at it; if it is not needed, delete it by hand and run --deshacer again",

@@ -17,7 +17,7 @@ use super::marcador::{self, Marcador};
 use super::{Accion, NOMBRE, Plan};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
-use crate::git::remoto::{informe_publicacion, publicar};
+use crate::git::remoto::{consultar_remoto, informe_publicacion, publicar};
 use crate::git::{self, ESPERAS_PUSH, Git, RamaPropia, Subcomando};
 use crate::i18n::catalogo::actualizar as txt;
 use crate::i18n::{Mensaje, Texto};
@@ -267,7 +267,7 @@ fn publicar_marcador(
     let Some(ramas) = ramas_de(m) else {
         return Ok(false);
     };
-    publicar_ramas(g, principal, &ramas, "--plan")
+    publicar_ramas(g, principal, &ramas, Repetir::Plan)
         .map_err(|i| i.con("marcador", marcador::ruta(comun).display().to_string()))
 }
 
@@ -278,16 +278,17 @@ fn publicar_marcador(
 /// motivo=no-fast-forward` (la rama remota diverge, no se reintenta), salvo
 /// que fuera contencion en el remoto (`rechazada motivo=ref-ocupada`:
 /// repetir lo arregla); el resto, con [`informe_publicacion`]. Los
-/// diagnosticos nombran `orden`, la que hay que repetir (`--plan` o
-/// `--deshacer`, TASK-200). Un `sha` rechazado que `origin/<rama>` ya
-/// contiene cuenta como al dia. `true` si alguna se publico (`false`: todas
-/// estaban ya al dia).
+/// diagnosticos nombran la orden que hay que repetir (`repetir`, TASK-200).
+/// Un `sha` rechazado que la punta real de `origin/<rama>` ya contiene
+/// cuenta como al dia ([`contenido_en_origin`]). `true` si alguna se
+/// publico (`false`: todas estaban ya al dia).
 pub(super) fn publicar_ramas(
     g: &Git,
     principal: &Path,
     ramas: &[(&str, &str)],
-    orden: &str,
+    repetir: Repetir,
 ) -> Result<bool, Informe> {
+    let orden = repetir.orden();
     let mut nuevo = false;
     for (rama, sha) in ramas {
         let refspec = format!("{sha}:refs/heads/{rama}");
@@ -295,18 +296,6 @@ pub(super) fn publicar_ramas(
         match p.resultado {
             Resultado::Ok => nuevo = true,
             Resultado::SinCambios => {}
-            // `origin/<rama>` ya contiene `sha` (p. ej. la rama de estado
-            // congelada por `--deshacer` sobre la punta del marcador): no
-            // hay nada que publicar (IMP-2 de la revision de TASK-200b).
-            Resultado::Rechazada
-                if !p.contencion
-                    && git::contiene(
-                        g,
-                        principal,
-                        NOMBRE,
-                        sha,
-                        &format!("refs/remotes/origin/{rama}"),
-                    )? => {}
             // Otro push tenia la ref del remoto: repetir lo arregla.
             Resultado::Rechazada if p.contencion => {
                 return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
@@ -318,14 +307,20 @@ pub(super) fn publicar_ramas(
                             .con("orden", orden),
                     ));
             }
+            // `origin/<rama>` ya contiene `sha` (p. ej. la rama de estado
+            // congelada por `--deshacer` sobre la punta del marcador): no
+            // hay nada que publicar (IMP-2 de la revision de TASK-200b).
+            Resultado::Rechazada if contenido_en_origin(g, principal, rama, sha)? => {}
             // La rama remota ya apunta a otro commit (otro clon, una
             // migracion anterior): reintentar no lo arregla. La rama de
-            // estado nunca se borra: su texto no lo propone.
+            // estado nunca se borra: su texto no lo propone; en `--deshacer`
+            // integrarla y repetir converge (congela sobre ella), en
+            // `--plan` no (publica el SHA del marcador, IMP-4).
             Resultado::Rechazada => {
-                let texto = if *rama == RamaPropia::Estado.nombre() {
-                    &txt::ESTADO_REMOTO_DIVERGE
-                } else {
-                    &txt::RAMA_REMOTA_DIVERGE
+                let texto = match (*rama == RamaPropia::Estado.nombre(), repetir) {
+                    (true, Repetir::Deshacer) => &txt::ESTADO_REMOTO_DIVERGE,
+                    (true, Repetir::Plan) => &txt::ESTADO_PUBLICADO_DISTINTO,
+                    (false, _) => &txt::RAMA_REMOTA_DIVERGE,
                 };
                 return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
                     .con("motivo", "no-fast-forward")
@@ -346,6 +341,41 @@ pub(super) fn publicar_ramas(
         }
     }
     Ok(nuevo)
+}
+
+/// La orden que [`publicar_ramas`] pide repetir.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Repetir {
+    /// `--plan`: publica las ramas del marcador.
+    Plan,
+    /// `--deshacer`: publica el revert y la rama de estado congelada.
+    Deshacer,
+}
+
+impl Repetir {
+    fn orden(self) -> &'static str {
+        match self {
+            Self::Plan => "--plan",
+            Self::Deshacer => "--deshacer",
+        }
+    }
+}
+
+/// Si la punta real de `origin/<rama>` contiene `sha`: la de `ls-remote`,
+/// no la de `refs/remotes/origin/` (`tc2` no hace `fetch` y otro clon pudo
+/// reescribirla, IMP-3 de la revision de TASK-200b), y solo si ese commit
+/// ya esta en el clon. Sin la rama en el remoto, `false`.
+fn contenido_en_origin(g: &Git, principal: &Path, rama: &str, sha: &str) -> Result<bool, Informe> {
+    let salida = consultar_remoto(
+        g,
+        principal,
+        NOMBRE,
+        &["origin", &format!("refs/heads/{rama}")],
+    )?;
+    match salida.split_whitespace().next() {
+        Some(punta) => git::contiene(g, principal, NOMBRE, sha, punta),
+        None => Ok(false),
+    }
 }
 
 /// El PR de la migracion de `m`: [`pr_pendiente`] con el hash del plan,
