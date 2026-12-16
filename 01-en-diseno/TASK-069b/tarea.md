@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-069-f9-7-piloto-topoplanet-actualizado
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -31,3 +31,9 @@ Trabajar de principio a fin con `tc2 auto`, un PR por tarea, las cinco primeras 
 ## Criterios de aceptacion
 - [ ] Cinco tareas de Topoplanet elegidas por Carlos, trabajadas de principio a fin con la 2.0 (`plan`, `approve` por Carlos, `start`, `review`, `finish` con merge de Carlos), con la version de `tc2` en sus `## Transiciones`
 - [ ] El panel de Topoplanet ve esas tareas y sus fechas de cierre tras la primera
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-16T22:25:31Z | plan | automatico | persona | 0.22.0 |
