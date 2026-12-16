@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-064c (en diseño), TASK-091b (en diseño)
-- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-207
+- **En marcha:** TASK-064c (en diseño), TASK-091b (en diseño), TASK-207 (en diseño)
+- **Listas para empezar:** TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -357,4 +357,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 24 | TASK-203 | Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez | — | — | lista para empezar |
 | 25 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | media | — | lista para empezar |
 | 26 | TASK-206 | finish sin salida tras mergear el PR a mano | media | — | lista para empezar |
-| 27 | TASK-207 | el lote no integra con la verificacion en rojo | simple | — | lista para empezar |
+| 27 | TASK-207 | el lote no integra con la verificacion en rojo | simple | — | ▶ en diseño |
