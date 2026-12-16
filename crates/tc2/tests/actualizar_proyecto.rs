@@ -1836,3 +1836,108 @@ fn reanuda_con_head_en_formato_2() {
     publicada(&f, &repo, &h, " reanudada=si", (c, &out, &err));
     assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), develop, "{refs}");
 }
+
+/// C3 de TASK-200a: con el verde publicado, un segundo clon del bare mete
+/// en `develop` un merge ajeno (`--no-ff` de otra rama) y la migracion con
+/// squash (sin segundo padre `formato2`) y lo empuja; el clon hace `fetch`.
+/// `--deshacer` sale `rechazada motivo=sin-merge` (3) y pide `git fetch`, y
+/// `for-each-ref` queda igual en el clon y en el bare, y el marcador
+/// tambien. Despues, con un merge `--no-ff` real de la migracion solo en el
+/// `develop` local (en `origin/develop` sigue el squash), `--deshacer` lo
+/// localiza y sale `rechazada motivo=sin-implementar merge=<ese merge>`
+/// (transitorio hasta TASK-200b), tambien sin tocar nada.
+#[test]
+fn deshacer_sin_merge_no_toca_nada() {
+    let f = Fixture::nueva("actualizar-deshacer-sin-merge");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    let m = publicada(&f, &repo, &h, "", (c, &out, &err));
+    let formato2 = m["formato2"].as_str().unwrap();
+    let b = bare(&f);
+    f.crudo(&repo, &["push", "-q", "origin", "develop"]);
+    let otro = f.otro_clon(&b, "otro");
+    f.crudo(&otro, &["switch", "-q", "-c", "tema"]);
+    escribir(&otro, "TEMA.md", "tema\n");
+    f.crudo(&otro, &["add", "TEMA.md"]);
+    f.crudo(&otro, &["commit", "-q", "-m", "tema"]);
+    f.crudo(&otro, &["switch", "-q", "develop"]);
+    f.crudo(
+        &otro,
+        &["merge", "-q", "--no-ff", "-m", "merge tema", "tema"],
+    );
+    f.crudo(
+        &otro,
+        &["merge", "-q", "--squash", "origin/actualizar/formato-2"],
+    );
+    f.crudo(&otro, &["commit", "-q", "-m", "migracion con squash"]);
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    let foto = || {
+        (
+            f.crudo(&repo, &["for-each-ref"]),
+            f.crudo(&b, &["for-each-ref"]),
+            f.crudo(&repo, &["status", "--porcelain"]),
+            std::fs::read_to_string(&previo).unwrap(),
+        )
+    };
+    let antes = foto();
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--deshacer"]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert_eq!(
+        out, "actualizar rechazada motivo=sin-merge rama=develop\n",
+        "{err}"
+    );
+    assert!(err.contains("git fetch"), "{err}");
+    assert!(err.contains("git revert"), "{err}");
+    assert!(err.contains(formato2), "{err}");
+    assert_eq!(foto(), antes);
+
+    // Un merge `--no-ff` de la migracion solo en el `develop` local.
+    f.crudo(
+        &otro,
+        &[
+            "switch",
+            "-q",
+            "-c",
+            "con-merge",
+            m["sha"].as_str().unwrap(),
+        ],
+    );
+    f.crudo(
+        &otro,
+        &[
+            "merge",
+            "-q",
+            "--no-ff",
+            "-m",
+            "merge migracion",
+            "origin/actualizar/formato-2",
+        ],
+    );
+    f.crudo(
+        &otro,
+        &["merge", "-q", "--no-ff", "-m", "merge tema", "tema"],
+    );
+    f.crudo(&otro, &["push", "-q", "origin", "con-merge"]);
+    let merge = f
+        .crudo(&otro, &["rev-parse", "con-merge^"])
+        .trim()
+        .to_owned();
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+    f.crudo(&repo, &["branch", "-f", "develop", "origin/con-merge"]);
+    let antes = foto();
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--deshacer"]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert_eq!(
+        out,
+        format!("actualizar rechazada motivo=sin-implementar merge={merge}\n"),
+        "{err}"
+    );
+    assert_eq!(foto(), antes);
+}
