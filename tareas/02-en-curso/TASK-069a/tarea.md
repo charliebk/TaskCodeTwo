@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-069-f9-7-piloto-topoplanet-actualizado
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -47,6 +47,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-16T16:16:12Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-16T16:26:39Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-16T16:26:40Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
