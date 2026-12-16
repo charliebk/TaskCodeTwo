@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [cli, github, seguridad]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-207-el-lote-no-integra-con-la-verificacion-e
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -36,6 +36,7 @@ tc2 lote integra una tarea cuyo check verificacion del sha revisado esta en fail
 |---|---|---|---|---|
 | 2026-12-16T00:10:24Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-16T00:14:08Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-16T00:14:41Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
