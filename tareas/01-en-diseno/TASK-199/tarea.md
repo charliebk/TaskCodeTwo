@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-199-tc2-actualizar-push-en-verde-y-esperando
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
-actualizado: 2026-12-15
+actualizado: 2026-12-16
 dependencias: [TASK-064c]
 ---
 ## Objetivo
@@ -30,3 +30,9 @@ Con el criterio en verde, push de la rama de estado y de actualizar/formato-2 co
 - [ ] En verde, el remoto (bare local en el test) tiene taskcodetwo/tareas y actualizar/formato-2 en los SHA del marcador, la linea final es esperando motivo=pr (codigo 7) con la orden para abrir el PR, y el clon queda en actualizar/formato-2 con tareas/ montada (test en crates/tc2/tests/actualizar_proyecto.rs)
 - [ ] El marcador queda con completa: true antes del primer push; un segundo --plan con las dos ramas publicadas sale sin-cambios motivo=terminada, y si falta el push de una la publica sin borrar ni rehacer (test aplicar::tests::terminada_reintenta_el_push_que_falta)
 - [ ] Desaparecen sin-aplicar y txt::SIN_APLICAR (i18n/catalogo/actualizar.rs), con sus usos en tests y en el doc de migrar/aplicar.rs
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-16T05:40:20Z | plan | automatico | persona | 0.22.0 |

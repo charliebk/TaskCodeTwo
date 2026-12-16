@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-065, TASK-069, TASK-093, TASK-199, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-208
+- **En marcha:** TASK-199 (en diseño)
+- **Listas para empezar:** TASK-065, TASK-069, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-208
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -247,7 +247,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-190 | Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1) | — | — | ✅ terminada |
 | — | TASK-191 | plataforma.api solo hacia el host de origin o una lista local (F9-6 N2) | — | — | ✅ terminada |
 | — | TASK-192 | Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) | simple | — | ✅ terminada |
-| 7 | TASK-199 | tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) | — | TASK-064c | lista para empezar |
+| 7 | TASK-199 | tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) | — | TASK-064c | ▶ en diseño |
 | 8 | TASK-200 | tc2 actualizar --deshacer: revert por PR y congelacion (parte c de TASK-064c) | — | TASK-199 | espera a TASK-199 |
 | 9 | TASK-201 | tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c) | — | TASK-200 | espera a TASK-200 |
 | — | TASK-202a | skills en el plugin y prefijo taskcodetwo (parte a de TASK-202) | alta | — | ✅ terminada |
