@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -43,6 +43,7 @@ Objetivo de la tarea entera:
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-16T14:20:33Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-16T14:27:03Z | approve | automatico | persona | 0.22.0 |
 
 ## Coste
 
