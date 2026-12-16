@@ -1128,6 +1128,10 @@ fn publicada(
         err.contains("gh pr create --base develop --head actualizar/formato-2"),
         "{out}{err}"
     );
+    assert!(
+        err.contains("glab mr create --target-branch develop --source-branch actualizar/formato-2"),
+        "{out}{err}"
+    );
     let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
     let m: Value = serde_json::from_str(&std::fs::read_to_string(previo).unwrap()).unwrap();
     assert_eq!(m["completa"], true, "{m}");
@@ -1238,6 +1242,70 @@ fn completa_antes_del_primer_push() {
         out.contains("actualizar sin-cambios motivo=terminada"),
         "{out}{err}"
     );
+}
+
+/// IMP de la revision de TASK-199: `origin/actualizar/formato-2` ya apunta
+/// a un commit ajeno (otro clon, una migracion anterior). El push es un
+/// non-fast-forward: `rechazada motivo=no-fast-forward` con la rama y el
+/// marcador, sin vuelta atras ni consejo de reintentar con red, el
+/// marcador `completa` intacto y la rama de estado publicada. Un segundo
+/// `--plan` da lo mismo sin tocar nada.
+#[test]
+fn rama_remota_divergente_no_fast_forward() {
+    let f = Fixture::nueva("actualizar-plan-no-fast-forward");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let b = bare(&f);
+    let ajeno = f.repo_sin_remoto("ajeno");
+    f.crudo(
+        &ajeno,
+        &[
+            "push",
+            "-q",
+            b.to_str().unwrap(),
+            "develop:refs/heads/actualizar/formato-2",
+        ],
+    );
+    let suyo = f.crudo(&ajeno, &["rev-parse", "HEAD"]);
+    let args = ["actualizar", "--plan", &h, "--config", &ruta];
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    let mut primero = None;
+    for vez in 1..=2 {
+        let (c, out, err) = correr(&repo, f.entorno(), &args);
+        assert_eq!(c, Some(3), "{vez}: {out}{err}");
+        assert!(
+            out.contains(
+                "actualizar rechazada motivo=no-fast-forward rama=actualizar/formato-2 marcador="
+            ),
+            "{vez}: {out}{err}"
+        );
+        assert!(!out.contains("vuelta-atras"), "{vez}: {out}{err}");
+        assert!(
+            err.contains("origin/actualizar/formato-2 ya apunta a otro commit"),
+            "{vez}: {out}{err}"
+        );
+        assert!(!err.contains("reintenta con red"), "{vez}: {out}{err}");
+        let texto = std::fs::read_to_string(&previo).unwrap();
+        let m: Value = serde_json::from_str(&texto).unwrap();
+        assert_eq!(m["completa"], true, "{m}");
+        assert_eq!(
+            f.crudo(&b, &["for-each-ref", "--format=%(refname) %(objectname)"]),
+            format!(
+                "refs/heads/actualizar/formato-2 {}\nrefs/heads/taskcodetwo/tareas {}\n",
+                suyo.trim(),
+                m["estado"].as_str().unwrap()
+            )
+        );
+        assert_eq!(
+            f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
+                .trim(),
+            "actualizar/formato-2"
+        );
+        assert!(repo.join("tareas/.git").exists(), "{out}");
+        match &primero {
+            None => primero = Some(texto),
+            Some(t) => assert_eq!(&texto, t),
+        }
+    }
 }
 
 /// C2 de TASK-187c: si `fijar` no puede crear `actualizar/formato-2` (su
