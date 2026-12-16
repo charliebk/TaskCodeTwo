@@ -127,20 +127,26 @@ crate::i18n::textos! {
         en: "{n} hand-made practices have no place in 2.0 (the lines above); resolve them and simulate again",
     }
     ESPERANDO_PR {
-        es: "la migracion esta puesta y publicada en {estado} y {rama}; falta abrir el PR de {rama} a {base} y mergearlo: gh pr create --base {base} --head {rama} (GitHub) o glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
-        en: "the migration is in place and published on {estado} and {rama}; the PR from {rama} to {base} still has to be opened and merged: gh pr create --base {base} --head {rama} (GitHub) or glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
+        es: "la migracion esta puesta y publicada en {estado} y {rama}; falta abrir el PR de {rama} a {base} y mergearlo: {abrir}",
+        en: "the migration is in place and published on {estado} and {rama}; the PR from {rama} to {base} still has to be opened and merged: {abrir}",
+    }
+    /// Las ordenes para abrir el PR de `{rama}` a `{base}`, en el hueco
+    /// `{abrir}` de `ESPERANDO_PR` y `DESHACER_PR`.
+    ABRIR_PR {
+        es: "gh pr create --base {base} --head {rama} (GitHub) o glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
+        en: "gh pr create --base {base} --head {rama} (GitHub) or glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
     }
     PUBLICACION_A_MEDIAS {
-        es: "push: {ultimo}; {que_hacer}. La migracion queda puesta (el marcador dice completa): repite --plan para reintentar el push",
-        en: "push failed: {ultimo}; {que_hacer}. The migration stays in place (the marker says complete): run --plan again to retry the push",
+        es: "push: {ultimo}; {que_hacer}. Lo local ya esta hecho: repite {orden} para reintentar el push",
+        en: "push failed: {ultimo}; {que_hacer}. The local part is already done: run {orden} again to retry the push",
     }
     RAMA_REMOTA_DIVERGE {
-        es: "origin/{rama} ya apunta a otro commit, no a {sha}, el de la migracion (otro clon o una migracion anterior la publico): no se fuerza y repetir --plan no lo arregla. Compara origin/{rama} con {sha} (git fetch origin y git log origin/{rama}); si lo de origin sobra, borra esa rama remota a mano y repite --plan; si no, resuelvelo con quien la publico",
-        en: "origin/{rama} already points to another commit, not to {sha}, the migration's one (another clone or an earlier migration published it): it is not forced and running --plan again does not fix it. Compare origin/{rama} with {sha} (git fetch origin and git log origin/{rama}); if what is on origin is not needed, delete that remote branch by hand and run --plan again; if not, sort it out with whoever published it",
+        es: "origin/{rama} ya apunta a otro commit, no a {sha}, el que se publica (otro clon o una ejecucion anterior la publico): no se fuerza y repetir {orden} no lo arregla. Compara origin/{rama} con {sha} (git fetch origin y git log origin/{rama}); si lo de origin sobra, borra esa rama remota a mano y repite {orden}; si no, resuelvelo con quien la publico",
+        en: "origin/{rama} already points to another commit, not to {sha}, the one being published (another clone or an earlier run published it): it is not forced and running {orden} again does not fix it. Compare origin/{rama} with {sha} (git fetch origin and git log origin/{rama}); if what is on origin is not needed, delete that remote branch by hand and run {orden} again; if not, sort it out with whoever published it",
     }
     REF_OCUPADA {
-        es: "el remoto tenia origin/{rama} bloqueada por otro push en curso y no la actualizo; no es una divergencia. La migracion queda puesta (el marcador dice completa): repite --plan para reintentar el push",
-        en: "the remote had origin/{rama} locked by another push in progress and did not update it; it is not a divergence. The migration stays in place (the marker says complete): run --plan again to retry the push",
+        es: "el remoto tenia origin/{rama} bloqueada por otro push en curso y no la actualizo; no es una divergencia. Lo local ya esta hecho: repite {orden} para reintentar el push",
+        en: "the remote had origin/{rama} locked by another push in progress and did not update it; it is not a divergence. The local part is already done: run {orden} again to retry the push",
     }
     SIN_REMOTO {
         es: "el repo no tiene remoto origin: la migracion publica sus ramas para abrir el PR; anade origin y repite --plan (no se ha cambiado nada)",

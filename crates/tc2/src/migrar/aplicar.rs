@@ -19,8 +19,8 @@ use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
 use crate::git::remoto::{informe_publicacion, publicar};
 use crate::git::{self, ESPERAS_PUSH, Git, RamaPropia, Subcomando};
-use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
+use crate::i18n::{Mensaje, Texto};
 
 /// La linea de `info/exclude` que monta `tareas/` (parte d).
 const EXCLUDE_TAREAS: &str = "/tareas/";
@@ -177,12 +177,12 @@ pub(super) fn reanudar(
 /// publicar sus dos ramas con [`publicar_ramas`], que con la ref ya al dia
 /// no publica nada (corte entre los dos push, ADR F1-12). Las dos al dia, o
 /// sin SHA en el marcador: `sin-cambios motivo=terminada`; alguna publicada:
-/// [`esperando_pr`] con `reintento=si` (decision de Carlos en TASK-199); un
+/// [`migracion_pr`] con `reintento=si` (decision de Carlos en TASK-199); un
 /// push que falla: su informe con el marcador. Nunca deshace ni toca refs
 /// locales ni el marcador.
 pub(super) fn reintentar(g: &Git, principal: &Path, comun: &Path, m: &Marcador) -> Informe {
     match publicar_marcador(g, principal, comun, m) {
-        Ok(true) => esperando_pr(m).con("reintento", "si"),
+        Ok(true) => migracion_pr(m).con("reintento", "si"),
         Ok(false) => Informe::nuevo(NOMBRE, Resultado::SinCambios)
             .con("motivo", "terminada")
             .diagnostico(
@@ -217,7 +217,7 @@ pub(super) fn deshacer_no_reanudable(
 /// claves. En verde, el marcador pasa a `completa` antes del primer push
 /// (ADR F1-12, corte entre los dos push: una migracion completa nunca se
 /// deshace) y se publican las dos ramas ([`publicar_ramas`]): `Ok` es
-/// [`esperando_pr`], con el clon en `actualizar/formato-2` y `tareas/`
+/// [`migracion_pr`], con el clon en `actualizar/formato-2` y `tareas/`
 /// montada. Un fallo hasta escribir `completa` lanza la vuelta atras (lleva
 /// `vuelta-atras=hecha` o la parada); un push que falla, no: sale el
 /// informe de la publicacion con `marcador=<ruta>` y el siguiente `--plan`
@@ -239,7 +239,7 @@ fn cierre(
             t.escribir(comun).map(|()| t)
         });
     match terminado {
-        Ok(t) => publicar_marcador(g, principal, comun, &t).map(|_| esperando_pr(&t)),
+        Ok(t) => publicar_marcador(g, principal, comun, &t).map(|_| migracion_pr(&t)),
         Err(i) => Err(match vuelta_atras(g, principal, comun, m) {
             Ok(()) => i.con("vuelta-atras", "hecha"),
             Err((paso, v)) => parada(i, paso, v, comun),
@@ -267,7 +267,7 @@ fn publicar_marcador(
     let Some(ramas) = ramas_de(m) else {
         return Ok(false);
     };
-    publicar_ramas(g, principal, &ramas)
+    publicar_ramas(g, principal, &ramas, "--plan")
         .map_err(|i| i.con("marcador", marcador::ruta(comun).display().to_string()))
 }
 
@@ -277,12 +277,15 @@ fn publicar_marcador(
 /// primera que no sale: un non-fast-forward es `rechazada
 /// motivo=no-fast-forward` (la rama remota diverge, no se reintenta), salvo
 /// que fuera contencion en el remoto (`rechazada motivo=ref-ocupada`:
-/// repetir `--plan` lo arregla); el resto, con [`informe_publicacion`]. `true` si alguna se
-/// publico (`false`: todas estaban ya al dia).
+/// repetir lo arregla); el resto, con [`informe_publicacion`]. Los
+/// diagnosticos nombran `orden`, la que hay que repetir (`--plan` o
+/// `--deshacer`, TASK-200). `true` si alguna se publico (`false`: todas
+/// estaban ya al dia).
 pub(super) fn publicar_ramas(
     g: &Git,
     principal: &Path,
     ramas: &[(&str, &str)],
+    orden: &str,
 ) -> Result<bool, Informe> {
     let mut nuevo = false;
     for (rama, sha) in ramas {
@@ -296,7 +299,11 @@ pub(super) fn publicar_ramas(
                 return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
                     .con("motivo", "ref-ocupada")
                     .con("rama", *rama)
-                    .diagnostico(Mensaje::nuevo(&txt::REF_OCUPADA).con("rama", *rama)));
+                    .diagnostico(
+                        Mensaje::nuevo(&txt::REF_OCUPADA)
+                            .con("rama", *rama)
+                            .con("orden", orden),
+                    ));
             }
             // La rama remota ya apunta a otro commit (otro clon, una
             // migracion anterior): reintentar no lo arregla.
@@ -307,38 +314,59 @@ pub(super) fn publicar_ramas(
                     .diagnostico(
                         Mensaje::nuevo(&txt::RAMA_REMOTA_DIVERGE)
                             .con("rama", *rama)
-                            .con("sha", *sha),
+                            .con("sha", *sha)
+                            .con("orden", orden),
                     ));
             }
             _ => {
-                return Err(informe_publicacion(
-                    NOMBRE,
-                    p,
-                    ("rama", *rama),
-                    &txt::PUBLICACION_A_MEDIAS,
-                ));
+                let mut i =
+                    informe_publicacion(NOMBRE, p, ("rama", *rama), &txt::PUBLICACION_A_MEDIAS);
+                i.diagnostico = i.diagnostico.map(|d| d.con("orden", orden));
+                return Err(i);
             }
         }
     }
     Ok(nuevo)
 }
 
-/// `esperando motivo=pr` (7) con el hash del plan, `rama` y `base` del PR
-/// (la rama previa del marcador) y, en el diagnostico, las ordenes para
-/// abrirlo con `gh` y `glab` (decisiones de Carlos en TASK-199).
-fn esperando_pr(m: &Marcador) -> Informe {
-    let rama = RamaPropia::Formato2.nombre();
-    Informe::nuevo(NOMBRE, Resultado::Esperando)
-        .con("motivo", "pr")
-        .con("plan", m.plan.as_str())
-        .con("rama", rama)
-        .con("base", m.rama.as_str())
-        .diagnostico(
-            Mensaje::nuevo(&txt::ESPERANDO_PR)
-                .con("rama", rama)
-                .con("base", m.rama.as_str())
-                .con("estado", RamaPropia::Estado.nombre()),
-        )
+/// El PR de la migracion de `m`: [`pr_pendiente`] con el hash del plan,
+/// `actualizar/formato-2` y la rama previa del marcador como base.
+fn migracion_pr(m: &Marcador) -> Informe {
+    pr_pendiente(
+        Some(&m.plan),
+        RamaPropia::Formato2.nombre(),
+        &m.rama,
+        &txt::ESPERANDO_PR,
+    )
+}
+
+/// `esperando motivo=pr` (7) con `plan=<hash>` si lo hay, `rama` y `base`
+/// del PR y, en el diagnostico, `texto` con las ordenes para abrirlo con
+/// `gh` y `glab` ([`txt::ABRIR_PR`] en su hueco `{abrir}`; decisiones de
+/// Carlos en TASK-199). Lo usan la migracion y `--deshacer` (TASK-200).
+pub(super) fn pr_pendiente(
+    plan: Option<&str>,
+    rama: &str,
+    base: &str,
+    texto: &'static Texto,
+) -> Informe {
+    let i = Informe::nuevo(NOMBRE, Resultado::Esperando).con("motivo", "pr");
+    let i = match plan {
+        Some(p) => i.con("plan", p),
+        None => i,
+    };
+    i.con("rama", rama).con("base", base).diagnostico(
+        Mensaje::nuevo(texto)
+            .con("rama", rama)
+            .con("base", base)
+            .con("estado", RamaPropia::Estado.nombre())
+            .con_mensaje(
+                "abrir",
+                Mensaje::nuevo(&txt::ABRIR_PR)
+                    .con("rama", rama)
+                    .con("base", base),
+            ),
+    )
 }
 
 /// [`criterio::evaluar`] sobre la base (`m.sha`) y la rama de estado del
