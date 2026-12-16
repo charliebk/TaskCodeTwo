@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 876667
 tokens_implementacion: 4665895
-tokens_revision: null
+tokens_revision: 5129954
 creado: 2026-12-16
 actualizado: 2026-12-16
 dependencias: []
@@ -52,6 +52,7 @@ tc2 lote integra una tarea cuyo check verificacion del sha revisado esta en fail
 | 2026-12-16T00:14:08Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-16T00:14:41Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T01:21:30Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T01:52:02Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -59,9 +60,14 @@ tc2 lote integra una tarea cuyo check verificacion del sha revisado esta en fail
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-16T00:14:07Z | diseno | agente:aac61b89d12303086 | 34 | 72439 | 789189 | 15005 | 26 | 876667 | - | - |
 | 2026-12-16T01:21:30Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 42 | 36222 | 4613043 | 16588 | 13 | 4665895 | - | - |
+| 2026-12-16T01:51:46Z | revision | agente:a71568687357c4cee | 68 | 241652 | 3411327 | 14997 | 11 | 3668044 | 1 | rust-wasm-reviewer |
+| 2026-12-16T01:51:46Z | revision | agente:a14f7a326dccb6bce | 32 | 102754 | 1350655 | 8469 | 1 | 1461910 | 1 | code-quality-reviewer |
 
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 821b4ff1
 - 4D — 821b4ff1: helper buscado (`estado_puertas`, `revision_ia` generalizado en `estado_de_check`, `puertas::origenes`, `paso::efecto("sin-verde")`, `apartar_o_parar`; descartado copiar `verificacion_de_rama` de github.rs), usos buscados (`revision_ia` y sus tests; los motivos en el ADR F1-16 y la skill `auto`), criterios citados (C1 y C2), 3 tests mutados
+- rust-wasm-reviewer — 26480450
+- code-quality-reviewer — 26480450
+- 4D ronda 1 — 26480450: usos buscados (brazos de `Lote::integrar` y `recien` en `con_progreso`; `que_progreso` sin cambio), 2 tests mutados (`sin_origen_o_sin_leer...` con dos mutaciones; `una_verificacion_pendiente_no_integra` sin la condicion de `recien`)
