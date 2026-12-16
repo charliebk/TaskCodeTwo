@@ -550,7 +550,9 @@ mod tests {
         let diag = i
             .diagnostico_en(crate::i18n::Idioma::Es)
             .unwrap_or_default();
-        assert!(!diag.contains("borra esa rama"), "{diag}");
+        let sin_negaciones = diag.replace("nunca se borra", "");
+        assert!(!sin_negaciones.contains("borra"), "{diag}");
+        assert!(diag.contains("integra origin/taskcodetwo/tareas"), "{diag}");
         assert!(diag.contains("repite --deshacer"), "{diag}");
         let vieja = sh(&d, &r, &["rev-parse", "refs/heads/taskcodetwo/tareas"]).unwrap();
         assert_eq!(

@@ -1291,10 +1291,16 @@ fn rama_remota_divergente_no_fast_forward() {
             );
             // La rama de estado nunca se borra (IMP-1 de TASK-200b).
             assert_eq!(
-                err.contains("borra esa rama"),
+                propone_borrar(&err),
                 rama != "taskcodetwo/tareas",
                 "{rama} {vez}: {out}{err}"
             );
+            // IMP-4 de TASK-200b: en `--plan` integrar la rama de estado
+            // no cambia el SHA del marcador: sin bucle de «repite».
+            if rama == "taskcodetwo/tareas" {
+                assert!(err.contains("tc2 no puede resolverlo solo"), "{vez}: {err}");
+                assert!(!err.contains("ntegra"), "{vez}: {err}");
+            }
             let texto = std::fs::read_to_string(&previo).unwrap();
             let m: Value = serde_json::from_str(&texto).unwrap();
             assert_eq!(m["completa"], true, "{m}");
@@ -1324,6 +1330,14 @@ fn rama_remota_divergente_no_fast_forward() {
             }
         }
     }
+}
+
+/// Si el diagnostico `err` propone borrar algo: dice «borra» fuera de
+/// «nunca se borra» y «ni se borra», que dicen lo contrario.
+fn propone_borrar(err: &str) -> bool {
+    err.replace("nunca se borra", "")
+        .replace("ni se borra", "")
+        .contains("borra")
 }
 
 /// IMP-2 de la ronda 2 de TASK-199: un `.lock` en la ref del bare (otro push
@@ -2217,5 +2231,50 @@ fn deshacer_con_el_estado_divergente_no_toca_nada() {
     );
     assert!(err.contains("Integra origin/taskcodetwo/tareas"), "{err}");
     assert!(err.contains("repite --deshacer"), "{err}");
-    assert!(!err.contains("borra esa rama"), "{err}");
+    assert!(!propone_borrar(&err), "{err}");
+}
+
+/// IMP-3 de la revision de TASK-200b: tras un `--deshacer` publicado, otro
+/// clon reescribe `taskcodetwo/tareas` en el bare con un commit que no
+/// contiene la congelada y el clon no hace `fetch`. Un segundo
+/// `--deshacer` no se fia de `origin/taskcodetwo/tareas` (que aun dice la
+/// congelada): sale `rechazada motivo=no-fast-forward` (3), no
+/// «publicadas», y el bare sigue con el commit ajeno.
+#[test]
+fn deshacer_con_el_estado_reescrito_sin_fetch_no_dice_publicadas() {
+    let (f, repo, otro, m) = deshacer_montado("actualizar-deshacer-reescrito");
+    merge_no_ff(&f, &otro, "origin/actualizar/formato-2");
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+    deshacer_publica(&f, &repo, &m);
+    let b = bare(&f);
+    let estado = m["estado"].as_str().unwrap();
+    let ajeno = f
+        .crudo(
+            &b,
+            &[
+                "commit-tree",
+                &format!("{estado}^{{tree}}"),
+                "-p",
+                estado,
+                "-m",
+                "ajeno",
+            ],
+        )
+        .trim()
+        .to_owned();
+    f.crudo(&b, &["update-ref", "refs/heads/taskcodetwo/tareas", &ajeno]);
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--deshacer"]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert_eq!(
+        out, "actualizar rechazada motivo=no-fast-forward rama=taskcodetwo/tareas\n",
+        "{err}"
+    );
+    assert!(!err.contains("publicadas"), "{err}");
+    assert!(!propone_borrar(&err), "{err}");
+    assert_eq!(
+        f.crudo(&b, &["rev-parse", "refs/heads/taskcodetwo/tareas"])
+            .trim(),
+        ajeno
+    );
 }
