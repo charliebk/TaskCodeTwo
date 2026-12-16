@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-199-tc2-actualizar-push-en-verde-y-esperando
 asignado_a: agente-claude
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1761553
 tokens_implementacion: 12239222
-tokens_revision: 8412666
+tokens_revision: 11093452
 creado: 2026-12-15
 actualizado: 2026-12-16
 dependencias: [TASK-064c]
@@ -54,6 +54,8 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 - IMP-2 (abierto por la correccion de IMP-1): `Rechazada` tambien sale de una contencion de ref en el remoto (`[remote rejected]` con `.lock`, «cannot lock ref»...), transitoria; salia `motivo=no-fast-forward` con «borra esa rama remota a mano». Corregido en 0b5fad0c y bd04d520: `git/remoto.rs` expone la clasificacion que ya hacia (`Intento::NoFastForward { contencion }` y `Publicacion::contencion`, sin cambiar `resultado`/`motivo`/`ultimo` para los demas llamadores); `publicar_ramas` saca `actualizar rechazada motivo=ref-ocupada rama=<rama> marcador=<ruta>` (3) con `REF_OCUPADA` (es/en: otro push en curso, no es divergencia, repite `--plan`). Test `ref_remota_ocupada_no_es_divergencia` (`.lock` en el bare; sin «borra» ni «ya apunta»; quitado el `.lock`, el siguiente `--plan` publica con `reintento=si`). `rama_remota_divergente_no_fast_forward` cubre ya las dos ramas. Mutaciones: sin el caso de contencion; `contencion: false` en `[remote rejected]`; `contencion: true` en `[rejected]`: las tres en rojo. `--lib git` 63 ok, `--lib migrar` 41 ok, `--test actualizar_proyecto` 29 ok, clippy rc=0.
 - Para la tarea aparte de `tag.rs`/`informe_publicacion`: puede usar `Publicacion::contencion`.
 
+**Revision ronda 3** (extra, decidida por Carlos; las dos `aprobada`): IMP-2 verificado con mutaciones. MEN-1 aceptado: «reference already exists» tambien cuenta como contencion y `REF_OCUPADA` dice «bloqueada»; repetir lleva al `no-fast-forward`, sin dano (no reproducido).
+
 **Desviaciones**:
 - El corte de los tests que paraban la vuelta atras del ensayo con `packed-refs.lock` ahora es un fallo de montaje mas `packed-refs.lock` (helper `cortar_tras_fijar`), porque el verde ya no hace vuelta atras.
 - `reintentar` recibe tambien `comun` (ruta del marcador en el diagnostico).
@@ -71,6 +73,7 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 | 2026-12-16T07:36:59Z | review | automatico | persona | 0.22.0 |
 | 2026-12-16T07:51:51Z | review | automatico | persona | 0.22.0 |
 | 2026-12-16T08:57:26Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T09:30:15Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -83,6 +86,8 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 | 2026-12-16T07:47:10Z | revision | agente:ad97f48852f896ae7 | 34 | 127861 | 1648369 | 12617 | 4 | 1788881 | 1 | code-quality-reviewer |
 | 2026-12-16T07:59:00Z | revision | agente:afe40a722de84966a | 64 | 129913 | 3198343 | 22686 | 6 | 3351006 | 2 | rust-wasm-reviewer |
 | 2026-12-16T07:59:00Z | revision | agente:a81d39441e0547b58 | 30 | 111805 | 1306942 | 18108 | 3 | 1436885 | 2 | code-quality-reviewer |
+| 2026-12-16T09:03:54Z | revision | agente:ac8e2fe0c986ff51d | 32 | 101766 | 1323668 | 9890 | 3 | 1435356 | 3 | rust-wasm-reviewer |
+| 2026-12-16T09:03:54Z | revision | agente:a984004fbad0668e9 | 26 | 114461 | 1113354 | 17589 | 3 | 1245430 | 3 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -99,3 +104,10 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 ## Rondas extra
 
 - Ronda 3: Carlos (2026-12-16), para verificar la correccion de IMP-2 (contencion frente a divergencia) antes de integrar.
+
+## Duracion
+
+- Estimada: 85 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 183 min
+- Paso de la hora: 183 min reales frente a 85 estimados
+- Cierre (finish): 1576 s, de 2026-12-16T09:03:59Z a 2026-12-16T09:30:15Z
