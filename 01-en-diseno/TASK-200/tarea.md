@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1319559
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
@@ -37,3 +37,9 @@ Tras el merge del PR, tc2 actualizar --deshacer deja el revert del merge en la r
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-16T09:30:26Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16T09:35:13Z | diseno | agente:abadf7907c676060d | 44 | 87686 | 1211537 | 20292 | 25 | 1319559 | - | - |
