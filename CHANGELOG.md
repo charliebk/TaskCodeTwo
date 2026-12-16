@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-207 (fix) — el lote no integra con la verificacion en rojo (2026-12-16)
 - TASK-091a (feature) — ampliar lote.rs a 10 tareas (parte a de TASK-091) (2026-12-15)
 - TASK-195b (fix) — ensayo hasta finish (parte b de TASK-195) (2026-12-15)
 - TASK-196b (feature) — token, secreto y lote E2E real (parte b de TASK-196) (2026-12-15)

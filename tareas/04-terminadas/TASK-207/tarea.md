@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github, seguridad]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-207-el-lote-no-integra-con-la-verificacion-e
 asignado_a: agente-claude
@@ -59,6 +59,7 @@ tc2 lote integra una tarea cuyo check verificacion del sha revisado esta en fail
 | 2026-12-16T00:14:41Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T01:21:30Z | review | automatico | persona | 0.22.0 |
 | 2026-12-16T01:52:02Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T02:30:05Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -83,3 +84,10 @@ tc2 lote integra una tarea cuyo check verificacion del sha revisado esta en fail
 ## Verificacion ligera
 
 - 2026-12-16T02:05:22Z: ronda 2; commit revisado 26480450b91db04da429f60015b0f0e301cd9c61; commit verificado 352f9b2140448c97db5b33bd1e0629d07fe04998; ficheros: ninguno; corregidos: ninguno; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 45 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 135 min
+- Paso de la hora: 135 min reales frente a 45 estimados
+- Cierre (finish): 1479 s, de 2026-12-16T02:05:26Z a 2026-12-16T02:30:05Z
