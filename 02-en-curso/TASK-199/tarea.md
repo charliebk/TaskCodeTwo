@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-199-tc2-actualizar-push-en-verde-y-esperando
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -37,6 +37,7 @@ Con el criterio en verde, push de la rama de estado y de actualizar/formato-2 co
 |---|---|---|---|---|
 | 2026-12-16T05:40:20Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-16T06:27:17Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-16T06:27:18Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
