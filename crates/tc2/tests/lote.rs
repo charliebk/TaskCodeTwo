@@ -83,7 +83,8 @@ struct Ci {
     /// origen que pide el modelo (el lote no llega a leer la revision).
     publica: RefCell<u64>,
     /// El check `verificacion` de los PR de las tareas cuyo id (en
-    /// minusculas, en la rama del PR) esta aqui: `rojo` o `pendiente`; el
+    /// minusculas, en la rama del PR) esta aqui: `rojo`, `sin-leer` o
+    /// `pendiente`; el
     /// resto, en verde (TASK-207).
     verificacion: RefCell<Vec<(String, &'static str)>>,
 }
@@ -127,6 +128,7 @@ impl Parcial for Rc<Ci> {
                 Some("rojo") => Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Rechazada)
                     .con("motivo", "check-rojo")
                     .con_lista("checks", check),
+                Some("sin-leer") => Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Sinred),
                 Some(_) => Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Esperando)
                     .con_lista("falta", check),
                 None => Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok),
@@ -875,6 +877,39 @@ fn una_verificacion_pendiente_no_integra() {
     let fin = b.correr(&p, 100, None).pop().unwrap();
     assert_eq!(fin.valor("etapa"), Some("final"), "{}", fin.linea());
     assert_eq!(*b.ci.integradas.borrow(), ["TASK-001"]);
+}
+
+/// H1 de la revision de TASK-207: sin origen fijo para `verificacion`
+/// (GitLab, D2) o sin poder leerla, el lote para en esa tarea sin
+/// integrarla ni apartarla (falla cerrado).
+#[test]
+fn sin_origen_o_sin_leer_la_verificacion_para_sin_integrar() {
+    let gitlab = CONFIG.replace("\"github\"", "\"gitlab\"");
+    for (config, sin_leer, motivo) in [
+        (gitlab.as_str(), false, "verificacion-sin-origen"),
+        (CONFIG, true, "verificacion-sin-leer"),
+    ] {
+        let f = Fixture::nueva(&format!("lote-{motivo}"));
+        let g = f.git();
+        let (bare, clon) = repo(&f, &g, config, &[("Uno", None)]);
+        let b = bucle(&f, &g, &bare, &clon, false);
+        if sin_leer {
+            *b.ci.verificacion.borrow_mut() = vec![("task-001".to_owned(), "sin-leer")];
+        }
+        let fin = b.correr(&pedido(&["TASK-001"]), 100, None).pop().unwrap();
+        assert_eq!(
+            (fin.valor("etapa"), fin.valor("tarea"), fin.valor("motivo")),
+            (Some("parar"), Some("TASK-001"), Some(motivo)),
+            "{}",
+            fin.linea()
+        );
+        assert!(b.ci.integradas.borrow().is_empty(), "{motivo}");
+        let diario = f.publicado(&bare, "lotes/noche.yml");
+        assert!(
+            !diario.contains("\"evento\":\"apartada\""),
+            "{motivo}: {diario}"
+        );
+    }
 }
 
 /// El progreso del lote `noche` en el clon.
