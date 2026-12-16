@@ -490,6 +490,57 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
    - Después del push, `tc2 actualizar --deshacer` revierte el commit de
      `develop` por PR y deja la rama de estado **congelada** con un commit que
      lo dice: F1-5 prohíbe borrarla o forzarla.
+   - *Nota de TASK-064c, TASK-199 y TASK-200 (2026-12-16, decisiones de
+     Carlos del 2026-12-15):* sustituye a lo que dicen las notas de
+     TASK-187c y TASK-187d sobre el ensayo (`rechazada motivo=sin-aplicar`)
+     y al «Código 6» del criterio en rojo; la salida real es esta (rutas
+     bajo `crates/tc2/src/`).
+     **Criterio en rojo:** `rechazada motivo=criterio` con sus claves
+     (`migrar/criterio.rs:239-240`), vuelta atrás automática y
+     `vuelta-atras=hecha`, o la parada si no acaba
+     (`migrar/aplicar.rs:247-248`); código 3, el de `rechazada`
+     (`contrato.rs:64`), no el 6, que es `conflicto` (`contrato.rs:67`).
+     **En verde:** el marcador pasa a `completa: true` antes del primer push
+     (`migrar/aplicar.rs:234-240`); se publican las dos ramas, la de estado
+     primero (`migrar/aplicar.rs:255-259`), cada una como
+     `<sha>:refs/heads/<rama>` sin force (`migrar/aplicar.rs:297-298`), y
+     sale `esperando motivo=pr` (7, `contrato.rs:68`;
+     `migrar/aplicar.rs:244` y `412`) con `plan=`, `rama=actualizar/formato-2`
+     y `base=` (`migrar/aplicar.rs:389-395`), las claves del criterio
+     detrás (`tareas= formato2= diferencias= roadmap= merge-base= historia=
+     follow=`, `migrar/aplicar.rs:396-399` con `migrar/criterio.rs:203`,
+     TASK-201a) y, en el diagnóstico, las órdenes `gh pr create` y `glab mr
+     create` (`migrar/aplicar.rs:424`, `i18n/catalogo/actualizar.rs:135-137`).
+     Un push que falla deja el marcador `completa` y sin vuelta atrás; el
+     reintento es el mismo `--plan`: el marcador terminado solo republica
+     (`migrar.rs:884-885`) y sale `esperando motivo=pr ... reintento=si`
+     sin las claves, porque no reevalúa el criterio
+     (`migrar/aplicar.rs:184-186`), o `sin-cambios motivo=terminada` si no
+     queda nada que publicar (`migrar/aplicar.rs:187-188`). `sin-aplicar`
+     desaparece: no queda en el código (`grep -rn sin-aplicar crates/` sin
+     resultados).
+     **`--deshacer`** (`migrar/deshacer.rs`): exige un marcador con
+     `completa: true` y la punta de `actualizar/formato-2` (si no,
+     `rechazada motivo=sin-migracion`, `:92` y `:102`); busca el merge de
+     `actualizar/formato-2` en `origin/<base>` y en la `<base>` local sin
+     `fetch` (si no está, `rechazada motivo=sin-merge`, `:118` y `:155`);
+     construye el revert con `merge-tree` y `commit-tree` sin tocar árbol ni
+     índice (`:201` y `:217`; `git/mod.rs:191`; con conflictos, `rechazada
+     motivo=conflicto`, `:204`) con el trailer `Deshace: <merge>` (`:166`)
+     en `actualizar/deshacer` (`huella.rs:44`), que solo crea si no existía
+     (`:61-68`); una `actualizar/deshacer` sin ese trailer es `rechazada
+     motivo=deshacer-existente` (`:190`). Congela la rama de estado con un
+     commit `Congelada-por: <revert>` (`:171`, `:239`), sobre la remota si
+     va por delante (`:274-280`), y la adelanta solo por fast-forward
+     (`:70`; `migrar/historia.rs:354`); si diverge de verdad, `rechazada
+     motivo=estado-diverge` (`:285`). Publica las dos sin borrar ni forzar
+     (`:72-77`, con `migrar/aplicar.rs:297`): un rechazo que la punta real
+     de `origin` (por `ls-remote`, `migrar/aplicar.rs:371-372`,
+     `git/remoto.rs:199-200`) ya contiene cuenta como al día
+     (`migrar/aplicar.rs:316`); si no, `rechazada motivo=no-fast-forward`
+     (`migrar/aplicar.rs:329`). Sale `esperando motivo=pr
+     rama=actualizar/deshacer` (7, `:78-83`) sin `plan=` ni claves del
+     criterio. Todos los rechazos salen con código 3 (`contrato.rs:64`).
 
 5. **Criterio de salida** (CR1), todo medible y sin juicio:
    - misma instantánea `{id → título, estado, dependencias, sprint,
@@ -578,6 +629,11 @@ algo: sin `tareas-json` la migración se niega (código y ficheros cambiados:
    F9-7 deja de depender de F9-6; F4-5 pasa a depender de F9-7; F9-8 pasa a
    depender de F4-5. Antes de migrar OpenDockTrading, sus lectores tienen que
    leer la carpeta fija o `tc2 tareas --json` (punto 8).
+   - *Nota de TASK-201a (2026-12-16, adenda de TASK-171):* el párrafo
+     anterior queda sustituido en lo que dice de los pilotos: el piloto
+     único de la 2.0 es **Topoplanet** (F9-7), que sustituye a
+     OpenDockTrading y a ToolsaWeb; F9-8 (ToolsaWeb) queda descartada (ver
+     «Adenda TASK-171» al final). El texto original se conserva.
 
 ## Divergencias
 
