@@ -1902,11 +1902,7 @@ fn deshacer_sin_tocar(f: &Fixture, repo: &Path) -> (String, String) {
 /// C3 de TASK-200a: otro clon mete en `develop` un merge ajeno (`--no-ff`
 /// de `tema`) y la migracion con squash (sin segundo padre `formato2`) y lo
 /// empuja; el clon hace `fetch`. `--deshacer` sale `rechazada
-/// motivo=sin-merge` y pide `git fetch` sin tocar nada. Despues, con un
-/// merge `--no-ff` real de la migracion solo en el `develop` local (en
-/// `origin/develop` sigue el squash), lo localiza en la rama local:
-/// `rechazada motivo=sin-implementar merge=<ese merge>` (transitorio hasta
-/// TASK-200b), tambien sin tocar nada.
+/// motivo=sin-merge` y pide `git fetch` sin tocar nada.
 #[test]
 fn deshacer_sin_merge_no_toca_nada() {
     let (f, repo, otro, m) = deshacer_montado("actualizar-deshacer-sin-merge");
@@ -1927,8 +1923,184 @@ fn deshacer_sin_merge_no_toca_nada() {
     assert!(err.contains("git fetch"), "{err}");
     assert!(err.contains("git revert"), "{err}");
     assert!(err.contains(formato2), "{err}");
+}
 
-    // Un merge `--no-ff` de la migracion solo en el `develop` local.
+/// Los nombres de `for-each-ref` de `dir`.
+fn nombres_de_refs(f: &Fixture, dir: &Path) -> Vec<String> {
+    f.crudo(dir, &["for-each-ref", "--format=%(refname)"])
+        .lines()
+        .map(str::to_owned)
+        .collect()
+}
+
+/// `actualizar --deshacer` en `repo` hasta el `esperando motivo=pr` (7) del
+/// revert, con las ordenes de `gh` y `glab`; despues, `tareas/` desmontada
+/// y HEAD en `develop`, sin cambios en `status`, `actualizar/formato-2` en
+/// su SHA en el clon y en el bare, y ninguna ref de antes desaparece (en el
+/// clon y en el bare). Devuelve la punta de `actualizar/deshacer` en el
+/// bare.
+fn deshacer_publica(f: &Fixture, repo: &Path, m: &Value) -> String {
+    let b = bare(f);
+    let antes = (nombres_de_refs(f, repo), nombres_de_refs(f, &b));
+    let (c, out, err) = correr(repo, f.entorno(), &["actualizar", "--deshacer"]);
+    assert_eq!(c, Some(7), "{out}{err}");
+    assert_eq!(
+        out, "actualizar esperando motivo=pr rama=actualizar/deshacer base=develop\n",
+        "{err}"
+    );
+    assert!(
+        err.contains("gh pr create --base develop --head actualizar/deshacer"),
+        "{err}"
+    );
+    assert!(
+        err.contains("glab mr create --target-branch develop --source-branch actualizar/deshacer"),
+        "{err}"
+    );
+    assert!(!repo.join("tareas/.git").exists(), "{out}");
+    assert_eq!(
+        f.crudo(repo, &["rev-parse", "--abbrev-ref", "HEAD"]).trim(),
+        "develop"
+    );
+    assert_eq!(f.crudo(repo, &["status", "--porcelain"]), "", "{out}");
+    for dir in [repo, b.as_path()] {
+        assert_eq!(
+            f.crudo(dir, &["rev-parse", "refs/heads/actualizar/formato-2"])
+                .trim(),
+            m["formato2"].as_str().unwrap(),
+            "{}",
+            dir.display()
+        );
+    }
+    let despues = (nombres_de_refs(f, repo), nombres_de_refs(f, &b));
+    for (a, d) in [(&antes.0, &despues.0), (&antes.1, &despues.1)] {
+        for r in a {
+            assert!(d.contains(r), "desaparece {r}: {d:?}");
+        }
+    }
+    let revert = f
+        .crudo(&b, &["rev-parse", "refs/heads/actualizar/deshacer"])
+        .trim()
+        .to_owned();
+    assert_eq!(
+        f.crudo(repo, &["rev-parse", "refs/heads/actualizar/deshacer"])
+            .trim(),
+        revert
+    );
+    revert
+}
+
+/// C1 y C2 de TASK-200b: el PR de la migracion se mergea con `--no-ff` en
+/// `origin/develop` tras un merge ajeno, con un fichero anadido en el
+/// propio merge (merge «malvado»), y despues entra otro commit; el clon
+/// hace `fetch` y su `develop` local sigue en el SHA del marcador.
+/// `--deshacer` deja en el bare `actualizar/deshacer` con el arbol de `git
+/// revert -m 1 <merge>` sobre `origin/develop` y esa punta de padre, con
+/// `tareas/` y la config de la 0.16; y la rama de estado avanzada sin
+/// force un commit con el mismo arbol y `Congelada-por: <revert>`.
+#[test]
+fn deshacer_revierte_y_congela_sin_borrar() {
+    let (f, repo, otro, m) = deshacer_montado("actualizar-deshacer-revierte");
+    merge_no_ff(&f, &otro, "tema");
+    f.crudo(
+        &otro,
+        &[
+            "merge",
+            "-q",
+            "--no-ff",
+            "--no-commit",
+            "origin/actualizar/formato-2",
+        ],
+    );
+    escribir(&otro, "MALVADO.md", "en el merge\n");
+    f.crudo(&otro, &["add", "MALVADO.md"]);
+    f.crudo(&otro, &["commit", "-q", "-m", "merge de la migracion"]);
+    let merge = f.crudo(&otro, &["rev-parse", "HEAD"]).trim().to_owned();
+    escribir(&otro, "POSTERIOR.md", "despues\n");
+    f.crudo(&otro, &["add", "POSTERIOR.md"]);
+    f.crudo(&otro, &["commit", "-q", "-m", "posterior"]);
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+    let punta = f
+        .crudo(&repo, &["rev-parse", "refs/remotes/origin/develop"])
+        .trim()
+        .to_owned();
+    assert_eq!(
+        f.crudo(&repo, &["rev-parse", "refs/heads/develop"]).trim(),
+        m["sha"].as_str().unwrap()
+    );
+
+    let revert = deshacer_publica(&f, &repo, &m);
+    let b = bare(&f);
+    // El revert de referencia, con `git revert` en el otro clon.
+    f.crudo(&otro, &["switch", "-q", "-c", "x", "origin/develop"]);
+    f.crudo(&otro, &["revert", "-m", "1", "--no-commit", &merge]);
+    let esperado = f.crudo(&otro, &["write-tree"]);
+    assert_eq!(
+        f.crudo(&b, &["rev-parse", &format!("{revert}^{{tree}}")]),
+        esperado
+    );
+    assert_eq!(
+        f.crudo(&b, &["rev-parse", &format!("{revert}^@")]).trim(),
+        punta
+    );
+    for ruta in [
+        "tareas/ROADMAP.md",
+        ".taskcode/config.yml",
+        "POSTERIOR.md",
+        "TEMA.md",
+    ] {
+        f.crudo(&b, &["cat-file", "-e", &format!("{revert}:{ruta}")]);
+    }
+    assert!(
+        f.crudo(&b, &["ls-tree", "--name-only", &revert])
+            .lines()
+            .all(|l| l != "MALVADO.md")
+    );
+    assert!(
+        f.crudo(&b, &["log", "-1", "--format=%B", &revert])
+            .lines()
+            .any(|l| l == format!("Deshace: {merge}"))
+    );
+
+    // La rama de estado, congelada.
+    let estado = m["estado"].as_str().unwrap();
+    let congelada = f
+        .crudo(&b, &["rev-parse", "refs/heads/taskcodetwo/tareas"])
+        .trim()
+        .to_owned();
+    assert_eq!(
+        f.crudo(&b, &["rev-parse", &format!("{congelada}^@")])
+            .trim(),
+        estado
+    );
+    assert_eq!(
+        f.crudo(&b, &["rev-parse", &format!("{congelada}^{{tree}}")]),
+        f.crudo(&b, &["rev-parse", &format!("{estado}^{{tree}}")])
+    );
+    assert!(
+        f.crudo(&b, &["log", "-1", "--format=%B", &congelada])
+            .lines()
+            .any(|l| l == format!("Congelada-por: {revert}"))
+    );
+    assert_eq!(
+        f.crudo(&repo, &["rev-parse", "refs/heads/taskcodetwo/tareas"])
+            .trim(),
+        congelada
+    );
+}
+
+/// H-3 de TASK-200a: con un merge `--no-ff` de la migracion solo en el
+/// `develop` local (en `origin/develop` esta con squash), `--deshacer` lo
+/// localiza en la rama local y el revert va sobre su punta.
+#[test]
+fn deshacer_revierte_sobre_el_develop_local() {
+    let (f, repo, otro, m) = deshacer_montado("actualizar-deshacer-local");
+    f.crudo(
+        &otro,
+        &["merge", "-q", "--squash", "origin/actualizar/formato-2"],
+    );
+    f.crudo(&otro, &["commit", "-q", "-m", "migracion con squash"]);
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
     f.crudo(
         &otro,
         &[
@@ -1939,39 +2111,50 @@ fn deshacer_sin_merge_no_toca_nada() {
             m["sha"].as_str().unwrap(),
         ],
     );
-    let merge = merge_no_ff(&f, &otro, "origin/actualizar/formato-2");
+    merge_no_ff(&f, &otro, "origin/actualizar/formato-2");
     merge_no_ff(&f, &otro, "tema");
     f.crudo(&otro, &["push", "-q", "origin", "con-merge"]);
     f.crudo(&repo, &["fetch", "-q", "origin"]);
     f.crudo(&repo, &["branch", "-f", "develop", "origin/con-merge"]);
-    let (out, err) = deshacer_sin_tocar(&f, &repo);
+    let local = f
+        .crudo(&repo, &["rev-parse", "refs/heads/develop"])
+        .trim()
+        .to_owned();
+    let revert = deshacer_publica(&f, &repo, &m);
     assert_eq!(
-        out,
-        format!("actualizar rechazada motivo=sin-implementar merge={merge}\n"),
-        "{err}"
+        f.crudo(&bare(&f), &["rev-parse", &format!("{revert}^@")])
+            .trim(),
+        local
     );
 }
 
-/// IMP de la revision de TASK-200a, el caso normal: el PR de la migracion
-/// se mergea con `--no-ff` en `origin/develop` (y despues otro merge
-/// ajeno); el clon hace `fetch` y su `develop` local sigue atras, en el
-/// SHA del marcador. `--deshacer` localiza el merge en `origin/develop`:
-/// `rechazada motivo=sin-implementar merge=<ese merge>`, sin tocar nada.
+/// C4 de TASK-200b: otro clon empuja un commit a `taskcodetwo/tareas`
+/// antes del `--deshacer`: la rama de estado no se puede publicar sin
+/// forzar, `rechazada motivo=no-fast-forward rama=taskcodetwo/tareas` (3)
+/// y el diagnostico pide repetir `--deshacer`, no `--plan`.
 #[test]
-fn deshacer_localiza_el_merge_en_origin() {
-    let (f, repo, otro, m) = deshacer_montado("actualizar-deshacer-en-origin");
-    let merge = merge_no_ff(&f, &otro, "origin/actualizar/formato-2");
-    merge_no_ff(&f, &otro, "tema");
+fn deshacer_remoto_por_delante_pide_repetir_deshacer() {
+    let (f, repo, otro, _m) = deshacer_montado("actualizar-deshacer-por-delante");
+    merge_no_ff(&f, &otro, "origin/actualizar/formato-2");
     f.crudo(&otro, &["push", "-q", "origin", "develop"]);
-    f.crudo(&repo, &["fetch", "-q", "origin"]);
-    assert_eq!(
-        f.crudo(&repo, &["rev-parse", "refs/heads/develop"]).trim(),
-        m["sha"].as_str().unwrap()
+    f.crudo(
+        &otro,
+        &["switch", "-q", "-c", "estado", "origin/taskcodetwo/tareas"],
     );
-    let (out, err) = deshacer_sin_tocar(&f, &repo);
+    escribir(&otro, "AJENO.md", "otro\n");
+    f.crudo(&otro, &["add", "AJENO.md"]);
+    f.crudo(&otro, &["commit", "-q", "-m", "ajeno"]);
+    f.crudo(
+        &otro,
+        &["push", "-q", "origin", "estado:taskcodetwo/tareas"],
+    );
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--deshacer"]);
+    assert_eq!(c, Some(3), "{out}{err}");
     assert_eq!(
-        out,
-        format!("actualizar rechazada motivo=sin-implementar merge={merge}\n"),
+        out, "actualizar rechazada motivo=no-fast-forward rama=taskcodetwo/tareas\n",
         "{err}"
     );
+    assert!(err.contains("repite --deshacer"), "{err}");
+    assert!(!err.contains("--plan"), "{err}");
 }
