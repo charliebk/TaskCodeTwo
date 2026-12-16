@@ -260,6 +260,20 @@ fn trailer(base: &str) -> String {
     format!("Migrado-desde: {base}")
 }
 
+/// Si el mensaje del commit `c` tiene una linea que es `trailer` entera
+/// (sin los espacios de los lados): `Migrado-desde:` en [`raiz`] y
+/// `Deshace:` y `Congelada-por:` en `--deshacer` (TASK-200).
+pub(super) fn lleva_trailer(
+    g: &Git,
+    principal: &Path,
+    c: &str,
+    trailer: &str,
+) -> Result<bool, Informe> {
+    Ok(ge::mensaje_de(g, principal, NOMBRE, c)?
+        .lines()
+        .any(|l| l.trim() == trailer))
+}
+
 /// La historia ya construida sobre `base` cuya punta de formato 2 es
 /// `estado` y cuya rama de formato 2 es `rama_formato2`, releida del repo
 /// sin `git subtree` (TASK-187e): el aplanado es `estado` o su padre (si
@@ -275,19 +289,16 @@ pub fn raiz(
     rama_formato2: &str,
 ) -> Result<Option<Historia>, Informe> {
     let commit = |r: &str| git::commit_de(g, principal, NOMBRE, r);
-    let lleva_trailer = |c: &str| -> Result<bool, Informe> {
-        Ok(ge::mensaje_de(g, principal, NOMBRE, c)?
-            .lines()
-            .any(|l| l.trim() == trailer(base)))
-    };
+    let del_base = trailer(base);
+    let con_trailer = |c: &str| lleva_trailer(g, principal, c, &del_base);
     let Some(formato2) = commit(estado)? else {
         return Ok(None);
     };
-    let aplanado = if lleva_trailer(&formato2)? {
+    let aplanado = if con_trailer(&formato2)? {
         formato2.clone()
     } else {
         match commit(&format!("{formato2}^"))? {
-            Some(p) if lleva_trailer(&p)? => p,
+            Some(p) if con_trailer(&p)? => p,
             _ => return Ok(None),
         }
     };
@@ -332,7 +343,16 @@ pub fn fijar(g: &Git, principal: &Path, h: &Historia) -> Result<(), Informe> {
             &[RAMA_FORMATO_2, &h.rama_formato2],
         )?;
     }
-    match crate::estado::adelantar(g, principal, &h.formato2).map_err(|i| i.renombrado(NOMBRE))? {
+    adelantar_estado(g, principal, &h.formato2)
+}
+
+/// Lleva `taskcodetwo/tareas` (y `tareas/` si esta montada) a `sha` solo
+/// por fast-forward ([`crate::estado::adelantar`]); ya en `sha`, no hace
+/// nada. Si no puede (diverge, `tareas/` con cambios), `rechazada
+/// motivo=rama-de-estado`. Lo usan [`fijar`] y la congelacion de
+/// `--deshacer` (TASK-200).
+pub(super) fn adelantar_estado(g: &Git, principal: &Path, sha: &str) -> Result<(), Informe> {
+    match crate::estado::adelantar(g, principal, sha).map_err(|i| i.renombrado(NOMBRE))? {
         Tareas::SinMontar | Tareas::AlDia => Ok(()),
         otra => Err(rechazada(
             "rama-de-estado",
