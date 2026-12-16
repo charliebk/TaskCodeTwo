@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
 asignado_a: agente-claude
@@ -58,6 +58,7 @@ Ampliar `lote_real_contra_github` (TASK-196b) o una prueba hermana `#[ignore]`: 
 | 2026-12-15T22:52:07Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-15T22:52:08Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T03:05:37Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T03:33:32Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -76,3 +77,10 @@ Ampliar `lote_real_contra_github` (TASK-196b) o una prueba hermana `#[ignore]`: 
 ## Verificacion ligera
 
 - 2026-12-16T03:09:43Z: ronda 1; commit revisado 052c8c4042f24c2e3be7b630ff0c613af3457b41; commit verificado 5b3028248f1d335ef05bfa7f08b46f9851d5127e; ficheros: ninguno; corregidos: ninguno; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 281 min
+- Paso de la hora: 281 min reales frente a 55 estimados
+- Cierre (finish): 1425 s, de 2026-12-16T03:09:47Z a 2026-12-16T03:33:32Z
