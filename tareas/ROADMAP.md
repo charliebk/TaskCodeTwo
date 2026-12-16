@@ -273,7 +273,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-73 de 80 terminadas.
+74 de 81 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -357,3 +357,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 24 | TASK-203 | Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez | — | — | lista para empezar |
 | 25 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | media | — | lista para empezar |
 | 26 | TASK-206 | finish sin salida tras mergear el PR a mano | media | — | lista para empezar |
+| — | TASK-207 | el lote no integra con la verificacion en rojo | simple | — | ✅ terminada |

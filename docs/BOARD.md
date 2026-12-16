@@ -1,8 +1,8 @@
 # Tablero de tareas
 
-> Generado automaticamente por taskctl finish el 2026-12-15. No editar a mano.
+> Generado automaticamente por taskctl finish el 2026-12-16. No editar a mano.
 
-## Planificadas (00-planificadas) — 25
+## Planificadas (00-planificadas) — 24
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -11,7 +11,6 @@ TASK-040   F4-5 Punto de relevo                                                 
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
 TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
-TASK-091b  lote real de 4 tareas en el E2E (parte b de TASK-091)                                            (sin asignar)
 TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
 TASK-093   F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
 TASK-129   F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos            (sin asignar)
@@ -34,15 +33,16 @@ TASK-205   carril sin pull_request_target (bloqueado por defecto en repos public
 TASK-206   finish sin salida tras mergear el PR a mano                                                      (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 1
+## En diseno (01-en-diseno) — 2
 
 ```text
 ID         Titulo                                                                           Asignado
 ---------  -------------------------------------------------------------------------------  --------------------
 TASK-064c  tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)  charlie.bk@gmail.com
+TASK-091b  lote real de 4 tareas en el E2E (parte b de TASK-091)                            charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 210
+## Terminadas (04-terminadas) — 211
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -257,4 +257,5 @@ TASK-196b  token, secreto y lote E2E real (parte b de TASK-196)                 
 TASK-202a  skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)                                                              agente-claude
 TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                                                      agente-claude
 TASK-204   E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b)                                             agente-claude
+TASK-207   el lote no integra con la verificacion en rojo                                                                               agente-claude
 ```
