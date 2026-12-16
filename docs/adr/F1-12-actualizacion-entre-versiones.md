@@ -884,3 +884,20 @@ Este ADR se planificó con un solo rol (arquitectura). Lo que no cubrió:
 ## Adenda TASK-171 (2026-12-01)
 
 Revisa la decisión 9 (D3a, orden de pilotos): por decisión de Carlos del 2026-11-28 el piloto único de la 2.0 es Topoplanet (F9-7), que sustituye a OpenDockTrading y a ToolsaWeb; F9-8 (ToolsaWeb) queda descartada sin fusionar nada en F9-7. Se mantiene que el relevo de TaskCodeTwo (F4-5) depende de F9-7. Lo demás del ADR no cambia.
+
+## Adenda TASK-069a (2026-12-16): RR-13 sobre Topoplanet real en GitHub
+
+`tc2 actualizar` se ejecuto sobre el Topoplanet real (charliebk/topoplanet, privado, cuenta gratuita), con `tc2` 0.1.0-rc.1:
+
+- Preparacion con la 0.16 en Topoplanet: TASK-1175a-c y TASK-1176 (panel, `comprobar fichas` y CI leen las dos formas y montan `taskcodetwo/tareas`), TASK-1177a-b (`comprobar puerta --perfil`; config de formato 2 en `.taskcode/config-2.yml`) y TASK-1178 (los tests de muestra no dependen de la config viva: el `--simular` destapo que el PR de migracion habria salido en rojo).
+- `--simular --config .taskcode/config-2.yml --inventario <fuera del repo>` como guardian: `huecos-bloqueantes=0 precondiciones=0`; `--simular --config` repetido dos veces con el mismo `plan=`.
+- `--plan 3298123e...7572 --config .taskcode/config-2.yml` (25 min): `actualizar esperando motivo=pr ... tareas=1200/1200 formato2=1200/1200 diferencias=0 roadmap=iguales merge-base=ninguna historia=1200/1200 follow=1200/1200`; publico `taskcodetwo/tareas` (19050dc) y `actualizar/formato-2` (321692d) sin force.
+- PR #1 mergeado por Carlos con merge commit (80a9f67, segundo padre 321692d: lo que busca `--deshacer`), con CI verde en ubuntu y windows y la rama de estado montada (`Fichas: 1200 ... 0 fallo(s)`). PR #2 borro `config-2.yml` (feff595), CI verde.
+- Despues: 1200 TASK-* en `origin/taskcodetwo/tareas` = 1200 carpetas 0.16 del primer padre (mismos nombres); el panel cuenta lo mismo (69 terminadas, 1131 pendientes, tokens y horas iguales); stash de Carlos intacto; `doctor`: `entorno config ok` (formato 2), con un fallo de la maquina, no del repo (plugin `taskcodetwo` sin instalar, `tc2 doctor --recursos`). Con el worktree de estado completo (ver A) el panel muestra tambien los mismos hitos (M0 a H21) y la misma siguiente lista (TASK-022, 1121 listas).
+
+Lo que queda abierto:
+
+- **Puertas (D2a)**: en un repo privado con cuenta gratuita GitHub no deja rulesets (`403 Upgrade to GitHub Pro or make this repository public`) ni, segun su documentacion, entornos con secretos; `init --aplicar-puertas` se negaria (`motivo=plan`) y `doctor` queda en `aviso motivo=plan`. Carlos decidio aceptarlo (sin gasto, repo privado): en Topoplanet no hay puertas impuestas ni revision IA en CI. Las puertas reales siguen probadas solo en el repo E2E publico.
+- **Hallazgos**: (A) cambiar a un `develop` anterior a la migracion con el worktree `tareas/` montado pisa sus ficheros (borro `ROADMAP.md`, recuperado identico; mientras falto, el panel perdio los hitos y la lista de siguientes); (B) el panel propio de Topoplanet pone el coste a 0 con el formato 2 (lee `modelo_sugerido`, que pasa a `roles.implementacion.modelo`); (C, D) `doctor` avisa de `exclude`, `gitignore` y `versionar` aunque estan. Quedan para revisar en la parada tras TASK-069.
+- `--deshacer` sobre GitHub real no se ha ejecutado (no hizo falta).
+
