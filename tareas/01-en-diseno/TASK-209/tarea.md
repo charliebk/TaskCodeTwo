@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2200900
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
@@ -37,3 +37,9 @@ Parada tras la TASK-069a (decision de Carlos, 2026-12-16): con el codigo de hoy 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-16T22:47:37Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16T22:54:19Z | diseno | agente:aacc5ca92d3e1bdfc,a25312ec0a6a41ab6,a20df500a5a47b011,a18eeff84c5e0d224 | 96 | 249346 | 1907958 | 43500 | 73 | 2200900 | - | - |
