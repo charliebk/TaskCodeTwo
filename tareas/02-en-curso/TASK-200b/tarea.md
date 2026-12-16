@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -40,6 +40,7 @@ Con el merge localizado, el revert (`merge-tree --write-tree --merge-base=<M> <p
 |---|---|---|---|---|
 | 2026-12-16T11:43:28Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-16T11:49:12Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-16T11:49:13Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
