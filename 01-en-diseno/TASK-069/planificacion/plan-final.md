@@ -77,17 +77,29 @@ Duracion estimada: 160 min
 
 Dejar Topoplanet en la 2.0 sin perder tareas, dependencias, hitos ni historial (C1): foto y binario; P1; tarea de Topoplanet de lectores en doble forma cerrada con la 0.16 (P2); `--simular` con inventario como guardian y con `--config`; `--plan` real autorizado (P3) y PR mergeado por Carlos con CI verde (P4); `tc2 doctor`, recuento independiente, panel y foto final con el stash igual; nota en el ADR F1-12; P5 deja puertas e identidades listas; `--deshacer` como salida.
 
+- [ ] Topoplanet tiene una tarea 0.16 cerrada que hace que el panel y `comprobar fichas` lean las dos formas (`tareas/0N-x/TASK-NNN/` y `tareas/TASK-NNN/`) y que el CI monte `taskcodetwo/tareas`, con un test que cuenta lo mismo en las dos (mutacion: sin la rama de la carpeta fija, rojo)
+- [ ] `tc2 actualizar --plan <hash>` sobre el Topoplanet real (tras `--simular` con inventario: `huecos-bloqueantes=0`) da `tareas=N/N formato2=N/N diferencias=0 roadmap=iguales merge-base=ninguna historia=N/N follow=N/N`, y el PR de `actualizar/formato-2` lo mergea Carlos con merge commit y CI verde
+- [ ] Tras el merge: `tc2 doctor` da `formato: 2`, el recuento de `git ls-tree origin/taskcodetwo/tareas` casa con el de las carpetas 0.16 del primer padre, el panel cuenta las mismas tareas y el stash de Carlos sigue igual
+- [ ] Nota en el ADR F1-12 (RR-13 ejecutado sobre Topoplanet real en GitHub) y puertas e identidades de la 2.0 listas en Topoplanet (P5)
+
 ### Parte b: cinco tareas de Topoplanet con la 2.0
 
 Duracion estimada: 150 min
 
 Trabajar de principio a fin con `tc2 auto`, un PR por tarea, las cinco primeras de las 10 que elija Carlos (P6); Carlos hace `approve` y el merge de cada una. Tras la primera, comprobar que el panel de Topoplanet ve la tarea y su cierre. Anotar coste, duracion, rondas y hallazgos de cada una.
 
+- [ ] Cinco tareas de Topoplanet elegidas por Carlos, trabajadas de principio a fin con la 2.0 (`plan`, `approve` por Carlos, `start`, `review`, `finish` con merge de Carlos), con la version de `tc2` en sus `## Transiciones`
+- [ ] El panel de Topoplanet ve esas tareas y sus fechas de cierre tras la primera
+
 ### Parte c: cinco tareas mas y las metricas
 
 Duracion estimada: 190 min
 
 Trabajar las cinco restantes igual; sacar con `tc2 metricas --json --repo <Topoplanet>` la tabla de tokens por fase, minutos, rondas y hallazgos (10 de la 2.0 frente a las 10 ultimas 0.16 por `finish`) en `## Resultado` con el filtro escrito, y la lista de comprobacion de F9-7, RR-13 y RR-04 (C2, C3, C4).
+
+- [ ] Cinco tareas mas trabajadas igual que en la parte b
+- [ ] Tabla de tokens por fase, minutos, rondas y hallazgos (10 de la 2.0 frente a las 10 ultimas de la 0.16 por fecha de `finish`), reproducible con `tc2 metricas --json --repo <Topoplanet>` y el filtro escrito
+- [ ] Lista de comprobacion de F9-7, RR-13 y RR-04 con su evidencia (linea o SHA)
 
 Suposiciones no verificadas: que `--plan` acepte o rechace un `develop` local por delante de `origin` (con P1 da igual); el estado real de Topoplanet (rama, cambios, +11, stash); que `cierres_en_git` reconozca el merge de `tc2 finish`; que el plugin `taskcodetwo` 0.1.0-rc.1 se instale en Topoplanet y conviva con el de la 0.16; que las 10 ultimas 0.16 sean TASK-042a..h, 1171 y 1172 (leido de `## Duracion`, no de las fechas de `finish`).
 
