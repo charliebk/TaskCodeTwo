@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 150 min
+Duracion estimada: 55 min (parte a del troceo; la tarea entera estimaba 150 min)
 
 Senales: 4 criterios; 1 fichero nuevo (`crates/tc2/src/migrar/deshacer.rs`); 5 existentes: `migrar.rs` (`Modo`, `leer_opciones`, `orden`, extraccion de `preparar_aplicacion`), `migrar/aplicar.rs` (`desmontar`, `publicar_ramas`, `esperando_pr`), `huella.rs`, `i18n/catalogo/actualizar.rs` (textos nuevos y `USO_ACTUALIZAR`, que obliga a regenerar `docs/referencia*.md`), y `tests/actualizar_proyecto.rs` con un merge simulado en un segundo clon. Precedentes: TASK-064c estimo 95 y llevo 126; TASK-199 estimo 85 y llevo 183 (tres rondas); TASK-064b 50 frente a 176; TASK-187e 70 frente a 124. Pasa de 60: troceo en la decision 1.
 
@@ -109,3 +109,7 @@ Suposiciones no verificadas: que `Fixture` permite un segundo clon del bare con 
 
 1. Troceo: Carlos elige trocear en parte a (55 min) y parte b (95 min).
 2-6. Opciones recomendadas (modo automatico): `origin/<m.rama>` y despues la local, sin `fetch`; squash o rebase -> `sin-merge`; motivos `sin-migracion`, `sin-merge`, `conflicto` (3) y `esperando motivo=pr rama=actualizar/deshacer base=<rama>` (7); trailers `Deshace: <merge>` y `Congelada-por: <sha del revert>`, primero el estado congelado; `publicar_ramas` con la orden a repetir.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-16: TASK-200a, TASK-200b, todas en la misma rama. Este plan es el de TASK-200a; las demas partes se planifican al empezarlas.
