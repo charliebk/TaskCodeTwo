@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1761553
 tokens_implementacion: 12239222
-tokens_revision: null
+tokens_revision: 3624775
 creado: 2026-12-15
 actualizado: 2026-12-16
 dependencias: [TASK-064c]
@@ -44,6 +44,12 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 
 **Evidencia**: clippy `-D warnings` rc=0; `cargo xtask verificar --perfil rapida` en verde (lib 758 ok; `actualizar_proyecto` 27 ok; `--lib migrar` 41 ok).
 
+**Revision ronda 1** (rust-wasm-reviewer y code-quality-reviewer, los dos `cambios-solicitados`):
+- IMP-1 / H-1 (los dos revisores): un non-fast-forward (rama remota en otro commit: otro clon o una migracion anterior) llegaba a `informe_publicacion`: sin `motivo`, `push: ` vacio, «reintenta con red» y el mismo fallo en cada `--plan`. Corregido en 24ecf5f9 y ee316510: `publicar_ramas` trata `Rechazada` aparte -> `actualizar rechazada motivo=no-fast-forward rama=<rama> marcador=<ruta>` (3) con el texto `RAMA_REMOTA_DIVERGE` (es/en): no se fuerza, repetir no lo arregla, comparar `origin/<rama>` con el SHA del marcador y borrar la rama remota a mano si sobra. Test `rama_remota_divergente_no_fast_forward` (dos `--plan` iguales, marcador intacto, sin vuelta atras). Mutacion: quitar el caso `Rechazada` -> rojo.
+- H-2 (trivial, corregido en ee316510): `publicada` exige tambien la orden de `glab`; invertir sus flags -> rojo.
+- Aceptados: MEN-1 (comentario de `parada`), H-3 (migracion terminada sin `origin` sale `denegada motivo=remoto-no-existe`, sin peligro), H-4 (`gh`/`glab` sin `--fill`), H-5 (comentarios sin reflujar; `sin-aplicar` en el texto historico del ADR, que no se toca).
+- Previo, fuera de alcance: `git/tag.rs:93-100` manda el non-fast-forward a `informe_publicacion` con el mismo consejo falso; candidato a tarea pequena (tratar `Rechazada` en `informe_publicacion` para todos los llamadores).
+
 **Desviaciones**:
 - El corte de los tests que paraban la vuelta atras del ensayo con `packed-refs.lock` ahora es un fallo de montaje mas `packed-refs.lock` (helper `cortar_tras_fijar`), porque el verde ya no hace vuelta atras.
 - `reintentar` recibe tambien `comun` (ruta del marcador en el diagnostico).
@@ -59,6 +65,7 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 | 2026-12-16T06:27:17Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-16T06:27:18Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T07:36:59Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T07:51:51Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -67,9 +74,14 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 | 2026-12-16T05:45:26Z | diseno | agente:af2c02c1a0e810354 | 56 | 101066 | 1636784 | 23647 | 37 | 1761553 | - | - |
 | 2026-12-16T07:36:59Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 16 | 11243 | 987225 | 4829 | 1 | 1003313 | - | - |
 | 2026-12-16T07:36:59Z | implementacion | agente:a5ed5a9eb48fc8eaa | 140 | 429544 | 10749958 | 56267 | 10 | 11235909 | - | - |
+| 2026-12-16T07:47:10Z | revision | agente:a75804f397e2671cc | 36 | 115248 | 1709500 | 11110 | 5 | 1835894 | 1 | rust-wasm-reviewer |
+| 2026-12-16T07:47:10Z | revision | agente:ad97f48852f896ae7 | 34 | 127861 | 1648369 | 12617 | 4 | 1788881 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — f9eaa59f
 - code-quality-reviewer — f9eaa59f
 - 4D — f9eaa59f: helper buscado (`git::remoto::{publicar, informe_publicacion}`, `ESPERAS_PUSH`, `git::estado::hay_remoto`, `Marcador::escribir`, `vuelta_atras`, `criterio`, `Resultado::Esperando`, fixtures `repo_aplicable`/`fijado`/`plan_sin_escribir`), usos buscados (`sin-aplicar`/`SIN_APLICAR` en `crates/` y docs de ayuda; bucle de push de `init/aplicar.rs` comparado y no unificado), criterios citados (C1-C3), 15 mutaciones
+- rust-wasm-reviewer — ee316510
+- code-quality-reviewer — ee316510
+- 4D ronda 1 — ee316510: helper buscado (`Rechazada` en `git/remoto.rs:414,543`; `LANZA_ACTUALIZAR_RAMA` y `PUBLICARON_ENTRE_MEDIAS` no valen: hablan de la rama de la tarea), usos buscados (`informe_publicacion` en `tag.rs`, previo, anotado), 2 tests mutados
