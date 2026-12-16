@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-064-f9-2-taskctl-actualizar
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: 2595687
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-10
-actualizado: 2026-12-15
+actualizado: 2026-12-16
 dependencias: [TASK-187e]
 ---
 ## Objetivo
@@ -48,6 +48,7 @@ Troceo (decision de Carlos, 2026-12-15): esta tarea se queda con la parte a del 
 |---|---|---|---|---|
 | 2026-12-15T12:11:02Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-15T12:20:53Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-16T03:34:02Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
