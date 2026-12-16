@@ -1,0 +1,33 @@
+---
+id: TASK-209c
+titulo: "finish con la rama ya mergeada (parte c de TASK-209)"
+tipo: feature
+sprint: 0
+etiquetas: [cli, github]
+complejidad: alta
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-209-revision-local-y-cierre-sin-puertas
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-16
+actualizado: 2026-12-16
+dependencias: [TASK-209b]
+---
+## Objetivo
+
+Parte c del troceo de TASK-209 (Revision local y cierre sin puertas), partes TASK-209a, TASK-209b, TASK-209c, TASK-209d, TASK-209e en la rama feature/task-209-revision-local-y-cierre-sin-puertas.
+
+`terminar::integrar` comprueba el ancestro antes del modelo de puertas, da `esperando` en `Local` con PR abierto y separa los dos `arreglo=` de la Regla 4D.
+
+## Criterios de aceptacion
+- [ ] `finish` cierra en `Local` con la rama mergeada, sin `puertas-sin-origen` y sin conectar
+- [ ] `release` sin `revisor_id` sigue en `puertas-sin-origen`; `regla-4d-sin-informe` distingue `Local` de `Ci`
