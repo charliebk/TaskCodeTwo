@@ -275,8 +275,9 @@ fn publicar_marcador(
 /// `<sha>:refs/heads/<rama>` (el SHA, no la punta local: se publica lo que
 /// evaluo el criterio), sin force y con [`ESPERAS_PUSH`]; para en la
 /// primera que no sale: un non-fast-forward es `rechazada
-/// motivo=no-fast-forward` (la rama remota diverge, no se reintenta); el
-/// resto, con [`informe_publicacion`]. `true` si alguna se
+/// motivo=no-fast-forward` (la rama remota diverge, no se reintenta), salvo
+/// que fuera contencion en el remoto (`rechazada motivo=ref-ocupada`:
+/// repetir `--plan` lo arregla); el resto, con [`informe_publicacion`]. `true` si alguna se
 /// publico (`false`: todas estaban ya al dia).
 pub(super) fn publicar_ramas(
     g: &Git,
@@ -290,6 +291,13 @@ pub(super) fn publicar_ramas(
         match p.resultado {
             Resultado::Ok => nuevo = true,
             Resultado::SinCambios => {}
+            // Otro push tenia la ref del remoto: repetir lo arregla.
+            Resultado::Rechazada if p.contencion => {
+                return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                    .con("motivo", "ref-ocupada")
+                    .con("rama", *rama)
+                    .diagnostico(Mensaje::nuevo(&txt::REF_OCUPADA).con("rama", *rama)));
+            }
             // La rama remota ya apunta a otro commit (otro clon, una
             // migracion anterior): reintentar no lo arregla.
             Resultado::Rechazada => {

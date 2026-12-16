@@ -138,6 +138,10 @@ crate::i18n::textos! {
         es: "origin/{rama} ya apunta a otro commit, no a {sha}, el de la migracion (otro clon o una migracion anterior la publico): no se fuerza y repetir --plan no lo arregla. Compara origin/{rama} con {sha} (git fetch origin y git log origin/{rama}); si lo de origin sobra, borra esa rama remota a mano y repite --plan; si no, resuelvelo con quien la publico",
         en: "origin/{rama} already points to another commit, not to {sha}, the migration's one (another clone or an earlier migration published it): it is not forced and running --plan again does not fix it. Compare origin/{rama} with {sha} (git fetch origin and git log origin/{rama}); if what is on origin is not needed, delete that remote branch by hand and run --plan again; if not, sort it out with whoever published it",
     }
+    REF_OCUPADA {
+        es: "el remoto tenia origin/{rama} bloqueada por otro push en curso y no la actualizo; no es una divergencia. La migracion queda puesta (el marcador dice completa): repite --plan para reintentar el push",
+        en: "the remote had origin/{rama} locked by another push in progress and did not update it; it is not a divergence. The migration stays in place (the marker says complete): run --plan again to retry the push",
+    }
     SIN_REMOTO {
         es: "el repo no tiene remoto origin: la migracion publica sus ramas para abrir el PR; anade origin y repite --plan (no se ha cambiado nada)",
         en: "the repo has no origin remote: the migration publishes its branches to open the PR; add origin and run --plan again (nothing was changed)",
