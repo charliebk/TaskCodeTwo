@@ -44,6 +44,8 @@ Cambio pequeno y aditivo:
 
 Duracion estimada: 50 min
 
+`aplicar::criterio` devuelve el `Criterio` y `migracion_pr` anade sus claves a la linea `esperando motivo=pr` del verde (sin cambiar reintento ni `--deshacer`); el ADR F1-12 recoge en el punto 4 la salida real de `--plan` y `--deshacer` tras TASK-064c, 199 y 200, y en el punto 9 marca ToolsaWeb como sustituido por Topoplanet.
+
 - [ ] Con el criterio en verde, `tc2 actualizar --plan <hash>` sale `esperando motivo=pr` (7) con `tareas= formato2= diferencias= roadmap= merge-base= historia= follow=` detras de `base=`; la linea de reintento (`Previo::Terminada`) y la de `--deshacer` no cambian
 - [ ] Nota en `docs/adr/F1-12-actualizacion-entre-versiones.md`, punto 4 («Nota de TASK-064c, TASK-199 y TASK-200»): criterio en rojo = `rechazada motivo=criterio vuelta-atras=hecha` (3) y no el codigo 6; en verde, `completa: true` antes del primer push, las dos ramas publicadas (estado primero), `esperando motivo=pr` (7) con plan, rama, base, claves del criterio y ordenes `gh`/`glab`; reintento por `--plan` (`reintento=si`); desaparece `sin-aplicar`; `--deshacer` (exige `completa`, revert con `merge-tree`/`commit-tree` en `actualizar/deshacer` con `Deshace:`, congela con `Congelada-por:` por fast-forward, publica sin borrar ni forzar, `esperando motivo=pr rama=actualizar/deshacer` (7), rechazos `sin-migracion`, `sin-merge`, `conflicto`, `deshacer-existente`, `estado-diverge`); sustituye a las notas de TASK-187c/187d sobre el ensayo y al «Codigo 6»; cada afirmacion con su `fichero:linea`
 - [ ] Punto 9, parrafo de ToolsaWeb marcado como sustituido por Topoplanet (piloto unico, adenda de TASK-171), sin borrar el texto original
@@ -51,6 +53,8 @@ Duracion estimada: 50 min
 ### Parte b: medida real sobre la copia de Topoplanet
 
 Duracion estimada: 80 min
+
+Migrar una copia de Topoplanet con un remoto bare local, sin GitHub ni gasto, con el binario de la parte a: anotar la linea del criterio, el tiempo del split, el tiempo total de `--plan` y los procesos git del criterio, probar `--deshacer` sobre la copia y dejar el Topoplanet real intacto.
 
 - [ ] `--simular` y `--plan <hash>` sobre `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\task-201\copia` con el bare local: la linea da `tareas=1193/1193 formato2=1193/1193 diferencias=0 roadmap=iguales merge-base=ninguna historia=N/N follow=N/N` (o las tareas con `--follow` ya roto en `develop`, nombradas); en rojo, la linea tal cual como hallazgo
 - [ ] En `## Resultado`: tiempo del split (traza o cronometro), tiempo total de `--plan`, commits de `develop` y procesos `git` del criterio con la formula y el recuento
