@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-201a (feature) — claves del criterio en verde y notas del ADR F1-12 (parte a de TASK-201) (2026-12-16)
 - TASK-200b (feature) — revert, congelacion y publicacion (parte b de TASK-200) (2026-12-16)
 - TASK-200a (feature) — opcion --deshacer, rechazos y extracciones (parte a de TASK-200) (2026-12-16)
 - TASK-199 (feature) — tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) (2026-12-16)
