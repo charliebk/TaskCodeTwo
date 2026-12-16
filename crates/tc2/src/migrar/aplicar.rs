@@ -207,7 +207,7 @@ pub(super) fn deshacer_no_reanudable(
         .diagnostico(&txt::NO_REANUDABLE);
     match vuelta_atras(g, principal, comun, m) {
         Ok(()) => i.con("vuelta-atras", "hecha"),
-        Err((paso, v)) => parada(Some(i), paso, v, comun),
+        Err((paso, v)) => parada(i, paso, v, comun),
     }
 }
 
@@ -242,7 +242,7 @@ fn cierre(
         Ok(t) => publicar_marcador(g, principal, comun, &t).map(|_| esperando_pr(&t)),
         Err(i) => Err(match vuelta_atras(g, principal, comun, m) {
             Ok(()) => i.con("vuelta-atras", "hecha"),
-            Err((paso, v)) => parada(Some(i), paso, v, comun),
+            Err((paso, v)) => parada(i, paso, v, comun),
         }),
     }
 }
@@ -330,12 +330,11 @@ fn criterio(g: &Git, principal: &Path, m: &Marcador) -> Result<(), Informe> {
     criterio::evaluar(g, principal, &m.sha, estado)?.exigir()
 }
 
-/// La vuelta atras se paro en `paso` con `v`, tras el fallo `fallo` (o tras
-/// el ensayo, sin fallo): el informe del fallo, o el de `v`, con
-/// `vuelta-atras=parada`, el paso, la causa de la parada (su `motivo` o el
+/// La vuelta atras se paro en `paso` con `v`, tras el fallo `i`: el informe
+/// del fallo con `vuelta-atras=parada`, el paso, la causa de la parada (su `motivo` o el
 /// subcomando de git) y la ruta del marcador que queda; el diagnostico dice
 /// los dos errores y que deshacer a mano (IMP-2 y MEN-1 de la ronda 1).
-fn parada(fallo: Option<Informe>, paso: &str, v: Informe, comun: &Path) -> Informe {
+fn parada(i: Informe, paso: &str, v: Informe, comun: &Path) -> Informe {
     let ruta = marcador::ruta(comun).display().to_string();
     let causa = v
         .valor("motivo")
@@ -348,17 +347,11 @@ fn parada(fallo: Option<Informe>, paso: &str, v: Informe, comun: &Path) -> Infor
         Some(d) => diag.con_mensaje("parada", d.clone()),
         None => diag.con("parada", v.linea()),
     };
-    let (i, diag) = match fallo {
-        Some(i) => {
-            let d = match &i.diagnostico {
-                Some(d) => Mensaje::nuevo(&txt::TRAS_EL_FALLO)
-                    .con_mensaje("fallo", d.clone())
-                    .con_mensaje("resto", diag),
-                None => diag,
-            };
-            (i, d)
-        }
-        None => (v, diag),
+    let diag = match &i.diagnostico {
+        Some(d) => Mensaje::nuevo(&txt::TRAS_EL_FALLO)
+            .con_mensaje("fallo", d.clone())
+            .con_mensaje("resto", diag),
+        None => diag,
     };
     let i = i.con("vuelta-atras", "parada").con("paso", paso);
     let i = match causa {
@@ -675,8 +668,8 @@ mod tests {
 
     /// IMP-2 y MEN-1 de la ronda 1: con un fallo y la vuelta atras parada,
     /// el informe es el del fallo con el paso, la causa de la parada y el
-    /// marcador, y el diagnostico dice los dos errores y que deshacer; tras
-    /// el ensayo, el de la parada.
+    /// marcador, y el diagnostico dice los dos errores y que deshacer; sin
+    /// `motivo` en la parada, la causa es su subcomando de git.
     #[test]
     fn parada_con_su_causa() {
         let comun = Path::new("c");
@@ -694,7 +687,7 @@ mod tests {
         let v = Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "rama-movida")
             .diagnostico(movida.clone());
-        let i = parada(Some(fallo), "ramas", v.clone(), comun);
+        let i = parada(fallo.clone(), "ramas", v, comun);
         assert_eq!(i.resultado, Resultado::Error);
         assert_eq!(i.valor("vuelta-atras"), Some("parada"));
         assert_eq!(i.valor("paso"), Some("ramas"));
@@ -705,11 +698,8 @@ mod tests {
         for trozo in [texto(&original), texto(&movida), texto(&a_mano(&ruta))] {
             assert!(d.contains(&trozo), "{trozo}: {d}");
         }
-        let i = parada(None, "exclude", v, comun);
-        assert_eq!(i.resultado, Resultado::Rechazada);
-        assert_eq!(i.valor("causa"), Some("rama-movida"));
         let sin_motivo = Informe::nuevo(NOMBRE, Resultado::Error).con("git", "update-ref");
-        let i = parada(None, "ramas", sin_motivo, comun);
+        let i = parada(fallo, "ramas", sin_motivo, comun);
         assert_eq!(i.valor("causa"), Some("update-ref"));
     }
 
