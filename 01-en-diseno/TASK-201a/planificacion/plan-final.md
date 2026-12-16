@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 130 min
+Duracion estimada: 50 min (parte a del troceo; la tarea entera estimaba 130 min)
 
 Senales: 4 criterios; un fichero de codigo (`crates/tc2/src/migrar/aplicar.rs`), un test de integracion ampliado y dos notas en el ADR F1-12; una ejecucion real cuyo tiempo lo marca el `subtree split` (PoC M: 600-647 s con 1350 commits, ~0,45 s por commit, ADR lineas 133-139; en TASK-064b el `--plan` sobre los 3327 commits de TaskCodeTwo paso de 30 min sin acabar). Precedentes: TASK-064b se estimo en 50 y llevo 176; TASK-187e, 70 y llevo 124. Pasa de 60 min: se propone trocear (`## Troceo`).
 
@@ -110,3 +110,7 @@ Suposiciones no verificadas: que la traza registre `git subtree split` con argv 
 ## Decidido por la persona
 
 - Carlos (2026-12-16): trocear en 201a (claves del criterio en verde y notas del ADR) y 201b (medida real, con --deshacer sobre la copia). Decisiones 1-4 del plan, las recomendadas.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-16: TASK-201a, TASK-201b, todas en la misma rama. Este plan es el de TASK-201a; las demas partes se planifican al empezarlas.
