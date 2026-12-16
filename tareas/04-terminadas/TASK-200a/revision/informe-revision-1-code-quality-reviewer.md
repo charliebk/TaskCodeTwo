@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | H-1 | IMPORTANTE | corregido | crates/tc2/tests/actualizar_proyecto.rs | implementacion |
 | H-2 | MENOR | corregido | crates/tc2/src/migrar/deshacer.rs | implementacion |
-| H-3 | MENOR | corregido | crates/tc2/tests/actualizar_proyecto.rs | implementacion |
+| H-3 | MENOR | aceptado | crates/tc2/tests/actualizar_proyecto.rs | implementacion |
 | H-4 | MENOR | aceptado | crates/tc2/src/migrar/deshacer.rs | implementacion |
 | H-5 | MENOR | corregido | crates/tc2/src/i18n/catalogo/actualizar.rs | implementacion |
 

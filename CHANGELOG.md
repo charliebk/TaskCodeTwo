@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-200a (feature) — opcion --deshacer, rechazos y extracciones (parte a de TASK-200) (2026-12-16)
 - TASK-199 (feature) — tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) (2026-12-16)
 - TASK-064c (feature) — tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064) (2026-12-16)
 - TASK-091b (feature) — lote real de 4 tareas en el E2E (parte b de TASK-091) (2026-12-16)
