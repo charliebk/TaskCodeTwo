@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-201b — medida real sobre la copia de Topoplanet (parte b de TASK-201) · etiquetas: (sin etiquetas) · rama feature/task-201-tc2-actualizar-medida-real-sobre-una-cop · terminada 2026-12-16 · tareas/04-terminadas/TASK-201b/
 - TASK-201a — claves del criterio en verde y notas del ADR F1-12 (parte a de TASK-201) · etiquetas: (sin etiquetas) · rama feature/task-201-tc2-actualizar-medida-real-sobre-una-cop · terminada 2026-12-16 · tareas/04-terminadas/TASK-201a/
 - TASK-200b — revert, congelacion y publicacion (parte b de TASK-200) · etiquetas: (sin etiquetas) · rama feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y · terminada 2026-12-16 · tareas/04-terminadas/TASK-200b/
 - TASK-200a — opcion --deshacer, rechazos y extracciones (parte a de TASK-200) · etiquetas: (sin etiquetas) · rama feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y · terminada 2026-12-16 · tareas/04-terminadas/TASK-200a/

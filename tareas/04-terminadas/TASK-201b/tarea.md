@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
 asignado_a: agente-claude
@@ -71,6 +71,7 @@ diff foto-antes.txt foto-final.txt
 | 2026-12-16T15:19:17Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-16T15:19:19Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T16:09:42Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T16:15:58Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -89,3 +90,9 @@ diff foto-antes.txt foto-final.txt
 ## Verificacion de documentacion
 
 - 2026-12-16T16:15:48Z: la tarea solo cambia documentacion (9 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
+
+## Duracion
+
+- Estimada: 100 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 57 min
+- Cierre (finish): 10 s, de 2026-12-16T16:15:48Z a 2026-12-16T16:15:58Z

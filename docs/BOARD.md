@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-16. No editar a mano.
 
-## Planificadas (00-planificadas) — 23
+## Planificadas (00-planificadas) — 22
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -25,14 +25,13 @@ TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)  
 TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
 TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)                                       (sin asignar)
 TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR      (sin asignar)
-TASK-201b  medida real sobre la copia de Topoplanet (parte b de TASK-201)                                   (sin asignar)
 TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
 TASK-205   carril sin pull_request_target (bloqueado por defecto en repos publicos)                         (sin asignar)
 TASK-206   finish sin salida tras mergear el PR a mano                                                      (sin asignar)
 TASK-208   el lote se repite sin fin si una correccion no deja commit                                       (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 217
+## Terminadas (04-terminadas) — 218
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -250,6 +249,7 @@ TASK-199   tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-
 TASK-200a  opcion --deshacer, rechazos y extracciones (parte a de TASK-200)                                                             agente-claude
 TASK-200b  revert, congelacion y publicacion (parte b de TASK-200)                                                                      agente-claude
 TASK-201a  claves del criterio en verde y notas del ADR F1-12 (parte a de TASK-201)                                                     agente-claude
+TASK-201b  medida real sobre la copia de Topoplanet (parte b de TASK-201)                                                               agente-claude
 TASK-202a  skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)                                                              agente-claude
 TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                                                      agente-claude
 TASK-204   E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b)                                             agente-claude
