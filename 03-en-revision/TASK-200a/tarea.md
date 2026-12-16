@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1319559
 tokens_implementacion: 7877783
-tokens_revision: null
+tokens_revision: 3177914
 creado: 2026-12-15
 actualizado: 2026-12-16
 dependencias: [TASK-199]
@@ -53,6 +53,12 @@ Implementado por un subagente en la rama de la tarea (9ccd3b82, 63ea95ea, 9c75fd
 
 **Evidencia**: fmt y clippy `-D warnings` rc=0; `cargo xtask verificar --perfil rapida` en verde (lib 760 ok; `actualizar_proyecto` 30 ok).
 
+**Revision ronda 1** (rust-wasm-reviewer y code-quality-reviewer, `cambios-solicitados`):
+- H-1 (IMPORTANTE, los dos): ningun test cubria el caso normal, el merge solo en `origin/develop` tras `git fetch` con la local atras (quitar la punta `origin` seguia en verde). Corregido en 452e9995: montaje compartido (`deshacer_montado`, `merge_no_ff`, `deshacer_sin_tocar`), `deshacer_sin_merge_no_toca_nada` partido sobre el, y test nuevo `deshacer_localiza_el_merge_en_origin` (`sin-implementar merge=<sha>` con `develop` local en `m.sha`). Mutaciones: sin la punta `origin` y `refs/remotes/orig/` -> rojo.
+- MENORES corregidos en 6fa71964: caso `completa: true` sin `formato2` en `sin_marcador_completo_no_toca_nada` (quitar `formato2.is_some()` -> rojo); `SIN_MIGRACION` cubre «no tiene la punta de actualizar/formato-2»; comentario de que `^<m.sha>` solo acota el coste.
+- Aceptados: segundo padre exacto (si la rama del PR se actualiza antes del merge sale `sin-merge`, seguro; decision del plan); `--first-parent`/`--merges` sin escenario de rama lateral (raro, diagnostico seguro).
+- `--lib migrar` 43 ok, `--test actualizar_proyecto` 31 ok, `--test referencia` 7 ok, fmt y clippy rc=0.
+
 **Desviaciones**: marcador `completa` sin `formato2` tambien da `sin-migracion`; `sin-implementar` lleva `merge=<sha>` para que el test vea que merge encontro; `RAMA_DESHACER` queda para 200b; extraccion de `planificar_orden` y `simulado`, mayor que lo minimo; `repo_aplicable` deja el bare sin `develop` y el test lo empuja antes.
 
 ## Transiciones
@@ -63,6 +69,7 @@ Implementado por un subagente en la rama de la tarea (9ccd3b82, 63ea95ea, 9c75fd
 | 2026-12-16T09:50:24Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-16T09:50:25Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T10:54:07Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T11:07:34Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -71,9 +78,14 @@ Implementado por un subagente en la rama de la tarea (9ccd3b82, 63ea95ea, 9c75fd
 | 2026-12-16T09:35:13Z | diseno | agente:abadf7907c676060d | 44 | 87686 | 1211537 | 20292 | 25 | 1319559 | - | - |
 | 2026-12-16T10:54:07Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 10541 | 1248915 | 4884 | 1 | 1264354 | - | - |
 | 2026-12-16T10:54:07Z | implementacion | agente:a19b3cfcfd241876c | 104 | 335343 | 6243680 | 34302 | 19 | 6613429 | - | - |
+| 2026-12-16T11:02:53Z | revision | agente:aa631349b1cc31934 | 26 | 104344 | 1111729 | 8605 | 2 | 1224704 | 1 | rust-wasm-reviewer |
+| 2026-12-16T11:02:53Z | revision | agente:abe3dfcb7e094c2ba | 42 | 104791 | 1838208 | 10169 | 4 | 1953210 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 9c75fdc5
 - code-quality-reviewer — 9c75fdc5
 - 4D — 9c75fdc5: helper buscado (`git::{localizar_principal, commit_de, exigir}`, `marcador::{leer, ruta}`, fixtures `repo_016`, `repo_aplicable`, `publicada`, `bare`, `Fixture::otro_clon`), usos buscados (`desmontar` y `abrir_clon` extraidos, no copiados; llamadores de `vuelta_atras` y `preparar_aplicacion`), criterios citados (C1-C4 de la parte a), 5 mutaciones
+- rust-wasm-reviewer — 6fa71964
+- code-quality-reviewer — 6fa71964
+- 4D ronda 1 — 6fa71964: helper buscado (montaje del verde publicado extraido a `deshacer_montado`, no copiado), usos buscados (los dos tests de integracion de `--deshacer` sobre el mismo montaje), 2 tests mutados (4 mutaciones)
