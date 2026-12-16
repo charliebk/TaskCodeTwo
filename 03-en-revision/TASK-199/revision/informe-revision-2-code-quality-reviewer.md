@@ -1,28 +1,29 @@
 # Informe de revision — TASK-199 (ronda 2)
 
 - Commit revisado: ee3165109b076fb3182d0a8911658b236fd8f441
-- Revisor: (rellenar por el agente)
-- Veredicto: PENDIENTE (escribelo con: taskctl veredicto TASK-199 aprobada | aprobada-con-correcciones | cambios-solicitados)
+- Revisor: code-quality-reviewer
+- Veredicto: aprobada con correcciones
 
 ## Hallazgos
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| (ej. IMP-1) | (CRITICO / IMPORTANTE / MENOR) | (abierto / corregido / aceptado) | (ruta:linea) | (implementacion / plan / especificacion) |
+| H-1 | IMPORTANTE | corregido | crates/tc2/src/migrar/aplicar.rs | implementacion |
 
-Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
-plan era ambiguo o equivocado y el codigo lo siguio; `especificacion` si el fallo esta en el
-enunciado o en los criterios de aceptacion de la tarea.
-
-Debajo, la reproduccion de cada hallazgo, o "sin hallazgos" explicito.
+- H-1: corregido; quitar el caso `Rechazada` pone en rojo `rama_remota_divergente_no_fast_forward`. H-2 confirmado: invertir los flags de `glab` pone en rojo `verde_publica_las_dos_ramas_y_pide_pr` (y otros cinco). `RAMA_REMOTA_DIVERGE` claro y sin force. Sin hallazgos nuevos.
+- Notas (no abren ronda): el test solo aserta la primera frase del diagnostico; el catalogo va sin tildes por convencion del fichero.
 
 ## Regla 4D
 
-- Duplicacion: (cumple / ID del hallazgo)
-- Desviacion: (cumple / ID del hallazgo)
-- Diluvio: (cumple / ID del hallazgo)
-- Disfraz: (cumple / ID del hallazgo)
+- Duplicacion: cumple
+- Desviacion: cumple
+- Diluvio: cumple
+- Disfraz: cumple
+
+## Reproduccion
+
+Clon propio en ee316510: `--test actualizar_proyecto` 28 ok; mutaciones de H-1 y H-2 en rojo. Sin suite completa ni clippy (alcance acotado).
 
 ## Lecturas fuera del contexto permitido
 
-ninguna
+- `crates/tc2/src/git/remoto.rs` e `i18n/mod.rs`.
