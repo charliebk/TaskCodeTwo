@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -32,3 +32,9 @@ Migrar una copia de Topoplanet con un remoto bare local, sin GitHub ni gasto, co
 - [ ] `--simular` y `--plan <hash>` sobre `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\task-201\copia` con el bare local: la linea da `tareas=1193/1193 formato2=1193/1193 diferencias=0 roadmap=iguales merge-base=ninguna historia=N/N follow=N/N` (o las tareas con `--follow` ya roto en `develop`, nombradas); en rojo, la linea tal cual como hallazgo
 - [ ] En `## Resultado`: tiempo del split (traza o cronometro), tiempo total de `--plan`, commits de `develop` y procesos `git` del criterio con la formula y el recuento
 - [ ] La foto del Topoplanet real (status, refs, worktrees, stash) es igual antes y despues; la carpeta `task-201` se borra tras comprobarlo
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-16T15:14:25Z | plan | automatico | persona | 0.22.0 |
