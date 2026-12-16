@@ -113,3 +113,5 @@ Piloto sin codigo en TaskCodeTwo: comprobaciones con evidencia y su mutacion.
 - P6 (Carlos, 2026-12-16): las 10 tareas son TASK-022, 043, 044, 045, 046, 047, 048, 050, 052 y 053; la 069b hace 022, 043, 044, 045 y 046, en ese orden; la 069c las otras cinco.
 - Pasa de la 069a: pegar el primer commit real de `tc2 finish` en Topoplanet (comprobacion de TASK-1176).
 - Topoplanet sigue privado y sin puertas (D2a de F1-5): sin rulesets, sin entorno `revisor`, sin revision IA en CI; sin gasto.
+- Parada (Carlos, 2026-12-16): piloto reducido a cinco tareas; la 069c se cancela y sus metricas y lista de comprobacion pasan a esta parte. Las cinco: el arreglo del coste a 0 del panel de Topoplanet (hallazgo B, alta con `tc2`) y TASK-022, 043, 044 y 045 (046 sale). D1 resuelto: antes va TASK-209 (revision local y cierre sin puertas, absorbe TASK-206). El plan se rehace tras cerrar TASK-209.
+
