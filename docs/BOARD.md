@@ -33,16 +33,15 @@ TASK-205   carril sin pull_request_target (bloqueado por defecto en repos public
 TASK-206   finish sin salida tras mergear el PR a mano                                                      (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 2
+## En diseno (01-en-diseno) — 1
 
 ```text
 ID         Titulo                                                                           Asignado
 ---------  -------------------------------------------------------------------------------  --------------------
 TASK-064c  tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)  charlie.bk@gmail.com
-TASK-091b  lote real de 4 tareas en el E2E (parte b de TASK-091)                            charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 211
+## Terminadas (04-terminadas) — 212
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -161,6 +160,7 @@ TASK-090a  error guardado al cerrar y resumen de finish (parte a de TASK-090)   
 TASK-090b  calibracion en el informe por version (parte b de TASK-090)                                                                  charlie.bk@gmail.com
 TASK-090c  metricas finales del lote (parte c de TASK-090)                                                                              charlie.bk@gmail.com
 TASK-091a  ampliar lote.rs a 10 tareas (parte a de TASK-091)                                                                            agente-claude
+TASK-091b  lote real de 4 tareas en el E2E (parte b de TASK-091)                                                                        agente-claude
 TASK-094   F1-18 ADR hito de decisiones (ADR) en init y en actualizar                                                                   charlie.bk@gmail.com
 TASK-095   F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda                                                     charlie.bk@gmail.com
 TASK-113   Puerta de valor F10: informe, datos y descarte del H10                                                                       charlie.bk@gmail.com
