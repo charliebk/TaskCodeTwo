@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-069b (en diseño)
-- **Listas para empezar:** TASK-065, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-208, TASK-209
+- **Listas para empezar:** TASK-065, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-208, TASK-209, TASK-210
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -277,7 +277,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-74 de 83 terminadas.
+74 de 84 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -364,3 +364,4 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-207 | el lote no integra con la verificacion en rojo | simple | — | ✅ terminada |
 | 23 | TASK-208 | el lote se repite sin fin si una correccion no deja commit | simple | — | lista para empezar |
 | 24 | TASK-209 | Revision local y cierre sin puertas | alta | — | lista para empezar |
+| 25 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | media | — | lista para empezar |
