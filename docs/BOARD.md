@@ -2,14 +2,15 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-16. No editar a mano.
 
-## Planificadas (00-planificadas) — 22
+## Planificadas (00-planificadas) — 23
 
 ```text
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
-TASK-069   F9-7 Piloto: Topoplanet actualizado y 10 tareas con la 2.0                                       (sin asignar)
+TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)                                      (sin asignar)
+TASK-069c  cinco tareas mas y las metricas (parte c de TASK-069)                                            (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
 TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
 TASK-093   F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
@@ -31,7 +32,7 @@ TASK-206   finish sin salida tras mergear el PR a mano                          
 TASK-208   el lote se repite sin fin si una correccion no deja commit                                       (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 218
+## Terminadas (04-terminadas) — 219
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -122,6 +123,7 @@ TASK-067a  catalogo comun y ningun contenido hostil ejecuta codigo (parte a de T
 TASK-067b  ninguna entrada hostil salta una puerta y adenda de F1-8 (parte b de TASK-067)                                               charlie.bk@gmail.com
 TASK-068a  encargo y auditoria volcada sin retocar (parte a de TASK-068)                                                                charlie.bk@gmail.com
 TASK-068b  verificacion, comparacion, barrido y seguimientos (parte b de TASK-068)                                                      charlie.bk@gmail.com
+TASK-069a  Topoplanet migrado de verdad (parte a de TASK-069)                                                                           agente-claude
 TASK-071a  workflow de instalacion limpia y primera tarea en CI (parte a de TASK-071)                                                   charlie.bk@gmail.com
 TASK-071b  ensayo cronometrado de la guia y marketplace (parte b de TASK-071)                                                           charlie.bk@gmail.com
 TASK-073   F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol                                                              charlie.bk@gmail.com
