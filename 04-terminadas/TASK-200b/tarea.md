@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
 asignado_a: agente-claude
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1391085
 tokens_implementacion: 12272791
-tokens_revision: 9743009
+tokens_revision: 13566884
 creado: 2026-12-16
 actualizado: 2026-12-16
 dependencias: [TASK-200a]
@@ -63,6 +63,8 @@ Implementado por un subagente en la rama de la tarea (2e54abdd, 05511e7c, 1f795f
 - `--lib migrar` 46, `--lib git` 63, `--test actualizar_proyecto` 35, `--test referencia` 7; fmt y clippy rc=0. Sin test: la convergencia tras fetch en el escenario reescrito concreto (el mecanismo lo cubre `congelada_vieja_converge_sobre_la_remota`).
 - Aceptados (previos, no de esta tarea): `MARCADOR_INVALIDO` y `DESHACER_A_MANO` proponen borrar la rama de estado en algun caso; nota de `congelar` con un patron repetido tres veces.
 
+**Revision ronda 3** (extra, decidida por Carlos): rust-wasm-reviewer `aprobada`, code-quality-reviewer `aprobada-con-correcciones`. IMP-3, IMP-4 y MEN-6 verificados por mutacion. Aceptados: sin test de `ls-remote` fallido tras un rechazo (propaga `sinred`, clasificacion comprobada); punta remota desconocida obliga a un fetch manual (lado seguro, tc2 no hace fetch a proposito); «decidelo» sin tilde (el catalogo va sin tildes); `propone_borrar` solo busca «borra». Queda anotado que `RAMA_REMOTA_DIVERGE` sigue proponiendo borrar a mano una rama `actualizar/*` sobrante (previo, nunca la de estado).
+
 **Desviaciones y avisos**:
 - Test extra `existente_y_conflicto_no_tocan_nada`; commit `POSTERIOR.md` en el test principal (sin el, `-p M` no se detecta).
 - El aviso de `no-fast-forward` sobre la rama de estado con `--deshacer` aconseja «borra esa rama remota a mano» (texto generico de TASK-199): borrar la rama de estado publicada por otro es arriesgado; para la revision.
@@ -79,6 +81,7 @@ Implementado por un subagente en la rama de la tarea (2e54abdd, 05511e7c, 1f795f
 | 2026-12-16T13:00:53Z | review | automatico | persona | 0.22.0 |
 | 2026-12-16T13:22:23Z | review | automatico | persona | 0.22.0 |
 | 2026-12-16T13:46:50Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T14:20:17Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -91,6 +94,8 @@ Implementado por un subagente en la rama de la tarea (2e54abdd, 05511e7c, 1f795f
 | 2026-12-16T13:11:38Z | revision | agente:a89885de1c0048ade | 52 | 127018 | 2297337 | 12587 | 4 | 2436994 | 1 | code-quality-reviewer |
 | 2026-12-16T13:34:13Z | revision | agente:a6d74c982010d3451 | 50 | 144979 | 2761399 | 33764 | 7 | 2940192 | 2 | rust-wasm-reviewer |
 | 2026-12-16T13:34:13Z | revision | agente:afd65537098f67500 | 46 | 139121 | 2320045 | 40926 | 2 | 2500138 | 2 | code-quality-reviewer |
+| 2026-12-16T13:55:27Z | revision | agente:a23a4bb8ba2a56699 | 42 | 128435 | 2077885 | 22879 | 2 | 2229241 | 3 | rust-wasm-reviewer |
+| 2026-12-16T13:55:27Z | revision | agente:a2d4b06eb2dadc066 | 38 | 106254 | 1474419 | 13923 | 2 | 1594634 | 3 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -107,3 +112,10 @@ Implementado por un subagente en la rama de la tarea (2e54abdd, 05511e7c, 1f795f
 - rust-wasm-reviewer — 3138c309
 - code-quality-reviewer — 3138c309
 - 4D ronda 2 — 3138c309: helper buscado (`git::remoto::consultar_remoto`, `git::contiene`), usos buscados (textos de `no-fast-forward` por rama y orden en `publicar_ramas`; asertos de «borra» en los tests), 3 tests mutados (5 mutaciones)
+
+## Duracion
+
+- Estimada: 130 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 151 min
+- Paso de la hora: 151 min reales frente a 130 estimados
+- Cierre (finish): 1480 s, de 2026-12-16T13:55:37Z a 2026-12-16T14:20:17Z
