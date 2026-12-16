@@ -130,6 +130,18 @@ crate::i18n::textos! {
         es: "el plan es valido, pero esta version todavia no aplica la migracion; no se ha cambiado nada",
         en: "the plan is valid, but this version does not apply the migration yet; nothing was changed",
     }
+    ESPERANDO_PR {
+        es: "la migracion esta puesta y publicada en {estado} y {rama}; falta abrir el PR de {rama} a {base} y mergearlo: gh pr create --base {base} --head {rama} (GitHub) o glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
+        en: "the migration is in place and published on {estado} and {rama}; the PR from {rama} to {base} still has to be opened and merged: gh pr create --base {base} --head {rama} (GitHub) or glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
+    }
+    PUBLICACION_A_MEDIAS {
+        es: "push: {ultimo}; {que_hacer}. La migracion queda puesta (el marcador dice completa): repite --plan para reintentar el push",
+        en: "push failed: {ultimo}; {que_hacer}. The migration stays in place (the marker says complete): run --plan again to retry the push",
+    }
+    SIN_REMOTO {
+        es: "el repo no tiene remoto origin: la migracion publica sus ramas para abrir el PR; anade origin y repite --plan (no se ha cambiado nada)",
+        en: "the repo has no origin remote: the migration publishes its branches to open the PR; add origin and run --plan again (nothing was changed)",
+    }
     CRITERIO_ROJO {
         es: "la migracion no pasa el criterio de salida (ADR F1-12 punto 4): {problemas}. Se ha deshecho entera y no se ha publicado nada",
         en: "the migration does not pass the exit criterion (ADR F1-12 point 4): {problemas}. It has been fully undone and nothing was published",

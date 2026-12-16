@@ -1078,6 +1078,23 @@ fn roadmap_016(dependencias: &str) -> String {
     )
 }
 
+/// Corta la migracion de `args` tras `fijar`, con las dos ramas creadas y
+/// el marcador con sus SHA: el montaje falla ([`filtro_en_tareas`]) y la
+/// vuelta atras se para en `ramas` (`packed-refs.lock`); despues quita el
+/// filtro y el `.lock`, asi que el siguiente `--plan` la reanuda. Con el
+/// push de TASK-199 un verde ya no lleva vuelta atras: el corte necesita un
+/// fallo antes del criterio. Devuelve la salida del corte.
+fn cortar_tras_fijar(f: &Fixture, repo: &Path, args: &[&str]) -> String {
+    filtro_en_tareas(f, repo, "exit 1");
+    escribir(repo, ".git/packed-refs.lock", "");
+    let (c, out, err) = correr(repo, f.entorno(), args);
+    assert_ne!(c, Some(0), "{out}{err}");
+    assert!(out.contains("vuelta-atras=parada paso=ramas"), "{out}{err}");
+    std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
+    f.crudo(repo, &["config", "--unset", "core.attributesFile"]);
+    format!("{out}{err}")
+}
+
 /// Lo que la vuelta atras deja: las refs de antes, `git status` limpio, sin
 /// cache de `git subtree` ni carpeta del marcador.
 fn como_antes(f: &Fixture, repo: &Path, refs: &str, out: &str) {
@@ -1087,26 +1104,79 @@ fn como_antes(f: &Fixture, repo: &Path, refs: &str, out: &str) {
     assert!(!repo.join(".git/taskcodetwo/actualizar").exists(), "{out}");
 }
 
-/// C3 de TASK-187c (decision de Carlos): con un plan valido, `--plan` hace
-/// el ensayo (marcador, historia, `fijar` y vuelta atras) y sale
-/// `rechazada motivo=sin-aplicar`; la cache de `git subtree` tambien se
-/// borra cuando sale bien (MEN-3 de TASK-186).
+/// Lo que deja un verde publicado (TASK-199): la linea `esperando
+/// motivo=pr` (con `extra` detras) y la orden para abrir el PR; el marcador
+/// con `completa: true`; en el bare, las dos ramas en los SHA del marcador;
+/// el clon en `actualizar/formato-2` con `tareas/` montada y sin cache de
+/// `git subtree`. Devuelve el marcador.
+fn publicada(
+    f: &Fixture,
+    repo: &Path,
+    h: &str,
+    extra: &str,
+    salida: (Option<i32>, &str, &str),
+) -> Value {
+    let (c, out, err) = salida;
+    assert_eq!(c, Some(7), "{out}{err}");
+    assert!(
+        out.contains(&format!(
+            "actualizar esperando motivo=pr plan={h} rama=actualizar/formato-2 base=develop{extra}\n"
+        )),
+        "{out}{err}"
+    );
+    assert!(
+        err.contains("gh pr create --base develop --head actualizar/formato-2"),
+        "{out}{err}"
+    );
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    let m: Value = serde_json::from_str(&std::fs::read_to_string(previo).unwrap()).unwrap();
+    assert_eq!(m["completa"], true, "{m}");
+    let b = bare(f);
+    for (rama, clave) in [
+        ("taskcodetwo/tareas", "estado"),
+        ("actualizar/formato-2", "formato2"),
+    ] {
+        assert_eq!(
+            f.crudo(&b, &["rev-parse", &format!("refs/heads/{rama}")])
+                .trim(),
+            m[clave].as_str().unwrap(),
+            "{rama}: {out}"
+        );
+    }
+    assert_eq!(
+        f.crudo(repo, &["rev-parse", "--abbrev-ref", "HEAD"]).trim(),
+        "actualizar/formato-2"
+    );
+    assert!(repo.join("tareas/.git").exists(), "{out}");
+    assert!(!repo.join(".git/subtree-cache").exists(), "{out}");
+    m
+}
+
+/// C1 de TASK-199: con un plan valido y el criterio en verde, `--plan`
+/// publica la rama de estado y `actualizar/formato-2` en los SHA del
+/// marcador y sale `esperando motivo=pr` (7) con la orden para abrir el
+/// PR; el clon queda en `actualizar/formato-2` con `tareas/` montada. Sin
+/// `origin`, `rechazada motivo=sin-remoto` sin escribir nada.
 #[test]
-fn plan_valido_ensaya_y_deja_limpio() {
-    let f = Fixture::nueva("actualizar-plan-ensayo");
+fn verde_publica_las_dos_ramas_y_pide_pr() {
+    let f = Fixture::nueva("actualizar-plan-verde");
     let (repo, ruta, h) = repo_aplicable(&f);
-    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let url = bare(&f).to_str().unwrap().to_owned();
+    f.crudo(&repo, &["remote", "remove", "origin"]);
+    let (c, out) = plan_sin_escribir(&f, &repo, &repo, &h, &["--config", &ruta]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.contains("actualizar rechazada motivo=sin-remoto"),
+        "{out}"
+    );
+    f.crudo(&repo, &["remote", "add", "origin", &url]);
+
     let (c, out, err) = correr(
         &repo,
         f.entorno(),
         &["actualizar", "--plan", &h, "--config", &ruta],
     );
-    assert_eq!(c, Some(3), "{out}{err}");
-    assert!(
-        out.contains(&format!("actualizar rechazada motivo=sin-aplicar plan={h}")),
-        "{out}{err}"
-    );
-    como_antes(&f, &repo, &refs, &out);
+    publicada(&f, &repo, &h, "", (c, &out, &err));
 }
 
 /// C2 de TASK-187c: si `fijar` no puede crear `actualizar/formato-2` (su
@@ -1133,7 +1203,7 @@ fn fallo_en_fijar_vuelve_atras() {
 /// y `vuelta-atras=hecha`; refs y `git status` quedan como antes. El rojo
 /// es una dependencia borrada en la rama de estado: no hay punto de prueba
 /// en el binario; la migracion se para con la rama de estado ya fijada
-/// (`packed-refs.lock`, como en [`marcador_con_los_sha_y_paro`]), su commit
+/// ([`cortar_tras_fijar`]), su commit
 /// de formato 2 se rehace sin la dependencia (mismo padre y mensaje, asi
 /// que [`historia::raiz`] lo acepta) y el marcador apunta a el; el
 /// siguiente `--plan` lo reanuda y el criterio lo ve.
@@ -1161,10 +1231,7 @@ fn criterio_rojo_vuelve_atras() {
     let original = f.crudo(&repo, &["for-each-ref"]);
     let args = ["actualizar", "--plan", &h, "--config", &ruta];
 
-    escribir(&repo, ".git/packed-refs.lock", "");
-    let (_, out, err) = correr(&repo, f.entorno(), &args);
-    assert!(out.contains("vuelta-atras=parada paso=ramas"), "{out}{err}");
-    std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
+    cortar_tras_fijar(&f, &repo, &args);
     let wt = f.raiz.join("estado-a-mano");
     let wt_str = wt.to_str().unwrap();
     f.crudo(
@@ -1256,7 +1323,7 @@ fn fallo_tras_el_montaje_vuelve_atras() {
         &["actualizar", "--plan", &h, "--config", &ruta],
     );
     assert_ne!(c, Some(0), "{out}{err}");
-    assert!(!out.contains("motivo=sin-aplicar"), "{out}{err}");
+    assert!(!out.contains("esperando"), "{out}{err}");
     assert!(out.contains("vuelta-atras=hecha"), "{out}{err}");
     como_antes(&f, &repo, &refs, &out);
     assert_eq!(
@@ -1266,6 +1333,7 @@ fn fallo_tras_el_montaje_vuelve_atras() {
     );
     assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), develop);
     assert!(!repo.join("tareas/.git").exists(), "{out}");
+    assert_eq!(f.crudo(&bare(&f), &["for-each-ref"]), "", "{out}");
     assert_eq!(hash_simulado(&f, &repo, &["--config", &ruta]), h);
 }
 
@@ -1289,22 +1357,20 @@ fn adelantar_falla_tras_formato_2() {
 }
 
 /// C1 y C2 de TASK-187c: si la vuelta atras no puede borrar las ramas
-/// (`packed-refs.lock`), para ahi y conserva el marcador, que tiene la rama
-/// y el SHA previos y los SHA de las dos ramas creadas. El siguiente
-/// `--plan` la reanuda (TASK-187e): sin volver a construir la historia,
-/// hace el ensayo y deja el repo como antes de la primera; con el cerrojo
-/// tomado por otro, `cerrojo`, antes de leer el marcador.
+/// (`packed-refs.lock`, tras un montaje que falla), para ahi y conserva el
+/// marcador, que tiene la rama y el SHA previos y los SHA de las dos ramas
+/// creadas. El siguiente `--plan` la reanuda (TASK-187e): sin volver a
+/// construir la historia, la publica con `reanudada=si` (TASK-199) y
+/// `develop` no se mueve; con el cerrojo tomado por otro, `cerrojo`, antes
+/// de leer el marcador.
 #[test]
 fn marcador_con_los_sha_y_paro() {
     let f = Fixture::nueva("actualizar-plan-paro");
     let (repo, ruta, h) = repo_aplicable(&f);
     let base = f.crudo(&repo, &["rev-parse", "HEAD"]);
     let original = f.crudo(&repo, &["for-each-ref"]);
-    escribir(&repo, ".git/packed-refs.lock", "");
     let args = ["actualizar", "--plan", &h, "--config", &ruta];
-    let (c, out, err) = correr(&repo, f.entorno(), &args);
-    assert_ne!(c, Some(0), "{out}{err}");
-    assert!(out.contains("vuelta-atras=parada paso=ramas"), "{out}{err}");
+    cortar_tras_fijar(&f, &repo, &args);
     let texto =
         std::fs::read_to_string(repo.join(".git/taskcodetwo/actualizar/previo.json")).unwrap();
     let m: Value = serde_json::from_str(&texto).unwrap();
@@ -1322,7 +1388,6 @@ fn marcador_con_los_sha_y_paro() {
     // La cache se borro tras `construir`, antes de la vuelta atras (MEN-3
     // de TASK-186: tambien cuando sale bien).
     assert!(!repo.join(".git/subtree-cache").exists());
-    std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
 
     // Con HEAD aun en `develop`, el arbol es el de la base y cuenta: un
     // fichero suelto en `tareas/` cambia el plan, sin tocar nada (MEN-1 de
@@ -1353,15 +1418,17 @@ fn marcador_con_los_sha_y_paro() {
     std::fs::write(&previo, &texto).unwrap();
 
     let (c, out, err) = correr(&repo, f.entorno(), &args);
-    assert_eq!(c, Some(3), "{out}{err}");
-    assert!(
-        out.contains(&format!(
-            "actualizar rechazada motivo=sin-aplicar plan={h} reanudada=si"
-        )),
-        "{out}{err}"
+    let m = publicada(&f, &repo, &h, " reanudada=si", (c, &out, &err));
+    assert_eq!(m["sha"], base.trim());
+    assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), base);
+    assert_eq!(
+        f.crudo(
+            &repo,
+            &["for-each-ref", "--format=%(refname)", "refs/heads"]
+        ),
+        "refs/heads/actualizar/formato-2\nrefs/heads/develop\nrefs/heads/taskcodetwo/tareas\n",
+        "{original}"
     );
-    como_antes(&f, &repo, &original, &out);
-    assert_eq!(f.crudo(&repo, &["rev-parse", "HEAD"]), base);
 
     // Con el cerrojo de otro, ni se lee el marcador (aunque no se entienda).
     std::fs::create_dir_all(previo.parent().unwrap()).unwrap();
@@ -1395,28 +1462,28 @@ fn exclude_previo_no_se_toca() {
     let (repo, ruta, h) = repo_aplicable(&f);
     let refs = f.crudo(&repo, &["for-each-ref"]);
     escribir(&repo, ".git/info/exclude", "x\n/tareas/\n");
-    escribir(&repo, ".git/packed-refs.lock", "");
     let args = ["actualizar", "--plan", &h, "--config", &ruta];
-    let (_, out, err) = correr(&repo, f.entorno(), &args);
-    assert!(out.contains("vuelta-atras=parada"), "{out}{err}");
+    cortar_tras_fijar(&f, &repo, &args);
     let texto =
         std::fs::read_to_string(repo.join(".git/taskcodetwo/actualizar/previo.json")).unwrap();
     let m: Value = serde_json::from_str(&texto).unwrap();
     assert_eq!(m["exclude_tareas"], false);
-    // Con el marcador a mano fuera, el ensayo entero deja la linea.
-    std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
+    // Con el marcador a mano fuera, la migracion entera deja la linea.
     for rama in ["actualizar/formato-2", "taskcodetwo/tareas"] {
         f.crudo(&repo, &["update-ref", "-d", &format!("refs/heads/{rama}")]);
     }
     std::fs::remove_dir_all(repo.join(".git/taskcodetwo/actualizar")).unwrap();
     let (c, out, err) = correr(&repo, f.entorno(), &args);
-    assert_eq!(c, Some(3), "{out}{err}");
-    assert!(out.contains("motivo=sin-aplicar"), "{out}{err}");
+    publicada(&f, &repo, &h, "", (c, &out, &err));
     assert_eq!(
         std::fs::read_to_string(repo.join(".git/info/exclude")).unwrap(),
         "x\n/tareas/\n"
     );
-    como_antes(&f, &repo, &refs, &out);
+    assert_eq!(
+        f.crudo(&repo, &["status", "--porcelain"]),
+        "",
+        "{out}{refs}"
+    );
 }
 
 /// IMP-2 de la ronda 1 de TASK-187c: un fallo (`adelantar`) y la vuelta
@@ -1516,8 +1583,9 @@ fn marcador_no_reanudable_se_deshace() {
 }
 
 /// C2 de TASK-187e (IMP-3 de la ronda 1 de TASK-186): una base con un
-/// submodulo sin inicializar simula sin precondiciones y `--plan` hace el
-/// ensayo de punta a punta y deja el repo como estaba.
+/// submodulo sin inicializar simula sin precondiciones y `--plan` aplica de
+/// punta a punta; el bare recibe `actualizar/formato-2` con el gitlink
+/// (TASK-199).
 #[test]
 fn submodulo_por_la_orden() {
     let f = Fixture::nueva("actualizar-plan-submodulo");
@@ -1540,26 +1608,28 @@ fn submodulo_por_la_orden() {
     );
     assert!(sim.contains("precondiciones=0"), "{sim}");
     let h = hash_simulado(&f, &repo, &["--config", &ruta]);
-    let refs = f.crudo(&repo, &["for-each-ref"]);
     let (c, out, err) = correr(
         &repo,
         f.entorno(),
         &["actualizar", "--plan", &h, "--config", &ruta],
     );
-    assert_eq!(c, Some(3), "{out}{err}");
+    publicada(&f, &repo, &h, "", (c, &out, &err));
     assert!(
-        out.contains(&format!("actualizar rechazada motivo=sin-aplicar plan={h}")),
-        "{out}{err}"
+        f.crudo(
+            &bare(&f),
+            &["ls-tree", "actualizar/formato-2", "vendor/sub"]
+        )
+        .starts_with("160000 commit 1234567890123456789012345678901234567890"),
+        "{out}"
     );
-    como_antes(&f, &repo, &refs, &out);
 }
 
 /// C1 de TASK-187e: una migracion cortada con HEAD ya en
 /// `actualizar/formato-2` y `tareas/` montada (un filtro ensucia el
 /// worktree y el montaje falla despues, asi que la vuelta atras se para en
 /// `worktree`) se reanuda: el plan se recalcula sobre el SHA del marcador y
-/// no sobre HEAD (ahi ya es formato 2), sin switch, y el ensayo deja el
-/// repo como antes de empezar.
+/// no sobre HEAD (ahi ya es formato 2), sin switch, y se publica con
+/// `reanudada=si`; `develop` no se mueve.
 #[test]
 fn reanuda_con_head_en_formato_2() {
     let f = Fixture::nueva("actualizar-plan-reanuda-formato-2");
@@ -1589,19 +1659,6 @@ fn reanuda_con_head_en_formato_2() {
     solo_lectura(&exclude, false);
 
     let (c, out, err) = correr(&repo, f.entorno(), &args);
-    assert_eq!(c, Some(3), "{out}{err}");
-    assert!(
-        out.contains(&format!(
-            "actualizar rechazada motivo=sin-aplicar plan={h} reanudada=si"
-        )),
-        "{out}{err}"
-    );
-    como_antes(&f, &repo, &refs, &out);
-    assert_eq!(
-        f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
-            .trim(),
-        "develop"
-    );
-    assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), develop);
-    assert!(!repo.join("tareas/.git").exists(), "{out}");
+    publicada(&f, &repo, &h, " reanudada=si", (c, &out, &err));
+    assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), develop, "{refs}");
 }
