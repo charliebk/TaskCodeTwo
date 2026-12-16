@@ -1,12 +1,13 @@
 //! `tc2 actualizar --plan <hash>` (F9-2, TASK-187b y TASK-187c; ADR F1-12
 //! punto 4): aplica solo el plan que la persona simulo. [`validar`] dice si
 //! se puede; [`ejecutar`] escribe el marcador, la historia y las ramas hasta
-//! `fijar`, cambia a `actualizar/formato-2` y monta `tareas/` (TASK-187d) y,
-//! mientras no haya criterio de salida, lo deshace entero con
-//! [`vuelta_atras`]: un ensayo que deja el repo como estaba (decisiones de
-//! Carlos en TASK-187c, 187d y 187e). Un marcador previo se [`clasificar`]:
-//! una migracion a medias que cuadra se [`reanudar`] desde `fijar`, sin
-//! volver a construir la historia (TASK-187e).
+//! `fijar`, cambia a `actualizar/formato-2` y monta `tareas/` (TASK-187d) y
+//! la cierra con el criterio de salida (TASK-064c): en rojo lo deshace
+//! entero con [`vuelta_atras`]; en verde marca el marcador `completa` y
+//! publica las dos ramas con [`publicar_ramas`] (TASK-199), y queda
+//! esperando el PR. Un marcador previo se [`clasificar`]: una migracion a
+//! medias que cuadra se [`reanudar`] desde `fijar`, sin volver a construir
+//! la historia (TASK-187e); una terminada solo [`reintentar`] el push.
 
 use std::path::Path;
 
@@ -16,7 +17,8 @@ use super::marcador::{self, Marcador};
 use super::{Accion, NOMBRE, Plan};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
-use crate::git::{self, Git, RamaPropia, Subcomando};
+use crate::git::remoto::{informe_publicacion, publicar};
+use crate::git::{self, ESPERAS_PUSH, Git, RamaPropia, Subcomando};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
 
@@ -74,18 +76,19 @@ fn config_a_declarar(hash: String) -> Informe {
 /// Aplica `plan`, ya validado, con el `cerrojo` del clon tomado: marcador,
 /// historia ([`historia::construir`]), segunda escritura del marcador con
 /// los SHA de las ramas, [`historia::fijar`], el switch y el montaje
-/// ([`cambiar_y_montar`]) y, de momento, la vuelta atras entera. La cache
-/// de `git subtree` se borra tras `construir`, salga bien o mal (MEN-3 de
-/// TASK-186). Un fallo lanza la vuelta atras y sale con su
-/// informe y `vuelta-atras=hecha`, o `vuelta-atras=parada paso=<paso>` si la
-/// vuelta atras no pudo acabar (el marcador se queda).
+/// ([`cambiar_y_montar`]) y el [`cierre`]. La cache de `git subtree` se
+/// borra tras `construir`, salga bien o mal (MEN-3 de TASK-186). `Ok` es
+/// `esperando motivo=pr` (7); un fallo antes de publicar lanza la vuelta
+/// atras y sale con su informe y `vuelta-atras=hecha`, o
+/// `vuelta-atras=parada paso=<paso>` si la vuelta atras no pudo acabar (el
+/// marcador se queda).
 pub(super) fn ejecutar(
     g: &Git,
     principal: &Path,
     comun: &Path,
     cerrojo: &Cerrojo,
     plan: &Plan,
-) -> Result<(), Informe> {
+) -> Result<Informe, Informe> {
     // `validar` ya descarto los dos casos: sin commit no hay plan.
     let Some(config_2) = plan.config_2.as_deref() else {
         return Err(config_a_declarar(plan.hash()));
@@ -108,7 +111,7 @@ pub(super) fn ejecutar(
     };
     let hecho = hasta_fijar(g, principal, comun, plan, base, config_2, &mut m)
         .and_then(|()| cambiar_y_montar(g, principal, cerrojo, &m));
-    ensayo(g, principal, comun, &m, hecho)
+    cierre(g, principal, comun, &m, hecho)
 }
 
 /// Lo que dice un marcador previo, leido con el cerrojo tomado (TASK-187e).
@@ -117,20 +120,21 @@ pub(super) enum Previo {
     /// Una migracion a medias que cuadra con el repo: se sigue desde `fijar`
     /// con su historia.
     Reanudable(Marcador, Historia),
-    /// Una migracion que termino: nunca se deshace.
-    Terminada,
+    /// Una migracion que termino: nunca se deshace; solo se [`reintentar`]
+    /// el push.
+    Terminada(Marcador),
     /// Lo demas: se deshace al entrar.
     NoReanudable(Marcador),
 }
 
-/// Clasifica `m`: `Terminada` si el marcador lo dice (`completa`, decision
+/// Clasifica `m`: `Terminada` (con el marcador) si el marcador lo dice (`completa`, decision
 /// de Carlos en TASK-187e); `Reanudable` si tiene los dos SHA, cada rama
 /// propia falta o esta en el suyo y la historia releida con
 /// [`historia::raiz`] cuadra con su base (la raiz, no la punta); si no,
 /// `NoReanudable`.
 pub(super) fn clasificar(g: &Git, principal: &Path, m: Marcador) -> Result<Previo, Informe> {
     if m.completa {
-        return Ok(Previo::Terminada);
+        return Ok(Previo::Terminada(m));
     }
     let (Some(estado), Some(formato2)) = (m.estado.clone(), m.formato2.clone()) else {
         return Ok(Previo::NoReanudable(m));
@@ -163,10 +167,30 @@ pub(super) fn reanudar(
     cerrojo: &Cerrojo,
     m: &Marcador,
     h: &Historia,
-) -> Result<(), Informe> {
+) -> Result<Informe, Informe> {
     let hecho =
         historia::fijar(g, principal, h).and_then(|()| cambiar_y_montar(g, principal, cerrojo, m));
-    ensayo(g, principal, comun, m, hecho)
+    cierre(g, principal, comun, m, hecho)
+}
+
+/// Una migracion terminada (`m.completa`) en cada `--plan`: vuelve a
+/// publicar sus dos ramas con [`publicar_ramas`], que con la ref ya al dia
+/// no publica nada (corte entre los dos push, ADR F1-12). Las dos al dia, o
+/// sin SHA en el marcador: `sin-cambios motivo=terminada`; alguna publicada:
+/// [`esperando_pr`] con `reintento=si` (decision de Carlos en TASK-199); un
+/// push que falla: su informe con el marcador. Nunca deshace ni toca refs
+/// locales ni el marcador.
+pub(super) fn reintentar(g: &Git, principal: &Path, comun: &Path, m: &Marcador) -> Informe {
+    match publicar_marcador(g, principal, comun, m) {
+        Ok(true) => esperando_pr(m).con("reintento", "si"),
+        Ok(false) => Informe::nuevo(NOMBRE, Resultado::SinCambios)
+            .con("motivo", "terminada")
+            .diagnostico(
+                Mensaje::nuevo(&txt::TERMINADA)
+                    .con("ruta", marcador::ruta(comun).display().to_string()),
+            ),
+        Err(i) => i,
+    }
 }
 
 /// Un marcador que no se puede reanudar se deshace al entrar y la orden
@@ -183,28 +207,138 @@ pub(super) fn deshacer_no_reanudable(
         .diagnostico(&txt::NO_REANUDABLE);
     match vuelta_atras(g, principal, comun, m) {
         Ok(()) => i.con("vuelta-atras", "hecha"),
-        Err((paso, v)) => parada(Some(i), paso, v, comun),
+        Err((paso, v)) => parada(i, paso, v, comun),
     }
 }
 
-/// El final del ensayo: tras `hecho`, el criterio de salida ([`criterio`],
-/// TASK-064c) sobre la base y la rama de estado del marcador; en rojo es
-/// un fallo, `rechazada motivo=criterio` con sus claves. Despues, la vuelta
-/// atras entera, salga bien o mal (en verde, de momento, tambien: el push
-/// es de TASK-199); el fallo lleva `vuelta-atras=hecha` o la parada.
-fn ensayo(
+/// El final de la migracion: tras `hecho`, el criterio de salida
+/// ([`criterio`], TASK-064c) sobre la base y la rama de estado del
+/// marcador; en rojo es un fallo, `rechazada motivo=criterio` con sus
+/// claves. En verde, el marcador pasa a `completa` antes del primer push
+/// (ADR F1-12, corte entre los dos push: una migracion completa nunca se
+/// deshace) y se publican las dos ramas ([`publicar_ramas`]): `Ok` es
+/// [`esperando_pr`], con el clon en `actualizar/formato-2` y `tareas/`
+/// montada. Un fallo hasta escribir `completa` lanza la vuelta atras (lleva
+/// `vuelta-atras=hecha` o la parada); un push que falla, no: sale el
+/// informe de la publicacion con `marcador=<ruta>` y el siguiente `--plan`
+/// lo reintenta ([`reintentar`]).
+fn cierre(
     g: &Git,
     principal: &Path,
     comun: &Path,
     m: &Marcador,
     hecho: Result<(), Informe>,
-) -> Result<(), Informe> {
-    let hecho = hecho.and_then(|()| criterio(g, principal, m));
-    match (hecho, vuelta_atras(g, principal, comun, m)) {
-        (Ok(()), Ok(())) => Ok(()),
-        (Err(i), Ok(())) => Err(i.con("vuelta-atras", "hecha")),
-        (fallo, Err((paso, v))) => Err(parada(fallo.err(), paso, v, comun)),
+) -> Result<Informe, Informe> {
+    let terminado = hecho
+        .and_then(|()| criterio(g, principal, m))
+        .and_then(|()| {
+            let t = Marcador {
+                completa: true,
+                ..m.clone()
+            };
+            t.escribir(comun).map(|()| t)
+        });
+    match terminado {
+        Ok(t) => publicar_marcador(g, principal, comun, &t).map(|_| esperando_pr(&t)),
+        Err(i) => Err(match vuelta_atras(g, principal, comun, m) {
+            Ok(()) => i.con("vuelta-atras", "hecha"),
+            Err((paso, v)) => parada(i, paso, v, comun),
+        }),
     }
+}
+
+/// Las dos ramas de `m` con sus SHA, la de estado primero; sin los dos SHA
+/// (una migracion que no llego a `fijar`), ninguna.
+fn ramas_de(m: &Marcador) -> Option<[(&'static str, &str); 2]> {
+    Some([
+        (RamaPropia::Estado.nombre(), m.estado.as_deref()?),
+        (RamaPropia::Formato2.nombre(), m.formato2.as_deref()?),
+    ])
+}
+
+/// [`publicar_ramas`] con las ramas de `m`; el fallo lleva la ruta del
+/// marcador, que se queda. `true` si se publico algo nuevo.
+fn publicar_marcador(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    m: &Marcador,
+) -> Result<bool, Informe> {
+    let Some(ramas) = ramas_de(m) else {
+        return Ok(false);
+    };
+    publicar_ramas(g, principal, &ramas)
+        .map_err(|i| i.con("marcador", marcador::ruta(comun).display().to_string()))
+}
+
+/// Publica en `origin` cada `(rama, sha)` de `ramas`, en orden, como
+/// `<sha>:refs/heads/<rama>` (el SHA, no la punta local: se publica lo que
+/// evaluo el criterio), sin force y con [`ESPERAS_PUSH`]; para en la
+/// primera que no sale: un non-fast-forward es `rechazada
+/// motivo=no-fast-forward` (la rama remota diverge, no se reintenta), salvo
+/// que fuera contencion en el remoto (`rechazada motivo=ref-ocupada`:
+/// repetir `--plan` lo arregla); el resto, con [`informe_publicacion`]. `true` si alguna se
+/// publico (`false`: todas estaban ya al dia).
+pub(super) fn publicar_ramas(
+    g: &Git,
+    principal: &Path,
+    ramas: &[(&str, &str)],
+) -> Result<bool, Informe> {
+    let mut nuevo = false;
+    for (rama, sha) in ramas {
+        let refspec = format!("{sha}:refs/heads/{rama}");
+        let p = publicar(g, principal, NOMBRE, &refspec, &ESPERAS_PUSH)?;
+        match p.resultado {
+            Resultado::Ok => nuevo = true,
+            Resultado::SinCambios => {}
+            // Otro push tenia la ref del remoto: repetir lo arregla.
+            Resultado::Rechazada if p.contencion => {
+                return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                    .con("motivo", "ref-ocupada")
+                    .con("rama", *rama)
+                    .diagnostico(Mensaje::nuevo(&txt::REF_OCUPADA).con("rama", *rama)));
+            }
+            // La rama remota ya apunta a otro commit (otro clon, una
+            // migracion anterior): reintentar no lo arregla.
+            Resultado::Rechazada => {
+                return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                    .con("motivo", "no-fast-forward")
+                    .con("rama", *rama)
+                    .diagnostico(
+                        Mensaje::nuevo(&txt::RAMA_REMOTA_DIVERGE)
+                            .con("rama", *rama)
+                            .con("sha", *sha),
+                    ));
+            }
+            _ => {
+                return Err(informe_publicacion(
+                    NOMBRE,
+                    p,
+                    ("rama", *rama),
+                    &txt::PUBLICACION_A_MEDIAS,
+                ));
+            }
+        }
+    }
+    Ok(nuevo)
+}
+
+/// `esperando motivo=pr` (7) con el hash del plan, `rama` y `base` del PR
+/// (la rama previa del marcador) y, en el diagnostico, las ordenes para
+/// abrirlo con `gh` y `glab` (decisiones de Carlos en TASK-199).
+fn esperando_pr(m: &Marcador) -> Informe {
+    let rama = RamaPropia::Formato2.nombre();
+    Informe::nuevo(NOMBRE, Resultado::Esperando)
+        .con("motivo", "pr")
+        .con("plan", m.plan.as_str())
+        .con("rama", rama)
+        .con("base", m.rama.as_str())
+        .diagnostico(
+            Mensaje::nuevo(&txt::ESPERANDO_PR)
+                .con("rama", rama)
+                .con("base", m.rama.as_str())
+                .con("estado", RamaPropia::Estado.nombre()),
+        )
 }
 
 /// [`criterio::evaluar`] sobre la base (`m.sha`) y la rama de estado del
@@ -218,12 +352,11 @@ fn criterio(g: &Git, principal: &Path, m: &Marcador) -> Result<(), Informe> {
     criterio::evaluar(g, principal, &m.sha, estado)?.exigir()
 }
 
-/// La vuelta atras se paro en `paso` con `v`, tras el fallo `fallo` (o tras
-/// el ensayo, sin fallo): el informe del fallo, o el de `v`, con
-/// `vuelta-atras=parada`, el paso, la causa de la parada (su `motivo` o el
+/// La vuelta atras se paro en `paso` con `v`, tras el fallo `i`: el informe
+/// del fallo con `vuelta-atras=parada`, el paso, la causa de la parada (su `motivo` o el
 /// subcomando de git) y la ruta del marcador que queda; el diagnostico dice
 /// los dos errores y que deshacer a mano (IMP-2 y MEN-1 de la ronda 1).
-fn parada(fallo: Option<Informe>, paso: &str, v: Informe, comun: &Path) -> Informe {
+fn parada(i: Informe, paso: &str, v: Informe, comun: &Path) -> Informe {
     let ruta = marcador::ruta(comun).display().to_string();
     let causa = v
         .valor("motivo")
@@ -236,17 +369,11 @@ fn parada(fallo: Option<Informe>, paso: &str, v: Informe, comun: &Path) -> Infor
         Some(d) => diag.con_mensaje("parada", d.clone()),
         None => diag.con("parada", v.linea()),
     };
-    let (i, diag) = match fallo {
-        Some(i) => {
-            let d = match &i.diagnostico {
-                Some(d) => Mensaje::nuevo(&txt::TRAS_EL_FALLO)
-                    .con_mensaje("fallo", d.clone())
-                    .con_mensaje("resto", diag),
-                None => diag,
-            };
-            (i, d)
-        }
-        None => (v, diag),
+    let diag = match &i.diagnostico {
+        Some(d) => Mensaje::nuevo(&txt::TRAS_EL_FALLO)
+            .con_mensaje("fallo", d.clone())
+            .con_mensaje("resto", diag),
+        None => diag,
     };
     let i = i.con("vuelta-atras", "parada").con("paso", paso);
     let i = match causa {
@@ -563,8 +690,8 @@ mod tests {
 
     /// IMP-2 y MEN-1 de la ronda 1: con un fallo y la vuelta atras parada,
     /// el informe es el del fallo con el paso, la causa de la parada y el
-    /// marcador, y el diagnostico dice los dos errores y que deshacer; tras
-    /// el ensayo, el de la parada.
+    /// marcador, y el diagnostico dice los dos errores y que deshacer; sin
+    /// `motivo` en la parada, la causa es su subcomando de git.
     #[test]
     fn parada_con_su_causa() {
         let comun = Path::new("c");
@@ -582,7 +709,7 @@ mod tests {
         let v = Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "rama-movida")
             .diagnostico(movida.clone());
-        let i = parada(Some(fallo), "ramas", v.clone(), comun);
+        let i = parada(fallo.clone(), "ramas", v, comun);
         assert_eq!(i.resultado, Resultado::Error);
         assert_eq!(i.valor("vuelta-atras"), Some("parada"));
         assert_eq!(i.valor("paso"), Some("ramas"));
@@ -593,11 +720,8 @@ mod tests {
         for trozo in [texto(&original), texto(&movida), texto(&a_mano(&ruta))] {
             assert!(d.contains(&trozo), "{trozo}: {d}");
         }
-        let i = parada(None, "exclude", v, comun);
-        assert_eq!(i.resultado, Resultado::Rechazada);
-        assert_eq!(i.valor("causa"), Some("rama-movida"));
         let sin_motivo = Informe::nuevo(NOMBRE, Resultado::Error).con("git", "update-ref");
-        let i = parada(None, "ramas", sin_motivo, comun);
+        let i = parada(fallo, "ramas", sin_motivo, comun);
         assert_eq!(i.valor("causa"), Some("update-ref"));
     }
 
@@ -735,18 +859,43 @@ mod tests {
         }
     }
 
+    /// Un remoto bare vacio `<d>/remoto.git` como `origin` de `r`.
+    fn con_bare(d: &Path, r: &Path) -> std::path::PathBuf {
+        let bare = d.join("remoto.git");
+        sh(
+            d,
+            d,
+            &["init", "-q", "--bare", "-b", "develop", "remoto.git"],
+        )
+        .unwrap();
+        sh(d, r, &["remote", "add", "origin", bare.to_str().unwrap()]).unwrap();
+        bare
+    }
+
+    /// Las refs `refs/heads/...` de `bare` con su SHA.
+    fn refs_de(d: &Path, bare: &Path) -> String {
+        sh(
+            d,
+            bare,
+            &["for-each-ref", "--format=%(refname) %(objectname)"],
+        )
+        .unwrap()
+    }
+
     /// C1: una migracion cortada tras `fijar` (HEAD aun en `develop`) o
     /// tras el switch y el montaje es reanudable; reanudar no llama a
     /// `git subtree` (no vuelve a construir), no crea otra historia (las
-    /// ramas siguen en los SHA del marcador hasta el ensayo) y deja el repo
-    /// como estaba.
+    /// ramas siguen en los SHA del marcador) y publica esas dos (TASK-199):
+    /// `esperando motivo=pr`, HEAD en `actualizar/formato-2` y el marcador
+    /// `completa`.
     #[test]
     fn reanuda_sin_construir_ni_duplicar() {
         for (nombre, montada) in [
             ("aplicar-reanuda", false),
             ("aplicar-reanuda-montada", true),
         ] {
-            let (d, g, r, m, c, antes) = fijado(nombre);
+            let (d, g, r, m, c, _) = fijado(nombre);
+            let bare = con_bare(&d, &r);
             if montada {
                 cambiar_y_montar(&g, &r, &c, &m).unwrap();
             }
@@ -760,16 +909,23 @@ mod tests {
                 sh(&d, &r, &["rev-parse", "refs/heads/taskcodetwo/tareas"]).unwrap(),
                 h.formato2
             );
-            reanudar(&g2, &r, &comun, &c, &m, &h).unwrap();
+            let i = reanudar(&g2, &r, &comun, &c, &m, &h).unwrap();
+            assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
+            assert_eq!(i.valor("motivo"), Some("pr"));
             assert!(
                 g2.registro().iter().all(|l| !l.contains("subtree")),
                 "{:?}",
                 g2.registro()
             );
-            assert_eq!(rama(&d, &r), "develop");
-            assert_eq!(sh(&d, &r, &["for-each-ref"]).unwrap(), antes);
-            assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
-            assert_eq!(marcador::leer(&comun).unwrap(), None);
+            assert_eq!(rama(&d, &r), RamaPropia::Formato2.nombre());
+            assert_eq!(
+                refs_de(&d, &bare),
+                format!(
+                    "refs/heads/actualizar/formato-2 {}\nrefs/heads/taskcodetwo/tareas {}",
+                    h.rama_formato2, h.formato2
+                )
+            );
+            assert!(marcador::leer(&comun).unwrap().unwrap().completa);
         }
     }
 
@@ -828,7 +984,65 @@ mod tests {
         let mut m = marcador(None, None, false);
         m.completa = true;
         let r = d.join("repo");
-        assert!(matches!(clasificar(&g, &r, m).unwrap(), Previo::Terminada));
+        assert!(matches!(
+            clasificar(&g, &r, m).unwrap(),
+            Previo::Terminada(_)
+        ));
+    }
+
+    /// C2 de TASK-199: una migracion terminada con solo la rama de estado
+    /// publicada (corte entre los dos push) publica `actualizar/formato-2`
+    /// con el SHA del marcador, aunque la rama local se haya movido, sin
+    /// tocar refs locales ni el marcador: `esperando motivo=pr reintento=si`.
+    /// La siguiente llamada ya no publica nada: `sin-cambios
+    /// motivo=terminada`.
+    #[test]
+    fn terminada_reintenta_el_push_que_falta() {
+        let (d, g, r, mut m, _c, _) = fijado("aplicar-reintenta");
+        let comun = r.join(".git");
+        let bare = con_bare(&d, &r);
+        m.completa = true;
+        m.escribir(&comun).unwrap();
+        let estado = m.estado.clone().unwrap();
+        let formato2 = m.formato2.clone().unwrap();
+        sh(
+            &d,
+            &r,
+            &[
+                "push",
+                "-q",
+                "origin",
+                &format!("{estado}:refs/heads/taskcodetwo/tareas"),
+            ],
+        )
+        .unwrap();
+        sh(&d, &r, &["branch", "-f", "actualizar/formato-2", &m.sha]).unwrap();
+        let locales = sh(&d, &r, &["for-each-ref", "refs/heads"]).unwrap();
+        let previo = std::fs::read_to_string(marcador::ruta(&comun)).unwrap();
+
+        let i = reintentar(&g, &r, &comun, &m);
+        assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
+        assert_eq!(i.valor("motivo"), Some("pr"));
+        assert_eq!(i.valor("reintento"), Some("si"));
+        assert_eq!(
+            refs_de(&d, &bare),
+            format!(
+                "refs/heads/actualizar/formato-2 {formato2}\nrefs/heads/taskcodetwo/tareas {estado}"
+            )
+        );
+        assert_eq!(
+            sh(&d, &r, &["for-each-ref", "refs/heads"]).unwrap(),
+            locales
+        );
+        assert_eq!(
+            std::fs::read_to_string(marcador::ruta(&comun)).unwrap(),
+            previo
+        );
+
+        let i = reintentar(&g, &r, &comun, &m);
+        assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+        assert_eq!(i.valor("motivo"), Some("terminada"));
+        assert_eq!(i.valor("reintento"), None);
     }
 
     /// C2: una base con un submodulo llega al montaje con el gitlink en

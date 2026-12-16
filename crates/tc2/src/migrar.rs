@@ -837,8 +837,9 @@ struct Aplicacion {
 /// taparia, MEN-4 de F9-1); el cerrojo del clon, sin esperar (`cerrojo`); y
 /// el marcador, leido ya con el cerrojo tomado y [`aplicar::clasificar`]
 /// (TASK-187e): uno reanudable viaja en la [`Aplicacion`]; uno de una
-/// migracion terminada sale `sin-cambios motivo=terminada` sin tocar nada;
-/// otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
+/// migracion terminada solo reintenta el push ([`aplicar::reintentar`],
+/// TASK-199) y sale `sin-cambios motivo=terminada` si no queda nada que
+/// publicar; otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
 /// salida de la orden).
 fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
     let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
@@ -865,11 +866,8 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
         None => None,
         Some(m) => match aplicar::clasificar(g, &principal, m)? {
             aplicar::Previo::Reanudable(m, h) => Some((m, h)),
-            aplicar::Previo::Terminada => {
-                let ruta = marcador::ruta(&comun).display().to_string();
-                return Err(Informe::nuevo(NOMBRE, Resultado::SinCambios)
-                    .con("motivo", "terminada")
-                    .diagnostico(crate::i18n::Mensaje::nuevo(&txt::TERMINADA).con("ruta", ruta)));
+            aplicar::Previo::Terminada(m) => {
+                return Err(aplicar::reintentar(g, &principal, &comun, &m));
             }
             aplicar::Previo::NoReanudable(m) => {
                 return Err(aplicar::deshacer_no_reanudable(g, &principal, &comun, &m));
@@ -886,11 +884,11 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
 
 /// `--plan <hash>` con el plan ya calculado y el cerrojo tomado. Un rechazo
 /// de [`aplicar::validar`] lleva delante las lineas de sus causas y no
-/// escribe nada; si nada lo impide, [`aplicar::ejecutar`] escribe hasta
-/// `fijar`, cambia y monta, y lo deshace (el ensayo de TASK-187c y 187d),
-/// y sale `rechazada motivo=sin-aplicar` (3), porque esta version aun no
-/// aplica (decision de Carlos: que un script no lo tome por un exito). Con
-/// una migracion a medias, el hash tiene que ser el del marcador y
+/// escribe nada; sin `origin`, `rechazada motivo=sin-remoto` (3), tampoco
+/// sin escribir nada (decision de Carlos en TASK-199). Si nada lo impide,
+/// [`aplicar::ejecutar`] escribe hasta `fijar`, cambia y monta, evalua el
+/// criterio y publica las dos ramas: `esperando motivo=pr` (7). Con una
+/// migracion a medias, el hash tiene que ser el del marcador y
 /// [`aplicar::reanudar`] sigue desde `fijar`, con `reanudada=si`
 /// (TASK-187e). Ya en formato 2 no hay nada que aplicar.
 fn orden_plan(
@@ -909,33 +907,41 @@ fn orden_plan(
                 .con("plan", plan.hash()),
         )
     } else {
-        let aplicado = aplicar::validar(plan, esperado).and_then(|()| match &a.reanudable {
-            None => aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan),
-            Some((m, _)) if m.plan != esperado => Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
-                .con("motivo", "plan-distinto")
-                .con("plan", m.plan.as_str())
-                .con("esperado", esperado)
-                .diagnostico(
-                    crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado),
-                )),
-            Some((m, h)) => aplicar::reanudar(g, &a.principal, &a.comun, &a.cerrojo, m, h),
-        });
+        let aplicado = aplicar::validar(plan, esperado)
+            .and_then(|()| con_remoto(g, &a.principal))
+            .and_then(|()| match &a.reanudable {
+                None => aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan),
+                Some((m, _)) if m.plan != esperado => {
+                    Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                        .con("motivo", "plan-distinto")
+                        .con("plan", m.plan.as_str())
+                        .con("esperado", esperado)
+                        .diagnostico(
+                            crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO)
+                                .con("esperado", esperado),
+                        ))
+                }
+                Some((m, h)) => aplicar::reanudar(g, &a.principal, &a.comun, &a.cerrojo, m, h),
+            });
         match aplicado {
             Err(i) => (aplicar::causas(plan, &i), i),
-            Ok(()) => {
-                let i = Informe::nuevo(NOMBRE, Resultado::Rechazada)
-                    .con("motivo", "sin-aplicar")
-                    .con("plan", plan.hash());
-                let i = if a.reanudable.is_some() {
-                    i.con("reanudada", "si")
-                } else {
-                    i
-                };
-                (Vec::new(), i.diagnostico(&txt::SIN_APLICAR))
-            }
+            Ok(i) if a.reanudable.is_some() => (Vec::new(), i.con("reanudada", "si")),
+            Ok(i) => (Vec::new(), i),
         }
     };
     con_acciones(&causas, fin.salida_en(json, idioma), json)
+}
+
+/// `rechazada motivo=sin-remoto` si el clon no tiene `origin` (sin hablar
+/// con el remoto): la migracion publica sus ramas.
+fn con_remoto(g: &Git, principal: &Path) -> Result<(), Informe> {
+    if git::estado::hay_remoto(g, principal, NOMBRE)? {
+        Ok(())
+    } else {
+        Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "sin-remoto")
+            .diagnostico(&txt::SIN_REMOTO))
+    }
 }
 
 /// Lo que `actualizar` sin `--cli` hace: este modulo; con `--cli`, la

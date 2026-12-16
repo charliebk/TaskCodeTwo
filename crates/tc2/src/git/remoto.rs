@@ -256,7 +256,11 @@ pub(crate) const MOTIVO_HOOK_LOCAL: &str = "hook-local";
 enum Intento {
     Publicado,
     AlDia,
-    NoFastForward,
+    /// La ref remota no admite el push sin force; `contencion` si fue un
+    /// `[remote rejected]` por [`es_contencion`] (otro push tenia la ref).
+    NoFastForward {
+        contencion: bool,
+    },
     /// Fallo con su resumen y, si el remoto respondio denegandolo
     /// (`[remote rejected]` por un hook o una regla, credenciales, remoto
     /// inexistente), el motivo: eso no se arregla reintentando.
@@ -287,9 +291,11 @@ fn intento_push(git: &Git, dir: &Path, op: &str, refspec: &str) -> Paso<Intento>
         // reintenta (correria el hook otra vez). Un push que salio bien
         // manda sobre la traza (arriba).
         _ if hook.is_some() => Intento::Fallo(s.primera_linea_error(), Some(MOTIVO_HOOK_LOCAL)),
-        Some('!') if resumen.starts_with("[rejected]") => Intento::NoFastForward,
+        Some('!') if resumen.starts_with("[rejected]") => {
+            Intento::NoFastForward { contencion: false }
+        }
         _ if resumen.starts_with("[remote rejected]") && es_contencion(resumen) => {
-            Intento::NoFastForward
+            Intento::NoFastForward { contencion: true }
         }
         _ if resumen.starts_with("[remote rejected]") => {
             Intento::Fallo(resumen.to_owned(), Some("remoto-rechaza"))
@@ -341,6 +347,10 @@ pub(crate) struct Publicacion {
     pub ultimo: String,
     /// Motivo de una `Denegada` o un `Error` local.
     pub motivo: &'static str,
+    /// Una `Rechazada` por contencion en el remoto ([`es_contencion`]: otro
+    /// push tenia la ref), no por divergencia: repetir la arregla. Solo lo
+    /// mira quien necesita distinguirlas (`actualizar`, TASK-199).
+    pub contencion: bool,
 }
 
 /// Publica `refspec` con reintentos ante fallos transitorios (sin red). Un
@@ -359,14 +369,18 @@ pub(crate) fn publicar(
         intentos,
         ultimo,
         motivo,
+        contencion: false,
     };
     let mut ultimo = String::new();
     for intento in 0..=esperas.len() {
         match intento_push(git, dir, op, refspec)? {
             Intento::AlDia => return Ok(fin(Resultado::SinCambios, intento + 1, ultimo, "")),
             Intento::Publicado => return Ok(fin(Resultado::Ok, intento + 1, ultimo, "")),
-            Intento::NoFastForward => {
-                return Ok(fin(Resultado::Rechazada, intento + 1, ultimo, ""));
+            Intento::NoFastForward { contencion } => {
+                return Ok(Publicacion {
+                    contencion,
+                    ..fin(Resultado::Rechazada, intento + 1, ultimo, "")
+                });
             }
             Intento::Fallo(m, Some(motivo)) => {
                 return Ok(fin(Resultado::Denegada, intento + 1, m, motivo));
