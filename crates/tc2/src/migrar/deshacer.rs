@@ -252,8 +252,9 @@ fn congelar(g: &Git, principal: &Path, m: &Marcador, revert: &str) -> Result<Str
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::git::prueba::sh;
+    use crate::git::prueba::{Carpeta, sh};
     use crate::migrar::historia::tests::repo_016;
+    use std::path::PathBuf;
 
     /// C2 de TASK-200a: sin marcador, con uno que no dice `completa` o con
     /// uno `completa` sin la punta de `actualizar/formato-2`,
@@ -328,14 +329,13 @@ mod tests {
         );
     }
 
-    /// C3 de TASK-200b: con un merge `--no-ff` de `actualizar/formato-2` en
-    /// `develop` y el marcador `completa`, dos `--deshacer` dan la misma
-    /// linea `esperando motivo=pr`; las refs locales y las del bare quedan
-    /// en los mismos SHA y hay un solo commit `Congelada-por:` sobre la
-    /// punta de estado del marcador: repetir solo republica.
-    #[test]
-    fn repetir_solo_republica() {
-        let (d, g) = repo_016("deshacer-repetir");
+    /// `repo_016` con un bare vacio como `origin`, una rama de estado
+    /// huerfana, `actualizar/formato-2` (un commit que quita `tareas/`)
+    /// mergeada con `--no-ff` en `develop` y el marcador `completa` con sus
+    /// SHA: la carpeta, el puerto, el repo, el bare, la punta de estado y
+    /// el merge.
+    fn mergeado(nombre: &str) -> (Carpeta, Git, PathBuf, PathBuf, String, String) {
+        let (d, g) = repo_016(nombre);
         let r = d.join("repo");
         let comun = r.join(".git");
         let base = sh(&d, &r, &["rev-parse", "HEAD"]).unwrap();
@@ -372,6 +372,7 @@ mod tests {
             ],
         )
         .unwrap();
+        let merge = sh(&d, &r, &["rev-parse", "HEAD"]).unwrap();
         Marcador {
             version: marcador::VERSION,
             plan: "a".repeat(64),
@@ -384,6 +385,17 @@ mod tests {
         }
         .escribir(&comun)
         .unwrap();
+        (d, g, r, b, estado, merge)
+    }
+
+    /// C3 de TASK-200b: con un merge `--no-ff` de `actualizar/formato-2` en
+    /// `develop` y el marcador `completa`, dos `--deshacer` dan la misma
+    /// linea `esperando motivo=pr`; las refs locales y las del bare quedan
+    /// en los mismos SHA y hay un solo commit `Congelada-por:` sobre la
+    /// punta de estado del marcador: repetir solo republica.
+    #[test]
+    fn repetir_solo_republica() {
+        let (d, g, r, b, estado, _) = mergeado("deshacer-repetir");
         let ramas = ["actualizar/deshacer", "taskcodetwo/tareas"];
         let foto = || {
             ramas.map(|rama| {
@@ -418,5 +430,45 @@ mod tests {
                 .unwrap()
                 .contains(&format!("Congelada-por: {}", antes[0]))
         );
+    }
+
+    /// Riesgos de TASK-200b: una `actualizar/deshacer` local sin
+    /// `Deshace: <merge>` da `rechazada motivo=deshacer-existente`, y un
+    /// revert con conflictos (un commit posterior vuelve a crear
+    /// `tareas/ROADMAP.md` con otro contenido) `rechazada
+    /// motivo=conflicto merge=<merge>`; ninguno toca refs (clon y bare),
+    /// `status` ni worktrees.
+    #[test]
+    fn existente_y_conflicto_no_tocan_nada() {
+        let (d, g, r, b, _, merge) = mergeado("deshacer-rechazos");
+        let foto = || {
+            [
+                sh(&d, &r, &["for-each-ref"]).unwrap(),
+                sh(&d, &b, &["for-each-ref"]).unwrap(),
+                sh(&d, &r, &["status", "--porcelain"]).unwrap(),
+                sh(&d, &r, &["worktree", "list", "--porcelain"]).unwrap(),
+            ]
+        };
+        sh(&d, &r, &["branch", "actualizar/deshacer", "develop"]).unwrap();
+        let antes = foto();
+        let i = orden(&g, &r);
+        assert_eq!(
+            i.linea(),
+            "actualizar rechazada motivo=deshacer-existente rama=actualizar/deshacer"
+        );
+        assert_eq!(foto(), antes);
+
+        sh(&d, &r, &["branch", "-D", "actualizar/deshacer"]).unwrap();
+        std::fs::create_dir_all(r.join("tareas")).unwrap();
+        std::fs::write(r.join("tareas/ROADMAP.md"), "otro\n").unwrap();
+        sh(&d, &r, &["add", "tareas/ROADMAP.md"]).unwrap();
+        sh(&d, &r, &["commit", "-q", "-m", "otro roadmap"]).unwrap();
+        let antes = foto();
+        let i = orden(&g, &r);
+        assert_eq!(
+            i.linea(),
+            format!("actualizar rechazada motivo=conflicto merge={merge}")
+        );
+        assert_eq!(foto(), antes);
     }
 }
