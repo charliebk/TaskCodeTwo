@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
 asignado_a: agente-claude
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1319559
 tokens_implementacion: 7877783
-tokens_revision: 3177914
+tokens_revision: 7055336
 creado: 2026-12-15
 actualizado: 2026-12-16
 dependencias: [TASK-199]
@@ -59,6 +59,8 @@ Implementado por un subagente en la rama de la tarea (9ccd3b82, 63ea95ea, 9c75fd
 - Aceptados: segundo padre exacto (si la rama del PR se actualiza antes del merge sale `sin-merge`, seguro; decision del plan); `--first-parent`/`--merges` sin escenario de rama lateral (raro, diagnostico seguro).
 - `--lib migrar` 43 ok, `--test actualizar_proyecto` 31 ok, `--test referencia` 7 ok, fmt y clippy rc=0.
 
+**Revision ronda 2** (rust `aprobada`, calidad `aprobada-con-correcciones`): H-1 verificado por mutacion en los dos. H-3 aceptado: `deshacer_sin_merge_no_toca_nada` aserta dos escenarios y su nombre solo dice el primero; cosmetico, lo puede renombrar TASK-200b cuando cambie la salida del segundo (desaparece `sin-implementar`).
+
 **Desviaciones**: marcador `completa` sin `formato2` tambien da `sin-migracion`; `sin-implementar` lleva `merge=<sha>` para que el test vea que merge encontro; `RAMA_DESHACER` queda para 200b; extraccion de `planificar_orden` y `simulado`, mayor que lo minimo; `repo_aplicable` deja el bare sin `develop` y el test lo empuja antes.
 
 ## Transiciones
@@ -70,6 +72,7 @@ Implementado por un subagente en la rama de la tarea (9ccd3b82, 63ea95ea, 9c75fd
 | 2026-12-16T09:50:25Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T10:54:07Z | review | automatico | persona | 0.22.0 |
 | 2026-12-16T11:07:34Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T11:43:16Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -80,6 +83,8 @@ Implementado por un subagente en la rama de la tarea (9ccd3b82, 63ea95ea, 9c75fd
 | 2026-12-16T10:54:07Z | implementacion | agente:a19b3cfcfd241876c | 104 | 335343 | 6243680 | 34302 | 19 | 6613429 | - | - |
 | 2026-12-16T11:02:53Z | revision | agente:aa631349b1cc31934 | 26 | 104344 | 1111729 | 8605 | 2 | 1224704 | 1 | rust-wasm-reviewer |
 | 2026-12-16T11:02:53Z | revision | agente:abe3dfcb7e094c2ba | 42 | 104791 | 1838208 | 10169 | 4 | 1953210 | 1 | code-quality-reviewer |
+| 2026-12-16T11:16:18Z | revision | agente:a1d9022a430704158 | 32 | 99974 | 1307964 | 12089 | 2 | 1420059 | 2 | rust-wasm-reviewer |
+| 2026-12-16T11:16:18Z | revision | agente:a26b16bd048c730f6 | 50 | 129566 | 2302811 | 24936 | 9 | 2457363 | 2 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -89,3 +94,10 @@ Implementado por un subagente en la rama de la tarea (9ccd3b82, 63ea95ea, 9c75fd
 - rust-wasm-reviewer — 6fa71964
 - code-quality-reviewer — 6fa71964
 - 4D ronda 1 — 6fa71964: helper buscado (montaje del verde publicado extraido a `deshacer_montado`, no copiado), usos buscados (los dos tests de integracion de `--deshacer` sobre el mismo montaje), 2 tests mutados (4 mutaciones)
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 113 min
+- Paso de la hora: 113 min reales frente a 55 estimados
+- Cierre (finish): 1614 s, de 2026-12-16T11:16:22Z a 2026-12-16T11:43:16Z
