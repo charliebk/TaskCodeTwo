@@ -1026,10 +1026,24 @@ fn worktree_enlazado_rechaza_antes_de_planificar() {
     assert_eq!(c, Some(0), "{out}{err}");
 }
 
-/// El repo de adopcion con la config declarada fuera de el: el repo, la
-/// ruta de `--config` y el hash simulado con ella.
+/// El remoto bare de [`repo_aplicable`] (`origin`).
+fn bare(f: &Fixture) -> PathBuf {
+    f.raiz.join("remoto.git")
+}
+
+/// El repo de adopcion con la config declarada fuera de el y un remoto bare
+/// vacio como `origin` ([`bare`], TASK-199): el repo, la ruta de `--config`
+/// y el hash simulado con ella.
 fn repo_aplicable(f: &Fixture) -> (PathBuf, String, String) {
     let repo = repo_adopcion(f);
+    f.crudo(
+        &f.raiz,
+        &["init", "-q", "--bare", "-b", "develop", "remoto.git"],
+    );
+    f.crudo(
+        &repo,
+        &["remote", "add", "origin", bare(f).to_str().unwrap()],
+    );
     // Una config de la 0.16 que la declarada completa.
     escribir(
         &repo,
@@ -1185,6 +1199,8 @@ fn criterio_rojo_vuelve_atras() {
             .trim(),
         "develop"
     );
+    // TR1 del ADR F1-12: en rojo no se publica nada.
+    assert_eq!(f.crudo(&bare(&f), &["for-each-ref"]), "", "{out}");
 }
 
 /// Pone o quita el permiso de solo lectura de `ruta`.
