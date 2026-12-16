@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
-actualizado: 2026-12-15
+actualizado: 2026-12-16
 dependencias: [TASK-199]
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Tras el merge del PR, tc2 actualizar --deshacer deja el revert del merge en la r
 - [ ] crates/tc2/src/migrar/deshacer.rs construye el revert con merge-tree --write-tree y commit-tree, sin tocar arbol de trabajo ni indice; el arbol de actualizar/deshacer es la punta de develop con el cambio de actualizar/formato-2 deshecho (test en crates/tc2/tests/actualizar_proyecto.rs)
 - [ ] La rama de estado avanza por fast-forward (estado::adelantar) un commit con el mismo arbol y el trailer Congelada-por:; el remoto la tiene sin force y for-each-ref antes y despues solo anade refs
 - [ ] Quitar el worktree y volver a la rama previa sale de vuelta_atras a desmontar(g, principal, m), compartida por vuelta_atras y --deshacer
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-16T09:30:26Z | plan | automatico | persona | 0.22.0 |
