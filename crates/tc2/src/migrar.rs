@@ -27,6 +27,7 @@
 pub mod adopcion;
 mod aplicar;
 mod criterio;
+mod deshacer;
 pub mod formato2;
 pub mod historia;
 mod marcador;
@@ -655,10 +656,12 @@ fn precondiciones_del_arbol(
     Ok(())
 }
 
-/// Lo que pide la orden: simular, o validar el plan de un hash.
+/// Lo que pide la orden: simular, validar el plan de un hash o deshacer
+/// la migracion ya mergeada (TASK-200).
 enum Modo {
     Simular,
     Plan(String),
+    Deshacer,
 }
 
 /// El modo y las rutas de `--inventario` y `--config`.
@@ -674,9 +677,10 @@ fn es_hash(h: &str) -> bool {
     h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-/// Lee `--simular` o `--plan <hash>` (uno de los dos), y `--inventario
-/// <ruta>` y `--config <ruta>`, en cualquier orden y cada una una vez (sin
-/// `--json`).
+/// Lee `--simular`, `--plan <hash>` o `--deshacer` (uno de los tres), y
+/// `--inventario <ruta>` y `--config <ruta>`, en cualquier orden y cada una
+/// una vez (sin `--json`). `--deshacer` va solo: no planifica, asi que
+/// `--inventario` y `--config` no le dicen nada (TASK-200).
 fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
     let uso = || {
         Informe::nuevo(NOMBRE, Resultado::Uso)
@@ -698,6 +702,10 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
                 o.modo = Some(Modo::Simular);
                 continue;
             }
+            "--deshacer" if o.modo.is_none() => {
+                o.modo = Some(Modo::Deshacer);
+                continue;
+            }
             "--plan" if o.modo.is_none() => match resto.next() {
                 Some(h) if es_hash(h) => {
                     o.modo = Some(Modo::Plan(h.to_ascii_lowercase()));
@@ -714,7 +722,11 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
             _ => return Err(uso()),
         }
     }
-    if o.modo.is_some() { Ok(o) } else { Err(uso()) }
+    match o.modo {
+        None => Err(uso()),
+        Some(Modo::Deshacer) if o.inventario.is_some() || o.config.is_some() => Err(uso()),
+        Some(_) => Ok(o),
+    }
 }
 
 /// El texto del fichero `r` (relativo a `dir`) o el error con `ilegible`.
@@ -726,58 +738,80 @@ fn leer_fichero(dir: &Path, r: &Path) -> Result<String, crate::i18n::Mensaje> {
     })
 }
 
-/// La orden `actualizar --simular` o `actualizar --plan <hash>` en `dir`.
+/// La orden `actualizar --simular`, `actualizar --plan <hash>` o
+/// `actualizar --deshacer` en `dir`. `--deshacer` no pasa por
+/// [`preparar_aplicacion`] ni por [`planificar`]: lo lleva entero
+/// [`deshacer::orden`].
 pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -> Salida {
-    let (modo, plan, aplicacion) = match leer_opciones(args).and_then(|o| {
-        let aplicacion = match o.modo {
-            Some(Modo::Plan(_)) => Some(preparar_aplicacion(g, dir)?),
-            _ => None,
-        };
-        let inventario = match &o.inventario {
-            Some(r) => Some(
-                leer_fichero(dir, r)
-                    .and_then(|t| adopcion::leer_inventario(&t))
-                    .map_err(inventario_invalido)?,
-            ),
-            None => None,
-        };
-        let declarada = match &o.config {
-            Some(r) => Some(leer_fichero(dir, r).map_err(config_invalida)?),
-            None => None,
-        };
-        let (inventario, declarada) = (inventario.as_deref(), declarada.as_deref());
-        // Al reanudar, el plan se recalcula sobre el SHA del marcador, no
-        // sobre HEAD (TASK-187e).
-        let reanudable = aplicacion
-            .as_ref()
-            .and_then(|a| a.reanudable.as_ref().map(|(m, _)| (a, m)));
-        let plan = match reanudable {
-            Some((a, m)) => {
-                // Con HEAD aun fuera de `actualizar/formato-2` el arbol es el
-                // de la base: sus precondiciones cuentan (MEN-1 de rust-wasm
-                // en la ronda 1).
-                let formato2 = crate::git::RamaPropia::Formato2.nombre();
-                let cambiada =
-                    git::rama_actual(g, &a.principal, NOMBRE)?.as_deref() == Some(formato2);
-                planificar_sobre(
-                    g,
-                    &a.principal,
-                    m.sha.clone(),
-                    !cambiada,
-                    inventario,
-                    declarada,
-                )?
-            }
-            None => planificar(g, dir, inventario, declarada)?,
-        };
-        Ok((o.modo, plan, aplicacion))
-    }) {
+    let o = match leer_opciones(args) {
+        Ok(o) => o,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    if matches!(o.modo, Some(Modo::Deshacer)) {
+        return deshacer::orden(g, dir).salida_en(json, idioma);
+    }
+    let (modo, plan, aplicacion) = match planificar_orden(g, dir, o) {
         Ok(r) => r,
         Err(i) => return i.salida_en(json, idioma),
     };
     if let (Some(Modo::Plan(esperado)), Some(a)) = (modo, &aplicacion) {
         return orden_plan(g, a, &plan, &esperado, json, idioma);
     }
+    simulado(&plan, json, idioma)
+}
+
+/// El modo, el plan y, con `--plan`, la [`Aplicacion`] preparada, de las
+/// opciones `o` de `--simular` o `--plan`.
+fn planificar_orden(
+    g: &Git,
+    dir: &Path,
+    o: Opciones,
+) -> Result<(Option<Modo>, Plan, Option<Aplicacion>), Informe> {
+    let aplicacion = match o.modo {
+        Some(Modo::Plan(_)) => Some(preparar_aplicacion(g, dir)?),
+        _ => None,
+    };
+    let inventario = match &o.inventario {
+        Some(r) => Some(
+            leer_fichero(dir, r)
+                .and_then(|t| adopcion::leer_inventario(&t))
+                .map_err(inventario_invalido)?,
+        ),
+        None => None,
+    };
+    let declarada = match &o.config {
+        Some(r) => Some(leer_fichero(dir, r).map_err(config_invalida)?),
+        None => None,
+    };
+    let (inventario, declarada) = (inventario.as_deref(), declarada.as_deref());
+    // Al reanudar, el plan se recalcula sobre el SHA del marcador, no
+    // sobre HEAD (TASK-187e).
+    let reanudable = aplicacion
+        .as_ref()
+        .and_then(|a| a.reanudable.as_ref().map(|(m, _)| (a, m)));
+    let plan = match reanudable {
+        Some((a, m)) => {
+            // Con HEAD aun fuera de `actualizar/formato-2` el arbol es el
+            // de la base: sus precondiciones cuentan (MEN-1 de rust-wasm
+            // en la ronda 1).
+            let formato2 = crate::git::RamaPropia::Formato2.nombre();
+            let cambiada = git::rama_actual(g, &a.principal, NOMBRE)?.as_deref() == Some(formato2);
+            planificar_sobre(
+                g,
+                &a.principal,
+                m.sha.clone(),
+                !cambiada,
+                inventario,
+                declarada,
+            )?
+        }
+        None => planificar(g, dir, inventario, declarada)?,
+    };
+    Ok((o.modo, plan, aplicacion))
+}
+
+/// La salida de `--simular`: las acciones de `plan` y la linea final.
+fn simulado(plan: &Plan, json: bool, idioma: Idioma) -> Salida {
     let hash = plan.hash();
     let fin = if plan.ya_migrado {
         Informe::nuevo(NOMBRE, Resultado::SinCambios)
@@ -842,6 +876,33 @@ struct Aplicacion {
 /// publicar; otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
 /// salida de la orden).
 fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
+    let (principal, comun, cerrojo) = abrir_clon(g, dir)?;
+    let reanudable = match marcador::leer(&comun)? {
+        None => None,
+        Some(m) => match aplicar::clasificar(g, &principal, m)? {
+            aplicar::Previo::Reanudable(m, h) => Some((m, h)),
+            aplicar::Previo::Terminada(m) => {
+                return Err(aplicar::reintentar(g, &principal, &comun, &m));
+            }
+            aplicar::Previo::NoReanudable(m) => {
+                return Err(aplicar::deshacer_no_reanudable(g, &principal, &comun, &m));
+            }
+        },
+    };
+    Ok(Aplicacion {
+        principal,
+        comun,
+        cerrojo,
+        reanudable,
+    })
+}
+
+/// La primera mitad de [`preparar_aplicacion`], que tambien abre
+/// `--deshacer` (TASK-200): el principal (fuera de un repo, el mismo
+/// rechazo que `--simular`), `rechazada motivo=worktree-enlazado` desde un
+/// worktree enlazado, la carpeta comun y el cerrojo del clon, sin esperar
+/// (`rechazada motivo=cerrojo`). No lee el marcador.
+fn abrir_clon(g: &Git, dir: &Path) -> Result<(PathBuf, PathBuf, crate::estado::Cerrojo), Informe> {
     let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
     if git::estado::es_worktree_enlazado(g, dir, NOMBRE)? {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
@@ -862,24 +923,7 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
             ));
         }
     };
-    let reanudable = match marcador::leer(&comun)? {
-        None => None,
-        Some(m) => match aplicar::clasificar(g, &principal, m)? {
-            aplicar::Previo::Reanudable(m, h) => Some((m, h)),
-            aplicar::Previo::Terminada(m) => {
-                return Err(aplicar::reintentar(g, &principal, &comun, &m));
-            }
-            aplicar::Previo::NoReanudable(m) => {
-                return Err(aplicar::deshacer_no_reanudable(g, &principal, &comun, &m));
-            }
-        },
-    };
-    Ok(Aplicacion {
-        principal,
-        comun,
-        cerrojo,
-        reanudable,
-    })
+    Ok((principal, comun, cerrojo))
 }
 
 /// `--plan <hash>` con el plan ya calculado y el cerrojo tomado. Un rechazo
@@ -970,6 +1014,35 @@ mod tests {
             String::new(),
         ] {
             assert!(!es_hash(&malo), "{malo}");
+        }
+    }
+
+    /// C1 de TASK-200a: `--deshacer` va solo; con `--plan`, `--simular`,
+    /// `--config`, `--inventario` o repetido, `uso`.
+    #[test]
+    fn deshacer_excluyente() {
+        let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let hash = "ab".repeat(32);
+        assert!(matches!(
+            leer_opciones(&args(&["--deshacer"])).map(|o| o.modo),
+            Ok(Some(Modo::Deshacer))
+        ));
+        for malas in [
+            vec!["--deshacer", "--plan", hash.as_str()],
+            vec!["--plan", hash.as_str(), "--deshacer"],
+            vec!["--deshacer", "--simular"],
+            vec!["--simular", "--deshacer"],
+            vec!["--deshacer", "--config", "c.yml"],
+            vec!["--config", "c.yml", "--deshacer"],
+            vec!["--deshacer", "--inventario", "i.yml"],
+            vec!["--deshacer", "--deshacer"],
+        ] {
+            let i = leer_opciones(&args(&malas)).err();
+            assert_eq!(
+                i.as_ref().map(|i| (i.resultado, i.valor("motivo"))),
+                Some((Resultado::Uso, Some("argumentos"))),
+                "{malas:?}"
+            );
         }
     }
 

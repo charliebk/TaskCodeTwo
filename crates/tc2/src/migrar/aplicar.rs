@@ -489,18 +489,15 @@ fn borrar_cache_subtree(comun: &Path) -> Result<(), Informe> {
     crate::escritura::borrar_carpeta(&c).map_err(|e| git::rama::informe_de_fichero(NOMBRE, &c, &e))
 }
 
-/// Deshace lo que dice `m`, en orden: el worktree de la rama de estado (sin
-/// forzar) y la vuelta a la rama previa si HEAD esta en
-/// `actualizar/formato-2` (los dos se deducen del repo, no del marcador:
-/// TASK-187d), las ramas (solo por CAS con los SHA
-/// del marcador: una punta que ya no coincide es `rechazada
-/// motivo=rama-movida` sin borrar), la linea de `info/exclude` si la anadio,
-/// la cache de `git subtree` y la carpeta del marcador, la ultima. Para en el
-/// primer paso que falla, con su nombre, y el marcador se queda.
-pub(super) fn vuelta_atras(
+/// Los dos primeros pasos de [`vuelta_atras`], que tambien da `--deshacer`
+/// (TASK-200): quita el worktree de la rama de estado (sin forzar) si `m`
+/// la creo, y vuelve a la rama previa de `m` si HEAD esta en
+/// `actualizar/formato-2`. Los dos se deducen del repo, no del marcador
+/// (TASK-187d). El error lleva el nombre del paso: `worktree` o
+/// `rama-previa`.
+pub(super) fn desmontar(
     g: &Git,
     principal: &Path,
-    comun: &Path,
     m: &Marcador,
 ) -> Result<(), (&'static str, Informe)> {
     // La rama de estado la acaba de crear `fijar`: un worktree suyo es el
@@ -520,6 +517,24 @@ pub(super) fn vuelta_atras(
     {
         cambiar(g, principal, &m.rama).map_err(|i| ("rama-previa", i))?;
     }
+    Ok(())
+}
+
+/// Deshace lo que dice `m`, en orden: el worktree de la rama de estado (sin
+/// forzar) y la vuelta a la rama previa si HEAD esta en
+/// `actualizar/formato-2` (los dos se deducen del repo, no del marcador:
+/// TASK-187d), las ramas (solo por CAS con los SHA
+/// del marcador: una punta que ya no coincide es `rechazada
+/// motivo=rama-movida` sin borrar), la linea de `info/exclude` si la anadio,
+/// la cache de `git subtree` y la carpeta del marcador, la ultima. Para en el
+/// primer paso que falla, con su nombre, y el marcador se queda.
+pub(super) fn vuelta_atras(
+    g: &Git,
+    principal: &Path,
+    comun: &Path,
+    m: &Marcador,
+) -> Result<(), (&'static str, Informe)> {
+    desmontar(g, principal, m)?;
     let ramas = [
         (RamaPropia::Estado, m.estado.as_deref()),
         (RamaPropia::Formato2, m.formato2.as_deref()),
