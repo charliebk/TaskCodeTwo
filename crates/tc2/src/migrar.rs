@@ -26,6 +26,7 @@
 
 pub mod adopcion;
 mod aplicar;
+mod criterio;
 pub mod formato2;
 pub mod historia;
 mod marcador;
@@ -220,33 +221,88 @@ pub(crate) fn tarea_2(texto: &str, estado: &str) -> Option<Result<String, &'stat
     convertida(&doc, &partes, estado, m)
 }
 
+/// Una ruta `tareas/<carpeta de estado>/<carpeta de tarea>/<resto>` de la
+/// 0.16, partida: el unico analizador de esas rutas (TASK-064c), que usan
+/// [`tareas_016`] y las metricas de un repo de la 0.16
+/// ([`crate::metricas::fuente::mapear`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Ruta016<'a> {
+    /// La carpeta de estado (`04-terminadas`).
+    pub carpeta: &'a str,
+    /// El estado de la 2.0 que da ([`CARPETAS`]).
+    pub estado: &'static str,
+    /// La carpeta de la tarea, tal cual (`TASK-001-slug`).
+    pub tarea: &'a str,
+    /// Su ID canonico ([`id_de_carpeta`]).
+    pub id: String,
+    /// Lo que va tras la carpeta de la tarea (`tarea.md`, `revision/x.md`).
+    pub resto: &'a str,
+}
+
+/// [`Ruta016`] de `ruta`, o `None` si no es de una carpeta de tarea de una
+/// carpeta de estado de la 0.16.
+pub(crate) fn ruta_016(ruta: &str) -> Option<Ruta016<'_>> {
+    let mut partes = ruta.strip_prefix("tareas/")?.splitn(3, '/');
+    let (carpeta, tarea, resto) = (partes.next()?, partes.next()?, partes.next()?);
+    let (_, estado) = CARPETAS.iter().find(|(c, _)| *c == carpeta)?;
+    let id = id_de_carpeta(tarea)?;
+    (!resto.is_empty()).then_some(Ruta016 {
+        carpeta,
+        estado,
+        tarea,
+        id,
+        resto,
+    })
+}
+
+/// Una tarea de la 0.16 de una vista: su `tarea.md`, el estado de su
+/// carpeta, su ID canonico y su texto (`None` si no se pudo leer).
+#[derive(Debug, Clone)]
+pub(crate) struct Tarea016 {
+    /// `tareas/<carpeta>/<tarea>/tarea.md`.
+    pub ruta: String,
+    /// `tareas/<carpeta>/<tarea>`, la ruta de la accion del plan.
+    pub dir: String,
+    pub estado: &'static str,
+    pub id: String,
+    pub texto: Option<String>,
+}
+
+/// Las tareas de las carpetas de la 0.16 de `vista`, en orden de ruta y
+/// leidas en un solo proceso ([`Vista::leer_varios`]): la lectura que
+/// comparten [`movimientos`] y el criterio de salida
+/// ([`criterio::evaluar`], TASK-064c).
+pub(crate) fn tareas_016(vista: &Vista<'_>) -> Result<Vec<Tarea016>, Informe> {
+    let mut tareas: Vec<Tarea016> = vista
+        .rutas()
+        .iter()
+        .filter_map(|ruta| {
+            let r = ruta_016(ruta).filter(|r| r.resto == "tarea.md")?;
+            Some(Tarea016 {
+                ruta: ruta.clone(),
+                dir: format!("tareas/{}/{}", r.carpeta, r.tarea),
+                estado: r.estado,
+                id: r.id,
+                texto: None,
+            })
+        })
+        .collect();
+    let rutas: Vec<String> = tareas.iter().map(|t| t.ruta.clone()).collect();
+    let textos = vista.leer_varios(&rutas).map_err(error_de)?;
+    for (t, texto) in tareas.iter_mut().zip(textos) {
+        t.texto = texto;
+    }
+    Ok(tareas)
+}
+
 /// Los movimientos de las tareas de la vista: una accion por tarea, en
 /// orden de carpeta e ID. Devuelve tambien las precondiciones (tareas a
 /// medias) y los totales.
 fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Informe> {
-    let mut tareas: Vec<(String, &str, String, String)> = Vec::new();
-    for ruta in vista.rutas() {
-        let Some(resto) = ruta.strip_prefix("tareas/") else {
-            continue;
-        };
-        let partes: Vec<&str> = resto.split('/').collect();
-        if let [carpeta, id, "tarea.md"] = partes[..]
-            && let Some((_, estado)) = CARPETAS.iter().find(|(c, _)| *c == carpeta)
-            && let Some(canonico) = id_de_carpeta(id)
-        {
-            tareas.push((
-                ruta.clone(),
-                estado,
-                format!("tareas/{carpeta}/{id}"),
-                canonico,
-            ));
-        }
-    }
-    let rutas: Vec<String> = tareas.iter().map(|t| t.0.clone()).collect();
-    let textos = vista.leer_varios(&rutas).map_err(error_de)?;
     let mut acciones = Vec::new();
     let mut vistos = std::collections::BTreeSet::new();
-    for ((_, estado, carpeta, id), texto) in tareas.into_iter().zip(textos) {
+    for t in tareas_016(vista)? {
+        let (estado, carpeta, id, texto) = (t.estado, t.dir, t.id, t.texto);
         // MEN-3 de la ronda 1: el mismo ID en dos carpetas chocaria en el
         // destino; el plan lo dice (F9-2 no podra aplicarlo asi).
         let repetido = !vistos.insert(id.clone());

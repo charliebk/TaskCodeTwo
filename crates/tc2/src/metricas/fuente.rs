@@ -21,37 +21,23 @@ use crate::estado::{self, Estado, Fallo, Vista};
 use crate::git::{self, Git};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::metricas as txt;
-
-/// Las carpetas de estado de la 0.16 (`STATE_FOLDER` de taskctl), en el
-/// orden en que se buscan.
-pub const CARPETAS_016: [&str; 5] = [
-    "00-planificadas",
-    "01-en-diseno",
-    "02-en-curso",
-    "03-en-revision",
-    "04-terminadas",
-];
+use crate::tarea::DESCARTADA;
 
 /// `TASK-NNN/...` → `tareas/0N-x/TASK-NNN/...` de las `rutas` de un commit
-/// (ordenadas): solo las de [`CARPETAS_016`], y de cada ID solo la primera
+/// (ordenadas): solo las de las carpetas de la 0.16 que no son
+/// `05-archivadas` (las partes con [`crate::migrar::ruta_016`], el unico
+/// analizador de esas rutas, TASK-064c), y de cada ID solo la primera
 /// carpeta en que aparece.
 pub fn mapear(rutas: &[String]) -> BTreeMap<String, String> {
     let mut carpeta_de: BTreeMap<String, &str> = BTreeMap::new();
     let mut mapa = BTreeMap::new();
     for ruta in rutas {
-        let Some((carpeta, resto)) = ruta.strip_prefix("tareas/").and_then(|r| r.split_once('/'))
-        else {
+        let Some(r) = crate::migrar::ruta_016(ruta).filter(|r| r.estado != DESCARTADA) else {
             continue;
         };
-        let Some(id) = resto.split_once('/').map(|(id, _)| id) else {
-            continue;
-        };
-        if !CARPETAS_016.contains(&carpeta) || crate::tarea::id_de_carpeta(id).is_none() {
-            continue;
-        }
-        let primera = *carpeta_de.entry(id.to_owned()).or_insert(carpeta);
-        if primera == carpeta {
-            mapa.insert(resto.to_owned(), ruta.clone());
+        let primera = *carpeta_de.entry(r.tarea.to_owned()).or_insert(r.carpeta);
+        if primera == r.carpeta {
+            mapa.insert(format!("{}/{}", r.tarea, r.resto), ruta.clone());
         }
     }
     mapa

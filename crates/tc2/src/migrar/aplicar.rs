@@ -10,6 +10,7 @@
 
 use std::path::Path;
 
+use super::criterio;
 use super::historia::{self, Historia};
 use super::marcador::{self, Marcador};
 use super::{Accion, NOMBRE, Plan};
@@ -186,8 +187,11 @@ pub(super) fn deshacer_no_reanudable(
     }
 }
 
-/// El final del ensayo: la vuelta atras entera tras `hecho`, salga bien o
-/// mal; el fallo lleva `vuelta-atras=hecha` o la parada.
+/// El final del ensayo: tras `hecho`, el criterio de salida ([`criterio`],
+/// TASK-064c) sobre la base y la rama de estado del marcador; en rojo es
+/// un fallo, `rechazada motivo=criterio` con sus claves. Despues, la vuelta
+/// atras entera, salga bien o mal (en verde, de momento, tambien: el push
+/// es de TASK-199); el fallo lleva `vuelta-atras=hecha` o la parada.
 fn ensayo(
     g: &Git,
     principal: &Path,
@@ -195,11 +199,23 @@ fn ensayo(
     m: &Marcador,
     hecho: Result<(), Informe>,
 ) -> Result<(), Informe> {
+    let hecho = hecho.and_then(|()| criterio(g, principal, m));
     match (hecho, vuelta_atras(g, principal, comun, m)) {
         (Ok(()), Ok(())) => Ok(()),
         (Err(i), Ok(())) => Err(i.con("vuelta-atras", "hecha")),
         (fallo, Err((paso, v))) => Err(parada(fallo.err(), paso, v, comun)),
     }
+}
+
+/// [`criterio::evaluar`] sobre la base (`m.sha`) y la rama de estado del
+/// marcador, y su [`criterio::Criterio::exigir`]. Tras `fijar` el
+/// marcador siempre la tiene; sin ella, `error motivo=sin-rama-de-estado`
+/// (nunca un verde sin evaluar).
+fn criterio(g: &Git, principal: &Path, m: &Marcador) -> Result<(), Informe> {
+    let Some(estado) = m.estado.as_deref() else {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Error).con("motivo", "sin-rama-de-estado"));
+    };
+    criterio::evaluar(g, principal, &m.sha, estado)?.exigir()
 }
 
 /// La vuelta atras se paro en `paso` con `v`, tras el fallo `fallo` (o tras

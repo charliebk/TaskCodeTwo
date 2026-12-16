@@ -1039,12 +1039,29 @@ fn repo_aplicable(f: &Fixture) -> (PathBuf, String, String) {
     // La tarea ilegible del repo de adopcion no se puede convertir
     // (`construir` la rechaza con `no-convertible`).
     f.crudo(&repo, &["rm", "-q", "-r", "tareas/04-terminadas/TASK-003"]);
+    // El ROADMAP de la 0.16, que casa con las tareas: el criterio de salida
+    // lo compara por estructura (TASK-064c).
+    escribir(&repo, "tareas/ROADMAP.md", &roadmap_016(""));
+    f.crudo(&repo, &["add", "-A"]);
     f.crudo(&repo, &["commit", "-q", "-am", "config"]);
     let declarada = f.raiz.join("config-2.yml");
     std::fs::write(&declarada, DECLARADA).unwrap();
     let ruta = declarada.to_str().unwrap().to_owned();
     let h = hash_simulado(f, &repo, &["--config", &ruta]);
     (repo, ruta, h)
+}
+
+/// El `ROADMAP.md` de la 0.16 de [`repo_aplicable`], con `dependencias`
+/// (las de TASK-002) en la columna `Depende de`.
+fn roadmap_016(dependencias: &str) -> String {
+    let deps = if dependencias.is_empty() {
+        "\u{2014}"
+    } else {
+        dependencias
+    };
+    format!(
+        "# Roadmap\n\n| Paso | Tarea | T\u{ed}tulo | Complejidad | Depende de | Estado |\n|---|---|---|---|---|---|\n| \u{2014} | TASK-001 | \u{d1}a a\u{f1}o | \u{2014} | \u{2014} | \u{2705} terminada |\n| \u{2014} | TASK-002 | Dos | \u{2014} | {deps} | \u{2705} terminada |\n"
+    )
 }
 
 /// Lo que la vuelta atras deja: las refs de antes, `git status` limpio, sin
@@ -1095,6 +1112,79 @@ fn fallo_en_fijar_vuelve_atras() {
     assert_ne!(c, Some(0), "{out}{err}");
     assert!(out.contains("vuelta-atras=hecha"), "{out}{err}");
     como_antes(&f, &repo, &refs, &out);
+}
+
+/// C3 de TASK-064c: con el criterio de salida en rojo, `--plan` lo deshace
+/// todo y sale `rechazada motivo=criterio` (3) con las claves del criterio
+/// y `vuelta-atras=hecha`; refs y `git status` quedan como antes. El rojo
+/// es una dependencia borrada en la rama de estado: no hay punto de prueba
+/// en el binario; la migracion se para con la rama de estado ya fijada
+/// (`packed-refs.lock`, como en [`marcador_con_los_sha_y_paro`]), su commit
+/// de formato 2 se rehace sin la dependencia (mismo padre y mensaje, asi
+/// que [`historia::raiz`] lo acepta) y el marcador apunta a el; el
+/// siguiente `--plan` lo reanuda y el criterio lo ve.
+#[test]
+fn criterio_rojo_vuelve_atras() {
+    let f = Fixture::nueva("actualizar-plan-criterio-rojo");
+    let (repo, ruta, _) = repo_aplicable(&f);
+    escribir(
+        &repo,
+        "tareas/04-terminadas/TASK-002/tarea.md",
+        &tarea_defecto(
+            "TASK-002",
+            "Dos",
+            &[
+                ("sprint", "3"),
+                ("rama", "feature/otra"),
+                ("dependencias", "[TASK-001]"),
+            ],
+        ),
+    );
+    escribir(&repo, "tareas/ROADMAP.md", &roadmap_016("TASK-001"));
+    f.crudo(&repo, &["commit", "-q", "-am", "dependencia"]);
+    let h = hash_simulado(&f, &repo, &["--config", &ruta]);
+    let base = f.crudo(&repo, &["rev-parse", "HEAD"]);
+    let original = f.crudo(&repo, &["for-each-ref"]);
+    let args = ["actualizar", "--plan", &h, "--config", &ruta];
+
+    escribir(&repo, ".git/packed-refs.lock", "");
+    let (_, out, err) = correr(&repo, f.entorno(), &args);
+    assert!(out.contains("vuelta-atras=parada paso=ramas"), "{out}{err}");
+    std::fs::remove_file(repo.join(".git/packed-refs.lock")).unwrap();
+    let wt = f.raiz.join("estado-a-mano");
+    let wt_str = wt.to_str().unwrap();
+    f.crudo(
+        &repo,
+        &["worktree", "add", "-q", wt_str, "taskcodetwo/tareas"],
+    );
+    let md = std::fs::read_to_string(wt.join("TASK-002/tarea.md")).unwrap();
+    let sin = md.replace("dependencias: [\"TASK-001\"]", "dependencias: []");
+    assert_ne!(sin, md, "{md}");
+    escribir(&wt, "TASK-002/tarea.md", &sin);
+    f.crudo(&wt, &["commit", "-q", "--amend", "-a", "--no-edit"]);
+    let rota = f.crudo(&wt, &["rev-parse", "HEAD"]);
+    f.crudo(&repo, &["worktree", "remove", wt_str]);
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    let mut m: Value = serde_json::from_str(&std::fs::read_to_string(&previo).unwrap()).unwrap();
+    m["estado"] = Value::String(rota.trim().to_owned());
+    std::fs::write(&previo, m.to_string()).unwrap();
+
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.contains(
+            "actualizar rechazada motivo=criterio tareas=2/2 formato2=2/2 diferencias=1 roadmap=distinto merge-base=ninguna historia=2/2 follow=2/2 vuelta-atras=hecha"
+        ),
+        "{out}{err}"
+    );
+    assert!(err.contains("TASK-002: dependencias"), "{out}{err}");
+    como_antes(&f, &repo, &original, &out);
+    assert_eq!(f.crudo(&repo, &["rev-parse", "HEAD"]), base);
+    assert_eq!(
+        f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
+            .trim(),
+        "develop"
+    );
 }
 
 /// Pone o quita el permiso de solo lectura de `ruta`.
