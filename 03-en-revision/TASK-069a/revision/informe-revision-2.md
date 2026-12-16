@@ -1,28 +1,33 @@
 # Informe de revision — TASK-069a (ronda 2)
 
 - Commit revisado: baefc843a9b268d91f31f42575b485f51a7896fb
-- Revisor: (rellenar por el agente)
-- Veredicto: PENDIENTE (escribelo con: taskctl veredicto TASK-069a aprobada | aprobada-con-correcciones | cambios-solicitados)
+- Revisor: code-quality-reviewer
+- Veredicto: aprobada
 
 ## Hallazgos
 
 | ID | Severidad | Estado | Fichero | Origen |
 |---|---|---|---|---|
-| (ej. IMP-1) | (CRITICO / IMPORTANTE / MENOR) | (abierto / corregido / aceptado) | (ruta:linea) | (implementacion / plan / especificacion) |
+| IMP-1 | IMPORTANTE | corregido (verificado) | tareas/03-en-revision/TASK-069a/tarea.md | especificacion |
+| IMP-2 | IMPORTANTE | corregido (verificado) | docs/adr/F1-12-actualizacion-entre-versiones.md | implementacion |
+| MEN-1 | MENOR | corregido (verificado) | docs/adr/F1-12-actualizacion-entre-versiones.md | implementacion |
 
-Origen, uno por hallazgo: `implementacion` si el codigo no hace lo que el plan pedia; `plan` si el
-plan era ambiguo o equivocado y el codigo lo siguio; `especificacion` si el fallo esta en el
-enunciado o en los criterios de aceptacion de la tarea.
-
-Debajo, la reproduccion de cada hallazgo, o "sin hallazgos" explicito.
+- IMP-1: criterio partido; `taskctl finish` solo avisa de criterios sin marcar (`finish.ts:420-429`).
+- IMP-2: `panel-ahora.html` (tras recuperar ROADMAP.md) muestra los hitos M0 a H21 y TASK-022 (1121 listas) como antes; solo el coste sigue a 0 (hallazgo B, documentado). Worktree `tareas/` limpio y ROADMAP.md versionado (blob c55e46e1).
+- MEN-1: la adenda cita el fallo de maquina de doctor (plugin `taskcodetwo` sin instalar, comprobado en la cache de plugins).
+- Notas sin hallazgo: N-1, el criterio 3 dice `formato: 2` y doctor da `entorno config ok` (explicado en el Resultado); N-2, comentario del plugin que dice que finish «exige» los criterios; N-3, nombres de los ficheros de panel con horas invertidas, sin efecto.
 
 ## Regla 4D
 
-- Duplicacion: (cumple / ID del hallazgo)
-- Desviacion: (cumple / ID del hallazgo)
-- Diluvio: (cumple / ID del hallazgo)
-- Disfraz: (cumple / ID del hallazgo)
+- Duplicacion: cumple
+- Desviacion: cumple
+- Diluvio: cumple
+- Disfraz: cumple
+
+## Reproduccion
+
+Lectura de las salidas del panel, `git` de solo lectura en TaskCodeTwo y en `Topoplanet/tareas`, y del codigo de `finish` del plugin.
 
 ## Lecturas fuera del contexto permitido
 
-ninguna
+- `finish.ts`, `tarea-body.ts`, `SKILL.md` y `cierre.md` del plugin 0.23.0; las salidas del panel.
