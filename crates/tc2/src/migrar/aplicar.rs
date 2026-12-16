@@ -274,7 +274,9 @@ fn publicar_marcador(
 /// Publica en `origin` cada `(rama, sha)` de `ramas`, en orden, como
 /// `<sha>:refs/heads/<rama>` (el SHA, no la punta local: se publica lo que
 /// evaluo el criterio), sin force y con [`ESPERAS_PUSH`]; para en la
-/// primera que no sale, con [`informe_publicacion`]. `true` si alguna se
+/// primera que no sale: un non-fast-forward es `rechazada
+/// motivo=no-fast-forward` (la rama remota diverge, no se reintenta); el
+/// resto, con [`informe_publicacion`]. `true` si alguna se
 /// publico (`false`: todas estaban ya al dia).
 pub(super) fn publicar_ramas(
     g: &Git,
@@ -288,6 +290,18 @@ pub(super) fn publicar_ramas(
         match p.resultado {
             Resultado::Ok => nuevo = true,
             Resultado::SinCambios => {}
+            // La rama remota ya apunta a otro commit (otro clon, una
+            // migracion anterior): reintentar no lo arregla.
+            Resultado::Rechazada => {
+                return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                    .con("motivo", "no-fast-forward")
+                    .con("rama", *rama)
+                    .diagnostico(
+                        Mensaje::nuevo(&txt::RAMA_REMOTA_DIVERGE)
+                            .con("rama", *rama)
+                            .con("sha", *sha),
+                    ));
+            }
             _ => {
                 return Err(informe_publicacion(
                     NOMBRE,
