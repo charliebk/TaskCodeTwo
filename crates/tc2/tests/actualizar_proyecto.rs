@@ -1104,6 +1104,11 @@ fn como_antes(f: &Fixture, repo: &Path, refs: &str, out: &str) {
     assert!(!repo.join(".git/taskcodetwo/actualizar").exists(), "{out}");
 }
 
+/// Las claves del criterio en verde sobre [`repo_aplicable`] (dos tareas),
+/// detras de `base=` en la linea `esperando motivo=pr` de una migracion que
+/// acaba de evaluarlo (TASK-201a); el reintento sale sin ellas.
+const CLAVES_VERDE: &str = " tareas=2/2 formato2=2/2 diferencias=0 roadmap=iguales merge-base=ninguna historia=2/2 follow=2/2";
+
 /// Lo que deja un verde publicado (TASK-199): la linea `esperando
 /// motivo=pr` (con `extra` detras) y la orden para abrir el PR; el marcador
 /// con `completa: true`; en el bare, las dos ramas en los SHA del marcador;
@@ -1180,7 +1185,7 @@ fn verde_publica_las_dos_ramas_y_pide_pr() {
         f.entorno(),
         &["actualizar", "--plan", &h, "--config", &ruta],
     );
-    publicada(&f, &repo, &h, "", (c, &out, &err));
+    publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
 }
 
 /// C2 de TASK-199 (corte entre los dos push, ADR F1-12): un hook
@@ -1612,7 +1617,13 @@ fn marcador_con_los_sha_y_paro() {
     std::fs::write(&previo, &texto).unwrap();
 
     let (c, out, err) = correr(&repo, f.entorno(), &args);
-    let m = publicada(&f, &repo, &h, " reanudada=si", (c, &out, &err));
+    let m = publicada(
+        &f,
+        &repo,
+        &h,
+        &format!("{CLAVES_VERDE} reanudada=si"),
+        (c, &out, &err),
+    );
     assert_eq!(m["sha"], base.trim());
     assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), base);
     assert_eq!(
@@ -1668,7 +1679,7 @@ fn exclude_previo_no_se_toca() {
     }
     std::fs::remove_dir_all(repo.join(".git/taskcodetwo/actualizar")).unwrap();
     let (c, out, err) = correr(&repo, f.entorno(), &args);
-    publicada(&f, &repo, &h, "", (c, &out, &err));
+    publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
     assert_eq!(
         std::fs::read_to_string(repo.join(".git/info/exclude")).unwrap(),
         "x\n/tareas/\n"
@@ -1807,7 +1818,7 @@ fn submodulo_por_la_orden() {
         f.entorno(),
         &["actualizar", "--plan", &h, "--config", &ruta],
     );
-    publicada(&f, &repo, &h, "", (c, &out, &err));
+    publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
     assert!(
         f.crudo(
             &bare(&f),
@@ -1853,7 +1864,13 @@ fn reanuda_con_head_en_formato_2() {
     solo_lectura(&exclude, false);
 
     let (c, out, err) = correr(&repo, f.entorno(), &args);
-    publicada(&f, &repo, &h, " reanudada=si", (c, &out, &err));
+    publicada(
+        &f,
+        &repo,
+        &h,
+        &format!("{CLAVES_VERDE} reanudada=si"),
+        (c, &out, &err),
+    );
     assert_eq!(f.crudo(&repo, &["rev-parse", "develop"]), develop, "{refs}");
 }
 
@@ -1870,7 +1887,7 @@ fn deshacer_montado(nombre: &str) -> (Fixture, PathBuf, PathBuf, Value) {
         f.entorno(),
         &["actualizar", "--plan", &h, "--config", &ruta],
     );
-    let m = publicada(&f, &repo, &h, "", (c, &out, &err));
+    let m = publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
     f.crudo(&repo, &["push", "-q", "origin", "develop"]);
     let otro = f.otro_clon(&bare(&f), "otro");
     f.crudo(&otro, &["switch", "-q", "-c", "tema"]);
