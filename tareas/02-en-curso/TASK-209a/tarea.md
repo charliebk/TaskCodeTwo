@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -43,6 +43,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-16T22:47:37Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-16T22:57:34Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-16T22:57:35Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
