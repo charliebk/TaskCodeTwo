@@ -7,7 +7,7 @@ etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-199-tc2-actualizar-push-en-verde-y-esperando
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1761553
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
@@ -36,3 +36,10 @@ Con el criterio en verde, push de la rama de estado y de actualizar/formato-2 co
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-16T05:40:20Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-16T06:27:17Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16T05:45:26Z | diseno | agente:af2c02c1a0e810354 | 56 | 101066 | 1636784 | 23647 | 37 | 1761553 | - | - |
