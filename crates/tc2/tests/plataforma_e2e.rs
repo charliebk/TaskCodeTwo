@@ -1284,7 +1284,7 @@ exit 1
 /// la verificacion rota en todas sus rondas y D que depende de R. Al llegar
 /// al PR final: solo A y B estan en el primer padre de `lote/<n>`, cada una
 /// con su `revision-ia` en verde de la App del revisor; en el diario R esta
-/// apartada con `tope-con-bloqueantes` y D con `depende-de-apartada`, sin
+/// apartada (`tope-con-bloqueantes`, o `verificacion-en-rojo` si la IA le da verde: TASK-207) y D con `depende-de-apartada`, sin
 /// `integrada`; y el cuerpo del PR final lleva el informe del lote.
 ///
 /// ```text
@@ -1336,7 +1336,10 @@ fn lote_real_aparta_roja_y_dependiente() {
 
     let diario = l.diario();
     eprintln!("  diario de {}:\n{diario}", l.lote);
-    for (id, motivo) in [(&r, "tope-con-bloqueantes"), (&d, "depende-de-apartada")] {
+    // R se aparta por la revision (rojo hasta el tope) o, si la IA le da
+    // verde, por la puerta de `verificacion` del lote (TASK-207).
+    let de_r: &[&str] = &["tope-con-bloqueantes", "verificacion-en-rojo"];
+    for (id, motivos) in [(&r, de_r), (&d, &["depende-de-apartada"][..])] {
         let de = |x: &&str| x.contains(&format!("\"id\":\"{id}\""));
         let apartada = diario
             .lines()
@@ -1344,7 +1347,9 @@ fn lote_real_aparta_roja_y_dependiente() {
             .find(|x| x.contains("\"evento\":\"apartada\""))
             .unwrap_or_else(|| panic!("sin apartada de {id}: {diario}"));
         assert!(
-            apartada.contains(&format!("\"motivo\":\"{motivo}\"")),
+            motivos
+                .iter()
+                .any(|m| apartada.contains(&format!("\"motivo\":\"{m}\""))),
             "{apartada}"
         );
         assert!(
