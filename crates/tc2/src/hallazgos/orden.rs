@@ -375,7 +375,7 @@ fn veredicto(a: &[String]) -> Result<Informe, Informe> {
     };
     let primero = lotes.first().map(Vec::as_slice).unwrap_or_default();
     escribir_json(
-        &dir.join("check.json"),
+        &dir.join(CHECK_JSON),
         &serde_json::json!({
             "conclusion": v.dictamen.conclusion(),
             "output": salida_de(primero),
@@ -401,6 +401,87 @@ fn veredicto(a: &[String]) -> Result<Informe, Informe> {
         .con("nuevos", v.nuevos.to_string())
         .con("persisten", v.persisten.to_string())
         .con("cerrados", v.cerrados.to_string()))
+}
+
+/// Fichero del check que escribe `veredicto --salida <dir>`.
+pub const CHECK_JSON: &str = "check.json";
+
+/// La salida de `veredicto --salida <dir>` leida de vuelta (TASK-209a: la
+/// revision local que guarda `tc2 review --informe <dir>`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SalidaVeredicto {
+    /// `success` o `failure`.
+    pub conclusion: String,
+    /// `output.title`.
+    pub titulo: String,
+    /// `output.summary`.
+    pub resumen: String,
+    /// Los de las anotaciones de `check.json` y de cada `anotaciones-<k>.json`.
+    pub aceptados: Vec<super::AceptadoDe>,
+}
+
+/// `output` de `check.json` y de cada `anotaciones-<k>.json`.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SalidaCheck {
+    title: String,
+    summary: String,
+    annotations: Vec<super::Anotacion>,
+}
+
+/// `check.json` ([`veredicto`]).
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CheckEscrito {
+    conclusion: String,
+    output: SalidaCheck,
+}
+
+/// Cada `anotaciones-<k>.json` ([`veredicto`]).
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LoteEscrito {
+    output: SalidaCheck,
+}
+
+/// Lee la salida de [`veredicto`] en `dir` (`check.json` y los
+/// `anotaciones-<k>.json` seguidos desde 1) con la misma lectura que el
+/// check publicado ([`super::aceptados_de_check`]). `Err` con la causa:
+/// `sin-check` (no se lee), `grande` (pasa de [`TOPE_JSON`]),
+/// `no-es-veredicto` (no es JSON del contrato: prosa, por ejemplo),
+/// `aceptado-invalido` o `no-casa`.
+pub fn leer_salida_veredicto(dir: &Path) -> Result<SalidaVeredicto, &'static str> {
+    fn leer<T: serde::de::DeserializeOwned>(p: &Path) -> Result<T, &'static str> {
+        let texto = crate::lectura::texto_con_tope(p, TOPE_JSON)
+            .map_err(|_| "sin-check")?
+            .ok_or("grande")?;
+        serde_json::from_str(&texto).map_err(|_| "no-es-veredicto")
+    }
+    let check: CheckEscrito = leer(&dir.join(CHECK_JSON))?;
+    let mut anotaciones = check.output.annotations;
+    for k in 1.. {
+        let p = dir.join(format!("anotaciones-{k}.json"));
+        if !p.exists() {
+            break;
+        }
+        let lote: LoteEscrito = leer(&p)?;
+        anotaciones.extend(lote.output.annotations);
+    }
+    let crudos: Vec<Option<&str>> = anotaciones
+        .iter()
+        .map(|a| Some(a.raw_details.as_str()))
+        .collect();
+    let aceptados = super::aceptados_de_check(&check.output.title, &check.conclusion, &crudos)
+        .map_err(super::CheckInvalido::texto)?;
+    // Un `incompleta` sin anotaciones casa con cualquier titulo: sin ronda
+    // legible tampoco es de `veredicto`.
+    super::ronda_de_titulo(&check.output.title).ok_or("no-casa")?;
+    Ok(SalidaVeredicto {
+        conclusion: check.conclusion,
+        titulo: check.output.title,
+        resumen: check.output.summary,
+        aceptados,
+    })
 }
 
 // --- Rondas (F6-6) ------------------------------------------------------------

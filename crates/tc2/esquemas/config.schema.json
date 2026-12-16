@@ -135,6 +135,15 @@
       ],
       "type": "string"
     },
+    "modo_revision": {
+      "default": "ci",
+      "description": "como se revisa: ci, el check revision-ia de la App revisora (plataforma.revisor_id); local, sin puertas: tc2 review --informe guarda la revision local y la persona mergea el PR; local no admite plataforma.revisor_id [F1-11 adenda de TASK-209a; F1-10 paradas locales]",
+      "enum": [
+        "ci",
+        "local"
+      ],
+      "type": "string"
+    },
     "plataforma": {
       "additionalProperties": false,
       "description": "plataforma de un host que no es github.com ni gitlab.com [F1-13 decision 7]",

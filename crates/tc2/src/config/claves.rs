@@ -11,8 +11,12 @@ use crate::i18n::{Idioma, Texto};
 
 /// Tope de claves de primer nivel (plan, F2-7; F1-11, decision 1). 13 desde
 /// la adenda de TASK-081 en F1-11 (`dias_sin_actividad`, F3-10 D1a); 14
-/// desde la de TASK-060b (`rutas_metodo`, F8-3).
-pub const TOPE_CLAVES: usize = 14;
+/// desde la de TASK-060b (`rutas_metodo`, F8-3); 15 desde la de TASK-209a
+/// (`modo_revision`, F1-10 paradas locales).
+pub const TOPE_CLAVES: usize = 15;
+
+/// Clave del modo de revision (TASK-209a): `ci` o `local` (sin puertas).
+pub(crate) const MODO_REVISION: &str = "modo_revision";
 
 /// Fases de `tc2` en las que puede correr un derivado (F1-11 se lo pide a
 /// F2-7): las ordenes que escriben en la rama de estado.
@@ -539,6 +543,13 @@ pub(crate) fn tabla() -> Vec<Campo> {
         .con_defecto(json!("manual"))
         .de("F1-12 decision 1 (convivencia); RF-21"),
         Campo::opcional(
+            MODO_REVISION,
+            uno_de(&["ci", "local"]),
+            "como se revisa: ci, el check revision-ia de la App revisora (plataforma.revisor_id); local, sin puertas: tc2 review --informe guarda la revision local y la persona mergea el PR; local no admite plataforma.revisor_id",
+        )
+        .con_defecto(json!("ci"))
+        .de("F1-11 adenda de TASK-209a; F1-10 paradas locales"),
+        Campo::opcional(
             "tope_rondas",
             entero(1, 10),
             "rondas de revision sin preguntar",
@@ -672,8 +683,8 @@ mod tests {
     fn claves_de_primer_nivel_no_pasan_del_tope_y_cada_una_cita_su_adr() {
         let t = tabla();
         assert_eq!(
-            TOPE_CLAVES, 14,
-            "el tope lo fija el plan (F2-7) y las adendas de TASK-081 y TASK-060b en F1-11"
+            TOPE_CLAVES, 15,
+            "el tope lo fija el plan (F2-7) y las adendas de TASK-081, TASK-060b y TASK-209a en F1-11"
         );
         assert!(t.len() <= TOPE_CLAVES, "{} claves", t.len());
         for c in &t {

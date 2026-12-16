@@ -7,6 +7,7 @@
 - Decide: Carlos, con la consigna «la opción recomendada» (D1a, D2a, D3a, D4a, D5a y D6a del plan de TASK-012, y las correcciones de la revisión 1), «no trocear», la restricción de que el plugin sea **eficiente y con ventajas medibles** y prefiera **comandos deterministas** a hooks, y la decisión del 2026-11-14: «todo lo que hace funcionar al plugin 2 debe estar en su repo y debe ser generalista; al actualizar a la 2 hay que quitar los parches que se aplicaron para mejorar la 0.16 dentro del repo»
 - Adenda (2026-11-16, TASK-116): la rama de estado, el cerrojo, las refs propias y la carpeta de worktrees que nombra este ADR se leen con los nombres de la [adenda de TASK-116 en F1-12](F1-12-actualizacion-entre-versiones.md#adenda-de-task-116-2026-11-16-todos-los-nombres-de-la-huella)
 - Adenda (2026-11-17, TASK-081, F3-10): el tope de claves de primer nivel sube a 13 con `dias_sin_actividad`; ver [la adenda del final](#adenda-f3-10-task-081--tope-de-13-claves-y-dias_sin_actividad)
+- Adenda (2026-12-16, TASK-209a, F1-10 paradas locales): el tope sube a 15 con `modo_revision` (`ci` o `local`, sin puertas); ver [su adenda](#adenda-f1-10-paradas-locales-task-209a--tope-de-15-claves-y-modo_revision)
 - Adenda (2026-12-02, TASK-057, F7-4): `tareas/CHANGELOG.md` pasa a ser una ruta reservada de `derivados[].escribe`, como `tareas/ROADMAP.md`: lo escriben solo `tc2 release` y el `finish` de un hotfix (adenda de TASK-057 en [F1-1](F1-1-carpeta-fija-y-rama-de-estado.md)) y un derivado no puede declararlo
 
 ## Contexto
@@ -891,3 +892,47 @@ esquema regenerado, y `configs_hostiles_rechazadas_con_la_ruta` con
 `rutas_metodo`) y los de `revision/operacion.rs`
 (`metodo_sin_dato_se_rechaza`, `metodo_con_dato_pasa`,
 `metodo_no_se_exige_fuera_de_la_regla`).
+
+## Adenda (F1-10 paradas locales, TASK-209a) — tope de 15 claves y `modo_revision`
+
+Decisión de Carlos del 2026-12-16 en el plan de TASK-209 (revisión local y
+cierre sin puertas): el modo sin puertas se declara con una clave explícita,
+se amplía el esquema cerrado de F2-7 y, si falta, no se lee o es
+incoherente, se rechaza; nunca se está «sin puertas» por accidente.
+
+- **Clave nueva `modo_revision`** (`ci` o `local`, por defecto `ci`). `ci`:
+  la revisión es el check `revision-ia` que publica la App revisora
+  (`plataforma.revisor_id`), como hasta ahora. `local`: sin puertas (el caso
+  de un repo privado de cuenta gratuita, D2a de F1-5): `tc2 review --informe
+  <dir>` guarda la salida de `tc2 hallazgos veredicto --salida <dir>` en
+  `TASK-NNN/revision/revision-ia-<sha12>.json` por el mismo
+  `GuardarRevision`, con `origen: local` (`$defs/informe-tarea` de
+  `hallazgos.schema.json`; un informe de la CI no escribe la clave y sale
+  igual que antes; un `tc2` sin esta adenda no lee uno local).
+- **Coherencia**: `local` con `plataforma.revisor_id` distinto de 0 es
+  `config-invalida` con la clave `modo_revision` (validación cruzada de la
+  lectura). Toda orden lee el modo por `revision::modo`, la fuente única.
+- **Fallar cerrado**: `review --informe` sin `modo_revision: local`,
+  `rechazada motivo=revision-no-local`; con la configuración de la base que
+  no vale o no se lee, el rechazo de la configuración; sin configuración en
+  la base, el suelo (`ci`). La salida local se lee con la misma función que
+  el check publicado (`hallazgos::aceptados_de_check`: cada aceptado con su
+  evidencia completa y el título que casa); si no, `rechazada
+  motivo=informe-invalido causa=<c>`. Todo antes de empujar nada. Sin
+  `--informe`, `review` sigue como hasta ahora (configuración ilegible: el
+  suelo con el aviso `config-de-base-no-leida`, y en `local` no lee ningún
+  check: `revision-ia=local`).
+- **El tope de claves de primer nivel sube de 14 a 15**
+  (`config::TOPE_CLAVES`): la alternativa (meter el modo en `plataforma`)
+  obligaba a declarar `proveedor` y `api` en un repo de github.com solo para
+  decir que no hay puertas.
+
+Evidencia: el unitario de `config/claves.rs`
+(`claves_de_primer_nivel_no_pasan_del_tope_y_cada_una_cita_su_adr`),
+`crates/tc2/tests/config.rs` (`esquema_publicado_es_el_generado`,
+`config_minima_da_los_valores_por_defecto` y
+`configs_hostiles_rechazadas_con_la_ruta` con `modo_revision`), el unitario
+`revision::tests::modo_de_la_configuracion_de_la_base` y
+`crates/tc2/tests/revision.rs`
+(`review_local_guarda_el_informe_validado_y_rechaza_el_que_no_lo_es`,
+`review_local_sin_modo_local_o_con_la_config_rota_se_rechaza_sin_escribir`).

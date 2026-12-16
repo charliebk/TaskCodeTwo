@@ -230,7 +230,7 @@
       }
     },
     "informe-tarea": {
-      "description": "TASK-NNN/revision/revision-ia-<sha12>.json: lo leido del check publicado, sin la prosa del modelo; los recuentos por severidad son de los abiertos",
+      "description": "TASK-NNN/revision/revision-ia-<sha12>.json: lo leido del check publicado (o, con origen local, de la salida de tc2 hallazgos veredicto), sin la prosa del modelo; los recuentos por severidad son de los abiertos",
       "type": "object",
       "additionalProperties": false,
       "required": ["version", "tarea", "pr", "sha", "conclusion", "veredicto", "ronda", "criticos", "importantes", "menores", "nuevos", "persisten", "cerrados", "resumen", "aceptados"],
@@ -252,6 +252,10 @@
         "aceptados": {
           "type": "array",
           "items": { "$ref": "#/$defs/aceptado-de" }
+        },
+        "origen": {
+          "description": "TASK-209a: de donde sale el informe; solo se escribe local (la salida de tc2 hallazgos veredicto que guarda tc2 review --informe en modo_revision: local, sin el check de la App revisora); sin la clave, ci (el check revision-ia publicado). un tc2 sin TASK-209a no lee un informe local (falla cerrado por la clave desconocida)",
+          "enum": ["ci", "local"]
         }
       }
     },

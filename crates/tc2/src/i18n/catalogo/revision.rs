@@ -2,8 +2,16 @@
 
 crate::i18n::textos! {
     USO_REVIEW {
-        es: "uso: review [--json] TASK-NNN",
-        en: "usage: review [--json] TASK-NNN",
+        es: "uso: review [--json] TASK-NNN [--informe <dir>]; --informe, solo con modo_revision: local, guarda la salida de tc2 hallazgos veredicto --salida <dir>",
+        en: "usage: review [--json] TASK-NNN [--informe <dir>]; --informe, only with modo_revision: local, saves the output of tc2 hallazgos veredicto --salida <dir>",
+    }
+    REVISION_NO_LOCAL {
+        es: "review --informe de la tarea {id} solo vale sin puertas: la configuracion de origin/develop no declara modo_revision: local, y la revision la publica el check revision-ia de la CI; quita --informe o declara modo_revision: local (sin plataforma.revisor_id)",
+        en: "review --informe of task {id} only works without gates: the origin/develop configuration does not declare modo_revision: local, and the review is published by the CI revision-ia check; drop --informe or declare modo_revision: local (without plataforma.revisor_id)",
+    }
+    INFORME_LOCAL_INVALIDO {
+        es: "{ruta} no es la salida de tc2 hallazgos veredicto --salida para la tarea {id} ({causa}): valida cada respuesta con tc2 hallazgos validar, juntalas con tc2 hallazgos veredicto --salida <dir> y repite review --informe <dir>; no se escribio nada",
+        en: "{ruta} is not the output of tc2 hallazgos veredicto --salida for task {id} ({causa}): validate each answer with tc2 hallazgos validar, join them with tc2 hallazgos veredicto --salida <dir> and repeat review --informe <dir>; nothing was written",
     }
     QUE_REVIEW {
         es: "Empuja la rama de la tarea y abre su PR para la revision.",
