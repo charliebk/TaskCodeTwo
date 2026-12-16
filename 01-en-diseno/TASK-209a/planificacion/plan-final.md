@@ -6,7 +6,7 @@ Los desacuerdos entre roles se senalan, no se promedian.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 390 min (de la rama abierta al cierre con merge; senales: unos 13 ficheros de codigo segun arquitectura, 4 capas — config, revision, auto, terminar/plataforma — y 4 criterios; arquitectura daba 330 sin la clave explicita ni el adaptador GitLab de la parte d; la 069a estimo 160 y tardo 358; la heuristica decia «simple» y se equivoca)
+Duracion estimada: 140 min (parte a del troceo; la tarea entera estimaba 390 min)
 Se crea `revision::modo(cfg, base)` -> `Ci{origen}` | `Local`, unica fuente que consultan `review`, `auto` y `finish` (arquitectura); con la recomendacion de abajo lee una marca explicita de la config y falla cerrado (riesgos, testing).
 En `Local`, `review --informe <dir>` guarda la salida de `hallazgos veredicto` por el mismo `GuardarRevision`, misma ruta `revision-ia-<sha12>.json`, con origen marcado; `auto::tras_review` delega la revision local en vez de `Detener` (arquitectura).
 `terminar::integrar` (no `integrar_pr`) mira `es_ancestro(origin/rama, origin/base)` antes del modelo de puertas; en `Local` con PR abierto, `esperando` «mergea tu el PR», nunca `merge_pr` (arquitectura, riesgos). Los dos `arreglo=` de la Regla 4D se separan en `terminar/mod.rs:110-122`.
@@ -95,3 +95,6 @@ Duracion estimada: 40 min
 - Carlos (2026-12-16): `lote` queda fuera (anotado para despues); sin puertas solo se detecta el merge commit, y con squash o rebase el mensaje lo dice.
 - Carlos (2026-12-16): trocear en a-e y aprobar.
 
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-16: TASK-209a, TASK-209b, TASK-209c, TASK-209d, TASK-209e, todas en la misma rama. Este plan es el de TASK-209a; las demas partes se planifican al empezarlas.
