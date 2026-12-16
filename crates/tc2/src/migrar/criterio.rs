@@ -470,15 +470,111 @@ mod tests {
         );
     }
 
+    /// `repo_016` con `antes` hecho sobre su repo (commits de mas en la base)
+    /// y la historia construida sobre la base, sin escribir ninguna ref: el
+    /// montaje comun de los tests que evaluan sobre un repo real.
+    fn migrado(
+        nombre: &str,
+        antes: impl FnOnce(&crate::git::prueba::Carpeta, &Path),
+    ) -> (
+        crate::git::prueba::Carpeta,
+        Git,
+        std::path::PathBuf,
+        String,
+        historia::Historia,
+    ) {
+        let (d, g) = repo_016(nombre);
+        antes(&d, &d.join("repo"));
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let h = historia::construir(&g, &r, &base, &plan, &config_2).unwrap();
+        (d, g, r, base, h)
+    }
+
+    /// Un commit en `r` sobre `padre` con `ruta` = `texto` (por un worktree
+    /// suelto que se quita despues): su SHA, sin mover ninguna ref.
+    fn con_fichero(
+        d: &crate::git::prueba::Carpeta,
+        r: &Path,
+        padre: &str,
+        ruta: &str,
+        texto: &str,
+    ) -> String {
+        let wt = d.join("wt");
+        let wt_s = wt.to_str().unwrap();
+        sh(d, r, &["worktree", "add", "-q", "--detach", wt_s, padre]).unwrap();
+        std::fs::write(wt.join(ruta), texto).unwrap();
+        sh(d, &wt, &["commit", "-q", "-am", "a mano"]).unwrap();
+        let sha = sh(d, &wt, &["rev-parse", "HEAD"]).unwrap();
+        sh(d, r, &["worktree", "remove", "--force", wt_s]).unwrap();
+        sha
+    }
+
+    /// IMP-1 de la revision (C1 y C4): la base tiene un commit mas sobre el
+    /// `tarea.md` de TASK-001 y otro sobre un fichero de TASK-002 que no es
+    /// su `tarea.md`; una rama de estado huerfana con el arbol migrado (un
+    /// solo commit) pierde un commit por ruta y uno por `--follow` de
+    /// TASK-001, y nada de TASK-002 (lo que no es `tarea.md` no cuenta).
+    /// Mutaciones: `historia += 1`, `follow += 1`, contar cualquier fichero
+    /// de la carpeta en la base.
+    #[test]
+    fn historia_y_follow_cortos_en_rojo() {
+        let (d, g, r, base, h) = migrado("criterio-corta", |d, r| {
+            let md = r.join("tareas/00-planificadas/TASK-001/tarea.md");
+            let mut t = std::fs::read_to_string(&md).unwrap();
+            t.push_str("\nMas.\n");
+            std::fs::write(&md, t).unwrap();
+            sh(d, r, &["commit", "-q", "-am", "TASK-001"]).unwrap();
+            let x = r.join("tareas/04-terminadas/TASK-002/planificacion/x.sh");
+            std::fs::write(&x, "echo adios\n").unwrap();
+            sh(d, r, &["commit", "-q", "-am", "TASK-002 sin tarea.md"]).unwrap();
+        });
+        let arbol = format!("{}^{{tree}}", h.formato2);
+        let huerfana = sh(&d, &r, &["commit-tree", &arbol, "-m", "x"]).unwrap();
+        let c = evaluar(&g, &r, &base, &huerfana).unwrap();
+        assert!(c.diferencias.is_empty() && c.roadmap.is_empty(), "{c:?}");
+        assert_eq!((c.formato2, c.merge_base.as_deref()), (2, None), "{c:?}");
+        assert_eq!((c.historia, c.follow), (1, 1), "{c:?}");
+        assert_eq!(c.cortas, ["TASK-001: ruta 1/2 follow 1/2"], "{c:?}");
+        assert!(!c.verde());
+        let e = c.exigir().unwrap_err();
+        assert_eq!(e.valor("historia"), Some("1/2"));
+        assert_eq!(e.valor("follow"), Some("1/2"));
+        // Con toda la historia, la misma base da verde.
+        assert!(evaluar(&g, &r, &base, &h.formato2).unwrap().verde());
+    }
+
+    /// IMP-1 de la revision (C1): un `tarea.md` que sigue en formato 1 en la
+    /// rama de estado (misma foto, mismo ROADMAP y mas historia) pone el
+    /// criterio en rojo con `formato2=1/2`. Mutacion: quitar
+    /// `formato2 == antes` de `verde`.
+    #[test]
+    fn tarea_en_formato_1_en_rojo() {
+        let (d, g, r, base, h) = migrado("criterio-formato-1", |_, _| {});
+        let v1 = sh(
+            &d,
+            &r,
+            &[
+                "show",
+                &format!("{base}:tareas/00-planificadas/TASK-001/tarea.md"),
+            ],
+        )
+        .unwrap();
+        let rota = con_fichero(&d, &r, &h.formato2, "TASK-001/tarea.md", &format!("{v1}\n"));
+        let c = evaluar(&g, &r, &base, &rota).unwrap();
+        assert!(c.diferencias.is_empty() && c.roadmap.is_empty(), "{c:?}");
+        assert_eq!((c.historia, c.follow), (2, 2), "{c:?}");
+        assert_eq!(c.formato2, 1, "{c:?}");
+        assert!(!c.verde());
+        assert_eq!(c.exigir().unwrap_err().valor("formato2"), Some("1/2"));
+    }
+
     /// C1 y C4: sobre una migracion real (`repo_016`), el criterio esta en
     /// verde con todas sus claves; una rama de estado con el mismo arbol
     /// pero colgada de la base tiene `merge-base` y lo pone en rojo, sin
     /// mover ninguna ref. Mutacion: aceptar `merge-base` no vacio.
     #[test]
     fn evaluar_en_un_repo_real() {
-        let (d, g) = repo_016("criterio-real");
-        let (r, base, plan, config_2) = preparar(&d, &g);
-        let h = historia::construir(&g, &r, &base, &plan, &config_2).unwrap();
+        let (d, g, r, base, h) = migrado("criterio-real", |_, _| {});
         let refs = sh(&d, &r, &["for-each-ref"]).unwrap();
         let c = evaluar(&g, &r, &base, &h.formato2).unwrap();
         assert!(c.verde(), "{c:?}");
