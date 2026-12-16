@@ -53,6 +53,8 @@ Para una secuencia de tareas sin preguntas (`/auto lote TASK-a..TASK-b
   delegues (`delegar=`) es sobre esa tarea, igual que arriba.
 - `accion=continuar` sin `delegar` (`crear-rama-lote`, `reservar`,
   `integrar`, una orden ejecutada o `revision-ia-pendiente`): repite.
+  Con `motivo=verificacion-pendiente` (el check `verificacion` de la tarea
+  aun corre en CI), espera unos minutos antes de repetir.
 - `etapa=final` o `etapa=fin` con `motivo=merge-pr`: el lote termino y su
   unico PR (`pr`) contra `develop` espera a la persona.
 - Cuando la persona lo mergea, una llamada mas cierra las tareas del lote

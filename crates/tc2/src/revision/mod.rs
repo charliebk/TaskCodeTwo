@@ -175,14 +175,23 @@ pub fn revision_ia(p: &dyn Plataforma, pr: u64, revisor_id: Option<u64>) -> &'st
     let Some(id) = revisor_id.filter(|id| *id != 0) else {
         return "sin-revisor";
     };
+    estado_de_check(p, pr, REVISION_IA, id)
+}
+
+/// Como esta el check `nombre` publicado por `origen` en el PR `pr`, leido
+/// con el agente: `ok`, `pendiente` (en curso o sin publicar) o `fallo`
+/// segun `estado-puertas` con solo ese check en el modelo; `sin-leer` si la
+/// lectura falla. Lo usan [`revision_ia`] y la puerta de `verificacion` del
+/// lote (TASK-207).
+pub fn estado_de_check(p: &dyn Plataforma, pr: u64, nombre: &str, origen: u64) -> &'static str {
     let modelo = ModeloPuertas {
-        checks: vec![(REVISION_IA.to_owned(), id)],
+        checks: vec![(nombre.to_owned(), origen)],
         exigir_impuestas: Vec::new(),
     };
     let i = p.estado_puertas(Rol::Agente, pr, &modelo);
     let en = |clave: &str| {
         i.claves.iter().any(|(k, v)| {
-            k == clave && matches!(v, Valor::Lista(l) if l.iter().any(|c| c == REVISION_IA))
+            k == clave && matches!(v, Valor::Lista(l) if l.iter().any(|c| c == nombre))
         })
     };
     match i.resultado {
@@ -638,6 +647,24 @@ mod tests {
         assert_eq!(revision_ia(&con(rojo), 7, Some(99)), "fallo");
         let p = con(Informe::nuevo("estado-puertas", Resultado::Sinred));
         assert_eq!(revision_ia(&p, 7, Some(99)), "sin-leer");
+    }
+
+    /// TASK-207: `estado_de_check` pide el check y el origen que se le dan
+    /// (la puerta de `verificacion` del lote), no `revision-ia`.
+    #[test]
+    fn estado_de_check_con_nombre_y_origen() {
+        let rojo = Informe::nuevo("estado-puertas", Resultado::Rechazada)
+            .con("motivo", "check-rojo")
+            .con_lista("checks", vec!["verificacion".to_owned()]);
+        let p = con(rojo);
+        assert_eq!(estado_de_check(&p, 7, "verificacion", 15368), "fallo");
+        assert_eq!(
+            p.0.modelo.borrow().as_ref().map(|m| m.checks.clone()),
+            Some(vec![("verificacion".to_owned(), 15368)])
+        );
+        let p = con(Informe::nuevo("estado-puertas", Resultado::Esperando)
+            .con_lista("falta", vec!["verificacion".to_owned()]));
+        assert_eq!(estado_de_check(&p, 7, "verificacion", 15368), "pendiente");
     }
 
     /// Criterio «PR enlazado» (unitario): titulo con el ID y cuerpo con las

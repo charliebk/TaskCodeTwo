@@ -41,6 +41,22 @@ crate::i18n::textos! {
         es: "la rama de la tarea en origin ya no esta en el commit revisado: el lote para sin integrar",
         en: "the task branch on origin is no longer at the reviewed commit: the batch stops without merging",
     }
+    VERIFICACION_ROJA {
+        es: "el check verificacion del PR de la tarea (pr=) esta en rojo: el lote no la integra y la aparta, con sus dependientes",
+        en: "the verificacion check of the task PR (pr=) is red: the batch does not merge it and sets it aside, with its dependents",
+    }
+    VERIFICACION_PENDIENTE {
+        es: "el check verificacion del PR de la tarea (pr=) aun no esta en verde (en curso o sin publicar): el lote no la integra todavia; espera y repite tc2 lote",
+        en: "the verificacion check of the task PR (pr=) is not green yet (running or not published): the batch does not merge it yet; wait and run tc2 lote again",
+    }
+    VERIFICACION_SIN_LEER {
+        es: "no se pudo leer el check verificacion del PR de la tarea (pr=): el lote para sin integrar",
+        en: "the verificacion check of the task PR (pr=) could not be read: the batch stops without merging",
+    }
+    VERIFICACION_SIN_ORIGEN {
+        es: "la configuracion no da un origen fijo al check verificacion (plataforma.proveedor y plataforma.revisor_id): el lote no integra sin comprobarlo y para",
+        en: "the configuration gives no fixed origin to the verificacion check (plataforma.proveedor and plataforma.revisor_id): the batch does not merge without checking it and stops",
+    }
     SIN_DEVELOP {
         es: "no hay origin/develop de donde sacar la rama del lote",
         en: "there is no origin/develop to branch the batch from",
