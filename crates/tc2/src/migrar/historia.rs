@@ -352,6 +352,8 @@ pub(super) mod tests {
     const DECLARADA: &str = "verificacion:\n  shell: 'bash'\n  perfiles:\n    completa:\n      runner: {github: 'linux'}\n";
     const CONFIG_016: &str = "rama_base: develop\nmodo_flujo: automatico\ncomando_verificacion: cargo test\ntimeout_verificacion: 60\n";
 
+    const ROADMAP_016: &str = "# Roadmap\n\n| Paso | Tarea | T\u{ed}tulo | Complejidad | Depende de | Estado |\n|---|---|---|---|---|---|\n| 1 | TASK-001 | Uno | media | \u{2014} | lista para empezar |\n| \u{2014} | TASK-002 | Uno | media | \u{2014} | \u{2705} terminada |\n";
+
     fn tarea_016(id: &str, cuerpo: &str) -> String {
         format!(
             "---\nid: {id}\ntitulo: \"Uno\"\ntipo: feature\nsprint: 1\netiquetas: []\ncomplejidad: media\nmodelo_sugerido: sonnet\nestado: planificada\nplan_aprobado: false\nrama: feature/x\nasignado_a: ana\nagente_revisor: general-purpose\nskills_recomendados: []\nregla_seleccion_skill: null\nultimo_commit_revisado: null\nrevision_codex: false\ntokens_diseno: null\ntokens_implementacion: null\ntokens_revision: null\ncreado: 2026-11-01\nactualizado: 2026-11-01\ndependencias: []\n---\n## Objetivo\n\nUno.\n{cuerpo}"
@@ -467,7 +469,9 @@ pub(super) mod tests {
         sh(&d, &r, &["commit", "-q", "-m", "0.16"]).unwrap();
         // Un segundo commit sobre `tareas/`: la historia tiene que llegar
         // entera a la rama de estado (IMP-1 de la ronda 1).
-        escribir("tareas/ROADMAP.md", b"# Roadmap\n\n- TASK-001\n");
+        // El ROADMAP de la 0.16, que casa con las tareas (el criterio de
+        // salida lo compara por estructura, TASK-064c).
+        escribir("tareas/ROADMAP.md", ROADMAP_016.as_bytes());
         sh(&d, &r, &["commit", "-q", "-am", "roadmap"]).unwrap();
         let g = Git::nuevo().con_entorno(entorno(&d));
         (d, g)

@@ -130,6 +130,10 @@ crate::i18n::textos! {
         es: "el plan es valido, pero esta version todavia no aplica la migracion; no se ha cambiado nada",
         en: "the plan is valid, but this version does not apply the migration yet; nothing was changed",
     }
+    CRITERIO_ROJO {
+        es: "la migracion no pasa el criterio de salida (ADR F1-12 punto 4): {problemas}. Se ha deshecho entera y no se ha publicado nada",
+        en: "the migration does not pass the exit criterion (ADR F1-12 point 4): {problemas}. It has been fully undone and nothing was published",
+    }
     WORKTREE_ENLAZADO {
         es: "la migracion se aplica desde la carpeta principal del repo, no desde un worktree enlazado",
         en: "the migration is applied from the main folder of the repo, not from a linked worktree",

@@ -26,6 +26,7 @@
 
 pub mod adopcion;
 mod aplicar;
+mod criterio;
 pub mod formato2;
 pub mod historia;
 mod marcador;
