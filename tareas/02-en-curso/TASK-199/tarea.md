@@ -27,9 +27,29 @@ dependencias: [TASK-064c]
 Con el criterio en verde, push de la rama de estado y de actualizar/formato-2 con git::remoto::publicar, marcador completa: true antes del primer push y salida esperando motivo=pr (7) con la orden para abrir el PR; desaparece sin-aplicar. rama feature/task-064-f9-2-taskctl-actualizar; plan en tareas/01-en-diseno/TASK-064c/planificacion/plan-final.md (troceo decidido por Carlos el 2026-12-15).
 
 ## Criterios de aceptacion
-- [ ] En verde, el remoto (bare local en el test) tiene taskcodetwo/tareas y actualizar/formato-2 en los SHA del marcador, la linea final es esperando motivo=pr (codigo 7) con la orden para abrir el PR, y el clon queda en actualizar/formato-2 con tareas/ montada (test en crates/tc2/tests/actualizar_proyecto.rs)
-- [ ] El marcador queda con completa: true antes del primer push; un segundo --plan con las dos ramas publicadas sale sin-cambios motivo=terminada, y si falta el push de una la publica sin borrar ni rehacer (test aplicar::tests::terminada_reintenta_el_push_que_falta)
-- [ ] Desaparecen sin-aplicar y txt::SIN_APLICAR (i18n/catalogo/actualizar.rs), con sus usos en tests y en el doc de migrar/aplicar.rs
+- [x] En verde, el remoto (bare local en el test) tiene taskcodetwo/tareas y actualizar/formato-2 en los SHA del marcador, la linea final es esperando motivo=pr (codigo 7) con la orden para abrir el PR, y el clon queda en actualizar/formato-2 con tareas/ montada (test en crates/tc2/tests/actualizar_proyecto.rs)
+- [x] El marcador queda con completa: true antes del primer push; un segundo --plan con las dos ramas publicadas sale sin-cambios motivo=terminada, y si falta el push de una la publica sin borrar ni rehacer (test aplicar::tests::terminada_reintenta_el_push_que_falta)
+- [x] Desaparecen sin-aplicar y txt::SIN_APLICAR (i18n/catalogo/actualizar.rs), con sus usos en tests y en el doc de migrar/aplicar.rs
+
+## Resultado
+
+Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed2260, f9eaa59f), revisado por quien orquesta. Plan aprobado entero con 85 min por decision de Carlos.
+
+- **C1, verde publicado** (`migrar/aplicar.rs`): `ensayo` pasa a `cierre`. Rojo o fallo antes de escribir `completa`: la `vuelta_atras` de siempre. Verde: marcador con `completa: true` antes del primer push; `publicar_ramas(g, principal, &[(rama, sha)])` publica la rama de estado y despues `actualizar/formato-2` con el SHA del marcador (`{sha}:refs/heads/{rama}`, sin force, `ESPERAS_PUSH`) y para en la primera que falla; el clon queda en `actualizar/formato-2` con `tareas/` montada. Salida `esperando_pr`: `actualizar esperando motivo=pr plan=<h> rama=actualizar/formato-2 base=<m.rama>` (7) con `gh pr create` y `glab mr create` en el diagnostico. Sin `origin`: `rechazada motivo=sin-remoto` antes de escribir nada (`con_remoto` en `orden_plan`, tras `validar`).
+- **C2, completa y reintento**: `Previo::Terminada(Marcador)` y `reintentar`: nada nuevo o sin SHA -> `sin-cambios motivo=terminada`; algo publicado -> `esperando motivo=pr ... reintento=si`; fallo -> informe de la publicacion con `marcador=`. Nunca deshace ni toca refs locales ni el marcador.
+- **C3**: fuera `SIN_APLICAR`, la rama `sin-aplicar` de `orden_plan` y los docs del ensayo; `USO_ACTUALIZAR` y `QUE_ACTUALIZAR` actualizados y `docs/referencia*.md` regenerados (lo exige `referencia_publicada_es_la_generada`). `parada` recibe `Informe` en vez de `Option<Informe>` (el `None` solo lo usaba el verde del ensayo).
+- Tests nuevos: `verde_publica_las_dos_ramas_y_pide_pr` (con el caso `sin-remoto`), `completa_antes_del_primer_push` (hook `pre-receive` que rechaza `actualizar/*`: `denegada` con `marcador=` sin vuelta atras, luego `reintento=si`, luego `terminada`), `aplicar::tests::terminada_reintenta_el_push_que_falta` (mueve la punta local para comprobar que se publica el SHA del marcador). Adaptados: `criterio_rojo_vuelve_atras` (bare sin refs), `fallo_tras_el_montaje_vuelve_atras`, `marcador_con_los_sha_y_paro`, `exclude_previo_no_se_toca`, `submodulo_por_la_orden` (gitlink en el bare), `reanuda_con_head_en_formato_2` y los de unidad `reanuda_sin_construir_ni_duplicar`, `terminada_no_se_deshace`, `parada_con_su_causa`.
+
+**Mutaciones** (15, todas en rojo): vuelta atras en verde; solo la rama de estado; `Ok` en vez de `Esperando`; sin `reanudada=si`; sin comprobar `origin`; publicar antes del criterio; publicar la base en vez de formato 2; `Terminada` siempre `sin-cambios` (unidad e integracion); push de la punta local; `reintentar` con vuelta atras; `completa` despues de los push; vuelta atras tras push fallido; `parada` sin causa y sin diagnostico.
+
+**Evidencia**: clippy `-D warnings` rc=0; `cargo xtask verificar --perfil rapida` en verde (lib 758 ok; `actualizar_proyecto` 27 ok; `--lib migrar` 41 ok).
+
+**Desviaciones**:
+- El corte de los tests que paraban la vuelta atras del ensayo con `packed-refs.lock` ahora es un fallo de montaje mas `packed-refs.lock` (helper `cortar_tras_fijar`), porque el verde ya no hace vuelta atras.
+- `reintentar` recibe tambien `comun` (ruta del marcador en el diagnostico).
+- Con una migracion terminada y sin `origin`, `reintentar` intenta el push y sale el informe de la publicacion (no `sin-remoto`).
+- `publicar_ramas` no se unifica con el bucle de `init/aplicar.rs:150-172` (publica puntas locales, sin reintentos, con su envoltorio): posible 4D aparte con un `git::remoto::publicar_varias`.
+- Observado, no corregido: ante un non-fast-forward (`Resultado::Rechazada`) `informe_publicacion` no pone `motivo` y su «que hacer» dice «reintenta con red» (comportamiento previo del helper; caso de otro clon con `taskcodetwo/tareas` distinta en el remoto).
 
 ## Transiciones
 
@@ -44,3 +64,9 @@ Con el criterio en verde, push de la rama de estado y de actualizar/formato-2 co
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-16T05:45:26Z | diseno | agente:af2c02c1a0e810354 | 56 | 101066 | 1636784 | 23647 | 37 | 1761553 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — f9eaa59f
+- code-quality-reviewer — f9eaa59f
+- 4D — f9eaa59f: helper buscado (`git::remoto::{publicar, informe_publicacion}`, `ESPERAS_PUSH`, `git::estado::hay_remoto`, `Marcador::escribir`, `vuelta_atras`, `criterio`, `Resultado::Esperando`, fixtures `repo_aplicable`/`fijado`/`plan_sin_escribir`), usos buscados (`sin-aplicar`/`SIN_APLICAR` en `crates/` y docs de ayuda; bucle de push de `init/aplicar.rs` comparado y no unificado), criterios citados (C1-C3), 15 mutaciones
