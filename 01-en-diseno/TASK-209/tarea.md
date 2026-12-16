@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -31,3 +31,9 @@ Parada tras la TASK-069a (decision de Carlos, 2026-12-16): con el codigo de hoy 
 - [ ] `tc2 finish` cierra la tarea cuando su PR ya esta mergeado por la persona (con informe local o con el check `revision-ia` leido del PR mergeado, caso de TASK-206), sin `puertas-sin-origen` en un repo sin puertas, y el mensaje dice lo que paso en vez de mandar a un bucle; test
 - [ ] `regla-4d-sin-informe` distingue repo sin workflow de revision IA (manda a la revision local y a docs/ci/revision-ia.md) de check sin terminar (relanzar review), con test
 - [ ] docs/guia.md y docs/guia.en.md explican el modo sin puertas y dejan de decir que un merge a mano deja la tarea sin cerrar, con el test de referencia.rs ajustado
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-16T22:47:37Z | plan | automatico | persona | 0.22.0 |
