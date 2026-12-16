@@ -29,10 +29,30 @@ Parte b del troceo de TASK-200 (tc2 actualizar --deshacer: revert por PR y conge
 Con el merge localizado, el revert (`merge-tree --write-tree --merge-base=<M> <punta> <M^1>` y `commit-tree`) en `actualizar/deshacer`, la congelacion por fast-forward de la rama de estado con `Congelada-por:`, la publicacion de las dos con `publicar_ramas` (con la orden a repetir) y `desmontar`; sale `esperando motivo=pr rama=actualizar/deshacer`; desaparece `sin-implementar`.
 
 ## Criterios de aceptacion
-- [ ] `crates/tc2/src/migrar/deshacer.rs` construye el revert sin tocar arbol de trabajo ni indice; el arbol de `actualizar/deshacer` en el bare es el de `git revert -m 1 M` sobre `origin/develop`, con `tareas/` y la config 0.16 (test `actualizar_proyecto::deshacer_revierte_y_congela_sin_borrar`)
-- [ ] La rama de estado avanza por fast-forward (`estado::adelantar`) un commit con el mismo arbol y el trailer `Congelada-por:`; el remoto la tiene sin force y ninguna ref de `for-each-ref` desaparece; `actualizar/formato-2` sigue en su SHA
-- [ ] Repetir `--deshacer` solo republica, sin un segundo commit de congelacion (test `deshacer::tests::repetir_solo_republica`); tras `--deshacer`, `tareas/.git` no existe y HEAD esta en `develop`
-- [ ] `publicar_ramas` recibe la orden a repetir (`REF_OCUPADA`, `RAMA_REMOTA_DIVERGE`, `PUBLICACION_A_MEDIAS` con `{orden}`) y `esperando_pr` se generaliza a `pr_pendiente`; desaparece `sin-implementar`
+- [x] `crates/tc2/src/migrar/deshacer.rs` construye el revert sin tocar arbol de trabajo ni indice; el arbol de `actualizar/deshacer` en el bare es el de `git revert -m 1 M` sobre `origin/develop`, con `tareas/` y la config 0.16 (test `actualizar_proyecto::deshacer_revierte_y_congela_sin_borrar`)
+- [x] La rama de estado avanza por fast-forward (`estado::adelantar`) un commit con el mismo arbol y el trailer `Congelada-por:`; el remoto la tiene sin force y ninguna ref de `for-each-ref` desaparece; `actualizar/formato-2` sigue en su SHA
+- [x] Repetir `--deshacer` solo republica, sin un segundo commit de congelacion (test `deshacer::tests::repetir_solo_republica`); tras `--deshacer`, `tareas/.git` no existe y HEAD esta en `develop`
+- [x] `publicar_ramas` recibe la orden a repetir (`REF_OCUPADA`, `RAMA_REMOTA_DIVERGE`, `PUBLICACION_A_MEDIAS` con `{orden}`) y `esperando_pr` se generaliza a `pr_pendiente`; desaparece `sin-implementar`
+
+## Resultado
+
+Implementado por un subagente en la rama de la tarea (2e54abdd, 05511e7c, 1f795ff2, 2e554fda), revisado por quien orquesta. Parte b del troceo de TASK-200; plan aprobado entero con 130 min por decision de Carlos.
+
+- **Extracciones (4D)**: `historia::lleva_trailer` (la usan `raiz` con `Migrado-desde:` y `deshacer` con `Deshace:`/`Congelada-por:`), `historia::adelantar_estado` (sale de `fijar`), `git::arbol_de_fusion` (`merge-tree` con codigo 1 = conflicto; `hallazgos/orden.rs` pasa a usarlo y `tests/hallazgos.rs` sigue en verde).
+- **Generalizaciones**: `publicar_ramas(.., orden)` con `{orden}` en `REF_OCUPADA`, `RAMA_REMOTA_DIVERGE` y `PUBLICACION_A_MEDIAS`; `esperando_pr` -> `pr_pendiente(plan, rama, base, texto)` con `migracion_pr` para TASK-199; las ordenes de `gh`/`glab` en el fragmento `ABRIR_PR`. `RAMA_DESHACER` en `huella.rs`, fuera de `RamaPropia`.
+- **`migrar/deshacer.rs`**: `ejecutar` guarda el cerrojo de `abrir_clon` hasta el final; `leer` exige tambien `m.estado`; `localizar_merge` devuelve `Merge { sha, punta }`. Fase 1 (solo objetos): `revertir` (`merge-tree --merge-base=M <punta> M^1`, `commit-tree -p <punta>` con `Deshace: <M>`; reutiliza una `actualizar/deshacer` con esa linea; sin ella `rechazada motivo=deshacer-existente`; conflicto `rechazada motivo=conflicto merge=<M>`) y `congelar` (`commit-tree` del mismo arbol sobre la punta de estado con `Congelada-por: <revert>`, o la reutiliza). Fase 2, local y despues red: `branch` sin `-f`, `adelantar_estado`, `desmontar`, `publicar_ramas([estado, deshacer], "--deshacer")`, `esperando motivo=pr rama=actualizar/deshacer base=<rama>` (7). Repetir da la misma salida sin escribir nada. Desaparece `sin-implementar`.
+- Textos `DESHACER_PR`, `CONFLICTO_DESHACER`, `DESHACER_EXISTENTE`, `ABRIR_PR` (es/en); `USO_ACTUALIZAR` y `docs/referencia*.md` regenerados.
+- Tests: `deshacer_revierte_y_congela_sin_borrar` (merge «malvado» con un fichero propio y un commit posterior; arbol de `actualizar/deshacer` igual al de `git revert -m 1` en otro clon; padre `origin/develop`; congelada con padre la punta de estado, mismo arbol y trailer; `for-each-ref` sin perdidas; `actualizar/formato-2` intacta; `tareas/.git` fuera y HEAD en `develop`), `deshacer_revierte_sobre_el_develop_local`, `deshacer_remoto_por_delante_pide_repetir_deshacer`, `deshacer_sin_merge_no_toca_nada` (solo squash: H-3 de TASK-200a resuelto), y de unidad `repetir_solo_republica` y `existente_y_conflicto_no_tocan_nada`.
+
+**Mutaciones** (15, todas en rojo): base `M^2`/`M^2^`; `-p M`; punta local en vez de `origin`; no publicar el estado; congelar con otro arbol; borrar `actualizar/formato-2`; no detectar `Congelada-por:`; no detectar `Deshace:`; no `desmontar`; orden fija `--plan`; buscar solo en `origin`; `pr_pendiente` sin `plan`; `--deshacer` en `publicar_marcador`; reutilizar siempre la `actualizar/deshacer`; conflicto como exito en `arbol_de_fusion`.
+
+**Evidencia**: clippy `-D warnings` rc=0; `cargo xtask verificar --perfil rapida` en verde (lib 762 ok; `actualizar_proyecto` 33; `referencia` 7; `hallazgos` 13). Suposiciones del plan comprobadas: `Mensaje` tolera claves sin hueco; el puerto deja pasar `--merge-base=`; `adelantar` con la punta ya en su sitio da `SinMontar`/`AlDia`.
+
+**Desviaciones y avisos**:
+- Test extra `existente_y_conflicto_no_tocan_nada`; commit `POSTERIOR.md` en el test principal (sin el, `-p M` no se detecta).
+- El aviso de `no-fast-forward` sobre la rama de estado con `--deshacer` aconseja «borra esa rama remota a mano» (texto generico de TASK-199): borrar la rama de estado publicada por otro es arriesgado; para la revision.
+- La congelacion va sobre la punta local de `taskcodetwo/tareas` (la del marcador si no existe), no siempre sobre `m.estado`.
+- Sin test, como preveia el plan: corte entre los dos push, `desmontar` con `tareas/` sucia, PR del revert ya mergeado.
 
 ## Transiciones
 
@@ -47,3 +67,9 @@ Con el merge localizado, el revert (`merge-tree --write-tree --merge-base=<M> <p
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-16T11:48:46Z | diseno | agente:a16f3a52294ccae8d | 48 | 79537 | 1288320 | 23180 | 28 | 1391085 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 2e554fda
+- code-quality-reviewer — 2e554fda
+- 4D — 2e554fda: helper buscado (`abrir_clon`, `desmontar`, `publicar_ramas`, `adelantar`, `mensaje_de`, `commit_de`, `objeto_de`, fixtures `deshacer_montado`/`merge_no_ff`/`repo_016`), usos buscados (`merge-tree` con codigo de salida en `hallazgos/orden.rs`, trailer en `historia::raiz`, ordenes de PR en `ESPERANDO_PR`: extraidos), criterios citados (C1-C4), 15 mutaciones
