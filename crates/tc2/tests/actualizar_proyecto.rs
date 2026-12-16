@@ -1244,68 +1244,113 @@ fn completa_antes_del_primer_push() {
     );
 }
 
-/// IMP de la revision de TASK-199: `origin/actualizar/formato-2` ya apunta
-/// a un commit ajeno (otro clon, una migracion anterior). El push es un
+/// IMP de la revision de TASK-199: la rama remota (la de estado, la
+/// primera que se publica, o `actualizar/formato-2`) ya apunta a un commit
+/// ajeno (otro clon, una migracion anterior). El push es un
 /// non-fast-forward: `rechazada motivo=no-fast-forward` con la rama y el
 /// marcador, sin vuelta atras ni consejo de reintentar con red, el
-/// marcador `completa` intacto y la rama de estado publicada. Un segundo
-/// `--plan` da lo mismo sin tocar nada.
+/// marcador `completa` intacto y el bare con lo publicado antes de esa
+/// rama. Un segundo `--plan` da lo mismo sin tocar nada.
 #[test]
 fn rama_remota_divergente_no_fast_forward() {
-    let f = Fixture::nueva("actualizar-plan-no-fast-forward");
-    let (repo, ruta, h) = repo_aplicable(&f);
-    let b = bare(&f);
-    let ajeno = f.repo_sin_remoto("ajeno");
-    f.crudo(
-        &ajeno,
-        &[
-            "push",
-            "-q",
-            b.to_str().unwrap(),
-            "develop:refs/heads/actualizar/formato-2",
-        ],
-    );
-    let suyo = f.crudo(&ajeno, &["rev-parse", "HEAD"]);
-    let args = ["actualizar", "--plan", &h, "--config", &ruta];
-    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
-    let mut primero = None;
-    for vez in 1..=2 {
-        let (c, out, err) = correr(&repo, f.entorno(), &args);
-        assert_eq!(c, Some(3), "{vez}: {out}{err}");
-        assert!(
-            out.contains(
-                "actualizar rechazada motivo=no-fast-forward rama=actualizar/formato-2 marcador="
-            ),
-            "{vez}: {out}{err}"
+    for rama in ["taskcodetwo/tareas", "actualizar/formato-2"] {
+        let f = Fixture::nueva(&format!("actualizar-plan-nff-{}", rama.replace('/', "-")));
+        let (repo, ruta, h) = repo_aplicable(&f);
+        let b = bare(&f);
+        let ajeno = f.repo_sin_remoto("ajeno");
+        f.crudo(
+            &ajeno,
+            &[
+                "push",
+                "-q",
+                b.to_str().unwrap(),
+                &format!("develop:refs/heads/{rama}"),
+            ],
         );
-        assert!(!out.contains("vuelta-atras"), "{vez}: {out}{err}");
-        assert!(
-            err.contains("origin/actualizar/formato-2 ya apunta a otro commit"),
-            "{vez}: {out}{err}"
-        );
-        assert!(!err.contains("reintenta con red"), "{vez}: {out}{err}");
-        let texto = std::fs::read_to_string(&previo).unwrap();
-        let m: Value = serde_json::from_str(&texto).unwrap();
-        assert_eq!(m["completa"], true, "{m}");
-        assert_eq!(
-            f.crudo(&b, &["for-each-ref", "--format=%(refname) %(objectname)"]),
-            format!(
-                "refs/heads/actualizar/formato-2 {}\nrefs/heads/taskcodetwo/tareas {}\n",
-                suyo.trim(),
-                m["estado"].as_str().unwrap()
-            )
-        );
-        assert_eq!(
-            f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
-                .trim(),
-            "actualizar/formato-2"
-        );
-        assert!(repo.join("tareas/.git").exists(), "{out}");
-        match &primero {
-            None => primero = Some(texto),
-            Some(t) => assert_eq!(&texto, t),
+        let suyo = f.crudo(&ajeno, &["rev-parse", "HEAD"]);
+        let args = ["actualizar", "--plan", &h, "--config", &ruta];
+        let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+        let mut primero = None;
+        for vez in 1..=2 {
+            let (c, out, err) = correr(&repo, f.entorno(), &args);
+            assert_eq!(c, Some(3), "{rama} {vez}: {out}{err}");
+            assert!(
+                out.contains(&format!(
+                    "actualizar rechazada motivo=no-fast-forward rama={rama} marcador="
+                )),
+                "{rama} {vez}: {out}{err}"
+            );
+            assert!(!out.contains("vuelta-atras"), "{rama} {vez}: {out}{err}");
+            assert!(
+                err.contains(&format!("origin/{rama} ya apunta a otro commit")),
+                "{rama} {vez}: {out}{err}"
+            );
+            assert!(
+                !err.contains("reintenta con red"),
+                "{rama} {vez}: {out}{err}"
+            );
+            let texto = std::fs::read_to_string(&previo).unwrap();
+            let m: Value = serde_json::from_str(&texto).unwrap();
+            assert_eq!(m["completa"], true, "{m}");
+            let en_bare = if rama == "taskcodetwo/tareas" {
+                format!("refs/heads/taskcodetwo/tareas {}", suyo.trim())
+            } else {
+                format!(
+                    "refs/heads/actualizar/formato-2 {}\nrefs/heads/taskcodetwo/tareas {}",
+                    suyo.trim(),
+                    m["estado"].as_str().unwrap()
+                )
+            };
+            assert_eq!(
+                f.crudo(&b, &["for-each-ref", "--format=%(refname) %(objectname)"]),
+                format!("{en_bare}\n"),
+                "{rama} {vez}"
+            );
+            assert_eq!(
+                f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
+                    .trim(),
+                "actualizar/formato-2"
+            );
+            assert!(repo.join("tareas/.git").exists(), "{out}");
+            match &primero {
+                None => primero = Some(texto),
+                Some(t) => assert_eq!(&texto, t),
+            }
         }
     }
+}
+
+/// IMP-2 de la ronda 2 de TASK-199: un `.lock` en la ref del bare (otro push
+/// en curso) es contencion, no divergencia: `rechazada motivo=ref-ocupada`
+/// con la rama y el marcador, sin consejo de borrar la rama remota ni de
+/// reintentar con red. Quitado el `.lock`, repetir `--plan` la publica
+/// (`esperando motivo=pr reintento=si`).
+#[test]
+fn ref_remota_ocupada_no_es_divergencia() {
+    let f = Fixture::nueva("actualizar-plan-ref-ocupada");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let lock = bare(&f).join("refs/heads/actualizar/formato-2.lock");
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    let args = ["actualizar", "--plan", &h, "--config", &ruta];
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.contains("actualizar rechazada motivo=ref-ocupada rama=actualizar/formato-2 marcador="),
+        "{out}{err}"
+    );
+    assert!(!out.contains("vuelta-atras"), "{out}{err}");
+    assert!(err.contains("repite --plan"), "{out}{err}");
+    for falso in ["borra", "ya apunta", "reintenta con red"] {
+        assert!(!err.contains(falso), "{falso}: {out}{err}");
+    }
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    let m: Value = serde_json::from_str(&std::fs::read_to_string(&previo).unwrap()).unwrap();
+    assert_eq!(m["completa"], true, "{m}");
+
+    std::fs::remove_file(&lock).unwrap();
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    publicada(&f, &repo, &h, " reintento=si", (c, &out, &err));
 }
 
 /// C2 de TASK-187c: si `fijar` no puede crear `actualizar/formato-2` (su
