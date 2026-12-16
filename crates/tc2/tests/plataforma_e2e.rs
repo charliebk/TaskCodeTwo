@@ -1119,7 +1119,7 @@ impl<'a> LoteReal<'a> {
                         d.1
                     );
                 }
-                (None, Some("revision-ia-pendiente")) => {
+                (None, Some("revision-ia-pendiente" | "verificacion-pendiente")) => {
                     std::thread::sleep(std::time::Duration::from_secs(30));
                 }
                 (None, _) => {
