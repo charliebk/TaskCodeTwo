@@ -26,7 +26,8 @@ dependencias: []
 
 Arreglar en el codigo los tropiezos G3 y G6 del ensayo de TASK-071b que TASK-195a dejo fuera: finish sin workflow de revision IA no debe mandar relanzar review, tc2 ayuda identidad y plan deben explicar TC2_TOKEN_PERSONA y el terminal, y review debe dar la URL del PR
 
+Nota (parada del 2026-12-16): el punto de finish sin workflow de revision IA pasa a TASK-209.
+
 ## Criterios de aceptacion
-- [ ] tc2 finish con regla-4d-sin-informe distingue repo sin workflow revision-ia (manda a docs/ci/revision-ia.md) de check sin terminar (relanzar review), con test
 - [ ] tc2 ayuda identidad y tc2 ayuda plan citan TC2_TOKEN_PERSONA y el terminal, con test
 - [ ] tc2 review da la URL del PR ademas de pr=N, con test
