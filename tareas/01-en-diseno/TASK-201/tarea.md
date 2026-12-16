@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
-actualizado: 2026-12-15
+actualizado: 2026-12-16
 dependencias: [TASK-200b]
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Migrar una copia de Topoplanet (1193 tareas 0.16) con un remoto bare local, sin 
 - [ ] Tiempo del split (git subtree split -P tareas <base> cronometrado), tiempo total de --plan y numero de procesos git del criterio, en ## Resultado
 - [ ] Nota de TASK-064c en docs/adr/F1-12-actualizacion-entre-versiones.md, punto 4 (codigo del criterio en rojo, esperando motivo=pr, forma de --deshacer), y el parrafo del punto 9 sobre ToolsaWeb marcado como sustituido por Topoplanet
 - [ ] La carpeta de la copia se borra al cerrar, tras comprobar que no queda nada sin subir; el Topoplanet real no cambia (git status y refs iguales antes y despues)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-16T14:20:33Z | plan | automatico | persona | 0.22.0 |
