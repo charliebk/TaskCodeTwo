@@ -27,8 +27,22 @@ dependencias: []
 tc2 lote integra una tarea cuyo check verificacion del sha revisado esta en failure si revision-ia dice verde (TASK-091b, segunda ejecucion: TASK-917 integrada con verificacion failure). La puerta de integracion del lote debe exigir verificacion en success y apartar la tarea con verificacion-en-rojo si no.
 
 ## Criterios de aceptacion
-- [ ] con revision-ia verde y el check verificacion del sha revisado en failure (o ausente), tc2 lote no integra la tarea y la aparta con motivo verificacion-en-rojo, y sus dependientes con depende-de-apartada; test con dobles en lote.rs y mutacion (quitar la comprobacion: rojo)
-- [ ] con verificacion en success el lote integra como hoy: los tests existentes de lote.rs siguen en verde
+- [x] con revision-ia verde y el check verificacion del sha revisado en failure (o ausente), tc2 lote no integra la tarea y la aparta con motivo verificacion-en-rojo, y sus dependientes con depende-de-apartada; test con dobles en lote.rs y mutacion (quitar la comprobacion: rojo)
+- [x] con verificacion en success el lote integra como hoy: los tests existentes de lote.rs siguen en verde
+
+## Resultado
+
+**Implementado** (821b4ff1):
+- `Lote::integrar` (`lote/mod.rs`) lee el check `verificacion` del PR de la tarea antes de `integrar-en-lote`, con el origen de `puertas::origenes` (GitHub: Actions). En rojo para con `sin-verde`, que `paso::efecto` ya traducia a `Apartar("verificacion-en-rojo")` (arrastra dependientes con `depende-de-apartada`); en curso o sin publicar espera (`esperando accion=continuar motivo=verificacion-pendiente`, D1); sin origen fijo (GitLab, D2) o sin leer, para (`verificacion-sin-origen`, `verificacion-sin-leer`). Era lo que ya decia el ADR F1-16 (tabla de motivos); faltaba en el codigo.
+- `revision::estado_de_check(p, pr, nombre, origen)`, extraido de `revision_ia` (que ahora lo llama): sin lector nuevo en la plataforma.
+- Cuatro mensajes nuevos en `i18n/catalogo/lote.rs`; la skill `auto` dice que con `verificacion-pendiente` se espera antes de repetir.
+- Tests: `una_verificacion_en_rojo_aparta_y_arrastra` y `una_verificacion_pendiente_no_integra` (`tests/lote.rs`, el doble `Ci` gana `verificacion` por tarea) y `estado_de_check_con_nombre_y_origen` (unitario).
+
+**Mutaciones** (las tres en rojo): `"fallo" => {}` en `integrar`; `"ok" | "pendiente"` como ok; `REVISION_IA` fijo en `estado_de_check`.
+
+**Evidencia**: `cargo xtask verificar --perfil rapida` en verde (fmt, clippy -D warnings, `cargo test --workspace`); `cargo test -p tc2 --test lote` 16 passed (694 s).
+
+**Origen**: el lote real de TASK-091b integro TASK-917 con `revision-ia` verde y `verificacion` failure (`tareas/02-en-curso/TASK-091b/evidencia/lote-real-2-roja-integrada.log` en su rama). La 091b se relanza tras este cierre.
 
 ## Transiciones
 
@@ -43,3 +57,9 @@ tc2 lote integra una tarea cuyo check verificacion del sha revisado esta en fail
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-16T00:14:07Z | diseno | agente:aac61b89d12303086 | 34 | 72439 | 789189 | 15005 | 26 | 876667 | - | - |
+
+
+## Autorrevision
+
+- rust-wasm-reviewer — 821b4ff1
+- 4D — 821b4ff1: helper buscado (`estado_puertas`, `revision_ia` generalizado en `estado_de_check`, `puertas::origenes`, `paso::efecto("sin-verde")`, `apartar_o_parar`; descartado copiar `verificacion_de_rama` de github.rs), usos buscados (`revision_ia` y sus tests; los motivos en el ADR F1-16 y la skill `auto`), criterios citados (C1 y C2), 3 tests mutados
