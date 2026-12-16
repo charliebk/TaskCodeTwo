@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1695289
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
@@ -37,3 +37,9 @@ Migrar una copia de Topoplanet (1193 tareas 0.16) con un remoto bare local, sin 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-16T14:20:33Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16T14:26:19Z | diseno | agente:a937bc76ce53e6524 | 56 | 84055 | 1588757 | 22421 | 38 | 1695289 | - | - |
