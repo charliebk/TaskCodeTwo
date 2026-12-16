@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2595687
 tokens_implementacion: 12221423
-tokens_revision: null
+tokens_revision: 6549326
 creado: 2026-12-10
 actualizado: 2026-12-16
 dependencias: [TASK-187e]
@@ -56,6 +56,12 @@ Implementado por un subagente en la rama de la tarea (14101566, 0d90d9de, 88fec0
 
 **Evidencia**: clippy `-D warnings` rc=0; `cargo xtask verificar --perfil rapida` en verde (lib 755 ok; `actualizar_proyecto` 26 ok).
 
+**Revision** (ronda 1, rust-wasm-reviewer, `aprobada-con-correcciones`):
+- IMP-1: `historia`, `follow` y `formato2` no tenian test que los pusiera en rojo (cuatro mutaciones sobrevivian). Corregido en 5927ea66 con `historia_y_follow_cortos_en_rojo` y `tarea_en_formato_1_en_rojo` (helpers `migrado` y `con_fichero`, que tambien usa `evaluar_en_un_repo_real`); las cuatro mutaciones en rojo; `--lib migrar` 40 ok, `--test actualizar_proyecto` 26 ok, clippy rc=0.
+- MEN-1 aceptado: **el ADR F1-12 punto 4 dice codigo 6; vale `rechazada motivo=criterio` (3)**, decision de Carlos. La nota del ADR es de TASK-201.
+- MEN-2 aceptado: `roadmap()` lee por cabecera y bloque contiguo; comprobado con el ROADMAP real de este repo (238/238 sin diferencias).
+- **Aviso para TASK-201**: el revisor lanzo `--plan` sobre un clon de este repo (3327 commits, 238 tareas) y lo mato tras mas de 30 min sin acabar la construccion de la historia (TASK-064b). No verificado; medirlo con Topoplanet.
+
 **Desviaciones del plan, a tener en cuenta en TASK-199..201**:
 - El rojo del test se inyecta por el camino de reanudar (parada con `packed-refs.lock` tras `fijar`, como `marcador_con_los_sha_y_paro`, y commit de la rama de estado rehecho sin la dependencia), sin punto de prueba en el binario.
 - Las fixtures `repo_016` y `repo_aplicable` no tenian ROADMAP en tabla y el criterio daba rojo: se les puso uno 0.16 que casa. **Un proyecto cuyo `tareas/ROADMAP.md` no liste todas sus tareas vivas sale en rojo** (como la PoC): comprobarlo con Topoplanet en TASK-201.
@@ -72,6 +78,7 @@ Implementado por un subagente en la rama de la tarea (14101566, 0d90d9de, 88fec0
 | 2026-12-15T12:20:53Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-16T03:34:02Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T04:37:40Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T05:08:03Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -80,8 +87,11 @@ Implementado por un subagente en la rama de la tarea (14101566, 0d90d9de, 88fec0
 | 2026-12-15T12:17:41Z | diseno | agente:afc13f6911a5ef07b | 62 | 111634 | 2459733 | 24258 | 46 | 2595687 | - | - |
 | 2026-12-16T04:37:40Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 16 | 18089 | 1980351 | 6292 | 1 | 2004748 | - | - |
 | 2026-12-16T04:37:40Z | implementacion | agente:ab148624c812f3e81 | 132 | 422232 | 9739843 | 54468 | 34 | 10216675 | - | - |
+| 2026-12-16T05:07:50Z | revision | agente:a9af74c4f25963557 | 100 | 152893 | 6369592 | 26741 | 2 | 6549326 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 88fec0eb
 - 4D — 88fec0eb: helper buscado (`Vista::nueva`, `leer_varios`, `estado::{tareas, es_tarea_md}`, `tarea::leer`, `id_de_carpeta`, `tabla_md`, `git::{correr, exigir}`, `vuelta_atras`, fixtures `repo_016`/`preparar`/`repo_aplicable`), usos buscados (analizadores de `tareas/NN-estado/ID/`: `movimientos` y `metricas/fuente.rs`, unificados en `ruta_016`), criterios citados (C1-C4), 6 tests mutados
+- rust-wasm-reviewer — 5927ea66
+- 4D ronda 1 — 5927ea66: usos buscados (montaje de `evaluar_en_un_repo_real` reutilizado en el helper `migrado`, sin copia), 2 tests mutados (4 mutaciones del revisor, todas en rojo)
