@@ -510,4 +510,77 @@ mod tests {
         );
         assert_eq!(foto(), antes);
     }
+
+    /// IMP-1 de la revision de TASK-200b: la rama de estado remota recibe
+    /// un commit ajeno sin que el clon lo sepa (hecho en el bare, sin
+    /// `fetch`). El primer `--deshacer` congela sobre la local y el push
+    /// de estado sale `no-fast-forward` sin proponer borrarla. Tras `git
+    /// fetch`, el segundo congela uniendo la remota (primer padre, su
+    /// arbol) con la congelada vieja, publica por fast-forward y sale
+    /// `esperando`; un tercero no cambia nada.
+    #[test]
+    fn congelada_vieja_converge_sobre_la_remota() {
+        let (d, g, r, b, estado, _) = mergeado("deshacer-congelada-vieja");
+        sh(&d, &r, &["push", "-q", "origin", "taskcodetwo/tareas"]).unwrap();
+        // El commit ajeno se hace en el bare: el clon no lo ve.
+        let ajeno = sh(
+            &d,
+            &b,
+            &[
+                "commit-tree",
+                &format!("{estado}^{{tree}}"),
+                "-p",
+                &estado,
+                "-m",
+                "ajeno",
+            ],
+        )
+        .unwrap();
+        sh(
+            &d,
+            &b,
+            &["update-ref", "refs/heads/taskcodetwo/tareas", &ajeno],
+        )
+        .unwrap();
+        let i = orden(&g, &r);
+        assert_eq!(
+            i.linea(),
+            "actualizar rechazada motivo=no-fast-forward rama=taskcodetwo/tareas"
+        );
+        let diag = i
+            .diagnostico_en(crate::i18n::Idioma::Es)
+            .unwrap_or_default();
+        assert!(!diag.contains("borra esa rama"), "{diag}");
+        assert!(diag.contains("repite --deshacer"), "{diag}");
+        let vieja = sh(&d, &r, &["rev-parse", "refs/heads/taskcodetwo/tareas"]).unwrap();
+        assert_eq!(
+            sh(&d, &r, &["rev-parse", &format!("{vieja}^")]).unwrap(),
+            estado
+        );
+
+        sh(&d, &r, &["fetch", "-q", "origin"]).unwrap();
+        let i = orden(&g, &r);
+        assert_eq!(i.resultado, Resultado::Esperando, "{i:?}");
+        let punta =
+            |dir: &Path| sh(&d, dir, &["rev-parse", "refs/heads/taskcodetwo/tareas"]).unwrap();
+        let nueva = punta(&r);
+        assert_eq!(punta(&b), nueva);
+        assert_eq!(
+            sh(
+                &d,
+                &r,
+                &["rev-parse", &format!("{nueva}^1"), &format!("{nueva}^2")]
+            )
+            .unwrap(),
+            format!("{ajeno}\n{vieja}")
+        );
+        assert_eq!(
+            sh(&d, &r, &["rev-parse", &format!("{nueva}^{{tree}}")]).unwrap(),
+            sh(&d, &r, &["rev-parse", &format!("{ajeno}^{{tree}}")]).unwrap()
+        );
+        let refs = sh(&d, &b, &["for-each-ref"]).unwrap();
+        assert_eq!(orden(&g, &r).linea(), i.linea());
+        assert_eq!(sh(&d, &b, &["for-each-ref"]).unwrap(), refs);
+        assert_eq!(punta(&r), nueva);
+    }
 }

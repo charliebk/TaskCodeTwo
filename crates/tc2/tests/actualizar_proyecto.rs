@@ -1289,6 +1289,12 @@ fn rama_remota_divergente_no_fast_forward() {
                 !err.contains("reintenta con red"),
                 "{rama} {vez}: {out}{err}"
             );
+            // La rama de estado nunca se borra (IMP-1 de TASK-200b).
+            assert_eq!(
+                err.contains("borra esa rama"),
+                rama != "taskcodetwo/tareas",
+                "{rama} {vez}: {out}{err}"
+            );
             let texto = std::fs::read_to_string(&previo).unwrap();
             let m: Value = serde_json::from_str(&texto).unwrap();
             assert_eq!(m["completa"], true, "{m}");
@@ -2087,6 +2093,26 @@ fn deshacer_revierte_y_congela_sin_borrar() {
             .trim(),
         congelada
     );
+
+    // IMP-2 de la revision de TASK-200b: un `--plan` despues no intenta
+    // publicar la punta vieja de estado del marcador, que `origin` ya
+    // contiene: `sin-cambios motivo=terminada` sin tocar el bare.
+    let refs_bare = f.crudo(&b, &["for-each-ref"]);
+    let config = f.raiz.join("config-2.yml");
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &[
+            "actualizar",
+            "--plan",
+            m["plan"].as_str().unwrap(),
+            "--config",
+            config.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert_eq!(out, "actualizar sin-cambios motivo=terminada\n", "{err}");
+    assert_eq!(f.crudo(&b, &["for-each-ref"]), refs_bare);
 }
 
 /// H-3 de TASK-200a: con un merge `--no-ff` de la migracion solo en el
@@ -2128,33 +2154,68 @@ fn deshacer_revierte_sobre_el_develop_local() {
     );
 }
 
-/// C4 de TASK-200b: otro clon empuja un commit a `taskcodetwo/tareas`
-/// antes del `--deshacer`: la rama de estado no se puede publicar sin
-/// forzar, `rechazada motivo=no-fast-forward rama=taskcodetwo/tareas` (3)
-/// y el diagnostico pide repetir `--deshacer`, no `--plan`.
-#[test]
-fn deshacer_remoto_por_delante_pide_repetir_deshacer() {
-    let (f, repo, otro, _m) = deshacer_montado("actualizar-deshacer-por-delante");
-    merge_no_ff(&f, &otro, "origin/actualizar/formato-2");
-    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+/// Otro clon del bare con un commit en `taskcodetwo/tareas` (un fichero
+/// `AJENO.md`) empujado al bare y el merge `--no-ff` de la migracion en
+/// `develop`; el clon hace `fetch`. Devuelve la punta remota de estado.
+fn estado_remoto_por_delante(f: &Fixture, repo: &Path, otro: &Path) -> String {
+    merge_no_ff(f, otro, "origin/actualizar/formato-2");
+    f.crudo(otro, &["push", "-q", "origin", "develop"]);
     f.crudo(
-        &otro,
+        otro,
         &["switch", "-q", "-c", "estado", "origin/taskcodetwo/tareas"],
     );
-    escribir(&otro, "AJENO.md", "otro\n");
-    f.crudo(&otro, &["add", "AJENO.md"]);
-    f.crudo(&otro, &["commit", "-q", "-m", "ajeno"]);
-    f.crudo(
-        &otro,
-        &["push", "-q", "origin", "estado:taskcodetwo/tareas"],
-    );
-    f.crudo(&repo, &["fetch", "-q", "origin"]);
-    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--deshacer"]);
-    assert_eq!(c, Some(3), "{out}{err}");
+    escribir(otro, "AJENO.md", "otro\n");
+    f.crudo(otro, &["add", "AJENO.md"]);
+    f.crudo(otro, &["commit", "-q", "-m", "ajeno"]);
+    f.crudo(otro, &["push", "-q", "origin", "estado:taskcodetwo/tareas"]);
+    f.crudo(repo, &["fetch", "-q", "origin"]);
+    f.crudo(otro, &["rev-parse", "HEAD"]).trim().to_owned()
+}
+
+/// IMP-1 de la revision de TASK-200b: otro clon empujo un commit a
+/// `taskcodetwo/tareas` y el clon lo trajo con `fetch`: `--deshacer`
+/// congela sobre esa punta remota (padre de la congelada, mismo arbol) y
+/// publica las dos ramas sin forzar (7).
+#[test]
+fn deshacer_con_el_estado_remoto_por_delante_congela_sobre_el() {
+    let (f, repo, otro, m) = deshacer_montado("actualizar-deshacer-por-delante");
+    let remota = estado_remoto_por_delante(&f, &repo, &otro);
+    deshacer_publica(&f, &repo, &m);
+    let b = bare(&f);
+    let congelada = f
+        .crudo(&b, &["rev-parse", "refs/heads/taskcodetwo/tareas"])
+        .trim()
+        .to_owned();
     assert_eq!(
-        out, "actualizar rechazada motivo=no-fast-forward rama=taskcodetwo/tareas\n",
+        f.crudo(&b, &["rev-parse", &format!("{congelada}^@")])
+            .trim(),
+        remota
+    );
+    assert_eq!(
+        f.crudo(&b, &["rev-parse", &format!("{congelada}^{{tree}}")]),
+        f.crudo(&b, &["rev-parse", &format!("{remota}^{{tree}}")])
+    );
+}
+
+/// IMP-1 de la revision de TASK-200b: con la rama de estado local y la
+/// remota divergentes de verdad (un commit en cada una), `rechazada
+/// motivo=estado-diverge rama=taskcodetwo/tareas` (3) antes de escribir
+/// ninguna ref, pidiendo integrar `origin/taskcodetwo/tareas` y repetir
+/// `--deshacer`, sin proponer borrar nada.
+#[test]
+fn deshacer_con_el_estado_divergente_no_toca_nada() {
+    let (f, repo, otro, _m) = deshacer_montado("actualizar-deshacer-diverge");
+    estado_remoto_por_delante(&f, &repo, &otro);
+    let tareas = repo.join("tareas");
+    escribir(&tareas, "LOCAL.md", "local\n");
+    f.crudo(&tareas, &["add", "LOCAL.md"]);
+    f.crudo(&tareas, &["commit", "-q", "-m", "local"]);
+    let (out, err) = deshacer_sin_tocar(&f, &repo);
+    assert_eq!(
+        out, "actualizar rechazada motivo=estado-diverge rama=taskcodetwo/tareas\n",
         "{err}"
     );
+    assert!(err.contains("Integra origin/taskcodetwo/tareas"), "{err}");
     assert!(err.contains("repite --deshacer"), "{err}");
-    assert!(!err.contains("--plan"), "{err}");
+    assert!(!err.contains("borra esa rama"), "{err}");
 }
