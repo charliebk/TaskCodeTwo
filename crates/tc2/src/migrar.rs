@@ -842,6 +842,33 @@ struct Aplicacion {
 /// publicar; otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
 /// salida de la orden).
 fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
+    let (principal, comun, cerrojo) = abrir_clon(g, dir)?;
+    let reanudable = match marcador::leer(&comun)? {
+        None => None,
+        Some(m) => match aplicar::clasificar(g, &principal, m)? {
+            aplicar::Previo::Reanudable(m, h) => Some((m, h)),
+            aplicar::Previo::Terminada(m) => {
+                return Err(aplicar::reintentar(g, &principal, &comun, &m));
+            }
+            aplicar::Previo::NoReanudable(m) => {
+                return Err(aplicar::deshacer_no_reanudable(g, &principal, &comun, &m));
+            }
+        },
+    };
+    Ok(Aplicacion {
+        principal,
+        comun,
+        cerrojo,
+        reanudable,
+    })
+}
+
+/// La primera mitad de [`preparar_aplicacion`], que tambien abre
+/// `--deshacer` (TASK-200): el principal (fuera de un repo, el mismo
+/// rechazo que `--simular`), `rechazada motivo=worktree-enlazado` desde un
+/// worktree enlazado, la carpeta comun y el cerrojo del clon, sin esperar
+/// (`rechazada motivo=cerrojo`). No lee el marcador.
+fn abrir_clon(g: &Git, dir: &Path) -> Result<(PathBuf, PathBuf, crate::estado::Cerrojo), Informe> {
     let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
     if git::estado::es_worktree_enlazado(g, dir, NOMBRE)? {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
@@ -862,24 +889,7 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
             ));
         }
     };
-    let reanudable = match marcador::leer(&comun)? {
-        None => None,
-        Some(m) => match aplicar::clasificar(g, &principal, m)? {
-            aplicar::Previo::Reanudable(m, h) => Some((m, h)),
-            aplicar::Previo::Terminada(m) => {
-                return Err(aplicar::reintentar(g, &principal, &comun, &m));
-            }
-            aplicar::Previo::NoReanudable(m) => {
-                return Err(aplicar::deshacer_no_reanudable(g, &principal, &comun, &m));
-            }
-        },
-    };
-    Ok(Aplicacion {
-        principal,
-        comun,
-        cerrojo,
-        reanudable,
-    })
+    Ok((principal, comun, cerrojo))
 }
 
 /// `--plan <hash>` con el plan ya calculado y el cerrojo tomado. Un rechazo
