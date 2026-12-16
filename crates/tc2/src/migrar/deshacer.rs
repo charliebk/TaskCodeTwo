@@ -53,10 +53,10 @@ struct Merge {
 /// Las dos fases con el cerrojo del clon tomado hasta el final.
 fn ejecutar(g: &Git, dir: &Path) -> Result<Informe, Informe> {
     let (principal, comun, _cerrojo) = abrir_clon(g, dir)?;
-    let (m, merge) = leer(g, &principal, &comun)?;
+    let (m, estado, merge) = leer(g, &principal, &comun)?;
     // Fase 1: solo objetos.
     let (revert, nuevo) = revertir(g, &principal, &merge)?;
-    let congelada = congelar(g, &principal, &m, &revert)?;
+    let congelada = congelar(g, &principal, &estado, &revert)?;
     // Fase 2: lo local y despues la red.
     if nuevo {
         git::exigir(
@@ -84,9 +84,9 @@ fn ejecutar(g: &Git, dir: &Path) -> Result<Informe, Informe> {
 }
 
 /// La fase de lectura: el marcador de una migracion terminada (con las
-/// puntas de sus dos ramas) y el merge de su `actualizar/formato-2` en la
-/// rama base.
-fn leer(g: &Git, principal: &Path, comun: &Path) -> Result<(Marcador, Merge), Informe> {
+/// puntas de sus dos ramas), la de la rama de estado y el merge de su
+/// `actualizar/formato-2` en la rama base.
+fn leer(g: &Git, principal: &Path, comun: &Path) -> Result<(Marcador, String, Merge), Informe> {
     let sin_migracion = || {
         Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "sin-migracion")
@@ -98,12 +98,15 @@ fn leer(g: &Git, principal: &Path, comun: &Path) -> Result<(Marcador, Merge), In
     // Sin la punta de `actualizar/formato-2` no hay merge que buscar, ni
     // rama de estado que congelar sin la suya: un marcador `completa`
     // siempre las tiene (TASK-199).
-    let m = match marcador::leer(comun)? {
-        Some(m) if m.completa && m.formato2.is_some() && m.estado.is_some() => m,
+    let (m, estado) = match marcador::leer(comun)? {
+        Some(m) if m.completa && m.formato2.is_some() => match m.estado.clone() {
+            Some(e) => (m, e),
+            None => return Err(sin_migracion()),
+        },
         _ => return Err(sin_migracion()),
     };
     let merge = localizar_merge(g, principal, &m)?;
-    Ok((m, merge))
+    Ok((m, estado, merge))
 }
 
 /// El merge de la migracion de `m`: en `git log --first-parent --merges`
@@ -217,35 +220,71 @@ fn revertir(g: &Git, principal: &Path, merge: &Merge) -> Result<(String, bool), 
     Ok((revert.trim().to_owned(), true))
 }
 
-/// El commit que congela la rama de estado: sobre su punta local (o la del
-/// marcador si no esta), con el mismo arbol y `Congelada-por: <revert>`.
-/// Si la punta ya lleva esa linea (una vez anterior), es ella. Solo
+/// El commit que congela la rama de estado, con el arbol de la punta sobre
+/// la que va y `Congelada-por: <revert>`. Parte de la punta local de
+/// `taskcodetwo/tareas` (o de `estado`, la del marcador, si no esta) y de
+/// `origin/taskcodetwo/tareas` (IMP-1 de la revision de TASK-200b: `tc2`
+/// no hace `fetch`, asi que es la que trajo el ultimo):
+///
+/// - sin remota, o con la remota ya en la local: sobre la local;
+/// - con la remota por delante (otro clon publico estado): sobre la remota;
+/// - si divergen y la local es una congelada de una vez anterior sobre algo
+///   que la remota ya tiene: un commit con la remota de primer padre y esa
+///   congelada de segundo, para que las dos avancen por fast-forward;
+/// - si divergen de verdad: `rechazada motivo=estado-diverge`, sin tocar
+///   nada (nunca se fuerza ni se borra la rama de estado, F1-5).
+///
+/// Una punta que ya lleva el trailer (una vez anterior) se reutiliza. Solo
 /// escribe objetos; la rama la adelanta la fase 2.
-fn congelar(g: &Git, principal: &Path, m: &Marcador, revert: &str) -> Result<String, Informe> {
+fn congelar(g: &Git, principal: &Path, estado: &str, revert: &str) -> Result<String, Informe> {
     let trailer = congelada_por(revert);
-    let local = git::commit_de(g, principal, NOMBRE, &format!("refs/heads/{RAMA_ESTADO}"))?;
-    let punta = match local.or_else(|| m.estado.clone()) {
-        Some(p) => p,
-        None => {
-            return Err(
-                Informe::nuevo(NOMBRE, Resultado::Error).con("motivo", "sin-rama-de-estado")
-            );
+    let commit = |r: &str| git::commit_de(g, principal, NOMBRE, r);
+    let ancestro = |a: &str, b: &str| git::es_ancestro(g, principal, NOMBRE, a, b);
+    let congelada = |c: &str| lleva_trailer(g, principal, c, &trailer);
+    let nueva = |padres: &[&str]| -> Result<String, Informe> {
+        let arbol = format!("{}^{{tree}}", padres[0]);
+        let mensaje = format!("taskcodetwo: rama de estado congelada\n\n{trailer}\n");
+        let mut args = vec![arbol.as_str()];
+        for p in padres {
+            args.extend(["-p", p]);
         }
+        args.extend(["-m", &mensaje]);
+        Ok(
+            git::exigir(g, principal, NOMBRE, Subcomando::CommitTree, &args)?
+                .trim()
+                .to_owned(),
+        )
     };
-    if lleva_trailer(g, principal, &punta, &trailer)? {
-        return Ok(punta);
+    let local = commit(&format!("refs/heads/{RAMA_ESTADO}"))?.unwrap_or_else(|| estado.to_owned());
+    let remota = commit(&format!("refs/remotes/origin/{RAMA_ESTADO}"))?;
+    let Some(remota) = remota.filter(|r| r != &local) else {
+        return if congelada(&local)? {
+            Ok(local)
+        } else {
+            nueva(&[&local])
+        };
+    };
+    if ancestro(&remota, &local)? {
+        return if congelada(&local)? {
+            Ok(local)
+        } else {
+            nueva(&[&local])
+        };
     }
-    let arbol = format!("{punta}^{{tree}}");
-    let mensaje = format!("taskcodetwo: rama de estado congelada\n\n{trailer}\n");
-    Ok(git::exigir(
-        g,
-        principal,
-        NOMBRE,
-        Subcomando::CommitTree,
-        &[&arbol, "-p", &punta, "-m", &mensaje],
-    )?
-    .trim()
-    .to_owned())
+    if ancestro(&local, &remota)? {
+        return if congelada(&remota)? {
+            Ok(remota)
+        } else {
+            nueva(&[&remota])
+        };
+    }
+    if congelada(&local)? && ancestro(&format!("{local}^"), &remota)? {
+        return nueva(&[&remota, &local]);
+    }
+    Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "estado-diverge")
+        .con("rama", RAMA_ESTADO)
+        .diagnostico(Mensaje::nuevo(&txt::ESTADO_DIVERGE).con("rama", RAMA_ESTADO)))
 }
 
 #[cfg(test)]

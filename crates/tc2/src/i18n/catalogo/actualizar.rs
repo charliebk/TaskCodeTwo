@@ -172,6 +172,14 @@ crate::i18n::textos! {
         es: "revertir el merge {merge} sobre {punta} da conflictos (algo posterior toca lo mismo): no se ha tocado nada. Haz el revert a mano (git revert -m 1 {merge}) en una rama nueva y abre su PR",
         en: "reverting the merge {merge} on top of {punta} conflicts (something later touches the same): nothing was touched. Revert it by hand (git revert -m 1 {merge}) on a new branch and open its PR",
     }
+    ESTADO_DIVERGE {
+        es: "la rama {rama} local y origin/{rama} han divergido (otro clon publico estado que la local no tiene, y la local tiene commits que origin no tiene): no se ha tocado nada y la rama de estado no se fuerza ni se borra. Integra origin/{rama} en la local (o hablalo con quien la publico) y repite --deshacer",
+        en: "the local branch {rama} and origin/{rama} have diverged (another clone published state the local one lacks, and the local one has commits origin lacks): nothing was touched and the state branch is neither forced nor deleted. Integrate origin/{rama} into the local one (or talk it over with whoever published it) and run --deshacer again",
+    }
+    ESTADO_REMOTO_DIVERGE {
+        es: "origin/{rama} ya apunta a otro commit que no contiene {sha}, el que se publica (otro clon publico estado entre medias): no se fuerza y la rama de estado nunca se borra. Haz git fetch origin; integra origin/{rama} en la local (o hablalo con quien la publico) y repite {orden}",
+        en: "origin/{rama} already points to another commit that does not contain {sha}, the one being published (another clone published state in the meantime): it is not forced and the state branch is never deleted. Run git fetch origin; integrate origin/{rama} into the local one (or talk it over with whoever published it) and run {orden} again",
+    }
     DESHACER_EXISTENTE {
         es: "ya hay una rama {rama} que no es el revert del merge {merge} (no lleva la linea Deshace: {merge}): no se ha tocado nada. Mirala; si sobra, borrala a mano y repite --deshacer",
         en: "there is already a branch {rama} that is not the revert of the merge {merge} (it lacks the line Deshace: {merge}): nothing was touched. Look at it; if it is not needed, delete it by hand and run --deshacer again",

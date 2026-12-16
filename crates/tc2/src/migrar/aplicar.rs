@@ -279,7 +279,8 @@ fn publicar_marcador(
 /// que fuera contencion en el remoto (`rechazada motivo=ref-ocupada`:
 /// repetir lo arregla); el resto, con [`informe_publicacion`]. Los
 /// diagnosticos nombran `orden`, la que hay que repetir (`--plan` o
-/// `--deshacer`, TASK-200). `true` si alguna se publico (`false`: todas
+/// `--deshacer`, TASK-200). Un `sha` rechazado que `origin/<rama>` ya
+/// contiene cuenta como al dia. `true` si alguna se publico (`false`: todas
 /// estaban ya al dia).
 pub(super) fn publicar_ramas(
     g: &Git,
@@ -294,6 +295,18 @@ pub(super) fn publicar_ramas(
         match p.resultado {
             Resultado::Ok => nuevo = true,
             Resultado::SinCambios => {}
+            // `origin/<rama>` ya contiene `sha` (p. ej. la rama de estado
+            // congelada por `--deshacer` sobre la punta del marcador): no
+            // hay nada que publicar (IMP-2 de la revision de TASK-200b).
+            Resultado::Rechazada
+                if !p.contencion
+                    && git::contiene(
+                        g,
+                        principal,
+                        NOMBRE,
+                        sha,
+                        &format!("refs/remotes/origin/{rama}"),
+                    )? => {}
             // Otro push tenia la ref del remoto: repetir lo arregla.
             Resultado::Rechazada if p.contencion => {
                 return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
@@ -306,13 +319,19 @@ pub(super) fn publicar_ramas(
                     ));
             }
             // La rama remota ya apunta a otro commit (otro clon, una
-            // migracion anterior): reintentar no lo arregla.
+            // migracion anterior): reintentar no lo arregla. La rama de
+            // estado nunca se borra: su texto no lo propone.
             Resultado::Rechazada => {
+                let texto = if *rama == RamaPropia::Estado.nombre() {
+                    &txt::ESTADO_REMOTO_DIVERGE
+                } else {
+                    &txt::RAMA_REMOTA_DIVERGE
+                };
                 return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
                     .con("motivo", "no-fast-forward")
                     .con("rama", *rama)
                     .diagnostico(
-                        Mensaje::nuevo(&txt::RAMA_REMOTA_DIVERGE)
+                        Mensaje::nuevo(texto)
                             .con("rama", *rama)
                             .con("sha", *sha)
                             .con("orden", orden),
