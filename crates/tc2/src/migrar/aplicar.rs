@@ -177,12 +177,13 @@ pub(super) fn reanudar(
 /// publicar sus dos ramas con [`publicar_ramas`], que con la ref ya al dia
 /// no publica nada (corte entre los dos push, ADR F1-12). Las dos al dia, o
 /// sin SHA en el marcador: `sin-cambios motivo=terminada`; alguna publicada:
-/// [`migracion_pr`] con `reintento=si` (decision de Carlos en TASK-199); un
-/// push que falla: su informe con el marcador. Nunca deshace ni toca refs
-/// locales ni el marcador.
+/// [`migracion_pr`] con `reintento=si` y sin las claves del criterio, que
+/// no se vuelve a evaluar (decision de Carlos en TASK-199); un push que
+/// falla: su informe con el marcador. Nunca deshace ni toca refs locales
+/// ni el marcador.
 pub(super) fn reintentar(g: &Git, principal: &Path, comun: &Path, m: &Marcador) -> Informe {
     match publicar_marcador(g, principal, comun, m) {
-        Ok(true) => migracion_pr(m).con("reintento", "si"),
+        Ok(true) => migracion_pr(m, None).con("reintento", "si"),
         Ok(false) => Informe::nuevo(NOMBRE, Resultado::SinCambios)
             .con("motivo", "terminada")
             .diagnostico(
@@ -217,8 +218,8 @@ pub(super) fn deshacer_no_reanudable(
 /// claves. En verde, el marcador pasa a `completa` antes del primer push
 /// (ADR F1-12, corte entre los dos push: una migracion completa nunca se
 /// deshace) y se publican las dos ramas ([`publicar_ramas`]): `Ok` es
-/// [`migracion_pr`], con el clon en `actualizar/formato-2` y `tareas/`
-/// montada. Un fallo hasta escribir `completa` lanza la vuelta atras (lleva
+/// [`migracion_pr`] con las claves del criterio (TASK-201a), con el clon
+/// en `actualizar/formato-2` y `tareas/` montada. Un fallo hasta escribir `completa` lanza la vuelta atras (lleva
 /// `vuelta-atras=hecha` o la parada); un push que falla, no: sale el
 /// informe de la publicacion con `marcador=<ruta>` y el siguiente `--plan`
 /// lo reintenta ([`reintentar`]).
@@ -231,15 +232,17 @@ fn cierre(
 ) -> Result<Informe, Informe> {
     let terminado = hecho
         .and_then(|()| criterio(g, principal, m))
-        .and_then(|()| {
+        .and_then(|c| {
             let t = Marcador {
                 completa: true,
                 ..m.clone()
             };
-            t.escribir(comun).map(|()| t)
+            t.escribir(comun).map(|()| (t, c))
         });
     match terminado {
-        Ok(t) => publicar_marcador(g, principal, comun, &t).map(|_| migracion_pr(&t)),
+        Ok((t, c)) => {
+            publicar_marcador(g, principal, comun, &t).map(|_| migracion_pr(&t, Some(&c)))
+        }
         Err(i) => Err(match vuelta_atras(g, principal, comun, m) {
             Ok(()) => i.con("vuelta-atras", "hecha"),
             Err((paso, v)) => parada(i, paso, v, comun),
@@ -379,14 +382,21 @@ fn contenido_en_origin(g: &Git, principal: &Path, rama: &str, sha: &str) -> Resu
 }
 
 /// El PR de la migracion de `m`: [`pr_pendiente`] con el hash del plan,
-/// `actualizar/formato-2` y la rama previa del marcador como base.
-fn migracion_pr(m: &Marcador) -> Informe {
-    pr_pendiente(
+/// `actualizar/formato-2` y la rama previa del marcador como base, y
+/// detras las claves del criterio `c` si se acaba de evaluar
+/// ([`criterio::Criterio::claves`], el mismo formateador que en rojo;
+/// TASK-201a). El reintento no lo evalua y sale sin ellas.
+fn migracion_pr(m: &Marcador, c: Option<&criterio::Criterio>) -> Informe {
+    let i = pr_pendiente(
         Some(&m.plan),
         RamaPropia::Formato2.nombre(),
         &m.rama,
         &txt::ESPERANDO_PR,
-    )
+    );
+    match c {
+        Some(c) => c.claves(i),
+        None => i,
+    }
 }
 
 /// `esperando motivo=pr` (7) con `plan=<hash>` si lo hay, `rama` y `base`
@@ -419,14 +429,17 @@ pub(super) fn pr_pendiente(
 }
 
 /// [`criterio::evaluar`] sobre la base (`m.sha`) y la rama de estado del
-/// marcador, y su [`criterio::Criterio::exigir`]. Tras `fijar` el
-/// marcador siempre la tiene; sin ella, `error motivo=sin-rama-de-estado`
-/// (nunca un verde sin evaluar).
-fn criterio(g: &Git, principal: &Path, m: &Marcador) -> Result<(), Informe> {
+/// marcador, y su [`criterio::Criterio::exigir`]; en verde devuelve el
+/// [`criterio::Criterio`] para que [`migracion_pr`] lleve sus claves. Tras
+/// `fijar` el marcador siempre la tiene; sin ella, `error
+/// motivo=sin-rama-de-estado` (nunca un verde sin evaluar).
+fn criterio(g: &Git, principal: &Path, m: &Marcador) -> Result<criterio::Criterio, Informe> {
     let Some(estado) = m.estado.as_deref() else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Error).con("motivo", "sin-rama-de-estado"));
     };
-    criterio::evaluar(g, principal, &m.sha, estado)?.exigir()
+    let c = criterio::evaluar(g, principal, &m.sha, estado)?;
+    c.exigir()?;
+    Ok(c)
 }
 
 /// La vuelta atras se paro en `paso` con `v`, tras el fallo `i`: el informe
