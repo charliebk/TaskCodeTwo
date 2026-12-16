@@ -851,10 +851,10 @@ fn una_verificacion_en_rojo_aparta_y_arrastra() {
 fn una_verificacion_pendiente_no_integra() {
     let f = Fixture::nueva("lote-verificacion-pendiente");
     let g = f.git();
-    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None)]);
+    let (bare, clon) = repo(&f, &g, CONFIG, &[("Uno", None), ("Dos", None)]);
     let b = bucle(&f, &g, &bare, &clon, false);
     *b.ci.verificacion.borrow_mut() = vec![("task-001".to_owned(), "pendiente")];
-    let p = pedido(&["TASK-001"]);
+    let p = pedido(&["TASK-001", "TASK-002"]);
     let lineas = b.correr(&p, 40, None);
     let esperas = lineas
         .iter()
@@ -873,10 +873,17 @@ fn una_verificacion_pendiente_no_integra() {
         fin.linea()
     );
     assert!(b.ci.integradas.borrow().is_empty());
+    // MEN-1 de la revision: sin el progreso, la espera lo reescribe sin
+    // contar como integrada a la tarea que espera.
+    std::fs::remove_file(progreso_de(&clon)).unwrap();
+    let l = b.correr(&p, 1, None);
+    assert_eq!(l[0].valor("motivo"), Some("verificacion-pendiente"));
+    let progreso = std::fs::read_to_string(progreso_de(&clon)).unwrap();
+    assert!(progreso.contains("\"actual\":\"TASK-001\""), "{progreso}");
     b.ci.verificacion.borrow_mut().clear();
     let fin = b.correr(&p, 100, None).pop().unwrap();
     assert_eq!(fin.valor("etapa"), Some("final"), "{}", fin.linea());
-    assert_eq!(*b.ci.integradas.borrow(), ["TASK-001"]);
+    assert_eq!(*b.ci.integradas.borrow(), ["TASK-001", "TASK-002"]);
 }
 
 /// H1 de la revision de TASK-207: sin origen fijo para `verificacion`

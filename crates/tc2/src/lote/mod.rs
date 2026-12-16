@@ -725,7 +725,11 @@ impl<'a> Lote<'a> {
         });
         let hecho = match que {
             QueProgreso::Escribir => {
-                let recien = (etapa == "integrar").then(|| i.valor("tarea")).flatten();
+                // Solo una integracion hecha: la espera de `verificacion`
+                // tambien es `etapa=integrar` (MEN-1 de TASK-207).
+                let recien = (etapa == "integrar" && i.resultado == Resultado::Ok)
+                    .then(|| i.valor("tarea"))
+                    .flatten();
                 self.escribir_progreso(recien)
             }
             QueProgreso::Borrar => {
