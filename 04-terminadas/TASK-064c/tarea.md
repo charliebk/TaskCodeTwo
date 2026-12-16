@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-064-f9-2-taskctl-actualizar
 asignado_a: agente-claude
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2595687
 tokens_implementacion: 12221423
-tokens_revision: 6549326
+tokens_revision: 7571302
 creado: 2026-12-10
 actualizado: 2026-12-16
 dependencias: [TASK-187e]
@@ -79,6 +79,7 @@ Implementado por un subagente en la rama de la tarea (14101566, 0d90d9de, 88fec0
 | 2026-12-16T03:34:02Z | start | automatico | persona | 0.22.0 |
 | 2026-12-16T04:37:40Z | review | automatico | persona | 0.22.0 |
 | 2026-12-16T05:08:03Z | review | automatico | persona | 0.22.0 |
+| 2026-12-16T05:39:58Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -88,6 +89,7 @@ Implementado por un subagente en la rama de la tarea (14101566, 0d90d9de, 88fec0
 | 2026-12-16T04:37:40Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 16 | 18089 | 1980351 | 6292 | 1 | 2004748 | - | - |
 | 2026-12-16T04:37:40Z | implementacion | agente:ab148624c812f3e81 | 132 | 422232 | 9739843 | 54468 | 34 | 10216675 | - | - |
 | 2026-12-16T05:07:50Z | revision | agente:a9af74c4f25963557 | 100 | 152893 | 6369592 | 26741 | 2 | 6549326 | 1 | rust-wasm-reviewer |
+| 2026-12-16T05:14:49Z | revision | agente:aa15eddee8f0bef73 | 24 | 94643 | 916248 | 11061 | 4 | 1021976 | 2 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -95,3 +97,10 @@ Implementado por un subagente en la rama de la tarea (14101566, 0d90d9de, 88fec0
 - 4D — 88fec0eb: helper buscado (`Vista::nueva`, `leer_varios`, `estado::{tareas, es_tarea_md}`, `tarea::leer`, `id_de_carpeta`, `tabla_md`, `git::{correr, exigir}`, `vuelta_atras`, fixtures `repo_016`/`preparar`/`repo_aplicable`), usos buscados (analizadores de `tareas/NN-estado/ID/`: `movimientos` y `metricas/fuente.rs`, unificados en `ruta_016`), criterios citados (C1-C4), 6 tests mutados
 - rust-wasm-reviewer — 5927ea66
 - 4D ronda 1 — 5927ea66: usos buscados (montaje de `evaluar_en_un_repo_real` reutilizado en el helper `migrado`, sin copia), 2 tests mutados (4 mutaciones del revisor, todas en rojo)
+
+## Duracion
+
+- Estimada: 95 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 126 min
+- Paso de la hora: 126 min reales frente a 95 estimados
+- Cierre (finish): 1505 s, de 2026-12-16T05:14:53Z a 2026-12-16T05:39:58Z
