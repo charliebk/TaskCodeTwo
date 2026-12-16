@@ -70,6 +70,8 @@ fn leer(g: &Git, dir: &Path) -> Result<(Marcador, String), Informe> {
 /// desactualizado, squash o rebase): `rechazada motivo=sin-merge`.
 fn localizar_merge(g: &Git, principal: &Path, m: &Marcador) -> Result<String, Informe> {
     let formato2 = m.formato2.as_deref().unwrap_or_default();
+    // `^<m.sha>` solo acota el coste del recorrido: el merge de la
+    // migracion es posterior a `m.sha`, asi que no cambia el resultado.
     let acotado = format!("^{}", m.sha);
     for punta in [
         format!("refs/remotes/origin/{}", m.rama),
@@ -119,7 +121,8 @@ mod tests {
     use crate::git::prueba::sh;
     use crate::migrar::historia::tests::repo_016;
 
-    /// C2 de TASK-200a: sin marcador, o con uno que no dice `completa`,
+    /// C2 de TASK-200a: sin marcador, con uno que no dice `completa` o con
+    /// uno `completa` sin la punta de `actualizar/formato-2`,
     /// `rechazada motivo=sin-migracion`, y refs, `status`, worktrees y
     /// marcador quedan como estaban (un marcador a medias no se deshace,
     /// como haria `--plan`).
@@ -166,7 +169,19 @@ mod tests {
             texto
         );
 
+        // `completa` pero sin la punta de `actualizar/formato-2`, igual.
+        m.completa = true;
+        m.escribir(&comun).unwrap();
+        let texto = std::fs::read_to_string(marcador::ruta(&comun)).unwrap();
+        assert_eq!(motivo(&orden(&g, &r)).as_deref(), Some("sin-migracion"));
+        assert_eq!(foto(), antes);
+        assert_eq!(
+            std::fs::read_to_string(marcador::ruta(&comun)).unwrap(),
+            texto
+        );
+
         // Con los SHA pero sin `completa`, igual.
+        m.completa = false;
         m.formato2 = Some(m.sha.clone());
         m.estado = Some(m.sha.clone());
         m.escribir(&comun).unwrap();

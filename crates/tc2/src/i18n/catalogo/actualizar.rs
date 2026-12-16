@@ -151,8 +151,8 @@ crate::i18n::textos! {
         en: "the migration does not pass the exit criterion (ADR F1-12 point 4): {problemas}. It has been fully undone and nothing was published",
     }
     SIN_MIGRACION {
-        es: "no hay una migracion terminada en este clon (el marcador {ruta} no existe o no dice completa): no hay nada que deshacer y no se ha tocado nada. --deshacer se lanza en el clon donde --plan publico la migracion, despues del merge de su PR",
-        en: "there is no finished migration in this clone (the marker {ruta} does not exist or does not say complete): there is nothing to undo and nothing was touched. --deshacer is run in the clone where --plan published the migration, after its PR was merged",
+        es: "no hay una migracion terminada en este clon (el marcador {ruta} no existe, no dice completa o no tiene la punta de actualizar/formato-2): no hay nada que deshacer y no se ha tocado nada. --deshacer se lanza en el clon donde --plan publico la migracion, despues del merge de su PR",
+        en: "there is no finished migration in this clone (the marker {ruta} does not exist, does not say complete or lacks the tip of actualizar/formato-2): there is nothing to undo and nothing was touched. --deshacer is run in the clone where --plan published the migration, after its PR was merged",
     }
     SIN_MERGE {
         es: "ni origin/{rama} ni {rama} tienen un merge cuyo segundo padre sea {formato2}, la punta de actualizar/formato-2 que publico la migracion: no se ha tocado nada. Si el PR ya se mergeo, haz git fetch y repite --deshacer (tc2 no hace fetch); si se mergeo con squash o rebase no hay merge que deshacer por PR: revierte a mano esos commits con git revert en una rama nueva y abre su PR",
