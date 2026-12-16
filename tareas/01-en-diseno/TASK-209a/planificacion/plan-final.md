@@ -98,3 +98,5 @@ Duracion estimada: 40 min
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-16: TASK-209a, TASK-209b, TASK-209c, TASK-209d, TASK-209e, todas en la misma rama. Este plan es el de TASK-209a; las demas partes se planifican al empezarlas.
+
+Motivo para no trocear mas: Carlos aprobo el troceo de TASK-209 en a-e con esta parte de 140 min (2026-12-16).
