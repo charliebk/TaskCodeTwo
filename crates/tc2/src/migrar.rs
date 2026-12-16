@@ -837,8 +837,9 @@ struct Aplicacion {
 /// taparia, MEN-4 de F9-1); el cerrojo del clon, sin esperar (`cerrojo`); y
 /// el marcador, leido ya con el cerrojo tomado y [`aplicar::clasificar`]
 /// (TASK-187e): uno reanudable viaja en la [`Aplicacion`]; uno de una
-/// migracion terminada sale `sin-cambios motivo=terminada` sin tocar nada;
-/// otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
+/// migracion terminada solo reintenta el push ([`aplicar::reintentar`],
+/// TASK-199) y sale `sin-cambios motivo=terminada` si no queda nada que
+/// publicar; otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
 /// salida de la orden).
 fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
     let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
@@ -865,11 +866,8 @@ fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
         None => None,
         Some(m) => match aplicar::clasificar(g, &principal, m)? {
             aplicar::Previo::Reanudable(m, h) => Some((m, h)),
-            aplicar::Previo::Terminada => {
-                let ruta = marcador::ruta(&comun).display().to_string();
-                return Err(Informe::nuevo(NOMBRE, Resultado::SinCambios)
-                    .con("motivo", "terminada")
-                    .diagnostico(crate::i18n::Mensaje::nuevo(&txt::TERMINADA).con("ruta", ruta)));
+            aplicar::Previo::Terminada(m) => {
+                return Err(aplicar::reintentar(g, &principal, &comun, &m));
             }
             aplicar::Previo::NoReanudable(m) => {
                 return Err(aplicar::deshacer_no_reanudable(g, &principal, &comun, &m));

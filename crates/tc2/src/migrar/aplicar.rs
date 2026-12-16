@@ -120,20 +120,21 @@ pub(super) enum Previo {
     /// Una migracion a medias que cuadra con el repo: se sigue desde `fijar`
     /// con su historia.
     Reanudable(Marcador, Historia),
-    /// Una migracion que termino: nunca se deshace.
-    Terminada,
+    /// Una migracion que termino: nunca se deshace; solo se [`reintentar`]
+    /// el push.
+    Terminada(Marcador),
     /// Lo demas: se deshace al entrar.
     NoReanudable(Marcador),
 }
 
-/// Clasifica `m`: `Terminada` si el marcador lo dice (`completa`, decision
+/// Clasifica `m`: `Terminada` (con el marcador) si el marcador lo dice (`completa`, decision
 /// de Carlos en TASK-187e); `Reanudable` si tiene los dos SHA, cada rama
 /// propia falta o esta en el suyo y la historia releida con
 /// [`historia::raiz`] cuadra con su base (la raiz, no la punta); si no,
 /// `NoReanudable`.
 pub(super) fn clasificar(g: &Git, principal: &Path, m: Marcador) -> Result<Previo, Informe> {
     if m.completa {
-        return Ok(Previo::Terminada);
+        return Ok(Previo::Terminada(m));
     }
     let (Some(estado), Some(formato2)) = (m.estado.clone(), m.formato2.clone()) else {
         return Ok(Previo::NoReanudable(m));
@@ -170,6 +171,26 @@ pub(super) fn reanudar(
     let hecho =
         historia::fijar(g, principal, h).and_then(|()| cambiar_y_montar(g, principal, cerrojo, m));
     cierre(g, principal, comun, m, hecho)
+}
+
+/// Una migracion terminada (`m.completa`) en cada `--plan`: vuelve a
+/// publicar sus dos ramas con [`publicar_ramas`], que con la ref ya al dia
+/// no publica nada (corte entre los dos push, ADR F1-12). Las dos al dia, o
+/// sin SHA en el marcador: `sin-cambios motivo=terminada`; alguna publicada:
+/// [`esperando_pr`] con `reintento=si` (decision de Carlos en TASK-199); un
+/// push que falla: su informe con el marcador. Nunca deshace ni toca refs
+/// locales ni el marcador.
+pub(super) fn reintentar(g: &Git, principal: &Path, comun: &Path, m: &Marcador) -> Informe {
+    match publicar_marcador(g, principal, comun, m) {
+        Ok(true) => esperando_pr(m).con("reintento", "si"),
+        Ok(false) => Informe::nuevo(NOMBRE, Resultado::SinCambios)
+            .con("motivo", "terminada")
+            .diagnostico(
+                Mensaje::nuevo(&txt::TERMINADA)
+                    .con("ruta", marcador::ruta(comun).display().to_string()),
+            ),
+        Err(i) => i,
+    }
 }
 
 /// Un marcador que no se puede reanudar se deshace al entrar y la orden
@@ -951,7 +972,65 @@ mod tests {
         let mut m = marcador(None, None, false);
         m.completa = true;
         let r = d.join("repo");
-        assert!(matches!(clasificar(&g, &r, m).unwrap(), Previo::Terminada));
+        assert!(matches!(
+            clasificar(&g, &r, m).unwrap(),
+            Previo::Terminada(_)
+        ));
+    }
+
+    /// C2 de TASK-199: una migracion terminada con solo la rama de estado
+    /// publicada (corte entre los dos push) publica `actualizar/formato-2`
+    /// con el SHA del marcador, aunque la rama local se haya movido, sin
+    /// tocar refs locales ni el marcador: `esperando motivo=pr reintento=si`.
+    /// La siguiente llamada ya no publica nada: `sin-cambios
+    /// motivo=terminada`.
+    #[test]
+    fn terminada_reintenta_el_push_que_falta() {
+        let (d, g, r, mut m, _c, _) = fijado("aplicar-reintenta");
+        let comun = r.join(".git");
+        let bare = con_bare(&d, &r);
+        m.completa = true;
+        m.escribir(&comun).unwrap();
+        let estado = m.estado.clone().unwrap();
+        let formato2 = m.formato2.clone().unwrap();
+        sh(
+            &d,
+            &r,
+            &[
+                "push",
+                "-q",
+                "origin",
+                &format!("{estado}:refs/heads/taskcodetwo/tareas"),
+            ],
+        )
+        .unwrap();
+        sh(&d, &r, &["branch", "-f", "actualizar/formato-2", &m.sha]).unwrap();
+        let locales = sh(&d, &r, &["for-each-ref", "refs/heads"]).unwrap();
+        let previo = std::fs::read_to_string(marcador::ruta(&comun)).unwrap();
+
+        let i = reintentar(&g, &r, &comun, &m);
+        assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
+        assert_eq!(i.valor("motivo"), Some("pr"));
+        assert_eq!(i.valor("reintento"), Some("si"));
+        assert_eq!(
+            refs_de(&d, &bare),
+            format!(
+                "refs/heads/actualizar/formato-2 {formato2}\nrefs/heads/taskcodetwo/tareas {estado}"
+            )
+        );
+        assert_eq!(
+            sh(&d, &r, &["for-each-ref", "refs/heads"]).unwrap(),
+            locales
+        );
+        assert_eq!(
+            std::fs::read_to_string(marcador::ruta(&comun)).unwrap(),
+            previo
+        );
+
+        let i = reintentar(&g, &r, &comun, &m);
+        assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+        assert_eq!(i.valor("motivo"), Some("terminada"));
+        assert_eq!(i.valor("reintento"), None);
     }
 
     /// C2: una base con un submodulo llega al montaje con el gitlink en

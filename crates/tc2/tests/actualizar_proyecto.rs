@@ -1179,6 +1179,67 @@ fn verde_publica_las_dos_ramas_y_pide_pr() {
     publicada(&f, &repo, &h, "", (c, &out, &err));
 }
 
+/// C2 de TASK-199 (corte entre los dos push, ADR F1-12): un hook
+/// `pre-receive` del bare rechaza `actualizar/formato-2`. El marcador ya
+/// dice `completa` antes del primer push: la rama de estado queda
+/// publicada, sale el informe de la publicacion con el marcador y sin vuelta
+/// atras (el clon sigue en `actualizar/formato-2` con `tareas/` montada).
+/// Sin el hook, el segundo `--plan` publica lo que falta (`esperando
+/// motivo=pr reintento=si`) y el tercero sale `sin-cambios motivo=terminada`.
+#[test]
+fn completa_antes_del_primer_push() {
+    let f = Fixture::nueva("actualizar-plan-corte-push");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let b = bare(&f);
+    let hook = b.join("hooks").join("pre-receive");
+    std::fs::write(
+        &hook,
+        "#!/bin/sh\nwhile read viejo nuevo ref; do\n  case \"$ref\" in refs/heads/actualizar/*) echo rama protegida >&2; exit 1;; esac\ndone\nexit 0\n",
+    )
+    .unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let args = ["actualizar", "--plan", &h, "--config", &ruta];
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_eq!(c, Some(8), "{out}{err}");
+    assert!(
+        out.contains("actualizar denegada rama=actualizar/formato-2 motivo="),
+        "{out}{err}"
+    );
+    assert!(out.contains("marcador="), "{out}{err}");
+    assert!(!out.contains("vuelta-atras"), "{out}{err}");
+    assert!(err.contains("repite --plan"), "{out}{err}");
+    let previo = repo.join(".git/taskcodetwo/actualizar/previo.json");
+    let m: Value = serde_json::from_str(&std::fs::read_to_string(&previo).unwrap()).unwrap();
+    assert_eq!(m["completa"], true, "{m}");
+    assert_eq!(
+        f.crudo(&b, &["for-each-ref", "--format=%(refname) %(objectname)"]),
+        format!(
+            "refs/heads/taskcodetwo/tareas {}\n",
+            m["estado"].as_str().unwrap()
+        )
+    );
+    assert_eq!(
+        f.crudo(&repo, &["rev-parse", "--abbrev-ref", "HEAD"])
+            .trim(),
+        "actualizar/formato-2"
+    );
+    assert!(repo.join("tareas/.git").exists(), "{out}");
+
+    std::fs::remove_file(&hook).unwrap();
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    publicada(&f, &repo, &h, " reintento=si", (c, &out, &err));
+    let (c, out, err) = correr(&repo, f.entorno(), &args);
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert!(
+        out.contains("actualizar sin-cambios motivo=terminada"),
+        "{out}{err}"
+    );
+}
+
 /// C2 de TASK-187c: si `fijar` no puede crear `actualizar/formato-2` (su
 /// `.lock` ya existe), la vuelta atras lo deja todo como estaba y el
 /// informe del fallo lo dice con `vuelta-atras=hecha`.
