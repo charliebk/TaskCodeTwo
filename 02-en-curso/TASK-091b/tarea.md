@@ -9,7 +9,7 @@ modelo_sugerido: sonnet
 estado: en-curso
 plan_aprobado: true
 rama: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
