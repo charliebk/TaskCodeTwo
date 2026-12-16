@@ -175,6 +175,30 @@ pub(crate) fn contiene(git: &Git, dir: &Path, op: &str, sha: &str, referencia: &
         && es_ancestro(git, dir, op, sha, referencia)?)
 }
 
+/// `git merge-tree --write-tree <args>`: el arbol de la mezcla, sin tocar
+/// arbol de trabajo, indice ni refs. `None` si la mezcla tiene conflictos
+/// (codigo 1); otro codigo, o un 0 sin SHA en la primera linea, es `error`.
+/// Lo usan el diff incremental de `hallazgos desde` y el revert de
+/// `actualizar --deshacer` (TASK-200).
+pub(crate) fn arbol_de_fusion(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    args: &[&str],
+) -> Paso<Option<String>> {
+    let mut todos = vec!["--write-tree"];
+    todos.extend_from_slice(args);
+    let s = correr(git, dir, op, Subcomando::MergeTree, &todos)?;
+    let arbol = s.stdout.lines().next().unwrap_or_default().trim();
+    match s.codigo {
+        0 if es_sha(arbol) => Ok(Some(arbol.to_owned())),
+        1 => Ok(None),
+        _ => Err(Informe::nuevo(op, Resultado::Error)
+            .con("git", Subcomando::MergeTree.nombre())
+            .diagnostico(git_fallo(Subcomando::MergeTree, &s))),
+    }
+}
+
 /// Rama local en la que esta `dir`, o `None` si HEAD esta suelto.
 pub(crate) fn rama_actual(git: &Git, dir: &Path, op: &str) -> Paso<Option<String>> {
     let s = exigir(

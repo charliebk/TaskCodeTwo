@@ -666,26 +666,10 @@ pub fn desde_incremental(
         Ok(false) => {}
         Err(_) => return (None, "git"),
     }
-    let Ok(s) = crate::git::correr(
-        g,
-        dir,
-        NOMBRE,
-        Subcomando::MergeTree,
-        &["--write-tree", "--no-messages", anterior, &mb],
-    ) else {
-        return (None, "git");
-    };
-    let arbol = s
-        .stdout
-        .lines()
-        .next()
-        .unwrap_or_default()
-        .trim()
-        .to_owned();
-    match s.codigo {
-        0 if es_sha(&arbol) => (Some(arbol), "merge"),
-        1 => (None, "conflicto"),
-        _ => (None, "git"),
+    match crate::git::arbol_de_fusion(g, dir, NOMBRE, &["--no-messages", anterior, &mb]) {
+        Ok(Some(arbol)) => (Some(arbol), "merge"),
+        Ok(None) => (None, "conflicto"),
+        Err(_) => (None, "git"),
     }
 }
 

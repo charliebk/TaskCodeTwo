@@ -38,6 +38,11 @@ pub const RAMA_ESTADO: &str = concat!(nombre!(), "/tareas");
 /// punto 4): la persona la integra cuando quiere.
 pub const RAMA_FORMATO_2: &str = "actualizar/formato-2";
 
+/// Rama del revert de la migracion que deja `tc2 actualizar --deshacer`
+/// (TASK-200) para su PR. No es una [`crate::git::RamaPropia`]: `tc2` nunca
+/// la borra (F1-5).
+pub const RAMA_DESHACER: &str = "actualizar/deshacer";
+
 /// Prefijo de las unicas refs que escribe la 2.0 (y `update-ref` acepta).
 pub const PREFIJO_REFS: &str = concat!("refs/", nombre!(), "/");
 

@@ -39,8 +39,8 @@ crate::i18n::textos! {
         en: "this tc2 speaks protocol {protocolo} and {rango} is required; it was installed by {gestor}: motivo=protocolo-incompatible arreglo=\"update tc2 with {gestor}\"",
     }
     USO_ACTUALIZAR {
-        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene) | actualizar --plan <hash> [--inventario <fichero>] [--config <fichero>] [--json] (aplica el plan si sigue siendo el de --simular y nada lo bloquea, y publica sus ramas para abrir el PR) | actualizar --deshacer [--json] (tras el merge del PR de la migracion, prepara su revert por otro PR; de momento solo comprueba que hay una migracion terminada y su merge, sin tocar nada) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
-        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks) | actualizar --plan <hash> [--inventario <file>] [--config <file>] [--json] (applies the plan if it is still the one from --simular and nothing blocks it, and publishes its branches to open the PR) | actualizar --deshacer [--json] (after the merge of the migration PR, prepares its revert through another PR; for now it only checks that there is a finished migration and its merge, without touching anything) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene) | actualizar --plan <hash> [--inventario <fichero>] [--config <fichero>] [--json] (aplica el plan si sigue siendo el de --simular y nada lo bloquea, y publica sus ramas para abrir el PR) | actualizar --deshacer [--json] (tras el merge del PR de la migracion, deja su revert en actualizar/deshacer y la rama de estado congelada, las publica sin forzar ni borrar nada y pide el PR del revert) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks) | actualizar --plan <hash> [--inventario <file>] [--config <file>] [--json] (applies the plan if it is still the one from --simular and nothing blocks it, and publishes its branches to open the PR) | actualizar --deshacer [--json] (after the merge of the migration PR, leaves its revert on actualizar/deshacer and the state branch frozen, publishes both without forcing or deleting anything and asks for the revert PR) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
     }
     INVENTARIO_INVALIDO {
         es: "el inventario de lo hecho a mano no vale: {error}",
@@ -127,20 +127,26 @@ crate::i18n::textos! {
         en: "{n} hand-made practices have no place in 2.0 (the lines above); resolve them and simulate again",
     }
     ESPERANDO_PR {
-        es: "la migracion esta puesta y publicada en {estado} y {rama}; falta abrir el PR de {rama} a {base} y mergearlo: gh pr create --base {base} --head {rama} (GitHub) o glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
-        en: "the migration is in place and published on {estado} and {rama}; the PR from {rama} to {base} still has to be opened and merged: gh pr create --base {base} --head {rama} (GitHub) or glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
+        es: "la migracion esta puesta y publicada en {estado} y {rama}; falta abrir el PR de {rama} a {base} y mergearlo: {abrir}",
+        en: "the migration is in place and published on {estado} and {rama}; the PR from {rama} to {base} still has to be opened and merged: {abrir}",
+    }
+    /// Las ordenes para abrir el PR de `{rama}` a `{base}`, en el hueco
+    /// `{abrir}` de `ESPERANDO_PR` y `DESHACER_PR`.
+    ABRIR_PR {
+        es: "gh pr create --base {base} --head {rama} (GitHub) o glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
+        en: "gh pr create --base {base} --head {rama} (GitHub) or glab mr create --target-branch {base} --source-branch {rama} (GitLab)",
     }
     PUBLICACION_A_MEDIAS {
-        es: "push: {ultimo}; {que_hacer}. La migracion queda puesta (el marcador dice completa): repite --plan para reintentar el push",
-        en: "push failed: {ultimo}; {que_hacer}. The migration stays in place (the marker says complete): run --plan again to retry the push",
+        es: "push: {ultimo}; {que_hacer}. Lo local ya esta hecho: repite {orden} para reintentar el push",
+        en: "push failed: {ultimo}; {que_hacer}. The local part is already done: run {orden} again to retry the push",
     }
     RAMA_REMOTA_DIVERGE {
-        es: "origin/{rama} ya apunta a otro commit, no a {sha}, el de la migracion (otro clon o una migracion anterior la publico): no se fuerza y repetir --plan no lo arregla. Compara origin/{rama} con {sha} (git fetch origin y git log origin/{rama}); si lo de origin sobra, borra esa rama remota a mano y repite --plan; si no, resuelvelo con quien la publico",
-        en: "origin/{rama} already points to another commit, not to {sha}, the migration's one (another clone or an earlier migration published it): it is not forced and running --plan again does not fix it. Compare origin/{rama} with {sha} (git fetch origin and git log origin/{rama}); if what is on origin is not needed, delete that remote branch by hand and run --plan again; if not, sort it out with whoever published it",
+        es: "origin/{rama} ya apunta a otro commit, no a {sha}, el que se publica (otro clon o una ejecucion anterior la publico): no se fuerza y repetir {orden} no lo arregla. Compara origin/{rama} con {sha} (git fetch origin y git log origin/{rama}); si lo de origin sobra, borra esa rama remota a mano y repite {orden}; si no, resuelvelo con quien la publico",
+        en: "origin/{rama} already points to another commit, not to {sha}, the one being published (another clone or an earlier run published it): it is not forced and running {orden} again does not fix it. Compare origin/{rama} with {sha} (git fetch origin and git log origin/{rama}); if what is on origin is not needed, delete that remote branch by hand and run {orden} again; if not, sort it out with whoever published it",
     }
     REF_OCUPADA {
-        es: "el remoto tenia origin/{rama} bloqueada por otro push en curso y no la actualizo; no es una divergencia. La migracion queda puesta (el marcador dice completa): repite --plan para reintentar el push",
-        en: "the remote had origin/{rama} locked by another push in progress and did not update it; it is not a divergence. The migration stays in place (the marker says complete): run --plan again to retry the push",
+        es: "el remoto tenia origin/{rama} bloqueada por otro push en curso y no la actualizo; no es una divergencia. Lo local ya esta hecho: repite {orden} para reintentar el push",
+        en: "the remote had origin/{rama} locked by another push in progress and did not update it; it is not a divergence. The local part is already done: run {orden} again to retry the push",
     }
     SIN_REMOTO {
         es: "el repo no tiene remoto origin: la migracion publica sus ramas para abrir el PR; anade origin y repite --plan (no se ha cambiado nada)",
@@ -158,9 +164,29 @@ crate::i18n::textos! {
         es: "ni origin/{rama} ni {rama} tienen un merge cuyo segundo padre sea {formato2}, la punta de actualizar/formato-2 que publico la migracion: no se ha tocado nada. Si el PR ya se mergeo, haz git fetch y repite --deshacer (tc2 no hace fetch); si se mergeo con squash o rebase no hay merge que deshacer por PR: revierte a mano esos commits con git revert en una rama nueva y abre su PR",
         en: "neither origin/{rama} nor {rama} has a merge whose second parent is {formato2}, the tip of actualizar/formato-2 that the migration published: nothing was touched. If the PR was already merged, run git fetch and repeat --deshacer (tc2 does not fetch); if it was merged with squash or rebase there is no merge to undo through a PR: revert those commits by hand with git revert on a new branch and open its PR",
     }
-    DESHACER_SIN_IMPLEMENTAR {
-        es: "el merge {merge} de la migracion esta en {rama}, pero esta version de tc2 aun no sabe deshacerlo: no se ha tocado nada",
-        en: "the migration merge {merge} is in {rama}, but this tc2 version cannot undo it yet: nothing was touched",
+    DESHACER_PR {
+        es: "el revert de la migracion esta en {rama} y la rama {estado} queda congelada, las dos publicadas; falta abrir el PR de {rama} a {base} y mergearlo: {abrir}",
+        en: "the revert of the migration is on {rama} and the branch {estado} is frozen, both published; the PR from {rama} to {base} still has to be opened and merged: {abrir}",
+    }
+    CONFLICTO_DESHACER {
+        es: "revertir el merge {merge} sobre {punta} da conflictos (algo posterior toca lo mismo): no se ha tocado nada. Haz el revert a mano (git revert -m 1 {merge}) en una rama nueva y abre su PR",
+        en: "reverting the merge {merge} on top of {punta} conflicts (something later touches the same): nothing was touched. Revert it by hand (git revert -m 1 {merge}) on a new branch and open its PR",
+    }
+    ESTADO_DIVERGE {
+        es: "la rama {rama} local y origin/{rama} han divergido (otro clon publico estado que la local no tiene, y la local tiene commits que origin no tiene): no se ha tocado nada y la rama de estado no se fuerza ni se borra. Integra origin/{rama} en la local (o hablalo con quien la publico) y repite --deshacer",
+        en: "the local branch {rama} and origin/{rama} have diverged (another clone published state the local one lacks, and the local one has commits origin lacks): nothing was touched and the state branch is neither forced nor deleted. Integrate origin/{rama} into the local one (or talk it over with whoever published it) and run --deshacer again",
+    }
+    ESTADO_REMOTO_DIVERGE {
+        es: "origin/{rama} ya apunta a otro commit que no contiene {sha}, el que se publica (otro clon publico estado entre medias): no se fuerza y la rama de estado nunca se borra. Haz git fetch origin; integra origin/{rama} en la local (o hablalo con quien la publico) y repite {orden}",
+        en: "origin/{rama} already points to another commit that does not contain {sha}, the one being published (another clone published state in the meantime): it is not forced and the state branch is never deleted. Run git fetch origin; integrate origin/{rama} into the local one (or talk it over with whoever published it) and run {orden} again",
+    }
+    ESTADO_PUBLICADO_DISTINTO {
+        es: "origin/{rama} ya apunta a otro commit que no contiene {sha}, la rama de estado de esta migracion (otra migracion u otro clon publico una rama de estado distinta): no se fuerza ni se borra, y tc2 no puede resolverlo solo; repetir --plan no lo arregla. Compara origin/{rama} con {sha} (git fetch origin y git log origin/{rama}) y decidelo con quien la publico",
+        en: "origin/{rama} already points to another commit that does not contain {sha}, the state branch of this migration (another migration or another clone published a different state branch): it is neither forced nor deleted, and tc2 cannot sort it out on its own; running --plan again does not fix it. Compare origin/{rama} with {sha} (git fetch origin and git log origin/{rama}) and decide it with whoever published it",
+    }
+    DESHACER_EXISTENTE {
+        es: "ya hay una rama {rama} que no es el revert del merge {merge} (no lleva la linea Deshace: {merge}): no se ha tocado nada. Mirala; si sobra, borrala a mano y repite --deshacer",
+        en: "there is already a branch {rama} that is not the revert of the merge {merge} (it lacks the line Deshace: {merge}): nothing was touched. Look at it; if it is not needed, delete it by hand and run --deshacer again",
     }
     WORKTREE_ENLAZADO {
         es: "la migracion se aplica desde la carpeta principal del repo, no desde un worktree enlazado",
