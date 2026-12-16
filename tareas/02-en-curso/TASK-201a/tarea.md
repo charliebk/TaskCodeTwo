@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
-asignado_a: charlie.bk@gmail.com
+asignado_a: agente-claude
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -44,6 +44,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-16T14:20:33Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-16T14:27:03Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-16T14:27:04Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
