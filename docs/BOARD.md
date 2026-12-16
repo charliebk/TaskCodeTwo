@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-16. No editar a mano.
 
-## Planificadas (00-planificadas) — 24
+## Planificadas (00-planificadas) — 25
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -31,17 +31,10 @@ TASK-201   tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de
 TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
 TASK-205   carril sin pull_request_target (bloqueado por defecto en repos publicos)                         (sin asignar)
 TASK-206   finish sin salida tras mergear el PR a mano                                                      (sin asignar)
+TASK-208   el lote se repite sin fin si una correccion no deja commit                                       (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 1
-
-```text
-ID         Titulo                                                                           Asignado
----------  -------------------------------------------------------------------------------  --------------------
-TASK-064c  tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)  charlie.bk@gmail.com
-```
-
-## Terminadas (04-terminadas) — 212
+## Terminadas (04-terminadas) — 213
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -123,6 +116,7 @@ TASK-063a  planificar y --simular con movimientos, config, precondiciones y esta
 TASK-063b  bloques de adopcion (uso, hecho a mano, sin clasificar) (parte b de TASK-063)                                                charlie.bk@gmail.com
 TASK-064a  conversion a formato 2 y plan con hash de contenido (parte a de TASK-064)                                                    charlie.bk@gmail.com
 TASK-064b  historia, transaccion y vuelta atras (parte b de TASK-064)                                                                   charlie.bk@gmail.com
+TASK-064c  tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)                                              agente-claude
 TASK-066a  helpers comunes (parte a de TASK-066)                                                                                        charlie.bk@gmail.com
 TASK-066b  recorrido, fases de altas, toma y tablero (parte b de TASK-066)                                                              charlie.bk@gmail.com
 TASK-066c  recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066)                                              charlie.bk@gmail.com
