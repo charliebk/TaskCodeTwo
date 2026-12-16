@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1761553
 tokens_implementacion: 12239222
-tokens_revision: 3624775
+tokens_revision: 8412666
 creado: 2026-12-15
 actualizado: 2026-12-16
 dependencias: [TASK-064c]
@@ -50,6 +50,10 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 - Aceptados: MEN-1 (comentario de `parada`), H-3 (migracion terminada sin `origin` sale `denegada motivo=remoto-no-existe`, sin peligro), H-4 (`gh`/`glab` sin `--fill`), H-5 (comentarios sin reflujar; `sin-aplicar` en el texto historico del ADR, que no se toca).
 - Previo, fuera de alcance: `git/tag.rs:93-100` manda el non-fast-forward a `informe_publicacion` con el mismo consejo falso; candidato a tarea pequena (tratar `Rechazada` en `informe_publicacion` para todos los llamadores).
 
+**Revision ronda 2** (code-quality `aprobada-con-correcciones`; rust `cambios-solicitados`):
+- IMP-2 (abierto por la correccion de IMP-1): `Rechazada` tambien sale de una contencion de ref en el remoto (`[remote rejected]` con `.lock`, «cannot lock ref»...), transitoria; salia `motivo=no-fast-forward` con «borra esa rama remota a mano». Corregido en 0b5fad0c y bd04d520: `git/remoto.rs` expone la clasificacion que ya hacia (`Intento::NoFastForward { contencion }` y `Publicacion::contencion`, sin cambiar `resultado`/`motivo`/`ultimo` para los demas llamadores); `publicar_ramas` saca `actualizar rechazada motivo=ref-ocupada rama=<rama> marcador=<ruta>` (3) con `REF_OCUPADA` (es/en: otro push en curso, no es divergencia, repite `--plan`). Test `ref_remota_ocupada_no_es_divergencia` (`.lock` en el bare; sin «borra» ni «ya apunta»; quitado el `.lock`, el siguiente `--plan` publica con `reintento=si`). `rama_remota_divergente_no_fast_forward` cubre ya las dos ramas. Mutaciones: sin el caso de contencion; `contencion: false` en `[remote rejected]`; `contencion: true` en `[rejected]`: las tres en rojo. `--lib git` 63 ok, `--lib migrar` 41 ok, `--test actualizar_proyecto` 29 ok, clippy rc=0.
+- Para la tarea aparte de `tag.rs`/`informe_publicacion`: puede usar `Publicacion::contencion`.
+
 **Desviaciones**:
 - El corte de los tests que paraban la vuelta atras del ensayo con `packed-refs.lock` ahora es un fallo de montaje mas `packed-refs.lock` (helper `cortar_tras_fijar`), porque el verde ya no hace vuelta atras.
 - `reintentar` recibe tambien `comun` (ruta del marcador en el diagnostico).
@@ -76,6 +80,8 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 | 2026-12-16T07:36:59Z | implementacion | agente:a5ed5a9eb48fc8eaa | 140 | 429544 | 10749958 | 56267 | 10 | 11235909 | - | - |
 | 2026-12-16T07:47:10Z | revision | agente:a75804f397e2671cc | 36 | 115248 | 1709500 | 11110 | 5 | 1835894 | 1 | rust-wasm-reviewer |
 | 2026-12-16T07:47:10Z | revision | agente:ad97f48852f896ae7 | 34 | 127861 | 1648369 | 12617 | 4 | 1788881 | 1 | code-quality-reviewer |
+| 2026-12-16T07:59:00Z | revision | agente:afe40a722de84966a | 64 | 129913 | 3198343 | 22686 | 6 | 3351006 | 2 | rust-wasm-reviewer |
+| 2026-12-16T07:59:00Z | revision | agente:a81d39441e0547b58 | 30 | 111805 | 1306942 | 18108 | 3 | 1436885 | 2 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -85,3 +91,10 @@ Implementado por un subagente en la rama de la tarea (c22c522b, 19fc9891, 17ed22
 - rust-wasm-reviewer — ee316510
 - code-quality-reviewer — ee316510
 - 4D ronda 1 — ee316510: helper buscado (`Rechazada` en `git/remoto.rs:414,543`; `LANZA_ACTUALIZAR_RAMA` y `PUBLICARON_ENTRE_MEDIAS` no valen: hablan de la rama de la tarea), usos buscados (`informe_publicacion` en `tag.rs`, previo, anotado), 2 tests mutados
+- rust-wasm-reviewer — bd04d520
+- code-quality-reviewer — bd04d520
+- 4D ronda 2 — bd04d520: helper buscado (`es_contencion` de `git/remoto.rs` expuesto, no duplicado), usos buscados (llamadores de `publicar`: `tag.rs`, `lote`, `init`, `push`, `actualizar-rama` sin cambio visible), 2 tests mutados (3 mutaciones)
+
+## Rondas extra
+
+- Ronda 3: Carlos (2026-12-16), para verificar la correccion de IMP-2 (contencion frente a divergencia) antes de integrar.
