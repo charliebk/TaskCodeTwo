@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-065, TASK-069, TASK-093, TASK-201, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-208
+- **En marcha:** TASK-201 (en diseño)
+- **Listas para empezar:** TASK-065, TASK-069, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-206, TASK-208
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -250,7 +250,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-199 | tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) | — | TASK-064c | ✅ terminada |
 | — | TASK-200a | opcion --deshacer, rechazos y extracciones (parte a de TASK-200) | — | TASK-199 | ✅ terminada |
 | — | TASK-200b | revert, congelacion y publicacion (parte b de TASK-200) | — | TASK-200a | ✅ terminada |
-| 7 | TASK-201 | tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c) | — | TASK-200b | lista para empezar |
+| 7 | TASK-201 | tc2 actualizar: medida real sobre una copia de Topoplanet (parte d de TASK-064c) | — | TASK-200b | ▶ en diseño |
 | — | TASK-202a | skills en el plugin y prefijo taskcodetwo (parte a de TASK-202) | alta | — | ✅ terminada |
 | — | TASK-202b | workflow sin plugin externo y E2E (parte b de TASK-202) | alta | TASK-202a | ✅ terminada |
 | — | TASK-204 | E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b) | simple | TASK-202b | ✅ terminada |
