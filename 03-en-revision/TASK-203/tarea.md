@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [menor]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: fix/task-203-revisoras-duplicadas-en-local-con-taskco
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 7007421
 tokens_revision: null
 creado: 2026-12-15
 actualizado: 2026-12-17
@@ -48,8 +48,16 @@ Pendiente: dos plugins de terceros con el mismo nombre de skill dejan solo la de
 | 2026-12-17T19:59:17Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T20:00:12Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-17T20:00:13Z | start | automatico | persona | 0.22.0 |
+| 2026-12-17T21:00:22Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 6042977b
 - 4D — 6042977b: helper buscado (de_instalados, de_carpeta, Catalogo::nuevo, recursos::PLUGIN), usos buscados (de_instalados en orden.rs e inventario.rs), criterios citados, 3 tests mutados
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T21:00:22Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 8344 | 1545230 | 3371 | 0 | 1556959 | - | - |
+| 2026-12-17T21:00:22Z | implementacion | agente:a13aa7423a599a50c | 110 | 739528 | 4692473 | 18351 | 15 | 5450462 | - | - |
