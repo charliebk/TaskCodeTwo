@@ -1,0 +1,33 @@
+---
+id: TASK-212c
+titulo: "informe (120 min) (parte c de TASK-212)"
+tipo: feature
+sprint: 9
+etiquetas: [migracion, cli]
+complejidad: alta
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-17
+actualizado: 2026-12-17
+dependencias: [TASK-212b]
+---
+## Objetivo
+
+Parte c del troceo de TASK-212 (actualizar conserva todo y demuestra que no pierde datos), partes TASK-212a, TASK-212b, TASK-212c, TASK-212d en la rama feature/task-212-actualizar-conserva-todo-y-demuestra-que.
+
+Las capas `campos` y `ficheros`, y `Modo::Informe { desde }` en solo lectura, con parada con motivo. Tests: los de C2 y el tercero de C1 completo.
+
+## Criterios de aceptacion
+- [ ] `tc2 actualizar --informe` solo lee y compara, por tarea, campo y fichero, el origen con lo escrito en la rama de estado (leido con git, no recalculado), y termina en `perdidos=0` mostrando los recuentos del origen, o sale distinto de 0 con cada `TASK-NNN#campo` perdido
+- [ ] Con el interruptor de prueba que suelta un campo, o uno que altera un valor, `--informe` da `perdidos=1` dentro de la suite; con una base sin tareas ni config plana se para con motivo, con test

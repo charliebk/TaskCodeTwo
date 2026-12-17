@@ -3,7 +3,7 @@
 (Lo consolida el unificador a partir de 3 roles lanzados en paralelo: arquitectura, riesgos y testing. Son 3 porque la complejidad declarada, alta, gana a la que da la heurística, media; dominio no se lanzó. Este plan no vale hasta que una persona lo apruebe con `taskctl approve`.)
 
 ## Enfoque propuesto
-Duracion estimada: 480 min (de la rama abierta al cierre con merge; senales: ~10 ficheros de codigo (legado.rs nuevo, modelo.rs, formato2.rs, migrar.rs, historia.rs, criterio.rs, una Operacion nueva, config/validar.rs, config/mod.rs, tests), 4 capas, 3 criterios, ensayo con la copia de Topoplanet)
+Duracion estimada: 120 min (parte a del troceo; la tarea entera estimaba 480 min)
 - Se crea `migrar/legado.rs`, un catálogo sin E/S que reúne las 82 filas, la regla por defecto `legado motivo=no-inventariado` y los 3 ficheros de `docs/` (arquitectura). `Destino::Retirar` pasa a `Legado` y `Tarea` gana un campo `legado` con el texto crudo (arquitectura).
 - Se extienden el plan y `historia::construir`: `legado/**` entra en el tercer commit, el de formato 2, sin añadir un commit nuevo (arquitectura). Se extiende `criterio.rs` con dos capas nuevas, `campos` y `ficheros`, y `--informe` (arquitectura). La recuperación es una `Operacion RecuperarLegado` que pasa por `estado::transaccion` (arquitectura).
 - El orden es el de arquitectura: catálogo y modelo → plan e historia → informe → recuperación. Los textos de los avisos van con el catálogo (ver Troceo).
@@ -81,3 +81,7 @@ Carlos, 2026-12-17:
 - `tc2 actualizar --informe` solo lee. La recuperacion es `tc2 actualizar --desde <sha> --plan <hash>` (simular y aplicar con el hash del plan); el criterio 3 se reescribe asi.
 - Se acepta un interruptor minimo solo para tests (variable de entorno sin efecto en uso normal) para inyectar la mutacion del criterio 2 dentro de la suite.
 - `docs/METRICAS.md`, `docs/registro-puertas.md` y `docs/doctor-deploy/` entran como filas 83-85 de la adenda TASK-211 de F1-12, a `legado/docs/...`, sin tocar develop.
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-17: TASK-212a, TASK-212b, TASK-212c, TASK-212d, todas en la misma rama. Este plan es el de TASK-212a; las demas partes se planifican al empezarlas.
