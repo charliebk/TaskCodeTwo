@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, adr]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-211-inventario-sin-perdida-de-taskcode-0-16
 asignado_a: charlie.bk@gmail.com
@@ -37,6 +37,7 @@ Antes de sustituir TaskCode actual por TaskCodeTwo hay que saber todo lo que dej
 |---|---|---|---|---|
 | 2026-12-17T21:42:53Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T21:48:26Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-17T21:48:28Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
