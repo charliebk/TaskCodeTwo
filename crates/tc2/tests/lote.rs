@@ -25,6 +25,9 @@
 //!   las integradas con la operacion de `finish` (su `## Duracion`; una
 //!   rechazada no bloquea a las demas), y el informe lleva los hallazgos,
 //!   el estimado y el real de cada tarea.
+//! - TASK-208: una correccion que no deja commit no se vuelve a delegar
+//!   sobre el mismo sha: aparta la tarea (`correccion-sin-commit`) y el lote
+//!   sigue; con commit no aparta.
 //!
 //! No verificado con el modelo real ni con la plataforma real: el agente,
 //! el revisor y el merge por API son dobles.
@@ -55,6 +58,9 @@ const CONFIG: &str = "---\nformato: 2\nmodo_flujo: automatico\nplataforma:\n  pr
 /// La misma con el modo `manual`: dentro del lote se trata como
 /// `automatico` (D4a de TASK-086).
 const CONFIG_MANUAL: &str = "---\nformato: 2\nmodo_flujo: manual\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n";
+
+/// La misma con tope de 3 rondas: caben dos correcciones (TASK-208).
+const CONFIG_TOPE_3: &str = "---\nformato: 2\nmodo_flujo: automatico\ntope_rondas: 3\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n";
 
 const RAMA: &str = "lote/noche";
 
@@ -277,6 +283,11 @@ struct Bucle<'a> {
     rojo: bool,
     /// Tareas siempre en rojo, con su hallazgo CRITICO o no (TASK-091a).
     rojas: RefCell<Vec<(String, bool)>>,
+    /// Tareas en rojo hasta la ronda dada, en verde despues (TASK-208).
+    rojas_hasta: RefCell<Vec<(String, u32)>>,
+    /// Tareas cuyas correcciones dejan commit solo las veces que quedan;
+    /// agotadas, el agente doble no hace commit (TASK-208).
+    con_commit: RefCell<Vec<(String, u32)>>,
     rondas: RefCell<u32>,
 }
 
@@ -353,7 +364,20 @@ impl Bucle<'_> {
                     );
                     assert!(g.resultado.es_exito(), "{}", g.linea());
                 }
-                (Some("implementacion" | "correccion"), _) => {
+                (Some(d @ ("implementacion" | "correccion")), _) => {
+                    if d == "correccion"
+                        && let Some((_, quedan)) = self
+                            .con_commit
+                            .borrow_mut()
+                            .iter_mut()
+                            .find(|(t, _)| *t == id)
+                    {
+                        if *quedan == 0 {
+                            // Correccion sin commit: el agente no deja nada.
+                            continue;
+                        }
+                        *quedan -= 1;
+                    }
                     let n = *self.rondas.borrow();
                     self.commit(&id, &format!("version {n}\n"));
                     *self.ci.puertas.borrow_mut() = Some(pendiente());
@@ -362,7 +386,12 @@ impl Bucle<'_> {
                     *self.rondas.borrow_mut() += 1;
                     let ronda = *self.rondas.borrow();
                     let roja = self.rojas.borrow().iter().find(|(r, _)| *r == id).cloned();
-                    let verde = !self.rojo && roja.is_none();
+                    let hasta = self
+                        .rojas_hasta
+                        .borrow()
+                        .iter()
+                        .any(|(r, n)| *r == id && ronda <= *n);
+                    let verde = !self.rojo && roja.is_none() && !hasta;
                     let critico = roja.is_some_and(|(_, c)| c);
                     *self.ci.puertas.borrow_mut() = Some(if verde {
                         Informe::nuevo("estado-puertas", Resultado::Ok)
@@ -408,6 +437,8 @@ fn bucle<'a>(f: &'a Fixture, g: &'a Git, bare: &Path, clon: &'a Path, rojo: bool
         }),
         rojo,
         rojas: RefCell::new(Vec::new()),
+        rojas_hasta: RefCell::new(Vec::new()),
+        con_commit: RefCell::new(Vec::new()),
         rondas: RefCell::new(0),
     }
 }
@@ -728,6 +759,129 @@ fn rojo_aparta_con_dependientes_y_sigue() {
         );
     }
     assert!(!diario.contains("\"evento\":\"parada\""), "{diario}");
+}
+
+/// Los sha de las lineas `delegar=correccion` de `id`, en orden.
+fn correcciones_de<'l>(lineas: &'l [Informe], id: &str) -> Vec<&'l str> {
+    lineas
+        .iter()
+        .filter(|i| i.valor("delegar") == Some("correccion") && i.valor("tarea") == Some(id))
+        .map(|i| i.valor("sha").unwrap_or(""))
+        .collect()
+}
+
+/// Las lineas del texto del diario con el evento `evento` de `id`.
+fn eventos_de(diario: &str, evento: &str, id: &str) -> Vec<String> {
+    diario
+        .lines()
+        .filter(|x| {
+            x.contains(&format!("\"evento\":\"{evento}\","))
+                && x.contains(&format!("\"id\":\"{id}\""))
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
+/// C1 de TASK-208 (el lote real de TASK-091b): TASK-001 siempre en rojo;
+/// su primera correccion deja commit y la segunda no. `tc2 lote` no vuelve
+/// a delegar la correccion sobre el mismo sha: aparta TASK-001 con
+/// `correccion-sin-commit` y a TASK-002 (que depende de ella) con
+/// `depende-de-apartada`, y el lote sigue hasta su fin, muy antes del maximo.
+#[test]
+fn correccion_sin_commit_aparta_y_sigue() {
+    let f = Fixture::nueva("lote-correccion-sin-commit");
+    let g = f.git();
+    let tareas = [("Uno", None), ("Dos", Some("TASK-001"))];
+    let (bare, clon) = repo(&f, &g, CONFIG_TOPE_3, &tareas);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.rojas.borrow_mut() = vec![("TASK-001".to_owned(), false)];
+    *b.con_commit.borrow_mut() = vec![("TASK-001".to_owned(), 1)];
+    let maximo = 40;
+    let lineas = b.correr(&pedido(&["TASK-001", "TASK-002"]), maximo, None);
+    assert!(lineas.len() < maximo, "no acaba: {lineas:?}");
+    // Dos correcciones, cada una sobre su sha: ninguna se repite.
+    let shas = correcciones_de(&lineas, "TASK-001");
+    assert_eq!(shas.len(), 2, "correcciones delegadas: {shas:?}");
+    assert_ne!(shas[0], shas[1], "la misma correccion dos veces: {shas:?}");
+    let apartar: Vec<_> = lineas
+        .iter()
+        .filter(|i| i.valor("etapa") == Some("apartar"))
+        .collect();
+    assert_eq!(apartar.len(), 1, "{lineas:?}");
+    let l = apartar[0].linea();
+    assert_eq!(
+        (
+            apartar[0].resultado,
+            apartar[0].valor("accion"),
+            apartar[0].valor("tarea"),
+            apartar[0].valor("motivo")
+        ),
+        (
+            Resultado::Ok,
+            Some("continuar"),
+            Some("TASK-001"),
+            Some("correccion-sin-commit")
+        ),
+        "{l}"
+    );
+    assert!(l.contains(" apartadas=TASK-001,TASK-002"), "{l}");
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.valor("etapa"), fin.valor("motivo")),
+        (Some("parar"), Some("nada-que-integrar")),
+        "{}",
+        fin.linea()
+    );
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    let apartada = eventos_de(&diario, "apartada", "TASK-001");
+    assert_eq!(apartada.len(), 1, "{diario}");
+    assert!(
+        apartada[0].contains("\"motivo\":\"correccion-sin-commit\""),
+        "{}",
+        apartada[0]
+    );
+    // Cada correccion delegada, anotada una vez con su sha.
+    let anotadas = eventos_de(&diario, "correccion", "TASK-001");
+    assert_eq!(anotadas.len(), 2, "{diario}");
+    for (a, sha) in anotadas.iter().zip(&shas) {
+        assert!(a.contains(&format!("\"sha\":\"{sha}\"")), "{a}");
+    }
+    assert!(b.ci.integradas.borrow().is_empty());
+}
+
+/// C1 de TASK-208, el otro lado: TASK-001 en rojo dos rondas, cada
+/// correccion con su commit, y en verde a la tercera. Dos correcciones
+/// anotadas en el diario con shas distintos, ninguna apartada, y se integra.
+#[test]
+fn correccion_con_commit_no_aparta() {
+    let f = Fixture::nueva("lote-correccion-con-commit");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG_TOPE_3, &[("Uno", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    *b.rojas_hasta.borrow_mut() = vec![("TASK-001".to_owned(), 2)];
+    let lineas = b.correr(&pedido(&["TASK-001"]), 80, None);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (fin.resultado, fin.valor("etapa"), fin.valor("motivo")),
+        (Resultado::Esperando, Some("final"), Some("merge-pr")),
+        "{}",
+        fin.linea()
+    );
+    assert!(
+        lineas.iter().all(|i| i.valor("etapa") != Some("apartar")),
+        "{lineas:?}"
+    );
+    let shas = correcciones_de(&lineas, "TASK-001");
+    assert_eq!(shas.len(), 2, "correcciones delegadas: {shas:?}");
+    assert_ne!(shas[0], shas[1], "{shas:?}");
+    assert_eq!(*b.ci.integradas.borrow(), ["TASK-001"]);
+    let diario = f.publicado(&bare, "lotes/noche.yml");
+    assert_eq!(
+        eventos_de(&diario, "correccion", "TASK-001").len(),
+        2,
+        "{diario}"
+    );
+    assert!(!diario.contains("\"evento\":\"apartada\""), "{diario}");
 }
 
 /// C1 de TASK-091a: un lote de 10 tareas en el que TASK-003 sale siempre en

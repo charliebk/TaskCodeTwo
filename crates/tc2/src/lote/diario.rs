@@ -1,6 +1,7 @@
 //! Diario `lotes/<nombre>.yml` de un lote en la rama de estado (ADR F1-16,
 //! decision 12; F4-7 escribe `lanzado`, `empezada`, `integrada`, `parada`
-//! y `pr-final`, y F4-8 `apartada`, `reanudado` y `presupuesto`). Se escribe por el punto unico de escritura
+//! y `pr-final`, F4-8 `apartada`, `reanudado` y `presupuesto`, y TASK-208
+//! `correccion`). Se escribe por el punto unico de escritura
 //! ([`crate::estado::transaccion`]) con su CAS: un segundo lanzamiento con
 //! el mismo nombre y otras tareas se rechaza.
 //!
@@ -32,14 +33,16 @@ pub struct Evento {
     /// `lanzado` (con el presupuesto, si se pidio), `empezada`, `integrada`
     /// (tambien la reconciliada, con `motivo: reconciliada`), `parada`,
     /// `reanudado`, `apartada`, `presupuesto` (una ampliacion con
-    /// `--reanudar`, TASK-087d) o `pr-final`.
+    /// `--reanudar`, TASK-087d), `pr-final` o `correccion` (una correccion
+    /// delegada, TASK-208).
     pub evento: String,
     /// Instante ISO.
     pub fecha: String,
     /// La tarea, si es de una.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
-    /// El head revisado que se integro (`integrada`).
+    /// El head revisado que se integro (`integrada`) o sobre el que se
+    /// delego la correccion (`correccion`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sha: Option<String>,
     /// El PR (`integrada`, `pr-final`).
@@ -197,6 +200,12 @@ impl Diario {
         Self::ids(&self.apartadas())
     }
 
+    /// Las correcciones delegadas segun el diario, con el sha revisado, en
+    /// orden (TASK-208).
+    pub fn correcciones(&self) -> Vec<(&str, &str)> {
+        self.de_clase(CORRECCION, |e| e.sha.as_deref())
+    }
+
     /// El PR final, si se abrio.
     pub fn pr_final(&self) -> Option<u64> {
         self.eventos
@@ -272,6 +281,10 @@ pub const PR_FINAL: &str = "pr-final";
 /// Evento de un presupuesto cambiado al reanudar (`--reanudar` con
 /// `--presupuesto-*`, TASK-087d), con las cifras nuevas.
 pub const PRESUPUESTO: &str = "presupuesto";
+/// Evento de una correccion delegada sobre el head revisado `sha`
+/// (TASK-208): si `auto` vuelve a pedirla sobre ese mismo sha, el agente no
+/// dejo commit y la tarea se aparta con `correccion-sin-commit`.
+pub const CORRECCION: &str = "correccion";
 
 /// Si `evento` es `parada` o `reanudado`: las dos clases que se comparan
 /// entre si (la ultima decide si el lote esta parado).
@@ -480,10 +493,16 @@ mod tests {
         e.sha = Some("b".repeat(40));
         e.pr = Some(12);
         d.eventos.push(e);
+        // TASK-208: una `correccion` con su sha va y vuelve, y no es una
+        // integrada.
+        let mut c = Evento::nuevo(CORRECCION, 30).de("TASK-001");
+        c.sha = Some("c".repeat(40));
+        d.eventos.insert(1, c);
         let texto = d.texto();
         assert!(texto.contains("\n  - {\"evento\":\"integrada\""), "{texto}");
         assert_eq!(Diario::de_texto(&texto), Some(d.clone()));
         assert_eq!(d.integradas(), [("TASK-001", "b".repeat(40).as_str())]);
+        assert_eq!(d.correcciones(), [("TASK-001", "c".repeat(40).as_str())]);
         assert_eq!(Diario::de_texto("nombre: [\n"), None);
     }
 
