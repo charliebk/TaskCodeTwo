@@ -24,7 +24,7 @@ dependencias: [TASK-013, TASK-064c, TASK-212]
 ---
 ## Objetivo
 
-Desinstalación limpia de TaskCode 0.16 en la máquina y en los proyectos (plugin, status line, hooks, ficheros de estado bajo `.git`, `logs/`, caché del marketplace), tras actualizar o sin hacerlo, con `--simular` (RR-16)
+Desinstalación limpia de TaskCode 0.16 en la máquina y en los proyectos (plugin, status line, hooks, ficheros de estado bajo `.git`, caché del marketplace; `logs/` es del proyecto y no se borra, fila 78 de la adenda TASK-211 de F1-12), tras actualizar o sin hacerlo, con `--simular` (RR-16)
 
 Tarea F9-10 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F9-2, F1-12.
 
