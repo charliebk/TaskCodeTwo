@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 932557
 tokens_implementacion: 6128323
-tokens_revision: null
+tokens_revision: 1923781
 creado: 2026-12-16
 actualizado: 2026-12-17
 dependencias: [TASK-209d]
@@ -45,6 +45,10 @@ Desviaciones: `tc2 review TASK-001 --informe <dir>` va en linea, no en bloque (n
 
 Pendiente: el «Atajo» sigue diciendo que `/auto` para solo en las dos puertas (en `local` para en el merge de la persona); fuera del alcance decidido.
 
+Revision ronda 1 (commit accedff8):
+- rust-wasm-reviewer: aprobada; fmt, clippy y `--test referencia` 7/7 en verde, 8 mutaciones en rojo. MENOR aceptado: la asercion de la frase vieja distingue mayusculas («Un merge a mano...» al inicio de frase pasa).
+- code-quality-reviewer: aprobada; `--test referencia` 7/7, 8 mutaciones en rojo, guias contrastadas con el codigo y paridad ES/EN. MENORES: MEN-1 «con merge commit» sin asercion, corregido en 1d57415a (`merge commit` en el tramo de `finish`; quitarlo de cada guia da rojo «no va tras finish»); MEN-2 «sin mergearlo» frente a «si mergeas tu» en el paso 5, aceptado (sin margen de lineas); MEN-3 el «Atajo» en `local`, aceptado (ya en Pendiente).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -61,9 +65,15 @@ Pendiente: el «Atajo» sigue diciendo que `/auto` para solo en las dos puertas 
 | 2026-12-17T15:15:55Z | diseno | agente:a337d395a5bb8612e,a5ed37a79b2783305,ad0a968e650c7388b,ae7ff8c0e259e1bdf | 66 | 149349 | 757025 | 26117 | 48 | 932557 | - | - |
 | 2026-12-17T16:20:55Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 24 | 12421 | 1577110 | 5098 | 0 | 1594653 | - | - |
 | 2026-12-17T16:20:55Z | implementacion | agente:aac95f925bac6dd65 | 86 | 270925 | 4237132 | 25527 | 24 | 4533670 | - | - |
+| 2026-12-17T16:24:55Z | revision | agente:a61e537dd53cd6cba | 18 | 92227 | 665119 | 5547 | 3 | 762911 | 1 | rust-wasm-reviewer |
+| 2026-12-17T16:24:55Z | revision | agente:a8e99d24d5f7e998f | 24 | 108542 | 1043633 | 8671 | 4 | 1160870 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — ccc2d786
 - code-quality-reviewer — ccc2d786
 - 4D — ccc2d786: helper buscado (guias_dicen_lo_que_exige_a_la_persona, pos, GUIAS, tramo por \n#), usos buscados (frase vieja en guias, skills y docs), criterios citados, 6 tests mutados
+
+## Verificacion ligera
+
+- 2026-12-17T16:26:02Z: ronda 1; commit revisado accedff8166b359b26a93b7be82a5072d3e510d3; commit verificado 1d57415af64f22432fe07ead64dea2181ff22050; ficheros: crates/tc2/tests/referencia.rs; corregidos: MEN-1; pendientes: ninguno
