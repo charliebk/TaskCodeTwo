@@ -31,3 +31,5 @@ Parte c del troceo de TASK-209 (Revision local y cierre sin puertas), partes TAS
 ## Criterios de aceptacion
 - [ ] `finish` cierra en `Local` con la rama mergeada, sin `puertas-sin-origen` y sin conectar
 - [ ] `release` sin `revisor_id` sigue en `puertas-sin-origen`; `regla-4d-sin-informe` distingue `Local` de `Ci`
+- [ ] De la revision de TASK-209a: la puerta de la Regla 4D de `finish` no acepta un informe con `origen: local` cuando la base esta en `modo_revision: ci`; y hay tests que fijan el rechazo de evidencia incompleta al leer el check de CI (`aceptados_de_check`) y el `no-casa` por `ronda_de_titulo` de `leer_salida_veredicto`.
+
