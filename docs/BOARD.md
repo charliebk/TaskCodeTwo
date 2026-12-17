@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-17. No editar a mano.
 
-## Planificadas (00-planificadas) — 24
+## Planificadas (00-planificadas) — 23
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -24,7 +24,6 @@ TASK-180b  el check carril impone las puertas del carril (parte b de TASK-180)  
 TASK-194   primera-tarea.sh: MENORES de la revision de TASK-071a                                            (sin asignar)
 TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)                                       (sin asignar)
 TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR      (sin asignar)
-TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
 TASK-205   carril sin pull_request_target (bloqueado por defecto en repos publicos)                         (sin asignar)
 TASK-210   doctor sin avisos falsos tras migrar y aviso del worktree de estado                              (sin asignar)
 TASK-211   Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0                                        (sin asignar)
@@ -41,7 +40,7 @@ ID         Titulo                                                       Asignado
 TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 225
+## Terminadas (04-terminadas) — 226
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -263,6 +262,7 @@ TASK-201a  claves del criterio en verde y notas del ADR F1-12 (parte a de TASK-2
 TASK-201b  medida real sobre la copia de Topoplanet (parte b de TASK-201)                                                               agente-claude
 TASK-202a  skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)                                                              agente-claude
 TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                                                      agente-claude
+TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez                                          charlie.bk@gmail.com
 TASK-204   E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b)                                             agente-claude
 TASK-207   el lote no integra con la verificacion en rojo                                                                               agente-claude
 TASK-208   el lote se repite sin fin si una correccion no deja commit                                                                   charlie.bk@gmail.com

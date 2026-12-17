@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [menor]
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-203-revisoras-duplicadas-en-local-con-taskco
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 7007421
-tokens_revision: null
+tokens_revision: 839258
 creado: 2026-12-15
 actualizado: 2026-12-17
 dependencias: []
@@ -41,6 +41,8 @@ Desviaciones: un id sin `:` usa el id entero como nombre (no ocurre en `de_insta
 
 Pendiente: dos plugins de terceros con el mismo nombre de skill dejan solo la de menor id (previsto); la huella del catalogo cambia con los dos plugins instalados.
 
+Revision ronda 1 (commit ba318bfe), rust-wasm-reviewer: aprobada; fmt, clippy `-D warnings`, `--test revisoras` 11/11 y `--lib seleccion` 20/20 en verde; 4 mutaciones, cada una detectada por al menos un test. MENOR aceptado: MEN-1 el desempate clona la `Revisora` en la clave de orden (coste despreciable).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -49,6 +51,7 @@ Pendiente: dos plugins de terceros con el mismo nombre de skill dejan solo la de
 | 2026-12-17T20:00:12Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-17T20:00:13Z | start | automatico | persona | 0.22.0 |
 | 2026-12-17T21:00:22Z | review | automatico | persona | 0.22.0 |
+| 2026-12-17T21:42:43Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -61,3 +64,11 @@ Pendiente: dos plugins de terceros con el mismo nombre de skill dejan solo la de
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T21:00:22Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 8344 | 1545230 | 3371 | 0 | 1556959 | - | - |
 | 2026-12-17T21:00:22Z | implementacion | agente:a13aa7423a599a50c | 110 | 739528 | 4692473 | 18351 | 15 | 5450462 | - | - |
+| 2026-12-17T21:06:32Z | revision | agente:ad038ab71b1ea2154 | 20 | 91142 | 742195 | 5901 | 2 | 839258 | 1 | rust-wasm-reviewer |
+
+## Duracion
+
+- Estimada: 50 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 103 min
+- Paso de la hora: 103 min reales frente a 50 estimados
+- Cierre (finish): 2167 s, de 2026-12-17T21:06:36Z a 2026-12-17T21:42:43Z
