@@ -131,6 +131,10 @@ crate::i18n::textos! {
         es: "la tarea {id} no tiene guardado ningun informe de su revision IA en la rama de estado: vuelve a lanzar tc2 review {id} (lee el check revision-ia terminado y lo guarda) y despues tc2 finish",
         en: "task {id} has no AI review report saved on the state branch: run tc2 review {id} again (it reads the finished revision-ia check and saves it) and then tc2 finish",
     }
+    REGLA_4D_SIN_INFORME_LOCAL {
+        es: "la tarea {id} no tiene guardado en la rama de estado el informe de revision del commit de su rama que se integra (modo sin puertas): saca la revision con tc2 hallazgos veredicto --salida <dir>, guardala con tc2 review {id} --informe <dir> y despues tc2 finish",
+        en: "task {id} has no review report saved on the state branch for the commit of its branch being merged (no-gates mode): produce the review with tc2 hallazgos veredicto --salida <dir>, save it with tc2 review {id} --informe <dir> and then tc2 finish",
+    }
     REGLA_4D_SIN_SECCION {
         es: "el informe de la ultima ronda de la revision IA de la tarea {id} no trae la seccion ## Regla 4D con una linea por cada D: vuelve a lanzar tc2 review {id} para republicarlo y despues tc2 finish",
         en: "the report of the last AI review round of task {id} has no ## Regla 4D section with one line per D: run tc2 review {id} again to republish it and then tc2 finish",

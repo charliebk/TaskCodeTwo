@@ -4,7 +4,7 @@
 //!
 //! a. La rama aun no esta en `origin/main`: sin ningun tag de release en
 //!    `origin/main`, `rechazada motivo=sin-release-previa` sin conectar; si
-//!    lo hay, el merge de su PR en `main` ([`super::integrar`]).
+//!    lo hay, el merge de su PR en `main` ([`super::integrar_con_puertas`]).
 //! b. El tag de parche ([`distribucion::siguiente_parche`] del ultimo tag de
 //!    antes del merge, el del primer padre del merge) sobre el merge de
 //!    `main` cuyo segundo padre es la rama, con su nota como mensaje, y su
@@ -59,7 +59,7 @@ pub(super) fn integrar(
         if git::ultimo_tag(g, principal, NOMBRE, &git::en_origin(MAIN))?.is_none() {
             return Err(sin_release());
         }
-        let pr = super::integrar(e, principal, id, (rama, MAIN))?;
+        let pr = super::integrar_con_puertas(e, principal, id, (rama, MAIN))?;
         git::traer(g, principal, NOMBRE)?;
         match pr {
             Some(pr) => {

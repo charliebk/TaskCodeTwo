@@ -3090,6 +3090,29 @@ mod tests {
         );
     }
 
+    /// TASK-209c criterio 3 (de la revision de TASK-209a): la lectura del
+    /// check rechaza un aceptado con la evidencia incompleta (un `mutante`
+    /// sin `test`) aunque el titulo case con el; completo, se lee.
+    #[test]
+    fn aceptados_de_check_rechaza_la_evidencia_incompleta() {
+        let ev = |test: &str| {
+            format!(r#"{{"tipo":"mutante","linea_original":"a","mutacion":"b"{test}}}"#)
+        };
+        let completo = abierto("I1", "IMPORTANTE", 12, &ev(r#","test":"t""#));
+        let sin_test = abierto("I1", "IMPORTANTE", 12, &ev(""));
+        let t = "revision-ia: rojo (ronda=1 criticos=0 importantes=1 menores=0)";
+        let crudo = |a: &AceptadoDe| serde_json::to_string(a).unwrap_or_default();
+        let (bien, mal) = (crudo(&completo), crudo(&sin_test));
+        assert_eq!(
+            aceptados_de_check(t, "failure", &[Some(&bien)]),
+            Ok(vec![completo])
+        );
+        assert_eq!(
+            aceptados_de_check(t, "failure", &[Some(&mal)]),
+            Err(CheckInvalido::Aceptado)
+        );
+    }
+
     /// El dictamen publicado solo se da si el titulo casa con la conclusion
     /// y los aceptados (MEN-1 de la ronda 1 de TASK-051).
     #[test]
