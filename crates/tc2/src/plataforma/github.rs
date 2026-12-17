@@ -23,8 +23,8 @@ use super::operaciones::{
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Origenes, Puerta};
 use super::{
-    Creada, EstadoPuerta, FalloLectura, Firma, LEER_REVISION, ModeloPuertas, Paso, Personas,
-    PlanObservado, Plataforma, PrAbierto, Proveedor, PuertasLeidas, ReglasLeidas,
+    Creada, EstadoPuerta, FalloLectura, Firma, LEER_REVISION, ModeloPuertas, PR_MERGEADO, Paso,
+    Personas, PlanObservado, Plataforma, PrAbierto, Proveedor, PuertasLeidas, ReglasLeidas,
     RevisionPublicada, Usuario, VERIFICACION_DE_RAMA, aplicar_en_lote,
 };
 use crate::contrato::{Informe, Resultado, corto};
@@ -209,8 +209,8 @@ struct PrApi {
     base: RefApi,
 }
 
-/// Un PR de la lista de abiertos: la cabeza con su repo, para no contar los
-/// de forks.
+/// Un PR de una lista (abiertos o de una cabeza): la cabeza con su repo,
+/// para no contar los de forks.
 #[derive(Deserialize)]
 struct PrListaApi {
     number: u64,
@@ -218,6 +218,20 @@ struct PrListaApi {
     draft: bool,
     head: CabezaApi,
     base: CabezaApi,
+    /// `null` si no se mergeo (TASK-209d, `pr-mergeado`).
+    #[serde(default)]
+    merged_at: Option<String>,
+    /// El commit del merge de un PR mergeado (TASK-209d).
+    #[serde(default)]
+    merge_commit_sha: Option<String>,
+}
+
+impl PrListaApi {
+    /// Del propio repo: cabeza y base en el mismo repo (un fork, o un fork
+    /// borrado, no).
+    fn propio(&self) -> bool {
+        matches!((&self.head.repo, &self.base.repo), (Some(h), Some(b)) if h.id == b.id)
+    }
 }
 
 #[derive(Deserialize)]
@@ -625,6 +639,21 @@ impl GitHub {
 }
 
 impl GitHub {
+    /// Los PR del propio repo ([`PrListaApi::propio`]) de `rama`, abiertos o
+    /// cerrados, del mas reciente al mas viejo (`PrsDeCabeza`), leidos por la
+    /// operacion `op` con `rol`. Lo comun de `verificacion-de-rama` y
+    /// `pr-mergeado` (TASK-209d).
+    fn prs_propios_de_rama(&self, op: &str, rol: Rol, rama: &str) -> Paso<Vec<PrListaApi>> {
+        let cabeza = format!("{}:{rama}", self.dueno());
+        let (_, ruta) = self.ep(&Endpoint::PrsDeCabeza { cabeza: &cabeza });
+        let prs: Vec<PrListaApi> =
+            self.con
+                .leer_paginas(op, rol, &t::PERMISO_PR_Y_CHECKS, ruta, |c| {
+                    self.con.parsear(op, c)
+                })?;
+        Ok(prs.into_iter().filter(PrListaApi::propio).collect())
+    }
+
     /// Si la rama `base` tiene la merge queue activa: una regla de tipo
     /// `merge_queue` entre las suyas (TASK-173). Sin reglas que leer (404)
     /// o con el aviso de plan, no; otro fallo, el informe traducido.
@@ -778,7 +807,7 @@ impl Plataforma for GitHub {
             Ok(prs
                 .into_iter()
                 .map(|p| PrLeido {
-                    propio: matches!((&p.head.repo, &p.base.repo), (Some(h), Some(b)) if h.id == b.id),
+                    propio: p.propio(),
                     numero: p.number,
                     rama: p.head.nombre,
                     base: p.base.nombre,
@@ -975,16 +1004,8 @@ impl Plataforma for GitHub {
             return Err(self.con.invalida_por(op, &t::RAMA_NO_VALIDA));
         }
         let permiso = &t::PERMISO_PR_Y_CHECKS;
-        let cabeza = format!("{}:{rama}", self.dueno());
-        let (_, ruta) = self.ep(&Endpoint::PrsDeCabeza { cabeza: &cabeza });
-        let prs: Vec<PrListaApi> = self
-            .con
-            .leer_paginas(op, rol, permiso, ruta, |c| self.con.parsear(op, c))?;
         // El mas reciente del propio repo (API: created desc).
-        let Some(pr) = prs
-            .into_iter()
-            .find(|p| matches!((&p.head.repo, &p.base.repo), (Some(h), Some(b)) if h.id == b.id))
-        else {
+        let Some(pr) = self.prs_propios_de_rama(op, rol, rama)?.into_iter().next() else {
             return Ok(None);
         };
         let (_, ruta) = self.ep(&Endpoint::CommitsDelPr(pr.number));
@@ -1018,6 +1039,44 @@ impl Plataforma for GitHub {
             }
         }
         Ok(Some((pr.number, resumenes)))
+    }
+
+    fn pr_mergeado(&self, rol: Rol, rama: &str, base: &str, merge: &str) -> Paso<u64> {
+        let op = PR_MERGEADO;
+        sin_revisor(op, rol)?;
+        if !rama_valida(rama) || !rama_valida(base) {
+            return Err(self.con.invalida_por(op, &t::RAMA_NO_VALIDA));
+        }
+        let candidatos: Vec<u64> = self
+            .prs_propios_de_rama(op, rol, rama)?
+            .into_iter()
+            .filter(|p| {
+                p.merged_at.is_some()
+                    && p.head.nombre == rama
+                    && p.base.nombre == base
+                    && p.merge_commit_sha.as_deref() == Some(merge)
+            })
+            .map(|p| p.number)
+            .collect();
+        let diag = |texto| {
+            Mensaje::nuevo(texto)
+                .con("rama", rama)
+                .con("base", base)
+                .con("merge", corto(merge))
+        };
+        match candidatos.as_slice() {
+            [n] => Ok(*n),
+            [] => Err(Informe::nuevo(op, Resultado::Rechazada)
+                .con("motivo", "sin-pr-mergeado")
+                .diagnostico(diag(&t::SIN_PR_MERGEADO))),
+            varios => {
+                let prs: Vec<String> = varios.iter().map(u64::to_string).collect();
+                Err(Informe::nuevo(op, Resultado::Rechazada)
+                    .con("motivo", "pr-mergeado-ambiguo")
+                    .con_lista("prs", prs.clone())
+                    .diagnostico(diag(&t::PR_MERGEADO_AMBIGUO).con("prs", prs.join(","))))
+            }
+        }
     }
 
     fn espejo_tablero(&self, titulo: &str, cuerpo: &str) -> Informe {

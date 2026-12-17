@@ -579,7 +579,15 @@ fn normalizar_escribe(v: &mut Value) {
 /// worktree. `Err` lleva el informe: `config rechazada` si falta o no
 /// vale, o el de la capa git si no se pudo leer.
 pub fn de_base(git: &Git, dir: &Path) -> Result<Config, Informe> {
-    let texto = texto_de_base(git, dir)?;
+    de_commit(git, dir, BASE)
+}
+
+/// Como [`de_base`], de la revision `rev` en vez de `origin/develop`
+/// (TASK-209d: la base de antes del merge de una rama, `<merge>^1`, para
+/// que la rama no elija su modo de revision ni su revisor). Sin `rev`,
+/// `motivo=sin-base`; sin configuracion en ella, `motivo=sin-config`.
+pub fn de_commit(git: &Git, dir: &Path, rev: &str) -> Result<Config, Informe> {
+    let texto = texto_de(git, dir, rev)?;
     leer(&texto).map_err(|e| e.informe())
 }
 
@@ -643,11 +651,11 @@ pub fn del_arbol(raiz: &Path) -> Result<Config, Informe> {
     }
 }
 
-fn texto_de_base(git: &Git, dir: &Path) -> Paso<String> {
-    if git::commit_de(git, dir, NOMBRE, BASE)?.is_none() {
+fn texto_de(git: &Git, dir: &Path, rev: &str) -> Paso<String> {
+    if git::commit_de(git, dir, NOMBRE, rev)?.is_none() {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "sin-base")
-            .diagnostico(Mensaje::nuevo(&t::SIN_BASE).con("base", BASE)));
+            .diagnostico(Mensaje::nuevo(&t::SIN_BASE).con("base", rev)));
     }
     // `--full-tree`: `RUTA` es desde la raiz del repo, no desde `dir` (que
     // puede ser una subcarpeta del clon o de un worktree).
@@ -660,7 +668,7 @@ fn texto_de_base(git: &Git, dir: &Path) -> Paso<String> {
             "--full-tree",
             "--name-only",
             "--end-of-options",
-            BASE,
+            rev,
             "--",
             RUTA,
         ],
@@ -671,11 +679,11 @@ fn texto_de_base(git: &Git, dir: &Path) -> Paso<String> {
             "",
             Mensaje::nuevo(&t::NO_HAY_CONFIG)
                 .con("ruta", RUTA)
-                .con("base", BASE),
+                .con("base", rev),
         )
         .informe());
     }
-    git::estado::leer_blob(git, dir, NOMBRE, BASE, RUTA)
+    git::estado::leer_blob(git, dir, NOMBRE, rev, RUTA)
 }
 
 #[cfg(test)]

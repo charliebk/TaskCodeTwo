@@ -366,6 +366,18 @@ crate::i18n::textos! {
         es: "esta plataforma no publica la linea arbol= del check verificacion en la API (en GitLab vive en el artefacto y nadie la lee): no hay minutos de CI repetidos que medir",
         en: "this platform does not expose the arbol= line of the verificacion check via the API (on GitLab it lives in the artifact and nobody reads it): there are no repeated CI minutes to measure",
     }
+    PR_MERGEADO_NO_SOPORTADA {
+        es: "esta plataforma no publica el check revision-ia (la revision IA en CI solo existe en GitHub): finish no puede comprobar la revision del merge hecho a mano",
+        en: "this platform does not publish the revision-ia check (AI review in CI only exists on GitHub): finish cannot check the review of the merge done by hand",
+    }
+    SIN_PR_MERGEADO {
+        es: "no hay ningun PR del propio repo de la rama {rama} contra {base} mergeado con el commit {merge}: finish no sabe de que PR leer el check revision-ia",
+        en: "there is no PR of the repository itself from branch {rama} into {base} merged with commit {merge}: finish does not know which PR to read the revision-ia check from",
+    }
+    PR_MERGEADO_AMBIGUO {
+        es: "hay varios PR de la rama {rama} contra {base} mergeados con el commit {merge} ({prs}): finish no elige uno a ciegas",
+        en: "there are several PRs from branch {rama} into {base} merged with commit {merge} ({prs}): finish does not pick one blindly",
+    }
     REVISION_SIN_CHECK {
         es: "el PR {pr} aun no tiene terminado el check revision-ia de la App {origen} en {sha}: espera a que acabe el workflow revision-ia y vuelve a lanzar tc2 review",
         en: "PR {pr} does not yet have a finished revision-ia check from App {origen} on {sha}: wait for the revision-ia workflow to finish and run tc2 review again",

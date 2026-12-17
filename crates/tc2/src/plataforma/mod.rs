@@ -285,6 +285,9 @@ pub const LEER_REVISION: &str = "leer-revision";
 /// Nombre de la operacion `verificacion-de-rama` (F8-1 parte c, TASK-058c).
 pub const VERIFICACION_DE_RAMA: &str = "verificacion-de-rama";
 
+/// Nombre de la operacion `pr-mergeado` (adenda de TASK-209d a F1-13).
+pub const PR_MERGEADO: &str = "pr-mergeado";
+
 /// Lo que `leer-revision` lee del check `revision-ia` terminado (F6-5): la
 /// conclusion, el titulo y el resumen del check, y los aceptados de sus
 /// anotaciones (`raw_details`).
@@ -460,6 +463,24 @@ pub trait Plataforma {
             Informe::nuevo(LEER_REVISION, crate::contrato::Resultado::Rechazada)
                 .con("motivo", "no-soportada")
                 .diagnostico(&crate::i18n::catalogo::plataforma::LEER_REVISION_NO_SOPORTADA),
+        )
+    }
+
+    /// `pr-mergeado` (agente o persona; adenda de TASK-209d a F1-13): el
+    /// numero del unico PR del propio repo de `rama` contra `base` ya
+    /// mergeado con `merge` (40 hex) como commit de merge (los de forks, los
+    /// cerrados sin merge y los de otra base no cuentan). Sin ninguno,
+    /// `rechazada motivo=sin-pr-mergeado`; con mas de uno, `rechazada
+    /// motivo=pr-mergeado-ambiguo prs=<n,...>`. Lo usa `finish` tras un merge
+    /// a mano en modo `ci`, para leer despues el check de ese PR con
+    /// [`Plataforma::leer_revision`]. Por defecto (GitLab, donde la revision
+    /// en CI no existe), `rechazada motivo=no-soportada`.
+    fn pr_mergeado(&self, rol: Rol, rama: &str, base: &str, merge: &str) -> Paso<u64> {
+        let _ = (rol, rama, base, merge);
+        Err(
+            Informe::nuevo(PR_MERGEADO, crate::contrato::Resultado::Rechazada)
+                .con("motivo", "no-soportada")
+                .diagnostico(&crate::i18n::catalogo::plataforma::PR_MERGEADO_NO_SOPORTADA),
         )
     }
 
