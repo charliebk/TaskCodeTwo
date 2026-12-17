@@ -12,7 +12,7 @@ no estan en esta lista estan terminadas.
 | # | Tarea | Que es | Depende de | Necesita a Carlos | Estado |
 |---|---|---|---|---|---|
 | 1 | TASK-209c | `finish` con la rama ya mergeada | 209b | No | terminada (12e38bd7) |
-| 2 | TASK-209d | TASK-206 en Ci: puerto `Plataforma` ampliado en GitHub y GitLab | 209c | Si el diseno trae decisiones | pendiente |
+| 2 | TASK-209d | TASK-206 en Ci: puerto `Plataforma` ampliado en GitHub y GitLab | 209c | Si el diseno trae decisiones | terminada (9f67ca29) |
 | 3 | TASK-209e | Guias del modo sin puertas | 209d | No | pendiente |
 | 4 | TASK-208 | El lote se repite sin fin si una correccion no deja commit | - | No | pendiente |
 | 5 | TASK-203 | Revisoras duplicadas con los dos plugins instalados | - | No | pendiente |
