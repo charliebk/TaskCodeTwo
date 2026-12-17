@@ -467,6 +467,9 @@ struct Lote<'a> {
     /// El origen del check `verificacion` (TASK-207): `None` si la
     /// configuracion no da uno fijo (GitLab, o sin plataforma).
     verificacion: Option<u64>,
+    /// La base declara `modo_revision: local` (TASK-209b): el lote no da
+    /// paso.
+    sin_puertas: bool,
 }
 
 impl<'a> Lote<'a> {
@@ -511,6 +514,7 @@ impl<'a> Lote<'a> {
             .as_ref()
             .and_then(|c| crate::plataforma::puertas::origenes(c.proveedor, c.revisor_id).ok())
             .and_then(|o| o.de("verificacion"));
+        let sin_puertas = revision::modo_de(&config) == revision::Modo::Local;
         Ok(Self {
             e,
             p,
@@ -521,6 +525,7 @@ impl<'a> Lote<'a> {
             diario,
             vista,
             verificacion,
+            sin_puertas,
         })
     }
 
@@ -552,6 +557,11 @@ impl<'a> Lote<'a> {
         // Con el PR final abierto el lote ya acabo: las tareas pueden estar
         // terminadas y la rama borrada, y no se mira nada mas.
         let pr_final = self.diario.as_ref().and_then(Diario::pr_final);
+        // TASK-209b: sin puertas mergea la persona; el lote integraria sin
+        // ella. Para antes de tocar nada (ni rama, ni diario, ni `auto`).
+        if pr_final.is_none() && self.sin_puertas {
+            return Ok(self.parar("lote-sin-modo-local", Mensaje::nuevo(&txt::SIN_MODO_LOCAL)));
+        }
         if pr_final.is_none() && self.plan.orden.is_empty() {
             return Ok(self.con_plan(self.parar("nada-que-integrar", Mensaje::nuevo(&txt::NADA))));
         }

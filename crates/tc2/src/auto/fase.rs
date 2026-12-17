@@ -17,6 +17,9 @@ pub enum Delegado {
     Implementacion,
     /// Corregir los hallazgos de la revision y hacer commit.
     Correccion,
+    /// Revisar el head en local y guardarlo con `review --informe`
+    /// (TASK-209b, modo sin puertas): no hay check que esperar.
+    Local,
 }
 
 impl Delegado {
@@ -26,6 +29,7 @@ impl Delegado {
             Self::Diseno => "diseno",
             Self::Implementacion => "implementacion",
             Self::Correccion => "correccion",
+            Self::Local => "local",
         }
     }
 
@@ -34,7 +38,7 @@ impl Delegado {
         match self {
             Self::Diseno => Fase::Plan,
             Self::Implementacion => Fase::Start,
-            Self::Correccion => Fase::Review,
+            Self::Correccion | Self::Local => Fase::Review,
         }
     }
 }
@@ -243,6 +247,9 @@ mod tests {
             fase_de(Paso::Delegar(Delegado::Correccion), ""),
             Fase::Review
         );
+        // TASK-209b: la revision local se delega en la fase de revision.
+        assert_eq!(Delegado::Local.nombre(), "local");
+        assert_eq!(fase_de(Paso::Delegar(Delegado::Local), ""), Fase::Review);
     }
 
     fn fila(modo: &str, version: &str) -> Transicion<'static> {

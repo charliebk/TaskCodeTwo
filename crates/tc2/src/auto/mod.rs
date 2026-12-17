@@ -11,7 +11,10 @@
 //!   clave `delegar=`, sin codigo de salida nuevo): `auto esperando ...
 //!   delegar=diseno|implementacion|correccion agente= modelo=` con el rol y
 //!   el modelo que anoto `plan` en `roles.*` (RR-17, sin recalcular) y que
-//!   leer (`peticion=`, `plan=` o `informe=`);
+//!   leer (`peticion=`, `plan=` o `informe=`); TASK-209b: sin puertas
+//!   (`revision-ia=local`) y el head sin informe guardado, `delegar=local
+//!   plan= worktree= modelo= revisoras=` (la revision local, que se guarda
+//!   con `tc2 review --informe`); su informe vale despues como el del check;
 //! - **espera** el check `revision-ia` (`esperando
 //!   motivo=revision-ia-pendiente`);
 //! - o **para**: en una puerta de la persona (`approve`, `merge-pr`, `tag`,
@@ -34,7 +37,8 @@
 //!
 //! Linea: `auto <resultado> id= fase= accion= [motivo=] [carril=
 //! carril-minimo= paradas=] [ejecutado=] [delegar= agente= modelo=
-//! peticion=|plan=|informe=] [pr= revision-ia= hallazgos= ronda= sha=]`.
+//! peticion=|plan=|informe=] [pr= revision-ia= hallazgos= ronda= sha=]
+//! [modelo= revisoras=]` (las dos ultimas, solo con `delegar=local`).
 
 pub mod fase;
 
@@ -321,6 +325,13 @@ impl Ctx<'_> {
                     .con("plan", p::ruta_plan_final(self.id))
                     .con("worktree", git::worktree_relativo(self.id))
             }
+            // La seleccion de revision (`modelo=`, `revisoras=`) la pone
+            // `review` con la de esta misma llamada: `roles.revision` de
+            // `self.t` es la de antes de `review`.
+            Delegado::Local => i
+                .con("delegar", d.nombre())
+                .con("plan", p::ruta_plan_final(self.id))
+                .con("worktree", git::worktree_relativo(self.id)),
         }
     }
 
@@ -357,6 +368,7 @@ impl Ctx<'_> {
         let ronda: u32 = r.valor("ronda").and_then(|n| n.parse().ok()).unwrap_or(0);
         let ria = r.valor(revision::REVISION_IA).unwrap_or("sin-leer");
         let decision = tras_review((ria, r.valor("hallazgos")), ronda, self.tope, self.decide);
+        let local = decision == Ok(Delegado::Local);
         let mut i = match decision {
             Ok(d) => {
                 let mut i = self.delegar(d, &[]);
@@ -379,6 +391,15 @@ impl Ctx<'_> {
                 i = i.con(k, v);
             }
         }
+        // La revision local, con la seleccion de revision que acaba de
+        // anotar `review` (las claves tal cual, lista incluida).
+        if local {
+            let sel = r
+                .claves
+                .iter()
+                .filter(|(k, _)| k == "modelo" || k == "revisoras");
+            i.claves.extend(sel.cloned());
+        }
         i
     }
 }
@@ -390,7 +411,9 @@ type TrasReview = Result<Delegado, (Fase, (Accion, &'static str))>;
 /// Lo que toca tras `review` con `revision-ia` (`ria`) y el dictamen de
 /// los hallazgos de la ronda `ronda` (pura). `decide` es [`carril::accion`]
 /// con la situacion de la tarea en la ronda dada; `tope`, el de la tarea.
-/// `sin-revisor` y lo que no se pudo leer paran: nunca son verde.
+/// `sin-revisor` y lo que no se pudo leer paran: nunca son verde. Sin
+/// puertas (`local`), sin informe del head se delega la revision local, y
+/// con el se trata como un check terminado (TASK-209b).
 fn tras_review(
     (ria, hallazgos): (&str, Option<&str>),
     ronda: u32,
@@ -401,19 +424,30 @@ fn tras_review(
     match (ria, hallazgos) {
         ("sin-revisor", _) => Err((rev, (Accion::Detener, "sin-revisor"))),
         ("pendiente", _) => Err((rev, (Accion::Continuar, "revision-ia-pendiente"))),
+        // TASK-209b: sin puertas y el head sin informe guardado, la revision
+        // local se delega; con el, el informe vale como el del check.
+        (revision::LOCAL, None) => Ok(Delegado::Local),
         // PR listo: la puerta `merge-pr` de la persona.
-        ("ok" | "fallo", Some("verde")) => Err((Fase::MergePr, decide(Fase::MergePr, ronda))),
+        ("ok" | "fallo" | revision::LOCAL, Some("verde")) => {
+            Err((Fase::MergePr, decide(Fase::MergePr, ronda)))
+        }
         // La correccion entra en la ronda siguiente: `accion` mira su tope.
-        ("ok" | "fallo", Some("rojo")) => match decide(rev, ronda.saturating_add(1)) {
-            (Accion::Continuar, _) => Ok(Delegado::Correccion),
-            otra => Err((rev, otra)),
-        },
+        ("ok" | "fallo" | revision::LOCAL, Some("rojo")) => {
+            match decide(rev, ronda.saturating_add(1)) {
+                (Accion::Continuar, _) => Ok(Delegado::Correccion),
+                otra => Err((rev, otra)),
+            }
+        }
         // El revisor ya dice que se paso del tope: la misma parada.
-        ("ok" | "fallo", Some("tope")) => Err((rev, decide(rev, tope.saturating_add(1)))),
-        ("ok" | "fallo", Some("incompleta")) => {
+        ("ok" | "fallo" | revision::LOCAL, Some("tope")) => {
+            Err((rev, decide(rev, tope.saturating_add(1))))
+        }
+        ("ok" | "fallo" | revision::LOCAL, Some("incompleta")) => {
             Err((rev, (Accion::Detener, "hallazgos-incompleta")))
         }
-        ("ok" | "fallo", _) => Err((rev, (Accion::Detener, "hallazgos-sin-leer"))),
+        ("ok" | "fallo" | revision::LOCAL, _) => {
+            Err((rev, (Accion::Detener, "hallazgos-sin-leer")))
+        }
         _ => Err((rev, (Accion::Detener, "revision-ia-sin-leer"))),
     }
 }
@@ -446,6 +480,31 @@ mod tests {
             "comprueba por mutacion cada test nuevo",
         ] {
             assert!(vineta.contains(exigencia), "{exigencia}: {vineta}");
+        }
+    }
+
+    /// TASK-209b: la vineta `delegar=local` de la skill `auto` dice como se
+    /// hace y se guarda la revision local (`veredicto` y `review
+    /// --informe`), que la hace un agente distinto del que implemento y que
+    /// nunca se mergea; no se confunde con la de implementar o corregir.
+    #[test]
+    fn skill_auto_delega_la_revision_local() {
+        const SKILL: &str = include_str!("../../../../plugin/skills/auto/SKILL.md");
+        let vineta = SKILL
+            .split("\n   - ")
+            .find(|v| v.contains("`delegar=local`"))
+            .map(|v| v.split_whitespace().collect::<Vec<_>>().join(" "))
+            .unwrap_or_default();
+        for exigencia in [
+            "`tc2 hallazgos veredicto",
+            "`tc2 review TASK-NNN --informe",
+            "distinto del que implemento",
+            "nunca merges",
+        ] {
+            assert!(vineta.contains(exigencia), "{exigencia}: {vineta}");
+        }
+        for ajena in ["delegar=implementacion", "delegar=correccion"] {
+            assert!(!vineta.contains(ajena), "{ajena}: {vineta}");
         }
     }
 
@@ -563,17 +622,28 @@ mod tests {
             t("pendiente", None, 0),
             para(rev, Accion::Continuar, "revision-ia-pendiente")
         );
-        assert_eq!(
-            t("sin-revisor", Some("verde"), 1),
-            para(rev, Accion::Detener, "sin-revisor")
-        );
+        for h in [Some("verde"), None] {
+            assert_eq!(
+                t("sin-revisor", h, 1),
+                para(rev, Accion::Detener, "sin-revisor")
+            );
+        }
         for ria in ["sin-leer", "otro"] {
             assert_eq!(
                 t(ria, Some("verde"), 1),
                 para(rev, Accion::Detener, "revision-ia-sin-leer")
             );
         }
+        // TASK-209b: sin puertas y el head sin informe, la revision local
+        // se delega (nunca verde); con informe, como un check terminado.
+        assert_eq!(t("local", None, 0), Ok(Delegado::Local));
         for ria in ["ok", "fallo"] {
+            assert_eq!(
+                t(ria, None, 1),
+                para(rev, Accion::Detener, "hallazgos-sin-leer")
+            );
+        }
+        for ria in ["ok", "fallo", "local"] {
             assert_eq!(
                 t(ria, Some("verde"), 1),
                 para(Fase::MergePr, Accion::Detener, "merge-pr")
@@ -593,9 +663,9 @@ mod tests {
                 t(ria, Some("incompleta"), 1),
                 para(rev, Accion::Detener, "hallazgos-incompleta")
             );
-            for h in [None, Some("raro")] {
+            for h in ["raro", "sin-leer"] {
                 assert_eq!(
-                    t(ria, h, 1),
+                    t(ria, Some(h), 1),
                     para(rev, Accion::Detener, "hallazgos-sin-leer")
                 );
             }

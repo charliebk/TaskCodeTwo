@@ -57,6 +57,10 @@ crate::i18n::textos! {
         es: "la configuracion no da un origen fijo al check verificacion (plataforma.proveedor y plataforma.revisor_id): el lote no integra sin comprobarlo y para",
         en: "the configuration gives no fixed origin to the verificacion check (plataforma.proveedor and plataforma.revisor_id): the batch does not merge without checking it and stops",
     }
+    SIN_MODO_LOCAL {
+        es: "la configuracion de la base declara modo_revision: local (sin puertas): ahi mergea la persona y el lote integraria sin ella; el lote no se lanza en ese modo. Lleva cada tarea con tc2 auto",
+        en: "the base configuration declares modo_revision: local (no gates): there the person merges and the batch would merge without them; the batch does not run in that mode. Take each task with tc2 auto",
+    }
     SIN_DEVELOP {
         es: "no hay origin/develop de donde sacar la rama del lote",
         en: "there is no origin/develop to branch the batch from",

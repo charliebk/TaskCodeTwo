@@ -75,9 +75,36 @@ impl GuardarRevision {
 
 /// Ruta en la rama de estado del informe del commit `sha12` de la tarea
 /// `id` con la extension `ext`: la unica, la usan quien escribe
-/// ([`GuardarRevision`]) y quien lee ([`informes_de_ultima_ronda`]).
+/// ([`GuardarRevision`]) y quienes leen ([`informes_de_ultima_ronda`],
+/// [`informe_del_commit`]).
 fn ruta(id: &str, sha12: &str, ext: &str) -> String {
     format!("{id}/{CARPETA}/revision-ia-{sha12}.{ext}")
+}
+
+/// El JSON de un informe guardado; ilegible (un campo de mas, otra forma),
+/// `None`: no cuenta.
+fn de_json(texto: &str) -> Option<InformeTarea> {
+    serde_json::from_str(texto).ok()
+}
+
+/// El informe guardado de la tarea `id` para el commit `sha` (40 hex) y su
+/// ruta (TASK-209b: el head que revisa `review` en modo sin puertas). Solo
+/// por la ruta exacta de su `sha12` y si el `sha` del JSON es ese commit:
+/// el de otro commit (una ronda anterior, o el head antes de una
+/// correccion) nunca vale por el del head. Sin informe o ilegible, `None`.
+pub(crate) fn informe_del_commit(
+    estado: &dyn Estado,
+    id: &str,
+    sha: &str,
+) -> Result<Option<(String, InformeTarea)>, Fallo> {
+    let sha12: String = sha.chars().take(12).collect();
+    let r = ruta(id, &sha12, "json");
+    Ok(estado
+        .leer(&r)?
+        .as_deref()
+        .and_then(de_json)
+        .filter(|i| i.sha == sha)
+        .map(|i| (r, i)))
 }
 
 /// Los `.md` de los informes guardados de la tarea `id` en su ronda mas alta
@@ -102,10 +129,7 @@ pub(crate) fn informes_de_ultima_ronda(
         .leer_varios(&jsons)?
         .into_iter()
         .zip(&shas)
-        .filter_map(|(texto, sha)| {
-            let informe: InformeTarea = serde_json::from_str(texto.as_deref()?).ok()?;
-            Some((informe.ronda, *sha))
-        })
+        .filter_map(|(texto, sha)| Some((de_json(texto.as_deref()?)?.ronda, *sha)))
         .collect();
     let Some(alta) = rondas.iter().map(|(r, _)| *r).max() else {
         return Ok(Vec::new());
@@ -194,6 +218,37 @@ mod tests {
             Ok(vec![md_a, String::new()])
         );
         assert_eq!(informes_de_ultima_ronda(&s, "TASK-002"), Ok(Vec::new()));
+    }
+
+    /// TASK-209b (unitario): el informe de un commit sale solo de la ruta de
+    /// su `sha12` y si su `sha` es ese commit. Otro commit (aunque comparta
+    /// los 12 primeros caracteres), uno sin informe o un JSON ilegible, nada.
+    #[test]
+    fn informe_del_commit_por_sha_exacto() {
+        let [(ruta_a, json_a), md_a] = guardado("TASK-001", 'a', 2);
+        let ilegible = guardado("TASK-001", 'e', 1)[0].clone();
+        let s = EnMemoria(
+            [
+                (ruta_a.clone(), json_a),
+                md_a,
+                (
+                    ilegible.0,
+                    ilegible.1.replacen('{', "{\n  \"extra\": 1,", 1),
+                ),
+            ]
+            .into_iter()
+            .collect(),
+        );
+        let a = "a".repeat(40);
+        assert_eq!(
+            informe_del_commit(&s, "TASK-001", &a),
+            Ok(Some((ruta_a, informe("TASK-001", 'a', 2))))
+        );
+        let mismo_prefijo = format!("{}b", "a".repeat(39));
+        for sha in [mismo_prefijo, "f".repeat(40), "e".repeat(40)] {
+            assert_eq!(informe_del_commit(&s, "TASK-001", &sha), Ok(None), "{sha}");
+        }
+        assert_eq!(informe_del_commit(&s, "TASK-002", &a), Ok(None));
     }
 
     /// TASK-055c criterio 3 (unitario): con el JSON ya publicado y un `.md`

@@ -34,6 +34,18 @@ dice la linea. No decide ninguna fase ni ninguna parada; las decide el CLI
      mutados"`: busca el helper existente antes de crear uno, cita el
      criterio de aceptacion que motiva cada cambio y comprueba por mutacion
      cada test nuevo (rompe lo que prueba y mira que falla).
+   - `accion=continuar` y `delegar=local` (modo sin puertas,
+     `revision-ia=local`): el head de la rama esta sin revisar y no hay
+     check que esperar. Lanza un agente revisor distinto del que implemento
+     por cada skill de `revisoras`, con el modelo `modelo`, sobre el diff de
+     `worktree` contra su base y el plan de `plan`. Valida la respuesta de
+     cada uno con `tc2 hallazgos validar --respuesta <fichero> --diff
+     <diff> --revisora <skill> --salida <validados.json>`, junta el
+     veredicto con `tc2 hallazgos veredicto --salida <dir> --hallazgos
+     <validados.json...>` y guardalo con `tc2 review TASK-NNN --informe
+     <dir>` (todo fuera del repo). No toques el codigo y nunca merges: el
+     merge lo hace la persona. Despues repite: el siguiente `tc2 auto` lee
+     ese informe.
    - `accion=continuar` y `motivo=revision-ia-pendiente`: espera unos
      minutos (el check corre en CI) y repite.
    - `accion=continuar` sin `delegar`: repite.
@@ -70,6 +82,9 @@ Para una secuencia de tareas sin preguntas (`/auto lote TASK-a..TASK-b
   squash (merge commit).
 - `etapa=parar`: el lote para; dile a la persona `tarea`, `motivo` y `pr`.
   Nunca lo arregles saltandote la parada.
+- En modo sin puertas (`modo_revision: local`) el CLI no da paso al lote
+  (`etapa=parar motivo=lote-sin-modo-local`): ahi mergea la persona; lleva
+  cada tarea con `tc2 auto`.
 - El CLI rechaza el lote si el entorno trae la credencial de la persona
   (`TC2_TOKEN_PERSONA`): lanzalo en una sesion sin ella. Lanza los agentes
   sin entrada por teclado (sin stdin): nadie escribe en el lote mientras
