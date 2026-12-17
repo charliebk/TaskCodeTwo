@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-212a (en diseño), TASK-069b (en diseño)
-- **Listas para empezar:** TASK-065, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **Listas para empezar:** TASK-065, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -238,7 +238,6 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-064c | tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064) | — | TASK-187e | ✅ terminada |
 | 1 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | TASK-064c | lista para empezar |
 | — | TASK-069a | Topoplanet migrado de verdad (parte a de TASK-069) | — | TASK-064c | ✅ terminada |
-| 2 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c, TASK-212 | lista para empezar |
 | — | TASK-188 | variantes reales GitLab y limite F2-13 (parte b de TASK-066d) | — | TASK-066d | ✅ terminada |
 | — | TASK-068a | encargo y auditoria volcada sin retocar (parte a de TASK-068) | — | TASK-188, TASK-067b | ✅ terminada |
 | — | TASK-068b | verificacion, comparacion, barrido y seguimientos (parte b de TASK-068) | — | TASK-068a | ✅ terminada |
@@ -254,10 +253,11 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-202b | workflow sin plugin externo y E2E (parte b de TASK-202) | alta | TASK-202a | ✅ terminada |
 | — | TASK-204 | E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b) | simple | TASK-202b | ✅ terminada |
 | — | TASK-211 | Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0 | media | — | ✅ terminada |
-| 3 | TASK-212a | catálogo y modelo (120 min) (parte a de TASK-212) | alta | TASK-211 | ▶ en diseño |
-| 4 | TASK-212b | plan e historia (120 min) (parte b de TASK-212) | alta | TASK-212a | espera a TASK-212a |
-| 5 | TASK-212c | informe (120 min) (parte c de TASK-212) | alta | TASK-212b | espera a TASK-212b |
-| 6 | TASK-212d | recuperación (120 min) (parte d de TASK-212) | alta | TASK-212c | espera a TASK-212c |
+| 2 | TASK-212a | catálogo y modelo (120 min) (parte a de TASK-212) | alta | TASK-211 | ▶ en diseño |
+| 3 | TASK-212b | plan e historia (120 min) (parte b de TASK-212) | alta | TASK-212a | espera a TASK-212a |
+| 4 | TASK-212c | informe (120 min) (parte c de TASK-212) | alta | TASK-212b | espera a TASK-212b |
+| 5 | TASK-212d | recuperación (120 min) (parte d de TASK-212) | alta | TASK-212c | espera a TASK-212c |
+| 6 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c, TASK-212d | espera a TASK-212d |
 | — | TASK-091a | ampliar lote.rs a 10 tareas (parte a de TASK-091) | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ✅ terminada |
 | — | TASK-091b | lote real de 4 tareas en el E2E (parte b de TASK-091) | — | TASK-091a | ✅ terminada |
 | 21 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | — | TASK-069a, TASK-209e, TASK-093 | ▶ en diseño |

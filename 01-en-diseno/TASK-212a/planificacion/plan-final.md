@@ -85,3 +85,5 @@ Carlos, 2026-12-17:
 ## Troceo aceptado
 
 Troceo aceptado por una persona el 2026-12-17: TASK-212a, TASK-212b, TASK-212c, TASK-212d, todas en la misma rama. Este plan es el de TASK-212a; las demas partes se planifican al empezarlas.
+
+Motivo para no trocear mas: Carlos eligio el 2026-12-17 trocear la TASK-212 en estas cuatro partes de unos 120 min (a-d), cada una entregable sola; partirlas mas separaria el catalogo de su primer uso y duplicaria revisiones sobre los mismos ficheros de `migrar/`.
