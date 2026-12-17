@@ -7,7 +7,7 @@ etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1758585
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
@@ -38,3 +38,10 @@ Parte c del troceo de TASK-209 (Revision local y cierre sin puertas), partes TAS
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-17T06:41:43Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-17T08:54:07Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T06:46:46Z | diseno | agente:a371a37b691089cd6,a9e65af83d17738a7,a9c6179885a774af8,a2bec9e9948187034 | 88 | 220187 | 1503757 | 34553 | 65 | 1758585 | - | - |
