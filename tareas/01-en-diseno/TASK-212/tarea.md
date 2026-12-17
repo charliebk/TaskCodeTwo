@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -30,3 +30,9 @@ Implementa la tabla de la TASK-211: tc2 actualizar traduce cada dato de la 0.16/
 - [ ] Los campos y ficheros que hoy se descartan (revision_codex, ultimo_commit_revisado, .git/taskcode/, BOARD, INDEX y el resto de la tabla de la TASK-211, mas docs/METRICAS.md, docs/registro-puertas.md y docs/doctor-deploy/ que puede escribir el plugin 0.2x) quedan traducidos o en legado, legibles por tc2, con test por cada uno; el CHANGELOG.md del proyecto no se toca (decision de Carlos, fila 71 de la adenda de F1-12)
 - [ ] tc2 actualizar --informe compara origen y destino (recuento y hash por tarea y por campo) y termina en 0 datos perdidos o se para con motivo; quitar un campo en la conversion lo pone en rojo (mutacion)
 - [ ] En un proyecto ya migrado, tc2 actualizar --informe contra el commit anterior a la migracion recupera a legado lo descartado, probado con una copia de Topoplanet
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-17T22:44:19Z | plan | automatico | persona | 0.22.0 |
