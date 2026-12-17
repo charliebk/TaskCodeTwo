@@ -29,7 +29,21 @@ Parte e del troceo de TASK-209 (Revision local y cierre sin puertas), partes TAS
 `docs/guia.md` y `docs/guia.en.md` explican el modo sin puertas y quitan «un merge a mano lo deja sin cerrar».
 
 ## Criterios de aceptacion
-- [ ] `referencia.rs` ajustado con sus dos mutaciones en rojo
+- [x] `referencia.rs` ajustado con sus dos mutaciones en rojo
+
+## Resultado
+
+Implementado en 7d06118a (docs) y ccc2d786 (test); `cargo test -p tc2 --test referencia` 7/7 y `cargo xtask verificar --perfil rapida` en verde.
+
+- `docs/guia.md` y `docs/guia.en.md` (mismo commit): en el paso 5 sale «un merge a mano lo deja sin cerrar» / «a manual merge leaves it unclosed». En prosa, sin encabezado ni `>` nuevos: si la persona mergea el PR/MR, con merge commit y despues `finish`, que lo comprueba y cierra; squash o rebase no cierran; en GitLab con `modo_revision: ci`, `no-soportada`. Modo sin puertas: `modo_revision: local` en `.taskcode/config.yml`, sin check ni workflow, informe con `tc2 review TASK-001 --informe <dir>` y merge de la persona con merge commit antes de `finish`. Clave confirmada en `config/claves.rs` y `config/mod.rs`.
+- TOPE sigue en 100 (decision de Carlos): 6 lineas nuevas compensadas con 6 recortes paralelos (pasos 1 a 5 y Atajo); solo el paso 2 pierde texto, el resto es reajuste de lineas.
+- `tests/referencia.rs`: `guias_dicen_lo_que_exige_a_la_persona` ampliado (sin test aparte): `no-soportada` en el tramo de `finish`, ninguna frase vieja, `modo_revision: local` y `--informe` en el tramo del paso 5.
+- 6 mutaciones con rojo observado (frase vieja, parrafo local y `no-soportada`, en cada idioma).
+- Busqueda por sentido en `plugin/skills/*/SKILL.md` y docs: nadie repite la promesa vieja. `regla4d/alcance.rs` solo cita la ruta de la guia.
+
+Desviaciones: `tc2 review TASK-001 --informe <dir>` va en linea, no en bloque (no hay lineas libres; no se toca `SIN_CONTROL`); 6 mutaciones en vez de 4 por la asercion de `no-soportada`.
+
+Pendiente: el «Atajo» sigue diciendo que `/auto` para solo en las dos puertas (en `local` para en el merge de la persona); fuera del alcance decidido.
 
 ## Transiciones
 
@@ -44,3 +58,9 @@ Parte e del troceo de TASK-209 (Revision local y cierre sin puertas), partes TAS
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T15:15:55Z | diseno | agente:a337d395a5bb8612e,a5ed37a79b2783305,ad0a968e650c7388b,ae7ff8c0e259e1bdf | 66 | 149349 | 757025 | 26117 | 48 | 932557 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — ccc2d786
+- code-quality-reviewer — ccc2d786
+- 4D — ccc2d786: helper buscado (guias_dicen_lo_que_exige_a_la_persona, pos, GUIAS, tramo por \n#), usos buscados (frase vieja en guias, skills y docs), criterios citados, 6 tests mutados
