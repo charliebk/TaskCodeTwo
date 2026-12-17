@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
-actualizado: 2026-12-16
+actualizado: 2026-12-17
 dependencias: [TASK-209a]
 ---
 ## Objetivo
@@ -30,3 +30,9 @@ Parte b del troceo de TASK-209 (Revision local y cierre sin puertas), partes TAS
 
 ## Criterios de aceptacion
 - [ ] `tc2 auto` no se para con `sin-revisor` en `Local`; `sin_revisor_para` renombrado, invariante intacto
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-17T01:25:25Z | plan | automatico | persona | 0.22.0 |
