@@ -34,8 +34,21 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `review` en `Local` guarda el informe validado en la rama de estado; prosa o sin evidencia, rechazo sin escribir
-- [ ] Config ilegible o marca `Local` con `revisor_id` da rechazo; esquemas de config y de hallazgos al dia
+- [x] `review` en `Local` guarda el informe validado en la rama de estado; prosa o sin evidencia, rechazo sin escribir
+- [x] Config ilegible o marca `Local` con `revisor_id` da rechazo; esquemas de config y de hallazgos al dia
+
+## Resultado
+
+**Implementado** (5df3a6ca, 74c82bb7):
+- Clave `modo_revision` (`ci` | `local`, por defecto `ci`) en el primer nivel de `.taskcode/config.yml`: el modo sin puertas solo se activa declarandolo; sin la clave, con puertas. `local` con `plataforma.revisor_id` distinto de 0 se rechaza al leer la config (`config-invalida`, `config/validar.rs::cruzadas`). Tope de claves de 14 a 15, con adenda en el ADR F1-11.
+- `revision::modo(&Result<Config, Informe>) -> Result<Modo, Informe>` (`Ci { origen }` | `Local`) como fuente unica del modo; el filtro `revisor_id != 0` de `review` pasa ahi. Helpers `config::falta` y `config::o_suelo_con_aviso`.
+- `tc2 review TASK-NNN --informe <dir>`: en modo `local` empuja, abre el PR, pasa a `en-revision` y guarda por `GuardarRevision` el informe de `hallazgos veredicto` en `revision-ia-<sha12>.json` (sha = head de la rama), con `revision-ia=local`. Rechazos antes de empujar y sin escribir: config ilegible (su informe), modo `ci` (`revision-no-local`), salida que no es de `veredicto` (`informe-invalido causa=sin-check|grande|no-es-veredicto|aceptado-invalido|no-casa`).
+- Lectura del check extraida a `hallazgos::aceptados_de_check`, compartida por el adaptador de GitHub y `hallazgos::orden::leer_salida_veredicto(dir)`; exige evidencia completa y que el titulo case.
+- `InformeTarea.origen` (`ci` | `local`), escrito solo si es `local` (el de CI sale igual que antes); `hallazgos.schema.json` lo declara opcional y avisa de la version minima para leer un informe local. Esquema de config, i18n es/en y `docs/referencia{,.en}.md` al dia.
+- 5 mutaciones en rojo (sin `evidencia_completa`; sin la validacion cruzada local + revisor; error de config colapsado a `Ci`; sin `InformeTarea::local`; config ilegible como suelo).
+- `cargo xtask verificar --perfil rapida` en verde (1008 tests).
+
+**Desviaciones**: el nombre y el nivel de la clave (`modo_revision`, primer nivel: dentro de `plataforma` obligaria a declarar `proveedor` y `api`). La config ilegible solo rechaza con `--informe`; sin el, `review` sigue como antes (suelo `ci` con aviso), para no bloquear el PR que arregla una config rota. `aceptados_de_check` exige ahora evidencia completa tambien al leer el check de GitHub. El subcomando `hallazgos anterior` mantiene su propio parseo de `raw_details` (no nombrado en el plan). `review <id-malo> extra` da `id-invalido` en vez de `argumentos-de-mas`. Hasta la parte b, `auto` en modo `local` se para con `revision-ia-sin-leer`; «auto no acaba en sin-revisor» es de la parte b.
 
 ## Transiciones
 
@@ -50,3 +63,9 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-16T22:54:19Z | diseno | agente:aacc5ca92d3e1bdfc,a25312ec0a6a41ab6,a20df500a5a47b011,a18eeff84c5e0d224 | 96 | 249346 | 1907958 | 43500 | 73 | 2200900 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 74c82bb7
+- code-quality-reviewer — 74c82bb7
+- 4D — 74c82bb7: helper buscado (lectura del check de GitHub extraida a `hallazgos::aceptados_de_check` y compartida; `config::falta` reutilizado en `de_base_o_suelo`), usos buscados (filtros `revisor_id != 0` de revision y puertas; lectores de `revision-ia-*`), criterios citados (los de la parte a), 5 tests mutados
