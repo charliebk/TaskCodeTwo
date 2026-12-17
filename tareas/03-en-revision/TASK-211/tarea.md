@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1034341
 tokens_implementacion: 15701507
-tokens_revision: null
+tokens_revision: 4068261
 creado: 2026-12-17
 actualizado: 2026-12-17
 dependencias: []
@@ -61,8 +61,13 @@ Pendiente: en Topoplanet y TaskCodeTwo `revision_codex` vale siempre `false` y `
 | 2026-12-17T21:47:55Z | diseno | agente:a80b9f42c850c6d92,a525245b28f093a09,aee2f7009fc42c42c | 66 | 123264 | 886716 | 24295 | 44 | 1034341 | - | - |
 | 2026-12-17T22:36:14Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 8812 | 1763890 | 4461 | 0 | 1777177 | - | - |
 | 2026-12-17T22:36:14Z | implementacion | agente:aac19b19581ffd79d | 184 | 209991 | 13645546 | 68609 | 23 | 13924330 | - | - |
+| 2026-12-17T22:42:48Z | revision | agente:aa9a73be9953a6563 | 68 | 143015 | 3894698 | 30480 | 2 | 4068261 | 1 | - |
 
 ## Autorrevision
 
 - code-quality-reviewer — 921b1f55
 - 4D — 921b1f55: helper buscado (CLAVES_V1, CLAVES_016, formato2::Destino, tabla campos-tarea de F1-9), usos buscados (Destino::Retirar en migrar.rs y formato2.rs, CLAVES_016 en config/validar.rs y config/mod.rs, desde_v1), criterios citados, 3 mutaciones del contraste
+
+## Verificacion ligera
+
+- 2026-12-17T22:43:21Z: ronda 1; commit revisado 4b6dc81765467386bb28fa53e7dbfad1d14b0424; commit verificado 4a4ea837b382246057d5bea8532ba531d855700d; ficheros: docs/adr/F1-12-actualizacion-entre-versiones.md; corregidos: MEN-1, MEN-3; pendientes: ninguno
