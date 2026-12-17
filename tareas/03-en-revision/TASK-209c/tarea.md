@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1758585
-tokens_implementacion: null
+tokens_implementacion: 23959596
 tokens_revision: null
 creado: 2026-12-16
 actualizado: 2026-12-17
@@ -55,12 +55,15 @@ Pendiente: hotfix en `Local` sigue en `puertas-sin-origen` (209d/209e); el en se
 | 2026-12-17T06:41:43Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T08:54:07Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T08:54:08Z | start | automatico | persona | 0.22.0 |
+| 2026-12-17T10:07:24Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T06:46:46Z | diseno | agente:a371a37b691089cd6,a9e65af83d17738a7,a9c6179885a774af8,a2bec9e9948187034 | 88 | 220187 | 1503757 | 34553 | 65 | 1758585 | - | - |
+| 2026-12-17T10:07:24Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 16 | 19121 | 1074134 | 4982 | 0 | 1098253 | - | - |
+| 2026-12-17T10:07:24Z | implementacion | agente:a73de52c4df2fcf64 | 216 | 1163072 | 21615517 | 82538 | 64 | 22861343 | - | - |
 
 ## Autorrevision
 
