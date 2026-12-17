@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, adr]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-211-inventario-sin-perdida-de-taskcode-0-16
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1034341
-tokens_implementacion: null
+tokens_implementacion: 15701507
 tokens_revision: null
 creado: 2026-12-17
 actualizado: 2026-12-17
@@ -52,12 +52,15 @@ Pendiente: en Topoplanet y TaskCodeTwo `revision_codex` vale siempre `false` y `
 | 2026-12-17T21:42:53Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T21:48:26Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T21:48:28Z | start | automatico | persona | 0.22.0 |
+| 2026-12-17T22:36:14Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T21:47:55Z | diseno | agente:a80b9f42c850c6d92,a525245b28f093a09,aee2f7009fc42c42c | 66 | 123264 | 886716 | 24295 | 44 | 1034341 | - | - |
+| 2026-12-17T22:36:14Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 8812 | 1763890 | 4461 | 0 | 1777177 | - | - |
+| 2026-12-17T22:36:14Z | implementacion | agente:aac19b19581ffd79d | 184 | 209991 | 13645546 | 68609 | 23 | 13924330 | - | - |
 
 ## Autorrevision
 
