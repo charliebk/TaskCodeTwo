@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-069b (en diseño), TASK-209a (en diseño)
-- **Listas para empezar:** TASK-065, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-208, TASK-210
+- **En marcha:** TASK-069b (en diseño)
+- **Listas para empezar:** TASK-065, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-208, TASK-209b, TASK-210
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -276,7 +276,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-74 de 87 terminadas.
+75 de 87 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -361,9 +361,9 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 20 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | media | — | lista para empezar |
 | — | TASK-207 | el lote no integra con la verificacion en rojo | simple | — | ✅ terminada |
 | 21 | TASK-208 | el lote se repite sin fin si una correccion no deja commit | simple | — | lista para empezar |
-| 22 | TASK-209a | modo de revision y review local (parte a de TASK-209) | alta | — | ▶ en diseño |
-| 23 | TASK-209b | auto sin parada (parte b de TASK-209) | alta | TASK-209a | espera a TASK-209a |
-| 24 | TASK-209c | finish con la rama ya mergeada (parte c de TASK-209) | alta | TASK-209b | espera a TASK-209b |
-| 25 | TASK-209d | TASK-206 en Ci (parte d de TASK-209) | alta | TASK-209c | espera a TASK-209c |
-| 26 | TASK-209e | guias (parte e de TASK-209) | alta | TASK-209d | espera a TASK-209d |
-| 27 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | media | — | lista para empezar |
+| — | TASK-209a | modo de revision y review local (parte a de TASK-209) | alta | — | ✅ terminada |
+| 22 | TASK-209b | auto sin parada (parte b de TASK-209) | alta | TASK-209a | lista para empezar |
+| 23 | TASK-209c | finish con la rama ya mergeada (parte c de TASK-209) | alta | TASK-209b | espera a TASK-209b |
+| 24 | TASK-209d | TASK-206 en Ci (parte d de TASK-209) | alta | TASK-209c | espera a TASK-209c |
+| 25 | TASK-209e | guias (parte e de TASK-209) | alta | TASK-209d | espera a TASK-209d |
+| 26 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | media | — | lista para empezar |

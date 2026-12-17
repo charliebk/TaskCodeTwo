@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2200900
 tokens_implementacion: 24467622
-tokens_revision: null
+tokens_revision: 11951317
 creado: 2026-12-16
 actualizado: 2026-12-17
 dependencias: []
@@ -48,6 +48,14 @@ Objetivo de la tarea entera:
 - 5 mutaciones en rojo (sin `evidencia_completa`; sin la validacion cruzada local + revisor; error de config colapsado a `Ci`; sin `InformeTarea::local`; config ilegible como suelo).
 - `cargo xtask verificar --perfil rapida` en verde (1008 tests).
 
+**Revision ronda 1** (rust-wasm-reviewer y code-quality-reviewer, aprobada; sin CRITICO ni IMPORTANTE; MENORES aceptados por ciclo corto):
+- rust MEN-1: la puerta 4D de `finish` no mira `origen`; un informe `local` viejo la satisface si la base pasa despues a `ci`. Pasa a TASK-209c (`finish` lee `origen`).
+- rust MEN-2 y MEN-3: sin test propio el endurecimiento de `aceptados_de_check` en la lectura del check de CI y la comprobacion `ronda_de_titulo` de `leer_salida_veredicto` (mutacion superviviente). Los tests van en TASK-209c.
+- rust MEN-4: `tc2 hallazgos ronda` sigue con su propio parseo de `raw_details` (ya anotado en desviaciones); aceptado.
+- rust MEN-5: el informe local no se vincula al commit ni a la tarea; riesgo ya aceptado en el plan.
+- calidad MEN-1 a MEN-3: fila F2-7 del plan general desfasada (13 claves; son 15), orden de las adendas en la cabecera del ADR F1-11, prosa en la linea de uso de `review`. Aceptados.
+- El aviso de 13 definiciones casi identicas de `taskctl review` es un falso positivo (mismo molde trivial de `match`).
+
 **Desviaciones**: el nombre y el nivel de la clave (`modo_revision`, primer nivel: dentro de `plataforma` obligaria a declarar `proveedor` y `api`). La config ilegible solo rechaza con `--informe`; sin el, `review` sigue como antes (suelo `ci` con aviso), para no bloquear el PR que arregla una config rota. `aceptados_de_check` exige ahora evidencia completa tambien al leer el check de GitHub. El subcomando `hallazgos anterior` mantiene su propio parseo de `raw_details` (no nombrado en el plan). `review <id-malo> extra` da `id-invalido` en vez de `argumentos-de-mas`. Hasta la parte b, `auto` en modo `local` se para con `revision-ia-sin-leer`; «auto no acaba en sin-revisor» es de la parte b.
 
 ## Transiciones
@@ -58,6 +66,7 @@ Objetivo de la tarea entera:
 | 2026-12-16T22:57:34Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-16T22:57:35Z | start | automatico | persona | 0.22.0 |
 | 2026-12-17T00:06:35Z | review | automatico | persona | 0.22.0 |
+| 2026-12-17T01:25:04Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -66,9 +75,18 @@ Objetivo de la tarea entera:
 | 2026-12-16T22:54:19Z | diseno | agente:aacc5ca92d3e1bdfc,a25312ec0a6a41ab6,a20df500a5a47b011,a18eeff84c5e0d224 | 96 | 249346 | 1907958 | 43500 | 73 | 2200900 | - | - |
 | 2026-12-17T00:06:35Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 12 | 7369 | 1426713 | 3891 | 0 | 1437985 | - | - |
 | 2026-12-17T00:06:35Z | implementacion | agente:a253b0aae2bca8559 | 216 | 905609 | 22035392 | 88420 | 14 | 23029637 | - | - |
+| 2026-12-17T00:47:45Z | revision | agente:a1dffa28809f6d6e2 | 142 | 184072 | 10189092 | 34028 | 6 | 10407334 | 1 | rust-wasm-reviewer |
+| 2026-12-17T00:47:45Z | revision | agente:a65687e02c3b9ae8e | 34 | 102034 | 1433603 | 8312 | 1 | 1543983 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 74c82bb7
 - code-quality-reviewer — 74c82bb7
 - 4D — 74c82bb7: helper buscado (lectura del check de GitHub extraida a `hallazgos::aceptados_de_check` y compartida; `config::falta` reutilizado en `de_base_o_suelo`), usos buscados (filtros `revisor_id != 0` de revision y puertas; lectores de `revision-ia-*`), criterios citados (los de la parte a), 5 tests mutados
+
+## Duracion
+
+- Estimada: 140 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 147 min
+- Paso de la hora: 147 min reales frente a 140 estimados
+- Cierre (finish): 2222 s, de 2026-12-17T00:48:02Z a 2026-12-17T01:25:04Z
