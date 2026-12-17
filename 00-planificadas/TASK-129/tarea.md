@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-18
-actualizado: 2026-11-18
+actualizado: 2026-12-17
 dependencias: []
 ---
 ## Objetivo
@@ -28,8 +28,11 @@ Decidir como sirve tc2 un panel web para cada programador (tc2 panel: el ejecuta
 
 Tarea F11-1 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 
+Reformulacion de Carlos (2026-12-17): el panel va en Vue y entra antes de la 2.0.0. No hay puerto fijo: varios proyectos pueden tener su panel a la vez en la misma maquina, asi que cada arranque busca un puerto libre.
+
 ## Criterios de aceptacion
 - [ ] Un ADR en docs/adr/ con alternativas (servidor embebido en tc2, pagina estatica generada, vista en la plataforma), decision y motivo
 - [ ] Fija el contrato JSON v1 que el servidor entrega a la pagina
 - [ ] Lista los bloques y estadisticas del panel de Topoplanet que se reproducen (tarjetas, tareas por estado, por hito, por dia, coste por tarea, horas, bloqueadas, avisos) y justifica cualquier diferencia
 - [ ] Seguridad: escucha solo en 127.0.0.1 con token, no escribe nada en el repo ni en la rama de estado y no expone secretos
+- [ ] Puerto: sin puerto fijo; cada arranque toma uno libre (127.0.0.1:0 o rango con reintento), deja URL, puerto y pid en el estado propio del proyecto (.git/taskcodetwo/), un segundo arranque en el mismo proyecto reutiliza o avisa del panel vivo y dos proyectos nunca chocan; `--puerto N` solo como opcion

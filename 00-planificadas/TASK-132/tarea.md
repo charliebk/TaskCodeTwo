@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-18
-actualizado: 2026-11-18
+actualizado: 2026-12-17
 dependencias: [TASK-129]
 ---
 ## Objetivo
@@ -32,3 +32,4 @@ Tarea F11-4 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 - [ ] tc2 panel abre el navegador con las pestanas Dashboard y Planificacion (test e2e)
 - [ ] Los ficheros de la web van embebidos en el ejecutable y el build sigue siendo reproducible (F2-1)
 - [ ] Funciona sin Node instalado y sin red en tiempo de ejecucion; tema claro y oscuro
+- [ ] Dos paneles de dos proyectos arrancan a la vez sin choque de puerto, cada uno en un puerto libre que se muestra al arrancar (test); con `--puerto N` ocupado falla con motivo

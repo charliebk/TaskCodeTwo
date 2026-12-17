@@ -19,8 +19,8 @@ tokens_diseno: 4710540
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
-actualizado: 2026-12-16
-dependencias: [TASK-069a, TASK-209e]
+actualizado: 2026-12-17
+dependencias: [TASK-069a, TASK-209e, TASK-093]
 ---
 ## Objetivo
 
@@ -30,7 +30,10 @@ Trabajar de principio a fin con `tc2 auto`, un PR por tarea, cinco tareas de Top
 
 Parada del 2026-12-16 (decisiones de Carlos): el piloto se reduce a cinco tareas y la parte c se cancela (sus metricas y su lista de comprobacion pasan aqui); una de las cinco es el arreglo del coste a 0 del panel de Topoplanet con el formato 2 (hallazgo B de la 069a: `herramientas/panel/src/lectura.rs` solo lee `modelo_sugerido` y el formato 2 lo guarda en `roles.implementacion.modelo`), dada de alta con `tc2`; las otras cuatro son TASK-022, 043, 044 y 045. Depende de TASK-209 (revision local y cierre sin puertas): sin ella `tc2 finish` no cierra en Topoplanet.
 
+Reformulacion de Carlos (2026-12-17): la parte b pasa a ser la sustitucion de TaskCode actual por TaskCodeTwo en Topoplanet sin perder datos. Primero un ensayo completo en un clon (en %LOCALAPPDATA%\pruebas-claude\taskcodetwo\task-069b): `tc2 actualizar` con el informe sin perdida de la TASK-212 (recuperando lo que la 069a ya descarto), desinstalacion de la 0.16 (TASK-093) y las cinco tareas con `tc2 auto`. Despues, con el visto bueno de Carlos, lo mismo en el repo real. Depende de TASK-093.
+
 ## Criterios de aceptacion
+- [ ] En un clon de Topoplanet: informe sin perdida en verde (0 datos perdidos, incluido lo recuperado de la 069a) y desinstalacion de la 0.16 sin rastro; despues lo mismo en el repo real con el visto bueno de Carlos
 - [ ] Cinco tareas de Topoplanet elegidas por Carlos, trabajadas de principio a fin con la 2.0 (`plan`, `approve` por Carlos, `start`, `review`, `finish` con merge de Carlos), con la version de `tc2` en sus `## Transiciones`
 - [ ] Tabla de tokens por fase, minutos, rondas y hallazgos (5 de la 2.0 frente a las 5 ultimas de la 0.16 por fecha de `finish`), reproducible con `tc2 metricas --json --repo <Topoplanet>` y el filtro escrito
 - [ ] Lista de comprobacion de F9-7, RR-13 y RR-04 con su evidencia (linea o SHA)

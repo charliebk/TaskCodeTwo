@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
-actualizado: 2026-12-16
+actualizado: 2026-12-17
 dependencias: []
 ---
 ## Objetivo
@@ -30,3 +30,5 @@ Hallazgos de la TASK-069a sobre el Topoplanet real ya migrado (decision de Carlo
 - [ ] `tc2 doctor` da ok en exclude, gitignore y versionar cuando las lineas y ficheros estan (incluido el caso de un proyecto migrado con `tc2 actualizar`), con test que reproduce el caso de Topoplanet y mutacion
 - [ ] `tc2 doctor` avisa con arreglo cuando el worktree de estado tiene cambios sin guardar (p. ej. un fichero borrado), con test
 - [ ] docs/guia.md y docs/guia.en.md avisan de no cambiar el principal a un commit anterior a la migracion con `tareas/` montado, con el test de referencia.rs ajustado si aplica
+- [ ] El «Atajo» de docs/guia.md y docs/guia.en.md dice que en `modo_revision: local` `/auto` para tambien en el merge de la persona (MEN-3 de calidad de TASK-209e)
+- [ ] Test del atajo de idempotencia de `revisado_en_ci` en finish: informe Ci verde ya guardado, tarea aun en-revision y plataforma `Nada` cierra; anularlo da rojo (MEN-1 de rust de TASK-209d)
