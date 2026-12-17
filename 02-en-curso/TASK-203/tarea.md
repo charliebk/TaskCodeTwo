@@ -27,8 +27,19 @@ dependencias: []
 Hallazgo de riesgos en el diseno de TASK-202: sin --plugin, de_instalados (seleccion/catalogo.rs) suma las revisoras de los dos plugins y casar (seleccion/mod.rs) no deduplica por nombre; con 2 dominios n=4>3 y S09 sustituye las especificas por la generica. Decision de Carlos (2026-12-15): tarea aparte; la CI no se ve afectada porque pasa --plugin.
 
 ## Criterios de aceptacion
-- [ ] Con los dos plugins instalados (fixture con ambos en de_instalados), tc2 revisoras elige cada revisora una sola vez, con preferencia por taskcodetwo, y n cuenta revisoras distintas (test en crates/tc2/tests/revisoras.rs)
-- [ ] Con un solo plugin instalado, la seleccion no cambia respecto a hoy (tests existentes de seleccion en verde)
+- [x] Con los dos plugins instalados (fixture con ambos en de_instalados), tc2 revisoras elige cada revisora una sola vez, con preferencia por taskcodetwo, y n cuenta revisoras distintas (test en crates/tc2/tests/revisoras.rs)
+- [x] Con un solo plugin instalado, la seleccion no cambia respecto a hoy (tests existentes de seleccion en verde)
+
+## Resultado
+
+Implementado en e7813a76 (fix) y 6042977b (test); `cargo test -p tc2 --test revisoras` 11/11, unitarios de `seleccion` e `inventario` 37/37 y `cargo xtask verificar --perfil rapida` en verde.
+
+- `seleccion/catalogo.rs`: `de_instalados` devuelve `sin_repetir_nombre(salida)`, que ordena por (nombre tras `plugin:`, si es de un plugin distinto de `taskcodetwo`, la `Revisora` entera) y deduplica por nombre: el mismo nombre de varios plugins se queda con el de `taskcodetwo`; sin el, el de menor id; no depende del orden de lectura. Prefijo exacto (`taskcodetwox:` es ajeno). Reutiliza `crate::recursos::PLUGIN`. `Catalogo::nuevo` y el camino con `--plugin` sin cambios. De los dos usos, `orden.rs:132` se arregla e `inventario.rs:1370` (un plugin) no cambia.
+- Tests: unitario en `el_catalogo_no_depende_del_orden` (preferencia, menor id y orden inverso) e integracion `dos_plugins_con_las_mismas_revisoras_dan_cada_una_una_vez` (sin `--plugin`, `taskcodetwo` real y `taskcode-plugin` de fixture; diff de dos dominios da `taskcodetwo:angular-vue-reviewer` y `taskcodetwo:rust-wasm-reviewer`). 3 mutaciones con rojo observado: sin deduplicar (la integracion reproduce el fallo original, cae en la generica), preferir el otro plugin, depender del orden (solo el unitario).
+
+Desviaciones: un id sin `:` usa el id entero como nombre (no ocurre en `de_instalados`).
+
+Pendiente: dos plugins de terceros con el mismo nombre de skill dejan solo la de menor id (previsto); la huella del catalogo cambia con los dos plugins instalados.
 
 ## Transiciones
 
@@ -37,3 +48,8 @@ Hallazgo de riesgos en el diseno de TASK-202: sin --plugin, de_instalados (selec
 | 2026-12-17T19:59:17Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T20:00:12Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-17T20:00:13Z | start | automatico | persona | 0.22.0 |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 6042977b
+- 4D — 6042977b: helper buscado (de_instalados, de_carpeta, Catalogo::nuevo, recursos::PLUGIN), usos buscados (de_instalados en orden.rs e inventario.rs), criterios citados, 3 tests mutados
