@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1017115
 tokens_implementacion: 16428253
-tokens_revision: null
+tokens_revision: 2166946
 creado: 2026-12-16
 actualizado: 2026-12-17
 dependencias: []
@@ -43,6 +43,8 @@ Desviaciones: el test de integracion hace una correccion con commit y otra sin c
 
 Pendiente: posible falso positivo en modo CI si la revision del head nuevo termina pero no se puede leer y `review` devuelve el informe previo con su sha viejo (sin probar); `--reanudar` tras apartar por este motivo sin probar; `tc2 auto` suelto fuera por decision de Carlos.
 
+Revision ronda 1 (commit 84bbc8c3), rust-wasm-reviewer: aprobada con correcciones; fmt, clippy `-D warnings`, `--lib lote::` 34/34 y `--test lote` 20/20 en verde; 5 mutaciones en rojo. MENORES aceptados (ciclo corto): MEN-1 el falso positivo en modo CI ya declarado en Pendiente (correccion posible: comparar tambien `punta_de(id)`); MEN-2 el filtro de `delegar` en el brazo `Parar` no tiene test (solo importa con `diario=no-escrito`); MEN-3 `correcciones` ~ `integradas`, envolturas sobre `de_clase`.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -51,6 +53,7 @@ Pendiente: posible falso positivo en modo CI si la revision del head nuevo termi
 | 2026-12-17T17:41:24Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T17:41:25Z | start | automatico | persona | 0.22.0 |
 | 2026-12-17T19:01:44Z | review | automatico | persona | 0.22.0 |
+| 2026-12-17T19:59:06Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -59,8 +62,16 @@ Pendiente: posible falso positivo en modo CI si la revision del head nuevo termi
 | 2026-12-17T17:39:40Z | diseno | agente:a7d0183b463718808 | 38 | 80100 | 926954 | 10023 | 22 | 1017115 | - | - |
 | 2026-12-17T19:01:44Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 18 | 12477 | 1634508 | 4167 | 0 | 1651170 | - | - |
 | 2026-12-17T19:01:44Z | implementacion | agente:a67780aaa310e47b8 | 196 | 591523 | 14142140 | 43224 | 36 | 14777083 | - | - |
+| 2026-12-17T19:23:08Z | revision | agente:aee63d8883a3c43ac | 42 | 115871 | 2038894 | 12139 | 10 | 2166946 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 8d187ca1
 - 4D — 8d187ca1: helper buscado (paso::efecto, apartar_o_parar, Anotar, Diario::de_clase, clave sha de auto), usos buscados (lectores del diario en informe.rs y mod.rs, brazo Parar), criterios citados, 8 tests mutados
+
+## Duracion
+
+- Estimada: 90 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 138 min
+- Paso de la hora: 138 min reales frente a 90 estimados
+- Cierre (finish): 2154 s, de 2026-12-17T19:23:12Z a 2026-12-17T19:59:06Z
