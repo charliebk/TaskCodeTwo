@@ -148,6 +148,62 @@ pub(crate) fn partir(texto: &str) -> Result<Partes<'_>, ErrorTarea> {
     })
 }
 
+/// Sangria de una entrada de un mapa anidado en bloque ([`anidar`]).
+const SANGRIA: &str = "  ";
+
+/// El error de un mapa anidado que no tiene la forma de [`anidar`].
+pub(crate) const FORMA_ANIDADA: &str =
+    "se espera un mapa en bloque con cada clave sangrada dos espacios";
+
+/// Las entradas `entradas` (clave y texto crudo de primer nivel, como las
+/// da [`partir`]) como el mapa en bloque `clave:`: cada linea no vacia
+/// sangrada [`SANGRIA`]. [`desanidar`] lo deshace byte a byte.
+pub(crate) fn anidar(clave: &str, entradas: &[(String, String)]) -> String {
+    let mut s = format!("{clave}:\n");
+    for (_, crudo) in entradas {
+        for l in crudo.split_inclusive('\n') {
+            if l != "\n" {
+                s.push_str(SANGRIA);
+            }
+            s.push_str(l);
+        }
+    }
+    s
+}
+
+/// Las entradas del mapa en bloque `crudo` de la clave `clave`, como las
+/// escribe [`anidar`]: `clave:` sola en su linea y cada linea no vacia con
+/// [`SANGRIA`] delante; una linea que tras ella empieza por blanco o `#`
+/// sigue a la entrada anterior. Otra forma es un error: lo que se reescribe
+/// tiene que salir byte a byte igual.
+pub(crate) fn desanidar(clave: &str, crudo: &str) -> Result<Vec<(String, String)>, ErrorTarea> {
+    let forma = || ErrorTarea::en(clave, FORMA_ANIDADA);
+    let mut lineas = crudo.split_inclusive('\n');
+    if lineas.next().map(|l| l.trim_end()) != Some(&format!("{clave}:")) {
+        return Err(forma());
+    }
+    let mut entradas: Vec<(String, String)> = Vec::new();
+    for l in lineas {
+        let resto = if l == "\n" {
+            l
+        } else {
+            l.strip_prefix(SANGRIA).ok_or_else(forma)?
+        };
+        if resto == "\n" || resto.starts_with([' ', '\t', '#']) {
+            entradas.last_mut().ok_or_else(forma)?.1.push_str(resto);
+            continue;
+        }
+        match resto.split_once(':') {
+            Some((k, _)) if clave_admitida(k) => entradas.push((k.to_owned(), resto.to_owned())),
+            _ => return Err(forma()),
+        }
+    }
+    if entradas.is_empty() {
+        return Err(forma());
+    }
+    Ok(entradas)
+}
+
 /// Valida el YAML entero y decodifica las claves conocidas en `T` (las
 /// desconocidas se validan como YAML y se ignoran: las conserva [`partir`]).
 pub(crate) fn decodificar<T: DeserializeOwned>(yaml: &str) -> Result<T, ErrorTarea> {

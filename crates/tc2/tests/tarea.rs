@@ -388,10 +388,10 @@ fn comprobar_corpus(dir: &Path) -> usize {
             f.display()
         );
         assert!(
-            m.desconocidas.is_empty(),
+            m.desconocidas().is_empty(),
             "{}: {:?}",
             f.display(),
-            m.desconocidas
+            m.desconocidas()
         );
     }
     ficheros.len()
