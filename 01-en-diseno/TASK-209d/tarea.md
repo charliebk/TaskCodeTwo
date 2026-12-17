@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
-actualizado: 2026-12-16
+actualizado: 2026-12-17
 dependencias: [TASK-209c]
 ---
 ## Objetivo
@@ -34,3 +34,9 @@ Amplia el puerto para leer el check `revision-ia` de un PR mergeado (head que ca
 ## Notas de partes anteriores
 
 - De la revision de TASK-209c (MEN-2): `lote::fin` construye `Terminar` con el suelo `Ci{origen:None}`; si esta parte hace que el lote lea el modo de la base, revisarlo (hoy el lote rechaza `modo_revision: local`).
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-17T11:30:46Z | plan | automatico | persona | 0.22.0 |
