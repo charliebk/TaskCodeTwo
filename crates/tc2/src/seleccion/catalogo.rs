@@ -28,6 +28,7 @@ use serde::Deserialize;
 use crate::contrato::Informe;
 use crate::git::{Git, Subcomando};
 use crate::inventario::{self, Entrada, Incidencia, Inventario, MAX_CABECERA, Origen, Tipo};
+use crate::recursos::PLUGIN;
 
 /// Roles que puede declarar una entrada del catalogo.
 pub const ROLES: [&str; 3] = ["revisor", "diseno", "ejecucion"];
@@ -241,6 +242,10 @@ pub fn de_carpeta(skills: &Path, prefijo: &str, origen: &Origen) -> Lectura {
 /// la instalacion que vale para el `scope` de este proyecto), sin volver a
 /// leer `installed_plugins.json`. Los sincronizados de claude.ai no se leen
 /// (no traen revisoras con metadatos).
+///
+/// La misma skill en varios plugins (p. ej. `taskcode-plugin` y
+/// `taskcodetwo` instalados a la vez) entra una sola vez
+/// ([`sin_repetir_nombre`], TASK-203).
 pub fn de_instalados(inv: &Inventario) -> Vec<Revisora> {
     let mut salida = Vec::new();
     for p in inv.plugins() {
@@ -254,7 +259,22 @@ pub fn de_instalados(inv: &Inventario) -> Vec<Revisora> {
         salida
             .extend(de_carpeta(&dir.join("skills"), &format!("{}:", p.nombre), &origen).revisoras);
     }
-    salida
+    sin_repetir_nombre(salida)
+}
+
+/// Una entrada por nombre de skill (lo que va tras `plugin:`): la del
+/// plugin [`PLUGIN`] si la trae; si no, la primera por orden (id y demas
+/// campos), asi que el resultado no depende del orden de lectura.
+fn sin_repetir_nombre(mut entradas: Vec<Revisora>) -> Vec<Revisora> {
+    let nombre = |r: &Revisora| {
+        r.id.split_once(':')
+            .map_or(r.id.as_str(), |(_, n)| n)
+            .to_owned()
+    };
+    let ajena = |r: &Revisora| r.id.split_once(':').map(|(p, _)| p) != Some(PLUGIN);
+    entradas.sort_by_cached_key(|r| (nombre(r), ajena(r), r.clone()));
+    entradas.dedup_by(|b, a| nombre(a) == nombre(b));
+    entradas
 }
 
 /// El tipo y el nombre de carpeta o fichero de una ruta del proyecto:
@@ -418,6 +438,24 @@ mod tests {
             umbral_dominios: None,
             ruta: String::new(),
         };
+        // TASK-203: la misma skill en dos plugins entra una vez, la de
+        // `taskcodetwo` si esta (no `taskcodetwox`); si no, la de menor id,
+        // lea en el orden que lea.
+        let leidas = vec![
+            r("taskcode-plugin:x"),
+            r("taskcodetwo:x"),
+            r("b:y"),
+            r("a:y"),
+            r("taskcodetwox:z"),
+            r("c:z"),
+        ];
+        let ids = |v: Vec<Revisora>| -> Vec<String> {
+            sin_repetir_nombre(v).into_iter().map(|r| r.id).collect()
+        };
+        let mut al_reves = leidas.clone();
+        al_reves.reverse();
+        assert_eq!(ids(leidas), ["taskcodetwo:x", "a:y", "c:z"]);
+        assert_eq!(ids(al_reves), ["taskcodetwo:x", "a:y", "c:z"]);
         let a = Catalogo::nuevo(vec![r("b"), r("a"), r("b")]);
         let b = Catalogo::nuevo(vec![r("a"), r("b")]);
         assert_eq!(a, b);
