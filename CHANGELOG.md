@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-211 (feature) — Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0 (2026-12-17)
 - TASK-203 (fix) — Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez (2026-12-17)
 - TASK-208 (fix) — el lote se repite sin fin si una correccion no deja commit (2026-12-17)
 - TASK-209e (feature) — guias (parte e de TASK-209) (2026-12-17)

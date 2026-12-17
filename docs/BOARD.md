@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-17. No editar a mano.
 
-## Planificadas (00-planificadas) — 23
+## Planificadas (00-planificadas) — 22
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -26,7 +26,6 @@ TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)           
 TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR      (sin asignar)
 TASK-205   carril sin pull_request_target (bloqueado por defecto en repos publicos)                         (sin asignar)
 TASK-210   doctor sin avisos falsos tras migrar y aviso del worktree de estado                              (sin asignar)
-TASK-211   Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0                                        (sin asignar)
 TASK-212   actualizar conserva todo y demuestra que no pierde datos                                         (sin asignar)
 TASK-213   Estudio y prototipo del dashboard del panel con datos reales                                     (sin asignar)
 TASK-214   GitLab: finish lee el status revision-ia tras un merge a mano                                    (sin asignar)
@@ -40,7 +39,7 @@ ID         Titulo                                                       Asignado
 TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 226
+## Terminadas (04-terminadas) — 227
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -271,4 +270,5 @@ TASK-209b  auto sin parada (parte b de TASK-209)                                
 TASK-209c  finish con la rama ya mergeada (parte c de TASK-209)                                                                         charlie.bk@gmail.com
 TASK-209d  TASK-206 en Ci (parte d de TASK-209)                                                                                         charlie.bk@gmail.com
 TASK-209e  guias (parte e de TASK-209)                                                                                                  charlie.bk@gmail.com
+TASK-211   Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0                                                                    charlie.bk@gmail.com
 ```

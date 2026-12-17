@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, adr]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-211-inventario-sin-perdida-de-taskcode-0-16
 asignado_a: charlie.bk@gmail.com
@@ -55,6 +55,7 @@ Revision ronda 1 (commit 4b6dc817), code-quality-reviewer: aprobada con correcci
 | 2026-12-17T21:48:26Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T21:48:28Z | start | automatico | persona | 0.22.0 |
 | 2026-12-17T22:36:14Z | review | automatico | persona | 0.22.0 |
+| 2026-12-17T22:43:46Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -78,3 +79,9 @@ Revision ronda 1 (commit 4b6dc817), code-quality-reviewer: aprobada con correcci
 ## Verificacion de documentacion
 
 - 2026-12-17T22:43:34Z: la tarea solo cambia documentacion (17 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
+
+## Duracion
+
+- Estimada: 150 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 55 min
+- Cierre (finish): 12 s, de 2026-12-17T22:43:34Z a 2026-12-17T22:43:46Z
