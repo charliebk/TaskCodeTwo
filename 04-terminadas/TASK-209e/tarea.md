@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -57,6 +57,7 @@ Revision ronda 1 (commit accedff8):
 | 2026-12-17T15:16:48Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T15:16:49Z | start | automatico | persona | 0.22.0 |
 | 2026-12-17T16:20:55Z | review | automatico | persona | 0.22.0 |
+| 2026-12-17T17:05:31Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -73,7 +74,15 @@ Revision ronda 1 (commit accedff8):
 - rust-wasm-reviewer — ccc2d786
 - code-quality-reviewer — ccc2d786
 - 4D — ccc2d786: helper buscado (guias_dicen_lo_que_exige_a_la_persona, pos, GUIAS, tramo por \n#), usos buscados (frase vieja en guias, skills y docs), criterios citados, 6 tests mutados
+- 4D menores — 1d57415a: usos buscados (merge commit en las dos guias, lineas 84 y 89), 2 tests mutados
 
 ## Verificacion ligera
 
 - 2026-12-17T16:26:02Z: ronda 1; commit revisado accedff8166b359b26a93b7be82a5072d3e510d3; commit verificado 1d57415af64f22432fe07ead64dea2181ff22050; ficheros: crates/tc2/tests/referencia.rs; corregidos: MEN-1; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 50 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 109 min
+- Paso de la hora: 109 min reales frente a 50 estimados
+- Cierre (finish): 2356 s, de 2026-12-17T16:26:15Z a 2026-12-17T17:05:31Z
