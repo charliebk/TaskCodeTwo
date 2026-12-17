@@ -20,7 +20,7 @@ en Vue entran antes de la 2.0.0.
 | 2 | TASK-209d | TASK-206 en Ci: puerto `Plataforma` ampliado en GitHub y GitLab | 209c | Si el diseno trae decisiones | terminada (9f67ca29) |
 | 3 | TASK-209e | Guias del modo sin puertas | 209d | No | terminada (d54c5b8f) |
 | 4 | TASK-208 | El lote se repite sin fin si una correccion no deja commit | - | No | terminada (2db1784b) |
-| 5 | TASK-203 | Revisoras duplicadas con los dos plugins instalados | - | No | pendiente |
+| 5 | TASK-203 | Revisoras duplicadas con los dos plugins instalados | - | No | terminada (7d5eabc7) |
 | 6 | TASK-211 | Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0 | - | No | pendiente |
 | 7 | TASK-212 | `actualizar` conserva todo y demuestra que no pierde datos | 211 | No | pendiente |
 | 8 | TASK-093 | Desinstalacion limpia de TaskCode 0.16, solo tras el informe sin perdida | 212 | No | pendiente |
