@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-209c — finish con la rama ya mergeada (parte c de TASK-209) · etiquetas: cli, github · rama feature/task-209-revision-local-y-cierre-sin-puertas · terminada 2026-12-17 · tareas/04-terminadas/TASK-209c/
 - TASK-209b — auto sin parada (parte b de TASK-209) · etiquetas: cli, github · rama feature/task-209-revision-local-y-cierre-sin-puertas · terminada 2026-12-17 · tareas/04-terminadas/TASK-209b/
 - TASK-209a — modo de revision y review local (parte a de TASK-209) · etiquetas: cli, github · rama feature/task-209-revision-local-y-cierre-sin-puertas · terminada 2026-12-17 · tareas/04-terminadas/TASK-209a/
 - TASK-069a — Topoplanet migrado de verdad (parte a de TASK-069) · etiquetas: (sin etiquetas) · rama feature/task-069-f9-7-piloto-topoplanet-actualizado · terminada 2026-12-16 · tareas/04-terminadas/TASK-069a/

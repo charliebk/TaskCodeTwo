@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-209c (en diseño), TASK-069b (en diseño)
+- **En marcha:** TASK-209d (en diseño), TASK-069b (en diseño)
 - **Listas para empezar:** TASK-065, TASK-093, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-203, TASK-205, TASK-208, TASK-210
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -136,7 +136,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | ✅ terminada |
 | — | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | ✅ terminada |
 | — | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | ✅ terminada |
-| 22 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064c, TASK-069b | espera a TASK-069b |
+| 21 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064c, TASK-069b | espera a TASK-069b |
 
 ## H5 — Verificación sin redundancia
 
@@ -255,9 +255,9 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-204 | E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b) | simple | TASK-202b | ✅ terminada |
 | — | TASK-091a | ampliar lote.rs a 10 tareas (parte a de TASK-091) | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ✅ terminada |
 | — | TASK-091b | lote real de 4 tareas en el E2E (parte b de TASK-091) | — | TASK-091a | ✅ terminada |
-| 21 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | — | TASK-069a, TASK-209e | ▶ en diseño |
-| 23 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069b | espera a TASK-040, TASK-069b |
-| 24 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-069b, TASK-071b, TASK-092, TASK-093 | espera a TASK-069b, TASK-092, TASK-093 |
+| 20 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | — | TASK-069a, TASK-209e | ▶ en diseño |
+| 22 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069b | espera a TASK-040, TASK-069b |
+| 23 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-069b, TASK-071b, TASK-092, TASK-093 | espera a TASK-069b, TASK-092, TASK-093 |
 
 ## H11 — Panel web: dashboard y planificación
 
@@ -276,7 +276,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 
 ## H0 — H0
 
-76 de 87 terminadas.
+77 de 87 terminadas.
 
 | Paso | Tarea | Título | Complejidad | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -363,7 +363,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 17 | TASK-208 | el lote se repite sin fin si una correccion no deja commit | simple | — | lista para empezar |
 | — | TASK-209a | modo de revision y review local (parte a de TASK-209) | alta | — | ✅ terminada |
 | — | TASK-209b | auto sin parada (parte b de TASK-209) | alta | TASK-209a | ✅ terminada |
-| 18 | TASK-209c | finish con la rama ya mergeada (parte c de TASK-209) | alta | TASK-209b | ▶ en diseño |
-| 19 | TASK-209d | TASK-206 en Ci (parte d de TASK-209) | alta | TASK-209c | espera a TASK-209c |
-| 20 | TASK-209e | guias (parte e de TASK-209) | alta | TASK-209d | espera a TASK-209d |
-| 25 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | media | — | lista para empezar |
+| — | TASK-209c | finish con la rama ya mergeada (parte c de TASK-209) | alta | TASK-209b | ✅ terminada |
+| 18 | TASK-209d | TASK-206 en Ci (parte d de TASK-209) | alta | TASK-209c | ▶ en diseño |
+| 19 | TASK-209e | guias (parte e de TASK-209) | alta | TASK-209d | espera a TASK-209d |
+| 24 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | media | — | lista para empezar |
