@@ -58,6 +58,9 @@ const CONFIG_MANUAL: &str = "---\nformato: 2\nmodo_flujo: manual\nplataforma:\n 
 
 const RAMA: &str = "lote/noche";
 
+/// Sin puertas (TASK-209b; `modo_revision: local` no admite `revisor_id`).
+const CONFIG_LOCAL: &str = "---\nformato: 2\nmodo_flujo: automatico\nmodo_revision: local\n";
+
 /// La plataforma doble: un PR por (rama, base), la CI doble y el merge por
 /// API hecho en un clon aparte y empujado al bare.
 struct Ci {
@@ -917,6 +920,38 @@ fn sin_origen_o_sin_leer_la_verificacion_para_sin_integrar() {
             "{motivo}: {diario}"
         );
     }
+}
+
+/// TASK-209b: sin puertas (`modo_revision: local`) mergea la persona; el
+/// lote no da paso, con su motivo, antes de tocar nada: ni rama del lote,
+/// ni `auto`, ni PR, ni integracion.
+#[test]
+fn sin_puertas_el_lote_no_da_paso() {
+    let f = Fixture::nueva("lote-sin-puertas");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG_LOCAL, &[("Uno", None)]);
+    let b = bucle(&f, &g, &bare, &clon, false);
+    let lineas = b.correr(&pedido(&["TASK-001"]), 100, None);
+    assert_eq!(lineas.len(), 1);
+    let fin = &lineas[0];
+    assert_eq!(
+        (
+            fin.resultado,
+            fin.valor("etapa"),
+            fin.valor("accion"),
+            fin.valor("motivo")
+        ),
+        (
+            Resultado::Rechazada,
+            Some("parar"),
+            Some("detener"),
+            Some("lote-sin-modo-local")
+        ),
+        "{}",
+        fin.linea()
+    );
+    assert!(b.ci.prs.borrow().is_empty() && b.ci.integradas.borrow().is_empty());
+    assert_eq!(f.crudo(&bare, &["branch", "--list", RAMA]).trim(), "");
 }
 
 /// El progreso del lote `noche` en el clon.
