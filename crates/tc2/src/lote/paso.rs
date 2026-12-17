@@ -89,6 +89,7 @@ pub fn efecto(motivo: &str) -> Efecto {
         "vuelve-a-plan" => Efecto::Apartar("decide-durante-el-lote"),
         "interferida-rama" => Efecto::Apartar("interferida-rama"),
         "interferida-cas" => Efecto::Apartar("interferida-cas"),
+        CORRECCION_SIN_COMMIT => Efecto::Apartar(CORRECCION_SIN_COMMIT),
         _ => Efecto::Parar,
     }
 }
@@ -160,6 +161,25 @@ pub fn tras_auto(i: &Informe) -> TrasAuto {
         };
     }
     TrasAuto::Parar(motivo.to_owned())
+}
+
+/// Motivo de la parada de una tarea cuya correccion no dejo commit
+/// (TASK-208); [`efecto`] la aparta.
+pub const CORRECCION_SIN_COMMIT: &str = "correccion-sin-commit";
+
+/// Si la linea `i` de `tc2 auto` vuelve a delegar una correccion sobre el
+/// sha de la ultima correccion delegada de la tarea, `previa` (TASK-208): el
+/// agente no dejo commit y repetirla seria un bucle sin fin. Una
+/// `delegar=correccion` sin `sha` (o con uno que no es un sha) tambien lo
+/// es: sin el no se sabe si hubo commit y se cierra en fallo.
+pub fn correccion_sin_commit(i: &Informe, previa: Option<&str>) -> bool {
+    if i.valor("delegar") != Some("correccion") {
+        return false;
+    }
+    match i.valor("sha").filter(|s| es_sha(s)) {
+        Some(sha) => previa == Some(sha),
+        None => true,
+    }
 }
 
 #[cfg(test)]
@@ -271,6 +291,66 @@ mod tests {
         ] {
             assert_eq!(efecto(motivo), Efecto::Apartar(apartada), "{motivo}");
         }
+    }
+
+    /// Una linea de `auto` que delega `delegar`, con `sha` si lo hay.
+    fn delega(delegar: &str, sha: Option<&str>) -> Informe {
+        let i = auto(Resultado::Ok, "continuar", "").con("delegar", delegar);
+        match sha {
+            Some(sha) => i.con("sha", sha),
+            None => i,
+        }
+    }
+
+    /// TASK-208: una correccion delegada otra vez sobre el mismo sha es una
+    /// correccion sin commit, y aparta la tarea; con otro sha, sin una
+    /// previa o con otra delegacion, no.
+    #[test]
+    fn correccion_sin_commit_y_su_efecto() {
+        let s = "c".repeat(40);
+        let otro = "d".repeat(40);
+        let corr = delega("correccion", Some(s.as_str()));
+        assert!(
+            correccion_sin_commit(&corr, Some(s.as_str())),
+            "mismo sha: sin commit"
+        );
+        assert!(
+            !correccion_sin_commit(&corr, Some(otro.as_str())),
+            "otro sha: hubo commit"
+        );
+        assert!(
+            !correccion_sin_commit(&corr, None),
+            "sin previa: primera correccion"
+        );
+        let imp = delega("implementacion", Some(s.as_str()));
+        assert!(
+            !correccion_sin_commit(&imp, Some(s.as_str())),
+            "implementacion no es correccion"
+        );
+        assert_eq!(
+            efecto(CORRECCION_SIN_COMMIT),
+            Efecto::Apartar("correccion-sin-commit")
+        );
+    }
+
+    /// TASK-208 (decidido por la persona): una `delegar=correccion` sin sha,
+    /// o con uno que no lo es, se cierra en fallo (correccion sin commit,
+    /// aunque no haya previa); sin sha, otra delegacion no.
+    #[test]
+    fn correccion_sin_sha_cierra_en_fallo() {
+        let s = "c".repeat(40);
+        for sha in [None, Some("abc")] {
+            for previa in [None, Some(s.as_str())] {
+                assert!(
+                    correccion_sin_commit(&delega("correccion", sha), previa),
+                    "sin sha {sha:?}, previa {previa:?}: cierra en fallo"
+                );
+            }
+        }
+        assert!(
+            !correccion_sin_commit(&delega("implementacion", None), None),
+            "implementacion sin sha no es correccion"
+        );
     }
 
     /// C2 de TASK-087b: lo del entorno, del lote o desconocido para el lote.

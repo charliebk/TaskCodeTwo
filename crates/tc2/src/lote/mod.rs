@@ -26,7 +26,10 @@
 //!   revisado, tras comprobar que la rama en `origin` sigue en el); una
 //!   parada de la tarea ([`paso::efecto`], D6 de TASK-087) la aparta con sus
 //!   dependientes (`apartar`, una transaccion) y el lote sigue; cualquier
-//!   otra **para el lote** y anota `parada`;
+//!   otra **para el lote** y anota `parada`. Cada `delegar=correccion` se
+//!   anota en el diario (`correccion`, con el sha revisado); si `auto` la
+//!   vuelve a pedir sobre ese sha (o sin sha), el agente no dejo commit y
+//!   la tarea se aparta con `correccion-sin-commit` (TASK-208);
 //! - `final`: con todas integradas o apartadas (y alguna integrada), el PR
 //!   de `lote/<nombre>` contra `develop` (`pr-final`), con el informe del
 //!   lote ([`informe::informe`], TASK-087e) como cuerpo; sin ninguna
@@ -902,10 +905,36 @@ impl<'a> Lote<'a> {
         ))
     }
 
-    /// Un paso de `auto` sobre `id` y lo que toca con su linea.
+    /// Un paso de `auto` sobre `id` y lo que toca con su linea. TASK-208:
+    /// una correccion que `auto` vuelve a pedir sobre el sha de la ultima
+    /// delegada (o sin sha) es una parada `correccion-sin-commit`, que
+    /// [`Self::apartar_o_parar`] aparta; si no, la correccion se anota en el
+    /// diario (`correccion`, con el sha) antes de pasar la linea.
     fn tarea(&self, id: &str) -> Result<Informe, Informe> {
         let a = crate::auto::auto_con(self.e, id, true);
-        match paso::tras_auto(&a) {
+        let correcciones = self
+            .diario
+            .as_ref()
+            .map(Diario::correcciones)
+            .unwrap_or_default();
+        let previa = correcciones
+            .iter()
+            .rev()
+            .find(|(t, _)| *t == id)
+            .map(|(_, sha)| *sha);
+        let tras = if paso::correccion_sin_commit(&a, previa) {
+            TrasAuto::Parar(paso::CORRECCION_SIN_COMMIT.to_owned())
+        } else {
+            if a.valor("delegar") == Some("correccion")
+                && let Some(sha) = a.valor("sha")
+            {
+                let mut e = Evento::nuevo(diario::CORRECCION, self.e.base.ahora).de(id);
+                e.sha = Some(sha.to_owned());
+                self.anotar(vec![e])?;
+            }
+            paso::tras_auto(&a)
+        };
+        match tras {
             TrasAuto::Seguir => {
                 let mut i = Informe::nuevo(NOMBRE, a.resultado)
                     .con("etapa", "tarea")
@@ -924,7 +953,10 @@ impl<'a> Lote<'a> {
                 i.claves.extend(
                     a.claves
                         .into_iter()
-                        .filter(|(k, _)| !["id", "accion", "motivo"].contains(&k.as_str())),
+                        // Sin `delegar`: una parada no delega (TASK-208).
+                        .filter(|(k, _)| {
+                            !["id", "accion", "motivo", "delegar"].contains(&k.as_str())
+                        }),
                 );
                 i.diagnostico = a.diagnostico;
                 Ok(i)
