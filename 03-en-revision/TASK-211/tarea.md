@@ -45,6 +45,8 @@ Desviaciones: el ensayo de recuperacion son lecturas de git sobre Topoplanet (si
 
 Pendiente: en Topoplanet y TaskCodeTwo `revision_codex` vale siempre `false` y `ultimo_commit_revisado` `null` (se recuperan por fidelidad); ajustar el criterio 1 de TASK-212 (CHANGELOG se queda en el proyecto) y TASK-093 (`logs/` es del proyecto, no se borra); no verificado que la 0.16 borre `.git/taskcode/` (el riesgo real es reclonar antes de copiarlo); `fm:estado` distinto de la carpeta iria a `legado.estado` (TASK-212); sin equivalente verificado en la 2.0 para la mayoria de claves retiradas (van a legado).
 
+Revision ronda 1 (commit 4b6dc817), code-quality-reviewer: aprobada con correcciones. Reprodujo el contraste (`sin-fila=0` en clon y en el repo real), 5 mutaciones de filas en rojo, las cifras de Topoplanet (`80a9f67^1 = 267673e`, 1200 tareas, 2400 claves, 0/0/0 con `80a9f67^2`) y todas las lineas de codigo citadas salvo una. MEN-1 corregido en 4a4ea837 (la fila 81 citaba la desinstalacion como si instalara la status line; ahora cita `init/inventario.rs:428`, `pegar-a-mano`). MEN-3 corregido en 4a4ea837 (el contraste solo veia claves `[a-z_]+`; ahora `[a-z0-9_-]+` como `clave_admitida`; vuelto a ejecutar: `filas=82 ficheros=3994 claves=31964 unicos=3853 sin-fila=0`). Aceptados: MEN-2 (`docs/METRICAS.md`, `docs/registro-puertas.md` y `docs/doctor-deploy/**` que puede escribir el plugin 0.23 no estan en la tabla ni en la regla por defecto; no se pierden, quedan para TASK-212) y MEN-4 (tipo discutible de las filas 8 y 35, ensayo de TASK-001 sin su comando, version 0.22 frente a 0.23).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -71,3 +73,8 @@ Pendiente: en Topoplanet y TaskCodeTwo `revision_codex` vale siempre `false` y `
 ## Verificacion ligera
 
 - 2026-12-17T22:43:21Z: ronda 1; commit revisado 4b6dc81765467386bb28fa53e7dbfad1d14b0424; commit verificado 4a4ea837b382246057d5bea8532ba531d855700d; ficheros: docs/adr/F1-12-actualizacion-entre-versiones.md; corregidos: MEN-1, MEN-3; pendientes: ninguno
+- 4D menores — 4a4ea837: usos buscados (las 3 apariciones del patron `[a-z_]+` en la adenda y la cita de `maquina.rs:490-497`), 0 tests mutados (documentacion; contraste re-ejecutado con `sin-fila=0`)
+
+## Verificacion de documentacion
+
+- 2026-12-17T22:43:34Z: la tarea solo cambia documentacion (17 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
