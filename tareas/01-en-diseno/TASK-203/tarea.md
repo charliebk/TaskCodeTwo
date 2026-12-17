@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [menor]
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-203-revisoras-duplicadas-en-local-con-taskco
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-15
-actualizado: 2026-12-15
+actualizado: 2026-12-17
 dependencias: []
 ---
 ## Objetivo
@@ -29,3 +29,9 @@ Hallazgo de riesgos en el diseno de TASK-202: sin --plugin, de_instalados (selec
 ## Criterios de aceptacion
 - [ ] Con los dos plugins instalados (fixture con ambos en de_instalados), tc2 revisoras elige cada revisora una sola vez, con preferencia por taskcodetwo, y n cuenta revisoras distintas (test en crates/tc2/tests/revisoras.rs)
 - [ ] Con un solo plugin instalado, la seleccion no cambia respecto a hoy (tests existentes de seleccion en verde)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-17T19:59:17Z | plan | automatico | persona | 0.22.0 |
