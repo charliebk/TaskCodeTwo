@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -39,6 +39,7 @@ Parte c del troceo de TASK-209 (Revision local y cierre sin puertas), partes TAS
 |---|---|---|---|---|
 | 2026-12-17T06:41:43Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T08:54:07Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-17T08:54:08Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
