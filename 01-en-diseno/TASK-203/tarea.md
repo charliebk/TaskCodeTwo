@@ -7,7 +7,7 @@ etiquetas: [menor]
 complejidad: null
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: fix/task-203-revisoras-duplicadas-en-local-con-taskco
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -35,3 +35,4 @@ Hallazgo de riesgos en el diseno de TASK-202: sin --plugin, de_instalados (selec
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-17T19:59:17Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-17T20:00:12Z | approve | automatico | automatico | 0.22.0 |
