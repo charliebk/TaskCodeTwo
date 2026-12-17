@@ -33,6 +33,22 @@ crate::i18n::textos! {
         es: "el PR {pr} de la rama {rama} va contra {base-pr}, no contra {base}: {orden} no lo mergea; cambia su base en la plataforma o cierralo y abre otro con tc2 review",
         en: "PR {pr} of branch {rama} targets {base-pr}, not {base}: {orden} does not merge it; change its base on the platform or close it and open another with tc2 review",
     }
+    RAMA_SIN_ORIGEN {
+        es: "la rama {rama} de la tarea {id} no esta en origin (la plataforma la borro tras el merge?): en modo sin puertas finish no puede comprobar que commit se mergeo en {base}; vuelve a publicarla con git push origin {rama} y relanza tc2 finish {id}",
+        en: "branch {rama} of task {id} is not on origin (did the platform delete it after the merge?): in no-gates mode finish cannot check which commit was merged into {base}; publish it again with git push origin {rama} and run tc2 finish {id} again",
+    }
+    SIN_MERGE_DE_LA_RAMA {
+        es: "la punta de la rama {rama} de la tarea {id} ya esta en {base}, pero no por un merge suyo (la rama no tiene commits propios o entro sin merge commit): finish no la da por mergeada; haz el trabajo en la rama y mergeala en {base} con merge commit (sin fast-forward)",
+        en: "the tip of branch {rama} of task {id} is already in {base}, but not through a merge of its own (the branch has no commits of its own or was merged without a merge commit): finish does not take it as merged; do the work on the branch and merge it into {base} with a merge commit (no fast-forward)",
+    }
+    RAMA_SIN_MERGEAR {
+        es: "la rama {rama} de la tarea {id} no esta en {base} ni tiene PR abierto contra ella: en modo sin puertas la mergea la persona, con merge commit; si ya se mergeo con squash o rebase, finish no lo puede comprobar: mergea tambien la rama tal cual (git merge --no-ff origin/{rama}) y relanza tc2 finish {id}",
+        en: "branch {rama} of task {id} is not in {base} and has no open PR against it: in no-gates mode the person merges it, with a merge commit; if it was already merged with squash or rebase, finish cannot check it: also merge the branch as is (git merge --no-ff origin/{rama}) and run tc2 finish {id} again",
+    }
+    ESPERANDO_MERGE_SIN_PUERTAS {
+        es: "el PR {pr} de la rama {rama} de la tarea {id} sigue abierto: en modo sin puertas lo mergea la persona (con merge commit); relanza tc2 finish {id} despues",
+        en: "PR {pr} of branch {rama} of task {id} is still open: in no-gates mode the person merges it (with a merge commit); run tc2 finish {id} again afterwards",
+    }
     PUERTAS_SIN_ORIGEN {
         es: "la configuracion de la base no da el origen de los checks de la puerta de {base} (plataforma y revisor_id): {orden} no mergea sin poder evaluarlos",
         en: "the base configuration does not give the origin of the checks of the {base} gate (plataforma and revisor_id): {orden} does not merge without evaluating them",

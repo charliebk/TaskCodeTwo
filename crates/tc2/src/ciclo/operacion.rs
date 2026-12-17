@@ -36,7 +36,12 @@
 //!   motivo=resultado-sin-rellenar`. Sin informe de la revision IA
 //!   guardado, `motivo=regla-4d-sin-informe`; con alguno de la ronda mas
 //!   alta sin la seccion `## Regla 4D` completa, `motivo=regla-4d-sin-seccion`
-//!   (TASK-055c, [`informes_de_ultima_ronda`]). Exige red.
+//!   (TASK-055c, [`informes_de_ultima_ronda`]). Exige red. TASK-209c: con
+//!   el modo de la base ([`Terminar::con_modo`]); en `Ci` no cuentan los
+//!   informes `origen: local` ([`crate::revision::guardar::admitido`]) y en
+//!   `Local`, con el commit que
+//!   se mergeo ([`Terminar::con_merge`]), solo cuenta el informe de ese
+//!   commit ([`md_del_commit`]).
 
 use std::cell::{Cell, RefCell};
 
@@ -52,7 +57,8 @@ use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
 use crate::metricas::FASES_TOKENS;
 use crate::plan::operacion::modo_de_fila;
-use crate::revision::guardar::informes_de_ultima_ronda;
+use crate::revision::Modo;
+use crate::revision::guardar::{informes_de_ultima_ronda, md_del_commit};
 use crate::tarea::{
     ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, EN_REVISION, PAUSA, REANUDAR,
     Retomada, TERMINADA, Tarea, Uso, anotar_operaciones_git,
@@ -252,6 +258,12 @@ pub struct Terminar {
     commits: Commits,
     /// La tarea escrita en el ultimo intento (para el resumen de `finish`).
     escrito: RefCell<Option<(Tarea, Cuerpo)>>,
+    /// El modo de revision de la base (TASK-209c); sin [`Terminar::con_modo`],
+    /// `Ci` sin origen: el suelo, que no admite informes `origen: local`.
+    modo: Modo,
+    /// En `Local`, el commit de la rama que se mergeo (TASK-209c): la Regla
+    /// 4D se exige en su informe y no en el de la ronda mas alta.
+    mergeado: Option<String>,
 }
 
 impl Terminar {
@@ -267,13 +279,33 @@ impl Terminar {
     }
 
     /// Sin commits leidos: el real sale de `tarea.md` y `## Duracion` lo
-    /// dice (`historia: sin-log`) hasta [`Terminar::con_commits`].
+    /// dice (`historia: sin-log`) hasta [`Terminar::con_commits`]. Sin modo
+    /// ni merge (la re-ejecucion desde la anotacion no los tiene; tampoco
+    /// queda pendiente: exige red), el suelo de [`Terminar::con_modo`].
     fn con_base(base: Lanzada) -> Self {
         Self {
             base,
             commits: Commits::sin_log(),
             escrito: RefCell::new(None),
+            modo: Modo::Ci { origen: None },
+            mergeado: None,
         }
+    }
+
+    /// El modo de revision de la base, que decide que informes cuentan para
+    /// la Regla 4D (TASK-209c).
+    #[must_use]
+    pub fn con_modo(mut self, modo: Modo) -> Self {
+        self.modo = modo;
+        self
+    }
+
+    /// En `Local`, el commit de la rama que se mergeo (`sha` de 40 hex): la
+    /// Regla 4D se exige en el informe guardado de ese commit (TASK-209c).
+    #[must_use]
+    pub fn con_merge(mut self, sha: &str) -> Self {
+        self.mergeado = Some(sha.to_owned());
+        self
     }
 
     /// Los commits de `develop` para medir el real (F8-7).
@@ -325,24 +357,31 @@ impl Operacion for Terminar {
                 &self.base.id,
             ));
         }
-        // TASK-055c: la Regla 4D en el informe de la ronda mas alta.
-        let informes = informes_de_ultima_ronda(estado, &self.base.id)?;
+        // TASK-055c: la Regla 4D en el informe de la ronda mas alta, de los
+        // admitidos en el modo de la base; en `Local` con el merge ya visto,
+        // en el del commit que se mergeo (TASK-209c).
+        let id = &self.base.id;
+        let informes = match (self.modo, &self.mergeado) {
+            (Modo::Local, Some(sha)) => md_del_commit(estado, id, sha, self.modo)?
+                .into_iter()
+                .collect(),
+            (modo, _) => informes_de_ultima_ronda(estado, id, modo)?,
+        };
+        let sin_informe = match self.modo {
+            Modo::Local => &txt::REGLA_4D_SIN_INFORME_LOCAL,
+            Modo::Ci { .. } => &txt::REGLA_4D_SIN_INFORME,
+        };
         let falta = if informes.is_empty() {
-            Some((REGLA_4D_SIN_INFORME, &txt::REGLA_4D_SIN_INFORME))
+            Some((REGLA_4D_SIN_INFORME, sin_informe))
         } else if !informes.iter().all(|md| regla_4d_completa(md)) {
             Some((REGLA_4D_SIN_SECCION, &txt::REGLA_4D_SIN_SECCION))
         } else {
             None
         };
         if let Some((motivo, texto)) = falta {
-            return Err(Fallo::de_tarea(
-                motivo,
-                Mensaje::nuevo(texto),
-                &self.base.id,
-            ));
+            return Err(Fallo::de_tarea(motivo, Mensaje::nuevo(texto), id));
         }
         TERMINADA.clone_into(&mut t.estado);
-        let id = &self.base.id;
         let cambios = self.base.escribir_con(t, cuerpo, TERMINAR, |t, c| {
             let medida = error_de_tarea(t, c, self.commits.de_tarea(id));
             c.poner_seccion(
@@ -900,6 +939,113 @@ mod tests {
             ("empate", sin(&[('b', 2), ('c', 2)], "## Regla 4D", "c")),
         ] {
             assert_eq!(motivo(&r), Some("regla-4d-sin-seccion"), "{caso}");
+        }
+    }
+
+    /// Un informe guardado como [`guardado`], de origen `local` si `local`
+    /// y sin la seccion de la Regla 4D en su `.md` si `!con_4d`.
+    fn guardado_de(c: char, ronda: u32, local: bool, con_4d: bool) -> [(String, String); 2] {
+        let mut i = crate::estado::prueba::informe("TASK-001", c, ronda);
+        if local {
+            i = i.local();
+        }
+        let [json, (ruta, md)] = crate::revision::GuardarRevision::nueva("TASK-001", &ana(), &i)
+            .ficheros()
+            .map(|(r, t)| (r, t.to_owned()));
+        let md = if con_4d {
+            md
+        } else {
+            md.replace("## Regla 4D", "")
+        };
+        [json, (ruta, md)]
+    }
+
+    /// TASK-001 en revision con `## Resultado` y esos informes guardados.
+    fn con_guardados(guardados: &[[(String, String); 2]]) -> EnMemoria {
+        let tarea = md("TASK-001", "en-revision", Some(ana().asignado())).replace(
+            "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>",
+            "Hecho.",
+        );
+        let mut ficheros = vec![("TASK-001/tarea.md".to_owned(), tarea)];
+        ficheros.extend(guardados.iter().flatten().cloned());
+        EnMemoria(ficheros.into_iter().collect())
+    }
+
+    /// TASK-209c criterio 3 (unitario): con la base en `ci` no cuenta un
+    /// informe `origen: local`, y se quita antes de buscar la ronda mas
+    /// alta: solo el local, `regla-4d-sin-informe`; el local de ronda 5
+    /// completo y el de la CI de ronda 3 sin la seccion,
+    /// `regla-4d-sin-seccion` (manda el de la CI); el local de ronda 5 sin la
+    /// seccion y el de la CI completo, cierra. En `local` valen los dos y
+    /// manda la ronda 5.
+    #[test]
+    fn terminar_en_ci_no_admite_informes_locales() {
+        let op = |m: Modo| Terminar::nueva("TASK-001", &ana(), AHORA).con_modo(m);
+        let (ci, local) = (
+            Modo::Ci {
+                origen: Some(99001),
+            },
+            Modo::Local,
+        );
+        let casos = [
+            (
+                "solo local",
+                vec![guardado_de('a', 5, true, true)],
+                Some("regla-4d-sin-informe"),
+                None,
+            ),
+            (
+                "local alto completo, ci bajo sin seccion",
+                vec![
+                    guardado_de('a', 5, true, true),
+                    guardado_de('b', 3, false, false),
+                ],
+                Some("regla-4d-sin-seccion"),
+                None,
+            ),
+            (
+                "local alto sin seccion, ci bajo completo",
+                vec![
+                    guardado_de('a', 5, true, false),
+                    guardado_de('b', 3, false, true),
+                ],
+                None,
+                Some("regla-4d-sin-seccion"),
+            ),
+        ];
+        for (caso, guardados, en_ci, en_local) in casos {
+            let s = con_guardados(&guardados);
+            let r = op(ci).aplicar(&s);
+            assert_eq!(motivo(&r), en_ci, "{caso} en ci: {r:?}");
+            let r = op(local).aplicar(&s);
+            assert_eq!(motivo(&r), en_local, "{caso} en local: {r:?}");
+        }
+    }
+
+    /// TASK-209c criterio 1 (unitario): en `local`, con el commit que se
+    /// mergeo, solo cuenta el informe de ese commit (de cualquier origen):
+    /// el de otro commit de ronda mas alta no lo tapa y, sin el suyo,
+    /// `regla-4d-sin-informe` aunque haya otros.
+    #[test]
+    fn terminar_en_local_exige_el_informe_del_commit_mergeado() {
+        let s = con_guardados(&[
+            guardado_de('a', 2, true, true),
+            guardado_de('b', 1, false, false),
+            guardado_de('c', 1, false, true),
+        ]);
+        let op = |sha: char| {
+            Terminar::nueva("TASK-001", &ana(), AHORA)
+                .con_modo(Modo::Local)
+                .con_merge(&sha.to_string().repeat(40))
+        };
+        for (sha, esperado) in [
+            ('a', None),
+            ('b', Some("regla-4d-sin-seccion")),
+            ('c', None),
+            ('d', Some("regla-4d-sin-informe")),
+        ] {
+            let r = op(sha).aplicar(&s);
+            assert_eq!(motivo(&r), esperado, "{sha}: {r:?}");
         }
     }
 

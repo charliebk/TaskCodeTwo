@@ -22,6 +22,15 @@
 //!    PR, [`Plataforma::estado_puertas`] con la persona: solo `ok` sigue
 //!    (`rechazada` y `esperando` salen tal cual, sin escribir); despues
 //!    [`Plataforma::merge_pr`] con el `sha` evaluado.
+//!
+//!    TASK-209c: el modo de revision de la base ([`revision::modo`]) se lee
+//!    una vez en el paso 1 y lo usan [`Terminar`] (que informes cuentan para
+//!    la Regla 4D, y el `arreglo=` de su rechazo, [`arreglo_4d`]) y
+//!    [`integrar`]. En `Local` (sin puertas) no hay modelo de puertas ni
+//!    merge de `tc2`: la persona mergea y `finish` lo comprueba
+//!    ([`mergeado_sin_puertas`]), y la Regla 4D se exige en el informe del
+//!    commit que se mergeo. `release` y la vuelta del hotfix siguen en
+//!    [`integrar_pr`], sin cambios.
 //! 4. `en-revision` -> `terminada` por el punto unico de escritura, con el
 //!    `ROADMAP.md` y el `## Duracion` de la tarea en el mismo commit (F8-7:
 //!    la estimacion guardada frente al real, con los commits de `develop`
@@ -52,7 +61,7 @@ use crate::i18n::catalogo::terminar as txt;
 use crate::metricas::fuente::fila_de_tarea;
 use crate::metricas::resumen::Resumen;
 use crate::plataforma::{Plataforma, PrAbierto, Rol, puertas};
-use crate::revision;
+use crate::revision::{self, Modo};
 
 /// Nombre de la orden y de la operacion de la rama de estado.
 pub const NOMBRE: &str = ciclo::TERMINAR;
@@ -100,26 +109,51 @@ fn resumen_de(vista: &dyn estado::Estado, op: &Terminar, id: &str) -> Option<Res
     Some(Resumen::de(&fila))
 }
 
-fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>), Informe> {
-    let (g, dir) = (e.base.git, e.base.dir);
-    // 1. Lo de ahora del remoto y el cierre en seco.
-    let principal = git::traer(g, dir, NOMBRE)?;
-    let vista = estado::leer(g, dir)?;
-    let quien = (e.base.quien)()?;
-    let op = Terminar::nueva(id, &quien, e.base.ahora);
-    let cambios = op.aplicar(&vista).map_err(|f| {
+/// Como arreglar un rechazo de la Regla 4D de `finish` con la base en
+/// `modo` (TASK-209c, criterio 2): en `Ci`, relanzar `review` lee el check y
+/// guarda su informe; en `Local` no hay check: se guarda la revision local
+/// con [`revision::OPCION_INFORME`].
+fn arreglo_4d(modo: Modo, id: &str) -> String {
+    match modo {
+        Modo::Local => format!("tc2 review {id} {} <dir>", revision::OPCION_INFORME),
+        Modo::Ci { .. } => format!("tc2 review {id}"),
+    }
+}
+
+/// [`Terminar`] en seco sobre `vista`: sus cambios o su rechazo como de
+/// `finish`, con quien lleva la tarea y, si es de la Regla 4D, el
+/// [`arreglo_4d`] de `modo`.
+fn en_seco(
+    op: &Terminar,
+    vista: &dyn estado::Estado,
+    id: &str,
+    modo: Modo,
+) -> Result<Vec<estado::Cambio>, Informe> {
+    op.aplicar(vista).map_err(|f| {
         let i = estado::con_dueno(f.informe(NOMBRE), op.dueno().login());
-        // Sin la Regla 4D en el ultimo informe, relanzar `review` lo guarda.
         let regla_4d = matches!(
             i.valor("motivo"),
             Some(ciclo::REGLA_4D_SIN_INFORME | ciclo::REGLA_4D_SIN_SECCION)
         );
         if regla_4d {
-            i.con("arreglo", format!("tc2 review {id}"))
+            i.con("arreglo", arreglo_4d(modo, id))
         } else {
             i
         }
-    })?;
+    })
+}
+
+fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>), Informe> {
+    let (g, dir) = (e.base.git, e.base.dir);
+    // 1. Lo de ahora del remoto, el modo de la base (una vez; si no se lee,
+    // el suelo `Ci`, que solo cambia el `arreglo=` y despues para en
+    // `puertas-sin-origen`) y el cierre en seco.
+    let principal = git::traer(g, dir, NOMBRE)?;
+    let modo = revision::modo(&config::de_base(g, &principal)).unwrap_or(Modo::Ci { origen: None });
+    let vista = estado::leer(g, dir)?;
+    let quien = (e.base.quien)()?;
+    let mut op = Terminar::nueva(id, &quien, e.base.ahora).con_modo(modo);
+    let cambios = en_seco(&op, &vista, id, modo)?;
     // 2 y 3. Si falta terminarla, el merge (o el que ya estaba hecho).
     let mut claves: Vec<(&str, String)> = Vec::new();
     if !cambios.is_empty() {
@@ -128,10 +162,20 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>
         let de_la_rama = if base == MAIN {
             hotfix::integrar(e, &principal, &t, &rama)?
         } else {
-            let pr = integrar(e, &principal, id, (&rama, &base))?;
-            pr.map(|p| ("pr", p.numero.to_string()))
-                .into_iter()
-                .collect()
+            match integrar(e, &principal, id, (&rama, &base), modo)? {
+                Integrado::Pr(pr) => pr
+                    .map(|p| ("pr", p.numero.to_string()))
+                    .into_iter()
+                    .collect(),
+                // TASK-209c: la Regla 4D, otra vez en seco, en el informe del
+                // commit que se mergeo.
+                Integrado::Commit(sha) => {
+                    op = op.con_merge(&sha);
+                    en_seco(&op, &vista, id, modo)
+                        .map_err(|i| i.con("rama", rama.as_str()).con("commit", sha.as_str()))?;
+                    Vec::new()
+                }
+            }
         };
         claves.push(("rama", rama));
         claves.extend(de_la_rama);
@@ -174,10 +218,114 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>
     Ok((i, resumen))
 }
 
+/// Lo que deja [`integrar`] segun el modo de la base.
+enum Integrado {
+    /// `Ci`: el PR mergeado, o `None` si el merge ya estaba hecho.
+    Pr(Option<PrAbierto>),
+    /// `Local`: el commit de la rama que la persona mergeo.
+    Commit(String),
+}
+
+/// La rama de la tarea `id` en su base segun `modo`: en `Ci`, el merge de
+/// [`integrar_con_puertas`]; en `Local`, el que ya hizo la persona
+/// ([`mergeado_sin_puertas`], TASK-209c).
+fn integrar(
+    e: &revision::Entorno<'_>,
+    principal: &Path,
+    id: &str,
+    ramas: (&str, &str),
+    modo: Modo,
+) -> Result<Integrado, Informe> {
+    match modo {
+        Modo::Ci { .. } => integrar_con_puertas(e, principal, id, ramas).map(Integrado::Pr),
+        Modo::Local => mergeado_sin_puertas(e, principal, id, ramas).map(Integrado::Commit),
+    }
+}
+
+/// Un rechazo de `finish` de la tarea `id` con su `motivo`, el diagnostico
+/// `texto` con `rama` y `base`, y `rama=` en la linea.
+fn rechazo_de_rama(
+    (motivo, texto): (&str, &'static crate::i18n::Texto),
+    id: &str,
+    (rama, base): (&str, &str),
+) -> Informe {
+    Fallo::de_tarea(
+        motivo,
+        Mensaje::nuevo(texto).con("rama", rama).con("base", base),
+        id,
+    )
+    .informe(NOMBRE)
+    .con("rama", rama)
+}
+
+/// En modo sin puertas (TASK-209c, criterio 1) la persona mergea y `finish`
+/// solo lo comprueba. Primero, sin conectar: el commit de `origin/<rama>`
+/// esta en `origin/<base>` por un merge suyo (el de primer padre cuyo
+/// segundo padre es el, [`git::merge_con_segundo_padre`]), y se devuelve.
+/// Si esta pero no por un merge suyo (la rama no tiene commits propios o
+/// entro sin merge commit), `rechazada motivo=sin-merge-de-la-rama
+/// commit=<sha>`; sin `origin/<rama>` (borrada tras el merge), `rechazada
+/// motivo=rama-sin-origen`. Sin mergear: con un PR de la rama contra `base`
+/// abierto, `esperando pr=<n>`; sin el (tampoco se ve un squash o un
+/// rebase), `rechazada motivo=rama-sin-mergear`. Nunca el modelo de puertas.
+fn mergeado_sin_puertas(
+    e: &revision::Entorno<'_>,
+    principal: &Path,
+    id: &str,
+    (rama, base): (&str, &str),
+) -> Result<String, Informe> {
+    let g = e.base.git;
+    let con_rama = |i: Informe| i.con("rama", rama);
+    let remota = format!("refs/remotes/{}", git::en_origin(rama));
+    let Some(head) = git::commit_de(g, principal, NOMBRE, &remota)? else {
+        return Err(
+            rechazo_de_rama(("rama-sin-origen", &txt::RAMA_SIN_ORIGEN), id, (rama, base))
+                .con("arreglo", format!("git push origin {rama}")),
+        );
+    };
+    let en_base = git::en_origin(base);
+    if git::es_ancestro(g, principal, NOMBRE, &head, &en_base)? {
+        if git::merge_con_segundo_padre(g, principal, NOMBRE, &en_base, &head)?.is_some() {
+            return Ok(head);
+        }
+        return Err(rechazo_de_rama(
+            ("sin-merge-de-la-rama", &txt::SIN_MERGE_DE_LA_RAMA),
+            id,
+            (rama, base),
+        )
+        .con("commit", head));
+    }
+    let p = (e.conectar)().map_err(con_rama)?;
+    let abierto = p
+        .prs_abiertos(Rol::Persona)
+        .map_err(con_rama)?
+        .into_iter()
+        .find(|x| x.rama == rama && x.base == base);
+    match abierto {
+        Some(pr) => {
+            let n = pr.numero.to_string();
+            Err(Informe::nuevo(NOMBRE, Resultado::Esperando)
+                .con("rama", rama)
+                .con("pr", n.as_str())
+                .diagnostico(
+                    Mensaje::nuevo(&txt::ESPERANDO_MERGE_SIN_PUERTAS)
+                        .con("id", id)
+                        .con("rama", rama)
+                        .con("pr", n.as_str()),
+                ))
+        }
+        None => Err(rechazo_de_rama(
+            ("rama-sin-mergear", &txt::RAMA_SIN_MERGEAR),
+            id,
+            (rama, base),
+        )),
+    }
+}
+
 /// El merge del PR de la tarea `id`: el de [`integrar_pr`] con la rama
 /// «sin PR» de `finish`: si la rama ya esta en `origin/<base>`, el merge ya
 /// esta hecho (`Ok(None)`); si no, `rechazada motivo=sin-pr`.
-fn integrar(
+fn integrar_con_puertas(
     e: &revision::Entorno<'_>,
     principal: &Path,
     id: &str,

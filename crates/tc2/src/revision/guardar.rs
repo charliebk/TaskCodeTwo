@@ -16,17 +16,19 @@
 //! - Exige red: el contenido no cabe en la anotacion.
 //!
 //! `finish` lee aqui los informes de la ronda mas alta
-//! ([`informes_de_ultima_ronda`], TASK-055c) para exigir su Regla 4D.
+//! ([`informes_de_ultima_ronda`], TASK-055c) para exigir su Regla 4D; en
+//! modo sin puertas, el del commit que se mergeo ([`md_del_commit`],
+//! TASK-209c). Que informe cuenta en cada modo lo dice [`admitido`].
 
 use crate::estado::{
     AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, por_estado, tarea_propia,
 };
-use crate::hallazgos::InformeTarea;
+use crate::hallazgos::{InformeTarea, Origen};
 use crate::i18n::catalogo::revision as txt;
 use crate::identidad::Quien;
 use crate::tarea::{Asignado, EN_REVISION};
 
-use super::NOMBRE;
+use super::{Modo, NOMBRE};
 
 /// Nombre de la operacion (en el commit y en la anotacion).
 pub const NOMBRE_OP: &str = "revision-guardar";
@@ -107,14 +109,49 @@ pub(crate) fn informe_del_commit(
         .map(|i| (r, i)))
 }
 
+/// Si un informe de origen `origen` vale para la puerta de la Regla 4D de
+/// `finish` con la base en `modo` (TASK-209c, criterio 3): en `Ci` solo el
+/// del check de la App revisora (un `origen: local` lo escribe quien lleva
+/// la tarea); en `Local`, los dos (uno de la CI del mismo commit es prueba
+/// mas fuerte). El origen sale siempre del JSON, nunca del `.md`.
+pub(crate) fn admitido(modo: Modo, origen: Origen) -> bool {
+    match (modo, origen) {
+        (Modo::Ci { .. }, Origen::Ci) | (Modo::Local, Origen::Ci | Origen::Local) => true,
+        (Modo::Ci { .. }, Origen::Local) => false,
+    }
+}
+
+/// El `.md` del informe guardado de la tarea `id` para el commit `sha`
+/// ([`informe_del_commit`]) si es [`admitido`] en `modo`; un `.md` ausente
+/// cuenta como `""`. Sin informe de ese commit, `None` (TASK-209c: la
+/// puerta 4D de `finish` sin puertas, atada al commit que se mergeo).
+pub(crate) fn md_del_commit(
+    estado: &dyn Estado,
+    id: &str,
+    sha: &str,
+    modo: Modo,
+) -> Result<Option<String>, Fallo> {
+    let Some((json, i)) = informe_del_commit(estado, id, sha)? else {
+        return Ok(None);
+    };
+    if !admitido(modo, i.origen) {
+        return Ok(None);
+    }
+    let md = format!("{}.md", json.trim_end_matches(".json"));
+    Ok(Some(estado.leer(&md)?.unwrap_or_default()))
+}
+
 /// Los `.md` de los informes guardados de la tarea `id` en su ronda mas alta
 /// (TASK-055c): todos los empatados en ella (una ronda `ligera` no sube la
 /// ronda), en el orden de sus rutas. La ronda sale del JSON, no del nombre:
 /// un JSON ilegible no cuenta y un `.md` ausente cuenta como `""`. Sin
-/// ninguno legible, vacio.
+/// ninguno legible, vacio. Solo cuentan los [`admitido`] en `modo`, y se
+/// filtran antes de buscar la ronda mas alta (TASK-209c): un `origen: local`
+/// de ronda mayor no tapa en `Ci` al de la CI.
 pub(crate) fn informes_de_ultima_ronda(
     estado: &dyn Estado,
     id: &str,
+    modo: Modo,
 ) -> Result<Vec<String>, Fallo> {
     // El molde sin sha ni extension: `{id}/revision/revision-ia-`.
     let molde = ruta(id, "", "");
@@ -129,7 +166,10 @@ pub(crate) fn informes_de_ultima_ronda(
         .leer_varios(&jsons)?
         .into_iter()
         .zip(&shas)
-        .filter_map(|(texto, sha)| Some((de_json(texto.as_deref()?)?.ronda, *sha)))
+        .filter_map(|(texto, sha)| {
+            let i = de_json(texto.as_deref()?)?;
+            admitido(modo, i.origen).then_some((i.ronda, *sha))
+        })
         .collect();
     let Some(alta) = rondas.iter().map(|(r, _)| *r).max() else {
         return Ok(Vec::new());
@@ -213,11 +253,12 @@ mod tests {
         }
         let s = EnMemoria(ficheros.into_iter().collect());
         assert!(md_a.contains("aaaaaaaaaaaa"), "{md_a}");
+        let ci = Modo::Ci { origen: None };
         assert_eq!(
-            informes_de_ultima_ronda(&s, "TASK-001"),
+            informes_de_ultima_ronda(&s, "TASK-001", ci),
             Ok(vec![md_a, String::new()])
         );
-        assert_eq!(informes_de_ultima_ronda(&s, "TASK-002"), Ok(Vec::new()));
+        assert_eq!(informes_de_ultima_ronda(&s, "TASK-002", ci), Ok(Vec::new()));
     }
 
     /// TASK-209b (unitario): el informe de un commit sale solo de la ruta de

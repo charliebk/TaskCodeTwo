@@ -1088,6 +1088,40 @@ mod tests {
         }
     }
 
+    /// TASK-209c criterio 3 (de la revision de TASK-209a): un `incompleta`
+    /// sin anotaciones casa con cualquier titulo de su dictamen
+    /// (`aceptados_de_check` lo da por bueno), pero con una ronda que no se
+    /// lee (`ronda=0`) no es salida de `veredicto`: `no-casa` por
+    /// `ronda_de_titulo`. Con una ronda valida, se lee.
+    #[test]
+    fn salida_sin_ronda_en_el_titulo_no_casa() -> R<()> {
+        let dir = carpeta("hallazgos-salida-sin-ronda")?;
+        let escribir = |titulo: &str| {
+            let check = serde_json::json!({
+                "conclusion": "failure",
+                "output": {"title": titulo, "summary": "s", "annotations": []}
+            });
+            std::fs::write(dir.join(super::CHECK_JSON), check.to_string())
+        };
+        let sin_ronda = "revision-ia: incompleta (ronda=0 criticos=0 importantes=0 menores=0)";
+        assert_eq!(
+            super::super::aceptados_de_check(sin_ronda, "failure", &[]),
+            Ok(Vec::new())
+        );
+        escribir(sin_ronda)?;
+        assert_eq!(
+            super::leer_salida_veredicto(&dir).map(|s| s.titulo),
+            Err("no-casa")
+        );
+        let con_ronda = "revision-ia: incompleta (ronda=2 criticos=0 importantes=0 menores=0)";
+        escribir(con_ronda)?;
+        assert_eq!(
+            super::leer_salida_veredicto(&dir).map(|s| s.titulo),
+            Ok(con_ronda.to_owned())
+        );
+        Ok(())
+    }
+
     /// Repo con `src/a.rs` y `scripts/b.sh` en `develop` y una rama `feat`
     /// que los copia en `src/c.rs` y `scripts/d.sh`; da la raiz y el repo.
     fn repo_con_copias(nombre: &str) -> R<(Carpeta, std::path::PathBuf)> {

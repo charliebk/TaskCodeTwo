@@ -64,13 +64,27 @@ pub fn guardar_informe_verde(
     quien: &Quien,
 ) {
     let sha = f.crudo(wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    guardar_informe_de(g, clon, id, quien, (&sha, false));
+}
+
+/// Guarda, como `quien`, el informe en verde de la revision del commit
+/// `sha`, de origen `local` si `local` (lo que deja `tc2 review --informe`
+/// en modo sin puertas, TASK-209a).
+pub fn guardar_informe_de(
+    g: &Git,
+    clon: &Path,
+    id: &str,
+    quien: &Quien,
+    (sha, local): (&str, bool),
+) {
     let informe = InformeTarea::nuevo(
         id,
-        (12, &sha, 1),
+        (12, sha, 1),
         ("success", Dictamen::Verde),
         "r",
         Vec::new(),
     );
+    let informe = if local { informe.local() } else { informe };
     let op = revision::GuardarRevision::nueva(id, quien, &informe);
     let ctx = estado::Contexto::nuevo(g, clon, &catalogo, None);
     let i = estado::transaccion(&ctx, &op);
