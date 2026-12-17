@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -41,6 +41,7 @@ Amplia el puerto para leer el check `revision-ia` de un PR mergeado (head que ca
 |---|---|---|---|---|
 | 2026-12-17T11:30:46Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T11:40:33Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-17T11:40:34Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
