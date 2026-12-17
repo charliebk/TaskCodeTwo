@@ -37,7 +37,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use comun::http_mock::{Mock, serie};
 use comun::plataforma::{Doble, Parcial};
-use comun::{CONFIG_REVISOR, Fixture, escribir};
+use comun::{CONFIG_REVISOR, Fixture, escribir, veredicto_local};
 use tc2::contrato::{Informe, Resultado};
 use tc2::estado::{self, Operacion};
 use tc2::git::Git;
@@ -755,38 +755,6 @@ fn review_avisa_de_desviacion_y_diluvio_sin_bloquear() {
 /// Configuracion de la base sin puertas (TASK-209a).
 const CONFIG_LOCAL: &str = "---\nformato: 2\nmodo_revision: local\n";
 
-/// La salida de `tc2 hallazgos veredicto --salida <dir>` con la respuesta
-/// `respuesta` de las fixtures de hallazgos validada contra su diff por `tc2
-/// hallazgos validar`: la revision local de verdad, sin escribirla a mano.
-fn veredicto_local(f: &Fixture, respuesta: &str) -> PathBuf {
-    let fx = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/hallazgos");
-    let (dir, validados) = (f.raiz.join("veredicto"), f.raiz.join("validados.json"));
-    let r = |p: &Path| p.display().to_string();
-    let validar = [
-        "validar".to_owned(),
-        "--respuesta".to_owned(),
-        r(&fx.join(respuesta)),
-        "--diff".to_owned(),
-        r(&fx.join("diff.txt")),
-        "--revisora".to_owned(),
-        "rev:a".to_owned(),
-        "--salida".to_owned(),
-        r(&validados),
-    ];
-    let veredicto = [
-        "veredicto".to_owned(),
-        "--salida".to_owned(),
-        r(&dir),
-        "--hallazgos".to_owned(),
-        r(&validados),
-    ];
-    for args in [&validar[..], &veredicto[..]] {
-        let s = tc2::hallazgos::orden::orden(args, false, tc2::i18n::Idioma::Es);
-        assert_eq!(s.codigo, 0, "{} {}", s.stdout, s.stderr);
-    }
-    dir
-}
-
 /// TASK-209a, criterio 1 (integracion con Git real): sin puertas
 /// (`modo_revision: local`), `review --informe` guarda la salida de `tc2
 /// hallazgos veredicto` en la rama de estado, en la ruta del informe de la
@@ -883,14 +851,33 @@ fn review_local_guarda_el_informe_validado_y_rechaza_el_que_no_lo_es() {
     let i = review_local(&g, &clon, &doble, &dir);
     assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
     assert_eq!(rama_estado(), antes);
-    // Sin `--informe`, sin puertas no hay check que leer.
+    // Sin `--informe`, sin puertas no hay check que leer. TASK-209b (cambio
+    // de expectativa de la 209a): la linea dice el informe ya guardado del
+    // head, sin escribir nada, para que `auto` sepa que esta revisado.
     let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+    assert!(
+        i.linea().contains(&format!(
+            " revision-ia=local hallazgos=rojo informe={ruta} ronda=1 nuevos=1 cerrados=0 sha={cabeza} revisoras="
+        )),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(rama_estado(), antes);
+    assert!(doble.lecturas.borrow().is_empty());
+    // Un commit nuevo en la rama: su head no tiene informe y la linea no
+    // lleva `hallazgos=` (nunca el del head anterior).
+    escribir(&wt, "b.txt", "otro\n");
+    f.crudo(&wt, &["add", "b.txt"]);
+    f.crudo(&wt, &["commit", "-q", "-m", "feat(TASK-001): otro"]);
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert!(
         i.linea().contains(" revision-ia=local revisoras="),
         "{}",
         i.linea()
     );
-    assert!(doble.lecturas.borrow().is_empty());
+    assert_eq!(i.valor("hallazgos"), None, "{}", i.linea());
 }
 
 /// TASK-209a, criterio 2 (integracion con Git real): `--informe` solo vale

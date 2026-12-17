@@ -8,6 +8,8 @@
 //!   abierto y una ronda rojo -> verde. Las filas de `plan`, `start` y
 //!   `review` quedan con `automatico | agente`.
 //! - `sin-revisor` y un fallo del entorno paran sin gastar ronda.
+//! - TASK-209b: sin puertas (`modo_revision: local`) el bucle llega a
+//!   `merge-pr` con la revision local delegada (`delegar=local`).
 //!
 //! No verificado con el modelo real: el agente y el revisor son dobles.
 
@@ -37,6 +39,10 @@ const CONFIG: &str = "---\nformato: 2\nmodo_flujo: automatico\nplataforma:\n  pr
 
 /// Sin el origen del check: `revision-ia=sin-revisor`.
 const CONFIG_SIN_REVISOR: &str = "---\nformato: 2\nmodo_flujo: automatico\n";
+
+/// Sin puertas (TASK-209b): `revision-ia=local`, la revision la delega
+/// `auto` y la guarda `review --informe`.
+const CONFIG_LOCAL: &str = "---\nformato: 2\nmodo_flujo: automatico\nmodo_revision: local\n";
 
 /// La plataforma doble: abre el PR 12 y da lo que diga la CI doble.
 #[derive(Default)]
@@ -200,6 +206,7 @@ impl Bucle<'_> {
         };
         let mut lineas = Vec::new();
         let mut rondas = 0;
+        let mut locales = 0;
         for _ in 0..maximo {
             let i = auto::auto_en(&e, ID);
             eprintln!("  {}", i.linea());
@@ -226,6 +233,27 @@ impl Bucle<'_> {
                     assert!(i.valor("informe").is_some(), "{}", i.linea());
                     self.commit("version corregida\n");
                     *self.ci.puertas.borrow_mut() = Some(pendiente());
+                }
+                (Some("local"), _) => {
+                    // La revision local (sin puertas): rojo la primera vez,
+                    // verde despues, guardada con `review --informe`.
+                    for k in ["plan", "worktree", "modelo"] {
+                        assert!(i.valor(k).is_some(), "{k}: {}", i.linea());
+                    }
+                    assert!(
+                        i.claves.iter().any(|(k, _)| k == "revisoras"),
+                        "{}",
+                        i.linea()
+                    );
+                    locales += 1;
+                    let respuesta = if locales > 1 {
+                        "respuesta-menor.md"
+                    } else {
+                        "respuesta-importante.md"
+                    };
+                    let dir = comun::veredicto_local(self.f, respuesta);
+                    let r = revision::revision_en(&e, ID, Some(&dir));
+                    assert!(r.resultado.es_exito(), "{}", r.linea());
                 }
                 (None, Some("revision-ia-pendiente")) => {
                     // La CI doble termina el check del head publicado.
@@ -377,10 +405,91 @@ fn una_fix_que_toca_github_vuelve_a_plan() {
     assert!(b.ci.prs.borrow().is_empty());
 }
 
-/// Criterio 1 de TASK-039: sin el origen del check (`sin-revisor`) el
-/// orquestador para, nunca lo lee como verde.
+/// TASK-209b (E2E con agente y revisor locales dobles, `veredicto` real):
+/// sin puertas, una fix va de `planificada` a `merge-pr` sin pararse en
+/// `sin-revisor`: `auto` delega la revision local del head sin informe
+/// (`delegar=local`) y lee el guardado por `review --informe` como un
+/// check, rojo -> correccion -> verde. Repetir en la puerta sigue en
+/// `merge-pr`; un commit nuevo tras el verde no es verde: vuelve a delegar
+/// la revision local.
 #[test]
-fn sin_revisor_para() {
+fn una_fix_en_local_de_planificada_a_pr_listo_sin_parar() {
+    let f = Fixture::nueva("auto-local");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG_LOCAL);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: "src/arreglo.txt",
+    };
+    let lineas = b.correr(20);
+    assert_eq!(
+        fases(&lineas),
+        [
+            "plan:plan:-",
+            "plan:diseno:-",
+            "start:start:-",
+            "start:implementacion:-",
+            "review:local:-",
+            "review:correccion:-",
+            "review:local:-",
+            "merge-pr:review:merge-pr",
+        ]
+    );
+    let fin = lineas.last().unwrap();
+    assert_eq!(fin.resultado, Resultado::Esperando, "{}", fin.linea());
+    assert_eq!(
+        (
+            fin.valor(revision::REVISION_IA),
+            fin.valor("hallazgos"),
+            fin.valor("sha")
+        ),
+        (Some("local"), Some("verde"), Some(b.cabeza().as_str())),
+        "{}",
+        fin.linea()
+    );
+    // La correccion, con el informe local en rojo de la ronda 1.
+    let corr = &lineas[5];
+    assert_eq!(
+        (corr.valor("hallazgos"), corr.valor("ronda")),
+        (Some("rojo"), Some("1")),
+        "{}",
+        corr.linea()
+    );
+    assert!(corr.valor("informe").is_some(), "{}", corr.linea());
+    // Nunca se para en `sin-revisor`.
+    assert!(
+        lineas
+            .iter()
+            .all(|l| l.valor("motivo") != Some("sin-revisor"))
+    );
+    // Repetir en la puerta: el head ya revisado, sigue en `merge-pr`.
+    let otra = b.correr(1);
+    assert_eq!(
+        otra[0].valor("motivo"),
+        Some("merge-pr"),
+        "{}",
+        otra[0].linea()
+    );
+    // Un commit nuevo tras el verde: su head no tiene informe.
+    b.commit("cambio tras el verde\n");
+    let otra = b.correr(1);
+    assert_eq!(
+        (otra[0].valor("delegar"), otra[0].valor("hallazgos")),
+        (Some("local"), None),
+        "{}",
+        otra[0].linea()
+    );
+}
+
+/// Criterio 1 de TASK-039: sin el origen del check (`sin-revisor`) el
+/// orquestador para, nunca lo lee como verde. TASK-209b: solo en modo `ci`
+/// (sin `modo_revision: local`), con la misma asercion.
+#[test]
+fn sin_revisor_para_en_ci() {
     let f = Fixture::nueva("auto-sin-revisor");
     let g = f.git();
     let (_bare, clon) = repo(&f, &g, CONFIG_SIN_REVISOR);

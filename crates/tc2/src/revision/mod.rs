@@ -36,7 +36,10 @@
 //! de la base, [`modo`]): no hay check que leer (`revision-ia=local`) y
 //! `review --informe <dir>` guarda la salida de `tc2 hallazgos veredicto
 //! --salida <dir>` por el mismo [`GuardarRevision`] (misma ruta, `origen:
-//! local`), leida y validada antes de empujar nada.
+//! local`), leida y validada antes de empujar nada. TASK-209b: sin
+//! `--informe`, la linea dice el informe ya guardado del head de la rama
+//! ([`guardar::informe_del_commit`]); sin el, no lleva `hallazgos=` (el head
+//! esta sin revisar).
 //!
 //! Linea: `review ok id=TASK-NNN rama=<r> pr=<n> estado=en-revision
 //! revision-ia=<ok|pendiente|fallo|sin-revisor|sin-leer|local>
@@ -121,16 +124,25 @@ pub enum Modo {
 /// `plataforma.revisor_id` no llega aqui: lo rechaza la propia lectura.
 pub fn modo(leida: &Result<config::Config, Informe>) -> Result<Modo, Informe> {
     match leida {
-        Ok(c) if c.modo_revision == config::ModoRevision::Local => Ok(Modo::Local),
-        Ok(c) => Ok(Modo::Ci {
-            origen: c
-                .plataforma
-                .as_ref()
-                .and_then(|p| p.revisor_id)
-                .filter(|id| *id != 0),
-        }),
+        Ok(c) => Ok(modo_de(c)),
         Err(i) if config::falta(i) => Ok(Modo::Ci { origen: None }),
         Err(i) => Err(i.clone().renombrado(NOMBRE)),
+    }
+}
+
+/// El modo de revision de una configuracion ya leida (la parte de [`modo`]
+/// que no depende de la lectura): la usa tambien `tc2 lote` (TASK-209b),
+/// que lee la base con su propia politica.
+pub fn modo_de(c: &config::Config) -> Modo {
+    if c.modo_revision == config::ModoRevision::Local {
+        return Modo::Local;
+    }
+    Modo::Ci {
+        origen: c
+            .plataforma
+            .as_ref()
+            .and_then(|p| p.revisor_id)
+            .filter(|id| *id != 0),
     }
 }
 
@@ -534,6 +546,18 @@ fn paso(e: &Entorno<'_>, id: &str, informe: Option<&Path>) -> Result<Informe, In
                 .map_err(|i| con_pr(i, publicado.pr))?,
         );
     }
+    // TASK-209b: sin puertas y sin `--informe`, el informe ya guardado del
+    // head de la rama, solo el de ese commit: `auto` sabe si el head esta
+    // revisado (y como) sin leerlo por su cuenta; uno de otro commit no da
+    // `hallazgos=`.
+    if modo == Modo::Local
+        && local.is_none()
+        && let Some(sha) = git::commit_de(g, &principal, NOMBRE, &format!("refs/heads/{rama}"))?
+        && let Some((ruta, inf)) = guardar::informe_del_commit(&vista, id, &sha)
+            .map_err(|f| con_pr(f.informe(NOMBRE), publicado.pr))?
+    {
+        leido_tras_push = Some(Some(Guardado::de(&inf, ruta, false)));
+    }
     let guardado = previo.as_ref().is_some_and(|g| g.escrito)
         || leido_tras_push
             .as_ref()
@@ -594,6 +618,17 @@ struct Guardado {
 }
 
 impl Guardado {
+    /// Lo que dice la linea de `informe`, guardado en `ruta` (recien
+    /// escrito o no): el mismo para lo que se escribe y lo que se lee.
+    fn de(informe: &InformeTarea, ruta: String, escrito: bool) -> Self {
+        Self {
+            veredicto: informe.veredicto.texto(),
+            informe: Some((ruta, informe.ronda, informe.nuevos, informe.cerrados)),
+            sha: Some(informe.sha.clone()),
+            escrito,
+        }
+    }
+
     fn sin_leer() -> Self {
         Self {
             veredicto: "sin-leer",
@@ -652,17 +687,7 @@ fn guardar(
         Resultado::SinCambios => false,
         _ => return Err(estado::con_dueno(gr, op.dueno.login())),
     };
-    Ok(Guardado {
-        veredicto: informe.veredicto.texto(),
-        informe: Some((
-            op.ruta_json(),
-            informe.ronda,
-            informe.nuevos,
-            informe.cerrados,
-        )),
-        sha: Some(informe.sha.clone()),
-        escrito,
-    })
+    Ok(Guardado::de(informe, op.ruta_json(), escrito))
 }
 
 /// Los avisos de desviacion y diluvio (TASK-176) de la tarea `id` con el

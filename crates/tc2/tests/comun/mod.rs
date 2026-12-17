@@ -262,6 +262,43 @@ pub fn escribir(dir: &Path, rel: &str, contenido: &str) {
     std::fs::write(p, contenido).unwrap();
 }
 
+/// La salida de `tc2 hallazgos veredicto --salida <dir>` con la respuesta
+/// `respuesta` de las fixtures de hallazgos validada contra su diff por `tc2
+/// hallazgos validar`: la revision local de verdad, sin escribirla a mano
+/// (TASK-209a; en `tests/comun` desde TASK-209b, que la usa `auto`). Cada
+/// llamada en su carpeta de la fixture.
+pub fn veredicto_local(f: &Fixture, respuesta: &str) -> PathBuf {
+    let fx = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/hallazgos");
+    let n = CONTADOR.fetch_add(1, Ordering::SeqCst);
+    let carpeta = f.raiz.join(format!("veredicto-{n}"));
+    let (dir, validados) = (carpeta.join("salida"), carpeta.join("validados.json"));
+    let r = |p: &Path| p.display().to_string();
+    let validar = [
+        "validar".to_owned(),
+        "--respuesta".to_owned(),
+        r(&fx.join(respuesta)),
+        "--diff".to_owned(),
+        r(&fx.join("diff.txt")),
+        "--revisora".to_owned(),
+        "rev:a".to_owned(),
+        "--salida".to_owned(),
+        r(&validados),
+    ];
+    let veredicto = [
+        "veredicto".to_owned(),
+        "--salida".to_owned(),
+        r(&dir),
+        "--hallazgos".to_owned(),
+        r(&validados),
+    ];
+    std::fs::create_dir_all(&carpeta).unwrap();
+    for args in [&validar[..], &veredicto[..]] {
+        let s = tc2::hallazgos::orden::orden(args, false, tc2::i18n::Idioma::Es);
+        assert_eq!(s.codigo, 0, "{} {}", s.stdout, s.stderr);
+    }
+    dir
+}
+
 /// Si `h` es una hora UTC `AAAA-MM-DDTHH:MM:SSZ` valida (la que escribe
 /// `tc2::fecha::instante`).
 pub fn es_hora(h: &str) -> bool {
