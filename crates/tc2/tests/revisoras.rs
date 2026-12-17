@@ -311,6 +311,53 @@ fn sin_plugin_skills_ilegibles_dan_aviso() {
     );
 }
 
+/// TASK-203: sin `--plugin`, con `taskcode-plugin` y `taskcodetwo`
+/// instalados y las mismas revisoras en los dos, un diff Rust + Vue da cada
+/// revisora una vez, la de `taskcodetwo`; S09 cuenta dos y no cae en la
+/// generica.
+#[test]
+fn dos_plugins_con_las_mismas_revisoras_dan_cada_una_una_vez() {
+    let f = Fixture::nueva("revisoras-dos-plugins");
+    let (_bare, clon) = f.remoto_y_clon();
+    let v016 = f.raiz.join("cache").join("v016");
+    escribir(
+        &v016,
+        ".claude-plugin/plugin.json",
+        "{\"name\": \"taskcode-plugin\"}",
+    );
+    for s in [
+        "rust-wasm-reviewer",
+        "angular-vue-reviewer",
+        "code-quality-reviewer",
+    ] {
+        let skill = format!("skills/{s}/SKILL.md");
+        let texto = std::fs::read_to_string(plugin().join(&skill)).unwrap();
+        escribir(&v016, &skill, &texto);
+    }
+    let entrada = |d: &Path| serde_json::json!([{"scope": "user", "installPath": d}]);
+    let instalados = serde_json::json!({"version": 2, "plugins": {
+        "taskcode-plugin@tc": entrada(&v016),
+        "taskcodetwo@tc": entrada(&plugin()),
+    }});
+    escribir(
+        &f.raiz,
+        "claude-vacia/plugins/installed_plugins.json",
+        &instalados.to_string(),
+    );
+    let args = ["--json", "--rutas", "-", "--complejidad", "simple"];
+    let (codigo, json) = revisoras(&f, &clon, &args, "src/a.rs\nweb/App.vue\n");
+    assert_eq!(codigo, Some(0), "{json}");
+    let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(
+        v["claves"]["revisoras"],
+        serde_json::json!([
+            "taskcodetwo:angular-vue-reviewer",
+            "taskcodetwo:rust-wasm-reviewer"
+        ]),
+        "{json}"
+    );
+}
+
 /// MEN-1 de TASK-156: un `--rutas <fichero>` de `TOPE_RUTAS + 1` bytes es
 /// `error` con «mas de», igual que por stdin (nunca una lista vacia).
 #[test]
