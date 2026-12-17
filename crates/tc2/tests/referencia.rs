@@ -285,6 +285,8 @@ fn ordenes_de_las_guias_pasan_el_parser() {
 /// - G2: `approve` con la clave de firma de Git, entre `approve` y `start`.
 /// - G3: `finish` exige el informe de `revision-ia` (`regla-4d-sin-informe`)
 ///   y enlaza la guia que instala el workflow, que existe.
+/// - TASK-209e: el paso 5 explica el modo sin puertas y el cierre tras un
+///   merge a mano, sin la promesa vieja de que no cierra.
 #[test]
 fn guias_dicen_lo_que_exige_a_la_persona() {
     for (_, fichero) in GUIAS {
@@ -332,15 +334,33 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
         // Hasta el siguiente encabezado, del nivel que sea.
         let fin = tramo.find("\n#").unwrap_or(tramo.len());
         let tramo = &tramo[..fin];
+        // TASK-209e: tras un merge a mano, GitLab en `ci` da `no-soportada`.
         for buscado in [
             "revision-ia",
             "regla-4d-sin-informe",
             "](ci/revision-ia.md",
             "revision-ia=ok",
+            "no-soportada",
         ] {
             assert!(
                 tramo.contains(buscado),
                 "{fichero}: «{buscado}» no va tras finish"
+            );
+        }
+        // TASK-209e: `finish` cierra tras el merge de la persona, asi que la
+        // promesa vieja no vuelve, y el paso 5 explica el modo sin puertas.
+        for vieja in [
+            "un merge a mano lo deja sin cerrar",
+            "a manual merge leaves it unclosed",
+        ] {
+            assert!(!guia.contains(vieja), "{fichero}: aun dice «{vieja}»");
+        }
+        let paso5 = &guia[pos("\n## 5") + 1..];
+        let paso5 = &paso5[..paso5.find("\n#").unwrap_or(paso5.len())];
+        for buscado in ["modo_revision: local", "--informe"] {
+            assert!(
+                paso5.contains(buscado),
+                "{fichero}: «{buscado}» no va en el paso 5 (modo sin puertas)"
             );
         }
         // El enlace de la entrada lleva a la seccion que instala el workflow,
