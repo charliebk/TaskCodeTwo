@@ -27,6 +27,9 @@
 //!   `v0.1.0` y repetir no la cambia (T1 y T2, en T7); `v0.2.0` pone la suya
 //!   encima sin tocar las demas (T3, en T7); con el tag puesto a mano y sin
 //!   seccion, `release` sale `ok` y la escribe (T4).
+//! - TASK-209c: sin puertas (`modo_revision: local`), `finish` comprueba el
+//!   merge de la persona sin conectar y exige el informe del commit
+//!   mergeado; `release` sigue en `puertas-sin-origen`.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -38,7 +41,8 @@ use std::rc::Rc;
 use comun::catalogo::{caso, comprobar_catalogo, texto_de};
 use comun::plataforma::{Apuntes, Nada, Parcial};
 use comun::terminar::{
-    catalogo, guardar_informe_verde, lanzar_como, mergear, pr_de, rellenar_resultado, revisar,
+    catalogo, guardar_informe_de, guardar_informe_verde, lanzar_como, mergear, pr_de,
+    rellenar_resultado, revisar,
 };
 use comun::{CONFIG_REVISOR, Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
@@ -448,19 +452,7 @@ fn finish_con_el_merge_ya_hecho_termina_sin_mergear() {
     let f = Fixture::nueva("finish-hecho");
     let g = f.git();
     let (bare, clon, _wt) = en_revision(&f, &g, repo(&f), &FEATURE);
-    let otro = f.otro_clon(&bare, "otro");
-    f.crudo(
-        &otro,
-        &[
-            "merge",
-            "-q",
-            "--no-ff",
-            "-m",
-            "merge",
-            &format!("origin/{RAMA}"),
-        ],
-    );
-    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    mergear_a_mano(&f, &bare, "otro");
     let doble = Rc::new(Apuntes::default());
 
     let i = finish(&g, &clon, &doble);
@@ -510,6 +502,174 @@ fn finish_sin_informe_rechaza_sin_merge() {
     assert_eq!(estado_en(&f, &bare), "en-revision");
     assert_eq!(rama_estado(&f, &bare), antes);
     assert!(wt.exists());
+}
+
+/// Lo que hace la persona en modo sin puertas: en un clon nuevo `nombre`,
+/// el merge `--no-ff` de `origin/<RAMA>` en `develop`, publicado.
+fn mergear_a_mano(f: &Fixture, bare: &Path, nombre: &str) {
+    let otro = f.otro_clon(bare, nombre);
+    let rama = format!("origin/{RAMA}");
+    f.crudo(&otro, &["merge", "-q", "--no-ff", "-m", "merge", &rama]);
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+}
+
+/// Configuracion de `develop` sin puertas (`modo_revision: local`, TASK-209a).
+const CONFIG_LOCAL: &str = "---\nformato: 2\nmodo_revision: local\n";
+
+/// Remoto bare y clon con la configuracion sin puertas en `develop`.
+fn repo_local(f: &Fixture) -> Repo {
+    let (bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", CONFIG_LOCAL)], "config");
+    (bare, clon)
+}
+
+/// Como [`en_revision`] en modo sin puertas: con el informe `origen: local`
+/// de la cabeza de la rama (lo que deja `tc2 review --informe`).
+fn en_revision_local(f: &Fixture, g: &Git) -> (PathBuf, PathBuf, PathBuf) {
+    let (bare, clon, wt) = en_revision_sin_informe(f, g, repo_local(f), &FEATURE);
+    let sha = rev(f, &wt, "HEAD");
+    guardar_informe_de(g, &clon, FEATURE.id, &ana().unwrap(), (&sha, true));
+    (bare, clon, wt)
+}
+
+/// TASK-209c criterio 1: sin puertas y con la rama ya mergeada por la
+/// persona, `finish` cierra sin pedir nada a la plataforma (`Nada` hace
+/// `panic!`): ni modelo de puertas (`puertas-sin-origen`) ni `merge-pr`.
+#[test]
+fn finish_sin_puertas_cierra_la_rama_mergeada_sin_conectar() {
+    let f = Fixture::nueva("finish-local-hecho");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+
+    let i = finish(&g, &clon, &Nada);
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("rama"), Some(RAMA));
+    assert_eq!(i.valor("pr"), None);
+    assert_eq!(estado_en(&f, &bare), "terminada");
+}
+
+/// TASK-209c criterio 1: sin puertas y sin mergear, con el PR de la rama
+/// abierto, `esperando pr=12` sin evaluar puertas ni mergear (`modelos` y
+/// `merges` vacios) y sin escribir; sin PR abierto (tampoco se ve un squash),
+/// `rechazada motivo=rama-sin-mergear`, igual sin puertas.
+#[test]
+fn finish_sin_puertas_sin_mergear_espera_o_rechaza() {
+    let f = Fixture::nueva("finish-local-esperando");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_local(&f, &g);
+    let antes = rama_estado(&f, &bare);
+    let doble = Rc::new(Apuntes {
+        abiertos: vec![pr_de(&f, &wt)],
+        ..Apuntes::default()
+    });
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Esperando, "{}", i.linea());
+    assert_eq!((i.valor("pr"), i.valor("rama")), (Some("12"), Some(RAMA)));
+    assert_eq!(*doble.roles.borrow(), [Rol::Persona]);
+    assert!(doble.modelos.borrow().is_empty() && doble.merges.borrow().is_empty());
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+
+    let doble = Rc::new(Apuntes::default());
+    let i = finish(&g, &clon, &doble);
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("rama-sin-mergear"));
+    assert!(doble.modelos.borrow().is_empty() && doble.merges.borrow().is_empty());
+    assert_eq!(rama_estado(&f, &bare), antes);
+}
+
+/// TASK-209c criterios 1 y 2: sin puertas, la Regla 4D va atada al commit
+/// que se mergeo. Con un push tras la revision local, el merge lleva un
+/// commit sin informe: `rechazada motivo=regla-4d-sin-informe` con
+/// `commit=` y el `arreglo=` de `review --informe`, sin conectar ni
+/// escribir. Con el informe de ese commit (aunque sea de la CI), cierra.
+#[test]
+fn finish_sin_puertas_exige_el_informe_del_commit_mergeado() {
+    let f = Fixture::nueva("finish-local-push-tardio");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_local(&f, &g);
+    escribir(&wt, "b.txt", "despues de la revision\n");
+    f.crudo(&wt, &["add", "b.txt"]);
+    f.crudo(&wt, &["commit", "-q", "-m", "feat(TASK-001): b"]);
+    f.crudo(&wt, &["push", "-q", "origin", RAMA]);
+    let nuevo = rev(&f, &wt, "HEAD");
+    mergear_a_mano(&f, &bare, "persona");
+    let antes = rama_estado(&f, &bare);
+
+    let i = finish(&g, &clon, &Nada);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("regla-4d-sin-informe"));
+    assert_eq!(
+        i.valor("arreglo"),
+        Some("tc2 review TASK-001 --informe <dir>")
+    );
+    assert_eq!(i.valor("commit"), Some(nuevo.as_str()));
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+
+    guardar_informe_de(&g, &clon, FEATURE.id, &ana().unwrap(), (&nuevo, false));
+    let i = finish(&g, &clon, &Nada);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+}
+
+/// TASK-209c criterio 1: sin puertas, una rama cuya punta ya es de
+/// `develop` sin un merge suyo (sin commits propios), aun con informe de ese
+/// commit, `rechazada motivo=sin-merge-de-la-rama commit=<punta>`; y sin la
+/// rama en `origin` (borrada tras el merge), `rechazada
+/// motivo=rama-sin-origen` con su `arreglo=`. Nunca un `error` ni un cierre,
+/// y sin conectar.
+#[test]
+fn finish_sin_puertas_sin_commits_propios_o_rama_borrada_no_cierra() {
+    let f = Fixture::nueva("finish-local-sin-commits");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    let antes = rama_estado(&f, &bare);
+    let develop = rev(&f, &bare, "develop");
+    let rama = format!("refs/heads/{RAMA}");
+    f.crudo(&bare, &["update-ref", &rama, &develop]);
+    guardar_informe_de(&g, &clon, FEATURE.id, &ana().unwrap(), (&develop, true));
+    let antes_borrar = rama_estado(&f, &bare);
+
+    let i = finish(&g, &clon, &Nada);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("sin-merge-de-la-rama"));
+    assert_eq!(i.valor("commit"), Some(develop.as_str()));
+    assert_eq!(rama_estado(&f, &bare), antes_borrar);
+    assert_ne!(antes, antes_borrar);
+
+    f.crudo(&bare, &["update-ref", "-d", &rama]);
+    let remota = format!("refs/remotes/origin/{RAMA}");
+    f.crudo(&clon, &["update-ref", "-d", &remota]);
+    let i = finish(&g, &clon, &Nada);
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("rama-sin-origen"));
+    let arreglo = format!("git push origin {RAMA}");
+    assert_eq!(i.valor("arreglo"), Some(arreglo.as_str()));
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+}
+
+/// TASK-209c criterio 2: `release` no cambia con la base sin puertas: sin
+/// `revisor_id` sigue en `rechazada motivo=puertas-sin-origen`, sin pedir
+/// nada a la plataforma.
+#[test]
+fn release_sin_puertas_sigue_en_puertas_sin_origen() {
+    let f = Fixture::nueva("release-local");
+    let g = f.git();
+    let (_bare, clon) = repo_local(&f);
+    let m1 = "Merge pull request #1 from o/feature/a\n\nTASK-100 a";
+    merge_en_develop(&f, &clon, ("feature/a", "a1.txt"), m1);
+
+    let i = lanzar(&g, &clon, &Nada, |e| release::release_en(e, "v0.1.0"));
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("puertas-sin-origen"));
 }
 
 /// En el clon `dir`, la rama `rama` desde `origin/develop` con el fichero
