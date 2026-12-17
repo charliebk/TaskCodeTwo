@@ -761,7 +761,10 @@ fn token_del_arnes(s: &Secreto) -> String {
 /// `tc2 hallazgos veredicto` (51 aceptados con un IMPORTANTE: rojo) y su
 /// segundo lote con un PATCH, como el job `publicar`; con la App del agente,
 /// `revision_ia` da `fallo` y `leer-revision` devuelve las 51 anotaciones
-/// (el PATCH las suma a las del POST). Limpia el PR y la rama. Variables de
+/// (el PATCH las suma a las del POST). TASK-209d: el PR va contra una base
+/// temporal; la persona lo mergea a mano y `pr-mergeado` lo encuentra con
+/// ese merge, y `leer-revision` del PR mergeado da el mismo `sha` y titulo.
+/// Limpia el PR y las ramas. Variables de
 /// (c) mas `TC2_E2E_APP_REVISOR_ID` y `TC2_E2E_APP_REVISOR_CLAVE` (ruta al
 /// PEM de la App del revisor).
 ///
@@ -782,9 +785,20 @@ fn revision_ia_publica_el_veredicto_y_review_lo_lee() {
     let origen: u64 = rev_id.parse().unwrap();
 
     let limpieza = Limpieza::nueva(&arnes);
-    let rama = format!("e2e/revision-ia-{}", sufijo());
+    let s = sufijo();
+    let rama = format!("e2e/revision-ia-{s}");
+    // TASK-209d: el PR va contra una base temporal sacada de `develop`, para
+    // poder mergearlo al final sin dejar el commit en `develop`.
+    let base_pr = format!("e2e/base-revision-ia-{s}");
     limpieza.rama(&rama);
-    let sha = arnes.rama_con_commit(&rama, "develop");
+    limpieza.rama(&base_pr);
+    let (e, v) = arnes.api(
+        "POST",
+        "/git/refs",
+        Some(json!({"ref": format!("refs/heads/{base_pr}"), "sha": arnes.sha_de("develop")})),
+    );
+    assert_eq!(e, 201, "{v}");
+    let sha = arnes.rama_con_commit(&rama, &base_pr);
     let fichero = format!("e2e/{rama}.txt");
     let vars = |v: &str| match v {
         "TC2_APP_AGENTE_ID" => Some(app_id.clone()),
@@ -800,7 +814,7 @@ fn revision_ia_publica_el_veredicto_y_review_lo_lee() {
     .unwrap();
     let i = gh.abrir_pr(
         &rama,
-        "develop",
+        &base_pr,
         "E2E TASK-051",
         "check revision-ia con hallazgos (F6-5)",
     );
@@ -927,6 +941,41 @@ fn revision_ia_publica_el_veredicto_y_review_lo_lee() {
     esperados.sort();
     assert_eq!(ids, esperados);
     assert!(r.aceptados.iter().all(|a| a.revisora == "rev:e2e"));
+
+    // TASK-209d: la persona mergea el PR a mano (merge commit) y
+    // `pr-mergeado` lo encuentra con ese merge (con otro, no); el check se
+    // sigue leyendo del PR mergeado: el mismo `sha` y el mismo titulo.
+    let (e, v) = arnes.api(
+        "PUT",
+        &format!("/pulls/{pr}/merge"),
+        Some(json!({"merge_method": "merge", "sha": sha})),
+    );
+    assert_eq!(e, 200, "{v}");
+    let merge = v["sha"].as_str().unwrap().to_owned();
+    eprintln!("  merge a mano: {merge}");
+    let mut hallado = None;
+    for _ in 0..10 {
+        match gh.pr_mergeado(Rol::Agente, &rama, &base_pr, &merge) {
+            Ok(n) => {
+                hallado = Some(n);
+                break;
+            }
+            Err(i) => eprintln!("  {}", ver(&i)),
+        }
+        std::thread::sleep(std::time::Duration::from_secs(2));
+    }
+    assert_eq!(hallado, Some(pr));
+    let i = gh
+        .pr_mergeado(Rol::Agente, &rama, &base_pr, &"0".repeat(40))
+        .unwrap_err();
+    assert_eq!(ver(&i), "pr-mergeado rechazada motivo=sin-pr-mergeado");
+    let tras = gh
+        .leer_revision(Rol::Agente, pr, origen)
+        .unwrap_or_else(|i| panic!("{}", ver(&i)));
+    assert_eq!(
+        (tras.sha.as_str(), tras.titulo.as_str()),
+        (sha.as_str(), r.titulo.as_str())
+    );
 
     drop(limpieza);
 }

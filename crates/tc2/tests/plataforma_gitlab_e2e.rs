@@ -492,6 +492,62 @@ fn recorrido_contra_gitlab() {
     assert_eq!(i.resultado, Resultado::Denegada);
 }
 
+/// TASK-209d: GitLab no publica el check `revision-ia`, asi que
+/// `pr-mergeado` no esta soportado aunque el MR este mergeado de verdad: con
+/// un MR contra una base temporal (sacada de `develop`) mergeado por la
+/// persona, `rechazada motivo=no-soportada` sin pedir nada (las llamadas del
+/// adaptador no cambian). Es lo que hace que `finish` en `ci` tras un merge a
+/// mano rechace sin escribir en GitLab.
+///
+/// ```text
+/// TC2_E2E_GITLAB_PROYECTO=grupo/proyecto TC2_E2E_GITLAB_TOKEN=... cargo test -p tc2 --test plataforma_gitlab_e2e pr_mergeado_no_soportado_con_un_mr_mergeado -- --ignored --nocapture --test-threads=1
+/// ```
+#[test]
+#[ignore = "E2E: escribe en el proyecto de pruebas de GitLab (TC2_E2E_GITLAB_PROYECTO, TC2_E2E_GITLAB_TOKEN)"]
+fn pr_mergeado_no_soportado_con_un_mr_mergeado() {
+    let arnes = Arnes::nuevo();
+    let (proyecto, token) = (arnes.e.proyecto.clone(), arnes.e.token.clone());
+    let yo = arnes.persona().0;
+    let gl = adaptador(&proyecto, &token, Personas::nuevas([yo]));
+    let limpieza = Limpieza::nueva(&arnes);
+    let s = sufijo();
+    let (rama, base) = (
+        format!("e2e/mergeado-{s}"),
+        format!("e2e/base-mergeado-{s}"),
+    );
+    limpieza.rama(&rama);
+    limpieza.rama(&base);
+    arnes.rama_sin_commits(&base, "develop");
+    let sha = arnes.commit(
+        &rama,
+        Some(&base),
+        &format!("e2e/mergeado-{s}.txt"),
+        "prueba E2E de TASK-209d\n",
+        "e2e: commit de prueba de TASK-209d",
+    );
+    let l = ver(&gl.abrir_pr(&rama, &base, "E2E TASK-209d", "MR mergeado a mano"));
+    assert!(l.starts_with("abrir-pr ok pr="), "{l}");
+    let iid = l.trim_start_matches("abrir-pr ok pr=").to_owned();
+    limpieza.mr(&iid);
+    let n: u64 = iid.parse().unwrap();
+    let l = esperar(
+        || gl.merge_pr(n, &sha),
+        |l| l.starts_with(&format!("merge-pr ok pr={n}")),
+    );
+    assert!(l.starts_with(&format!("merge-pr ok pr={n}")), "{l}");
+    let (_, mr) = arnes.api("GET", &format!("/merge_requests/{n}"), None);
+    assert_eq!(mr["state"], "merged", "{mr}");
+    let merge = mr["merge_commit_sha"].as_str().unwrap_or(&sha).to_owned();
+    let llamadas = gl.registro().len();
+
+    let i = gl
+        .pr_mergeado(Rol::Persona, &rama, &base, &merge)
+        .unwrap_err();
+    assert_eq!(ver(&i), "pr-mergeado rechazada motivo=no-soportada");
+    assert_eq!(gl.registro().len(), llamadas);
+    drop(limpieza);
+}
+
 /// (b) Puertas reales: rama por detras (`al-dia`), conflicto
 /// (`sin-conflictos`) y merge rechazado por GitLab (`no-mergeable`).
 #[test]

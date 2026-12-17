@@ -30,6 +30,10 @@
 //! - TASK-209c: sin puertas (`modo_revision: local`), `finish` comprueba el
 //!   merge de la persona sin conectar y exige el informe del commit
 //!   mergeado; `release` sigue en `puertas-sin-origen`.
+//! - TASK-209d: con puertas (`ci`) y la rama mergeada a mano, `finish` lee
+//!   el check `revision-ia` del PR mergeado con el revisor de la base de
+//!   antes del merge, lo guarda y cierra; sin check verde de ese commit, sin
+//!   merge propio de la rama o en GitLab, `rechazada` sin escribir.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -51,7 +55,7 @@ use tc2::git::Git;
 use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::identidad::Quien;
 use tc2::metricas::resumen::Resumen;
-use tc2::plataforma::{PrAbierto, Rol, puertas};
+use tc2::plataforma::{PrAbierto, RevisionPublicada, Rol, puertas};
 use tc2::tarea::Documento;
 use tc2::{ciclo, release, revision, terminar, toma};
 
@@ -1200,4 +1204,243 @@ fn finish_no_mergea_un_pr_contra_otra_base() {
     let i = finish(&g, &clon, &doble);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(*doble.merges.borrow(), [(12, a_develop.sha)]);
+}
+
+/// El check `revision-ia` que publico la App `99001` en el commit `sha` con
+/// el titulo de `dictamen` (`verde` o `rojo`), como lo lee `leer-revision`.
+fn revision_de(sha: &str, dictamen: &str) -> RevisionPublicada {
+    let (conclusion, importantes) = match dictamen {
+        "verde" => ("success", 0),
+        _ => ("failure", 1),
+    };
+    RevisionPublicada {
+        sha: sha.to_owned(),
+        conclusion: conclusion.to_owned(),
+        titulo: format!("revision-ia: {dictamen} (criticos=0 importantes={importantes} menores=0)"),
+        resumen: format!("**Veredicto: {dictamen}**"),
+        aceptados: Vec::new(),
+    }
+}
+
+/// El doble de GitHub tras un merge a mano: el PR 12 mergeado y, en
+/// `leer-revision`, `revision` para la App `origen`.
+fn tras_merge(origen: u64, revision: tc2::plataforma::Paso<RevisionPublicada>) -> Rc<Apuntes> {
+    Rc::new(Apuntes {
+        pr_mergeado: Some(Ok(12)),
+        revision: Some((origen, revision)),
+        ..Apuntes::default()
+    })
+}
+
+/// TASK-209d (criterio, GitHub): en `ci`, sin PR abierto y con la rama
+/// mergeada a mano (sin informe guardado: `review` no llego a leer el
+/// check), `finish` busca el PR mergeado con ese merge, lee su check
+/// `revision-ia` con el `revisor_id` de la base, guarda el informe del
+/// segundo padre del merge (`origen` de la CI) y cierra, sin `merge-pr`.
+/// Repetir no pide nada a la plataforma (`Nada`).
+#[test]
+fn finish_en_ci_tras_merge_a_mano_lee_el_check_del_pr_mergeado() {
+    let f = Fixture::nueva("finish-ci-a-mano");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo(&f), &FEATURE);
+    let head = rev(&f, &wt, "HEAD");
+    mergear_a_mano(&f, &bare, "persona");
+    let merge = rev(&f, &bare, "develop");
+    let doble = tras_merge(99001, Ok(revision_de(&head, "verde")));
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!((i.valor("rama"), i.valor("pr")), (Some(RAMA), None));
+    assert_eq!(estado_en(&f, &bare), "terminada");
+    let pedido = [RAMA, "develop", merge.as_str()].map(str::to_owned);
+    assert_eq!(*doble.mergeados.borrow(), [pedido]);
+    assert_eq!(*doble.lecturas.borrow(), [(12, 99001)]);
+    assert_eq!(*doble.roles.borrow(), [Rol::Persona, Rol::Persona]);
+    assert!(doble.merges.borrow().is_empty() && doble.modelos.borrow().is_empty());
+    let json = f.crudo(
+        &bare,
+        &[
+            "show",
+            &format!(
+                "{}:TASK-001/revision/revision-ia-{}.json",
+                estado::RAMA,
+                &head[..12]
+            ),
+        ],
+    );
+    let informe: InformeTarea = serde_json::from_str(&json).unwrap();
+    assert_eq!((informe.sha.as_str(), informe.pr), (head.as_str(), 12));
+    assert_eq!(informe.origen, tc2::hallazgos::Origen::Ci);
+    assert_eq!(informe.veredicto, Dictamen::Verde);
+
+    let i = finish(&g, &clon, &Nada);
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+}
+
+/// TASK-209d: el modo y el `revisor_id` son los de la base de antes del
+/// merge. Una rama que cambia `revisor_id` a otra App (que publica su
+/// `revision-ia` en verde) o pasa la base a `modo_revision: local` (con su
+/// informe `local` guardado) no cierra: el check de la App `99001` no esta,
+/// `rechazada motivo=revision-ia-sin-terminar` y el estado intacto.
+#[test]
+fn finish_en_ci_tras_merge_a_mano_usa_la_base_de_antes_del_merge() {
+    let otra_app = CONFIG_REVISOR.replace("revisor_id: 99001", "revisor_id: 424242");
+    for (caso, config) in [("revisor", otra_app.as_str()), ("local", CONFIG_LOCAL)] {
+        let f = Fixture::nueva(&format!("finish-ci-base-de-antes-{caso}"));
+        let g = f.git();
+        let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo(&f), &FEATURE);
+        escribir(&wt, ".taskcode/config.yml", config);
+        f.crudo(&wt, &["add", ".taskcode/config.yml"]);
+        f.crudo(
+            &wt,
+            &["commit", "-q", "-m", "feat(TASK-001): la rama elige"],
+        );
+        f.crudo(&wt, &["push", "-q", "origin", RAMA]);
+        let head = rev(&f, &wt, "HEAD");
+        guardar_informe_de(&g, &clon, FEATURE.id, &ana().unwrap(), (&head, true));
+        mergear_a_mano(&f, &bare, "persona");
+        let antes = rama_estado(&f, &bare);
+        let doble = tras_merge(424242, Ok(revision_de(&head, "verde")));
+
+        let i = finish(&g, &clon, &doble);
+
+        assert_eq!(
+            (i.resultado, i.valor("motivo")),
+            (Resultado::Rechazada, Some("revision-ia-sin-terminar")),
+            "{caso}: {}",
+            i.linea()
+        );
+        assert_eq!(i.valor("commit"), Some(head.as_str()), "{caso}");
+        assert_eq!(*doble.lecturas.borrow(), [(12, 99001)], "{caso}");
+        assert_eq!(estado_en(&f, &bare), "en-revision", "{caso}");
+        assert_eq!(rama_estado(&f, &bare), antes, "{caso}");
+    }
+}
+
+/// TASK-209d: con el PR ya mergeado, un check en rojo, cancelado (que no se
+/// lee: `respuesta-invalida`), sin terminar o de otro commit no cierra:
+/// `rechazada` con su motivo, nunca `esperando`, y el estado intacto.
+#[test]
+fn finish_en_ci_tras_merge_a_mano_sin_check_verde_del_commit_rechaza() {
+    let f = Fixture::nueva("finish-ci-a-mano-rojo");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo(&f), &FEATURE);
+    let head = rev(&f, &wt, "HEAD");
+    mergear_a_mano(&f, &bare, "persona");
+    let antes = rama_estado(&f, &bare);
+    let invalida =
+        Informe::nuevo("leer-revision", Resultado::Error).con("motivo", "respuesta-invalida");
+    let pendiente = Informe::nuevo("leer-revision", Resultado::Esperando)
+        .con("pr", "12")
+        .con("motivo", "sin-check");
+    let otro = "b".repeat(40);
+    let casos = [
+        (Ok(revision_de(&head, "rojo")), "revision-ia-no-verde"),
+        (Err(invalida), "revision-ia-no-verde"),
+        (Err(pendiente), "revision-ia-sin-terminar"),
+        (
+            Ok(revision_de(&otro, "verde")),
+            "revision-ia-de-otro-commit",
+        ),
+    ];
+    for (revision, motivo) in casos {
+        let doble = tras_merge(99001, revision);
+
+        let i = finish(&g, &clon, &doble);
+
+        assert_eq!(
+            (i.resultado, i.valor("motivo")),
+            (Resultado::Rechazada, Some(motivo)),
+            "{}",
+            i.linea()
+        );
+        assert_eq!((i.valor("pr"), i.valor("rama")), (Some("12"), Some(RAMA)));
+        assert_eq!(estado_en(&f, &bare), "en-revision", "{motivo}");
+        assert_eq!(rama_estado(&f, &bare), antes, "{motivo}");
+    }
+}
+
+/// TASK-209d: en `ci` ya no hay «sin PR y la rama en la base, `ok`». Una
+/// rama cuya punta entro en `develop` sin un merge suyo (fast-forward, aun
+/// con el informe de ese commit) da `rechazada motivo=sin-merge-de-la-rama`;
+/// un squash (la punta no esta en `develop`), `rechazada motivo=sin-pr`. Sin
+/// leer ningun check ni escribir.
+#[test]
+fn finish_en_ci_sin_merge_commit_de_la_rama_no_cierra() {
+    let f = Fixture::nueva("finish-ci-ff");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let antes = rama_estado(&f, &bare);
+    let otro = f.otro_clon(&bare, "persona");
+    f.crudo(
+        &otro,
+        &["merge", "-q", "--ff-only", &format!("origin/{RAMA}")],
+    );
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    let doble = Rc::new(Apuntes::default());
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("sin-merge-de-la-rama"));
+    assert_eq!(i.valor("commit"), Some(rev(&f, &wt, "HEAD").as_str()));
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+
+    let f = Fixture::nueva("finish-ci-squash");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let antes = rama_estado(&f, &bare);
+    let otro = f.otro_clon(&bare, "persona");
+    f.crudo(
+        &otro,
+        &["merge", "-q", "--squash", &format!("origin/{RAMA}")],
+    );
+    f.crudo(&otro, &["commit", "-q", "-m", "TASK-001 (squash)"]);
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    let doble = Rc::new(Apuntes::default());
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Rechazada, "{}", i.linea());
+    assert_eq!(i.valor("motivo"), Some("sin-pr"));
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+}
+
+/// TASK-209d (criterio, GitLab): `pr-mergeado` no esta soportado (no hay
+/// revision en CI que leer): `finish` tras un merge a mano en `ci` sale
+/// `rechazada motivo=no-soportada`, sin leer ningun check, sin inventar un
+/// informe y sin escribir.
+#[test]
+fn finish_en_ci_tras_merge_a_mano_en_gitlab_no_soportada() {
+    let f = Fixture::nueva("finish-ci-gitlab");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo(&f), &FEATURE);
+    let head = rev(&f, &wt, "HEAD");
+    mergear_a_mano(&f, &bare, "persona");
+    let antes = rama_estado(&f, &bare);
+    let no_soportada =
+        Informe::nuevo("pr-mergeado", Resultado::Rechazada).con("motivo", "no-soportada");
+    let doble = Rc::new(Apuntes {
+        pr_mergeado: Some(Err(no_soportada)),
+        ..Apuntes::default()
+    });
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(
+        (i.resultado, i.valor("motivo")),
+        (Resultado::Rechazada, Some("no-soportada")),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(
+        (i.valor("rama"), i.valor("commit")),
+        (Some(RAMA), Some(head.as_str()))
+    );
+    assert!(doble.lecturas.borrow().is_empty());
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
 }

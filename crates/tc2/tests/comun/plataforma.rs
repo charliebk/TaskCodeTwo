@@ -31,6 +31,9 @@ pub trait Parcial {
     fn leer_revision(&self, _rol: Rol, _pr: u64, _origen: u64) -> Paso<RevisionPublicada> {
         inesperada("leer-revision")
     }
+    fn pr_mergeado(&self, _rol: Rol, _rama: &str, _base: &str, _merge: &str) -> Paso<u64> {
+        inesperada("pr-mergeado")
+    }
     fn estado_puertas(&self, _rol: Rol, _pr: u64, _modelo: &ModeloPuertas) -> Informe {
         inesperada("estado-puertas")
     }
@@ -78,6 +81,9 @@ impl<P: Parcial> Plataforma for Doble<P> {
     fn leer_revision(&self, rol: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
         self.0.leer_revision(rol, pr, origen)
     }
+    fn pr_mergeado(&self, rol: Rol, rama: &str, base: &str, merge: &str) -> Paso<u64> {
+        self.0.pr_mergeado(rol, rama, base, merge)
+    }
     fn estado_puertas(&self, rol: Rol, pr: u64, modelo: &ModeloPuertas) -> Informe {
         self.0.estado_puertas(rol, pr, modelo)
     }
@@ -110,7 +116,10 @@ impl<P: Parcial> Plataforma for Doble<P> {
 /// titulo y cuerpo; `abrir-pr` da el PR `pr_nuevo`) y los merges pedidos y,
 /// al mergear, corre `mergear` (el merge de verdad en el remoto). Con
 /// `en_cola` (TASK-173), `merge-pr` queda `esperando motivo=en-cola` y el PR
-/// sigue abierto, como con la merge queue de GitHub.
+/// sigue abierto, como con la merge queue de GitHub. TASK-209d: da
+/// `pr_mergeado` (apunta rama, base y merge pedidos) y, en `leer-revision`,
+/// lo de `revision` solo al origen que lleva (a otro, `esperando
+/// motivo=sin-check`, como GitHub); sin ellos, `panic!`.
 #[derive(Default)]
 pub struct Apuntes {
     pub abiertos: Vec<PrAbierto>,
@@ -123,6 +132,10 @@ pub struct Apuntes {
     pub mergear: Option<Box<dyn Fn()>>,
     pub en_cola: bool,
     pub encolados: RefCell<Vec<(u64, String)>>,
+    pub pr_mergeado: Option<Paso<u64>>,
+    pub mergeados: RefCell<Vec<[String; 3]>>,
+    pub revision: Option<(u64, Paso<RevisionPublicada>)>,
+    pub lecturas: RefCell<Vec<(u64, u64)>>,
 }
 
 impl Parcial for Rc<Apuntes> {
@@ -157,6 +170,27 @@ impl Parcial for Rc<Apuntes> {
             m();
         }
         Informe::nuevo("merge-pr", Resultado::Ok)
+    }
+    fn pr_mergeado(&self, rol: Rol, rama: &str, base: &str, merge: &str) -> Paso<u64> {
+        self.roles.borrow_mut().push(rol);
+        self.mergeados
+            .borrow_mut()
+            .push([rama, base, merge].map(str::to_owned));
+        match &self.pr_mergeado {
+            Some(r) => r.clone(),
+            None => inesperada("pr-mergeado"),
+        }
+    }
+    fn leer_revision(&self, rol: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
+        self.roles.borrow_mut().push(rol);
+        self.lecturas.borrow_mut().push((pr, origen));
+        match &self.revision {
+            Some((o, r)) if *o == origen => r.clone(),
+            Some(_) => Err(Informe::nuevo("leer-revision", Resultado::Esperando)
+                .con("pr", pr.to_string())
+                .con("motivo", "sin-check")),
+            None => inesperada("leer-revision"),
+        }
     }
 }
 
