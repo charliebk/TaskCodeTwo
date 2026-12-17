@@ -1,16 +1,14 @@
 # Tablero de tareas
 
-> Generado automaticamente por taskctl finish el 2026-12-16. No editar a mano.
+> Generado automaticamente por taskctl finish el 2026-12-17. No editar a mano.
 
-## Planificadas (00-planificadas) — 23
+## Planificadas (00-planificadas) — 25
 
 ```text
 ID         Titulo                                                                                           Asignado
 ---------  -----------------------------------------------------------------------------------------------  -------------
 TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
-TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)                                      (sin asignar)
-TASK-069c  cinco tareas mas y las metricas (parte c de TASK-069)                                            (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
 TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
 TASK-093   F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
@@ -28,11 +26,23 @@ TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)           
 TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR      (sin asignar)
 TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
 TASK-205   carril sin pull_request_target (bloqueado por defecto en repos publicos)                         (sin asignar)
-TASK-206   finish sin salida tras mergear el PR a mano                                                      (sin asignar)
 TASK-208   el lote se repite sin fin si una correccion no deja commit                                       (sin asignar)
+TASK-209b  auto sin parada (parte b de TASK-209)                                                            (sin asignar)
+TASK-209c  finish con la rama ya mergeada (parte c de TASK-209)                                             (sin asignar)
+TASK-209d  TASK-206 en Ci (parte d de TASK-209)                                                             (sin asignar)
+TASK-209e  guias (parte e de TASK-209)                                                                      (sin asignar)
+TASK-210   doctor sin avisos falsos tras migrar y aviso del worktree de estado                              (sin asignar)
 ```
 
-## Terminadas (04-terminadas) — 219
+## En diseno (01-en-diseno) — 1
+
+```text
+ID         Titulo                                                       Asignado
+---------  -----------------------------------------------------------  --------------------
+TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)  charlie.bk@gmail.com
+```
+
+## Terminadas (04-terminadas) — 220
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -256,4 +266,5 @@ TASK-202a  skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)      
 TASK-202b  workflow sin plugin externo y E2E (parte b de TASK-202)                                                                      agente-claude
 TASK-204   E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b)                                             agente-claude
 TASK-207   el lote no integra con la verificacion en rojo                                                                               agente-claude
+TASK-209a  modo de revision y review local (parte a de TASK-209)                                                                        charlie.bk@gmail.com
 ```
