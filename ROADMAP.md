@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-069b (en diseño)
-- **Listas para empezar:** TASK-065, TASK-211, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **En marcha:** TASK-211 (en diseño), TASK-069b (en diseño)
+- **Listas para empezar:** TASK-065, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -252,7 +252,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-202a | skills en el plugin y prefijo taskcodetwo (parte a de TASK-202) | alta | — | ✅ terminada |
 | — | TASK-202b | workflow sin plugin externo y E2E (parte b de TASK-202) | alta | TASK-202a | ✅ terminada |
 | — | TASK-204 | E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b) | simple | TASK-202b | ✅ terminada |
-| 2 | TASK-211 | Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0 | media | — | lista para empezar |
+| 2 | TASK-211 | Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0 | media | — | ▶ en diseño |
 | 3 | TASK-212 | actualizar conserva todo y demuestra que no pierde datos | alta | TASK-211 | espera a TASK-211 |
 | 4 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c, TASK-212 | espera a TASK-212 |
 | — | TASK-091a | ampliar lote.rs a 10 tareas (parte a de TASK-091) | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ✅ terminada |
