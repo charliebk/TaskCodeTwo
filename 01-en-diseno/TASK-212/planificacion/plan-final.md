@@ -53,19 +53,23 @@ Evidencia aparte, fuera de la suite (testing): en la copia de Topoplanet en `%LO
 
 ## Troceo
 ### Parte a: catálogo y modelo (120 min)
+Duracion estimada: 120 min
 `migrar/legado.rs` con las filas 1-85 y la regla por defecto; `Destino::Legado`; `Tarea.legado` con lectura y escritura; unificar los sitios 4D listados; los textos «en legado» (`config/validar.rs:188`, `config/mod.rs:468`). Se entrega sola: `desde_v1` deja de perder nada. Tests: los dos primeros de C1.
 - [ ] `migrar/legado.rs` es la unica tabla de destinos (filas 1-85 de la adenda TASK-211 de F1-12 y regla por defecto `legado motivo=no-inventariado`); `RETIRADAS` de `migrar.rs` y `Destino::Retirar` desaparecen, con test que recorre `CLAVES_V1` y `CLAVES_016` enteras
 - [ ] Una tarea 0.16 con las 22 claves fuera de su valor por defecto y una clave desconocida sale en formato 2 con `revision_codex`, `ultimo_commit_revisado` y la desconocida bajo `legado:` con su valor crudo, y tc2 la vuelve a leer y reescribir sin avisos ni cambios (test; mutacion: reponer `RETIRADAS` lo pone en rojo)
 - [ ] Toda clave de config de la 0.16 que no se renombra va a legado (`decision=legado` en el plan), nunca a la config de formato 2, con test
 ### Parte b: plan e historia (120 min)
+Duracion estimada: 120 min
 Una acción de legado por fichero, con su hash; `legado/**` en el commit de formato 2 (`construir_commit_de_entradas`); la copia de `.git/taskcode/` hasheada en la misma lectura. Test: el tercero de C1, sin la parte de `--informe`.
 - [ ] `tc2 actualizar` deja en `legado/` de la rama `taskcodetwo/tareas`, en el mismo commit de formato 2, `.taskcode/config.yml` byte a byte (comentarios incluidos), `docs/BOARD.md`, `docs/INDEX.md`, `docs/METRICAS.md`, `docs/registro-puertas.md`, `docs/doctor-deploy/**`, `.taskcode/doctor-deploy.yml` y `.git/taskcode/**` del clon, con test de git real; quitar una ruta de la lista lo pone en rojo
 - [ ] El plan lista una accion de legado por fichero con su hash, y `CHANGELOG.md` del proyecto queda con el mismo hash, con test
 ### Parte c: informe (120 min)
+Duracion estimada: 120 min
 Las capas `campos` y `ficheros`, y `Modo::Informe { desde }` en solo lectura, con parada con motivo. Tests: los de C2 y el tercero de C1 completo.
 - [ ] `tc2 actualizar --informe` solo lee y compara, por tarea, campo y fichero, el origen con lo escrito en la rama de estado (leido con git, no recalculado), y termina en `perdidos=0` mostrando los recuentos del origen, o sale distinto de 0 con cada `TASK-NNN#campo` perdido
 - [ ] Con el interruptor de prueba que suelta un campo, o uno que altera un valor, `--informe` da `perdidos=1` dentro de la suite; con una base sin tareas ni config plana se para con motivo, con test
 ### Parte d: recuperación (120 min)
+Duracion estimada: 120 min
 `RecuperarLegado` por `transaccion`, con fusión, relectura, cerrojo y aborto si la ref cambió, más el ensayo en la copia de Topoplanet. Tests: los de C3.
 - [ ] En un proyecto ya migrado, `tc2 actualizar --desde <sha> --plan <hash>` anade bajo `legado:` solo las claves que faltan (fusion sobre el bloque leido, relectura antes del commit, un commit en `taskcodetwo/tareas` sin `--force`, aborto si la ref cambio) sin tocar el cuerpo posterior; repetirlo da 0 claves nuevas, con test de git real
 - [ ] Con una base equivocada (sin tareas 0.16) se para con motivo y no escribe, con test; en una copia de Topoplanet en `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\task-212d` desde `80a9f67^1` da 1200 tareas y 2400 claves anadidas, anotado en el Resultado
