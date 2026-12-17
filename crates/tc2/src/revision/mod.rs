@@ -32,8 +32,14 @@
 //! y de su plan en la rama de estado; `board` ya enlaza PR y tarea por la
 //! rama.
 //!
+//! TASK-209a (modo sin puertas, `modo_revision: local` en la configuracion
+//! de la base, [`modo`]): no hay check que leer (`revision-ia=local`) y
+//! `review --informe <dir>` guarda la salida de `tc2 hallazgos veredicto
+//! --salida <dir>` por el mismo [`GuardarRevision`] (misma ruta, `origen:
+//! local`), leida y validada antes de empujar nada.
+//!
 //! Linea: `review ok id=TASK-NNN rama=<r> pr=<n> estado=en-revision
-//! revision-ia=<ok|pendiente|fallo|sin-revisor|sin-leer>
+//! revision-ia=<ok|pendiente|fallo|sin-revisor|sin-leer|local>
 //! [hallazgos=<rojo|verde|incompleta|tope|sin-leer> [informe=<ruta> ronda=R
 //! nuevos=N cerrados=C sha=<head revisado>]] revisoras=<ids>
 //! modelo=<m> reglas=<ids> avisos=<...>` (la seleccion de F6-3, anotada en
@@ -50,9 +56,10 @@ use crate::config;
 use crate::contrato::{Informe, Resultado, Valor};
 use crate::estado::{self, Fallo, Operacion, como_orden};
 use crate::git::{self, Git};
+use crate::hallazgos::InformeTarea;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::revision as txt;
-use crate::plataforma::{ModeloPuertas, Paso, Plataforma, Rol};
+use crate::plataforma::{ModeloPuertas, Paso, Plataforma, RevisionPublicada, Rol};
 use crate::seleccion;
 use crate::tarea::{EN_REVISION, Tarea};
 use crate::toma;
@@ -85,22 +92,75 @@ pub struct Entorno<'a> {
     pub claude: Option<&'a Path>,
 }
 
-/// `review TASK-NNN` (sin `--json`, que quita `lib.rs`).
+/// Opcion de la revision local (TASK-209a): la carpeta que deja `tc2
+/// hallazgos veredicto --salida <dir>`.
+pub const OPCION_INFORME: &str = "--informe";
+
+/// `revision-ia=` de la linea en modo sin puertas: no hay check que leer.
+pub const LOCAL: &str = "local";
+
+/// Como se revisa una tarea (TASK-209a): la fuente unica del modo, que
+/// consulta `review` (y las partes b y c de TASK-209, `auto` y `finish`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Modo {
+    /// El check `revision-ia` de la CI, con su origen
+    /// (`plataforma.revisor_id`); sin el, `sin-revisor`.
+    Ci {
+        /// El `app_id` (GitHub) o `user.id` (GitLab) del revisor, nunca 0.
+        origen: Option<u64>,
+    },
+    /// Sin puertas (`modo_revision: local`, F1-10 paradas locales): la
+    /// revision local la guarda `review --informe` y la persona mergea.
+    Local,
+}
+
+/// El modo de revision de la configuracion de la base `leida` (la de
+/// [`config::de_base`]). Sin base o sin configuracion, `Ci` sin origen (el
+/// suelo: nunca sin puertas por accidente); una que no vale o no se lee,
+/// `Err` con su informe a nombre de `review` (falla cerrado). `local` con
+/// `plataforma.revisor_id` no llega aqui: lo rechaza la propia lectura.
+pub fn modo(leida: &Result<config::Config, Informe>) -> Result<Modo, Informe> {
+    match leida {
+        Ok(c) if c.modo_revision == config::ModoRevision::Local => Ok(Modo::Local),
+        Ok(c) => Ok(Modo::Ci {
+            origen: c
+                .plataforma
+                .as_ref()
+                .and_then(|p| p.revisor_id)
+                .filter(|id| *id != 0),
+        }),
+        Err(i) if config::falta(i) => Ok(Modo::Ci { origen: None }),
+        Err(i) => Err(i.clone().renombrado(NOMBRE)),
+    }
+}
+
+/// `review TASK-NNN [--informe <dir>]` (sin `--json`, que quita `lib.rs`).
+/// `<dir>` es relativo a la carpeta de la orden.
 pub fn orden(args: &[String], e: &Entorno<'_>) -> Informe {
     let uso = |motivo: &str| {
         Informe::nuevo(NOMBRE, Resultado::Uso)
             .con("motivo", motivo)
             .diagnostico(&txt::USO_REVIEW)
     };
-    match crate::tarea::id_unico(args) {
-        Ok(id) => review_en(e, id),
-        Err(motivo) => uso(motivo),
-    }
+    let (id, informe) = match crate::tarea::id_primero(args) {
+        Err(motivo) => return uso(motivo),
+        Ok((id, [])) => (id, None),
+        Ok((_, [o])) if o == OPCION_INFORME => return uso("sin-informe"),
+        Ok((id, [o, dir])) if o == OPCION_INFORME => (id, Some(e.base.dir.join(dir))),
+        Ok(_) => return uso("argumentos-de-mas"),
+    };
+    revision_en(e, id, informe.as_deref())
 }
 
 /// `review` de la tarea `id` en el repo de `e`.
 pub fn review_en(e: &Entorno<'_>, id: &str) -> Informe {
-    let i = match paso(e, id) {
+    revision_en(e, id, None)
+}
+
+/// `review` de la tarea `id`, con la revision local de la carpeta `informe`
+/// si se da (TASK-209a).
+pub fn revision_en(e: &Entorno<'_>, id: &str, informe: Option<&Path>) -> Informe {
+    let i = match paso(e, id, informe) {
         Ok(i) | Err(i) => i,
     };
     como_orden(i, NOMBRE, "id", id)
@@ -261,7 +321,52 @@ fn autorrevision_en_rama(
     .con("rama", rama))
 }
 
-fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
+/// La revision local de la carpeta `dir` para la tarea `id` (TASK-209a),
+/// leida y validada antes de escribir nada, con el head de `rama` como
+/// commit revisado. Solo en modo [`Modo::Local`]: en `Ci`, `rechazada
+/// motivo=revision-no-local`; la salida que no es la de `veredicto` (prosa,
+/// un aceptado sin evidencia...), `rechazada motivo=informe-invalido
+/// causa=<c>`.
+fn revision_local(
+    (g, principal): (&Git, &Path),
+    (id, rama): (&str, &str),
+    modo: Modo,
+    dir: &Path,
+) -> Result<RevisionPublicada, Informe> {
+    if modo != Modo::Local {
+        return Err(Fallo::de_tarea(
+            "revision-no-local",
+            Mensaje::nuevo(&txt::REVISION_NO_LOCAL),
+            id,
+        )
+        .informe(NOMBRE));
+    }
+    let s = crate::hallazgos::orden::leer_salida_veredicto(dir).map_err(|causa| {
+        Fallo::de_tarea(
+            "informe-invalido",
+            Mensaje::nuevo(&txt::INFORME_LOCAL_INVALIDO)
+                .con("ruta", dir.display().to_string())
+                .con("causa", causa),
+            id,
+        )
+        .informe(NOMBRE)
+        .con("causa", causa)
+    })?;
+    let Some(sha) = git::commit_de(g, principal, NOMBRE, &format!("refs/heads/{rama}"))? else {
+        return Err(
+            Fallo::de_tarea("sin-rama", Mensaje::nuevo(&txt::SIN_RAMA), id).informe(NOMBRE),
+        );
+    };
+    Ok(RevisionPublicada {
+        sha,
+        conclusion: s.conclusion,
+        titulo: s.titulo,
+        resumen: s.resumen,
+        aceptados: s.aceptados,
+    })
+}
+
+fn paso(e: &Entorno<'_>, id: &str, informe: Option<&Path>) -> Result<Informe, Informe> {
     let (g, dir, ahora) = (e.base.git, e.base.dir, e.base.ahora);
     // 1. Lo de ahora del remoto: el estado y la rama.
     let principal = git::traer(g, dir, NOMBRE)?;
@@ -302,7 +407,19 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     // TASK-060b: la configuracion de la base y el diff de la rama, una sola
     // vez: los usan la regla del metodo, la seleccion y `revisor_id`.
     let mut avisos_cfg = Vec::new();
-    let cfg = config::de_base_o_suelo_con_aviso(g, &principal, &mut avisos_cfg);
+    let leida = config::de_base(g, &principal);
+    // TASK-209a: el modo de revision. Con `--informe`, una configuracion
+    // que no vale rechaza; sin el, `Ci` sin origen como hasta ahora (el
+    // aviso `config-de-base-no-leida`): nunca sin puertas por un error.
+    let modo = match (modo(&leida), informe) {
+        (Ok(m), _) => m,
+        (Err(i), Some(_)) => return Err(i),
+        (Err(_), None) => Modo::Ci { origen: None },
+    };
+    let cfg = config::o_suelo_con_aviso(leida, &mut avisos_cfg);
+    let local = informe
+        .map(|dir| revision_local((g, &principal), (id, &rama), modo, dir))
+        .transpose()?;
     let rutas: Option<Vec<String>> =
         git::ficheros_de_rama(g, &principal, NOMBRE, &git::en_origin(&base), &rama)
             .ok()
@@ -347,8 +464,10 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     let escribir = |op: &dyn estado::Operacion| {
         crate::roadmap::transaccion_con_roadmap(g, dir, e.base.catalogo, op)
     };
-    let revisor = cfg.plataforma.as_ref().and_then(|p| p.revisor_id);
-    let origen = revisor.filter(|id| *id != 0);
+    let origen = match modo {
+        Modo::Ci { origen } => origen,
+        Modo::Local => None,
+    };
     let con_pr = |i: Informe, pr: u64| i.con("rama", rama.as_str()).con("pr", pr.to_string());
     let mut previo: Option<Guardado> = None;
     if let (Some(origen), true) = (origen, t.estado == EN_REVISION)
@@ -392,13 +511,26 @@ fn paso(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
             ));
         }
     }
-    // 7. `revision-ia`, leido con el agente.
-    let ria = revision_ia(p.as_ref(), publicado.pr, revisor);
-    // 8. F6-5: con el check terminado, su informe en la carpeta de la tarea.
+    // 7. `revision-ia`, leido con el agente (sin puertas no hay check).
+    let ria = match modo {
+        Modo::Ci { origen } => revision_ia(p.as_ref(), publicado.pr, origen),
+        Modo::Local => LOCAL,
+    };
+    // 8. F6-5: con el check terminado, su informe en la carpeta de la tarea;
+    // TASK-209a: sin puertas, la revision local por el mismo punto unico.
     let mut leido_tras_push: Option<Option<Guardado>> = None;
     if let (Some(origen), "ok" | "fallo") = (origen, ria) {
         leido_tras_push = Some(
             guardar_informe(p.as_ref(), &escribir, (id, &quien), publicado.pr, origen)
+                .map_err(|i| con_pr(i, publicado.pr))?,
+        );
+    }
+    if let Some(r) = &local {
+        let informe = informe_de(id, publicado.pr, r).map(InformeTarea::local);
+        leido_tras_push = Some(
+            informe
+                .map(|i| guardar(&escribir, (id, &quien), &i))
+                .transpose()
                 .map_err(|i| con_pr(i, publicado.pr))?,
         );
     }
@@ -482,28 +614,45 @@ fn guardar_informe(
     pr: u64,
     origen: u64,
 ) -> Result<Option<Guardado>, Informe> {
-    let leido = p.leer_revision(Rol::Agente, pr, origen).ok().and_then(|r| {
-        let d = crate::hallazgos::Dictamen::de_titulo(&r.titulo)?;
-        let ronda = crate::hallazgos::ronda_de_titulo(&r.titulo)?;
-        Some(crate::hallazgos::InformeTarea::nuevo(
-            id,
-            (pr, &r.sha, ronda),
-            (&r.conclusion, d),
-            &r.resumen,
-            r.aceptados,
-        ))
-    });
+    let leido = p
+        .leer_revision(Rol::Agente, pr, origen)
+        .ok()
+        .and_then(|r| informe_de(id, pr, &r));
     let Some(informe) = leido else {
         return Ok(None);
     };
-    let op = GuardarRevision::nueva(id, quien, &informe);
+    guardar(escribir, (id, quien), &informe).map(Some)
+}
+
+/// El informe de la tarea `id` con la revision `r` del PR `pr` (la del
+/// check o, TASK-209a, la local); `None` si su titulo no es de tc2.
+fn informe_de(id: &str, pr: u64, r: &RevisionPublicada) -> Option<InformeTarea> {
+    let d = crate::hallazgos::Dictamen::de_titulo(&r.titulo)?;
+    let ronda = crate::hallazgos::ronda_de_titulo(&r.titulo)?;
+    Some(InformeTarea::nuevo(
+        id,
+        (pr, &r.sha, ronda),
+        (&r.conclusion, d),
+        &r.resumen,
+        r.aceptados.clone(),
+    ))
+}
+
+/// Guarda `informe` en la carpeta de la tarea por el punto unico de
+/// escritura ([`GuardarRevision`]); `Err` si la escritura fallo.
+fn guardar(
+    escribir: &dyn Fn(&dyn estado::Operacion) -> Informe,
+    (id, quien): (&str, &crate::identidad::Quien),
+    informe: &InformeTarea,
+) -> Result<Guardado, Informe> {
+    let op = GuardarRevision::nueva(id, quien, informe);
     let gr = escribir(&op);
     let escrito = match gr.resultado {
         Resultado::Ok => true,
         Resultado::SinCambios => false,
         _ => return Err(estado::con_dueno(gr, op.dueno.login())),
     };
-    Ok(Some(Guardado {
+    Ok(Guardado {
         veredicto: informe.veredicto.texto(),
         informe: Some((
             op.ruta_json(),
@@ -513,7 +662,7 @@ fn guardar_informe(
         )),
         sha: Some(informe.sha.clone()),
         escrito,
-    }))
+    })
 }
 
 /// Los avisos de desviacion y diluvio (TASK-176) de la tarea `id` con el
@@ -647,6 +796,56 @@ mod tests {
         assert_eq!(revision_ia(&con(rojo), 7, Some(99)), "fallo");
         let p = con(Informe::nuevo("estado-puertas", Resultado::Sinred));
         assert_eq!(revision_ia(&p, 7, Some(99)), "sin-leer");
+    }
+
+    /// TASK-209a (C2, unitario): el modo sale de la marca explicita. Sin
+    /// configuracion, o sin la clave, `Ci` (con el origen si lo hay, nunca
+    /// 0); `local`, `Local`; `local` con `revisor_id` o una configuracion
+    /// que no se lee, `Err` a nombre de `review`: nunca `Local` por un
+    /// error.
+    #[test]
+    fn modo_de_la_configuracion_de_la_base() {
+        let leer = |t: &str| config::leer(t).map_err(|e| e.informe());
+        let ci = |origen| Some(Modo::Ci { origen });
+        let revisor = "---\nformato: 2\nplataforma: {proveedor: github, api: 'https://api.github.com', revisor_id: ";
+        assert_eq!(modo(&leer("---\nformato: 2\n")).ok(), ci(None));
+        assert_eq!(
+            modo(&leer("---\nformato: 2\nmodo_revision: ci\n")).ok(),
+            ci(None)
+        );
+        assert_eq!(modo(&leer(&format!("{revisor}99}}\n"))).ok(), ci(Some(99)));
+        assert_eq!(modo(&leer(&format!("{revisor}0}}\n"))).ok(), ci(None));
+        assert_eq!(
+            modo(&leer("---\nformato: 2\nmodo_revision: local\n")).ok(),
+            Some(Modo::Local)
+        );
+        let falta =
+            Informe::nuevo(config::NOMBRE, Resultado::Rechazada).con("motivo", "sin-config");
+        assert_eq!(modo(&Err(falta)).ok(), ci(None));
+        for (texto, motivo) in [
+            (
+                format!("{revisor}99}}\nmodo_revision: local\n"),
+                "config-invalida",
+            ),
+            (
+                "---\nformato: 2\nmodo_revision: [local\n".to_owned(),
+                "yaml",
+            ),
+            (
+                "---\nformato: 2\nmodo_revision: remoto\n".to_owned(),
+                "config-invalida",
+            ),
+        ] {
+            let i = modo(&leer(&texto)).err();
+            assert_eq!(
+                i.as_ref().map(|i| (
+                    i.linea().starts_with("review rechazada "),
+                    i.valor("motivo")
+                )),
+                Some((true, Some(motivo))),
+                "{texto}"
+            );
+        }
     }
 
     /// TASK-207: `estado_de_check` pide el check y el origen que se le dan

@@ -170,6 +170,10 @@ crate::i18n::textos! {
         es: "prohibida en un derivado de tipo comprueba",
         en: "forbidden in a derivado of tipo comprueba",
     }
+    LOCAL_CON_REVISOR {
+        es: "local (sin puertas) no admite plataforma.revisor_id: con la App revisora la revision es la del check revision-ia de la CI; quita uno de los dos",
+        en: "local (no gates) does not allow plataforma.revisor_id: with the reviewer App the review is the CI revision-ia check; remove one of them",
+    }
     CLAVE_NO_ADMITIDA_016 {
         es: "clave no admitida: es de la configuracion de la 0.16 (tc2 actualizar la traduce)",
         en: "key not accepted: it belongs to the 0.16 configuration (tc2 actualizar translates it)",

@@ -158,6 +158,16 @@ fn config_minima_da_los_valores_por_defecto() {
     let c = config::leer(CABECERA).unwrap();
     assert_eq!(c, Config::suelo());
     assert_eq!(c.modo_flujo, ModoFlujo::Manual);
+    // TASK-209a: sin la clave, con puertas (nunca sin puertas por omision);
+    // `local` sin `revisor_id` (o con 0) vale.
+    assert_eq!(c.modo_revision, config::ModoRevision::Ci);
+    for texto in [
+        "modo_revision: local\n",
+        "modo_revision: local\nplataforma: {proveedor: 'github', api: 'https://api.github.com', revisor_id: 0}\n",
+    ] {
+        let c = config::leer(&format!("{CABECERA}{texto}")).unwrap();
+        assert_eq!(c.modo_revision, config::ModoRevision::Local, "{texto}");
+    }
     assert_eq!(c.tope_rondas, 2);
     assert_eq!(c.seleccion.modelos_permitidos, ["haiku", "sonnet", "opus"]);
     assert!(c.politica_carriles.is_empty() && c.rutas_carril.is_empty());
@@ -209,6 +219,8 @@ fn configs_hostiles_rechazadas_con_la_ruta() {
         ("seleccion: {dominios_extra: {datos: {}}}".into(), Inv, "seleccion.dominios_extra.datos", "clave no admitida"),
         ("recursos:\n  - {id: 'a', tipo: 'skill'}\n  - {id: 'a', tipo: 'agente'}".into(), Inv, "recursos[1].id", "repetido"),
         ("modo_flujo: 'rapido'".into(), Inv, "modo_flujo", "no admitido"),
+        ("modo_revision: 'sin-puertas'".into(), Inv, "modo_revision", "no admitido"),
+        ("modo_revision: 'local'\nplataforma: {proveedor: 'github', api: 'https://api.github.com', revisor_id: 99001}".into(), Inv, "modo_revision", "revisor_id"),
         ("derivados:\n  - comando: 'x'\n    tipo: 'comprueba'\n    escribe: ['tareas/x.md']".into(), Inv, "derivados[0].escribe", "prohibida"),
         ("derivados:\n  - comando: 'x'\n    tipo: 'genera'\n    escribe: ['tareas/ROADMAP.md.']".into(), Inv, "derivados[0].escribe[0]", "punto"),
         ("derivados:\n  - comando: 'x'\n    tipo: 'genera'\n    escribe: ['tareas/TASK-001 /x']".into(), Inv, "derivados[0].escribe[0]", "espacio"),

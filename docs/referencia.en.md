@@ -317,7 +317,7 @@ tc2 resultado [--json] TASK-NNN <file>
 Pushes the task branch and opens its PR for review.
 
 ```text
-tc2 review [--json] TASK-NNN
+tc2 review [--json] TASK-NNN [--informe <dir>]; --informe, only with modo_revision: local, saves the output of tc2 hallazgos veredicto --salida <dir>
 ```
 
 ## revisoras

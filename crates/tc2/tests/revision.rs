@@ -18,6 +18,10 @@
 //! F6-6 (TASK-052), criterio 1: `review` repetido guarda, antes de empujar,
 //! el informe del head anterior del PR (la ronda anterior), con su ronda y
 //! sus nuevos y cerrados.
+//!
+//! TASK-209a: sin puertas (`modo_revision: local`), `review --informe`
+//! guarda la salida de `tc2 hallazgos veredicto` validada; lo que no lo es,
+//! o el modo que no es `local` o no se lee, se rechaza sin escribir.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -171,6 +175,22 @@ fn review_como(
     esperas: &[Duration],
     quien: &dyn Fn() -> Result<Quien, Informe>,
 ) -> Informe {
+    review_con(g, dir, doble, (esperas, quien), None)
+}
+
+/// `review TASK-001 --informe <informe>` (TASK-209a), lanzado por ana.
+fn review_local(g: &Git, dir: &Path, doble: &Rc<Apuntes>, informe: &Path) -> Informe {
+    review_con(g, dir, doble, (&[], &ana), Some(informe))
+}
+
+/// [`review`] lanzado por `quien`, con `--informe` si se da.
+fn review_con(
+    g: &Git,
+    dir: &Path,
+    doble: &Rc<Apuntes>,
+    (esperas, quien): (&[Duration], &dyn Fn() -> Result<Quien, Informe>),
+    informe: Option<&Path>,
+) -> Informe {
     let base = toma::Entorno {
         dir,
         git: g,
@@ -186,7 +206,7 @@ fn review_como(
         esperas,
         claude: None,
     };
-    let i = revision::review_en(&e, "TASK-001");
+    let i = revision::revision_en(&e, "TASK-001", informe);
     eprintln!("  {}", i.linea());
     i
 }
@@ -730,4 +750,187 @@ fn review_avisa_de_desviacion_y_diluvio_sin_bloquear() {
     let t = f.publicado(&bare, "TASK-001/tarea.md");
     assert!(t.contains("estado: \"en-revision\""), "{t}");
     assert!(t.contains("\"desviacion:b.txt\", \"diluvio:13/10\""), "{t}");
+}
+
+/// Configuracion de la base sin puertas (TASK-209a).
+const CONFIG_LOCAL: &str = "---\nformato: 2\nmodo_revision: local\n";
+
+/// La salida de `tc2 hallazgos veredicto --salida <dir>` con la respuesta
+/// `respuesta` de las fixtures de hallazgos validada contra su diff por `tc2
+/// hallazgos validar`: la revision local de verdad, sin escribirla a mano.
+fn veredicto_local(f: &Fixture, respuesta: &str) -> PathBuf {
+    let fx = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/hallazgos");
+    let (dir, validados) = (f.raiz.join("veredicto"), f.raiz.join("validados.json"));
+    let r = |p: &Path| p.display().to_string();
+    let validar = [
+        "validar".to_owned(),
+        "--respuesta".to_owned(),
+        r(&fx.join(respuesta)),
+        "--diff".to_owned(),
+        r(&fx.join("diff.txt")),
+        "--revisora".to_owned(),
+        "rev:a".to_owned(),
+        "--salida".to_owned(),
+        r(&validados),
+    ];
+    let veredicto = [
+        "veredicto".to_owned(),
+        "--salida".to_owned(),
+        r(&dir),
+        "--hallazgos".to_owned(),
+        r(&validados),
+    ];
+    for args in [&validar[..], &veredicto[..]] {
+        let s = tc2::hallazgos::orden::orden(args, false, tc2::i18n::Idioma::Es);
+        assert_eq!(s.codigo, 0, "{} {}", s.stdout, s.stderr);
+    }
+    dir
+}
+
+/// TASK-209a, criterio 1 (integracion con Git real): sin puertas
+/// (`modo_revision: local`), `review --informe` guarda la salida de `tc2
+/// hallazgos veredicto` en la rama de estado, en la ruta del informe de la
+/// CI y con `origen: local`, sin leer ningun check; repetido sale
+/// `sin-cambios`. Una salida en prosa, o con un aceptado sin evidencia o
+/// con la evidencia incompleta, se rechaza sin escribir nada: ni push, ni
+/// PR, ni rama de estado.
+#[test]
+fn review_local_guarda_el_informe_validado_y_rechaza_el_que_no_lo_es() {
+    let f = Fixture::nueva("review-local");
+    let g = f.git();
+    let (bare, clon, wt) = empezada(&f, &g);
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", CONFIG_LOCAL)], "config");
+    let doble = Rc::new(Apuntes::default());
+    let rama_estado = || f.crudo(&bare, &["rev-parse", estado::RAMA]);
+    let dir = veredicto_local(&f, "respuesta-importante.md");
+
+    // Lo que no es la salida de `veredicto`: rechazo antes de empujar.
+    let check: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("check.json")).unwrap()).unwrap();
+    let raw = check["output"]["annotations"][0]["raw_details"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let tocado = |quitar: &dyn Fn(&mut serde_json::Value)| -> String {
+        let mut a: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        quitar(&mut a["hallazgo"]);
+        let mut c = check.clone();
+        c["output"]["annotations"][0]["raw_details"] = a.to_string().into();
+        c.to_string()
+    };
+    let sin_evidencia = tocado(&|h| {
+        h.as_object_mut().unwrap().remove("evidencia");
+    });
+    let incompleta = tocado(&|h| {
+        h["evidencia"].as_object_mut().unwrap().remove("test");
+    });
+    let malo = f.raiz.join("malo");
+    std::fs::create_dir_all(&malo).unwrap();
+    let antes = rama_estado();
+    for (contenido, causa) in [
+        (
+            "La revisora encontro un IMPORTANTE en a.txt.\n",
+            "no-es-veredicto",
+        ),
+        (sin_evidencia.as_str(), "aceptado-invalido"),
+        (incompleta.as_str(), "aceptado-invalido"),
+    ] {
+        std::fs::write(malo.join("check.json"), contenido).unwrap();
+        let i = review_local(&g, &clon, &doble, &malo);
+        assert_eq!(
+            (i.resultado, i.valor("motivo"), i.valor("causa")),
+            (Resultado::Rechazada, Some("informe-invalido"), Some(causa)),
+            "{}",
+            i.linea()
+        );
+    }
+    assert_eq!(rama_estado(), antes);
+    assert!(doble.urls.borrow().is_empty() && doble.prs.borrow().is_empty());
+    assert_eq!(f.crudo(&bare, &["branch", "--list", RAMA]).trim(), "");
+
+    // La salida de `veredicto`: guardada por el punto unico, sin check.
+    let cabeza = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    let ruta = format!("TASK-001/revision/revision-ia-{}.json", &cabeza[..12]);
+    let i = review_local(&g, &clon, &doble, &dir);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert!(
+        i.linea().contains(&format!(
+            " revision-ia=local hallazgos=rojo informe={ruta} ronda=1 nuevos=1 cerrados=0 sha={cabeza} revisoras="
+        )),
+        "{}",
+        i.linea()
+    );
+    assert!(doble.lecturas.borrow().is_empty());
+    let json = f.crudo(&bare, &["show", &format!("{}:{ruta}", estado::RAMA)]);
+    let leido: tc2::hallazgos::InformeTarea = serde_json::from_str(&json).unwrap();
+    assert_eq!(leido.origen, tc2::hallazgos::Origen::Local);
+    assert_eq!(
+        (leido.pr, leido.sha.as_str(), leido.importantes),
+        (12, cabeza.as_str(), 1)
+    );
+    assert_eq!(leido.veredicto, tc2::hallazgos::Dictamen::Rojo);
+    let md = f.crudo(
+        &bare,
+        &[
+            "show",
+            &format!("{}:{}", estado::RAMA, ruta.replace(".json", ".md")),
+        ],
+    );
+    assert!(md.contains("Origen: revision local"), "{md}");
+
+    // Repetir: el mismo informe, nada que escribir.
+    let antes = rama_estado();
+    let i = review_local(&g, &clon, &doble, &dir);
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+    assert_eq!(rama_estado(), antes);
+    // Sin `--informe`, sin puertas no hay check que leer.
+    let i = review(&g, &clon, &doble, &[]);
+    assert!(
+        i.linea().contains(" revision-ia=local revisoras="),
+        "{}",
+        i.linea()
+    );
+    assert!(doble.lecturas.borrow().is_empty());
+}
+
+/// TASK-209a, criterio 2 (integracion con Git real): `--informe` solo vale
+/// sin puertas declaradas, nunca por accidente. Sin configuracion en la
+/// base (el suelo, `ci`), `revision-no-local`; `local` con
+/// `plataforma.revisor_id` o una configuracion que no se lee rechazan con
+/// el informe de la configuracion. En ningun caso se escribe nada.
+#[test]
+fn review_local_sin_modo_local_o_con_la_config_rota_se_rechaza_sin_escribir() {
+    let f = Fixture::nueva("review-local-config");
+    let g = f.git();
+    let (bare, clon, _wt) = empezada(&f, &g);
+    let doble = Rc::new(Apuntes::default());
+    let rama_estado = || f.crudo(&bare, &["rev-parse", estado::RAMA]);
+    let dir = veredicto_local(&f, "respuesta-importante.md");
+    let antes = rama_estado();
+
+    let i = review_local(&g, &clon, &doble, &dir);
+    assert_eq!(
+        (i.resultado, i.valor("motivo")),
+        (Resultado::Rechazada, Some("revision-no-local")),
+        "{}",
+        i.linea()
+    );
+    let con_revisor = format!("{CONFIG_REVISOR}modo_revision: local\n");
+    for (config, linea) in [
+        (
+            con_revisor.as_str(),
+            "review rechazada id=TASK-001 motivo=config-invalida errores=1 claves=modo_revision",
+        ),
+        (
+            "---\nformato: 2\nmodo_revision: [local\n",
+            "review rechazada id=TASK-001 motivo=yaml errores=1",
+        ),
+    ] {
+        f.subir_a_develop(&clon, &[(".taskcode/config.yml", config)], "config");
+        let i = review_local(&g, &clon, &doble, &dir);
+        assert_eq!(i.linea(), linea);
+    }
+    assert_eq!(rama_estado(), antes);
+    assert!(doble.urls.borrow().is_empty() && doble.prs.borrow().is_empty());
+    assert!(doble.lecturas.borrow().is_empty());
 }

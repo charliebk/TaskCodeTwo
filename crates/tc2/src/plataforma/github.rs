@@ -948,25 +948,17 @@ impl Plataforma for GitHub {
                 .parsear::<Vec<AnotacionApi>>(op, c)
                 .map(|v| v.into_iter().map(|a| a.raw_details).collect())
         })?;
-        // Cada `raw_details` es un aceptado que escribio `tc2 hallazgos
-        // veredicto`; uno que falta o no tiene esa forma falla cerrado.
-        let aceptados = crudos
-            .iter()
-            .map(|c| {
-                c.as_deref()
-                    .and_then(|c| serde_json::from_str::<crate::hallazgos::AceptadoDe>(c).ok())
-                    .ok_or_else(|| self.con.invalida_por(op, &t::RAW_DETAILS_REVISION))
-            })
-            .collect::<Paso<Vec<_>>>()?;
         let salida = check.output.unwrap_or_default();
         let conclusion = check.conclusion.unwrap_or_default();
         let titulo = salida.title.unwrap_or_default();
-        // El titulo tiene que casar con la conclusion y con los aceptados
-        // leidos: un lote de anotaciones que no llego, o un check alterado,
-        // falla cerrado en vez de dar un informe incoherente.
-        if crate::hallazgos::dictamen_publicado(&titulo, &conclusion, &aceptados).is_none() {
-            return Err(self.con.invalida_por(op, &t::RAW_DETAILS_REVISION));
-        }
+        // Cada `raw_details` es un aceptado que escribio `tc2 hallazgos
+        // veredicto` y el titulo casa con la conclusion y con ellos: un lote
+        // de anotaciones que no llego, o un check alterado, falla cerrado en
+        // vez de dar un informe incoherente (la misma lectura que la
+        // revision local, TASK-209a).
+        let crudos: Vec<Option<&str>> = crudos.iter().map(Option::as_deref).collect();
+        let aceptados = crate::hallazgos::aceptados_de_check(&titulo, &conclusion, &crudos)
+            .map_err(|_| self.con.invalida_por(op, &t::RAW_DETAILS_REVISION))?;
         Ok(RevisionPublicada {
             sha: p.head.sha,
             conclusion,

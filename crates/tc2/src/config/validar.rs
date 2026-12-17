@@ -5,7 +5,7 @@
 use serde_json::Value;
 
 use super::ErrorConfig;
-use super::claves::{CLAVES_016, Campo, Nodo, Regla};
+use super::claves::{CLAVES_016, Campo, MODO_REVISION, Nodo, Regla};
 use crate::i18n::catalogo::config as t;
 use crate::i18n::{Mensaje, Texto};
 use crate::plataforma::http::Base;
@@ -134,6 +134,15 @@ pub(crate) fn cruzadas(raiz: &Value, errores: &mut Vec<ErrorConfig>) {
                 _ => {}
             }
         }
+    }
+    // TASK-209a: sin puertas y con App revisora a la vez es incoherente:
+    // nunca se elige uno de los dos en silencio.
+    let con_revisor = raiz
+        .pointer("/plataforma/revisor_id")
+        .and_then(Value::as_u64)
+        .is_some_and(|id| id != 0);
+    if con_revisor && raiz.get(MODO_REVISION).and_then(Value::as_str) == Some("local") {
+        errores.push(ErrorConfig::nuevo(MODO_REVISION, &t::LOCAL_CON_REVISOR));
     }
     if let Some(rs) = raiz.get("recursos").and_then(Value::as_array) {
         let mut vistos = Vec::new();

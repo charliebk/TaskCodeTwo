@@ -317,7 +317,7 @@ tc2 resultado [--json] TASK-NNN <fichero>
 Empuja la rama de la tarea y abre su PR para la revision.
 
 ```text
-tc2 review [--json] TASK-NNN
+tc2 review [--json] TASK-NNN [--informe <dir>]; --informe, solo con modo_revision: local, guarda la salida de tc2 hallazgos veredicto --salida <dir>
 ```
 
 ## revisoras

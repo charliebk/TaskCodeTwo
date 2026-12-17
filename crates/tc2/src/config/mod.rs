@@ -68,6 +68,8 @@ pub struct Config {
     pub seleccion: Seleccion,
     /// Modo del flujo.
     pub modo_flujo: ModoFlujo,
+    /// Como se revisa (TASK-209a): el check de la CI o sin puertas.
+    pub modo_revision: ModoRevision,
     /// Rondas de revision sin preguntar.
     pub tope_rondas: u8,
     /// Presupuesto por defecto de los lotes (F1-16); `None` si no se declara.
@@ -316,6 +318,19 @@ impl ModoFlujo {
     }
 }
 
+/// `modo_revision` (TASK-209a). Las ordenes no lo leen directamente: pasan
+/// por [`crate::revision::modo`], la fuente unica del modo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ModoRevision {
+    /// El check `revision-ia` que publica la App revisora en la CI (por
+    /// defecto: sin la clave nunca se esta sin puertas).
+    Ci,
+    /// Sin puertas (F1-10, paradas locales): `review --informe` guarda la
+    /// revision local y la persona mergea el PR.
+    Local,
+}
+
 /// `lote` (F1-16): sin cifras por defecto.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -348,6 +363,7 @@ impl Config {
                 dominios_extra: BTreeMap::new(),
             },
             modo_flujo: ModoFlujo::Manual,
+            modo_revision: ModoRevision::Ci,
             tope_rondas: 2,
             lote: None,
             dias_sin_actividad: 7,
@@ -574,11 +590,15 @@ pub fn de_base(git: &Git, dir: &Path) -> Result<Config, Informe> {
 pub fn de_base_o_suelo(git: &Git, dir: &Path, orden: &str) -> Result<Config, Informe> {
     match de_base(git, dir) {
         Ok(c) => Ok(c),
-        Err(i) if matches!(i.valor("motivo"), Some("sin-base" | "sin-config")) => {
-            Ok(Config::suelo())
-        }
+        Err(i) if falta(&i) => Ok(Config::suelo()),
         Err(i) => Err(i.renombrado(orden)),
     }
+}
+
+/// Si el rechazo `i` de [`de_base`] es que no hay base o configuracion (el
+/// caso del suelo), no una que no vale o no se lee.
+pub fn falta(i: &Informe) -> bool {
+    matches!(i.valor("motivo"), Some("sin-base" | "sin-config"))
 }
 
 /// La politica de lectura de la base que nunca falla (4D-20), para las
@@ -586,7 +606,14 @@ pub fn de_base_o_suelo(git: &Git, dir: &Path, orden: &str) -> Result<Config, Inf
 /// lee por lo que sea, el [`Config::suelo`] con el aviso
 /// `config-de-base-no-leida` en `avisos`.
 pub fn de_base_o_suelo_con_aviso(git: &Git, dir: &Path, avisos: &mut Vec<String>) -> Config {
-    de_base(git, dir).unwrap_or_else(|_| {
+    o_suelo_con_aviso(de_base(git, dir), avisos)
+}
+
+/// La politica de [`de_base_o_suelo_con_aviso`] sobre una lectura ya hecha
+/// con [`de_base`] (TASK-209a: `review` la lee una vez y el modo de
+/// revision si distingue el error).
+pub fn o_suelo_con_aviso(leida: Result<Config, Informe>, avisos: &mut Vec<String>) -> Config {
+    leida.unwrap_or_else(|_| {
         avisos.push("config-de-base-no-leida".to_owned());
         Config::suelo()
     })

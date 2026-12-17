@@ -1594,6 +1594,50 @@ fn titulo_v2(d: Dictamen, (criticos, importantes, menores): (usize, usize, usize
     )
 }
 
+/// Por que no se leen los aceptados de un check ([`aceptados_de_check`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CheckInvalido {
+    /// Un `raw_details` que falta, no es un [`AceptadoDe`] o trae la
+    /// evidencia incompleta.
+    Aceptado,
+    /// El titulo no casa con la conclusion o con los aceptados.
+    NoCasa,
+}
+
+impl CheckInvalido {
+    /// Como se escribe en la linea (`causa=`).
+    pub fn texto(self) -> &'static str {
+        match self {
+            CheckInvalido::Aceptado => "aceptado-invalido",
+            CheckInvalido::NoCasa => "no-casa",
+        }
+    }
+}
+
+/// Los aceptados de un check `revision-ia`, el publicado por la App
+/// revisora (`leer-revision`) o la salida local de `veredicto` (`review
+/// --informe`, TASK-209a): la unica lectura del check. Cada `raw_details`
+/// (`crudos`, uno por anotacion) es un [`AceptadoDe`] con la evidencia
+/// completa de su tipo (la regla de [`validar`]) y el titulo casa con la
+/// conclusion y con ellos ([`dictamen_publicado`]). Falla cerrado.
+pub fn aceptados_de_check(
+    titulo: &str,
+    conclusion: &str,
+    crudos: &[Option<&str>],
+) -> Result<Vec<AceptadoDe>, CheckInvalido> {
+    let aceptados = crudos
+        .iter()
+        .map(|c| {
+            let a: AceptadoDe = serde_json::from_str((*c)?).ok()?;
+            evidencia_completa(&a.hallazgo.evidencia).ok()?;
+            Some(a)
+        })
+        .collect::<Option<Vec<_>>>()
+        .ok_or(CheckInvalido::Aceptado)?;
+    dictamen_publicado(titulo, conclusion, &aceptados).ok_or(CheckInvalido::NoCasa)?;
+    Ok(aceptados)
+}
+
 /// El dictamen de un check `revision-ia` publicado, solo si su titulo casa
 /// con su conclusion y con los aceptados leidos de sus anotaciones: el
 /// titulo es el que daria [`Veredicto::titulo`] con esos recuentos, la
@@ -1929,9 +1973,28 @@ pub fn resumen_veredicto(v: &Veredicto, extra: &str) -> String {
     s
 }
 
+/// De donde sale el informe de la tarea (TASK-209a).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Origen {
+    /// El check `revision-ia` publicado por la App revisora (F6-5).
+    #[default]
+    Ci,
+    /// La salida local de `tc2 hallazgos veredicto`, guardada por `tc2
+    /// review --informe` en modo sin puertas.
+    Local,
+}
+
+impl Origen {
+    /// Si es el de la CI (el que no se escribe: el JSON de siempre).
+    pub fn es_ci(&self) -> bool {
+        *self == Origen::Ci
+    }
+}
+
 /// El informe de la revision IA en la carpeta de la tarea (F6-5,
-/// `$defs/informe-tarea`): leido del check publicado, sin la prosa del
-/// modelo.
+/// `$defs/informe-tarea`): leido del check publicado (o, TASK-209a, de la
+/// salida local de `veredicto`), sin la prosa del modelo.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct InformeTarea {
@@ -1955,6 +2018,10 @@ pub struct InformeTarea {
     /// El resumen del check (ya pasado por [`plano`]).
     pub resumen: String,
     pub aceptados: Vec<AceptadoDe>,
+    /// TASK-209a: solo se escribe si es `local`; sin la clave, `ci` (un
+    /// informe de la CI sale igual que antes).
+    #[serde(default, skip_serializing_if = "Origen::es_ci")]
+    pub origen: Origen,
 }
 
 impl InformeTarea {
@@ -1993,7 +2060,14 @@ impl InformeTarea {
             cerrados: aceptados.iter().filter(|a| !a.abierto()).count(),
             resumen: resumen.to_owned(),
             aceptados,
+            origen: Origen::Ci,
         }
+    }
+
+    /// El mismo informe con origen `local` (TASK-209a).
+    pub fn local(mut self) -> Self {
+        self.origen = Origen::Local;
+        self
     }
 
     /// El mismo informe en Markdown: veredicto, tabla de aceptados por
@@ -2016,6 +2090,11 @@ impl InformeTarea {
             self.importantes,
             self.menores
         );
+        if self.origen == Origen::Local {
+            s.push_str(
+                "Origen: revision local (`tc2 review --informe`, modo sin puertas), sin el check de la App revisora.\n\n",
+            );
+        }
         if self.aceptados.is_empty() {
             s.push_str("Sin hallazgos aceptados.\n");
         } else {
@@ -2582,9 +2661,23 @@ mod tests {
             "r",
             Vec::new(),
         );
+        // TASK-209a: el de la CI no escribe `origen` (sale igual que antes);
+        // el local, si, y el esquema lo declara sin exigirlo.
+        let local = serde_json::to_value(informe.clone().local()).unwrap_or_else(|x| panic!("{x}"));
         let informe = serde_json::to_value(&informe).unwrap_or_else(|x| panic!("{x}"));
         assert!(requeridas("informe-tarea").contains(&"aceptados".to_owned()));
         assert_eq!(requeridas("informe-tarea"), claves(&informe));
+        assert_eq!(local["origen"], "local");
+        assert_eq!(
+            claves(&e["$defs"]["informe-tarea"]["properties"]),
+            claves(&local)
+        );
+        assert_eq!(
+            e["$defs"]["informe-tarea"]["properties"]["origen"]["enum"],
+            serde_json::json!(["ci", "local"])
+        );
+        let leido: InformeTarea = serde_json::from_value(local).unwrap_or_else(|x| panic!("{x}"));
+        assert_eq!(leido.origen, Origen::Local);
         let de = serde_json::to_value(&v.aceptados).unwrap_or_else(|x| panic!("{x}"));
         assert_eq!(requeridas("aceptado-de"), claves(&de[0]));
         // F6-6: el cierre y el cierre aceptado, con las claves del codigo.
