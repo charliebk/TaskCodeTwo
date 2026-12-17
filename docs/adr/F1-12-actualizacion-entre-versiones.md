@@ -937,7 +937,9 @@ de primer nivel del frontmatter de `tarea.md` y `cfg:` clave de la config
 plana `.taskcode/config.yml`. «R» en el destino: hoy `Destino::Retirar`;
 pasa a `legado/.taskcode/config.yml` (fila 34) y el plan dice `legado` en vez
 de `retirar` (`migrar.rs:412`, avisos de `config/validar.rs:188` y
-`config/mod.rs:468`). La tabla `campos-tarea` de F1-9 sigue mandando en la
+`config/mod.rs:468`). Hecho en TASK-212a: `Destino::Legado` de
+`migrar/legado.rs`; la copia del fichero en la rama de estado es de
+TASK-212b. La tabla `campos-tarea` de F1-9 sigue mandando en la
 forma del formato 2; aquí solo se dice a dónde va cada dato.
 
 | # | Ruta o clave | Origen | Dueño | Destino 2.0 | Tipo | Cómo se comprueba | Seguimiento |
@@ -1024,9 +1026,16 @@ forma del formato 2; aquí solo se dice a dónde va cada dato.
 | 80 | `<plugin>/hooks/hooks.json` | hooks `Stop`, `SubagentStop`, `PreToolUse` del plugin 0.2x (en la caché del plugin, no en el proyecto) | TaskCode (máquina) | sin dato propio: lo que escriben ya tiene fila (`## Coste` en el cuerpo, `.git/taskcode/`); la 2.0 trae los suyos | regenerado | ningún hook de `settings.json` de usuario ni de proyecto nombra `taskctl` (comprobado) | TASK-093 |
 | 81 | `~/.claude/settings.json#statusLine` | la instala `taskctl doctor` con su flag, con copia de `settings.json` | TaskCode (máquina) | no se toca; la 2.0 propone la suya en `.claude/settings.local.json` del proyecto para pegarla a mano (`init/inventario.rs:428`, `motivo=pegar-a-mano`) y su desinstalacion solo quita la propia (`desinstalar/maquina.rs:490-497`) | regenerado | `statusLine.command` antes y después | TASK-093 |
 | 82 | `feature/task-*` | ramas de tarea, merges `--no-ff` y tags del Git-Flow de la 0.16 | proyecto | se quedan en el repo | del-proyecto | `git for-each-ref` igual antes y después | — |
+| 83 | `docs/METRICAS.md` | lo escribe el plugin 0.2x (`metricas.ts:127` de la 0.23); no está en las muestras | TaskCode | `legado/docs/METRICAS.md`; en `develop` sigue igual | legado | hash en legado | TASK-212b, TASK-093 |
+| 84 | `docs/registro-puertas.md` | lo escribe el plugin 0.2x (`finish-verificacion.ts:116` de la 0.23); no está en las muestras | TaskCode | `legado/docs/registro-puertas.md`; en `develop` sigue igual | legado | hash en legado | TASK-212b, TASK-093 |
+| 85 | `docs/doctor-deploy/**` | lo escribe `taskctl doctor-deploy` (0.2x; `doctor-deploy.ts:13`, `:228` de la 0.23); no está en las muestras | TaskCode | `legado/docs/doctor-deploy/**`; en `develop` sigue igual | legado | hash en legado, por fichero | TASK-212b, TASK-093 |
 
-Recuento: 82 filas, ninguna sin destino; 35 traducido, 40 legado, 3
-regenerado, 4 del-proyecto.
+Recuento: 85 filas, ninguna sin destino; 35 traducido, 43 legado, 3
+regenerado, 4 del-proyecto. Las filas 83-85 (MEN-2 de la revisión de
+TASK-211) las añadió TASK-212a por decisión de Carlos del 2026-12-17. La
+tabla es la de `crates/tc2/src/migrar/legado.rs`, el catálogo único de
+destinos: su test `es_la_tabla_del_adr` compara número, patrón y tipo de
+cada fila con esta tabla.
 
 ### Regla por defecto: lo que no está en la tabla
 
