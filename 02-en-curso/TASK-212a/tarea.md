@@ -34,9 +34,22 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] `migrar/legado.rs` es la unica tabla de destinos (filas 1-85 de la adenda TASK-211 de F1-12 y regla por defecto `legado motivo=no-inventariado`); `RETIRADAS` de `migrar.rs` y `Destino::Retirar` desaparecen, con test que recorre `CLAVES_V1` y `CLAVES_016` enteras
-- [ ] Una tarea 0.16 con las 22 claves fuera de su valor por defecto y una clave desconocida sale en formato 2 con `revision_codex`, `ultimo_commit_revisado` y la desconocida bajo `legado:` con su valor crudo, y tc2 la vuelve a leer y reescribir sin avisos ni cambios (test; mutacion: reponer `RETIRADAS` lo pone en rojo)
-- [ ] Toda clave de config de la 0.16 que no se renombra va a legado (`decision=legado` en el plan), nunca a la config de formato 2, con test
+- [x] `migrar/legado.rs` es la unica tabla de destinos (filas 1-85 de la adenda TASK-211 de F1-12 y regla por defecto `legado motivo=no-inventariado`); `RETIRADAS` de `migrar.rs` y `Destino::Retirar` desaparecen, con test que recorre `CLAVES_V1` y `CLAVES_016` enteras
+- [x] Una tarea 0.16 con las 22 claves fuera de su valor por defecto y una clave desconocida sale en formato 2 con `revision_codex`, `ultimo_commit_revisado` y la desconocida bajo `legado:` con su valor crudo, y tc2 la vuelve a leer y reescribir sin avisos ni cambios (test; mutacion: reponer `RETIRADAS` lo pone en rojo)
+- [x] Toda clave de config de la 0.16 que no se renombra va a legado (`decision=legado` en el plan), nunca a la config de formato 2, con test
+
+## Resultado
+
+Implementado en 26737940 (filas 83-85 de la adenda TASK-211 de F1-12: METRICAS, registro-puertas y doctor-deploy; recuento 85 filas: 35 traducido, 43 legado, 3 regenerado, 4 del-proyecto) y 26711b8b (codigo). `cargo fmt`, `cargo clippy --workspace --all-targets -D warnings` y `cargo xtask verificar --perfil rapida` en verde.
+
+- C1: `crates/tc2/src/migrar/legado.rs`, sin E/S: `FILAS` (1-85), `fila_tarea`/`fila_config`, regla por defecto `NO_INVENTARIADO`, `Destino { Renombrar, Conservar, Legado { inventariada } }`, `destino(clave)` y `de_v1(v1, estado)` como unico sitio que decide que claves del frontmatter van a legado (filas 25, 26, 33 y `estado` que no casa con la carpeta, fila 18). Desaparecen `RETIRADAS`, `RENOMBRADAS`, `Destino::Retirar` y `formato2::destino`. Tests `es_la_tabla_del_adr` (lee la tabla del ADR con `include_str!` y compara numero, patron y tipo de las 85 filas) y `recorre_claves_v1_y_claves_016_enteras`.
+- C2: `Tarea` con campo privado `legado` y accesor; se escribe tras `base` como mapa en bloque (2 espacios) con el valor crudo; `legado` en `OPCIONALES` del lector de formato 2; `yaml::desanidar` rechaza otras formas con el error en la clave `legado`. Las desconocidas de la 0.16 van a `legado:`. `TareaV1.desconocidas` pasa a metodo sobre `entradas`. Test `tarea_016_sin_perder_nada` (22 claves fuera de su defecto via `adopcion::Uso`, desconocida multilinea con comentarios; relectura y reescritura byte a byte; parser YAML estandar) y `legado_se_lee_y_se_reescribe_igual` (ida y vuelta y 7 formas mal escritas rechazadas).
+- C3: toda clave de config 0.16 no traducida sale con `decision=legado` (y `motivo=no-inventariado` si no tiene fila) y nunca entra en la config 2. Textos i18n `CLAVE_NO_ADMITIDA_016` y `ARREGLO_CLAVES_016` dicen «la traduce o la guarda en legado» (es y en). Test `config_016_que_no_se_traduce_va_a_legado`.
+- Mutaciones (5, cada una en rojo y restaurada): reponer `RETIRADAS`; fila 26 como traducida; regla por defecto a `Conservar`; las de legado entran en la config 2; `legado` fuera de `OPCIONALES`.
+
+Desviaciones: la fila 18 (`estado` que no casa con la carpeta va a `legado.estado`) se aplica ya en esta parte; cambian los hashes de las tareas convertidas y los recuentos del plan (`tests/actualizar_proyecto.rs`: 14 a 20). Contrato de salida: `claves-retiradas` pasa a `claves-legado` (linea por tarea y final); sin referencias en `docs/`.
+
+Pendiente: los ficheros `legado/` en la rama de estado son de TASK-212b; hasta entonces los valores de config que van a legado solo se dejan fuera de la config 2. Un `legado:` escrito a mano con otra forma hace ilegible la tarea (error en la clave `legado`).
 
 ## Transiciones
 
@@ -51,3 +64,9 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T22:51:17Z | diseno | agente:aaae6bcde5e9136a7,a469e0be8ef5b3028,aee9f98f1c47b9c22,a6874907b7541de41 | 100 | 256384 | 2275029 | 37099 | 63 | 2568612 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 26711b8b
+- code-quality-reviewer — 26711b8b
+- 4D — 26711b8b: helper buscado (formato2::Destino, RETIRADAS, RENOMBRADAS, adopcion.rs valores por defecto, yaml::anidar), usos buscados (Destino::Retirar en migrar.rs y formato2.rs, desde_v1, desconocidas en tests/tarea.rs, CLAVES_016 en config/validar.rs:188 y config/mod.rs:468), criterios citados, 5 tests mutados
