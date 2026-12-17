@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [cli]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
-actualizado: 2026-12-16
+actualizado: 2026-12-17
 dependencias: []
 ---
 ## Objetivo
@@ -28,3 +28,9 @@ En el lote real de TASK-091b (ejecucion 1) el agente guardo una correccion ident
 
 ## Criterios de aceptacion
 - [ ] si tras delegar=correccion la rama de la tarea sigue en el mismo sha, la siguiente llamada de tc2 lote no vuelve a delegar la misma correccion sin fin: para o aparta la tarea con un motivo propio; test con dobles en lote.rs y mutacion
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-17T17:36:37Z | plan | automatico | persona | 0.22.0 |
