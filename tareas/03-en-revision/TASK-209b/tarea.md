@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2025135
-tokens_implementacion: null
+tokens_implementacion: 24650296
 tokens_revision: null
 creado: 2026-12-16
 actualizado: 2026-12-17
@@ -53,12 +53,15 @@ Pendiente fuera de alcance: el lector no filtra por `origen` (209c); `metricas/f
 | 2026-12-17T01:25:25Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T04:14:23Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T04:14:24Z | start | automatico | persona | 0.22.0 |
+| 2026-12-17T05:29:34Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T01:31:23Z | diseno | agente:a2109604ec6935fee,ad9a61785af7908b6,a92e25a6e2affdb96,a376d0407334ec45a | 100 | 222580 | 1766870 | 35585 | 71 | 2025135 | - | - |
+| 2026-12-17T05:29:34Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 32 | 93718 | 1962326 | 4766 | 1 | 2060842 | - | - |
+| 2026-12-17T05:29:34Z | implementacion | agente:ab2c85ad089ff04ab | 230 | 765536 | 21761061 | 62627 | 47 | 22589454 | - | - |
 
 ## Autorrevision
 
