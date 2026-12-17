@@ -30,3 +30,7 @@ Amplia el puerto para leer el check `revision-ia` de un PR mergeado (head que ca
 
 ## Criterios de aceptacion
 - [ ] `finish` cierra tras un merge a mano en un repo con puertas; doble y E2E `#[ignore]` en GitHub y GitLab
+
+## Notas de partes anteriores
+
+- De la revision de TASK-209c (MEN-2): `lote::fin` construye `Terminar` con el suelo `Ci{origen:None}`; si esta parte hace que el lote lea el modo de la base, revisarlo (hoy el lote rechaza `modo_revision: local`).
