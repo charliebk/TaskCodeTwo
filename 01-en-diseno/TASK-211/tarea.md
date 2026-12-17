@@ -7,7 +7,7 @@ etiquetas: [migracion, adr]
 complejidad: media
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-211-inventario-sin-perdida-de-taskcode-0-16
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1034341
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-17
@@ -36,3 +36,10 @@ Antes de sustituir TaskCode actual por TaskCodeTwo hay que saber todo lo que dej
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-17T21:42:53Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-17T21:48:26Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T21:47:55Z | diseno | agente:a80b9f42c850c6d92,a525245b28f093a09,aee2f7009fc42c42c | 66 | 123264 | 886716 | 24295 | 44 | 1034341 | - | - |
