@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-17. No editar a mano.
 
-## Planificadas (00-planificadas) — 24
+## Planificadas (00-planificadas) — 23
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -27,7 +27,6 @@ TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identi
 TASK-203   Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez              (sin asignar)
 TASK-205   carril sin pull_request_target (bloqueado por defecto en repos publicos)                         (sin asignar)
 TASK-208   el lote se repite sin fin si una correccion no deja commit                                       (sin asignar)
-TASK-209c  finish con la rama ya mergeada (parte c de TASK-209)                                             (sin asignar)
 TASK-209d  TASK-206 en Ci (parte d de TASK-209)                                                             (sin asignar)
 TASK-209e  guias (parte e de TASK-209)                                                                      (sin asignar)
 TASK-210   doctor sin avisos falsos tras migrar y aviso del worktree de estado                              (sin asignar)
@@ -41,7 +40,7 @@ ID         Titulo                                                       Asignado
 TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 221
+## Terminadas (04-terminadas) — 222
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -267,4 +266,5 @@ TASK-204   E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de
 TASK-207   el lote no integra con la verificacion en rojo                                                                               agente-claude
 TASK-209a  modo de revision y review local (parte a de TASK-209)                                                                        charlie.bk@gmail.com
 TASK-209b  auto sin parada (parte b de TASK-209)                                                                                        charlie.bk@gmail.com
+TASK-209c  finish con la rama ya mergeada (parte c de TASK-209)                                                                         charlie.bk@gmail.com
 ```

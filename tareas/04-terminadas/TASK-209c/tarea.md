@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1758585
 tokens_implementacion: 23959596
-tokens_revision: null
+tokens_revision: 6804553
 creado: 2026-12-16
 actualizado: 2026-12-17
 dependencias: [TASK-209b]
@@ -48,6 +48,8 @@ Desviaciones: «no es la propia base» se exige como merge de primer padre cuyo 
 
 Pendiente: hotfix en `Local` sigue en `puertas-sin-origen` (209d/209e); el en seco previo en `Local` mira la ronda mas alta, no el commit mergeado (rechazo prematuro posible si solo el de mayor ronda carece de seccion 4D); `git::traer` sin `--prune`; `docs/guia.md` sin el modo sin puertas en `finish`.
 
+Revision ronda 1 (rust-wasm-reviewer): aprobada con correcciones, sin CRITICO ni IMPORTANTE; fmt, clippy y `cargo test --locked -p tc2` (1378) en verde y 8 mutantes en rojo. MENORES aceptados sin corregir (ciclo corto): MEN-1 rechazo prematuro del en seco previo en `Local` (falso negativo, ya declarado); MEN-2 `lote::fin` construye `Terminar` con el suelo `Ci` (hoy inalcanzable: el lote rechaza el modo local; se anota en TASK-209d); MEN-3 `git::traer` sin `--prune` (sin cierre falso).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -56,6 +58,7 @@ Pendiente: hotfix en `Local` sigue en `puertas-sin-origen` (209d/209e); el en se
 | 2026-12-17T08:54:07Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T08:54:08Z | start | automatico | persona | 0.22.0 |
 | 2026-12-17T10:07:24Z | review | automatico | persona | 0.22.0 |
+| 2026-12-17T11:30:28Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -64,9 +67,17 @@ Pendiente: hotfix en `Local` sigue en `puertas-sin-origen` (209d/209e); el en se
 | 2026-12-17T06:46:46Z | diseno | agente:a371a37b691089cd6,a9e65af83d17738a7,a9c6179885a774af8,a2bec9e9948187034 | 88 | 220187 | 1503757 | 34553 | 65 | 1758585 | - | - |
 | 2026-12-17T10:07:24Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 16 | 19121 | 1074134 | 4982 | 0 | 1098253 | - | - |
 | 2026-12-17T10:07:24Z | implementacion | agente:a73de52c4df2fcf64 | 216 | 1163072 | 21615517 | 82538 | 64 | 22861343 | - | - |
+| 2026-12-17T10:55:16Z | revision | agente:a42a761d18309d271 | 102 | 160007 | 6624628 | 19816 | 14 | 6804553 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — bbb25780
 - code-quality-reviewer — bbb25780
 - 4D — bbb25780: helper buscado (informe_del_commit, git::es_ancestro, git::merge_con_segundo_padre, git::commit_de, revision::modo, OPCION_INFORME), usos buscados (informes_de_ultima_ronda, integrar, Terminar::nueva), criterios citados, 12 tests mutados
+
+## Duracion
+
+- Estimada: 110 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 156 min
+- Paso de la hora: 156 min reales frente a 110 estimados
+- Cierre (finish): 2103 s, de 2026-12-17T10:55:25Z a 2026-12-17T11:30:28Z

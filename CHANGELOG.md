@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-209c (feature) — finish con la rama ya mergeada (parte c de TASK-209) (2026-12-17)
 - TASK-209b (feature) — auto sin parada (parte b de TASK-209) (2026-12-17)
 - TASK-209a (feature) — modo de revision y review local (parte a de TASK-209) (2026-12-17)
 - TASK-069a (feature) — Topoplanet migrado de verdad (parte a de TASK-069) (2026-12-16)
