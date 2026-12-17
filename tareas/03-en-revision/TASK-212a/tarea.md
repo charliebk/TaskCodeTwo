@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2568612
-tokens_implementacion: null
+tokens_implementacion: 23381686
 tokens_revision: null
 creado: 2026-12-17
 actualizado: 2026-12-17
@@ -58,12 +58,15 @@ Pendiente: los ficheros `legado/` en la rama de estado son de TASK-212b; hasta e
 | 2026-12-17T22:44:19Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T22:53:54Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T22:53:55Z | start | automatico | persona | 0.22.0 |
+| 2026-12-17T23:58:22Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T22:51:17Z | diseno | agente:aaae6bcde5e9136a7,a469e0be8ef5b3028,aee9f98f1c47b9c22,a6874907b7541de41 | 100 | 256384 | 2275029 | 37099 | 63 | 2568612 | - | - |
+| 2026-12-17T23:58:22Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 16 | 89045 | 979973 | 5589 | 4 | 1074623 | - | - |
+| 2026-12-17T23:58:22Z | implementacion | agente:afc5c9d11d3f052af | 206 | 275526 | 21952532 | 78799 | 38 | 22307063 | - | - |
 
 ## Autorrevision
 
