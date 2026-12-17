@@ -6,10 +6,10 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
-actualizado: 2026-12-16
+actualizado: 2026-12-17
 dependencias: [TASK-209b]
 ---
 ## Objetivo
@@ -33,3 +33,8 @@ Parte c del troceo de TASK-209 (Revision local y cierre sin puertas), partes TAS
 - [ ] `release` sin `revisor_id` sigue en `puertas-sin-origen`; `regla-4d-sin-informe` distingue `Local` de `Ci`
 - [ ] De la revision de TASK-209a: la puerta de la Regla 4D de `finish` no acepta un informe con `origen: local` cuando la base esta en `modo_revision: ci`; y hay tests que fijan el rechazo de evidencia incompleta al leer el check de CI (`aceptados_de_check`) y el `no-casa` por `ronda_de_titulo` de `leer_salida_veredicto`.
 
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-17T06:41:43Z | plan | automatico | persona | 0.22.0 |
