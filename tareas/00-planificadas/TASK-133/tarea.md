@@ -19,14 +19,16 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-18
-actualizado: 2026-11-18
-dependencias: [TASK-131, TASK-132]
+actualizado: 2026-12-17
+dependencias: [TASK-131, TASK-132, TASK-213]
 ---
 ## Objetivo
 
 Lleva a TaskCodeTwo el panel de Topoplanet (herramientas/panel de C:\Users\nullcad2025\Documents\sources\Personal\Topoplanet) con los mismos bloques y estadisticas, y le anade la persona que hizo cada tarea.
 
 Tarea F11-5 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
+
+Reformulacion de Carlos (2026-12-17): antes de construir esta pestana, la TASK-213 estudia y prototipa el dashboard con datos reales; la eleccion de Carlos reescribe estos criterios.
 
 ## Criterios de aceptacion
 - [ ] Tarjetas como en Topoplanet: avance, terminadas de total, pendientes, coste total, coste medio por tarea terminada, tokens con desglose diseno/implementacion/revision, ritmo de 7 dias y dias restantes

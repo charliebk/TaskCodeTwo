@@ -19,14 +19,16 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-18
-actualizado: 2026-11-18
-dependencias: [TASK-130, TASK-132, TASK-122]
+actualizado: 2026-12-17
+dependencias: [TASK-130, TASK-132, TASK-122, TASK-213]
 ---
 ## Objetivo
 
 Vista de planificacion del equipo: que lleva cada persona, que viene despues y de que depende. Usa el grafo completo de TASK-122 (tc2 roadmap --grafo).
 
 Tarea F11-6 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
+
+Reformulacion de Carlos (2026-12-17): antes de construir esta pestana, la TASK-213 estudia y prototipa el dashboard con datos reales; la eleccion de Carlos reescribe estos criterios.
 
 ## Criterios de aceptacion
 - [ ] Vista por persona con sus tareas en curso y las siguientes en el orden de tc2 next

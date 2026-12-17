@@ -115,3 +115,6 @@ Piloto sin codigo en TaskCodeTwo: comprobaciones con evidencia y su mutacion.
 - Topoplanet sigue privado y sin puertas (D2a de F1-5): sin rulesets, sin entorno `revisor`, sin revision IA en CI; sin gasto.
 - Parada (Carlos, 2026-12-16): piloto reducido a cinco tareas; la 069c se cancela y sus metricas y lista de comprobacion pasan a esta parte. Las cinco: el arreglo del coste a 0 del panel de Topoplanet (hallazgo B, alta con `tc2`) y TASK-022, 043, 044 y 045 (046 sale). D1 resuelto: antes va TASK-209 (revision local y cierre sin puertas, absorbe TASK-206). El plan se rehace tras cerrar TASK-209.
 
+## Cambios pedidos por la persona
+
+Carlos, 2026-12-17: la 069b pasa a ser la sustitucion de TaskCode actual por TaskCodeTwo en Topoplanet sin perder ningun dato: ensayo completo en un clon (actualizar con el informe sin perdida de la TASK-212, recuperar lo que la 069a descarto, desinstalar la 0.16 con la TASK-093 y las cinco tareas con tc2 auto) y despues el repo real con su visto bueno. Depende de TASK-093.
