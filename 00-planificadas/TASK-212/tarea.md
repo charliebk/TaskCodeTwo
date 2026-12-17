@@ -1,0 +1,32 @@
+---
+id: TASK-212
+titulo: "actualizar conserva todo y demuestra que no pierde datos"
+tipo: feature
+sprint: 9
+etiquetas: [migracion, cli]
+complejidad: alta
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-17
+actualizado: 2026-12-17
+dependencias: []
+---
+## Objetivo
+
+Implementa la tabla de la TASK-211: tc2 actualizar traduce cada dato de la 0.16/0.2x a su equivalente de la 2.0 y lo que la 2.0 no usa lo guarda legible (bloque legado en el frontmatter de formato 2 y carpeta legado/ en la rama de estado taskcodetwo/tareas), y un informe demuestra campo a campo que no se pierde nada. Reutiliza migrar/formato2.rs, migrar/adopcion.rs y migrar/criterio.rs. Para un proyecto ya migrado (Topoplanet en la TASK-069a) recupera lo descartado desde el commit anterior a la migracion.
+
+## Criterios de aceptacion
+- [ ] Los campos y ficheros que hoy se descartan (revision_codex, ultimo_commit_revisado, .git/taskcode/, BOARD, INDEX, CHANGELOG y el resto de la tabla de la TASK-211) quedan traducidos o en legado, legibles por tc2, con test por cada uno
+- [ ] tc2 actualizar --informe compara origen y destino (recuento y hash por tarea y por campo) y termina en 0 datos perdidos o se para con motivo; quitar un campo en la conversion lo pone en rojo (mutacion)
+- [ ] En un proyecto ya migrado, tc2 actualizar --informe contra el commit anterior a la migracion recupera a legado lo descartado, probado con una copia de Topoplanet
