@@ -16,10 +16,9 @@ tc2 doctor
 tc2 identidad
 ```
 
-`doctor` says what is missing and how to fix it; if it fails, stop and fix it
-first. **You run** `identidad` **in your terminal** (not the agent, not a `!`
-line in Claude Code), with your token in `TC2_TOKEN_PERSONA`: it verifies your
-account (your name in the tasks) and caches it for 7 days. Without it, `plan` is refused with `identidad cache=falta`.
+`doctor` says what is missing and how to fix it; if it fails, stop and fix it first. **You run**
+`identidad` **in your terminal** (not the agent, not a `!` line in Claude Code), with your token in
+`TC2_TOKEN_PERSONA`: it verifies your account (your name in the tasks) and caches it for 7 days. Without it, `plan` is refused with `identidad cache=falta`.
 
 ## 2. Create the task
 
@@ -27,8 +26,7 @@ account (your name in the tasks) and caches it for 7 days. Without it, `plan` is
 tc2 new "Fix the broken README link" --objetivo "The license link points to LICENSE" --criterio "The link opens LICENSE"
 ```
 
-The output carries its id (`id=TASK-001`). In the next steps, replace
-`TASK-001` with the one `tc2 new` gave you.
+Its output carries the id (`id=TASK-001`): in the next steps, replace `TASK-001` with yours.
 
 ## 3. Design and approve the plan (gate 1)
 
@@ -36,9 +34,8 @@ The output carries its id (`id=TASK-001`). In the next steps, replace
 tc2 plan TASK-001
 ```
 
-`plan` leaves the requests for the agents in `tareas/TASK-001/planificacion/`.
-Ask Claude Code to handle them: it writes the plan (with its «Reutilización
-(Regla 4D)» section) and publishes it with
+`plan` leaves the requests for the agents in `tareas/TASK-001/planificacion/`. Ask Claude Code to
+handle them: it writes the plan (with its «Reutilización (Regla 4D)» section) and publishes it with
 `tc2 plan guardar TASK-001 plan-final.md <file>`. Read it. If it works for you,
 approve it yourself in your terminal, with `TC2_TOKEN_PERSONA` and your Git
 signing key (`gpg.format` and `user.signingkey`): the approval is a signed commit.
@@ -55,10 +52,9 @@ If not, ask for changes: `tc2 approve TASK-001 --pedir-cambios <file>`.
 tc2 start TASK-001
 ```
 
-`start` takes the task and opens its branch in its own folder,
-`.taskcodetwo/worktrees/TASK-001` (the output says so). Go into it: Claude
-Code implements the plan there and, from there, each change is saved with its
-message (outside that folder you would be on `develop`):
+`start` takes the task and opens its branch in its own folder, `.taskcodetwo/worktrees/TASK-001` (the
+output says so). Go into it: Claude Code implements the plan there and, from there, each change is
+saved with its message (outside that folder you would be on `develop`):
 
 ```text
 tc2 guardar "Fix the license link" README.md
@@ -73,24 +69,28 @@ tc2 review TASK-001
 ```
 
 `review` (with `tc2` on the PATH, also from the step 4 folder) pushes the branch and opens the PR/MR (`pr=N`),
-which starts the AI review in CI (check `revision-ia`). With the checks green, a
-person who is not the agent approves the PR/MR, without merging it. Write what was done and what
-was not in a `resultado.md` outside the repo (here, next to it) and publish it from the project
-root. Then close: you run `finish` in your terminal with `TC2_TOKEN_PERSONA`:
+which starts the AI review in CI (check `revision-ia`). With the checks green, a person who is not
+the agent approves the PR/MR, without merging it. Write what was done and what was not in a `resultado.md`
+outside the repo (here, next to it) and publish it from the project root. Then close: you run `finish` in your terminal with `TC2_TOKEN_PERSONA`:
 
 ```text
 tc2 resultado TASK-001 ../resultado.md
 tc2 finish TASK-001
 ```
 
-`finish` merges the PR/MR into `develop` and finishes the task (a manual merge leaves it unclosed). It needs the
+`finish` merges the PR/MR into `develop` and finishes the task. It needs the
 `revision-ia` report: without the workflow it stops with `regla-4d-sin-informe`,
 and rerunning `review` does not fix it: install it ([AI review](ci/revision-ia.md)). With the workflow, the check takes a few minutes: rerun `review` until it says `revision-ia=ok`.
+If you merge the PR/MR yourself, do it with a merge commit and then run `finish`: it checks it and
+closes the task (squash or rebase do not close; on GitLab with `modo_revision: ci` it is refused with `no-soportada`).
+
+Without gates (`modo_revision: local` in `.taskcode/config.yml`) there is no check or workflow: Claude
+Code reviews locally and saves the report with `tc2 review TASK-001 --informe <dir>`; you always merge
+the PR/MR yourself, with a merge commit, and then run `finish`.
 
 ## Shortcut: automatic mode
 
-With the TaskCode 2 plugin, `/auto TASK-001` chains steps 3 to 5 and stops
-only at the two gates; without the plugin, the commands above do the same.
+With the TaskCode 2 plugin, `/auto TASK-001` chains steps 3 to 5 and stops only at the two gates; without the plugin, the commands above do the same.
 
 ## If something fails
 
