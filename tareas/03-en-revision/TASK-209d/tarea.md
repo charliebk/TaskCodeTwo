@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1942556
-tokens_implementacion: null
+tokens_implementacion: 38463844
 tokens_revision: null
 creado: 2026-12-16
 actualizado: 2026-12-17
@@ -57,12 +57,15 @@ Pendiente: confirmar contra GitHub real que `merge_commit_sha` es el merge y `he
 | 2026-12-17T11:30:46Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T11:40:33Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T11:40:34Z | start | automatico | persona | 0.22.0 |
+| 2026-12-17T13:44:42Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T11:36:20Z | diseno | agente:a4eb13859e2d6edaa,a9046447058295503,abf0fa1565f537744,ad14a92d8f1146bed | 94 | 229105 | 1672514 | 40843 | 69 | 1942556 | - | - |
+| 2026-12-17T13:44:42Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 20 | 88427 | 1160723 | 6915 | 4 | 1256085 | - | - |
+| 2026-12-17T13:44:42Z | implementacion | agente:af9ea763d4f4dde3f | 332 | 524194 | 36545433 | 137800 | 77 | 37207759 | - | - |
 
 ## Autorrevision
 
