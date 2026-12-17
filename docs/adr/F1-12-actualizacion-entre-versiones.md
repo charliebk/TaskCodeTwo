@@ -1022,7 +1022,7 @@ forma del formato 2; aquí solo se dice a dónde va cada dato.
 | 78 | `logs/*` | `servidor.log`, `maqueta.log`, `panel.log` de Topoplanet (ignorados; «logs del arnés» en su `.gitignore`) | proyecto | se quedan | del-proyecto | `.gitignore` los atribuye a `start-all` | TASK-093 (no los borra) |
 | 79 | `.claude/**` | settings de Claude Code del proyecto | proyecto | se queda; no existe versionado en `80a9f67^1` ni en TaskCodeTwo | del-proyecto | `git ls-tree` vacío | TASK-093 |
 | 80 | `<plugin>/hooks/hooks.json` | hooks `Stop`, `SubagentStop`, `PreToolUse` del plugin 0.2x (en la caché del plugin, no en el proyecto) | TaskCode (máquina) | sin dato propio: lo que escriben ya tiene fila (`## Coste` en el cuerpo, `.git/taskcode/`); la 2.0 trae los suyos | regenerado | ningún hook de `settings.json` de usuario ni de proyecto nombra `taskctl` (comprobado) | TASK-093 |
-| 81 | `~/.claude/settings.json#statusLine` | la instala `taskctl doctor` con su flag, con copia de `settings.json` | TaskCode (máquina) | la 2.0 instala la suya (`desinstalar/maquina.rs:490-497`); la copia de seguridad se conserva | regenerado | `statusLine.command` antes y después | TASK-093 |
+| 81 | `~/.claude/settings.json#statusLine` | la instala `taskctl doctor` con su flag, con copia de `settings.json` | TaskCode (máquina) | no se toca; la 2.0 propone la suya en `.claude/settings.local.json` del proyecto para pegarla a mano (`init/inventario.rs:428`, `motivo=pegar-a-mano`) y su desinstalacion solo quita la propia (`desinstalar/maquina.rs:490-497`) | regenerado | `statusLine.command` antes y después | TASK-093 |
 | 82 | `feature/task-*` | ramas de tarea, merges `--no-ff` y tags del Git-Flow de la 0.16 | proyecto | se quedan en el repo | del-proyecto | `git for-each-ref` igual antes y después | — |
 
 Recuento: 82 filas, ninguna sin destino; 35 traducido, 40 legado, 3
@@ -1117,7 +1117,7 @@ foreach ($raiz in $T, $R) {
 $k = @()
 foreach ($rv in @($T, $pre), @($R, 'HEAD')) {
   $n = @{}
-  $k += git -C $rv[0] grep -n -o -E '^(---|[a-z_]+:)' $rv[1] -- 'tareas/*/tarea.md' | ForEach-Object {
+  $k += git -C $rv[0] grep -n -o -E '^(---|[a-z0-9_-]+:)' $rv[1] -- 'tareas/*/tarea.md' | ForEach-Object {
     $p = $_ -split ':'
     if ($p[3] -eq '---') { $n[$p[1]]++ } elseif ($n[$p[1]] -eq 1) { 'fm:' + $p[3] }
   }
@@ -1125,7 +1125,7 @@ foreach ($rv in @($T, $pre), @($R, 'HEAD')) {
 $c16 = @()
 $c16 += git -C $T show "${pre}:.taskcode/config.yml"
 $c16 += git -C $R show HEAD:.taskcode/config.yml
-$k += $c16 | Where-Object { $_ -match '^\s*([a-z_]+)\s*:' -and $_ -notmatch '^\s*#' } | ForEach-Object { 'cfg:' + $Matches[1] }
+$k += $c16 | Where-Object { $_ -match '^\s*([a-z0-9_-]+)\s*:' -and $_ -notmatch '^\s*#' } | ForEach-Object { 'cfg:' + $Matches[1] }
 $src = Get-Content "$R\crates\tc2\src\tarea\modelo.rs", "$R\crates\tc2\src\config\claves.rs" -Raw
 foreach ($b in 'CLAVES_V1', 'CLAVES_016') {
   $pref = if ($b -eq 'CLAVES_V1') { 'fm:' } else { 'cfg:' }
@@ -1170,7 +1170,7 @@ Ejecutado el 2026-12-17, solo lectura.
   `tareas/ROADMAP.md`; `.taskcode/config.yml` (8 claves, 20 líneas de
   comentario) y `.taskcode/config-2.yml`; `docs/BOARD.md`, `docs/INDEX.md`,
   `CHANGELOG.md`. Sin `.claude/` ni `05-archivadas`.
-- **Frontmatter de Topoplanet** (`git grep -h -o -E '^[a-z_]+:' 80a9f67^1 -- 'tareas/*/tarea.md'`):
+- **Frontmatter de Topoplanet** (`git grep -h -o -E '^[a-z0-9_-]+:' 80a9f67^1 -- 'tareas/*/tarea.md'`):
   las 22 claves de `CLAVES_V1`, cada una 1200 veces; ninguna otra ni
   anidada.
 - **Config de Topoplanet**: `comando_verificacion`,
