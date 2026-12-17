@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2025135
 tokens_implementacion: 24650296
-tokens_revision: null
+tokens_revision: 5366349
 creado: 2026-12-16
 actualizado: 2026-12-17
 dependencias: [TASK-209a]
@@ -46,6 +46,8 @@ Desviaciones del plan: `delegar=local` no lleva `agente=` (auto lee la tarea ant
 
 Pendiente fuera de alcance: el lector no filtra por `origen` (209c); `metricas/fila.rs` conserva su propio parseo de `InformeTarea`.
 
+Revision ronda 1, aprobada por las dos revisoras, sin CRITICO ni IMPORTANTE. MENORES aceptados sin corregir (ciclo corto): extraccion de la vineta repetida en dos tests de la skill (aviso 4D del 88 %, helper cuando haya un tercero); el test de la vineta local no fija `tc2 hallazgos validar` ni «por cada skill de `revisoras`»; la vineta `delegar=local` no dice que hacer si falla `validar` o `review --informe`.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -54,6 +56,7 @@ Pendiente fuera de alcance: el lector no filtra por `origen` (209c); `metricas/f
 | 2026-12-17T04:14:23Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T04:14:24Z | start | automatico | persona | 0.22.0 |
 | 2026-12-17T05:29:34Z | review | automatico | persona | 0.22.0 |
+| 2026-12-17T06:41:32Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -62,9 +65,18 @@ Pendiente fuera de alcance: el lector no filtra por `origen` (209c); `metricas/f
 | 2026-12-17T01:31:23Z | diseno | agente:a2109604ec6935fee,ad9a61785af7908b6,a92e25a6e2affdb96,a376d0407334ec45a | 100 | 222580 | 1766870 | 35585 | 71 | 2025135 | - | - |
 | 2026-12-17T05:29:34Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 32 | 93718 | 1962326 | 4766 | 1 | 2060842 | - | - |
 | 2026-12-17T05:29:34Z | implementacion | agente:ab2c85ad089ff04ab | 230 | 765536 | 21761061 | 62627 | 47 | 22589454 | - | - |
+| 2026-12-17T06:06:54Z | revision | agente:a0c8307f46208fbab | 52 | 121802 | 2686937 | 10799 | 6 | 2819590 | 1 | rust-wasm-reviewer |
+| 2026-12-17T06:06:54Z | revision | agente:ae84304df4f035c3d | 50 | 111906 | 2423808 | 10995 | 11 | 2546759 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 124f4567
 - code-quality-reviewer — 124f4567
 - 4D — 124f4567: helper buscado (lectores de revision-ia-*: informes_de_ultima_ronda, metricas/fila.rs, ciclo/operacion.rs; se reutiliza ruta() y se comparte de_json()), usos buscados (sin_revisor_para, modo, Delegado), criterios citados, 7 tests mutados
+
+## Duracion
+
+- Estimada: 125 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 147 min
+- Paso de la hora: 147 min reales frente a 125 estimados
+- Cierre (finish): 2070 s, de 2026-12-17T06:07:02Z a 2026-12-17T06:41:32Z
