@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -44,6 +44,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-17T22:44:19Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T22:53:54Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-17T22:53:55Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
