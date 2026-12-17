@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli, github]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-209-revision-local-y-cierre-sin-puertas
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 932557
-tokens_implementacion: null
+tokens_implementacion: 6128323
 tokens_revision: null
 creado: 2026-12-16
 actualizado: 2026-12-17
@@ -52,12 +52,15 @@ Pendiente: el «Atajo» sigue diciendo que `/auto` para solo en las dos puertas 
 | 2026-12-17T15:11:54Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T15:16:48Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T15:16:49Z | start | automatico | persona | 0.22.0 |
+| 2026-12-17T16:20:55Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T15:15:55Z | diseno | agente:a337d395a5bb8612e,a5ed37a79b2783305,ad0a968e650c7388b,ae7ff8c0e259e1bdf | 66 | 149349 | 757025 | 26117 | 48 | 932557 | - | - |
+| 2026-12-17T16:20:55Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 24 | 12421 | 1577110 | 5098 | 0 | 1594653 | - | - |
+| 2026-12-17T16:20:55Z | implementacion | agente:aac95f925bac6dd65 | 86 | 270925 | 4237132 | 25527 | 24 | 4533670 | - | - |
 
 ## Autorrevision
 
