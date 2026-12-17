@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-208 (fix) — el lote se repite sin fin si una correccion no deja commit (2026-12-17)
 - TASK-209e (feature) — guias (parte e de TASK-209) (2026-12-17)
 - TASK-209d (feature) — TASK-206 en Ci (parte d de TASK-209) (2026-12-17)
 - TASK-209c (feature) — finish con la rama ya mergeada (parte c de TASK-209) (2026-12-17)

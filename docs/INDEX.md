@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-208 — el lote se repite sin fin si una correccion no deja commit · etiquetas: cli · rama fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc · terminada 2026-12-17 · tareas/04-terminadas/TASK-208/
 - TASK-209e — guias (parte e de TASK-209) · etiquetas: cli, github · rama feature/task-209-revision-local-y-cierre-sin-puertas · terminada 2026-12-17 · tareas/04-terminadas/TASK-209e/
 - TASK-209d — TASK-206 en Ci (parte d de TASK-209) · etiquetas: cli, github · rama feature/task-209-revision-local-y-cierre-sin-puertas · terminada 2026-12-17 · tareas/04-terminadas/TASK-209d/
 - TASK-209c — finish con la rama ya mergeada (parte c de TASK-209) · etiquetas: cli, github · rama feature/task-209-revision-local-y-cierre-sin-puertas · terminada 2026-12-17 · tareas/04-terminadas/TASK-209c/
