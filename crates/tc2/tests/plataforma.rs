@@ -1317,6 +1317,93 @@ fn github_lee_el_resumen_de_verificacion() {
     );
 }
 
+/// Un PR de la lista `PrsDeCabeza` de `feature/x` (TASK-209d): contra
+/// `base`, con la cabeza en el repo `repo` (el propio es el 1), mergeado o
+/// no y con su `merge_commit_sha` (GitHub lo da tambien en los abiertos y
+/// cerrados sin merge: el del merge de prueba).
+fn pr_de_cabeza(numero: u64, base: &str, repo: u64, mergeado: bool, merge: &str) -> String {
+    let merged_at = if mergeado {
+        "\"2026-12-17T10:00:00Z\""
+    } else {
+        "null"
+    };
+    format!(
+        "{{\"number\":{numero},\"draft\":false,\"merged_at\":{merged_at},\"merge_commit_sha\":\"{merge}\",\"head\":{{\"ref\":\"feature/x\",\"sha\":\"{SHA}\",\"repo\":{{\"id\":{repo}}}}},\"base\":{{\"ref\":\"{base}\",\"sha\":\"{SHA}\",\"repo\":{{\"id\":1}}}}}}"
+    )
+}
+
+/// Un mock con `prs` como lista de PR de `feature/x` en cualquier estado.
+fn con_prs_de_cabeza(prs: &[String]) -> Mock {
+    let mock = Mock::nuevo();
+    mock.responder(
+        "GET",
+        "/repos/o/r/pulls?head=o%3Afeature%2Fx&state=all&per_page=100",
+        Simulada::json(200, &format!("[{}]", prs.join(","))),
+    );
+    mock
+}
+
+/// TASK-209d, `pr-mergeado`: de los PR de la rama, solo el mergeado, contra
+/// la misma base, del propio repo y con ese commit de merge; ninguno,
+/// `sin-pr-mergeado`; dos, `pr-mergeado-ambiguo`. El revisor no lo lee y
+/// GitLab no lo soporta (sin pedir nada). Mutacion: quitar el filtro de
+/// mergeado (el cerrado sin merge con el mismo `merge_commit_sha` casa y
+/// sale ambiguo).
+#[test]
+fn pr_mergeado_filtra_mergeado_base_repo_y_merge() {
+    let _serie = serie();
+    let merge = "m".repeat(40);
+    let otro = "n".repeat(40);
+    let validos = |n: u64| pr_de_cabeza(n, "develop", 1, true, &merge);
+    let lista = [
+        pr_de_cabeza(1, "develop", 1, false, &merge),
+        pr_de_cabeza(2, "main", 1, true, &merge),
+        pr_de_cabeza(3, "develop", 2, true, &merge),
+        pr_de_cabeza(4, "develop", 1, true, &otro),
+        validos(5),
+    ];
+    let mock = con_prs_de_cabeza(&lista);
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    let n = gh
+        .pr_mergeado(Rol::Persona, "feature/x", "develop", &merge)
+        .unwrap_or_else(|i| panic!("{}", i.linea()));
+    assert_eq!(n, 5);
+    let i = gh
+        .pr_mergeado(Rol::Revisor, "feature/x", "develop", &merge)
+        .unwrap_err();
+    assert_eq!(
+        i.linea(),
+        "pr-mergeado rechazada motivo=identidad rol=revisor"
+    );
+
+    let mock = con_prs_de_cabeza(&lista[..4]);
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    let i = gh
+        .pr_mergeado(Rol::Persona, "feature/x", "develop", &merge)
+        .unwrap_err();
+    assert_eq!(i.linea(), "pr-mergeado rechazada motivo=sin-pr-mergeado");
+    let d = i.diagnostico_en(tc2::i18n::Idioma::Es).unwrap_or_default();
+    assert!(d.contains("feature/x") && d.contains("mmmmmmm"), "{d}");
+
+    let mock = con_prs_de_cabeza(&[validos(5), validos(6)]);
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    let i = gh
+        .pr_mergeado(Rol::Persona, "feature/x", "develop", &merge)
+        .unwrap_err();
+    assert_eq!(
+        i.linea(),
+        "pr-mergeado rechazada motivo=pr-mergeado-ambiguo prs=5,6"
+    );
+
+    let mock = Mock::nuevo();
+    let gl = adaptadores::gitlab(&mock.base(), TOKEN, &[Rol::Persona], Personas::default());
+    let i = gl
+        .pr_mergeado(Rol::Persona, "feature/x", "develop", &merge)
+        .unwrap_err();
+    assert_eq!(i.linea(), "pr-mergeado rechazada motivo=no-soportada");
+    assert!(mock.recibidas().is_empty(), "{:?}", mock.recibidas());
+}
+
 /// F8-4, criterio 2 de TASK-061a: el adaptador GitHub crea el espejo con el
 /// token de la persona (ni un PR ni un issue de alguien de fuera de la lista
 /// cuentan, aunque lleven la marca), no escribe si el cuerpo es el mismo y

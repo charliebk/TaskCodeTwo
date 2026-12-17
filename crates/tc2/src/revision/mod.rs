@@ -605,7 +605,7 @@ fn paso(e: &Entorno<'_>, id: &str, informe: Option<&Path>) -> Result<Informe, In
 }
 
 /// Lo que dejo [`guardar_informe`] para la linea de `review`.
-struct Guardado {
+pub(crate) struct Guardado {
     /// El veredicto del informe, o `sin-leer`.
     veredicto: &'static str,
     /// Ruta del JSON en la rama de estado, ronda, nuevos y cerrados.
@@ -660,8 +660,9 @@ fn guardar_informe(
 }
 
 /// El informe de la tarea `id` con la revision `r` del PR `pr` (la del
-/// check o, TASK-209a, la local); `None` si su titulo no es de tc2.
-fn informe_de(id: &str, pr: u64, r: &RevisionPublicada) -> Option<InformeTarea> {
+/// check o, TASK-209a, la local); `None` si su titulo no es de tc2. Tambien
+/// la usa `finish` con el check del PR mergeado a mano (TASK-209d).
+pub(crate) fn informe_de(id: &str, pr: u64, r: &RevisionPublicada) -> Option<InformeTarea> {
     let d = crate::hallazgos::Dictamen::de_titulo(&r.titulo)?;
     let ronda = crate::hallazgos::ronda_de_titulo(&r.titulo)?;
     Some(InformeTarea::nuevo(
@@ -674,8 +675,9 @@ fn informe_de(id: &str, pr: u64, r: &RevisionPublicada) -> Option<InformeTarea> 
 }
 
 /// Guarda `informe` en la carpeta de la tarea por el punto unico de
-/// escritura ([`GuardarRevision`]); `Err` si la escritura fallo.
-fn guardar(
+/// escritura ([`GuardarRevision`]); `Err` si la escritura fallo. Tambien lo
+/// usa `finish` con el check del PR mergeado a mano (TASK-209d).
+pub(crate) fn guardar(
     escribir: &dyn Fn(&dyn estado::Operacion) -> Informe,
     (id, quien): (&str, &crate::identidad::Quien),
     informe: &InformeTarea,

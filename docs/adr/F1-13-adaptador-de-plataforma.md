@@ -667,3 +667,44 @@ comas, la misma fuente que los `TC2_TOKEN_*`). Si no, `detectar` rechaza
 ni se lee ningún token. Un mock en 127.0.0.1 también se declara en la lista;
 no hay excepción para el bucle local. GitHub Enterprise con la API en otro
 subdominio se declara igual.
+
+## Adenda (TASK-209d) — operación `pr-mergeado`
+
+La lista cerrada del puerto gana `pr-mergeado(rol, rama, base, merge)`
+(agente o persona; el revisor no), una sola operación nueva aceptada por
+Carlos (2026-12-16, en la parada de TASK-209). La usa `tc2 finish` en modo
+`ci` cuando la persona ya mergeó a mano la rama de la tarea: con el merge
+de primer padre de `origin/<base>` cuyo segundo padre es la punta de la
+rama (lo comprueba Git, sin conectar), `pr-mergeado` da el número del PR, y
+el check se lee después con `leer-revision`, sin tocarla, exigiendo que su
+`sha` sea esa punta.
+
+- **GitHub**: la misma lista que `verificacion-de-rama`
+  (`GET /repos/{o}/{r}/pulls?head=<dueño>:<rama>&state=all`, paginada, con
+  el mismo filtro de repo propio, que ahora comparten en un helper), y de
+  ella solo los PR con `merged_at` no nulo, cabeza `rama`, base `base` y
+  `merge_commit_sha` igual a `merge`. El filtro de mergeado es necesario:
+  GitHub da `merge_commit_sha` también en un PR abierto o cerrado sin
+  merge (el del merge de prueba). Con exactamente uno, su número; sin
+  ninguno, `rechazada motivo=sin-pr-mergeado`; con más de uno, `rechazada
+  motivo=pr-mergeado-ambiguo prs=<n,...>`: nunca se elige a ciegas.
+  Permisos: los de `verificacion-de-rama` (`pull_requests:read`, y
+  `checks:read` para la lectura del check que sigue). Probado contra el
+  mock (`tests/plataforma.rs`); el E2E ampliado
+  (`revision_ia_publica_el_veredicto_y_review_lo_lee`, `#[ignore]`) mergea
+  el PR y comprueba que `pr-mergeado` lo encuentra y que `leer-revision`
+  del PR mergeado da el mismo `sha` y título; su ejecución real la decide
+  la persona.
+- **GitLab**: el defecto del trait, `rechazada motivo=no-soportada`, sin
+  pedir nada: GitLab no publica el check `revision-ia` (adenda F6-5), así
+  que no hay informe que leer y `finish` en `ci` tras un merge a mano
+  rechaza sin escribir (decisión de Carlos del 2026-12-17). Leer el status
+  `revision-ia` de GitLab queda para una tarea nueva. El E2E de GitLab
+  (`#[ignore]`) lo comprueba sobre un MR mergeado de verdad.
+- **Lo que decide `finish`** (no el adaptador): el modo y el `revisor_id`
+  salen de la configuración del primer padre del merge (la base de antes),
+  nunca de la de después, para que la rama no elija su revisor; el check
+  pendiente, cancelado, rojo o de otro commit da `rechazada` con motivo
+  propio, nunca `esperando`; con el informe verde de la CI de ese commit ya
+  guardado, cierra sin conectar.
+

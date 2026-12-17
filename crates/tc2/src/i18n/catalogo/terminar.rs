@@ -34,8 +34,20 @@ crate::i18n::textos! {
         en: "PR {pr} of branch {rama} targets {base-pr}, not {base}: {orden} does not merge it; change its base on the platform or close it and open another with tc2 review",
     }
     RAMA_SIN_ORIGEN {
-        es: "la rama {rama} de la tarea {id} no esta en origin (la plataforma la borro tras el merge?): en modo sin puertas finish no puede comprobar que commit se mergeo en {base}; vuelve a publicarla con git push origin {rama} y relanza tc2 finish {id}",
-        en: "branch {rama} of task {id} is not on origin (did the platform delete it after the merge?): in no-gates mode finish cannot check which commit was merged into {base}; publish it again with git push origin {rama} and run tc2 finish {id} again",
+        es: "la rama {rama} de la tarea {id} no esta en origin (la plataforma la borro tras el merge?): finish no puede comprobar que commit se mergeo en {base}; vuelve a publicarla con git push origin {rama} y relanza tc2 finish {id}",
+        en: "branch {rama} of task {id} is not on origin (did the platform delete it after the merge?): finish cannot check which commit was merged into {base}; publish it again with git push origin {rama} and run tc2 finish {id} again",
+    }
+    REVISION_IA_SIN_TERMINAR {
+        es: "la rama {rama} de la tarea {id} ya esta mergeada en {base} (PR {pr}), pero el check revision-ia de su commit {commit} no ha terminado (o no lo publico el revisor de la base de antes del merge): finish no la cierra sin el; cuando acabe, relanza tc2 finish {id}",
+        en: "branch {rama} of task {id} is already merged into {base} (PR {pr}), but the revision-ia check of its commit {commit} has not finished (or was not published by the reviewer of the base before the merge): finish does not close it without it; when it finishes, run tc2 finish {id} again",
+    }
+    REVISION_IA_NO_VERDE {
+        es: "la rama {rama} de la tarea {id} ya esta mergeada en {base} (PR {pr}), pero el check revision-ia de su commit {commit} no esta en verde (rojo, cancelado o ilegible): finish no la cierra; el merge no se deshace, decide a mano que hacer con la tarea",
+        en: "branch {rama} of task {id} is already merged into {base} (PR {pr}), but the revision-ia check of its commit {commit} is not green (red, cancelled or unreadable): finish does not close it; the merge is not undone, decide by hand what to do with the task",
+    }
+    REVISION_IA_DE_OTRO_COMMIT {
+        es: "el PR {pr} de la rama {rama} de la tarea {id} se mergeo con {commit}, pero su check revision-ia es de {sha}: el commit mergeado no esta revisado y finish no la cierra",
+        en: "PR {pr} of branch {rama} of task {id} was merged with {commit}, but its revision-ia check is for {sha}: the merged commit is not reviewed and finish does not close it",
     }
     SIN_MERGE_DE_LA_RAMA {
         es: "la punta de la rama {rama} de la tarea {id} ya esta en {base}, pero no por un merge suyo (la rama no tiene commits propios o entro sin merge commit): finish no la da por mergeada; haz el trabajo en la rama y mergeala en {base} con merge commit (sin fast-forward)",

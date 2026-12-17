@@ -38,10 +38,10 @@
 //!   alta sin la seccion `## Regla 4D` completa, `motivo=regla-4d-sin-seccion`
 //!   (TASK-055c, [`informes_de_ultima_ronda`]). Exige red. TASK-209c: con
 //!   el modo de la base ([`Terminar::con_modo`]); en `Ci` no cuentan los
-//!   informes `origen: local` ([`crate::revision::guardar::admitido`]) y en
-//!   `Local`, con el commit que
-//!   se mergeo ([`Terminar::con_merge`]), solo cuenta el informe de ese
-//!   commit ([`md_del_commit`]).
+//!   informes `origen: local` ([`crate::revision::guardar::admitido`]) y,
+//!   con el commit que mergeo la persona ([`Terminar::con_merge`]; en `Ci`
+//!   desde TASK-209d), solo cuenta el informe de ese commit
+//!   ([`md_del_commit`]).
 
 use std::cell::{Cell, RefCell};
 
@@ -261,8 +261,9 @@ pub struct Terminar {
     /// El modo de revision de la base (TASK-209c); sin [`Terminar::con_modo`],
     /// `Ci` sin origen: el suelo, que no admite informes `origen: local`.
     modo: Modo,
-    /// En `Local`, el commit de la rama que se mergeo (TASK-209c): la Regla
-    /// 4D se exige en su informe y no en el de la ronda mas alta.
+    /// El commit de la rama que mergeo la persona (TASK-209c en `Local`,
+    /// TASK-209d en `Ci`): la Regla 4D se exige en su informe y no en el de
+    /// la ronda mas alta.
     mergeado: Option<String>,
 }
 
@@ -300,8 +301,9 @@ impl Terminar {
         self
     }
 
-    /// En `Local`, el commit de la rama que se mergeo (`sha` de 40 hex): la
-    /// Regla 4D se exige en el informe guardado de ese commit (TASK-209c).
+    /// El commit de la rama que mergeo la persona (`sha` de 40 hex): la
+    /// Regla 4D se exige en el informe guardado de ese commit admitido en el
+    /// modo (TASK-209c en `Local`; TASK-209d en `Ci`, solo el de la CI).
     #[must_use]
     pub fn con_merge(mut self, sha: &str) -> Self {
         self.mergeado = Some(sha.to_owned());
@@ -358,14 +360,15 @@ impl Operacion for Terminar {
             ));
         }
         // TASK-055c: la Regla 4D en el informe de la ronda mas alta, de los
-        // admitidos en el modo de la base; en `Local` con el merge ya visto,
-        // en el del commit que se mergeo (TASK-209c).
+        // admitidos en el modo de la base; con el merge que hizo la persona,
+        // en el del commit que se mergeo (TASK-209c en `Local`; TASK-209d en
+        // `Ci`, el del check del PR mergeado).
         let id = &self.base.id;
         let informes = match (self.modo, &self.mergeado) {
-            (Modo::Local, Some(sha)) => md_del_commit(estado, id, sha, self.modo)?
+            (_, Some(sha)) => md_del_commit(estado, id, sha, self.modo)?
                 .into_iter()
                 .collect(),
-            (modo, _) => informes_de_ultima_ronda(estado, id, modo)?,
+            (modo, None) => informes_de_ultima_ronda(estado, id, modo)?,
         };
         let sin_informe = match self.modo {
             Modo::Local => &txt::REGLA_4D_SIN_INFORME_LOCAL,
@@ -1040,6 +1043,33 @@ mod tests {
         };
         for (sha, esperado) in [
             ('a', None),
+            ('b', Some("regla-4d-sin-seccion")),
+            ('c', None),
+            ('d', Some("regla-4d-sin-informe")),
+        ] {
+            let r = op(sha).aplicar(&s);
+            assert_eq!(motivo(&r), esperado, "{sha}: {r:?}");
+        }
+    }
+
+    /// TASK-209d (unitario): en `ci`, con el commit que mergeo la persona,
+    /// solo cuenta el informe de la CI de ese commit: el `local` de ese
+    /// commit no vale (`regla-4d-sin-informe`) y el de otro commit de la
+    /// ronda mas alta sin la seccion no lo tapa.
+    #[test]
+    fn terminar_en_ci_con_merge_exige_el_informe_ci_del_commit() {
+        let s = con_guardados(&[
+            guardado_de('a', 2, true, true),
+            guardado_de('b', 1, false, false),
+            guardado_de('c', 1, false, true),
+        ]);
+        let op = |sha: char| {
+            Terminar::nueva("TASK-001", &ana(), AHORA)
+                .con_modo(Modo::Ci { origen: Some(99) })
+                .con_merge(&sha.to_string().repeat(40))
+        };
+        for (sha, esperado) in [
+            ('a', Some("regla-4d-sin-informe")),
             ('b', Some("regla-4d-sin-seccion")),
             ('c', None),
             ('d', Some("regla-4d-sin-informe")),

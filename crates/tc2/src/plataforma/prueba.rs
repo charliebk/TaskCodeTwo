@@ -12,7 +12,7 @@ pub(crate) use comun::{Doble, Parcial};
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::plataforma::Plataforma;
+    use crate::plataforma::{Plataforma, Rol};
 
     struct Vacio;
     impl Parcial for Vacio {}
@@ -23,5 +23,14 @@ mod tests {
     #[should_panic(expected = "merge-pr")]
     fn un_doble_vacio_no_admite_merge_pr() {
         let _ = Doble(Vacio).merge_pr(1, "a");
+    }
+
+    /// TASK-209d: `pr-mergeado` tampoco tiene respuesta por defecto en el
+    /// doble (`Nada` sigue de guardia: un `finish` que conecta sin querer
+    /// hace `panic!`).
+    #[test]
+    #[should_panic(expected = "pr-mergeado")]
+    fn un_doble_vacio_no_admite_pr_mergeado() {
+        let _ = Doble(Vacio).pr_mergeado(Rol::Persona, "r", "develop", "a");
     }
 }
