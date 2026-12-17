@@ -6,7 +6,7 @@ sprint: 0
 etiquetas: [cli]
 complejidad: simple
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc
 asignado_a: charlie.bk@gmail.com
@@ -35,6 +35,7 @@ En el lote real de TASK-091b (ejecucion 1) el agente guardo una correccion ident
 |---|---|---|---|---|
 | 2026-12-17T17:36:37Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-17T17:41:24Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-17T17:41:25Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
