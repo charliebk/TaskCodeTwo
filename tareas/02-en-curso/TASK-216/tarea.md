@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-216-actualizar-informe-tiene-en-cuenta-las-r
 asignado_a: charlie.bk@gmail.com
@@ -35,6 +35,7 @@ Seguimiento de TASK-212d por decision de Carlos (2026-12-18): --informe compara 
 |---|---|---|---|---|
 | 2026-12-18T15:05:13Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T15:09:27Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-18T15:09:28Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
