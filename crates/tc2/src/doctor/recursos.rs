@@ -59,7 +59,7 @@ pub fn hallazgo(x: &Recurso) -> Hallazgo {
 
 /// La raiz del worktree desde el que se lanza (donde esta `.claude/` del
 /// proyecto). Fuera de un repo, el rechazo de `doctor`.
-fn raiz(e: &Entorno<'_>) -> Result<PathBuf, Informe> {
+pub(super) fn raiz(e: &Entorno<'_>) -> Result<PathBuf, Informe> {
     entorno::repo(e.git, e.dir)?;
     let s = correr(
         e.git,

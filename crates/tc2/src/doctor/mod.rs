@@ -27,6 +27,7 @@
 pub mod capacidades;
 mod entorno;
 mod estado;
+pub mod legado;
 pub mod plataforma;
 pub mod recursos;
 
@@ -55,7 +56,7 @@ pub const ARREGLO_INIT: &str = "tc2-init";
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Hallazgo {
     /// Zona: `entorno`, `estado`, `instalacion`, `proteccion`, `permisos`,
-    /// `check`, `garantia`...
+    /// `check`, `garantia`, `legado`...
     pub area: &'static str,
     /// Que se comprobo dentro de la zona (`git`, `develop`, `G03`...).
     pub id: String,
@@ -376,7 +377,11 @@ pub fn comprobar(e: &Entorno<'_>) -> Result<(Vec<Hallazgo>, Resumen), Informe> {
         ));
     }
     entorno::repo(e.git, e.dir)?;
-    hs.push(entorno::config(e.git, e.dir));
+    let config = entorno::config(e.git, e.dir);
+    // Solo en un proyecto de formato 2: en uno de la 0.16 la 0.23 es la que
+    // debe actuar (TASK-217a).
+    let formato2 = config.estado == Estado::Ok;
+    hs.push(config);
     let (h, commit) = estado::rama(e.git, e.dir);
     hs.extend(h);
     hs.extend(estado::instalacion(e.git, e.dir));
@@ -384,6 +389,9 @@ pub fn comprobar(e: &Entorno<'_>) -> Result<(Vec<Hallazgo>, Resumen), Informe> {
     hs.extend(h);
     if e.claude.is_some() {
         hs.push(recursos::agregado(e));
+    }
+    if formato2 {
+        hs.extend(legado::comprobar(e));
     }
     // La hora de la marca, sin `fetch` (D4a de F3-5b: doctor solo lee).
     let sincronizado =
