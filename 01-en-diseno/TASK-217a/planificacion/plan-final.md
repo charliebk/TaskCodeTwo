@@ -18,7 +18,7 @@ En un proyecto migrado, la 0.23 se apaga desde Claude Code con `.claude/settings
 2. **Reconocedor de la status line `taskctl`** extraido de `desinstalar/maquina.rs:518` a `desinstalar/texto.rs`, junto a `nombra_tc2`, usado por desinstalar y doctor.
 3. **La status line de tc2 queda vacia fuera del formato 2**: `linea_en` devuelve cadena vacia si `.taskcode/config.yml` del principal no existe o `config::leer` da `Motivo::Formato`; sale con 0 y sin subprocesos.
 
-Duracion estimada: 70 min
+Duracion estimada: 45 min (parte a del troceo; la tarea entera estimaba 70 min)
 
 ## Troceo
 
@@ -78,3 +78,6 @@ Duracion estimada: 25 min
 - Status line de tc2: vacia fuera del formato 2, y en el proyecto migrado va tambien en el `.claude/settings.json` commiteado (opciones 3A y 4A).
 - Regla de una hora: trocear en 217a y 217b.
 
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-18: TASK-217a, TASK-217b, todas en la misma rama. Este plan es el de TASK-217a; las demas partes se planifican al empezarlas.
