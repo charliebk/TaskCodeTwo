@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
 asignado_a: charlie.bk@gmail.com
@@ -45,6 +45,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-18T22:34:53Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T22:44:55Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-18T22:44:56Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
