@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -53,6 +53,7 @@ Pendiente: `--desde` solo con `--informe` (212d lo abre para `--plan`); sin avis
 | 2026-12-18T09:44:07Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T09:44:08Z | start | automatico | persona | 0.22.0 |
 | 2026-12-18T11:00:31Z | review | automatico | persona | 0.22.0 |
+| 2026-12-18T11:50:19Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -74,3 +75,10 @@ Pendiente: `--desde` solo con `--informe` (212d lo abre para `--plan`); sin avis
 ## Verificacion ligera
 
 - 2026-12-18T11:11:50Z: ronda 1; commit revisado 833379de5911dbcbf16d530e1bb4a3e20af79ef9; commit verificado 50087484489767613cd0778ac42acec6b2e15acb; ficheros: crates/tc2/src/i18n/catalogo/actualizar.rs, crates/tc2/src/migrar/historia.rs, crates/tc2/src/migrar/informe.rs, crates/tc2/src/migrar/legado.rs; corregidos: MENOR-1, MENOR-2, MENOR-3, H1, H2, H3; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 150 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 126 min
+- Paso de la hora: 126 min reales frente a 150 estimados
+- Cierre (finish): 2303 s, de 2026-12-18T11:11:56Z a 2026-12-18T11:50:19Z

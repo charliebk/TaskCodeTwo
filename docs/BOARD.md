@@ -2,7 +2,7 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-18. No editar a mano.
 
-## Planificadas (00-planificadas) — 23
+## Planificadas (00-planificadas) — 22
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -26,7 +26,6 @@ TASK-197   Valor por defecto de confianza_incluye (IMP-2 de TASK-190)           
 TASK-198   Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR      (sin asignar)
 TASK-205   carril sin pull_request_target (bloqueado por defecto en repos publicos)                         (sin asignar)
 TASK-210   doctor sin avisos falsos tras migrar y aviso del worktree de estado                              (sin asignar)
-TASK-212c  informe (120 min) (parte c de TASK-212)                                                          (sin asignar)
 TASK-212d  recuperación (120 min) (parte d de TASK-212)                                                     (sin asignar)
 TASK-213   Estudio y prototipo del dashboard del panel con datos reales                                     (sin asignar)
 TASK-214   GitLab: finish lee el status revision-ia tras un merge a mano                                    (sin asignar)
@@ -40,7 +39,7 @@ ID         Titulo                                                       Asignado
 TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 229
+## Terminadas (04-terminadas) — 230
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -274,4 +273,5 @@ TASK-209e  guias (parte e de TASK-209)                                          
 TASK-211   Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0                                                                    charlie.bk@gmail.com
 TASK-212a  catálogo y modelo (120 min) (parte a de TASK-212)                                                                            charlie.bk@gmail.com
 TASK-212b  plan e historia (120 min) (parte b de TASK-212)                                                                              charlie.bk@gmail.com
+TASK-212c  informe (120 min) (parte c de TASK-212)                                                                                      charlie.bk@gmail.com
 ```
