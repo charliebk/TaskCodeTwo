@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2760394
 tokens_implementacion: 27613092
-tokens_revision: null
+tokens_revision: 5021651
 creado: 2026-12-17
 actualizado: 2026-12-18
 dependencias: [TASK-212b]
@@ -61,9 +61,16 @@ Pendiente: `--desde` solo con `--informe` (212d lo abre para `--plan`); sin avis
 | 2026-12-18T09:43:18Z | diseno | agente:a2e2f8ffe8e0ba4bc,a3222810a1c431e48,a93a765c110c30e1b,a4fb1ad63741696ca | 110 | 287693 | 2423254 | 49337 | 84 | 2760394 | - | - |
 | 2026-12-18T11:00:31Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 20 | 16066 | 1675107 | 5752 | 0 | 1696945 | - | - |
 | 2026-12-18T11:00:31Z | implementacion | agente:ab9fc3422268f3934 | 202 | 1394806 | 24425471 | 95668 | 64 | 25916147 | - | - |
+| 2026-12-18T11:09:33Z | revision | agente:abd238e1235eb293c | 40 | 162094 | 2583346 | 16453 | 17 | 2761933 | 1 | rust-wasm-reviewer |
+| 2026-12-18T11:09:33Z | revision | agente:ad21e980b23f85a7a | 36 | 149646 | 2092092 | 17944 | 13 | 2259718 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 22e306fd
 - code-quality-reviewer — 22e306fd
 - 4D — 22e306fd: helper buscado (tareas_016, ruta_016, yaml::partir/decodificar, plana_016, al_legado, leer_git_taskcode, entradas_de_arbol, leer_blobs, lleva_trailer, con_lista, criterio::evaluar descartado), usos buscados (partir_batch y su unico usuario leer_blobs sobre leer_objetos; config_016 y texto_config extraidos de planificar_sobre para plan e informe; historia::trailer y ASUNTO_FORMATO_2 compartidos con construir; tarea::LEGADO; historia::aplanar y Movimiento reutilizados), criterios citados, 17 tests mutados
+- 4D menores — 50087484: usos buscados (fn rechazada en migrar/, estado/transaccion.rs y plataforma/puertas.rs son otros tipos; fm( en legado.rs, 4 filas), 0 tests mutados (sin cambio de comportamiento; 57 lib y 5 de actualizar_proyecto en verde)
+
+## Verificacion ligera
+
+- 2026-12-18T11:11:50Z: ronda 1; commit revisado 833379de5911dbcbf16d530e1bb4a3e20af79ef9; commit verificado 50087484489767613cd0778ac42acec6b2e15acb; ficheros: crates/tc2/src/i18n/catalogo/actualizar.rs, crates/tc2/src/migrar/historia.rs, crates/tc2/src/migrar/informe.rs, crates/tc2/src/migrar/legado.rs; corregidos: MENOR-1, MENOR-2, MENOR-3, H1, H2, H3; pendientes: ninguno
