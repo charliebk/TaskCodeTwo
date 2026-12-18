@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
 asignado_a: charlie.bk@gmail.com
@@ -51,6 +51,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-18T16:49:30Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T18:05:12Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-18T18:05:13Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
