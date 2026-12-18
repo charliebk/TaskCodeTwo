@@ -339,6 +339,28 @@ pub(super) fn trailer(base: &str) -> String {
     format!("Migrado-desde: {base}")
 }
 
+/// Nombre de la operacion de la recuperacion del legado en la rama de
+/// estado (TASK-212d): asunto `estado: recuperar-legado` y anotacion
+/// [`anotacion_recuperacion`].
+pub(super) const RECUPERAR_LEGADO: &str = "recuperar-legado";
+
+/// La anotacion (`Operacion: ...`) del commit de la recuperacion del legado
+/// de `base` con el plan `hash`: `recuperar-legado|<base>|<hash>`. La
+/// escribe la recuperacion y la lee [`es_recuperacion`] (TASK-216).
+pub(super) fn anotacion_recuperacion(base: &str, hash: &str) -> String {
+    format!("{RECUPERAR_LEGADO}|{base}|{hash}")
+}
+
+/// Si la anotacion `a` (la ultima linea `Operacion:` de un commit, ya sin
+/// el prefijo) es la de una recuperacion del legado de `base`: partida por
+/// `|`, el nombre es exactamente [`RECUPERAR_LEGADO`] y la base es `base`
+/// entera (una abreviatura u otra base no valen; decision de Carlos en
+/// TASK-216). El hash del plan no se mira.
+pub(super) fn es_recuperacion(a: &str, base: &str) -> bool {
+    let mut partes = a.split('|');
+    partes.next() == Some(RECUPERAR_LEGADO) && partes.next() == Some(base)
+}
+
 /// Si el mensaje del commit `c` tiene una linea que es `trailer` entera
 /// (sin los espacios de los lados): `Migrado-desde:` en [`raiz`] y
 /// `Deshace:` y `Congelada-por:` en `--deshacer` (TASK-200).
@@ -913,6 +935,28 @@ pub(super) mod tests {
         assert_eq!(con_tareas_ignoradas("target/"), "target/\n/tareas/\n");
         for ya in ["tareas\n", "x\n tareas/ \n", "/tareas", "/tareas/\n"] {
             assert_eq!(con_tareas_ignoradas(ya), ya);
+        }
+    }
+
+    /// TASK-216, decision 1 de Carlos: la anotacion de la recuperacion se
+    /// reconoce por su nombre exacto y la base entera, de ida y vuelta con
+    /// la que se escribe; otra base, una abreviatura, otro nombre o un
+    /// prefijo del nombre no.
+    #[test]
+    fn anotacion_de_recuperacion_ida_y_vuelta() {
+        let base = "0123456789abcdef0123456789abcdef01234567";
+        let a = anotacion_recuperacion(base, "h");
+        assert_eq!(a, format!("recuperar-legado|{base}|h"));
+        assert!(es_recuperacion(&a, base));
+        assert!(es_recuperacion(&format!("recuperar-legado|{base}"), base));
+        for no in [
+            format!("recuperar-legado|{}|h", &base[..12]),
+            format!("recuperar-legado|{base}0|h"),
+            format!("recuperar-legadox|{base}|h"),
+            format!("x-recuperar-legado|{base}|h"),
+            format!("anotar|{base}|h"),
+        ] {
+            assert!(!es_recuperacion(&no, base), "{no}");
         }
     }
 
