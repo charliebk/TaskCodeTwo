@@ -288,7 +288,7 @@ pub fn construir(
             Some(&aplanado),
             &entradas,
             &cambios,
-            "taskcodetwo: tareas en formato 2\n",
+            &format!("{ASUNTO_FORMATO_2}\n"),
         )?
     };
 
@@ -320,8 +320,12 @@ pub fn construir(
     })
 }
 
+/// El asunto del commit de formato 2: por el lo localiza el informe de
+/// `--informe` detras del aplanado (TASK-212c).
+pub(super) const ASUNTO_FORMATO_2: &str = "taskcodetwo: tareas en formato 2";
+
 /// El trailer del aplanado, que dice de que commit sale la migracion.
-fn trailer(base: &str) -> String {
+pub(super) fn trailer(base: &str) -> String {
     format!("Migrado-desde: {base}")
 }
 

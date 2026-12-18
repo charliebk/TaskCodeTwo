@@ -39,11 +39,26 @@ crate::i18n::textos! {
         en: "this tc2 speaks protocol {protocolo} and {rango} is required; it was installed by {gestor}: motivo=protocolo-incompatible arreglo=\"update tc2 with {gestor}\"",
     }
     USO_ACTUALIZAR {
-        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene) | actualizar --plan <hash> [--inventario <fichero>] [--config <fichero>] [--json] (aplica el plan si sigue siendo el de --simular y nada lo bloquea, y publica sus ramas para abrir el PR) | actualizar --deshacer [--json] (tras el merge del PR de la migracion, deja su revert en actualizar/deshacer y la rama de estado congelada, las publica sin forzar ni borrar nada y pide el PR del revert) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
-        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks) | actualizar --plan <hash> [--inventario <file>] [--config <file>] [--json] (applies the plan if it is still the one from --simular and nothing blocks it, and publishes its branches to open the PR) | actualizar --deshacer [--json] (after the merge of the migration PR, leaves its revert on actualizar/deshacer and the state branch frozen, publishes both without forcing or deleting anything and asks for the revert PR) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene) | actualizar --plan <hash> [--inventario <fichero>] [--config <fichero>] [--json] (aplica el plan si sigue siendo el de --simular y nada lo bloquea, y publica sus ramas para abrir el PR) | actualizar --deshacer [--json] (tras el merge del PR de la migracion, deja su revert en actualizar/deshacer y la rama de estado congelada, las publica sin forzar ni borrar nada y pide el PR del revert) | actualizar --informe --desde <sha> [--json] (sin escribir nada, compara por tarea, campo y fichero el commit <sha> de la 0.16 con lo que su migracion escribio en la rama de estado; sale con perdidos=0 o con cada perdido) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks) | actualizar --plan <hash> [--inventario <file>] [--config <file>] [--json] (applies the plan if it is still the one from --simular and nothing blocks it, and publishes its branches to open the PR) | actualizar --deshacer [--json] (after the merge of the migration PR, leaves its revert on actualizar/deshacer and the state branch frozen, publishes both without forcing or deleting anything and asks for the revert PR) | actualizar --informe --desde <sha> [--json] (without writing anything, compares task by task, field by field and file by file the 0.16 commit <sha> with what its migration wrote on the state branch; ends with perdidos=0 or with each lost item) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
     }
-    INVENTARIO_INVALIDO {
-        es: "el inventario de lo hecho a mano no vale: {error}",
+    DESDE_NO_ES_COMMIT {
+        es: "--desde {desde} no es un commit de este repo: da el de la 0.16 del que salio la migracion",
+        en: "--desde {desde} is not a commit of this repo: give the 0.16 one the migration came from",
+    }
+    INFORME_SIN_ORIGEN {
+        es: "{desde} no tiene tareas de la 0.16 ni .taskcode/config.yml: no hay nada que comparar; da el commit de la 0.16 del que salio la migracion",
+        en: "{desde} has neither 0.16 tasks nor .taskcode/config.yml: there is nothing to compare; give the 0.16 commit the migration came from",
+    }
+    INFORME_SIN_MIGRACION {
+        es: "{rama} no tiene la migracion de {desde} (ningun commit con su trailer Migrado-desde): migra con actualizar --plan o da el commit del que salio",
+        en: "{rama} does not have the migration of {desde} (no commit with its Migrado-desde trailer): migrate with actualizar --plan or give the commit it came from",
+    }
+    INFORME_PERDIDOS {
+        es: "la migracion no conserva {perdidos} datos del origen: los nombra perdido=",
+        en: "the migration does not keep {perdidos} items of the source: perdido= names them",
+    }
+    INVENTARIO_INVALIDO {        es: "el inventario de lo hecho a mano no vale: {error}",
         en: "the inventory of hand-made practices is not valid: {error}",
     }
     FICHERO_ILEGIBLE {
