@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3640675
 tokens_implementacion: 30373627
-tokens_revision: 3564027
+tokens_revision: 12703762
 creado: 2026-12-17
 actualizado: 2026-12-18
 dependencias: [TASK-212a]
@@ -64,6 +64,8 @@ Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs
 | 2026-12-18T02:38:08Z | implementacion | agente:ad23b2fbab8961247 | 228 | 351127 | 28970625 | 89884 | 35 | 29411864 | - | - |
 | 2026-12-18T02:50:43Z | revision | agente:a0bad3015561f16bc | 22 | 129502 | 1076176 | 12746 | 11 | 1218446 | 1 | rust-wasm-reviewer |
 | 2026-12-18T02:50:43Z | revision | agente:ad0113d0af696fc3c | 40 | 142621 | 2188169 | 14751 | 16 | 2345581 | 1 | code-quality-reviewer |
+| 2026-12-18T03:36:40Z | revision | agente:aff2c80dd089cccfb | 98 | 146776 | 5492205 | 30103 | 1 | 5669182 | 2 | rust-wasm-reviewer |
+| 2026-12-18T03:36:40Z | revision | agente:a933be8a06e5c4e2d | 64 | 130339 | 3311623 | 28527 | 9 | 3470553 | 2 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -73,3 +75,6 @@ Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs
 - rust-wasm-reviewer — a11a25e6
 - code-quality-reviewer — a11a25e6
 - 4D ronda 2 — a11a25e6: usos buscados (tiene_token en legado_de_ficheros para lo versionado y .git/taskcode; extra.iter().find en migrar y historia, cambiado a Accion::valor en historia.rs:661; fs::read en leer_git_taskcode), 1 test mutado
+- rust-wasm-reviewer — 3f1700f7
+- code-quality-reviewer — 3f1700f7
+- 4D ronda 2 — 3f1700f7: usos buscados (fs::read y al_legado en leer_git_taskcode y legado_de_ficheros), 1 test mutado
