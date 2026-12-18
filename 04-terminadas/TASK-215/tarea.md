@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-215-ensayo-de-recuperacion-del-legado-en-una
 asignado_a: charlie.bk@gmail.com
@@ -52,6 +52,7 @@ Pendiente: H2 de la 212d (`--simular` sin aviso con el remoto inalcanzable) sigu
 | 2026-12-18T14:49:30Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T14:49:31Z | start | automatico | persona | 0.22.0 |
 | 2026-12-18T14:56:53Z | review | automatico | persona | 0.22.0 |
+| 2026-12-18T15:04:59Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -70,3 +71,9 @@ Pendiente: H2 de la 212d (`--simular` sin aviso con el remoto inalcanzable) sigu
 ## Verificacion de documentacion
 
 - 2026-12-18T15:04:47Z: la tarea solo cambia documentacion (17 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 15 min
+- Cierre (finish): 12 s, de 2026-12-18T15:04:47Z a 2026-12-18T15:04:59Z
