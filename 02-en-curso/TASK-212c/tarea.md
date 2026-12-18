@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ Las capas `campos` y `ficheros`, y `Modo::Informe { desde }` en solo lectura, co
 |---|---|---|---|---|
 | 2026-12-18T09:36:03Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T09:44:07Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-18T09:44:08Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
