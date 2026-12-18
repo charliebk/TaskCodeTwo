@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 6983076
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-18
@@ -36,3 +36,9 @@ Estrategia de Carlos (2026-12-18, patron estrangulador): tc2 y TaskCode legacy 0
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-18T22:34:53Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18T22:43:26Z | diseno | agente:a65fd1d73bd7dc14c | 108 | 203254 | 6747548 | 32166 | 67 | 6983076 | - | - |
