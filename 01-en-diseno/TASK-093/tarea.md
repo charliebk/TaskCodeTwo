@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-12-17
+actualizado: 2026-12-18
 dependencias: [TASK-013, TASK-064c, TASK-212d]
 ---
 ## Objetivo
@@ -37,3 +37,9 @@ Reformulacion de Carlos (2026-12-17): sustitucion limpia de TaskCode actual sin 
 - [ ] las tareas y su historial se conservan
 - [ ] Se niega a desinstalar si el informe sin perdida de `tc2 actualizar --informe` (TASK-212) no esta en verde, con test
 - [ ] `--simular` lista cada cosa que borraria y donde quedo su dato (traducido o legado), con test
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-18T16:49:30Z | plan | automatico | persona | 0.22.0 |
