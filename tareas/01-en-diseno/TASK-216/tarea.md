@@ -7,7 +7,7 @@ etiquetas: [migracion, cli]
 complejidad: media
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-216-actualizar-informe-tiene-en-cuenta-las-r
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 888952
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-18
@@ -34,3 +34,10 @@ Seguimiento de TASK-212d por decision de Carlos (2026-12-18): --informe compara 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-18T15:05:13Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-18T15:09:27Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18T15:08:59Z | diseno | agente:a516b64670dc77f14,a19a4024d89a82bd9,a4fd383df637f33aa | 50 | 127828 | 739644 | 21430 | 29 | 888952 | - | - |
