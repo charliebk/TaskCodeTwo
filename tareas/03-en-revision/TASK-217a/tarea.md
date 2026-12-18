@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 6983076
 tokens_implementacion: 12817382
-tokens_revision: null
+tokens_revision: 1074774
 creado: 2026-12-18
 actualizado: 2026-12-18
 dependencias: []
@@ -52,6 +52,8 @@ Implementado en 143d5005 (reconocedor `status_line_de_taskctl` extraido de `desi
 
 Desviaciones: los hallazgos de doctor no pasan por el catalogo i18n (motivo y arreglo son codigos, como el resto de doctor); la referencia no cambia. `recursos::raiz` pasa a `pub(super)` para reutilizarla.
 
+Revision (ronda 1, rust-wasm-reviewer): aprobada con correcciones. H1 MENOR corregido en 56395643: el reconocedor tambien ve la status line `node "<ruta>/taskctl" estado ...` que la 0.23 instala sin `taskctl` en el PATH (comprobado por mutacion). H2 MENOR aceptado: con `entorno config` no ok, `legado` no sale; `entorno config` ya avisa.
+
 Riesgos: doctor lee el inventario dos veces (solo lectura); el reconocedor es un prefijo sin frontera de palabra (como ya era en desinstalar); la garantia real depende de que Claude Code respete el `false` del proyecto (R1 del plan), se comprueba a mano en TASK-040.
 
 ## Transiciones
@@ -70,8 +72,14 @@ Riesgos: doctor lee el inventario dos veces (solo lectura); el reconocedor es un
 | 2026-12-18T22:43:26Z | diseno | agente:a65fd1d73bd7dc14c | 108 | 203254 | 6747548 | 32166 | 67 | 6983076 | - | - |
 | 2026-12-18T23:44:29Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 10 | 7668 | 854718 | 3917 | 0 | 866313 | - | - |
 | 2026-12-18T23:44:29Z | implementacion | agente:ab42b070d9bc28a6e | 166 | 180151 | 11735848 | 34904 | 49 | 11951069 | - | - |
+| 2026-12-18T23:58:33Z | revision | agente:ab2183c6ab17695bf | 22 | 108085 | 958555 | 8112 | 1 | 1074774 | 1 | rust-wasm-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 2a89bc3c
 - 4D — 2a89bc3c: helper buscado (inventario::leer, Inventario::plugins/plugin, Ajustes, config::leer y Motivo::Formato, Hallazgo, recursos::raiz, fixture claude_con_brainstorm), usos buscados (reconocedor taskctl de desinstalar/maquina.rs unificado en texto.rs; lectura de settings solo en inventario.rs), criterios citados, 5 tests mutados
+- 4D menores — 56395643: usos buscados (status_line_de_taskctl en desinstalar/maquina.rs y doctor/legado.rs), 1 test mutado
+
+## Verificacion ligera
+
+- 2026-12-18T23:58:42Z: ronda 1; commit revisado dc5fe1cc628a5dc09256d100a35bd2d12b4d3cc1; commit verificado 563956439f5dcaf333240394265ea7d71f454cfe; ficheros: crates/tc2/src/desinstalar/texto.rs; corregidos: H1; pendientes: ninguno
