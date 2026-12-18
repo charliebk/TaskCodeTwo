@@ -65,3 +65,7 @@ Carlos, 2026-12-18:
 4. Informe: queda fuera de 212d. En 212d la prueba de que no se pierde nada es el diff de git por tarea; se abre una tarea de seguimiento para que `--informe` tenga en cuenta las recuperaciones.
 
 Condicion fija del ensayo: copia en `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\task-212d` con `origin` apuntando a un bare local copiado (comprobado con `git remote -v` y anotado); Topoplanet real solo se lee.
+
+Despues de preguntar (Carlos, 2026-12-18): `taskctl trocear` no admite trocear una parte («una parte no se vuelve a trocear»). Carlos eligio sacar el ensayo de Topoplanet (d3) a TASK-215 y el informe que ve la recuperacion a TASK-216; TASK-212d se queda con d1 y d2 (unos 150 min).
+
+Motivo para no trocear mas: la tarea ya es la parte d de un troceo y taskctl no permite volver a trocearla; el ensayo ya salio a TASK-215, y lectura, `--simular` y escritura comparten el mismo hash de recuperacion y la misma operacion.
