@@ -41,6 +41,9 @@ const CLASE_INFORME: &str = "informe";
 /// Motivo de un fichero de `.git/taskcode/` que no es el del legado.
 const CAMBIADO: &str = "cambiado-tras-migrar";
 
+/// Motivo de un fichero de `.git/taskcode/` sin copia en el legado.
+const SIN_COPIA: &str = "no-esta-en-el-legado";
+
 /// Las carpetas del proyecto que TaskCode usa y no son suyas (filas 78 y 79).
 const DEL_PROYECTO: [&str; 2] = ["logs", ".claude"];
 
@@ -79,6 +82,9 @@ pub(super) fn diagnostico(b: &Accion) -> Option<Mensaje> {
         ),
         (_, Some(CAMBIADO)) => {
             Some(Mensaje::nuevo(&txt::CAMBIADO_TRAS_MIGRAR).con("ruta", b.ruta.as_str()))
+        }
+        (_, Some(SIN_COPIA)) => {
+            Some(Mensaje::nuevo(&txt::NO_ESTA_EN_EL_LEGADO).con("ruta", b.ruta.as_str()))
         }
         _ => None,
     }
@@ -156,15 +162,18 @@ pub(super) fn git_taskcode(
                     },
                 )
             }
-            // Lo nuevo no esta en el legado: borrarlo lo perderia.
+            // Lo que no es lo del legado: borrarlo lo perderia. Cambiado
+            // tras migrar, o que nunca llego al legado (con token, o
+            // aparecido entre el informe y el plan).
             (None, _) => {
+                let motivo = if local.is_some() { CAMBIADO } else { SIN_COPIA };
                 let mut a = Accion::nueva(
                     t(&f.path),
                     "git-taskcode",
                     DUENO_TASKCODE,
                     Decision::Conserva,
                 )
-                .motivo(CAMBIADO);
+                .motivo(motivo);
                 a.extra.bloquea = true;
                 a
             }
@@ -237,7 +246,8 @@ mod tests {
     /// veredicto da por cambiado tras migrar se conserva y bloquea, con su
     /// dato y donde esta su copia; el igual se borra comprobando sus bytes;
     /// `cadena.lock`, sin legado, es `regenerado`; uno que el informe no
-    /// comparo tambien bloquea; las carpetas, al final y de dentro afuera.
+    /// comparo (nunca llego al legado) tambien bloquea, con su propio motivo
+    /// (ronda 1); las carpetas, al final y de dentro afuera.
     #[test]
     fn cambiado_tras_migrar_bloquea() -> std::io::Result<()> {
         let comun = crate::git::prueba::carpeta("desinstalar-taskcode-cambiado")?;
@@ -271,7 +281,7 @@ mod tests {
                     p("cadena.lock")
                 ),
                 format!(
-                    "accion ruta={} clase=git-taskcode dueno=taskcode-016 decision=conserva motivo=cambiado-tras-migrar dato=legado",
+                    "accion ruta={} clase=git-taskcode dueno=taskcode-016 decision=conserva motivo=no-esta-en-el-legado dato=legado",
                     p("gitflow/x.log")
                 ),
                 format!(
@@ -305,6 +315,15 @@ mod tests {
             Some(format!(
                 "no se ha tocado nada: {} cambio despues de la migracion y lo nuevo no esta en el legado. Copialo donde quieras conservarlo (o borralo tu) y repite",
                 t(&raiz.join("puertas.log"))
+            ))
+        );
+        assert_eq!(
+            v.get(1)
+                .and_then(diagnostico)
+                .map(|m| m.texto(crate::i18n::Idioma::Es)),
+            Some(format!(
+                "no se ha tocado nada: {} no tiene copia en el legado de la migracion. Copialo donde quieras conservarlo (o borralo tu) y repite",
+                t(&raiz.join("gitflow/x.log"))
             ))
         );
         Ok(())

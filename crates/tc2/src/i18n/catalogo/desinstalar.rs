@@ -9,6 +9,10 @@ crate::i18n::textos! {
         es: "no se ha tocado nada: el informe sin perdida de la migracion de {desde} no esta en verde ({motivo}). Miralo con tc2 actualizar --informe --desde {desde}, recupera lo que falte y repite",
         en: "nothing was touched: the no-loss report of the migration from {desde} is not green ({motivo}). Check it with tc2 actualizar --informe --desde {desde}, recover what is missing and try again",
     }
+    NO_ESTA_EN_EL_LEGADO {
+        es: "no se ha tocado nada: {ruta} no tiene copia en el legado de la migracion. Copialo donde quieras conservarlo (o borralo tu) y repite",
+        en: "nothing was touched: {ruta} has no copy in the migration's legacy. Copy it wherever you want to keep it (or delete it yourself) and try again",
+    }
     CAMBIADO_TRAS_MIGRAR {
         es: "no se ha tocado nada: {ruta} cambio despues de la migracion y lo nuevo no esta en el legado. Copialo donde quieras conservarlo (o borralo tu) y repite",
         en: "nothing was touched: {ruta} changed after the migration and the new content is not in the legacy copy. Copy it wherever you want to keep it (or delete it yourself) and try again",
