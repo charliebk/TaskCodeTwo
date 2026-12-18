@@ -34,10 +34,25 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] En un proyecto de formato 2, si `taskcode-plugin` esta habilitado (usuario sin anulacion de proyecto o local), `tc2 doctor` da `legado taskcode-plugin aviso` con la clave y el arreglo `enabledPlugins false` en `.claude/settings.json`; con `false` en el proyecto no da el aviso (test)
-- [ ] En un proyecto de formato 2 con `statusLine` efectiva `taskctl ...`, `tc2 doctor` da `legado status-line aviso`; si la de proyecto es la de tc2, no (test)
-- [ ] En un proyecto 0.16, `tc2 doctor` no da hallazgos `legado` (test)
-- [ ] El reconocedor de la status line `taskctl` es una sola funcion, usada por desinstalar y doctor (tests de `desinstalar` en verde)
+- [x] En un proyecto de formato 2, si `taskcode-plugin` esta habilitado (usuario sin anulacion de proyecto o local), `tc2 doctor` da `legado taskcode-plugin aviso` con la clave y el arreglo `enabledPlugins false` en `.claude/settings.json`; con `false` en el proyecto no da el aviso (test)
+- [x] En un proyecto de formato 2 con `statusLine` efectiva `taskctl ...`, `tc2 doctor` da `legado status-line aviso`; si la de proyecto es la de tc2, no (test)
+- [x] En un proyecto 0.16, `tc2 doctor` no da hallazgos `legado` (test)
+- [x] El reconocedor de la status line `taskctl` es una sola funcion, usada por desinstalar y doctor (tests de `desinstalar` en verde)
+
+## Resultado
+
+Implementado en 143d5005 (reconocedor `status_line_de_taskctl` extraido de `desinstalar/maquina.rs` a `desinstalar/texto.rs`), c3ad0453 (`inventario::Ajustes` recoge la `statusLine` efectiva usuario → proyecto → local en el mismo bucle; `Lectura.status_line`) y 2a89bc3c (modulo `doctor/legado.rs`). `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings` y `cargo xtask verificar --perfil rapida` en verde.
+
+- C1: con formato 2 (`entorno config` ok), `legado taskcode-plugin aviso motivo=habilitado clave=<nombre@mk> arreglo=enabledPlugins-false-en-.claude/settings.json` si `inventario::leer(...).plugin("taskcode-plugin")` esta habilitado; con `false` en el proyecto, `ok`; settings ilegibles, `no-comprobado motivo=ajustes-ilegibles`; sin carpeta de Claude, `no-comprobado motivo=sin-carpeta-de-claude`.
+- C2: `legado status-line aviso motivo=taskctl ruta=<fichero> arreglo=status-line-de-tc2-en-.claude/settings.json` si la `statusLine` efectiva empieza por `taskctl`; con la de tc2 en el proyecto, `ok`.
+- C3: en un proyecto 0.16 `entorno config` da `falla motivo=proyecto-016` y `legado` no se ejecuta.
+- C4: `status_line_de_taskctl` es la unica funcion, usada por desinstalar y doctor.
+- Tests nuevos: `inventario::tests::el_proyecto_apaga_el_plugin_y_gana_su_status_line`, `doctor::legado::tests::avisa_del_plugin_y_de_la_status_line_de_taskctl`, `desinstalar::texto::tests::status_line_de_taskctl_reconoce_la_de_taskcode`, `tests/doctor.rs::legado_avisa_de_la_023_activa_en_formato_2` y `legado_no_mira_un_proyecto_016`.
+- Mutaciones (5, en rojo y restauradas): `statusLine` solo de usuario; `enabledPlugins` solo de usuario; doctor busca otro plugin; puerta de formato 2 relajada; reconocedor `taskctlX` (rojo tambien en `tests/desinstalar.rs`, prueba de que la funcion es compartida).
+
+Desviaciones: los hallazgos de doctor no pasan por el catalogo i18n (motivo y arreglo son codigos, como el resto de doctor); la referencia no cambia. `recursos::raiz` pasa a `pub(super)` para reutilizarla.
+
+Riesgos: doctor lee el inventario dos veces (solo lectura); el reconocedor es un prefijo sin frontera de palabra (como ya era en desinstalar); la garantia real depende de que Claude Code respete el `false` del proyecto (R1 del plan), se comprueba a mano en TASK-040.
 
 ## Transiciones
 
@@ -52,3 +67,8 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-18T22:43:26Z | diseno | agente:a65fd1d73bd7dc14c | 108 | 203254 | 6747548 | 32166 | 67 | 6983076 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — 2a89bc3c
+- 4D — 2a89bc3c: helper buscado (inventario::leer, Inventario::plugins/plugin, Ajustes, config::leer y Motivo::Formato, Hallazgo, recursos::raiz, fixture claude_con_brainstorm), usos buscados (reconocedor taskctl de desinstalar/maquina.rs unificado en texto.rs; lectura de settings solo en inventario.rs), criterios citados, 5 tests mutados
