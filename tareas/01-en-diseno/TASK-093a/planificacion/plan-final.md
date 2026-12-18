@@ -7,7 +7,7 @@ el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 300 min (de la rama abierta al cierre con merge; senales: unos 7 ficheros de codigo —`migrar.rs`, `migrar/informe.rs`, `desinstalar/mod.rs`, `desinstalar/v016.rs` nuevo, `desinstalar/maquina.rs`, `desinstalar/texto.rs`, catalogo i18n `desinstalar.rs`—, 2 capas migrar → desinstalar, un modulo de tests de integracion compartido que se mueve, 4 criterios y documentacion: `docs/distribucion/instalar.md:200` y el «No verificado» del ADR F1-12, linea 1238). Pasa de 60 min: lleva `## Troceo`.
+Duracion estimada: 180 min (parte a del troceo; la tarea entera estimaba sin cifra legible)
 
 **Donde encaja.** No se crea una orden nueva. Se extiende `tc2 desinstalar` (F2-14, `crates/tc2/src/desinstalar/`), que ya tiene: ambitos `--maquina` y `--proyecto`; `--simular` con el patron «plan como dato» (`plan_dato`); una linea `accion ruta= clase= dueno= decision=` por cosa; la puerta `extra.bloquea`, que deja todo en `rechazada` sin tocar nada (`desinstalar/mod.rs:358-375`); efectos `Fichero`, `Carpeta`, `Reescribir` y `PathUsuario`. Hoy reconoce lo de la 0.16 pero lo deja en `dueno=taskcode-016 decision=conserva` con motivo `desinstalacion-f9-10` (`maquina.rs:518-562`, `proyecto.rs:272,290`). F9-10 da a esas lineas un modo en el que se borran.
 
@@ -110,3 +110,7 @@ Carlos, 2026-12-18 (todas las opciones recomendadas):
 2. Forma: `tc2 desinstalar --016 --proyecto --desde <sha>` y `--016 --maquina`, con `--desde` explicito; cada linea gana `dato=<tipo>` y `a=<commit>:<ruta>`.
 3. Status line de la 0.16: se quita sin poner la de la 2.0; se corrige el punto 6 del ADR F1-12.
 4. Resto (decisiones 3, 5, 6, 9 y 10): `--proyecto` siempre exige el informe en verde y `--maquina` no; lo versionado de tipo legado en `develop` sale como `decision=persona orden=git rm ...`, sin commit de tc2; `.git/taskcode/` cambiado tras migrar bloquea; cache del marketplace como orden para la persona y `PathUsuario` para la entrada de `taskctl`; borrar con comprobacion de bytes (`FicheroSi { hash }`).
+
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-18: TASK-093a, TASK-093b, todas en la misma rama. Este plan es el de TASK-093a; las demas partes se planifican al empezarlas.
