@@ -263,6 +263,18 @@ pub struct Lectura {
     /// nivel conveniente de F1-14): `.claude.json`, `.mcp.json` del proyecto y
     /// de cada plugin habilitado.
     pub mcp: BTreeSet<String>,
+    /// `statusLine` efectiva de los settings (usuario, proyecto, local; gana
+    /// la ultima). `None` si ninguno la tiene o sin carpeta de Claude Code.
+    pub status_line: Option<StatusLine>,
+}
+
+/// Una `statusLine` de los settings de Claude Code.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StatusLine {
+    /// Su `command` (vacio si no es texto o no hay).
+    pub command: String,
+    /// Fichero de settings del que sale.
+    pub ruta: String,
 }
 
 /// Lo que se va acumulando al leer.
@@ -535,19 +547,23 @@ fn servidores_mcp(v: &Value, a: &mut Acumulado) {
     }
 }
 
-/// Lo que dicen los settings sobre los plugins.
+/// Lo que dicen los settings sobre los plugins y la status line.
 struct Ajustes {
     /// `enabledPlugins` de los tres ficheros, el ultimo gana.
     habilitados: BTreeMap<String, bool>,
     /// `syncClaudeAiPlugins` del usuario (por defecto `true`).
     sincronizar: bool,
+    /// `statusLine` efectiva: la del ultimo fichero que la tiene.
+    status_line: Option<StatusLine>,
 }
 
-/// `enabledPlugins` de los tres ficheros de settings (el ultimo gana) y
-/// `syncClaudeAiPlugins` de los del usuario.
+/// `enabledPlugins` de los tres ficheros de settings (el ultimo gana),
+/// `syncClaudeAiPlugins` de los del usuario y la `statusLine` efectiva
+/// (usuario, proyecto, local; gana la ultima).
 fn ajustes(dir_claude: &Path, raiz: &Path, a: &mut Acumulado) -> Ajustes {
     let mut m = BTreeMap::new();
     let mut sincronizar = true;
+    let mut status_line = None;
     let claude = raiz.join(".claude");
     for (i, p) in [
         dir_claude.join("settings.json"),
@@ -570,10 +586,21 @@ fn ajustes(dir_claude: &Path, raiz: &Path, a: &mut Acumulado) -> Ajustes {
         if i == 0 && v.get("syncClaudeAiPlugins").and_then(Value::as_bool) == Some(false) {
             sincronizar = false;
         }
+        if let Some(sl) = v.get("statusLine") {
+            status_line = Some(StatusLine {
+                command: sl
+                    .get("command")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                ruta: t(p),
+            });
+        }
     }
     Ajustes {
         habilitados: m,
         sincronizar,
+        status_line,
     }
 }
 
@@ -897,8 +924,10 @@ fn ruta_claude_json(dir_claude: &Path) -> PathBuf {
 /// lee.
 pub fn leer(dir_claude: Option<&Path>, raiz: &Path) -> Lectura {
     let mut a = Acumulado::default();
+    let mut status_line = None;
     if let Some(d) = dir_claude {
         let ajustes = ajustes(d, raiz, &mut a);
+        status_line.clone_from(&ajustes.status_line);
         leer_plugins(d, raiz, &ajustes, &mut a);
         // Despues de los instalados: un sincronizado cede ante otro origen
         // con el mismo nombre (doc «Plugin loading reference», Name
@@ -942,6 +971,7 @@ pub fn leer(dir_claude: Option<&Path>, raiz: &Path) -> Lectura {
         ilegibles: a.ilegibles,
         avisos: a.avisos,
         mcp: a.mcp,
+        status_line,
     }
 }
 
@@ -1611,6 +1641,77 @@ mod tests {
         let c = cabecera(&m.0.join("s/grande/SKILL.md")).unwrap_or_default();
         assert_eq!(c.len(), usize::try_from(MAX_CABECERA).unwrap_or(0));
         assert_eq!(nombre_del_frontmatter(&c).as_deref(), Some("grande"));
+        Ok(())
+    }
+
+    /// TASK-217a: `true` del usuario y `false` del `.claude/settings.json`
+    /// del proyecto deja `taskcode-plugin` fuera de `plugins()`; la
+    /// `statusLine` efectiva es la del ultimo fichero que la tiene (usuario,
+    /// proyecto, local).
+    #[test]
+    fn el_proyecto_apaga_el_plugin_y_gana_su_status_line() -> std::io::Result<()> {
+        let m = Tmp::nueva("legado")?;
+        let claude = m.0.join("claude");
+        let raiz = m.0.join("proyecto");
+        let cache = m.0.join("cache").join("tc");
+        m.escribir(
+            "cache/tc/.claude-plugin/plugin.json",
+            r#"{"name": "taskcode-plugin"}"#,
+        );
+        let instalados = serde_json::json!({"version": 2, "plugins": {
+            "taskcode-plugin@mk": [{"scope": "user", "installPath": cache}]
+        }});
+        m.escribir(
+            "claude/plugins/installed_plugins.json",
+            &instalados.to_string(),
+        );
+        m.escribir(
+            "claude/settings.json",
+            r#"{"enabledPlugins": {"taskcode-plugin@mk": true}, "statusLine": {"type": "command", "command": "taskctl estado --stdin"}}"#,
+        );
+        let nombres = |l: &Lectura| -> Vec<String> {
+            l.inventario
+                .plugins()
+                .iter()
+                .map(|p| p.nombre.clone())
+                .collect()
+        };
+        // Solo el usuario: habilitado y su status line.
+        let l = leer(Some(&claude), &raiz);
+        assert_eq!(nombres(&l), ["taskcode-plugin"]);
+        assert_eq!(
+            l.status_line,
+            Some(StatusLine {
+                command: "taskctl estado --stdin".to_owned(),
+                ruta: t(&claude.join("settings.json")),
+            })
+        );
+        // El proyecto lo apaga y pone la suya.
+        m.escribir(
+            "proyecto/.claude/settings.json",
+            r#"{"enabledPlugins": {"taskcode-plugin@mk": false}, "statusLine": {"type": "command", "command": "tc2 estado --stdin"}}"#,
+        );
+        let l = leer(Some(&claude), &raiz);
+        assert!(nombres(&l).is_empty(), "{:?}", nombres(&l));
+        assert_eq!(
+            l.status_line.as_ref().map(|s| s.command.as_str()),
+            Some("tc2 estado --stdin")
+        );
+        // El local gana al proyecto.
+        m.escribir(
+            "proyecto/.claude/settings.local.json",
+            r#"{"statusLine": {"type": "command", "command": "taskctl x"}}"#,
+        );
+        let l = leer(Some(&claude), &raiz);
+        assert_eq!(
+            l.status_line.map(|s| (s.command, s.ruta)),
+            Some((
+                "taskctl x".to_owned(),
+                t(&raiz.join(".claude").join("settings.local.json"))
+            ))
+        );
+        // Sin carpeta de Claude Code no se lee ninguna.
+        assert_eq!(leer(None, &raiz).status_line, None);
         Ok(())
     }
 }
