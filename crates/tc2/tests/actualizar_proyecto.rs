@@ -1467,6 +1467,11 @@ fn token_y_ruta_invalida_bloquean() {
     let f = Fixture::nueva("actualizar-legado-bloquea");
     let repo = repo_adopcion(&f);
     escribir(&repo, ".taskcode/a,b.yml", "x: 1\n");
+    escribir(
+        &repo,
+        "docs/BOARD.md",
+        "remoto https://ana:clave@host.com/x\n",
+    );
     f.crudo(&repo, &["add", "-A"]);
     f.crudo(&repo, &["commit", "-q", "-m", "coma"]);
     escribir(
@@ -1481,11 +1486,13 @@ fn token_y_ruta_invalida_bloquean() {
         out.contains("actualizar rechazada motivo=precondicion plan="),
         "{out}"
     );
-    assert!(out.contains("precondiciones=2"), "{out}");
-    assert!(
-        out.contains("accion ruta=.git/taskcode/puertas.log clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=token\n"),
-        "{out}"
-    );
+    assert!(out.contains("precondiciones=3"), "{out}");
+    for ruta in [".git/taskcode/puertas.log", "docs/BOARD.md"] {
+        assert!(
+            out.contains(&format!("accion ruta={ruta} clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=token\n")),
+            "{out}"
+        );
+    }
     assert!(
         out.lines().any(|l| l.starts_with("accion ruta=.taskcode/a")
             && l.ends_with(
@@ -1493,7 +1500,7 @@ fn token_y_ruta_invalida_bloquean() {
             )),
         "{out}"
     );
-    assert!(!out.contains("secreto"), "{out}");
+    assert!(!out.contains("secreto") && !out.contains("clave@"), "{out}");
 }
 
 /// C2 de TASK-212b (decision de Carlos): `.git/taskcode/` entra en el hash

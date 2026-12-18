@@ -476,9 +476,14 @@ fn leer_git_taskcode(comun: &Path) -> Result<Option<Vec<Local>>, Informe> {
             let utf8 = utf8 && nombre.to_str().is_some();
             if e.file_type().map_err(|e| error_de_io(&p, &e))?.is_dir() {
                 pila.push((p, ruta, utf8));
-            } else {
-                let bytes = std::fs::read(&p).map_err(|e| error_de_io(&p, &e))?;
-                v.push(Local { ruta, bytes, utf8 });
+            } else if legado::al_legado(&ruta).is_some() {
+                // Solo se lee lo que va al legado: un fichero que no va
+                // (`cadena.lock`, fila 77) y desaparece no rompe la orden.
+                match std::fs::read(&p) {
+                    Ok(bytes) => v.push(Local { ruta, bytes, utf8 }),
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(e) => return Err(error_de_io(&p, &e)),
+                }
             }
         }
     }

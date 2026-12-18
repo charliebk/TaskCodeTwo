@@ -658,8 +658,8 @@ pub(super) mod tests {
             .acciones
             .iter()
             .find(|a| a.ruta == "tareas/00-planificadas/TASK-001")
-            .and_then(|a| a.extra.iter().find(|(k, _)| *k == "hash"))
-            .map(|(_, v)| v.clone())
+            .and_then(|a| a.valor("hash"))
+            .map(str::to_owned)
             .unwrap();
         // `sh` recorta: el fichero acaba en salto de linea.
         assert_eq!(
