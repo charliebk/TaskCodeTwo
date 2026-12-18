@@ -23,6 +23,8 @@ Duracion estimada: 70 min
 ## Troceo
 
 ### Parte a: tc2 doctor avisa de la 0.23 activa en un proyecto migrado
+Entrega: `tc2 doctor` avisa en un proyecto de formato 2 si el plugin TaskCode 0.23 sigue habilitado o la status line efectiva es la de `taskctl`, con el arreglo (`enabledPlugins false` en `.claude/settings.json`), y el reconocedor de la status line `taskctl` compartido con desinstalar.
+
 - [ ] En un proyecto de formato 2, si `taskcode-plugin` esta habilitado (usuario sin anulacion de proyecto o local), `tc2 doctor` da `legado taskcode-plugin aviso` con la clave y el arreglo `enabledPlugins false` en `.claude/settings.json`; con `false` en el proyecto no da el aviso (test)
 - [ ] En un proyecto de formato 2 con `statusLine` efectiva `taskctl ...`, `tc2 doctor` da `legado status-line aviso`; si la de proyecto es la de tc2, no (test)
 - [ ] En un proyecto 0.16, `tc2 doctor` no da hallazgos `legado` (test)
@@ -30,6 +32,8 @@ Duracion estimada: 70 min
 Duracion estimada: 45 min
 
 ### Parte b: tc2 no actua en un proyecto sin migrar
+Entrega: la status line de tc2 queda vacia fuera del formato 2 y un test fija que el plugin de tc2 no declara hooks, de modo que en un proyecto sin migrar solo actua la 0.23.
+
 - [ ] `tc2 estado --stdin` imprime una linea vacia y sale con 0 en un repo cuya config no es de formato 2 o no existe; en uno de formato 2 sigue imprimiendo `tc2 · sin tarea en curso` (test)
 - [ ] El plugin de tc2 no declara hooks: no existe `plugin/hooks/` y `plugin.json` no tiene la clave `hooks` (test)
 Duracion estimada: 25 min
