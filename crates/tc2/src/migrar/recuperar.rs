@@ -356,11 +356,7 @@ fn evaluar(
         return Ok((r, i));
     };
     if esperado != hash {
-        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
-            .con("motivo", "plan-distinto")
-            .con("plan", hash)
-            .con("esperado", esperado)
-            .diagnostico(Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado)));
+        return Err(super::plan_distinto(&hash, esperado));
     }
     if r.claves() == 0 {
         let i = fin(sin_nada).con("plan", hash);

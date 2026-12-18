@@ -40,9 +40,7 @@ pub(super) fn validar(plan: &Plan, esperado: &str) -> Result<(), Informe> {
             .con("plan", hash.clone())
     };
     if hash != esperado {
-        return Err(rechazo("plan-distinto")
-            .con("esperado", esperado)
-            .diagnostico(Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado)));
+        return Err(super::plan_distinto(&hash, esperado));
     }
     if plan.precondiciones > 0 {
         let n = plan.precondiciones.to_string();

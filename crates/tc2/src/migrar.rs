@@ -1203,16 +1203,7 @@ fn orden_plan(
             .and_then(|()| con_remoto(g, &a.principal))
             .and_then(|()| match &a.reanudable {
                 None => aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan),
-                Some((m, _)) if m.plan != esperado => {
-                    Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
-                        .con("motivo", "plan-distinto")
-                        .con("plan", m.plan.as_str())
-                        .con("esperado", esperado)
-                        .diagnostico(
-                            crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO)
-                                .con("esperado", esperado),
-                        ))
-                }
+                Some((m, _)) if m.plan != esperado => Err(plan_distinto(&m.plan, esperado)),
                 Some((m, h)) => aplicar::reanudar(g, &a.principal, &a.comun, &a.cerrojo, m, h),
             });
         match aplicado {
@@ -1222,6 +1213,17 @@ fn orden_plan(
         }
     };
     con_acciones(&causas, fin.salida_en(json, idioma), json)
+}
+
+/// `rechazada motivo=plan-distinto plan=<plan> esperado=<esperado>`: el plan
+/// recalculado (`plan`) ya no es el de `--simular` (`esperado`). El de
+/// `--plan` (al validar y al reanudar) y el de la recuperacion (TASK-212d).
+fn plan_distinto(plan: &str, esperado: &str) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "plan-distinto")
+        .con("plan", plan)
+        .con("esperado", esperado)
+        .diagnostico(crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado))
 }
 
 /// `rechazada motivo=sin-remoto` si el clon no tiene `origin` (sin hablar
