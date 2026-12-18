@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-216-actualizar-informe-tiene-en-cuenta-las-r
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 888952
 tokens_implementacion: 13549929
-tokens_revision: null
+tokens_revision: 3820309
 creado: 2026-12-18
 actualizado: 2026-12-18
 dependencias: [TASK-212d]
@@ -44,6 +44,8 @@ Desviaciones: se leen dos lotes de blobs por recuperacion (commit y padre); la r
 
 Pendiente: una ref local desfasada sin fetch puede dar una perdida en falso (nunca un 0 en falso), aceptado en el plan.
 
+Alcance del informe (H2 de calidad, aceptado): certifica lo que escribieron la migracion y la recuperacion, no lo que hay hoy en la punta; una clave recuperada que se edite o borre despues no cuenta como perdida, igual que cuerpo, config y ficheros. `--ancestry-path` sin test propio (H1 de calidad, aceptado).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -52,6 +54,7 @@ Pendiente: una ref local desfasada sin fetch puede dar una perdida en falso (nun
 | 2026-12-18T15:09:27Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T15:09:28Z | start | automatico | persona | 0.22.0 |
 | 2026-12-18T16:03:49Z | review | automatico | persona | 0.22.0 |
+| 2026-12-18T16:49:10Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -60,9 +63,18 @@ Pendiente: una ref local desfasada sin fetch puede dar una perdida en falso (nun
 | 2026-12-18T15:08:59Z | diseno | agente:a516b64670dc77f14,a19a4024d89a82bd9,a4fd383df637f33aa | 50 | 127828 | 739644 | 21430 | 29 | 888952 | - | - |
 | 2026-12-18T16:03:49Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 10 | 8856 | 886624 | 4421 | 0 | 899911 | - | - |
 | 2026-12-18T16:03:49Z | implementacion | agente:a54bee03009fbbedb | 160 | 199163 | 12404102 | 46593 | 35 | 12650018 | - | - |
+| 2026-12-18T16:14:16Z | revision | agente:af24da6d65da76698 | 50 | 119939 | 2272127 | 8755 | 7 | 2400871 | 1 | rust-wasm-reviewer |
+| 2026-12-18T16:14:16Z | revision | agente:a847277647ba8104c | 30 | 106576 | 1305148 | 7684 | 5 | 1419438 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 2cb4bd2e
 - code-quality-reviewer — 2cb4bd2e
 - 4D — 2cb4bd2e: helper buscado (estado::pendientes::anotacion_de reexportado, frontmatter, ge::leer_blobs, ge::mensaje_de, git::exigir), usos buscados (recuperar-legado solo en recuperar.rs:43, unificado en historia.rs; ningun otro sitio con Operacion: lo toca), criterios citados, 6 tests mutados
+
+## Duracion
+
+- Estimada: 55 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 100 min
+- Paso de la hora: 100 min reales frente a 55 estimados
+- Cierre (finish): 2089 s, de 2026-12-18T16:14:21Z a 2026-12-18T16:49:10Z
