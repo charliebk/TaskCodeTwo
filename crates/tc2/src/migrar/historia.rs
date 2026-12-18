@@ -946,18 +946,16 @@ pub(super) mod tests {
         std::fs::write(&local, b"rojo\n").unwrap();
         let h = construir(&g, &r, &base, &plan, &config_2).unwrap();
         let blob = |c: &str, p: &str| sh(&d, &r, &["rev-parse", &format!("{c}:{p}")]).unwrap();
-        // `sh` da texto recortado: los bytes, con `git` directo.
-        let escrito = std::process::Command::new("git")
-            .current_dir(&r)
-            .envs(entorno(&d))
-            .args([
-                "cat-file",
-                "blob",
-                &format!("{}:legado/git-taskcode/puertas.log", h.formato2),
-            ])
-            .output()
-            .unwrap();
-        assert_eq!(escrito.stdout, b"verde\xF1\n");
+        // Los bytes de la lectura del plan, por su objeto (`sh` da texto).
+        let esperado = d.join("esperado.log");
+        std::fs::write(&esperado, b"verde\xF1\n").unwrap();
+        let objeto = sh(
+            &d,
+            &r,
+            &["hash-object", "--no-filters", esperado.to_str().unwrap()],
+        )
+        .unwrap();
+        assert_eq!(blob(&h.formato2, "legado/git-taskcode/puertas.log"), objeto);
         assert_eq!(
             blob(&h.formato2, "legado/.taskcode/config.yml"),
             blob(&base, ".taskcode/config.yml")
