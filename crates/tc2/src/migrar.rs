@@ -1154,6 +1154,25 @@ pub fn es_de_proyecto(args: &[String]) -> bool {
 mod tests {
     use super::*;
 
+    /// `leer_git_taskcode` solo lee lo que va al legado: `cadena.lock`
+    /// (fila 77) ni se lee ni entra en el plan (revision ronda 2 de TASK-212b).
+    #[test]
+    fn git_taskcode_solo_lee_lo_que_va_al_legado() {
+        let comun = crate::git::prueba::carpeta("migrar-git-taskcode").unwrap();
+        let dir = comun.join("taskcode");
+        std::fs::create_dir_all(dir.join("gitflow")).unwrap();
+        std::fs::write(dir.join("cadena.lock"), b"pid 1\n").unwrap();
+        std::fs::write(dir.join("gitflow").join("x.log"), b"merge\n").unwrap();
+        assert!(legado::al_legado(".git/taskcode/cadena.lock").is_none());
+        let rutas: Vec<String> = leer_git_taskcode(&comun)
+            .unwrap()
+            .unwrap()
+            .into_iter()
+            .map(|l| l.ruta)
+            .collect();
+        assert_eq!(rutas, [".git/taskcode/gitflow/x.log"]);
+    }
+
     /// MEN-2 de la ronda 1 de TASK-187b: el hash de `--plan` son 64 cifras
     /// hexadecimales, ni una mas ni una menos, ni otra letra.
     #[test]
