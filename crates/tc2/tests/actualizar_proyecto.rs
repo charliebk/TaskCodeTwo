@@ -1389,7 +1389,7 @@ fn legado_en_el_mismo_commit_byte_a_byte() {
     // claves de la config, `tareas/notas.md`, `tareas/ROADMAP.md` y los 9
     // de [`AL_LEGADO`], y los 5 de [`LOCALES`].
     let verde = format!(
-        "actualizar ok informe=si desde={base} migracion={estado} tareas=2 campos=44 config=4 ficheros=11 locales=5 cambiados=0 perdidos=0\n"
+        "actualizar ok informe=si desde={base} migracion={estado} recuperaciones=0 tareas=2 campos=44 config=4 ficheros=11 locales=5 cambiados=0 perdidos=0\n"
     );
     let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &[]);
     assert_eq!((c, out.as_str()), (Some(0), verde.as_str()), "{err}");
@@ -3136,5 +3136,144 @@ fn recuperar_con_base_equivocada_se_para() {
         &repo,
         &["--simular", "--desde", &anterior],
         "sin-migracion",
+    );
+}
+
+/// Un proyecto migrado cuya migracion no escribio `legado:` (como
+/// Topoplanet antes de TASK-212b), en pequeno: el verde publicado de
+/// [`repo_aplicable`] con su commit de formato 2 rehecho sin el
+/// [`LEGADO_MIGRADO`] de las dos tareas (mismo asunto y mismo padre) y
+/// publicado. Devuelve la fixture, el clon, la base, ese commit (la
+/// migracion que lee `--informe`) y el `tarea.md` de TASK-001 con su
+/// legado, para rehacerlo a mano.
+fn migrado_sin_legado(nombre: &str) -> (Fixture, PathBuf, String, String, String) {
+    let f = Fixture::nueva(nombre);
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let base = oid(&f, &repo, "HEAD");
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
+    f.crudo(&repo, &["push", "-q", "origin", "develop"]);
+    let wt = repo.join("tareas");
+    let uno = std::fs::read_to_string(wt.join("TASK-001/tarea.md")).unwrap();
+    for t in ["TASK-001/tarea.md", "TASK-002/tarea.md"] {
+        let md = std::fs::read_to_string(wt.join(t)).unwrap();
+        assert_eq!(md.matches(LEGADO_MIGRADO).count(), 1, "{md}");
+        escribir(&wt, t, &md.replacen(LEGADO_MIGRADO, "", 1));
+    }
+    f.crudo(&wt, &["commit", "-q", "--amend", "-a", "--no-edit"]);
+    f.crudo(&wt, &["push", "-q", "-f", "origin", "taskcodetwo/tareas"]);
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+    let m = oid(&f, &repo, "taskcodetwo/tareas");
+    (f, repo, base, m, uno)
+}
+
+/// Lo que pierde [`migrado_sin_legado`] sin recuperar, escrito a mano: las
+/// tres claves de legado de cada tarea, en el orden del origen.
+const SIN_LEGADO_PERDIDOS: &str = " perdidos=6 perdido=TASK-001#estado,TASK-001#ultimo_commit_revisado,TASK-001#revision_codex,TASK-002#estado,TASK-002#ultimo_commit_revisado,TASK-002#revision_codex\n";
+
+/// La recuperacion de `base` en `repo`: `--simular --desde` y `--plan
+/// --desde` con su hash, en verde.
+fn recuperar(f: &Fixture, repo: &Path, base: &str) {
+    let (c, out, err) = actualizar(f, repo, &["--simular", "--desde", base]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    let h = plan_de(&out);
+    let (c, out, err) = actualizar(f, repo, &["--plan", &h, "--desde", base]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert!(
+        out.lines()
+            .last()
+            .is_some_and(|l| l.starts_with("actualizar ok recuperacion=si commit=")),
+        "{out}"
+    );
+}
+
+/// C1 de TASK-216: tras migrar sin legado, `--informe` da las seis claves
+/// perdidas con `recuperaciones=0`; los commits que anaden ese legado a
+/// mano con una anotacion que no es la de la recuperacion de la base
+/// entera (abreviada, de otra base, o no la ultima `Operacion:`) no
+/// cuentan (decision 1 de Carlos); y tras `--simular --desde` y `--plan
+/// --desde`, `perdidos=0` con `recuperaciones=1` y la migracion de siempre.
+#[test]
+fn informe_cuenta_las_recuperaciones() {
+    let (f, repo, base, m, _) = migrado_sin_legado("actualizar-informe-recuperado");
+    let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &[]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.contains(&format!(" migracion={m} recuperaciones=0 tareas=2 ")),
+        "{out}"
+    );
+    assert!(out.ends_with(SIN_LEGADO_PERDIDOS), "{out}");
+
+    let wt = repo.join("tareas");
+    let otra = oid(&f, &repo, &format!("{base}^"));
+    for anotacion in [
+        format!("recuperar-legado|{}|x", &base[..12]),
+        format!("recuperar-legado|{otra}|x"),
+        format!("recuperar-legado|{base}|x\nOperacion: anotar|TASK-001"),
+    ] {
+        f.crudo(&wt, &["reset", "-q", "--hard", &m]);
+        for t in ["TASK-001/tarea.md", "TASK-002/tarea.md"] {
+            let md = std::fs::read_to_string(wt.join(t)).unwrap();
+            let con = md.replacen(
+                "dependencias: []\n",
+                &format!("dependencias: []\n{LEGADO_MIGRADO}"),
+                1,
+            );
+            assert_ne!(con, md, "{t}");
+            escribir(&wt, t, &con);
+        }
+        let mensaje = format!("estado: recuperar-legado\n\nOperacion: {anotacion}\n");
+        f.crudo(&wt, &["commit", "-q", "-a", "-m", &mensaje]);
+        let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &[]);
+        assert_eq!(c, Some(3), "{anotacion}: {out}{err}");
+        assert!(out.contains(" recuperaciones=0 "), "{anotacion}: {out}");
+        assert!(out.ends_with(SIN_LEGADO_PERDIDOS), "{anotacion}: {out}");
+    }
+    f.crudo(&wt, &["reset", "-q", "--hard", &m]);
+
+    recuperar(&f, &repo, &base);
+    // La migracion sigue siendo `m`; los 3 ficheros, a mano:
+    // `tareas/notas.md`, `tareas/ROADMAP.md` y `.taskcode/config.yml`.
+    let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &[]);
+    assert_eq!(
+        (c, out.as_str()),
+        (
+            Some(0),
+            format!(
+                "actualizar ok informe=si desde={base} migracion={m} recuperaciones=1 tareas=2 campos=44 config=4 ficheros=3 locales=5 cambiados=0 perdidos=0\n"
+            )
+            .as_str()
+        ),
+        "{err}"
+    );
+}
+
+/// C1 de TASK-216, decision 2 de Carlos: una clave de legado puesta a mano
+/// antes de la recuperacion no la anade la recuperacion y sigue perdida en
+/// el informe; las que si anadio, no.
+#[test]
+fn informe_no_cuenta_lo_puesto_a_mano() {
+    let (f, repo, base, _, uno) = migrado_sin_legado("actualizar-informe-a-mano");
+    let wt = repo.join("tareas");
+    let md = std::fs::read_to_string(wt.join("TASK-001/tarea.md")).unwrap();
+    let a_mano = uno.replacen(LEGADO_MIGRADO, "legado:\n  estado: planificada\n", 1);
+    assert_ne!(a_mano, uno);
+    assert_ne!(a_mano, md);
+    escribir(&wt, "TASK-001/tarea.md", &a_mano);
+    f.crudo(&wt, &["commit", "-q", "-am", "legado a mano"]);
+    f.crudo(&wt, &["push", "-q", "origin", "taskcodetwo/tareas"]);
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+
+    recuperar(&f, &repo, &base);
+    let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &[]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(out.contains(" recuperaciones=1 "), "{out}");
+    assert!(
+        out.ends_with(" perdidos=1 perdido=TASK-001#estado\n"),
+        "{out}"
     );
 }
