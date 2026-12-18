@@ -29,8 +29,21 @@ Parte b del troceo de TASK-212 (actualizar conserva todo y demuestra que no pier
 Una acción de legado por fichero, con su hash; `legado/**` en el commit de formato 2 (`construir_commit_de_entradas`); la copia de `.git/taskcode/` hasheada en la misma lectura. Test: el tercero de C1, sin la parte de `--informe`.
 
 ## Criterios de aceptacion
-- [ ] `tc2 actualizar` deja en `legado/` de la rama `taskcodetwo/tareas`, en el mismo commit de formato 2, `.taskcode/config.yml` byte a byte (comentarios incluidos), `docs/BOARD.md`, `docs/INDEX.md`, `docs/METRICAS.md`, `docs/registro-puertas.md`, `docs/doctor-deploy/**`, `.taskcode/doctor-deploy.yml` y `.git/taskcode/**` del clon, con test de git real; quitar una ruta de la lista lo pone en rojo
-- [ ] El plan lista una accion de legado por fichero con su hash, y `CHANGELOG.md` del proyecto queda con el mismo hash, con test
+- [x] `tc2 actualizar` deja en `legado/` de la rama `taskcodetwo/tareas`, en el mismo commit de formato 2, `.taskcode/config.yml` byte a byte (comentarios incluidos), `docs/BOARD.md`, `docs/INDEX.md`, `docs/METRICAS.md`, `docs/registro-puertas.md`, `docs/doctor-deploy/**`, `.taskcode/doctor-deploy.yml` y `.git/taskcode/**` del clon, con test de git real; quitar una ruta de la lista lo pone en rojo
+- [x] El plan lista una accion de legado por fichero con su hash, y `CHANGELOG.md` del proyecto queda con el mismo hash, con test
+
+## Resultado
+
+Implementado en 159f93e2 (catalogo de ficheros al legado y deteccion de tokens), b139f562 (plan y commit 3), da54294c (adenda de F1-12 «Legado de ficheros en `tc2 actualizar`») y ee013c87 (test por objeto, sin `Command` de git). `cargo fmt`, `cargo clippy --workspace --all-targets -D warnings` y `cargo xtask verificar --perfil rapida` en verde.
+
+- C1: `migrar/legado.rs` gana `fila_fichero` y `al_legado`, derivados de `FILAS` con `crate::glob::compilar` (sin otra lista de rutas). `.git/taskcode/X` va a `legado/git-taskcode/X`; lo demas a `legado/<ruta>`; la fila 35 (`config-2.yml`) sigue traducida y ademas se copia (`TAMBIEN_EN_LEGADO`). Un fichero sin fila bajo `.taskcode/` o `.git/taskcode/` va al legado con `motivo=no-inventariado`. `historia::construir` monta el commit 3 con `construir_commit_de_entradas(aplanado, aplanadas + legado, cambios)`: lo versionado reutiliza objeto y modo de la base; `.git/taskcode/` se escribe con `ge::blobs_de_bytes` desde los bytes de la lectura del plan. `tareas/legado/` ya existente da `destino-repetido` (`LEGADO_OCUPADO`). Test `legado_en_el_mismo_commit_byte_a_byte` (rutas literales en `AL_LEGADO` y `LOCALES`, CRLF, byte 0xF1, mismo commit, aplanado/`actualizar/formato-2`/`develop` sin `legado/`).
+- C2: una linea `clase=legado decision=legado a=<destino>` por fichero, con `blob=<objeto>` para lo versionado y `hash=<sha256> bytes=<n>` para `.git/taskcode/` (leido una vez desde `dir_comun`); sin `.git/taskcode/`, `decision=ausente`. `CHANGELOG.md` sin codigo propio, cubierto por test. Tests `simular_lista_el_legado_fichero_a_fichero`, `legado_cambiado_tras_simular_es_plan_distinto`, `historia::tests::legado_de_la_lectura_del_plan`.
+- Decisiones de Carlos: `.git/taskcode/**` en el hash del plan (`plan-distinto`); token (`ghp_`/`glpat-` con 20+ caracteres, URL con usuario) y ruta invalida son precondiciones (`motivo=token`, `motivo=ruta-invalida`) con la ruta y sin el valor, antes de escribir. Test `token_y_ruta_invalida_bloquean`; unitarios `legado::tests::filas_de_fichero` y `legado::tests::tokens`.
+- Mutaciones (15, cada una en rojo y restaurada): ruta quitada de `al_legado`, bytes por `String`, `construir` relee disco, legado fuera del commit, fuera del hash, sin URL con usuario, sin `ruta-invalida`, hash del texto decodificado, una accion menos, legado «sin clasificar», `CHANGELOG.md` filtrado, sin `destino-repetido`, `blob=` sin comparar, umbral de token a 0, fila 35 fuera del legado.
+
+Desviaciones: los prefijos de token exigen 20+ caracteres detras (la palabra sola en documentacion no para la migracion; un token real mas corto no se veria); `bytes=` anadido a las lineas de `.git/taskcode/`; `--simular` ahora rechaza con `ruta-no-utf8` un repo con nombres no UTF-8 (antes fallaba al aplicar). `repo_aplicable` escribe `.git/taskcode/`, asi que reanudacion, `--deshacer` y cortes se prueban ya con legado, sin cambiar ninguna asercion. `COMUN_016` pasa a `tests/comun/mod.rs`.
+
+Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs/doctor-deploy/` y un nombre no UTF-8 en `.git/taskcode/` sin test.
 
 ## Transiciones
 
@@ -45,3 +58,9 @@ Una acción de legado por fichero, con su hash; `legado/**` en el commit de form
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-18T00:54:42Z | diseno | agente:ac84eab14e1d968fa,ad25e7e68c39d79a5,a1cf9a2f374a06928,ad9955c7d688f0d33 | 124 | 335869 | 3254018 | 50664 | 92 | 3640675 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — ee013c87
+- code-quality-reviewer — ee013c87
+- 4D — ee013c87: helper buscado (crate::glob::compilar, distribucion::sha256::hex, ruta_valida, dir_comun, HASH_DISTINTO, construir_commit_de_entradas), usos buscados (hash-object en git/estado.rs unificado en escribir_blobs para entradas_de_cambios y blobs_de_bytes; cierre valor de historia::movimientos pasado a Accion::valor; estado/montaje.rs:359 justificado como fixture de test; lectura fuera de tareas/ compartida en textos_fuera_de_tareas), criterios citados, 15 tests mutados
