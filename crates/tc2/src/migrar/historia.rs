@@ -44,11 +44,11 @@ pub struct Historia {
 
 /// Una tarea del plan: su carpeta bajo `tareas/`, su destino, su estado y
 /// el hash del `tarea.md` de formato 2.
-struct Movimiento<'a> {
-    origen: &'a str,
-    destino: &'a str,
-    estado: &'a str,
-    hash: Option<&'a str>,
+pub(super) struct Movimiento<'a> {
+    pub origen: &'a str,
+    pub destino: &'a str,
+    pub estado: &'a str,
+    pub hash: Option<&'a str>,
 }
 
 fn rechazada(motivo: &'static str, m: Mensaje) -> Informe {
@@ -154,8 +154,12 @@ fn de_legado(
 /// Las entradas del split en su sitio de la 2.0: lo de una carpeta de tarea
 /// del plan pasa a `<destino>/...`; el `.gitkeep` de una carpeta de estado
 /// se va (ADR F1-12); lo demas (`ROADMAP.md`, ficheros sueltos) se queda
-/// donde esta. Dos entradas en la misma ruta son un error.
-fn aplanar(entradas: &[Entrada], movs: &[Movimiento<'_>]) -> Result<Vec<Entrada>, Informe> {
+/// donde esta. Dos entradas en la misma ruta son un error. El informe de
+/// `--informe` nombra con ella donde busca cada fichero (TASK-212c).
+pub(super) fn aplanar(
+    entradas: &[Entrada],
+    movs: &[Movimiento<'_>],
+) -> Result<Vec<Entrada>, Informe> {
     let por_origen: BTreeMap<&str, &str> = movs.iter().map(|m| (m.origen, m.destino)).collect();
     let mut vistas = BTreeSet::new();
     let mut v = Vec::with_capacity(entradas.len());

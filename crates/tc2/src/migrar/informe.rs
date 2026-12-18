@@ -20,12 +20,12 @@
 //! origen). `.git/taskcode/` lo sigue escribiendo el clon tras migrar: lo que
 //! ya no es lo del legado sale aparte (`cambiado`) y no cuenta como perdido.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde_json::Value;
 
-use super::{CARPETAS, CONFIG, NOMBRE, formato2, historia, legado};
+use super::{CONFIG, NOMBRE, formato2, historia, legado};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::Vista;
 use crate::git::estado::{self as ge, Entrada};
@@ -125,25 +125,27 @@ pub(super) fn config(origen: &[(String, Value)], destino: Option<&str>) -> Vec<S
         .collect()
 }
 
-/// Donde deja la migracion el fichero versionado `ruta` de la 0.16 en la
-/// rama de estado (como `historia::aplanar` y el legado de ficheros): lo de
-/// la carpeta de una tarea de `tareas_con_md` en `<ID>/...` (su `tarea.md`
-/// lo compara [`campos`]); el resto de `tareas/` en su sitio, menos el
-/// `.gitkeep` de una carpeta de estado (fila 8, desaparece); lo que va al
-/// legado, en su destino. `None` si no va a la rama de estado.
-fn en_la_rama_de_estado(ruta: &str, tareas_con_md: &BTreeSet<String>) -> Option<String> {
-    let Some(dentro) = ruta.strip_prefix("tareas/") else {
-        return legado::al_legado(ruta).map(|a| a.destino);
+/// Donde deja la migracion el fichero versionado `e` de la 0.16 en la rama
+/// de estado: lo de `tareas/` donde lo pone [`historia::aplanar`] con los
+/// movimientos `movs` (el `.gitkeep` de una carpeta de estado desaparece, y
+/// el `tarea.md` de una tarea lo compara [`campos`]); lo que va al legado,
+/// en su destino ([`legado::al_legado`]). `None` si no va a la rama de
+/// estado.
+fn en_la_rama_de_estado(e: &Entrada, movs: &[historia::Movimiento<'_>]) -> Option<String> {
+    let Some(dentro) = e.ruta.strip_prefix("tareas/") else {
+        return legado::al_legado(&e.ruta).map(|a| a.destino);
     };
-    if let Some(r) = super::ruta_016(ruta)
-        .filter(|r| tareas_con_md.contains(&format!("tareas/{}/{}", r.carpeta, r.tarea)))
-    {
-        return (r.resto != TAREA_MD).then(|| format!("{}/{}", r.id, r.resto));
+    if super::ruta_016(&e.ruta).is_some_and(|r| r.resto == TAREA_MD) {
+        return None;
     }
-    let gitkeep = dentro
-        .split_once('/')
-        .is_some_and(|(c, f)| f == ".gitkeep" && CARPETAS.iter().any(|(k, _)| *k == c));
-    (!gitkeep).then(|| dentro.to_owned())
+    let suelta = Entrada {
+        ruta: dentro.to_owned(),
+        ..e.clone()
+    };
+    historia::aplanar(std::slice::from_ref(&suelta), movs)
+        .ok()?
+        .pop()
+        .map(|x| x.ruta)
 }
 
 /// Los ficheros versionados de la 0.16 (`origen`, el arbol de la base) que
@@ -152,15 +154,25 @@ fn en_la_rama_de_estado(ruta: &str, tareas_con_md: &BTreeSet<String>) -> Option<
 /// los perdidos, por su ruta de origen.
 pub(super) fn ficheros(origen: &[Entrada], destino: &[Entrada]) -> (usize, Vec<String>) {
     let por_ruta: BTreeMap<&str, &Entrada> = destino.iter().map(|e| (e.ruta.as_str(), e)).collect();
-    let tareas_con_md: BTreeSet<String> = origen
+    // Las tareas que mueve la migracion: las carpetas con `tarea.md`.
+    let tareas: Vec<(String, String, &str)> = origen
         .iter()
         .filter_map(|e| super::ruta_016(&e.ruta).filter(|r| r.resto == TAREA_MD))
-        .map(|r| format!("tareas/{}/{}", r.carpeta, r.tarea))
+        .map(|r| (format!("{}/{}", r.carpeta, r.tarea), r.id, r.estado))
+        .collect();
+    let movs: Vec<historia::Movimiento<'_>> = tareas
+        .iter()
+        .map(|(origen, destino, estado)| historia::Movimiento {
+            origen,
+            destino,
+            estado,
+            hash: None,
+        })
         .collect();
     let mut n = 0;
     let mut perdidos = Vec::new();
     for e in origen {
-        let Some(a) = en_la_rama_de_estado(&e.ruta, &tareas_con_md) else {
+        let Some(a) = en_la_rama_de_estado(e, &movs) else {
             continue;
         };
         n += 1;
