@@ -70,6 +70,8 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el mot
 
 ### Parte a: proyecto, puerta y simular
 
+Duracion estimada: 180 min
+
 TASK-093a (180 min): pasos 1 a 3 y la parte del paso 5 que les toca. C2, C3, C4 y la mitad de proyecto de C1; tests T1 y T3 a T8. Deja `--016 --proyecto` completo.
 
 - [ ] En un proyecto migrado con la 0.16, `tc2 desinstalar --016 --proyecto --desde <sha>` no deja rastro de ella en el proyecto (`.git/taskcode/` borrado; `logs/` y `.claude/` conservados; lo versionado en `develop` sale como orden `git rm` para la persona), con test
@@ -78,6 +80,8 @@ TASK-093a (180 min): pasos 1 a 3 y la parte del paso 5 que les toca. C2, C3, C4 
 - [ ] `--simular` lista cada cosa que borraria y donde quedo su dato (traducido o legado), con test
 
 ### Parte b: maquina
+
+Duracion estimada: 120 min
 
 TASK-093b (120 min): paso 4 (plugin, cache del marketplace, status line, hooks, PATH) y la unificacion de `nombra`/`plugins()`. Mitad de maquina de C1; test T2. Depende de 093a.
 
