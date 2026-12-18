@@ -324,17 +324,37 @@ fn recuperaciones(
     Ok(v)
 }
 
-/// Lo que cuenta el informe: los recuentos del origen y lo perdido.
-#[derive(Default)]
-struct Recuento {
-    recuperaciones: usize,
-    tareas: usize,
-    campos: usize,
-    config: usize,
-    ficheros: usize,
-    locales: usize,
-    cambiados: Vec<String>,
-    perdidos: Vec<String>,
+/// Un fichero de `.git/taskcode/` comparado con su copia en el legado de la
+/// migracion (TASK-093a: lo que `desinstalar --taskcode` puede borrar).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Local {
+    /// `.git/taskcode/<rel>`.
+    pub ruta: String,
+    /// Donde quedo su dato: `<commit de la migracion>:<ruta en el legado>`.
+    pub a: String,
+    /// sha256 de los bytes que se compararon.
+    pub hash: String,
+}
+
+/// Lo que calcula el informe sin perdida (TASK-093a: la parte de calculo de
+/// [`evaluar`], que presenta [`informe`] y consume `desinstalar --taskcode`): los
+/// recuentos del origen, lo perdido y donde esta cada fichero local.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Veredicto {
+    /// `desde` resuelto a su SHA.
+    pub base: String,
+    /// El commit de formato 2 de la migracion ([`migracion`]).
+    pub migracion: String,
+    pub recuperaciones: usize,
+    pub tareas: usize,
+    pub campos: usize,
+    pub config: usize,
+    pub ficheros: usize,
+    /// Los ficheros de `.git/taskcode/` que van al legado, en orden de ruta.
+    pub locales: Vec<Local>,
+    /// Los de `locales` cuyos bytes ya no son los del legado.
+    pub cambiados: Vec<String>,
+    pub perdidos: Vec<String>,
 }
 
 /// La orden `actualizar --informe --desde <desde>` en `dir`: `ok ...
@@ -343,10 +363,12 @@ struct Recuento {
 /// ni config en `desde`, `rechazada motivo=sin-origen`; sin migracion de
 /// `desde` en la rama de estado, `rechazada motivo=sin-migracion`.
 pub(super) fn orden(g: &Git, dir: &Path, desde: &str) -> Informe {
-    evaluar(g, dir, desde).unwrap_or_else(|i| i)
+    evaluar(g, dir, desde).map_or_else(|i| i, |v| informe(&v))
 }
 
-fn evaluar(g: &Git, dir: &Path, desde: &str) -> Result<Informe, Informe> {
+/// El calculo del informe: el [`Veredicto`], o la linea que lo para
+/// (`sin-origen`, `sin-migracion`, `desde`, `config-016` o un error).
+pub(super) fn evaluar(g: &Git, dir: &Path, desde: &str) -> Result<Veredicto, Informe> {
     let super::Origen {
         principal,
         base,
@@ -363,11 +385,11 @@ fn evaluar(g: &Git, dir: &Path, desde: &str) -> Result<Informe, Informe> {
         .map_err(super::config_016)?;
     let (m, rama) = migracion(g, &principal, &base)?;
     let recs = recuperaciones(g, &principal, &base, &m, &rama)?;
-    let mut r = Recuento {
+    let mut r = Veredicto {
         recuperaciones: recs.len(),
         tareas: tareas.len(),
         config: plana.len(),
-        ..Recuento::default()
+        ..Veredicto::default()
     };
 
     let rutas: Vec<String> = tareas
@@ -417,17 +439,24 @@ fn evaluar(g: &Git, dir: &Path, desde: &str) -> Result<Informe, Informe> {
         .collect();
     let nombres: Vec<String> = locales.iter().map(|(_, _, n)| n.clone()).collect();
     let escritos = ge::leer_objetos(g, &principal, NOMBRE, &nombres)?;
-    r.locales = locales.len();
-    for ((ruta, bytes, _), escrito) in locales.into_iter().zip(escritos) {
+    for ((ruta, bytes, a), escrito) in locales.into_iter().zip(escritos) {
         if escrito.as_deref() != Some(bytes.as_slice()) {
-            r.cambiados.push(ruta);
+            r.cambiados.push(ruta.clone());
         }
+        r.locales.push(Local {
+            ruta,
+            a,
+            hash: distribucion::sha256::hex(&bytes),
+        });
     }
-    Ok(informe(&r, &base, &m))
+    r.base = base;
+    r.migracion = m;
+    Ok(r)
 }
 
-/// La linea final del informe.
-fn informe(r: &Recuento, base: &str, m: &str) -> Informe {
+/// La linea final del informe: la presentacion de [`Veredicto`].
+fn informe(r: &Veredicto) -> Informe {
+    let (base, m) = (r.base.as_str(), r.migracion.as_str());
     let mut i = if r.perdidos.is_empty() {
         Informe::nuevo(NOMBRE, Resultado::Ok)
     } else {
@@ -441,7 +470,7 @@ fn informe(r: &Recuento, base: &str, m: &str) -> Informe {
     .con("campos", r.campos.to_string())
     .con("config", r.config.to_string())
     .con("ficheros", r.ficheros.to_string())
-    .con("locales", r.locales.to_string())
+    .con("locales", r.locales.len().to_string())
     .con("cambiados", r.cambiados.len().to_string());
     if !r.cambiados.is_empty() {
         i = i.con_lista("cambiado", r.cambiados.clone());

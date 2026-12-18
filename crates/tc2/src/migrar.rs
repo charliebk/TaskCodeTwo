@@ -352,6 +352,19 @@ pub(crate) fn origen(g: &Git, dir: &Path, desde: &str) -> Result<Origen, Informe
     })
 }
 
+/// Un fichero local de [`Veredicto::locales`] (para construirlo en tests).
+#[cfg(test)]
+pub(crate) use informe::Local as LocalComparado;
+pub(crate) use informe::Veredicto;
+
+/// El informe sin perdida de `actualizar --informe --desde <desde>`
+/// (TASK-212c, TASK-216) como dato, sin presentarlo: lo consume `desinstalar
+/// --taskcode` (TASK-093a). `Err` con la misma linea que daria el informe
+/// (`sin-origen`, `sin-migracion`, `desde`, `config-016` o un error).
+pub(crate) fn sin_perdida(g: &Git, dir: &Path, desde: &str) -> Result<Veredicto, Informe> {
+    informe::evaluar(g, dir, desde)
+}
+
 /// Los movimientos de las tareas de la vista: una accion por tarea, en
 /// orden de carpeta e ID. Devuelve tambien las precondiciones (tareas a
 /// medias) y los totales.
@@ -499,16 +512,29 @@ fn error_de_io(ruta: &Path, e: &std::io::Error) -> Informe {
     Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(git::rama::error_de_fichero(ruta, e))
 }
 
-/// Los ficheros de `.git/taskcode/` de la carpeta comun `comun`, en orden de
-/// ruta, leidos una vez; `None` si la carpeta no existe (TASK-212b).
-fn leer_git_taskcode(comun: &Path) -> Result<Option<Vec<Local>>, Informe> {
+/// Una entrada de `.git/taskcode/` sin leer: su ruta (`.git/taskcode/<rel>`,
+/// con `/`), donde esta y si todo su nombre es UTF-8.
+pub(crate) struct EntradaLocal {
+    pub ruta: String,
+    pub path: PathBuf,
+    pub utf8: bool,
+}
+
+/// Los ficheros y las carpetas de `.git/taskcode/`, en ese orden.
+pub(crate) type Recorrido = (Vec<EntradaLocal>, Vec<EntradaLocal>);
+
+/// Lo que hay en `.git/taskcode/` de la carpeta comun `comun`: los ficheros,
+/// en orden de ruta, y las carpetas (la raiz incluida), de la mas honda a la
+/// menos; `None` si la carpeta no existe. El unico recorrido: lo usan el
+/// legado (TASK-212b) y `desinstalar --taskcode` (TASK-093a).
+pub(crate) fn recorrer_git_taskcode(comun: &Path) -> Result<Option<Recorrido>, Informe> {
     let raiz = comun.join(legado::GIT_TASKCODE.trim_start_matches(".git/"));
     match std::fs::symlink_metadata(&raiz) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(error_de_io(&raiz, &e)),
         Ok(_) => {}
     }
-    let mut v = Vec::new();
+    let (mut ficheros, mut carpetas) = (Vec::new(), Vec::new());
     let mut pila = vec![(raiz, legado::GIT_TASKCODE.to_owned(), true)];
     while let Some((dir, rel, utf8)) = pila.pop() {
         for e in std::fs::read_dir(&dir).map_err(|e| error_de_io(&dir, &e))? {
@@ -518,18 +544,49 @@ fn leer_git_taskcode(comun: &Path) -> Result<Option<Vec<Local>>, Informe> {
             let utf8 = utf8 && nombre.to_str().is_some();
             if e.file_type().map_err(|e| error_de_io(&p, &e))?.is_dir() {
                 pila.push((p, ruta, utf8));
-            } else if legado::al_legado(&ruta).is_some() {
-                // Solo se lee lo que va al legado: un fichero que no va
-                // (`cadena.lock`, fila 77) y desaparece no rompe la orden.
-                match std::fs::read(&p) {
-                    Ok(bytes) => v.push(Local { ruta, bytes, utf8 }),
-                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                    Err(e) => return Err(error_de_io(&p, &e)),
-                }
+            } else {
+                ficheros.push(EntradaLocal {
+                    ruta,
+                    path: p,
+                    utf8,
+                });
             }
         }
+        carpetas.push(EntradaLocal {
+            ruta: rel,
+            path: dir,
+            utf8,
+        });
     }
-    v.sort_by(|a, b| a.ruta.cmp(&b.ruta));
+    ficheros.sort_by(|a, b| a.ruta.cmp(&b.ruta));
+    // Las de dentro detras de su carpeta en orden de ruta: al reves, antes.
+    carpetas.sort_by(|a, b| b.ruta.cmp(&a.ruta));
+    Ok(Some((ficheros, carpetas)))
+}
+
+/// Los ficheros de `.git/taskcode/` de la carpeta comun `comun`, en orden de
+/// ruta, leidos una vez; `None` si la carpeta no existe (TASK-212b).
+fn leer_git_taskcode(comun: &Path) -> Result<Option<Vec<Local>>, Informe> {
+    let Some((ficheros, _)) = recorrer_git_taskcode(comun)? else {
+        return Ok(None);
+    };
+    let mut v = Vec::new();
+    // Solo se lee lo que va al legado: un fichero que no va (`cadena.lock`,
+    // fila 77) y desaparece no rompe la orden.
+    for e in ficheros
+        .into_iter()
+        .filter(|e| legado::al_legado(&e.ruta).is_some())
+    {
+        match std::fs::read(&e.path) {
+            Ok(bytes) => v.push(Local {
+                ruta: e.ruta,
+                bytes,
+                utf8: e.utf8,
+            }),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => return Err(error_de_io(&e.path, &err)),
+        }
+    }
     Ok(Some(v))
 }
 
