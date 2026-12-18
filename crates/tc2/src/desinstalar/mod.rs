@@ -14,6 +14,11 @@
 //! `--config` y la rama de estado local solo con `--borrar-tareas <rama>`;
 //! la remota nunca (D1, D2).
 //!
+//! Lo de TaskCode (0.16 a 0.2x) solo con `--taskcode --proyecto --desde
+//! <sha>` (TASK-093a): pasa por la puerta del informe sin perdida de la
+//! migracion de `<sha>` y borra `.git/taskcode/` comprobando los bytes de
+//! cada fichero contra su copia en el legado.
+//!
 //! Salida: una linea `accion ruta=... clase=... dueno=... decision=...` por
 //! accion y al final la linea de contrato `desinstalar <resultado> ...`.
 
@@ -393,14 +398,18 @@ pub fn plan(op: &Opciones, c: &Contexto<'_>) -> Result<Vec<Accion>, Informe> {
 
 /// `desinstalar` con las opciones ya leidas.
 pub fn desinstalar(op: &Opciones, c: &Contexto<'_>) -> Hecho {
+    match plan(op, c) {
+        Ok(v) => con_plan(op, c, v),
+        Err(i) => Hecho::solo(i),
+    }
+}
+
+/// La puerta, la aplicacion y la linea final de un plan ya hecho.
+fn con_plan(op: &Opciones, c: &Contexto<'_>, mut acciones: Vec<Accion>) -> Hecho {
     let ambito = match (op.proyecto, op.maquina) {
         (true, true) => "proyecto,maquina",
         (true, false) => "proyecto",
         _ => "maquina",
-    };
-    let mut acciones = match plan(op, c) {
-        Ok(v) => v,
-        Err(i) => return Hecho::solo(i),
     };
     let base = |r: Resultado, acciones: &[Accion]| {
         let n = |d: Decision| acciones.iter().filter(|a| a.decision == d).count();
@@ -707,6 +716,54 @@ mod tests {
         assert_eq!(borrar_si(&ruta, &hash), Ok(()));
         assert!(!ruta.exists());
         assert_eq!(borrar_si(&ruta, &hash), Ok(()));
+        Ok(())
+    }
+
+    /// Ronda 1 de TASK-093a (H1): un plan con `FicheroSi` cuyo fichero
+    /// cambia antes de aplicarlo no lo borra; sale `error` con
+    /// `FALLO_AL_APLICAR` y la linea queda `pendiente motivo=error`.
+    #[test]
+    fn fichero_si_cambiado_al_aplicar_es_error() -> std::io::Result<()> {
+        let dir = crate::git::prueba::carpeta("desinstalar-fichero-si-aplicar")?;
+        let ruta = dir.join("puertas.log");
+        let mut a = Accion::nueva(t(&ruta), "git-taskcode", "taskcode-016", Decision::Borra);
+        a.efecto = Efecto::FicheroSi {
+            ruta: ruta.clone(),
+            hash: distribucion::sha256::hex(b"verde\n"),
+        };
+        std::fs::write(&ruta, "otra\n")?;
+        let entorno = Entorno {
+            sistema: Sistema::actual(),
+            home: Some(dir.to_path_buf()),
+            local_app_data: None,
+            xdg_cache_home: None,
+            install_dir: None,
+            claude_config_dir: None,
+            exe: dir.join("tc2"),
+            pid: 0,
+        };
+        let c = Contexto {
+            entorno: &entorno,
+            dir: &dir,
+            git: &Git::nuevo(),
+            maquina: &MaquinaEnMemoria::default(),
+        };
+        let op = Opciones {
+            maquina: true,
+            ..Opciones::default()
+        };
+        let h = con_plan(&op, &c, vec![a]);
+        assert_eq!(std::fs::read_to_string(&ruta)?, "otra\n");
+        assert_eq!(h.informe.resultado, Resultado::Error);
+        let r = t(&ruta);
+        assert_eq!(
+            h.informe.diagnostico_en(Idioma::Es),
+            Some(format!(
+                "no se pudo quitar {r}: {r} cambio despues de hacer el plan. Lo de las lineas anteriores ya se quito: arregla la causa y repite tc2 desinstalar"
+            ))
+        );
+        let motivos: Vec<_> = h.acciones.iter().map(|a| a.motivo.clone()).collect();
+        assert_eq!(motivos, [Some("error".to_owned())]);
         Ok(())
     }
 
