@@ -30,6 +30,7 @@ mod criterio;
 mod deshacer;
 pub mod formato2;
 pub mod historia;
+pub mod legado;
 mod marcador;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -59,9 +60,6 @@ const CARPETAS: [(&str, &str); 6] = [
 
 /// Estados de la 0.16 con trabajo a medias: bloquean la migracion.
 const A_MEDIAS: [&str; 3] = ["en-diseno", "en-curso", "en-revision"];
-
-/// Claves del frontmatter de la 0.16 que la 2.0 retira (F1-9).
-const RETIRADAS: [&str; 2] = ["revision_codex", "ultimo_commit_revisado"];
 
 /// Ruta de la config.
 const CONFIG: &str = crate::config::RUTA;
@@ -127,7 +125,9 @@ pub struct Plan {
     pub ya_migrado: bool,
     pub tareas: usize,
     pub descartadas: usize,
-    pub claves_retiradas: usize,
+    /// Claves del frontmatter que van al legado de su tarea
+    /// ([`legado::de_v1`]).
+    pub claves_legado: usize,
     pub precondiciones: usize,
     /// Uso de los campos de las tareas de formato 1 (F1-9).
     pub uso: adopcion::Uso,
@@ -311,14 +311,14 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
         let partes = texto
             .as_deref()
             .and_then(|t| crate::tarea::yaml::partir(t).ok());
-        let retiradas = match (&doc, &partes) {
-            (Some(Ok(Documento::Formato1(..))), Some(p)) => {
+        let a_legado = match (&doc, &partes) {
+            (Some(Ok(Documento::Formato1(v1, _))), Some(p)) => {
                 plan.uso.sumar(&p.yaml());
-                RETIRADAS.iter().filter(|k| p.tiene(k)).count()
+                legado::de_v1(v1, estado).len()
             }
             _ => 0,
         };
-        plan.claves_retiradas += retiradas;
+        plan.claves_legado += a_legado;
         plan.tareas += 1;
         let decision = if estado == "descartada" {
             plan.descartadas += 1;
@@ -329,7 +329,7 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
         let mut a = Accion::nueva(carpeta.clone(), "tarea", decision)
             .con("a", id.clone())
             .con("estado", estado)
-            .con("claves-retiradas", retiradas.to_string());
+            .con("claves-legado", a_legado.to_string());
         let mut avisos = Vec::new();
         let m = match &doc {
             Some(Ok(d)) if estado == "descartada" => {
@@ -397,20 +397,26 @@ fn movimientos(vista: &Vista<'_>, plan: &mut Plan) -> Result<Vec<Accion>, Inform
 }
 
 /// La config antes y despues: una accion por clave de la 0.16 (renombrar,
-/// retirar o conservar, [`formato2::destino`]) y la de `formato: 2`, con el
-/// hash de la config que se escribira (`convertida`) o `a-declarar` si el
-/// proyecto no ha dado la suya (`--config`, TASK-064a).
+/// conservar o legado, [`legado::destino`]; la que no tiene fila, con
+/// `motivo=no-inventariado`) y la de `formato: 2`, con el hash de la config
+/// que se escribira (`convertida`) o `a-declarar` si el proyecto no ha dado
+/// la suya (`--config`, TASK-064a).
 fn config(plana: &[(String, serde_json::Value)], convertida: Option<&str>) -> Vec<Accion> {
     let mut v: Vec<Accion> = plana
         .iter()
         .map(|(k, _)| {
             let ruta = format!("{CONFIG}#{k}");
-            match formato2::destino(k) {
-                formato2::Destino::Renombrar(a) => {
+            match legado::destino(k) {
+                legado::Destino::Renombrar(a) => {
                     Accion::nueva(ruta, "config", "renombrar").con("a", a.join("."))
                 }
-                formato2::Destino::Retirar => Accion::nueva(ruta, "config", "retirar"),
-                formato2::Destino::Conservar => Accion::nueva(ruta, "config", "conservar"),
+                legado::Destino::Conservar => Accion::nueva(ruta, "config", "conservar"),
+                legado::Destino::Legado { inventariada: true } => {
+                    Accion::nueva(ruta, "config", "legado")
+                }
+                legado::Destino::Legado {
+                    inventariada: false,
+                } => Accion::nueva(ruta, "config", "legado").con("motivo", legado::NO_INVENTARIADO),
             }
         })
         .collect();
@@ -823,7 +829,7 @@ fn simulado(plan: &Plan, json: bool, idioma: Idioma) -> Salida {
             .con("simulado", "si")
             .con("tareas", plan.tareas.to_string())
             .con("descartadas", plan.descartadas.to_string())
-            .con("claves-retiradas", plan.claves_retiradas.to_string())
+            .con("claves-legado", plan.claves_legado.to_string())
             .con("precondiciones", plan.precondiciones.to_string());
         if let Some(t) = &plan.hecho_a_mano {
             i = i
@@ -995,7 +1001,7 @@ pub fn es_de_proyecto(args: &[String]) -> bool {
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
+#[allow(clippy::unwrap_used, clippy::panic)]
 mod tests {
     use super::*;
 
@@ -1044,6 +1050,63 @@ mod tests {
                 "{malas:?}"
             );
         }
+    }
+
+    /// C3 de TASK-212a: toda clave de la config de la 0.16 que no se
+    /// traduce sale `decision=legado` en el plan y nunca llega a la config
+    /// de formato 2; la que no tiene fila en el catalogo, ademas, con
+    /// `motivo=no-inventariado`.
+    #[test]
+    fn config_016_que_no_se_traduce_va_a_legado() {
+        let valor = |k: &str| {
+            if k == "timeout_verificacion" {
+                "60".to_owned()
+            } else {
+                format!("v.{k}.")
+            }
+        };
+        let mut texto: String = crate::config::CLAVES_016
+            .iter()
+            .map(|k| format!("{k}: {}\n", valor(k)))
+            .collect();
+        texto.push_str("modo_flujo: manual\nclave_inventada: v.clave_inventada.\n");
+        let declarada = "verificacion:\n  shell: 'bash'\n  perfiles:\n    completa:\n      runner: {github: 'linux'}\n";
+        let convertida = formato2::config(&texto, declarada).unwrap();
+        let plana = formato2::plana_016(&texto).unwrap();
+        let lineas: Vec<String> = config(&plana, Some(&convertida))
+            .iter()
+            .map(|a| a.escribir(false))
+            .collect();
+        let linea = |k: &str, resto: &str| {
+            format!(
+                "accion ruta=.taskcode/config.yml#{k} clase=config dueno=taskcode-0.16 decision={resto}"
+            )
+        };
+        let mut a_legado = 0;
+        for k in crate::config::CLAVES_016 {
+            match legado::destino(k) {
+                legado::Destino::Renombrar(a) => {
+                    assert!(lineas.contains(&linea(k, &format!("renombrar a={}", a.join(".")))));
+                }
+                legado::Destino::Legado { .. } => {
+                    a_legado += 1;
+                    assert!(lineas.contains(&linea(k, "legado")), "{k}: {lineas:?}");
+                    assert!(!convertida.contains(&valor(k)), "{k}: {convertida}");
+                }
+                legado::Destino::Conservar => panic!("{k} pasaria a la config de formato 2"),
+            }
+        }
+        assert_eq!(a_legado, 28);
+        assert!(
+            lineas.contains(&linea("modo_flujo", "conservar")),
+            "{lineas:?}"
+        );
+        assert!(
+            lineas.contains(&linea("clave_inventada", "legado motivo=no-inventariado")),
+            "{lineas:?}"
+        );
+        assert!(!convertida.contains("clave_inventada"), "{convertida}");
+        assert!(crate::config::leer(&convertida).is_ok());
     }
 
     /// MEN-1 de la ronda 1 de TASK-187b: ya en formato 2 no hay nada que

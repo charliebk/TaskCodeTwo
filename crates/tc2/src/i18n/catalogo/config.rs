@@ -31,8 +31,8 @@ crate::i18n::textos! {
         en: "fix the YAML in {ruta}",
     }
     ARREGLO_CLAVES_016 {
-        es: "quedan claves de la 0.16: tc2 actualizar las traduce",
-        en: "0.16 keys remain: tc2 actualizar translates them",
+        es: "quedan claves de la 0.16: tc2 actualizar las traduce o las guarda en legado",
+        en: "0.16 keys remain: tc2 actualizar translates them or keeps them in legado",
     }
     ARREGLO_ESQUEMA {
         es: "corrige {ruta} (esquema: crates/tc2/esquemas/config.schema.json)",
@@ -175,8 +175,8 @@ crate::i18n::textos! {
         en: "local (no gates) does not allow plataforma.revisor_id: with the reviewer App the review is the CI revision-ia check; remove one of them",
     }
     CLAVE_NO_ADMITIDA_016 {
-        es: "clave no admitida: es de la configuracion de la 0.16 (tc2 actualizar la traduce)",
-        en: "key not accepted: it belongs to the 0.16 configuration (tc2 actualizar translates it)",
+        es: "clave no admitida: es de la configuracion de la 0.16 (tc2 actualizar la traduce o la guarda en legado)",
+        en: "key not accepted: it belongs to the 0.16 configuration (tc2 actualizar translates it or keeps it in legado)",
     }
     CLAVE_NO_ADMITIDA {
         es: "clave no admitida",

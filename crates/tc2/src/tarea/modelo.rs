@@ -71,13 +71,19 @@ pub(crate) const CLAVES: [&str; 21] = [
 /// escriben con valor, despues de `dependencias` (adenda de TASK-029 a F1-9:
 /// una tarea de antes se lee y se reescribe byte a byte igual).
 /// `tokens_verificacion` y `tokens_operaciones_git` (F8-2) van aqui para no
-/// romper la ida y vuelta de tareas anteriores a esa tarea.
-pub(crate) const OPCIONALES: [&str; 4] = [
+/// romper la ida y vuelta de tareas anteriores a esa tarea; `legado`
+/// (TASK-212a), lo que la 2.0 no usa de la tarea de la 0.16.
+pub(crate) const OPCIONALES: [&str; 5] = [
     "lote",
     "base",
     "tokens_verificacion",
     "tokens_operaciones_git",
+    LEGADO,
 ];
+
+/// Clave del mapa con lo que la 2.0 no usa de una tarea de la 0.16 (ADR
+/// F1-12, adenda TASK-211): cada clave con su texto crudo.
+const LEGADO: &str = "legado";
 
 /// Prefijo de la rama de un lote (ADR F1-3, prefijo reservado; F1-16).
 pub const PREFIJO_LOTE: &str = "lote/";
@@ -434,6 +440,11 @@ pub struct Tarea {
     /// ahi y su PR va contra ahi. La escribe `tc2 lote`; sin ella, la base
     /// sale del prefijo de la rama ([`base_de`]). Opcional.
     pub base: Option<String>,
+    /// El mapa `legado:` (TASK-212a): lo que la 2.0 no usa de la tarea de
+    /// la 0.16, cada clave con su texto crudo de primer nivel, en su orden.
+    /// Privado: solo llega de una lectura, que lo ha validado, o de
+    /// [`Tarea::desde_v1`].
+    legado: Vec<(String, String)>,
     /// Claves desconocidas con su texto crudo, en su orden (F1-9 D4a: se
     /// conservan en la ida y vuelta; `doctor` avisa). Privadas: solo llegan
     /// de una lectura, que las ha validado y comprobado sin duplicadas.
@@ -480,6 +491,8 @@ struct CrudoV2 {
     dependencias: Option<Vec<String>>,
     lote: Option<String>,
     base: Option<String>,
+    /// Para ver sus claves: los valores van crudos ([`yaml::desanidar`]).
+    legado: Option<serde_json::Value>,
 }
 
 /// Valor obligatorio (presente y no `null`).
@@ -622,6 +635,33 @@ fn faltan(partes: &Partes<'_>, claves: &[&str]) -> Result<(), ErrorTarea> {
     }
 }
 
+/// El mapa `legado:` de `partes`, con `decodificado` lo que vio el parser
+/// YAML: el separador ([`yaml::desanidar`]) y el parser tienen que ver las
+/// mismas claves.
+fn legado(
+    partes: &Partes<'_>,
+    decodificado: Option<serde_json::Value>,
+) -> Result<Vec<(String, String)>, ErrorTarea> {
+    let Some(e) = partes.entradas.iter().find(|e| e.clave == LEGADO) else {
+        return Ok(Vec::new());
+    };
+    let entradas = yaml::desanidar(LEGADO, &e.crudo)?;
+    let mut vistas: Vec<&String> = entradas.iter().map(|(k, _)| k).collect();
+    vistas.sort();
+    let parser = match &decodificado {
+        Some(serde_json::Value::Object(m)) => {
+            let mut k: Vec<&String> = m.keys().collect();
+            k.sort();
+            Some(k)
+        }
+        _ => None,
+    };
+    if parser != Some(vistas) {
+        return Err(ErrorTarea::en(LEGADO, yaml::FORMA_ANIDADA));
+    }
+    Ok(entradas)
+}
+
 /// Entradas de `partes` cuya clave no esta en `claves`.
 fn desconocidas(partes: &Partes<'_>, claves: &[&str]) -> Vec<(String, String)> {
     partes
@@ -671,6 +711,7 @@ impl Tarea {
             dependencias: Vec::new(),
             lote: None,
             base: None,
+            legado: Vec::new(),
             desconocidas: Vec::new(),
         }
     }
@@ -678,11 +719,17 @@ impl Tarea {
     /// La tarea de la 0.16 `v1` en formato 2 (ADR F1-12 decision 2, F9-2):
     /// `modelo_sugerido`, `skills_recomendados` y `regla_seleccion_skill` van
     /// a `roles.implementacion` y `agente_revisor` a `roles.revision.agente`;
-    /// `revision_codex` y `ultimo_commit_revisado` se retiran; `carril` y
-    /// `estimacion` quedan a `null`; las claves desconocidas se conservan
-    /// (F1-9 D4a). `estado` es el de la carpeta y `motivo`, el de
-    /// `## Descartada` de una archivada.
-    pub fn desde_v1(v1: &TareaV1, estado: &str, motivo: Option<String>) -> Self {
+    /// `carril` y `estimacion` quedan a `null`. `legado` son las entradas de
+    /// `v1` que la 2.0 no usa, crudas: las decide el catalogo de la
+    /// migracion (`migrar::legado::de_v1`, adenda TASK-211 de F1-12), y no
+    /// queda ninguna clave desconocida. `estado` es el de la carpeta y
+    /// `motivo`, el de `## Descartada` de una archivada.
+    pub fn desde_v1(
+        v1: &TareaV1,
+        estado: &str,
+        motivo: Option<String>,
+        legado: Vec<(String, String)>,
+    ) -> Self {
         Self {
             id: v1.id.clone(),
             titulo: v1.titulo.clone(),
@@ -720,7 +767,8 @@ impl Tarea {
             dependencias: v1.dependencias.clone(),
             lote: None,
             base: None,
-            desconocidas: v1.desconocidas.clone(),
+            legado,
+            desconocidas: Vec::new(),
         }
     }
 
@@ -732,6 +780,12 @@ impl Tarea {
     /// Claves desconocidas conservadas (para el aviso de `doctor`).
     pub fn claves_desconocidas(&self) -> &[(String, String)] {
         &self.desconocidas
+    }
+
+    /// El mapa `legado:`: cada clave con su texto crudo de primer nivel
+    /// (`clave: valor\n`, sin la sangria del mapa).
+    pub fn legado(&self) -> &[(String, String)] {
+        &self.legado
     }
 
     /// Entrada `estimacion:` cruda tal como se leyo; `None` si es `null`.
@@ -827,6 +881,7 @@ impl Tarea {
                 .collect::<Result<_, _>>()?,
             lote: lote(c.lote)?,
             base: base(c.base)?,
+            legado: legado(partes, c.legado)?,
             desconocidas: desconocidas(partes, &[&CLAVES[..], &OPCIONALES[..]].concat()),
         })
     }
@@ -933,6 +988,9 @@ impl Tarea {
         if let Some(b) = &self.base {
             linea(&mut s, "base", &yaml::cadena(b));
         }
+        if !self.legado.is_empty() {
+            s.push_str(&yaml::anidar(LEGADO, &self.legado));
+        }
         for (_, crudo) in &self.desconocidas {
             s.push_str(crudo);
         }
@@ -969,8 +1027,19 @@ pub struct TareaV1 {
     pub creado: String,
     pub actualizado: String,
     pub dependencias: Vec<String>,
-    /// Claves desconocidas con su texto crudo, en su orden.
-    pub desconocidas: Vec<(String, String)>,
+    /// Todas las entradas del frontmatter con su texto crudo, en su orden:
+    /// de aqui sale el legado de la tarea de formato 2 (TASK-212a).
+    pub entradas: Vec<(String, String)>,
+}
+
+impl TareaV1 {
+    /// Las entradas cuya clave no es de la 0.16 ([`CLAVES_V1`]).
+    pub fn desconocidas(&self) -> Vec<&(String, String)> {
+        self.entradas
+            .iter()
+            .filter(|(k, _)| !CLAVES_V1.contains(&k.as_str()))
+            .collect()
+    }
 }
 
 #[derive(Deserialize)]
@@ -1138,12 +1207,14 @@ impl TareaV1 {
             creado: texto("creado", exigir("creado", c.creado)?)?,
             actualizado: texto("actualizado", exigir("actualizado", c.actualizado)?)?,
             dependencias: textos("dependencias", exigir("dependencias", c.dependencias)?)?,
-            desconocidas: desconocidas(partes, &CLAVES_V1),
+            // Sin clave conocida que excluir: todas.
+            entradas: desconocidas(partes, &[]),
         })
     }
 }
 
 #[cfg(test)]
+#[allow(clippy::panic)]
 mod tests {
     use super::{ABIERTOS, CERRADOS, ESTADOS, ESTADOS_V1, id_de_carpeta, id_primero, id_unico};
 
@@ -1204,6 +1275,60 @@ mod tests {
             "ROADMAP.md",
         ] {
             assert_eq!(id_de_carpeta(carpeta), None, "{carpeta}");
+        }
+    }
+
+    /// TASK-212a: el mapa `legado:` lo reconoce el lector de formato 2 (no
+    /// es una clave desconocida), guarda cada valor crudo y se reescribe
+    /// byte a byte igual; otra forma que la que escribe se rechaza.
+    #[test]
+    fn legado_se_lee_y_se_reescribe_igual() {
+        use super::Tarea;
+        use crate::tarea::{Cuerpo, Documento, leer};
+        let base = Tarea::nueva("TASK-001", "Uno", "2026-12-17").escribir(&Cuerpo::plantilla());
+        let bloque = "legado:\n  x: [1]   # c\n  # nota\n\n  y: |\n    t\n";
+        let con = base.replacen(
+            "dependencias: []\n",
+            &format!("dependencias: []\n{bloque}"),
+            1,
+        );
+        assert_ne!(con, base);
+        let leida = leer(&con);
+        let Ok(Documento::Formato2(t, c)) = leida else {
+            panic!("{con}: {leida:?}");
+        };
+        assert!(t.claves_desconocidas().is_empty(), "{con}");
+        let claves: Vec<(&str, &str)> = t
+            .legado()
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        assert_eq!(
+            claves,
+            [("x", "x: [1]   # c\n# nota\n\n"), ("y", "y: |\n  t\n")]
+        );
+        assert_eq!(t.escribir(&c), con);
+        for malo in [
+            "legado: {x: 1}\n",
+            "legado:\n",
+            "legado: null\n",
+            "legado:\n   x: 1\n",
+            "legado:\n  \"x\": 1\n",
+            "legado:\n  - x\n",
+            "legado:\n x: 1\n",
+            "legado:\n  x:y: 1\n",
+        ] {
+            let texto = base.replacen(
+                "dependencias: []\n",
+                &format!("dependencias: []\n{malo}"),
+                1,
+            );
+            let e = leer(&texto).err();
+            assert_eq!(
+                e.as_ref().and_then(|e| e.clave.as_deref()),
+                Some("legado"),
+                "{malo:?}: {e:?}"
+            );
         }
     }
 

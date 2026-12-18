@@ -7,47 +7,16 @@
 
 use serde_json::{Map, Value};
 
-use crate::config::CLAVES_016;
+use super::legado::{self, Destino};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::actualizar as txt;
 use crate::tarea::{Cuerpo, Tarea, TareaV1};
 
-/// Claves de la config de la 0.16 que cambian de nombre, con su ruta en la
-/// 2.0 (ADR F1-12 decision 2); las demas de [`CLAVES_016`] no existen en la
-/// 2.0 y se retiran.
-const RENOMBRADAS: [(&str, &[&str]); 2] = [
-    ("comando_verificacion", &["verificacion", "comando"]),
-    (
-        "timeout_verificacion",
-        &["verificacion", "perfiles", "completa", "timeout"],
-    ),
-];
-
-/// Lo que pasa con una clave de la config de la 0.16.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Destino {
-    /// Pasa a esta ruta de la 2.0.
-    Renombrar(&'static [&'static str]),
-    /// No existe en la 2.0.
-    Retirar,
-    /// Es tambien de la 2.0 (`modo_flujo`, `tope_rondas`...): pasa tal cual.
-    Conservar,
-}
-
-/// El destino de la clave `clave` de la config de la 0.16.
-pub fn destino(clave: &str) -> Destino {
-    match RENOMBRADAS.iter().find(|(de, _)| *de == clave) {
-        Some((_, a)) => Destino::Renombrar(a),
-        None if CLAVES_016.contains(&clave) => Destino::Retirar,
-        None => Destino::Conservar,
-    }
-}
-
 /// `tarea.md` de la 0.16 en formato 2: el frontmatter de
-/// [`Tarea::desde_v1`] y `cuerpo`, el texto tras el frontmatter, byte a
-/// byte.
+/// [`Tarea::desde_v1`] con el legado del catalogo ([`legado::de_v1`]) y
+/// `cuerpo`, el texto tras el frontmatter, byte a byte.
 pub fn tarea(v1: &TareaV1, cuerpo: &str, estado: &str, motivo: Option<String>) -> String {
-    Tarea::desde_v1(v1, estado, motivo).escribir(&Cuerpo::leer(cuerpo))
+    Tarea::desde_v1(v1, estado, motivo, legado::de_v1(v1, estado)).escribir(&Cuerpo::leer(cuerpo))
 }
 
 /// Las claves de la config plana de la 0.16 con su valor, linea a linea
@@ -178,9 +147,10 @@ fn por_comas(v: &str) -> Vec<&str> {
 
 /// La config de la 2.0: `declarada` (lo que el proyecto declara, un mapa
 /// YAML) con los valores de la 0.16 (`texto_016`) que no declara: las
-/// renombradas en su ruta y las conservadas tal cual; las retiradas no
-/// pasan. Empieza por `---` y `formato: 2` (D2a) y tiene que valer para
-/// [`crate::config::leer`]; si no, el error dice la clave.
+/// renombradas en su ruta y las conservadas tal cual ([`legado::destino`]);
+/// las de legado no pasan nunca. Empieza por `---` y `formato: 2` (D2a) y
+/// tiene que valer para [`crate::config::leer`]; si no, el error dice la
+/// clave.
 pub fn config(texto_016: &str, declarada: &str) -> Result<String, Mensaje> {
     // La politica YAML comun (MEN-2 de rust-wasm, ronda 1).
     let leida: Value = serde_saphyr::from_str_with_options(declarada, crate::yaml::opciones())
@@ -192,9 +162,9 @@ pub fn config(texto_016: &str, declarada: &str) -> Result<String, Mensaje> {
     };
     m.remove("formato");
     for (k, valor) in plana_016(texto_016)? {
-        match destino(&k) {
+        match legado::destino(&k) {
             Destino::Renombrar(ruta) => poner_si_falta(&mut m, ruta, valor),
-            Destino::Retirar => {}
+            Destino::Legado { .. } => {}
             Destino::Conservar => {
                 m.entry(k).or_insert(valor);
             }
@@ -299,23 +269,9 @@ fn plano(clave: &str, v: &Value) -> String {
 }
 
 #[cfg(test)]
+#[allow(clippy::panic)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn destino_de_las_claves_de_la_016() {
-        assert_eq!(
-            destino("comando_verificacion"),
-            Destino::Renombrar(&["verificacion", "comando"])
-        );
-        assert_eq!(destino("rama_base"), Destino::Retirar);
-        assert_eq!(destino("modo_flujo"), Destino::Conservar);
-        // Cada clave de la 0.16 se retira o se renombra: ninguna pasa a la
-        // 2.0 con un nombre que la 2.0 rechaza.
-        for k in CLAVES_016 {
-            assert_ne!(destino(k), Destino::Conservar, "{k}");
-        }
-    }
 
     #[test]
     fn plana_016_lee_como_la_016() {
@@ -436,7 +392,12 @@ mod tests {
         };
         let nuevo = tarea(&v1, cuerpo, "descartada", Some("La cubre otra.".to_owned()));
         assert_eq!(nuevo.split_once("\n---\n").map(|x| x.1), Some(cuerpo));
-        assert!(!nuevo.contains("revision_codex") && !nuevo.contains("ultimo_commit"));
+        // TASK-212a: lo que la 2.0 no usa va a `legado:` (antes se retiraba),
+        // y `estado`, porque no casa con la carpeta (fila 18).
+        assert!(
+            nuevo.contains("dependencias: [\"TASK-001\", \"TASK-002\"]\nlegado:\n  estado: planificada\n  ultimo_commit_revisado: abc1234\n  revision_codex: true\n  extra: [1, 2]\n---\n"),
+            "{nuevo}"
+        );
         let leida = crate::tarea::leer(&nuevo);
         assert!(
             matches!(leida, Ok(crate::tarea::Documento::Formato2(..))),
@@ -478,12 +439,70 @@ mod tests {
             (t.creado.as_str(), t.actualizado.as_str()),
             ("2026-11-01", "2026-11-05")
         );
-        assert_eq!(t.claves_desconocidas().len(), 1);
-        assert_eq!(t.claves_desconocidas()[0].0, "extra");
+        assert!(t.claves_desconocidas().is_empty());
         // Una archivada sin `## Descartada` da `motivo: null`, que la 2.0 no
         // lee: por eso el plan la bloquea (IMP-1 de rust-wasm, ronda 1).
         let sin = tarea(&v1, cuerpo, "descartada", None);
         assert!(crate::tarea::leer(&sin).is_err(), "{sin}");
+    }
+
+    /// C2 de TASK-212a: una tarea de la 0.16 con las 22 claves fuera de su
+    /// valor por defecto (los de F1-9 que mide [`super::super::adopcion`]) y
+    /// una desconocida sale con `revision_codex`, `ultimo_commit_revisado` y
+    /// la desconocida bajo `legado:` con su texto crudo; se vuelve a leer sin
+    /// claves desconocidas y se reescribe byte a byte igual.
+    #[test]
+    fn tarea_016_sin_perder_nada() {
+        let extra = "zonas:\n  - 'a: b'   # nota\n\n  - {c: [1, 2]}\n# fin\n";
+        let texto = format!(
+            "---\nid: TASK-010\ntitulo: \"Diez\"\ntipo: fix\nsprint: 4\netiquetas: [a]\ncomplejidad: alta\nmodelo_sugerido: opus\nestado: terminada\nplan_aprobado: true\nrama: fix/otra\nasignado_a: ana\nagente_revisor: rust-wasm-reviewer\nskills_recomendados: [s1]\nregla_seleccion_skill: llm\nultimo_commit_revisado: \"abc1234\"   # revisado\nrevision_codex: true\ntokens_diseno: 10\ntokens_implementacion: 20\ntokens_revision: 30\ncreado: 2026-11-01\nactualizado: 2026-11-05\ndependencias: [TASK-001]\n{extra}---\n## Objetivo\n\nDiez.\n"
+        );
+        let partes = crate::tarea::yaml::partir(&texto).unwrap_or_else(|e| panic!("{e}"));
+        let mut uso = super::super::adopcion::Uso::default();
+        uso.sumar(&partes.yaml());
+        let fuera: Vec<&str> = crate::tarea::CLAVES_V1
+            .iter()
+            .copied()
+            .filter(|k| uso.distintas.get(k) == Some(&1))
+            .collect();
+        assert_eq!(fuera, crate::tarea::CLAVES_V1, "no estan las 22 fuera");
+        let Ok(crate::tarea::Documento::Formato1(v1, _)) = crate::tarea::leer(&texto) else {
+            panic!("{texto}");
+        };
+        let nuevo = tarea(&v1, partes.cuerpo, "terminada", None);
+        let leida = crate::tarea::leer(&nuevo);
+        let Ok(crate::tarea::Documento::Formato2(t, c)) = leida else {
+            panic!("{nuevo}: {leida:?}");
+        };
+        assert!(t.claves_desconocidas().is_empty(), "{nuevo}");
+        let legado: Vec<(&str, &str)> = t
+            .legado()
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        assert_eq!(
+            legado,
+            [
+                (
+                    "ultimo_commit_revisado",
+                    "ultimo_commit_revisado: \"abc1234\"   # revisado\n"
+                ),
+                ("revision_codex", "revision_codex: true\n"),
+                ("zonas", extra),
+            ]
+        );
+        assert_eq!(t.escribir(&c), nuevo);
+        // Lo lee igual un parser YAML estandar: el valor no ha cambiado.
+        let fm = nuevo.split("---\n").nth(1).unwrap_or_default();
+        let v: Value = serde_saphyr::from_str(fm).unwrap_or_default();
+        assert_eq!(
+            v["legado"],
+            serde_json::json!({
+                "ultimo_commit_revisado": "abc1234",
+                "revision_codex": true,
+                "zonas": ["a: b", {"c": [1, 2]}]
+            })
+        );
     }
 
     const DECLARADA: &str = "verificacion:\n  shell: 'bash'\n  perfiles:\n    completa:\n      runner: {github: 'linux'}\n";

@@ -125,24 +125,24 @@ fn simular_lista_el_plan_sin_tocar_nada() {
     let (_, otra, _) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
     assert_eq!(otra, out);
     for esperado in [
-        "accion ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-retiradas=2 hash=",
+        "accion ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-legado=2 hash=",
         "accion ruta=tareas/02-en-curso/TASK-002 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-curso\n",
-        "decision=descartar a=TASK-003 estado=descartada claves-retiradas=2 motivo=La%20cubre%20la%20TASK-001.%20Sin%20mas. hash=",
+        "decision=descartar a=TASK-003 estado=descartada claves-legado=3 motivo=La%20cubre%20la%20TASK-001.%20Sin%20mas. hash=",
         // IMP-1 de rust-wasm, ronda 1: sin motivo no hay hash y bloquea.
-        "decision=descartar a=TASK-004 estado=descartada claves-retiradas=2 motivo=a-pedir\n",
+        "decision=descartar a=TASK-004 estado=descartada claves-legado=3 motivo=a-pedir\n",
         "accion ruta=tareas/05-archivadas/TASK-004 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=sin-motivo\n",
         "accion ruta=.taskcode/config.yml#modo_flujo clase=config dueno=taskcode-0.16 decision=conservar\n",
         "accion ruta=.taskcode/config.yml#comando_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=verificacion.comando\n",
         "accion ruta=.taskcode/config.yml#timeout_verificacion clase=config dueno=taskcode-0.16 decision=renombrar a=verificacion.perfiles.completa.timeout\n",
         "accion ruta=tareas/01-en-diseno/TASK-005 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-diseno\n",
         "accion ruta=tareas/03-en-revision/TASK-006 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=tarea-a-medias estado=en-revision\n",
-        "decision=mover a=TASK-007 estado=planificada claves-retiradas=0 aviso=ilegible\n",
-        "accion ruta=tareas/04-terminadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=terminada claves-retiradas=2 aviso=id-repetido hash=",
+        "decision=mover a=TASK-007 estado=planificada claves-legado=0 aviso=ilegible\n",
+        "accion ruta=tareas/04-terminadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=terminada claves-legado=3 aviso=id-repetido hash=",
         "accion ruta=.taskcode/config.yml#formato clase=config dueno=taskcode-0.16 decision=a-declarar valor=2\n",
         "accion ruta=taskcodetwo/tareas clase=rama-de-estado dueno=taskcode-0.16 decision=crear\n",
         "clase=marcador dueno=taskcode-0.16 decision=ausente\n",
-        "decision=mover a=TASK-007 estado=terminada claves-retiradas=0 aviso=ilegible,id-repetido\n",
-        "actualizar ok simulado=si tareas=9 descartadas=2 claves-retiradas=14 precondiciones=6 nombran=0 sin-clasificar=0 plan=",
+        "decision=mover a=TASK-007 estado=terminada claves-legado=0 aviso=ilegible,id-repetido\n",
+        "actualizar ok simulado=si tareas=9 descartadas=2 claves-legado=20 precondiciones=6 nombran=0 sin-clasificar=0 plan=",
         "accion ruta=- clase=hecho-a-mano dueno=taskcode-0.16 decision=sin-inventario\n",
         // TASK-187b: un ID repetido tambien bloquea.
         "accion ruta=tareas/04-terminadas/TASK-001 clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=id-repetido a=TASK-001\n",
@@ -166,7 +166,7 @@ fn simular_lista_el_plan_sin_tocar_nada() {
     let (h1, h2) = (hash_de("00-planificadas"), hash_de("04-terminadas"));
     assert!(h1.as_ref().is_some_and(|h| h.len() == 64), "{out}");
     assert_ne!(h1, h2, "{out}");
-    assert!(!out.contains("ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-retiradas=2 aviso"), "{out}");
+    assert!(!out.contains("ruta=tareas/00-planificadas/TASK-001 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-001 estado=planificada claves-legado=2 aviso"), "{out}");
     assert!(!out.contains("arbol-sucio"), "{out}");
 
     // Arbol sucio: precondicion; el plan cambia de hash y sigue sin escribir.
@@ -663,7 +663,7 @@ fn simular_con_config_declarada() {
         "{out}"
     );
     assert!(
-        out.contains("accion ruta=.taskcode/config.yml#rama_base clase=config dueno=taskcode-0.16 decision=retirar\n"),
+        out.contains("accion ruta=.taskcode/config.yml#rama_base clase=config dueno=taskcode-0.16 decision=legado\n"),
         "{out}"
     );
     let (_, otra, _) = correr(
