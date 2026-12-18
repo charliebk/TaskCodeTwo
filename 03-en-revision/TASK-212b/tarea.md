@@ -78,3 +78,7 @@ Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs
 - rust-wasm-reviewer — 3f1700f7
 - code-quality-reviewer — 3f1700f7
 - 4D ronda 2 — 3f1700f7: usos buscados (fs::read y al_legado en leer_git_taskcode y legado_de_ficheros), 1 test mutado
+
+## Rondas extra
+
+- Ronda 3: la decide Carlos, para verificar el test de 3f1700f7 que corrige el IMPORTANTE R2-01 de la ronda 2
