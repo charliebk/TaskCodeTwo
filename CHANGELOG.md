@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-212c (feature) — informe (120 min) (parte c de TASK-212) (2026-12-18)
 - TASK-212b (feature) — plan e historia (120 min) (parte b de TASK-212) (2026-12-18)
 - TASK-212a (feature) — catálogo y modelo (120 min) (parte a de TASK-212) (2026-12-18)
 - TASK-211 (feature) — Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0 (2026-12-17)
