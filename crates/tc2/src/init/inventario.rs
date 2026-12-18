@@ -435,9 +435,14 @@ fn status_line(principal: &Path) -> Accion {
 
 /// Linea `rechaza motivo=proyecto-016` (C4).
 fn rechazo_016(ruta: String, clase: &'static str) -> Accion {
-    let mut a = Accion::nueva(ruta.clone(), clase, "taskcode-016", Decision::Rechaza)
-        .motivo("proyecto-016")
-        .orden(ARREGLO_016);
+    let mut a = Accion::nueva(
+        ruta.clone(),
+        clase,
+        crate::huella::DUENO_TASKCODE,
+        Decision::Rechaza,
+    )
+    .motivo("proyecto-016")
+    .orden(ARREGLO_016);
     a.extra.diagnostico = Some(
         Mensaje::nuevo(&txt::PROYECTO_016)
             .con("ruta", ruta)

@@ -95,6 +95,10 @@ pub const LINEAS_EXCLUDE: [&str; 2] = [concat!("/.", nombre!(), "/worktrees/"), 
 /// llamaba `taskcode-*`).
 pub const PREFIJO_RULESETS: &str = concat!(nombre!(), "-");
 
+/// El dueno de lo de TaskCode (0.16 a 0.2x; el valor es contrato de F2-14) en las lineas `accion` de `init` y
+/// `desinstalar` (`dueno=`): el unico sitio que lo escribe (TASK-093a).
+pub const DUENO_TASKCODE: &str = "taskcode-016";
+
 /// Texto del `LEEME.md` del commit raiz de la rama de estado.
 pub(crate) const TEXTO_LEEME: &str = concat!(
     "# Rama de estado de TaskCodeTwo\n\nEsta rama (`",
@@ -128,6 +132,8 @@ mod tests {
         assert!(TEXTO_LEEME.contains(&format!("(`{RAMA_ESTADO}`)")));
         assert_eq!(RUTA_WORKFLOW, format!(".github/workflows/{NOMBRE}.yml"));
         assert_eq!(PREFIJO_RULESETS, format!("{NOMBRE}-"));
+        // El de TaskCode no sale de este nombre: no comparten nada.
+        assert_eq!(DUENO_TASKCODE, "taskcode-016");
         // Los ficheros de la carpeta comun no se pisan entre si.
         let ficheros = [
             FICHERO_CERROJO,
