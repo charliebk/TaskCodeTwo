@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 629640
 tokens_implementacion: 3541013
-tokens_revision: null
+tokens_revision: 1533962
 creado: 2026-12-18
 actualizado: 2026-12-18
 dependencias: [TASK-212d]
@@ -60,8 +60,13 @@ Pendiente: H2 de la 212d (`--simular` sin aviso con el remoto inalcanzable) sigu
 | 2026-12-18T14:48:57Z | diseno | agente:a5bdf23ef666cec6a,a009c8a73c43797dc,aed4ca1df7564ad5a | 42 | 116231 | 490417 | 22950 | 23 | 629640 | - | - |
 | 2026-12-18T14:56:53Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 10 | 10518 | 700276 | 5600 | 0 | 716404 | - | - |
 | 2026-12-18T14:56:53Z | implementacion | agente:a31110afcfc6e29a5 | 56 | 118069 | 2685426 | 21058 | 5 | 2824609 | - | - |
+| 2026-12-18T15:04:42Z | revision | agente:ac64fc2fb105ac590 | 34 | 101562 | 1420430 | 11936 | 4 | 1533962 | 1 | - |
 
 ## Autorrevision
 
 - code-quality-reviewer — 87c27270
 - 4D — 87c27270: helper buscado (recuperar.rs tal cual, fixture sin_legado_publicado), usos buscados (sin codigo nuevo; oraculo fuera de sin_legado a proposito), criterios citados, 1 test mutado (control negativo del oraculo sobre el commit de migracion)
+
+## Verificacion de documentacion
+
+- 2026-12-18T15:04:47Z: la tarea solo cambia documentacion (17 fichero(s) dentro de rutas_documentacion de "develop"); no se ejecuta `cargo xtask verificar --perfil rapida`, sin comprobacion de documentacion declarada
