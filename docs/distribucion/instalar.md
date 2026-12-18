@@ -230,8 +230,9 @@ tc2 desinstalar --taskcode --proyecto --desde <sha> --simular   # lo de TaskCode
   (`a=<commit de la migración>:<ruta en la rama de estado>`). Borra cada
   fichero de `.git/taskcode/` igual a su copia del legado, solo si sus
   bytes no han cambiado desde el plan, `cadena.lock` (`dato=regenerado`) y
-  sus carpetas si quedan vacías; uno que cambió tras migrar (o que el
-  informe no comparó) se conserva y bloquea (`motivo=cambiado-tras-migrar`).
+  sus carpetas si quedan vacías; uno que cambió tras migrar se conserva y
+  bloquea (`motivo=cambiado-tras-migrar`), y uno que nunca llegó al legado
+  (el informe no lo comparó) también (`motivo=no-esta-en-el-legado`).
   `logs/` y `.claude/` son del proyecto y se quedan. Lo versionado de tipo
   legado del commit actual (`docs/BOARD.md`, `docs/INDEX.md`,
   `docs/METRICAS.md`, `docs/registro-puertas.md`, `docs/doctor-deploy/**`,
