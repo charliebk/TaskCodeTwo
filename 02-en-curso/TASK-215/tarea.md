@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-215-ensayo-de-recuperacion-del-legado-en-una
 asignado_a: charlie.bk@gmail.com
@@ -36,6 +36,7 @@ Sacado de TASK-212d por decision de Carlos (2026-12-18): ensayar tc2 actualizar 
 |---|---|---|---|---|
 | 2026-12-18T14:45:01Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T14:49:30Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-18T14:49:31Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
