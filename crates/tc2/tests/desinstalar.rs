@@ -1259,6 +1259,44 @@ fn simular_taskcode_lista_cada_cosa_y_donde_quedo_su_dato() {
     );
 }
 
+/// Ronda 1 de TASK-093a (H1 de calidad): un versionado que cambio tras
+/// migrar (`docs/BOARD.md` con un commit nuevo) ya no es su copia del
+/// legado: se conserva con `motivo=distinto-del-legado` y sin `git rm`; los
+/// demas siguen para la persona.
+#[test]
+fn versionado_distinto_del_legado_se_conserva() {
+    let f = Fixture::nueva("desinstalar-taskcode-distinto");
+    let (repo, base, m) = migrado(&f);
+    escribir(&repo, "docs/BOARD.md", "# Board cambiado tras migrar\n");
+    f.crudo(&repo, &["commit", "-q", "-a", "-m", "board tras migrar"]);
+    let e = entorno(Sistema::Linux, &f.raiz.join("home"), f.raiz.join("tc2"));
+    let h = correr(
+        &e,
+        &repo,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--taskcode", "--proyecto", "--desde", &base, "--simular"],
+    );
+    let principal = comun_de(&f, &repo).parent().unwrap().to_path_buf();
+    let s = h.salida_en(false, Idioma::Es);
+    let board = format!("accion ruta={} ", r(&principal.join("docs/BOARD.md")));
+    let lineas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with(&board)).collect();
+    assert_eq!(
+        lineas,
+        [format!(
+            "{board}clase=versionado dueno=taskcode-016 decision=conserva motivo=distinto-del-legado dato=legado a={m}:legado/docs/BOARD.md"
+        )],
+        "{}",
+        s.stdout
+    );
+    assert_eq!(
+        s.stdout.lines().last(),
+        Some("desinstalar ok ambito=proyecto simular=si borra=7 conserva=1 persona=6 pendiente=0"),
+        "{}",
+        s.stdout
+    );
+}
+
 /// T1 y T3 de TASK-093a (C1 y C2): en un proyecto migrado, `--taskcode
 /// --proyecto --desde <base>` borra `.git/taskcode/` entero (tambien
 /// `cadena.lock`) y deja `logs/` y `.claude/` igual y lo versionado en su
