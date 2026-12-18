@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3640675
-tokens_implementacion: null
+tokens_implementacion: 30373627
 tokens_revision: null
 creado: 2026-12-17
 actualizado: 2026-12-18
@@ -52,12 +52,15 @@ Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs
 | 2026-12-18T00:47:32Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T00:59:46Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T00:59:48Z | start | automatico | persona | 0.22.0 |
+| 2026-12-18T02:38:08Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-18T00:54:42Z | diseno | agente:ac84eab14e1d968fa,ad25e7e68c39d79a5,a1cf9a2f374a06928,ad9955c7d688f0d33 | 124 | 335869 | 3254018 | 50664 | 92 | 3640675 | - | - |
+| 2026-12-18T02:38:08Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 86698 | 869905 | 5146 | 3 | 961763 | - | - |
+| 2026-12-18T02:38:08Z | implementacion | agente:ad23b2fbab8961247 | 228 | 351127 | 28970625 | 89884 | 35 | 29411864 | - | - |
 
 ## Autorrevision
 
