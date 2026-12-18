@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2760394
-tokens_implementacion: null
+tokens_implementacion: 27613092
 tokens_revision: null
 creado: 2026-12-17
 actualizado: 2026-12-18
@@ -52,12 +52,15 @@ Pendiente: `--desde` solo con `--informe` (212d lo abre para `--plan`); sin avis
 | 2026-12-18T09:36:03Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T09:44:07Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T09:44:08Z | start | automatico | persona | 0.22.0 |
+| 2026-12-18T11:00:31Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-18T09:43:18Z | diseno | agente:a2e2f8ffe8e0ba4bc,a3222810a1c431e48,a93a765c110c30e1b,a4fb1ad63741696ca | 110 | 287693 | 2423254 | 49337 | 84 | 2760394 | - | - |
+| 2026-12-18T11:00:31Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 20 | 16066 | 1675107 | 5752 | 0 | 1696945 | - | - |
+| 2026-12-18T11:00:31Z | implementacion | agente:ab9fc3422268f3934 | 202 | 1394806 | 24425471 | 95668 | 64 | 25916147 | - | - |
 
 ## Autorrevision
 
