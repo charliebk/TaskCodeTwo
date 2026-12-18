@@ -1365,7 +1365,10 @@ mod tests {
         };
         let origen = [
             ("estado".to_owned(), "estado: planificada\n".to_owned()),
-            ("revision_codex".to_owned(), "revision_codex: false\n".to_owned()),
+            (
+                "revision_codex".to_owned(),
+                "revision_codex: false\n".to_owned(),
+            ),
         ];
         assert_eq!(t.anadir_legado(&origen), ["estado"]);
         assert_eq!(

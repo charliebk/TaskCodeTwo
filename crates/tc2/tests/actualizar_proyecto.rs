@@ -2832,3 +2832,309 @@ fn deshacer_con_el_estado_reescrito_sin_fetch_no_dice_publicadas() {
         ajeno
     );
 }
+
+/// El `legado:` que la migracion escribe en las dos tareas de
+/// [`repo_aplicable`] (en `04-terminadas` con `estado: planificada` y el
+/// resto en el defecto), escrito a mano: no sale de `legado::FILAS`.
+const LEGADO_MIGRADO: &str =
+    "legado:\n  estado: planificada\n  ultimo_commit_revisado: null\n  revision_codex: false\n";
+
+/// Lo que deja la recuperacion en TASK-002, que ya tenia `revision_codex`
+/// con otro valor: ese se queda y las otras dos van detras.
+const LEGADO_FUSIONADO: &str =
+    "legado:\n  revision_codex: true\n  estado: planificada\n  ultimo_commit_revisado: null\n";
+
+/// Un proyecto migrado como Topoplanet (TASK-212d), en pequeno: el verde
+/// publicado de [`repo_aplicable`], `develop` en el bare y, despues, en la
+/// rama de estado publicada, TASK-001 sin `legado:` y con otro titulo y otro
+/// cuerpo, y TASK-002 con solo `legado: {revision_codex: true}`. Devuelve la
+/// fixture, el clon, la base de la migracion, la punta de estado publicada y
+/// el `tarea.md` de TASK-001 que se espera tras recuperar (el cambiado, con
+/// su legado de la migracion).
+fn sin_legado_publicado(nombre: &str) -> (Fixture, PathBuf, String, String, String) {
+    let f = Fixture::nueva(nombre);
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let base = oid(&f, &repo, "HEAD");
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
+    f.crudo(&repo, &["push", "-q", "origin", "develop"]);
+    let wt = repo.join("tareas");
+    let leer = |t: &str| std::fs::read_to_string(wt.join(t)).unwrap();
+    let (uno, dos) = (leer("TASK-001/tarea.md"), leer("TASK-002/tarea.md"));
+    for md in [&uno, &dos] {
+        assert_eq!(md.matches(LEGADO_MIGRADO).count(), 1, "{md}");
+    }
+    let esperado = uno
+        .replacen("titulo: \"\u{d1}a a\u{f1}o\"", "titulo: \"Otro\"", 1)
+        .replacen("\nUno.\n", "\nUno, cambiado despues.\n", 1);
+    assert_eq!(esperado.matches("Otro").count(), 1, "{esperado}");
+    assert!(esperado.contains("cambiado despues"), "{esperado}");
+    escribir(
+        &wt,
+        "TASK-001/tarea.md",
+        &esperado.replacen(LEGADO_MIGRADO, "", 1),
+    );
+    escribir(
+        &wt,
+        "TASK-002/tarea.md",
+        &dos.replacen(LEGADO_MIGRADO, "legado:\n  revision_codex: true\n", 1),
+    );
+    f.crudo(&wt, &["commit", "-q", "-am", "sin legado"]);
+    f.crudo(&wt, &["push", "-q", "origin", "taskcodetwo/tareas"]);
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+    let punta = oid(&f, &repo, "taskcodetwo/tareas");
+    (f, repo, base, punta, esperado)
+}
+
+/// `actualizar` con `args` en `repo`: codigo, stdout y stderr.
+fn actualizar(f: &Fixture, repo: &Path, args: &[&str]) -> (Option<i32>, String, String) {
+    let mut v = vec!["actualizar"];
+    v.extend_from_slice(args);
+    correr(repo, f.entorno(), &v)
+}
+
+/// El `plan=` de la linea final de `out`.
+fn plan_de(out: &str) -> String {
+    out.rsplit("plan=")
+        .next()
+        .map(str::trim)
+        .filter(|h| h.len() == 64)
+        .unwrap_or_else(|| panic!("sin plan en {out}"))
+        .to_owned()
+}
+
+/// C1 de TASK-212d: en un proyecto ya migrado, `--simular --desde` lista
+/// cada tarea con las claves que le faltan y `--plan <hash> --desde` las
+/// anade bajo `legado:` en un commit de `taskcodetwo/tareas` cuyo padre es
+/// la punta simulada (sin forzar), que solo toca los `tarea.md` de la lista
+/// escrita a mano (ni `ROADMAP.md`) y deja cada tarea igual salvo
+/// `legado:`: el titulo y el cuerpo cambiados despues de migrar se quedan,
+/// y la clave que ya estaba con otro valor no se pisa. Una pendiente de
+/// otra orden no entra en su commit ni se toca. Repetirlo da 0 claves y no
+/// escribe.
+#[test]
+fn recuperar_anade_solo_las_claves_que_faltan() {
+    let (f, repo, base, punta, uno) = sin_legado_publicado("actualizar-recuperar");
+    let b = bare(&f);
+    let pendiente = "refs/taskcodetwo/pendientes/000001";
+    f.crudo(&repo, &["update-ref", pendiente, "develop"]);
+    let refs_bare = f.crudo(&b, &["for-each-ref"]);
+
+    let (c, out, err) = actualizar(&f, &repo, &["--simular", "--desde", &base]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert_eq!(f.crudo(&b, &["for-each-ref"]), refs_bare, "{out}");
+    let lineas: Vec<&str> = out.lines().collect();
+    assert_eq!(lineas.len(), 3, "{out}");
+    assert!(
+        lineas[0].starts_with("accion ruta=TASK-001/tarea.md clase=legado-tarea dueno=taskcode-0.16 decision=anadir claves=estado,ultimo_commit_revisado,revision_codex hash="),
+        "{out}"
+    );
+    assert!(
+        lineas[1].starts_with("accion ruta=TASK-002/tarea.md clase=legado-tarea dueno=taskcode-0.16 decision=anadir claves=estado,ultimo_commit_revisado hash="),
+        "{out}"
+    );
+    assert!(
+        lineas[2].starts_with(&format!(
+            "actualizar ok recuperacion=si desde={base} estado={punta} recuperadas=2 claves-anadidas=5 ausentes=0 simulado=si plan="
+        )),
+        "{out}"
+    );
+    let h = plan_de(&out);
+
+    let (c, out, err) = actualizar(&f, &repo, &["--plan", &h, "--desde", &base]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    let nueva = f
+        .crudo(&b, &["rev-parse", "refs/heads/taskcodetwo/tareas"])
+        .trim()
+        .to_owned();
+    assert!(
+        out.ends_with(&format!(
+            "actualizar ok recuperacion=si commit={} intentos=1 tareas=al-dia desde={base} recuperadas=2 claves-anadidas=5 plan={h}\n",
+            &nueva[..12]
+        )),
+        "{out}{err}"
+    );
+    assert_eq!(
+        f.crudo(&b, &["rev-parse", &format!("{nueva}^@")]).trim(),
+        punta
+    );
+    assert_eq!(
+        f.crudo(
+            &b,
+            &["diff-tree", "-r", "--name-only", "--no-commit-id", &nueva]
+        ),
+        "TASK-001/tarea.md\nTASK-002/tarea.md\n"
+    );
+    let en = |t: &str| f.crudo(&b, &["cat-file", "blob", &format!("{nueva}:{t}")]);
+    assert_eq!(en("TASK-001/tarea.md"), uno);
+    let dos_antes = f.crudo(
+        &b,
+        &["cat-file", "blob", &format!("{punta}:TASK-002/tarea.md")],
+    );
+    assert_eq!(
+        en("TASK-002/tarea.md"),
+        dos_antes.replacen("legado:\n  revision_codex: true\n", LEGADO_FUSIONADO, 1)
+    );
+    // La pendiente sigue donde estaba: ni publicada ni rechazada.
+    assert_eq!(
+        f.crudo(
+            &repo,
+            &["for-each-ref", "--format=%(refname)", "refs/taskcodetwo/"]
+        ),
+        format!("{pendiente}\n")
+    );
+
+    // Repetirlo: 0 claves, sin lineas y sin escribir.
+    let (c, out, err) = actualizar(&f, &repo, &["--simular", "--desde", &base]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert!(
+        out.starts_with(&format!(
+            "actualizar sin-cambios recuperacion=si desde={base} estado={nueva} recuperadas=0 claves-anadidas=0 ausentes=0 simulado=si plan="
+        )),
+        "{out}"
+    );
+    assert_eq!(out.lines().count(), 1, "{out}");
+    let h = plan_de(&out);
+    let refs_bare = f.crudo(&b, &["for-each-ref"]);
+    let (c, out, err) = actualizar(&f, &repo, &["--plan", &h, "--desde", &base]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert!(
+        out.starts_with("actualizar sin-cambios recuperacion=si"),
+        "{out}"
+    );
+    assert_eq!(f.crudo(&b, &["for-each-ref"]), refs_bare);
+}
+
+/// C1 de TASK-212d (aborto estricto, decision de Carlos): otro clon empuja
+/// a `taskcodetwo/tareas` entre `--simular` y `--plan`. `--plan` sale
+/// `rechazada motivo=ref-cambiada` sin reintentar ni escribir: el bare se
+/// queda en el commit del otro clon y la rama local de estado no se mueve.
+/// Repetido (ya con la punta nueva traida), `plan-distinto`.
+#[test]
+fn recuperar_con_la_ref_movida_aborta() {
+    let (f, repo, base, punta, _) = sin_legado_publicado("actualizar-recuperar-ref-movida");
+    let (_, out, _) = actualizar(&f, &repo, &["--simular", "--desde", &base]);
+    let h = plan_de(&out);
+    let otro = f.otro_clon(&bare(&f), "otro");
+    f.crudo(
+        &otro,
+        &["switch", "-q", "-c", "estado", "origin/taskcodetwo/tareas"],
+    );
+    escribir(&otro, "AJENO.md", "otro\n");
+    f.crudo(&otro, &["add", "AJENO.md"]);
+    f.crudo(&otro, &["commit", "-q", "-m", "ajeno"]);
+    f.crudo(
+        &otro,
+        &["push", "-q", "origin", "estado:taskcodetwo/tareas"],
+    );
+    let ajeno = oid(&f, &otro, "HEAD");
+
+    let (c, out, err) = actualizar(&f, &repo, &["--plan", &h, "--desde", &base]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert_eq!(
+        out,
+        format!(
+            "actualizar rechazada recuperacion=si motivo=ref-cambiada esperada={} leida={} desde={base}\n",
+            &punta[..12],
+            &ajeno[..12]
+        ),
+        "{err}"
+    );
+    assert!(err.contains("no se ha escrito nada"), "{err}");
+    assert_eq!(oid(&f, &bare(&f), "refs/heads/taskcodetwo/tareas"), ajeno);
+    assert_eq!(oid(&f, &repo, "refs/heads/taskcodetwo/tareas"), punta);
+
+    let (c, out, err) = actualizar(&f, &repo, &["--plan", &h, "--desde", &base]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.starts_with("actualizar rechazada motivo=plan-distinto"),
+        "{out}"
+    );
+    assert_eq!(oid(&f, &bare(&f), "refs/heads/taskcodetwo/tareas"), ajeno);
+}
+
+/// `actualizar` con `args` en `repo`, que sale `rechazada` (3) con `motivo`
+/// sin `claves-anadidas=` y sin escribir nada: ni un byte (con `.git`) ni
+/// una ref en el clon ni en el bare (C2 de TASK-212d).
+fn recuperar_sin_escribir(f: &Fixture, repo: &Path, args: &[&str], motivo: &str) {
+    let antes = instantanea(repo);
+    let refs = (
+        f.crudo(repo, &["for-each-ref"]),
+        f.crudo(&bare(f), &["for-each-ref"]),
+    );
+    let (c, out, err) = actualizar(f, repo, args);
+    assert_eq!(c, Some(3), "{args:?}: {out}{err}");
+    assert!(
+        out.starts_with(&format!("actualizar rechazada motivo={motivo}")),
+        "{args:?}: {out}"
+    );
+    assert!(!out.contains("claves-anadidas="), "{out}");
+    assert_eq!(instantanea(repo), antes, "{args:?} ha escrito: {out}{err}");
+    assert_eq!(
+        (
+            f.crudo(repo, &["for-each-ref"]),
+            f.crudo(&bare(f), &["for-each-ref"])
+        ),
+        refs
+    );
+}
+
+/// C2 de TASK-212d: con una base equivocada, `--simular --desde` y `--plan
+/// --desde` se paran con motivo antes de leer la rama de estado y sin
+/// escribir nada: sin tareas de la 0.16 (`sin-origen`), con tareas pero sin
+/// ser la base de la migracion (`sin-migracion`) o sin ser un commit
+/// (`desde`). Decision de Carlos: la base vale por el trailer
+/// `Migrado-desde` o por ser el padre del commit de la rama de formato 2;
+/// con la rama de estado reescrita sin el trailer, la base sigue valiendo
+/// por lo segundo y la de antes no.
+#[test]
+fn recuperar_con_base_equivocada_se_para() {
+    let (f, repo, base, _, _) = sin_legado_publicado("actualizar-recuperar-base");
+    let anterior = oid(&f, &repo, &format!("{base}^"));
+    let cero = "0".repeat(64);
+    for (desde, motivo) in [
+        ("actualizar/formato-2", "sin-origen"),
+        (anterior.as_str(), "sin-migracion"),
+        ("no-existe", "desde"),
+    ] {
+        for args in [
+            vec!["--simular", "--desde", desde],
+            vec!["--plan", cero.as_str(), "--desde", desde],
+        ] {
+            recuperar_sin_escribir(&f, &repo, &args, motivo);
+        }
+    }
+
+    // La rama de estado reescrita: un solo commit con el mismo arbol, sin
+    // el trailer de la migracion en su historia.
+    let wt = repo.join("tareas");
+    let sola = f
+        .crudo(
+            &wt,
+            &["commit-tree", "HEAD^{tree}", "-m", "estado reescrito"],
+        )
+        .trim()
+        .to_owned();
+    f.crudo(&wt, &["reset", "-q", "--hard", &sola]);
+    f.crudo(&wt, &["push", "-q", "-f", "origin", "taskcodetwo/tareas"]);
+    f.crudo(&repo, &["fetch", "-q", "origin"]);
+    let (c, out, err) = actualizar(&f, &repo, &["--simular", "--desde", &base]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert!(
+        out.ends_with(&format!(
+            " estado={sola} recuperadas=2 claves-anadidas=5 ausentes=0 simulado=si plan={}\n",
+            plan_de(&out)
+        )),
+        "{out}"
+    );
+    recuperar_sin_escribir(
+        &f,
+        &repo,
+        &["--simular", "--desde", &anterior],
+        "sin-migracion",
+    );
+}

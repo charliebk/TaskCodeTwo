@@ -1350,7 +1350,14 @@ mod tests {
             vec!["--desde", "a", "--deshacer"],
             // C1 de TASK-212d: la recuperacion no planifica la migracion.
             vec!["--simular", "--desde", "a", "--config", "c.yml"],
-            vec!["--plan", hash.as_str(), "--desde", "a", "--inventario", "i.yml"],
+            vec![
+                "--plan",
+                hash.as_str(),
+                "--desde",
+                "a",
+                "--inventario",
+                "i.yml",
+            ],
             vec!["--simular", "--desde", "a", "--desde", "b"],
         ] {
             let i = leer_opciones(&args(&malas)).err();

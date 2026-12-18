@@ -93,7 +93,10 @@ impl Recuperacion {
     /// sha256 de `<sha>`, la punta y las lineas JSON de las acciones: si la
     /// rama de estado se mueve entre `--simular` y `--plan`, cambia.
     fn hash(&self) -> String {
-        let mut lineas = vec![format!("desde={}", self.base), format!("estado={}", self.punta)];
+        let mut lineas = vec![
+            format!("desde={}", self.base),
+            format!("estado={}", self.punta),
+        ];
         lineas.extend(self.acciones().iter().map(|a| a.escribir(true)));
         distribucion::sha256::hex(lineas.join("\n").as_bytes())
     }
@@ -113,9 +116,7 @@ fn al_legado(tareas: &[Tarea016]) -> BTreeMap<String, Vec<(String, String)>> {
     tareas
         .iter()
         .filter_map(|t| match crate::tarea::leer(t.texto.as_deref()?) {
-            Ok(Documento::Formato1(v1, _)) => {
-                Some((t.id.clone(), legado::de_v1(&v1, t.estado)))
-            }
+            Ok(Documento::Formato1(v1, _)) => Some((t.id.clone(), legado::de_v1(&v1, t.estado))),
             _ => None,
         })
         .filter(|(_, e)| !e.is_empty())
@@ -157,7 +158,12 @@ fn sin_legado(texto: &str) -> String {
 /// La relectura antes del commit: `nuevo` se lee como formato 2 con el
 /// `legado:` de `antes` (`previo`) y las entradas `anadidas` detras, y fuera
 /// de ese bloque es `antes` byte a byte.
-fn intacta(antes: &str, nuevo: &str, previo: &[(String, String)], anadidas: &[(String, String)]) -> bool {
+fn intacta(
+    antes: &str,
+    nuevo: &str,
+    previo: &[(String, String)],
+    anadidas: &[(String, String)],
+) -> bool {
     let esperado: Vec<(String, String)> = previo.iter().chain(anadidas).cloned().collect();
     let relectura = matches!(
         crate::tarea::leer(nuevo),
@@ -279,8 +285,7 @@ fn es_base(g: &Git, principal: &Path, base: &str) -> Result<(), Informe> {
     )?;
     let hija = commits.lines().any(|l| {
         l.split_once('\t').is_some_and(|(padres, asunto)| {
-            asunto == historia::ASUNTO_RAMA_FORMATO_2
-                && padres.split(' ').next() == Some(base)
+            asunto == historia::ASUNTO_RAMA_FORMATO_2 && padres.split(' ').next() == Some(base)
         })
     });
     if hija { Ok(()) } else { Err(sin) }
@@ -399,5 +404,104 @@ mod tests {
             "---\r\nid: x\r\nz: 2\r\n---\r\nlegado: no es frontmatter\r\n"
         );
         assert_eq!(sin_legado("---\nid: x\n---\n"), "---\nid: x\n---\n");
+    }
+
+    /// La relectura mira tambien el `legado:` escrito: el de antes y las
+    /// anadidas detras, en ese orden; otro orden u otro valor no pasa aunque
+    /// lo de fuera sea igual.
+    #[test]
+    fn intacta_relee_el_legado() {
+        use crate::tarea::{Cuerpo, Tarea};
+        let md = Tarea::nueva("TASK-001", "Uno", "2026-12-18").escribir(&Cuerpo::plantilla());
+        let con = |bloque: &str| {
+            md.replacen(
+                "dependencias: []\n",
+                &format!("dependencias: []\n{bloque}"),
+                1,
+            )
+        };
+        let antes = con("legado:\n  a: 1\n");
+        let e = |k: &str, v: &str| (k.to_owned(), format!("{k}: {v}\n"));
+        let (previo, anadidas) = ([e("a", "1")], [e("b", "2")]);
+        assert!(intacta(
+            &antes,
+            &con("legado:\n  a: 1\n  b: 2\n"),
+            &previo,
+            &anadidas
+        ));
+        for malo in [
+            "legado:\n  b: 2\n  a: 1\n",
+            "legado:\n  a: 3\n  b: 2\n",
+            "legado:\n  a: 1\n",
+        ] {
+            assert!(!intacta(&antes, &con(malo), &previo, &anadidas), "{malo}");
+        }
+    }
+
+    /// C1 de TASK-212d, guarda antes del commit: una tarea que al
+    /// reescribirse cambiaria fuera de `legado:` (un comentario o `\r\n` en
+    /// el frontmatter, que `escribir` no conserva) para con `reescritura`;
+    /// un blob que no es UTF-8, con `no-utf8`; una que no es de formato 2,
+    /// con `ilegible`. La que no esta sale `ausente` y la que ya lo tiene
+    /// todo no sale.
+    #[test]
+    fn por_anadir_para_antes_de_escribir() {
+        use crate::estado::prueba::estado;
+        use crate::tarea::{Cuerpo, Tarea};
+        let md = Tarea::nueva("TASK-001", "Uno", "2026-12-18").escribir(&Cuerpo::plantilla());
+        let entradas = vec![(
+            "revision_codex".to_owned(),
+            "revision_codex: false\n".to_owned(),
+        )];
+        let origen: BTreeMap<String, Vec<(String, String)>> = ["TASK-001", "TASK-002"]
+            .into_iter()
+            .map(|id| (id.to_owned(), entradas.clone()))
+            .collect();
+        let motivo =
+            |texto: String| match por_anadir("b", "p", &origen, &estado(&[("TASK-001", texto)])) {
+                Err(Fallo::Rechazada { motivo, .. }) => motivo,
+                otro => format!("{otro:?}"),
+            };
+        let comentado = md.replacen("sprint: 0\n", "sprint: 0 # nota\n", 1);
+        assert_ne!(comentado, md);
+        assert_eq!(motivo(comentado), "reescritura");
+        let crlf = md.replacen("tipo: \"feature\"\n", "tipo: \"feature\"\r\n", 1);
+        assert_ne!(crlf, md);
+        assert_eq!(motivo(crlf), "reescritura");
+        assert_eq!(motivo(md.replacen("Uno", "U\u{FFFD}no", 1)), "no-utf8");
+        assert_eq!(motivo("---\nid: TASK-001\n---\n".to_owned()), "ilegible");
+
+        let r = por_anadir("b", "p", &origen, &estado(&[("TASK-001", md.clone())])).unwrap();
+        let esperado = md.replacen(
+            "dependencias: []\n",
+            "dependencias: []\nlegado:\n  revision_codex: false\n",
+            1,
+        );
+        assert_eq!(
+            r.tareas,
+            [Recuperada {
+                ruta: "TASK-001/tarea.md".to_owned(),
+                claves: vec!["revision_codex".to_owned()],
+                texto: esperado.clone(),
+            }]
+        );
+        assert_eq!(
+            r.ausentes,
+            [(
+                "TASK-002/tarea.md".to_owned(),
+                vec!["revision_codex".to_owned()]
+            )]
+        );
+        let ya = por_anadir("b", "p", &origen, &estado(&[("TASK-001", esperado)])).unwrap();
+        assert!(ya.tareas.is_empty());
+        // La punta entra en el hash.
+        assert_ne!(
+            r.hash(),
+            Recuperacion {
+                punta: "q".to_owned(),
+                ..r.clone()
+            }
+            .hash()
+        );
     }
 }
