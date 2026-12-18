@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -30,3 +30,9 @@ Estrategia de Carlos (2026-12-18, patron estrangulador): tc2 y TaskCode legacy 0
 - [ ] En un proyecto migrado a tc2, los hooks y la status line del plugin TaskCode 0.23 no escriben, no bloquean ni mueven nada, con test
 - [ ] En un proyecto sin migrar, tc2 no actua (ni hooks ni status line) y la 0.23 se comporta igual que antes, con test
 - [ ] tc2 doctor en un proyecto migrado avisa si queda algo de la 0.23 activo en el
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-18T22:34:53Z | plan | automatico | persona | 0.22.0 |
