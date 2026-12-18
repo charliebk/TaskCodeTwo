@@ -20,7 +20,9 @@
 //! se escribira y `formato`, el de la config de la 2.0 que sale de la de la
 //! 0.16 y de la que declara el proyecto con `--config` (`a-declarar` sin
 //! ella). El legado de ficheros (TASK-212b) da una accion por fichero que
-//! va a `legado/` de la rama de estado, con su `blob=` o su `hash=`.
+//! va a `legado/` de la rama de estado, con su `blob=` o su `hash=`. El
+//! informe de `--informe --desde <sha>` (TASK-212c), que compara el origen
+//! con lo escrito sin escribir nada, esta en [`informe`].
 //!
 //! La orden la despacha `actualizar` sin `--cli` (`--cli` es la
 //! autoactualizacion de F2-12, [`crate::actualizar_cli`]).
@@ -31,6 +33,7 @@ mod criterio;
 mod deshacer;
 pub mod formato2;
 pub mod historia;
+mod informe;
 pub mod legado;
 mod marcador;
 
@@ -641,6 +644,14 @@ fn config_invalida(error: crate::i18n::Mensaje) -> Informe {
     declarado_invalido("config", &txt::CONFIG_INVALIDA, error)
 }
 
+/// La config de la 0.16 que la 0.16 rechaza: `rechazada motivo=config-016`
+/// (la del plan y la del origen de `--informe`, TASK-212c).
+fn config_016(error: crate::i18n::Mensaje) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "config-016")
+        .diagnostico(crate::i18n::Mensaje::nuevo(&txt::CONFIG_016).con_mensaje("error", error))
+}
+
 /// Un inventario que no vale: `error motivo=inventario`.
 fn inventario_invalido(error: crate::i18n::Mensaje) -> Informe {
     declarado_invalido("inventario", &txt::INVENTARIO_INVALIDO, error)
@@ -694,6 +705,17 @@ fn adopcion(
     Ok(acciones)
 }
 
+/// El texto de la config de `vista`, si la tiene: la que lee el plan y el
+/// origen de `--informe` (TASK-212c).
+fn texto_config(vista: &Vista<'_>) -> Result<Option<String>, Informe> {
+    Ok(vista
+        .leer_varios(&[CONFIG.to_owned()])
+        .map_err(error_de)?
+        .into_iter()
+        .next()
+        .flatten())
+}
+
 /// El plan de migracion del repo de `dir`, sin escribir nada. Con
 /// `inventario`, el bloque «hecho a mano» (F1-11).
 pub fn planificar(
@@ -724,12 +746,7 @@ fn planificar_sobre(
     declarada: Option<&str>,
 ) -> Result<Plan, Informe> {
     let vista = Vista::nueva(g, principal, Some(c.clone())).map_err(|i| i.renombrado(NOMBRE))?;
-    let texto_config = vista
-        .leer_varios(&[CONFIG.to_owned()])
-        .map_err(error_de)?
-        .into_iter()
-        .next()
-        .flatten();
+    let texto_config = texto_config(&vista)?;
     let mut plan = Plan {
         base: Some(c.clone()),
         ..Plan::default()
@@ -756,11 +773,8 @@ fn planificar_sobre(
     }
     // La 0.16 rechaza su config si una linea no vale (TASK-064b): migrarla
     // tal cual inventaria claves que la 0.16 nunca leyo.
-    let plana = formato2::plana_016(texto_config.as_deref().unwrap_or_default()).map_err(|e| {
-        Informe::nuevo(NOMBRE, Resultado::Rechazada)
-            .con("motivo", "config-016")
-            .diagnostico(crate::i18n::Mensaje::nuevo(&txt::CONFIG_016).con_mensaje("error", e))
-    })?;
+    let plana =
+        formato2::plana_016(texto_config.as_deref().unwrap_or_default()).map_err(config_016)?;
     let convertida = declarada
         .map(|d| formato2::config(texto_config.as_deref().unwrap_or_default(), d))
         .transpose()
@@ -811,20 +825,26 @@ fn precondiciones_del_arbol(
     Ok(())
 }
 
-/// Lo que pide la orden: simular, validar el plan de un hash o deshacer
-/// la migracion ya mergeada (TASK-200).
+/// Lo que pide la orden: simular, validar el plan de un hash, deshacer
+/// la migracion ya mergeada (TASK-200) o el informe de lo que conserva
+/// (TASK-212c).
 enum Modo {
     Simular,
     Plan(String),
     Deshacer,
+    Informe,
 }
 
-/// El modo y las rutas de `--inventario` y `--config`.
+/// El modo, las rutas de `--inventario` y `--config` y el commit de
+/// `--desde` (el de la 0.16 de la migracion; decision de Carlos en
+/// TASK-212c: en `Opciones` y no en el modo, porque TASK-212d lo usa tambien
+/// con `--plan`).
 #[derive(Default)]
 struct Opciones {
     modo: Option<Modo>,
     inventario: Option<PathBuf>,
     config: Option<PathBuf>,
+    desde: Option<String>,
 }
 
 /// Si `h` tiene la forma de un hash de plan: sha256 en hexadecimal.
@@ -832,10 +852,12 @@ fn es_hash(h: &str) -> bool {
     h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-/// Lee `--simular`, `--plan <hash>` o `--deshacer` (uno de los tres), y
-/// `--inventario <ruta>` y `--config <ruta>`, en cualquier orden y cada una
-/// una vez (sin `--json`). `--deshacer` va solo: no planifica, asi que
-/// `--inventario` y `--config` no le dicen nada (TASK-200).
+/// Lee `--simular`, `--plan <hash>`, `--deshacer` o `--informe` (uno de los
+/// cuatro), y `--inventario <ruta>`, `--config <ruta>` y `--desde <sha>`, en
+/// cualquier orden y cada una una vez (sin `--json`). `--deshacer` va solo:
+/// no planifica, asi que `--inventario` y `--config` no le dicen nada
+/// (TASK-200). `--informe` exige `--desde` y tampoco planifica; `--desde`
+/// solo va con `--informe` (TASK-212c).
 fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
     let uso = || {
         Informe::nuevo(NOMBRE, Resultado::Uso)
@@ -861,6 +883,17 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
                 o.modo = Some(Modo::Deshacer);
                 continue;
             }
+            "--informe" if o.modo.is_none() => {
+                o.modo = Some(Modo::Informe);
+                continue;
+            }
+            "--desde" if o.desde.is_none() => match resto.next() {
+                Some(d) if !d.is_empty() && !d.starts_with('-') => {
+                    o.desde = Some(d.clone());
+                    continue;
+                }
+                _ => return Err(uso()),
+            },
             "--plan" if o.modo.is_none() => match resto.next() {
                 Some(h) if es_hash(h) => {
                     o.modo = Some(Modo::Plan(h.to_ascii_lowercase()));
@@ -877,9 +910,13 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
             _ => return Err(uso()),
         }
     }
+    let planifica = o.inventario.is_some() || o.config.is_some();
     match o.modo {
         None => Err(uso()),
-        Some(Modo::Deshacer) if o.inventario.is_some() || o.config.is_some() => Err(uso()),
+        Some(Modo::Deshacer) if planifica => Err(uso()),
+        Some(Modo::Informe) if planifica || o.desde.is_none() => Err(uso()),
+        Some(Modo::Informe) => Ok(o),
+        Some(_) if o.desde.is_some() => Err(uso()),
         Some(_) => Ok(o),
     }
 }
@@ -904,6 +941,10 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
     };
     if matches!(o.modo, Some(Modo::Deshacer)) {
         return deshacer::orden(g, dir).salida_en(json, idioma);
+    }
+    // Solo lee: ni `preparar_aplicacion` (cerrojo, marcador) ni `planificar`.
+    if let (Some(Modo::Informe), Some(desde)) = (&o.modo, &o.desde) {
+        return informe::orden(g, dir, desde).salida_en(json, idioma);
     }
     let (modo, plan, aplicacion) = match planificar_orden(g, dir, o) {
         Ok(r) => r,
@@ -1192,7 +1233,9 @@ mod tests {
     }
 
     /// C1 de TASK-200a: `--deshacer` va solo; con `--plan`, `--simular`,
-    /// `--config`, `--inventario` o repetido, `uso`.
+    /// `--config`, `--inventario` o repetido, `uso`. C1 de TASK-212c:
+    /// `--informe` va con `--desde <sha>` y nada mas que planifique o sea
+    /// otro modo; `--desde` sin `--informe`, sin valor o repetido, `uso`.
     #[test]
     fn deshacer_excluyente() {
         let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -1201,6 +1244,42 @@ mod tests {
             leer_opciones(&args(&["--deshacer"])).map(|o| o.modo),
             Ok(Some(Modo::Deshacer))
         ));
+        for buenas in [
+            ["--informe", "--desde", "abc1234"],
+            ["--desde", "abc1234", "--informe"],
+        ] {
+            assert!(
+                matches!(
+                    leer_opciones(&args(&buenas)).map(|o| (o.modo, o.desde)),
+                    Ok((Some(Modo::Informe), Some(d))) if d == "abc1234"
+                ),
+                "{buenas:?}"
+            );
+        }
+        for malas in [
+            vec!["--informe"],
+            vec!["--informe", "--desde"],
+            vec!["--informe", "--desde", "--simular"],
+            vec!["--informe", "--desde", "a", "--desde", "b"],
+            vec!["--informe", "--desde", "a", "--plan", hash.as_str()],
+            vec!["--plan", hash.as_str(), "--informe", "--desde", "a"],
+            vec!["--informe", "--desde", "a", "--simular"],
+            vec!["--informe", "--desde", "a", "--deshacer"],
+            vec!["--deshacer", "--informe", "--desde", "a"],
+            vec!["--informe", "--desde", "a", "--config", "c.yml"],
+            vec!["--informe", "--desde", "a", "--inventario", "i.yml"],
+            vec!["--informe", "--informe", "--desde", "a"],
+            vec!["--simular", "--desde", "a"],
+            vec!["--plan", hash.as_str(), "--desde", "a"],
+            vec!["--deshacer", "--desde", "a"],
+        ] {
+            let i = leer_opciones(&args(&malas)).err();
+            assert_eq!(
+                i.as_ref().map(|i| (i.resultado, i.valor("motivo"))),
+                Some((Resultado::Uso, Some("argumentos"))),
+                "{malas:?}"
+            );
+        }
         for malas in [
             vec!["--deshacer", "--plan", hash.as_str()],
             vec!["--plan", hash.as_str(), "--deshacer"],

@@ -184,19 +184,15 @@ pub(crate) fn leer_blobs(
         rutas.iter().partition(|r| !r.contains(['\n', '\r']));
     let mut leidos: std::collections::HashMap<&str, Option<String>> =
         std::collections::HashMap::new();
-    if !en_lote.is_empty() {
-        let entrada: String = en_lote.iter().map(|r| format!("{commit}:{r}\n")).collect();
-        let sub = Subcomando::CatFile;
-        let s = exigida(
-            op,
-            sub,
-            git.ejecutar_con_entrada(dir, sub, &["--batch"], entrada.as_bytes()),
-        )?;
-        let contenidos = partir_batch(&s.stdout, en_lote.len()).ok_or_else(|| {
-            Informe::nuevo(op, Resultado::Error).diagnostico(&txt::CAT_FILE_INCOMPLETO)
-        })?;
-        leidos.extend(en_lote.iter().copied().zip(contenidos));
-    }
+    let nombres: Vec<String> = en_lote.iter().map(|r| format!("{commit}:{r}")).collect();
+    let contenidos = leer_objetos(git, dir, op, &nombres)?;
+    leidos.extend(
+        en_lote.iter().copied().zip(
+            contenidos
+                .into_iter()
+                .map(|c| c.map(|b| String::from_utf8_lossy(&b).into_owned())),
+        ),
+    );
     for r in sueltas {
         leidos.insert(r, Some(leer_blob(git, dir, op, commit, r)?));
     }
@@ -206,11 +202,54 @@ pub(crate) fn leer_blobs(
         .collect())
 }
 
+/// Los bytes de los blobs que nombran `nombres` (`<commit>:<ruta>` o un
+/// objeto), tal cual y en el mismo orden, con un solo `git cat-file
+/// --batch`; `None` si no existe o no es un blob. La lectura que comparten
+/// [`leer_blobs`] (texto) y el informe de `tc2 actualizar`, que compara
+/// bytes que pueden no ser UTF-8 (TASK-212c). Un nombre con salto de linea
+/// no cabe en la lista de stdin: da `None`. Sin nombres no lanza nada.
+pub(crate) fn leer_objetos(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    nombres: &[String],
+) -> Paso<Vec<Option<Vec<u8>>>> {
+    let cabe = |r: &String| !r.contains(['\n', '\r']);
+    let entrada: String = nombres
+        .iter()
+        .filter(|r| cabe(r))
+        .map(|r| format!("{r}\n"))
+        .collect();
+    if entrada.is_empty() {
+        return Ok(vec![None; nombres.len()]);
+    }
+    let sub = Subcomando::CatFile;
+    let s = exigida(
+        op,
+        sub,
+        git.ejecutar_con_entrada(dir, sub, &["--batch"], entrada.as_bytes()),
+    )?;
+    let n = nombres.iter().filter(|r| cabe(r)).count();
+    let mut leidos = partir_batch(&s.stdout, n)
+        .ok_or_else(|| Informe::nuevo(op, Resultado::Error).diagnostico(&txt::CAT_FILE_INCOMPLETO))?
+        .into_iter();
+    Ok(nombres
+        .iter()
+        .map(|r| {
+            if cabe(r) {
+                leidos.next().flatten()
+            } else {
+                None
+            }
+        })
+        .collect())
+}
+
 /// Parte la salida de `cat-file --batch` en `n` objetos: por cada uno,
 /// `<sha> <tipo> <bytes>\n<contenido>\n`, o `<nombre> missing\n` (o
 /// `ambiguous`, o `<sha> submodule` en un gitlink). Solo los
-/// `blob` dan contenido. `None` si la salida no tiene esa forma.
-fn partir_batch(salida: &[u8], n: usize) -> Option<Vec<Option<String>>> {
+/// `blob` dan contenido, en bytes. `None` si la salida no tiene esa forma.
+fn partir_batch(salida: &[u8], n: usize) -> Option<Vec<Option<Vec<u8>>>> {
     let mut v = Vec::with_capacity(n);
     let mut resto = salida;
     for _ in 0..n {
@@ -232,7 +271,7 @@ fn partir_batch(salida: &[u8], n: usize) -> Option<Vec<Option<String>>> {
             return None;
         }
         resto = resto.get(bytes + 1..)?;
-        v.push((tipo == "blob").then(|| String::from_utf8_lossy(contenido).into_owned()));
+        v.push((tipo == "blob").then(|| contenido.to_vec()));
     }
     resto.is_empty().then_some(v)
 }
@@ -655,17 +694,17 @@ mod tests {
         let s = b"abc blob 5\nhola\n\nx:no missing\ndef tree 3\nabc\nghi blob 0\n\n";
         assert_eq!(
             partir_batch(s, 4),
-            Some(vec![
-                Some("hola\n".to_owned()),
-                None,
-                None,
-                Some(String::new())
-            ])
+            Some(vec![Some(b"hola\n".to_vec()), None, None, Some(Vec::new())])
         );
         // Un gitlink: sin contenido y sin tamano (IMP-3 de TASK-186).
         assert_eq!(
             partir_batch(b"abc submodule\nghi blob 1\nx\n", 2),
-            Some(vec![None, Some("x".to_owned())])
+            Some(vec![None, Some(b"x".to_vec())])
+        );
+        // TASK-212c: los bytes tal cual, tambien los que no son UTF-8.
+        assert_eq!(
+            partir_batch(b"abc blob 2\n\xF1\n\n", 1),
+            Some(vec![Some(vec![0xF1, b'\n'])])
         );
         // Bytes que no casan con el tamano, de mas o de menos: no se entiende.
         assert_eq!(partir_batch(b"abc blob 9\nhola\n", 1), None);
@@ -678,7 +717,7 @@ mod tests {
         let mut m = format!("abc blob {}\n", t.len()).into_bytes();
         m.extend_from_slice(t);
         m.push(b'\n');
-        assert_eq!(partir_batch(&m, 1), Some(vec![Some("a ñ".to_owned())]));
+        assert_eq!(partir_batch(&m, 1), Some(vec![Some(t.to_vec())]));
     }
 
     #[test]
