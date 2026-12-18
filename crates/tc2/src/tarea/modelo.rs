@@ -1316,6 +1316,7 @@ mod tests {
             "legado:\n  \"x\": 1\n",
             "legado:\n  - x\n",
             "legado:\n x: 1\n",
+            "legado:\n  x:y: 1\n",
         ] {
             let texto = base.replacen(
                 "dependencias: []\n",

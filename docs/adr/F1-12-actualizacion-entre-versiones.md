@@ -906,7 +906,7 @@ Lo que queda abierto:
 Decisión de Carlos del 2026-12-17: sustituir TaskCode 0.16/0.2x por la 2.0
 **sin perder ningún dato**; lo que la 2.0 traduce se traduce y lo que no usa
 queda legible en un **legado**. Esta adenda revisa la decisión 2 en ese punto:
-hoy `tc2 actualizar` retira `revision_codex` y `ultimo_commit_revisado`
+antes de TASK-212a, `tc2 actualizar` retiraba `revision_codex` y `ultimo_commit_revisado`
 (`migrar.rs:64`, `Tarea::desde_v1` en `tarea/modelo.rs:685`) y 28 claves de la
 config (`formato2::Destino::Retirar`, `migrar/formato2.rs:41` y `:197`,
 acción `retirar` en `migrar.rs:412`), no copia los comentarios de la config
@@ -968,19 +968,19 @@ forma del formato 2; aquí solo se dice a dónde va cada dato.
 | 22 | `fm:agente_revisor` | frontmatter | TaskCode | `roles.revision.agente` (`modelo.rs:708`) | traducido | mismo valor en la nueva ruta | TASK-212 |
 | 23 | `fm:skills_recomendados` | frontmatter | TaskCode | `roles.implementacion.skills` | traducido | mismo valor en la nueva ruta | TASK-212 |
 | 24 | `fm:regla_seleccion_skill` | frontmatter | TaskCode | `roles.implementacion.regla` | traducido | mismo valor en la nueva ruta | TASK-212 |
-| 25 | `fm:ultimo_commit_revisado` | frontmatter | TaskCode | hoy se retira (`migrar.rs:64`); pasa a `legado.ultimo_commit_revisado` | legado | `--informe` campo a campo; hoy `null` en 1200/1200 de Topoplanet y 250/250 de TaskCodeTwo | TASK-212 |
-| 26 | `fm:revision_codex` | frontmatter | TaskCode | hoy se retira (`migrar.rs:64`); pasa a `legado.revision_codex` | legado | `--informe`; hoy `false` en 1200/1200 y 250/250 | TASK-212 |
+| 25 | `fm:ultimo_commit_revisado` | frontmatter | TaskCode | se retiraba hasta TASK-212a (`RETIRADAS`, ya borrada); pasa a `legado.ultimo_commit_revisado` (`migrar/legado.rs::de_v1`) | legado | `--informe` campo a campo; hoy `null` en 1200/1200 de Topoplanet y 250/250 de TaskCodeTwo | TASK-212 |
+| 26 | `fm:revision_codex` | frontmatter | TaskCode | se retiraba hasta TASK-212a (`RETIRADAS`, ya borrada); pasa a `legado.revision_codex` (`migrar/legado.rs::de_v1`) | legado | `--informe`; hoy `false` en 1200/1200 y 250/250 | TASK-212 |
 | 27 | `fm:tokens_diseno` | frontmatter | TaskCode | `tokens_diseno` | traducido | igual | TASK-212 |
 | 28 | `fm:tokens_implementacion` | frontmatter | TaskCode | `tokens_implementacion` | traducido | igual | TASK-212 |
 | 29 | `fm:tokens_revision` | frontmatter | TaskCode | `tokens_revision` | traducido | igual | TASK-212 |
 | 30 | `fm:creado` | frontmatter | TaskCode | `creado` | traducido | igual | TASK-212 |
 | 31 | `fm:actualizado` | frontmatter | TaskCode | `actualizado` | traducido | igual | TASK-212 |
 | 32 | `fm:dependencias` | frontmatter | persona | `dependencias` | traducido | igual | TASK-212 |
-| 33 | `fm:<otra>` | cualquier otra clave de primer nivel (`zonas`, `hito`, las de versiones fuera de la muestra) | persona o TaskCode | hoy se conserva cruda como desconocida (`modelo.rs:723`, `:1141`); pasa a `legado` | legado | `claves_desconocidas()` vacío tras migrar; si no, `doctor` avisa | TASK-212 |
+| 33 | `fm:<otra>` | cualquier otra clave de primer nivel (`zonas`, `hito`, las de versiones fuera de la muestra) | persona o TaskCode | se conservaba cruda como desconocida hasta TASK-212a; pasa a `legado` (`migrar/legado.rs::de_v1`) | legado | `claves_desconocidas()` vacío tras migrar; si no, `doctor` avisa | TASK-212 |
 | 34 | `.taskcode/config.yml` | config plana de la 0.16, entera, con sus comentarios `#` (20 líneas de comentario en Topoplanet, que `plana_016` salta) | persona | valores: filas `cfg:`; texto entero: `legado/.taskcode/config.yml`, byte a byte | legado | hash en legado = `git show <previo>:.taskcode/config.yml` | TASK-212 |
 | 35 | `.taskcode/config-2.yml` | config de formato 2 que el proyecto declara para `--config` (solo Topoplanet, TASK-1177b; borrada en feff595), 17 líneas de comentario | persona | valores en `.taskcode/config.yml` de formato 2; texto entero en `legado/.taskcode/config-2.yml` | traducido | hash `formato=` del plan; `git show <previo>:.taskcode/config-2.yml` | TASK-212 |
 | 36 | `.taskcode/doctor-deploy.yml` | capa del proyecto de `taskctl doctor-deploy` (0.2x); no está en las muestras | persona | sin equivalente: `legado/.taskcode/doctor-deploy.yml`; en `develop` no se toca | legado | mismo hash en legado | TASK-212, TASK-093 |
-| 37 | `cfg:comando_verificacion` | config plana | persona | `verificacion.comando` (`formato2.rs:19`) | traducido | acción `renombrar a=verificacion.comando` | — |
+| 37 | `cfg:comando_verificacion` | config plana | persona | `verificacion.comando` (`migrar/legado.rs`, `FILAS`) | traducido | acción `renombrar a=verificacion.comando` | — |
 | 38 | `cfg:timeout_verificacion` | config plana | persona | `verificacion.perfiles.completa.timeout` | traducido | acción `renombrar` | — |
 | 39 | `cfg:modo_flujo` | config plana | persona | `modo_flujo` (`Destino::Conservar`) | traducido | acción `conservar` | — |
 | 40 | `cfg:tope_rondas` | config plana | persona | `tope_rondas` (`Destino::Conservar`) | traducido | acción `conservar` | — |
@@ -1026,8 +1026,8 @@ forma del formato 2; aquí solo se dice a dónde va cada dato.
 | 80 | `<plugin>/hooks/hooks.json` | hooks `Stop`, `SubagentStop`, `PreToolUse` del plugin 0.2x (en la caché del plugin, no en el proyecto) | TaskCode (máquina) | sin dato propio: lo que escriben ya tiene fila (`## Coste` en el cuerpo, `.git/taskcode/`); la 2.0 trae los suyos | regenerado | ningún hook de `settings.json` de usuario ni de proyecto nombra `taskctl` (comprobado) | TASK-093 |
 | 81 | `~/.claude/settings.json#statusLine` | la instala `taskctl doctor` con su flag, con copia de `settings.json` | TaskCode (máquina) | no se toca; la 2.0 propone la suya en `.claude/settings.local.json` del proyecto para pegarla a mano (`init/inventario.rs:428`, `motivo=pegar-a-mano`) y su desinstalacion solo quita la propia (`desinstalar/maquina.rs:490-497`) | regenerado | `statusLine.command` antes y después | TASK-093 |
 | 82 | `feature/task-*` | ramas de tarea, merges `--no-ff` y tags del Git-Flow de la 0.16 | proyecto | se quedan en el repo | del-proyecto | `git for-each-ref` igual antes y después | — |
-| 83 | `docs/METRICAS.md` | lo escribe el plugin 0.2x (`metricas.ts:127` de la 0.23); no está en las muestras | TaskCode | `legado/docs/METRICAS.md`; en `develop` sigue igual | legado | hash en legado | TASK-212b, TASK-093 |
-| 84 | `docs/registro-puertas.md` | lo escribe el plugin 0.2x (`finish-verificacion.ts:116` de la 0.23); no está en las muestras | TaskCode | `legado/docs/registro-puertas.md`; en `develop` sigue igual | legado | hash en legado | TASK-212b, TASK-093 |
+| 83 | `docs/METRICAS.md` | lo escribe el plugin 0.2x (`metricas.ts:129` de la 0.23); no está en las muestras | TaskCode | `legado/docs/METRICAS.md`; en `develop` sigue igual | legado | hash en legado | TASK-212b, TASK-093 |
+| 84 | `docs/registro-puertas.md` | lo escribe el plugin 0.2x (`fs/registro-puertas.ts:23`, llamado desde `finish-verificacion.ts`, de la 0.23); no está en las muestras | TaskCode | `legado/docs/registro-puertas.md`; en `develop` sigue igual | legado | hash en legado | TASK-212b, TASK-093 |
 | 85 | `docs/doctor-deploy/**` | lo escribe `taskctl doctor-deploy` (0.2x; `doctor-deploy.ts:13`, `:228` de la 0.23); no está en las muestras | TaskCode | `legado/docs/doctor-deploy/**`; en `develop` sigue igual | legado | hash en legado, por fichero | TASK-212b, TASK-093 |
 
 Recuento: 85 filas, ninguna sin destino; 35 traducido, 43 legado, 3
