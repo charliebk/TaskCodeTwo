@@ -154,6 +154,13 @@ pub struct Contexto<'a> {
     pub catalogo: Catalogo<'a>,
     /// Generador de `ROADMAP.md`, si lo hay.
     pub roadmap: Option<Roadmap<'a>>,
+    /// Con `Some(sha)`, aborto estricto (TASK-212d, decision de Carlos): la
+    /// operacion solo se escribe sobre `sha`. Si la rama de estado de un
+    /// intento no es ese commit (de entrada, o en el primer reintento tras un
+    /// push rechazado) sale `rechazada motivo=ref-cambiada` sin reintentar
+    /// mas, y su commit no lleva las pendientes de otras ordenes (se quedan
+    /// para la siguiente transaccion).
+    pub exacta: Option<String>,
 }
 
 impl<'a> Contexto<'a> {
@@ -171,6 +178,7 @@ impl<'a> Contexto<'a> {
             politica: Politica::default(),
             catalogo,
             roadmap,
+            exacta: None,
         }
     }
 }
@@ -356,12 +364,31 @@ fn intento(
         commit_de(git, principal, OP, &rama_local())?
     };
 
+    // Aborto estricto (TASK-212d): solo sobre el commit esperado. En un
+    // reintento la base ya es otra, asi que se para ahi.
+    if let Some(esperada) = &c.exacta
+        && base.as_deref() != Some(esperada.as_str())
+    {
+        let leida = base.as_deref().map_or_else(|| "-".to_owned(), corto);
+        return Ok(Intento::Hecho(
+            informe(Resultado::Rechazada, op)
+                .con("motivo", "ref-cambiada")
+                .con("esperada", corto(esperada))
+                .con("leida", leida.clone())
+                .diagnostico(
+                    Mensaje::nuevo(&txt::REF_CAMBIADA)
+                        .con("esperada", corto(esperada))
+                        .con("leida", leida),
+                ),
+        ));
+    }
     let mut vista = Vista::nueva(git, principal, base.clone())?;
     let mut anotaciones = Vec::new();
     let mut destinos = Vec::new();
     let firmado = op.sello() != Sello::Normal;
-    // Un commit firmado lleva solo lo que firma la persona (D4a).
-    if remoto && !firmado {
+    // Un commit firmado lleva solo lo que firma la persona (D4a); con aborto
+    // estricto, solo lo de la operacion (TASK-212d).
+    if remoto && !firmado && c.exacta.is_none() {
         for p in pendientes::listar(git, principal)? {
             let reconstruida = p.anotacion.as_deref().and_then(|a| (c.catalogo)(a));
             let Some(o) = reconstruida else {
