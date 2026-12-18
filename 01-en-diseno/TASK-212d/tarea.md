@@ -7,7 +7,7 @@ etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -39,6 +39,7 @@ El ensayo en la copia de Topoplanet (1200 tareas, 2400 claves) sale a una tarea 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-18T11:50:32Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-18T11:59:52Z | approve | automatico | persona | 0.22.0 |
 
 ## Coste
 
