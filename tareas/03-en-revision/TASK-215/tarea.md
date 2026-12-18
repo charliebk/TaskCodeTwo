@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: media
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-215-ensayo-de-recuperacion-del-legado-en-una
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 629640
-tokens_implementacion: null
+tokens_implementacion: 3541013
 tokens_revision: null
 creado: 2026-12-18
 actualizado: 2026-12-18
@@ -51,12 +51,15 @@ Pendiente: H2 de la 212d (`--simular` sin aviso con el remoto inalcanzable) sigu
 | 2026-12-18T14:45:01Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T14:49:30Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T14:49:31Z | start | automatico | persona | 0.22.0 |
+| 2026-12-18T14:56:53Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-18T14:48:57Z | diseno | agente:a5bdf23ef666cec6a,a009c8a73c43797dc,aed4ca1df7564ad5a | 42 | 116231 | 490417 | 22950 | 23 | 629640 | - | - |
+| 2026-12-18T14:56:53Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 10 | 10518 | 700276 | 5600 | 0 | 716404 | - | - |
+| 2026-12-18T14:56:53Z | implementacion | agente:a31110afcfc6e29a5 | 56 | 118069 | 2685426 | 21058 | 5 | 2824609 | - | - |
 
 ## Autorrevision
 
