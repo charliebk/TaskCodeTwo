@@ -7,7 +7,7 @@ etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 2760394
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-17
@@ -37,3 +37,10 @@ Las capas `campos` y `ficheros`, y `Modo::Informe { desde }` en solo lectura, co
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-18T09:36:03Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-18T09:44:07Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18T09:43:18Z | diseno | agente:a2e2f8ffe8e0ba4bc,a3222810a1c431e48,a93a765c110c30e1b,a4fb1ad63741696ca | 110 | 287693 | 2423254 | 49337 | 84 | 2760394 | - | - |
