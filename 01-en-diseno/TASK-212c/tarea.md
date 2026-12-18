@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-17
-actualizado: 2026-12-17
+actualizado: 2026-12-18
 dependencias: [TASK-212b]
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Las capas `campos` y `ficheros`, y `Modo::Informe { desde }` en solo lectura, co
 ## Criterios de aceptacion
 - [ ] `tc2 actualizar --informe` solo lee y compara, por tarea, campo y fichero, el origen con lo escrito en la rama de estado (leido con git, no recalculado), y termina en `perdidos=0` mostrando los recuentos del origen, o sale distinto de 0 con cada `TASK-NNN#campo` perdido
 - [ ] Con el interruptor de prueba que suelta un campo, o uno que altera un valor, `--informe` da `perdidos=1` dentro de la suite; con una base sin tareas ni config plana se para con motivo, con test
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-18T09:36:03Z | plan | automatico | persona | 0.22.0 |
