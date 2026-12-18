@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3640675
 tokens_implementacion: 30373627
-tokens_revision: null
+tokens_revision: 3564027
 creado: 2026-12-17
 actualizado: 2026-12-18
 dependencias: [TASK-212a]
@@ -61,9 +61,14 @@ Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs
 | 2026-12-18T00:54:42Z | diseno | agente:ac84eab14e1d968fa,ad25e7e68c39d79a5,a1cf9a2f374a06928,ad9955c7d688f0d33 | 124 | 335869 | 3254018 | 50664 | 92 | 3640675 | - | - |
 | 2026-12-18T02:38:08Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 86698 | 869905 | 5146 | 3 | 961763 | - | - |
 | 2026-12-18T02:38:08Z | implementacion | agente:ad23b2fbab8961247 | 228 | 351127 | 28970625 | 89884 | 35 | 29411864 | - | - |
+| 2026-12-18T02:50:43Z | revision | agente:a0bad3015561f16bc | 22 | 129502 | 1076176 | 12746 | 11 | 1218446 | 1 | rust-wasm-reviewer |
+| 2026-12-18T02:50:43Z | revision | agente:ad0113d0af696fc3c | 40 | 142621 | 2188169 | 14751 | 16 | 2345581 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — ee013c87
 - code-quality-reviewer — ee013c87
 - 4D — ee013c87: helper buscado (crate::glob::compilar, distribucion::sha256::hex, ruta_valida, dir_comun, HASH_DISTINTO, construir_commit_de_entradas), usos buscados (hash-object en git/estado.rs unificado en escribir_blobs para entradas_de_cambios y blobs_de_bytes; cierre valor de historia::movimientos pasado a Accion::valor; estado/montaje.rs:359 justificado como fixture de test; lectura fuera de tareas/ compartida en textos_fuera_de_tareas), criterios citados, 15 tests mutados
+- rust-wasm-reviewer — a11a25e6
+- code-quality-reviewer — a11a25e6
+- 4D ronda 2 — a11a25e6: usos buscados (tiene_token en legado_de_ficheros para lo versionado y .git/taskcode; extra.iter().find en migrar y historia, cambiado a Accion::valor en historia.rs:661; fs::read en leer_git_taskcode), 1 test mutado
