@@ -1,0 +1,32 @@
+---
+id: TASK-219
+titulo: "Migrar CivilBoots y los demas proyectos de Carlos a tc2"
+tipo: feature
+sprint: 9
+etiquetas: []
+complejidad: null
+modelo_sugerido: sonnet
+estado: planificada
+plan_aprobado: false
+rama: feature/task-219-migrar-civilboots-y-los-demas-proyectos
+asignado_a: null
+agente_revisor: general-purpose
+skills_recomendados: []
+regla_seleccion_skill: null
+ultimo_commit_revisado: null
+revision_codex: false
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: 2026-12-18
+actualizado: 2026-12-18
+dependencias: []
+---
+## Objetivo
+
+Estrategia de Carlos (2026-12-18): tras la 2.0.0 y tras Topoplanet (TASK-069b), Carlos migra desde este repo, como una tarea mas, el resto de sus proyectos con TaskCode legacy (CivilBoots y los que haya). Cada repo real se toca solo con su visto bueno.
+
+## Criterios de aceptacion
+- [ ] Lista de los proyectos de la maquina que usan TaskCode legacy, con su ruta
+- [ ] Cada uno migrado con tc2 actualizar --informe en perdidos=0, desinstalar --taskcode --proyecto, las ordenes git rm ejecutadas en un commit y .claude/ sin hooks ni status line de la 0.23, con evidencia y el visto bueno de Carlos
+- [ ] Busqueda final sin rastro de TaskCode legacy en cada proyecto (salvo historial y legado/)
