@@ -177,6 +177,140 @@ const OTRA_FM: usize = 32;
 /// va al legado y el plan lo avisa.
 pub const NO_INVENTARIADO: &str = "no-inventariado";
 
+/// La carpeta del legado de ficheros en la rama de estado (adenda TASK-211,
+/// «Tipos de destino»).
+pub const CARPETA: &str = "legado";
+
+/// La carpeta local de la 0.16 bajo la comun de git (filas 72-77).
+pub const GIT_TASKCODE: &str = ".git/taskcode";
+
+/// Donde va `.git/taskcode/` dentro del legado (filas 72-76): `ruta_valida`
+/// de la rama de estado no admite una parte `.git`.
+const EN_LEGADO_GIT: &str = "git-taskcode";
+
+/// Filas traducidas que ademas guardan su texto entero en el legado: la 35
+/// (`.taskcode/config-2.yml`, «texto entero en `legado/.taskcode/config-2.yml`»
+/// del ADR), decision de Carlos en TASK-212b.
+const TAMBIEN_EN_LEGADO: [u8; 1] = [35];
+
+/// Carpetas bajo las que un fichero sin fila va al legado (regla por
+/// defecto); uno de `tareas/` sin fila viaja con su tarea (`aplanar`).
+const BAJO_TASKCODE: [&str; 2] = [".taskcode/", ".git/taskcode/"];
+
+/// Si la fila es de rutas de fichero: ni `fm:` ni `cfg:` ni las que no son
+/// una ruta del repo (`tarea.md#cuerpo`, `git log -- tareas`,
+/// `<plugin>/...`, `~/...`).
+fn es_de_fichero(x: &Fila) -> bool {
+    !x.patron.starts_with("fm:")
+        && !x.patron.starts_with("cfg:")
+        && !x.patron.contains(['#', ' ', '<', '~'])
+}
+
+/// Las filas de fichero con su patron compilado, una vez por proceso.
+fn globs() -> &'static [(&'static Fila, globset::GlobMatcher)] {
+    static GLOBS: std::sync::OnceLock<Vec<(&'static Fila, globset::GlobMatcher)>> =
+        std::sync::OnceLock::new();
+    GLOBS.get_or_init(|| {
+        FILAS
+            .iter()
+            .filter(|x| es_de_fichero(x))
+            .filter_map(|x| {
+                let g = crate::glob::compilar(x.patron, crate::glob::Mayusculas::Iguales);
+                // Los patrones son constantes: el test `filas_de_fichero`
+                // comprueba que compilan todos.
+                Some((x, g.ok()?))
+            })
+            .collect()
+    })
+}
+
+/// La fila de fichero con la que casa `ruta` (relativa a la raiz del repo;
+/// lo de la carpeta comun, como `.git/taskcode/...`), la primera en orden.
+pub fn fila_fichero(ruta: &str) -> Option<&'static Fila> {
+    globs()
+        .iter()
+        .find(|(_, g)| g.is_match(ruta))
+        .map(|(x, _)| *x)
+}
+
+/// Un fichero que va al legado de la rama de estado.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AlLegado {
+    /// Su ruta en la rama de estado, bajo [`CARPETA`].
+    pub destino: String,
+    /// Falso con la regla por defecto (el plan dice `motivo=no-inventariado`).
+    pub inventariado: bool,
+}
+
+/// Si `ruta` va al legado (TASK-212b) y a donde: las filas de tipo legado,
+/// las de [`TAMBIEN_EN_LEGADO`] y, sin fila, lo de `.taskcode/` y
+/// `.git/taskcode/`. `.git/taskcode/X` va a `legado/git-taskcode/X`; lo demas,
+/// a `legado/<ruta>`.
+pub fn al_legado(ruta: &str) -> Option<AlLegado> {
+    let inventariado = match fila_fichero(ruta) {
+        Some(x) if x.tipo == Tipo::Legado || TAMBIEN_EN_LEGADO.contains(&x.n) => true,
+        Some(_) => return None,
+        None if BAJO_TASKCODE.iter().any(|p| ruta.starts_with(p)) => false,
+        None => return None,
+    };
+    let destino = match ruta
+        .strip_prefix(GIT_TASKCODE)
+        .and_then(|r| r.strip_prefix('/'))
+    {
+        Some(r) => format!("{CARPETA}/{EN_LEGADO_GIT}/{r}"),
+        None => format!("{CARPETA}/{ruta}"),
+    };
+    Some(AlLegado {
+        destino,
+        inventariado,
+    })
+}
+
+/// Lo minimo que sigue a un prefijo de token para contar como uno: los de
+/// GitHub (`ghp_` y 36) y GitLab (`glpat-` y 20) son mas largos; la palabra
+/// sola en una documentacion no para nada.
+const CUERPO_DE_TOKEN: usize = 20;
+
+/// Si `bytes` lleva lo que parece una credencial: un token de GitHub
+/// (`ghp_...`) o de GitLab (`glpat-...`), o una URL `http(s)://` con usuario
+/// (`https://x@...`). Decision de Carlos en TASK-212b: un fichero asi no va
+/// al legado, que se publica con el push de la rama de estado sin vuelta
+/// atras. Mira bytes: vale para lo que no es UTF-8.
+pub fn tiene_token(bytes: &[u8]) -> bool {
+    // Lo que sigue a la posicion `i` y lo que la precede.
+    let tras = |i: usize| bytes.get(i..).unwrap_or_default();
+    let antes = |i: usize| bytes.get(..i).unwrap_or_default();
+    let con_prefijo = |prefijo: &[u8], extra: &[u8]| {
+        bytes.windows(prefijo.len()).enumerate().any(|(i, w)| {
+            w == prefijo
+                && tras(i + prefijo.len())
+                    .iter()
+                    .take_while(|b| b.is_ascii_alphanumeric() || extra.contains(b))
+                    .count()
+                    >= CUERPO_DE_TOKEN
+        })
+    };
+    let es_http = |previo: &[u8]| {
+        [&b"http"[..], b"https"].iter().any(|e| {
+            previo
+                .len()
+                .checked_sub(e.len())
+                .and_then(|desde| previo.get(desde..))
+                .is_some_and(|x| x.eq_ignore_ascii_case(e))
+        })
+    };
+    let url_con_usuario = bytes.windows(3).enumerate().any(|(i, w)| {
+        w == b"://"
+            && es_http(antes(i))
+            && tras(i + 3)
+                .iter()
+                .take_while(|b| !b.is_ascii_whitespace() && !b"/\"'<>`".contains(b))
+                .skip(1)
+                .any(|b| *b == b'@')
+    });
+    con_prefijo(b"ghp_", b"") || con_prefijo(b"glpat-", b"_-") || url_con_usuario
+}
+
 /// La fila de patron `patron`, tal cual.
 fn fila(patron: &str) -> Option<&'static Fila> {
     FILAS.iter().find(|x| x.patron == patron)
@@ -327,5 +461,104 @@ mod tests {
                 inventariada: false
             }
         );
+    }
+
+    /// TASK-212b: toda fila de fichero compila, y cada ruta va a su sitio:
+    /// las de tipo legado y la 35 al legado con su ruta (`.git/taskcode/`
+    /// bajo `git-taskcode/`), la regla por defecto solo bajo `.taskcode/` y
+    /// `.git/taskcode/`, y nada de lo demas (traducido, regenerado,
+    /// del-proyecto o sin fila fuera de esas carpetas).
+    #[test]
+    fn filas_de_fichero() {
+        let de_fichero = FILAS.iter().filter(|x| es_de_fichero(x)).count();
+        assert_eq!(globs().len(), de_fichero);
+        let a = |destino: &str, inventariado: bool| {
+            Some(AlLegado {
+                destino: destino.to_owned(),
+                inventariado,
+            })
+        };
+        for (ruta, esperado) in [
+            (
+                ".taskcode/config.yml",
+                a("legado/.taskcode/config.yml", true),
+            ),
+            (
+                ".taskcode/config-2.yml",
+                a("legado/.taskcode/config-2.yml", true),
+            ),
+            (
+                ".taskcode/doctor-deploy.yml",
+                a("legado/.taskcode/doctor-deploy.yml", true),
+            ),
+            (".taskcode/otro.yml", a("legado/.taskcode/otro.yml", false)),
+            ("docs/BOARD.md", a("legado/docs/BOARD.md", true)),
+            ("docs/INDEX.md", a("legado/docs/INDEX.md", true)),
+            ("docs/METRICAS.md", a("legado/docs/METRICAS.md", true)),
+            (
+                "docs/registro-puertas.md",
+                a("legado/docs/registro-puertas.md", true),
+            ),
+            (
+                "docs/doctor-deploy/a/b.md",
+                a("legado/docs/doctor-deploy/a/b.md", true),
+            ),
+            (
+                ".git/taskcode/gitflow/gitflow-2026-11-16.log",
+                a("legado/git-taskcode/gitflow/gitflow-2026-11-16.log", true),
+            ),
+            (
+                ".git/taskcode/puertas.log",
+                a("legado/git-taskcode/puertas.log", true),
+            ),
+            (
+                ".git/taskcode/progreso-contador",
+                a("legado/git-taskcode/progreso-contador", true),
+            ),
+            (
+                ".git/taskcode/otro/x.txt",
+                a("legado/git-taskcode/otro/x.txt", false),
+            ),
+            (".git/taskcode/cadena.lock", None),
+            ("CHANGELOG.md", None),
+            ("docs/otro.md", None),
+            ("tareas/ROADMAP.md", None),
+            ("tareas/04-terminadas/TASK-001/tarea.md", None),
+            ("src/main.rs", None),
+            (".claude/settings.json", None),
+        ] {
+            assert_eq!(al_legado(ruta), esperado, "{ruta}");
+        }
+    }
+
+    /// TASK-212b (decision de Carlos): los tokens de GitHub y GitLab y una
+    /// URL con usuario se ven, tambien entre bytes que no son UTF-8; la
+    /// palabra sola, una URL sin usuario o un correo, no.
+    #[test]
+    fn tokens() {
+        let cuerpo = "A1".repeat(10);
+        for si in [
+            format!("x ghp_{cuerpo} y"),
+            format!("glpat-{}", "a_-".repeat(7)),
+            "remote = https://ana:secreto@github.com/x".to_owned(),
+            "HTTP://ana@host".to_owned(),
+            format!("\u{f1}ghp_{cuerpo}"),
+        ] {
+            assert!(tiene_token(si.as_bytes()), "{si}");
+        }
+        let mut crudo = vec![0xF1, b' '];
+        crudo.extend_from_slice(format!("ghp_{cuerpo}").as_bytes());
+        assert!(tiene_token(&crudo));
+        for no in [
+            "los tokens ghp_ y glpat- no van al legado".to_owned(),
+            format!("ghp_{}", "a".repeat(CUERPO_DE_TOKEN - 1)),
+            "https://github.com/ana/x".to_owned(),
+            "correo ana@ejemplo.com".to_owned(),
+            "https://@host".to_owned(),
+            "ftp://ana@host".to_owned(),
+            "https://host/ruta@v1".to_owned(),
+        ] {
+            assert!(!tiene_token(no.as_bytes()), "{no}");
+        }
     }
 }
