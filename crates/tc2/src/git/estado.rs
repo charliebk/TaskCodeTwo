@@ -344,21 +344,64 @@ fn entradas_de_cambios(
     tmp: &Temporal,
     cambios: &[Cambio],
 ) -> Paso<String> {
-    let mut rutas = String::new();
-    for (i, c) in cambios.iter().enumerate() {
-        let f = tmp.0.join(format!("blob-{i}"));
-        std::fs::write(&f, c.contenido.as_bytes()).map_err(|e| {
-            Informe::nuevo(op, Resultado::Error).diagnostico(error_de_fichero(&f, &e))
-        })?;
-        rutas.push_str(&texto(op, &f)?);
-        rutas.push('\n');
-    }
-    let shas = hashear(git, dir, op, &rutas, cambios.len())?;
+    let contenidos: Vec<&[u8]> = cambios.iter().map(|c| c.contenido.as_bytes()).collect();
+    let shas = escribir_blobs(git, dir, op, tmp, &contenidos)?;
     let mut entradas = String::new();
     for (c, sha) in cambios.iter().zip(&shas) {
         entradas.push_str(&format!("100644 {sha}\t{}\0", c.ruta));
     }
     Ok(entradas)
+}
+
+/// Escribe `contenidos`, byte a byte, como blobs del almacen (por ficheros
+/// de `tmp` y un solo [`hashear`]) y devuelve su sha en el mismo orden. Lo
+/// comparten los [`Cambio`] de texto y [`blobs_de_bytes`].
+fn escribir_blobs(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    tmp: &Temporal,
+    contenidos: &[&[u8]],
+) -> Paso<Vec<String>> {
+    let mut rutas = String::new();
+    for (i, c) in contenidos.iter().enumerate() {
+        let f = tmp.0.join(format!("blob-{i}"));
+        std::fs::write(&f, c).map_err(|e| {
+            Informe::nuevo(op, Resultado::Error).diagnostico(error_de_fichero(&f, &e))
+        })?;
+        rutas.push_str(&texto(op, &f)?);
+        rutas.push('\n');
+    }
+    hashear(git, dir, op, &rutas, contenidos.len())
+}
+
+/// Solo para el legado de `tc2 actualizar` (TASK-212b): escribe en el
+/// almacen los `ficheros` (`(ruta, bytes)`), sin pasar por texto
+/// (`Cambio.contenido` es `String`), y devuelve sus [`Entrada`] con modo
+/// `100644`, en el mismo orden, para [`construir_commit_de_entradas`]. Sin
+/// ficheros no lanza nada.
+pub(crate) fn blobs_de_bytes(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    ficheros: &[(String, Vec<u8>)],
+) -> Paso<Vec<Entrada>> {
+    if ficheros.is_empty() {
+        return Ok(Vec::new());
+    }
+    let comun = dir_comun(git, dir, op)?;
+    let tmp = Temporal::nueva(&comun, op)?;
+    let contenidos: Vec<&[u8]> = ficheros.iter().map(|(_, b)| b.as_slice()).collect();
+    let shas = escribir_blobs(git, dir, op, &tmp, &contenidos)?;
+    Ok(ficheros
+        .iter()
+        .zip(shas)
+        .map(|((ruta, _), sha)| Entrada {
+            modo: "100644".to_owned(),
+            sha,
+            ruta: ruta.clone(),
+        })
+        .collect())
 }
 
 /// Un fichero de un arbol tal cual: modo, objeto y ruta (`ls-tree -r`).

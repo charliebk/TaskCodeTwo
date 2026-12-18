@@ -11,7 +11,7 @@ mod comun;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use comun::{Fixture, correr, escribir};
+use comun::{COMUN_016, Fixture, correr, escribir};
 use serde_json::Value;
 
 /// Un `tarea.md` de la 0.16 con `cuerpo` detras del frontmatter.
@@ -1061,8 +1061,115 @@ fn repo_aplicable(f: &Fixture) -> (PathBuf, String, String) {
     let declarada = f.raiz.join("config-2.yml");
     std::fs::write(&declarada, DECLARADA).unwrap();
     let ruta = declarada.to_str().unwrap().to_owned();
+    // TASK-212b: el `.git/taskcode/` del clon va al legado, tambien al
+    // reanudar y al deshacer.
+    git_taskcode(&repo);
     let h = hash_simulado(f, &repo, &["--config", &ruta]);
     (repo, ruta, h)
+}
+
+/// El log de gitflow de [`git_taskcode`], con un byte que no es UTF-8.
+const LOG_GITFLOW: &str = "gitflow/gitflow-2026-11-16.log";
+
+/// `.git/taskcode/` de la 0.16 en `repo` (TASK-212b): [`comun::COMUN_016`]
+/// sin `cadena.lock` (es una precondicion, fila 77, fuera de TASK-212b) y
+/// con un `0xF1` al final de [`LOG_GITFLOW`].
+fn git_taskcode(repo: &Path) {
+    let dir = repo.join(".git/taskcode");
+    for (rel, texto) in COMUN_016.iter().filter(|(r, _)| *r != "cadena.lock") {
+        escribir(&dir, rel, texto);
+    }
+    let log = dir.join(LOG_GITFLOW);
+    let mut bytes = std::fs::read(&log).unwrap();
+    bytes.extend_from_slice(&[0xF1, b'\n']);
+    std::fs::write(&log, bytes).unwrap();
+}
+
+/// Los ficheros versionados de la 0.16/0.2x de las filas 34-36, 69, 70 y
+/// 83-85 del ADR F1-12 (TASK-212b), y `CHANGELOG.md` (fila 71, del
+/// proyecto). La config lleva un comentario con CRLF, que `plana_016` salta.
+const VERSIONADOS_016: [(&str, &str); 10] = [
+    (
+        ".taskcode/config.yml",
+        "# comentario de la persona: se conserva\r\nrama_base: develop\nmodo_flujo: automatico\ncomando_verificacion: cargo test\ntimeout_verificacion: 60\n",
+    ),
+    (
+        ".taskcode/config-2.yml",
+        "# declarada a mano\nverificacion:\n  shell: 'bash'\n",
+    ),
+    (".taskcode/doctor-deploy.yml", "desactivados: []\n"),
+    (
+        "docs/BOARD.md",
+        "# Board\n\nNo editar a mano: lo genera taskctl finish.\n",
+    ),
+    ("docs/INDEX.md", "# Indice\n"),
+    ("docs/METRICAS.md", "# Metricas\n"),
+    ("docs/registro-puertas.md", "| puerta | resultado |\n"),
+    ("docs/doctor-deploy/informe.md", "# Informe\n"),
+    ("docs/doctor-deploy/sub/a.json", "{}\n"),
+    ("CHANGELOG.md", "# Changelog\n"),
+];
+
+/// Lo versionado que va al legado y su destino, escrito a mano (no sale de
+/// `legado::FILAS`: quitar una fila del catalogo vaciaria los dos lados).
+const AL_LEGADO: [(&str, &str); 9] = [
+    (".taskcode/config.yml", "legado/.taskcode/config.yml"),
+    (".taskcode/config-2.yml", "legado/.taskcode/config-2.yml"),
+    (
+        ".taskcode/doctor-deploy.yml",
+        "legado/.taskcode/doctor-deploy.yml",
+    ),
+    ("docs/BOARD.md", "legado/docs/BOARD.md"),
+    ("docs/INDEX.md", "legado/docs/INDEX.md"),
+    ("docs/METRICAS.md", "legado/docs/METRICAS.md"),
+    (
+        "docs/registro-puertas.md",
+        "legado/docs/registro-puertas.md",
+    ),
+    (
+        "docs/doctor-deploy/informe.md",
+        "legado/docs/doctor-deploy/informe.md",
+    ),
+    (
+        "docs/doctor-deploy/sub/a.json",
+        "legado/docs/doctor-deploy/sub/a.json",
+    ),
+];
+
+/// Lo de `.git/taskcode/` de [`git_taskcode`] que va a
+/// `legado/git-taskcode/`, escrito a mano.
+const LOCALES: [&str; 5] = [
+    "freno-ultimo-verde.json",
+    LOG_GITFLOW,
+    "progreso-contador",
+    "progreso.json",
+    "puertas.log",
+];
+
+/// [`VERSIONADOS_016`] escritos y en un commit de `repo`.
+fn con_versionados_016(f: &Fixture, repo: &Path) {
+    for (r, t) in VERSIONADOS_016 {
+        escribir(repo, r, t);
+    }
+    f.crudo(repo, &["add", "-A"]);
+    f.crudo(repo, &["commit", "-q", "-m", "0.2x"]);
+}
+
+/// El objeto de `rev` en `repo`.
+fn oid(f: &Fixture, repo: &Path, rev: &str) -> String {
+    f.crudo(repo, &["rev-parse", rev]).trim().to_owned()
+}
+
+/// Las rutas de `rev` bajo `legado/`, ordenadas.
+fn bajo_legado(f: &Fixture, repo: &Path, rev: &str) -> Vec<String> {
+    let mut v: Vec<String> = f
+        .crudo(repo, &["ls-tree", "-r", "--name-only", rev])
+        .lines()
+        .filter(|l| l.starts_with("legado/"))
+        .map(str::to_owned)
+        .collect();
+    v.sort();
+    v
 }
 
 /// El `ROADMAP.md` de la 0.16 de [`repo_aplicable`], con `dependencias`
@@ -1186,6 +1293,237 @@ fn verde_publica_las_dos_ramas_y_pide_pr() {
         &["actualizar", "--plan", &h, "--config", &ruta],
     );
     publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
+}
+
+/// C1 de TASK-212b: tras un verde, la rama de estado lleva en `legado/`, en
+/// el mismo commit de formato 2 que los `tarea.md`, cada fichero de la
+/// lista (escrita a mano) con el mismo objeto que en la base o, los de
+/// `.git/taskcode/`, que en el disco (CRLF y un `0xF1` incluidos), y nada
+/// mas; ni el aplanado, ni `actualizar/formato-2` ni `develop` lo llevan, y
+/// `CHANGELOG.md` sigue con su objeto en `actualizar/formato-2`.
+#[test]
+fn legado_en_el_mismo_commit_byte_a_byte() {
+    let f = Fixture::nueva("actualizar-legado");
+    let (repo, ruta, _) = repo_aplicable(&f);
+    con_versionados_016(&f, &repo);
+    let base = oid(&f, &repo, "HEAD");
+    let h = hash_simulado(&f, &repo, &["--config", &ruta]);
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    let m = publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
+    let estado = m["estado"].as_str().unwrap();
+
+    let mut esperadas: Vec<String> = AL_LEGADO.iter().map(|(_, d)| (*d).to_owned()).collect();
+    esperadas.extend(LOCALES.iter().map(|r| format!("legado/git-taskcode/{r}")));
+    esperadas.sort();
+    assert_eq!(bajo_legado(&f, &repo, estado), esperadas);
+    for (origen, destino) in AL_LEGADO {
+        assert_eq!(
+            oid(&f, &repo, &format!("{estado}:{destino}")),
+            oid(&f, &repo, &format!("{base}:{origen}")),
+            "{origen}"
+        );
+    }
+    let config = f.crudo(
+        &repo,
+        &[
+            "cat-file",
+            "blob",
+            &format!("{estado}:legado/.taskcode/config.yml"),
+        ],
+    );
+    assert!(
+        config.starts_with("# comentario de la persona: se conserva\r\n"),
+        "{config:?}"
+    );
+    let taskcode = repo.join(".git/taskcode");
+    assert!(
+        std::fs::read(taskcode.join(LOG_GITFLOW))
+            .unwrap()
+            .contains(&0xF1)
+    );
+    for r in LOCALES {
+        let disco = taskcode.join(r);
+        let en_disco = f.crudo(
+            &repo,
+            &["hash-object", "--no-filters", disco.to_str().unwrap()],
+        );
+        assert_eq!(
+            oid(&f, &repo, &format!("{estado}:legado/git-taskcode/{r}")),
+            en_disco.trim(),
+            "{r}"
+        );
+    }
+    // El mismo commit que los `tarea.md`, sobre el aplanado.
+    let cambiados = f.crudo(
+        &repo,
+        &["diff-tree", "-r", "--name-only", "--no-commit-id", estado],
+    );
+    for r in esperadas
+        .iter()
+        .map(String::as_str)
+        .chain(["TASK-001/tarea.md"])
+    {
+        assert!(cambiados.lines().any(|l| l == r), "{r}: {cambiados}");
+    }
+    let padre = format!("{estado}^");
+    let cuenta = |rev: &str| {
+        f.crudo(&repo, &["ls-tree", "-r", "--name-only", rev])
+            .lines()
+            .count()
+    };
+    assert_eq!(cuenta(estado), cuenta(&padre) + esperadas.len());
+    for rev in [padre.as_str(), "actualizar/formato-2", "develop"] {
+        assert!(bajo_legado(&f, &repo, rev).is_empty(), "{rev}");
+    }
+    assert_eq!(
+        oid(&f, &repo, "actualizar/formato-2:CHANGELOG.md"),
+        oid(&f, &repo, &format!("{base}:CHANGELOG.md"))
+    );
+}
+
+/// C2 de TASK-212b: `--simular` lista una accion de legado por fichero, con
+/// `blob=` el objeto de la base o `hash=` el sha256 de los bytes del disco;
+/// lo que no tiene fila bajo `.taskcode/` o `.git/taskcode/`, con
+/// `motivo=no-inventariado`; sin `.git/taskcode/`, `ausente`. Ninguna accion
+/// nombra `CHANGELOG.md` y lo que va al legado no sale sin clasificar.
+#[test]
+fn simular_lista_el_legado_fichero_a_fichero() {
+    let f = Fixture::nueva("actualizar-legado-simular");
+    let repo = repo_adopcion(&f);
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert!(
+        out.contains(
+            "accion ruta=.git/taskcode clase=legado dueno=taskcode-0.16 decision=ausente\n"
+        ),
+        "{out}"
+    );
+    con_versionados_016(&f, &repo);
+    escribir(&repo, ".taskcode/otro.yml", "x: 1\n");
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "otro"]);
+    git_taskcode(&repo);
+    escribir(&repo.join(".git/taskcode"), "otro/nota.txt", "nota\n");
+    let (c, out, err) = correr(&repo, f.entorno(), &["actualizar", "--simular"]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    let linea = |origen: &str, destino: &str, hash: &str| {
+        format!(
+            "accion ruta={origen} clase=legado dueno=taskcode-0.16 decision=legado a={destino} {hash}"
+        )
+    };
+    for (origen, destino) in AL_LEGADO
+        .iter()
+        .chain(&[(".taskcode/otro.yml", "legado/.taskcode/otro.yml")])
+    {
+        let blob = format!("blob={}", oid(&f, &repo, &format!("HEAD:{origen}")));
+        let motivo = if *origen == ".taskcode/otro.yml" {
+            " motivo=no-inventariado"
+        } else {
+            ""
+        };
+        let l = format!("{}{motivo}\n", linea(origen, destino, &blob));
+        assert!(out.contains(&l), "falta {l:?} en\n{out}");
+    }
+    for r in LOCALES.iter().chain(&["otro/nota.txt"]) {
+        let bytes = std::fs::read(repo.join(".git/taskcode").join(r)).unwrap();
+        let hash = format!(
+            "hash={} bytes={}",
+            distribucion::sha256::hex(&bytes),
+            bytes.len()
+        );
+        let motivo = if *r == "otro/nota.txt" {
+            " motivo=no-inventariado"
+        } else {
+            ""
+        };
+        let l = format!(
+            "{}{motivo}\n",
+            linea(
+                &format!(".git/taskcode/{r}"),
+                &format!("legado/git-taskcode/{r}"),
+                &hash
+            )
+        );
+        assert!(out.contains(&l), "falta {l:?} en\n{out}");
+    }
+    assert_eq!(out.matches(" clase=legado ").count(), 16, "{out}");
+    assert!(!out.contains("ruta=.git/taskcode clase=legado"), "{out}");
+    assert!(!out.contains("CHANGELOG.md"), "{out}");
+    assert!(
+        !out.contains("ruta=docs/BOARD.md clase=sin-clasificar"),
+        "{out}"
+    );
+}
+
+/// Decisiones de Carlos en TASK-212b: un token en un fichero que va al
+/// legado y un destino que la rama de estado no admite bloquean `--plan`
+/// con la ruta y el motivo, sin escribir nada y sin mostrar el token.
+#[test]
+fn token_y_ruta_invalida_bloquean() {
+    let f = Fixture::nueva("actualizar-legado-bloquea");
+    let repo = repo_adopcion(&f);
+    escribir(&repo, ".taskcode/a,b.yml", "x: 1\n");
+    escribir(
+        &repo,
+        "docs/BOARD.md",
+        "remoto https://ana:clave@host.com/x\n",
+    );
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "coma"]);
+    escribir(
+        &repo.join(".git/taskcode"),
+        "puertas.log",
+        "push https://ana:secreto@github.com/x verde\n",
+    );
+    let h = hash_simulado(&f, &repo, &[]);
+    let (c, out) = plan_sin_escribir(&f, &repo, &repo, &h, &[]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.contains("actualizar rechazada motivo=precondicion plan="),
+        "{out}"
+    );
+    assert!(out.contains("precondiciones=3"), "{out}");
+    for ruta in [".git/taskcode/puertas.log", "docs/BOARD.md"] {
+        assert!(
+            out.contains(&format!("accion ruta={ruta} clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=token\n")),
+            "{out}"
+        );
+    }
+    assert!(
+        out.lines().any(|l| l.starts_with("accion ruta=.taskcode/a")
+            && l.ends_with(
+                "clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=ruta-invalida"
+            )),
+        "{out}"
+    );
+    assert!(!out.contains("secreto") && !out.contains("clave@"), "{out}");
+}
+
+/// C2 de TASK-212b (decision de Carlos): `.git/taskcode/` entra en el hash
+/// del plan; una linea mas en un log entre `--simular` y `--plan` sale
+/// `rechazada motivo=plan-distinto`, sin escribir nada ni publicar.
+#[test]
+fn legado_cambiado_tras_simular_es_plan_distinto() {
+    let f = Fixture::nueva("actualizar-legado-distinto");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let log = repo.join(".git/taskcode").join(LOG_GITFLOW);
+    let mut bytes = std::fs::read(&log).unwrap();
+    bytes.extend_from_slice(b"finish TASK-001\n");
+    std::fs::write(&log, bytes).unwrap();
+    let (c, out) = plan_sin_escribir(&f, &repo, &repo, &h, &["--config", &ruta]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.contains("actualizar rechazada motivo=plan-distinto plan="),
+        "{out}"
+    );
+    assert!(out.contains(&format!("esperado={h}")), "{out}");
+    assert_eq!(f.crudo(&bare(&f), &["for-each-ref"]), "", "{out}");
+    como_antes(&f, &repo, &refs, &out);
 }
 
 /// C2 de TASK-199 (corte entre los dos push, ADR F1-12): un hook

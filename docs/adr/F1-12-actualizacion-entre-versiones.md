@@ -1050,6 +1050,33 @@ no borra nada que no esté traducido, en legado o marcado del-proyecto. Lo
 implementa TASK-212 (lo que hoy es `Destino::Conservar` para una clave
 desconocida de la config hace fallar `config::leer`: para, pero no guarda).
 
+### Legado de ficheros en `tc2 actualizar` (TASK-212b)
+
+Decisiones de Carlos del 2026-12-17, que amplían esta adenda:
+
+- **Una acción por fichero**: el plan dice `clase=legado decision=legado
+  a=<destino>` por cada fichero que va al legado (`legado::al_legado`): lo
+  versionado con `blob=<objeto de la base>`, que se copia sin leerlo; lo de
+  `.git/taskcode/` con `hash=<sha256> bytes=<n>` de los bytes leídos una vez
+  desde la carpeta común (`git rev-parse --git-common-dir`), que son los que
+  se copian. Sin `.git/taskcode/`, una línea `decision=ausente`.
+- **`.git/taskcode/**` entra en el hash del plan**: si cambia entre
+  `--simular` y `--plan` (o la reanudación), `rechazada motivo=plan-distinto`
+  y se vuelve a simular (fallo cerrado).
+- **Fila 35**: `.taskcode/config-2.yml` sigue `traducido` y además se copia
+  entera a `legado/.taskcode/config-2.yml` (`TAMBIEN_EN_LEGADO`).
+- **Bloquean antes de escribir nada** (precondición con la ruta y el
+  motivo): un fichero que va al legado con un patrón de token (`ghp_` o
+  `glpat-` seguidos de 20 caracteres o más, o una URL `http(s)://` con
+  usuario; `motivo=token`, sin mostrar el valor, porque el push de la rama de
+  estado no tiene vuelta atrás) y un destino que la rama de estado no
+  admite (`motivo=ruta-invalida`: `,`, `:`, nombres reservados, nombre que
+  no es UTF-8...).
+- `legado/**` va en el commit de formato 2 de `taskcodetwo/tareas`, junto a
+  los `tarea.md`; si `tareas/legado/` ya existía, `rechazada
+  motivo=destino-repetido`. Lo que va al legado no sale como «sin
+  clasificar» en el bloque de adopción.
+
 ### Recuperación de lo que ya descartó la migración de Topoplanet (TASK-069a)
 
 Base: **`80a9f67^1` = `267673e`**, primer padre del merge del PR #1

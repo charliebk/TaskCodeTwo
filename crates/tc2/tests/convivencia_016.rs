@@ -17,22 +17,9 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use comun::ops::{Anotar, escribir_estado};
-use comun::{Fixture, escribir};
+use comun::{COMUN_016, Fixture, escribir};
 use tc2::contrato::Resultado;
 use tc2::{git, huella};
-
-/// Ficheros de la 0.16 en `.git/taskcode/`.
-const COMUN_016: [(&str, &str); 6] = [
-    ("puertas.log", "2026-11-16T08:00:00Z TASK-001 verde\n"),
-    ("gitflow/gitflow-2026-11-16.log", "start TASK-001\n"),
-    ("cadena.lock", ""),
-    (
-        "progreso.json",
-        "{\"tarea\":\"TASK-001\",\"fase\":\"en-curso\"}\n",
-    ),
-    ("progreso-contador", ""),
-    ("freno-ultimo-verde.json", "{\"commit\":\"abc\"}\n"),
-];
 
 /// Ficheros versionados de la 0.16 en `develop`.
 const ARBOL_016: [(&str, &str); 4] = [
