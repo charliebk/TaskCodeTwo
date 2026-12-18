@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2568612
 tokens_implementacion: 23381686
-tokens_revision: null
+tokens_revision: 7227295
 creado: 2026-12-17
 actualizado: 2026-12-17
 dependencias: [TASK-211]
@@ -51,6 +51,8 @@ Desviaciones: la fila 18 (`estado` que no casa con la carpeta va a `legado.estad
 
 Pendiente: los ficheros `legado/` en la rama de estado son de TASK-212b; hasta entonces los valores de config que van a legado solo se dejan fuera de la config 2. Un `legado:` escrito a mano con otra forma hace ilegible la tarea (error en la clave `legado`).
 
+Revision ronda 1: rust-wasm-reviewer y code-quality-reviewer, ambas aprobada-con-correcciones, sin CRITICOS ni IMPORTANTES. Corregidos en 0f28d195: Rust MEN-1 (caso `legado:\n  x:y: 1\n` en `legado_se_lee_y_se_reescribe_igual`; desactivar la guarda separador/parser lo pone en rojo), calidad MEN-1 (celdas del ADR que citaban `migrar.rs:64`, `formato2.rs:19` y `modelo.rs:723`) y MEN-4 (citas `metricas.ts:129` y `fs/registro-puertas.ts:23`). Aceptados: Rust MEN-2 (`TareaV1::desconocidas()` solo lo usa `tests/tarea.rs`), calidad MEN-2 (los textos i18n prometen «en legado» antes de la 212b: 212a no sale sola, las cuatro partes se integran juntas) y MEN-3 (`es_la_tabla_del_adr` no compara ruta ni recuento; la ruta la cubre `config_016_que_no_se_traduce_va_a_legado`).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -67,9 +69,16 @@ Pendiente: los ficheros `legado/` en la rama de estado son de TASK-212b; hasta e
 | 2026-12-17T22:51:17Z | diseno | agente:aaae6bcde5e9136a7,a469e0be8ef5b3028,aee9f98f1c47b9c22,a6874907b7541de41 | 100 | 256384 | 2275029 | 37099 | 63 | 2568612 | - | - |
 | 2026-12-17T23:58:22Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 16 | 89045 | 979973 | 5589 | 4 | 1074623 | - | - |
 | 2026-12-17T23:58:22Z | implementacion | agente:afc5c9d11d3f052af | 206 | 275526 | 21952532 | 78799 | 38 | 22307063 | - | - |
+| 2026-12-18T00:08:23Z | revision | agente:aa88ee8be7b9918a4 | 76 | 137760 | 4234261 | 19460 | 10 | 4391557 | 1 | rust-wasm-reviewer |
+| 2026-12-18T00:08:23Z | revision | agente:ac11c52c58016e81a | 48 | 145523 | 2671711 | 18456 | 2 | 2835738 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 26711b8b
 - code-quality-reviewer — 26711b8b
 - 4D — 26711b8b: helper buscado (formato2::Destino, RETIRADAS, RENOMBRADAS, adopcion.rs valores por defecto, yaml::anidar), usos buscados (Destino::Retirar en migrar.rs y formato2.rs, desde_v1, desconocidas en tests/tarea.rs, CLAVES_016 en config/validar.rs:188 y config/mod.rs:468), criterios citados, 5 tests mutados
+- 4D menores — 0f28d195: usos buscados (fn legado de modelo.rs, array malo del test, filas 25, 26, 33, 37, 83 y 84 del ADR), 1 test mutado
+
+## Verificacion ligera
+
+- 2026-12-18T00:10:03Z: ronda 1; commit revisado cb5b7fdf6e664d5bf375b09f8b26ffdf9b8cb93b; commit verificado 0f28d195fb6e68f448c1ea8dc60a830750610c79; ficheros: crates/tc2/src/tarea/modelo.rs, docs/adr/F1-12-actualizacion-entre-versiones.md; corregidos: MEN-1, MEN-4, MEN-1; pendientes: ninguno
