@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 3640675
 tokens_implementacion: 30373627
-tokens_revision: 12703762
+tokens_revision: 18745631
 creado: 2026-12-17
 actualizado: 2026-12-18
 dependencias: [TASK-212a]
@@ -55,6 +55,7 @@ Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs
 | 2026-12-18T02:38:08Z | review | automatico | persona | 0.22.0 |
 | 2026-12-18T02:50:44Z | review | automatico | persona | 0.22.0 |
 | 2026-12-18T08:12:25Z | review | automatico | persona | 0.22.0 |
+| 2026-12-18T09:35:42Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -67,6 +68,8 @@ Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs
 | 2026-12-18T02:50:43Z | revision | agente:ad0113d0af696fc3c | 40 | 142621 | 2188169 | 14751 | 16 | 2345581 | 1 | code-quality-reviewer |
 | 2026-12-18T03:36:40Z | revision | agente:aff2c80dd089cccfb | 98 | 146776 | 5492205 | 30103 | 1 | 5669182 | 2 | rust-wasm-reviewer |
 | 2026-12-18T03:36:40Z | revision | agente:a933be8a06e5c4e2d | 64 | 130339 | 3311623 | 28527 | 9 | 3470553 | 2 | code-quality-reviewer |
+| 2026-12-18T08:56:48Z | revision | agente:a674e88373940ad30 | 82 | 446634 | 3536445 | 18548 | 7 | 4001709 | 3 | code-quality-reviewer |
+| 2026-12-18T08:56:48Z | revision | agente:aaf6d926c7eedb39e | 42 | 109815 | 1916818 | 13485 | 12 | 2040160 | 3 | rust-wasm-reviewer |
 
 ## Autorrevision
 
@@ -83,3 +86,10 @@ Pendiente: `cadena.lock` (fila 77) ni se copia ni bloquea; un gitlink bajo `docs
 ## Rondas extra
 
 - Ronda 3: la decide Carlos, para verificar el test de 3f1700f7 que corrige el IMPORTANTE R2-01 de la ronda 2
+
+## Duracion
+
+- Estimada: 150 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 516 min
+- Paso de la hora: 516 min reales frente a 150 estimados
+- Cierre (finish): 2329 s, de 2026-12-18T08:56:53Z a 2026-12-18T09:35:42Z
