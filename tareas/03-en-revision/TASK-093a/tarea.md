@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1751488
 tokens_implementacion: 42043391
-tokens_revision: 5205108
+tokens_revision: 14662411
 creado: 2026-11-14
 actualizado: 2026-12-18
 dependencias: [TASK-013, TASK-064c, TASK-212d]
@@ -82,6 +82,8 @@ Pendiente: un fichero versionado de la 0.23 fuera del inventario (filas 36, 69, 
 | 2026-12-18T20:07:47Z | implementacion | agente:aa4a962e1e289896a | 268 | 1411803 | 31266197 | 101244 | 65 | 32779512 | - | - |
 | 2026-12-18T20:21:14Z | revision | agente:a439a0e88d24f53fa | 38 | 124306 | 2005447 | 12035 | 7 | 2141826 | 1 | rust-wasm-reviewer |
 | 2026-12-18T20:21:14Z | revision | agente:aa23516258abdbad0 | 50 | 145481 | 2901149 | 16602 | 20 | 3063282 | 1 | code-quality-reviewer |
+| 2026-12-18T21:50:40Z | revision | agente:a41f8bb5ace5a129e | 114 | 158396 | 7169008 | 31534 | 19 | 7359052 | 2 | rust-wasm-reviewer |
+| 2026-12-18T21:50:40Z | revision | agente:a28df84a334af2cf2 | 40 | 127099 | 1947880 | 23232 | 18 | 2098251 | 2 | code-quality-reviewer |
 
 ## Autorrevision
 
@@ -91,3 +93,7 @@ Pendiente: un fichero versionado de la 0.23 fuera del inventario (filas 36, 69, 
 - rust-wasm-reviewer — bd25cd32
 - code-quality-reviewer — bd25cd32
 - 4D ronda 2 — bd25cd32: helper buscado (desinstalar separado en plan y con_plan para inyectar un plan; MaquinaEnMemoria y fixtures de tests/comun), usos buscados (motivo nuevo solo en taskcode.rs y diagnostico), criterios citados, 3 tests mutados
+
+## Verificacion ligera
+
+- 2026-12-18T21:50:45Z: ronda 2; commit revisado 484dfa9a4c4cd7b1176cf859727ebcfdd4675b29; commit verificado c213a2c48ad92562c548f6f89149463e9cf1345d; ficheros: docs/distribucion/instalar.md; corregidos: N1; pendientes: ninguno
