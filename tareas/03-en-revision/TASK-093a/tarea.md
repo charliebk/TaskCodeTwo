@@ -71,6 +71,7 @@ Pendiente: un fichero versionado de la 0.23 fuera del inventario (filas 36, 69, 
 | 2026-12-18T18:05:12Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T18:05:13Z | start | automatico | persona | 0.22.0 |
 | 2026-12-18T20:07:47Z | review | automatico | persona | 0.22.0 |
+| 2026-12-18T21:05:54Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
