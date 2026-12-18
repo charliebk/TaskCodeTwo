@@ -1383,6 +1383,205 @@ fn legado_en_el_mismo_commit_byte_a_byte() {
         oid(&f, &repo, "actualizar/formato-2:CHANGELOG.md"),
         oid(&f, &repo, &format!("{base}:CHANGELOG.md"))
     );
+
+    // C1 de TASK-212c: `--informe` solo lee y da `perdidos=0` con los
+    // recuentos del origen, contados a mano: 2 tareas de 22 claves, las 4
+    // claves de la config, `tareas/notas.md`, `tareas/ROADMAP.md` y los 9
+    // de [`AL_LEGADO`], y los 5 de [`LOCALES`].
+    let verde = format!(
+        "actualizar ok informe=si desde={base} migracion={estado} tareas=2 campos=44 config=4 ficheros=11 locales=5 cambiados=0 perdidos=0\n"
+    );
+    let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &[]);
+    assert_eq!((c, out.as_str()), (Some(0), verde.as_str()), "{err}");
+    // Lo de despues de la migracion no es la migracion: se lee su commit,
+    // no la punta de la rama de estado.
+    let wt = repo.join("tareas");
+    let md = std::fs::read_to_string(wt.join("TASK-001/tarea.md")).unwrap();
+    escribir(
+        &wt,
+        "TASK-001/tarea.md",
+        &md.replace("\u{d1}a a\u{f1}o", "Otro"),
+    );
+    f.crudo(&wt, &["commit", "-q", "-am", "titulo nuevo"]);
+    assert_ne!(oid(&f, &repo, "taskcodetwo/tareas"), estado);
+    let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &["--json"]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    let j: Value = serde_json::from_str(out.trim()).unwrap();
+    assert_eq!(j["claves"]["migracion"], estado, "{out}");
+    assert_eq!(j["claves"]["perdidos"], "0", "{out}");
+}
+
+/// `actualizar --informe --desde <base>` (con `extra`) en `repo`,
+/// comprobando que solo lee (C1 de TASK-212c): ni un byte cambia (con
+/// `.git`), ni una ref en el clon ni en el remoto, y no toma el cerrojo ni
+/// hace `fetch` (ni su fichero ni `FETCH_HEAD` aparecen). Codigo, stdout y
+/// stderr.
+fn informe_sin_escribir(
+    f: &Fixture,
+    repo: &Path,
+    base: &str,
+    extra: &[&str],
+) -> (Option<i32>, String, String) {
+    for sobra in [".git/taskcodetwo/estado.lock", ".git/FETCH_HEAD"] {
+        let _ = std::fs::remove_file(repo.join(sobra));
+    }
+    let antes = instantanea(repo);
+    let refs = (
+        f.crudo(repo, &["for-each-ref"]),
+        f.crudo(&bare(f), &["for-each-ref"]),
+    );
+    let mut args = vec!["actualizar", "--informe", "--desde", base];
+    args.extend_from_slice(extra);
+    let (c, out, err) = correr(repo, f.entorno(), &args);
+    assert_eq!(instantanea(repo), antes, "--informe ha escrito: {out}{err}");
+    assert_eq!(
+        (
+            f.crudo(repo, &["for-each-ref"]),
+            f.crudo(&bare(f), &["for-each-ref"])
+        ),
+        refs
+    );
+    (c, out, err)
+}
+
+/// C2 de TASK-212c: retocando la rama de estado ya escrita (decision de
+/// Carlos: sin interruptor en el binario), `--informe` sale 3 con
+/// `perdidos=1` y el nombre exacto de lo perdido: una clave quitada, un
+/// valor cambiado, un fichero quitado de `legado/`; una tarea entera
+/// quitada da sus 23 (22 claves y el cuerpo), todas tambien en `--json`;
+/// `.git/taskcode/` cambiado desde la migracion sale aparte y no es perdida.
+#[test]
+fn informe_nombra_lo_perdido() {
+    let f = Fixture::nueva("actualizar-informe-perdidos");
+    let (repo, ruta, _) = repo_aplicable(&f);
+    con_versionados_016(&f, &repo);
+    let base = oid(&f, &repo, "HEAD");
+    let h = hash_simulado(&f, &repo, &["--config", &ruta]);
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    let m = publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
+    let estado = m["estado"].as_str().unwrap().to_owned();
+    let wt = repo.join("tareas");
+    let tarea = "TASK-002/tarea.md";
+    let md = std::fs::read_to_string(wt.join(tarea)).unwrap();
+    let cambiar = |de: &str, a: &str| {
+        let nuevo = md.replacen(de, a, 1);
+        assert_ne!(nuevo, md, "{de}");
+        escribir(&wt, tarea, &nuevo);
+    };
+    let config = wt.join("legado/.taskcode/config.yml");
+    let casos: [(&dyn Fn(), &str); 4] = [
+        (&|| cambiar("sprint: 3\n", ""), "1 perdido=TASK-002#sprint"),
+        (
+            &|| cambiar("titulo: \"Dos\"", "titulo: \"Tres\""),
+            "1 perdido=TASK-002#titulo",
+        ),
+        (
+            &|| std::fs::remove_file(wt.join("legado/docs/BOARD.md")).unwrap(),
+            "1 perdido=docs/BOARD.md",
+        ),
+        // La config, clave a clave (`config#clave`, decision de Carlos) y
+        // como fichero.
+        (
+            &|| {
+                let t = std::fs::read_to_string(&config).unwrap();
+                std::fs::write(&config, t.replace("rama_base: develop", "rama_base: main"))
+                    .unwrap();
+            },
+            "2 perdido=config#rama_base,.taskcode/config.yml",
+        ),
+    ];
+    for (retoque, perdido) in casos {
+        f.crudo(&wt, &["reset", "-q", "--hard", &estado]);
+        retoque();
+        f.crudo(&wt, &["commit", "-q", "--amend", "-a", "--no-edit"]);
+        let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &[]);
+        assert_eq!(c, Some(3), "{perdido}: {out}{err}");
+        assert!(
+            out.starts_with("actualizar rechazada motivo=perdidos informe=si"),
+            "{out}"
+        );
+        assert!(
+            out.ends_with(&format!(" perdidos={perdido}\n")),
+            "{perdido}: {out}"
+        );
+        assert!(err.contains("no conserva "), "{err}");
+    }
+
+    // Una tarea entera: la lista no se recorta y llega entera al JSON.
+    f.crudo(&wt, &["reset", "-q", "--hard", &estado]);
+    std::fs::remove_file(wt.join(tarea)).unwrap();
+    f.crudo(&wt, &["commit", "-q", "--amend", "-a", "--no-edit"]);
+    let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &["--json"]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    let j: Value = serde_json::from_str(out.trim()).unwrap();
+    let perdido: Vec<&str> = j["claves"]["perdido"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert_eq!(perdido.len(), 23, "{out}");
+    assert_eq!(j["claves"]["perdidos"], "23", "{out}");
+    assert!(perdido.contains(&"TASK-002#dependencias"), "{out}");
+    assert_eq!(perdido.last(), Some(&"TASK-002#cuerpo"), "{out}");
+
+    // `.git/taskcode/` cambiado tras migrar: aparte, sin perdida.
+    f.crudo(&wt, &["reset", "-q", "--hard", &estado]);
+    escribir(&repo, ".git/taskcode/puertas.log", "otra puerta\n");
+    let (c, out, err) = informe_sin_escribir(&f, &repo, &base, &[]);
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert!(
+        out.ends_with(" locales=5 cambiados=1 cambiado=.git/taskcode/puertas.log perdidos=0\n"),
+        "{out}"
+    );
+}
+
+/// C2 de TASK-212c: una base sin tareas de la 0.16 y sin
+/// `.taskcode/config.yml` se para con motivo (3, sin `perdidos=`); con una
+/// de las dos ya no se para por eso (decision de Carlos: las dos a la vez),
+/// sino porque no hay migracion de esa base. Un `--desde` que no es un
+/// commit, tambien con motivo.
+#[test]
+fn informe_sin_origen_se_para() {
+    let f = Fixture::nueva("actualizar-informe-sin-origen");
+    let repo = f.repo_sin_remoto("repo-vacio");
+    let informe = |desde: &str| {
+        correr(
+            &repo,
+            f.entorno(),
+            &["actualizar", "--informe", "--desde", desde],
+        )
+    };
+    let (c, out, err) = informe("HEAD");
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.starts_with("actualizar rechazada motivo=sin-origen"),
+        "{out}"
+    );
+    assert!(!out.contains("perdidos="), "{out}");
+    assert!(
+        err.contains("no tiene tareas de la 0.16 ni .taskcode/config.yml"),
+        "{err}"
+    );
+    escribir(&repo, ".taskcode/config.yml", "rama_base: develop\n");
+    f.crudo(&repo, &["add", "-A"]);
+    f.crudo(&repo, &["commit", "-q", "-m", "config"]);
+    let (c, out, err) = informe("HEAD");
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.starts_with("actualizar rechazada motivo=sin-migracion"),
+        "{out}"
+    );
+    let (c, out, err) = informe("no-existe");
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert!(
+        out.starts_with("actualizar rechazada motivo=desde"),
+        "{out}"
+    );
 }
 
 /// C2 de TASK-212b: `--simular` lista una accion de legado por fichero, con
