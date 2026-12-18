@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -19,7 +19,7 @@ tokens_diseno: 2568612
 tokens_implementacion: 23381686
 tokens_revision: 7227295
 creado: 2026-12-17
-actualizado: 2026-12-17
+actualizado: 2026-12-18
 dependencias: [TASK-211]
 ---
 ## Objetivo
@@ -61,6 +61,7 @@ Revision ronda 1: rust-wasm-reviewer y code-quality-reviewer, ambas aprobada-con
 | 2026-12-17T22:53:54Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-17T22:53:55Z | start | automatico | persona | 0.22.0 |
 | 2026-12-17T23:58:22Z | review | automatico | persona | 0.22.0 |
+| 2026-12-18T00:47:10Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -82,3 +83,10 @@ Revision ronda 1: rust-wasm-reviewer y code-quality-reviewer, ambas aprobada-con
 ## Verificacion ligera
 
 - 2026-12-18T00:10:03Z: ronda 1; commit revisado cb5b7fdf6e664d5bf375b09f8b26ffdf9b8cb93b; commit verificado 0f28d195fb6e68f448c1ea8dc60a830750610c79; ficheros: crates/tc2/src/tarea/modelo.rs, docs/adr/F1-12-actualizacion-entre-versiones.md; corregidos: MEN-1, MEN-4, MEN-1; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 120 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 113 min
+- Paso de la hora: 113 min reales frente a 120 estimados
+- Cierre (finish): 2223 s, de 2026-12-18T00:10:07Z a 2026-12-18T00:47:10Z

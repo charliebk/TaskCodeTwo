@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-212a — catálogo y modelo (120 min) (parte a de TASK-212) · etiquetas: migracion, cli · rama feature/task-212-actualizar-conserva-todo-y-demuestra-que · terminada 2026-12-18 · tareas/04-terminadas/TASK-212a/
 - TASK-211 — Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0 · etiquetas: migracion, adr · rama feature/task-211-inventario-sin-perdida-de-taskcode-0-16 · terminada 2026-12-17 · tareas/04-terminadas/TASK-211/
 - TASK-203 — Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez · etiquetas: menor · rama fix/task-203-revisoras-duplicadas-en-local-con-taskco · terminada 2026-12-17 · tareas/04-terminadas/TASK-203/
 - TASK-208 — el lote se repite sin fin si una correccion no deja commit · etiquetas: cli · rama fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc · terminada 2026-12-17 · tareas/04-terminadas/TASK-208/
