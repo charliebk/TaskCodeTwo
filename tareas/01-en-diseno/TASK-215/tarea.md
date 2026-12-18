@@ -7,7 +7,7 @@ etiquetas: [migracion, cli]
 complejidad: media
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-215-ensayo-de-recuperacion-del-legado-en-una
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 629640
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-18
@@ -35,3 +35,10 @@ Sacado de TASK-212d por decision de Carlos (2026-12-18): ensayar tc2 actualizar 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-18T14:45:01Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-18T14:49:30Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18T14:48:57Z | diseno | agente:a5bdf23ef666cec6a,a009c8a73c43797dc,aed4ca1df7564ad5a | 42 | 116231 | 490417 | 22950 | 23 | 629640 | - | - |
