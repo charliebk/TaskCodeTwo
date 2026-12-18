@@ -13,6 +13,9 @@ mod comun;
 
 use std::path::{Path, PathBuf};
 
+use comun::migrado::{
+    CLAVES_VERDE, con_versionados_016, hash_simulado, oid, publicada, repo_aplicable,
+};
 use comun::{Fixture, escribir};
 use tc2::contrato::Resultado;
 use tc2::desinstalar::{Contexto, Hecho, MaquinaEnMemoria, Opciones, desinstalar};
@@ -1097,6 +1100,314 @@ fn segunda_ejecucion_sin_cambios() {
         correr(&e, &clon, &g, &m, &["--maquina"]).informe.resultado,
         Resultado::SinCambios
     );
+}
+
+/// Un proyecto de la 0.16 migrado de verdad (TASK-093a): el de
+/// `actualizar_proyecto` con lo versionado de la 0.2x y su `.git/taskcode/`,
+/// migrado y publicado con `tc2 actualizar --plan`. Devuelve el clon, la
+/// base de la migracion y la punta de la rama de estado (su commit de
+/// formato 2).
+fn migrado(f: &Fixture) -> (PathBuf, String, String) {
+    let (repo, ruta, _) = repo_aplicable(f);
+    con_versionados_016(f, &repo);
+    let base = oid(f, &repo, "HEAD");
+    let h = hash_simulado(f, &repo, &["--config", &ruta]);
+    let (c, out, err) = comun::correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    let m = publicada(f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
+    let estado = m["estado"].as_str().unwrap().to_owned();
+    (repo, base, estado)
+}
+
+/// La carpeta comun de git de `repo`, como la ve `tc2` (no la de la
+/// fixture: en Windows pueden diferir en los nombres cortos).
+fn comun_de(f: &Fixture, repo: &Path) -> PathBuf {
+    let s = f.crudo(
+        repo,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    );
+    PathBuf::from(s.trim())
+}
+
+/// `p` como lo escribe la linea `accion` (las rutas de prueba no llevan
+/// nada que escapar).
+fn r(p: &Path) -> String {
+    let s = Sistema::actual().ruta(p);
+    assert!(!s.contains(['%', ' ']), "{s}");
+    s
+}
+
+/// Las ramas que no se tocan (C2): `develop`, la de estado y su remota en
+/// el clon y en el bare, y los commits de `git log -- tareas` en `develop`
+/// y de la rama de estado.
+fn ramas_y_tareas(f: &Fixture, repo: &Path) -> [String; 4] {
+    let pat = [
+        "refs/heads/develop",
+        "refs/heads/taskcodetwo/tareas",
+        "refs/remotes/origin/taskcodetwo/tareas",
+    ];
+    [
+        f.refs(repo, &pat),
+        f.refs(&f.raiz.join("remoto.git"), &pat),
+        f.crudo(repo, &["log", "--format=%H", "develop", "--", "tareas"]),
+        f.crudo(repo, &["rev-list", "taskcodetwo/tareas"]),
+    ]
+}
+
+/// T7 de TASK-093a (C4): `--taskcode --proyecto --simular --desde <base>` lista
+/// cada cosa que borraria y donde quedo su dato: cada fichero de
+/// `.git/taskcode/` con `dato=legado a=<migracion>:legado/git-taskcode/<x>`,
+/// `cadena.lock` con `dato=regenerado`, sus carpetas, `logs/` y `.claude/`
+/// del proyecto, y lo versionado de tipo legado para la persona con `git
+/// rm`. La lista, escrita a mano; no cambia ni un byte (con `.git`).
+#[test]
+fn simular_taskcode_lista_cada_cosa_y_donde_quedo_su_dato() {
+    let f = Fixture::nueva("desinstalar-taskcode-simular");
+    let (repo, base, m) = migrado(&f);
+    escribir(&repo, "logs/x.log", "log\n");
+    escribir(&repo, ".claude/settings.json", "{}\n");
+    escribir(&repo, ".git/taskcode/cadena.lock", "");
+    let antes = comun::instantanea(&repo, &[]);
+    let e = entorno(Sistema::Linux, &f.raiz.join("home"), f.raiz.join("tc2"));
+    let h = correr(
+        &e,
+        &repo,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--taskcode", "--proyecto", "--desde", &base, "--simular"],
+    );
+    assert_eq!(
+        comun::instantanea(&repo, &[]),
+        antes,
+        "--simular ha escrito"
+    );
+    let comun = comun_de(&f, &repo);
+    let principal = comun.parent().unwrap().to_path_buf();
+    let gt = comun.join("taskcode");
+    let local = |x: &str, dato: &str| {
+        format!(
+            "accion ruta={} clase=git-taskcode dueno=taskcode-016 decision=borra dato={dato}{}",
+            r(&gt.join(x)),
+            if dato == "legado" {
+                format!(" a={m}:legado/git-taskcode/{x}")
+            } else {
+                String::new()
+            }
+        )
+    };
+    let versionado = |x: &str| {
+        format!(
+            "accion ruta={} clase=versionado dueno=taskcode-016 decision=persona motivo=versionado orden=git%20rm%20--%20'{x}' dato=legado a={m}:legado/{x}",
+            r(&principal.join(x))
+        )
+    };
+    let mut esperado = vec![
+        local("cadena.lock", "regenerado"),
+        local("freno-ultimo-verde.json", "legado"),
+        local("gitflow/gitflow-2026-11-16.log", "legado"),
+        local("progreso-contador", "legado"),
+        local("progreso.json", "legado"),
+        local("puertas.log", "legado"),
+        format!(
+            "accion ruta={} clase=carpeta dueno=taskcode-016 decision=borra",
+            r(&gt.join("gitflow"))
+        ),
+        format!(
+            "accion ruta={} clase=carpeta dueno=taskcode-016 decision=borra",
+            r(&gt)
+        ),
+        format!(
+            "accion ruta={} clase=carpeta dueno=proyecto decision=conserva dato=del-proyecto",
+            r(&principal.join("logs"))
+        ),
+        format!(
+            "accion ruta={} clase=carpeta dueno=proyecto decision=conserva dato=del-proyecto",
+            r(&principal.join(".claude"))
+        ),
+    ];
+    for x in [
+        ".taskcode/doctor-deploy.yml",
+        "docs/BOARD.md",
+        "docs/INDEX.md",
+        "docs/METRICAS.md",
+        "docs/doctor-deploy/informe.md",
+        "docs/doctor-deploy/sub/a.json",
+        "docs/registro-puertas.md",
+    ] {
+        esperado.push(versionado(x));
+    }
+    esperado.push(
+        "desinstalar ok ambito=proyecto simular=si borra=8 conserva=2 persona=7 pendiente=0"
+            .to_owned(),
+    );
+    let s = h.salida_en(false, Idioma::Es);
+    assert_eq!(
+        s.stdout.lines().collect::<Vec<_>>(),
+        esperado,
+        "{}",
+        s.stderr
+    );
+    assert_eq!(s.codigo, 0);
+    assert!(
+        s.stderr
+            .contains("quitalo tu con: git rm -- 'docs/BOARD.md'"),
+        "{}",
+        s.stderr
+    );
+}
+
+/// Ronda 1 de TASK-093a (H1 de calidad): un versionado que cambio tras
+/// migrar (`docs/BOARD.md` con un commit nuevo) ya no es su copia del
+/// legado: se conserva con `motivo=distinto-del-legado` y sin `git rm`; los
+/// demas siguen para la persona.
+#[test]
+fn versionado_distinto_del_legado_se_conserva() {
+    let f = Fixture::nueva("desinstalar-taskcode-distinto");
+    let (repo, base, m) = migrado(&f);
+    escribir(&repo, "docs/BOARD.md", "# Board cambiado tras migrar\n");
+    f.crudo(&repo, &["commit", "-q", "-a", "-m", "board tras migrar"]);
+    let e = entorno(Sistema::Linux, &f.raiz.join("home"), f.raiz.join("tc2"));
+    let h = correr(
+        &e,
+        &repo,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--taskcode", "--proyecto", "--desde", &base, "--simular"],
+    );
+    let principal = comun_de(&f, &repo).parent().unwrap().to_path_buf();
+    let s = h.salida_en(false, Idioma::Es);
+    let board = format!("accion ruta={} ", r(&principal.join("docs/BOARD.md")));
+    let lineas: Vec<&str> = s.stdout.lines().filter(|l| l.starts_with(&board)).collect();
+    assert_eq!(
+        lineas,
+        [format!(
+            "{board}clase=versionado dueno=taskcode-016 decision=conserva motivo=distinto-del-legado dato=legado a={m}:legado/docs/BOARD.md"
+        )],
+        "{}",
+        s.stdout
+    );
+    assert_eq!(
+        s.stdout.lines().last(),
+        Some("desinstalar ok ambito=proyecto simular=si borra=7 conserva=1 persona=6 pendiente=0"),
+        "{}",
+        s.stdout
+    );
+}
+
+/// T1 y T3 de TASK-093a (C1 y C2): en un proyecto migrado, `--taskcode
+/// --proyecto --desde <base>` borra `.git/taskcode/` entero (tambien
+/// `cadena.lock`) y deja `logs/` y `.claude/` igual y lo versionado en su
+/// sitio (lo quita la persona); `develop`, la rama de estado y su remota no
+/// se mueven, `git log -- tareas` es el mismo y `actualizar --informe` sigue
+/// en `perdidos=0`.
+#[test]
+fn desinstalar_taskcode_proyecto_sin_rastro_y_sin_perder_tareas() {
+    let f = Fixture::nueva("desinstalar-taskcode-proyecto");
+    let (repo, base, _) = migrado(&f);
+    escribir(&repo, "logs/x.log", "log\n");
+    escribir(&repo, ".claude/settings.json", "{}\n");
+    escribir(&repo, ".git/taskcode/cadena.lock", "");
+    let del_proyecto = || {
+        [
+            comun::instantanea(&repo.join("logs"), &[]),
+            comun::instantanea(&repo.join(".claude"), &[]),
+            comun::instantanea(&repo.join("docs"), &[]),
+        ]
+    };
+    let (proyecto, ramas) = (del_proyecto(), ramas_y_tareas(&f, &repo));
+    assert!(repo.join(".git/taskcode/puertas.log").is_file());
+    let e = entorno(Sistema::Linux, &f.raiz.join("home"), f.raiz.join("tc2"));
+    let h = correr(
+        &e,
+        &repo,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--taskcode", "--proyecto", "--desde", &base],
+    );
+    let s = h.salida_en(false, Idioma::Es);
+    assert_eq!(ramas_y_tareas(&f, &repo), ramas, "{}{}", s.stdout, s.stderr);
+    assert_eq!(s.codigo, 0, "{}{}", s.stdout, s.stderr);
+    assert!(
+        s.stdout
+            .ends_with("desinstalar ok ambito=proyecto borra=8 conserva=2 persona=7 pendiente=0\n"),
+        "{}",
+        s.stdout
+    );
+    assert!(!repo.join(".git/taskcode").exists(), "{}", s.stdout);
+    assert_eq!(del_proyecto(), proyecto);
+    assert!(repo.join("docs/BOARD.md").is_file());
+    let (c, out, err) = comun::correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--informe", "--desde", &base],
+    );
+    assert_eq!(c, Some(0), "{out}{err}");
+    assert!(
+        out.ends_with(" locales=0 cambiados=0 perdidos=0\n"),
+        "{out}"
+    );
+}
+
+/// T4 y T5 de TASK-093a (C3): sin el informe sin perdida en verde, `--taskcode
+/// --proyecto` sale `rechazada` (3) con una sola linea `clase=informe` y el
+/// motivo del informe, sin tocar nada (con `.git`, `.git/taskcode/`
+/// incluido), tambien con `--simular`: una base sin migracion
+/// (`sin-migracion`), una que no es un commit (`desde`) y una clave quitada
+/// de un `tarea.md` en la rama de estado (`perdidos`).
+#[test]
+fn informe_no_verde_rechaza_sin_tocar_nada() {
+    let f = Fixture::nueva("desinstalar-taskcode-no-verde");
+    let (repo, base, estado) = migrado(&f);
+    let e = entorno(Sistema::Linux, &f.raiz.join("home"), f.raiz.join("tc2"));
+    let rechaza = |desde: &str, motivo: &str| {
+        for simular in [true, false] {
+            let antes = comun::instantanea(&repo, &[]);
+            let mut args = vec!["--taskcode", "--proyecto", "--desde", desde];
+            if simular {
+                args.push("--simular");
+            }
+            let h = correr(&e, &repo, &f.git(), &MaquinaEnMemoria::default(), &args);
+            let s = h.salida_en(false, Idioma::Es);
+            assert_eq!(
+                comun::instantanea(&repo, &[]),
+                antes,
+                "{motivo}: ha escrito"
+            );
+            assert_eq!(s.codigo, 3, "{}{}", s.stdout, s.stderr);
+            let sim = if simular { " simular=si" } else { "" };
+            assert_eq!(
+                s.stdout,
+                format!(
+                    "accion ruta={desde} clase=informe dueno=taskcode-016 decision=conserva motivo={motivo}\ndesinstalar rechazada ambito=proyecto{sim} borra=0 conserva=1 persona=0 pendiente=0 motivo={motivo} ruta={desde}\n"
+                )
+            );
+            assert!(
+                s.stderr.contains(&format!(
+                    "el informe sin perdida de la migracion de {desde} no esta en verde ({motivo})"
+                )),
+                "{}",
+                s.stderr
+            );
+        }
+        assert!(repo.join(".git/taskcode/puertas.log").is_file());
+    };
+    let previa = oid(&f, &repo, &format!("{base}^"));
+    rechaza(&previa, "sin-migracion");
+    rechaza("no-existe", "desde");
+    // Una clave quitada en la rama de estado (la tecnica de
+    // `informe_nombra_lo_perdido`).
+    let wt = repo.join("tareas");
+    let tarea = "TASK-002/tarea.md";
+    let md = std::fs::read_to_string(wt.join(tarea)).unwrap();
+    let sin = md.replacen("sprint: 3\n", "", 1);
+    assert_ne!(sin, md);
+    escribir(&wt, tarea, &sin);
+    f.crudo(&wt, &["commit", "-q", "--amend", "-a", "--no-edit"]);
+    assert_ne!(oid(&f, &repo, "taskcodetwo/tareas"), estado);
+    rechaza(&base, "perdidos");
 }
 
 /// Sin ambito, `uso`; y la orden esta en la linea de ordenes.

@@ -269,7 +269,12 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
         );
         de_la_016 = !de_la_2;
         v.push(match (de_la_2, op.config) {
-            (false, _) => Accion::nueva(t(&config), "config", "taskcode-016", Decision::Conserva),
+            (false, _) => Accion::nueva(
+                t(&config),
+                "config",
+                huella::DUENO_TASKCODE,
+                Decision::Conserva,
+            ),
             // Con el esquema roto puede ser una config a medio editar: no se
             // borra sin que la persona lo vea; se le da la orden (TASK-117).
             (true, true) if motivo == Some(Motivo::ConfigInvalida) => {
@@ -287,7 +292,12 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
     let personas = principal.join(crate::plataforma::personas::RUTA);
     if personas.is_file() {
         v.push(if de_la_016 {
-            Accion::nueva(t(&personas), "config", "taskcode-016", Decision::Conserva)
+            Accion::nueva(
+                t(&personas),
+                "config",
+                huella::DUENO_TASKCODE,
+                Decision::Conserva,
+            )
         } else if op.config {
             Accion::con_efecto(t(&personas), "config", Efecto::Fichero(personas.clone()))
         } else {

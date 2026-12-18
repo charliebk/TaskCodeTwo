@@ -516,7 +516,7 @@ fn claude(
                         }
                     } else {
                         let dueno = if cmd.trim_start().starts_with("taskctl") {
-                            "taskcode-016"
+                            crate::huella::DUENO_TASKCODE
                         } else {
                             "ajeno"
                         };
@@ -557,8 +557,13 @@ fn claude(
             .filter(|k| k.split('@').next() == Some("taskcode-plugin"))
         {
             v.push(
-                Accion::nueva(clave.as_str(), "plugin", "taskcode-016", Decision::Conserva)
-                    .motivo("desinstalacion-f9-10"),
+                Accion::nueva(
+                    clave.as_str(),
+                    "plugin",
+                    crate::huella::DUENO_TASKCODE,
+                    Decision::Conserva,
+                )
+                .motivo("desinstalacion-f9-10"),
             );
         }
     }

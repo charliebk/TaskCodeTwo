@@ -1235,9 +1235,12 @@ Ejecutado el 2026-12-17, solo lectura.
   `.taskcode/doctor-deploy.yml`; sus hooks viven en el plugin; la status line
   la pone `taskctl doctor` en `~/.claude/settings.json` (hoy esta máquina
   tiene otra, `echo TASK-110 ...`, de una prueba).
-- **No verificado**: que la desinstalación de la 0.16 borre `.git/taskcode/`.
-  Ni `tc2 desinstalar --proyecto` (`desinstalar/proyecto.rs`: lo de la 0.16
-  se lista y se conserva) ni `taskctl` 0.22 tienen una orden que lo borre; el
-  riesgo real es reclonar o limpiar el clon. Tampoco se ha ejecutado `tc2`
+- **Verificado en tests (TASK-093a)**: `tc2 desinstalar --taskcode --proyecto
+  --desde <sha>` (`desinstalar/taskcode.rs`) borra `.git/taskcode/` solo con
+  el informe sin pérdida de `<sha>` en verde y fichero a fichero si sus bytes
+  son los de su copia en `legado/git-taskcode/`; uno cambiado tras migrar se
+  conserva y bloquea. Sigue sin ejecutarse sobre un proyecto real; el riesgo
+  de reclonar o limpiar el clon antes de migrar no cambia. Tampoco se ha
+  ejecutado `tc2`
   sobre una tarea con `legado:`: su lectura sale del código (fila de tipos).
 

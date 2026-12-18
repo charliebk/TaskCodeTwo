@@ -12,6 +12,7 @@ pub mod git;
 pub mod http_mock;
 pub mod instantanea;
 pub mod lanzador;
+pub mod migrado;
 pub mod ops;
 pub mod plataforma;
 pub mod remoto;
