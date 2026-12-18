@@ -25,6 +25,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use super::historia::rechazada;
 use super::{CONFIG, NOMBRE, formato2, historia, legado};
 use crate::contrato::{Informe, Resultado};
 use crate::estado::Vista;
@@ -42,12 +43,6 @@ const CUERPO: &str = "cuerpo";
 
 /// Prefijo de las perdidas de la config (decision de Carlos).
 const PREFIJO_CONFIG: &str = "config";
-
-fn rechazada(motivo: &'static str, m: Mensaje) -> Informe {
-    Informe::nuevo(NOMBRE, Resultado::Rechazada)
-        .con("motivo", motivo)
-        .diagnostico(m)
-}
 
 /// Un `tarea.md` partido: sus claves en orden, su frontmatter como valor
 /// YAML y su cuerpo.

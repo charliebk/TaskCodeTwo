@@ -59,7 +59,9 @@ const fn f(n: u8, patron: &'static str, tipo: Tipo) -> Fila {
     }
 }
 
-/// Una clave `cfg:` traducida a `ruta` de la config de la 2.0.
+/// Una clave traducida a `ruta`: de la config de la 2.0 si es `cfg:`, del
+/// frontmatter de formato 2 si es `fm:` (TASK-212c: el informe de
+/// `--informe` busca ahi su valor).
 const fn cfg(n: u8, patron: &'static str, ruta: &'static [&'static str]) -> Fila {
     Fila {
         n,
@@ -67,12 +69,6 @@ const fn cfg(n: u8, patron: &'static str, ruta: &'static [&'static str]) -> Fila
         tipo: Tipo::Traducido,
         ruta,
     }
-}
-
-/// Una clave `fm:` traducida a otra `ruta` del frontmatter de formato 2
-/// (TASK-212c: el informe de `--informe` busca ahi su valor).
-const fn fm(n: u8, patron: &'static str, ruta: &'static [&'static str]) -> Fila {
-    cfg(n, patron, ruta)
 }
 
 use Tipo::{DelProyecto as P, Legado as L, Regenerado as R, Traducido as T};
@@ -100,7 +96,7 @@ pub const FILAS: [Fila; 85] = [
     f(14, "fm:sprint", T),
     f(15, "fm:etiquetas", T),
     f(16, "fm:complejidad", T),
-    fm(
+    cfg(
         17,
         "fm:modelo_sugerido",
         &["roles", "implementacion", "modelo"],
@@ -109,13 +105,13 @@ pub const FILAS: [Fila; 85] = [
     f(19, "fm:plan_aprobado", T),
     f(20, "fm:rama", T),
     f(21, "fm:asignado_a", T),
-    fm(22, "fm:agente_revisor", &["roles", "revision", "agente"]),
-    fm(
+    cfg(22, "fm:agente_revisor", &["roles", "revision", "agente"]),
+    cfg(
         23,
         "fm:skills_recomendados",
         &["roles", "implementacion", "skills"],
     ),
-    fm(
+    cfg(
         24,
         "fm:regla_seleccion_skill",
         &["roles", "implementacion", "regla"],

@@ -58,7 +58,8 @@ crate::i18n::textos! {
         es: "la migracion no conserva {perdidos} datos del origen: los nombra perdido=",
         en: "the migration does not keep {perdidos} items of the source: perdido= names them",
     }
-    INVENTARIO_INVALIDO {        es: "el inventario de lo hecho a mano no vale: {error}",
+    INVENTARIO_INVALIDO {
+        es: "el inventario de lo hecho a mano no vale: {error}",
         en: "the inventory of hand-made practices is not valid: {error}",
     }
     FICHERO_ILEGIBLE {

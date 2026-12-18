@@ -51,7 +51,9 @@ pub(super) struct Movimiento<'a> {
     pub hash: Option<&'a str>,
 }
 
-fn rechazada(motivo: &'static str, m: Mensaje) -> Informe {
+/// Un rechazo de `actualizar` con su motivo y su diagnostico; lo comparten
+/// la historia y el informe (TASK-212c).
+pub(super) fn rechazada(motivo: &'static str, m: Mensaje) -> Informe {
     Informe::nuevo(NOMBRE, Resultado::Rechazada)
         .con("motivo", motivo)
         .diagnostico(m)
