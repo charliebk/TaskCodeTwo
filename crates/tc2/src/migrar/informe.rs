@@ -584,7 +584,7 @@ mod tests {
             ]
         );
         assert!(anadidas(Some(&antes), Some(&antes)).is_empty());
-        assert_eq!(anadidas(None, Some(&DESTINO)).len(), 3);
+        assert_eq!(anadidas(None, Some(DESTINO)).len(), 3);
         assert!(anadidas(Some(DESTINO), None).is_empty());
         let sin_legado = DESTINO.replacen(
             "legado:\n  estado: planificada\n  revision_codex: true\n  zonas: \"1\"\n",
