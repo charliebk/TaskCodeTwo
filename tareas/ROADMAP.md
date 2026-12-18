@@ -263,9 +263,9 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-216 | actualizar --informe tiene en cuenta las recuperaciones del legado | media | TASK-212d | ✅ terminada |
 | — | TASK-091a | ampliar lote.rs a 10 tareas (parte a de TASK-091) | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ✅ terminada |
 | — | TASK-091b | lote real de 4 tareas en el E2E (parte b de TASK-091) | — | TASK-091a | ✅ terminada |
-| 18 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | — | TASK-069a, TASK-209e, TASK-093 | ▶ en diseño |
+| 18 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | — | TASK-069a, TASK-209e, TASK-093b | ▶ en diseño |
 | 20 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-069b | espera a TASK-040, TASK-069b |
-| 21 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-069b, TASK-071b, TASK-092, TASK-093 | espera a TASK-069b, TASK-092 |
+| 21 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-069b, TASK-071b, TASK-092, TASK-093b | espera a TASK-069b, TASK-092, TASK-093b |
 
 ## H11 — Panel web: dashboard y planificación
 
