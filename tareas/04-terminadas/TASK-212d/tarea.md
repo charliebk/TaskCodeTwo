@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2675657
 tokens_implementacion: 34593599
-tokens_revision: null
+tokens_revision: 3550190
 creado: 2026-12-17
 actualizado: 2026-12-18
 dependencias: [TASK-212c]
@@ -55,6 +55,7 @@ Pendiente: el camino «push rechazado, primer reintento, `ref-cambiada`» sin te
 | 2026-12-18T11:59:52Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T11:59:54Z | start | automatico | persona | 0.22.0 |
 | 2026-12-18T13:52:58Z | review | automatico | persona | 0.22.0 |
+| 2026-12-18T14:44:30Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -63,9 +64,18 @@ Pendiente: el camino «push rechazado, primer reintento, `ref-cambiada`» sin te
 | 2026-12-18T11:57:29Z | diseno | agente:a0329ab84b3a6a926,ac063e188bdb5976d,aa1005c902adefc44,a8f1cee184cfef59f | 102 | 290208 | 2334149 | 51198 | 70 | 2675657 | - | - |
 | 2026-12-18T13:52:58Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 349506 | 1339850 | 5399 | 0 | 1694769 | - | - |
 | 2026-12-18T13:52:58Z | implementacion | agente:a7726c8099871f6ed | 244 | 1402289 | 31407082 | 89215 | 54 | 32898830 | - | - |
+| 2026-12-18T14:02:47Z | revision | agente:af1ced9bfdc0b7933 | 22 | 131698 | 1110096 | 7882 | 5 | 1249698 | 1 | rust-wasm-reviewer |
+| 2026-12-18T14:02:47Z | revision | agente:aec31157927fa34c3 | 38 | 150270 | 2132985 | 17199 | 12 | 2300492 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — 8f0659c4
 - code-quality-reviewer — 8f0659c4
 - 4D — 8f0659c4: helper buscado (legado::de_v1, tareas_016, informe::migracion, historia::rechazada, con_acciones, estado::como_orden, transaccion), usos buscados (resolucion de --desde solo en informe::evaluar, extraida a migrar::origen; rechazada plan-distinto en aplicar::validar, reanudacion de orden_plan y recuperacion, unificada en migrar::plan_distinto; fusion de legado: sin otro sitio; asunto del commit de formato 2 a constante), criterios citados, 12 tests mutados
+
+## Duracion
+
+- Estimada: 180 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 165 min
+- Paso de la hora: 165 min reales frente a 180 estimados
+- Cierre (finish): 2496 s, de 2026-12-18T14:02:54Z a 2026-12-18T14:44:30Z

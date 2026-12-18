@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-212d — recuperación (parte d de TASK-212) · etiquetas: migracion, cli · rama feature/task-212-actualizar-conserva-todo-y-demuestra-que · terminada 2026-12-18 · tareas/04-terminadas/TASK-212d/
 - TASK-212c — informe (120 min) (parte c de TASK-212) · etiquetas: migracion, cli · rama feature/task-212-actualizar-conserva-todo-y-demuestra-que · terminada 2026-12-18 · tareas/04-terminadas/TASK-212c/
 - TASK-212b — plan e historia (120 min) (parte b de TASK-212) · etiquetas: migracion, cli · rama feature/task-212-actualizar-conserva-todo-y-demuestra-que · terminada 2026-12-18 · tareas/04-terminadas/TASK-212b/
 - TASK-212a — catálogo y modelo (120 min) (parte a de TASK-212) · etiquetas: migracion, cli · rama feature/task-212-actualizar-conserva-todo-y-demuestra-que · terminada 2026-12-18 · tareas/04-terminadas/TASK-212a/
