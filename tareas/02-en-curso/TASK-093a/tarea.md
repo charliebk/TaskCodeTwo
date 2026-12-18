@@ -40,10 +40,28 @@ Objetivo de la tarea entera:
 
 ## Criterios de aceptacion
 
-- [ ] En un proyecto migrado con la 0.16, `tc2 desinstalar --016 --proyecto --desde <sha>` no deja rastro de ella en el proyecto (`.git/taskcode/` borrado; `logs/` y `.claude/` conservados; lo versionado en `develop` sale como orden `git rm` para la persona), con test
-- [ ] las tareas y su historial se conservan (`develop`, `taskcodetwo/tareas` y su remota con el mismo sha, y `actualizar --informe` sigue en `perdidos=0`), con test
-- [ ] Se niega a desinstalar si el informe sin perdida de `tc2 actualizar --informe` (TASK-212) no esta en verde, con test
-- [ ] `--simular` lista cada cosa que borraria y donde quedo su dato (traducido o legado), con test
+- [x] En un proyecto migrado con TaskCode legacy (0.16/0.2x), `tc2 desinstalar --taskcode --proyecto --desde <sha>` no deja rastro de ella en el proyecto (`.git/taskcode/` borrado; `logs/` y `.claude/` conservados; lo versionado en `develop` sale como orden `git rm` para la persona), con test
+- [x] las tareas y su historial se conservan (`develop`, `taskcodetwo/tareas` y su remota con el mismo sha, y `actualizar --informe` sigue en `perdidos=0`), con test
+- [x] Se niega a desinstalar si el informe sin perdida de `tc2 actualizar --informe` (TASK-212) no esta en verde, con test
+- [x] `--simular` lista cada cosa que borraria y donde quedo su dato (traducido o legado), con test
+
+## Resultado
+
+Implementado en 7f37ad8e (informe partido en `Veredicto` y presentacion; `migrar::sin_perdida`; un solo recorrido de `.git/taskcode/`), 775411dd (`huella::DUENO_TASKCODE`), 16ae98d3 (fixtures a `tests/comun/migrado.rs`), 78c7a6d0 (`tc2 desinstalar --taskcode --proyecto --desde`) y ebf1ef8d (`instalar.md` y el «No verificado» del ADR F1-12). `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings` y `cargo xtask verificar --perfil rapida` en verde.
+
+Cambios de Carlos durante la tarea (2026-12-18): la opcion es `--taskcode` (TaskCode legacy va por la 0.23, no solo la 0.16; la constante `DUENO_TASKCODE` conserva el valor `taskcode-016`, que es contrato de F2-14); la migracion es una herramienta solo suya (se ocultara y se borrara despues; acabado minimo); y «quitar cualquier indicio» (lo versionado con un commit en `develop` y los hooks/status line de `.claude/`) NO lo hace tc2: lo hace la tarea que migra cada proyecto, ejecutando las ordenes `git rm` que da tc2 y limpiando `.claude/` a mano, con comprobacion final (ampliarlo en tc2 exigia abrir el puerto git a commits en `develop` y cambiar las filas 69, 70 y 79-85 del ADR).
+
+- C3: si el informe no esta en verde (`perdidos`, `sin-migracion`, `sin-origen`, `desde`, `config-016`) el plan es una sola linea `clase=informe ... motivo=<motivo>` que bloquea: `rechazada` (3) sin tocar nada, tambien con `--simular`. La linea de `actualizar --informe` no cambia (46/46 de `actualizar_proyecto`).
+- C1 (proyecto): `desinstalar/taskcode.rs`. Cada fichero de `.git/taskcode/` igual a su copia del legado se borra con el efecto nuevo `FicheroSi { ruta, hash }` (no borra si los bytes cambiaron desde el plan); `cadena.lock` con `dato=regenerado`; fichero en `cambiados` o no comparado se conserva con `motivo=cambiado-tras-migrar` y bloquea; carpetas con `CarpetaSiVacia`. `logs/` y `.claude/` quedan `dueno=proyecto decision=conserva dato=del-proyecto`. Lo versionado de tipo legado de `HEAD` (filas 36, 69, 70, 83-85) sale `decision=persona orden=git rm -- '<ruta>'` si su blob es igual al del legado; si no, `conserva motivo=distinto-del-legado`.
+- C2: el plan no toca la rama de estado, `develop` ni la config de formato 2.
+- C4: `Extra` gana `dato` (`Tipo::nombre` via `al_legado`/`fila_fichero`) y `a=<migracion>:<ruta>` (del veredicto), en `linea()` y `json()`.
+- Opciones: `--taskcode` y `--desde` se exigen mutuamente; no se combinan con `--config` ni `--borrar-tareas`; `--taskcode --maquina` da `uso motivo=maquina-taskcode` hasta la TASK-093b.
+- Tests nuevos: integracion `simular_taskcode_lista_cada_cosa_y_donde_quedo_su_dato` (17 lineas y la final escritas a mano, ningun byte cambia), `desinstalar_taskcode_proyecto_sin_rastro_y_sin_perder_tareas` (`.git/taskcode/` borrado; `logs/`, `.claude/`, `docs/` iguales; `develop`, `taskcodetwo/tareas` y su remota sin moverse; `git log -- tareas` igual; informe sigue en `perdidos=0`), `informe_no_verde_rechaza_sin_tocar_nada` (`sin-migracion`, `desde`, `perdidos`, con y sin `--simular`); unitarios `taskcode::tests::cambiado_tras_migrar_bloquea`, `dato_y_a_en_linea_y_json`, `fichero_si_no_borra_lo_cambiado` y casos nuevos en `opciones`. Ninguno cambia de expectativa.
+- Mutaciones (8, en rojo y restauradas): `cadena.lock` conserva; `BorrarRamaEstado` en el plan; `bloquea=false`; `Err` de `sin_perdida` como verde; no mirar `cambiados`; sin `a=`; `dato`/`a` solo en `linea()`; `FicheroSi` sin hash.
+
+Desviaciones: «lo versionado» se lee de `HEAD` (donde actua el `git rm`), no de `develop`; `logs/` no se borra nunca (fila 78, del proyecto).
+
+Pendiente: un fichero versionado de la 0.23 fuera del inventario (filas 36, 69, 70, 83-85) no se lista; sin verificar contra una 0.23 real (lo vera la migracion de este repo). El punto 6 del ADR frente a la fila 81 (status line) queda para la TASK-093b.
 
 ## Transiciones
 
@@ -58,3 +76,9 @@ Objetivo de la tarea entera:
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-18T16:54:33Z | diseno | agente:ae6767c038236aa13 | 52 | 95151 | 1635713 | 20572 | 36 | 1751488 | - | - |
+
+## Autorrevision
+
+- rust-wasm-reviewer — ebf1ef8d
+- code-quality-reviewer — ebf1ef8d
+- 4D — ebf1ef8d: helper buscado (al_legado, fila_fichero, Tipo::nombre, entradas_de_arbol, lectura::opcional, Shell::comillas, leer_git_taskcode), usos buscados (literal taskcode-016 en maquina.rs, proyecto.rs e init/inventario.rs unificado en DUENO_TASKCODE; recorrido de .git/taskcode unificado en migrar::recorrer_git_taskcode; migrar::DUENO es otro valor y se deja), criterios citados, 8 tests mutados
