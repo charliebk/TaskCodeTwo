@@ -316,7 +316,7 @@ pub fn construir(
             Cambio::nuevo(".gitignore", con_tareas_ignoradas(&gitignore)),
             Cambio::nuevo(crate::config::RUTA, config_2),
         ],
-        "taskcodetwo: proyecto en formato 2\n",
+        &format!("{ASUNTO_RAMA_FORMATO_2}\n"),
     )?;
     Ok(Historia {
         split,
@@ -329,6 +329,10 @@ pub fn construir(
 /// El asunto del commit de formato 2: por el lo localiza el informe de
 /// `--informe` detras del aplanado (TASK-212c).
 pub(super) const ASUNTO_FORMATO_2: &str = "taskcodetwo: tareas en formato 2";
+
+/// El asunto del commit de la rama de formato 2, cuyo padre es la base de
+/// la migracion: por el valida la recuperacion su `--desde` (TASK-212d).
+pub(super) const ASUNTO_RAMA_FORMATO_2: &str = "taskcodetwo: proyecto en formato 2";
 
 /// El trailer del aplanado, que dice de que commit sale la migracion.
 pub(super) fn trailer(base: &str) -> String {
