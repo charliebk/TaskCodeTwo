@@ -83,7 +83,7 @@ pub(crate) const OPCIONALES: [&str; 5] = [
 
 /// Clave del mapa con lo que la 2.0 no usa de una tarea de la 0.16 (ADR
 /// F1-12, adenda TASK-211): cada clave con su texto crudo.
-const LEGADO: &str = "legado";
+pub(crate) const LEGADO: &str = "legado";
 
 /// Prefijo de la rama de un lote (ADR F1-3, prefijo reservado; F1-16).
 pub const PREFIJO_LOTE: &str = "lote/";

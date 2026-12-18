@@ -69,6 +69,12 @@ const fn cfg(n: u8, patron: &'static str, ruta: &'static [&'static str]) -> Fila
     }
 }
 
+/// Una clave `fm:` traducida a otra `ruta` del frontmatter de formato 2
+/// (TASK-212c: el informe de `--informe` busca ahi su valor).
+const fn fm(n: u8, patron: &'static str, ruta: &'static [&'static str]) -> Fila {
+    cfg(n, patron, ruta)
+}
+
 use Tipo::{DelProyecto as P, Legado as L, Regenerado as R, Traducido as T};
 
 /// La tabla de inventario de la adenda TASK-211 de F1-12, fila a fila (el
@@ -94,14 +100,26 @@ pub const FILAS: [Fila; 85] = [
     f(14, "fm:sprint", T),
     f(15, "fm:etiquetas", T),
     f(16, "fm:complejidad", T),
-    f(17, "fm:modelo_sugerido", T),
+    fm(
+        17,
+        "fm:modelo_sugerido",
+        &["roles", "implementacion", "modelo"],
+    ),
     f(18, "fm:estado", T),
     f(19, "fm:plan_aprobado", T),
     f(20, "fm:rama", T),
     f(21, "fm:asignado_a", T),
-    f(22, "fm:agente_revisor", T),
-    f(23, "fm:skills_recomendados", T),
-    f(24, "fm:regla_seleccion_skill", T),
+    fm(22, "fm:agente_revisor", &["roles", "revision", "agente"]),
+    fm(
+        23,
+        "fm:skills_recomendados",
+        &["roles", "implementacion", "skills"],
+    ),
+    fm(
+        24,
+        "fm:regla_seleccion_skill",
+        &["roles", "implementacion", "regla"],
+    ),
     f(25, "fm:ultimo_commit_revisado", L),
     f(26, "fm:revision_codex", L),
     f(27, "fm:tokens_diseno", T),
@@ -353,6 +371,21 @@ pub fn destino(clave: &str) -> Destino {
     }
 }
 
+/// Donde deja la tarea de formato 2 la clave `clave` del frontmatter de la
+/// 0.16: la ruta de su fila si es otra (filas 17 y 22-24), `legado.<clave>`
+/// si es de tipo legado (filas 25, 26 y 33) y, si no, la misma clave. Solo
+/// el nombre: el valor lo lee quien compara, de lo escrito (el informe de
+/// `--informe`, TASK-212c). El `estado` que no casa con la carpeta (fila 18)
+/// tambien va a `legado.estado`: lo decide [`de_v1`].
+pub fn en_tarea_2(clave: &str) -> Vec<&str> {
+    let x = fila_tarea(clave);
+    match x.tipo {
+        Tipo::Legado => vec![crate::tarea::LEGADO, clave],
+        _ if !x.ruta.is_empty() => x.ruta.to_vec(),
+        _ => vec![clave],
+    }
+}
+
 /// Las entradas del frontmatter de `v1` que van al legado de su tarea de
 /// formato 2 en `estado` (el de su carpeta), con su texto crudo y en su
 /// orden: las de tipo legado (filas 25, 26 y 33) y `estado` si no casa con
@@ -378,12 +411,14 @@ mod tests {
     const ADR: &str = include_str!("../../../../docs/adr/F1-12-actualizacion-entre-versiones.md");
 
     /// Las filas de la tabla de inventario del ADR: numero, patron (lo que va
-    /// entre las primeras comillas invertidas de la segunda columna) y tipo.
-    fn del_adr() -> Vec<(u8, String, String)> {
+    /// entre las primeras comillas invertidas de la segunda columna), tipo y
+    /// destino (lo de las primeras comillas invertidas de la quinta).
+    fn del_adr() -> Vec<(u8, String, String, String)> {
         let tabla = ADR
             .split_once("### Tabla de inventario")
             .map(|x| x.1)
             .unwrap_or_default();
+        let entre_comillas = |c: &str| c.split('`').nth(1).unwrap_or_default().to_owned();
         tabla
             .lines()
             .take_while(|l| !l.starts_with("##"))
@@ -391,13 +426,16 @@ mod tests {
                 let c: Vec<&str> = l.split('|').map(str::trim).collect();
                 let n = c.get(1)?.parse().ok()?;
                 let patron = c.get(2)?.split('`').nth(1)?.to_owned();
-                Some((n, patron, (*c.get(6)?).to_owned()))
+                let destino = entre_comillas(c.get(5)?);
+                Some((n, patron, (*c.get(6)?).to_owned(), destino))
             })
             .collect()
     }
 
     /// El catalogo es la tabla del ADR: mismas filas, en orden, con el mismo
-    /// patron y tipo; cambiar una sin la otra pone esto en rojo.
+    /// patron y tipo; cambiar una sin la otra pone esto en rojo. TASK-212c:
+    /// la clave traducida de una tarea o de la config va donde dice la
+    /// columna de destino del ADR (lo que busca `--informe`).
     #[test]
     fn es_la_tabla_del_adr() {
         let adr = del_adr();
@@ -405,14 +443,34 @@ mod tests {
             .iter()
             .map(|x| (x.n, x.patron.to_owned(), x.tipo.nombre().to_owned()))
             .collect();
-        assert_eq!(catalogo, adr);
+        let sin_destino: Vec<(u8, String, String)> = adr
+            .iter()
+            .map(|(n, p, t, _)| (*n, p.clone(), t.clone()))
+            .collect();
+        assert_eq!(catalogo, sin_destino);
         let numeros: Vec<u8> = FILAS.iter().map(|x| x.n).collect();
         assert_eq!(numeros, (1..=85).collect::<Vec<u8>>());
-        // Solo las `cfg:` traducidas llevan ruta.
-        for x in FILAS {
-            let con_ruta = x.patron.starts_with("cfg:") && x.tipo == Tipo::Traducido;
-            assert_eq!(!x.ruta.is_empty(), con_ruta, "{}", x.n);
+        // Solo las `cfg:` y `fm:` traducidas llevan ruta, y es la del ADR.
+        let mut renombradas = Vec::new();
+        for (x, (_, _, _, destino)) in FILAS.iter().zip(&adr) {
+            let traducida = x.tipo == Tipo::Traducido;
+            if x.patron.starts_with("cfg:") {
+                assert_eq!(!x.ruta.is_empty(), traducida, "{}", x.n);
+            } else if !x.patron.starts_with("fm:") {
+                assert!(x.ruta.is_empty(), "{}", x.n);
+            }
+            if let Some(clave) = x.patron.strip_prefix("fm:").filter(|_| traducida) {
+                assert_eq!(en_tarea_2(clave).join("."), *destino, "{}", x.n);
+                if !x.ruta.is_empty() {
+                    renombradas.push(x.n);
+                }
+            } else if !x.ruta.is_empty() {
+                assert_eq!(x.ruta.join("."), *destino, "{}", x.n);
+            }
         }
+        assert_eq!(renombradas, [17, 22, 23, 24]);
+        assert_eq!(en_tarea_2("revision_codex"), ["legado", "revision_codex"]);
+        assert_eq!(en_tarea_2("zonas"), ["legado", "zonas"]);
     }
 
     /// C1 de TASK-212a: toda clave de `CLAVES_V1` y de `CLAVES_016` tiene su
