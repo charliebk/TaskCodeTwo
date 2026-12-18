@@ -43,6 +43,21 @@ static CONTADOR: AtomicUsize = AtomicUsize::new(0);
 /// 99001): lo usan `review` y `finish`.
 pub const CONFIG_REVISOR: &str = "---\nformato: 2\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 99001\n";
 
+/// Ficheros de la 0.16 en `.git/taskcode/` (la huella de la 0.16.1, medida
+/// el 2026-11-16): los usan la convivencia (TASK-116) y el legado de
+/// `actualizar` (TASK-212b).
+pub const COMUN_016: [(&str, &str); 6] = [
+    ("puertas.log", "2026-11-16T08:00:00Z TASK-001 verde\n"),
+    ("gitflow/gitflow-2026-11-16.log", "start TASK-001\n"),
+    ("cadena.lock", ""),
+    (
+        "progreso.json",
+        "{\"tarea\":\"TASK-001\",\"fase\":\"en-curso\"}\n",
+    ),
+    ("progreso-contador", ""),
+    ("freno-ultimo-verde.json", "{\"commit\":\"abc\"}\n"),
+];
+
 /// Gitconfig de cada fixture. Sin mantenimiento ni gc automaticos: tras un
 /// `git commit`, git los lanza en segundo plano y crean y borran
 /// `.git/objects/maintenance.lock` mientras el test toma una instantanea

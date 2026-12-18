@@ -10,7 +10,9 @@
 //!    `<ID>/...` en vez de `<carpeta>/<ID-slug>/...`, sin los `.gitkeep` de
 //!    las carpetas y con el trailer `Migrado-desde: <base>`;
 //! 3. el commit de formato 2: cada `tarea.md` convertido por
-//!    [`super::tarea_2`], el mismo camino que el `hash` del plan;
+//!    [`super::tarea_2`], el mismo camino que el `hash` del plan, y el
+//!    legado de ficheros bajo `legado/`, cada uno con el `blob=` o el
+//!    `hash=` de su accion (TASK-212b);
 //! 4. la rama de formato 2: el arbol de `base` sin `tareas/`, con `/tareas/`
 //!    en el `.gitignore` y la config de formato 2, y `base` como padre.
 //!
@@ -90,20 +92,63 @@ fn movimientos(plan: &Plan) -> Vec<Movimiento<'_>> {
         .iter()
         .filter(|a| a.clase == "tarea")
         .filter_map(|a| {
-            let valor = |k: &str| {
-                a.extra
-                    .iter()
-                    .find(|(c, _)| *c == k)
-                    .map(|(_, v)| v.as_str())
-            };
             Some(Movimiento {
                 origen: a.ruta.strip_prefix("tareas/")?,
-                destino: valor("a")?,
-                estado: valor("estado")?,
-                hash: valor("hash"),
+                destino: a.valor("a")?,
+                estado: a.valor("estado")?,
+                hash: a.valor("hash"),
             })
         })
         .collect()
+}
+
+/// Las entradas del legado de ficheros del plan (TASK-212b), en su destino
+/// `a=`: lo versionado, con el objeto y el modo de `base` si su `blob=` es
+/// el del plan; lo de `.git/taskcode/`, con los bytes de `plan.locales` (la
+/// lectura del plan) si su sha256 es el `hash=` del plan, escritos con
+/// [`ge::blobs_de_bytes`]. Si no, `rechazada motivo=plan-distinto`.
+fn de_legado(
+    g: &Git,
+    principal: &Path,
+    plan: &Plan,
+    base: &[Entrada],
+) -> Result<Vec<Entrada>, Informe> {
+    let por_ruta: BTreeMap<&str, &Entrada> = base.iter().map(|e| (e.ruta.as_str(), e)).collect();
+    let distinto = |ruta: &str| {
+        rechazada(
+            "plan-distinto",
+            Mensaje::nuevo(&txt::HASH_DISTINTO).con("tarea", ruta),
+        )
+    };
+    let mut v = Vec::new();
+    let mut locales = Vec::new();
+    for a in plan
+        .acciones
+        .iter()
+        .filter(|a| a.clase == "legado" && a.decision == "legado")
+    {
+        let Some(destino) = a.valor("a") else {
+            return Err(distinto(&a.ruta));
+        };
+        match (a.valor("blob"), a.valor("hash")) {
+            (Some(blob), None) => match por_ruta.get(a.ruta.as_str()) {
+                Some(e) if e.sha == blob => v.push(Entrada {
+                    ruta: destino.to_owned(),
+                    ..(*e).clone()
+                }),
+                _ => return Err(distinto(&a.ruta)),
+            },
+            (None, Some(hash)) => match plan.locales.get(&a.ruta) {
+                Some(b) if distribucion::sha256::hex(b) == hash => {
+                    locales.push((destino.to_owned(), b.clone()));
+                }
+                _ => return Err(distinto(&a.ruta)),
+            },
+            _ => return Err(distinto(&a.ruta)),
+        }
+    }
+    v.extend(ge::blobs_de_bytes(g, principal, NOMBRE, &locales)?);
+    Ok(v)
 }
 
 /// Las entradas del split en su sitio de la 2.0: lo de una carpeta de tarea
@@ -217,17 +262,37 @@ pub fn construir(
         }
         cambios.push(Cambio::nuevo(format!("{}/tarea.md", m.destino), nuevo));
     }
-    let formato2 = ge::construir_commit(
-        g,
-        principal,
-        NOMBRE,
-        Some(&aplanado),
-        &cambios,
-        "taskcodetwo: tareas en formato 2\n",
-    )?
-    .unwrap_or_else(|| aplanado.clone());
+    // El legado de ficheros va en este mismo commit, sobre el arbol del
+    // aplanado (TASK-212b): sin pisar nada que ya este bajo `legado/`.
+    let de_base = ge::entradas_de_arbol(g, principal, NOMBRE, base)?;
+    let legado = de_legado(g, principal, plan, &de_base)?;
+    let prefijo = format!("{}/", super::legado::CARPETA);
+    if let Some(e) = aplanadas
+        .iter()
+        .find(|e| !legado.is_empty() && e.ruta.starts_with(&prefijo))
+    {
+        return Err(rechazada(
+            "destino-repetido",
+            Mensaje::nuevo(&txt::LEGADO_OCUPADO).con("ruta", e.ruta.as_str()),
+        ));
+    }
+    let formato2 = if cambios.is_empty() && legado.is_empty() {
+        aplanado.clone()
+    } else {
+        let mut entradas = aplanadas;
+        entradas.extend(legado);
+        ge::construir_commit_de_entradas(
+            g,
+            principal,
+            NOMBRE,
+            Some(&aplanado),
+            &entradas,
+            &cambios,
+            "taskcodetwo: tareas en formato 2\n",
+        )?
+    };
 
-    let codigo: Vec<Entrada> = ge::entradas_de_arbol(g, principal, NOMBRE, base)?
+    let codigo: Vec<Entrada> = de_base
         .into_iter()
         .filter(|e| !e.ruta.starts_with("tareas/"))
         .collect();
@@ -865,6 +930,67 @@ pub(super) mod tests {
             sh(&d, &r, &["rev-parse", "taskcodetwo/tareas"]).unwrap(),
             base
         );
+    }
+
+    /// TASK-212b: el commit de formato 2 copia los bytes de `.git/taskcode/`
+    /// de la lectura del plan (no relee el disco); unos bytes que ya no dan
+    /// el `hash=` o un `blob=` que no es el de la base salen `rechazada
+    /// motivo=plan-distinto`; y un `tareas/legado/` previo, `destino-repetido`.
+    #[test]
+    fn legado_de_la_lectura_del_plan() {
+        let (d, g) = repo_016("legado");
+        let local = d.join("repo").join(".git/taskcode/puertas.log");
+        std::fs::create_dir_all(local.parent().unwrap()).unwrap();
+        std::fs::write(&local, b"verde\xF1\n").unwrap();
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        std::fs::write(&local, b"rojo\n").unwrap();
+        let h = construir(&g, &r, &base, &plan, &config_2).unwrap();
+        let blob = |c: &str, p: &str| sh(&d, &r, &["rev-parse", &format!("{c}:{p}")]).unwrap();
+        // `sh` da texto recortado: los bytes, con `git` directo.
+        let escrito = std::process::Command::new("git")
+            .current_dir(&r)
+            .envs(entorno(&d))
+            .args([
+                "cat-file",
+                "blob",
+                &format!("{}:legado/git-taskcode/puertas.log", h.formato2),
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(escrito.stdout, b"verde\xF1\n");
+        assert_eq!(
+            blob(&h.formato2, "legado/.taskcode/config.yml"),
+            blob(&base, ".taskcode/config.yml")
+        );
+        assert_eq!(
+            sh(&d, &r, &["rev-parse", &format!("{}^", h.formato2)]).unwrap(),
+            h.aplanado
+        );
+
+        let mut otro = plan.clone();
+        for b in otro.locales.values_mut() {
+            b.push(b'x');
+        }
+        let e = construir(&g, &r, &base, &otro, &config_2).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("plan-distinto"), "{e:?}");
+        let mut otro = plan.clone();
+        for a in otro.acciones.iter_mut().filter(|a| a.clase == "legado") {
+            for (k, v) in a.extra.iter_mut() {
+                if *k == "blob" {
+                    *v = "0".repeat(40);
+                }
+            }
+        }
+        let e = construir(&g, &r, &base, &otro, &config_2).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("plan-distinto"), "{e:?}");
+
+        std::fs::create_dir_all(r.join("tareas/legado")).unwrap();
+        std::fs::write(r.join("tareas/legado/x.md"), b"x\n").unwrap();
+        sh(&d, &r, &["add", "-A"]).unwrap();
+        sh(&d, &r, &["commit", "-q", "-m", "legado previo"]).unwrap();
+        let (r, base, plan, config_2) = preparar(&d, &g);
+        let e = construir(&g, &r, &base, &plan, &config_2).unwrap_err();
+        assert_eq!(e.valor("motivo"), Some("destino-repetido"), "{e:?}");
     }
 
     /// C4 (pesado): sin `git subtree` (un `GIT_EXEC_PATH` vacio), sale

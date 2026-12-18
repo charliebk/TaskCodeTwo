@@ -236,6 +236,10 @@ crate::i18n::textos! {
         es: "dos ficheros de tareas/ irian a {ruta}",
         en: "two files of tareas/ would go to {ruta}",
     }
+    LEGADO_OCUPADO {
+        es: "tareas/ ya trae {ruta}, donde iria el legado de ficheros de la 0.16",
+        en: "tareas/ already has {ruta}, where the 0.16 file legacy would go",
+    }
     NO_SE_ADELANTO {
         es: "la rama {rama} no se pudo adelantar ({estado})",
         en: "the branch {rama} could not be advanced ({estado})",

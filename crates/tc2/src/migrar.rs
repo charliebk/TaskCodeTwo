@@ -19,7 +19,8 @@
 //! [`formato2`] (TASK-064a): cada tarea lleva el `hash` del `tarea.md` que
 //! se escribira y `formato`, el de la config de la 2.0 que sale de la de la
 //! 0.16 y de la que declara el proyecto con `--config` (`a-declarar` sin
-//! ella).
+//! ella). El legado de ficheros (TASK-212b) da una accion por fichero que
+//! va a `legado/` de la rama de estado, con su `blob=` o su `hash=`.
 //!
 //! La orden la despacha `actualizar` sin `--cli` (`--cli` es la
 //! autoactualizacion de F2-12, [`crate::actualizar_cli`]).
@@ -99,6 +100,14 @@ impl Accion {
         self
     }
 
+    /// El valor de la clave opcional `clave`, si la lleva.
+    pub fn valor(&self, clave: &str) -> Option<&str> {
+        self.extra
+            .iter()
+            .find(|(k, _)| *k == clave)
+            .map(|(_, v)| v.as_str())
+    }
+
     /// La linea de la accion, en texto o en JSON.
     pub fn escribir(&self, json: bool) -> String {
         let extra: Vec<(&str, Option<&str>)> = self
@@ -142,6 +151,11 @@ pub struct Plan {
     /// leerlo. Fuera del hash.
     pub base: Option<String>,
     pub config_2: Option<String>,
+    /// Los bytes de cada fichero de `.git/taskcode/` que va al legado, por
+    /// su ruta de origen: la misma lectura que dio el `hash=` de su accion,
+    /// la que copia `historia::construir` (TASK-212b). Fuera del hash (el
+    /// hash ya lleva el suyo).
+    pub locales: BTreeMap<String, Vec<u8>>,
 }
 
 impl Plan {
@@ -430,6 +444,120 @@ fn config(plana: &[(String, serde_json::Value)], convertida: Option<&str>) -> Ve
     v
 }
 
+/// Un fichero de `.git/taskcode/` leido del disco: su ruta
+/// (`.git/taskcode/<rel>`, con `/`), sus bytes y si todo su nombre es UTF-8.
+struct Local {
+    ruta: String,
+    bytes: Vec<u8>,
+    utf8: bool,
+}
+
+/// Un error de E/S en `ruta`: para la orden, nunca es «0 ficheros».
+fn error_de_io(ruta: &Path, e: &std::io::Error) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(git::rama::error_de_fichero(ruta, e))
+}
+
+/// Los ficheros de `.git/taskcode/` de la carpeta comun `comun`, en orden de
+/// ruta, leidos una vez; `None` si la carpeta no existe (TASK-212b).
+fn leer_git_taskcode(comun: &Path) -> Result<Option<Vec<Local>>, Informe> {
+    let raiz = comun.join(legado::GIT_TASKCODE.trim_start_matches(".git/"));
+    match std::fs::symlink_metadata(&raiz) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(error_de_io(&raiz, &e)),
+        Ok(_) => {}
+    }
+    let mut v = Vec::new();
+    let mut pila = vec![(raiz, legado::GIT_TASKCODE.to_owned(), true)];
+    while let Some((dir, rel, utf8)) = pila.pop() {
+        for e in std::fs::read_dir(&dir).map_err(|e| error_de_io(&dir, &e))? {
+            let e = e.map_err(|e| error_de_io(&dir, &e))?;
+            let (p, nombre) = (e.path(), e.file_name());
+            let ruta = format!("{rel}/{}", nombre.to_string_lossy());
+            let utf8 = utf8 && nombre.to_str().is_some();
+            if e.file_type().map_err(|e| error_de_io(&p, &e))?.is_dir() {
+                pila.push((p, ruta, utf8));
+            } else {
+                let bytes = std::fs::read(&p).map_err(|e| error_de_io(&p, &e))?;
+                v.push(Local { ruta, bytes, utf8 });
+            }
+        }
+    }
+    v.sort_by(|a, b| a.ruta.cmp(&b.ruta));
+    Ok(Some(v))
+}
+
+/// El legado de ficheros (TASK-212b; ADR F1-12, adenda TASK-211): una accion
+/// por fichero que va al legado ([`legado::al_legado`]), con `a=` su
+/// destino en la rama de estado y su hash: `blob=`, el objeto de `base` (lo
+/// versionado se copia sin leerlo), o `hash=`, el sha256 de los bytes de
+/// `.git/taskcode/` (que guarda `plan.locales`); con la regla por defecto,
+/// `motivo=no-inventariado`. Sin `.git/taskcode/`, una linea `ausente`.
+/// Bloquean antes de escribir nada (decisiones de Carlos): un fichero con
+/// un token ([`legado::tiene_token`]; el plan no lo muestra) y un destino que
+/// la rama de estado no admite (`ruta-invalida`).
+fn legado_de_ficheros(
+    base: &[git::estado::Entrada],
+    textos: &BTreeMap<String, String>,
+    locales: Option<Vec<Local>>,
+    plan: &mut Plan,
+) -> Vec<Accion> {
+    /// La accion `a` del fichero que va a `al` y, detras, sus precondiciones.
+    fn anadir(
+        acciones: &mut Vec<Accion>,
+        plan: &mut Plan,
+        a: Accion,
+        al: &legado::AlLegado,
+        valida: bool,
+        token: bool,
+    ) {
+        let ruta = a.ruta.clone();
+        acciones.push(if al.inventariado {
+            a
+        } else {
+            a.con("motivo", legado::NO_INVENTARIADO)
+        });
+        let valida = valida && git::estado::ruta_valida(&al.destino);
+        for (motivo, si) in [("ruta-invalida", !valida), ("token", token)] {
+            if si {
+                plan.precondiciones += 1;
+                acciones.push(
+                    Accion::nueva(ruta.clone(), "precondicion", "bloquea").con("motivo", motivo),
+                );
+            }
+        }
+    }
+    let mut acciones = Vec::new();
+    for e in base {
+        let Some(al) = legado::al_legado(&e.ruta) else {
+            continue;
+        };
+        let token = textos
+            .get(&e.ruta)
+            .is_some_and(|t| legado::tiene_token(t.as_bytes()));
+        let a = Accion::nueva(e.ruta.clone(), "legado", "legado")
+            .con("a", al.destino.clone())
+            .con("blob", e.sha.clone());
+        anadir(&mut acciones, plan, a, &al, true, token);
+    }
+    let Some(locales) = locales else {
+        acciones.push(Accion::nueva(legado::GIT_TASKCODE, "legado", "ausente"));
+        return acciones;
+    };
+    for l in locales {
+        let Some(al) = legado::al_legado(&l.ruta) else {
+            continue;
+        };
+        let a = Accion::nueva(l.ruta.clone(), "legado", "legado")
+            .con("a", al.destino.clone())
+            .con("hash", distribucion::sha256::hex(&l.bytes))
+            .con("bytes", l.bytes.len().to_string());
+        let token = legado::tiene_token(&l.bytes);
+        anadir(&mut acciones, plan, a, &al, l.utf8, token);
+        plan.locales.insert(l.ruta, l.bytes);
+    }
+    acciones
+}
+
 /// La rama de estado y el marcador de una migracion a medias.
 fn estado_real(g: &Git, dir: &Path) -> Result<Vec<Accion>, Informe> {
     let rama = crate::huella::RAMA_ESTADO;
@@ -513,36 +641,48 @@ fn inventario_invalido(error: crate::i18n::Mensaje) -> Informe {
     declarado_invalido("inventario", &txt::INVENTARIO_INVALIDO, error)
 }
 
-/// Los bloques de adopcion (TASK-063b): uso, hecho a mano y lo que nombra
-/// TaskCode sin clasificar. Lee de una vez los ficheros fuera de `tareas/`.
-fn adopcion(
-    vista: &Vista<'_>,
-    inventario: Option<&[adopcion::Practica]>,
-    plan: &mut Plan,
-) -> Result<Vec<Accion>, Informe> {
-    let mut acciones = plan.uso.acciones();
+/// Los ficheros de la vista fuera de `tareas/` con su texto, leidos de una
+/// vez: los que leen la adopcion y el legado (TASK-212b).
+fn textos_fuera_de_tareas(vista: &Vista<'_>) -> Result<BTreeMap<String, String>, Informe> {
     let rutas: Vec<String> = vista
         .rutas()
         .into_iter()
         .filter(|r| r != "tareas" && !r.starts_with("tareas/"))
         .collect();
     let leidos = vista.leer_varios(&rutas).map_err(error_de)?;
-    let textos: BTreeMap<String, String> = rutas
+    Ok(rutas
         .into_iter()
         .zip(leidos)
         .filter_map(|(r, t)| t.map(|t| (r, t)))
-        .collect();
+        .collect())
+}
+
+/// Los bloques de adopcion (TASK-063b): uso, hecho a mano y lo que nombra
+/// TaskCode sin clasificar, sobre `textos` ([`textos_fuera_de_tareas`]).
+/// Lo que va al legado ya esta clasificado por el catalogo (TASK-212b).
+fn adopcion(
+    textos: &BTreeMap<String, String>,
+    inventario: Option<&[adopcion::Practica]>,
+    plan: &mut Plan,
+) -> Result<Vec<Accion>, Informe> {
+    let mut acciones = plan.uso.acciones();
     let mut clasificados: BTreeSet<&str> = BTreeSet::from([CONFIG]);
+    clasificados.extend(
+        textos
+            .keys()
+            .filter(|r| legado::al_legado(r).is_some())
+            .map(String::as_str),
+    );
     match inventario {
         Some(inv) => {
-            let (a, t) = adopcion::hecho_a_mano(inv, &textos).map_err(inventario_invalido)?;
+            let (a, t) = adopcion::hecho_a_mano(inv, textos).map_err(inventario_invalido)?;
             acciones.extend(a);
             plan.hecho_a_mano = Some(t);
             clasificados.extend(inv.iter().map(|p| p.fichero.as_str()));
         }
         None => acciones.push(Accion::nueva("-", "hecho-a-mano", "sin-inventario")),
     }
-    let (nombran, sin) = adopcion::sin_clasificar(&textos, &clasificados);
+    let (nombran, sin) = adopcion::sin_clasificar(textos, &clasificados);
     plan.nombran = nombran;
     plan.sin_clasificar = sin.len();
     acciones.extend(sin);
@@ -586,7 +726,7 @@ fn planificar_sobre(
         .next()
         .flatten();
     let mut plan = Plan {
-        base: Some(c),
+        base: Some(c.clone()),
         ..Plan::default()
     };
     // IMP-1 de la ronda 1: solo una config sin `---` o sin `formato: 2` es de
@@ -623,11 +763,15 @@ fn planificar_sobre(
     let mut acciones = movimientos(&vista, &mut plan)?;
     acciones.extend(config(&plana, convertida.as_deref()));
     plan.config_2 = convertida;
+    let textos = textos_fuera_de_tareas(&vista)?;
+    let base = git::estado::entradas_de_arbol(g, principal, NOMBRE, &c)?;
+    let locales = leer_git_taskcode(&git::estado::dir_comun(g, principal, NOMBRE)?)?;
+    acciones.extend(legado_de_ficheros(&base, &textos, locales, &mut plan));
     if comprobar_arbol {
         precondiciones_del_arbol(g, principal, &mut plan, &mut acciones)?;
     }
     acciones.extend(estado_real(g, principal)?);
-    acciones.extend(adopcion(&vista, inventario, &mut plan)?);
+    acciones.extend(adopcion(&textos, inventario, &mut plan)?);
     plan.acciones = acciones;
     Ok(plan)
 }
