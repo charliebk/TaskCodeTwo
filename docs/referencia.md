@@ -141,7 +141,7 @@ tc2 descartar [--json] TASK-NNN "<motivo>"
 Quita tc2 de la maquina o del proyecto; con --simular solo muestra el plan.
 
 ```text
-tc2 desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <rama>] [--json]; --config y --borrar-tareas solo con --proyecto
+tc2 desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <rama>] [--json]; --config y --borrar-tareas solo con --proyecto. Lo de TaskCode (0.16 a 0.2x): desinstalar --taskcode --proyecto --desde <sha> [--simular] [--json]
 ```
 
 ## doctor

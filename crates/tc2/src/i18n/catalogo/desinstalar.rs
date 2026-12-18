@@ -2,8 +2,16 @@
 
 crate::i18n::textos! {
     USO_DESINSTALAR {
-        es: "uso: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <rama>] [--json]; --config y --borrar-tareas solo con --proyecto",
-        en: "usage: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <branch>] [--json]; --config and --borrar-tareas only with --proyecto",
+        es: "uso: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <rama>] [--json]; --config y --borrar-tareas solo con --proyecto. Lo de TaskCode (0.16 a 0.2x): desinstalar --taskcode --proyecto --desde <sha> [--simular] [--json]",
+        en: "usage: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <branch>] [--json]; --config and --borrar-tareas only with --proyecto. What TaskCode (0.16 to 0.2x) left: desinstalar --taskcode --proyecto --desde <sha> [--simular] [--json]",
+    }
+    INFORME_NO_VERDE {
+        es: "no se ha tocado nada: el informe sin perdida de la migracion de {desde} no esta en verde ({motivo}). Miralo con tc2 actualizar --informe --desde {desde}, recupera lo que falte y repite",
+        en: "nothing was touched: the no-loss report of the migration from {desde} is not green ({motivo}). Check it with tc2 actualizar --informe --desde {desde}, recover what is missing and try again",
+    }
+    CAMBIADO_TRAS_MIGRAR {
+        es: "no se ha tocado nada: {ruta} cambio despues de la migracion y lo nuevo no esta en el legado. Copialo donde quieras conservarlo (o borralo tu) y repite",
+        en: "nothing was touched: {ruta} changed after the migration and the new content is not in the legacy copy. Copy it wherever you want to keep it (or delete it yourself) and try again",
     }
     QUE_DESINSTALAR {
         es: "Quita tc2 de la maquina o del proyecto; con --simular solo muestra el plan.",

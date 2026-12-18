@@ -20,6 +20,7 @@
 mod maquina;
 mod proyecto;
 pub mod puertos;
+mod taskcode;
 pub mod texto;
 
 use std::path::{Path, PathBuf};
@@ -51,6 +52,11 @@ pub struct Opciones {
     /// Borrar la rama local de estado (y las refs pendientes): el nombre
     /// exacto de la rama, como confirmacion.
     pub borrar_tareas: Option<String>,
+    /// Quitar lo de TaskCode (0.16 a 0.2x) y no lo de la 2.0 (F9-10, TASK-093a).
+    pub taskcode: bool,
+    /// Con `--taskcode --proyecto`: la base de la migracion, la de `actualizar
+    /// --informe --desde <sha>`.
+    pub desde: Option<String>,
 }
 
 /// Lee las opciones (sin `--json`).
@@ -74,6 +80,13 @@ pub fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
                 };
                 op.borrar_tareas = Some(r.clone());
             }
+            "--taskcode" if !op.taskcode => op.taskcode = true,
+            "--desde" if op.desde.is_none() => {
+                let Some(d) = i.next() else {
+                    return Err(uso("sin-desde"));
+                };
+                op.desde = Some(d.clone());
+            }
             _ => return Err(uso("argumentos")),
         }
     }
@@ -82,6 +95,21 @@ pub fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
     }
     if (op.config || op.borrar_tareas.is_some()) && !op.proyecto {
         return Err(uso("opcion-de-proyecto"));
+    }
+    if op.taskcode {
+        // Con --taskcode el plan solo tiene lo de TaskCode: las opciones de la
+        // 2.0 no caben. La maquina la hace TASK-093b.
+        if op.config || op.borrar_tareas.is_some() {
+            return Err(uso("opcion-de-la-2"));
+        }
+        if op.maquina {
+            return Err(uso("maquina-taskcode"));
+        }
+        if op.desde.is_none() {
+            return Err(uso("sin-desde"));
+        }
+    } else if op.desde.is_some() {
+        return Err(uso("desde-sin-taskcode"));
     }
     if let Some(r) = &op.borrar_tareas
         && r != crate::huella::RAMA_ESTADO
@@ -139,6 +167,14 @@ pub enum Efecto {
     Ninguno,
     /// Borrar un fichero.
     Fichero(PathBuf),
+    /// Borrar un fichero si sus bytes siguen siendo los del plan (sha256
+    /// `hash`); si cambiaron, no se toca (decision 10 de TASK-093).
+    FicheroSi {
+        /// El fichero.
+        ruta: PathBuf,
+        /// sha256 de los bytes al hacer el plan.
+        hash: String,
+    },
     /// Borrar una carpeta con todo lo de dentro.
     Carpeta(PathBuf),
     /// Borrar una carpeta si ha quedado vacia.
@@ -203,21 +239,36 @@ pub struct Extra {
     pub(crate) sha: Option<String>,
     /// Si impide aplicar el plan (`rechazada` sin tocar nada).
     pub(crate) bloquea: bool,
+    /// Con `--taskcode`, el tipo de su dato en el catalogo de F1-12
+    /// ([`crate::migrar::legado::Tipo::nombre`]): `dato=`.
+    pub(crate) dato: Option<&'static str>,
+    /// Con `--taskcode`, donde quedo su dato: `<commit de la migracion>:<ruta en
+    /// la rama de estado>` (`a=`, el nombre del plan de `actualizar`).
+    pub(crate) a: Option<String>,
 }
 
 /// Una linea del plan.
 pub type Accion = plan_dato::Accion<Decision, Efecto, Extra>;
 
 impl Accion {
+    /// Las claves propias de la linea, en orden.
+    fn mas(&self) -> [(&'static str, Option<&str>); 3] {
+        [
+            ("sha", self.extra.sha.as_deref()),
+            ("dato", self.extra.dato),
+            ("a", self.extra.a.as_deref()),
+        ]
+    }
+
     /// Linea `accion ruta=... clase=... dueno=... decision=...` (formato
     /// comun de [`LineaAccion`]).
     pub fn linea(&self) -> String {
-        self.comun(&[("sha", self.extra.sha.as_deref())], |l| l.texto())
+        self.comun(&self.mas(), |l| l.texto())
     }
 
     /// La misma linea en JSON.
     pub fn json(&self) -> String {
-        self.comun(&[("sha", self.extra.sha.as_deref())], |l| l.json())
+        self.comun(&self.mas(), |l| l.json())
     }
 
     /// Aviso para la persona por stderr (aunque la orden salga bien): la
@@ -324,6 +375,13 @@ pub(crate) fn avisos_de_hooks(settings: &Path, valor: &serde_json::Value) -> Vec
 /// recomendado).
 pub fn plan(op: &Opciones, c: &Contexto<'_>) -> Result<Vec<Accion>, Informe> {
     let mut v = Vec::new();
+    // Con --taskcode, solo lo de TaskCode (`leer_opciones` exige --desde).
+    if op.taskcode {
+        if let (true, Some(desde)) = (op.proyecto, op.desde.as_deref()) {
+            taskcode::plan_proyecto(desde, c, &mut v)?;
+        }
+        return Ok(v);
+    }
     if op.proyecto {
         proyecto::plan(op, c, &mut v)?;
     }
@@ -363,11 +421,11 @@ pub fn desinstalar(op: &Opciones, c: &Contexto<'_>) -> Hecho {
         let i = base(Resultado::Rechazada, &acciones)
             .con("motivo", motivo.clone())
             .con("ruta", b.ruta.clone())
-            .diagnostico(
+            .diagnostico(taskcode::diagnostico(&b).unwrap_or_else(|| {
                 Mensaje::nuevo(&txt::BLOQUEADA)
                     .con("ruta", b.ruta.clone())
-                    .con("motivo", motivo),
-            );
+                    .con("motivo", motivo)
+            }));
         return Hecho {
             acciones,
             informe: i,
@@ -421,13 +479,10 @@ pub fn desinstalar(op: &Opciones, c: &Contexto<'_>) -> Hecho {
 
 /// Aplica un efecto. `Err` con el texto del fallo.
 fn aplicar(e: &Efecto, c: &Contexto<'_>) -> Result<(), Mensaje> {
-    let no_existe = |r: std::io::Result<()>| match r {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        otro => otro.map_err(externo),
-    };
     match e {
         Efecto::Ninguno => Ok(()),
         Efecto::Fichero(p) => no_existe(std::fs::remove_file(p)),
+        Efecto::FicheroSi { ruta, hash } => borrar_si(ruta, hash),
         Efecto::Carpeta(p) => no_existe(std::fs::remove_dir_all(p)),
         Efecto::CarpetaSiVacia(p) => match std::fs::read_dir(p).map(|mut d| d.next().is_none()) {
             Ok(true) => no_existe(std::fs::remove_dir(p)),
@@ -458,6 +513,26 @@ fn aplicar(e: &Efecto, c: &Contexto<'_>) -> Result<(), Mensaje> {
             sha,
         } => proyecto::borrar_ref(c.git, principal, referencia, sha),
         Efecto::BorrarRamaEstado { principal, sha } => proyecto::borrar_rama(c.git, principal, sha),
+    }
+}
+
+/// Borra `ruta` si sus bytes tienen el sha256 `hash` (los del plan); si la
+/// persona lo cambio despues del plan, no se borra. Si ya no esta, nada.
+fn borrar_si(ruta: &Path, hash: &str) -> Result<(), Mensaje> {
+    match std::fs::read(ruta) {
+        Ok(b) if distribucion::sha256::hex(&b) != hash => {
+            Err(Mensaje::nuevo(&CAMBIO_DESDE_EL_PLAN).con("ruta", t(ruta)))
+        }
+        Ok(_) => no_existe(std::fs::remove_file(ruta)),
+        Err(e) => no_existe(Err(e)),
+    }
+}
+
+/// Un fallo de E/S para `{error}`; que ya no exista no es un fallo.
+fn no_existe(r: std::io::Result<()>) -> Result<(), Mensaje> {
+    match r {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        otro => otro.map_err(externo),
     }
 }
 
@@ -530,6 +605,22 @@ mod tests {
     fn opciones() {
         let v = crate::prueba::cadenas;
         assert_eq!(
+            leer_opciones(&v(&[
+                "--taskcode",
+                "--proyecto",
+                "--desde",
+                "abc",
+                "--simular"
+            ])),
+            Ok(Opciones {
+                proyecto: true,
+                simular: true,
+                taskcode: true,
+                desde: Some("abc".into()),
+                ..Opciones::default()
+            })
+        );
+        assert_eq!(
             leer_opciones(&v(&["--proyecto", "--borrar-tareas", "taskcodetwo/tareas"])),
             Ok(Opciones {
                 proyecto: true,
@@ -548,6 +639,17 @@ mod tests {
                 "rama-no-coincide",
             ),
             (v(&["--proyecto", "x"]), "argumentos"),
+            // TASK-093a: --taskcode con --proyecto exige --desde; no se mezcla
+            // con las opciones de la 2.0 ni (hasta TASK-093b) con --maquina.
+            (v(&["--taskcode", "--proyecto"]), "sin-desde"),
+            (v(&["--taskcode", "--proyecto", "--desde"]), "sin-desde"),
+            (v(&["--proyecto", "--desde", "abc"]), "desde-sin-taskcode"),
+            (
+                v(&["--taskcode", "--proyecto", "--desde", "a", "--config"]),
+                "opcion-de-la-2",
+            ),
+            (v(&["--taskcode", "--maquina"]), "maquina-taskcode"),
+            (v(&["--taskcode", "--taskcode", "--proyecto"]), "argumentos"),
         ] {
             let i = leer_opciones(&args).err();
             assert_eq!(
@@ -583,6 +685,50 @@ mod tests {
             ))
         );
         Ok(())
+    }
+
+    /// Decision 10 de TASK-093: `FicheroSi` borra solo si los bytes siguen
+    /// siendo los del plan; si cambiaron no se toca y se dice; si ya no esta,
+    /// no es un fallo.
+    #[test]
+    fn fichero_si_no_borra_lo_cambiado() -> std::io::Result<()> {
+        let dir = crate::git::prueba::carpeta("desinstalar-fichero-si")?;
+        let ruta = dir.join("puertas.log");
+        std::fs::write(&ruta, "verde\n")?;
+        let hash = distribucion::sha256::hex(b"verde\n");
+        std::fs::write(&ruta, "otra\n")?;
+        let r = borrar_si(&ruta, &hash).map_err(|m| m.texto(Idioma::Es));
+        assert_eq!(
+            r,
+            Err(format!("{} cambio despues de hacer el plan", t(&ruta)))
+        );
+        assert_eq!(std::fs::read_to_string(&ruta)?, "otra\n");
+        std::fs::write(&ruta, "verde\n")?;
+        assert_eq!(borrar_si(&ruta, &hash), Ok(()));
+        assert!(!ruta.exists());
+        assert_eq!(borrar_si(&ruta, &hash), Ok(()));
+        Ok(())
+    }
+
+    /// T8 de TASK-093a: `dato=` y `a=` salen en la linea y en el JSON.
+    #[test]
+    fn dato_y_a_en_linea_y_json() {
+        let mut a = Accion::nueva(
+            "/r/.git/taskcode/puertas.log",
+            "git-taskcode",
+            "taskcode-016",
+            Decision::Borra,
+        );
+        a.extra.dato = Some("legado");
+        a.extra.a = Some("abc:legado/git-taskcode/puertas.log".to_owned());
+        assert_eq!(
+            a.linea(),
+            "accion ruta=/r/.git/taskcode/puertas.log clase=git-taskcode dueno=taskcode-016 decision=borra dato=legado a=abc:legado/git-taskcode/puertas.log"
+        );
+        assert_eq!(
+            a.json(),
+            "{\"accion\":{\"ruta\":\"/r/.git/taskcode/puertas.log\",\"clase\":\"git-taskcode\",\"dueno\":\"taskcode-016\",\"decision\":\"borra\",\"dato\":\"legado\",\"a\":\"abc:legado/git-taskcode/puertas.log\"}}"
+        );
     }
 
     #[test]
