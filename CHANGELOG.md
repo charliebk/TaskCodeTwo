@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-093a (feature) — proyecto, puerta y simular (parte a de TASK-093) (2026-12-18)
 - TASK-216 (feature) — actualizar --informe tiene en cuenta las recuperaciones del legado (2026-12-18)
 - TASK-215 (feature) — Ensayo de recuperacion del legado en una copia de Topoplanet (2026-12-18)
 - TASK-212d (feature) — recuperación (parte d de TASK-212) (2026-12-18)

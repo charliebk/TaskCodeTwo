@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-093a — proyecto, puerta y simular (parte a de TASK-093) · etiquetas: (sin etiquetas) · rama feature/task-093-f9-10-desinstalacion-limpia-de-taskcode · terminada 2026-12-18 · tareas/04-terminadas/TASK-093a/
 - TASK-216 — actualizar --informe tiene en cuenta las recuperaciones del legado · etiquetas: migracion, cli · rama feature/task-216-actualizar-informe-tiene-en-cuenta-las-r · terminada 2026-12-18 · tareas/04-terminadas/TASK-216/
 - TASK-215 — Ensayo de recuperacion del legado en una copia de Topoplanet · etiquetas: migracion, cli · rama feature/task-215-ensayo-de-recuperacion-del-legado-en-una · terminada 2026-12-18 · tareas/04-terminadas/TASK-215/
 - TASK-212d — recuperación (parte d de TASK-212) · etiquetas: migracion, cli · rama feature/task-212-actualizar-conserva-todo-y-demuestra-que · terminada 2026-12-18 · tareas/04-terminadas/TASK-212d/

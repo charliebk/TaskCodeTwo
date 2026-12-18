@@ -11,7 +11,7 @@ TASK-040   F4-5 Punto de relevo                                                 
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
 TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
-TASK-093   F9-10 Desinstalacion limpia de TaskCode 0.16                                                     (sin asignar)
+TASK-093b  maquina (parte b de TASK-093)                                                                    (sin asignar)
 TASK-129   F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos            (sin asignar)
 TASK-130   F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas  (sin asignar)
 TASK-131   F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache    (sin asignar)
@@ -38,7 +38,7 @@ ID         Titulo                                                       Asignado
 TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 233
+## Terminadas (04-terminadas) — 234
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -160,6 +160,7 @@ TASK-090b  calibracion en el informe por version (parte b de TASK-090)          
 TASK-090c  metricas finales del lote (parte c de TASK-090)                                                                              charlie.bk@gmail.com
 TASK-091a  ampliar lote.rs a 10 tareas (parte a de TASK-091)                                                                            agente-claude
 TASK-091b  lote real de 4 tareas en el E2E (parte b de TASK-091)                                                                        agente-claude
+TASK-093a  proyecto, puerta y simular (parte a de TASK-093)                                                                             charlie.bk@gmail.com
 TASK-094   F1-18 ADR hito de decisiones (ADR) en init y en actualizar                                                                   charlie.bk@gmail.com
 TASK-095   F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda                                                     charlie.bk@gmail.com
 TASK-113   Puerta de valor F10: informe, datos y descarte del H10                                                                       charlie.bk@gmail.com
