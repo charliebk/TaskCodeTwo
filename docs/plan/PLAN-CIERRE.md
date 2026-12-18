@@ -23,7 +23,7 @@ en Vue entran antes de la 2.0.0.
 | 5 | TASK-203 | Revisoras duplicadas con los dos plugins instalados | - | No | terminada (7d5eabc7) |
 | 6 | TASK-211 | Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0 | - | No | terminada (c6553739) |
 | 7 | TASK-212 | `actualizar` conserva todo y demuestra que no pierde datos | 211 | No | terminada: 212a (96bc7d1a), 212b (d4508c8a), 212c (d7ca98d0), 212d (2ca02ab8) |
-| 7a | TASK-215 | Ensayo de recuperacion del legado en una copia de Topoplanet (sacado de la 212d) | 212d | No | pendiente |
+| 7a | TASK-215 | Ensayo de recuperacion del legado en una copia de Topoplanet (sacado de la 212d) | 212d | No | terminada (859c9865) |
 | 7b | TASK-216 | `actualizar --informe` tiene en cuenta las recuperaciones del legado | 212d | No | pendiente |
 | 8 | TASK-093 | Desinstalacion limpia de TaskCode 0.16, solo tras el informe sin perdida | 212 | No | pendiente |
 | 9 | TASK-069b | Sustitucion en Topoplanet: clon y despues real, con cinco tareas | 209e, 093 | Si: approve manual y su repo real | pendiente |
