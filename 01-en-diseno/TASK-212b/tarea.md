@@ -7,7 +7,7 @@ etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
 estado: en-diseno
-plan_aprobado: false
+plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 3640675
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-17
@@ -37,3 +37,10 @@ Una acción de legado por fichero, con su hash; `legado/**` en el commit de form
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-18T00:47:32Z | plan | automatico | persona | 0.22.0 |
+| 2026-12-18T00:59:46Z | approve | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18T00:54:42Z | diseno | agente:ac84eab14e1d968fa,ad25e7e68c39d79a5,a1cf9a2f374a06928,ad9955c7d688f0d33 | 124 | 335869 | 3254018 | 50664 | 92 | 3640675 | - | - |
