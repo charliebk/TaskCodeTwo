@@ -72,9 +72,16 @@ Tests nuevos por criterio (presupuesto de 1 a 3 por criterio; si se pasa, el mot
 
 TASK-093a (180 min): pasos 1 a 3 y la parte del paso 5 que les toca. C2, C3, C4 y la mitad de proyecto de C1; tests T1 y T3 a T8. Deja `--016 --proyecto` completo.
 
+- [ ] En un proyecto migrado con la 0.16, `tc2 desinstalar --016 --proyecto --desde <sha>` no deja rastro de ella en el proyecto (`.git/taskcode/` borrado; `logs/` y `.claude/` conservados; lo versionado en `develop` sale como orden `git rm` para la persona), con test
+- [ ] las tareas y su historial se conservan (`develop`, `taskcodetwo/tareas` y su remota con el mismo sha, y `actualizar --informe` sigue en `perdidos=0`), con test
+- [ ] Se niega a desinstalar si el informe sin perdida de `tc2 actualizar --informe` (TASK-212) no esta en verde, con test
+- [ ] `--simular` lista cada cosa que borraria y donde quedo su dato (traducido o legado), con test
+
 ### Parte b: maquina
 
 TASK-093b (120 min): paso 4 (plugin, cache del marketplace, status line, hooks, PATH) y la unificacion de `nombra`/`plugins()`. Mitad de maquina de C1; test T2. Depende de 093a.
+
+- [ ] En una maquina con la 0.16, `tc2 desinstalar --016 --maquina` no deja rastro de ella: el plugin y la cache del marketplace salen como orden para la persona, la status line de `taskctl` se quita sin poner otra, los hooks con `taskctl` se avisan y la entrada de `taskctl` del PATH de usuario se quita, con test
 
 ## Lo que necesita decision de una persona
 
