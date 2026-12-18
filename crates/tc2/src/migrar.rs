@@ -313,6 +313,42 @@ pub(crate) fn tareas_016(vista: &Vista<'_>) -> Result<Vec<Tarea016>, Informe> {
     Ok(tareas)
 }
 
+/// El origen de `--desde <sha>`: el commit de la 0.16 del que salio una
+/// migracion, leido de sus bytes. Lo comparten el informe (TASK-212c) y la
+/// recuperacion del legado (TASK-212d).
+pub(crate) struct Origen {
+    pub principal: PathBuf,
+    /// `desde` resuelto a su SHA.
+    pub base: String,
+    /// Sus tareas de la 0.16 ([`tareas_016`]).
+    pub tareas: Vec<Tarea016>,
+    /// Su `.taskcode/config.yml`, si lo tiene.
+    pub texto_config: Option<String>,
+}
+
+/// [`Origen`] de `desde` en el repo de `dir`; si `desde` no es un commit,
+/// `rechazada motivo=desde`. Solo lee. Que el origen sirva (tareas, config,
+/// migracion) lo decide quien lo pide.
+pub(crate) fn origen(g: &Git, dir: &Path, desde: &str) -> Result<Origen, Informe> {
+    let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
+    let Some(base) = git::commit_de(g, &principal, NOMBRE, desde)? else {
+        return Err(historia::rechazada(
+            "desde",
+            crate::i18n::Mensaje::nuevo(&txt::DESDE_NO_ES_COMMIT).con("desde", desde),
+        ));
+    };
+    let vista =
+        Vista::nueva(g, &principal, Some(base.clone())).map_err(|i| i.renombrado(NOMBRE))?;
+    let tareas = tareas_016(&vista)?;
+    let texto_config = texto_config(&vista)?;
+    Ok(Origen {
+        principal,
+        base,
+        tareas,
+        texto_config,
+    })
+}
+
 /// Los movimientos de las tareas de la vista: una accion por tarea, en
 /// orden de carpeta e ID. Devuelve tambien las precondiciones (tareas a
 /// medias) y los totales.
