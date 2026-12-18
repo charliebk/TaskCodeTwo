@@ -199,11 +199,31 @@ pub fn nombra_tc2(command: &str) -> bool {
         .any(|p| p.eq_ignore_ascii_case("tc2") || p.eq_ignore_ascii_case("tc2.exe"))
 }
 
-/// Si el `command` de una `statusLine` es la de TaskCode 0.16/0.23 (empieza
-/// por `taskctl`). Lo usan `desinstalar --maquina` (para nombrar su dueno) y
-/// `doctor` (hallazgo `legado status-line`, TASK-217a).
+/// Si el `command` de una `statusLine` es la de TaskCode 0.16/0.23: empieza
+/// por `taskctl` (tambien `taskctl.cmd`) o es la que la 0.23 instala sin
+/// `taskctl` en el PATH, `node "<ruta>/taskctl" estado ...`. Lo usan
+/// `desinstalar --maquina` (para nombrar su dueno) y `doctor` (hallazgo
+/// `legado status-line`, TASK-217a).
 pub fn status_line_de_taskctl(command: &str) -> bool {
-    command.trim_start().starts_with("taskctl")
+    let c = command.trim_start();
+    if c.starts_with("taskctl") {
+        return true;
+    }
+    let Some(resto) = c
+        .strip_prefix("node")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    else {
+        return false;
+    };
+    let Some(resto) = resto.trim_start().strip_prefix('"') else {
+        return false;
+    };
+    let Some(fin) = resto.find('"') else {
+        return false;
+    };
+    let ruta = &resto[..fin];
+    (ruta.ends_with("/taskctl") || ruta.ends_with("\\taskctl"))
+        && resto[fin + 1..].trim_start().starts_with("estado")
 }
 
 /// Los `command` de los hooks de un `settings.json` que nombran `tc2`.
@@ -336,6 +356,15 @@ mod tests {
         assert!(!status_line_de_taskctl("tc2 estado --stdin"));
         assert!(!status_line_de_taskctl("bash -c taskctl"));
         assert!(!status_line_de_taskctl(""));
+        // Revision 217a H1: las formas que instala la propia 0.23.
+        assert!(status_line_de_taskctl("taskctl.cmd estado --stdin"));
+        assert!(status_line_de_taskctl(
+            r#"node "C:\Users\x\.claude\plugins\cache\tc\0.23.0\bin\taskctl" estado --stdin"#
+        ));
+        assert!(status_line_de_taskctl(r#"node "/c/x/bin/taskctl" estado"#));
+        assert!(!status_line_de_taskctl(r#"node "/c/x/bin/otro" estado"#));
+        assert!(!status_line_de_taskctl(r#"node "/c/x/bin/taskctl" otra"#));
+        assert!(!status_line_de_taskctl("nodex taskctl estado"));
     }
 
     #[test]
