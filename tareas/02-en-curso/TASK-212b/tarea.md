@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -38,6 +38,7 @@ Una acción de legado por fichero, con su hash; `legado/**` en el commit de form
 |---|---|---|---|---|
 | 2026-12-18T00:47:32Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T00:59:46Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-18T00:59:48Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
