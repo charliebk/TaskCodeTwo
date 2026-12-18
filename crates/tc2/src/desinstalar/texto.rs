@@ -199,6 +199,13 @@ pub fn nombra_tc2(command: &str) -> bool {
         .any(|p| p.eq_ignore_ascii_case("tc2") || p.eq_ignore_ascii_case("tc2.exe"))
 }
 
+/// Si el `command` de una `statusLine` es la de TaskCode 0.16/0.23 (empieza
+/// por `taskctl`). Lo usan `desinstalar --maquina` (para nombrar su dueno) y
+/// `doctor` (hallazgo `legado status-line`, TASK-217a).
+pub fn status_line_de_taskctl(command: &str) -> bool {
+    command.trim_start().starts_with("taskctl")
+}
+
 /// Los `command` de los hooks de un `settings.json` que nombran `tc2`.
 pub fn hooks_con_tc2(v: &serde_json::Value) -> Vec<String> {
     fn recorrer(v: &serde_json::Value, out: &mut Vec<String>) {
@@ -318,6 +325,17 @@ mod tests {
         )
         .unwrap_or_default();
         assert_eq!(hooks_con_tc2(&v), vec!["tc2 estado", "/x/tc2.exe guardar"]);
+    }
+
+    /// TASK-217a: la status line de la 0.16/0.23, con o sin espacios
+    /// delante; la de tc2 o una ajena, no.
+    #[test]
+    fn status_line_de_taskctl_reconoce_la_de_taskcode() {
+        assert!(status_line_de_taskctl("taskctl estado --stdin"));
+        assert!(status_line_de_taskctl("  taskctl estado"));
+        assert!(!status_line_de_taskctl("tc2 estado --stdin"));
+        assert!(!status_line_de_taskctl("bash -c taskctl"));
+        assert!(!status_line_de_taskctl(""));
     }
 
     #[test]

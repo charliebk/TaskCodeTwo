@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use distribucion::{MARCA_INICIO_PERFIL, STATUS_LINE};
 
-use super::texto::{quitar_bloque, quitar_del_path, quitar_miembro};
+use super::texto::{quitar_bloque, quitar_del_path, quitar_miembro, status_line_de_taskctl};
 use super::{Accion, Contexto, Decision, Efecto, NOMBRE, avisos_de_hooks, orden_borrar, t};
 use crate::contrato::Informe;
 use crate::git::misma_ruta;
@@ -515,7 +515,7 @@ fn claude(
                             ),
                         }
                     } else {
-                        let dueno = if cmd.trim_start().starts_with("taskctl") {
+                        let dueno = if status_line_de_taskctl(cmd) {
                             crate::huella::DUENO_TASKCODE
                         } else {
                             "ajeno"
