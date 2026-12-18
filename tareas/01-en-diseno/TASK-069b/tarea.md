@@ -20,7 +20,7 @@ tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-16
 actualizado: 2026-12-17
-dependencias: [TASK-069a, TASK-209e, TASK-093b]
+dependencias: [TASK-069a, TASK-209e, TASK-093a, TASK-072]
 ---
 ## Objetivo
 
@@ -32,8 +32,11 @@ Parada del 2026-12-16 (decisiones de Carlos): el piloto se reduce a cinco tareas
 
 Reformulacion de Carlos (2026-12-17): la parte b pasa a ser la sustitucion de TaskCode actual por TaskCodeTwo en Topoplanet sin perder datos. Primero un ensayo completo en un clon (en %LOCALAPPDATA%\pruebas-claude\taskcodetwo\task-069b): `tc2 actualizar` con el informe sin perdida de la TASK-212 (recuperando lo que la 069a ya descarto), desinstalacion de la 0.16 (TASK-093) y las cinco tareas con `tc2 auto`. Despues, con el visto bueno de Carlos, lo mismo en el repo real. Depende de TASK-093.
 
+Estrategia de Carlos (2026-12-18, patron estrangulador; ver docs/plan/PLAN-CIERRE.md): Topoplanet se migra despues de la 2.0.0, como primer proyecto de Carlos tras este repo. Usa `tc2 desinstalar --taskcode --proyecto --desde <sha>` (TASK-093a); quitar TaskCode de la maquina (TASK-093b) no se hace aqui. La limpieza de lo versionado (ordenes `git rm`) y de `.claude/` la hace esta tarea, y comprueba que la 0.23 no actua en el proyecto migrado (TASK-217).
+
+
 ## Criterios de aceptacion
-- [ ] En un clon de Topoplanet: informe sin perdida en verde (0 datos perdidos, incluido lo recuperado de la 069a) y desinstalacion de la 0.16 sin rastro; despues lo mismo en el repo real con el visto bueno de Carlos
+- [ ] En un clon de Topoplanet: informe sin perdida en verde (0 datos perdidos, incluido lo recuperado de la 069a) y desinstalacion de TaskCode legacy (`--taskcode --proyecto`) sin rastro, con las ordenes `git rm` ejecutadas y `.claude/` limpio; despues lo mismo en el repo real con el visto bueno de Carlos
 - [ ] Cinco tareas de Topoplanet elegidas por Carlos, trabajadas de principio a fin con la 2.0 (`plan`, `approve` por Carlos, `start`, `review`, `finish` con merge de Carlos), con la version de `tc2` en sus `## Transiciones`
 - [ ] Tabla de tokens por fase, minutos, rondas y hallazgos (5 de la 2.0 frente a las 5 ultimas de la 0.16 por fecha de `finish`), reproducible con `tc2 metricas --json --repo <Topoplanet>` y el filtro escrito
 - [ ] Lista de comprobacion de F9-7, RR-13 y RR-04 con su evidencia (linea o SHA)

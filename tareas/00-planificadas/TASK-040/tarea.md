@@ -20,7 +20,7 @@ tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
 actualizado: 2026-11-14
-dependencias: [TASK-039, TASK-064c, TASK-069b]
+dependencias: [TASK-039, TASK-064c, TASK-217]
 ---
 ## Objetivo
 
@@ -28,6 +28,11 @@ Punto de relevo: TaskCodeTwo pasa a desarrollarse con la 2.0
 
 Tarea F4-5 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F4-4, F9-2.
 
+Estrategia de Carlos (2026-12-18, patron estrangulador; ver docs/plan/PLAN-CIERRE.md): esta tarea migra ESTE repo a tc2 antes de la 2.0.0, tras la convivencia (TASK-217); desde ahi el panel y los arreglos que queden se hacen ya con tc2. Quitar cualquier indicio de TaskCode legacy lo hace esta tarea, no tc2: tc2 da las ordenes `git rm` y esta tarea las ejecuta en un commit, limpia `.claude/` a mano y comprueba que no queda rastro. Ya no depende del piloto de Topoplanet (TASK-069b), que pasa a despues de la 2.0.0.
+
+
 ## Criterios de aceptacion
 - [ ] Las tareas pendientes de TaskCodeTwo, migradas con `actualizar` y trabajadas con la 2.0
 - [ ] Cumple lo que pide la tarea F4-5 del plan y los requisitos que cita
+- [ ] `tc2 actualizar --informe` en `perdidos=0` y `tc2 desinstalar --taskcode --proyecto --desde <sha>` aplicado, con las ordenes `git rm` ejecutadas en un commit en `develop` y `.claude/` sin hooks ni status line de la 0.23
+- [ ] Busqueda final sin rastro de TaskCode legacy en el repo (salvo historial y `legado/`); las tareas siguientes se hacen con tc2
