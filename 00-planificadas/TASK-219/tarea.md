@@ -20,7 +20,7 @@ tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-18
 actualizado: 2026-12-18
-dependencias: []
+dependencias: [TASK-069b]
 ---
 ## Objetivo
 
