@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1751488
 tokens_implementacion: 42043391
-tokens_revision: null
+tokens_revision: 5205108
 creado: 2026-11-14
 actualizado: 2026-12-18
 dependencias: [TASK-013, TASK-064c, TASK-212d]
@@ -79,9 +79,14 @@ Pendiente: un fichero versionado de la 0.23 fuera del inventario (filas 36, 69, 
 | 2026-12-18T16:54:33Z | diseno | agente:ae6767c038236aa13 | 52 | 95151 | 1635713 | 20572 | 36 | 1751488 | - | - |
 | 2026-12-18T20:07:47Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 90 | 46995 | 9193790 | 23004 | 0 | 9263879 | - | - |
 | 2026-12-18T20:07:47Z | implementacion | agente:aa4a962e1e289896a | 268 | 1411803 | 31266197 | 101244 | 65 | 32779512 | - | - |
+| 2026-12-18T20:21:14Z | revision | agente:a439a0e88d24f53fa | 38 | 124306 | 2005447 | 12035 | 7 | 2141826 | 1 | rust-wasm-reviewer |
+| 2026-12-18T20:21:14Z | revision | agente:aa23516258abdbad0 | 50 | 145481 | 2901149 | 16602 | 20 | 3063282 | 1 | code-quality-reviewer |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — ebf1ef8d
 - code-quality-reviewer — ebf1ef8d
 - 4D — ebf1ef8d: helper buscado (al_legado, fila_fichero, Tipo::nombre, entradas_de_arbol, lectura::opcional, Shell::comillas, leer_git_taskcode), usos buscados (literal taskcode-016 en maquina.rs, proyecto.rs e init/inventario.rs unificado en DUENO_TASKCODE; recorrido de .git/taskcode unificado en migrar::recorrer_git_taskcode; migrar::DUENO es otro valor y se deja), criterios citados, 8 tests mutados
+- rust-wasm-reviewer — bd25cd32
+- code-quality-reviewer — bd25cd32
+- 4D ronda 2 — bd25cd32: helper buscado (desinstalar separado en plan y con_plan para inyectar un plan; MaquinaEnMemoria y fixtures de tests/comun), usos buscados (motivo nuevo solo en taskcode.rs y diagnostico), criterios citados, 3 tests mutados
