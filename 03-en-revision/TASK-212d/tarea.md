@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: [migracion, cli]
 complejidad: alta
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 2675657
-tokens_implementacion: null
+tokens_implementacion: 34593599
 tokens_revision: null
 creado: 2026-12-17
 actualizado: 2026-12-18
@@ -54,12 +54,15 @@ Pendiente: el camino «push rechazado, primer reintento, `ref-cambiada`» sin te
 | 2026-12-18T11:50:32Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-18T11:59:52Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T11:59:54Z | start | automatico | persona | 0.22.0 |
+| 2026-12-18T13:52:58Z | review | automatico | persona | 0.22.0 |
 
 ## Coste
 
 | fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-18T11:57:29Z | diseno | agente:a0329ab84b3a6a926,ac063e188bdb5976d,aa1005c902adefc44,a8f1cee184cfef59f | 102 | 290208 | 2334149 | 51198 | 70 | 2675657 | - | - |
+| 2026-12-18T13:52:58Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 14 | 349506 | 1339850 | 5399 | 0 | 1694769 | - | - |
+| 2026-12-18T13:52:58Z | implementacion | agente:a7726c8099871f6ed | 244 | 1402289 | 31407082 | 89215 | 54 | 32898830 | - | - |
 
 ## Autorrevision
 
