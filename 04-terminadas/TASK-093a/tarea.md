@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
 asignado_a: charlie.bk@gmail.com
@@ -61,6 +61,8 @@ Cambios de Carlos durante la tarea (2026-12-18): la opcion es `--taskcode` (Task
 
 Desviaciones: «lo versionado» se lee de `HEAD` (donde actua el `git rm`), no de `develop`; `logs/` no se borra nunca (fila 78, del proyecto).
 
+Revision: ronda 1 con cambios solicitados por dos IMPORTANTES de tests que no se ponian rojos (rust H1: despacho de `FicheroSi` en `aplicar`, corregido en 9db144d9 con `fichero_si_cambiado_al_aplicar_es_error` sobre `con_plan`; calidad H1: rama `distinto-del-legado`, corregido en 197df07c con `versionado_distinto_del_legado_se_conserva`) y tres MENORES corregidos (motivo `no-esta-en-el-legado` en bd25cd32, comentario de modulo en 9db144d9). Ronda 2: Rust aprobada; calidad aprobada con correcciones, N1 (instalar.md) corregido en c213a2c4 con verificacion ligera, N2 (nombre del test `cambiado_tras_migrar_bloquea`) y N3 (ruta repetida en el error de `FicheroSi`) aceptados por cosmeticos.
+
 Pendiente: un fichero versionado de la 0.23 fuera del inventario (filas 36, 69, 70, 83-85) no se lista; sin verificar contra una 0.23 real (lo vera la migracion de este repo). El punto 6 del ADR frente a la fila 81 (status line) queda para la TASK-093b.
 
 ## Transiciones
@@ -72,6 +74,7 @@ Pendiente: un fichero versionado de la 0.23 fuera del inventario (filas 36, 69, 
 | 2026-12-18T18:05:13Z | start | automatico | persona | 0.22.0 |
 | 2026-12-18T20:07:47Z | review | automatico | persona | 0.22.0 |
 | 2026-12-18T21:05:54Z | review | automatico | persona | 0.22.0 |
+| 2026-12-18T22:32:40Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -97,3 +100,11 @@ Pendiente: un fichero versionado de la 0.23 fuera del inventario (filas 36, 69, 
 ## Verificacion ligera
 
 - 2026-12-18T21:50:45Z: ronda 2; commit revisado 484dfa9a4c4cd7b1176cf859727ebcfdd4675b29; commit verificado c213a2c48ad92562c548f6f89149463e9cf1345d; ficheros: docs/distribucion/instalar.md; corregidos: N1; pendientes: ninguno
+- 4D menores — c213a2c4: usos buscados (cambiado-tras-migrar en docs/ y crates/), 0 tests (solo doc)
+
+## Duracion
+
+- Estimada: 180 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 267 min
+- Paso de la hora: 267 min reales frente a 180 estimados
+- Cierre (finish): 2502 s, de 2026-12-18T21:50:58Z a 2026-12-18T22:32:40Z
