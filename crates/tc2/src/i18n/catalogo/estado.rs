@@ -19,6 +19,10 @@ crate::i18n::textos! {
         es: "cerrojo: {error}",
         en: "lock: {error}",
     }
+    REF_CAMBIADA {
+        es: "la rama de estado ya no esta en {esperada}, la que se simulo (esta en {leida}): no se ha escrito nada ni se reintenta; vuelve a simular",
+        en: "the state branch is no longer at {esperada}, the simulated one (it is at {leida}): nothing was written and it is not retried; simulate again",
+    }
 
     // Montaje (`montaje.rs`).
     MONTADA_EN_OTRA_RUTA {

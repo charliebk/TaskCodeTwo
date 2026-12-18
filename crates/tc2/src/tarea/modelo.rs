@@ -788,6 +788,21 @@ impl Tarea {
         &self.legado
     }
 
+    /// Anade a `legado:` las entradas de `entradas` (crudas, como las de
+    /// [`Tarea::desde_v1`]) cuya clave aun no tiene, detras de las suyas y en
+    /// su orden; las que ya tiene no se tocan, aunque su valor sea otro
+    /// (TASK-212d, decision de Carlos). Devuelve las claves anadidas.
+    pub fn anadir_legado(&mut self, entradas: &[(String, String)]) -> Vec<String> {
+        let mut anadidas = Vec::new();
+        for (k, crudo) in entradas {
+            if !self.legado.iter().any(|(ya, _)| ya == k) {
+                self.legado.push((k.clone(), crudo.clone()));
+                anadidas.push(k.clone());
+            }
+        }
+        anadidas
+    }
+
     /// Entrada `estimacion:` cruda tal como se leyo; `None` si es `null`.
     pub fn estimacion(&self) -> Option<&str> {
         self.estimacion.as_deref()
@@ -1330,6 +1345,53 @@ mod tests {
                 "{malo:?}: {e:?}"
             );
         }
+    }
+
+    /// C1 de TASK-212d: `anadir_legado` solo anade las claves que faltan,
+    /// detras de las que ya hay y sin tocar su valor; sin legado previo, el
+    /// bloque sale tras `dependencias`; repetirlo no anade nada.
+    #[test]
+    fn anadir_legado_solo_las_que_faltan() {
+        use super::Tarea;
+        use crate::tarea::{Cuerpo, Documento, leer};
+        let base = Tarea::nueva("TASK-001", "Uno", "2026-12-18").escribir(&Cuerpo::plantilla());
+        let con = base.replacen(
+            "dependencias: []\n",
+            "dependencias: []\nlegado:\n  revision_codex: true\n",
+            1,
+        );
+        let Ok(Documento::Formato2(mut t, c)) = leer(&con) else {
+            panic!("{con}");
+        };
+        let origen = [
+            ("estado".to_owned(), "estado: planificada\n".to_owned()),
+            (
+                "revision_codex".to_owned(),
+                "revision_codex: false\n".to_owned(),
+            ),
+        ];
+        assert_eq!(t.anadir_legado(&origen), ["estado"]);
+        assert_eq!(
+            t.escribir(&c),
+            base.replacen(
+                "dependencias: []\n",
+                "dependencias: []\nlegado:\n  revision_codex: true\n  estado: planificada\n",
+                1,
+            )
+        );
+        assert!(t.anadir_legado(&origen).is_empty());
+        let Ok(Documento::Formato2(mut sin, c)) = leer(&base) else {
+            panic!("{base}");
+        };
+        assert_eq!(sin.anadir_legado(&origen), ["estado", "revision_codex"]);
+        assert_eq!(
+            sin.escribir(&c),
+            base.replacen(
+                "dependencias: []\n",
+                "dependencias: []\nlegado:\n  estado: planificada\n  revision_codex: false\n",
+                1,
+            )
+        );
     }
 
     /// F4-7 (D2a de TASK-086): la base de una tarea es su `base:` (solo

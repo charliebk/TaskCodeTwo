@@ -22,7 +22,9 @@
 //! ella). El legado de ficheros (TASK-212b) da una accion por fichero que
 //! va a `legado/` de la rama de estado, con su `blob=` o su `hash=`. El
 //! informe de `--informe --desde <sha>` (TASK-212c), que compara el origen
-//! con lo escrito sin escribir nada, esta en [`informe`].
+//! con lo escrito sin escribir nada, esta en [`informe`]. La recuperacion del
+//! legado de las tareas de un proyecto ya migrado (`--simular --desde <sha>`
+//! y `--plan <hash> --desde <sha>`, TASK-212d) esta en [`recuperar`].
 //!
 //! La orden la despacha `actualizar` sin `--cli` (`--cli` es la
 //! autoactualizacion de F2-12, [`crate::actualizar_cli`]).
@@ -36,6 +38,7 @@ pub mod historia;
 mod informe;
 pub mod legado;
 mod marcador;
+mod recuperar;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -311,6 +314,42 @@ pub(crate) fn tareas_016(vista: &Vista<'_>) -> Result<Vec<Tarea016>, Informe> {
         t.texto = texto;
     }
     Ok(tareas)
+}
+
+/// El origen de `--desde <sha>`: el commit de la 0.16 del que salio una
+/// migracion, leido de sus bytes. Lo comparten el informe (TASK-212c) y la
+/// recuperacion del legado (TASK-212d).
+pub(crate) struct Origen {
+    pub principal: PathBuf,
+    /// `desde` resuelto a su SHA.
+    pub base: String,
+    /// Sus tareas de la 0.16 ([`tareas_016`]).
+    pub tareas: Vec<Tarea016>,
+    /// Su `.taskcode/config.yml`, si lo tiene.
+    pub texto_config: Option<String>,
+}
+
+/// [`Origen`] de `desde` en el repo de `dir`; si `desde` no es un commit,
+/// `rechazada motivo=desde`. Solo lee. Que el origen sirva (tareas, config,
+/// migracion) lo decide quien lo pide.
+pub(crate) fn origen(g: &Git, dir: &Path, desde: &str) -> Result<Origen, Informe> {
+    let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
+    let Some(base) = git::commit_de(g, &principal, NOMBRE, desde)? else {
+        return Err(historia::rechazada(
+            "desde",
+            crate::i18n::Mensaje::nuevo(&txt::DESDE_NO_ES_COMMIT).con("desde", desde),
+        ));
+    };
+    let vista =
+        Vista::nueva(g, &principal, Some(base.clone())).map_err(|i| i.renombrado(NOMBRE))?;
+    let tareas = tareas_016(&vista)?;
+    let texto_config = texto_config(&vista)?;
+    Ok(Origen {
+        principal,
+        base,
+        tareas,
+        texto_config,
+    })
 }
 
 /// Los movimientos de las tareas de la vista: una accion por tarea, en
@@ -856,8 +895,9 @@ fn es_hash(h: &str) -> bool {
 /// cuatro), y `--inventario <ruta>`, `--config <ruta>` y `--desde <sha>`, en
 /// cualquier orden y cada una una vez (sin `--json`). `--deshacer` va solo:
 /// no planifica, asi que `--inventario` y `--config` no le dicen nada
-/// (TASK-200). `--informe` exige `--desde` y tampoco planifica; `--desde`
-/// solo va con `--informe` (TASK-212c).
+/// (TASK-200). `--informe` exige `--desde` y tampoco planifica (TASK-212c).
+/// `--desde` con `--simular` o `--plan` es la recuperacion del legado
+/// (TASK-212d), sin `--inventario` ni `--config`; con `--deshacer`, nunca.
 fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
     let uso = || {
         Informe::nuevo(NOMBRE, Resultado::Uso)
@@ -913,10 +953,11 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
     let planifica = o.inventario.is_some() || o.config.is_some();
     match o.modo {
         None => Err(uso()),
-        Some(Modo::Deshacer) if planifica => Err(uso()),
+        Some(Modo::Deshacer) if planifica || o.desde.is_some() => Err(uso()),
         Some(Modo::Informe) if planifica || o.desde.is_none() => Err(uso()),
-        Some(Modo::Informe) => Ok(o),
-        Some(_) if o.desde.is_some() => Err(uso()),
+        // `--simular`/`--plan` con `--desde` es la recuperacion del legado
+        // (TASK-212d): no planifica la migracion.
+        Some(_) if o.desde.is_some() && planifica => Err(uso()),
         Some(_) => Ok(o),
     }
 }
@@ -942,9 +983,20 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
     if matches!(o.modo, Some(Modo::Deshacer)) {
         return deshacer::orden(g, dir).salida_en(json, idioma);
     }
-    // Solo lee: ni `preparar_aplicacion` (cerrojo, marcador) ni `planificar`.
-    if let (Some(Modo::Informe), Some(desde)) = (&o.modo, &o.desde) {
-        return informe::orden(g, dir, desde).salida_en(json, idioma);
+    // Ni `preparar_aplicacion` (cerrojo, marcador) ni `planificar`: el
+    // informe solo lee y la recuperacion escribe por la transaccion, que es
+    // la unica que toma el cerrojo (TASK-212d).
+    match (&o.modo, &o.desde) {
+        (Some(Modo::Informe), Some(desde)) => {
+            return informe::orden(g, dir, desde).salida_en(json, idioma);
+        }
+        (Some(Modo::Simular), Some(desde)) => {
+            return recuperar::orden(g, dir, desde, None, json, idioma);
+        }
+        (Some(Modo::Plan(h)), Some(desde)) => {
+            return recuperar::orden(g, dir, desde, Some(h), json, idioma);
+        }
+        _ => {}
     }
     let (modo, plan, aplicacion) = match planificar_orden(g, dir, o) {
         Ok(r) => r,
@@ -1151,16 +1203,7 @@ fn orden_plan(
             .and_then(|()| con_remoto(g, &a.principal))
             .and_then(|()| match &a.reanudable {
                 None => aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan),
-                Some((m, _)) if m.plan != esperado => {
-                    Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
-                        .con("motivo", "plan-distinto")
-                        .con("plan", m.plan.as_str())
-                        .con("esperado", esperado)
-                        .diagnostico(
-                            crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO)
-                                .con("esperado", esperado),
-                        ))
-                }
+                Some((m, _)) if m.plan != esperado => Err(plan_distinto(&m.plan, esperado)),
                 Some((m, h)) => aplicar::reanudar(g, &a.principal, &a.comun, &a.cerrojo, m, h),
             });
         match aplicado {
@@ -1170,6 +1213,17 @@ fn orden_plan(
         }
     };
     con_acciones(&causas, fin.salida_en(json, idioma), json)
+}
+
+/// `rechazada motivo=plan-distinto plan=<plan> esperado=<esperado>`: el plan
+/// recalculado (`plan`) ya no es el de `--simular` (`esperado`). El de
+/// `--plan` (al validar y al reanudar) y el de la recuperacion (TASK-212d).
+fn plan_distinto(plan: &str, esperado: &str) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", "plan-distinto")
+        .con("plan", plan)
+        .con("esperado", esperado)
+        .diagnostico(crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado))
 }
 
 /// `rechazada motivo=sin-remoto` si el clon no tiene `origin` (sin hablar
@@ -1235,7 +1289,9 @@ mod tests {
     /// C1 de TASK-200a: `--deshacer` va solo; con `--plan`, `--simular`,
     /// `--config`, `--inventario` o repetido, `uso`. C1 de TASK-212c:
     /// `--informe` va con `--desde <sha>` y nada mas que planifique o sea
-    /// otro modo; `--desde` sin `--informe`, sin valor o repetido, `uso`.
+    /// otro modo; `--desde` sin valor o repetido, `uso`. C1 de TASK-212d:
+    /// `--desde` va tambien con `--simular` y `--plan` (la recuperacion),
+    /// pero no con `--config`, `--inventario` ni `--deshacer`.
     #[test]
     fn deshacer_excluyente() {
         let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -1256,6 +1312,29 @@ mod tests {
                 "{buenas:?}"
             );
         }
+        // C1 de TASK-212d: `--desde` con `--simular` o `--plan` (en
+        // cualquier orden) es la recuperacion del legado.
+        let recuperacion = |a: &[&str]| match leer_opciones(&args(a)) {
+            Ok(Opciones {
+                modo: Some(Modo::Simular),
+                desde: Some(d),
+                ..
+            }) => Some(("simular".to_owned(), d)),
+            Ok(Opciones {
+                modo: Some(Modo::Plan(h)),
+                desde: Some(d),
+                ..
+            }) => Some((h, d)),
+            _ => None,
+        };
+        assert_eq!(
+            recuperacion(&["--simular", "--desde", "abc1234"]),
+            Some(("simular".to_owned(), "abc1234".to_owned()))
+        );
+        assert_eq!(
+            recuperacion(&["--desde", "abc1234", "--plan", hash.as_str()]),
+            Some((hash.clone(), "abc1234".to_owned()))
+        );
         for malas in [
             vec!["--informe"],
             vec!["--informe", "--desde"],
@@ -1269,9 +1348,19 @@ mod tests {
             vec!["--informe", "--desde", "a", "--config", "c.yml"],
             vec!["--informe", "--desde", "a", "--inventario", "i.yml"],
             vec!["--informe", "--informe", "--desde", "a"],
-            vec!["--simular", "--desde", "a"],
-            vec!["--plan", hash.as_str(), "--desde", "a"],
             vec!["--deshacer", "--desde", "a"],
+            vec!["--desde", "a", "--deshacer"],
+            // C1 de TASK-212d: la recuperacion no planifica la migracion.
+            vec!["--simular", "--desde", "a", "--config", "c.yml"],
+            vec![
+                "--plan",
+                hash.as_str(),
+                "--desde",
+                "a",
+                "--inventario",
+                "i.yml",
+            ],
+            vec!["--simular", "--desde", "a", "--desde", "b"],
         ] {
             let i = leer_opciones(&args(&malas)).err();
             assert_eq!(

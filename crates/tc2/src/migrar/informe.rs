@@ -28,7 +28,6 @@ use serde_json::Value;
 use super::historia::rechazada;
 use super::{CONFIG, NOMBRE, formato2, historia, legado};
 use crate::contrato::{Informe, Resultado};
-use crate::estado::Vista;
 use crate::git::estado::{self as ge, Entrada};
 use crate::git::{self, Git, Subcomando};
 use crate::i18n::Mensaje;
@@ -184,7 +183,9 @@ pub(super) fn ficheros(origen: &[Entrada], destino: &[Entrada]) -> (usize, Vec<S
 /// trailer de `base` ([`historia::trailer`]) con el asunto de
 /// [`historia::ASUNTO_FORMATO_2`], o el propio aplanado si la migracion no
 /// escribio ese commit. No mira la punta: lo de despues no es la migracion.
-fn migracion(g: &Git, principal: &Path, base: &str) -> Result<String, Informe> {
+/// Sin el, `rechazada motivo=sin-migracion`: `base` no es la base de ninguna
+/// migracion (la recuperacion lo exige antes de escribir, TASK-212d).
+pub(super) fn migracion(g: &Git, principal: &Path, base: &str) -> Result<String, Informe> {
     let rama = crate::huella::RAMA_ESTADO;
     let trailer = historia::trailer(base);
     for r in [
@@ -266,17 +267,12 @@ pub(super) fn orden(g: &Git, dir: &Path, desde: &str) -> Informe {
 }
 
 fn evaluar(g: &Git, dir: &Path, desde: &str) -> Result<Informe, Informe> {
-    let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
-    let Some(base) = git::commit_de(g, &principal, NOMBRE, desde)? else {
-        return Err(rechazada(
-            "desde",
-            Mensaje::nuevo(&txt::DESDE_NO_ES_COMMIT).con("desde", desde),
-        ));
-    };
-    let vista =
-        Vista::nueva(g, &principal, Some(base.clone())).map_err(|i| i.renombrado(NOMBRE))?;
-    let tareas = super::tareas_016(&vista)?;
-    let texto_config = super::texto_config(&vista)?;
+    let super::Origen {
+        principal,
+        base,
+        tareas,
+        texto_config,
+    } = super::origen(g, dir, desde)?;
     if tareas.is_empty() && texto_config.is_none() {
         return Err(rechazada(
             "sin-origen",
