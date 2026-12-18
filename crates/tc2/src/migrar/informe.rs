@@ -13,6 +13,18 @@
 //! compara de lo leido, por su valor YAML (comillas, `null`/`~` y `\r\n` no
 //! son perdidas; un `"10"` que pasa a `10`, si).
 //!
+//! Las recuperaciones del legado de `<sha>` (TASK-212d) son una fuente mas,
+//! solo para `legado.<k>` de `TASK-NNN#k` (TASK-216, decisiones de Carlos):
+//! los commits de la misma ref que la migracion, por `--ancestry-path`
+//! detras de ella, cuya ultima linea `Operacion:` es la de la recuperacion
+//! de `<sha>` entero ([`historia::es_recuperacion`]); de cada uno, solo las
+//! claves de `legado:` que anade a cada `tarea.md` frente a su padre
+//! ([`anadidas`]), comparadas por su valor YAML como las demas. Varias se
+//! unen por tarea y clave; la linea dice cuantas con `recuperaciones=`.
+//! Cuerpo, config y ficheros se siguen comparando solo con la migracion.
+//! Fuera de alcance: los proyectos migrados sin trailer `Migrado-desde`
+//! (solo por la rama de formato 2), que ya salen `sin-migracion`.
+//!
 //! Capas puras: [`campos`] (cada clave del frontmatter y el cuerpo de una
 //! tarea, `TASK-NNN#clave`), [`config`] (cada clave de la config plana,
 //! `config#clave`, contra su copia en el legado) y [`ficheros`] (cada fichero
@@ -62,12 +74,15 @@ fn en<'a>(v: &'a Value, ruta: &[&str]) -> Option<&'a Value> {
 /// cuantas claves se compararon y las perdidas (`id#clave`, `id#cuerpo`).
 /// Cada clave vale si su valor esta, igual, donde la deja el catalogo
 /// ([`legado::en_tarea_2`]) o bajo `legado:` (el `estado` que no casa con
-/// la carpeta, fila 18). Un origen que no se lee se compara entero
-/// (`id#tarea.md`); un destino que no se lee lo pierde todo.
+/// la carpeta, fila 18), o entre las claves de legado que anadieron las
+/// recuperaciones (`recuperadas`, de [`anadidas`]), con el mismo valor. Un
+/// origen que no se lee se compara entero (`id#tarea.md`); un destino que
+/// no se lee lo pierde todo salvo lo recuperado.
 pub(super) fn campos(
     id: &str,
     origen: Option<&str>,
     destino: Option<&str>,
+    recuperadas: &[(String, Value)],
 ) -> (usize, Vec<String>) {
     let perdido = |c: &str| format!("{id}#{c}");
     let Some((claves, vo, cuerpo)) = origen.and_then(frontmatter) else {
@@ -84,15 +99,17 @@ pub(super) fn campos(
     let d = destino.and_then(frontmatter);
     let mut perdidos = Vec::new();
     for k in &claves {
-        let esta = match (vo.get(k), &d) {
-            (Some(valor), Some((_, vd, _))) => [
-                legado::en_tarea_2(k),
-                vec![crate::tarea::LEGADO, k.as_str()],
-            ]
-            .iter()
-            .any(|r| en(vd, r) == Some(valor)),
-            _ => false,
-        };
+        let esta = vo.get(k).is_some_and(|valor| {
+            let migrada = d.as_ref().is_some_and(|(_, vd, _)| {
+                [
+                    legado::en_tarea_2(k),
+                    vec![crate::tarea::LEGADO, k.as_str()],
+                ]
+                .iter()
+                .any(|r| en(vd, r) == Some(valor))
+            });
+            migrada || recuperadas.iter().any(|(rk, rv)| rk == k && rv == valor)
+        });
         if !esta {
             perdidos.push(perdido(k));
         }
@@ -101,6 +118,24 @@ pub(super) fn campos(
         perdidos.push(perdido(CUERPO));
     }
     (claves.len(), perdidos)
+}
+
+/// Las claves de `legado:` (con su valor YAML) que estan en el `tarea.md`
+/// `despues` (el del commit de una recuperacion) y no en `antes` (el de su
+/// padre): lo que anadio la recuperacion (decision 2 de Carlos en
+/// TASK-216). Una clave que ya estaba, aunque cambie de valor, no cuenta;
+/// un texto que no se lee no tiene legado.
+pub(super) fn anadidas(antes: Option<&str>, despues: Option<&str>) -> Vec<(String, Value)> {
+    let legado = |t: Option<&str>| {
+        t.and_then(frontmatter)
+            .and_then(|(_, v, _)| v.get(crate::tarea::LEGADO)?.as_object().cloned())
+            .unwrap_or_default()
+    };
+    let previo = legado(antes);
+    legado(despues)
+        .into_iter()
+        .filter(|(k, _)| !previo.contains_key(k))
+        .collect()
 }
 
 /// Las claves de la config plana de la 0.16 (`origen`, de
@@ -183,9 +218,15 @@ pub(super) fn ficheros(origen: &[Entrada], destino: &[Entrada]) -> (usize, Vec<S
 /// trailer de `base` ([`historia::trailer`]) con el asunto de
 /// [`historia::ASUNTO_FORMATO_2`], o el propio aplanado si la migracion no
 /// escribio ese commit. No mira la punta: lo de despues no es la migracion.
-/// Sin el, `rechazada motivo=sin-migracion`: `base` no es la base de ninguna
-/// migracion (la recuperacion lo exige antes de escribir, TASK-212d).
-pub(super) fn migracion(g: &Git, principal: &Path, base: &str) -> Result<String, Informe> {
+/// Devuelve el commit y la ref donde se encontro (TASK-216: en ella se
+/// buscan las recuperaciones). Sin el, `rechazada motivo=sin-migracion`:
+/// `base` no es la base de ninguna migracion (la recuperacion lo exige
+/// antes de escribir, TASK-212d).
+pub(super) fn migracion(
+    g: &Git,
+    principal: &Path,
+    base: &str,
+) -> Result<(String, String), Informe> {
     let rama = crate::huella::RAMA_ESTADO;
     let trailer = historia::trailer(base);
     for r in [
@@ -234,7 +275,7 @@ pub(super) fn migracion(g: &Git, principal: &Path, base: &str) -> Result<String,
                     *padres == aplanado && *asunto == historia::ASUNTO_FORMATO_2
                 })
                 .map_or(aplanado, |(h, _, _)| h);
-            return Ok(formato2.to_owned());
+            return Ok((formato2.to_owned(), r));
         }
     }
     Err(rechazada(
@@ -245,9 +286,48 @@ pub(super) fn migracion(g: &Git, principal: &Path, base: &str) -> Result<String,
     ))
 }
 
+/// Los commits de recuperacion del legado de `base` en la ref `rama`
+/// detras de la migracion `m` (`--ancestry-path m..rama`, la misma ref
+/// donde se encontro `m`): los que tienen `recuperar-legado` en el mensaje
+/// y cuya ultima linea `Operacion:` ([`crate::estado::anotacion_de`]) es la
+/// de la recuperacion de `base` entero ([`historia::es_recuperacion`]).
+fn recuperaciones(
+    g: &Git,
+    principal: &Path,
+    base: &str,
+    m: &str,
+    rama: &str,
+) -> Result<Vec<String>, Informe> {
+    let candidatos = git::exigir(
+        g,
+        principal,
+        NOMBRE,
+        Subcomando::Log,
+        &[
+            "--ancestry-path",
+            "--format=%H",
+            "--fixed-strings",
+            &format!("--grep={}", historia::RECUPERAR_LEGADO),
+            "--end-of-options",
+            &format!("{m}..{rama}"),
+        ],
+    )?;
+    let mut v = Vec::new();
+    for c in candidatos.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        let mensaje = ge::mensaje_de(g, principal, NOMBRE, c)?;
+        if crate::estado::anotacion_de(&mensaje)
+            .is_some_and(|a| historia::es_recuperacion(&a, base))
+        {
+            v.push(c.to_owned());
+        }
+    }
+    Ok(v)
+}
+
 /// Lo que cuenta el informe: los recuentos del origen y lo perdido.
 #[derive(Default)]
 struct Recuento {
+    recuperaciones: usize,
     tareas: usize,
     campos: usize,
     config: usize,
@@ -281,8 +361,10 @@ fn evaluar(g: &Git, dir: &Path, desde: &str) -> Result<Informe, Informe> {
     }
     let plana = formato2::plana_016(texto_config.as_deref().unwrap_or_default())
         .map_err(super::config_016)?;
-    let m = migracion(g, &principal, &base)?;
+    let (m, rama) = migracion(g, &principal, &base)?;
+    let recs = recuperaciones(g, &principal, &base, &m, &rama)?;
     let mut r = Recuento {
+        recuperaciones: recs.len(),
         tareas: tareas.len(),
         config: plana.len(),
         ..Recuento::default()
@@ -293,9 +375,18 @@ fn evaluar(g: &Git, dir: &Path, desde: &str) -> Result<Informe, Informe> {
         .map(|t| format!("{}/{TAREA_MD}", t.id))
         .collect();
     let refs: Vec<&str> = rutas.iter().map(String::as_str).collect();
+    // Lo que anadio cada recuperacion, unido por tarea (y clave en `campos`).
+    let mut recuperadas: Vec<Vec<(String, Value)>> = vec![Vec::new(); tareas.len()];
+    for c in &recs {
+        let antes = ge::leer_blobs(g, &principal, NOMBRE, &format!("{c}^"), &refs)?;
+        let despues = ge::leer_blobs(g, &principal, NOMBRE, c, &refs)?;
+        for ((de_tarea, a), d) in recuperadas.iter_mut().zip(antes).zip(despues) {
+            de_tarea.extend(anadidas(a.as_deref(), d.as_deref()));
+        }
+    }
     let escritas = ge::leer_blobs(g, &principal, NOMBRE, &m, &refs)?;
-    for (t, escrita) in tareas.iter().zip(escritas) {
-        let (n, perdidos) = campos(&t.id, t.texto.as_deref(), escrita.as_deref());
+    for ((t, escrita), recuperada) in tareas.iter().zip(escritas).zip(&recuperadas) {
+        let (n, perdidos) = campos(&t.id, t.texto.as_deref(), escrita.as_deref(), recuperada);
         r.campos += n;
         r.perdidos.extend(perdidos);
     }
@@ -345,6 +436,7 @@ fn informe(r: &Recuento, base: &str, m: &str) -> Informe {
     .con("informe", "si")
     .con("desde", base)
     .con("migracion", m)
+    .con("recuperaciones", r.recuperaciones.to_string())
     .con("tareas", r.tareas.to_string())
     .con("campos", r.campos.to_string())
     .con("config", r.config.to_string())
@@ -383,7 +475,10 @@ mod tests {
     /// cuerpo cambiado si, cada una con su nombre; sin destino, todo.
     #[test]
     fn campos_por_valor() {
-        assert_eq!(campos("TASK-010", Some(ORIGEN), Some(DESTINO)), (8, vec![]));
+        assert_eq!(
+            campos("TASK-010", Some(ORIGEN), Some(DESTINO), &[]),
+            (8, vec![])
+        );
         for (de, a, perdido) in [
             ("sprint: 4\n", "", "sprint"),
             ("titulo: \"Diez\"", "titulo: \"Once\"", "titulo"),
@@ -396,23 +491,108 @@ mod tests {
             let d = DESTINO.replacen(de, a, 1);
             assert_ne!(d, DESTINO, "{de}");
             assert_eq!(
-                campos("TASK-010", Some(ORIGEN), Some(&d)),
+                campos("TASK-010", Some(ORIGEN), Some(&d), &[]),
                 (8, vec![format!("TASK-010#{perdido}")]),
                 "{de}"
             );
         }
-        let (n, todo) = campos("TASK-010", Some(ORIGEN), None);
+        let (n, todo) = campos("TASK-010", Some(ORIGEN), None, &[]);
         assert_eq!((n, todo.len()), (8, 9), "{todo:?}");
         // Un origen que no se lee se compara entero.
-        assert_eq!(campos("TASK-011", Some("x\n"), Some("x\n")), (0, vec![]));
         assert_eq!(
-            campos("TASK-011", Some("x\n"), Some("y\n")),
+            campos("TASK-011", Some("x\n"), Some("x\n"), &[]),
+            (0, vec![])
+        );
+        assert_eq!(
+            campos("TASK-011", Some("x\n"), Some("y\n"), &[]),
             (0, vec!["TASK-011#tarea.md".to_owned()])
         );
         assert_eq!(
-            campos("TASK-011", None, None),
+            campos("TASK-011", None, None, &[]),
             (0, vec!["TASK-011#tarea.md".to_owned()])
         );
+    }
+
+    /// TASK-216, decisiones 2 y 3 de Carlos, capa `campos`: lo recuperado
+    /// salva una clave que la migracion no escribio solo con el mismo valor
+    /// YAML (`"1"` frente a `1` sigue siendo perdida) y solo esa clave: no
+    /// el cuerpo ni otra clave.
+    #[test]
+    fn campos_con_lo_recuperado() {
+        let sin = DESTINO
+            .replacen("  revision_codex: true\n", "", 1)
+            .replacen("  zonas: \"1\"\n", "", 1)
+            .replacen("Diez.\r\n", "Diez.\n", 1);
+        assert_eq!(
+            campos("TASK-010", Some(ORIGEN), Some(&sin), &[]),
+            (
+                8,
+                vec![
+                    "TASK-010#revision_codex".to_owned(),
+                    "TASK-010#zonas".to_owned(),
+                    "TASK-010#cuerpo".to_owned(),
+                ]
+            )
+        );
+        let rec = |pares: &[(&str, Value)]| -> Vec<(String, Value)> {
+            pares
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), v.clone()))
+                .collect()
+        };
+        let buenas = rec(&[
+            ("revision_codex", Value::Bool(true)),
+            ("zonas", Value::String("1".to_owned())),
+        ]);
+        assert_eq!(
+            campos("TASK-010", Some(ORIGEN), Some(&sin), &buenas),
+            (8, vec!["TASK-010#cuerpo".to_owned()])
+        );
+        let otro_valor = rec(&[
+            ("revision_codex", Value::Bool(false)),
+            ("zonas", Value::from(1)),
+        ]);
+        assert_eq!(
+            campos("TASK-010", Some(ORIGEN), Some(&sin), &otro_valor),
+            (
+                8,
+                vec![
+                    "TASK-010#revision_codex".to_owned(),
+                    "TASK-010#zonas".to_owned(),
+                    "TASK-010#cuerpo".to_owned(),
+                ]
+            )
+        );
+    }
+
+    /// TASK-216, decision 2 de Carlos: de una recuperacion solo cuentan las
+    /// claves de `legado:` que no estaban en el padre, con su valor; las que
+    /// ya estaban (aunque cambien) no, y sin `legado:` o sin texto, nada.
+    #[test]
+    fn anadidas_solo_lo_nuevo_del_legado() {
+        let antes = DESTINO.replacen("  zonas: \"1\"\n", "", 1);
+        let despues = antes.replacen(
+            "  revision_codex: true\n",
+            "  revision_codex: false\n  zonas: \"1\"\n  nueva: 10\n",
+            1,
+        );
+        assert_eq!(
+            anadidas(Some(&antes), Some(&despues)),
+            [
+                ("nueva".to_owned(), Value::from(10)),
+                ("zonas".to_owned(), Value::String("1".to_owned())),
+            ]
+        );
+        assert!(anadidas(Some(&antes), Some(&antes)).is_empty());
+        assert_eq!(anadidas(None, Some(&DESTINO)).len(), 3);
+        assert!(anadidas(Some(DESTINO), None).is_empty());
+        let sin_legado = DESTINO.replacen(
+            "legado:\n  estado: planificada\n  revision_codex: true\n  zonas: \"1\"\n",
+            "",
+            1,
+        );
+        assert_ne!(sin_legado, DESTINO);
+        assert!(anadidas(None, Some(&sin_legado)).is_empty());
     }
 
     /// C2 de TASK-212c, capa `config`: cada clave contra la copia del

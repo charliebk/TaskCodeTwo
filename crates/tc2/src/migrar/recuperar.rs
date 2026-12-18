@@ -39,9 +39,6 @@ use crate::i18n::catalogo::actualizar as txt;
 use crate::i18n::{Idioma, Mensaje};
 use crate::tarea::{Documento, LEGADO};
 
-/// Nombre de la operacion en la rama de estado (commit y anotacion).
-const OPERACION: &str = "recuperar-legado";
-
 /// Clase de las lineas `accion` de la recuperacion.
 const CLASE: &str = "legado-tarea";
 
@@ -239,11 +236,11 @@ struct RecuperarLegado {
 
 impl Operacion for RecuperarLegado {
     fn nombre(&self) -> &str {
-        OPERACION
+        historia::RECUPERAR_LEGADO
     }
 
     fn anotacion(&self) -> String {
-        format!("{OPERACION}|{}|{}", self.base, self.hash)
+        historia::anotacion_recuperacion(&self.base, &self.hash)
     }
 
     fn exige_red(&self) -> bool {
