@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-069b (en diseño)
-- **Listas para empezar:** TASK-065, TASK-212d, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **En marcha:** TASK-212d (en diseño), TASK-069b (en diseño)
+- **Listas para empezar:** TASK-065, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -256,7 +256,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-212a | catálogo y modelo (120 min) (parte a de TASK-212) | alta | TASK-211 | ✅ terminada |
 | — | TASK-212b | plan e historia (120 min) (parte b de TASK-212) | alta | TASK-212a | ✅ terminada |
 | — | TASK-212c | informe (120 min) (parte c de TASK-212) | alta | TASK-212b | ✅ terminada |
-| 2 | TASK-212d | recuperación (120 min) (parte d de TASK-212) | alta | TASK-212c | lista para empezar |
+| 2 | TASK-212d | recuperación (120 min) (parte d de TASK-212) | alta | TASK-212c | ▶ en diseño |
 | 3 | TASK-093 | F9-10 Desinstalacion limpia de TaskCode 0.16 | — | TASK-013, TASK-064c, TASK-212d | espera a TASK-212d |
 | — | TASK-091a | ampliar lote.rs a 10 tareas (parte a de TASK-091) | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ✅ terminada |
 | — | TASK-091b | lote real de 4 tareas en el E2E (parte b de TASK-091) | — | TASK-091a | ✅ terminada |
