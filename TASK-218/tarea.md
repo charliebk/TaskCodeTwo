@@ -7,16 +7,22 @@ sprint: 9
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-218-ocultar-la-migracion-desde-taskcode-de-l"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
-estimacion: null
+estimacion:
+  calculada: "2026-12-19T22:25:47Z"
+  nivel: "repo"
+  n: 238
+  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
+  total: [95, 144]
+  agente: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
@@ -41,3 +47,4 @@ Decision de Carlos (2026-12-18): la migracion desde TaskCode legacy (actualizar 
 |---|---|---|---|---|
 | 2026-12-19T22:21:55Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T22:25:40Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-19T22:25:47Z | start | automatico | agente | 0.1.0-rc.1 |
