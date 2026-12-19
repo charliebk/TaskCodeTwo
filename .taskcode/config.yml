@@ -1,6 +1,7 @@
 ---
 formato: 2
 modo_flujo: "automatico"
+modo_revision: "local"
 verificacion:
   comando: 'cargo xtask verificar'
   perfiles:
