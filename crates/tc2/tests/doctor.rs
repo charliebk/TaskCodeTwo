@@ -125,6 +125,122 @@ fn rama_de_estado_ausente_o_corrupta_falla() {
     assert!(hs.iter().all(|h| h.area != "estado" || h.id != "tareas"));
 }
 
+/// Clon con `config` en `develop` de `origin` (traida) y la carpeta de Claude
+/// Code de `claude_con_brainstorm` con `taskcode-plugin` habilitado en el
+/// usuario y su `statusLine` de `taskctl`.
+fn con_023_activa(f: &Fixture, config: &str) -> (PathBuf, PathBuf) {
+    let (_, clon) = f.remoto_y_clon();
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", config)], "config");
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    let claude = comun::claude_con_brainstorm(&f.raiz, &[]);
+    escribir(
+        &claude,
+        "settings.json",
+        r#"{"enabledPlugins": {"taskcode-plugin@tc": true, "taskcodetwo@tc2": true}, "statusLine": {"type": "command", "command": "taskctl estado --stdin"}}"#,
+    );
+    (clon, claude)
+}
+
+/// Los hallazgos `legado` de `doctor` en `dir` con la carpeta `claude`.
+fn legado(f: &Fixture, dir: &Path, claude: Option<&Path>) -> Vec<Hallazgo> {
+    let g = f.git();
+    let (hs, _) = doctor::comprobar(&Entorno {
+        dir,
+        git: &g,
+        conectar: &sin_plataforma,
+        claude,
+    })
+    .unwrap_or_else(|i| panic!("{}", i.linea()));
+    hs.into_iter().filter(|h| h.area == "legado").collect()
+}
+
+/// TASK-217a, criterios 1 y 2: en un proyecto de formato 2 con
+/// `taskcode-plugin` habilitado solo en el usuario y su status line
+/// `taskctl`, `legado taskcode-plugin aviso` con la clave y el arreglo y
+/// `legado status-line aviso` con la ruta; con `false` y la status line de
+/// tc2 en `.claude/settings.json` del proyecto, ninguno; sin carpeta de
+/// Claude Code, `no-comprobado`.
+#[test]
+fn legado_avisa_de_la_023_activa_en_formato_2() {
+    let f = Fixture::nueva("doctor-legado");
+    let (clon, claude) = con_023_activa(&f, comun::CONFIG_REVISOR);
+    let hs = legado(&f, &clon, Some(&claude));
+    let lineas: Vec<String> = hs.iter().map(Hallazgo::linea).collect();
+    assert_eq!(hs.len(), 2, "{lineas:?}");
+    assert_eq!(
+        lineas[0],
+        "legado taskcode-plugin aviso motivo=habilitado clave=taskcode-plugin@tc arreglo=enabledPlugins-false-en-.claude/settings.json"
+    );
+    let sl = &hs[1];
+    assert_eq!(
+        (sl.id.as_str(), sl.estado, sl.motivo.as_deref()),
+        ("status-line", Estado::Aviso, Some("taskctl")),
+        "{lineas:?}"
+    );
+    let ruta = sl.valor("ruta").unwrap_or_default();
+    assert!(
+        Path::new(ruta).ends_with(Path::new("claude").join("settings.json")),
+        "{ruta}"
+    );
+    assert_eq!(
+        sl.arreglo.as_deref(),
+        Some("status-line-de-tc2-en-.claude/settings.json")
+    );
+    // El proyecto apaga la 0.23 y pone la status line de tc2: sin avisos.
+    escribir(
+        &clon,
+        ".claude/settings.json",
+        r#"{"enabledPlugins": {"taskcode-plugin@tc": false}, "statusLine": {"type": "command", "command": "tc2 estado --stdin"}}"#,
+    );
+    let lineas: Vec<String> = legado(&f, &clon, Some(&claude))
+        .iter()
+        .map(Hallazgo::linea)
+        .collect();
+    assert_eq!(
+        lineas,
+        ["legado taskcode-plugin ok", "legado status-line ok"]
+    );
+    // Sin carpeta de Claude Code no se puede saber.
+    let lineas: Vec<String> = legado(&f, &clon, None)
+        .iter()
+        .map(Hallazgo::linea)
+        .collect();
+    assert_eq!(
+        lineas,
+        [
+            "legado taskcode-plugin no-comprobado motivo=sin-carpeta-de-claude arreglo=definir-CLAUDE_CONFIG_DIR-o-HOME",
+            "legado status-line no-comprobado motivo=sin-carpeta-de-claude arreglo=definir-CLAUDE_CONFIG_DIR-o-HOME"
+        ]
+    );
+}
+
+/// TASK-217a, criterio 3: en un proyecto de la 0.16, con la 0.23 habilitada
+/// y su status line, ningun hallazgo `legado` (alli es la 0.23 la que
+/// actua).
+#[test]
+fn legado_no_mira_un_proyecto_016() {
+    let f = Fixture::nueva("doctor-legado-016");
+    let (clon, claude) = con_023_activa(&f, "modo: automatico\n");
+    let g = f.git();
+    let (hs, _) = doctor::comprobar(&Entorno {
+        dir: &clon,
+        git: &g,
+        conectar: &sin_plataforma,
+        claude: Some(&claude),
+    })
+    .unwrap_or_else(|i| panic!("{}", i.linea()));
+    assert_eq!(
+        de(&hs, "entorno", "config"),
+        ["entorno config falla motivo=proyecto-016 arreglo=tc2%20actualizar%20--simular"]
+    );
+    let legados: Vec<String> = hs
+        .iter()
+        .filter(|h| h.area == "legado")
+        .map(Hallazgo::linea)
+        .collect();
+    assert!(legados.is_empty(), "{legados:?}");
+}
+
 /// (codigo, stdout, stderr) de `tc2 <args>` en `dir`, sin tokens.
 fn tc2(
     f: &Fixture,
