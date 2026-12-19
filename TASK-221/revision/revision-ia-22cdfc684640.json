@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "tarea": "TASK-221",
+  "pr": 4,
+  "sha": "22cdfc684640d28753ef7e499cc9602bbd084106",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 1,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcode-plugin:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcode-plugin:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": ".taskcode/config.yml",
+        "linea": 15,
+        "descripcion": "El glob 'rust-toolchain.toml' no cubre el fichero legado 'rust-toolchain', que rustup usa con preferencia sobre el .toml: un PR que lo versione cambia el toolchain (incluso a un path del repo) y la confianza sigue 'confiado'. Basta 'rust-toolchain*'.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "clon aislado en 22cdfc68 con LOCALAPPDATA/XDG_* propios y PATH sin cargo",
+            "tc2 confiar verificacion.comando (ok, huella=7f006ab9ee24)",
+            "versionar en la raiz un fichero 'rust-toolchain' con '[toolchain] path = \"herramientas/tc\"' y commitear",
+            "tc2 verificar --perfil rapida"
+          ],
+          "fallo_esperado": "sale confianza=confiado y se lanza cargo (rustup usaria el toolchain del fichero nuevo); deberia salir confianza=cambiado motivo=sin-confianza"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcode-plugin:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": ".taskcode/config.yml",
+        "linea": 15,
+        "descripcion": "evidencia.ps1 no hace dos mutaciones que el plan exige (quitar 'crates/distribucion/**' y escribir mal '.cargo/**'); el revisor las reprodujo y pasan, pero no constan en la evidencia de la tarea.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "confianza_incluye: ['xtask/**', '.cargo/**', 'Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', 'crates/distribucion/**']",
+          "mutacion": "confianza_incluye: ['xtask/**', '.cargo/**', 'Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml']",
+          "test": "evidencia.ps1, paso C2b con mutacion (cambiar crates/distribucion con el glob quitado debe dar confiado)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
