@@ -6,22 +6,22 @@ tipo: "fix"
 sprint: 0
 etiquetas: ["cli", "doctor"]
 complejidad: "media"
-carril: null
-estado: "planificada"
+carril: "fix"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "fix/task-210-doctor-sin-avisos-falsos-tras-migrar-y-a"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M03", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:merge"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M03"], senales: ["puertas-seguridad:palabra:merge"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-16"
-actualizado: "2026-12-17"
+actualizado: "2026-12-19"
 dependencias: []
 legado:
   ultimo_commit_revisado: null
@@ -37,3 +37,9 @@ Hallazgos de la TASK-069a sobre el Topoplanet real ya migrado (decision de Carlo
 - [ ] docs/guia.md y docs/guia.en.md avisan de no cambiar el principal a un commit anterior a la migracion con `tareas/` montado, con el test de referencia.rs ajustado si aplica
 - [ ] El «Atajo» de docs/guia.md y docs/guia.en.md dice que en `modo_revision: local` `/auto` para tambien en el merge de la persona (MEN-3 de calidad de TASK-209e)
 - [ ] Test del atajo de idempotencia de `revisado_en_ci` en finish: informe Ci verde ya guardado, tarea aun en-revision y plataforma `Nada` cierra; anularlo da rojo (MEN-1 de rust de TASK-209d)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-19T22:26:08Z | plan | automatico | agente | 0.1.0-rc.1 |

@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-065 (en diseño), TASK-218 (en curso), TASK-129 (en diseño)
-- **Listas para empezar:** TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **En marcha:** TASK-065 (en diseño), TASK-218 (en curso), TASK-129 (en diseño), TASK-210 (en diseño)
+- **Listas para empezar:** TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214
 - **Hitos sin título:** H0
 
 ## En curso
@@ -53,6 +53,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | H9 | TASK-064c |
 | TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | @charliebk | H9 | — |
 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | — | H11 | — |
+| TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | H0 | — |
 
 ## En revisión
 
@@ -173,7 +174,7 @@ flowchart TD
 | 246 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | — | lista para empezar | — |
 | 247 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | — | lista para empezar | — |
 | 249 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
-| 261 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | lista para empezar | — |
+| 261 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | en diseño | — |
 | 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
 | 264 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 265 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | espera a TASK-129 | — |
@@ -185,7 +186,7 @@ flowchart TD
   T197["TASK-197 · Valor por defecto de confianza_incluye (IMP-2 de TASK-190)"]:::lista
   T198["TASK-198 · Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR"]:::lista
   T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::lista
-  T210["TASK-210 · doctor sin avisos falsos tras migrar y aviso del worktree de estado"]:::lista
+  T210["TASK-210 · doctor sin avisos falsos tras migrar y aviso del worktree de estado"]:::marcha
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T223["TASK-223 · Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes"]:::espera
@@ -198,6 +199,7 @@ flowchart TD
   T092 --> T222
   T129 --> T223
   classDef lista fill:#d4f7d4,stroke:#2e7d32
+  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
