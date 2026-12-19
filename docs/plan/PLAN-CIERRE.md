@@ -29,7 +29,7 @@ se quita de la maquina al final.
 | 7a | TASK-215 | Ensayo de recuperacion del legado en una copia de Topoplanet (sacado de la 212d) | 212d | No | terminada (859c9865) |
 | 7b | TASK-216 | `actualizar --informe` tiene en cuenta las recuperaciones del legado | 212d | No | terminada (e4c7e53c) |
 | 8 | TASK-093a | `tc2 desinstalar --taskcode --proyecto --desde`, solo tras el informe sin perdida | 212 | No | terminada (660deeac) |
-| 9 | TASK-217 | Convivencia de tc2 y TaskCode 0.23 en la misma maquina | - | No | troceada: 217a (doctor avisa), 217b (status line y sin hooks), pendientes |
+| 9 | TASK-217 | Convivencia de tc2 y TaskCode 0.23 en la misma maquina | - | No | troceada: 217a terminada (a6aa65b0), 217b (status line y sin hooks) pendiente |
 | 10 | TASK-040 | Punto de relevo: migrar ESTE repo a tc2 (git rm, `.claude/`, `enabledPlugins` false y sin rastro) | 217b | Si: es su repo de trabajo | pendiente |
 | 11 | TASK-129 | ADR del panel: Vue, datos y puerto libre por proyecto | - | Si el diseno trae decisiones | pendiente |
 | 12 | TASK-213 | Estudio y prototipo del dashboard con datos reales | 129 | Si: elige las vistas | pendiente |
