@@ -51,6 +51,7 @@ Que tc2 plan y tc2 auto nombren agentes y skills que instala el propio plugin de
 ## Autorrevision
 
 - 4D — 1842c124: helper buscado, usos buscados, criterios citados, 7 tests mutados
+- 4D ronda 2 — d8d0ef76: helper buscado, usos buscados, criterios citados, 1 tests mutados
 
 ## Transiciones
 
