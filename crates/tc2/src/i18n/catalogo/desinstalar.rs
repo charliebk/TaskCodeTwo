@@ -2,6 +2,10 @@
 
 crate::i18n::textos! {
     USO_DESINSTALAR {
+        es: "uso: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <rama>] [--json]; --config y --borrar-tareas solo con --proyecto.",
+        en: "usage: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <branch>] [--json]; --config and --borrar-tareas only with --proyecto.",
+    }
+    MIGRACION_USO_DESINSTALAR {
         es: "uso: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <rama>] [--json]; --config y --borrar-tareas solo con --proyecto. Lo de TaskCode (0.16 a 0.2x): desinstalar --taskcode --proyecto --desde <sha> [--simular] [--json]",
         en: "usage: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <branch>] [--json]; --config and --borrar-tareas only with --proyecto. What TaskCode (0.16 to 0.2x) left: desinstalar --taskcode --proyecto --desde <sha> [--simular] [--json]",
     }

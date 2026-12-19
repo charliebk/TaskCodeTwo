@@ -66,10 +66,16 @@ pub struct Opciones {
 
 /// Lee las opciones (sin `--json`).
 pub fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
+    // La ayuda de lo de TaskCode solo sale a quien lo pide (TASK-218).
+    let de_migracion = args.iter().any(|a| a == "--taskcode" || a == "--desde");
     let uso = |motivo: &str| {
         Informe::nuevo(NOMBRE, Resultado::Uso)
             .con("motivo", motivo)
-            .diagnostico(&txt::USO_DESINSTALAR)
+            .diagnostico(if de_migracion {
+                &txt::MIGRACION_USO_DESINSTALAR
+            } else {
+                &txt::USO_DESINSTALAR
+            })
     };
     let mut op = Opciones::default();
     let mut i = args.iter();

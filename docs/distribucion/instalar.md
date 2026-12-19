@@ -149,7 +149,6 @@ tc2 desinstalar --proyecto             # worktrees, .git/taskcodetwo/, exclude
 tc2 desinstalar --proyecto --config --borrar-tareas taskcodetwo/tareas
 tc2 desinstalar --maquina --simular
 tc2 desinstalar --maquina
-tc2 desinstalar --taskcode --proyecto --desde <sha> --simular   # lo de TaskCode
 ```
 
 - **Salida**: una línea por acción, `accion ruta=... clase=... dueno=...
@@ -198,7 +197,7 @@ tc2 desinstalar --taskcode --proyecto --desde <sha> --simular   # lo de TaskCode
   del gestor: `npm uninstall -g taskcodetwo`, `brew uninstall taskcodetwo`,
   `winget uninstall taskcodetwo`, `scoop uninstall taskcodetwo` o `cargo
   uninstall tc2`); y nada de la 0.16 (`taskctl`, `taskcode-plugin`, su status
-  line, `.git/taskcode/`), que desinstala F9-10 con `--taskcode` (abajo).
+  line, `.git/taskcode/`).
 - **Qué quita `--proyecto`**: el worktree de la rama de estado (`tareas/`) y
   los de tarea (`.taskcodetwo/worktrees/<id>`), con sus registros;
   `.git/taskcodetwo/` (cerrojo, caché de identidad, índices temporales) y las
@@ -218,30 +217,6 @@ tc2 desinstalar --taskcode --proyecto --desde <sha> --simular   # lo de TaskCode
   decida la persona. Si la rama local tiene commits que el remoto no tiene,
   la línea lleva `motivo=adelantada-del-remoto sha=<sha>` y stderr dice cómo
   recuperarlos (`git branch taskcodetwo/tareas <sha>`).
-- **Lo de TaskCode (0.16 a 0.2x) en un proyecto migrado** (F9-10,
-  TASK-093a): `tc2 desinstalar --taskcode --proyecto --desde <sha>
-  [--simular]`, con `<sha>` la base de la migración (la de `tc2 actualizar
-  --informe --desde <sha>`). Con `--taskcode` el plan solo tiene lo de
-  TaskCode. Solo procede con el informe sin pérdida en verde: si no
-  (`perdidos`, `sin-migracion`, `sin-origen`, `desde`...), una sola línea
-  `clase=informe ... motivo=<motivo>` y `rechazada` (3) sin tocar nada,
-  también con `--simular`. En verde, cada línea dice el tipo de su dato
-  (`dato=legado|regenerado|del-proyecto`) y, si está en el legado, dónde
-  (`a=<commit de la migración>:<ruta en la rama de estado>`). Borra cada
-  fichero de `.git/taskcode/` igual a su copia del legado, solo si sus
-  bytes no han cambiado desde el plan, `cadena.lock` (`dato=regenerado`) y
-  sus carpetas si quedan vacías; uno que cambió tras migrar se conserva y
-  bloquea (`motivo=cambiado-tras-migrar`), y uno que nunca llegó al legado
-  (el informe no lo comparó) también (`motivo=no-esta-en-el-legado`).
-  `logs/` y `.claude/` son del proyecto y se quedan. Lo versionado de tipo
-  legado del commit actual (`docs/BOARD.md`, `docs/INDEX.md`,
-  `docs/METRICAS.md`, `docs/registro-puertas.md`, `docs/doctor-deploy/**`,
-  `.taskcode/doctor-deploy.yml`) sale `decision=persona` con `orden=git rm
-  -- '<ruta>'` si es igual a su copia del legado (si no,
-  `conserva motivo=distinto-del-legado`): `tc2` no escribe en `develop`. No
-  toca la rama de estado, `develop` ni la config de formato 2. La parte de
-  la máquina (plugin, status line, PATH) es de TASK-093b: hasta entonces
-  `--taskcode --maquina` da `uso`.
 - **Uso**: `--config` y `--borrar-tareas` sin `--proyecto` dan `uso` (2), y
   otro nombre de rama en `--borrar-tareas`, también. Con `--maquina
   --proyecto` fuera de un repo sale `rechazada motivo=no-es-repo` sin hacer
