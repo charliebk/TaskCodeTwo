@@ -127,9 +127,10 @@ fn ana() -> Result<Quien, Informe> {
 const RAMA: &str = "feature/task-001-uno";
 
 /// La seleccion de F6-3 en este repo: `a.txt` suelto va a la generica (S09),
-/// que sin plugin instalado se quita con aviso (S14); sin configuracion en la
-/// base, el aviso y la escala completa.
-const SELECCION: &str = "revisoras= modelo=sonnet reglas=M04,S09,S12,S14 \
+/// que sin plugin instalado se quita con aviso (S14) y vuelve como suelo con
+/// su aviso (S16: nunca queda sin revisora); sin configuracion en la base, el
+/// aviso y la escala completa.
+const SELECCION: &str = "revisoras=taskcodetwo:code-quality-reviewer modelo=sonnet reglas=M04,S09,S12,S14,S16 \
      avisos=config-de-base-no-leida,no-instalado:taskcodetwo:code-quality-reviewer";
 
 /// Remoto bare y clon con TASK-001 dada de alta, empezada por ana (rama y
@@ -252,9 +253,11 @@ fn review_empuja_abre_el_pr_y_pasa_a_en_revision() {
     let t = f.publicado(&bare, "TASK-001/tarea.md");
     assert!(t.contains("estado: \"en-revision\""), "{t}");
     assert!(t.contains("| review | manual | agente |"), "{t}");
-    // F6-3: la seleccion, anotada en `roles.revision`.
+    // F6-3: la seleccion, anotada en `roles.revision` (con el suelo de S16).
     assert!(
-        t.contains("revision: {agente: \"general-purpose\", modelo: \"sonnet\", skills: []"),
+        t.contains(
+            "revision: {agente: \"general-purpose\", modelo: \"sonnet\", skills: [\"taskcodetwo:code-quality-reviewer\"]"
+        ),
         "{t}"
     );
 
