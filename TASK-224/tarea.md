@@ -48,6 +48,10 @@ Que tc2 plan y tc2 auto nombren agentes y skills que instala el propio plugin de
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 1842c124: helper buscado, usos buscados, criterios citados, 7 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
