@@ -6,10 +6,10 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-040-f4-5-punto-de-relevo
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
-actualizado: 2026-11-14
+actualizado: 2026-12-19
 dependencias: [TASK-039, TASK-064c, TASK-217b]
 ---
 ## Objetivo
@@ -36,3 +36,9 @@ Estrategia de Carlos (2026-12-18, patron estrangulador; ver docs/plan/PLAN-CIERR
 - [ ] Cumple lo que pide la tarea F4-5 del plan y los requisitos que cita
 - [ ] `tc2 actualizar --informe` en `perdidos=0` y `tc2 desinstalar --taskcode --proyecto --desde <sha>` aplicado, con las ordenes `git rm` ejecutadas en un commit en `develop` y `.claude/` sin hooks ni status line de la 0.23
 - [ ] Busqueda final sin rastro de TaskCode legacy en el repo (salvo historial y `legado/`); las tareas siguientes se hacen con tc2
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-19T02:20:27Z | plan | automatico | persona | 0.22.0 |

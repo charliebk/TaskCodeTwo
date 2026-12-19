@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-069b (en diseño)
-- **Listas para empezar:** TASK-065, TASK-040, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **En marcha:** TASK-040 (en diseño), TASK-069b (en diseño)
+- **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -136,7 +136,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | ✅ terminada |
 | — | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | ✅ terminada |
 | — | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | ✅ terminada |
-| 2 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064c, TASK-217b | lista para empezar |
+| 2 | TASK-040 | F4-5 Punto de relevo | — | TASK-039, TASK-064c, TASK-217b | ▶ en diseño |
 
 ## H5 — Verificación sin redundancia
 
