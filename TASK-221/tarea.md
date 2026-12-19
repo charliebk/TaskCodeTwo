@@ -6,15 +6,15 @@ tipo: "feature"
 sprint: 0
 etiquetas: []
 complejidad: null
-carril: null
-estado: "planificada"
+carril: "riesgo-alto"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-221-confianza-incluye-en-la-config-para"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-testing", "taskcode-plugin:brainstorm-dominio", "taskcode-plugin:brainstorm-unificador"], reglas: ["M07", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:carril"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-testing", "no-instalado:taskcode-plugin:brainstorm-dominio", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M07"], senales: ["puertas-seguridad:palabra:carril"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
   calculada: "2026-12-19T17:02:07Z"
@@ -51,3 +51,4 @@ Que tc2 pueda confiar en verificacion.comando (cargo xtask verificar) declarando
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
+| 2026-12-19T18:25:34Z | plan | automatico | agente | 0.1.0-rc.1 |
