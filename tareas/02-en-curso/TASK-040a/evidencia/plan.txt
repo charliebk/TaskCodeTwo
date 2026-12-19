@@ -1,0 +1,9 @@
+﻿actualizar rechazada motivo=criterio tareas=262/262 formato2=262/262 diferencias=0 roadmap=distinto merge-base=ninguna historia=262/262 follow=262/262 vuelta-atras=hecha
+tc2.exe : la migracion no pasa el criterio de salida (ADR F1-12 punto 4): TASK-040a: ROADMAP.md. Se ha deshecho entera 
+y no se ha publicado nada
+En línea: 1 Carácter: 752
++ ... 0=Get-Date; & "$base\tc2.exe" actualizar --plan ac221a4157a095bdbb437 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (la migracion no... publicado nada:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

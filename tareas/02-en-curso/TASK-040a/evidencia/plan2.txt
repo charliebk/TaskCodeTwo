@@ -1,0 +1,10 @@
+﻿actualizar esperando motivo=pr plan=ac221a4157a095bdbb43773ae947aa740afde6cf45b2d38093dbd95b522edb65 rama=actualizar/formato-2 base=develop tareas=262/262 formato2=262/262 diferencias=0 roadmap=iguales merge-base=ninguna historia=262/262 follow=262/262
+tc2.exe : la migracion esta puesta y publicada en taskcodetwo/tareas y actualizar/formato-2; falta abrir el PR de 
+actualizar/formato-2 a develop y mergearlo: gh pr create --base develop --head actualizar/formato-2 (GitHub) o glab mr 
+create --target-branch develop --source-branch actualizar/formato-2 (GitLab)
+En línea: 1 Carácter: 704
++ ... 0=Get-Date; & "$base\tc2.exe" actualizar --plan ac221a4157a095bdbb437 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (la migracion es...mato-2 (GitLab):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

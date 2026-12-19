@@ -1,0 +1,13 @@
+﻿doctor rechazada fallos=1 avisos=7 no-comprobado=7 plataforma=no-configurada commit=d85035a8d01b sincronizado=nunca
+recursos no-instalados falla ids=1 arreglo=tc2%20doctor%20--recursos
+instalacion gitignore aviso motivo=falta ruta=C:\Users\nullcad2025\AppData\Local\pruebas-claude\taskcodetwo\task-040\copia\.gitignore arreglo=tc2-init
+instalacion versionar aviso motivo=sin-versionar ruta=.taskcode/config.yml,.gitignore arreglo=git%20add%20--%20.taskcode/config.yml%20.gitignore;%20if%20($?)%20{%20git%20commit%20-m%20"chore:%20configura%20TaskCodeTwo"%20}
+y 12 mas: tc2 doctor --json
+tc2.exe : doctor encontro 1 fallo(s); el primero: recursos no-instalados falla ids=1 
+arreglo=tc2%20doctor%20--recursos. Detalle: tc2 doctor --json
+En línea: 1 Carácter: 723
++ ... 0=Get-Date; & "$base\tc2.exe" doctor > "$base\doctor-sin-settings.txt ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (doctor encontro...2 doctor --json:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
