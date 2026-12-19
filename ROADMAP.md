@@ -160,7 +160,7 @@ flowchart TD
 
 ## H0
 
-81 de 89 terminadas.
+81 de 90 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -172,6 +172,7 @@ flowchart TD
 | 261 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | lista para empezar | — |
 | 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
 | 263 | TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | TASK-040b | lista para empezar | — |
+| 264 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 
 ```mermaid
 flowchart TD
@@ -183,14 +184,19 @@ flowchart TD
   T210["TASK-210 · doctor sin avisos falsos tras migrar y aviso del worktree de estado"]:::lista
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
   T221["TASK-221 · confianza_incluye en la config para confiar en cargo xtask verificar"]:::lista
+  T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T040b["TASK-040b"]:::terminada
+  T092["TASK-092"]:::borde
   T180a["TASK-180a"]:::terminada
   T209d["TASK-209d"]:::terminada
   T180a --> T180b
   T209d --> T214
   T040b --> T221
+  T092 --> T222
   classDef lista fill:#d4f7d4,stroke:#2e7d32
+  classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
+  classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
 ```
 
 ## Terminadas
