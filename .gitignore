@@ -20,3 +20,4 @@ Thumbs.db
 # Builds de Rust (F2-1): nunca binarios en el repo
 /target/
 /tareas/
+/.taskcodetwo/
