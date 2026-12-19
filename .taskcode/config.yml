@@ -12,3 +12,4 @@ verificacion:
     rapida:
       timeout: 3600
   shell: 'cmd'
+confianza_incluye: ['xtask/**', '.cargo/**', 'Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', 'crates/distribucion/**']
