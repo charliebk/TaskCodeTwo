@@ -42,19 +42,19 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-221 (en curso)
+- **En marcha:** TASK-221 (en revisión)
 - **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 - **Hitos sin título:** H0
 
 ## En curso
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | @charliebk | H0 | TASK-040b |
+Ninguna.
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | @charliebk | H0 | TASK-040b |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -173,7 +173,7 @@ flowchart TD
 | 249 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
 | 261 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | lista para empezar | — |
 | 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
-| 263 | TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | TASK-040b | en curso | @charliebk |
+| 263 | TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | TASK-040b | en revisión | @charliebk |
 | 264 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 
 ```mermaid
