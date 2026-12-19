@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-040-f4-5-punto-de-relevo"
 asignado_a: null
 roles:
@@ -45,3 +45,4 @@ Objetivo: TaskCodeTwo migrado sin perdida y sin rastro operativo de la 0.23, con
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T15:04:35Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-19T15:16:01Z | approve | automatico | persona | 0.1.0-rc.1 |
