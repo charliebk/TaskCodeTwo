@@ -46,6 +46,10 @@ Objetivo: TaskCodeTwo migrado sin perdida y sin rastro operativo de la 0.23, con
 - [ ] `tc2 doctor` sin el aviso de la 0.23 activa (TASK-217a) y la busqueda final con su lista blanca sin resultados
 - [ ] TASK-040b recorre plan → aprobar → empezar → revision → terminar con `tc2`
 
+## Autorrevision
+
+- 4D — 4b417fc6: helper buscado (comun::Fixture, GIT_CEILING_DIRECTORIES de doctor.rs/recursos.rs reutilizado), usos buscados (CARGO_MANIFEST_DIR que lee el repo: 4 sitios, 2 afectados), criterios citados (2, 3 y 4; tests rotos por el corte), 3 tests mutados (hallazgos sin techo: rojo; plataforma con la cita vieja: rojo; corpus sin fixture: rojo)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
