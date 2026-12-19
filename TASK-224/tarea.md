@@ -1,0 +1,54 @@
+---
+formato: 2
+id: "TASK-224"
+titulo: "Agentes de rol y revisoras propios de tc2, sin depender del plugin legado"
+tipo: "fix"
+sprint: 0
+etiquetas: ["plugin"]
+complejidad: null
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-224-agentes-de-rol-y-revisoras-propios-de"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-19T19:47:57Z"
+  nivel: "repo"
+  n: 237
+  por_fase: {implementacion: [45, 65], rondas: [0, 45], cierre: [36, 59]}
+  total: [95, 144]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-19"
+actualizado: "2026-12-19"
+dependencias: []
+---
+## Objetivo
+
+Que tc2 plan y tc2 auto nombren agentes y skills que instala el propio plugin de tc2, no los de taskcode-plugin (TaskCode 0.23): hoy tc2 avisa no-instalado:taskcode-plugin:brainstorm-* y no-instalado:taskcodetwo:code-quality-reviewer, y con el plugin legado apagado (como en este repo) una sesion nueva no tiene con que planificar ni revisar. Hallazgo 11 del uso real (TASK-221).
+
+## Criterios de aceptacion
+
+- [ ] tc2 plan en este repo no da avisos no-instalado con solo el plugin de tc2 instalado
+- [ ] tc2 auto da revisoras no vacia para un cambio de .taskcode/config.yml en carril riesgo-alto
+- [ ] Una sesion nueva con el plugin legado apagado puede lanzar todos los roles y revisoras que nombran las peticiones
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|

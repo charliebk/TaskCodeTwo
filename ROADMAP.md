@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** ninguna
-- **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214, TASK-224
 - **Hitos sin título:** H0
 
 ## En curso
@@ -160,7 +160,7 @@ flowchart TD
 
 ## H0
 
-82 de 91 terminadas.
+82 de 92 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -173,6 +173,7 @@ flowchart TD
 | 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
 | 264 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 265 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | espera a TASK-129 | — |
+| 266 | TASK-224 | Agentes de rol y revisoras propios de tc2, sin depender del plugin legado | — | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -185,6 +186,7 @@ flowchart TD
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T223["TASK-223 · Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes"]:::espera
+  T224["TASK-224 · Agentes de rol y revisoras propios de tc2, sin depender del plugin legado"]:::lista
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::borde
   T180a["TASK-180a"]:::terminada
