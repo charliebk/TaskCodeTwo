@@ -322,8 +322,11 @@ fn ida_y_vuelta_con_parser_estandar() {
     coincide_con_estandar(&m, &estandar(COMPLETA));
 }
 
+/// Muestra fija de 40 tareas de la 0.16 de este repo (cada ~6.5 de las 262 de
+/// `de0a996c`, el ultimo `develop` antes de migrar), byte a byte: tras la
+/// migracion (TASK-040b) `tareas/` ya no esta en `develop`.
 fn raiz_repo() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/corpus-016")
 }
 
 /// Todos los `tarea.md` bajo `dir/tareas/<estado>/TASK-*/`.
@@ -397,12 +400,13 @@ fn comprobar_corpus(dir: &Path) -> usize {
     ficheros.len()
 }
 
-/// C2: las tareas de la 0.16 de este repo se leen enteras (los 22 campos,
-/// cuerpo byte a byte) y como las lee un parser estandar.
+/// C2: las tareas de la 0.16 de este repo (la muestra congelada) se leen
+/// enteras (los 22 campos, cuerpo byte a byte) y como las lee un parser
+/// estandar.
 #[test]
 fn lee_las_tareas_de_la_0_16_de_este_repo() {
     let n = comprobar_corpus(&raiz_repo());
-    assert!(n >= 90, "solo {n} tareas");
+    assert_eq!(n, 40, "solo {n} tareas");
 }
 
 /// C2, corpus externo (ToolsaWeb, OpenDockTrading): `TC2_CORPUS` con las
