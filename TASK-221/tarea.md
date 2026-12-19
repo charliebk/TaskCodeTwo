@@ -50,6 +50,7 @@ Que tc2 pueda confiar en verificacion.comando (cargo xtask verificar) declarando
 ## Autorrevision
 
 - 4D — 22cdfc68: helper buscado, usos buscados, criterios citados, 2 tests mutados
+- 4D ronda 2 — ce45dcbf: helper buscado, usos buscados, criterios citados, 3 tests mutados
 
 ## Transiciones
 
