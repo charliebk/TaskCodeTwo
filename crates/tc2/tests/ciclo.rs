@@ -15,7 +15,7 @@ use std::path::Path;
 
 use comun::{
     Fixture, escribir, lanzar,
-    remoto::{Preparar, con_fila, editar, worktree},
+    remoto::{CONFIG_FORMATO_2, Preparar, con_fila, editar, worktree},
     salida, valor,
 };
 use tc2::estado::{self};
@@ -711,7 +711,9 @@ fn punta_de(f: &Fixture, dir: &Path, rama: &str) -> String {
 #[test]
 fn c12_pausa_guarda_y_publica_el_trabajo_y_otra_copia_lo_recupera() {
     let f = Fixture::nueva("ciclo-c12");
+    // Formato 2: sin config la status line de C5 quedaria vacia (TASK-217b).
     let (bare, a) = f.preparar(&Preparar {
+        config: Some(CONFIG_FORMATO_2),
         altas: &[&["Uno"]],
         ..Default::default()
     });

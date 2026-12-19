@@ -25,6 +25,11 @@ pub const ORIGIN: &str = "ssh://git@github.com/o/r.git";
 /// `personas.yml` con ana (1001) y beto (1002).
 pub const PERSONAS: &str =
     "---\npersonas:\n  - {id: 1001, login: \"ana\"}\n  - {id: 1002, login: \"beto\"}\n";
+/// `config.yml` minima de formato 2 (la de `tc2 init`): un proyecto de
+/// `tc2`, donde la status line habla (TASK-217b; sin config, o con la de la
+/// 0.16, la linea queda vacia).
+pub const CONFIG_FORMATO_2: &str = "---\nformato: 2\n";
+
 /// `config.yml` de la base con el modo que `plan` congela.
 pub const CONFIG_AUTOMATICO: &str = "---\nformato: 2\nmodo_flujo: automatico\n";
 

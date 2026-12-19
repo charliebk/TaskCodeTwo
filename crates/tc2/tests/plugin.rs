@@ -77,6 +77,40 @@ fn la_version_y_el_tag_del_plugin_son_los_del_workspace() {
     );
 }
 
+/// Si el manifiesto `plugin` declara hooks (la clave `hooks`, en linea o
+/// con la ruta de un fichero).
+fn declara_hooks(plugin: &Value) -> bool {
+    plugin.get("hooks").is_some()
+}
+
+/// TASK-217b: el plugin de `tc2` no declara hooks, ni en `plugin.json` ni
+/// en `plugin/hooks/` (donde Claude Code busca `hooks/hooks.json` por
+/// defecto): en un proyecto sin migrar solo actua la 0.16/0.23, y un hook
+/// del plugin correria en todos los proyectos donde este activo.
+#[test]
+fn el_plugin_no_declara_hooks() {
+    let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../plugin");
+    assert!(
+        raiz.join(".claude-plugin").join("plugin.json").is_file(),
+        "{}: sin plugin.json, el test no probaria nada",
+        raiz.display()
+    );
+    assert!(
+        !raiz.join("hooks").exists(),
+        "{}: el plugin no tiene que traer hooks",
+        raiz.join("hooks").display()
+    );
+    let plugin = json("plugin/.claude-plugin/plugin.json");
+    assert!(
+        !declara_hooks(&plugin),
+        "plugin.json declara hooks: {plugin}"
+    );
+    // La comprobacion ve la clave si estuviera.
+    let mut con = plugin.clone();
+    con["hooks"] = Value::from("./hooks/hooks.json");
+    assert!(declara_hooks(&con));
+}
+
 /// Las revisoras de las filas S08 y S09 del ADR F1-15 (la tabla que el
 /// binario embebe): ids entre comillas invertidas con prefijo y `-reviewer`.
 fn revisoras_del_adr() -> Vec<String> {

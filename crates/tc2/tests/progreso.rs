@@ -10,8 +10,9 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Output, Stdio};
 
+use comun::remoto::{CONFIG_FORMATO_2 as FORMATO_2, Preparar, worktree};
 use comun::tareas::{CABECERA, fila, terminada};
-use comun::{Fixture, remoto::Preparar, remoto::worktree, texto};
+use comun::{Fixture, texto};
 use tc2::progreso::{self, Refresco};
 use tc2::tarea::{Cuerpo, Tarea};
 
@@ -21,6 +22,22 @@ fn seis() -> Vec<(String, String)> {
     (1..=6)
         .map(|i| terminada(&format!("TASK-{i:03}"), i, 20 + 10 * i, "- [x] a", |_| {}))
         .collect()
+}
+
+/// [`Fixture::preparar`] por defecto con la config de [`FORMATO_2`].
+fn preparar_2(f: &Fixture) -> (PathBuf, PathBuf) {
+    f.preparar(&Preparar {
+        config: Some(FORMATO_2),
+        ..Preparar::default()
+    })
+}
+
+/// Escribe en el principal `dir` su `.taskcode/config.yml` con `texto`, sin
+/// commit (la status line lo lee del disco).
+fn config_en(dir: &Path, texto: &str) {
+    let ruta = dir.join(".taskcode").join("config.yml");
+    std::fs::create_dir_all(ruta.parent().unwrap()).unwrap();
+    std::fs::write(ruta, texto).unwrap();
 }
 
 /// Carpeta del progreso del clon `dir`.
@@ -93,7 +110,7 @@ fn rotado(out: &str, anterior: &Path, previo: &[u8]) {
 #[test]
 fn c3_transiciones_reales_reescriben_el_progreso() {
     let f = Fixture::nueva("progreso-c3");
-    let (_bare, a) = f.preparar(&Preparar::default());
+    let (_bare, a) = preparar_2(&f);
     f.poner(&a, &seis());
     for t in ["Siete", "Ocho"] {
         let (c, out, err) = comun::correr(
@@ -205,7 +222,7 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
 #[test]
 fn m4_reasignar_borra_el_progreso() {
     let f = Fixture::nueva("progreso-reasignar");
-    let (_bare, a) = f.preparar(&Preparar::default());
+    let (_bare, a) = preparar_2(&f);
     f.poner(&a, &seis());
     let (c, out, err) = comun::correr(
         &a,
@@ -233,7 +250,7 @@ fn m4_reasignar_borra_el_progreso() {
 /// `TASK-007` en curso desde `inicio` y el resto planificadas. Devuelve el
 /// clon.
 fn repo_con(f: &Fixture, n: usize, inicio: u64) -> PathBuf {
-    let (_bare, a) = f.preparar(&Preparar::default());
+    let (_bare, a) = preparar_2(f);
     let mut ficheros = seis();
     let mut t = Tarea::nueva("TASK-007", "En curso", "2026-11-17");
     "en-curso".clone_into(&mut t.estado);
@@ -358,6 +375,7 @@ fn ejemplo(id: &str, fase: &str, calculada: u64) -> progreso::Progreso {
 fn c9_status_seguir_como_proceso() {
     let f = Fixture::nueva("progreso-c9");
     let (_bare, clon) = f.remoto_y_clon();
+    config_en(&clon, FORMATO_2);
     let carpeta = carpeta(&clon);
     let ahora = tc2::fecha::ahora();
     progreso::fichero::escribir(&carpeta, &ejemplo("TASK-001", "implementacion", ahora)).unwrap();
@@ -616,6 +634,41 @@ fn stdin_no_utf8_sigue_leyendo_la_carpeta_del_json() -> std::io::Result<()> {
     Ok(())
 }
 
+/// TASK-217b: en un proyecto sin migrar solo actua la 0.16/0.23. Con la
+/// config de la 0.16 (sin `---` ni `formato: 2`) o sin config,
+/// `tc2 estado --stdin` imprime una linea vacia con codigo 0 y stderr vacio,
+/// aunque haya un progreso de `tc2` en el clon; con la de formato 2, la
+/// linea de siempre (`tc2 · sin tarea en curso` sin progreso).
+#[test]
+fn t217b_status_line_vacia_fuera_del_formato_2() {
+    let f = Fixture::nueva("progreso-217b");
+    let (_bare, clon) = f.remoto_y_clon();
+    let vacia = |dir: &Path, que: &str| {
+        let o = estado_stdin(dir, json_de(dir), &[]);
+        assert_eq!(o.status.code(), Some(0), "{que}");
+        assert!(o.stderr.is_empty(), "{que}: {}", texto(&o.stderr));
+        assert_eq!(texto(&o.stdout), "\n", "{que}");
+    };
+    // Sin config.
+    vacia(&clon, "sin config");
+    // Config de la 0.16, con un progreso de tc2 en el clon.
+    config_en(&clon, "rama_base: develop\nmodo_flujo: automatico\n");
+    let ahora = tc2::fecha::ahora();
+    progreso::fichero::escribir(
+        &carpeta(&clon),
+        &ejemplo("TASK-001", "implementacion", ahora),
+    )
+    .unwrap();
+    vacia(&clon, "config de la 0.16");
+    std::fs::create_dir_all(clon.join("src")).unwrap();
+    vacia(&clon.join("src"), "config de la 0.16, subcarpeta");
+    // Formato 2: la linea de la tarea; sin progreso, la de sin tarea.
+    config_en(&clon, FORMATO_2);
+    assert!(linea(&clon).starts_with("TASK-001 · implementacion · "));
+    std::fs::remove_file(carpeta(&clon).join("TASK-001.json")).unwrap();
+    assert_eq!(linea(&clon), "tc2 · sin tarea en curso");
+}
+
 /// `tc2 estado --stdin` en `dir` con `json` por stdin y el entorno `vars`.
 fn estado_stdin(dir: &Path, json: impl AsRef<[u8]>, vars: &[(&str, &std::ffi::OsStr)]) -> Output {
     let mut c = comun::orden_tc2();
@@ -642,12 +695,14 @@ fn json_de(dir: &Path) -> String {
     .to_string()
 }
 
-/// C7: sin tarea en curso, fuera de un repo o con un JSON que no vale, sale
-/// `tc2 · sin tarea en curso` con codigo 0 y stderr vacio.
+/// C7: sin tarea en curso (en un proyecto de formato 2), fuera de un repo o
+/// con un JSON que no vale, sale `tc2 · sin tarea en curso` con codigo 0 y
+/// stderr vacio.
 #[test]
 fn c7_sin_tarea_o_fuera_de_un_repo() {
     let f = Fixture::nueva("progreso-c7");
     let (_bare, clon) = f.remoto_y_clon();
+    config_en(&clon, FORMATO_2);
     let fuera = f.raiz.join("fuera");
     std::fs::create_dir_all(&fuera).unwrap();
     for (dir, json) in [

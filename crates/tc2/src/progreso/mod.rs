@@ -14,8 +14,10 @@
 //!   fichero `gitdir:` con `commondir`), y lee uno o pocos ficheros. Dentro
 //!   de `.taskcodetwo/worktrees/<ID>` la tarea es esa; en el principal, la
 //!   de calculo mas reciente y `+N en curso`. Con un lote en marcha, mas
-//!   ` · lote <nombre>: ...` (o solo eso, entre dos tareas). Siempre una
-//!   linea y codigo 0.
+//!   ` · lote <nombre>: ...` (o solo eso, entre dos tareas). Siempre codigo
+//!   0; la linea queda vacia en un repo cuyo `.taskcode/config.yml` no
+//!   existe o no es de formato 2 (TASK-217b: en un proyecto sin migrar solo
+//!   actua la 0.16/0.23).
 
 pub mod calculo;
 pub mod fichero;
@@ -36,6 +38,10 @@ pub const ESTADO: &str = "estado";
 
 /// Bytes como mucho de un fichero `.git` o `commondir`.
 const LIMITE_GIT: u64 = 4096;
+
+/// Bytes como mucho del `.taskcode/config.yml` que mira la status line (el
+/// tope de un fichero externo, [`crate::lectura::MAX_BYTES`]).
+const LIMITE_CONFIG: u64 = 1 << 20;
 
 /// Un repo encontrado sin lanzar git.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -203,12 +209,31 @@ fn restante_de(
     })
 }
 
+/// Si el proyecto del repo de carpeta comun `comun` no es de `tc2`: su
+/// `.taskcode/config.yml` (en el principal, la carpeta de encima de
+/// `comun`) no existe o es de la 0.16 ([`crate::config::Motivo::Formato`]).
+/// Cualquier otro fallo (no se lee, pasa del tope, YAML roto, esquema) no lo
+/// dice: un proyecto de `tc2` con la config danada sigue con su linea.
+fn sin_formato_2(comun: &Path) -> bool {
+    let ruta = comun.join("..").join(crate::config::RUTA);
+    match crate::lectura::con_tope(&ruta, LIMITE_CONFIG) {
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound,
+        Ok(Some(b)) => crate::config::leer(&String::from_utf8_lossy(&b))
+            .is_err_and(|e| e.motivo == crate::config::Motivo::Formato),
+        Ok(None) => false,
+    }
+}
+
 /// La linea de progreso para la carpeta `dir` a las `ahora`: la de la tarea
-/// y, con un lote en marcha, su tramo detras (o solo el tramo).
+/// y, con un lote en marcha, su tramo detras (o solo el tramo). Vacia si el
+/// proyecto no es de formato 2 ([`sin_formato_2`], TASK-217b).
 pub fn linea_en(dir: &Path, ahora: u64) -> String {
     let Some(repo) = buscar(dir) else {
         return linea::SIN_TAREA.to_owned();
     };
+    if sin_formato_2(&repo.comun) {
+        return String::new();
+    }
     let carpeta = fichero::carpeta(&repo.comun);
     let tarea = linea_de_tarea(&repo, &carpeta, ahora);
     let lote = lote::mas_reciente(&carpeta).map(|p| {
@@ -437,6 +462,60 @@ mod tests {
     use super::*;
     use crate::git::prueba::carpeta as dir;
 
+    /// Crea la carpeta comun `comun` (`<principal>/.git`) y el
+    /// `.taskcode/config.yml` de formato 2 del principal: un proyecto de
+    /// `tc2`, donde la status line habla (TASK-217b).
+    fn formato_2(comun: &Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(comun)?;
+        let config = comun.join("..").join(crate::config::RUTA);
+        std::fs::create_dir_all(config.parent().unwrap_or(comun))?;
+        std::fs::write(config, crate::config::texto_minimo())
+    }
+
+    /// TASK-217b: la status line calla sin `.taskcode/config.yml` o con la
+    /// de la 0.16 (sin `---` o sin `formato: 2`); con la de formato 2, o con
+    /// una que falla por otra cosa (YAML roto, de un formato mas nuevo),
+    /// sigue con su linea.
+    #[test]
+    fn calla_fuera_del_formato_2() -> std::io::Result<()> {
+        let raiz = dir("progreso-busca-formato")?;
+        let principal = raiz.join("p");
+        let comun = principal.join(".git");
+        std::fs::create_dir_all(&comun)?;
+        assert_eq!(linea_en(&principal, 0), "");
+        let config = principal.join(crate::config::RUTA);
+        std::fs::create_dir_all(principal.join(".taskcode"))?;
+        for (texto, calla) in [
+            ("rama_base: develop\n", true),
+            ("---\nrama_base: develop\n", true),
+            ("---\nformato: 1\n", true),
+            ("---\nformato: 2\n", false),
+            ("---\nformato: 3\n", false),
+            ("---\nformato: [2\n", false),
+        ] {
+            std::fs::write(&config, texto)?;
+            let esperada = if calla { "" } else { linea::SIN_TAREA };
+            assert_eq!(linea_en(&principal, 0), esperada, "{texto}");
+        }
+        // Un worktree de tarea mira la config del principal.
+        std::fs::write(&config, "rama_base: develop\n")?;
+        let wt = principal
+            .join(".taskcodetwo")
+            .join("worktrees")
+            .join("TASK-001");
+        std::fs::create_dir_all(&wt)?;
+        std::fs::write(wt.join(".git"), "gitdir: ../../../.git/worktrees/TASK-001")?;
+        std::fs::create_dir_all(comun.join("worktrees").join("TASK-001"))?;
+        std::fs::write(
+            comun.join("worktrees").join("TASK-001").join("commondir"),
+            "../..",
+        )?;
+        assert_eq!(linea_en(&wt, 0), "");
+        std::fs::write(&config, crate::config::texto_minimo())?;
+        assert_eq!(linea_en(&wt, 0), linea::SIN_TAREA);
+        Ok(())
+    }
+
     /// La busqueda sin git: `.git` carpeta o fichero (`gitdir:` relativo o
     /// absoluto, con `commondir`), desde una subcarpeta; en un worktree de
     /// tarea, su ID.
@@ -548,7 +627,7 @@ mod tests {
         // tarea: el JSON que no vale da la linea de esa carpeta.
         let principal = raiz.join("p");
         let comun = principal.join(".git");
-        std::fs::create_dir_all(&comun)?;
+        formato_2(&comun)?;
         fichero::escribir(
             &fichero::carpeta(&comun),
             &fichero::tests::ejemplo("TASK-001"),
@@ -567,7 +646,7 @@ mod tests {
         let raiz = dir("progreso-busca-seguir")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
-        std::fs::create_dir_all(&comun)?;
+        formato_2(&comun)?;
         let carpeta = fichero::carpeta(&comun);
         let p = fichero::tests::ejemplo("TASK-001");
         fichero::escribir(&carpeta, &p)?;
@@ -656,7 +735,7 @@ mod tests {
         let raiz = dir("progreso-busca-admin")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
-        std::fs::create_dir_all(&comun)?;
+        formato_2(&comun)?;
         let carpeta = fichero::carpeta(&comun);
         let p = fichero::tests::ejemplo("TASK-001");
         fichero::escribir(&carpeta, &p)?;
@@ -696,7 +775,7 @@ mod tests {
         let raiz = dir("progreso-busca-principal")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
-        std::fs::create_dir_all(&comun)?;
+        formato_2(&comun)?;
         let carpeta = fichero::carpeta(&comun);
         assert_eq!(linea_en(&principal, 2_000), linea::SIN_TAREA);
         let mut a = fichero::tests::ejemplo("TASK-001");
@@ -733,6 +812,14 @@ mod tests {
             .join("TASK-003");
         std::fs::create_dir_all(&wt3)?;
         std::fs::write(wt3.join(".git"), "gitdir: ../../../.git/worktrees/TASK-003")?;
+        // Con su `commondir`, como lo deja `git worktree add`: sin el, la
+        // carpeta comun seria la administrativa y no se veria la config del
+        // principal (TASK-217b).
+        std::fs::create_dir_all(comun.join("worktrees").join("TASK-003"))?;
+        std::fs::write(
+            comun.join("worktrees").join("TASK-003").join("commondir"),
+            "../..",
+        )?;
         assert_eq!(linea_en(&wt3, 1_000), linea::SIN_TAREA);
         Ok(())
     }
@@ -746,7 +833,7 @@ mod tests {
         let raiz = dir("progreso-busca-lote")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
-        std::fs::create_dir_all(&comun)?;
+        formato_2(&comun)?;
         let carpeta = fichero::carpeta(&comun);
         let json = format!(
             "{{\"cwd\":{}}}",
@@ -775,7 +862,7 @@ mod tests {
         let raiz = dir("progreso-busca-lote-seguir")?;
         let principal = raiz.join("p");
         let comun = principal.join(".git");
-        std::fs::create_dir_all(&comun)?;
+        formato_2(&comun)?;
         let carpeta = fichero::carpeta(&comun);
         lote::escribir(&carpeta, &lote::tests::ejemplo())?;
         let vueltas = std::cell::Cell::new(0);
