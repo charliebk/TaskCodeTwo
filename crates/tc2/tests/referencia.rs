@@ -398,3 +398,107 @@ fn guias_caben_en_el_tope_y_estan_enlazadas() {
         );
     }
 }
+
+// --- TASK-218: la migracion desde TaskCode no se ensena ---
+
+/// Marcas de la migracion desde TaskCode que no pueden salir en lo publico.
+const MARCAS_MIGRACION: [&str; 5] = [
+    "--taskcode",
+    "actualizar --simular",
+    "actualizar --plan",
+    "actualizar --deshacer",
+    "actualizar --informe",
+];
+
+/// Criterio 1 de TASK-218: ni la referencia, ni `ayuda`, ni las guias, ni
+/// la pagina de instalacion nombran la migracion; `actualizar --cli` si sale,
+/// para que no sea un falso verde.
+#[test]
+fn migracion_legado_no_sale_en_referencia_ni_guias() {
+    let mut textos: Vec<(String, String)> = Vec::new();
+    for fichero in [
+        "referencia.md",
+        "referencia.en.md",
+        "guia.md",
+        "guia.en.md",
+        "distribucion/instalar.md",
+    ] {
+        textos.push((
+            fichero.to_owned(),
+            std::fs::read_to_string(ruta(fichero)).unwrap(),
+        ));
+    }
+    for idioma in [Idioma::Es, Idioma::En] {
+        textos.push((format!("lista {idioma:?}"), referencia::lista(idioma)));
+        for orden in ["actualizar", "desinstalar"] {
+            textos.push((
+                format!("{orden} {idioma:?}"),
+                referencia::de_orden(orden, idioma).unwrap(),
+            ));
+        }
+    }
+    for (donde, texto) in &textos {
+        for marca in MARCAS_MIGRACION {
+            assert!(!texto.contains(marca), "{donde} nombra «{marca}»");
+        }
+    }
+    let actualizar = referencia::de_orden("actualizar", Idioma::Es).unwrap();
+    assert!(actualizar.contains("actualizar --cli"), "{actualizar}");
+}
+
+/// La linea `uso: ...` del diagnostico de una orden con argumentos de mas.
+fn uso_de(f: &Fixture, args: &[&str]) -> (Option<i32>, String) {
+    let (codigo, _, stderr) = comun::correr(&f.raiz, entorno_aislado(f), args);
+    assert!(!stderr.contains("orden desconocida"), "{args:?}: {stderr}");
+    let uso = stderr
+        .lines()
+        .find(|l| l.starts_with("uso: "))
+        .unwrap_or_else(|| panic!("{args:?}: sin linea de uso: {stderr}"))
+        .to_owned();
+    (codigo, uso)
+}
+
+/// Criterio 1 de TASK-218: oculta no es borrada. Quien pide algo de la
+/// migracion sigue sin recibir «orden desconocida» y, si se equivoca, recibe
+/// la ayuda completa de la migracion; los demas, la publica. El texto
+/// completo de `desinstalar` empieza por el publico (contra la deriva de la
+/// parte duplicada).
+#[test]
+fn migracion_legado_sigue_en_el_binario() {
+    let f = Fixture::nueva("referencia-migracion");
+    let (c, publico) = uso_de(&f, &["actualizar", "--opcion-que-no-existe"]);
+    assert_eq!(c, Some(2));
+    assert!(!publico.contains("--simular"), "{publico}");
+    let (c, completo) = uso_de(&f, &["actualizar", "--simular", "--opcion-que-no-existe"]);
+    assert_eq!(c, Some(2));
+    for parte in [
+        "actualizar --simular",
+        "actualizar --plan",
+        "actualizar --cli",
+    ] {
+        assert!(completo.contains(parte), "{completo}");
+    }
+    let (_, publico) = uso_de(&f, &["desinstalar", "--opcion-que-no-existe"]);
+    let (c, completo) = uso_de(&f, &["desinstalar", "--taskcode", "--opcion-que-no-existe"]);
+    assert_eq!(c, Some(2));
+    assert!(completo.starts_with(&format!("{} ", publico)), "{completo}");
+    assert!(
+        completo.contains("desinstalar --taskcode --proyecto --desde"),
+        "{completo}"
+    );
+    // Con sus argumentos completos la orden de la migracion existe: no sale
+    // «orden desconocida» (la comprueba uso_de en los casos de arriba, y aqui).
+    let (_, _, stderr) = comun::correr(
+        &f.raiz,
+        entorno_aislado(&f),
+        &[
+            "desinstalar",
+            "--taskcode",
+            "--proyecto",
+            "--desde",
+            "x",
+            "--simular",
+        ],
+    );
+    assert!(!stderr.contains("orden desconocida"), "{stderr}");
+}
