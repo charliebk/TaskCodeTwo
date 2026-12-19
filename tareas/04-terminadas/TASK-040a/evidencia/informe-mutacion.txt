@@ -1,8 +1,0 @@
-﻿actualizar rechazada motivo=perdidos informe=si desde=805f5d30d4d6f9295bdbe435554189e739b64422 migracion=1f092f1d623ac434bdd33c132e75f610a49c76e2 recuperaciones=0 tareas=262 campos=5764 config=4 ficheros=1990 locales=0 cambiados=0 perdidos=28 perdido=TASK-001#id,TASK-001#titulo,TASK-001#tipo,TASK-001#sprint,TASK-001#etiquetas,TASK-001#complejidad,TASK-001#modelo_sugerido,TASK-001#estado,TASK-001#plan_aprobado,TASK-001#rama,TASK-001#asignado_a,TASK-001#agente_revisor,TASK-001#skills_recomendados,TASK-001#regla_seleccion_skill,TASK-001#ultimo_commit_revisado,TASK-001#revision_codex,TASK-001#tokens_diseno,TASK-001#tokens_implementacion,TASK-001#tokens_revision,TASK-001#creado,TASK-001#actualizado,TASK-001#dependencias,TASK-001#cuerpo,tareas/04-terminadas/TASK-001/planificacion/brainstorm/peticion-unificador-1.md,tareas/04-terminadas/TASK-001/planificacion/brainstorm/peticion-unificador-2.md,tareas/04-terminadas/TASK-001/planificacion/plan-final.md,tareas/04-terminadas/TASK-001/revision/informe-revision-1.md,tareas/04-terminadas/TASK-001/revision/peticion-revision-1.md
-tc2.exe : la migracion no conserva 28 datos del origen: los nombra perdido=
-En línea: 1 Carácter: 1054
-+ ...  -q origin; & "$base\tc2.exe" actualizar --informe --desde 805f5d30d4 ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (la migracion no...nombra perdido=:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 

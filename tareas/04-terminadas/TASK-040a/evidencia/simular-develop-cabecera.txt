@@ -1,3 +1,0 @@
-﻿accion ruta=tareas/00-planificadas/TASK-040b clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-040b estado=planificada claves-legado=2 hash=933702d6f047c1448b851717e59146daf5ac7587fe33c40906944946ca0e3944
-accion ruta=tareas/00-planificadas/TASK-065 clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-065 estado=planificada claves-legado=2 hash=596ff8481c486689039c5de09a0f2aeaf6ef5ce2bd0fc75fcd3ed59d643e2b27
-accion ruta=tareas/00-planificadas/TASK-069b clase=tarea dueno=taskcode-0.16 decision=mover a=TASK-069b estado=planificada claves-legado=2 hash=34b4d307809eb1a971df87383c99858799fde96e23f4cd5bbcc92d0a4f9f74a2
