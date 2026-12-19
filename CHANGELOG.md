@@ -4,6 +4,7 @@ Registro de tareas terminadas. Lo actualiza taskctl finish; una linea
 por tarea, renderizada desde su frontmatter.
 
 ## Sin publicar
+- TASK-040a (feature) — ensayo y preparacion con la 0.23 (parte a de TASK-040) (2026-12-19)
 - TASK-217b (feature) — tc2 no actua en un proyecto sin migrar (parte b de TASK-217) (2026-12-19)
 - TASK-217a (feature) — tc2 doctor avisa de la 0.23 activa en un proyecto migrado (parte a de TASK-217) (2026-12-18)
 - TASK-093a (feature) — proyecto, puerta y simular (parte a de TASK-093) (2026-12-18)

@@ -8,6 +8,7 @@ Indice determinista para la recuperacion de contexto por etiquetas
 - [Puerta de valor de la Fase 10 (2026-11-16)](mediciones/fase10-puerta-valor/README.md): A/B índice frente a grep, veredicto NO-GO; [informe](mediciones/fase10-puerta-valor/informe.md) y [corridas](mediciones/fase10-puerta-valor/corridas.tsv).
 
 ## Tareas terminadas
+- TASK-040a — ensayo y preparacion con la 0.23 (parte a de TASK-040) · etiquetas: (sin etiquetas) · rama feature/task-040-f4-5-punto-de-relevo · terminada 2026-12-19 · tareas/04-terminadas/TASK-040a/
 - TASK-217b — tc2 no actua en un proyecto sin migrar (parte b de TASK-217) · etiquetas: (sin etiquetas) · rama feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la · terminada 2026-12-19 · tareas/04-terminadas/TASK-217b/
 - TASK-217a — tc2 doctor avisa de la 0.23 activa en un proyecto migrado (parte a de TASK-217) · etiquetas: (sin etiquetas) · rama feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la · terminada 2026-12-18 · tareas/04-terminadas/TASK-217a/
 - TASK-093a — proyecto, puerta y simular (parte a de TASK-093) · etiquetas: (sin etiquetas) · rama feature/task-093-f9-10-desinstalacion-limpia-de-taskcode · terminada 2026-12-18 · tareas/04-terminadas/TASK-093a/

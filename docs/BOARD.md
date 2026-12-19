@@ -2,13 +2,14 @@
 
 > Generado automaticamente por taskctl finish el 2026-12-19. No editar a mano.
 
-## Planificadas (00-planificadas) — 24
+## Planificadas (00-planificadas) — 25
 
 ```text
 ID         Titulo                                                                                           Asignado
----------  -----------------------------------------------------------------------------------------------  -------------
-TASK-040   F4-5 Punto de relevo                                                                             (sin asignar)
+---------  -----------------------------------------------------------------------------------------------  --------------------
+TASK-040b  corte y limpieza con tc2 (parte b de TASK-040)                                                   (sin asignar)
 TASK-065   F9-3 Actualizaciones entre versiones de la 2.x                                                   (sin asignar)
+TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)                                      charlie.bk@gmail.com
 TASK-072   F9-9 Publicar 2.0.0                                                                              (sin asignar)
 TASK-092   F9-8b Piloto final: TaskCodeTwo con la 2.0 completa                                              (sin asignar)
 TASK-093b  maquina (parte b de TASK-093)                                                                    (sin asignar)
@@ -33,15 +34,7 @@ TASK-219   Migrar CivilBoots y los demas proyectos de Carlos a tc2              
 TASK-220   Quitar de tc2 la migracion desde TaskCode                                                        (sin asignar)
 ```
 
-## En diseno (01-en-diseno) — 1
-
-```text
-ID         Titulo                                                       Asignado
----------  -----------------------------------------------------------  --------------------
-TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)  charlie.bk@gmail.com
-```
-
-## Terminadas (04-terminadas) — 236
+## Terminadas (04-terminadas) — 237
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -85,6 +78,7 @@ TASK-036   F4-1 plan con brainstorm de roles                                    
 TASK-037   F4-2 approve con la identidad de la persona                                                                                  charlie.bk@gmail.com
 TASK-038   F4-3 Aprobacion de un hito en lote                                                                                           charlie.bk@gmail.com
 TASK-039   F4-4 Orquestador del modo automatico                                                                                         charlie.bk@gmail.com
+TASK-040a  ensayo y preparacion con la 0.23 (parte a de TASK-040)                                                                       charlie.bk@gmail.com
 TASK-041   F5-1 Workflow reutilizable de GitHub Actions y plantilla de GitLab                                                           charlie.bk@gmail.com
 TASK-042   F5-2 Cache por SHA del arbol compartida                                                                                      charlie.bk@gmail.com
 TASK-043   F5-3 Verificacion por impacto como paso de CI y completa en la cola                                                          charlie.bk@gmail.com

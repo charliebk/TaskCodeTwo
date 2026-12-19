@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-040-f4-5-punto-de-relevo
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: 1214659
 tokens_implementacion: 24302467
-tokens_revision: null
+tokens_revision: 1070203
 creado: 2026-11-14
 actualizado: 2026-12-19
 dependencias: [TASK-039, TASK-064c, TASK-217b]
@@ -61,6 +61,8 @@ Ensayo en la copia blindada `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\task-040`
 - Busqueda final con la lista blanca: 29 lineas; lo operativo (`CLAUDE.md`, `README.md`, `.gitignore:5`) lo limpia la 040b; `.claude/settings.json:3` es el propio interruptor; el resto es documentacion del producto sobre la convivencia (`docs/guia*.md:99`, `docs/distribucion/instalar.md`, `docs/ci/revision-ia.md:463`, `instalar/install.*`, `plugin/skills/*/LICENSE:39`, `xtask/src/workflows.rs:3118`): por la decision de Carlos (solo lo operativo) se suman a la lista blanca en la 040b.
 - `--config` de la 2.0 (`evidencia/config-2.0.yml`): `verificacion.comando: 'cargo xtask verificar'`, `shell: 'cmd'`, perfiles `rapida` (timeout 3600) y `completa` (runner `windows`). Probado en un repo minimo: con `shell: 'bash'` tc2 resuelve `bash` al de WSL y falla (`execvpe(/bin/bash) failed`); con `cmd`, `verificar ok ... resultado=verde`; `pwsh` no esta instalado y `powershell` no es un valor valido. Eleccion: `cmd` (decision de Carlos: probar y elegir).
 
+Revision (ronda 1, code-quality-reviewer): aprobada con correcciones; H1 MENOR aceptado (comentario de `.gitignore:8-9` en presente: se revisa en la 040b al commitear `settings.json`).
+
 Pendiente para el corte y la 040b: `--plan` real tarda unos 23 min; tras migrar hara falta `tc2 confiar verificacion.comando` (y quiza `confianza_incluye`); `doctor` da otros avisos tras migrar (`instalacion gitignore/exclude falta`, `versionar sin-versionar`, `recursos no-instalados`) a revisar en la 040b; con la 0.23 activa en la sesion, el merge local en formato 2 se bloquea: el PR real lo mergea Carlos en GitHub. La copia se conserva para la 040b.
 
 ## Transiciones
@@ -71,6 +73,7 @@ Pendiente para el corte y la 040b: `--plan` real tarda unos 23 min; tras migrar 
 | 2026-12-19T02:26:17Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-19T02:26:19Z | start | automatico | persona | 0.22.0 |
 | 2026-12-19T03:43:39Z | review | automatico | persona | 0.22.0 |
+| 2026-12-19T04:23:42Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -79,8 +82,16 @@ Pendiente para el corte y la 040b: `--plan` real tarda unos 23 min; tras migrar 
 | 2026-12-19T02:25:28Z | diseno | agente:a11a92d72a6e589b6 | 54 | 65749 | 1130463 | 18393 | 31 | 1214659 | - | - |
 | 2026-12-19T03:43:39Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 22 | 317712 | 2643104 | 10716 | 0 | 2971554 | - | - |
 | 2026-12-19T03:43:39Z | implementacion | agente:aca6df1c0bde58b7e | 260 | 234011 | 21034131 | 62511 | 29 | 21330913 | - | - |
+| 2026-12-19T03:46:57Z | revision | agente:a220e2aecb127ecff | 22 | 113389 | 945189 | 11603 | 6 | 1070203 | 1 | - |
 
 ## Autorrevision
 
 - code-quality-reviewer — 333d9401
 - 4D — 333d9401: helper buscado (tc2 actualizar/desinstalar/doctor existentes, procedimiento de copia de TASK-215; taskctl sin orden de devolver a planificadas), usos buscados (comprobaciones de tareas/ solo en comprobar-repo.sh; .claude/ en .gitignore), criterios citados, 3 mutaciones (perdidos, comprobacion a) restaurada, plugin a true)
+
+## Duracion
+
+- Estimada: 50 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 117 min
+- Paso de la hora: 117 min reales frente a 50 estimados
+- Cierre (finish): 2199 s, de 2026-12-19T03:47:03Z a 2026-12-19T04:23:42Z
