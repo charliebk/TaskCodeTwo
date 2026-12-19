@@ -30,7 +30,7 @@ se quita de la maquina al final.
 | 7b | TASK-216 | `actualizar --informe` tiene en cuenta las recuperaciones del legado | 212d | No | terminada (e4c7e53c) |
 | 8 | TASK-093a | `tc2 desinstalar --taskcode --proyecto --desde`, solo tras el informe sin perdida | 212 | No | terminada (660deeac) |
 | 9 | TASK-217 | Convivencia de tc2 y TaskCode 0.23 en la misma maquina | - | No | terminada: 217a (a6aa65b0), 217b (a72b626e) |
-| 10 | TASK-040 | Punto de relevo: migrar ESTE repo a tc2 (git rm, `.claude/`, `enabledPlugins` false y sin rastro) | 217b | Si: es su repo de trabajo | pendiente |
+| 10 | TASK-040 | Punto de relevo: migrar ESTE repo a tc2 (git rm, `.claude/`, `enabledPlugins` false y sin rastro) | 217b | Si: mergea el PR de la migracion | troceada: 040a (ensayo y preparacion, con taskctl), migracion real entre las dos, 040b (limpieza, con tc2); pendientes |
 | 11 | TASK-129 | ADR del panel: Vue, datos y puerto libre por proyecto | - | Si el diseno trae decisiones | pendiente |
 | 12 | TASK-213 | Estudio y prototipo del dashboard con datos reales | 129 | Si: elige las vistas | pendiente |
 | 13 | TASK-130 | Datos del panel | - | No | pendiente |
@@ -47,7 +47,7 @@ se quita de la maquina al final.
 | 24 | TASK-210 | doctor tras migrar, worktree de estado, Atajo en `local` y test de idempotencia | - | No | pendiente |
 | 25 | (tag.rs) | Candidata, sin alta todavia | - | Decidir si se crea | sin decidir |
 | 26 | (E2E 209d) | Ejecucion real de los E2E `#[ignore]` de la TASK-209d | - | Si: decide y usa identidades reales | sin decidir |
-| 27 | TASK-092 | Hito de pruebas en este repo: todas las funcionalidades de tc2 | 040, 136 | Probable | pendiente |
+| 27 | TASK-092 | Hito de pruebas en este repo: todas las funcionalidades de tc2 | 040b, 136 | Probable | pendiente |
 | 28 | TASK-072 | Publicar 2.0.0 | 092, 218 | Si: push, tag y release | pendiente |
 
 ## B. Despues de la 2.0.0
