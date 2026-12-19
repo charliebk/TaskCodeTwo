@@ -1,26 +1,31 @@
 ---
-id: TASK-031
+formato: 2
+id: "TASK-031"
 titulo: "F3-4 tc2 roadmap: la vista para todos"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-031-f3-4-roadmap-la-vista-para-todos
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-031-f3-4-roadmap-la-vista-para-todos"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 31389330
 tokens_revision: 14889520
-creado: 2026-11-14
-actualizado: 2026-11-17
-dependencias: [TASK-018]
+creado: "2026-11-14"
+actualizado: "2026-11-17"
+dependencias: ["TASK-018"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

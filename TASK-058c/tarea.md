@@ -1,26 +1,31 @@
 ---
-id: TASK-058c
+formato: 2
+id: "TASK-058c"
 titulo: "minutos de CI repetidos por la API (parte c de TASK-058)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 18000
 tokens_implementacion: 716898
 tokens_revision: 4234509
-creado: 2026-12-01
-actualizado: 2026-12-07
-dependencias: [TASK-058b]
+creado: "2026-12-01"
+actualizado: "2026-12-07"
+dependencias: ["TASK-058b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

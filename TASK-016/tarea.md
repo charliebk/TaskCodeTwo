@@ -1,26 +1,31 @@
 ---
-id: TASK-016
+formato: 2
+id: "TASK-016"
 titulo: "F2-1 Esqueleto: Rust, build reproducible"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-016-f2-1-esqueleto-typescript-build-reproduc
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-016-f2-1-esqueleto-typescript-build-reproduc"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1929241
 tokens_implementacion: 6986450
 tokens_revision: 4016248
-creado: 2026-11-14
-actualizado: 2026-11-15
-dependencias: [TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-013, TASK-014, TASK-015, TASK-073, TASK-074, TASK-075, TASK-094]
+creado: "2026-11-14"
+actualizado: "2026-11-15"
+dependencias: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013", "TASK-014", "TASK-015", "TASK-073", "TASK-074", "TASK-075", "TASK-094"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

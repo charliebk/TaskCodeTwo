@@ -1,26 +1,31 @@
 ---
-id: TASK-155
+formato: 2
+id: "TASK-155"
 titulo: "Regla 4D: Preambulo de ordenes con dueno"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-155-regla-4d-preambulo-de-ordenes-con-dueno
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-155-regla-4d-preambulo-de-ordenes-con-dueno"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 27663234
 tokens_revision: 11325452
-creado: 2026-11-26
-actualizado: 2026-11-26
+creado: "2026-11-26"
+actualizado: "2026-11-26"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

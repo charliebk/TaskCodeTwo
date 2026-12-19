@@ -1,26 +1,31 @@
 ---
-id: TASK-190
+formato: 2
+id: "TASK-190"
 titulo: "Confianza de verificar con cierre vacio: fallar cerrado (F9-6 N1)"
-tipo: fix
+tipo: "fix"
 sprint: 9
-etiquetas: [seguridad]
+etiquetas: ["seguridad"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-190-confianza-de-verificar-con-cierre-vacio
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-190-confianza-de-verificar-con-cierre-vacio"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 11703795
 tokens_revision: 17814016
-creado: 2026-12-13
-actualizado: 2026-12-13
+creado: "2026-12-13"
+actualizado: "2026-12-13"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

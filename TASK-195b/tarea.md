@@ -1,26 +1,31 @@
 ---
-id: TASK-195b
+formato: 2
+id: "TASK-195b"
 titulo: "ensayo hasta finish (parte b de TASK-195)"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [documentacion, guia]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["documentacion", "guia"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 838930
 tokens_implementacion: 32247315
 tokens_revision: 1916405
-creado: 2026-12-14
-actualizado: 2026-12-15
-dependencias: [TASK-195a, TASK-196b]
+creado: "2026-12-14"
+actualizado: "2026-12-15"
+dependencias: ["TASK-195a", "TASK-196b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

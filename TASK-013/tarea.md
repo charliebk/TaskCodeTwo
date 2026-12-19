@@ -1,26 +1,31 @@
 ---
-id: TASK-013
+formato: 2
+id: "TASK-013"
 titulo: "F1-12 ADR actualizacion de proyectos entre versiones"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1028522
 tokens_implementacion: 50980816
 tokens_revision: 14824757
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-002, TASK-010]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-002", "TASK-010"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

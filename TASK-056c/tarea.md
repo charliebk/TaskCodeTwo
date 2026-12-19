@@ -1,26 +1,31 @@
 ---
-id: TASK-056c
+formato: 2
+id: "TASK-056c"
 titulo: "hotfix por review y finish y release reproducible (parte c de TASK-056)"
-tipo: feature
+tipo: "feature"
 sprint: 7
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1235899
 tokens_implementacion: 19272565
 tokens_revision: 1642117
-creado: 2026-12-02
-actualizado: 2026-12-02
-dependencias: [TASK-056b]
+creado: "2026-12-02"
+actualizado: "2026-12-02"
+dependencias: ["TASK-056b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

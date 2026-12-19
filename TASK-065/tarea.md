@@ -1,26 +1,31 @@
 ---
-id: TASK-065
+formato: 2
+id: "TASK-065"
 titulo: "F9-3 Actualizaciones entre versiones de la 2.x"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: planificada
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-065-f9-3-actualizaciones-entre-versiones-de
+rama: "feature/task-065-f9-3-actualizaciones-entre-versiones-de"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-064c]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-064c"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

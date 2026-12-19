@@ -1,26 +1,31 @@
 ---
-id: TASK-172a
+formato: 2
+id: "TASK-172a"
 titulo: "pausa con worktree, push, nota y reanudar (parte a de TASK-172)"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-172-f3-14-parar-una-tarea-guardando-todos-su"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1193448
 tokens_implementacion: 28707164
 tokens_revision: 28296702
-creado: 2026-12-01
-actualizado: 2026-12-01
+creado: "2026-12-01"
+actualizado: "2026-12-01"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

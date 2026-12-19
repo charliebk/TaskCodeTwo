@@ -1,26 +1,31 @@
 ---
-id: TASK-017
+formato: 2
+id: "TASK-017"
 titulo: "F2-2 Capa de operaciones Git deterministas"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-017-f2-2-capa-de-operaciones-git-determinist
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-017-f2-2-capa-de-operaciones-git-determinist"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 235247
 tokens_implementacion: 6797656
 tokens_revision: 4324166
-creado: 2026-11-14
-actualizado: 2026-11-15
-dependencias: [TASK-005, TASK-016]
+creado: "2026-11-14"
+actualizado: "2026-11-15"
+dependencias: ["TASK-005", "TASK-016"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

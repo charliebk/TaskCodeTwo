@@ -1,26 +1,31 @@
 ---
-id: TASK-095
+formato: 2
+id: "TASK-095"
 titulo: "F1-19 ADR memoria del proyecto: indice de contexto, etiquetas y busqueda"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-095-f1-19-adr-memoria-del-proyecto-indice-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-095-f1-19-adr-memoria-del-proyecto-indice-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1093445
 tokens_implementacion: 4692745
 tokens_revision: 8373351
-creado: 2026-11-16
-actualizado: 2026-11-16
-dependencias: [TASK-002, TASK-010, TASK-012, TASK-014]
+creado: "2026-11-16"
+actualizado: "2026-11-16"
+dependencias: ["TASK-002", "TASK-010", "TASK-012", "TASK-014"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-071a
+formato: 2
+id: "TASK-071a"
 titulo: "workflow de instalacion limpia y primera tarea en CI (parte a de TASK-071)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 331304
 tokens_implementacion: 9645118
 tokens_revision: 3226772
-creado: 2026-11-14
-actualizado: 2026-12-13
-dependencias: [TASK-026, TASK-062b]
+creado: "2026-11-14"
+actualizado: "2026-12-13"
+dependencias: ["TASK-026", "TASK-062b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

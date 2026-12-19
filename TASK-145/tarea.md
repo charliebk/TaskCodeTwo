@@ -1,26 +1,31 @@
 ---
-id: TASK-145
+formato: 2
+id: "TASK-145"
 titulo: "Auditoria 4D: A7 config, init, desinstalar, i18n, confianza y ciclo (8 IMPORTANTE)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-145-auditoria-4d-a7-config-init-desinstalar
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-145-auditoria-4d-a7-config-init-desinstalar"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 5414571
 tokens_implementacion: 37979959
 tokens_revision: 5572899
-creado: 2026-11-23
-actualizado: 2026-11-25
+creado: "2026-11-23"
+actualizado: "2026-11-25"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

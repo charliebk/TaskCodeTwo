@@ -1,26 +1,31 @@
 ---
-id: TASK-187c
+formato: 2
+id: "TASK-187c"
 titulo: "marcador y escritura hasta `fijar` (55 min; criterio 10, y 2 y 3 hasta `fijar`) (parte c de TASK-187)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-187-transaccion-vuelta-atras-y-reanudacion-d"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1793114
 tokens_implementacion: 11216392
 tokens_revision: 8274976
-creado: 2026-12-11
-actualizado: 2026-12-12
-dependencias: [TASK-187b]
+creado: "2026-12-11"
+actualizado: "2026-12-12"
+dependencias: ["TASK-187b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

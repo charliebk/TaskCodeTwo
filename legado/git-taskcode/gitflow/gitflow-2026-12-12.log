@@ -1,0 +1,455 @@
+
+============================================================
+[2026-12-12 01:07:45] [INFO ] INICIO: merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+[2026-12-12 01:07:46] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 01:07:48] [OK   ] Switched to branch develop
+[2026-12-12 01:07:48] [OK   ] Actualizamos develop
+  Commits: af9ac302 chore(TASK-187b): peticion de revision ronda 2
+af3100ee chore(TASK-187b): ronda 1 corregida
+0e3ae801 fix(TASK-187b): IMP-1 y MEN-1..3 de la ronda 1
+5d1ca89f chore(TASK-187b): peticion de revision ronda 1
+505cdc01 chore(TASK-187b): autorrevision
+62418349 feat(TASK-187b): tc2 actualizar --plan y rechazos sin escribir
+b26f786b chore(TASK-187b): tarea en curso
+ed7dff35 merge(TASK-187b): develop en feature/task-187-transaccion-vuelta-atras-y-reanudacion-d para seguir con la parte
+ crates/tc2/src/git/estado.rs                       |  19 +
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |  28 +-
+ crates/tc2/src/i18n/catalogo/git.rs                |   4 +
+ crates/tc2/src/migrar.rs                           | 187 ++++++-
+ crates/tc2/src/migrar/aplicar.rs                   | 109 ++++
+ crates/tc2/tests/actualizar_proyecto.rs            | 241 ++++++++-
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  25 +-
+ docs/referencia.en.md                              |   6 +-
+ docs/referencia.md                                 |   6 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-187b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    | 121 +++++
+ .../informe-revision-1-rust-wasm-reviewer.md       | 131 +++++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 185 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 550 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 184 +++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 180 +++++++
+ .../TASK-187b/tarea.md                             |  20 +-
+ 20 files changed, 2024 insertions(+), 28 deletions(-)
+[2026-12-12 01:07:49] [OK   ] Merge completado: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-12-12 01:07:49] [FIN  ] FIN: merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-12 08:49:49] [INFO ] INICIO: create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+[2026-12-12 08:49:50] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 08:49:51] [INFO ] Ya estamos en develop.
+[2026-12-12 08:49:52] [OK   ] Actualizamos develop
+[2026-12-12 08:49:52] [INFO ] La rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d ya existe localmente. Cambiando a ella...
+[2026-12-12 08:49:52] [OK   ] Switched to branch feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+[2026-12-12 08:49:53] [OK   ] Rama activa final: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d creada desde develop
+====================================================
+
+[2026-12-12 08:49:53] [FIN  ] FIN: create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-12 09:08:20] [INFO ] INICIO: update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop)
+[2026-12-12 09:08:21] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 09:08:22] [OK   ] Switched to branch develop
+[2026-12-12 09:08:23] [OK   ] Actualizamos develop
+[2026-12-12 09:08:24] [OK   ] Switched to branch feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+[2026-12-12 09:08:24] [OK   ] Update completado: develop -> feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+
+[2026-12-12 09:08:24] [FIN  ] FIN: update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-12 10:17:26] [INFO ] INICIO: merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+[2026-12-12 10:17:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 10:17:28] [OK   ] Switched to branch develop
+[2026-12-12 10:17:29] [OK   ] Actualizamos develop
+  Commits: d9944083 chore(TASK-187c): criterios cumplidos
+5c5f5aac chore(TASK-187c): verificacion posterior a la ronda 2
+fe3aedb9 chore(TASK-187c): autorrevision ronda 3
+1c9bd095 chore(TASK-187c): ronda 2 corregida
+9b2ef695 fix(TASK-187c): MEN-4 y MEN-3 de la ronda 2
+ef36b839 chore(TASK-187c): linea 4D de la ronda 1
+bc610900 fix(TASK-187c): regla de borrado tolerante compartida con progreso (aviso 4D)
+4c64d878 chore(TASK-187c): peticion de revision ronda 2
+d4911dde chore(TASK-187c): autorrevision ronda 2
+8afd9c94 chore(TASK-187c): ronda 1 corregida
+4bb54eae fix(TASK-187c): IMP-1, IMP-2 y MEN-1..3 de la ronda 1
+9a93791e chore(TASK-187c): peticion de revision ronda 1
+248d71f1 chore(TASK-187c): autorrevision
+79d7fd57 fix(TASK-187c): causa de la parada y mensaje de migracion a medias
+76f6615f feat(TASK-187c): marcador, escritura hasta fijar y vuelta atras por CAS
+095820cd chore(TASK-187c): tarea en curso
+549c6cf1 merge(TASK-187c): develop en feature/task-187-transaccion-vuelta-atras-y-reanudacion-d para seguir con la parte
+ crates/tc2/src/desinstalar/proyecto.rs             |  15 +-
+ crates/tc2/src/escritura.rs                        |  13 +
+ crates/tc2/src/estado/mod.rs                       |   2 +-
+ crates/tc2/src/git/rama.rs                         |  89 +-
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |  28 +
+ crates/tc2/src/i18n/guarda.rs                      |   5 +-
+ crates/tc2/src/migrar.rs                           | 130 ++-
+ crates/tc2/src/migrar/aplicar.rs                   | 337 ++++++-
+ crates/tc2/src/migrar/historia.rs                  |   9 +-
+ crates/tc2/src/migrar/marcador.rs                  | 143 +++
+ crates/tc2/src/progreso/fichero.rs                 |   5 +-
+ crates/tc2/tests/actualizar_proyecto.rs            | 257 +++++-
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  13 +
+ tareas/01-en-diseno/TASK-187c/tarea.md             |  49 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-187c/planificacion/plan-final.md          |   0
+ .../anexo-verificacion-code-quality-reviewer.md    |  50 ++
+ .../anexo-verificacion-rust-wasm-reviewer.md       |  46 +
+ .../informe-revision-1-code-quality-reviewer.md    |  56 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  51 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  62 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  62 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 125 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 986 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 440 +++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 435 +++++++++
+ tareas/03-en-revision/TASK-187c/tarea.md           |  80 ++
+ 27 files changed, 3353 insertions(+), 135 deletions(-)
+[2026-12-12 10:17:30] [OK   ] Merge completado: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 17 commit(s) integrados en develop
+====================================================
+
+[2026-12-12 10:17:30] [FIN  ] FIN: merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-12 11:50:37] [INFO ] INICIO: create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+[2026-12-12 11:50:38] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 11:50:39] [INFO ] Ya estamos en develop.
+[2026-12-12 11:50:40] [OK   ] Actualizamos develop
+[2026-12-12 11:50:40] [INFO ] La rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d ya existe localmente. Cambiando a ella...
+[2026-12-12 11:50:40] [OK   ] Switched to branch feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+[2026-12-12 11:50:41] [OK   ] Rama activa final: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d creada desde develop
+====================================================
+
+[2026-12-12 11:50:41] [FIN  ] FIN: create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-12 12:05:25] [INFO ] INICIO: update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop)
+[2026-12-12 12:05:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 12:05:28] [OK   ] Switched to branch develop
+[2026-12-12 12:05:29] [OK   ] Actualizamos develop
+[2026-12-12 12:05:30] [OK   ] Switched to branch feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+[2026-12-12 12:05:30] [OK   ] Update completado: develop -> feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+
+[2026-12-12 12:05:30] [FIN  ] FIN: update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-12 12:40:27] [INFO ] INICIO: merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+[2026-12-12 12:40:28] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 12:40:30] [OK   ] Switched to branch develop
+[2026-12-12 12:40:32] [OK   ] Actualizamos develop
+  Commits: 32a8089c chore(TASK-187d): estados de los MENOR, 4D menores y criterios cumplidos
+50b3efe8 chore(TASK-187d): verificacion ligera ronda 1
+56294327 fix(TASK-187d): MENOR de la ronda 1 (ruta_texto en quitar_en, reflujo de docs)
+e4913fc6 chore(TASK-187d): peticion de revision ronda 1
+0d47a978 chore(TASK-187d): autorrevision
+f1c70df0 test(TASK-187d): el mismo plan tras la vuelta atras del montaje
+81c0991b feat(TASK-187d): comprobar HEAD, switch y montaje con vuelta atras
+810877d7 chore(TASK-187d): tarea en curso
+805a0bfe merge(TASK-187d): develop en feature/task-187-transaccion-vuelta-atras-y-reanudacion-d para seguir con la parte
+ crates/tc2/src/desinstalar/proyecto.rs             |   6 +-
+ crates/tc2/src/estado/mod.rs                       |   2 +-
+ crates/tc2/src/estado/montaje.rs                   | 137 ++--
+ crates/tc2/src/git/mod.rs                          |   1 +
+ crates/tc2/src/git/rama.rs                         |   2 +-
+ crates/tc2/src/git/worktree.rs                     |   8 +
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |   8 +-
+ crates/tc2/src/i18n/guarda.rs                      |   1 -
+ crates/tc2/src/migrar.rs                           |  12 +-
+ crates/tc2/src/migrar/aplicar.rs                   | 192 +++++-
+ crates/tc2/tests/actualizar_proyecto.rs            |  35 +
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  11 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-187d/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  53 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  52 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 103 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 714 +++++++++++++++++++++
+ .../TASK-187d/tarea.md                             |  28 +-
+ 19 files changed, 1286 insertions(+), 79 deletions(-)
+[2026-12-12 12:40:33] [OK   ] Merge completado: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-12-12 12:40:33] [FIN  ] FIN: merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-12 14:35:50] [INFO ] INICIO: create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+[2026-12-12 14:35:51] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 14:35:52] [INFO ] Ya estamos en develop.
+[2026-12-12 14:35:53] [OK   ] Actualizamos develop
+[2026-12-12 14:35:54] [INFO ] La rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d ya existe localmente. Cambiando a ella...
+[2026-12-12 14:35:54] [OK   ] Switched to branch feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+[2026-12-12 14:35:54] [OK   ] Rama activa final: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-187-transaccion-vuelta-atras-y-reanudacion-d creada desde develop
+====================================================
+
+[2026-12-12 14:35:54] [FIN  ] FIN: create-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-12 16:02:19] [INFO ] INICIO: update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop)
+[2026-12-12 16:02:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 16:02:21] [OK   ] Switched to branch develop
+[2026-12-12 16:02:22] [OK   ] Actualizamos develop
+[2026-12-12 16:02:23] [OK   ] Switched to branch feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+[2026-12-12 16:02:23] [OK   ] Update completado: develop -> feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
+====================================================
+
+[2026-12-12 16:02:23] [FIN  ] FIN: update-feature (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-12 16:40:01] [INFO ] INICIO: merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+[2026-12-12 16:40:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 16:40:03] [OK   ] Switched to branch develop
+[2026-12-12 16:40:04] [OK   ] Actualizamos develop
+  Commits: 6abdc0a5 chore(TASK-187e): estados de los MENOR, 4D menores y criterios cumplidos
+313c4cbb chore(TASK-187e): verificacion ligera ronda 1
+dd5c063d fix(TASK-187e): MENOR de la ronda 1 (precondiciones del arbol al reanudar fuera de formato-2, nota del ADR)
+3ea34c8e chore(TASK-187e): peticion de revision ronda 1
+3b7a54b2 chore(TASK-187e): autorrevision
+04518ac9 test(TASK-187e): el hash al reanudar es el del marcador
+1f940e68 test(TASK-187e): reanudar con HEAD en formato-2 y texto de no-reanudable
+6f42f801 feat(TASK-187e): reanudacion de tc2 actualizar --plan
+e5383e5d chore(TASK-187e): tarea en curso
+1eb21c80 merge(TASK-187e): develop en feature/task-187-transaccion-vuelta-atras-y-reanudacion-d para seguir con la parte
+ crates/tc2/src/git/mod.rs                          |   9 +-
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |  10 +-
+ crates/tc2/src/migrar.rs                           | 149 +++-
+ crates/tc2/src/migrar/aplicar.rs                   | 262 +++++-
+ crates/tc2/src/migrar/historia.rs                  | 149 +++-
+ crates/tc2/src/migrar/marcador.rs                  |  25 +
+ crates/tc2/tests/actualizar_proyecto.rs            | 194 ++++-
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  21 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-187e/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  43 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  58 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 121 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 940 +++++++++++++++++++++
+ .../TASK-187e/tarea.md                             |  26 +-
+ 15 files changed, 1932 insertions(+), 75 deletions(-)
+[2026-12-12 16:40:06] [OK   ] Merge completado: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-12 16:40:06] [FIN  ] FIN: merge-feature -> develop (feature/task-187-transaccion-vuelta-atras-y-reanudacion-d) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-12 17:03:57] [INFO ] INICIO: create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+[2026-12-12 17:03:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 17:03:59] [INFO ] Ya estamos en develop.
+[2026-12-12 17:04:00] [OK   ] Actualizamos develop
+[2026-12-12 17:04:01] [INFO ] La rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona no existe. Creandola desde develop...
+[2026-12-12 17:04:01] [OK   ] Rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona creada desde develop
+[2026-12-12 17:04:01] [OK   ] Rama activa final: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona creada desde develop
+====================================================
+
+[2026-12-12 17:04:01] [FIN  ] FIN: create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-12 17:19:23] [INFO ] INICIO: update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop)
+[2026-12-12 17:19:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 17:19:25] [OK   ] Switched to branch develop
+[2026-12-12 17:19:26] [OK   ] Actualizamos develop
+[2026-12-12 17:19:28] [OK   ] Switched to branch feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+[2026-12-12 17:19:28] [OK   ] Update completado: develop -> feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+
+[2026-12-12 17:19:28] [FIN  ] FIN: update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-12 17:59:36] [INFO ] INICIO: merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+[2026-12-12 17:59:37] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 17:59:38] [OK   ] Switched to branch develop
+[2026-12-12 17:59:39] [OK   ] Actualizamos develop
+  Commits: 01878ddf chore(TASK-066a): verificacion ligera ronda 1
+2588d070 fix(TASK-066a): MEN-1 de la ronda 1 (criterio de Fixture::equipo reformulado)
+ddd0e210 chore(TASK-066a): peticion de revision ronda 1
+604259b2 chore(TASK-066a): constancia de autorrevision
+c1b9b8ea chore(TASK-066a): autorrevision 4D
+4b3ec0d3 test(TASK-066a): helpers comunes a_la_vez, clon_de y equipo; migrados sus usos
+f7f2f3bc chore(TASK-066a): tarea en curso
+ crates/tc2/tests/alta.rs                           | 100 ++++++++----------
+ crates/tc2/tests/ciclo.rs                          |  24 ++---
+ crates/tc2/tests/comun/mod.rs                      |  21 ++++
+ crates/tc2/tests/comun/remoto.rs                   |  24 +++++
+ crates/tc2/tests/estimacion.rs                     |   5 +-
+ crates/tc2/tests/importar.rs                       |  53 +++++-----
+ crates/tc2/tests/liberar.rs                        |  19 ++--
+ crates/tc2/tests/solape.rs                         |  17 ++--
+ crates/tc2/tests/toma.rs                           |  45 ++++-----
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-dominio-1.md    |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-dominio-1.md      |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-066a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 112 +++++++++++++++++++++
+ .../TASK-066a/tarea.md                             |  24 ++++-
+ 22 files changed, 314 insertions(+), 158 deletions(-)
+[2026-12-12 17:59:41] [OK   ] Merge completado: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-12 17:59:41] [FIN  ] FIN: merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-12 18:13:50] [INFO ] INICIO: create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+[2026-12-12 18:13:51] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 18:13:52] [INFO ] Ya estamos en develop.
+[2026-12-12 18:13:53] [OK   ] Actualizamos develop
+[2026-12-12 18:13:54] [INFO ] La rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona ya existe localmente. Cambiando a ella...
+[2026-12-12 18:13:54] [OK   ] Switched to branch feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+[2026-12-12 18:13:54] [OK   ] Rama activa final: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona creada desde develop
+====================================================
+
+[2026-12-12 18:13:54] [FIN  ] FIN: create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-12 18:20:17] [INFO ] INICIO: update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop)
+[2026-12-12 18:20:18] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 18:20:19] [OK   ] Switched to branch develop
+[2026-12-12 18:20:20] [OK   ] Actualizamos develop
+[2026-12-12 18:20:21] [OK   ] Switched to branch feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+[2026-12-12 18:20:21] [OK   ] Update completado: develop -> feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+
+[2026-12-12 18:20:21] [FIN  ] FIN: update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-12 19:38:01] [INFO ] INICIO: merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+[2026-12-12 19:38:03] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 19:38:04] [OK   ] Switched to branch develop
+[2026-12-12 19:38:05] [OK   ] Actualizamos develop
+  Commits: 2e4605f1 chore(TASK-066b): peticion de revision ronda 2
+548bb533 chore(TASK-066b): estados de la ronda 1 y autorrevision de la correccion
+f592e77c fix(TASK-066b): un push al dia de un commit identico ajeno se reintenta (IMP-1 y MEN-1 de la ronda 1)
+f7c48511 chore(TASK-066b): peticion de revision ronda 1
+ae66db09 chore(TASK-066b): autorrevision
+8d7fecda test(TASK-066b): recorrido de tres personas con altas, toma y tablero a la vez
+edb3af80 chore(TASK-066b): tarea en curso
+fb9f0951 merge(TASK-066b): develop en feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona para seguir con la parte
+ crates/tc2/src/estado/transaccion.rs               |   7 +-
+ crates/tc2/tests/comun/mod.rs                      |  24 +++
+ crates/tc2/tests/comun/remoto.rs                   |  20 +-
+ crates/tc2/tests/equipo.rs                         | 237 +++++++++++++++++++++
+ crates/tc2/tests/estado_bordes.rs                  |  60 +++++-
+ crates/tc2/tests/frescura.rs                       |  67 +++---
+ crates/tc2/tests/tablero.rs                        |  20 +-
+ tareas/01-en-diseno/TASK-066b/tarea.md             |  47 ----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-066b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  42 ++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  96 +++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 137 ++++++++++++
+ tareas/03-en-revision/TASK-066b/tarea.md           |  59 +++++
+ 15 files changed, 743 insertions(+), 101 deletions(-)
+[2026-12-12 19:38:06] [OK   ] Merge completado: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-12-12 19:38:06] [FIN  ] FIN: merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-12 22:43:09] [INFO ] INICIO: create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+[2026-12-12 22:43:11] [OK   ] Conexion remota disponible (origin).
+[2026-12-12 22:43:12] [INFO ] Ya estamos en develop.
+[2026-12-12 22:43:13] [OK   ] Actualizamos develop
+[2026-12-12 22:43:13] [INFO ] La rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona ya existe localmente. Cambiando a ella...
+[2026-12-12 22:43:13] [OK   ] Switched to branch feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+[2026-12-12 22:43:14] [OK   ] Rama activa final: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona creada desde develop
+====================================================
+
+[2026-12-12 22:43:14] [FIN  ] FIN: create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona) | resultado: COMPLETADO | duracion: 5s

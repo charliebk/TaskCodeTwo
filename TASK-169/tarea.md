@@ -1,26 +1,31 @@
 ---
-id: TASK-169
+formato: 2
+id: "TASK-169"
 titulo: "Regla 4D: Menores de documentacion, tests y fixtures"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-169-regla-4d-menores-de-documentacion-tests
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-169-regla-4d-menores-de-documentacion-tests"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 5228246
 tokens_implementacion: 14121218
 tokens_revision: 4147935
-creado: 2026-11-26
-actualizado: 2026-11-29
+creado: "2026-11-26"
+actualizado: "2026-11-29"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

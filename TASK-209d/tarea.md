@@ -1,26 +1,31 @@
 ---
-id: TASK-209d
+formato: 2
+id: "TASK-209d"
 titulo: "TASK-206 en Ci (parte d de TASK-209)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [cli, github]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["cli", "github"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-209-revision-local-y-cierre-sin-puertas
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-209-revision-local-y-cierre-sin-puertas"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1942556
 tokens_implementacion: 38463844
 tokens_revision: 11001808
-creado: 2026-12-16
-actualizado: 2026-12-17
-dependencias: [TASK-209c]
+creado: "2026-12-16"
+actualizado: "2026-12-17"
+dependencias: ["TASK-209c"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

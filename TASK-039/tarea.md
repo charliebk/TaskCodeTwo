@@ -1,26 +1,31 @@
 ---
-id: TASK-039
+formato: 2
+id: "TASK-039"
 titulo: "F4-4 Orquestador del modo automatico"
-tipo: feature
+tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-039-f4-4-orquestador-del-modo-automatico
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-039-f4-4-orquestador-del-modo-automatico"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 37873935
 tokens_revision: null
-creado: 2026-11-14
-actualizado: 2026-11-30
-dependencias: [TASK-033, TASK-037, TASK-048, TASK-085]
+creado: "2026-11-14"
+actualizado: "2026-11-30"
+dependencias: ["TASK-033", "TASK-037", "TASK-048", "TASK-085"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-009
+formato: 2
+id: "TASK-009"
 titulo: "F1-8 ADR seguridad"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-009-f1-8-adr-seguridad
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-009-f1-8-adr-seguridad"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 578544
 tokens_implementacion: 11528585
 tokens_revision: 6974161
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-007, TASK-008]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-007", "TASK-008"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

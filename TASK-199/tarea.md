@@ -1,26 +1,31 @@
 ---
-id: TASK-199
+formato: 2
+id: "TASK-199"
 titulo: "tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-199-tc2-actualizar-push-en-verde-y-esperando
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-199-tc2-actualizar-push-en-verde-y-esperando"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1761553
 tokens_implementacion: 12239222
 tokens_revision: 11093452
-creado: 2026-12-15
-actualizado: 2026-12-16
-dependencias: [TASK-064c]
+creado: "2026-12-15"
+actualizado: "2026-12-16"
+dependencias: ["TASK-064c"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

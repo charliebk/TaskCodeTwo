@@ -1,26 +1,31 @@
 ---
-id: TASK-026
+formato: 2
+id: "TASK-026"
 titulo: "F2-11 Instaladores de una linea"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-026-f2-11-instaladores-de-una-linea
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-026-f2-11-instaladores-de-una-linea"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 352073
 tokens_implementacion: 23843522
 tokens_revision: 12837681
-creado: 2026-11-14
-actualizado: 2026-11-16
-dependencias: [TASK-025]
+creado: "2026-11-14"
+actualizado: "2026-11-16"
+dependencias: ["TASK-025"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

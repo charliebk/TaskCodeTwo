@@ -1,26 +1,31 @@
 ---
-id: TASK-003
+formato: 2
+id: "TASK-003"
 titulo: "F1-2 ADR escrituras atomicas, reserva de IDs y toma de tareas"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 242980
 tokens_implementacion: 7702714
 tokens_revision: 1965316
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-002]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-002"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

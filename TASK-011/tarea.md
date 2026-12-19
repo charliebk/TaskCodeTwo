@@ -1,26 +1,31 @@
 ---
-id: TASK-011
+formato: 2
+id: "TASK-011"
 titulo: "F1-10 ADR carriles y modo automatico"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-011-f1-10-adr-carriles-y-modo-automatico
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-011-f1-10-adr-carriles-y-modo-automatico"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 461024
 tokens_implementacion: 9566139
 tokens_revision: 12426821
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-006]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-006"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

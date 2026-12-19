@@ -1,26 +1,31 @@
 ---
-id: TASK-079
+formato: 2
+id: "TASK-079"
 titulo: "F3-5b status y roadmap siempre frescos"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-079-f3-5b-status-y-roadmap-siempre-frescos
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-079-f3-5b-status-y-roadmap-siempre-frescos"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1276709
 tokens_implementacion: 52351018
 tokens_revision: 11782150
-creado: 2026-11-14
-actualizado: 2026-11-17
-dependencias: [TASK-032]
+creado: "2026-11-14"
+actualizado: "2026-11-17"
+dependencias: ["TASK-032"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-087e
+formato: 2
+id: "TASK-087e"
 titulo: "Informe del lote (parte e de TASK-087)"
-tipo: feature
+tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1007510
 tokens_implementacion: 16889202
 tokens_revision: 6602968
-creado: 2026-12-01
-actualizado: 2026-12-01
-dependencias: [TASK-087d]
+creado: "2026-12-01"
+actualizado: "2026-12-01"
+dependencias: ["TASK-087d"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

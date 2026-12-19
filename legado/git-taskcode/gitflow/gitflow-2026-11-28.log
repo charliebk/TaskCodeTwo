@@ -1,0 +1,215 @@
+
+============================================================
+[2026-11-28 19:36:36] [INFO ] INICIO: merge-fix -> develop (fix/task-164-regla-4d-seleccion)
+[2026-11-28 19:36:37] [OK   ] Conexion remota disponible (origin).
+[2026-11-28 19:36:39] [OK   ] Switched to branch develop
+[2026-11-28 19:36:40] [OK   ] Actualizamos develop
+  Commits: 8b18721 chore(TASK-164): peticion de revision ronda 2
+7099860 chore(TASK-164): veredicto ronda 1, coste y autorrevision ronda 2
+2989e25 fix(TASK-164): IMP-1 test de agentes de la base y MEN-1 igualdad tras permutar
+d097d8a chore(TASK-164): peticion de revision ronda 1
+509a08a chore(TASK-164): autorrevision rust-wasm-reviewer
+640c669 chore(TASK-164): resultado y autorrevision
+439e24f style(TASK-164): cargo fmt
+cde6e58 fix(TASK-164): 4D-70 ilegibles del inventario a avisos sin --plugin
+74454f4 fix(TASK-164): 4D-71 agentes del proyecto de la base en el inventario
+d272cff test(TASK-164): 4D-73 aserciones propias por estrato
+5bbe145 test(TASK-164): 4D-72 la muestra repite la seleccion con catalogo e inventario permutados
+771ccb6 docs(TASK-164): 4D-74 comentario del modelo sin roles ampliado
+9b3b0ec chore(TASK-164): tarea en curso
+ crates/tc2/src/plan/heuristica.rs                  |   2 +-
+ crates/tc2/src/seleccion/catalogo.rs               | 107 ++++--
+ crates/tc2/src/seleccion/mod.rs                    |  31 +-
+ crates/tc2/src/seleccion/orden.rs                  |  25 +-
+ crates/tc2/src/tarea/modelo.rs                     |   5 +-
+ crates/tc2/tests/revisoras.rs                      |  80 ++++
+ crates/tc2/tests/seleccion.rs                      |  57 ++-
+ tareas/01-en-diseno/TASK-164/tarea.md              |  47 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-164/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  82 ++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 411 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 144 ++++++++
+ tareas/03-en-revision/TASK-164/tarea.md            | 181 +++++++++
+ 15 files changed, 1104 insertions(+), 96 deletions(-)
+[2026-11-28 19:36:42] [OK   ] Merge completado: fix/task-164-regla-4d-seleccion -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-164-regla-4d-seleccion)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-11-28 19:36:42] [FIN  ] FIN: merge-fix -> develop (fix/task-164-regla-4d-seleccion) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-28 19:47:00] [INFO ] INICIO: create-fix (fix/task-165-regla-4d-init-desinstalar-y-doctor)
+[2026-11-28 19:47:01] [OK   ] Conexion remota disponible (origin).
+[2026-11-28 19:47:03] [INFO ] Ya estamos en develop.
+[2026-11-28 19:47:05] [OK   ] Actualizamos develop
+[2026-11-28 19:47:06] [INFO ] La rama fix/task-165-regla-4d-init-desinstalar-y-doctor no existe. Creandola desde develop...
+[2026-11-28 19:47:06] [OK   ] Rama fix/task-165-regla-4d-init-desinstalar-y-doctor creada desde develop
+[2026-11-28 19:47:07] [OK   ] Rama activa final: fix/task-165-regla-4d-init-desinstalar-y-doctor
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-165-regla-4d-init-desinstalar-y-doctor)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : rama fix/task-165-regla-4d-init-desinstalar-y-doctor creada desde develop
+====================================================
+
+[2026-11-28 19:47:07] [FIN  ] FIN: create-fix (fix/task-165-regla-4d-init-desinstalar-y-doctor) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-28 20:34:44] [INFO ] INICIO: update-fix (fix/task-165-regla-4d-init-desinstalar-y-doctor desde develop)
+[2026-11-28 20:34:45] [OK   ] Conexion remota disponible (origin).
+[2026-11-28 20:34:46] [OK   ] Switched to branch develop
+[2026-11-28 20:34:48] [OK   ] Actualizamos develop
+[2026-11-28 20:34:49] [OK   ] Switched to branch fix/task-165-regla-4d-init-desinstalar-y-doctor
+[2026-11-28 20:34:49] [OK   ] Update completado: develop -> fix/task-165-regla-4d-init-desinstalar-y-doctor
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-165-regla-4d-init-desinstalar-y-doctor desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-165-regla-4d-init-desinstalar-y-doctor
+====================================================
+
+[2026-11-28 20:34:49] [FIN  ] FIN: update-fix (fix/task-165-regla-4d-init-desinstalar-y-doctor desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-28 21:29:05] [INFO ] INICIO: merge-fix -> develop (fix/task-165-regla-4d-init-desinstalar-y-doctor)
+[2026-11-28 21:29:07] [OK   ] Conexion remota disponible (origin).
+[2026-11-28 21:29:08] [OK   ] Switched to branch develop
+[2026-11-28 21:29:09] [OK   ] Actualizamos develop
+  Commits: 1f8e2b8 chore(TASK-165): peticion de revision ronda 1
+6fecc2a chore(TASK-165): resultado y autorrevision
+324e02f fix(TASK-165): 4D-80 un solo Estado y un solo bucle de roles en recursos
+eb842b2 fix(TASK-165): 4D-79 doctor busca una sola vez la lectura de la rama de checks
+7b445d9 fix(TASK-165): 4D-78 un solo envoltorio del fallo de publicar y su test
+afac8f1 fix(TASK-165): 4D-77 avisos de hooks en un ayudante de desinstalar
+f472093 fix(TASK-165): 4D-75 Accion, Paso y Hecho compartidos entre init y desinstalar
+6b2dcaf fix(TASK-165): 4D-76 init usa un solo comun para linea y json
+4ca9d6a chore(TASK-165): tarea en curso
+ crates/tc2/src/desinstalar/maquina.rs              |   44 +-
+ crates/tc2/src/desinstalar/mod.rs                  |  171 +--
+ crates/tc2/src/desinstalar/proyecto.rs             |   39 +-
+ crates/tc2/src/doctor/mod.rs                       |   26 +-
+ crates/tc2/src/doctor/plataforma.rs                |   13 +-
+ crates/tc2/src/doctor/recursos.rs                  |   97 +-
+ crates/tc2/src/init/aplicar.rs                     |    8 +-
+ crates/tc2/src/init/inventario.rs                  |   28 +-
+ crates/tc2/src/init/mod.rs                         |  148 +-
+ crates/tc2/src/plan_dato.rs                        |  207 ++-
+ crates/tc2/src/recursos.rs                         |   19 +-
+ crates/tc2/tests/init.rs                           |   46 +
+ tareas/01-en-diseno/TASK-165/tarea.md              |   48 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-165/planificacion/plan-final.md           |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1559 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-165/tarea.md            |  153 ++
+ 18 files changed, 2184 insertions(+), 450 deletions(-)
+[2026-11-28 21:29:11] [OK   ] Merge completado: fix/task-165-regla-4d-init-desinstalar-y-doctor -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-165-regla-4d-init-desinstalar-y-doctor)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-28 21:29:11] [FIN  ] FIN: merge-fix -> develop (fix/task-165-regla-4d-init-desinstalar-y-doctor) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-28 21:36:35] [INFO ] INICIO: create-fix (fix/task-166-regla-4d-tests-que-no-prueban)
+[2026-11-28 21:36:36] [OK   ] Conexion remota disponible (origin).
+[2026-11-28 21:36:37] [INFO ] Ya estamos en develop.
+[2026-11-28 21:36:38] [OK   ] Actualizamos develop
+[2026-11-28 21:36:39] [INFO ] La rama fix/task-166-regla-4d-tests-que-no-prueban no existe. Creandola desde develop...
+[2026-11-28 21:36:39] [OK   ] Rama fix/task-166-regla-4d-tests-que-no-prueban creada desde develop
+[2026-11-28 21:36:39] [OK   ] Rama activa final: fix/task-166-regla-4d-tests-que-no-prueban
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-166-regla-4d-tests-que-no-prueban)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-166-regla-4d-tests-que-no-prueban creada desde develop
+====================================================
+
+[2026-11-28 21:36:39] [FIN  ] FIN: create-fix (fix/task-166-regla-4d-tests-que-no-prueban) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-28 22:07:44] [INFO ] INICIO: update-fix (fix/task-166-regla-4d-tests-que-no-prueban desde develop)
+[2026-11-28 22:07:45] [OK   ] Conexion remota disponible (origin).
+[2026-11-28 22:07:46] [OK   ] Switched to branch develop
+[2026-11-28 22:07:48] [OK   ] Actualizamos develop
+[2026-11-28 22:07:49] [OK   ] Switched to branch fix/task-166-regla-4d-tests-que-no-prueban
+[2026-11-28 22:07:49] [OK   ] Update completado: develop -> fix/task-166-regla-4d-tests-que-no-prueban
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-166-regla-4d-tests-que-no-prueban desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-166-regla-4d-tests-que-no-prueban
+====================================================
+
+[2026-11-28 22:07:49] [FIN  ] FIN: update-fix (fix/task-166-regla-4d-tests-que-no-prueban desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-28 23:32:15] [INFO ] INICIO: merge-fix -> develop (fix/task-166-regla-4d-tests-que-no-prueban)
+[2026-11-28 23:32:16] [OK   ] Conexion remota disponible (origin).
+[2026-11-28 23:32:17] [OK   ] Switched to branch develop
+[2026-11-28 23:32:18] [OK   ] Actualizamos develop
+  Commits: df25150 chore(TASK-166): verificacion ligera ronda 1
+2675b1d fix(TASK-166): MEN-1 de ambos revisores, pull --ff-only en la adenda y alcance del test en Windows
+6ebdc42 chore(TASK-166): peticion de revision ronda 1
+a06883c chore(TASK-166): resultado y autorrevision
+89601fd fix(TASK-166): arrastre MEN-1 de TASK-162 sin expect_err por clippy
+6ad0d40 fix(TASK-166): formato de 4D-81 y 4D-82 (cargo fmt)
+ea4a848 fix(TASK-166): arrastre MEN-1 de TASK-162 tests de tablero, tabla de modelo y modo congelado
+986090a fix(TASK-166): 4D-85 adenda al ADR F1-4 sobre lista prohibida de argumentos
+9191280 fix(TASK-166): 4D-84 la lista hostil de INY-13 cubre HTML, emoji y tabla
+bc0ae81 fix(TASK-166): 4D-83 cada ruta hostil llega al diff con su contenido
+b5170c9 fix(TASK-166): 4D-82 la guarda de i18n ve Err(format!), .con con literal y externo
+c8ee1d5 fix(TASK-166): 4D-81 casos de target y protocolo en el binario nuevo
+c6f985d chore(TASK-166): tarea en curso
+ crates/tc2/examples/tc2_falso.rs                   |  29 +-
+ crates/tc2/src/i18n/guarda.rs                      | 143 +++++++-
+ crates/tc2/src/plan/operacion.rs                   |   5 +-
+ crates/tc2/src/seleccion/tabla.rs                  |   6 +
+ crates/tc2/tests/actualizar_cli.rs                 |  60 ++-
+ crates/tc2/tests/inyeccion.rs                      |  14 +-
+ crates/tc2/tests/tablero.rs                        |  22 ++
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   |   1 +
+ tareas/01-en-diseno/TASK-166/tarea.md              |  47 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-166/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  89 +++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 408 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-166/tarea.md            | 166 +++++++++
+ 16 files changed, 951 insertions(+), 95 deletions(-)
+[2026-11-28 23:32:19] [OK   ] Merge completado: fix/task-166-regla-4d-tests-que-no-prueban -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-166-regla-4d-tests-que-no-prueban)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-11-28 23:32:19] [FIN  ] FIN: merge-fix -> develop (fix/task-166-regla-4d-tests-que-no-prueban) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-28 23:42:05] [INFO ] INICIO: create-fix (fix/task-167-regla-4d-scripts-workflows-y-xtask)
+[2026-11-28 23:42:06] [OK   ] Conexion remota disponible (origin).
+[2026-11-28 23:42:07] [INFO ] Ya estamos en develop.
+[2026-11-28 23:42:08] [OK   ] Actualizamos develop
+[2026-11-28 23:42:09] [INFO ] La rama fix/task-167-regla-4d-scripts-workflows-y-xtask no existe. Creandola desde develop...
+[2026-11-28 23:42:09] [OK   ] Rama fix/task-167-regla-4d-scripts-workflows-y-xtask creada desde develop
+[2026-11-28 23:42:10] [OK   ] Rama activa final: fix/task-167-regla-4d-scripts-workflows-y-xtask
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-167-regla-4d-scripts-workflows-y-xtask)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-167-regla-4d-scripts-workflows-y-xtask creada desde develop
+====================================================
+
+[2026-11-28 23:42:10] [FIN  ] FIN: create-fix (fix/task-167-regla-4d-scripts-workflows-y-xtask) | resultado: COMPLETADO | duracion: 5s

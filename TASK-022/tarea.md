@@ -1,26 +1,31 @@
 ---
-id: TASK-022
+formato: 2
+id: "TASK-022"
 titulo: "F2-9 Adaptador GitLab"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-022-f2-9-adaptador-gitlab
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-022-f2-9-adaptador-gitlab"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1000511
 tokens_implementacion: 29577880
 tokens_revision: 26445997
-creado: 2026-11-14
-actualizado: 2026-11-15
-dependencias: [TASK-015, TASK-017]
+creado: "2026-11-14"
+actualizado: "2026-11-15"
+dependencias: ["TASK-015", "TASK-017"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

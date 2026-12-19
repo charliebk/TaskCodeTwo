@@ -1,26 +1,31 @@
 ---
-id: TASK-186
+formato: 2
+id: "TASK-186"
 titulo: "historia de la rama de estado de tc2 actualizar (parte b de TASK-064b)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-186-historia-de-la-rama-de-estado-de-tc2-act
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-186-historia-de-la-rama-de-estado-de-tc2-act"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1626549
 tokens_implementacion: 11083363
 tokens_revision: 8834092
-creado: 2026-12-11
-actualizado: 2026-12-11
-dependencias: [TASK-064b]
+creado: "2026-12-11"
+actualizado: "2026-12-11"
+dependencias: ["TASK-064b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

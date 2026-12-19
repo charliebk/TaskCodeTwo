@@ -1,26 +1,31 @@
 ---
-id: TASK-158
+formato: 2
+id: "TASK-158"
 titulo: "Regla 4D: Soporte de tests unitarios"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-158-regla-4d-soporte-de-tests-unitarios
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-158-regla-4d-soporte-de-tests-unitarios"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 26530926
 tokens_revision: 10920040
-creado: 2026-11-26
-actualizado: 2026-11-27
+creado: "2026-11-26"
+actualizado: "2026-11-27"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

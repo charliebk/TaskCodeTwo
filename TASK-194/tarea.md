@@ -1,26 +1,31 @@
 ---
-id: TASK-194
+formato: 2
+id: "TASK-194"
 titulo: "primera-tarea.sh: MENORES de la revision de TASK-071a"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [distribucion, ci]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: planificada
+etiquetas: ["distribucion", "ci"]
+complejidad: "simple"
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: fix/task-194-primera-tarea-sh-menores-de-la-revision
+rama: "fix/task-194-primera-tarea-sh-menores-de-la-revision"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-12-13
-actualizado: 2026-12-13
+creado: "2026-12-13"
+actualizado: "2026-12-13"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

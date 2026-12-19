@@ -1,26 +1,31 @@
 ---
-id: TASK-184
+formato: 2
+id: "TASK-184"
 titulo: "tc2 resultado: escribir el Resultado de una tarea en la rama de estado"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [seguimiento-062b]
+etiquetas: ["seguimiento-062b"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-184-tc2-resultado-escribir-el-resultado-de-u
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-184-tc2-resultado-escribir-el-resultado-de-u"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 9538878
 tokens_revision: 5072209
-creado: 2026-12-08
-actualizado: 2026-12-09
+creado: "2026-12-08"
+actualizado: "2026-12-09"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

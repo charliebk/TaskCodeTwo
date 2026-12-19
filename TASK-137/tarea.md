@@ -1,26 +1,31 @@
 ---
-id: TASK-137
+formato: 2
+id: "TASK-137"
 titulo: "F6-3 seguimiento: revision-ia cita el informe del run de origen cuando la verificacion sale de cache"
-tipo: fix
+tipo: "fix"
 sprint: 6
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 8463850
 tokens_revision: null
-creado: 2026-11-20
-actualizado: 2026-11-20
+creado: "2026-11-20"
+actualizado: "2026-11-20"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

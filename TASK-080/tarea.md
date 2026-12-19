@@ -1,26 +1,31 @@
 ---
-id: TASK-080
+formato: 2
+id: "TASK-080"
 titulo: "F3-9 Inventario de skills y agentes instalados"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-080-f3-9-inventario-de-skills-y-agentes-inst
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-080-f3-9-inventario-de-skills-y-agentes-inst"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1287739
 tokens_implementacion: 56231819
 tokens_revision: 6629490
-creado: 2026-11-14
-actualizado: 2026-11-17
-dependencias: [TASK-016, TASK-073]
+creado: "2026-11-14"
+actualizado: "2026-11-17"
+dependencias: ["TASK-016", "TASK-073"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

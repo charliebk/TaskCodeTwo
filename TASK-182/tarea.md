@@ -1,26 +1,31 @@
 ---
-id: TASK-182
+formato: 2
+id: "TASK-182"
 titulo: "helper de test para convertir listas de str en Vec de String"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [seguimiento-h7]
+etiquetas: ["seguimiento-h7"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-182-helper-de-test-para-convertir-listas-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-182-helper-de-test-para-convertir-listas-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 1093846
 tokens_revision: 3232514
-creado: 2026-12-02
-actualizado: 2026-12-10
+creado: "2026-12-02"
+actualizado: "2026-12-10"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

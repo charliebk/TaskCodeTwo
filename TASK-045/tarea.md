@@ -1,26 +1,31 @@
 ---
-id: TASK-045
+formato: 2
+id: "TASK-045"
 titulo: "F5-5 Runner self-hosted Windows por perfil"
-tipo: feature
+tipo: "feature"
 sprint: 5
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-045-f5-5-runner-self-hosted-windows-por-perf
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-045-f5-5-runner-self-hosted-windows-por-perf"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 391695
 tokens_implementacion: 31339240
 tokens_revision: null
-creado: 2026-11-14
-actualizado: 2026-11-21
-dependencias: [TASK-009, TASK-041]
+creado: "2026-11-14"
+actualizado: "2026-11-21"
+dependencias: ["TASK-009", "TASK-041"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

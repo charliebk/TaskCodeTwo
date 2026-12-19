@@ -1,26 +1,31 @@
 ---
-id: TASK-152
+formato: 2
+id: "TASK-152"
 titulo: "Regla 4D: Saneado de texto y escape de ordenes"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 9501755
 tokens_revision: 9403699
-creado: 2026-11-26
-actualizado: 2026-11-26
+creado: "2026-11-26"
+actualizado: "2026-11-26"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

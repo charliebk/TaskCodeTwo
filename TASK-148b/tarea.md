@@ -1,26 +1,31 @@
 ---
-id: TASK-148b
+formato: 2
+id: "TASK-148b"
 titulo: "escenario ssh, git de sistema y operacion de prueba (A8-01, A8-16, A3-06, A4-09, A8-20 integracion) (parte b de TASK-148)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-148-auditoria-4d-soporte-de-tests-compartido
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-148-auditoria-4d-soporte-de-tests-compartido"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 3544116
 tokens_implementacion: 40771690
 tokens_revision: 18728890
-creado: 2026-11-23
-actualizado: 2026-11-24
-dependencias: [TASK-148a]
+creado: "2026-11-23"
+actualizado: "2026-11-24"
+dependencias: ["TASK-148a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

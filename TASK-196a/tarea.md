@@ -1,26 +1,31 @@
 ---
-id: TASK-196a
+formato: 2
+id: "TASK-196a"
 titulo: "ADR, workflow, lint y tests en el repo (parte a de TASK-196)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [revision, ci, lote]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["revision", "ci", "lote"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-196-revision-ia-sin-api-de-pago-subagente-o"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 896600
 tokens_implementacion: 10898756
 tokens_revision: 13570135
-creado: 2026-12-13
-actualizado: 2026-12-14
+creado: "2026-12-13"
+actualizado: "2026-12-14"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-062b
+formato: 2
+id: "TASK-062b"
 titulo: "guía de una página y ensayo cronometrado (parte b de TASK-062)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 896977
 tokens_implementacion: 8829472
 tokens_revision: 12800165
-creado: 2026-12-08
-actualizado: 2026-12-08
-dependencias: [TASK-062a]
+creado: "2026-12-08"
+actualizado: "2026-12-08"
+dependencias: ["TASK-062a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

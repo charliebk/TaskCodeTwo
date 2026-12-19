@@ -1,0 +1,702 @@
+
+============================================================
+[2026-11-29 00:35:12] [INFO ] INICIO: update-fix (fix/task-167-regla-4d-scripts-workflows-y-xtask desde develop)
+[2026-11-29 00:35:13] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 00:35:15] [OK   ] Switched to branch develop
+[2026-11-29 00:35:16] [OK   ] Actualizamos develop
+[2026-11-29 00:35:17] [OK   ] Switched to branch fix/task-167-regla-4d-scripts-workflows-y-xtask
+[2026-11-29 00:35:17] [OK   ] Update completado: develop -> fix/task-167-regla-4d-scripts-workflows-y-xtask
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-167-regla-4d-scripts-workflows-y-xtask desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-167-regla-4d-scripts-workflows-y-xtask
+====================================================
+
+[2026-11-29 00:35:17] [FIN  ] FIN: update-fix (fix/task-167-regla-4d-scripts-workflows-y-xtask desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 01:20:43] [INFO ] INICIO: merge-fix -> develop (fix/task-167-regla-4d-scripts-workflows-y-xtask)
+[2026-11-29 01:20:44] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 01:20:45] [OK   ] Switched to branch develop
+[2026-11-29 01:20:47] [OK   ] Actualizamos develop
+  Commits: 681418f chore(TASK-167): peticion de revision ronda 2
+3a12d7f fix(TASK-167): MEN-1 destinos deja solo la URL sin [following] de GNU wget
+afeb201 chore(TASK-167): peticion de revision ronda 1
+dac4dd3 chore(TASK-167): resultado y autorrevision
+486cd6d fix(TASK-167): 4D-87 la ultima estable esperada sale de la API, no del algoritmo de install.sh
+6120048 fix(TASK-167): 4D-88 un solo montaje de la release de ensayo en release-ensayo.sh
+91cdb18 fix(TASK-167): 4D-86 con wget se rechaza lo bajado tras una redireccion que no es a https
+5134372 fix(TASK-167): 4D-93 la clave de GitLab lleva las ordenes del perfil
+96eaba6 fix(TASK-167): 4D-94 observado.json a la evidencia de TASK-021 y TASK-022 y origen con la ruta real
+b8899c3 fix(TASK-167): 4D-91 un solo lector del TSV de toolsaweb en tests/comun
+330fdec fix(TASK-167): 4D-89 un solo bucle de mutaciones del lint en xtask
+d5e96c9 fix(TASK-167): 4D-90 un solo helper bash en xtask para lanzar run:
+59bc090 fix(TASK-167): 4D-92 sufijo_valido unico y un solo mensaje en clase_de_tag
+4aedf45 chore(TASK-167): tarea en curso
+ .github/scripts/probar-actualizar.sh               |  27 +-
+ .github/scripts/probar-instalador.sh               |  99 +--
+ .github/scripts/release-ensayo.sh                  |  81 +++
+ .github/workflows/release.yml                      |  44 +-
+ crates/distribucion/src/lib.rs                     |  44 +-
+ crates/tc2/src/grafo.rs                            |  57 +-
+ crates/tc2/tests/comun/mod.rs                      |   1 +
+ crates/tc2/tests/comun/toolsaweb.rs                |  53 ++
+ .../fixtures/plataforma/github/aprobacion-bot.json |   2 +-
+ .../plataforma/github/esperando-checks.json        |   2 +-
+ .../tc2/tests/fixtures/plataforma/github/plan.json |   2 +-
+ .../fixtures/plataforma/github/sin-aprobacion.json |   2 +-
+ .../fixtures/plataforma/github/sin-cambios.json    |   2 +-
+ .../tests/fixtures/plataforma/github/verde.json    |   2 +-
+ .../fixtures/plataforma/gitlab/aprobacion-bot.json |   2 +-
+ .../plataforma/gitlab/esperando-checks.json        |   2 +-
+ .../tc2/tests/fixtures/plataforma/gitlab/plan.json |   2 +-
+ .../fixtures/plataforma/gitlab/sin-aprobacion.json |   2 +-
+ .../fixtures/plataforma/gitlab/sin-cambios.json    |   2 +-
+ .../tests/fixtures/plataforma/gitlab/verde.json    |   2 +-
+ crates/tc2/tests/plataforma_gitlab.rs              |  45 ++
+ crates/tc2/tests/roadmap.rs                        |  30 +-
+ docs/ci/verificacion-reutilizable.md               |   7 +-
+ instalar/install.sh                                |  30 +-
+ plantillas/gitlab/verificacion.gitlab-ci.yml       |  11 +-
+ tareas/01-en-diseno/TASK-167/tarea.md              |  51 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-167/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  50 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  65 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 636 ++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 713 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 155 +++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 155 +++++
+ tareas/03-en-revision/TASK-167/tarea.md            | 242 +++++++
+ .../TASK-021/evidencia}/observado.json             |   0
+ .../TASK-022/evidencia}/observado-e2e.json         |   0
+ xtask/src/instaladores.rs                          | 103 +++
+ xtask/src/workflows.rs                             | 263 +++++---
+ 41 files changed, 2736 insertions(+), 306 deletions(-)
+[2026-11-29 01:20:48] [OK   ] Merge completado: fix/task-167-regla-4d-scripts-workflows-y-xtask -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-167-regla-4d-scripts-workflows-y-xtask)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 14 commit(s) integrados en develop
+====================================================
+
+[2026-11-29 01:20:48] [FIN  ] FIN: merge-fix -> develop (fix/task-167-regla-4d-scripts-workflows-y-xtask) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-29 01:29:48] [INFO ] INICIO: create-fix (fix/task-168-regla-4d-menores-de-codigo)
+[2026-11-29 01:29:50] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 01:29:51] [INFO ] Ya estamos en develop.
+[2026-11-29 01:29:52] [OK   ] Actualizamos develop
+[2026-11-29 01:29:53] [INFO ] La rama fix/task-168-regla-4d-menores-de-codigo no existe. Creandola desde develop...
+[2026-11-29 01:29:53] [OK   ] Rama fix/task-168-regla-4d-menores-de-codigo creada desde develop
+[2026-11-29 01:29:53] [OK   ] Rama activa final: fix/task-168-regla-4d-menores-de-codigo
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-168-regla-4d-menores-de-codigo)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-168-regla-4d-menores-de-codigo creada desde develop
+====================================================
+
+[2026-11-29 01:29:53] [FIN  ] FIN: create-fix (fix/task-168-regla-4d-menores-de-codigo) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 02:19:10] [INFO ] INICIO: update-fix (fix/task-168-regla-4d-menores-de-codigo desde develop)
+[2026-11-29 02:19:11] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 02:19:12] [OK   ] Switched to branch develop
+[2026-11-29 02:19:13] [OK   ] Actualizamos develop
+[2026-11-29 02:19:14] [OK   ] Switched to branch fix/task-168-regla-4d-menores-de-codigo
+[2026-11-29 02:19:14] [OK   ] Update completado: develop -> fix/task-168-regla-4d-menores-de-codigo
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-168-regla-4d-menores-de-codigo desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-168-regla-4d-menores-de-codigo
+====================================================
+
+[2026-11-29 02:19:14] [FIN  ] FIN: update-fix (fix/task-168-regla-4d-menores-de-codigo desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-29 03:43:14] [INFO ] INICIO: merge-fix -> develop (fix/task-168-regla-4d-menores-de-codigo)
+[2026-11-29 03:43:15] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 03:43:17] [OK   ] Switched to branch develop
+[2026-11-29 03:43:18] [OK   ] Actualizamos develop
+  Commits: d54a2e6 chore(TASK-168): peticion de revision ronda 3
+93de8ed chore(TASK-168): veredicto ronda 2 y ronda extra
+b65ed26 fix(TASK-168): IMP-1 ronda 2, tests/cli.rs fija el uso de guardar con [--json]
+9842fc8 chore(TASK-168): peticion de revision ronda 2
+2e23f2b fix(TASK-168): MEN-1 USO_GUARDAR muestra [--json] como las demas ordenes
+bcb1f3d chore(TASK-168): peticion de revision ronda 1
+36dfe52 chore(TASK-168): resultado y autorrevision
+b78e5bb fix(TASK-168): 4D-97 y 4D-103 avisos de clippy de los tests nuevos
+382edb2 fix(TASK-168): 4D-104 ExitCode desde Resultado::codigo en main.rs
+66173e7 fix(TASK-168): 4D-103 --json en cualquier posicion en todas las ordenes
+6787bbd fix(TASK-168): 4D-102 lib.rs usa tablero::carpeta_actual
+c42b3f5 fix(TASK-168): 4D-96 y 4D-97 esquema de respuesta y tabla de subordenes
+65a6dce fix(TASK-168): 4D-98 4D-100 y 4D-101 envoltorios y ayudante de tests
+125cc25 fix(TASK-168): 4D-95 y 4D-99 cabeceras de hallazgos y recursos
+b5978ee chore(TASK-168): tarea en curso
+ crates/tc2/esquemas/hallazgos.schema.json          |   3 +-
+ crates/tc2/src/alta.rs                             |  19 +-
+ crates/tc2/src/contrato.rs                         |  10 +-
+ crates/tc2/src/hallazgos/mod.rs                    |  17 +-
+ crates/tc2/src/hallazgos/orden.rs                  | 106 ++-
+ crates/tc2/src/i18n/catalogo/cli.rs                |   4 +-
+ crates/tc2/src/importar/mod.rs                     |   2 +-
+ crates/tc2/src/inventario.rs                       |  26 +-
+ crates/tc2/src/lib.rs                              | 323 ++++----
+ crates/tc2/src/main.rs                             |   5 +-
+ crates/tc2/src/recursos.rs                         |  12 +-
+ crates/tc2/src/solape.rs                           |   5 +-
+ crates/tc2/tests/cli.rs                            |  37 +-
+ crates/tc2/tests/git_binario.rs                    |   5 +-
+ crates/tc2/tests/hallazgos.rs                      |  28 +
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   |   5 +-
+ tareas/01-en-diseno/TASK-168/tarea.md              |  52 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-168/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  62 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  59 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  53 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 115 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 889 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 152 ++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 117 +++
+ tareas/03-en-revision/TASK-168/tarea.md            | 252 ++++++
+ 28 files changed, 2063 insertions(+), 323 deletions(-)
+[2026-11-29 03:43:21] [OK   ] Merge completado: fix/task-168-regla-4d-menores-de-codigo -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-168-regla-4d-menores-de-codigo)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 15 commit(s) integrados en develop
+====================================================
+
+[2026-11-29 03:43:21] [FIN  ] FIN: merge-fix -> develop (fix/task-168-regla-4d-menores-de-codigo) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-29 03:53:31] [INFO ] INICIO: create-fix (fix/task-169-regla-4d-menores-de-documentacion-tests)
+[2026-11-29 03:53:32] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 03:53:33] [INFO ] Ya estamos en develop.
+[2026-11-29 03:53:34] [OK   ] Actualizamos develop
+[2026-11-29 03:53:35] [INFO ] La rama fix/task-169-regla-4d-menores-de-documentacion-tests no existe. Creandola desde develop...
+[2026-11-29 03:53:35] [OK   ] Rama fix/task-169-regla-4d-menores-de-documentacion-tests creada desde develop
+[2026-11-29 03:53:35] [OK   ] Rama activa final: fix/task-169-regla-4d-menores-de-documentacion-tests
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-169-regla-4d-menores-de-documentacion-tests)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-169-regla-4d-menores-de-documentacion-tests creada desde develop
+====================================================
+
+[2026-11-29 03:53:35] [FIN  ] FIN: create-fix (fix/task-169-regla-4d-menores-de-documentacion-tests) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-29 04:43:29] [INFO ] INICIO: update-fix (fix/task-169-regla-4d-menores-de-documentacion-tests desde develop)
+[2026-11-29 04:43:30] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 04:43:32] [OK   ] Switched to branch develop
+[2026-11-29 04:43:33] [OK   ] Actualizamos develop
+[2026-11-29 04:43:34] [OK   ] Switched to branch fix/task-169-regla-4d-menores-de-documentacion-tests
+[2026-11-29 04:43:34] [OK   ] Update completado: develop -> fix/task-169-regla-4d-menores-de-documentacion-tests
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-169-regla-4d-menores-de-documentacion-tests desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-169-regla-4d-menores-de-documentacion-tests
+====================================================
+
+[2026-11-29 04:43:34] [FIN  ] FIN: update-fix (fix/task-169-regla-4d-menores-de-documentacion-tests desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 05:38:43] [INFO ] INICIO: merge-fix -> develop (fix/task-169-regla-4d-menores-de-documentacion-tests)
+[2026-11-29 05:38:44] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 05:38:46] [OK   ] Switched to branch develop
+[2026-11-29 05:38:47] [OK   ] Actualizamos develop
+  Commits: 3f7a21b chore(TASK-169): verificacion ligera ronda 1
+bcdc4be fix(TASK-169): MEN-1 el arreglo de rama protegida de GitLab dice cuando aplicar-puertas no basta
+955ebde chore(TASK-169): peticion de revision ronda 1
+1a65fcc chore(TASK-169): resultado y autorrevision
+267185f fix(TASK-169): 4D-113 4D-114 fixtures recortados a lo que se lee
+657f9e3 fix(TASK-169): 4D-108 4D-109 4D-110 tests en su sitio y sin bloques repetidos
+8c51d9a fix(TASK-169): 4D-111 4D-112 cierres simplificados en escribir y roadmap
+29d1c78 fix(TASK-169): 4D-105 4D-106 4D-107 textos de la 0.16 y fases viejas
+3429a1d chore(TASK-169): tarea en curso
+ .github/workflows/ci.yml                           |   6 +-
+ CHANGELOG.md                                       |   2 +-
+ crates/tc2/src/ciclo/mod.rs                        |  42 ---
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   4 +-
+ crates/tc2/src/i18n/mod.rs                         |  16 +
+ crates/tc2/src/roadmap/mod.rs                      |  27 +-
+ crates/tc2/src/tarea/modelo.rs                     |  64 ++--
+ crates/tc2/tests/config.rs                         |  32 ++
+ crates/tc2/tests/estimacion.rs                     |   6 +-
+ .../fixtures/estimacion/paridad-poc-f1-17.json     |   1 -
+ .../seleccion-taskcodetwo/TASK-046/tarea.md        | 107 -------
+ .../seleccion-taskcodetwo/TASK-052/tarea.md        |  63 ----
+ .../seleccion-taskcodetwo/TASK-053/tarea.md        |  66 ----
+ .../seleccion-taskcodetwo/TASK-077/tarea.md        |  54 ----
+ .../seleccion-taskcodetwo/TASK-078/tarea.md        |  46 ---
+ .../seleccion-taskcodetwo/TASK-095/tarea.md        |  56 ----
+ .../seleccion-taskcodetwo/TASK-118/tarea.md        |  59 ----
+ .../seleccion-taskcodetwo/TASK-125/tarea.md        |  35 ---
+ .../seleccion-taskcodetwo/TASK-128/tarea.md        |  47 ---
+ .../seleccion-taskcodetwo/TASK-137/tarea.md        |  38 ---
+ crates/tc2/tests/hallazgos.rs                      |  38 +--
+ crates/tc2/tests/revision.rs                       |  11 +-
+ crates/tc2/tests/roadmap.rs                        |  19 ++
+ crates/tc2/tests/seleccion.rs                      |   3 +
+ tareas/01-en-diseno/TASK-169/tarea.md              |  52 ----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-169/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 146 +++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 346 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-169/tarea.md            | 207 ++++++++++++
+ tareas/04-terminadas/TASK-027/tarea.md             |   2 +-
+ 33 files changed, 895 insertions(+), 756 deletions(-)
+[2026-11-29 05:38:49] [OK   ] Merge completado: fix/task-169-regla-4d-menores-de-documentacion-tests -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-169-regla-4d-menores-de-documentacion-tests)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-29 05:38:49] [FIN  ] FIN: merge-fix -> develop (fix/task-169-regla-4d-menores-de-documentacion-tests) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-29 05:44:53] [INFO ] INICIO: create-feature (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v)
+[2026-11-29 05:44:55] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 05:44:56] [INFO ] Ya estamos en develop.
+[2026-11-29 05:44:57] [OK   ] Actualizamos develop
+[2026-11-29 05:44:58] [INFO ] La rama feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v no existe. Creandola desde develop...
+[2026-11-29 05:44:58] [OK   ] Rama feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v creada desde develop
+[2026-11-29 05:44:58] [OK   ] Rama activa final: feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v creada desde develop
+====================================================
+
+[2026-11-29 05:44:58] [FIN  ] FIN: create-feature (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 07:51:12] [INFO ] INICIO: update-feature (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v desde develop)
+[2026-11-29 07:51:13] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 07:51:14] [OK   ] Switched to branch develop
+[2026-11-29 07:51:15] [OK   ] Actualizamos develop
+[2026-11-29 07:51:17] [OK   ] Switched to branch feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v
+[2026-11-29 07:51:17] [OK   ] Update completado: develop -> feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v
+====================================================
+
+[2026-11-29 07:51:17] [FIN  ] FIN: update-feature (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 12:34:44] [INFO ] INICIO: merge-feature -> develop (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v)
+[2026-11-29 12:34:46] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 12:34:47] [OK   ] Switched to branch develop
+[2026-11-29 12:34:48] [OK   ] Actualizamos develop
+  Commits: 9678381 chore(TASK-114): peticion de revision ronda 3
+1422515 fix(TASK-114): estado de IMP-1, MEN-1 y MEN-2 de la ronda 2 y autorrevision
+ad148d0 fix(TASK-114): el test de los lanzadores de Windows ejercita PSModulePath y las barras
+b1d973e chore(TASK-114): estados de los menores de la ronda 1 y etiqueta de autorrevision
+ec69acc chore(TASK-114): peticion de revision ronda 2
+c532854 fix(TASK-114): autorrevision de la correccion de PSModulePath
+1d40b1c fix(TASK-114): tc2.ps1 usa los modulos de serie de su PowerShell
+bf536c2 fix(TASK-114): estado de los menores de la ronda 1 en informes y autorrevision
+ea573cc fix(TASK-114): menores de la ronda 1 de revision
+e44ae1f chore(TASK-114): peticion de revision ronda 1
+68c163b chore(TASK-114): resultado y autorrevision
+3a3c235 feat(TASK-114): git_en_fija_locale_y_prompt con un echo por variable
+1ff571e feat(TASK-114): git_en_fija_locale_y_prompt con printf, que en macOS printenv solo admite un nombre
+1b0401c feat(TASK-114): dos tests previos que fallaban en la CI de Linux y macOS
+0819840 feat(TASK-114): http_mock fuera de mod tests en github.rs para cargo fmt en Linux y macOS
+164c25d feat(TASK-114): toolsaweb fuera de mod tests para que cargo fmt la encuentre en Linux y macOS
+9c754ca feat(TASK-114): job lanzador-ensayo en release.yml para Windows, macOS y Linux
+237a879 feat(TASK-114): tests de xtask de los lanzadores del plugin
+14efe17 feat(TASK-114): lanzadores tc2.cmd y tc2.ps1 del plugin para Windows
+3e66107 feat(TASK-114): lanzador sh del plugin que ejecuta el tc2 de cli.lock
+7ce8d19 feat(TASK-114): la regla de TC2_BASE_URL de los instaladores en una funcion
+57d68a6 feat(TASK-114): los instaladores fallan si el sha256 no son 64 hex
+2bc6bd5 feat(TASK-114): compatible da el arreglo segun la direccion y quien gestiona tc2 (D1)
+7605c81 chore(TASK-114): tarea en curso
+ .gitattributes                                     |    7 +
+ .github/scripts/probar-lanzador.sh                 |  182 ++++
+ .github/workflows/release.yml                      |   84 +-
+ crates/tc2/src/grafo.rs                            |   18 +-
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |    8 +
+ crates/tc2/src/inventario.rs                       |    4 +
+ crates/tc2/src/lib.rs                              |    8 +-
+ crates/tc2/src/plataforma/github.rs                |   13 +-
+ crates/tc2/src/version.rs                          |   99 +-
+ crates/tc2/tests/init.rs                           |   13 +-
+ crates/tc2/tests/soporte.rs                        |    4 +-
+ docs/distribucion/instalar.md                      |    7 +-
+ instalar/install.ps1                               |   25 +-
+ instalar/install.sh                                |   31 +-
+ plugin/bin/tc2                                     |  309 ++++++
+ plugin/bin/tc2.cmd                                 |   45 +
+ plugin/bin/tc2.ps1                                 |  301 ++++++
+ tareas/01-en-diseno/TASK-114/tarea.md              |   44 -
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../TASK-114/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |  114 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  124 +++
+ .../informe-revision-2-code-quality-reviewer.md    |   79 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |   65 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 1132 ++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  950 ++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  817 ++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  818 ++++++++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      |  267 +++++
+ tareas/03-en-revision/TASK-114/tarea.md            |  282 +++++
+ xtask/src/instaladores.rs                          |   16 +-
+ xtask/src/lanzadores.rs                            |  880 +++++++++++++++
+ xtask/src/main.rs                                  |    2 +
+ xtask/src/workflows.rs                             |   20 +-
+ 39 files changed, 6686 insertions(+), 110 deletions(-)
+[2026-11-29 12:34:50] [OK   ] Merge completado: feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 24 commit(s) integrados en develop
+====================================================
+
+[2026-11-29 12:34:50] [FIN  ] FIN: merge-feature -> develop (feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-29 12:40:34] [INFO ] INICIO: create-fix (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d)
+[2026-11-29 12:40:35] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 12:40:36] [INFO ] Ya estamos en develop.
+[2026-11-29 12:40:37] [OK   ] Actualizamos develop
+[2026-11-29 12:40:37] [INFO ] La rama fix/task-117-seguimiento-de-f2-14-menores-aceptados-d no existe. Creandola desde develop...
+[2026-11-29 12:40:37] [OK   ] Rama fix/task-117-seguimiento-de-f2-14-menores-aceptados-d creada desde develop
+[2026-11-29 12:40:38] [OK   ] Rama activa final: fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-117-seguimiento-de-f2-14-menores-aceptados-d creada desde develop
+====================================================
+
+[2026-11-29 12:40:38] [FIN  ] FIN: create-fix (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-29 14:23:00] [INFO ] INICIO: update-fix (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d desde develop)
+[2026-11-29 14:23:01] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 14:23:02] [OK   ] Switched to branch develop
+[2026-11-29 14:23:04] [OK   ] Actualizamos develop
+[2026-11-29 14:23:05] [OK   ] Switched to branch fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
+[2026-11-29 14:23:05] [OK   ] Update completado: develop -> fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
+====================================================
+
+[2026-11-29 14:23:05] [FIN  ] FIN: update-fix (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 15:18:03] [INFO ] INICIO: merge-fix -> develop (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d)
+[2026-11-29 15:18:04] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 15:18:06] [OK   ] Switched to branch develop
+[2026-11-29 15:18:07] [OK   ] Actualizamos develop
+  Commits: b2bf7a8 chore(TASK-117): verificacion ligera ronda 1
+5a16d17 fix(TASK-117): instalar.md describe todos los casos de no-es-tc2 y linea 4D
+5f34956 chore(TASK-117): peticion de revision ronda 1
+f2096f0 fix(TASK-117): resultado y autorrevision
+2da1200 fix(TASK-117): menores aceptados de tc2 desinstalar (F2-14)
+b94a6c6 chore(TASK-117): tarea en curso
+ crates/tc2/src/desinstalar/maquina.rs              |  97 ++++-
+ crates/tc2/src/desinstalar/mod.rs                  |   9 +-
+ crates/tc2/src/desinstalar/proyecto.rs             |  26 +-
+ crates/tc2/src/init/aplicar.rs                     |   4 +-
+ crates/tc2/src/instalacion.rs                      |  11 +
+ crates/tc2/src/inventario.rs                       |   5 +-
+ crates/tc2/src/plan_dato.rs                        |   5 +-
+ crates/tc2/tests/comun/mod.rs                      |   6 +-
+ crates/tc2/tests/desinstalar.rs                    | 168 ++++++++-
+ crates/tc2/tests/init.rs                           |   2 +
+ docs/distribucion/instalar.md                      |  24 +-
+ tareas/01-en-diseno/TASK-117/tarea.md              |  48 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-117/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 132 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 416 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-117/tarea.md            | 147 ++++++++
+ 19 files changed, 1065 insertions(+), 91 deletions(-)
+[2026-11-29 15:18:09] [OK   ] Merge completado: fix/task-117-seguimiento-de-f2-14-menores-aceptados-d -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-11-29 15:18:09] [FIN  ] FIN: merge-fix -> develop (fix/task-117-seguimiento-de-f2-14-menores-aceptados-d) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-29 15:31:31] [INFO ] INICIO: create-fix (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de)
+[2026-11-29 15:31:33] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 15:31:35] [INFO ] Ya estamos en develop.
+[2026-11-29 15:31:36] [OK   ] Actualizamos develop
+[2026-11-29 15:31:37] [INFO ] La rama fix/task-119-seguimiento-de-f3-1-menores-aceptados-de no existe. Creandola desde develop...
+[2026-11-29 15:31:37] [OK   ] Rama fix/task-119-seguimiento-de-f3-1-menores-aceptados-de creada desde develop
+[2026-11-29 15:31:38] [OK   ] Rama activa final: fix/task-119-seguimiento-de-f3-1-menores-aceptados-de
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : rama fix/task-119-seguimiento-de-f3-1-menores-aceptados-de creada desde develop
+====================================================
+
+[2026-11-29 15:31:38] [FIN  ] FIN: create-fix (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-29 16:51:29] [INFO ] INICIO: update-fix (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de desde develop)
+[2026-11-29 16:51:30] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 16:51:31] [OK   ] Switched to branch develop
+[2026-11-29 16:51:33] [OK   ] Actualizamos develop
+[2026-11-29 16:51:35] [OK   ] Switched to branch fix/task-119-seguimiento-de-f3-1-menores-aceptados-de
+[2026-11-29 16:51:35] [OK   ] Update completado: develop -> fix/task-119-seguimiento-de-f3-1-menores-aceptados-de
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en fix/task-119-seguimiento-de-f3-1-menores-aceptados-de
+====================================================
+
+[2026-11-29 16:51:35] [FIN  ] FIN: update-fix (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-29 17:18:44] [INFO ] INICIO: merge-fix -> develop (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de)
+[2026-11-29 17:18:45] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 17:18:46] [OK   ] Switched to branch develop
+[2026-11-29 17:18:48] [OK   ] Actualizamos develop
+  Commits: 389c1a1 chore(TASK-119): peticion de revision ronda 1
+67752b8 fix(TASK-119): resultado y autorrevision
+7c4adaf fix(TASK-119): comillas y encadenado por shell, merge-base con error y separadores
+be6d086 chore(TASK-119): tarea en curso
+ crates/tc2/src/desinstalar/mod.rs                  |  10 +-
+ crates/tc2/src/doctor/estado.rs                    |   2 +
+ crates/tc2/src/init/aplicar.rs                     |   1 +
+ crates/tc2/src/init/inventario.rs                  |  77 ++-
+ crates/tc2/src/init/mod.rs                         |   5 +
+ crates/tc2/src/instalacion.rs                      | 153 +++++-
+ crates/tc2/tests/init.rs                           | 218 ++++++++-
+ tareas/01-en-diseno/TASK-119/tarea.md              |  46 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-119/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 531 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-119/tarea.md            | 128 +++++
+ 13 files changed, 1117 insertions(+), 82 deletions(-)
+[2026-11-29 17:18:49] [OK   ] Merge completado: fix/task-119-seguimiento-de-f3-1-menores-aceptados-de -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 4 commit(s) integrados en develop
+====================================================
+
+[2026-11-29 17:18:49] [FIN  ] FIN: merge-fix -> develop (fix/task-119-seguimiento-de-f3-1-menores-aceptados-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 17:19:19] [INFO ] INICIO: create-fix (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de)
+[2026-11-29 17:19:20] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 17:19:21] [INFO ] Ya estamos en develop.
+[2026-11-29 17:19:23] [OK   ] Actualizamos develop
+[2026-11-29 17:19:23] [INFO ] La rama fix/task-120-seguimiento-de-f3-2-menores-aceptados-de no existe. Creandola desde develop...
+[2026-11-29 17:19:24] [OK   ] Rama fix/task-120-seguimiento-de-f3-2-menores-aceptados-de creada desde develop
+[2026-11-29 17:19:24] [OK   ] Rama activa final: fix/task-120-seguimiento-de-f3-2-menores-aceptados-de
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-120-seguimiento-de-f3-2-menores-aceptados-de creada desde develop
+====================================================
+
+[2026-11-29 17:19:24] [FIN  ] FIN: create-fix (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 18:38:53] [INFO ] INICIO: update-fix (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de desde develop)
+[2026-11-29 18:38:54] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 18:38:55] [OK   ] Switched to branch develop
+[2026-11-29 18:38:56] [OK   ] Actualizamos develop
+[2026-11-29 18:38:57] [OK   ] Switched to branch fix/task-120-seguimiento-de-f3-2-menores-aceptados-de
+[2026-11-29 18:38:57] [OK   ] Update completado: develop -> fix/task-120-seguimiento-de-f3-2-menores-aceptados-de
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-120-seguimiento-de-f3-2-menores-aceptados-de
+====================================================
+
+[2026-11-29 18:38:57] [FIN  ] FIN: update-fix (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-29 20:58:25] [INFO ] INICIO: merge-fix -> develop (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de)
+[2026-11-29 20:58:26] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 20:58:27] [OK   ] Switched to branch develop
+[2026-11-29 20:58:28] [OK   ] Actualizamos develop
+  Commits: 617620e chore(TASK-120): peticion de revision ronda 3
+e46837c chore(TASK-120): ronda extra 3
+5c2eaa8 chore(TASK-120): autorrevision 4D ronda 2
+79dc7f1 fix(TASK-120): test del titulo plegado en la segunda via (IMP-2 ronda 2)
+61c0976 chore(TASK-120): peticion de revision ronda 2
+6720957 chore(TASK-120): autorrevision 4D ronda 2
+cb08b44 fix(TASK-120): hallazgos de la revision ronda 1
+e782066 chore(TASK-120): peticion de revision ronda 1
+0a9fde1 fix(TASK-120): resultado y autorrevision
+56820e2 fix(TASK-120): menores aceptados de tc2 import
+a429f62 chore(TASK-120): tarea en curso
+ crates/tc2/src/alta.rs                             |  70 +-
+ crates/tc2/src/estado/tareas.rs                    |   3 +-
+ crates/tc2/src/i18n/catalogo/importar.rs           |  20 +-
+ crates/tc2/src/importar/fichero.rs                 |  65 +-
+ crates/tc2/src/importar/mod.rs                     | 329 +++++++-
+ crates/tc2/src/lib.rs                              |  41 +-
+ crates/tc2/tests/importar.rs                       |  62 ++
+ .../F1-9-formato-de-tarea-plan-y-especificacion.md |   9 +
+ tareas/01-en-diseno/TASK-120/tarea.md              |  46 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-120/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  55 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  76 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  52 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  82 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  97 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 872 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 230 ++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 235 ++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 129 +++
+ tareas/03-en-revision/TASK-120/tarea.md            | 147 ++++
+ 22 files changed, 2566 insertions(+), 82 deletions(-)
+[2026-11-29 20:58:29] [OK   ] Merge completado: fix/task-120-seguimiento-de-f3-2-menores-aceptados-de -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-11-29 20:58:29] [FIN  ] FIN: merge-fix -> develop (fix/task-120-seguimiento-de-f3-2-menores-aceptados-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 20:58:59] [INFO ] INICIO: create-fix (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de)
+[2026-11-29 20:59:00] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 20:59:01] [INFO ] Ya estamos en develop.
+[2026-11-29 20:59:02] [OK   ] Actualizamos develop
+[2026-11-29 20:59:03] [INFO ] La rama fix/task-121-seguimiento-de-f3-3-menores-aceptados-de no existe. Creandola desde develop...
+[2026-11-29 20:59:03] [OK   ] Rama fix/task-121-seguimiento-de-f3-3-menores-aceptados-de creada desde develop
+[2026-11-29 20:59:04] [OK   ] Rama activa final: fix/task-121-seguimiento-de-f3-3-menores-aceptados-de
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-121-seguimiento-de-f3-3-menores-aceptados-de creada desde develop
+====================================================
+
+[2026-11-29 20:59:04] [FIN  ] FIN: create-fix (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 21:53:41] [INFO ] INICIO: update-fix (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de desde develop)
+[2026-11-29 21:53:42] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 21:53:43] [OK   ] Switched to branch develop
+[2026-11-29 21:53:44] [OK   ] Actualizamos develop
+[2026-11-29 21:53:45] [OK   ] Switched to branch fix/task-121-seguimiento-de-f3-3-menores-aceptados-de
+[2026-11-29 21:53:46] [OK   ] Update completado: develop -> fix/task-121-seguimiento-de-f3-3-menores-aceptados-de
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-121-seguimiento-de-f3-3-menores-aceptados-de
+====================================================
+
+[2026-11-29 21:53:46] [FIN  ] FIN: update-fix (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-29 22:22:17] [INFO ] INICIO: merge-fix -> develop (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de)
+[2026-11-29 22:22:18] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 22:22:19] [OK   ] Switched to branch develop
+[2026-11-29 22:22:21] [OK   ] Actualizamos develop
+  Commits: eadc156 chore(TASK-121): peticion de revision ronda 1
+efbc7f8 docs(TASK-121): criterios, resultado y autorrevision
+dc791ac fix(TASK-121): menores aceptados de F3-3 en next
+7eec4ad chore(TASK-121): tarea en curso
+ crates/tc2/src/estado/mod.rs                       |   2 +-
+ crates/tc2/src/estado/tareas.rs                    |  81 +++-
+ crates/tc2/src/grafo.rs                            |  60 ++-
+ crates/tc2/src/roadmap/zona.rs                     |   7 +-
+ crates/tc2/src/siguiente.rs                        |  22 ++
+ crates/tc2/src/situacion.rs                        |  36 +-
+ tareas/01-en-diseno/TASK-121/tarea.md              |  47 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-121/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 415 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-121/tarea.md            | 107 ++++++
+ 12 files changed, 744 insertions(+), 61 deletions(-)
+[2026-11-29 22:22:22] [OK   ] Merge completado: fix/task-121-seguimiento-de-f3-3-menores-aceptados-de -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 4 commit(s) integrados en develop
+====================================================
+
+[2026-11-29 22:22:22] [FIN  ] FIN: merge-fix -> develop (fix/task-121-seguimiento-de-f3-3-menores-aceptados-de) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-29 22:22:56] [INFO ] INICIO: create-feature (feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare)
+[2026-11-29 22:22:57] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 22:22:58] [INFO ] Ya estamos en develop.
+[2026-11-29 22:23:00] [OK   ] Actualizamos develop
+[2026-11-29 22:23:02] [INFO ] La rama feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare no existe. Creandola desde develop...
+[2026-11-29 22:23:04] [OK   ] Rama feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare creada desde develop
+[2026-11-29 22:23:06] [OK   ] Rama activa final: feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare)
+       RESULTADO : COMPLETADO
+       DURACION  : 11s
+       DETALLE   : rama feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare creada desde develop
+====================================================
+
+[2026-11-29 22:23:06] [FIN  ] FIN: create-feature (feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare) | resultado: COMPLETADO | duracion: 11s
+
+============================================================
+[2026-11-29 23:33:55] [INFO ] INICIO: update-feature (feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare desde develop)
+[2026-11-29 23:33:57] [OK   ] Conexion remota disponible (origin).
+[2026-11-29 23:33:58] [OK   ] Switched to branch develop
+[2026-11-29 23:33:59] [OK   ] Actualizamos develop
+[2026-11-29 23:34:00] [OK   ] Switched to branch feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
+[2026-11-29 23:34:00] [OK   ] Update completado: develop -> feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
+====================================================
+
+[2026-11-29 23:34:00] [FIN  ] FIN: update-feature (feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare desde develop) | resultado: COMPLETADO | duracion: 5s

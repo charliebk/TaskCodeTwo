@@ -1,26 +1,31 @@
 ---
-id: TASK-148c
+formato: 2
+id: "TASK-148c"
 titulo: "servidor HTTP de los tests con comun::http_mock (A8-11) (parte c de TASK-148)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-148-auditoria-4d-soporte-de-tests-compartido
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-148-auditoria-4d-soporte-de-tests-compartido"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 545027
 tokens_implementacion: 13813459
 tokens_revision: 2313428
-creado: 2026-11-23
-actualizado: 2026-11-24
-dependencias: [TASK-148b]
+creado: "2026-11-23"
+actualizado: "2026-11-24"
+dependencias: ["TASK-148b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

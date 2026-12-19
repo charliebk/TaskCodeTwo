@@ -1,26 +1,31 @@
 ---
-id: TASK-131
+formato: 2
+id: "TASK-131"
 titulo: "F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache"
-tipo: feature
+tipo: "feature"
 sprint: 11
-etiquetas: [panel, coste, metricas]
-complejidad: media
-modelo_sugerido: sonnet
-estado: planificada
+etiquetas: ["panel", "coste", "metricas"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-131-f11-3-coste-por-tarea-tarifas-por-modelo
+rama: "feature/task-131-f11-3-coste-por-tarea-tarifas-por-modelo"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-11-18
-actualizado: 2026-11-18
-dependencias: [TASK-130, TASK-058a]
+creado: "2026-11-18"
+actualizado: "2026-11-18"
+dependencias: ["TASK-130", "TASK-058a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

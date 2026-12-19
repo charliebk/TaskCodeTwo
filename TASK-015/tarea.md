@@ -1,26 +1,31 @@
 ---
-id: TASK-015
+formato: 2
+id: "TASK-015"
 titulo: "F1-13 ADR adaptador de plataforma GitHub y GitLab"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-015-f1-13-adr-adaptador-de-plataforma-github
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-015-f1-13-adr-adaptador-de-plataforma-github"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 473765
 tokens_implementacion: 29518586
 tokens_revision: 8098265
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-005]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-005"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

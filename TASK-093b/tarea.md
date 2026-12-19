@@ -1,26 +1,31 @@
 ---
-id: TASK-093b
+formato: 2
+id: "TASK-093b"
 titulo: "maquina (parte b de TASK-093)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: planificada
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
+rama: "feature/task-093-f9-10-desinstalacion-limpia-de-taskcode"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-12-18
-actualizado: 2026-12-18
-dependencias: [TASK-093a, TASK-219]
+creado: "2026-12-18"
+actualizado: "2026-12-18"
+dependencias: ["TASK-093a", "TASK-219"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

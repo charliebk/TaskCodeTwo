@@ -1,26 +1,31 @@
 ---
-id: TASK-144
+formato: 2
+id: "TASK-144"
 titulo: "Auditoria 4D: A6 estimacion, progreso, roadmap y tablero (6 IMPORTANTE)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-144-auditoria-4d-a6-estimacion-progreso-road
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-144-auditoria-4d-a6-estimacion-progreso-road"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1411378
 tokens_implementacion: 21799570
 tokens_revision: 14767061
-creado: 2026-11-23
-actualizado: 2026-11-25
+creado: "2026-11-23"
+actualizado: "2026-11-25"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

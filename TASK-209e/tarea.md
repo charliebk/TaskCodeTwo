@@ -1,26 +1,31 @@
 ---
-id: TASK-209e
+formato: 2
+id: "TASK-209e"
 titulo: "guias (parte e de TASK-209)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [cli, github]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["cli", "github"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-209-revision-local-y-cierre-sin-puertas
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-209-revision-local-y-cierre-sin-puertas"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 932557
 tokens_implementacion: 6128323
 tokens_revision: 1923781
-creado: 2026-12-16
-actualizado: 2026-12-17
-dependencias: [TASK-209d]
+creado: "2026-12-16"
+actualizado: "2026-12-17"
+dependencias: ["TASK-209d"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-179
+formato: 2
+id: "TASK-179"
 titulo: "descartar el codigo movido en los candidatos 4D"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [seguimiento-h7]
+etiquetas: ["seguimiento-h7"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-179-descartar-el-codigo-movido-en-los-candid
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-179-descartar-el-codigo-movido-en-los-candid"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 5680897
 tokens_revision: 1673106
-creado: 2026-12-02
-actualizado: 2026-12-10
+creado: "2026-12-02"
+actualizado: "2026-12-10"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-117
+formato: 2
+id: "TASK-117"
 titulo: "Seguimiento de F2-14: menores aceptados de tc2 desinstalar"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [distribucion, tests]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["distribucion", "tests"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-117-seguimiento-de-f2-14-menores-aceptados-d
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-117-seguimiento-de-f2-14-menores-aceptados-d"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 943101
 tokens_implementacion: 15252624
 tokens_revision: 9059685
-creado: 2026-11-17
-actualizado: 2026-11-29
+creado: "2026-11-17"
+actualizado: "2026-11-29"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

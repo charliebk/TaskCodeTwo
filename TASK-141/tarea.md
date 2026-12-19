@@ -1,26 +1,31 @@
 ---
-id: TASK-141
+formato: 2
+id: "TASK-141"
 titulo: "Auditoria 4D: A3 plan, importar y alta (5 IMPORTANTE)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2314328
 tokens_implementacion: 21749855
 tokens_revision: 10090939
-creado: 2026-11-23
-actualizado: 2026-11-24
+creado: "2026-11-23"
+actualizado: "2026-11-24"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

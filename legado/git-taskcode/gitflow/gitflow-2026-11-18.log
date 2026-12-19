@@ -1,0 +1,508 @@
+
+============================================================
+[2026-11-18 00:58:33] [INFO ] INICIO: update-feature (feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan desde develop)
+[2026-11-18 00:58:34] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 00:58:35] [OK   ] Switched to branch develop
+[2026-11-18 00:58:36] [OK   ] Actualizamos develop
+[2026-11-18 00:58:37] [OK   ] Switched to branch feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan
+[2026-11-18 00:58:37] [OK   ] Update completado: develop -> feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan
+====================================================
+
+[2026-11-18 00:58:37] [FIN  ] FIN: update-feature (feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-18 02:18:35] [INFO ] INICIO: merge-feature -> develop (feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan)
+[2026-11-18 02:18:37] [OK   ] Conexion remota disponible (origin).
+  Commits: 577022f docs(TASK-084): resultado
+ed42bd0 chore(TASK-084): verificacion ligera ronda 2
+6e85a67 docs(TASK-084): donde lee Claude Code settings.local.json con su cita y version
+5faa3cc chore(TASK-084): peticion de revision ronda 2
+f44ce49 docs(TASK-084): cita de settings.local.json y seguir en instalar.md y F1-17
+8d43627 fix(TASK-084): correcciones de la ronda 1 de revision
+0ca8ebf chore(TASK-084): informes de revision ronda 1
+4cc0c36 chore(TASK-084): peticion de revision ronda 1
+efee121 docs(TASK-084): autorrevision con rust-wasm-reviewer y code-quality-reviewer
+37f97c1 docs(TASK-084): adenda de F1-17 y status line en instalar.md
+47f812e feat(TASK-084): tc2 status --seguir y propuesta de la status line en init
+e058b03 feat(TASK-084): las transiciones refrescan el progreso en vivo
+0371de9 feat(TASK-084): linea de progreso y tc2 estado --stdin sin git
+e9cf891 feat(TASK-084): fichero de progreso y calculo puro
+29fee1d refactor(TASK-084): escribir_local en la huella con reintento del rename
+a9a5c7e chore(TASK-084): tarea en curso
+ crates/tc2/src/estado/frescura.rs                  |   14 +-
+ crates/tc2/src/huella.rs                           |  117 +-
+ crates/tc2/src/i18n/catalogo/mod.rs                |    2 +
+ crates/tc2/src/i18n/catalogo/progreso.rs           |    8 +
+ crates/tc2/src/i18n/catalogo/tablero.rs            |    4 +-
+ crates/tc2/src/identidad.rs                        |   12 +-
+ crates/tc2/src/init/inventario.rs                  |   32 +
+ crates/tc2/src/init/mod.rs                         |    3 +
+ crates/tc2/src/lib.rs                              |  186 +-
+ crates/tc2/src/main.rs                             |   33 +-
+ crates/tc2/src/progreso/calculo.rs                 |  258 +++
+ crates/tc2/src/progreso/fichero.rs                 |  313 +++
+ crates/tc2/src/progreso/linea.rs                   |  328 +++
+ crates/tc2/src/progreso/mod.rs                     |  667 ++++++
+ crates/tc2/src/tablero.rs                          |   33 +-
+ crates/tc2/src/toma/mod.rs                         |    9 +
+ crates/tc2/src/toma/operacion.rs                   |   13 +
+ crates/tc2/tests/progreso.rs                       |  753 +++++++
+ docs/adr/F1-17-progreso-y-estimacion.md            |    9 +
+ docs/distribucion/instalar.md                      |   74 +
+ tareas/01-en-diseno/TASK-084/tarea.md              |   57 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-084/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   37 +
+ .../informe-revision-2-code-quality-reviewer.md    |   41 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   34 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  152 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 2198 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  634 ++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  639 ++++++
+ tareas/03-en-revision/TASK-084/tarea.md            |  111 +
+ 32 files changed, 6695 insertions(+), 104 deletions(-)
+[2026-11-18 02:18:40] [OK   ] Merge completado: feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 16 commit(s) integrados en develop
+====================================================
+
+[2026-11-18 02:18:40] [FIN  ] FIN: merge-feature -> develop (feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-18 05:50:10] [INFO ] INICIO: create-feature (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu)
+[2026-11-18 05:50:11] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 05:50:11] [INFO ] Ya estamos en develop.
+[2026-11-18 05:50:12] [OK   ] Actualizamos develop
+[2026-11-18 05:50:13] [INFO ] La rama feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu no existe. Creandola desde develop...
+[2026-11-18 05:50:13] [OK   ] Rama feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu creada desde develop
+[2026-11-18 05:50:13] [OK   ] Rama activa final: feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu creada desde develop
+====================================================
+
+[2026-11-18 05:50:13] [FIN  ] FIN: create-feature (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-18 09:02:53] [INFO ] INICIO: update-feature (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu desde develop)
+[2026-11-18 09:02:55] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 09:02:55] [OK   ] Switched to branch develop
+[2026-11-18 09:02:58] [OK   ] Actualizamos develop
+[2026-11-18 09:03:01] [OK   ] Switched to branch feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu
+[2026-11-18 09:03:01] [OK   ] Update completado: develop -> feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 8s
+       DETALLE   : develop integrado en feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu
+====================================================
+
+[2026-11-18 09:03:01] [FIN  ] FIN: update-feature (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu desde develop) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-11-18 10:08:35] [INFO ] INICIO: merge-feature -> develop (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu)
+[2026-11-18 10:08:36] [OK   ] Conexion remota disponible (origin).
+  Commits: e6dd6af docs(TASK-082): resultado
+58e6dc5 chore(TASK-082): verificacion ligera ronda 1
+5bb2855 test(TASK-082): menores de la ronda 1 del solape (H1, H2, H3, R1-01, R1-03, R1-04)
+14ff1e6 fix(TASK-082): tope de diffs, avisos y nota del solape (H3)
+8a80e1c chore(TASK-082): informes de revision ronda 1
+c574e8d chore(TASK-082): peticion de revision ronda 1
+1866457 docs(TASK-082): autorrevision con rust-wasm-reviewer y code-quality-reviewer
+277a5b9 docs(TASK-082): adenda de F1-17 con las divergencias del solape sin zonas
+57bd1fb test(TASK-082): solape en start con dos clones y remoto bare (C1 a C10)
+7cece03 feat(TASK-082): aviso y nota de solape en stderr, saneados y con catalogo
+14bf30a feat(TASK-082): start calcula el solape y anade las claves solape a la linea
+6516ff0 feat(TASK-082): ficheros_de_rama con un solo git diff --name-only sin red
+d4f04e5 feat(TASK-082): nucleo puro del solape (modulo, cruzar y tareas en curso)
+25f3d0a chore(TASK-082): tarea en curso
+ crates/tc2/src/git/diff.rs                         |   30 +
+ crates/tc2/src/git/mod.rs                          |    2 +-
+ crates/tc2/src/i18n/catalogo/toma.rs               |   20 +
+ crates/tc2/src/lib.rs                              |   26 +-
+ crates/tc2/src/solape.rs                           |  745 ++++++++++++++
+ crates/tc2/src/toma/mod.rs                         |   76 +-
+ crates/tc2/src/toma/operacion.rs                   |   13 +
+ crates/tc2/tests/liberar.rs                        |   18 +-
+ crates/tc2/tests/solape.rs                         |  789 +++++++++++++++
+ docs/adr/F1-17-progreso-y-estimacion.md            |    5 +
+ tareas/00-planificadas/TASK-128/tarea.md           |   32 -
+ tareas/01-en-diseno/TASK-082/tarea.md              |   57 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-082/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   26 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   27 +
+ .../TASK-082/revision/menores-pendientes.md        |   12 +
+ .../peticion-revision-1-code-quality-reviewer.md   |   87 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1060 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-082/tarea.md            |  106 ++
+ tareas/ROADMAP.md                                  |    5 +-
+ 21 files changed, 3029 insertions(+), 107 deletions(-)
+[2026-11-18 10:08:44] [OK   ] Merge completado: feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu)
+       RESULTADO : COMPLETADO
+       DURACION  : 10s
+       DETALLE   : 14 commit(s) integrados en develop
+====================================================
+
+[2026-11-18 10:08:44] [FIN  ] FIN: merge-feature -> develop (feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu) | resultado: COMPLETADO | duracion: 10s
+
+============================================================
+[2026-11-18 10:24:05] [INFO ] INICIO: create-fix (fix/task-127-escrituras-de-estado-con-muchos-ficheros)
+[2026-11-18 10:24:07] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 10:24:07] [INFO ] Ya estamos en develop.
+[2026-11-18 10:24:08] [OK   ] Actualizamos develop
+[2026-11-18 10:24:10] [INFO ] La rama fix/task-127-escrituras-de-estado-con-muchos-ficheros no existe. Creandola desde develop...
+[2026-11-18 10:24:10] [OK   ] Rama fix/task-127-escrituras-de-estado-con-muchos-ficheros creada desde develop
+[2026-11-18 10:24:10] [OK   ] Rama activa final: fix/task-127-escrituras-de-estado-con-muchos-ficheros
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-127-escrituras-de-estado-con-muchos-ficheros)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama fix/task-127-escrituras-de-estado-con-muchos-ficheros creada desde develop
+====================================================
+
+[2026-11-18 10:24:10] [FIN  ] FIN: create-fix (fix/task-127-escrituras-de-estado-con-muchos-ficheros) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-18 11:10:55] [INFO ] INICIO: update-fix (fix/task-127-escrituras-de-estado-con-muchos-ficheros desde develop)
+[2026-11-18 11:10:57] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 11:10:58] [OK   ] Switched to branch develop
+[2026-11-18 11:10:59] [OK   ] Actualizamos develop
+[2026-11-18 11:11:01] [OK   ] Switched to branch fix/task-127-escrituras-de-estado-con-muchos-ficheros
+[2026-11-18 11:11:01] [OK   ] Update completado: develop -> fix/task-127-escrituras-de-estado-con-muchos-ficheros
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-127-escrituras-de-estado-con-muchos-ficheros desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en fix/task-127-escrituras-de-estado-con-muchos-ficheros
+====================================================
+
+[2026-11-18 11:11:01] [FIN  ] FIN: update-fix (fix/task-127-escrituras-de-estado-con-muchos-ficheros desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-18 14:53:57] [INFO ] INICIO: merge-fix -> develop (fix/task-127-escrituras-de-estado-con-muchos-ficheros)
+[2026-11-18 14:53:58] [OK   ] Conexion remota disponible (origin).
+  Commits: f08e4e9 docs(TASK-127): resultado
+b543a62 chore(TASK-127): peticion de revision ronda 4
+e764621 chore(TASK-127): ronda extra 4 y autorrevision
+cdbd5ba test(TASK-127): construir_commit rechaza shas incompletos con un git falso
+834affd chore(TASK-127): peticion de revision ronda 3
+fa39e43 chore(TASK-127): ronda extra y autorrevision
+eb0eb3d fix(TASK-127): hashear protege el control de un sha por fichero
+5ff21d3 chore(TASK-127): peticion de revision ronda 2
+0d318d5 chore(TASK-127): autorrevision ronda 2
+4589b99 fix(TASK-127): tests del fallo de git con stdin y del control de shas
+fb22e0f chore(TASK-127): peticion de revision ronda 1
+7d1963a chore(TASK-127): autorrevision
+22ffc96 fix(TASK-127): rutas e indice por stdin en commit-estado
+43333c7 chore(TASK-127): tarea en curso
+ crates/tc2/src/git/estado.rs                       | 245 ++++++++++++--
+ crates/tc2/src/git/puerto.rs                       | 121 ++++++-
+ crates/tc2/src/i18n/catalogo/git.rs                |   4 +-
+ crates/tc2/tests/estado_casos.rs                   |  77 +++++
+ crates/tc2/tests/progreso.rs                       |   6 +-
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   |   1 +
+ tareas/01-en-diseno/TASK-127/tarea.md              |  44 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-127/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  62 ++++
+ .../informe-revision-1-rust-wasm-reviewer.md       | Bin 0 -> 2889 bytes
+ .../informe-revision-2-code-quality-reviewer.md    |  61 ++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  69 ++++
+ .../informe-revision-3-code-quality-reviewer.md    |  55 ++++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  43 +++
+ .../informe-revision-4-code-quality-reviewer.md    |  21 ++
+ .../informe-revision-4-rust-wasm-reviewer.md       |  21 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  75 +++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 366 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 248 ++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 243 ++++++++++++++
+ .../peticion-revision-3-code-quality-reviewer.md   | 201 +++++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 196 +++++++++++
+ .../peticion-revision-4-code-quality-reviewer.md   | 187 +++++++++++
+ .../peticion-revision-4-rust-wasm-reviewer.md      | 184 +++++++++++
+ tareas/03-en-revision/TASK-127/tarea.md            |  85 +++++
+ 26 files changed, 2538 insertions(+), 77 deletions(-)
+[2026-11-18 14:54:10] [OK   ] Merge completado: fix/task-127-escrituras-de-estado-con-muchos-ficheros -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-127-escrituras-de-estado-con-muchos-ficheros)
+       RESULTADO : COMPLETADO
+       DURACION  : 13s
+       DETALLE   : 14 commit(s) integrados en develop
+====================================================
+
+[2026-11-18 14:54:10] [FIN  ] FIN: merge-fix -> develop (fix/task-127-escrituras-de-estado-con-muchos-ficheros) | resultado: COMPLETADO | duracion: 13s
+
+============================================================
+[2026-11-18 15:01:08] [INFO ] INICIO: create-fix (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so)
+[2026-11-18 15:01:09] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 15:01:09] [INFO ] Ya estamos en develop.
+[2026-11-18 15:01:10] [OK   ] Actualizamos develop
+[2026-11-18 15:01:13] [INFO ] La rama fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so no existe. Creandola desde develop...
+[2026-11-18 15:01:13] [OK   ] Rama fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so creada desde develop
+[2026-11-18 15:01:13] [OK   ] Rama activa final: fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so creada desde develop
+====================================================
+
+[2026-11-18 15:01:13] [FIN  ] FIN: create-fix (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-18 16:33:20] [INFO ] INICIO: update-fix (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so desde develop)
+[2026-11-18 16:33:21] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 16:33:21] [OK   ] Switched to branch develop
+[2026-11-18 16:33:22] [OK   ] Actualizamos develop
+[2026-11-18 16:33:24] [OK   ] Switched to branch fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so
+[2026-11-18 16:33:24] [OK   ] Update completado: develop -> fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so
+====================================================
+
+[2026-11-18 16:33:24] [FIN  ] FIN: update-fix (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-18 17:18:47] [INFO ] INICIO: merge-fix -> develop (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so)
+[2026-11-18 17:18:48] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 17:18:49] [ERROR] No se pudo cambiar a develop.
+[2026-11-18 17:18:50] [FIN  ] FIN: merge-fix -> develop (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so) | resultado: ERROR (codigo 1) | duracion: 3s
+
+============================================================
+[2026-11-18 17:40:28] [INFO ] INICIO: merge-fix -> develop (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so)
+[2026-11-18 17:40:30] [OK   ] Conexion remota disponible (origin).
+  Commits: 292a901 docs(TASK-128): resultado
+508000a chore(TASK-128): verificacion ligera ronda 1
+5bd3020 test(TASK-128): progreso=sin-anterior en start y en una transicion
+9a5bcd2 chore(TASK-128): peticion de revision ronda 1
+6fdb491 chore(TASK-128): autorrevision
+78f965e fix(TASK-128): el anterior del progreso es el fichero que habia, byte a byte
+9df6b42 fix(TASK-128): sin aviso de solape contra uno mismo y textos al catalogo
+06a1d7d chore(TASK-128): tarea en curso
+ crates/tc2/src/i18n/catalogo/toma.rs               |   8 +
+ crates/tc2/src/lib.rs                              |  14 +-
+ crates/tc2/src/progreso/fichero.rs                 |  97 +++-
+ crates/tc2/src/progreso/mod.rs                     |  16 +-
+ crates/tc2/src/solape.rs                           | 101 +++-
+ crates/tc2/src/toma/mod.rs                         |  26 +-
+ crates/tc2/tests/liberar.rs                        |  18 +-
+ crates/tc2/tests/progreso.rs                       |  47 +-
+ crates/tc2/tests/solape.rs                         |  66 ++-
+ docs/adr/F1-17-progreso-y-estimacion.md            |   5 +
+ docs/plan/PLAN-TASKCODE-2.md                       |  17 -
+ tareas/00-planificadas/TASK-129/tarea.md           |  34 --
+ tareas/00-planificadas/TASK-130/tarea.md           |  34 --
+ tareas/00-planificadas/TASK-131/tarea.md           |  34 --
+ tareas/00-planificadas/TASK-132/tarea.md           |  34 --
+ tareas/00-planificadas/TASK-133/tarea.md           |  36 --
+ tareas/00-planificadas/TASK-134/tarea.md           |  35 --
+ tareas/00-planificadas/TASK-135/tarea.md           |  34 --
+ tareas/00-planificadas/TASK-136/tarea.md           |  34 --
+ tareas/01-en-diseno/TASK-128/tarea.md              |  45 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-128/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  21 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  21 +
+ .../TASK-128/revision/menores-pendientes.md        |   8 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  83 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 573 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-128/tarea.md            |  72 +++
+ tareas/ROADMAP.md                                  |  44 +-
+ 29 files changed, 1116 insertions(+), 441 deletions(-)
+[2026-11-18 17:40:34] [OK   ] Merge completado: fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-11-18 17:40:34] [FIN  ] FIN: merge-fix -> develop (fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-18 17:43:05] [INFO ] INICIO: create-fix (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie)
+[2026-11-18 17:43:06] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 17:43:06] [INFO ] Ya estamos en develop.
+[2026-11-18 17:43:07] [OK   ] Actualizamos develop
+[2026-11-18 17:43:08] [INFO ] La rama fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie no existe. Creandola desde develop...
+[2026-11-18 17:43:08] [OK   ] Rama fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie creada desde develop
+[2026-11-18 17:43:09] [OK   ] Rama activa final: fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie creada desde develop
+====================================================
+
+[2026-11-18 17:43:09] [FIN  ] FIN: create-fix (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-18 18:11:14] [INFO ] INICIO: update-fix (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie desde develop)
+[2026-11-18 18:11:16] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 18:11:16] [OK   ] Switched to branch develop
+[2026-11-18 18:11:18] [OK   ] Actualizamos develop
+[2026-11-18 18:11:20] [OK   ] Switched to branch fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie
+[2026-11-18 18:11:20] [OK   ] Update completado: develop -> fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie
+====================================================
+
+[2026-11-18 18:11:20] [FIN  ] FIN: update-fix (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-18 20:14:52] [INFO ] INICIO: merge-fix -> develop (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie)
+[2026-11-18 20:14:54] [OK   ] Conexion remota disponible (origin).
+  Commits: 4ebd689 chore(TASK-125): veredicto ronda 1
+1934e9e docs(TASK-125): resultado
+138d4a4 chore(TASK-125): peticion de revision ronda 1
+4194447 chore(TASK-125): autorrevision
+d52d640 fix(TASK-125): quitar situacion::actividad, la copia vieja de la regla
+6345b36 chore(TASK-125): tarea en curso
+ .taskcode/config.yml                               |   5 +-
+ crates/tc2/src/ciclo/liberar.rs                    |   3 +
+ crates/tc2/src/situacion.rs                        |  28 ++---
+ tareas/01-en-diseno/TASK-125/tarea.md              |  44 -------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-125/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  35 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 133 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-125/tarea.md            |  59 +++++++++
+ 9 files changed, 240 insertions(+), 67 deletions(-)
+[2026-11-18 20:14:59] [OK   ] Merge completado: fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-11-18 20:14:59] [FIN  ] FIN: merge-fix -> develop (fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-18 20:23:43] [INFO ] INICIO: create-feature (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i)
+[2026-11-18 20:23:44] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 20:23:44] [INFO ] Ya estamos en develop.
+[2026-11-18 20:23:45] [OK   ] Actualizamos develop
+[2026-11-18 20:23:46] [INFO ] La rama feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i no existe. Creandola desde develop...
+[2026-11-18 20:23:47] [OK   ] Rama feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i creada desde develop
+[2026-11-18 20:23:47] [OK   ] Rama activa final: feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i creada desde develop
+====================================================
+
+[2026-11-18 20:23:47] [FIN  ] FIN: create-feature (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-18 21:54:29] [INFO ] INICIO: update-feature (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i desde develop)
+[2026-11-18 21:54:33] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 21:54:34] [OK   ] Switched to branch develop
+[2026-11-18 21:54:37] [OK   ] Actualizamos develop
+[2026-11-18 21:54:42] [OK   ] Switched to branch feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i
+[2026-11-18 21:54:43] [OK   ] Update completado: develop -> feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 15s
+       DETALLE   : develop integrado en feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i
+====================================================
+
+[2026-11-18 21:54:44] [FIN  ] FIN: update-feature (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i desde develop) | resultado: COMPLETADO | duracion: 16s
+
+============================================================
+[2026-11-18 23:38:39] [INFO ] INICIO: merge-feature -> develop (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i)
+[2026-11-18 23:38:41] [OK   ] Conexion remota disponible (origin).
+  Commits: 4d27922 docs(TASK-118): resultado
+fc18416 chore(TASK-118): verificacion ligera ronda 2
+23e2133 docs(TASK-118): la adenda de F1-5 cuenta cuando se fijan los ajustes de merge de GitLab
+44b2505 chore(TASK-118): peticion de revision ronda 2
+29d24a7 chore(TASK-118): autorrevision ronda 2
+ad859f7 fix(TASK-118): la segunda ronda de GitLab en init parte de los ajustes ya puestos
+b9f6621 fix(TASK-118): GitLab completa una puerta a medias y precisa las ADR
+1cdd6cd chore(TASK-118): peticion de revision ronda 1
+34a6b7b chore(TASK-118): autorrevision
+a7f212e feat(TASK-118): adenda de aplicar-puertas en F1-5 y F1-13
+ce027ac feat(TASK-118): aplicar las puertas desde tc2 init --aplicar-puertas
+eef310d chore(TASK-118): tarea en curso
+ crates/tc2/esquemas/config.schema.json             |    5 +
+ crates/tc2/src/config/claves.rs                    |    5 +
+ crates/tc2/src/config/mod.rs                       |    4 +
+ crates/tc2/src/i18n/catalogo/init.rs               |   24 +-
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   10 +
+ crates/tc2/src/init/aplicar.rs                     |   16 +-
+ crates/tc2/src/init/inventario.rs                  |  216 ++-
+ crates/tc2/src/init/mod.rs                         |  173 +-
+ crates/tc2/src/plataforma/github.rs                |  104 +-
+ crates/tc2/src/plataforma/gitlab.rs                |  332 +++-
+ crates/tc2/src/plataforma/mod.rs                   |  137 +-
+ crates/tc2/src/plataforma/puertas.rs               |  196 ++-
+ crates/tc2/tests/init.rs                           |  574 ++++++-
+ crates/tc2/tests/plataforma.rs                     |   87 +
+ crates/tc2/tests/plataforma_gitlab.rs              |  238 +++
+ docs/adr/F1-13-adaptador-de-plataforma.md          |    2 +-
+ docs/adr/F1-5-puertas-en-github.md                 |   65 +
+ tareas/01-en-diseno/TASK-118/tarea.md              |   45 -
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../TASK-118/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   56 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   53 +
+ .../informe-revision-2-code-quality-reviewer.md    |   21 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   21 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  167 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1737 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  335 ++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  331 ++++
+ tareas/03-en-revision/TASK-118/tarea.md            |   83 +
+ 33 files changed, 4923 insertions(+), 114 deletions(-)
+[2026-11-18 23:38:46] [OK   ] Merge completado: feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-11-18 23:38:46] [FIN  ] FIN: merge-feature -> develop (feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-18 23:48:30] [INFO ] INICIO: create-feature (feature/task-036-f4-1-plan-con-brainstorm-de-roles)
+[2026-11-18 23:48:32] [OK   ] Conexion remota disponible (origin).
+[2026-11-18 23:48:33] [INFO ] Ya estamos en develop.
+[2026-11-18 23:48:34] [OK   ] Actualizamos develop
+[2026-11-18 23:48:35] [INFO ] La rama feature/task-036-f4-1-plan-con-brainstorm-de-roles no existe. Creandola desde develop...
+[2026-11-18 23:48:35] [OK   ] Rama feature/task-036-f4-1-plan-con-brainstorm-de-roles creada desde develop
+[2026-11-18 23:48:36] [OK   ] Rama activa final: feature/task-036-f4-1-plan-con-brainstorm-de-roles
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-036-f4-1-plan-con-brainstorm-de-roles)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama feature/task-036-f4-1-plan-con-brainstorm-de-roles creada desde develop
+====================================================
+
+[2026-11-18 23:48:36] [FIN  ] FIN: create-feature (feature/task-036-f4-1-plan-con-brainstorm-de-roles) | resultado: COMPLETADO | duracion: 6s

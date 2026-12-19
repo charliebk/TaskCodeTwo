@@ -1,26 +1,31 @@
 ---
-id: TASK-171
+formato: 2
+id: "TASK-171"
 titulo: "F9-0 Rectificar el H9: piloto unico en Topoplanet"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1047565
 tokens_implementacion: 2949884
 tokens_revision: 1216081
-creado: 2026-12-01
-actualizado: 2026-12-01
+creado: "2026-12-01"
+actualizado: "2026-12-01"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

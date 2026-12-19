@@ -1,26 +1,31 @@
 ---
-id: TASK-128
+formato: 2
+id: "TASK-128"
 titulo: "Seguimiento de F3-11 y F3-12: aviso de solape contra uno mismo, textos al catalogo y test intermitente de progreso"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [solape, progreso]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["solape", "progreso"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-128-seguimiento-de-f3-11-y-f3-12-aviso-de-so"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1157361
 tokens_implementacion: 20000464
 tokens_revision: 4873148
-creado: 2026-11-18
-actualizado: 2026-11-18
+creado: "2026-11-18"
+actualizado: "2026-11-18"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

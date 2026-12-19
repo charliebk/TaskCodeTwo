@@ -1,26 +1,31 @@
 ---
-id: TASK-209a
+formato: 2
+id: "TASK-209a"
 titulo: "modo de revision y review local (parte a de TASK-209)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [cli, github]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["cli", "github"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-209-revision-local-y-cierre-sin-puertas
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-209-revision-local-y-cierre-sin-puertas"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2200900
 tokens_implementacion: 24467622
 tokens_revision: 11951317
-creado: 2026-12-16
-actualizado: 2026-12-17
+creado: "2026-12-16"
+actualizado: "2026-12-17"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

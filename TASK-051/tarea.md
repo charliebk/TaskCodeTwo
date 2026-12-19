@@ -1,26 +1,31 @@
 ---
-id: TASK-051
+formato: 2
+id: "TASK-051"
 titulo: "F6-5 Hallazgos estructurados"
-tipo: feature
+tipo: "feature"
 sprint: 6
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-051-f6-5-hallazgos-estructurados
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-051-f6-5-hallazgos-estructurados"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2257604
 tokens_implementacion: 46031187
 tokens_revision: 5995294
-creado: 2026-11-14
-actualizado: 2026-11-22
-dependencias: [TASK-050]
+creado: "2026-11-14"
+actualizado: "2026-11-22"
+dependencias: ["TASK-050"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

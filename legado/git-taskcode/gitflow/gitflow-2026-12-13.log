@@ -1,0 +1,931 @@
+
+============================================================
+[2026-12-13 00:05:14] [INFO ] INICIO: update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop)
+[2026-12-13 00:05:15] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 00:05:16] [OK   ] Switched to branch develop
+[2026-12-13 00:05:17] [OK   ] Actualizamos develop
+[2026-12-13 00:05:18] [OK   ] Switched to branch feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+[2026-12-13 00:05:18] [OK   ] Update completado: develop -> feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+
+[2026-12-13 00:05:18] [FIN  ] FIN: update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 00:39:00] [INFO ] INICIO: merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+[2026-12-13 00:39:01] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 00:39:02] [OK   ] Switched to branch develop
+[2026-12-13 00:39:03] [OK   ] Actualizamos develop
+  Commits: 0cb9626c chore(TASK-066c): peticion de revision ronda 1
+879efb21 chore(TASK-066c): criterios y autorrevision
+3dc39af1 test(TASK-066c): la heredada con actividad reciente prueba que no espera dias
+9d9fcfc0 test(TASK-066c): fases de solape, abandono y merge en el recorrido de tres personas
+ba828ccd chore(TASK-066c): tarea en curso
+53e46fda merge(TASK-066c): develop en feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona para seguir con la parte
+ crates/tc2/tests/comun/mod.rs                      |   1 +
+ crates/tc2/tests/comun/remoto.rs                   |  28 +-
+ crates/tc2/tests/comun/terminar.rs                 | 148 +++++++++
+ crates/tc2/tests/equipo.rs                         | 341 ++++++++++++++++++++-
+ crates/tc2/tests/solape.rs                         |  16 +-
+ crates/tc2/tests/terminar.rs                       | 106 +------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-066c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  99 ++++++
+ .../TASK-066c/tarea.md                             |  18 +-
+ 11 files changed, 654 insertions(+), 131 deletions(-)
+[2026-12-13 00:39:04] [OK   ] Merge completado: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 00:39:04] [FIN  ] FIN: merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 00:46:36] [INFO ] INICIO: create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+[2026-12-13 00:46:38] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 00:46:39] [INFO ] Ya estamos en develop.
+[2026-12-13 00:46:40] [OK   ] Actualizamos develop
+[2026-12-13 00:46:41] [INFO ] La rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona ya existe localmente. Cambiando a ella...
+[2026-12-13 00:46:41] [OK   ] Switched to branch feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+[2026-12-13 00:46:41] [OK   ] Rama activa final: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona creada desde develop
+====================================================
+
+[2026-12-13 00:46:41] [FIN  ] FIN: create-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 01:34:44] [INFO ] INICIO: update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop)
+[2026-12-13 01:34:45] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 01:34:46] [OK   ] Switched to branch develop
+[2026-12-13 01:34:47] [OK   ] Actualizamos develop
+[2026-12-13 01:34:48] [OK   ] Switched to branch feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+[2026-12-13 01:34:48] [OK   ] Update completado: develop -> feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
+====================================================
+
+[2026-12-13 01:34:48] [FIN  ] FIN: update-feature (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 02:03:18] [INFO ] INICIO: merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+[2026-12-13 02:03:19] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 02:03:20] [OK   ] Switched to branch develop
+[2026-12-13 02:03:21] [OK   ] Actualizamos develop
+  Commits: ffc67789 chore(TASK-066d): verificacion ligera ronda 1
+b5aa0d0f fix(TASK-066d): documentacion de a_la_vez y hasta_no_agotada separada (MEN-1)
+0c79bbfc chore(TASK-066d): peticion de revision ronda 1
+9cffbd28 chore(TASK-066d): criterios y autorrevision
+0da3a0e5 test(TASK-066d): tres altas a la vez e identidad real contra GitHub
+f56704ed chore(TASK-066d): tarea en curso
+210fa188 merge(TASK-066d): develop en feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona para seguir con la parte
+ crates/tc2/tests/agente_git/equipo.rs              | 195 +++++++++++++++++++++
+ crates/tc2/tests/agente_git/mod.rs                 |  60 +++++--
+ crates/tc2/tests/comun/mod.rs                      |  16 ++
+ crates/tc2/tests/equipo.rs                         |  27 +--
+ crates/tc2/tests/plataforma_e2e.rs                 | 172 ++++++++++++++----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-066d/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  96 ++++++++++
+ .../TASK-066d/tarea.md                             |  25 ++-
+ 10 files changed, 556 insertions(+), 63 deletions(-)
+[2026-12-13 02:03:22] [OK   ] Merge completado: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 02:03:22] [FIN  ] FIN: merge-feature -> develop (feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 02:07:22] [INFO ] INICIO: create-feature (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p)
+[2026-12-13 02:07:23] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 02:07:24] [INFO ] Ya estamos en develop.
+[2026-12-13 02:07:24] [OK   ] Actualizamos develop
+[2026-12-13 02:07:25] [INFO ] La rama feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p no existe. Creandola desde develop...
+[2026-12-13 02:07:25] [OK   ] Rama feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p creada desde develop
+[2026-12-13 02:07:25] [OK   ] Rama activa final: feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p creada desde develop
+====================================================
+
+[2026-12-13 02:07:26] [FIN  ] FIN: create-feature (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 03:20:26] [INFO ] INICIO: update-feature (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p desde develop)
+[2026-12-13 03:20:28] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 03:20:29] [OK   ] Switched to branch develop
+[2026-12-13 03:20:30] [OK   ] Actualizamos develop
+[2026-12-13 03:20:31] [OK   ] Switched to branch feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p
+[2026-12-13 03:20:31] [OK   ] Update completado: develop -> feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p
+====================================================
+
+[2026-12-13 03:20:31] [FIN  ] FIN: update-feature (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 03:47:26] [INFO ] INICIO: merge-feature -> develop (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p)
+[2026-12-13 03:47:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 03:47:28] [OK   ] Switched to branch develop
+[2026-12-13 03:47:29] [OK   ] Actualizamos develop
+  Commits: 943efff7 chore(TASK-188): peticion de revision ronda 1
+4b799655 chore(TASK-188): criterios y autorrevision
+e2aa108d test(TASK-188): tres altas a la vez e identidad real contra GitLab
+e5222556 chore(TASK-188): tarea en curso
+ crates/tc2/tests/plataforma_gitlab_e2e.rs          | 168 ++++++++++++++++-----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-188/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  87 +++++++++++
+ .../TASK-188/tarea.md                              |  18 ++-
+ 6 files changed, 260 insertions(+), 41 deletions(-)
+[2026-12-13 03:47:30] [OK   ] Merge completado: feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 4 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 03:47:30] [FIN  ] FIN: merge-feature -> develop (feature/task-188-variantes-reales-gitlab-y-limite-f2-13-p) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 03:55:42] [INFO ] INICIO: create-feature (feature/task-067-f9-5-prueba-de-seguridad)
+[2026-12-13 03:55:43] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 03:55:44] [INFO ] Ya estamos en develop.
+[2026-12-13 03:55:45] [OK   ] Actualizamos develop
+[2026-12-13 03:55:46] [INFO ] La rama feature/task-067-f9-5-prueba-de-seguridad no existe. Creandola desde develop...
+[2026-12-13 03:55:46] [OK   ] Rama feature/task-067-f9-5-prueba-de-seguridad creada desde develop
+[2026-12-13 03:55:46] [OK   ] Rama activa final: feature/task-067-f9-5-prueba-de-seguridad
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-067-f9-5-prueba-de-seguridad)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-067-f9-5-prueba-de-seguridad creada desde develop
+====================================================
+
+[2026-12-13 03:55:46] [FIN  ] FIN: create-feature (feature/task-067-f9-5-prueba-de-seguridad) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 04:45:08] [INFO ] INICIO: update-feature (feature/task-067-f9-5-prueba-de-seguridad desde develop)
+[2026-12-13 04:45:09] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 04:45:10] [OK   ] Switched to branch develop
+[2026-12-13 04:45:11] [OK   ] Actualizamos develop
+[2026-12-13 04:45:12] [OK   ] Switched to branch feature/task-067-f9-5-prueba-de-seguridad
+[2026-12-13 04:45:13] [OK   ] Update completado: develop -> feature/task-067-f9-5-prueba-de-seguridad
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-067-f9-5-prueba-de-seguridad desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-067-f9-5-prueba-de-seguridad
+====================================================
+
+[2026-12-13 04:45:13] [FIN  ] FIN: update-feature (feature/task-067-f9-5-prueba-de-seguridad desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-13 05:16:28] [INFO ] INICIO: merge-feature -> develop (feature/task-067-f9-5-prueba-de-seguridad)
+[2026-12-13 05:16:30] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 05:16:31] [OK   ] Switched to branch develop
+[2026-12-13 05:16:32] [OK   ] Actualizamos develop
+  Commits: 3e1c700c chore(TASK-067a): peticion de revision ronda 1
+149a037c update(feature): develop -> feature/task-067-f9-5-prueba-de-seguridad
+966a2d25 chore(TASK-067a): autorrevision
+f79e3bef feat(TASK-067a): ningun git de tc2 ejecuta hooks; prueba F9-5 de ejecucion
+3a95a5f2 chore(TASK-067a): tarea en curso
+ crates/tc2/src/git/estado.rs                       |  12 +-
+ crates/tc2/src/git/puerto.rs                       |   8 +
+ crates/tc2/tests/actualizar_proyecto.rs            |  66 +++--
+ crates/tc2/tests/agente_git/equipo.rs              |  33 +--
+ crates/tc2/tests/comun/catalogo.rs                 | 115 ++++++++
+ crates/tc2/tests/comun/mod.rs                      |   2 +
+ crates/tc2/tests/comun/verificacion.rs             | 202 ++++++++++++++
+ crates/tc2/tests/fixtures/inyeccion/casos.json     |  87 ++++++
+ crates/tc2/tests/inyeccion.rs                      |  93 +------
+ crates/tc2/tests/seguridad.rs                      | 291 +++++++++++++++++++++
+ crates/tc2/tests/verificar.rs                      | 181 +------------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-067a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  88 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 166 ++++++++++++
+ .../TASK-067a/tarea.md                             |  12 +-
+ 18 files changed, 1106 insertions(+), 306 deletions(-)
+[2026-12-13 05:16:33] [OK   ] Merge completado: feature/task-067-f9-5-prueba-de-seguridad -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-067-f9-5-prueba-de-seguridad)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 05:16:33] [FIN  ] FIN: merge-feature -> develop (feature/task-067-f9-5-prueba-de-seguridad) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 05:17:27] [INFO ] INICIO: create-feature (feature/task-067-f9-5-prueba-de-seguridad)
+[2026-12-13 05:17:28] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 05:17:29] [INFO ] Ya estamos en develop.
+[2026-12-13 05:17:30] [OK   ] Actualizamos develop
+[2026-12-13 05:17:31] [INFO ] La rama feature/task-067-f9-5-prueba-de-seguridad ya existe localmente. Cambiando a ella...
+[2026-12-13 05:17:31] [OK   ] Switched to branch feature/task-067-f9-5-prueba-de-seguridad
+[2026-12-13 05:17:31] [OK   ] Rama activa final: feature/task-067-f9-5-prueba-de-seguridad
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-067-f9-5-prueba-de-seguridad)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-067-f9-5-prueba-de-seguridad creada desde develop
+====================================================
+
+[2026-12-13 05:17:31] [FIN  ] FIN: create-feature (feature/task-067-f9-5-prueba-de-seguridad) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 05:49:52] [INFO ] INICIO: update-feature (feature/task-067-f9-5-prueba-de-seguridad desde develop)
+[2026-12-13 05:49:53] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 05:49:54] [OK   ] Switched to branch develop
+[2026-12-13 05:49:55] [OK   ] Actualizamos develop
+[2026-12-13 05:49:56] [OK   ] Switched to branch feature/task-067-f9-5-prueba-de-seguridad
+[2026-12-13 05:49:56] [OK   ] Update completado: develop -> feature/task-067-f9-5-prueba-de-seguridad
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-067-f9-5-prueba-de-seguridad desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-067-f9-5-prueba-de-seguridad
+====================================================
+
+[2026-12-13 05:49:56] [FIN  ] FIN: update-feature (feature/task-067-f9-5-prueba-de-seguridad desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 06:52:20] [INFO ] INICIO: merge-feature -> develop (feature/task-067-f9-5-prueba-de-seguridad)
+[2026-12-13 06:52:21] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 06:52:23] [OK   ] Switched to branch develop
+[2026-12-13 06:52:24] [OK   ] Actualizamos develop
+  Commits: ef35c3f2 chore(TASK-067b): peticion de revision ronda 2
+e4c9f78e fix(TASK-067b): correcciones de la ronda 1
+4edb9e16 chore(TASK-067b): peticion de revision ronda 1
+b49a8e60 chore(TASK-067b): autorrevision
+79d9cb7b feat(TASK-067b): F9-5 puertas: config relajada del PR y aprobacion falsificada
+e107911b chore(TASK-067b): tarea en curso
+d034f7fc merge(TASK-067b): develop en feature/task-067-f9-5-prueba-de-seguridad para seguir con la parte
+ crates/tc2/tests/comun/catalogo.rs                 |   7 +-
+ crates/tc2/tests/fixtures/inyeccion/casos.json     |  21 +++
+ crates/tc2/tests/seguridad.rs                      |  60 +++++++-
+ crates/tc2/tests/terminar.rs                       |  64 +++++++++
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |  45 ++++++
+ tareas/01-en-diseno/TASK-067b/tarea.md             |  41 ------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-067b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  39 +++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  32 +++++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++++
+ .../peticion-revision-1-code-quality-reviewer.md   | 139 ++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  92 ++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 158 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 158 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-067b/tarea.md           |  60 ++++++++
+ 17 files changed, 925 insertions(+), 47 deletions(-)
+[2026-12-13 06:52:25] [OK   ] Merge completado: feature/task-067-f9-5-prueba-de-seguridad -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-067-f9-5-prueba-de-seguridad)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 06:52:25] [FIN  ] FIN: merge-feature -> develop (feature/task-067-f9-5-prueba-de-seguridad) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 06:56:53] [INFO ] INICIO: create-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m)
+[2026-12-13 06:56:54] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 06:56:55] [INFO ] Ya estamos en develop.
+[2026-12-13 06:56:56] [OK   ] Actualizamos develop
+[2026-12-13 06:56:57] [INFO ] La rama feature/task-068-f9-6-auditoria-externa-repetida-con-el-m no existe. Creandola desde develop...
+[2026-12-13 06:56:58] [OK   ] Rama feature/task-068-f9-6-auditoria-externa-repetida-con-el-m creada desde develop
+[2026-12-13 06:56:58] [OK   ] Rama activa final: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-068-f9-6-auditoria-externa-repetida-con-el-m creada desde develop
+====================================================
+
+[2026-12-13 06:56:58] [FIN  ] FIN: create-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 07:26:03] [INFO ] INICIO: update-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m desde develop)
+[2026-12-13 07:26:04] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 07:26:05] [OK   ] Switched to branch develop
+[2026-12-13 07:26:06] [OK   ] Actualizamos develop
+[2026-12-13 07:26:06] [OK   ] Switched to branch feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+[2026-12-13 07:26:07] [OK   ] Update completado: develop -> feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+====================================================
+
+[2026-12-13 07:26:07] [FIN  ] FIN: update-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 07:27:38] [INFO ] INICIO: merge-feature -> develop (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m)
+[2026-12-13 07:27:39] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 07:27:40] [OK   ] Switched to branch develop
+[2026-12-13 07:27:40] [OK   ] Actualizamos develop
+  Commits: f63f0dcd chore(TASK-068a): cierre solo documentacion
+f3061b70 chore(TASK-068a): peticion de revision ronda 1
+b1e96671 chore(TASK-068a): autorrevision
+78939b03 docs(TASK-068a): F9-6 auditoria externa de TaskCode 2 con el mismo encargo
+0b65bdb0 chore(TASK-068a): tarea en curso
+ docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md     | 135 +++++++++++++
+ tareas/01-en-diseno/TASK-068a/tarea.md             |  53 -----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-068a/planificacion/plan-final.md          |   0
+ .../TASK-068a/revision/informe-revision-1.md       |  48 +++++
+ .../TASK-068a/revision/peticion-revision-1.md      | 213 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-068a/tarea.md           | 112 +++++++++++
+ 7 files changed, 508 insertions(+), 53 deletions(-)
+[2026-12-13 07:27:41] [OK   ] Merge completado: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 07:27:41] [FIN  ] FIN: merge-feature -> develop (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-12-13 07:28:24] [INFO ] INICIO: create-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m)
+[2026-12-13 07:28:25] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 07:28:26] [INFO ] Ya estamos en develop.
+[2026-12-13 07:28:26] [OK   ] Actualizamos develop
+[2026-12-13 07:28:27] [INFO ] La rama feature/task-068-f9-6-auditoria-externa-repetida-con-el-m ya existe localmente. Cambiando a ella...
+[2026-12-13 07:28:27] [OK   ] Switched to branch feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+[2026-12-13 07:28:27] [OK   ] Rama activa final: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-068-f9-6-auditoria-externa-repetida-con-el-m creada desde develop
+====================================================
+
+[2026-12-13 07:28:27] [FIN  ] FIN: create-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-12-13 07:35:53] [INFO ] INICIO: update-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m desde develop)
+[2026-12-13 07:35:54] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 07:35:55] [OK   ] Switched to branch develop
+[2026-12-13 07:35:56] [OK   ] Actualizamos develop
+[2026-12-13 07:35:57] [OK   ] Switched to branch feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+[2026-12-13 07:35:57] [OK   ] Update completado: develop -> feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+====================================================
+
+[2026-12-13 07:35:58] [FIN  ] FIN: update-feature (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 08:03:27] [INFO ] INICIO: merge-feature -> develop (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m)
+[2026-12-13 08:03:28] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 08:03:29] [OK   ] Switched to branch develop
+[2026-12-13 08:03:30] [OK   ] Actualizamos develop
+  Commits: 0aa9338d chore(TASK-068b): peticion de revision ronda 1
+9e627d8d update(feature): develop -> feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
+228ebb03 chore(TASK-068b): autorrevision
+cfe8543f test(TASK-068b): F9-6 verificacion, comparacion H1..H27 y barrido de procesos
+327c7aa1 chore(TASK-068b): tarea en curso
+6c2b9c7a merge(TASK-068b): develop en feature/task-068-f9-6-auditoria-externa-repetida-con-el-m para seguir con la parte
+ crates/tc2/tests/seguridad.rs                      |  90 +++++++++++++
+ docs/auditoria/AUDITORIA-EXTERNA-2026-12-13.md     |  57 +++++++++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-068b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++++
+ .../peticion-revision-1-code-quality-reviewer.md   | 139 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  89 +++++++++++++
+ .../TASK-068b/tarea.md                             |  18 ++-
+ 9 files changed, 447 insertions(+), 2 deletions(-)
+[2026-12-13 08:03:31] [OK   ] Merge completado: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 08:03:31] [FIN  ] FIN: merge-feature -> develop (feature/task-068-f9-6-auditoria-externa-repetida-con-el-m) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 08:15:00] [INFO ] INICIO: create-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas)
+[2026-12-13 08:15:01] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 08:15:02] [INFO ] Ya estamos en develop.
+[2026-12-13 08:15:03] [OK   ] Actualizamos develop
+[2026-12-13 08:15:04] [INFO ] La rama feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas no existe. Creandola desde develop...
+[2026-12-13 08:15:04] [OK   ] Rama feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas creada desde develop
+[2026-12-13 08:15:04] [OK   ] Rama activa final: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas creada desde develop
+====================================================
+
+[2026-12-13 08:15:04] [FIN  ] FIN: create-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 09:40:24] [INFO ] INICIO: update-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas desde develop)
+[2026-12-13 09:40:25] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 09:40:26] [OK   ] Switched to branch develop
+[2026-12-13 09:40:27] [OK   ] Actualizamos develop
+[2026-12-13 09:40:28] [OK   ] Switched to branch feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+[2026-12-13 09:40:28] [OK   ] Update completado: develop -> feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+====================================================
+
+[2026-12-13 09:40:28] [FIN  ] FIN: update-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 10:13:01] [INFO ] INICIO: merge-feature -> develop (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas)
+[2026-12-13 10:13:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 10:13:03] [OK   ] Switched to branch develop
+[2026-12-13 10:13:04] [OK   ] Actualizamos develop
+  Commits: bac872dc chore(TASK-071a): peticion de revision ronda 1
+471d9cef chore(TASK-071a): autorrevision
+817a808e docs(TASK-071a): instalar.md con lo verificado en la primera tarea limpia
+5dceb284 fix(TASK-071a): primera-tarea en ubuntu-latest sin quitar /usr/bin del PATH
+4b89b808 feat(TASK-071a): F9-9a primera tarea en maquina limpia en release.yml
+76163423 chore(TASK-071a): tarea en curso
+ .github/scripts/primera-tarea.sh                   | 170 ++++++++++
+ .github/workflows/release.yml                      |  59 ++++
+ docs/distribucion/instalar.md                      |  33 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-071a/planificacion/plan-final.md          |   0
+ .../TASK-071a/revision/informe-revision-1.md       |  28 ++
+ .../TASK-071a/revision/peticion-revision-1.md      | 377 +++++++++++++++++++++
+ .../TASK-071a/tarea.md                             |  13 +-
+ 8 files changed, 676 insertions(+), 4 deletions(-)
+[2026-12-13 10:13:05] [OK   ] Merge completado: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 10:13:05] [FIN  ] FIN: merge-feature -> develop (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 10:15:53] [INFO ] INICIO: create-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas)
+[2026-12-13 10:15:54] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 10:15:55] [INFO ] Ya estamos en develop.
+[2026-12-13 10:15:56] [OK   ] Actualizamos develop
+[2026-12-13 10:15:57] [INFO ] La rama feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas ya existe localmente. Cambiando a ella...
+[2026-12-13 10:15:57] [OK   ] Switched to branch feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+[2026-12-13 10:15:57] [OK   ] Rama activa final: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas creada desde develop
+====================================================
+
+[2026-12-13 10:15:57] [FIN  ] FIN: create-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 10:29:58] [INFO ] INICIO: update-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas desde develop)
+[2026-12-13 10:29:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 10:30:00] [OK   ] Switched to branch develop
+[2026-12-13 10:30:00] [OK   ] Actualizamos develop
+[2026-12-13 10:30:01] [OK   ] Switched to branch feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+[2026-12-13 10:30:02] [OK   ] Update completado: develop -> feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+====================================================
+
+[2026-12-13 10:30:02] [FIN  ] FIN: update-feature (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 10:36:03] [INFO ] INICIO: merge-feature -> develop (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas)
+[2026-12-13 10:36:04] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 10:36:05] [OK   ] Switched to branch develop
+[2026-12-13 10:36:06] [OK   ] Actualizamos develop
+  Commits: 27a7b3b6 docs(TASK-071b): registro del ensayo en evidencia/ (aceptacion/ es de los held-out)
+c9b9b70a chore(TASK-071b): cierre solo documentacion
+79e5f4de chore(TASK-071b): peticion de revision ronda 2
+bfff07af chore(TASK-071b): autorrevision ronda 2
+a3ea5609 docs(TASK-071b): correcciones de la ronda 1 (tabla sin la maquina local, criterio 1 parcial, registro del ensayo)
+ae531fa0 chore(TASK-071b): peticion de revision ronda 1
+0d0daca5 update(feature): develop -> feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas
+d4cc40cf chore(TASK-071b): autorrevision
+13542009 docs(TASK-071b): ensayo cronometrado de la guia, N6 y tabla sistema x canal
+930df5ee chore(TASK-071b): tarea en curso
+eb7ee55e merge(TASK-071b): develop en feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas para seguir con la parte
+ tareas/01-en-diseno/TASK-071b/tarea.md             |  47 ------
+ .../03-en-revision/TASK-071b/evidencia/esperas.txt |   5 +
+ .../TASK-071b/evidencia/registro-ensayo.md         |  27 ++++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-071b/planificacion/plan-final.md          |   0
+ .../TASK-071b/revision/informe-revision-1.md       | 172 +++++++++++++++++++++
+ .../TASK-071b/revision/informe-revision-2.md       |  87 +++++++++++
+ .../TASK-071b/revision/peticion-revision-1.md      |  75 +++++++++
+ .../TASK-071b/revision/peticion-revision-2.md      | 106 +++++++++++++
+ tareas/03-en-revision/TASK-071b/tarea.md           | 136 ++++++++++++++++
+ 10 files changed, 608 insertions(+), 47 deletions(-)
+[2026-12-13 10:36:07] [OK   ] Merge completado: feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 10:36:07] [FIN  ] FIN: merge-feature -> develop (feature/task-071-f9-9a-prueba-de-instalacion-en-maquinas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 10:55:33] [INFO ] INICIO: create-fix (fix/task-190-confianza-de-verificar-con-cierre-vacio)
+[2026-12-13 10:55:34] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 10:55:35] [INFO ] Ya estamos en develop.
+[2026-12-13 10:55:35] [OK   ] Actualizamos develop
+[2026-12-13 10:55:36] [INFO ] La rama fix/task-190-confianza-de-verificar-con-cierre-vacio no existe. Creandola desde develop...
+[2026-12-13 10:55:36] [OK   ] Rama fix/task-190-confianza-de-verificar-con-cierre-vacio creada desde develop
+[2026-12-13 10:55:37] [OK   ] Rama activa final: fix/task-190-confianza-de-verificar-con-cierre-vacio
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-190-confianza-de-verificar-con-cierre-vacio)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-190-confianza-de-verificar-con-cierre-vacio creada desde develop
+====================================================
+
+[2026-12-13 10:55:37] [FIN  ] FIN: create-fix (fix/task-190-confianza-de-verificar-con-cierre-vacio) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 14:24:02] [INFO ] INICIO: update-fix (fix/task-190-confianza-de-verificar-con-cierre-vacio desde develop)
+[2026-12-13 14:24:03] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 14:24:04] [OK   ] Switched to branch develop
+[2026-12-13 14:24:05] [OK   ] Actualizamos develop
+[2026-12-13 14:24:06] [OK   ] Switched to branch fix/task-190-confianza-de-verificar-con-cierre-vacio
+[2026-12-13 14:24:06] [OK   ] Update completado: develop -> fix/task-190-confianza-de-verificar-con-cierre-vacio
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-190-confianza-de-verificar-con-cierre-vacio desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-190-confianza-de-verificar-con-cierre-vacio
+====================================================
+
+[2026-12-13 14:24:06] [FIN  ] FIN: update-fix (fix/task-190-confianza-de-verificar-con-cierre-vacio desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 15:13:11] [INFO ] INICIO: merge-fix -> develop (fix/task-190-confianza-de-verificar-con-cierre-vacio)
+[2026-12-13 15:13:12] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 15:13:13] [OK   ] Switched to branch develop
+[2026-12-13 15:13:14] [OK   ] Actualizamos develop
+  Commits: 64169cc0 chore(TASK-190): peticion de revision ronda 3
+75f01e84 chore(TASK-190): veredictos de la ronda 2 y ronda extra
+4002153d fix(TASK-190): ronda 2, el test de la confianza antigua prueba la regla tambien en sh
+e62112af fix(TASK-190): ronda 2, vale cualquier fichero nombrado que no sea de datos
+6ad1cfa8 chore(TASK-190): peticion de revision ronda 2
+a02a5026 chore(TASK-190): estado de los hallazgos y autorrevision de la ronda 1
+139a1dec fix(TASK-190): ronda 1, la orden tiene que nombrar lo que ejecuta
+71139aef chore(TASK-190): peticion de revision ronda 1
+3d8bdd74 chore(TASK-190): autorrevision
+7141d9d9 fix(TASK-190): la confianza de verificar falla cerrada con el cierre vacio (N1)
+3f13986b chore(TASK-190): tarea en curso
+ crates/tc2/src/confianza/cierre.rs                 |  57 ++++-
+ crates/tc2/src/confianza/mod.rs                    |  44 ++++
+ crates/tc2/src/i18n/catalogo/verificacion.rs       |   4 +
+ crates/tc2/tests/fixtures/inyeccion/casos.json     |  14 +
+ crates/tc2/tests/seguridad.rs                      |  60 ++++-
+ crates/tc2/tests/verificar.rs                      | 242 ++++++++++++++++++
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |  14 +
+ docs/ci/verificacion-reutilizable.md               |  20 +-
+ tareas/01-en-diseno/TASK-190/tarea.md              |  39 ---
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-190/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    | 101 ++++++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  56 ++++
+ .../informe-revision-2-code-quality-reviewer.md    |  76 ++++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  94 +++++++
+ .../informe-revision-3-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  87 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 189 ++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 282 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 282 +++++++++++++++++++++
+ .../peticion-revision-3-code-quality-reviewer.md   | 269 ++++++++++++++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 268 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-190/tarea.md            | 103 ++++++++
+ 24 files changed, 2306 insertions(+), 51 deletions(-)
+[2026-12-13 15:13:16] [OK   ] Merge completado: fix/task-190-confianza-de-verificar-con-cierre-vacio -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-190-confianza-de-verificar-con-cierre-vacio)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 15:13:16] [FIN  ] FIN: merge-fix -> develop (fix/task-190-confianza-de-verificar-con-cierre-vacio) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 15:16:03] [INFO ] INICIO: create-fix (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori)
+[2026-12-13 15:16:04] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 15:16:05] [INFO ] Ya estamos en develop.
+[2026-12-13 15:16:06] [OK   ] Actualizamos develop
+[2026-12-13 15:16:07] [INFO ] La rama fix/task-191-plataforma-api-solo-hacia-el-host-de-ori no existe. Creandola desde develop...
+[2026-12-13 15:16:07] [OK   ] Rama fix/task-191-plataforma-api-solo-hacia-el-host-de-ori creada desde develop
+[2026-12-13 15:16:07] [OK   ] Rama activa final: fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-191-plataforma-api-solo-hacia-el-host-de-ori creada desde develop
+====================================================
+
+[2026-12-13 15:16:07] [FIN  ] FIN: create-fix (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 15:46:57] [INFO ] INICIO: update-fix (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori desde develop)
+[2026-12-13 15:46:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 15:47:00] [OK   ] Switched to branch develop
+[2026-12-13 15:47:01] [OK   ] Actualizamos develop
+[2026-12-13 15:47:02] [OK   ] Switched to branch fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
+[2026-12-13 15:47:02] [OK   ] Update completado: develop -> fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
+====================================================
+
+[2026-12-13 15:47:02] [FIN  ] FIN: update-fix (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 20:36:14] [INFO ] INICIO: merge-fix -> develop (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori)
+[2026-12-13 20:36:15] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 20:36:17] [OK   ] Switched to branch develop
+[2026-12-13 20:36:18] [OK   ] Actualizamos develop
+  Commits: 3147ec4a chore(TASK-191): peticion de revision ronda 3
+040ed26a chore(TASK-191): veredictos de la ronda 2 y ronda extra
+71279744 fix(TASK-191): ronda 2, espejo nombra TC2_API_HOSTS y la clave se compara exacta
+d3a46b16 chore(TASK-191): peticion de revision ronda 2
+ee77ebc5 chore(TASK-191): veredictos y autorrevision de la ronda 1
+2e009756 fix(TASK-191): ronda 1, board avisa de TC2_API_HOSTS con la api en otro host
+41b61d1a chore(TASK-191): peticion de revision ronda 1
+d794be44 chore(TASK-191): autorrevision
+1cd761e1 fix(TASK-191): plataforma.api solo hacia el host de origin o TC2_API_HOSTS (N2)
+d717ad34 chore(TASK-191): tarea en curso
+ crates/tc2/src/doctor/mod.rs                       |   4 +-
+ crates/tc2/src/espejo.rs                           |   5 +
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   4 +
+ crates/tc2/src/i18n/catalogo/tablero.rs            |   8 +
+ crates/tc2/src/identidad.rs                        |  37 +-
+ crates/tc2/src/init/inventario.rs                  |   8 +-
+ crates/tc2/src/lib.rs                              |   5 +-
+ crates/tc2/src/plataforma/credenciales.rs          |  32 +-
+ crates/tc2/src/plataforma/deteccion.rs             |  86 +++-
+ crates/tc2/src/plataforma/http.rs                  |  13 +
+ crates/tc2/src/tablero.rs                          |   1 +
+ crates/tc2/tests/comun/catalogo.rs                 |  10 +-
+ crates/tc2/tests/fixtures/inyeccion/casos.json     |  10 +
+ crates/tc2/tests/identidad.rs                      |  46 +-
+ crates/tc2/tests/init.rs                           |  13 +-
+ crates/tc2/tests/tablero.rs                        |  51 ++-
+ docs/adr/F1-13-adaptador-de-plataforma.md          |  13 +
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |  11 +
+ tareas/01-en-diseno/TASK-191/tarea.md              |  39 --
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-191/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  86 ++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  79 ++++
+ .../informe-revision-2-code-quality-reviewer.md    |  69 +++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  99 +++++
+ .../informe-revision-3-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 132 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 462 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 221 ++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 219 ++++++++++
+ .../peticion-revision-3-code-quality-reviewer.md   | 198 +++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 196 +++++++++
+ tareas/03-en-revision/TASK-191/tarea.md            |  97 +++++
+ 34 files changed, 2243 insertions(+), 67 deletions(-)
+[2026-12-13 20:36:19] [OK   ] Merge completado: fix/task-191-plataforma-api-solo-hacia-el-host-de-ori -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 20:36:19] [FIN  ] FIN: merge-fix -> develop (fix/task-191-plataforma-api-solo-hacia-el-host-de-ori) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 20:37:57] [INFO ] INICIO: create-fix (fix/task-192-hooks-desactivados-de-verdad-en-windows)
+[2026-12-13 20:37:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 20:37:58] [INFO ] Ya estamos en develop.
+[2026-12-13 20:37:59] [OK   ] Actualizamos develop
+[2026-12-13 20:38:00] [INFO ] La rama fix/task-192-hooks-desactivados-de-verdad-en-windows no existe. Creandola desde develop...
+[2026-12-13 20:38:00] [OK   ] Rama fix/task-192-hooks-desactivados-de-verdad-en-windows creada desde develop
+[2026-12-13 20:38:00] [OK   ] Rama activa final: fix/task-192-hooks-desactivados-de-verdad-en-windows
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-192-hooks-desactivados-de-verdad-en-windows)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama fix/task-192-hooks-desactivados-de-verdad-en-windows creada desde develop
+====================================================
+
+[2026-12-13 20:38:00] [FIN  ] FIN: create-fix (fix/task-192-hooks-desactivados-de-verdad-en-windows) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-12-13 20:48:55] [INFO ] INICIO: update-fix (fix/task-192-hooks-desactivados-de-verdad-en-windows desde develop)
+[2026-12-13 20:48:56] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 20:48:57] [OK   ] Switched to branch develop
+[2026-12-13 20:48:58] [OK   ] Actualizamos develop
+[2026-12-13 20:48:59] [OK   ] Switched to branch fix/task-192-hooks-desactivados-de-verdad-en-windows
+[2026-12-13 20:48:59] [OK   ] Update completado: develop -> fix/task-192-hooks-desactivados-de-verdad-en-windows
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-192-hooks-desactivados-de-verdad-en-windows desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-192-hooks-desactivados-de-verdad-en-windows
+====================================================
+
+[2026-12-13 20:48:59] [FIN  ] FIN: update-fix (fix/task-192-hooks-desactivados-de-verdad-en-windows desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 21:29:31] [INFO ] INICIO: merge-fix -> develop (fix/task-192-hooks-desactivados-de-verdad-en-windows)
+[2026-12-13 21:29:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 21:29:33] [OK   ] Switched to branch develop
+[2026-12-13 21:29:34] [OK   ] Actualizamos develop
+  Commits: f1e59e90 chore(TASK-192): peticion de revision ronda 2
+c153e78c chore(TASK-192): autorrevision ronda 2
+5c4c7011 fix(TASK-192): ronda 1, test portable y textos honestos
+6998ef1b chore(TASK-192): peticion de revision ronda 1
+ff736919 chore(TASK-192): autorrevision
+67e7a15d fix(TASK-192): core.hooksPath bajo un fichero que existe (N3)
+650725eb chore(TASK-192): tarea en curso
+ crates/tc2/src/git/puerto.rs                       |  76 +++++++-
+ crates/tc2/tests/git_binario.rs                    |  93 ++++++++++
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |  25 +++
+ tareas/01-en-diseno/TASK-192/tarea.md              |  39 -----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-192/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  48 +++++
+ .../informe-revision-1-rust-wasm-reviewer.md       | 105 +++++++++++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 +++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-code-quality-reviewer.md   | 102 +++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 195 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 194 ++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 195 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-192/tarea.md            |  58 ++++++
+ 15 files changed, 1142 insertions(+), 44 deletions(-)
+[2026-12-13 21:29:36] [OK   ] Merge completado: fix/task-192-hooks-desactivados-de-verdad-en-windows -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-192-hooks-desactivados-de-verdad-en-windows)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 21:29:36] [FIN  ] FIN: merge-fix -> develop (fix/task-192-hooks-desactivados-de-verdad-en-windows) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 21:34:18] [INFO ] INICIO: create-feature (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l)
+[2026-12-13 21:34:19] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 21:34:20] [INFO ] Ya estamos en develop.
+[2026-12-13 21:34:21] [OK   ] Actualizamos develop
+[2026-12-13 21:34:22] [INFO ] La rama feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l no existe. Creandola desde develop...
+[2026-12-13 21:34:22] [OK   ] Rama feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l creada desde develop
+[2026-12-13 21:34:22] [OK   ] Rama activa final: feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l creada desde develop
+====================================================
+
+[2026-12-13 21:34:22] [FIN  ] FIN: create-feature (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 21:46:39] [INFO ] INICIO: update-feature (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l desde develop)
+[2026-12-13 21:46:40] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 21:46:41] [OK   ] Switched to branch develop
+[2026-12-13 21:46:42] [OK   ] Actualizamos develop
+[2026-12-13 21:46:43] [OK   ] Switched to branch feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l
+[2026-12-13 21:46:43] [OK   ] Update completado: develop -> feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l
+====================================================
+
+[2026-12-13 21:46:43] [FIN  ] FIN: update-feature (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-13 22:55:04] [INFO ] INICIO: merge-feature -> develop (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l)
+[2026-12-13 22:55:05] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 22:55:06] [OK   ] Switched to branch develop
+[2026-12-13 22:55:07] [OK   ] Actualizamos develop
+  Commits: 7961858b chore(TASK-189): peticion de revision ronda 4
+4e0dc5ef chore(TASK-189): autorrevision ronda 4
+aad52465 fix(TASK-189): ronda 3, traza filtrada por el sid del push
+f4971c22 chore(TASK-189): peticion de revision ronda 3
+21337df6 chore(TASK-189): autorrevision ronda 3
+dc273512 fix(TASK-189): ronda 2, pre-push fallido por la traza trace2 de git
+f03968b3 chore(TASK-189): peticion de revision ronda 2
+43fabaca chore(TASK-189): autorrevision ronda 2
+51bc0121 fix(TASK-189): ronda 1, pre-push que falla sin reintentos y tests del guardia
+fc1c3709 chore(TASK-189): peticion de revision ronda 1
+a097daa1 chore(TASK-189): autorrevision
+1829f0ee feat(TASK-189): hooks del proyecto en guardar y en el push de la rama
+816138b8 chore(TASK-189): tarea en curso
+ crates/tc2/src/git/guardar.rs                      |   2 +
+ crates/tc2/src/git/puerto.rs                       | 173 ++++++++++++-
+ crates/tc2/src/git/remoto.rs                       |  28 +-
+ crates/tc2/src/i18n/catalogo/git.rs                |   4 +
+ crates/tc2/tests/git_push.rs                       |  75 ++++++
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   |   7 +
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |  35 +++
+ tareas/01-en-diseno/TASK-189/tarea.md              |  38 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-189/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    | 104 ++++++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  56 ++++
+ .../informe-revision-2-code-quality-reviewer.md    |  82 ++++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  67 +++++
+ .../informe-revision-3-code-quality-reviewer.md    |  58 +++++
+ .../informe-revision-3-rust-wasm-reviewer.md       | 131 ++++++++++
+ .../informe-revision-4-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-4-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 115 +++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 272 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 263 +++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 262 +++++++++++++++++++
+ .../peticion-revision-3-code-quality-reviewer.md   | 286 +++++++++++++++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 285 ++++++++++++++++++++
+ .../peticion-revision-4-code-quality-reviewer.md   | 219 ++++++++++++++++
+ .../peticion-revision-4-rust-wasm-reviewer.md      | 218 ++++++++++++++++
+ tareas/03-en-revision/TASK-189/tarea.md            |  73 ++++++
+ 27 files changed, 2858 insertions(+), 51 deletions(-)
+[2026-12-13 22:55:09] [OK   ] Merge completado: feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-12-13 22:55:09] [FIN  ] FIN: merge-feature -> develop (feature/task-189-hooks-del-proyecto-en-tc2-guardar-y-en-l) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-13 23:02:41] [INFO ] INICIO: create-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o)
+[2026-12-13 23:02:42] [OK   ] Conexion remota disponible (origin).
+[2026-12-13 23:02:43] [INFO ] Ya estamos en develop.
+[2026-12-13 23:02:43] [OK   ] Actualizamos develop
+[2026-12-13 23:02:44] [INFO ] La rama feature/task-196-revision-ia-sin-api-de-pago-subagente-o no existe. Creandola desde develop...
+[2026-12-13 23:02:44] [OK   ] Rama feature/task-196-revision-ia-sin-api-de-pago-subagente-o creada desde develop
+[2026-12-13 23:02:45] [OK   ] Rama activa final: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-196-revision-ia-sin-api-de-pago-subagente-o creada desde develop
+====================================================
+
+[2026-12-13 23:02:45] [FIN  ] FIN: create-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o) | resultado: COMPLETADO | duracion: 4s

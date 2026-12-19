@@ -1,26 +1,31 @@
 ---
-id: TASK-042
+formato: 2
+id: "TASK-042"
 titulo: "F5-2 Cache por SHA del arbol compartida"
-tipo: feature
+tipo: "feature"
 sprint: 5
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-042-f5-2-cache-por-sha-del-arbol-compartida
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-042-f5-2-cache-por-sha-del-arbol-compartida"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 293610
 tokens_implementacion: 14727181
 tokens_revision: 3917496
-creado: 2026-11-14
-actualizado: 2026-11-19
-dependencias: [TASK-041]
+creado: "2026-11-14"
+actualizado: "2026-11-19"
+dependencias: ["TASK-041"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

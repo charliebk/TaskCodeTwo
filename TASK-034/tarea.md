@@ -1,26 +1,31 @@
 ---
-id: TASK-034
+formato: 2
+id: "TASK-034"
 titulo: "F3-7 descartar y pausa"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-034-f3-7-descartar-y-pausa
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-034-f3-7-descartar-y-pausa"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2348184
 tokens_implementacion: 28188137
 tokens_revision: 29519494
-creado: 2026-11-14
-actualizado: 2026-11-17
-dependencias: [TASK-018]
+creado: "2026-11-14"
+actualizado: "2026-11-17"
+dependencias: ["TASK-018"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

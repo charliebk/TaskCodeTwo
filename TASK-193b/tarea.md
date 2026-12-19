@@ -1,26 +1,31 @@
 ---
-id: TASK-193b
+formato: 2
+id: "TASK-193b"
 titulo: "release, cli.lock por PR e instalacion real (parte b de TASK-193)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [distribucion, plugin]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["distribucion", "plugin"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-193-plugin-instalable-desde-el-marketplace-n
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-193-plugin-instalable-desde-el-marketplace-n"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1145914
 tokens_implementacion: 21126785
 tokens_revision: 2042513
-creado: 2026-12-15
-actualizado: 2026-12-15
-dependencias: [TASK-193a]
+creado: "2026-12-15"
+actualizado: "2026-12-15"
+dependencias: ["TASK-193a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

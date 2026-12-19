@@ -1,26 +1,31 @@
 ---
-id: TASK-204
+formato: 2
+id: "TASK-204"
 titulo: "E2E de la revision IA con las revisoras de TaskCodeTwo (criterio 2 de TASK-202b)"
-tipo: fix
+tipo: "fix"
 sprint: 9
-etiquetas: [ci]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["ci"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-204-revision-ia-con-taskcodetwo-privado-cred
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-204-revision-ia-con-taskcodetwo-privado-cred"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 809792
 tokens_implementacion: 5725901
 tokens_revision: 1179680
-creado: 2026-12-15
-actualizado: 2026-12-15
-dependencias: [TASK-202b]
+creado: "2026-12-15"
+actualizado: "2026-12-15"
+dependencias: ["TASK-202b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

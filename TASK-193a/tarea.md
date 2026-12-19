@@ -1,26 +1,31 @@
 ---
-id: TASK-193a
+formato: 2
+id: "TASK-193a"
 titulo: "manifiestos, test xtask y ensayo con la forma real (parte a de TASK-193)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [distribucion, plugin]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["distribucion", "plugin"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-193-plugin-instalable-desde-el-marketplace-n
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-193-plugin-instalable-desde-el-marketplace-n"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1039907
 tokens_implementacion: 4830201
 tokens_revision: 4685379
-creado: 2026-12-13
-actualizado: 2026-12-15
+creado: "2026-12-13"
+actualizado: "2026-12-15"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

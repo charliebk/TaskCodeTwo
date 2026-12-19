@@ -1,26 +1,31 @@
 ---
-id: TASK-216
+formato: 2
+id: "TASK-216"
 titulo: "actualizar --informe tiene en cuenta las recuperaciones del legado"
-tipo: feature
+tipo: "feature"
 sprint: 9
-etiquetas: [migracion, cli]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["migracion", "cli"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-216-actualizar-informe-tiene-en-cuenta-las-r
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-216-actualizar-informe-tiene-en-cuenta-las-r"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 888952
 tokens_implementacion: 13549929
 tokens_revision: 3820309
-creado: 2026-12-18
-actualizado: 2026-12-18
-dependencias: [TASK-212d]
+creado: "2026-12-18"
+actualizado: "2026-12-18"
+dependencias: ["TASK-212d"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

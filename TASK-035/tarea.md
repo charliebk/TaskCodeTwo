@@ -1,26 +1,31 @@
 ---
-id: TASK-035
+formato: 2
+id: "TASK-035"
 titulo: "F3-8 doctor: entorno, rama de estado, permisos, rulesets y checks"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-035-f3-8-doctor-entorno-rama-de-estado-permi
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-035-f3-8-doctor-entorno-rama-de-estado-permi"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1603906
 tokens_implementacion: 70044367
 tokens_revision: 14651011
-creado: 2026-11-14
-actualizado: 2026-11-17
-dependencias: [TASK-028]
+creado: "2026-11-14"
+actualizado: "2026-11-17"
+dependencias: ["TASK-028"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

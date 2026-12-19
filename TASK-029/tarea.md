@@ -1,26 +1,31 @@
 ---
-id: TASK-029
+formato: 2
+id: "TASK-029"
 titulo: "F3-2 tc2 new e import en bloque con dependencias e hito"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-029-f3-2-new-e-import-en-bloque-con-dependen
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-029-f3-2-new-e-import-en-bloque-con-dependen"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 25327330
 tokens_revision: 5293913
-creado: 2026-11-14
-actualizado: 2026-11-17
-dependencias: [TASK-019, TASK-020]
+creado: "2026-11-14"
+actualizado: "2026-11-17"
+dependencias: ["TASK-019", "TASK-020"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

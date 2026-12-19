@@ -1,26 +1,31 @@
 ---
-id: TASK-056a
+formato: 2
+id: "TASK-056a"
 titulo: "primitivas Git de tag y notas (parte a de TASK-056)"
-tipo: feature
+tipo: "feature"
 sprint: 7
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 3018162
 tokens_implementacion: 9311026
 tokens_revision: 8684694
-creado: 2026-11-14
-actualizado: 2026-12-02
-dependencias: [TASK-017]
+creado: "2026-11-14"
+actualizado: "2026-12-02"
+dependencias: ["TASK-017"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

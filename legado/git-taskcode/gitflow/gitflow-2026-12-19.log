@@ -1,0 +1,63 @@
+
+============================================================
+[2026-12-19 00:43:40] [INFO ] INICIO: update-feature (feature/task-040-f4-5-punto-de-relevo desde develop)
+[2026-12-19 00:43:41] [OK   ] Conexion remota disponible (origin).
+[2026-12-19 00:43:42] [OK   ] Switched to branch develop
+[2026-12-19 00:43:43] [OK   ] Actualizamos develop
+[2026-12-19 00:43:44] [OK   ] Switched to branch feature/task-040-f4-5-punto-de-relevo
+[2026-12-19 00:43:44] [OK   ] Update completado: develop -> feature/task-040-f4-5-punto-de-relevo
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-040-f4-5-punto-de-relevo desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-040-f4-5-punto-de-relevo
+====================================================
+
+[2026-12-19 00:43:44] [FIN  ] FIN: update-feature (feature/task-040-f4-5-punto-de-relevo desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-19 01:23:33] [INFO ] INICIO: merge-feature -> develop (feature/task-040-f4-5-punto-de-relevo)
+[2026-12-19 01:23:34] [OK   ] Conexion remota disponible (origin).
+[2026-12-19 01:23:36] [OK   ] Switched to branch develop
+[2026-12-19 01:23:36] [OK   ] Actualizamos develop
+  Commits: 4abecb57 chore(TASK-040a): peticion de revision ronda 1
+71a0a83e docs(TASK-040a): resultado, evidencia del ensayo y autorrevision
+333d9401 chore(TASK-040a): .gitignore deja versionar .claude/settings.json
+c213edc3 ci(TASK-040a): retira las comprobaciones de tareas/ de comprobar-repo
+ccf187d4 chore(TASK-040a): TASK-069b vuelve a planificadas
+01589df7 chore(TASK-040a): tarea en curso
+ .github/scripts/comprobar-repo.sh                  | 114 +--------
+ .github/workflows/ci.yml                           |   7 +-
+ .gitignore                                         |   6 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-069b/planificacion/plan-final.md          |   0
+ .../TASK-069b/tarea.md                             |   2 +-
+ tareas/01-en-diseno/TASK-040a/tarea.md             |  59 -----
+ .../TASK-040a/evidencia/busqueda.txt               |  29 +++
+ .../TASK-040a/evidencia/config-2.0.yml             |  14 ++
+ .../TASK-040a/evidencia/desinstalar-simular.txt    |  13 +
+ .../TASK-040a/evidencia/desinstalar.txt            |  13 +
+ .../TASK-040a/evidencia/doctor-sin-settings.txt    |  13 +
+ .../TASK-040a/evidencia/informe-mutacion.txt       |   8 +
+ .../TASK-040a/evidencia/informe-restaurado.txt     |   1 +
+ .../03-en-revision/TASK-040a/evidencia/informe.txt |   1 +
+ tareas/03-en-revision/TASK-040a/evidencia/plan.txt |   9 +
+ .../03-en-revision/TASK-040a/evidencia/plan2.txt   |  10 +
+ .../TASK-040a/evidencia/settings.json              |   9 +
+ .../evidencia/simular-develop-cabecera.txt         |   3 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-040a/planificacion/plan-final.md          |   0
+ .../TASK-040a/revision/informe-revision-1.md       |  28 +++
+ .../TASK-040a/revision/peticion-revision-1.md      | 274 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-040a/tarea.md           |  86 +++++++
+ tareas/ROADMAP.md                                  |   6 +-
+ 25 files changed, 530 insertions(+), 175 deletions(-)
+[2026-12-19 01:23:38] [OK   ] Merge completado: feature/task-040-f4-5-punto-de-relevo -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-040-f4-5-punto-de-relevo)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-19 01:23:38] [FIN  ] FIN: merge-feature -> develop (feature/task-040-f4-5-punto-de-relevo) | resultado: COMPLETADO | duracion: 5s

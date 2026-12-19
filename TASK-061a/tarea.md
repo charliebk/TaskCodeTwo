@@ -1,26 +1,31 @@
 ---
-id: TASK-061a
+formato: 2
+id: "TASK-061a"
 titulo: "operación espejo-tablero en el puerto y adaptador GitHub (parte a de TASK-061)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-061-f8-4-espejo-opcional-en-issues-de-github"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1561839
 tokens_implementacion: 15195427
 tokens_revision: 3074644
-creado: 2026-11-14
-actualizado: 2026-12-08
-dependencias: [TASK-032]
+creado: "2026-11-14"
+actualizado: "2026-12-08"
+dependencias: ["TASK-032"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

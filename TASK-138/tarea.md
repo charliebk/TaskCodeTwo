@@ -1,26 +1,31 @@
 ---
-id: TASK-138
+formato: 2
+id: "TASK-138"
 titulo: "Auditoria 4D de todo el codigo de TaskCodeTwo"
-tipo: feature
+tipo: "feature"
 sprint: 0
 etiquetas: []
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2375381
 tokens_implementacion: 287015785
 tokens_revision: 10143535
-creado: 2026-11-22
-actualizado: 2026-11-23
+creado: "2026-11-22"
+actualizado: "2026-11-23"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

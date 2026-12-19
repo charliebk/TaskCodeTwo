@@ -1,26 +1,31 @@
 ---
-id: TASK-064c
+formato: 2
+id: "TASK-064c"
 titulo: "tc2 actualizar: criterio de salida y vuelta atras en rojo (parte c de TASK-064)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-064-f9-2-taskctl-actualizar
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-064-f9-2-taskctl-actualizar"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2595687
 tokens_implementacion: 12221423
 tokens_revision: 7571302
-creado: 2026-12-10
-actualizado: 2026-12-16
-dependencias: [TASK-187e]
+creado: "2026-12-10"
+actualizado: "2026-12-16"
+dependencias: ["TASK-187e"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

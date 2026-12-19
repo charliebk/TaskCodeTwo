@@ -1,26 +1,31 @@
 ---
-id: TASK-202a
+formato: 2
+id: "TASK-202a"
 titulo: "skills en el plugin y prefijo taskcodetwo (parte a de TASK-202)"
-tipo: fix
+tipo: "fix"
 sprint: 9
-etiquetas: [ci]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["ci"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-202-skills-revisoras-en-el-plugin-de-taskcod"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2742957
 tokens_implementacion: 10298636
 tokens_revision: 5580704
-creado: 2026-12-15
-actualizado: 2026-12-15
+creado: "2026-12-15"
+actualizado: "2026-12-15"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

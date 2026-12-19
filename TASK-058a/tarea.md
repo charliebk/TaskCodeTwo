@@ -1,26 +1,31 @@
 ---
-id: TASK-058a
+formato: 2
+id: "TASK-058a"
 titulo: "nucleo metricas, fuente de la 0.16 y orden (parte a de TASK-058)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2375428
 tokens_implementacion: 23040476
 tokens_revision: 16258941
-creado: 2026-11-14
-actualizado: 2026-12-01
-dependencias: [TASK-042, TASK-051]
+creado: "2026-11-14"
+actualizado: "2026-12-01"
+dependencias: ["TASK-042", "TASK-051"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,0 +1,621 @@
+
+============================================================
+[2026-12-17 01:14:38] [INFO ] INICIO: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-17 01:14:39] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 01:14:42] [INFO ] Ya estamos en develop.
+[2026-12-17 01:14:43] [OK   ] Actualizamos develop
+[2026-12-17 01:14:44] [INFO ] La rama feature/task-209-revision-local-y-cierre-sin-puertas ya existe localmente. Cambiando a ella...
+[2026-12-17 01:14:44] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-17 01:14:44] [OK   ] Rama activa final: feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama feature/task-209-revision-local-y-cierre-sin-puertas creada desde develop
+====================================================
+
+[2026-12-17 01:14:44] [FIN  ] FIN: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-17 02:29:35] [INFO ] INICIO: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+[2026-12-17 02:29:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 02:29:37] [OK   ] Switched to branch develop
+[2026-12-17 02:29:38] [OK   ] Actualizamos develop
+[2026-12-17 02:29:39] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-17 02:29:39] [OK   ] Update completado: develop -> feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+
+[2026-12-17 02:29:39] [FIN  ] FIN: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 03:41:24] [INFO ] INICIO: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-17 03:41:25] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 03:41:26] [OK   ] Switched to branch develop
+[2026-12-17 03:41:27] [OK   ] Actualizamos develop
+  Commits: c822a4f8 chore(TASK-209b): peticion de revision ronda 1
+fbb120a1 docs(TASK-209b): resultado y autorrevision
+124f4567 test(TASK-209b): bucle auto en local, lector por sha y rechazo del lote
+f6e2d2b6 feat(TASK-209b): auto delega la revision local y no para en sin-revisor
+be521619 chore(TASK-209b): tarea en curso
+ad026b25 merge(TASK-209b): develop en feature/task-209-revision-local-y-cierre-sin-puertas para seguir con la parte
+ crates/tc2/src/auto/fase.rs                        |   9 +-
+ crates/tc2/src/auto/mod.rs                         | 104 +++-
+ crates/tc2/src/i18n/catalogo/lote.rs               |   4 +
+ crates/tc2/src/lote/mod.rs                         |  10 +
+ crates/tc2/src/revision/guardar.rs                 |  65 ++-
+ crates/tc2/src/revision/mod.rs                     |  65 ++-
+ crates/tc2/tests/auto.rs                           | 113 +++-
+ crates/tc2/tests/comun/mod.rs                      |  37 ++
+ crates/tc2/tests/lote.rs                           |  35 ++
+ crates/tc2/tests/revision.rs                       |  57 +-
+ plugin/skills/auto/SKILL.md                        |  15 +
+ tareas/01-en-diseno/TASK-209b/tarea.md             |  45 --
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-209b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 120 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 605 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-209b/tarea.md           |  70 +++
+ 25 files changed, 1285 insertions(+), 125 deletions(-)
+[2026-12-17 03:41:28] [OK   ] Merge completado: feature/task-209-revision-local-y-cierre-sin-puertas -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-17 03:41:28] [FIN  ] FIN: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 05:54:21] [INFO ] INICIO: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-17 05:54:22] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 05:54:24] [INFO ] Ya estamos en develop.
+[2026-12-17 05:54:25] [OK   ] Actualizamos develop
+[2026-12-17 05:54:26] [INFO ] La rama feature/task-209-revision-local-y-cierre-sin-puertas ya existe localmente. Cambiando a ella...
+[2026-12-17 05:54:26] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-17 05:54:26] [OK   ] Rama activa final: feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-209-revision-local-y-cierre-sin-puertas creada desde develop
+====================================================
+
+[2026-12-17 05:54:26] [FIN  ] FIN: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 07:07:25] [INFO ] INICIO: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+[2026-12-17 07:07:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 07:07:28] [OK   ] Switched to branch develop
+[2026-12-17 07:07:29] [OK   ] Actualizamos develop
+[2026-12-17 07:07:30] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-17 07:07:30] [OK   ] Update completado: develop -> feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+
+[2026-12-17 07:07:30] [FIN  ] FIN: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 08:30:21] [INFO ] INICIO: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-17 08:30:22] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 08:30:23] [OK   ] Switched to branch develop
+[2026-12-17 08:30:24] [OK   ] Actualizamos develop
+  Commits: 1282668b chore(TASK-209c): peticion de revision ronda 1
+344fce9b docs(TASK-209c): resultado y autorrevision
+bbb25780 test(TASK-209c): finish y release con la base sin puertas
+d7d6db1f feat(TASK-209c): finish sin puertas comprueba el merge de la persona
+39a8eb4b chore(TASK-209c): tarea en curso
+3d210ef3 merge(TASK-209c): develop en feature/task-209-revision-local-y-cierre-sin-puertas para seguir con la parte
+ crates/tc2/src/ciclo/operacion.rs                  | 170 ++++-
+ crates/tc2/src/hallazgos/mod.rs                    |  23 +
+ crates/tc2/src/hallazgos/orden.rs                  |  34 +
+ crates/tc2/src/i18n/catalogo/ciclo.rs              |   4 +
+ crates/tc2/src/i18n/catalogo/terminar.rs           |  16 +
+ crates/tc2/src/revision/guardar.rs                 |  55 +-
+ crates/tc2/src/terminar/hotfix.rs                  |   4 +-
+ crates/tc2/src/terminar/mod.rs                     | 182 ++++-
+ crates/tc2/tests/comun/terminar.rs                 |  16 +-
+ crates/tc2/tests/terminar.rs                       | 188 ++++-
+ tareas/01-en-diseno/TASK-209c/tarea.md             |  47 --
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-209c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 832 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-209c/tarea.md           |  72 ++
+ 22 files changed, 1571 insertions(+), 100 deletions(-)
+[2026-12-17 08:30:25] [OK   ] Merge completado: feature/task-209-revision-local-y-cierre-sin-puertas -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-17 08:30:25] [FIN  ] FIN: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 08:40:46] [INFO ] INICIO: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-17 08:40:47] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 08:40:48] [INFO ] Ya estamos en develop.
+[2026-12-17 08:40:49] [OK   ] Actualizamos develop
+[2026-12-17 08:40:50] [INFO ] La rama feature/task-209-revision-local-y-cierre-sin-puertas ya existe localmente. Cambiando a ella...
+[2026-12-17 08:40:50] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-17 08:40:50] [OK   ] Rama activa final: feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-209-revision-local-y-cierre-sin-puertas creada desde develop
+====================================================
+
+[2026-12-17 08:40:50] [FIN  ] FIN: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 10:44:43] [INFO ] INICIO: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+[2026-12-17 10:44:44] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 10:44:45] [OK   ] Switched to branch develop
+[2026-12-17 10:44:46] [OK   ] Actualizamos develop
+[2026-12-17 10:44:47] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-17 10:44:47] [OK   ] Update completado: develop -> feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+
+[2026-12-17 10:44:47] [FIN  ] FIN: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 12:11:26] [INFO ] INICIO: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-17 12:11:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 12:11:28] [OK   ] Switched to branch develop
+[2026-12-17 12:11:29] [OK   ] Actualizamos develop
+  Commits: f2249d28 chore(TASK-209d): peticion de revision ronda 1
+bdd9128d docs(TASK-209d): resultado y autorrevision
+0bb2e653 test(TASK-209d): finish en ci tras merge a mano y pr-mergeado contra el mock
+93507233 feat(TASK-209d): finish en ci cierra la rama mergeada a mano con el check del PR mergeado
+3aa175de chore(TASK-209d): tarea en curso
+43157ca0 merge(TASK-209d): develop en feature/task-209-revision-local-y-cierre-sin-puertas para seguir con la parte
+ crates/tc2/src/ciclo/operacion.rs                  |   54 +-
+ crates/tc2/src/config/mod.rs                       |   22 +-
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   12 +
+ crates/tc2/src/i18n/catalogo/terminar.rs           |   16 +-
+ crates/tc2/src/plataforma/github.rs                |   87 +-
+ crates/tc2/src/plataforma/mod.rs                   |   21 +
+ crates/tc2/src/plataforma/prueba.rs                |   11 +-
+ crates/tc2/src/revision/mod.rs                     |   12 +-
+ crates/tc2/src/terminar/hotfix.rs                  |    7 +-
+ crates/tc2/src/terminar/mod.rs                     |  356 +++++--
+ crates/tc2/tests/comun/plataforma.rs               |   36 +-
+ crates/tc2/tests/plataforma.rs                     |   87 ++
+ crates/tc2/tests/plataforma_e2e.rs                 |   57 +-
+ crates/tc2/tests/plataforma_gitlab_e2e.rs          |   56 +
+ crates/tc2/tests/terminar.rs                       |  245 ++++-
+ docs/adr/F1-13-adaptador-de-plataforma.md          |   41 +
+ tareas/01-en-diseno/TASK-209d/tarea.md             |   49 -
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../brainstorm/salida-brainstorm-testing-1.md      |    0
+ .../TASK-209d/planificacion/plan-final.md          |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  155 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1107 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-209d/tarea.md           |   74 ++
+ 30 files changed, 2368 insertions(+), 193 deletions(-)
+[2026-12-17 12:11:30] [OK   ] Merge completado: feature/task-209-revision-local-y-cierre-sin-puertas -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-17 12:11:30] [FIN  ] FIN: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 12:17:01] [INFO ] INICIO: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-17 12:17:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 12:17:03] [INFO ] Ya estamos en develop.
+[2026-12-17 12:17:04] [OK   ] Actualizamos develop
+[2026-12-17 12:17:05] [INFO ] La rama feature/task-209-revision-local-y-cierre-sin-puertas ya existe localmente. Cambiando a ella...
+[2026-12-17 12:17:05] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-17 12:17:05] [OK   ] Rama activa final: feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-209-revision-local-y-cierre-sin-puertas creada desde develop
+====================================================
+
+[2026-12-17 12:17:05] [FIN  ] FIN: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 13:20:57] [INFO ] INICIO: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+[2026-12-17 13:20:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 13:20:59] [OK   ] Switched to branch develop
+[2026-12-17 13:21:00] [OK   ] Actualizamos develop
+[2026-12-17 13:21:01] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-17 13:21:01] [OK   ] Update completado: develop -> feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+
+[2026-12-17 13:21:01] [FIN  ] FIN: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 14:05:23] [INFO ] INICIO: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-17 14:05:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 14:05:26] [OK   ] Switched to branch develop
+[2026-12-17 14:05:27] [OK   ] Actualizamos develop
+  Commits: 3c219682 chore(TASK-209e): verificacion ligera ronda 1
+1d57415a test(TASK-209e): referencia exige merge commit tras finish en las guias
+d0cd9867 chore(TASK-209e): peticion de revision ronda 1
+accedff8 docs(TASK-209e): resultado y autorrevision
+ccc2d786 test(TASK-209e): referencia exige el modo sin puertas en las guias
+7d06118a docs(TASK-209e): guias explican el modo sin puertas y el cierre tras merge a mano
+de4186ef chore(TASK-209e): tarea en curso
+b00aa00a merge(TASK-209e): develop en feature/task-209-revision-local-y-cierre-sin-puertas para seguir con la parte
+ crates/tc2/tests/referencia.rs                     |  22 ++
+ docs/guia.en.md                                    |  40 ++--
+ docs/guia.md                                       |  40 ++--
+ tareas/01-en-diseno/TASK-209e/tarea.md             |  45 ----
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-209e/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-code-quality-reviewer.md   | 261 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  96 ++++++++
+ tareas/03-en-revision/TASK-209e/tarea.md           |  79 +++++++
+ 17 files changed, 554 insertions(+), 85 deletions(-)
+[2026-12-17 14:05:28] [OK   ] Merge completado: feature/task-209-revision-local-y-cierre-sin-puertas -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-12-17 14:05:28] [FIN  ] FIN: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-17 14:41:35] [INFO ] INICIO: create-fix (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc)
+[2026-12-17 14:41:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 14:41:37] [INFO ] Ya estamos en develop.
+[2026-12-17 14:41:38] [OK   ] Actualizamos develop
+[2026-12-17 14:41:39] [INFO ] La rama fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc no existe. Creandola desde develop...
+[2026-12-17 14:41:39] [OK   ] Rama fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc creada desde develop
+[2026-12-17 14:41:39] [OK   ] Rama activa final: fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc creada desde develop
+====================================================
+
+[2026-12-17 14:41:39] [FIN  ] FIN: create-fix (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 16:01:45] [INFO ] INICIO: update-fix (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc desde develop)
+[2026-12-17 16:01:46] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 16:01:47] [OK   ] Switched to branch develop
+[2026-12-17 16:01:48] [OK   ] Actualizamos develop
+[2026-12-17 16:01:50] [OK   ] Switched to branch fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc
+[2026-12-17 16:01:50] [OK   ] Update completado: develop -> fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc
+====================================================
+
+[2026-12-17 16:01:50] [FIN  ] FIN: update-fix (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 16:58:58] [INFO ] INICIO: merge-fix -> develop (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc)
+[2026-12-17 16:58:59] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 16:59:00] [OK   ] Switched to branch develop
+[2026-12-17 16:59:01] [OK   ] Actualizamos develop
+  Commits: 7dc547a1 chore(TASK-208): peticion de revision ronda 1
+84bbc8c3 docs(TASK-208): resultado y autorrevision
+8d187ca1 test(TASK-208): correccion sin commit aparta y sigue; con commit no aparta
+2158dd19 fix(TASK-208): el lote aparta la tarea si una correccion no deja commit
+f632d746 chore(TASK-208): tarea en curso
+ crates/tc2/src/lote/diario.rs                      |  25 +-
+ crates/tc2/src/lote/mod.rs                         |  40 ++-
+ crates/tc2/src/lote/paso.rs                        |  80 +++++
+ crates/tc2/tests/lote.rs                           | 158 +++++++++-
+ tareas/01-en-diseno/TASK-208/tarea.md              |  43 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-208/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 347 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-208/tarea.md            |  66 ++++
+ 10 files changed, 735 insertions(+), 52 deletions(-)
+[2026-12-17 16:59:02] [OK   ] Merge completado: fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-17 16:59:02] [FIN  ] FIN: merge-fix -> develop (fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 17:00:23] [INFO ] INICIO: create-fix (fix/task-203-revisoras-duplicadas-en-local-con-taskco)
+[2026-12-17 17:00:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 17:00:26] [INFO ] Ya estamos en develop.
+[2026-12-17 17:00:26] [OK   ] Actualizamos develop
+[2026-12-17 17:00:27] [INFO ] La rama fix/task-203-revisoras-duplicadas-en-local-con-taskco no existe. Creandola desde develop...
+[2026-12-17 17:00:28] [OK   ] Rama fix/task-203-revisoras-duplicadas-en-local-con-taskco creada desde develop
+[2026-12-17 17:00:28] [OK   ] Rama activa final: fix/task-203-revisoras-duplicadas-en-local-con-taskco
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-203-revisoras-duplicadas-en-local-con-taskco)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-203-revisoras-duplicadas-en-local-con-taskco creada desde develop
+====================================================
+
+[2026-12-17 17:00:28] [FIN  ] FIN: create-fix (fix/task-203-revisoras-duplicadas-en-local-con-taskco) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 18:00:23] [INFO ] INICIO: update-fix (fix/task-203-revisoras-duplicadas-en-local-con-taskco desde develop)
+[2026-12-17 18:00:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 18:00:25] [OK   ] Switched to branch develop
+[2026-12-17 18:00:26] [OK   ] Actualizamos develop
+[2026-12-17 18:00:27] [OK   ] Switched to branch fix/task-203-revisoras-duplicadas-en-local-con-taskco
+[2026-12-17 18:00:27] [OK   ] Update completado: develop -> fix/task-203-revisoras-duplicadas-en-local-con-taskco
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-203-revisoras-duplicadas-en-local-con-taskco desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-203-revisoras-duplicadas-en-local-con-taskco
+====================================================
+
+[2026-12-17 18:00:27] [FIN  ] FIN: update-fix (fix/task-203-revisoras-duplicadas-en-local-con-taskco desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 18:42:34] [INFO ] INICIO: merge-fix -> develop (fix/task-203-revisoras-duplicadas-en-local-con-taskco)
+[2026-12-17 18:42:35] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 18:42:36] [OK   ] Switched to branch develop
+[2026-12-17 18:42:38] [OK   ] Actualizamos develop
+  Commits: fcf1cfc1 chore(TASK-203): peticion de revision ronda 1
+ba318bfe docs(TASK-203): resultado y autorrevision
+6042977b test(TASK-203): dos plugins con las mismas revisoras dan cada una una vez
+e7813a76 fix(TASK-203): revisoras sin repetir entre plugins instalados, preferencia por taskcodetwo
+50854214 chore(TASK-203): tarea en curso
+ crates/tc2/src/seleccion/catalogo.rs               |  40 ++++-
+ crates/tc2/tests/revisoras.rs                      |  47 ++++++
+ tareas/01-en-diseno/TASK-203/tarea.md              |  38 -----
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-203/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 161 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-203/tarea.md            |  63 ++++++++
+ 8 files changed, 338 insertions(+), 39 deletions(-)
+[2026-12-17 18:42:39] [OK   ] Merge completado: fix/task-203-revisoras-duplicadas-en-local-con-taskco -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-203-revisoras-duplicadas-en-local-con-taskco)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-17 18:42:39] [FIN  ] FIN: merge-fix -> develop (fix/task-203-revisoras-duplicadas-en-local-con-taskco) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 18:48:40] [INFO ] INICIO: create-feature (feature/task-211-inventario-sin-perdida-de-taskcode-0-16)
+[2026-12-17 18:48:41] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 18:48:42] [INFO ] Ya estamos en develop.
+[2026-12-17 18:48:43] [OK   ] Actualizamos develop
+[2026-12-17 18:48:43] [INFO ] La rama feature/task-211-inventario-sin-perdida-de-taskcode-0-16 no existe. Creandola desde develop...
+[2026-12-17 18:48:44] [OK   ] Rama feature/task-211-inventario-sin-perdida-de-taskcode-0-16 creada desde develop
+[2026-12-17 18:48:44] [OK   ] Rama activa final: feature/task-211-inventario-sin-perdida-de-taskcode-0-16
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-211-inventario-sin-perdida-de-taskcode-0-16)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-211-inventario-sin-perdida-de-taskcode-0-16 creada desde develop
+====================================================
+
+[2026-12-17 18:48:44] [FIN  ] FIN: create-feature (feature/task-211-inventario-sin-perdida-de-taskcode-0-16) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 19:36:15] [INFO ] INICIO: update-feature (feature/task-211-inventario-sin-perdida-de-taskcode-0-16 desde develop)
+[2026-12-17 19:36:16] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 19:36:17] [OK   ] Switched to branch develop
+[2026-12-17 19:36:18] [OK   ] Actualizamos develop
+[2026-12-17 19:36:19] [OK   ] Switched to branch feature/task-211-inventario-sin-perdida-de-taskcode-0-16
+[2026-12-17 19:36:19] [OK   ] Update completado: develop -> feature/task-211-inventario-sin-perdida-de-taskcode-0-16
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-211-inventario-sin-perdida-de-taskcode-0-16 desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-211-inventario-sin-perdida-de-taskcode-0-16
+====================================================
+
+[2026-12-17 19:36:19] [FIN  ] FIN: update-feature (feature/task-211-inventario-sin-perdida-de-taskcode-0-16 desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 19:43:38] [INFO ] INICIO: merge-feature -> develop (feature/task-211-inventario-sin-perdida-de-taskcode-0-16)
+[2026-12-17 19:43:39] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 19:43:40] [OK   ] Switched to branch develop
+[2026-12-17 19:43:41] [OK   ] Actualizamos develop
+  Commits: 1c01c266 chore(TASK-211): cierre solo documentacion
+c3eeddc7 chore(TASK-211): verificacion ligera ronda 1
+4a4ea837 docs(TASK-211): fila de status line con su cita correcta y contraste con claves a-z0-9_-
+583a94d0 chore(TASK-211): peticion de revision ronda 1
+4b6dc817 docs(TASK-211): resultado y autorrevision
+921b1f55 docs(TASK-211): adenda de F1-12 con el inventario sin perdida de la 0.16/0.2x, regla por defecto y recuperacion de Topoplanet
+e6b4b076 chore(TASK-211): tarea en curso
+ docs/adr/F1-12-actualizacion-entre-versiones.md    | 304 ++++++++++++++++
+ tareas/01-en-diseno/TASK-211/tarea.md              |  45 ---
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-211/planificacion/plan-final.md           |   0
+ .../TASK-211/revision/informe-revision-1.md        |  50 +++
+ .../TASK-211/revision/peticion-revision-1.md       | 389 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-211/tarea.md            |  80 +++++
+ 11 files changed, 823 insertions(+), 45 deletions(-)
+[2026-12-17 19:43:43] [OK   ] Merge completado: feature/task-211-inventario-sin-perdida-de-taskcode-0-16 -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-211-inventario-sin-perdida-de-taskcode-0-16)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-17 19:43:43] [FIN  ] FIN: merge-feature -> develop (feature/task-211-inventario-sin-perdida-de-taskcode-0-16) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 19:54:08] [INFO ] INICIO: create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+[2026-12-17 19:54:09] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 19:54:10] [INFO ] Ya estamos en develop.
+[2026-12-17 19:54:11] [OK   ] Actualizamos develop
+[2026-12-17 19:54:12] [INFO ] La rama feature/task-212-actualizar-conserva-todo-y-demuestra-que no existe. Creandola desde develop...
+[2026-12-17 19:54:12] [OK   ] Rama feature/task-212-actualizar-conserva-todo-y-demuestra-que creada desde develop
+[2026-12-17 19:54:12] [OK   ] Rama activa final: feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-212-actualizar-conserva-todo-y-demuestra-que creada desde develop
+====================================================
+
+[2026-12-17 19:54:12] [FIN  ] FIN: create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 20:58:22] [INFO ] INICIO: update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop)
+[2026-12-17 20:58:23] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 20:58:25] [OK   ] Switched to branch develop
+[2026-12-17 20:58:25] [OK   ] Actualizamos develop
+[2026-12-17 20:58:26] [OK   ] Switched to branch feature/task-212-actualizar-conserva-todo-y-demuestra-que
+[2026-12-17 20:58:26] [OK   ] Update completado: develop -> feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+
+[2026-12-17 20:58:26] [FIN  ] FIN: update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 21:47:01] [INFO ] INICIO: merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+[2026-12-17 21:47:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 21:47:03] [OK   ] Switched to branch develop
+[2026-12-17 21:47:04] [OK   ] Actualizamos develop
+  Commits: b0fda297 chore(TASK-212a): verificacion ligera ronda 1
+0f28d195 fix(TASK-212a): test de la guarda separador/parser de legado y citas del ADR
+797f61f4 chore(TASK-212a): peticion de revision ronda 1
+cb5b7fdf docs(TASK-212a): resultado y autorrevision
+26711b8b feat(TASK-212a): catalogo unico migrar/legado.rs, Destino::Legado y legado en la tarea
+26737940 docs(TASK-212a): filas 83-85 de la adenda TASK-211 y recuento
+43d00870 chore(TASK-212a): tarea en curso
+ crates/tc2/src/i18n/catalogo/config.rs             |    8 +-
+ crates/tc2/src/migrar.rs                           |   99 +-
+ crates/tc2/src/migrar/formato2.rs                  |  135 ++-
+ crates/tc2/src/migrar/legado.rs                    |  331 ++++++
+ crates/tc2/src/tarea/modelo.rs                     |  147 ++-
+ crates/tc2/src/tarea/yaml.rs                       |   56 +
+ crates/tc2/tests/actualizar_proyecto.rs            |   18 +-
+ crates/tc2/tests/tarea.rs                          |    4 +-
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |   27 +-
+ tareas/01-en-diseno/TASK-212a/tarea.md             |   52 -
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../brainstorm/salida-brainstorm-testing-1.md      |    0
+ .../TASK-212a/planificacion/plan-final.md          |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  146 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1190 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-212a/tarea.md           |   84 ++
+ 23 files changed, 2190 insertions(+), 163 deletions(-)
+[2026-12-17 21:47:05] [OK   ] Merge completado: feature/task-212-actualizar-conserva-todo-y-demuestra-que -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-17 21:47:05] [FIN  ] FIN: merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-17 21:59:58] [INFO ] INICIO: create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+[2026-12-17 21:59:59] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 22:00:00] [INFO ] Ya estamos en develop.
+[2026-12-17 22:00:01] [OK   ] Actualizamos develop
+[2026-12-17 22:00:02] [INFO ] La rama feature/task-212-actualizar-conserva-todo-y-demuestra-que ya existe localmente. Cambiando a ella...
+[2026-12-17 22:00:02] [OK   ] Switched to branch feature/task-212-actualizar-conserva-todo-y-demuestra-que
+[2026-12-17 22:00:02] [OK   ] Rama activa final: feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-212-actualizar-conserva-todo-y-demuestra-que creada desde develop
+====================================================
+
+[2026-12-17 22:00:02] [FIN  ] FIN: create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-17 23:38:09] [INFO ] INICIO: update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop)
+[2026-12-17 23:38:10] [OK   ] Conexion remota disponible (origin).
+[2026-12-17 23:38:11] [OK   ] Switched to branch develop
+[2026-12-17 23:38:12] [OK   ] Actualizamos develop
+[2026-12-17 23:38:13] [OK   ] Switched to branch feature/task-212-actualizar-conserva-todo-y-demuestra-que
+[2026-12-17 23:38:13] [OK   ] Update completado: develop -> feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+
+[2026-12-17 23:38:13] [FIN  ] FIN: update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop) | resultado: COMPLETADO | duracion: 4s

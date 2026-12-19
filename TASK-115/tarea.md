@@ -1,26 +1,31 @@
 ---
-id: TASK-115
+formato: 2
+id: "TASK-115"
 titulo: "Seguimiento de F2-12: menores de actualizar --cli y mock HTTP estable"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [distribucion, tests]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["distribucion", "tests"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-115-seguimiento-de-f2-12-menores-de-actualiz
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-115-seguimiento-de-f2-12-menores-de-actualiz"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 28850699
 tokens_revision: 2741984
-creado: 2026-11-16
-actualizado: 2026-11-17
+creado: "2026-11-16"
+actualizado: "2026-11-17"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

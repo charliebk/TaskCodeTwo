@@ -1,26 +1,31 @@
 ---
-id: TASK-215
+formato: 2
+id: "TASK-215"
 titulo: "Ensayo de recuperacion del legado en una copia de Topoplanet"
-tipo: feature
+tipo: "feature"
 sprint: 9
-etiquetas: [migracion, cli]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["migracion", "cli"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-215-ensayo-de-recuperacion-del-legado-en-una
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-215-ensayo-de-recuperacion-del-legado-en-una"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 629640
 tokens_implementacion: 3541013
 tokens_revision: 1533962
-creado: 2026-12-18
-actualizado: 2026-12-18
-dependencias: [TASK-212d]
+creado: "2026-12-18"
+actualizado: "2026-12-18"
+dependencias: ["TASK-212d"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

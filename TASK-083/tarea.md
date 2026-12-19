@@ -1,26 +1,31 @@
 ---
-id: TASK-083
+formato: 2
+id: "TASK-083"
 titulo: "F3-13 Estimacion por fase de cada tarea al planificar"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-083-f3-13-estimacion-por-fase-de-cada-tarea
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-083-f3-13-estimacion-por-fase-de-cada-tarea"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1502907
 tokens_implementacion: 69022531
 tokens_revision: 11504888
-creado: 2026-11-14
-actualizado: 2026-11-18
-dependencias: [TASK-029, TASK-075]
+creado: "2026-11-14"
+actualizado: "2026-11-18"
+dependencias: ["TASK-029", "TASK-075"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

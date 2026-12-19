@@ -1,26 +1,31 @@
 ---
-id: TASK-069b
+formato: 2
+id: "TASK-069b"
 titulo: "cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: planificada
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-069-f9-7-piloto-topoplanet-actualizado
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-069-f9-7-piloto-topoplanet-actualizado"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 4710540
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-12-16
-actualizado: 2026-12-17
-dependencias: [TASK-069a, TASK-209e, TASK-093a, TASK-072]
+creado: "2026-12-16"
+actualizado: "2026-12-17"
+dependencias: ["TASK-069a", "TASK-209e", "TASK-093a", "TASK-072"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

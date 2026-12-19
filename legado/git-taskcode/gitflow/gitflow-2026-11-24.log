@@ -1,0 +1,681 @@
+
+============================================================
+[2026-11-24 01:00:52] [INFO ] INICIO: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 01:00:56] [OK   ] Conexion remota disponible (origin).
+  Commits: a0d9638 chore(TASK-148b): peticion de revision ronda 3
+17adf53 docs(TASK-148b): ronda extra para IMP-2 de la ronda 2
+759c0ca fix(TASK-148b): IMP-2 el test de salida no depende de un sh en el PATH
+f7361e9 chore(TASK-148b): peticion de revision ronda 2
+6bb76aa docs(TASK-148b): hallazgos de la ronda 1 corregidos y autorrevision
+be874cb fix(TASK-148b): MEN-1, MEN-2 y MEN-3 tests de git_en, salida y con_fila
+1b90eac fix(TASK-148b): IMP-1 publicado, lanzar y verify-commit sin copias
+a6fbbd3 chore(TASK-148b): peticion de revision ronda 1
+e7cc8d0 docs(TASK-148b): resultado, criterios y autorrevision
+c6f65f0 fix(TASK-148b): A8-16 y A4-09 operacion Escribir, salida, con_fila y Preparar comunes
+b0c8ebc fix(TASK-148b): A8-01 escenario ssh comun en comun/remoto.rs y lanzar en el lanzador
+c88204c fix(TASK-148b): A3-06 una sola valor, texto y volcado en comun y como_persona fundido
+d7f9c56 fix(TASK-148b): A8-20 git de sistema comun git_en que aisla la configuracion
+b018350 chore(TASK-148b): tarea en curso
+c5a7243 merge(TASK-148b): develop en fix/task-148-auditoria-4d-soporte-de-tests-compartido para seguir con la parte
+ crates/tc2/tests/actualizar_cli.rs                 |   5 +-
+ crates/tc2/tests/agente_git/mod.rs                 |  17 +-
+ crates/tc2/tests/alta.rs                           |  64 +--
+ crates/tc2/tests/aprobar.rs                        | 315 +++++----------
+ crates/tc2/tests/ciclo.rs                          | 400 +++++++------------
+ crates/tc2/tests/comun/git.rs                      |  40 ++
+ crates/tc2/tests/comun/lanzador.rs                 |  54 ++-
+ crates/tc2/tests/comun/mod.rs                      |  21 +-
+ crates/tc2/tests/comun/ops.rs                      |  28 ++
+ crates/tc2/tests/comun/remoto.rs                   | 242 ++++++++++++
+ crates/tc2/tests/estimacion.rs                     | 184 ++-------
+ crates/tc2/tests/frescura.rs                       | 118 ++----
+ crates/tc2/tests/git_binario.rs                    |   6 +-
+ crates/tc2/tests/importar.rs                       |  72 ++--
+ crates/tc2/tests/inyeccion.rs                      | 102 +----
+ crates/tc2/tests/liberar.rs                        | 433 ++++++---------------
+ crates/tc2/tests/plan.rs                           | 249 ++++--------
+ crates/tc2/tests/plataforma_gitlab_e2e.rs          |   1 +
+ crates/tc2/tests/progreso.rs                       | 114 +-----
+ crates/tc2/tests/revision.rs                       |  24 +-
+ crates/tc2/tests/roadmap.rs                        |  58 ++-
+ crates/tc2/tests/solape.rs                         | 171 ++------
+ crates/tc2/tests/soporte.rs                        |  95 +++++
+ crates/tc2/tests/toma.rs                           | 322 +++++----------
+ crates/tc2/tests/verificar.rs                      | 190 ++++-----
+ tareas/01-en-diseno/TASK-148b/tarea.md             |  48 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-148b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  87 +++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  95 +++++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 140 +++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 134 +++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 116 ++++++
+ tareas/03-en-revision/TASK-148b/tarea.md           |  91 +++++
+ 35 files changed, 1989 insertions(+), 2075 deletions(-)
+[2026-11-24 01:01:07] [OK   ] Merge completado: fix/task-148-auditoria-4d-soporte-de-tests-compartido -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 16s
+       DETALLE   : 15 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 01:01:07] [FIN  ] FIN: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 16s
+
+============================================================
+[2026-11-24 01:06:45] [INFO ] INICIO: create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 01:06:46] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 01:06:46] [INFO ] Ya estamos en develop.
+[2026-11-24 01:06:47] [OK   ] Actualizamos develop
+[2026-11-24 01:06:48] [INFO ] La rama fix/task-148-auditoria-4d-soporte-de-tests-compartido ya existe localmente. Cambiando a ella...
+[2026-11-24 01:06:48] [OK   ] Switched to branch fix/task-148-auditoria-4d-soporte-de-tests-compartido
+[2026-11-24 01:06:48] [OK   ] Rama activa final: fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama fix/task-148-auditoria-4d-soporte-de-tests-compartido creada desde develop
+====================================================
+
+[2026-11-24 01:06:48] [FIN  ] FIN: create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-24 02:18:47] [INFO ] INICIO: update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop)
+[2026-11-24 02:18:49] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 02:18:49] [OK   ] Switched to branch develop
+[2026-11-24 02:18:50] [OK   ] Actualizamos develop
+[2026-11-24 02:18:52] [OK   ] Switched to branch fix/task-148-auditoria-4d-soporte-de-tests-compartido
+[2026-11-24 02:18:53] [OK   ] Update completado: develop -> fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+
+[2026-11-24 02:18:53] [FIN  ] FIN: update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-24 02:55:12] [INFO ] INICIO: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 02:55:13] [OK   ] Conexion remota disponible (origin).
+  Commits: 13b4319 chore(TASK-148c): verificacion ligera ronda 1
+dbab234 chore(TASK-148c): peticion de revision ronda 1
+5622330 docs(TASK-148c): resultado, criterios y autorrevision
+4e55f40 fix(TASK-148c): actualizar_cli.rs usa comun::http_mock en lugar de su Servidor propio (A8-11)
+4eeafeb fix(TASK-148c): http_mock sirve bytes y respuestas cortadas (A8-11)
+b932aeb fix(TASK-148c): init.rs usa comun::http_mock en lugar de su Servidor propio (A8-11)
+5afdc1e fix(TASK-148c): identidad.rs usa comun::http_mock en lugar de su Servidor propio (A8-11)
+69f855c chore(TASK-148c): tarea en curso
+71bc15f merge(TASK-148c): develop en fix/task-148-auditoria-4d-soporte-de-tests-compartido para seguir con la parte
+ crates/tc2/tests/actualizar_cli.rs                 | 257 ++++++---------------
+ crates/tc2/tests/comun/http_mock.rs                |  48 +++-
+ crates/tc2/tests/identidad.rs                      | 132 ++++-------
+ crates/tc2/tests/init.rs                           | 116 ++--------
+ crates/tc2/tests/soporte.rs                        |  59 +++++
+ tareas/01-en-diseno/TASK-148c/tarea.md             |  46 ----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-148c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../TASK-148c/revision/menores-pendientes.md       |   7 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 100 ++++++++
+ tareas/03-en-revision/TASK-148c/tarea.md           |  76 ++++++
+ 12 files changed, 444 insertions(+), 425 deletions(-)
+[2026-11-24 02:55:16] [OK   ] Merge completado: fix/task-148-auditoria-4d-soporte-de-tests-compartido -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 02:55:16] [FIN  ] FIN: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 02:58:28] [INFO ] INICIO: create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 02:58:29] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 02:58:29] [INFO ] Ya estamos en develop.
+[2026-11-24 02:58:30] [OK   ] Actualizamos develop
+[2026-11-24 02:58:31] [INFO ] La rama fix/task-148-auditoria-4d-soporte-de-tests-compartido ya existe localmente. Cambiando a ella...
+[2026-11-24 02:58:31] [OK   ] Switched to branch fix/task-148-auditoria-4d-soporte-de-tests-compartido
+[2026-11-24 02:58:31] [OK   ] Rama activa final: fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama fix/task-148-auditoria-4d-soporte-de-tests-compartido creada desde develop
+====================================================
+
+[2026-11-24 02:58:31] [FIN  ] FIN: create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-24 03:36:53] [INFO ] INICIO: update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop)
+[2026-11-24 03:36:54] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 03:36:54] [OK   ] Switched to branch develop
+[2026-11-24 03:36:55] [OK   ] Actualizamos develop
+[2026-11-24 03:36:56] [OK   ] Switched to branch fix/task-148-auditoria-4d-soporte-de-tests-compartido
+[2026-11-24 03:36:56] [OK   ] Update completado: develop -> fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+
+[2026-11-24 03:36:56] [FIN  ] FIN: update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-24 04:10:16] [INFO ] INICIO: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 04:10:17] [OK   ] Conexion remota disponible (origin).
+  Commits: 50b8a7b chore(TASK-148d): peticion de revision ronda 1
+46a793f docs(TASK-148d): resultado, criterios y autorrevision
+bb9fcfa fix(TASK-148d): tablero, frescura y doctor fotografian con la instantanea comun, recursiva y con carpetas (A8-12)
+2499a38 fix(TASK-148d): importar usa la instantanea comun, que ve carpetas (A8-12)
+c321db0 fix(TASK-148d): init y desinstalar usan la instantanea comun (A7-06)
+9cbdb86 fix(TASK-148d): instantanea de carpeta comun en tests/comun con sus tests (A8-12)
+8e6310c chore(TASK-148d): tarea en curso
+84e546a merge(TASK-148d): develop en fix/task-148-auditoria-4d-soporte-de-tests-compartido para seguir con la parte
+ crates/tc2/tests/comun/instantanea.rs              |  42 ++++++++
+ crates/tc2/tests/comun/mod.rs                      |   3 +
+ crates/tc2/tests/desinstalar.rs                    | 100 +++++++++----------
+ crates/tc2/tests/doctor.rs                         |  20 +---
+ crates/tc2/tests/frescura.rs                       |  22 ++---
+ crates/tc2/tests/importar.rs                       |  41 ++++----
+ crates/tc2/tests/init.rs                           |  56 ++++-------
+ crates/tc2/tests/soporte.rs                        |  59 ++++++++++++
+ crates/tc2/tests/tablero.rs                        |  26 ++---
+ tareas/01-en-diseno/TASK-148d/tarea.md             |  47 ---------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-148d/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 107 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-148d/tarea.md           |  72 ++++++++++++++
+ 15 files changed, 421 insertions(+), 202 deletions(-)
+[2026-11-24 04:10:20] [OK   ] Merge completado: fix/task-148-auditoria-4d-soporte-de-tests-compartido -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 04:10:20] [FIN  ] FIN: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-24 04:14:35] [INFO ] INICIO: create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 04:14:36] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 04:14:36] [INFO ] Ya estamos en develop.
+[2026-11-24 04:14:37] [OK   ] Actualizamos develop
+[2026-11-24 04:14:38] [INFO ] La rama fix/task-148-auditoria-4d-soporte-de-tests-compartido ya existe localmente. Cambiando a ella...
+[2026-11-24 04:14:38] [OK   ] Switched to branch fix/task-148-auditoria-4d-soporte-de-tests-compartido
+[2026-11-24 04:14:39] [OK   ] Rama activa final: fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-148-auditoria-4d-soporte-de-tests-compartido creada desde develop
+====================================================
+
+[2026-11-24 04:14:39] [FIN  ] FIN: create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 04:43:58] [INFO ] INICIO: update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop)
+[2026-11-24 04:43:59] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 04:43:59] [OK   ] Switched to branch develop
+[2026-11-24 04:44:00] [OK   ] Actualizamos develop
+[2026-11-24 04:44:01] [OK   ] Switched to branch fix/task-148-auditoria-4d-soporte-de-tests-compartido
+[2026-11-24 04:44:01] [OK   ] Update completado: develop -> fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+
+[2026-11-24 04:44:01] [FIN  ] FIN: update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 05:18:31] [INFO ] INICIO: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 05:18:32] [OK   ] Conexion remota disponible (origin).
+  Commits: 8615c73 chore(TASK-148e): verificacion ligera ronda 1
+74ee3c9 fix(TASK-148e): MEN-1 y MEN-2 R comun en montaje y test del error de sh
+70347a1 chore(TASK-148e): peticion de revision ronda 1
+b784dda docs(TASK-148e): resultado, criterios y autorrevision
+771e187 fix(TASK-148e): estado::prueba con EnMemoria, estado, motivo y texto para los unitarios (A8-18)
+e7abcab fix(TASK-148e): git::prueba con CONFIG, entorno, aislar y sh para los unitarios (A8-20)
+dc9d70a chore(TASK-148e): tarea en curso
+fa7646a merge(TASK-148e): develop en fix/task-148-auditoria-4d-soporte-de-tests-compartido para seguir con la parte
+ crates/tc2/src/ciclo/liberar.rs                    |  26 +-
+ crates/tc2/src/ciclo/mod.rs                        |  37 +-
+ crates/tc2/src/ciclo/operacion.rs                  |  26 +-
+ crates/tc2/src/estado/mod.rs                       |   2 +
+ crates/tc2/src/estado/montaje.rs                   |  57 +-
+ crates/tc2/src/estado/prueba.rs                    |  57 ++
+ crates/tc2/src/git/estado.rs                       |  15 +-
+ crates/tc2/src/git/mod.rs                          |   2 +
+ crates/tc2/src/git/prueba.rs                       |  81 ++
+ crates/tc2/src/plan/aprobar.rs                     |   9 +-
+ crates/tc2/src/plan/guardar.rs                     |   2 +-
+ crates/tc2/src/plan/operacion.rs                   |  29 +-
+ crates/tc2/src/revision/operacion.rs               |  34 +-
+ crates/tc2/src/roadmap/mod.rs                      |  13 +-
+ crates/tc2/src/siguiente.rs                        |  13 +-
+ crates/tc2/src/toma/operacion.rs                   |  19 +-
+ tareas/01-en-diseno/TASK-148e/tarea.md             |  47 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-148e/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 903 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-148e/tarea.md           |  77 ++
+ 22 files changed, 1203 insertions(+), 274 deletions(-)
+[2026-11-24 05:18:36] [OK   ] Merge completado: fix/task-148-auditoria-4d-soporte-de-tests-compartido -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 05:18:36] [FIN  ] FIN: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-24 05:22:58] [INFO ] INICIO: create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 05:22:59] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 05:22:59] [INFO ] Ya estamos en develop.
+[2026-11-24 05:23:00] [OK   ] Actualizamos develop
+[2026-11-24 05:23:01] [INFO ] La rama fix/task-148-auditoria-4d-soporte-de-tests-compartido ya existe localmente. Cambiando a ella...
+[2026-11-24 05:23:01] [OK   ] Switched to branch fix/task-148-auditoria-4d-soporte-de-tests-compartido
+[2026-11-24 05:23:01] [OK   ] Rama activa final: fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama fix/task-148-auditoria-4d-soporte-de-tests-compartido creada desde develop
+====================================================
+
+[2026-11-24 05:23:01] [FIN  ] FIN: create-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-24 05:51:47] [INFO ] INICIO: update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop)
+[2026-11-24 05:51:49] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 05:51:49] [OK   ] Switched to branch develop
+[2026-11-24 05:51:50] [OK   ] Actualizamos develop
+[2026-11-24 05:51:51] [OK   ] Switched to branch fix/task-148-auditoria-4d-soporte-de-tests-compartido
+[2026-11-24 05:51:51] [OK   ] Update completado: develop -> fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-148-auditoria-4d-soporte-de-tests-compartido
+====================================================
+
+[2026-11-24 05:51:51] [FIN  ] FIN: update-fix (fix/task-148-auditoria-4d-soporte-de-tests-compartido desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 10:54:56] [INFO ] INICIO: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+[2026-11-24 10:54:58] [OK   ] Conexion remota disponible (origin).
+  Commits: d2659e3 merge(TASK-148f): develop en la rama para traer timeout_verificacion 3600
+7a165f8 chore(TASK-148f): verificacion ligera ronda 1
+3b4cb72 fix(TASK-148f): MEN-1 el test de identidad comprueba que el contador cuenta
+745f9cf chore(TASK-148f): peticion de revision ronda 1
+fd776e6 docs(TASK-148f): resultado, criterios y autorrevision
+e7cb0e8 fix(TASK-148f): comun::plataforma con Parcial y Doble y migracion de los dobles de tests (A8-05, A2-06)
+50656db fix(TASK-148f): plataforma::prueba con Parcial y Doble y migracion de los dobles de src (A8-05)
+be63f07 chore(TASK-148f): tarea en curso
+afec6e1 merge(TASK-148f): develop en fix/task-148-auditoria-4d-soporte-de-tests-compartido para seguir con la parte
+ crates/tc2/src/identidad.rs                        |  40 +-
+ crates/tc2/src/plataforma/mod.rs                   |   7 +-
+ crates/tc2/src/plataforma/prueba.rs                | 108 +++++
+ crates/tc2/src/revision/mod.rs                     |  39 +-
+ crates/tc2/src/tablero.rs                          |  32 +-
+ crates/tc2/tests/comun/mod.rs                      |   1 +
+ crates/tc2/tests/comun/plataforma.rs               |  89 ++++
+ crates/tc2/tests/revision.rs                       |  73 ++-
+ crates/tc2/tests/soporte.rs                        |  14 +
+ crates/tc2/tests/tablero.rs                        |  32 +-
+ tareas/01-en-diseno/TASK-148f/tarea.md             |  47 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-148f/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 488 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-148f/tarea.md           |  78 ++++
+ 16 files changed, 864 insertions(+), 212 deletions(-)
+[2026-11-24 10:55:04] [OK   ] Merge completado: fix/task-148-auditoria-4d-soporte-de-tests-compartido -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido)
+       RESULTADO : COMPLETADO
+       DURACION  : 8s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 10:55:04] [FIN  ] FIN: merge-fix -> develop (fix/task-148-auditoria-4d-soporte-de-tests-compartido) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-11-24 11:02:57] [INFO ] INICIO: create-fix (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1)
+[2026-11-24 11:02:58] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 11:02:58] [INFO ] Ya estamos en develop.
+[2026-11-24 11:03:00] [OK   ] Actualizamos develop
+[2026-11-24 11:03:01] [INFO ] La rama fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1 no existe. Creandola desde develop...
+[2026-11-24 11:03:01] [OK   ] Rama fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1 creada desde develop
+[2026-11-24 11:03:01] [OK   ] Rama activa final: fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1 creada desde develop
+====================================================
+
+[2026-11-24 11:03:02] [FIN  ] FIN: create-fix (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-24 12:32:00] [INFO ] INICIO: update-fix (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1 desde develop)
+[2026-11-24 12:32:02] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 12:32:02] [OK   ] Switched to branch develop
+[2026-11-24 12:32:03] [OK   ] Actualizamos develop
+[2026-11-24 12:32:04] [OK   ] Switched to branch fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1
+[2026-11-24 12:32:04] [OK   ] Update completado: develop -> fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1 desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1
+====================================================
+
+[2026-11-24 12:32:04] [FIN  ] FIN: update-fix (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1 desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 13:45:00] [INFO ] INICIO: merge-fix -> develop (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1)
+[2026-11-24 13:45:01] [OK   ] Conexion remota disponible (origin).
+  Commits: d301def chore(TASK-139): peticion de revision ronda 1
+ff05668 docs(TASK-139): resultado, criterios y autorrevision
+c65d986 fix(TASK-139): A1-06 cliente HTTP del arnes E2E en tests/arnes_e2e
+26b6928 fix(TASK-139): A1-04 tabla de errores HTTP y servido de fixtures comunes
+26ad763 fix(TASK-139): A1-05 un solo constructor de adaptadores en tests/comun/adaptadores
+13a43ba fix(TASK-139): A1-07 leer-puertas pagina los rulesets
+c8a7acf fix(TASK-139): A1-01 leer-puertas en lote en operaciones::leer_en_lote
+1786fca fix(TASK-139): A1-03 reglas de prs-abiertos en operaciones::prs_abiertos
+82a0514 fix(TASK-139): A1-02 abrir-pr y merge-pr neutrales en plataforma/operaciones
+84fbaa9 fix(TASK-139): A1-11 caso del 403 con retry-after sin remaining
+c2c33f4 fix(TASK-139): A1-08 bases con host que empieza por punto o guion
+b5cd0a9 fix(TASK-139): A1-10 el revisor no lee puertas por el rol, con su token
+1dc5af3 fix(TASK-139): A1-09 prs-abiertos prueba las reglas en GitHub y GitLab
+30596e1 chore(TASK-139): tarea en curso
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |    4 +
+ crates/tc2/src/plataforma/github.rs                |  251 ++--
+ crates/tc2/src/plataforma/gitlab.rs                |  287 ++---
+ crates/tc2/src/plataforma/http.rs                  |    3 +
+ crates/tc2/src/plataforma/mod.rs                   |    6 +-
+ crates/tc2/src/plataforma/operaciones.rs           |  235 ++++
+ crates/tc2/src/plataforma/puertas.rs               |   20 +-
+ crates/tc2/tests/arnes_e2e/mod.rs                  |   79 ++
+ crates/tc2/tests/comun/adaptadores.rs              |   92 ++
+ crates/tc2/tests/comun/mod.rs                      |    1 +
+ crates/tc2/tests/plataforma.rs                     |  148 +--
+ crates/tc2/tests/plataforma_e2e.rs                 |   47 +-
+ crates/tc2/tests/plataforma_gitlab.rs              |  121 +-
+ crates/tc2/tests/plataforma_gitlab_e2e.rs          |   79 +-
+ crates/tc2/tests/prs_abiertos.rs                   |  134 ++-
+ tareas/01-en-diseno/TASK-139/tarea.md              |   50 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-139/planificacion/plan-final.md           |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1238 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-139/tarea.md            |   91 ++
+ 21 files changed, 2238 insertions(+), 676 deletions(-)
+[2026-11-24 13:45:04] [OK   ] Merge completado: fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1 -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 14 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 13:45:04] [FIN  ] FIN: merge-fix -> develop (fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 13:52:14] [INFO ] INICIO: create-fix (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i)
+[2026-11-24 13:52:15] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 13:52:15] [INFO ] Ya estamos en develop.
+[2026-11-24 13:52:16] [OK   ] Actualizamos develop
+[2026-11-24 13:52:17] [INFO ] La rama fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i no existe. Creandola desde develop...
+[2026-11-24 13:52:17] [OK   ] Rama fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i creada desde develop
+[2026-11-24 13:52:18] [OK   ] Rama activa final: fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i creada desde develop
+====================================================
+
+[2026-11-24 13:52:18] [FIN  ] FIN: create-fix (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 14:48:37] [INFO ] INICIO: update-fix (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i desde develop)
+[2026-11-24 14:48:38] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 14:48:39] [OK   ] Switched to branch develop
+[2026-11-24 14:48:40] [OK   ] Actualizamos develop
+[2026-11-24 14:48:41] [OK   ] Switched to branch fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i
+[2026-11-24 14:48:41] [OK   ] Update completado: develop -> fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i
+====================================================
+
+[2026-11-24 14:48:41] [FIN  ] FIN: update-fix (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 16:37:32] [INFO ] INICIO: merge-fix -> develop (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i)
+[2026-11-24 16:37:34] [OK   ] Conexion remota disponible (origin).
+  Commits: faed4f8 chore(TASK-140): verificacion ligera ronda 1
+f90f7b6 fix(TASK-140): MEN-1 y MEN-2 tests del indice del tope de cierres y de los topes de celdas
+8d3c295 chore(TASK-140): peticion de revision ronda 1
+468ef2f docs(TASK-140): resultado, criterios y autorrevision
+ef2855a fix(TASK-140): A2-05 analizador de opciones comun para las subordenes de hallazgos
+8cdddda fix(TASK-140): A2-04 celdas y fila unicas para las tres tablas de hallazgos
+117aa2f fix(TASK-140): A2-03 cortar y Fallo::rechazo unicos para hallazgos y cierres
+b0bedef fix(TASK-140): A2-02 fallo_de unico para validar_uno y validar_cierre
+e485bd3 fix(TASK-140): A2-12 test de la mezcla con conflictos en desde_incremental
+17a2aa4 fix(TASK-140): A2-11 test del dictamen de veredicto_ronda en tope y ligera
+df6c0dc fix(TASK-140): A2-13 test del tope de cierres fuera-de-tope
+4667b9f chore(TASK-140): tarea en curso
+ crates/tc2/src/hallazgos/mod.rs                    | 250 ++++--
+ crates/tc2/src/hallazgos/orden.rs                  | 285 +++----
+ crates/tc2/src/hallazgos/ronda.rs                  |  25 +-
+ crates/tc2/tests/hallazgos.rs                      | 110 +++
+ tareas/01-en-diseno/TASK-140/tarea.md              |  49 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-140/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 844 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-140/tarea.md            |  89 +++
+ 10 files changed, 1395 insertions(+), 285 deletions(-)
+[2026-11-24 16:37:44] [OK   ] Merge completado: fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i)
+       RESULTADO : COMPLETADO
+       DURACION  : 12s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 16:37:44] [FIN  ] FIN: merge-fix -> develop (fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i) | resultado: COMPLETADO | duracion: 12s
+
+============================================================
+[2026-11-24 16:51:04] [INFO ] INICIO: create-fix (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i)
+[2026-11-24 16:51:06] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 16:51:06] [INFO ] Ya estamos en develop.
+[2026-11-24 16:51:08] [OK   ] Actualizamos develop
+[2026-11-24 16:51:11] [INFO ] La rama fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i no existe. Creandola desde develop...
+[2026-11-24 16:51:11] [OK   ] Rama fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i creada desde develop
+[2026-11-24 16:51:12] [OK   ] Rama activa final: fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i)
+       RESULTADO : COMPLETADO
+       DURACION  : 9s
+       DETALLE   : rama fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i creada desde develop
+====================================================
+
+[2026-11-24 16:51:12] [FIN  ] FIN: create-fix (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i) | resultado: COMPLETADO | duracion: 9s
+
+============================================================
+[2026-11-24 18:11:25] [INFO ] INICIO: update-fix (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i desde develop)
+[2026-11-24 18:11:26] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 18:11:29] [OK   ] Switched to branch develop
+[2026-11-24 18:11:30] [OK   ] Actualizamos develop
+[2026-11-24 18:11:31] [OK   ] Switched to branch fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i
+[2026-11-24 18:11:32] [OK   ] Update completado: develop -> fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : develop integrado en fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i
+====================================================
+
+[2026-11-24 18:11:32] [FIN  ] FIN: update-fix (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i desde develop) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-24 19:27:26] [INFO ] INICIO: merge-fix -> develop (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i)
+[2026-11-24 19:27:27] [OK   ] Conexion remota disponible (origin).
+  Commits: 316861d chore(TASK-141): verificacion ligera ronda 1
+7dc870a fix(TASK-141): MEN-1, MEN-2 y MEN-4 de la revision 1
+0705338 chore(TASK-141): peticion de revision ronda 1
+65a9b47 docs(TASK-141): resultado, criterios y autorrevision
+ab11d28 fix(TASK-141): A3-02 test de es_esqueleto con los roles de una ronda
+324b2f8 fix(TASK-141): A3-01 anotacion_ida_y_vuelta compara la operacion reconstruida
+345ccd6 fix(TASK-141): A3-08 new e import aplican la regla de listo de plan
+cacc96b fix(TASK-141): A3-05 approve y approve --hito comparten persona_y_config
+1fcc11b fix(TASK-141): A3-03 una sola lectura acotada para plan e import
+88a78a3 chore(TASK-141): tarea en curso
+ crates/tc2/src/alta.rs                             | 108 ++-
+ crates/tc2/src/i18n/catalogo/importar.rs           |  12 +
+ crates/tc2/src/importar/fichero.rs                 |  53 +-
+ crates/tc2/src/importar/mod.rs                     |  61 +-
+ crates/tc2/src/lectura.rs                          |  90 +++
+ crates/tc2/src/lib.rs                              |   1 +
+ crates/tc2/src/plan/aprobar.rs                     |  24 +
+ crates/tc2/src/plan/guardar.rs                     |   3 -
+ crates/tc2/src/plan/mod.rs                         | 121 ++--
+ crates/tc2/tests/alta.rs                           |  24 +-
+ crates/tc2/tests/estimacion.rs                     |  29 +-
+ crates/tc2/tests/importar.rs                       |  17 +-
+ crates/tc2/tests/progreso.rs                       |  14 +-
+ crates/tc2/tests/toma.rs                           |   2 +-
+ tareas/01-en-diseno/TASK-141/tarea.md              |  48 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-141/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../TASK-141/revision/menores-pendientes.md        |   7 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 805 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-141/tarea.md            |  87 +++
+ 21 files changed, 1355 insertions(+), 179 deletions(-)
+[2026-11-24 19:27:30] [OK   ] Merge completado: fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 19:27:30] [FIN  ] FIN: merge-fix -> develop (fix/task-141-auditoria-4d-a3-plan-importar-y-alta-5-i) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-24 19:39:47] [INFO ] INICIO: create-fix (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom)
+[2026-11-24 19:39:49] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 19:39:50] [INFO ] Ya estamos en develop.
+[2026-11-24 19:40:14] [OK   ] Actualizamos develop
+[2026-11-24 19:40:15] [INFO ] La rama fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom no existe. Creandola desde develop...
+[2026-11-24 19:40:16] [OK   ] Rama fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom creada desde develop
+[2026-11-24 19:40:16] [OK   ] Rama activa final: fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom)
+       RESULTADO : COMPLETADO
+       DURACION  : 29s
+       DETALLE   : rama fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom creada desde develop
+====================================================
+
+[2026-11-24 19:40:16] [FIN  ] FIN: create-fix (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom) | resultado: COMPLETADO | duracion: 29s
+
+============================================================
+[2026-11-24 21:20:29] [INFO ] INICIO: update-fix (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom desde develop)
+[2026-11-24 21:20:30] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 21:20:30] [OK   ] Switched to branch develop
+[2026-11-24 21:20:31] [OK   ] Actualizamos develop
+[2026-11-24 21:20:32] [OK   ] Switched to branch fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom
+[2026-11-24 21:20:32] [OK   ] Update completado: develop -> fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom
+====================================================
+
+[2026-11-24 21:20:32] [FIN  ] FIN: update-fix (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-24 22:20:24] [INFO ] INICIO: merge-fix -> develop (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom)
+[2026-11-24 22:20:28] [OK   ] Conexion remota disponible (origin).
+  Commits: ab56267 chore(TASK-142): peticion de revision ronda 1
+d472e5d docs(TASK-142): resultado, criterios y autorrevision
+deffddc fix(TASK-142): A4-10 es_prohibido despliega las opciones cortas agrupadas
+c06d185 fix(TASK-142): A4-10 test en rojo: opciones cortas agrupadas con una prohibida
+b52ed8d fix(TASK-142): A4-08 ayudantes de los tests de estado en tests/comun
+6b682dd fix(TASK-142): A4-06 DestinoWt comparte arranque y carpeta ocupada de crear y reanudar
+41a5bc5 fix(TASK-142): A4-04 un solo informe de publicar fallido para push, tag y actualizar-rama
+204f3f9 fix(TASK-142): A4-03 aplicar_en para intento y sin_red de la transaccion
+68bd853 fix(TASK-142): A4-07 un solo analizador de git status --porcelain -z
+bb0afbf fix(TASK-142): A4-05 hay_remoto es url_origin(..)?.is_some()
+6360f38 fix(TASK-142): A4-02 un solo envoltorio para lanzar git y traducir el fallo
+53bc8bf fix(TASK-142): A4-01 una sola consulta de ramas de tarea y una sola clasificacion del fallo del remoto
+a48092c chore(TASK-142): tarea en curso
+ crates/tc2/src/estado/transaccion.rs               |   63 +-
+ crates/tc2/src/git/estado.rs                       |  128 +-
+ crates/tc2/src/git/guardar.rs                      |   36 +-
+ crates/tc2/src/git/mod.rs                          |   82 +-
+ crates/tc2/src/git/puerto.rs                       |   68 +-
+ crates/tc2/src/git/rama.rs                         |  244 ++--
+ crates/tc2/src/git/remoto.rs                       |   79 +-
+ crates/tc2/src/git/tag.rs                          |   33 +-
+ crates/tc2/tests/comun/mod.rs                      |   22 +
+ crates/tc2/tests/comun/ops.rs                      |   26 +-
+ crates/tc2/tests/convivencia_016.rs                |   13 +-
+ crates/tc2/tests/estado_bordes.rs                  |   65 +-
+ crates/tc2/tests/estado_casos.rs                   |   60 +-
+ crates/tc2/tests/estado_concurrencia.rs            |    6 +-
+ crates/tc2/tests/frescura.rs                       |    6 +-
+ crates/tc2/tests/git_casos_limite.rs               |   54 +-
+ crates/tc2/tests/git_push.rs                       |   35 +
+ crates/tc2/tests/roadmap.rs                        |    6 +-
+ tareas/01-en-diseno/TASK-142/tarea.md              |   50 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-142/planificacion/plan-final.md           |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1293 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-142/tarea.md            |   90 ++
+ 24 files changed, 1970 insertions(+), 517 deletions(-)
+[2026-11-24 22:20:47] [OK   ] Merge completado: fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom)
+       RESULTADO : COMPLETADO
+       DURACION  : 25s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-11-24 22:20:47] [FIN  ] FIN: merge-fix -> develop (fix/task-142-auditoria-4d-a4-git-rama-de-estado-y-tom) | resultado: COMPLETADO | duracion: 25s
+
+============================================================
+[2026-11-24 22:35:37] [INFO ] INICIO: create-fix (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec)
+[2026-11-24 22:35:39] [OK   ] Conexion remota disponible (origin).
+[2026-11-24 22:35:40] [INFO ] Ya estamos en develop.
+[2026-11-24 22:35:41] [OK   ] Actualizamos develop
+[2026-11-24 22:35:43] [INFO ] La rama fix/task-143-auditoria-4d-a5-seleccion-inventario-rec no existe. Creandola desde develop...
+[2026-11-24 22:35:43] [OK   ] Rama fix/task-143-auditoria-4d-a5-seleccion-inventario-rec creada desde develop
+[2026-11-24 22:35:44] [OK   ] Rama activa final: fix/task-143-auditoria-4d-a5-seleccion-inventario-rec
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : rama fix/task-143-auditoria-4d-a5-seleccion-inventario-rec creada desde develop
+====================================================
+
+[2026-11-24 22:35:44] [FIN  ] FIN: create-fix (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec) | resultado: COMPLETADO | duracion: 7s

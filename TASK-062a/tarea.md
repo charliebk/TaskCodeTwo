@@ -1,26 +1,31 @@
 ---
-id: TASK-062a
+formato: 2
+id: "TASK-062a"
 titulo: "referencia generada y ayuda en el terminal (parte a de TASK-062)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 3238301
 tokens_implementacion: 9681648
 tokens_revision: 5919971
-creado: 2026-11-14
-actualizado: 2026-12-08
-dependencias: [TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084]
+creado: "2026-11-14"
+actualizado: "2026-12-08"
+dependencias: ["TASK-028", "TASK-029", "TASK-030", "TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-054a", "TASK-054b", "TASK-055a", "TASK-055b", "TASK-055c", "TASK-056a", "TASK-056b", "TASK-056c", "TASK-057a", "TASK-057b", "TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

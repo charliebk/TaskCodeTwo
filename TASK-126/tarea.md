@@ -1,26 +1,31 @@
 ---
-id: TASK-126
+formato: 2
+id: "TASK-126"
 titulo: "Seguimiento de F3-13: historia=sin-log en new e import y generador de la paridad"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [estimacion]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["estimacion"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-126-seguimiento-de-f3-13-historia-sin-log-en
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-126-seguimiento-de-f3-13-historia-sin-log-en"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1256440
 tokens_implementacion: 11241656
 tokens_revision: null
-creado: 2026-11-18
-actualizado: 2026-11-30
+creado: "2026-11-18"
+actualizado: "2026-11-30"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

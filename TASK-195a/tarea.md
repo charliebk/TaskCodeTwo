@@ -1,26 +1,31 @@
 ---
-id: TASK-195a
+formato: 2
+id: "TASK-195a"
 titulo: "guia y test en el repo (parte a de TASK-195)"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [documentacion, guia]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["documentacion", "guia"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 482852
 tokens_implementacion: 6239129
 tokens_revision: 2607186
-creado: 2026-12-13
-actualizado: 2026-12-15
+creado: "2026-12-13"
+actualizado: "2026-12-15"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

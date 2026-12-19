@@ -1,26 +1,31 @@
 ---
-id: TASK-008
+formato: 2
+id: "TASK-008"
 titulo: "F1-7 ADR verificacion en CI, perfiles, cache por SHA y runners"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1298087
 tokens_implementacion: 7943285
 tokens_revision: 3769334
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-006]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-006"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

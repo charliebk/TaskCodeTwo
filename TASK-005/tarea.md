@@ -1,26 +1,31 @@
 ---
-id: TASK-005
+formato: 2
+id: "TASK-005"
 titulo: "F1-4 ADR capa de operaciones Git/GitHub deterministas y su contrato"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-005-f1-4-adr-capa-de-operaciones-git-github
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-005-f1-4-adr-capa-de-operaciones-git-github"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 682282
 tokens_implementacion: 7556598
 tokens_revision: 7233669
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-004]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-004"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

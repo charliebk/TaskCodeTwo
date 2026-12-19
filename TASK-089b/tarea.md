@@ -1,26 +1,31 @@
 ---
-id: TASK-089b
+formato: 2
+id: "TASK-089b"
 titulo: "formula pura y `tc2 metricas --acierto` (parte b de TASK-089)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-089-f8-6-medicion-del-acierto-de-skills-agen"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 5576509
 tokens_revision: 9543285
-creado: 2026-12-08
-actualizado: 2026-12-09
-dependencias: [TASK-089a]
+creado: "2026-12-08"
+actualizado: "2026-12-09"
+dependencias: ["TASK-089a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

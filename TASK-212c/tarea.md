@@ -1,26 +1,31 @@
 ---
-id: TASK-212c
+formato: 2
+id: "TASK-212c"
 titulo: "informe (120 min) (parte c de TASK-212)"
-tipo: feature
+tipo: "feature"
 sprint: 9
-etiquetas: [migracion, cli]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["migracion", "cli"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-212-actualizar-conserva-todo-y-demuestra-que"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2760394
 tokens_implementacion: 27613092
 tokens_revision: 5021651
-creado: 2026-12-17
-actualizado: 2026-12-18
-dependencias: [TASK-212b]
+creado: "2026-12-17"
+actualizado: "2026-12-18"
+dependencias: ["TASK-212b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

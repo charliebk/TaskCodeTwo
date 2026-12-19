@@ -1,26 +1,31 @@
 ---
-id: TASK-209b
+formato: 2
+id: "TASK-209b"
 titulo: "auto sin parada (parte b de TASK-209)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [cli, github]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["cli", "github"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-209-revision-local-y-cierre-sin-puertas
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-209-revision-local-y-cierre-sin-puertas"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2025135
 tokens_implementacion: 24650296
 tokens_revision: 5366349
-creado: 2026-12-16
-actualizado: 2026-12-17
-dependencias: [TASK-209a]
+creado: "2026-12-16"
+actualizado: "2026-12-17"
+dependencias: ["TASK-209a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

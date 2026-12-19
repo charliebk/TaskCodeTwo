@@ -1,26 +1,31 @@
 ---
-id: TASK-090c
+formato: 2
+id: "TASK-090c"
 titulo: "metricas finales del lote (parte c de TASK-090)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2848065
 tokens_implementacion: 11402180
 tokens_revision: 2443514
-creado: 2026-12-09
-actualizado: 2026-12-09
-dependencias: [TASK-090b]
+creado: "2026-12-09"
+actualizado: "2026-12-09"
+dependencias: ["TASK-090b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

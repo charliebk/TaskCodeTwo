@@ -1,26 +1,31 @@
 ---
-id: TASK-116
+formato: 2
+id: "TASK-116"
 titulo: "Nombres de la 2.0 alineados con F1-12 D1a"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [convivencia, git]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["convivencia", "git"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-116-nombres-de-la-2-0-alineados-con-f1-12-d1
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-116-nombres-de-la-2-0-alineados-con-f1-12-d1"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 10252651
 tokens_revision: 25367681
-creado: 2026-11-16
-actualizado: 2026-11-16
+creado: "2026-11-16"
+actualizado: "2026-11-16"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

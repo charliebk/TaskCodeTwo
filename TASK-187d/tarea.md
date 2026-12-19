@@ -1,26 +1,31 @@
 ---
-id: TASK-187d
+formato: 2
+id: "TASK-187d"
 titulo: "comprobar HEAD, switch y montaje (55 min; criterio 4, y 2 y 3 desde el switch) (parte d de TASK-187)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-187-transaccion-vuelta-atras-y-reanudacion-d"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 896485
 tokens_implementacion: 5140638
 tokens_revision: 2707798
-creado: 2026-12-11
-actualizado: 2026-12-12
-dependencias: [TASK-187c]
+creado: "2026-12-11"
+actualizado: "2026-12-12"
+dependencias: ["TASK-187c"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,0 +1,304 @@
+
+============================================================
+[2026-11-20 10:53:33] [INFO ] INICIO: merge-feature -> develop (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom)
+[2026-11-20 10:53:34] [OK   ] Conexion remota disponible (origin).
+  Commits: 1f58e90 chore(TASK-049): ronda 3 aprobada
+3c54cf4 chore(TASK-049): peticion de revision ronda 3
+ca4de58 chore(TASK-049): informes de la ronda 2 y resultado
+9c14787 fix(TASK-049): hallazgos de la ronda 2 de revision
+1353bc3 chore(TASK-049): peticion de revision ronda 2
+fc65d9e docs(TASK-049): limites del E2E real (informe con cache, errores de la API)
+8e6eff3 fix(TASK-049): secrets inherit solo en el llamador de revision-ia
+c294bc9 fix(TASK-049): secretos declarados en workflow_call y motivo del error de la API
+f22cc95 chore(TASK-049): informes de la ronda 1 con los hallazgos corregidos
+e399b23 fix(TASK-049): hallazgos de la ronda 1 de revision
+609cca1 chore(TASK-049): peticion de revision ronda 1
+17ad62c fix(TASK-049): el build reproducible copia docs/adr, que tc2 incrusta
+6f7e891 feat(TASK-049): workflow reutilizable revision-ia, lint y adendas
+9459d56 feat(TASK-049): seleccion determinista de revisoras y tc2 revisoras
+f1f0529 chore(TASK-049): tarea en curso
+ .github/workflows/revision-ia.yml                  |  411 ++++
+ Cargo.lock                                         |   49 +
+ crates/tc2/Cargo.toml                              |    3 +
+ crates/tc2/src/i18n/catalogo/cli.rs                |    4 +-
+ crates/tc2/src/i18n/catalogo/mod.rs                |    2 +
+ crates/tc2/src/i18n/catalogo/seleccion.rs          |   16 +
+ crates/tc2/src/lib.rs                              |   64 +-
+ crates/tc2/src/revision/mod.rs                     |   73 +-
+ crates/tc2/src/revision/operacion.rs               |   89 +-
+ crates/tc2/src/seleccion/catalogo.rs               |  296 +++
+ crates/tc2/src/seleccion/mod.rs                    |  555 +++++
+ crates/tc2/src/seleccion/orden.rs                  |  419 ++++
+ crates/tc2/src/seleccion/tabla.rs                  |  312 +++
+ .../revisoras/skills/angular-vue-reviewer/SKILL.md |   11 +
+ .../skills/code-quality-reviewer/SKILL.md          |   13 +
+ .../skills/csharp-autocad-ifc-reviewer/SKILL.md    |   11 +
+ .../revisoras/skills/java-spring-reviewer/SKILL.md |   11 +
+ .../revisoras/skills/rust-wasm-reviewer/SKILL.md   |   11 +
+ crates/tc2/tests/revision.rs                       |   16 +-
+ crates/tc2/tests/revisoras.rs                      |  217 ++
+ .../F1-15-seleccion-de-skills-agentes-y-modelo.md  |  103 +
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |   52 +
+ docs/ci/revision-ia.md                             |  185 ++
+ tareas/01-en-diseno/TASK-049/tarea.md              |   48 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-049/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   38 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   33 +
+ .../informe-revision-2-code-quality-reviewer.md    |   59 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   45 +
+ .../informe-revision-3-code-quality-reviewer.md    |   48 +
+ .../informe-revision-3-rust-wasm-reviewer.md       |   65 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  772 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 2437 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  359 +++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  369 +++
+ .../peticion-revision-3-code-quality-reviewer.md   |  191 ++
+ .../peticion-revision-3-rust-wasm-reviewer.md      |  196 ++
+ tareas/03-en-revision/TASK-049/tarea.md            |   92 +
+ xtask/src/main.rs                                  |    9 +-
+ xtask/src/workflows.rs                             |  311 ++-
+ 41 files changed, 7916 insertions(+), 79 deletions(-)
+[2026-11-20 10:53:41] [OK   ] Merge completado: feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom)
+       RESULTADO : COMPLETADO
+       DURACION  : 9s
+       DETALLE   : 15 commit(s) integrados en develop
+====================================================
+
+[2026-11-20 10:53:41] [FIN  ] FIN: merge-feature -> develop (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom) | resultado: COMPLETADO | duracion: 9s
+
+============================================================
+[2026-11-20 11:44:17] [INFO ] INICIO: create-fix (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf)
+[2026-11-20 11:44:18] [OK   ] Conexion remota disponible (origin).
+[2026-11-20 11:44:18] [INFO ] Ya estamos en develop.
+[2026-11-20 11:44:20] [OK   ] Actualizamos develop
+[2026-11-20 11:44:21] [INFO ] La rama fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf no existe. Creandola desde develop...
+[2026-11-20 11:44:22] [OK   ] Rama fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf creada desde develop
+[2026-11-20 11:44:22] [OK   ] Rama activa final: fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf creada desde develop
+====================================================
+
+[2026-11-20 11:44:22] [FIN  ] FIN: create-fix (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-20 12:27:06] [INFO ] INICIO: update-fix (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf desde develop)
+[2026-11-20 12:27:09] [OK   ] Conexion remota disponible (origin).
+[2026-11-20 12:27:10] [OK   ] Switched to branch develop
+[2026-11-20 12:27:12] [OK   ] Actualizamos develop
+[2026-11-20 12:27:14] [OK   ] Switched to branch fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf
+[2026-11-20 12:27:14] [OK   ] Update completado: develop -> fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 9s
+       DETALLE   : develop integrado en fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf
+====================================================
+
+[2026-11-20 12:27:14] [FIN  ] FIN: update-fix (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf desde develop) | resultado: COMPLETADO | duracion: 9s
+
+============================================================
+[2026-11-20 13:15:57] [INFO ] INICIO: merge-fix -> develop (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf)
+[2026-11-20 13:15:58] [OK   ] Conexion remota disponible (origin).
+  Commits: b80b7df chore(TASK-137): verificacion ligera ronda 1
+a329520 fix(TASK-137): MEN-2 avisa si el log del job no se lee
+39a8f6f chore(TASK-137): MEN-1 aceptado
+609daa6 chore(TASK-137): informe de la ronda 1
+27c9c42 chore(TASK-137): peticion de revision ronda 1
+92f28c9 docs(TASK-137): resultado y evidencia del E2E
+a6aafa5 fix(TASK-137): log del job con curl; gh nuevo no vuelca escapes ANSI
+b33fe3a fix(TASK-137): revision-ia cita el informe del run de origen cuando la verificacion sale de cache
+04c72fd chore(TASK-137): tarea en curso
+ .github/workflows/revision-ia.yml                  |  63 +++++-
+ .github/workflows/verificacion.yml                 |   2 +
+ docs/ci/revision-ia.md                             |  35 ++-
+ tareas/01-en-diseno/TASK-137/tarea.md              |  40 ----
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-137/planificacion/plan-final.md           |   0
+ .../TASK-137/revision/informe-revision-1.md        |  61 ++++++
+ .../TASK-137/revision/peticion-revision-1.md       | 240 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-137/tarea.md            |  64 ++++++
+ 9 files changed, 454 insertions(+), 51 deletions(-)
+[2026-11-20 13:16:03] [OK   ] Merge completado: fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-20 13:16:03] [FIN  ] FIN: merge-fix -> develop (fix/task-137-f6-3-seguimiento-revision-ia-cita-el-inf) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-20 14:13:08] [INFO ] INICIO: create-feature (feature/task-050-f6-4-busqueda-de-errores)
+[2026-11-20 14:13:09] [OK   ] Conexion remota disponible (origin).
+[2026-11-20 14:13:09] [INFO ] Ya estamos en develop.
+[2026-11-20 14:13:10] [OK   ] Actualizamos develop
+[2026-11-20 14:13:11] [INFO ] La rama feature/task-050-f6-4-busqueda-de-errores no existe. Creandola desde develop...
+[2026-11-20 14:13:12] [OK   ] Rama feature/task-050-f6-4-busqueda-de-errores creada desde develop
+[2026-11-20 14:13:12] [OK   ] Rama activa final: feature/task-050-f6-4-busqueda-de-errores
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-050-f6-4-busqueda-de-errores)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-050-f6-4-busqueda-de-errores creada desde develop
+====================================================
+
+[2026-11-20 14:13:12] [FIN  ] FIN: create-feature (feature/task-050-f6-4-busqueda-de-errores) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-20 15:19:34] [INFO ] INICIO: update-feature (feature/task-050-f6-4-busqueda-de-errores desde develop)
+[2026-11-20 15:19:36] [OK   ] Conexion remota disponible (origin).
+[2026-11-20 15:19:36] [OK   ] Switched to branch develop
+[2026-11-20 15:19:38] [OK   ] Actualizamos develop
+[2026-11-20 15:19:40] [OK   ] Switched to branch feature/task-050-f6-4-busqueda-de-errores
+[2026-11-20 15:19:40] [OK   ] Update completado: develop -> feature/task-050-f6-4-busqueda-de-errores
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-050-f6-4-busqueda-de-errores desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : develop integrado en feature/task-050-f6-4-busqueda-de-errores
+====================================================
+
+[2026-11-20 15:19:40] [FIN  ] FIN: update-feature (feature/task-050-f6-4-busqueda-de-errores desde develop) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-20 17:02:05] [INFO ] INICIO: merge-feature -> develop (feature/task-050-f6-4-busqueda-de-errores)
+[2026-11-20 17:02:06] [OK   ] Conexion remota disponible (origin).
+  Commits: baad64c chore(TASK-050): veredictos de la ronda 1 y resultado
+57cba7b chore(TASK-050): verificacion ligera ronda 1
+cb7e38a fix(TASK-050): menores de la ronda 1 de revision
+a50ce03 chore(TASK-050): peticion de revision ronda 1
+90640c0 feat(TASK-050): revision-ia valida los hallazgos antes de publicar
+96d665e feat(TASK-050): tc2 hallazgos valida la evidencia de cada hallazgo
+936ffd3 chore(TASK-050): tarea en curso
+ .github/workflows/revision-ia.yml                  |  330 +++-
+ crates/tc2/esquemas/hallazgos.schema.json          |  145 ++
+ crates/tc2/src/hallazgos/mod.rs                    | 1226 +++++++++++++++
+ crates/tc2/src/hallazgos/orden.rs                  |  191 +++
+ crates/tc2/src/i18n/catalogo/cli.rs                |    4 +-
+ crates/tc2/src/i18n/catalogo/hallazgos.rs          |   16 +
+ crates/tc2/src/i18n/catalogo/mod.rs                |    2 +
+ crates/tc2/src/lib.rs                              |    8 +-
+ crates/tc2/tests/fixtures/hallazgos/diff.txt       |   40 +
+ .../tests/fixtures/hallazgos/respuesta-mixta.md    |   68 +
+ .../tests/fixtures/hallazgos/respuesta-prosa.md    |    8 +
+ crates/tc2/tests/hallazgos.rs                      |  363 +++++
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |   42 +
+ docs/ci/revision-ia.md                             |  124 +-
+ tareas/01-en-diseno/TASK-050/tarea.md              |   46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-050/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   51 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   53 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  879 +++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1637 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-050/tarea.md            |   94 ++
+ xtask/src/workflows.rs                             |  199 ++-
+ 23 files changed, 5365 insertions(+), 161 deletions(-)
+[2026-11-20 17:02:11] [OK   ] Merge completado: feature/task-050-f6-4-busqueda-de-errores -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-050-f6-4-busqueda-de-errores)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-11-20 17:02:11] [FIN  ] FIN: merge-feature -> develop (feature/task-050-f6-4-busqueda-de-errores) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-20 18:04:06] [INFO ] INICIO: create-feature (feature/task-043-f5-3-verificacion-por-impacto-como-paso)
+[2026-11-20 18:04:08] [OK   ] Conexion remota disponible (origin).
+[2026-11-20 18:04:08] [INFO ] Ya estamos en develop.
+[2026-11-20 18:04:09] [OK   ] Actualizamos develop
+[2026-11-20 18:04:11] [INFO ] La rama feature/task-043-f5-3-verificacion-por-impacto-como-paso no existe. Creandola desde develop...
+[2026-11-20 18:04:11] [OK   ] Rama feature/task-043-f5-3-verificacion-por-impacto-como-paso creada desde develop
+[2026-11-20 18:04:12] [OK   ] Rama activa final: feature/task-043-f5-3-verificacion-por-impacto-como-paso
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-043-f5-3-verificacion-por-impacto-como-paso)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama feature/task-043-f5-3-verificacion-por-impacto-como-paso creada desde develop
+====================================================
+
+[2026-11-20 18:04:12] [FIN  ] FIN: create-feature (feature/task-043-f5-3-verificacion-por-impacto-como-paso) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-20 18:55:02] [INFO ] INICIO: update-feature (feature/task-043-f5-3-verificacion-por-impacto-como-paso desde develop)
+[2026-11-20 18:55:03] [OK   ] Conexion remota disponible (origin).
+[2026-11-20 18:55:04] [OK   ] Switched to branch develop
+[2026-11-20 18:55:05] [OK   ] Actualizamos develop
+[2026-11-20 18:55:06] [OK   ] Switched to branch feature/task-043-f5-3-verificacion-por-impacto-como-paso
+[2026-11-20 18:55:06] [OK   ] Update completado: develop -> feature/task-043-f5-3-verificacion-por-impacto-como-paso
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-043-f5-3-verificacion-por-impacto-como-paso desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-043-f5-3-verificacion-por-impacto-como-paso
+====================================================
+
+[2026-11-20 18:55:06] [FIN  ] FIN: update-feature (feature/task-043-f5-3-verificacion-por-impacto-como-paso desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-20 19:25:30] [INFO ] INICIO: merge-feature -> develop (feature/task-043-f5-3-verificacion-por-impacto-como-paso)
+[2026-11-20 19:25:32] [OK   ] Conexion remota disponible (origin).
+  Commits: 4068fe0 chore(TASK-043): resultado
+7469b1f chore(TASK-043): verificacion ligera ronda 1
+99ab519 chore(TASK-043): veredictos de la ronda 1
+f375b60 fix(TASK-043): la tabla de eventos excluye la release en las filas de PR
+23cc5e5 chore(TASK-043): peticion de revision ronda 1
+2303949 chore(TASK-043): medicion E2E de tiempos con y sin cola de merge
+8cbac85 feat(TASK-043): entrada cola-de-merge en el workflow y la plantilla de GitLab
+a7d0c4a feat(TASK-043): adenda F5-3 a F1-7 y tabla de eventos con cola de merge
+7515e44 chore(TASK-043): tarea en curso
+ .github/workflows/verificacion.yml                 |  30 +-
+ .../F1-7-verificacion-ci-perfiles-cache-runners.md |  46 +++
+ docs/ci/verificacion-reutilizable.md               |  23 +-
+ plantillas/gitlab/verificacion.gitlab-ci.yml       |  17 +-
+ tareas/01-en-diseno/TASK-043/tarea.md              |  46 ---
+ .../TASK-043/medicion/stub-verificar.sh            |  66 ++++
+ .../TASK-043/medicion/task-043-antes.txt           |   3 +
+ .../TASK-043/medicion/task-043-despues.txt         |   3 +
+ .../TASK-043/medicion/task-043-medir.sh            |  42 +++
+ .../TASK-043/medicion/task-043-release.txt         |   1 +
+ .../TASK-043/medicion/task-043-tiempos.sh          |  19 ++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-043/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  43 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  32 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 359 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 347 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-043/tarea.md            |  88 +++++
+ xtask/src/workflows.rs                             | 260 ++++++++++++++-
+ 19 files changed, 1367 insertions(+), 58 deletions(-)
+[2026-11-20 19:25:37] [OK   ] Merge completado: feature/task-043-f5-3-verificacion-por-impacto-como-paso -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-043-f5-3-verificacion-por-impacto-como-paso)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-20 19:25:37] [FIN  ] FIN: merge-feature -> develop (feature/task-043-f5-3-verificacion-por-impacto-como-paso) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-20 19:30:04] [INFO ] INICIO: create-feature (feature/task-045-f5-5-runner-self-hosted-windows-por-perf)
+[2026-11-20 19:30:05] [OK   ] Conexion remota disponible (origin).
+[2026-11-20 19:30:05] [INFO ] Ya estamos en develop.
+[2026-11-20 19:30:06] [OK   ] Actualizamos develop
+[2026-11-20 19:30:07] [INFO ] La rama feature/task-045-f5-5-runner-self-hosted-windows-por-perf no existe. Creandola desde develop...
+[2026-11-20 19:30:07] [OK   ] Rama feature/task-045-f5-5-runner-self-hosted-windows-por-perf creada desde develop
+[2026-11-20 19:30:08] [OK   ] Rama activa final: feature/task-045-f5-5-runner-self-hosted-windows-por-perf
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-045-f5-5-runner-self-hosted-windows-por-perf)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-045-f5-5-runner-self-hosted-windows-por-perf creada desde develop
+====================================================
+
+[2026-11-20 19:30:08] [FIN  ] FIN: create-feature (feature/task-045-f5-5-runner-self-hosted-windows-por-perf) | resultado: COMPLETADO | duracion: 4s

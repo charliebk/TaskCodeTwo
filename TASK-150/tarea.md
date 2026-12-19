@@ -1,26 +1,31 @@
 ---
-id: TASK-150
+formato: 2
+id: "TASK-150"
 titulo: "Auditoria 4D: utilidades comunes de E-S y tiempo (4 IMPORTANTE)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1470926
 tokens_implementacion: 14586326
 tokens_revision: 8784640
-creado: 2026-11-23
-actualizado: 2026-11-25
+creado: "2026-11-23"
+actualizado: "2026-11-25"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

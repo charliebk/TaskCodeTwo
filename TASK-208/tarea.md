@@ -1,26 +1,31 @@
 ---
-id: TASK-208
+formato: 2
+id: "TASK-208"
 titulo: "el lote se repite sin fin si una correccion no deja commit"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [cli]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["cli"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-208-el-lote-se-repite-sin-fin-si-una-correcc"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1017115
 tokens_implementacion: 16428253
 tokens_revision: 2166946
-creado: 2026-12-16
-actualizado: 2026-12-17
+creado: "2026-12-16"
+actualizado: "2026-12-17"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

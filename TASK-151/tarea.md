@@ -1,26 +1,31 @@
 ---
-id: TASK-151
+formato: 2
+id: "TASK-151"
 titulo: "Regla 4D: Identidad de tarea y arreglo de formato-1"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 17433628
 tokens_revision: 8226830
-creado: 2026-11-26
-actualizado: 2026-11-26
+creado: "2026-11-26"
+actualizado: "2026-11-26"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

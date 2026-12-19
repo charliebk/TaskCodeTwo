@@ -1,0 +1,658 @@
+
+============================================================
+[2026-12-16 00:05:38] [INFO ] INICIO: update-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t desde develop)
+[2026-12-16 00:05:39] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 00:05:40] [OK   ] Switched to branch develop
+[2026-12-16 00:05:41] [OK   ] Actualizamos develop
+[2026-12-16 00:05:42] [OK   ] Switched to branch feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+[2026-12-16 00:05:42] [OK   ] Update completado: develop -> feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+====================================================
+
+[2026-12-16 00:05:42] [FIN  ] FIN: update-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 00:33:26] [INFO ] INICIO: merge-feature -> develop (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t)
+[2026-12-16 00:33:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 00:33:28] [OK   ] Switched to branch develop
+[2026-12-16 00:33:29] [OK   ] Actualizamos develop
+  Commits: 163d804d chore(TASK-091b): verificacion ligera ronda 1
+5b302824 chore(TASK-091b): peticion de revision ronda 1
+052c8c40 chore(TASK-091b): resultado, evidencia de las tres ejecuciones y autorrevision
+9be4165b test(TASK-091b): la roja vale apartada por tope o por la puerta de verificacion
+e4b19b86 test(TASK-091b): retomada tras TASK-207; el conductor espera verificacion-pendiente
+804a2f3d merge(TASK-091b): develop con TASK-207 (puerta de verificacion del lote)
+05d7568a chore(TASK-091b): en espera de TASK-207 (la roja se integro con verificacion en failure)
+45bc5cd0 chore(TASK-091b): evidencia de la segunda ejecucion (la roja se integra con verificacion en failure)
+b7b1b912 test(TASK-091b): la correccion de la roja deja commit; guardar sin commit falla
+3269ab72 test(TASK-091b): lote real de 4 que aparta la roja y su dependiente
+021f382c chore(TASK-091b): tarea en curso
+9e7b1c35 merge(TASK-091b): develop en feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t para seguir con la parte
+ crates/tc2/tests/agente_git/mod.rs                 |   2 +-
+ crates/tc2/tests/plataforma_e2e.rs                 | 525 ++++++++++++++-------
+ tareas/01-en-diseno/TASK-091b/tarea.md             |  45 --
+ .../evidencia/lote-real-1-sin-cambios.log          | 132 ++++++
+ .../evidencia/lote-real-2-roja-integrada.log       |  76 +++
+ .../TASK-091b/evidencia/lote-real-3-ok.log         | 117 +++++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-091b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 100 ++++
+ tareas/03-en-revision/TASK-091b/tarea.md           |  78 +++
+ 11 files changed, 891 insertions(+), 212 deletions(-)
+[2026-12-16 00:33:30] [OK   ] Merge completado: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 00:33:30] [FIN  ] FIN: merge-feature -> develop (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 00:34:10] [INFO ] INICIO: create-feature (feature/task-064-f9-2-taskctl-actualizar)
+[2026-12-16 00:34:11] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 00:34:12] [INFO ] Ya estamos en develop.
+[2026-12-16 00:34:13] [OK   ] Actualizamos develop
+[2026-12-16 00:34:14] [INFO ] La rama feature/task-064-f9-2-taskctl-actualizar ya existe localmente. Cambiando a ella...
+[2026-12-16 00:34:14] [OK   ] Switched to branch feature/task-064-f9-2-taskctl-actualizar
+[2026-12-16 00:34:14] [OK   ] Rama activa final: feature/task-064-f9-2-taskctl-actualizar
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-064-f9-2-taskctl-actualizar)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-064-f9-2-taskctl-actualizar creada desde develop
+====================================================
+
+[2026-12-16 00:34:14] [FIN  ] FIN: create-feature (feature/task-064-f9-2-taskctl-actualizar) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 01:37:41] [INFO ] INICIO: update-feature (feature/task-064-f9-2-taskctl-actualizar desde develop)
+[2026-12-16 01:37:42] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 01:37:43] [OK   ] Switched to branch develop
+[2026-12-16 01:37:44] [OK   ] Actualizamos develop
+[2026-12-16 01:37:45] [OK   ] Switched to branch feature/task-064-f9-2-taskctl-actualizar
+[2026-12-16 01:37:45] [OK   ] Update completado: develop -> feature/task-064-f9-2-taskctl-actualizar
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-064-f9-2-taskctl-actualizar desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-064-f9-2-taskctl-actualizar
+====================================================
+
+[2026-12-16 01:37:45] [FIN  ] FIN: update-feature (feature/task-064-f9-2-taskctl-actualizar desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 02:39:50] [INFO ] INICIO: merge-feature -> develop (feature/task-064-f9-2-taskctl-actualizar)
+[2026-12-16 02:39:52] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 02:39:53] [OK   ] Switched to branch develop
+[2026-12-16 02:39:54] [OK   ] Actualizamos develop
+  Commits: 837095fd chore(TASK-064c): peticion de revision ronda 2
+5927ea66 test(TASK-064c): IMP-1 historia, follow y formato 2 del criterio en rojo
+b6181582 chore(TASK-064c): peticion de revision ronda 1
+48d4df4c chore(TASK-064c): resultado y autorrevision
+88fec0eb test(TASK-064c): criterio_rojo_vuelve_atras y ROADMAP en repo_aplicable
+0d90d9de feat(TASK-064c): criterio de salida de actualizar --plan y rojo con vuelta atras
+14101566 feat(TASK-064c): tareas_016 y ruta_016, unico analizador de las carpetas 0.16
+7fa7dbef chore(TASK-064c): tarea en curso
+3202a29a merge(TASK-064c): develop en feature/task-064-f9-2-taskctl-actualizar para seguir con la parte
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |   4 +
+ crates/tc2/src/metricas/fuente.rs                  |  30 +-
+ crates/tc2/src/migrar.rs                           |  98 ++-
+ crates/tc2/src/migrar/aplicar.rs                   |  20 +-
+ crates/tc2/src/migrar/criterio.rs                  | 600 ++++++++++++++
+ crates/tc2/src/migrar/historia.rs                  |   6 +-
+ crates/tc2/tests/actualizar_proyecto.rs            |  90 +++
+ tareas/01-en-diseno/TASK-064c/tarea.md             |  56 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-064c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  32 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 895 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 220 +++++
+ tareas/03-en-revision/TASK-064c/tarea.md           |  97 +++
+ 15 files changed, 2074 insertions(+), 102 deletions(-)
+[2026-12-16 02:39:55] [OK   ] Merge completado: feature/task-064-f9-2-taskctl-actualizar -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-064-f9-2-taskctl-actualizar)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 02:39:55] [FIN  ] FIN: merge-feature -> develop (feature/task-064-f9-2-taskctl-actualizar) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-16 03:27:26] [INFO ] INICIO: create-feature (feature/task-199-tc2-actualizar-push-en-verde-y-esperando)
+[2026-12-16 03:27:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 03:27:28] [INFO ] Ya estamos en develop.
+[2026-12-16 03:27:29] [OK   ] Actualizamos develop
+[2026-12-16 03:27:30] [INFO ] La rama feature/task-199-tc2-actualizar-push-en-verde-y-esperando no existe. Creandola desde develop...
+[2026-12-16 03:27:30] [OK   ] Rama feature/task-199-tc2-actualizar-push-en-verde-y-esperando creada desde develop
+[2026-12-16 03:27:30] [OK   ] Rama activa final: feature/task-199-tc2-actualizar-push-en-verde-y-esperando
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-199-tc2-actualizar-push-en-verde-y-esperando)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-199-tc2-actualizar-push-en-verde-y-esperando creada desde develop
+====================================================
+
+[2026-12-16 03:27:30] [FIN  ] FIN: create-feature (feature/task-199-tc2-actualizar-push-en-verde-y-esperando) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 04:37:00] [INFO ] INICIO: update-feature (feature/task-199-tc2-actualizar-push-en-verde-y-esperando desde develop)
+[2026-12-16 04:37:00] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 04:37:02] [OK   ] Switched to branch develop
+[2026-12-16 04:37:03] [OK   ] Actualizamos develop
+[2026-12-16 04:37:04] [OK   ] Switched to branch feature/task-199-tc2-actualizar-push-en-verde-y-esperando
+[2026-12-16 04:37:04] [OK   ] Update completado: develop -> feature/task-199-tc2-actualizar-push-en-verde-y-esperando
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-199-tc2-actualizar-push-en-verde-y-esperando desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-199-tc2-actualizar-push-en-verde-y-esperando
+====================================================
+
+[2026-12-16 04:37:04] [FIN  ] FIN: update-feature (feature/task-199-tc2-actualizar-push-en-verde-y-esperando desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-16 06:30:08] [INFO ] INICIO: merge-feature -> develop (feature/task-199-tc2-actualizar-push-en-verde-y-esperando)
+[2026-12-16 06:30:09] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 06:30:10] [OK   ] Switched to branch develop
+[2026-12-16 06:30:11] [OK   ] Actualizamos develop
+  Commits: f3a4873e chore(TASK-199): peticion de revision ronda 3
+20e80627 chore(TASK-199): ronda extra decidida por Carlos
+bd04d520 test(TASK-199): ref remota ocupada y divergencia de la rama de estado
+0b5fad0c fix(TASK-199): contencion en el remoto sale motivo=ref-ocupada
+a7fd6de3 chore(TASK-199): peticion de revision ronda 2
+ee316510 test(TASK-199): rama remota divergente y orden glab en el verde
+24ecf5f9 fix(TASK-199): non-fast-forward al publicar sale motivo=no-fast-forward
+8b36f5d7 chore(TASK-199): peticion de revision ronda 1
+147bfdc9 chore(TASK-199): resultado y autorrevision
+f9eaa59f feat(TASK-199): fuera sin-aplicar y el ensayo en docs y ayuda
+17ed2260 feat(TASK-199): migracion terminada reintenta el push que falta
+19fc9891 feat(TASK-199): verde publica las dos ramas y sale esperando motivo=pr
+c22c522b test(TASK-199): remoto bare en repo_aplicable y criterio rojo sin publicar
+0037098b chore(TASK-199): tarea en curso
+ crates/tc2/src/git/remoto.rs                       |  24 +-
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |  30 +-
+ crates/tc2/src/migrar.rs                           |  74 ++-
+ crates/tc2/src/migrar/aplicar.rs                   | 342 ++++++++--
+ crates/tc2/tests/actualizar_proyecto.rs            | 381 +++++++++--
+ docs/referencia.en.md                              |   6 +-
+ docs/referencia.md                                 |   6 +-
+ tareas/01-en-diseno/TASK-199/tarea.md              |  45 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-199/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  36 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  30 +
+ .../informe-revision-2-code-quality-reviewer.md    |  29 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  31 +
+ .../informe-revision-3-code-quality-reviewer.md    |  28 +
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 137 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 736 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 171 +++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 169 +++++
+ .../peticion-revision-3-code-quality-reviewer.md   | 230 +++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 231 +++++++
+ tareas/03-en-revision/TASK-199/tarea.md            | 101 +++
+ 23 files changed, 2637 insertions(+), 228 deletions(-)
+[2026-12-16 06:30:12] [OK   ] Merge completado: feature/task-199-tc2-actualizar-push-en-verde-y-esperando -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-199-tc2-actualizar-push-en-verde-y-esperando)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 14 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 06:30:12] [FIN  ] FIN: merge-feature -> develop (feature/task-199-tc2-actualizar-push-en-verde-y-esperando) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 06:50:34] [INFO ] INICIO: create-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y)
+[2026-12-16 06:50:35] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 06:50:36] [INFO ] Ya estamos en develop.
+[2026-12-16 06:50:37] [OK   ] Actualizamos develop
+[2026-12-16 06:50:38] [INFO ] La rama feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y no existe. Creandola desde develop...
+[2026-12-16 06:50:38] [OK   ] Rama feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y creada desde develop
+[2026-12-16 06:50:38] [OK   ] Rama activa final: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y creada desde develop
+====================================================
+
+[2026-12-16 06:50:38] [FIN  ] FIN: create-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 07:54:07] [INFO ] INICIO: update-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y desde develop)
+[2026-12-16 07:54:08] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 07:54:10] [OK   ] Switched to branch develop
+[2026-12-16 07:54:11] [OK   ] Actualizamos develop
+[2026-12-16 07:54:12] [OK   ] Switched to branch feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+[2026-12-16 07:54:12] [OK   ] Update completado: develop -> feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+====================================================
+
+[2026-12-16 07:54:12] [FIN  ] FIN: update-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-16 08:43:09] [INFO ] INICIO: merge-feature -> develop (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y)
+[2026-12-16 08:43:10] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 08:43:12] [OK   ] Switched to branch develop
+[2026-12-16 08:43:12] [OK   ] Actualizamos develop
+  Commits: b1871a08 chore(TASK-200a): peticion de revision ronda 2
+6fa71964 fix(TASK-200a): completa sin formato2 cubierto, SIN_MIGRACION y comentario del acotado
+452e9995 test(TASK-200a): merge no-ff en origin/develop con develop local atras
+95be8d14 chore(TASK-200a): peticion de revision ronda 1
+c889cd3b chore(TASK-200a): resultado y autorrevision
+9c75fdc5 test(TASK-200a): deshacer sin merge no toca nada y localiza el merge real
+63ea95ea feat(TASK-200a): opcion --deshacer con la fase de lectura y sus rechazos
+9ccd3b82 feat(TASK-200a): extrae desmontar de vuelta_atras y abrir_clon de preparar_aplicacion
+9f3ed886 chore(TASK-200a): tarea en curso
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |  16 +-
+ crates/tc2/src/migrar.rs                           | 209 ++++---
+ crates/tc2/src/migrar/aplicar.rs                   |  35 +-
+ crates/tc2/src/migrar/deshacer.rs                  | 196 ++++++
+ crates/tc2/tests/actualizar_proyecto.rs            | 139 +++++
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ tareas/01-en-diseno/TASK-200a/tarea.md             |  53 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-200a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  36 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  34 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 108 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 661 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 180 ++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 180 ++++++
+ tareas/03-en-revision/TASK-200a/tarea.md           |  91 +++
+ 19 files changed, 1863 insertions(+), 135 deletions(-)
+[2026-12-16 08:43:13] [OK   ] Merge completado: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 08:43:13] [FIN  ] FIN: merge-feature -> develop (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 08:49:21] [INFO ] INICIO: create-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y)
+[2026-12-16 08:49:22] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 08:49:23] [INFO ] Ya estamos en develop.
+[2026-12-16 08:49:24] [OK   ] Actualizamos develop
+[2026-12-16 08:49:25] [INFO ] La rama feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y ya existe localmente. Cambiando a ella...
+[2026-12-16 08:49:25] [OK   ] Switched to branch feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+[2026-12-16 08:49:25] [OK   ] Rama activa final: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y creada desde develop
+====================================================
+
+[2026-12-16 08:49:25] [FIN  ] FIN: create-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 10:00:54] [INFO ] INICIO: update-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y desde develop)
+[2026-12-16 10:00:55] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 10:00:56] [OK   ] Switched to branch develop
+[2026-12-16 10:00:57] [OK   ] Actualizamos develop
+[2026-12-16 10:00:59] [OK   ] Switched to branch feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+[2026-12-16 10:00:59] [OK   ] Update completado: develop -> feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y
+====================================================
+
+[2026-12-16 10:00:59] [FIN  ] FIN: update-feature (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-16 11:20:09] [INFO ] INICIO: merge-feature -> develop (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y)
+[2026-12-16 11:20:10] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 11:20:12] [OK   ] Switched to branch develop
+[2026-12-16 11:20:13] [OK   ] Actualizamos develop
+  Commits: 2255f72a chore(TASK-200b): peticion de revision ronda 3
+f1dff349 chore(TASK-200b): ronda extra decidida por Carlos
+3138c309 test(TASK-200b): estado reescrito sin fetch, texto de --plan y asertos sin borrar
+c5dc5a71 fix(TASK-200b): al dia por la punta real de origin y texto propio en --plan
+839bc861 chore(TASK-200b): peticion de revision ronda 2
+4181107a test(TASK-200b): estado remoto por delante, divergente y --plan tras --deshacer
+a066f551 fix(TASK-200b): congelar sobre el estado remoto y no proponer borrarlo
+1b61b0ee chore(TASK-200b): peticion de revision ronda 1
+ccb9bb02 chore(TASK-200b): resultado y autorrevision
+2e554fda test(TASK-200b): deshacer-existente y conflicto no tocan nada
+1f795ff2 feat(TASK-200b): actualizar --deshacer revierte, congela y publica
+05511e7c refactor(TASK-200b): publicar_ramas con la orden a repetir y pr_pendiente
+2e54abdd refactor(TASK-200b): extrae lleva_trailer, adelantar_estado y arbol_de_fusion
+ac1f1fa5 chore(TASK-200b): tarea en curso
+e00cdd73 merge(TASK-200b): develop en feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y para seguir con la parte
+ crates/tc2/src/git/mod.rs                          |  24 +
+ crates/tc2/src/hallazgos/orden.rs                  |  24 +-
+ crates/tc2/src/huella.rs                           |   5 +
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |  52 +-
+ crates/tc2/src/migrar/aplicar.rs                   | 145 +++-
+ crates/tc2/src/migrar/deshacer.rs                  | 482 ++++++++++-
+ crates/tc2/src/migrar/historia.rs                  |  36 +-
+ crates/tc2/tests/actualizar_proyecto.rs            | 351 +++++++-
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ tareas/01-en-diseno/TASK-200b/tarea.md             |  48 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-200b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  40 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  34 +
+ .../informe-revision-2-code-quality-reviewer.md    |  35 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  31 +
+ .../informe-revision-3-code-quality-reviewer.md    |  28 +
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 111 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 937 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 425 ++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 422 ++++++++++
+ .../peticion-revision-3-code-quality-reviewer.md   | 316 +++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 313 +++++++
+ tareas/03-en-revision/TASK-200b/tarea.md           | 109 +++
+ 26 files changed, 3806 insertions(+), 194 deletions(-)
+[2026-12-16 11:20:14] [OK   ] Merge completado: feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 15 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 11:20:14] [FIN  ] FIN: merge-feature -> develop (feature/task-200-tc2-actualizar-deshacer-revert-por-pr-y) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-16 11:27:12] [INFO ] INICIO: create-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop)
+[2026-12-16 11:27:13] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 11:27:14] [INFO ] Ya estamos en develop.
+[2026-12-16 11:27:15] [OK   ] Actualizamos develop
+[2026-12-16 11:27:16] [INFO ] La rama feature/task-201-tc2-actualizar-medida-real-sobre-una-cop no existe. Creandola desde develop...
+[2026-12-16 11:27:16] [OK   ] Rama feature/task-201-tc2-actualizar-medida-real-sobre-una-cop creada desde develop
+[2026-12-16 11:27:16] [OK   ] Rama activa final: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-201-tc2-actualizar-medida-real-sobre-una-cop creada desde develop
+====================================================
+
+[2026-12-16 11:27:16] [FIN  ] FIN: create-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 11:37:30] [INFO ] INICIO: update-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop desde develop)
+[2026-12-16 11:37:31] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 11:37:32] [OK   ] Switched to branch develop
+[2026-12-16 11:37:33] [OK   ] Actualizamos develop
+[2026-12-16 11:37:33] [OK   ] Switched to branch feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+[2026-12-16 11:37:33] [OK   ] Update completado: develop -> feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+====================================================
+
+[2026-12-16 11:37:33] [FIN  ] FIN: update-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-12-16 12:14:05] [INFO ] INICIO: merge-feature -> develop (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop)
+[2026-12-16 12:14:06] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 12:14:07] [OK   ] Switched to branch develop
+[2026-12-16 12:14:08] [OK   ] Actualizamos develop
+  Commits: 2d7a5734 chore(TASK-201a): peticion de revision ronda 1
+3a04a036 chore(TASK-201a): resultado y autorrevision
+7c57935c docs(TASK-201a): notas del ADR F1-12 sobre la salida real de --plan y --deshacer
+94d37f5c test(TASK-201a): exigir las claves del criterio en la linea de verde
+46575fbf feat(TASK-201a): claves del criterio en la linea de verde de actualizar --plan
+59b29502 chore(TASK-201a): tarea en curso
+ crates/tc2/src/migrar/aplicar.rs                   |  49 ++++--
+ crates/tc2/tests/actualizar_proyecto.rs            |  29 ++-
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  56 ++++++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-201a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-code-quality-reviewer.md   | 151 ++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 196 +++++++++++++++++++++
+ .../TASK-201a/tarea.md                             |  32 +++-
+ 10 files changed, 539 insertions(+), 30 deletions(-)
+[2026-12-16 12:14:09] [OK   ] Merge completado: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 12:14:09] [FIN  ] FIN: merge-feature -> develop (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 12:19:27] [INFO ] INICIO: create-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop)
+[2026-12-16 12:19:28] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 12:19:29] [INFO ] Ya estamos en develop.
+[2026-12-16 12:19:29] [OK   ] Actualizamos develop
+[2026-12-16 12:19:30] [INFO ] La rama feature/task-201-tc2-actualizar-medida-real-sobre-una-cop ya existe localmente. Cambiando a ella...
+[2026-12-16 12:19:30] [OK   ] Switched to branch feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+[2026-12-16 12:19:31] [OK   ] Rama activa final: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-201-tc2-actualizar-medida-real-sobre-una-cop creada desde develop
+====================================================
+
+[2026-12-16 12:19:31] [FIN  ] FIN: create-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 13:09:43] [INFO ] INICIO: update-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop desde develop)
+[2026-12-16 13:09:44] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 13:09:45] [OK   ] Switched to branch develop
+[2026-12-16 13:09:45] [OK   ] Actualizamos develop
+[2026-12-16 13:09:46] [OK   ] Switched to branch feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+[2026-12-16 13:09:46] [OK   ] Update completado: develop -> feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
+====================================================
+
+[2026-12-16 13:09:46] [FIN  ] FIN: update-feature (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-12-16 13:15:52] [INFO ] INICIO: merge-feature -> develop (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop)
+[2026-12-16 13:15:53] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 13:15:54] [OK   ] Switched to branch develop
+[2026-12-16 13:15:55] [OK   ] Actualizamos develop
+  Commits: b0268279 chore(TASK-201b): cierre solo documentacion
+13f560f7 chore(TASK-201b): peticion de revision ronda 1
+521d452c chore(TASK-201b): resultado de la medida y autorrevision
+86daa918 docs(TASK-201b): notas del ADR F1-12 con la medida real sobre una copia de Topoplanet
+d79af057 chore(TASK-201b): tarea en curso
+e156ebf8 merge(TASK-201b): develop en feature/task-201-tc2-actualizar-medida-real-sobre-una-cop para seguir con la parte
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  64 ++++++-
+ tareas/01-en-diseno/TASK-201b/tarea.md             |  47 ------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-201b/planificacion/plan-final.md          |   0
+ .../TASK-201b/revision/informe-revision-1.md       |  35 ++++
+ .../TASK-201b/revision/peticion-revision-1.md      | 184 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-201b/tarea.md           |  91 ++++++++++
+ 7 files changed, 372 insertions(+), 49 deletions(-)
+[2026-12-16 13:15:56] [OK   ] Merge completado: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 13:15:56] [FIN  ] FIN: merge-feature -> develop (feature/task-201-tc2-actualizar-medida-real-sobre-una-cop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-16 13:26:48] [INFO ] INICIO: create-feature (feature/task-069-f9-7-piloto-topoplanet-actualizado)
+[2026-12-16 13:26:49] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 13:26:50] [INFO ] Ya estamos en develop.
+[2026-12-16 13:26:51] [OK   ] Actualizamos develop
+[2026-12-16 13:26:52] [INFO ] La rama feature/task-069-f9-7-piloto-topoplanet-actualizado no existe. Creandola desde develop...
+[2026-12-16 13:26:52] [OK   ] Rama feature/task-069-f9-7-piloto-topoplanet-actualizado creada desde develop
+[2026-12-16 13:26:52] [OK   ] Rama activa final: feature/task-069-f9-7-piloto-topoplanet-actualizado
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-069-f9-7-piloto-topoplanet-actualizado)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-069-f9-7-piloto-topoplanet-actualizado creada desde develop
+====================================================
+
+[2026-12-16 13:26:52] [FIN  ] FIN: create-feature (feature/task-069-f9-7-piloto-topoplanet-actualizado) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 19:18:58] [INFO ] INICIO: update-feature (feature/task-069-f9-7-piloto-topoplanet-actualizado desde develop)
+[2026-12-16 19:18:59] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 19:19:00] [OK   ] Switched to branch develop
+[2026-12-16 19:19:01] [OK   ] Actualizamos develop
+[2026-12-16 19:19:02] [OK   ] Switched to branch feature/task-069-f9-7-piloto-topoplanet-actualizado
+[2026-12-16 19:19:02] [OK   ] Update completado: develop -> feature/task-069-f9-7-piloto-topoplanet-actualizado
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-069-f9-7-piloto-topoplanet-actualizado desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-069-f9-7-piloto-topoplanet-actualizado
+====================================================
+
+[2026-12-16 19:19:02] [FIN  ] FIN: update-feature (feature/task-069-f9-7-piloto-topoplanet-actualizado desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 19:24:32] [INFO ] INICIO: merge-feature -> develop (feature/task-069-f9-7-piloto-topoplanet-actualizado)
+[2026-12-16 19:24:33] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 19:24:34] [OK   ] Switched to branch develop
+[2026-12-16 19:24:35] [OK   ] Actualizamos develop
+  Commits: fb181a45 chore(TASK-069a): cierre solo documentacion
+928f005a chore(TASK-069a): peticion de revision ronda 2
+baefc843 chore(TASK-069a): ronda 1, IMP-1 e IMP-2 corregidos
+6e42efa1 docs(TASK-069a): adenda F1-12 con el panel y doctor completos (revision ronda 1)
+ed4f1fbf chore(TASK-069a): peticion de revision ronda 1
+073d2cfe chore(TASK-069a): resultado y autorrevision
+8bbf63d0 docs(TASK-069a): adenda F1-12, RR-13 sobre Topoplanet real en GitHub
+7d675fbf chore(TASK-069a): tarea en curso
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  17 +++
+ tareas/01-en-diseno/TASK-069a/tarea.md             |  55 ---------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-069a/planificacion/plan-final.md          |   0
+ .../TASK-069a/revision/informe-revision-1.md       |  34 ++++++
+ .../TASK-069a/revision/informe-revision-2.md       |  33 ++++++
+ .../TASK-069a/revision/peticion-revision-1.md      |  98 ++++++++++++++++
+ .../TASK-069a/revision/peticion-revision-2.md      | 123 +++++++++++++++++++
+ tareas/03-en-revision/TASK-069a/tarea.md           | 130 +++++++++++++++++++++
+ 9 files changed, 435 insertions(+), 55 deletions(-)
+[2026-12-16 19:24:36] [OK   ] Merge completado: feature/task-069-f9-7-piloto-topoplanet-actualizado -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-069-f9-7-piloto-topoplanet-actualizado)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 19:24:36] [FIN  ] FIN: merge-feature -> develop (feature/task-069-f9-7-piloto-topoplanet-actualizado) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 19:57:43] [INFO ] INICIO: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-16 19:57:44] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 19:57:45] [INFO ] Ya estamos en develop.
+[2026-12-16 19:57:46] [OK   ] Actualizamos develop
+[2026-12-16 19:57:47] [INFO ] La rama feature/task-209-revision-local-y-cierre-sin-puertas no existe. Creandola desde develop...
+[2026-12-16 19:57:47] [OK   ] Rama feature/task-209-revision-local-y-cierre-sin-puertas creada desde develop
+[2026-12-16 19:57:47] [OK   ] Rama activa final: feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-209-revision-local-y-cierre-sin-puertas creada desde develop
+====================================================
+
+[2026-12-16 19:57:47] [FIN  ] FIN: create-feature (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 21:06:35] [INFO ] INICIO: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+[2026-12-16 21:06:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 21:06:37] [OK   ] Switched to branch develop
+[2026-12-16 21:06:38] [OK   ] Actualizamos develop
+[2026-12-16 21:06:39] [OK   ] Switched to branch feature/task-209-revision-local-y-cierre-sin-puertas
+[2026-12-16 21:06:39] [OK   ] Update completado: develop -> feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-209-revision-local-y-cierre-sin-puertas
+====================================================
+
+[2026-12-16 21:06:39] [FIN  ] FIN: update-feature (feature/task-209-revision-local-y-cierre-sin-puertas desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-16 22:24:57] [INFO ] INICIO: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+[2026-12-16 22:24:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-16 22:24:59] [OK   ] Switched to branch develop
+[2026-12-16 22:25:00] [OK   ] Actualizamos develop
+  Commits: 1d190aae chore(TASK-209a): peticion de revision ronda 1
+1d862734 chore(TASK-209a): resultado y autorrevision
+74c82bb7 test(TASK-209a): review local con git real y config hostil
+5df3a6ca feat(TASK-209a): modo_revision y review --informe sin puertas
+29af0cdb chore(TASK-209a): tarea en curso
+ crates/tc2/esquemas/config.schema.json             |   9 +
+ crates/tc2/esquemas/hallazgos.schema.json          |   6 +-
+ crates/tc2/src/config/claves.rs                    |  19 +-
+ crates/tc2/src/config/mod.rs                       |  35 +-
+ crates/tc2/src/config/validar.rs                   |  11 +-
+ crates/tc2/src/hallazgos/mod.rs                    |  97 +-
+ crates/tc2/src/hallazgos/orden.rs                  |  83 +-
+ crates/tc2/src/i18n/catalogo/config.rs             |   4 +
+ crates/tc2/src/i18n/catalogo/revision.rs           |  12 +-
+ crates/tc2/src/plataforma/github.rs                |  24 +-
+ crates/tc2/src/revision/mod.rs                     | 257 +++++-
+ crates/tc2/tests/config.rs                         |  12 +
+ crates/tc2/tests/revision.rs                       | 205 ++++-
+ docs/adr/F1-11-extensiones-declaradas.md           |  45 +
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ tareas/01-en-diseno/TASK-209a/tarea.md             |  51 --
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-209a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 251 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 978 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-209a/tarea.md           |  74 ++
+ 30 files changed, 2119 insertions(+), 114 deletions(-)
+[2026-12-16 22:25:01] [OK   ] Merge completado: feature/task-209-revision-local-y-cierre-sin-puertas -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-16 22:25:01] [FIN  ] FIN: merge-feature -> develop (feature/task-209-revision-local-y-cierre-sin-puertas) | resultado: COMPLETADO | duracion: 4s

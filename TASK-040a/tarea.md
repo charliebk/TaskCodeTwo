@@ -1,26 +1,31 @@
 ---
-id: TASK-040a
+formato: 2
+id: "TASK-040a"
 titulo: "ensayo y preparacion con la 0.23 (parte a de TASK-040)"
-tipo: feature
+tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-040-f4-5-punto-de-relevo
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-040-f4-5-punto-de-relevo"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1214659
 tokens_implementacion: 24302467
 tokens_revision: 1070203
-creado: 2026-11-14
-actualizado: 2026-12-19
-dependencias: [TASK-039, TASK-064c, TASK-217b]
+creado: "2026-11-14"
+actualizado: "2026-12-19"
+dependencias: ["TASK-039", "TASK-064c", "TASK-217b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

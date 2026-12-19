@@ -1,26 +1,31 @@
 ---
-id: TASK-201a
+formato: 2
+id: "TASK-201a"
 titulo: "claves del criterio en verde y notas del ADR F1-12 (parte a de TASK-201)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-201-tc2-actualizar-medida-real-sobre-una-cop"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1695289
 tokens_implementacion: 4512019
 tokens_revision: 4192421
-creado: 2026-12-15
-actualizado: 2026-12-16
-dependencias: [TASK-200b]
+creado: "2026-12-15"
+actualizado: "2026-12-16"
+dependencias: ["TASK-200b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-202b
+formato: 2
+id: "TASK-202b"
 titulo: "workflow sin plugin externo y E2E (parte b de TASK-202)"
-tipo: fix
+tipo: "fix"
 sprint: 9
-etiquetas: [ci]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["ci"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-202-skills-revisoras-en-el-plugin-de-taskcod"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1154908
 tokens_implementacion: 6508686
 tokens_revision: 4264509
-creado: 2026-12-15
-actualizado: 2026-12-15
-dependencias: [TASK-202a]
+creado: "2026-12-15"
+actualizado: "2026-12-15"
+dependencias: ["TASK-202a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

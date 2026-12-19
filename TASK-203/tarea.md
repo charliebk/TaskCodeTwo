@@ -1,26 +1,31 @@
 ---
-id: TASK-203
+formato: 2
+id: "TASK-203"
 titulo: "Revisoras duplicadas en local con taskcode-plugin y taskcodetwo instalados a la vez"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [menor]
+etiquetas: ["menor"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-203-revisoras-duplicadas-en-local-con-taskco
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-203-revisoras-duplicadas-en-local-con-taskco"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 7007421
 tokens_revision: 839258
-creado: 2026-12-15
-actualizado: 2026-12-17
+creado: "2026-12-15"
+actualizado: "2026-12-17"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

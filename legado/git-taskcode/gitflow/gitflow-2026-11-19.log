@@ -1,0 +1,627 @@
+
+============================================================
+[2026-11-19 01:03:13] [INFO ] INICIO: update-feature (feature/task-036-f4-1-plan-con-brainstorm-de-roles desde develop)
+[2026-11-19 01:03:14] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 01:03:15] [OK   ] Switched to branch develop
+[2026-11-19 01:03:16] [OK   ] Actualizamos develop
+[2026-11-19 01:03:18] [OK   ] Switched to branch feature/task-036-f4-1-plan-con-brainstorm-de-roles
+[2026-11-19 01:03:18] [OK   ] Update completado: develop -> feature/task-036-f4-1-plan-con-brainstorm-de-roles
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-036-f4-1-plan-con-brainstorm-de-roles desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-036-f4-1-plan-con-brainstorm-de-roles
+====================================================
+
+[2026-11-19 01:03:18] [FIN  ] FIN: update-feature (feature/task-036-f4-1-plan-con-brainstorm-de-roles desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-19 01:58:54] [INFO ] INICIO: merge-feature -> develop (feature/task-036-f4-1-plan-con-brainstorm-de-roles)
+[2026-11-19 01:58:56] [OK   ] Conexion remota disponible (origin).
+  Commits: 32f5aeb docs(TASK-036): resultado
+91ffc2e chore(TASK-036): verificacion ligera ronda 1
+d8d4190 fix(TASK-036): menores de la revision 1
+832602d chore(TASK-036): peticion de revision ronda 1
+6ecf898 chore(TASK-036): autorrevision
+dbe7b5f feat(TASK-036): tc2 plan con brainstorm de roles y tc2 plan guardar
+a963125 chore(TASK-036): tarea en curso
+ crates/tc2/src/carril.rs                           |  111 +-
+ crates/tc2/src/config/mod.rs                       |   11 +
+ crates/tc2/src/i18n/catalogo/cli.rs                |    4 +-
+ crates/tc2/src/i18n/catalogo/mod.rs                |    2 +
+ crates/tc2/src/i18n/catalogo/plan.rs               |   64 +
+ crates/tc2/src/lib.rs                              |   52 +-
+ crates/tc2/src/plan/guardar.rs                     |  263 ++
+ crates/tc2/src/plan/heuristica.rs                  |  423 +++
+ crates/tc2/src/plan/mod.rs                         |  343 +++
+ crates/tc2/src/plan/operacion.rs                   |  646 +++++
+ crates/tc2/src/plan/plantillas.rs                  |  447 ++++
+ crates/tc2/src/plan/roles.rs                       |  334 +++
+ crates/tc2/tests/plan.rs                           |  489 ++++
+ docs/adr/F1-10-carriles-y-modo-automatico.md       |   33 +
+ tareas/01-en-diseno/TASK-036/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-036/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   21 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   21 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  107 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 2789 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-036/tarea.md            |   72 +
+ 22 files changed, 6227 insertions(+), 52 deletions(-)
+[2026-11-19 01:59:00] [OK   ] Merge completado: feature/task-036-f4-1-plan-con-brainstorm-de-roles -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-036-f4-1-plan-con-brainstorm-de-roles)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-11-19 01:59:00] [FIN  ] FIN: merge-feature -> develop (feature/task-036-f4-1-plan-con-brainstorm-de-roles) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-19 02:05:05] [INFO ] INICIO: create-feature (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers)
+[2026-11-19 02:05:07] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 02:05:07] [INFO ] Ya estamos en develop.
+[2026-11-19 02:05:08] [OK   ] Actualizamos develop
+[2026-11-19 02:05:09] [INFO ] La rama feature/task-037-f4-2-approve-con-la-identidad-de-la-pers no existe. Creandola desde develop...
+[2026-11-19 02:05:09] [OK   ] Rama feature/task-037-f4-2-approve-con-la-identidad-de-la-pers creada desde develop
+[2026-11-19 02:05:09] [OK   ] Rama activa final: feature/task-037-f4-2-approve-con-la-identidad-de-la-pers
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-037-f4-2-approve-con-la-identidad-de-la-pers creada desde develop
+====================================================
+
+[2026-11-19 02:05:09] [FIN  ] FIN: create-feature (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-19 02:47:45] [INFO ] INICIO: update-feature (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers desde develop)
+[2026-11-19 02:47:46] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 02:47:47] [OK   ] Switched to branch develop
+[2026-11-19 02:47:48] [OK   ] Actualizamos develop
+[2026-11-19 02:47:49] [OK   ] Switched to branch feature/task-037-f4-2-approve-con-la-identidad-de-la-pers
+[2026-11-19 02:47:49] [OK   ] Update completado: develop -> feature/task-037-f4-2-approve-con-la-identidad-de-la-pers
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-037-f4-2-approve-con-la-identidad-de-la-pers
+====================================================
+
+[2026-11-19 02:47:49] [FIN  ] FIN: update-feature (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-19 03:27:56] [INFO ] INICIO: merge-feature -> develop (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers)
+[2026-11-19 03:27:57] [OK   ] Conexion remota disponible (origin).
+  Commits: b33f17b docs(TASK-037): resultado
+9751fd0 chore(TASK-037): verificacion ligera ronda 1
+9399fbe fix(TASK-037): menores de la revision
+3301d1b chore(TASK-037): peticion de revision ronda 1
+b9a6a55 chore(TASK-037): autorrevision
+7b98d98 docs(TASK-037): adendas de approve en F1-6, F1-4 y F1-10
+4256e92 feat(TASK-037): approve firmado con la identidad de la persona
+42083d1 chore(TASK-037): tarea en curso
+ crates/tc2/src/estado/mod.rs                       |    2 +-
+ crates/tc2/src/estado/transaccion.rs               |   17 +-
+ crates/tc2/src/git/estado.rs                       |  132 +-
+ crates/tc2/src/git/mod.rs                          |    2 +-
+ crates/tc2/src/git/puerto.rs                       |  100 +-
+ crates/tc2/src/i18n/catalogo/cli.rs                |    4 +-
+ crates/tc2/src/i18n/catalogo/git.rs                |    4 +
+ crates/tc2/src/i18n/catalogo/plan.rs               |   39 +-
+ crates/tc2/src/lib.rs                              |   64 +-
+ crates/tc2/src/plan/aprobar.rs                     |  523 +++++++
+ crates/tc2/src/plan/mod.rs                         |  186 ++-
+ crates/tc2/src/plan/operacion.rs                   |   62 +-
+ crates/tc2/src/plan/plantillas.rs                  |   44 +-
+ crates/tc2/tests/aprobar.rs                        |  380 +++++
+ crates/tc2/tests/estado_casos.rs                   |  102 ++
+ docs/adr/F1-10-carriles-y-modo-automatico.md       |   23 +
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   |    1 +
+ .../adr/F1-6-identidades-agente-revisor-persona.md |   39 +
+ tareas/01-en-diseno/TASK-037/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-037/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   21 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   21 +
+ .../TASK-037/revision/menores-pendientes.md        |    8 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  159 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1455 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-037/tarea.md            |   76 +
+ 27 files changed, 3429 insertions(+), 82 deletions(-)
+[2026-11-19 03:28:02] [OK   ] Merge completado: feature/task-037-f4-2-approve-con-la-identidad-de-la-pers -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-11-19 03:28:02] [FIN  ] FIN: merge-feature -> develop (feature/task-037-f4-2-approve-con-la-identidad-de-la-pers) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-19 03:33:01] [INFO ] INICIO: create-feature (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote)
+[2026-11-19 03:33:02] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 03:33:02] [INFO ] Ya estamos en develop.
+[2026-11-19 03:33:03] [OK   ] Actualizamos develop
+[2026-11-19 03:33:04] [INFO ] La rama feature/task-038-f4-3-aprobacion-de-un-hito-en-lote no existe. Creandola desde develop...
+[2026-11-19 03:33:04] [OK   ] Rama feature/task-038-f4-3-aprobacion-de-un-hito-en-lote creada desde develop
+[2026-11-19 03:33:05] [OK   ] Rama activa final: feature/task-038-f4-3-aprobacion-de-un-hito-en-lote
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-038-f4-3-aprobacion-de-un-hito-en-lote creada desde develop
+====================================================
+
+[2026-11-19 03:33:05] [FIN  ] FIN: create-feature (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 04:19:25] [INFO ] INICIO: update-feature (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote desde develop)
+[2026-11-19 04:19:27] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 04:19:27] [OK   ] Switched to branch develop
+[2026-11-19 04:19:28] [OK   ] Actualizamos develop
+[2026-11-19 04:19:30] [OK   ] Switched to branch feature/task-038-f4-3-aprobacion-de-un-hito-en-lote
+[2026-11-19 04:19:30] [OK   ] Update completado: develop -> feature/task-038-f4-3-aprobacion-de-un-hito-en-lote
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-038-f4-3-aprobacion-de-un-hito-en-lote
+====================================================
+
+[2026-11-19 04:19:30] [FIN  ] FIN: update-feature (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 04:56:15] [INFO ] INICIO: merge-feature -> develop (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote)
+[2026-11-19 04:56:16] [OK   ] Conexion remota disponible (origin).
+  Commits: b79488f docs(TASK-038): resultado
+5cda274 chore(TASK-038): verificacion ligera ronda 1
+6eba760 fix(TASK-038): approve --hito falla cerrado con un tarea.md ilegible
+ff9af5c chore(TASK-038): peticion de revision ronda 1
+5ae20d8 chore(TASK-038): autorrevision
+5112652 feat(TASK-038): adendas F4-3 en F1-6 y F1-16 y test del tope
+5a39354 feat(TASK-038): tc2 approve --hito <n> aprueba un hito en lote
+1f2243d chore(TASK-038): tarea en curso
+ crates/tc2/src/estado/transaccion.rs               |  11 +-
+ crates/tc2/src/i18n/catalogo/cli.rs                |   4 +-
+ crates/tc2/src/i18n/catalogo/plan.rs               |  16 +-
+ crates/tc2/src/plan/aprobar.rs                     | 587 ++++++++++++-
+ crates/tc2/src/plan/mod.rs                         | 174 +++-
+ crates/tc2/tests/aprobar.rs                        | 246 ++++++
+ docs/adr/F1-16-lotes-desatendidos.md               |  16 +
+ .../adr/F1-6-identidades-agente-revisor-persona.md |  44 +
+ tareas/01-en-diseno/TASK-038/tarea.md              |  46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-038/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  21 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  21 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 144 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 974 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-038/tarea.md            |  73 ++
+ 16 files changed, 2273 insertions(+), 104 deletions(-)
+[2026-11-19 04:56:20] [OK   ] Merge completado: feature/task-038-f4-3-aprobacion-de-un-hito-en-lote -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-11-19 04:56:20] [FIN  ] FIN: merge-feature -> develop (feature/task-038-f4-3-aprobacion-de-un-hito-en-lote) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-19 06:08:34] [INFO ] INICIO: create-feature (feature/task-047-f6-1-identidades-agente-implementador)
+[2026-11-19 06:08:37] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 06:08:37] [INFO ] Ya estamos en develop.
+[2026-11-19 06:08:39] [OK   ] Actualizamos develop
+[2026-11-19 06:08:42] [INFO ] La rama feature/task-047-f6-1-identidades-agente-implementador no existe. Creandola desde develop...
+[2026-11-19 06:08:42] [OK   ] Rama feature/task-047-f6-1-identidades-agente-implementador creada desde develop
+[2026-11-19 06:08:43] [OK   ] Rama activa final: feature/task-047-f6-1-identidades-agente-implementador
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-047-f6-1-identidades-agente-implementador)
+       RESULTADO : COMPLETADO
+       DURACION  : 9s
+       DETALLE   : rama feature/task-047-f6-1-identidades-agente-implementador creada desde develop
+====================================================
+
+[2026-11-19 06:08:43] [FIN  ] FIN: create-feature (feature/task-047-f6-1-identidades-agente-implementador) | resultado: COMPLETADO | duracion: 9s
+
+============================================================
+[2026-11-19 07:12:01] [INFO ] INICIO: update-feature (feature/task-047-f6-1-identidades-agente-implementador desde develop)
+[2026-11-19 07:12:02] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 07:12:02] [OK   ] Switched to branch develop
+[2026-11-19 07:12:03] [OK   ] Actualizamos develop
+[2026-11-19 07:12:05] [OK   ] Switched to branch feature/task-047-f6-1-identidades-agente-implementador
+[2026-11-19 07:12:05] [OK   ] Update completado: develop -> feature/task-047-f6-1-identidades-agente-implementador
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-047-f6-1-identidades-agente-implementador desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-047-f6-1-identidades-agente-implementador
+====================================================
+
+[2026-11-19 07:12:05] [FIN  ] FIN: update-feature (feature/task-047-f6-1-identidades-agente-implementador desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-19 09:38:06] [INFO ] INICIO: merge-feature -> develop (feature/task-047-f6-1-identidades-agente-implementador)
+[2026-11-19 09:38:07] [OK   ] Conexion remota disponible (origin).
+  Commits: ec8aaf5 docs(TASK-047): resultado y criterios
+8e556b5 chore(TASK-047): peticion de revision ronda 2
+5f35211 fix(TASK-047): hallazgos de la ronda 1 de revision
+ebb6ad8 chore(TASK-047): peticion de revision ronda 1
+8123fa6 docs(TASK-047): adenda F6-1 en el ADR F1-6 y fila F6-1 del plan
+a04e030 feat(TASK-047): identidad propia del agente como GitHub App
+6e42d6e chore(TASK-047): tarea en curso
+ Cargo.lock                                         |    2 +
+ crates/tc2/Cargo.toml                              |    6 +
+ crates/tc2/src/git/puerto.rs                       |  133 ++-
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   12 +
+ crates/tc2/src/identidad.rs                        |   14 +-
+ crates/tc2/src/init/inventario.rs                  |    2 +-
+ crates/tc2/src/init/mod.rs                         |    3 +-
+ crates/tc2/src/lib.rs                              |    4 +-
+ crates/tc2/src/plataforma/app_github.rs            |  501 ++++++++
+ crates/tc2/src/plataforma/conexion.rs              |   61 +-
+ crates/tc2/src/plataforma/credenciales.rs          |  353 +++++-
+ crates/tc2/src/plataforma/entorno_git.rs           |   87 ++
+ crates/tc2/src/plataforma/github.rs                |   29 +-
+ crates/tc2/src/plataforma/mod.rs                   |    9 +-
+ crates/tc2/tests/agente_git/mod.rs                 |  102 ++
+ crates/tc2/tests/identidades.rs                    |  766 ++++++++++++
+ crates/tc2/tests/plataforma_e2e.rs                 |  171 ++-
+ crates/tc2/tests/plataforma_gitlab_e2e.rs          |  165 ++-
+ .../adr/F1-6-identidades-agente-revisor-persona.md |  140 +++
+ docs/plan/PLAN-TASKCODE-2.md                       |    2 +-
+ tareas/01-en-diseno/TASK-047/tarea.md              |   46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-047/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   99 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  102 ++
+ .../informe-revision-2-code-quality-reviewer.md    |   65 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   60 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  220 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1259 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  772 ++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  768 ++++++++++++
+ tareas/03-en-revision/TASK-047/tarea.md            |   76 ++
+ 32 files changed, 5917 insertions(+), 112 deletions(-)
+[2026-11-19 09:38:13] [OK   ] Merge completado: feature/task-047-f6-1-identidades-agente-implementador -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-047-f6-1-identidades-agente-implementador)
+       RESULTADO : COMPLETADO
+       DURACION  : 8s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-11-19 09:38:13] [FIN  ] FIN: merge-feature -> develop (feature/task-047-f6-1-identidades-agente-implementador) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-11-19 09:46:05] [INFO ] INICIO: create-feature (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co)
+[2026-11-19 09:46:06] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 09:46:07] [INFO ] Ya estamos en develop.
+[2026-11-19 09:46:08] [OK   ] Actualizamos develop
+[2026-11-19 09:46:09] [INFO ] La rama feature/task-048-f6-2-review-abre-el-pr-contra-develop-co no existe. Creandola desde develop...
+[2026-11-19 09:46:09] [OK   ] Rama feature/task-048-f6-2-review-abre-el-pr-contra-develop-co creada desde develop
+[2026-11-19 09:46:09] [OK   ] Rama activa final: feature/task-048-f6-2-review-abre-el-pr-contra-develop-co
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-048-f6-2-review-abre-el-pr-contra-develop-co creada desde develop
+====================================================
+
+[2026-11-19 09:46:09] [FIN  ] FIN: create-feature (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-19 10:39:26] [INFO ] INICIO: update-feature (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co desde develop)
+[2026-11-19 10:39:27] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 10:39:28] [OK   ] Switched to branch develop
+[2026-11-19 10:39:29] [OK   ] Actualizamos develop
+[2026-11-19 10:39:30] [OK   ] Switched to branch feature/task-048-f6-2-review-abre-el-pr-contra-develop-co
+[2026-11-19 10:39:31] [OK   ] Update completado: develop -> feature/task-048-f6-2-review-abre-el-pr-contra-develop-co
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-048-f6-2-review-abre-el-pr-contra-develop-co
+====================================================
+
+[2026-11-19 10:39:31] [FIN  ] FIN: update-feature (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 11:17:58] [INFO ] INICIO: merge-feature -> develop (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co)
+[2026-11-19 11:17:59] [OK   ] Conexion remota disponible (origin).
+  Commits: 91cbd38 docs(TASK-048): resultado y criterios
+999d68b chore(TASK-048): peticion de revision ronda 1
+a30688c test(TASK-048): GitLab guarda la descripcion del MR sin el salto final
+87fe06f feat(TASK-048): tc2 review abre el PR contra develop con la identidad del agente
+1710a51 chore(TASK-048): tarea en curso
+ crates/tc2/src/git/puerto.rs                       |   15 +
+ crates/tc2/src/i18n/catalogo/cli.rs                |    4 +-
+ crates/tc2/src/i18n/catalogo/mod.rs                |    2 +
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   10 +
+ crates/tc2/src/i18n/catalogo/revision.rs           |   28 +
+ crates/tc2/src/lib.rs                              |   30 +-
+ crates/tc2/src/plataforma/entorno_git.rs           |  136 ++-
+ crates/tc2/src/plataforma/github.rs                |    7 +
+ crates/tc2/src/plataforma/gitlab.rs                |    7 +
+ crates/tc2/src/plataforma/mod.rs                   |   18 +
+ crates/tc2/src/revision/mod.rs                     |  417 +++++++
+ crates/tc2/src/revision/operacion.rs               |  220 ++++
+ crates/tc2/tests/agente_git/mod.rs                 |   32 +-
+ crates/tc2/tests/identidades.rs                    |    4 +-
+ crates/tc2/tests/plataforma_e2e.rs                 |  112 ++
+ crates/tc2/tests/plataforma_gitlab_e2e.rs          |  105 ++
+ crates/tc2/tests/revision.rs                       |  263 +++++
+ .../adr/F1-6-identidades-agente-revisor-persona.md |  110 ++
+ tareas/01-en-diseno/TASK-048/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-048/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   36 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   62 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  184 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1174 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-048/tarea.md            |   68 ++
+ 26 files changed, 3018 insertions(+), 73 deletions(-)
+[2026-11-19 11:18:04] [OK   ] Merge completado: feature/task-048-f6-2-review-abre-el-pr-contra-develop-co -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-11-19 11:18:04] [FIN  ] FIN: merge-feature -> develop (feature/task-048-f6-2-review-abre-el-pr-contra-develop-co) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-19 11:58:51] [INFO ] INICIO: create-feature (feature/task-041-f5-1-workflow-reutilizable-de-github-act)
+[2026-11-19 11:58:53] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 11:58:53] [INFO ] Ya estamos en develop.
+[2026-11-19 11:58:54] [OK   ] Actualizamos develop
+[2026-11-19 11:58:55] [INFO ] La rama feature/task-041-f5-1-workflow-reutilizable-de-github-act no existe. Creandola desde develop...
+[2026-11-19 11:58:56] [OK   ] Rama feature/task-041-f5-1-workflow-reutilizable-de-github-act creada desde develop
+[2026-11-19 11:58:56] [OK   ] Rama activa final: feature/task-041-f5-1-workflow-reutilizable-de-github-act
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-041-f5-1-workflow-reutilizable-de-github-act)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-041-f5-1-workflow-reutilizable-de-github-act creada desde develop
+====================================================
+
+[2026-11-19 11:58:56] [FIN  ] FIN: create-feature (feature/task-041-f5-1-workflow-reutilizable-de-github-act) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 12:46:44] [INFO ] INICIO: update-feature (feature/task-041-f5-1-workflow-reutilizable-de-github-act desde develop)
+[2026-11-19 12:46:45] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 12:46:46] [OK   ] Switched to branch develop
+[2026-11-19 12:46:47] [OK   ] Actualizamos develop
+[2026-11-19 12:46:48] [OK   ] Switched to branch feature/task-041-f5-1-workflow-reutilizable-de-github-act
+[2026-11-19 12:46:49] [OK   ] Update completado: develop -> feature/task-041-f5-1-workflow-reutilizable-de-github-act
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-041-f5-1-workflow-reutilizable-de-github-act desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-041-f5-1-workflow-reutilizable-de-github-act
+====================================================
+
+[2026-11-19 12:46:49] [FIN  ] FIN: update-feature (feature/task-041-f5-1-workflow-reutilizable-de-github-act desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 14:29:12] [INFO ] INICIO: merge-feature -> develop (feature/task-041-f5-1-workflow-reutilizable-de-github-act)
+[2026-11-19 14:29:13] [OK   ] Conexion remota disponible (origin).
+  Commits: 9cea708 docs(TASK-041): resultado y criterios
+5a73f44 chore(TASK-041): peticion de revision ronda 2
+5fe9c4f docs(TASK-041): pipeline real de GitLab en verde y en rojo
+944a974 fix(TASK-041): hallazgos de la ronda 1 de revision
+171ec22 chore(TASK-041): peticion de revision ronda 1
+648720a docs(TASK-041): resultado del E2E, suposiciones verificadas y divergencias
+790b72d feat(TASK-041): workflow reutilizable de verificacion, plantilla de GitLab y lint de lista blanca
+e69d89a chore(TASK-041): tarea en curso
+ .gitattributes                                     |    4 +
+ .github/workflows/verificacion.yml                 |  178 ++++
+ docs/ci/verificacion-reutilizable.md               |  236 +++++
+ plantillas/gitlab/verificacion.gitlab-ci.yml       |  107 ++
+ tareas/01-en-diseno/TASK-041/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-041/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   79 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |   94 ++
+ .../informe-revision-2-code-quality-reviewer.md    |   65 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |   96 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  580 +++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  822 ++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  235 +++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  624 ++++++++++++
+ tareas/03-en-revision/TASK-041/tarea.md            |   72 ++
+ xtask/src/main.rs                                  |    2 +
+ xtask/src/workflows.rs                             | 1020 ++++++++++++++++++++
+ 18 files changed, 4214 insertions(+), 47 deletions(-)
+[2026-11-19 14:29:18] [OK   ] Merge completado: feature/task-041-f5-1-workflow-reutilizable-de-github-act -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-041-f5-1-workflow-reutilizable-de-github-act)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-11-19 14:29:19] [FIN  ] FIN: merge-feature -> develop (feature/task-041-f5-1-workflow-reutilizable-de-github-act) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-11-19 14:37:31] [INFO ] INICIO: create-feature (feature/task-044-f5-4-informe-de-verificacion-en-json-par)
+[2026-11-19 14:37:32] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 14:37:32] [INFO ] Ya estamos en develop.
+[2026-11-19 14:37:33] [OK   ] Actualizamos develop
+[2026-11-19 14:37:34] [INFO ] La rama feature/task-044-f5-4-informe-de-verificacion-en-json-par no existe. Creandola desde develop...
+[2026-11-19 14:37:35] [OK   ] Rama feature/task-044-f5-4-informe-de-verificacion-en-json-par creada desde develop
+[2026-11-19 14:37:35] [OK   ] Rama activa final: feature/task-044-f5-4-informe-de-verificacion-en-json-par
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-044-f5-4-informe-de-verificacion-en-json-par)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-044-f5-4-informe-de-verificacion-en-json-par creada desde develop
+====================================================
+
+[2026-11-19 14:37:35] [FIN  ] FIN: create-feature (feature/task-044-f5-4-informe-de-verificacion-en-json-par) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 15:26:59] [INFO ] INICIO: update-feature (feature/task-044-f5-4-informe-de-verificacion-en-json-par desde develop)
+[2026-11-19 15:27:01] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 15:27:01] [OK   ] Switched to branch develop
+[2026-11-19 15:27:02] [OK   ] Actualizamos develop
+[2026-11-19 15:27:04] [OK   ] Switched to branch feature/task-044-f5-4-informe-de-verificacion-en-json-par
+[2026-11-19 15:27:04] [OK   ] Update completado: develop -> feature/task-044-f5-4-informe-de-verificacion-en-json-par
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-044-f5-4-informe-de-verificacion-en-json-par desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-044-f5-4-informe-de-verificacion-en-json-par
+====================================================
+
+[2026-11-19 15:27:04] [FIN  ] FIN: update-feature (feature/task-044-f5-4-informe-de-verificacion-en-json-par desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 16:19:23] [INFO ] INICIO: merge-feature -> develop (feature/task-044-f5-4-informe-de-verificacion-en-json-par)
+[2026-11-19 16:19:25] [OK   ] Conexion remota disponible (origin).
+  Commits: 4304905 docs(TASK-044): resultado y criterios
+c9a8550 chore(TASK-044): peticion de revision ronda 1
+cf29ab0 fix(TASK-044): mutaciones del informe con el fixture en CRLF
+c56abd8 feat(TASK-044): informe de verificacion en JSON para el revisor IA (F5-4)
+a81a8fe chore(TASK-044): tarea en curso
+ .github/workflows/verificacion.yml                 |  23 +-
+ .../tc2/esquemas/informe-verificacion.schema.json  |  71 ++
+ crates/tc2/src/lib.rs                              |   1 +
+ crates/tc2/src/verificacion/informe.rs             | 311 ++++++++
+ crates/tc2/src/verificacion/mod.rs                 |   7 +
+ .../fixtures/informe-verificacion/xtask-rojo.json  |  12 +
+ .../tests/fixtures/informe-verificacion/xtask.json |  14 +
+ docs/ci/verificacion-reutilizable.md               |  58 +-
+ plantillas/gitlab/verificacion.gitlab-ci.yml       |   9 +
+ tareas/01-en-diseno/TASK-044/tarea.md              |  46 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-044/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  50 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  40 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 330 ++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 827 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-044/tarea.md            |  66 ++
+ xtask/src/main.rs                                  | 249 ++++++-
+ xtask/src/workflows.rs                             | 100 ++-
+ 19 files changed, 2141 insertions(+), 73 deletions(-)
+[2026-11-19 16:19:30] [OK   ] Merge completado: feature/task-044-f5-4-informe-de-verificacion-en-json-par -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-044-f5-4-informe-de-verificacion-en-json-par)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-11-19 16:19:30] [FIN  ] FIN: merge-feature -> develop (feature/task-044-f5-4-informe-de-verificacion-en-json-par) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-19 17:06:18] [INFO ] INICIO: create-feature (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida)
+[2026-11-19 17:06:19] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 17:06:19] [INFO ] Ya estamos en develop.
+[2026-11-19 17:06:21] [OK   ] Actualizamos develop
+[2026-11-19 17:06:22] [INFO ] La rama feature/task-042-f5-2-cache-por-sha-del-arbol-compartida no existe. Creandola desde develop...
+[2026-11-19 17:06:22] [OK   ] Rama feature/task-042-f5-2-cache-por-sha-del-arbol-compartida creada desde develop
+[2026-11-19 17:06:22] [OK   ] Rama activa final: feature/task-042-f5-2-cache-por-sha-del-arbol-compartida
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-042-f5-2-cache-por-sha-del-arbol-compartida creada desde develop
+====================================================
+
+[2026-11-19 17:06:22] [FIN  ] FIN: create-feature (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-19 17:59:50] [INFO ] INICIO: update-feature (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida desde develop)
+[2026-11-19 17:59:51] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 17:59:51] [OK   ] Switched to branch develop
+[2026-11-19 17:59:52] [OK   ] Actualizamos develop
+[2026-11-19 17:59:53] [OK   ] Switched to branch feature/task-042-f5-2-cache-por-sha-del-arbol-compartida
+[2026-11-19 17:59:54] [OK   ] Update completado: develop -> feature/task-042-f5-2-cache-por-sha-del-arbol-compartida
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-042-f5-2-cache-por-sha-del-arbol-compartida
+====================================================
+
+[2026-11-19 17:59:54] [FIN  ] FIN: update-feature (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 18:31:30] [INFO ] INICIO: merge-feature -> develop (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida)
+[2026-11-19 18:31:32] [OK   ] Conexion remota disponible (origin).
+  Commits: c0293a5 chore(TASK-042): informe de la ronda 2 en su nombre
+601e2c5 docs(TASK-042): resultado y criterios
+0f3beec chore(TASK-042): peticion de revision ronda 2
+4f4a62d fix(TASK-042): regla de rutas con --no-renames y ordenes en la clave
+fc8caf0 chore(TASK-042): peticion de revision ronda 1
+aee1621 docs(TASK-042): E2E de la cache por arbol, medicion y divergencias
+132a9dd fix(TASK-042): buscar con filter=all
+88e7a1c fix(TASK-042): ejecucion del check-run por su check suite
+c3e803c fix(TASK-042): version del workflow leida de la propia ejecucion
+1028bbe feat(TASK-042): cache por SHA del arbol en el workflow de verificacion
+6f87439 chore(TASK-042): tarea en curso
+ .github/workflows/verificacion.yml                 | 218 ++++++-
+ docs/ci/verificacion-reutilizable.md               | 179 +++++-
+ plantillas/gitlab/verificacion.gitlab-ci.yml       |  33 +-
+ tareas/01-en-diseno/TASK-042/tarea.md              |  46 --
+ tareas/03-en-revision/TASK-042/medicion/medir.sh   |  49 ++
+ tareas/03-en-revision/TASK-042/medicion/salida.txt |  21 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-042/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  46 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  38 ++
+ .../TASK-042/revision/informe-revision-2.md        |  60 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 674 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 279 +++++++++
+ .../TASK-042/revision/peticion-revision-2.md       | 150 +++++
+ tareas/03-en-revision/TASK-042/tarea.md            |  72 +++
+ xtask/src/workflows.rs                             | 146 ++++-
+ 16 files changed, 1937 insertions(+), 74 deletions(-)
+[2026-11-19 18:31:37] [OK   ] Merge completado: feature/task-042-f5-2-cache-por-sha-del-arbol-compartida -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-11-19 18:31:37] [FIN  ] FIN: merge-feature -> develop (feature/task-042-f5-2-cache-por-sha-del-arbol-compartida) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-19 19:23:27] [INFO ] INICIO: create-feature (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom)
+[2026-11-19 19:23:28] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 19:23:29] [INFO ] Ya estamos en develop.
+[2026-11-19 19:23:30] [OK   ] Actualizamos develop
+[2026-11-19 19:23:32] [INFO ] La rama feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom no existe. Creandola desde develop...
+[2026-11-19 19:23:32] [OK   ] Rama feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom creada desde develop
+[2026-11-19 19:23:32] [OK   ] Rama activa final: feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom creada desde develop
+====================================================
+
+[2026-11-19 19:23:32] [FIN  ] FIN: create-feature (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-19 21:26:40] [INFO ] INICIO: update-feature (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom desde develop)
+[2026-11-19 21:26:43] [OK   ] Conexion remota disponible (origin).
+[2026-11-19 21:26:43] [OK   ] Switched to branch develop
+[2026-11-19 21:26:45] [OK   ] Actualizamos develop
+[2026-11-19 21:26:48] [OK   ] Switched to branch feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom
+[2026-11-19 21:26:49] [OK   ] Update completado: develop -> feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 10s
+       DETALLE   : develop integrado en feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom
+====================================================
+
+[2026-11-19 21:26:49] [FIN  ] FIN: update-feature (feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom desde develop) | resultado: COMPLETADO | duracion: 10s

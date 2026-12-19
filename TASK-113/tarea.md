@@ -1,26 +1,31 @@
 ---
-id: TASK-113
+formato: 2
+id: "TASK-113"
 titulo: "Puerta de valor F10: informe, datos y descarte del H10"
-tipo: feature
+tipo: "feature"
 sprint: 1
-etiquetas: [fase10, medicion, docs]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["fase10", "medicion", "docs"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-113-puerta-de-valor-f10-informe-y-datos-del
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-113-puerta-de-valor-f10-informe-y-datos-del"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 3604162
 tokens_revision: 799199
-creado: 2026-11-16
-actualizado: 2026-11-16
+creado: "2026-11-16"
+actualizado: "2026-11-16"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

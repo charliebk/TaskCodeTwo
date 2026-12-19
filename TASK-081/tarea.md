@@ -1,26 +1,31 @@
 ---
-id: TASK-081
+formato: 2
+id: "TASK-081"
 titulo: "F3-10 Liberar y reasignar tareas abandonadas"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-081-f3-10-liberar-y-reasignar-tareas-abandon
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-081-f3-10-liberar-y-reasignar-tareas-abandon"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2790273
 tokens_implementacion: 53213952
 tokens_revision: 11437472
-creado: 2026-11-14
-actualizado: 2026-11-17
-dependencias: [TASK-033]
+creado: "2026-11-14"
+actualizado: "2026-11-17"
+dependencias: ["TASK-033"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

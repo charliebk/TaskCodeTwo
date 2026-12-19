@@ -1,26 +1,31 @@
 ---
-id: TASK-129
+formato: 2
+id: "TASK-129"
 titulo: "F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos"
-tipo: feature
+tipo: "feature"
 sprint: 11
-etiquetas: [panel, adr]
-complejidad: media
-modelo_sugerido: sonnet
-estado: planificada
+etiquetas: ["panel", "adr"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-129-f11-1-adr-panel-web-de-tc2-servidor-loca
+rama: "feature/task-129-f11-1-adr-panel-web-de-tc2-servidor-loca"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-11-18
-actualizado: 2026-12-17
+creado: "2026-11-18"
+actualizado: "2026-12-17"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

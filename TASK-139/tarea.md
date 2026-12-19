@@ -1,26 +1,31 @@
 ---
-id: TASK-139
+formato: 2
+id: "TASK-139"
 titulo: "Auditoria 4D: A1 plataforma e identidad (11 IMPORTANTE)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-139-auditoria-4d-a1-plataforma-e-identidad-1"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2055168
 tokens_implementacion: 39929703
 tokens_revision: 14343589
-creado: 2026-11-23
-actualizado: 2026-11-24
+creado: "2026-11-23"
+actualizado: "2026-11-24"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

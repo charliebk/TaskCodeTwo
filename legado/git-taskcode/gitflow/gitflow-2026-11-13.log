@@ -1,0 +1,95 @@
+
+============================================================
+[2026-11-13 23:01:56] [INFO ] INICIO: create-feature (feature/task-001-f1-0-crear-taskcodetwo)
+[2026-11-13 23:01:57] [OK   ] Conexion remota disponible (origin).
+[2026-11-13 23:01:57] [INFO ] Ya estamos en develop.
+[2026-11-13 23:01:58] [OK   ] Actualizamos develop
+[2026-11-13 23:01:59] [INFO ] La rama feature/task-001-f1-0-crear-taskcodetwo no existe. Creandola desde develop...
+[2026-11-13 23:01:59] [OK   ] Rama feature/task-001-f1-0-crear-taskcodetwo creada desde develop
+[2026-11-13 23:01:59] [OK   ] Rama activa final: feature/task-001-f1-0-crear-taskcodetwo
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-001-f1-0-crear-taskcodetwo)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-001-f1-0-crear-taskcodetwo creada desde develop
+====================================================
+
+[2026-11-13 23:01:59] [FIN  ] FIN: create-feature (feature/task-001-f1-0-crear-taskcodetwo) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-13 23:16:10] [INFO ] INICIO: create-feature (feature/task-001-f1-0-crear-taskcodetwo)
+[2026-11-13 23:16:16] [WARN ] No hay conexion con origin (VPN/credenciales/red). Se continuara en modo local.
+[2026-11-13 23:16:16] [INFO ] Ya estamos en develop.
+[2026-11-13 23:16:16] [WARN ] Sincronizacion omitida: no hay conexion con origin.
+[2026-11-13 23:16:16] [INFO ] La rama feature/task-001-f1-0-crear-taskcodetwo no existe. Creandola desde develop...
+[2026-11-13 23:16:16] [OK   ] Rama feature/task-001-f1-0-crear-taskcodetwo creada desde develop
+[2026-11-13 23:16:16] [OK   ] Rama activa final: feature/task-001-f1-0-crear-taskcodetwo
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-001-f1-0-crear-taskcodetwo)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama feature/task-001-f1-0-crear-taskcodetwo creada desde develop
+====================================================
+
+[2026-11-13 23:16:16] [FIN  ] FIN: create-feature (feature/task-001-f1-0-crear-taskcodetwo) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-13 23:20:26] [INFO ] INICIO: update-feature (feature/task-001-f1-0-crear-taskcodetwo desde develop)
+[2026-11-13 23:20:27] [OK   ] Conexion remota disponible (origin).
+[2026-11-13 23:20:28] [OK   ] Switched to branch develop
+[2026-11-13 23:20:29] [OK   ] Actualizamos develop
+[2026-11-13 23:20:30] [OK   ] Switched to branch feature/task-001-f1-0-crear-taskcodetwo
+[2026-11-13 23:20:30] [OK   ] Update completado: develop -> feature/task-001-f1-0-crear-taskcodetwo
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-001-f1-0-crear-taskcodetwo desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-001-f1-0-crear-taskcodetwo
+====================================================
+
+[2026-11-13 23:20:30] [FIN  ] FIN: update-feature (feature/task-001-f1-0-crear-taskcodetwo desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-13 23:26:29] [INFO ] INICIO: merge-feature -> develop (feature/task-001-f1-0-crear-taskcodetwo)
+[2026-11-13 23:26:30] [OK   ] Conexion remota disponible (origin).
+  Commits: f1a1969 chore(TASK-001): peticion de revision ronda 1
+bbc1447 chore(TASK-001): constancia de autorrevision
+5443f0b ci(TASK-001): la CI corre en push a cualquier rama; scripts .sh con LF
+6661e1d feat(TASK-001): CI minima que valida tareas/ y los enlaces de docs
+4650efe chore(TASK-001): tarea en curso
+ .gitattributes                                     |   2 +
+ .github/scripts/comprobar-repo.sh                  | 167 ++++++++++++
+ .github/workflows/ci.yml                           |  29 +++
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/peticion-unificador-2.md            |   0
+ .../TASK-001/planificacion/plan-final.md           |   0
+ .../TASK-001/revision/informe-revision-1.md        |  21 ++
+ .../TASK-001/revision/peticion-revision-1.md       | 286 +++++++++++++++++++++
+ .../TASK-001/tarea.md                              |  16 +-
+ 9 files changed, 519 insertions(+), 2 deletions(-)
+[2026-11-13 23:26:34] [OK   ] Merge completado: feature/task-001-f1-0-crear-taskcodetwo -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-001-f1-0-crear-taskcodetwo)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-11-13 23:26:34] [FIN  ] FIN: merge-feature -> develop (feature/task-001-f1-0-crear-taskcodetwo) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-13 23:54:00] [INFO ] INICIO: create-feature (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d)
+[2026-11-13 23:54:01] [OK   ] Conexion remota disponible (origin).
+[2026-11-13 23:54:01] [INFO ] Ya estamos en develop.
+[2026-11-13 23:54:02] [OK   ] Actualizamos develop
+[2026-11-13 23:54:03] [INFO ] La rama feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d no existe. Creandola desde develop...
+[2026-11-13 23:54:03] [OK   ] Rama feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d creada desde develop
+[2026-11-13 23:54:04] [OK   ] Rama activa final: feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d creada desde develop
+====================================================
+
+[2026-11-13 23:54:04] [FIN  ] FIN: create-feature (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d) | resultado: COMPLETADO | duracion: 4s

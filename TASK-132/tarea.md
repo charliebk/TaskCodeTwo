@@ -1,26 +1,31 @@
 ---
-id: TASK-132
+formato: 2
+id: "TASK-132"
 titulo: "F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido"
-tipo: feature
+tipo: "feature"
 sprint: 11
-etiquetas: [panel, vue]
-complejidad: media
-modelo_sugerido: sonnet
-estado: planificada
+etiquetas: ["panel", "vue"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-132-f11-4-esqueleto-web-vue-servido-por-tc2
+rama: "feature/task-132-f11-4-esqueleto-web-vue-servido-por-tc2"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-11-18
-actualizado: 2026-12-17
-dependencias: [TASK-129]
+creado: "2026-11-18"
+actualizado: "2026-12-17"
+dependencias: ["TASK-129"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

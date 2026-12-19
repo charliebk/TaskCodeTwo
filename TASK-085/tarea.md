@@ -1,26 +1,31 @@
 ---
-id: TASK-085
+formato: 2
+id: "TASK-085"
 titulo: "F4-6 plan propone skills, agentes y modelo por rol"
-tipo: feature
+tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-085-f4-6-plan-propone-skills-agentes-y-model
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-085-f4-6-plan-propone-skills-agentes-y-model"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 4322228
 tokens_implementacion: 64605497
 tokens_revision: 13836895
-creado: 2026-11-14
-actualizado: 2026-11-22
-dependencias: [TASK-036, TASK-049, TASK-080]
+creado: "2026-11-14"
+actualizado: "2026-11-22"
+dependencias: ["TASK-036", "TASK-049", "TASK-080"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

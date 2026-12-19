@@ -1,26 +1,31 @@
 ---
-id: TASK-089a
+formato: 2
+id: "TASK-089a"
 titulo: "datos de eleccion, hallazgos desglosados y escapados (parte a de TASK-089)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-089-f8-6-medicion-del-acierto-de-skills-agen"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 691919
 tokens_implementacion: 13205238
 tokens_revision: 2901621
-creado: 2026-11-14
-actualizado: 2026-12-08
-dependencias: [TASK-058a, TASK-085]
+creado: "2026-11-14"
+actualizado: "2026-12-08"
+dependencias: ["TASK-058a", "TASK-085"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

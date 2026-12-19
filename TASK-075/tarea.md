@@ -1,26 +1,31 @@
 ---
-id: TASK-075
+formato: 2
+id: "TASK-075"
 titulo: "F1-17 ADR progreso en vivo y estimacion de tiempo"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-075-f1-17-adr-progreso-en-vivo-y-estimacion
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-075-f1-17-adr-progreso-en-vivo-y-estimacion"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1196909
 tokens_implementacion: 30003517
 tokens_revision: 7778821
-creado: 2026-11-14
-actualizado: 2026-11-15
-dependencias: [TASK-010, TASK-011]
+creado: "2026-11-14"
+actualizado: "2026-11-15"
+dependencias: ["TASK-010", "TASK-011"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

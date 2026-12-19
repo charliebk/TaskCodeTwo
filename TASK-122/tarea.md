@@ -1,26 +1,31 @@
 ---
-id: TASK-122
+formato: 2
+id: "TASK-122"
 titulo: "tc2 roadmap --grafo: grafo completo de tareas (RF-04)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [roadmap, grafo]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["roadmap", "grafo"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-122-tc2-roadmap-grafo-grafo-completo-de-tare"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 712342
 tokens_implementacion: 10698211
 tokens_revision: null
-creado: 2026-11-17
-actualizado: 2026-11-30
+creado: "2026-11-17"
+actualizado: "2026-11-30"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

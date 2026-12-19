@@ -1,26 +1,31 @@
 ---
-id: TASK-066a
+formato: 2
+id: "TASK-066a"
 titulo: "helpers comunes (parte a de TASK-066)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2474015
 tokens_implementacion: 3198124
 tokens_revision: 11837836
-creado: 2026-11-14
-actualizado: 2026-12-12
-dependencias: [TASK-033, TASK-054a, TASK-054b, TASK-055a, TASK-055b, TASK-055c, TASK-056a, TASK-056b, TASK-056c, TASK-057a, TASK-057b, TASK-076, TASK-077, TASK-081, TASK-082]
+creado: "2026-11-14"
+actualizado: "2026-12-12"
+dependencias: ["TASK-033", "TASK-054a", "TASK-054b", "TASK-055a", "TASK-055b", "TASK-055c", "TASK-056a", "TASK-056b", "TASK-056c", "TASK-057a", "TASK-057b", "TASK-076", "TASK-077", "TASK-081", "TASK-082"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

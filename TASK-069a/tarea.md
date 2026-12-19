@@ -1,26 +1,31 @@
 ---
-id: TASK-069a
+formato: 2
+id: "TASK-069a"
 titulo: "Topoplanet migrado de verdad (parte a de TASK-069)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-069-f9-7-piloto-topoplanet-actualizado
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-069-f9-7-piloto-topoplanet-actualizado"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2562435
 tokens_implementacion: 152490300
 tokens_revision: 3023388
-creado: 2026-11-14
-actualizado: 2026-12-16
-dependencias: [TASK-064c]
+creado: "2026-11-14"
+actualizado: "2026-12-16"
+dependencias: ["TASK-064c"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

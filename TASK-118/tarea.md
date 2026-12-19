@@ -1,26 +1,31 @@
 ---
-id: TASK-118
+formato: 2
+id: "TASK-118"
 titulo: "Aplicar las puertas (rulesets) desde tc2 init"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [plataforma, puertas]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["plataforma", "puertas"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-118-aplicar-las-puertas-rulesets-desde-tc2-i"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1769062
 tokens_implementacion: 34895921
 tokens_revision: 11460158
-creado: 2026-11-17
-actualizado: 2026-11-19
+creado: "2026-11-17"
+actualizado: "2026-11-19"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-061b
+formato: 2
+id: "TASK-061b"
 titulo: "adaptador GitLab (parte b de TASK-061)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-061-f8-4-espejo-opcional-en-issues-de-github"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 637983
 tokens_implementacion: 6277593
 tokens_revision: 1699040
-creado: 2026-12-08
-actualizado: 2026-12-08
-dependencias: [TASK-061a]
+creado: "2026-12-08"
+actualizado: "2026-12-08"
+dependencias: ["TASK-061a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

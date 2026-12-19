@@ -1,26 +1,31 @@
 ---
-id: TASK-014
+formato: 2
+id: "TASK-014"
 titulo: "F1-14 ADR distribucion e instalacion"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-014-f1-14-adr-distribucion-e-instalacion
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-014-f1-14-adr-distribucion-e-instalacion"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 941903
 tokens_implementacion: 55522368
 tokens_revision: 9092608
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-001]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-001"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

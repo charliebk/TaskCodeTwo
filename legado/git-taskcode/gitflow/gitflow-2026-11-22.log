@@ -1,0 +1,374 @@
+
+============================================================
+[2026-11-22 07:58:38] [INFO ] INICIO: update-feature (feature/task-052-f6-6-rondas-incrementales desde develop)
+[2026-11-22 07:58:40] [OK   ] Conexion remota disponible (origin).
+[2026-11-22 07:58:40] [OK   ] Switched to branch develop
+[2026-11-22 07:58:41] [OK   ] Actualizamos develop
+[2026-11-22 07:58:42] [OK   ] Switched to branch feature/task-052-f6-6-rondas-incrementales
+[2026-11-22 07:58:43] [OK   ] Update completado: develop -> feature/task-052-f6-6-rondas-incrementales
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-052-f6-6-rondas-incrementales desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-052-f6-6-rondas-incrementales
+====================================================
+
+[2026-11-22 07:58:43] [FIN  ] FIN: update-feature (feature/task-052-f6-6-rondas-incrementales desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-22 10:05:56] [INFO ] INICIO: merge-feature -> develop (feature/task-052-f6-6-rondas-incrementales)
+[2026-11-22 10:05:57] [OK   ] Conexion remota disponible (origin).
+  Commits: 1019c4e docs(TASK-052): resultado, evidencia y revision
+e088bdb chore(TASK-052): peticion de revision ronda 2
+3df9643 chore(TASK-052): estado de los hallazgos de la ronda 1
+d032160 docs(TASK-052): limites de la ronda ligera y del ancla del cierre, checks read y merges de la base
+d4ecb7a fix(TASK-052): workflow revision-ia con filter=all y diff desde tc2 hallazgos desde
+cf116db fix(TASK-052): correcciones de la ronda 1 en tc2 hallazgos
+b06cf7d chore(TASK-052): informes de la ronda 1 con cambios solicitados
+76e3904 chore(TASK-052): peticion de revision ronda 1
+8822e8e feat(TASK-052): review guarda el informe del head anterior y adendas F6-6
+2015305 feat(TASK-052): workflow revision-ia con ronda anterior e incremental
+21709fa feat(TASK-052): tc2 revisoras --ronda para aplicar S13
+5d8ad46 feat(TASK-052): ronda siguiente desde el check anterior y ordenes de rondas
+b70d3b3 feat(TASK-052): contrato v3 de hallazgos con rondas y cierres
+8084d7c chore(TASK-052): tarea en curso
+ .github/workflows/revision-ia.yml                  |  138 +-
+ crates/tc2/esquemas/hallazgos.schema.json          |  111 +-
+ crates/tc2/src/git/puerto.rs                       |    5 +
+ crates/tc2/src/hallazgos/mod.rs                    |  846 ++++++-
+ crates/tc2/src/hallazgos/orden.rs                  |  454 +++-
+ crates/tc2/src/hallazgos/ronda.rs                  |  637 +++++
+ crates/tc2/src/i18n/catalogo/hallazgos.rs          |   14 +-
+ crates/tc2/src/i18n/catalogo/seleccion.rs          |    4 +-
+ crates/tc2/src/plataforma/github.rs                |   38 +-
+ crates/tc2/src/revision/mod.rs                     |  176 +-
+ crates/tc2/src/seleccion/mod.rs                    |    3 +-
+ crates/tc2/src/seleccion/orden.rs                  |   17 +-
+ crates/tc2/tests/comun/mod.rs                      |    3 +-
+ .../fixtures/hallazgos/respuesta-menor-nota.md     |   22 +
+ .../tests/fixtures/hallazgos/respuesta-ronda2.md   |   32 +
+ crates/tc2/tests/hallazgos.rs                      |  331 ++-
+ crates/tc2/tests/plataforma_e2e.rs                 |    3 +-
+ crates/tc2/tests/revision.rs                       |  171 +-
+ crates/tc2/tests/revisoras.rs                      |   16 +
+ docs/adr/F1-10-carriles-y-modo-automatico.md       |   14 +
+ .../F1-15-seleccion-de-skills-agentes-y-modelo.md  |   19 +
+ docs/adr/F1-16-lotes-desatendidos.md               |   11 +
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |   30 +
+ docs/ci/revision-ia.md                             |  145 +-
+ tareas/01-en-diseno/TASK-052/tarea.md              |   46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-052/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   91 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   72 +
+ .../informe-revision-2-code-quality-reviewer.md    |   45 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   41 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  788 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 2661 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 1134 +++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 1134 +++++++++
+ tareas/03-en-revision/TASK-052/tarea.md            |   89 +
+ xtask/src/workflows.rs                             |  136 +
+ 37 files changed, 9213 insertions(+), 264 deletions(-)
+[2026-11-22 10:06:02] [OK   ] Merge completado: feature/task-052-f6-6-rondas-incrementales -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-052-f6-6-rondas-incrementales)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 14 commit(s) integrados en develop
+====================================================
+
+[2026-11-22 10:06:02] [FIN  ] FIN: merge-feature -> develop (feature/task-052-f6-6-rondas-incrementales) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-22 10:16:08] [INFO ] INICIO: create-feature (feature/task-053-f6-7-defensa-contra-prompt-injection-en)
+[2026-11-22 10:16:09] [OK   ] Conexion remota disponible (origin).
+[2026-11-22 10:16:09] [INFO ] Ya estamos en develop.
+[2026-11-22 10:16:10] [OK   ] Actualizamos develop
+[2026-11-22 10:16:11] [INFO ] La rama feature/task-053-f6-7-defensa-contra-prompt-injection-en no existe. Creandola desde develop...
+[2026-11-22 10:16:11] [OK   ] Rama feature/task-053-f6-7-defensa-contra-prompt-injection-en creada desde develop
+[2026-11-22 10:16:11] [OK   ] Rama activa final: feature/task-053-f6-7-defensa-contra-prompt-injection-en
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-053-f6-7-defensa-contra-prompt-injection-en)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-053-f6-7-defensa-contra-prompt-injection-en creada desde develop
+====================================================
+
+[2026-11-22 10:16:11] [FIN  ] FIN: create-feature (feature/task-053-f6-7-defensa-contra-prompt-injection-en) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-22 11:21:38] [INFO ] INICIO: update-feature (feature/task-053-f6-7-defensa-contra-prompt-injection-en desde develop)
+[2026-11-22 11:21:39] [OK   ] Conexion remota disponible (origin).
+[2026-11-22 11:21:39] [OK   ] Switched to branch develop
+[2026-11-22 11:21:40] [OK   ] Actualizamos develop
+[2026-11-22 11:21:41] [OK   ] Switched to branch feature/task-053-f6-7-defensa-contra-prompt-injection-en
+[2026-11-22 11:21:41] [OK   ] Update completado: develop -> feature/task-053-f6-7-defensa-contra-prompt-injection-en
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-053-f6-7-defensa-contra-prompt-injection-en desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-053-f6-7-defensa-contra-prompt-injection-en
+====================================================
+
+[2026-11-22 11:21:41] [FIN  ] FIN: update-feature (feature/task-053-f6-7-defensa-contra-prompt-injection-en desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-22 12:09:39] [INFO ] INICIO: merge-feature -> develop (feature/task-053-f6-7-defensa-contra-prompt-injection-en)
+[2026-11-22 12:09:40] [OK   ] Conexion remota disponible (origin).
+  Commits: d6f6581 docs(TASK-053): resultado, evidencia y revision
+06126a6 chore(TASK-053): verificacion ligera ronda 1
+51ba9f4 fix(TASK-053): menores de la ronda 1
+e1de72d chore(TASK-053): informes de la ronda 1 con menores abiertos para verificar-menores
+45a1e71 chore(TASK-053): peticion de revision ronda 1
+bc834c8 docs(TASK-053): adenda F6-7 en F1-8 y limites conocidos de la revision IA
+5ad65b3 feat(TASK-053): el workflow pide el prompt a tc2 y la prosa por --prosa; lint
+d081adc feat(TASK-053): validar --prosa deja la prosa del modelo inerte en el check
+491f63a feat(TASK-053): tc2 hallazgos prompt compone el prompt de cada revisora
+ef535b6 feat(TASK-053): modulo dato con la regla unica de cerca y titulo plano en la peticion de plan
+cee2952 chore(TASK-053): tarea en curso
+ .github/workflows/revision-ia.yml                  |   83 +-
+ crates/tc2/src/dato.rs                             |  228 ++++
+ crates/tc2/src/hallazgos/mod.rs                    |  182 ++--
+ crates/tc2/src/hallazgos/orden.rs                  |   98 ++
+ crates/tc2/src/hallazgos/prompt.rs                 |  163 +++
+ crates/tc2/src/i18n/catalogo/hallazgos.rs          |    4 +-
+ crates/tc2/src/lib.rs                              |    1 +
+ crates/tc2/src/plan/plantillas.rs                  |   35 +-
+ crates/tc2/tests/fixtures/inyeccion/casos.json     |  183 ++++
+ crates/tc2/tests/inyeccion.rs                      |  817 +++++++++++++++
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |   51 +
+ docs/ci/revision-ia.md                             |   51 +-
+ tareas/01-en-diseno/TASK-053/tarea.md              |   46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-053/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   61 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |   59 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  306 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1099 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-053/tarea.md            |   92 ++
+ xtask/src/workflows.rs                             |  495 ++++++++-
+ 21 files changed, 3804 insertions(+), 250 deletions(-)
+[2026-11-22 12:09:47] [OK   ] Merge completado: feature/task-053-f6-7-defensa-contra-prompt-injection-en -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-053-f6-7-defensa-contra-prompt-injection-en)
+       RESULTADO : COMPLETADO
+       DURACION  : 8s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-11-22 12:09:47] [FIN  ] FIN: merge-feature -> develop (feature/task-053-f6-7-defensa-contra-prompt-injection-en) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-11-22 14:19:36] [INFO ] INICIO: create-feature (feature/task-085-f4-6-plan-propone-skills-agentes-y-model)
+[2026-11-22 14:19:37] [OK   ] Conexion remota disponible (origin).
+[2026-11-22 14:19:37] [INFO ] Ya estamos en develop.
+[2026-11-22 14:19:38] [OK   ] Actualizamos develop
+[2026-11-22 14:19:39] [INFO ] La rama feature/task-085-f4-6-plan-propone-skills-agentes-y-model no existe. Creandola desde develop...
+[2026-11-22 14:19:40] [OK   ] Rama feature/task-085-f4-6-plan-propone-skills-agentes-y-model creada desde develop
+[2026-11-22 14:19:40] [OK   ] Rama activa final: feature/task-085-f4-6-plan-propone-skills-agentes-y-model
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-085-f4-6-plan-propone-skills-agentes-y-model)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-085-f4-6-plan-propone-skills-agentes-y-model creada desde develop
+====================================================
+
+[2026-11-22 14:19:40] [FIN  ] FIN: create-feature (feature/task-085-f4-6-plan-propone-skills-agentes-y-model) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-22 15:43:48] [INFO ] INICIO: update-feature (feature/task-085-f4-6-plan-propone-skills-agentes-y-model desde develop)
+[2026-11-22 15:43:50] [OK   ] Conexion remota disponible (origin).
+[2026-11-22 15:43:50] [OK   ] Switched to branch develop
+[2026-11-22 15:43:51] [OK   ] Actualizamos develop
+[2026-11-22 15:43:52] [OK   ] Switched to branch feature/task-085-f4-6-plan-propone-skills-agentes-y-model
+[2026-11-22 15:43:52] [OK   ] Update completado: develop -> feature/task-085-f4-6-plan-propone-skills-agentes-y-model
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-085-f4-6-plan-propone-skills-agentes-y-model desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-085-f4-6-plan-propone-skills-agentes-y-model
+====================================================
+
+[2026-11-22 15:43:52] [FIN  ] FIN: update-feature (feature/task-085-f4-6-plan-propone-skills-agentes-y-model desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-22 17:54:01] [INFO ] INICIO: merge-feature -> develop (feature/task-085-f4-6-plan-propone-skills-agentes-y-model)
+[2026-11-22 17:54:02] [OK   ] Conexion remota disponible (origin).
+  Commits: 716122d docs(TASK-085): resultado, evidencia y revision
+9d8195c chore(TASK-085): peticion de revision ronda 2
+1fc787b chore(TASK-085): estado de los hallazgos de la ronda 1
+2e2d33d fix(TASK-085): tabla dorada de las 10 tareas, regla de muestra escrita y aviso de Implementacion (MEN-1, MEN-2, MEN-4)
+73818be fix(TASK-085): dominios en un solo sitio, error de tabla visible y heuristica una vez (MEN-1, MEN-2, MEN-3)
+3e949ae fix(TASK-085): un solo tipo Rol para los tres roles (IMP-3)
+1443600 fix(TASK-085): test de S06 y del orden de S07 con empate por id (IMP-2)
+9d43951 fix(TASK-085): huella del catalogo sin la ruta de lectura (IMP-1)
+b9fc601 chore(TASK-085): informes de la ronda 1 con cambios solicitados
+e2713b5 chore(TASK-085): peticion de revision ronda 1
+0689c2c docs(TASK-085): tabla de 10 tareas de TaskCodeTwo para confirmar por Carlos
+7345f6a feat(TASK-085): orden tc2 seleccion, adenda F4-6 en F1-15 y 10 tareas de TaskCodeTwo
+4dde725 feat(TASK-085): plan anota la seleccion, approve la muestra y la revision usa dominios
+8244644 feat(TASK-085): mapa roles ampliado en tarea.md
+a45118d feat(TASK-085): seleccionar por rol (diseno, implementacion, revision) y catalogo ampliado
+7b4efa6 feat(TASK-085): tabla-dominios, tres columnas de modelo y detector dominios()
+4287a9b chore(TASK-085): tarea en curso
+ crates/tc2/esquemas/config.schema.json             |   23 +-
+ crates/tc2/src/config/claves.rs                    |   17 +-
+ crates/tc2/src/config/mod.rs                       |    9 +-
+ crates/tc2/src/doctor/recursos.rs                  |   13 +-
+ crates/tc2/src/i18n/catalogo/seleccion.rs          |    6 +-
+ crates/tc2/src/lib.rs                              |   29 +-
+ crates/tc2/src/plan/aprobar.rs                     |    9 +
+ crates/tc2/src/plan/heuristica.rs                  |    2 +-
+ crates/tc2/src/plan/mod.rs                         |   56 +-
+ crates/tc2/src/plan/operacion.rs                   |  136 +-
+ crates/tc2/src/plan/plantillas.rs                  |   30 +-
+ crates/tc2/src/revision/mod.rs                     |   24 +-
+ crates/tc2/src/revision/operacion.rs               |   14 +-
+ crates/tc2/src/seleccion/catalogo.rs               |  156 +-
+ crates/tc2/src/seleccion/dominios.rs               |  229 ++
+ crates/tc2/src/seleccion/mod.rs                    |  944 ++++++-
+ crates/tc2/src/seleccion/orden.rs                  |  273 +-
+ crates/tc2/src/seleccion/tabla.rs                  |  143 +-
+ crates/tc2/src/tarea/mod.rs                        |    4 +-
+ crates/tc2/src/tarea/modelo.rs                     |  126 +-
+ crates/tc2/tests/aprobar.rs                        |  163 ++
+ crates/tc2/tests/comun/mod.rs                      |   53 +
+ .../tc2/tests/fixtures/muestra-f1-15/tareas.json   |  335 +++
+ .../seleccion-taskcodetwo/TASK-046/rutas.txt       |   17 +
+ .../seleccion-taskcodetwo/TASK-046/tarea.md        |  142 +
+ .../seleccion-taskcodetwo/TASK-052/rutas.txt       |   25 +
+ .../seleccion-taskcodetwo/TASK-052/tarea.md        |   97 +
+ .../seleccion-taskcodetwo/TASK-053/rutas.txt       |   13 +
+ .../seleccion-taskcodetwo/TASK-053/tarea.md        |  100 +
+ .../seleccion-taskcodetwo/TASK-077/rutas.txt       |   15 +
+ .../seleccion-taskcodetwo/TASK-077/tarea.md        |   97 +
+ .../seleccion-taskcodetwo/TASK-078/rutas.txt       |   20 +
+ .../seleccion-taskcodetwo/TASK-078/tarea.md        |   91 +
+ .../seleccion-taskcodetwo/TASK-095/rutas.txt       |    2 +
+ .../seleccion-taskcodetwo/TASK-095/tarea.md        |   93 +
+ .../seleccion-taskcodetwo/TASK-118/rutas.txt       |   17 +
+ .../seleccion-taskcodetwo/TASK-118/tarea.md        |   91 +
+ .../seleccion-taskcodetwo/TASK-125/rutas.txt       |    2 +
+ .../seleccion-taskcodetwo/TASK-125/tarea.md        |   67 +
+ .../seleccion-taskcodetwo/TASK-128/rutas.txt       |   10 +
+ .../seleccion-taskcodetwo/TASK-128/tarea.md        |   80 +
+ .../seleccion-taskcodetwo/TASK-137/rutas.txt       |    3 +
+ .../seleccion-taskcodetwo/TASK-137/tarea.md        |   72 +
+ .../fixtures/seleccion-taskcodetwo/estratos.txt    |   25 +
+ .../tests/fixtures/seleccion-taskcodetwo/tabla.md  |   12 +
+ crates/tc2/tests/plan.rs                           |   86 +
+ crates/tc2/tests/seleccion.rs                      |  172 ++
+ crates/tc2/tests/tarea.rs                          |   44 +
+ .../F1-15-seleccion-de-skills-agentes-y-modelo.md  |   93 +
+ docs/ci/revision-ia.md                             |    8 +-
+ tareas/01-en-diseno/TASK-085/tarea.md              |   49 -
+ .../evidencias/tabla-10-tareas-taskcodetwo.md      |   18 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-085/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   65 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   65 +
+ .../informe-revision-2-code-quality-reviewer.md    |   48 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   54 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  284 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 2935 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  901 ++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  908 ++++++
+ tareas/03-en-revision/TASK-085/tarea.md            |   93 +
+ 63 files changed, 9504 insertions(+), 204 deletions(-)
+[2026-11-22 17:54:06] [OK   ] Merge completado: feature/task-085-f4-6-plan-propone-skills-agentes-y-model -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-085-f4-6-plan-propone-skills-agentes-y-model)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 17 commit(s) integrados en develop
+====================================================
+
+[2026-11-22 17:54:06] [FIN  ] FIN: merge-feature -> develop (feature/task-085-f4-6-plan-propone-skills-agentes-y-model) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-22 18:07:31] [INFO ] INICIO: create-feature (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco)
+[2026-11-22 18:07:32] [OK   ] Conexion remota disponible (origin).
+[2026-11-22 18:07:32] [INFO ] Ya estamos en develop.
+[2026-11-22 18:07:33] [OK   ] Actualizamos develop
+[2026-11-22 18:07:34] [INFO ] La rama feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco no existe. Creandola desde develop...
+[2026-11-22 18:07:34] [OK   ] Rama feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco creada desde develop
+[2026-11-22 18:07:34] [OK   ] Rama activa final: feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco creada desde develop
+====================================================
+
+[2026-11-22 18:07:34] [FIN  ] FIN: create-feature (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-22 21:11:17] [INFO ] INICIO: update-feature (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco desde develop)
+[2026-11-22 21:11:20] [OK   ] Conexion remota disponible (origin).
+[2026-11-22 21:11:21] [OK   ] Switched to branch develop
+[2026-11-22 21:11:23] [OK   ] Actualizamos develop
+[2026-11-22 21:11:25] [OK   ] Switched to branch feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco
+[2026-11-22 21:11:25] [OK   ] Update completado: develop -> feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 9s
+       DETALLE   : develop integrado en feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco
+====================================================
+
+[2026-11-22 21:11:25] [FIN  ] FIN: update-feature (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco desde develop) | resultado: COMPLETADO | duracion: 9s
+
+============================================================
+[2026-11-22 22:36:35] [INFO ] INICIO: merge-feature -> develop (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco)
+[2026-11-22 22:36:36] [OK   ] Conexion remota disponible (origin).
+  Commits: 459119d chore(TASK-138): cierre solo documentacion
+0a43018 chore(TASK-138): coste de revision
+80bb482 docs(TASK-138): informe tal como quedo verificado en la ronda 1
+9f76189 docs(TASK-138): resultado y rutas de seguimiento tras el cierre
+e1aad35 chore(TASK-138): verificacion ligera ronda 1
+1882024 docs(TASK-138): menores de la ronda 1
+6771ece chore(TASK-138): informe de revision ronda 1
+601029a chore(TASK-138): peticion de revision ronda 1
+14de27c docs(TASK-138): informe final con A11, cobertura completa y tareas preparadas al dia
+6a0fa3b docs(TASK-138): informe de la auditoria 4D y tareas de seguimiento preparadas
+d82ea9d chore(TASK-138): tarea en curso
+ docs/auditoria-4d.md                               | 7642 +++++++++++++++++++
+ tareas/01-en-diseno/TASK-138/tarea.md              |   46 -
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../TASK-138/planificacion/plan-final.md           |    0
+ .../TASK-138/revision/informe-revision-1.md        |  180 +
+ .../TASK-138/revision/menores-pendientes.md        |   10 +
+ .../TASK-138/revision/peticion-revision-1.md       | 7727 ++++++++++++++++++++
+ .../TASK-138/seguimiento/01-A1-plataforma.md       |   12 +
+ .../seguimiento/02-A2-hallazgos-revision.md        |   11 +
+ .../seguimiento/03-A3-plan-importar-alta.md        |   10 +
+ .../TASK-138/seguimiento/04-A4-git-estado-toma.md  |   12 +
+ .../05-A5-seleccion-inventario-doctor.md           |   10 +
+ .../06-A6-estimacion-progreso-roadmap.md           |   10 +
+ .../seguimiento/07-A7-config-init-ciclo.md         |   11 +
+ .../TASK-138/seguimiento/08-A8-transversal.md      |   12 +
+ .../seguimiento/09-A10-scripts-ci-instaladores.md  |    9 +
+ .../TASK-138/seguimiento/10-XT-soporte-de-tests.md |   12 +
+ .../TASK-138/seguimiento/11-XO-capa-de-ordenes.md  |   10 +
+ .../seguimiento/12-XU-utilidades-es-y-tiempo.md    |    9 +
+ .../TASK-138/seguimiento/arneses/a10/d4-cmp.sh     |   16 +
+ .../seguimiento/arneses/a10/d4-sin-version.sh      |   16 +
+ .../seguimiento/arneses/a11/d4-release-284.sh      |   35 +
+ .../seguimiento/arneses/a11/release-208-214.txt    |    7 +
+ .../seguimiento/arneses/a11/release-281-285.txt    |    5 +
+ tareas/03-en-revision/TASK-138/tarea.md            |   99 +
+ 29 files changed, 15865 insertions(+), 46 deletions(-)
+[2026-11-22 22:36:40] [OK   ] Merge completado: feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-11-22 22:36:40] [FIN  ] FIN: merge-feature -> develop (feature/task-138-auditoria-4d-de-todo-el-codigo-de-taskco) | resultado: COMPLETADO | duracion: 5s

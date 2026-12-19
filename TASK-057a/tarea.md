@@ -1,26 +1,31 @@
 ---
-id: TASK-057a
+formato: 2
+id: "TASK-057a"
 titulo: "CHANGELOG en la rama de estado al publicar una release (parte a de TASK-057)"
-tipo: feature
+tipo: "feature"
 sprint: 7
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-057-f7-4-changelog-generado-al-publicar-no-e"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1726710
 tokens_implementacion: 15218588
 tokens_revision: 2753468
-creado: 2026-11-14
-actualizado: 2026-12-02
-dependencias: [TASK-056a, TASK-056b, TASK-056c]
+creado: "2026-11-14"
+actualizado: "2026-12-02"
+dependencias: ["TASK-056a", "TASK-056b", "TASK-056c"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

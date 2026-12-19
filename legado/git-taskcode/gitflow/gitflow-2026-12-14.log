@@ -1,0 +1,215 @@
+
+============================================================
+[2026-12-14 19:49:52] [INFO ] INICIO: update-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o desde develop)
+[2026-12-14 19:49:53] [OK   ] Conexion remota disponible (origin).
+[2026-12-14 19:49:54] [OK   ] Switched to branch develop
+[2026-12-14 19:49:55] [OK   ] Actualizamos develop
+[2026-12-14 19:49:56] [OK   ] Switched to branch feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+[2026-12-14 19:49:57] [OK   ] Update completado: develop -> feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+====================================================
+
+[2026-12-14 19:49:57] [FIN  ] FIN: update-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-14 20:46:34] [INFO ] INICIO: merge-feature -> develop (feature/task-196-revision-ia-sin-api-de-pago-subagente-o)
+[2026-12-14 20:46:35] [OK   ] Conexion remota disponible (origin).
+[2026-12-14 20:46:36] [OK   ] Switched to branch develop
+[2026-12-14 20:46:37] [OK   ] Actualizamos develop
+  Commits: 318975d7 chore(TASK-196a): verificacion ligera ronda 3
+2ae8d015 fix(TASK-196a): MEN-6 sin grep sobre la respuesta (lint de datos a stdout)
+32b76542 fix(TASK-196a): MEN-6, una salida solo con espacios no es ok
+57517b82 chore(TASK-196a): peticion de revision ronda 3
+49bac0cc fix(TASK-196a): ronda 2, sin is_error false nunca sale ok
+dd1c3b48 chore(TASK-196a): peticion de revision ronda 2
+56a9b083 fix(TASK-196a): ronda 1, diagnostico del CLI, guia y lint ampliado
+9909a6b5 chore(TASK-196a): peticion de revision ronda 1
+7feaf474 chore(TASK-196a): criterios y autorrevision
+2b2b2bab feat(TASK-196a): revision IA con la suscripcion, sin la API de pago
+cd3ae175 chore(TASK-196a): tarea en curso
+ .github/workflows/revision-ia.yml                  |  66 +--
+ crates/tc2/tests/lote.rs                           |  35 +-
+ .../F1-15-seleccion-de-skills-agentes-y-modelo.md  |  12 +
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |  49 +++
+ docs/ci/revision-ia.md                             |  67 +--
+ tareas/01-en-diseno/TASK-196a/tarea.md             |  52 ---
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-196a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  82 ++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  56 +++
+ .../informe-revision-2-code-quality-reviewer.md    |  51 +++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  45 +++
+ .../TASK-196a/revision/informe-revision-3.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 326 +++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 189 +++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 449 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 444 ++++++++++++++++++++
+ .../TASK-196a/revision/peticion-revision-3.md      | 136 +++++++
+ tareas/03-en-revision/TASK-196a/tarea.md           |  83 ++++
+ xtask/src/workflows.rs                             | 100 ++++-
+ 26 files changed, 2158 insertions(+), 112 deletions(-)
+[2026-12-14 20:46:38] [OK   ] Merge completado: feature/task-196-revision-ia-sin-api-de-pago-subagente-o -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-196-revision-ia-sin-api-de-pago-subagente-o)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-12-14 20:46:38] [FIN  ] FIN: merge-feature -> develop (feature/task-196-revision-ia-sin-api-de-pago-subagente-o) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-14 20:51:04] [INFO ] INICIO: create-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per)
+[2026-12-14 20:51:05] [OK   ] Conexion remota disponible (origin).
+[2026-12-14 20:51:06] [INFO ] Ya estamos en develop.
+[2026-12-14 20:51:07] [OK   ] Actualizamos develop
+[2026-12-14 20:51:08] [INFO ] La rama fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per no existe. Creandola desde develop...
+[2026-12-14 20:51:08] [OK   ] Rama fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per creada desde develop
+[2026-12-14 20:51:08] [OK   ] Rama activa final: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per creada desde develop
+====================================================
+
+[2026-12-14 20:51:09] [FIN  ] FIN: create-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-14 20:55:04] [INFO ] INICIO: update-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per desde develop)
+[2026-12-14 20:55:05] [OK   ] Conexion remota disponible (origin).
+[2026-12-14 20:55:06] [OK   ] Switched to branch develop
+[2026-12-14 20:55:07] [OK   ] Actualizamos develop
+[2026-12-14 20:55:08] [OK   ] Switched to branch fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+[2026-12-14 20:55:08] [OK   ] Update completado: develop -> fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+====================================================
+
+[2026-12-14 20:55:08] [FIN  ] FIN: update-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-14 21:22:11] [INFO ] INICIO: merge-fix -> develop (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per)
+[2026-12-14 21:22:11] [OK   ] Conexion remota disponible (origin).
+[2026-12-14 21:22:13] [OK   ] Switched to branch develop
+[2026-12-14 21:22:14] [OK   ] Actualizamos develop
+  Commits: 32ef0495 chore(TASK-195a): verificacion ligera ronda 1
+f06f0050 fix(TASK-195a): menores de la ronda 1 en la guia y su test
+215956bc chore(TASK-195a): peticion de revision ronda 1
+013bf626 chore(TASK-195a): criterios y autorrevision
+989e3425 fix(TASK-195a): la guia dice lo que tc2 exige a la persona
+79ea1f86 chore(TASK-195a): tarea en curso
+ crates/tc2/tests/referencia.rs                     |  64 +++++
+ docs/guia.en.md                                    |  52 ++--
+ docs/guia.md                                       |  52 ++--
+ tareas/01-en-diseno/TASK-195a/tarea.md             |  52 ----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-195a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-code-quality-reviewer.md   | 279 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  87 +++++++
+ tareas/03-en-revision/TASK-195a/tarea.md           |  68 +++++
+ 11 files changed, 606 insertions(+), 104 deletions(-)
+[2026-12-14 21:22:15] [OK   ] Merge completado: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-14 21:22:15] [FIN  ] FIN: merge-fix -> develop (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-14 21:28:41] [INFO ] INICIO: create-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n)
+[2026-12-14 21:28:42] [OK   ] Conexion remota disponible (origin).
+[2026-12-14 21:28:43] [INFO ] Ya estamos en develop.
+[2026-12-14 21:28:44] [OK   ] Actualizamos develop
+[2026-12-14 21:28:45] [INFO ] La rama feature/task-193-plugin-instalable-desde-el-marketplace-n no existe. Creandola desde develop...
+[2026-12-14 21:28:45] [OK   ] Rama feature/task-193-plugin-instalable-desde-el-marketplace-n creada desde develop
+[2026-12-14 21:28:45] [OK   ] Rama activa final: feature/task-193-plugin-instalable-desde-el-marketplace-n
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-193-plugin-instalable-desde-el-marketplace-n creada desde develop
+====================================================
+
+[2026-12-14 21:28:45] [FIN  ] FIN: create-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-14 22:02:34] [INFO ] INICIO: update-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n desde develop)
+[2026-12-14 22:02:35] [OK   ] Conexion remota disponible (origin).
+[2026-12-14 22:02:37] [OK   ] Switched to branch develop
+[2026-12-14 22:02:37] [OK   ] Actualizamos develop
+[2026-12-14 22:02:38] [OK   ] Switched to branch feature/task-193-plugin-instalable-desde-el-marketplace-n
+[2026-12-14 22:02:38] [OK   ] Update completado: develop -> feature/task-193-plugin-instalable-desde-el-marketplace-n
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-193-plugin-instalable-desde-el-marketplace-n
+====================================================
+
+[2026-12-14 22:02:38] [FIN  ] FIN: update-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-14 22:32:41] [INFO ] INICIO: merge-feature -> develop (feature/task-193-plugin-instalable-desde-el-marketplace-n)
+[2026-12-14 22:32:42] [OK   ] Conexion remota disponible (origin).
+[2026-12-14 22:32:43] [OK   ] Switched to branch develop
+[2026-12-14 22:32:44] [OK   ] Actualizamos develop
+  Commits: 5cd054a0 chore(TASK-193a): verificacion ligera ronda 2
+9a1f653e fix(TASK-193a): menores de la ronda 2 en los criterios de 193a y 193b
+c2ff69b3 chore(TASK-193a): peticion de revision ronda 2
+dd8bf8cb chore(TASK-193a): estado de la ronda 1 y autorrevision
+70d13e85 fix(TASK-193a): ronda 1, nombre del marketplace en el test y pasos del tag en la 193b
+ded2c25f chore(TASK-193a): peticion de revision ronda 1
+b420b4c9 chore(TASK-193a): autorrevision y criterios
+27e9da71 feat(TASK-193a): manifiestos del plugin y del marketplace, test y ensayo con la forma real
+a1ad42fe chore(TASK-193a): tarea en curso
+ .claude-plugin/marketplace.json                    |  24 ++++
+ .github/scripts/probar-lanzador.sh                 |  11 +-
+ crates/tc2/tests/plugin.rs                         |  73 ++++++++++
+ plugin/.claude-plugin/plugin.json                  |  12 ++
+ tareas/00-planificadas/TASK-193b/tarea.md          |   4 +-
+ tareas/01-en-diseno/TASK-193a/tarea.md             |  52 -------
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-193a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  61 ++++++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  48 +++++++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++++
+ .../TASK-193a/revision/menores-pendientes.md       |   8 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 158 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  91 ++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 126 ++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 122 ++++++++++++++++
+ tareas/03-en-revision/TASK-193a/tarea.md           |  74 ++++++++++
+ 22 files changed, 864 insertions(+), 56 deletions(-)
+[2026-12-14 22:32:45] [OK   ] Merge completado: feature/task-193-plugin-instalable-desde-el-marketplace-n -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-193-plugin-instalable-desde-el-marketplace-n)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-12-14 22:32:45] [FIN  ] FIN: merge-feature -> develop (feature/task-193-plugin-instalable-desde-el-marketplace-n) | resultado: COMPLETADO | duracion: 4s

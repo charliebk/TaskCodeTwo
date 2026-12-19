@@ -1,26 +1,31 @@
 ---
-id: TASK-025
+formato: 2
+id: "TASK-025"
 titulo: "F2-10 Build de ejecutables por sistema en la CI, firmados"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-025-f2-10-build-de-ejecutables-por-sistema-e
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-025-f2-10-build-de-ejecutables-por-sistema-e"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 571325
 tokens_implementacion: 8835453
 tokens_revision: 8333584
-creado: 2026-11-14
-actualizado: 2026-11-16
-dependencias: [TASK-014, TASK-016]
+creado: "2026-11-14"
+actualizado: "2026-11-16"
+dependencias: ["TASK-014", "TASK-016"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

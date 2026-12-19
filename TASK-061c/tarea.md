@@ -1,26 +1,31 @@
 ---
-id: TASK-061c
+formato: 2
+id: "TASK-061c"
 titulo: "orden tc2 espejo (parte c de TASK-061)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-061-f8-4-espejo-opcional-en-issues-de-github"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2220779
 tokens_implementacion: 8035577
 tokens_revision: 18308606
-creado: 2026-12-08
-actualizado: 2026-12-08
-dependencias: [TASK-061b]
+creado: "2026-12-08"
+actualizado: "2026-12-08"
+dependencias: ["TASK-061b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

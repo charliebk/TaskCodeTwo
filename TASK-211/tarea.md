@@ -1,26 +1,31 @@
 ---
-id: TASK-211
+formato: 2
+id: "TASK-211"
 titulo: "Inventario sin perdida de TaskCode 0.16/0.2x hacia la 2.0"
-tipo: feature
+tipo: "feature"
 sprint: 9
-etiquetas: [migracion, adr]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["migracion", "adr"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-211-inventario-sin-perdida-de-taskcode-0-16
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-211-inventario-sin-perdida-de-taskcode-0-16"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1034341
 tokens_implementacion: 15701507
 tokens_revision: 4068261
-creado: 2026-12-17
-actualizado: 2026-12-17
+creado: "2026-12-17"
+actualizado: "2026-12-17"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

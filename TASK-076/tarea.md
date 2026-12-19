@@ -1,26 +1,31 @@
 ---
-id: TASK-076
+formato: 2
+id: "TASK-076"
 titulo: "F2-4b Nombres unicos de tarea y rama"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-076-f2-4b-nombres-unicos-de-tarea-y-rama
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-076-f2-4b-nombres-unicos-de-tarea-y-rama"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 23113641
 tokens_revision: 6755469
-creado: 2026-11-14
-actualizado: 2026-11-16
-dependencias: [TASK-019]
+creado: "2026-11-14"
+actualizado: "2026-11-16"
+dependencias: ["TASK-019"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

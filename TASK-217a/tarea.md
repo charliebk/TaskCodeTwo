@@ -1,26 +1,31 @@
 ---
-id: TASK-217a
+formato: 2
+id: "TASK-217a"
 titulo: "tc2 doctor avisa de la 0.23 activa en un proyecto migrado (parte a de TASK-217)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 6983076
 tokens_implementacion: 12817382
 tokens_revision: 1074774
-creado: 2026-12-18
-actualizado: 2026-12-18
+creado: "2026-12-18"
+actualizado: "2026-12-18"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-127
+formato: 2
+id: "TASK-127"
 titulo: "Escrituras de estado con muchos ficheros fallan en Windows (git hash-object)"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [estado]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["estado"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-127-escrituras-de-estado-con-muchos-ficheros
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-127-escrituras-de-estado-con-muchos-ficheros"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 408633
 tokens_implementacion: 5806770
 tokens_revision: 16457765
-creado: 2026-11-18
-actualizado: 2026-11-18
+creado: "2026-11-18"
+actualizado: "2026-11-18"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-148a
+formato: 2
+id: "TASK-148a"
 titulo: "lanzador del binario en tests/comun (A8-02, absorbe A5-07) (parte a de TASK-148)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-148-auditoria-4d-soporte-de-tests-compartido
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-148-auditoria-4d-soporte-de-tests-compartido"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2072119
 tokens_implementacion: 10611113
 tokens_revision: 4351512
-creado: 2026-11-23
-actualizado: 2026-11-23
+creado: "2026-11-23"
+actualizado: "2026-11-23"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

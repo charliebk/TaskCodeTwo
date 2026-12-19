@@ -1,26 +1,31 @@
 ---
-id: TASK-066c
+formato: 2
+id: "TASK-066c"
 titulo: "recorrido, fases de solape, abandono/reasignacion y merge (parte c de TASK-066)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2875096
 tokens_implementacion: 10526291
 tokens_revision: 6873691
-creado: 2026-12-12
-actualizado: 2026-12-13
-dependencias: [TASK-066b]
+creado: "2026-12-12"
+actualizado: "2026-12-13"
+dependencias: ["TASK-066b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

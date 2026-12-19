@@ -1,26 +1,31 @@
 ---
-id: TASK-012
+formato: 2
+id: "TASK-012"
 titulo: "F1-11 ADR extensiones declaradas"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-012-f1-11-adr-extensiones-declaradas
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-012-f1-11-adr-extensiones-declaradas"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2006835
 tokens_implementacion: 17876333
 tokens_revision: 14689719
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-002, TASK-008]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-002", "TASK-008"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

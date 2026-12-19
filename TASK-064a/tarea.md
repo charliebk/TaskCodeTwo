@@ -1,26 +1,31 @@
 ---
-id: TASK-064a
+formato: 2
+id: "TASK-064a"
 titulo: "conversion a formato 2 y plan con hash de contenido (parte a de TASK-064)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-064-f9-2-taskctl-actualizar
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-064-f9-2-taskctl-actualizar"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 769951
 tokens_implementacion: 15382069
 tokens_revision: 22109057
-creado: 2026-11-14
-actualizado: 2026-12-11
-dependencias: [TASK-018, TASK-063b]
+creado: "2026-11-14"
+actualizado: "2026-12-11"
+dependencias: ["TASK-018", "TASK-063b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

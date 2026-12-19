@@ -1,26 +1,31 @@
 ---
-id: TASK-060b
+formato: 2
+id: "TASK-060b"
 titulo: "ningún cambio del método sin dato (parte b de TASK-060)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-060-f8-3-ciclo-de-iteracion
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-060-f8-3-ciclo-de-iteracion"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1761821
 tokens_implementacion: 9362620
 tokens_revision: 7201626
-creado: 2026-12-08
-actualizado: 2026-12-08
-dependencias: [TASK-060a]
+creado: "2026-12-08"
+actualizado: "2026-12-08"
+dependencias: ["TASK-060a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

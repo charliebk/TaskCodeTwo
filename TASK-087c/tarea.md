@@ -1,26 +1,31 @@
 ---
-id: TASK-087c
+formato: 2
+id: "TASK-087c"
 titulo: "--reanudar y reconciliacion (parte c de TASK-087)"
-tipo: feature
+tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 514137
 tokens_implementacion: 13619760
 tokens_revision: 3156070
-creado: 2026-12-01
-actualizado: 2026-12-01
-dependencias: [TASK-087b]
+creado: "2026-12-01"
+actualizado: "2026-12-01"
+dependencias: ["TASK-087b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

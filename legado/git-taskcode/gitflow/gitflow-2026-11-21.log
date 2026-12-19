@@ -1,0 +1,289 @@
+
+============================================================
+[2026-11-21 13:37:35] [INFO ] INICIO: update-feature (feature/task-045-f5-5-runner-self-hosted-windows-por-perf desde develop)
+[2026-11-21 13:37:36] [OK   ] Conexion remota disponible (origin).
+[2026-11-21 13:37:37] [OK   ] Switched to branch develop
+[2026-11-21 13:37:38] [OK   ] Actualizamos develop
+[2026-11-21 13:37:39] [OK   ] Switched to branch feature/task-045-f5-5-runner-self-hosted-windows-por-perf
+[2026-11-21 13:37:39] [OK   ] Update completado: develop -> feature/task-045-f5-5-runner-self-hosted-windows-por-perf
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-045-f5-5-runner-self-hosted-windows-por-perf desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-045-f5-5-runner-self-hosted-windows-por-perf
+====================================================
+
+[2026-11-21 13:37:39] [FIN  ] FIN: update-feature (feature/task-045-f5-5-runner-self-hosted-windows-por-perf desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-21 14:22:35] [INFO ] INICIO: merge-feature -> develop (feature/task-045-f5-5-runner-self-hosted-windows-por-perf)
+[2026-11-21 14:22:36] [OK   ] Conexion remota disponible (origin).
+  Commits: 17f9d1c docs(TASK-045): resultado, evidencia E2E y revision
+621db95 chore(TASK-045): verificacion ligera ronda 2
+76daad5 fix(TASK-045): menores de la ronda 2 (exit 2 de las guardas y valores vacios)
+cb007ee chore(TASK-045): estado de los hallazgos de la ronda 1
+3e30309 chore(TASK-045): peticion de revision ronda 2
+e141ed1 fix(TASK-045): regla del evento tambien en el aislamiento (revision ronda 1)
+a46ec0b chore(TASK-045): peticion de revision ronda 1
+addfcb2 fix(TASK-045): huella local por la entrada de sha256sum
+a3c934e fix(TASK-045): el runner propio exige jq y la guia da el alta real
+c471af0 style(TASK-045): formato del shell del aislamiento
+20484ad fix(TASK-045): aislamiento con ExecutionPolicy Bypass en el runner propio
+2d49e6e feat(TASK-045): guia del runner propio y adenda F5-5 en F1-8
+ff4227d feat(TASK-045): whoami por ruta y casos de base y evento sueltos
+bc186bd feat(TASK-045): runner propio solo en la release y aislamiento en ejecutar
+d703964 chore(TASK-045): tarea en curso
+ .github/workflows/verificacion.yml                 |  93 +++-
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      |  47 +++
+ docs/ci/verificacion-reutilizable.md               | 167 +++++++-
+ tareas/01-en-diseno/TASK-045/tarea.md              |  46 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-045/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    | 100 +++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  57 +++
+ .../informe-revision-2-code-quality-reviewer.md    | 110 +++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  64 +++
+ .../peticion-revision-1-code-quality-reviewer.md   | 412 ++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 453 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 470 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 466 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-045/tarea.md            |  82 ++++
+ xtask/src/workflows.rs                             | 460 +++++++++++++++++++-
+ 16 files changed, 2968 insertions(+), 59 deletions(-)
+[2026-11-21 14:22:41] [OK   ] Merge completado: feature/task-045-f5-5-runner-self-hosted-windows-por-perf -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-045-f5-5-runner-self-hosted-windows-por-perf)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 15 commit(s) integrados en develop
+====================================================
+
+[2026-11-21 14:22:41] [FIN  ] FIN: merge-feature -> develop (feature/task-045-f5-5-runner-self-hosted-windows-por-perf) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-21 14:30:37] [INFO ] INICIO: create-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co)
+[2026-11-21 14:30:39] [OK   ] Conexion remota disponible (origin).
+[2026-11-21 14:30:39] [INFO ] Ya estamos en develop.
+[2026-11-21 14:30:40] [OK   ] Actualizamos develop
+[2026-11-21 14:30:41] [INFO ] La rama feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co no existe. Creandola desde develop...
+[2026-11-21 14:30:41] [OK   ] Rama feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co creada desde develop
+[2026-11-21 14:30:41] [OK   ] Rama activa final: feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co creada desde develop
+====================================================
+
+[2026-11-21 14:30:41] [FIN  ] FIN: create-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-21 14:31:05] [INFO ] INICIO: create-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co)
+[2026-11-21 14:31:06] [OK   ] Conexion remota disponible (origin).
+[2026-11-21 14:31:06] [INFO ] Rama actual: feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co. Cambiando a develop...
+[2026-11-21 14:31:06] [OK   ] Switched to branch develop
+[2026-11-21 14:31:07] [OK   ] Actualizamos develop
+[2026-11-21 14:31:08] [INFO ] La rama feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co ya existe localmente. Cambiando a ella...
+[2026-11-21 14:31:09] [OK   ] Switched to branch feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co
+[2026-11-21 14:31:09] [OK   ] Rama activa final: feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co creada desde develop
+====================================================
+
+[2026-11-21 14:31:09] [FIN  ] FIN: create-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-21 15:56:10] [INFO ] INICIO: update-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co desde develop)
+[2026-11-21 15:56:12] [OK   ] Conexion remota disponible (origin).
+[2026-11-21 15:56:13] [OK   ] Switched to branch develop
+[2026-11-21 15:56:15] [OK   ] Actualizamos develop
+[2026-11-21 15:56:16] [OK   ] Switched to branch feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co
+[2026-11-21 15:56:16] [OK   ] Update completado: develop -> feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : develop integrado en feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co
+====================================================
+
+[2026-11-21 15:56:17] [FIN  ] FIN: update-feature (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co desde develop) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-11-21 17:41:22] [INFO ] INICIO: merge-feature -> develop (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co)
+[2026-11-21 17:41:23] [OK   ] Conexion remota disponible (origin).
+  Commits: de74891 docs(TASK-046): resultado, evidencia y revision
+253cffe chore(TASK-046): verificacion ligera ronda 3
+a4a13fc chore(TASK-046): menores de la ronda 3 abiertos para verificar-menores
+257dc57 chore(TASK-046): estado de los hallazgos en el formato de taskctl
+bdd8c6b chore(TASK-046): informes y estado de los hallazgos de la ronda 3
+85ac8f1 docs(TASK-046): limites declarados del cierre por nombre
+70f7f92 test(TASK-046): script raro nombrado solo en la orden y con otras mayusculas
+d41033b chore(TASK-046): peticion de revision ronda 3
+3d047d4 chore(TASK-046): ronda extra 3 para verificar el CRITICO-1
+0532f34 chore(TASK-046): informes y estado de los hallazgos de la ronda 2
+e3e626c docs(TASK-046): cierre por nombre de los scripts raros y cifra del presupuesto tras la ronda 2
+1c9f9e9 fix(TASK-046): scripts de nombre raro entran en el cierre por su nombre
+15a1859 chore(TASK-046): peticion de revision ronda 2
+83f83d6 chore(TASK-046): informes y estado de los hallazgos de la ronda 1
+f7a9be6 test(TASK-046): un glob invalido es error del cierre
+8fd2d67 docs(TASK-046): limites del cierre y comportamiento de --hook tras la ronda 1
+c6ffbc1 fix(TASK-046): correcciones de la ronda 1 de revision
+81a171f chore(TASK-046): peticion de revision ronda 1
+e33879a docs(TASK-046): hook local de F5-6, entrada de settings.json y cifra del presupuesto de 1 s
+b2f573b feat(TASK-046): desinstalar --maquina borra el almacen de confianza
+74017d5 feat(TASK-046): tc2 verificar con la puerta de confianza y adaptador --hook
+1245aa5 feat(TASK-046): confianza local por clave y tc2 confiar
+6e88918 chore(TASK-046): tarea en curso
+ crates/tc2/src/confianza/cierre.rs                 |  431 ++++++
+ crates/tc2/src/confianza/mod.rs                    |  373 ++++++
+ crates/tc2/src/config/mod.rs                       |   15 +
+ crates/tc2/src/config/validar.rs                   |   12 +-
+ crates/tc2/src/contrato.rs                         |    2 +-
+ crates/tc2/src/desinstalar/maquina.rs              |   14 +-
+ crates/tc2/src/git/puerto.rs                       |    4 +
+ crates/tc2/src/i18n/catalogo/cli.rs                |    4 +-
+ crates/tc2/src/i18n/catalogo/config.rs             |    8 +
+ crates/tc2/src/i18n/catalogo/mod.rs                |    2 +
+ crates/tc2/src/i18n/catalogo/verificacion.rs       |   81 ++
+ crates/tc2/src/lib.rs                              |   17 +
+ crates/tc2/src/verificacion/ejecutar.rs            |  459 +++++++
+ crates/tc2/src/verificacion/mod.rs                 |    3 +
+ crates/tc2/tests/desinstalar.rs                    |   13 +-
+ crates/tc2/tests/verificar.rs                      |  957 ++++++++++++++
+ docs/ci/verificacion-reutilizable.md               |  172 ++-
+ tareas/01-en-diseno/TASK-046/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-046/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |  103 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |   89 ++
+ .../informe-revision-2-code-quality-reviewer.md    |   99 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |   79 ++
+ .../informe-revision-3-code-quality-reviewer.md    |   83 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |   59 +
+ .../TASK-046/revision/menores-pendientes.md        |    7 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  206 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1385 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  811 ++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  812 ++++++++++++
+ .../peticion-revision-3-code-quality-reviewer.md   |  255 ++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      |  255 ++++
+ tareas/03-en-revision/TASK-046/tarea.md            |  134 ++
+ 34 files changed, 6936 insertions(+), 55 deletions(-)
+[2026-11-21 17:41:28] [OK   ] Merge completado: feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 23 commit(s) integrados en develop
+====================================================
+
+[2026-11-21 17:41:28] [FIN  ] FIN: merge-feature -> develop (feature/task-046-f5-6-hook-local-rapido-opcional-y-con-co) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-21 19:43:16] [INFO ] INICIO: create-feature (feature/task-051-f6-5-hallazgos-estructurados)
+[2026-11-21 19:43:18] [OK   ] Conexion remota disponible (origin).
+[2026-11-21 19:43:18] [INFO ] Ya estamos en develop.
+[2026-11-21 19:43:20] [OK   ] Actualizamos develop
+[2026-11-21 19:43:21] [INFO ] La rama feature/task-051-f6-5-hallazgos-estructurados no existe. Creandola desde develop...
+[2026-11-21 19:43:22] [OK   ] Rama feature/task-051-f6-5-hallazgos-estructurados creada desde develop
+[2026-11-21 19:43:22] [OK   ] Rama activa final: feature/task-051-f6-5-hallazgos-estructurados
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-051-f6-5-hallazgos-estructurados)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama feature/task-051-f6-5-hallazgos-estructurados creada desde develop
+====================================================
+
+[2026-11-21 19:43:22] [FIN  ] FIN: create-feature (feature/task-051-f6-5-hallazgos-estructurados) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-21 21:01:10] [INFO ] INICIO: update-feature (feature/task-051-f6-5-hallazgos-estructurados desde develop)
+[2026-11-21 21:01:11] [OK   ] Conexion remota disponible (origin).
+[2026-11-21 21:01:11] [OK   ] Switched to branch develop
+[2026-11-21 21:01:14] [OK   ] Actualizamos develop
+[2026-11-21 21:01:15] [OK   ] Switched to branch feature/task-051-f6-5-hallazgos-estructurados
+[2026-11-21 21:01:15] [OK   ] Update completado: develop -> feature/task-051-f6-5-hallazgos-estructurados
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-051-f6-5-hallazgos-estructurados desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-051-f6-5-hallazgos-estructurados
+====================================================
+
+[2026-11-21 21:01:15] [FIN  ] FIN: update-feature (feature/task-051-f6-5-hallazgos-estructurados desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-21 21:53:08] [INFO ] INICIO: merge-feature -> develop (feature/task-051-f6-5-hallazgos-estructurados)
+[2026-11-21 21:53:09] [OK   ] Conexion remota disponible (origin).
+  Commits: e487947 docs(TASK-051): resultado, evidencia y revision
+e213191 chore(TASK-051): verificacion ligera ronda 1
+4f7ba28 fix(TASK-051): menores de la ronda 1
+8b39ebb chore(TASK-051): informes de la ronda 1 con menores abiertos para verificar-menores
+9dd13e2 chore(TASK-051): peticion de revision ronda 1
+02000f5 test(TASK-051): E2E de revision-ia con hallazgos en el repo de pruebas
+051c157 feat(TASK-051): review guarda el informe de revision-ia en la tarea
+9d30c10 feat(TASK-051): leer-revision en el puerto y en GitHub
+62fdc8c feat(TASK-051): revision-ia publica el veredicto de tc2 y el lint lo exige
+53456c0 feat(TASK-051): tc2 hallazgos veredicto con check.json y lotes
+6f24681 feat(TASK-051): clase, esquema v2, veredicto y anotaciones puros
+57e103f chore(TASK-051): tarea en curso
+ .github/workflows/revision-ia.yml                  |  101 +-
+ crates/tc2/esquemas/hallazgos.schema.json          |   94 +-
+ crates/tc2/src/hallazgos/mod.rs                    |  785 ++++++++++-
+ crates/tc2/src/hallazgos/orden.rs                  |   93 ++
+ crates/tc2/src/i18n/catalogo/hallazgos.rs          |    4 +-
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   12 +
+ crates/tc2/src/plataforma/github.rs                |  232 ++-
+ crates/tc2/src/plataforma/mod.rs                   |   35 +
+ crates/tc2/src/revision/guardar.rs                 |  120 ++
+ crates/tc2/src/revision/mod.rs                     |   63 +-
+ .../fixtures/hallazgos/respuesta-importante.md     |   31 +
+ .../tests/fixtures/hallazgos/respuesta-menor.md    |   21 +
+ .../tests/fixtures/hallazgos/respuesta-mixta.md    |    5 +
+ crates/tc2/tests/hallazgos.rs                      |  259 +++-
+ crates/tc2/tests/plataforma.rs                     |  132 +-
+ crates/tc2/tests/plataforma_e2e.rs                 |  201 +++
+ crates/tc2/tests/revision.rs                       |  159 ++-
+ docs/adr/F1-13-adaptador-de-plataforma.md          |   14 +
+ .../F1-15-seleccion-de-skills-agentes-y-modelo.md  |   18 +
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   |    5 +
+ docs/ci/revision-ia.md                             |  122 +-
+ tareas/01-en-diseno/TASK-051/tarea.md              |   46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-051/planificacion/plan-final.md           |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   91 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |   51 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  610 ++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1487 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-051/tarea.md            |   89 ++
+ xtask/src/workflows.rs                             |  121 +-
+ 30 files changed, 4873 insertions(+), 128 deletions(-)
+[2026-11-21 21:53:16] [OK   ] Merge completado: feature/task-051-f6-5-hallazgos-estructurados -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-051-f6-5-hallazgos-estructurados)
+       RESULTADO : COMPLETADO
+       DURACION  : 9s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-11-21 21:53:16] [FIN  ] FIN: merge-feature -> develop (feature/task-051-f6-5-hallazgos-estructurados) | resultado: COMPLETADO | duracion: 9s
+
+============================================================
+[2026-11-21 22:03:25] [INFO ] INICIO: create-feature (feature/task-052-f6-6-rondas-incrementales)
+[2026-11-21 22:03:28] [OK   ] Conexion remota disponible (origin).
+[2026-11-21 22:03:28] [INFO ] Ya estamos en develop.
+[2026-11-21 22:03:31] [OK   ] Actualizamos develop
+[2026-11-21 22:03:34] [INFO ] La rama feature/task-052-f6-6-rondas-incrementales no existe. Creandola desde develop...
+[2026-11-21 22:03:34] [OK   ] Rama feature/task-052-f6-6-rondas-incrementales creada desde develop
+[2026-11-21 22:03:35] [OK   ] Rama activa final: feature/task-052-f6-6-rondas-incrementales
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-052-f6-6-rondas-incrementales)
+       RESULTADO : COMPLETADO
+       DURACION  : 11s
+       DETALLE   : rama feature/task-052-f6-6-rondas-incrementales creada desde develop
+====================================================
+
+[2026-11-21 22:03:35] [FIN  ] FIN: create-feature (feature/task-052-f6-6-rondas-incrementales) | resultado: COMPLETADO | duracion: 11s

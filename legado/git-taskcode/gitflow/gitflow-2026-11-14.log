@@ -1,0 +1,1198 @@
+
+============================================================
+[2026-11-14 00:00:29] [INFO ] INICIO: update-feature (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d desde develop)
+[2026-11-14 00:00:30] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 00:00:30] [OK   ] Switched to branch develop
+[2026-11-14 00:00:31] [OK   ] Actualizamos develop
+[2026-11-14 00:00:33] [OK   ] Switched to branch feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d
+[2026-11-14 00:00:34] [OK   ] Update completado: develop -> feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d
+====================================================
+
+[2026-11-14 00:00:34] [FIN  ] FIN: update-feature (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-14 00:06:17] [INFO ] INICIO: merge-feature -> develop (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d)
+[2026-11-14 00:06:18] [OK   ] Conexion remota disponible (origin).
+  Commits: c9af04c chore(TASK-002): verificacion ligera ronda 1
+fab3365 docs(adr): F1-1 corrige los MENOR de la revision (A', RR-12, RN-05)
+41c8b52 chore(TASK-002): peticion de revision ronda 1
+6fefde2 chore(TASK-002): constancia de autorrevision
+f4795b5 docs(adr): F1-1 precisa la alternativa sin worktree --orphan y simplifica el guion
+852839d docs(adr): F1-1 carpeta fija por tarea y rama de estado taskcode/tareas, con PoC A y B
+98d9144 chore(TASK-002): tarea en curso
+ docs/adr/F1-1-carpeta-fija-y-rama-de-estado.md     | 171 +++++++++++++
+ docs/adr/README.md                                 |  28 ++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-002/planificacion/plan-final.md           |   0
+ .../03-en-revision/TASK-002/poc/poc-f1-1-github.sh |  44 ++++
+ tareas/03-en-revision/TASK-002/poc/poc-f1-1.log    |  44 ++++
+ tareas/03-en-revision/TASK-002/poc/poc-f1-1.sh     |  87 +++++++
+ .../TASK-002/revision/informe-revision-1.md        |  21 ++
+ .../TASK-002/revision/peticion-revision-1.md       | 282 +++++++++++++++++++++
+ .../TASK-002/tarea.md                              |  18 +-
+ 10 files changed, 692 insertions(+), 3 deletions(-)
+[2026-11-14 00:06:22] [OK   ] Merge completado: feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 00:06:23] [FIN  ] FIN: merge-feature -> develop (feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-14 00:10:46] [INFO ] INICIO: create-feature (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de)
+[2026-11-14 00:10:50] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 00:10:51] [INFO ] Ya estamos en develop.
+[2026-11-14 00:10:54] [OK   ] Actualizamos develop
+[2026-11-14 00:10:57] [INFO ] La rama feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de no existe. Creandola desde develop...
+[2026-11-14 00:10:58] [OK   ] Rama feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de creada desde develop
+[2026-11-14 00:10:59] [OK   ] Rama activa final: feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 14s
+       DETALLE   : rama feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de creada desde develop
+====================================================
+
+[2026-11-14 00:10:59] [FIN  ] FIN: create-feature (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de) | resultado: COMPLETADO | duracion: 14s
+
+============================================================
+[2026-11-14 00:44:49] [INFO ] INICIO: update-feature (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de desde develop)
+[2026-11-14 00:44:50] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 00:44:50] [OK   ] Switched to branch develop
+[2026-11-14 00:44:51] [OK   ] Actualizamos develop
+[2026-11-14 00:44:52] [OK   ] Switched to branch feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de
+[2026-11-14 00:44:52] [OK   ] Update completado: develop -> feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de
+====================================================
+
+[2026-11-14 00:44:52] [FIN  ] FIN: update-feature (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 00:58:19] [INFO ] INICIO: merge-feature -> develop (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de)
+[2026-11-14 00:58:20] [OK   ] Conexion remota disponible (origin).
+  Commits: b7c8e8b chore(TASK-003): verificacion ligera ronda 1
+bd7f2d1 docs(adr): F1-2 corrige los MENOR de la revision (hooks, rebase de P2 y F1-1, muestra y espera maxima)
+c4d757e chore(TASK-003): peticion de revision ronda 1
+9874654 chore(TASK-003): constancia de autorrevision
+1024279 docs(adr): F1-2 escrituras atomicas, reserva de IDs y toma de tareas, con PoC
+19b1712 chore(TASK-003): tarea en curso
+ docs/adr/F1-2-escrituras-atomicas-ids-y-toma.md    | 383 +++++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-003/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-003/poc/poc-f1-2.log    | 144 +++++++
+ tareas/03-en-revision/TASK-003/poc/poc-f1-2.sh     | 336 +++++++++++++++
+ .../TASK-003/revision/informe-revision-1.md        |  21 +
+ .../TASK-003/revision/peticion-revision-1.md       | 452 +++++++++++++++++++++
+ .../TASK-003/tarea.md                              |  19 +-
+ 9 files changed, 1353 insertions(+), 3 deletions(-)
+[2026-11-14 00:58:24] [OK   ] Merge completado: feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 00:58:24] [FIN  ] FIN: merge-feature -> develop (feature/task-003-f1-2-adr-escrituras-atomicas-reserva-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-14 01:02:53] [INFO ] INICIO: create-feature (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram)
+[2026-11-14 01:02:54] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 01:02:55] [INFO ] Ya estamos en develop.
+[2026-11-14 01:02:56] [OK   ] Actualizamos develop
+[2026-11-14 01:02:56] [INFO ] La rama feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram no existe. Creandola desde develop...
+[2026-11-14 01:02:57] [OK   ] Rama feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram creada desde develop
+[2026-11-14 01:02:57] [OK   ] Rama activa final: feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram creada desde develop
+====================================================
+
+[2026-11-14 01:02:57] [FIN  ] FIN: create-feature (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 01:14:15] [INFO ] INICIO: update-feature (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram desde develop)
+[2026-11-14 01:14:16] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 01:14:17] [OK   ] Switched to branch develop
+[2026-11-14 01:14:18] [OK   ] Actualizamos develop
+[2026-11-14 01:14:20] [OK   ] Switched to branch feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram
+[2026-11-14 01:14:20] [OK   ] Update completado: develop -> feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram
+====================================================
+
+[2026-11-14 01:14:20] [FIN  ] FIN: update-feature (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-14 01:50:20] [INFO ] INICIO: merge-feature -> develop (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram)
+[2026-11-14 01:50:21] [OK   ] Conexion remota disponible (origin).
+  Commits: 750d4ae chore(TASK-004): peticion de revision ronda 2
+431c400 chore(TASK-004): constancia de autorrevision ronda 2
+0bdc9d8 docs(adr): F1-3 corrige los hallazgos de la revision 1 (start idempotente, hotfix sin tags, ID en local, patron)
+1137d41 chore(TASK-004): peticion de revision ronda 1
+4d69f6c chore(TASK-004): constancia de autorrevision
+bba1cd5 docs(adr): F1-3 flujo de ramas, worktrees, release y hotfix, con PoC
+5dbc518 chore(TASK-004): tarea en curso
+ docs/adr/F1-3-flujo-de-ramas-worktrees-release.md  | 479 +++++++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-004/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-004/poc/poc-f1-3.log    | 192 ++++++++
+ tareas/03-en-revision/TASK-004/poc/poc-f1-3.sh     | 333 +++++++++++++
+ .../TASK-004/revision/informe-revision-1.md        |  68 +++
+ .../TASK-004/revision/informe-revision-2.md        |  21 +
+ .../TASK-004/revision/peticion-revision-1.md       | 520 +++++++++++++++++++++
+ .../TASK-004/revision/peticion-revision-2.md       | 346 ++++++++++++++
+ .../TASK-004/tarea.md                              |  17 +-
+ 11 files changed, 1974 insertions(+), 3 deletions(-)
+[2026-11-14 01:50:24] [OK   ] Merge completado: feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 01:50:24] [FIN  ] FIN: merge-feature -> develop (feature/task-004-f1-3-adr-flujo-de-ramas-develop-main-ram) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-14 01:54:33] [INFO ] INICIO: create-feature (feature/task-005-f1-4-adr-capa-de-operaciones-git-github)
+[2026-11-14 01:54:34] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 01:54:34] [INFO ] Ya estamos en develop.
+[2026-11-14 01:54:35] [OK   ] Actualizamos develop
+[2026-11-14 01:54:36] [INFO ] La rama feature/task-005-f1-4-adr-capa-de-operaciones-git-github no existe. Creandola desde develop...
+[2026-11-14 01:54:36] [OK   ] Rama feature/task-005-f1-4-adr-capa-de-operaciones-git-github creada desde develop
+[2026-11-14 01:54:36] [OK   ] Rama activa final: feature/task-005-f1-4-adr-capa-de-operaciones-git-github
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-005-f1-4-adr-capa-de-operaciones-git-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-005-f1-4-adr-capa-de-operaciones-git-github creada desde develop
+====================================================
+
+[2026-11-14 01:54:36] [FIN  ] FIN: create-feature (feature/task-005-f1-4-adr-capa-de-operaciones-git-github) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 02:13:55] [INFO ] INICIO: update-feature (feature/task-005-f1-4-adr-capa-de-operaciones-git-github desde develop)
+[2026-11-14 02:13:56] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 02:13:56] [OK   ] Switched to branch develop
+[2026-11-14 02:13:57] [OK   ] Actualizamos develop
+[2026-11-14 02:13:58] [OK   ] Switched to branch feature/task-005-f1-4-adr-capa-de-operaciones-git-github
+[2026-11-14 02:13:58] [OK   ] Update completado: develop -> feature/task-005-f1-4-adr-capa-de-operaciones-git-github
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-005-f1-4-adr-capa-de-operaciones-git-github desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-005-f1-4-adr-capa-de-operaciones-git-github
+====================================================
+
+[2026-11-14 02:13:58] [FIN  ] FIN: update-feature (feature/task-005-f1-4-adr-capa-de-operaciones-git-github desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 02:44:48] [INFO ] INICIO: merge-feature -> develop (feature/task-005-f1-4-adr-capa-de-operaciones-git-github)
+[2026-11-14 02:44:49] [OK   ] Conexion remota disponible (origin).
+  Commits: f106906 chore(TASK-005): peticion de revision ronda 2
+530d9dd chore(TASK-005): constancia de autorrevision ronda 2
+9000b48 docs(adr): F1-4 corrige los hallazgos de la revision 1 (commit-tree sin reset, tag, cobertura, lista permitida)
+4a37538 chore(TASK-005): peticion de revision ronda 1
+61f15c5 chore(TASK-005): constancia de autorrevision
+1965931 docs(adr): F1-4 capa de operaciones Git y contrato de salida, con PoC
+7a5ea8a chore(TASK-005): tarea en curso
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   | 523 ++++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-005/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-005/poc/poc-f1-4.log    | 279 +++++++++
+ tareas/03-en-revision/TASK-005/poc/poc-f1-4.sh     | 660 +++++++++++++++++++++
+ .../TASK-005/revision/informe-revision-1.md        | 117 ++++
+ .../TASK-005/revision/informe-revision-2.md        |  21 +
+ .../TASK-005/revision/peticion-revision-1.md       | 511 ++++++++++++++++
+ .../TASK-005/revision/peticion-revision-2.md       | 409 +++++++++++++
+ .../TASK-005/tarea.md                              |  17 +-
+ 11 files changed, 2535 insertions(+), 3 deletions(-)
+[2026-11-14 02:44:52] [OK   ] Merge completado: feature/task-005-f1-4-adr-capa-de-operaciones-git-github -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-005-f1-4-adr-capa-de-operaciones-git-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 02:44:52] [FIN  ] FIN: merge-feature -> develop (feature/task-005-f1-4-adr-capa-de-operaciones-git-github) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 02:48:35] [INFO ] INICIO: create-feature (feature/task-006-f1-5-adr-puertas-en-github)
+[2026-11-14 02:48:36] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 02:48:36] [INFO ] Ya estamos en develop.
+[2026-11-14 02:48:37] [OK   ] Actualizamos develop
+[2026-11-14 02:48:38] [INFO ] La rama feature/task-006-f1-5-adr-puertas-en-github no existe. Creandola desde develop...
+[2026-11-14 02:48:38] [OK   ] Rama feature/task-006-f1-5-adr-puertas-en-github creada desde develop
+[2026-11-14 02:48:38] [OK   ] Rama activa final: feature/task-006-f1-5-adr-puertas-en-github
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-006-f1-5-adr-puertas-en-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-006-f1-5-adr-puertas-en-github creada desde develop
+====================================================
+
+[2026-11-14 02:48:38] [FIN  ] FIN: create-feature (feature/task-006-f1-5-adr-puertas-en-github) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 02:59:02] [INFO ] INICIO: update-feature (feature/task-006-f1-5-adr-puertas-en-github desde develop)
+[2026-11-14 02:59:03] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 02:59:03] [OK   ] Switched to branch develop
+[2026-11-14 02:59:04] [OK   ] Actualizamos develop
+[2026-11-14 02:59:05] [OK   ] Switched to branch feature/task-006-f1-5-adr-puertas-en-github
+[2026-11-14 02:59:05] [OK   ] Update completado: develop -> feature/task-006-f1-5-adr-puertas-en-github
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-006-f1-5-adr-puertas-en-github desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-006-f1-5-adr-puertas-en-github
+====================================================
+
+[2026-11-14 02:59:05] [FIN  ] FIN: update-feature (feature/task-006-f1-5-adr-puertas-en-github desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 03:26:07] [INFO ] INICIO: merge-feature -> develop (feature/task-006-f1-5-adr-puertas-en-github)
+[2026-11-14 03:26:08] [OK   ] Conexion remota disponible (origin).
+  Commits: 2e93644 chore(TASK-006): verificacion ligera ronda 3
+a7bafb0 docs(adr): F1-5 corrige los MENOR de la revision 3 (blob frente a historia, RR-12)
+32ceda5 chore(TASK-006): peticion de revision ronda 3
+38166f2 chore(TASK-006): autorrevision y ronda extra 3
+2cd1f20 docs(adr): F1-5 corrige los hallazgos de la revision 2 (plan atado al blob, errata solo docs, errata con tarea)
+eb4ea53 chore(TASK-006): peticion de revision ronda 2
+3e27742 chore(TASK-006): constancia de autorrevision ronda 2
+cbe4d2d docs(adr): F1-5 corrige los hallazgos de la revision 1 (carril no falsificable, strict en main, menores)
+f5b3eac chore(TASK-006): peticion de revision ronda 1
+d05805a chore(TASK-006): constancia de autorrevision
+5ee0c03 docs(adr): F1-5 puertas en GitHub por carril, con PoC de solo lectura
+e13c431 chore(TASK-006): tarea en curso
+ docs/adr/F1-5-puertas-en-github.md                 | 617 +++++++++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ tareas/01-en-diseno/TASK-006/tarea.md              |  46 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-006/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-006/poc/poc-f1-5.log    | 115 ++++
+ tareas/03-en-revision/TASK-006/poc/poc-f1-5.sh     | 390 +++++++++++++
+ .../TASK-006/poc/rulesets/develop-cola-org.json    |  67 +++
+ .../TASK-006/poc/rulesets/develop.json             |  55 ++
+ .../03-en-revision/TASK-006/poc/rulesets/main.json |  51 ++
+ .../TASK-006/poc/rulesets/ramas-de-tarea.json      |  24 +
+ .../TASK-006/poc/rulesets/tags-version.json        |  25 +
+ .../TASK-006/poc/rulesets/taskcode-tareas.json     |  22 +
+ .../TASK-006/revision/informe-revision-1.md        |  73 +++
+ .../TASK-006/revision/informe-revision-2.md        | 142 +++++
+ .../TASK-006/revision/informe-revision-3.md        |  21 +
+ .../TASK-006/revision/peticion-revision-1.md       | 514 +++++++++++++++++
+ .../TASK-006/revision/peticion-revision-2.md       | 520 +++++++++++++++++
+ .../TASK-006/revision/peticion-revision-3.md       | 267 +++++++++
+ tareas/03-en-revision/TASK-006/tarea.md            |  69 +++
+ 20 files changed, 2973 insertions(+), 46 deletions(-)
+[2026-11-14 03:26:11] [OK   ] Merge completado: feature/task-006-f1-5-adr-puertas-en-github -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-006-f1-5-adr-puertas-en-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 03:26:11] [FIN  ] FIN: merge-feature -> develop (feature/task-006-f1-5-adr-puertas-en-github) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 03:29:59] [INFO ] INICIO: create-feature (feature/task-007-f1-6-adr-identidades-del-agente-del-revi)
+[2026-11-14 03:30:00] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 03:30:00] [INFO ] Ya estamos en develop.
+[2026-11-14 03:30:01] [OK   ] Actualizamos develop
+[2026-11-14 03:30:01] [INFO ] La rama feature/task-007-f1-6-adr-identidades-del-agente-del-revi no existe. Creandola desde develop...
+[2026-11-14 03:30:01] [OK   ] Rama feature/task-007-f1-6-adr-identidades-del-agente-del-revi creada desde develop
+[2026-11-14 03:30:01] [OK   ] Rama activa final: feature/task-007-f1-6-adr-identidades-del-agente-del-revi
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-007-f1-6-adr-identidades-del-agente-del-revi)
+       RESULTADO : COMPLETADO
+       DURACION  : 2s
+       DETALLE   : rama feature/task-007-f1-6-adr-identidades-del-agente-del-revi creada desde develop
+====================================================
+
+[2026-11-14 03:30:02] [FIN  ] FIN: create-feature (feature/task-007-f1-6-adr-identidades-del-agente-del-revi) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 03:39:54] [INFO ] INICIO: update-feature (feature/task-007-f1-6-adr-identidades-del-agente-del-revi desde develop)
+[2026-11-14 03:39:55] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 03:39:55] [OK   ] Switched to branch develop
+[2026-11-14 03:39:56] [OK   ] Actualizamos develop
+[2026-11-14 03:39:57] [OK   ] Switched to branch feature/task-007-f1-6-adr-identidades-del-agente-del-revi
+[2026-11-14 03:39:57] [OK   ] Update completado: develop -> feature/task-007-f1-6-adr-identidades-del-agente-del-revi
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-007-f1-6-adr-identidades-del-agente-del-revi desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-007-f1-6-adr-identidades-del-agente-del-revi
+====================================================
+
+[2026-11-14 03:39:58] [FIN  ] FIN: update-feature (feature/task-007-f1-6-adr-identidades-del-agente-del-revi desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 04:05:53] [INFO ] INICIO: merge-feature -> develop (feature/task-007-f1-6-adr-identidades-del-agente-del-revi)
+[2026-11-14 04:05:54] [OK   ] Conexion remota disponible (origin).
+  Commits: bcc0d65 chore(TASK-007): verificacion ligera ronda 2
+1797712 docs(adr): F1-6 corrige los MENOR de la revision 2
+24ad853 chore(TASK-007): peticion de revision ronda 2
+3e5bc57 chore(TASK-007): constancia de autorrevision ronda 2
+ed9f807 docs(adr): F1-6 corrige los hallazgos de la revision 1 (lectura de checks, can_approve de persona, tablas desde el ADR, menores)
+6d13175 chore(TASK-007): peticion de revision ronda 1
+63a62a2 chore(TASK-007): constancia de autorrevision
+c751784 docs(adr): F1-6 identidades del agente, del revisor y de la persona, con PoC
+3789fbb chore(TASK-007): tarea en curso
+ .../adr/F1-6-identidades-agente-revisor-persona.md | 647 ++++++++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-007/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-007/poc/poc-f1-6.log    | 228 +++++++
+ tareas/03-en-revision/TASK-007/poc/poc-f1-6.sh     | 476 +++++++++++++++
+ .../TASK-007/revision/informe-revision-1.md        | 110 ++++
+ .../TASK-007/revision/informe-revision-2.md        |  21 +
+ .../TASK-007/revision/menores-pendientes.md        |   8 +
+ .../TASK-007/revision/peticion-revision-1.md       | 591 ++++++++++++++++++
+ .../TASK-007/revision/peticion-revision-2.md       | 662 +++++++++++++++++++++
+ .../TASK-007/tarea.md                              |  22 +-
+ 12 files changed, 2763 insertions(+), 3 deletions(-)
+[2026-11-14 04:05:57] [OK   ] Merge completado: feature/task-007-f1-6-adr-identidades-del-agente-del-revi -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-007-f1-6-adr-identidades-del-agente-del-revi)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 04:05:57] [FIN  ] FIN: merge-feature -> develop (feature/task-007-f1-6-adr-identidades-del-agente-del-revi) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 04:12:26] [INFO ] INICIO: create-feature (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac)
+[2026-11-14 04:12:27] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 04:12:27] [INFO ] Ya estamos en develop.
+[2026-11-14 04:12:28] [OK   ] Actualizamos develop
+[2026-11-14 04:12:29] [INFO ] La rama feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac no existe. Creandola desde develop...
+[2026-11-14 04:12:29] [OK   ] Rama feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac creada desde develop
+[2026-11-14 04:12:29] [OK   ] Rama activa final: feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac creada desde develop
+====================================================
+
+[2026-11-14 04:12:29] [FIN  ] FIN: create-feature (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 04:27:03] [INFO ] INICIO: update-feature (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac desde develop)
+[2026-11-14 04:27:04] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 04:27:04] [OK   ] Switched to branch develop
+[2026-11-14 04:27:05] [OK   ] Actualizamos develop
+[2026-11-14 04:27:06] [OK   ] Switched to branch feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac
+[2026-11-14 04:27:06] [OK   ] Update completado: develop -> feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac
+====================================================
+
+[2026-11-14 04:27:06] [FIN  ] FIN: update-feature (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 04:42:59] [INFO ] INICIO: merge-feature -> develop (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac)
+[2026-11-14 04:43:00] [OK   ] Conexion remota disponible (origin).
+  Commits: e84be4a chore(TASK-008): peticion de revision ronda 2
+78a62a2 chore(TASK-008): constancia de autorrevision ronda 2
+fee7038 docs(adr): F1-7 corrige los hallazgos de la revision 1 (pesada en release, huella en el runner, menores)
+cef1d67 chore(TASK-008): peticion de revision ronda 1
+fe0cbab chore(TASK-008): constancia de autorrevision
+1a083e6 docs(adr): F1-7 verificacion en CI, perfiles, cache por arbol y runners, con PoC
+116edf4 chore(TASK-008): tarea en curso
+ .../F1-7-verificacion-ci-perfiles-cache-runners.md | 534 ++++++++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-008/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-008/poc/poc-f1-7.log    | 336 +++++++++++++
+ tareas/03-en-revision/TASK-008/poc/poc-f1-7.sh     | 460 ++++++++++++++++++
+ .../TASK-008/revision/informe-revision-1.md        |  60 +++
+ .../TASK-008/revision/informe-revision-2.md        |  21 +
+ .../TASK-008/revision/peticion-revision-1.md       | 537 +++++++++++++++++++++
+ .../TASK-008/revision/peticion-revision-2.md       | 509 +++++++++++++++++++
+ .../TASK-008/tarea.md                              |  17 +-
+ 11 files changed, 2472 insertions(+), 3 deletions(-)
+[2026-11-14 04:43:03] [OK   ] Merge completado: feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 04:43:03] [FIN  ] FIN: merge-feature -> develop (feature/task-008-f1-7-adr-verificacion-en-ci-perfiles-cac) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 04:53:49] [INFO ] INICIO: create-feature (feature/task-009-f1-8-adr-seguridad)
+[2026-11-14 04:53:50] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 04:53:50] [INFO ] Ya estamos en develop.
+[2026-11-14 04:53:51] [OK   ] Actualizamos develop
+[2026-11-14 04:53:52] [INFO ] La rama feature/task-009-f1-8-adr-seguridad no existe. Creandola desde develop...
+[2026-11-14 04:53:52] [OK   ] Rama feature/task-009-f1-8-adr-seguridad creada desde develop
+[2026-11-14 04:53:52] [OK   ] Rama activa final: feature/task-009-f1-8-adr-seguridad
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-009-f1-8-adr-seguridad)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-009-f1-8-adr-seguridad creada desde develop
+====================================================
+
+[2026-11-14 04:53:52] [FIN  ] FIN: create-feature (feature/task-009-f1-8-adr-seguridad) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 04:54:07] [INFO ] INICIO: diagnose-repo
+[2026-11-14 04:54:07] [INFO ] Analizando estado del repositorio...
+====================================================
+  [OK]  OPERACION : diagnose-repo
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : Diagnóstico finalizado
+====================================================
+
+[2026-11-14 04:54:10] [FIN  ] FIN: diagnose-repo | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 04:54:18] [INFO ] INICIO: create-feature (feature/task-009-f1-8-adr-seguridad)
+[2026-11-14 04:54:19] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 04:54:19] [INFO ] Rama actual: feature/task-009-f1-8-adr-seguridad. Cambiando a develop...
+[2026-11-14 04:54:19] [OK   ] Switched to branch develop
+[2026-11-14 04:54:20] [OK   ] Actualizamos develop
+[2026-11-14 04:54:21] [INFO ] La rama feature/task-009-f1-8-adr-seguridad ya existe localmente. Cambiando a ella...
+[2026-11-14 04:54:21] [OK   ] Switched to branch feature/task-009-f1-8-adr-seguridad
+[2026-11-14 04:54:21] [OK   ] Rama activa final: feature/task-009-f1-8-adr-seguridad
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-009-f1-8-adr-seguridad)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-009-f1-8-adr-seguridad creada desde develop
+====================================================
+
+[2026-11-14 04:54:21] [FIN  ] FIN: create-feature (feature/task-009-f1-8-adr-seguridad) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 05:17:36] [INFO ] INICIO: update-feature (feature/task-009-f1-8-adr-seguridad desde develop)
+[2026-11-14 05:17:37] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 05:17:38] [OK   ] Switched to branch develop
+[2026-11-14 05:17:39] [OK   ] Actualizamos develop
+[2026-11-14 05:17:40] [OK   ] Switched to branch feature/task-009-f1-8-adr-seguridad
+[2026-11-14 05:17:40] [OK   ] Update completado: develop -> feature/task-009-f1-8-adr-seguridad
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-009-f1-8-adr-seguridad desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-009-f1-8-adr-seguridad
+====================================================
+
+[2026-11-14 05:17:40] [FIN  ] FIN: update-feature (feature/task-009-f1-8-adr-seguridad desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 05:37:27] [INFO ] INICIO: merge-feature -> develop (feature/task-009-f1-8-adr-seguridad)
+[2026-11-14 05:37:28] [OK   ] Conexion remota disponible (origin).
+  Commits: ca12e6a chore(TASK-009): verificacion ligera ronda 3
+65d91ca docs(adr): F1-8 corrige MEN-7 de la revision 3 (salvedad A5 en A13 y A8)
+49ec1c2 chore(TASK-009): peticion de revision ronda 3
+1592049 chore(TASK-009): autorrevision y ronda extra 3
+18370f1 docs(adr): F1-8 corrige IMP-4 de la revision 2 (salvedad A4/A5 en toda la celda y scope workflow)
+441d966 chore(TASK-009): peticion de revision ronda 2
+fb9e2a9 chore(TASK-009): constancia de autorrevision ronda 2
+19f74bb docs(adr): F1-8 corrige los hallazgos de la revision 1 (A7 parcial, lint heuristico, salvedad A4/A5, menores)
+a9da7bd chore(TASK-009): peticion de revision ronda 1
+cfdcce6 chore(TASK-009): constancia de autorrevision
+e1d15c5 docs(adr): F1-8 seguridad y modelo de amenazas, con PoC
+134a3eb chore(TASK-009): tarea en curso
+ docs/adr/F1-8-seguridad-modelo-de-amenazas.md      | 684 +++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ tareas/01-en-diseno/TASK-009/tarea.md              |  46 --
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-009/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-009/poc/poc-f1-8.log    | 194 +++++
+ tareas/03-en-revision/TASK-009/poc/poc-f1-8.sh     | 915 +++++++++++++++++++++
+ .../TASK-009/revision/informe-revision-1.md        |  87 ++
+ .../TASK-009/revision/informe-revision-2.md        |  70 ++
+ .../TASK-009/revision/informe-revision-3.md        |  21 +
+ .../TASK-009/revision/peticion-revision-1.md       | 692 ++++++++++++++++
+ .../TASK-009/revision/peticion-revision-2.md       | 460 +++++++++++
+ .../TASK-009/revision/peticion-revision-3.md       | 120 +++
+ tareas/03-en-revision/TASK-009/tarea.md            |  69 ++
+ 18 files changed, 3313 insertions(+), 46 deletions(-)
+[2026-11-14 05:37:31] [OK   ] Merge completado: feature/task-009-f1-8-adr-seguridad -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-009-f1-8-adr-seguridad)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 05:37:31] [FIN  ] FIN: merge-feature -> develop (feature/task-009-f1-8-adr-seguridad) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-14 05:41:39] [INFO ] INICIO: create-feature (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif)
+[2026-11-14 05:41:40] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 05:41:40] [INFO ] Ya estamos en develop.
+[2026-11-14 05:41:41] [OK   ] Actualizamos develop
+[2026-11-14 05:41:42] [INFO ] La rama feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif no existe. Creandola desde develop...
+[2026-11-14 05:41:42] [OK   ] Rama feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif creada desde develop
+[2026-11-14 05:41:42] [OK   ] Rama activa final: feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif creada desde develop
+====================================================
+
+[2026-11-14 05:41:42] [FIN  ] FIN: create-feature (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 05:56:30] [INFO ] INICIO: update-feature (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif desde develop)
+[2026-11-14 05:56:31] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 05:56:31] [OK   ] Switched to branch develop
+[2026-11-14 05:56:32] [OK   ] Actualizamos develop
+[2026-11-14 05:56:33] [OK   ] Switched to branch feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif
+[2026-11-14 05:56:33] [OK   ] Update completado: develop -> feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif
+====================================================
+
+[2026-11-14 05:56:33] [FIN  ] FIN: update-feature (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 06:08:56] [INFO ] INICIO: merge-feature -> develop (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif)
+[2026-11-14 06:08:57] [OK   ] Conexion remota disponible (origin).
+  Commits: fcda403 chore(TASK-010): verificacion ligera ronda 1
+9522391 docs(adr): F1-9 corrige los MENOR de la revision 1
+601c96e chore(TASK-010): peticion de revision ronda 1
+43678e6 chore(TASK-010): constancia de autorrevision
+6042594 docs(adr): F1-9 formato de tarea, plan y especificacion, con PoC
+bb7ecb3 chore(TASK-010): tarea en curso
+ .../F1-9-formato-de-tarea-plan-y-especificacion.md | 498 ++++++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-010/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-010/poc/poc-f1-9.log    | 136 +++++
+ tareas/03-en-revision/TASK-010/poc/poc-f1-9.sh     | 546 ++++++++++++++++++++
+ .../TASK-010/revision/informe-revision-1.md        |  21 +
+ .../TASK-010/revision/menores-pendientes.md        |   7 +
+ .../TASK-010/revision/peticion-revision-1.md       | 569 +++++++++++++++++++++
+ .../TASK-010/tarea.md                              |  19 +-
+ 10 files changed, 1794 insertions(+), 3 deletions(-)
+[2026-11-14 06:09:00] [OK   ] Merge completado: feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 06:09:00] [FIN  ] FIN: merge-feature -> develop (feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 06:12:59] [INFO ] INICIO: create-feature (feature/task-011-f1-10-adr-carriles-y-modo-automatico)
+[2026-11-14 06:13:00] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 06:13:00] [INFO ] Ya estamos en develop.
+[2026-11-14 06:13:01] [OK   ] Actualizamos develop
+[2026-11-14 06:13:02] [INFO ] La rama feature/task-011-f1-10-adr-carriles-y-modo-automatico no existe. Creandola desde develop...
+[2026-11-14 06:13:02] [OK   ] Rama feature/task-011-f1-10-adr-carriles-y-modo-automatico creada desde develop
+[2026-11-14 06:13:02] [OK   ] Rama activa final: feature/task-011-f1-10-adr-carriles-y-modo-automatico
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-011-f1-10-adr-carriles-y-modo-automatico)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-011-f1-10-adr-carriles-y-modo-automatico creada desde develop
+====================================================
+
+[2026-11-14 06:13:02] [FIN  ] FIN: create-feature (feature/task-011-f1-10-adr-carriles-y-modo-automatico) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 06:30:39] [INFO ] INICIO: update-feature (feature/task-011-f1-10-adr-carriles-y-modo-automatico desde develop)
+[2026-11-14 06:30:40] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 06:30:41] [OK   ] Switched to branch develop
+[2026-11-14 06:30:42] [OK   ] Actualizamos develop
+[2026-11-14 06:30:43] [OK   ] Switched to branch feature/task-011-f1-10-adr-carriles-y-modo-automatico
+[2026-11-14 06:30:43] [OK   ] Update completado: develop -> feature/task-011-f1-10-adr-carriles-y-modo-automatico
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-011-f1-10-adr-carriles-y-modo-automatico desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-011-f1-10-adr-carriles-y-modo-automatico
+====================================================
+
+[2026-11-14 06:30:43] [FIN  ] FIN: update-feature (feature/task-011-f1-10-adr-carriles-y-modo-automatico desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 08:39:30] [INFO ] INICIO: merge-feature -> develop (feature/task-011-f1-10-adr-carriles-y-modo-automatico)
+[2026-11-14 08:39:31] [OK   ] Conexion remota disponible (origin).
+  Commits: 8eb64f5 chore(TASK-011): verificacion ligera ronda 4
+466563d docs(adr): F1-10 corrige MEN-1 de la revision 4 (cifra vigente de la PoC C)
+64b5273 chore(TASK-011): peticion de revision ronda 4
+8ef8213 chore(TASK-011): autorrevision y ronda extra 4
+4f79940 docs(adr): F1-10 corrige IMP-2 de la revision 3 (union con la politica configurada)
+a54736d chore(TASK-011): peticion de revision ronda 3
+24d05a0 chore(TASK-011): autorrevision y ronda extra 3
+e8e3306 docs(adr): F1-10 corrige IMP-1 de la revision 2 (release solo desde develop y union de puertas)
+8b0f4e0 chore(TASK-011): peticion de revision ronda 2
+08e34e7 chore(TASK-011): constancia de autorrevision ronda 2
+232628f docs(adr): F1-10 corrige los hallazgos de la revision 1 (tipo solo con base main, suelo por componente, menores)
+25a2365 chore(TASK-011): peticion de revision ronda 1
+e83f838 chore(TASK-011): constancia de autorrevision
+4f82305 docs(adr): F1-10 carriles y modo automatico, con PoC
+29c6274 chore(TASK-011): tarea en curso
+ docs/adr/F1-10-carriles-y-modo-automatico.md       | 692 ++++++++++++++
+ docs/adr/README.md                                 |   1 +
+ tareas/01-en-diseno/TASK-011/tarea.md              |  46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-011/planificacion/plan-final.md           |   0
+ tareas/03-en-revision/TASK-011/poc/poc-f1-10.log   | 155 ++++
+ tareas/03-en-revision/TASK-011/poc/poc-f1-10.py    | 999 +++++++++++++++++++++
+ .../TASK-011/revision/informe-revision-1.md        |  76 ++
+ .../TASK-011/revision/informe-revision-2.md        |  55 ++
+ .../TASK-011/revision/informe-revision-3.md        |  64 ++
+ .../TASK-011/revision/informe-revision-4.md        |  21 +
+ .../TASK-011/revision/peticion-revision-1.md       | 667 ++++++++++++++
+ .../TASK-011/revision/peticion-revision-2.md       | 365 ++++++++
+ .../TASK-011/revision/peticion-revision-3.md       | 301 +++++++
+ .../TASK-011/revision/peticion-revision-4.md       | 178 ++++
+ tareas/03-en-revision/TASK-011/tarea.md            |  73 ++
+ 16 files changed, 3647 insertions(+), 46 deletions(-)
+[2026-11-14 08:39:34] [OK   ] Merge completado: feature/task-011-f1-10-adr-carriles-y-modo-automatico -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-011-f1-10-adr-carriles-y-modo-automatico)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 15 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 08:39:34] [FIN  ] FIN: merge-feature -> develop (feature/task-011-f1-10-adr-carriles-y-modo-automatico) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 08:48:03] [INFO ] INICIO: create-feature (feature/task-012-f1-11-adr-extensiones-declaradas)
+[2026-11-14 08:48:04] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 08:48:04] [INFO ] Ya estamos en develop.
+[2026-11-14 08:48:05] [OK   ] Actualizamos develop
+[2026-11-14 08:48:06] [INFO ] La rama feature/task-012-f1-11-adr-extensiones-declaradas no existe. Creandola desde develop...
+[2026-11-14 08:48:06] [OK   ] Rama feature/task-012-f1-11-adr-extensiones-declaradas creada desde develop
+[2026-11-14 08:48:06] [OK   ] Rama activa final: feature/task-012-f1-11-adr-extensiones-declaradas
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-012-f1-11-adr-extensiones-declaradas)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-012-f1-11-adr-extensiones-declaradas creada desde develop
+====================================================
+
+[2026-11-14 08:48:07] [FIN  ] FIN: create-feature (feature/task-012-f1-11-adr-extensiones-declaradas) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 09:12:42] [INFO ] INICIO: update-feature (feature/task-012-f1-11-adr-extensiones-declaradas desde develop)
+[2026-11-14 09:12:44] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 09:12:44] [OK   ] Switched to branch develop
+[2026-11-14 09:12:45] [OK   ] Actualizamos develop
+[2026-11-14 09:12:46] [OK   ] Switched to branch feature/task-012-f1-11-adr-extensiones-declaradas
+[2026-11-14 09:12:46] [OK   ] Update completado: develop -> feature/task-012-f1-11-adr-extensiones-declaradas
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-012-f1-11-adr-extensiones-declaradas desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-012-f1-11-adr-extensiones-declaradas
+====================================================
+
+[2026-11-14 09:12:46] [FIN  ] FIN: update-feature (feature/task-012-f1-11-adr-extensiones-declaradas desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 10:22:23] [INFO ] INICIO: merge-feature -> develop (feature/task-012-f1-11-adr-extensiones-declaradas)
+[2026-11-14 10:22:24] [OK   ] Conexion remota disponible (origin).
+  Commits: 41f943a chore(TASK-012): verificacion ligera ronda 3
+485052d docs(adr): F1-11 corrige MEN-1 de la revision 3 (enlace creado por un derivado, no verificado)
+e008494 chore(TASK-012): peticion de revision ronda 3
+72901f6 chore(TASK-012): autorrevision y ronda extra 3
+8f63e07 docs(adr): F1-11 corrige IMP-5 de la revision 2 (check estado lee los comprobadores de la base)
+5a36de1 chore(TASK-012): peticion de revision ronda 2
+054468e chore(TASK-012): constancia de autorrevision ronda 2
+81aee93 docs(adr): F1-11 corrige los hallazgos de la revision 1 (hitos en la rama de estado, check estado, rutas, ventaja honesta)
+1366c2c chore(TASK-012): peticion de revision ronda 1
+7c532cc chore(TASK-012): constancia de autorrevision
+8b01847 docs(adr): F1-11 extensiones declaradas, con PoC
+44d2a35 chore(TASK-012): tarea en curso
+ docs/adr/F1-11-extensiones-declaradas.md           |  834 ++++++++++
+ docs/adr/README.md                                 |    1 +
+ tareas/01-en-diseno/TASK-012/tarea.md              |   46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-012/planificacion/plan-final.md           |    0
+ tareas/03-en-revision/TASK-012/poc/poc-f1-11.log   |  242 +++
+ tareas/03-en-revision/TASK-012/poc/poc-f1-11.py    | 1682 ++++++++++++++++++++
+ .../TASK-012/revision/informe-revision-1.md        |  115 ++
+ .../TASK-012/revision/informe-revision-2.md        |   90 ++
+ .../TASK-012/revision/informe-revision-3.md        |   21 +
+ .../TASK-012/revision/peticion-revision-1.md       |  623 ++++++++
+ .../TASK-012/revision/peticion-revision-2.md       | 1080 +++++++++++++
+ .../TASK-012/revision/peticion-revision-3.md       |  277 ++++
+ tareas/03-en-revision/TASK-012/tarea.md            |   69 +
+ 14 files changed, 5034 insertions(+), 46 deletions(-)
+[2026-11-14 10:22:28] [OK   ] Merge completado: feature/task-012-f1-11-adr-extensiones-declaradas -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-012-f1-11-adr-extensiones-declaradas)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 10:22:28] [FIN  ] FIN: merge-feature -> develop (feature/task-012-f1-11-adr-extensiones-declaradas) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-14 10:30:20] [INFO ] INICIO: create-feature (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent)
+[2026-11-14 10:30:21] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 10:30:21] [INFO ] Ya estamos en develop.
+[2026-11-14 10:30:23] [OK   ] Actualizamos develop
+[2026-11-14 10:30:26] [INFO ] La rama feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent no existe. Creandola desde develop...
+[2026-11-14 10:30:26] [OK   ] Rama feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent creada desde develop
+[2026-11-14 10:30:27] [OK   ] Rama activa final: feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : rama feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent creada desde develop
+====================================================
+
+[2026-11-14 10:30:27] [FIN  ] FIN: create-feature (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-14 12:07:33] [INFO ] INICIO: update-feature (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent desde develop)
+[2026-11-14 12:07:34] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 12:07:34] [OK   ] Switched to branch develop
+[2026-11-14 12:07:35] [OK   ] Actualizamos develop
+[2026-11-14 12:07:36] [OK   ] Switched to branch feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent
+[2026-11-14 12:07:36] [OK   ] Update completado: develop -> feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent
+====================================================
+
+[2026-11-14 12:07:36] [FIN  ] FIN: update-feature (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 13:15:37] [INFO ] INICIO: merge-feature -> develop (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent)
+[2026-11-14 13:15:39] [OK   ] Conexion remota disponible (origin).
+  Commits: 61040be chore(TASK-013): resultado, coste de revision y nota de MEN-9
+9061f6e chore(TASK-013): verificacion ligera ronda 3
+1f1e433 docs(adr): F1-12 corrige MEN-9 y MEN-10 de la revision 3
+290215f chore(TASK-013): informe de revision 3
+aaed4be chore(TASK-013): peticion de revision ronda 3
+3b62dcf chore(TASK-013): ronda extra 3
+f08b409 chore(TASK-013): informe de revision 2 y constancia de autorrevision ronda 3
+d4799bc docs(adr): F1-12 corrige los hallazgos de la revision 2 (aprobacion de nombres registrada, comillas, guard bajo LOCALAPPDATA)
+7fd5b8d chore(TASK-013): hallazgos de la ronda 1 marcados como corregidos en 3c44c18
+f448fc1 chore(TASK-013): peticion de revision ronda 2
+b706b33 chore(TASK-013): informe de revision 1 y constancia de autorrevision ronda 2
+3c44c18 docs(adr): F1-12 corrige los hallazgos de la revision 1
+9625d85 chore(TASK-013): peticion de revision ronda 1
+c12ec5e chore(TASK-013): autorrevision
+7f431ff docs(adr): F1-12 actualizacion entre versiones y convivencia 0.16/2.0, con PoC
+9a075f4 chore(TASK-013): tarea en curso
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  669 +++++++++
+ docs/adr/README.md                                 |    1 +
+ tareas/01-en-diseno/TASK-013/tarea.md              |   46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-013/planificacion/plan-final.md           |    0
+ tareas/03-en-revision/TASK-013/poc/poc-f1-12.log   |  194 +++
+ tareas/03-en-revision/TASK-013/poc/poc-f1-12.py    | 1430 ++++++++++++++++++++
+ .../TASK-013/poc/poc-f1-12.tiempos.log             |    5 +
+ .../TASK-013/revision/informe-revision-1.md        |   87 ++
+ .../TASK-013/revision/informe-revision-2.md        |   99 ++
+ .../TASK-013/revision/informe-revision-3.md        |  103 ++
+ .../TASK-013/revision/menores-pendientes.md        |    9 +
+ .../TASK-013/revision/peticion-revision-1.md       |  733 ++++++++++
+ .../TASK-013/revision/peticion-revision-2.md       |  263 ++++
+ .../TASK-013/revision/peticion-revision-3.md       |  133 ++
+ tareas/03-en-revision/TASK-013/tarea.md            |   85 ++
+ 16 files changed, 3811 insertions(+), 46 deletions(-)
+[2026-11-14 13:15:43] [OK   ] Merge completado: feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 16 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 13:15:43] [FIN  ] FIN: merge-feature -> develop (feature/task-013-f1-12-adr-actualizacion-de-proyectos-ent) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-14 13:22:57] [INFO ] INICIO: create-feature (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init)
+[2026-11-14 13:22:59] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 13:22:59] [INFO ] Ya estamos en develop.
+[2026-11-14 13:23:01] [OK   ] Actualizamos develop
+[2026-11-14 13:23:02] [INFO ] La rama feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init no existe. Creandola desde develop...
+[2026-11-14 13:23:03] [OK   ] Rama feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init creada desde develop
+[2026-11-14 13:23:03] [OK   ] Rama activa final: feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init creada desde develop
+====================================================
+
+[2026-11-14 13:23:03] [FIN  ] FIN: create-feature (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-14 13:59:05] [INFO ] INICIO: update-feature (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init desde develop)
+[2026-11-14 13:59:12] [WARN ] No hay conexion con origin. Se intentara update en modo local.
+[2026-11-14 13:59:13] [OK   ] Switched to branch develop
+[2026-11-14 13:59:13] [WARN ] Sincronizacion omitida para develop por falta de conexion remota.
+[2026-11-14 13:59:14] [OK   ] Switched to branch feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init
+[2026-11-14 13:59:15] [OK   ] Update completado: develop -> feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 11s
+       DETALLE   : develop integrado en feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init
+====================================================
+
+[2026-11-14 13:59:15] [FIN  ] FIN: update-feature (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init desde develop) | resultado: COMPLETADO | duracion: 11s
+
+============================================================
+[2026-11-14 14:39:41] [INFO ] INICIO: merge-feature -> develop (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init)
+[2026-11-14 14:39:43] [OK   ] Conexion remota disponible (origin).
+  Commits: 92c3c1f chore(TASK-094): resultado y coste de revision
+3154cb6 chore(TASK-094): verificacion ligera ronda 2
+639103b docs(adr): F1-18 corrige MEN-5, MEN-6 y MEN-7 de la revision 2
+425e3fd chore(TASK-094): informe de revision 2 (aprobada con correcciones) con sus notas MENOR en la tabla
+7d3f0ad chore(TASK-094): peticion de revision ronda 2
+bdc5b03 chore(TASK-094): veredicto de la ronda 1 corregido a cambios-solicitados (habia IMPORTANTE abiertos)
+bea8fdc chore(TASK-094): informe de revision 1 corregido en 283d19c y constancia de autorrevision ronda 2
+283d19c docs(adr): F1-18 corrige los hallazgos de la revision 1
+ced700d chore(TASK-094): peticion de revision ronda 1
+70e685d chore(TASK-094): autorrevision
+85195c9 fix(TASK-094): la mutacion sin-fila-f1-18-propuesta conserva la sangria (byte de control sustituido por la referencia de grupo)
+19a7659 docs(adr): F1-18 hito de decisiones (ADR) en init y en actualizar, con PoC
+0cc5bc3 chore(TASK-094): tarea en curso
+ docs/adr/F1-18-hito-de-decisiones.md               |  750 +++++++++++++++
+ docs/adr/README.md                                 |    1 +
+ tareas/01-en-diseno/TASK-094/tarea.md              |   45 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-094/planificacion/plan-final.md           |    0
+ tareas/03-en-revision/TASK-094/poc/poc-f1-18.log   |  137 +++
+ tareas/03-en-revision/TASK-094/poc/poc-f1-18.py    | 1016 ++++++++++++++++++++
+ .../TASK-094/revision/informe-revision-1.md        |   70 ++
+ .../TASK-094/revision/informe-revision-2.md        |   64 ++
+ .../TASK-094/revision/peticion-revision-1.md       |  688 +++++++++++++
+ .../TASK-094/revision/peticion-revision-2.md       |  666 +++++++++++++
+ tareas/03-en-revision/TASK-094/tarea.md            |   73 ++
+ 12 files changed, 3465 insertions(+), 45 deletions(-)
+[2026-11-14 14:39:48] [OK   ] Merge completado: feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init)
+       RESULTADO : COMPLETADO
+       DURACION  : 8s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 14:39:48] [FIN  ] FIN: merge-feature -> develop (feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-11-14 14:50:23] [INFO ] INICIO: create-feature (feature/task-014-f1-14-adr-distribucion-e-instalacion)
+[2026-11-14 14:50:24] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 14:50:25] [INFO ] Ya estamos en develop.
+[2026-11-14 14:50:26] [OK   ] Actualizamos develop
+[2026-11-14 14:50:26] [INFO ] La rama feature/task-014-f1-14-adr-distribucion-e-instalacion no existe. Creandola desde develop...
+[2026-11-14 14:50:27] [OK   ] Rama feature/task-014-f1-14-adr-distribucion-e-instalacion creada desde develop
+[2026-11-14 14:50:27] [OK   ] Rama activa final: feature/task-014-f1-14-adr-distribucion-e-instalacion
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-014-f1-14-adr-distribucion-e-instalacion)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-014-f1-14-adr-distribucion-e-instalacion creada desde develop
+====================================================
+
+[2026-11-14 14:50:27] [FIN  ] FIN: create-feature (feature/task-014-f1-14-adr-distribucion-e-instalacion) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 15:46:57] [INFO ] INICIO: update-feature (feature/task-014-f1-14-adr-distribucion-e-instalacion desde develop)
+[2026-11-14 15:46:58] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 15:46:59] [OK   ] Switched to branch develop
+[2026-11-14 15:47:00] [OK   ] Actualizamos develop
+[2026-11-14 15:47:01] [OK   ] Switched to branch feature/task-014-f1-14-adr-distribucion-e-instalacion
+[2026-11-14 15:47:01] [OK   ] Update completado: develop -> feature/task-014-f1-14-adr-distribucion-e-instalacion
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-014-f1-14-adr-distribucion-e-instalacion desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-014-f1-14-adr-distribucion-e-instalacion
+====================================================
+
+[2026-11-14 15:47:01] [FIN  ] FIN: update-feature (feature/task-014-f1-14-adr-distribucion-e-instalacion desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 16:36:30] [INFO ] INICIO: merge-feature -> develop (feature/task-014-f1-14-adr-distribucion-e-instalacion)
+[2026-11-14 16:36:31] [OK   ] Conexion remota disponible (origin).
+  Commits: dc7fb21 chore(TASK-014): resultado, decisiones de la persona, coste y nota de MEN-7
+c654db2 chore(TASK-014): verificacion ligera ronda 2
+463f9fc docs(adr): F1-14 corrige los MENOR de la revision 2
+8270cc3 chore(TASK-014): informe de revision 2 (aprobada con correcciones) con sus notas MENOR en la tabla
+35c3ae5 chore(TASK-014): peticion de revision ronda 2
+ef826d8 chore(TASK-014): informe de revision 1 corregido en 4456a70 y constancia de autorrevision ronda 2
+4456a70 docs(adr): F1-14 corrige los hallazgos de la revision 1
+2ba383f chore(TASK-014): peticion de revision ronda 1
+36828cc chore(TASK-014): autorrevision
+10027fd docs(adr): F1-14 distribucion e instalacion, Rust frente a TypeScript medido, con PoC
+3425a08 chore(TASK-014): tarea en curso
+ docs/adr/F1-14-distribucion-e-instalacion.md       |  730 +++++++++++++
+ docs/adr/README.md                                 |    1 +
+ tareas/01-en-diseno/TASK-014/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-014/planificacion/plan-final.md           |    0
+ .../TASK-014/poc/especificacion-comando.md         |   36 +
+ tareas/03-en-revision/TASK-014/poc/poc-f1-14.log   |  134 +++
+ tareas/03-en-revision/TASK-014/poc/poc-f1-14.py    | 1079 ++++++++++++++++++++
+ .../TASK-014/poc/poc-rust/Cargo.lock               |  778 ++++++++++++++
+ .../TASK-014/poc/poc-rust/Cargo.toml               |   17 +
+ .../TASK-014/poc/poc-rust/DEPENDENCIAS.md          |   31 +
+ .../03-en-revision/TASK-014/poc/poc-rust/NOTAS.md  |   67 ++
+ .../TASK-014/poc/poc-rust/src/main.rs              |  175 ++++
+ .../TASK-014/poc/poc-ts/DEPENDENCIAS.md            |   34 +
+ tareas/03-en-revision/TASK-014/poc/poc-ts/NOTAS.md |  132 +++
+ .../TASK-014/poc/poc-ts/package-lock.json          |  942 +++++++++++++++++
+ .../TASK-014/poc/poc-ts/package.json               |   23 +
+ .../TASK-014/poc/poc-ts/scripts/build.mjs          |  105 ++
+ .../03-en-revision/TASK-014/poc/poc-ts/src/main.ts |  243 +++++
+ .../TASK-014/poc/poc-ts/tsconfig.json              |   16 +
+ .../TASK-014/revision/informe-revision-1.md        |   80 ++
+ .../TASK-014/revision/informe-revision-2.md        |   70 ++
+ .../TASK-014/revision/menores-pendientes.md        |    9 +
+ .../TASK-014/revision/peticion-revision-1.md       |  747 ++++++++++++++
+ .../TASK-014/revision/peticion-revision-2.md       |  296 ++++++
+ tareas/03-en-revision/TASK-014/tarea.md            |   82 ++
+ 26 files changed, 5827 insertions(+), 47 deletions(-)
+[2026-11-14 16:36:34] [OK   ] Merge completado: feature/task-014-f1-14-adr-distribucion-e-instalacion -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-014-f1-14-adr-distribucion-e-instalacion)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 16:36:35] [FIN  ] FIN: merge-feature -> develop (feature/task-014-f1-14-adr-distribucion-e-instalacion) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-14 16:42:09] [INFO ] INICIO: create-feature (feature/task-015-f1-13-adr-adaptador-de-plataforma-github)
+[2026-11-14 16:42:11] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 16:42:11] [INFO ] Ya estamos en develop.
+[2026-11-14 16:42:12] [OK   ] Actualizamos develop
+[2026-11-14 16:42:12] [INFO ] La rama feature/task-015-f1-13-adr-adaptador-de-plataforma-github no existe. Creandola desde develop...
+[2026-11-14 16:42:13] [OK   ] Rama feature/task-015-f1-13-adr-adaptador-de-plataforma-github creada desde develop
+[2026-11-14 16:42:13] [OK   ] Rama activa final: feature/task-015-f1-13-adr-adaptador-de-plataforma-github
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-015-f1-13-adr-adaptador-de-plataforma-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-015-f1-13-adr-adaptador-de-plataforma-github creada desde develop
+====================================================
+
+[2026-11-14 16:42:13] [FIN  ] FIN: create-feature (feature/task-015-f1-13-adr-adaptador-de-plataforma-github) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 17:12:06] [INFO ] INICIO: update-feature (feature/task-015-f1-13-adr-adaptador-de-plataforma-github desde develop)
+[2026-11-14 17:12:07] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 17:12:07] [OK   ] Switched to branch develop
+[2026-11-14 17:12:09] [OK   ] Actualizamos develop
+[2026-11-14 17:12:10] [OK   ] Switched to branch feature/task-015-f1-13-adr-adaptador-de-plataforma-github
+[2026-11-14 17:12:10] [OK   ] Update completado: develop -> feature/task-015-f1-13-adr-adaptador-de-plataforma-github
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-015-f1-13-adr-adaptador-de-plataforma-github desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-015-f1-13-adr-adaptador-de-plataforma-github
+====================================================
+
+[2026-11-14 17:12:10] [FIN  ] FIN: update-feature (feature/task-015-f1-13-adr-adaptador-de-plataforma-github desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 17:38:52] [INFO ] INICIO: merge-feature -> develop (feature/task-015-f1-13-adr-adaptador-de-plataforma-github)
+[2026-11-14 17:38:54] [OK   ] Conexion remota disponible (origin).
+  Commits: 79562a4 chore(TASK-015): resultado, coste y nota de MEN-6
+28d31ec chore(TASK-015): verificacion ligera ronda 2
+b6e0181 docs(adr): F1-13 corrige los MENOR de la revision 2
+1db2caa chore(TASK-015): informe de revision 2 (aprobada con correcciones) con sus notas MENOR en la tabla
+36b7ccd chore(TASK-015): peticion de revision ronda 2
+dd39c41 chore(TASK-015): informe de revision 1 corregido en ca2d75f y constancia de autorrevision ronda 2
+ca2d75f docs(adr): F1-13 corrige los hallazgos de la revision 1
+cd128b5 chore(TASK-015): peticion de revision ronda 1
+91a8078 chore(TASK-015): autorrevision
+b94e6fe docs(adr): F1-13 adaptador de plataforma GitHub y GitLab, con PoC
+05a18fb chore(TASK-015): tarea en curso
+ docs/adr/F1-13-adaptador-de-plataforma.md          |  567 +++++++++
+ docs/adr/README.md                                 |    1 +
+ tareas/01-en-diseno/TASK-015/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-015/planificacion/plan-final.md           |    0
+ .../poc/fixtures/github/aprobacion-bot.json        |   87 ++
+ .../poc/fixtures/github/esperando-checks.json      |   95 ++
+ .../TASK-015/poc/fixtures/github/plan.json         |   82 ++
+ .../poc/fixtures/github/sin-aprobacion.json        |   72 ++
+ .../TASK-015/poc/fixtures/github/sin-cambios.json  |   30 +
+ .../TASK-015/poc/fixtures/github/verde.json        |   87 ++
+ .../poc/fixtures/gitlab/aprobacion-bot.json        |   98 ++
+ .../poc/fixtures/gitlab/esperando-checks.json      |  106 ++
+ .../TASK-015/poc/fixtures/gitlab/plan.json         |   95 ++
+ .../poc/fixtures/gitlab/sin-aprobacion.json        |   86 ++
+ .../TASK-015/poc/fixtures/gitlab/sin-cambios.json  |   43 +
+ .../TASK-015/poc/fixtures/gitlab/verde.json        |   98 ++
+ .../TASK-015/poc/fixtures/observado.json           |  447 ++++++++
+ tareas/03-en-revision/TASK-015/poc/fuentes.md      |  102 ++
+ tareas/03-en-revision/TASK-015/poc/poc-f1-13.log   |  269 +++++
+ tareas/03-en-revision/TASK-015/poc/poc-f1-13.py    | 1209 ++++++++++++++++++++
+ .../TASK-015/revision/informe-revision-1.md        |  158 +++
+ .../TASK-015/revision/informe-revision-2.md        |  125 ++
+ .../TASK-015/revision/menores-pendientes.md        |    9 +
+ .../TASK-015/revision/peticion-revision-1.md       |  635 ++++++++++
+ .../TASK-015/revision/peticion-revision-2.md       |  344 ++++++
+ tareas/03-en-revision/TASK-015/tarea.md            |   75 ++
+ 27 files changed, 4920 insertions(+), 47 deletions(-)
+[2026-11-14 17:39:01] [OK   ] Merge completado: feature/task-015-f1-13-adr-adaptador-de-plataforma-github -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-015-f1-13-adr-adaptador-de-plataforma-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 10s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 17:39:01] [FIN  ] FIN: merge-feature -> develop (feature/task-015-f1-13-adr-adaptador-de-plataforma-github) | resultado: COMPLETADO | duracion: 10s
+
+============================================================
+[2026-11-14 17:49:12] [INFO ] INICIO: create-feature (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y)
+[2026-11-14 17:49:13] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 17:49:13] [INFO ] Ya estamos en develop.
+[2026-11-14 17:49:14] [OK   ] Actualizamos develop
+[2026-11-14 17:49:16] [INFO ] La rama feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y no existe. Creandola desde develop...
+[2026-11-14 17:49:16] [OK   ] Rama feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y creada desde develop
+[2026-11-14 17:49:16] [OK   ] Rama activa final: feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y creada desde develop
+====================================================
+
+[2026-11-14 17:49:16] [FIN  ] FIN: create-feature (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-14 18:24:49] [INFO ] INICIO: update-feature (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y desde develop)
+[2026-11-14 18:24:50] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 18:24:51] [OK   ] Switched to branch develop
+[2026-11-14 18:24:52] [OK   ] Actualizamos develop
+[2026-11-14 18:24:54] [OK   ] Switched to branch feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y
+[2026-11-14 18:24:54] [OK   ] Update completado: develop -> feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y
+====================================================
+
+[2026-11-14 18:24:54] [FIN  ] FIN: update-feature (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-14 19:30:55] [INFO ] INICIO: merge-feature -> develop (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y)
+[2026-11-14 19:30:56] [OK   ] Conexion remota disponible (origin).
+  Commits: ff6dbcc chore(TASK-073): resultado, coste y nota de MEN-9 y MEN-10
+ccb28cb chore(TASK-073): verificacion ligera ronda 2
+71bc716 docs(adr): F1-15 corrige los MENOR de la revision 2
+8ae3646 chore(TASK-073): informe de revision 2 (aprobada con correcciones) con sus notas MENOR en la tabla
+3911c36 chore(TASK-073): peticion de revision ronda 2
+3a11b7d chore(TASK-073): informe de revision 1 corregido en 806f024 y constancia de autorrevision ronda 2
+806f024 docs(adr): F1-15 corrige los hallazgos de la revision 1
+5768e3c chore(TASK-073): comprobacion a mano de Carlos sobre las 10 tareas (coinciden las 10)
+f219e3f chore(TASK-073): peticion de revision ronda 1
+2c541f9 chore(TASK-073): autorrevision
+90330c6 docs(adr): F1-15 seleccion de skills, agentes y modelo, con PoC
+5ecce84 chore(TASK-073): tarea en curso
+ .../F1-15-seleccion-de-skills-agentes-y-modelo.md  |  749 ++++++++
+ docs/adr/README.md                                 |    1 +
+ tareas/01-en-diseno/TASK-073/tarea.md              |   49 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-073/planificacion/plan-final.md           |    0
+ .../TASK-073/poc/clasificacion-hallazgos.md        |   80 +
+ tareas/03-en-revision/TASK-073/poc/poc-f1-15.log   |  254 +++
+ tareas/03-en-revision/TASK-073/poc/poc-f1-15.py    | 1841 ++++++++++++++++++++
+ .../TASK-073/revision/informe-revision-1.md        |  119 ++
+ .../TASK-073/revision/informe-revision-2.md        |   87 +
+ .../TASK-073/revision/menores-pendientes.md        |   10 +
+ .../TASK-073/revision/peticion-revision-1.md       |  675 +++++++
+ .../TASK-073/revision/peticion-revision-2.md       |  668 +++++++
+ tareas/03-en-revision/TASK-073/tarea.md            |   82 +
+ 14 files changed, 4566 insertions(+), 49 deletions(-)
+[2026-11-14 19:31:01] [OK   ] Merge completado: feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-11-14 19:31:01] [FIN  ] FIN: merge-feature -> develop (feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-14 19:40:43] [INFO ] INICIO: create-feature (feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio)
+[2026-11-14 19:40:44] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 19:40:44] [INFO ] Ya estamos en develop.
+[2026-11-14 19:40:45] [OK   ] Actualizamos develop
+[2026-11-14 19:40:46] [INFO ] La rama feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio no existe. Creandola desde develop...
+[2026-11-14 19:40:46] [OK   ] Rama feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio creada desde develop
+[2026-11-14 19:40:46] [OK   ] Rama activa final: feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio creada desde develop
+====================================================
+
+[2026-11-14 19:40:46] [FIN  ] FIN: create-feature (feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-14 22:35:03] [INFO ] INICIO: update-feature (feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio desde develop)
+[2026-11-14 22:35:04] [OK   ] Conexion remota disponible (origin).
+[2026-11-14 22:35:04] [OK   ] Switched to branch develop
+[2026-11-14 22:35:05] [OK   ] Actualizamos develop
+[2026-11-14 22:35:06] [OK   ] Switched to branch feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio
+[2026-11-14 22:35:06] [OK   ] Update completado: develop -> feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio
+====================================================
+
+[2026-11-14 22:35:06] [FIN  ] FIN: update-feature (feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio desde develop) | resultado: COMPLETADO | duracion: 4s

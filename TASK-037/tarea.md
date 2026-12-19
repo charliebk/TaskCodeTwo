@@ -1,26 +1,31 @@
 ---
-id: TASK-037
+formato: 2
+id: "TASK-037"
 titulo: "F4-2 approve con la identidad de la persona"
-tipo: feature
+tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-037-f4-2-approve-con-la-identidad-de-la-pers
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-037-f4-2-approve-con-la-identidad-de-la-pers"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2138683
 tokens_implementacion: 24406246
 tokens_revision: 4219489
-creado: 2026-11-14
-actualizado: 2026-11-19
-dependencias: [TASK-007, TASK-036]
+creado: "2026-11-14"
+actualizado: "2026-11-19"
+dependencias: ["TASK-007", "TASK-036"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

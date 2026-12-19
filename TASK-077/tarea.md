@@ -1,26 +1,31 @@
 ---
-id: TASK-077
+formato: 2
+id: "TASK-077"
 titulo: "F2-13 Identidad de la persona desde la plataforma"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-077-f2-13-identidad-de-la-persona-desde-la-p
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-077-f2-13-identidad-de-la-persona-desde-la-p"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 19113461
 tokens_revision: 21854471
-creado: 2026-11-14
-actualizado: 2026-11-16
-dependencias: [TASK-007, TASK-021, TASK-022]
+creado: "2026-11-14"
+actualizado: "2026-11-16"
+dependencias: ["TASK-007", "TASK-021", "TASK-022"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

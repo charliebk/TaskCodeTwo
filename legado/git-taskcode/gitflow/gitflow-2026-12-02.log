@@ -1,0 +1,806 @@
+
+============================================================
+[2026-12-02 00:32:28] [INFO ] INICIO: update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop)
+[2026-12-02 00:32:29] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 00:32:31] [OK   ] Switched to branch develop
+[2026-12-02 00:32:32] [OK   ] Actualizamos develop
+[2026-12-02 00:32:33] [OK   ] Switched to branch feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+[2026-12-02 00:32:33] [OK   ] Update completado: develop -> feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+
+[2026-12-02 00:32:33] [FIN  ] FIN: update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 01:09:39] [INFO ] INICIO: merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+[2026-12-02 01:09:40] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 01:09:42] [OK   ] Switched to branch develop
+[2026-12-02 01:09:43] [OK   ] Actualizamos develop
+  Commits: 7fbf5157 chore(TASK-055a): peticion de revision ronda 1
+9ee531e6 docs(TASK-055a): constancia de autorrevision
+f26fe9a9 docs(TASK-055a): autorrevision 4D
+ae586c38 feat(TASK-055a): la skill auto pide la autorrevision 4D al implementador
+bb239b92 test(TASK-055a): finish sin Resultado relleno rechaza sin merge
+f50849a5 feat(TASK-055a): finish exige el Resultado relleno
+13954222 chore(TASK-055a): tarea en curso
+ crates/tc2/src/auto/mod.rs                         |  22 ++
+ crates/tc2/src/ciclo/operacion.rs                  |  50 +++-
+ crates/tc2/src/i18n/catalogo/ciclo.rs              |   7 +-
+ crates/tc2/src/tarea/cuerpo.rs                     |  26 ++
+ crates/tc2/src/terminar/mod.rs                     |   3 +-
+ crates/tc2/tests/terminar.rs                       |  46 +++-
+ plugin/skills/auto/SKILL.md                        |   5 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-055a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  91 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 295 +++++++++++++++++++++
+ .../TASK-055a/tarea.md                             |  15 +-
+ 14 files changed, 609 insertions(+), 7 deletions(-)
+[2026-12-02 01:09:44] [OK   ] Merge completado: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 01:09:44] [FIN  ] FIN: merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 01:15:15] [INFO ] INICIO: create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+[2026-12-02 01:15:16] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 01:15:17] [INFO ] Ya estamos en develop.
+[2026-12-02 01:15:18] [OK   ] Actualizamos develop
+[2026-12-02 01:15:19] [INFO ] La rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea ya existe localmente. Cambiando a ella...
+[2026-12-02 01:15:19] [OK   ] Switched to branch feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+[2026-12-02 01:15:19] [OK   ] Rama activa final: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea creada desde develop
+====================================================
+
+[2026-12-02 01:15:19] [FIN  ] FIN: create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-02 01:57:28] [INFO ] INICIO: update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop)
+[2026-12-02 01:57:29] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 01:57:30] [OK   ] Switched to branch develop
+[2026-12-02 01:57:31] [OK   ] Actualizamos develop
+[2026-12-02 01:57:32] [OK   ] Switched to branch feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+[2026-12-02 01:57:32] [OK   ] Update completado: develop -> feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+
+[2026-12-02 01:57:32] [FIN  ] FIN: update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-02 02:47:15] [INFO ] INICIO: merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+[2026-12-02 02:47:16] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 02:47:18] [OK   ] Switched to branch develop
+[2026-12-02 02:47:19] [OK   ] Actualizamos develop
+  Commits: e9a11f42 chore(TASK-055b): peticion de revision ronda 2
+fc868e37 docs(TASK-055b): estados de la ronda 1 y autorrevision de la correccion
+517db576 test(TASK-055b): la linea de la Regla 4D lleva el id escapado por plano
+68cad08f test(TASK-055b): id hostil en la seccion Regla 4D, varios ids y regla_4d opcional en el esquema (IMP-1, MEN-1)
+8077aac6 chore(TASK-055b): peticion de revision ronda 1
+dbb64dad docs(TASK-055b): autorrevision 4D
+5f2fb162 feat(TASK-055b): sin serde(default) redundante en Cabecera
+404001eb feat(TASK-055b): regla 4D en las instrucciones, el contrato y el informe
+3ad9a03a chore(TASK-055b): tarea en curso
+1ed2d7bc merge(TASK-055b): develop en feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea para seguir con la parte
+ crates/tc2/esquemas/hallazgos.schema.json          |   6 +-
+ crates/tc2/src/hallazgos/mod.rs                    | 276 +++++++++++-
+ crates/tc2/tests/fixtures/hallazgos/diff.txt       |   9 +
+ crates/tc2/tests/hallazgos.rs                      |   2 +-
+ crates/tc2/tests/inyeccion.rs                      |  15 +-
+ docs/ci/revision-ia.md                             |   3 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-055b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  55 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  65 +++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 148 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 475 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 162 +++++++
+ .../TASK-055b/tarea.md                             |  28 +-
+ 15 files changed, 1259 insertions(+), 13 deletions(-)
+[2026-12-02 02:47:20] [OK   ] Merge completado: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 02:47:20] [FIN  ] FIN: merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 02:53:13] [INFO ] INICIO: create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+[2026-12-02 02:53:14] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 02:53:15] [INFO ] Ya estamos en develop.
+[2026-12-02 02:53:16] [OK   ] Actualizamos develop
+[2026-12-02 02:53:17] [INFO ] La rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea ya existe localmente. Cambiando a ella...
+[2026-12-02 02:53:17] [OK   ] Switched to branch feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+[2026-12-02 02:53:17] [OK   ] Rama activa final: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea creada desde develop
+====================================================
+
+[2026-12-02 02:53:17] [FIN  ] FIN: create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-02 03:34:23] [INFO ] INICIO: update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop)
+[2026-12-02 03:34:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 03:34:25] [OK   ] Switched to branch develop
+[2026-12-02 03:34:26] [OK   ] Actualizamos develop
+[2026-12-02 03:34:27] [OK   ] Switched to branch feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+[2026-12-02 03:34:28] [OK   ] Update completado: develop -> feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+
+[2026-12-02 03:34:28] [FIN  ] FIN: update-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 04:08:26] [INFO ] INICIO: merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+[2026-12-02 04:08:28] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 04:08:29] [OK   ] Switched to branch develop
+[2026-12-02 04:08:30] [OK   ] Actualizamos develop
+  Commits: 947d57fb chore(TASK-055c): peticion de revision ronda 1
+1b488fc5 docs(TASK-055c): autorrevision 4D
+5f426cd5 feat(TASK-055c): finish exige la Regla 4D en el informe de la ultima ronda
+ae1c732c chore(TASK-055c): tarea en curso
+581ded5e merge(TASK-055c): develop en feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea para seguir con la parte
+ crates/tc2/src/ciclo/mod.rs                        |   3 +-
+ crates/tc2/src/ciclo/operacion.rs                  |  93 +++-
+ crates/tc2/src/estado/prueba.rs                    |  25 +-
+ crates/tc2/src/i18n/catalogo/ciclo.rs              |  10 +-
+ crates/tc2/src/revision/guardar.rs                 | 123 ++++-
+ crates/tc2/src/terminar/mod.rs                     |  19 +-
+ crates/tc2/tests/terminar.rs                       |  49 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-055c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 544 +++++++++++++++++++++
+ .../TASK-055c/tarea.md                             |  14 +-
+ 12 files changed, 887 insertions(+), 21 deletions(-)
+[2026-12-02 04:08:31] [OK   ] Merge completado: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 04:08:31] [FIN  ] FIN: merge-feature -> develop (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 05:51:01] [INFO ] INICIO: create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+[2026-12-02 05:51:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 05:51:03] [INFO ] Ya estamos en develop.
+[2026-12-02 05:51:04] [OK   ] Actualizamos develop
+[2026-12-02 05:51:05] [INFO ] La rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de no existe. Creandola desde develop...
+[2026-12-02 05:51:05] [OK   ] Rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de creada desde develop
+[2026-12-02 05:51:06] [OK   ] Rama activa final: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de creada desde develop
+====================================================
+
+[2026-12-02 05:51:06] [FIN  ] FIN: create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 06:29:26] [INFO ] INICIO: update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop)
+[2026-12-02 06:29:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 06:29:28] [OK   ] Switched to branch develop
+[2026-12-02 06:29:29] [OK   ] Actualizamos develop
+[2026-12-02 06:29:31] [OK   ] Switched to branch feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+[2026-12-02 06:29:31] [OK   ] Update completado: develop -> feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+
+[2026-12-02 06:29:31] [FIN  ] FIN: update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 08:01:45] [INFO ] INICIO: merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+[2026-12-02 08:01:46] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 08:01:47] [OK   ] Switched to branch develop
+[2026-12-02 08:01:48] [OK   ] Actualizamos develop
+  Commits: f98f0a01 chore(TASK-056a): peticion de revision ronda 2
+b05ca978 docs(TASK-056a): estados de la ronda 1 y autorrevision de la correccion
+ea8e29de docs(TASK-056a): F1-4 marca las filas superadas por la adenda (MEN-1 de calidad)
+3d0f6193 fix(TASK-056a): ultimo_tag solo cuenta tags de release vX.Y.Z y el tag anotado conserva lineas con almohadilla (IMP-1, MEN-2)
+d5096d84 chore(TASK-056a): peticion de revision ronda 1
+ab75316f docs(TASK-056a): autorrevision 4D
+d37eba39 docs(TASK-056a): adenda de F1-4, sin comando hotfix y notas de release sin fichero
+477e24f0 feat(TASK-056a): primitivas git ultimo_tag, notas_release y mensaje en tag_anotado
+9772847c chore(TASK-056a): tarea en curso
+ crates/tc2/src/git/mod.rs                          |   4 +-
+ crates/tc2/src/git/notas.rs                        | 222 +++++++++
+ crates/tc2/src/git/tag.rs                          | 143 +++++-
+ crates/tc2/src/toma/mod.rs                         |  23 +-
+ crates/tc2/tests/git_casos_limite.rs               |   9 +-
+ crates/tc2/tests/git_ciclo.rs                      |   2 +-
+ crates/tc2/tests/git_push.rs                       |   6 +-
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   |  11 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-056a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  57 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  70 +++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  87 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 547 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 251 ++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 256 ++++++++++
+ .../TASK-056a/tarea.md                             |  24 +-
+ 19 files changed, 1728 insertions(+), 40 deletions(-)
+[2026-12-02 08:01:50] [OK   ] Merge completado: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 08:01:50] [FIN  ] FIN: merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 08:12:00] [INFO ] INICIO: create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+[2026-12-02 08:12:01] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 08:12:02] [INFO ] Ya estamos en develop.
+[2026-12-02 08:12:03] [OK   ] Actualizamos develop
+[2026-12-02 08:12:04] [INFO ] La rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de ya existe localmente. Cambiando a ella...
+[2026-12-02 08:12:04] [OK   ] Switched to branch feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+[2026-12-02 08:12:04] [OK   ] Rama activa final: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de creada desde develop
+====================================================
+
+[2026-12-02 08:12:04] [FIN  ] FIN: create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 09:09:50] [INFO ] INICIO: update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop)
+[2026-12-02 09:09:51] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 09:09:52] [OK   ] Switched to branch develop
+[2026-12-02 09:09:54] [OK   ] Actualizamos develop
+[2026-12-02 09:09:55] [OK   ] Switched to branch feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+[2026-12-02 09:09:56] [OK   ] Update completado: develop -> feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+
+[2026-12-02 09:09:56] [FIN  ] FIN: update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-02 10:11:19] [INFO ] INICIO: merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+[2026-12-02 10:11:21] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 10:11:22] [OK   ] Switched to branch develop
+[2026-12-02 10:11:23] [OK   ] Actualizamos develop
+  Commits: 0c0da851 chore(TASK-056b): peticion de revision ronda 2
+5ea955cf docs(TASK-056b): estados de la ronda 1 y autorrevision de la correccion
+86c09e3c test(TASK-056b): tag sobre la punta de develop y develop que avanza tras el merge
+b4288471 fix(TASK-056b): atajo de release solo con el tag sobre un merge del primer padre de main
+dd818504 chore(TASK-056b): peticion de revision ronda 1
+e9884e9b docs(TASK-056b): autorrevision 4D
+411012eb test(TASK-056b): T6 sin merge ni tag con las puertas sin ok
+01550cc8 test(TASK-056b): T6, T6b, T6c y T6d de release con el doble comun
+c222d7ea feat(TASK-056b): orden tc2 release vX.Y.Z
+57640831 refactor(TASK-056b): integrar_pr comun, merge con segundo padre y comparar en distribucion
+61827127 chore(TASK-056b): tarea en curso
+4ee6d64d merge(TASK-056b): develop en feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de para seguir con la parte
+ crates/distribucion/src/lib.rs                     |  78 ++
+ crates/tc2/src/actualizar_cli.rs                   |  83 +-
+ crates/tc2/src/git/mod.rs                          |   4 +-
+ crates/tc2/src/git/notas.rs                        | 100 ++-
+ crates/tc2/src/i18n/catalogo/mod.rs                |   1 +
+ crates/tc2/src/i18n/catalogo/release.rs            |  28 +
+ crates/tc2/src/i18n/catalogo/terminar.rs           |   4 +-
+ crates/tc2/src/lib.rs                              |  15 +
+ crates/tc2/src/metricas/agregado.rs                |   4 +-
+ crates/tc2/src/plataforma/prueba.rs                |   3 +-
+ crates/tc2/src/release/mod.rs                      | 192 +++++
+ crates/tc2/src/terminar/mod.rs                     |  63 +-
+ crates/tc2/tests/comun/plataforma.rs               |  55 +-
+ crates/tc2/tests/release.rs                        | 304 +++++++
+ crates/tc2/tests/terminar.rs                       |  46 +-
+ tareas/01-en-diseno/TASK-056b/tarea.md             |  48 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-056b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  71 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 926 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 198 +++++
+ tareas/03-en-revision/TASK-056b/tarea.md           |  63 ++
+ 23 files changed, 2099 insertions(+), 215 deletions(-)
+[2026-12-02 10:11:25] [OK   ] Merge completado: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 10:11:25] [FIN  ] FIN: merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-02 10:18:51] [INFO ] INICIO: create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+[2026-12-02 10:18:52] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 10:18:53] [INFO ] Ya estamos en develop.
+[2026-12-02 10:18:54] [OK   ] Actualizamos develop
+[2026-12-02 10:18:55] [INFO ] La rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de ya existe localmente. Cambiando a ella...
+[2026-12-02 10:18:55] [OK   ] Switched to branch feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+[2026-12-02 10:18:55] [OK   ] Rama activa final: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de creada desde develop
+====================================================
+
+[2026-12-02 10:18:55] [FIN  ] FIN: create-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 11:18:26] [INFO ] INICIO: update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop)
+[2026-12-02 11:18:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 11:18:29] [OK   ] Switched to branch develop
+[2026-12-02 11:18:30] [OK   ] Actualizamos develop
+[2026-12-02 11:18:31] [OK   ] Switched to branch feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+[2026-12-02 11:18:31] [OK   ] Update completado: develop -> feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de
+====================================================
+
+[2026-12-02 11:18:31] [FIN  ] FIN: update-feature (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 12:04:54] [INFO ] INICIO: merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+[2026-12-02 12:04:55] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 12:04:56] [OK   ] Switched to branch develop
+[2026-12-02 12:04:57] [OK   ] Actualizamos develop
+  Commits: d09c451f chore(TASK-056c): peticion de revision ronda 1
+950c1232 docs(TASK-056c): autorrevision 4D
+f58e6469 test(TASK-056c): ciclo release hotfix release, hotfix sin release previa y review de hotfix contra main
+89352c42 feat(TASK-056c): hotfix por review y finish con tag de parche y vuelta a develop
+808426c6 chore(TASK-056c): tarea en curso
+caebf5f4 merge(TASK-056c): develop en feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de para seguir con la parte
+ crates/distribucion/src/lib.rs                     |  23 +
+ crates/tc2/src/carril.rs                           |   2 +-
+ crates/tc2/src/i18n/catalogo/release.rs            |   4 -
+ crates/tc2/src/i18n/catalogo/revision.rs           |   4 +-
+ crates/tc2/src/i18n/catalogo/terminar.rs           |  16 +-
+ crates/tc2/src/release/mod.rs                      |  77 +--
+ crates/tc2/src/revision/mod.rs                     |  48 +-
+ crates/tc2/src/tarea/mod.rs                        |   6 +-
+ crates/tc2/src/tarea/modelo.rs                     |   6 +-
+ crates/tc2/src/terminar/hotfix.rs                  | 114 ++++
+ crates/tc2/src/terminar/mod.rs                     |  97 ++-
+ crates/tc2/tests/comun/plataforma.rs               |  10 +-
+ crates/tc2/tests/revision.rs                       |  31 +-
+ crates/tc2/tests/terminar.rs                       | 321 ++++++++-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-056c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 745 +++++++++++++++++++++
+ .../TASK-056c/tarea.md                             |  14 +-
+ 19 files changed, 1405 insertions(+), 141 deletions(-)
+[2026-12-02 12:04:59] [OK   ] Merge completado: feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 12:04:59] [FIN  ] FIN: merge-feature -> develop (feature/task-056-f7-3-release-y-hotfix-con-tag-y-notas-de) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-02 12:14:31] [INFO ] INICIO: create-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e)
+[2026-12-02 12:14:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 12:14:33] [INFO ] Ya estamos en develop.
+[2026-12-02 12:14:34] [OK   ] Actualizamos develop
+[2026-12-02 12:14:35] [INFO ] La rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e no existe. Creandola desde develop...
+[2026-12-02 12:14:35] [OK   ] Rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e creada desde develop
+[2026-12-02 12:14:35] [OK   ] Rama activa final: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e creada desde develop
+====================================================
+
+[2026-12-02 12:14:35] [FIN  ] FIN: create-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-02 13:05:59] [INFO ] INICIO: update-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e desde develop)
+[2026-12-02 13:06:01] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 13:06:02] [OK   ] Switched to branch develop
+[2026-12-02 13:06:03] [OK   ] Actualizamos develop
+[2026-12-02 13:06:05] [OK   ] Switched to branch feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+[2026-12-02 13:06:05] [OK   ] Update completado: develop -> feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+====================================================
+
+[2026-12-02 13:06:05] [FIN  ] FIN: update-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-02 13:55:08] [INFO ] INICIO: merge-feature -> develop (feature/task-057-f7-4-changelog-generado-al-publicar-no-e)
+[2026-12-02 13:55:09] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 13:55:11] [OK   ] Switched to branch develop
+[2026-12-02 13:55:12] [OK   ] Actualizamos develop
+  Commits: dfb4f5a0 chore(TASK-057a): peticion de revision ronda 1
+d4ad2f95 docs(TASK-057a): autorrevision 4D
+8b958e9c test(TASK-057a): CHANGELOG de la release en la rama de estado y finish sin tocarlo
+6be03c2c feat(TASK-057a): CHANGELOG en la rama de estado al publicar una release
+689d5283 chore(TASK-057a): tarea en curso
+ crates/tc2/esquemas/config.schema.json             |   2 +-
+ crates/tc2/src/config/validar.rs                   |   8 +-
+ crates/tc2/src/estado/mod.rs                       |   4 +
+ crates/tc2/src/estado/tareas.rs                    |   1 +
+ crates/tc2/src/i18n/catalogo/config.rs             |  10 +-
+ crates/tc2/src/release/changelog.rs                | 200 ++++++++
+ crates/tc2/src/release/mod.rs                      |  44 +-
+ crates/tc2/src/terminar/mod.rs                     |   7 +-
+ crates/tc2/tests/terminar.rs                       | 118 ++++-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-057a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 103 +++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 507 +++++++++++++++++++++
+ .../TASK-057a/tarea.md                             |  15 +-
+ 16 files changed, 1045 insertions(+), 30 deletions(-)
+[2026-12-02 13:55:14] [OK   ] Merge completado: feature/task-057-f7-4-changelog-generado-al-publicar-no-e -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-057-f7-4-changelog-generado-al-publicar-no-e)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 13:55:14] [FIN  ] FIN: merge-feature -> develop (feature/task-057-f7-4-changelog-generado-al-publicar-no-e) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-02 14:00:32] [INFO ] INICIO: create-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e)
+[2026-12-02 14:00:33] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 14:00:34] [INFO ] Ya estamos en develop.
+[2026-12-02 14:00:35] [OK   ] Actualizamos develop
+[2026-12-02 14:00:36] [INFO ] La rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e ya existe localmente. Cambiando a ella...
+[2026-12-02 14:00:36] [OK   ] Switched to branch feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+[2026-12-02 14:00:37] [OK   ] Rama activa final: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama feature/task-057-f7-4-changelog-generado-al-publicar-no-e creada desde develop
+====================================================
+
+[2026-12-02 14:00:37] [FIN  ] FIN: create-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-02 14:54:34] [INFO ] INICIO: update-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e desde develop)
+[2026-12-02 14:54:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 14:54:37] [OK   ] Switched to branch develop
+[2026-12-02 14:54:38] [OK   ] Actualizamos develop
+[2026-12-02 14:54:39] [OK   ] Switched to branch feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+[2026-12-02 14:54:39] [OK   ] Update completado: develop -> feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-057-f7-4-changelog-generado-al-publicar-no-e
+====================================================
+
+[2026-12-02 14:54:39] [FIN  ] FIN: update-feature (feature/task-057-f7-4-changelog-generado-al-publicar-no-e desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 15:39:09] [INFO ] INICIO: merge-feature -> develop (feature/task-057-f7-4-changelog-generado-al-publicar-no-e)
+[2026-12-02 15:39:11] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 15:39:13] [OK   ] Switched to branch develop
+[2026-12-02 15:39:14] [OK   ] Actualizamos develop
+  Commits: 74fe45a1 chore(TASK-057b): peticion de revision ronda 1
+2748f86d docs(TASK-057b): autorrevision 4D
+e60363c9 docs(TASK-057b): adendas de CHANGELOG.md en F1-1, F1-4 y F1-11
+b039e68f test(TASK-057b): CHANGELOG tras hotfix, convergencia y release posterior
+e6c88130 feat(TASK-057b): el hotfix de finish publica su seccion del CHANGELOG
+95c816d7 chore(TASK-057b): tarea en curso
+cf4c49cf merge(TASK-057b): develop en feature/task-057-f7-4-changelog-generado-al-publicar-no-e para seguir con la parte
+ crates/tc2/src/release/changelog.rs                |  22 +-
+ crates/tc2/src/release/mod.rs                      |  19 +-
+ crates/tc2/src/terminar/hotfix.rs                  |  20 +-
+ crates/tc2/src/terminar/mod.rs                     |   3 +-
+ crates/tc2/tests/terminar.rs                       |  62 +++++
+ docs/adr/F1-1-carpeta-fija-y-rama-de-estado.md     |  20 ++
+ docs/adr/F1-11-extensiones-declaradas.md           |   3 +-
+ .../F1-4-operaciones-git-y-contrato-de-salida.md   |   3 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-057b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-code-quality-reviewer.md   | 144 ++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 250 +++++++++++++++++++++
+ .../TASK-057b/tarea.md                             |  15 +-
+ 15 files changed, 593 insertions(+), 24 deletions(-)
+[2026-12-02 15:39:15] [OK   ] Merge completado: feature/task-057-f7-4-changelog-generado-al-publicar-no-e -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-057-f7-4-changelog-generado-al-publicar-no-e)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 15:39:15] [FIN  ] FIN: merge-feature -> develop (feature/task-057-f7-4-changelog-generado-al-publicar-no-e) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-02 15:56:32] [INFO ] INICIO: create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+[2026-12-02 15:56:33] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 15:56:34] [INFO ] Ya estamos en develop.
+[2026-12-02 15:56:35] [OK   ] Actualizamos develop
+[2026-12-02 15:56:36] [INFO ] La rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl no existe. Creandola desde develop...
+[2026-12-02 15:56:36] [OK   ] Rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl creada desde develop
+[2026-12-02 15:56:36] [OK   ] Rama activa final: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl creada desde develop
+====================================================
+
+[2026-12-02 15:56:36] [FIN  ] FIN: create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-02 16:12:01] [INFO ] INICIO: update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop)
+[2026-12-02 16:12:03] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 16:12:05] [OK   ] Switched to branch develop
+[2026-12-02 16:12:06] [OK   ] Actualizamos develop
+[2026-12-02 16:12:07] [OK   ] Switched to branch feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+[2026-12-02 16:12:07] [OK   ] Update completado: develop -> feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+
+[2026-12-02 16:12:07] [FIN  ] FIN: update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-02 16:51:25] [INFO ] INICIO: merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+[2026-12-02 16:51:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 16:51:28] [OK   ] Switched to branch develop
+[2026-12-02 16:51:29] [OK   ] Actualizamos develop
+  Commits: 6efd215f chore(TASK-170a): peticion de revision ronda 1
+7ffac94c docs(TASK-170a): autorrevision 4D
+e3a242bb feat(TASK-170a): approve exige la seccion Reutilizacion (Regla 4D)
+6cbcf2ac chore(TASK-170a): tarea en curso
+ crates/tc2/src/auto/mod.rs                         |   5 +
+ crates/tc2/src/i18n/catalogo/plan.rs               |   4 +
+ crates/tc2/src/plan/aprobar.rs                     | 137 +++++-
+ crates/tc2/src/plan/plantillas.rs                  |  41 +-
+ crates/tc2/src/tarea/cuerpo.rs                     |  11 +-
+ crates/tc2/tests/aprobar.rs                        |  37 +-
+ plugin/skills/auto/SKILL.md                        |   6 +-
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-170a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   |  97 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 514 +++++++++++++++++++++
+ .../TASK-170a/tarea.md                             |  15 +-
+ 18 files changed, 890 insertions(+), 33 deletions(-)
+[2026-12-02 16:51:30] [OK   ] Merge completado: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 4 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 16:51:30] [FIN  ] FIN: merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 17:00:33] [INFO ] INICIO: create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+[2026-12-02 17:00:34] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 17:00:35] [INFO ] Ya estamos en develop.
+[2026-12-02 17:00:37] [OK   ] Actualizamos develop
+[2026-12-02 17:00:38] [INFO ] La rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl ya existe localmente. Cambiando a ella...
+[2026-12-02 17:00:38] [OK   ] Switched to branch feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+[2026-12-02 17:00:38] [OK   ] Rama activa final: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl creada desde develop
+====================================================
+
+[2026-12-02 17:00:38] [FIN  ] FIN: create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 17:17:08] [INFO ] INICIO: update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop)
+[2026-12-02 17:17:09] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 17:17:10] [OK   ] Switched to branch develop
+[2026-12-02 17:17:11] [OK   ] Actualizamos develop
+[2026-12-02 17:17:12] [OK   ] Switched to branch feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+[2026-12-02 17:17:13] [OK   ] Update completado: develop -> feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+
+[2026-12-02 17:17:13] [FIN  ] FIN: update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 19:15:49] [INFO ] INICIO: merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+[2026-12-02 19:15:51] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 19:15:52] [OK   ] Switched to branch develop
+[2026-12-02 19:15:53] [OK   ] Actualizamos develop
+  Commits: 1a289d49 chore(TASK-170b): peticion de revision ronda 2
+420551e4 docs(TASK-170b): estados de la ronda 1 y autorrevision de la correccion
+821c56d1 fix(TASK-170b): la linea 4D admite singular, menores y N sin signo
+58c143f2 chore(TASK-170b): peticion de revision ronda 1
+f3cb0d2c docs(TASK-170b): autorrevision 4D
+5f2e4ad0 docs(TASK-170b): adenda a F1-9 con la autorrevision 4D exigida en review
+5576942e feat(TASK-170b): Disfraz mas estricto y severidad minima de la regla 4D
+b9daecf7 feat(TASK-170b): el sha de la autorrevision 4D es de la rama y no de la base
+6e9f5b83 feat(TASK-170b): review exige la autorrevision 4D desde la 2.0.0
+af28a6e0 feat(TASK-170b): lector de la linea 4D de la autorrevision
+654d3f0a refactor(TASK-170b): sacar git::contiene de commit_disponible
+b07f9803 chore(TASK-170b): tarea en curso
+e48f9c42 merge(TASK-170b): develop en feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl para seguir con la parte
+ crates/distribucion/src/lib.rs                     |   5 +-
+ crates/tc2/esquemas/hallazgos.schema.json          |   1 +
+ crates/tc2/src/ciclo/mod.rs                        |   6 +-
+ crates/tc2/src/git/mod.rs                          |   9 +
+ crates/tc2/src/hallazgos/mod.rs                    |  77 ++-
+ crates/tc2/src/i18n/catalogo/revision.rs           |   8 +
+ crates/tc2/src/revision/mod.rs                     |  90 +++
+ crates/tc2/src/revision/operacion.rs               |  97 ++-
+ crates/tc2/src/tarea/cuerpo.rs                     | 154 +++++
+ crates/tc2/src/tarea/mod.rs                        |   4 +-
+ .../F1-9-formato-de-tarea-plan-y-especificacion.md |  34 +
+ docs/ci/revision-ia.md                             |   4 +-
+ tareas/01-en-diseno/TASK-170b/tarea.md             |  49 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-170b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  49 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  58 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 165 +++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 720 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 231 +++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 236 +++++++
+ tareas/03-en-revision/TASK-170b/tarea.md           |  67 ++
+ 24 files changed, 2056 insertions(+), 64 deletions(-)
+[2026-12-02 19:15:54] [OK   ] Merge completado: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 19:15:54] [FIN  ] FIN: merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 19:22:19] [INFO ] INICIO: create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+[2026-12-02 19:22:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 19:22:21] [INFO ] Ya estamos en develop.
+[2026-12-02 19:22:23] [OK   ] Actualizamos develop
+[2026-12-02 19:22:23] [INFO ] La rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl ya existe localmente. Cambiando a ella...
+[2026-12-02 19:22:24] [OK   ] Switched to branch feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+[2026-12-02 19:22:24] [OK   ] Rama activa final: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl creada desde develop
+====================================================
+
+[2026-12-02 19:22:24] [FIN  ] FIN: create-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 19:38:03] [INFO ] INICIO: update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop)
+[2026-12-02 19:38:04] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 19:38:06] [OK   ] Switched to branch develop
+[2026-12-02 19:38:07] [OK   ] Actualizamos develop
+[2026-12-02 19:38:08] [OK   ] Switched to branch feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+[2026-12-02 19:38:08] [OK   ] Update completado: develop -> feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
+====================================================
+
+[2026-12-02 19:38:08] [FIN  ] FIN: update-feature (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-02 20:45:55] [INFO ] INICIO: merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+[2026-12-02 20:45:56] [OK   ] Conexion remota disponible (origin).
+[2026-12-02 20:45:58] [OK   ] Switched to branch develop
+[2026-12-02 20:45:59] [OK   ] Actualizamos develop
+  Commits: 5dfe98ac chore(TASK-170c): peticion de revision ronda 3
+d1297933 docs(TASK-170c): ronda extra 3 decidida por Carlos
+29b5ebc8 docs(TASK-170c): autorrevision ronda 3
+4c7406ce fix(TASK-170c): descarta solo el par renombrado y conserva la ruta vieja en el corpus
+65dbfc1e chore(TASK-170c): peticion de revision ronda 2
+257eadb9 docs(TASK-170c): autorrevision ronda 2
+c43f745d fix(TASK-170c): tope de blob antes de leer, prefijos fijos del diff y ficheros movidos fuera del corpus
+19a9cab4 chore(TASK-170c): peticion de revision ronda 1
+fae8307b docs(TASK-170c): autorrevision 4D
+0371fb4b feat(TASK-170c): candidatos de duplicacion deterministas con tc2 hallazgos candidatos
+dedc410f chore(TASK-170c): tarea en curso
+795e4631 merge(TASK-170c): develop en feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl para seguir con la parte
+ crates/tc2/src/git/diff.rs                         |  67 ++
+ crates/tc2/src/git/estado.rs                       |  52 ++
+ crates/tc2/src/git/mod.rs                          |   1 +
+ crates/tc2/src/hallazgos/mod.rs                    |   5 +
+ crates/tc2/src/hallazgos/orden.rs                  | 188 +++++
+ crates/tc2/src/i18n/catalogo/hallazgos.rs          |   4 +-
+ crates/tc2/src/lib.rs                              |   4 +-
+ crates/tc2/src/regla4d/duplicacion.rs              | 357 ++++++++++
+ crates/tc2/src/regla4d/mod.rs                      |   6 +
+ tareas/01-en-diseno/TASK-170c/tarea.md             |  48 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-170c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  72 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  76 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 761 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 346 ++++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 314 +++++++++
+ tareas/03-en-revision/TASK-170c/tarea.md           |  70 ++
+ 19 files changed, 2348 insertions(+), 51 deletions(-)
+[2026-12-02 20:46:01] [OK   ] Merge completado: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-12-02 20:46:01] [FIN  ] FIN: merge-feature -> develop (feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl) | resultado: COMPLETADO | duracion: 6s

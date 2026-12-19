@@ -1,26 +1,31 @@
 ---
-id: TASK-091b
+formato: 2
+id: "TASK-091b"
 titulo: "lote real de 4 tareas en el E2E (parte b de TASK-091)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1037039
 tokens_implementacion: 7918015
 tokens_revision: 1369987
-creado: 2026-12-15
-actualizado: 2026-12-16
-dependencias: [TASK-091a]
+creado: "2026-12-15"
+actualizado: "2026-12-16"
+dependencias: ["TASK-091a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

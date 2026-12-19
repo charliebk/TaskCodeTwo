@@ -1,26 +1,31 @@
 ---
-id: TASK-090a
+formato: 2
+id: "TASK-090a"
 titulo: "error guardado al cerrar y resumen de finish (parte a de TASK-090)"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1620256
 tokens_implementacion: 18134713
 tokens_revision: 12719797
-creado: 2026-11-14
-actualizado: 2026-12-09
-dependencias: [TASK-058a, TASK-058b, TASK-083]
+creado: "2026-11-14"
+actualizado: "2026-12-09"
+dependencias: ["TASK-058a", "TASK-058b", "TASK-083"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

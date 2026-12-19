@@ -1,0 +1,526 @@
+
+============================================================
+[2026-11-27 00:49:45] [INFO ] INICIO: update-fix (fix/task-159-regla-4d-tests-comun-entornos-y-git desde develop)
+[2026-11-27 00:49:46] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 00:49:47] [OK   ] Switched to branch develop
+[2026-11-27 00:49:49] [OK   ] Actualizamos develop
+[2026-11-27 00:49:50] [OK   ] Switched to branch fix/task-159-regla-4d-tests-comun-entornos-y-git
+[2026-11-27 00:49:50] [OK   ] Update completado: develop -> fix/task-159-regla-4d-tests-comun-entornos-y-git
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-159-regla-4d-tests-comun-entornos-y-git desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-159-regla-4d-tests-comun-entornos-y-git
+====================================================
+
+[2026-11-27 00:49:50] [FIN  ] FIN: update-fix (fix/task-159-regla-4d-tests-comun-entornos-y-git desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-27 01:42:41] [INFO ] INICIO: merge-fix -> develop (fix/task-159-regla-4d-tests-comun-entornos-y-git)
+[2026-11-27 01:42:42] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 01:42:43] [OK   ] Switched to branch develop
+[2026-11-27 01:42:45] [OK   ] Actualizamos develop
+  Commits: 40f89b1 chore(TASK-159): peticion de revision ronda 1
+4aa1749 chore(TASK-159): autorrevision rust-wasm-reviewer
+b3c1bf6 fix(TASK-159): 4D-32 solape usa Fixture::git_remoto
+6194ac9 chore(TASK-159): resultado y autorrevision
+d9be294 style(TASK-159): cargo fmt y clippy sobre los cambios de la tarea
+18b0890 fix(TASK-159): 4D-37 identificar y cuenta desde tests/comun
+a13ace8 fix(TASK-159): 4D-36 ficheros de la rama de estado desde Fixture
+31f9542 fix(TASK-159): 4D-35 hook que deniega desde tests/comun
+73b3b64 fix(TASK-159): 4D-34 clave SSH desechable desde tests/comun
+db488b5 fix(TASK-159): 4D-33 puerto cerrado desde tests/comun
+fecb670 fix(TASK-159): 4D-32 entornos ssh y sin red desde tests/comun
+68cd592 fix(TASK-159): 4D-41 carpetas temporales de tests desde Fixture
+bd36740 fix(TASK-159): 4D-40 el clon del agente E2E guarda una Fixture
+3aa3e87 fix(TASK-159): 4D-39 copia del binario lanzada con la base comun
+55242c0 fix(TASK-159): 4D-38 git aislado que puede fallar en tests/comun
+accac14 chore(TASK-159): tarea en curso
+ crates/tc2/src/git/estado.rs                       |   2 +
+ crates/tc2/tests/actualizar_cli.rs                 |  85 ++++-----
+ crates/tc2/tests/agente_git/mod.rs                 |  31 +---
+ crates/tc2/tests/aprobar.rs                        |  23 +--
+ crates/tc2/tests/comun/git.rs                      |  16 +-
+ crates/tc2/tests/comun/http_mock.rs                |   7 +
+ crates/tc2/tests/comun/lanzador.rs                 |   8 +-
+ crates/tc2/tests/comun/mod.rs                      |  75 +++++++-
+ crates/tc2/tests/comun/ops.rs                      |   4 +-
+ crates/tc2/tests/comun/remoto.rs                   |  48 +++--
+ crates/tc2/tests/estado_bordes.rs                  |  21 +--
+ crates/tc2/tests/estado_casos.rs                   |  46 ++---
+ crates/tc2/tests/estimacion.rs                     |   4 +-
+ crates/tc2/tests/frescura.rs                       |  28 ++-
+ crates/tc2/tests/git_casos_limite.rs               |  22 +--
+ crates/tc2/tests/hallazgos.rs                      |  26 ++-
+ crates/tc2/tests/identidad.rs                      |  70 ++-----
+ crates/tc2/tests/identidades.rs                    |  27 +--
+ crates/tc2/tests/init.rs                           |  54 ++----
+ crates/tc2/tests/inyeccion.rs                      |   5 +-
+ crates/tc2/tests/plan.rs                           |   5 +-
+ crates/tc2/tests/plataforma.rs                     |   8 +-
+ crates/tc2/tests/plataforma_e2e.rs                 |  23 +--
+ crates/tc2/tests/progreso.rs                       |  12 +-
+ crates/tc2/tests/revision.rs                       |  22 +--
+ crates/tc2/tests/siguiente.rs                      |   7 +-
+ crates/tc2/tests/solape.rs                         |  15 +-
+ crates/tc2/tests/soporte.rs                        | 113 ++++++++++-
+ crates/tc2/tests/tablero.rs                        |  38 ++--
+ crates/tc2/tests/toma.rs                           |   9 +-
+ tareas/01-en-diseno/TASK-159/tarea.md              |  52 ------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-159/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 169 +++++++++++++++++
+ tareas/03-en-revision/TASK-159/tarea.md            | 206 +++++++++++++++++++++
+ 36 files changed, 806 insertions(+), 503 deletions(-)
+[2026-11-27 01:42:46] [OK   ] Merge completado: fix/task-159-regla-4d-tests-comun-entornos-y-git -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-159-regla-4d-tests-comun-entornos-y-git)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 16 commit(s) integrados en develop
+====================================================
+
+[2026-11-27 01:42:46] [FIN  ] FIN: merge-fix -> develop (fix/task-159-regla-4d-tests-comun-entornos-y-git) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-27 01:52:54] [INFO ] INICIO: create-fix (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos)
+[2026-11-27 01:52:55] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 01:52:56] [INFO ] Ya estamos en develop.
+[2026-11-27 01:52:57] [OK   ] Actualizamos develop
+[2026-11-27 01:52:58] [INFO ] La rama fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos no existe. Creandola desde develop...
+[2026-11-27 01:52:58] [OK   ] Rama fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos creada desde develop
+[2026-11-27 01:52:58] [OK   ] Rama activa final: fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos creada desde develop
+====================================================
+
+[2026-11-27 01:52:58] [FIN  ] FIN: create-fix (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-27 03:25:27] [INFO ] INICIO: update-fix (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos desde develop)
+[2026-11-27 03:25:28] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 03:25:29] [OK   ] Switched to branch develop
+[2026-11-27 03:25:30] [OK   ] Actualizamos develop
+[2026-11-27 03:25:31] [OK   ] Switched to branch fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos
+[2026-11-27 03:25:31] [OK   ] Update completado: develop -> fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos
+====================================================
+
+[2026-11-27 03:25:31] [FIN  ] FIN: update-fix (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-27 05:20:31] [INFO ] INICIO: merge-fix -> develop (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos)
+[2026-11-27 05:20:32] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 05:20:33] [OK   ] Switched to branch develop
+[2026-11-27 05:20:34] [OK   ] Actualizamos develop
+  Commits: c908e56 chore(TASK-160): peticion de revision ronda 2
+ccafeb2 fix(TASK-160): IMP-1 comun::correr y entorno con pares
+2fd156c chore(TASK-160): peticion de revision ronda 1
+9099afd chore(TASK-160): autorrevision rust-wasm-reviewer
+2c2d97a chore(TASK-160): linea de autorrevision del arrastre
+40b8926 chore(TASK-160): resultado y autorrevision del arrastre
+adc62ec fix(TASK-160): 4D-48 resto de subir_a_develop y 4D-45 estimacion
+3c54901 chore(TASK-160): resultado y autorrevision
+60a1487 style(TASK-160): cargo fmt de los cambios de la tarea
+eb2ac33 fix(TASK-160): 4D-50 fuera iso_formatea_como_github, ya cubierto por fecha::instante_en_utc
+fc24d08 fix(TASK-160): 4D-48 aprobar usa Fixture::preparar; subir_a_develop en comun
+549e13b fix(TASK-160): 4D-47 fotos de git con Fixture::refs y worktrees_con; carpetas con instantanea
+742e524 fix(TASK-160): 4D-46 bloque_estimacion y leer2 en comun::tareas
+3c175a4 fix(TASK-160): 4D-45 tarea_con en comun::tareas; recursos y tablero la usan
+5935f09 fix(TASK-160): 4D-44 una sola es_hora en comun, sobre estimacion::real::segundos_de
+a492abe fix(TASK-160): 4D-43 convivencia_016 y los lanzadores en linea usan comun::lanzar
+7071df2 fix(TASK-160): 4D-42 un lanzador comun con partes de Output
+c127224 fix(TASK-160): 4D-49 la espera con plazo de progreso usa proceso::esperar_con_plazo
+a14a302 chore(TASK-160): tarea en curso
+ crates/tc2/src/lib.rs                              |   2 +-
+ crates/tc2/src/proceso.rs                          |   5 +-
+ crates/tc2/tests/alta.rs                           |  18 +-
+ crates/tc2/tests/aprobar.rs                        |  35 +---
+ crates/tc2/tests/comun/lanzador.rs                 |  34 ++-
+ crates/tc2/tests/comun/mod.rs                      |  49 ++++-
+ crates/tc2/tests/comun/remoto.rs                   |  14 +-
+ crates/tc2/tests/comun/tareas.rs                   |  31 +++
+ crates/tc2/tests/config.rs                         |  24 +--
+ crates/tc2/tests/convivencia_016.rs                |  49 +----
+ crates/tc2/tests/doctor.rs                         |  61 +++---
+ crates/tc2/tests/estimacion.rs                     | 100 ++++-----
+ crates/tc2/tests/frescura.rs                       | 168 +++++++--------
+ crates/tc2/tests/git_conflicto.rs                  |   4 +-
+ crates/tc2/tests/hallazgos.rs                      |   6 +-
+ crates/tc2/tests/identidad.rs                      |  12 +-
+ crates/tc2/tests/identidades.rs                    |   8 -
+ crates/tc2/tests/importar.rs                       |  73 ++++---
+ crates/tc2/tests/init.rs                           |  14 +-
+ crates/tc2/tests/progreso.rs                       |  79 +++----
+ crates/tc2/tests/recursos.rs                       | 135 +++++-------
+ crates/tc2/tests/revision.rs                       |  22 +-
+ crates/tc2/tests/revisoras.rs                      |   9 +-
+ crates/tc2/tests/roadmap.rs                        |  62 +++---
+ crates/tc2/tests/siguiente.rs                      |  45 ++--
+ crates/tc2/tests/soporte.rs                        | 143 +++++++++++++
+ crates/tc2/tests/tablero.rs                        | 125 +++++-------
+ crates/tc2/tests/tarea.rs                          |  10 +-
+ crates/tc2/tests/toma.rs                           |  15 +-
+ tareas/01-en-diseno/TASK-160/tarea.md              |  51 -----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-160/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  89 ++++++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 183 +++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 142 +++++++++++++
+ tareas/03-en-revision/TASK-160/tarea.md            | 227 +++++++++++++++++++++
+ 37 files changed, 1320 insertions(+), 752 deletions(-)
+[2026-11-27 05:20:35] [OK   ] Merge completado: fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 19 commit(s) integrados en develop
+====================================================
+
+[2026-11-27 05:20:35] [FIN  ] FIN: merge-fix -> develop (fix/task-160-regla-4d-tests-comun-lanzadores-y-fotos) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-27 05:30:38] [INFO ] INICIO: create-fix (fix/task-161-regla-4d-fecha-lectura-y-proceso)
+[2026-11-27 05:30:40] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 05:30:41] [INFO ] Ya estamos en develop.
+[2026-11-27 05:30:42] [OK   ] Actualizamos develop
+[2026-11-27 05:30:43] [INFO ] La rama fix/task-161-regla-4d-fecha-lectura-y-proceso no existe. Creandola desde develop...
+[2026-11-27 05:30:43] [OK   ] Rama fix/task-161-regla-4d-fecha-lectura-y-proceso creada desde develop
+[2026-11-27 05:30:43] [OK   ] Rama activa final: fix/task-161-regla-4d-fecha-lectura-y-proceso
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-161-regla-4d-fecha-lectura-y-proceso)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-161-regla-4d-fecha-lectura-y-proceso creada desde develop
+====================================================
+
+[2026-11-27 05:30:43] [FIN  ] FIN: create-fix (fix/task-161-regla-4d-fecha-lectura-y-proceso) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-27 07:43:25] [INFO ] INICIO: update-fix (fix/task-161-regla-4d-fecha-lectura-y-proceso desde develop)
+[2026-11-27 07:43:26] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 07:43:28] [OK   ] Switched to branch develop
+[2026-11-27 07:43:30] [OK   ] Actualizamos develop
+[2026-11-27 07:43:31] [OK   ] Switched to branch fix/task-161-regla-4d-fecha-lectura-y-proceso
+[2026-11-27 07:43:31] [OK   ] Update completado: develop -> fix/task-161-regla-4d-fecha-lectura-y-proceso
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-161-regla-4d-fecha-lectura-y-proceso desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en fix/task-161-regla-4d-fecha-lectura-y-proceso
+====================================================
+
+[2026-11-27 07:43:32] [FIN  ] FIN: update-fix (fix/task-161-regla-4d-fecha-lectura-y-proceso desde develop) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-27 09:25:27] [INFO ] INICIO: merge-fix -> develop (fix/task-161-regla-4d-fecha-lectura-y-proceso)
+[2026-11-27 09:25:28] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 09:25:30] [OK   ] Switched to branch develop
+[2026-11-27 09:25:31] [OK   ] Actualizamos develop
+  Commits: d3fa9b3 chore(TASK-161): verificacion ligera ronda 1
+d67df4c fix(TASK-161): MEN-1 hex_minuscula, MEN-2 hoy sobre instante y MEN-3 test del desfase
+d1aec1a chore(TASK-161): peticion de revision ronda 1
+e99731c chore(TASK-161): autorrevision rust-wasm-reviewer
+df5d96f chore(TASK-161): resultado y autorrevision de la union de leer_fichero
+ffbb896 fix(TASK-161): un solo leer_fichero para importar y plan
+706531e chore(TASK-161): resultado y autorrevision
+3e943bf chore(TASK-161): cargo fmt y clippy sobre los cambios de la tarea
+10a8b48 fix(TASK-161): 4D-57 orden_de_shell en proceso y prueba::shell para los tests
+7b2b5aa fix(TASK-161): 4D-56 version::ejecutable e ilegible, un solo fallo de current_exe
+dfe0b39 fix(TASK-161): 4D-58 --rutas - y --rutas fichero con el mismo texto lossy y el mismo informe
+f0ec323 fix(TASK-161): 4D-55 lectura::texto_acotado_lossy y stdin_de_claude_code para la status line y el hook
+d008f24 fix(TASK-161): 4D-54 lectura::si_existe, sin leer_fichero en inventario
+4b750f6 fix(TASK-161): MEN-4 es_sha unico en distribucion, xtask sin copias propias
+8cc15a7 fix(TASK-161): 4D-52 dias_desde_epoca y dias_del_mes en distribucion::fecha, ms_de_iso en crate::fecha
+4d44512 fix(TASK-161): 4D-51 ahora unico en distribucion::fecha, hoy en crate::fecha, sin copias en src, tests ni xtask
+dd6bb6b fix(TASK-161): 4D-53 fecha civil e instante en distribucion::fecha, sin copia en xtask
+9983d0b chore(TASK-161): tarea en curso
+ crates/distribucion/src/fecha.rs                   |  116 ++
+ crates/distribucion/src/lib.rs                     |   41 +-
+ crates/tc2/src/actualizar_cli.rs                   |   29 +-
+ crates/tc2/src/alta.rs                             |   16 +-
+ crates/tc2/src/ciclo/mod.rs                        |    2 +-
+ crates/tc2/src/ciclo/operacion.rs                  |    2 +-
+ crates/tc2/src/estado/frescura.rs                  |    2 +-
+ crates/tc2/src/estado/montaje.rs                   |    2 +-
+ crates/tc2/src/estado/transaccion.rs               |    4 +-
+ crates/tc2/src/estimacion/real.rs                  |    2 +-
+ crates/tc2/src/fecha.rs                            |  156 +-
+ crates/tc2/src/git/mod.rs                          |   31 +-
+ crates/tc2/src/identidad.rs                        |    9 -
+ crates/tc2/src/importar/mod.rs                     |   43 +-
+ crates/tc2/src/inventario.rs                       |  135 +-
+ crates/tc2/src/lectura.rs                          |  101 +-
+ crates/tc2/src/lib.rs                              |   22 +-
+ crates/tc2/src/main.rs                             |    2 +-
+ crates/tc2/src/plan/mod.rs                         |   67 +-
+ crates/tc2/src/plataforma/app_github.rs            |   11 +-
+ crates/tc2/src/plataforma/errores.rs               |    5 +-
+ crates/tc2/src/proceso.rs                          |   61 +-
+ crates/tc2/src/progreso/mod.rs                     |   12 +-
+ crates/tc2/src/roadmap/mod.rs                      |    6 +-
+ crates/tc2/src/seleccion/orden.rs                  |   32 +-
+ crates/tc2/src/siguiente.rs                        |    4 +-
+ crates/tc2/src/tablero.rs                          |    2 +-
+ crates/tc2/src/tarea/cuerpo.rs                     |    2 +-
+ crates/tc2/src/toma/operacion.rs                   |    2 +-
+ crates/tc2/src/verificacion/ejecutar.rs            |   37 +-
+ crates/tc2/src/version.rs                          |   30 +-
+ crates/tc2/tests/arnes_e2e/mod.rs                  |    5 +-
+ crates/tc2/tests/comun/remoto.rs                   |    6 +-
+ crates/tc2/tests/estimacion.rs                     |    6 +-
+ crates/tc2/tests/frescura.rs                       |    2 +-
+ crates/tc2/tests/identidades.rs                    |   11 +-
+ crates/tc2/tests/plataforma.rs                     |    6 +-
+ crates/tc2/tests/progreso.rs                       |   53 +-
+ crates/tc2/tests/revision.rs                       |    4 +-
+ crates/tc2/tests/revisoras.rs                      |   25 +
+ crates/tc2/tests/solape.rs                         |    2 +-
+ crates/tc2/tests/soporte.rs                        |    2 +-
+ crates/tc2/tests/toma.rs                           |    4 +-
+ tareas/01-en-diseno/TASK-161/tarea.md              |   50 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-161/planificacion/plan-final.md           |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../TASK-161/revision/menores-pendientes.md        |    7 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 2002 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-161/tarea.md            |  237 +++
+ xtask/src/main.rs                                  |   44 +-
+ xtask/src/workflows.rs                             |   24 +-
+ 52 files changed, 2945 insertions(+), 559 deletions(-)
+[2026-11-27 09:25:32] [OK   ] Merge completado: fix/task-161-regla-4d-fecha-lectura-y-proceso -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-161-regla-4d-fecha-lectura-y-proceso)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 18 commit(s) integrados en develop
+====================================================
+
+[2026-11-27 09:25:32] [FIN  ] FIN: merge-fix -> develop (fix/task-161-regla-4d-fecha-lectura-y-proceso) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-27 09:35:42] [INFO ] INICIO: create-fix (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad)
+[2026-11-27 09:35:43] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 09:35:44] [INFO ] Ya estamos en develop.
+[2026-11-27 09:35:45] [OK   ] Actualizamos develop
+[2026-11-27 09:35:46] [INFO ] La rama fix/task-162-regla-4d-tablas-markdown-eventos-y-estad no existe. Creandola desde develop...
+[2026-11-27 09:35:46] [OK   ] Rama fix/task-162-regla-4d-tablas-markdown-eventos-y-estad creada desde develop
+[2026-11-27 09:35:46] [OK   ] Rama activa final: fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-162-regla-4d-tablas-markdown-eventos-y-estad creada desde develop
+====================================================
+
+[2026-11-27 09:35:46] [FIN  ] FIN: create-fix (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-27 10:51:52] [INFO ] INICIO: update-fix (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad desde develop)
+[2026-11-27 10:51:53] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 10:51:54] [OK   ] Switched to branch develop
+[2026-11-27 10:51:55] [OK   ] Actualizamos develop
+[2026-11-27 10:51:56] [OK   ] Switched to branch fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
+[2026-11-27 10:51:56] [OK   ] Update completado: develop -> fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
+====================================================
+
+[2026-11-27 10:51:56] [FIN  ] FIN: update-fix (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-27 12:25:26] [INFO ] INICIO: merge-fix -> develop (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad)
+[2026-11-27 12:25:28] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 12:25:32] [OK   ] Switched to branch develop
+[2026-11-27 12:25:35] [OK   ] Actualizamos develop
+  Commits: bb212ea chore(TASK-162): verificacion ligera ronda 1
+0281794 fix(TASK-162): MEN-2 y MEN-3 CERRADOS en doctor/recursos y plan/aprobar
+0c9cd22 chore(TASK-162): peticion de revision ronda 1
+a6b575a chore(TASK-162): autorrevision rust-wasm-reviewer
+ca0b3c1 chore(TASK-162): resultado y autorrevision
+abc9ede fix(TASK-162): 4D-63 los carriles salen de Carril
+9d32658 fix(TASK-162): 4D-62 los estados salen de tarea::modelo
+51e43ca fix(TASK-162): 4D-59 cabecera en la tabla de prueba de inactivas
+75bb4d2 fix(TASK-162): 4D-61 una sola lista de eventos con Eventos::instantes
+4dd712c fix(TASK-162): 4D-59 un solo lector de Transiciones por cabecera y fecha estricta
+3e50978 fix(TASK-162): 4D-60 un solo lector de celdas de tabla Markdown
+ea50bfe chore(TASK-162): tarea en curso
+ crates/tc2/src/alta.rs                             |   20 +-
+ crates/tc2/src/ciclo/liberar.rs                    |   21 +-
+ crates/tc2/src/ciclo/operacion.rs                  |   15 +-
+ crates/tc2/src/doctor/capacidades.rs               |   12 +-
+ crates/tc2/src/doctor/recursos.rs                  |    6 +-
+ crates/tc2/src/estado/prueba.rs                    |    3 +-
+ crates/tc2/src/estado/tareas.rs                    |    5 +-
+ crates/tc2/src/estimacion/historico.rs             |    5 +-
+ crates/tc2/src/estimacion/mod.rs                   |    5 +-
+ crates/tc2/src/estimacion/real.rs                  |  120 +-
+ crates/tc2/src/fecha.rs                            |   35 +
+ crates/tc2/src/grafo.rs                            |   14 +-
+ crates/tc2/src/lib.rs                              |    1 +
+ crates/tc2/src/plan/aprobar.rs                     |    9 +-
+ crates/tc2/src/plan/guardar.rs                     |    4 +-
+ crates/tc2/src/plan/operacion.rs                   |   22 +-
+ crates/tc2/src/progreso/calculo.rs                 |   14 +-
+ crates/tc2/src/progreso/linea.rs                   |    3 +-
+ crates/tc2/src/revision/guardar.rs                 |    4 +-
+ crates/tc2/src/revision/mod.rs                     |    4 +-
+ crates/tc2/src/revision/operacion.rs               |    7 +-
+ crates/tc2/src/roadmap/generar.rs                  |   13 +-
+ crates/tc2/src/seleccion/tabla.rs                  |   29 +-
+ crates/tc2/src/solape.rs                           |    4 +-
+ crates/tc2/src/tabla_md.rs                         |   62 +
+ crates/tc2/src/tablero.rs                          |   24 +-
+ crates/tc2/src/tarea/cuerpo.rs                     |   85 +-
+ crates/tc2/src/tarea/mod.rs                        |    5 +-
+ crates/tc2/src/tarea/modelo.rs                     |   54 +-
+ crates/tc2/src/toma/operacion.rs                   |   12 +-
+ crates/tc2/tests/comun/mod.rs                      |    2 +-
+ crates/tc2/tests/estimacion.rs                     |    4 +-
+ tareas/01-en-diseno/TASK-162/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-162/planificacion/plan-final.md           |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../TASK-162/revision/menores-pendientes.md        |    7 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1432 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-162/tarea.md            |  189 +++
+ 39 files changed, 1997 insertions(+), 329 deletions(-)
+[2026-11-27 12:25:40] [OK   ] Merge completado: fix/task-162-regla-4d-tablas-markdown-eventos-y-estad -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad)
+       RESULTADO : COMPLETADO
+       DURACION  : 15s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-11-27 12:25:40] [FIN  ] FIN: merge-fix -> develop (fix/task-162-regla-4d-tablas-markdown-eventos-y-estad) | resultado: COMPLETADO | duracion: 15s
+
+============================================================
+[2026-11-27 12:41:44] [INFO ] INICIO: create-fix (fix/task-163-regla-4d-listas-repetidas-en-verificacio)
+[2026-11-27 12:41:45] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 12:41:46] [INFO ] Ya estamos en develop.
+[2026-11-27 12:41:48] [OK   ] Actualizamos develop
+[2026-11-27 12:41:49] [INFO ] La rama fix/task-163-regla-4d-listas-repetidas-en-verificacio no existe. Creandola desde develop...
+[2026-11-27 12:41:50] [OK   ] Rama fix/task-163-regla-4d-listas-repetidas-en-verificacio creada desde develop
+[2026-11-27 12:41:50] [OK   ] Rama activa final: fix/task-163-regla-4d-listas-repetidas-en-verificacio
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-163-regla-4d-listas-repetidas-en-verificacio)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama fix/task-163-regla-4d-listas-repetidas-en-verificacio creada desde develop
+====================================================
+
+[2026-11-27 12:41:51] [FIN  ] FIN: create-fix (fix/task-163-regla-4d-listas-repetidas-en-verificacio) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-27 13:46:13] [INFO ] INICIO: update-fix (fix/task-163-regla-4d-listas-repetidas-en-verificacio desde develop)
+[2026-11-27 13:46:14] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 13:46:15] [OK   ] Switched to branch develop
+[2026-11-27 13:46:16] [OK   ] Actualizamos develop
+[2026-11-27 13:46:17] [OK   ] Switched to branch fix/task-163-regla-4d-listas-repetidas-en-verificacio
+[2026-11-27 13:46:17] [OK   ] Update completado: develop -> fix/task-163-regla-4d-listas-repetidas-en-verificacio
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-163-regla-4d-listas-repetidas-en-verificacio desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-163-regla-4d-listas-repetidas-en-verificacio
+====================================================
+
+[2026-11-27 13:46:17] [FIN  ] FIN: update-fix (fix/task-163-regla-4d-listas-repetidas-en-verificacio desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-27 16:09:07] [INFO ] INICIO: merge-fix -> develop (fix/task-163-regla-4d-listas-repetidas-en-verificacio)
+[2026-11-27 16:09:08] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 16:09:10] [OK   ] Switched to branch develop
+[2026-11-27 16:09:11] [OK   ] Actualizamos develop
+  Commits: 87901b6 chore(TASK-163): verificacion ligera ronda 1
+1daedda test(TASK-163): MEN-1 uso de confiar con sus claves
+707a43e chore(TASK-163): peticion de revision ronda 1
+781a577 chore(TASK-163): autorrevision rust-wasm-reviewer
+93f5c39 chore(TASK-163): resultado y autorrevision
+f3f624b style(TASK-163): cargo fmt de 4D-66 y 4D-67
+8c0bd94 fix(TASK-163): 4D-66 un solo lector de nombres de peticion en plantillas
+2d28b19 fix(TASK-163): 4D-65 una sola regla del check revision-ia en CheckRun
+ff4281d fix(TASK-163): 4D-64 perfiles de F1-7 en una sola fuente (config::Perfiles)
+93663b4 fix(TASK-163): 4D-67 uso global generado de los USO de cada orden
+c899587 fix(TASK-163): 4D-68 todos() generado de los modulos del catalogo
+0cd2918 fix(TASK-163): 4D-69 un solo recorrido de huecos en i18n
+a8a6206 chore(TASK-163): tarea en curso
+ crates/tc2/src/alta.rs                             |   2 +-
+ crates/tc2/src/confianza/mod.rs                    |  30 +-
+ crates/tc2/src/config/claves.rs                    |   9 +-
+ crates/tc2/src/config/mod.rs                       |  54 ++
+ crates/tc2/src/hallazgos/ronda.rs                  |  48 +-
+ crates/tc2/src/i18n/catalogo/cli.rs                |   8 +-
+ crates/tc2/src/i18n/catalogo/mod.rs                | 104 +--
+ crates/tc2/src/i18n/catalogo/verificacion.rs       |   8 +-
+ crates/tc2/src/i18n/mod.rs                         | 105 ++-
+ crates/tc2/src/lib.rs                              |  62 +-
+ crates/tc2/src/plan/aprobar.rs                     |  50 +-
+ crates/tc2/src/plan/guardar.rs                     |   7 +-
+ crates/tc2/src/plan/operacion.rs                   |  18 +-
+ crates/tc2/src/plan/plantillas.rs                  |  43 +
+ crates/tc2/src/verificacion/ejecutar.rs            |  21 +-
+ crates/tc2/src/verificacion/informe.rs             |  12 +-
+ tareas/01-en-diseno/TASK-163/tarea.md              |  48 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-163/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../TASK-163/revision/menores-pendientes.md        |   7 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 999 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-163/tarea.md            | 155 ++++
+ 23 files changed, 1604 insertions(+), 214 deletions(-)
+[2026-11-27 16:09:13] [OK   ] Merge completado: fix/task-163-regla-4d-listas-repetidas-en-verificacio -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-163-regla-4d-listas-repetidas-en-verificacio)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-11-27 16:09:13] [FIN  ] FIN: merge-fix -> develop (fix/task-163-regla-4d-listas-repetidas-en-verificacio) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-27 16:21:11] [INFO ] INICIO: create-fix (fix/task-164-regla-4d-seleccion)
+[2026-11-27 16:21:13] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 16:21:16] [INFO ] Ya estamos en develop.
+[2026-11-27 16:21:18] [OK   ] Actualizamos develop
+[2026-11-27 16:21:21] [INFO ] La rama fix/task-164-regla-4d-seleccion no existe. Creandola desde develop...
+[2026-11-27 16:21:22] [OK   ] Rama fix/task-164-regla-4d-seleccion creada desde develop
+[2026-11-27 16:21:23] [OK   ] Rama activa final: fix/task-164-regla-4d-seleccion
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-164-regla-4d-seleccion)
+       RESULTADO : COMPLETADO
+       DURACION  : 12s
+       DETALLE   : rama fix/task-164-regla-4d-seleccion creada desde develop
+====================================================
+
+[2026-11-27 16:21:23] [FIN  ] FIN: create-fix (fix/task-164-regla-4d-seleccion) | resultado: COMPLETADO | duracion: 12s
+
+============================================================
+[2026-11-27 17:30:47] [INFO ] INICIO: update-fix (fix/task-164-regla-4d-seleccion desde develop)
+[2026-11-27 17:30:48] [OK   ] Conexion remota disponible (origin).
+[2026-11-27 17:30:49] [OK   ] Switched to branch develop
+[2026-11-27 17:30:51] [OK   ] Actualizamos develop
+[2026-11-27 17:30:52] [OK   ] Switched to branch fix/task-164-regla-4d-seleccion
+[2026-11-27 17:30:52] [OK   ] Update completado: develop -> fix/task-164-regla-4d-seleccion
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-164-regla-4d-seleccion desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-164-regla-4d-seleccion
+====================================================
+
+[2026-11-27 17:30:52] [FIN  ] FIN: update-fix (fix/task-164-regla-4d-seleccion desde develop) | resultado: COMPLETADO | duracion: 5s

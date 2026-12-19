@@ -1,26 +1,31 @@
 ---
-id: TASK-187a
+formato: 2
+id: "TASK-187a"
 titulo: "puerto y lecturas (45 min; criterios 7, 8, 9 en su mitad de planificar, 11 y la mitad del hash del 1) (parte a de TASK-187)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-187-transaccion-vuelta-atras-y-reanudacion-d"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1184592
 tokens_implementacion: 6965317
 tokens_revision: 1875677
-creado: 2026-12-11
-actualizado: 2026-12-11
-dependencias: [TASK-186]
+creado: "2026-12-11"
+actualizado: "2026-12-11"
+dependencias: ["TASK-186"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

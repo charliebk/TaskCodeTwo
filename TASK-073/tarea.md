@@ -1,26 +1,31 @@
 ---
-id: TASK-073
+formato: 2
+id: "TASK-073"
 titulo: "F1-15 ADR seleccion de skills, agentes y modelo por tarea y rol"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-073-f1-15-adr-seleccion-de-skills-agentes-y"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2497389
 tokens_implementacion: 38239146
 tokens_revision: 18975945
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-010, TASK-011]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-010", "TASK-011"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

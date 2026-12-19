@@ -1,26 +1,31 @@
 ---
-id: TASK-063b
+formato: 2
+id: "TASK-063b"
 titulo: "bloques de adopcion (uso, hecho a mano, sin clasificar) (parte b de TASK-063)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-063-f9-1-taskctl-actualizar-simular
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-063-f9-1-taskctl-actualizar-simular"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 623419
 tokens_implementacion: 10927069
 tokens_revision: 9882431
-creado: 2026-12-10
-actualizado: 2026-12-10
-dependencias: [TASK-063a]
+creado: "2026-12-10"
+actualizado: "2026-12-10"
+dependencias: ["TASK-063a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

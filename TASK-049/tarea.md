@@ -1,26 +1,31 @@
 ---
-id: TASK-049
+formato: 2
+id: "TASK-049"
 titulo: "F6-3 Revisor en CI con las skills de dominio de la 0.16"
-tipo: feature
+tipo: "feature"
 sprint: 6
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-049-f6-3-revisor-en-ci-con-las-skills-de-dom"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 998648
 tokens_implementacion: 45593290
 tokens_revision: 6840056
-creado: 2026-11-14
-actualizado: 2026-11-20
-dependencias: [TASK-044, TASK-048]
+creado: "2026-11-14"
+actualizado: "2026-11-20"
+dependencias: ["TASK-044", "TASK-048"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

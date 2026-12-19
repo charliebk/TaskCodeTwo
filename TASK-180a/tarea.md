@@ -1,26 +1,31 @@
 ---
-id: TASK-180a
+formato: 2
+id: "TASK-180a"
 titulo: "tc2 carril y workflow que publica el check carril (parte a de TASK-180)"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [seguimiento-h7]
+etiquetas: ["seguimiento-h7"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-180-publicar-el-check-carril-en-ci
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-180-publicar-el-check-carril-en-ci"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 11142793
 tokens_revision: 5896011
-creado: 2026-12-02
-actualizado: 2026-12-09
+creado: "2026-12-02"
+actualizado: "2026-12-09"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

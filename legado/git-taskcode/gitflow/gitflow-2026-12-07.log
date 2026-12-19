@@ -1,0 +1,210 @@
+
+============================================================
+[2026-12-07 11:01:08] [INFO ] INICIO: update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop)
+[2026-12-07 11:01:10] [OK   ] Conexion remota disponible (origin).
+[2026-12-07 11:01:11] [OK   ] Switched to branch develop
+[2026-12-07 11:01:13] [OK   ] Actualizamos develop
+[2026-12-07 11:01:14] [OK   ] Switched to branch feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+[2026-12-07 11:01:14] [OK   ] Update completado: develop -> feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+
+[2026-12-07 11:01:14] [FIN  ] FIN: update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-07 13:45:00] [INFO ] INICIO: merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+[2026-12-07 13:45:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-07 13:45:03] [OK   ] Switched to branch develop
+[2026-12-07 13:45:05] [OK   ] Actualizamos develop
+  Commits: a85a374a docs(TASK-058b): autorrevision 4D ronda 1 con etiqueta correcta
+365f7f1d chore(TASK-058b): peticion de revision ronda 2
+449c35c6 docs(TASK-058b): informe ronda 1 con hallazgos corregidos
+a8a18e14 docs(TASK-058b): cita commit correccion ronda 2
+3053ac4e fix(TASK-058b): test % a la primera sobre con_revision
+254daf50 chore(TASK-058b): peticion de revision ronda 1
+4e40c6fe fix(TASK-058b): clippy en metricas hallazgos
+d046bb14 style(TASK-058b): cargo fmt
+07e62a08 docs(TASK-058b): autorrevision 4D con commit
+df19850c feat(TASK-058b): hallazgos por severidad y a la primera en tc2 metricas
+b03dbc31 chore(TASK-058b): tarea en curso
+4b3047cf merge(TASK-058b): develop en feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal para seguir con la parte
+ crates/tc2/src/i18n/catalogo/metricas.rs           |   16 +-
+ crates/tc2/src/lote/informe.rs                     |    3 +
+ crates/tc2/src/metricas/agregado.rs                |   57 +-
+ crates/tc2/src/metricas/fila.rs                    |  122 +-
+ crates/tc2/src/metricas/fuente.rs                  |   53 +-
+ crates/tc2/src/metricas/hallazgos.rs               |  475 ++++++++
+ crates/tc2/src/metricas/mod.rs                     |   85 +-
+ crates/tc2/tests/metricas.rs                       |   48 +-
+ tareas/01-en-diseno/TASK-058b/tarea.md             |   46 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-058b/planificacion/plan-final.md          |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   76 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1171 ++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  140 +++
+ tareas/03-en-revision/TASK-058b/tarea.md           |   64 ++
+ 16 files changed, 2296 insertions(+), 88 deletions(-)
+[2026-12-07 13:45:06] [OK   ] Merge completado: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-12-07 13:45:07] [FIN  ] FIN: merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-12-07 14:47:53] [INFO ] INICIO: create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+[2026-12-07 14:47:55] [OK   ] Conexion remota disponible (origin).
+[2026-12-07 14:47:56] [INFO ] Ya estamos en develop.
+[2026-12-07 14:47:57] [OK   ] Actualizamos develop
+[2026-12-07 14:47:58] [INFO ] La rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal ya existe localmente. Cambiando a ella...
+[2026-12-07 14:47:58] [OK   ] Switched to branch feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+[2026-12-07 14:47:58] [OK   ] Rama activa final: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal creada desde develop
+====================================================
+
+[2026-12-07 14:47:58] [FIN  ] FIN: create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-07 19:17:33] [INFO ] INICIO: update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop)
+[2026-12-07 19:17:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-07 19:17:39] [OK   ] Switched to branch develop
+[2026-12-07 19:17:42] [OK   ] Actualizamos develop
+[2026-12-07 19:17:45] [OK   ] Switched to branch feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+[2026-12-07 19:17:46] [OK   ] Update completado: develop -> feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 14s
+       DETALLE   : develop integrado en feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+
+[2026-12-07 19:17:46] [FIN  ] FIN: update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop) | resultado: COMPLETADO | duracion: 14s
+
+============================================================
+[2026-12-07 20:44:23] [INFO ] INICIO: merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+[2026-12-07 20:44:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-07 20:44:25] [OK   ] Switched to branch develop
+[2026-12-07 20:44:26] [OK   ] Actualizamos develop
+  Commits: c0682a5e chore(TASK-058c): peticion de revision ronda 2
+45f8c75e docs(TASK-058c): veredicto de la ronda 1 a cambios-solicitados por el IMPORTANTE
+3c3ee7b5 docs(TASK-058c): estado corregido en el informe de la ronda 1
+3d3b11f0 docs(TASK-058c): correcciones de la ronda 1 y autorrevision
+68c4e97f fix(TASK-058c): CI por repo lee cada rama una vez y no da 0 sin dato
+20eb7069 chore(TASK-058c): peticion de revision ronda 1
+f4b2224b docs(TASK-058c): autorrevision rust-wasm-reviewer
+951833b5 docs(TASK-058c): autorrevision 4D con commit
+e2d93bb7 feat(TASK-058c): minutos de CI repetidos via Plataforma en tc2 metricas
+69f7de40 chore(TASK-058c): tarea en curso
+bdb1a795 merge(TASK-058c): develop en feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal para seguir con la parte
+ crates/tc2/src/i18n/catalogo/metricas.rs           |  12 +
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   4 +
+ crates/tc2/src/metricas/ci.rs                      | 142 ++++
+ crates/tc2/src/metricas/fuente.rs                  |  27 +-
+ crates/tc2/src/metricas/mod.rs                     | 310 ++++++-
+ crates/tc2/src/plataforma/github.rs                |  78 +-
+ crates/tc2/src/plataforma/mod.rs                   |  17 +
+ crates/tc2/tests/metricas.rs                       |  18 +
+ crates/tc2/tests/plataforma.rs                     |  91 +++
+ tareas/01-en-diseno/TASK-058c/tarea.md             |  46 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-058c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  68 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 896 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 325 ++++++++
+ tareas/03-en-revision/TASK-058c/tarea.md           |  66 ++
+ 17 files changed, 2051 insertions(+), 77 deletions(-)
+[2026-12-07 20:44:27] [OK   ] Merge completado: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-12-07 20:44:27] [FIN  ] FIN: merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-07 21:42:00] [INFO ] INICIO: create-feature (feature/task-060-f8-3-ciclo-de-iteracion)
+[2026-12-07 21:42:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-07 21:42:03] [INFO ] Ya estamos en develop.
+[2026-12-07 21:42:03] [OK   ] Actualizamos develop
+[2026-12-07 21:42:04] [INFO ] La rama feature/task-060-f8-3-ciclo-de-iteracion no existe. Creandola desde develop...
+[2026-12-07 21:42:04] [OK   ] Rama feature/task-060-f8-3-ciclo-de-iteracion creada desde develop
+[2026-12-07 21:42:04] [OK   ] Rama activa final: feature/task-060-f8-3-ciclo-de-iteracion
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-060-f8-3-ciclo-de-iteracion)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-060-f8-3-ciclo-de-iteracion creada desde develop
+====================================================
+
+[2026-12-07 21:42:04] [FIN  ] FIN: create-feature (feature/task-060-f8-3-ciclo-de-iteracion) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-07 22:57:09] [INFO ] INICIO: update-feature (feature/task-060-f8-3-ciclo-de-iteracion desde develop)
+[2026-12-07 22:57:10] [OK   ] Conexion remota disponible (origin).
+[2026-12-07 22:57:11] [OK   ] Switched to branch develop
+[2026-12-07 22:57:16] [OK   ] Actualizamos develop
+[2026-12-07 22:57:18] [OK   ] Switched to branch feature/task-060-f8-3-ciclo-de-iteracion
+[2026-12-07 22:57:18] [OK   ] Update completado: develop -> feature/task-060-f8-3-ciclo-de-iteracion
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-060-f8-3-ciclo-de-iteracion desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 9s
+       DETALLE   : develop integrado en feature/task-060-f8-3-ciclo-de-iteracion
+====================================================
+
+[2026-12-07 22:57:18] [FIN  ] FIN: update-feature (feature/task-060-f8-3-ciclo-de-iteracion desde develop) | resultado: COMPLETADO | duracion: 9s
+
+============================================================
+[2026-12-07 23:52:32] [INFO ] INICIO: merge-feature -> develop (feature/task-060-f8-3-ciclo-de-iteracion)
+[2026-12-07 23:52:33] [OK   ] Conexion remota disponible (origin).
+[2026-12-07 23:52:34] [OK   ] Switched to branch develop
+[2026-12-07 23:52:35] [OK   ] Actualizamos develop
+  Commits: 8740cfe7 chore(TASK-060a): peticion de revision ronda 2
+c188f2c4 docs(TASK-060a): estados de la ronda 1 y autorrevision de la ronda 2
+7edc2d4c fix(TASK-060a): correcciones de la ronda 1 (CI parcial, hallazgos por tarea, tests de salida)
+0effb6b7 docs(TASK-060a): informe y veredicto de la ronda 1 (cambios-solicitados por los IMPORTANTES)
+903e5c15 chore(TASK-060a): peticion de revision ronda 1
+39144636 docs(TASK-060a): constancia de autorrevision
+032ea53d docs(TASK-060a): autorrevision 4D
+42187fd6 test(TASK-060a): el carril del frontmatter llega a la fila
+e7e7c5ce feat(TASK-060a): tc2 metricas --informe, version frente a la anterior y auditorias
+7353fdff chore(TASK-060a): tarea en curso
+ crates/distribucion/src/lib.rs                     |   7 +
+ crates/tc2/src/i18n/catalogo/metricas.rs           |  16 +-
+ crates/tc2/src/lote/informe.rs                     |   1 +
+ crates/tc2/src/metricas/agregado.rs                |   3 +-
+ crates/tc2/src/metricas/fila.rs                    |  16 +-
+ crates/tc2/src/metricas/informe.rs                 | 542 ++++++++++++
+ crates/tc2/src/metricas/mod.rs                     | 249 +++++-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-060a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  60 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 955 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 455 ++++++++++
+ .../TASK-060a/tarea.md                             |  21 +-
+ 14 files changed, 2343 insertions(+), 10 deletions(-)
+[2026-12-07 23:52:36] [OK   ] Merge completado: feature/task-060-f8-3-ciclo-de-iteracion -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-060-f8-3-ciclo-de-iteracion)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-07 23:52:36] [FIN  ] FIN: merge-feature -> develop (feature/task-060-f8-3-ciclo-de-iteracion) | resultado: COMPLETADO | duracion: 4s

@@ -1,26 +1,31 @@
 ---
-id: TASK-154
+formato: 2
+id: "TASK-154"
 titulo: "Regla 4D: Capa de ordenes de git y estado"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-154-regla-4d-capa-de-ordenes-de-git-y-estado
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-154-regla-4d-capa-de-ordenes-de-git-y-estado"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 263817
 tokens_implementacion: 25000270
 tokens_revision: 12450513
-creado: 2026-11-26
-actualizado: 2026-11-26
+creado: "2026-11-26"
+actualizado: "2026-11-26"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

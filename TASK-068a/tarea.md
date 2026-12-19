@@ -1,26 +1,31 @@
 ---
-id: TASK-068a
+formato: 2
+id: "TASK-068a"
 titulo: "encargo y auditoria volcada sin retocar (parte a de TASK-068)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-068-f9-6-auditoria-externa-repetida-con-el-m
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-068-f9-6-auditoria-externa-repetida-con-el-m"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 198207
 tokens_implementacion: 13198533
 tokens_revision: 785310
-creado: 2026-11-14
-actualizado: 2026-12-13
-dependencias: [TASK-188, TASK-067b]
+creado: "2026-11-14"
+actualizado: "2026-12-13"
+dependencias: ["TASK-188", "TASK-067b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

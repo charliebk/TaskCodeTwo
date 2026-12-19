@@ -1,26 +1,31 @@
 ---
-id: TASK-082
+formato: 2
+id: "TASK-082"
 titulo: "F3-11 Aviso de solape entre tareas en curso"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-082-f3-11-aviso-de-solape-entre-tareas-en-cu"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 651332
 tokens_implementacion: 42002552
 tokens_revision: 5037541
-creado: 2026-11-14
-actualizado: 2026-11-18
-dependencias: [TASK-033]
+creado: "2026-11-14"
+actualizado: "2026-11-18"
+dependencias: ["TASK-033"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

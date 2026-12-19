@@ -1,26 +1,31 @@
 ---
-id: TASK-067a
+formato: 2
+id: "TASK-067a"
 titulo: "catalogo comun y ningun contenido hostil ejecuta codigo (parte a de TASK-067)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-067-f9-5-prueba-de-seguridad
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-067-f9-5-prueba-de-seguridad"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2985780
 tokens_implementacion: 21065816
 tokens_revision: 5721835
-creado: 2026-11-14
-actualizado: 2026-12-13
-dependencias: [TASK-053]
+creado: "2026-11-14"
+actualizado: "2026-12-13"
+dependencias: ["TASK-053"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

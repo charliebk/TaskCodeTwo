@@ -1,26 +1,31 @@
 ---
-id: TASK-020
+formato: 2
+id: "TASK-020"
 titulo: "F2-5 Modelo de tarea y parser/serializador de frontmatter YAML valido"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-020-f2-5-modelo-de-tarea-y-parser-serializad
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-020-f2-5-modelo-de-tarea-y-parser-serializad"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 325030
 tokens_implementacion: 11473406
 tokens_revision: 8564420
-creado: 2026-11-14
-actualizado: 2026-11-15
-dependencias: [TASK-010]
+creado: "2026-11-14"
+actualizado: "2026-11-15"
+dependencias: ["TASK-010"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

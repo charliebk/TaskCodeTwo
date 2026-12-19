@@ -1,26 +1,31 @@
 ---
-id: TASK-054a
+formato: 2
+id: "TASK-054a"
 titulo: "modelo de puertas y operacion Terminar (parte a de TASK-054)"
-tipo: feature
+tipo: "feature"
 sprint: 7
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-054-f7-1-finish-merge-en-develop-por-la-cola"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2552147
 tokens_implementacion: 7006048
 tokens_revision: 2852456
-creado: 2026-11-14
-actualizado: 2026-12-02
-dependencias: [TASK-018, TASK-051]
+creado: "2026-11-14"
+actualizado: "2026-12-02"
+dependencias: ["TASK-018", "TASK-051"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

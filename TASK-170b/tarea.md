@@ -1,26 +1,31 @@
 ---
-id: TASK-170b
+formato: 2
+id: "TASK-170b"
 titulo: "autorrevision 4D exigida en review y Disfraz mas estricto (parte b de TASK-170)"
-tipo: feature
+tipo: "feature"
 sprint: 7
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2418635
 tokens_implementacion: 13913793
 tokens_revision: 18986402
-creado: 2026-12-02
-actualizado: 2026-12-02
-dependencias: [TASK-170a]
+creado: "2026-12-02"
+actualizado: "2026-12-02"
+dependencias: ["TASK-170a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-010
+formato: 2
+id: "TASK-010"
 titulo: "F1-9 ADR formato de tarea, plan y especificacion"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-010-f1-9-adr-formato-de-tarea-plan-y-especif"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1050188
 tokens_implementacion: 9014804
 tokens_revision: 2277712
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-002]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-002"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

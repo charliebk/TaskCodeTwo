@@ -1,26 +1,31 @@
 ---
-id: TASK-094
+formato: 2
+id: "TASK-094"
 titulo: "F1-18 ADR hito de decisiones (ADR) en init y en actualizar"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-094-f1-18-adr-hito-de-decisiones-adr-en-init"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1163455
 tokens_implementacion: 23629272
 tokens_revision: 5676796
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-012, TASK-013]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-012", "TASK-013"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

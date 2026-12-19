@@ -1,26 +1,31 @@
 ---
-id: TASK-180b
+formato: 2
+id: "TASK-180b"
 titulo: "el check carril impone las puertas del carril (parte b de TASK-180)"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [seguimiento-h7]
+etiquetas: ["seguimiento-h7"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: planificada
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: fix/task-180-publicar-el-check-carril-en-ci
+rama: "fix/task-180-publicar-el-check-carril-en-ci"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-12-09
-actualizado: 2026-12-09
-dependencias: [TASK-180a]
+creado: "2026-12-09"
+actualizado: "2026-12-09"
+dependencias: ["TASK-180a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

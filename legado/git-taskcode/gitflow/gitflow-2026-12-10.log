@@ -1,0 +1,769 @@
+
+============================================================
+[2026-12-10 00:15:37] [INFO ] INICIO: merge-feature -> develop (feature/task-177-medicion-de-la-regla-4d-entre-auditorias)
+[2026-12-10 00:15:38] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 00:15:39] [OK   ] Switched to branch develop
+[2026-12-10 00:15:41] [OK   ] Actualizamos develop
+  Commits: 79f7b9c4 chore(TASK-177): verificacion ligera ronda 2
+e1f936b6 fix(TASK-177): ronda 2, ruta con texto tras la linea e ID vacio
+f840ee46 chore(TASK-177): peticion de revision ronda 2
+aea55fd1 chore(TASK-177): informes de la ronda 1 y autorrevision de las correcciones
+13355c93 test(TASK-177): ronda 1, ruta con dos puntos y sin linea
+127b4929 fix(TASK-177): ronda 1, el ID propio no cuenta como cita, BOM, rutas sin linea y tests de uno a uno
+3927b9b3 fix(TASK-177): ronda 1, una fila que cita varios IDs anteriores los deja todos abiertos
+6ae5164a chore(TASK-177): peticion de revision ronda 1
+57021fda chore(TASK-177): autorrevision del arreglo
+f055ffa6 fix(TASK-177): motivo de uso propio de auditorias en el test de despacho
+bdf0677d chore(TASK-177): autorrevision de calidad
+ba866515 chore(TASK-177): autorrevision
+59cb2ac6 feat(TASK-177): tc2 hallazgos auditorias compara dos auditorias 4D por D
+f610e3ea chore(TASK-177): tarea en curso
+ crates/tc2/src/hallazgos/orden.rs                  |  47 ++-
+ crates/tc2/src/i18n/catalogo/hallazgos.rs          |   8 +-
+ crates/tc2/src/regla4d/auditoria.rs                | 338 +++++++++++++++
+ crates/tc2/src/regla4d/mod.rs                      |   4 +-
+ crates/tc2/tests/hallazgos.rs                      |  67 +++
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ tareas/01-en-diseno/TASK-177/tarea.md              |  38 --
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-177/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  45 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  62 +++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 117 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 464 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 353 ++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 353 ++++++++++++++++
+ tareas/03-en-revision/TASK-177/tarea.md            |  66 +++
+ 19 files changed, 1977 insertions(+), 45 deletions(-)
+[2026-12-10 00:15:42] [OK   ] Merge completado: feature/task-177-medicion-de-la-regla-4d-entre-auditorias -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-177-medicion-de-la-regla-4d-entre-auditorias)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 14 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 00:15:42] [FIN  ] FIN: merge-feature -> develop (feature/task-177-medicion-de-la-regla-4d-entre-auditorias) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 00:17:27] [INFO ] INICIO: create-feature (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i)
+[2026-12-10 00:17:28] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 00:17:30] [INFO ] Ya estamos en develop.
+[2026-12-10 00:17:31] [OK   ] Actualizamos develop
+[2026-12-10 00:17:31] [INFO ] La rama feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i no existe. Creandola desde develop...
+[2026-12-10 00:17:31] [OK   ] Rama feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i creada desde develop
+[2026-12-10 00:17:32] [OK   ] Rama activa final: feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i creada desde develop
+====================================================
+
+[2026-12-10 00:17:32] [FIN  ] FIN: create-feature (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 01:11:35] [INFO ] INICIO: update-feature (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i desde develop)
+[2026-12-10 01:11:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 01:11:38] [OK   ] Switched to branch develop
+[2026-12-10 01:11:39] [OK   ] Actualizamos develop
+[2026-12-10 01:11:40] [OK   ] Switched to branch feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i
+[2026-12-10 01:11:40] [OK   ] Update completado: develop -> feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i
+====================================================
+
+[2026-12-10 01:11:40] [FIN  ] FIN: update-feature (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 02:27:17] [INFO ] INICIO: merge-feature -> develop (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i)
+[2026-12-10 02:27:18] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 02:27:20] [OK   ] Switched to branch develop
+[2026-12-10 02:27:21] [OK   ] Actualizamos develop
+  Commits: 2dd9f6dc chore(TASK-178): verificacion ligera ronda 2
+be4966f6 test(TASK-178): ronda 2, el texto de la seccion de candidatos
+e9acdde2 chore(TASK-178): peticion de revision ronda 2
+6357edca chore(TASK-178): informes de la ronda 1 y autorrevision
+c10e45a1 fix(TASK-178): ronda 1, el lint protege el criterio 2 del workflow
+ec02f162 fix(TASK-178): ronda 1, cerca de los candidatos probada y candidatos=si de las partes
+b2d5b0fd chore(TASK-178): peticion de revision ronda 1
+213478ee chore(TASK-178): autorrevision
+d83b47e9 test(TASK-178): merge-base del head y la opcion --head por la CLI
+6e0791fa feat(TASK-178): candidatos 4D del head del PR en el prompt del revisor IA
+286a5457 chore(TASK-178): tarea en curso
+ .github/workflows/revision-ia.yml                  |  10 +-
+ crates/tc2/src/git/diff.rs                         |  80 +--
+ crates/tc2/src/hallazgos/mod.rs                    |   1 +
+ crates/tc2/src/hallazgos/orden.rs                  | 136 ++++-
+ crates/tc2/src/hallazgos/prompt.rs                 |  40 ++
+ crates/tc2/src/i18n/catalogo/hallazgos.rs          |   4 +-
+ crates/tc2/tests/hallazgos.rs                      |  33 ++
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ tareas/01-en-diseno/TASK-178/tarea.md              |  38 --
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-178/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  47 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  49 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  31 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 129 +++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 569 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 242 +++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 241 +++++++++
+ tareas/03-en-revision/TASK-178/tarea.md            |  65 +++
+ xtask/src/workflows.rs                             |  56 +-
+ 22 files changed, 1705 insertions(+), 98 deletions(-)
+[2026-12-10 02:27:22] [OK   ] Merge completado: feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 02:27:22] [FIN  ] FIN: merge-feature -> develop (feature/task-178-candidatos-4d-en-el-prompt-del-revisor-i) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 02:28:46] [INFO ] INICIO: create-fix (fix/task-179-descartar-el-codigo-movido-en-los-candid)
+[2026-12-10 02:28:48] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 02:28:49] [INFO ] Ya estamos en develop.
+[2026-12-10 02:28:50] [OK   ] Actualizamos develop
+[2026-12-10 02:28:51] [INFO ] La rama fix/task-179-descartar-el-codigo-movido-en-los-candid no existe. Creandola desde develop...
+[2026-12-10 02:28:52] [OK   ] Rama fix/task-179-descartar-el-codigo-movido-en-los-candid creada desde develop
+[2026-12-10 02:28:52] [OK   ] Rama activa final: fix/task-179-descartar-el-codigo-movido-en-los-candid
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-179-descartar-el-codigo-movido-en-los-candid)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama fix/task-179-descartar-el-codigo-movido-en-los-candid creada desde develop
+====================================================
+
+[2026-12-10 02:28:52] [FIN  ] FIN: create-fix (fix/task-179-descartar-el-codigo-movido-en-los-candid) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-10 03:19:32] [INFO ] INICIO: update-fix (fix/task-179-descartar-el-codigo-movido-en-los-candid desde develop)
+[2026-12-10 03:19:34] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 03:19:35] [OK   ] Switched to branch develop
+[2026-12-10 03:19:36] [OK   ] Actualizamos develop
+[2026-12-10 03:19:37] [OK   ] Switched to branch fix/task-179-descartar-el-codigo-movido-en-los-candid
+[2026-12-10 03:19:37] [OK   ] Update completado: develop -> fix/task-179-descartar-el-codigo-movido-en-los-candid
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-179-descartar-el-codigo-movido-en-los-candid desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-179-descartar-el-codigo-movido-en-los-candid
+====================================================
+
+[2026-12-10 03:19:37] [FIN  ] FIN: update-fix (fix/task-179-descartar-el-codigo-movido-en-los-candid desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 03:49:36] [INFO ] INICIO: merge-fix -> develop (fix/task-179-descartar-el-codigo-movido-en-los-candid)
+[2026-12-10 03:49:37] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 03:49:39] [OK   ] Switched to branch develop
+[2026-12-10 03:49:40] [OK   ] Actualizamos develop
+  Commits: 415f3c54 chore(TASK-179): peticion de revision ronda 1
+ae440236 chore(TASK-179): autorrevision
+3ae7e004 test(TASK-179): empate por ruta y fichero modificado que no es borrado
+32635758 fix(TASK-179): el destino de lo movido sale de los borrados, no del -M de git
+0978c05f chore(TASK-179): tarea en curso
+ crates/tc2/src/git/diff.rs                         |  37 +--
+ crates/tc2/src/git/mod.rs                          |   2 +-
+ crates/tc2/src/hallazgos/orden.rs                  |  52 ++-
+ crates/tc2/src/regla4d/duplicacion.rs              |  98 ++++++
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-179/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 356 +++++++++++++++++++++
+ .../TASK-179/tarea.md                              |  18 +-
+ 9 files changed, 555 insertions(+), 36 deletions(-)
+[2026-12-10 03:49:41] [OK   ] Merge completado: fix/task-179-descartar-el-codigo-movido-en-los-candid -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-179-descartar-el-codigo-movido-en-los-candid)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 03:49:41] [FIN  ] FIN: merge-fix -> develop (fix/task-179-descartar-el-codigo-movido-en-los-candid) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 03:50:24] [INFO ] INICIO: create-fix (fix/task-181-helper-comun-del-parseo-del-id-de-tarea)
+[2026-12-10 03:50:25] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 03:50:26] [INFO ] Ya estamos en develop.
+[2026-12-10 03:50:27] [OK   ] Actualizamos develop
+[2026-12-10 03:50:28] [INFO ] La rama fix/task-181-helper-comun-del-parseo-del-id-de-tarea no existe. Creandola desde develop...
+[2026-12-10 03:50:28] [OK   ] Rama fix/task-181-helper-comun-del-parseo-del-id-de-tarea creada desde develop
+[2026-12-10 03:50:28] [OK   ] Rama activa final: fix/task-181-helper-comun-del-parseo-del-id-de-tarea
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-181-helper-comun-del-parseo-del-id-de-tarea)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-181-helper-comun-del-parseo-del-id-de-tarea creada desde develop
+====================================================
+
+[2026-12-10 03:50:28] [FIN  ] FIN: create-fix (fix/task-181-helper-comun-del-parseo-del-id-de-tarea) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-10 04:29:57] [INFO ] INICIO: update-fix (fix/task-181-helper-comun-del-parseo-del-id-de-tarea desde develop)
+[2026-12-10 04:29:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 04:29:59] [OK   ] Switched to branch develop
+[2026-12-10 04:30:00] [OK   ] Actualizamos develop
+[2026-12-10 04:30:01] [OK   ] Switched to branch fix/task-181-helper-comun-del-parseo-del-id-de-tarea
+[2026-12-10 04:30:01] [OK   ] Update completado: develop -> fix/task-181-helper-comun-del-parseo-del-id-de-tarea
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-181-helper-comun-del-parseo-del-id-de-tarea desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-181-helper-comun-del-parseo-del-id-de-tarea
+====================================================
+
+[2026-12-10 04:30:01] [FIN  ] FIN: update-fix (fix/task-181-helper-comun-del-parseo-del-id-de-tarea desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-10 05:30:15] [INFO ] INICIO: merge-fix -> develop (fix/task-181-helper-comun-del-parseo-del-id-de-tarea)
+[2026-12-10 05:30:16] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 05:30:17] [OK   ] Switched to branch develop
+[2026-12-10 05:30:19] [OK   ] Actualizamos develop
+  Commits: 0197463d chore(TASK-181): peticion de revision ronda 2
+78dcf2e6 chore(TASK-181): ronda 1 con cambios solicitados
+bcc30dab fix(TASK-181): argumentos-de-mas antes del id en id_unico; pausa y plan con id_primero
+f1f3f260 chore(TASK-181): peticion de revision ronda 1
+07c440ce chore(TASK-181): autorrevision
+d88216ca fix(TASK-181): id_primero e id_unico para el [id] de las ordenes
+78ff56a1 chore(TASK-181): tarea en curso
+ crates/tc2/src/auto/mod.rs                         |   8 +-
+ crates/tc2/src/ciclo/mod.rs                        |  59 ++--
+ crates/tc2/src/plan/mod.rs                         |  21 +-
+ crates/tc2/src/revision/mod.rs                     |   8 +-
+ crates/tc2/src/tarea/mod.rs                        |   4 +-
+ crates/tc2/src/tarea/modelo.rs                     |  41 ++-
+ crates/tc2/src/terminar/mod.rs                     |   8 +-
+ crates/tc2/src/toma/mod.rs                         |   8 +-
+ tareas/01-en-diseno/TASK-181/tarea.md              |  38 ---
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-181/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  43 +++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 339 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 181 +++++++++++
+ tareas/03-en-revision/TASK-181/tarea.md            |  55 ++++
+ 16 files changed, 735 insertions(+), 106 deletions(-)
+[2026-12-10 05:30:20] [OK   ] Merge completado: fix/task-181-helper-comun-del-parseo-del-id-de-tarea -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-181-helper-comun-del-parseo-del-id-de-tarea)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 05:30:20] [FIN  ] FIN: merge-fix -> develop (fix/task-181-helper-comun-del-parseo-del-id-de-tarea) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 05:31:26] [INFO ] INICIO: create-fix (fix/task-182-helper-de-test-para-convertir-listas-de)
+[2026-12-10 05:31:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 05:31:28] [INFO ] Ya estamos en develop.
+[2026-12-10 05:31:29] [OK   ] Actualizamos develop
+[2026-12-10 05:31:29] [INFO ] La rama fix/task-182-helper-de-test-para-convertir-listas-de no existe. Creandola desde develop...
+[2026-12-10 05:31:30] [OK   ] Rama fix/task-182-helper-de-test-para-convertir-listas-de creada desde develop
+[2026-12-10 05:31:30] [OK   ] Rama activa final: fix/task-182-helper-de-test-para-convertir-listas-de
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-182-helper-de-test-para-convertir-listas-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-182-helper-de-test-para-convertir-listas-de creada desde develop
+====================================================
+
+[2026-12-10 05:31:30] [FIN  ] FIN: create-fix (fix/task-182-helper-de-test-para-convertir-listas-de) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-10 06:17:37] [INFO ] INICIO: update-fix (fix/task-182-helper-de-test-para-convertir-listas-de desde develop)
+[2026-12-10 06:17:39] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 06:17:40] [OK   ] Switched to branch develop
+[2026-12-10 06:17:42] [OK   ] Actualizamos develop
+[2026-12-10 06:17:44] [OK   ] Switched to branch fix/task-182-helper-de-test-para-convertir-listas-de
+[2026-12-10 06:17:44] [OK   ] Update completado: develop -> fix/task-182-helper-de-test-para-convertir-listas-de
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-182-helper-de-test-para-convertir-listas-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : develop integrado en fix/task-182-helper-de-test-para-convertir-listas-de
+====================================================
+
+[2026-12-10 06:17:44] [FIN  ] FIN: update-fix (fix/task-182-helper-de-test-para-convertir-listas-de desde develop) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-12-10 07:24:29] [INFO ] INICIO: merge-fix -> develop (fix/task-182-helper-de-test-para-convertir-listas-de)
+[2026-12-10 07:24:30] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 07:24:32] [OK   ] Switched to branch develop
+[2026-12-10 07:24:33] [OK   ] Actualizamos develop
+  Commits: 3e3785c8 chore(TASK-182): peticion de revision ronda 2
+f826c5f9 chore(TASK-182): ronda 1, correccion de menores a verificar
+cdf2d6da fix(TASK-182): cadenas tambien en las conversiones en linea de los tests (MEN-1 y MEN-2)
+e80c7735 chore(TASK-182): peticion de revision ronda 1
+1d717ed0 chore(TASK-182): autorrevision
+4dedf9a7 fix(TASK-182): crate::prueba::cadenas sustituye el helper de test repetido
+509ffb43 chore(TASK-182): tarea en curso
+ crates/tc2/src/actualizar_cli.rs                   |   2 +-
+ crates/tc2/src/alta.rs                             |   8 +-
+ crates/tc2/src/desinstalar/mod.rs                  |   2 +-
+ crates/tc2/src/doctor/mod.rs                       |   2 +-
+ crates/tc2/src/doctor/plataforma.rs                |   2 +-
+ crates/tc2/src/doctor/recursos.rs                  |   4 +-
+ crates/tc2/src/estado/tareas.rs                    |   2 +-
+ crates/tc2/src/grafo.rs                            |   6 +-
+ crates/tc2/src/hallazgos/ronda.rs                  |   4 +-
+ crates/tc2/src/importar/mod.rs                     |   4 +-
+ crates/tc2/src/init/mod.rs                         |   2 +-
+ crates/tc2/src/instalacion.rs                      |   2 +-
+ crates/tc2/src/lib.rs                              |   2 +
+ crates/tc2/src/lote/mod.rs                         |   4 +-
+ crates/tc2/src/lote/paso.rs                        |   4 +-
+ crates/tc2/src/lote/planificar.rs                  |   2 +-
+ crates/tc2/src/metricas/acierto.rs                 |   4 +-
+ crates/tc2/src/metricas/informe.rs                 |   2 +-
+ crates/tc2/src/metricas/mod.rs                     |   4 +-
+ crates/tc2/src/plan/heuristica.rs                  |   6 +-
+ crates/tc2/src/plan/mod.rs                         |   2 +-
+ crates/tc2/src/plan/operacion.rs                   |   2 +-
+ crates/tc2/src/plan/roles.rs                       |   4 +-
+ crates/tc2/src/progreso/lote.rs                    |   4 +-
+ crates/tc2/src/prueba.rs                           |   7 +
+ crates/tc2/src/regla4d/alcance.rs                  |   4 +-
+ crates/tc2/src/release/changelog.rs                |   4 +-
+ crates/tc2/src/revision/operacion.rs               |   6 +-
+ crates/tc2/src/roadmap/mod.rs                      |   2 +-
+ crates/tc2/src/seleccion/dominios.rs               |   4 +-
+ crates/tc2/src/seleccion/mod.rs                    |   6 +-
+ crates/tc2/src/siguiente.rs                        |   2 +-
+ crates/tc2/src/solape.rs                           |   4 +-
+ crates/tc2/src/tarea/modelo.rs                     |   2 +-
+ crates/tc2/src/toma/operacion.rs                   |   2 +-
+ tareas/01-en-diseno/TASK-182/tarea.md              |  38 --
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-182/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  49 +++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 439 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 344 ++++++++++++++++
+ tareas/03-en-revision/TASK-182/tarea.md            |  54 +++
+ 43 files changed, 967 insertions(+), 108 deletions(-)
+[2026-12-10 07:24:37] [OK   ] Merge completado: fix/task-182-helper-de-test-para-convertir-listas-de -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-182-helper-de-test-para-convertir-listas-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 8s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 07:24:37] [FIN  ] FIN: merge-fix -> develop (fix/task-182-helper-de-test-para-convertir-listas-de) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-12-10 07:25:51] [INFO ] INICIO: create-fix (fix/task-183-unificar-los-comparadores-de-globs)
+[2026-12-10 07:25:52] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 07:25:54] [INFO ] Ya estamos en develop.
+[2026-12-10 07:25:55] [OK   ] Actualizamos develop
+[2026-12-10 07:25:56] [INFO ] La rama fix/task-183-unificar-los-comparadores-de-globs no existe. Creandola desde develop...
+[2026-12-10 07:25:57] [OK   ] Rama fix/task-183-unificar-los-comparadores-de-globs creada desde develop
+[2026-12-10 07:25:57] [OK   ] Rama activa final: fix/task-183-unificar-los-comparadores-de-globs
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-183-unificar-los-comparadores-de-globs)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama fix/task-183-unificar-los-comparadores-de-globs creada desde develop
+====================================================
+
+[2026-12-10 07:25:57] [FIN  ] FIN: create-fix (fix/task-183-unificar-los-comparadores-de-globs) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-10 08:07:06] [INFO ] INICIO: update-fix (fix/task-183-unificar-los-comparadores-de-globs desde develop)
+[2026-12-10 08:07:07] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 08:07:08] [OK   ] Switched to branch develop
+[2026-12-10 08:07:10] [OK   ] Actualizamos develop
+[2026-12-10 08:07:12] [OK   ] Switched to branch fix/task-183-unificar-los-comparadores-de-globs
+[2026-12-10 08:07:12] [OK   ] Update completado: develop -> fix/task-183-unificar-los-comparadores-de-globs
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-183-unificar-los-comparadores-de-globs desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : develop integrado en fix/task-183-unificar-los-comparadores-de-globs
+====================================================
+
+[2026-12-10 08:07:12] [FIN  ] FIN: update-fix (fix/task-183-unificar-los-comparadores-de-globs desde develop) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-12-10 09:38:23] [INFO ] INICIO: merge-fix -> develop (fix/task-183-unificar-los-comparadores-de-globs)
+[2026-12-10 09:38:25] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 09:38:26] [OK   ] Switched to branch develop
+[2026-12-10 09:38:27] [OK   ] Actualizamos develop
+  Commits: 9bee1c60 chore(TASK-183): verificacion ligera ronda 1
+4688e787 test(TASK-183): el glob invalido de rutas_carril falla cerrado (MEN-1)
+e026677d chore(TASK-183): peticion de revision ronda 1
+1cc7d207 chore(TASK-183): autorrevision
+0870972e fix(TASK-183): crate::glob, el comparador comun de confianza, carril y seleccion
+2e5335ac chore(TASK-183): tarea en curso
+ crates/tc2/src/carril.rs                           |  16 +-
+ crates/tc2/src/confianza/cierre.rs                 |  26 +-
+ crates/tc2/src/config/validar.rs                   |   2 +-
+ crates/tc2/src/glob.rs                             |  68 ++++
+ crates/tc2/src/lib.rs                              |   1 +
+ crates/tc2/src/revision/operacion.rs               |   8 +-
+ crates/tc2/src/seleccion/dominios.rs               |   2 +-
+ crates/tc2/src/seleccion/mod.rs                    |  34 +-
+ tareas/01-en-diseno/TASK-183/tarea.md              |  38 ---
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-183/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 352 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-183/tarea.md            |  57 ++++
+ 14 files changed, 543 insertions(+), 89 deletions(-)
+[2026-12-10 09:38:30] [OK   ] Merge completado: fix/task-183-unificar-los-comparadores-de-globs -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-183-unificar-los-comparadores-de-globs)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 09:38:30] [FIN  ] FIN: merge-fix -> develop (fix/task-183-unificar-los-comparadores-de-globs) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-12-10 09:44:11] [INFO ] INICIO: create-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo)
+[2026-12-10 09:44:12] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 09:44:13] [INFO ] Ya estamos en develop.
+[2026-12-10 09:44:14] [OK   ] Actualizamos develop
+[2026-12-10 09:44:15] [INFO ] La rama feature/task-185-columna-modelo-en-coste-para-medir-el-mo no existe. Creandola desde develop...
+[2026-12-10 09:44:15] [OK   ] Rama feature/task-185-columna-modelo-en-coste-para-medir-el-mo creada desde develop
+[2026-12-10 09:44:15] [OK   ] Rama activa final: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-185-columna-modelo-en-coste-para-medir-el-mo creada desde develop
+====================================================
+
+[2026-12-10 09:44:15] [FIN  ] FIN: create-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-10 10:33:25] [INFO ] INICIO: update-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo desde develop)
+[2026-12-10 10:33:26] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 10:33:28] [OK   ] Switched to branch develop
+[2026-12-10 10:33:29] [OK   ] Actualizamos develop
+[2026-12-10 10:33:31] [OK   ] Switched to branch feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+[2026-12-10 10:33:31] [OK   ] Update completado: develop -> feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+====================================================
+
+[2026-12-10 10:33:31] [FIN  ] FIN: update-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-10 11:27:06] [INFO ] INICIO: merge-feature -> develop (feature/task-185-columna-modelo-en-coste-para-medir-el-mo)
+[2026-12-10 11:27:07] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 11:27:08] [OK   ] Switched to branch develop
+[2026-12-10 11:27:09] [OK   ] Actualizamos develop
+  Commits: a07c1b81 chore(TASK-185a): verificacion ligera ronda 1
+78e09c08 fix(TASK-185a): tabla de Modelos sin sus columnas no se toca; test de sesion con ruta (MEN-1 y MEN-2)
+4c442a10 chore(TASK-185a): peticion de revision ronda 1
+21dabab3 chore(TASK-185a): autorrevision
+0380bfc8 docs(TASK-185a): referencia con tc2 modelos
+024a3627 feat(TASK-185a): tc2 modelos anota el modelo de cada fuente de ## Coste
+91cac15f feat(TASK-185a): modelo de una transcripcion y transcripcion de un subagente
+be6998fb feat(TASK-185a): seccion ## Modelos en tarea.md
+0abb9616 chore(TASK-185a): tarea en curso
+ crates/tc2/src/ciclo/mod.rs                        |  34 +
+ crates/tc2/src/ciclo/modelos.rs                    | 235 ++++++
+ crates/tc2/src/i18n/catalogo/ciclo.rs              |   8 +
+ crates/tc2/src/lib.rs                              |  11 +-
+ crates/tc2/src/tarea/coste.rs                      |   2 +-
+ crates/tc2/src/tarea/mod.rs                        |   2 +
+ crates/tc2/src/tarea/modelos.rs                    | 221 ++++++
+ crates/tc2/src/transcripcion.rs                    | 165 +++-
+ docs/referencia.en.md                              |   9 +
+ docs/referencia.md                                 |   9 +
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-185a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 160 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 880 +++++++++++++++++++++
+ .../TASK-185a/tarea.md                             |  27 +-
+ 21 files changed, 1801 insertions(+), 18 deletions(-)
+[2026-12-10 11:27:11] [OK   ] Merge completado: feature/task-185-columna-modelo-en-coste-para-medir-el-mo -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-185-columna-modelo-en-coste-para-medir-el-mo)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 11:27:11] [FIN  ] FIN: merge-feature -> develop (feature/task-185-columna-modelo-en-coste-para-medir-el-mo) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 11:31:26] [INFO ] INICIO: create-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo)
+[2026-12-10 11:31:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 11:31:28] [INFO ] Ya estamos en develop.
+[2026-12-10 11:31:29] [OK   ] Actualizamos develop
+[2026-12-10 11:31:29] [INFO ] La rama feature/task-185-columna-modelo-en-coste-para-medir-el-mo ya existe localmente. Cambiando a ella...
+[2026-12-10 11:31:30] [OK   ] Switched to branch feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+[2026-12-10 11:31:30] [OK   ] Rama activa final: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-185-columna-modelo-en-coste-para-medir-el-mo creada desde develop
+====================================================
+
+[2026-12-10 11:31:30] [FIN  ] FIN: create-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-10 12:08:56] [INFO ] INICIO: update-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo desde develop)
+[2026-12-10 12:08:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 12:08:59] [OK   ] Switched to branch develop
+[2026-12-10 12:09:01] [OK   ] Actualizamos develop
+[2026-12-10 12:09:03] [OK   ] Switched to branch feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+[2026-12-10 12:09:03] [OK   ] Update completado: develop -> feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : develop integrado en feature/task-185-columna-modelo-en-coste-para-medir-el-mo
+====================================================
+
+[2026-12-10 12:09:03] [FIN  ] FIN: update-feature (feature/task-185-columna-modelo-en-coste-para-medir-el-mo desde develop) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-12-10 13:01:05] [INFO ] INICIO: merge-feature -> develop (feature/task-185-columna-modelo-en-coste-para-medir-el-mo)
+[2026-12-10 13:01:06] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 13:01:08] [OK   ] Switched to branch develop
+[2026-12-10 13:01:09] [OK   ] Actualizamos develop
+  Commits: 1599d813 chore(TASK-185b): verificacion ligera ronda 1
+d6cb0724 fix(TASK-185b): manual en la fase deja el modelo anotado; fuente_modelo solo en la dimension modelo (MEN-1 y MEN-2)
+9e5265be chore(TASK-185b): peticion de revision ronda 1
+a17ea6fa chore(TASK-185b): autorrevision
+7ab0aa0b feat(TASK-185b): metricas --acierto usa el modelo usado de ## Modelos y dice de donde sale
+6dfd9316 chore(TASK-185b): tarea en curso
+1cb6249d merge(TASK-185b): develop en feature/task-185-columna-modelo-en-coste-para-medir-el-mo para seguir con la parte
+ crates/tc2/src/i18n/catalogo/metricas.rs           |   8 +-
+ crates/tc2/src/metricas/acierto.rs                 |  75 ++-
+ crates/tc2/src/metricas/mod.rs                     |  78 ++-
+ crates/tc2/src/tarea/mod.rs                        |   2 +-
+ crates/tc2/src/tarea/modelos.rs                    | 112 ++++-
+ crates/tc2/tests/metricas.rs                       |   4 +-
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-185b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 540 +++++++++++++++++++++
+ .../TASK-185b/tarea.md                             |  20 +-
+ 15 files changed, 830 insertions(+), 37 deletions(-)
+[2026-12-10 13:01:14] [OK   ] Merge completado: feature/task-185-columna-modelo-en-coste-para-medir-el-mo -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-185-columna-modelo-en-coste-para-medir-el-mo)
+       RESULTADO : COMPLETADO
+       DURACION  : 9s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 13:01:14] [FIN  ] FIN: merge-feature -> develop (feature/task-185-columna-modelo-en-coste-para-medir-el-mo) | resultado: COMPLETADO | duracion: 9s
+
+============================================================
+[2026-12-10 13:11:19] [INFO ] INICIO: create-feature (feature/task-063-f9-1-taskctl-actualizar-simular)
+[2026-12-10 13:11:21] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 13:11:22] [INFO ] Ya estamos en develop.
+[2026-12-10 13:11:23] [OK   ] Actualizamos develop
+[2026-12-10 13:11:24] [INFO ] La rama feature/task-063-f9-1-taskctl-actualizar-simular no existe. Creandola desde develop...
+[2026-12-10 13:11:24] [OK   ] Rama feature/task-063-f9-1-taskctl-actualizar-simular creada desde develop
+[2026-12-10 13:11:24] [OK   ] Rama activa final: feature/task-063-f9-1-taskctl-actualizar-simular
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-063-f9-1-taskctl-actualizar-simular)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-063-f9-1-taskctl-actualizar-simular creada desde develop
+====================================================
+
+[2026-12-10 13:11:24] [FIN  ] FIN: create-feature (feature/task-063-f9-1-taskctl-actualizar-simular) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 13:52:54] [INFO ] INICIO: update-feature (feature/task-063-f9-1-taskctl-actualizar-simular desde develop)
+[2026-12-10 13:52:56] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 13:52:57] [OK   ] Switched to branch develop
+[2026-12-10 13:52:59] [OK   ] Actualizamos develop
+[2026-12-10 13:53:01] [OK   ] Switched to branch feature/task-063-f9-1-taskctl-actualizar-simular
+[2026-12-10 13:53:01] [OK   ] Update completado: develop -> feature/task-063-f9-1-taskctl-actualizar-simular
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-063-f9-1-taskctl-actualizar-simular desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : develop integrado en feature/task-063-f9-1-taskctl-actualizar-simular
+====================================================
+
+[2026-12-10 13:53:02] [FIN  ] FIN: update-feature (feature/task-063-f9-1-taskctl-actualizar-simular desde develop) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-12-10 15:39:28] [INFO ] INICIO: merge-feature -> develop (feature/task-063-f9-1-taskctl-actualizar-simular)
+[2026-12-10 15:39:29] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 15:39:30] [OK   ] Switched to branch develop
+[2026-12-10 15:39:32] [OK   ] Actualizamos develop
+  Commits: 83196428 chore(TASK-063a): verificacion ligera ronda 2
+047f5c58 fix(TASK-063a): un solo aviso por accion y motivo de config tal cual (MEN-6 y MEN-7 de la ronda 2)
+124b644c chore(TASK-063a): peticion de revision ronda 2
+8fbe82da chore(TASK-063a): informes de la ronda 1 y autorrevision de las correcciones
+739ef4ca fix(TASK-063a): config 2.0 invalida se rechaza; id repetido y formato de la 0.16; textos de actualizar (ronda 1)
+1c0510c9 chore(TASK-063a): peticion de revision ronda 1
+d06c568e chore(TASK-063a): autorrevision
+4a6f40d0 refactor(TASK-063a): status sin entorno propio, el puerto ya fija GIT_OPTIONAL_LOCKS
+2bc93c2b refactor(TASK-063a): status sin entorno propio (el puerto ya fija GIT_OPTIONAL_LOCKS); test que no reescribe el indice
+d553e6c8 test(TASK-063a): actualizar sin argumentos es uso sin-simular
+5c7a6602 feat(TASK-063a): tc2 actualizar --simular con el plan de migracion como dato
+adeb6c57 chore(TASK-063a): tarea en curso
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |   8 +-
+ crates/tc2/src/lib.rs                              |   7 +
+ crates/tc2/src/migrar.rs                           | 411 ++++++++++++++++
+ crates/tc2/tests/actualizar_cli.rs                 |   5 +-
+ crates/tc2/tests/actualizar_proyecto.rs            | 246 ++++++++++
+ docs/referencia.en.md                              |   6 +-
+ docs/referencia.md                                 |   6 +-
+ tareas/01-en-diseno/TASK-063a/tarea.md             |  55 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-063a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  39 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  62 +++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 124 +++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 542 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 284 +++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 289 +++++++++++
+ tareas/03-en-revision/TASK-063a/tarea.md           |  77 +++
+ 19 files changed, 2150 insertions(+), 67 deletions(-)
+[2026-12-10 15:39:35] [OK   ] Merge completado: feature/task-063-f9-1-taskctl-actualizar-simular -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-063-f9-1-taskctl-actualizar-simular)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 15:39:35] [FIN  ] FIN: merge-feature -> develop (feature/task-063-f9-1-taskctl-actualizar-simular) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-12-10 15:47:00] [INFO ] INICIO: create-feature (feature/task-063-f9-1-taskctl-actualizar-simular)
+[2026-12-10 15:47:01] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 15:47:02] [INFO ] Ya estamos en develop.
+[2026-12-10 15:47:04] [OK   ] Actualizamos develop
+[2026-12-10 15:47:04] [INFO ] La rama feature/task-063-f9-1-taskctl-actualizar-simular ya existe localmente. Cambiando a ella...
+[2026-12-10 15:47:05] [OK   ] Switched to branch feature/task-063-f9-1-taskctl-actualizar-simular
+[2026-12-10 15:47:05] [OK   ] Rama activa final: feature/task-063-f9-1-taskctl-actualizar-simular
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-063-f9-1-taskctl-actualizar-simular)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-063-f9-1-taskctl-actualizar-simular creada desde develop
+====================================================
+
+[2026-12-10 15:47:05] [FIN  ] FIN: create-feature (feature/task-063-f9-1-taskctl-actualizar-simular) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-10 16:03:49] [INFO ] INICIO: update-feature (feature/task-063-f9-1-taskctl-actualizar-simular desde develop)
+[2026-12-10 16:03:51] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 16:03:52] [OK   ] Switched to branch develop
+[2026-12-10 16:03:53] [OK   ] Actualizamos develop
+[2026-12-10 16:03:55] [OK   ] Switched to branch feature/task-063-f9-1-taskctl-actualizar-simular
+[2026-12-10 16:03:55] [OK   ] Update completado: develop -> feature/task-063-f9-1-taskctl-actualizar-simular
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-063-f9-1-taskctl-actualizar-simular desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-063-f9-1-taskctl-actualizar-simular
+====================================================
+
+[2026-12-10 16:03:55] [FIN  ] FIN: update-feature (feature/task-063-f9-1-taskctl-actualizar-simular desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-10 17:49:55] [INFO ] INICIO: merge-feature -> develop (feature/task-063-f9-1-taskctl-actualizar-simular)
+[2026-12-10 17:49:56] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 17:49:57] [OK   ] Switched to branch develop
+[2026-12-10 17:49:58] [OK   ] Actualizamos develop
+  Commits: 7cbee0f2 test(TASK-063b): un fichero entero con sustitucion declarada (MEN-1 de code-quality)
+ba37d586 fix(TASK-063b): inventario vacio rechazado, mensajes con la forma correcta y tests de los MENORES (ronda 1)
+35e815ad fix(TASK-063b): los errores del inventario van al catalogo i18n (guarda de literales)
+77d93227 chore(TASK-063b): peticion de revision ronda 1
+95885260 chore(TASK-063b): autorrevision
+f82f8908 refactor(TASK-063b): sin_clasificar no repite el filtro de tareas/ que ya hace quien llama; test que lo fija
+70cc48a6 feat(TASK-063b): bloques de adopcion en actualizar --simular (uso, hecho a mano con --inventario, sin clasificar)
+2deb0929 chore(TASK-063b): tarea en curso
+d28be49c merge(TASK-063b): develop en feature/task-063-f9-1-taskctl-actualizar-simular para seguir con la parte
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |  40 +-
+ crates/tc2/src/migrar.rs                           | 115 +++-
+ crates/tc2/src/migrar/adopcion.rs                  | 431 ++++++++++++
+ crates/tc2/src/tarea/mod.rs                        |   1 +
+ crates/tc2/tests/actualizar_proyecto.rs            | 364 +++++++++-
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-063b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 122 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 743 +++++++++++++++++++++
+ .../TASK-063b/tarea.md                             |  13 +-
+ 14 files changed, 1872 insertions(+), 17 deletions(-)
+[2026-12-10 17:50:00] [OK   ] Merge completado: feature/task-063-f9-1-taskctl-actualizar-simular -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-063-f9-1-taskctl-actualizar-simular)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-12-10 17:50:00] [FIN  ] FIN: merge-feature -> develop (feature/task-063-f9-1-taskctl-actualizar-simular) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-10 18:04:59] [INFO ] INICIO: create-feature (feature/task-064-f9-2-taskctl-actualizar)
+[2026-12-10 18:05:00] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 18:05:01] [INFO ] Ya estamos en develop.
+[2026-12-10 18:05:02] [OK   ] Actualizamos develop
+[2026-12-10 18:05:03] [INFO ] La rama feature/task-064-f9-2-taskctl-actualizar no existe. Creandola desde develop...
+[2026-12-10 18:05:03] [OK   ] Rama feature/task-064-f9-2-taskctl-actualizar creada desde develop
+[2026-12-10 18:05:03] [OK   ] Rama activa final: feature/task-064-f9-2-taskctl-actualizar
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-064-f9-2-taskctl-actualizar)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-064-f9-2-taskctl-actualizar creada desde develop
+====================================================
+
+[2026-12-10 18:05:03] [FIN  ] FIN: create-feature (feature/task-064-f9-2-taskctl-actualizar) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-10 18:50:21] [INFO ] INICIO: update-feature (feature/task-064-f9-2-taskctl-actualizar desde develop)
+[2026-12-10 18:50:22] [OK   ] Conexion remota disponible (origin).
+[2026-12-10 18:50:23] [OK   ] Switched to branch develop
+[2026-12-10 18:50:24] [OK   ] Actualizamos develop
+[2026-12-10 18:50:25] [OK   ] Switched to branch feature/task-064-f9-2-taskctl-actualizar
+[2026-12-10 18:50:25] [OK   ] Update completado: develop -> feature/task-064-f9-2-taskctl-actualizar
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-064-f9-2-taskctl-actualizar desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-064-f9-2-taskctl-actualizar
+====================================================
+
+[2026-12-10 18:50:25] [FIN  ] FIN: update-feature (feature/task-064-f9-2-taskctl-actualizar desde develop) | resultado: COMPLETADO | duracion: 4s

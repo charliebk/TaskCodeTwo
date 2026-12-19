@@ -1,26 +1,31 @@
 ---
-id: TASK-125
+formato: 2
+id: "TASK-125"
 titulo: "Seguimiento de F3-10: quitar la copia vieja de la regla de actividad"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [tablero]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["tablero"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-125-seguimiento-de-f3-10-quitar-la-copia-vie"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 160923
 tokens_implementacion: 3392978
 tokens_revision: 1224273
-creado: 2026-11-18
-actualizado: 2026-11-18
+creado: "2026-11-18"
+actualizado: "2026-11-18"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

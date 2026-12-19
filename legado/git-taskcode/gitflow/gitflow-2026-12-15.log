@@ -1,0 +1,656 @@
+
+============================================================
+[2026-12-15 05:49:47] [INFO ] INICIO: create-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n)
+[2026-12-15 05:49:48] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 05:49:49] [INFO ] Ya estamos en develop.
+[2026-12-15 05:49:50] [OK   ] Actualizamos develop
+[2026-12-15 05:49:51] [INFO ] La rama feature/task-193-plugin-instalable-desde-el-marketplace-n ya existe localmente. Cambiando a ella...
+[2026-12-15 05:49:51] [OK   ] Switched to branch feature/task-193-plugin-instalable-desde-el-marketplace-n
+[2026-12-15 05:49:51] [OK   ] Rama activa final: feature/task-193-plugin-instalable-desde-el-marketplace-n
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-193-plugin-instalable-desde-el-marketplace-n creada desde develop
+====================================================
+
+[2026-12-15 05:49:51] [FIN  ] FIN: create-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 08:29:22] [INFO ] INICIO: update-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n desde develop)
+[2026-12-15 08:29:22] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 08:29:24] [OK   ] Switched to branch develop
+[2026-12-15 08:29:24] [OK   ] Actualizamos develop
+[2026-12-15 08:29:25] [OK   ] Switched to branch feature/task-193-plugin-instalable-desde-el-marketplace-n
+[2026-12-15 08:29:26] [OK   ] Update completado: develop -> feature/task-193-plugin-instalable-desde-el-marketplace-n
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-193-plugin-instalable-desde-el-marketplace-n
+====================================================
+
+[2026-12-15 08:29:26] [FIN  ] FIN: update-feature (feature/task-193-plugin-instalable-desde-el-marketplace-n desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-15 08:59:19] [INFO ] INICIO: merge-feature -> develop (feature/task-193-plugin-instalable-desde-el-marketplace-n)
+[2026-12-15 08:59:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 08:59:21] [OK   ] Switched to branch develop
+[2026-12-15 08:59:22] [OK   ] Actualizamos develop
+  Commits: d21649e1 chore(TASK-193b): verificacion ligera ronda 1
+742ae288 fix(TASK-193b): menores de la ronda 1 en instaladores y docs
+775ce2a7 chore(TASK-193b): peticion de revision ronda 1
+402fca56 chore(TASK-193b): criterios y autorrevision
+05b8d3a9 fix(TASK-193b): url https en el marketplace y evidencia de la instalacion real
+9e0865a7 feat(TASK-193b): plugin/cli.lock de v0.1.0-rc.1 y su test en xtask
+181c8654 fix(TASK-193b): los instaladores aceptan el binario con la version completa de una rc
+07b2e7bb feat(TASK-193b): version 0.1.0-rc.1, tag con sufijo en la version es prerelease y orden de release del plugin
+1f56b371 chore(TASK-193b): tarea en curso
+22592158 merge(TASK-193b): develop en feature/task-193-plugin-instalable-desde-el-marketplace-n para seguir con la parte
+ .claude-plugin/marketplace.json                    |   6 +-
+ .github/workflows/release.yml                      |   2 +-
+ Cargo.lock                                         |   6 +-
+ Cargo.toml                                         |   2 +-
+ crates/distribucion/src/lib.rs                     |  16 +-
+ crates/tc2/tests/actualizar_cli.rs                 |   4 +-
+ crates/tc2/tests/plugin.rs                         |   7 +-
+ docs/distribucion/instalar.md                      |  44 ++-
+ docs/distribucion/releases.md                      |  41 ++-
+ instalar/install.ps1                               |  16 +-
+ instalar/install.sh                                |  12 +-
+ plugin/.claude-plugin/plugin.json                  |   2 +-
+ plugin/cli.lock                                    |  13 +
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-193b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 298 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 199 ++++++++++++++
+ .../TASK-193b/tarea.md                             |  34 ++-
+ xtask/src/lanzadores.rs                            |  33 +++
+ 25 files changed, 758 insertions(+), 33 deletions(-)
+[2026-12-15 08:59:23] [OK   ] Merge completado: feature/task-193-plugin-instalable-desde-el-marketplace-n -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-193-plugin-instalable-desde-el-marketplace-n)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-15 08:59:23] [FIN  ] FIN: merge-feature -> develop (feature/task-193-plugin-instalable-desde-el-marketplace-n) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 10:40:33] [INFO ] INICIO: create-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o)
+[2026-12-15 10:40:33] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 10:40:34] [INFO ] Ya estamos en develop.
+[2026-12-15 10:40:35] [OK   ] Actualizamos develop
+[2026-12-15 10:40:36] [INFO ] La rama feature/task-196-revision-ia-sin-api-de-pago-subagente-o ya existe localmente. Cambiando a ella...
+[2026-12-15 10:40:36] [OK   ] Switched to branch feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+[2026-12-15 10:40:36] [OK   ] Rama activa final: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-196-revision-ia-sin-api-de-pago-subagente-o creada desde develop
+====================================================
+
+[2026-12-15 10:40:36] [FIN  ] FIN: create-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 11:10:19] [INFO ] INICIO: create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+[2026-12-15 11:10:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 11:10:21] [INFO ] Ya estamos en develop.
+[2026-12-15 11:10:22] [OK   ] Actualizamos develop
+[2026-12-15 11:10:23] [INFO ] La rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod no existe. Creandola desde develop...
+[2026-12-15 11:10:23] [OK   ] Rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod creada desde develop
+[2026-12-15 11:10:23] [OK   ] Rama activa final: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod creada desde develop
+====================================================
+
+[2026-12-15 11:10:23] [FIN  ] FIN: create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 11:20:01] [INFO ] INICIO: update-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod desde develop)
+[2026-12-15 11:20:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 11:20:03] [OK   ] Switched to branch develop
+[2026-12-15 11:20:03] [OK   ] Actualizamos develop
+[2026-12-15 11:20:05] [OK   ] Switched to branch fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+[2026-12-15 11:20:05] [OK   ] Update completado: develop -> fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+====================================================
+
+[2026-12-15 11:20:05] [FIN  ] FIN: update-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 12:01:21] [INFO ] INICIO: merge-fix -> develop (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+[2026-12-15 12:01:22] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 12:01:23] [OK   ] Switched to branch develop
+[2026-12-15 12:01:24] [OK   ] Actualizamos develop
+  Commits: aed766d7 chore(TASK-202a): peticion de revision ronda 2
+ef022b24 chore(TASK-202a): autorrevision ronda 2
+fc5e3bfc fix(TASK-202a): skills en LF y prosa adaptada sin referencias rotas
+d817719e chore(TASK-202a): peticion de revision ronda 1
+ad8bcf96 chore(TASK-202a): criterios y autorrevision
+a864ee01 fix(TASK-202a): revisoras en el plugin de TaskCodeTwo con prefijo taskcodetwo
+b421ca0f chore(TASK-202a): tarea en curso
+ .gitattributes                                     |    3 +
+ crates/tc2/src/hallazgos/prompt.rs                 |    4 +-
+ crates/tc2/src/seleccion/mod.rs                    |   38 +-
+ crates/tc2/tests/comun/mod.rs                      |   27 +-
+ .../revisoras/skills/angular-vue-reviewer/SKILL.md |   11 -
+ .../skills/code-quality-reviewer/SKILL.md          |   13 -
+ .../skills/csharp-autocad-ifc-reviewer/SKILL.md    |   11 -
+ .../revisoras/skills/java-spring-reviewer/SKILL.md |   11 -
+ .../revisoras/skills/rust-wasm-reviewer/SKILL.md   |   11 -
+ crates/tc2/tests/hallazgos.rs                      |    4 +-
+ crates/tc2/tests/inyeccion.rs                      |    8 +-
+ crates/tc2/tests/plugin.rs                         |   55 +
+ crates/tc2/tests/revision.rs                       |    4 +-
+ crates/tc2/tests/revisoras.rs                      |   31 +-
+ .../F1-15-seleccion-de-skills-agentes-y-modelo.md  |   37 +-
+ docs/ci/revision-ia.md                             |    2 +-
+ plugin/skills/angular-vue-reviewer/LICENSE         |   56 +
+ plugin/skills/angular-vue-reviewer/SKILL.md        |  277 +++
+ plugin/skills/code-quality-reviewer/LICENSE        |   56 +
+ plugin/skills/code-quality-reviewer/SKILL.md       |  289 +++
+ plugin/skills/csharp-autocad-ifc-reviewer/LICENSE  |   56 +
+ plugin/skills/csharp-autocad-ifc-reviewer/SKILL.md |  277 +++
+ plugin/skills/java-spring-reviewer/LICENSE         |   56 +
+ plugin/skills/java-spring-reviewer/SKILL.md        |  211 +++
+ plugin/skills/rust-wasm-reviewer/LICENSE           |   56 +
+ plugin/skills/rust-wasm-reviewer/SKILL.md          |  319 ++++
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../brainstorm/salida-brainstorm-testing-1.md      |    0
+ .../TASK-202a/planificacion/plan-final.md          |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   40 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   32 +
+ .../informe-revision-2-code-quality-reviewer.md    |   28 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 1892 ++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  236 +++
+ .../peticion-revision-2-code-quality-reviewer.md   |  472 +++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  470 +++++
+ .../TASK-202a/tarea.md                             |   27 +-
+ 43 files changed, 5026 insertions(+), 122 deletions(-)
+[2026-12-15 12:01:25] [OK   ] Merge completado: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-15 12:01:25] [FIN  ] FIN: merge-fix -> develop (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-15 12:07:58] [INFO ] INICIO: create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+[2026-12-15 12:07:59] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 12:08:00] [INFO ] Ya estamos en develop.
+[2026-12-15 12:08:01] [OK   ] Actualizamos develop
+[2026-12-15 12:08:02] [INFO ] La rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod ya existe localmente. Cambiando a ella...
+[2026-12-15 12:08:02] [OK   ] Switched to branch fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+[2026-12-15 12:08:02] [OK   ] Rama activa final: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod creada desde develop
+====================================================
+
+[2026-12-15 12:08:02] [FIN  ] FIN: create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 12:08:24] [INFO ] INICIO: create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+[2026-12-15 12:08:25] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 12:08:26] [OK   ] Switched to branch develop
+[2026-12-15 12:08:27] [OK   ] Actualizamos develop
+[2026-12-15 12:08:27] [INFO ] La rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod ya existe localmente. Cambiando a ella...
+[2026-12-15 12:08:27] [OK   ] Switched to branch fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+[2026-12-15 12:08:28] [OK   ] Rama activa final: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-202-skills-revisoras-en-el-plugin-de-taskcod creada desde develop
+====================================================
+
+[2026-12-15 12:08:28] [FIN  ] FIN: create-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 12:29:33] [INFO ] INICIO: update-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod desde develop)
+[2026-12-15 12:29:34] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 12:29:35] [OK   ] Switched to branch develop
+[2026-12-15 12:29:36] [OK   ] Actualizamos develop
+[2026-12-15 12:29:37] [OK   ] Switched to branch fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+[2026-12-15 12:29:38] [OK   ] Update completado: develop -> fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+====================================================
+
+[2026-12-15 12:29:38] [FIN  ] FIN: update-fix (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-15 13:05:09] [INFO ] INICIO: merge-fix -> develop (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+[2026-12-15 13:05:10] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 13:05:12] [OK   ] Switched to branch develop
+[2026-12-15 13:05:13] [OK   ] Actualizamos develop
+  Commits: b7d9407e chore(TASK-202b): peticion de revision ronda 2
+f6883947 chore(TASK-202b): autorrevision ronda 2
+d6d96426 fix(TASK-202b): lint estructural de las revisoras y regla del prefijo corregida
+478f01cf chore(TASK-202b): peticion de revision ronda 1
+b0e017bd update(fix): develop -> fix/task-202-skills-revisoras-en-el-plugin-de-taskcod
+a63eb273 chore(TASK-202b): criterio y autorrevision
+76700bed chore(TASK-202b): E2E trasladado a TASK-204 por decision de la persona
+d0f9185d fix(TASK-202b): revision-ia lee las revisoras del plugin de TaskCodeTwo
+771b2b39 chore(TASK-202b): tarea en curso
+a11315bd merge(TASK-202b): develop en fix/task-202-skills-revisoras-en-el-plugin-de-taskcod para seguir con la parte
+ .github/workflows/revision-ia.yml                  |  38 +--
+ .../F1-15-seleccion-de-skills-agentes-y-modelo.md  |   8 +-
+ docs/ci/revision-ia.md                             |  23 +-
+ tareas/01-en-diseno/TASK-202b/tarea.md             |  46 ----
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-202b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  26 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  33 +++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 213 +++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 196 ++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 291 ++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 296 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-202b/tarea.md           |  62 +++++
+ xtask/src/workflows.rs                             | 144 +++++++++-
+ 22 files changed, 1350 insertions(+), 82 deletions(-)
+[2026-12-15 13:05:14] [OK   ] Merge completado: fix/task-202-skills-revisoras-en-el-plugin-de-taskcod -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-15 13:05:14] [FIN  ] FIN: merge-fix -> develop (fix/task-202-skills-revisoras-en-el-plugin-de-taskcod) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-15 13:12:04] [INFO ] INICIO: create-fix (fix/task-204-revision-ia-con-taskcodetwo-privado-cred)
+[2026-12-15 13:12:05] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 13:12:06] [INFO ] Ya estamos en develop.
+[2026-12-15 13:12:07] [OK   ] Actualizamos develop
+[2026-12-15 13:12:08] [INFO ] La rama fix/task-204-revision-ia-con-taskcodetwo-privado-cred no existe. Creandola desde develop...
+[2026-12-15 13:12:08] [OK   ] Rama fix/task-204-revision-ia-con-taskcodetwo-privado-cred creada desde develop
+[2026-12-15 13:12:08] [OK   ] Rama activa final: fix/task-204-revision-ia-con-taskcodetwo-privado-cred
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-204-revision-ia-con-taskcodetwo-privado-cred)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-204-revision-ia-con-taskcodetwo-privado-cred creada desde develop
+====================================================
+
+[2026-12-15 13:12:08] [FIN  ] FIN: create-fix (fix/task-204-revision-ia-con-taskcodetwo-privado-cred) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 13:17:23] [INFO ] INICIO: update-fix (fix/task-204-revision-ia-con-taskcodetwo-privado-cred desde develop)
+[2026-12-15 13:17:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 13:17:25] [OK   ] Switched to branch develop
+[2026-12-15 13:17:26] [OK   ] Actualizamos develop
+[2026-12-15 13:17:27] [OK   ] Switched to branch fix/task-204-revision-ia-con-taskcodetwo-privado-cred
+[2026-12-15 13:17:27] [OK   ] Update completado: develop -> fix/task-204-revision-ia-con-taskcodetwo-privado-cred
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-204-revision-ia-con-taskcodetwo-privado-cred desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-204-revision-ia-con-taskcodetwo-privado-cred
+====================================================
+
+[2026-12-15 13:17:27] [FIN  ] FIN: update-fix (fix/task-204-revision-ia-con-taskcodetwo-privado-cred desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 13:20:31] [INFO ] INICIO: merge-fix -> develop (fix/task-204-revision-ia-con-taskcodetwo-privado-cred)
+[2026-12-15 13:20:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 13:20:33] [OK   ] Switched to branch develop
+[2026-12-15 13:20:34] [OK   ] Actualizamos develop
+  Commits: 72ff9f2e chore(TASK-204): cierre solo documentacion
+ae287147 chore(TASK-204): peticion de revision ronda 1
+7e38ece6 chore(TASK-204): evidencia del E2E y autorrevision
+1dfd7d7c chore(TASK-204): tarea en curso
+ tareas/01-en-diseno/TASK-204/tarea.md              | 44 -------------
+ .../peticion-brainstorm-arquitectura-1.md          |  0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |  0
+ .../brainstorm/peticion-unificador-1.md            |  0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |  0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |  0
+ .../TASK-204/planificacion/plan-final.md           |  0
+ .../TASK-204/revision/informe-revision-1.md        | 29 +++++++++
+ .../TASK-204/revision/peticion-revision-1.md       | 76 ++++++++++++++++++++++
+ tareas/03-en-revision/TASK-204/tarea.md            | 73 +++++++++++++++++++++
+ 10 files changed, 178 insertions(+), 44 deletions(-)
+[2026-12-15 13:20:35] [OK   ] Merge completado: fix/task-204-revision-ia-con-taskcodetwo-privado-cred -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-204-revision-ia-con-taskcodetwo-privado-cred)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 4 commit(s) integrados en develop
+====================================================
+
+[2026-12-15 13:20:35] [FIN  ] FIN: merge-fix -> develop (fix/task-204-revision-ia-con-taskcodetwo-privado-cred) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-15 16:31:23] [INFO ] INICIO: update-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o desde develop)
+[2026-12-15 16:31:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 16:31:25] [OK   ] Switched to branch develop
+[2026-12-15 16:31:26] [OK   ] Actualizamos develop
+[2026-12-15 16:31:27] [OK   ] Switched to branch feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+[2026-12-15 16:31:27] [OK   ] Update completado: develop -> feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+====================================================
+
+[2026-12-15 16:31:27] [FIN  ] FIN: update-feature (feature/task-196-revision-ia-sin-api-de-pago-subagente-o desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 17:05:28] [INFO ] INICIO: merge-feature -> develop (feature/task-196-revision-ia-sin-api-de-pago-subagente-o)
+[2026-12-15 17:05:29] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 17:05:30] [OK   ] Switched to branch develop
+[2026-12-15 17:05:31] [OK   ] Actualizamos develop
+  Commits: edd91509 chore(TASK-196b): autorrevision 4D de los menores
+b9c79ab0 chore(TASK-196b): verificacion ligera ronda 1
+f9c350b9 test(TASK-196b): MEN-1 pausa y corte en el bucle del lote real, MEN-2 titulo verde
+3d2e373b chore(TASK-196b): peticion de revision ronda 1
+33cc939e chore(TASK-196b): resultado del lote real y autorrevision
+3dc82dfb test(TASK-196b): el worktree del lote real es relativo al clon
+d7a20f80 fix(TASK-196b): el agente vacia las cabeceras previas antes de su token
+3e83a0c8 test(TASK-196b): lote_real_contra_github con la CI y la revision IA reales
+234e97ce Merge branch 'develop' into feature/task-196-revision-ia-sin-api-de-pago-subagente-o
+b55c45f6 chore(TASK-196b): progreso, humo bloqueado por el plugin privado
+e87310c0 test(TASK-196b): el doble de lote filtra el origen del check como GitHub
+e6b19dee chore(TASK-196b): tarea en curso
+d9c80d98 merge(TASK-196b): develop en feature/task-196-revision-ia-sin-api-de-pago-subagente-o para seguir con la parte
+ crates/tc2/src/plataforma/entorno_git.rs           |  35 ++--
+ crates/tc2/tests/agente_git/equipo.rs              |  15 +-
+ crates/tc2/tests/agente_git/mod.rs                 |  19 +-
+ crates/tc2/tests/git_push.rs                       |  67 +++++++
+ crates/tc2/tests/lote.rs                           |   9 +-
+ crates/tc2/tests/plataforma_e2e.rs                 | 215 +++++++++++++++++++++
+ tareas/01-en-diseno/TASK-196b/tarea.md             |  46 -----
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-196b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 179 +++++++++++++++++
+ tareas/03-en-revision/TASK-196b/tarea.md           |  90 +++++++++
+ 18 files changed, 630 insertions(+), 73 deletions(-)
+[2026-12-15 17:05:32] [OK   ] Merge completado: feature/task-196-revision-ia-sin-api-de-pago-subagente-o -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-196-revision-ia-sin-api-de-pago-subagente-o)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-12-15 17:05:32] [FIN  ] FIN: merge-feature -> develop (feature/task-196-revision-ia-sin-api-de-pago-subagente-o) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 17:12:56] [INFO ] INICIO: create-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per)
+[2026-12-15 17:12:57] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 17:12:58] [INFO ] Ya estamos en develop.
+[2026-12-15 17:12:59] [OK   ] Actualizamos develop
+[2026-12-15 17:12:59] [INFO ] La rama fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per ya existe localmente. Cambiando a ella...
+[2026-12-15 17:13:00] [OK   ] Switched to branch fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+[2026-12-15 17:13:00] [OK   ] Rama activa final: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per creada desde develop
+====================================================
+
+[2026-12-15 17:13:00] [FIN  ] FIN: create-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 18:12:34] [INFO ] INICIO: update-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per desde develop)
+[2026-12-15 18:12:35] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 18:12:36] [OK   ] Switched to branch develop
+[2026-12-15 18:12:37] [OK   ] Actualizamos develop
+[2026-12-15 18:12:38] [OK   ] Switched to branch fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+[2026-12-15 18:12:38] [OK   ] Update completado: develop -> fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+====================================================
+
+[2026-12-15 18:12:38] [FIN  ] FIN: update-fix (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-15 18:43:19] [INFO ] INICIO: merge-fix -> develop (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per)
+[2026-12-15 18:43:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 18:43:21] [OK   ] Switched to branch develop
+[2026-12-15 18:43:22] [OK   ] Actualizamos develop
+  Commits: 4434f335 chore(TASK-195b): verificacion ligera ronda 1
+105d9d9f chore(TASK-195b): 4D de los menores
+da244719 chore(TASK-195b): IMP-1 criterio con salvedad y MEN-1 horas unificadas
+29c2ac19 test(TASK-195b): MEN-1 el token se busca en el parrafo de finish
+97772509 chore(TASK-195b): peticion de revision ronda 1
+6761b1f0 update(fix): develop -> fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per
+28c284bb chore(TASK-195b): resultado del ensayo y autorrevision
+14288be6 chore(TASK-195b): registro del ensayo
+36d0c818 fix(TASK-195b): la guia dice que finish es de la persona y cuanto esperar a revision-ia
+883e90f5 chore(TASK-195b): tarea en curso
+c763f373 merge(TASK-195b): develop en fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per para seguir con la parte
+ crates/tc2/tests/referencia.rs                     |  16 ++-
+ docs/guia.en.md                                    |   8 +-
+ docs/guia.md                                       |   8 +-
+ tareas/01-en-diseno/TASK-195b/tarea.md             |  45 -------
+ .../TASK-195b/evidencia/registro-ensayo.md         |  84 +++++++++++++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-195b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++++
+ .../peticion-revision-1-code-quality-reviewer.md   | 131 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      |  92 +++++++++++++++
+ tareas/03-en-revision/TASK-195b/tarea.md           |  87 ++++++++++++++
+ 12 files changed, 473 insertions(+), 54 deletions(-)
+[2026-12-15 18:43:23] [OK   ] Merge completado: fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-12-15 18:43:23] [FIN  ] FIN: merge-fix -> develop (fix/task-195-guia-de-una-pagina-lo-que-exige-a-la-per) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 18:45:13] [INFO ] INICIO: create-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t)
+[2026-12-15 18:45:14] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 18:45:15] [INFO ] Ya estamos en develop.
+[2026-12-15 18:45:16] [OK   ] Actualizamos develop
+[2026-12-15 18:45:16] [INFO ] La rama feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t no existe. Creandola desde develop...
+[2026-12-15 18:45:16] [OK   ] Rama feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t creada desde develop
+[2026-12-15 18:45:17] [OK   ] Rama activa final: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t creada desde develop
+====================================================
+
+[2026-12-15 18:45:17] [FIN  ] FIN: create-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 19:01:35] [INFO ] INICIO: update-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t desde develop)
+[2026-12-15 19:01:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 19:01:37] [OK   ] Switched to branch develop
+[2026-12-15 19:01:38] [OK   ] Actualizamos develop
+[2026-12-15 19:01:39] [OK   ] Switched to branch feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+[2026-12-15 19:01:39] [OK   ] Update completado: develop -> feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+====================================================
+
+[2026-12-15 19:01:39] [FIN  ] FIN: update-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 19:47:16] [INFO ] INICIO: merge-feature -> develop (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t)
+[2026-12-15 19:47:17] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 19:47:18] [OK   ] Switched to branch develop
+[2026-12-15 19:47:19] [OK   ] Actualizamos develop
+  Commits: 3d25dc14 chore(TASK-091a): verificacion ligera ronda 1
+3a16b896 chore(TASK-091a): resultado corregido tras la revision
+b5a69b42 test(TASK-091a): IMP-1 sin el helper informe muerto (clippy -D warnings)
+44131481 chore(TASK-091a): peticion de revision ronda 1
+41a2d137 chore(TASK-091a): resultado y autorrevision
+96ed6c56 test(TASK-091a): lote de 10 que aparta rojo, critico y dependiente
+98bf3ea1 chore(TASK-091a): tarea en curso
+ crates/tc2/tests/lote.rs                           | 93 ++++++++++++++++++++--
+ tareas/01-en-diseno/TASK-091a/tarea.md             | 55 -------------
+ .../peticion-brainstorm-arquitectura-1.md          |  0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |  0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |  0
+ .../brainstorm/peticion-unificador-1.md            |  0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |  0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |  0
+ .../brainstorm/salida-brainstorm-testing-1.md      |  0
+ .../TASK-091a/planificacion/plan-final.md          |  0
+ .../informe-revision-1-rust-wasm-reviewer.md       | 28 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 93 ++++++++++++++++++++++
+ tareas/03-en-revision/TASK-091a/tarea.md           | 79 ++++++++++++++++++
+ 13 files changed, 287 insertions(+), 61 deletions(-)
+[2026-12-15 19:47:20] [OK   ] Merge completado: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-15 19:47:20] [FIN  ] FIN: merge-feature -> develop (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 19:52:17] [INFO ] INICIO: create-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t)
+[2026-12-15 19:52:18] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 19:52:19] [INFO ] Ya estamos en develop.
+[2026-12-15 19:52:20] [OK   ] Actualizamos develop
+[2026-12-15 19:52:21] [INFO ] La rama feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t ya existe localmente. Cambiando a ella...
+[2026-12-15 19:52:21] [OK   ] Switched to branch feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+[2026-12-15 19:52:21] [OK   ] Rama activa final: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t creada desde develop
+====================================================
+
+[2026-12-15 19:52:21] [FIN  ] FIN: create-feature (feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 21:14:50] [INFO ] INICIO: create-fix (fix/task-207-el-lote-no-integra-con-la-verificacion-e)
+[2026-12-15 21:14:51] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 21:14:52] [INFO ] Ya estamos en develop.
+[2026-12-15 21:14:53] [OK   ] Actualizamos develop
+[2026-12-15 21:14:54] [INFO ] La rama fix/task-207-el-lote-no-integra-con-la-verificacion-e no existe. Creandola desde develop...
+[2026-12-15 21:14:54] [OK   ] Rama fix/task-207-el-lote-no-integra-con-la-verificacion-e creada desde develop
+[2026-12-15 21:14:54] [OK   ] Rama activa final: fix/task-207-el-lote-no-integra-con-la-verificacion-e
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-207-el-lote-no-integra-con-la-verificacion-e)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-207-el-lote-no-integra-con-la-verificacion-e creada desde develop
+====================================================
+
+[2026-12-15 21:14:54] [FIN  ] FIN: create-fix (fix/task-207-el-lote-no-integra-con-la-verificacion-e) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 22:21:31] [INFO ] INICIO: update-fix (fix/task-207-el-lote-no-integra-con-la-verificacion-e desde develop)
+[2026-12-15 22:21:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 22:21:33] [OK   ] Switched to branch develop
+[2026-12-15 22:21:34] [OK   ] Actualizamos develop
+[2026-12-15 22:21:35] [OK   ] Switched to branch fix/task-207-el-lote-no-integra-con-la-verificacion-e
+[2026-12-15 22:21:35] [OK   ] Update completado: develop -> fix/task-207-el-lote-no-integra-con-la-verificacion-e
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-207-el-lote-no-integra-con-la-verificacion-e desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-207-el-lote-no-integra-con-la-verificacion-e
+====================================================
+
+[2026-12-15 22:21:35] [FIN  ] FIN: update-fix (fix/task-207-el-lote-no-integra-con-la-verificacion-e desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-15 23:29:59] [INFO ] INICIO: merge-fix -> develop (fix/task-207-el-lote-no-integra-con-la-verificacion-e)
+[2026-12-15 23:30:00] [OK   ] Conexion remota disponible (origin).
+[2026-12-15 23:30:01] [OK   ] Switched to branch develop
+[2026-12-15 23:30:02] [OK   ] Actualizamos develop
+  Commits: b970cb16 chore(TASK-207): verificacion ligera ronda 2
+352f9b21 chore(TASK-207): peticion de revision ronda 2
+26480450 fix(TASK-207): MEN-1 la espera de verificacion no cuenta como integrada en el progreso
+5b8c1749 test(TASK-207): H1 sin origen o sin leer la verificacion el lote para sin integrar
+17b0e420 chore(TASK-207): peticion de revision ronda 1
+89230d36 chore(TASK-207): resultado y autorrevision
+821b4ff1 fix(TASK-207): el lote no integra con la verificacion en rojo
+cd6138a8 chore(TASK-207): tarea en curso
+ crates/tc2/src/i18n/catalogo/lote.rs               |  16 ++
+ crates/tc2/src/lote/mod.rs                         |  53 ++++-
+ crates/tc2/src/revision/mod.rs                     |  31 ++-
+ crates/tc2/tests/lote.rs                           | 150 +++++++++++-
+ plugin/skills/auto/SKILL.md                        |   2 +
+ tareas/01-en-diseno/TASK-207/tarea.md              |  44 ----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-207/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  36 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  32 +++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 +++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-code-quality-reviewer.md   |  90 +++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 262 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 136 +++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 134 +++++++++++
+ tareas/03-en-revision/TASK-207/tarea.md            |  85 +++++++
+ 17 files changed, 1078 insertions(+), 49 deletions(-)
+[2026-12-15 23:30:03] [OK   ] Merge completado: fix/task-207-el-lote-no-integra-con-la-verificacion-e -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-207-el-lote-no-integra-con-la-verificacion-e)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-12-15 23:30:03] [FIN  ] FIN: merge-fix -> develop (fix/task-207-el-lote-no-integra-con-la-verificacion-e) | resultado: COMPLETADO | duracion: 5s

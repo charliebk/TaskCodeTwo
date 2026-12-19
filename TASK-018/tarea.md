@@ -1,26 +1,31 @@
 ---
-id: TASK-018
+formato: 2
+id: "TASK-018"
 titulo: "F2-3 Rama de estado"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-018-f2-3-rama-de-estado
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-018-f2-3-rama-de-estado"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 351031
 tokens_implementacion: 11772269
 tokens_revision: 29508739
-creado: 2026-11-14
-actualizado: 2026-11-15
-dependencias: [TASK-002, TASK-003, TASK-017]
+creado: "2026-11-14"
+actualizado: "2026-11-15"
+dependencias: ["TASK-002", "TASK-003", "TASK-017"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

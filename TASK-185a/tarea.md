@@ -1,26 +1,31 @@
 ---
-id: TASK-185a
+formato: 2
+id: "TASK-185a"
 titulo: "`## Modelos` y la orden `tc2 modelos` (parte a de TASK-185)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [metricas, coste]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["metricas", "coste"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-185-columna-modelo-en-coste-para-medir-el-mo
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-185-columna-modelo-en-coste-para-medir-el-mo"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 12631935
 tokens_revision: 3434855
-creado: 2026-12-09
-actualizado: 2026-12-10
+creado: "2026-12-09"
+actualizado: "2026-12-10"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

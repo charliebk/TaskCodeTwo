@@ -1,26 +1,31 @@
 ---
-id: TASK-057b
+formato: 2
+id: "TASK-057b"
 titulo: "hotfix, convergencia y adendas de ADR (parte b de TASK-057)"
-tipo: feature
+tipo: "feature"
 sprint: 7
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-057-f7-4-changelog-generado-al-publicar-no-e
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-057-f7-4-changelog-generado-al-publicar-no-e"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 948539
 tokens_implementacion: 14139195
 tokens_revision: 9203904
-creado: 2026-12-02
-actualizado: 2026-12-02
-dependencias: [TASK-057a]
+creado: "2026-12-02"
+actualizado: "2026-12-02"
+dependencias: ["TASK-057a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

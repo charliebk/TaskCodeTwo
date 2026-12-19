@@ -1,26 +1,31 @@
 ---
-id: TASK-019
+formato: 2
+id: "TASK-019"
 titulo: "F2-4 Reserva de IDs por push atomico"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-019-f2-4-reserva-de-ids-por-push-atomico
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-019-f2-4-reserva-de-ids-por-push-atomico"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 457193
 tokens_implementacion: 4012088
 tokens_revision: 3859867
-creado: 2026-11-14
-actualizado: 2026-11-15
-dependencias: [TASK-018]
+creado: "2026-11-14"
+actualizado: "2026-11-15"
+dependencias: ["TASK-018"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

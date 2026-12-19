@@ -1,26 +1,31 @@
 ---
-id: TASK-055a
+formato: 2
+id: "TASK-055a"
 titulo: "Resultado obligatorio en finish y autorrevision en la peticion de implementacion (parte a de TASK-055)"
-tipo: feature
+tipo: "feature"
 sprint: 7
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1836258
 tokens_implementacion: 10215152
 tokens_revision: 4061897
-creado: 2026-11-14
-actualizado: 2026-12-02
-dependencias: [TASK-054a, TASK-054b]
+creado: "2026-11-14"
+actualizado: "2026-12-02"
+dependencias: ["TASK-054a", "TASK-054b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

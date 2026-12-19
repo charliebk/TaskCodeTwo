@@ -1,26 +1,31 @@
 ---
-id: TASK-187e
+formato: 2
+id: "TASK-187e"
 titulo: "reanudacion (55 min; criterio 5 y la mitad \"migra\" del 9) (parte e de TASK-187)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-187-transaccion-vuelta-atras-y-reanudacion-d
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-187-transaccion-vuelta-atras-y-reanudacion-d"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 779073
 tokens_implementacion: 12565281
 tokens_revision: 3330958
-creado: 2026-12-11
-actualizado: 2026-12-12
-dependencias: [TASK-187d]
+creado: "2026-12-11"
+actualizado: "2026-12-12"
+dependencias: ["TASK-187d"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

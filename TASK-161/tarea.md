@@ -1,26 +1,31 @@
 ---
-id: TASK-161
+formato: 2
+id: "TASK-161"
 titulo: "Regla 4D: Fecha, lectura y proceso"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-161-regla-4d-fecha-lectura-y-proceso
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-161-regla-4d-fecha-lectura-y-proceso"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2270527
 tokens_implementacion: 55609583
 tokens_revision: 8088212
-creado: 2026-11-26
-actualizado: 2026-11-27
+creado: "2026-11-26"
+actualizado: "2026-11-27"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

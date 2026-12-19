@@ -1,26 +1,31 @@
 ---
-id: TASK-059
+formato: 2
+id: "TASK-059"
 titulo: "F8-2 Presupuesto de tokens por carril con desglose"
-tipo: feature
+tipo: "feature"
 sprint: 8
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: 14000
-creado: 2026-11-14
-actualizado: 2026-12-06
-dependencias: [TASK-058a]
+creado: "2026-11-14"
+actualizado: "2026-12-06"
+dependencias: ["TASK-058a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

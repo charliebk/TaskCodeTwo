@@ -1,26 +1,31 @@
 ---
-id: TASK-173
+formato: 2
+id: "TASK-173"
 titulo: "tc2 finish encola en la merge queue"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [seguimiento-h7]
+etiquetas: ["seguimiento-h7"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-173-tc2-finish-encola-en-la-merge-queue
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-173-tc2-finish-encola-en-la-merge-queue"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 7121537
 tokens_revision: 1968519
-creado: 2026-12-02
-actualizado: 2026-12-09
+creado: "2026-12-02"
+actualizado: "2026-12-09"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

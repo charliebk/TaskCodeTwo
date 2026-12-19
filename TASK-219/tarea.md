@@ -1,26 +1,31 @@
 ---
-id: TASK-219
+formato: 2
+id: "TASK-219"
 titulo: "Migrar CivilBoots y los demas proyectos de Carlos a tc2"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: planificada
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-219-migrar-civilboots-y-los-demas-proyectos
+rama: "feature/task-219-migrar-civilboots-y-los-demas-proyectos"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-12-18
-actualizado: 2026-12-18
-dependencias: [TASK-069b]
+creado: "2026-12-18"
+actualizado: "2026-12-18"
+dependencias: ["TASK-069b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

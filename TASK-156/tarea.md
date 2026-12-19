@@ -1,26 +1,31 @@
 ---
-id: TASK-156
+formato: 2
+id: "TASK-156"
 titulo: "Regla 4D: Alta, importar y regeneracion del ROADMAP"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-156-regla-4d-alta-importar-y-regeneracion-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-156-regla-4d-alta-importar-y-regeneracion-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 24998431
 tokens_revision: 23107256
-creado: 2026-11-26
-actualizado: 2026-11-26
+creado: "2026-11-26"
+actualizado: "2026-11-26"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

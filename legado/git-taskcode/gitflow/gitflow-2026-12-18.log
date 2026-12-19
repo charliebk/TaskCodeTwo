@@ -1,0 +1,618 @@
+
+============================================================
+[2026-12-18 06:35:34] [INFO ] INICIO: merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+[2026-12-18 06:35:34] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 06:35:36] [OK   ] Switched to branch develop
+[2026-12-18 06:35:37] [OK   ] Actualizamos develop
+  Commits: 6d394731 chore(TASK-212b): peticion de revision ronda 3
+14c4e02b docs(TASK-212b): ronda extra decidida por Carlos
+9edd1693 docs(TASK-212b): autorrevision de la ronda 3
+3f1700f7 test(TASK-212b): leer_git_taskcode no lee lo que no va al legado
+97ee53d4 chore(TASK-212b): peticion de revision ronda 2
+ef2f673d docs(TASK-212b): autorrevision de la ronda 2
+a11a25e6 fix(TASK-212b): test del token en lo versionado y lectura de .git/taskcode solo de lo que va al legado
+edba7b83 chore(TASK-212b): peticion de revision ronda 1
+16133af5 docs(TASK-212b): resultado y autorrevision
+ee013c87 test(TASK-212b): bytes del legado por su objeto, sin lanzar git a mano
+da54294c docs(TASK-212b): adenda de F1-12 con el legado de ficheros
+b139f562 feat(TASK-212b): el plan lista el legado por fichero y el commit 3 lo lleva
+159f93e2 feat(TASK-212b): catalogo de ficheros al legado y deteccion de tokens
+e16ce91e chore(TASK-212b): tarea en curso
+bcf7c875 merge(TASK-212b): develop en feature/task-212-actualizar-conserva-todo-y-demuestra-que para seguir con la parte
+ crates/tc2/src/git/estado.rs                       |  57 +-
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |   4 +
+ crates/tc2/src/migrar.rs                           | 198 ++++-
+ crates/tc2/src/migrar/historia.rs                  | 168 +++-
+ crates/tc2/src/migrar/legado.rs                    | 233 ++++++
+ crates/tc2/tests/actualizar_proyecto.rs            | 340 +++++++-
+ crates/tc2/tests/comun/mod.rs                      |  15 +
+ crates/tc2/tests/convivencia_016.rs                |  15 +-
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |  27 +
+ tareas/01-en-diseno/TASK-212b/tarea.md             |  46 -
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-212b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  58 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  53 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  47 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  36 +
+ .../informe-revision-3-code-quality-reviewer.md    |  28 +
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 143 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 921 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 163 ++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 161 ++++
+ .../peticion-revision-3-code-quality-reviewer.md   | 135 +++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 132 +++
+ tareas/03-en-revision/TASK-212b/tarea.md           |  85 ++
+ 31 files changed, 2988 insertions(+), 105 deletions(-)
+[2026-12-18 06:35:38] [OK   ] Merge completado: feature/task-212-actualizar-conserva-todo-y-demuestra-que -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 15 commit(s) integrados en develop
+====================================================
+
+[2026-12-18 06:35:38] [FIN  ] FIN: merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 06:44:19] [INFO ] INICIO: create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+[2026-12-18 06:44:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 06:44:21] [INFO ] Ya estamos en develop.
+[2026-12-18 06:44:22] [OK   ] Actualizamos develop
+[2026-12-18 06:44:23] [INFO ] La rama feature/task-212-actualizar-conserva-todo-y-demuestra-que ya existe localmente. Cambiando a ella...
+[2026-12-18 06:44:23] [OK   ] Switched to branch feature/task-212-actualizar-conserva-todo-y-demuestra-que
+[2026-12-18 06:44:23] [OK   ] Rama activa final: feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-212-actualizar-conserva-todo-y-demuestra-que creada desde develop
+====================================================
+
+[2026-12-18 06:44:23] [FIN  ] FIN: create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-18 08:00:31] [INFO ] INICIO: update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop)
+[2026-12-18 08:00:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 08:00:34] [OK   ] Switched to branch develop
+[2026-12-18 08:00:35] [OK   ] Actualizamos develop
+[2026-12-18 08:00:36] [OK   ] Switched to branch feature/task-212-actualizar-conserva-todo-y-demuestra-que
+[2026-12-18 08:00:36] [OK   ] Update completado: develop -> feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+
+[2026-12-18 08:00:36] [FIN  ] FIN: update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 08:50:11] [INFO ] INICIO: merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+[2026-12-18 08:50:12] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 08:50:14] [OK   ] Switched to branch develop
+[2026-12-18 08:50:15] [OK   ] Actualizamos develop
+  Commits: db0174c0 chore(TASK-212c): verificacion ligera ronda 1
+50087484 fix(TASK-212c): rechazada compartida, sin alias fm y formato del catalogo
+3e9cea1f chore(TASK-212c): peticion de revision ronda 1
+833379de docs(TASK-212c): resultado y autorrevision
+22e306fd refactor(TASK-212c): el informe nombra el destino de tareas/ con historia::aplanar
+d82ad6e3 test(TASK-212c): informe en verde, perdidas retocando la rama de estado y parada
+1f8e725a feat(TASK-212c): actualizar --informe --desde compara origen y rama de estado
+c3216b4e feat(TASK-212c): en_tarea_2 da el destino de cada clave de la 0.16
+7f9654c1 feat(TASK-212c): leer_objetos lee blobs en bytes con un solo cat-file
+5de52042 chore(TASK-212c): tarea en curso
+114a1ec6 merge(TASK-212c): develop en feature/task-212-actualizar-conserva-todo-y-demuestra-que para seguir con la parte
+ crates/tc2/src/git/estado.rs                       |   87 +-
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |   20 +-
+ crates/tc2/src/migrar.rs                           |  121 +-
+ crates/tc2/src/migrar/historia.rs                  |   30 +-
+ crates/tc2/src/migrar/informe.rs                   |  513 ++++++++
+ crates/tc2/src/migrar/legado.rs                    |   82 +-
+ crates/tc2/src/tarea/mod.rs                        |    2 +-
+ crates/tc2/src/tarea/modelo.rs                     |    2 +-
+ crates/tc2/tests/actualizar_proyecto.rs            |  199 +++
+ docs/referencia.en.md                              |    2 +-
+ docs/referencia.md                                 |    2 +-
+ tareas/01-en-diseno/TASK-212c/tarea.md             |   46 -
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../brainstorm/salida-brainstorm-testing-1.md      |    0
+ .../TASK-212c/planificacion/plan-final.md          |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  138 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1291 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-212c/tarea.md           |   76 ++
+ 25 files changed, 2546 insertions(+), 121 deletions(-)
+[2026-12-18 08:50:16] [OK   ] Merge completado: feature/task-212-actualizar-conserva-todo-y-demuestra-que -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-12-18 08:50:16] [FIN  ] FIN: merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 09:00:09] [INFO ] INICIO: create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+[2026-12-18 09:00:10] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 09:00:11] [INFO ] Ya estamos en develop.
+[2026-12-18 09:00:12] [OK   ] Actualizamos develop
+[2026-12-18 09:00:13] [INFO ] La rama feature/task-212-actualizar-conserva-todo-y-demuestra-que ya existe localmente. Cambiando a ella...
+[2026-12-18 09:00:13] [OK   ] Switched to branch feature/task-212-actualizar-conserva-todo-y-demuestra-que
+[2026-12-18 09:00:13] [OK   ] Rama activa final: feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-212-actualizar-conserva-todo-y-demuestra-que creada desde develop
+====================================================
+
+[2026-12-18 09:00:13] [FIN  ] FIN: create-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-18 10:52:59] [INFO ] INICIO: update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop)
+[2026-12-18 10:53:00] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 10:53:01] [OK   ] Switched to branch develop
+[2026-12-18 10:53:02] [OK   ] Actualizamos develop
+[2026-12-18 10:53:04] [OK   ] Switched to branch feature/task-212-actualizar-conserva-todo-y-demuestra-que
+[2026-12-18 10:53:04] [OK   ] Update completado: develop -> feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-212-actualizar-conserva-todo-y-demuestra-que
+====================================================
+
+[2026-12-18 10:53:04] [FIN  ] FIN: update-feature (feature/task-212-actualizar-conserva-todo-y-demuestra-que desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 11:44:21] [INFO ] INICIO: merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+[2026-12-18 11:44:22] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 11:44:23] [OK   ] Switched to branch develop
+[2026-12-18 11:44:24] [OK   ] Actualizamos develop
+  Commits: a8f0991c chore(TASK-212d): peticion de revision ronda 1
+90cba37b docs(TASK-212d): resultado y autorrevision
+8f0659c4 refactor(TASK-212d): un solo plan_distinto para --plan, la reanudacion y la recuperacion
+789f56f3 test(TASK-212d): recuperacion con git real, guarda de bytes y referencia
+7fd72be4 feat(TASK-212d): actualizar --simular/--plan --desde recupera el legado de las tareas
+21c2758a feat(TASK-212d): aborto estricto en la transaccion de estado (exacta)
+55c3f923 refactor(TASK-212d): origen de --desde fuera del informe para compartirlo
+7565649c feat(TASK-212d): Tarea::anadir_legado solo con las claves que faltan
+5509e7a4 chore(TASK-212d): tarea en curso
+c09caea6 merge(TASK-212d): develop en feature/task-212-actualizar-conserva-todo-y-demuestra-que para seguir con la parte
+ crates/tc2/src/estado/transaccion.rs               |   31 +-
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |   20 +-
+ crates/tc2/src/i18n/catalogo/estado.rs             |    4 +
+ crates/tc2/src/migrar.rs                           |  133 ++-
+ crates/tc2/src/migrar/aplicar.rs                   |    4 +-
+ crates/tc2/src/migrar/historia.rs                  |    6 +-
+ crates/tc2/src/migrar/informe.rs                   |   22 +-
+ crates/tc2/src/migrar/recuperar.rs                 |  503 +++++++++
+ crates/tc2/src/tarea/modelo.rs                     |   62 ++
+ crates/tc2/tests/actualizar_proyecto.rs            |  306 ++++++
+ docs/referencia.en.md                              |    2 +-
+ docs/referencia.md                                 |    2 +-
+ tareas/01-en-diseno/TASK-212d/tarea.md             |   48 -
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../brainstorm/salida-brainstorm-testing-1.md      |    0
+ .../TASK-212d/planificacion/plan-final.md          |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  144 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1144 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-212d/tarea.md           |   71 ++
+ 26 files changed, 2465 insertions(+), 93 deletions(-)
+[2026-12-18 11:44:26] [OK   ] Merge completado: feature/task-212-actualizar-conserva-todo-y-demuestra-que -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-18 11:44:26] [FIN  ] FIN: merge-feature -> develop (feature/task-212-actualizar-conserva-todo-y-demuestra-que) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-18 11:49:42] [INFO ] INICIO: create-feature (feature/task-215-ensayo-de-recuperacion-del-legado-en-una)
+[2026-12-18 11:49:43] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 11:49:44] [INFO ] Ya estamos en develop.
+[2026-12-18 11:49:44] [OK   ] Actualizamos develop
+[2026-12-18 11:49:45] [INFO ] La rama feature/task-215-ensayo-de-recuperacion-del-legado-en-una no existe. Creandola desde develop...
+[2026-12-18 11:49:45] [OK   ] Rama feature/task-215-ensayo-de-recuperacion-del-legado-en-una creada desde develop
+[2026-12-18 11:49:45] [OK   ] Rama activa final: feature/task-215-ensayo-de-recuperacion-del-legado-en-una
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-215-ensayo-de-recuperacion-del-legado-en-una)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama feature/task-215-ensayo-de-recuperacion-del-legado-en-una creada desde develop
+====================================================
+
+[2026-12-18 11:49:45] [FIN  ] FIN: create-feature (feature/task-215-ensayo-de-recuperacion-del-legado-en-una) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-12-18 11:56:54] [INFO ] INICIO: update-feature (feature/task-215-ensayo-de-recuperacion-del-legado-en-una desde develop)
+[2026-12-18 11:56:55] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 11:56:56] [OK   ] Switched to branch develop
+[2026-12-18 11:56:57] [OK   ] Actualizamos develop
+[2026-12-18 11:56:57] [OK   ] Switched to branch feature/task-215-ensayo-de-recuperacion-del-legado-en-una
+[2026-12-18 11:56:58] [OK   ] Update completado: develop -> feature/task-215-ensayo-de-recuperacion-del-legado-en-una
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-215-ensayo-de-recuperacion-del-legado-en-una desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-215-ensayo-de-recuperacion-del-legado-en-una
+====================================================
+
+[2026-12-18 11:56:58] [FIN  ] FIN: update-feature (feature/task-215-ensayo-de-recuperacion-del-legado-en-una desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-18 12:04:51] [INFO ] INICIO: merge-feature -> develop (feature/task-215-ensayo-de-recuperacion-del-legado-en-una)
+[2026-12-18 12:04:52] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 12:04:53] [OK   ] Switched to branch develop
+[2026-12-18 12:04:54] [OK   ] Actualizamos develop
+  Commits: 1eb6dd2b chore(TASK-215): cierre solo documentacion
+e46a5a54 chore(TASK-215): peticion de revision ronda 1
+36f8d33b docs(TASK-215): resultado del ensayo, oraculo y autorrevision
+87c27270 chore(TASK-215): tarea en curso
+ tareas/01-en-diseno/TASK-215/tarea.md              |  44 --------
+ .../TASK-215/evidencia/oraculo_legado.py           | 122 +++++++++++++++++++++
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-215/planificacion/plan-final.md           |   0
+ .../TASK-215/revision/informe-revision-1.md        |  48 ++++++++
+ .../TASK-215/revision/peticion-revision-1.md       |  77 +++++++++++++
+ tareas/03-en-revision/TASK-215/tarea.md            |  72 ++++++++++++
+ 11 files changed, 319 insertions(+), 44 deletions(-)
+[2026-12-18 12:04:55] [OK   ] Merge completado: feature/task-215-ensayo-de-recuperacion-del-legado-en-una -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-215-ensayo-de-recuperacion-del-legado-en-una)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 4 commit(s) integrados en develop
+====================================================
+
+[2026-12-18 12:04:55] [FIN  ] FIN: merge-feature -> develop (feature/task-215-ensayo-de-recuperacion-del-legado-en-una) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-18 12:09:38] [INFO ] INICIO: create-feature (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r)
+[2026-12-18 12:09:39] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 12:09:40] [INFO ] Ya estamos en develop.
+[2026-12-18 12:09:41] [OK   ] Actualizamos develop
+[2026-12-18 12:09:42] [INFO ] La rama feature/task-216-actualizar-informe-tiene-en-cuenta-las-r no existe. Creandola desde develop...
+[2026-12-18 12:09:42] [OK   ] Rama feature/task-216-actualizar-informe-tiene-en-cuenta-las-r creada desde develop
+[2026-12-18 12:09:42] [OK   ] Rama activa final: feature/task-216-actualizar-informe-tiene-en-cuenta-las-r
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-216-actualizar-informe-tiene-en-cuenta-las-r creada desde develop
+====================================================
+
+[2026-12-18 12:09:42] [FIN  ] FIN: create-feature (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-18 13:03:51] [INFO ] INICIO: update-feature (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r desde develop)
+[2026-12-18 13:03:52] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 13:03:53] [OK   ] Switched to branch develop
+[2026-12-18 13:03:54] [OK   ] Actualizamos develop
+[2026-12-18 13:03:56] [OK   ] Switched to branch feature/task-216-actualizar-informe-tiene-en-cuenta-las-r
+[2026-12-18 13:03:56] [OK   ] Update completado: develop -> feature/task-216-actualizar-informe-tiene-en-cuenta-las-r
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-216-actualizar-informe-tiene-en-cuenta-las-r
+====================================================
+
+[2026-12-18 13:03:56] [FIN  ] FIN: update-feature (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 13:49:02] [INFO ] INICIO: merge-feature -> develop (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r)
+[2026-12-18 13:49:03] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 13:49:04] [OK   ] Switched to branch develop
+[2026-12-18 13:49:05] [OK   ] Actualizamos develop
+  Commits: b799f6db chore(TASK-216): peticion de revision ronda 1
+35479480 docs(TASK-216): resultado y autorrevision
+2cb4bd2e style(TASK-216): prestamo innecesario en un test de anadidas
+1708e111 docs(TASK-216): uso y referencia de --informe con las recuperaciones
+db406234 test(TASK-216): informe con y sin recuperacion en git real
+394d427f feat(TASK-216): el informe cuenta el legado de las recuperaciones
+20fc97dc chore(TASK-216): tarea en curso
+ crates/tc2/src/estado/mod.rs                       |   1 +
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |   4 +-
+ crates/tc2/src/migrar/historia.rs                  |  44 ++
+ crates/tc2/src/migrar/informe.rs                   | 228 ++++++++-
+ crates/tc2/src/migrar/recuperar.rs                 |   7 +-
+ crates/tc2/tests/actualizar_proyecto.rs            | 141 +++++-
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ tareas/01-en-diseno/TASK-216/tarea.md              |  43 --
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../TASK-216/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 112 +++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 560 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-216/tarea.md            |  68 +++
+ 20 files changed, 1191 insertions(+), 77 deletions(-)
+[2026-12-18 13:49:06] [OK   ] Merge completado: feature/task-216-actualizar-informe-tiene-en-cuenta-las-r -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-18 13:49:06] [FIN  ] FIN: merge-feature -> develop (feature/task-216-actualizar-informe-tiene-en-cuenta-las-r) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-18 15:05:23] [INFO ] INICIO: create-feature (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode)
+[2026-12-18 15:05:24] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 15:05:25] [INFO ] Ya estamos en develop.
+[2026-12-18 15:05:26] [OK   ] Actualizamos develop
+[2026-12-18 15:05:27] [INFO ] La rama feature/task-093-f9-10-desinstalacion-limpia-de-taskcode no existe. Creandola desde develop...
+[2026-12-18 15:05:27] [OK   ] Rama feature/task-093-f9-10-desinstalacion-limpia-de-taskcode creada desde develop
+[2026-12-18 15:05:27] [OK   ] Rama activa final: feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-093-f9-10-desinstalacion-limpia-de-taskcode creada desde develop
+====================================================
+
+[2026-12-18 15:05:27] [FIN  ] FIN: create-feature (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-18 17:07:48] [INFO ] INICIO: update-feature (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode desde develop)
+[2026-12-18 17:07:49] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 17:07:51] [OK   ] Switched to branch develop
+[2026-12-18 17:07:52] [OK   ] Actualizamos develop
+[2026-12-18 17:07:53] [OK   ] Switched to branch feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
+[2026-12-18 17:07:54] [OK   ] Update completado: develop -> feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
+====================================================
+
+[2026-12-18 17:07:54] [FIN  ] FIN: update-feature (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-18 19:32:31] [INFO ] INICIO: merge-feature -> develop (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode)
+[2026-12-18 19:32:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 19:32:34] [OK   ] Switched to branch develop
+[2026-12-18 19:32:35] [OK   ] Actualizamos develop
+  Commits: 7496cde7 chore(TASK-093a): verificacion ligera ronda 2
+c213a2c4 docs(TASK-093a): instalar.md nombra el motivo no-esta-en-el-legado
+d31126c4 chore(TASK-093a): peticion de revision ronda 2
+484dfa9a docs(TASK-093a): hallazgos de la ronda 1 corregidos
+bd25cd32 fix(TASK-093a): motivo no-esta-en-el-legado para lo que nunca llego al legado
+197df07c test(TASK-093a): versionado distinto del legado se conserva sin git rm
+9db144d9 test(TASK-093a): despacho de FicheroSi al aplicar y comentario de modulo con --taskcode
+f24f0154 chore(TASK-093a): peticion de revision ronda 1
+b3cb5637 docs(TASK-093a): resultado y autorrevision
+ebf1ef8d docs(TASK-093a): desinstalar --taskcode en instalar.md y el No verificado de F1-12
+78c7a6d0 feat(TASK-093a): desinstalar --taskcode --proyecto --desde con la puerta del informe
+16ae98d3 test(TASK-093a): mover las fixtures del proyecto migrado a tests/comun/migrado.rs
+775411dd refactor(TASK-093a): unificar el dueno taskcode-016 en DUENO_TASKCODE
+7f37ad8e refactor(TASK-093a): partir el informe sin perdida en calculo y presentacion
+c8dc51a0 chore(TASK-093a): tarea en curso
+ crates/tc2/src/desinstalar/maquina.rs              |   11 +-
+ crates/tc2/src/desinstalar/mod.rs                  |  229 ++++-
+ crates/tc2/src/desinstalar/proyecto.rs             |   14 +-
+ crates/tc2/src/desinstalar/taskcode.rs             |  331 ++++++
+ crates/tc2/src/huella.rs                           |    6 +
+ crates/tc2/src/i18n/catalogo/desinstalar.rs        |   16 +-
+ crates/tc2/src/init/inventario.rs                  |   11 +-
+ crates/tc2/src/migrar.rs                           |   83 +-
+ crates/tc2/src/migrar/informe.rs                   |   73 +-
+ crates/tc2/tests/actualizar_proyecto.rs            |  311 +-----
+ crates/tc2/tests/comun/migrado.rs                  |  315 ++++++
+ crates/tc2/tests/comun/mod.rs                      |    1 +
+ crates/tc2/tests/desinstalar.rs                    |  311 ++++++
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |   11 +-
+ docs/distribucion/instalar.md                      |   27 +-
+ docs/referencia.en.md                              |    2 +-
+ docs/referencia.md                                 |    2 +-
+ tareas/01-en-diseno/TASK-093a/tarea.md             |   59 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-093a/planificacion/plan-final.md          |    0
+ .../informe-revision-1-code-quality-reviewer.md    |   49 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |   43 +
+ .../informe-revision-2-code-quality-reviewer.md    |   28 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  191 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1083 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  325 ++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  325 ++++++
+ tareas/03-en-revision/TASK-093a/tarea.md           |   99 ++
+ 29 files changed, 3554 insertions(+), 430 deletions(-)
+[2026-12-18 19:32:36] [OK   ] Merge completado: feature/task-093-f9-10-desinstalacion-limpia-de-taskcode -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 15 commit(s) integrados en develop
+====================================================
+
+[2026-12-18 19:32:36] [FIN  ] FIN: merge-feature -> develop (feature/task-093-f9-10-desinstalacion-limpia-de-taskcode) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 19:45:12] [INFO ] INICIO: create-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la)
+[2026-12-18 19:45:13] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 19:45:14] [INFO ] Ya estamos en develop.
+[2026-12-18 19:45:15] [OK   ] Actualizamos develop
+[2026-12-18 19:45:16] [INFO ] La rama feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la no existe. Creandola desde develop...
+[2026-12-18 19:45:16] [OK   ] Rama feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la creada desde develop
+[2026-12-18 19:45:16] [OK   ] Rama activa final: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la creada desde develop
+====================================================
+
+[2026-12-18 19:45:16] [FIN  ] FIN: create-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 20:44:31] [INFO ] INICIO: update-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la desde develop)
+[2026-12-18 20:44:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 20:44:33] [OK   ] Switched to branch develop
+[2026-12-18 20:44:34] [OK   ] Actualizamos develop
+[2026-12-18 20:44:35] [OK   ] Switched to branch feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+[2026-12-18 20:44:35] [OK   ] Update completado: develop -> feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+====================================================
+
+[2026-12-18 20:44:35] [FIN  ] FIN: update-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 21:37:41] [INFO ] INICIO: merge-feature -> develop (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la)
+[2026-12-18 21:37:42] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 21:37:43] [OK   ] Switched to branch develop
+[2026-12-18 21:37:44] [OK   ] Actualizamos develop
+  Commits: f541ad2d chore(TASK-217a): verificacion ligera ronda 1
+56395643 fix(TASK-217a): el reconocedor de taskctl ve la forma node de la 0.23
+030050d2 chore(TASK-217a): peticion de revision ronda 1
+dc5fe1cc docs(TASK-217a): resultado y autorrevision
+2a89bc3c feat(TASK-217a): tc2 doctor avisa de la 0.23 activa en un proyecto de formato 2
+c3ad0453 feat(TASK-217a): el inventario da la statusLine efectiva de los settings
+143d5005 refactor(TASK-217a): reconocedor de la status line taskctl en desinstalar/texto
+721bbd46 chore(TASK-217a): tarea en curso
+ crates/tc2/src/desinstalar/maquina.rs              |   4 +-
+ crates/tc2/src/desinstalar/texto.rs                |  47 ++
+ crates/tc2/src/doctor/legado.rs                    | 147 ++++++
+ crates/tc2/src/doctor/mod.rs                       |  12 +-
+ crates/tc2/src/doctor/recursos.rs                  |   2 +-
+ crates/tc2/src/inventario.rs                       | 107 +++-
+ crates/tc2/tests/doctor.rs                         | 116 +++++
+ tareas/01-en-diseno/TASK-217a/tarea.md             |  53 --
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-217a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 544 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-217a/tarea.md           |  85 ++++
+ 13 files changed, 1084 insertions(+), 61 deletions(-)
+[2026-12-18 21:37:45] [OK   ] Merge completado: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-12-18 21:37:45] [FIN  ] FIN: merge-feature -> develop (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-18 21:38:47] [INFO ] INICIO: create-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la)
+[2026-12-18 21:38:48] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 21:38:49] [INFO ] Ya estamos en develop.
+[2026-12-18 21:38:51] [OK   ] Actualizamos develop
+[2026-12-18 21:38:51] [INFO ] La rama feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la ya existe localmente. Cambiando a ella...
+[2026-12-18 21:38:52] [OK   ] Switched to branch feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+[2026-12-18 21:38:52] [OK   ] Rama activa final: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la creada desde develop
+====================================================
+
+[2026-12-18 21:38:52] [FIN  ] FIN: create-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-18 22:31:15] [INFO ] INICIO: update-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la desde develop)
+[2026-12-18 22:31:16] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 22:31:18] [OK   ] Switched to branch develop
+[2026-12-18 22:31:19] [OK   ] Actualizamos develop
+[2026-12-18 22:31:20] [OK   ] Switched to branch feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+[2026-12-18 22:31:21] [OK   ] Update completado: develop -> feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
+====================================================
+
+[2026-12-18 22:31:21] [FIN  ] FIN: update-feature (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-18 23:19:59] [INFO ] INICIO: merge-feature -> develop (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la)
+[2026-12-18 23:20:00] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 23:20:02] [OK   ] Switched to branch develop
+[2026-12-18 23:20:03] [OK   ] Actualizamos develop
+  Commits: 60fcecce chore(TASK-217b): peticion de revision ronda 1
+2ef32f24 docs(TASK-217b): resultado y autorrevision
+f4cd48a6 test(TASK-217b): el plugin de tc2 no declara hooks
+13feed69 feat(TASK-217b): la status line de tc2 queda vacia fuera del formato 2
+5d0e2d08 chore(TASK-217b): tarea en curso
+bcc30c41 merge(TASK-217b): develop en feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la para seguir con la parte
+ crates/tc2/src/progreso/mod.rs                     | 105 +++++++-
+ crates/tc2/tests/ciclo.rs                          |   4 +-
+ crates/tc2/tests/comun/remoto.rs                   |   5 +
+ crates/tc2/tests/plugin.rs                         |  34 +++
+ crates/tc2/tests/progreso.rs                       |  67 ++++-
+ tareas/01-en-diseno/TASK-217b/tarea.md             |  40 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-217b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 287 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-217b/tarea.md           |  66 +++++
+ 11 files changed, 580 insertions(+), 56 deletions(-)
+[2026-12-18 23:20:05] [OK   ] Merge completado: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 6 commit(s) integrados en develop
+====================================================
+
+[2026-12-18 23:20:05] [FIN  ] FIN: merge-feature -> develop (feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-18 23:26:34] [INFO ] INICIO: create-feature (feature/task-040-f4-5-punto-de-relevo)
+[2026-12-18 23:26:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-18 23:26:37] [INFO ] Ya estamos en develop.
+[2026-12-18 23:26:38] [OK   ] Actualizamos develop
+[2026-12-18 23:26:38] [INFO ] La rama feature/task-040-f4-5-punto-de-relevo no existe. Creandola desde develop...
+[2026-12-18 23:26:39] [OK   ] Rama feature/task-040-f4-5-punto-de-relevo creada desde develop
+[2026-12-18 23:26:39] [OK   ] Rama activa final: feature/task-040-f4-5-punto-de-relevo
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-040-f4-5-punto-de-relevo)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-040-f4-5-punto-de-relevo creada desde develop
+====================================================
+
+[2026-12-18 23:26:39] [FIN  ] FIN: create-feature (feature/task-040-f4-5-punto-de-relevo) | resultado: COMPLETADO | duracion: 5s

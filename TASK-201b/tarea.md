@@ -1,26 +1,31 @@
 ---
-id: TASK-201b
+formato: 2
+id: "TASK-201b"
 titulo: "medida real sobre la copia de Topoplanet (parte b de TASK-201)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-201-tc2-actualizar-medida-real-sobre-una-cop
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-201-tc2-actualizar-medida-real-sobre-una-cop"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 991865
 tokens_implementacion: 11458115
 tokens_revision: 1773429
-creado: 2026-12-16
-actualizado: 2026-12-16
-dependencias: [TASK-201a]
+creado: "2026-12-16"
+actualizado: "2026-12-16"
+dependencias: ["TASK-201a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

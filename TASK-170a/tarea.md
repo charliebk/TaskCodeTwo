@@ -1,26 +1,31 @@
 ---
-id: TASK-170a
+formato: 2
+id: "TASK-170a"
 titulo: "reutilizacion obligatoria en approve (parte a de TASK-170)"
-tipo: feature
+tipo: "feature"
 sprint: 7
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-170-f7-5-regla-4d-preventiva-en-todo-el-cicl"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 4307513
 tokens_implementacion: 12489203
 tokens_revision: 3095654
-creado: 2026-11-26
-actualizado: 2026-12-02
-dependencias: [TASK-055a, TASK-055b, TASK-055c]
+creado: "2026-11-26"
+actualizado: "2026-12-02"
+dependencias: ["TASK-055a", "TASK-055b", "TASK-055c"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

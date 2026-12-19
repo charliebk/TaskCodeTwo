@@ -1,0 +1,742 @@
+
+============================================================
+[2026-12-08 06:52:29] [INFO ] INICIO: create-feature (feature/task-060-f8-3-ciclo-de-iteracion)
+[2026-12-08 06:52:30] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 06:52:31] [INFO ] Ya estamos en develop.
+[2026-12-08 06:52:32] [OK   ] Actualizamos develop
+[2026-12-08 06:52:32] [INFO ] La rama feature/task-060-f8-3-ciclo-de-iteracion ya existe localmente. Cambiando a ella...
+[2026-12-08 06:52:33] [OK   ] Switched to branch feature/task-060-f8-3-ciclo-de-iteracion
+[2026-12-08 06:52:33] [OK   ] Rama activa final: feature/task-060-f8-3-ciclo-de-iteracion
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-060-f8-3-ciclo-de-iteracion)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-060-f8-3-ciclo-de-iteracion creada desde develop
+====================================================
+
+[2026-12-08 06:52:33] [FIN  ] FIN: create-feature (feature/task-060-f8-3-ciclo-de-iteracion) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 07:30:17] [INFO ] INICIO: update-feature (feature/task-060-f8-3-ciclo-de-iteracion desde develop)
+[2026-12-08 07:30:18] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 07:30:20] [OK   ] Switched to branch develop
+[2026-12-08 07:30:20] [OK   ] Actualizamos develop
+[2026-12-08 07:30:21] [OK   ] Switched to branch feature/task-060-f8-3-ciclo-de-iteracion
+[2026-12-08 07:30:22] [OK   ] Update completado: develop -> feature/task-060-f8-3-ciclo-de-iteracion
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-060-f8-3-ciclo-de-iteracion desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-060-f8-3-ciclo-de-iteracion
+====================================================
+
+[2026-12-08 07:30:22] [FIN  ] FIN: update-feature (feature/task-060-f8-3-ciclo-de-iteracion desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 08:18:57] [INFO ] INICIO: merge-feature -> develop (feature/task-060-f8-3-ciclo-de-iteracion)
+[2026-12-08 08:18:58] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 08:18:59] [OK   ] Switched to branch develop
+[2026-12-08 08:19:00] [OK   ] Actualizamos develop
+  Commits: d572f8aa docs(TASK-060b): formato de estados y linea 4D de la ronda 1
+c18d1300 chore(TASK-060b): peticion de revision ronda 2
+42cef50d docs(TASK-060b): informes y estados de la ronda 1
+77ee760f docs(TASK-060b): autorrevision de la ronda 2
+d3a10e2f fix(TASK-060b): correcciones de la ronda 1 (test de integracion de review, varias approve)
+2e5aaee8 chore(TASK-060b): peticion de revision ronda 1
+799fd6ae docs(TASK-060b): constancia de la autorrevision por revisora
+97d244fd docs(TASK-060b): autorrevision 4D
+caaeec3c feat(TASK-060b): ningun cambio del metodo sin dato (rutas_metodo)
+d81f185b chore(TASK-060b): tarea en curso
+5a6ef5f1 merge(TASK-060b): develop en feature/task-060-f8-3-ciclo-de-iteracion para seguir con la parte
+ crates/tc2/esquemas/config.schema.json             |  10 +
+ crates/tc2/src/config/claves.rs                    |  16 +-
+ crates/tc2/src/config/mod.rs                       |   4 +
+ crates/tc2/src/i18n/catalogo/revision.rs           |   8 +
+ crates/tc2/src/revision/mod.rs                     |  60 ++-
+ crates/tc2/src/revision/operacion.rs               | 171 ++++++-
+ crates/tc2/src/tarea/cuerpo.rs                     |  30 ++
+ crates/tc2/tests/config.rs                         |   3 +
+ crates/tc2/tests/revision.rs                       |  67 +++
+ docs/adr/F1-11-extensiones-declaradas.md           |  31 ++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-060b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  47 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  49 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 145 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 529 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 181 +++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 181 +++++++
+ .../TASK-060b/tarea.md                             |  21 +-
+ 21 files changed, 1573 insertions(+), 36 deletions(-)
+[2026-12-08 08:19:01] [OK   ] Merge completado: feature/task-060-f8-3-ciclo-de-iteracion -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-060-f8-3-ciclo-de-iteracion)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 08:19:01] [FIN  ] FIN: merge-feature -> develop (feature/task-060-f8-3-ciclo-de-iteracion) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 08:51:08] [INFO ] INICIO: create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+[2026-12-08 08:51:09] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 08:51:10] [INFO ] Ya estamos en develop.
+[2026-12-08 08:51:11] [OK   ] Actualizamos develop
+[2026-12-08 08:51:12] [INFO ] La rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github no existe. Creandola desde develop...
+[2026-12-08 08:51:12] [OK   ] Rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github creada desde develop
+[2026-12-08 08:51:12] [OK   ] Rama activa final: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github creada desde develop
+====================================================
+
+[2026-12-08 08:51:12] [FIN  ] FIN: create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 09:27:45] [INFO ] INICIO: update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop)
+[2026-12-08 09:27:46] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 09:27:47] [OK   ] Switched to branch develop
+[2026-12-08 09:27:48] [OK   ] Actualizamos develop
+[2026-12-08 09:27:49] [OK   ] Switched to branch feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+[2026-12-08 09:27:49] [OK   ] Update completado: develop -> feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+
+[2026-12-08 09:27:49] [FIN  ] FIN: update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 09:57:41] [INFO ] INICIO: merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+[2026-12-08 09:57:42] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 09:57:43] [OK   ] Switched to branch develop
+[2026-12-08 09:57:44] [OK   ] Actualizamos develop
+  Commits: d3775e34 chore(TASK-061a): verificacion ligera ronda 1
+3383a833 fix(TASK-061a): menores de la ronda 1 (paginacion, errores, adenda)
+c2393032 chore(TASK-061a): peticion de revision ronda 1
+755991ab chore(TASK-061a): criterios y autorrevision
+aa081af3 fix(TASK-061a): el espejo compara el cuerpo sin finales de linea CRLF
+48cff130 feat(TASK-061a): operacion espejo-tablero en el puerto y adaptador GitHub
+94cbfcd4 chore(TASK-061a): tarea en curso
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   8 +
+ crates/tc2/src/plataforma/github.rs                | 109 +++-
+ crates/tc2/src/plataforma/http.rs                  |   7 +
+ crates/tc2/src/plataforma/mod.rs                   |  17 +
+ crates/tc2/src/plataforma/operaciones.rs           | 250 +++++++-
+ crates/tc2/tests/comun/plataforma.rs               |   6 +
+ crates/tc2/tests/plataforma.rs                     | 203 +++++++
+ docs/adr/F1-13-adaptador-de-plataforma.md          |  44 ++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-061a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../TASK-061a/revision/menores-pendientes.md       |   7 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 155 +++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 637 +++++++++++++++++++++
+ .../TASK-061a/tarea.md                             |  26 +-
+ 16 files changed, 1513 insertions(+), 12 deletions(-)
+[2026-12-08 09:57:45] [OK   ] Merge completado: feature/task-061-f8-4-espejo-opcional-en-issues-de-github -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 09:57:45] [FIN  ] FIN: merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 10:12:27] [INFO ] INICIO: create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+[2026-12-08 10:12:28] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 10:12:29] [INFO ] Ya estamos en develop.
+[2026-12-08 10:12:30] [OK   ] Actualizamos develop
+[2026-12-08 10:12:31] [INFO ] La rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github ya existe localmente. Cambiando a ella...
+[2026-12-08 10:12:31] [OK   ] Switched to branch feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+[2026-12-08 10:12:32] [OK   ] Rama activa final: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github creada desde develop
+====================================================
+
+[2026-12-08 10:12:32] [FIN  ] FIN: create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 10:41:09] [INFO ] INICIO: update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop)
+[2026-12-08 10:41:11] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 10:41:12] [OK   ] Switched to branch develop
+[2026-12-08 10:41:13] [OK   ] Actualizamos develop
+[2026-12-08 10:41:14] [OK   ] Switched to branch feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+[2026-12-08 10:41:14] [OK   ] Update completado: develop -> feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+
+[2026-12-08 10:41:14] [FIN  ] FIN: update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 11:06:24] [INFO ] INICIO: merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+[2026-12-08 11:06:25] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 11:06:27] [OK   ] Switched to branch develop
+[2026-12-08 11:06:28] [OK   ] Actualizamos develop
+  Commits: d1c18394 chore(TASK-061b): verificacion ligera ronda 1
+e4567d46 fix(TASK-061b): menores de la ronda 1 (403 al editar, adenda)
+8b34cad9 chore(TASK-061b): peticion de revision ronda 1
+3eb42de1 chore(TASK-061b): criterios y autorrevision
+817d013b feat(TASK-061b): espejo-tablero en el adaptador GitLab
+867fbcc9 chore(TASK-061b): tarea en curso
+c0ccb0bd merge(TASK-061b): develop en feature/task-061-f8-4-espejo-opcional-en-issues-de-github para seguir con la parte
+ crates/tc2/src/plataforma/gitlab.rs                | 106 +++++++-
+ crates/tc2/tests/plataforma_gitlab.rs              | 226 +++++++++++++++++
+ docs/adr/F1-13-adaptador-de-plataforma.md          |  19 +-
+ tareas/01-en-diseno/TASK-061b/tarea.md             |  46 ----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-061b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../TASK-061b/revision/menores-pendientes.md       |   7 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 126 ++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 268 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-061b/tarea.md           |  60 +++++
+ 12 files changed, 859 insertions(+), 55 deletions(-)
+[2026-12-08 11:06:30] [OK   ] Merge completado: feature/task-061-f8-4-espejo-opcional-en-issues-de-github -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 11:06:30] [FIN  ] FIN: merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-08 12:11:02] [INFO ] INICIO: create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+[2026-12-08 12:11:03] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 12:11:04] [INFO ] Ya estamos en develop.
+[2026-12-08 12:11:05] [OK   ] Actualizamos develop
+[2026-12-08 12:11:06] [INFO ] La rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github ya existe localmente. Cambiando a ella...
+[2026-12-08 12:11:06] [OK   ] Switched to branch feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+[2026-12-08 12:11:06] [OK   ] Rama activa final: feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-061-f8-4-espejo-opcional-en-issues-de-github creada desde develop
+====================================================
+
+[2026-12-08 12:11:06] [FIN  ] FIN: create-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 12:53:31] [INFO ] INICIO: update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop)
+[2026-12-08 12:53:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 12:53:33] [OK   ] Switched to branch develop
+[2026-12-08 12:53:34] [OK   ] Actualizamos develop
+[2026-12-08 12:53:35] [OK   ] Switched to branch feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+[2026-12-08 12:53:35] [OK   ] Update completado: develop -> feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-061-f8-4-espejo-opcional-en-issues-de-github
+====================================================
+
+[2026-12-08 12:53:35] [FIN  ] FIN: update-feature (feature/task-061-f8-4-espejo-opcional-en-issues-de-github desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 14:32:12] [INFO ] INICIO: merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+[2026-12-08 14:32:13] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 14:32:15] [OK   ] Switched to branch develop
+[2026-12-08 14:32:16] [OK   ] Actualizamos develop
+  Commits: f7087a19 chore(TASK-061c): verificacion ligera ronda 2
+e2cfaeb7 fix(TASK-061c): menor de la ronda 2 (mensaje sin frescura)
+658fdba1 chore(TASK-061c): peticion de revision ronda 2
+172cdb1f chore(TASK-061c): informes de la ronda 1 y autorrevision de la ronda 2
+3f5f54e4 fix(TASK-061c): espejo no escribe sin traer la rama de estado
+42913e84 chore(TASK-061c): peticion de revision ronda 1
+8ebdcd4e chore(TASK-061c): criterios y autorrevision
+3aeb8f56 feat(TASK-061c): orden tc2 espejo con el tablero en un issue
+f1bf2e8c chore(TASK-061c): tarea en curso
+2360e7a6 merge(TASK-061c): develop en feature/task-061-f8-4-espejo-opcional-en-issues-de-github para seguir con la parte
+ crates/tc2/src/espejo.rs                           | 113 ++++++
+ crates/tc2/src/i18n/catalogo/tablero.rs            |  24 ++
+ crates/tc2/src/lib.rs                              |  17 +-
+ crates/tc2/src/tablero.rs                          |  98 ++++-
+ crates/tc2/tests/comun/adaptadores.rs              |  34 ++
+ crates/tc2/tests/plataforma.rs                     |  34 +-
+ crates/tc2/tests/plataforma_gitlab.rs              |   9 +-
+ crates/tc2/tests/tablero.rs                        | 341 +++++++++++++++++
+ docs/adr/F1-13-adaptador-de-plataforma.md          |  19 +-
+ tareas/01-en-diseno/TASK-061c/tarea.md             |  47 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-061c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  50 +++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  63 +++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 109 ++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 426 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 256 +++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 261 +++++++++++++
+ tareas/03-en-revision/TASK-061c/tarea.md           |  68 ++++
+ 21 files changed, 1921 insertions(+), 104 deletions(-)
+[2026-12-08 14:32:18] [OK   ] Merge completado: feature/task-061-f8-4-espejo-opcional-en-issues-de-github -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 14:32:18] [FIN  ] FIN: merge-feature -> develop (feature/task-061-f8-4-espejo-opcional-en-issues-de-github) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-08 15:12:16] [INFO ] INICIO: create-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen)
+[2026-12-08 15:12:17] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 15:12:18] [INFO ] Ya estamos en develop.
+[2026-12-08 15:12:19] [OK   ] Actualizamos develop
+[2026-12-08 15:12:20] [INFO ] La rama feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen no existe. Creandola desde develop...
+[2026-12-08 15:12:20] [OK   ] Rama feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen creada desde develop
+[2026-12-08 15:12:20] [OK   ] Rama activa final: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen creada desde develop
+====================================================
+
+[2026-12-08 15:12:20] [FIN  ] FIN: create-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 15:57:34] [INFO ] INICIO: update-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen desde develop)
+[2026-12-08 15:57:35] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 15:57:36] [OK   ] Switched to branch develop
+[2026-12-08 15:57:37] [OK   ] Actualizamos develop
+[2026-12-08 15:57:38] [OK   ] Switched to branch feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+[2026-12-08 15:57:39] [OK   ] Update completado: develop -> feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+====================================================
+
+[2026-12-08 15:57:39] [FIN  ] FIN: update-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 16:30:42] [INFO ] INICIO: merge-feature -> develop (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen)
+[2026-12-08 16:30:43] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 16:30:44] [OK   ] Switched to branch develop
+[2026-12-08 16:30:45] [OK   ] Actualizamos develop
+  Commits: 652262c7 chore(TASK-062a): estado de hallazgos con el formato de taskctl
+7a78a831 chore(TASK-062a): peticion de revision ronda 2
+92e34f25 chore(TASK-062a): estado de los hallazgos de la ronda 1
+f75fd4a3 fix(TASK-062a): ronda 1, test de la lista de ayuda y menores
+da38ec54 chore(TASK-062a): peticion de revision ronda 1
+f98f83c9 chore(TASK-062a): constancia de autorrevision
+25020ee7 fix(TASK-062a): --help y -h son alias completos de ayuda
+4ca824ca chore(TASK-062a): autorrevision 4D
+c161a40b feat(TASK-062a): referencia generada desde el catalogo y orden ayuda
+3249c88d chore(TASK-062a): tarea en curso
+ .gitattributes                                     |   3 +
+ crates/tc2/src/i18n/catalogo/actualizar.rs         |  12 +
+ crates/tc2/src/i18n/catalogo/auto.rs               |   4 +
+ crates/tc2/src/i18n/catalogo/ciclo.rs              |  20 +
+ crates/tc2/src/i18n/catalogo/cli.rs                |  12 +-
+ crates/tc2/src/i18n/catalogo/desinstalar.rs        |   4 +
+ crates/tc2/src/i18n/catalogo/doctor.rs             |   4 +
+ crates/tc2/src/i18n/catalogo/estimacion.rs         |   4 +
+ crates/tc2/src/i18n/catalogo/hallazgos.rs          |   4 +
+ crates/tc2/src/i18n/catalogo/identidad.rs          |   4 +
+ crates/tc2/src/i18n/catalogo/importar.rs           |   8 +
+ crates/tc2/src/i18n/catalogo/init.rs               |   4 +
+ crates/tc2/src/i18n/catalogo/lote.rs               |   4 +
+ crates/tc2/src/i18n/catalogo/metricas.rs           |   4 +
+ crates/tc2/src/i18n/catalogo/mod.rs                |   1 +
+ crates/tc2/src/i18n/catalogo/plan.rs               |   8 +
+ crates/tc2/src/i18n/catalogo/referencia.rs         |  28 +
+ crates/tc2/src/i18n/catalogo/release.rs            |   4 +
+ crates/tc2/src/i18n/catalogo/revision.rs           |   4 +
+ crates/tc2/src/i18n/catalogo/roadmap.rs            |   4 +
+ crates/tc2/src/i18n/catalogo/seleccion.rs          |   8 +
+ crates/tc2/src/i18n/catalogo/siguiente.rs          |   4 +
+ crates/tc2/src/i18n/catalogo/tablero.rs            |  12 +
+ crates/tc2/src/i18n/catalogo/terminar.rs           |   4 +
+ crates/tc2/src/i18n/catalogo/toma.rs               |   4 +
+ crates/tc2/src/i18n/catalogo/verificacion.rs       |   8 +
+ crates/tc2/src/lib.rs                              |  18 +-
+ crates/tc2/src/referencia.rs                       | 205 +++++
+ crates/tc2/tests/referencia.rs                     | 137 ++++
+ docs/referencia.en.md                              | 341 ++++++++
+ docs/referencia.md                                 | 341 ++++++++
+ tareas/01-en-diseno/TASK-062a/tarea.md             |  55 --
+ .../peticion-brainstorm-arquitectura-1.md          |   0
+ .../brainstorm/peticion-brainstorm-dominio-1.md    |   0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |   0
+ .../brainstorm/peticion-brainstorm-testing-1.md    |   0
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |   0
+ .../brainstorm/salida-brainstorm-dominio-1.md      |   0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |   0
+ .../brainstorm/salida-brainstorm-testing-1.md      |   0
+ .../TASK-062a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  60 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  56 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 808 +++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 895 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 211 +++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 207 +++++
+ tareas/03-en-revision/TASK-062a/tarea.md           |  78 ++
+ 51 files changed, 3582 insertions(+), 66 deletions(-)
+[2026-12-08 16:30:46] [OK   ] Merge completado: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 16:30:46] [FIN  ] FIN: merge-feature -> develop (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 17:02:40] [INFO ] INICIO: create-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen)
+[2026-12-08 17:02:41] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 17:02:42] [INFO ] Ya estamos en develop.
+[2026-12-08 17:02:43] [OK   ] Actualizamos develop
+[2026-12-08 17:02:44] [INFO ] La rama feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen ya existe localmente. Cambiando a ella...
+[2026-12-08 17:02:44] [OK   ] Switched to branch feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+[2026-12-08 17:02:44] [OK   ] Rama activa final: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen creada desde develop
+====================================================
+
+[2026-12-08 17:02:44] [FIN  ] FIN: create-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 17:40:47] [INFO ] INICIO: update-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen desde develop)
+[2026-12-08 17:40:48] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 17:40:49] [OK   ] Switched to branch develop
+[2026-12-08 17:40:50] [OK   ] Actualizamos develop
+[2026-12-08 17:40:51] [OK   ] Switched to branch feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+[2026-12-08 17:40:51] [OK   ] Update completado: develop -> feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen
+====================================================
+
+[2026-12-08 17:40:51] [FIN  ] FIN: update-feature (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 18:50:36] [INFO ] INICIO: merge-feature -> develop (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen)
+[2026-12-08 18:50:37] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 18:50:38] [OK   ] Switched to branch develop
+[2026-12-08 18:50:39] [OK   ] Actualizamos develop
+  Commits: ef5f79c1 chore(TASK-062b): peticion de revision ronda 4
+0f4390a4 chore(TASK-062b): ronda extra 4 decidida por Carlos
+469b09af chore(TASK-062b): informes y veredictos de la ronda 3
+395a98a1 fix(TASK-062b): ronda 3, el Resultado se sube desde la raiz del proyecto
+f269b59f chore(TASK-062b): peticion de revision ronda 3
+6455120a chore(TASK-062b): ronda extra 3 decidida por Carlos
+48888e19 chore(TASK-062b): seguimiento TASK-184 anotado
+0f2fc29c chore(TASK-062b): informes y veredictos de la ronda 2
+1db08dd4 fix(TASK-062b): ronda 2, Resultado a la rama de estado y rutas no son skills
+b0339f71 chore(TASK-062b): peticion de revision ronda 2
+ce2d0672 chore(TASK-062b): estado de hallazgos de la ronda 1 y criterio derivado a TASK-071
+92c71f52 fix(TASK-062b): ronda 1, worktree y Resultado en la guia, huecos del test
+e527712f chore(TASK-062b): peticion de revision ronda 1
+ef790d51 chore(TASK-062b): autorrevision y resultado del ensayo
+a497096c feat(TASK-062b): guia de una pagina en es y en, enlazada y comprobada
+493aaf92 chore(TASK-062b): tarea en curso
+8a99f97d merge(TASK-062b): develop en feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen para seguir con la parte
+ README.md                                          |   3 +
+ crates/tc2/src/i18n/catalogo/referencia.rs         |   4 +-
+ crates/tc2/tests/referencia.rs                     | 169 ++++++++++-
+ docs/guia.en.md                                    | 100 +++++++
+ docs/guia.md                                       | 100 +++++++
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ tareas/00-planificadas/TASK-071/tarea.md           |   1 +
+ tareas/00-planificadas/TASK-184/tarea.md           |  31 --
+ tareas/01-en-diseno/TASK-062b/tarea.md             |  47 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-062b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  56 ++++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  50 ++++
+ .../informe-revision-2-code-quality-reviewer.md    |  37 +++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  43 +++
+ .../informe-revision-3-code-quality-reviewer.md    |  40 +++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  41 +++
+ .../TASK-062b/revision/informe-revision-4.md       |  28 ++
+ .../peticion-revision-1-code-quality-reviewer.md   | 322 +++++++++++++++++++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 104 +++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 189 ++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 184 ++++++++++++
+ .../peticion-revision-3-code-quality-reviewer.md   | 178 ++++++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 174 +++++++++++
+ .../TASK-062b/revision/peticion-revision-4.md      | 161 +++++++++++
+ tareas/03-en-revision/TASK-062b/tarea.md           |  94 ++++++
+ tareas/ROADMAP.md                                  |   5 +-
+ 28 files changed, 2073 insertions(+), 92 deletions(-)
+[2026-12-08 18:50:41] [OK   ] Merge completado: feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 17 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 18:50:41] [FIN  ] FIN: merge-feature -> develop (feature/task-062-f8-5-guia-de-una-pagina-y-referencia-gen) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 19:07:32] [INFO ] INICIO: create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+[2026-12-08 19:07:33] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 19:07:35] [INFO ] Ya estamos en develop.
+[2026-12-08 19:07:36] [OK   ] Actualizamos develop
+[2026-12-08 19:07:37] [INFO ] La rama feature/task-089-f8-6-medicion-del-acierto-de-skills-agen no existe. Creandola desde develop...
+[2026-12-08 19:07:37] [OK   ] Rama feature/task-089-f8-6-medicion-del-acierto-de-skills-agen creada desde develop
+[2026-12-08 19:07:37] [OK   ] Rama activa final: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-089-f8-6-medicion-del-acierto-de-skills-agen creada desde develop
+====================================================
+
+[2026-12-08 19:07:37] [FIN  ] FIN: create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 19:53:29] [INFO ] INICIO: update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop)
+[2026-12-08 19:53:30] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 19:53:31] [OK   ] Switched to branch develop
+[2026-12-08 19:53:32] [OK   ] Actualizamos develop
+[2026-12-08 19:53:33] [OK   ] Switched to branch feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+[2026-12-08 19:53:33] [OK   ] Update completado: develop -> feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+
+[2026-12-08 19:53:33] [FIN  ] FIN: update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 20:21:47] [INFO ] INICIO: merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+[2026-12-08 20:21:49] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 20:21:50] [OK   ] Switched to branch develop
+[2026-12-08 20:21:51] [OK   ] Actualizamos develop
+  Commits: 956c9d01 chore(TASK-089a): peticion de revision ronda 2
+5c82df5b chore(TASK-089a): ronda 2 para verificar los tests de MEN-1 y MEN-2
+25dd422a chore(TASK-089a): informe, veredicto y resultado
+9f366e4d test(TASK-089a): desglose 0.16 en la fila e informes 2.0 sin orden
+df445055 chore(TASK-089a): peticion de revision ronda 1
+90e20354 chore(TASK-089a): autorrevision
+121374bc feat(TASK-089a): datos de acierto en metricas: eleccion por rol, hallazgos unicos y escapados
+89294f2b chore(TASK-089a): tarea en curso
+ crates/tc2/src/lote/informe.rs                     |   1 +
+ crates/tc2/src/metricas/acierto.rs                 | 203 +++++
+ crates/tc2/src/metricas/agregado.rs                |   1 +
+ crates/tc2/src/metricas/fila.rs                    | 128 ++-
+ crates/tc2/src/metricas/hallazgos.rs               | 255 +++++-
+ crates/tc2/src/metricas/informe.rs                 |   1 +
+ crates/tc2/src/metricas/mod.rs                     |   1 +
+ crates/tc2/src/tarea/coste.rs                      |  34 +
+ tareas/01-en-diseno/TASK-089a/tarea.md             |  56 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-089a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  37 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 923 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 149 ++++
+ tareas/03-en-revision/TASK-089a/tarea.md           |  77 ++
+ 16 files changed, 1798 insertions(+), 96 deletions(-)
+[2026-12-08 20:21:52] [OK   ] Merge completado: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 20:21:52] [FIN  ] FIN: merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 20:23:38] [INFO ] INICIO: create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+[2026-12-08 20:23:39] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 20:23:40] [INFO ] Ya estamos en develop.
+[2026-12-08 20:23:41] [OK   ] Actualizamos develop
+[2026-12-08 20:23:42] [INFO ] La rama feature/task-089-f8-6-medicion-del-acierto-de-skills-agen ya existe localmente. Cambiando a ella...
+[2026-12-08 20:23:42] [OK   ] Switched to branch feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+[2026-12-08 20:23:42] [OK   ] Rama activa final: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-089-f8-6-medicion-del-acierto-de-skills-agen creada desde develop
+====================================================
+
+[2026-12-08 20:23:42] [FIN  ] FIN: create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 21:05:55] [INFO ] INICIO: update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop)
+[2026-12-08 21:05:56] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 21:05:57] [OK   ] Switched to branch develop
+[2026-12-08 21:05:58] [OK   ] Actualizamos develop
+[2026-12-08 21:05:59] [OK   ] Switched to branch feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+[2026-12-08 21:05:59] [OK   ] Update completado: develop -> feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+
+[2026-12-08 21:05:59] [FIN  ] FIN: update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-08 22:28:13] [INFO ] INICIO: merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+[2026-12-08 22:28:14] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 22:28:15] [OK   ] Switched to branch develop
+[2026-12-08 22:28:16] [OK   ] Actualizamos develop
+  Commits: 1acb070f chore(TASK-089b): estado de los hallazgos de la ronda 1 con la palabra exacta
+e3285d82 chore(TASK-089b): peticion de revision ronda 2
+ca10f02b chore(TASK-089b): estado de los hallazgos de la ronda 1 y autorrevision
+8cc91e43 fix(TASK-089b): acierto solo con terminadas, tests de agente skill revisora y peor_de
+712de6e9 chore(TASK-089b): peticion de revision ronda 1
+3fa980d9 chore(TASK-089b): autorrevision
+d19e046e test(TASK-089b): el peor del test no coincide con el desempate alfabetico
+0ff78d78 feat(TASK-089b): tc2 metricas --acierto con la formula de rinde peor para su coste
+68aceeb7 chore(TASK-089b): tarea en curso
+d56e7ce4 merge(TASK-089b): develop en feature/task-089-f8-6-medicion-del-acierto-de-skills-agen para seguir con la parte
+ crates/tc2/src/i18n/catalogo/metricas.rs           |  20 +-
+ crates/tc2/src/metricas/acierto.rs                 | 478 +++++++++++++-
+ crates/tc2/src/metricas/fila.rs                    |   2 +-
+ crates/tc2/src/metricas/mod.rs                     | 147 +++++
+ crates/tc2/tests/metricas.rs                       |  51 ++
+ docs/referencia.en.md                              |   2 +-
+ docs/referencia.md                                 |   2 +-
+ tareas/01-en-diseno/TASK-089b/tarea.md             |  41 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-089b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  51 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  52 ++
+ .../informe-revision-2-code-quality-reviewer.md    |  28 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 127 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 724 +++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   | 326 ++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 325 +++++++++
+ tareas/03-en-revision/TASK-089b/tarea.md           |  61 ++
+ 19 files changed, 2418 insertions(+), 47 deletions(-)
+[2026-12-08 22:28:17] [OK   ] Merge completado: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 22:28:17] [FIN  ] FIN: merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 22:29:59] [INFO ] INICIO: create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+[2026-12-08 22:30:00] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 22:30:03] [INFO ] Ya estamos en develop.
+[2026-12-08 22:30:04] [OK   ] Actualizamos develop
+[2026-12-08 22:30:05] [INFO ] La rama feature/task-089-f8-6-medicion-del-acierto-de-skills-agen ya existe localmente. Cambiando a ella...
+[2026-12-08 22:30:05] [OK   ] Switched to branch feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+[2026-12-08 22:30:05] [OK   ] Rama activa final: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : rama feature/task-089-f8-6-medicion-del-acierto-de-skills-agen creada desde develop
+====================================================
+
+[2026-12-08 22:30:05] [FIN  ] FIN: create-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-08 22:51:55] [INFO ] INICIO: update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop)
+[2026-12-08 22:51:56] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 22:51:57] [OK   ] Switched to branch develop
+[2026-12-08 22:51:58] [OK   ] Actualizamos develop
+[2026-12-08 22:51:59] [OK   ] Switched to branch feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+[2026-12-08 22:51:59] [OK   ] Update completado: develop -> feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en feature/task-089-f8-6-medicion-del-acierto-de-skills-agen
+====================================================
+
+[2026-12-08 22:51:59] [FIN  ] FIN: update-feature (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-08 23:40:42] [INFO ] INICIO: merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+[2026-12-08 23:40:43] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 23:40:44] [OK   ] Switched to branch develop
+[2026-12-08 23:40:45] [OK   ] Actualizamos develop
+  Commits: 410868aa chore(TASK-089c): peticion de revision ronda 2
+920a7af0 chore(TASK-089c): estado de los hallazgos de la ronda 1 y autorrevision
+fa75fad2 fix(TASK-089c): el filtro de version dentro de salida_informe y test con escapados
+91933e7c chore(TASK-089c): peticion de revision ronda 1
+8f45b48a docs(TASK-089c): enlace no ambiguo al modulo fila en acierto
+88fe4d4c chore(TASK-089c): autorrevision
+baef8181 docs(TASK-089c): --acierto y el bloque del informe en la cabecera de metricas
+7aaaf9c5 feat(TASK-089c): bloque de acierto en metricas --informe con las tareas de la version
+5387c491 chore(TASK-089c): tarea en curso
+ec7d84f1 merge(TASK-089c): develop en feature/task-089-f8-6-medicion-del-acierto-de-skills-agen para seguir con la parte
+ crates/tc2/src/metricas/acierto.rs                 |   2 +-
+ crates/tc2/src/metricas/mod.rs                     | 161 +++++++---
+ tareas/01-en-diseno/TASK-089c/tarea.md             |  40 ---
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-089c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  51 ++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 336 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 226 ++++++++++++++
+ tareas/03-en-revision/TASK-089c/tarea.md           |  59 ++++
+ 10 files changed, 823 insertions(+), 80 deletions(-)
+[2026-12-08 23:40:45] [OK   ] Merge completado: feature/task-089-f8-6-medicion-del-acierto-de-skills-agen -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-08 23:40:45] [FIN  ] FIN: merge-feature -> develop (feature/task-089-f8-6-medicion-del-acierto-de-skills-agen) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-12-08 23:49:00] [INFO ] INICIO: create-feature (feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de)
+[2026-12-08 23:49:00] [OK   ] Conexion remota disponible (origin).
+[2026-12-08 23:49:01] [INFO ] Ya estamos en develop.
+[2026-12-08 23:49:02] [OK   ] Actualizamos develop
+[2026-12-08 23:49:03] [INFO ] La rama feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de no existe. Creandola desde develop...
+[2026-12-08 23:49:03] [OK   ] Rama feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de creada desde develop
+[2026-12-08 23:49:03] [OK   ] Rama activa final: feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de creada desde develop
+====================================================
+
+[2026-12-08 23:49:03] [FIN  ] FIN: create-feature (feature/task-090-f8-7-metricas-finales-de-cada-tarea-y-de) | resultado: COMPLETADO | duracion: 4s

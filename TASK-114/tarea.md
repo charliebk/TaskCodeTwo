@@ -1,26 +1,31 @@
 ---
-id: TASK-114
+formato: 2
+id: "TASK-114"
 titulo: "F2-12b Lanzador del plugin que fija la version del CLI"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [distribucion, plugin]
-complejidad: media
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["distribucion", "plugin"]
+complejidad: "media"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-114-f2-12b-lanzador-del-plugin-que-fija-la-v"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 794849
 tokens_implementacion: 96986203
 tokens_revision: 21415048
-creado: 2026-11-16
-actualizado: 2026-11-29
+creado: "2026-11-16"
+actualizado: "2026-11-29"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

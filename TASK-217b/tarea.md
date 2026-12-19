@@ -1,26 +1,31 @@
 ---
-id: TASK-217b
+formato: 2
+id: "TASK-217b"
 titulo: "tc2 no actua en un proyecto sin migrar (parte b de TASK-217)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 11568140
 tokens_revision: 860786
-creado: 2026-12-18
-actualizado: 2026-12-19
-dependencias: [TASK-217a]
+creado: "2026-12-18"
+actualizado: "2026-12-19"
+dependencias: ["TASK-217a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

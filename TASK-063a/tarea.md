@@ -1,26 +1,31 @@
 ---
-id: TASK-063a
+formato: 2
+id: "TASK-063a"
 titulo: "planificar y --simular con movimientos, config, precondiciones y estado real (parte a de TASK-063)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-063-f9-1-taskctl-actualizar-simular
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-063-f9-1-taskctl-actualizar-simular"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 297006
 tokens_implementacion: 12921466
 tokens_revision: 8870160
-creado: 2026-11-14
-actualizado: 2026-12-10
-dependencias: [TASK-013, TASK-020]
+creado: "2026-11-14"
+actualizado: "2026-12-10"
+dependencias: ["TASK-013", "TASK-020"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

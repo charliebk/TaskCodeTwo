@@ -1,26 +1,31 @@
 ---
-id: TASK-120
+formato: 2
+id: "TASK-120"
 titulo: "Seguimiento de F3-2: menores aceptados de tc2 import"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [importar, tests]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["importar", "tests"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-120-seguimiento-de-f3-2-menores-aceptados-de
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-120-seguimiento-de-f3-2-menores-aceptados-de"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 646317
 tokens_implementacion: 16063843
 tokens_revision: null
-creado: 2026-11-17
-actualizado: 2026-11-29
+creado: "2026-11-17"
+actualizado: "2026-11-29"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-088
+formato: 2
+id: "TASK-088"
 titulo: "F4-9 Progreso del lote en el terminal"
-tipo: feature
+tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-088-f4-9-progreso-del-lote-en-el-terminal
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-088-f4-9-progreso-del-lote-en-el-terminal"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1176840
 tokens_implementacion: 11807940
 tokens_revision: 28952298
-creado: 2026-11-14
-actualizado: 2026-12-01
-dependencias: [TASK-084, TASK-086]
+creado: "2026-11-14"
+actualizado: "2026-12-01"
+dependencias: ["TASK-084", "TASK-086"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

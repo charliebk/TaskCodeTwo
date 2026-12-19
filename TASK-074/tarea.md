@@ -1,26 +1,31 @@
 ---
-id: TASK-074
+formato: 2
+id: "TASK-074"
 titulo: "F1-16 ADR lotes desatendidos con revision humana al final"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-074-f1-16-adr-lotes-desatendidos-con-revisio"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1214551
 tokens_implementacion: 59106376
 tokens_revision: 54281119
-creado: 2026-11-14
-actualizado: 2026-11-15
-dependencias: [TASK-006, TASK-011]
+creado: "2026-11-14"
+actualizado: "2026-11-15"
+dependencias: ["TASK-006", "TASK-011"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

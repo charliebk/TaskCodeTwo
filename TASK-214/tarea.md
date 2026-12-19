@@ -1,26 +1,31 @@
 ---
-id: TASK-214
+formato: 2
+id: "TASK-214"
 titulo: "GitLab: finish lee el status revision-ia tras un merge a mano"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [cli, gitlab]
-complejidad: media
-modelo_sugerido: sonnet
-estado: planificada
+etiquetas: ["cli", "gitlab"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-214-gitlab-finish-lee-el-status-revision-ia
+rama: "feature/task-214-gitlab-finish-lee-el-status-revision-ia"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-12-17
-actualizado: 2026-12-17
-dependencias: [TASK-209d]
+creado: "2026-12-17"
+actualizado: "2026-12-17"
+dependencias: ["TASK-209d"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

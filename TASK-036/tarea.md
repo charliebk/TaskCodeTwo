@@ -1,26 +1,31 @@
 ---
-id: TASK-036
+formato: 2
+id: "TASK-036"
 titulo: "F4-1 plan con brainstorm de roles"
-tipo: feature
+tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-036-f4-1-plan-con-brainstorm-de-roles
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-036-f4-1-plan-con-brainstorm-de-roles"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2363277
 tokens_implementacion: 34633956
 tokens_revision: 8060109
-creado: 2026-11-14
-actualizado: 2026-11-19
-dependencias: [TASK-029]
+creado: "2026-11-14"
+actualizado: "2026-11-19"
+dependencias: ["TASK-029"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

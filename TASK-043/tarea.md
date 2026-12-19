@@ -1,26 +1,31 @@
 ---
-id: TASK-043
+formato: 2
+id: "TASK-043"
 titulo: "F5-3 Verificacion por impacto como paso de CI y completa en la cola"
-tipo: feature
+tipo: "feature"
 sprint: 5
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-043-f5-3-verificacion-por-impacto-como-paso
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-043-f5-3-verificacion-por-impacto-como-paso"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 271058
 tokens_implementacion: 12791463
 tokens_revision: 1695513
-creado: 2026-11-14
-actualizado: 2026-11-20
-dependencias: [TASK-041]
+creado: "2026-11-14"
+actualizado: "2026-11-20"
+dependencias: ["TASK-041"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

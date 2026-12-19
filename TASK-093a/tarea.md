@@ -1,26 +1,31 @@
 ---
-id: TASK-093a
+formato: 2
+id: "TASK-093a"
 titulo: "proyecto, puerta y simular (parte a de TASK-093)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-093-f9-10-desinstalacion-limpia-de-taskcode
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-093-f9-10-desinstalacion-limpia-de-taskcode"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1751488
 tokens_implementacion: 42043391
 tokens_revision: 14662411
-creado: 2026-11-14
-actualizado: 2026-12-18
-dependencias: [TASK-013, TASK-064c, TASK-212d]
+creado: "2026-11-14"
+actualizado: "2026-12-18"
+dependencias: ["TASK-013", "TASK-064c", "TASK-212d"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

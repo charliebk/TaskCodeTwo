@@ -1,26 +1,31 @@
 ---
-id: TASK-066b
+formato: 2
+id: "TASK-066b"
 titulo: "recorrido, fases de altas, toma y tablero (parte b de TASK-066)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-066-f9-4-suite-e2e-del-flujo-con-dos-persona"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2221017
 tokens_implementacion: 2611774
 tokens_revision: 5101808
-creado: 2026-12-12
-actualizado: 2026-12-12
-dependencias: [TASK-066a]
+creado: "2026-12-12"
+actualizado: "2026-12-12"
+dependencias: ["TASK-066a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

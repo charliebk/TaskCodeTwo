@@ -1,26 +1,31 @@
 ---
-id: TASK-212d
+formato: 2
+id: "TASK-212d"
 titulo: "recuperación (parte d de TASK-212)"
-tipo: feature
+tipo: "feature"
 sprint: 9
-etiquetas: [migracion, cli]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["migracion", "cli"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-212-actualizar-conserva-todo-y-demuestra-que
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-212-actualizar-conserva-todo-y-demuestra-que"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2675657
 tokens_implementacion: 34593599
 tokens_revision: 3550190
-creado: 2026-12-17
-actualizado: 2026-12-18
-dependencias: [TASK-212c]
+creado: "2026-12-17"
+actualizado: "2026-12-18"
+dependencias: ["TASK-212c"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

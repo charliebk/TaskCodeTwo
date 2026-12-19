@@ -1,26 +1,31 @@
 ---
-id: TASK-041
+formato: 2
+id: "TASK-041"
 titulo: "F5-1 Workflow reutilizable de GitHub Actions y plantilla de GitLab"
-tipo: feature
+tipo: "feature"
 sprint: 5
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-041-f5-1-workflow-reutilizable-de-github-act
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-041-f5-1-workflow-reutilizable-de-github-act"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 771181
 tokens_implementacion: 11176940
 tokens_revision: 6084340
-creado: 2026-11-14
-actualizado: 2026-11-19
-dependencias: [TASK-008]
+creado: "2026-11-14"
+actualizado: "2026-11-19"
+dependencias: ["TASK-008"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

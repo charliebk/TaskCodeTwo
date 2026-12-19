@@ -1,26 +1,31 @@
 ---
-id: TASK-084
+formato: 2
+id: "TASK-084"
 titulo: "F3-12 Progreso en vivo: fases que faltan y tiempo restante"
-tipo: feature
+tipo: "feature"
 sprint: 3
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-084-f3-12-progreso-en-vivo-fases-que-faltan"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1559802
 tokens_implementacion: 58903472
 tokens_revision: 13953784
-creado: 2026-11-14
-actualizado: 2026-11-18
-dependencias: [TASK-018, TASK-083]
+creado: "2026-11-14"
+actualizado: "2026-11-18"
+dependencias: ["TASK-018", "TASK-083"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

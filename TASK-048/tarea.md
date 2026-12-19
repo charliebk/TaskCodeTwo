@@ -1,26 +1,31 @@
 ---
-id: TASK-048
+formato: 2
+id: "TASK-048"
 titulo: "F6-2 review: abre el PR contra develop con la identidad del agente"
-tipo: feature
+tipo: "feature"
 sprint: 6
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-048-f6-2-review-abre-el-pr-contra-develop-co
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-048-f6-2-review-abre-el-pr-contra-develop-co"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 917276
 tokens_implementacion: 20892658
 tokens_revision: 3553700
-creado: 2026-11-14
-actualizado: 2026-11-19
-dependencias: [TASK-021, TASK-047]
+creado: "2026-11-14"
+actualizado: "2026-11-19"
+dependencias: ["TASK-021", "TASK-047"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

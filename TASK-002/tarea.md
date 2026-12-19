@@ -1,26 +1,31 @@
 ---
-id: TASK-002
+formato: 2
+id: "TASK-002"
 titulo: "F1-1 ADR carpeta fija por tarea y rama de estado"
-tipo: feature
+tipo: "feature"
 sprint: 1
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-002-f1-1-adr-carpeta-fija-por-tarea-y-rama-d"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 226256
 tokens_implementacion: 3147544
 tokens_revision: 1272317
-creado: 2026-11-14
-actualizado: 2026-11-14
-dependencias: [TASK-001]
+creado: "2026-11-14"
+actualizado: "2026-11-14"
+dependencias: ["TASK-001"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

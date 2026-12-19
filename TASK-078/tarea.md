@@ -1,26 +1,31 @@
 ---
-id: TASK-078
+formato: 2
+id: "TASK-078"
 titulo: "F2-14 tc2 desinstalar: quitar TaskCodeTwo de forma limpia"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-078-f2-14-taskctl-desinstalar-quitar-taskcod
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-078-f2-14-taskctl-desinstalar-quitar-taskcod"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 23910346
 tokens_revision: 15038066
-creado: 2026-11-14
-actualizado: 2026-11-17
-dependencias: [TASK-018, TASK-025, TASK-027, TASK-116]
+creado: "2026-11-14"
+actualizado: "2026-11-17"
+dependencias: ["TASK-018", "TASK-025", "TASK-027", "TASK-116"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-091a
+formato: 2
+id: "TASK-091a"
 titulo: "ampliar lote.rs a 10 tareas (parte a de TASK-091)"
-tipo: feature
+tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-091-f9-4b-prueba-nocturna-de-un-lote-de-10-t"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 521892
 tokens_implementacion: 6670068
 tokens_revision: 4326863
-creado: 2026-11-14
-actualizado: 2026-12-15
-dependencias: [TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b]
+creado: "2026-11-14"
+actualizado: "2026-12-15"
+dependencias: ["TASK-188", "TASK-087a", "TASK-087b", "TASK-087c", "TASK-087d", "TASK-087e", "TASK-196b"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

@@ -1,26 +1,31 @@
 ---
-id: TASK-140
+formato: 2
+id: "TASK-140"
 titulo: "Auditoria 4D: A2 hallazgos y revision (7 IMPORTANTE)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-140-auditoria-4d-a2-hallazgos-y-revision-7-i"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1263206
 tokens_implementacion: 12963980
 tokens_revision: 4423530
-creado: 2026-11-23
-actualizado: 2026-11-24
+creado: "2026-11-23"
+actualizado: "2026-11-24"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

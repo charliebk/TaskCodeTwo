@@ -1,0 +1,804 @@
+
+============================================================
+[2026-12-01 04:27:35] [INFO ] INICIO: create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+[2026-12-01 04:27:37] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 04:27:38] [INFO ] Ya estamos en develop.
+[2026-12-01 04:27:39] [OK   ] Actualizamos develop
+[2026-12-01 04:27:39] [INFO ] La rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal no existe. Creandola desde develop...
+[2026-12-01 04:27:40] [OK   ] Rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal creada desde develop
+[2026-12-01 04:27:40] [OK   ] Rama activa final: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal creada desde develop
+====================================================
+
+[2026-12-01 04:27:40] [FIN  ] FIN: create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 04:49:17] [INFO ] INICIO: update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop)
+[2026-12-01 04:49:18] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 04:49:19] [OK   ] Switched to branch develop
+[2026-12-01 04:49:20] [OK   ] Actualizamos develop
+[2026-12-01 04:49:21] [OK   ] Switched to branch feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+[2026-12-01 04:49:22] [OK   ] Update completado: develop -> feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+
+[2026-12-01 04:49:22] [FIN  ] FIN: update-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 05:48:07] [INFO ] INICIO: merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+[2026-12-01 05:48:09] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 05:48:10] [OK   ] Switched to branch develop
+[2026-12-01 05:48:11] [OK   ] Actualizamos develop
+  Commits: 1af64a08 chore(TASK-058a): peticion de revision ronda 3
+e48c0b1f docs(TASK-058a): ronda 2, estado de los hallazgos y ronda extra 3
+8d357c64 test(TASK-058a): ronda 2, --hasta llega al filtro de la orden
+b4669196 chore(TASK-058a): peticion de revision ronda 2
+dfb23a00 docs(TASK-058a): ronda 1 con IMPORTANTE es cambios-solicitados
+11437baf docs(TASK-058a): ronda extra 2
+c0bd903b docs(TASK-058a): ronda 1, estado de los hallazgos
+85ba6568 fix(TASK-058a): ronda 1, tests de --hasta y mediana, proyecto por la raiz del repo
+f82fa0e7 chore(TASK-058a): peticion de revision ronda 1
+688672ae docs(TASK-058a): autorrevision
+51401e4f feat(TASK-058a): tc2 metricas por version con la fuente de la 0.16
+e8f2499a chore(TASK-058a): tarea en curso
+ crates/tc2/src/estimacion/real.rs                  |   40 +
+ crates/tc2/src/i18n/catalogo/metricas.rs           |   32 +
+ crates/tc2/src/i18n/catalogo/mod.rs                |    1 +
+ crates/tc2/src/lib.rs                              |   15 +-
+ crates/tc2/src/metricas/agregado.rs                |  200 +++
+ crates/tc2/src/metricas/fila.rs                    |  280 +++++
+ crates/tc2/src/metricas/fuente.rs                  |  235 ++++
+ crates/tc2/src/metricas/mod.rs                     |  417 +++++++
+ crates/tc2/src/tarea/cuerpo.rs                     |    5 +
+ .../tc2/tests/fixtures/metricas/generar-paridad.py |  222 ++++
+ .../metricas/paridad-taskctl-metricas.json         |  409 ++++++
+ crates/tc2/tests/metricas.rs                       |  282 +++++
+ tareas/01-en-diseno/TASK-058a/tarea.md             |   54 -
+ .../03-en-revision/TASK-058a/evidencia-efecto.md   |   42 +
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-058a/planificacion/plan-final.md          |    0
+ .../informe-revision-1-code-quality-reviewer.md    |  112 ++
+ .../informe-revision-1-rust-wasm-reviewer.md       |  105 ++
+ .../informe-revision-2-code-quality-reviewer.md    |   77 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |   77 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-code-quality-reviewer.md   |  127 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1317 ++++++++++++++++++++
+ .../peticion-revision-2-code-quality-reviewer.md   |  461 +++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  461 +++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      |  120 ++
+ tareas/03-en-revision/TASK-058a/tarea.md           |   79 ++
+ 27 files changed, 5143 insertions(+), 55 deletions(-)
+[2026-12-01 05:48:12] [OK   ] Merge completado: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 12 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 05:48:12] [FIN  ] FIN: merge-feature -> develop (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 05:56:19] [INFO ] INICIO: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 05:56:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 05:56:21] [INFO ] Ya estamos en develop.
+[2026-12-01 05:56:22] [OK   ] Actualizamos develop
+[2026-12-01 05:56:23] [INFO ] La rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in no existe. Creandola desde develop...
+[2026-12-01 05:56:23] [OK   ] Rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in creada desde develop
+[2026-12-01 05:56:23] [OK   ] Rama activa final: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in creada desde develop
+====================================================
+
+[2026-12-01 05:56:23] [FIN  ] FIN: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-01 06:10:35] [INFO ] INICIO: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+[2026-12-01 06:10:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 06:10:38] [OK   ] Switched to branch develop
+[2026-12-01 06:10:39] [OK   ] Actualizamos develop
+[2026-12-01 06:10:41] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 06:10:41] [OK   ] Update completado: develop -> feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+
+[2026-12-01 06:10:41] [FIN  ] FIN: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-01 06:49:23] [INFO ] INICIO: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 06:49:25] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 06:49:26] [OK   ] Switched to branch develop
+[2026-12-01 06:49:27] [OK   ] Actualizamos develop
+  Commits: 38107329 chore(TASK-087a): peticion de revision ronda 1
+f74dcae1 docs(TASK-087a): autorrevision
+d1bb8568 fix(TASK-087a): integrar_en_lote exige la base exacta del lote y base_de_leidas falla cerrado con rama editada
+336c795b chore(TASK-087a): tarea en curso
+ crates/tc2/src/i18n/catalogo/cli.rs                |   4 +
+ crates/tc2/src/i18n/catalogo/plataforma.rs         |   8 +-
+ crates/tc2/src/lib.rs                              | 113 +++-
+ crates/tc2/src/lote/mod.rs                         |   2 +-
+ crates/tc2/src/plataforma/github.rs                |  34 +-
+ crates/tc2/src/plataforma/gitlab.rs                |  34 +-
+ crates/tc2/src/plataforma/mod.rs                   |  10 +-
+ crates/tc2/src/plataforma/operaciones.rs           |  39 +-
+ crates/tc2/tests/comun/plataforma.rs               |   6 +-
+ crates/tc2/tests/lote.rs                           |   4 +-
+ crates/tc2/tests/plataforma.rs                     |  37 +-
+ crates/tc2/tests/plataforma_gitlab.rs              |  41 +-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-087a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 566 +++++++++++++++++++++
+ .../TASK-087a/tarea.md                             |  13 +-
+ 17 files changed, 865 insertions(+), 74 deletions(-)
+[2026-12-01 06:49:29] [OK   ] Merge completado: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 4 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 06:49:29] [FIN  ] FIN: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-01 06:53:52] [INFO ] INICIO: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 06:53:53] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 06:53:54] [INFO ] Ya estamos en develop.
+[2026-12-01 06:53:55] [OK   ] Actualizamos develop
+[2026-12-01 06:53:56] [INFO ] La rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in ya existe localmente. Cambiando a ella...
+[2026-12-01 06:53:56] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 06:53:57] [OK   ] Rama activa final: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in creada desde develop
+====================================================
+
+[2026-12-01 06:53:57] [FIN  ] FIN: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 07:12:03] [INFO ] INICIO: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+[2026-12-01 07:12:04] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 07:12:06] [OK   ] Switched to branch develop
+[2026-12-01 07:12:07] [OK   ] Actualizamos develop
+[2026-12-01 07:12:08] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 07:12:09] [OK   ] Update completado: develop -> feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+
+[2026-12-01 07:12:09] [FIN  ] FIN: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-01 07:58:06] [INFO ] INICIO: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 07:58:07] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 07:58:08] [OK   ] Switched to branch develop
+[2026-12-01 07:58:10] [OK   ] Actualizamos develop
+  Commits: 975973ae chore(TASK-087b): peticion de revision ronda 1
+1df80cfa docs(TASK-087b): autorrevision
+4c4a2d56 feat(TASK-087b): el lote aparta en cascada la tarea en rojo y sus dependientes y sigue
+ce857eb1 chore(TASK-087b): tarea en curso
+c2724e06 merge(TASK-087b): develop en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in para seguir con la parte
+ crates/tc2/src/lote/diario.rs                      | 108 ++-
+ crates/tc2/src/lote/mod.rs                         | 175 +++-
+ crates/tc2/src/lote/paso.rs                        | 104 ++-
+ crates/tc2/src/lote/planificar.rs                  |  42 +-
+ crates/tc2/src/progreso/lote.rs                    |  52 +-
+ crates/tc2/tests/lote.rs                           | 135 ++-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-087b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 914 +++++++++++++++++++++
+ .../TASK-087b/tarea.md                             |  13 +-
+ 11 files changed, 1455 insertions(+), 116 deletions(-)
+[2026-12-01 07:58:11] [OK   ] Merge completado: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 07:58:11] [FIN  ] FIN: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-01 08:02:34] [INFO ] INICIO: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 08:02:35] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 08:02:36] [INFO ] Ya estamos en develop.
+[2026-12-01 08:02:37] [OK   ] Actualizamos develop
+[2026-12-01 08:02:38] [INFO ] La rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in ya existe localmente. Cambiando a ella...
+[2026-12-01 08:02:38] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 08:02:38] [OK   ] Rama activa final: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in creada desde develop
+====================================================
+
+[2026-12-01 08:02:38] [FIN  ] FIN: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 08:28:48] [INFO ] INICIO: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+[2026-12-01 08:28:49] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 08:28:51] [OK   ] Switched to branch develop
+[2026-12-01 08:28:52] [OK   ] Actualizamos develop
+[2026-12-01 08:28:53] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 08:28:54] [OK   ] Update completado: develop -> feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+
+[2026-12-01 08:28:54] [FIN  ] FIN: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-01 09:23:31] [INFO ] INICIO: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 09:23:32] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 09:23:33] [OK   ] Switched to branch develop
+[2026-12-01 09:23:36] [OK   ] Actualizamos develop
+  Commits: 142ab368 chore(TASK-087c): peticion de revision ronda 1
+8403615e docs(TASK-087c): autorrevision
+df49a35d feat(TASK-087c): el lote parado solo sigue con --reanudar y reconcilia merges sin anotar
+16589a62 chore(TASK-087c): tarea en curso
+7de29949 merge(TASK-087c): develop en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in para seguir con la parte
+ crates/tc2/src/i18n/catalogo/lote.rs               |   8 +-
+ crates/tc2/src/lote/diario.rs                      |  93 ++-
+ crates/tc2/src/lote/mod.rs                         | 213 ++++--
+ crates/tc2/src/lote/primer_padre.rs                | 102 ++-
+ crates/tc2/tests/lote.rs                           | 243 ++++++-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-087c/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 788 +++++++++++++++++++++
+ .../TASK-087c/tarea.md                             |  13 +-
+ 10 files changed, 1414 insertions(+), 74 deletions(-)
+[2026-12-01 09:23:37] [OK   ] Merge completado: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 09:23:37] [FIN  ] FIN: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-01 09:30:34] [INFO ] INICIO: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 09:30:36] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 09:30:37] [INFO ] Ya estamos en develop.
+[2026-12-01 09:30:38] [OK   ] Actualizamos develop
+[2026-12-01 09:30:39] [INFO ] La rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in ya existe localmente. Cambiando a ella...
+[2026-12-01 09:30:39] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 09:30:39] [OK   ] Rama activa final: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in creada desde develop
+====================================================
+
+[2026-12-01 09:30:39] [FIN  ] FIN: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 09:57:00] [INFO ] INICIO: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+[2026-12-01 09:57:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 09:57:04] [OK   ] Switched to branch develop
+[2026-12-01 09:57:07] [OK   ] Actualizamos develop
+[2026-12-01 09:57:10] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 09:57:11] [OK   ] Update completado: develop -> feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 11s
+       DETALLE   : develop integrado en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+
+[2026-12-01 09:57:11] [FIN  ] FIN: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop) | resultado: COMPLETADO | duracion: 11s
+
+============================================================
+[2026-12-01 11:01:04] [INFO ] INICIO: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 11:01:06] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 11:01:07] [OK   ] Switched to branch develop
+[2026-12-01 11:01:08] [OK   ] Actualizamos develop
+  Commits: baec7648 chore(TASK-087d): peticion de revision ronda 2
+71a8c9ae docs(TASK-087d): ronda 1, estado de los hallazgos
+a87b1f79 test(TASK-087d): ronda 1, sin flags el tope del diario sigue parando
+3eb1bdc6 chore(TASK-087d): peticion de revision ronda 1
+c03ea1dc docs(TASK-087d): autorrevision
+4227ef22 feat(TASK-087d): presupuesto de tokens y tiempo del lote, comprobado antes de reservar
+0f143fc4 chore(TASK-087d): tarea en curso
+a5dd2a25 merge(TASK-087d): develop en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in para seguir con la parte
+ crates/tc2/src/i18n/catalogo/lote.rs               |  12 +-
+ crates/tc2/src/lote/diario.rs                      | 168 +++-
+ crates/tc2/src/lote/mod.rs                         | 352 +++++++-
+ crates/tc2/src/lote/paso.rs                        |  94 ++
+ crates/tc2/tests/lote.rs                           | 138 +++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-087d/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  76 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 971 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 117 +++
+ .../TASK-087d/tarea.md                             |  19 +-
+ 12 files changed, 1933 insertions(+), 42 deletions(-)
+[2026-12-01 11:01:09] [OK   ] Merge completado: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 11:01:09] [FIN  ] FIN: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 11:05:48] [INFO ] INICIO: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 11:05:49] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 11:05:50] [INFO ] Ya estamos en develop.
+[2026-12-01 11:05:51] [OK   ] Actualizamos develop
+[2026-12-01 11:05:52] [INFO ] La rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in ya existe localmente. Cambiando a ella...
+[2026-12-01 11:05:52] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 11:05:52] [OK   ] Rama activa final: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in creada desde develop
+====================================================
+
+[2026-12-01 11:05:52] [FIN  ] FIN: create-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-01 11:37:19] [INFO ] INICIO: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+[2026-12-01 11:37:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 11:37:21] [OK   ] Switched to branch develop
+[2026-12-01 11:37:22] [OK   ] Actualizamos develop
+[2026-12-01 11:37:23] [OK   ] Switched to branch feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+[2026-12-01 11:37:23] [OK   ] Update completado: develop -> feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in
+====================================================
+
+[2026-12-01 11:37:23] [FIN  ] FIN: update-feature (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 12:23:01] [INFO ] INICIO: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+[2026-12-01 12:23:02] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 12:23:04] [OK   ] Switched to branch develop
+[2026-12-01 12:23:05] [OK   ] Actualizamos develop
+  Commits: e5603d25 chore(TASK-087e): peticion de revision ronda 1
+563cc189 docs(TASK-087e): autorrevision
+38f1be67 feat(TASK-087e): informe del lote como cuerpo del PR final y tc2 lote --informe
+a953e927 chore(TASK-087e): tarea en curso
+04b6292d merge(TASK-087e): develop en feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in para seguir con la parte
+ crates/tc2/src/i18n/catalogo/lote.rs               |    4 +-
+ crates/tc2/src/lib.rs                              |   28 +
+ crates/tc2/src/lote/diario.rs                      |    6 +
+ crates/tc2/src/lote/informe.rs                     |  471 +++++++++
+ crates/tc2/src/lote/mod.rs                         |  155 ++-
+ crates/tc2/src/metricas/fila.rs                    |   11 +
+ crates/tc2/src/metricas/fuente.rs                  |   20 +-
+ crates/tc2/tests/lote.rs                           |  136 ++-
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-087e/planificacion/plan-final.md          |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1017 ++++++++++++++++++++
+ .../TASK-087e/tarea.md                             |   13 +-
+ 13 files changed, 1833 insertions(+), 56 deletions(-)
+[2026-12-01 12:23:07] [OK   ] Merge completado: feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 12:23:07] [FIN  ] FIN: merge-feature -> develop (feature/task-087-f4-8-fallos-presupuesto-reanudacion-e-in) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-01 12:44:51] [INFO ] INICIO: create-feature (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to)
+[2026-12-01 12:44:52] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 12:44:53] [INFO ] Ya estamos en develop.
+[2026-12-01 12:44:54] [OK   ] Actualizamos develop
+[2026-12-01 12:44:55] [INFO ] La rama feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to no existe. Creandola desde develop...
+[2026-12-01 12:44:55] [OK   ] Rama feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to creada desde develop
+[2026-12-01 12:44:55] [OK   ] Rama activa final: feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to creada desde develop
+====================================================
+
+[2026-12-01 12:44:55] [FIN  ] FIN: create-feature (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-01 12:46:05] [INFO ] INICIO: update-feature (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to desde develop)
+[2026-12-01 12:46:06] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 12:46:08] [OK   ] Switched to branch develop
+[2026-12-01 12:46:09] [OK   ] Actualizamos develop
+[2026-12-01 12:46:10] [OK   ] Switched to branch feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to
+[2026-12-01 12:46:10] [OK   ] Update completado: develop -> feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to
+====================================================
+
+[2026-12-01 12:46:10] [FIN  ] FIN: update-feature (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 12:48:20] [INFO ] INICIO: merge-feature -> develop (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to)
+[2026-12-01 12:48:21] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 12:48:23] [OK   ] Switched to branch develop
+[2026-12-01 12:48:24] [OK   ] Actualizamos develop
+  Commits: 678930c7 chore(TASK-171): cierre solo documentacion
+ea1a5060 chore(TASK-171): peticion de revision ronda 1
+7225fde4 docs(TASK-171): autorrevision
+24a8752b docs(TASK-171): piloto unico en Topoplanet, TASK-070 descartada sin fusionar
+735ecf4d chore(TASK-171): tarea en curso
+ docs/adr/F1-12-actualizacion-entre-versiones.md    |   4 +
+ docs/plan/AMPLIACION-2026-11-14.md                 |   2 +
+ docs/plan/PLAN-TASKCODE-2.md                       |  16 +--
+ tareas/00-planificadas/TASK-069/tarea.md           |  12 +-
+ tareas/00-planificadas/TASK-070/tarea.md           |  33 -----
+ tareas/00-planificadas/TASK-072/tarea.md           |   6 +-
+ tareas/00-planificadas/TASK-092/tarea.md           |   8 +-
+ tareas/01-en-diseno/TASK-171/tarea.md              |  45 -------
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-171/planificacion/plan-final.md           |   0
+ .../TASK-171/revision/informe-revision-1.md        |  33 +++++
+ .../TASK-171/revision/peticion-revision-1.md       | 145 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-171/tarea.md            |  66 ++++++++++
+ tareas/ROADMAP.md                                  |   2 +-
+ 14 files changed, 273 insertions(+), 99 deletions(-)
+[2026-12-01 12:48:25] [OK   ] Merge completado: feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 12:48:25] [FIN  ] FIN: merge-feature -> develop (feature/task-171-f9-0-rectificar-el-h9-piloto-unico-en-to) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 12:59:56] [INFO ] INICIO: create-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su)
+[2026-12-01 12:59:57] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 12:59:58] [INFO ] Ya estamos en develop.
+[2026-12-01 12:59:59] [OK   ] Actualizamos develop
+[2026-12-01 13:00:00] [INFO ] La rama feature/task-172-f3-14-parar-una-tarea-guardando-todos-su no existe. Creandola desde develop...
+[2026-12-01 13:00:00] [OK   ] Rama feature/task-172-f3-14-parar-una-tarea-guardando-todos-su creada desde develop
+[2026-12-01 13:00:00] [OK   ] Rama activa final: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-172-f3-14-parar-una-tarea-guardando-todos-su creada desde develop
+====================================================
+
+[2026-12-01 13:00:00] [FIN  ] FIN: create-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-01 13:35:19] [INFO ] INICIO: update-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su desde develop)
+[2026-12-01 13:35:21] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 13:35:23] [OK   ] Switched to branch develop
+[2026-12-01 13:35:25] [OK   ] Actualizamos develop
+[2026-12-01 13:35:27] [OK   ] Switched to branch feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+[2026-12-01 13:35:27] [OK   ] Update completado: develop -> feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 8s
+       DETALLE   : develop integrado en feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+====================================================
+
+[2026-12-01 13:35:27] [FIN  ] FIN: update-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su desde develop) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-12-01 15:28:44] [INFO ] INICIO: merge-feature -> develop (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su)
+[2026-12-01 15:28:46] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 15:28:47] [OK   ] Switched to branch develop
+[2026-12-01 15:28:49] [OK   ] Actualizamos develop
+  Commits: fc74c4a8 chore(TASK-172a): peticion de revision ronda 3
+e61decf6 docs(TASK-172a): ronda 2, estado de los hallazgos y ronda extra 3
+32bf36c7 fix(TASK-172a): ronda 2, secrets solo cuenta como carpeta de secretos en la raiz
+fb4657c1 chore(TASK-172a): peticion de revision ronda 2
+49b987ac docs(TASK-172a): ronda 1, estado de los hallazgos
+da1fb49e fix(TASK-172a): ronda 1, mas patrones de secreto, push fallido no sale ok, tests de renombrado, rama atrasada, revision y dueno, retomada con SHA valido
+cb5861f6 chore(TASK-172a): peticion de revision ronda 1
+074f8730 docs(TASK-172a): autorrevision
+6cbb7f58 feat(TASK-172a): tc2 pausa guarda el worktree en un commit de trabajo, lo publica y anota nota y SHA; reanudar lo restaura
+48a6c407 chore(TASK-172a): tarea en curso
+ crates/tc2/src/ciclo/mod.rs                        |  320 +++++-
+ crates/tc2/src/ciclo/operacion.rs                  |  188 ++-
+ crates/tc2/src/git/guardar.rs                      |  302 ++++-
+ crates/tc2/src/git/mod.rs                          |    5 +-
+ crates/tc2/src/git/remoto.rs                       |    2 +-
+ crates/tc2/src/i18n/catalogo/ciclo.rs              |   24 +-
+ crates/tc2/src/i18n/catalogo/git.rs                |   12 +
+ crates/tc2/src/tarea/cuerpo.rs                     |  156 +++
+ crates/tc2/src/tarea/mod.rs                        |    2 +-
+ crates/tc2/tests/ciclo.rs                          |  453 +++++++-
+ crates/tc2/tests/progreso.rs                       |    7 +-
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../TASK-172a/planificacion/plan-final.md          |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  119 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  125 ++
+ .../informe-revision-3-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1193 ++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  671 +++++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      |  175 +++
+ .../TASK-172a/tarea.md                             |   26 +-
+ 24 files changed, 3769 insertions(+), 39 deletions(-)
+[2026-12-01 15:28:51] [OK   ] Merge completado: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 15:28:51] [FIN  ] FIN: merge-feature -> develop (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-12-01 15:55:22] [INFO ] INICIO: create-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su)
+[2026-12-01 15:55:23] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 15:55:24] [INFO ] Ya estamos en develop.
+[2026-12-01 15:55:25] [OK   ] Actualizamos develop
+[2026-12-01 15:55:26] [INFO ] La rama feature/task-172-f3-14-parar-una-tarea-guardando-todos-su ya existe localmente. Cambiando a ella...
+[2026-12-01 15:55:26] [OK   ] Switched to branch feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+[2026-12-01 15:55:26] [OK   ] Rama activa final: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-172-f3-14-parar-una-tarea-guardando-todos-su creada desde develop
+====================================================
+
+[2026-12-01 15:55:26] [FIN  ] FIN: create-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-01 16:23:26] [INFO ] INICIO: update-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su desde develop)
+[2026-12-01 16:23:27] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 16:23:29] [OK   ] Switched to branch develop
+[2026-12-01 16:23:30] [OK   ] Actualizamos develop
+[2026-12-01 16:23:31] [OK   ] Switched to branch feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+[2026-12-01 16:23:31] [OK   ] Update completado: develop -> feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-172-f3-14-parar-una-tarea-guardando-todos-su
+====================================================
+
+[2026-12-01 16:23:31] [FIN  ] FIN: update-feature (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 17:03:35] [INFO ] INICIO: merge-feature -> develop (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su)
+[2026-12-01 17:03:37] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 17:03:38] [OK   ] Switched to branch develop
+[2026-12-01 17:03:39] [OK   ] Actualizamos develop
+  Commits: ccd02ea2 chore(TASK-172b): peticion de revision ronda 1
+8927cef0 docs(TASK-172b): autorrevision
+77eb3cd6 feat(TASK-172b): tc2 pausa --sesion registra el coste de la sesion en ## Coste sin duplicarlo y reanudar lo muestra
+be650a2c chore(TASK-172b): tarea en curso
+715b0a63 merge(TASK-172b): develop en feature/task-172-f3-14-parar-una-tarea-guardando-todos-su para seguir con la parte
+ crates/tc2/src/ciclo/mod.rs                        |  168 +-
+ crates/tc2/src/ciclo/operacion.rs                  |  225 ++-
+ crates/tc2/src/estimacion/real.rs                  |    8 +-
+ crates/tc2/src/i18n/catalogo/ciclo.rs              |    4 +-
+ crates/tc2/src/lib.rs                              |    4 +-
+ crates/tc2/src/lote/mod.rs                         |    7 +-
+ crates/tc2/src/tarea/coste.rs                      |  481 ++++++
+ crates/tc2/src/tarea/cuerpo.rs                     |   18 +-
+ crates/tc2/src/tarea/mod.rs                        |    2 +
+ crates/tc2/src/transcripcion.rs                    |  410 +++++
+ crates/tc2/tests/ciclo.rs                          |  148 ++
+ .../peticion-brainstorm-arquitectura-1.md          |    0
+ .../brainstorm/peticion-brainstorm-riesgos-1.md    |    0
+ .../brainstorm/peticion-unificador-1.md            |    0
+ .../brainstorm/salida-brainstorm-arquitectura-1.md |    0
+ .../brainstorm/salida-brainstorm-riesgos-1.md      |    0
+ .../TASK-172b/planificacion/plan-final.md          |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1757 ++++++++++++++++++++
+ .../TASK-172b/tarea.md                             |   13 +-
+ 20 files changed, 3214 insertions(+), 59 deletions(-)
+[2026-12-01 17:03:40] [OK   ] Merge completado: feature/task-172-f3-14-parar-una-tarea-guardando-todos-su -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 17:03:40] [FIN  ] FIN: merge-feature -> develop (feature/task-172-f3-14-parar-una-tarea-guardando-todos-su) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 20:13:08] [INFO ] INICIO: create-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola)
+[2026-12-01 20:13:09] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 20:13:10] [INFO ] Ya estamos en develop.
+[2026-12-01 20:13:11] [OK   ] Actualizamos develop
+[2026-12-01 20:13:12] [INFO ] La rama feature/task-054-f7-1-finish-merge-en-develop-por-la-cola no existe. Creandola desde develop...
+[2026-12-01 20:13:12] [OK   ] Rama feature/task-054-f7-1-finish-merge-en-develop-por-la-cola creada desde develop
+[2026-12-01 20:13:12] [OK   ] Rama activa final: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-054-f7-1-finish-merge-en-develop-por-la-cola creada desde develop
+====================================================
+
+[2026-12-01 20:13:12] [FIN  ] FIN: create-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-12-01 20:51:18] [INFO ] INICIO: update-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola desde develop)
+[2026-12-01 20:51:19] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 20:51:20] [OK   ] Switched to branch develop
+[2026-12-01 20:51:21] [OK   ] Actualizamos develop
+[2026-12-01 20:51:23] [OK   ] Switched to branch feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+[2026-12-01 20:51:23] [OK   ] Update completado: develop -> feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+====================================================
+
+[2026-12-01 20:51:23] [FIN  ] FIN: update-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 21:31:09] [INFO ] INICIO: merge-feature -> develop (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola)
+[2026-12-01 21:31:10] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 21:31:11] [OK   ] Switched to branch develop
+[2026-12-01 21:31:13] [OK   ] Actualizamos develop
+  Commits: c5dcc114 chore(TASK-054a): peticion de revision ronda 1
+b63915f1 docs(TASK-054a): constancia de autorrevision
+b7f56b53 docs(TASK-054a): autorrevision 4D
+3f295ddf feat(TASK-054a): operacion Terminar en la rama de estado y modelo de puertas por base
+7f490ea1 chore(TASK-054a): tarea en curso
+ crates/tc2/src/ciclo/mod.rs                        |   4 +-
+ crates/tc2/src/ciclo/operacion.rs                  | 108 +++++-
+ crates/tc2/src/i18n/catalogo/ciclo.rs              |   4 +-
+ crates/tc2/src/plataforma/puertas.rs               |  64 +++-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-054a/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 375 +++++++++++++++++++++
+ .../TASK-054a/tarea.md                             |  13 +-
+ 9 files changed, 586 insertions(+), 10 deletions(-)
+[2026-12-01 21:31:14] [OK   ] Merge completado: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 5 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 21:31:15] [FIN  ] FIN: merge-feature -> develop (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-12-01 21:37:43] [INFO ] INICIO: create-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola)
+[2026-12-01 21:37:44] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 21:37:45] [INFO ] Ya estamos en develop.
+[2026-12-01 21:37:47] [OK   ] Actualizamos develop
+[2026-12-01 21:37:47] [INFO ] La rama feature/task-054-f7-1-finish-merge-en-develop-por-la-cola ya existe localmente. Cambiando a ella...
+[2026-12-01 21:37:48] [OK   ] Switched to branch feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+[2026-12-01 21:37:48] [OK   ] Rama activa final: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama feature/task-054-f7-1-finish-merge-en-develop-por-la-cola creada desde develop
+====================================================
+
+[2026-12-01 21:37:48] [FIN  ] FIN: create-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 22:23:04] [INFO ] INICIO: update-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola desde develop)
+[2026-12-01 22:23:05] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 22:23:06] [OK   ] Switched to branch develop
+[2026-12-01 22:23:07] [OK   ] Actualizamos develop
+[2026-12-01 22:23:08] [OK   ] Switched to branch feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+[2026-12-01 22:23:09] [OK   ] Update completado: develop -> feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+====================================================
+  [OK]  OPERACION : update-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : develop integrado en feature/task-054-f7-1-finish-merge-en-develop-por-la-cola
+====================================================
+
+[2026-12-01 22:23:09] [FIN  ] FIN: update-feature (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola desde develop) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-01 23:43:45] [INFO ] INICIO: merge-feature -> develop (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola)
+[2026-12-01 23:43:46] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 23:43:47] [OK   ] Switched to branch develop
+[2026-12-01 23:43:48] [OK   ] Actualizamos develop
+  Commits: 4404fcfb chore(TASK-054b): peticion de revision ronda 2
+2f16bb9d docs(TASK-054b): estados de la ronda 1 y autorrevision ronda 2
+984a65f7 test(TASK-054b): sin-pr con rama sin integrar y puertas-sin-origen sin conectar (IMP-1, MEN-1)
+cb6d48f5 chore(TASK-054b): peticion de revision ronda 1
+55e47d61 docs(TASK-054b): autorrevision 4D
+c584b799 test(TASK-054b): tests de integracion de finish y CONFIG_REVISOR en comun
+8d1a171e feat(TASK-054b): orden finish con merge por puertas, estado, worktree y develop
+596ccb47 chore(TASK-054b): tarea en curso
+7825e9db merge(TASK-054b): develop en feature/task-054-f7-1-finish-merge-en-develop-por-la-cola para seguir con la parte
+ crates/tc2/src/ciclo/mod.rs                        |   2 +-
+ crates/tc2/src/ciclo/operacion.rs                  |   6 +
+ crates/tc2/src/i18n/catalogo/mod.rs                |   1 +
+ crates/tc2/src/i18n/catalogo/terminar.rs           |  20 +
+ crates/tc2/src/lib.rs                              |   4 +
+ crates/tc2/src/plataforma/puertas.rs               |  25 +-
+ crates/tc2/src/revision/mod.rs                     |  86 +++-
+ crates/tc2/src/terminar/mod.rs                     | 167 +++++++
+ crates/tc2/tests/comun/mod.rs                      |   4 +
+ crates/tc2/tests/revision.rs                       |   6 +-
+ crates/tc2/tests/terminar.rs                       | 357 ++++++++++++++
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-054b/planificacion/plan-final.md          |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       | 145 ++++++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 539 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 117 +++++
+ .../TASK-054b/tarea.md                             |  21 +-
+ 18 files changed, 1502 insertions(+), 26 deletions(-)
+[2026-12-01 23:43:50] [OK   ] Merge completado: feature/task-054-f7-1-finish-merge-en-develop-por-la-cola -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-12-01 23:43:50] [FIN  ] FIN: merge-feature -> develop (feature/task-054-f7-1-finish-merge-en-develop-por-la-cola) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-12-01 23:55:28] [INFO ] INICIO: create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+[2026-12-01 23:55:29] [OK   ] Conexion remota disponible (origin).
+[2026-12-01 23:55:30] [INFO ] Ya estamos en develop.
+[2026-12-01 23:55:31] [OK   ] Actualizamos develop
+[2026-12-01 23:55:32] [INFO ] La rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea no existe. Creandola desde develop...
+[2026-12-01 23:55:32] [OK   ] Rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea creada desde develop
+[2026-12-01 23:55:32] [OK   ] Rama activa final: feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea creada desde develop
+====================================================
+
+[2026-12-01 23:55:32] [FIN  ] FIN: create-feature (feature/task-055-f7-2-resultado-obligatorio-en-cada-tarea) | resultado: COMPLETADO | duracion: 4s

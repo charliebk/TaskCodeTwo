@@ -1,26 +1,31 @@
 ---
-id: TASK-130
+formato: 2
+id: "TASK-130"
 titulo: "F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas"
-tipo: feature
+tipo: "feature"
 sprint: 11
-etiquetas: [panel, datos]
-complejidad: media
-modelo_sugerido: sonnet
-estado: planificada
+etiquetas: ["panel", "datos"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: feature/task-130-f11-2-datos-del-panel-tareas-con-estado
+rama: "feature/task-130-f11-2-datos-del-panel-tareas-con-estado"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-11-18
-actualizado: 2026-11-18
-dependencias: [TASK-129]
+creado: "2026-11-18"
+actualizado: "2026-11-18"
+dependencias: ["TASK-129"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

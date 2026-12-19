@@ -1,0 +1,666 @@
+
+============================================================
+[2026-11-25 00:40:38] [INFO ] INICIO: update-fix (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec desde develop)
+[2026-11-25 00:40:39] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 00:40:40] [OK   ] Switched to branch develop
+[2026-11-25 00:40:41] [OK   ] Actualizamos develop
+[2026-11-25 00:40:42] [OK   ] Switched to branch fix/task-143-auditoria-4d-a5-seleccion-inventario-rec
+[2026-11-25 00:40:42] [OK   ] Update completado: develop -> fix/task-143-auditoria-4d-a5-seleccion-inventario-rec
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : develop integrado en fix/task-143-auditoria-4d-a5-seleccion-inventario-rec
+====================================================
+
+[2026-11-25 00:40:42] [FIN  ] FIN: update-fix (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec desde develop) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-25 01:28:54] [INFO ] INICIO: merge-fix -> develop (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec)
+[2026-11-25 01:28:55] [OK   ] Conexion remota disponible (origin).
+  Commits: 0dc6cfe chore(TASK-143): peticion de revision ronda 1
+38bd5b5 docs(TASK-143): resultado, criterios y autorrevision
+26dbb31 fix(TASK-143): A5-09 doctor_no_escribe_nada usa doctor_contra_en
+7862b68 fix(TASK-143): A5-08 salida acotada de doctor en un ayudante
+495aee4 fix(TASK-143): A5-06 las_reglas_se_leen_de_la_tabla exige Ok
+4b93705 fix(TASK-143): A5-03 revisora de dominio no instalada da S11
+91a6e16 fix(TASK-143): A5-02 carpeta del plugin con la regla del scope
+9388109 fix(TASK-143): A5-01 una sola lectura de skills de una carpeta
+7b534bb chore(TASK-143): tarea en curso
+ crates/tc2/src/inventario.rs                       | 257 +++++--
+ crates/tc2/src/recursos.rs                         |   1 +
+ crates/tc2/src/seleccion/catalogo.rs               |  94 +--
+ crates/tc2/src/seleccion/mod.rs                    |  74 +-
+ crates/tc2/src/seleccion/orden.rs                  |  13 +-
+ crates/tc2/tests/comun/lanzador.rs                 |  24 +
+ crates/tc2/tests/comun/mod.rs                      |   2 +-
+ crates/tc2/tests/doctor.rs                         |  71 +-
+ crates/tc2/tests/recursos.rs                       |  16 +-
+ crates/tc2/tests/revisoras.rs                      |  36 +
+ tareas/01-en-diseno/TASK-143/tarea.md              |  48 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-143/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 785 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-143/tarea.md            |  82 +++
+ 16 files changed, 1300 insertions(+), 231 deletions(-)
+[2026-11-25 01:28:58] [OK   ] Merge completado: fix/task-143-auditoria-4d-a5-seleccion-inventario-rec -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-25 01:28:58] [FIN  ] FIN: merge-fix -> develop (fix/task-143-auditoria-4d-a5-seleccion-inventario-rec) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-25 01:35:04] [INFO ] INICIO: create-fix (fix/task-144-auditoria-4d-a6-estimacion-progreso-road)
+[2026-11-25 01:35:06] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 01:35:06] [INFO ] Ya estamos en develop.
+[2026-11-25 01:35:08] [OK   ] Actualizamos develop
+[2026-11-25 01:35:10] [INFO ] La rama fix/task-144-auditoria-4d-a6-estimacion-progreso-road no existe. Creandola desde develop...
+[2026-11-25 01:35:10] [OK   ] Rama fix/task-144-auditoria-4d-a6-estimacion-progreso-road creada desde develop
+[2026-11-25 01:35:11] [OK   ] Rama activa final: fix/task-144-auditoria-4d-a6-estimacion-progreso-road
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-144-auditoria-4d-a6-estimacion-progreso-road)
+       RESULTADO : COMPLETADO
+       DURACION  : 7s
+       DETALLE   : rama fix/task-144-auditoria-4d-a6-estimacion-progreso-road creada desde develop
+====================================================
+
+[2026-11-25 01:35:11] [FIN  ] FIN: create-fix (fix/task-144-auditoria-4d-a6-estimacion-progreso-road) | resultado: COMPLETADO | duracion: 7s
+
+============================================================
+[2026-11-25 02:54:32] [INFO ] INICIO: update-fix (fix/task-144-auditoria-4d-a6-estimacion-progreso-road desde develop)
+[2026-11-25 02:54:34] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 02:54:34] [OK   ] Switched to branch develop
+[2026-11-25 02:54:35] [OK   ] Actualizamos develop
+[2026-11-25 02:54:36] [OK   ] Switched to branch fix/task-144-auditoria-4d-a6-estimacion-progreso-road
+[2026-11-25 02:54:36] [OK   ] Update completado: develop -> fix/task-144-auditoria-4d-a6-estimacion-progreso-road
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-144-auditoria-4d-a6-estimacion-progreso-road desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-144-auditoria-4d-a6-estimacion-progreso-road
+====================================================
+
+[2026-11-25 02:54:36] [FIN  ] FIN: update-fix (fix/task-144-auditoria-4d-a6-estimacion-progreso-road desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-25 03:51:43] [INFO ] INICIO: merge-fix -> develop (fix/task-144-auditoria-4d-a6-estimacion-progreso-road)
+[2026-11-25 03:51:45] [OK   ] Conexion remota disponible (origin).
+  Commits: 1242ba5 chore(TASK-144): peticion de revision ronda 1
+67f6db4 docs(TASK-144): resultado, criterios y autorrevision
+250cf46 fix(TASK-144): A6-07 c7_fuera_de_un_repo prueba el respaldo a la carpeta del proceso
+e40a036 fix(TASK-144): A6-06 c5_sin_red_y_sin_origin_sin_claves llama a start_de_luis
+3a27379 fix(TASK-144): A6-03 Poner, fila y terminada en el modulo comun de tests
+2a027aa fix(TASK-144): A6-02 linea_esperada usa ids_de_la_linea
+e5a3dd8 fix(TASK-144): A6-04 juego de tareas de next y publicacion de estado en comun
+5473d94 chore(TASK-144): tarea en curso
+ crates/tc2/src/grafo.rs                            |  14 +-
+ crates/tc2/src/progreso/mod.rs                     |  49 +++--
+ crates/tc2/tests/comun/mod.rs                      |   1 +
+ crates/tc2/tests/comun/ops.rs                      |  22 +++
+ crates/tc2/tests/comun/remoto.rs                   |  27 ++-
+ crates/tc2/tests/comun/tareas.rs                   |  98 ++++++++++
+ crates/tc2/tests/doctor.rs                         |  29 ++-
+ crates/tc2/tests/estimacion.rs                     |  83 ++-------
+ crates/tc2/tests/progreso.rs                       |  72 +-------
+ crates/tc2/tests/recursos.rs                       |  19 +-
+ crates/tc2/tests/roadmap.rs                        |  61 +------
+ crates/tc2/tests/siguiente.rs                      |  61 +------
+ crates/tc2/tests/solape.rs                         |  18 +-
+ crates/tc2/tests/tablero.rs                        |  31 +---
+ tareas/01-en-diseno/TASK-144/tarea.md              |  48 -----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-144/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 202 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-144/tarea.md            |  81 +++++++++
+ 20 files changed, 559 insertions(+), 385 deletions(-)
+[2026-11-25 03:51:48] [OK   ] Merge completado: fix/task-144-auditoria-4d-a6-estimacion-progreso-road -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-144-auditoria-4d-a6-estimacion-progreso-road)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 8 commit(s) integrados en develop
+====================================================
+
+[2026-11-25 03:51:48] [FIN  ] FIN: merge-fix -> develop (fix/task-144-auditoria-4d-a6-estimacion-progreso-road) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-25 04:04:10] [INFO ] INICIO: create-fix (fix/task-145-auditoria-4d-a7-config-init-desinstalar)
+[2026-11-25 04:04:11] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 04:04:11] [INFO ] Ya estamos en develop.
+[2026-11-25 04:04:12] [OK   ] Actualizamos develop
+[2026-11-25 04:04:13] [INFO ] La rama fix/task-145-auditoria-4d-a7-config-init-desinstalar no existe. Creandola desde develop...
+[2026-11-25 04:04:13] [OK   ] Rama fix/task-145-auditoria-4d-a7-config-init-desinstalar creada desde develop
+[2026-11-25 04:04:14] [OK   ] Rama activa final: fix/task-145-auditoria-4d-a7-config-init-desinstalar
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-145-auditoria-4d-a7-config-init-desinstalar)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-145-auditoria-4d-a7-config-init-desinstalar creada desde develop
+====================================================
+
+[2026-11-25 04:04:14] [FIN  ] FIN: create-fix (fix/task-145-auditoria-4d-a7-config-init-desinstalar) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-25 05:59:21] [INFO ] INICIO: update-fix (fix/task-145-auditoria-4d-a7-config-init-desinstalar desde develop)
+[2026-11-25 05:59:22] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 05:59:23] [OK   ] Switched to branch develop
+[2026-11-25 05:59:24] [OK   ] Actualizamos develop
+[2026-11-25 05:59:25] [OK   ] Switched to branch fix/task-145-auditoria-4d-a7-config-init-desinstalar
+[2026-11-25 05:59:25] [OK   ] Update completado: develop -> fix/task-145-auditoria-4d-a7-config-init-desinstalar
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-145-auditoria-4d-a7-config-init-desinstalar desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-145-auditoria-4d-a7-config-init-desinstalar
+====================================================
+
+[2026-11-25 05:59:25] [FIN  ] FIN: update-fix (fix/task-145-auditoria-4d-a7-config-init-desinstalar desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-25 08:31:13] [INFO ] INICIO: merge-fix -> develop (fix/task-145-auditoria-4d-a7-config-init-desinstalar)
+[2026-11-25 08:31:15] [OK   ] Conexion remota disponible (origin).
+  Commits: bc73a86 chore(TASK-145): verificacion ligera ronda 1
+131dff3 fix(TASK-145): MEN-1 y MEN-2 guarda de externo con prosa y test de git en ingles
+795a01b chore(TASK-145): peticion de revision ronda 1
+fce8bd6 docs(TASK-145): resultado, criterios y autorrevision
+f2b311e fix(TASK-145): A7-11 test de ramas-sin-remoto con develop sin publicar
+ff94d16 fix(TASK-145): A7-09 del_arbol da sin-config solo si no existe el fichero
+be71fe0 fix(TASK-145): A7-10 la guarda de i18n caza Err con prosa y EXTERNO
+d85a18a fix(TASK-145): A7-07 el fallo al aplicar va como Mensaje y se traduce
+df58237 fix(TASK-145): A7-01 esqueleto plan como dato comun en plan_dato
+6a155a9 fix(TASK-145): A7-03 estado y confiar comparten Calculo en confianza
+09671c6 fix(TASK-145): A7-05 un solo ayudante repo_con_remoto en los tests de ciclo
+d04891a fix(TASK-145): A7-04 soporte de test comun en ciclo::prueba
+9703b07 chore(TASK-145): tarea en curso
+ crates/tc2/src/ciclo/liberar.rs                    |   44 +-
+ crates/tc2/src/ciclo/mod.rs                        |   97 +-
+ crates/tc2/src/ciclo/operacion.rs                  |   30 +-
+ crates/tc2/src/ciclo/prueba.rs                     |   92 +
+ crates/tc2/src/confianza/mod.rs                    |  127 +-
+ crates/tc2/src/config/mod.rs                       |   45 +-
+ crates/tc2/src/contrato.rs                         |    9 +
+ crates/tc2/src/desinstalar/maquina.rs              |   19 +-
+ crates/tc2/src/desinstalar/mod.rs                  |  158 +-
+ crates/tc2/src/desinstalar/proyecto.rs             |   39 +-
+ crates/tc2/src/estado/lectura.rs                   |    6 +-
+ crates/tc2/src/i18n/catalogo/comun.rs              |   12 +
+ crates/tc2/src/i18n/catalogo/desinstalar.rs        |    4 -
+ crates/tc2/src/i18n/catalogo/init.rs               |   12 +-
+ crates/tc2/src/i18n/guarda.rs                      |   69 +-
+ crates/tc2/src/init/aplicar.rs                     |  138 +-
+ crates/tc2/src/init/inventario.rs                  |   13 +-
+ crates/tc2/src/init/mod.rs                         |   99 +-
+ crates/tc2/src/lectura.rs                          |   30 +
+ crates/tc2/src/lib.rs                              |    1 +
+ crates/tc2/src/plan_dato.rs                        |  137 ++
+ crates/tc2/tests/init.rs                           |   23 +-
+ crates/tc2/tests/verificar.rs                      |   49 +
+ tareas/01-en-diseno/TASK-145/tarea.md              |   49 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-145/planificacion/plan-final.md           |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../TASK-145/revision/menores-pendientes.md        |    7 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1947 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-145/tarea.md            |   91 +
+ 30 files changed, 2942 insertions(+), 433 deletions(-)
+[2026-11-25 08:31:26] [OK   ] Merge completado: fix/task-145-auditoria-4d-a7-config-init-desinstalar -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-145-auditoria-4d-a7-config-init-desinstalar)
+       RESULTADO : COMPLETADO
+       DURACION  : 13s
+       DETALLE   : 13 commit(s) integrados en develop
+====================================================
+
+[2026-11-25 08:31:26] [FIN  ] FIN: merge-fix -> develop (fix/task-145-auditoria-4d-a7-config-init-desinstalar) | resultado: COMPLETADO | duracion: 13s
+
+============================================================
+[2026-11-25 08:54:09] [INFO ] INICIO: create-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c)
+[2026-11-25 08:54:17] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 08:54:19] [INFO ] Ya estamos en develop.
+[2026-11-25 08:54:24] [OK   ] Actualizamos develop
+[2026-11-25 08:54:27] [INFO ] La rama fix/task-146-auditoria-4d-a8-transversal-actualizar-c no existe. Creandola desde develop...
+[2026-11-25 08:54:27] [OK   ] Rama fix/task-146-auditoria-4d-a8-transversal-actualizar-c creada desde develop
+[2026-11-25 08:54:27] [OK   ] Rama activa final: fix/task-146-auditoria-4d-a8-transversal-actualizar-c
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c)
+       RESULTADO : COMPLETADO
+       DURACION  : 19s
+       DETALLE   : rama fix/task-146-auditoria-4d-a8-transversal-actualizar-c creada desde develop
+====================================================
+
+[2026-11-25 08:54:27] [FIN  ] FIN: create-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c) | resultado: COMPLETADO | duracion: 19s
+
+============================================================
+[2026-11-25 08:54:49] [INFO ] INICIO: create-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c)
+[2026-11-25 08:54:51] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 08:54:51] [INFO ] Ya estamos en develop.
+[2026-11-25 08:54:52] [OK   ] Actualizamos develop
+[2026-11-25 08:54:53] [INFO ] La rama fix/task-146-auditoria-4d-a8-transversal-actualizar-c ya existe localmente. Cambiando a ella...
+[2026-11-25 08:54:53] [OK   ] Switched to branch fix/task-146-auditoria-4d-a8-transversal-actualizar-c
+[2026-11-25 08:54:53] [OK   ] Rama activa final: fix/task-146-auditoria-4d-a8-transversal-actualizar-c
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-146-auditoria-4d-a8-transversal-actualizar-c creada desde develop
+====================================================
+
+[2026-11-25 08:54:53] [FIN  ] FIN: create-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-25 11:05:35] [INFO ] INICIO: update-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c desde develop)
+[2026-11-25 11:05:40] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 11:05:42] [OK   ] Switched to branch develop
+[2026-11-25 11:05:45] [OK   ] Actualizamos develop
+[2026-11-25 11:05:48] [OK   ] Switched to branch fix/task-146-auditoria-4d-a8-transversal-actualizar-c
+[2026-11-25 11:05:49] [OK   ] Update completado: develop -> fix/task-146-auditoria-4d-a8-transversal-actualizar-c
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 16s
+       DETALLE   : develop integrado en fix/task-146-auditoria-4d-a8-transversal-actualizar-c
+====================================================
+
+[2026-11-25 11:05:49] [FIN  ] FIN: update-fix (fix/task-146-auditoria-4d-a8-transversal-actualizar-c desde develop) | resultado: COMPLETADO | duracion: 16s
+
+============================================================
+[2026-11-25 11:53:11] [INFO ] INICIO: merge-fix -> develop (fix/task-146-auditoria-4d-a8-transversal-actualizar-c)
+[2026-11-25 11:53:12] [OK   ] Conexion remota disponible (origin).
+  Commits: 9115181 chore(TASK-146): peticion de revision ronda 1
+9e6095b chore(TASK-146): resultado y autorrevision
+3047ee2 fix(TASK-146): A9-03 el test del revisor usa runs_del_job en vez de runs_de
+eccab4f fix(TASK-146): A9-02 test del binario nuevo que no arranca o no casa
+0fac017 fix(TASK-146): A8-13 ayudante shell para los tests de ejecutar_con_limite
+e9090c9 fix(TASK-146): A8-15 y A11-02 tabla de gestores con rama propia y orden exacta
+ad31277 fix(TASK-146): A11-04 el JSON del contrato escapa ESC y BEL como \u00XX
+e397f27 fix(TASK-146): A11-03 plano fija la salida exacta del escape de *, _, ~ y &
+c47aa47 chore(TASK-146): tarea en curso
+ crates/tc2/examples/tc2_falso.rs                   |  13 +-
+ crates/tc2/src/actualizar_cli.rs                   |  50 ++-
+ crates/tc2/src/contrato.rs                         |  11 +
+ crates/tc2/src/dato.rs                             |   5 +
+ crates/tc2/src/instalacion.rs                      |  44 ++-
+ crates/tc2/tests/actualizar_cli.rs                 |  47 ++-
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-146/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 ++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 359 +++++++++++++++++++++
+ .../TASK-146/tarea.md                              |  52 ++-
+ xtask/src/workflows.rs                             |  23 +-
+ 12 files changed, 560 insertions(+), 72 deletions(-)
+[2026-11-25 11:53:16] [OK   ] Merge completado: fix/task-146-auditoria-4d-a8-transversal-actualizar-c -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-146-auditoria-4d-a8-transversal-actualizar-c)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 9 commit(s) integrados en develop
+====================================================
+
+[2026-11-25 11:53:16] [FIN  ] FIN: merge-fix -> develop (fix/task-146-auditoria-4d-a8-transversal-actualizar-c) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-25 11:59:26] [INFO ] INICIO: create-fix (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala)
+[2026-11-25 11:59:28] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 11:59:28] [INFO ] Ya estamos en develop.
+[2026-11-25 11:59:29] [OK   ] Actualizamos develop
+[2026-11-25 11:59:29] [INFO ] La rama fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala no existe. Creandola desde develop...
+[2026-11-25 11:59:30] [OK   ] Rama fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala creada desde develop
+[2026-11-25 11:59:30] [OK   ] Rama activa final: fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala creada desde develop
+====================================================
+
+[2026-11-25 11:59:30] [FIN  ] FIN: create-fix (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-25 12:18:59] [INFO ] INICIO: update-fix (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala desde develop)
+[2026-11-25 12:19:00] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 12:19:00] [OK   ] Switched to branch develop
+[2026-11-25 12:19:01] [OK   ] Actualizamos develop
+[2026-11-25 12:19:03] [OK   ] Switched to branch fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala
+[2026-11-25 12:19:03] [OK   ] Update completado: develop -> fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : develop integrado en fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala
+====================================================
+
+[2026-11-25 12:19:03] [FIN  ] FIN: update-fix (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala desde develop) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-25 12:46:37] [INFO ] INICIO: merge-fix -> develop (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala)
+[2026-11-25 12:46:38] [OK   ] Conexion remota disponible (origin).
+  Commits: ede9c66 chore(TASK-147): verificacion ligera ronda 1
+a501376 fix(TASK-147): MEN-1 el criterio 5 queda sin marcar con su nota
+397be0e chore(TASK-147): peticion de revision ronda 1
+a633ae9 chore(TASK-147): resultado y autorrevision
+4e94a65 fix(TASK-147): A10-02 sin_version exige el binario y la ultima version
+dd74835 fix(TASK-147): A10-01 y A11-01 guardas cmp que paran el paso
+c709a41 chore(TASK-147): tarea en curso
+ .github/scripts/probar-actualizar.sh               |   2 +-
+ .github/scripts/probar-instalador.sh               |  56 +++++-
+ .github/workflows/release.yml                      |   2 +-
+ tareas/01-en-diseno/TASK-147/tarea.md              |  47 -----
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-147/planificacion/plan-final.md           |   0
+ .../TASK-147/revision/informe-revision-1.md        |  28 +++
+ .../TASK-147/revision/menores-pendientes.md        |   7 +
+ .../TASK-147/revision/peticion-revision-1.md       | 209 +++++++++++++++++++++
+ .../TASK-147/seguimiento/arneses/a10/d4-cmp.sh     |  33 ++++
+ .../seguimiento/arneses/a10/d4-linea-unix.sh       |  33 ++++
+ .../seguimiento/arneses/a10/d4-sin-version.sh      | 103 ++++++++++
+ .../seguimiento/arneses/a11/d4-release-284.sh      |  33 ++++
+ .../seguimiento/arneses/a11/release-281-285.txt    |   5 +
+ tareas/03-en-revision/TASK-147/tarea.md            |  89 +++++++++
+ 15 files changed, 591 insertions(+), 56 deletions(-)
+[2026-11-25 12:46:42] [OK   ] Merge completado: fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 7 commit(s) integrados en develop
+====================================================
+
+[2026-11-25 12:46:42] [FIN  ] FIN: merge-fix -> develop (fix/task-147-auditoria-4d-a10-scripts-de-ci-e-instala) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-25 12:55:02] [INFO ] INICIO: create-fix (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope)
+[2026-11-25 12:55:03] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 12:55:03] [INFO ] Ya estamos en develop.
+[2026-11-25 12:55:04] [OK   ] Actualizamos develop
+[2026-11-25 12:55:05] [INFO ] La rama fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope no existe. Creandola desde develop...
+[2026-11-25 12:55:05] [OK   ] Rama fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope creada desde develop
+[2026-11-25 12:55:05] [OK   ] Rama activa final: fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : rama fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope creada desde develop
+====================================================
+
+[2026-11-25 12:55:05] [FIN  ] FIN: create-fix (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-25 14:08:46] [INFO ] INICIO: update-fix (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope desde develop)
+[2026-11-25 14:08:48] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 14:08:49] [OK   ] Switched to branch develop
+[2026-11-25 14:08:51] [OK   ] Actualizamos develop
+[2026-11-25 14:08:53] [OK   ] Switched to branch fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope
+[2026-11-25 14:08:53] [OK   ] Update completado: develop -> fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 8s
+       DETALLE   : develop integrado en fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope
+====================================================
+
+[2026-11-25 14:08:53] [FIN  ] FIN: update-fix (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope desde develop) | resultado: COMPLETADO | duracion: 8s
+
+============================================================
+[2026-11-25 15:31:48] [INFO ] INICIO: merge-fix -> develop (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope)
+[2026-11-25 15:31:55] [WARN ] No hay conexion con origin (VPN/credenciales/red). Se continuara en modo local.
+[2026-11-25 15:31:55] [WARN ] origin esta configurado pero no responde: el merge se hace sobre la develop LOCAL, que puede estar desfasada. Cuando vuelva la red, sincroniza (pull) y sube develop antes de seguir.
+[2026-11-25 15:31:55] [WARN ] Sincronizacion omitida: no hay conexion con origin.
+  Commits: eeb339e chore(TASK-149): peticion de revision ronda 1
+02d8a4d chore(TASK-149): resultado y autorrevision
+959fdad fix(TASK-149): copias de valor en contrato::valor_de
+932567c fix(TASK-149): A8-19 anotacion con dueno en estado::AnotacionConDueno
+8f11a44 fix(TASK-149): A8-07 preambulo con dueno en estado::tarea_propia
+b917683 fix(TASK-149): A8-10 politica de lectura de la base en de_base_o_suelo
+b67b539 fix(TASK-149): A8-09 con_dueno y escribir escritos una vez
+c360bba fix(TASK-149): A8-08 adaptador de la transaccion a la orden en como_orden
+bb0a417 fix(TASK-149): A8-06 conversion Fallo a Informe en Fallo::informe
+eaa77f0 chore(TASK-149): tarea en curso
+ crates/tc2/src/alta.rs                             |    6 +-
+ crates/tc2/src/ciclo/liberar.rs                    |   31 +-
+ crates/tc2/src/ciclo/mod.rs                        |  127 +-
+ crates/tc2/src/ciclo/operacion.rs                  |   55 +-
+ crates/tc2/src/config/mod.rs                       |   17 +
+ crates/tc2/src/contrato.rs                         |   27 +
+ crates/tc2/src/estado/dueno.rs                     |  220 ++
+ crates/tc2/src/estado/mod.rs                       |    6 +-
+ crates/tc2/src/estado/transaccion.rs               |   80 +-
+ crates/tc2/src/estimacion/mod.rs                   |   38 +-
+ crates/tc2/src/hallazgos/orden.rs                  |    4 +-
+ crates/tc2/src/importar/mod.rs                     |   15 +-
+ crates/tc2/src/plan/aprobar.rs                     |   54 +-
+ crates/tc2/src/plan/guardar.rs                     |   30 +-
+ crates/tc2/src/plan/mod.rs                         |   80 +-
+ crates/tc2/src/plan/operacion.rs                   |   30 +-
+ crates/tc2/src/revision/guardar.rs                 |   30 +-
+ crates/tc2/src/revision/mod.rs                     |   67 +-
+ crates/tc2/src/revision/operacion.rs               |   43 +-
+ crates/tc2/src/roadmap/mod.rs                      |   29 +-
+ crates/tc2/src/seleccion/orden.rs                  |   22 +-
+ crates/tc2/src/siguiente.rs                        |    8 +-
+ crates/tc2/src/tablero.rs                          |   10 +-
+ crates/tc2/src/toma/mod.rs                         |   59 +-
+ crates/tc2/src/toma/operacion.rs                   |   39 +-
+ tareas/01-en-diseno/TASK-149/tarea.md              |   48 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-149/planificacion/plan-final.md           |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 2093 ++++++++++++++++++++
+ tareas/03-en-revision/TASK-149/tarea.md            |   84 +
+ 31 files changed, 2867 insertions(+), 513 deletions(-)
+[2026-11-25 15:32:00] [OK   ] Merge completado: fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope)
+       RESULTADO : COMPLETADO
+       DURACION  : 12s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-11-25 15:32:00] [FIN  ] FIN: merge-fix -> develop (fix/task-149-auditoria-4d-capa-comun-de-ordenes-y-ope) | resultado: COMPLETADO | duracion: 12s
+
+============================================================
+[2026-11-25 15:41:55] [INFO ] INICIO: create-fix (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y)
+[2026-11-25 15:41:56] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 15:41:56] [INFO ] Ya estamos en develop.
+[2026-11-25 15:41:57] [OK   ] Actualizamos develop
+[2026-11-25 15:41:58] [INFO ] La rama fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y no existe. Creandola desde develop...
+[2026-11-25 15:41:58] [OK   ] Rama fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y creada desde develop
+[2026-11-25 15:41:59] [OK   ] Rama activa final: fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y)
+       RESULTADO : COMPLETADO
+       DURACION  : 4s
+       DETALLE   : rama fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y creada desde develop
+====================================================
+
+[2026-11-25 15:41:59] [FIN  ] FIN: create-fix (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y) | resultado: COMPLETADO | duracion: 4s
+
+============================================================
+[2026-11-25 16:42:15] [INFO ] INICIO: update-fix (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y desde develop)
+[2026-11-25 16:42:16] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 16:42:16] [OK   ] Switched to branch develop
+[2026-11-25 16:42:17] [OK   ] Actualizamos develop
+[2026-11-25 16:42:18] [OK   ] Switched to branch fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y
+[2026-11-25 16:42:18] [OK   ] Update completado: develop -> fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 3s
+       DETALLE   : develop integrado en fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y
+====================================================
+
+[2026-11-25 16:42:18] [FIN  ] FIN: update-fix (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y desde develop) | resultado: COMPLETADO | duracion: 3s
+
+============================================================
+[2026-11-25 19:07:25] [INFO ] INICIO: merge-fix -> develop (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y)
+[2026-11-25 19:07:26] [OK   ] Conexion remota disponible (origin).
+  Commits: 2d9b55b chore(TASK-150): peticion de revision ronda 2
+81155ba chore(TASK-150): correcciones de la revision 1 anotadas
+9ce49a2 fix(TASK-150): MEN-2 doc de escritura::atomica completa
+3c1d524 fix(TASK-150): IMP-1 y MEN-1 lectura lossy para entradas que no son informes
+52c5097 chore(TASK-150): peticion de revision ronda 1
+8347d88 chore(TASK-150): resultado y autorrevision
+689cb93 fix(TASK-150): A8-03 fecha UTC una sola vez en tc2::fecha
+27b9d9e fix(TASK-150): A9-01 una sola espera con plazo en crate::proceso
+6671650 fix(TASK-150): A8-17 un solo leer con tope en crate::lectura
+73996b0 fix(TASK-150): A8-04 una sola escritura atomica en crate::escritura
+770981c chore(TASK-150): tarea en curso
+ crates/tc2/src/actualizar_cli.rs                   |   47 +-
+ crates/tc2/src/alta.rs                             |   42 +-
+ crates/tc2/src/ciclo/operacion.rs                  |    2 +-
+ crates/tc2/src/ciclo/prueba.rs                     |    2 +-
+ crates/tc2/src/confianza/mod.rs                    |   10 +-
+ crates/tc2/src/desinstalar/mod.rs                  |   27 +-
+ crates/tc2/src/escritura.rs                        |  175 +++
+ crates/tc2/src/estado/frescura.rs                  |   21 +-
+ crates/tc2/src/estimacion/mod.rs                   |    4 +-
+ crates/tc2/src/fecha.rs                            |   58 +
+ crates/tc2/src/hallazgos/orden.rs                  |   20 +-
+ crates/tc2/src/huella.rs                           |  105 +-
+ crates/tc2/src/identidad.rs                        |   13 +-
+ crates/tc2/src/lectura.rs                          |   86 +-
+ crates/tc2/src/lib.rs                              |   16 +-
+ crates/tc2/src/plan/aprobar.rs                     |    2 +-
+ crates/tc2/src/plan/operacion.rs                   |    2 +-
+ crates/tc2/src/proceso.rs                          |  130 ++
+ crates/tc2/src/progreso/calculo.rs                 |    2 +-
+ crates/tc2/src/progreso/fichero.rs                 |   15 +-
+ crates/tc2/src/progreso/mod.rs                     |    9 +-
+ crates/tc2/src/revision/operacion.rs               |    2 +-
+ crates/tc2/src/seleccion/orden.rs                  |   58 +-
+ crates/tc2/src/toma/mod.rs                         |    2 +-
+ crates/tc2/src/toma/operacion.rs                   |   22 +-
+ crates/tc2/src/verificacion/ejecutar.rs            |   53 +-
+ crates/tc2/tests/comun/remoto.rs                   |    2 +-
+ crates/tc2/tests/comun/tareas.rs                   |    2 +-
+ crates/tc2/tests/hallazgos.rs                      |   36 +
+ crates/tc2/tests/identidades.rs                    |   34 +-
+ crates/tc2/tests/soporte.rs                        |    2 +-
+ crates/tc2/tests/toma.rs                           |    2 +-
+ tareas/01-en-diseno/TASK-150/tarea.md              |   47 -
+ .../planificacion/brainstorm/peticion-plan-1.md    |    0
+ .../TASK-150/planificacion/plan-final.md           |    0
+ .../informe-revision-1-rust-wasm-reviewer.md       |   75 +
+ .../informe-revision-2-rust-wasm-reviewer.md       |   28 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 1602 ++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      |  255 ++++
+ tareas/03-en-revision/TASK-150/tarea.md            |   85 ++
+ xtask/src/main.rs                                  |    3 +-
+ 41 files changed, 2634 insertions(+), 464 deletions(-)
+[2026-11-25 19:07:30] [OK   ] Merge completado: fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 11 commit(s) integrados en develop
+====================================================
+
+[2026-11-25 19:07:30] [FIN  ] FIN: merge-fix -> develop (fix/task-150-auditoria-4d-utilidades-comunes-de-e-s-y) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-25 21:17:03] [INFO ] INICIO: create-fix (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de)
+[2026-11-25 21:17:05] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 21:17:06] [INFO ] Ya estamos en develop.
+[2026-11-25 21:17:07] [OK   ] Actualizamos develop
+[2026-11-25 21:17:08] [INFO ] La rama fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de no existe. Creandola desde develop...
+[2026-11-25 21:17:08] [OK   ] Rama fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de creada desde develop
+[2026-11-25 21:17:08] [OK   ] Rama activa final: fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de creada desde develop
+====================================================
+
+[2026-11-25 21:17:09] [FIN  ] FIN: create-fix (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-11-25 22:24:46] [INFO ] INICIO: update-fix (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de desde develop)
+[2026-11-25 22:24:48] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 22:24:53] [OK   ] Switched to branch develop
+[2026-11-25 22:24:55] [OK   ] Actualizamos develop
+[2026-11-25 22:24:58] [OK   ] Switched to branch fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de
+[2026-11-25 22:24:58] [OK   ] Update completado: develop -> fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de
+====================================================
+  [OK]  OPERACION : update-fix (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de desde develop)
+       RESULTADO : COMPLETADO
+       DURACION  : 12s
+       DETALLE   : develop integrado en fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de
+====================================================
+
+[2026-11-25 22:24:58] [FIN  ] FIN: update-fix (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de desde develop) | resultado: COMPLETADO | duracion: 12s
+
+============================================================
+[2026-11-25 23:37:36] [INFO ] INICIO: merge-fix -> develop (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de)
+[2026-11-25 23:37:37] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 23:37:38] [OK   ] Switched to branch develop
+[2026-11-25 23:37:39] [OK   ] Actualizamos develop
+  Commits: 83e91b7 chore(TASK-151): verificacion ligera ronda 1
+e29fcf9 test(TASK-151): MEN-1 alta con carpetas cortas y con sufijo
+c94d9c8 chore(TASK-151): peticion de revision ronda 1
+784e772 chore(TASK-151): autorrevision rust-wasm-reviewer
+83866f4 chore(TASK-151): resultado y autorrevision
+e8fe8b7 fix(TASK-151): 4D-01 sin el envoltorio git::es_id
+15db12c fix(TASK-151): 4D-03 AnotacionConDueno lee el numero de hito
+5511e4b fix(TASK-151): 4D-02 una sola decision del arreglo de formato-1
+da70dd9 fix(TASK-151): 4D-01 una sola regla de ID de tarea
+05a864f chore(TASK-151): tarea en curso
+ crates/tc2/src/alta.rs                             |  50 +-
+ crates/tc2/src/ciclo/mod.rs                        |  25 +-
+ crates/tc2/src/estado/dueno.rs                     |  81 ++-
+ crates/tc2/src/estado/mod.rs                       |   2 +-
+ crates/tc2/src/estado/tareas.rs                    |  25 +-
+ crates/tc2/src/estimacion/mod.rs                   |   2 +-
+ crates/tc2/src/git/mod.rs                          |  13 +-
+ crates/tc2/src/git/rama.rs                         |  10 +-
+ crates/tc2/src/git/worktree.rs                     |   4 +-
+ crates/tc2/src/hallazgos/orden.rs                  |   2 +-
+ crates/tc2/src/lib.rs                              |   1 -
+ crates/tc2/src/plan/mod.rs                         |   8 +-
+ crates/tc2/src/progreso/fichero.rs                 |   4 +-
+ crates/tc2/src/progreso/mod.rs                     |   3 +-
+ crates/tc2/src/revision/mod.rs                     |   2 +-
+ crates/tc2/src/seleccion/orden.rs                  |   4 +-
+ crates/tc2/src/tarea/mod.rs                        |   2 +-
+ crates/tc2/src/tarea/modelo.rs                     |  45 ++
+ crates/tc2/src/toma/mod.rs                         |   7 +-
+ crates/tc2/tests/toma.rs                           |  33 +
+ tareas/01-en-diseno/TASK-151/tarea.md              |  39 -
+ .../brainstorm/peticion-unificador-1.md            |   0
+ .../TASK-151/planificacion/plan-final.md           |   0
+ .../informe-revision-1-rust-wasm-reviewer.md       |  28 +
+ .../TASK-151/revision/menores-pendientes.md        |   7 +
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 790 +++++++++++++++++++++
+ tareas/03-en-revision/TASK-151/tarea.md            |  87 +++
+ 27 files changed, 1139 insertions(+), 135 deletions(-)
+[2026-11-25 23:37:40] [OK   ] Merge completado: fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de -> develop
+====================================================
+  [OK]  OPERACION : merge-fix -> develop (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : 10 commit(s) integrados en develop
+====================================================
+
+[2026-11-25 23:37:40] [FIN  ] FIN: merge-fix -> develop (fix/task-151-regla-4d-identidad-de-tarea-y-arreglo-de) | resultado: COMPLETADO | duracion: 5s
+
+============================================================
+[2026-11-25 23:38:56] [INFO ] INICIO: create-fix (fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or)
+[2026-11-25 23:38:57] [OK   ] Conexion remota disponible (origin).
+[2026-11-25 23:38:59] [INFO ] Ya estamos en develop.
+[2026-11-25 23:39:00] [OK   ] Actualizamos develop
+[2026-11-25 23:39:01] [INFO ] La rama fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or no existe. Creandola desde develop...
+[2026-11-25 23:39:01] [OK   ] Rama fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or creada desde develop
+[2026-11-25 23:39:01] [OK   ] Rama activa final: fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or
+====================================================
+  [OK]  OPERACION : create-fix (fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or)
+       RESULTADO : COMPLETADO
+       DURACION  : 5s
+       DETALLE   : rama fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or creada desde develop
+====================================================
+
+[2026-11-25 23:39:01] [FIN  ] FIN: create-fix (fix/task-152-regla-4d-saneado-de-texto-y-escape-de-or) | resultado: COMPLETADO | duracion: 5s

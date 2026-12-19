@@ -1,26 +1,31 @@
 ---
-id: TASK-207
+formato: 2
+id: "TASK-207"
 titulo: "el lote no integra con la verificacion en rojo"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [cli, github, seguridad]
-complejidad: simple
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["cli", "github", "seguridad"]
+complejidad: "simple"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-207-el-lote-no-integra-con-la-verificacion-e
-asignado_a: agente-claude
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-207-el-lote-no-integra-con-la-verificacion-e"
+asignado_a: "agente-claude"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 876667
 tokens_implementacion: 4665895
 tokens_revision: 11052971
-creado: 2026-12-16
-actualizado: 2026-12-16
+creado: "2026-12-16"
+actualizado: "2026-12-16"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

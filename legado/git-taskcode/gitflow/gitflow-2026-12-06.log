@@ -1,0 +1,78 @@
+
+============================================================
+[2026-12-06 15:26:52] [INFO ] INICIO: merge-feature -> develop (feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co)
+[2026-12-06 15:26:54] [OK   ] Conexion remota disponible (origin).
+[2026-12-06 15:26:55] [OK   ] Switched to branch develop
+[2026-12-06 15:26:56] [OK   ] Actualizamos develop
+  Commits: c14976e2 chore(TASK-059): peticion de revision ronda 3
+7dcfa6a6 fix(TASK-059): ajusta test de pendiente con coste+ops
+2929f25c docs(TASK-059): cita commit clippy en autorrevision ronda 3
+b5e54e9a fix(TASK-059): test de ops sin expect/panic (clippy)
+27be572c docs(TASK-059): rondas extra e informe ronda 2 corregido
+da91d036 fix(TASK-059): sin-fuente en motivos reales y ops en anotacion
+1ef16067 chore(TASK-059): peticion de revision ronda 2
+2f49dff1 docs(TASK-059): marca hallazgos ronda 1 como corregidos
+07ec580c docs(TASK-059): autorrevision ronda 2 sobre aa1f8168
+aa1f8168 fix(TASK-059): cablea dictamen y operaciones_git; SinFuente sin fingir 0
+df8affa1 chore(TASK-059): peticion de revision ronda 1
+fb55fbb4 docs(TASK-059): cita el commit en la autorrevision 4D
+c6085a60 feat(TASK-059): presupuesto de tokens por carril y desglose en 5 fases
+09632383 chore(TASK-059): tarea en curso
+ crates/tc2/esquemas/config.schema.json             |  20 +
+ crates/tc2/src/auto/mod.rs                         |  39 ++
+ crates/tc2/src/carril.rs                           |  48 ++
+ crates/tc2/src/ciclo/mod.rs                        |  24 +-
+ crates/tc2/src/ciclo/operacion.rs                  | 142 +++-
+ crates/tc2/src/config/claves.rs                    |   4 +
+ crates/tc2/src/config/mod.rs                       |   2 +
+ crates/tc2/src/contrato.rs                         |  15 +
+ crates/tc2/src/lote/informe.rs                     |  16 +-
+ crates/tc2/src/metricas/agregado.rs                |   6 +-
+ crates/tc2/src/metricas/fila.rs                    |  52 +-
+ crates/tc2/src/metricas/mod.rs                     |   2 +
+ crates/tc2/src/metricas/presupuesto.rs             | 120 ++++
+ crates/tc2/src/plan/operacion.rs                   |   1 +
+ crates/tc2/src/tarea/coste.rs                      |  19 +
+ crates/tc2/src/tarea/mod.rs                        |   2 +-
+ crates/tc2/src/tarea/modelo.rs                     |  48 +-
+ crates/tc2/tests/ciclo.rs                          |  34 +-
+ crates/tc2/tests/metricas.rs                       |  15 +-
+ tareas/01-en-diseno/TASK-059/tarea.md              |  40 --
+ .../planificacion/brainstorm/peticion-plan-1.md    |   0
+ .../TASK-059/planificacion/plan-final.md           |   0
+ .../informe-revision-1-code-quality-reviewer.md    |  28 +
+ .../informe-revision-1-rust-wasm-reviewer.md       |  46 ++
+ .../informe-revision-2-rust-wasm-reviewer.md       |  73 +++
+ .../informe-revision-3-rust-wasm-reviewer.md       |  28 +
+ .../peticion-revision-1-code-quality-reviewer.md   | 136 ++++
+ .../peticion-revision-1-rust-wasm-reviewer.md      | 716 +++++++++++++++++++++
+ .../peticion-revision-2-rust-wasm-reviewer.md      | 551 ++++++++++++++++
+ .../peticion-revision-3-rust-wasm-reviewer.md      | 312 +++++++++
+ tareas/03-en-revision/TASK-059/tarea.md            |  69 ++
+ 31 files changed, 2515 insertions(+), 93 deletions(-)
+[2026-12-06 15:26:58] [OK   ] Merge completado: feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co -> develop
+====================================================
+  [OK]  OPERACION : merge-feature -> develop (feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co)
+       RESULTADO : COMPLETADO
+       DURACION  : 6s
+       DETALLE   : 14 commit(s) integrados en develop
+====================================================
+
+[2026-12-06 15:26:58] [FIN  ] FIN: merge-feature -> develop (feature/task-059-f8-2-presupuesto-de-tokens-por-carril-co) | resultado: COMPLETADO | duracion: 6s
+
+============================================================
+[2026-12-06 21:45:17] [INFO ] INICIO: create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+[2026-12-06 21:45:20] [OK   ] Conexion remota disponible (origin).
+[2026-12-06 21:45:23] [INFO ] Ya estamos en develop.
+[2026-12-06 21:45:26] [OK   ] Actualizamos develop
+[2026-12-06 21:45:28] [INFO ] La rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal ya existe localmente. Cambiando a ella...
+[2026-12-06 21:45:30] [OK   ] Switched to branch feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+[2026-12-06 21:45:31] [OK   ] Rama activa final: feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal
+====================================================
+  [OK]  OPERACION : create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal)
+       RESULTADO : COMPLETADO
+       DURACION  : 14s
+       DETALLE   : rama feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal creada desde develop
+====================================================
+
+[2026-12-06 21:45:31] [FIN  ] FIN: create-feature (feature/task-058-f8-1-metricas-tiempo-por-fase-rondas-hal) | resultado: COMPLETADO | duracion: 14s

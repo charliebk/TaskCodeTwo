@@ -1,26 +1,31 @@
 ---
-id: TASK-148e
+formato: 2
+id: "TASK-148e"
 titulo: "soporte comun de los tests unitarios (A8-18, A8-20 unitarios) (parte e de TASK-148)"
-tipo: fix
+tipo: "fix"
 sprint: 0
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-148-auditoria-4d-soporte-de-tests-compartido
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-148-auditoria-4d-soporte-de-tests-compartido"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 730463
 tokens_implementacion: 6194957
 tokens_revision: 3019969
-creado: 2026-11-23
-actualizado: 2026-11-24
-dependencias: [TASK-148d]
+creado: "2026-11-23"
+actualizado: "2026-11-24"
+dependencias: ["TASK-148d"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

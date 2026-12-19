@@ -1,26 +1,31 @@
 ---
-id: TASK-024
+formato: 2
+id: "TASK-024"
 titulo: "F2-8 i18n de mensajes"
-tipo: feature
+tipo: "feature"
 sprint: 2
 etiquetas: []
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-024-f2-8-i18n-de-mensajes
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-024-f2-8-i18n-de-mensajes"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 672873
 tokens_implementacion: 31680220
 tokens_revision: 13771443
-creado: 2026-11-14
-actualizado: 2026-11-16
-dependencias: [TASK-016]
+creado: "2026-11-14"
+actualizado: "2026-11-16"
+dependencias: ["TASK-016"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

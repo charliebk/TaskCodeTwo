@@ -1,26 +1,31 @@
 ---
-id: TASK-196b
+formato: 2
+id: "TASK-196b"
 titulo: "token, secreto y lote E2E real (parte b de TASK-196)"
-tipo: feature
+tipo: "feature"
 sprint: 0
-etiquetas: [revision, ci, lote]
-complejidad: alta
-modelo_sugerido: sonnet
-estado: terminada
+etiquetas: ["revision", "ci", "lote"]
+complejidad: "alta"
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: feature/task-196-revision-ia-sin-api-de-pago-subagente-o
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "feature/task-196-revision-ia-sin-api-de-pago-subagente-o"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 2134477
 tokens_implementacion: 32024746
 tokens_revision: 2138860
-creado: 2026-12-14
-actualizado: 2026-12-15
-dependencias: [TASK-196a]
+creado: "2026-12-14"
+actualizado: "2026-12-15"
+dependencias: ["TASK-196a"]
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

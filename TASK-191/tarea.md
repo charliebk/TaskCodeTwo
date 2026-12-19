@@ -1,26 +1,31 @@
 ---
-id: TASK-191
+formato: 2
+id: "TASK-191"
 titulo: "plataforma.api solo hacia el host de origin o una lista local (F9-6 N2)"
-tipo: fix
+tipo: "fix"
 sprint: 9
-etiquetas: [seguridad]
+etiquetas: ["seguridad"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-191-plataforma-api-solo-hacia-el-host-de-ori
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-191-plataforma-api-solo-hacia-el-host-de-ori"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: 9376977
 tokens_revision: 8742331
-creado: 2026-12-13
-actualizado: 2026-12-13
+creado: "2026-12-13"
+actualizado: "2026-12-13"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

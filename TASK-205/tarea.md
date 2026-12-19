@@ -1,26 +1,31 @@
 ---
-id: TASK-205
+formato: 2
+id: "TASK-205"
 titulo: "carril sin pull_request_target (bloqueado por defecto en repos publicos)"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [ci, seguridad]
-complejidad: media
-modelo_sugerido: sonnet
-estado: planificada
+etiquetas: ["ci", "seguridad"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
 plan_aprobado: false
-rama: fix/task-205-carril-sin-pull-request-target-bloqueado
+rama: "fix/task-205-carril-sin-pull-request-target-bloqueado"
 asignado_a: null
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
-creado: 2026-12-15
-actualizado: 2026-12-15
+creado: "2026-12-15"
+actualizado: "2026-12-15"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 

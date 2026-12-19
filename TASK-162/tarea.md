@@ -1,26 +1,31 @@
 ---
-id: TASK-162
+formato: 2
+id: "TASK-162"
 titulo: "Regla 4D: Tablas Markdown, eventos y estados"
-tipo: fix
+tipo: "fix"
 sprint: 0
-etiquetas: [regla-4d]
+etiquetas: ["regla-4d"]
 complejidad: null
-modelo_sugerido: sonnet
-estado: terminada
+carril: null
+estado: "terminada"
+motivo: null
 plan_aprobado: true
-rama: fix/task-162-regla-4d-tablas-markdown-eventos-y-estad
-asignado_a: charlie.bk@gmail.com
-agente_revisor: general-purpose
-skills_recomendados: []
-regla_seleccion_skill: null
-ultimo_commit_revisado: null
-revision_codex: false
+rama: "fix/task-162-regla-4d-tablas-markdown-eventos-y-estad"
+asignado_a: "charlie.bk@gmail.com"
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion: null
 tokens_diseno: 1735262
 tokens_implementacion: 29435353
 tokens_revision: 7527366
-creado: 2026-11-26
-actualizado: 2026-11-27
+creado: "2026-11-26"
+actualizado: "2026-11-27"
 dependencias: []
+legado:
+  ultimo_commit_revisado: null
+  revision_codex: false
 ---
 ## Objetivo
 
