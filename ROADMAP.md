@@ -264,7 +264,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-217a | tc2 doctor avisa de la 0.23 activa en un proyecto migrado (parte a de TASK-217) | — | — | ✅ terminada |
 | — | TASK-217b | tc2 no actua en un proyecto sin migrar (parte b de TASK-217) | — | TASK-217a | ✅ terminada |
 | 4 | TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | — | — | lista para empezar |
-| 14 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-136 | espera a TASK-136 |
+| 14 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040b, TASK-136 | espera a TASK-040b, TASK-136 |
 | 15 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092, TASK-218 |
 | — | TASK-091a | ampliar lote.rs a 10 tareas (parte a de TASK-091) | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ✅ terminada |
 | — | TASK-091b | lote real de 4 tareas en el E2E (parte b de TASK-091) | — | TASK-091a | ✅ terminada |
