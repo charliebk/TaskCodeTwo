@@ -438,13 +438,15 @@ impl Estado<'_> {
                     self.sel.rutas = BTreeMap::from([(g.clone(), self.todas.clone())]);
                 }
             }
-            // S16: nunca una revision sin revisora (TASK-224). La generica
-            // entra aunque no este instalada, con el aviso de S14: una
-            // lista vacia lanzaria cero revisores y pasaria por revisada.
+            // S16: nunca una revision sin revisora (TASK-224). La revisora
+            // es la de la columna «Ids del inventario» de la fila y entra
+            // aunque no este instalada, con el aviso de S14 (una sola vez):
+            // una lista vacia lanzaria cero revisores y pasaria por revisada.
             "generica-suelo" => {
-                if let Some(g) = self.generica.clone() {
-                    if !self.instalado(&g) {
-                        self.sel.avisos.push(format!("no-instalado:{g}"));
+                if let Some(g) = f.ids.first().cloned() {
+                    let aviso = format!("no-instalado:{g}");
+                    if !self.instalado(&g) && !self.sel.avisos.contains(&aviso) {
+                        self.sel.avisos.push(aviso);
                     }
                     self.sel.rutas.insert(g.clone(), self.todas.clone());
                     self.sel.revisoras.push(g);
@@ -848,6 +850,25 @@ mod tests {
         let s = sel(&["src/a.rs"], &["rust-wasm-reviewer"], Some("simple"));
         assert_eq!(s.revisoras, ["taskcodetwo:code-quality-reviewer"]);
         assert_eq!(s.avisos, ["no-instalado:taskcodetwo:rust-wasm-reviewer"]);
+    }
+
+    /// S16 tras S14 con la generica ya quitada (dominio y rutas sueltas,
+    /// nada instalado): la generica vuelve como suelo y su aviso sale una
+    /// sola vez (R4 de la revision de TASK-224).
+    #[test]
+    fn el_suelo_no_repite_el_aviso_de_la_generica() {
+        let s = sel(
+            &["src/a.rs", "README.md"],
+            &["rust-wasm-reviewer", "code-quality-reviewer"],
+            Some("simple"),
+        );
+        assert_eq!(s.revisoras, ["taskcodetwo:code-quality-reviewer"]);
+        let n = s
+            .avisos
+            .iter()
+            .filter(|a| *a == "no-instalado:taskcodetwo:code-quality-reviewer")
+            .count();
+        assert_eq!(n, 1, "{:?}", s.avisos);
     }
 
     /// Modelo: complejidad desconocida (media con aviso), carril y

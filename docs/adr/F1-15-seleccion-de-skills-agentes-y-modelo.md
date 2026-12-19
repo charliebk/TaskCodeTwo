@@ -1031,11 +1031,22 @@ duplicaba el bloque yaml); `claude plugin validate plugin` pasa.
 
 ## Adenda (TASK-224) — los roles de diseno tambien viven en el plugin de TaskCodeTwo
 
-Decision de Carlos (2026-12-19, tomada en ausencia suya y registrada en el plan de TASK-224): los seis agentes de rol (arquitectura, riesgos, testing, dominio, rendimiento, unificador) estan en plugin/agents/brainstorm-<rol>.md, con el id 	askcodetwo:brainstorm-<rol> (el 
-ame de plugin/.claude-plugin/plugin.json). Las filas S02-S05 cambian de prefijo; S07 (	ask-workflow) sigue en 	askcode-plugin: porque es del flujo 0.16/0.23 y no se copia.
+Decision tomada en la TASK-224 (2026-12-19, plan aprobado): los seis agentes de rol (arquitectura,
+riesgos, testing, dominio, rendimiento, unificador) estan en `plugin/agents/brainstorm-<rol>.md`,
+con el id `taskcodetwo:brainstorm-<rol>` (el `name` de `plugin/.claude-plugin/plugin.json`). Las
+filas S02-S05 cambian de prefijo; S07 (`task-workflow`) sigue en `taskcode-plugin:` porque es del
+flujo 0.16/0.23 y no se copia.
 
 - Sin alias en el codigo ni tabla de equivalencias: la seleccion lee estos ids del ADR y nada mas.
-- Los datos historicos (metricas, planes ya guardados) conservan 	askcode-plugin:: se leen como datos de entrada y no se reescriben.
-- Proyectos que usan la 0.16/0.23 (Topoplanet, CivilBoots) usan 	askctl, no 	c2 plan: los avisos 
-o-instalado:taskcodetwo:* no les llegan.
-- Con ambos plugins instalados, la resolucion de roles por sufijo (oles_de) no mezcla los dos prefijos: lo cubre un test.
+- Los datos historicos (metricas, planes ya guardados) conservan `taskcode-plugin:`: se leen como
+  datos de entrada y no se reescriben.
+- Los proyectos que usan la 0.16/0.23 (Topoplanet, CivilBoots) usan `taskctl`, no `tc2 plan`: los
+  avisos `no-instalado:taskcodetwo:*` no les llegan.
+- Con los dos plugins instalados, la seleccion devuelve solo los ids `taskcodetwo:` del ADR (lo
+  cubre un test de `seleccion`); `plan::roles_de` casa despues por sufijo sobre esos ids, que ya
+  no son ambiguos.
+- S16 (suelo de revision): si tras S14 no queda ninguna revisora, entra la generica de S09 con su
+  aviso `no-instalado` si falta; una revision nunca queda "revisada por nadie".
+- Distribucion: los agentes llegan a una sesion nueva con la siguiente version publicada del plugin
+  (la version de `plugin.json` va atada a la del workspace y `cli.lock` se genera desde una release);
+  hasta entonces, quien tenga instalada la `0.1.0-rc.1` no los ve.
