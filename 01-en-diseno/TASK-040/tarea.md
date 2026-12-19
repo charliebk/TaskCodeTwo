@@ -15,7 +15,7 @@ skills_recomendados: []
 regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
-tokens_diseno: null
+tokens_diseno: 1214659
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-11-14
@@ -42,3 +42,9 @@ Estrategia de Carlos (2026-12-18, patron estrangulador; ver docs/plan/PLAN-CIERR
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T02:20:27Z | plan | automatico | persona | 0.22.0 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-19T02:25:28Z | diseno | agente:a11a92d72a6e589b6 | 54 | 65749 | 1130463 | 18393 | 31 | 1214659 | - | - |
