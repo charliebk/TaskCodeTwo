@@ -42,19 +42,19 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-040b (en curso)
+- **En marcha:** TASK-040b (en revisión)
 - **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 - **Hitos sin título:** H0
 
 ## En curso
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-040b | corte y limpieza con tc2 (parte b de TASK-040) | @charliebk | H4 | TASK-040a |
+Ninguna.
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-040b | corte y limpieza con tc2 (parte b de TASK-040) | @charliebk | H4 | TASK-040a |
 
 ## H4 — Diseño, aprobación y relevo
 
@@ -62,7 +62,7 @@ Ninguna.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 155 | TASK-040b | corte y limpieza con tc2 (parte b de TASK-040) | TASK-040a | en curso | @charliebk |
+| 155 | TASK-040b | corte y limpieza con tc2 (parte b de TASK-040) | TASK-040a | en revisión | @charliebk |
 
 ```mermaid
 flowchart TD

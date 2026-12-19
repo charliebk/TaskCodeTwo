@@ -7,7 +7,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-040b-corte-y-limpieza"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05"], senales: ["puertas-seguridad:palabra:merge"], inventario: "0afccbb2f049", catalogo: "d9bb852737b6"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:merge"], inventario: "0afccbb2f049", catalogo: "d9bb852737b6"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: ["taskcode-plugin:rust-wasm-reviewer"], regla: null, reglas: ["M05", "S08", "S11", "S12", "S14"], senales: ["puertas-seguridad:palabra:merge", "puertas-seguridad:ruta:.claude/**"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:.gitignore"]}
 estimacion:
   calculada: "2026-12-19T15:16:47Z"
   nivel: "repo"
@@ -57,3 +57,4 @@ Objetivo: TaskCodeTwo migrado sin perdida y sin rastro operativo de la 0.23, con
 | 2026-12-19T15:04:35Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T15:16:01Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-19T15:16:47Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-19T18:17:59Z | review | automatico | agente | 0.1.0-rc.1 |
