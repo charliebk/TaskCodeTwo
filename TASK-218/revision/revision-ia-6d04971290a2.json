@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "tarea": "TASK-218",
+  "pr": 6,
+  "sha": "6d04971290a258d3f9b3dd2362cfec9b93004e76",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 1; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcode-plugin:rust-wasm-reviewer | 2 | 1 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcode-plugin:rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/desinstalar/mod.rs",
+        "linea": 70,
+        "descripcion": "Ningun test cubre que --desde sin --taskcode elija la ayuda completa de desinstalar; quitarlo de la condicion sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "    let de_migracion = args.iter().any(|a| a == \"--taskcode\" || a == \"--desde\");",
+          "mutacion": "    let de_migracion = args.iter().any(|a| a == \"--taskcode\");",
+          "test": "migracion_legado_sigue_en_el_binario"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcode-plugin:rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "M3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/i18n/catalogo/desinstalar.rs",
+        "linea": 10,
+        "descripcion": "La comprobacion de prefijo contra la deriva del texto duplicado solo corre en espanol; si la parte publica de MIGRACION_USO_DESINSTALAR en ingles diverge de USO_DESINSTALAR en ingles, ningun test lo detecta.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        en: \"usage: desinstalar (--maquina | --proyecto) [--simular] [--config] [--borrar-tareas <branch>] [--json]; --config and --borrar-tareas only with --proyecto. What TaskCode (0.16 to 0.2x) left: desinstalar --taskcode --proyecto --desde <sha> [--simular] [--json]\",",
+          "mutacion": "        en: \"usage: desinstalar (--maquina | --proyecto) [--simular] [--json]. What TaskCode (0.16 to 0.2x) left: desinstalar --taskcode --proyecto --desde <sha> [--simular] [--json]\",",
+          "test": "migracion_legado_sigue_en_el_binario"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
