@@ -45,6 +45,32 @@ Decision de Carlos (2026-12-18): la migracion desde TaskCode legacy (actualizar 
 
 - 4D — 6d049712: helper buscado, usos buscados, criterios citados, 3 tests mutados
 
+## Resultado
+
+La migracion desde TaskCode (`actualizar --simular|--plan|--deshacer|--informe|--desde` y `desinstalar --taskcode`) ya no aparece en la referencia, la ayuda ni las guias publicas, y sigue funcionando igual (decision de Carlos 2026-12-18).
+
+### Commits
+
+- `ef9285f1`: catalogo (`i18n/catalogo/actualizar.rs` y `desinstalar.rs`): `USO_ACTUALIZAR`, `QUE_ACTUALIZAR` y `USO_DESINSTALAR` solo con lo publico; el texto completo pasa a `MIGRACION_USO_ACTUALIZAR` y `MIGRACION_USO_DESINSTALAR` (es y en), que `catalogo::usos()` no recoge por no empezar por `USO_`. `migrar.rs` y `desinstalar/mod.rs` eligen el uso completo si los argumentos traen opciones de migracion; motivo y codigo de salida iguales. `docs/referencia.md` y `.en.md` regeneradas; `docs/distribucion/instalar.md` sin el ejemplo `--taskcode` ni el bloque de F9-10.
+- `6d049712`: tests `migracion_legado_no_sale_en_referencia_ni_guias` y `migracion_legado_sigue_en_el_binario` en `tests/referencia.rs`.
+
+### Evidencia
+
+- Mutaciones: `actualizar --simular` en el uso publico -> rojo; uso publico siempre en `migrar.rs` -> rojo; deriva del texto duplicado de desinstalar -> rojo (tras endurecer la comprobacion a prefijo mas espacio).
+- Tests afectados: `referencia` 9/9, `desinstalar` 46/46, `actualizar_proyecto` 28/28, `--lib i18n` 7/7, `--lib migrar` 63/63; fmt y clippy limpios.
+- `tc2 verificar --perfil rapida`: verde, 2287 s.
+
+### Revision por pares (local, ronda 1, `6d049712`)
+
+Revisora `taskcode-plugin:rust-wasm-reviewer` (opus, agente independiente): veredicto verde, 0 CRITICO, 0 IMPORTANTE. Superficies publicas buscadas (README, docs, distribucion, plugin): sin menciones. Ingles revisado.
+
+MENOR aceptados sin corregir (ciclo corto):
+- M1: de las cinco opciones que eligen la ayuda completa en `migrar.rs`, solo `--simular` tiene test (tc2 rechazo el hallazgo por `mutante-no-coincide` al anclarlo, pero el revisor lo ejecuto: quitar las otras sigue en verde).
+- M2: `--desde` sin `--taskcode` en `desinstalar` no tiene test.
+- M3: la comprobacion de prefijo contra la deriva solo corre en espanol.
+
+Observaciones fuera del diff, sin cambio: `init::ARREGLO_016` sigue proponiendo `tc2 actualizar --simular` en proyectos 0.16 (es su publico); `docs/distribucion/instalar.md:125` remite a F9-2.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
