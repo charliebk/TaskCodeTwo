@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-040b (en revisión)
-- **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **En marcha:** ninguna
+- **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214, TASK-221
 - **Hitos sin título:** H0
 
 ## En curso
@@ -52,26 +52,7 @@ Ninguna.
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-040b | corte y limpieza con tc2 (parte b de TASK-040) | @charliebk | H4 | TASK-040a |
-
-## H4 — Diseño, aprobación y relevo
-
-13 de 14 terminadas.
-
-| Paso | Tarea | Título | Depende de | Estado | Con quién |
-|---|---|---|---|---|---|
-| 155 | TASK-040b | corte y limpieza con tc2 (parte b de TASK-040) | TASK-040a | en revisión | @charliebk |
-
-```mermaid
-flowchart TD
-  T040b["TASK-040b · corte y limpieza con tc2 (parte b de TASK-040)"]:::marcha
-  T040a["TASK-040a"]:::terminada
-  T040a --> T040b
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
-  classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
-```
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -81,7 +62,7 @@ flowchart TD
 |---|---|---|---|---|---|
 | 128 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | TASK-064c | lista para empezar | — |
 | 156 | TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | — | lista para empezar | — |
-| 176 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-040b, TASK-136 | — |
+| 176 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
 | 177 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092, TASK-218 | — |
 | 257 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
 | 258 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
@@ -98,7 +79,7 @@ flowchart TD
   T219["TASK-219 · Migrar CivilBoots y los demas proyectos de Carlos a tc2"]:::espera
   T093b["TASK-093b · maquina (parte b de TASK-093)"]:::espera
   T220["TASK-220 · Quitar de tc2 la migracion desde TaskCode"]:::espera
-  T040b["TASK-040b"]:::borde
+  T040b["TASK-040b"]:::terminada
   T064c["TASK-064c"]:::terminada
   T068b["TASK-068b"]:::terminada
   T069a["TASK-069a"]:::terminada
@@ -190,7 +171,7 @@ flowchart TD
 | 249 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
 | 261 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | lista para empezar | — |
 | 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
-| 263 | TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | TASK-040b | espera a TASK-040b | — |
+| 263 | TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | TASK-040b | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -201,22 +182,20 @@ flowchart TD
   T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::lista
   T210["TASK-210 · doctor sin avisos falsos tras migrar y aviso del worktree de estado"]:::lista
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
-  T221["TASK-221 · confianza_incluye en la config para confiar en cargo xtask verificar"]:::espera
-  T040b["TASK-040b"]:::borde
+  T221["TASK-221 · confianza_incluye en la config para confiar en cargo xtask verificar"]:::lista
+  T040b["TASK-040b"]:::terminada
   T180a["TASK-180a"]:::terminada
   T209d["TASK-209d"]:::terminada
   T180a --> T180b
   T209d --> T214
   T040b --> T221
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
-  classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
 ```
 
 ## Terminadas
 
-Total: 237.
+Total: 238.
 
 <details>
 <summary>Ver la lista</summary>
@@ -261,6 +240,7 @@ Total: 237.
 - TASK-038 — F4-3 Aprobacion de un hito en lote (H4)
 - TASK-039 — F4-4 Orquestador del modo automatico (H4)
 - TASK-040a — ensayo y preparacion con la 0.23 (parte a de TASK-040) (H4)
+- TASK-040b — corte y limpieza con tc2 (parte b de TASK-040) (H4)
 - TASK-041 — F5-1 Workflow reutilizable de GitHub Actions y plantilla de GitLab (H5)
 - TASK-042 — F5-2 Cache por SHA del arbol compartida (H5)
 - TASK-043 — F5-3 Verificacion por impacto como paso de CI y completa en la cola (H5)

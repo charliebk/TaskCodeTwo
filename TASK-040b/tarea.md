@@ -7,7 +7,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-040b-corte-y-limpieza"
@@ -97,6 +97,15 @@ Primera tarea de este repo con el ciclo entero de `tc2` (plan → approve → st
 - Reproduccion en clon: `hallazgos` 13/13, `plataforma` 19/19, `plataforma_gitlab` 13/13, `tarea` 9/9 (1 ignorado); 40/40 fixtures con el mismo blob que en `de0a996c`. Mutantes: quitar `GIT_CEILING_DIRECTORIES` o `current_dir` → rojo; borrar una tarea del corpus → rojo (`assert_eq!(n, 40)`).
 - MENOR R1 (no corregido, ciclo corto): `crates/tc2/tests/hallazgos.rs:52` pone `GIT_DIR`, que tc2 ya quita del entorno de cada `git` (`puerto.rs`, `ENTORNO_QUITADO`): linea inerte, y la cabecera del modulo aun le atribuye el aislamiento. Queda para la TASK-210.
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 45 | 0 | 0.00 | 1.00 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 7 | 29 | 4.39 | 5.39 |
+| total | 95 | 52 | 43 | 0.84 | 1.84 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -105,3 +114,4 @@ Primera tarea de este repo con el ciclo entero de `tc2` (plan → approve → st
 | 2026-12-19T15:16:01Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-19T15:16:47Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T18:17:59Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-19T18:24:40Z | finish | automatico | persona | 0.1.0-rc.1 |
