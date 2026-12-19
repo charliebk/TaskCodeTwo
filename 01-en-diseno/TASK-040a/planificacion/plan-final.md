@@ -6,7 +6,7 @@ resolver; en su lugar, el plan senala lo que ese rol no cubrio.)
 
 ## Enfoque propuesto
 
-Duracion estimada: 95 min (senales: 3 dependencias; un ensayo completo en una copia mas la migracion real; casi nada de codigo de producto, sobre todo operaciones con evidencia; dos ciclos de tarea con herramientas distintas).
+Duracion estimada: 50 min (parte a del troceo; la tarea entera estimaba 95 min)
 
 El problema de forma: `tc2 actualizar` no puede migrar este repo mientras TASK-040 exista. Cualquier tarea en `en-diseno`, `en-curso` o `en-revision` es una precondicion que bloquea (`crates/tc2/src/migrar.rs:69` y `:456-463`) y `validar` rechaza el plan con `precondiciones > 0` (`crates/tc2/src/migrar/aplicar.rs:45-50`). Hoy hay dos a medias: `tareas/01-en-diseno/TASK-040` y `tareas/01-en-diseno/TASK-069b`. Las de `00-planificadas` se mueven sin problema (`migrar.rs:392-398`). Sin tocar tc2, el corte cae entre dos tareas:
 
@@ -84,3 +84,6 @@ Duracion estimada: 45 min
 - Busqueda sin rastro: solo lo operativo (CLAUDE.md, README.md, .gitignore, scripts de CI, BOARD e INDEX); se excluyen historial, legado/, crates/, docs/adr, docs/plan, auditorias y CHANGELOG.
 - El PR de la migracion real lo mergea Carlos en GitHub.
 
+## Troceo aceptado
+
+Troceo aceptado por una persona el 2026-12-19: TASK-040a, TASK-040b, todas en la misma rama. Este plan es el de TASK-040a; las demas partes se planifican al empezarlas.
