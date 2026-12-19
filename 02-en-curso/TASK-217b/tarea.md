@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
 asignado_a: charlie.bk@gmail.com
@@ -38,3 +38,4 @@ Entrega: la status line de tc2 queda vacia fuera del formato 2 y un test fija qu
 |---|---|---|---|---|
 | 2026-12-19T00:38:16Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-19T00:38:33Z | approve | automatico | automatico | 0.22.0 |
+| 2026-12-19T00:38:34Z | start | automatico | persona | 0.22.0 |
