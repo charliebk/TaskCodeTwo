@@ -956,6 +956,14 @@ fn es_hash(h: &str) -> bool {
 /// `--desde` con `--simular` o `--plan` es la recuperacion del legado
 /// (TASK-212d), sin `--inventario` ni `--config`; con `--deshacer`, nunca.
 fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
+    // La ayuda completa de la migracion solo sale a quien pide algo de ella;
+    // a los demas se les da la publica (TASK-218).
+    let de_migracion = args.iter().any(|a| {
+        matches!(
+            a.as_str(),
+            "--simular" | "--plan" | "--deshacer" | "--informe" | "--desde"
+        )
+    });
     let uso = || {
         Informe::nuevo(NOMBRE, Resultado::Uso)
             .con(
@@ -966,7 +974,11 @@ fn leer_opciones(args: &[String]) -> Result<Opciones, Informe> {
                     "argumentos"
                 },
             )
-            .diagnostico(&txt::USO_ACTUALIZAR)
+            .diagnostico(if de_migracion {
+                &txt::MIGRACION_USO_ACTUALIZAR
+            } else {
+                &txt::USO_ACTUALIZAR
+            })
     };
     let mut o = Opciones::default();
     let mut resto = args.iter();
