@@ -6,7 +6,7 @@ sprint: 4
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: en-curso
 plan_aprobado: true
 rama: feature/task-040-f4-5-punto-de-relevo
 asignado_a: charlie.bk@gmail.com
@@ -51,6 +51,7 @@ Objetivo de la tarea entera:
 |---|---|---|---|---|
 | 2026-12-19T02:20:27Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-19T02:26:17Z | approve | automatico | persona | 0.22.0 |
+| 2026-12-19T02:26:19Z | start | automatico | persona | 0.22.0 |
 
 ## Coste
 
