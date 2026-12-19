@@ -41,6 +41,10 @@ Decision de Carlos (2026-12-18): la migracion desde TaskCode legacy (actualizar 
 - [ ] actualizar desde TaskCode y desinstalar --taskcode no aparecen en docs/referencia*.md ni en las guias publicas, y siguen funcionando igual, con test
 - [ ] La referencia generada sigue coincidiendo con la publicada (referencia_publicada_es_la_generada en verde)
 
+## Autorrevision
+
+- 4D — 6d049712: helper buscado, usos buscados, criterios citados, 3 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
