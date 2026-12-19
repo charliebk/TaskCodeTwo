@@ -6,22 +6,22 @@ tipo: "feature"
 sprint: 11
 etiquetas: ["panel", "adr"]
 complejidad: "media"
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-129-f11-1-adr-panel-web-de-tc2-servidor-loca"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:seguridad", "puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:seguridad", "puertas-seguridad:palabra:token"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-11-18"
-actualizado: "2026-12-17"
+actualizado: "2026-12-19"
 dependencias: []
 legado:
   ultimo_commit_revisado: null
@@ -41,3 +41,9 @@ Reformulacion de Carlos (2026-12-17): el panel va en Vue y entra antes de la 2.0
 - [ ] Lista los bloques y estadisticas del panel de Topoplanet que se reproducen (tarjetas, tareas por estado, por hito, por dia, coste por tarea, horas, bloqueadas, avisos) y justifica cualquier diferencia
 - [ ] Seguridad: escucha solo en 127.0.0.1 con token, no escribe nada en el repo ni en la rama de estado y no expone secretos
 - [ ] Puerto: sin puerto fijo; cada arranque toma uno libre (127.0.0.1:0 o rango con reintento), deja URL, puerto y pid en el estado propio del proyecto (.git/taskcodetwo/), un segundo arranque en el mismo proyecto reutiliza o avisa del panel vivo y dos proyectos nunca chocan; `--puerto N` solo como opcion
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-19T19:48:02Z | plan | automatico | agente | 0.1.0-rc.1 |
