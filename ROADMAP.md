@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-065 (en diseño), TASK-129 (en diseño)
-- **Listas para empezar:** TASK-218, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **En marcha:** TASK-065 (en diseño), TASK-218 (en diseño), TASK-129 (en diseño)
+- **Listas para empezar:** TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 - **Hitos sin título:** H0
 
 ## En curso
@@ -51,6 +51,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | H9 | TASK-064c |
+| TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | — | H9 | — |
 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | — | H11 | — |
 
 ## En revisión
@@ -64,7 +65,7 @@ Ninguna.
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 128 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | TASK-064c | en diseño | — |
-| 156 | TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | — | lista para empezar | — |
+| 156 | TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | — | en diseño | — |
 | 176 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
 | 177 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092, TASK-218 | — |
 | 257 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
@@ -75,7 +76,7 @@ Ninguna.
 ```mermaid
 flowchart TD
   T065["TASK-065 · F9-3 Actualizaciones entre versiones de la 2.x"]:::marcha
-  T218["TASK-218 · Ocultar la migracion desde TaskCode de la referencia y las guias"]:::lista
+  T218["TASK-218 · Ocultar la migracion desde TaskCode de la referencia y las guias"]:::marcha
   T092["TASK-092 · F9-8b Piloto final: TaskCodeTwo con la 2.0 completa"]:::espera
   T072["TASK-072 · F9-9 Publicar 2.0.0"]:::espera
   T069b["TASK-069b · cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)"]:::espera
@@ -105,7 +106,6 @@ flowchart TD
   T093a --> T093b
   T219 --> T093b
   T093b --> T220
-  classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555

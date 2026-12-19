@@ -6,22 +6,22 @@ tipo: "feature"
 sprint: 9
 etiquetas: []
 complejidad: null
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-218-ocultar-la-migracion-desde-taskcode-de-l"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-18"
-actualizado: "2026-12-18"
+actualizado: "2026-12-19"
 dependencias: []
 legado:
   ultimo_commit_revisado: null
@@ -34,3 +34,9 @@ Decision de Carlos (2026-12-18): la migracion desde TaskCode legacy (actualizar 
 ## Criterios de aceptacion
 - [ ] actualizar desde TaskCode y desinstalar --taskcode no aparecen en docs/referencia*.md ni en las guias publicas, y siguen funcionando igual, con test
 - [ ] La referencia generada sigue coincidiendo con la publicada (referencia_publicada_es_la_generada en verde)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-19T22:21:55Z | plan | automatico | agente | 0.1.0-rc.1 |
