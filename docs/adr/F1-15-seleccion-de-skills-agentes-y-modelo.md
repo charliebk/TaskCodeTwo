@@ -516,10 +516,10 @@ selección de cada tarea en curso necesita y no está instalado.
    | Id | Rol | Condición | Acción | Ids del inventario | Qué significa |
    |---|---|---|---|---|---|
    | S01 | `diseno` | `carril=errata` | `sin-plan` | — | sin plan: no se lanza ningún rol |
-   | S02 | `diseno` | `siempre` | `roles=max(roles_min,complejidad)` | `taskcode-plugin:brainstorm-arquitectura`, `taskcode-plugin:brainstorm-riesgos`, `taskcode-plugin:brainstorm-testing`, `taskcode-plugin:brainstorm-dominio` | número de roles = máx(`roles_min` del carril, tabla de complejidad); un agente por rol en el orden arquitectura, riesgos, testing, dominio (en `errata` no llega: S01 corta el diseño) |
-   | S03 | `diseno` | `dominio=puertas-seguridad` | `suelo=2` | `taskcode-plugin:brainstorm-arquitectura`, `taskcode-plugin:brainstorm-riesgos` | suelo de 2 roles: arquitectura y riesgos |
-   | S04 | `diseno` | `dominio=rendimiento` | `mas-rol=rendimiento` | `taskcode-plugin:brainstorm-rendimiento` | más el rol de rendimiento |
-   | S05 | `diseno` | `roles>=2` | `mas-rol=unificador` | `taskcode-plugin:brainstorm-unificador` | con dos o más roles, más el unificador |
+   | S02 | `diseno` | `siempre` | `roles=max(roles_min,complejidad)` | `taskcodetwo:brainstorm-arquitectura`, `taskcodetwo:brainstorm-riesgos`, `taskcodetwo:brainstorm-testing`, `taskcodetwo:brainstorm-dominio` | número de roles = máx(`roles_min` del carril, tabla de complejidad); un agente por rol en el orden arquitectura, riesgos, testing, dominio (en `errata` no llega: S01 corta el diseño) |
+   | S03 | `diseno` | `dominio=puertas-seguridad` | `suelo=2` | `taskcodetwo:brainstorm-arquitectura`, `taskcodetwo:brainstorm-riesgos` | suelo de 2 roles: arquitectura y riesgos |
+   | S04 | `diseno` | `dominio=rendimiento` | `mas-rol=rendimiento` | `taskcodetwo:brainstorm-rendimiento` | más el rol de rendimiento |
+   | S05 | `diseno` | `roles>=2` | `mas-rol=unificador` | `taskcodetwo:brainstorm-unificador` | con dos o más roles, más el unificador |
    | S06 | `diseno` | `hay-skill-diseno-del-dominio` | `skills-diseno-del-dominio` | — | las skills declaradas con `rol: diseno` y un dominio detectado |
    | S07 | `implementacion` | `hay-skill-ejecucion-con-solape` | `skill-ejecucion=solape,prioridad,id` | `taskcode-plugin:task-workflow` | una skill de `rol: ejecucion`: mayor solape de etiquetas o dominios, después mayor prioridad, después menor id, con aviso si hubo empate |
    | S08 | `revision` | `rutas-casan-entre-1-y-umbral` | `revisoras-de-rutas+generica-si-sueltas` | `taskcodetwo:angular-vue-reviewer`, `taskcodetwo:csharp-autocad-ifc-reviewer`, `taskcodetwo:java-spring-reviewer`, `taskcodetwo:rust-wasm-reviewer` | las revisoras cuyos patrones casan con las rutas del diff (los dos nombres de cada renombrado), más la genérica si queda algún fichero sin dominio |
@@ -530,6 +530,7 @@ selección de cada tarea en curso necesita y no está instalado.
    | S13 | `revision` | `ronda>=2` y no `carril=riesgo-alto` y no `dominio=puertas-seguridad` | `modelo-baja=1` | — | ronda de verificación fuera de riesgo alto y de puertas: el modelo baja un escalón |
    | S14 | `todos` | `hay-no-instalado` | `quitar-no-instalado` | — | lo elegido que no está en el inventario se quita, con aviso `no-instalado` |
    | S15 | `todos` | `modelo-no-permitido` | `restringir-modelo` | — | `modelos_permitidos` no admite el modelo: el permitido más cercano por debajo (si no hay, por encima), con aviso |
+   | S16 | `revision` | `revisoras-vacias` | `generica-suelo` | `taskcodetwo:code-quality-reviewer` | tras quitar lo no instalado no queda ninguna revisora: la genérica entra como suelo, con aviso `no-instalado` si tampoco está instalada, para que la revisión falle a la vista y no pase sin nadie (TASK-224) |
    <!-- tabla-seleccion:fin -->
 
    Los ids de la última columna son los del inventario de hoy (plugin 0.16.1);
@@ -1027,3 +1028,25 @@ Decisión de Carlos (2026-12-15):
 **Evidencia**: unitarios de `seleccion::` y `tests/revisoras.rs` leen
 `plugin/skills` (se borró la fixture `tests/fixtures/revisoras`, que
 duplicaba el bloque yaml); `claude plugin validate plugin` pasa.
+
+## Adenda (TASK-224) — los roles de diseno tambien viven en el plugin de TaskCodeTwo
+
+Decision tomada en la TASK-224 (2026-12-19, plan aprobado): los seis agentes de rol (arquitectura,
+riesgos, testing, dominio, rendimiento, unificador) estan en `plugin/agents/brainstorm-<rol>.md`,
+con el id `taskcodetwo:brainstorm-<rol>` (el `name` de `plugin/.claude-plugin/plugin.json`). Las
+filas S02-S05 cambian de prefijo; S07 (`task-workflow`) sigue en `taskcode-plugin:` porque es del
+flujo 0.16/0.23 y no se copia.
+
+- Sin alias en el codigo ni tabla de equivalencias: la seleccion lee estos ids del ADR y nada mas.
+- Los datos historicos (metricas, planes ya guardados) conservan `taskcode-plugin:`: se leen como
+  datos de entrada y no se reescriben.
+- Los proyectos que usan la 0.16/0.23 (Topoplanet, CivilBoots) usan `taskctl`, no `tc2 plan`: los
+  avisos `no-instalado:taskcodetwo:*` no les llegan.
+- Con los dos plugins instalados, la seleccion devuelve solo los ids `taskcodetwo:` del ADR (lo
+  cubre un test de `seleccion`); `plan::roles_de` casa despues por sufijo sobre esos ids, que ya
+  no son ambiguos.
+- S16 (suelo de revision): si tras S14 no queda ninguna revisora, entra la generica de S09 con su
+  aviso `no-instalado` si falta; una revision nunca queda "revisada por nadie".
+- Distribucion: los agentes llegan a una sesion nueva con la siguiente version publicada del plugin
+  (la version de `plugin.json` va atada a la del workspace y `cli.lock` se genera desde una release);
+  hasta entonces, quien tenga instalada la `0.1.0-rc.1` no los ve.

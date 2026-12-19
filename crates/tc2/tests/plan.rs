@@ -155,7 +155,7 @@ fn plan_anota_modelos_distintos() {
     assert_eq!(valor(&out, "avisos"), Some(""), "{out}");
     let md = f.publicado(&bare, "TASK-001/tarea.md");
     assert!(
-        md.contains("  diseno: {modelo: \"sonnet\", skills: [], regla: null, agentes: [\"taskcode-plugin:brainstorm-arquitectura\"], reglas: [\"M02\", \"S02\"], inventario: \""),
+        md.contains("  diseno: {modelo: \"sonnet\", skills: [], regla: null, agentes: [\"taskcodetwo:brainstorm-arquitectura\"], reglas: [\"M02\", \"S02\"], inventario: \""),
         "{md}"
     );
     assert!(
@@ -167,7 +167,7 @@ fn plan_anota_modelos_distintos() {
         "TASK-001/planificacion/brainstorm/peticion-plan-1.md",
     );
     assert!(
-        p.contains("- Rol: `brainstorm-arquitectura` — lanzalo con el agente `taskcode-plugin:brainstorm-arquitectura` y el modelo `sonnet`"),
+        p.contains("- Rol: `brainstorm-arquitectura` — lanzalo con el agente `taskcodetwo:brainstorm-arquitectura` y el modelo `sonnet`"),
         "{p}"
     );
 
@@ -182,7 +182,7 @@ fn plan_anota_modelos_distintos() {
     assert_eq!(valor(&out, "modelo-implementacion"), Some("opus"), "{out}");
     let md = f.publicado(&bare, "TASK-002/tarea.md");
     assert!(
-        md.contains("  diseno: {modelo: \"opus\", skills: [], regla: null, agentes: [\"taskcode-plugin:brainstorm-arquitectura\", \"taskcode-plugin:brainstorm-riesgos\", \"taskcode-plugin:brainstorm-testing\", \"taskcode-plugin:brainstorm-dominio\", \"taskcode-plugin:brainstorm-unificador\"], reglas: [\"M07\", \"S02\", \"S05\"]"),
+        md.contains("  diseno: {modelo: \"opus\", skills: [], regla: null, agentes: [\"taskcodetwo:brainstorm-arquitectura\", \"taskcodetwo:brainstorm-riesgos\", \"taskcodetwo:brainstorm-testing\", \"taskcodetwo:brainstorm-dominio\", \"taskcodetwo:brainstorm-unificador\"], reglas: [\"M07\", \"S02\", \"S05\"]"),
         "{md}"
     );
     assert!(md.contains("  implementacion: {modelo: \"opus\""), "{md}");
@@ -191,9 +191,7 @@ fn plan_anota_modelos_distintos() {
         "TASK-002/planificacion/brainstorm/peticion-unificador-1.md",
     );
     assert!(
-        u.contains(
-            "lanzalo con el agente `taskcode-plugin:brainstorm-unificador` y el modelo `opus`"
-        ),
+        u.contains("lanzalo con el agente `taskcodetwo:brainstorm-unificador` y el modelo `opus`"),
         "{u}"
     );
     let r = f.publicado(
@@ -201,7 +199,7 @@ fn plan_anota_modelos_distintos() {
         "TASK-002/planificacion/brainstorm/peticion-brainstorm-dominio-1.md",
     );
     assert!(
-        r.contains("lanzalo con el agente `taskcode-plugin:brainstorm-dominio` y el modelo `opus`"),
+        r.contains("lanzalo con el agente `taskcodetwo:brainstorm-dominio` y el modelo `opus`"),
         "{r}"
     );
 }

@@ -324,7 +324,7 @@ pub fn dominios_de_senales(senales: &[String]) -> Vec<String> {
 }
 
 /// Los roles de [`roles`] que corresponden a los agentes de diseno de la
-/// seleccion (por el sufijo del id: `taskcode-plugin:brainstorm-riesgos`
+/// seleccion (por el sufijo del id: `taskcodetwo:brainstorm-riesgos`
 /// es `brainstorm-riesgos`), sin el unificador, que decide la forma. Con
 /// `n` por encima de la escalera (`politica_carriles`, hasta 5) se suman los
 /// condicionales que falten, como [`roles::seleccionar`].

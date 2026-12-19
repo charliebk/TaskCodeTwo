@@ -574,7 +574,7 @@ fn plan_approve_review_usan_la_seleccion() {
     assert_eq!(valor(&out, "dominios"), Some("puertas-seguridad"), "{out}");
     assert_eq!(
         valor(&out, "avisos"),
-        Some("no-instalado:taskcode-plugin:brainstorm-riesgos"),
+        Some("no-instalado:taskcodetwo:brainstorm-riesgos"),
         "{out}"
     );
     let md = f.crudo(
@@ -582,7 +582,7 @@ fn plan_approve_review_usan_la_seleccion() {
         &["show", &format!("{RAMA_ESTADO}:TASK-001/tarea.md")],
     );
     assert!(
-        md.contains("reglas: [\"M04\", \"S02\", \"S03\", \"S05\", \"S14\"], senales: [\"puertas-seguridad:palabra:check\"], avisos: [\"no-instalado:taskcode-plugin:brainstorm-riesgos\"]"),
+        md.contains("reglas: [\"M04\", \"S02\", \"S03\", \"S05\", \"S14\"], senales: [\"puertas-seguridad:palabra:check\"], avisos: [\"no-instalado:taskcodetwo:brainstorm-riesgos\"]"),
         "{md}"
     );
     let riesgos = f.crudo(
@@ -595,7 +595,7 @@ fn plan_approve_review_usan_la_seleccion() {
         ],
     );
     assert!(
-        riesgos.contains("lanzalo con el agente `taskcode-plugin:brainstorm-riesgos`"),
+        riesgos.contains("lanzalo con el agente `taskcodetwo:brainstorm-riesgos`"),
         "{riesgos}"
     );
 

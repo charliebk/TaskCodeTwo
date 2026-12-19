@@ -349,6 +349,7 @@ impl Estado<'_> {
                 .dom
                 .as_deref()
                 .is_some_and(|d| self.revisoras_de(d).is_empty()),
+            "revisoras-vacias" => self.sel.revisoras.is_empty(),
             "hay-skill-diseno-del-dominio" => !self.skills_diseno().is_empty(),
             "hay-skill-ejecucion-con-solape" => !self.ejecucion().is_empty(),
             t => {
@@ -435,6 +436,20 @@ impl Estado<'_> {
                 if let Some(g) = &self.generica {
                     self.sel.revisoras = vec![g.clone()];
                     self.sel.rutas = BTreeMap::from([(g.clone(), self.todas.clone())]);
+                }
+            }
+            // S16: nunca una revision sin revisora (TASK-224). La revisora
+            // es la de la columna «Ids del inventario» de la fila y entra
+            // aunque no este instalada, con el aviso de S14 (una sola vez):
+            // una lista vacia lanzaria cero revisores y pasaria por revisada.
+            "generica-suelo" => {
+                if let Some(g) = f.ids.first().cloned() {
+                    let aviso = format!("no-instalado:{g}");
+                    if !self.instalado(&g) && !self.sel.avisos.contains(&aviso) {
+                        self.sel.avisos.push(aviso);
+                    }
+                    self.sel.rutas.insert(g.clone(), self.todas.clone());
+                    self.sel.revisoras.push(g);
                 }
             }
             "lanzador" => self.sel.agentes.extend(f.ids.iter().cloned()),
@@ -788,9 +803,72 @@ mod tests {
         assert_eq!(s.revisoras, ["taskcodetwo:rust-wasm-reviewer"]);
         assert_eq!(s.avisos, ["no-instalado:taskcodetwo:angular-vue-reviewer"]);
         assert_eq!(s.reglas, ["M04", "S08", "S12", "S14"]);
+        // TASK-224 (S16): sin la generica instalada la lista no queda vacia:
+        // la generica entra como suelo, con el aviso, y la revision falla a
+        // la vista en vez de pasar sin revisora.
         let s = sel(&["README.md"], &["code-quality-reviewer"], Some("simple"));
-        assert!(s.revisoras.is_empty());
+        assert_eq!(s.revisoras, ["taskcodetwo:code-quality-reviewer"]);
         assert_eq!(s.avisos, ["no-instalado:taskcodetwo:code-quality-reviewer"]);
+        assert_eq!(s.reglas, ["M04", "S09", "S12", "S14", "S16"]);
+    }
+
+    /// TASK-224, criterio 2: un cambio que solo toca `.taskcode/config.yml` en
+    /// `riesgo-alto` (el dominio `puertas-seguridad` no tiene revisora) lleva
+    /// siempre una revisora: con el plugin de tc2, la generica instalada; sin
+    /// el, la generica como suelo con aviso. Antes salia `revisoras=[]`.
+    #[test]
+    fn config_en_riesgo_alto_nunca_queda_sin_revisora() {
+        let permitidos = todos();
+        let ctx = Contexto {
+            carril: Carril::RiesgoAlto,
+            complejidad: Some("media"),
+            modelos_permitidos: &permitidos,
+            ronda: 1,
+        };
+        let rutas = crate::prueba::cadenas(&[".taskcode/config.yml"]);
+        let g = "taskcodetwo:code-quality-reviewer";
+        for (sin, avisos) in [
+            (vec![], vec![]),
+            (
+                vec!["code-quality-reviewer"],
+                vec![format!("no-instalado:{g}")],
+            ),
+        ] {
+            let (c, i) = catalogo(&sin);
+            let s = revision(&rutas, &c, &i, &ctx).unwrap_or_default();
+            assert_eq!(s.revisoras, [g], "sin={sin:?}: {s:?}");
+            assert_eq!(s.rutas.get(g), Some(&rutas), "{s:?}");
+            assert_eq!(s.avisos, avisos, "sin={sin:?}");
+        }
+    }
+
+    /// TASK-224 (S16): si las revisoras de dominio que casan no estan
+    /// instaladas y no hay rutas sueltas, tampoco queda la lista vacia, y la
+    /// generica instalada no lleva aviso.
+    #[test]
+    fn sin_revisoras_de_dominio_instaladas_entra_la_generica() {
+        let s = sel(&["src/a.rs"], &["rust-wasm-reviewer"], Some("simple"));
+        assert_eq!(s.revisoras, ["taskcodetwo:code-quality-reviewer"]);
+        assert_eq!(s.avisos, ["no-instalado:taskcodetwo:rust-wasm-reviewer"]);
+    }
+
+    /// S16 tras S14 con la generica ya quitada (dominio y rutas sueltas,
+    /// nada instalado): la generica vuelve como suelo y su aviso sale una
+    /// sola vez (R4 de la revision de TASK-224).
+    #[test]
+    fn el_suelo_no_repite_el_aviso_de_la_generica() {
+        let s = sel(
+            &["src/a.rs", "README.md"],
+            &["rust-wasm-reviewer", "code-quality-reviewer"],
+            Some("simple"),
+        );
+        assert_eq!(s.revisoras, ["taskcodetwo:code-quality-reviewer"]);
+        let n = s
+            .avisos
+            .iter()
+            .filter(|a| *a == "no-instalado:taskcodetwo:code-quality-reviewer")
+            .count();
+        assert_eq!(n, 1, "{:?}", s.avisos);
     }
 
     /// Modelo: complejidad desconocida (media con aviso), carril y
@@ -853,7 +931,7 @@ mod tests {
 
     // --- F4-6: diseno e implementacion ---
 
-    /// Agentes de diseno del plugin 0.16 (ids de la `tabla-seleccion`).
+    /// Agentes de diseno del plugin de tc2 (ids de la `tabla-seleccion`).
     const DISENO: [&str; 6] = [
         "arquitectura",
         "riesgos",
@@ -896,7 +974,7 @@ mod tests {
         for n in DISENO {
             es.push(Entrada {
                 tipo: Tipo::Agente,
-                id: format!("taskcode-plugin:brainstorm-{n}"),
+                id: format!("taskcodetwo:brainstorm-{n}"),
                 origen: Origen::Integrado,
             });
         }
@@ -949,6 +1027,57 @@ mod tests {
             i: s(Rol::Implementacion),
             r: s(Rol::Revision),
         }
+    }
+
+    /// TASK-224, convivencia: con la 0.23 (`taskcode-plugin`) instalada a la
+    /// vez, la seleccion sigue siendo la de `taskcodetwo`: no se mapea por
+    /// sufijo ni por nombre. Con los dos instalados, los ids son los de
+    /// tc2; si falta el de tc2 y solo esta el legado, el aviso es
+    /// `no-instalado:taskcodetwo:...` y el del legado no lo sustituye.
+    #[test]
+    fn con_el_legado_instalado_la_seleccion_sigue_siendo_la_de_tc2() {
+        let legado = |inv: &Inventario| {
+            let mut es = inv.entradas().to_vec();
+            for n in DISENO {
+                es.push(Entrada {
+                    tipo: Tipo::Agente,
+                    id: format!("taskcode-plugin:brainstorm-{n}"),
+                    origen: Origen::Integrado,
+                });
+            }
+            Inventario::nuevo(es, Vec::new())
+        };
+        let criterios = vec!["criterio".to_owned()];
+        let texto = dominios::Texto {
+            objetivo: "Un token nuevo",
+            criterios: &criterios,
+            etiquetas: &[],
+        };
+        let diseno = |cat: &Catalogo, inv: &Inventario| {
+            tres(
+                "feature",
+                Carril::Funcionalidad,
+                "simple",
+                &texto,
+                &[],
+                cat,
+                inv,
+                &todos(),
+                1,
+            )
+            .d
+        };
+        let (cat, inv) = catalogo_muestra(&[]);
+        let d = diseno(&cat, &legado(&inv));
+        assert!(
+            d.agentes.iter().all(|a| a.starts_with("taskcodetwo:")),
+            "{d:?}"
+        );
+        assert!(d.avisos.is_empty(), "{:?}", d.avisos);
+        let (cat, inv) = catalogo_muestra(&["taskcodetwo:brainstorm-riesgos"]);
+        let d = diseno(&cat, &legado(&inv));
+        assert_eq!(d.avisos, ["no-instalado:taskcodetwo:brainstorm-riesgos"]);
+        assert!(!d.agentes.iter().any(|a| a.contains("riesgos")), "{d:?}");
     }
 
     fn corto(id: &str) -> String {
@@ -1437,7 +1566,7 @@ mod tests {
                 assert!(!nucleo.contains(prohibido), "{n} nombra {prohibido}");
             }
         }
-        let (cat, inv) = catalogo_muestra(&["taskcode-plugin:brainstorm-riesgos"]);
+        let (cat, inv) = catalogo_muestra(&["taskcodetwo:brainstorm-riesgos"]);
         let criterios = vec!["criterio".to_owned()];
         let puertas = dominios::Texto {
             objetivo: "Un token nuevo",
@@ -1458,22 +1587,19 @@ mod tests {
         assert_eq!(
             t.d.roles,
             [
-                "taskcode-plugin:brainstorm-arquitectura",
-                "taskcode-plugin:brainstorm-riesgos",
-                "taskcode-plugin:brainstorm-unificador"
+                "taskcodetwo:brainstorm-arquitectura",
+                "taskcodetwo:brainstorm-riesgos",
+                "taskcodetwo:brainstorm-unificador"
             ]
         );
         assert_eq!(
             t.d.agentes,
             [
-                "taskcode-plugin:brainstorm-arquitectura",
-                "taskcode-plugin:brainstorm-unificador"
+                "taskcodetwo:brainstorm-arquitectura",
+                "taskcodetwo:brainstorm-unificador"
             ]
         );
-        assert_eq!(
-            t.d.avisos,
-            ["no-instalado:taskcode-plugin:brainstorm-riesgos"]
-        );
+        assert_eq!(t.d.avisos, ["no-instalado:taskcodetwo:brainstorm-riesgos"]);
         assert_eq!(t.d.reglas, ["M04", "S02", "S03", "S05", "S14"]);
         // Rendimiento por etiqueta: su rol y, con dos, el unificador.
         let etq = vec!["wasm".to_owned()];

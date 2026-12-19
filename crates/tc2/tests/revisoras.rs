@@ -358,6 +358,39 @@ fn dos_plugins_con_las_mismas_revisoras_dan_cada_una_una_vez() {
     );
 }
 
+/// TASK-224, criterio 2: un cambio que solo toca `.taskcode/config.yml` en
+/// `riesgo-alto` nunca da `revisoras=` vacia, ni con el plugin de tc2
+/// instalado ni sin el (una sesion donde tc2 no esta en la cache de Claude
+/// Code): sin el, la generica entra con el aviso `no-instalado`, y la
+/// revision falla a la vista en vez de pasar sin revisora.
+#[test]
+fn config_en_riesgo_alto_nunca_da_revisoras_vacia() {
+    let f = Fixture::nueva("revisoras-config-riesgo-alto");
+    let (_bare, clon) = f.remoto_y_clon();
+    let args = ["--json", "--rutas", "-", "--carril", "riesgo-alto"];
+    let g = "taskcodetwo:code-quality-reviewer";
+    // Sin el plugin de tc2 (carpeta de Claude vacia): el suelo, con aviso.
+    let (codigo, json) = revisoras(&f, &clon, &args, ".taskcode/config.yml\n");
+    assert_eq!(codigo, Some(0), "{json}");
+    let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(v["claves"]["revisoras"], serde_json::json!([g]), "{json}");
+    assert!(
+        v["claves"]["avisos"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!(format!("no-instalado:{g}"))),
+        "{json}"
+    );
+    // Con el plugin de tc2: la misma, sin aviso de no instalada.
+    let p = format!("taskcodetwo={}", plugin().display());
+    let con_plugin = [args.as_slice(), &["--plugin", &p]].concat();
+    let (codigo, json) = revisoras(&f, &clon, &con_plugin, ".taskcode/config.yml\n");
+    assert_eq!(codigo, Some(0), "{json}");
+    let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(v["claves"]["revisoras"], serde_json::json!([g]), "{json}");
+    assert!(!json.contains("no-instalado"), "{json}");
+}
+
 /// MEN-1 de TASK-156: un `--rutas <fichero>` de `TOPE_RUTAS + 1` bytes es
 /// `error` con «mas de», igual que por stdin (nunca una lista vacia).
 #[test]

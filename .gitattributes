@@ -33,3 +33,5 @@ crates/tc2/tests/fixtures/estimacion/* text eol=lf
 # Skills del plugin (TASK-202a): tests/plugin.rs y la seleccion leen su
 # cabecera y su bloque yaml por lineas; sin CRLF de core.autocrlf.
 plugin/skills/** text eol=lf
+# Agentes de rol del plugin (TASK-224): su cabecera se lee por lineas, sin CRLF.
+plugin/agents/** text eol=lf
