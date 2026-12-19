@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-069b (en diseño)
-- **Listas para empezar:** TASK-065, TASK-217b, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
+- **En marcha:** TASK-217b (en diseño), TASK-069b (en diseño)
+- **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
 
@@ -261,7 +261,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-215 | Ensayo de recuperacion del legado en una copia de Topoplanet | media | TASK-212d | ✅ terminada |
 | — | TASK-216 | actualizar --informe tiene en cuenta las recuperaciones del legado | media | TASK-212d | ✅ terminada |
 | — | TASK-217a | tc2 doctor avisa de la 0.23 activa en un proyecto migrado (parte a de TASK-217) | — | — | ✅ terminada |
-| 2 | TASK-217b | tc2 no actua en un proyecto sin migrar (parte b de TASK-217) | — | TASK-217a | lista para empezar |
+| 2 | TASK-217b | tc2 no actua en un proyecto sin migrar (parte b de TASK-217) | — | TASK-217a | ▶ en diseño |
 | 4 | TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | — | — | lista para empezar |
 | 14 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | — | TASK-040, TASK-136 | espera a TASK-040, TASK-136 |
 | 15 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092, TASK-218 |

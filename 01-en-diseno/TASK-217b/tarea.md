@@ -6,10 +6,10 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: planificada
+estado: en-diseno
 plan_aprobado: false
 rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
-asignado_a: null
+asignado_a: charlie.bk@gmail.com
 agente_revisor: general-purpose
 skills_recomendados: []
 regla_seleccion_skill: null
@@ -19,7 +19,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: 2026-12-18
-actualizado: 2026-12-18
+actualizado: 2026-12-19
 dependencias: [TASK-217a]
 ---
 ## Objetivo
@@ -31,3 +31,9 @@ Entrega: la status line de tc2 queda vacia fuera del formato 2 y un test fija qu
 ## Criterios de aceptacion
 - [ ] `tc2 estado --stdin` imprime una linea vacia y sale con 0 en un repo cuya config no es de formato 2 o no existe; en uno de formato 2 sigue imprimiendo `tc2 · sin tarea en curso` (test)
 - [ ] El plugin de tc2 no declara hooks: no existe `plugin/hooks/` y `plugin.json` no tiene la clave `hooks` (test)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-19T00:38:16Z | plan | automatico | persona | 0.22.0 |
