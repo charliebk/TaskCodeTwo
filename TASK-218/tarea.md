@@ -7,7 +7,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-218-ocultar-la-migracion-desde-taskcode-de-l"
@@ -71,6 +71,15 @@ MENOR aceptados sin corregir (ciclo corto):
 
 Observaciones fuera del diff, sin cambio: `init::ARREGLO_016` sigue proponiendo `tc2 actualizar --simular` en proyectos 0.16 (es su publico); `docs/distribucion/instalar.md:125` remite a F9-2.
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 49 | 4 | 0.09 | 0.91 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 5 | 31 | 5.63 | 6.63 |
+| total | 95 | 55 | 40 | 0.74 | 1.74 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -79,3 +88,4 @@ Observaciones fuera del diff, sin cambio: `init::ARREGLO_016` sigue proponiendo 
 | 2026-12-19T22:25:40Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-19T22:25:47Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T23:14:58Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-19T23:20:24Z | finish | automatico | persona | 0.1.0-rc.1 |

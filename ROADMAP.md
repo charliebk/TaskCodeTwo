@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-065 (en diseño), TASK-218 (en revisión), TASK-129 (en diseño), TASK-210 (en diseño), TASK-225 (en diseño)
+- **En marcha:** TASK-065 (en diseño), TASK-129 (en diseño), TASK-210 (en diseño), TASK-225 (en diseño)
 - **Listas para empezar:** TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214
 - **Hitos sin título:** H0
 
@@ -57,20 +57,17 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | @charliebk | H9 | — |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
-47 de 55 terminadas.
+48 de 55 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 128 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | TASK-064c | en diseño | — |
-| 156 | TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | — | en revisión | @charliebk |
 | 176 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
-| 177 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092, TASK-218 | — |
+| 177 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
 | 257 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
 | 258 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
 | 259 | TASK-093b | maquina (parte b de TASK-093) | TASK-093a, TASK-219 | espera a TASK-219 | — |
@@ -79,7 +76,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 ```mermaid
 flowchart TD
   T065["TASK-065 · F9-3 Actualizaciones entre versiones de la 2.x"]:::marcha
-  T218["TASK-218 · Ocultar la migracion desde TaskCode de la referencia y las guias"]:::marcha
   T092["TASK-092 · F9-8b Piloto final: TaskCodeTwo con la 2.0 completa"]:::espera
   T072["TASK-072 · F9-9 Publicar 2.0.0"]:::espera
   T069b["TASK-069b · cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)"]:::espera
@@ -94,6 +90,7 @@ flowchart TD
   T093a["TASK-093a"]:::terminada
   T136["TASK-136"]:::borde
   T209e["TASK-209e"]:::terminada
+  T218["TASK-218"]:::terminada
   T064c --> T065
   T040b --> T092
   T136 --> T092
@@ -211,7 +208,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 240.
+Total: 241.
 
 <details>
 <summary>Ver la lista</summary>
@@ -454,6 +451,7 @@ Total: 240.
 - TASK-216 — actualizar --informe tiene en cuenta las recuperaciones del legado (H9)
 - TASK-217a — tc2 doctor avisa de la 0.23 activa en un proyecto migrado (parte a de TASK-217) (H9)
 - TASK-217b — tc2 no actua en un proyecto sin migrar (parte b de TASK-217) (H9)
+- TASK-218 — Ocultar la migracion desde TaskCode de la referencia y las guias (H9)
 - TASK-221 — confianza_incluye en la config para confiar en cargo xtask verificar (H0)
 - TASK-224 — Agentes de rol y revisoras propios de tc2, sin depender del plugin legado (H0)
 
