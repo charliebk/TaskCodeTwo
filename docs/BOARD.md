@@ -1,8 +1,8 @@
 # Tablero de tareas
 
-> Generado automaticamente por taskctl finish el 2026-12-18. No editar a mano.
+> Generado automaticamente por taskctl finish el 2026-12-19. No editar a mano.
 
-## Planificadas (00-planificadas) — 25
+## Planificadas (00-planificadas) — 24
 
 ```text
 ID         Titulo                                                                                           Asignado
@@ -28,7 +28,6 @@ TASK-205   carril sin pull_request_target (bloqueado por defecto en repos public
 TASK-210   doctor sin avisos falsos tras migrar y aviso del worktree de estado                              (sin asignar)
 TASK-213   Estudio y prototipo del dashboard del panel con datos reales                                     (sin asignar)
 TASK-214   GitLab: finish lee el status revision-ia tras un merge a mano                                    (sin asignar)
-TASK-217b  tc2 no actua en un proyecto sin migrar (parte b de TASK-217)                                     (sin asignar)
 TASK-218   Ocultar la migracion desde TaskCode de la referencia y las guias                                 (sin asignar)
 TASK-219   Migrar CivilBoots y los demas proyectos de Carlos a tc2                                          (sin asignar)
 TASK-220   Quitar de tc2 la migracion desde TaskCode                                                        (sin asignar)
@@ -42,7 +41,7 @@ ID         Titulo                                                       Asignado
 TASK-069b  cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069)  charlie.bk@gmail.com
 ```
 
-## Terminadas (04-terminadas) — 235
+## Terminadas (04-terminadas) — 236
 
 ```text
 ID         Titulo                                                                                                                       Asignado
@@ -282,4 +281,5 @@ TASK-212d  recuperación (parte d de TASK-212)                                  
 TASK-215   Ensayo de recuperacion del legado en una copia de Topoplanet                                                                 charlie.bk@gmail.com
 TASK-216   actualizar --informe tiene en cuenta las recuperaciones del legado                                                           charlie.bk@gmail.com
 TASK-217a  tc2 doctor avisa de la 0.23 activa en un proyecto migrado (parte a de TASK-217)                                              charlie.bk@gmail.com
+TASK-217b  tc2 no actua en un proyecto sin migrar (parte b de TASK-217)                                                                 charlie.bk@gmail.com
 ```

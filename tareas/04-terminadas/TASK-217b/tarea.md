@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
 asignado_a: charlie.bk@gmail.com
@@ -17,7 +17,7 @@ ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
 tokens_implementacion: 11568140
-tokens_revision: null
+tokens_revision: 860786
 creado: 2026-12-18
 actualizado: 2026-12-19
 dependencias: [TASK-217a]
@@ -42,6 +42,8 @@ Implementado en 13feed69 (status line vacia fuera del formato 2) y f4cd48a6 (tes
 - Tests existentes: ninguno cambia lo que espera; cambia su fixture a un proyecto de formato 2 (prueban tc2 en su propio proyecto): `c3_transiciones_reales_reescriben_el_progreso`, `m4_reasignar_borra_el_progreso`, `repo_con` (c1, c8, stdin_no_utf8), `c7_sin_tarea_o_fuera_de_un_repo`, `c9_status_seguir_como_proceso`, `tests/ciclo.rs::c12_pausa_guarda...` y unitarios de `progreso/mod.rs` (helper `formato_2`); `principal_y_worktree` gana el `commondir` que deja `git worktree add`. Constante compartida `CONFIG_FORMATO_2` en `tests/comun/remoto.rs`.
 - Mutaciones (7, en rojo y restauradas): quitar la puerta; cualquier error calla; sin config no calla; principal con `parent()`; crear `plugin/hooks/`; `hooks` en `plugin.json`; `declara_hooks` siempre `false`.
 
+Revision (ronda 1, rust-wasm-reviewer): aprobada con correcciones. MENOR-1 aceptado: en un proyecto de formato 2 con `--separate-git-dir` o en un submodulo la status line sale vacia (la config se busca en `comun/..`, fuera del arbol); caso raro, solo calla la linea.
+
 Riesgos: `tc2 status --seguir` tambien queda vacio fuera del formato 2 (misma `linea_en`); fuera de un repo sigue saliendo `tc2 · sin tarea en curso`; un worktree sin `commondir` (no lo crea git) saldria vacio; cada llamada valida la config (el test de rendimiento c1 sigue en verde).
 
 ## Transiciones
@@ -52,6 +54,7 @@ Riesgos: `tc2 status --seguir` tambien queda vacio fuera del formato 2 (misma `l
 | 2026-12-19T00:38:33Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-19T00:38:34Z | start | automatico | persona | 0.22.0 |
 | 2026-12-19T01:31:14Z | review | automatico | persona | 0.22.0 |
+| 2026-12-19T02:20:11Z | finish | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
@@ -64,3 +67,11 @@ Riesgos: `tc2 status --seguir` tambien queda vacio fuera del formato 2 (misma `l
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-19T01:31:14Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 8 | 7644 | 730476 | 3556 | 0 | 741684 | - | - |
 | 2026-12-19T01:31:14Z | implementacion | agente:ab6df053886aae4c0 | 136 | 190112 | 10600887 | 35321 | 33 | 10826456 | - | - |
+| 2026-12-19T01:38:48Z | revision | agente:a72ab8f1ff602ad21 | 18 | 108192 | 745373 | 7203 | 4 | 860786 | 1 | rust-wasm-reviewer |
+
+## Duracion
+
+- Estimada: 25 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 102 min
+- Paso de la hora: 102 min reales frente a 25 estimados
+- Cierre (finish): 2477 s, de 2026-12-19T01:38:54Z a 2026-12-19T02:20:11Z
