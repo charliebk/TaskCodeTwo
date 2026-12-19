@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "riesgo-alto"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-221-confianza-incluye-en-la-config-para"
@@ -86,6 +86,15 @@ En cada maquina, una vez, y otra vez cada vez que cambie uno de esos ficheros (p
 - 4D — 22cdfc68: helper buscado, usos buscados, criterios citados, 2 tests mutados
 - 4D ronda 2 — ce45dcbf: helper buscado, usos buscados, criterios citados, 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 1 | 44 | 37.03 | 38.03 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 32 | 4 | 0.13 | 1.13 |
+| total | 95 | 33 | 62 | 1.88 | 2.88 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -94,3 +103,4 @@ En cada maquina, una vez, y otra vez cada vez que cambie uno de esos ficheros (p
 | 2026-12-19T18:52:36Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-19T18:53:05Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T18:54:16Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-19T19:26:05Z | finish | automatico | persona | 0.1.0-rc.1 |

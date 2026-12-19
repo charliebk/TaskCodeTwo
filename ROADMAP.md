@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-221 (en revisión)
+- **En marcha:** ninguna
 - **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 - **Hitos sin título:** H0
 
@@ -52,9 +52,7 @@ Ninguna.
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | @charliebk | H0 | TASK-040b |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -162,7 +160,7 @@ flowchart TD
 
 ## H0
 
-81 de 90 terminadas.
+82 de 90 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -173,7 +171,6 @@ flowchart TD
 | 249 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
 | 261 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | lista para empezar | — |
 | 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
-| 263 | TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | TASK-040b | en revisión | @charliebk |
 | 264 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 
 ```mermaid
@@ -185,18 +182,14 @@ flowchart TD
   T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::lista
   T210["TASK-210 · doctor sin avisos falsos tras migrar y aviso del worktree de estado"]:::lista
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
-  T221["TASK-221 · confianza_incluye en la config para confiar en cargo xtask verificar"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
-  T040b["TASK-040b"]:::terminada
   T092["TASK-092"]:::borde
   T180a["TASK-180a"]:::terminada
   T209d["TASK-209d"]:::terminada
   T180a --> T180b
   T209d --> T214
-  T040b --> T221
   T092 --> T222
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
@@ -204,7 +197,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 238.
+Total: 239.
 
 <details>
 <summary>Ver la lista</summary>
@@ -447,6 +440,7 @@ Total: 238.
 - TASK-216 — actualizar --informe tiene en cuenta las recuperaciones del legado (H9)
 - TASK-217a — tc2 doctor avisa de la 0.23 activa en un proyecto migrado (parte a de TASK-217) (H9)
 - TASK-217b — tc2 no actua en un proyecto sin migrar (parte b de TASK-217) (H9)
+- TASK-221 — confianza_incluye en la config para confiar en cargo xtask verificar (H0)
 
 </details>
 
