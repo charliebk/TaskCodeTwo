@@ -1,0 +1,29 @@
+﻿.claude/settings.json:3:    "taskcode-plugin@taskcode-marketplace": false
+.gitignore:5:# Logs de los scripts Git-Flow de TaskCode 0.16
+CLAUDE.md:3:TaskCode 2, construido con TaskCode 0.16 (requisito rector RR-14). Antes de
+CLAUDE.md:11:mensajes de commit sin tildes (los scripts de Git-Flow de TaskCode 0.16 los
+CLAUDE.md:14:## Cómo se trabaja aquí (con TaskCode 0.16)
+CLAUDE.md:16:1. **Cada cambio es una tarea de `tareas/`** y sigue su ciclo con `taskctl`:
+CLAUDE.md:26:5. Los ficheros que se pasan a `taskctl import` viven **fuera del repo**.
+CLAUDE.md:31:taskctl doctor
+CLAUDE.md:32:taskctl board
+CLAUDE.md:33:taskctl roadmap
+README.md:9:> [TaskCode 0.16](https://github.com/charliebk/TaskCode): sus tareas están en
+README.md:10:> `tareas/` y se trabajan con `taskctl`. Cuando la 2.0 pueda llevar su propio
+README.md:24:  TaskCode 0.16, con su uso real en proyectos, y lo que tiene que hacer la 2.0.
+README.md:25:- [Auditoría externa de TaskCode 0.16](docs/auditoria/AUDITORIA-EXTERNA-2026-11-13.md)
+docs/ci/revision-ia.md:463:`taskcode-plugin:<n>-reviewer` a `taskcodetwo:<n>-reviewer`, sin
+docs/distribucion/instalar.md:75:`taskctl` ni nada de TaskCode 0.16.
+docs/distribucion/instalar.md:200:  uninstall tc2`); y nada de la 0.16 (`taskctl`, `taskcode-plugin`, su status
+docs/distribucion/instalar.md:361:  recursos taskcode-plugin aviso motivo=taskcode-016-habilitado tipo=plugin nivel=estorba version=0.16.1 arreglo=claude%20plugin%20disable%20taskcode-plugin@taskcode
+docs/distribucion/instalar.md:379:  - estorba: la 0.16 (`taskcode-plugin`) habilitada a la vez: `aviso`.
+docs/guia.en.md:99:> Coexistence: `taskctl` is TaskCode 0.16, the previous version. In a repo with
+docs/guia.md:99:> Convivencia: `taskctl` es TaskCode 0.16, la versión anterior. En un repo con
+instalar/install.ps1:11:# limpio) y en PowerShell 7. No toca `taskctl` ni nada de TaskCode 0.16.
+instalar/install.sh:12:# Node. No toca `taskctl` ni nada de TaskCode 0.16.
+plugin/skills/angular-vue-reviewer/LICENSE:39:This license does not grant rights to use the names "TaskCode", "taskctl", or
+plugin/skills/code-quality-reviewer/LICENSE:39:This license does not grant rights to use the names "TaskCode", "taskctl", or
+plugin/skills/csharp-autocad-ifc-reviewer/LICENSE:39:This license does not grant rights to use the names "TaskCode", "taskctl", or
+plugin/skills/java-spring-reviewer/LICENSE:39:This license does not grant rights to use the names "TaskCode", "taskctl", or
+plugin/skills/rust-wasm-reviewer/LICENSE:39:This license does not grant rights to use the names "TaskCode", "taskctl", or
+xtask/src/workflows.rs:3118:            "          PLUGIN_NOMBRE: taskcode-plugin\n",
