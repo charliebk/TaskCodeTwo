@@ -179,7 +179,7 @@ flowchart TD
 
 ## H0
 
-81 de 88 terminadas.
+81 de 89 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -190,6 +190,7 @@ flowchart TD
 | 249 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
 | 261 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | lista para empezar | — |
 | 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
+| 263 | TASK-221 | confianza_incluye en la config para confiar en cargo xtask verificar | TASK-040b | espera a TASK-040b | — |
 
 ```mermaid
 flowchart TD
@@ -200,12 +201,17 @@ flowchart TD
   T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::lista
   T210["TASK-210 · doctor sin avisos falsos tras migrar y aviso del worktree de estado"]:::lista
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
+  T221["TASK-221 · confianza_incluye en la config para confiar en cargo xtask verificar"]:::espera
+  T040b["TASK-040b"]:::borde
   T180a["TASK-180a"]:::terminada
   T209d["TASK-209d"]:::terminada
   T180a --> T180b
   T209d --> T214
+  T040b --> T221
   classDef lista fill:#d4f7d4,stroke:#2e7d32
+  classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
+  classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
 ```
 
 ## Terminadas
