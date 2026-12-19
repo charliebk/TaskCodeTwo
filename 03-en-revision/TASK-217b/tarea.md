@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-curso
+estado: en-revision
 plan_aprobado: true
 rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
 asignado_a: charlie.bk@gmail.com
@@ -16,7 +16,7 @@ regla_seleccion_skill: null
 ultimo_commit_revisado: null
 revision_codex: false
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 11568140
 tokens_revision: null
 creado: 2026-12-18
 actualizado: 2026-12-19
@@ -51,8 +51,16 @@ Riesgos: `tc2 status --seguir` tambien queda vacio fuera del formato 2 (misma `l
 | 2026-12-19T00:38:16Z | plan | automatico | persona | 0.22.0 |
 | 2026-12-19T00:38:33Z | approve | automatico | automatico | 0.22.0 |
 | 2026-12-19T00:38:34Z | start | automatico | persona | 0.22.0 |
+| 2026-12-19T01:31:14Z | review | automatico | persona | 0.22.0 |
 
 ## Autorrevision
 
 - rust-wasm-reviewer — f4cd48a6
 - 4D — f4cd48a6: helper buscado (config::leer y Motivo::Formato, lectura::con_tope, tests/plugin.rs existente, fixtures de tests/comun), usos buscados (linea_en la usan estado y status --seguir; CONFIG_FORMATO_2 compartida en tests/comun/remoto.rs), criterios citados, 7 tests mutados
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-19T01:31:14Z | implementacion | sesion:d579cd00-f56b-4aed-a2cb-784b334c6317 | 8 | 7644 | 730476 | 3556 | 0 | 741684 | - | - |
+| 2026-12-19T01:31:14Z | implementacion | agente:ab6df053886aae4c0 | 136 | 190112 | 10600887 | 35321 | 33 | 10826456 | - | - |
