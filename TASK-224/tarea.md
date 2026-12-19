@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["plugin"]
 complejidad: null
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-224-agentes-de-rol-y-revisoras-propios-de"
@@ -101,6 +101,15 @@ Revisora `taskcode-plugin:rust-wasm-reviewer`, agente independiente con opus.
 - 4D — 1842c124: helper buscado, usos buscados, criterios citados, 7 tests mutados
 - 4D ronda 2 — d8d0ef76: helper buscado, usos buscados, criterios citados, 1 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 89 | 44 | 0.50 | 0.50 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 52 | 16 | 0.30 | 0.70 |
+| total | 95 | 141 | 46 | 0.33 | 0.67 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -109,3 +118,4 @@ Revisora `taskcode-plugin:rust-wasm-reviewer`, agente independiente con opus.
 | 2026-12-19T19:57:07Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-19T19:57:21Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T21:26:37Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-19T22:18:21Z | finish | automatico | persona | 0.1.0-rc.1 |
