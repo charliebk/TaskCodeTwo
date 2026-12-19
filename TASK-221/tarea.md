@@ -75,11 +75,11 @@ Clon aislado en `%LOCALAPPDATA%\pruebas-claude\taskcodetwo\task-221`, con `LOCAL
 - Ronda 1 (`22cdfc68`), revisora `taskcode-plugin:code-quality-reviewer` (tc2 dio `revisoras=[]`; se uso la generica), agente independiente con opus: `aceptados=2`, veredicto rojo.
   - IMPORTANTE R1 (puerta-seguridad): `rust-toolchain.toml` no cubre el fichero legado `rust-toolchain`, que rustup usa con preferencia; reproducido `confiado`. Corregido en `ce45dcbf` con `rust-toolchain*`.
   - MENOR R2 (fidelidad-evidencia): faltaban en la evidencia dos mutaciones del plan (sin `crates/distribucion/**`, `.cargoo/**`). Corregido: anadidas y en verde (arriba).
+- Ronda 2 (`ce45dcbf`), misma revisora, revision completa del diff: R1 reproducido ahora `cambiado`; R2 cerrado; `aceptados=0`, veredicto verde; informe `TASK-221/revision/revision-ia-ce45dcbff64b.json`.
 
 ### Para Carlos tras el merge
 
 En cada maquina, una vez, y otra vez cada vez que cambie uno de esos ficheros (por ejemplo al subir dependencias, que toca `Cargo.lock`): `tc2 confiar verificacion.comando`.
-- Ronda 2 (`ce45dcbf`), misma revisora, revision completa del diff: R1 reproducido ahora `cambiado`; R2 cerrado; `aceptados=0`, veredicto verde; informe `TASK-221/revision/revision-ia-ce45dcbff64b.json`.
 
 ## Autorrevision
 
