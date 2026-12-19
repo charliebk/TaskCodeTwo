@@ -46,7 +46,55 @@ Que tc2 plan y tc2 auto nombren agentes y skills que instala el propio plugin de
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+tc2 ya no depende del plugin legado para planificar ni para revisar: los seis agentes de rol viven en `plugin/agents/` con id `taskcodetwo:brainstorm-<rol>`, y la revision nunca queda sin revisora (fila S16 del ADR F1-15).
+
+### Commits
+
+- `03ade627`: `plugin/agents/brainstorm-{arquitectura,riesgos,testing,dominio,rendimiento,unificador}.md`, copias propias de los de la 0.23 adaptadas a tc2 (el unificador no publica; quien lo lanza guarda con `tc2 plan guardar`); `plugin/agents/** text eol=lf` en `.gitattributes`.
+- `29e00711`: ADR F1-15, filas S02-S05 con prefijo `taskcodetwo:` y adenda; S07 (`task-workflow`) se queda en el legado. Fila nueva S16 (`revisoras-vacias` -> `generica-suelo`) con soporte en `seleccion/tabla.rs` y `seleccion/mod.rs`. Tests y fixtures de seleccion, plan y aprobar al prefijo nuevo; historicos de metricas sin tocar.
+- `8d44036a`: tests C1, C2, C3 y convivencia.
+- `1842c124`: `tests/revision.rs` fijaba `revisoras=` vacia (el fallo que arregla la tarea); ahora espera la generica como suelo.
+- `d8d0ef76`: correcciones de la revision (R1, R3, R4, R5).
+
+### Causa real del criterio 2
+
+`tc2 revisoras` con `.taskcode/config.yml` en riesgo-alto: S09 elegia la generica, S14 la quitaba por `no-instalado:taskcodetwo:code-quality-reviewer` (el plugin de tc2 no esta instalado en esta maquina) y la revision pasaba con cero revisores. S16 la devuelve como suelo, con su aviso una sola vez, para que la falta se vea en vez de pasar como revisada.
+
+### Criterios
+
+- C1 (tc2 plan sin avisos `no-instalado` con solo el plugin de tc2): cumplido en el repo; `plan_anota_modelos_distintos` con la fixture de agentes reales y `avisos=""`.
+- C2 (revisoras no vacia con config en riesgo-alto): cumplido; `config_en_riesgo_alto_nunca_queda_sin_revisora` (unitario) y `config_en_riesgo_alto_nunca_da_revisoras_vacia` (binario).
+- C3 (sesion nueva sin el legado lanza todos los roles): **PENDIENTE DE RELEASE**. El repo trae los agentes y `tests/plugin.rs::los_roles_del_adr_estan_en_el_plugin` lo comprueba, pero `plugin.json` sigue en `0.1.0-rc.1` (atado a la version del workspace) y el tag instalable `plugin-v0.1.0-rc.1` no trae `plugin/agents`; `cli.lock` solo sale de una release publicada. Hasta la siguiente release (decision de Carlos) una sesion nueva no ve `taskcodetwo:brainstorm-*`. Tampoco se pudo hacer la prueba manual en sesion limpia: `taskcodetwo` no esta en `installed_plugins.json` de esta maquina.
+
+### Mutaciones (cada test nuevo, rojo con la mutacion y restaurado)
+
+- `los_roles_del_adr_estan_en_el_plugin`: cambiar `name:` de un agente; S05 vuelto a `taskcode-plugin:`.
+- `plan_anota_modelos_distintos`: borrar `plugin/agents/brainstorm-riesgos.md`.
+- `con_el_legado_instalado_la_seleccion_sigue_siendo_la_de_tc2`: `instalado()` que mapea `taskcodetwo:` a `taskcode-plugin:`.
+- `config_en_riesgo_alto_nunca_queda_sin_revisora` y `sin_revisoras_de_dominio_instaladas_entra_la_generica`: quitar el `push` del suelo (3 tests rojos).
+- `config_en_riesgo_alto_nunca_da_revisoras_vacia`: quitar S16 del ADR.
+- `el_suelo_no_repite_el_aviso_de_la_generica`: quitar la comprobacion de aviso repetido.
+
+### Verificacion
+
+`tc2 verificar --perfil rapida`: rojo en la primera pasada (`tests/revision.rs`, corregido en `1842c124`), verde en `1842c124` (2319 s) y en `d8d0ef76` (2463 s; lib 804 ok, 2 ignorados).
+
+### Revision por pares (local; tc2 dio `revisoras=[]` porque el binario instalado aun no lleva S16)
+
+Revisora `taskcode-plugin:rust-wasm-reviewer`, agente independiente con opus.
+
+- Ronda 1 (`1842c124`): rojo, 0-2-3.
+  - IMPORTANTE R1: la adenda del ADR quedo corrompida (escapes de PowerShell convertidos en tabuladores y CR). Corregido: reescrita, 0 tabuladores y 0 CR.
+  - IMPORTANTE R2: no se subio la version del plugin ni `cli.lock`. No corregible sin release; documentado en la adenda («Distribucion»). En la ronda 2 el revisor lo baja a MENOR y queda abierto: C3 pendiente de release.
+  - MENOR R3: S16 tomaba la generica de S09 e ignoraba su columna. Corregido: usa el id de su fila.
+  - MENOR R4: aviso `no-instalado` repetido. Corregido con test.
+  - MENOR R5: la adenda decia que un test cubria `roles_de`. Corregido el texto.
+- Ronda 2 (`d8d0ef76`): verde, 0-0-1 (R2 abierto como MENOR); informe `TASK-224/revision/revision-ia-d8d0ef760a21.json`.
+
+### Para Carlos
+
+- Para que C3 se cumpla de verdad hace falta una release del plugin (`0.1.0-rc.2` o la que decidas) e instalar `taskcodetwo` en esta maquina.
+- `review` avisa `desviacion:.gitattributes` y `desviacion:docs/adr/...` (el ADR es la fuente de la seleccion: falso positivo) y `diluvio:1065/550` (seis agentes copiados del legado).
 
 ## Autorrevision
 
