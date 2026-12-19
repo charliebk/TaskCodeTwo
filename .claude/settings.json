@@ -1,0 +1,9 @@
+{
+  "enabledPlugins": {
+    "taskcode-plugin@taskcode-marketplace": false
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "tc2 estado --stdin"
+  }
+}

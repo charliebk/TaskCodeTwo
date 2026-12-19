@@ -5,10 +5,9 @@ determinista y puertas de calidad impuestas por la plataforma (GitHub y
 GitLab), pensada para equipos de trabajo. Se instalará igual que TaskCode,
 como plugin del marketplace de Claude Code.
 
-> **Estado: en construcción.** Este repo se desarrolla con
-> [TaskCode 0.16](https://github.com/charliebk/TaskCode): sus tareas están en
-> `tareas/` y se trabajan con `taskctl`. Cuando la 2.0 pueda llevar su propio
-> desarrollo, este repo se actualizará a ella (tarea F4-5 del plan).
+> **Estado: en construcción.** Este repo se desarrolla con el propio `tc2`:
+> sus tareas están en la rama de estado `taskcodetwo/tareas` (migradas desde
+> TaskCode 0.16 sin pérdida, TASK-040).
 
 ## Documentos
 
