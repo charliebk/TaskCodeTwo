@@ -1,5 +1,6 @@
-# CI de TaskCodeTwo. comprobar-repo (TASK-001, F1-0) valida tareas/ y los
-# enlaces de la documentacion; codigo (F2-1) verifica el workspace de Rust en
+# CI de TaskCodeTwo. comprobar-repo (TASK-001, F1-0) valida los enlaces de la
+# documentacion (las comprobaciones de tareas/ se retiraron en TASK-040a,
+# ADR F1-1); codigo (F2-1) verifica el workspace de Rust en
 # los tres sistemas con el mismo comando que en local. F5-1 (TASK-041) entrego
 # el reutilizable `verificacion.yml` (check `verificacion`, cache por arbol de
 # F5-2) para los proyectos; este repo no lo usa para si mismo y sigue con
@@ -29,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Estructura de tareas/ y enlaces de la documentacion
+      - name: Enlaces de la documentacion
         run: bash .github/scripts/comprobar-repo.sh
 
   codigo:

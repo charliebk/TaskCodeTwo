@@ -5,8 +5,10 @@ dist/
 # Logs de los scripts Git-Flow de TaskCode 0.16
 /logs/
 
-# Configuracion local y worktrees de agentes de Claude Code
-.claude/
+# Configuracion local y worktrees de agentes de Claude Code; settings.json
+# se versiona (apaga el plugin legado y pone la status line de tc2)
+.claude/*
+!.claude/settings.json
 
 # IDE y sistema
 .idea/

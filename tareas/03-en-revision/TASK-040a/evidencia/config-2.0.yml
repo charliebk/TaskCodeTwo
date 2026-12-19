@@ -1,0 +1,14 @@
+# Config de la 2.0 para la migracion de TaskCodeTwo (TASK-040a): lo que la
+# 0.16 no tiene. comando_verificacion de la 0.16 lleva --perfil rapida dentro;
+# en la 2.0 el comando se llama con --perfil <p>, asi que se declara sin el.
+# completa.timeout sale de timeout_verificacion de la 0.16 (3600); la rapida
+# lleva el mismo presupuesto. La completa corre en la CI en Windows.
+verificacion:
+  comando: 'cargo xtask verificar'
+  shell: 'cmd'   # bash resuelve al de WSL (System32) y falla; pwsh no esta instalado
+  perfiles:
+    rapida:
+      timeout: 3600
+    completa:
+      runner:
+        github: 'windows'
