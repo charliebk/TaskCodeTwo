@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-218-ocultar-la-migracion-desde-taskcode-de-l"
 asignado_a: null
 roles:
@@ -40,3 +40,4 @@ Decision de Carlos (2026-12-18): la migracion desde TaskCode legacy (actualizar 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T22:21:55Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-19T22:25:40Z | approve | automatico | persona | 0.1.0-rc.1 |
