@@ -6,15 +6,15 @@ tipo: "fix"
 sprint: 0
 etiquetas: ["plugin"]
 complejidad: null
-carril: null
-estado: "planificada"
+carril: "fix"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "fix/task-224-agentes-de-rol-y-revisoras-propios-de"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M02", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:carril"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M02"], senales: ["puertas-seguridad:palabra:carril"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
   calculada: "2026-12-19T19:47:57Z"
@@ -52,3 +52,4 @@ Que tc2 plan y tc2 auto nombren agentes y skills que instala el propio plugin de
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
+| 2026-12-19T19:52:47Z | plan | automatico | agente | 0.1.0-rc.1 |
