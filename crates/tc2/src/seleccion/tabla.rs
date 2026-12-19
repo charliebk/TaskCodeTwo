@@ -19,7 +19,7 @@ pub const ESCALA: [&str; 3] = ["haiku", "sonnet", "opus"];
 pub const DOMINIOS: [&str; 2] = ["puertas-seguridad", "rendimiento"];
 
 /// Atomos sin argumento del vocabulario cerrado (decision 1).
-const ATOMOS_FIJOS: [&str; 9] = [
+const ATOMOS_FIJOS: [&str; 10] = [
     "siempre",
     "hay-skill-diseno-del-dominio",
     "hay-skill-ejecucion-con-solape",
@@ -28,6 +28,7 @@ const ATOMOS_FIJOS: [&str; 9] = [
     "dominio-con-revisora",
     "dominio-sin-revisora",
     "hay-no-instalado",
+    "revisoras-vacias",
     "modelo-no-permitido",
 ];
 
@@ -175,6 +176,7 @@ fn accion_valida(accion: &str) -> Result<Option<&'static str>, String> {
         | "roles=max(roles_min,complejidad)"
         | "lanzador"
         | "generica-del-plugin"
+        | "generica-suelo"
         | "quitar-no-instalado"
         | "restringir-modelo"
         | "aviso=dominio-sin-revisora" => Some(None),
@@ -360,7 +362,17 @@ mod tests {
     #[test]
     fn las_tablas_del_adr_se_leen() {
         let s = seleccion(ADR).unwrap_or_default();
-        assert_eq!(s.len(), 15, "{:?}", seleccion(ADR).err());
+        assert_eq!(s.len(), 16, "{:?}", seleccion(ADR).err());
+        // S16 (TASK-224): el suelo de revision, de la tabla y no del codigo.
+        let s16 = s.iter().find(|f| f.id == "S16");
+        assert_eq!(
+            s16.map(|f| (f.rol, f.accion.as_str(), f.ids.clone())),
+            Some((
+                RolFila::Revision,
+                "generica-suelo",
+                vec!["taskcodetwo:code-quality-reviewer".to_owned()]
+            ))
+        );
         let s08 = s.iter().find(|f| f.id == "S08");
         assert_eq!(
             s08.map(|f| (f.rol, f.accion.as_str())),

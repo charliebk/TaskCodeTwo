@@ -493,46 +493,40 @@ pub fn registro_permitido(registro: &[String]) {
     }
 }
 
-/// Carpeta de Claude Code falsa en `raiz` con el plugin `taskcode-plugin`
-/// habilitado y sus agentes de brainstorm (menos los de `sin`), y el de
-/// TaskCodeTwo con las cinco revisoras de `plugin/skills` (F4-6: la
-/// seleccion elige entre lo instalado; TASK-202a). Devuelve la carpeta para
-/// `CLAUDE_CONFIG_DIR`.
+/// Carpeta de Claude Code falsa en `raiz` con el plugin de TaskCodeTwo (los
+/// seis agentes `brainstorm-*` de `plugin/agents`, menos los de `sin`, y las
+/// cinco revisoras de `plugin/skills`: TASK-202a y TASK-224) y el
+/// `taskcode-plugin` (la 0.16) habilitado pero sin agentes propios, como lo
+/// ve una sesion donde solo el de tc2 trae los roles. La seleccion elige
+/// entre lo instalado. Devuelve la carpeta para `CLAUDE_CONFIG_DIR`.
 pub fn claude_con_brainstorm(raiz: &Path, sin: &[&str]) -> PathBuf {
     let claude = raiz.join("claude");
     let cache = raiz.join("cache-plugin");
-    for n in [
-        "arquitectura",
-        "riesgos",
-        "testing",
-        "dominio",
-        "rendimiento",
-        "unificador",
-    ] {
-        if sin.contains(&n) {
-            continue;
-        }
-        escribir(
-            &cache,
-            &format!("agents/brainstorm-{n}.md"),
-            &format!("---\nname: brainstorm-{n}\ndescription: rol {n}\n---\n\nrol\n"),
-        );
-    }
     escribir(
         &cache,
         ".claude-plugin/plugin.json",
         "{\"name\": \"taskcode-plugin\"}",
     );
-    // Las cinco revisoras viven en el plugin de TaskCodeTwo (TASK-202a): las
-    // de `plugin/skills` del repo, instaladas junto a la 0.16.
     let tc2 = raiz.join("cache-taskcodetwo");
     escribir(
         &tc2,
         ".claude-plugin/plugin.json",
         "{\"name\": \"taskcodetwo\"}",
     );
-    let revisoras = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugin/skills");
-    for d in std::fs::read_dir(&revisoras).unwrap().flatten() {
+    let plugin = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugin");
+    for d in std::fs::read_dir(plugin.join("agents")).unwrap().flatten() {
+        let fichero = d.file_name().to_string_lossy().into_owned();
+        let rol = fichero
+            .strip_prefix("brainstorm-")
+            .and_then(|r| r.strip_suffix(".md"))
+            .unwrap_or_else(|| panic!("plugin/agents/{fichero}: no es un brainstorm-<rol>.md"));
+        if sin.contains(&rol) {
+            continue;
+        }
+        let texto = std::fs::read_to_string(d.path()).unwrap();
+        escribir(&tc2, &format!("agents/{fichero}"), &texto);
+    }
+    for d in std::fs::read_dir(plugin.join("skills")).unwrap().flatten() {
         let n = d.file_name().to_string_lossy().into_owned();
         if !n.ends_with("-reviewer") {
             continue;
