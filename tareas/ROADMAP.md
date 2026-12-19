@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tarea). Sale de las dependencias: ninguna tarea va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. taskctl lo regenera en cada transición que cae en la rama de integración; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-040a (en diseño), TASK-069b (en diseño)
+- **En marcha:** TASK-040a (en curso)
 - **Listas para empezar:** TASK-065, TASK-218, TASK-129, TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-210, TASK-214
 
 ## H1 — Arranque y decisiones de arquitectura (ADR)
@@ -136,7 +136,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | — | TASK-087c | --reanudar y reconciliacion (parte c de TASK-087) | — | TASK-087b | ✅ terminada |
 | — | TASK-087d | Presupuesto (parte d de TASK-087) | — | TASK-087c | ✅ terminada |
 | — | TASK-087e | Informe del lote (parte e de TASK-087) | — | TASK-087d | ✅ terminada |
-| 2 | TASK-040a | ensayo y preparacion con la 0.23 (parte a de TASK-040) | — | TASK-039, TASK-064c, TASK-217b | ▶ en diseño |
+| 2 | TASK-040a | ensayo y preparacion con la 0.23 (parte a de TASK-040) | — | TASK-039, TASK-064c, TASK-217b | ▶ en curso |
 | 3 | TASK-040b | corte y limpieza con tc2 (parte b de TASK-040) | — | TASK-040a | espera a TASK-040a |
 
 ## H5 — Verificación sin redundancia
@@ -268,7 +268,7 @@ Orden en que se hacen las tareas, agrupadas por hito (campo `sprint` de cada tar
 | 15 | TASK-072 | F9-9 Publicar 2.0.0 | — | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092, TASK-218 |
 | — | TASK-091a | ampliar lote.rs a 10 tareas (parte a de TASK-091) | — | TASK-188, TASK-087a, TASK-087b, TASK-087c, TASK-087d, TASK-087e, TASK-196b | ✅ terminada |
 | — | TASK-091b | lote real de 4 tareas en el E2E (parte b de TASK-091) | — | TASK-091a | ✅ terminada |
-| 21 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | — | TASK-069a, TASK-209e, TASK-093a, TASK-072 | ▶ en diseño |
+| 21 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | — | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 |
 | 22 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | — | TASK-069b | espera a TASK-069b |
 | 23 | TASK-093b | maquina (parte b de TASK-093) | — | TASK-093a, TASK-219 | espera a TASK-219 |
 | 24 | TASK-220 | Quitar de tc2 la migracion desde TaskCode | — | TASK-093b | espera a TASK-093b |
