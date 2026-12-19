@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-065 (en diseño), TASK-218 (en curso), TASK-129 (en diseño), TASK-210 (en diseño)
-- **Listas para empezar:** TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-225
+- **En marcha:** TASK-065 (en diseño), TASK-218 (en curso), TASK-129 (en diseño), TASK-210 (en diseño), TASK-225 (en diseño)
+- **Listas para empezar:** TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214
 - **Hitos sin título:** H0
 
 ## En curso
@@ -54,6 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | TASK-218 | Ocultar la migracion desde TaskCode de la referencia y las guias | @charliebk | H9 | — |
 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | — | H11 | — |
 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | H0 | — |
+| TASK-225 | Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) | — | H0 | — |
 
 ## En revisión
 
@@ -178,7 +179,7 @@ flowchart TD
 | 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
 | 264 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 265 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | espera a TASK-129 | — |
-| 267 | TASK-225 | Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) | — | lista para empezar | — |
+| 267 | TASK-225 | Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) | — | en diseño | — |
 
 ```mermaid
 flowchart TD
@@ -191,7 +192,7 @@ flowchart TD
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T223["TASK-223 · Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes"]:::espera
-  T225["TASK-225 · Fricciones de tc2 encontradas en su uso real (TASK-040b a 224)"]:::lista
+  T225["TASK-225 · Fricciones de tc2 encontradas en su uso real (TASK-040b a 224)"]:::marcha
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::borde
   T180a["TASK-180a"]:::terminada
