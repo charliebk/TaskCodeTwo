@@ -6,15 +6,15 @@ tipo: "feature"
 sprint: 4
 etiquetas: []
 complejidad: null
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-040-f4-5-punto-de-relevo"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05"], senales: ["puertas-seguridad:palabra:merge"], inventario: "0afccbb2f049", catalogo: "d9bb852737b6"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:merge"], inventario: "0afccbb2f049", catalogo: "d9bb852737b6"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion: null
 tokens_diseno: null
@@ -39,3 +39,9 @@ Objetivo: TaskCodeTwo migrado sin perdida y sin rastro operativo de la 0.23, con
 - [ ] `CLAUDE.md` (`:3`, `:11`, `:14-33`), `README.md` (`:9-10`) y `.gitignore:5` reescritos o retirados para el flujo de tc2
 - [ ] `tc2 doctor` sin el aviso de la 0.23 activa (TASK-217a) y la busqueda final con su lista blanca sin resultados
 - [ ] TASK-040b recorre plan → aprobar → empezar → revision → terminar con `tc2`
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-19T15:04:35Z | plan | automatico | agente | 0.1.0-rc.1 |
