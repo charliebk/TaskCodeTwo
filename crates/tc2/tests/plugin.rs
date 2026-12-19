@@ -6,7 +6,7 @@
 //! instala desde el tag `plugin-v<version>` (decision de la persona en
 //! TASK-193), nunca desde la punta de la rama por defecto, que es `develop`.
 
-#![allow(clippy::panic, clippy::expect_used)]
+#![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
 use std::path::PathBuf;
 
@@ -164,4 +164,84 @@ fn las_revisoras_del_adr_estan_en_el_plugin() {
             "{id}: sin LICENSE propio"
         );
     }
+}
+
+/// Los agentes de diseno de las filas S02-S05 del ADR F1-15: ids entre
+/// comillas invertidas con el prefijo del plugin de tc2 (S07, `task-workflow`,
+/// es del flujo 0.16 y no entra).
+fn roles_del_adr() -> Vec<String> {
+    let ruta = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/adr/F1-15-seleccion-de-skills-agentes-y-modelo.md");
+    let adr = std::fs::read_to_string(&ruta).unwrap_or_else(|e| panic!("{}: {e}", ruta.display()));
+    let mut ids: Vec<String> = Vec::new();
+    for linea in adr.lines().filter(|l| {
+        ["| S02 |", "| S03 |", "| S04 |", "| S05 |"]
+            .iter()
+            .any(|s| l.contains(s))
+    }) {
+        for trozo in linea.split('`').skip(1).step_by(2) {
+            if trozo.contains(":brainstorm-") && !ids.iter().any(|i| i == trozo) {
+                ids.push(trozo.to_owned());
+            }
+        }
+    }
+    ids
+}
+
+/// TASK-224 (criterio 3): cada rol que nombra el ADR esta en `plugin/agents`
+/// con el prefijo del plugin y un frontmatter que Claude Code lee (`name`
+/// igual al fichero, `description` y `tools`), y no sobra ningun agente que
+/// el ADR no nombre. `plugin.json` no declara `agents`: Claude Code
+/// descubre la carpeta por convencion (como el plugin 0.23).
+#[test]
+fn los_roles_del_adr_estan_en_el_plugin() {
+    let ids = roles_del_adr();
+    assert_eq!(ids.len(), 6, "S02-S05 del ADR: {ids:?}");
+    let agentes = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../plugin/agents");
+    for id in &ids {
+        let (prefijo, nombre) = id
+            .split_once(':')
+            .unwrap_or_else(|| panic!("{id}: sin prefijo"));
+        assert_eq!(prefijo, huella::NOMBRE, "{id}");
+        let ruta = agentes.join(format!("{nombre}.md"));
+        let s =
+            std::fs::read_to_string(&ruta).unwrap_or_else(|e| panic!("{}: {e}", ruta.display()));
+        assert_eq!(
+            tc2::inventario::nombre_del_frontmatter(&s).as_deref(),
+            Some(nombre),
+            "{id}: name del frontmatter"
+        );
+        let cabecera: Vec<&str> = s.lines().skip(1).take_while(|l| *l != "---").collect();
+        assert!(
+            cabecera.iter().any(|l| l
+                .strip_prefix("description:")
+                .is_some_and(|d| d.trim().len() > 20)),
+            "{id}: sin description"
+        );
+        assert!(
+            cabecera.iter().any(|l| l.starts_with("tools: ")),
+            "{id}: sin tools"
+        );
+        assert!(
+            !s.contains("taskctl"),
+            "{id}: nombra taskctl, que no es de tc2"
+        );
+    }
+    let mut en_disco: Vec<String> = std::fs::read_dir(&agentes)
+        .unwrap()
+        .flatten()
+        .map(|d| {
+            format!(
+                "{}:{}",
+                huella::NOMBRE,
+                d.path().file_stem().unwrap().to_string_lossy()
+            )
+        })
+        .collect();
+    en_disco.sort();
+    let mut pedidos = ids;
+    pedidos.sort();
+    assert_eq!(en_disco, pedidos, "plugin/agents frente a S02-S05");
+    let plugin = json("plugin/.claude-plugin/plugin.json");
+    assert!(plugin.get("agents").is_none(), "{plugin}");
 }
