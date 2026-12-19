@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-revision
+estado: terminada
 plan_aprobado: true
 rama: feature/task-217-convivencia-de-tc2-y-taskcode-0-23-en-la
 asignado_a: charlie.bk@gmail.com
@@ -64,6 +64,7 @@ Riesgos: doctor lee el inventario dos veces (solo lectura); el reconocedor es un
 | 2026-12-18T22:44:55Z | approve | automatico | persona | 0.22.0 |
 | 2026-12-18T22:44:56Z | start | automatico | persona | 0.22.0 |
 | 2026-12-18T23:44:29Z | review | automatico | persona | 0.22.0 |
+| 2026-12-19T00:37:50Z | finish | automatico | persona | 0.22.0 |
 
 ## Coste
 
@@ -83,3 +84,10 @@ Riesgos: doctor lee el inventario dos veces (solo lectura); el reconocedor es un
 ## Verificacion ligera
 
 - 2026-12-18T23:58:42Z: ronda 1; commit revisado dc5fe1cc628a5dc09256d100a35bd2d12b4d3cc1; commit verificado 563956439f5dcaf333240394265ea7d71f454cfe; ficheros: crates/tc2/src/desinstalar/texto.rs; corregidos: H1; pendientes: ninguno
+
+## Duracion
+
+- Estimada: 45 min
+- Real (de la rama abierta al cierre con merge, sin pausas): 113 min
+- Paso de la hora: 113 min reales frente a 45 estimados
+- Cierre (finish): 2343 s, de 2026-12-18T23:58:47Z a 2026-12-19T00:37:50Z
