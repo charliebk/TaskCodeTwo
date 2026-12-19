@@ -1,0 +1,120 @@
+{
+  "version": 3,
+  "tarea": "TASK-224",
+  "pr": 5,
+  "sha": "1842c1240586be6cd3043ceba2bbf8bb07ec81ca",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 3,
+  "nuevos": 5,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 5 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcode-plugin:rust-wasm-reviewer | 5 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcode-plugin:rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R1",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F1-15-seleccion-de-skills-agentes-y-modelo.md",
+        "linea": 1034,
+        "descripcion": "La adenda TASK-224 se escribio con escapes de comilla invertida de PowerShell: `t, `n y `r se convirtieron en tabulador, salto de linea y CR, y los ids quedan ilegibles (\\taskcodetwo:, 'ame de plugin', \\taskctl, \\tc2, 'o-instalado', CR antes de 'oles_de').",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "[IO.File]::ReadAllBytes del ADR en la rama y contar los bytes 9 y 13",
+            "hacer lo mismo con git show develop:docs/adr/F1-15-seleccion-de-skills-agentes-y-modelo.md"
+          ],
+          "fallo_esperado": "la rama tiene 6 tabuladores y 1 CR y develop ninguno; la adenda muestra 'id <TAB>askcodetwo:brainstorm-<rol> (el' seguido de una linea 'ame de plugin/.claude-plugin/plugin.json)'"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcode-plugin:rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R2",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "crates/tc2/tests/plugin.rs",
+        "linea": 245,
+        "descripcion": "El plan aprobado (paso 1 y el riesgo de la cache versionada) pedia subir la version del plugin y cli.lock; plugin.json sigue en 0.1.0-rc.1 y el tag plugin-v0.1.0-rc.1, desde el que se instala, no trae plugin/agents, asi que con el plugin instalado el criterio 3 no se cumple.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer plugin/.claude-plugin/plugin.json en la rama: version 0.1.0-rc.1",
+            "git tag --list 'plugin-v*': el ultimo es plugin-v0.1.0-rc.1, anterior a TASK-224",
+            "instalar taskcodetwo desde ese tag y listar los agentes de la sesion"
+          ],
+          "fallo_esperado": "la sesion no tiene taskcodetwo:brainstorm-*; tc2 plan sigue avisando no-instalado:taskcodetwo:brainstorm-*"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcode-plugin:rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R3",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/seleccion/mod.rs",
+        "linea": 445,
+        "descripcion": "generica-suelo usa self.generica (la de la fila S09) e ignora los ids de su propia fila S16; la columna que fija las_tablas_del_adr_se_leen es decorativa y el comportamiento no sale de la tabla.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "ADR con la fila S16 cambiada a ids `taskcodetwo:otra-reviewer` y S09 sin tocar; revision de README.md sin la generica instalada",
+          "esperado": "suelo taskcodetwo:otra-reviewer, o un error de tabla porque S16 y S09 no coinciden",
+          "obtenido": "suelo taskcodetwo:code-quality-reviewer"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcode-plugin:rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R4",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/seleccion/mod.rs",
+        "linea": 447,
+        "descripcion": "Si S14 ya quito la generica junto con otra revisora, S16 vuelve a anadir no-instalado:<generica> sin que haya otro igual justo delante, y Vec::dedup solo quita duplicados consecutivos: el aviso queda repetido.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "sel(&[\"src/a.rs\", \"README.md\"], &[\"rust-wasm-reviewer\", \"code-quality-reviewer\"], Some(\"simple\"))",
+          "esperado": "avisos = [no-instalado:taskcodetwo:code-quality-reviewer, no-instalado:taskcodetwo:rust-wasm-reviewer]",
+          "obtenido": "avisos = [no-instalado:taskcodetwo:code-quality-reviewer, no-instalado:taskcodetwo:rust-wasm-reviewer, no-instalado:taskcodetwo:code-quality-reviewer]"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcode-plugin:rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F1-15-seleccion-de-skills-agentes-y-modelo.md",
+        "linea": 1041,
+        "descripcion": "La adenda dice que un test cubre que roles_de no mezcla los dos prefijos, pero el test nuevo (con_el_legado_instalado_la_seleccion_sigue_siendo_la_de_tc2) prueba la seleccion con tres() y nunca llama a roles_de.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "buscar roles_de en crates/tc2/src/seleccion/mod.rs y en los tests de la rama"
+          ],
+          "fallo_esperado": "ningun test nuevo de TASK-224 llama a roles_de con los dos prefijos"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
