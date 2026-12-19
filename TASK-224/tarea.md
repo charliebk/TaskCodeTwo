@@ -9,7 +9,7 @@ complejidad: null
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-224-agentes-de-rol-y-revisoras-propios-de"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Que tc2 plan y tc2 auto nombren agentes y skills que instala el propio plugin de
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T19:52:47Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-19T19:57:07Z | approve | automatico | persona | 0.1.0-rc.1 |
