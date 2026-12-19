@@ -47,6 +47,10 @@ Que tc2 pueda confiar en verificacion.comando (cargo xtask verificar) declarando
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 22cdfc68: helper buscado, usos buscados, criterios citados, 2 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
