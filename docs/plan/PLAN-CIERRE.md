@@ -30,7 +30,7 @@ se quita de la maquina al final.
 | 7b | TASK-216 | `actualizar --informe` tiene en cuenta las recuperaciones del legado | 212d | No | terminada (e4c7e53c) |
 | 8 | TASK-093a | `tc2 desinstalar --taskcode --proyecto --desde`, solo tras el informe sin perdida | 212 | No | terminada (660deeac) |
 | 9 | TASK-217 | Convivencia de tc2 y TaskCode 0.23 en la misma maquina | - | No | terminada: 217a (a6aa65b0), 217b (a72b626e) |
-| 10 | TASK-040 | Punto de relevo: migrar ESTE repo a tc2 (git rm, `.claude/`, `enabledPlugins` false y sin rastro) | 217b | Si: mergea el PR de la migracion | troceada: 040a (ensayo y preparacion, con taskctl), migracion real entre las dos, 040b (limpieza, con tc2); pendientes |
+| 10 | TASK-040 | Punto de relevo: migrar ESTE repo a tc2 (git rm, `.claude/`, `enabledPlugins` false y sin rastro) | 217b | Si: mergea el PR de la migracion | troceada: 040a terminada (e42c3dc4); migracion real entre las dos (espera a Carlos: push y merge del PR); 040b (limpieza, con tc2) pendiente |
 | 11 | TASK-129 | ADR del panel: Vue, datos y puerto libre por proyecto | - | Si el diseno trae decisiones | pendiente |
 | 12 | TASK-213 | Estudio y prototipo del dashboard con datos reales | 129 | Si: elige las vistas | pendiente |
 | 13 | TASK-130 | Datos del panel | - | No | pendiente |
