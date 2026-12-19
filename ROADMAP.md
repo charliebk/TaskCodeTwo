@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-065 (en diseño), TASK-129 (en diseño), TASK-210 (en diseño), TASK-225 (en diseño)
-- **Listas para empezar:** TASK-180b, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214
+- **En marcha:** TASK-065 (en diseño), TASK-129 (en diseño), TASK-180b (en diseño), TASK-210 (en diseño), TASK-225 (en diseño)
+- **Listas para empezar:** TASK-194, TASK-197, TASK-198, TASK-205, TASK-214
 - **Hitos sin título:** H0
 
 ## En curso
@@ -52,6 +52,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 |---|---|---|---|---|
 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | H9 | TASK-064c |
 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | — | H11 | — |
+| TASK-180b | el check carril impone las puertas del carril (parte b de TASK-180) | — | H0 | TASK-180a |
 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | H0 | — |
 | TASK-225 | Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) | — | H0 | — |
 
@@ -168,7 +169,7 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 229 | TASK-180b | el check carril impone las puertas del carril (parte b de TASK-180) | TASK-180a | lista para empezar | — |
+| 229 | TASK-180b | el check carril impone las puertas del carril (parte b de TASK-180) | TASK-180a | en diseño | — |
 | 239 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | lista para empezar | — |
 | 246 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | — | lista para empezar | — |
 | 247 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | — | lista para empezar | — |
@@ -181,7 +182,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  T180b["TASK-180b · el check carril impone las puertas del carril (parte b de TASK-180)"]:::lista
+  T180b["TASK-180b · el check carril impone las puertas del carril (parte b de TASK-180)"]:::marcha
   T194["TASK-194 · primera-tarea.sh: MENORES de la revision de TASK-071a"]:::lista
   T197["TASK-197 · Valor por defecto de confianza_incluye (IMP-2 de TASK-190)"]:::lista
   T198["TASK-198 · Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR"]:::lista
