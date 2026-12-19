@@ -6,7 +6,7 @@ sprint: 9
 etiquetas: []
 complejidad: null
 modelo_sugerido: sonnet
-estado: en-diseno
+estado: planificada
 plan_aprobado: false
 rama: feature/task-069-f9-7-piloto-topoplanet-actualizado
 asignado_a: charlie.bk@gmail.com
