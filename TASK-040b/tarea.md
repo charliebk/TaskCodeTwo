@@ -10,7 +10,7 @@ carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
 plan_aprobado: true
-rama: "feature/task-040-f4-5-punto-de-relevo"
+rama: "feature/task-040b-corte-y-limpieza"
 asignado_a: null
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05"], senales: ["puertas-seguridad:palabra:merge"], inventario: "0afccbb2f049", catalogo: "d9bb852737b6"}
