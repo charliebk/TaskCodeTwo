@@ -43,12 +43,13 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, e: &Entorno<'_>) -> Sa
     }
     match escribir(e, idioma) {
         Ok(i) | Err(Fallo::Informe(i)) => i.salida_en(json, idioma),
-        Err(Fallo::SinFrescura(i, aviso)) => {
-            let mut s = i.salida_en(json, idioma);
-            s.stderr
-                .push_str(&tablero::lineas(std::slice::from_ref(&aviso), idioma));
-            s
-        }
+        Err(Fallo::SinFrescura(i, aviso)) => i.salida_en(json, idioma).con_avisos(
+            &tablero::textos(
+                std::slice::from_ref(&aviso),
+                crate::idioma_de_avisos(json, idioma),
+            ),
+            json,
+        ),
     }
 }
 

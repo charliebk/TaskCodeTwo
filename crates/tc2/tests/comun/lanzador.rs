@@ -84,6 +84,29 @@ pub fn valor<'a>(salida: &'a str, clave: &str) -> Option<&'a str> {
         .find_map(|kv| kv.strip_prefix(clave)?.strip_prefix('='))
 }
 
+/// Los avisos para la persona de una orden que acabo bien (TASK-231): en
+/// texto, las lineas de stdout tras la de contrato; con `--json`, los de
+/// `avisos_persona`, una linea cada uno. Exige stderr vacio (el contrato de
+/// un exito). Cadena vacia si no hay.
+pub fn avisos_persona(out: &str, err: &str) -> String {
+    assert!(err.is_empty(), "stderr en un exito: {err}");
+    let ultima = out.trim_end().lines().last().unwrap_or_default();
+    if ultima.starts_with('{') {
+        let v: serde_json::Value = serde_json::from_str(ultima).expect("json");
+        return v["avisos_persona"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str())
+                    .map(|x| format!("{x}\n"))
+                    .collect()
+            })
+            .unwrap_or_default();
+    }
+    out.split_once('\n')
+        .map_or_else(String::new, |(_, r)| r.to_owned())
+}
+
 /// Contrato de una salida de `tc2`: una sola linea en stdout; un exito no
 /// escribe en stderr y un fallo, una linea. Da el codigo y esa linea.
 pub fn salida(o: &Output) -> (Option<i32>, String) {

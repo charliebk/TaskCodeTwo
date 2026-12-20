@@ -222,7 +222,8 @@ pub type Hecho = plan_dato::Hecho<Accion>;
 
 impl Hecho {
     /// La salida del proceso: las lineas de accion y la final; en stderr, el
-    /// diagnostico si fallo y un aviso si hay acciones de la persona.
+    /// diagnostico si fallo; los avisos (acciones de la persona...) van tras
+    /// la linea final ([`Salida::con_avisos`]).
     pub fn salida_en(&self, json: bool, idioma: Idioma) -> Salida {
         let fin = self.informe.salida_en(json, idioma);
         let mut stdout = String::new();
@@ -231,19 +232,19 @@ impl Hecho {
             stdout.push('\n');
         }
         stdout.push_str(&fin.stdout);
-        let mut stderr = String::new();
+        let ia = crate::idioma_de_avisos(json, idioma);
+        let mut avisos = Vec::new();
         let personas = self
             .acciones
             .iter()
             .filter(|a| a.decision == Decision::Persona)
             .count();
         if personas > 0 && self.informe.resultado.es_exito() {
-            stderr.push_str(
-                &Mensaje::nuevo(&txt::AVISO_PERSONA)
+            avisos.push(
+                Mensaje::nuevo(&txt::AVISO_PERSONA)
                     .con("n", personas.to_string())
-                    .texto(idioma),
+                    .texto(ia),
             );
-            stderr.push('\n');
         }
         for (motivo, aviso) in [
             (inventario::MOTIVO_SIN_RELACION, &txt::AVISO_SIN_RELACION),
@@ -254,20 +255,19 @@ impl Hecho {
                 .iter()
                 .any(|a| a.motivo.as_deref() == Some(motivo))
             {
-                stderr.push_str(
-                    &Mensaje::nuevo(aviso)
+                avisos.push(
+                    Mensaje::nuevo(aviso)
                         .con("rama", crate::huella::RAMA_ESTADO)
-                        .texto(idioma),
+                        .texto(ia),
                 );
-                stderr.push('\n');
             }
         }
-        stderr.push_str(&fin.stderr);
         Salida {
             codigo: fin.codigo,
             stdout,
-            stderr,
+            stderr: fin.stderr,
         }
+        .con_avisos(&avisos, json)
     }
 }
 

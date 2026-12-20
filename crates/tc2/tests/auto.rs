@@ -160,6 +160,8 @@ struct Bucle<'a> {
     sin_plataforma: bool,
     /// El fichero que cambia el agente doble.
     fichero: &'a str,
+    /// El agente doble anota la autorrevision 4D tras implementar.
+    autorrevision: bool,
 }
 
 impl Bucle<'_> {
@@ -227,6 +229,17 @@ impl Bucle<'_> {
                 (Some("implementacion"), _) => {
                     assert_eq!(i.valor("worktree"), Some(".taskcodetwo/worktrees/TASK-001"));
                     self.commit("primera version\n");
+                    // TASK-231: `auto` no abre el PR sin la autorrevision 4D.
+                    if self.autorrevision {
+                        let ar = tc2::ciclo::orden_autorrevision(
+                            &[
+                                ID.to_owned(),
+                                "- 4D — e4dd026f: usos buscados, 1 test mutado".to_owned(),
+                            ],
+                            &base,
+                        );
+                        assert!(ar.resultado.es_exito(), "{}", ar.linea());
+                    }
                     *self.ci.puertas.borrow_mut() = Some(pendiente());
                 }
                 (Some("correccion"), _) => {
@@ -303,6 +316,7 @@ fn una_fix_de_planificada_a_pr_listo() {
         ci: Rc::new(Ci::default()),
         sin_plataforma: false,
         fichero: "src/arreglo.txt",
+        autorrevision: true,
     };
     let lineas = b.correr(20);
     assert_eq!(
@@ -373,6 +387,7 @@ fn una_fix_que_toca_github_vuelve_a_plan() {
         ci: Rc::new(Ci::default()),
         sin_plataforma: false,
         fichero: ".github/workflows/ci.yml",
+        autorrevision: true,
     };
     let lineas = b.correr(20);
     assert_eq!(
@@ -424,6 +439,7 @@ fn una_fix_en_local_de_planificada_a_pr_listo_sin_parar() {
         ci: Rc::new(Ci::default()),
         sin_plataforma: false,
         fichero: "src/arreglo.txt",
+        autorrevision: true,
     };
     let lineas = b.correr(20);
     assert_eq!(
@@ -500,6 +516,7 @@ fn sin_revisor_para_en_ci() {
         ci: Rc::new(Ci::default()),
         sin_plataforma: false,
         fichero: "src/arreglo.txt",
+        autorrevision: true,
     };
     let lineas = b.correr(20);
     let fin = lineas.last().unwrap();
@@ -527,6 +544,7 @@ fn un_fallo_del_entorno_para_sin_gastar_ronda() {
         ci: Rc::new(Ci::default()),
         sin_plataforma: true,
         fichero: "src/arreglo.txt",
+        autorrevision: true,
     };
     let lineas = b.correr(20);
     let fin = lineas.last().unwrap();
@@ -554,4 +572,179 @@ fn un_fallo_del_entorno_para_sin_gastar_ronda() {
         ],
     );
     assert_eq!(revision.trim(), "");
+}
+
+/// TASK-231 (friccion 14): sin la linea 4D en `## Autorrevision`, `auto` no
+/// llega a `review`: para con `sin-autorrevision-4d` y el arreglo, sin abrir
+/// el PR (la puerta de `review` solo la exige desde la 2.0.0).
+#[test]
+fn sin_autorrevision_4d_auto_no_abre_el_pr() {
+    let f = Fixture::nueva("auto-sin-autorrevision");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: "src/arreglo.txt",
+        autorrevision: false,
+    };
+    let lineas = b.correr(20);
+    let fin = lineas.last().unwrap();
+    assert_eq!(
+        (
+            fin.resultado,
+            fin.valor("fase"),
+            fin.valor("accion"),
+            fin.valor("motivo"),
+            fin.valor("arreglo")
+        ),
+        (
+            Resultado::Rechazada,
+            Some("review"),
+            Some("detener"),
+            Some("sin-autorrevision-4d"),
+            Some("tc2 autorrevision TASK-001")
+        ),
+        "{}",
+        fin.linea()
+    );
+    assert!(b.ci.prs.borrow().is_empty(), "no se abrio el PR");
+    // Anotada la linea, el mismo `auto` sigue a `review`.
+    let base = toma::Entorno {
+        dir: &clon,
+        git: &g,
+        quien: &ana,
+        catalogo: &catalogo,
+        ahora: tc2::fecha::ahora(),
+    };
+    let ar = tc2::ciclo::orden_autorrevision(
+        &[
+            ID.to_owned(),
+            "- 4D — e4dd026f: usos buscados, 1 test mutado".to_owned(),
+        ],
+        &base,
+    );
+    assert!(ar.resultado.es_exito(), "{}", ar.linea());
+    let otra = b.correr(1);
+    assert_ne!(
+        otra[0].valor("motivo"),
+        Some("sin-autorrevision-4d"),
+        "{}",
+        otra[0].linea()
+    );
+}
+
+/// TASK-231 (criterio 2): `auto` sobre una tarea terminada es `sin-cambios`
+/// (codigo 0) con `motivo=terminada`, sin diagnostico de fallo ni `motivo=`
+/// vacio en ningun canal, aunque no tenga worktree.
+#[test]
+fn auto_sobre_una_terminada_es_sin_cambios_sin_diagnostico() {
+    let f = Fixture::nueva("auto-terminada");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG);
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
+        let md = md.unwrap_or_default();
+        let nuevo = md.replacen("estado: \"planificada\"", "estado: \"terminada\"", 1);
+        assert_ne!(md, nuevo, "{md}");
+        nuevo
+    });
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: "src/arreglo.txt",
+        autorrevision: true,
+    };
+    let lineas = b.correr(1);
+    let i = &lineas[0];
+    assert_eq!(
+        (i.resultado, i.valor("accion"), i.valor("motivo")),
+        (Resultado::SinCambios, Some("detener"), Some("terminada")),
+        "{}",
+        i.linea()
+    );
+    let s = i.salida(false);
+    assert_eq!((s.codigo, s.stderr.as_str()), (0, ""), "{}", s.stdout);
+    assert!(!s.stdout.contains("motivo=)"), "{}", s.stdout);
+}
+
+/// TASK-231 (I2 de la revision 1): una terminada con la carpeta del worktree
+/// y sin rama no mira nada de eso: sin el atajo, `ficheros_de_rama` falla y
+/// `auto` da `entorno-no-responde`; con el, `sin-cambios motivo=terminada`.
+#[test]
+fn auto_sobre_una_terminada_con_worktree_sin_rama_es_sin_cambios() {
+    let f = Fixture::nueva("auto-terminada-worktree");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG);
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
+        let md = md.unwrap_or_default();
+        let nuevo = md.replacen("estado: \"planificada\"", "estado: \"terminada\"", 1);
+        assert_ne!(md, nuevo, "{md}");
+        nuevo
+    });
+    std::fs::create_dir_all(clon.join(".taskcodetwo/worktrees").join(ID)).unwrap();
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: "src/arreglo.txt",
+        autorrevision: true,
+    };
+    let lineas = b.correr(1);
+    let i = &lineas[0];
+    assert_eq!(
+        (i.resultado, i.valor("accion"), i.valor("motivo")),
+        (Resultado::SinCambios, Some("detener"), Some("terminada")),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(i.valor("paso"), None, "{}", i.linea());
+}
+
+/// TASK-231 (M2 de la revision 1): una linea 4D mal formada tampoco vale:
+/// `auto` sigue parando con `sin-autorrevision-4d` y no abre el PR.
+#[test]
+fn una_linea_4d_mal_formada_tampoco_deja_pasar_a_review() {
+    let f = Fixture::nueva("auto-4d-rota");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: "src/arreglo.txt",
+        autorrevision: false,
+    };
+    let lineas = b.correr(20);
+    assert_eq!(
+        lineas.last().unwrap().valor("motivo"),
+        Some("sin-autorrevision-4d")
+    );
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
+        let md = md.unwrap_or_default();
+        let nuevo = md.replacen(
+            "## Transiciones",
+            "## Autorrevision\n\n- 4D — nosha: roto\n\n## Transiciones",
+            1,
+        );
+        assert_ne!(md, nuevo, "{md}");
+        nuevo
+    });
+    let otra = b.correr(1);
+    assert_eq!(
+        (otra[0].resultado, otra[0].valor("motivo")),
+        (Resultado::Rechazada, Some("sin-autorrevision-4d")),
+        "{}",
+        otra[0].linea()
+    );
+    assert!(b.ci.prs.borrow().is_empty(), "no se abrio el PR");
 }

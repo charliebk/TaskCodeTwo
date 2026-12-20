@@ -114,6 +114,110 @@ pub struct Salida {
     pub stderr: String,
 }
 
+/// Clave del JSON con los avisos para la persona de una orden que acabo bien
+/// (adenda de TASK-231 al ADR F1-4): hermana de `resumen`, solo para leer.
+pub const AVISOS_PERSONA: &str = "avisos_persona";
+
+/// Idioma de los avisos de [`Salida::con_avisos`]: con `--json`, espanol fijo
+/// (el JSON no cambia con el idioma, C1 de TASK-032); en texto, el de la
+/// persona.
+pub(crate) fn idioma_de_avisos(json: bool, idioma: Idioma) -> Idioma {
+    if json { Idioma::Es } else { idioma }
+}
+
+impl Salida {
+    /// Pone `valor` en la clave `clave` del ultimo objeto JSON de stdout (el
+    /// informe final; antes pueden ir lineas de accion). `false` si stdout no
+    /// acaba en un objeto JSON y no se toco.
+    pub fn con_hermano_json(&mut self, clave: &str, valor: serde_json::Value) -> bool {
+        use serde_json::Value;
+        let cuerpo = self.stdout.trim_end();
+        let (previo, ultima) = match cuerpo.rfind('\n') {
+            Some(i) => cuerpo.split_at(i + 1),
+            None => ("", cuerpo),
+        };
+        let Ok(Value::Object(raiz)) = serde_json::from_str::<Value>(ultima) else {
+            return false;
+        };
+        // Se anade al final del texto: el orden de las claves del contrato no
+        // cambia (serde_json las ordenaria por nombre).
+        let (clave, valor) = (Value::String(clave.to_owned()), valor);
+        let separador = if raiz.is_empty() { "" } else { "," };
+        let cuerpo = ultima.trim_end().strip_suffix('}').unwrap_or_default();
+        self.stdout = format!("{previo}{cuerpo}{separador}{clave}:{valor}}}\n");
+        true
+    }
+
+    /// Quita del ultimo objeto JSON de stdout la clave `clave` si es la
+    /// ultima (siempre lo es la que puso [`Self::con_hermano_json`]) y da su
+    /// valor. `None` si no esta y no se toco nada.
+    fn quitar_hermano_json(&mut self, clave: &str) -> Option<serde_json::Value> {
+        use serde_json::Value;
+        let cuerpo = self.stdout.trim_end();
+        let (previo, ultima) = match cuerpo.rfind('\n') {
+            Some(i) => cuerpo.split_at(i + 1),
+            None => ("", cuerpo),
+        };
+        let Ok(Value::Object(mut raiz)) = serde_json::from_str::<Value>(ultima) else {
+            return None;
+        };
+        let valor = raiz.remove(clave)?;
+        let marca = format!("{}:", Value::String(clave.to_owned()));
+        let desde = ultima
+            .rfind(&format!(",{marca}"))
+            .or_else(|| ultima.rfind(&format!("{{{marca}")))?;
+        // Con `{"clave":..}` queda `{`; con `,"clave":..` queda lo anterior.
+        let resto = if ultima[desde..].starts_with('{') {
+            "{"
+        } else {
+            &ultima[..desde]
+        };
+        self.stdout = format!("{previo}{resto}}}\n");
+        Some(valor)
+    }
+
+    /// Los avisos para la persona de una orden (adenda de TASK-231 al ADR
+    /// F1-4). Con codigo 0 van por stdout, detras de todo lo que ya hay (la
+    /// linea de contrato sigue primera): una linea cada uno en texto y, con
+    /// `--json`, en la clave hermana [`AVISOS_PERSONA`]; stderr queda vacio
+    /// en un exito. Si la orden fallo, o stdout no es un objeto JSON, van a
+    /// stderr, junto al diagnostico.
+    #[must_use]
+    pub fn con_avisos(mut self, avisos: &[String], json: bool) -> Salida {
+        if avisos.is_empty() {
+            return self;
+        }
+        // Varias llamadas sobre la misma salida (progreso y solape de
+        // `start`) se juntan en una sola lista: nunca dos claves iguales.
+        let mut todos = Vec::new();
+        if json
+            && self.codigo == 0
+            && let Some(serde_json::Value::Array(previos)) =
+                self.quitar_hermano_json(AVISOS_PERSONA)
+        {
+            todos = previos;
+        }
+        todos.extend(avisos.iter().map(|a| serde_json::Value::String(a.clone())));
+        let en_stdout = self.codigo == 0
+            && (!json || self.con_hermano_json(AVISOS_PERSONA, serde_json::Value::Array(todos)));
+        if en_stdout && !json {
+            if !self.stdout.is_empty() && !self.stdout.ends_with('\n') {
+                self.stdout.push('\n');
+            }
+            for a in avisos {
+                self.stdout.push_str(a);
+                self.stdout.push('\n');
+            }
+        } else if !en_stdout {
+            for a in avisos {
+                self.stderr.push_str(a);
+                self.stderr.push('\n');
+            }
+        }
+        self
+    }
+}
+
 /// Interpreta los argumentos (sin el nombre del programa) y ejecuta la orden
 /// en la carpeta actual, con los mensajes en espanol.
 pub fn ejecutar<I, S>(args: I) -> Salida
@@ -154,13 +258,13 @@ where
         alta::NOMBRE => {
             let (mut parecidas, mut avisos) = (Vec::new(), Vec::new());
             let s = orden_new(&resto, &mut parecidas, &mut avisos).salida_en(json, idioma);
-            con_aviso(s, &parecidas, &avisos, idioma)
+            con_aviso(s, &parecidas, &avisos, json, idioma)
         }
         importar::NOMBRE => {
             let (mut parecidas, mut avisos) = (Vec::new(), Vec::new());
             let s = importar::orden(&resto, &catalogo, &mut parecidas, &mut avisos)
                 .salida_en(json, idioma);
-            con_aviso(s, &parecidas, &avisos, idioma)
+            con_aviso(s, &parecidas, &avisos, json, idioma)
         }
         siguiente::NOMBRE => siguiente::orden(&resto, json, idioma),
         roadmap::NOMBRE => roadmap::orden(&resto, json, idioma, &catalogo),
@@ -192,7 +296,7 @@ where
                 solape = s;
                 i
             });
-            con_aviso_de_solape(s, solape.as_ref(), idioma)
+            con_aviso_de_solape(s, solape.as_ref(), json, idioma)
         }
         ciclo::resultado::NOMBRE => de_una_tarea(ciclo::resultado::NOMBRE, (json, idioma), |e| {
             ciclo::orden_resultado(&resto, e)
@@ -260,14 +364,10 @@ where
         verificacion::ejecutar::NOMBRE => verificacion::ejecutar::orden(&resto, json, idioma),
         confianza::NOMBRE => {
             let i = confianza::orden(&resto);
-            let mut s = i.salida_en(json, idioma);
-            if s.codigo == 0
-                && let Some(a) = confianza::aviso_globs(&i, idioma)
-            {
-                s.stderr.push_str(&a);
-                s.stderr.push('\n');
-            }
-            s
+            let s = i.salida_en(json, idioma);
+            let aviso = confianza::aviso_globs(&i, idioma_de_avisos(json, idioma))
+                .filter(|_| s.codigo == 0);
+            s.con_avisos(&aviso.into_iter().collect::<Vec<_>>(), json)
         }
         identidad::NOMBRE => orden_identidad(&resto).salida_en(json, idioma),
         // F8-5: `--help` y `-h`, lo primero que teclea una persona nueva, son
@@ -307,36 +407,43 @@ fn uso_global(idioma: Idioma) -> String {
 /// van los `avisos` de `new` e `import` (dependencias descartadas, sprint 0;
 /// TASK-120): solo para la persona, sin claves en el contrato.
 fn con_aviso(
-    mut s: Salida,
+    s: Salida,
     parecidas: &[alta::Parecida],
     avisos: &[Mensaje],
+    json: bool,
     idioma: Idioma,
 ) -> Salida {
     if s.codigo != 0 {
         return s;
     }
-    let textos = alta::aviso_parecidas(parecidas, idioma)
+    let idioma = idioma_de_avisos(json, idioma);
+    let textos: Vec<String> = alta::aviso_parecidas(parecidas, idioma)
         .into_iter()
-        .chain(avisos.iter().map(|m| m.texto(idioma)));
-    for a in textos {
-        s.stderr.push_str(&a);
-        s.stderr.push('\n');
-    }
-    s
+        .chain(avisos.iter().map(|m| m.texto(idioma)))
+        .collect();
+    s.con_avisos(&textos, json)
 }
 
 /// El aviso de solape de `start` (F3-11) va a stderr con codigo 0, como el
 /// de titulos parecidos: solo para la persona; el canal fiable son las
 /// claves `solape*` de la linea y del JSON. Nunca cambia codigo ni stdout.
-fn con_aviso_de_solape(mut s: Salida, solape: Option<&solape::Solape>, idioma: Idioma) -> Salida {
+fn con_aviso_de_solape(
+    s: Salida,
+    solape: Option<&solape::Solape>,
+    json: bool,
+    idioma: Idioma,
+) -> Salida {
     if s.codigo != 0 {
         return s;
     }
-    for a in solape.map(solape::Solape::avisos).unwrap_or_default() {
-        s.stderr.push_str(&a.texto(idioma));
-        s.stderr.push('\n');
-    }
-    s
+    let idioma = idioma_de_avisos(json, idioma);
+    let textos: Vec<String> = solape
+        .map(solape::Solape::avisos)
+        .unwrap_or_default()
+        .iter()
+        .map(|a| a.texto(idioma))
+        .collect();
+    s.con_avisos(&textos, json)
 }
 
 /// Quita `--json` de donde este y dice si estaba. Contrato de todas las
@@ -566,12 +673,11 @@ struct ConProgreso {
 
 impl ConProgreso {
     fn salida(self, json: bool, idioma: Idioma) -> Salida {
-        let mut s = self.informe.salida_en(json, idioma);
-        if let Some(a) = self.aviso {
-            s.stderr.push_str(&a.texto(idioma));
-            s.stderr.push('\n');
-        }
-        s
+        let ia = idioma_de_avisos(json, idioma);
+        let avisos: Vec<String> = self.aviso.iter().map(|a| a.texto(ia)).collect();
+        self.informe
+            .salida_en(json, idioma)
+            .con_avisos(&avisos, json)
     }
 }
 
@@ -1293,13 +1399,18 @@ mod tests {
         let ok = Informe::nuevo("start", Resultado::Ok).con("id", "TASK-001");
         let s =
             con_progreso(ok.clone(), |_| Err("disco lleno".to_owned())).salida(false, Idioma::Es);
-        assert_eq!(s.codigo, 0);
-        assert_eq!(s.stdout, "start ok id=TASK-001 progreso=no-escrito\n");
+        // TASK-231: con codigo 0 el aviso va tras la linea, no a stderr.
+        assert_eq!((s.codigo, s.stderr.as_str()), (0, ""));
+        let mut lineas = s.stdout.lines();
+        assert_eq!(
+            lineas.next(),
+            Some("start ok id=TASK-001 progreso=no-escrito")
+        );
         assert!(
-            s.stderr
-                .starts_with("aviso: no se pudo escribir el progreso de TASK-001 (disco lleno)"),
+            lineas.next().is_some_and(|l| l
+                .starts_with("aviso: no se pudo escribir el progreso de TASK-001 (disco lleno)")),
             "{}",
-            s.stderr
+            s.stdout
         );
         let s =
             con_progreso(ok.clone(), |_| Ok(progreso::Refresco::Escrito)).salida(false, Idioma::Es);
@@ -1333,17 +1444,98 @@ mod tests {
         })
         .salida(false, Idioma::Es);
         assert_eq!((s.codigo, llamado), (0, false));
-        assert_eq!(s.stdout, "start ok id=TASK-001 progreso=no-escrito\n");
-        assert_eq!(s.stderr.lines().count(), 1, "{}", s.stderr);
+        assert!(
+            s.stdout
+                .starts_with("start ok id=TASK-001 progreso=no-escrito\n"),
+            "{}",
+            s.stdout
+        );
+        assert_eq!((s.stdout.lines().count(), s.stderr.as_str()), (2, ""));
         let sin_cambios = Informe::nuevo("pausa", Resultado::SinCambios).con("id", "TASK-001");
         let s = con_progreso(sin_cambios, |_| Err("x".to_owned())).salida(true, Idioma::En);
-        assert_eq!(s.codigo, 0);
+        assert_eq!((s.codigo, s.stderr.as_str()), (0, ""));
         assert!(
             s.stdout.contains("\"progreso\":\"no-escrito\""),
             "{}",
             s.stdout
         );
-        assert!(s.stderr.starts_with("warning: "), "{}", s.stderr);
+        assert!(
+            // Con `--json` el idioma de los avisos es siempre el espanol.
+            s.stdout.contains("\"avisos_persona\":[\"aviso: "),
+            "{}",
+            s.stdout
+        );
+    }
+
+    /// TASK-231 (criterio 1, friccion 8): `finish` imprime su linea ok por
+    /// stdout, la primera, y stderr queda vacio aunque el refresco del
+    /// progreso falle (el aviso de `progreso=no-escrito` va tras la linea).
+    #[test]
+    fn finish_imprime_su_ok_por_stdout_con_stderr_vacio() {
+        let ok = Informe::nuevo("finish", Resultado::Ok).con("id", "TASK-001");
+        let s = con_progreso(ok, |_| Err("disco lleno".to_owned())).salida(false, Idioma::Es);
+        assert_eq!((s.codigo, s.stderr.as_str()), (0, ""));
+        assert_eq!(
+            s.stdout.lines().next(),
+            Some("finish ok id=TASK-001 progreso=no-escrito")
+        );
+    }
+
+    /// TASK-231 (I1 de la revision 1): dos llamadas sobre la misma salida (el
+    /// progreso y el solape de `start`) dejan una sola clave `avisos_persona`
+    /// con los dos avisos, en orden, y el resto del objeto intacto.
+    #[test]
+    fn con_avisos_dos_veces_con_json_junta_los_avisos_en_una_clave() {
+        let s = Informe::nuevo("start", Resultado::Ok)
+            .con("id", "TASK-001")
+            .salida(true)
+            .con_avisos(&["aviso: uno".to_owned()], true)
+            .con_avisos(&["aviso: dos".to_owned()], true);
+        assert_eq!(s.stdout.matches(AVISOS_PERSONA).count(), 1, "{}", s.stdout);
+        let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap_or_default();
+        assert_eq!(
+            v[AVISOS_PERSONA],
+            serde_json::json!(["aviso: uno", "aviso: dos"])
+        );
+        assert_eq!(v["claves"]["id"], "TASK-001");
+        assert_eq!(s.stderr, "");
+        // En texto, cada llamada anade sus lineas detras de las anteriores.
+        let t = Informe::nuevo("start", Resultado::Ok)
+            .salida(false)
+            .con_avisos(&["aviso: uno".to_owned()], false)
+            .con_avisos(&["aviso: dos".to_owned()], false);
+        assert_eq!(t.stdout, "start ok\naviso: uno\naviso: dos\n");
+    }
+
+    /// TASK-231 (criterio 1): `con_avisos` con codigo 0 deja stderr vacio, la
+    /// linea de contrato primera y los avisos detras; con `--json`, un solo
+    /// objeto con `avisos_persona`; con un fallo, stderr intacto mas los
+    /// avisos.
+    #[test]
+    fn con_avisos_saca_los_avisos_de_stderr_con_codigo_0() {
+        let ok = || Informe::nuevo("new", Resultado::Ok).con("id", "TASK-001");
+        let avisos = ["aviso: uno".to_owned(), "aviso: dos".to_owned()];
+        let s = ok().salida(false).con_avisos(&avisos, false);
+        assert_eq!(
+            (s.codigo, s.stdout.as_str(), s.stderr.as_str()),
+            (0, "new ok id=TASK-001\naviso: uno\naviso: dos\n", "")
+        );
+        let s = ok().salida(true).con_avisos(&avisos, true);
+        assert_eq!(s.stdout.lines().count(), 1, "{}", s.stdout);
+        assert!(
+            s.stdout
+                .contains("\"avisos_persona\":[\"aviso: uno\",\"aviso: dos\"]"),
+            "{}",
+            s.stdout
+        );
+        assert_eq!(s.stderr, "");
+        let sin = ok().salida(false).con_avisos(&[], false);
+        assert_eq!(sin.stdout, "new ok id=TASK-001\n");
+        let fallo = Informe::nuevo("new", Resultado::Rechazada).salida(false);
+        let antes = fallo.stderr.clone();
+        let s = fallo.con_avisos(&avisos, false);
+        assert_eq!(s.stdout, "new rechazada\n");
+        assert_eq!(s.stderr, format!("{antes}aviso: uno\naviso: dos\n"));
     }
 
     /// TASK-036: `plan` y `plan guardar` mal llamados son `uso` (2) sin

@@ -595,3 +595,40 @@ con su evidencia en los tests de `crates/tc2/tests/estado_*.rs`:
 ahora el pre-push del proyecto (decisión de la TASK-189, adenda en F1-8), y
 si ese hook sale con error el push se para antes de la red. No se reintenta.
 
+## Adenda (TASK-231) — los avisos de un éxito salen por stdout, no por stderr
+
+Fricciones 5 y 8 del uso real (TASK-225): `desinstalar`, `new` y otras órdenes que
+acaban bien escribían avisos en stderr con código 0, y en una terminal que
+junta stderr y stdout (`2>&1`) tapaban la línea ok. Cambia la regla «única
+excepción» de la adenda de F2-4b:
+
+- **Un éxito (código 0) no escribe en stderr.** Los avisos para la persona
+  (títulos parecidos, dependencias descartadas, solape de `start`, frescura,
+  acciones de la persona de `desinstalar` e `init`, `progreso=no-escrito`...) van
+  en stdout **detrás** de lo que la orden ya imprime (en `finish`, el resumen
+  F8-7 va después de los avisos): en las órdenes de una
+  línea, la línea de contrato sigue siendo la primera (la que leen
+  `comun::valor` y las skills); en `desinstalar` e `init` (líneas de acción y
+  línea final), los avisos van tras la línea final. Ningún aviso empieza por el
+  nombre de la orden.
+- Con `--json`, los avisos van en el hermano `avisos_persona` (lista de textos) del
+  objeto final de stdout, como `resumen` en `finish`. Es una clave aditiva: stdout
+  sigue siendo JSON, una línea por objeto.
+- Con código distinto de 0 no cambia nada: el diagnóstico y los avisos siguen en
+  stderr.
+- Idioma: con `--json` los avisos van siempre en español (el JSON no cambia con el idioma, C1 de TASK-032); en texto, en el idioma de la persona, así que las líneas de aviso de stdout sí varían con el idioma y la de contrato no.
+- Un solo punto lo implementa: `Salida::con_avisos` (`crates/tc2/src/lib.rs`).
+
+Excepciones que **siguen en stderr con código 0** y por qué:
+
+1. La status line (`tc2 estado --stdin`): Claude Code lee su stdout y debe ser una
+   sola línea.
+2. El modo hook de `verificar`: su stderr es el protocolo del hook de Claude
+   Code, no la terminal de la persona.
+3. `roadmap` y `roadmap --grafo` en texto: su stdout es el documento, byte a byte
+   (C9 de F3-5b); los avisos y la hora de frescura van a stderr.
+
+Además, `tc2 auto` sobre una tarea terminada responde `sin-cambios`
+(`motivo=terminada`, código 0, sin diagnóstico) y, sin la línea 4D en
+`## Autorrevision`, `auto` para antes de `review` con
+`rechazada motivo=sin-autorrevision-4d arreglo=tc2 autorrevision TASK-NNN`.

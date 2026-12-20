@@ -223,6 +223,7 @@ fn c2_dependencias_externas_validadas_y_errores_sin_commit() {
     let (codigo, out, err) = importar(&f, &a, &ruta, &[]);
     assert_eq!(codigo, Some(0), "{out} {err}");
     assert!(out.starts_with("import ok creadas=1 "), "{out}");
+    let err = comun::avisos_persona(&out, &err);
     assert!(err.contains("sprint 0"), "{err}");
 }
 
@@ -255,6 +256,7 @@ fn dependencia_descartada_avisa_en_stderr_en_import_y_new() {
     let (codigo, out, err) = importar(&f, &a, &ruta, &["--sprint", "1"]);
     assert_eq!(codigo, Some(0), "{out} {err}");
     assert!(out.starts_with("import ok creadas=1 "), "{out}");
+    let err = comun::avisos_persona(&out, &err);
     assert_eq!(err.matches(aviso).count(), 1, "{err}");
 
     let o = tc2(
@@ -262,7 +264,7 @@ fn dependencia_descartada_avisa_en_stderr_en_import_y_new() {
         &a,
         &["new", "Usa la descartada", "--dependencia", "TASK-001"],
     );
-    let err = texto(&o.stderr);
+    let err = comun::avisos_persona(&texto(&o.stdout), &texto(&o.stderr));
     assert_eq!(o.status.code(), Some(0), "{} {err}", texto(&o.stdout));
     assert!(err.contains(aviso), "{err}");
     // Sin descartadas, ningun aviso.
@@ -271,7 +273,7 @@ fn dependencia_descartada_avisa_en_stderr_en_import_y_new() {
         &a,
         &["new", "Usa la abierta", "--dependencia", "TASK-002"],
     );
-    let err = texto(&o.stderr);
+    let err = comun::avisos_persona(&texto(&o.stdout), &texto(&o.stderr));
     assert_eq!(o.status.code(), Some(0), "{} {err}", texto(&o.stdout));
     assert!(!err.contains("descartadas"), "{err}");
 }

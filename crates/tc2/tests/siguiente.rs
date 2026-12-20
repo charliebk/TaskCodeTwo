@@ -123,6 +123,9 @@ fn next_sin_red_usa_la_copia_del_clon() {
     );
     let (c, out, err) = comun::correr(&clon, f.entorno_sin_red(), &["next"]);
     assert_eq!(c, Some(0), "{out} {err}");
+    // TASK-231: el aviso va tras la linea, no a stderr.
+    let err = comun::avisos_persona(&out, &err);
+    let out = format!("{}\n", out.lines().next().unwrap());
     // El clon trajo la rama con un `git fetch` a mano: la marca no se
     // renovo, asi que es `nunca` (la hora nunca sale mas fresca de lo real).
     con_frescura(&out, &commit, "sin-red");

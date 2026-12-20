@@ -36,7 +36,30 @@ fn tc2(
     env: &[(&str, &str)],
 ) -> (Option<i32>, String, String) {
     let e = comun::con_pares(f.entorno(), &[(tc2::i18n::VARIABLE, idioma)]);
-    comun::correr(dir, comun::con_pares(e, env), args)
+    let (c, out, err) = comun::correr(dir, comun::con_pares(e, env), args);
+    if c != Some(0) {
+        return (c, out, err);
+    }
+    // TASK-231: un exito no escribe en stderr; el tercer valor son los
+    // avisos para la persona, que van en stdout (`avisos_persona` con
+    // `--json`, las lineas `aviso:` / `warning:` tras el tablero en texto).
+    assert!(err.is_empty(), "stderr en un exito: {err}");
+    let avisos = if args.contains(&"--json") {
+        comun::avisos_persona(&out, &err)
+    } else {
+        out.lines()
+            .filter(|l| l.starts_with("aviso: ") || l.starts_with("warning: "))
+            .map(|l| format!("{l}\n"))
+            .collect()
+    };
+    (c, out, avisos)
+}
+
+/// `s` (un JSON de una orden) sin la clave `avisos_persona` (TASK-231).
+fn sin_avisos(s: &str) -> String {
+    let mut v: serde_json::Value = serde_json::from_str(s).unwrap();
+    v.as_object_mut().unwrap().remove(tc2::AVISOS_PERSONA);
+    v.to_string()
 }
 
 /// [`tarea_con`] en el sprint 1 con su rama y, si se da, asignada a `quien`.
@@ -168,29 +191,33 @@ fn dos_clones_dan_lo_mismo() {
     // (solo en A) y nada mas lo distingue de B.
     let clave = r#","tareas-sin-guardar":"1""#;
     assert!(board_a.stdout.contains(clave) && !board_b.stdout.contains(clave));
+    // TASK-231: los avisos para la persona van en `avisos_persona` (en
+    // espanol fijo con `--json`) y son de cada clon; no cuentan aqui.
     assert_eq!(
-        sin_hora(&board_a.stdout.replace(clave, "")),
-        sin_hora(&board_b.stdout)
+        sin_hora(&sin_avisos(&board_a.stdout).replace(clave, "")),
+        sin_hora(&sin_avisos(&board_b.stdout))
     );
     let status_a = tablero::orden_status(&[], true, Idioma::Es, &ea);
     let status_b = tablero::orden_status(&[], true, Idioma::En, &eb);
     assert_eq!(status_a.codigo, 0);
     assert!(status_a.stdout.contains(clave) && !status_b.stdout.contains(clave));
     assert_eq!(
-        sin_hora(&status_a.stdout.replace(clave, "")),
-        sin_hora(&status_b.stdout)
+        sin_hora(&sin_avisos(&status_a.stdout).replace(clave, "")),
+        sin_hora(&sin_avisos(&status_b.stdout))
     );
-    // El idioma solo cambia stderr (los avisos).
-    assert!(
-        board_a.stderr.starts_with("aviso: en revision sin PR"),
-        "{}",
-        board_a.stderr
-    );
-    assert!(
-        board_b.stderr.starts_with("warning: in review"),
-        "{}",
-        board_b.stderr
-    );
+    // TASK-231: un exito no escribe en stderr; con `--json` los avisos van
+    // en `avisos_persona`, en espanol con cualquier idioma.
+    for s in [&board_a, &board_b] {
+        assert_eq!(s.stderr, "");
+        let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap();
+        assert!(
+            v["avisos_persona"][0]
+                .as_str()
+                .is_some_and(|a| a.starts_with("aviso: en revision sin PR")),
+            "{}",
+            s.stdout
+        );
+    }
     // TASK-124 (C4): sin `--json`, el texto en el idioma de la persona; el
     // `texto=` del JSON sigue en espanol con cualquier idioma.
     let texto_en = tablero::orden_board(&[], false, Idioma::En, &eb);
@@ -202,6 +229,13 @@ fn dos_clones_dan_lo_mismo() {
         "{}",
         texto_en.stdout
     );
+    // En texto, los avisos van tras el tablero y en el idioma de la persona.
+    assert!(
+        texto_en.stdout.contains("\nwarning: in review without"),
+        "{}",
+        texto_en.stdout
+    );
+    assert_eq!(texto_en.stderr, "");
     let vb: serde_json::Value = serde_json::from_str(&board_b.stdout).unwrap();
     let texto_json = vb["claves"]["texto"].as_str().unwrap_or_default();
     assert!(
@@ -243,7 +277,11 @@ fn dos_clones_dan_lo_mismo() {
         let (ca, oa, _) = tc2(&f, &a, "es", &args, &[]);
         let (cb, ob, _) = tc2(&f, &b, "en", &args, &[]);
         assert_eq!((ca, cb), (Some(0), Some(0)), "{args:?}: {oa}");
-        assert_eq!(sin_hora(&oa.replace(clave, "")), sin_hora(&ob), "{args:?}");
+        assert_eq!(
+            sin_hora(&sin_avisos(&oa).replace(clave, "")),
+            sin_hora(&sin_avisos(&ob)),
+            "{args:?}"
+        );
         assert!(
             oa.contains(&format!("\"commit\":\"{}\"", &commit[..12])),
             "{oa}"
@@ -481,7 +519,15 @@ fn status_no_construye_adaptador_y_board_aguanta_los_fallos() {
         for clave in ["\"prs\"", "revision-sin-pr", "pr-sin-revision"] {
             assert!(!s.stdout.contains(clave), "{nombre}: {}", s.stdout);
         }
-        assert_eq!(s.stderr.lines().count(), 1, "{nombre}: {}", s.stderr);
+        // TASK-231: un solo aviso, en `avisos_persona`; stderr vacio.
+        assert_eq!(s.stderr, "", "{nombre}");
+        let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap();
+        assert_eq!(
+            v[tc2::AVISOS_PERSONA].as_array().map(Vec::len),
+            Some(1),
+            "{nombre}: {}",
+            s.stdout
+        );
     }
 }
 
@@ -612,10 +658,8 @@ fn board_con_la_plataforma_de_produccion() {
     let (c, out, err) = tc2(&f, &clon, "en", &["board", "--json"], &con_ssh);
     assert_eq!(c, Some(0));
     assert!(out.contains("\"plataforma\":\"sin-credenciales\""), "{out}");
-    assert!(
-        err.starts_with("warning: pull requests were not read"),
-        "{err}"
-    );
+    // Con `--json` los avisos van en espanol con cualquier idioma (TASK-231).
+    assert!(err.starts_with("aviso: no se consultaron los PR"), "{err}");
     // Las dos de `board` con token (JSON y texto); ninguna mas.
     assert_eq!(m.recibidas().len(), 2, "status o sin token llamaron");
     // Sin red: nadie escucha en el puerto 1.

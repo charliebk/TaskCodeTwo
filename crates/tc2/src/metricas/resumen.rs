@@ -124,10 +124,7 @@ impl Resumen {
             s.stdout.push_str(&self.texto(idioma));
             return;
         }
-        if let Ok(Value::Object(mut raiz)) = serde_json::from_str::<Value>(s.stdout.trim()) {
-            raiz.insert("resumen".to_owned(), self.json());
-            s.stdout = format!("{}\n", Value::Object(raiz));
-        }
+        s.con_hermano_json("resumen", self.json());
     }
 }
 

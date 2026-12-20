@@ -59,8 +59,11 @@ fn start(f: &Fixture, dir: &Path, id: &str) -> (String, String) {
     let o = tc2(f, dir, &["start", id]);
     let (out, err) = (texto(&o.stdout), texto(&o.stderr));
     assert_eq!(o.status.code(), Some(0), "{out}{err}");
-    assert_eq!(out.lines().count(), 1, "{out}");
-    (out.trim_end().to_owned(), err)
+    // TASK-231: la linea de contrato es la primera de stdout y los avisos
+    // van detras, no a stderr.
+    let avisos = comun::avisos_persona(&out, &err);
+    let primera = out.lines().next().unwrap_or_default();
+    (primera.to_owned(), avisos)
 }
 
 /// Lo que deja la escena comun.
@@ -154,7 +157,13 @@ fn c1_mismo_fichero_avisa_con_tarea_persona_y_fichero() {
         serde_json::json!(["TASK-001:src/x/a.rs"])
     );
     assert_eq!(c["solape-asignados"], serde_json::json!(["TASK-001:@ana"]));
-    assert!(texto(&o.stderr).starts_with("aviso: TASK-001 (@ana) "));
+    assert_eq!(texto(&o.stderr), "");
+    assert!(
+        v["avisos_persona"][0]
+            .as_str()
+            .is_some_and(|a| a.starts_with("aviso: TASK-001 (@ana) ")),
+        "{v}"
+    );
 }
 
 /// C2: `src/x/a.rs` frente a `src/x/b.rs`: aviso de modulo

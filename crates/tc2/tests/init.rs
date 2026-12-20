@@ -801,13 +801,13 @@ fn historia_local_sin_relacion_no_propone_publicar() {
     );
     assert!(sin_push(&h), "{}", s.stdout);
     assert!(
-        s.stderr.contains("no se pudo comprobar")
-            && s.stderr
+        s.stdout.contains("no se pudo comprobar")
+            && s.stdout
                 .contains("ejecuta git fetch origin y repite tc2 init"),
         "{}",
-        s.stderr
+        s.stdout
     );
-    assert!(!s.stderr.contains("nada en comun"), "{}", s.stderr);
+    assert!(!s.stdout.contains("nada en comun"), "{}", s.stdout);
 
     let repo = clon_con_historia_propia(&f, "repo");
     f.crudo(
@@ -830,14 +830,14 @@ fn historia_local_sin_relacion_no_propone_publicar() {
     );
     assert!(sin_push(&h), "{}", s.stdout);
     assert!(
-        s.stderr.contains("nada en comun con la de origin")
-            && s.stderr.contains("ninguna rama de codigo")
-            && s.stderr
+        s.stdout.contains("nada en comun con la de origin")
+            && s.stdout.contains("ninguna rama de codigo")
+            && s.stdout
                 .contains("la rama de estado taskcodetwo/tareas, huerfana, si se publica"),
         "{}",
-        s.stderr
+        s.stdout
     );
-    let en = h.salida_en(false, Idioma::En).stderr;
+    let en = h.salida_en(false, Idioma::En).stdout;
     assert!(
         en.contains("any code branch") && en.contains("the state branch taskcodetwo/tareas"),
         "{en}"
@@ -873,7 +873,7 @@ fn historia_local_sin_relacion_no_propone_publicar() {
     );
     assert!(
         !h.salida_en(false, Idioma::Es)
-            .stderr
+            .stdout
             .contains("nada en comun")
     );
 }
@@ -917,7 +917,7 @@ fn ancestro_traido_por_sha_cuenta_como_relacionada() {
         develop(&h).orden.as_deref(),
         Some("git fetch origin main && git branch develop origin/main && git push origin develop")
     );
-    assert!(!s.stderr.contains("aviso: "), "{}", s.stderr);
+    assert!(!s.stdout.contains("aviso: "), "{}", s.stdout);
 }
 
 /// Revision 3, MEN-7 y MEN-8: una rama local que no esta en `origin`, con

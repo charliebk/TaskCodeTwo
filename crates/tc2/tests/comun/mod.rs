@@ -25,8 +25,8 @@ pub mod verificacion;
 pub use instantanea::instantanea;
 #[allow(unused_imports)] // cada fichero de tests usa una parte
 pub use lanzador::{
-    BINARIO, con_pares, correr, lanzar, orden_de, orden_tc2, partes, salida, salida_acotada, texto,
-    valor, volcado,
+    BINARIO, avisos_persona, con_pares, correr, lanzar, orden_de, orden_tc2, partes, salida,
+    salida_acotada, texto, valor, volcado,
 };
 
 use std::ffi::OsString;

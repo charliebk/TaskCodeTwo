@@ -117,6 +117,9 @@ fn c2_sin_red_la_ultima_foto_con_su_hora() {
         };
         let (c, out, err) = correr(&a, f.entorno_sin_red(), "es", args);
         assert_eq!(c, Some(0), "{out} {err}");
+        // TASK-231: con codigo 0 el aviso va tras la linea (o en
+        // `avisos_persona`) y stderr queda vacio.
+        let err = comun::avisos_persona(&out, &err);
         if json {
             let k = comun::claves_json(&out);
             assert_eq!(k["remoto"], "sin-red", "{out}");
@@ -124,8 +127,9 @@ fn c2_sin_red_la_ultima_foto_con_su_hora() {
             assert_eq!(k["commit"], commit.as_str(), "{out}");
         } else {
             assert!(
-                out.trim_end()
-                    .ends_with(&format!("commit {commit} · sincronizado {hora}")),
+                out.lines()
+                    .next()
+                    .is_some_and(|l| l.ends_with(&format!("commit {commit} · sincronizado {hora}"))),
                 "{out}"
             );
         }
@@ -136,7 +140,8 @@ fn c2_sin_red_la_ultima_foto_con_su_hora() {
             "{err}"
         );
     }
-    let (_, _, en) = correr(&a, f.entorno_sin_red(), "en", &["status"]);
+    let (_, out_en, err_en) = correr(&a, f.entorno_sin_red(), "en", &["status"]);
+    let en = comun::avisos_persona(&out_en, &err_en);
     assert!(
         en.starts_with("warning: no network") && en.contains(" ago)"),
         "{en}"
@@ -145,6 +150,7 @@ fn c2_sin_red_la_ultima_foto_con_su_hora() {
     let nuevo = f.clon_github(&bare, "nuevo");
     let (c, out, err) = correr(&nuevo, f.entorno_sin_red(), "es", &["status", "--json"]);
     assert_eq!(c, Some(0), "{out} {err}");
+    let err = comun::avisos_persona(&out, &err);
     let k = comun::claves_json(&out);
     assert_eq!(
         (k["remoto"].as_str(), k["sincronizado"].as_str()),
@@ -366,6 +372,7 @@ fn c6_denegado_y_sin_remoto() {
             &[orden, "--json"],
         );
         assert_eq!(c, Some(0), "{orden}: {out} {err}");
+        let err = comun::avisos_persona(&out, &err);
         assert_eq!(
             comun::claves_json(&out)["remoto"],
             "denegado",
@@ -441,7 +448,7 @@ fn c7_pendientes_y_avisos_de_tareas() {
     // cero no sale, lo comprueba C2). `status` solo lee: no la publica.
     let (c, out, _) = correr(&a, f.entorno_sin_red(), "es", &["status"]);
     assert_eq!(c, Some(0), "{out}");
-    let linea = out.trim_end();
+    let linea = out.lines().next().unwrap();
     assert!(
         linea.ends_with(" · pendientes 1") && linea.contains(" · sincronizado "),
         "{out}"
@@ -449,7 +456,7 @@ fn c7_pendientes_y_avisos_de_tareas() {
     let (c, out, _) = comun::correr(&a, f.entorno_ssh(), &["status"]);
     assert_eq!(c, Some(0), "{out}");
     assert!(
-        out.trim_end().ends_with(" · pendientes 1"),
+        out.lines().next().unwrap().ends_with(" · pendientes 1"),
         "con red: {out}"
     );
 
@@ -463,12 +470,14 @@ fn c7_pendientes_y_avisos_de_tareas() {
     let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["status", "--json"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert_eq!(comun::claves_json(&out)["tareas"], "con-cambios", "{out}");
+    let err = comun::avisos_persona(&out, &err);
     assert!(
         err.starts_with("aviso: tareas/ tiene cambios sin publicar"),
         "{err}"
     );
     let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["status"]);
     assert_eq!(c, Some(0), "{out}");
+    let err = comun::avisos_persona(&out, &err);
     assert!(err.starts_with("aviso: tareas/"), "{err}");
 
     // diverge: la rama local tiene un commit que no esta en lo publicado.
@@ -478,11 +487,13 @@ fn c7_pendientes_y_avisos_de_tareas() {
     let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["status", "--json"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert_eq!(comun::claves_json(&out)["tareas"], "diverge", "{out}");
+    let err = comun::avisos_persona(&out, &err);
     assert!(
         err.starts_with("aviso: la rama local taskcodetwo/tareas tiene commits"),
         "{err}"
     );
-    let (_, _, en) = correr(&b, f.entorno_ssh(), "en", &["status"]);
+    let (_, out_en, err_en) = correr(&b, f.entorno_ssh(), "en", &["status"]);
+    let en = comun::avisos_persona(&out_en, &err_en);
     assert!(en.starts_with("warning: the local branch"), "{en}");
 }
 
@@ -612,11 +623,13 @@ fn c10_rama_reescrita_en_origin_no_es_sin_red() {
     let k = comun::claves_json(&out);
     assert_eq!(k["remoto"], "rechazado", "{out}");
     assert_eq!(k["commit"], commit.as_str(), "lo ultimo traido: {out}");
+    let err = comun::avisos_persona(&out, &err);
     assert!(
         err.starts_with("aviso: origin tiene la rama de estado reescrita"),
         "{err}"
     );
-    let (_, _, en) = correr(&a, f.entorno_ssh(), "en", &["status"]);
+    let (_, out_en, err_en) = correr(&a, f.entorno_ssh(), "en", &["status"]);
+    let en = comun::avisos_persona(&out_en, &err_en);
     assert!(
         en.starts_with("warning: origin has the state branch rewritten"),
         "{en}"
@@ -660,6 +673,7 @@ fn c11_ref_remota_bloqueada_no_es_sin_red() {
     let k = comun::claves_json(&out);
     assert_eq!(k["remoto"], "error-local", "{out}");
     assert!(!out.contains("TASK-002"), "no se trajo: {out}");
+    let err = comun::avisos_persona(&out, &err);
     assert_eq!(err.lines().count(), 1, "{err}");
     assert!(
         err.starts_with("aviso: la ref de la rama de estado de este clon esta bloqueada")

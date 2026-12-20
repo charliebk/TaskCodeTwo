@@ -417,6 +417,7 @@ fn cambio_fuera_de_la_zona_se_avisa() {
     let (c, out, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--escribir"]);
     assert_eq!(c, Some(0), "{out} {err}");
     assert!(out.contains(" avisos=fuera-de-zona"), "{out}");
+    let err = comun::avisos_persona(&out, &err);
     assert!(
         err.starts_with("aviso: tareas/ROADMAP.md tiene cambios fuera de la zona manual"),
         "{err}"
@@ -440,6 +441,7 @@ fn personas_ilegibles_se_avisan() {
     let (c, out, err) = comun::correr(&clon, f.entorno(), &["roadmap", "--comparar"]);
     assert_eq!(c, Some(0), "{out}");
     assert!(out.contains(" avisos=personas-ilegibles"), "{out}");
+    let err = comun::avisos_persona(&out, &err);
     assert!(
         err.starts_with("aviso: no se pudo leer la lista de personas"),
         "{err}"

@@ -290,8 +290,9 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, catalogo: Catalogo<'_>
     let g = Git::nuevo();
     let ahora = crate::fecha::ahora();
     // La frescura de las que leen (F3-5b): en el texto de `roadmap` y de
-    // `--grafo`, la hora va a stderr (el stdout es el ROADMAP o el grafo
-    // byte a byte, C9).
+    // `--grafo`, la hora y los avisos van a stderr (el stdout es el ROADMAP o
+    // el grafo byte a byte, C9): unica excepcion, con la status line y el
+    // hook de `verificar`, a la adenda de TASK-231 del ADR F1-4.
     let mut frescura = None;
     let leer = if modo == Modo::Grafo { grafo } else { imprimir };
     let i = match modo {
@@ -321,17 +322,16 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma, catalogo: Catalogo<'_>
         }
         Modo::Escribir => escribir_en(&g, &dir, catalogo),
     };
-    let mut s = i.salida_en(json, idioma);
-    // Los avisos van a stderr con codigo 0 (como el de titulos parecidos);
-    // si falla, stderr es el diagnostico.
-    if s.codigo == 0 {
-        s.stderr.push_str(&texto_de_avisos(&i, idioma));
-        if let Some(m) = frescura.and_then(|f| f.aviso(ahora)) {
-            s.stderr.push_str(&m.texto(idioma));
-            s.stderr.push('\n');
-        }
+    let s = i.salida_en(json, idioma);
+    // Los avisos van tras la linea (o en `avisos_persona`) con codigo 0; si
+    // falla, stderr es el diagnostico.
+    if s.codigo != 0 {
+        return s;
     }
-    s
+    let ia = crate::idioma_de_avisos(json, idioma);
+    let mut avisos: Vec<String> = texto_de_avisos(&i, ia).lines().map(str::to_owned).collect();
+    avisos.extend(frescura.and_then(|f| f.aviso(ahora)).map(|m| m.texto(ia)));
+    s.con_avisos(&avisos, json)
 }
 
 /// La situacion del estado recien traido (F3-5b), su commit y su frescura.

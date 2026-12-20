@@ -117,6 +117,13 @@ impl Equipo {
         args: &[&str],
     ) -> Dicho {
         let (codigo, linea, err) = correr(dir, entorno, args);
+        // TASK-231: con codigo 0 los avisos van por stdout tras la linea y
+        // stderr queda vacio; `err` guarda los avisos (o el diagnostico).
+        let err = if codigo == Some(0) {
+            comun::avisos_persona(&linea, &err)
+        } else {
+            err
+        };
         Dicho {
             login,
             codigo,
@@ -518,6 +525,11 @@ impl Equipo {
                     // `ya-no-tuyas` es de cada clon (las que dejo de llevar).
                     if let Some(c) = v["claves"].as_object_mut() {
                         c.remove("ya-no-tuyas");
+                    }
+                    // Los avisos para la persona tambien (TASK-231): son de
+                    // cada clon (`ya no es tuya`, `tareas/` con cambios...).
+                    if let Some(o) = v.as_object_mut() {
+                        o.remove(tc2::AVISOS_PERSONA);
                     }
                     (*login, sin_hora(&v.to_string()))
                 })
