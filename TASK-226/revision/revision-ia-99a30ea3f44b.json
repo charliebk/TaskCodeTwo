@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-226",
+  "pr": 8,
+  "sha": "99a30ea3f44b5fc437f965dbcbc5649c5b0fca78",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/migrar.rs",
+        "linea": 990,
+        "descripcion": "Ningun test comprueba el hash= ni el formato= de la accion config-formato, que ata el plan a la config convertida: si se hashea la config de partida o se pone el formato de origen, todo sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            .con(\"hash\", distribucion::sha256::hex(nueva.as_bytes())),",
+          "mutacion": "            .con(\"hash\", distribucion::sha256::hex(texto.as_bytes())),",
+          "test": "migrar::tests::simular_cadena_sin_escribir"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/migrar.rs",
+        "linea": 904,
+        "descripcion": "Ningun test fija la frontera FORMATO_PRIMERO entre la ruta 0.16 y la cadena: con el rango desde 0, una config ---/formato: 1 iria a la cadena (salto-no-soportado) y ni las pruebas de migrar ni las de actualizar_proyecto lo detectan.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        (Some(n), Some(texto)) if (crate::config::FORMATO_PRIMERO..cadena.actual).contains(&n) => {",
+          "mutacion": "        (Some(n), Some(texto)) if (0..cadena.actual).contains(&n) => {",
+          "test": "migrar::tests::paso_fallido_y_hueco_no_dan_plan (falta un caso con config ---\\nformato: 1\\n que siga la ruta 0.16)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/migrar.rs",
+        "linea": 1011,
+        "descripcion": "ErrorCadena::Mal (paso duplicado o que no es N->N+1) se presenta como salto-no-soportado con el texto de que no hay paso desde N, que es falso porque el paso existe pero la tabla esta mal.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Cadena { pasos: [2->3, 2->3], actual: 3 } y config ---\\nformato: 2\\n con --simular",
+          "esperado": "un rechazo que diga que la tabla de pasos esta mal formada en el paso desde 2",
+          "obtenido": "actualizar rechazada motivo=salto-no-soportado desde=2 falta=2 y 'no hay paso del formato 2 al siguiente'"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
