@@ -50,6 +50,7 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 ## Autorrevision
 
 - 4D — cdbbb66e: helper buscado (fila_de_coste extraida de aplicar_a, tokens_de y ENTERO_SEGURO reutilizados, tokens_json), usos buscados (TIPOS, Carril::declarado, terminar_en, tests que comparan la salida de finish), criterios citados (1, 2), 9 tests mutados
+- 4D — 236e65de: helper buscado (fila_de_coste extraida de aplicar_a, tokens_de y ENTERO_SEGURO, tokens_json), usos buscados (TIPOS, Carril::declarado, terminar_en, tests de la salida de finish), criterios citados (1, 2 sin la CI que pasa a TASK-238), 8 tests mutados
 
 ## Transiciones
 
