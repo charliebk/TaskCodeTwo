@@ -164,11 +164,22 @@ fn dos_clones_dan_lo_mismo() {
     let board_a = tablero::orden_board(&[], true, Idioma::Es, &ea);
     let board_b = tablero::orden_board(&[], true, Idioma::En, &eb);
     assert_eq!(board_a.codigo, 0);
-    assert_eq!(sin_hora(&board_a.stdout), sin_hora(&board_b.stdout));
+    // TASK-229: el cambio sin publicar de A sale como `tareas-sin-guardar`
+    // (solo en A) y nada mas lo distingue de B.
+    let clave = r#","tareas-sin-guardar":"1""#;
+    assert!(board_a.stdout.contains(clave) && !board_b.stdout.contains(clave));
+    assert_eq!(
+        sin_hora(&board_a.stdout.replace(clave, "")),
+        sin_hora(&board_b.stdout)
+    );
     let status_a = tablero::orden_status(&[], true, Idioma::Es, &ea);
     let status_b = tablero::orden_status(&[], true, Idioma::En, &eb);
     assert_eq!(status_a.codigo, 0);
-    assert_eq!(sin_hora(&status_a.stdout), sin_hora(&status_b.stdout));
+    assert!(status_a.stdout.contains(clave) && !status_b.stdout.contains(clave));
+    assert_eq!(
+        sin_hora(&status_a.stdout.replace(clave, "")),
+        sin_hora(&status_b.stdout)
+    );
     // El idioma solo cambia stderr (los avisos).
     assert!(
         board_a.stderr.starts_with("aviso: en revision sin PR"),
@@ -232,7 +243,7 @@ fn dos_clones_dan_lo_mismo() {
         let (ca, oa, _) = tc2(&f, &a, "es", &args, &[]);
         let (cb, ob, _) = tc2(&f, &b, "en", &args, &[]);
         assert_eq!((ca, cb), (Some(0), Some(0)), "{args:?}: {oa}");
-        assert_eq!(sin_hora(&oa), sin_hora(&ob), "{args:?}");
+        assert_eq!(sin_hora(&oa.replace(clave, "")), sin_hora(&ob), "{args:?}");
         assert!(
             oa.contains(&format!("\"commit\":\"{}\"", &commit[..12])),
             "{oa}"
@@ -320,6 +331,83 @@ fn board_y_status_no_escriben_nada() {
                 format!("{orden} rechazada motivo=sin-rama-de-estado\n")
             )
         );
+    }
+}
+
+/// TASK-229, criterio 1: con `tareas/` montada y un fichero versionado
+/// borrado, `status` y `board` dan `tareas-sin-guardar=1` y avisan por stderr
+/// con el arreglo (que restaura el borrado); un borrador nuevo (`??`) no
+/// cuenta, y sin cambios no sale la clave ni el aviso.
+#[test]
+fn tareas_sin_guardar_avisan_en_status_y_board() {
+    let f = Fixture::nueva("tablero-229");
+    let (_bare, clon, _) = con_estado(&f);
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    escribir(&clon.join("tareas"), "borrador.md", "nuevo\n");
+    for args in [
+        vec!["status", "--json"],
+        vec!["board", "--sin-plataforma", "--json"],
+    ] {
+        let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
+        assert_eq!(c, Some(0), "{args:?}: {out} {err}");
+        assert!(!out.contains("tareas-sin-guardar"), "{args:?}: {out}");
+        assert!(!err.contains("sin guardar"), "{args:?}: {err}");
+    }
+    std::fs::remove_file(clon.join("tareas/TASK-005/tarea.md")).unwrap();
+    let editado = clon.join("tareas/TASK-002/tarea.md");
+    let texto = std::fs::read_to_string(&editado).unwrap();
+    std::fs::write(&editado, format!("{texto}\nedicion a mano\n")).unwrap();
+    for args in [
+        vec!["status", "--json"],
+        vec!["board", "--sin-plataforma", "--json"],
+    ] {
+        let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
+        assert_eq!(c, Some(0), "{args:?}: {out} {err}");
+        assert!(
+            out.contains(r#""tareas-sin-guardar":"2""#),
+            "{args:?}: {out}"
+        );
+        let aviso = err
+            .lines()
+            .find(|l| l.contains("tiene cambios sin guardar (1 borrados, 1 modificados)"))
+            .unwrap_or_else(|| panic!("{args:?}: {err}"));
+        // El arreglo es lo que sigue a «...para revisar): ».
+        let arreglo = aviso.split("revisar): ").nth(1).unwrap_or_default();
+        assert!(
+            arreglo.contains("restore --worktree -- ") && arreglo.contains("TASK-005/tarea.md"),
+            "{arreglo}"
+        );
+        assert!(
+            !arreglo.contains("TASK-002"),
+            "nombra lo modificado: {arreglo}"
+        );
+        for malo in ["commit", "add", "clean", "reset", "checkout", "rm"] {
+            assert!(
+                !arreglo.split_whitespace().any(|t| t == malo),
+                "{malo} en {arreglo}"
+            );
+        }
+    }
+}
+
+/// H3 de la ronda 1 de TASK-229: si git falla en `tareas/` (su `.git`
+/// apunta a un gitdir que no existe), `status` y `board` siguen saliendo
+/// con 0 y sin la clave: es una lectura auxiliar, el `no-comprobado` es de
+/// `doctor`.
+#[test]
+fn un_fallo_de_git_en_tareas_no_rompe_status_ni_board() {
+    let f = Fixture::nueva("tablero-229-roto");
+    let (_bare, clon, _) = con_estado(&f);
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    std::fs::write(clon.join("tareas/.git"), "gitdir: ../no-existe\n").unwrap();
+    for args in [
+        vec!["status", "--json"],
+        vec!["board", "--sin-plataforma", "--json"],
+    ] {
+        let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
+        assert_eq!(c, Some(0), "{args:?}: {out} {err}");
+        assert!(!out.contains("tareas-sin-guardar"), "{args:?}: {out}");
+        assert!(!err.contains("sin guardar"), "{args:?}: {err}");
     }
 }
 

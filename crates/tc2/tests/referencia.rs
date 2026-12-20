@@ -399,6 +399,22 @@ fn guias_caben_en_el_tope_y_estan_enlazadas() {
     }
 }
 
+/// Criterio 2 de TASK-229: en la ultima seccion («Si algo falla») cada guia
+/// avisa de no cambiar el principal a un commit anterior con `tareas/`
+/// montado y remite a `tc2 doctor`; sin subir el tope de lineas.
+#[test]
+fn guias_avisan_de_no_volver_atras_con_tareas_montado() {
+    for (_, fichero) in GUIAS {
+        let guia = std::fs::read_to_string(ruta(fichero)).unwrap();
+        let ultima = guia.rsplit("\n## ").next().unwrap();
+        assert!(
+            ultima.contains("`tareas/`") && ultima.contains("`tc2 doctor`"),
+            "{fichero}: la ultima seccion no avisa de `tareas/` ni de `tc2 doctor`"
+        );
+        assert!(guia.lines().count() <= TOPE, "{fichero}");
+    }
+}
+
 // --- TASK-218: la migracion desde TaskCode no se ensena ---
 
 /// Marcas de la migracion desde TaskCode que no pueden salir en lo publico.

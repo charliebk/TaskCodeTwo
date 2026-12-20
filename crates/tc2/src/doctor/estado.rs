@@ -86,6 +86,26 @@ pub(super) fn rama(g: &Git, dir: &Path) -> (Vec<Hallazgo>, Option<String>) {
     (v, commit)
 }
 
+/// La carpeta de la rama de estado montada (`tareas/`): `ok` si no difiere de
+/// su `HEAD` (los ficheros nuevos no cuentan), `aviso` con un arreglo no
+/// destructivo si falta o cambio algo (TASK-229, criterio 1), `no-comprobado`
+/// si `git status` falla. Un fallo aqui no tumba `doctor`.
+pub(super) fn worktree(g: &Git, dir: &Path) -> Hallazgo {
+    let h = |e: Estado| Hallazgo::nuevo("estado", "worktree", e);
+    match estado::cambios_sin_guardar(g, dir) {
+        Ok(None) => h(Estado::Ok),
+        Ok(Some(s)) => h(Estado::Aviso)
+            .motivo("cambios-sin-guardar")
+            .con("borrados", s.borrados.len().to_string())
+            .con("modificados", s.modificados.len().to_string())
+            .arreglo(s.arreglo(Shell::del_proceso())),
+        Err(i) => h(Estado::NoComprobado).motivo(match i.valor("motivo") {
+            Some(m) => m.to_owned(),
+            None => i.resultado.texto().to_owned(),
+        }),
+    }
+}
+
 /// Un hallazgo por accion del plan de `init` (sin los rulesets).
 pub(super) fn instalacion(g: &Git, dir: &Path) -> Vec<Hallazgo> {
     let sin_token = || -> Box<dyn Credenciales> { Box::new(CredencialesFijas::nuevas()) };

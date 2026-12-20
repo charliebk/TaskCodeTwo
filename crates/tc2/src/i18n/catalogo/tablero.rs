@@ -77,6 +77,10 @@ crate::i18n::textos! {
         es: "aviso: {carpeta}/ tiene cambios sin publicar y no esta en lo publicado; la siguiente escritura no podra adelantarla: publicalos o deshazlos",
         en: "warning: {carpeta}/ has unpublished changes and is behind what was published; the next write will not be able to fast-forward it: publish or undo them",
     }
+    AVISO_TAREAS_SIN_GUARDAR {
+        es: "aviso: {carpeta}/ tiene cambios sin guardar ({borrados} borrados, {modificados} modificados), p. ej. tras cambiar el principal a un commit anterior; el arreglo no destruye nada (restaura lo borrado, hasta 20 ficheros, y deja lo demas para revisar): {arreglo}",
+        en: "warning: {carpeta}/ has unsaved changes ({borrados} deleted, {modificados} modified), e.g. after switching the main checkout to an earlier commit; the fix destroys nothing (it restores what was deleted, up to 20 files, and leaves the rest to review): {arreglo}",
+    }
     AVISO_TAREAS_DIVERGE {
         es: "aviso: la rama local {rama} tiene commits que no estan en lo publicado; {carpeta}/ no se adelanta: revisalos",
         en: "warning: the local branch {rama} has commits that are not in what was published; {carpeta}/ is not fast-forwarded: review them",
