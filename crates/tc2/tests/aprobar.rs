@@ -68,8 +68,14 @@ fn tc2_con(
     args: &[&str],
 ) -> (Option<i32>, String, String) {
     let (c, out, err) = correr(dir, entorno, args);
-    assert_eq!(out.lines().count(), 1, "{out}");
-    (c, out.trim_end().to_owned(), err)
+    // TASK-231: en un exito los avisos van tras la linea, no a stderr.
+    if c == Some(0) {
+        assert!(err.is_empty(), "stderr en un exito: {err}");
+    } else {
+        assert_eq!(out.lines().count(), 1, "{out}");
+    }
+    let linea = out.lines().next().unwrap_or_default();
+    (c, linea.to_owned(), err)
 }
 
 fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String) {

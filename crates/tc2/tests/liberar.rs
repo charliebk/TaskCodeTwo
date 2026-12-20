@@ -325,7 +325,8 @@ fn c5_c6_c10_tarea_de_otra_persona_por_actividad() {
         v["claves"]["ya-no-tuyas"],
         serde_json::json!(["TASK-001", "TASK-002"])
     );
-    let err = texto(&o.stderr);
+    // TASK-231: con codigo 0 los avisos van en `avisos_persona`.
+    let err = comun::avisos_persona(&texto(&o.stdout), &texto(&o.stderr));
     assert!(
         err.contains("aviso: TASK-001 ya no es tuya: la lleva @ana;")
             && err.contains("aviso: TASK-002 ya no es tuya: esta libre"),

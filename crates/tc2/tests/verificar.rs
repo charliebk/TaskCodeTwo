@@ -596,7 +596,9 @@ fn globs_de_confianza_incluye_normalizados_invalidos_y_vacios() {
         clave(&o, "globs-sin-ficheros").as_deref(),
         Some("nada/*.cfg")
     );
-    assert!(texto(&o.stderr).contains("nada/*.cfg"), "{}", volcado(&o));
+    // TASK-231: el aviso de un exito va por stdout, tras la linea.
+    assert_eq!(texto(&o.stderr), "", "{}", volcado(&o));
+    assert!(texto(&o.stdout).contains("nada/*.cfg"), "{}", volcado(&o));
 }
 
 /// Ronda 1, MENOR-1 (rust): en Windows y macOS un script nombrado con otras
