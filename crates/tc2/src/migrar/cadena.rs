@@ -115,8 +115,15 @@ pub(crate) mod prueba {
         if texto.contains(&viejo) {
             Ok(texto.replacen(&viejo, &format!("formato: {a}\n"), 1))
         } else {
-            Err(Mensaje::externo(format!("sin {viejo:?}")))
+            Err(sin_formato(de))
         }
+    }
+
+    /// El error de un paso de prueba: reutiliza un texto del catalogo (los
+    /// literales van al catalogo, `i18n::guarda`).
+    fn sin_formato(de: u8) -> Mensaje {
+        Mensaje::nuevo(&crate::i18n::catalogo::actualizar::PASO_FORMATO_FINAL)
+            .con("actual", de.to_string())
     }
 
     fn p23(t: &str) -> Result<String, Mensaje> {
@@ -128,7 +135,7 @@ pub(crate) mod prueba {
     }
 
     fn roto(_: &str) -> Result<String, Mensaje> {
-        Err(Mensaje::externo("paso roto"))
+        Err(sin_formato(0))
     }
 
     pub(crate) const PASO_2_3: Paso = Paso {
