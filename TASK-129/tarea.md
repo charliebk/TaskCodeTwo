@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-129-f11-1-adr-panel-web-de-tc2-servidor-loca"
 asignado_a: null
 roles:
@@ -21,7 +21,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-11-18"
-actualizado: "2026-12-19"
+actualizado: "2026-12-20"
 dependencias: []
 legado:
   ultimo_commit_revisado: null
@@ -47,3 +47,4 @@ Reformulacion de Carlos (2026-12-17): el panel va en Vue y entra antes de la 2.0
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T19:48:02Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T00:44:18Z | approve | automatico | persona | 0.1.0-rc.1 |
