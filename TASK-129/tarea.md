@@ -53,6 +53,18 @@ Reformulacion de Carlos (2026-12-17): el panel va en Vue y entra antes de la 2.0
 - 4D — ed950458: helper buscado, usos buscados, criterios citados, 0 tests mutados
 - 4D ronda 2 — 99e9b4fc: helper buscado, usos buscados, criterios citados, 0 tests mutados
 
+## Resultado
+
+ADR `docs/adr/F11-1-panel-web.md` (y su fila en `docs/adr/README.md`): servidor embebido en tc2 en 127.0.0.1:0 con pagina Vue compilada y embebida, frente a pagina estatica, vista en la plataforma y HTML sin JS de Topoplanet; contrato JSON v1 con un dueno por campo; los 14 bloques del panel de Topoplanet con su paridad o diferencia justificada; seguridad en modo lectura (solo GET, Host/Origin, token, nada de secretos, ningun GET escribe) y modo trabajo como extension, con la frase de que un Confirmador delante del endpoint no cumple RR-04 y la decision (a) de Carlos; `panel.json` en el git-common-dir; costura de la TASK-223 y direccion del panel como gestor de tareas.
+
+Decisiones de Carlos (2026-12-19, "lo recomendado"): entera sin trocear; garantia (a); modo lectura cumple "no escribe nada"; 0.16 solo lectura; el gestor de tareas como direccion del modo trabajo.
+
+Revision por pares (opus, independiente):
+- Ronda 1 (ed950458): 0 CRITICO, 2 IMPORTANTE, 2 MENOR, todos corregidos en 99e9b4fc: H1 bloqueadas pasa a diferencia justificada con `falta` por `situacion` ampliado en F11-2; H2 frescura decidida (`estado::leer` sin fetch, antiguedad visible, sincronizar queda para el modo trabajo); H3 dueno de `carril` es `metricas::fila::Fila`; H4 `Plan-Blob` de F1-5/F1-6 y lote de F1-16.
+- Ronda 2 (99e9b4fc): los cuatro cerrados; 3 MENOR nuevos aceptados sin corregir (ciclo corto), para F11-2: N1 la fila `generado` debe nombrar la ultima sincronizacion y su dueno `estado::sincronizado_en`; N2 `estado::leer` lee `refs/remotes/origin/...` cuando hay origin, la clave de la cache se fija en F11-2; N3 la nota de la pausa (`## Retomada`) no tiene dueno declarado en `bloqueadas[]`.
+
+Verificacion rapida en verde en ed950458 (2518 s) y en 99e9b4fc (2198 s).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
