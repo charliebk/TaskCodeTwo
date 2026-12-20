@@ -6,8 +6,8 @@
 
 use serde_json::{Value, json};
 
-use super::fila::Fila;
-use super::{celda, millones};
+use super::fila::{FASES_TOKENS, Fila};
+use super::{celda, millones, tokens_json};
 use crate::Salida;
 use crate::estimacion::duracion::Duracion;
 use crate::i18n::catalogo::metricas as txt;
@@ -20,6 +20,9 @@ pub struct Resumen {
     /// `## Duracion`, si la tiene.
     pub duracion: Option<Duracion>,
     pub tokens: Option<u64>,
+    /// Tokens (o bytes en `operaciones_git`) por fase ([`FASES_TOKENS`]);
+    /// `None` la fase sin registrar (TASK-233).
+    pub tokens_por_fase: [Option<u64>; 5],
     pub rondas: Option<u32>,
     /// CRITICO, IMPORTANTE y MENOR.
     pub hallazgos: Option<[u32; 3]>,
@@ -32,6 +35,7 @@ impl Resumen {
             id: fila.id.clone(),
             duracion: fila.duracion.clone(),
             tokens: fila.tokens_total(),
+            tokens_por_fase: fila.tokens,
             rondas: fila.rondas,
             hallazgos: fila.hallazgos.por_severidad.map(|[c, i, m, _]| [c, i, m]),
         }
@@ -84,6 +88,20 @@ impl Resumen {
             h(1),
             h(2),
         ));
+        // TASK-233: el reparto del total por fase, solo las registradas.
+        let fases: Vec<String> = FASES_TOKENS
+            .iter()
+            .zip(self.tokens_por_fase)
+            .filter_map(|(f, n)| n.map(|n| format!("{f}={n}")))
+            .collect();
+        if !fases.is_empty() {
+            t.push_str(
+                &Mensaje::nuevo(&txt::RESUMEN_TOKENS_POR_FASE)
+                    .con("fases", fases.join(" "))
+                    .texto(idioma),
+            );
+            t.push('\n');
+        }
         t
     }
 
@@ -110,6 +128,9 @@ impl Resumen {
             "id": self.id,
             "duracion": duracion,
             "tokens": self.tokens,
+            "tokens_por_fase": tokens_json(
+                FASES_TOKENS.iter().zip(self.tokens_por_fase).map(|(k, v)| (*k, json!(v))),
+            ),
             "rondas": self.rondas,
             "hallazgos": self.hallazgos.map(|[c, i, m]| {
                 json!({"critico": c, "importante": i, "menor": m})
@@ -178,7 +199,13 @@ mod tests {
             resto.contains("| total | 96 | 70 | 26 | 0.37 |\n"),
             "{resto}"
         );
-        assert!(resto.ends_with("| 1,5 M | 2 | 0 | 1 | 3 |\n"), "{resto}");
+        // TASK-233: tras la tabla de coste, el reparto por fase registrada.
+        assert!(
+            resto.ends_with(
+                "| 1,5 M | 2 | 0 | 1 | 3 |\ntokens por fase: diseno=1200000 revision=300000\n"
+            ),
+            "{resto}"
+        );
 
         let mut s = i.salida_en(true, Idioma::Es);
         r.poner_en(&mut s, true, Idioma::Es);
@@ -187,6 +214,21 @@ mod tests {
         assert_eq!(v["resumen"]["duracion"]["filas"][0]["real_min"], 70, "{v}");
         assert_eq!(v["resumen"]["hallazgos"]["menor"], 3, "{v}");
         assert_eq!(v["resumen"]["tokens"], 1_500_000, "{v}");
+        let por_fase = &v["resumen"]["tokens_por_fase"];
+        assert_eq!(por_fase["diseno"], 1_200_000, "{v}");
+        assert_eq!(por_fase["revision"], 300_000, "{v}");
+        assert!(por_fase["implementacion"].is_null(), "{v}");
+    }
+
+    /// TASK-233: sin ninguna fase registrada no hay linea de tokens por fase.
+    #[test]
+    fn resumen_sin_tokens_no_pone_la_linea_por_fase() {
+        let mut r = resumen(None);
+        r.tokens = None;
+        r.tokens_por_fase = [None; 5];
+        let t = r.texto(Idioma::Es);
+        assert!(!t.contains("tokens por fase"), "{t}");
+        assert!(t.ends_with("| — | 2 | 0 | 1 | 3 |\n"), "{t}");
     }
 
     /// TASK-090a, criterio 3: sin cifras, el motivo y ningun numero

@@ -68,6 +68,7 @@ use crate::hallazgos::{Dictamen, Origen};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::terminar as txt;
 use crate::identidad::Quien;
+use crate::metricas::FASES_TOKENS;
 use crate::metricas::fuente::fila_de_tarea;
 use crate::metricas::resumen::Resumen;
 use crate::plataforma::{Plataforma, PrAbierto, Rol, puertas};
@@ -91,15 +92,66 @@ pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> (Informe, Option<Res
             .con("motivo", motivo)
             .diagnostico(&txt::USO_FINISH)
     };
-    match crate::tarea::id_unico(args) {
-        Ok(id) => terminar_en(e, id),
+    // TASK-233: la forma de `--tokens` se rechaza antes de leer nada.
+    let (resto, tokens) = match sacar_tokens(args) {
+        Ok(x) => x,
+        Err(motivo) => return (uso(motivo), None),
+    };
+    match crate::tarea::id_unico(&resto) {
+        Ok(id) => terminar_con_tokens(e, id, tokens),
         Err(motivo) => (uso(motivo), None),
     }
 }
 
+/// Opcion de `finish` con los tokens de los subagentes por fase.
+const OPCION_TOKENS: &str = "--tokens";
+
+/// Separa `--tokens diseno=N,implementacion=N,revision=N` de `args`: el
+/// resto y las fases (en el orden de [`FASES_TOKENS`]). Solo esas tres
+/// fases, una vez cada una y con cifras (`1.2M` o un signo no valen):
+/// `tokens-invalidos`. Un valor con cifras que no cabe en `u64` se satura y
+/// lo omite el cierre por `fuera-de-rango`.
+fn sacar_tokens(args: &[String]) -> Result<(Vec<String>, Vec<(&'static str, u64)>), &'static str> {
+    const INVALIDOS: &str = "tokens-invalidos";
+    let Some(pos) = args.iter().position(|a| a == OPCION_TOKENS) else {
+        return Ok((args.to_vec(), Vec::new()));
+    };
+    let valor = args.get(pos + 1).ok_or(INVALIDOS)?;
+    let mut fases: Vec<(&'static str, u64)> = Vec::new();
+    for par in valor.split(',') {
+        let (clave, cifras) = par.split_once('=').ok_or(INVALIDOS)?;
+        let fase = FASES_TOKENS[..3]
+            .iter()
+            .find(|f| **f == clave)
+            .ok_or(INVALIDOS)?;
+        let cifras_ok = !cifras.is_empty() && cifras.bytes().all(|b| b.is_ascii_digit());
+        if !cifras_ok || fases.iter().any(|(f, _)| f == fase) {
+            return Err(INVALIDOS);
+        }
+        fases.push((fase, cifras.parse().unwrap_or(u64::MAX)));
+    }
+    let resto = args
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != pos && *i != pos + 1)
+        .map(|(_, a)| a.clone())
+        .collect();
+    Ok((resto, fases))
+}
+
 /// `finish` de la tarea `id` en el repo de `e`, con su resumen si cerro.
 pub fn terminar_en(e: &revision::Entorno<'_>, id: &str) -> (Informe, Option<Resumen>) {
-    let (i, r) = match paso(e, id) {
+    terminar_con_tokens(e, id, Vec::new())
+}
+
+/// Como [`terminar_en`] con los `tokens` por fase de `--tokens` (vacios sin
+/// la opcion).
+fn terminar_con_tokens(
+    e: &revision::Entorno<'_>,
+    id: &str,
+    tokens: Vec<(&'static str, u64)>,
+) -> (Informe, Option<Resumen>) {
+    let (i, r) = match paso(e, id, tokens) {
         Ok((i, r)) => (i, r),
         Err(i) => (i, None),
     };
@@ -185,7 +237,11 @@ fn mergeada_en_ci(
         )
 }
 
-fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>), Informe> {
+fn paso(
+    e: &revision::Entorno<'_>,
+    id: &str,
+    tokens: Vec<(&'static str, u64)>,
+) -> Result<(Informe, Option<Resumen>), Informe> {
     let (g, dir) = (e.base.git, e.base.dir);
     // 1. Lo de ahora del remoto, el modo de la base (una vez; si no se lee,
     // el suelo `Ci`, que solo cambia el `arreglo=` y despues para en
@@ -196,7 +252,9 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>
     let modo = revision::modo(&config::de_base(g, &principal)).unwrap_or(Modo::Ci { origen: None });
     let vista = estado::leer(g, dir)?;
     let quien = (e.base.quien)()?;
-    let mut op = Terminar::nueva(id, &quien, e.base.ahora).con_modo(modo);
+    let mut op = Terminar::nueva(id, &quien, e.base.ahora)
+        .con_modo(modo)
+        .con_tokens(tokens);
     let pendiente = match en_seco(&op, &vista, id, modo) {
         Ok(cambios) => !cambios.is_empty(),
         Err(i) if es_regla_4d(&i) && mergeada_en_ci(e, &principal, &vista, id, modo) => true,
@@ -259,7 +317,11 @@ fn paso(e: &revision::Entorno<'_>, id: &str) -> Result<(Informe, Option<Resumen>
     }
     // 5. El worktree (la rama sigue) y `develop` al dia.
     let resumen = resumen_de(&vista, &op, id);
-    let i = ciclo::con_worktree(con_claves(tr), g, &principal, dir, id);
+    let mut i = con_claves(tr);
+    if let Some(t) = op.tokens_resultado() {
+        i = i.con("tokens", t);
+    }
+    let i = ciclo::con_worktree(i, g, &principal, dir, id);
     let d = git::actualizar_principal(g, dir, DEVELOP);
     let i = match d.resultado {
         Resultado::Ok => i.con("develop", "actualizado"),

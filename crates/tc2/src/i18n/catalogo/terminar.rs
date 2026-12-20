@@ -2,8 +2,8 @@
 
 crate::i18n::textos! {
     USO_FINISH {
-        es: "uso: finish [--json] TASK-NNN",
-        en: "usage: finish [--json] TASK-NNN",
+        es: "uso: finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] (tokens de los subagentes de cada fase)",
+        en: "usage: finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] (tokens of each phase's subagents)",
     }
     QUE_FINISH {
         es: "Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada.",

@@ -415,6 +415,132 @@ fn finish_en_verde_mergea_termina_y_repetir_converge() {
     assert_eq!(otra_vez, Some(resumen));
 }
 
+/// `finish` con `args` (el ID y, si toca, `--tokens ...`) por la orden
+/// publica, con su resumen (TASK-233).
+fn finish_con<P: Parcial + Clone + 'static>(
+    g: &Git,
+    dir: &Path,
+    p: &P,
+    args: &[&str],
+) -> (Informe, Option<Resumen>) {
+    let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+    let mut resumen = None;
+    let i = lanzar(g, dir, p, |e| {
+        let (i, r) = terminar::orden(&args, e);
+        resumen = r;
+        i
+    });
+    (i, resumen)
+}
+
+/// Un doble con el PR de la tarea en verde y su merge, como en el cierre.
+fn doble_en_verde(f: &Fixture, bare: &Path, wt: &Path) -> Rc<Apuntes> {
+    Rc::new(Apuntes {
+        abiertos: vec![pr_de(f, wt)],
+        puertas: Some(Informe::nuevo(puertas::ESTADO_PUERTAS, Resultado::Ok)),
+        mergear: Some(mergear(
+            f,
+            bare,
+            "otro",
+            (RAMA, "develop"),
+            "merge TASK-001",
+        )),
+        ..Apuntes::default()
+    })
+}
+
+/// El `tarea.md` de TASK-001 en la rama de estado del remoto.
+fn tarea_en(f: &Fixture, bare: &Path) -> String {
+    f.crudo(
+        bare,
+        &["show", &format!("{}:TASK-001/tarea.md", estado::RAMA)],
+    )
+}
+
+/// TASK-233 C1: `finish --tokens diseno=1000,revision=300` escribe en el
+/// commit del cierre el campo de cada fase y una fila `finish` por fase en
+/// `## Coste`, lo dice con `tokens=registrados` y el resumen (texto y
+/// JSON) lo reparte por fase.
+#[test]
+fn finish_con_tokens_los_registra_y_el_resumen_los_reparte() {
+    let f = Fixture::nueva("finish-tokens");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let doble = doble_en_verde(&f, &bare, &wt);
+
+    let (i, resumen) = finish_con(
+        &g,
+        &clon,
+        &doble,
+        &["TASK-001", "--tokens", "diseno=1000,revision=300"],
+    );
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("tokens"), Some("registrados"), "{}", i.linea());
+    let md = tarea_en(&f, &bare);
+    assert!(md.contains("\ntokens_diseno: 1000\n"), "{md}");
+    assert!(md.contains("\ntokens_revision: 300\n"), "{md}");
+    assert!(md.contains("\ntokens_implementacion: null\n"), "{md}");
+    assert_eq!(md.matches("| finish | -").count(), 2, "{md}");
+    assert!(
+        md.contains("| diseno | finish | - | - | - | - | - | 1000 |"),
+        "{md}"
+    );
+    let resumen = resumen.expect("resumen de finish");
+    let texto = resumen.texto(tc2::i18n::Idioma::Es);
+    assert!(
+        texto.ends_with("tokens por fase: diseno=1000 revision=300\n"),
+        "{texto}"
+    );
+    let por_fase = &resumen.json()["tokens_por_fase"];
+    assert_eq!(por_fase["diseno"], 1000, "{por_fase}");
+    assert_eq!(por_fase["revision"], 300, "{por_fase}");
+    assert!(por_fase["implementacion"].is_null(), "{por_fase}");
+}
+
+/// TASK-233 C1: una forma mala de `--tokens` (`1.2M`, fase desconocida o
+/// repetida) da `uso motivo=tokens-invalidos` sin leer ni escribir nada; un
+/// valor fuera de rango no tumba el cierre (`tokens=omitido:fuera-de-rango`,
+/// campo sin tocar); y sobre una tarea ya terminada, `tokens=omitido:
+/// ya-terminada` sin cambiar los tokens.
+#[test]
+fn finish_con_tokens_malos_rechaza_o_omite_y_terminada_no_escribe() {
+    let f = Fixture::nueva("finish-tokens-malos");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let antes = rama_estado(&f, &bare);
+
+    for mal in [
+        "diseno=1.2M",
+        "pruebas=5",
+        "diseno=1,diseno=2",
+        "diseno",
+        "diseno=",
+    ] {
+        let (i, _) = finish_con(&g, &clon, &Nada, &["TASK-001", "--tokens", mal]);
+        assert_eq!(i.resultado, Resultado::Uso, "{mal}: {}", i.linea());
+        assert_eq!(i.valor("motivo"), Some("tokens-invalidos"), "{mal}");
+    }
+    let (i, _) = finish_con(&g, &clon, &Nada, &["TASK-001", "--tokens"]);
+    assert_eq!(i.valor("motivo"), Some("tokens-invalidos"), "{}", i.linea());
+    assert_eq!(rama_estado(&f, &bare), antes);
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+
+    let doble = doble_en_verde(&f, &bare, &wt);
+    let fuera = "diseno=9007199254740992";
+    let (i, _) = finish_con(&g, &clon, &doble, &["TASK-001", "--tokens", fuera]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("tokens"), Some("omitido:fuera-de-rango"));
+    assert_eq!(estado_en(&f, &bare), "terminada");
+    assert!(tarea_en(&f, &bare).contains("\ntokens_diseno: null\n"));
+
+    let cerrada = rama_estado(&f, &bare);
+    let (i, _) = finish_con(&g, &clon, &Nada, &["TASK-001", "--tokens", "diseno=5"]);
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+    assert_eq!(i.valor("tokens"), Some("omitido:ya-terminada"));
+    assert_eq!(rama_estado(&f, &bare), cerrada);
+}
+
 /// IMP-1 y MEN-1 de la ronda 1: sin PR abierto y con la rama sin integrar,
 /// `rechazada motivo=sin-pr` sin `merge-pr` ni escritura (la convergencia no
 /// da por hecho un merge que no esta); y con la configuracion de `develop`
