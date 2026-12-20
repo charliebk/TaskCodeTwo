@@ -193,7 +193,8 @@ impl Equipo {
             .collect();
         assert_eq!(avisados.len(), 1, "altas: {dichos:?}");
         assert_ne!(avisados[0].login, "carla", "altas: {dichos:?}");
-        assert!(avisados[0].err.contains("(duplicado)"), "altas: {dichos:?}"); // La carrera ocurrio: algun push rechazado y reintentado.
+        assert!(avisados[0].err.contains("(duplicado)"), "altas: {dichos:?}");
+        // La carrera ocurrio: algun push rechazado y reintentado.
         let pushes = self.pushes() - antes;
         let reintentos = dichos
             .iter()

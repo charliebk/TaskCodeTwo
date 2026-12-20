@@ -672,3 +672,79 @@ fn auto_sobre_una_terminada_es_sin_cambios_sin_diagnostico() {
     assert_eq!((s.codigo, s.stderr.as_str()), (0, ""), "{}", s.stdout);
     assert!(!s.stdout.contains("motivo=)"), "{}", s.stdout);
 }
+
+/// TASK-231 (I2 de la revision 1): una terminada con la carpeta del worktree
+/// y sin rama no mira nada de eso: sin el atajo, `ficheros_de_rama` falla y
+/// `auto` da `entorno-no-responde`; con el, `sin-cambios motivo=terminada`.
+#[test]
+fn auto_sobre_una_terminada_con_worktree_sin_rama_es_sin_cambios() {
+    let f = Fixture::nueva("auto-terminada-worktree");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG);
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
+        let md = md.unwrap_or_default();
+        let nuevo = md.replacen("estado: \"planificada\"", "estado: \"terminada\"", 1);
+        assert_ne!(md, nuevo, "{md}");
+        nuevo
+    });
+    std::fs::create_dir_all(clon.join(".taskcodetwo/worktrees").join(ID)).unwrap();
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: "src/arreglo.txt",
+        autorrevision: true,
+    };
+    let lineas = b.correr(1);
+    let i = &lineas[0];
+    assert_eq!(
+        (i.resultado, i.valor("accion"), i.valor("motivo")),
+        (Resultado::SinCambios, Some("detener"), Some("terminada")),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(i.valor("paso"), None, "{}", i.linea());
+}
+
+/// TASK-231 (M2 de la revision 1): una linea 4D mal formada tampoco vale:
+/// `auto` sigue parando con `sin-autorrevision-4d` y no abre el PR.
+#[test]
+fn una_linea_4d_mal_formada_tampoco_deja_pasar_a_review() {
+    let f = Fixture::nueva("auto-4d-rota");
+    let g = f.git();
+    let (_bare, clon) = repo(&f, &g, CONFIG);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: "src/arreglo.txt",
+        autorrevision: false,
+    };
+    let lineas = b.correr(20);
+    assert_eq!(
+        lineas.last().unwrap().valor("motivo"),
+        Some("sin-autorrevision-4d")
+    );
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |md| {
+        let md = md.unwrap_or_default();
+        let nuevo = md.replacen(
+            "## Transiciones",
+            "## Autorrevision\n\n- 4D — nosha: roto\n\n## Transiciones",
+            1,
+        );
+        assert_ne!(md, nuevo, "{md}");
+        nuevo
+    });
+    let otra = b.correr(1);
+    assert_eq!(
+        (otra[0].resultado, otra[0].valor("motivo")),
+        (Resultado::Rechazada, Some("sin-autorrevision-4d")),
+        "{}",
+        otra[0].linea()
+    );
+    assert!(b.ci.prs.borrow().is_empty(), "no se abrio el PR");
+}

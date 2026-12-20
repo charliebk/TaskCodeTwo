@@ -605,7 +605,8 @@ excepción» de la adenda de F2-4b:
 - **Un éxito (código 0) no escribe en stderr.** Los avisos para la persona
   (títulos parecidos, dependencias descartadas, solape de `start`, frescura,
   acciones de la persona de `desinstalar` e `init`, `progreso=no-escrito`...) van
-  en stdout **detrás** de todo lo que la orden ya imprime: en las órdenes de una
+  en stdout **detrás** de lo que la orden ya imprime (en `finish`, el resumen
+  F8-7 va después de los avisos): en las órdenes de una
   línea, la línea de contrato sigue siendo la primera (la que leen
   `comun::valor` y las skills); en `desinstalar` e `init` (líneas de acción y
   línea final), los avisos van tras la línea final. Ningún aviso empieza por el

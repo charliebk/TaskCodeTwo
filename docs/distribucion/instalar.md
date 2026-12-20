@@ -156,7 +156,8 @@ tc2 desinstalar --maquina
   final `desinstalar <resultado> ambito=... borra=N conserva=N persona=N
   pendiente=N`. Con `--simular` la última lleva `simular=si` y no se toca
   nada. Una segunda ejecución da `sin-cambios`. Las órdenes que tiene que
-  ejecutar la persona salen también, legibles, por stderr.
+  ejecutar la persona salen también, legibles, por stdout tras la línea final
+  (con `--json`, en `avisos_persona`); stderr queda vacío si todo fue bien.
 - **Qué quita `--maquina`** (solo lo que reconoce por su ruta, sus marcas o
   su `command` exactos): el binario de `TC2_INSTALL_DIR` y del directorio por
   defecto (si es este `tc2`, está en la carpeta propia de Windows o responde
@@ -215,8 +216,8 @@ tc2 desinstalar --maquina
   `--borrar-tareas taskcodetwo/tareas` (el nombre exacto). La rama remota
   nunca: imprime `git push origin --delete taskcodetwo/tareas` para que lo
   decida la persona. Si la rama local tiene commits que el remoto no tiene,
-  la línea lleva `motivo=adelantada-del-remoto sha=<sha>` y stderr dice cómo
-  recuperarlos (`git branch taskcodetwo/tareas <sha>`).
+  la línea lleva `motivo=adelantada-del-remoto sha=<sha>` y un aviso tras la
+  línea final dice cómo recuperarlos (`git branch taskcodetwo/tareas <sha>`).
 - **Uso**: `--config` y `--borrar-tareas` sin `--proyecto` dan `uso` (2), y
   otro nombre de rama en `--borrar-tareas`, también. Con `--maquina
   --proyecto` fuera de un repo sale `rechazada motivo=no-es-repo` sin hacer

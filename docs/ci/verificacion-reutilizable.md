@@ -581,7 +581,8 @@ comparan sin distinguir mayúsculas. Los globs de `confianza_incluye` admiten
 `./` al principio y siguen la misma regla de mayúsculas; un glob que no
 compila es error de la configuración (no se confía ni se ejecuta nada) y uno
 que no casa con ningún fichero versionado se avisa en `tc2 confiar`
-(`globs-sin-ficheros=` y una línea en stderr).
+(`globs-sin-ficheros=` y una línea de aviso en stdout tras la línea de contrato,
+o en `avisos_persona` con `--json`).
 
 **Límites** (F1-8, decisión 5), riesgos residuales aceptados:
 

@@ -148,6 +148,34 @@ impl Salida {
         true
     }
 
+    /// Quita del ultimo objeto JSON de stdout la clave `clave` si es la
+    /// ultima (siempre lo es la que puso [`Self::con_hermano_json`]) y da su
+    /// valor. `None` si no esta y no se toco nada.
+    fn quitar_hermano_json(&mut self, clave: &str) -> Option<serde_json::Value> {
+        use serde_json::Value;
+        let cuerpo = self.stdout.trim_end();
+        let (previo, ultima) = match cuerpo.rfind('\n') {
+            Some(i) => cuerpo.split_at(i + 1),
+            None => ("", cuerpo),
+        };
+        let Ok(Value::Object(mut raiz)) = serde_json::from_str::<Value>(ultima) else {
+            return None;
+        };
+        let valor = raiz.remove(clave)?;
+        let marca = format!("{}:", Value::String(clave.to_owned()));
+        let desde = ultima
+            .rfind(&format!(",{marca}"))
+            .or_else(|| ultima.rfind(&format!("{{{marca}")))?;
+        // Con `{"clave":..}` queda `{`; con `,"clave":..` queda lo anterior.
+        let resto = if ultima[desde..].starts_with('{') {
+            "{"
+        } else {
+            &ultima[..desde]
+        };
+        self.stdout = format!("{previo}{resto}}}\n");
+        Some(valor)
+    }
+
     /// Los avisos para la persona de una orden (adenda de TASK-231 al ADR
     /// F1-4). Con codigo 0 van por stdout, detras de todo lo que ya hay (la
     /// linea de contrato sigue primera): una linea cada uno en texto y, con
@@ -159,8 +187,19 @@ impl Salida {
         if avisos.is_empty() {
             return self;
         }
+        // Varias llamadas sobre la misma salida (progreso y solape de
+        // `start`) se juntan en una sola lista: nunca dos claves iguales.
+        let mut todos = Vec::new();
+        if json
+            && self.codigo == 0
+            && let Some(serde_json::Value::Array(previos)) =
+                self.quitar_hermano_json(AVISOS_PERSONA)
+        {
+            todos = previos;
+        }
+        todos.extend(avisos.iter().map(|a| serde_json::Value::String(a.clone())));
         let en_stdout = self.codigo == 0
-            && (!json || self.con_hermano_json(AVISOS_PERSONA, serde_json::json!(avisos)));
+            && (!json || self.con_hermano_json(AVISOS_PERSONA, serde_json::Value::Array(todos)));
         if en_stdout && !json {
             if !self.stdout.is_empty() && !self.stdout.ends_with('\n') {
                 self.stdout.push('\n');
@@ -1440,6 +1479,32 @@ mod tests {
             s.stdout.lines().next(),
             Some("finish ok id=TASK-001 progreso=no-escrito")
         );
+    }
+
+    /// TASK-231 (I1 de la revision 1): dos llamadas sobre la misma salida (el
+    /// progreso y el solape de `start`) dejan una sola clave `avisos_persona`
+    /// con los dos avisos, en orden, y el resto del objeto intacto.
+    #[test]
+    fn con_avisos_dos_veces_con_json_junta_los_avisos_en_una_clave() {
+        let s = Informe::nuevo("start", Resultado::Ok)
+            .con("id", "TASK-001")
+            .salida(true)
+            .con_avisos(&["aviso: uno".to_owned()], true)
+            .con_avisos(&["aviso: dos".to_owned()], true);
+        assert_eq!(s.stdout.matches(AVISOS_PERSONA).count(), 1, "{}", s.stdout);
+        let v: serde_json::Value = serde_json::from_str(&s.stdout).unwrap_or_default();
+        assert_eq!(
+            v[AVISOS_PERSONA],
+            serde_json::json!(["aviso: uno", "aviso: dos"])
+        );
+        assert_eq!(v["claves"]["id"], "TASK-001");
+        assert_eq!(s.stderr, "");
+        // En texto, cada llamada anade sus lineas detras de las anteriores.
+        let t = Informe::nuevo("start", Resultado::Ok)
+            .salida(false)
+            .con_avisos(&["aviso: uno".to_owned()], false)
+            .con_avisos(&["aviso: dos".to_owned()], false);
+        assert_eq!(t.stdout, "start ok\naviso: uno\naviso: dos\n");
     }
 
     /// TASK-231 (criterio 1): `con_avisos` con codigo 0 deja stderr vacio, la
