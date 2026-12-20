@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-229 (en curso), TASK-230 (en diseño), TASK-231 (en diseño), TASK-232 (en diseño), TASK-233 (en diseño), TASK-234 (en diseño), TASK-235 (en diseño), TASK-236 (en diseño)
+- **En marcha:** TASK-229 (en revisión), TASK-230 (en diseño), TASK-231 (en diseño), TASK-232 (en diseño), TASK-233 (en diseño), TASK-234 (en diseño), TASK-235 (en diseño), TASK-236 (en diseño)
 - **Listas para empezar:** TASK-130, TASK-132, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223
 - **Hitos sin título:** H0
 
@@ -50,7 +50,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | @charliebk | H0 | — |
 | TASK-230 | doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210) | — | H0 | TASK-229 |
 | TASK-231 | fricciones parte a: salida limpia, auto terminada y precondicion de autorrevision (troceo de TASK-225) | — | H0 | — |
 | TASK-232 | fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225) | — | H0 | — |
@@ -61,7 +60,9 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | @charliebk | H0 | — |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -173,7 +174,7 @@ flowchart TD
 | 261 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
 | 263 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 264 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | lista para empezar | — |
-| 267 | TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | en curso | @charliebk |
+| 267 | TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | en revisión | @charliebk |
 | 268 | TASK-230 | doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210) | TASK-229 | en diseño | — |
 | 269 | TASK-231 | fricciones parte a: salida limpia, auto terminada y precondicion de autorrevision (troceo de TASK-225) | — | en diseño | — |
 | 270 | TASK-232 | fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225) | — | en diseño | — |
