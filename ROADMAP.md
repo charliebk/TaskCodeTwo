@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-226 (en diseño), TASK-227 (en diseño), TASK-129 (en curso), TASK-228 (en diseño)
-- **Listas para empezar:** TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-229, TASK-231, TASK-232, TASK-233, TASK-234, TASK-235
+- **En marcha:** TASK-226 (en diseño), TASK-227 (en diseño), TASK-129 (en curso), TASK-228 (en diseño), TASK-229 (en diseño)
+- **Listas para empezar:** TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-231, TASK-232, TASK-233, TASK-234, TASK-235
 - **Hitos sin título:** H0
 
 ## En curso
@@ -54,6 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | TASK-227 | F9-3 parte b: aplicar y deshacer la cadena 2.x y prueba 2.0 a 2.1 (troceo de TASK-065) | — | H9 | TASK-226 |
 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | @charliebk | H11 | — |
 | TASK-228 | doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210) | — | H0 | — |
+| TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | H0 | — |
 
 ## En revisión
 
@@ -179,7 +180,7 @@ flowchart TD
 | 263 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 264 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | espera a TASK-129 | — |
 | 266 | TASK-228 | doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210) | — | en diseño | — |
-| 267 | TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | lista para empezar | — |
+| 267 | TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | en diseño | — |
 | 268 | TASK-230 | doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210) | TASK-229 | espera a TASK-229 | — |
 | 269 | TASK-231 | fricciones parte a: salida limpia, auto terminada y precondicion de autorrevision (troceo de TASK-225) | — | lista para empezar | — |
 | 270 | TASK-232 | fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225) | — | lista para empezar | — |
@@ -199,7 +200,7 @@ flowchart TD
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T223["TASK-223 · Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes"]:::espera
   T228["TASK-228 · doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210)"]:::marcha
-  T229["TASK-229 · doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210)"]:::lista
+  T229["TASK-229 · doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210)"]:::marcha
   T230["TASK-230 · doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210)"]:::espera
   T231["TASK-231 · fricciones parte a: salida limpia, auto terminada y precondicion de autorrevision (troceo de TASK-225)"]:::lista
   T232["TASK-232 · fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225)"]:::lista
