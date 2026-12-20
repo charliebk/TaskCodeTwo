@@ -1278,6 +1278,42 @@ fn finish_en_ci_tras_merge_a_mano_lee_el_check_del_pr_mergeado() {
     assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
 }
 
+/// TASK-230 (MEN-1 de TASK-209d): atajo de idempotencia de `revisado_en_ci`.
+/// En `ci`, con el informe `Ci` verde del `HEAD` ya guardado, la tarea aun
+/// `en-revision` y el merge hecho a mano, `finish` cierra sin pedir nada a la
+/// plataforma (`Nada` hace `panic!` si se conecta). Gemelo en `ci` de
+/// `finish_sin_puertas_cierra_la_rama_mergeada_sin_conectar`.
+#[test]
+fn finish_en_ci_tras_merge_a_mano_con_el_informe_ya_guardado_no_conecta() {
+    let f = Fixture::nueva("finish-ci-informe-guardado");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let head = rev(&f, &wt, "HEAD");
+    // Precondiciones: sin ellas el test pasaria sin tocar el atajo.
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    let json = f.crudo(
+        &bare,
+        &[
+            "show",
+            &format!(
+                "{}:TASK-001/revision/revision-ia-{}.json",
+                estado::RAMA,
+                &head[..12]
+            ),
+        ],
+    );
+    let informe: InformeTarea = serde_json::from_str(&json).unwrap();
+    assert_eq!(informe.origen, tc2::hallazgos::Origen::Ci);
+    assert_eq!(informe.veredicto, Dictamen::Verde);
+    mergear_a_mano(&f, &bare, "persona");
+
+    let i = finish(&g, &clon, &Nada);
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!((i.valor("rama"), i.valor("pr")), (Some(RAMA), None));
+    assert_eq!(estado_en(&f, &bare), "terminada");
+}
+
 /// TASK-209d: el modo y el `revisor_id` son los de la base de antes del
 /// merge. Una rama que cambia `revisor_id` a otra App (que publica su
 /// `revision-ia` en verde) o pasa la base a `modo_revision: local` (con su
