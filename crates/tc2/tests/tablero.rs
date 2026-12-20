@@ -164,11 +164,22 @@ fn dos_clones_dan_lo_mismo() {
     let board_a = tablero::orden_board(&[], true, Idioma::Es, &ea);
     let board_b = tablero::orden_board(&[], true, Idioma::En, &eb);
     assert_eq!(board_a.codigo, 0);
-    assert_eq!(sin_hora(&board_a.stdout), sin_hora(&board_b.stdout));
+    // TASK-229: el cambio sin publicar de A sale como `tareas-sin-guardar`
+    // (solo en A) y nada mas lo distingue de B.
+    let clave = r#","tareas-sin-guardar":"1""#;
+    assert!(board_a.stdout.contains(clave) && !board_b.stdout.contains(clave));
+    assert_eq!(
+        sin_hora(&board_a.stdout.replace(clave, "")),
+        sin_hora(&board_b.stdout)
+    );
     let status_a = tablero::orden_status(&[], true, Idioma::Es, &ea);
     let status_b = tablero::orden_status(&[], true, Idioma::En, &eb);
     assert_eq!(status_a.codigo, 0);
-    assert_eq!(sin_hora(&status_a.stdout), sin_hora(&status_b.stdout));
+    assert!(status_a.stdout.contains(clave) && !status_b.stdout.contains(clave));
+    assert_eq!(
+        sin_hora(&status_a.stdout.replace(clave, "")),
+        sin_hora(&status_b.stdout)
+    );
     // El idioma solo cambia stderr (los avisos).
     assert!(
         board_a.stderr.starts_with("aviso: en revision sin PR"),
@@ -232,7 +243,7 @@ fn dos_clones_dan_lo_mismo() {
         let (ca, oa, _) = tc2(&f, &a, "es", &args, &[]);
         let (cb, ob, _) = tc2(&f, &b, "en", &args, &[]);
         assert_eq!((ca, cb), (Some(0), Some(0)), "{args:?}: {oa}");
-        assert_eq!(sin_hora(&oa), sin_hora(&ob), "{args:?}");
+        assert_eq!(sin_hora(&oa.replace(clave, "")), sin_hora(&ob), "{args:?}");
         assert!(
             oa.contains(&format!("\"commit\":\"{}\"", &commit[..12])),
             "{oa}"
