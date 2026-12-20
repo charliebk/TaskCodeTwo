@@ -44,3 +44,10 @@ Tests nuevos por criterio (tarea ADR sin codigo: las pruebas son comprobaciones 
 - Criterio 4 de la 129 ("no escribe nada") frente a la 223 — recomendacion: la 129 cumple el criterio en modo lectura y deja el modo trabajo como extension documentada con garantia propia; aceptar que el titulo "solo lectura" ya no describe el producto final — contradice el enunciado firmado.
 - Proyectos 0.16 sin bandeja (la 223 lee de la rama de estado) — recomendacion: aceptarlo, el panel en 0.16 es solo lectura — afecta a TaskCodeTwo y CivilBoots, que siguen en 0.16.
 - Aprobacion del plan entero con `tc2 approve` — checkpoint humano obligatorio; no se implementa sin ella.
+
+## Decisiones de la persona (Carlos, 2026-12-19: "lo recomendado")
+- Entera, sin trocear: es un solo documento ADR.
+- Garantia RR-04 de la 223: opcion (a), la confirmacion personal va en el camino de la firma y del merge; si no se puede verificar, la 223 se reformula.
+- La 129 cumple "no escribe nada" en modo lectura; el modo trabajo queda como extension documentada con su propia garantia.
+- Proyectos 0.16 sin bandeja: el panel en 0.16 es solo lectura.
+- Idea de Carlos del panel como gestor de tareas (ver el plan y decidir, arrancar una tarea o un lote, seguir su fase, leer hallazgos, cerrar, ordenar prioridades, dar de alta): el ADR la recoge como direccion del modo trabajo, con el limite de que el trabajo de agente lo hace Claude Code; su implementacion va en tareas nuevas del bloque del panel, no en la 129.
