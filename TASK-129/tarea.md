@@ -51,6 +51,7 @@ Reformulacion de Carlos (2026-12-17): el panel va en Vue y entra antes de la 2.0
 ## Autorrevision
 
 - 4D — ed950458: helper buscado, usos buscados, criterios citados, 0 tests mutados
+- 4D ronda 2 — 99e9b4fc: helper buscado, usos buscados, criterios citados, 0 tests mutados
 
 ## Transiciones
 
