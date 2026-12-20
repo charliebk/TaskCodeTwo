@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-065 (en diseño), TASK-129 (en diseño), TASK-180b (en diseño), TASK-210 (en diseño), TASK-225 (en diseño)
+- **En marcha:** TASK-065 (en diseño), TASK-129 (en curso), TASK-180b (en diseño), TASK-210 (en diseño), TASK-225 (en diseño)
 - **Listas para empezar:** TASK-194, TASK-197, TASK-198, TASK-205, TASK-214
 - **Hitos sin título:** H0
 
@@ -51,7 +51,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-065 | F9-3 Actualizaciones entre versiones de la 2.x | — | H9 | TASK-064c |
-| TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | — | H11 | — |
+| TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | @charliebk | H11 | — |
 | TASK-180b | el check carril impone las puertas del carril (parte b de TASK-180) | — | H0 | TASK-180a |
 | TASK-210 | doctor sin avisos falsos tras migrar y aviso del worktree de estado | — | H0 | — |
 | TASK-225 | Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) | — | H0 | — |
@@ -119,7 +119,7 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 157 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | — | en diseño | — |
+| 157 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | — | en curso | @charliebk |
 | 158 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | TASK-129 | espera a TASK-129 | — |
 | 159 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | TASK-130, TASK-058a | espera a TASK-130 | — |
 | 160 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | TASK-129 | espera a TASK-129 | — |

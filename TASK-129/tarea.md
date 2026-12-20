@@ -7,16 +7,22 @@ sprint: 11
 etiquetas: ["panel", "adr"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-129-f11-1-adr-panel-web-de-tc2-servidor-loca"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:seguridad", "puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:seguridad", "puertas-seguridad:palabra:token"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
-estimacion: null
+estimacion:
+  calculada: "2026-12-20T00:44:34Z"
+  nivel: "repo"
+  n: 239
+  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
+  total: [95, 144]
+  agente: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
@@ -48,3 +54,4 @@ Reformulacion de Carlos (2026-12-17): el panel va en Vue y entra antes de la 2.0
 |---|---|---|---|---|
 | 2026-12-19T19:48:02Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T00:44:18Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-20T00:44:34Z | start | automatico | agente | 0.1.0-rc.1 |
