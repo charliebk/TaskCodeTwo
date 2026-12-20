@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-226-f9-3-parte-a-registro-de-pasos-formato"
 asignado_a: null
 roles:
@@ -54,3 +54,4 @@ Primera parte de TASK-065 (F9-3), troceada por decision de Carlos (2026-12-19). 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-20T00:48:02Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T01:06:54Z | approve | automatico | persona | 0.1.0-rc.1 |
