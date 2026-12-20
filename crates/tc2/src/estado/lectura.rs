@@ -281,11 +281,20 @@ pub fn local_de(git: &Git, vista: &Vista<'_>) -> Result<Local, Informe> {
 /// existe en disco. La usan `local_de`, `roadmap` y los cambios sin guardar:
 /// un solo sitio para la busqueda (TASK-229).
 pub(crate) fn carpeta_montada(git: &Git, dir: &Path, op: &str) -> Result<Option<PathBuf>, Informe> {
+    Ok(carpetas_de_estado(git, dir, op)?
+        .into_iter()
+        .find(|ruta| ruta.exists()))
+}
+
+/// Las carpetas donde git tiene registrada la rama de estado, existan o no
+/// en disco (una borrada a mano sigue registrada hasta un `prune`).
+pub(crate) fn carpetas_de_estado(git: &Git, dir: &Path, op: &str) -> Result<Vec<PathBuf>, Informe> {
     let principal = localizar_principal(git, dir).map_err(|i| i.renombrado(op))?;
     Ok(crate::git::worktrees(git, &principal, op)?
         .into_iter()
-        .find(|w| w.rama.as_deref() == Some(RAMA) && w.ruta.exists())
-        .map(|w| w.ruta))
+        .filter(|w| w.rama.as_deref() == Some(RAMA))
+        .map(|w| w.ruta)
+        .collect())
 }
 
 /// Vista de `referencia`; sin rama de estado → `rechazada`.

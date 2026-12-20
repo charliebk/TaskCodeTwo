@@ -427,6 +427,80 @@ fn tareas_con_git_roto_da_no_comprobado_y_doctor_sigue() {
     assert_eq!(de(&hs, "estado", "tareas").len(), 1);
 }
 
+/// El hallazgo `estado worktree` de `doctor` en `clon`.
+fn worktree_de(f: &Fixture, clon: &Path) -> Hallazgo {
+    let (hs, _) = hallazgos(&f.git(), clon, &sin_plataforma);
+    hs.into_iter()
+        .find(|h| h.area == "estado" && h.id == "worktree")
+        .unwrap()
+}
+
+/// H1 de la ronda 1 de TASK-229: `restore` toma las rutas como patrones y
+/// `notas[1].md` pisaria tambien `notas1.md`; el arreglo usa rutas literales,
+/// asi que lo borrado vuelve y la edicion a mano de `notas1.md` sobrevive.
+#[test]
+fn el_arreglo_con_corchetes_no_pisa_una_edicion_a_mano() {
+    let f = Fixture::nueva("doctor-229-corchetes");
+    let (_, clon) = con_estado(
+        &f,
+        &[
+            ("TASK-002/notas[1].md", "original\n"),
+            ("TASK-002/notas1.md", "original\n"),
+        ],
+    );
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    let tareas = clon.join("tareas/TASK-002");
+    std::fs::remove_file(tareas.join("notas[1].md")).unwrap();
+    std::fs::write(tareas.join("notas1.md"), "EDICION A MANO\n").unwrap();
+    let h = worktree_de(&f, &clon);
+    assert!(
+        h.linea().contains("borrados=1 modificados=1"),
+        "{}",
+        h.linea()
+    );
+    ejecutar_arreglo(&f, &h.arreglo.unwrap());
+    assert!(tareas.join("notas[1].md").exists());
+    assert_eq!(
+        std::fs::read_to_string(tareas.join("notas1.md")).unwrap(),
+        "EDICION A MANO\n"
+    );
+}
+
+/// H5: un borrado ya preparado en el indice (`git rm`) no lo recupera
+/// `restore --worktree`: sale como modificado y el arreglo solo manda a
+/// revisar, sin `restore`.
+#[test]
+fn un_borrado_preparado_en_el_indice_no_se_ofrece_como_restaurable() {
+    let f = Fixture::nueva("doctor-229-preparado");
+    let clon = con_tareas_montada(&f);
+    f.crudo(&clon.join("tareas"), &["rm", "-q", "TASK-002/tarea.md"]);
+    let h = worktree_de(&f, &clon);
+    assert!(
+        h.linea().contains("borrados=0 modificados=1"),
+        "{}",
+        h.linea()
+    );
+    let arreglo = h.arreglo.unwrap();
+    assert!(
+        arreglo.contains("status") && !arreglo.contains("restore"),
+        "{arreglo}"
+    );
+}
+
+/// H7: con la carpeta `tareas/` borrada entera (sigue registrada en git, es
+/// prunable) `doctor` no dice `ok`: `no-comprobado motivo=carpeta-ausente`.
+#[test]
+fn tareas_borrada_entera_da_no_comprobado() {
+    let f = Fixture::nueva("doctor-229-ausente");
+    let clon = con_tareas_montada(&f);
+    std::fs::remove_dir_all(clon.join("tareas")).unwrap();
+    let h = worktree_de(&f, &clon);
+    assert_eq!(
+        h.linea(),
+        "estado worktree no-comprobado motivo=carpeta-ausente"
+    );
+}
+
 /// (codigo, stdout, stderr) de `tc2 <args>` en `dir`, sin tokens.
 fn tc2(
     f: &Fixture,

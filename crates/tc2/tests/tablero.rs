@@ -354,6 +354,9 @@ fn tareas_sin_guardar_avisan_en_status_y_board() {
         assert!(!err.contains("sin guardar"), "{args:?}: {err}");
     }
     std::fs::remove_file(clon.join("tareas/TASK-005/tarea.md")).unwrap();
+    let editado = clon.join("tareas/TASK-002/tarea.md");
+    let texto = std::fs::read_to_string(&editado).unwrap();
+    std::fs::write(&editado, format!("{texto}\nedicion a mano\n")).unwrap();
     for args in [
         vec!["status", "--json"],
         vec!["board", "--sin-plataforma", "--json"],
@@ -361,18 +364,50 @@ fn tareas_sin_guardar_avisan_en_status_y_board() {
         let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
         assert_eq!(c, Some(0), "{args:?}: {out} {err}");
         assert!(
-            out.contains(r#""tareas-sin-guardar":"1""#),
+            out.contains(r#""tareas-sin-guardar":"2""#),
             "{args:?}: {out}"
         );
+        let aviso = err
+            .lines()
+            .find(|l| l.contains("tiene cambios sin guardar (1 borrados, 1 modificados)"))
+            .unwrap_or_else(|| panic!("{args:?}: {err}"));
+        // El arreglo es lo que sigue a «...para revisar): ».
+        let arreglo = aviso.split("revisar): ").nth(1).unwrap_or_default();
         assert!(
-            err.contains("tiene cambios sin guardar (1 borrados, 0 modificados)")
-                && err.contains("restore --worktree -- ")
-                && err.contains("TASK-005/tarea.md"),
-            "{args:?}: {err}"
+            arreglo.contains("restore --worktree -- ") && arreglo.contains("TASK-005/tarea.md"),
+            "{arreglo}"
         );
-        for malo in ["commit", "clean", "reset"] {
-            assert!(!err.contains(&format!("git -C {malo}")), "{err}");
+        assert!(
+            !arreglo.contains("TASK-002"),
+            "nombra lo modificado: {arreglo}"
+        );
+        for malo in ["commit", "add", "clean", "reset", "checkout", "rm"] {
+            assert!(
+                !arreglo.split_whitespace().any(|t| t == malo),
+                "{malo} en {arreglo}"
+            );
         }
+    }
+}
+
+/// H3 de la ronda 1 de TASK-229: si git falla en `tareas/` (su `.git`
+/// apunta a un gitdir que no existe), `status` y `board` siguen saliendo
+/// con 0 y sin la clave: es una lectura auxiliar, el `no-comprobado` es de
+/// `doctor`.
+#[test]
+fn un_fallo_de_git_en_tareas_no_rompe_status_ni_board() {
+    let f = Fixture::nueva("tablero-229-roto");
+    let (_bare, clon, _) = con_estado(&f);
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    std::fs::write(clon.join("tareas/.git"), "gitdir: ../no-existe\n").unwrap();
+    for args in [
+        vec!["status", "--json"],
+        vec!["board", "--sin-plataforma", "--json"],
+    ] {
+        let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
+        assert_eq!(c, Some(0), "{args:?}: {out} {err}");
+        assert!(!out.contains("tareas-sin-guardar"), "{args:?}: {out}");
+        assert!(!err.contains("sin guardar"), "{args:?}: {err}");
     }
 }
 
