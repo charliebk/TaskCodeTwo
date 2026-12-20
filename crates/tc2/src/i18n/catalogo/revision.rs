@@ -53,4 +53,7 @@ crate::i18n::textos! {
         es: "el repo no tiene remoto origin: review empuja la rama y abre el PR en la plataforma de origin",
         en: "the repo has no origin remote: review pushes the branch and opens the PR on the origin platform",
     }
-}
+    RONDA_REPETIDA {
+        es: "la revision local de la tarea {id} sale como ronda {ronda} y ya hay guardada la ronda {anterior} de otro commit ({sha}): falta `tc2 hallazgos ronda --tarea {id} --local --salida <carpeta>` antes de `veredicto --ronda <carpeta>/ronda.json` (y `validar --abiertos`); sin ello los abiertos no llegan a la revisora. Repitelos y vuelve a lanzar review --informe",
+        en: "the local review of task {id} comes out as round {ronda} and round {anterior} of another commit ({sha}) is already saved: `tc2 hallazgos ronda --tarea {id} --local --salida <folder>` is missing before `veredicto --ronda <folder>/ronda.json` (and `validar --abiertos`); without it the open findings do not reach the reviewer. Redo them and run review --informe again",
+    }}

@@ -883,6 +883,96 @@ fn review_local_guarda_el_informe_validado_y_rechaza_el_que_no_lo_es() {
     assert_eq!(i.valor("hallazgos"), None, "{}", i.linea());
 }
 
+/// TASK-232, criterio 2 (integracion con Git real): sin CI, `tc2 hallazgos
+/// ronda --tarea TASK-001 --local` saca la ronda anterior del informe local
+/// guardado (ronda 2, incremental, con el IMPORTANTE abierto, y los ficheros
+/// cambiados de git); `veredicto --ronda` pone `ronda=2` y `review --informe`
+/// la guarda. Una segunda revision que se olvida de ese paso (ronda 1 otra
+/// vez) se rechaza con `ronda-repetida` y su arreglo, sin escribir nada.
+#[test]
+fn review_local_segunda_ronda_sale_de_la_primera_y_la_repetida_se_rechaza() {
+    let f = Fixture::nueva("review-local-ronda");
+    let g = f.git();
+    let (bare, clon, wt) = empezada(&f, &g);
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", CONFIG_LOCAL)], "config");
+    let doble = Rc::new(Apuntes::default());
+    let rama_estado = || f.crudo(&bare, &["rev-parse", estado::RAMA]);
+    let dir1 = veredicto_local(&f, "respuesta-importante.md");
+    let i = review_local(&g, &clon, &doble, &dir1);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let cabeza1 = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+
+    // Una correccion en la rama: otro commit, otra revision.
+    escribir(&wt, "b.txt", "arreglo\n");
+    f.crudo(&wt, &["add", "b.txt"]);
+    f.crudo(&wt, &["commit", "-q", "-m", "fix(TASK-001): arreglo"]);
+
+    // Olvidar el paso de la ronda: sale ronda 1 y se rechaza.
+    let dir_sin = veredicto_local(&f, "respuesta-importante.md");
+    let antes = rama_estado();
+    let i = review_local(&g, &clon, &doble, &dir_sin);
+    assert_eq!(
+        (i.resultado, i.valor("motivo")),
+        (Resultado::Rechazada, Some("ronda-repetida")),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(
+        i.valor("arreglo"),
+        Some("tc2 hallazgos ronda --tarea TASK-001 --local --salida <carpeta>")
+    );
+    assert_eq!(rama_estado(), antes);
+
+    // `hallazgos ronda --local`: la ronda 2 desde el informe guardado.
+    let dir_ronda = f.raiz.join("ronda-local");
+    let o = comun::orden_tc2()
+        .envs(f.entorno())
+        .current_dir(&wt)
+        .args(["hallazgos", "ronda", "--tarea", "TASK-001", "--local"])
+        .arg("--salida")
+        .arg(&dir_ronda)
+        .output()
+        .unwrap();
+    let (codigo, linea, err) = comun::partes(&o);
+    assert_eq!(codigo, Some(0), "{linea}{err}");
+    assert!(
+        linea.starts_with(&format!(
+            "hallazgos ok ronda=2 modo=incremental anterior={} abiertos=1",
+            &cabeza1[..12]
+        )),
+        "{linea}"
+    );
+    let ronda: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(dir_ronda.join("ronda.json")).unwrap())
+            .unwrap();
+    assert_eq!(ronda["sha_anterior"], cabeza1.as_str());
+
+    // `veredicto --ronda` pone ronda=2 en el titulo y `review --informe` la guarda.
+    let validados = dir1.parent().unwrap().join("validados.json");
+    let dir2 = f.raiz.join("veredicto-ronda-2");
+    let s = tc2::hallazgos::orden::orden(
+        &[
+            "veredicto".to_owned(),
+            "--salida".to_owned(),
+            dir2.display().to_string(),
+            "--hallazgos".to_owned(),
+            validados.display().to_string(),
+            "--ronda".to_owned(),
+            dir_ronda.join("ronda.json").display().to_string(),
+        ],
+        false,
+        tc2::i18n::Idioma::Es,
+    );
+    assert_eq!(s.codigo, 0, "{} {}", s.stdout, s.stderr);
+    let cabeza2 = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    let i = review_local(&g, &clon, &doble, &dir2);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let ruta = format!("TASK-001/revision/revision-ia-{}.json", &cabeza2[..12]);
+    let json = f.crudo(&bare, &["show", &format!("{}:{ruta}", estado::RAMA)]);
+    let leido: tc2::hallazgos::InformeTarea = serde_json::from_str(&json).unwrap();
+    assert_eq!((leido.ronda, leido.sha.as_str()), (2, cabeza2.as_str()));
+}
+
 /// TASK-209a, criterio 2 (integracion con Git real): `--informe` solo vale
 /// sin puertas declaradas, nunca por accidente. Sin configuracion en la
 /// base (el suelo, `ci`), `revision-no-local`; `local` con

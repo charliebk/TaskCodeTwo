@@ -60,6 +60,7 @@ use crate::contrato::{Informe, Resultado, Valor};
 use crate::estado::{self, Fallo, Operacion, como_orden};
 use crate::git::{self, Git};
 use crate::hallazgos::InformeTarea;
+use crate::hallazgos::ronda::{Modo as ModoRonda, anterior_local, modo_de_resumen};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::revision as txt;
 use crate::plataforma::{ModeloPuertas, Paso, Plataforma, RevisionPublicada, Rol};
@@ -378,6 +379,48 @@ fn revision_local(
     })
 }
 
+/// TASK-232 (friccion 15 de TASK-225): una revision local que no sube la
+/// ronda sobre la ultima guardada de otro commit (la `ligera` no la sube a
+/// proposito) es que se olvido `tc2 hallazgos ronda --local` antes de
+/// `veredicto`: `rechazada motivo=ronda-repetida`, con el arreglo, antes de
+/// escribir nada. La ronda anterior sale de la misma regla que la de
+/// `hallazgos ronda --local` ([`anterior_local`]); sin ninguna, nada que
+/// comparar.
+fn ronda_no_repetida(
+    vista: &dyn estado::Estado,
+    id: &str,
+    local: &RevisionPublicada,
+) -> Result<(), Informe> {
+    let Some(ronda) = crate::hallazgos::ronda_de_titulo(&local.titulo) else {
+        return Ok(());
+    };
+    if modo_de_resumen(&local.resumen) == Some(ModoRonda::Ligera) {
+        return Ok(());
+    }
+    let otros: Vec<InformeTarea> = guardar::informes_de_la_tarea(vista, id, Modo::Local)
+        .map_err(|f| f.informe(NOMBRE))?
+        .into_iter()
+        .map(|(_, i)| i)
+        .filter(|i| i.sha != local.sha)
+        .collect();
+    match anterior_local(&otros).0 {
+        Some(a) if ronda <= a.ronda => Err(Fallo::de_tarea(
+            "ronda-repetida",
+            Mensaje::nuevo(&txt::RONDA_REPETIDA)
+                .con("ronda", ronda.to_string())
+                .con("anterior", a.ronda.to_string())
+                .con("sha", crate::contrato::corto(&a.sha)),
+            id,
+        )
+        .informe(NOMBRE)
+        .con(
+            "arreglo",
+            format!("tc2 hallazgos ronda --tarea {id} --local --salida <carpeta>"),
+        )),
+        _ => Ok(()),
+    }
+}
+
 fn paso(e: &Entorno<'_>, id: &str, informe: Option<&Path>) -> Result<Informe, Informe> {
     let (g, dir, ahora) = (e.base.git, e.base.dir, e.base.ahora);
     // 1. Lo de ahora del remoto: el estado y la rama.
@@ -432,6 +475,9 @@ fn paso(e: &Entorno<'_>, id: &str, informe: Option<&Path>) -> Result<Informe, In
     let local = informe
         .map(|dir| revision_local((g, &principal), (id, &rama), modo, dir))
         .transpose()?;
+    if let Some(l) = &local {
+        ronda_no_repetida(&vista, id, l)?;
+    }
     let rutas: Option<Vec<String>> =
         git::ficheros_de_rama(g, &principal, NOMBRE, &git::en_origin(&base), &rama)
             .ok()
