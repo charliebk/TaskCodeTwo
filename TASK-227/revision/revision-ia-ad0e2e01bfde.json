@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "tarea": "TASK-227",
+  "pr": 9,
+  "sha": "ad0e2e01bfdea6a19f469325f54e29c7ec734875",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 0,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 0 MENOR; rechazados: 2; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 1 | 2 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/migrar/cadena_aplicar.rs",
+        "linea": 209,
+        "descripcion": "La comprobacion de H1 solo mira que rutas cambian: un commit --amend que retoca la propia config conserva padre, trailers y la unica ruta, y --deshacer borra la rama con el retoque de la persona diciendo deshecha=si.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "repo_con_tareas y --simular + --plan <hash> con la cadena sintetica: HEAD en actualizar/cadena",
+            "escribir .taskcode/config.yml con '---\\nformato: 3\\nmia: si\\n', git add -A, git commit --amend --no-edit",
+            "tc2 actualizar --deshacer"
+          ],
+          "fallo_esperado": "sale 'actualizar ok deshecha=si rama=develop', la config vuelve a formato: 2 y ninguna rama contiene el commit enmendado: el retoque se pierde"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
