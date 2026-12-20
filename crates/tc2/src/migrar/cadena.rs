@@ -54,6 +54,12 @@ pub enum ErrorCadena {
 }
 
 impl Cadena<'_> {
+    /// Si `n` es un formato 2.x anterior al de esta cadena: va por sus pasos y
+    /// no por la migracion de la 0.16 (por debajo de [`config::FORMATO_PRIMERO`]).
+    pub fn anterior(&self, n: u8) -> bool {
+        (config::FORMATO_PRIMERO..self.actual).contains(&n)
+    }
+
     /// Los pasos de `desde` hasta `actual`, en orden. Vacia si `desde` ya es
     /// el actual (o mayor). Una tabla mal formada es error aunque el hueco no
     /// caiga en esta ruta: un registro con un paso torcido no se fia.
@@ -220,6 +226,15 @@ pub(crate) mod prueba {
             actual: 3,
         };
         assert_eq!(c.ruta(2).err(), Some(ErrorCadena::Mal { desde: 2 }));
+    }
+
+    /// C4 de TASK-227: la tabla real queda vacia (el paso 2 a 3 y `PRUEBA`
+    /// solo existen bajo `cfg(test)`): ningun formato real sube todavia.
+    #[test]
+    fn tabla_real_vacia() {
+        assert!(REAL.pasos.is_empty());
+        assert_eq!(REAL.actual, FORMATO_ACTUAL);
+        assert!(!REAL.anterior(FORMATO_ACTUAL));
     }
 
     /// C1: la tabla real lleva desde la primera 2.x hasta el formato actual;

@@ -58,7 +58,9 @@ pub(super) fn validar(plan: &Plan, esperado: &str) -> Result<(), Informe> {
             .con("huecos-bloqueantes", n.clone())
             .diagnostico(Mensaje::nuevo(&txt::HUECOS_BLOQUEANTES).con("n", n)));
     }
-    if plan.config_2.is_none() {
+    // La cadena de formatos 2.x lleva su config en `plan.cadena`, no la de la
+    // 2.0 que declara `--config`.
+    if plan.cadena.is_none() && plan.config_2.is_none() {
         return Err(config_a_declarar(hash));
     }
     Ok(())
@@ -560,7 +562,7 @@ fn montar(g: &Git, principal: &Path, cerrojo: &Cerrojo) -> Result<(), Informe> {
 }
 
 /// `git switch` a `rama`, sin crearla desde el remoto.
-fn cambiar(g: &Git, principal: &Path, rama: &str) -> Result<(), Informe> {
+pub(super) fn cambiar(g: &Git, principal: &Path, rama: &str) -> Result<(), Informe> {
     git::exigir(
         g,
         principal,

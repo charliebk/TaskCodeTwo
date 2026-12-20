@@ -32,6 +32,7 @@
 pub mod adopcion;
 mod aplicar;
 mod cadena;
+mod cadena_aplicar;
 mod criterio;
 mod deshacer;
 pub mod formato2;
@@ -897,11 +898,9 @@ fn planificar_sobre(
     // es la del binario: una 2.x anterior va por la cadena; la que ya esta en
     // el formato de una cadena que no es la real (la de prueba) no tiene
     // esquema que `leer` conozca.
-    let formato = texto_config
-        .as_deref()
-        .and_then(|t| crate::config::formato_de(t).ok());
+    let formato = formato_del_texto(texto_config.as_deref());
     match (formato, texto_config.as_deref()) {
-        (Some(n), Some(texto)) if (crate::config::FORMATO_PRIMERO..cadena.actual).contains(&n) => {
+        (Some(n), Some(texto)) if cadena.anterior(n) => {
             return planificar_cadena(g, principal, comprobar_arbol, cadena, n, texto, plan);
         }
         (Some(n), _) if n == cadena.actual && cadena.actual != crate::config::FORMATO_ACTUAL => {
@@ -953,6 +952,23 @@ fn planificar_sobre(
     acciones.extend(adopcion(&textos, inventario, &mut plan)?);
     plan.acciones = acciones;
     Ok(plan)
+}
+
+/// El numero de `formato` del texto de la config, si lo tiene y se lee.
+fn formato_del_texto(texto: Option<&str>) -> Option<u8> {
+    texto.and_then(|t| crate::config::formato_de(t).ok())
+}
+
+/// Si la config de `HEAD` es de un formato 2.x anterior al de `cadena`: el
+/// plan de `--plan` es entonces de cadena ([`cadena_aplicar`]) y no de la
+/// migracion de la 0.16.
+fn es_de_cadena(g: &Git, principal: &Path, cadena: &cadena::Cadena<'_>) -> Result<bool, Informe> {
+    let Some(c) = git::commit_de(g, principal, NOMBRE, "HEAD")? else {
+        return Ok(false);
+    };
+    let vista = Vista::nueva(g, principal, Some(c)).map_err(|i| i.renombrado(NOMBRE))?;
+    let texto = texto_config(&vista)?;
+    Ok(formato_del_texto(texto.as_deref()).is_some_and(|n| cadena.anterior(n)))
 }
 
 /// El plan de la cadena de formatos 2.x: una accion `paso-formato` por paso,
@@ -1008,7 +1024,17 @@ fn rechazo_de_cadena(e: &cadena::ErrorCadena, desde: u8, actual: u8) -> Informe 
     use cadena::ErrorCadena as E;
     let rechazada = || Informe::nuevo(NOMBRE, Resultado::Rechazada);
     match e {
-        E::Hueco { falta } | E::Mal { desde: falta } => rechazada()
+        // H3 de la revision de TASK-226: una tabla mal formada es un error
+        // del propio tc2, no un salto que falte.
+        E::Mal { desde: falta } => rechazada()
+            .con("motivo", "tabla-mal-formada")
+            .con("desde", desde.to_string())
+            .con("falta", falta.to_string())
+            .diagnostico(
+                crate::i18n::Mensaje::nuevo(&txt::TABLA_MAL_FORMADA)
+                    .con("falta", falta.to_string()),
+            ),
+        E::Hueco { falta } => rechazada()
             .con("motivo", "salto-no-soportado")
             .con("desde", desde.to_string())
             .con("falta", falta.to_string())
@@ -1232,15 +1258,6 @@ fn orden_con(
         Ok(r) => r,
         Err(i) => return i.salida_en(json, idioma),
     };
-    // La aplicacion de la cadena es de la TASK-227: aqui un plan de cadena
-    // con `--plan` se rechaza antes de `aplicar::validar` y sin escribir.
-    if plan.cadena.is_some() && matches!(modo, Some(Modo::Plan(_))) {
-        return Informe::nuevo(NOMBRE, Resultado::Rechazada)
-            .con("motivo", "cadena-sin-aplicar")
-            .con("plan", plan.hash())
-            .diagnostico(&txt::CADENA_SIN_APLICAR)
-            .salida_en(json, idioma);
-    }
     if let (Some(Modo::Plan(esperado)), Some(a)) = (modo, &aplicacion) {
         return orden_plan(g, a, &plan, &esperado, json, idioma);
     }
@@ -1256,7 +1273,7 @@ fn planificar_orden(
     cadena: &cadena::Cadena<'_>,
 ) -> Result<(Option<Modo>, Plan, Option<Aplicacion>), Informe> {
     let aplicacion = match o.modo {
-        Some(Modo::Plan(_)) => Some(preparar_aplicacion(g, dir)?),
+        Some(Modo::Plan(_)) => Some(preparar_aplicacion(g, dir, cadena)?),
         _ => None,
     };
     let inventario = match &o.inventario {
@@ -1371,9 +1388,33 @@ struct Aplicacion {
 /// migracion terminada solo reintenta el push ([`aplicar::reintentar`],
 /// TASK-199) y sale `sin-cambios motivo=terminada` si no queda nada que
 /// publicar; otro se deshace y sale `rechazada motivo=no-reanudable` (el `Err` es la
-/// salida de la orden).
-fn preparar_aplicacion(g: &Git, dir: &Path) -> Result<Aplicacion, Informe> {
+/// salida de la orden). Con una config 2.x de un formato anterior al de
+/// `cadena` (TASK-227) el marcador no se lee ni se clasifica: si hay uno de
+/// la 0.16, `rechazada motivo=migracion-pendiente` sin tocarlo; si no, la
+/// aplicacion no tiene nada que reanudar.
+fn preparar_aplicacion(
+    g: &Git,
+    dir: &Path,
+    cadena: &cadena::Cadena<'_>,
+) -> Result<Aplicacion, Informe> {
     let (principal, comun, cerrojo) = abrir_clon(g, dir)?;
+    if es_de_cadena(g, &principal, cadena)? {
+        let ruta = marcador::ruta(&comun);
+        if ruta.exists() {
+            return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+                .con("motivo", "migracion-pendiente")
+                .diagnostico(
+                    crate::i18n::Mensaje::nuevo(&txt::MIGRACION_PENDIENTE)
+                        .con("ruta", ruta.display().to_string()),
+                ));
+        }
+        return Ok(Aplicacion {
+            principal,
+            comun,
+            cerrojo,
+            reanudable: None,
+        });
+    }
     let reanudable = match marcador::leer(&comun)? {
         None => None,
         Some(m) => match aplicar::clasificar(g, &principal, m)? {
@@ -1448,13 +1489,15 @@ fn orden_plan(
                 .con("plan", plan.hash()),
         )
     } else {
-        let aplicado = aplicar::validar(plan, esperado)
-            .and_then(|()| con_remoto(g, &a.principal))
-            .and_then(|()| match &a.reanudable {
+        // La cadena de formatos no publica: ni `origin` ni marcador.
+        let aplicado = aplicar::validar(plan, esperado).and_then(|()| match &plan.cadena {
+            Some(c) => cadena_aplicar::ejecutar(g, &a.principal, plan, c),
+            None => con_remoto(g, &a.principal).and_then(|()| match &a.reanudable {
                 None => aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan),
                 Some((m, _)) if m.plan != esperado => Err(plan_distinto(&m.plan, esperado)),
                 Some((m, h)) => aplicar::reanudar(g, &a.principal, &a.comun, &a.cerrojo, m, h),
-            });
+            }),
+        });
         match aplicado {
             Err(i) => (aplicar::causas(plan, &i), i),
             Ok(i) if a.reanudable.is_some() => (Vec::new(), i.con("reanudada", "si")),
@@ -1729,8 +1772,8 @@ mod tests {
 
     /// C2 de TASK-226: `--simular` de un proyecto 2.x anterior lista el paso
     /// y la config final, da la misma salida (y el mismo hash) dos veces y
-    /// no escribe nada; `--plan` con ese hash se rechaza sin escribir
-    /// (`cadena-sin-aplicar`, la aplicacion es de la TASK-227).
+    /// no escribe nada (la aplicacion con `--plan`, en los tests de
+    /// TASK-227 de mas abajo).
     #[test]
     fn simular_cadena_sin_escribir() {
         let (d, g, r) = repo_con_config("simular", "---\nformato: 2\n");
@@ -1753,15 +1796,6 @@ mod tests {
                 "actualizar ok simulado=si desde=2 hasta=3 pasos=1 precondiciones=0 plan="
             ),
             "{fin}"
-        );
-        assert_eq!(huella_del_repo(&d, &r), antes);
-        let hash = fin.rsplit("plan=").next().unwrap();
-        let p = correr(&g, &r, &["--plan", hash], &cadena::prueba::SINTETICA);
-        assert_eq!(p.codigo, Resultado::Rechazada.codigo(), "{}", p.stdout);
-        assert!(
-            p.stdout.contains("motivo=cadena-sin-aplicar"),
-            "{}",
-            p.stdout
         );
         assert_eq!(huella_del_repo(&d, &r), antes);
     }
@@ -1843,5 +1877,375 @@ mod tests {
             s.stdout,
             format!("actualizar sin-cambios formato=2 plan={}\n", plan.hash())
         );
+    }
+
+    // ---- TASK-227: aplicar y deshacer la cadena 2.x (cadena sintetica 2 a 3).
+
+    const SINT: &cadena::Cadena<'static> = &cadena::prueba::SINTETICA;
+
+    /// [`repo_con_config`] en formato 2 y una rama `taskcodetwo/tareas` con
+    /// un `TASK-001/tarea.md`, de vuelta en `develop`.
+    fn repo_con_tareas(nombre: &str) -> (crate::git::prueba::Carpeta, Git, PathBuf) {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_config(nombre, "---\nformato: 2\n");
+        sh(&d, &r, &["switch", "-q", "--orphan", "taskcodetwo/tareas"]).unwrap();
+        std::fs::create_dir_all(r.join("TASK-001")).unwrap();
+        std::fs::write(
+            r.join("TASK-001/tarea.md"),
+            "---\nid: TASK-001\n---\ncuerpo\n",
+        )
+        .unwrap();
+        sh(&d, &r, &["add", "-A"]).unwrap();
+        sh(&d, &r, &["commit", "-q", "-m", "estado"]).unwrap();
+        sh(&d, &r, &["switch", "-q", "develop"]).unwrap();
+        (d, g, r)
+    }
+
+    /// El hash que da `--simular` (la ultima linea).
+    fn hash_simulado(g: &Git, r: &Path) -> String {
+        let s = correr(g, r, &["--simular"], SINT);
+        let fin = s.stdout.lines().last().unwrap().to_owned();
+        fin.rsplit("plan=").next().unwrap().to_owned()
+    }
+
+    /// `--simular` y `--plan <hash>`: la salida de la aplicacion.
+    fn aplicar_cadena(g: &Git, r: &Path) -> Salida {
+        let h = hash_simulado(g, r);
+        correr(g, r, &["--plan", &h], SINT)
+    }
+
+    /// C1 de TASK-227: de la 2.0 a la 2.1 de prueba con `--simular` y
+    /// `--plan <hash>`, sin otra intervencion: HEAD en `actualizar/cadena`,
+    /// la config convertida byte a byte, solo ella cambia respecto a la base
+    /// y la rama de estado (tareas e IDs) ni se toca.
+    #[test]
+    fn cadena_2_a_3_sin_intervencion() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-aplicar");
+        let base = sh(&d, &r, &["rev-parse", "HEAD"]).unwrap();
+        let estado = sh(&d, &r, &["rev-parse", "taskcodetwo/tareas"]).unwrap();
+        let tarea = sh(
+            &d,
+            &r,
+            &["rev-parse", "taskcodetwo/tareas:TASK-001/tarea.md"],
+        )
+        .unwrap();
+        let hash = hash_simulado(&g, &r);
+        let s = correr(&g, &r, &["--plan", &hash], SINT);
+        assert_eq!(s.codigo, Resultado::Ok.codigo(), "{}", s.stdout);
+        assert_eq!(
+            s.stdout.lines().last().unwrap(),
+            format!("actualizar ok desde=2 hasta=3 rama=actualizar/cadena plan={hash}")
+        );
+        let rama = sh(&d, &r, &["symbolic-ref", "--short", "HEAD"]).unwrap();
+        assert_eq!(rama, "actualizar/cadena");
+        assert_eq!(std::fs::read(r.join(CONFIG)).unwrap(), b"---\nformato: 3\n");
+        let cambiados = sh(&d, &r, &["diff", "--name-only", &base, "HEAD"]).unwrap();
+        assert_eq!(cambiados, CONFIG);
+        assert_eq!(
+            sh(&d, &r, &["rev-parse", "taskcodetwo/tareas"]).unwrap(),
+            estado
+        );
+        assert_eq!(
+            sh(
+                &d,
+                &r,
+                &["rev-parse", "taskcodetwo/tareas:TASK-001/tarea.md"]
+            )
+            .unwrap(),
+            tarea
+        );
+        // `develop` sigue en la base y el commit lleva el estado en trailers.
+        assert_eq!(sh(&d, &r, &["rev-parse", "develop"]).unwrap(), base);
+        let msg = sh(&d, &r, &["log", "-1", "--format=%B"]).unwrap();
+        assert!(msg.starts_with("taskcodetwo: formato 2 a 3\n"), "{msg}");
+        for t in [
+            format!("Actualizado-desde: {base}"),
+            "Rama-previa: develop".to_owned(),
+            format!("Plan: {hash}"),
+        ] {
+            assert!(msg.lines().any(|l| l == t), "{t}: {msg}");
+        }
+        assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
+    }
+
+    /// C1 de TASK-227 (decision de Carlos): con un marcador de la 0.16 la
+    /// cadena no se aplica, sale `migracion-pendiente` y ni el marcador ni
+    /// nada mas se tocan (ni se lee: vale cualquier contenido).
+    #[test]
+    fn marcador_016_viejo_no_se_toca() {
+        let (d, g, r) = repo_con_tareas("c227-marcador");
+        let ruta = marcador::ruta(&r.join(".git"));
+        std::fs::create_dir_all(ruta.parent().unwrap()).unwrap();
+        std::fs::write(&ruta, "no es json\n").unwrap();
+        let antes = huella_del_repo(&d, &r);
+        let s = aplicar_cadena(&g, &r);
+        assert_eq!(s.codigo, Resultado::Rechazada.codigo(), "{}", s.stdout);
+        assert!(
+            s.stdout.contains("motivo=migracion-pendiente"),
+            "{}",
+            s.stdout
+        );
+        assert_eq!(std::fs::read_to_string(&ruta).unwrap(), "no es json\n");
+        assert_eq!(huella_del_repo(&d, &r), antes);
+        // `--deshacer` con ese marcador sigue siendo el de la migracion.
+        let u = correr(&g, &r, &["--deshacer"], SINT);
+        assert!(
+            u.stdout.contains("motivo=sin-migracion") || u.stdout.contains("marcador-invalido"),
+            "{}",
+            u.stdout
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
+    }
+
+    /// C2 de TASK-227: tras `--plan` y `--deshacer` el repo vuelve a ser el
+    /// de antes de `--simular` (refs, HEAD, config y estado), sin rama.
+    #[test]
+    fn deshacer_vuelve_byte_a_byte() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-deshacer");
+        let antes = huella_del_repo(&d, &r);
+        let a = aplicar_cadena(&g, &r);
+        assert_eq!(a.codigo, Resultado::Ok.codigo(), "{}", a.stdout);
+        assert_ne!(huella_del_repo(&d, &r), antes);
+        let u = correr(&g, &r, &["--deshacer"], SINT);
+        assert_eq!(u.codigo, Resultado::Ok.codigo(), "{}", u.stdout);
+        assert_eq!(u.stdout, "actualizar ok deshecha=si rama=develop\n");
+        assert_eq!(huella_del_repo(&d, &r), antes);
+        assert_eq!(
+            sh(&d, &r, &["branch", "--list", "actualizar/cadena"]).unwrap(),
+            ""
+        );
+    }
+
+    /// C2 de TASK-227: si el `switch` falla (aqui, con un `index.lock`
+    /// ajeno), la rama se borra y el repo queda como estaba:
+    /// `vuelta-atras=hecha`.
+    #[test]
+    fn cambio_fallido_vuelve_atras() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-fallo");
+        let antes = huella_del_repo(&d, &r);
+        let hash = hash_simulado(&g, &r);
+        // Un `index.lock` ajeno: `commit-tree` y `branch` no usan el indice
+        // del repo, pero el `switch` si, y falla sin tocar el arbol.
+        let cerrojo = r.join(".git").join("index.lock");
+        std::fs::write(&cerrojo, "").unwrap();
+        let s = correr(&g, &r, &["--plan", &hash], SINT);
+        std::fs::remove_file(&cerrojo).unwrap();
+        assert_ne!(s.codigo, Resultado::Ok.codigo(), "{}", s.stdout);
+        assert!(s.stdout.contains("vuelta-atras=hecha"), "{}", s.stdout);
+        assert_eq!(
+            sh(&d, &r, &["branch", "--list", "actualizar/cadena"]).unwrap(),
+            ""
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
+    }
+
+    /// C2 de TASK-227: una rama `actualizar/cadena` ya presente (un corte
+    /// tras crearla) se rechaza sin escribir y `--deshacer` la limpia.
+    #[test]
+    fn corte_tras_crear_la_rama() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-corte");
+        let inicial = huella_del_repo(&d, &r);
+        // Un corte entre `branch` y `switch`: la rama esta, HEAD no.
+        assert_eq!(aplicar_cadena(&g, &r).codigo, Resultado::Ok.codigo());
+        sh(&d, &r, &["switch", "-q", "develop"]).unwrap();
+        let cortado = huella_del_repo(&d, &r);
+        let s = aplicar_cadena(&g, &r);
+        assert_eq!(s.codigo, Resultado::Rechazada.codigo(), "{}", s.stdout);
+        assert!(
+            s.stdout.contains("motivo=rama-cadena-previa"),
+            "{}",
+            s.stdout
+        );
+        assert_eq!(huella_del_repo(&d, &r), cortado);
+        let u = correr(&g, &r, &["--deshacer"], SINT);
+        assert_eq!(u.codigo, Resultado::Ok.codigo(), "{}", u.stdout);
+        assert_eq!(huella_del_repo(&d, &r), inicial);
+    }
+
+    /// C2 de TASK-227 (riesgo de perdida de trabajo): `--deshacer` no borra
+    /// una cadena con cambios, mergeada, sacada en otro worktree o con el
+    /// arbol sucio, y no toca nada; con la rama limpia de nuevo, la borra.
+    #[test]
+    fn deshacer_no_borra_trabajo() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-trabajo");
+        let base = sh(&d, &r, &["rev-parse", "HEAD"]).unwrap();
+        assert_eq!(aplicar_cadena(&g, &r).codigo, Resultado::Ok.codigo());
+        let punta = sh(&d, &r, &["rev-parse", "HEAD"]).unwrap();
+        let rechaza = |motivo: &str| {
+            let antes = huella_del_repo(&d, &r);
+            let u = correr(&g, &r, &["--deshacer"], SINT);
+            assert_eq!(
+                u.codigo,
+                Resultado::Rechazada.codigo(),
+                "{motivo}: {}",
+                u.stdout
+            );
+            assert!(
+                u.stdout.contains(&format!("motivo={motivo}")),
+                "{motivo}: {}",
+                u.stdout
+            );
+            assert_eq!(huella_del_repo(&d, &r), antes, "{motivo}");
+        };
+        // Arbol sucio.
+        std::fs::write(r.join("suelto.txt"), "a medias\n").unwrap();
+        rechaza("arbol-sucio");
+        std::fs::remove_file(r.join("suelto.txt")).unwrap();
+        // Un commit encima de la cadena.
+        std::fs::write(r.join("nuevo.txt"), "trabajo\n").unwrap();
+        sh(&d, &r, &["add", "-A"]).unwrap();
+        sh(&d, &r, &["commit", "-q", "-m", "trabajo"]).unwrap();
+        rechaza("cadena-con-cambios");
+        sh(&d, &r, &["reset", "-q", "--hard", &punta]).unwrap();
+        // Sacada en otro worktree.
+        sh(&d, &r, &["switch", "-q", "develop"]).unwrap();
+        let otro = d.join("otro");
+        sh(
+            &d,
+            &r,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                otro.to_str().unwrap(),
+                "actualizar/cadena",
+            ],
+        )
+        .unwrap();
+        rechaza("rama-en-uso");
+        sh(&d, &r, &["worktree", "remove", otro.to_str().unwrap()]).unwrap();
+        // Ya en `origin/develop`.
+        sh(
+            &d,
+            &r,
+            &["update-ref", "refs/remotes/origin/develop", &punta],
+        )
+        .unwrap();
+        rechaza("cadena-mergeada");
+        sh(&d, &r, &["update-ref", "-d", "refs/remotes/origin/develop"]).unwrap();
+        // Ya en la rama previa.
+        sh(&d, &r, &["merge", "-q", "--ff-only", "actualizar/cadena"]).unwrap();
+        rechaza("cadena-mergeada");
+        sh(&d, &r, &["reset", "-q", "--hard", &base]).unwrap();
+        // Una rama sin los trailers de tc2 no es la que dejo la cadena.
+        sh(
+            &d,
+            &r,
+            &["update-ref", "-d", "refs/heads/actualizar/cadena"],
+        )
+        .unwrap();
+        sh(&d, &r, &["branch", "actualizar/cadena", &base]).unwrap();
+        rechaza("cadena-con-cambios");
+        // Con la cadena de verdad y todo en orden, se borra.
+        sh(
+            &d,
+            &r,
+            &["update-ref", "-d", "refs/heads/actualizar/cadena"],
+        )
+        .unwrap();
+        sh(&d, &r, &["branch", "actualizar/cadena", &punta]).unwrap();
+        let u = correr(&g, &r, &["--deshacer"], SINT);
+        assert_eq!(u.codigo, Resultado::Ok.codigo(), "{}", u.stdout);
+        assert_eq!(
+            sh(&d, &r, &["branch", "--list", "actualizar/cadena"]).unwrap(),
+            ""
+        );
+    }
+
+    /// C2 de TASK-227: con el arbol sucio, `--plan` rechaza por
+    /// `precondicion` sin escribir (la cadena pasa por `validar`).
+    #[test]
+    fn cadena_con_arbol_sucio_no_aplica() {
+        let (d, g, r) = repo_con_tareas("c227-sucio");
+        std::fs::write(r.join("suelto.txt"), "a medias\n").unwrap();
+        let antes = huella_del_repo(&d, &r);
+        let s = aplicar_cadena(&g, &r);
+        assert_eq!(s.codigo, Resultado::Rechazada.codigo(), "{}", s.stdout);
+        assert!(s.stdout.contains("motivo=precondicion"), "{}", s.stdout);
+        assert_eq!(huella_del_repo(&d, &r), antes);
+    }
+
+    /// C3 de TASK-227: una segunda aplicacion dice `sin-cambios` y no crea
+    /// commits ni mueve refs.
+    #[test]
+    fn segunda_aplicacion_sin_cambios() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-segunda");
+        let hash = hash_simulado(&g, &r);
+        assert_eq!(
+            correr(&g, &r, &["--plan", &hash], SINT).codigo,
+            Resultado::Ok.codigo()
+        );
+        let commits = sh(&d, &r, &["rev-list", "--all", "--count"]).unwrap();
+        let antes = huella_del_repo(&d, &r);
+        let nuevo = hash_simulado(&g, &r);
+        for h in [&hash, &nuevo] {
+            let s = correr(&g, &r, &["--plan", h], SINT);
+            assert_eq!(s.codigo, Resultado::SinCambios.codigo(), "{}", s.stdout);
+            assert!(
+                s.stdout
+                    .starts_with("actualizar sin-cambios formato=3 plan="),
+                "{}",
+                s.stdout
+            );
+        }
+        assert_eq!(
+            sh(&d, &r, &["rev-list", "--all", "--count"]).unwrap(),
+            commits
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
+    }
+
+    /// H1 de la revision de TASK-226: la accion `config-formato` lleva el
+    /// formato final y el hash de la config convertida (no el de la de
+    /// partida), que es lo que ata el plan a lo que se escribe.
+    #[test]
+    fn config_formato_lleva_hash_y_formato() {
+        let (_d, g, r) = repo_con_config("c227-hash", "---\nformato: 2\n");
+        let s = correr(&g, &r, &["--simular"], SINT);
+        let hash = distribucion::sha256::hex(b"---\nformato: 3\n");
+        let linea = format!(
+            "accion ruta=.taskcode/config.yml clase=config-formato dueno=taskcodetwo decision=escribir formato=3 hash={hash}\n"
+        );
+        assert!(s.stdout.contains(&linea), "{}", s.stdout);
+    }
+
+    /// H2 de la revision de TASK-226: una config `formato: 1` es de la 0.16
+    /// y sigue su ruta; no entra en la cadena (`FORMATO_PRIMERO`).
+    #[test]
+    fn formato_1_sigue_la_ruta_016() {
+        let (_d, g, r) = repo_con_config("c227-f1", "---\nformato: 1\n");
+        let s = correr(&g, &r, &["--simular"], SINT);
+        assert!(!s.stdout.contains("salto-no-soportado"), "{}", s.stdout);
+        assert!(!s.stdout.contains("paso-formato"), "{}", s.stdout);
+        assert!(s.stdout.contains("motivo=config-016"), "{}", s.stdout);
+    }
+
+    /// H3 de la revision de TASK-226: una tabla mal formada es
+    /// `tabla-mal-formada`, no un `salto-no-soportado` que dice que falta un
+    /// paso que si esta.
+    #[test]
+    fn tabla_mal_formada_tiene_su_motivo() {
+        let (d, g, r) = repo_con_config("c227-mal", "---\nformato: 2\n");
+        let antes = huella_del_repo(&d, &r);
+        let doble = [cadena::prueba::PASO_2_3, cadena::prueba::PASO_2_3];
+        let c = cadena::Cadena {
+            pasos: &doble,
+            actual: 3,
+        };
+        let s = correr(&g, &r, &["--simular"], &c);
+        assert_eq!(s.codigo, Resultado::Rechazada.codigo(), "{}", s.stdout);
+        assert!(
+            s.stdout
+                .starts_with("actualizar rechazada motivo=tabla-mal-formada desde=2 falta=2"),
+            "{}",
+            s.stdout
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
     }
 }

@@ -53,6 +53,11 @@ struct Merge {
 /// Las dos fases con el cerrojo del clon tomado hasta el final.
 fn ejecutar(g: &Git, dir: &Path) -> Result<Informe, Informe> {
     let (principal, comun, _cerrojo) = abrir_clon(g, dir)?;
+    // La cadena de formatos 2.x (TASK-227), solo sin marcador de la 0.16:
+    // con el, `--deshacer` es el de la migracion como hasta ahora.
+    if super::cadena_aplicar::hay_cadena(g, &principal)? && !marcador::ruta(&comun).exists() {
+        return super::cadena_aplicar::deshacer(g, &principal);
+    }
     let (m, estado, merge) = leer(g, &principal, &comun)?;
     // Fase 1: solo objetos.
     let (revert, nuevo) = revertir(g, &principal, &merge)?;

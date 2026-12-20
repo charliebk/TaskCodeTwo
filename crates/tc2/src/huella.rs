@@ -43,6 +43,12 @@ pub const RAMA_FORMATO_2: &str = "actualizar/formato-2";
 /// la borra (F1-5).
 pub const RAMA_DESHACER: &str = "actualizar/deshacer";
 
+/// Rama local que deja `tc2 actualizar --plan` al aplicar la cadena de
+/// formatos 2.x (TASK-227): sin publicar, y `--deshacer` la borra antes del
+/// merge. Es una [`crate::git::RamaPropia`] porque `tc2` la borra con el SHA
+/// que dejo.
+pub const RAMA_CADENA: &str = "actualizar/cadena";
+
 /// Prefijo de las unicas refs que escribe la 2.0 (y `update-ref` acepta).
 pub const PREFIJO_REFS: &str = concat!("refs/", nombre!(), "/");
 
