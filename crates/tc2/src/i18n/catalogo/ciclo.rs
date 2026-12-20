@@ -60,8 +60,8 @@ crate::i18n::textos! {
         en: "Adds a 4D self-review line to ## Autorrevision of a task in progress or under review.",
     }
     LINEA_4D_INVALIDA {
-        es: "la linea no tiene la forma de la autorrevision 4D: `- 4D — <sha>: ... N tests mutados` (o `- 4D ronda K — ...`, `- 4D menores — ...`)",
-        en: "the line does not have the 4D self-review form: `- 4D — <sha>: ... N tests mutados` (or `- 4D ronda K — ...`, `- 4D menores — ...`)",
+        es: "la linea no tiene la forma de la autorrevision 4D (falla la parte {parte}): `- 4D — <sha>: <detalle libre, con parentesis si quieres> N tests mutados` (o `- 4D ronda K — ...`, `- 4D menores — ...`), p. ej. `- 4D — e4dd026f: usos buscados (helper X), 2 tests mutados`",
+        en: "the line does not have the 4D self-review form (part {parte} fails): `- 4D — <sha>: <free detail, parentheses allowed> N tests mutados` (or `- 4D ronda K — ...`, `- 4D menores — ...`), e.g. `- 4D — e4dd026f: usos buscados (helper X), 2 tests mutados`",
     }
     USO_MODELOS {
         es: "uso: modelos [--json] TASK-NNN",

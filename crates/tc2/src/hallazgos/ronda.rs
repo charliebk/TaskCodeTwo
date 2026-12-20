@@ -9,7 +9,9 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use super::{AceptadoDe, Dictamen, VERSION, celdas, dictamen_publicado, fila, ronda_de_titulo};
+use super::{
+    AceptadoDe, Dictamen, InformeTarea, VERSION, celdas, dictamen_publicado, fila, ronda_de_titulo,
+};
 
 /// Como se revisa esta ronda.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -221,6 +223,68 @@ pub fn anterior(check: &CheckRun, aceptados: Vec<AceptadoDe>) -> Option<Anterior
     })
 }
 
+/// La ronda anterior de una revision local (TASK-232, friccion 15 de
+/// TASK-225), sacada de los informes guardados de la tarea
+/// (`TASK-NNN/revision/revision-ia-<sha12>.json`) en vez de los check-runs:
+/// la misma regla que [`anterior`] y [`elegir`] (solo `rojo` o `verde`, un
+/// SHA valido, solo los abiertos; una ronda `ligera` no sirve de base y deja
+/// `ligera_pendiente` si es de la ronda de la base o posterior). Entre los de
+/// la ronda mas alta (una revision local guardaba siempre la ronda 1: los
+/// hay empatados) gana el commit del que los demas son ancestros, segun
+/// `es_ancestro(a, b)` (`Some(true)` si `a` es ancestro de `b`). Si no se
+/// puede decidir (rama reescrita, git falla), falla en cerrado: el que tiene
+/// mas abiertos, y a igualdad el de mayor sha, para que no dependa del orden
+/// de la lista. `(None, false)` sin ninguno.
+pub fn anterior_local(
+    informes: &[InformeTarea],
+    es_ancestro: &dyn Fn(&str, &str) -> Option<bool>,
+) -> (Option<Anterior>, bool) {
+    let ligera = |i: &InformeTarea| modo_de_resumen(&i.resumen) == Some(Modo::Ligera);
+    let validos: Vec<&InformeTarea> = informes
+        .iter()
+        .filter(|i| {
+            matches!(i.veredicto, Dictamen::Rojo | Dictamen::Verde)
+                && crate::git::es_sha(&i.sha)
+                && !ligera(i)
+        })
+        .collect();
+    let Some(alta) = validos.iter().map(|i| i.ronda).max() else {
+        return (None, false);
+    };
+    let empatados: Vec<&InformeTarea> = validos.into_iter().filter(|i| i.ronda == alta).collect();
+    let abiertos = |i: &InformeTarea| i.aceptados.iter().filter(|a| a.abierto()).count();
+    let b = empatados
+        .iter()
+        .find(|c| {
+            empatados
+                .iter()
+                .all(|o| o.sha == c.sha || es_ancestro(&o.sha, &c.sha) == Some(true))
+        })
+        .or_else(|| {
+            empatados
+                .iter()
+                .max_by_key(|c| (abiertos(c), c.sha.as_str()))
+        })
+        .copied();
+    let Some(b) = b else {
+        return (None, false);
+    };
+    let ligera_pendiente = informes.iter().any(|i| ligera(i) && i.ronda >= b.ronda);
+    (
+        Some(Anterior {
+            ronda: b.ronda,
+            sha: b.sha.clone(),
+            dictamen: b.veredicto,
+            abiertos: b
+                .aceptados
+                .iter()
+                .filter(|a| a.abierto())
+                .cloned()
+                .collect(),
+        }),
+        ligera_pendiente,
+    )
+}
 /// La ronda siguiente a `anterior` (F6-6, decisiones 4 a 6 del plan de
 /// TASK-052), con `cambiados` los ficheros del diff desde el commit
 /// anterior, `tope` el tope efectivo de rondas y `ligera_pendiente` si desde
@@ -412,6 +476,93 @@ mod tests {
 
     fn ids(v: &[AceptadoDe]) -> Vec<&str> {
         v.iter().map(|x| x.hallazgo.id.as_str()).collect()
+    }
+
+    fn informe(
+        sha: &str,
+        ronda: u32,
+        v: Dictamen,
+        resumen: &str,
+        ab: Vec<AceptadoDe>,
+    ) -> InformeTarea {
+        InformeTarea::nuevo("TASK-001", (1, sha, ronda), ("failure", v), resumen, ab).local()
+    }
+
+    /// TASK-232, criterio 2 (unitario): la ronda anterior local sale del
+    /// informe guardado de la ronda mas alta, con la misma regla que la del
+    /// check: solo `rojo` o `verde` con SHA, solo los abiertos; una `ligera`
+    /// no es base y deja `ligera_pendiente`; sin informes, nada.
+    #[test]
+    fn la_ronda_anterior_local_sale_de_los_informes_guardados() {
+        assert_eq!(anterior_local(&[], &|_, _| None), (None, false));
+        let (sa, sb, sc) = ("a".repeat(40), "b".repeat(40), "c".repeat(40));
+        let abierto = a("I1", "IMPORTANTE", "src/x.rs");
+        let r1 = informe(&sa, 1, Dictamen::Rojo, "", vec![abierto.clone()]);
+        // Una ronda 2 incompleta no es base: la ronda 1 sigue siendo la anterior.
+        let inc = informe(&sb, 2, Dictamen::Incompleta, "", vec![]);
+        let (p, lp) = anterior_local(&[r1.clone(), inc], &|_, _| None);
+        let p = p.unwrap_or_else(|| panic!("sin anterior"));
+        assert_eq!(
+            (p.ronda, p.sha.as_str(), p.dictamen),
+            (1, sa.as_str(), Dictamen::Rojo)
+        );
+        assert_eq!((ids(&p.abiertos), lp), (vec!["I1"], false));
+        // La ronda mas alta gana al orden de la lista; un sha que no es SHA no vale.
+        let r2 = informe(&sb, 2, Dictamen::Verde, "", vec![]);
+        let mala = informe("zz", 9, Dictamen::Rojo, "", vec![abierto]);
+        let (p, _) = anterior_local(&[r2, r1.clone(), mala], &|_, _| None);
+        assert_eq!(
+            p.map(|p| (p.ronda, p.sha, p.abiertos.len())),
+            Some((2, sb.clone(), 0))
+        );
+        // Una ligera de la ronda de la base: no es base y pone `ligera_pendiente`.
+        let ligera = informe(
+            &sc,
+            1,
+            Dictamen::Verde,
+            "Ronda 1 (ligera): sin modelo\n",
+            vec![],
+        );
+        let (p, lp) = anterior_local(&[r1, ligera], &|_, _| None);
+        assert_eq!((p.map(|p| p.sha), lp), (Some(sa), true));
+    }
+
+    /// TASK-232 (H1 de la revision 1, unitario): dos informes de la misma
+    /// ronda (las revisiones locales de antes guardaban todas la ronda 1)
+    /// los desempata la ascendencia, no el orden de la lista: gana el commit
+    /// del que el otro es ancestro. Sin poder decidir, falla en cerrado: el
+    /// de mas abiertos. En los dos ordenes de la lista, lo mismo.
+    #[test]
+    fn la_ronda_anterior_local_empatada_se_desempata_por_ascendencia() {
+        let (viejo, nuevo) = ("1".repeat(40), "f".repeat(40));
+        let abierto = a("I9", "IMPORTANTE", "src/x.rs");
+        let con_abierto = informe(&viejo, 1, Dictamen::Rojo, "", vec![abierto]);
+        let sin_abiertos = informe(&nuevo, 1, Dictamen::Verde, "", vec![]);
+        let elegido = |lista: &[InformeTarea], oraculo: &dyn Fn(&str, &str) -> Option<bool>| {
+            anterior_local(lista, oraculo)
+                .0
+                .map(|p| (p.sha, p.abiertos.len()))
+        };
+        let (v, n) = (viejo.clone(), nuevo.clone());
+        // El rojo es el mas reciente (el verde es su ancestro): gana con su abierto.
+        let rojo_mas_reciente = |a: &str, b: &str| Some(a == n && b == v);
+        // El verde es el mas reciente: gana, sin abiertos.
+        let verde_mas_reciente = |a: &str, b: &str| Some(a == v && b == n);
+        for orden in [
+            [con_abierto.clone(), sin_abiertos.clone()],
+            [sin_abiertos.clone(), con_abierto.clone()],
+        ] {
+            assert_eq!(
+                elegido(&orden, &rojo_mas_reciente),
+                Some((viejo.clone(), 1))
+            );
+            assert_eq!(
+                elegido(&orden, &verde_mas_reciente),
+                Some((nuevo.clone(), 0))
+            );
+            // Sin poder decidir: el de mas abiertos.
+            assert_eq!(elegido(&orden, &|_, _| None), Some((viejo.clone(), 1)));
+        }
     }
 
     /// F6-6, criterio 2 (unitario): las reglas de la decision de la ronda

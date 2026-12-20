@@ -38,11 +38,19 @@ dice la linea. No decide ninguna fase ni ninguna parada; las decide el CLI
      `revision-ia=local`): el head de la rama esta sin revisar y no hay
      check que esperar. Lanza un agente revisor distinto del que implemento
      por cada skill de `revisoras`, con el modelo `modelo`, sobre el diff de
-     `worktree` contra su base y el plan de `plan`. Valida la respuesta de
-     cada uno con `tc2 hallazgos validar --respuesta <fichero> --diff
-     <diff> --revisora <skill> --salida <validados.json>`, junta el
+     `worktree` contra su base y el plan de `plan`. Si la tarea ya tiene un
+     informe local guardado (una ronda anterior), antes lanza `tc2 hallazgos
+     ronda --tarea TASK-NNN --local --salida <ronda>` (saca la ronda y los
+     abiertos de ese informe, sin CI) y `tc2 hallazgos abiertos --ronda
+     <ronda>/ronda.json --detalle <detalle.json> --salida <ronda>`: los
+     `abiertos-<i>.md` van a cada revisora con `tc2 hallazgos prompt
+     --abiertos`, y `abiertos-<i>.json` a `validar --abiertos`. Valida la
+     respuesta de cada uno con `tc2 hallazgos validar --respuesta <fichero>
+     --diff <diff> --revisora <skill> --salida <validados.json>`, junta el
      veredicto con `tc2 hallazgos veredicto --salida <dir> --hallazgos
-     <validados.json...>` y guardalo con `tc2 review TASK-NNN --informe
+     <validados.json...>` (con `--ronda <ronda>/ronda.json` si hubo ronda
+     anterior: sin el, `review --informe` rechaza con `ronda-repetida`) y
+     guardalo con `tc2 review TASK-NNN --informe
      <dir>` (todo fuera del repo). No toques el codigo y nunca merges: el
      merge lo hace la persona. Despues repite: el siguiente `tc2 auto` lee
      ese informe.

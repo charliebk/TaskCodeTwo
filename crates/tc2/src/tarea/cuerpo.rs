@@ -318,7 +318,7 @@ impl Cuerpo {
         };
         leer_linea_4d(linea.trim())
             .map(Some)
-            .ok_or_else(|| linea.trim().to_owned())
+            .map_err(|_| linea.trim().to_owned())
     }
 
     /// Si `## Dato que lo motiva` trae el dato de un cambio del metodo
@@ -501,43 +501,80 @@ fn es_linea_4d(linea: &str) -> bool {
         .is_some_and(|r| r.is_empty() || r.starts_with(' '))
 }
 
-/// La linea 4D `linea` (con o sin espacios alrededor) leida con la regla
-/// que exige `review` (TASK-170b); `None` si no es una linea 4D o esta mal
-/// formada. La valida `tc2 autorrevision` antes de anotarla (TASK-175).
-/// Basta `leer_linea_4d`: entre `- 4D` y la raya solo admite nada,
-/// ` menores` o ` ronda K`, asi que ya descarta `- 4Dx`.
-pub fn linea_4d(linea: &str) -> Option<Autorrevision4d> {
-    leer_linea_4d(linea.trim())
+/// La parte de la linea 4D que falla (friccion 13 de TASK-225): el motivo
+/// del rechazo de `leer_linea_4d`, para que el error diga cual.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Parte4d {
+    /// Lo que va entre `- 4D` y la raya: nada, ` menores` o ` ronda K`.
+    Cabecera,
+    /// Falta la raya ` — ` tras la cabecera.
+    Raya,
+    /// El sha no es hex minusculas de 7 a 64 (o falta el `:`).
+    Sha,
+    /// Falta `N tests mutados` (o `1 test mutado`).
+    TestsMutados,
+    /// N no es un entero sin signo suelto (con signo, decimal o pegado a
+    /// una letra).
+    Numero,
 }
 
-/// Lee una linea 4D ya recortada; `None` si no tiene la forma de la adenda.
-fn leer_linea_4d(linea: &str) -> Option<Autorrevision4d> {
-    let (cabecera, resto) = linea.strip_prefix(LINEA_4D)?.split_once(GUION_4D)?;
-    let ronda = match cabecera.strip_prefix(" ronda ") {
-        Some(k) => Some(numero(k)?),
-        None if cabecera.is_empty() || cabecera == MENORES_4D => None,
-        None => return None,
-    };
-    let (sha, detalle) = resto.split_once(':')?;
-    if !(7..=64).contains(&sha.len()) || !distribucion::hex_minuscula(sha) {
-        return None;
+impl Parte4d {
+    /// Nombre de la parte en el diagnostico (`parte=`).
+    pub fn nombre(self) -> &'static str {
+        match self {
+            Self::Cabecera => "cabecera",
+            Self::Raya => "raya",
+            Self::Sha => "sha",
+            Self::TestsMutados => "tests-mutados",
+            Self::Numero => "numero",
+        }
     }
-    let fin = TESTS_MUTADOS.iter().filter_map(|t| detalle.find(t)).min()?;
+}
+
+/// La linea 4D `linea` (con o sin espacios alrededor) leida con la regla
+/// que exige `review` (TASK-170b); la parte que falla si no es una linea 4D
+/// o esta mal formada. La valida `tc2 autorrevision` antes de anotarla
+/// (TASK-175). Basta `leer_linea_4d`: entre `- 4D` y la raya solo admite
+/// nada, ` menores` o ` ronda K`, asi que ya descarta `- 4Dx`.
+pub fn linea_4d(linea: &str) -> Result<Autorrevision4d, Parte4d> {
+    leer_linea_4d(linea.trim())
+}
+/// Lee una linea 4D ya recortada; la parte que falla si no tiene la forma de
+/// la adenda.
+fn leer_linea_4d(linea: &str) -> Result<Autorrevision4d, Parte4d> {
+    let (cabecera, resto) = linea
+        .strip_prefix(LINEA_4D)
+        .ok_or(Parte4d::Cabecera)?
+        .split_once(GUION_4D)
+        .ok_or(Parte4d::Raya)?;
+    let ronda = match cabecera.strip_prefix(" ronda ") {
+        Some(k) => Some(numero(k).ok_or(Parte4d::Cabecera)?),
+        None if cabecera.is_empty() || cabecera == MENORES_4D => None,
+        None => return Err(Parte4d::Cabecera),
+    };
+    let (sha, detalle) = resto.split_once(':').ok_or(Parte4d::Sha)?;
+    if !(7..=64).contains(&sha.len()) || !distribucion::hex_minuscula(sha) {
+        return Err(Parte4d::Sha);
+    }
+    let fin = TESTS_MUTADOS
+        .iter()
+        .filter_map(|t| detalle.find(t))
+        .min()
+        .ok_or(Parte4d::TestsMutados)?;
     let antes = &detalle[..fin];
     let cifras = antes.len() - antes.trim_end_matches(|c: char| c.is_ascii_digit()).len();
     let (previo, n) = antes.split_at(antes.len() - cifras);
-    // N entero sin signo y suelto: detras de un espacio (o al inicio), no
-    // de `-`, `.` ni de una letra
-    if !(previo.is_empty() || previo.ends_with(' ')) {
-        return None;
+    // N entero sin signo y suelto: al inicio, detras de un espacio o de un
+    // `(` (`(3 tests mutados, ...)`), no de `-`, `.` ni de una letra
+    if !(previo.is_empty() || previo.ends_with([' ', '('])) {
+        return Err(Parte4d::Numero);
     }
-    Some(Autorrevision4d {
+    Ok(Autorrevision4d {
         sha: sha.to_owned(),
-        mutados: numero(n)?,
+        mutados: numero(n).ok_or(Parte4d::Numero)?,
         ronda,
     })
 }
-
 /// Un numero decimal sin signo ni espacios.
 fn numero(t: &str) -> Option<u32> {
     if t.is_empty() || !t.bytes().all(|b| b.is_ascii_digit()) {
@@ -951,7 +988,16 @@ mod tests {
             leer("- 4D — e3a242bb: usos buscados, 5 tests mutados, los 5 en rojo"),
             real("e3a242bb", 5, None)
         );
+        // TASK-232: N detras de `(`, con detalle con parentesis delante
+        assert_eq!(
+            leer(
+                "- 4D — e4dd026f: usos buscados (helper X: reutilizado), (3 tests mutados, los 3 en rojo)"
+            ),
+            real("e4dd026f", 3, None)
+        );
         for mala in [
+            "- 4D — e3a242bb: usos buscados, (-3 tests mutados)",
+            "- 4D — e3a242bb: usos buscados, (x5 tests mutados)",
             "- 4D — e3a242bb: usos buscados, -3 tests mutados",
             "- 4D — e3a242bb: usos buscados, 1.5 tests mutados",
             "- 4D — e3a242bb: usos buscados, x5 tests mutados",

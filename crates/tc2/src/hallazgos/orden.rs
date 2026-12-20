@@ -591,19 +591,68 @@ fn rutas_nul(p: &Path) -> Result<Vec<String>, Informe> {
         .collect())
 }
 
-/// El cuerpo de la tarea `id` en la rama de estado, o el aviso.
-fn cuerpo_de_tarea(
-    g: &crate::git::Git,
+/// La tarea `id` en la rama de estado (con la vista, para leer sus informes),
+/// o el aviso.
+fn leer_tarea<'a>(
+    g: &'a crate::git::Git,
     dir: &Path,
     id: &str,
-) -> Result<crate::tarea::Cuerpo, String> {
+) -> Result<
+    (
+        crate::estado::Vista<'a>,
+        crate::tarea::Tarea,
+        crate::tarea::Cuerpo,
+    ),
+    String,
+> {
     let v = crate::estado::leer(g, dir)
         .map_err(|i| format!("tarea-no-leida:{}", i.valor("motivo").unwrap_or("estado")))?;
-    let (_, cuerpo) = crate::estado::tarea_de(&v, id).map_err(|f| match f {
+    let (t, cuerpo) = crate::estado::tarea_de(&v, id).map_err(|f| match f {
         crate::estado::Fallo::Rechazada { motivo, .. } => format!("tarea-no-leida:{motivo}"),
         crate::estado::Fallo::Error(_) => "tarea-no-leida:error".to_owned(),
     })?;
-    Ok(cuerpo)
+    Ok((v, t, cuerpo))
+}
+
+/// Un rechazo de `ronda --local` con su `motivo` y el diagnostico `m`.
+fn rechazo_local(motivo: &str, m: Mensaje) -> Informe {
+    Informe::nuevo(NOMBRE, Resultado::Rechazada)
+        .con("motivo", motivo)
+        .diagnostico(m)
+}
+
+/// Los ficheros que cambian en la rama de `t` desde `anterior` (TASK-232:
+/// la ronda local sin `--rutas`), como los calcula la CI: sin lo que entro de
+/// la base despues de la ronda anterior ([`desde_incremental`]). Si git no
+/// puede, el rechazo que pide `--rutas` (nunca una lista vacia: con todo
+/// MENOR y verde saldria una ronda `ligera` sin mirar nada).
+fn cambiados_locales(
+    g: &crate::git::Git,
+    dir: &Path,
+    t: &crate::tarea::Tarea,
+    anterior: &str,
+) -> Result<Vec<String>, Informe> {
+    let Some(rama) = t.rama.as_deref() else {
+        return Err(rechazo_local(
+            "sin-rama",
+            Mensaje::nuevo(&txt::RONDA_LOCAL_SIN_RAMA).con("id", t.id.as_str()),
+        ));
+    };
+    let base = crate::git::en_origin(t.base_en(rama));
+    let head = format!("refs/heads/{rama}");
+    let (desde, _) = desde_incremental(g, dir, &base, anterior, &head);
+    let cambiados = match desde {
+        Some(d) => crate::git::ficheros_entre(g, dir, NOMBRE, &d, &head),
+        None => crate::git::ficheros_de_rama(g, dir, NOMBRE, &base, &head),
+    };
+    cambiados.map(|s| s.into_iter().collect()).map_err(|_| {
+        rechazo_local(
+            "diff-no-leido",
+            Mensaje::nuevo(&txt::RONDA_LOCAL_SIN_DIFF)
+                .con("sha", crate::contrato::corto(anterior))
+                .con("rama", rama),
+        )
+    })
 }
 
 /// `ronda --check-runs <json>... [--anotaciones <json>]... --rutas <nul>
@@ -612,9 +661,18 @@ fn cuerpo_de_tarea(
 /// `tope_rondas` de la base mas los elementos de `## Rondas extra` de la
 /// tarea. Linea: `hallazgos ok ronda=R modo=<m> anterior=<sha12|ninguno>
 /// abiertos=N tope=T avisos=<...>`.
+///
+/// TASK-232: `--tarea TASK-NNN --local [--rutas <nul>] --salida <dir>` (sin
+/// `--check-runs`) saca la ronda anterior de los informes guardados de la
+/// tarea en la rama de estado ([`super::ronda::anterior_local`]), para la
+/// revision local sin CI; sin `--rutas`, los ficheros cambiados salen de
+/// git ([`cambiados_locales`]).
 fn ronda(a: &[String]) -> Result<Informe, Informe> {
+    // `--local` es la unica opcion sin valor.
+    let local = a.iter().any(|x| x == "--local");
+    let sin_local: Vec<String> = a.iter().filter(|x| *x != "--local").cloned().collect();
     let o = opciones(
-        a,
+        &sin_local,
         &["--rutas", "--tarea", "--origen", "--salida"],
         &["--check-runs", "--anotaciones"],
     )?;
@@ -625,60 +683,93 @@ fn ronda(a: &[String]) -> Result<Informe, Informe> {
         o.rutas("--anotaciones"),
         o.una("--tarea"),
     );
-    let Some(rutas) = o.ruta("--rutas") else {
+    if local && (tarea.is_none() || !checks.is_empty() || !anotaciones.is_empty()) {
+        return Err(uso("local-con-tarea-sin-check-runs"));
+    }
+    let rutas = o.ruta("--rutas");
+    if rutas.is_none() && !local {
         return Err(uso("sin-rutas"));
-    };
+    }
     let Some(dir_salida) = o.ruta("--salida") else {
         return Err(uso("sin-salida"));
     };
-    let cambiados = rutas_nul(&rutas)?;
     let dir = carpeta_actual()?;
     let g = crate::git::Git::nuevo();
     let (origen, config, mut avisos) = origen_y_config(origen, &g, &dir);
-    let cuerpo = match &tarea {
-        Some(id) => cuerpo_de_tarea(&g, &dir, id)
-            .map_err(|aviso| avisos.push(aviso))
-            .ok(),
-        None => None,
-    };
-    let tope = super::ronda::tope_efectivo(&config, cuerpo.as_ref());
-    let commits = leer_checks(&checks)?;
-    let eleccion = origen
-        .map(|o| super::ronda::elegir(commits, o))
-        .unwrap_or_default();
-    let previa = match &eleccion.check {
-        None => None,
-        Some(c) => {
-            let mut aceptados = Vec::new();
-            for p in &anotaciones {
-                let pagina: Vec<AnotacionLeida> =
-                    leer_json(p, "una pagina de anotaciones de la API")?;
-                for n in pagina {
-                    let a = n
-                        .raw_details
-                        .as_deref()
-                        .and_then(|r| serde_json::from_str::<super::AceptadoDe>(r).ok())
-                        .ok_or_else(|| {
-                            no_es(
-                                p,
-                                "una pagina de anotaciones de tc2 hallazgos veredicto",
-                                "una anotacion sin raw_details de tc2".to_owned(),
-                            )
-                        })?;
-                    aceptados.push(a);
-                }
-            }
-            let previa = super::ronda::anterior(c, aceptados).ok_or_else(|| {
-                Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
-                    Mensaje::nuevo(&txt::ANTERIOR_INCOHERENTE)
-                        .con("check", c.id.to_string())
-                        .con("sha", crate::contrato::corto(&c.head_sha)),
-                )
-            })?;
-            Some(previa)
+    let leida = tarea.as_deref().map(|id| leer_tarea(&g, &dir, id));
+    if let Some(Err(aviso)) = &leida {
+        if local {
+            return Err(rechazo_local(
+                "tarea-no-leida",
+                Mensaje::nuevo(&txt::RONDA_LOCAL_SIN_TAREA).con("aviso", aviso.as_str()),
+            ));
         }
+        avisos.push(aviso.clone());
+    }
+    let leida = leida.and_then(Result::ok);
+    let tope = super::ronda::tope_efectivo(&config, leida.as_ref().map(|(_, _, c)| c));
+    let (previa, ligera_pendiente, cambiados) = if let (true, Some((vista, t, _))) = (local, &leida)
+    {
+        let informes = crate::revision::guardar::informes_de_la_tarea(
+            vista,
+            &t.id,
+            crate::revision::Modo::Local,
+        )
+        .map_err(|f| f.informe(NOMBRE))?;
+        let informes: Vec<super::InformeTarea> = informes.into_iter().map(|(_, i)| i).collect();
+        let (previa, ligera_pendiente) = super::ronda::anterior_local(&informes, &|a, b| {
+            crate::git::es_ancestro(&g, &dir, NOMBRE, a, b).ok()
+        });
+        let cambiados = match (&rutas, &previa) {
+            (Some(r), _) => rutas_nul(r)?,
+            (None, None) => Vec::new(),
+            (None, Some(p)) => cambiados_locales(&g, &dir, t, &p.sha)?,
+        };
+        (previa, ligera_pendiente, cambiados)
+    } else {
+        let cambiados = match &rutas {
+            Some(r) => rutas_nul(r)?,
+            None => Vec::new(),
+        };
+        let commits = leer_checks(&checks)?;
+        let eleccion = origen
+            .map(|o| super::ronda::elegir(commits, o))
+            .unwrap_or_default();
+        let previa = match &eleccion.check {
+            None => None,
+            Some(c) => {
+                let mut aceptados = Vec::new();
+                for p in &anotaciones {
+                    let pagina: Vec<AnotacionLeida> =
+                        leer_json(p, "una pagina de anotaciones de la API")?;
+                    for n in pagina {
+                        let a = n
+                            .raw_details
+                            .as_deref()
+                            .and_then(|r| serde_json::from_str::<super::AceptadoDe>(r).ok())
+                            .ok_or_else(|| {
+                                no_es(
+                                    p,
+                                    "una pagina de anotaciones de tc2 hallazgos veredicto",
+                                    "una anotacion sin raw_details de tc2".to_owned(),
+                                )
+                            })?;
+                        aceptados.push(a);
+                    }
+                }
+                let previa = super::ronda::anterior(c, aceptados).ok_or_else(|| {
+                    Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
+                        Mensaje::nuevo(&txt::ANTERIOR_INCOHERENTE)
+                            .con("check", c.id.to_string())
+                            .con("sha", crate::contrato::corto(&c.head_sha)),
+                    )
+                })?;
+                Some(previa)
+            }
+        };
+        (previa, eleccion.ligera_pendiente, cambiados)
     };
-    let d = super::ronda::decidir(previa.as_ref(), &cambiados, tope, eleccion.ligera_pendiente);
+    let d = super::ronda::decidir(previa.as_ref(), &cambiados, tope, ligera_pendiente);
     std::fs::create_dir_all(&dir_salida)
         .map_err(|e| no_se_lee(NOMBRE, &txt::NO_SE_LEE, &dir_salida, e, false))?;
     let v = serde_json::to_value(&d)
@@ -697,7 +788,6 @@ fn ronda(a: &[String]) -> Result<Informe, Informe> {
         .con("tope", d.tope.to_string())
         .con_lista("avisos", avisos))
 }
-
 /// Una ref de la base (`origin/develop`): sin opciones ni rangos.
 fn es_ref(t: &str) -> bool {
     !t.is_empty()
