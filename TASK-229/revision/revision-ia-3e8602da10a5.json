@@ -1,0 +1,155 @@
+{
+  "version": 3,
+  "tarea": "TASK-229",
+  "pr": 11,
+  "sha": "3e8602da10a51118bb2e62692276f7cd3afcba21",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 6,
+  "nuevos": 7,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 7 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 6 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 7 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/estado/sin_guardar.rs",
+        "linea": 52,
+        "descripcion": "git restore interpreta cada ruta como pathspec con comodines: un borrado cuyo nombre lleva [, ] o * restaura tambien otros ficheros que coinciden con el patron, incluido un modificado a mano, y destruye esa edicion. Falta --literal-pathspecs (o :(literal)).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "repo con notas[1].md y notas1.md versionados",
+            "borrar notas[1].md y editar notas1.md a mano (status: ' D notas[1].md', ' M notas1.md')",
+            "ejecutar el arreglo tal cual: git -C <dir> restore --worktree -- 'notas[1].md'"
+          ],
+          "fallo_esperado": "notas1.md vuelve a su version de HEAD y se pierde la edicion a mano; con --literal-pathspecs la edicion se conserva"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/estado/sin_guardar.rs",
+        "linea": 49,
+        "descripcion": "Con mas de 20 borrados el arreglo es solo git status, que no recupera nada, aunque la guia promete que dicen como recuperarlos; git checkout-index --all recupera lo que falta sin tope y sin pisar ficheros existentes.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tareas/ con 25 ficheros versionados borrados",
+          "esperado": "un arreglo que los recupera sin tocar lo modificado (p. ej. git -C <carpeta> checkout-index --all)",
+          "obtenido": "git -C <carpeta> status"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/tablero.rs",
+        "linea": 495,
+        "descripcion": "Ningun test fija que un fallo de git en tareas/ no rompa status ni board: propagar el error con ? deja en verde todos los tests del autor; una sonda con tareas/.git apuntando a un gitdir inexistente lo pone en rojo.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "let sin_guardar = estado::cambios_sin_guardar(g, dir).unwrap_or_default();",
+          "mutacion": "let sin_guardar = estado::cambios_sin_guardar(g, dir)?;",
+          "test": "tareas_sin_guardar_avisan_en_status_y_board"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/estado/sin_guardar.rs",
+        "linea": 49,
+        "descripcion": "Ningun test fija el borde del tope: con exactamente 20 borrados el arreglo deberia restaurar, y cambiar <= por < deja en verde los tests de sin_guardar.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "if !self.borrados.is_empty() && self.borrados.len() <= MAX_RESTAURAR {",
+          "mutacion": "if !self.borrados.is_empty() && self.borrados.len() < MAX_RESTAURAR {",
+          "test": "con_mas_de_veinte_borrados_solo_se_manda_a_revisar"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/estado/sin_guardar.rs",
+        "linea": 106,
+        "descripcion": "Un borrado preparado en el indice (X='D') se clasifica como borrado, pero restore --worktree restaura desde el indice, donde ya no esta: el arreglo falla y no recupera nada.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "git rm notas1.md en tareas/ (status 'D  notas1.md') y ejecutar el arreglo",
+          "esperado": "notas1.md recuperado (p. ej. con --source=HEAD) o no ofrecido como restaurable",
+          "obtenido": "error: pathspec 'notas1.md' did not match any file(s) known to git, exit 1"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H6",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/tests/tablero.rs",
+        "linea": 374,
+        "descripcion": "La asercion busca 'git -C commit', que no puede salir nunca porque tras -C va la carpeta: es una comprobacion muerta (la no destruccion la cubren otros tests).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "assert!(!err.contains(&format!(\"git -C {malo}\")), \"{err}\");",
+          "mutacion": "assert!(!err.contains(malo), \"{err}\");",
+          "test": "tareas_sin_guardar_avisan_en_status_y_board"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H7",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/doctor/estado.rs",
+        "linea": 96,
+        "descripcion": "Con la carpeta tareas/ borrada entera (worktree prunable), carpeta_montada da None y doctor dice 'estado worktree ok', sin ninguna otra linea que lo senale; el plan pedia no-comprobado en ese caso.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "clon con tareas/ montada y la carpeta tareas/ borrada a mano; tc2 doctor",
+          "esperado": "estado worktree no-comprobado (o aviso)",
+          "obtenido": "estado worktree ok"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
