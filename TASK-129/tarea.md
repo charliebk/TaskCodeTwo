@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "adr"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-129-f11-1-adr-panel-web-de-tc2-servidor-loca"
@@ -65,6 +65,15 @@ Revision por pares (opus, independiente):
 
 Verificacion rapida en verde en ed950458 (2518 s) y en 99e9b4fc (2198 s).
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 46 | 1 | 0.01 | 0.99 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 49 | 13 | 0.27 | 0.73 |
+| total | 95 | 95 | 0 | 0.00 | 1.00 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -73,3 +82,4 @@ Verificacion rapida en verde en ed950458 (2518 s) y en 99e9b4fc (2198 s).
 | 2026-12-20T00:44:18Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T00:44:34Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T01:30:10Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T03:02:32Z | finish | automatico | persona | 0.1.0-rc.1 |

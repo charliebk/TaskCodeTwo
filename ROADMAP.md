@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-226 (en revisión), TASK-227 (en diseño), TASK-129 (en revisión), TASK-228 (en diseño), TASK-229 (en diseño), TASK-230 (en diseño), TASK-231 (en diseño), TASK-232 (en diseño), TASK-233 (en diseño), TASK-234 (en diseño), TASK-235 (en diseño), TASK-236 (en diseño)
-- **Listas para empezar:** TASK-194, TASK-197, TASK-198, TASK-205, TASK-214
+- **En marcha:** TASK-226 (en revisión), TASK-227 (en diseño), TASK-228 (en diseño), TASK-229 (en diseño), TASK-230 (en diseño), TASK-231 (en diseño), TASK-232 (en diseño), TASK-233 (en diseño), TASK-234 (en diseño), TASK-235 (en diseño), TASK-236 (en diseño)
+- **Listas para empezar:** TASK-130, TASK-132, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223
 - **Hitos sin título:** H0
 
 ## En curso
@@ -66,7 +66,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-226 | F9-3 parte a: registro de pasos, FORMATO_ACTUAL y planificacion de la cadena 2.x (troceo de TASK-065) | @charliebk | H9 | TASK-064c |
-| TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | @charliebk | H11 | — |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -126,15 +125,14 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-0 de 9 terminadas.
+1 de 9 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 158 | TASK-129 | F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos | — | en revisión | @charliebk |
-| 159 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | TASK-129 | espera a TASK-129 | — |
+| 159 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | TASK-129 | lista para empezar | — |
 | 160 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | TASK-130, TASK-058a | espera a TASK-130 | — |
-| 161 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | TASK-129 | espera a TASK-129 | — |
-| 162 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | espera a TASK-129 | — |
+| 161 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | TASK-129 | lista para empezar | — |
+| 162 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
 | 163 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-131, TASK-132, TASK-213 | espera a TASK-131, TASK-132, TASK-213 | — |
 | 174 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-130, TASK-132, TASK-213 | — |
 | 175 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
@@ -142,17 +140,17 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  T129["TASK-129 · F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos"]:::marcha
-  T130["TASK-130 · F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas"]:::espera
+  T130["TASK-130 · F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas"]:::lista
   T131["TASK-131 · F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache"]:::espera
-  T132["TASK-132 · F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido"]:::espera
-  T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::espera
+  T132["TASK-132 · F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido"]:::lista
+  T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::lista
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
   T136["TASK-136 · F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"]:::espera
   T058a["TASK-058a"]:::terminada
   T122["TASK-122"]:::terminada
+  T129["TASK-129"]:::terminada
   T129 --> T130
   T130 --> T131
   T058a --> T131
@@ -169,7 +167,7 @@ flowchart TD
   T133 --> T136
   T134 --> T136
   T135 --> T136
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
+  classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
 ```
@@ -186,7 +184,7 @@ flowchart TD
 | 249 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
 | 261 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
 | 263 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
-| 264 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | espera a TASK-129 | — |
+| 264 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | lista para empezar | — |
 | 266 | TASK-228 | doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210) | — | en diseño | — |
 | 267 | TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | en diseño | — |
 | 268 | TASK-230 | doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210) | TASK-229 | en diseño | — |
@@ -206,7 +204,7 @@ flowchart TD
   T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::lista
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
-  T223["TASK-223 · Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes"]:::espera
+  T223["TASK-223 · Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes"]:::lista
   T228["TASK-228 · doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210)"]:::marcha
   T229["TASK-229 · doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210)"]:::marcha
   T230["TASK-230 · doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210)"]:::marcha
@@ -218,7 +216,7 @@ flowchart TD
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T092["TASK-092"]:::borde
-  T129["TASK-129"]:::borde
+  T129["TASK-129"]:::terminada
   T180a["TASK-180a"]:::terminada
   T209d["TASK-209d"]:::terminada
   T209d --> T214
@@ -238,7 +236,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 241.
+Total: 242.
 
 <details>
 <summary>Ver la lista</summary>
@@ -381,6 +379,7 @@ Total: 241.
 - TASK-126 — Seguimiento de F3-13: historia=sin-log en new e import y generador de la paridad (H0)
 - TASK-127 — Escrituras de estado con muchos ficheros fallan en Windows (git hash-object) (H0)
 - TASK-128 — Seguimiento de F3-11 y F3-12: aviso de solape contra uno mismo, textos al catalogo y test intermitente de progreso (H0)
+- TASK-129 — F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos (H11)
 - TASK-137 — F6-3 seguimiento: revision-ia cita el informe del run de origen cuando la verificacion sale de cache (H6)
 - TASK-138 — Auditoria 4D de todo el codigo de TaskCodeTwo (H0)
 - TASK-139 — Auditoria 4D: A1 plataforma e identidad (11 IMPORTANTE) (H0)
