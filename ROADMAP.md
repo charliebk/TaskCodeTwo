@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-226 (en revisión), TASK-227 (en diseño), TASK-228 (en diseño), TASK-229 (en diseño), TASK-230 (en diseño), TASK-231 (en diseño), TASK-232 (en diseño), TASK-233 (en diseño), TASK-234 (en diseño), TASK-235 (en diseño), TASK-236 (en diseño)
+- **En marcha:** TASK-227 (en diseño), TASK-228 (en diseño), TASK-229 (en diseño), TASK-230 (en diseño), TASK-231 (en diseño), TASK-232 (en diseño), TASK-233 (en diseño), TASK-234 (en diseño), TASK-235 (en diseño), TASK-236 (en diseño)
 - **Listas para empezar:** TASK-130, TASK-132, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223
 - **Hitos sin título:** H0
 
@@ -63,17 +63,14 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-226 | F9-3 parte a: registro de pasos, FORMATO_ACTUAL y planificacion de la cadena 2.x (troceo de TASK-065) | @charliebk | H9 | TASK-064c |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
-48 de 56 terminadas.
+49 de 56 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 156 | TASK-226 | F9-3 parte a: registro de pasos, FORMATO_ACTUAL y planificacion de la cadena 2.x (troceo de TASK-065) | TASK-064c | en revisión | @charliebk |
 | 157 | TASK-227 | F9-3 parte b: aplicar y deshacer la cadena 2.x y prueba 2.0 a 2.1 (troceo de TASK-065) | TASK-226 | en diseño | — |
 | 177 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
 | 178 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
@@ -84,7 +81,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ```mermaid
 flowchart TD
-  T226["TASK-226 · F9-3 parte a: registro de pasos, FORMATO_ACTUAL y planificacion de la cadena 2.x (troceo de TASK-065)"]:::marcha
   T227["TASK-227 · F9-3 parte b: aplicar y deshacer la cadena 2.x y prueba 2.0 a 2.1 (troceo de TASK-065)"]:::marcha
   T092["TASK-092 · F9-8b Piloto final: TaskCodeTwo con la 2.0 completa"]:::espera
   T072["TASK-072 · F9-9 Publicar 2.0.0"]:::espera
@@ -93,7 +89,6 @@ flowchart TD
   T093b["TASK-093b · maquina (parte b de TASK-093)"]:::espera
   T220["TASK-220 · Quitar de tc2 la migracion desde TaskCode"]:::espera
   T040b["TASK-040b"]:::terminada
-  T064c["TASK-064c"]:::terminada
   T068b["TASK-068b"]:::terminada
   T069a["TASK-069a"]:::terminada
   T071b["TASK-071b"]:::terminada
@@ -101,7 +96,7 @@ flowchart TD
   T136["TASK-136"]:::borde
   T209e["TASK-209e"]:::terminada
   T218["TASK-218"]:::terminada
-  T064c --> T226
+  T226["TASK-226"]:::terminada
   T226 --> T227
   T040b --> T092
   T136 --> T092
@@ -236,7 +231,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 242.
+Total: 243.
 
 <details>
 <summary>Ver la lista</summary>
@@ -483,6 +478,7 @@ Total: 242.
 - TASK-218 — Ocultar la migracion desde TaskCode de la referencia y las guias (H9)
 - TASK-221 — confianza_incluye en la config para confiar en cargo xtask verificar (H0)
 - TASK-224 — Agentes de rol y revisoras propios de tc2, sin depender del plugin legado (H0)
+- TASK-226 — F9-3 parte a: registro de pasos, FORMATO_ACTUAL y planificacion de la cadena 2.x (troceo de TASK-065) (H9)
 
 </details>
 

@@ -7,7 +7,7 @@ sprint: 9
 etiquetas: []
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-226-f9-3-parte-a-registro-de-pasos-formato"
@@ -62,6 +62,15 @@ Verificacion rapida en verde en 99a30ea3 (2383 s).
 
 - 4D — 99a30ea3: helper buscado, usos buscados, criterios citados, 7 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 57 | 12 | 0.21 | 0.79 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 14 | 22 | 1.50 | 2.50 |
+| total | 95 | 71 | 24 | 0.34 | 1.34 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -70,3 +79,4 @@ Verificacion rapida en verde en 99a30ea3 (2383 s).
 | 2026-12-20T01:06:54Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T01:30:41Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T02:59:37Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T03:14:02Z | finish | automatico | persona | 0.1.0-rc.1 |
