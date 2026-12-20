@@ -1988,10 +1988,13 @@ mod tests {
         );
         assert_eq!(std::fs::read_to_string(&ruta).unwrap(), "no es json\n");
         assert_eq!(huella_del_repo(&d, &r), antes);
-        // `--deshacer` con ese marcador sigue siendo el de la migracion.
+        // `--deshacer` con ese marcador sigue siendo el de la migracion,
+        // aunque haya una rama de cadena.
+        crate::git::prueba::sh(&d, &r, &["branch", "actualizar/cadena"]).unwrap();
+        let antes = huella_del_repo(&d, &r);
         let u = correr(&g, &r, &["--deshacer"], SINT);
         assert!(
-            u.stdout.contains("motivo=sin-migracion") || u.stdout.contains("marcador-invalido"),
+            u.stdout.contains("motivo=marcador-invalido"),
             "{}",
             u.stdout
         );
@@ -2132,15 +2135,21 @@ mod tests {
         sh(&d, &r, &["merge", "-q", "--ff-only", "actualizar/cadena"]).unwrap();
         rechaza("cadena-mergeada");
         sh(&d, &r, &["reset", "-q", "--hard", &base]).unwrap();
-        // Una rama sin los trailers de tc2 no es la que dejo la cadena.
-        sh(
-            &d,
-            &r,
-            &["update-ref", "-d", "refs/heads/actualizar/cadena"],
-        )
-        .unwrap();
-        sh(&d, &r, &["branch", "actualizar/cadena", &base]).unwrap();
-        rechaza("cadena-con-cambios");
+        // Una rama a la que le falta algun trailer de tc2 (o todos) no es la
+        // que dejo la cadena, aunque su padre sea la base.
+        let arbol = format!("{punta}^{{tree}}");
+        let sin_plan = format!("x\n\nActualizado-desde: {base}\nRama-previa: develop\n");
+        for mensaje in ["x\n", sin_plan.as_str()] {
+            let falsa = sh(&d, &r, &["commit-tree", &arbol, "-p", &base, "-m", mensaje]).unwrap();
+            sh(
+                &d,
+                &r,
+                &["update-ref", "-d", "refs/heads/actualizar/cadena"],
+            )
+            .unwrap();
+            sh(&d, &r, &["branch", "actualizar/cadena", &falsa]).unwrap();
+            rechaza("cadena-con-cambios");
+        }
         // Con la cadena de verdad y todo en orden, se borra.
         sh(
             &d,
@@ -2155,6 +2164,25 @@ mod tests {
             sh(&d, &r, &["branch", "--list", "actualizar/cadena"]).unwrap(),
             ""
         );
+    }
+
+    /// C2 de TASK-227: con `HEAD` en la cadena y la rama previa borrada no
+    /// hay a donde volver: `rama-previa-ausente`, sin tocar nada.
+    #[test]
+    fn deshacer_sin_rama_previa() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-sin-previa");
+        assert_eq!(aplicar_cadena(&g, &r).codigo, Resultado::Ok.codigo());
+        sh(&d, &r, &["branch", "-D", "develop"]).unwrap();
+        let antes = huella_del_repo(&d, &r);
+        let u = correr(&g, &r, &["--deshacer"], SINT);
+        assert_eq!(u.codigo, Resultado::Rechazada.codigo(), "{}", u.stdout);
+        assert!(
+            u.stdout.contains("motivo=rama-previa-ausente"),
+            "{}",
+            u.stdout
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
     }
 
     /// C2 de TASK-227: con el arbol sucio, `--plan` rechaza por
