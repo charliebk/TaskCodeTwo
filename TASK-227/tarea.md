@@ -7,20 +7,20 @@ sprint: 9
 etiquetas: []
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-227-f9-3-parte-b-aplicar-y-deshacer-la"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-20T00:45:34Z"
+  calculada: "2026-12-20T03:14:33Z"
   nivel: "repo"
-  n: 239
-  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
+  n: 241
+  por_fase: {implementacion: [45, 65], rondas: [0, 45], cierre: [36, 57]}
   total: [95, 144]
   agente: null
 tokens_diseno: null
@@ -55,3 +55,4 @@ Segunda parte de TASK-065 (F9-3), troceada por decision de Carlos (2026-12-19). 
 |---|---|---|---|---|
 | 2026-12-20T00:48:22Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T01:07:04Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-20T03:14:33Z | start | automatico | agente | 0.1.0-rc.1 |
