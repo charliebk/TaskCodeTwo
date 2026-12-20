@@ -166,6 +166,13 @@ impl Salida {
         let desde = ultima
             .rfind(&format!(",{marca}"))
             .or_else(|| ultima.rfind(&format!("{{{marca}")))?;
+        // Solo si es la ultima: tras su valor (tal como lo escribe
+        // `con_hermano_json`, compacto) no queda mas que el `}` final. Con
+        // claves detras no se toca nada (R2-M1 de TASK-231).
+        let cola = &ultima[desde + 1 + marca.len()..];
+        if cola != format!("{valor}}}") {
+            return None;
+        }
         // Con `{"clave":..}` queda `{`; con `,"clave":..` queda lo anterior.
         let resto = if ultima[desde..].starts_with('{') {
             "{"
@@ -1505,6 +1512,39 @@ mod tests {
             .con_avisos(&["aviso: uno".to_owned()], false)
             .con_avisos(&["aviso: dos".to_owned()], false);
         assert_eq!(t.stdout, "start ok\naviso: uno\naviso: dos\n");
+    }
+
+    /// TASK-232 (R2-M1 de TASK-231): `quitar_hermano_json` solo actua si la
+    /// clave es la ultima; con otra clave detras no toca nada ni la corta.
+    #[test]
+    fn quitar_hermano_json_solo_quita_la_ultima_clave() {
+        let ultima = "{\"a\":1,\"avisos_persona\":[\"x\"]}\n";
+        let mut s = Salida {
+            codigo: 0,
+            stdout: ultima.to_owned(),
+            stderr: String::new(),
+        };
+        assert_eq!(
+            s.quitar_hermano_json(AVISOS_PERSONA),
+            Some(serde_json::json!(["x"]))
+        );
+        assert_eq!(s.stdout, "{\"a\":1}\n");
+        let medio = "{\"avisos_persona\":[\"x\"],\"b\":2}\n";
+        let mut s = Salida {
+            codigo: 0,
+            stdout: medio.to_owned(),
+            stderr: String::new(),
+        };
+        assert_eq!(s.quitar_hermano_json(AVISOS_PERSONA), None);
+        assert_eq!(s.stdout, medio);
+        let detras = "{\"a\":1,\"avisos_persona\":[\"x\"],\"b\":2}\n";
+        let mut s = Salida {
+            codigo: 0,
+            stdout: detras.to_owned(),
+            stderr: String::new(),
+        };
+        assert_eq!(s.quitar_hermano_json(AVISOS_PERSONA), None);
+        assert_eq!(s.stdout, detras);
     }
 
     /// TASK-231 (criterio 1): `con_avisos` con codigo 0 deja stderr vacio, la
