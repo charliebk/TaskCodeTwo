@@ -12,7 +12,7 @@ use crate::git::{
     FalloRemoto, REMOTO, Subcomando, clasificar_fallo_remoto, commit_de, correr, exigir,
     localizar_principal, worktrees,
 };
-use crate::huella::{LINEAS_EXCLUDE, LINEAS_GITIGNORE, RUTA_WORKFLOW};
+use crate::huella::{LINEAS_EXCLUDE, LINEAS_GITIGNORE, RUTA_WORKFLOW, faltan};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::init as txt;
 use crate::lectura::opcional;
@@ -27,22 +27,6 @@ pub(super) type Conexion = Result<(Box<dyn Plataforma>, Proveedor), String>;
 
 /// Ramas de codigo que `init` deja (F1-3).
 const RAMAS: [&str; 2] = ["main", "develop"];
-
-/// Lineas de `lineas` que no estan en `texto`. Se comparan sin espacios y
-/// sin la barra final: `/tareas` ya ignora lo mismo que `/tareas/`.
-pub(super) fn faltan(texto: &str, lineas: &[&str]) -> Vec<String> {
-    lineas
-        .iter()
-        .filter(|l| !texto.lines().any(|x| misma_linea(x, l)))
-        .map(|l| (*l).to_owned())
-        .collect()
-}
-
-/// Si dos lineas de `.gitignore` o `exclude` son la misma regla.
-pub(super) fn misma_linea(a: &str, b: &str) -> bool {
-    let norm = |s: &str| s.trim().trim_end_matches('/').to_owned();
-    norm(a) == norm(b)
-}
 
 fn sinred(detalle: &str) -> Informe {
     Informe::nuevo(NOMBRE, Resultado::Sinred)
@@ -742,6 +726,14 @@ fn versionar(c: &Contexto<'_>, principal: &Path, v: &[Accion]) -> Result<Option<
     let sin_versionar = !exigir(c.git, principal, NOMBRE, Subcomando::Status, &args)?
         .trim()
         .is_empty();
+    // `sin-versionar` solo cuando `git status` lo confirma; si el arbol esta
+    // limpio y `init` va a cambiar un fichero, es `cambia-al-iniciar`
+    // (TASK-228, criterio 2: no decir "sin versionar" cuando no lo esta).
+    let motivo = if sin_versionar {
+        "sin-versionar"
+    } else {
+        "cambia-al-iniciar"
+    };
     Ok((los_toca || sin_versionar).then(|| {
         persona(
             Accion::nueva(
@@ -750,7 +742,7 @@ fn versionar(c: &Contexto<'_>, principal: &Path, v: &[Accion]) -> Result<Option<
                 "proyecto",
                 Decision::Persona,
             ),
-            "sin-versionar",
+            motivo,
             c.shell.encadenar(&[
                 format!("git add -- {}", FICHEROS.join(" ")),
                 "git commit -m \"chore: configura TaskCodeTwo\"".to_owned(),
@@ -894,13 +886,6 @@ fn puertas(plataforma: &Conexion, v: &mut Vec<Accion>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn misma_regla_con_o_sin_barra_final() {
-        assert!(misma_linea("/tareas", "/tareas/"));
-        assert!(misma_linea("  /tareas/ ", "/tareas/"));
-        assert!(!misma_linea("/tareas-viejas/", "/tareas/"));
-    }
 
     /// TASK-119, criterio 2: un `merge-base` que falla por otro motivo que
     /// no sea «sin ancestro» (codigo 128: objeto que falta) es no

@@ -18,7 +18,7 @@ use super::transaccion::{Contexto, Fallo, Operacion, Politica, transaccion};
 use super::{CARPETA, RAMA};
 use crate::contrato::{Informe, Resultado, corto};
 use crate::git::estado::{dir_comun, hay_remoto};
-use crate::git::rama::excluir;
+use crate::git::rama::excluir_todas;
 use crate::git::{
     Cambio, FalloRemoto, Git, REMOTO, Subcomando, clasificar_fallo_remoto, commit_de, correr,
     es_ancestro, exigir, localizar_principal, misma_ruta, worktrees,
@@ -239,7 +239,7 @@ fn bajo_cerrojo(git: &Git, principal: &Path, comun: &Path) -> Result<Montaje, In
     let previsto = previsto_en(git, principal)?;
     match &previsto {
         Previsto::Montada => {
-            excluir(git, principal, OP, &format!("/{CARPETA}/"))?;
+            excluir_todas(git, principal, OP)?;
             return Ok(Montaje::Hecho(ok(Resultado::SinCambios, None)));
         }
         Previsto::OtraRuta(ruta) => {
@@ -309,7 +309,7 @@ fn bajo_cerrojo(git: &Git, principal: &Path, comun: &Path) -> Result<Montaje, In
         Subcomando::Worktree,
         &["add", "-q", ruta, RAMA],
     )?;
-    excluir(git, principal, OP, &format!("/{CARPETA}/"))?;
+    excluir_todas(git, principal, OP)?;
     if remoto
         && let Some(r) = commit_de(git, principal, OP, &remota)?
         && let Some(l) = commit_de(git, principal, OP, &local)?

@@ -12,7 +12,6 @@ use crate::contrato::{Informe, Resultado};
 use crate::git::estado::construir_commit;
 use crate::git::remoto::publicar;
 use crate::git::{Cambio, Git, Subcomando, exigir};
-use crate::huella::LINEAS_EXCLUDE;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::comun::CAMBIO_DESDE_EL_PLAN;
 use crate::i18n::catalogo::init as txt;
@@ -30,10 +29,7 @@ pub(super) fn aplicar(e: &Efecto, c: &Contexto<'_>) -> Result<(), Mensaje> {
         Efecto::Escribir { ruta, contenido } => escribir_nuevo(ruta, contenido),
         Efecto::Anadir { ruta, lineas } => anadir(ruta, lineas),
         Efecto::Excluir { principal } => {
-            for l in LINEAS_EXCLUDE {
-                crate::git::rama::excluir(c.git, principal, NOMBRE, l).map_err(|i| i.mensaje())?;
-            }
-            Ok(())
+            crate::git::rama::excluir_todas(c.git, principal, NOMBRE).map_err(|i| i.mensaje())
         }
         Efecto::RamasRaiz {
             principal,
@@ -94,22 +90,8 @@ fn anadir(ruta: &Path, lineas: &[String]) -> Result<(), Mensaje> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => return Err(externo(e)),
     };
-    let fin = if actual.contains("\r\n") {
-        "\r\n"
-    } else {
-        "\n"
-    };
-    let mut nuevo = actual.clone();
-    for l in lineas {
-        if actual.lines().any(|x| super::inventario::misma_linea(x, l)) {
-            continue;
-        }
-        if !nuevo.is_empty() && !nuevo.ends_with('\n') {
-            nuevo.push_str(fin);
-        }
-        nuevo.push_str(l);
-        nuevo.push_str(fin);
-    }
+    let lineas: Vec<&str> = lineas.iter().map(String::as_str).collect();
+    let nuevo = crate::huella::con_lineas(&actual, &lineas);
     if nuevo == actual {
         return Ok(());
     }
@@ -227,7 +209,7 @@ mod tests {
             },
             &c,
         );
-        let Some(linea) = LINEAS_EXCLUDE.first() else {
+        let Some(linea) = crate::huella::LINEAS_EXCLUDE.first() else {
             unreachable!("LINEAS_EXCLUDE no esta vacia")
         };
         let i = crate::git::rama::excluir(&git, &principal, NOMBRE, linea).err();

@@ -38,6 +38,12 @@ pub struct Marcador {
     /// migracion puesta (TASK-064c); un marcador sin el campo es `false`.
     #[serde(default)]
     pub completa: bool,
+    /// Si `/.taskcodetwo/worktrees/` no estaba en `info/exclude` y el
+    /// montaje la escribio (TASK-228): la vuelta atras la quita tambien. Un
+    /// marcador anterior no lo sabe y se lee como `false`; la version del
+    /// formato no cambia.
+    #[serde(default)]
+    pub exclude_worktrees: bool,
 }
 
 /// La ruta del marcador bajo la carpeta comun `comun`.
@@ -127,6 +133,7 @@ mod tests {
             formato2: None,
             estado: None,
             completa: false,
+            exclude_worktrees: true,
         };
         m.escribir(&comun).unwrap();
         m.formato2 = Some("c".repeat(40));
@@ -168,6 +175,8 @@ mod tests {
         std::fs::write(ruta(&comun), &viejo).unwrap();
         let mut m = leer(&comun).unwrap().unwrap();
         assert!(!m.completa);
+        // TASK-228: sin `exclude_worktrees` se lee con `false`.
+        assert!(!m.exclude_worktrees);
         m.completa = true;
         m.escribir(&comun).unwrap();
         assert!(leer(&comun).unwrap().unwrap().completa);

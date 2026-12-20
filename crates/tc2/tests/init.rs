@@ -975,7 +975,7 @@ fn con_historia_pide_versionar_la_configuracion() {
     assert_eq!(v.len(), 1, "{}", stdout(&h));
     assert_eq!(
         v[0].linea(),
-        "accion ruta=.taskcode/config.yml,.gitignore clase=versionar dueno=proyecto decision=persona motivo=sin-versionar orden=git%20add%20--%20.taskcode/config.yml%20.gitignore%20&&%20git%20commit%20-m%20\"chore:%20configura%20TaskCodeTwo\""
+        "accion ruta=.taskcode/config.yml,.gitignore clase=versionar dueno=proyecto decision=persona motivo=cambia-al-iniciar orden=git%20add%20--%20.taskcode/config.yml%20.gitignore%20&&%20git%20commit%20-m%20\"chore:%20configura%20TaskCodeTwo\""
     );
     f.crudo(&repo, &["add", "--", ".taskcode/config.yml", ".gitignore"]);
     f.crudo(&repo, &["commit", "-q", "-m", "configura"]);

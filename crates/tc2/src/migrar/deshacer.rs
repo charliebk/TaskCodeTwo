@@ -339,6 +339,7 @@ mod tests {
             formato2: None,
             estado: None,
             completa: false,
+            exclude_worktrees: false,
         };
         m.escribir(&comun).unwrap();
         let texto = std::fs::read_to_string(marcador::ruta(&comun)).unwrap();
@@ -427,6 +428,7 @@ mod tests {
             formato2: Some(formato2),
             estado: Some(estado.clone()),
             completa: true,
+            exclude_worktrees: false,
         }
         .escribir(&comun)
         .unwrap();
