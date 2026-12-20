@@ -45,7 +45,25 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado (parte b de la antigua TASK-225, fricciones 13 y 15):
+- Linea 4D: `leer_linea_4d` devuelve `Result<_, Parte4d>`. N vale tras `(`. El diagnostico `LINEA_4D_INVALIDA` dice la parte que falla y trae un ejemplo. El motivo sigue siendo `linea-4d-invalida`.
+- Ronda local sin CI: `tc2 hallazgos ronda --tarea TASK-NNN --local` saca la ronda anterior de los `InformeTarea` guardados (`informes_de_la_tarea` compartida con `informes_de_ultima_ronda`, `anterior_local` desempatada por ascendencia). Sin `--rutas`, los ficheros cambiados salen de `desde_incremental` y `git::ficheros_entre`; si git falla, se rechaza con `diff-no-leido`.
+- `review --informe` rechaza `ronda-repetida` frente a informes de otros commits, salvo la ronda ligera.
+- Vineta `delegar=local` de la skill auto. Referencia es/en regenerada.
+- R2-M1 heredado de la TASK-231: `quitar_hermano_json` solo actua si `avisos_persona` es la ultima clave.
+
+Verificacion rapida en verde: 2902 s (6228fe69) y 2726 s (38804a43).
+
+Revision (rust-wasm-reviewer, opus):
+- R1 (6228fe69): 0-2-2.
+  - H1: desempate de informes de la misma ronda por orden de ruta. Corregido por ascendencia, con fallo en cerrado.
+  - H2: ningun test sobre los ficheros cambiados. Corregido con un test con git real.
+  - H3 y H4: tests debiles. Corregidos.
+- R2 (38804a43): verde, con 2 MENOR aceptados (ciclo corto) y apuntados para seguimiento:
+  - H5: ningun test ejecuta el cierre real de `es_ancestro` (orden.rs:721).
+  - H6: el respaldo sin ascendencia elige por numero de abiertos, no por gravedad (ronda.rs:266). Solo se da con informes empatados y una ascendencia que git no puede decidir.
+
+Desviaciones aceptadas por la revision: parte solo en el diagnostico, `anterior_local`, `ficheros_entre` de dos puntos, `ronda-repetida` solo contra otros commits y el helper `comun::veredicto_local_con`.
 
 ## Autorrevision
 
