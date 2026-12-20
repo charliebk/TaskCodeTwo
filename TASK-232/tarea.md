@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["uso-real"]
 complejidad: "media"
 carril: "fix"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-232-fricciones-parte-b-rondas-locales-y"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura"], reglas: ["M03", "S02", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M03"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: [], regla: null, reglas: ["M03", "S09", "S12", "S14"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:crates/tc2/src/i18n/catalogo/hallazgos.rs", "desviacion:crates/tc2/src/i18n/catalogo/revision.rs", "desviacion:crates/tc2/src/lib.rs"]}
 estimacion:
   calculada: "2026-12-20T17:13:27Z"
   nivel: "carril"
@@ -58,3 +58,4 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 | 2026-12-20T00:49:09Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T01:17:29Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T17:13:27Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T19:10:39Z | review | automatico | agente | 0.1.0-rc.1 |
