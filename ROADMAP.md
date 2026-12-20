@@ -158,7 +158,7 @@ flowchart TD
 
 ## H0
 
-88 de 100 terminadas.
+88 de 101 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -174,6 +174,7 @@ flowchart TD
 | 273 | TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | TASK-180a | en diseño | — |
 | 274 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en diseño | — |
 | 275 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
+| 276 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | espera a TASK-233 | — |
 
 ```mermaid
 flowchart TD
@@ -189,6 +190,7 @@ flowchart TD
   T235["TASK-235 · check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b)"]:::marcha
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
+  T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::espera
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::terminada
   T180a["TASK-180a"]:::terminada
@@ -200,6 +202,7 @@ flowchart TD
   T235 --> T236
   T236 --> T237
   T205 --> T237
+  T233 --> T238
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
