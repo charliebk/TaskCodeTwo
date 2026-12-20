@@ -2150,6 +2150,25 @@ mod tests {
             sh(&d, &r, &["branch", "actualizar/cadena", &falsa]).unwrap();
             rechaza("cadena-con-cambios");
         }
+        // Con los tres trailers, pero con otro padre que la base.
+        let completo = format!(
+            "x\n\nActualizado-desde: {base}\nRama-previa: develop\nPlan: {}\n",
+            "a".repeat(64)
+        );
+        let falsa = sh(
+            &d,
+            &r,
+            &["commit-tree", &arbol, "-p", &punta, "-m", &completo],
+        )
+        .unwrap();
+        sh(
+            &d,
+            &r,
+            &["update-ref", "-d", "refs/heads/actualizar/cadena"],
+        )
+        .unwrap();
+        sh(&d, &r, &["branch", "actualizar/cadena", &falsa]).unwrap();
+        rechaza("cadena-con-cambios");
         // Con la cadena de verdad y todo en orden, se borra.
         sh(
             &d,
