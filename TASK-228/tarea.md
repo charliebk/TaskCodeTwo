@@ -45,7 +45,13 @@ Troceo de TASK-210 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte a del troceo de TASK-210: regla unica de linea en `huella` (`misma_linea`, `faltan`, `con_lineas`, constantes `EXCLUDE_TAREAS` y `EXCLUDE_WORKTREES`); `tc2 actualizar` escribe todas las `LINEAS_*` de exclude y gitignore como `init`; `versionar` distingue `sin-versionar` (confirmado por `git status`, arreglo el commit) de `cambia-al-iniciar` (arreglo `tc2-init`); el marcador de la migracion gana `exclude_worktrees` (serde default, sin subir version) para que la vuelta atras quite solo lo que anadio. Resultado: `tc2 doctor` da ok tras una migracion nueva, y un proyecto migrado antes del arreglo (Topoplanet, comprobado en solo lectura: exclude y .gitignore solo con `/tareas/`) recibe avisos con `arreglo=tc2-init`, sin relajar avisos ciertos (decision de Carlos).
+
+Revision por pares (opus, independiente, reproduciendo en clon):
+- Ronda 1 (abc10239): 0-2-2. I1 ningun test cubria un `sin-versionar` real; I2 ningun test fijaba `exclude_worktrees` (una vuelta atras podia borrar una linea de la persona); N1 las instrucciones de deshacer a mano no nombraban la linea de worktrees; N2 `excluir_worktrees` de `tc2 start` no usaba la regla unica. Corregidos en f2e2e641.
+- Ronda 2 (f2e2e641): los cuatro cerrados, sin hallazgos nuevos; mutantes del revisor M1, M2 y M2' mueren.
+
+Verificacion rapida en verde en abc10239 (2389 s) y f2e2e641 (2475 s). Mutantes: 4 + 3 del implementador y 3 del revisor, todos en rojo.
 
 ## Autorrevision
 
