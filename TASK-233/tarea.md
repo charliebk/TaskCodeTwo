@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["uso-real"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-233-fricciones-parte-c-tokens-por-fase-y"
@@ -68,6 +68,15 @@ Observaciones sin hallazgo: `diseno=0` escribe una fila con total 0, y la linea 
 - 4D — cdbbb66e: helper buscado (fila_de_coste extraida de aplicar_a, tokens_de y ENTERO_SEGURO reutilizados, tokens_json), usos buscados (TIPOS, Carril::declarado, terminar_en, tests que comparan la salida de finish), criterios citados (1, 2), 9 tests mutados
 - 4D — 236e65de: helper buscado (fila_de_coste extraida de aplicar_a, tokens_de y ENTERO_SEGURO, tokens_json), usos buscados (TIPOS, Carril::declarado, terminar_en, tests de la salida de finish), criterios citados (1, 2 sin la CI que pasa a TASK-238), 8 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 77 | 107 | 30 | 0.28 | 0.72 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 68 | 20 | 48 | 2.34 | 3.34 |
+| total | 141 | 127 | 14 | 0.11 | 1.11 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -76,3 +85,4 @@ Observaciones sin hallazgo: `diseno=0` escribe una fila con total 0, y la linea 
 | 2026-12-20T01:17:38Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T20:33:47Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T23:12:08Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T23:32:31Z | finish | automatico | persona | 0.1.0-rc.1 |
