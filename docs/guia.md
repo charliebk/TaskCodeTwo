@@ -90,7 +90,7 @@ siempre tú, con merge commit, y después lanzas `finish`.
 
 ## Atajo: el modo automático
 
-Con el plugin de TaskCode 2, `/auto TASK-001` encadena los pasos 3 a 5 y para solo en las dos puertas; sin el plugin, las órdenes de arriba hacen lo mismo.
+Con el plugin de TaskCode 2, `/auto TASK-001` encadena los pasos 3 a 5 y para solo en las dos puertas (con `modo_revision: local`, para también en el merge, que haces tú); sin el plugin, las órdenes de arriba hacen lo mismo.
 
 ## Si algo falla
 

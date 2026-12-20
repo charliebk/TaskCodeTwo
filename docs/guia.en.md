@@ -90,7 +90,7 @@ the PR/MR yourself, with a merge commit, and then run `finish`.
 
 ## Shortcut: automatic mode
 
-With the TaskCode 2 plugin, `/auto TASK-001` chains steps 3 to 5 and stops only at the two gates; without the plugin, the commands above do the same.
+With the TaskCode 2 plugin, `/auto TASK-001` chains steps 3 to 5 and stops only at the two gates (with `modo_revision: local`, it also stops at the merge, which you do); without the plugin, the commands above do the same.
 
 ## If something fails
 
