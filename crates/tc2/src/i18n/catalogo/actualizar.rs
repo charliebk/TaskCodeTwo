@@ -256,13 +256,17 @@ crate::i18n::textos! {
         es: "tras el fallo, la rama {rama} no se pudo borrar ({error}): queda en {sha} y HEAD sigue donde estaba; borrala con tc2 actualizar --deshacer o, si no, git update-ref -d refs/heads/{rama} {sha}",
         en: "after the failure, the branch {rama} could not be deleted ({error}): it stays at {sha} and HEAD is where it was; delete it with tc2 actualizar --deshacer or else git update-ref -d refs/heads/{rama} {sha}",
     }
+    CADENA_ARBOL_TOCADO {
+        es: "el cambio a {rama} fallo a mitad y dejo el arbol de trabajo tocado: la rama se borro y HEAD sigue donde estaba, pero hay cambios que no son tuyos; restauralos con git restore {ruta} (o git status para ver cuales)",
+        en: "the switch to {rama} failed halfway and left the working tree touched: the branch was deleted and HEAD is where it was, but there are changes that are not yours; restore them with git restore {ruta} (or git status to see which)",
+    }
     CADENA_ARBOL_SUCIO {
         es: "el arbol de trabajo tiene {n} cambio(s) sin guardar: no se deshace la cadena y no se ha tocado nada. Guardalos o descartalos y repite --deshacer",
         en: "the working tree has {n} unsaved change(s): the chain is not undone and nothing was touched. Save or discard them and run --deshacer again",
     }
     CADENA_CON_CAMBIOS {
-        es: "la rama {rama} ya no es la que dejo tc2 (le faltan los trailers de la cadena o lleva commits encima): no se borra y no se ha tocado nada. Si sobra, borrala a mano",
-        en: "the branch {rama} is no longer the one tc2 left (it lacks the chain trailers or has commits on top): it is not deleted and nothing was touched. If it is not needed, delete it by hand",
+        es: "la rama {rama} ya no es la que dejo tc2 (le faltan los trailers de la cadena, lleva commits encima o su commit toca algo mas que la config): no se borra y no se ha tocado nada. Si sobra, borrala a mano",
+        en: "the branch {rama} is no longer the one tc2 left (it lacks the chain trailers, has commits on top or its commit touches more than the config): it is not deleted and nothing was touched. If it is not needed, delete it by hand",
     }
     CADENA_MERGEADA {
         es: "la cadena de {rama} ya esta en {en} (mergeada): --deshacer solo actua antes del merge y no se ha tocado nada. Para volver atras, abre un PR que revierta el merge",
@@ -341,8 +345,8 @@ crate::i18n::textos! {
         en: "{fichero}:{desde}-{hasta} does not contain \"{texto}\"",
     }
     QUE_ACTUALIZAR {
-        es: "Con --cli, actualiza el propio tc2 a la ultima version o a la indicada.",
-        en: "With --cli, updates tc2 itself to the latest or to the given version.",
+        es: "Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano.",
+        en: "With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand.",
     }
     GESTIONADO_POR_PLUGIN {
         es: "este tc2 es el del plugin ({ruta}) y lo actualiza el plugin: motivo=gestionado-por-plugin arreglo=\"actualiza el plugin taskcodetwo con /plugin en Claude Code\"",

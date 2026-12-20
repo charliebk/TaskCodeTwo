@@ -133,23 +133,36 @@ pub(super) fn ejecutar(
 /// si sigue ahi). `vuelta-atras=hecha`, o `vuelta-atras=parada` si el borrado
 /// tambien falla.
 fn vuelta_atras(g: &Git, principal: &Path, commit: &str, i: Informe) -> Informe {
+    // La vuelta atras se para en `paso` con `resto` que hacer a mano.
+    let parada = |i: Informe, paso: &str, resto: Mensaje| {
+        let diag = match &i.diagnostico {
+            Some(d) => Mensaje::nuevo(&txt::TRAS_EL_FALLO)
+                .con_mensaje("fallo", d.clone())
+                .con_mensaje("resto", resto),
+            None => resto,
+        };
+        i.con("vuelta-atras", "parada")
+            .con("paso", paso)
+            .diagnostico(diag)
+    };
     match git::rama::borrar_propia(g, principal, RamaPropia::Cadena, commit) {
-        Ok(()) => i.con("vuelta-atras", "hecha"),
         Err(error) => {
-            let parada = Mensaje::nuevo(&txt::CADENA_VUELTA_PARADA)
+            let resto = Mensaje::nuevo(&txt::CADENA_VUELTA_PARADA)
                 .con("rama", RAMA_CADENA)
                 .con("sha", commit)
                 .con_mensaje("error", error);
-            let diag = match &i.diagnostico {
-                Some(d) => Mensaje::nuevo(&txt::TRAS_EL_FALLO)
-                    .con_mensaje("fallo", d.clone())
-                    .con_mensaje("resto", parada),
-                None => parada,
-            };
-            i.con("vuelta-atras", "parada")
-                .con("paso", "rama")
-                .diagnostico(diag)
+            parada(i, "rama", resto)
         }
+        // H3 de la revision 1: un `switch` que falla a mitad (p. ej. un
+        // filtro `smudge`) puede dejar el arbol tocado: no es `hecha`. El
+        // arbol estaba limpio (precondicion), asi que lo que haya es suyo.
+        Ok(()) if !matches!(arbol_sucio(g, principal), Ok(0)) => {
+            let resto = Mensaje::nuevo(&txt::CADENA_ARBOL_TOCADO)
+                .con("rama", RAMA_CADENA)
+                .con("ruta", crate::config::RUTA);
+            parada(i, "arbol", resto)
+        }
+        Ok(()) => i.con("vuelta-atras", "hecha"),
     }
 }
 
@@ -187,6 +200,13 @@ pub(super) fn deshacer(g: &Git, principal: &Path) -> Result<Informe, Informe> {
     };
     let padre = git::commit_de(g, principal, NOMBRE, &format!("{punta}^"))?;
     if padre.as_deref() != Some(desde) {
+        return Err(con_cambios());
+    }
+    // Un `commit --amend` conserva padre y trailers: lo que no se puede
+    // perder es el contenido, que ha de ser solo la config (H1 de la
+    // revision 1).
+    let cambia = git::ficheros_de_rama(g, principal, NOMBRE, desde, &punta)?;
+    if !cambia.iter().eq([crate::config::RUTA]) {
         return Err(con_cambios());
     }
     // Mergeada en la rama previa o en `origin/develop`: ya es historia

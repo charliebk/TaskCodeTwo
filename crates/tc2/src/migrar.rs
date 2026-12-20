@@ -1399,13 +1399,12 @@ fn preparar_aplicacion(
 ) -> Result<Aplicacion, Informe> {
     let (principal, comun, cerrojo) = abrir_clon(g, dir)?;
     if es_de_cadena(g, &principal, cadena)? {
-        let ruta = marcador::ruta(&comun);
-        if ruta.exists() {
+        if marcador::pendiente(&comun)? {
             return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
                 .con("motivo", "migracion-pendiente")
                 .diagnostico(
                     crate::i18n::Mensaje::nuevo(&txt::MIGRACION_PENDIENTE)
-                        .con("ruta", ruta.display().to_string()),
+                        .con("ruta", marcador::ruta(&comun).display().to_string()),
                 ));
         }
         return Ok(Aplicacion {
@@ -1969,15 +1968,30 @@ mod tests {
         assert_eq!(sh(&d, &r, &["status", "--porcelain"]).unwrap(), "");
     }
 
-    /// C1 de TASK-227 (decision de Carlos): con un marcador de la 0.16 la
-    /// cadena no se aplica, sale `migracion-pendiente` y ni el marcador ni
-    /// nada mas se tocan (ni se lee: vale cualquier contenido).
+    /// Un marcador de la 0.16 con `completa` como se diga.
+    fn escribir_marcador(r: &Path, completa: bool) -> PathBuf {
+        let m = marcador::Marcador {
+            version: marcador::VERSION,
+            plan: "a".repeat(64),
+            rama: "develop".into(),
+            sha: "b".repeat(40),
+            exclude_tareas: false,
+            formato2: None,
+            estado: None,
+            completa,
+        };
+        m.escribir(&r.join(".git")).unwrap();
+        marcador::ruta(&r.join(".git"))
+    }
+
+    /// C1 de TASK-227 (decision de Carlos): con una migracion de la 0.16 sin
+    /// terminar (marcador sin `completa`) la cadena no se aplica, sale
+    /// `migracion-pendiente` y ni el marcador ni nada mas se tocan.
     #[test]
-    fn marcador_016_viejo_no_se_toca() {
+    fn marcador_016_pendiente_no_se_toca() {
         let (d, g, r) = repo_con_tareas("c227-marcador");
-        let ruta = marcador::ruta(&r.join(".git"));
-        std::fs::create_dir_all(ruta.parent().unwrap()).unwrap();
-        std::fs::write(&ruta, "no es json\n").unwrap();
+        let ruta = escribir_marcador(&r, false);
+        let marca = std::fs::read(&ruta).unwrap();
         let antes = huella_del_repo(&d, &r);
         let s = aplicar_cadena(&g, &r);
         assert_eq!(s.codigo, Resultado::Rechazada.codigo(), "{}", s.stdout);
@@ -1986,19 +2000,42 @@ mod tests {
             "{}",
             s.stdout
         );
-        assert_eq!(std::fs::read_to_string(&ruta).unwrap(), "no es json\n");
+        assert_eq!(std::fs::read(&ruta).unwrap(), marca);
         assert_eq!(huella_del_repo(&d, &r), antes);
         // `--deshacer` con ese marcador sigue siendo el de la migracion,
         // aunque haya una rama de cadena.
         crate::git::prueba::sh(&d, &r, &["branch", "actualizar/cadena"]).unwrap();
         let antes = huella_del_repo(&d, &r);
         let u = correr(&g, &r, &["--deshacer"], SINT);
-        assert!(
-            u.stdout.contains("motivo=marcador-invalido"),
+        assert!(u.stdout.contains("motivo=sin-migracion"), "{}", u.stdout);
+        assert_eq!(huella_del_repo(&d, &r), antes);
+    }
+
+    /// H2 de la revision 1: el marcador `completa: true` que deja toda
+    /// migracion de la 0.16 terminada no bloquea la cadena: se aplica, el
+    /// marcador queda como estaba y `--deshacer` es el de la cadena.
+    #[test]
+    fn marcador_016_terminado_no_bloquea_la_cadena() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-marcador-completo");
+        let ruta = escribir_marcador(&r, true);
+        let marca = std::fs::read(&ruta).unwrap();
+        let antes = huella_del_repo(&d, &r);
+        let a = aplicar_cadena(&g, &r);
+        assert_eq!(a.codigo, Resultado::Ok.codigo(), "{}", a.stdout);
+        assert_eq!(std::fs::read(&ruta).unwrap(), marca);
+        let u = correr(&g, &r, &["--deshacer"], SINT);
+        assert_eq!(
+            u.stdout, "actualizar ok deshecha=si rama=develop\n",
             "{}",
             u.stdout
         );
+        assert_eq!(std::fs::read(&ruta).unwrap(), marca);
         assert_eq!(huella_del_repo(&d, &r), antes);
+        assert_eq!(
+            sh(&d, &r, &["branch", "--list", "actualizar/cadena"]).unwrap(),
+            ""
+        );
     }
 
     /// C2 de TASK-227: tras `--plan` y `--deshacer` el repo vuelve a ser el
@@ -2182,6 +2219,69 @@ mod tests {
         assert_eq!(
             sh(&d, &r, &["branch", "--list", "actualizar/cadena"]).unwrap(),
             ""
+        );
+    }
+
+    /// H1 de la revision 1: un `commit --amend` con un fichero mas conserva
+    /// padre y trailers, pero su contenido ya no es solo la config:
+    /// `--deshacer` no lo borra (no se pierde el trabajo enmendado).
+    #[test]
+    fn deshacer_no_borra_una_cadena_enmendada() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-amend");
+        assert_eq!(aplicar_cadena(&g, &r).codigo, Resultado::Ok.codigo());
+        std::fs::write(r.join("trabajo.txt"), "mio\n").unwrap();
+        sh(&d, &r, &["add", "-A"]).unwrap();
+        sh(&d, &r, &["commit", "-q", "--amend", "--no-edit"]).unwrap();
+        let antes = huella_del_repo(&d, &r);
+        let u = correr(&g, &r, &["--deshacer"], SINT);
+        assert_eq!(u.codigo, Resultado::Rechazada.codigo(), "{}", u.stdout);
+        assert!(
+            u.stdout.contains("motivo=cadena-con-cambios"),
+            "{}",
+            u.stdout
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
+        assert!(r.join("trabajo.txt").exists());
+    }
+
+    /// H3 de la revision 1: si el `switch` falla tras tocar el arbol (un
+    /// filtro `smudge` que falla al sacar la config la deja borrada), la
+    /// vuelta atras borra la rama pero no dice `hecha`: sale `parada` en el
+    /// paso `arbol`, con lo que restaurar.
+    #[test]
+    fn cambio_a_medias_no_dice_hecha() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-a-medias");
+        let hash = hash_simulado(&g, &r);
+        let atributos = d.join("atributos");
+        std::fs::write(&atributos, ".taskcode/config.yml filter=falla\n").unwrap();
+        let atributos = atributos.to_str().unwrap().replace('\\', "/");
+        for (k, v) in [
+            ("filter.falla.smudge", "exit 1"),
+            ("filter.falla.clean", "cat"),
+            ("filter.falla.required", "true"),
+            ("core.attributesFile", atributos.as_str()),
+        ] {
+            sh(&d, &r, &["config", k, v]).unwrap();
+        }
+        let s = correr(&g, &r, &["--plan", &hash], SINT);
+        assert_ne!(s.codigo, Resultado::Ok.codigo(), "{}", s.stdout);
+        assert!(s.stdout.contains("vuelta-atras=parada"), "{}", s.stdout);
+        assert!(s.stdout.contains("paso=arbol"), "{}", s.stdout);
+        assert!(!s.stdout.contains("vuelta-atras=hecha"), "{}", s.stdout);
+        assert!(
+            s.stderr.contains("git restore .taskcode/config.yml"),
+            "{}",
+            s.stderr
+        );
+        assert_eq!(
+            sh(&d, &r, &["branch", "--list", "actualizar/cadena"]).unwrap(),
+            ""
+        );
+        assert_eq!(
+            sh(&d, &r, &["symbolic-ref", "--short", "HEAD"]).unwrap(),
+            "develop"
         );
     }
 
