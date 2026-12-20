@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "tarea": "TASK-129",
+  "pr": 7,
+  "sha": "ed950458e3c05ccb070c47bf59825ce4eb0a92f6",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 2,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-1-panel-web.md",
+        "linea": 130,
+        "descripcion": "Bloqueadas de Topoplanet son bloqueos externos marcados en el titulo con su fuente; el ADR las mapea a grafo::Orden::atascadas (tareas en ciclos, solo ids, sin 'falta') y dice 'Se reproduce' sin justificar la diferencia; bloqueadas[].falta queda sin modulo dueno.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Tarea planificada sin ciclo cuyo titulo lleva '— bloqueada: falta comprobar su licencia' (caso de calculos.rs:643 de Topoplanet)",
+          "esperado": "Sale en bloqueadas[] con falta = 'falta comprobar su licencia', como en Topoplanet",
+          "obtenido": "Situacion::orden.atascadas no la incluye (solo tareas de ciclos, grafo.rs:195-197) y no hay campo del que sacar 'falta'"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-1-panel-web.md",
+        "linea": 165,
+        "descripcion": "El ADR promete datos en vivo y que ningun GET escribe en .git, pero no decide la frescura: metricas::fuente::abrir usa estado::leer sin fetch (datos viejos en equipo) y la lectura fresca de board/next (leer_fresco) escribe refs/remotes y la marca sincronizacion en .git.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Leer crates/tc2/src/metricas/fuente.rs:104-112: abrir llama a estado::leer",
+            "Leer crates/tc2/src/estado/lectura.rs:162-177: leer no hace fetch; leer_fresco escribe refs/remotes/origin/taskcodetwo/tareas y la marca sincronizacion",
+            "Leer crates/tc2/src/tablero.rs:449 y siguiente.rs:67: board y next usan leer_fresco",
+            "Buscar 'fetch' o 'frescura' en docs/adr/F11-1-panel-web.md: solo aparece el fetch del navegador (l. 133)"
+          ],
+          "fallo_esperado": "O el panel sirve el estado de otro companero con retraso sin avisar (sin fetch), o la prueba de F11-2 que compara .git antes y despues de la rafaga de GET falla (con fetch)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-1-panel-web.md",
+        "linea": 92,
+        "descripcion": "tareas[].carril se atribuye a situacion::Ficha y Situacion, que no tienen ese campo; esta en metricas::fila::Fila::carril.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Campo tareas[].carril del contrato v1",
+          "esperado": "Un campo carril en situacion::Ficha o Situacion (src/situacion.rs:20, :120)",
+          "obtenido": "Ficha solo tiene nodo, titulo, asignado, rama, motivo, en_pausa y ultima_transicion; carril vive en Fila (src/metricas/fila.rs)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-1-panel-web.md",
+        "linea": 273,
+        "descripcion": "Atribuye el Plan-Blob a F1-18 FI1, que trata de la firma del registro del hito de decisiones; Plan-Blob es el trailer de approve de F1-6/F1-5 y F1-16 ya define el lote firmado con un Plan-Blob por tarea.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Buscar 'Plan-Blob' en docs/adr/F1-18-hito-de-decisiones.md: 0 coincidencias",
+            "Buscar 'Plan-Blob' en docs/adr: F1-6 l. 6 y 286, F1-5 l. 322, F1-16 l. 925-930"
+          ],
+          "fallo_esperado": "La referencia lleva a un ADR que no define el hash que se cita y oculta el precedente de lotes de F1-16"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
