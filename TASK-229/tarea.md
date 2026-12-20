@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli", "doctor"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-229-doctor-parte-b-aviso-del-worktree-de"
@@ -58,6 +58,15 @@ Verificacion rapida en verde en 3e8602da (2526 s) y d3008594 (2578 s). Mutantes:
 - 4D — 3e8602da: helper buscado, usos buscados, criterios citados, 5 tests mutados
 - 4D ronda 2 — d3008594: helper buscado, usos buscados, criterios citados, 6 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 65 | 20 | 0.31 | 0.69 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 63 | 27 | 0.43 | 0.57 |
+| total | 95 | 128 | 33 | 0.26 | 0.74 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -66,3 +75,4 @@ Verificacion rapida en verde en 3e8602da (2526 s) y d3008594 (2578 s). Mutantes:
 | 2026-12-20T01:05:35Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T09:04:11Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T10:08:56Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T11:24:35Z | finish | automatico | persona | 0.1.0-rc.1 |
