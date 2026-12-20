@@ -47,6 +47,10 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — adae2944: helper buscado (Resumen::poner_en reutilizado en Salida::con_hermano_json; un unico Salida::con_avisos), usos buscados (consumidores de stderr en plugin, docs, .github y scripts; tests que contaban lineas de stdout), criterios citados (1, 2, friccion 14), 5 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
