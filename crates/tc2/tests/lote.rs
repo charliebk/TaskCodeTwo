@@ -380,6 +380,13 @@ impl Bucle<'_> {
                     }
                     let n = *self.rondas.borrow();
                     self.commit(&id, &format!("version {n}\n"));
+                    if d == "implementacion" {
+                        // TASK-231: `auto` no abre el PR sin la autorrevision 4D.
+                        let linea = "- 4D — e4dd026f: usos buscados, 1 test mutado";
+                        let ar =
+                            tc2::ciclo::orden_autorrevision(&[id.clone(), linea.to_owned()], base);
+                        assert!(ar.resultado.es_exito(), "{}", ar.linea());
+                    }
                     *self.ci.puertas.borrow_mut() = Some(pendiente());
                 }
                 (None, Some("revision-ia-pendiente")) => {

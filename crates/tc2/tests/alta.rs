@@ -417,12 +417,21 @@ fn c9_new_con_los_campos_de_rf_01_y_rechazo_de_un_enunciado_no_listo() {
     );
 }
 
+/// La linea de contrato y los avisos para la persona de un `new`. TASK-231:
+/// con codigo 0 los avisos van por stdout tras la linea y stderr queda vacio.
+fn linea_y_avisos(o: &std::process::Output) -> (String, String) {
+    let (out, err) = (texto(&o.stdout), texto(&o.stderr));
+    assert!(err.is_empty(), "stderr en un exito: {err}");
+    match out.split_once('\n') {
+        Some((linea, avisos)) => (format!("{linea}\n"), avisos.to_owned()),
+        None => (out, String::new()),
+    }
+}
+
 fn nueva(f: &Fixture, dir: &Path, titulo: &str) -> (String, String) {
     let o = tc2(f, dir, &["new", titulo]);
-    let out = texto(&o.stdout);
-    let err = texto(&o.stderr);
-    assert_eq!(o.status.code(), Some(0), "{out} {err}");
-    (out, err)
+    assert_eq!(o.status.code(), Some(0), "{}", texto(&o.stdout));
+    linea_y_avisos(&o)
 }
 
 /// TASK-076 C4: un titulo que plegado es igual al de una tarea abierta sale
@@ -519,13 +528,12 @@ fn mismo_titulo_a_la_vez_desde_dos_clones() {
     let mut salidas: Vec<(String, String)> = a_la_vez(vec![a, b], |dir| {
         for _ in 0..10 {
             let o = tc2(&f, &dir, &["new", "Mismo titulo"]);
-            let out = texto(&o.stdout);
             // `agotada` (5) es «reintenta, nada escrito».
             if o.status.code() == Some(5) {
                 continue;
             }
-            assert_eq!(o.status.code(), Some(0), "{out} {}", texto(&o.stderr));
-            return (out, texto(&o.stderr));
+            assert_eq!(o.status.code(), Some(0), "{}", texto(&o.stdout));
+            return linea_y_avisos(&o);
         }
         panic!("agotada 10 veces");
     });

@@ -117,6 +117,13 @@ impl Equipo {
         args: &[&str],
     ) -> Dicho {
         let (codigo, linea, err) = correr(dir, entorno, args);
+        // TASK-231: con codigo 0 los avisos van por stdout tras la linea y
+        // stderr queda vacio; `err` guarda los avisos (o el diagnostico).
+        let err = if codigo == Some(0) {
+            comun::avisos_persona(&linea, &err)
+        } else {
+            err
+        };
         Dicho {
             login,
             codigo,
@@ -186,8 +193,7 @@ impl Equipo {
             .collect();
         assert_eq!(avisados.len(), 1, "altas: {dichos:?}");
         assert_ne!(avisados[0].login, "carla", "altas: {dichos:?}");
-        assert!(avisados[0].err.contains("(duplicado)"), "altas: {dichos:?}");
-        // La carrera ocurrio: algun push rechazado y reintentado.
+        assert!(avisados[0].err.contains("(duplicado)"), "altas: {dichos:?}"); // La carrera ocurrio: algun push rechazado y reintentado.
         let pushes = self.pushes() - antes;
         let reintentos = dichos
             .iter()
@@ -518,6 +524,11 @@ impl Equipo {
                     // `ya-no-tuyas` es de cada clon (las que dejo de llevar).
                     if let Some(c) = v["claves"].as_object_mut() {
                         c.remove("ya-no-tuyas");
+                    }
+                    // Los avisos para la persona tambien (TASK-231): son de
+                    // cada clon (`ya no es tuya`, `tareas/` con cambios...).
+                    if let Some(o) = v.as_object_mut() {
+                        o.remove(tc2::AVISOS_PERSONA);
                     }
                     (*login, sin_hora(&v.to_string()))
                 })

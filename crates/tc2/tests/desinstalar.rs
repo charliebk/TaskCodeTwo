@@ -66,6 +66,15 @@ fn stdout(h: &Hecho) -> String {
     h.salida_en(false, Idioma::Es).stdout
 }
 
+/// Las lineas de contrato de una salida (acciones y la final), sin los
+/// avisos para la persona que van detras (TASK-231).
+fn contrato(s: &tc2::Salida) -> Vec<&str> {
+    s.stdout
+        .lines()
+        .filter(|l| l.starts_with("accion ") || l.starts_with("desinstalar "))
+        .collect()
+}
+
 /// Las lineas de accion con `clase` (y su `decision`).
 fn decisiones(h: &Hecho, clase: &str) -> Vec<&'static str> {
     h.acciones
@@ -187,7 +196,7 @@ fn simular_no_toca_nada() {
             let h = correr(&e, &clon, &g, &m, args);
             let s = h.salida_en(false, Idioma::Es);
             assert_eq!(s.codigo, 0, "{args:?}: {}{}", s.stdout, s.stderr);
-            let lineas: Vec<&str> = s.stdout.lines().collect();
+            let lineas = contrato(&s);
             assert_eq!(lineas.len(), h.acciones.len() + 1, "{}", s.stdout);
             assert!(
                 h.acciones.iter().any(|a| a.decision.texto() == "borra"),
@@ -315,7 +324,7 @@ fn binario_en_uso_por_otro_queda_pendiente_sin_nada_a_medias() {
     assert_eq!(s.codigo, 3, "{}", s.stdout);
     // Revision 1, IMP-1 de calidad: la linea final y el diagnostico nombran
     // el binario, no el temporal ni el `.old` del grupo.
-    let fin = s.stdout.lines().last().unwrap();
+    let fin = *contrato(&s).last().unwrap();
     assert_eq!(
         h.informe.valor("ruta"),
         Some(exe.display().to_string().as_str())
@@ -455,7 +464,7 @@ fn hooks_nunca_se_editan_y_se_avisa() {
         s.stdout
             .contains("clase=hook dueno=ajeno decision=conserva motivo=nombra-tc2")
     );
-    assert!(s.stderr.contains("nunca edita los hooks"), "{}", s.stderr);
+    assert!(s.stdout.contains("nunca edita los hooks"), "{}", s.stdout);
     // Sin status line: el settings con hooks ajenos queda identico.
     let solo_hooks = "{\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"/x/tc2.exe guardar\"}]}]}}\n";
     escribir(&home.join(".claude"), "settings.json", solo_hooks);
@@ -641,9 +650,9 @@ fn config_formato_2_rota_queda_para_la_persona() {
         s.stdout
     );
     assert!(
-        s.stderr.contains("rm -rf '") && s.stderr.contains("config.yml'"),
+        s.stdout.contains("rm -rf '") && s.stdout.contains("config.yml'"),
         "{}",
-        s.stderr
+        s.stdout
     );
 }
 
@@ -781,10 +790,10 @@ fn rama_de_estado_adelantada_avisa_con_el_sha() {
         s.stdout
     );
     assert!(
-        s.stderr
+        s.stdout
             .contains(&format!("git branch taskcodetwo/tareas {sha}")),
         "{}",
-        s.stderr
+        s.stdout
     );
 }
 
@@ -909,7 +918,7 @@ fn rama_local_solo_con_borrar_tareas_y_la_remota_nunca() {
         "clase=rama-remota dueno=taskcodetwo decision=persona orden=git%20push%20origin%20--delete%20taskcodetwo/tareas"
     ));
     assert!(
-        s.stderr
+        s.stdout
             .contains("git push origin --delete taskcodetwo/tareas")
     );
     let local = f.crudo(&clon, &["for-each-ref", "refs/heads/taskcodetwo/"]);
@@ -951,7 +960,7 @@ fn plugin_y_gestor_no_borran_el_binario() {
     ), "{}", s.stdout);
     assert!(s.stdout.contains("clase=cache-cli dueno=taskcodetwo decision=persona motivo=en-uso-por-el-plugin orden=rm%20-rf"));
     assert!(
-        s.stderr
+        s.stdout
             .contains("claude plugin uninstall taskcodetwo@taskcodetwo --scope user")
     );
     // Gestor: cargo.
@@ -1074,8 +1083,7 @@ fn segunda_ejecucion_sin_cambios() {
     let s = h.salida_en(false, Idioma::Es);
     assert_eq!(s.codigo, 0);
     assert!(
-        s.stdout
-            .lines()
+        contrato(&s)
             .last()
             .unwrap()
             .starts_with("desinstalar sin-cambios "),
@@ -1244,18 +1252,13 @@ fn simular_taskcode_lista_cada_cosa_y_donde_quedo_su_dato() {
             .to_owned(),
     );
     let s = h.salida_en(false, Idioma::Es);
-    assert_eq!(
-        s.stdout.lines().collect::<Vec<_>>(),
-        esperado,
-        "{}",
-        s.stderr
-    );
+    assert_eq!(contrato(&s), esperado, "{}", s.stdout);
     assert_eq!(s.codigo, 0);
     assert!(
-        s.stderr
+        s.stdout
             .contains("quitalo tu con: git rm -- 'docs/BOARD.md'"),
         "{}",
-        s.stderr
+        s.stdout
     );
 }
 
@@ -1290,7 +1293,7 @@ fn versionado_distinto_del_legado_se_conserva() {
         s.stdout
     );
     assert_eq!(
-        s.stdout.lines().last(),
+        contrato(&s).last().copied(),
         Some("desinstalar ok ambito=proyecto simular=si borra=7 conserva=1 persona=6 pendiente=0"),
         "{}",
         s.stdout
@@ -1330,9 +1333,9 @@ fn desinstalar_taskcode_proyecto_sin_rastro_y_sin_perder_tareas() {
     let s = h.salida_en(false, Idioma::Es);
     assert_eq!(ramas_y_tareas(&f, &repo), ramas, "{}{}", s.stdout, s.stderr);
     assert_eq!(s.codigo, 0, "{}{}", s.stdout, s.stderr);
-    assert!(
-        s.stdout
-            .ends_with("desinstalar ok ambito=proyecto borra=8 conserva=2 persona=7 pendiente=0\n"),
+    assert_eq!(
+        contrato(&s).last().copied(),
+        Some("desinstalar ok ambito=proyecto borra=8 conserva=2 persona=7 pendiente=0"),
         "{}",
         s.stdout
     );
@@ -1422,4 +1425,46 @@ fn sin_ambito_es_uso() {
     );
     assert_eq!(s.codigo, 2);
     assert!(s.stdout.contains("\"motivo\":\"opcion-de-proyecto\""));
+}
+
+/// TASK-231 (criterio 1, friccion 5): un `desinstalar` que acaba bien con
+/// acciones para la persona sale con codigo 0 y stderr vacio: la orden a
+/// ejecutar (el aviso) va en stdout tras la linea final, y con `--json`, en
+/// `avisos_persona`.
+#[test]
+fn desinstalar_ok_con_acciones_de_la_persona_no_escribe_en_stderr() {
+    let f = Fixture::nueva("desinstalar-sin-stderr");
+    let home = f.raiz.join("home");
+    let cli = home.join(".cache").join("taskcodetwo").join("cli");
+    escribir(&cli.join("2.0.0"), "tc2", "del plugin");
+    escribir(
+        &home.join(".claude").join("plugins"),
+        "installed_plugins.json",
+        "{\"version\":2,\"plugins\":{\"taskcodetwo@taskcodetwo\":[{\"scope\":\"user\"}]}}",
+    );
+    let e = entorno(Sistema::Linux, &home, cli.join("2.0.0").join("tc2"));
+    let h = correr(
+        &e,
+        &f.raiz,
+        &f.git(),
+        &MaquinaEnMemoria::default(),
+        &["--maquina"],
+    );
+    let aviso = "claude plugin uninstall taskcodetwo@taskcodetwo --scope user";
+    let s = h.salida_en(false, Idioma::Es);
+    assert_eq!((s.codigo, s.stderr.as_str()), (0, ""), "{}", s.stdout);
+    let lineas: Vec<&str> = s.stdout.lines().collect();
+    let fin = lineas.iter().position(|l| l.starts_with("desinstalar ok "));
+    let aviso_en = lineas
+        .iter()
+        .position(|l| l.contains(aviso) && !l.starts_with("accion "));
+    assert!(
+        fin < aviso_en,
+        "el aviso va tras la linea final: {}",
+        s.stdout
+    );
+    let j = h.salida_en(true, Idioma::Es);
+    assert_eq!(j.stderr, "", "{}", j.stdout);
+    let ultima = j.stdout.lines().last().unwrap();
+    assert!(ultima.contains("\"avisos_persona\":["), "{ultima}");
 }

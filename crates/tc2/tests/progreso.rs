@@ -178,9 +178,11 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     std::fs::create_dir_all(ocho.join("bloqueo")).unwrap();
     let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["pausa", "TASK-008"]);
     assert_eq!(c, Some(0), "{out} {err}");
+    // TASK-231: la linea sigue primera y el aviso va tras ella, no a stderr.
+    let err = comun::avisos_persona(&out, &err);
+    let primera = out.lines().next().unwrap();
     assert!(
-        out.starts_with("pausa ok id=TASK-008 ")
-            && out.trim_end().ends_with(" progreso=no-escrito"),
+        primera.starts_with("pausa ok id=TASK-008 ") && primera.ends_with(" progreso=no-escrito"),
         "{out}"
     );
     assert!(
