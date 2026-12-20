@@ -165,7 +165,7 @@ flowchart TD
 
 ## H0
 
-83 de 99 terminadas.
+83 de 100 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -185,6 +185,7 @@ flowchart TD
 | 272 | TASK-233 | fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225) | — | lista para empezar | — |
 | 273 | TASK-234 | fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) | — | lista para empezar | — |
 | 274 | TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | TASK-180a | lista para empezar | — |
+| 275 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | espera a TASK-235 | — |
 
 ```mermaid
 flowchart TD
@@ -204,6 +205,7 @@ flowchart TD
   T233["TASK-233 · fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225)"]:::lista
   T234["TASK-234 · fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225)"]:::lista
   T235["TASK-235 · check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b)"]:::lista
+  T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::espera
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::borde
   T180a["TASK-180a"]:::terminada
@@ -214,6 +216,7 @@ flowchart TD
   T129 --> T223
   T229 --> T230
   T180a --> T235
+  T235 --> T236
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
