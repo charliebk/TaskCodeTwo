@@ -45,7 +45,23 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado (parte c de la antigua TASK-225, fricciones 16 y 6):
+- `finish --tokens diseno=N,implementacion=N,revision=N` registra los tokens de los subagentes por fase en el mismo commit del cierre (`Terminar::con_tokens`, `anotar_tokens_de_finish` todo o nada, `fila_de_coste` extraida de `aplicar_a`). Una forma mala da `uso motivo=tokens-invalidos` sin escribir; fuera de rango da `tokens=omitido:fuera-de-rango`; sobre una tarea terminada, `omitido:ya-terminada`.
+- El resumen F8-7 muestra los tokens por fase (`tokens_por_fase`), en texto y en JSON.
+- Tipo `chore` en `TIPOS`, con carril `fix` y rama `chore/task-NNN-...`.
+- `USO_FINISH`, referencia es/en y vineta de cierre de la skill auto.
+
+Desviacion de alcance: los regex de `chore` en .github/workflows y docs/ci/carril.md, con su test de lint, salieron de la tarea (236e65de). Tocar .github subia el carril a riesgo-alto y `auto` paraba con `vuelve-a-plan`, sin poder replanificar una tarea en curso (friccion 22). Van en la TASK-238.
+
+Verificacion rapida en verde: 2729 s (cdbbb66e) y 2851 s (236e65de).
+
+Revision (rust-wasm-reviewer, opus), R1 sobre 236e65de: verde, 0-0-4. Los cuatro MENOR se aceptan (ciclo corto):
+- H1: comentario sobre el orden de las fases.
+- H2: falta un test de un `finish` repetido sin `--tokens` que no lleve `tokens=`.
+- H3: falta un test de que `--tokens` rechace `verificacion` y `operaciones_git`.
+- H4: falta un test de la frontera exacta de `ENTERO_SEGURO`.
+
+Observaciones sin hallazgo: `diseno=0` escribe una fila con total 0, y la linea por fase incluye `operaciones_git` (bytes).
 
 ## Autorrevision
 
