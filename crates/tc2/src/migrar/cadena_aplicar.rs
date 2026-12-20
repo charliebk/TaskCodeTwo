@@ -32,13 +32,19 @@ use crate::i18n::catalogo::actualizar as txt;
 const DESDE: &str = "Actualizado-desde";
 const PREVIA: &str = "Rama-previa";
 const PLAN: &str = "Plan";
+/// El sha256 de la config que escribio tc2: lo que `--deshacer` compara con
+/// la de la punta (un `--amend` que retoca la config no se pierde, H5 de la
+/// revision 2).
+const CONFIG: &str = "Config-sha256";
 
 /// El mensaje del commit de la cadena `c` aplicada sobre `base`, estando
 /// `previa` sacada, con el plan `hash`.
 fn mensaje(c: &PlanCadena, base: &str, previa: &str, hash: &str) -> String {
     format!(
-        "taskcodetwo: formato {} a {}\n\n{DESDE}: {base}\n{PREVIA}: {previa}\n{PLAN}: {hash}\n",
-        c.desde, c.hasta
+        "taskcodetwo: formato {} a {}\n\n{DESDE}: {base}\n{PREVIA}: {previa}\n{PLAN}: {hash}\n{CONFIG}: {}\n",
+        c.desde,
+        c.hasta,
+        distribucion::sha256::hex(c.config.as_bytes())
     )
 }
 
@@ -191,10 +197,11 @@ pub(super) fn deshacer(g: &Git, principal: &Path) -> Result<Informe, Informe> {
         )
     };
     let texto = ge::mensaje_de(g, principal, NOMBRE, &punta)?;
-    let (Some(desde), Some(previa), Some(_)) = (
+    let (Some(desde), Some(previa), Some(_), Some(sha)) = (
         trailer_de(&texto, DESDE),
         trailer_de(&texto, PREVIA),
         trailer_de(&texto, PLAN),
+        trailer_de(&texto, CONFIG),
     ) else {
         return Err(con_cambios());
     };
@@ -207,6 +214,17 @@ pub(super) fn deshacer(g: &Git, principal: &Path) -> Result<Informe, Informe> {
     // revision 1).
     let cambia = git::ficheros_de_rama(g, principal, NOMBRE, desde, &punta)?;
     if !cambia.iter().eq([crate::config::RUTA]) {
+        return Err(con_cambios());
+    }
+    // ... y la config, la que escribio tc2 (H5 de la revision 2).
+    let config = ge::leer_blobs(g, principal, NOMBRE, &punta, &[crate::config::RUTA])?
+        .pop()
+        .flatten();
+    if config
+        .map(|c| distribucion::sha256::hex(c.as_bytes()))
+        .as_deref()
+        != Some(sha)
+    {
         return Err(con_cambios());
     }
     // Mergeada en la rama previa o en `origin/develop`: ya es historia

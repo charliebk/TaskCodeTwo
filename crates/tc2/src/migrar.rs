@@ -2175,7 +2175,9 @@ mod tests {
         // Una rama a la que le falta algun trailer de tc2 (o todos) no es la
         // que dejo la cadena, aunque su padre sea la base.
         let arbol = format!("{punta}^{{tree}}");
-        let sin_plan = format!("x\n\nActualizado-desde: {base}\nRama-previa: develop\n");
+        let sha = distribucion::sha256::hex(b"---\nformato: 3\n");
+        let sin_plan =
+            format!("x\n\nActualizado-desde: {base}\nRama-previa: develop\nConfig-sha256: {sha}\n");
         for mensaje in ["x\n", sin_plan.as_str()] {
             let falsa = sh(&d, &r, &["commit-tree", &arbol, "-p", &base, "-m", mensaje]).unwrap();
             sh(
@@ -2189,7 +2191,7 @@ mod tests {
         }
         // Con los tres trailers, pero con otro padre que la base.
         let completo = format!(
-            "x\n\nActualizado-desde: {base}\nRama-previa: develop\nPlan: {}\n",
+            "x\n\nActualizado-desde: {base}\nRama-previa: develop\nPlan: {}\nConfig-sha256: {sha}\n",
             "a".repeat(64)
         );
         let falsa = sh(
@@ -2243,6 +2245,33 @@ mod tests {
         );
         assert_eq!(huella_del_repo(&d, &r), antes);
         assert!(r.join("trabajo.txt").exists());
+    }
+
+    /// H5 de la revision 2: un `commit --amend` que solo retoca la propia
+    /// config conserva padre, trailers y la lista de ficheros, pero no su
+    /// contenido: `--deshacer` no lo borra.
+    #[test]
+    fn deshacer_no_borra_una_config_enmendada() {
+        use crate::git::prueba::sh;
+        let (d, g, r) = repo_con_tareas("c227-amend-config");
+        assert_eq!(aplicar_cadena(&g, &r).codigo, Resultado::Ok.codigo());
+        std::fs::write(r.join(CONFIG), "---\nformato: 3\nmia: si\n").unwrap();
+        sh(&d, &r, &["add", "-A"]).unwrap();
+        sh(&d, &r, &["commit", "-q", "--amend", "--no-edit"]).unwrap();
+        let antes = huella_del_repo(&d, &r);
+        let u = correr(&g, &r, &["--deshacer"], SINT);
+        assert_eq!(u.codigo, Resultado::Rechazada.codigo(), "{}", u.stdout);
+        assert!(
+            u.stdout.contains("motivo=cadena-con-cambios"),
+            "{}",
+            u.stdout
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
+        assert!(
+            std::fs::read_to_string(r.join(CONFIG))
+                .unwrap()
+                .contains("mia: si")
+        );
     }
 
     /// H3 de la revision 1: si el `switch` falla tras tocar el arbol (un
