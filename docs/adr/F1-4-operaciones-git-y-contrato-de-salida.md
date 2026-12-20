@@ -615,6 +615,7 @@ excepción» de la adenda de F2-4b:
   sigue siendo JSON, una línea por objeto.
 - Con código distinto de 0 no cambia nada: el diagnóstico y los avisos siguen en
   stderr.
+- Idioma: con `--json` los avisos van siempre en español (el JSON no cambia con el idioma, C1 de TASK-032); en texto, en el idioma de la persona, así que las líneas de aviso de stdout sí varían con el idioma y la de contrato no.
 - Un solo punto lo implementa: `Salida::con_avisos` (`crates/tc2/src/lib.rs`).
 
 Excepciones que **siguen en stderr con código 0** y por qué:
