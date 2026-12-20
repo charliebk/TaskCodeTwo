@@ -47,7 +47,16 @@ Primera parte de TASK-065 (F9-3), troceada por decision de Carlos (2026-12-19). 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte a de F9-3 (troceo de TASK-065): `config::FORMATO_ACTUAL` (2) y `FORMATO_PRIMERO`, `Motivo::FormatoAnterior` para que un proyecto 2.x no se tome por uno de la 0.16 cuando la constante suba; `migrar/cadena.rs` con `Paso`, `Cadena`, tabla `REAL` vacia, `ruta` y `convertir`; `actualizar --simular` planifica la cadena (acciones `paso-formato` y `config-formato`) sin escribir, con hash estable; `--plan` de un plan de cadena se rechaza con `cadena-sin-aplicar` (la aplicacion es la TASK-227). Desviaciones declaradas: campo `dueno` en `Accion` (las acciones de la cadena salen como `taskcodetwo`), variante `ErrorCadena::Mal` y `sin-cambios` directo con cadena inyectada.
+
+Tests nuevos: C1 `ruta_encadena_en_orden`, `hueco_y_paso_mal_formado_son_error`, `tabla_real_cubre_formato_actual`, `convertir_*`; C2 `simular_cadena_sin_escribir`, `paso_fallido_y_hueco_no_dan_plan`; C3/C4 `cadena_al_dia_sin_cambios_y_formato_mayor_rechazado`, `clasificar_formatos`, `formato_de_lee_solo_el_numero`. 7 mutantes, 7 en rojo. Regresion `tests/actualizar_proyecto.rs` 46/46 sin tocarlos.
+
+Revision por pares (opus, independiente, reproduciendo en clon): 0 CRITICO, 0 IMPORTANTE, 3 MENOR aceptados sin corregir (ciclo corto) y pasados a la TASK-227, que toca el mismo codigo:
+- H1: ningun test fija el `hash=` ni el `formato=` de la accion `config-formato` (2 mutantes sobreviven).
+- H2: ningun test fija la frontera entre la ruta 0.16 y la cadena (`0..cadena.actual` no se detecta).
+- H3: una tabla mal formada (`ErrorCadena::Mal`) se informa como `salto-no-soportado` con un texto que no es cierto.
+
+Verificacion rapida en verde en 99a30ea3 (2383 s).
 
 ## Autorrevision
 
