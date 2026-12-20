@@ -31,8 +31,9 @@ fn fuera_del_diluvio(ruta: &str) -> bool {
 }
 
 /// Los textos entre comillas invertidas de `plan` que parecen una ruta
-/// (llevan `/` o una extension que no es solo de cifras, sin espacios, ni
-/// `*` ni `\`), sin el `:linea` ni el `#ancla` del final.
+/// (llevan `/`, una extension que no es solo de cifras o son un fichero
+/// oculto como `.gitignore`, sin espacios, ni `*` ni `\`), sin el `:linea` ni
+/// el `#ancla` del final.
 pub fn rutas_del_plan(plan: &str) -> Vec<String> {
     let mut v: Vec<String> = Vec::new();
     for (i, trozo) in plan.split('`').enumerate() {
@@ -53,7 +54,18 @@ pub fn rutas_del_plan(plan: &str) -> Vec<String> {
                 && e.chars().any(|c| c.is_ascii_alphabetic())
                 && e.chars().all(|c| c.is_ascii_alphanumeric())
         });
-        if !ruta.is_empty() && (ruta.contains('/') || extension) && !v.iter().any(|r| r == ruta) {
+        // Un fichero oculto sin carpeta (`.gitignore`, `.editorconfig`):
+        // empieza por `.` y el resto es un nombre (letras, cifras, `-`, `_`).
+        let oculto = nombre.strip_prefix('.').is_some_and(|resto| {
+            resto.chars().any(|c| c.is_ascii_alphabetic())
+                && resto
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        });
+        if !ruta.is_empty()
+            && (ruta.contains('/') || extension || oculto)
+            && !v.iter().any(|r| r == ruta)
+        {
             v.push(ruta.to_owned());
         }
     }
@@ -109,13 +121,24 @@ pub fn diluvio(numstat: &[(String, u64, u64)], minutos: Option<u64>) -> Option<(
 /// Como mucho tantas rutas desviadas salen una a una en los avisos.
 pub const DESVIADAS_EN_AVISO: usize = 5;
 
-/// Los avisos de `review` para el `plan` aprobado, las rutas del diff y su
-/// numstat (`None` si no se leyo): `desviacion:<ruta>` (como mucho
-/// [`DESVIADAS_EN_AVISO`], y `desviacion-mas:<n>` con el resto) o
-/// `plan-sin-rutas`, y `diluvio:<lineas>/<umbral>` o `numstat-no-leido`.
-pub fn avisos(plan: &str, diff: &[String], numstat: Option<&[(String, u64, u64)]>) -> Vec<String> {
+/// Los avisos de `review` para el `plan` aprobado y los `criterios` de
+/// aceptacion de la tarea (sus rutas citadas cuentan como las del plan, con
+/// la misma regla), las rutas del diff y su numstat (`None` si no se leyo):
+/// `desviacion:<ruta>` (como mucho [`DESVIADAS_EN_AVISO`], y
+/// `desviacion-mas:<n>` con el resto) o `plan-sin-rutas`, y
+/// `diluvio:<lineas>/<umbral>` o `numstat-no-leido`.
+pub fn avisos(
+    (plan, criterios): (&str, &str),
+    diff: &[String],
+    numstat: Option<&[(String, u64, u64)]>,
+) -> Vec<String> {
     let mut v = Vec::new();
-    let citadas = rutas_del_plan(plan);
+    let mut citadas = rutas_del_plan(plan);
+    for r in rutas_del_plan(criterios) {
+        if !citadas.contains(&r) {
+            citadas.push(r);
+        }
+    }
     if citadas.is_empty() {
         v.push("plan-sin-rutas".to_owned());
     } else {
@@ -155,8 +178,8 @@ mod tests {
         let plan = "Toca `crates/tc2/src/git/diff.rs:128-146`, `revision/mod.rs` y \
                     `lib.rs`; la carpeta `crates/tc2/src/regla4d/`. No son rutas: \
                     `tc2 review`, `plan_aprobado`, `1.5`, `v1.2`, `src/*.rs`, \
-                    `crates\\tc2\\x.rs` y `.gitignore`. Repetida: `lib.rs`. Con ancla: \
-                    `docs/guia.md#uso`.";
+                    `crates\\tc2\\x.rs` y `-v`. Repetida: `lib.rs`. Con ancla: \
+                    `docs/guia.md#uso`. Oculta, sin carpeta: `.gitignore`.";
         assert_eq!(
             rutas_del_plan(plan),
             s(&[
@@ -165,7 +188,29 @@ mod tests {
                 "lib.rs",
                 "crates/tc2/src/regla4d/",
                 "docs/guia.md",
+                ".gitignore",
             ])
+        );
+    }
+
+    /// TASK-234, friccion 7: un fichero oculto sin carpeta citado en el plan
+    /// no da `desviacion:`; uno no citado ni en el plan ni en los criterios,
+    /// si; y una ruta citada solo en los criterios tampoco.
+    #[test]
+    fn oculto_y_criterios_cuentan_como_citados() {
+        let diff = s(&[".gitignore", "src/a.rs", "src/b.rs"]);
+        let plan = "Toca `.gitignore` y `src/a.rs`.";
+        assert_eq!(
+            avisos((plan, ""), &diff, Some(&[])),
+            s(&["desviacion:src/b.rs"])
+        );
+        // `src/b.rs` solo se cita en los criterios: tampoco se desvia.
+        let criterios = "- [ ] `src/b.rs` hace lo suyo\n";
+        assert!(avisos((plan, criterios), &diff, Some(&[])).is_empty());
+        // Nada citado: ninguna ruta del plan ni de los criterios.
+        assert_eq!(
+            avisos(("sin rutas", "- [ ] algo"), &diff, Some(&[])),
+            s(&["plan-sin-rutas"])
         );
     }
 
@@ -264,7 +309,7 @@ mod tests {
         ]);
         let n = vec![("src/a.rs".to_owned(), 150, 0)];
         assert_eq!(
-            avisos(plan, &diff, Some(&n)),
+            avisos((plan, ""), &diff, Some(&n)),
             s(&[
                 "desviacion:b1.rs",
                 "desviacion:b2.rs",
@@ -276,9 +321,9 @@ mod tests {
             ])
         );
         assert_eq!(
-            avisos("sin rutas", &s(&["src/a.rs"]), None),
+            avisos(("sin rutas", ""), &s(&["src/a.rs"]), None),
             s(&["plan-sin-rutas", "numstat-no-leido"])
         );
-        assert!(avisos(plan, &s(&["src/a.rs"]), Some(&[])).is_empty());
+        assert!(avisos((plan, ""), &s(&["src/a.rs"]), Some(&[])).is_empty());
     }
 }
