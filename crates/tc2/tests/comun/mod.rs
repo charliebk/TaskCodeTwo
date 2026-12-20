@@ -284,12 +284,46 @@ pub fn escribir(dir: &Path, rel: &str, contenido: &str) {
 /// (TASK-209a; en `tests/comun` desde TASK-209b, que la usa `auto`). Cada
 /// llamada en su carpeta de la fixture.
 pub fn veredicto_local(f: &Fixture, respuesta: &str) -> PathBuf {
+    veredicto_local_con(f, respuesta, None)
+}
+
+/// [`veredicto_local`] con `--ronda <ronda.json>` si se da (la segunda
+/// ronda local, TASK-232: la que saca `tc2 hallazgos ronda --local`).
+pub fn veredicto_local_con(f: &Fixture, respuesta: &str, ronda: Option<&Path>) -> PathBuf {
     let fx = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/hallazgos");
     let n = CONTADOR.fetch_add(1, Ordering::SeqCst);
     let carpeta = f.raiz.join(format!("veredicto-{n}"));
     let (dir, validados) = (carpeta.join("salida"), carpeta.join("validados.json"));
     let r = |p: &Path| p.display().to_string();
-    let validar = [
+    std::fs::create_dir_all(&carpeta).unwrap();
+    // Con ronda anterior: los abiertos de esa ronda a la revisora, y su
+    // respuesta es la de la ronda 2 (cierra el IMPORTANTE y trae un MENOR).
+    let (respuesta, abiertos) = match ronda {
+        None => (respuesta, None),
+        Some(ronda) => {
+            let detalle = carpeta.join("detalle.json");
+            std::fs::write(
+                &detalle,
+                r#"{"revisoras": [{"id": "rev:a", "skill": null, "rutas": ["src/calculo.rs"]}]}"#,
+            )
+            .unwrap();
+            let sal = carpeta.join("abiertos");
+            let args = [
+                "abiertos",
+                "--ronda",
+                &r(ronda),
+                "--detalle",
+                &r(&detalle),
+                "--salida",
+                &r(&sal),
+            ]
+            .map(str::to_owned);
+            let s = tc2::hallazgos::orden::orden(&args, false, tc2::i18n::Idioma::Es);
+            assert_eq!(s.codigo, 0, "{} {}", s.stdout, s.stderr);
+            ("respuesta-ronda2.md", Some(sal.join("abiertos-0.json")))
+        }
+    };
+    let mut validar = vec![
         "validar".to_owned(),
         "--respuesta".to_owned(),
         r(&fx.join(respuesta)),
@@ -300,14 +334,19 @@ pub fn veredicto_local(f: &Fixture, respuesta: &str) -> PathBuf {
         "--salida".to_owned(),
         r(&validados),
     ];
-    let veredicto = [
+    if let Some(ab) = abiertos {
+        validar.extend(["--abiertos".to_owned(), r(&ab)]);
+    }
+    let mut veredicto = vec![
         "veredicto".to_owned(),
         "--salida".to_owned(),
         r(&dir),
         "--hallazgos".to_owned(),
         r(&validados),
     ];
-    std::fs::create_dir_all(&carpeta).unwrap();
+    if let Some(ronda) = ronda {
+        veredicto.extend(["--ronda".to_owned(), r(ronda)]);
+    }
     for args in [&validar[..], &veredicto[..]] {
         let s = tc2::hallazgos::orden::orden(args, false, tc2::i18n::Idioma::Es);
         assert_eq!(s.codigo, 0, "{} {}", s.stdout, s.stderr);

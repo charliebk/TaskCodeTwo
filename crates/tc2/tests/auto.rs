@@ -264,7 +264,26 @@ impl Bucle<'_> {
                     } else {
                         "respuesta-importante.md"
                     };
-                    let dir = comun::veredicto_local(self.f, respuesta);
+                    // TASK-232: la segunda ronda sale de la primera
+                    // (`hallazgos ronda --local`), o `review --informe` la
+                    // rechaza como `ronda-repetida`.
+                    let ronda = {
+                        let carpeta = self.f.raiz.join(format!("ronda-{locales}"));
+                        let o = comun::orden_tc2()
+                            .envs(self.f.entorno())
+                            .current_dir(self.wt())
+                            .args(["hallazgos", "ronda", "--tarea", ID, "--local", "--salida"])
+                            .arg(&carpeta)
+                            .output()
+                            .unwrap();
+                        assert_eq!(o.status.code(), Some(0), "{}", comun::volcado(&o));
+                        // Sin informe anterior, ronda 1: la respuesta de siempre.
+                        let json = carpeta.join("ronda.json");
+                        let r: serde_json::Value =
+                            serde_json::from_str(&std::fs::read_to_string(&json).unwrap()).unwrap();
+                        (r["ronda"].as_u64() > Some(1)).then_some(json)
+                    };
+                    let dir = comun::veredicto_local_con(self.f, respuesta, ronda.as_deref());
                     let r = revision::revision_en(&e, ID, Some(&dir));
                     assert!(r.resultado.es_exito(), "{}", r.linea());
                 }
