@@ -50,7 +50,7 @@ use crate::git;
 use crate::i18n::catalogo::auto as txt;
 use crate::plan::plantillas as p;
 use crate::revision;
-use crate::tarea::{PLANIFICADA, Tarea};
+use crate::tarea::{Cuerpo, PLANIFICADA, TERMINADA, Tarea};
 use crate::toma;
 
 pub use fase::{Delegado, Observado, Paso, congelado, paso_de};
@@ -71,6 +71,14 @@ const DE_PERSONA: [&str; 9] = [
     "modo-manual",
     "modo-semiautomatico",
 ];
+
+/// Motivo de `paso_de` para una tarea terminada: `auto` responde
+/// `sin-cambios`, sin diagnostico (TASK-231).
+const MOTIVO_TERMINADA: &str = "terminada";
+
+/// Motivo de la parada de `review` sin la linea de autorrevision 4D en la
+/// tarea (TASK-231).
+const MOTIVO_SIN_AUTORREVISION: &str = "sin-autorrevision-4d";
 
 /// `auto TASK-NNN` (sin `--json`, que quita `lib.rs`). El entorno es el de
 /// `review` (el de `start` mas la plataforma).
@@ -112,6 +120,8 @@ struct Carriles {
 fn linea(fase: Fase, (a, motivo): (Accion, &str), c: Option<&Carriles>) -> Informe {
     let resultado = match a {
         Accion::Continuar => Resultado::Ok,
+        // Una tarea terminada ya esta hecha: no es una guarda que falle.
+        _ if motivo == MOTIVO_TERMINADA => Resultado::SinCambios,
         _ if DE_PERSONA.contains(&motivo) => Resultado::Esperando,
         _ => Resultado::Rechazada,
     };
@@ -122,7 +132,7 @@ fn linea(fase: Fase, (a, motivo): (Accion, &str), c: Option<&Carriles>) -> Infor
         i = i.con("motivo", motivo);
     }
     if resultado == Resultado::Rechazada {
-        i = i.diagnostico(&txt::GUARDA);
+        i = i.diagnostico(crate::i18n::Mensaje::nuevo(&txt::GUARDA).con("motivo", motivo));
     }
     if let Some(c) = c {
         i = i
@@ -177,6 +187,12 @@ fn paso(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Result<Informe, I
     let principal = git::traer(g, b.dir, NOMBRE)?;
     let vista = estado::leer(g, b.dir)?;
     let (t, cuerpo) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
+    // Una terminada no mira worktree, rama ni carril (que pueden no existir
+    // ya): `paso_de` la para con `terminada` y `linea` la da por hecha.
+    if t.estado == TERMINADA {
+        let f = fase::fase_de(Paso::Parar(MOTIVO_TERMINADA), &t.estado);
+        return Ok(linea(f, (Accion::Detener, MOTIVO_TERMINADA), None));
+    }
     let config = config::de_base_o_suelo(g, &principal, NOMBRE)?;
     let rama = t
         .rama
@@ -280,6 +296,7 @@ fn paso(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Result<Informe, I
         e,
         id,
         t: &t,
+        cuerpo: &cuerpo,
         carriles: &c,
         decide: &decide,
         tope,
@@ -296,6 +313,7 @@ struct Ctx<'a> {
     e: &'a revision::Entorno<'a>,
     id: &'a str,
     t: &'a Tarea,
+    cuerpo: &'a Cuerpo,
     carriles: &'a Carriles,
     decide: &'a dyn Fn(Fase, u32) -> (Accion, &'static str),
     tope: u32,
@@ -361,6 +379,17 @@ impl Ctx<'_> {
     /// toca con lo que diga: esperar, corregir o la puerta `merge-pr`.
     /// `sin-revisor` y lo que no se pudo leer paran: nunca son verde.
     fn review(&self) -> Informe {
+        // TASK-231 (friccion 14): la puerta de `review` solo exige la linea 4D
+        // a las aprobadas desde `AUTORREVISION_4D_DESDE`; `auto` no abre el PR
+        // sin ella, falla cerrado (la misma lectura, `autorrevision_4d`).
+        if !matches!(self.cuerpo.autorrevision_4d(), Ok(Some(_))) {
+            return linea(
+                Fase::Review,
+                (Accion::Detener, MOTIVO_SIN_AUTORREVISION),
+                Some(self.carriles),
+            )
+            .con("arreglo", format!("tc2 autorrevision {}", self.id));
+        }
         let r = revision::review_en(self.e, self.id);
         if !r.resultado.es_exito() {
             return fallo(Fase::Review, r);
@@ -567,6 +596,15 @@ mod tests {
         let l = linea(Fase::Plan, (Accion::Detener, "sin-carril"), None);
         assert_eq!(l.resultado, Resultado::Rechazada);
         assert!(l.diagnostico.is_some());
+        // TASK-231: el diagnostico lleva el motivo real, nunca `motivo=)`.
+        let texto = l.mensaje().texto(crate::i18n::Idioma::Es);
+        assert!(texto.contains("(motivo=sin-carril)"), "{texto}");
+        // Una terminada ya esta hecha: `sin-cambios`, sin diagnostico.
+        let l = linea(Fase::MergePr, (Accion::Detener, "terminada"), None);
+        assert_eq!(
+            (l.resultado, &l.diagnostico),
+            (Resultado::SinCambios, &None)
+        );
         let f = fallo(
             Fase::Review,
             Informe::nuevo("review", Resultado::Sinred).con("motivo", "red"),
