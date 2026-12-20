@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-228"
+titulo: "doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210)"
+tipo: "fix"
+sprint: 0
+etiquetas: ["cli", "doctor"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-228-doctor-parte-a-ok-en-exclude-gitignore-y"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-20T00:46:01Z"
+  nivel: "repo"
+  n: 239
+  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
+  total: [95, 144]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-20"
+actualizado: "2026-12-20"
+dependencias: []
+---
+## Objetivo
+
+Troceo de TASK-210 por decision de Carlos (2026-12-19). Plan de referencia: el plan-final de TASK-210, seccion Troceo. Parte 210a: regla unica en huella, actualizar escribe todas las LINEAS_* con su marcador compatible y versionar con dos motivos. Decision de Carlos: el criterio se cumple si una migracion nueva da ok y el Topoplanet ya migrado avisa con su arreglo (tc2 init), sin relajar avisos ciertos.
+
+## Criterios de aceptacion
+
+- [ ] tc2 doctor da ok en exclude, gitignore y versionar en un proyecto recien migrado con tc2 actualizar (test con mutacion)
+- [ ] Un proyecto migrado antes del arreglo, como Topoplanet, recibe un aviso con su arreglo (tc2 init) en vez de un falso fallo (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
