@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-232"
+titulo: "fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225)"
+tipo: "fix"
+sprint: 0
+etiquetas: ["uso-real"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-232-fricciones-parte-b-rondas-locales-y"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-20T00:46:56Z"
+  nivel: "repo"
+  n: 239
+  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
+  total: [95, 144]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-20"
+actualizado: "2026-12-20"
+dependencias: []
+---
+## Objetivo
+
+Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el plan-final de TASK-225, seccion Troceo; lista de fricciones en el cuerpo de TASK-225. Parte b: fricciones 13 y 15.
+
+## Criterios de aceptacion
+
+- [ ] tc2 autorrevision acepta una linea 4D con detalle y, si la rechaza, dice que formato espera (test)
+- [ ] En modo local, la segunda revision guarda ronda=2 y los abiertos de la ronda anterior se pasan al revisor sin CI (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
