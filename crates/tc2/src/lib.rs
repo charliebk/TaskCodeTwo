@@ -376,7 +376,12 @@ where
                 .filter(|_| s.codigo == 0);
             s.con_avisos(&aviso.into_iter().collect::<Vec<_>>(), json)
         }
-        identidad::NOMBRE => orden_identidad(&resto).salida_en(json, idioma),
+        identidad::NOMBRE => {
+            let i = orden_identidad(&resto);
+            let aviso = identidad::aviso_sin_lista(&i, idioma_de_avisos(json, idioma));
+            i.salida_en(json, idioma)
+                .con_avisos(&aviso.into_iter().collect::<Vec<_>>(), json)
+        }
         // F8-5: `--help` y `-h`, lo primero que teclea una persona nueva, son
         // `ayuda` con todo lo que lleve detras (`tc2 -h plan`).
         referencia::NOMBRE | "--help" | "-h" => referencia::orden(&resto, json, idioma),

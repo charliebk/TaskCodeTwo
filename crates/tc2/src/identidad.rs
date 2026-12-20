@@ -156,6 +156,17 @@ pub fn asignable(
     personas: &Personas,
     proveedor: Proveedor,
 ) -> Result<Cuenta, NoAsignable> {
+    cuenta_de_persona(u, proveedor, Some(personas))
+}
+
+/// Las comprobaciones de [`asignable`]; con `personas` a `None` no se mira
+/// la lista (solo `tc2 identidad` sin `personas.yml`, que no autoriza nada:
+/// RR-04, la lista se sigue exigiendo al usar la identidad).
+fn cuenta_de_persona(
+    u: &Usuario,
+    proveedor: Proveedor,
+    personas: Option<&Personas>,
+) -> Result<Cuenta, NoAsignable> {
     match u.tipo.as_str() {
         "User" => {}
         "Bot" => return Err(NoAsignable::Bot),
@@ -164,7 +175,7 @@ pub fn asignable(
     if u.login == "web-flow" {
         return Err(NoAsignable::WebFlow);
     }
-    if !personas.contiene(u.id) {
+    if personas.is_some_and(|p| !p.contiene(u.id)) {
         return Err(NoAsignable::FueraDeLista);
     }
     // El mismo criterio de login que `asignado_a` (un login que la tarea no
@@ -425,14 +436,46 @@ fn orden_paso(e: Entorno<'_>) -> Paso<Informe> {
             .diagnostico(&t::NECESITA_TERMINAL));
     }
     let (g, dir, ahora) = (e.git, e.dir, e.ahora);
-    let quien = resolver(e)?;
+    let (quien, sin_lista) = resolver_con(e, true)?;
     let c = quien.cuenta();
     let comun = git::estado::dir_comun(g, dir, NOMBRE)?;
     Cache::en(&comun).guardar(c, ahora)?;
-    Ok(Informe::nuevo(NOMBRE, Resultado::Ok)
+    let i = Informe::nuevo(NOMBRE, Resultado::Ok)
         .con("rol", "persona")
         .con("id", c.id.to_string())
-        .con("login", c.login.clone()))
+        .con("login", c.login.clone());
+    Ok(if sin_lista {
+        i.con("lista", LISTA_AUSENTE)
+    } else {
+        i
+    })
+}
+
+/// Valor de `lista=` cuando la base no tiene `personas.yml`.
+const LISTA_AUSENTE: &str = "sin-personas";
+
+/// Aviso para la persona (stdout, codigo 0) si `tc2 identidad` salio bien sin
+/// `personas.yml`: la entrada exacta que hay que anadir con un PR, porque
+/// hasta entonces ninguna orden acepta esta identidad.
+pub fn aviso_sin_lista(i: &Informe, idioma: crate::i18n::Idioma) -> Option<String> {
+    if i.valor("lista") != Some(LISTA_AUSENTE) {
+        return None;
+    }
+    let id = i.valor("id")?;
+    let login = i.valor("login")?;
+    Some(
+        Mensaje::nuevo(&t::AVISO_SIN_LISTA)
+            .con("ruta", RUTA_PERSONAS)
+            .con("base", config::BASE)
+            .con(
+                "entrada",
+                format!(
+                    "- {{id: {id}, login: {}}}",
+                    crate::tarea::yaml::cadena(login)
+                ),
+            )
+            .texto(idioma),
+    )
 }
 
 /// A donde habla la plataforma de `origin`: su URL y la clave `plataforma`
@@ -590,6 +633,13 @@ fn consulta_de_deteccion(i: &Informe) -> Consulta {
 /// para la API); sin terminal no habla con la red. No escribe la cache: eso
 /// solo lo hace `tc2 identidad`.
 pub fn resolver(e: Entorno<'_>) -> Paso<Quien> {
+    resolver_con(e, false).map(|(q, _)| q)
+}
+
+/// [`resolver`]; con `admite_sin_lista` (solo `tc2 identidad`, con terminal),
+/// una base sin `personas.yml` no rechaza: se verifica la cuenta por la API
+/// sin mirar la lista y el `bool` que sale dice que faltaba.
+fn resolver_con(e: Entorno<'_>, admite_sin_lista: bool) -> Paso<(Quien, bool)> {
     let comun = git::estado::dir_comun(e.git, e.dir, NOMBRE)?;
     let Some(url) = git::estado::url_origin(e.git, e.dir, NOMBRE)? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
@@ -606,8 +656,22 @@ pub fn resolver(e: Entorno<'_>) -> Paso<Quien> {
     }
     let destino = destino_de_url(e.git, e.dir, &url, &e.credenciales.hosts_api())?;
     let proveedor = destino.proveedor;
-    let personas = personas_de_base(e.git, e.dir)?;
+    let (personas, sin_lista) = match personas_de_base(e.git, e.dir) {
+        Ok(p) => (p, false),
+        Err(i) if admite_sin_lista && e.tty && i.valor("motivo") == Some("sin-personas") => {
+            (Personas::default(), true)
+        }
+        Err(i) => return Err(i),
+    };
     let plataforma = adaptador(destino, e.credenciales, personas.clone())?;
+    if sin_lista {
+        let u = plataforma
+            .identidad(Rol::Persona)
+            .map_err(|i| i.renombrado(NOMBRE))?;
+        return cuenta_de_persona(&u, proveedor, None)
+            .map(|c| (Quien::Persona(c), true))
+            .map_err(|n| n.informe(&u));
+    }
     quien_ejecuta(
         plataforma.as_ref(),
         proveedor,
@@ -616,6 +680,7 @@ pub fn resolver(e: Entorno<'_>) -> Paso<Quien> {
         e.tty,
         e.ahora,
     )
+    .map(|q| (q, false))
 }
 
 #[cfg(test)]

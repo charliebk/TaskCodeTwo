@@ -104,6 +104,10 @@ crate::i18n::textos! {
         es: "el repo no tiene `origin`: la identidad sale de la plataforma de `origin` (GitHub o GitLab) y no hay modo sin plataforma",
         en: "the repo has no `origin`: the identity comes from the `origin` platform (GitHub or GitLab) and there is no mode without a platform",
     }
+    AVISO_SIN_LISTA {
+        es: "no hay {ruta} en {base}, asi que ninguna orden acepta todavia esta identidad: anade con un PR la entrada `{entrada}` a {ruta}",
+        en: "there is no {ruta} in {base}, so no command accepts this identity yet: add the entry `{entrada}` to {ruta} with a PR",
+    }
     SIN_PERSONAS {
         es: "no hay {ruta} en {base}: anade la lista de personas (id y login de cada cuenta) con un PR",
         en: "there is no {ruta} in {base}: add the list of people (id and login of each account) with a PR",

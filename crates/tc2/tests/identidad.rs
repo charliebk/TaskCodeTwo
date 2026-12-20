@@ -348,7 +348,7 @@ fn sin_red_no_toca_la_cache_y_sin_cache_se_pide_tc2_identidad() {
 
 /// C8: sin plataforma reconocida no hay identidad (ni vuelta a texto libre):
 /// host desconocido sin la clave `plataforma`, o sin `origin`. Tampoco sin
-/// terminal ni sin la lista de personas.
+/// terminal. (Sin la lista de personas ya no rechaza: TASK-234.)
 #[test]
 fn sin_plataforma_reconocida_se_rechaza() {
     let _serie = serie();
@@ -366,17 +366,59 @@ fn sin_plataforma_reconocida_se_rechaza() {
         i.linea(),
         "identidad rechazada motivo=identidad rol=persona"
     );
-    // Sin `personas.yml` en la base.
-    let s = api_user(&Prov::GitHub.usuario("carlos", 1001, false));
-    let f = Fixture::nueva("identidad-c8b");
-    let clon = repo(&f, Prov::GitHub, Some(&s.base()), None);
-    let i = lanzar(&f, &clon, true);
-    assert_eq!(i.linea(), "identidad rechazada motivo=sin-personas");
-    assert!(s.recibidas().is_empty());
     // Argumentos de mas: uso.
     let s = tc2::ejecutar(["identidad", "de-mas"]);
     assert_eq!(s.codigo, 2);
     assert_eq!(s.stdout, "identidad uso motivo=argumentos-de-mas\n");
+}
+
+/// TASK-234, criterio 2 (fricciones 3): sin `personas.yml` en la base, `tc2
+/// identidad` verifica la cuenta por la API, guarda la cache y avisa con la
+/// entrada exacta que anadir (antes rechazaba sin llamar a la API). Una cuenta
+/// `Bot` sigue rechazada y sin cache. Con esa cache y sin lista, `resolver`
+/// (el de `start` y `approve`) sin terminal sigue dando `sin-personas`
+/// (RR-04: la lista se exige al usar la identidad).
+#[test]
+fn sin_personas_yml_verifica_guarda_y_avisa_pero_no_autoriza() {
+    let _serie = serie();
+    let s = api_user(&Prov::GitHub.usuario("carlos", 1001, false));
+    let f = Fixture::nueva("identidad-sin-lista");
+    let clon = repo(&f, Prov::GitHub, Some(&s.base()), None);
+    let i = lanzar(&f, &clon, true);
+    assert_eq!(
+        i.linea(),
+        "identidad ok rol=persona id=1001 login=carlos lista=sin-personas"
+    );
+    assert_eq!(s.recibidas().len(), 1);
+    let g = cache_de(&clon).leer().expect("cache guardada");
+    assert_eq!((g.cuenta.id, g.cuenta.login.as_str()), (1001, "carlos"));
+    for idioma in [tc2::i18n::Idioma::Es, tc2::i18n::Idioma::En] {
+        let a = identidad::aviso_sin_lista(&i, idioma).expect("aviso");
+        assert!(
+            a.contains("- {id: 1001, login: \"carlos\"}") && a.contains(".taskcode/personas.yml"),
+            "{a}"
+        );
+    }
+    // Con la lista, sin aviso.
+    let f2 = Fixture::nueva("identidad-con-lista");
+    let clon2 = repo(&f2, Prov::GitHub, Some(&s.base()), Some(PERSONAS));
+    let ok = lanzar(&f2, &clon2, true);
+    assert!(identidad::aviso_sin_lista(&ok, tc2::i18n::Idioma::Es).is_none());
+    // RR-04: con la cache y sin lista, quien usa la identidad sigue rechazado.
+    let r = identidad::resolver(entorno(&clon, &f.git_remoto(), false)).unwrap_err();
+    assert_eq!(r.linea(), "identidad rechazada motivo=sin-personas");
+    let r = identidad::resolver(entorno(&clon, &f.git_remoto(), true)).unwrap_err();
+    assert_eq!(r.linea(), "identidad rechazada motivo=sin-personas");
+    // Un bot sin lista: rechazada y sin cache.
+    let sb = api_user(&Prov::GitHub.usuario("ci-bot", 1003, true));
+    let f3 = Fixture::nueva("identidad-sin-lista-bot");
+    let clon3 = repo(&f3, Prov::GitHub, Some(&sb.base()), None);
+    let i = lanzar(&f3, &clon3, true);
+    assert_eq!(
+        i.linea(),
+        "identidad rechazada motivo=identidad rol=persona cuenta=bot"
+    );
+    assert!(!cache_de(&clon3).ruta().exists());
 }
 
 /// Revision 1, IMP-1: quien acaba de entrar en `personas.yml` por un PR
