@@ -89,10 +89,10 @@ indicador de si es exacto o estimado.
 | `proyecto` | `{id, nombre, formato}`; `formato` es `"2.0"` o `"0.16"` | `huella` / `metricas::fuente` (`abrir`) |
 | `generado` | instante del cálculo, sha de la rama de estado y sha de `develop` (la clave de la caché) | `panel::datos` |
 | `modo` | `"lectura"` o `"trabajo"` | `panel` (servidor) |
-| `tareas[]` | `id`, `titulo`, `estado`, `hito`, `persona` (`@login`, heredado o `null`), `dependencias`, `rama`, `en_pausa`, `ultima_transicion`, `carril` | `situacion::Ficha` y `Situacion` (`src/situacion.rs:20`, `:120`); `persona` por `situacion::quien` (`:106`) |
+| `tareas[]` | `id`, `titulo`, `estado`, `hito`, `persona` (`@login`, heredado o `null`), `dependencias`, `rama`, `en_pausa`, `ultima_transicion`, `carril` | `situacion::Ficha` y `Situacion` (`src/situacion.rs:20`, `:120`); `persona` por `situacion::quien` (`:106`); `carril` por `metricas::fila::Fila` (`src/metricas/fila.rs:50`), que es quien lo tiene |
 | `por_estado[]` | `{estado, n}` en el orden de las cinco etapas | derivado de `tareas[]` en `panel::datos` (una pasada, sin otra lectura) |
 | `en_marcha[]`, `listas[]`, `siguiente` | ids en el orden de trabajo | `Situacion::en_marcha`, `Situacion::listas` (`src/situacion.rs:134`, `:132`) |
-| `bloqueadas[]` | `{id, titulo, falta}` con lo que impide empezar | `Situacion::orden` (atascadas, `grafo::Orden`, `:130`) |
+| `bloqueadas[]` | `{id, titulo, falta}` con lo que impide empezar | `Situacion::orden` (atascadas, `grafo::Orden`, `:130`) para los ciclos; `falta` (dependencias sin terminar de cada tarea) no existe hoy: F11-2 amplía `situacion`, su dueño, en vez de calcularlo en `panel::datos` |
 | `hitos[]` | orden del roadmap, `codigo`, `titulo`, totales y terminadas | `Situacion::hitos` (`:128`); totales por `panel::datos` |
 | `metricas[]` | por tarea: `total_min`, `diseno_min`, `curso_min`, `revision_min`, `rondas`, `hallazgos`, `tokens` por fase (`diseno`, `implementacion`, `revision`, `verificacion`, `operaciones_git`), `dia_cierre`, `version_cierre`, `a_la_primera`, `duracion` | `metricas::fila::Fila` (`src/metricas/fila.rs:50`) vía `metricas::fuente::filas` |
 | `progreso[]` | de las tareas en curso o en revisión: fase, transcurrido, lo que falta, nivel y `n` | `progreso::calculo::calcular` (`src/progreso/calculo.rs:42`) y `estimacion` de la tarea (F1-17) |
@@ -127,7 +127,7 @@ Referencia: `herramientas/panel` de Topoplanet (`src/pagina.rs`, `src/calculos.r
 | **Tareas y coste por día** (:355) | Barras de tareas cerradas por día y coste, con acumulados | **Se reproduce** (SVG o canvas en Vue); el día de cierre sale de `Fila::dia_cierre` y no de la fecha del último commit en `develop` | `por_dia` |
 | **Coste por tarea** (:405) | Tarea, modelo, tokens y coste (tabla paginada) | **Se reproduce.** Diferencia: coste exacto donde haya desglose y estimación marcada donde no (F11-3); Topoplanet usa una tarifa única por modelo | `coste` |
 | **Horas estimadas y reales** (:429) | Estimada, real y desviación por tarea | **Se reproduce.** Diferencia: la real sale de `## Transiciones` con el tope de 45 min por hueco (F1-17), no de `## Duracion` | `horas` |
-| **Bloqueadas** (:461) | Tarea y qué falta | **Se reproduce** con `Situacion::orden` | `bloqueadas` |
+| **Bloqueadas** (:461) | Tarea y qué falta | **Diferencia justificada.** En Topoplanet es un bloqueo externo escrito en el título (`— bloqueada: <fuente>`); tc2 no tiene ese marcador y lo que impide empezar son las dependencias sin terminar y los ciclos (`Situacion::orden`), más la pausa (`en_pausa`, con su nota) para lo externo. El bloque muestra esas tres causas; `falta` sale de `situacion` ampliado (ver el contrato) | `bloqueadas` |
 | **Forma de `tareas/`** (:500) | Avisos de forma de la carpeta de tareas | **Se reproduce como aviso**: en tc2 son `ilegibles` y el estado del ROADMAP | `avisos` |
 | **Avisos de lectura** (:513) | El resto de avisos al pie | **Se reproduce** | `avisos` |
 | **Cabecera, tema y refresco** (:165-190, CSS :595) | Título, selector de tema, `prefers-color-scheme`, refresco de 60 s | **Se reproduce.** Diferencia: el refresco es de la página Vue (`fetch` cada 60 s a `/api/v1/panel`), no `<meta refresh>`; tema claro/oscuro igual | página Vue |
@@ -166,6 +166,15 @@ usuario): solo sirve frente a otros orígenes, **nunca frente a un agente local*
   `.git`. La única escritura de `tc2 panel` es `panel.json` (y su borrado al
   salir) en la carpeta propia del proyecto, que no es el repo ni la rama de
   estado. La lectura de estado no toma `estado.lock` en exclusiva.
+- **Frescura de los datos, decidida**: el panel lee la rama de estado local
+  con `estado::leer` (el camino de `metricas::fuente::abrir`), **sin `fetch`**.
+  No usa `leer_fresco`, el de `tc2 board`, `next` y `roadmap`, porque escribe
+  `refs/remotes/...` y la marca `sincronizacion` en `.git` y rompería la
+  prueba de F11-2 que compara `.git` antes y después. Para que en un equipo
+  no se enseñen datos viejos sin avisar, el contrato lleva en `generado` la
+  fecha de la última sincronización conocida y la cabecera muestra su
+  antigüedad con el aviso «datos locales: `tc2 board` sincroniza». Sincronizar
+  desde el panel es una acción y queda para el modo trabajo.
 - **Solo `127.0.0.1`** (nunca `0.0.0.0` ni `::`); sin opción para cambiarlo.
 - **Token** aleatorio de al menos 128 bits en cada arranque, exigido en cada
   petición (cabecera `Authorization: Bearer` o cookie `SameSite=Strict` puesta
@@ -270,7 +279,7 @@ Lo que la 129 deja decidido para la 223 (que lo implementa y lo verifica):
    persona, es decir en `approve` y en `merge-pr`, leídas de la rama de estado
    (por eso no hay bandeja en 0.16). Campo `bandeja[]` del contrato.
 2. **Lotes atados a lo que se ve**: la petición de un lote lleva la lista de
-   ids **y el hash de lo mostrado** (el `Plan-Blob` de F1-18, FI1) de cada
+   ids **y el hash de lo mostrado** (el `Plan-Blob` que definen F1-5 y F1-6; F1-16 ya describe el lote firmado con un `Plan-Blob` por tarea) de cada
    tarea. Si entre pintar y hacer clic cambió algo (un plan v2 empujado, una
    tarea movida), **el servidor rechaza el lote entero** y la página vuelve a
    cargar. Una sola confirmación para N tareas solo vale para esas N versiones.
