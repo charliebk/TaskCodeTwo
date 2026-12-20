@@ -47,6 +47,10 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 6228fe69: helper buscado (leer_linea_4d ampliada en su sitio, informes_de_la_tarea extraida de informes_de_ultima_ronda, ronda::decidir reutilizada), usos buscados (linea_4d, autorrevision_4d, informes_de_ultima_ronda, quitar_hermano_json), criterios citados (1, 2, R2-M1 de la 231), 6 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
