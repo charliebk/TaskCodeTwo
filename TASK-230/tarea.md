@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-230"
+titulo: "doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210)"
+tipo: "fix"
+sprint: 0
+etiquetas: ["cli", "doctor"]
+complejidad: "simple"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-230-doctor-parte-c-atajo-de-las-guias-y-test"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-20T00:46:27Z"
+  nivel: "repo"
+  n: 239
+  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
+  total: [95, 144]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-20"
+actualizado: "2026-12-20"
+dependencias: ["TASK-229"]
+---
+## Objetivo
+
+Troceo de TASK-210 por decision de Carlos (2026-12-19). Parte 210c: criterios 4 y 5 de TASK-210; toca las mismas guias que la parte b, asi que va despues. Plan de referencia: el plan-final de TASK-210, seccion Troceo.
+
+## Criterios de aceptacion
+
+- [ ] El Atajo de docs/guia.md y docs/guia.en.md dice que en modo_revision: local /auto para tambien en el merge de la persona (MEN-3 de calidad de TASK-209e)
+- [ ] Test del atajo de idempotencia de revisado_en_ci en finish: informe Ci verde ya guardado, tarea aun en-revision y plataforma Nada cierra; anularlo da rojo (MEN-1 de rust de TASK-209d)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|

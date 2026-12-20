@@ -166,7 +166,7 @@ flowchart TD
 
 ## H0
 
-83 de 94 terminadas.
+83 de 95 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -181,6 +181,7 @@ flowchart TD
 | 267 | TASK-225 | Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) | — | en diseño | — |
 | 268 | TASK-228 | doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210) | — | lista para empezar | — |
 | 269 | TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | lista para empezar | — |
+| 270 | TASK-230 | doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210) | TASK-229 | espera a TASK-229 | — |
 
 ```mermaid
 flowchart TD
@@ -195,6 +196,7 @@ flowchart TD
   T225["TASK-225 · Fricciones de tc2 encontradas en su uso real (TASK-040b a 224)"]:::marcha
   T228["TASK-228 · doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210)"]:::lista
   T229["TASK-229 · doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210)"]:::lista
+  T230["TASK-230 · doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210)"]:::espera
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::borde
   T180a["TASK-180a"]:::terminada
@@ -203,6 +205,7 @@ flowchart TD
   T209d --> T214
   T092 --> T222
   T129 --> T223
+  T229 --> T230
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
