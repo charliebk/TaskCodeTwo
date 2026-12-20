@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "tarea": "TASK-230",
+  "pr": 12,
+  "sha": "f267ecf94921e4c1d7a3bfbaefed5300f3f36e21",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/guia.md",
+        "linea": 92,
+        "descripcion": "La cláusula «con modo_revision: local, para también en el merge» puede leerse como que solo en local hay parada en merge, pero merge-pr es parada de /auto en todos los modos (en ci es la puerta de finish); es cierta pero imprecisa.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer crates/tc2/src/auto/mod.rs:429-432: ('ok' | 'fallo' | LOCAL, Some('verde')) => Err((Fase::MergePr, ...))",
+            "comparar con la cláusula del Atajo en docs/guia.md"
+          ],
+          "fallo_esperado": "La guía sugiere que solo en local /auto para en el merge, cuando el código para en merge-pr también con ci"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
