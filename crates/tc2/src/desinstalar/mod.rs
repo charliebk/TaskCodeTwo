@@ -327,26 +327,27 @@ pub type Hecho = plan_dato::Hecho<Accion>;
 
 impl Hecho {
     /// La salida del proceso: las lineas de accion y la final; en stderr, el
-    /// diagnostico si fallo y los avisos para la persona.
+    /// diagnostico si fallo. Los avisos para la persona van tras la linea
+    /// final (stdout o `avisos_persona`, [`Salida::con_avisos`]).
     pub fn salida_en(&self, json: bool, idioma: Idioma) -> Salida {
         let fin = self.informe.salida_en(json, idioma);
         let mut stdout = String::new();
-        let mut stderr = String::new();
+        let mut avisos = Vec::new();
         for a in &self.acciones {
             stdout.push_str(&if json { a.json() } else { a.linea() });
             stdout.push('\n');
-            if let Some(m) = a.aviso() {
-                stderr.push_str(&m.texto(idioma));
-                stderr.push('\n');
-            }
+            avisos.extend(
+                a.aviso()
+                    .map(|m| m.texto(crate::idioma_de_avisos(json, idioma))),
+            );
         }
         stdout.push_str(&fin.stdout);
-        stderr.push_str(&fin.stderr);
         Salida {
             codigo: fin.codigo,
             stdout,
-            stderr,
+            stderr: fin.stderr,
         }
+        .con_avisos(&avisos, json)
     }
 }
 

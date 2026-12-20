@@ -587,7 +587,7 @@ pub fn orden_status(args: &[String], json: bool, idioma: Idioma, e: &Entorno<'_>
     }
     match status_en(e, idioma) {
         Ok((linea, i, avisos)) => {
-            let mut s = if json {
+            let s = if json {
                 i.salida_en(true, idioma)
             } else {
                 Salida {
@@ -596,19 +596,18 @@ pub fn orden_status(args: &[String], json: bool, idioma: Idioma, e: &Entorno<'_>
                     stderr: String::new(),
                 }
             };
-            s.stderr.push_str(&lineas(&avisos, idioma));
-            s
+            s.con_avisos(
+                &textos(&avisos, crate::idioma_de_avisos(json, idioma)),
+                json,
+            )
         }
         Err(i) => i.salida_en(json, idioma),
     }
 }
 
-/// Mensajes en lineas para stderr.
-pub fn lineas(avisos: &[Mensaje], idioma: Idioma) -> String {
-    avisos
-        .iter()
-        .map(|m| format!("{}\n", m.texto(idioma)))
-        .collect()
+/// Los textos de unos mensajes, para [`Salida::con_avisos`].
+pub fn textos(avisos: &[Mensaje], idioma: Idioma) -> Vec<String> {
+    avisos.iter().map(|m| m.texto(idioma)).collect()
 }
 
 /// `status` sobre el estado recien traido: la linea de texto (en
@@ -676,7 +675,7 @@ pub enum Modo {
 }
 
 /// `board [--sin-plataforma] [--json]` (sin `--json`, que quita `lib.rs`).
-/// El texto va a stdout y los avisos a stderr con codigo 0.
+/// El texto va a stdout y los avisos tras el, con codigo 0.
 pub fn orden_board(args: &[String], json: bool, idioma: Idioma, e: &Entorno<'_>) -> Salida {
     let modo = match args {
         [] => Modo::ConPlataforma,
@@ -693,9 +692,11 @@ pub fn orden_board(args: &[String], json: bool, idioma: Idioma, e: &Entorno<'_>)
     let idioma_texto = if json { Idioma::Es } else { idioma };
     match board_en(e, modo, idioma_texto) {
         Ok((texto, i, de_frescura)) => {
-            let mut avisos = texto_de_avisos(&i, idioma);
-            avisos.push_str(&lineas(&de_frescura, idioma));
-            let mut s = if json {
+            let ia = crate::idioma_de_avisos(json, idioma);
+            let mut avisos: Vec<String> =
+                texto_de_avisos(&i, ia).lines().map(str::to_owned).collect();
+            avisos.extend(textos(&de_frescura, ia));
+            let s = if json {
                 i.con("texto", texto).salida_en(true, idioma)
             } else {
                 Salida {
@@ -704,8 +705,7 @@ pub fn orden_board(args: &[String], json: bool, idioma: Idioma, e: &Entorno<'_>)
                     stderr: String::new(),
                 }
             };
-            s.stderr.push_str(&avisos);
-            s
+            s.con_avisos(&avisos, json)
         }
         Err(i) => i.salida_en(json, idioma),
     }

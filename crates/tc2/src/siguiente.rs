@@ -32,7 +32,8 @@ use crate::situacion::{self, Situacion};
 pub const NOMBRE: &str = "next";
 
 /// `next [--json]` en la carpeta actual (sin `--json`, que quita `lib.rs`).
-/// Si no se pudo traer la rama de estado, el aviso va a stderr con codigo 0.
+/// Si no se pudo traer la rama de estado, el aviso va tras la linea (o en
+/// `avisos_persona`) con codigo 0.
 pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
     if !args.is_empty() {
         return Informe::nuevo(NOMBRE, Resultado::Uso)
@@ -43,12 +44,13 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
     match std::env::current_dir() {
         Ok(dir) => {
             let (i, aviso) = siguiente(&Git::nuevo(), &dir, crate::fecha::ahora());
-            let mut s = i.salida_en(json, idioma);
-            if let (0, Some(a)) = (s.codigo, aviso) {
-                s.stderr.push_str(&a.texto(idioma));
-                s.stderr.push('\n');
-            }
-            s
+            let s = i.salida_en(json, idioma);
+            let aviso = aviso.filter(|_| s.codigo == 0);
+            let ia = crate::idioma_de_avisos(json, idioma);
+            s.con_avisos(
+                &aviso.map(|a| a.texto(ia)).into_iter().collect::<Vec<_>>(),
+                json,
+            )
         }
         Err(e) => Informe::nuevo(NOMBRE, Resultado::Error)
             .diagnostico(Mensaje::nuevo(&txt_cli::CARPETA_ACTUAL).con("error", e.to_string()))
