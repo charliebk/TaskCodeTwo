@@ -717,7 +717,9 @@ fn ronda(a: &[String]) -> Result<Informe, Informe> {
         )
         .map_err(|f| f.informe(NOMBRE))?;
         let informes: Vec<super::InformeTarea> = informes.into_iter().map(|(_, i)| i).collect();
-        let (previa, ligera_pendiente) = super::ronda::anterior_local(&informes);
+        let (previa, ligera_pendiente) = super::ronda::anterior_local(&informes, &|a, b| {
+            crate::git::es_ancestro(&g, &dir, NOMBRE, a, b).ok()
+        });
         let cambiados = match (&rutas, &previa) {
             (Some(r), _) => rutas_nul(r)?,
             (None, None) => Vec::new(),

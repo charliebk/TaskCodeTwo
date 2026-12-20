@@ -217,9 +217,13 @@ mod tests {
                 unreachable!("{mala} deberia rechazarse")
             };
             assert_eq!(motivo, "linea-4d-invalida", "{mala}");
-            for idioma in [crate::i18n::Idioma::Es, crate::i18n::Idioma::En] {
+            for (idioma, dice) in [
+                (crate::i18n::Idioma::Es, format!("la parte {parte})")),
+                (crate::i18n::Idioma::En, format!("part {parte} fails")),
+            ] {
                 let t = diagnostico.texto(idioma);
-                assert!(t.contains(parte), "{mala}: {t}");
+                // La frase con la parte: el `<sha>` de la plantilla no cuenta.
+                assert!(t.contains(&dice), "{mala}: {t}");
                 assert!(t.contains("e4dd026f: usos buscados (helper X)"), "{t}");
             }
         }

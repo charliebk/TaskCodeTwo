@@ -403,7 +403,8 @@ fn ronda_no_repetida(
         .map(|(_, i)| i)
         .filter(|i| i.sha != local.sha)
         .collect();
-    match anterior_local(&otros).0 {
+    // Solo importa la ronda: la misma en todos los empatados.
+    match anterior_local(&otros, &|_, _| None).0 {
         Some(a) if ronda <= a.ronda => Err(Fallo::de_tarea(
             "ronda-repetida",
             Mensaje::nuevo(&txt::RONDA_REPETIDA)
@@ -1013,6 +1014,38 @@ mod tests {
     /// `main` (con lote o sin el); otra rama contra `main`,
     /// `carril-no-soportado` con `rama=`; un lote solo si la orden lo admite;
     /// `develop`, la rama y su base.
+    /// TASK-232 (H3 de la revision 1): `ronda_no_repetida` rechaza una
+    /// revision local que no sube la ronda sobre la ultima guardada de otro
+    /// commit, salvo una ronda `ligera` (no la sube a proposito); una ronda
+    /// mayor, o el mismo commit otra vez, pasan.
+    #[test]
+    fn ronda_no_repetida_rechaza_la_repetida_y_deja_pasar_la_ligera() {
+        use crate::estado::prueba::{EnMemoria, guardado};
+        let vista = EnMemoria(guardado("TASK-001", 'a', 1).into_iter().collect());
+        let local = |sha: char, ronda: u32, resumen: &str| RevisionPublicada {
+            sha: sha.to_string().repeat(40),
+            conclusion: "failure".to_owned(),
+            titulo: format!("revision-ia: rojo (ronda={ronda} criticos=0 importantes=1 menores=0)"),
+            resumen: resumen.to_owned(),
+            aceptados: Vec::new(),
+        };
+        let motivo = |l: &RevisionPublicada| {
+            ronda_no_repetida(&vista, "TASK-001", l)
+                .err()
+                .and_then(|i| i.valor("motivo").map(str::to_owned))
+        };
+        // Otro commit en la ronda 1 (la guardada): repetida.
+        assert_eq!(
+            motivo(&local('b', 1, "Ronda 1 (completa): x\n")).as_deref(),
+            Some("ronda-repetida")
+        );
+        // La `ligera` no sube la ronda a proposito: pasa.
+        assert_eq!(motivo(&local('b', 1, "Ronda 1 (ligera): x\n")), None);
+        // Una ronda mayor, o el mismo commit otra vez: pasan.
+        assert_eq!(motivo(&local('b', 2, "Ronda 2 (incremental): x\n")), None);
+        assert_eq!(motivo(&local('a', 1, "Ronda 1 (completa): x\n")), None);
+    }
+
     #[test]
     fn rama_y_base_de_la_tarea() {
         let txt = &txt::CARRIL_NO_SOPORTADO;

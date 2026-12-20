@@ -973,6 +973,65 @@ fn review_local_segunda_ronda_sale_de_la_primera_y_la_repetida_se_rechaza() {
     assert_eq!((leido.ronda, leido.sha.as_str()), (2, cabeza2.as_str()));
 }
 
+/// TASK-232 (H2 de la revision 1, integracion con Git real): los ficheros
+/// cambiados que calcula `hallazgos ronda --local` sin `--rutas` se ven en el
+/// modo. Tras un verde con un MENOR abierto en `src/calculo.rs`: un commit
+/// que solo toca ese fichero es una ronda `ligera` (ronda 1); si ademas
+/// cambia otro, `incremental` (ronda 2); en las dos se cierra el MENOR del
+/// fichero cambiado (`abiertos=0`). Con la lista vacia (`all` de nada)
+/// saldria `ligera` sin mirar el codigo.
+#[test]
+fn ronda_local_mira_los_ficheros_cambiados_de_git() {
+    let f = Fixture::nueva("review-local-cambiados");
+    let g = f.git();
+    let (_bare, clon, wt) = empezada(&f, &g);
+    f.subir_a_develop(&clon, &[(".taskcode/config.yml", CONFIG_LOCAL)], "config");
+    let doble = Rc::new(Apuntes::default());
+    let verde = veredicto_local(&f, "respuesta-menor.md");
+    let i = review_local(&g, &clon, &doble, &verde);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let cabeza1 = f.crudo(&wt, &["rev-parse", "HEAD"]).trim().to_owned();
+    let ronda = |n: u32| -> String {
+        let salida = f.raiz.join(format!("ronda-{n}"));
+        let o = comun::orden_tc2()
+            .envs(f.entorno())
+            .current_dir(&wt)
+            .args(["hallazgos", "ronda", "--tarea", "TASK-001", "--local"])
+            .arg("--salida")
+            .arg(&salida)
+            .output()
+            .unwrap();
+        let (codigo, linea, err) = comun::partes(&o);
+        assert_eq!(codigo, Some(0), "{linea}{err}");
+        linea
+    };
+    let anterior = &cabeza1[..12];
+
+    // Solo el fichero del MENOR: ligera, la ronda no sube.
+    escribir(&wt, "src/calculo.rs", "// cambio\n");
+    f.crudo(&wt, &["add", "src/calculo.rs"]);
+    f.crudo(&wt, &["commit", "-q", "-m", "fix(TASK-001): calculo"]);
+    let linea = ronda(1);
+    assert!(
+        linea.starts_with(&format!(
+            "hallazgos ok ronda=1 modo=ligera anterior={anterior} abiertos=0"
+        )),
+        "{linea}"
+    );
+
+    // Otro fichero mas desde la ronda anterior: incremental, ronda 2.
+    escribir(&wt, "b.txt", "otro\n");
+    f.crudo(&wt, &["add", "b.txt"]);
+    f.crudo(&wt, &["commit", "-q", "-m", "fix(TASK-001): otro"]);
+    let linea = ronda(2);
+    assert!(
+        linea.starts_with(&format!(
+            "hallazgos ok ronda=2 modo=incremental anterior={anterior} abiertos=0"
+        )),
+        "{linea}"
+    );
+}
+
 /// TASK-209a, criterio 2 (integracion con Git real): `--informe` solo vale
 /// sin puertas declaradas, nunca por accidente. Sin configuracion en la
 /// base (el suelo, `ci`), `revision-no-local`; `local` con
