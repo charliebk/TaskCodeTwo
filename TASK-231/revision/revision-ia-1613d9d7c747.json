@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "tarea": "TASK-231",
+  "pr": 13,
+  "sha": "1613d9d7c747552b28fa6392d6487421b1d25121",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R2-M1",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 151,
+        "descripcion": "quitar_hermano_json dice quitar la clave si es la ultima, pero no lo comprueba: si avisos_persona ya no es la ultima (resumen de finish detras), corta todo lo que sigue y una nueva llamada a con_avisos borra resumen sin aviso. Hoy ningun camino lo alcanza.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Informe finish ok --json; con_avisos([uno]); con_hermano_json(\"resumen\", {...}); con_avisos([dos])",
+          "esperado": "un objeto con avisos_persona [uno, dos] y resumen intacto",
+          "obtenido": "{\"comando\":\"finish\",...,\"avisos_persona\":[\"aviso: uno\",\"aviso: dos\"]} sin la clave resumen"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
