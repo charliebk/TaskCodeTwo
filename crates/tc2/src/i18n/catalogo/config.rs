@@ -26,6 +26,10 @@ crate::i18n::textos! {
         es: "el proyecto es de un tc2 mas nuevo: actualiza tc2",
         en: "the project is from a newer tc2: update tc2",
     }
+    ARREGLO_FORMATO_ANTERIOR {
+        es: "el proyecto es de un tc2 mas viejo: tc2 actualizar --simular lista los pasos hasta el formato actual",
+        en: "the project is from an older tc2: tc2 actualizar --simular lists the steps up to the current format",
+    }
     ARREGLO_YAML {
         es: "corrige el YAML de {ruta}",
         en: "fix the YAML in {ruta}",
@@ -57,8 +61,12 @@ crate::i18n::textos! {
         en: "the root must be a map",
     }
     FORMATO_NUEVO {
-        es: "formato {formato}: este tc2 solo lee el formato 2",
-        en: "formato {formato}: this tc2 only reads format 2",
+        es: "formato {formato}: este tc2 solo lee el formato {actual}",
+        en: "formato {formato}: this tc2 only reads format {actual}",
+    }
+    FORMATO_ANTERIOR {
+        es: "formato {formato}: este tc2 lee el formato {actual}",
+        en: "formato {formato}: this tc2 reads format {actual}",
     }
     SE_ESPERABA {
         es: "se esperaba {esperado}, no {valor}",
