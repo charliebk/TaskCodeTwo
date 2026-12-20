@@ -7,8 +7,8 @@ sprint: 0
 etiquetas: ["cli", "doctor"]
 complejidad: "media"
 carril: "fix"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada por decision de Carlos (2026-12-19) en TASK-228 (210a), TASK-229 (210b) y TASK-230 (210c), segun la seccion Troceo de su plan"
 plan_aprobado: false
 rama: "fix/task-210-doctor-sin-avisos-falsos-tras-migrar-y-a"
 asignado_a: null
@@ -21,7 +21,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-16"
-actualizado: "2026-12-19"
+actualizado: "2026-12-20"
 dependencias: []
 legado:
   ultimo_commit_revisado: null
@@ -43,3 +43,4 @@ Hallazgos de la TASK-069a sobre el Topoplanet real ya migrado (decision de Carlo
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T22:26:08Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T00:46:16Z | descartar | automatico | agente | 0.1.0-rc.1 |
