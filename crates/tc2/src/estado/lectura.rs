@@ -257,14 +257,11 @@ pub fn local_de(git: &Git, vista: &Vista<'_>) -> Result<Local, Informe> {
             if !crate::git::es_ancestro(git, dir, OP, &local, leido)? {
                 Some("diverge")
             } else {
-                let montada = crate::git::worktrees(git, dir, OP)?
-                    .into_iter()
-                    .find(|w| w.rama.as_deref() == Some(RAMA) && w.ruta.exists());
-                match montada {
-                    Some(w) => {
+                match carpeta_montada(git, dir, OP)? {
+                    Some(ruta) => {
                         let s = crate::git::exigir(
                             git,
-                            &w.ruta,
+                            &ruta,
                             OP,
                             crate::git::Subcomando::Status,
                             &["--porcelain"],
@@ -278,6 +275,17 @@ pub fn local_de(git: &Git, vista: &Vista<'_>) -> Result<Local, Informe> {
         _ => None,
     };
     Ok(Local { pendientes, tareas })
+}
+
+/// La carpeta donde esta montada la rama de estado (la de `tareas/`), si
+/// existe en disco. La usan `local_de`, `roadmap` y los cambios sin guardar:
+/// un solo sitio para la busqueda (TASK-229).
+pub(crate) fn carpeta_montada(git: &Git, dir: &Path, op: &str) -> Result<Option<PathBuf>, Informe> {
+    let principal = localizar_principal(git, dir).map_err(|i| i.renombrado(op))?;
+    Ok(crate::git::worktrees(git, &principal, op)?
+        .into_iter()
+        .find(|w| w.rama.as_deref() == Some(RAMA) && w.ruta.exists())
+        .map(|w| w.ruta))
 }
 
 /// Vista de `referencia`; sin rama de estado → `rechazada`.

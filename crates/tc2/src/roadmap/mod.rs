@@ -31,12 +31,12 @@ pub mod generar;
 pub mod mermaid;
 pub mod zona;
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::Salida;
 use crate::contrato::{Informe, Resultado, Valor, corto};
-use crate::estado::{self, CARPETA, Cambio, Catalogo, Estado, Fallo, Frescura, Operacion, RAMA};
-use crate::git::{Git, Subcomando, correr, exigir, localizar_principal, worktrees};
+use crate::estado::{self, CARPETA, Cambio, Catalogo, Estado, Fallo, Frescura, Operacion};
+use crate::git::{Git, Subcomando, correr, exigir};
 use crate::i18n::catalogo::cli as txt_cli;
 use crate::i18n::catalogo::roadmap as txt;
 use crate::i18n::{Idioma, Mensaje};
@@ -440,15 +440,6 @@ fn comparar(g: &Git, dir: &Path, ahora: u64) -> (Informe, Option<Frescura>) {
     (frescura.anotar(i), Some(frescura))
 }
 
-/// `tareas/` montada (la carpeta del worktree de la rama de estado).
-fn carpeta_montada(g: &Git, dir: &Path) -> Result<Option<PathBuf>, Informe> {
-    let principal = localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
-    Ok(worktrees(g, &principal, NOMBRE)?
-        .into_iter()
-        .find(|w| w.rama.as_deref() == Some(RAMA) && w.ruta.exists())
-        .map(|w| w.ruta))
-}
-
 /// Que hay en `tareas/ROADMAP.md` respecto a su `HEAD`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Lectura {
@@ -542,7 +533,7 @@ fn restaurar_indice(g: &Git, carpeta: &Path, p: &Preparado) -> Result<(), Inform
 /// zona editada en `tareas/` se prepara solo sin remoto; si no se publica, el
 /// indice vuelve a como estaba y la edicion sigue en la carpeta.
 pub fn escribir_en(g: &Git, dir: &Path, catalogo: Catalogo<'_>) -> Informe {
-    let carpeta = match carpeta_montada(g, dir) {
+    let carpeta = match estado::carpeta_montada(g, dir, NOMBRE) {
         Ok(c) => c,
         Err(i) => return i.renombrado(NOMBRE),
     };

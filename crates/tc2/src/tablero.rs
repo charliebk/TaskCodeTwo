@@ -38,13 +38,14 @@ use std::path::Path;
 
 use crate::Salida;
 use crate::contrato::{Informe, Resultado, corto};
-use crate::estado::{self, Fallo, Frescura, Local};
+use crate::estado::{self, Fallo, Frescura, Local, SinGuardar};
 use crate::git::Git;
 use crate::grafo::Fase;
 use crate::i18n::catalogo::cli as txt_cli;
 use crate::i18n::catalogo::roadmap as txt_roadmap;
 use crate::i18n::catalogo::tablero as txt;
 use crate::i18n::{Idioma, Mensaje, Texto};
+use crate::instalacion::Shell;
 use crate::plataforma::{Personas, PrAbierto};
 use crate::situacion::{self, Ficha, Quien, Situacion};
 use crate::tarea::{ABIERTOS, EN_CURSO, EN_DISENO, EN_REVISION, TERMINADA};
@@ -438,6 +439,25 @@ pub(crate) struct Leido {
     pub(crate) ahora: u64,
     /// Las tareas con worktree en este clon que ya no son de quien lo usa.
     ya_no_tuyas: Vec<(String, Quien)>,
+    /// Lo que falta o cambio en `tareas/` respecto a su `HEAD` (TASK-229).
+    sin_guardar: Option<SinGuardar>,
+}
+
+/// Lo que `status` y `board` anaden al informe y a los avisos cuando `tareas/`
+/// tiene cambios sin guardar: la clave `tareas-sin-guardar=N` y el aviso con
+/// el arreglo (TASK-229).
+fn anotar_sin_guardar(i: Informe, s: Option<&SinGuardar>, avisos: &mut Vec<Mensaje>) -> Informe {
+    let Some(s) = s else {
+        return i;
+    };
+    avisos.push(
+        Mensaje::nuevo(&txt::AVISO_TAREAS_SIN_GUARDAR)
+            .con("carpeta", estado::CARPETA)
+            .con("borrados", s.borrados.len().to_string())
+            .con("modificados", s.modificados.len().to_string())
+            .con("arreglo", s.arreglo(Shell::del_proceso())),
+    );
+    i.con("tareas-sin-guardar", s.total().to_string())
 }
 
 /// El tablero del estado que conoce el clon de `dir` tras traer la rama de
@@ -470,6 +490,9 @@ pub(crate) fn tablero_en(g: &Git, dir: &Path, op: &str, con_local: bool) -> Resu
         t.inactivas = inactivas(&s, &t, &fechas, ahora, umbral);
     }
     let ya_no_tuyas = ya_no_tuyas(g, dir, op, &s, &personas);
+    // Lectura auxiliar, como las fechas: si falla no se avisa ni se rompe la
+    // orden (el `no-comprobado` lo da `doctor`).
+    let sin_guardar = estado::cambios_sin_guardar(g, dir).unwrap_or_default();
     Ok(Leido {
         tablero: t,
         avisos,
@@ -478,6 +501,7 @@ pub(crate) fn tablero_en(g: &Git, dir: &Path, op: &str, con_local: bool) -> Resu
         local,
         ahora,
         ya_no_tuyas,
+        sin_guardar,
     })
 }
 
@@ -638,6 +662,7 @@ pub fn status_en(
         );
         avisos.extend(avisos_ya_no_tuyas(&l.ya_no_tuyas));
     }
+    let i = anotar_sin_guardar(i, l.sin_guardar.as_ref(), &mut avisos);
     Ok((linea, i, avisos))
 }
 
@@ -715,6 +740,7 @@ pub fn board_en(
         );
         avisos.extend(avisos_ya_no_tuyas(&l.ya_no_tuyas));
     }
+    let i = anotar_sin_guardar(i, l.sin_guardar.as_ref(), &mut avisos);
     Ok((texto, l.frescura.anotar(i), avisos))
 }
 

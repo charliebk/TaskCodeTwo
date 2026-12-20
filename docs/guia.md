@@ -94,7 +94,7 @@ Con el plugin de TaskCode 2, `/auto TASK-001` encadena los pasos 3 a 5 y para so
 
 ## Si algo falla
 
-`tc2 status` resume el proyecto, `tc2 ayuda <orden>` da su uso y cada error, qué hacer.
+`tc2 status` resume el proyecto, `tc2 ayuda <orden>` da su uso y cada error, qué hacer. No cambies el principal a un commit anterior a usar `tc2` con `tareas/` montado: git pisaría sus ficheros; `tc2 doctor`, `status` y `board` lo avisan y dicen cómo recuperarlos.
 
 > Convivencia: `taskctl` es TaskCode 0.16, la versión anterior. En un repo con
 > `tc2` no lo uses para las tareas: las órdenes de esta guía son las de `tc2`.

@@ -94,7 +94,7 @@ With the TaskCode 2 plugin, `/auto TASK-001` chains steps 3 to 5 and stops only 
 
 ## If something fails
 
-`tc2 status` sums up the project, `tc2 ayuda <command>` its usage; errors say what to do.
+`tc2 status` sums up the project, `tc2 ayuda <command>` its usage; errors say what to do. Do not switch the main checkout to a commit older than using `tc2` while `tareas/` is mounted: git would overwrite its files; `tc2 doctor`, `status` and `board` warn about it and say how to recover them.
 
 > Coexistence: `taskctl` is TaskCode 0.16, the previous version. In a repo with
 > `tc2`, do not use it for the tasks: the commands in this guide are the `tc2` ones.

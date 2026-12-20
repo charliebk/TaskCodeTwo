@@ -384,6 +384,7 @@ pub fn comprobar(e: &Entorno<'_>) -> Result<(Vec<Hallazgo>, Resumen), Informe> {
     hs.push(config);
     let (h, commit) = estado::rama(e.git, e.dir);
     hs.extend(h);
+    hs.push(estado::worktree(e.git, e.dir));
     hs.extend(estado::instalacion(e.git, e.dir));
     let (h, plataforma, capacidades) = plataforma::comprobar(e);
     hs.extend(h);
