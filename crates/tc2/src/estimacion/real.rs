@@ -310,6 +310,16 @@ mod tests {
         );
     }
 
+    /// TASK-234: una fila `replanificar` (fase que el real no conoce) entre
+    /// el `start` y las `review` no cambia el real por fase.
+    #[test]
+    fn la_fila_replanificar_no_cambia_el_real() {
+        let mut e = c1(true);
+        e.transiciones.insert(1, paso(h(10, 10), "replanificar"));
+        assert_eq!(real(&e), real(&c1(true)));
+        assert!(real(&e).is_ok());
+    }
+
     /// C1: una `review` antes del `start` es duracion negativa; y los demas
     /// descartes, por su orden.
     #[test]

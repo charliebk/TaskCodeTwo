@@ -42,6 +42,9 @@ pub const LIBERAR: &str = "liberar";
 /// Nombre de `reasignar`, de su operacion y de su fila de transicion.
 pub const REASIGNAR: &str = "reasignar";
 
+/// Nombre de `replanificar`, de su operacion y de su fila de transicion.
+pub const REPLANIFICAR: &str = "replanificar";
+
 /// Dias sin actividad por defecto (clave `dias_sin_actividad`, D1a).
 pub const DIAS_POR_DEFECTO: u64 = 7;
 
@@ -251,6 +254,64 @@ impl Operacion for Liberar {
     }
 }
 
+/// Devolver al plan la tarea `id` (TASK-234, fricciones 2): `en-curso` pasa
+/// a `en-diseno` con `plan_aprobado: false` para rehacer el plan con `tc2
+/// plan`; rama, worktree, asignado y plan siguen como estaban. Ya en diseno
+/// sin aprobar, `sin-cambios`; cualquier otro estado, `estado-no-valido`
+/// (`en-revision` tiene su PR abierto). Solo la lleva su dueno o nadie
+/// ([`Lanzada::tarea`]). Lo que se perderia del worktree lo comprueba la
+/// orden antes de escribir ([`super::replanificar_en`]).
+#[derive(Debug)]
+pub struct Replanificar {
+    pub(super) base: Lanzada,
+}
+
+impl Replanificar {
+    /// La vuelta al plan de `id` por `quien` en `ahora` (segundos desde 1970,
+    /// UTC).
+    pub fn nueva(id: &str, quien: &Quien, ahora: u64) -> Self {
+        Self {
+            base: Lanzada::nueva(id, quien.asignado(), quien.decidido_por(), ahora),
+        }
+    }
+}
+
+impl Operacion for Replanificar {
+    fn nombre(&self) -> &str {
+        REPLANIFICAR
+    }
+
+    fn anotacion(&self) -> String {
+        self.base
+            .anotacion(REPLANIFICAR, &self.base.ahora.to_string())
+    }
+
+    fn exige_red(&self) -> bool {
+        // Cambia el estado de una tarea compartida (D2b de F1-2).
+        true
+    }
+
+    fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
+        let (mut t, cuerpo) = self.base.tarea(estado, REPLANIFICAR)?;
+        let admitidos = [EN_CURSO, EN_DISENO];
+        if !admitidos.contains(&t.estado.as_str()) {
+            return Err(por_estado(
+                &self.base.id,
+                &t.estado,
+                REPLANIFICAR,
+                &admitidos,
+            ));
+        }
+        if t.estado == EN_DISENO && !t.plan_aprobado {
+            // Ya esta como se pide: nada que escribir.
+            return Ok(Vec::new());
+        }
+        EN_DISENO.clone_into(&mut t.estado);
+        t.plan_aprobado = false;
+        Ok(self.base.escribir(t, cuerpo, REPLANIFICAR))
+    }
+}
+
 /// Reasignar la tarea `id` a otra persona de la lista.
 #[derive(Debug)]
 pub struct Reasignar {
@@ -358,6 +419,9 @@ pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
         Some((actividad, dias.parse().ok()?, ahora.parse().ok()?))
     };
     match nombre {
+        REPLANIFICAR => Some(Box::new(Replanificar {
+            base: Lanzada::nueva(id, asignado, "agente", resto?.parse().ok()?),
+        })),
         LIBERAR => {
             let (actividad, dias, ahora) = cola(&partes)?;
             Some(Box::new(Liberar {
@@ -427,6 +491,57 @@ mod tests {
             assert_eq!(op.dejar().anterior().as_deref(), Some("ana"));
             assert!(op.exige_red());
         }
+    }
+
+    /// TASK-234, criterio 1 (unitario): `replanificar` pasa `en-curso` a
+    /// `en-diseno` con `plan_aprobado: false` y la fila `replanificar`; el
+    /// resto del `tarea.md` (rama y asignado incluidos), byte a byte. Repetir
+    /// (ya en diseno sin aprobar), `sin-cambios`; `en-revision` y
+    /// `planificada`, `estado-no-valido`; `terminada`, `terminada`; la de otra
+    /// persona, `de-otra-persona`.
+    #[test]
+    fn replanificar_devuelve_al_plan_y_es_idempotente() {
+        let yo = ana().asignado();
+        let antes = md("TASK-001", "en-curso", Some(yo.clone()), 0);
+        let s = estado(&[("TASK-001", antes.clone())]);
+        let op = Replanificar::nueva("TASK-001", &ana(), AHORA);
+        let esperado = antes
+            .replace("estado: \"en-curso\"", "estado: \"en-diseno\"")
+            .replace("plan_aprobado: true", "plan_aprobado: false")
+            .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
+            + &fila("replanificar", "agente");
+        let r = op.aplicar(&s);
+        assert_eq!(texto(&r), esperado);
+        assert!(op.exige_red());
+        // Repetir sobre lo escrito: nada que escribir.
+        let s = estado(&[("TASK-001", esperado)]);
+        assert_eq!(op.aplicar(&s), Ok(Vec::new()));
+        // El resto de estados y de duenos.
+        let s = estado(&[
+            (
+                "TASK-001",
+                md("TASK-001", "en-revision", Some(yo.clone()), 0),
+            ),
+            ("TASK-002", md("TASK-002", "planificada", None, 0)),
+            ("TASK-003", md("TASK-003", "terminada", Some(yo), 0)),
+            (
+                "TASK-004",
+                md("TASK-004", "en-curso", Some(persona(9, "beto")), 0),
+            ),
+        ]);
+        for (id, esperado) in [
+            ("TASK-001", "estado-no-valido"),
+            ("TASK-002", "estado-no-valido"),
+            ("TASK-003", "terminada"),
+            ("TASK-004", "de-otra-persona"),
+        ] {
+            let r = Replanificar::nueva(id, &ana(), AHORA).aplicar(&s);
+            assert_eq!(motivo(&r), Some(esperado), "{id}");
+        }
+        // Su anotacion vuelve a ser la misma operacion.
+        let a = op.anotacion();
+        let de_vuelta = desde_anotacion(&a).map(|o| (o.nombre().to_owned(), o.anotacion()));
+        assert_eq!(de_vuelta, Some((REPLANIFICAR.to_owned(), a)));
     }
 
     /// C3 (unitario): reasignar cambia solo `asignado_a` (al objeto de la

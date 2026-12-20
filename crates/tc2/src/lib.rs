@@ -332,6 +332,9 @@ where
         ciclo::LIBERAR => de_una_tarea(ciclo::LIBERAR, (json, idioma), |e| {
             ciclo::orden_liberar(&resto, e)
         }),
+        ciclo::REPLANIFICAR => de_una_tarea(ciclo::REPLANIFICAR, (json, idioma), |e| {
+            ciclo::orden_replanificar(&resto, e)
+        }),
         ciclo::REASIGNAR => de_una_tarea(ciclo::REASIGNAR, (json, idioma), |e| {
             ciclo::orden_reasignar(&resto, e)
         }),

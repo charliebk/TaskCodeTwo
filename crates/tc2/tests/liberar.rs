@@ -577,3 +577,64 @@ fn uso_y_json() {
     assert_eq!(v["claves"]["asignado"], "beto");
     assert_eq!(v["claves"]["worktree"], "ninguno");
 }
+
+/// TASK-234, criterio 1 (integracion): `replanificar` rechaza sin escribir
+/// nada con cambios sin guardar (`cambios-sin-guardar`) o con un commit sin
+/// publicar (`sin-publicar`); con el worktree limpio y publicado, `ok` con
+/// `arreglo=tc2 plan TASK-001`: `en-diseno`, `plan_aprobado: false`, rama y
+/// worktree intactos, y repetirlo da `sin-cambios`.
+#[test]
+fn replanificar_rechaza_lo_que_se_perderia_y_devuelve_al_plan() {
+    let f = Fixture::nueva("replanificar");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    let rama = "feature/task-001-uno";
+    let wt = worktree(&a, "TASK-001");
+    let punta = f.punta(&bare);
+    // Un fichero sin commit.
+    escribir(&wt, "a-medias.txt", "a medias\n");
+    let (c, out) = tc2(&f, &a, &["replanificar", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert!(
+        out.starts_with("replanificar rechazada id=TASK-001 "),
+        "{out}"
+    );
+    assert_eq!(valor(&out, "motivo"), Some("cambios-sin-guardar"), "{out}");
+    assert_eq!(f.punta(&bare), punta);
+    // Un commit sin publicar.
+    f.git_ssh(&wt, &["add", "."]);
+    f.git_ssh(&wt, &["commit", "-q", "-m", "local"]);
+    let (c, out) = tc2(&f, &a, &["replanificar", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("sin-publicar"), "{out}");
+    assert_eq!(f.punta(&bare), punta);
+    // Publicado: se devuelve al plan.
+    f.git_ssh(&wt, &["push", "-q", "origin", rama]);
+    let antes = f.publicado(&bare, "TASK-001/tarea.md");
+    let (c, out) = tc2(&f, &a, &["replanificar", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert!(
+        out.starts_with("replanificar ok id=TASK-001 commit="),
+        "{out}"
+    );
+    assert!(out.contains("arreglo=tc2%20plan%20TASK-001"), "{out}");
+    let despues = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(despues.contains("\nestado: \"en-diseno\"\n"), "{despues}");
+    assert!(despues.contains("\nplan_aprobado: false\n"), "{despues}");
+    assert!(
+        despues.contains(&format!("\nrama: \"{rama}\"\n")),
+        "{despues}"
+    );
+    assert!(antes.contains("\nestado: \"en-curso\"\n"), "{antes}");
+    assert!(wt.is_dir());
+    let (c, out) = tc2(&f, &a, &["replanificar", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert!(
+        out.starts_with("replanificar sin-cambios id=TASK-001"),
+        "{out}"
+    );
+}

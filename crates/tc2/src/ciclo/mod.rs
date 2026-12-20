@@ -45,6 +45,12 @@
 //!   nada (D4). Publicada, el worktree se quita como en `descartar`. La rama
 //!   no se toca nunca: la siguiente persona la retoma con `start`.
 //!
+//! - `replanificar [--json] TASK-NNN` (TASK-234): devuelve una tarea
+//!   `en-curso` a `en-diseno` con `plan_aprobado: false` ([`liberar`]), con
+//!   `fetch` (exige red) y quien la lanza como `liberar`; con trabajo sin
+//!   guardar o sin publicar en su worktree, `rechazada` sin escribir nada.
+//!   Rama y worktree se conservan; la linea dice `arreglo=tc2 plan TASK-NNN`.
+//!
 //! - `resultado [--json] TASK-NNN <fichero>` (TASK-184): los argumentos,
 //!   `fetch` (exige red), quien la lanza y el fichero (los textos y el tope
 //!   de `plan guardar`); despues [`resultado::PonerResultado`] por la
@@ -76,7 +82,9 @@ use crate::tarea::{Aplicado, Asignado, Coste, Documento, EN_REVISION, FASE_PAUSA
 use crate::toma::Entorno;
 use crate::transcripcion::{Medida, medir};
 
-pub use liberar::{DIAS_POR_DEFECTO, Dejar, LIBERAR, Liberar, REASIGNAR, Reasignar};
+pub use liberar::{
+    DIAS_POR_DEFECTO, Dejar, LIBERAR, Liberar, REASIGNAR, REPLANIFICAR, Reasignar, Replanificar,
+};
 pub use operacion::{
     DESCARTAR, Descartar, MOTIVO_MAX, Pausar, REGLA_4D_SIN_INFORME, REGLA_4D_SIN_SECCION, TERMINAR,
     Terminar, motivo_valido, nota_valida,
@@ -291,6 +299,54 @@ pub fn orden_liberar(args: &[String], e: &Entorno<'_>) -> Informe {
     match crate::tarea::id_unico(args) {
         Ok(id) => dejar_en(e, id, None),
         Err(motivo) => u(motivo),
+    }
+}
+
+/// `replanificar TASK-NNN` (sin `--json`, que quita `lib.rs`).
+pub fn orden_replanificar(args: &[String], e: &Entorno<'_>) -> Informe {
+    match crate::tarea::id_unico(args) {
+        Ok(id) => replanificar_en(e, id),
+        Err(motivo) => uso(REPLANIFICAR, motivo, &txt::USO_REPLANIFICAR),
+    }
+}
+
+/// `replanificar` de la tarea `id` en el repo de `e` (TASK-234): como
+/// `liberar`, `fetch` completo (exige red), quien la lanza, la operacion en
+/// seco y el worktree de la tarea en este clon (con trabajo sin guardar o sin
+/// publicar, `rechazada` sin escribir nada: [`git::worktree_publicado`], lo
+/// que se perderia); despues la transaccion. Rama y worktree no se tocan: el
+/// arreglo es `tc2 plan`, que rehace el plan sobre la tarea en diseno.
+pub fn replanificar_en(e: &Entorno<'_>, id: &str) -> Informe {
+    let i = match paso_replanificar(e, id) {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, REPLANIFICAR, "id", id)
+}
+
+fn paso_replanificar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
+    let g = e.git;
+    git::traer(g, e.dir, REPLANIFICAR)?;
+    let quien = (e.quien)()?;
+    let vista = estado::leer(g, e.dir)?;
+    let op = Replanificar::nueva(id, &quien, e.ahora);
+    // En seco sobre lo leido: los rechazos, sin esperar al push.
+    let cambia = match op.aplicar(&vista) {
+        Ok(c) => !c.is_empty(),
+        Err(f) => return Err(con_dueno(f.informe(REPLANIFICAR), op.base.dueno.login())),
+    };
+    if cambia && let Some(m) = git::worktree_publicado(g, e.dir, REPLANIFICAR, id)? {
+        return Err(Informe::nuevo(REPLANIFICAR, Resultado::Rechazada)
+            .con("motivo", m)
+            .diagnostico(
+                Mensaje::nuevo(&txt::SIN_PUBLICAR_REPLANIFICAR)
+                    .con("id", id)
+                    .con("que", m),
+            ));
+    }
+    let t = crate::roadmap::transaccion_con_roadmap(g, e.dir, e.catalogo, &op);
+    match t.resultado {
+        Resultado::Ok | Resultado::SinCambios => Ok(t.con("arreglo", format!("tc2 plan {id}"))),
+        _ => Err(con_dueno(t, op.base.dueno.login())),
     }
 }
 

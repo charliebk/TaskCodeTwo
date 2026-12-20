@@ -386,6 +386,45 @@ pub(crate) mod tests {
         Ok(())
     }
 
+    /// TASK-234: la fila `replanificar` (una fase que estas lecturas no
+    /// conocen) no hace fallar la metrica ni cambia sus tiempos: se lee como
+    /// las de `liberar` o `reasignar`.
+    #[test]
+    fn la_fila_replanificar_no_cambia_la_metrica() -> Result<(), ErrorTarea> {
+        let filas = |con: bool| {
+            let mut v = vec![
+                ("2026-11-01T09:00:00Z", "plan", "0.16.1"),
+                ("2026-11-01T09:10:00Z", "start", "0.16.1"),
+            ];
+            if con {
+                v.push(("2026-11-01T09:40:00Z", "replanificar", "0.16.1"));
+            }
+            v.extend([
+                ("2026-11-01T11:00:00Z", "review", "0.16.1"),
+                ("2026-11-01T12:20:00Z", "finish", "0.16.1"),
+            ]);
+            v
+        };
+        let sin = fila("p", &doc_016(&filas(false))?, &[]);
+        let con = fila("p", &doc_016(&filas(true))?, &[]);
+        assert_eq!(con.total_min, Some(200.0));
+        assert_eq!(
+            (
+                con.diseno_min,
+                con.curso_min,
+                con.revision_min,
+                con.total_min
+            ),
+            (
+                sin.diseno_min,
+                sin.curso_min,
+                sin.revision_min,
+                sin.total_min
+            )
+        );
+        Ok(())
+    }
+
     /// La version es la del ultimo `finish` del fichero (una tarea
     /// reabierta se cierra con la version nueva), y solo si es semver; el
     /// dia de cierre, el del ultimo `finish` en el tiempo.

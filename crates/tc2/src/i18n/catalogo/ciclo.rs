@@ -11,6 +11,18 @@ crate::i18n::textos! {
         es: "Suelta una tarea asignada para que otra persona pueda tomarla.",
         en: "Releases an assigned task so someone else can take it.",
     }
+    USO_REPLANIFICAR {
+        es: "uso: replanificar [--json] TASK-NNN",
+        en: "usage: replanificar [--json] TASK-NNN",
+    }
+    QUE_REPLANIFICAR {
+        es: "Devuelve una tarea en curso al plan (sin aprobar) para rehacerlo, conservando su rama y su worktree.",
+        en: "Sends a task in progress back to its plan (unapproved) to redo it, keeping its branch and worktree.",
+    }
+    SIN_PUBLICAR_REPLANIFICAR {
+        es: "el worktree de {id} tiene trabajo sin proteger ({que}): guardalo y publica la rama (tc2 guardar y tc2 actualizar-rama) antes de devolver la tarea al plan",
+        en: "the worktree of {id} has unprotected work ({que}): save it and publish the branch (tc2 guardar and tc2 actualizar-rama) before sending the task back to its plan",
+    }
     USO_REASIGNAR {
         es: "uso: reasignar [--json] TASK-NNN <login>",
         en: "usage: reasignar [--json] TASK-NNN <login>",

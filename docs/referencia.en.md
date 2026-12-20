@@ -38,6 +38,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`reanudar`](#reanudar) | Resumes a paused task. |
 | [`reasignar`](#reasignar) | Hands a task over to another person. |
 | [`release`](#release) | Publishes a version: opens and merges the develop to main PR with its notes. |
+| [`replanificar`](#replanificar) | Sends a task in progress back to its plan (unapproved) to redo it, keeping its branch and worktree. |
 | [`resultado`](#resultado) | Writes the ## Resultado of a task under review with the text of a file. |
 | [`review`](#review) | Pushes the task branch and opens its PR for review. |
 | [`revisoras`](#revisoras) | Picks the reviewers that apply to the changed paths. |
@@ -302,6 +303,14 @@ Publishes a version: opens and merges the develop to main PR with its notes.
 
 ```text
 tc2 release [--json] vX.Y.Z
+```
+
+## replanificar
+
+Sends a task in progress back to its plan (unapproved) to redo it, keeping its branch and worktree.
+
+```text
+tc2 replanificar [--json] TASK-NNN
 ```
 
 ## resultado
