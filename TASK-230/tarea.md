@@ -45,7 +45,11 @@ Troceo de TASK-210 por decision de Carlos (2026-12-19). Parte 210c: criterios 4 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte c del troceo de TASK-210: el "Atajo" de `docs/guia.md` y `docs/guia.en.md` dice que con `modo_revision: local` `/auto` para tambien en el merge de la persona (MEN-3 de TASK-209e), comprobado por `guias_dicen_lo_que_exige_a_la_persona`; y test nuevo `finish_en_ci_tras_merge_a_mano_con_el_informe_ya_guardado_no_conecta` del atajo de idempotencia de `revisado_en_ci` (MEN-1 de TASK-209d): informe Ci verde guardado, tarea en-revision y plataforma `Nada` cierra; anular el atajo da rojo. Sin cambios en `src/`.
+
+Revision por pares (sonnet, independiente, reproduciendo en clon; mato el test anulando el atajo y quitando la clausula de cada guia): 0-0-1. H1 MENOR aceptado sin corregir (ciclo corto): la clausula puede leerse como que solo en local hay parada en merge, cuando `merge-pr` es parada de `/auto` en todos los modos; es cierta pero imprecisa.
+
+Verificacion rapida en verde en f267ecf9 (2674 s). Mutantes: 2 del implementador y 3 del revisor, todos en rojo.
 
 ## Autorrevision
 
