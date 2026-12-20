@@ -95,7 +95,14 @@ pub const LINEAS_GITIGNORE: [&str; 2] = ["/tareas/", concat!("/.", nombre!(), "/
 
 /// Lineas que la 2.0 escribe en `info/exclude` (`git::rama::excluir`): los
 /// worktrees de tarea y la rama de estado montada.
-pub const LINEAS_EXCLUDE: [&str; 2] = [concat!("/.", nombre!(), "/worktrees/"), "/tareas/"];
+pub const LINEAS_EXCLUDE: [&str; 2] = [EXCLUDE_WORKTREES, EXCLUDE_TAREAS];
+
+/// La linea de `info/exclude` de los worktrees de tarea (la que escribe
+/// tambien `tc2 start`).
+pub const EXCLUDE_WORKTREES: &str = concat!("/.", nombre!(), "/worktrees/");
+
+/// La linea de `info/exclude` de la rama de estado montada.
+pub const EXCLUDE_TAREAS: &str = "/tareas/";
 
 /// Si dos lineas de `.gitignore` o `exclude` son la misma regla: se comparan
 /// sin espacios y sin la barra final (`/tareas` ya ignora lo mismo que

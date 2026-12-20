@@ -19,13 +19,11 @@ use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
 use crate::git::remoto::{consultar_remoto, informe_publicacion, publicar};
 use crate::git::{self, ESPERAS_PUSH, Git, RamaPropia, Subcomando};
+// Las lineas de `info/exclude` que escribe el montaje de `tareas/` salen de
+// la lista unica de `huella` (TASK-228).
+use crate::huella::{EXCLUDE_TAREAS, EXCLUDE_WORKTREES};
 use crate::i18n::catalogo::actualizar as txt;
 use crate::i18n::{Mensaje, Texto};
-
-/// Las lineas de `info/exclude` que escribe el montaje de `tareas/`: salen
-/// de la lista unica de `huella` (TASK-228).
-const EXCLUDE_TAREAS: &str = crate::huella::LINEAS_EXCLUDE[1];
-const EXCLUDE_WORKTREES: &str = crate::huella::LINEAS_EXCLUDE[0];
 
 /// Por que no se aplica `plan` con el hash `esperado`, en este orden:
 /// `plan-distinto` (el plan recalculado ya no es el simulado: las

@@ -1960,6 +1960,32 @@ fn exclude_previo_no_se_toca() {
     );
 }
 
+/// I2 de la ronda 1 de TASK-228: el marcador dice `exclude_worktrees: false`
+/// si `/.taskcodetwo/worktrees/` ya estaba en `info/exclude` y `true` si no;
+/// asi la vuelta atras (que prueba `exclude_de_worktrees_solo_si_la_anadio`
+/// en `migrar::aplicar`) nunca borra una linea de la persona.
+#[test]
+fn exclude_de_worktrees_previo_no_se_toca() {
+    for (previa, nombre) in [(true, "con-previa"), (false, "sin-previa")] {
+        let f = Fixture::nueva(&format!("actualizar-exclude-wt-{nombre}"));
+        let (repo, ruta, h) = repo_aplicable(&f);
+        let linea = "/.taskcodetwo/worktrees/";
+        if previa {
+            escribir(&repo, ".git/info/exclude", &format!("x\n{linea}\n"));
+        }
+        let args = ["actualizar", "--plan", &h, "--config", &ruta];
+        cortar_tras_fijar(&f, &repo, &args);
+        let texto =
+            std::fs::read_to_string(repo.join(".git/taskcodetwo/actualizar/previo.json")).unwrap();
+        let m: Value = serde_json::from_str(&texto).unwrap();
+        assert_eq!(m["exclude_worktrees"], !previa, "{nombre}");
+        assert_eq!(m["exclude_tareas"], true, "{nombre}");
+        // La linea previa de la persona sigue ahi tras el corte.
+        let exclude = std::fs::read_to_string(repo.join(".git/info/exclude")).unwrap();
+        assert_eq!(exclude.lines().any(|l| l == linea), previa, "{exclude:?}");
+    }
+}
+
 /// IMP-2 de la ronda 1 de TASK-187c: un fallo (`adelantar`) y la vuelta
 /// atras parada (`packed-refs.lock`): el informe del fallo con el paso, la
 /// causa y el marcador, y el diagnostico con los dos errores y que deshacer

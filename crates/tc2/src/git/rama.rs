@@ -233,7 +233,7 @@ pub(super) fn ruta_texto(op: &str, p: &Path) -> Paso<String> {
 /// Que `git status` del principal no muestre los worktrees de tarea:
 /// `/.taskcodetwo/worktrees/` en `info/exclude` del repo comun (no versionado).
 fn excluir_worktrees(git: &Git, principal: &Path, op: &str) -> Paso<()> {
-    excluir(git, principal, op, &format!("/{CARPETA_WORKTREES}/"))
+    excluir(git, principal, op, huella::EXCLUDE_WORKTREES)
 }
 
 /// `info/exclude` del repo comun de `principal` y su texto (vacio si no
@@ -323,7 +323,9 @@ pub(crate) fn excluir(git: &Git, principal: &Path, op: &str, linea: &str) -> Pas
 }
 
 /// Anade a `info/exclude` todas las [`huella::LINEAS_EXCLUDE`] que falten:
-/// el unico sitio que las escribe (`init` y el montaje de `tareas/`).
+/// lo que escriben `init` y el montaje de `tareas/`. `tc2 start` escribe solo
+/// la de worktrees ([`excluir_worktrees`]), con la misma constante de
+/// `huella`.
 pub(crate) fn excluir_todas(git: &Git, principal: &Path, op: &str) -> Paso<()> {
     for l in huella::LINEAS_EXCLUDE {
         excluir(git, principal, op, l)?;
