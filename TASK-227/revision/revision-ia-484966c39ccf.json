@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "tarea": "TASK-227",
+  "pr": 9,
+  "sha": "484966c39ccf9e022cbe5294b5e45080da3fa87c",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 2,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/migrar/cadena_aplicar.rs",
+        "linea": 189,
+        "descripcion": "--deshacer solo comprueba trailers y padre de la punta, no su contenido: un git commit --amend sobre actualizar/cadena conserva ambos y --deshacer borra la rama con el trabajo enmendado diciendo deshecha=si (solo queda en el reflog).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "repo_con_tareas y --simular + --plan <hash> con la cadena sintetica: HEAD en actualizar/cadena",
+            "crear trabajo.txt, git add -A, git commit --amend --no-edit",
+            "tc2 actualizar --deshacer"
+          ],
+          "fallo_esperado": "sale 'actualizar ok deshecha=si rama=develop', actualizar/cadena desaparece, trabajo.txt ya no existe y ninguna rama contiene el commit enmendado"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/migrar.rs",
+        "linea": 1403,
+        "descripcion": "El rechazo migracion-pendiente salta con cualquier previo.json, tambien con el marcador completa: true que toda migracion 0.16 terminada conserva para siempre (este repo lo tiene): en cuanto exista un paso real, la cadena no se podra aplicar en ningun proyecto migrado con tc2 y el texto pide deshacer la migracion.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "proyecto migrado de la 0.16 con tc2 (marcador .git/taskcodetwo/actualizar/previo.json con completa: true), config formato 2 y una cadena 2 a 3; tc2 actualizar --plan <hash>",
+          "esperado": "la cadena se aplica, o un rechazo que no trate como pendiente una migracion terminada ni pida deshacerla",
+          "obtenido": "actualizar rechazada motivo=migracion-pendiente con 'Termina o deshaz esa migracion primero', en cada intento y sin salida posible salvo deshacer la migracion o borrar el marcador a mano"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/migrar/cadena_aplicar.rs",
+        "linea": 137,
+        "descripcion": "Si el switch falla tras empezar a tocar el arbol (filtro smudge que falla), la vuelta atras borra la rama y dice vuelta-atras=hecha aunque .taskcode/config.yml queda borrado del arbol de trabajo.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": ".gitattributes con '.taskcode/config.yml filter=roto', filter.roto.smudge=false, filter.roto.required=true; --simular y --plan <hash> con la cadena sintetica",
+          "esperado": "vuelta-atras=hecha con el arbol como estaba, o vuelta-atras=parada con lo que hay que restaurar",
+          "obtenido": "actualizar error git=switch vuelta-atras=hecha y git status --porcelain da 'D .taskcode/config.yml'"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/i18n/catalogo/actualizar.rs",
+        "linea": 243,
+        "descripcion": "El plan pedia el contrato en docs/referencia.md (rama actualizar/cadena, salida ok desde/hasta/rama y los motivos nuevos migracion-pendiente, rama-cadena-previa, cadena-con-cambios, cadena-mergeada, rama-en-uso, rama-previa-ausente, tabla-mal-formada); el diff no toca docs/ y ninguno aparece documentado.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "git diff --stat a5ef2920..484966c3: solo ficheros bajo crates/",
+            "buscar 'actualizar/cadena', 'migracion-pendiente' o 'tabla-mal-formada' fuera de crates/"
+          ],
+          "fallo_esperado": "ninguna coincidencia: la referencia no documenta la orden ni sus motivos"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
