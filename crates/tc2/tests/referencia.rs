@@ -365,6 +365,17 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
                 "{fichero}: «{buscado}» no va en el paso 5 (modo sin puertas)"
             );
         }
+        // TASK-230 (MEN-3 de TASK-209e): el Atajo dice que en `local` `/auto`
+        // para tambien en el merge. Se mide en su tramo, no en toda la guia
+        // (el paso 5 ya trae `modo_revision: local`: falso verde).
+        let atajo = &guia[pos("`/auto TASK-001`")..];
+        let atajo = &atajo[..atajo.find("\n#").unwrap_or(atajo.len())];
+        for buscado in ["modo_revision: local", "merge"] {
+            assert!(
+                atajo.contains(buscado),
+                "{fichero}: Â«{buscado}Â» no va en el Atajo (/auto en modo local)"
+            );
+        }
         // El enlace de la entrada lleva a la seccion que instala el workflow,
         // y esa seccion sigue existiendo con ese titulo.
         assert!(
