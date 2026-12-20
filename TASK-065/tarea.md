@@ -7,8 +7,8 @@ sprint: 9
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada por decision de Carlos (2026-12-19) en TASK-226 (parte a) y TASK-227 (parte b), segun la seccion Troceo de su plan"
 plan_aprobado: false
 rama: "feature/task-065-f9-3-actualizaciones-entre-versiones-de"
 asignado_a: null
@@ -21,7 +21,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-11-14"
-actualizado: "2026-12-19"
+actualizado: "2026-12-20"
 dependencias: ["TASK-064c"]
 legado:
   ultimo_commit_revisado: null
@@ -42,3 +42,4 @@ Tarea F9-3 del plan (docs/plan/PLAN-TASKCODE-2.md). Dependencias en el plan: F9-
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T22:19:11Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T00:45:39Z | descartar | automatico | agente | 0.1.0-rc.1 |
