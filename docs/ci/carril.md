@@ -16,7 +16,7 @@ Actions (ADR F1-5 y F1-10). Sin un workflow que lo publique, se quedan en
    tc2 carril --json --rutas <rutas> --nul [--tarea TASK-NNN]
    ```
 
-   La tarea sale del nombre de la rama (`feature|fix|chore|hotfix/task-NNN-...`) y
+   La tarea sale del nombre de la rama (`feature|fix|hotfix/task-NNN-...`) y
    se lee de la rama de estado.
 2. **publicar** (`checks: write`, sin checkout): publica el check-run
    `carril` en el head con `GITHUB_TOKEN`.

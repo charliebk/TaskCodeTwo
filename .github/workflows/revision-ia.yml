@@ -325,7 +325,7 @@ jobs:
           printf '%s' "$desde" > "$dir/desde.txt"
           git -c core.quotepath=false --literal-pathspecs -C base diff --name-only -z --no-renames "${rango[@]}" > "$dir/rutas.txt"
           tarea=()
-          id=$(printf '%s' "$RAMA" | sed -nE 's#^(feature|fix|chore|hotfix)/task-([0-9]{3,})-.*#TASK-\2#p')
+          id=$(printf '%s' "$RAMA" | sed -nE 's#^(feature|fix|hotfix)/task-([0-9]{3,})-.*#TASK-\2#p')
           if [ -n "$id" ]; then tarea=(--tarea "$id"); fi
           (cd base && tc2 hallazgos ronda "${checks[@]}" "${anotaciones[@]}" --rutas "$dir/rutas.txt" "${tarea[@]}" --salida "$dir") | tee "$dir/linea.txt"
       - name: Seleccion y prompts
@@ -362,7 +362,7 @@ jobs:
             jq -j '.abiertos[] | select(.hallazgo.severidad != "MENOR") | .hallazgo.fichero + "\u0000"' "$ronda" >> "$salida/rutas.txt"
           fi
           tarea=()
-          id=$(printf '%s' "$RAMA" | sed -nE 's#^(feature|fix|chore|hotfix)/task-([0-9]{3,})-.*#TASK-\2#p')
+          id=$(printf '%s' "$RAMA" | sed -nE 's#^(feature|fix|hotfix)/task-([0-9]{3,})-.*#TASK-\2#p')
           if [ -n "$id" ]; then tarea=(--tarea "$id"); fi
           informe=()
           de=""
