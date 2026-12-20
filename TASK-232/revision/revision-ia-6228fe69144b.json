@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "tarea": "TASK-232",
+  "pr": 14,
+  "sha": "6228fe69144b2955e36afe6755ab16eaf399fdd3",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 2,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/hallazgos/ronda.rs",
+        "linea": 242,
+        "descripcion": "anterior_local desempata informes de la misma ronda por el orden de la lista (el sha12 de la ruta), no por cual es el mas reciente: con los informes de ronda 1 ya guardados (TASK-231, TASK-227) o mezclando CI y local, toma un commit viejo como anterior y pierde los IMPORTANTES abiertos del nuevo.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "anterior_local(&[informe(sha '1'x40, ronda 1, Rojo, [I9 IMPORTANTE]), informe(sha 'f'x40, ronda 1, Verde, [])]) — orden real de rutas revision-ia-111.. < revision-ia-fff..; el de 111.. es el mas reciente",
+          "esperado": "anterior = 1111.. (el ultimo revisado) con 1 abierto (I9)",
+          "obtenido": "anterior = ffff.. con 0 abiertos (ejecutado: ELEGIDO sha=ffff abiertos=0; con la lista invertida, sha=1111 abiertos=1)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/hallazgos/orden.rs",
+        "linea": 645,
+        "descripcion": "Ningun test comprueba los ficheros cambiados que calcula la ronda local: con un conjunto vacio la suite sigue verde, aunque el propio comentario advierte de que una lista vacia con anterior verde da una ronda ligera sin mirar nada, y el docstring del test de integracion dice cubrir los ficheros cambiados de git.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        Some(d) => crate::git::ficheros_entre(g, dir, NOMBRE, &d, &head),",
+          "mutacion": "        Some(_d) => Ok(Default::default()),",
+          "test": "review_local_segunda_ronda_sale_de_la_primera_y_la_repetida_se_rechaza"
+        },
+        "regla_4d": "disfraz"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/revision/mod.rs",
+        "linea": 397,
+        "descripcion": "La excepcion de la ronda ligera en ronda_no_repetida no tiene test: sin ella, una ligera legitima se rechazaria como ronda-repetida y la suite (revision, auto y lib revision) sigue verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "    if modo_de_resumen(&local.resumen) == Some(ModoRonda::Ligera) {",
+          "mutacion": "    if false && modo_de_resumen(&local.resumen) == Some(ModoRonda::Ligera) {",
+          "test": "review_local_segunda_ronda_sale_de_la_primera_y_la_repetida_se_rechaza"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/tarea/cuerpo.rs",
+        "linea": 557,
+        "descripcion": "El caso sha de la_linea_4d_invalida_dice_la_parte_y_el_ejemplo es vacuo: la plantilla del diagnostico ya contiene <sha>, asi que contains(\"sha\") pasa aunque la parte sea otra.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        return Err(Parte4d::Sha);",
+          "mutacion": "        return Err(Parte4d::Raya);",
+          "test": "la_linea_4d_invalida_dice_la_parte_y_el_ejemplo"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
