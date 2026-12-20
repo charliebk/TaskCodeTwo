@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-235-check-carril-parte-a-puerta-del-plan"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-20T00:49:29Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T01:08:43Z | approve | automatico | persona | 0.1.0-rc.1 |
