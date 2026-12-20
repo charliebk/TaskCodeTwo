@@ -38,6 +38,15 @@ pub const NOMBRE: &str = "config";
 /// Ruta de la configuracion en el repo.
 pub const RUTA: &str = ".taskcode/config.yml";
 
+/// El formato de datos que escribe y lee este `tc2` (TASK-226, F9-3 parte a):
+/// la unica constante del numero; `Config::formato`, el esquema de `formato`
+/// y la cadena de pasos de `migrar::cadena` parten de ella. Subirla exige un
+/// paso `N -> N+1` en la tabla de `migrar::cadena` (lo comprueba una prueba).
+pub const FORMATO_ACTUAL: u8 = 2;
+
+/// El primer formato de la 2.x: por debajo, la config es de la 0.16.
+pub const FORMATO_PRIMERO: u8 = 2;
+
 /// Rama de la que se lee (F1-10 decision 3).
 pub const BASE: &str = "origin/develop";
 
@@ -349,7 +358,7 @@ impl Config {
     /// invalida en la base (F1-10, caso abierto; ver [`Invalida`]).
     pub fn suelo() -> Self {
         Self {
-            formato: 2,
+            formato: FORMATO_ACTUAL,
             politica_carriles: BTreeMap::new(),
             rutas_carril: BTreeMap::new(),
             rutas_metodo: Vec::new(),
@@ -378,8 +387,13 @@ pub enum Motivo {
     SinConfig,
     /// Falta `---` o `formato: 2` (un proyecto de la 0.16).
     Formato,
-    /// `formato` mayor que 2: el proyecto es de un `tc2` mas nuevo.
+    /// `formato` mayor que [`FORMATO_ACTUAL`]: el proyecto es de un `tc2`
+    /// mas nuevo.
     FormatoNuevo,
+    /// `formato` de la 2.x pero menor que [`FORMATO_ACTUAL`]: el proyecto es
+    /// de un `tc2` mas viejo y `tc2 actualizar` lo lleva al actual
+    /// (TASK-226). Con la constante en 2 no sale nunca.
+    FormatoAnterior,
     /// YAML mal formado, clave duplicada, ancla o alias.
     Yaml,
     /// No cumple el esquema.
@@ -393,6 +407,7 @@ impl Motivo {
             Self::SinConfig => "sin-config",
             Self::Formato => "formato",
             Self::FormatoNuevo => "formato-nuevo",
+            Self::FormatoAnterior => "formato-anterior",
             Self::Yaml => "yaml",
             Self::ConfigInvalida => "config-invalida",
         }
@@ -460,6 +475,7 @@ impl Invalida {
             Motivo::SinConfig => Mensaje::nuevo(&t::ARREGLO_SIN_CONFIG),
             Motivo::Formato => Mensaje::nuevo(&t::ARREGLO_FORMATO),
             Motivo::FormatoNuevo => Mensaje::nuevo(&t::ARREGLO_FORMATO_NUEVO),
+            Motivo::FormatoAnterior => Mensaje::nuevo(&t::ARREGLO_FORMATO_ANTERIOR),
             Motivo::Yaml => Mensaje::nuevo(&t::ARREGLO_YAML).con("ruta", RUTA),
             Motivo::ConfigInvalida
                 if self
@@ -488,8 +504,11 @@ pub fn texto_minimo() -> &'static str {
     "---\nformato: 2\n"
 }
 
-/// Lee y valida el texto de `.taskcode/config.yml`. Sin E/S.
-pub fn leer(texto: &str) -> Result<Config, Invalida> {
+/// El documento de `texto` y su `formato` como numero: lo comun de [`leer`]
+/// y [`formato_de`], el unico lector del numero (Regla 4D). Rechaza la
+/// primera linea que no es `---`, el YAML malo, la raiz que no es un mapa y
+/// un `formato` ausente o que no es un entero.
+fn raiz_y_formato(texto: &str) -> Result<(Value, u64), Invalida> {
     let primera = texto.split('\n').next().unwrap_or("");
     if primera.strip_suffix('\r').unwrap_or(primera) != "---" {
         let que = if primera.starts_with('\u{feff}') {
@@ -515,27 +534,72 @@ pub fn leer(texto: &str) -> Result<Config, Invalida> {
         }
     };
     match formato {
-        Some(f) if f.as_u64() == Some(2) => {}
-        Some(f) if f.as_u64().is_some_and(|n| n > 2) => {
-            return Err(Invalida::una(
-                Motivo::FormatoNuevo,
-                "formato",
-                Mensaje::nuevo(&t::FORMATO_NUEVO).con("formato", f.to_string()),
-            ));
-        }
-        Some(f) => {
-            return Err(Invalida::una(
+        Some(f) => match f.as_u64() {
+            Some(n) => Ok((raiz, n)),
+            None => Err(Invalida::una(
                 Motivo::Formato,
                 "formato",
                 Mensaje::nuevo(&t::SE_ESPERABA)
-                    .con("esperado", "2")
+                    .con("esperado", FORMATO_ACTUAL.to_string())
                     .con("valor", f.to_string()),
-            ));
-        }
-        None => {
-            return Err(Invalida::una(Motivo::Formato, "formato", &t::FALTA_CLAVE));
-        }
+            )),
+        },
+        None => Err(Invalida::una(Motivo::Formato, "formato", &t::FALTA_CLAVE)),
     }
+}
+
+/// Lo que dice el numero `n` de `formato` frente al formato `actual`: `Ok`
+/// si es el actual y, si no, el rechazo con su motivo. `FormatoAnterior`
+/// para una 2.x vieja (`2 <= n < actual`, TASK-226): sin el, subir
+/// [`FORMATO_ACTUAL`] haria pasar los proyectos 2.x por proyectos de la 0.16.
+fn clasificar(n: u64, actual: u8) -> Result<(), Invalida> {
+    if n == u64::from(actual) {
+        return Ok(());
+    }
+    if n > u64::from(actual) {
+        return Err(formato_nuevo(n, actual));
+    }
+    let (motivo, mensaje) = if n >= u64::from(FORMATO_PRIMERO) {
+        (
+            Motivo::FormatoAnterior,
+            Mensaje::nuevo(&t::FORMATO_ANTERIOR)
+                .con("formato", n.to_string())
+                .con("actual", actual.to_string()),
+        )
+    } else {
+        (
+            Motivo::Formato,
+            Mensaje::nuevo(&t::SE_ESPERABA)
+                .con("esperado", actual.to_string())
+                .con("valor", n.to_string()),
+        )
+    };
+    Err(Invalida::una(motivo, "formato", mensaje))
+}
+
+/// El numero de `formato` de `texto`, sin mirar el resto del esquema: la
+/// entrada de la cadena de pasos de `migrar::cadena` (TASK-226). Un numero
+/// que no cabe en `u8` es de un `tc2` mas nuevo (`FormatoNuevo`).
+pub fn formato_de(texto: &str) -> Result<u8, Invalida> {
+    let (_, n) = raiz_y_formato(texto)?;
+    u8::try_from(n).map_err(|_| formato_nuevo(n, FORMATO_ACTUAL))
+}
+
+/// El rechazo de un `formato` `n` mayor que el `actual`.
+fn formato_nuevo(n: u64, actual: u8) -> Invalida {
+    Invalida::una(
+        Motivo::FormatoNuevo,
+        "formato",
+        Mensaje::nuevo(&t::FORMATO_NUEVO)
+            .con("formato", n.to_string())
+            .con("actual", actual.to_string()),
+    )
+}
+
+/// Lee y valida el texto de `.taskcode/config.yml`. Sin E/S.
+pub fn leer(texto: &str) -> Result<Config, Invalida> {
+    let (raiz, n) = raiz_y_formato(texto)?;
+    clasificar(n, FORMATO_ACTUAL)?;
     let tabla = claves::Nodo::Objeto(claves::tabla());
     let mut errores = Vec::new();
     validar::validar(&tabla, &raiz, "", &mut errores);
@@ -716,6 +780,35 @@ mod tests {
         let uso = &crate::i18n::catalogo::verificacion::USO_VERIFICAR;
         assert!(uso.es.contains(&lista), "{}", uso.es);
         assert!(uso.en.contains(&lista), "{}", uso.en);
+    }
+
+    /// C4 de TASK-226: con un formato actual de 3 (inyectado), el 1 es de la
+    /// 0.16, el 2 es una 2.x anterior, el 3 vale y el 4 es de un tc2 mas
+    /// nuevo; con la constante real, la config minima vale y su formato es
+    /// el actual.
+    #[test]
+    fn clasificar_formatos() {
+        let motivo = |n| clasificar(n, 3).err().map(|e| e.motivo);
+        assert_eq!(motivo(1), Some(Motivo::Formato));
+        assert_eq!(motivo(0), Some(Motivo::Formato));
+        assert_eq!(motivo(2), Some(Motivo::FormatoAnterior));
+        assert_eq!(motivo(3), None);
+        assert_eq!(motivo(4), Some(Motivo::FormatoNuevo));
+        assert_eq!(motivo(4_000), Some(Motivo::FormatoNuevo));
+        assert_eq!(leer(texto_minimo()).map(|c| c.formato), Ok(FORMATO_ACTUAL));
+    }
+
+    /// `formato_de` lee solo el numero: no mira el resto del esquema, y
+    /// rechaza lo mismo que `leer` antes de llegar a el.
+    #[test]
+    fn formato_de_lee_solo_el_numero() {
+        assert_eq!(formato_de("---\nformato: 7\nclave_rara: 1\n"), Ok(7));
+        let motivo = |t| formato_de(t).err().map(|e| e.motivo);
+        assert_eq!(motivo("formato: 2\n"), Some(Motivo::Formato));
+        assert_eq!(motivo("---\nlote: 1\n"), Some(Motivo::Formato));
+        assert_eq!(motivo("---\nformato: x\n"), Some(Motivo::Formato));
+        assert_eq!(motivo("---\nformato: 999\n"), Some(Motivo::FormatoNuevo));
+        assert_eq!(motivo("---\n[\n"), Some(Motivo::Yaml));
     }
 
     #[test]

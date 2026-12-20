@@ -265,7 +265,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
             .map(|e| e.motivo);
         let de_la_2 = matches!(
             motivo,
-            None | Some(Motivo::ConfigInvalida | Motivo::FormatoNuevo)
+            None | Some(Motivo::ConfigInvalida | Motivo::FormatoNuevo | Motivo::FormatoAnterior)
         );
         de_la_016 = !de_la_2;
         v.push(match (de_la_2, op.config) {

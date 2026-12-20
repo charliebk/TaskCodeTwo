@@ -393,7 +393,7 @@ pub(crate) fn tabla() -> Vec<Campo> {
     vec![
         Campo::obligatorio(
             "formato",
-            entero(2, 2),
+            entero(2, u64::from(super::FORMATO_ACTUAL)),
             "version del formato del proyecto; con 2 manda la 2.0",
         )
         .de("F1-12 D4a, decision 6"),

@@ -224,6 +224,22 @@ crate::i18n::textos! {
         es: "ya hay una rama {rama} que no es el revert del merge {merge} (no lleva la linea Deshace: {merge}): no se ha tocado nada. Mirala; si sobra, borrala a mano y repite --deshacer",
         en: "there is already a branch {rama} that is not the revert of the merge {merge} (it lacks the line Deshace: {merge}): nothing was touched. Look at it; if it is not needed, delete it by hand and run --deshacer again",
     }
+    SALTO_NO_SOPORTADO {
+        es: "no hay paso del formato {falta} al siguiente: este tc2 no sabe llevar la config del formato {desde} al {actual} (no se ha cambiado nada)",
+        en: "there is no step from format {falta} to the next: this tc2 cannot take the config from format {desde} to {actual} (nothing was changed)",
+    }
+    PASO_FALLIDO {
+        es: "el paso del formato {desde} al siguiente de la config fallo: {error} (no se ha cambiado nada)",
+        en: "the config step from format {desde} to the next failed: {error} (nothing was changed)",
+    }
+    PASO_FORMATO_FINAL {
+        es: "tras los pasos la config no queda en el formato {actual}",
+        en: "after the steps the config does not end in format {actual}",
+    }
+    CADENA_SIN_APLICAR {
+        es: "la config es de un formato anterior: este tc2 solo planifica los pasos (--simular); aplicarlos no esta disponible todavia (no se ha cambiado nada)",
+        en: "the config is from an earlier format: this tc2 only plans the steps (--simular); applying them is not available yet (nothing was changed)",
+    }
     WORKTREE_ENLAZADO {
         es: "la migracion se aplica desde la carpeta principal del repo, no desde un worktree enlazado",
         en: "the migration is applied from the main folder of the repo, not from a linked worktree",

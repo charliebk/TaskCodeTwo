@@ -31,6 +31,7 @@
 
 pub mod adopcion;
 mod aplicar;
+mod cadena;
 mod criterio;
 mod deshacer;
 pub mod formato2;
@@ -89,6 +90,9 @@ pub struct Accion {
     pub decision: &'static str,
     /// Claves opcionales, en orden.
     pub extra: Vec<(&'static str, String)>,
+    /// Quien es dueno de lo que se toca: [`DUENO`] salvo en la cadena de
+    /// formatos 2.x, que es del propio `tc2` (TASK-226).
+    dueno: &'static str,
 }
 
 impl Accion {
@@ -98,6 +102,15 @@ impl Accion {
             clase,
             decision,
             extra: Vec::new(),
+            dueno: DUENO,
+        }
+    }
+
+    /// Una accion de la cadena de formatos: dueno `taskcodetwo`, no la 0.16.
+    fn de_la_cadena(clase: &'static str, decision: &'static str) -> Self {
+        Self {
+            dueno: crate::huella::NOMBRE,
+            ..Self::nueva(CONFIG, clase, decision)
         }
     }
 
@@ -124,7 +137,7 @@ impl Accion {
         let l = LineaAccion {
             ruta: &self.ruta,
             clase: self.clase,
-            dueno: DUENO,
+            dueno: self.dueno,
             decision: self.decision,
             extra: &extra,
         };
@@ -162,6 +175,24 @@ pub struct Plan {
     /// la que copia `historia::construir` (TASK-212b). Fuera del hash (el
     /// hash ya lleva el suyo).
     pub locales: BTreeMap<String, Vec<u8>>,
+    /// El formato en el que queda el proyecto con este plan (`formato=` de
+    /// la salida); 0 en un `Plan::default()` que no lo fija.
+    pub formato: u8,
+    /// El plan de la cadena de formatos 2.x, si el proyecto es de un formato
+    /// anterior: lo que aplicara la parte b sin releer la config (TASK-227).
+    /// Fuera del hash, como `config_2` (el hash ya lleva el de la config).
+    pub cadena: Option<PlanCadena>,
+}
+
+/// El plan de la cadena de formatos 2.x ([`cadena`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlanCadena {
+    pub desde: u8,
+    pub hasta: u8,
+    /// Cuantos pasos componen la cadena.
+    pub pasos: usize,
+    /// La config ya convertida al formato `hasta`.
+    pub config: String,
 }
 
 impl Plan {
@@ -820,11 +851,23 @@ pub fn planificar(
     inventario: Option<&[adopcion::Practica]>,
     declarada: Option<&str>,
 ) -> Result<Plan, Informe> {
+    planificar_con(g, dir, inventario, declarada, &cadena::REAL)
+}
+
+/// [`planificar`] con la cadena de formatos que se le inyecta (la real, o la
+/// de prueba).
+fn planificar_con(
+    g: &Git,
+    dir: &Path,
+    inventario: Option<&[adopcion::Practica]>,
+    declarada: Option<&str>,
+    cadena: &cadena::Cadena<'_>,
+) -> Result<Plan, Informe> {
     let principal = git::localizar_principal(g, dir).map_err(|i| i.renombrado(NOMBRE))?;
     let Some(c) = git::commit_de(g, &principal, NOMBRE, "HEAD")? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada).con("motivo", "sin-commit"));
     };
-    planificar_sobre(g, &principal, c, true, inventario, declarada)
+    planificar_sobre(g, &principal, c, true, inventario, declarada, cadena)
 }
 
 /// El plan sobre el commit `c` del repo `principal`. Con `comprobar_arbol`,
@@ -832,7 +875,8 @@ pub fn planificar(
 /// HEAD desacoplado); sin el, al reanudar con HEAD ya en
 /// `actualizar/formato-2` (TASK-187e): ese arbol ya es el de la migracion,
 /// no el de la base, y un plan que se aplico las tenia a cero, asi que el
-/// hash es el mismo.
+/// hash es el mismo. Una config 2.x de un formato anterior al de `cadena`
+/// se planifica con sus pasos ([`planificar_cadena`], TASK-226).
 fn planificar_sobre(
     g: &Git,
     principal: &Path,
@@ -840,13 +884,33 @@ fn planificar_sobre(
     comprobar_arbol: bool,
     inventario: Option<&[adopcion::Practica]>,
     declarada: Option<&str>,
+    cadena: &cadena::Cadena<'_>,
 ) -> Result<Plan, Informe> {
     let vista = Vista::nueva(g, principal, Some(c.clone())).map_err(|i| i.renombrado(NOMBRE))?;
     let texto_config = texto_config(&vista)?;
     let mut plan = Plan {
         base: Some(c.clone()),
+        formato: crate::config::FORMATO_ACTUAL,
         ..Plan::default()
     };
+    // El numero de `formato` decide antes que la validacion del esquema, que
+    // es la del binario: una 2.x anterior va por la cadena; la que ya esta en
+    // el formato de una cadena que no es la real (la de prueba) no tiene
+    // esquema que `leer` conozca.
+    let formato = texto_config
+        .as_deref()
+        .and_then(|t| crate::config::formato_de(t).ok());
+    match (formato, texto_config.as_deref()) {
+        (Some(n), Some(texto)) if (crate::config::FORMATO_PRIMERO..cadena.actual).contains(&n) => {
+            return planificar_cadena(g, principal, comprobar_arbol, cadena, n, texto, plan);
+        }
+        (Some(n), _) if n == cadena.actual && cadena.actual != crate::config::FORMATO_ACTUAL => {
+            plan.ya_migrado = true;
+            plan.formato = n;
+            return Ok(plan);
+        }
+        _ => {}
+    }
     // IMP-1 de la ronda 1: solo una config sin `---` o sin `formato: 2` es de
     // la 0.16; una de la 2.0 invalida, de un formato mas nuevo o con YAML roto
     // no se migra (el plan la pisaria).
@@ -889,6 +953,90 @@ fn planificar_sobre(
     acciones.extend(adopcion(&textos, inventario, &mut plan)?);
     plan.acciones = acciones;
     Ok(plan)
+}
+
+/// El plan de la cadena de formatos 2.x: una accion `paso-formato` por paso,
+/// la `config-formato` final con el hash de la config resultante (dentro del
+/// hash del plan, como el `hash=` por tarea de la ruta 0.16) y las
+/// precondiciones del arbol. No escribe nada. Un hueco es
+/// `rechazada motivo=salto-no-soportado` y un paso que falla,
+/// `rechazada motivo=paso-fallido`, ambos sin acciones.
+fn planificar_cadena(
+    g: &Git,
+    principal: &Path,
+    comprobar_arbol: bool,
+    cadena: &cadena::Cadena<'_>,
+    desde: u8,
+    texto: &str,
+    mut plan: Plan,
+) -> Result<Plan, Informe> {
+    let pasos = cadena
+        .ruta(desde)
+        .map_err(|e| rechazo_de_cadena(&e, desde, cadena.actual))?;
+    let nueva = cadena
+        .convertir(desde, texto)
+        .map_err(|e| rechazo_de_cadena(&e, desde, cadena.actual))?;
+    let mut acciones: Vec<Accion> = pasos
+        .iter()
+        .map(|p| {
+            Accion::de_la_cadena("paso-formato", "aplicar")
+                .con("desde", p.desde.to_string())
+                .con("hasta", p.hasta.to_string())
+        })
+        .collect();
+    acciones.push(
+        Accion::de_la_cadena("config-formato", "escribir")
+            .con("formato", cadena.actual.to_string())
+            .con("hash", distribucion::sha256::hex(nueva.as_bytes())),
+    );
+    if comprobar_arbol {
+        precondiciones_del_arbol(g, principal, &mut plan, &mut acciones)?;
+    }
+    plan.formato = cadena.actual;
+    plan.cadena = Some(PlanCadena {
+        desde,
+        hasta: cadena.actual,
+        pasos: pasos.len(),
+        config: nueva,
+    });
+    plan.acciones = acciones;
+    Ok(plan)
+}
+
+/// El rechazo de la cadena `e` de un proyecto en el formato `desde`.
+fn rechazo_de_cadena(e: &cadena::ErrorCadena, desde: u8, actual: u8) -> Informe {
+    use cadena::ErrorCadena as E;
+    let rechazada = || Informe::nuevo(NOMBRE, Resultado::Rechazada);
+    match e {
+        E::Hueco { falta } | E::Mal { desde: falta } => rechazada()
+            .con("motivo", "salto-no-soportado")
+            .con("desde", desde.to_string())
+            .con("falta", falta.to_string())
+            .diagnostico(
+                crate::i18n::Mensaje::nuevo(&txt::SALTO_NO_SOPORTADO)
+                    .con("falta", falta.to_string())
+                    .con("desde", desde.to_string())
+                    .con("actual", actual.to_string()),
+            ),
+        E::Paso {
+            desde: paso,
+            mensaje,
+        } => rechazada()
+            .con("motivo", "paso-fallido")
+            .con("desde", paso.to_string())
+            .diagnostico(
+                crate::i18n::Mensaje::nuevo(&txt::PASO_FALLIDO)
+                    .con("desde", paso.to_string())
+                    .con_mensaje("error", mensaje.clone()),
+            ),
+        E::Config(i) => {
+            let r = rechazada().con("motivo", "config-invalida");
+            match i.errores.first() {
+                Some(err) => r.diagnostico(err.mensaje.clone()),
+                None => r,
+            }
+        }
+    }
 }
 
 /// Las precondiciones del arbol de trabajo de `principal`.
@@ -1045,6 +1193,19 @@ fn leer_fichero(dir: &Path, r: &Path) -> Result<String, crate::i18n::Mensaje> {
 /// [`preparar_aplicacion`] ni por [`planificar`]: lo lleva entero
 /// [`deshacer::orden`].
 pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -> Salida {
+    orden_con(args, g, dir, json, idioma, &cadena::REAL)
+}
+
+/// [`orden`] con la cadena de formatos 2.x inyectada: las pruebas y la
+/// parte b (TASK-227) usan la sintetica.
+fn orden_con(
+    args: &[String],
+    g: &Git,
+    dir: &Path,
+    json: bool,
+    idioma: Idioma,
+    cadena: &cadena::Cadena<'_>,
+) -> Salida {
     let o = match leer_opciones(args) {
         Ok(o) => o,
         Err(i) => return i.salida_en(json, idioma),
@@ -1067,10 +1228,19 @@ pub fn orden(args: &[String], g: &Git, dir: &Path, json: bool, idioma: Idioma) -
         }
         _ => {}
     }
-    let (modo, plan, aplicacion) = match planificar_orden(g, dir, o) {
+    let (modo, plan, aplicacion) = match planificar_orden(g, dir, o, cadena) {
         Ok(r) => r,
         Err(i) => return i.salida_en(json, idioma),
     };
+    // La aplicacion de la cadena es de la TASK-227: aqui un plan de cadena
+    // con `--plan` se rechaza antes de `aplicar::validar` y sin escribir.
+    if plan.cadena.is_some() && matches!(modo, Some(Modo::Plan(_))) {
+        return Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "cadena-sin-aplicar")
+            .con("plan", plan.hash())
+            .diagnostico(&txt::CADENA_SIN_APLICAR)
+            .salida_en(json, idioma);
+    }
     if let (Some(Modo::Plan(esperado)), Some(a)) = (modo, &aplicacion) {
         return orden_plan(g, a, &plan, &esperado, json, idioma);
     }
@@ -1083,6 +1253,7 @@ fn planificar_orden(
     g: &Git,
     dir: &Path,
     o: Opciones,
+    cadena: &cadena::Cadena<'_>,
 ) -> Result<(Option<Modo>, Plan, Option<Aplicacion>), Informe> {
     let aplicacion = match o.modo {
         Some(Modo::Plan(_)) => Some(preparar_aplicacion(g, dir)?),
@@ -1120,9 +1291,10 @@ fn planificar_orden(
                 !cambiada,
                 inventario,
                 declarada,
+                cadena,
             )?
         }
-        None => planificar(g, dir, inventario, declarada)?,
+        None => planificar_con(g, dir, inventario, declarada, cadena)?,
     };
     Ok((o.modo, plan, aplicacion))
 }
@@ -1133,7 +1305,15 @@ fn simulado(plan: &Plan, json: bool, idioma: Idioma) -> Salida {
     let fin = if plan.ya_migrado {
         Informe::nuevo(NOMBRE, Resultado::SinCambios)
             .con("simulado", "si")
-            .con("formato", "2")
+            .con("formato", plan.formato.to_string())
+            .con("plan", hash)
+    } else if let Some(c) = &plan.cadena {
+        Informe::nuevo(NOMBRE, Resultado::Ok)
+            .con("simulado", "si")
+            .con("desde", c.desde.to_string())
+            .con("hasta", c.hasta.to_string())
+            .con("pasos", c.pasos.to_string())
+            .con("precondiciones", plan.precondiciones.to_string())
             .con("plan", hash)
     } else {
         let mut i = Informe::nuevo(NOMBRE, Resultado::Ok)
@@ -1264,7 +1444,7 @@ fn orden_plan(
         (
             Vec::new(),
             Informe::nuevo(NOMBRE, Resultado::SinCambios)
-                .con("formato", "2")
+                .con("formato", plan.formato.to_string())
                 .con("plan", plan.hash()),
         )
     } else {
@@ -1514,6 +1694,131 @@ mod tests {
         assert!(crate::config::leer(&convertida).is_ok());
     }
 
+    /// Un repo con un solo commit que lleva `.taskcode/config.yml` con
+    /// `config`, en `develop` y con el arbol limpio (TASK-226).
+    fn repo_con_config(nombre: &str, config: &str) -> (crate::git::prueba::Carpeta, Git, PathBuf) {
+        use crate::git::prueba::{aislar, carpeta, entorno, sh};
+        let d = carpeta(&format!("migrar-cadena-{nombre}")).unwrap();
+        aislar(&d).unwrap();
+        let r = d.join("repo");
+        sh(&d, &d, &["init", "-q", "-b", "develop", "repo"]).unwrap();
+        std::fs::create_dir_all(r.join(".taskcode")).unwrap();
+        std::fs::write(r.join(CONFIG), config).unwrap();
+        sh(&d, &r, &["add", "-A"]).unwrap();
+        sh(&d, &r, &["commit", "-q", "-m", "config"]).unwrap();
+        let g = Git::nuevo().con_entorno(entorno(&d));
+        (d, g, r)
+    }
+
+    /// `actualizar <args>` sobre `r` con la cadena `c`.
+    fn correr(g: &Git, r: &Path, args: &[&str], c: &cadena::Cadena<'_>) -> Salida {
+        let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+        orden_con(&args, g, r, false, Idioma::Es, c)
+    }
+
+    /// Lo que cambiaria una escritura: el estado, las refs, HEAD y la config.
+    fn huella_del_repo(d: &Path, r: &Path) -> Vec<String> {
+        use crate::git::prueba::sh;
+        vec![
+            sh(d, r, &["status", "--porcelain"]).unwrap(),
+            sh(d, r, &["for-each-ref"]).unwrap(),
+            sh(d, r, &["rev-parse", "HEAD"]).unwrap(),
+            std::fs::read_to_string(r.join(CONFIG)).unwrap(),
+        ]
+    }
+
+    /// C2 de TASK-226: `--simular` de un proyecto 2.x anterior lista el paso
+    /// y la config final, da la misma salida (y el mismo hash) dos veces y
+    /// no escribe nada; `--plan` con ese hash se rechaza sin escribir
+    /// (`cadena-sin-aplicar`, la aplicacion es de la TASK-227).
+    #[test]
+    fn simular_cadena_sin_escribir() {
+        let (d, g, r) = repo_con_config("simular", "---\nformato: 2\n");
+        let antes = huella_del_repo(&d, &r);
+        let a = correr(&g, &r, &["--simular"], &cadena::prueba::SINTETICA);
+        let b = correr(&g, &r, &["--simular"], &cadena::prueba::SINTETICA);
+        assert_eq!(a.stdout, b.stdout);
+        assert_eq!(a.codigo, Resultado::Ok.codigo(), "{}", a.stdout);
+        assert!(
+            a.stdout.contains(
+                "accion ruta=.taskcode/config.yml clase=paso-formato dueno=taskcodetwo decision=aplicar desde=2 hasta=3\n"
+            ),
+            "{}",
+            a.stdout
+        );
+        assert!(a.stdout.contains("clase=config-formato"), "{}", a.stdout);
+        let fin = a.stdout.lines().last().unwrap();
+        assert!(
+            fin.starts_with(
+                "actualizar ok simulado=si desde=2 hasta=3 pasos=1 precondiciones=0 plan="
+            ),
+            "{fin}"
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
+        let hash = fin.rsplit("plan=").next().unwrap();
+        let p = correr(&g, &r, &["--plan", hash], &cadena::prueba::SINTETICA);
+        assert_eq!(p.codigo, Resultado::Rechazada.codigo(), "{}", p.stdout);
+        assert!(
+            p.stdout.contains("motivo=cadena-sin-aplicar"),
+            "{}",
+            p.stdout
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
+    }
+
+    /// C2: un paso que falla es `paso-fallido` y no da acciones; un hueco en
+    /// la tabla, `salto-no-soportado`; ninguno escribe.
+    #[test]
+    fn paso_fallido_y_hueco_no_dan_plan() {
+        let (d, g, r) = repo_con_config("fallido", "---\nformato: 2\n");
+        let antes = huella_del_repo(&d, &r);
+        let s = correr(&g, &r, &["--simular"], &cadena::prueba::ROTA);
+        assert_eq!(s.codigo, Resultado::Rechazada.codigo(), "{}", s.stdout);
+        assert!(
+            s.stdout
+                .starts_with("actualizar rechazada motivo=paso-fallido desde=2"),
+            "{}",
+            s.stdout
+        );
+        assert!(!s.stdout.contains("accion "), "{}", s.stdout);
+        let hueco = cadena::Cadena {
+            pasos: &[],
+            actual: 3,
+        };
+        let s = correr(&g, &r, &["--simular"], &hueco);
+        assert!(
+            s.stdout
+                .starts_with("actualizar rechazada motivo=salto-no-soportado desde=2 falta=2"),
+            "{}",
+            s.stdout
+        );
+        assert!(!s.stdout.contains("accion "), "{}", s.stdout);
+        assert_eq!(huella_del_repo(&d, &r), antes);
+    }
+
+    /// C3: en la version actual de la cadena dice `sin-cambios` con ese
+    /// formato y no escribe. C4: uno mayor se rechaza como `formato-nuevo`.
+    #[test]
+    fn cadena_al_dia_sin_cambios_y_formato_mayor_rechazado() {
+        let (d, g, r) = repo_con_config("aldia", "---\nformato: 3\n");
+        let antes = huella_del_repo(&d, &r);
+        let s = correr(&g, &r, &["--simular"], &cadena::prueba::SINTETICA);
+        assert_eq!(s.codigo, Resultado::SinCambios.codigo(), "{}", s.stdout);
+        assert!(
+            s.stdout
+                .starts_with("actualizar sin-cambios simulado=si formato=3 plan="),
+            "{}",
+            s.stdout
+        );
+        assert_eq!(huella_del_repo(&d, &r), antes);
+        let (d, g, r) = repo_con_config("mayor", "---\nformato: 4\n");
+        let antes = huella_del_repo(&d, &r);
+        let s = correr(&g, &r, &["--simular"], &cadena::prueba::SINTETICA);
+        assert_eq!(s.codigo, Resultado::Rechazada.codigo(), "{}", s.stdout);
+        assert!(s.stdout.contains("motivo=formato-nuevo"), "{}", s.stdout);
+        assert_eq!(huella_del_repo(&d, &r), antes);
+    }
+
     /// MEN-1 de la ronda 1 de TASK-187b: ya en formato 2 no hay nada que
     /// aplicar, sea cual sea el hash (la migracion es idempotente, ADR
     /// F1-12 punto 1): `sin-cambios` con el hash del plan vacio y sin
@@ -1522,6 +1827,7 @@ mod tests {
     fn plan_ya_migrado_no_mira_el_hash() {
         let plan = Plan {
             ya_migrado: true,
+            formato: crate::config::FORMATO_ACTUAL,
             ..Plan::default()
         };
         let comun = crate::git::prueba::carpeta("migrar-ya-migrado").unwrap();
