@@ -47,6 +47,10 @@ Troceo de TASK-210 por decision de Carlos (2026-12-19). Parte 210c: criterios 4 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — f267ecf9: helper buscado, usos buscados, criterios citados, 2 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
