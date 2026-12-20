@@ -47,7 +47,16 @@ Segunda parte de TASK-065 (F9-3), troceada por decision de Carlos (2026-12-19). 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte b de F9-3 (troceo de TASK-065): `tc2 actualizar --plan <hash>` aplica la cadena de formatos 2.x en un commit de codigo en la rama local `actualizar/cadena` (sin push; el PR lo abre la persona), todo o nada, con trailers `Plan`, `Actualizado-desde` y `Config-sha256`; `--deshacer` antes del merge vuelve byte a byte y rechaza (`cadena-con-cambios`, `cadena-mergeada`, `rama-en-uso`, `arbol-sucio`, `rama-previa-ausente`) cualquier caso en que borraria trabajo de la persona; con una migracion 0.16 pendiente sale `migracion-pendiente` sin tocar su marcador, y con una 0.16 terminada (`completa: true`) la cadena sigue. Prueba 2.0 -> 2.1 sintetica bajo cfg(test); tabla real vacia. Cierra los 3 MENOR de la TASK-226 (hash y formato de `config-formato`, frontera 0.16/cadena, `tabla-mal-formada`). Referencia (es/en) regenerada con la cadena y sus motivos.
+
+Revision por pares (opus, independiente, reproduciendo en clon):
+- Ronda 1 (484966c3): 0-2-2. H1 IMPORTANTE `--deshacer` borraba un amend con fichero nuevo; H2 IMPORTANTE cualquier `previo.json` (tambien el `completa: true` de toda migracion terminada) bloqueaba la cadena; H3 MENOR vuelta atras decia `hecha` con la config borrada del arbol por un smudge roto; H4 MENOR faltaba documentar. Corregidos en ad0e2e01 (H3: salida veraz `vuelta-atras=parada paso=arbol` con el arreglo, porque `restore` no esta en la lista de subcomandos de `git/puerto.rs`).
+- Ronda 2 (ad0e2e01): H1-H4 cerrados; H5 IMPORTANTE nuevo: un amend de solo la config se perdia. Corregido en cd67c8dc con el trailer `Config-sha256`.
+- Ronda 3 (cd67c8dc): H5 cerrado, sin hallazgos nuevos (probado tambien con autocrlf y eol=crlf).
+
+Riesgo residual aceptado: con un filtro smudge roto la vuelta atras deja ` D .taskcode/config.yml` en el arbol (esta en HEAD, no se pierde) y lo dice.
+
+Verificacion rapida en verde en 484966c3 (2562 s), ad0e2e01 (2304 s) y cd67c8dc (2419 s). 21 mutantes de la implementacion y 4+ del revisor, todos en rojo.
 
 ## Autorrevision
 
