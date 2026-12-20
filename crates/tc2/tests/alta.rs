@@ -417,6 +417,21 @@ fn c9_new_con_los_campos_de_rf_01_y_rechazo_de_un_enunciado_no_listo() {
     );
 }
 
+/// TASK-233 C2: `new --tipo chore` crea la tarea con la rama
+/// `chore/task-NNN-<slug>` y el tipo en el `tarea.md` (el carril `fix` lo da
+/// `Carril::declarado`, probado en su unitario).
+#[test]
+fn new_con_tipo_chore_da_rama_chore() {
+    let f = Fixture::nueva("alta-chore");
+    let (bare, a) = f.remoto_y_clon();
+    let o = tc2(&f, &a, &["new", "Limpiar el CI", "--tipo", "chore"]);
+    let out = texto(&o.stdout);
+    assert_eq!(o.status.code(), Some(0), "{out} {}", texto(&o.stderr));
+    assert_eq!(valor(&out, "rama"), Some("chore/task-001-limpiar-el-ci"));
+    let md = f.crudo(&bare, &["show", &format!("{RAMA}:TASK-001/tarea.md")]);
+    assert!(md.contains("\ntipo: \"chore\"\n"), "{md}");
+}
+
 /// La linea de contrato y los avisos para la persona de un `new`. TASK-231:
 /// con codigo 0 los avisos van por stdout tras la linea y stderr queda vacio.
 fn linea_y_avisos(o: &std::process::Output) -> (String, String) {

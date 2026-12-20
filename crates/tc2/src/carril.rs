@@ -68,11 +68,11 @@ impl Carril {
     }
 
     /// Carril declarado por el tipo de la tarea (F1-10, PoC C): `fix` para
-    /// el tipo `fix` y `funcionalidad` para el resto. `errata` no sale del
+    /// los tipos `fix` y `chore` y `funcionalidad` para el resto. `errata` no sale del
     /// tipo (la crea su orden, D5a) y riesgo alto solo se pide o se deriva
     /// del diff (F4-1 D4).
     pub fn declarado(tipo: &str) -> Self {
-        if tipo == "fix" {
+        if tipo == "fix" || tipo == "chore" {
             Self::Fix
         } else {
             Self::Funcionalidad
@@ -579,6 +579,7 @@ mod tests {
             );
         }
         assert_eq!(Carril::declarado("fix"), Carril::Fix);
+        assert_eq!(Carril::declarado("chore"), Carril::Fix);
         for t in ["feature", "hotfix", "release", "otro"] {
             assert_eq!(Carril::declarado(t), Carril::Funcionalidad, "{t}");
         }

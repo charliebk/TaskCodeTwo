@@ -320,14 +320,63 @@ impl Coste {
         } else {
             PREFIJO_DIFERENCIA
         };
-        let [e, cw, cr, s] = delta;
-        let fila = format!(
-            "| {fecha} | {} | {PREFIJO_SESION}{dif}{} | {e} | {cw} | {cr} | {s} | {SIN_DATO} | {total} | {SIN_DATO} | {SIN_DATO} |\n",
-            self.fase, self.sesion
-        );
+        let fuente = format!("{PREFIJO_SESION}{dif}{}", self.sesion);
+        let fila = fila_de_coste(fecha, &self.fase, &fuente, Some(delta), total);
         cuerpo.anadir_fila(COSTE, CABECERA_COSTE, &fila);
         Aplicado::Sumado(total)
     }
+}
+
+/// Fuente de las filas de `## Coste` que escribe `tc2 finish --tokens`.
+const FUENTE_FINISH: &str = "finish";
+
+/// Una fila de `## Coste` (11 columnas, con salto de linea): `desglose` son
+/// los cuatro campos del `usage` (`None`, sin dato) y `total` los tokens.
+/// La comparten [`Coste::aplicar_a`] y [`anotar_tokens_de_finish`].
+fn fila_de_coste(
+    fecha: &str,
+    fase: &str,
+    fuente: &str,
+    desglose: Option<[u64; 4]>,
+    total: u64,
+) -> String {
+    let [e, cw, cr, s] = match desglose {
+        Some(d) => d.map(|n| n.to_string()),
+        None => [(); 4].map(|()| SIN_DATO.to_owned()),
+    };
+    format!(
+        "| {fecha} | {fase} | {fuente} | {e} | {cw} | {cr} | {s} | {SIN_DATO} | {total} | {SIN_DATO} | {SIN_DATO} |\n"
+    )
+}
+
+/// `tc2 finish --tokens` (TASK-233): suma los tokens de cada fase de `fases`
+/// a `tokens_<fase>` de `t` y anade a `cuerpo` una fila `finish` por fase
+/// (sin desglose), todo o nada: si alguna suma pasa del entero seguro de la
+/// 0.16 o la fase no es de tokens, `Err` con el motivo y nada escrito.
+pub fn anotar_tokens_de_finish(
+    t: &mut Tarea,
+    cuerpo: &mut Cuerpo,
+    fecha: &str,
+    fases: &[(&str, u64)],
+) -> Result<(), &'static str> {
+    let mut nuevos = Vec::with_capacity(fases.len());
+    for (fase, n) in fases {
+        let campo = tokens_de(t, fase).ok_or("fase-invalida")?;
+        let suma = campo
+            .unwrap_or(0)
+            .checked_add(*n)
+            .filter(|s| *s <= ENTERO_SEGURO)
+            .ok_or("fuera-de-rango")?;
+        nuevos.push(suma);
+    }
+    for ((fase, n), suma) in fases.iter().zip(nuevos) {
+        if let Some(campo) = tokens_de(t, fase) {
+            *campo = Some(suma);
+        }
+        let fila = fila_de_coste(fecha, fase, FUENTE_FINISH, None, *n);
+        cuerpo.anadir_fila(COSTE, CABECERA_COSTE, &fila);
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -384,6 +433,48 @@ mod tests {
         assert_eq!(filas[0].numeros, ["1", "20", "300", "4", "-", "325"]);
         assert_eq!(filas[0].fecha, crate::fecha::segundos_de(FECHA));
         assert_eq!((filas[0].ronda, filas[0].revisor), ("-", "-"));
+    }
+
+    /// TASK-233 C1: `fila_de_coste` da la fila de 11 columnas de siempre (con
+    /// y sin desglose) y `anotar_tokens_de_finish` escribe una fila `finish`
+    /// por fase, que `costes()` lee con su total, y suma a `tokens_<fase>`;
+    /// una suma fuera de rango no escribe nada (todo o nada).
+    #[test]
+    fn tokens_de_finish_filas_y_todo_o_nada() {
+        assert_eq!(
+            fila_de_coste(FECHA, "diseno", "sesion:s", Some([1, 2, 3, 4]), 10),
+            format!("| {FECHA} | diseno | sesion:s | 1 | 2 | 3 | 4 | - | 10 | - | - |\n")
+        );
+        let mut t = tarea();
+        t.tokens_diseno = Some(5);
+        let mut c = Cuerpo::plantilla();
+        let fases = [("diseno", 1000), ("revision", 300)];
+        assert_eq!(
+            anotar_tokens_de_finish(&mut t, &mut c, FECHA, &fases),
+            Ok(())
+        );
+        assert_eq!(
+            (t.tokens_diseno, t.tokens_revision),
+            (Some(1005), Some(300))
+        );
+        let filas = c.costes();
+        assert_eq!(filas.len(), 2);
+        assert_eq!((filas[0].fase, filas[0].fuente), ("diseno", "finish"));
+        assert_eq!(filas[0].numeros, ["-", "-", "-", "-", "-", "1000"]);
+        assert_eq!(filas[1].fase, "revision");
+        assert_eq!(filas[1].numeros.last(), Some(&"300"));
+
+        let antes = c.escribir();
+        let mal = [("diseno", 1), ("revision", ENTERO_SEGURO)];
+        assert_eq!(
+            anotar_tokens_de_finish(&mut t, &mut c, FECHA, &mal),
+            Err("fuera-de-rango")
+        );
+        assert_eq!(
+            (t.tokens_diseno, t.tokens_revision),
+            (Some(1005), Some(300))
+        );
+        assert_eq!(c.escribir(), antes);
     }
 
     /// TASK-089a: `costes()` da la ronda y la revisora de cada fila, con

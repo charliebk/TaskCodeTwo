@@ -61,7 +61,7 @@ use crate::revision::Modo;
 use crate::revision::guardar::{informes_de_ultima_ronda, md_del_commit};
 use crate::tarea::{
     ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, EN_REVISION, PAUSA, REANUDAR,
-    Retomada, TERMINADA, Tarea, Uso, anotar_operaciones_git,
+    Retomada, TERMINADA, Tarea, Uso, anotar_operaciones_git, anotar_tokens_de_finish,
 };
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
@@ -265,6 +265,12 @@ pub struct Terminar {
     /// TASK-209d en `Ci`): la Regla 4D se exige en su informe y no en el de
     /// la ronda mas alta.
     mergeado: Option<String>,
+    /// Tokens por fase de `finish --tokens` (TASK-233), ya validados en su
+    /// forma; vacio sin la opcion.
+    tokens: Vec<(&'static str, u64)>,
+    /// Lo que paso con `tokens` en el ultimo intento: `registrados` u
+    /// `omitido:<motivo>`; `None` sin la opcion.
+    tokens_resultado: Cell<Option<&'static str>>,
 }
 
 impl Terminar {
@@ -290,7 +296,24 @@ impl Terminar {
             escrito: RefCell::new(None),
             modo: Modo::Ci { origen: None },
             mergeado: None,
+            tokens: Vec::new(),
+            tokens_resultado: Cell::new(None),
         }
+    }
+
+    /// Los tokens por fase de `finish --tokens` (TASK-233), que entran en el
+    /// mismo commit del cierre ([`anotar_tokens_de_finish`]).
+    #[must_use]
+    pub fn con_tokens(mut self, tokens: Vec<(&'static str, u64)>) -> Self {
+        self.tokens = tokens;
+        self
+    }
+
+    /// Lo que hizo `--tokens` en el ultimo intento: `registrados` o
+    /// `omitido:<motivo>` (`ya-terminada`, `fuera-de-rango`); `None` sin la
+    /// opcion.
+    pub fn tokens_resultado(&self) -> Option<&'static str> {
+        self.tokens_resultado.get()
     }
 
     /// El modo de revision de la base, que decide que informes cuentan para
@@ -345,10 +368,17 @@ impl Operacion for Terminar {
     }
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
-        let (mut t, cuerpo) = self.base.tarea(estado, TERMINAR)?;
+        self.tokens_resultado.set(None);
+        let (mut t, mut cuerpo) = self.base.tarea(estado, TERMINAR)?;
         match t.estado.as_str() {
-            // Ya terminada (un `finish` repetido tras el merge): nada.
-            TERMINADA => return Ok(Vec::new()),
+            // Ya terminada (un `finish` repetido tras el merge): nada, y los
+            // tokens tampoco (TASK-233: solo entran en el `finish` que cierra).
+            TERMINADA => {
+                if !self.tokens.is_empty() {
+                    self.tokens_resultado.set(Some("omitido:ya-terminada"));
+                }
+                return Ok(Vec::new());
+            }
             EN_REVISION => {}
             otro => return Err(por_estado(&self.base.id, otro, TERMINAR, &[EN_REVISION])),
         }
@@ -385,6 +415,15 @@ impl Operacion for Terminar {
             return Err(Fallo::de_tarea(motivo, Mensaje::nuevo(texto), id));
         }
         TERMINADA.clone_into(&mut t.estado);
+        if !self.tokens.is_empty() {
+            let fecha = instante(self.base.ahora);
+            let r = anotar_tokens_de_finish(&mut t, &mut cuerpo, &fecha, &self.tokens);
+            self.tokens_resultado.set(Some(match r {
+                Ok(()) => "registrados",
+                Err("fuera-de-rango") => "omitido:fuera-de-rango",
+                Err(_) => "omitido:fase-invalida",
+            }));
+        }
         let cambios = self.base.escribir_con(t, cuerpo, TERMINAR, |t, c| {
             let medida = error_de_tarea(t, c, self.commits.de_tarea(id));
             c.poner_seccion(

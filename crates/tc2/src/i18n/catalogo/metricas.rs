@@ -81,6 +81,10 @@ crate::i18n::textos! {
         es: "sin cifras de duracion: {motivo}",
         en: "no duration figures: {motivo}",
     }
+    RESUMEN_TOKENS_POR_FASE {
+        es: "tokens por fase: {fases}",
+        en: "tokens per phase: {fases}",
+    }
     CABECERA_RESUMEN_COSTE {
         es: "| tokens | rondas | critico | importante | menor |",
         en: "| tokens | rounds | critical | important | minor |",

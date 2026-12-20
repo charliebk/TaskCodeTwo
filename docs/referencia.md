@@ -173,7 +173,7 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada.
 
 ```text
-tc2 finish [--json] TASK-NNN
+tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] (tokens de los subagentes de cada fase)
 ```
 
 ## guardar
