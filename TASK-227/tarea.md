@@ -52,6 +52,7 @@ Segunda parte de TASK-065 (F9-3), troceada por decision de Carlos (2026-12-19). 
 ## Autorrevision
 
 - 4D — 484966c3: helper buscado, usos buscados, criterios citados, 19 tests mutados
+- 4D ronda 2 — ad0e2e01: helper buscado, usos buscados, criterios citados, 6 tests mutados
 
 ## Transiciones
 
