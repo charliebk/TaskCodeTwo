@@ -144,6 +144,8 @@ pub enum RamaPropia {
     Estado,
     /// La rama de `tc2 actualizar` ([`crate::huella::RAMA_FORMATO_2`]).
     Formato2,
+    /// La rama de la cadena de formatos 2.x ([`crate::huella::RAMA_CADENA`]).
+    Cadena,
 }
 
 impl RamaPropia {
@@ -152,6 +154,7 @@ impl RamaPropia {
         match self {
             Self::Estado => crate::huella::RAMA_ESTADO,
             Self::Formato2 => crate::huella::RAMA_FORMATO_2,
+            Self::Cadena => crate::huella::RAMA_CADENA,
         }
     }
 }
@@ -1386,7 +1389,7 @@ mod tests {
     #[test]
     fn borrar_rama_exige_un_sha() {
         let git = git_sin_binario();
-        for rama in [RamaPropia::Estado, RamaPropia::Formato2] {
+        for rama in [RamaPropia::Estado, RamaPropia::Formato2, RamaPropia::Cadena] {
             for malo in ["", "abc", "HEAD", &"A".repeat(40), &"a".repeat(41)] {
                 let r = git.borrar_rama(Path::new("."), rama, malo);
                 assert!(matches!(r, Err(ErrorGit::Prohibido(_))), "{malo}: {r:?}");
@@ -1396,6 +1399,7 @@ mod tests {
         }
         assert_eq!(RamaPropia::Estado.nombre(), "taskcodetwo/tareas");
         assert_eq!(RamaPropia::Formato2.nombre(), "actualizar/formato-2");
+        assert_eq!(RamaPropia::Cadena.nombre(), "actualizar/cadena");
     }
 
     /// TASK-064b: `subtree` solo como `split -P tareas <sha>` y `switch`

@@ -93,6 +93,13 @@ impl Marcador {
     }
 }
 
+/// Si hay una migracion de la 0.16 sin terminar: un marcador que existe y no
+/// dice `completa`. Uno `completa: true` lo deja toda migracion terminada
+/// para siempre y no bloquea nada (la cadena de formatos 2.x, TASK-227).
+pub fn pendiente(comun: &Path) -> Result<bool, Informe> {
+    Ok(leer(comun)?.is_some_and(|m| !m.completa))
+}
+
 /// Borra la carpeta del marcador entera; si no existe, nada.
 pub fn borrar_carpeta(comun: &Path) -> Result<(), Informe> {
     let c = carpeta(comun);

@@ -43,8 +43,8 @@ crate::i18n::textos! {
         en: "usage: actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
     }
     MIGRACION_USO_ACTUALIZAR {
-        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene) | actualizar --plan <hash> [--inventario <fichero>] [--config <fichero>] [--json] (aplica el plan si sigue siendo el de --simular y nada lo bloquea, y publica sus ramas para abrir el PR) | actualizar --deshacer [--json] (tras el merge del PR de la migracion, deja su revert en actualizar/deshacer y la rama de estado congelada, las publica sin forzar ni borrar nada y pide el PR del revert) | actualizar --informe --desde <sha> [--json] (sin escribir nada, compara por tarea, campo y fichero el commit <sha> de la 0.16 con lo que su migracion escribio en la rama de estado, mas las claves de legado: que anadieron despues las recuperaciones de <sha> (recuperaciones=N); sale con perdidos=0 o con cada perdido) | actualizar --simular --desde <sha> [--json] y actualizar --plan <hash> --desde <sha> [--json] (en un proyecto ya migrado desde <sha>, anade bajo legado: de cada tarea de la rama de estado las claves de la 0.16 que le faltan, sin tocar nada mas, en un commit sin forzar; si la rama de estado ya no es la simulada, para) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
-        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks) | actualizar --plan <hash> [--inventario <file>] [--config <file>] [--json] (applies the plan if it is still the one from --simular and nothing blocks it, and publishes its branches to open the PR) | actualizar --deshacer [--json] (after the merge of the migration PR, leaves its revert on actualizar/deshacer and the state branch frozen, publishes both without forcing or deleting anything and asks for the revert PR) | actualizar --informe --desde <sha> [--json] (without writing anything, compares task by task, field by field and file by file the 0.16 commit <sha> with what its migration wrote on the state branch, plus the legado: keys that the recoveries of <sha> added later (recuperaciones=N); ends with perdidos=0 or with each lost item) | actualizar --simular --desde <sha> [--json] and actualizar --plan <hash> --desde <sha> [--json] (in a project already migrated from <sha>, adds under legado: of each task on the state branch the 0.16 keys it lacks, touching nothing else, in one commit without forcing; if the state branch is no longer the simulated one, it stops) | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        es: "uso: actualizar --simular [--inventario <fichero>] [--config <fichero>] [--json] (plan de migracion del proyecto de la 0.16 a la 2.0, sin tocar nada; --config da los valores de la config de la 2.0 que la 0.16 no tiene) | actualizar --plan <hash> [--inventario <fichero>] [--config <fichero>] [--json] (aplica el plan si sigue siendo el de --simular y nada lo bloquea, y publica sus ramas para abrir el PR) | actualizar --deshacer [--json] (tras el merge del PR de la migracion, deja su revert en actualizar/deshacer y la rama de estado congelada, las publica sin forzar ni borrar nada y pide el PR del revert) | actualizar --informe --desde <sha> [--json] (sin escribir nada, compara por tarea, campo y fichero el commit <sha> de la 0.16 con lo que su migracion escribio en la rama de estado, mas las claves de legado: que anadieron despues las recuperaciones de <sha> (recuperaciones=N); sale con perdidos=0 o con cada perdido) | actualizar --simular --desde <sha> [--json] y actualizar --plan <hash> --desde <sha> [--json] (en un proyecto ya migrado desde <sha>, anade bajo legado: de cada tarea de la rama de estado las claves de la 0.16 que le faltan, sin tocar nada mas, en un commit sin forzar; si la rama de estado ya no es la simulada, para) | en un proyecto 2.x de un formato anterior, --plan <hash> deja la config en el formato actual en la rama local actualizar/cadena (sin publicar) y --deshacer la descarta antes del merge | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
+        en: "usage: actualizar --simular [--inventario <file>] [--config <file>] [--json] (migration plan of the project from 0.16 to 2.0, without touching anything; --config gives the 2.0 config values that 0.16 lacks) | actualizar --plan <hash> [--inventario <file>] [--config <file>] [--json] (applies the plan if it is still the one from --simular and nothing blocks it, and publishes its branches to open the PR) | actualizar --deshacer [--json] (after the merge of the migration PR, leaves its revert on actualizar/deshacer and the state branch frozen, publishes both without forcing or deleting anything and asks for the revert PR) | actualizar --informe --desde <sha> [--json] (without writing anything, compares task by task, field by field and file by file the 0.16 commit <sha> with what its migration wrote on the state branch, plus the legado: keys that the recoveries of <sha> added later (recuperaciones=N); ends with perdidos=0 or with each lost item) | actualizar --simular --desde <sha> [--json] and actualizar --plan <hash> --desde <sha> [--json] (in a project already migrated from <sha>, adds under legado: of each task on the state branch the 0.16 keys it lacks, touching nothing else, in one commit without forcing; if the state branch is no longer the simulated one, it stops) | in a 2.x project of an earlier format, --plan <hash> leaves the config in the current format on the local branch actualizar/cadena (unpublished) and --deshacer discards it before the merge | actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]",
     }
     DESDE_NO_ES_COMMIT {
         es: "--desde {desde} no es un commit de este repo: da el de la 0.16 del que salio la migracion",
@@ -236,9 +236,49 @@ crate::i18n::textos! {
         es: "tras los pasos la config no queda en el formato {actual}",
         en: "after the steps the config does not end in format {actual}",
     }
-    CADENA_SIN_APLICAR {
-        es: "la config es de un formato anterior: este tc2 solo planifica los pasos (--simular); aplicarlos no esta disponible todavia (no se ha cambiado nada)",
-        en: "the config is from an earlier format: this tc2 only plans the steps (--simular); applying them is not available yet (nothing was changed)",
+    TABLA_MAL_FORMADA {
+        es: "la tabla de pasos de formato de este tc2 esta mal formada en el paso que sale del formato {falta} (un paso que no es N a N+1 o dos con el mismo origen): es un error del propio tc2, no del proyecto (no se ha cambiado nada)",
+        en: "the format step table of this tc2 is malformed at the step leaving format {falta} (a step that is not N to N+1, or two with the same origin): it is a bug in tc2 itself, not in the project (nothing was changed)",
+    }
+    CADENA_APLICADA {
+        es: "la config pasa del formato {desde} al {hasta} en la rama {rama}, que es local y no se ha publicado; revisala y abre el PR como cualquier cambio de codigo: {abrir}. Para descartarla antes del merge: tc2 actualizar --deshacer",
+        en: "the config goes from format {desde} to {hasta} on branch {rama}, which is local and has not been published; review it and open the PR like any code change: {abrir}. To discard it before the merge: tc2 actualizar --deshacer",
+    }
+    CADENA_RAMA_PREVIA {
+        es: "la rama {rama} ya existe (un corte anterior, o alguien la creo): no se adopta ni se toca. Descartala con tc2 actualizar --deshacer y repite --simular",
+        en: "the branch {rama} already exists (an earlier cut, or someone created it): it is neither adopted nor touched. Discard it with tc2 actualizar --deshacer and run --simular again",
+    }
+    MIGRACION_PENDIENTE {
+        es: "hay un marcador de la migracion de la 0.16 ({ruta}): la cadena de formatos no se aplica con una migracion pendiente y el marcador no se toca. Termina o deshaz esa migracion primero",
+        en: "there is a 0.16 migration marker ({ruta}): the format chain is not applied while a migration is pending and the marker is not touched. Finish or undo that migration first",
+    }
+    CADENA_VUELTA_PARADA {
+        es: "tras el fallo, la rama {rama} no se pudo borrar ({error}): queda en {sha} y HEAD sigue donde estaba; borrala con tc2 actualizar --deshacer o, si no, git update-ref -d refs/heads/{rama} {sha}",
+        en: "after the failure, the branch {rama} could not be deleted ({error}): it stays at {sha} and HEAD is where it was; delete it with tc2 actualizar --deshacer or else git update-ref -d refs/heads/{rama} {sha}",
+    }
+    CADENA_ARBOL_TOCADO {
+        es: "el cambio a {rama} fallo a mitad y dejo el arbol de trabajo tocado: la rama se borro y HEAD sigue donde estaba, pero hay cambios que no son tuyos; restauralos con git restore {ruta} (o git status para ver cuales)",
+        en: "the switch to {rama} failed halfway and left the working tree touched: the branch was deleted and HEAD is where it was, but there are changes that are not yours; restore them with git restore {ruta} (or git status to see which)",
+    }
+    CADENA_ARBOL_SUCIO {
+        es: "el arbol de trabajo tiene {n} cambio(s) sin guardar: no se deshace la cadena y no se ha tocado nada. Guardalos o descartalos y repite --deshacer",
+        en: "the working tree has {n} unsaved change(s): the chain is not undone and nothing was touched. Save or discard them and run --deshacer again",
+    }
+    CADENA_CON_CAMBIOS {
+        es: "la rama {rama} ya no es la que dejo tc2 (le faltan los trailers de la cadena, lleva commits encima o su commit toca algo mas que la config): no se borra y no se ha tocado nada. Si sobra, borrala a mano",
+        en: "the branch {rama} is no longer the one tc2 left (it lacks the chain trailers, has commits on top or its commit touches more than the config): it is not deleted and nothing was touched. If it is not needed, delete it by hand",
+    }
+    CADENA_MERGEADA {
+        es: "la cadena de {rama} ya esta en {en} (mergeada): --deshacer solo actua antes del merge y no se ha tocado nada. Para volver atras, abre un PR que revierta el merge",
+        en: "the chain on {rama} is already in {en} (merged): --deshacer only acts before the merge and nothing was touched. To go back, open a PR that reverts the merge",
+    }
+    CADENA_RAMA_EN_USO {
+        es: "la rama {rama} esta sacada en otro worktree ({ruta}): no se borra y no se ha tocado nada. Cambia ese worktree de rama y repite --deshacer",
+        en: "the branch {rama} is checked out in another worktree ({ruta}): it is not deleted and nothing was touched. Switch that worktree to another branch and run --deshacer again",
+    }
+    CADENA_SIN_PREVIA {
+        es: "la rama previa {previa} ya no existe y HEAD esta en {rama}: no hay a donde volver y no se ha tocado nada. Cambia de rama a mano y repite --deshacer",
+        en: "the previous branch {previa} no longer exists and HEAD is on {rama}: there is nowhere to go back to and nothing was touched. Switch branch by hand and run --deshacer again",
     }
     WORKTREE_ENLAZADO {
         es: "la migracion se aplica desde la carpeta principal del repo, no desde un worktree enlazado",
@@ -305,8 +345,8 @@ crate::i18n::textos! {
         en: "{fichero}:{desde}-{hasta} does not contain \"{texto}\"",
     }
     QUE_ACTUALIZAR {
-        es: "Con --cli, actualiza el propio tc2 a la ultima version o a la indicada.",
-        en: "With --cli, updates tc2 itself to the latest or to the given version.",
+        es: "Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano.",
+        en: "With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand.",
     }
     GESTIONADO_POR_PLUGIN {
         es: "este tc2 es el del plugin ({ruta}) y lo actualiza el plugin: motivo=gestionado-por-plugin arreglo=\"actualiza el plugin taskcodetwo con /plugin en Claude Code\"",
