@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-231"
+titulo: "fricciones parte a: salida limpia, auto terminada y precondicion de autorrevision (troceo de TASK-225)"
+tipo: "fix"
+sprint: 0
+etiquetas: ["uso-real"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-231-fricciones-parte-a-salida-limpia-auto"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-20T00:46:51Z"
+  nivel: "repo"
+  n: 239
+  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
+  total: [95, 144]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-20"
+actualizado: "2026-12-20"
+dependencias: []
+---
+## Objetivo
+
+Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el plan-final de TASK-225, seccion Troceo; lista de fricciones en el cuerpo de TASK-225. Parte a: fricciones 5, 8, 9 y 14. Decision de Carlos: el ok de finish va a stdout normal.
+
+## Criterios de aceptacion
+
+- [ ] finish, desinstalar y el resto de ordenes que acaban bien no escriben en stderr y finish imprime su linea ok por stdout (test)
+- [ ] tc2 auto sobre una tarea terminada responde terminada sin diagnostico de fallo (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|

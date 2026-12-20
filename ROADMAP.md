@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-129 (en curso), TASK-180b (en diseño), TASK-225 (en diseño)
-- **Listas para empezar:** TASK-226, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-228, TASK-229
+- **Listas para empezar:** TASK-226, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-228, TASK-229, TASK-231
 - **Hitos sin título:** H0
 
 ## En curso
@@ -166,7 +166,7 @@ flowchart TD
 
 ## H0
 
-83 de 95 terminadas.
+83 de 96 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -182,6 +182,7 @@ flowchart TD
 | 268 | TASK-228 | doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210) | — | lista para empezar | — |
 | 269 | TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | lista para empezar | — |
 | 270 | TASK-230 | doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210) | TASK-229 | espera a TASK-229 | — |
+| 271 | TASK-231 | fricciones parte a: salida limpia, auto terminada y precondicion de autorrevision (troceo de TASK-225) | — | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -197,6 +198,7 @@ flowchart TD
   T228["TASK-228 · doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210)"]:::lista
   T229["TASK-229 · doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210)"]:::lista
   T230["TASK-230 · doctor parte c: atajo de las guias y test de revisado_en_ci (troceo de TASK-210)"]:::espera
+  T231["TASK-231 · fricciones parte a: salida limpia, auto terminada y precondicion de autorrevision (troceo de TASK-225)"]:::lista
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::borde
   T180a["TASK-180a"]:::terminada
