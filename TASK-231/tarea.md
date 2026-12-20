@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["uso-real"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-231-fricciones-parte-a-salida-limpia-auto"
@@ -69,6 +69,15 @@ Desviaciones aceptadas por la revision: roadmap en texto con avisos en stderr, `
 - 4D — adae2944: helper buscado (Resumen::poner_en reutilizado en Salida::con_hermano_json; un unico Salida::con_avisos), usos buscados (consumidores de stderr en plugin, docs, .github y scripts; tests que contaban lineas de stdout), criterios citados (1, 2, friccion 14), 5 tests mutados
 - 4D ronda 2 — 1613d9d7: helper buscado (con_hermano_json reutilizado con quitar_hermano_json, sin segundo camino), usos buscados (llamadas a con_avisos en start y docs que citan stderr), criterios citados (I1, I2, M1, M2, M4, M5), 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 135 | 90 | 0.67 | 0.33 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 85 | 49 | 0.57 | 0.43 |
+| total | 95 | 220 | 125 | 0.57 | 0.43 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -77,3 +86,4 @@ Desviaciones aceptadas por la revision: roadmap en texto con avisos en stderr, `
 | 2026-12-20T01:17:21Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T12:22:33Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T15:39:14Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T17:12:42Z | finish | automatico | persona | 0.1.0-rc.1 |
