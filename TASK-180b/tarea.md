@@ -7,8 +7,8 @@ sprint: 0
 etiquetas: ["seguimiento-h7"]
 complejidad: null
 carril: "fix"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada por decision de Carlos (2026-12-19) en TASK-235 (a), TASK-236 (b) y TASK-237 (c, tras TASK-205), segun la seccion Troceo de su plan"
 plan_aprobado: false
 rama: "fix/task-180-publicar-el-check-carril-en-ci"
 asignado_a: null
@@ -21,7 +21,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-09"
-actualizado: "2026-12-19"
+actualizado: "2026-12-20"
 dependencias: ["TASK-180a"]
 legado:
   ultimo_commit_revisado: null
@@ -53,3 +53,4 @@ Aparcada por decision de Carlos (2026-12-09): pasa de la hora y abre dos decisio
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T23:21:03Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T00:47:49Z | descartar | automatico | agente | 0.1.0-rc.1 |
