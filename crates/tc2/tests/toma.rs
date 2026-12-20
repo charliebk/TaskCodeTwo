@@ -416,15 +416,43 @@ fn carpeta_del_worktree_ocupada_no_publica_la_toma() {
     assert_eq!(c, Some(0), "{out}");
 }
 
-/// M2 de la ronda 1: una `rama:` publicada que no es de la tarea da 3
-/// `motivo=rama-invalida` sin escribir nada.
+/// M2 de la ronda 1 y TASK-234 (friccion 1): una `rama:` publicada que no
+/// es de la tarea, en una tarea sin empezar (una parte troceada con la 0.23
+/// hereda la de su madre), se cambia por la derivada de su id: `start` sale
+/// `ok` con `rama-heredada=<la vieja>` y publica la nueva. En una tarea ya
+/// empezada sigue dando 3 `motivo=rama-invalida` sin escribir nada.
 #[test]
-fn rama_mal_formada_es_rama_invalida() {
+fn rama_ajena_se_hereda_sin_empezar_y_es_invalida_empezada() {
     let f = Fixture::nueva("toma-rama");
     let (bare, a) = f.preparar(&Preparar {
         altas: &[&["Primera"]],
         ..Default::default()
     });
+    editar(
+        &f,
+        &a,
+        "TASK-001",
+        "rama: \"feature/task-001-primera\"",
+        "rama: \"feature/task-002-de-otra\"",
+    );
+    let (c, out) = start(&f, &a, "TASK-001");
+    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(
+        valor(&out, "rama-heredada"),
+        Some("feature/task-002-de-otra"),
+        "{out}"
+    );
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(
+        md.contains("\nrama: \"feature/task-001-primera\"\n"),
+        "{md}"
+    );
+    assert_eq!(
+        ramas_del_id(&f, &a, "TASK-001").trim(),
+        "feature/task-001-primera"
+    );
+    assert!(worktree(&a, "TASK-001").is_dir());
+    // Ya empezada, con una rama ajena: no se toca.
     editar(
         &f,
         &a,
@@ -440,10 +468,8 @@ fn rama_mal_formada_es_rama_invalida() {
     assert_eq!(f.huella(&bare, &a), antes);
     assert!(
         f.publicado(&bare, "TASK-001/tarea.md")
-            .contains("\nasignado_a: null\n")
+            .contains("\nrama: \"feature/task-002-de-otra\"\n")
     );
-    assert_eq!(ramas_del_id(&f, &a, "TASK-001").trim(), "");
-    assert!(!worktree(&a, "TASK-001").exists());
 }
 
 /// C7: tras `ok`, el `tarea.md` publicado cambia solo en estado, asignado,

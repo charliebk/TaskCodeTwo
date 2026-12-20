@@ -180,6 +180,9 @@ fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, In
         Resultado::Ok => {
             let commit = t.valor("commit").map(str::to_owned);
             let mut i = destino.crear(commit, &quien);
+            if let Some(vieja) = op.heredada() {
+                i = i.con("rama-heredada", vieja);
+            }
             // Las claves de la estimacion publicada (F3-13) y, si el `git
             // log` fallo, `historia=sin-log` (R1-04).
             i = crate::estimacion::con_claves(i, op.estimacion().as_ref());
