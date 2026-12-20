@@ -50,6 +50,7 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 ## Autorrevision
 
 - 4D — 6228fe69: helper buscado (leer_linea_4d ampliada en su sitio, informes_de_la_tarea extraida de informes_de_ultima_ronda, ronda::decidir reutilizada), usos buscados (linea_4d, autorrevision_4d, informes_de_ultima_ronda, quitar_hermano_json), criterios citados (1, 2, R2-M1 de la 231), 6 tests mutados
+- 4D ronda 2 — 38804a43: helper buscado (git::es_ancestro reutilizado como oraculo de anterior_local, sin segundo desempate), usos buscados (llamadas a anterior_local en orden.rs y revision/mod.rs), criterios citados (H1, H2, H3, H4), 5 tests mutados
 
 ## Transiciones
 
