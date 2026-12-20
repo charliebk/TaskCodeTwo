@@ -22,7 +22,7 @@ use std::fmt;
 pub use coste::{Aplicado, Coste, FASE_PAUSA, FilaCoste, Uso, anotar_operaciones_git};
 pub use cuerpo::{
     AUTORREVISION, Autorrevision4d, Cuerpo, FilaTransicion, PAUSA, REANUDAR, Retomada, Seccion,
-    Transicion, linea_4d,
+    Parte4d, Transicion, linea_4d,
 };
 pub use modelo::{
     ABIERTOS, Asignado, CERRADOS, COMPLEJIDADES, DESCARTADA, EN_CURSO, EN_DISENO, EN_REVISION,

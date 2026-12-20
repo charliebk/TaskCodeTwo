@@ -18,7 +18,7 @@ use crate::estado::{AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_est
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::ciclo as txt;
 use crate::identidad::Quien;
-use crate::tarea::{AUTORREVISION, EN_CURSO, EN_REVISION, linea_4d};
+use crate::tarea::{AUTORREVISION, EN_CURSO, EN_REVISION, Parte4d, linea_4d};
 
 /// Nombre de la orden y de la operacion.
 pub const NOMBRE: &str = "autorrevision";
@@ -68,10 +68,16 @@ impl Operacion for AnotarAutorrevision {
         if t.estado != EN_CURSO && t.estado != EN_REVISION {
             return Err(por_estado(id, &t.estado, NOMBRE, &[EN_CURSO, EN_REVISION]));
         }
-        if self.linea.contains('\n') || linea_4d(&self.linea).is_none() {
+        // Un salto dentro no es una sola linea: se cuenta como la cabecera.
+        let parte = if self.linea.contains('\n') {
+            Err(Parte4d::Cabecera)
+        } else {
+            linea_4d(&self.linea).map(|_| ())
+        };
+        if let Err(parte) = parte {
             return Err(Fallo::de_tarea(
                 "linea-4d-invalida",
-                Mensaje::nuevo(&txt::LINEA_4D_INVALIDA),
+                Mensaje::nuevo(&txt::LINEA_4D_INVALIDA).con("parte", parte.nombre()),
                 id,
             ));
         }
@@ -189,6 +195,31 @@ mod tests {
             texto.contains(&format!("{esperada}{L1}\r\n\r\n## Transiciones")),
             "{texto}"
         );
+    }
+
+    /// Criterio 1 de TASK-232: el rechazo `linea-4d-invalida` dice la parte
+    /// que falla y trae la forma con un ejemplo, en es y en en.
+    #[test]
+    fn la_linea_4d_invalida_dice_la_parte_y_el_ejemplo() {
+        let e = una("TASK-001", "en-curso", true);
+        for (mala, parte) in [
+            ("hecho", "cabecera"),
+            ("- 4D: e4dd026f: 1 test mutado", "raya"),
+            ("- 4D — NOHEX123: 1 test mutado", "sha"),
+            ("- 4D — e4dd026f: helper buscado", "tests-mutados"),
+            ("- 4D — e4dd026f: x5 tests mutados", "numero"),
+        ] {
+            let Err(Fallo::Rechazada { motivo, diagnostico }) = anotar(&e, "TASK-001", mala)
+            else {
+                unreachable!("{mala} deberia rechazarse")
+            };
+            assert_eq!(motivo, "linea-4d-invalida", "{mala}");
+            for idioma in [crate::i18n::Idioma::Es, crate::i18n::Idioma::En] {
+                let t = diagnostico.texto(idioma);
+                assert!(t.contains(parte), "{mala}: {t}");
+                assert!(t.contains("e4dd026f: usos buscados (helper X)"), "{t}");
+            }
+        }
     }
 
     /// C1 de TASK-175: otro estado da `estado-no-valido`; una linea que no
