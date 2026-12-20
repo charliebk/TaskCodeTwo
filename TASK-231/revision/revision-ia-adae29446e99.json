@@ -1,0 +1,160 @@
+{
+  "version": 3,
+  "tarea": "TASK-231",
+  "pr": 13,
+  "sha": "adae29446e99b07e4ffa39a7736899c9c473ab74",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 5,
+  "nuevos": 7,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 7 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 5 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 7 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "I1",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 147,
+        "descripcion": "con_hermano_json anade la clave sin mirar si ya existe: start --json con progreso=no-escrito y solape llama dos veces a con_avisos y emite avisos_persona duplicada; serde_json, jq y JSON.parse se quedan con la ultima y se pierde el aviso del progreso.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Informe::nuevo(\"start\", Resultado::Ok).con(\"id\",\"TASK-001\").salida(true)",
+            ".con_avisos(&[\"aviso: no se pudo escribir el progreso\"], true) (ConProgreso::salida, lib.rs:255)",
+            ".con_avisos(&[\"aviso: TASK-002 (@ana) toca src/a.rs\"], true) (con_aviso_de_solape, lib.rs:260)",
+            "serde_json::from_str(stdout)[\"avisos_persona\"]"
+          ],
+          "fallo_esperado": "stdout trae dos claves avisos_persona y la lectura da solo [\"aviso: TASK-002 (@ana) toca src/a.rs\"]; el aviso del progreso se pierde"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "I2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/auto/mod.rs",
+        "linea": 192,
+        "descripcion": "Ningun test fija el atajo de la tarea terminada: desactivado, auto_sobre_una_terminada_es_sin_cambios_sin_diagnostico sigue en verde (sin worktree ya pasa); con la carpeta de worktree y sin rama, el mutante da auto error motivo=entorno-no-responde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "    if t.estado == TERMINADA {",
+          "mutacion": "    if false && t.estado == TERMINADA {",
+          "test": "auto_sobre_una_terminada_es_sin_cambios_sin_diagnostico"
+        },
+        "regla_4d": "disfraz"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md",
+        "linea": 608,
+        "descripcion": "La adenda dice que los avisos van detras de todo lo que la orden imprime, pero en finish en texto el resumen F8-7 se anade despues del aviso de progreso=no-escrito (lib.rs:301-309).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "finish en texto con progreso=no-escrito y resumen (con_avisos y despues Resumen::poner_en)",
+          "esperado": "finish ok id=TASK-001, el resumen F8-7 y al final la linea aviso: progreso",
+          "obtenido": "finish ok id=TASK-001, la linea aviso: progreso y despues el resumen F8-7"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/auto/mod.rs",
+        "linea": 385,
+        "descripcion": "La rama Err (linea 4D mal formada) de la precondicion no tiene test: el mutante que solo para con Ok(None) deja intactos los tests de auto, lote y lib.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        if !matches!(self.cuerpo.autorrevision_4d(), Ok(Some(_))) {",
+          "mutacion": "        if matches!(self.cuerpo.autorrevision_4d(), Ok(None)) {",
+          "test": "sin_autorrevision_4d_auto_no_abre_el_pr"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "M3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 1435,
+        "descripcion": "finish_imprime_su_ok_por_stdout_con_stderr_vacio no ejecuta finish: construye un Informe finish a mano para con_progreso, sin pasar por terminar::orden ni Resumen::poner_en; el test del binario del plan (tests/terminar.rs) falta.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer lib.rs:1435-1443: el test llama a con_progreso(Informe::nuevo(\"finish\", ...)).salida(..)",
+            "cambiar en metricas/resumen.rs poner_en s.stdout.push_str por s.stderr.push_str",
+            "cargo test -p tc2 --lib finish_imprime_su_ok_por_stdout_con_stderr_vacio"
+          ],
+          "fallo_esperado": "el test sigue en verde aunque finish real deje el resumen en stderr: no ejecuta la rama terminar::NOMBRE de lib.rs:299-311"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "M4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F1-4-operaciones-git-y-contrato-de-salida.md",
+        "linea": 605,
+        "descripcion": "La adenda saca los avisos de un exito de stderr, pero docs/distribucion/instalar.md:159 y :218 (desinstalar) y docs/ci/verificacion-reutilizable.md:584 (tc2 confiar) siguen diciendo que van por stderr.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 desinstalar --maquina con acciones de la persona, codigo 0",
+          "esperado": "la doc dice que las ordenes de la persona salen en stdout tras la linea final",
+          "obtenido": "instalar.md:159 dice que salen por stderr"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "M5",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/tests/equipo.rs",
+        "linea": 196,
+        "descripcion": "El comentario que encabezaba el bloque de la carrera ha quedado pegado al final del assert anterior: ya no describe las lineas que siguen.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "equipo.rs:196 tras el cambio",
+          "esperado": "el comentario La carrera ocurrio en su propia linea, antes de let pushes",
+          "obtenido": "el comentario va al final de la linea del assert de (duplicado)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
