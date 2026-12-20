@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-230-doctor-parte-c-atajo-de-las-guias-y-test"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Troceo de TASK-210 por decision de Carlos (2026-12-19). Parte 210c: criterios 4 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-20T00:48:48Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T01:05:45Z | approve | automatico | persona | 0.1.0-rc.1 |
