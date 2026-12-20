@@ -217,3 +217,30 @@ fn tarea_troceada_toma_el_carril_de_sus_partes() {
     let (_, v) = carril(&f, &clon, &["--tarea", "TASK-008"], "docs/x.md\n");
     assert_eq!(tres(&v), ("errata", "errata", "ninguno"), "{v}");
 }
+
+/// TASK-233 C2 (lint): el regex que saca la tarea del nombre de la rama en
+/// `carril.yml` y `revision-ia.yml` cubre todos los tipos de tarea salvo
+/// `release` (sin ello la CI pasa en silencio con menos datos).
+#[test]
+fn los_workflows_casan_la_rama_de_todos_los_tipos() {
+    let raiz = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut esperados: Vec<&str> = tc2::tarea::TIPOS
+        .iter()
+        .copied()
+        .filter(|t| *t != "release")
+        .collect();
+    esperados.sort_unstable();
+    for (fichero, minimo) in [("carril.yml", 1), ("revision-ia.yml", 2)] {
+        let texto = std::fs::read_to_string(raiz.join(".github/workflows").join(fichero)).unwrap();
+        let mut vistos = 0;
+        for l in texto.lines().filter(|l| l.contains("sed -nE 's#^(")) {
+            let grupo = l.split("sed -nE 's#^(").nth(1).unwrap();
+            let grupo = grupo.split(")/task-").next().unwrap();
+            let mut tipos: Vec<&str> = grupo.split('|').collect();
+            tipos.sort_unstable();
+            assert_eq!(tipos, esperados, "{fichero}: {l}");
+            vistos += 1;
+        }
+        assert!(vistos >= minimo, "{fichero}: {vistos} regex de rama");
+    }
+}

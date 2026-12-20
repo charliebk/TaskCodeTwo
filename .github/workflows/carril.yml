@@ -148,7 +148,7 @@ jobs:
           # Rutas literales separadas por NUL (sin -z git escapa lo no ASCII).
           git -c core.quotepath=false --literal-pathspecs -C base diff --name-only -z --no-renames "origin/$BASE...$HEAD_SHA" > "$salida/rutas.txt"
           tarea=()
-          id=$(printf '%s' "$RAMA" | sed -nE 's#^(feature|fix|hotfix)/task-([0-9]{3,}[a-z]?)-.*#TASK-\2#p')
+          id=$(printf '%s' "$RAMA" | sed -nE 's#^(feature|fix|chore|hotfix)/task-([0-9]{3,}[a-z]?)-.*#TASK-\2#p')
           if [ -n "$id" ]; then tarea=(--tarea "$id"); fi
           codigo=0
           (cd base && tc2 carril --json --rutas "$salida/rutas.txt" --nul "${tarea[@]}") > "$salida/carril.json" || codigo=$?

@@ -10,7 +10,7 @@ use super::cuerpo::Cuerpo;
 use super::yaml::{self, Partes};
 
 /// Valores de `tipo` (los de la 0.16, que mandan en el flujo de ramas, F1-3).
-pub const TIPOS: [&str; 4] = ["feature", "fix", "hotfix", "release"];
+pub const TIPOS: [&str; 5] = ["feature", "fix", "chore", "hotfix", "release"];
 /// Valores de `complejidad` (los de la 0.16).
 pub const COMPLEJIDADES: [&str; 5] = ["trivial", "simple", "media", "alta", "critica"];
 /// Estado de una tarea dada de alta y sin empezar.
