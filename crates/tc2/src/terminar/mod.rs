@@ -103,6 +103,9 @@ pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> (Informe, Option<Res
     }
 }
 
+/// Tokens por fase de `--tokens`, en el orden dado.
+type TokensPorFase = Vec<(&'static str, u64)>;
+
 /// Opcion de `finish` con los tokens de los subagentes por fase.
 const OPCION_TOKENS: &str = "--tokens";
 
@@ -111,13 +114,13 @@ const OPCION_TOKENS: &str = "--tokens";
 /// fases, una vez cada una y con cifras (`1.2M` o un signo no valen):
 /// `tokens-invalidos`. Un valor con cifras que no cabe en `u64` se satura y
 /// lo omite el cierre por `fuera-de-rango`.
-fn sacar_tokens(args: &[String]) -> Result<(Vec<String>, Vec<(&'static str, u64)>), &'static str> {
+fn sacar_tokens(args: &[String]) -> Result<(Vec<String>, TokensPorFase), &'static str> {
     const INVALIDOS: &str = "tokens-invalidos";
     let Some(pos) = args.iter().position(|a| a == OPCION_TOKENS) else {
         return Ok((args.to_vec(), Vec::new()));
     };
     let valor = args.get(pos + 1).ok_or(INVALIDOS)?;
-    let mut fases: Vec<(&'static str, u64)> = Vec::new();
+    let mut fases = TokensPorFase::new();
     for par in valor.split(',') {
         let (clave, cifras) = par.split_once('=').ok_or(INVALIDOS)?;
         let fase = FASES_TOKENS[..3]
@@ -149,7 +152,7 @@ pub fn terminar_en(e: &revision::Entorno<'_>, id: &str) -> (Informe, Option<Resu
 fn terminar_con_tokens(
     e: &revision::Entorno<'_>,
     id: &str,
-    tokens: Vec<(&'static str, u64)>,
+    tokens: TokensPorFase,
 ) -> (Informe, Option<Resumen>) {
     let (i, r) = match paso(e, id, tokens) {
         Ok((i, r)) => (i, r),
@@ -240,7 +243,7 @@ fn mergeada_en_ci(
 fn paso(
     e: &revision::Entorno<'_>,
     id: &str,
-    tokens: Vec<(&'static str, u64)>,
+    tokens: TokensPorFase,
 ) -> Result<(Informe, Option<Resumen>), Informe> {
     let (g, dir) = (e.base.git, e.base.dir);
     // 1. Lo de ahora del remoto, el modo de la base (una vez; si no se lee,
