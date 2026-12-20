@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["uso-real"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-232-fricciones-parte-b-rondas-locales-y"
@@ -70,6 +70,15 @@ Desviaciones aceptadas por la revision: parte solo en el diagnostico, `anterior_
 - 4D — 6228fe69: helper buscado (leer_linea_4d ampliada en su sitio, informes_de_la_tarea extraida de informes_de_ultima_ronda, ronda::decidir reutilizada), usos buscados (linea_4d, autorrevision_4d, informes_de_ultima_ronda, quitar_hermano_json), criterios citados (1, 2, R2-M1 de la 231), 6 tests mutados
 - 4D ronda 2 — 38804a43: helper buscado (git::es_ancestro reutilizado como oraculo de anterior_local, sin segundo desempate), usos buscados (llamadas a anterior_local en orden.rs y revision/mod.rs), criterios citados (H1, H2, H3, H4), 5 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 65 | 106 | 41 | 0.38 | 0.62 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 63 | 73 | 10 | 0.13 | 0.87 |
+| total | 141 | 178 | 37 | 0.21 | 0.79 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -78,3 +87,4 @@ Desviaciones aceptadas por la revision: parte solo en el diagnostico, `anterior_
 | 2026-12-20T01:17:29Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T17:13:27Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T19:10:39Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T20:33:04Z | finish | automatico | persona | 0.1.0-rc.1 |
