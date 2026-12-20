@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli", "doctor"]
 complejidad: "simple"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-230-doctor-parte-c-atajo-de-las-guias-y-test"
@@ -55,6 +55,15 @@ Verificacion rapida en verde en f267ecf9 (2674 s). Mutantes: 2 del implementador
 
 - 4D — f267ecf9: helper buscado, usos buscados, criterios citados, 2 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 50 | 5 | 0.11 | 0.89 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 6 | 30 | 4.65 | 5.65 |
+| total | 95 | 57 | 38 | 0.67 | 1.67 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -63,3 +72,4 @@ Verificacion rapida en verde en f267ecf9 (2674 s). Mutantes: 2 del implementador
 | 2026-12-20T01:05:45Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T11:25:11Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T12:15:39Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T12:22:01Z | finish | automatico | persona | 0.1.0-rc.1 |
