@@ -323,6 +323,48 @@ fn board_y_status_no_escriben_nada() {
     }
 }
 
+/// TASK-229, criterio 1: con `tareas/` montada y un fichero versionado
+/// borrado, `status` y `board` dan `tareas-sin-guardar=1` y avisan por stderr
+/// con el arreglo (que restaura el borrado); un borrador nuevo (`??`) no
+/// cuenta, y sin cambios no sale la clave ni el aviso.
+#[test]
+fn tareas_sin_guardar_avisan_en_status_y_board() {
+    let f = Fixture::nueva("tablero-229");
+    let (_bare, clon, _) = con_estado(&f);
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    escribir(&clon.join("tareas"), "borrador.md", "nuevo\n");
+    for args in [
+        vec!["status", "--json"],
+        vec!["board", "--sin-plataforma", "--json"],
+    ] {
+        let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
+        assert_eq!(c, Some(0), "{args:?}: {out} {err}");
+        assert!(!out.contains("tareas-sin-guardar"), "{args:?}: {out}");
+        assert!(!err.contains("sin guardar"), "{args:?}: {err}");
+    }
+    std::fs::remove_file(clon.join("tareas/TASK-005/tarea.md")).unwrap();
+    for args in [
+        vec!["status", "--json"],
+        vec!["board", "--sin-plataforma", "--json"],
+    ] {
+        let (c, out, err) = tc2(&f, &clon, "es", &args, &[]);
+        assert_eq!(c, Some(0), "{args:?}: {out} {err}");
+        assert!(
+            out.contains(r#""tareas-sin-guardar":"1""#),
+            "{args:?}: {out}"
+        );
+        assert!(
+            err.contains("tiene cambios sin guardar (1 borrados, 0 modificados)")
+                && err.contains("restore --worktree -- ")
+                && err.contains("TASK-005/tarea.md"),
+            "{args:?}: {err}"
+        );
+        for malo in ["commit", "clean", "reset"] {
+            assert!(!err.contains(&format!("git -C {malo}")), "{err}");
+        }
+    }
+}
+
 /// C3c: `status` no llama nunca a `conectar` (no construye adaptador);
 /// `board` si, una vez, salvo con `--sin-plataforma`. Con la plataforma
 /// fallando, `board` sale 0 con el estado entero, `plataforma=` y sin

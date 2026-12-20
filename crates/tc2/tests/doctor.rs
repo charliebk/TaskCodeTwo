@@ -315,6 +315,118 @@ fn sin_versionar_real_sigue_avisando_con_el_commit() {
     );
 }
 
+/// Clon con `tareas/` montada y dos tareas versionadas en ella.
+fn con_tareas_montada(f: &Fixture) -> PathBuf {
+    let (_, clon) = con_estado(
+        f,
+        &[(
+            "TASK-002/tarea.md",
+            &tarea("TASK-002", 1, "planificada", &[]),
+        )],
+    );
+    assert!(estado::montar(&f.git(), &clon).resultado.es_exito());
+    clon
+}
+
+/// Ejecuta `orden` con la shell de la maquina (la del arreglo de `doctor`) y
+/// el entorno de git de la fixture (sin la configuracion de la maquina).
+fn ejecutar_arreglo(f: &Fixture, orden: &str) {
+    let mut c = if cfg!(windows) {
+        let mut c = std::process::Command::new("powershell");
+        c.args(["-NoProfile", "-NonInteractive", "-Command", orden]);
+        c
+    } else {
+        let mut c = std::process::Command::new("sh");
+        c.args(["-c", orden]);
+        c
+    };
+    let s = c.envs(f.entorno()).output().unwrap();
+    assert!(s.status.success(), "{orden}: {s:?}");
+}
+
+/// TASK-229, criterio 1: con `tareas/` montada, un fichero versionado
+/// borrado y otro modificado dan `aviso motivo=cambios-sin-guardar` con un
+/// arreglo que solo restaura lo borrado: no confirma, no limpia ni toca lo
+/// modificado ni lo nuevo (`??`, un borrador legitimo). Al ejecutarlo vuelve
+/// lo borrado y `doctor` deja de recomendar `restore`.
+#[test]
+fn tareas_con_cambios_sin_guardar_avisa_con_arreglo_no_destructivo() {
+    let f = Fixture::nueva("doctor-229");
+    let clon = con_tareas_montada(&f);
+    let g = f.git();
+    let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
+    assert_eq!(de(&hs, "estado", "worktree"), ["estado worktree ok"]);
+
+    let tareas = clon.join("tareas");
+    std::fs::remove_file(tareas.join("TASK-001/tarea.md")).unwrap();
+    let editado = tareas.join("TASK-002/tarea.md");
+    let texto = std::fs::read_to_string(&editado).unwrap();
+    std::fs::write(&editado, format!("{texto}\nedicion a mano\n")).unwrap();
+    escribir(&tareas, "borrador.md", "nuevo\n");
+
+    let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
+    let h = hs
+        .iter()
+        .find(|h| h.area == "estado" && h.id == "worktree")
+        .unwrap();
+    assert_eq!(h.estado, Estado::Aviso);
+    assert!(
+        h.linea().starts_with(
+            "estado worktree aviso motivo=cambios-sin-guardar borrados=1 modificados=1 arreglo="
+        ),
+        "{}",
+        h.linea()
+    );
+    let arreglo = h.arreglo.clone().unwrap();
+    assert!(
+        arreglo.contains("restore") && arreglo.contains("TASK-001/tarea.md"),
+        "{arreglo}"
+    );
+    for malo in ["commit", "add", "clean", "reset", "TASK-002", "borrador"] {
+        assert!(!arreglo.contains(malo), "{malo} en {arreglo}");
+    }
+
+    ejecutar_arreglo(&f, &arreglo);
+    assert!(tareas.join("TASK-001/tarea.md").exists());
+    assert!(
+        std::fs::read_to_string(&editado)
+            .unwrap()
+            .contains("edicion a mano")
+    );
+    assert!(tareas.join("borrador.md").exists());
+    let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
+    let h = hs
+        .iter()
+        .find(|h| h.area == "estado" && h.id == "worktree")
+        .unwrap();
+    assert!(
+        h.linea().contains("borrados=0 modificados=1"),
+        "{}",
+        h.linea()
+    );
+    assert!(!h.arreglo.clone().unwrap().contains("restore"));
+}
+
+/// TASK-229: si `git status` no se puede lanzar en la carpeta montada (la
+/// carpeta existe pero ya no es un worktree), `no-comprobado` y `doctor`
+/// sigue con el resto de hallazgos en vez de caer.
+#[test]
+fn tareas_con_git_roto_da_no_comprobado_y_doctor_sigue() {
+    let f = Fixture::nueva("doctor-229-roto");
+    let clon = con_tareas_montada(&f);
+    // El `.git` de la carpeta apunta a un gitdir que ya no existe.
+    std::fs::write(clon.join("tareas/.git"), "gitdir: ../no-existe\n").unwrap();
+    let g = f.git();
+    let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
+    let ls = de(&hs, "estado", "worktree");
+    assert_eq!(ls.len(), 1, "{ls:?}");
+    assert!(
+        ls[0].starts_with("estado worktree no-comprobado motivo="),
+        "{ls:?}"
+    );
+    assert_eq!(de(&hs, "estado", "tareas").len(), 1);
+}
+
 /// (codigo, stdout, stderr) de `tc2 <args>` en `dir`, sin tokens.
 fn tc2(
     f: &Fixture,
