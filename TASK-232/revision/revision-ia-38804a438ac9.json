@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "tarea": "TASK-232",
+  "pr": 14,
+  "sha": "38804a438ac9526ed1b7fea9071d9f8f892353ba",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 2; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 2 | 2 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/hallazgos/orden.rs",
+        "linea": 721,
+        "descripcion": "Ningun test ejecuta el cierre real de es_ancestro de ronda --local: con los argumentos invertidos gana el commit mas viejo y la suite sigue verde (los tests de desempate usan oraculos).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            crate::git::es_ancestro(&g, &dir, NOMBRE, a, b).ok()",
+          "mutacion": "            crate::git::es_ancestro(&g, &dir, NOMBRE, b, a).ok()",
+          "test": "ronda_local_mira_los_ficheros_cambiados_de_git"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H6",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/hallazgos/ronda.rs",
+        "linea": 266,
+        "descripcion": "El respaldo del desempate cuenta abiertos sin gravedad: entre un rojo con un IMPORTANTE y otro con dos MENOR (ascendencia indecidible) elige el de los MENOR y el IMPORTANTE no llega a la ronda 2, contra el falla en cerrado del comentario.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "anterior_local(&[informe('1'x40, ronda 1, Rojo, [I1 IMPORTANTE]), informe('f'x40, ronda 1, Rojo, [M1 MENOR, M2 MENOR])], &|_, _| None)",
+          "esperado": "anterior con I1 abierto (el IMPORTANTE no se pierde)",
+          "obtenido": "anterior ffff.. con abiertos [M1, M2] (ejecutado: RESPALDO sha=ffff abiertos=[\"M1\", \"M2\"])"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
