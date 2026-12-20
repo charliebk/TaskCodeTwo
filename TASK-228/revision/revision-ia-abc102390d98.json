@@ -1,0 +1,98 @@
+{
+  "version": 3,
+  "tarea": "TASK-228",
+  "pr": 10,
+  "sha": "abc102390d987a3b4af4e919cf45f5f741a0844a",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 2,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "I1",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/init/inventario.rs",
+        "linea": 732,
+        "descripcion": "Ningun test cubre la rama sin-versionar real: con la mutacion, todo versionar sale cambia-al-iniciar y doctor cambiaria el arreglo git commit por tc2-init en un repo sin versionar, con toda la suite en verde; queda sin proteger la decision de no relajar avisos ciertos.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "let motivo = if sin_versionar {",
+          "mutacion": "let motivo = if false {",
+          "test": "falta un test en tests/init.rs o tests/doctor.rs con config o .gitignore modificados sin commit que espere motivo=sin-versionar (hoy pasan --test init, --test doctor y --lib init)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "I2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/migrar/aplicar.rs",
+        "linea": 113,
+        "descripcion": "Ningun test fija el calculo de exclude_worktrees: con true, la vuelta atras de una migracion fallida borraria una linea /.taskcodetwo/worktrees/ que la persona ya tenia, y toda la suite de migrar y actualizar_proyecto sigue en verde (con false, tambien).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "exclude_worktrees: !git::rama::esta_excluida(g, principal, NOMBRE, EXCLUDE_WORKTREES)?,",
+          "mutacion": "exclude_worktrees: true,",
+          "test": "falta el analogo de exclude_previo_no_se_toca para la linea de worktrees (hoy pasan --lib migrar y --test actualizar_proyecto)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "N1",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/migrar/aplicar.rs",
+        "linea": 673,
+        "descripcion": "vuelta_atras quita tambien la linea de worktrees, pero los mensajes DESHACER_A_MANO y MARCADOR_INVALIDO solo mandan quitar /tareas/ segun exclude_tareas: quien deshace a mano deja la linea.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "migracion que falla con la vuelta atras parada y un marcador con exclude_worktrees true",
+            "seguir el diagnostico DESHACER_A_MANO de i18n/catalogo/actualizar.rs:300"
+          ],
+          "fallo_esperado": "/.taskcodetwo/worktrees/ se queda en .git/info/exclude, aunque la vuelta atras automatica la habria quitado"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "N2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/git/rama.rs",
+        "linea": 326,
+        "descripcion": "El comentario dice que excluir_todas es el unico sitio que escribe LINEAS_EXCLUDE, pero excluir_worktrees (rama.rs:235, tc2 start) sigue escribiendo la de worktrees con su propio format! de CARPETA_WORKTREES.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "buscar escrituras de info/exclude: excluir_todas y excluir_worktrees en git/rama.rs"
+          ],
+          "fallo_esperado": "hay dos sitios que escriben la linea de worktrees, no uno como dice el comentario"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
