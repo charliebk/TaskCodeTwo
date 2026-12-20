@@ -50,6 +50,7 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 ## Autorrevision
 
 - 4D — adae2944: helper buscado (Resumen::poner_en reutilizado en Salida::con_hermano_json; un unico Salida::con_avisos), usos buscados (consumidores de stderr en plugin, docs, .github y scripts; tests que contaban lineas de stdout), criterios citados (1, 2, friccion 14), 5 tests mutados
+- 4D ronda 2 — 1613d9d7: helper buscado (con_hermano_json reutilizado con quitar_hermano_json, sin segundo camino), usos buscados (llamadas a con_avisos en start y docs que citan stderr), criterios citados (I1, I2, M1, M2, M4, M5), 3 tests mutados
 
 ## Transiciones
 
