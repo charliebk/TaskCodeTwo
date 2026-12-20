@@ -48,6 +48,10 @@ Reformulacion de Carlos (2026-12-17): el panel va en Vue y entra antes de la 2.0
 - [ ] Seguridad: escucha solo en 127.0.0.1 con token, no escribe nada en el repo ni en la rama de estado y no expone secretos
 - [ ] Puerto: sin puerto fijo; cada arranque toma uno libre (127.0.0.1:0 o rango con reintento), deja URL, puerto y pid en el estado propio del proyecto (.git/taskcodetwo/), un segundo arranque en el mismo proyecto reutiliza o avisa del panel vivo y dos proyectos nunca chocan; `--puerto N` solo como opcion
 
+## Autorrevision
+
+- 4D — ed950458: helper buscado, usos buscados, criterios citados, 0 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
