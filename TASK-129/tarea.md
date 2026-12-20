@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "adr"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-129-f11-1-adr-panel-web-de-tc2-servidor-loca"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:seguridad", "puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:seguridad", "puertas-seguridad:palabra:token"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: [], regla: null, reglas: ["M05", "S09", "S11", "S12", "S14"], senales: ["puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:seguridad", "puertas-seguridad:palabra:token"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:docs/adr/F11-1-panel-web.md", "desviacion:docs/adr/README.md"]}
 estimacion:
   calculada: "2026-12-20T00:44:34Z"
   nivel: "repo"
@@ -59,3 +59,4 @@ Reformulacion de Carlos (2026-12-17): el panel va en Vue y entra antes de la 2.0
 | 2026-12-19T19:48:02Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T00:44:18Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T00:44:34Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T01:30:10Z | review | automatico | agente | 0.1.0-rc.1 |
