@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-129 (en curso), TASK-180b (en diseño)
-- **Listas para empezar:** TASK-226, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-228, TASK-229, TASK-231, TASK-232, TASK-233, TASK-234
+- **Listas para empezar:** TASK-226, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-228, TASK-229, TASK-231, TASK-232, TASK-233, TASK-234, TASK-235
 - **Hitos sin título:** H0
 
 ## En curso
@@ -165,7 +165,7 @@ flowchart TD
 
 ## H0
 
-83 de 98 terminadas.
+83 de 99 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -184,6 +184,7 @@ flowchart TD
 | 271 | TASK-232 | fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225) | — | lista para empezar | — |
 | 272 | TASK-233 | fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225) | — | lista para empezar | — |
 | 273 | TASK-234 | fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) | — | lista para empezar | — |
+| 274 | TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | TASK-180a | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -202,6 +203,7 @@ flowchart TD
   T232["TASK-232 · fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225)"]:::lista
   T233["TASK-233 · fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225)"]:::lista
   T234["TASK-234 · fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225)"]:::lista
+  T235["TASK-235 · check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b)"]:::lista
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::borde
   T180a["TASK-180a"]:::terminada
@@ -211,6 +213,7 @@ flowchart TD
   T092 --> T222
   T129 --> T223
   T229 --> T230
+  T180a --> T235
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
