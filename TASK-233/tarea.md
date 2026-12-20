@@ -47,6 +47,10 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — cdbbb66e: helper buscado (fila_de_coste extraida de aplicar_a, tokens_de y ENTERO_SEGURO reutilizados, tokens_json), usos buscados (TIPOS, Carril::declarado, terminar_en, tests que comparan la salida de finish), criterios citados (1, 2), 9 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
