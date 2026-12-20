@@ -7,8 +7,8 @@ sprint: 0
 etiquetas: ["uso-real"]
 complejidad: null
 carril: "fix"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada por decision de Carlos (2026-12-19) en TASK-231 (a), TASK-232 (b), TASK-233 (c) y TASK-234 (d), segun la seccion Troceo de su plan"
 plan_aprobado: false
 rama: "fix/task-225-fricciones-de-tc2-encontradas-en-su-uso"
 asignado_a: null
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-19"
-actualizado: "2026-12-19"
+actualizado: "2026-12-20"
 dependencias: []
 ---
 ## Objetivo
@@ -56,3 +56,4 @@ Corregir los fallos y fricciones que salieron al desarrollar TaskCodeTwo con el 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-19T22:36:40Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T00:47:16Z | descartar | automatico | agente | 0.1.0-rc.1 |
