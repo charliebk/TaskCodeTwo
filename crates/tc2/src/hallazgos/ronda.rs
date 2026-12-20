@@ -9,7 +9,9 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use super::{AceptadoDe, Dictamen, VERSION, celdas, dictamen_publicado, fila, ronda_de_titulo};
+use super::{
+    AceptadoDe, Dictamen, InformeTarea, VERSION, celdas, dictamen_publicado, fila, ronda_de_titulo,
+};
 
 /// Como se revisa esta ronda.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -221,6 +223,43 @@ pub fn anterior(check: &CheckRun, aceptados: Vec<AceptadoDe>) -> Option<Anterior
     })
 }
 
+/// La ronda anterior de una revision local (TASK-232, friccion 15 de
+/// TASK-225), sacada de los informes guardados de la tarea
+/// (`TASK-NNN/revision/revision-ia-<sha12>.json`) en vez de los check-runs:
+/// la misma regla que [`anterior`] y [`elegir`] (solo `rojo` o `verde`, un
+/// SHA valido, solo los abiertos; una ronda `ligera` no sirve de base y deja
+/// `ligera_pendiente` si es de la ronda de la base o posterior). De varios en
+/// la ronda mas alta, el ultimo de la lista. `(None, false)` sin ninguno.
+pub fn anterior_local(informes: &[InformeTarea]) -> (Option<Anterior>, bool) {
+    let ligera = |i: &InformeTarea| modo_de_resumen(&i.resumen) == Some(Modo::Ligera);
+    let base = informes
+        .iter()
+        .filter(|i| {
+            matches!(i.veredicto, Dictamen::Rojo | Dictamen::Verde)
+                && crate::git::es_sha(&i.sha)
+                && !ligera(i)
+        })
+        .max_by_key(|i| i.ronda);
+    let Some(b) = base else {
+        return (None, false);
+    };
+    let ligera_pendiente = informes.iter().any(|i| ligera(i) && i.ronda >= b.ronda);
+    (
+        Some(Anterior {
+            ronda: b.ronda,
+            sha: b.sha.clone(),
+            dictamen: b.veredicto,
+            abiertos: b
+                .aceptados
+                .iter()
+                .filter(|a| a.abierto())
+                .cloned()
+                .collect(),
+        }),
+        ligera_pendiente,
+    )
+}
+
 /// La ronda siguiente a `anterior` (F6-6, decisiones 4 a 6 del plan de
 /// TASK-052), con `cambiados` los ficheros del diff desde el commit
 /// anterior, `tope` el tope efectivo de rondas y `ligera_pendiente` si desde
@@ -412,6 +451,55 @@ mod tests {
 
     fn ids(v: &[AceptadoDe]) -> Vec<&str> {
         v.iter().map(|x| x.hallazgo.id.as_str()).collect()
+    }
+
+    fn informe(
+        sha: &str,
+        ronda: u32,
+        v: Dictamen,
+        resumen: &str,
+        ab: Vec<AceptadoDe>,
+    ) -> InformeTarea {
+        InformeTarea::nuevo("TASK-001", (1, sha, ronda), ("failure", v), resumen, ab).local()
+    }
+
+    /// TASK-232, criterio 2 (unitario): la ronda anterior local sale del
+    /// informe guardado de la ronda mas alta, con la misma regla que la del
+    /// check: solo `rojo` o `verde` con SHA, solo los abiertos; una `ligera`
+    /// no es base y deja `ligera_pendiente`; sin informes, nada.
+    #[test]
+    fn la_ronda_anterior_local_sale_de_los_informes_guardados() {
+        assert_eq!(anterior_local(&[]), (None, false));
+        let (sa, sb, sc) = ("a".repeat(40), "b".repeat(40), "c".repeat(40));
+        let abierto = a("I1", "IMPORTANTE", "src/x.rs");
+        let r1 = informe(&sa, 1, Dictamen::Rojo, "", vec![abierto.clone()]);
+        // Una ronda 2 incompleta no es base: la ronda 1 sigue siendo la anterior.
+        let inc = informe(&sb, 2, Dictamen::Incompleta, "", vec![]);
+        let (p, lp) = anterior_local(&[r1.clone(), inc]);
+        let p = p.unwrap_or_else(|| panic!("sin anterior"));
+        assert_eq!(
+            (p.ronda, p.sha.as_str(), p.dictamen),
+            (1, sa.as_str(), Dictamen::Rojo)
+        );
+        assert_eq!((ids(&p.abiertos), lp), (vec!["I1"], false));
+        // La ronda mas alta gana al orden de la lista; un sha que no es SHA no vale.
+        let r2 = informe(&sb, 2, Dictamen::Verde, "", vec![]);
+        let mala = informe("zz", 9, Dictamen::Rojo, "", vec![abierto]);
+        let (p, _) = anterior_local(&[r2, r1.clone(), mala]);
+        assert_eq!(
+            p.map(|p| (p.ronda, p.sha, p.abiertos.len())),
+            Some((2, sb.clone(), 0))
+        );
+        // Una ligera de la ronda de la base: no es base y pone `ligera_pendiente`.
+        let ligera = informe(
+            &sc,
+            1,
+            Dictamen::Verde,
+            "Ronda 1 (ligera): sin modelo\n",
+            vec![],
+        );
+        let (p, lp) = anterior_local(&[r1, ligera]);
+        assert_eq!((p.map(|p| p.sha), lp), (Some(sa), true));
     }
 
     /// F6-6, criterio 2 (unitario): las reglas de la decision de la ronda

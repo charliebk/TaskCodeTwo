@@ -1066,6 +1066,24 @@ fn las_subordenes_analizan_sus_opciones_igual() {
         (&["ronda", "--anotaciones"], "falta-valor"),
         (&["ronda", "--salida", "d"], "sin-rutas"),
         (&["ronda", "--rutas", "r"], "sin-salida"),
+        // TASK-232: `--local` pide `--tarea` y no se mezcla con los check-runs.
+        (
+            &["ronda", "--local", "--salida", "d"],
+            "local-con-tarea-sin-check-runs",
+        ),
+        (
+            &[
+                "ronda",
+                "--local",
+                "--tarea",
+                "TASK-001",
+                "--check-runs",
+                "c",
+                "--salida",
+                "d",
+            ],
+            "local-con-tarea-sin-check-runs",
+        ),
         (&["ronda", "--tarea", "no vale"], "id-invalido"),
         (&["ronda", "--origen", "x"], "origen-invalido"),
         (&["desde", "--raro", "x"], "argumento-desconocido"),

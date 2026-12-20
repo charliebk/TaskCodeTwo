@@ -31,14 +31,30 @@ pub fn ficheros_de_rama(
     base: &str,
     rama: &str,
 ) -> Paso<BTreeSet<String>> {
-    let rango = format!("{base}...{rama}");
-    let s = exigir(
-        git,
-        dir,
-        op,
-        Subcomando::Diff,
-        &["--name-only", "-z", "--no-renames", &rango, "--"],
-    )?;
+    nombres_del_diff(git, dir, op, &[&format!("{base}...{rama}")])
+}
+
+/// Los ficheros que cambian de `desde` a `hasta` (dos puntos, sin
+/// `merge-base`: `desde` puede ser un arbol, como el que da
+/// `hallazgos desde`), con las mismas reglas que [`ficheros_de_rama`]
+/// (TASK-232: la ronda local).
+pub fn ficheros_entre(
+    git: &Git,
+    dir: &Path,
+    op: &str,
+    desde: &str,
+    hasta: &str,
+) -> Paso<BTreeSet<String>> {
+    nombres_del_diff(git, dir, op, &[desde, hasta])
+}
+
+/// `git diff --name-only -z --no-renames <rango> --`: la regla unica de los
+/// nombres de [`ficheros_de_rama`] y [`ficheros_entre`].
+fn nombres_del_diff(git: &Git, dir: &Path, op: &str, rango: &[&str]) -> Paso<BTreeSet<String>> {
+    let mut args = vec!["--name-only", "-z", "--no-renames"];
+    args.extend_from_slice(rango);
+    args.push("--");
+    let s = exigir(git, dir, op, Subcomando::Diff, &args)?;
     Ok(s.split('\0')
         .filter(|r| !r.is_empty())
         .map(str::to_owned)
