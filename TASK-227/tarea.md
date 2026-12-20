@@ -7,7 +7,7 @@ sprint: 9
 etiquetas: []
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-227-f9-3-parte-b-aplicar-y-deshacer-la"
@@ -64,6 +64,15 @@ Verificacion rapida en verde en 484966c3 (2562 s), ad0e2e01 (2304 s) y cd67c8dc 
 - 4D ronda 2 — ad0e2e01: helper buscado, usos buscados, criterios citados, 6 tests mutados
 - 4D ronda 3 — cd67c8dc: helper buscado, usos buscados, criterios citados, 2 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 74 | 29 | 0.40 | 0.60 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 110 | 74 | 0.67 | 0.33 |
+| total | 95 | 184 | 89 | 0.48 | 0.52 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -72,3 +81,4 @@ Verificacion rapida en verde en 484966c3 (2562 s), ad0e2e01 (2304 s) y cd67c8dc 
 | 2026-12-20T01:07:04Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T03:14:33Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T04:29:02Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T06:33:03Z | finish | automatico | persona | 0.1.0-rc.1 |
