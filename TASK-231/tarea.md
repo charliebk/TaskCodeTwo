@@ -45,7 +45,24 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado (parte a de la antigua TASK-225, fricciones de salida):
+- `Salida::con_avisos` (lib.rs) es el unico punto de salida de avisos: con codigo 0 van a stdout tras la linea de contrato o, con `--json`, a `avisos_persona` (siempre en espanol); con fallo, a stderr. Lo usan new, import, start y transiciones, finish, desinstalar, init, next, status, board, espejo y confiar.
+- `auto` sobre una terminada da `sin-cambios motivo=terminada`, codigo 0, antes de mirar worktree o rama.
+- `GUARDA` lleva el motivo real.
+- `auto` no abre el PR sin la linea 4D de autorrevision (`rechazada motivo=sin-autorrevision-4d`).
+- Adenda al ADR F1-4 con tres excepciones: status line, hook de `verificar` y `roadmap` en texto (su stdout es el documento).
+
+Verificacion rapida en verde: 2921 s (adae2944) y 2732 s (1613d9d7).
+
+Revision (rust-wasm-reviewer, opus):
+- R1 (adae2944): 0 CRITICO, 2 IMPORTANTE, 5 MENOR.
+  - I1: clave `avisos_persona` duplicada en `start --json`. Corregido: se funden en una clave.
+  - I2: el atajo `terminada` sin test que lo fije. Corregido con el test del worktree sin rama.
+  - M1, M2, M4, M5 y salto de linea final: corregidos.
+  - M3 (test de `finish` por el binario): aceptado, `finish` real necesita token de persona y plataforma.
+- R2 (1613d9d7): verde, con 1 MENOR aceptado sin corregir. R2-M1: `quitar_hermano_json` corta lo que siga a `avisos_persona` si no es la ultima clave. Hoy nadie llama a `con_avisos` tras `poner_en`, asi que no ocurre. Pasa como nota a la TASK-232.
+
+Desviaciones aceptadas por la revision: roadmap en texto con avisos en stderr, `avisos_persona` en espanol, claves anexadas sin reordenar y dobles de agente que anotan la autorrevision.
 
 ## Autorrevision
 
