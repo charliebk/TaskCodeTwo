@@ -527,6 +527,12 @@ mod tests {
         for exigencia in [
             "`tc2 hallazgos veredicto",
             "`tc2 review TASK-NNN --informe",
+            // TASK-232: la segunda ronda local lleva la ronda y los abiertos.
+            "`tc2 hallazgos ronda --tarea TASK-NNN --local",
+            "`tc2 hallazgos abiertos --ronda",
+            "prompt --abiertos`",
+            "`validar --abiertos`",
+            "`--ronda <ronda>/ronda.json`",
             "distinto del que implemento",
             "nunca merges",
         ] {
