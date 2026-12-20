@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-226 (en diseño), TASK-227 (en diseño), TASK-129 (en curso), TASK-228 (en diseño), TASK-229 (en diseño), TASK-230 (en diseño), TASK-231 (en diseño), TASK-232 (en diseño), TASK-233 (en diseño), TASK-234 (en diseño)
-- **Listas para empezar:** TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-235
+- **En marcha:** TASK-226 (en diseño), TASK-227 (en diseño), TASK-129 (en curso), TASK-228 (en diseño), TASK-229 (en diseño), TASK-230 (en diseño), TASK-231 (en diseño), TASK-232 (en diseño), TASK-233 (en diseño), TASK-234 (en diseño), TASK-235 (en diseño)
+- **Listas para empezar:** TASK-194, TASK-197, TASK-198, TASK-205, TASK-214
 - **Hitos sin título:** H0
 
 ## En curso
@@ -60,6 +60,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | TASK-232 | fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225) | — | H0 | — |
 | TASK-233 | fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225) | — | H0 | — |
 | TASK-234 | fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) | — | H0 | — |
+| TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | — | H0 | TASK-180a |
 
 ## En revisión
 
@@ -191,7 +192,7 @@ flowchart TD
 | 270 | TASK-232 | fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225) | — | en diseño | — |
 | 271 | TASK-233 | fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225) | — | en diseño | — |
 | 272 | TASK-234 | fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) | — | en diseño | — |
-| 273 | TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | TASK-180a | lista para empezar | — |
+| 273 | TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | TASK-180a | en diseño | — |
 | 274 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | espera a TASK-235 | — |
 | 275 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 
@@ -211,7 +212,7 @@ flowchart TD
   T232["TASK-232 · fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225)"]:::marcha
   T233["TASK-233 · fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225)"]:::marcha
   T234["TASK-234 · fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225)"]:::marcha
-  T235["TASK-235 · check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b)"]:::lista
+  T235["TASK-235 · check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b)"]:::marcha
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::espera
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T092["TASK-092"]:::borde
