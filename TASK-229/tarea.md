@@ -45,7 +45,13 @@ Troceo de TASK-210 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte b del troceo de TASK-210: `tc2 doctor` (hallazgo `estado worktree`), `tc2 status` y `tc2 board` (clave `tareas-sin-guardar=N` y aviso por stderr) avisan cuando el worktree de estado `tareas/` tiene cambios sin guardar, con un arreglo no destructivo: `git --literal-pathspecs -C <carpeta> restore --worktree -- <rutas>` solo para ficheros borrados (como mucho 20) y `git -C <carpeta> status` para el resto; nunca confirma, borra ni toca ficheros nuevos. Si git falla o falta la carpeta, doctor da `no-comprobado` y status/board siguen sin avisar. Unificada la busqueda de la carpeta montada (`carpeta_montada`, antes copiada en roadmap). Guias es/en avisan de no volver a un commit anterior a usar `tc2` con `tareas/` montado (siguen en 100 lineas). Decision de Carlos: el aviso sale tambien en status y board.
+
+Revision por pares (opus, independiente, reproduciendo en clon):
+- Ronda 1 (3e8602da): 0-1-6. H1 IMPORTANTE: `git restore` trata las rutas como patrones y restaurar `notas[1].md` pisaba `notas1.md` editado a mano (reproducido). H3-H7 MENOR (tests del fallo de git, borde de 20, aserción muerta, borrado preparado en el indice, carpeta `tareas/` borrada entera). Corregidos en d3008594. H2 MENOR (mas de 20 borrados solo propone `git status`) aceptado: el arreglo no cambia, los textos ya no prometen mas.
+- Ronda 2 (d3008594): todos cerrados; 1 MENOR nuevo aceptado sin corregir (ciclo corto): R2-1 el aviso y las guias escriben "hasta 20" a mano en vez de `MAX_RESTAURAR`.
+
+Verificacion rapida en verde en 3e8602da (2526 s) y d3008594 (2578 s). Mutantes: 5 + 6 del implementador y 4 del revisor, todos en rojo.
 
 ## Autorrevision
 
