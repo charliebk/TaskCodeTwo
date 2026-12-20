@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "tarea": "TASK-229",
+  "pr": 11,
+  "sha": "d3008594ccf7a532a9be7b114189933fb5978ed0",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 1; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 1 | 1 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R2-1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/i18n/catalogo/tablero.rs",
+        "linea": 81,
+        "descripcion": "El aviso escribe 'hasta 20 ficheros' a mano en vez de interpolar MAX_RESTAURAR: si cambia la constante, el texto miente y ningun test lo detecta.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "MAX_RESTAURAR = 10 y 15 borrados",
+          "esperado": "el aviso dice 'hasta 10 ficheros' (y el arreglo solo manda a revisar)",
+          "obtenido": "el aviso dice 'hasta 20 ficheros'"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
