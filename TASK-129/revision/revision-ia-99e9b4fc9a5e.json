@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-129",
+  "pr": 7,
+  "sha": "99e9b4fc9a5e9a38f330d63d85becff7bcaa8ddb",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 2; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 3 | 2 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "N1",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-1-panel-web.md",
+        "linea": 90,
+        "descripcion": "La seccion de frescura dice que generado lleva la fecha de la ultima sincronizacion, pero la fila generado del contrato solo lista instante, sha de estado y sha de develop, y no nombra su dueno (estado::sincronizado_en, lectura.rs:232).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Fila generado del contrato v1 frente a la l. 174-175 del ADR",
+          "esperado": "generado incluye la fecha de ultima sincronizacion con dueno estado::sincronizado_en",
+          "obtenido": "generado = instante, sha de la rama de estado y sha de develop, dueno solo panel::datos"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "N2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-1-panel-web.md",
+        "linea": 169,
+        "descripcion": "Dice que estado::leer lee la rama de estado local, pero con origin lee refs/remotes/origin/taskcodetwo/tareas (lectura.rs:149-153); confunde y deja ambigua la ref de la clave de cache.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "estado::leer en un clon con remoto origin",
+          "esperado": "refs/heads/taskcodetwo/tareas (la rama local, segun el ADR)",
+          "obtenido": "refs/remotes/origin/taskcodetwo/tareas (lectura_de, lectura.rs:149-153)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "N3",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-1-panel-web.md",
+        "linea": 95,
+        "descripcion": "La fila Bloqueadas promete tres causas incluida la pausa con su nota, pero el dueno de bloqueadas[] solo nombra Situacion::orden y situacion ampliado; Ficha solo tiene en_pausa: bool y la nota (## Retomada) no tiene dueno declarado.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Tarea lista sin dependencias pendientes y en pausa con nota en ## Retomada",
+          "esperado": "Sale en bloqueadas[] con falta = su nota de pausa, con un dueno nombrado en el contrato",
+          "obtenido": "El contrato no nombra fuente para la pausa ni para su nota; Ficha (situacion.rs:20-37) no la expone"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
