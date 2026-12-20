@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-129 (en curso), TASK-180b (en diseño), TASK-210 (en diseño), TASK-225 (en diseño)
-- **Listas para empezar:** TASK-226, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-228
+- **Listas para empezar:** TASK-226, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-228, TASK-229
 - **Hitos sin título:** H0
 
 ## En curso
@@ -167,7 +167,7 @@ flowchart TD
 
 ## H0
 
-83 de 94 terminadas.
+83 de 95 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -182,6 +182,7 @@ flowchart TD
 | 266 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | espera a TASK-129 | — |
 | 268 | TASK-225 | Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) | — | en diseño | — |
 | 269 | TASK-228 | doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210) | — | lista para empezar | — |
+| 270 | TASK-229 | doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210) | — | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -196,6 +197,7 @@ flowchart TD
   T223["TASK-223 · Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes"]:::espera
   T225["TASK-225 · Fricciones de tc2 encontradas en su uso real (TASK-040b a 224)"]:::marcha
   T228["TASK-228 · doctor parte a: ok en exclude, gitignore y versionar tras migrar (troceo de TASK-210)"]:::lista
+  T229["TASK-229 · doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210)"]:::lista
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::borde
   T180a["TASK-180a"]:::terminada

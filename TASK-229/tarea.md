@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-229"
+titulo: "doctor parte b: aviso del worktree de estado con cambios sin guardar (troceo de TASK-210)"
+tipo: "fix"
+sprint: 0
+etiquetas: ["cli", "doctor"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-229-doctor-parte-b-aviso-del-worktree-de"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-20T00:46:06Z"
+  nivel: "repo"
+  n: 239
+  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
+  total: [95, 144]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-20"
+actualizado: "2026-12-20"
+dependencias: []
+---
+## Objetivo
+
+Troceo de TASK-210 por decision de Carlos (2026-12-19). Plan de referencia: el plan-final de TASK-210, seccion Troceo. Parte 210b: criterios 2 y 3 de TASK-210. Decision de Carlos: el aviso sale tambien en status y board, no solo en doctor.
+
+## Criterios de aceptacion
+
+- [ ] tc2 doctor, tc2 status y tc2 board avisan con un arreglo no destructivo cuando el worktree de estado tiene cambios sin guardar, p. ej. un fichero borrado (test)
+- [ ] docs/guia.md y docs/guia.en.md avisan de no cambiar el principal a un commit anterior a la migracion con tareas/ montado, con el test de referencia.rs ajustado si aplica
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
