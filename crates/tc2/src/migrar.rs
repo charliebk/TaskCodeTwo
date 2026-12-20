@@ -1979,6 +1979,7 @@ mod tests {
             formato2: None,
             estado: None,
             completa,
+            exclude_worktrees: false,
         };
         m.escribir(&r.join(".git")).unwrap();
         marcador::ruta(&r.join(".git"))

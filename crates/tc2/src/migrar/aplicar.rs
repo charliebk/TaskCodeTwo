@@ -19,11 +19,11 @@ use crate::contrato::{Informe, Resultado};
 use crate::estado::Cerrojo;
 use crate::git::remoto::{consultar_remoto, informe_publicacion, publicar};
 use crate::git::{self, ESPERAS_PUSH, Git, RamaPropia, Subcomando};
+// Las lineas de `info/exclude` que escribe el montaje de `tareas/` salen de
+// la lista unica de `huella` (TASK-228).
+use crate::huella::{EXCLUDE_TAREAS, EXCLUDE_WORKTREES};
 use crate::i18n::catalogo::actualizar as txt;
 use crate::i18n::{Mensaje, Texto};
-
-/// La linea de `info/exclude` que monta `tareas/` (parte d).
-const EXCLUDE_TAREAS: &str = "/tareas/";
 
 /// Por que no se aplica `plan` con el hash `esperado`, en este orden:
 /// `plan-distinto` (el plan recalculado ya no es el simulado: las
@@ -108,6 +108,7 @@ pub(super) fn ejecutar(
         formato2: None,
         estado: None,
         completa: false,
+        exclude_worktrees: !git::rama::esta_excluida(g, principal, NOMBRE, EXCLUDE_WORKTREES)?,
     };
     let hecho = hasta_fijar(g, principal, comun, plan, base, config_2, &mut m)
         .and_then(|()| cambiar_y_montar(g, principal, cerrojo, &m));
@@ -667,6 +668,10 @@ pub(super) fn vuelta_atras(
         git::rama::quitar_exclusion(g, principal, NOMBRE, EXCLUDE_TAREAS)
             .map_err(|i| ("exclude", i))?;
     }
+    if m.exclude_worktrees {
+        git::rama::quitar_exclusion(g, principal, NOMBRE, EXCLUDE_WORKTREES)
+            .map_err(|i| ("exclude", i))?;
+    }
     borrar_cache_subtree(comun).map_err(|i| ("subtree-cache", i))?;
     marcador::borrar_carpeta(comun).map_err(|i| ("marcador", i))
 }
@@ -750,6 +755,7 @@ mod tests {
             formato2: formato2.map(str::to_owned),
             estado: estado.map(str::to_owned),
             completa: false,
+            exclude_worktrees: false,
         }
     }
 
@@ -847,6 +853,26 @@ mod tests {
             assert_eq!(std::fs::read_to_string(&exclude).unwrap(), queda);
             assert_eq!(marcador::leer(&comun).unwrap(), None);
             assert!(!marcador::ruta(&comun).parent().unwrap().exists());
+        }
+    }
+
+    /// TASK-228: la linea de worktrees de `info/exclude` se quita solo si el
+    /// marcador dice que el montaje la anadio.
+    #[test]
+    fn exclude_de_worktrees_solo_si_la_anadio() {
+        let (d, g) = repo_016("aplicar-exclude-wt");
+        let r = d.join("repo");
+        let comun = r.join(".git");
+        let exclude = comun.join("info").join("exclude");
+        let inicial = "a\n/.taskcodetwo/worktrees/\n/tareas/\nb";
+        for (anadio, queda) in [(false, "a\n/.taskcodetwo/worktrees/\nb"), (true, "a\nb")] {
+            std::fs::create_dir_all(exclude.parent().unwrap()).unwrap();
+            std::fs::write(&exclude, inicial).unwrap();
+            let mut m = marcador(None, None, true);
+            m.exclude_worktrees = anadio;
+            m.escribir(&comun).unwrap();
+            vuelta_atras(&g, &r, &comun, &m).unwrap();
+            assert_eq!(std::fs::read_to_string(&exclude).unwrap(), queda);
         }
     }
 

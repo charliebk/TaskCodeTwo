@@ -312,7 +312,7 @@ pub(super) fn plan(op: &Opciones, c: &Contexto<'_>, v: &mut Vec<Accion>) -> Resu
         let texto = String::from_utf8_lossy(&bytes);
         if huella::LINEAS_GITIGNORE
             .iter()
-            .any(|l| texto.lines().any(|x| x.trim() == *l))
+            .any(|l| texto.lines().any(|x| huella::misma_linea(x, l)))
         {
             v.push(
                 Accion::nueva(t(&gitignore), "gitignore", "taskcodetwo", Decision::Persona)

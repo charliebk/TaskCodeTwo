@@ -11,6 +11,7 @@ use super::{
     nombre_de_rama, worktree_relativo, worktrees,
 };
 use crate::contrato::{Informe, Resultado, corto};
+use crate::huella;
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::git as txt;
 
@@ -232,7 +233,7 @@ pub(super) fn ruta_texto(op: &str, p: &Path) -> Paso<String> {
 /// Que `git status` del principal no muestre los worktrees de tarea:
 /// `/.taskcodetwo/worktrees/` en `info/exclude` del repo comun (no versionado).
 fn excluir_worktrees(git: &Git, principal: &Path, op: &str) -> Paso<()> {
-    excluir(git, principal, op, &format!("/{CARPETA_WORKTREES}/"))
+    excluir(git, principal, op, huella::EXCLUDE_WORKTREES)
 }
 
 /// `info/exclude` del repo comun de `principal` y su texto (vacio si no
@@ -262,11 +263,7 @@ pub(crate) fn informe_de_fichero(op: &str, fichero: &Path, e: &std::io::Error) -
 /// Si `info/exclude` del repo comun ya tiene `linea`.
 pub(crate) fn esta_excluida(git: &Git, principal: &Path, op: &str, linea: &str) -> Paso<bool> {
     let (_, actual) = leer_exclude(git, principal, op)?;
-    Ok(tiene_linea(&actual, linea))
-}
-
-fn tiene_linea(texto: &str, linea: &str) -> bool {
-    texto.lines().any(|l| l.trim() == linea)
+    Ok(actual.lines().any(|l| huella::misma_linea(l, linea)))
 }
 
 /// `texto` sin las lineas que, sin espacios, son una de `lineas` (la
@@ -310,7 +307,7 @@ pub(crate) fn borrar_propia(
 pub(crate) fn excluir(git: &Git, principal: &Path, op: &str, linea: &str) -> Paso<()> {
     let (fichero, actual) = leer_exclude(git, principal, op)?;
     let error = |e: std::io::Error| informe_de_fichero(op, &fichero, &e);
-    if tiene_linea(&actual, linea) {
+    if actual.lines().any(|l| huella::misma_linea(l, linea)) {
         return Ok(());
     }
     if let Some(info) = fichero.parent() {
@@ -323,6 +320,17 @@ pub(crate) fn excluir(git: &Git, principal: &Path, op: &str, linea: &str) -> Pas
     nuevo.push_str(linea);
     nuevo.push('\n');
     std::fs::write(&fichero, nuevo).map_err(error)
+}
+
+/// Anade a `info/exclude` todas las [`huella::LINEAS_EXCLUDE`] que falten:
+/// lo que escriben `init` y el montaje de `tareas/`. `tc2 start` escribe solo
+/// la de worktrees ([`excluir_worktrees`]), con la misma constante de
+/// `huella`.
+pub(crate) fn excluir_todas(git: &Git, principal: &Path, op: &str) -> Paso<()> {
+    for l in huella::LINEAS_EXCLUDE {
+        excluir(git, principal, op, l)?;
+    }
+    Ok(())
 }
 
 /// Rama y worktree nuevos para una tarea (caso b de F1-3). Repetirlo da

@@ -994,6 +994,38 @@ fn verde_publica_las_dos_ramas_y_pide_pr() {
     publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
 }
 
+/// C1 de TASK-228: tras migrar con `tc2 actualizar`, `tc2 doctor` da `ok` en
+/// `exclude`, `gitignore` y `versionar` (o no dice nada de `versionar`): la
+/// migracion escribe las dos lineas de `info/exclude` y de `.gitignore` que
+/// `init` exige.
+#[test]
+fn doctor_da_ok_tras_migrar() {
+    let f = Fixture::nueva("actualizar-doctor-ok");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let (c, out, err) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--plan", &h, "--config", &ruta],
+    );
+    publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
+    let (_, doctor, _) = correr(&repo, f.entorno(), &["doctor", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&doctor).unwrap();
+    let de = |id: &str| -> Vec<&str> {
+        v["hallazgos"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|h| h["area"] == "instalacion" && h["id"] == id)
+            .map(|h| h["estado"].as_str().unwrap())
+            .collect()
+    };
+    assert_eq!(de("exclude"), ["ok"], "{doctor}");
+    assert_eq!(de("gitignore"), ["ok"], "{doctor}");
+    // `versionar` no sale: con el arbol limpio y nada que cambiar, `init` no
+    // pide versionar nada.
+    assert!(de("versionar").is_empty(), "{doctor}");
+}
+
 /// C1 de TASK-212b: tras un verde, la rama de estado lleva en `legado/`, en
 /// el mismo commit de formato 2 que los `tarea.md`, cada fichero de la
 /// lista (escrita a mano) con el mismo objeto que en la base o, los de
@@ -1909,7 +1941,8 @@ fn exclude_previo_no_se_toca() {
         std::fs::read_to_string(repo.join(".git/taskcodetwo/actualizar/previo.json")).unwrap();
     let m: Value = serde_json::from_str(&texto).unwrap();
     assert_eq!(m["exclude_tareas"], false);
-    // Con el marcador a mano fuera, la migracion entera deja la linea.
+    // Con el marcador a mano fuera, la migracion entera deja la linea y el
+    // montaje anade la de worktrees (TASK-228).
     for rama in ["actualizar/formato-2", "taskcodetwo/tareas"] {
         f.crudo(&repo, &["update-ref", "-d", &format!("refs/heads/{rama}")]);
     }
@@ -1918,13 +1951,39 @@ fn exclude_previo_no_se_toca() {
     publicada(&f, &repo, &h, CLAVES_VERDE, (c, &out, &err));
     assert_eq!(
         std::fs::read_to_string(repo.join(".git/info/exclude")).unwrap(),
-        "x\n/tareas/\n"
+        "x\n/tareas/\n/.taskcodetwo/worktrees/\n"
     );
     assert_eq!(
         f.crudo(&repo, &["status", "--porcelain"]),
         "",
         "{out}{refs}"
     );
+}
+
+/// I2 de la ronda 1 de TASK-228: el marcador dice `exclude_worktrees: false`
+/// si `/.taskcodetwo/worktrees/` ya estaba en `info/exclude` y `true` si no;
+/// asi la vuelta atras (que prueba `exclude_de_worktrees_solo_si_la_anadio`
+/// en `migrar::aplicar`) nunca borra una linea de la persona.
+#[test]
+fn exclude_de_worktrees_previo_no_se_toca() {
+    for (previa, nombre) in [(true, "con-previa"), (false, "sin-previa")] {
+        let f = Fixture::nueva(&format!("actualizar-exclude-wt-{nombre}"));
+        let (repo, ruta, h) = repo_aplicable(&f);
+        let linea = "/.taskcodetwo/worktrees/";
+        if previa {
+            escribir(&repo, ".git/info/exclude", &format!("x\n{linea}\n"));
+        }
+        let args = ["actualizar", "--plan", &h, "--config", &ruta];
+        cortar_tras_fijar(&f, &repo, &args);
+        let texto =
+            std::fs::read_to_string(repo.join(".git/taskcodetwo/actualizar/previo.json")).unwrap();
+        let m: Value = serde_json::from_str(&texto).unwrap();
+        assert_eq!(m["exclude_worktrees"], !previa, "{nombre}");
+        assert_eq!(m["exclude_tareas"], true, "{nombre}");
+        // La linea previa de la persona sigue ahi tras el corte.
+        let exclude = std::fs::read_to_string(repo.join(".git/info/exclude")).unwrap();
+        assert_eq!(exclude.lines().any(|l| l == linea), previa, "{exclude:?}");
+    }
 }
 
 /// IMP-2 de la ronda 1 de TASK-187c: un fallo (`adelantar`) y la vuelta

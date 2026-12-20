@@ -241,6 +241,80 @@ fn legado_no_mira_un_proyecto_016() {
     assert!(legados.is_empty(), "{legados:?}");
 }
 
+/// TASK-228, criterio 2: un proyecto migrado antes del arreglo (solo
+/// `/tareas/` en `exclude` y `.gitignore`, ya versionado) avisa con su
+/// arreglo `tc2-init` en `exclude`, `gitignore` y `versionar`: ningun
+/// `falla` y ningun `sin-versionar` falso.
+#[test]
+fn migrado_antes_del_arreglo_avisa_con_tc2_init() {
+    let f = Fixture::nueva("doctor-228");
+    let (_, clon) = f.remoto_y_clon();
+    f.subir_a_develop(
+        &clon,
+        &[
+            (".taskcode/config.yml", comun::CONFIG_REVISOR),
+            (".gitignore", "/tareas/\n"),
+        ],
+        "config",
+    );
+    let exclude = clon.join(".git/info/exclude");
+    std::fs::create_dir_all(exclude.parent().unwrap()).unwrap();
+    std::fs::write(&exclude, "/tareas/\n").unwrap();
+    assert_eq!(f.crudo(&clon, &["status", "--porcelain"]), "");
+    let g = f.git();
+    let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
+    let aviso = |id: &str, motivo: &str| {
+        let ls = de(&hs, "instalacion", id);
+        assert_eq!(ls.len(), 1, "{id}: {ls:?}");
+        assert!(
+            ls[0].starts_with(&format!("instalacion {id} aviso motivo={motivo} "))
+                && ls[0].ends_with(" arreglo=tc2-init"),
+            "{id}: {ls:?}"
+        );
+    };
+    aviso("exclude", "falta");
+    aviso("gitignore", "falta");
+    aviso("versionar", "cambia-al-iniciar");
+    let malos: Vec<String> = hs
+        .iter()
+        .filter(|h| h.area == "instalacion" && h.estado == Estado::Falla)
+        .map(Hallazgo::linea)
+        .collect();
+    assert!(malos.is_empty(), "{malos:?}");
+    assert!(
+        hs.iter()
+            .all(|h| h.motivo.as_deref() != Some("sin-versionar")),
+        "sin-versionar falso"
+    );
+}
+/// I1 de la ronda 1 de TASK-228: con `.gitignore` modificado sin commit,
+/// `git status` confirma `sin-versionar` y su arreglo es el `git add` y
+/// `git commit`, no `tc2-init`: no se relaja un aviso cierto.
+#[test]
+fn sin_versionar_real_sigue_avisando_con_el_commit() {
+    let f = Fixture::nueva("doctor-228-sin-versionar");
+    let (_, clon) = f.remoto_y_clon();
+    f.subir_a_develop(
+        &clon,
+        &[
+            (".taskcode/config.yml", comun::CONFIG_REVISOR),
+            (".gitignore", "/tareas/\n"),
+        ],
+        "config",
+    );
+    escribir(&clon, ".gitignore", "/tareas/\n/otra/\n");
+    assert!(!f.crudo(&clon, &["status", "--porcelain"]).is_empty());
+    let g = f.git();
+    let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
+    let ls = de(&hs, "instalacion", "versionar");
+    assert_eq!(ls.len(), 1, "{ls:?}");
+    assert!(
+        ls[0].starts_with("instalacion versionar aviso motivo=sin-versionar ")
+            && ls[0].contains(" arreglo=git%20add%20--%20"),
+        "{ls:?}"
+    );
+}
+
 /// (codigo, stdout, stderr) de `tc2 <args>` en `dir`, sin tokens.
 fn tc2(
     f: &Fixture,

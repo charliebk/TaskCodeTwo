@@ -188,23 +188,6 @@ pub(super) fn aplanar(
     Ok(v)
 }
 
-/// El `.gitignore` con `/tareas/`, si no la ignoraba ya: en la 2.0
-/// `tareas/` es el worktree de la rama de estado (ADR F1-1).
-fn con_tareas_ignoradas(gitignore: &str) -> String {
-    let ya = gitignore
-        .lines()
-        .any(|l| matches!(l.trim(), "tareas" | "tareas/" | "/tareas" | "/tareas/"));
-    if ya {
-        return gitignore.to_owned();
-    }
-    let mut s = gitignore.to_owned();
-    if !s.is_empty() && !s.ends_with('\n') {
-        s.push('\n');
-    }
-    s.push_str("/tareas/\n");
-    s
-}
-
 /// Los cuatro commits de la historia sobre `base`, sin escribir ninguna
 /// ref. `plan` es el que dio [`super::planificar`] sobre `base` y
 /// `config_2`, la config de formato 2 ya convertida (`--config`).
@@ -313,7 +296,10 @@ pub fn construir(
         Some(base),
         &codigo,
         &[
-            Cambio::nuevo(".gitignore", con_tareas_ignoradas(&gitignore)),
+            Cambio::nuevo(
+                ".gitignore",
+                crate::huella::con_lineas(&gitignore, &crate::huella::LINEAS_GITIGNORE),
+            ),
             Cambio::nuevo(crate::config::RUTA, config_2),
         ],
         &format!("{ASUNTO_RAMA_FORMATO_2}\n"),
@@ -713,7 +699,7 @@ pub(super) mod tests {
                 &["show", &format!("{}:.gitignore", h.rama_formato2)]
             )
             .unwrap(),
-            "target/\n/tareas/"
+            "target/\n/tareas/\n/.taskcodetwo/"
         );
         assert_eq!(
             sh(
@@ -927,15 +913,28 @@ pub(super) mod tests {
         assert_ne!(distinto.hash(), plan.hash());
     }
 
-    /// `/tareas/` se anade una vez: no se repite si ya estaba (con o sin
-    /// barras) y no pega la linea a la anterior.
+    /// TASK-228: el `.gitignore` del commit de `formato-2` lleva las dos
+    /// lineas de `LINEAS_GITIGNORE`, una vez cada una (con o sin barra
+    /// final) y sin pegarlas a la anterior.
     #[test]
-    fn gitignore_con_tareas() {
-        assert_eq!(con_tareas_ignoradas(""), "/tareas/\n");
-        assert_eq!(con_tareas_ignoradas("target/"), "target/\n/tareas/\n");
-        for ya in ["tareas\n", "x\n tareas/ \n", "/tareas", "/tareas/\n"] {
-            assert_eq!(con_tareas_ignoradas(ya), ya);
+    fn gitignore_con_las_dos_lineas() {
+        use crate::huella::{LINEAS_GITIGNORE as L, con_lineas};
+        assert_eq!(con_lineas("", &L), "/tareas/\n/.taskcodetwo/\n");
+        assert_eq!(
+            con_lineas("target/", &L),
+            "target/\n/tareas/\n/.taskcodetwo/\n"
+        );
+        for ya in [
+            "/tareas\n/.taskcodetwo\n",
+            "x\n /tareas/ \n/.taskcodetwo/\n",
+        ] {
+            assert_eq!(con_lineas(ya, &L), ya);
         }
+        // Sin barra inicial no cuenta como `/tareas/`: se anade.
+        assert_eq!(
+            con_lineas("tareas/\n/.taskcodetwo/\n", &L),
+            "tareas/\n/.taskcodetwo/\n/tareas/\n"
+        );
     }
 
     /// TASK-216, decision 1 de Carlos: la anotacion de la recuperacion se

@@ -126,6 +126,11 @@ pub fn de_accion(a: &Accion) -> Hallazgo {
             h(Estado::Aviso).motivo("falta").arreglo(ARREGLO_INIT)
         }
         Decision::Pendiente => h(Estado::Aviso).motivo(motivo),
+        // Con el arbol limpio, un commit no arregla nada: primero `tc2 init`
+        // cambia los ficheros y despues `init` pide el commit (TASK-228).
+        Decision::Persona if motivo == "cambia-al-iniciar" => {
+            h(Estado::Aviso).motivo(motivo).arreglo(ARREGLO_INIT)
+        }
         Decision::Persona => {
             let x = h(Estado::Aviso).motivo(motivo);
             match &a.orden {

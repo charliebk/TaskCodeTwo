@@ -95,7 +95,50 @@ pub const LINEAS_GITIGNORE: [&str; 2] = ["/tareas/", concat!("/.", nombre!(), "/
 
 /// Lineas que la 2.0 escribe en `info/exclude` (`git::rama::excluir`): los
 /// worktrees de tarea y la rama de estado montada.
-pub const LINEAS_EXCLUDE: [&str; 2] = [concat!("/.", nombre!(), "/worktrees/"), "/tareas/"];
+pub const LINEAS_EXCLUDE: [&str; 2] = [EXCLUDE_WORKTREES, EXCLUDE_TAREAS];
+
+/// La linea de `info/exclude` de los worktrees de tarea (la que escribe
+/// tambien `tc2 start`).
+pub const EXCLUDE_WORKTREES: &str = concat!("/.", nombre!(), "/worktrees/");
+
+/// La linea de `info/exclude` de la rama de estado montada.
+pub const EXCLUDE_TAREAS: &str = "/tareas/";
+
+/// Si dos lineas de `.gitignore` o `exclude` son la misma regla: se comparan
+/// sin espacios y sin la barra final (`/tareas` ya ignora lo mismo que
+/// `/tareas/`). Es la unica regla de "misma linea" (TASK-228): la usan
+/// `init`, `doctor`, `desinstalar`, `actualizar` y el montaje.
+pub(crate) fn misma_linea(a: &str, b: &str) -> bool {
+    let norm = |s: &str| s.trim().trim_end_matches('/').to_owned();
+    norm(a) == norm(b)
+}
+
+/// Lineas de `lineas` que no estan en `texto` segun [`misma_linea`].
+pub(crate) fn faltan(texto: &str, lineas: &[&str]) -> Vec<String> {
+    lineas
+        .iter()
+        .filter(|l| !texto.lines().any(|x| misma_linea(x, l)))
+        .map(|l| (*l).to_owned())
+        .collect()
+}
+
+/// `texto` con las `lineas` que le falten al final, sin tocar el resto: usa
+/// el fin de linea que ya use el texto y no pega la linea a la anterior.
+pub(crate) fn con_lineas(texto: &str, lineas: &[&str]) -> String {
+    let fin = if texto.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut nuevo = texto.to_owned();
+    for l in lineas {
+        if texto.lines().any(|x| misma_linea(x, l)) {
+            continue;
+        }
+        if !nuevo.is_empty() && !nuevo.ends_with('\n') {
+            nuevo.push_str(fin);
+        }
+        nuevo.push_str(l);
+        nuevo.push_str(fin);
+    }
+    nuevo
+}
 
 /// Prefijo de los rulesets que propone `tc2 init` (F1-12 D1a; F1-5 los
 /// llamaba `taskcode-*`).
@@ -162,6 +205,28 @@ mod tests {
             [format!("/{CARPETA_WORKTREES}/"), tareas.clone()]
         );
         assert_eq!(LINEAS_GITIGNORE, [tareas, format!("/.{NOMBRE}/")]);
+    }
+
+    #[test]
+    fn misma_regla_con_o_sin_barra_final() {
+        assert!(misma_linea("/tareas", "/tareas/"));
+        assert!(misma_linea("  /tareas/ ", "/tareas/"));
+        assert!(!misma_linea("/tareas-viejas/", "/tareas/"));
+        // Sin barra inicial no es la misma regla (criterio estricto de init).
+        assert!(!misma_linea("tareas/", "/tareas/"));
+    }
+
+    /// TASK-228: `con_lineas` anade solo las que faltan, respeta el fin de
+    /// linea y no pega la linea a la anterior.
+    #[test]
+    fn con_lineas_anade_las_que_faltan() {
+        let dos = ["/a/", "/b/"];
+        assert_eq!(con_lineas("", &dos), "/a/\n/b/\n");
+        assert_eq!(con_lineas("x", &dos), "x\n/a/\n/b/\n");
+        assert_eq!(con_lineas("/a\n", &dos), "/a\n/b/\n");
+        assert_eq!(con_lineas("/a/\n/b/\n", &dos), "/a/\n/b/\n");
+        assert_eq!(con_lineas("x\r\n", &dos), "x\r\n/a/\r\n/b/\r\n");
+        assert_eq!(faltan("/a\n", &dos), ["/b/"]);
     }
 
     /// C5: las refs propias viven bajo `refs/taskcodetwo/`.
