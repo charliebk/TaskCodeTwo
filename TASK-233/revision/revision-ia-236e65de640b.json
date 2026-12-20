@@ -1,0 +1,95 @@
+{
+  "version": 3,
+  "tarea": "TASK-233",
+  "pr": 15,
+  "sha": "236e65de640be463df1f6c5ffe35820b30cabea1",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 4,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 4 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/terminar/mod.rs",
+        "linea": 113,
+        "descripcion": "El comentario promete las fases en el orden de FASES_TOKENS, pero sacar_tokens las devuelve en el orden dado (y asi se escriben las filas de ## Coste); contradice el comentario de TokensPorFase.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "sacar_tokens([\"TASK-001\", \"--tokens\", \"revision=3,diseno=1\"])",
+          "esperado": "[(\"diseno\", 1), (\"revision\", 3)] segun el comentario",
+          "obtenido": "[(\"revision\", 3), (\"diseno\", 1)]"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/operacion.rs",
+        "linea": 377,
+        "descripcion": "Ningun test fija que un finish repetido sin --tokens no lleve tokens=omitido:ya-terminada; con la condicion quitada la suite de terminar sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "                if !self.tokens.is_empty() {",
+          "mutacion": "                if true {",
+          "test": "finish_en_verde_mergea_termina_y_repetir_converge"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/terminar/mod.rs",
+        "linea": 126,
+        "descripcion": "Ningun test fija que --tokens solo admita diseno, implementacion y revision: aceptar las cinco FASES_TOKENS deja la suite en verde y haria alcanzable sumar a verificacion u operaciones_git.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        let fase = FASES_TOKENS[..3]",
+          "mutacion": "        let fase = FASES_TOKENS[..]",
+          "test": "finish_con_tokens_malos_rechaza_o_omite_y_terminada_no_escribe"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/tarea/coste.rs",
+        "linea": 368,
+        "descripcion": "Ningun test fija la frontera del entero seguro en anotar_tokens_de_finish: con < en vez de <= la lib y terminar siguen en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            .filter(|s| *s <= ENTERO_SEGURO)",
+          "mutacion": "            .filter(|s| *s < ENTERO_SEGURO)",
+          "test": "tokens_de_finish_filas_y_todo_o_nada"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
