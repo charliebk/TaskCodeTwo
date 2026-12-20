@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli", "doctor"]
 complejidad: "media"
 carril: "fix"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-228-doctor-parte-a-ok-en-exclude-gitignore-y"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura"], reglas: ["M03", "S02", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M03"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: [], regla: null, reglas: ["M03", "S09", "S12", "S14"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:crates/tc2/src/migrar.rs", "desviacion:crates/tc2/src/migrar/deshacer.rs"]}
 estimacion:
   calculada: "2026-12-20T06:33:43Z"
   nivel: "repo"
@@ -58,3 +58,4 @@ Troceo de TASK-210 por decision de Carlos (2026-12-19). Plan de referencia: el p
 | 2026-12-20T00:48:28Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T01:05:26Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T06:33:43Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T07:33:03Z | review | automatico | agente | 0.1.0-rc.1 |
