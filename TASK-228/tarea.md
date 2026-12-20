@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli", "doctor"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-228-doctor-parte-a-ok-en-exclude-gitignore-y"
@@ -58,6 +58,15 @@ Verificacion rapida en verde en abc10239 (2389 s) y f2e2e641 (2475 s). Mutantes:
 - 4D — abc10239: helper buscado, usos buscados, criterios citados, 4 tests mutados
 - 4D ronda 2 — f2e2e641: helper buscado, usos buscados, criterios citados, 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 59 | 14 | 0.24 | 0.76 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 36 | 81 | 45 | 0.56 | 0.44 |
+| total | 95 | 141 | 46 | 0.33 | 0.67 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -66,3 +75,4 @@ Verificacion rapida en verde en abc10239 (2389 s) y f2e2e641 (2475 s). Mutantes:
 | 2026-12-20T01:05:26Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T06:33:43Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T07:33:03Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-20T09:03:38Z | finish | automatico | persona | 0.1.0-rc.1 |
