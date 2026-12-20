@@ -49,6 +49,10 @@ Segunda parte de TASK-065 (F9-3), troceada por decision de Carlos (2026-12-19). 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 484966c3: helper buscado, usos buscados, criterios citados, 19 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
