@@ -50,6 +50,7 @@ Troceo de TASK-210 por decision de Carlos (2026-12-19). Plan de referencia: el p
 ## Autorrevision
 
 - 4D — 3e8602da: helper buscado, usos buscados, criterios citados, 5 tests mutados
+- 4D ronda 2 — d3008594: helper buscado, usos buscados, criterios citados, 6 tests mutados
 
 ## Transiciones
 
