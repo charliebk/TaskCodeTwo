@@ -141,6 +141,36 @@ pub(crate) fn md_del_commit(
     Ok(Some(estado.leer(&md)?.unwrap_or_default()))
 }
 
+/// Los informes guardados de la tarea `id` que son [`admitido`] en `modo`,
+/// con la ruta de su JSON, en el orden de las rutas (TASK-232: el recorrido
+/// que comparten [`informes_de_ultima_ronda`] y `tc2 hallazgos ronda
+/// --local`). La ronda sale del JSON, no del nombre: un JSON ilegible no
+/// cuenta.
+pub(crate) fn informes_de_la_tarea(
+    estado: &dyn Estado,
+    id: &str,
+    modo: Modo,
+) -> Result<Vec<(String, InformeTarea)>, Fallo> {
+    // El molde sin sha ni extension: `{id}/revision/revision-ia-`.
+    let molde = ruta(id, "", "");
+    let inicio = molde.trim_end_matches('.');
+    let rutas = estado.rutas();
+    let jsons: Vec<String> = rutas
+        .iter()
+        .filter(|r| r.strip_prefix(inicio).is_some_and(|s| s.ends_with(".json")))
+        .cloned()
+        .collect();
+    Ok(estado
+        .leer_varios(&jsons)?
+        .into_iter()
+        .zip(jsons)
+        .filter_map(|(texto, ruta)| {
+            let i = de_json(texto.as_deref()?)?;
+            admitido(modo, i.origen).then_some((ruta, i))
+        })
+        .collect())
+}
+
 /// Los `.md` de los informes guardados de la tarea `id` en su ronda mas alta
 /// (TASK-055c): todos los empatados en ella (una ronda `ligera` no sube la
 /// ronda), en el orden de sus rutas. La ronda sale del JSON, no del nombre:
@@ -153,31 +183,14 @@ pub(crate) fn informes_de_ultima_ronda(
     id: &str,
     modo: Modo,
 ) -> Result<Vec<String>, Fallo> {
-    // El molde sin sha ni extension: `{id}/revision/revision-ia-`.
-    let molde = ruta(id, "", "");
-    let inicio = molde.trim_end_matches('.');
-    let rutas = estado.rutas();
-    let shas: Vec<&str> = rutas
-        .iter()
-        .filter_map(|r| r.strip_prefix(inicio)?.strip_suffix(".json"))
-        .collect();
-    let jsons: Vec<String> = shas.iter().map(|s| ruta(id, s, "json")).collect();
-    let rondas: Vec<(u32, &str)> = estado
-        .leer_varios(&jsons)?
-        .into_iter()
-        .zip(&shas)
-        .filter_map(|(texto, sha)| {
-            let i = de_json(texto.as_deref()?)?;
-            admitido(modo, i.origen).then_some((i.ronda, *sha))
-        })
-        .collect();
-    let Some(alta) = rondas.iter().map(|(r, _)| *r).max() else {
+    let informes = informes_de_la_tarea(estado, id, modo)?;
+    let Some(alta) = informes.iter().map(|(_, i)| i.ronda).max() else {
         return Ok(Vec::new());
     };
-    let mds: Vec<String> = rondas
+    let mds: Vec<String> = informes
         .iter()
-        .filter(|(r, _)| *r == alta)
-        .map(|(_, s)| ruta(id, s, "md"))
+        .filter(|(_, i)| i.ronda == alta)
+        .map(|(j, _)| format!("{}.md", j.trim_end_matches(".json")))
         .collect();
     Ok(estado
         .leer_varios(&mds)?
@@ -185,7 +198,6 @@ pub(crate) fn informes_de_ultima_ronda(
         .map(Option::unwrap_or_default)
         .collect())
 }
-
 impl Operacion for GuardarRevision {
     fn nombre(&self) -> &str {
         NOMBRE_OP
@@ -259,6 +271,49 @@ mod tests {
             Ok(vec![md_a, String::new()])
         );
         assert_eq!(informes_de_ultima_ronda(&s, "TASK-002", ci), Ok(Vec::new()));
+    }
+
+    /// TASK-232 (criterio 2, unitario): `informes_de_la_tarea` da los
+    /// informes [`admitido`] en el modo, con su ronda y en el orden de las
+    /// rutas: un `origen: local` entra en `Local` y no en `Ci`; uno ilegible
+    /// o de otra tarea, nunca.
+    #[test]
+    fn informes_de_la_tarea_filtra_por_modo_y_ordena() {
+        let mut ficheros: Vec<(String, String)> = Vec::new();
+        for (c, ronda) in [('b', 2), ('a', 1)] {
+            ficheros.extend(guardado("TASK-001", c, ronda));
+        }
+        ficheros.extend(guardado("TASK-002", 'c', 7));
+        for (r, t) in &mut ficheros {
+            if r.contains("revision-ia-bbbbbbbbbbbb.json") {
+                *t = t.replacen('{', "{\n  \"origen\": \"local\",", 1);
+            }
+        }
+        let s = EnMemoria(ficheros.into_iter().collect());
+        let rondas = |modo| {
+            informes_de_la_tarea(&s, "TASK-001", modo)
+                .map(|v| v.into_iter().map(|(r, i)| (r, i.ronda)).collect::<Vec<_>>())
+        };
+        assert_eq!(
+            rondas(Modo::Local),
+            Ok(vec![
+                (
+                    "TASK-001/revision/revision-ia-aaaaaaaaaaaa.json".to_owned(),
+                    1
+                ),
+                (
+                    "TASK-001/revision/revision-ia-bbbbbbbbbbbb.json".to_owned(),
+                    2
+                ),
+            ])
+        );
+        assert_eq!(
+            rondas(Modo::Ci { origen: None }),
+            Ok(vec![(
+                "TASK-001/revision/revision-ia-aaaaaaaaaaaa.json".to_owned(),
+                1
+            )])
+        );
     }
 
     /// TASK-209b (unitario): el informe de un commit sale solo de la ruta de

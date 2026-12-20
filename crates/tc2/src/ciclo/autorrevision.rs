@@ -209,7 +209,10 @@ mod tests {
             ("- 4D — e4dd026f: helper buscado", "tests-mutados"),
             ("- 4D — e4dd026f: x5 tests mutados", "numero"),
         ] {
-            let Err(Fallo::Rechazada { motivo, diagnostico }) = anotar(&e, "TASK-001", mala)
+            let Err(Fallo::Rechazada {
+                motivo,
+                diagnostico,
+            }) = anotar(&e, "TASK-001", mala)
             else {
                 unreachable!("{mala} deberia rechazarse")
             };
