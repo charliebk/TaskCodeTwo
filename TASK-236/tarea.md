@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-236-check-carril-parte-b-paso-calcular"
 asignado_a: null
 roles:
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-20"
-actualizado: "2026-12-20"
+actualizado: "2026-12-21"
 dependencias: ["TASK-235"]
 ---
 ## Objetivo
@@ -52,3 +52,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-20T00:49:37Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T03:45:15Z | approve | automatico | persona | 0.1.0-rc.1 |
