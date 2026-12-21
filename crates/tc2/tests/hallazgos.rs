@@ -21,8 +21,10 @@
 //!
 //! F6-6 (TASK-052): `anterior`, `ronda`, `abiertos`, `validar --abiertos` y
 //! `veredicto --ronda` encadenados de la ronda 1 a la 2 sin GitHub (el check
-//! de la ronda 1 volcado como lo da la API). Sin repositorio (`GIT_DIR` a una
-//! ruta que no existe): la configuracion es la del suelo (tope 2).
+//! de la ronda 1 volcado como lo da la API). Sin repositorio (la orden corre en
+//! `CARGO_TARGET_TMPDIR` con `GIT_CEILING_DIRECTORIES` en su carpeta madre, que
+//! es lo que aisla: `tc2` descarta `GIT_DIR` y las demas variables de git del
+//! entorno, por eso ya no se pone): la configuracion es la del suelo (tope 2).
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -39,7 +41,8 @@ fn fixture(nombre: &str) -> PathBuf {
 }
 
 /// Lanza `tc2 hallazgos <args>`; da (codigo, stdout, stderr). Fuera de
-/// cualquier repo (TASK-040b): tc2 no hereda `GIT_DIR`, y sin el techo
+/// cualquier repo (TASK-040b): el aislamiento es el techo
+/// (`GIT_CEILING_DIRECTORIES`; tc2 no hereda `GIT_DIR`), y sin el techo
 /// leia la configuracion de `origin/develop` del repo que contiene `target/`.
 fn hallazgos(args: &[&str]) -> (Option<i32>, String, String) {
     let tmp = Path::new(env!("CARGO_TARGET_TMPDIR"));
@@ -49,7 +52,6 @@ fn hallazgos(args: &[&str]) -> (Option<i32>, String, String) {
         .args(args)
         .current_dir(tmp)
         .env("GIT_CEILING_DIRECTORIES", techo)
-        .env("GIT_DIR", tmp.join("sin-git"))
         .output()
         .unwrap_or_else(|e| panic!("no se pudo lanzar tc2: {e}"));
     comun::partes(&o)

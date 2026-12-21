@@ -58,6 +58,7 @@ pub struct Tomar {
     pub(crate) dueno: Dueno,
     pendientes: RefCell<Vec<String>>,
     rama: RefCell<Option<String>>,
+    heredada: RefCell<Option<String>>,
     estimacion: RefCell<Option<Estimacion>>,
     progreso: RefCell<Option<crate::progreso::Progreso>>,
     en_curso: RefCell<Option<Vec<crate::solape::EnCurso>>>,
@@ -80,6 +81,7 @@ impl Tomar {
             dueno: Dueno::default(),
             pendientes: RefCell::new(Vec::new()),
             rama: RefCell::new(None),
+            heredada: RefCell::new(None),
             estimacion: RefCell::new(None),
             progreso: RefCell::new(None),
             en_curso: RefCell::new(None),
@@ -120,6 +122,13 @@ impl Tomar {
         &self.commits
     }
 
+    /// La rama que traia la tarea si no era la de su id y la toma la cambio
+    /// por la derivada (TASK-234, friccion 1: partes troceadas con la 0.23
+    /// que heredaron la de su madre); solo de una tarea aun sin empezar.
+    pub fn heredada(&self) -> Option<String> {
+        self.heredada.borrow().clone()
+    }
+
     /// Dependencias sin cumplir del ultimo intento.
     pub fn pendientes(&self) -> Vec<String> {
         self.pendientes.borrow().clone()
@@ -155,6 +164,7 @@ impl Operacion for Tomar {
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
         self.pendientes.borrow_mut().clear();
         *self.rama.borrow_mut() = None;
+        *self.heredada.borrow_mut() = None;
         *self.estimacion.borrow_mut() = None;
         *self.progreso.borrow_mut() = None;
         *self.en_curso.borrow_mut() = None;
@@ -168,10 +178,24 @@ impl Operacion for Tomar {
             ("tomada", &txt::TOMADA),
             &self.dueno,
         )?;
-        let rama = t
-            .rama
-            .clone()
-            .unwrap_or_else(|| crate::alta::rama_de(&t.id, &t.tipo, &t.titulo));
+        let derivada = crate::alta::rama_de(&t.id, &t.tipo, &t.titulo);
+        let rama = t.rama.clone().unwrap_or_else(|| derivada.clone());
+        // Sin empezar y con la rama de otra tarea (una parte troceada con la
+        // 0.23 hereda la de su madre): la suya es la derivada de su id y la
+        // vieja se dice. Empezada con rama ajena no entra: sigue siendo
+        // `rama-invalida` (la rama existe y tiene trabajo). Tampoco una que
+        // ya tuvo un `start` (p. ej. liberada: vuelve a `planificada` con su
+        // rama y su trabajo publicado).
+        let heredada = EMPEZABLES.contains(&t.estado.as_str())
+            && !cuerpo.transiciones().iter().any(|f| f.fase == NOMBRE)
+            && t.rama.is_some()
+            && crate::git::partes_de_rama(&t.id, &rama).is_none();
+        let rama = if heredada {
+            *self.heredada.borrow_mut() = Some(rama);
+            derivada
+        } else {
+            rama
+        };
         *self.rama.borrow_mut() = Some(rama.clone());
         let mia = t
             .asignado_a
@@ -230,7 +254,7 @@ impl Operacion for Tomar {
         *self.estimacion.borrow_mut() = Some(e);
         EN_CURSO.clone_into(&mut t.estado);
         t.asignado_a = Some(self.asignado.clone());
-        if t.rama.is_none() {
+        if t.rama.is_none() || self.heredada().is_some() {
             t.rama = Some(rama);
         }
         // El modo congelado en `plan` (F1-10 decision 5), o `manual`.
@@ -361,6 +385,54 @@ mod tests {
             op.rama().as_deref(),
             Some("feature/task-002-tarea-task-002")
         );
+    }
+
+    /// TASK-234, friccion 1 (unitario): una tarea sin empezar con la rama de
+    /// otra (la de la madre de una parte troceada) se toma con la derivada
+    /// de su id, que se escribe, y `heredada` dice la vieja; una empezada
+    /// con rama ajena no se toca (la toma sigue sin cambios y la orden da
+    /// `rama-invalida`); con su propia rama no hay herencia.
+    #[test]
+    fn rama_de_otra_tarea_se_sustituye_solo_sin_empezar() {
+        let ajena = "feature/task-009-madre";
+        let propia = "feature/task-004-tarea-task-004";
+        let yo = ana().asignado();
+        for est in EMPEZABLES {
+            let antes = md("TASK-004", est, &[], None).replace(propia, ajena);
+            let op = Tomar::nueva("TASK-004", &ana(), AHORA);
+            let r = op.aplicar(&estado(&[("TASK-004", antes)]));
+            let texto = r
+                .ok()
+                .and_then(|c| c.into_iter().next())
+                .map(|c| c.contenido);
+            let texto = texto.unwrap_or_default();
+            assert!(
+                texto.contains(&format!("\nrama: \"{propia}\"\n")),
+                "{est}: {texto}"
+            );
+            assert_eq!(op.rama().as_deref(), Some(propia), "{est}");
+            assert_eq!(op.heredada().as_deref(), Some(ajena), "{est}");
+        }
+        let s = estado(&[(
+            "TASK-004",
+            md("TASK-004", "en-curso", &[], Some(yo)).replace(propia, ajena),
+        )]);
+        let op = Tomar::nueva("TASK-004", &ana(), AHORA);
+        assert_eq!(op.aplicar(&s), Ok(Vec::new()));
+        assert_eq!(op.rama().as_deref(), Some(ajena));
+        assert_eq!(op.heredada(), None);
+        // Liberada: vuelve a `planificada` con su rama ajena y una fila `start`
+        // en su registro; esa rama tiene su trabajo y no se sustituye.
+        let liberada = md("TASK-004", "planificada", &[], None).replace(propia, ajena)
+            + "| 2026-11-17T09:00:00Z | start | manual | agente | 0.1 |\n";
+        let op = Tomar::nueva("TASK-004", &ana(), AHORA);
+        assert!(op.aplicar(&estado(&[("TASK-004", liberada)])).is_ok());
+        assert_eq!(op.rama().as_deref(), Some(ajena));
+        assert_eq!(op.heredada(), None);
+        let op = Tomar::nueva("TASK-004", &ana(), AHORA);
+        let s = estado(&[("TASK-004", md("TASK-004", "planificada", &[], None))]);
+        assert!(op.aplicar(&s).is_ok());
+        assert_eq!(op.heredada(), None);
     }
 
     /// C2 (unitario): siendo el dueno de una tarea en curso o en revision,

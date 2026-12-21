@@ -760,7 +760,20 @@ fn avisos_4d(
     };
     let rango = format!("{}...{rama}", git::en_origin(base));
     let numstat = git::numstat(g, principal, NOMBRE, &["--no-renames", &rango, "--"]).ok();
-    crate::regla4d::alcance::avisos(&plan, rutas.unwrap_or_default(), numstat.as_deref())
+    // Las rutas que cita la propia tarea en sus criterios cuentan como citadas
+    // (TASK-234, friccion 7): el plan no las repite siempre.
+    let criterios = estado::tarea_de(vista, id)
+        .ok()
+        .and_then(|(_, c)| {
+            c.seccion("Criterios de aceptacion")
+                .map(|s| s.texto.clone())
+        })
+        .unwrap_or_default();
+    crate::regla4d::alcance::avisos(
+        (&plan, &criterios),
+        rutas.unwrap_or_default(),
+        numstat.as_deref(),
+    )
 }
 
 /// La seleccion de revision de la tarea `t` (F6-3) con `rutas`, las de

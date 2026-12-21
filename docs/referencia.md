@@ -38,6 +38,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
 | [`reasignar`](#reasignar) | Pasa una tarea a otra persona. |
 | [`release`](#release) | Publica una version: abre y mergea el PR de develop a main con sus notas. |
+| [`replanificar`](#replanificar) | Devuelve una tarea en curso al plan (sin aprobar) para rehacerlo, conservando su rama y su worktree. |
 | [`resultado`](#resultado) | Escribe el ## Resultado de una tarea en revision con el texto de un fichero. |
 | [`review`](#review) | Empuja la rama de la tarea y abre su PR para la revision. |
 | [`revisoras`](#revisoras) | Elige las revisoras que tocan segun las rutas cambiadas. |
@@ -302,6 +303,14 @@ Publica una version: abre y mergea el PR de develop a main con sus notas.
 
 ```text
 tc2 release [--json] vX.Y.Z
+```
+
+## replanificar
+
+Devuelve una tarea en curso al plan (sin aprobar) para rehacerlo, conservando su rama y su worktree.
+
+```text
+tc2 replanificar [--json] TASK-NNN
 ```
 
 ## resultado
