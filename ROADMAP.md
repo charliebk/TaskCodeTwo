@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-131 (en diseño), TASK-240 (en curso), TASK-236 (en curso · en pausa)
-- **Listas para empezar:** TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238
+- **Listas para empezar:** TASK-213, TASK-242, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
 
@@ -65,12 +65,12 @@ Ninguna.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 178 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
-| 179 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
-| 258 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
-| 259 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
-| 260 | TASK-093b | maquina (parte b de TASK-093) | TASK-093a, TASK-219 | espera a TASK-219 | — |
-| 261 | TASK-220 | Quitar de tc2 la migracion desde TaskCode | TASK-093b | espera a TASK-093b | — |
+| 179 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
+| 180 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
+| 259 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
+| 260 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
+| 261 | TASK-093b | maquina (parte b de TASK-093) | TASK-093a, TASK-219 | espera a TASK-219 | — |
+| 262 | TASK-220 | Quitar de tc2 la migracion desde TaskCode | TASK-093b | espera a TASK-093b | — |
 
 ```mermaid
 flowchart TD
@@ -109,7 +109,7 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-2 de 10 terminadas.
+2 de 11 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -118,9 +118,10 @@ flowchart TD
 | 162 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-131, TASK-132, TASK-213 | espera a TASK-131, TASK-132 (descartada), TASK-213 | — |
 | 163 | TASK-240 | F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica | TASK-129, TASK-130 | en curso | @charliebk |
 | 164 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | TASK-240 | espera a TASK-240 | — |
-| 175 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
-| 176 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
-| 177 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
+| 165 | TASK-242 | F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros | TASK-130, TASK-058a | lista para empezar | — |
+| 176 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
+| 177 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
+| 178 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
 
 ```mermaid
 flowchart TD
@@ -129,6 +130,7 @@ flowchart TD
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
   T240["TASK-240 · F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica"]:::marcha
   T241["TASK-241 · F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web"]:::espera
+  T242["TASK-242 · F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros"]:::lista
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
   T136["TASK-136 · F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"]:::espera
@@ -146,6 +148,8 @@ flowchart TD
   T129 --> T240
   T130 --> T240
   T240 --> T241
+  T130 --> T242
+  T058a --> T242
   T130 --> T134
   T132 --> T134
   T122 --> T134
@@ -167,16 +171,16 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 240 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | lista para empezar | — |
-| 247 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | — | lista para empezar | — |
-| 248 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | — | lista para empezar | — |
-| 250 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
-| 262 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
-| 264 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
-| 265 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | lista para empezar | — |
-| 275 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
-| 276 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
-| 277 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
+| 241 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | lista para empezar | — |
+| 248 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | — | lista para empezar | — |
+| 249 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | — | lista para empezar | — |
+| 251 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
+| 263 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
+| 265 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
+| 266 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | lista para empezar | — |
+| 276 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
+| 277 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
+| 278 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
 
 ```mermaid
 flowchart TD

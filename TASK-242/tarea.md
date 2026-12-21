@@ -1,0 +1,55 @@
+---
+formato: 2
+id: "TASK-242"
+titulo: "F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros"
+tipo: "feature"
+sprint: 11
+etiquetas: ["panel", "coste", "metricas"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-242-f11-3a-coste-por-tarea-en-metricas"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-21T16:44:40Z"
+  nivel: "repo"
+  n: 252
+  por_fase: {implementacion: [45, 67], rondas: [0, 43], cierre: [37, 63]}
+  total: [96, 146]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-21"
+actualizado: "2026-12-21"
+dependencias: ["TASK-130", "TASK-058a"]
+---
+## Objetivo
+
+Parte a de la TASK-131 (troceada por la regla de una hora; plan en tareas/TASK-131/planificacion/plan-final.md, seccion Troceo, Parte a): calculo del coste equivalente en precio de API por tarea y fase en metricas::coste, con tarifas por modelo configurables.
+
+## Criterios de aceptacion
+
+- [ ] Tarifas por modelo en .taskcode/config.yml (clave opcional tarifas, esquema regenerado y adenda F1-11), con la tarifa publica de la API, fechada y con su fuente, como valor por defecto
+- [ ] Coste por tarea y por fase con desglose de entrada, salida, escritura y lectura de cache cuando existe, y estimacion marcada como tal cuando solo hay un total; modelo sin tarifa exacta da null con aviso (test)
+- [ ] El coste del proyecto es la suma exacta de las tareas, en enteros (test)
+- [ ] Todo importe se marca como equivalente en precio de API, nunca como gasto, y operaciones_git nunca se valora (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
