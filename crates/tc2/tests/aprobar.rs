@@ -442,7 +442,7 @@ fn tc2_local(
     correr(dir, e, args)
 }
 
-/// F4-6, criterio 3 (E2E): `plan` con Â«checkÂ» en un criterio detecta
+/// F4-6, criterio 3 (E2E): `plan` con «check» en un criterio detecta
 /// `puertas-seguridad`, da 2 roles y el unificador (S03, S05) y congela la
 /// senal en `roles.diseno.senales`; el agente que falta en el inventario va
 /// con `no-instalado` y su peticion se escribe igual; `approve` muestra a la
