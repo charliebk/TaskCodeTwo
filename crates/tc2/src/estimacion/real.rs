@@ -138,8 +138,7 @@ pub fn eventos(cuerpo: &Cuerpo, commits: Vec<i64>) -> Eventos {
         }
     }
     for f in cuerpo.costes() {
-        let total = f.total();
-        let total_ok = total.is_empty() || total.parse::<i64>().is_ok();
+        let total_ok = f.total().is_empty() || f.total_entero();
         match f.fecha {
             Some(ts) if total_ok => ev.coste.push(ts),
             _ => ev.filas_malas += 1,
