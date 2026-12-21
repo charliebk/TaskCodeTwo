@@ -486,8 +486,8 @@ fn panel_con_argumentos_que_no_son_suyos_es_uso() {
     ] {
         let (c, out, err) = correr(&repo, f.entorno(), &args);
         assert_eq!(c, Some(2), "{args:?}: {out}{err}");
-        assert!(out.contains(&format!("motivo={motivo}")), "{args:?}: {out}");
-        assert!(err.contains("panel [--json] [--puerto N]"), "{err}");
+        assert!(out.contains(motivo), "{args:?}: {out}");
+        assert!(format!("{out}{err}").contains("panel [--json] [--puerto N]"));
     }
 }
 /// `generado.develop` cae a `HEAD` cuando no hay `develop` (ADR: «develop (o

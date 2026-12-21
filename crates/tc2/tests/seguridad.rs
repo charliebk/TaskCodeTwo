@@ -410,7 +410,11 @@ fn la_config_relajada_del_pr_no_cambia_la_politica() {
 /// entrar aqui a proposito: lo que ejecuta contenido del repo pasa por
 /// `proceso::orden_de_shell` (solo `verificar`, con confianza) o por
 /// `Git::comando` (sin hooks).
-const LANZAN_PROCESOS: [(&str, &str); 9] = [
+const LANZAN_PROCESOS: [(&str, &str); 10] = [
+    (
+        "panel/navegador.rs",
+        "abre la URL del panel en el navegador (cmd start, open, xdg-open), sin esperar",
+    ),
     (
         "proceso.rs",
         "orden_de_shell de verificar y el arbol de procesos al cortar",
