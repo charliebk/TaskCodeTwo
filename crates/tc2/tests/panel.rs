@@ -11,46 +11,13 @@ mod comun;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use comun::tareas::{BASE, CABECERA, tarea_con, terminada};
+use comun::tareas::{BASE, CABECERA, rama_de_estado, tarea_con, terminada};
 use comun::{Fixture, correr, escribir, instantanea};
 use serde_json::Value;
 use tc2::tarea::{Asignado, Cuerpo, Tarea};
 
 const ROADMAP: &str =
     "# Roadmap\n\n<!-- manual:inicio -->\n### H2 — Antes\n### H1 — Despues\n<!-- manual:fin -->\n";
-
-/// Un commit de la rama de estado de prueba: ficheros y mensaje.
-type Commit<'a> = (&'a [(String, String)], &'a str);
-
-/// Crea la rama de estado local de `repo` (sin remoto) con `commits`, cada
-/// uno con el autor «Intruso <intruso@example.org>» (distinto de quien lo
-/// cierra: el panel no puede sacar de ahi ni el login ni el correo), y vuelve
-/// a `develop`.
-fn rama_de_estado(f: &Fixture, repo: &Path, commits: &[Commit<'_>]) {
-    f.crudo(repo, &["checkout", "-q", "--orphan", "taskcodetwo/tareas"]);
-    f.crudo(repo, &["rm", "-rf", "-q", "--ignore-unmatch", "."]);
-    for (ficheros, mensaje) in commits {
-        for (ruta, texto) in *ficheros {
-            escribir(repo, ruta, texto);
-        }
-        f.crudo(repo, &["add", "-A"]);
-        f.crudo(
-            repo,
-            &[
-                "-c",
-                "user.name=Intruso",
-                "-c",
-                "user.email=intruso@example.org",
-                "commit",
-                "-q",
-                "--allow-empty",
-                "-m",
-                mensaje,
-            ],
-        );
-    }
-    f.crudo(repo, &["checkout", "-q", "-f", "develop"]);
-}
 
 fn persona(id: u64, login: &str) -> Asignado {
     Asignado::persona(id, login).unwrap()
@@ -500,25 +467,29 @@ fn panel_no_escribe_nada() {
     assert_eq!(antes, despues);
 }
 
-/// Sin `--json` (la pagina llega con F11-4) y con argumentos de mas, `uso`.
+/// Con argumentos de mas o un puerto mal escrito, `uso` (sin arrancar
+/// ningun servidor: `tc2 panel` a secas ya no es uso desde la TASK-240).
 #[test]
-fn panel_sin_json_o_con_argumentos_es_uso() {
+fn panel_con_argumentos_que_no_son_suyos_es_uso() {
     let f = Fixture::nueva("panel-uso");
     let repo = escenario(&f);
     for (args, motivo) in [
-        (vec!["panel"], "solo-json"),
         (vec!["panel", "--json", "x"], "argumentos-de-mas"),
+        (
+            vec!["panel", "--json", "--puerto", "5"],
+            "argumentos-de-mas",
+        ),
+        (vec!["panel", "x"], "argumentos-de-mas"),
+        (vec!["panel", "--puerto"], "puerto-sin-valor"),
+        (vec!["panel", "--puerto", "abc"], "puerto-invalido"),
+        (vec!["panel", "--puerto", "70000"], "puerto-invalido"),
     ] {
         let (c, out, err) = correr(&repo, f.entorno(), &args);
-        assert_eq!(c, Some(2), "{out}{err}");
-        assert!(
-            out.contains(&format!("motivo={motivo}")) || out.contains(motivo),
-            "{out}"
-        );
-        assert!(err.contains("panel --json"), "{err}");
+        assert_eq!(c, Some(2), "{args:?}: {out}{err}");
+        assert!(out.contains(&format!("motivo={motivo}")), "{args:?}: {out}");
+        assert!(err.contains("panel [--json] [--puerto N]"), "{err}");
     }
 }
-
 /// `generado.develop` cae a `HEAD` cuando no hay `develop` (ADR: «develop (o
 /// `HEAD`)»), como en la 0.16.
 #[test]
