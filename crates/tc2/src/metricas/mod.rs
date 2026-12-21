@@ -28,6 +28,7 @@
 pub mod acierto;
 pub mod agregado;
 pub mod ci;
+pub mod coste;
 pub mod fila;
 pub mod fuente;
 pub mod hallazgos;
