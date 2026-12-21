@@ -306,33 +306,33 @@ pub fn leer_instalados(
     )
 }
 
+/// Lee un JSON: `Ok(None)` si no existe; `Err` con el motivo (`no-se-lee` o
+/// `json-invalido`) si existe y no se puede leer o no es JSON.
+pub(crate) fn leer_json(p: &Path) -> Result<Option<Value>, &'static str> {
+    match crate::lectura::si_existe(p) {
+        Ok(None) => Ok(None),
+        Ok(Some(b)) => serde_json::from_slice(&b)
+            .map(Some)
+            .map_err(|_| "json-invalido"),
+        Err(_) => Err("no-se-lee"),
+    }
+}
+
 /// Un JSON de configuracion: `None` si no existe; incidencia si no se lee o
 /// no es JSON.
 fn json_de(p: &Path, a: &mut Acumulado, id: &str) -> Option<Value> {
-    match crate::lectura::si_existe(p) {
-        Ok(None) => None,
-        Ok(Some(b)) => match serde_json::from_slice(&b) {
-            Ok(v) => Some(v),
-            Err(_) => {
-                a.ilegibles.push(Incidencia {
-                    id: id.to_owned(),
-                    motivo: "json-invalido",
-                    ruta: t(p),
-                });
-                None
-            }
-        },
-        Err(_) => {
+    match leer_json(p) {
+        Ok(v) => v,
+        Err(motivo) => {
             a.ilegibles.push(Incidencia {
                 id: id.to_owned(),
-                motivo: "no-se-lee",
+                motivo,
                 ruta: t(p),
             });
             None
         }
     }
 }
-
 /// El valor de una linea `clave: valor` de YAML: entre comillas (simples o
 /// dobles), lo de dentro, con lo que siga detras ignorado; sin comillas,
 /// hasta un comentario (`#` al principio o tras un espacio o tabulador).
