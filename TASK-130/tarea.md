@@ -6,22 +6,22 @@ tipo: "feature"
 sprint: 11
 etiquetas: ["panel", "datos"]
 complejidad: "media"
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-130-f11-2-datos-del-panel-tareas-con-estado"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:token"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-11-18"
-actualizado: "2026-11-18"
+actualizado: "2026-12-21"
 dependencias: ["TASK-129"]
 legado:
   ultimo_commit_revisado: null
@@ -37,3 +37,9 @@ Tarea F11-2 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 - [ ] tc2 panel --json devuelve por tarea id, titulo, hito, estado, asignado_a, persona que la cerro (autor del commit de cierre), dependencias, tokens por fase y fechas de alta, inicio y cierre (test)
 - [ ] Sobre una copia de Topoplanet da las mismas tareas, terminadas y pendientes que su panel (herramientas/panel) en la misma fecha (test)
 - [ ] Lee tanto las carpetas por estado de la 0.16 como la rama de estado de la 2.0 (test)
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-21T12:14:26Z | plan | automatico | agente | 0.1.0-rc.1 |
