@@ -401,7 +401,8 @@ pub(super) const RUTA_STATUS_LINE: &str = ".claude/settings.local.json";
 /// `statusLine` en `--json`. No mira el fichero, asi que no puede saber si
 /// ya esta: sale siempre `pendiente motivo=pegar-a-mano` (no `persona`, que
 /// en una segunda ejecucion diria que queda algo por hacer que quiza ya se
-/// hizo; C2 de TASK-028).
+/// hizo; C2 de TASK-028). Quien si mira los ajustes es `doctor`, que da `ok`
+/// si la de tc2 ya esta puesta (TASK-239).
 fn status_line(principal: &Path) -> Accion {
     let mut a = Accion::nueva(
         t(&principal.join(RUTA_STATUS_LINE)),
