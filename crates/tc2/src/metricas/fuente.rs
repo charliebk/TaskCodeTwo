@@ -125,9 +125,9 @@ pub struct Abierto<'a> {
     pub sha: Option<String>,
 }
 
-/// El commit de `develop` (o de `HEAD`) del que se leen las carpetas de la
-/// 0.16.
-fn commit_016(g: &Git, principal: &Path) -> Result<Option<String>, Informe> {
+/// El commit de `develop` (o de `HEAD` si no hay `develop`): de el se leen
+/// las carpetas de la 0.16 y es el `develop` que publica el panel.
+pub(crate) fn commit_develop(g: &Git, principal: &Path) -> Result<Option<String>, Informe> {
     for r in ["refs/heads/develop", "HEAD"] {
         if let Some(c) = git::commit_de(g, principal, NOMBRE, r)? {
             return Ok(Some(c));
@@ -152,7 +152,7 @@ pub fn abrir<'a>(g: &'a Git, dir: &Path) -> Result<Abierto<'a>, Informe> {
         Err(i) if i.valor("motivo") == Some("sin-rama-de-estado") => {}
         Err(i) => return Err(i.renombrado(NOMBRE)),
     }
-    let Some(c) = commit_016(g, &principal)? else {
+    let Some(c) = commit_develop(g, &principal)? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "sin-commit")
             .diagnostico(
@@ -171,7 +171,8 @@ pub fn abrir<'a>(g: &'a Git, dir: &Path) -> Result<Abierto<'a>, Informe> {
 /// Quien cerro cada tarea de la rama de estado: ID → login de la anotacion
 /// `finish` de su commit de cierre, leidas todas las lineas de cada commit
 /// (puede llevar varias) en un solo `git log` contra el sha fijado en
-/// `a`. Vale la mas reciente. Nunca el autor ni el correo del commit: `finish`
+/// `a`. Vale la mas antigua: es el cierre real (`finish` no se repite con
+/// efecto, y una repetida no puede quitarselo a quien cerro). Nunca el autor ni el correo del commit: `finish`
 /// lo lanza la persona que firma la orden y su login esta en la anotacion
 /// (la identidad git local seria la del agente). En la 0.16, o sin commits,
 /// vacio.
@@ -187,9 +188,15 @@ pub fn cierres(g: &Git, a: &Abierto<'_>) -> Result<BTreeMap<String, String>, Inf
         Subcomando::Log,
         &["--format=%B%x1e", "--end-of-options", sha],
     )?;
-    // Del mas reciente al mas antiguo: la primera de cada ID es la vigente.
+    // Del mas reciente al mas antiguo (y, dentro de un commit, las lineas
+    // de la ultima a la primera): la ultima que se lee de cada ID es la mas
+    // antigua, la que vale.
     for mensaje in log.split('\u{1e}') {
-        for anotacion in anotaciones_de(mensaje) {
+        for anotacion in anotaciones_de(mensaje)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+        {
             let Some(x) = AnotacionConDueno::leer(anotacion) else {
                 continue;
             };
@@ -197,9 +204,7 @@ pub fn cierres(g: &Git, a: &Abierto<'_>) -> Result<BTreeMap<String, String>, Inf
                 continue;
             }
             if let Some(login) = x.asignado.login() {
-                quien
-                    .entry(x.id.to_owned())
-                    .or_insert_with(|| login.to_owned());
+                quien.insert(x.id.to_owned(), login.to_owned());
             }
         }
     }
@@ -213,7 +218,7 @@ pub fn restos_016(g: &Git, a: &Abierto<'_>) -> Result<bool, Informe> {
     if a.origen != Origen::Rama20 {
         return Ok(false);
     }
-    let Some(c) = commit_016(g, &a.raiz)? else {
+    let Some(c) = commit_develop(g, &a.raiz)? else {
         return Ok(false);
     };
     let rutas = git::estado::listar_arbol(g, &a.raiz, NOMBRE, &c)?;

@@ -452,6 +452,26 @@ pub(crate) mod tests {
         Ok(())
     }
 
+    /// TASK-130 (H5): con el mismo instante, `inicio` es el primer `start` del
+    /// fichero (una fila de solo dia y otra a medianoche del mismo dia
+    /// empatan, y cambia el texto que se publica).
+    #[test]
+    fn inicio_a_igual_instante_es_el_primero_del_fichero() -> Result<(), ErrorTarea> {
+        let inicio = |a: &str, b: &str| -> Result<Option<String>, ErrorTarea> {
+            let d = doc_016(&[(a, "start", "0.16.1"), (b, "start", "0.16.1")])?;
+            Ok(fila("p", &d, &[]).inicio)
+        };
+        assert_eq!(
+            inicio("2026-11-02", "2026-11-02T00:00:00Z")?.as_deref(),
+            Some("2026-11-02")
+        );
+        assert_eq!(
+            inicio("2026-11-02T00:00:00Z", "2026-11-02")?.as_deref(),
+            Some("2026-11-02T00:00:00Z")
+        );
+        Ok(())
+    }
+
     /// TASK-234: la fila `replanificar` (una fase que estas lecturas no
     /// conocen) no hace fallar la metrica ni cambia sus tiempos: se lee como
     /// las de `liberar` o `reasignar`.

@@ -16,7 +16,7 @@ use serde_json::Value;
 
 use crate::Salida;
 use crate::contrato::{Informe, Resultado};
-use crate::git::{self, Git};
+use crate::git::Git;
 use crate::i18n::Idioma;
 use crate::i18n::catalogo::panel as txt;
 use crate::metricas::fuente::{self, Origen};
@@ -61,9 +61,7 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
         Origen::Rama20 => (
             Formato::V20,
             a.sha.clone(),
-            git::commit_de(g, &a.raiz, NOMBRE, "refs/heads/develop")
-                .ok()
-                .flatten(),
+            fuente::commit_develop(g, &a.raiz).ok().flatten(),
         ),
         Origen::Carpetas016 => (Formato::V016, None, a.sha.clone()),
     };

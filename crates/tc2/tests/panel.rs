@@ -101,7 +101,9 @@ fn tareas_del_escenario() -> Vec<(String, String)> {
 /// Repo sin remoto con la rama de estado del escenario: cinco tareas, el
 /// ROADMAP, y dos commits de `finish` con autor git «Intruso» (el primero
 /// cierra TASK-004 de beto y TASK-001 de ana en el mismo mensaje; antes, un
-/// `finish` de TASK-002, que no esta terminada).
+/// `finish` de TASK-002, que no esta terminada, y un `review` de beto sobre
+/// TASK-001; despues, una `pausa` de beto sobre TASK-001 y un segundo
+/// `finish` de TASK-004 por ana).
 fn escenario(f: &Fixture) -> PathBuf {
     let repo = f.repo_sin_remoto("escenario");
     let mut ficheros = tareas_del_escenario();
@@ -115,9 +117,19 @@ fn escenario(f: &Fixture) -> PathBuf {
                 &[],
                 "estado: finish\n\nOperacion: finish|TASK-002|1001|ana|1790845200\n",
             ),
+            // Una operacion anterior al cierre, de otra persona (no es finish).
+            (
+                &[],
+                "estado: review\n\nOperacion: review|TASK-001|1002|beto|1790845250\n",
+            ),
             (
                 &[],
                 "estado: finish\n\nOperacion: finish|TASK-004|1002|beto|1790845300\nOperacion: finish|TASK-001|1001|ana|1790845200\n",
+            ),
+            // Una posterior de otra persona, y un segundo finish de TASK-004.
+            (
+                &[],
+                "estado: otras\n\nOperacion: pausa|TASK-001|1002|beto|1790846000\nOperacion: finish|TASK-004|1001|ana|1790846100\n",
             ),
         ],
     );
@@ -264,13 +276,16 @@ fn panel_json_da_los_campos_de_cada_tarea() {
 
 /// Criterio 1: `cerrada_por` es el login de la anotacion `finish`, de todas
 /// las lineas del commit (no solo la ultima), y nunca el autor ni el correo
-/// del commit; una `finish` de una tarea que no esta terminada no cuenta.
+/// del commit; una `finish` de una tarea que no esta terminada no cuenta; solo
+/// cuentan las `finish` (no un `review` o una `pausa` de otra persona antes o
+/// despues) y con dos del mismo ID vale la mas antigua, la del cierre real.
 #[test]
 fn cerrada_por_es_el_login_de_la_anotacion_y_no_el_correo() {
     let f = Fixture::nueva("panel-cierre");
     let repo = escenario(&f);
     let (p, out) = panel(&f, &repo);
-    // Primera linea del mensaje (la de beto) y ultima (la de ana).
+    // Primera linea del mensaje (la de beto) y ultima (la de ana); el
+    // segundo finish de TASK-004 (de ana) no le quita el cierre a beto.
     assert_eq!(tarea_de(&p, "TASK-004")["cerrada_por"], "@beto");
     assert_eq!(tarea_de(&p, "TASK-001")["cerrada_por"], "@ana");
     assert!(tarea_de(&p, "TASK-002")["cerrada_por"].is_null());
@@ -502,4 +517,17 @@ fn panel_sin_json_o_con_argumentos_es_uso() {
         );
         assert!(err.contains("panel --json"), "{err}");
     }
+}
+
+/// `generado.develop` cae a `HEAD` cuando no hay `develop` (ADR: «develop (o
+/// `HEAD`)»), como en la 0.16.
+#[test]
+fn generado_develop_cae_a_head_sin_develop() {
+    let f = Fixture::nueva("panel-sin-develop");
+    let repo = escenario(&f);
+    f.crudo(&repo, &["branch", "-m", "develop", "main"]);
+    let (p, _) = panel(&f, &repo);
+    let head = f.crudo(&repo, &["rev-parse", "HEAD"]);
+    assert_eq!(p["generado"]["develop"], head.trim());
+    assert!(p["generado"]["rama_estado"].is_string());
 }
