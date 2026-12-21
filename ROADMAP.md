@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-234 (en curso), TASK-235 (en diseño), TASK-236 (en diseño)
+- **En marcha:** TASK-234 (en revisión), TASK-235 (en diseño), TASK-236 (en diseño)
 - **Listas para empezar:** TASK-130, TASK-132, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238
 - **Hitos sin título:** H0
 
@@ -50,13 +50,14 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-234 | fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) | @charliebk | H0 | — |
 | TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | — | H0 | TASK-180a |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | — | H0 | TASK-235 |
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-234 | fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) | @charliebk | H0 | — |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -168,7 +169,7 @@ flowchart TD
 | 261 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
 | 263 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 264 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | lista para empezar | — |
-| 272 | TASK-234 | fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) | — | en curso | @charliebk |
+| 272 | TASK-234 | fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) | — | en revisión | @charliebk |
 | 273 | TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | TASK-180a | en diseño | — |
 | 274 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en diseño | — |
 | 275 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
