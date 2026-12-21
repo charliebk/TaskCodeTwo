@@ -51,6 +51,7 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 ## Autorrevision
 
 - 4D — a6341674: helper buscado (cuenta_de_persona extraida de asignable, molde de Liberar para Replanificar, worktree_publicado, rama_de y partes_de_rama, rutas_del_plan para los criterios), usos buscados (resolver, quien_ejecuta, avisos de alcance, tests C8 y rama_mal_formada), criterios citados (1, 2, 3 y fricciones 1, 7, 10), 6 tests mutados
+- 4D ronda 2 — 799369fd: helper buscado (transiciones del cuerpo reutilizadas para la fila start, por_estado de Replanificar), usos buscados (Replanificar, heredada en toma, seccion de criterios en avisos_4d), criterios citados (1, friccion 1 y 7), 3 tests mutados
 
 ## Transiciones
 
