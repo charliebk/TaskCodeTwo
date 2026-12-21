@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-130-f11-2-datos-del-panel-tareas-con-estado"
 asignado_a: null
 roles:
@@ -43,3 +43,4 @@ Tarea F11-2 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-21T12:14:26Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T12:23:32Z | approve | automatico | persona | 0.1.0-rc.1 |
