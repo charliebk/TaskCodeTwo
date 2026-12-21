@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: "simple"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-239-doctor-da-ok-a-la-status-line-si-ya-esta"
@@ -65,6 +65,15 @@ Verificacion: `tc2 verificar --perfil rapida` en rojo la primera vez por un test
 - 4D — 46f2d3f8: helper buscado (inventario::json_de extraido a leer_json, distribucion::STATUS_LINE), usos buscados (status-line, pegar-a-mano, statusLine), criterios citados, 7 tests mutados
 - 4D ronda 2 — ce7a4896: helper buscado (status_line_de extraido de inventario::ajustes), usos buscados (statusLine en inventario y doctor), criterios citados, 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 65 | 90 | 25 | 0.28 | 0.72 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 67 | 90 | 23 | 0.26 | 0.74 |
+| total | 141 | 180 | 39 | 0.22 | 0.78 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -73,3 +82,4 @@ Verificacion: `tc2 verificar --perfil rapida` en rojo la primera vez por un test
 | 2026-12-21T03:49:01Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T08:01:38Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T10:23:09Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T12:14:46Z | finish | automatico | persona | 0.1.0-rc.1 |
