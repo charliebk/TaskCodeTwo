@@ -5,16 +5,27 @@
 //! - C1: el carril efectivo sale de las rutas (el minimo con la politica de
 //!   la base) y de la tarea; una politica de la base que no vale falla
 //!   cerrado y el check sale en rojo.
+//!
+//! TASK-235 (puertas de `--base`, con approve firmado con clave SSH de
+//! fixture y la firma de plataforma como JSON de fixture):
+//! - C1: rojo sin el approve vigente del plan o sin firma que valga.
+//! - C2: verde con las puertas cumplidas; sin plan o sin `--base`, tambien.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
 mod comun;
 
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
 use comun::Fixture;
+use comun::remoto::{
+    como_persona, con_firma, cuenta, editar, guardar_plan, plan_redactado, planificada,
+    preparar_hito,
+};
+use serde_json::{Value, json};
+use tc2::plan::{aprobar_en, aprobar_hito_en};
 
 /// Lanza `tc2 carril --json <args>` en `dir` con `entrada` por stdin; da
 /// (codigo, JSON).
@@ -155,6 +166,10 @@ fn usos_de_carril() {
             &["carril", "--rutas", "-", "--rutas", "-"],
             "argumento-desconocido",
         ),
+        // TASK-235: las puertas piden base y rama juntas.
+        (&["carril", "--rutas", "-", "--base", "develop"], "sin-rama"),
+        (&["carril", "--rutas", "-", "--rama", "x"], "sin-base"),
+        (&["carril", "--rutas", "-", "--firma", "f.json"], "sin-base"),
     ] {
         let (codigo, out, err) = comun::correr(&clon, f.entorno(), args);
         assert_eq!(codigo, Some(2), "{args:?}: {out} {err}");
@@ -216,4 +231,278 @@ fn tarea_troceada_toma_el_carril_de_sus_partes() {
     assert_eq!(v["claves"]["avisos"], serde_json::json!([]), "{v}");
     let (_, v) = carril(&f, &clon, &["--tarea", "TASK-008"], "docs/x.md\n");
     assert_eq!(tres(&v), ("errata", "errata", "ninguno"), "{v}");
+}
+
+// --- TASK-235: las puertas del carril (`--base`) ---
+
+/// `carril` contra `develop` desde `feature/x` para la tarea `tarea`, con
+/// `extra` detras (p. ej. `--firma <fichero>`).
+fn con_puertas(
+    f: &Fixture,
+    a: &Path,
+    tarea: &str,
+    rutas: &str,
+    extra: &[&str],
+) -> (Option<i32>, Value) {
+    let mut args = vec!["--tarea", tarea, "--base", "develop", "--rama", "feature/x"];
+    args.extend_from_slice(extra);
+    carril(f, a, &args, rutas)
+}
+
+/// Las faltas de la clave `puertas` de un `carril rechazada motivo=puerta`.
+fn faltas(v: &Value) -> Vec<&str> {
+    v["claves"]["puertas"]
+        .as_array()
+        .unwrap_or_else(|| panic!("puertas no es una lista: {v}"))
+        .iter()
+        .map(|x| x.as_str().unwrap())
+        .collect()
+}
+
+/// Un commit tal como lo da `GET repos/{r}/commits/{sha}` de GitHub.
+fn commit_api(sha: &str, verificada: bool, login: &str, id: u64, tipo: &str) -> Value {
+    json!({
+        "sha": sha,
+        "commit": {"verification": {"verified": verificada, "reason": "valid"}},
+        "committer": {"login": login, "id": id, "type": tipo},
+    })
+}
+
+/// La firma buena de ana (1001, de la lista de la base) sobre `sha`.
+fn de_ana(sha: &str) -> Value {
+    commit_api(sha, true, "ana", 1001, "User")
+}
+
+/// Escribe `contenido` en `<raiz>/<nombre>` y da la ruta.
+fn fichero(f: &Fixture, nombre: &str, contenido: &str) -> String {
+    let ruta = f.raiz.join(nombre);
+    std::fs::write(&ruta, contenido).unwrap();
+    ruta.to_string_lossy().into_owned()
+}
+
+/// El array JSON de `commits` en el fichero `nombre`.
+fn firmas(f: &Fixture, nombre: &str, commits: &[Value]) -> String {
+    fichero(f, nombre, &Value::from(commits.to_vec()).to_string())
+}
+
+/// TASK-001 (funcionalidad) con su plan aprobado por ana con firma SSH real
+/// en la rama de estado: (bare, clon `a`, sha del approve).
+fn aprobada(f: &Fixture) -> (PathBuf, PathBuf, String) {
+    let (bare, a) = planificada(f);
+    let firma = con_firma(f.entorno_ssh(), &f.clave_ssh());
+    guardar_plan(f, &a, firma.clone(), &plan_redactado());
+    let out = como_persona(&a, firma, cuenta(1001, "ana"), |e| {
+        aprobar_en(e, "TASK-001")
+    });
+    assert!(out.starts_with("approve ok id=TASK-001"), "{out}");
+    let sha = f.punta(&bare);
+    (bare, a, sha)
+}
+
+/// C1 de TASK-235: una funcionalidad sin el commit `approve` de su plan es
+/// rojo (`falta:sin-aprobacion`), tambien si `tarea.md` dice
+/// `plan_aprobado: true`: la puerta lee el commit, no el texto.
+#[test]
+fn sin_aprobacion_del_plan_da_rojo() {
+    let f = Fixture::nueva("carril-sin-aprobar");
+    let (_bare, a) = planificada(&f);
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &[]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(v["claves"]["motivo"], "puerta", "{v}");
+    assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
+    // Las claves del carril siguen en el rojo (el resumen del check).
+    assert_eq!(tres(&v), ("funcionalidad", "fix", "funcionalidad"), "{v}");
+
+    editar(
+        &f,
+        &a,
+        "TASK-001",
+        "plan_aprobado: false",
+        "plan_aprobado: true",
+    );
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &[]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
+}
+
+/// C1 de TASK-235: riesgo alto con dos personas en la lista (ana y beto)
+/// sigue en rojo aunque el plan este aprobado y la firma valga: D6a aun no
+/// se impone.
+#[test]
+fn riesgo_alto_con_dos_personas_da_d6a_sin_imponer() {
+    let f = Fixture::nueva("carril-d6a");
+    let (_bare, a, sha) = aprobada(&f);
+    let firma = firmas(&f, "firma.json", &[de_ana(&sha)]);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", ".github/x.yml\n", &["--firma", &firma]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(tres(&v).0, "riesgo-alto", "{v}");
+    assert_eq!(faltas(&v), ["falta:d6a-sin-imponer"], "{v}");
+}
+
+/// C1 de TASK-235: una firma que no vale (sin verificar, `web-flow`, una
+/// cuenta fuera de la lista o un bot) es `falta:firma-no-vale`; y un plan
+/// replanificado despues del approve (otro `Plan-Blob`) deja la tarea sin
+/// aprobacion vigente aunque la firma del commit viejo valga.
+#[test]
+fn firma_que_no_vale_y_plan_replanificado_dan_rojo() {
+    let f = Fixture::nueva("carril-firma-no-vale");
+    let (_bare, a, sha) = aprobada(&f);
+    for (n, commit) in [
+        commit_api(&sha, false, "ana", 1001, "User"),
+        commit_api(&sha, true, "web-flow", 1001, "User"),
+        commit_api(&sha, true, "intruso", 9999, "User"),
+        commit_api(&sha, true, "ana", 1001, "Bot"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let firma = firmas(&f, &format!("firma-{n}.json"), &[commit]);
+        let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &["--firma", &firma]);
+        assert_eq!(codigo, Some(3), "{n}: {v}");
+        assert_eq!(faltas(&v), ["falta:firma-no-vale"], "{n}: {v}");
+    }
+
+    // `plan guardar` ya no deja tocar un plan aprobado: el cambio va directo
+    // a la rama de estado, como una edicion a mano.
+    f.cambiar_estado(&a, "TASK-001/planificacion/plan-final.md", |t| {
+        format!("{}\nuna linea mas\n", t.unwrap_or_default())
+    });
+    let firma = firmas(&f, "firma-buena.json", &[de_ana(&sha)]);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &["--firma", &firma]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
+}
+
+/// C1 de TASK-235: sin `--firma` no se puede avalar el approve
+/// (`falta:firma-sin-leer` con `aprobaciones=<sha>`); un JSON de otro commit
+/// o sin `sha` es `firma-de-otro-commit`; uno que no se lee o no es un
+/// array de commits, `no-se-pudo-comprobar`. Nunca verde.
+#[test]
+fn firma_sin_leer_de_otro_commit_o_ilegible_da_rojo() {
+    let f = Fixture::nueva("carril-firma-ilegible");
+    let (_bare, a, sha) = aprobada(&f);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &[]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["falta:firma-sin-leer"], "{v}");
+    assert_eq!(v["claves"]["aprobaciones"], json!([sha]), "{v}");
+
+    let sin_sha = {
+        let mut c = de_ana(&sha);
+        c.as_object_mut().unwrap().remove("sha");
+        c
+    };
+    let otro = "0".repeat(40);
+    let casos = [
+        (
+            firmas(&f, "otro.json", &[de_ana(&otro)]),
+            "firma-de-otro-commit",
+        ),
+        (
+            firmas(&f, "sin-sha.json", &[sin_sha]),
+            "firma-de-otro-commit",
+        ),
+        (
+            fichero(&f, "roto.json", "esto no es json"),
+            "no-se-pudo-comprobar",
+        ),
+        (
+            fichero(&f, "objeto.json", &de_ana(&sha).to_string()),
+            "no-se-pudo-comprobar",
+        ),
+        (
+            f.raiz.join("no-existe.json").to_string_lossy().into_owned(),
+            "no-se-pudo-comprobar",
+        ),
+    ];
+    for (ruta, motivo) in &casos {
+        let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &["--firma", ruta]);
+        assert_eq!(codigo, Some(3), "{motivo}: {v}");
+        assert_eq!(faltas(&v), [*motivo], "{v}");
+    }
+}
+
+/// C2 de TASK-235: con el approve vigente y su firma de una persona de la
+/// lista (el JSON puede traer mas commits), `carril ok puertas=ok`.
+#[test]
+fn puertas_cumplidas_dan_verde() {
+    let f = Fixture::nueva("carril-verde");
+    let (_bare, a, sha) = aprobada(&f);
+    let firma = firmas(&f, "firma.json", &[de_ana(&"1".repeat(40)), de_ana(&sha)]);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &["--firma", &firma]);
+    assert_eq!(codigo, Some(0), "{v}");
+    assert_eq!(v["claves"]["puertas"], "ok", "{v}");
+    assert_eq!(tres(&v), ("funcionalidad", "fix", "funcionalidad"), "{v}");
+}
+
+/// C2 de TASK-235: un `approve-hito` (un commit con un `Plan-Blob` por
+/// tarea) avala a todas las tareas del lote, tambien a la que no es la
+/// primera; la del otro sprint, sin aprobar, sigue en rojo.
+#[test]
+fn approve_de_hito_avala_a_todas_sus_tareas() {
+    let f = Fixture::nueva("carril-hito");
+    let (bare, a) = preparar_hito(&f, 2);
+    let firma = con_firma(f.entorno_ssh(), &f.clave_ssh());
+    let out = como_persona(&a, firma, cuenta(1001, "ana"), |e| aprobar_hito_en(e, 4));
+    assert!(out.starts_with("approve ok hito=4"), "{out}");
+    let sha = f.punta(&bare);
+    let firma = firmas(&f, "firma.json", &[de_ana(&sha)]);
+    for tarea in ["TASK-001", "TASK-002"] {
+        let (codigo, v) = con_puertas(&f, &a, tarea, "crates/a.rs\n", &["--firma", &firma]);
+        assert_eq!(codigo, Some(0), "{tarea}: {v}");
+        assert_eq!(v["claves"]["puertas"], "ok", "{tarea}: {v}");
+    }
+    let (codigo, v) = con_puertas(&f, &a, "TASK-003", "crates/a.rs\n", &["--firma", &firma]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
+}
+
+/// C2 de TASK-235: un carril que no exige plan (errata) da `puertas=ok` sin
+/// approve; sin `--base` la orden es la de la 180a con `puertas=sin-evaluar`;
+/// una funcionalidad sin tarea es `sin-tarea`; una release sin tarea
+/// (`develop` a `main`) vale si no exige plan; un hotfix y una combinacion
+/// sin fila salen en rojo con su motivo.
+#[test]
+fn carriles_sin_plan_sin_base_sin_tarea_y_hotfix() {
+    let f = Fixture::nueva("carril-sin-plan");
+    let (_bare, a) = f.preparar(&comun::remoto::Preparar::default());
+    let base = |extra: &[&str], rutas: &str| {
+        let mut args = vec!["--base", "develop", "--rama", "fix/x"];
+        args.extend_from_slice(extra);
+        carril(&f, &a, &args, rutas)
+    };
+
+    let (codigo, v) = base(&[], "docs/x.md\n");
+    assert_eq!(codigo, Some(0), "{v}");
+    assert_eq!(tres(&v).0, "errata", "{v}");
+    assert_eq!(v["claves"]["puertas"], "ok", "{v}");
+
+    let (codigo, v) = carril(&f, &a, &[], "crates/a.rs\n");
+    assert_eq!(codigo, Some(0), "{v}");
+    assert_eq!(v["claves"]["puertas"], "sin-evaluar", "{v}");
+
+    let (codigo, v) = base(&[], "");
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["sin-tarea"], "{v}");
+
+    let release = |rama: &str| carril(&f, &a, &["--base", "main", "--rama", rama], "docs/x.md\n");
+    let (codigo, v) = release("develop");
+    assert_eq!(codigo, Some(0), "{v}");
+    assert_eq!(v["claves"]["puertas"], "ok", "{v}");
+    let (codigo, v) = release("feature/x");
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["sin-fila"], "{v}");
+
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["new", "Arreglo", "--tipo", "hotfix"]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    let (codigo, v) = carril(
+        &f,
+        &a,
+        &[
+            "--tarea", "TASK-001", "--base", "main", "--rama", "hotfix/x",
+        ],
+        "docs/x.md\n",
+    );
+    assert_eq!(codigo, Some(3), "{v}");
+    assert!(faltas(&v).contains(&"falta:revision-ia-sin-imponer"), "{v}");
 }
