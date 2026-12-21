@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "datos"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-130-f11-2-datos-del-panel-tareas-con-estado"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:token"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: [], regla: null, reglas: ["M05", "S09", "S11", "S12", "S14"], senales: ["puertas-seguridad:palabra:token"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:crates/tc2/src/estado/mod.rs", "desviacion:crates/tc2/src/estado/pendientes.rs", "desviacion:crates/tc2/src/grafo.rs", "desviacion:crates/tc2/src/i18n/catalogo/mod.rs", "desviacion:crates/tc2/src/metricas/fila.rs", "desviacion-mas:5"]}
 estimacion:
   calculada: "2026-12-21T12:23:56Z"
   nivel: "carril"
@@ -55,3 +55,4 @@ Tarea F11-2 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 | 2026-12-21T12:14:26Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T12:23:32Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T12:23:56Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T14:30:59Z | review | automatico | agente | 0.1.0-rc.1 |
