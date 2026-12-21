@@ -45,7 +45,20 @@ Que tc2 doctor deje de decir status-line pegar-a-mano cuando la status line ya e
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado (PR #18, commits 46f2d3f8 y ce7a4896):
+
+- `tc2 doctor` deja de pedir `status-line pegar-a-mano` cuando la status line de tc2 ya esta puesta (friccion 4 de la TASK-225). `status_line_puesta` (doctor/estado.rs) lee `.claude/settings.json` y `.claude/settings.local.json` del proyecto (nunca `~/.claude`) con la precedencia de Claude Code: la efectiva es la del ultimo ajuste que define `statusLine`. Si es `distribucion::STATUS_LINE` recortada: `instalacion status-line ok ruta=<fichero>`. Si no: el `aviso motivo=pegar-a-mano` de siempre. Si el ajuste que podria ganar no se lee o no es un objeto: `no-comprobado motivo=json-invalido|no-se-lee|ajustes-ajenos ruta=<fichero>`. doctor no falla en ningun caso; `init` no cambia (solo su comentario).
+- Reutilizacion: `inventario::leer_json` extraido de `json_de`, e `inventario::status_line_de` compartido entre `ajustes()` y doctor (sin tercer recorrido).
+- Tests: 12 unitarios en `doctor::estado::tests` y uno de integracion en tests/doctor.rs (sin ajustes, con tc2, con ajuste roto; `init --json` sigue dando `pendiente pegar-a-mano`). 10 mutantes en rojo.
+
+Revision independiente (sonnet, rust-wasm-reviewer):
+
+- Ronda 1: 1 IMPORTANTE y 2 MENOR. H1: `ok` falso sin precedencia (tc2 en settings.json y otra orden en settings.local.json); corregido. H2 MENOR: tercer recorrido de los ajustes; corregido con `status_line_de`. H3 MENOR (rechazado por `validar`, linea fuera del diff): faltaba el caso inverso; anadido.
+- Ronda 2: sin hallazgos (dos mutantes de precedencia detectados).
+
+No corregido: `"statusLine": null` cuenta como definida y anula la de tc2, igual que en el inventario; no se ha comprobado como lo trata Claude Code.
+
+Verificacion: `tc2 verificar --perfil rapida` en rojo la primera vez por un test fragil ajeno (tests/soporte.rs `en_el_puerto_cerrado_no_escucha_nadie`, puerto reutilizado por otro proceso), y en verde despues (2725 s y 3141 s).
 
 ## Autorrevision
 
