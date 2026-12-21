@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "tarea": "TASK-235",
+  "pr": 17,
+  "sha": "cca0e8b099ec49ee5077692c4e32c3cfa88875a6",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 1,
+  "importantes": 0,
+  "menores": 0,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 1 CRITICO, 0 IMPORTANTE, 0 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1b",
+        "severidad": "CRITICO",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/git/estado.rs",
+        "linea": 338,
+        "descripcion": "El approve-hito avala a cualquier tarea del mismo sprint con el mismo blob de plan, no solo a las del lote: una tarea dada de alta en ese sprint despues de aprobar (o movida editando sprint en tarea.md) a la que el agente copia el plan aprobado sale con puertas=ok. Hay que exigir que el commit del hito toque <id>/tarea.md (diff-tree del sha).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "preparar_hito(f, 1) y ana aprueba con aprobar_hito_en(e, 4) (firma SSH); sha = punta de la rama de estado",
+            "tc2 new Otra --objetivo x --criterio y --sprint 4; tc2 plan TASK-003",
+            "tc2 plan guardar TASK-003 plan-final.md <'# Plan 1' + REUTILIZACION> (el plan aprobado de TASK-001)",
+            "tc2 carril --json --rutas - --tarea TASK-003 --base develop --rama feature/x --firma <[{sha, verified:true, committer ana 1001 User}]> con crates/a.rs"
+          ],
+          "fallo_esperado": "Sale codigo=0 con puertas=ok para TASK-003, que no esta en el lote del hito ni la aprobo nadie; deberia salir rechazada falta:sin-aprobacion"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
