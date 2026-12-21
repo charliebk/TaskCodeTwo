@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["uso-real"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-234-fricciones-parte-d-devolver-al-plan-rama"
@@ -107,6 +107,15 @@ Pendientes de tarea propia (lista de hallazgos-210, no de las 16):
 - 4D — a6341674: helper buscado (cuenta_de_persona extraida de asignable, molde de Liberar para Replanificar, worktree_publicado, rama_de y partes_de_rama, rutas_del_plan para los criterios), usos buscados (resolver, quien_ejecuta, avisos de alcance, tests C8 y rama_mal_formada), criterios citados (1, 2, 3 y fricciones 1, 7, 10), 6 tests mutados
 - 4D ronda 2 — 799369fd: helper buscado (transiciones del cuerpo reutilizadas para la fila start, por_estado de Replanificar), usos buscados (Replanificar, heredada en toma, seccion de criterios en avisos_4d), criterios citados (1, friccion 1 y 7), 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 106 | 63 | 43 | 0.69 | 1.69 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 73 | 67 | 6 | 0.09 | 1.09 |
+| total | 141 | 130 | 11 | 0.09 | 1.09 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -115,3 +124,4 @@ Pendientes de tarea propia (lista de hallazgos-210, no de las 16):
 | 2026-12-20T01:17:47Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-20T23:33:12Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T01:26:01Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T02:40:57Z | finish | automatico | persona | 0.1.0-rc.1 |
