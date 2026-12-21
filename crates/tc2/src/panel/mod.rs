@@ -1,6 +1,7 @@
 //! `tc2 panel --json` (F11-2, TASK-130): los datos del panel en el contrato v1
-//! del ADR F11-1, de solo lectura. El servidor y la pagina Vue (F11-4) llegan
-//! despues; llamaran a [`panel_de`], el mismo productor.
+//! del ADR F11-1, de solo lectura. Sin `--json`, `tc2 panel` arranca el
+//! servidor local con la pagina estatica (F11-4a, TASK-240); el servidor
+//! llama a [`panel_de`], el mismo productor. La pagina Vue llega con F11-4b.
 //!
 //! Lee con las mismas funciones que `tc2 metricas`, `next` y `roadmap`
 //! ([`fuente::abrir`], [`situacion::calcular`], [`fuente::filas`]) y compone
@@ -8,6 +9,10 @@
 //! paso escribe (ADR F11-1, modo lectura).
 
 pub mod datos;
+mod navegador;
+pub mod servidor;
+mod vivo;
+mod web;
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -79,14 +84,35 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
     }))
 }
 
-/// `panel --json` en `dir`. Sin `--json` (la pagina llega con F11-4) o con
-/// argumentos, `uso`.
+/// Lee `--puerto N` y `--sin-navegador`; lo demas es `uso`.
+fn opciones(args: &[String]) -> Result<servidor::Opciones, &'static str> {
+    let mut op = servidor::Opciones::default();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--sin-navegador" => op.sin_navegador = true,
+            "--puerto" => {
+                let n = it.next().ok_or("puerto-sin-valor")?;
+                op.puerto = Some(n.parse::<u16>().map_err(|_| "puerto-invalido")?);
+            }
+            _ => return Err("argumentos-de-mas"),
+        }
+    }
+    Ok(op)
+}
+
+/// `panel --json` da los datos; sin `--json`, arranca el servidor local
+/// (F11-4a) y no vuelve hasta que termina. Argumentos que no son de la orden,
+/// `uso`.
 pub fn orden(args: &[String], json: bool, idioma: Idioma, dir: &Path, g: &Git) -> Salida {
+    if !json {
+        return match opciones(args) {
+            Ok(op) => servidor::arrancar(op, idioma, dir, g),
+            Err(motivo) => uso(motivo).salida_en(json, idioma),
+        };
+    }
     if !args.is_empty() {
         return uso("argumentos-de-mas").salida_en(json, idioma);
-    }
-    if !json {
-        return uso("solo-json").salida_en(json, idioma);
     }
     let panel = match panel_de(g, dir, crate::fecha::ahora()) {
         Ok(p) => p,

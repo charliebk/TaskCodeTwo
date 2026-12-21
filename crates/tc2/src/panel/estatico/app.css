@@ -1,0 +1,96 @@
+/* Pagina estatica del panel (TASK-240). Sin recursos externos. Tema claro por
+   defecto; oscuro con `prefers-color-scheme` o con el selector. */
+:root {
+  color-scheme: light;
+  --fondo: #ffffff;
+  --texto: #1b1f24;
+  --suave: #57606a;
+  --borde: #d0d7de;
+  --acento: #0969da;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
+    --fondo: #0d1117;
+    --texto: #e6edf3;
+    --suave: #8b949e;
+    --borde: #30363d;
+    --acento: #58a6ff;
+  }
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #0d1117;
+  --texto: #e6edf3;
+  --suave: #8b949e;
+  --borde: #30363d;
+  --acento: #58a6ff;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 15px/1.5 system-ui, sans-serif;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.proyecto {
+  color: var(--suave);
+  flex: 1;
+}
+
+.tema {
+  color: var(--suave);
+}
+
+.tema select {
+  background: var(--fondo);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+}
+
+.pestanas {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.pestanas button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--suave);
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pestanas button[aria-selected="true"] {
+  color: var(--texto);
+  border-bottom-color: var(--acento);
+}
+
+.panel {
+  padding: 1rem;
+}
+
+.vacio {
+  color: var(--suave);
+}

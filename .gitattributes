@@ -35,3 +35,6 @@ crates/tc2/tests/fixtures/estimacion/* text eol=lf
 plugin/skills/** text eol=lf
 # Agentes de rol del plugin (TASK-224): su cabecera se lee por lineas, sin CRLF.
 plugin/agents/** text eol=lf
+# Pagina estatica del panel (TASK-240): se embebe con include_bytes!, y sus bytes
+# no dependen de core.autocrlf (reproducibilidad del binario).
+crates/tc2/src/panel/estatico/* text eol=lf

@@ -1,8 +1,12 @@
 //! `tarea.md` y juegos de tareas de prueba para publicar en la rama de
 //! estado.
 
+use std::path::Path;
+
 use tc2::estado::ROADMAP;
 use tc2::tarea::{Cuerpo, Tarea};
+
+use super::{Fixture, escribir};
 
 /// 2026-10-01T09:00:00Z.
 pub const BASE: u64 = 1_790_845_200;
@@ -126,4 +130,37 @@ pub fn juego_de_next() -> Vec<(String, String)> {
             .to_owned(),
     ));
     v
+}
+
+/// Un commit de la rama de estado de prueba: ficheros y mensaje.
+pub type Commit<'a> = (&'a [(String, String)], &'a str);
+
+/// Crea la rama de estado local de `repo` (sin remoto) con `commits`, cada
+/// uno con el autor «Intruso <intruso@example.org>» (distinto de quien lo
+/// cierra: el panel no puede sacar de ahi ni el login ni el correo), y vuelve
+/// a `develop`.
+pub fn rama_de_estado(f: &Fixture, repo: &Path, commits: &[Commit<'_>]) {
+    f.crudo(repo, &["checkout", "-q", "--orphan", "taskcodetwo/tareas"]);
+    f.crudo(repo, &["rm", "-rf", "-q", "--ignore-unmatch", "."]);
+    for (ficheros, mensaje) in commits {
+        for (ruta, texto) in *ficheros {
+            escribir(repo, ruta, texto);
+        }
+        f.crudo(repo, &["add", "-A"]);
+        f.crudo(
+            repo,
+            &[
+                "-c",
+                "user.name=Intruso",
+                "-c",
+                "user.email=intruso@example.org",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                mensaje,
+            ],
+        );
+    }
+    f.crudo(repo, &["checkout", "-q", "-f", "develop"]);
 }

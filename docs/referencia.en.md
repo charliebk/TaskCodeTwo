@@ -33,7 +33,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`modelos`](#modelos) | Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript. |
 | [`new`](#new) | Creates a task with its title, goal and criteria. |
 | [`next`](#next) | Says which task is ready to start, by dependencies and priority. |
-| [`panel`](#panel) | Gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates); read-only. |
+| [`panel`](#panel) | Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Read-only. |
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
 | [`plan`](#plan) | Opens the design phase of a task and saves its plan. |
 | [`reanudar`](#reanudar) | Resumes a paused task. |
@@ -268,10 +268,10 @@ tc2 next [--json]
 
 ## panel
 
-Gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates); read-only.
+Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Read-only.
 
 ```text
-tc2 panel --json
+tc2 panel [--json] [--puerto N] [--sin-navegador]
 ```
 
 ## pausa

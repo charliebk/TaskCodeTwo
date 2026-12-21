@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>tc2 panel</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="cabecera">
+  <h1 id="titulo">tc2 panel</h1>
+  <span id="proyecto" class="proyecto"></span>
+  <label class="tema">
+    <span id="etiqueta-tema">Tema</span>
+    <select id="selector-tema">
+      <option value="auto" id="tema-auto">Automático</option>
+      <option value="claro" id="tema-claro">Claro</option>
+      <option value="oscuro" id="tema-oscuro">Oscuro</option>
+    </select>
+  </label>
+</header>
+<nav class="pestanas" role="tablist">
+  <button role="tab" id="pestana-dashboard" data-panel="dashboard" aria-selected="true">Dashboard</button>
+  <button role="tab" id="pestana-planificacion" data-panel="planificacion" aria-selected="false">Planificación</button>
+</nav>
+<main>
+  <section id="dashboard" role="tabpanel" class="panel">
+    <p id="vacio-dashboard" class="vacio">Sin datos todavía.</p>
+  </section>
+  <section id="planificacion" role="tabpanel" class="panel" hidden>
+    <p id="vacio-planificacion" class="vacio">Sin datos todavía.</p>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
