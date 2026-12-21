@@ -56,14 +56,22 @@ fn refs(git: &Git, dir: &Path, prefijo: &str) -> Paso<Vec<(String, String)>> {
     Ok(v)
 }
 
-/// Ultima linea `Operacion: ...` del mensaje.
-pub(crate) fn anotacion_de(mensaje: &str) -> Option<String> {
+/// Todas las lineas `Operacion: ...` del mensaje, en su orden y sin el
+/// prefijo: un commit puede llevar varias (las pendientes que publica, mas
+/// la propia).
+pub(crate) fn anotaciones_de(mensaje: &str) -> impl Iterator<Item = &str> {
     mensaje
         .lines()
-        .rev()
-        .find_map(|l| l.strip_prefix(ANOTACION))
-        .map(|a| a.trim().to_owned())
+        .filter_map(|l| l.strip_prefix(ANOTACION))
+        .map(str::trim)
+}
+
+/// Ultima linea `Operacion: ...` del mensaje.
+pub(crate) fn anotacion_de(mensaje: &str) -> Option<String> {
+    anotaciones_de(mensaje)
+        .last()
         .filter(|a| !a.is_empty())
+        .map(str::to_owned)
 }
 
 /// Cuantas pendientes hay (las refs de [`REFS_PENDIENTES`]), sin leer sus

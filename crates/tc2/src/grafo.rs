@@ -331,6 +331,30 @@ pub fn listas(o: &Orden, nodos: &[Nodo]) -> Vec<String> {
         .collect()
 }
 
+/// Lo que le falta a cada tarea viva sin terminar para poder empezar: sus
+/// dependencias que no cumplen [`dependencia_cumplida`] (sin terminar,
+/// descartadas o ilegibles), en el orden del frontmatter y sin repetir. Las
+/// que no esperan nada no salen. Es la regla de [`listas`], dicha por ID.
+pub fn faltan(nodos: &[Nodo]) -> BTreeMap<String, Vec<String>> {
+    let idx = indice(nodos);
+    let mut faltan = BTreeMap::new();
+    for n in idx.values() {
+        if !matches!(n.estado(), Some(e) if e != TERMINADA) {
+            continue;
+        }
+        let mut sin: Vec<String> = Vec::new();
+        for d in &n.dependencias {
+            if !dependencia_cumplida(idx.get(d.as_str()).copied()) && !sin.contains(d) {
+                sin.push(d.clone());
+            }
+        }
+        if !sin.is_empty() {
+            faltan.insert(n.id.clone(), sin);
+        }
+    }
+    faltan
+}
+
 /// Las que estan en diseno, en curso o en revision: primero las del orden
 /// de trabajo y luego las que un ciclo deja atascadas (TASK-121), que alguien
 /// lleva entre manos aunque no tengan orden.
