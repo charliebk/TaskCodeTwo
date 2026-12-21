@@ -7,8 +7,8 @@ sprint: 0
 etiquetas: ["panel"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada por la regla de una hora en TASK-244 (bandeja), TASK-245 (confirmacion y accion) y TASK-246 (POST y lote); la 245 y la 246 esperan decisiones de Carlos sobre RR-04"
 plan_aprobado: false
 rama: "feature/task-223-panel-de-trabajo-aprobar-y-cerrar-desde"
 asignado_a: null
@@ -54,3 +54,4 @@ Que la persona apruebe planes y cierre tareas (merge del PR y finish) con un bot
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-21T19:29:38Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T19:36:49Z | descartar | automatico | agente | 0.1.0-rc.1 |
