@@ -1,0 +1,137 @@
+{
+  "version": 3,
+  "tarea": "TASK-240",
+  "pr": 20,
+  "sha": "2157020ffb0d78688725f7a66e6877f57e3ef2f7",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 6,
+  "nuevos": 6,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 6 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 6 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 6 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/servidor.rs",
+        "linea": 1,
+        "descripcion": "Mojibake en la cabecera del modulo: las comillas angulares salen como Â« y Â» en las lineas 1 y 2 (4 apariciones).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "abrir crates/tc2/src/panel/servidor.rs",
+            "leer las lineas 1 y 2"
+          ],
+          "fallo_esperado": "aparece Â«Modo lecturaÂ» y Â«Puerto y reutilizacionÂ» en vez de «Modo lectura» y «Puerto y reutilizacion»"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/panel/servidor.rs",
+        "linea": 365,
+        "descripcion": "host_valido (y origin_valido) aceptan localhost:<puerto>; el plan fija que todo Host distinto de 127.0.0.1:<puerto> da 421 y nunca localhost, y el test host_ajeno_da_421 consagra la desviacion.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "GET /api/v1/salud con Host: localhost:<puerto> y el token bueno",
+          "esperado": "421 Misdirected Request",
+          "obtenido": "200 OK"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/vivo.rs",
+        "linea": 119,
+        "descripcion": "Ningun test comprueba que el reuso exija el id del proyecto: quitando las dos comparaciones de id la suite sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "    (id_vivo == id && nonce_vivo == v.nonce && v.id == id).then_some(v)",
+          "mutacion": "    (nonce_vivo == v.nonce).then_some(v)",
+          "test": "panel_json_solo_se_reutiliza_y_se_borra_con_el_nonce_propio"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/servidor.rs",
+        "linea": 40,
+        "descripcion": "El tope de conexiones simultaneas no tiene test: subirlo a usize::MAX deja panel_servidor en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "const MAX_CONEXIONES: usize = 64;",
+          "mutacion": "const MAX_CONEXIONES: usize = usize::MAX;",
+          "test": "una_conexion_ociosa_no_bloquea_a_las_demas"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/servidor.rs",
+        "linea": 308,
+        "descripcion": "La respuesta 431 por cabecera demasiado grande no tiene test: multiplicar el tope por 1000 deja panel_servidor en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        if buf.len() > MAX_CABECERA {",
+          "mutacion": "        if buf.len() > MAX_CABECERA * 1000 {",
+          "test": "toda_respuesta_lleva_csp_nosniff_y_el_mime_cerrado"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H6",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/tests/panel_servidor.rs",
+        "linea": 34,
+        "descripcion": "El plan pide comprobar en los tests el panel sobre Fuente016 y el bind a 127.0.0.1:N con otro proceso en 0.0.0.0:N; proyecto() solo monta la rama de la 2.0 y el mock solo ocupa 127.0.0.1.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "buscar 016 y 0.0.0.0 en crates/tc2/tests/panel_servidor.rs",
+            "leer fn proyecto y comun/http_mock.rs (bind 127.0.0.1:0)"
+          ],
+          "fallo_esperado": "ningun test arranca el servidor sobre carpetas de la 0.16 ni con un ocupante en 0.0.0.0:N"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
