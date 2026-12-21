@@ -28,6 +28,7 @@ pub fn buscar(ruta: &str) -> Option<&'static Recurso> {
 }
 
 #[cfg(test)]
+#[allow(clippy::expect_used)]
 mod tests {
     use super::*;
 
