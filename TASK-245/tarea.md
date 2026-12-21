@@ -1,0 +1,54 @@
+---
+formato: 2
+id: "TASK-245"
+titulo: "F11-9b Confirmacion personal y accion de una tarea desde el panel"
+tipo: "feature"
+sprint: 11
+etiquetas: ["panel", "seguridad"]
+complejidad: "alta"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-245-f11-9b-confirmacion-personal-y-accion-de"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-21T19:36:25Z"
+  nivel: "repo"
+  n: 252
+  por_fase: {implementacion: [45, 67], rondas: [0, 43], cierre: [37, 63]}
+  total: [96, 146]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-21"
+actualizado: "2026-12-21"
+dependencias: ["TASK-244"]
+---
+## Objetivo
+
+Parte b de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Troceo, Parte b): confirmacion fuera de banda que el agente no puede imitar y approve/finish de una tarea como subproceso con identidad resuelta por accion. ESPERA DECISION DE CARLOS: dependencia para Windows Hello o sustituto, fuente del token y la clave del subproceso, macOS/Linux.
+
+## Criterios de aceptacion
+
+- [ ] Sin confirmacion personal concedida, ninguna accion escribe commit (test)
+- [ ] Con identidad de agente, approve y finish se rechazan aunque la confirmacion se conceda (test)
+- [ ] La confirmacion la emite el SO y el agente no puede producirla; decision documentada en adenda al ADR de la TASK-129
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
