@@ -48,6 +48,10 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — a6341674: helper buscado (cuenta_de_persona extraida de asignable, molde de Liberar para Replanificar, worktree_publicado, rama_de y partes_de_rama, rutas_del_plan para los criterios), usos buscados (resolver, quien_ejecuta, avisos de alcance, tests C8 y rama_mal_formada), criterios citados (1, 2, 3 y fricciones 1, 7, 10), 6 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
