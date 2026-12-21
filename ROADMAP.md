@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-130 (en revisión), TASK-240 (en diseño), TASK-236 (en curso · en pausa)
-- **Listas para empezar:** TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238
+- **En marcha:** TASK-240 (en diseño), TASK-236 (en curso · en pausa)
+- **Listas para empezar:** TASK-131, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
 
@@ -56,9 +56,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | @charliebk | H11 | TASK-129 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -110,24 +108,22 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-1 de 10 terminadas.
+2 de 10 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 159 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | TASK-129 | en revisión | @charliebk |
-| 160 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | TASK-130, TASK-058a | espera a TASK-130 | — |
+| 160 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | TASK-130, TASK-058a | lista para empezar | — |
 | 161 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
 | 162 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-131, TASK-132, TASK-213 | espera a TASK-131, TASK-132 (descartada), TASK-213 | — |
 | 163 | TASK-240 | F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica | TASK-129, TASK-130 | en diseño | — |
 | 164 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | TASK-240 | espera a TASK-240 | — |
-| 175 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-130, TASK-132 (descartada), TASK-213 | — |
+| 175 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
 | 176 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
 | 177 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
 
 ```mermaid
 flowchart TD
-  T130["TASK-130 · F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas"]:::marcha
-  T131["TASK-131 · F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache"]:::espera
+  T131["TASK-131 · F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache"]:::lista
   T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::lista
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
   T240["TASK-240 · F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica"]:::marcha
@@ -138,8 +134,8 @@ flowchart TD
   T058a["TASK-058a"]:::terminada
   T122["TASK-122"]:::terminada
   T129["TASK-129"]:::terminada
+  T130["TASK-130"]:::terminada
   T132["TASK-132"]:::descartada
-  T129 --> T130
   T130 --> T131
   T058a --> T131
   T129 --> T213
@@ -214,7 +210,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 253.
+Total: 254.
 
 <details>
 <summary>Ver la lista</summary>
@@ -358,6 +354,7 @@ Total: 253.
 - TASK-127 — Escrituras de estado con muchos ficheros fallan en Windows (git hash-object) (H0)
 - TASK-128 — Seguimiento de F3-11 y F3-12: aviso de solape contra uno mismo, textos al catalogo y test intermitente de progreso (H0)
 - TASK-129 — F11-1 ADR panel web de tc2: servidor local de solo lectura, Vue y origen de los datos (H11)
+- TASK-130 — F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas (H11)
 - TASK-137 — F6-3 seguimiento: revision-ia cita el informe del run de origen cuando la verificacion sale de cache (H6)
 - TASK-138 — Auditoria 4D de todo el codigo de TaskCodeTwo (H0)
 - TASK-139 — Auditoria 4D: A1 plataforma e identidad (11 IMPORTANTE) (H0)

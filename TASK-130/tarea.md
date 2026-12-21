@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "datos"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-130-f11-2-datos-del-panel-tareas-con-estado"
@@ -76,6 +76,15 @@ Verificaciones `tc2 verificar --perfil rapida`: verde en 3107 s y, tras las corr
 
 Tarea entera sin trocear; `cerrada_por` = login de la anotacion `finish`; tokens por fase en `tareas[]` (no en `metricas[]`) y `null` en lugar de 0; `persona` pasa a `asignado_a`; `proyecto.id` = nombre de la carpeta hasta F11-4; `tc2 panel` sin `--json` da `uso` hasta el servidor de la TASK-240.
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 49 | 70 | 21 | 0.30 | 0.70 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 14 | 60 | 46 | 0.77 | 0.23 |
+| total | 71 | 130 | 59 | 0.45 | 0.55 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -84,3 +93,4 @@ Tarea entera sin trocear; `cerrada_por` = login de la anotacion `finish`; tokens
 | 2026-12-21T12:23:32Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T12:23:56Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T14:30:59Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T16:35:50Z | finish | automatico | persona | 0.1.0-rc.1 |
