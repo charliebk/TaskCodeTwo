@@ -6,22 +6,22 @@ tipo: "feature"
 sprint: 11
 etiquetas: ["panel", "vue"]
 complejidad: "media"
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-132-f11-4-esqueleto-web-vue-servido-por-tc2"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-11-18"
-actualizado: "2026-12-17"
+actualizado: "2026-12-21"
 dependencias: ["TASK-129"]
 legado:
   ultimo_commit_revisado: null
@@ -38,3 +38,9 @@ Tarea F11-4 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 - [ ] Los ficheros de la web van embebidos en el ejecutable y el build sigue siendo reproducible (F2-1)
 - [ ] Funciona sin Node instalado y sin red en tiempo de ejecucion; tema claro y oscuro
 - [ ] Dos paneles de dos proyectos arrancan a la vez sin choque de puerto, cada uno en un puerto libre que se muestra al arrancar (test); con `--puerto N` ocupado falla con motivo
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-21T13:39:10Z | plan | automatico | agente | 0.1.0-rc.1 |
