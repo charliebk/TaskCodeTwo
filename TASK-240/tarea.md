@@ -47,7 +47,21 @@ Parte a de la TASK-132 (troceada por la regla de una hora; plan en tareas/TASK-1
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado: `tc2 panel` sin `--json` arranca un servidor local `std::net` (hilo por conexion, `read_timeout`, `Connection: close`) solo en 127.0.0.1, con puerto libre por `local_addr()` o `--puerto N` (falla con el motivo real si esta ocupado), token de 256 bits canjeado por cookie `HttpOnly; SameSite=Strict` nombrada por puerto, comprobacion de `Host` y `Origin`, solo GET/HEAD (405), CSP `default-src 'self'`, `nosniff`, `no-referrer` y MIME cerrado; `panel.json` con reuso del panel vivo solo si coinciden `id` y `nonce`; apertura del navegador (aviso con la URL si falla, `--sin-navegador`); pagina estatica con pestanas Dashboard y Planificacion y tema claro/oscuro; i18n; `docs/referencia.md` regenerada; `.gitattributes` con `eol=lf` para los estaticos. Commits f0bfbfd4, 3c931cda, e98f5f37, 620aafec, 2157020f.
+
+Tests: 15 en `tests/panel_servidor.rs` (C1-C4 y seguridad, con guardian `Drop` de procesos), 3 unitarios en `web.rs` y el test de uso de `tests/panel.rs` reescrito. 23 mutantes del implementador, 22 en rojo; M22 (quitar `fuente::abrir` inicial) sobrevive por redundante.
+
+Verificacion rapida en verde (3231 s).
+
+Divergencias con el plan: costuras de prueba `TC2_PANEL_NAVEGADOR` y `TC2_PANEL_PRUEBA`; `Git::nuevo()` por hilo porque `Git` no es `Send`; id de proyecto = 16 hex del sha256 del directorio comun de git; comparacion en tiempo constante propia (la de `ring` esta obsoleta); se acepta `localhost:<p>` ademas de `127.0.0.1:<p>` en Host/Origin.
+
+Revision ronda 1 (rust-wasm-reviewer, opus): verde, 0 CRITICO, 0 IMPORTANTE, 6 MENOR aceptados por ciclo corto:
+- H1 mojibake en 4 comillas de la cabecera de `panel/servidor.rs`: se corrige en la TASK-241, que toca el panel, para no repetir la verificacion por un comentario.
+- H2 `localhost:<p>` aceptado en Host/Origin, distinto del plan: no abre DNS rebinding (sigue siendo loopback por nombre); se acepta y queda anotado.
+- H3 ningun test fija el `id` en `vivo::confirmado`; H4 sin test del tope `MAX_CONEXIONES`; H5 sin test del 431 por cabecera grande: mutantes sobreviven; se aceptan como defensa en profundidad sin test.
+- H6 no se prueban `Fuente016` ni el bind con otro proceso en 0.0.0.0:N: suposiciones del plan que quedan sin verificar.
+
+No verificado: navegador real (solo registrador), Linux/macOS, Hyper-V/WSAEACCES.
 
 ## Autorrevision
 
