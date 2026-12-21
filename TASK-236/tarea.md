@@ -26,6 +26,7 @@ estimacion:
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
+tokens_operaciones_git: 112
 creado: "2026-12-20"
 actualizado: "2026-12-21"
 dependencias: ["TASK-235"]
@@ -47,6 +48,11 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Retomada
+
+- commit: 5fd337f9b90acb7764165ead5dbc44fd7be7728a
+- nota: Aparcada: el plan toca .github/workflows/carril.yml (carril minimo riesgo-alto, declarado fix); hay que replanificar con --carril riesgo-alto (tc2 replanificar de la TASK-234, no en el binario instalado 071dcbdc) y el E2E necesita el approve firmado y el token gh de Carlos.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -54,3 +60,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | 2026-12-20T00:49:37Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T03:45:15Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T08:00:57Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T08:01:28Z | pausa | automatico | agente | 0.1.0-rc.1 |
