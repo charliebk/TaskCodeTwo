@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-239-doctor-da-ok-a-la-status-line-si-ya-esta"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Que tc2 doctor deje de decir status-line pegar-a-mano cuando la status line ya e
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-21T03:45:04Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T03:49:01Z | approve | automatico | persona | 0.1.0-rc.1 |
