@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-235 (en diseño), TASK-236 (en diseño)
-- **Listas para empezar:** TASK-130, TASK-132, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238
+- **Listas para empezar:** TASK-130, TASK-132, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238, TASK-239
 - **Hitos sin título:** H0
 
 ## En curso
@@ -156,7 +156,7 @@ flowchart TD
 
 ## H0
 
-90 de 101 terminadas.
+90 de 102 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -171,6 +171,7 @@ flowchart TD
 | 274 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en diseño | — |
 | 275 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 | 276 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
+| 277 | TASK-239 | doctor da ok a la status line si ya esta en la configuracion de Claude | — | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -185,6 +186,7 @@ flowchart TD
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
+  T239["TASK-239 · doctor da ok a la status line si ya esta en la configuracion de Claude"]:::lista
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::terminada
   T180a["TASK-180a"]:::terminada
