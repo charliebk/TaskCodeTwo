@@ -49,6 +49,10 @@ Parte a de la TASK-131 (troceada por la regla de una hora; plan en tareas/TASK-1
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 0b6b954c: helper buscado (FilaCoste::anotada, de_base_o_suelo_con_aviso, eleccion), usos buscados (acierto.rs y estimacion/real.rs pasan a cifras()), criterios citados C1-C3, 15 tests mutados (15 en rojo)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
