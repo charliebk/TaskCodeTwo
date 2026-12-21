@@ -16,14 +16,14 @@
 mod comun;
 
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use comun::{
     Fixture, correr,
     git::git_salida,
     remoto::{
-        CONFIG_AUTOMATICO, FUNC, Preparar, REUTILIZACION, como_persona, con_firma, cuenta,
-        guardar_plan, plan_redactado, planificada,
+        CONFIG_AUTOMATICO, FUNC, Preparar, como_persona, con_firma, cuenta, guardar_plan,
+        plan_redactado, planificada, preparar_hito,
     },
     texto, valor,
 };
@@ -266,52 +266,6 @@ fn d1a_pedir_cambios_y_plan_abre_la_ronda_2() {
 
 // --- F4-3 (TASK-038): `tc2 approve --hito <n>` ---
 
-/// Remoto con personas y configuracion y `n` tareas del sprint 4
-/// (`TASK-001`...), cada una planificada por el agente y con su plan propio
-/// guardado; mas `TASK-<n+1>` en el sprint 3, planificada y con plan. El
-/// clon `a` tiene `origin` en GitHub y la identidad (cache) de ana.
-fn preparar_hito(f: &Fixture, n: usize) -> (PathBuf, PathBuf) {
-    let titulos: Vec<String> = (1..=n + 1).map(|i| format!("Funcion {i}")).collect();
-    let altas: Vec<Vec<&str>> = titulos
-        .iter()
-        .enumerate()
-        .map(|(i, titulo)| {
-            let sprint = if i < n { "4" } else { "3" };
-            let objetivo = ["--objetivo", "Una funcion nueva", "--criterio", "hace algo"];
-            let mut v = vec![titulo.as_str()];
-            v.extend(objetivo);
-            v.extend(["--sprint", sprint]);
-            v
-        })
-        .collect();
-    let altas: Vec<&[&str]> = altas.iter().map(Vec::as_slice).collect();
-    let (bare, a) = f.preparar(&Preparar {
-        config: Some(CONFIG_AUTOMATICO),
-        altas: &altas,
-        ..Default::default()
-    });
-    for i in 1..=n + 1 {
-        let id = format!("TASK-{i:03}");
-        let (c, out) = tc2(f, &a, &["plan", &id]);
-        assert_eq!(c, Some(0), "{out}");
-        let fuera = f.raiz.join(format!("plan-{i}.md"));
-        std::fs::write(&fuera, format!("# Plan {i}\n\n{REUTILIZACION}")).unwrap();
-        let (c, out) = tc2(
-            f,
-            &a,
-            &[
-                "plan",
-                "guardar",
-                &id,
-                "plan-final.md",
-                fuera.to_str().unwrap(),
-            ],
-        );
-        assert_eq!(c, Some(0), "{out}");
-    }
-    (bare, a)
-}
-
 /// C1 de TASK-038 (E2E, firma SSH real): `approve --hito 4` aprueba los
 /// diez planes del sprint 4 en un unico commit nuevo, que verifica con
 /// `allowed_signers`, con diez `Plan-Blob` iguales a los blobs de cada
@@ -488,7 +442,7 @@ fn tc2_local(
     correr(dir, e, args)
 }
 
-/// F4-6, criterio 3 (E2E): `plan` con «check» en un criterio detecta
+/// F4-6, criterio 3 (E2E): `plan` con Â«checkÂ» en un criterio detecta
 /// `puertas-seguridad`, da 2 roles y el unificador (S03, S05) y congela la
 /// senal en `roles.diseno.senales`; el agente que falta en el inventario va
 /// con `no-instalado` y su peticion se escribe igual; `approve` muestra a la

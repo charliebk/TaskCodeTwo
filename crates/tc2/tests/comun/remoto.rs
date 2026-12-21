@@ -303,6 +303,52 @@ pub fn guardar_plan(f: &Fixture, a: &Path, entorno: Vec<(OsString, OsString)>, c
     assert_eq!(c, Some(0), "{out} {err}");
 }
 
+/// Remoto con personas y configuracion y `n` tareas del sprint 4
+/// (`TASK-001`...), cada una planificada por el agente y con su plan propio
+/// guardado; mas `TASK-<n+1>` en el sprint 3, planificada y con plan. El
+/// clon `a` tiene `origin` en GitHub y la identidad (cache) de ana.
+pub fn preparar_hito(f: &Fixture, n: usize) -> (PathBuf, PathBuf) {
+    let titulos: Vec<String> = (1..=n + 1).map(|i| format!("Funcion {i}")).collect();
+    let altas: Vec<Vec<&str>> = titulos
+        .iter()
+        .enumerate()
+        .map(|(i, titulo)| {
+            let sprint = if i < n { "4" } else { "3" };
+            let objetivo = ["--objetivo", "Una funcion nueva", "--criterio", "hace algo"];
+            let mut v = vec![titulo.as_str()];
+            v.extend(objetivo);
+            v.extend(["--sprint", sprint]);
+            v
+        })
+        .collect();
+    let altas: Vec<&[&str]> = altas.iter().map(Vec::as_slice).collect();
+    let (bare, a) = f.preparar(&Preparar {
+        config: Some(CONFIG_AUTOMATICO),
+        altas: &altas,
+        ..Default::default()
+    });
+    for i in 1..=n + 1 {
+        let id = format!("TASK-{i:03}");
+        let (c, out, err) = correr(&a, f.entorno_ssh(), &["plan", &id]);
+        assert_eq!(c, Some(0), "{out} {err}");
+        let fuera = f.raiz.join(format!("plan-{i}.md"));
+        std::fs::write(&fuera, format!("# Plan {i}\n\n{REUTILIZACION}")).unwrap();
+        let (c, out, err) = correr(
+            &a,
+            f.entorno_ssh(),
+            &[
+                "plan",
+                "guardar",
+                &id,
+                "plan-final.md",
+                fuera.to_str().unwrap(),
+            ],
+        );
+        assert_eq!(c, Some(0), "{out} {err}");
+    }
+    (bare, a)
+}
+
 /// Cambia `de` por `a` (tiene que estar) en el `tarea.md` publicado de `id`.
 pub fn editar(f: &Fixture, dir: &Path, id: &str, de: &str, a: &str) {
     let (de, a) = (de.to_owned(), a.to_owned());
