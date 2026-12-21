@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-244-f11-9a-bandeja-pendiente-de-ti-en-tc2"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Parte a de la TASK-223 (troceada por la regla de una hora; plan en tareas/TASK-2
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-21T19:37:09Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T19:38:16Z | approve | automatico | persona | 0.1.0-rc.1 |
