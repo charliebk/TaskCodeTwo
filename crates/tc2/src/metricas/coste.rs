@@ -328,7 +328,7 @@ pub fn de_tarea(tarifas: &Tarifas<'_>, f: &Fila) -> CosteTarea {
             .get(i)
             .and_then(|e| e.modelo.as_deref().map(|m| (m, e.modelo_usado)));
         let desglose = f.desglose.get(i).and_then(Option::as_ref);
-        fases.push(de_fase(tarifas, *nombre, modelo, tokens, desglose));
+        fases.push(de_fase(tarifas, nombre, modelo, tokens, desglose));
     }
     let usd_micro = fases
         .iter()
@@ -439,10 +439,10 @@ mod tests {
     /// C1: sin config salen las publicas con su fecha; con `tarifas` de un
     /// modelo, solo ese cambia y queda marcado `config`; sin tarifa, `None`.
     #[test]
-    fn publica_por_defecto_y_la_config_sustituye_solo_su_modelo() {
+    fn publica_por_defecto_y_la_config_sustituye_solo_su_modelo() -> Result<(), &'static str> {
         let nada = SIN_CONFIG;
         let t = Tarifas::nuevas(&nada);
-        let (opus, fuente) = t.resolver("claude-opus-5-5").expect("publica");
+        let (opus, fuente) = t.resolver("claude-opus-5-5").ok_or("publica")?;
         assert_eq!(fuente, Fuente::Publica);
         assert_eq!(fuente.texto(), format!("publica:{FECHA_TARIFAS}"));
         assert_eq!(
@@ -459,12 +459,13 @@ mod tests {
 
         let cfg = config_de("claude-opus-5-5", solo_entrada(7));
         let t = Tarifas::nuevas(&cfg);
-        let (opus, fuente) = t.resolver("claude-opus-5-5").expect("config");
+        let (opus, fuente) = t.resolver("claude-opus-5-5").ok_or("config")?;
         assert_eq!((opus.entrada, fuente), (7, Fuente::Config));
         assert_eq!(Fuente::Config.texto(), "config");
         // Los demas siguen siendo los publicos.
-        let (sonnet, fuente) = t.resolver("claude-sonnet-5-5").expect("publica");
+        let (sonnet, fuente) = t.resolver("claude-sonnet-5-5").ok_or("publica")?;
         assert_eq!((sonnet.entrada, fuente), (2_000_000, Fuente::Publica));
+        Ok(())
     }
 
     /// C2: con las cuatro celdas que cuadran, `usd_micro` es la suma de
@@ -721,7 +722,7 @@ mod tests {
 | sesion:s1 | claude-opus-5-5 |
 ";
         let f = fila("p", &crate::tarea::leer(&md)?, &[]);
-        let d = f.desglose[1].expect("desglose");
+        let d = f.desglose[1].ok_or("desglose")?;
         assert_eq!(
             (d.uso.campos(), d.filas, d.completas),
             ([1, 0, 300, 24], 1, true)
