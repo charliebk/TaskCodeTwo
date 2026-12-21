@@ -132,10 +132,12 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         }
     };
     let mut avisos = Vec::new();
+    let mut no_leida = false;
     let leidas = match a.tarea.as_deref().map(|id| tareas_de(e, id)) {
         Some(Ok(v)) => v,
         Some(Err(m)) => {
             avisos.push(format!("tarea-no-leida:{m}"));
+            no_leida = true;
             Vec::new()
         }
         None => Vec::new(),
@@ -158,7 +160,15 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
         return Ok(i.con("puertas", "sin-evaluar"));
     };
     let rama = a.rama.as_deref().unwrap_or_default();
-    let p = puertas(e, &a, (base, rama), efectivo, &leidas, &config)?;
+    // Con puertas, una tarea pedida que no se lee no baja a un carril menor:
+    // falla cerrado (el aviso de la 180a no basta, TASK-235 ronda 1, H2).
+    let p = if no_leida {
+        let mut p = Puertas::default();
+        p.falta("tarea-no-leida");
+        p
+    } else {
+        puertas(e, &a, (base, rama), efectivo, &leidas, &config)?
+    };
     if p.faltas.is_empty() {
         return Ok(i.con("puertas", "ok"));
     }
@@ -175,8 +185,10 @@ type Leida = (String, Tarea, Cuerpo);
 
 /// Las tareas de `id` en la rama de estado. Una tarea troceada ya no esta y
 /// sus partes (`TASK-NNNa`, `TASK-NNNb`...) comparten su rama, que es de la
-/// que sale el id en CI: entonces, todas las partes. Sin tarea ni partes,
-/// el motivo de no leer `id`.
+/// que sale el id en CI: entonces, todas las partes (se miran las 26 letras,
+/// sin cortar en un hueco). Una parte que existe y no se lee es un error, no
+/// una parte menos (ronda 1, H7). Sin tarea ni partes, el motivo de no leer
+/// `id`.
 fn tareas_de(e: &Entorno<'_>, id: &str) -> Result<Vec<Leida>, String> {
     let de = |id: String| super::orden::tarea_de_estado(e.git, e.dir, &id).map(|(t, c)| (id, t, c));
     let motivo = match de(id.to_owned()) {
@@ -186,9 +198,14 @@ fn tareas_de(e: &Entorno<'_>, id: &str) -> Result<Vec<Leida>, String> {
     if id.ends_with(|c: char| c.is_ascii_lowercase()) {
         return Err(motivo);
     }
-    let partes: Vec<Leida> = ('a'..='z')
-        .map_while(|l| de(format!("{id}{l}")).ok())
-        .collect();
+    let mut partes: Vec<Leida> = Vec::new();
+    for l in 'a'..='z' {
+        match de(format!("{id}{l}")) {
+            Ok(t) => partes.push(t),
+            Err(m) if m == "no-existe" => {}
+            Err(m) => return Err(m),
+        }
+    }
     if partes.is_empty() {
         Err(motivo)
     } else {
@@ -292,8 +309,8 @@ fn puerta_del_plan(
     }
     let (principal, referencia) =
         crate::estado::referencia_de_lectura(e.git, e.dir).map_err(|i| i.renombrado(NOMBRE))?;
-    for (id, _, _) in tareas {
-        match aprobacion_vigente(e.git, &principal, &referencia, id)
+    for (id, t, _) in tareas {
+        match aprobacion_vigente(e.git, &principal, &referencia, id, t.sprint)
             .map_err(|i| i.renombrado(NOMBRE))?
         {
             None => p.falta("falta:sin-aprobacion"),

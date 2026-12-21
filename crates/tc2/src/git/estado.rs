@@ -290,7 +290,8 @@ pub(crate) fn mensaje_de(git: &Git, dir: &Path, op: &str, commit: &str) -> Paso<
 /// El ultimo commit de `referencia` (la rama de estado) que aprobo el plan
 /// de `id` tal como esta ahora: su trailer `Plan-Blob` es el blob actual de
 /// `plan-final.md` y su anotacion es exactamente `approve` de `id` o
-/// `approve-hito` (el lote lleva un `Plan-Blob` por tarea); nunca
+/// `approve-hito` del `sprint` de la tarea (el lote lleva un `Plan-Blob` por
+/// tarea y su anotacion, el numero del hito); nunca
 /// `approve-pedir-cambios`. Lee el quien-aprobo en la anotacion y el que en
 /// el blob, no la tabla de Transiciones de `tarea.md`, que se edita como
 /// texto (TASK-235, criterio 1). `None` si el plan no existe o no lo aprobo
@@ -301,6 +302,7 @@ pub(crate) fn aprobacion_vigente(
     dir: &Path,
     referencia: &str,
     id: &str,
+    sprint: u32,
 ) -> Paso<Option<String>> {
     use crate::estado::AnotacionConDueno;
     use crate::plan::aprobar::{NOMBRE, NOMBRE_HITO, PLAN_BLOB};
@@ -329,7 +331,11 @@ pub(crate) fn aprobacion_vigente(
         mensaje.lines().any(|l| l.trim() == trailer).then_some(())?;
         let a = crate::estado::anotacion_de(mensaje)?;
         let a = AnotacionConDueno::leer(&a)?;
-        let vale = (a.orden == NOMBRE && a.id == id) || a.orden == NOMBRE_HITO;
+        // El blob es un hash de contenido: el mismo plan guardado en otra
+        // tarea lo repite. Por eso el approve es de `id` y el de hito, del
+        // sprint de la tarea (ronda 1, H1).
+        let vale = (a.orden == NOMBRE && a.id == id)
+            || (a.orden == NOMBRE_HITO && a.id == sprint.to_string());
         vale.then(|| sha.trim().to_owned())
     }))
 }
