@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-130 (en diseño), TASK-236 (en curso · en pausa)
+- **En marcha:** TASK-130 (en curso), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-132, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238
 - **Hitos sin título:** H0
 
@@ -50,7 +50,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | — | H11 | TASK-129 |
+| TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | @charliebk | H11 | TASK-129 |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
 
 ## En revisión
@@ -111,7 +111,7 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 159 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | TASK-129 | en diseño | — |
+| 159 | TASK-130 | F11-2 Datos del panel: tareas con estado, hito, persona, dependencias, tokens por fase y fechas | TASK-129 | en curso | @charliebk |
 | 160 | TASK-131 | F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache | TASK-130, TASK-058a | espera a TASK-130 | — |
 | 161 | TASK-132 | F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido | TASK-129 | lista para empezar | — |
 | 162 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |

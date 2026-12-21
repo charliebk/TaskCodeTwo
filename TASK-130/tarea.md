@@ -7,16 +7,22 @@ sprint: 11
 etiquetas: ["panel", "datos"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-130-f11-2-datos-del-panel-tareas-con-estado"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:token"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
-estimacion: null
+estimacion:
+  calculada: "2026-12-21T12:23:56Z"
+  nivel: "carril"
+  n: 5
+  por_fase: {implementacion: [49, 57], rondas: [0, 0], cierre: [14, 49]}
+  total: [71, 95]
+  agente: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
@@ -44,3 +50,4 @@ Tarea F11-2 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 |---|---|---|---|---|
 | 2026-12-21T12:14:26Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T12:23:32Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-21T12:23:56Z | start | automatico | agente | 0.1.0-rc.1 |
