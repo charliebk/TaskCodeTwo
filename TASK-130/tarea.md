@@ -49,6 +49,33 @@ Tarea F11-2 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 - 4D — 96973691: helper buscado (estado::anotacion_de reutilizado por anotaciones_de, grafo::faltan, Hitos::numeros, fuente::filas), usos buscados (Fila, Abierto, Situacion), criterios citados C1-C3, 8 tests mutados
 - 4D ronda 2 — 2b1fcf3f: helper buscado (commit_016 reutilizado como commit_develop), usos buscados (cierres, generado.develop), criterios citados C1, 4 tests mutados
 
+## Resultado
+
+Implementado en la rama `feature/task-130-f11-2-datos-del-panel-tareas-con-estado` (PR #19), commits c04fe89b, fea3ecaa, d262c8a8, 96973691 y 2b1fcf3f:
+
+- `Fila` gana `creado`, `inicio` y `cierre` (UTC; `dia_cierre` se deriva de `cierre`).
+- `Abierto` lleva `origen` y `sha`; `fuente::cierres` da `cerrada_por` con el login de la anotacion `finish` mas antigua (nunca el correo); `fuente::commit_develop` cae a `HEAD` sin `develop`.
+- `Fuente016` mapea `tareas/ROADMAP.md`; aviso `restos_016` en proyecto mixto; `situacion.falta` desde `grafo::faltan`.
+- Modulo `panel` (`datos::componer`, `panel_de`) y `tc2 panel --json` con el contrato v1 del ADR F11-1; i18n es/en; referencia regenerada; adenda al ADR.
+- Paridad con Topoplanet (sha feff5953): 1200 tareas, 69 terminadas, 1131 pendientes, igual que su panel (test `#[ignore]` con `TC2_COPIA_TOPOPLANET`).
+
+Verificaciones `tc2 verificar --perfil rapida`: verde en 3107 s y, tras las correcciones, verde en 3201 s.
+
+### Revision por pares (rust-wasm-reviewer, 2 rondas)
+
+- Ronda 1 (96973691): 0 CRITICO, 1 IMPORTANTE, 4 MENOR.
+  - H1 IMPORTANTE (disfraz): el filtro `finish` de `cerrada_por` podia anularse sin rojo. Corregido: escenario con `review` y `pausa` de otra persona; el mutante da rojo.
+  - H2 MENOR: con dos `finish` ganaba la mas reciente. Corregido: gana la mas antigua, con test.
+  - H3 MENOR: `generado.develop` no caia a `HEAD`. Corregido, con test en un repo con `main`.
+  - H4 MENOR: la paridad con Topoplanet reimplementa su regla de recuento en el test en vez de ejecutar su panel. No se corrige: se acepta (copia de 7 MB fuera del repo; el test real va `#[ignore]`).
+  - H5 MENOR: el desempate de `inicio` no tenia test. Corregido.
+- Ronda 2 (2b1fcf3f): 0 CRITICO, 0 IMPORTANTE, 1 MENOR; H1, H2, H3 y H5 cerrados.
+  - R2-1 MENOR: el `.rev()` dentro de un commit en `cierres` no tiene test (dos `finish` del mismo ID en un mismo mensaje). No se corrige: no puede darse, porque `finish` va firmado y exige red, asi que nunca viaja como pendiente en otro commit.
+
+### Decisiones tomadas con lo recomendado
+
+Tarea entera sin trocear; `cerrada_por` = login de la anotacion `finish`; tokens por fase en `tareas[]` (no en `metricas[]`) y `null` en lugar de 0; `persona` pasa a `asignado_a`; `proyecto.id` = nombre de la carpeta hasta F11-4; `tc2 panel` sin `--json` da `uso` hasta el servidor de la TASK-240.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
