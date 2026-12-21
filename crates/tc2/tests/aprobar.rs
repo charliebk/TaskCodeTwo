@@ -21,7 +21,10 @@ use std::path::{Path, PathBuf};
 use comun::{
     Fixture, correr,
     git::git_salida,
-    remoto::{CONFIG_AUTOMATICO, Preparar, como_persona, cuenta},
+    remoto::{
+        CONFIG_AUTOMATICO, FUNC, Preparar, REUTILIZACION, como_persona, con_firma, cuenta,
+        guardar_plan, plan_redactado, planificada,
+    },
     texto, valor,
 };
 use tc2::estado;
@@ -29,37 +32,6 @@ use tc2::plan::{aprobar_en, aprobar_hito_en};
 
 const RAMA_ESTADO: &str = estado::RAMA;
 const PLAN: &str = "TASK-001/planificacion/plan-final.md";
-/// La seccion que `approve` exige rellena (TASK-170a).
-const REUTILIZACION: &str = "## Reutilizacion (Regla 4D)\n\n- `guardar_plan` de este fichero\n";
-/// Un plan redactado que se puede aprobar.
-fn plan_redactado() -> String {
-    format!("# Plan\n\nhecho\n\n{REUTILIZACION}")
-}
-const FUNC: &[&str] = &[
-    "Funcion",
-    "--objetivo",
-    "Una funcion nueva",
-    "--criterio",
-    "hace algo",
-];
-
-/// Configuracion de firma por variables (`git -c` sin tocar ficheros):
-/// `gpg.format=ssh`, `user.signingkey=<clave>` y, para ver que ninguna otra
-/// operacion empieza a firmar, `commit.gpgSign=true`.
-fn con_firma(mut e: Vec<(OsString, OsString)>, clave: &Path) -> Vec<(OsString, OsString)> {
-    let clave = clave.to_string_lossy().replace('\\', "/");
-    let pares = [
-        ("gpg.format", "ssh".to_owned()),
-        ("user.signingkey", clave),
-        ("commit.gpgSign", "true".to_owned()),
-    ];
-    e.push(("GIT_CONFIG_COUNT".into(), pares.len().to_string().into()));
-    for (n, (k, v)) in pares.into_iter().enumerate() {
-        e.push((format!("GIT_CONFIG_KEY_{n}").into(), k.into()));
-        e.push((format!("GIT_CONFIG_VALUE_{n}").into(), v.into()));
-    }
-    e
-}
 
 /// `tc2 <args>` con el entorno dado: (codigo, la unica linea de stdout, stderr).
 fn tc2_con(
@@ -81,38 +53,6 @@ fn tc2_con(
 fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String) {
     let (c, out, _) = tc2_con(dir, f.entorno_ssh(), args);
     (c, out)
-}
-
-/// Remoto con personas y configuracion, la tarea de `FUNC` planificada por
-/// el agente y su plan guardado; el clon `a` tiene `origin` en GitHub y la
-/// identidad (cache) de ana.
-fn planificada(f: &Fixture) -> (PathBuf, PathBuf) {
-    let (bare, a) = f.preparar(&Preparar {
-        config: Some(CONFIG_AUTOMATICO),
-        altas: &[FUNC],
-        ..Default::default()
-    });
-    let (c, out) = tc2(f, &a, &["plan", "TASK-001"]);
-    assert_eq!(c, Some(0), "{out}");
-    (bare, a)
-}
-
-/// Publica `contenido` como `plan-final.md` con `plan guardar` (el agente).
-fn guardar_plan(f: &Fixture, a: &Path, entorno: Vec<(OsString, OsString)>, contenido: &str) {
-    let fuera = f.raiz.join("plan.md");
-    std::fs::write(&fuera, contenido).unwrap();
-    let (c, out, err) = tc2_con(
-        a,
-        entorno,
-        &[
-            "plan",
-            "guardar",
-            "TASK-001",
-            "plan-final.md",
-            fuera.to_str().unwrap(),
-        ],
-    );
-    assert_eq!(c, Some(0), "{out} {err}");
 }
 
 /// `sha` verifica en `bare` con `allowed_signers` y la clave publica de
