@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-241 (en curso), TASK-242 (en curso), TASK-243 (en diseño), TASK-244 (en diseño), TASK-236 (en curso · en pausa)
+- **En marcha:** TASK-241 (en curso), TASK-242 (en curso), TASK-243 (en diseño), TASK-244 (en curso), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
@@ -54,7 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | @charliebk | H11 | TASK-240 |
 | TASK-242 | F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros | @charliebk | H11 | TASK-130, TASK-058a |
 | TASK-243 | F11-3b Coste por tarea en tc2 panel --json | — | H11 | TASK-242 |
-| TASK-244 | F11-9a Bandeja Pendiente de ti en tc2 panel --json | — | H11 | TASK-240 |
+| TASK-244 | F11-9a Bandeja Pendiente de ti en tc2 panel --json | @charliebk | H11 | TASK-240 |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
 
 ## En revisión
@@ -120,7 +120,7 @@ flowchart TD
 | 163 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | TASK-240 | en curso | @charliebk |
 | 164 | TASK-242 | F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros | TASK-130, TASK-058a | en curso | @charliebk |
 | 165 | TASK-243 | F11-3b Coste por tarea en tc2 panel --json | TASK-242 | en diseño | — |
-| 166 | TASK-244 | F11-9a Bandeja Pendiente de ti en tc2 panel --json | TASK-240 | en diseño | — |
+| 166 | TASK-244 | F11-9a Bandeja Pendiente de ti en tc2 panel --json | TASK-240 | en curso | @charliebk |
 | 167 | TASK-245 | F11-9b Confirmacion personal y accion de una tarea desde el panel | TASK-244 | espera a TASK-244 | — |
 | 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | espera a TASK-245 | — |
 | 179 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
