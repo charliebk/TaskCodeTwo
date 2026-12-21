@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: ["seguimiento-h7"]
 complejidad: "media"
 carril: "fix"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-236-check-carril-parte-b-paso-calcular"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M03", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:puerta"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M03"], senales: ["puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:puerta"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-20T00:47:35Z"
-  nivel: "repo"
-  n: 239
-  por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
-  total: [95, 144]
+  calculada: "2026-12-21T08:00:57Z"
+  nivel: "carril+complejidad+tamano"
+  n: 7
+  por_fase: {implementacion: [65, 107], rondas: [0, 0], cierre: [73, 85]}
+  total: [141, 178]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -53,3 +53,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 |---|---|---|---|---|
 | 2026-12-20T00:49:37Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T03:45:15Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-21T08:00:57Z | start | automatico | agente | 0.1.0-rc.1 |
