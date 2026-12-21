@@ -142,6 +142,13 @@ impl Hitos {
         self.posicion.is_empty()
     }
 
+    /// Los hitos con titulo, en su orden (el de la zona manual).
+    pub fn numeros(&self) -> Vec<u32> {
+        let mut v: Vec<(usize, u32)> = self.posicion.iter().map(|(h, p)| (*p, *h)).collect();
+        v.sort_unstable();
+        v.into_iter().map(|(_, h)| h).collect()
+    }
+
     /// Si el hito `h` tiene titulo.
     pub fn tiene(&self, h: u32) -> bool {
         self.posicion.contains_key(&h)
