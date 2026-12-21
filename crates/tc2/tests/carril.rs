@@ -22,7 +22,7 @@ use std::process::Stdio;
 use comun::Fixture;
 use comun::remoto::{
     como_persona, con_firma, cuenta, editar, guardar_plan, plan_redactado, planificada,
-    preparar_hito,
+    planificada_con, preparar_hito,
 };
 use serde_json::{Value, json};
 use tc2::plan::{aprobar_en, aprobar_hito_en};
@@ -288,7 +288,12 @@ fn firmas(f: &Fixture, nombre: &str, commits: &[Value]) -> String {
 /// TASK-001 (funcionalidad) con su plan aprobado por ana con firma SSH real
 /// en la rama de estado: (bare, clon `a`, sha del approve).
 fn aprobada(f: &Fixture) -> (PathBuf, PathBuf, String) {
-    let (bare, a) = planificada(f);
+    aprobada_con(f, comun::remoto::PERSONAS)
+}
+
+/// Como [`aprobada`], con `personas` como lista de la base.
+fn aprobada_con(f: &Fixture, personas: &str) -> (PathBuf, PathBuf, String) {
+    let (bare, a) = planificada_con(f, personas);
     let firma = con_firma(f.entorno_ssh(), &f.clave_ssh());
     guardar_plan(f, &a, firma.clone(), &plan_redactado());
     let out = como_persona(&a, firma, cuenta(1001, "ana"), |e| {
@@ -410,6 +415,19 @@ fn firma_sin_leer_de_otro_commit_o_ilegible_da_rojo() {
             fichero(&f, "objeto.json", &de_ana(&sha).to_string()),
             "no-se-pudo-comprobar",
         ),
+        // H6: pasa del tope de 4 MiB aunque sea un JSON que valdria.
+        (
+            fichero(
+                &f,
+                "grande.json",
+                &format!(
+                    "{}{}",
+                    Value::from(vec![de_ana(&sha)]),
+                    " ".repeat(4 * 1024 * 1024 + 1)
+                ),
+            ),
+            "no-se-pudo-comprobar",
+        ),
         (
             f.raiz.join("no-existe.json").to_string_lossy().into_owned(),
             "no-se-pudo-comprobar",
@@ -485,6 +503,18 @@ fn carriles_sin_plan_sin_base_sin_tarea_y_hotfix() {
     assert_eq!(codigo, Some(3), "{v}");
     assert_eq!(faltas(&v), ["sin-tarea"], "{v}");
 
+    // Ronda 1, H2: con puertas, una tarea pedida que no se lee no baja el
+    // carril a fix: rojo, y el aviso de la 180a sigue.
+    let (codigo, v) = base(&["--tarea", "TASK-999"], "crates/a.rs\n");
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["tarea-no-leida"], "{v}");
+    assert!(
+        v["claves"]["avisos"]
+            .to_string()
+            .contains("tarea-no-leida:"),
+        "{v}"
+    );
+
     let release = |rama: &str| carril(&f, &a, &["--base", "main", "--rama", rama], "docs/x.md\n");
     let (codigo, v) = release("develop");
     assert_eq!(codigo, Some(0), "{v}");
@@ -505,4 +535,156 @@ fn carriles_sin_plan_sin_base_sin_tarea_y_hotfix() {
     );
     assert_eq!(codigo, Some(3), "{v}");
     assert!(faltas(&v).contains(&"falta:revision-ia-sin-imponer"), "{v}");
+}
+
+// --- TASK-235, ronda 1 de revision ---
+
+/// Guarda `contenido` como `plan-final.md` de `id` con `plan guardar`.
+fn guardar_plan_de(f: &Fixture, a: &Path, id: &str, contenido: &str) {
+    let fuera = fichero(f, &format!("plan-de-{id}.md"), contenido);
+    let (c, out, err) = comun::correr(
+        a,
+        f.entorno_ssh(),
+        &["plan", "guardar", id, "plan-final.md", &fuera],
+    );
+    assert_eq!(c, Some(0), "{out} {err}");
+}
+
+/// H1 (CRITICO): el blob es un hash de contenido, asi que el mismo plan
+/// guardado en una tarea de otro sprint lo repite. Un `approve-hito` del
+/// sprint 4 avala a las del sprint 4, no a la TASK-002 (sprint 3) que nadie
+/// aprobo aunque el agente le copie el plan aprobado.
+#[test]
+fn approve_de_hito_no_avala_un_plan_copiado_a_otro_sprint() {
+    let f = Fixture::nueva("carril-hito-ajeno");
+    let (bare, a) = preparar_hito(&f, 1);
+    let firma = con_firma(f.entorno_ssh(), &f.clave_ssh());
+    let out = como_persona(&a, firma, cuenta(1001, "ana"), |e| aprobar_hito_en(e, 4));
+    assert!(out.starts_with("approve ok hito=4"), "{out}");
+    let sha = f.punta(&bare);
+    let firmas = firmas(&f, "firma.json", &[de_ana(&sha)]);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &["--firma", &firmas]);
+    assert_eq!(codigo, Some(0), "control: {v}");
+
+    let plan_de_001 = format!("# Plan 1\n\n{}", comun::remoto::REUTILIZACION);
+    guardar_plan_de(&f, &a, "TASK-002", &plan_de_001);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-002", "crates/a.rs\n", &["--firma", &firmas]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
+}
+
+/// H3: el `approve` de TASK-001 no avala a TASK-002 aunque esta tenga el
+/// mismo `plan-final.md` (mismo blob).
+#[test]
+fn approve_de_otra_tarea_con_el_mismo_plan_no_avala() {
+    let f = Fixture::nueva("carril-approve-ajeno");
+    let (_bare, a, sha) = aprobada(&f);
+    let mut alta = vec!["new"];
+    alta.extend_from_slice(comun::remoto::FUNC);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &alta);
+    assert_eq!(c, Some(0), "{out} {err}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["plan", "TASK-002"]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    guardar_plan_de(&f, &a, "TASK-002", &plan_redactado());
+    let firma = firmas(&f, "firma.json", &[de_ana(&sha)]);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-002", "crates/a.rs\n", &["--firma", &firma]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
+}
+
+/// Publica en la ref de estado de `a` un commit sin firmar con el
+/// `Plan-Blob` actual de TASK-001 mas `sobra` (pegado al blob) y la
+/// anotacion `anotacion`; da su sha. Es lo que un agente podria escribir a
+/// mano en la rama de estado.
+fn commit_falso(f: &Fixture, a: &Path, sobra: &str, anotacion: &str) -> String {
+    let r = "refs/remotes/origin/taskcodetwo/tareas";
+    let blob = f.crudo(
+        a,
+        &[
+            "rev-parse",
+            &format!("{r}:TASK-001/planificacion/plan-final.md"),
+        ],
+    );
+    let mensaje = format!(
+        "falso\n\nPlan-Blob: {}{sobra}\nOperacion: {anotacion}",
+        blob.trim()
+    );
+    let sha = f.crudo(
+        a,
+        &[
+            "commit-tree",
+            &format!("{r}^{{tree}}"),
+            "-p",
+            r,
+            "-m",
+            &mensaje,
+        ],
+    );
+    let sha = sha.trim().to_owned();
+    f.crudo(a, &["update-ref", r, &sha]);
+    sha
+}
+
+/// H4 y `approve-pedir-cambios`: el `Plan-Blob` tiene que ser una linea
+/// entera del mensaje (no una subcadena que case el `grep`) y la anotacion,
+/// exactamente `approve`; solo con las dos el commit avala.
+#[test]
+fn trailer_en_linea_entera_y_anotacion_exacta() {
+    let f = Fixture::nueva("carril-commits-falsos");
+    let (_bare, a) = planificada(&f);
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let ana = "1001|ana";
+    for (sobra, anotacion, vale) in [
+        ("0", format!("approve|TASK-001|{ana}"), false),
+        ("", format!("approve-pedir-cambios|TASK-001|{ana}"), false),
+        ("", format!("approve|TASK-001|{ana}"), true),
+    ] {
+        let sha = commit_falso(&f, &a, sobra, &anotacion);
+        let firma = firmas(&f, "firma.json", &[de_ana(&sha)]);
+        let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &["--firma", &firma]);
+        if vale {
+            assert_eq!(codigo, Some(0), "{anotacion}: {v}");
+        } else {
+            assert_eq!(codigo, Some(3), "{sobra}/{anotacion}: {v}");
+            assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{anotacion}: {v}");
+        }
+    }
+}
+
+/// H5: con una sola persona en la lista no hay D6a (rige D4a): riesgo alto
+/// con el plan aprobado y su firma sale en verde.
+#[test]
+fn riesgo_alto_con_una_persona_no_da_d6a() {
+    let f = Fixture::nueva("carril-d6a-una");
+    let una = "---\npersonas:\n  - {id: 1001, login: \"ana\"}\n";
+    let (_bare, a, sha) = aprobada_con(&f, una);
+    let firma = firmas(&f, "firma.json", &[de_ana(&sha)]);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", ".github/x.yml\n", &["--firma", &firma]);
+    assert_eq!(codigo, Some(0), "{v}");
+    assert_eq!(tres(&v).0, "riesgo-alto", "{v}");
+    assert_eq!(v["claves"]["puertas"], "ok", "{v}");
+}
+
+/// H7: una tarea troceada con un hueco de letra (010a y 010c, sin 010b) se
+/// evalua entera: la parte c (feature, sin aprobar) pone el carril en
+/// funcionalidad y la puerta en rojo; no se corta en el hueco.
+#[test]
+fn tarea_troceada_con_hueco_se_evalua_entera() {
+    let f = Fixture::nueva("carril-troceo-hueco");
+    let (bare, a) = planificada(&f);
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    let parte = |id: &str, tipo: &str| {
+        let texto = md
+            .replace("TASK-001", id)
+            .replace("\ntipo: \"feature\"\n", &format!("\ntipo: \"{tipo}\"\n"));
+        (format!("{id}/tarea.md"), texto)
+    };
+    f.poner(
+        &a,
+        &[parte("TASK-010a", "fix"), parte("TASK-010c", "feature")],
+    );
+    let (codigo, v) = con_puertas(&f, &a, "TASK-010", "docs/x.md\n", &[]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(tres(&v).0, "funcionalidad", "{v}");
+    assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
 }

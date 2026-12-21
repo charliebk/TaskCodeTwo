@@ -274,10 +274,15 @@ pub fn con_firma(mut e: Vec<(OsString, OsString)>, clave: &Path) -> Vec<(OsStrin
 /// el agente; el clon `a` tiene `origin` en GitHub y la identidad (cache) de
 /// ana.
 pub fn planificada(f: &Fixture) -> (PathBuf, PathBuf) {
+    planificada_con(f, PERSONAS)
+}
+
+/// Como [`planificada`], con `personas` como `personas.yml` de la base.
+pub fn planificada_con(f: &Fixture, personas: &str) -> (PathBuf, PathBuf) {
     let (bare, a) = f.preparar(&Preparar {
+        personas,
         config: Some(CONFIG_AUTOMATICO),
         altas: &[FUNC],
-        ..Default::default()
     });
     let (c, out, err) = correr(&a, f.entorno_ssh(), &["plan", "TASK-001"]);
     assert_eq!(c, Some(0), "{out} {err}");
