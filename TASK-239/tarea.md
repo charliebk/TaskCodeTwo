@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: "simple"
 carril: "fix"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-239-doctor-da-ok-a-la-status-line-si-ya-esta"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura"], reglas: ["M02", "S02", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M02"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: [], regla: null, reglas: ["M02", "S09", "S12", "S14"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-21T08:01:38Z"
   nivel: "carril"
@@ -58,3 +58,4 @@ Que tc2 doctor deje de decir status-line pegar-a-mano cuando la status line ya e
 | 2026-12-21T03:45:04Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T03:49:01Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T08:01:38Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T10:23:09Z | review | automatico | agente | 0.1.0-rc.1 |
