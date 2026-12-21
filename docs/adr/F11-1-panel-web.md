@@ -375,3 +375,33 @@ comprobaciones de las líneas citadas se pueden reproducir con `grep`.
 - La proyección de fechas y el grafo de dependencias (F11-6, F11-7).
 - Un panel compartido por varias personas o accesible desde otra máquina:
   `127.0.0.1` y una persona por panel.
+
+## Adenda TASK-130 (F11-2): nombres del contrato v1 que entrega `panel::datos`
+
+- Estado: **aceptada** (2026-12-21; decidida con «lo recomendado» en modo automático, para que Carlos la vea)
+- Tarea: TASK-130. Fija los nombres que el contrato dejaba a F11-2 (regla del contrato: un campo nuevo nombra su módulo dueño en este ADR o en una adenda). `tc2 panel --json` entrega ya lo de esta tabla; lo que no aparece (`metricas[]`, `progreso[]`, `coste`, `por_dia[]`, `horas[]`, `ritmo`, `bandeja[]`) sigue reservado a su tarea.
+
+| Campo | Contenido | Módulo dueño |
+|---|---|---|
+| `version`, `modo` | `1`, `"lectura"` | `panel::datos` |
+| `proyecto` | `{id, nombre, formato}`; `id` vale hoy lo mismo que `nombre` (la carpeta del repo, la misma etiqueta que `Fila::proyecto`); F11-4 lo fija con el servidor (`panel.json`) | `panel` / `metricas::fuente` |
+| `generado` | `{instante, rama_estado, develop}`: instante UTC del cálculo, el sha de la rama de estado leída (`null` en la 0.16) y el de `develop` (o `HEAD`). El sha lo fija `fuente::abrir` en `Abierto` y es el contra el que se lee todo | `panel::datos`, `fuente::abrir` |
+| `tareas[]` | `id`, `titulo`, `estado`, `hito` (número, el `sprint`), `asignado_a`, `cerrada_por`, `dependencias`, `falta`, `rama`, `en_pausa`, `ultima_transicion`, `carril`, `tokens`, `fechas` | `situacion::Ficha` y `Situacion`; `metricas::fila::Fila` para `carril`, `tokens` y `fechas` |
+| `por_estado[]`, `en_marcha[]`, `listas[]`, `siguiente` | como en la tabla del contrato; `por_estado` cuenta las cinco etapas (las descartadas no entran) | `panel::datos` sobre `Situacion` |
+| `bloqueadas[]` | `{id, titulo, falta, ciclo, en_pausa}`: las tres causas de «Bloqueadas» (dependencias sin cumplir, ciclo, pausa) en las tareas sin terminar ni descartar | `Situacion::falta` y `Situacion::orden` |
+| `hitos[]` | `{hito, codigo, titulo, total, terminadas}` en el orden de la zona manual del ROADMAP y, detrás, los hitos sin título; `total` no cuenta las descartadas | `Situacion::hitos`; totales en `panel::datos` |
+| `avisos[]` | `{codigo, detalle[]}`; códigos: `ilegibles`, `ciclos`, `dependencias_inexistentes`, `depende_de_descartada`, `hitos_sin_titulo`, `duplicadas`, `roadmap_roto`, y los de lectura propios de esta tarea: `restos_016`, `restos_016_no_leidos`, `cierres_no_leidos`, `personas_ilegibles` | `Situacion` y `panel::panel_de` |
+
+Decisiones:
+
+1. **`persona` pasa a llamarse `asignado_a`** (el nombre del frontmatter y del criterio de la tarea): `@login`, el texto heredado de la 0.16 o `null`, por `situacion::quien`.
+2. **`cerrada_por`** es el login de la anotación `finish|TASK-NNN|<cuenta>|<login>|<instante>` del commit que cerró la tarea (`@login`), leída con `AnotacionConDueno::leer` en todas las líneas de cada commit, en un solo `git log` contra el sha fijado al abrir (`fuente::cierres`). Vale la más antigua (la del cierre real: `finish` no se repite con efecto, y una repetida no puede quitarle el cierre a quien cerró). Solo cuentan las anotaciones `finish`, no un `review` u otra operación de otra persona. **No es el autor del commit ni su correo**: los commits de la rama de estado salen de `commit-tree` con la identidad git local (que cuando cierra un agente no es la persona) y publicarlo rompería «lo que nunca sale». La persona que firma `finish` es la de la anotación, y `finish` rechaza a otra. Es la lectura de «autor del commit de cierre» del criterio 1. Vale `null` si la tarea no está terminada, en la 0.16 (no hay anotación), en una terminada migrada o con clon superficial (sin la anotación en la historia a mano) y si `git log` falla (con el aviso `cierres_no_leidos`; la orden no falla).
+3. **`fechas{alta, inicio, cierre}`**: `alta` es `creado`; `inicio` el primer `start` y `cierre` el último `finish` de `## Transiciones` en el tiempo, **en UTC**, tal cual están escritas (instante `AAAA-MM-DDTHH:MM:SSZ`; si la fila es de solo día, el día). Sin `start` o sin `finish`, `null`: nunca `0` ni `T00:00:00Z`. El dueño es `Fila` (`creado`, `inicio`, `cierre`), calculadas antes del `return` de las filas de solo día. Topoplanet cuenta el cierre por el día local de su commit; el criterio 2 compara conjuntos de tareas, no fechas.
+4. **Tokens por fase en `tareas[]`** (`diseno`, `implementacion`, `revision`, `verificacion`, `operaciones_git`; `null` = sin registrar) porque el criterio 1 de la TASK-130 los pide por tarea; `metricas[]` de la tabla de arriba conserva el resto de cifras de `Fila` (minutos, rondas, hallazgos, versión de cierre) y lo entrega F11-5 sin repetirlos.
+5. **Un proyecto mixto** (rama de estado y carpetas `tareas/0N-*` en `develop`) se lee solo por la rama, sin mezclar fuentes, y avisa con `restos_016`.
+6. **ROADMAP en la 0.16**: `Fuente016` ve `tareas/ROADMAP.md` como el `ROADMAP.md` de la rama de estado, así que `hitos[]` sale de su zona manual y no de la de por defecto. Si la zona no se entiende, `roadmap_roto`.
+7. **`situacion.falta`** (por tarea sin terminar, sus dependencias sin cumplir, `grafo::faltan`) es solo aditivo: `next` y `roadmap` no cambian.
+8. **`tc2 panel --json`**: una línea con el envoltorio de contrato de las demás órdenes (`comando`, `resultado`, `claves`) y el objeto del contrato en la clave `panel`; `panel::panel_de` es el productor que llamará también `GET /api/v1/panel` (F11-4). Sin `--json` es `uso` hasta F11-4.
+9. **Paridad con Topoplanet** (criterio 2): el total son las no descartadas y terminadas y pendientes salen de `estado:`, como `calculos.rs` y `lectura.rs` de su panel (`estado: descartada` ni aparece ni cuenta). El test `paridad_con_topoplanet` lee `tareas/*/tarea.md` del disco de una copia congelada (clon con `git worktree add tareas origin/taskcodetwo/tareas`) y lo compara con lo que lee tc2 de la rama de estado; va `#[ignore]` mientras no haya copia y se ejecuta con `TC2_COPIA_TOPOPLANET=<copia>` (comando en el propio test).
+
+Medido el 2026-12-21 sobre una copia de Topoplanet (sha `feff5953`, 1200 tareas, ninguna descartada): `tc2 panel --json` tarda unos 10 s en frío y da 1200 tareas (1131 planificadas y 69 terminadas), las mismas que su panel; el dato justifica la caché por (sha de la rama de estado, sha de `develop`) de la decisión 5 y sirve de línea base para F11-4.

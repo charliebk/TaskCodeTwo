@@ -33,6 +33,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`modelos`](#modelos) | Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion. |
 | [`new`](#new) | Da de alta una tarea con su titulo, objetivo y criterios. |
 | [`next`](#next) | Dice que tarea esta lista para empezar, por dependencias y prioridad. |
+| [`panel`](#panel) | Da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas); de solo lectura. |
 | [`pausa`](#pausa) | Pausa una tarea en curso y guarda una nota para retomarla. |
 | [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan. |
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
@@ -263,6 +264,14 @@ Dice que tarea esta lista para empezar, por dependencias y prioridad.
 
 ```text
 tc2 next [--json]
+```
+
+## panel
+
+Da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas); de solo lectura.
+
+```text
+tc2 panel --json
 ```
 
 ## pausa

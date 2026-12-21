@@ -142,6 +142,13 @@ impl Hitos {
         self.posicion.is_empty()
     }
 
+    /// Los hitos con titulo, en su orden (el de la zona manual).
+    pub fn numeros(&self) -> Vec<u32> {
+        let mut v: Vec<(usize, u32)> = self.posicion.iter().map(|(h, p)| (*p, *h)).collect();
+        v.sort_unstable();
+        v.into_iter().map(|(_, h)| h).collect()
+    }
+
     /// Si el hito `h` tiene titulo.
     pub fn tiene(&self, h: u32) -> bool {
         self.posicion.contains_key(&h)
@@ -329,6 +336,30 @@ pub fn listas(o: &Orden, nodos: &[Nodo]) -> Vec<String> {
         })
         .cloned()
         .collect()
+}
+
+/// Lo que le falta a cada tarea viva sin terminar para poder empezar: sus
+/// dependencias que no cumplen [`dependencia_cumplida`] (sin terminar,
+/// descartadas o ilegibles), en el orden del frontmatter y sin repetir. Las
+/// que no esperan nada no salen. Es la regla de [`listas`], dicha por ID.
+pub fn faltan(nodos: &[Nodo]) -> BTreeMap<String, Vec<String>> {
+    let idx = indice(nodos);
+    let mut faltan = BTreeMap::new();
+    for n in idx.values() {
+        if !matches!(n.estado(), Some(e) if e != TERMINADA) {
+            continue;
+        }
+        let mut sin: Vec<String> = Vec::new();
+        for d in &n.dependencias {
+            if !dependencia_cumplida(idx.get(d.as_str()).copied()) && !sin.contains(d) {
+                sin.push(d.clone());
+            }
+        }
+        if !sin.is_empty() {
+            faltan.insert(n.id.clone(), sin);
+        }
+    }
+    faltan
 }
 
 /// Las que estan en diseno, en curso o en revision: primero las del orden

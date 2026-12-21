@@ -25,7 +25,8 @@
 //! (`hallazgos`, hallazgos con evidencia, F6-4) y [`auto`] (el orquestador
 //! del modo automatico, F4-4) y [`lote`] (`lote`, F4-7) y [`metricas`]
 //! (`metricas`, F8-1) y [`regla4d`] (pistas deterministas de la Regla 4D,
-//! F7-5) y [`espejo`] (`espejo`, el tablero en un issue, F8-4). Las capas
+//! F7-5) y [`espejo`] (`espejo`, el tablero en un issue, F8-4) y [`panel`]
+//! (`panel --json`, los datos del panel, F11-2). Las capas
 //! que vienen entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
@@ -60,6 +61,7 @@ mod lectura;
 pub mod lote;
 pub mod metricas;
 pub mod migrar;
+pub mod panel;
 pub mod plan;
 mod plan_dato;
 pub mod plataforma;
@@ -371,6 +373,7 @@ where
         hallazgos::orden::NOMBRE => hallazgos::orden::orden(&resto, json, idioma),
         estimacion::NOMBRE => orden_estimar(&resto, json, idioma),
         metricas::NOMBRE => orden_metricas(&resto, json, idioma),
+        panel::NOMBRE => orden_panel(&resto, json, idioma),
         verificacion::ejecutar::NOMBRE => verificacion::ejecutar::orden(&resto, json, idioma),
         confianza::NOMBRE => {
             let i = confianza::orden(&resto);
@@ -958,6 +961,15 @@ fn orden_metricas(args: &[String], json: bool, idioma: Idioma) -> Salida {
         Err(i) => return i.salida_en(json, idioma),
     };
     metricas::orden(args, json, idioma, &dir, &git::Git::nuevo())
+}
+
+/// `panel --json` (F11-2) en la carpeta actual (solo lectura).
+fn orden_panel(args: &[String], json: bool, idioma: Idioma) -> Salida {
+    let dir = match tablero::carpeta_actual(panel::NOMBRE) {
+        Ok(d) => d,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    panel::orden(args, json, idioma, &dir, &git::Git::nuevo())
 }
 
 /// `status` o `board` (F3-5), o `espejo` (F8-4), en la carpeta actual.

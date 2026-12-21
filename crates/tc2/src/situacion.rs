@@ -6,6 +6,8 @@
 //! solo [`Estado::leer_varios`] (un `git cat-file --batch` sobre una
 //! [`crate::estado::Vista`]) y calcula el orden con [`grafo`].
 
+use std::collections::BTreeMap;
+
 use crate::estado::{Estado, Fallo, es_tarea_md, leidas};
 use crate::grafo::{self, Hitos, Nodo};
 use crate::identidad::convertir_heredado;
@@ -134,6 +136,10 @@ pub struct Situacion {
     pub en_marcha: Vec<String>,
     /// El `ROADMAP.md` de la rama de estado, si lo hay.
     pub roadmap: Option<String>,
+    /// Lo que le falta a cada tarea sin terminar para empezar: sus
+    /// dependencias sin cumplir ([`grafo::faltan`]). Solo lo lee el panel;
+    /// `next` y `roadmap` no cambian.
+    pub falta: BTreeMap<String, Vec<String>>,
 }
 
 impl Situacion {
@@ -192,6 +198,7 @@ pub fn calcular(estado: &dyn Estado) -> Result<Situacion, Fallo> {
     });
     Ok(Situacion {
         listas,
+        falta: grafo::faltan(&nodos),
         en_marcha: grafo::en_marcha(&orden, &nodos),
         fichas,
         nodos,
@@ -230,6 +237,47 @@ mod tests {
         assert_eq!(s.ilegibles, ["TASK-013"]);
         assert!(s.listas.is_empty(), "{:?}", s.listas);
         assert!(s.orden.avisos.dependencias_inexistentes.is_empty());
+    }
+
+    /// TASK-130: `falta` da a cada tarea sin terminar sus dependencias sin
+    /// cumplir (en curso, descartada o ilegible), no las terminadas ni las
+    /// inexistentes (que no bloquean), y no aparecen las que no esperan nada.
+    #[test]
+    fn falta_son_las_dependencias_sin_cumplir() {
+        let tarea = |id: &'static str, estado: &str, deps: &[&str]| {
+            let mut t = Tarea::nueva(id, "t", "2026-01-01");
+            t.estado = estado.to_owned();
+            if estado == "descartada" {
+                t.motivo = Some("x".to_owned());
+            }
+            t.dependencias = crate::prueba::cadenas(deps);
+            let ruta: &'static str = Box::leak(format!("{id}/tarea.md").into_boxed_str());
+            (ruta, t.escribir(&Cuerpo::leer("")))
+        };
+        let e = crate::estado::prueba::EnMemoria::de_rutas(&[
+            tarea("TASK-001", "terminada", &[]),
+            tarea(
+                "TASK-002",
+                "planificada",
+                &["TASK-001", "TASK-003", "TASK-003"],
+            ),
+            tarea("TASK-003", "en-curso", &[]),
+            tarea("TASK-004", "planificada", &["TASK-099"]),
+            tarea("TASK-005", "descartada", &[]),
+            tarea("TASK-006", "planificada", &["TASK-005", "TASK-003"]),
+            ("TASK-007/tarea.md", "roto".to_owned()),
+            tarea("TASK-008", "planificada", &["TASK-007"]),
+        ]);
+        let Ok(s) = calcular(&e) else { unreachable!() };
+        let esperada: BTreeMap<String, Vec<String>> = [
+            ("TASK-002", vec!["TASK-003"]),
+            ("TASK-006", vec!["TASK-005", "TASK-003"]),
+            ("TASK-008", vec!["TASK-007"]),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), crate::prueba::cadenas(&v)))
+        .collect();
+        assert_eq!(s.falta, esperada);
     }
 
     /// TASK-081 (D2a): la ultima fila cuenta tambien si es `pausa`. Los dias

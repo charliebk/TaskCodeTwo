@@ -33,6 +33,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`modelos`](#modelos) | Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript. |
 | [`new`](#new) | Creates a task with its title, goal and criteria. |
 | [`next`](#next) | Says which task is ready to start, by dependencies and priority. |
+| [`panel`](#panel) | Gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates); read-only. |
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
 | [`plan`](#plan) | Opens the design phase of a task and saves its plan. |
 | [`reanudar`](#reanudar) | Resumes a paused task. |
@@ -263,6 +264,14 @@ Says which task is ready to start, by dependencies and priority.
 
 ```text
 tc2 next [--json]
+```
+
+## panel
+
+Gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates); read-only.
+
+```text
+tc2 panel --json
 ```
 
 ## pausa
