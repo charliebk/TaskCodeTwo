@@ -68,12 +68,12 @@ Ninguna.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 179 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
-| 180 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
-| 259 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
-| 260 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
-| 261 | TASK-093b | maquina (parte b de TASK-093) | TASK-093a, TASK-219 | espera a TASK-219 | — |
-| 262 | TASK-220 | Quitar de tc2 la migracion desde TaskCode | TASK-093b | espera a TASK-093b | — |
+| 180 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
+| 181 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
+| 260 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
+| 261 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
+| 262 | TASK-093b | maquina (parte b de TASK-093) | TASK-093a, TASK-219 | espera a TASK-219 | — |
+| 263 | TASK-220 | Quitar de tc2 la migracion desde TaskCode | TASK-093b | espera a TASK-093b | — |
 
 ```mermaid
 flowchart TD
@@ -112,7 +112,7 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-2 de 11 terminadas.
+2 de 12 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -122,9 +122,10 @@ flowchart TD
 | 163 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | TASK-240 | en diseño | — |
 | 164 | TASK-242 | F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros | TASK-130, TASK-058a | en curso | @charliebk |
 | 165 | TASK-243 | F11-3b Coste por tarea en tc2 panel --json | TASK-242 | en diseño | — |
-| 176 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
-| 177 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
-| 178 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
+| 166 | TASK-244 | F11-9a Bandeja Pendiente de ti en tc2 panel --json | TASK-240 | espera a TASK-240 | — |
+| 177 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
+| 178 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
+| 179 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
 
 ```mermaid
 flowchart TD
@@ -134,6 +135,7 @@ flowchart TD
   T241["TASK-241 · F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web"]:::marcha
   T242["TASK-242 · F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros"]:::marcha
   T243["TASK-243 · F11-3b Coste por tarea en tc2 panel --json"]:::marcha
+  T244["TASK-244 · F11-9a Bandeja Pendiente de ti en tc2 panel --json"]:::espera
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
   T136["TASK-136 · F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"]:::espera
@@ -153,6 +155,7 @@ flowchart TD
   T130 --> T242
   T058a --> T242
   T242 --> T243
+  T240 --> T244
   T130 --> T134
   T132 --> T134
   T122 --> T134
@@ -174,16 +177,16 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 241 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | lista para empezar | — |
-| 248 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | — | lista para empezar | — |
-| 249 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | — | lista para empezar | — |
-| 251 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
-| 263 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
-| 265 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
-| 266 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | en diseño | — |
-| 276 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
-| 277 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
-| 278 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
+| 242 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | lista para empezar | — |
+| 249 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | — | lista para empezar | — |
+| 250 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | — | lista para empezar | — |
+| 252 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
+| 264 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
+| 266 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
+| 267 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | en diseño | — |
+| 277 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
+| 278 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
+| 279 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
 
 ```mermaid
 flowchart TD
