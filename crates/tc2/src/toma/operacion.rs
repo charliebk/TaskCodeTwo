@@ -183,8 +183,11 @@ impl Operacion for Tomar {
         // Sin empezar y con la rama de otra tarea (una parte troceada con la
         // 0.23 hereda la de su madre): la suya es la derivada de su id y la
         // vieja se dice. Empezada con rama ajena no entra: sigue siendo
-        // `rama-invalida` (la rama existe y tiene trabajo).
+        // `rama-invalida` (la rama existe y tiene trabajo). Tampoco una que
+        // ya tuvo un `start` (p. ej. liberada: vuelve a `planificada` con su
+        // rama y su trabajo publicado).
         let heredada = EMPEZABLES.contains(&t.estado.as_str())
+            && !cuerpo.transiciones().iter().any(|f| f.fase == NOMBRE)
             && t.rama.is_some()
             && crate::git::partes_de_rama(&t.id, &rama).is_none();
         let rama = if heredada {
@@ -416,6 +419,14 @@ mod tests {
         )]);
         let op = Tomar::nueva("TASK-004", &ana(), AHORA);
         assert_eq!(op.aplicar(&s), Ok(Vec::new()));
+        assert_eq!(op.rama().as_deref(), Some(ajena));
+        assert_eq!(op.heredada(), None);
+        // Liberada: vuelve a `planificada` con su rama ajena y una fila `start`
+        // en su registro; esa rama tiene su trabajo y no se sustituye.
+        let liberada = md("TASK-004", "planificada", &[], None).replace(propia, ajena)
+            + "| 2026-11-17T09:00:00Z | start | manual | agente | 0.1 |\n";
+        let op = Tomar::nueva("TASK-004", &ana(), AHORA);
+        assert!(op.aplicar(&estado(&[("TASK-004", liberada)])).is_ok());
         assert_eq!(op.rama().as_deref(), Some(ajena));
         assert_eq!(op.heredada(), None);
         let op = Tomar::nueva("TASK-004", &ana(), AHORA);

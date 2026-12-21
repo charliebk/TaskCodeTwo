@@ -293,18 +293,20 @@ impl Operacion for Replanificar {
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
         let (mut t, cuerpo) = self.base.tarea(estado, REPLANIFICAR)?;
-        let admitidos = [EN_CURSO, EN_DISENO];
-        if !admitidos.contains(&t.estado.as_str()) {
-            return Err(por_estado(
-                &self.base.id,
-                &t.estado,
-                REPLANIFICAR,
-                &admitidos,
-            ));
-        }
-        if t.estado == EN_DISENO && !t.plan_aprobado {
-            // Ya esta como se pide: nada que escribir.
-            return Ok(Vec::new());
+        // `en-diseno` solo vale sin aprobar (ya esta como se pide: nada que
+        // escribir); con el plan aprobado seria deshacer la aprobacion de una
+        // persona: `estado-no-valido`.
+        match (t.estado.as_str(), t.plan_aprobado) {
+            (EN_CURSO, _) => {}
+            (EN_DISENO, false) => return Ok(Vec::new()),
+            _ => {
+                return Err(por_estado(
+                    &self.base.id,
+                    &t.estado,
+                    REPLANIFICAR,
+                    &[EN_CURSO, EN_DISENO],
+                ));
+            }
         }
         EN_DISENO.clone_into(&mut t.estado);
         t.plan_aprobado = false;
@@ -516,6 +518,12 @@ mod tests {
         // Repetir sobre lo escrito: nada que escribir.
         let s = estado(&[("TASK-001", esperado)]);
         assert_eq!(op.aplicar(&s), Ok(Vec::new()));
+        // `en-diseno` con el plan aprobado: no se deshace la aprobacion.
+        let aprobada = md("TASK-001", "en-diseno", Some(yo.clone()), 0);
+        assert!(aprobada.contains("\nplan_aprobado: true\n"));
+        let r = Replanificar::nueva("TASK-001", &ana(), AHORA)
+            .aplicar(&estado(&[("TASK-001", aprobada)]));
+        assert_eq!(motivo(&r), Some("estado-no-valido"));
         // El resto de estados y de duenos.
         let s = estado(&[
             (

@@ -755,6 +755,38 @@ fn review_avisa_de_desviacion_y_diluvio_sin_bloquear() {
     assert!(t.contains("\"desviacion:b.txt\", \"diluvio:13/10\""), "{t}");
 }
 
+/// TASK-234 (friccion 7): una ruta que el plan no cita pero la tarea cita en
+/// sus `## Criterios de aceptacion` no da `desviacion:` en `review`.
+#[test]
+fn review_cuenta_las_rutas_de_los_criterios_como_citadas() {
+    let f = Fixture::nueva("review-criterios");
+    let g = f.git();
+    let (_bare, clon, wt) = empezada(&f, &g);
+    escribir(&wt, "b.txt", &"linea\n".repeat(12));
+    f.crudo(&wt, &["add", "b.txt"]);
+    f.crudo(&wt, &["commit", "-q", "-m", "feat(TASK-001): b"]);
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |t| {
+        let t = t.unwrap_or_default();
+        let con = t
+            .replace("plan_aprobado: false", "plan_aprobado: true")
+            .replacen(
+                "## Criterios de aceptacion\n",
+                "## Criterios de aceptacion\n\n- [ ] `b.txt` existe\n",
+                1,
+            );
+        assert!(con.contains("`b.txt` existe"), "sin seccion de criterios");
+        con
+    });
+    f.cambiar_estado(&clon, "TASK-001/planificacion/plan-final.md", |_| {
+        "# Plan\n\nDuracion estimada: 1 min\n\nToca `a.txt`.\n".to_owned()
+    });
+    let doble = Rc::new(Apuntes::default());
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert!(!i.linea().contains("desviacion:"), "{}", i.linea());
+    assert!(i.linea().contains("diluvio:13/10"), "{}", i.linea());
+}
+
 /// Configuracion de la base sin puertas (TASK-209a).
 const CONFIG_LOCAL: &str = "---\nformato: 2\nmodo_revision: local\n";
 
