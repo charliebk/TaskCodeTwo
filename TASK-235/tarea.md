@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguimiento-h7"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-235-check-carril-parte-a-puerta-del-plan"
@@ -69,6 +69,15 @@ Verificacion: `tc2 verificar --perfil rapida` en verde tres veces (2648 s, 2656 
 - 4D ronda 2 — cca0e8b0: helper buscado (planificada_con en comun), usos buscados (aprobacion_vigente, tareas_de), criterios citados, 8 tests mutados
 - 4D ronda 3 — f881fb78: helper buscado (git::ficheros_entre reutilizado), usos buscados (aprobacion_vigente), criterios citados, 1 test mutado
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 85 | 59 | 26 | 0.44 | 1.44 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 70 | 111 | 41 | 0.37 | 0.63 |
+| total | 135 | 170 | 35 | 0.21 | 0.79 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -77,3 +86,4 @@ Verificacion: `tc2 verificar --perfil rapida` en verde tres veces (2648 s, 2656 
 | 2026-12-20T01:08:43Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T02:41:43Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T04:28:49Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T07:59:49Z | finish | automatico | persona | 0.1.0-rc.1 |

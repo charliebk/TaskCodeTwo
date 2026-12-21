@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-235 (en revisión), TASK-236 (en diseño), TASK-239 (en diseño)
+- **En marcha:** TASK-236 (en diseño), TASK-239 (en diseño)
 - **Listas para empezar:** TASK-130, TASK-132, TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-223, TASK-238
 - **Hitos sin título:** H0
 
@@ -55,9 +55,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | @charliebk | H0 | TASK-180a |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -158,7 +156,7 @@ flowchart TD
 
 ## H0
 
-90 de 102 terminadas.
+91 de 102 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -169,7 +167,6 @@ flowchart TD
 | 261 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
 | 263 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 264 | TASK-223 | Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes | TASK-129 | lista para empezar | — |
-| 273 | TASK-235 | check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) | TASK-180a | en revisión | @charliebk |
 | 274 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en diseño | — |
 | 275 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 | 276 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
@@ -184,20 +181,18 @@ flowchart TD
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T223["TASK-223 · Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes"]:::lista
-  T235["TASK-235 · check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b)"]:::marcha
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
   T239["TASK-239 · doctor da ok a la status line si ya esta en la configuracion de Claude"]:::marcha
   T092["TASK-092"]:::borde
   T129["TASK-129"]:::terminada
-  T180a["TASK-180a"]:::terminada
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
+  T235["TASK-235"]:::terminada
   T209d --> T214
   T092 --> T222
   T129 --> T223
-  T180a --> T235
   T235 --> T236
   T236 --> T237
   T205 --> T237
@@ -211,7 +206,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 251.
+Total: 252.
 
 <details>
 <summary>Ver la lista</summary>
@@ -467,6 +462,7 @@ Total: 251.
 - TASK-232 — fricciones parte b: rondas locales y linea 4D de la autorrevision (troceo de TASK-225) (H0)
 - TASK-233 — fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225) (H0)
 - TASK-234 — fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) (H0)
+- TASK-235 — check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) (H0)
 
 </details>
 
