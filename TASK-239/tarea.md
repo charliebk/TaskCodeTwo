@@ -50,6 +50,7 @@ Que tc2 doctor deje de decir status-line pegar-a-mano cuando la status line ya e
 ## Autorrevision
 
 - 4D — 46f2d3f8: helper buscado (inventario::json_de extraido a leer_json, distribucion::STATUS_LINE), usos buscados (status-line, pegar-a-mano, statusLine), criterios citados, 7 tests mutados
+- 4D ronda 2 — ce7a4896: helper buscado (status_line_de extraido de inventario::ajustes), usos buscados (statusLine en inventario y doctor), criterios citados, 3 tests mutados
 
 ## Transiciones
 
