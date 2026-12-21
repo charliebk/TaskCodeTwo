@@ -53,7 +53,7 @@ use crate::revision;
 use crate::tarea::{Cuerpo, PLANIFICADA, TERMINADA, Tarea};
 use crate::toma;
 
-pub use fase::{Delegado, Observado, Paso, congelado, paso_de};
+pub use fase::{Delegado, Observado, Paso, congelado, paso_de, puerta_de};
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "auto";

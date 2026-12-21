@@ -20,12 +20,20 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::Salida;
+use crate::auto::{Observado, puerta_de};
+use crate::carril::{self, Carril, Fase};
+use crate::config;
 use crate::contrato::{Informe, Resultado};
-use crate::git::Git;
+use crate::estado;
+use crate::git::{self, Git};
+use crate::hallazgos::Dictamen;
 use crate::i18n::Idioma;
 use crate::i18n::catalogo::panel as txt;
 use crate::metricas::fuente::{self, Origen};
+use crate::plan::plantillas;
+use crate::revision::guardar;
 use crate::situacion;
+use crate::tarea::{EN_DISENO, EN_REVISION};
 use datos::{Aviso, Entrada, Formato, Panel};
 
 /// Nombre de la orden.
@@ -62,6 +70,7 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
     if personas_ilegibles {
         avisos.push(Aviso::nuevo("personas_ilegibles", Vec::new()));
     }
+    let puertas = puertas_de(g, &a, &s, &mut avisos);
     let (formato, rama_estado, develop) = match a.origen {
         Origen::Rama20 => (
             Formato::V20,
@@ -79,9 +88,77 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
         situacion: &s,
         filas: &filas,
         cierres: &cierres,
+        puertas: &puertas,
         personas: &personas,
         avisos,
     }))
+}
+
+/// Las tareas que esperan a la persona y la puerta (`approve` o `merge-pr`),
+/// leidas del estado local sin red: lo que clasifica es
+/// [`crate::auto::puerta_de`], el de `tc2 auto`. Una tarea que no se lee
+/// (formato 1, ilegible) o sin rama local no se cuenta.
+fn puertas_de(
+    g: &Git,
+    a: &fuente::Abierto<'_>,
+    s: &situacion::Situacion,
+    avisos: &mut Vec<Aviso>,
+) -> BTreeMap<String, Fase> {
+    let mut puertas = BTreeMap::new();
+    if a.origen != Origen::Rama20 {
+        return puertas;
+    }
+    let estado = a.estado.as_ref();
+    let rutas = estado.rutas();
+    let mut aviso_config = Vec::new();
+    let config = config::de_base_o_suelo_con_aviso(g, &a.raiz, &mut aviso_config);
+    if !aviso_config.is_empty() {
+        avisos.push(Aviso::nuevo("config_no_leida", Vec::new()));
+    }
+    for f in &s.fichas {
+        let id = f.nodo.id.as_str();
+        let Ok((t, cuerpo)) = estado::tarea_de(estado, id) else {
+            continue;
+        };
+        let rama = t
+            .rama
+            .clone()
+            .unwrap_or_else(|| crate::alta::rama_de(&t.id, &t.tipo, &t.titulo));
+        let plan_redactado = t.estado == EN_DISENO
+            && estado
+                .leer(&plantillas::ruta_plan_final(id))
+                .ok()
+                .flatten()
+                .is_some_and(|plan| !crate::plan::aprobar::es_esqueleto(&plan, &t, &rutas));
+        let exige_plan = t
+            .carril
+            .as_deref()
+            .and_then(Carril::desde)
+            .is_some_and(|c| {
+                carril::politica(c, &t.tipo, (t.base_en(&rama), &rama), &config)
+                    .is_ok_and(|p| p.plan)
+            });
+        let obs = Observado {
+            estado: &t.estado,
+            en_pausa: cuerpo.en_pausa(),
+            plan_redactado,
+            plan_aprobado: t.plan_aprobado,
+            exige_plan,
+            con_worktree: false,
+            worktree: None,
+            con_commits: false,
+        };
+        let revision_verde = t.estado == EN_REVISION
+            && git::commit_de(g, &a.raiz, NOMBRE, &format!("refs/heads/{rama}"))
+                .ok()
+                .flatten()
+                .and_then(|sha| guardar::informe_del_commit(estado, id, &sha).ok().flatten())
+                .is_some_and(|(_, i)| i.veredicto == Dictamen::Verde);
+        if let Some(puerta) = puerta_de(&obs, revision_verde) {
+            puertas.insert(id.to_owned(), puerta);
+        }
+    }
+    puertas
 }
 
 /// Lee `--puerto N` y `--sin-navegador`; lo demas es `uso`.

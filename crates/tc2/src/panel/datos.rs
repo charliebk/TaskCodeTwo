@@ -66,6 +66,8 @@ pub struct Entrada<'a> {
     pub filas: &'a [Fila],
     /// ID → login de quien la cerro (`fuente::cierres`).
     pub cierres: &'a BTreeMap<String, String>,
+    /// ID → puerta de la persona en la que espera (`auto::puerta_de`).
+    pub puertas: &'a BTreeMap<String, crate::carril::Fase>,
     /// Personas de la base, para los asignados heredados.
     pub personas: &'a Personas,
     /// Avisos de la lectura que `situacion` no conoce (restos de la 0.16,
@@ -100,6 +102,22 @@ pub struct Panel {
     pub hitos: Vec<Hito>,
     /// Avisos de la lectura.
     pub avisos: Vec<Aviso>,
+    /// Las que esperan a la persona (puertas `approve` y `merge-pr`), en
+    /// orden de ID. Campo aditivo del contrato v1 (TASK-244).
+    pub pendiente_de_ti: Vec<Pendiente>,
+}
+
+/// Una tarea que espera a la persona en una puerta.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Pendiente {
+    /// `TASK-NNN`.
+    pub id: String,
+    /// Titulo (texto no confiable).
+    pub titulo: String,
+    /// `approve` o `merge-pr`.
+    pub puerta: &'static str,
+    /// Instante de su ultima transicion (UTC), desde cuando espera.
+    pub desde: Option<String>,
 }
 
 /// `proyecto`.
@@ -367,6 +385,17 @@ pub fn componer(e: &Entrada<'_>) -> Panel {
             })
         })
         .collect();
+    let pendiente_de_ti = tareas
+        .iter()
+        .filter_map(|t| {
+            e.puertas.get(&t.id).map(|f| Pendiente {
+                id: t.id.clone(),
+                titulo: t.titulo.clone(),
+                puerta: f.nombre(),
+                desde: t.ultima_transicion.clone(),
+            })
+        })
+        .collect();
     let mut avisos = avisos_de(s);
     avisos.extend(e.avisos.iter().cloned());
     Panel {
@@ -390,6 +419,7 @@ pub fn componer(e: &Entrada<'_>) -> Panel {
         hitos: hitos_de(s, &tareas),
         tareas,
         avisos,
+        pendiente_de_ti,
     }
 }
 
