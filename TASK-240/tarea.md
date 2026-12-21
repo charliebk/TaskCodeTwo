@@ -7,21 +7,21 @@ sprint: 11
 etiquetas: ["panel"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-240-f11-4a-servidor-local-de-tc2-panel"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:token"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-21T13:51:51Z"
-  nivel: "repo"
-  n: 251
-  por_fase: {implementacion: [45, 67], rondas: [0, 43], cierre: [37, 63]}
-  total: [96, 146]
+  calculada: "2026-12-21T16:36:58Z"
+  nivel: "carril"
+  n: 6
+  por_fase: {implementacion: [53, 70], rondas: [0, 0], cierre: [32, 60]}
+  total: [83, 130]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -55,3 +55,4 @@ Parte a de la TASK-132 (troceada por la regla de una hora; plan en tareas/TASK-1
 |---|---|---|---|---|
 | 2026-12-21T13:52:42Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T13:54:48Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-21T16:36:58Z | start | automatico | agente | 0.1.0-rc.1 |
