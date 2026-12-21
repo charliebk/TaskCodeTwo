@@ -673,10 +673,24 @@ fn tarea_troceada_con_hueco_se_evalua_entera() {
     let f = Fixture::nueva("carril-troceo-hueco");
     let (bare, a) = planificada(&f);
     let md = f.publicado(&bare, "TASK-001/tarea.md");
+    // `plan` congelo el carril de la tarea: sin cambiarlo tambien, la parte
+    // `fix` seguiria en funcionalidad.
+    assert!(md.contains("\ncarril: \"funcionalidad\"\n"), "{md}");
     let parte = |id: &str, tipo: &str| {
         let texto = md
             .replace("TASK-001", id)
-            .replace("\ntipo: \"feature\"\n", &format!("\ntipo: \"{tipo}\"\n"));
+            .replace("\ntipo: \"feature\"\n", &format!("\ntipo: \"{tipo}\"\n"))
+            .replace(
+                "\ncarril: \"funcionalidad\"\n",
+                &format!(
+                    "\ncarril: \"{}\"\n",
+                    if tipo == "fix" {
+                        "fix"
+                    } else {
+                        "funcionalidad"
+                    }
+                ),
+            );
         (format!("{id}/tarea.md"), texto)
     };
     f.poner(
