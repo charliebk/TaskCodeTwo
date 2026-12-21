@@ -1,0 +1,54 @@
+---
+formato: 2
+id: "TASK-246"
+titulo: "F11-9c Lote de aprobar y cerrar por POST desde el panel"
+tipo: "feature"
+sprint: 11
+etiquetas: ["panel", "seguridad"]
+complejidad: "alta"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-246-f11-9c-lote-de-aprobar-y-cerrar-por-post"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-21T19:36:38Z"
+  nivel: "repo"
+  n: 252
+  por_fase: {implementacion: [45, 67], rondas: [0, 43], cierre: [37, 63]}
+  total: [96, 146]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-21"
+actualizado: "2026-12-21"
+dependencias: ["TASK-245"]
+---
+## Objetivo
+
+Parte c de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Troceo, Parte c): POST con Origin obligatorio, lote con una confirmacion y trabajo asincrono, cerrojo de un escritor, revalidacion de la version del plan y adenda al ADR de la TASK-129.
+
+## Criterios de aceptacion
+
+- [ ] POST sin Origin propio responde 403 y la rama de estado no cambia (test)
+- [ ] Un lote de N tareas pide una confirmacion y deja N commits; con fallo en una se para e informa por tarea (test)
+- [ ] Un plan cambiado entre la bandeja y la confirmacion se rechaza (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
