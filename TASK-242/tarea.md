@@ -7,21 +7,21 @@ sprint: 11
 etiquetas: ["panel", "coste", "metricas"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-242-f11-3a-coste-por-tarea-en-metricas"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-21T16:44:40Z"
-  nivel: "repo"
-  n: 252
-  por_fase: {implementacion: [45, 67], rondas: [0, 43], cierre: [37, 63]}
-  total: [96, 146]
+  calculada: "2026-12-21T19:25:21Z"
+  nivel: "carril"
+  n: 6
+  por_fase: {implementacion: [53, 70], rondas: [0, 0], cierre: [32, 60]}
+  total: [83, 130]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -55,3 +55,4 @@ Parte a de la TASK-131 (troceada por la regla de una hora; plan en tareas/TASK-1
 |---|---|---|---|---|
 | 2026-12-21T16:45:08Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T16:46:06Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-21T19:25:21Z | start | automatico | agente | 0.1.0-rc.1 |
