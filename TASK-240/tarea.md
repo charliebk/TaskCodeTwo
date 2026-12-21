@@ -49,6 +49,10 @@ Parte a de la TASK-132 (troceada por la regla de una hora; plan en tareas/TASK-1
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 2157020f: helper buscado (http_mock, comun/verificacion, ring rand, escritura::atomica, huella::en_comun), usos buscados (rama_de_estado y Commit movidos a tests/comun/tareas.rs), criterios citados C1-C4 y seguridad, 23 tests mutados (22 en rojo, M22 sobrevive por redundante)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
