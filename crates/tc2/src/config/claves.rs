@@ -12,8 +12,14 @@ use crate::i18n::{Idioma, Texto};
 /// Tope de claves de primer nivel (plan, F2-7; F1-11, decision 1). 13 desde
 /// la adenda de TASK-081 en F1-11 (`dias_sin_actividad`, F3-10 D1a); 14
 /// desde la de TASK-060b (`rutas_metodo`, F8-3); 15 desde la de TASK-209a
-/// (`modo_revision`, F1-10 paradas locales).
-pub const TOPE_CLAVES: usize = 15;
+/// (`modo_revision`, F1-10 paradas locales); 16 desde la de TASK-242
+/// (`tarifas`, F11-3a).
+pub const TOPE_CLAVES: usize = 16;
+
+/// Mayor precio admitido en `tarifas`, en µUS$ por millon de tokens
+/// (10^12 = un millon de dolares por millon de tokens): un tope que deja
+/// el calculo en enteros sin desbordar.
+pub const TOPE_TARIFA: u64 = 1_000_000_000_000;
 
 /// Clave del modo de revision (TASK-209a): `ci` o `local` (sin puertas).
 pub(crate) const MODO_REVISION: &str = "modo_revision";
@@ -136,6 +142,9 @@ pub(crate) enum Nodo {
     },
     /// Mapa cerrado: solo estas claves.
     Objeto(Vec<Campo>),
+    /// Mapa abierto: cualquier clave que cumpla `clave`, con valores de
+    /// esa forma (`tarifas`, por id de modelo).
+    Mapa { clave: Regla, valor: Box<Nodo> },
     /// Una de varias formas.
     UnaDe(Vec<Nodo>),
 }
@@ -384,6 +393,37 @@ fn senales() -> Nodo {
     ])
 }
 
+/// Una tarifa de `tarifas.<modelo>`: enteros en µUS$ por millon de tokens.
+fn tarifa() -> Nodo {
+    Nodo::Objeto(vec![
+        Campo::obligatorio(
+            "entrada",
+            entero(0, TOPE_TARIFA),
+            "tokens de entrada, en microdolares por millon",
+        ),
+        Campo::obligatorio(
+            "salida",
+            entero(0, TOPE_TARIFA),
+            "tokens de salida, en microdolares por millon",
+        ),
+        Campo::opcional(
+            "cache_lectura",
+            entero(0, TOPE_TARIFA),
+            "lectura de cache; sin ella no se valora una fase que lee cache",
+        ),
+        Campo::opcional(
+            "cache_escritura",
+            entero(0, TOPE_TARIFA),
+            "escritura de cache de 5 minutos; sin ella no se valora una fase que la escribe",
+        ),
+        Campo::opcional(
+            "combinada",
+            entero(0, TOPE_TARIFA),
+            "precio unico para una fase solo con total (sin reparto); el resultado no es exacto",
+        ),
+    ])
+}
+
 fn opcional_entero(nombre: &'static str, descripcion: &'static str) -> Campo {
     Campo::opcional(nombre, Nodo::Entero { min: 1, max: None }, descripcion)
 }
@@ -573,6 +613,16 @@ pub(crate) fn tabla() -> Vec<Campo> {
         )
         .con_defecto(json!(7))
         .de("F1-11 adenda de TASK-081; F3-10 D1a"),
+        Campo::opcional(
+            "tarifas",
+            Nodo::Mapa {
+                clave: Regla::Nombre,
+                valor: Box::new(tarifa()),
+            },
+            "tarifas por id exacto de modelo, en microdolares (µUS$) por millon de tokens; sustituyen a las publicas de ese modelo y el coste sale marcado config",
+        )
+        .con_defecto(json!({}))
+        .de("F1-11 adenda de TASK-242; F11-3a"),
     ]
 }
 
@@ -671,6 +721,10 @@ fn a_esquema(n: &Nodo) -> Value {
             }
             Value::Object(m)
         }
+        Nodo::Mapa { valor, .. } => json!({
+            "type": "object",
+            "additionalProperties": a_esquema(valor),
+        }),
         Nodo::UnaDe(formas) => json!({"anyOf": formas.iter().map(a_esquema).collect::<Vec<_>>()}),
     }
 }
@@ -683,8 +737,8 @@ mod tests {
     fn claves_de_primer_nivel_no_pasan_del_tope_y_cada_una_cita_su_adr() {
         let t = tabla();
         assert_eq!(
-            TOPE_CLAVES, 15,
-            "el tope lo fija el plan (F2-7) y las adendas de TASK-081, TASK-060b y TASK-209a en F1-11"
+            TOPE_CLAVES, 16,
+            "el tope lo fija el plan (F2-7) y las adendas de TASK-081, TASK-060b, TASK-209a y TASK-242 en F1-11"
         );
         assert!(t.len() <= TOPE_CLAVES, "{} claves", t.len());
         for c in &t {

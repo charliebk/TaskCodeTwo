@@ -626,6 +626,51 @@
       },
       "type": "object"
     },
+    "tarifas": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_escritura": {
+            "description": "escritura de cache de 5 minutos; sin ella no se valora una fase que la escribe",
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cache_lectura": {
+            "description": "lectura de cache; sin ella no se valora una fase que lee cache",
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "combinada": {
+            "description": "precio unico para una fase solo con total (sin reparto); el resultado no es exacto",
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "entrada": {
+            "description": "tokens de entrada, en microdolares por millon",
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "salida": {
+            "description": "tokens de salida, en microdolares por millon",
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entrada",
+          "salida"
+        ],
+        "type": "object"
+      },
+      "default": {},
+      "description": "tarifas por id exacto de modelo, en microdolares (µUS$) por millon de tokens; sustituyen a las publicas de ese modelo y el coste sale marcado config [F1-11 adenda de TASK-242; F11-3a]",
+      "type": "object"
+    },
     "tope_rondas": {
       "default": 2,
       "description": "rondas de revision sin preguntar [F1-11 PoC B; F1-16 D6a]",

@@ -8,6 +8,7 @@
 - Adenda (2026-11-16, TASK-116): la rama de estado, el cerrojo, las refs propias y la carpeta de worktrees que nombra este ADR se leen con los nombres de la [adenda de TASK-116 en F1-12](F1-12-actualizacion-entre-versiones.md#adenda-de-task-116-2026-11-16-todos-los-nombres-de-la-huella)
 - Adenda (2026-11-17, TASK-081, F3-10): el tope de claves de primer nivel sube a 13 con `dias_sin_actividad`; ver [la adenda del final](#adenda-f3-10-task-081--tope-de-13-claves-y-dias_sin_actividad)
 - Adenda (2026-12-16, TASK-209a, F1-10 paradas locales): el tope sube a 15 con `modo_revision` (`ci` o `local`, sin puertas); ver [su adenda](#adenda-f1-10-paradas-locales-task-209a--tope-de-15-claves-y-modo_revision)
+- Adenda (2026-12-21, TASK-242, F11-3a): el tope sube a 16 con `tarifas` (tarifa por modelo en enteros µUS$ por millón de tokens); ver [su adenda](#adenda-f11-3a-task-242--tope-de-16-claves-y-tarifas)
 - Adenda (2026-12-02, TASK-057, F7-4): `tareas/CHANGELOG.md` pasa a ser una ruta reservada de `derivados[].escribe`, como `tareas/ROADMAP.md`: lo escriben solo `tc2 release` y el `finish` de un hotfix (adenda de TASK-057 en [F1-1](F1-1-carpeta-fija-y-rama-de-estado.md)) y un derivado no puede declararlo
 
 ## Contexto
@@ -936,3 +937,64 @@ Evidencia: el unitario de `config/claves.rs`
 `crates/tc2/tests/revision.rs`
 (`review_local_guarda_el_informe_validado_y_rechaza_el_que_no_lo_es`,
 `review_local_sin_modo_local_o_con_la_config_rota_se_rechaza_sin_escribir`).
+
+## Adenda (F11-3a, TASK-242) — tope de 16 claves y `tarifas`
+
+Decisión de Carlos en el plan de TASK-131 (coste por tarea en las métricas,
+F11-3, troceada en a y b): el coste en dinero se calcula AL LEER, en enteros,
+desde `## Coste` y el frontmatter; nada se escribe en `tarea.md`. Hace falta
+una tarifa por modelo, y el proyecto puede declararla.
+
+- **Clave nueva `tarifas`** (mapa por id EXACTO de modelo, por defecto `{}`).
+  Cada valor es un objeto cerrado con enteros de 0 a 10^12 en **µUS$ por
+  millón de tokens** (formato entero porque el validador no tiene nodo
+  decimal y el cálculo no usa `f64`; 3 US$/MTok se escribe `3000000`):
+  `entrada` y `salida` (obligatorias), `cache_lectura`, `cache_escritura`
+  (la de 5 minutos) y `combinada` (precio único para una fase sin reparto;
+  su resultado nunca es exacto). Una tarifa de la configuración sustituye
+  solo la de ese modelo y marca `fuente_tarifa: config`; sin ella, salen las
+  públicas con `publica:AAAA-MM-DD`. Un alias (`sonnet`) solo se valora si la
+  configuración lo declara, y nunca como exacto.
+- **Tarifas públicas por defecto** (`metricas::coste::TARIFAS_PUBLICAS`),
+  copiadas el **2026-12-21** de la tabla «Model pricing» de la API de
+  Anthropic, <https://platform.claude.com/docs/en/about-claude/pricing> (la
+  antigua `docs.anthropic.com/en/docs/about-claude/pricing` redirige ahí), en
+  µUS$/MTok (entrada / salida / lectura de caché / escritura de caché de 5
+  min):
+
+  | id | entrada | salida | lectura | escritura 5 min |
+  |---|---|---|---|---|
+  | `claude-opus-5-5` | 4000000 | 20000000 | 200000 | 5000000 |
+  | `claude-opus-5`, `claude-opus-4-8`, `-4-7`, `-4-6` | 5000000 | 25000000 | 500000 | 6250000 |
+  | `claude-sonnet-5-5` | 2000000 | 10000000 | 100000 | 2500000 |
+  | `claude-sonnet-5` | 2000000 | 10000000 | 200000 | 2500000 |
+  | `claude-haiku-4-5` | 1000000 | 5000000 | 100000 | 1250000 |
+
+  La página da el nombre comercial, no el id de la API: los ids siguen la
+  convención `claude-<familia>-<N>-<M>` del repo y un id que no case (con
+  fecha, `[1m]`, `<synthetic>`, un alias) no se valora, sin prefijos. Quedan
+  fuera los modelos retirados, Fable y Mythos (id sin verificar) y Haiku 5.5
+  (precio por tamaño de prompt de cada petición, que un total no da).
+- **Honestidad**: el importe es el equivalente a precio de API, no gasto.
+  Es exacto solo con las cuatro celdas en todas las filas de la fase, su
+  suma igual a `tokens_<fase>`, el modelo USADO (`## Modelos`) con tarifa por
+  id exacto y sin escritura de caché (`## Coste` no separa la de 5 minutos de
+  la de 1 hora, que cuesta más: se valora como 5 minutos y no es exacta). Una
+  fase solo con total (0.16, `finish`, `manual`) o con tokens sin reparto
+  sale `estimado` y sin importe, salvo `combinada`. `operaciones_git` son
+  bytes y nunca suma. Las tareas de la 0.16 con solo alias salen sin importe
+  salvo tarifa de alias en la configuración.
+- **Redondeo**: mitad hacia arriba UNA vez por fase; la tarea es la suma de
+  sus fases y el proyecto la suma de sus tareas, sin recalcular (puede
+  diferir unos µUS$ de valorar todo junto).
+- **Configuración inválida**: `tarifas` falla cerrado como el resto de la
+  configuración, sin caso especial.
+- **El tope de claves de primer nivel sube de 15 a 16**
+  (`config::TOPE_CLAVES`).
+
+Evidencia: el unitario de `config/claves.rs`
+(`claves_de_primer_nivel_no_pasan_del_tope_y_cada_una_cita_su_adr`),
+`crates/tc2/tests/config.rs` (`esquema_publicado_es_el_generado` con el
+esquema regenerado, `tarifas_por_modelo_en_enteros` y
+`configs_hostiles_rechazadas_con_la_ruta` con `tarifas`) y los unitarios de
+`metricas/coste.rs`.
