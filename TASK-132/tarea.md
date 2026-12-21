@@ -7,8 +7,8 @@ sprint: 11
 etiquetas: ["panel", "vue"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada por la regla de una hora (plan de 500 min) en TASK-240 (parte a, servidor) y TASK-241 (parte b, app Vue); el plan unificado sigue en planificacion/plan-final.md"
 plan_aprobado: false
 rama: "feature/task-132-f11-4-esqueleto-web-vue-servido-por-tc2"
 asignado_a: null
@@ -44,3 +44,4 @@ Tarea F11-4 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-21T13:39:10Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T13:52:14Z | descartar | automatico | agente | 0.1.0-rc.1 |
