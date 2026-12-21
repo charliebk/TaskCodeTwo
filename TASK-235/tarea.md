@@ -45,7 +45,23 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado (PR #17, commits bb99302c..f881fb78):
+
+- `tc2 carril --base <ref> --rama <rama> [--firma <json>]` impone la puerta del plan: `aprobacion_vigente` (git/estado.rs) busca el commit de la rama de estado con el trailer `Plan-Blob:` del `plan-final.md` actual (linea entera) y anotacion `approve` de esa tarea o `approve-hito` de su sprint cuyo commit escribio `<id>/tarea.md`; la firma de ese commit se cruza por `sha` con el JSON de la plataforma (`firmas_de_json` en plataforma/github.rs, `CommitApi` con `sha`) y `cuenta_como_aprobacion` (persona de la lista, firma verificada, sin web-flow ni Bot). Tope de 4 MiB para `--firma`.
+- Sin `--base`: `puertas=sin-evaluar` (compatibilidad). En rojo: `rechazada motivo=puerta puertas=[falta:sin-aprobacion|falta:firma-no-vale|falta:firma-sin-leer|firma-de-otro-commit|no-se-pudo-comprobar|tarea-no-leida|sin-tarea|sin-fila|falta:revision-ia-sin-imponer]`, conservando las claves del carril y `aprobaciones=<sha>` si falta la firma. Riesgo alto con dos o mas personas: `falta:d6a-sin-imponer`.
+- `tareas_de` recorre las partes a-z sin cortar en un hueco; una parte que no se lee da `tarea-no-leida`.
+- Ayudantes de plan firmado movidos de tests/aprobar.rs a tests/comun/remoto.rs (Regla 4D). Catalogo es/en y referencia es/en.
+- Tests: 18 en tests/carril.rs (repo real, approve firmado con clave SSH de fixture, firma de plataforma como JSON de fixture), 19 mutantes en rojo entre implementacion y rondas.
+
+Revision independiente (opus, rust-wasm-reviewer):
+
+- Ronda 1: 1 CRITICO, 1 IMPORTANTE, 6 MENOR, todos corregidos. H1 CRITICO: un approve-hito avalaba cualquier tarea con el mismo Plan-Blob (se ata al sprint). H2 IMPORTANTE: con --base una --tarea ilegible daba verde (ahora rojo `tarea-no-leida`). H3-H6 tests que faltaban (approve de otra tarea, trailer en linea entera, una persona en riesgo alto, tope de 4 MiB); H7 `map_while(.ok())` cortaba las partes en silencio; H8 codificacion de un comentario de tests/aprobar.rs.
+- Ronda 2: 1 CRITICO (H1b): el sprint no dice que tareas entraron en el lote; una tarea creada o movida al sprint despues del approve heredaba la aprobacion. Corregido: el commit approve-hito tiene que haber escrito `<id>/tarea.md`.
+- Ronda 3: sin hallazgos. Un approve-hito como commit raiz falla cerrado con error.
+
+No corregido: la condicion `a.id == sprint` queda redundante tras H1b (inocua); una linea en blanco quitada entre `aprobacion_vigente` y `static TEMPORALES`. Si varias partes tienen distinto tipo, la fila se elige por la primera release/hotfix (sin test).
+
+Verificacion: `tc2 verificar --perfil rapida` en verde tres veces (2648 s, 2656 s y 2591 s).
 
 ## Autorrevision
 
