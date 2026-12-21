@@ -547,6 +547,19 @@ fn servidores_mcp(v: &Value, a: &mut Acumulado) {
     }
 }
 
+/// La `statusLine` que define el settings `v` (leido de `p`), si la define.
+pub(crate) fn status_line_de(v: &Value, p: &Path) -> Option<StatusLine> {
+    let sl = v.get("statusLine")?;
+    Some(StatusLine {
+        command: sl
+            .get("command")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned(),
+        ruta: t(p),
+    })
+}
+
 /// Lo que dicen los settings sobre los plugins y la status line.
 struct Ajustes {
     /// `enabledPlugins` de los tres ficheros, el ultimo gana.
@@ -586,15 +599,8 @@ fn ajustes(dir_claude: &Path, raiz: &Path, a: &mut Acumulado) -> Ajustes {
         if i == 0 && v.get("syncClaudeAiPlugins").and_then(Value::as_bool) == Some(false) {
             sincronizar = false;
         }
-        if let Some(sl) = v.get("statusLine") {
-            status_line = Some(StatusLine {
-                command: sl
-                    .get("command")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned(),
-                ruta: t(p),
-            });
+        if let Some(sl) = status_line_de(&v, p) {
+            status_line = Some(sl);
         }
     }
     Ajustes {

@@ -169,34 +169,39 @@ fn con_status_line_puesta(h: Hallazgo, a: &Accion) -> Hallazgo {
     }
 }
 
-/// La ruta del primer ajuste de `carpeta_claude` cuya `statusLine.command`,
-/// recortada, es la de tc2 ([`distribucion::STATUS_LINE`], igual que
-/// `desinstalar`). Si ninguno la tiene y alguno no se entiende, su `(motivo,
-/// ruta)`: `no-se-lee`, `json-invalido` o `ajustes-ajenos` (JSON que no es un
-/// objeto). No mira `~/.claude`.
+/// La ruta del ajuste de `carpeta_claude` de donde sale la `statusLine`
+/// efectiva si es la de tc2 ([`distribucion::STATUS_LINE`], igual que
+/// `desinstalar`). Como en el inventario, gana el ultimo ajuste que la define
+/// (`settings.local.json` sobre `settings.json`): `Ok(None)` si la efectiva es
+/// otra o no hay. Un ajuste que no se entiende (`no-se-lee`, `json-invalido`,
+/// `ajustes-ajenos` si no es un objeto) deja la efectiva sin saber, salvo que
+/// otro posterior la defina: entonces `Err((motivo, ruta))`. No mira `~/.claude`.
 fn status_line_puesta(carpeta_claude: &Path) -> Result<Option<String>, (&'static str, String)> {
+    let mut efectiva = None;
     let mut error = None;
     for nombre in AJUSTES_STATUS_LINE {
         let p = carpeta_claude.join(nombre);
         match crate::inventario::leer_json(&p) {
             Ok(None) => {}
             Ok(Some(v)) if !v.is_object() => {
-                error.get_or_insert(("ajustes-ajenos", crate::plan_dato::t(&p)));
+                error = Some(("ajustes-ajenos", crate::plan_dato::t(&p)));
             }
             Ok(Some(v)) => {
-                let orden = v.pointer("/statusLine/command").and_then(|c| c.as_str());
-                if orden.is_some_and(|c| c.trim() == distribucion::STATUS_LINE) {
-                    return Ok(Some(crate::plan_dato::t(&p)));
+                if let Some(sl) = crate::inventario::status_line_de(&v, &p) {
+                    efectiva = Some(sl);
+                    error = None;
                 }
             }
-            Err(m) => {
-                error.get_or_insert((m, crate::plan_dato::t(&p)));
-            }
+            Err(m) => error = Some((m, crate::plan_dato::t(&p))),
         }
     }
-    error.map_or(Ok(None), Err)
+    if let Some(e) = error {
+        return Err(e);
+    }
+    Ok(efectiva
+        .filter(|sl| sl.command.trim() == distribucion::STATUS_LINE)
+        .map(|sl| sl.ruta))
 }
-
 /// El hallazgo de una accion del plan de `init` (funcion pura).
 pub fn de_accion(a: &Accion) -> Hallazgo {
     let h = |e: Estado| Hallazgo::nuevo("instalacion", a.clase, e).con("ruta", a.ruta.clone());
@@ -354,6 +359,66 @@ mod tests {
             &[("settings.json", "{roto"), ("settings.local.json", TC2)],
         )?;
         assert!(l.starts_with("instalacion status-line ok "), "{l}");
+        Ok(())
+    }
+
+    const TASKCTL: &str = r#"{"statusLine":{"type":"command","command":"taskctl status-line"}}"#;
+
+    /// H1 de la ronda 1: `settings.local.json` gana a `settings.json`; con tc2
+    /// en el segundo y otra orden en el primero la efectiva no es la de tc2.
+    #[test]
+    fn el_local_con_otra_orden_gana_a_la_de_tc2() -> R {
+        let l = status_line(
+            "doctor-239-precedencia",
+            &[("settings.json", TC2), ("settings.local.json", TASKCTL)],
+        )?;
+        assert!(
+            l.starts_with("instalacion status-line aviso motivo=pegar-a-mano "),
+            "{l}"
+        );
+        Ok(())
+    }
+
+    /// Al reves, la de tc2 en el local gana a otra orden en `settings.json`.
+    #[test]
+    fn el_local_con_tc2_gana_a_otra_orden() -> R {
+        let l = status_line(
+            "doctor-239-precedencia-inversa",
+            &[("settings.json", TASKCTL), ("settings.local.json", TC2)],
+        )?;
+        assert!(
+            l.starts_with("instalacion status-line ok ruta=") && l.contains("settings.local.json"),
+            "{l}"
+        );
+        Ok(())
+    }
+
+    /// H1: con el local roto no se sabe cual es la efectiva, aunque
+    /// `settings.json` traiga la de tc2: `no-comprobado`, nunca `ok`.
+    #[test]
+    fn local_roto_con_tc2_en_settings_json_da_no_comprobado() -> R {
+        let l = status_line(
+            "doctor-239-local-roto",
+            &[("settings.json", TC2), ("settings.local.json", "{roto")],
+        )?;
+        assert!(
+            l.starts_with("instalacion status-line no-comprobado motivo=json-invalido ruta="),
+            "{l}"
+        );
+        Ok(())
+    }
+
+    /// Un local valido que no define `statusLine` deja la de `settings.json`.
+    #[test]
+    fn local_sin_status_line_deja_la_de_settings_json() -> R {
+        let l = status_line(
+            "doctor-239-local-vacio",
+            &[("settings.json", TC2), ("settings.local.json", "{}")],
+        )?;
+        assert!(
+            l.starts_with("instalacion status-line ok ") && l.contains("settings.json"),
+            "{l}"
+        );
         Ok(())
     }
 }
