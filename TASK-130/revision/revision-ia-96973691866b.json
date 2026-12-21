@@ -1,0 +1,120 @@
+{
+  "version": 3,
+  "tarea": "TASK-130",
+  "pr": 19,
+  "sha": "96973691866bf3121779bac0008c887c7adb8fd9",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 4,
+  "nuevos": 5,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 5 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 4 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 5 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/metricas/fuente.rs",
+        "linea": 196,
+        "descripcion": "El filtro que limita cerrada_por a las anotaciones finish no lo detecta ningun test: anulado, la suite de panel sigue en verde porque el escenario solo tiene anotaciones finish; el test que dice comprobar la regla de la anotacion finish no la contrasta con otra operacion posterior de otra persona.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            if x.orden != crate::ciclo::TERMINAR {",
+          "mutacion": "            if false && x.orden != crate::ciclo::TERMINAR {",
+          "test": "cerrada_por_es_el_login_de_la_anotacion_y_no_el_correo"
+        },
+        "regla_4d": "disfraz"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/metricas/fuente.rs",
+        "linea": 202,
+        "descripcion": "Ningun test fija que anotacion finish gana con dos del mismo ID; y sin reapertura, un finish repetido sin efecto que deje commit (ROADMAP regenerado) en una tarea sin asignar atribuiria el cierre a quien no cerro: la mas antigua es la del cierre real.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "                    .or_insert_with(|| login.to_owned());",
+          "mutacion": "                    .and_modify(|l| *l = String::new()).or_insert_with(|| login.to_owned());",
+          "test": "cerrada_por_es_el_login_de_la_anotacion_y_no_el_correo"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/panel/mod.rs",
+        "linea": 64,
+        "descripcion": "En la 2.0 generado.develop solo mira refs/heads/develop y no cae a HEAD, al contrario que el ADR (develop o HEAD), la 0.16 y restos_016 (commit_016).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "git init -b main y un commit vacio en main",
+            "crear la rama local taskcodetwo/tareas con un TASK-NNN/tarea.md y volver a main",
+            "tc2 panel --json"
+          ],
+          "fallo_esperado": "generado.develop sale null aunque HEAD (main) tiene commit; el ADR pide el sha de develop o de HEAD"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/tests/panel.rs",
+        "linea": 288,
+        "descripcion": "La paridad del criterio 2 reimplementa en el test el recuento de Topoplanet en vez de ejecutar su panel, y el unico test sobre Topoplanet va ignore; la medida del ADR no es reproducible sin la copia congelada.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "cargo test -p tc2 --locked --test panel",
+            "buscar la copia de Topoplanet en pruebas-claude/topoplanet"
+          ],
+          "fallo_esperado": "paridad_con_topoplanet sale ignored y no hay copia; la unica paridad que corre compara tc2 con una copia de la regla escrita en el propio test"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/metricas/fila.rs",
+        "linea": 316,
+        "descripcion": "El desempate a igual instante del primer start (el primero del fichero) no lo detecta ningun test; cambia el texto publicado cuando empatan una fila de solo dia y otra T00:00:00Z del mismo dia.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            Some(y) if y.1.0 <= x.1.0 => Some(y),",
+          "mutacion": "            Some(y) if y.1.0 < x.1.0 => Some(y),",
+          "test": "fechas_de_alta_inicio_y_cierre_incluso_de_solo_dia"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
