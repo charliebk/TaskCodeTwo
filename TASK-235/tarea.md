@@ -50,6 +50,7 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 ## Autorrevision
 
 - 4D — 0c5ea963: helper buscado (firma_commit, objeto_de, AnotacionConDueno, ayudantes de aprobar a comun), usos buscados (CommitApi, declarado_de), criterios citados, 10 tests mutados
+- 4D ronda 2 — cca0e8b0: helper buscado (planificada_con en comun), usos buscados (aprobacion_vigente, tareas_de), criterios citados, 8 tests mutados
 
 ## Transiciones
 
