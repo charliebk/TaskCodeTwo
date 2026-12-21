@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-240-f11-4a-servidor-local-de-tc2-panel"
@@ -67,6 +67,15 @@ No verificado: navegador real (solo registrador), Linux/macOS, Hyper-V/WSAEACCES
 
 - 4D — 2157020f: helper buscado (http_mock, comun/verificacion, ring rand, escritura::atomica, huella::en_comun), usos buscados (rama_de_estado y Commit movidos a tests/comun/tareas.rs), criterios citados C1-C4 y seguridad, 23 tests mutados (22 en rojo, M22 sobrevive por redundante)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 53 | 157 | 104 | 0.66 | 0.34 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 32 | 12 | 20 | 1.58 | 2.58 |
+| total | 83 | 169 | 86 | 0.51 | 0.49 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -75,3 +84,4 @@ No verificado: navegador real (solo registrador), Linux/macOS, Hyper-V/WSAEACCES
 | 2026-12-21T13:54:48Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T16:36:58Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T20:19:39Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T20:32:03Z | finish | automatico | persona | 0.1.0-rc.1 |
