@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-234",
+  "pr": 16,
+  "sha": "a63416747c12edd23d463e838dba54b83203ec72",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 2,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "IMP-1",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/ciclo/liberar.rs",
+        "linea": 296,
+        "descripcion": "replanificar admite en-diseno con plan_aprobado true y escribe plan_aprobado false con fila de agente: deshace una aprobacion de persona, contra el plan (solo desde en-curso, el resto estado-no-valido) y contra el comentario del propio struct.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Replanificar::nueva(TASK-001, ana, AHORA).aplicar sobre tarea en-diseno con plan_aprobado: true asignada a ana",
+          "esperado": "Err con motivo=estado-no-valido y nada escrito",
+          "obtenido": "Ok con un cambio: estado en-diseno, plan_aprobado: false y fila replanificar (ejecutado en test temporal)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "MEN-1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/revision/mod.rs",
+        "linea": 768,
+        "descripcion": "La lectura de los criterios de aceptacion en avisos_4d no tiene test: el mutante que lee otra seccion sigue en verde en --lib revision y en --test revision.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "c.seccion(\"Criterios de aceptacion\")",
+          "mutacion": "c.seccion(\"XXX\")",
+          "test": "review_avisa_de_desviacion_y_diluvio_sin_bloquear"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "MEN-2",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/toma/operacion.rs",
+        "linea": 187,
+        "descripcion": "Sin empezar se decide solo por el estado: una tarea liberada (en-curso vuelve a planificada con su rama ajena y su trabajo publicado) se toma con la rama derivada vacia y el trabajo queda fuera, donde antes daba rama-invalida.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tarea empezada con la 0.23 en la rama de su madre, con commits publicados, tras tc2 liberar (planificada, misma rama:); despues tc2 start",
+          "esperado": "rechazada motivo=rama-invalida (la rama ajena tiene trabajo de la tarea)",
+          "obtenido": "start ok en la rama derivada nueva desde la base, con rama-heredada=<la de la madre> y el trabajo fuera de la tarea"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
