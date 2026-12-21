@@ -16,12 +16,15 @@
 mod comun;
 
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use comun::{
     Fixture, correr,
     git::git_salida,
-    remoto::{CONFIG_AUTOMATICO, Preparar, como_persona, cuenta},
+    remoto::{
+        CONFIG_AUTOMATICO, FUNC, Preparar, como_persona, con_firma, cuenta, guardar_plan,
+        plan_redactado, planificada, preparar_hito,
+    },
     texto, valor,
 };
 use tc2::estado;
@@ -29,37 +32,6 @@ use tc2::plan::{aprobar_en, aprobar_hito_en};
 
 const RAMA_ESTADO: &str = estado::RAMA;
 const PLAN: &str = "TASK-001/planificacion/plan-final.md";
-/// La seccion que `approve` exige rellena (TASK-170a).
-const REUTILIZACION: &str = "## Reutilizacion (Regla 4D)\n\n- `guardar_plan` de este fichero\n";
-/// Un plan redactado que se puede aprobar.
-fn plan_redactado() -> String {
-    format!("# Plan\n\nhecho\n\n{REUTILIZACION}")
-}
-const FUNC: &[&str] = &[
-    "Funcion",
-    "--objetivo",
-    "Una funcion nueva",
-    "--criterio",
-    "hace algo",
-];
-
-/// Configuracion de firma por variables (`git -c` sin tocar ficheros):
-/// `gpg.format=ssh`, `user.signingkey=<clave>` y, para ver que ninguna otra
-/// operacion empieza a firmar, `commit.gpgSign=true`.
-fn con_firma(mut e: Vec<(OsString, OsString)>, clave: &Path) -> Vec<(OsString, OsString)> {
-    let clave = clave.to_string_lossy().replace('\\', "/");
-    let pares = [
-        ("gpg.format", "ssh".to_owned()),
-        ("user.signingkey", clave),
-        ("commit.gpgSign", "true".to_owned()),
-    ];
-    e.push(("GIT_CONFIG_COUNT".into(), pares.len().to_string().into()));
-    for (n, (k, v)) in pares.into_iter().enumerate() {
-        e.push((format!("GIT_CONFIG_KEY_{n}").into(), k.into()));
-        e.push((format!("GIT_CONFIG_VALUE_{n}").into(), v.into()));
-    }
-    e
-}
 
 /// `tc2 <args>` con el entorno dado: (codigo, la unica linea de stdout, stderr).
 fn tc2_con(
@@ -81,38 +53,6 @@ fn tc2_con(
 fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String) {
     let (c, out, _) = tc2_con(dir, f.entorno_ssh(), args);
     (c, out)
-}
-
-/// Remoto con personas y configuracion, la tarea de `FUNC` planificada por
-/// el agente y su plan guardado; el clon `a` tiene `origin` en GitHub y la
-/// identidad (cache) de ana.
-fn planificada(f: &Fixture) -> (PathBuf, PathBuf) {
-    let (bare, a) = f.preparar(&Preparar {
-        config: Some(CONFIG_AUTOMATICO),
-        altas: &[FUNC],
-        ..Default::default()
-    });
-    let (c, out) = tc2(f, &a, &["plan", "TASK-001"]);
-    assert_eq!(c, Some(0), "{out}");
-    (bare, a)
-}
-
-/// Publica `contenido` como `plan-final.md` con `plan guardar` (el agente).
-fn guardar_plan(f: &Fixture, a: &Path, entorno: Vec<(OsString, OsString)>, contenido: &str) {
-    let fuera = f.raiz.join("plan.md");
-    std::fs::write(&fuera, contenido).unwrap();
-    let (c, out, err) = tc2_con(
-        a,
-        entorno,
-        &[
-            "plan",
-            "guardar",
-            "TASK-001",
-            "plan-final.md",
-            fuera.to_str().unwrap(),
-        ],
-    );
-    assert_eq!(c, Some(0), "{out} {err}");
 }
 
 /// `sha` verifica en `bare` con `allowed_signers` y la clave publica de
@@ -325,52 +265,6 @@ fn d1a_pedir_cambios_y_plan_abre_la_ronda_2() {
 }
 
 // --- F4-3 (TASK-038): `tc2 approve --hito <n>` ---
-
-/// Remoto con personas y configuracion y `n` tareas del sprint 4
-/// (`TASK-001`...), cada una planificada por el agente y con su plan propio
-/// guardado; mas `TASK-<n+1>` en el sprint 3, planificada y con plan. El
-/// clon `a` tiene `origin` en GitHub y la identidad (cache) de ana.
-fn preparar_hito(f: &Fixture, n: usize) -> (PathBuf, PathBuf) {
-    let titulos: Vec<String> = (1..=n + 1).map(|i| format!("Funcion {i}")).collect();
-    let altas: Vec<Vec<&str>> = titulos
-        .iter()
-        .enumerate()
-        .map(|(i, titulo)| {
-            let sprint = if i < n { "4" } else { "3" };
-            let objetivo = ["--objetivo", "Una funcion nueva", "--criterio", "hace algo"];
-            let mut v = vec![titulo.as_str()];
-            v.extend(objetivo);
-            v.extend(["--sprint", sprint]);
-            v
-        })
-        .collect();
-    let altas: Vec<&[&str]> = altas.iter().map(Vec::as_slice).collect();
-    let (bare, a) = f.preparar(&Preparar {
-        config: Some(CONFIG_AUTOMATICO),
-        altas: &altas,
-        ..Default::default()
-    });
-    for i in 1..=n + 1 {
-        let id = format!("TASK-{i:03}");
-        let (c, out) = tc2(f, &a, &["plan", &id]);
-        assert_eq!(c, Some(0), "{out}");
-        let fuera = f.raiz.join(format!("plan-{i}.md"));
-        std::fs::write(&fuera, format!("# Plan {i}\n\n{REUTILIZACION}")).unwrap();
-        let (c, out) = tc2(
-            f,
-            &a,
-            &[
-                "plan",
-                "guardar",
-                &id,
-                "plan-final.md",
-                fuera.to_str().unwrap(),
-            ],
-        );
-        assert_eq!(c, Some(0), "{out}");
-    }
-    (bare, a)
-}
 
 /// C1 de TASK-038 (E2E, firma SSH real): `approve --hito 4` aprueba los
 /// diez planes del sprint 4 en un unico commit nuevo, que verifica con

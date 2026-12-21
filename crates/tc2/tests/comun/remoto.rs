@@ -18,7 +18,7 @@ use tc2::toma::Entorno;
 
 use super::git::{git_en, git_salida};
 use super::ops::{Escribir, Poner, sin_catalogo};
-use super::{Fixture, con_pares, escribir, lanzar, volcado};
+use super::{Fixture, con_pares, correr, escribir, lanzar, volcado};
 
 /// `origin` de los clones: GitHub por el host, servido por el «ssh» falso.
 pub const ORIGIN: &str = "ssh://git@github.com/o/r.git";
@@ -233,6 +233,125 @@ impl Default for Preparar<'_> {
             altas: &[],
         }
     }
+}
+
+/// La seccion que `approve` exige rellena (TASK-170a).
+pub const REUTILIZACION: &str = "## Reutilizacion (Regla 4D)\n\n- `guardar_plan` de este fichero\n";
+
+/// Un plan redactado que se puede aprobar.
+pub fn plan_redactado() -> String {
+    format!("# Plan\n\nhecho\n\n{REUTILIZACION}")
+}
+
+/// Alta de una funcionalidad (los argumentos de `tc2 new`).
+pub const FUNC: &[&str] = &[
+    "Funcion",
+    "--objetivo",
+    "Una funcion nueva",
+    "--criterio",
+    "hace algo",
+];
+
+/// Configuracion de firma por variables (`git -c` sin tocar ficheros):
+/// `gpg.format=ssh`, `user.signingkey=<clave>` y, para ver que ninguna otra
+/// operacion empieza a firmar, `commit.gpgSign=true`.
+pub fn con_firma(mut e: Vec<(OsString, OsString)>, clave: &Path) -> Vec<(OsString, OsString)> {
+    let clave = clave.to_string_lossy().replace('\\', "/");
+    let pares = [
+        ("gpg.format", "ssh".to_owned()),
+        ("user.signingkey", clave),
+        ("commit.gpgSign", "true".to_owned()),
+    ];
+    e.push(("GIT_CONFIG_COUNT".into(), pares.len().to_string().into()));
+    for (n, (k, v)) in pares.into_iter().enumerate() {
+        e.push((format!("GIT_CONFIG_KEY_{n}").into(), k.into()));
+        e.push((format!("GIT_CONFIG_VALUE_{n}").into(), v.into()));
+    }
+    e
+}
+
+/// Remoto con personas y configuracion, la tarea de [`FUNC`] planificada por
+/// el agente; el clon `a` tiene `origin` en GitHub y la identidad (cache) de
+/// ana.
+pub fn planificada(f: &Fixture) -> (PathBuf, PathBuf) {
+    planificada_con(f, PERSONAS)
+}
+
+/// Como [`planificada`], con `personas` como `personas.yml` de la base.
+pub fn planificada_con(f: &Fixture, personas: &str) -> (PathBuf, PathBuf) {
+    let (bare, a) = f.preparar(&Preparar {
+        personas,
+        config: Some(CONFIG_AUTOMATICO),
+        altas: &[FUNC],
+    });
+    let (c, out, err) = correr(&a, f.entorno_ssh(), &["plan", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    (bare, a)
+}
+
+/// Publica `contenido` como `plan-final.md` de TASK-001 con `plan guardar`
+/// (el agente).
+pub fn guardar_plan(f: &Fixture, a: &Path, entorno: Vec<(OsString, OsString)>, contenido: &str) {
+    let fuera = f.raiz.join("plan.md");
+    std::fs::write(&fuera, contenido).unwrap();
+    let (c, out, err) = correr(
+        a,
+        entorno,
+        &[
+            "plan",
+            "guardar",
+            "TASK-001",
+            "plan-final.md",
+            fuera.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(c, Some(0), "{out} {err}");
+}
+
+/// Remoto con personas y configuracion y `n` tareas del sprint 4
+/// (`TASK-001`...), cada una planificada por el agente y con su plan propio
+/// guardado; mas `TASK-<n+1>` en el sprint 3, planificada y con plan. El
+/// clon `a` tiene `origin` en GitHub y la identidad (cache) de ana.
+pub fn preparar_hito(f: &Fixture, n: usize) -> (PathBuf, PathBuf) {
+    let titulos: Vec<String> = (1..=n + 1).map(|i| format!("Funcion {i}")).collect();
+    let altas: Vec<Vec<&str>> = titulos
+        .iter()
+        .enumerate()
+        .map(|(i, titulo)| {
+            let sprint = if i < n { "4" } else { "3" };
+            let objetivo = ["--objetivo", "Una funcion nueva", "--criterio", "hace algo"];
+            let mut v = vec![titulo.as_str()];
+            v.extend(objetivo);
+            v.extend(["--sprint", sprint]);
+            v
+        })
+        .collect();
+    let altas: Vec<&[&str]> = altas.iter().map(Vec::as_slice).collect();
+    let (bare, a) = f.preparar(&Preparar {
+        config: Some(CONFIG_AUTOMATICO),
+        altas: &altas,
+        ..Default::default()
+    });
+    for i in 1..=n + 1 {
+        let id = format!("TASK-{i:03}");
+        let (c, out, err) = correr(&a, f.entorno_ssh(), &["plan", &id]);
+        assert_eq!(c, Some(0), "{out} {err}");
+        let fuera = f.raiz.join(format!("plan-{i}.md"));
+        std::fs::write(&fuera, format!("# Plan {i}\n\n{REUTILIZACION}")).unwrap();
+        let (c, out, err) = correr(
+            &a,
+            f.entorno_ssh(),
+            &[
+                "plan",
+                "guardar",
+                &id,
+                "plan-final.md",
+                fuera.to_str().unwrap(),
+            ],
+        );
+        assert_eq!(c, Some(0), "{out} {err}");
+    }
+    (bare, a)
 }
 
 /// Cambia `de` por `a` (tiene que estar) en el `tarea.md` publicado de `id`.

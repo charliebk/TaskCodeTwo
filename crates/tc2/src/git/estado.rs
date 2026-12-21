@@ -287,6 +287,79 @@ pub(crate) fn mensaje_de(git: &Git, dir: &Path, op: &str, commit: &str) -> Paso<
     )
 }
 
+/// El ultimo commit de `referencia` (la rama de estado) que aprobo el plan
+/// de `id` tal como esta ahora: su trailer `Plan-Blob` es el blob actual de
+/// `plan-final.md` y su anotacion es exactamente `approve` de `id` o
+/// `approve-hito` del `sprint` de la tarea (el lote lleva un `Plan-Blob` por
+/// tarea y su anotacion, el numero del hito); nunca
+/// `approve-pedir-cambios`. Lee el quien-aprobo en la anotacion y el que en
+/// el blob, no la tabla de Transiciones de `tarea.md`, que se edita como
+/// texto (TASK-235, criterio 1). `None` si el plan no existe o no lo aprobo
+/// ningun commit; el sha tiene que cruzarse luego con la firma de la
+/// plataforma.
+pub(crate) fn aprobacion_vigente(
+    git: &Git,
+    dir: &Path,
+    referencia: &str,
+    id: &str,
+    sprint: u32,
+) -> Paso<Option<String>> {
+    use crate::estado::AnotacionConDueno;
+    use crate::plan::aprobar::{NOMBRE, NOMBRE_HITO, PLAN_BLOB};
+
+    const OP: &str = "carril";
+    let ruta = crate::plan::plantillas::ruta_plan_final(id);
+    let Some(blob) = super::objeto_de(git, dir, OP, &format!("{referencia}:{ruta}"))? else {
+        return Ok(None);
+    };
+    let trailer = format!("{PLAN_BLOB}: {blob}");
+    let log = exigir(
+        git,
+        dir,
+        OP,
+        Subcomando::Log,
+        &[
+            "--fixed-strings",
+            &format!("--grep={trailer}"),
+            "--format=%H%x1f%B%x1e",
+            "--end-of-options",
+            referencia,
+        ],
+    )?;
+    for c in log.split('\u{1e}') {
+        let Some((sha, mensaje)) = c.split_once('\u{1f}') else {
+            continue;
+        };
+        if !mensaje.lines().any(|l| l.trim() == trailer) {
+            continue;
+        }
+        let Some(a) = crate::estado::anotacion_de(mensaje) else {
+            continue;
+        };
+        let Some(a) = AnotacionConDueno::leer(&a) else {
+            continue;
+        };
+        let sha = sha.trim();
+        // El blob es un hash de contenido: el mismo plan guardado en otra
+        // tarea lo repite. Por eso el approve es de `id`. El de hito es del
+        // sprint de la tarea (ronda 1, H1) y ademas tiene que haber escrito
+        // su `tarea.md`: `aprobar_hito` escribe la transicion de cada tarea
+        // del lote en ese commit, y el sprint solo no dice quien entro en el
+        // lote (ronda 2, H1b).
+        let vale = if a.orden == NOMBRE {
+            a.id == id
+        } else if a.orden == NOMBRE_HITO && a.id == sprint.to_string() {
+            let tocados = super::ficheros_entre(git, dir, OP, &format!("{sha}^"), sha)?;
+            tocados.contains(&format!("{id}/tarea.md"))
+        } else {
+            false
+        };
+        if vale {
+            return Ok(Some(sha.to_owned()));
+        }
+    }
+    Ok(None)
+}
 static TEMPORALES: AtomicUsize = AtomicUsize::new(0);
 
 /// Carpeta temporal bajo `<comun>/taskcodetwo/estado-tmp/`; se borra al
