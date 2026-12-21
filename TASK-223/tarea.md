@@ -6,15 +6,15 @@ tipo: "feature"
 sprint: 0
 etiquetas: ["panel"]
 complejidad: null
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-223-panel-de-trabajo-aprobar-y-cerrar-desde"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M04", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], senales: ["puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
   calculada: "2026-12-19T19:31:26Z"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-19"
-actualizado: "2026-12-19"
+actualizado: "2026-12-21"
 dependencias: ["TASK-129"]
 ---
 ## Objetivo
@@ -53,3 +53,4 @@ Que la persona apruebe planes y cierre tareas (merge del PR y finish) con un bot
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
+| 2026-12-21T19:29:38Z | plan | automatico | agente | 0.1.0-rc.1 |
