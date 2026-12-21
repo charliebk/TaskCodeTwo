@@ -44,6 +44,10 @@ Tarea F11-2 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 - [ ] Sobre una copia de Topoplanet da las mismas tareas, terminadas y pendientes que su panel (herramientas/panel) en la misma fecha (test)
 - [ ] Lee tanto las carpetas por estado de la 0.16 como la rama de estado de la 2.0 (test)
 
+## Autorrevision
+
+- 4D — 96973691: helper buscado (estado::anotacion_de reutilizado por anotaciones_de, grafo::faltan, Hitos::numeros, fuente::filas), usos buscados (Fila, Abierto, Situacion), criterios citados C1-C3, 8 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
