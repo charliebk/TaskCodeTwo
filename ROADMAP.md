@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-240 (en curso), TASK-241 (en diseño), TASK-242 (en curso), TASK-243 (en diseño), TASK-244 (en diseño), TASK-236 (en curso · en pausa)
+- **En marcha:** TASK-240 (en revisión), TASK-241 (en diseño), TASK-242 (en curso), TASK-243 (en diseño), TASK-244 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
@@ -51,7 +51,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-240 | F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica | @charliebk | H11 | TASK-129, TASK-130 |
 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | — | H11 | TASK-240 |
 | TASK-242 | F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros | @charliebk | H11 | TASK-130, TASK-058a |
 | TASK-243 | F11-3b Coste por tarea en tc2 panel --json | — | H11 | TASK-242 |
@@ -60,7 +59,9 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-240 | F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica | @charliebk | H11 | TASK-129, TASK-130 |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -118,7 +119,7 @@ flowchart TD
 |---|---|---|---|---|---|
 | 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
 | 161 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-131, TASK-132, TASK-213 | espera a TASK-131 (descartada), TASK-132 (descartada), TASK-213 | — |
-| 162 | TASK-240 | F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica | TASK-129, TASK-130 | en curso | @charliebk |
+| 162 | TASK-240 | F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica | TASK-129, TASK-130 | en revisión | @charliebk |
 | 163 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | TASK-240 | en diseño | — |
 | 164 | TASK-242 | F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros | TASK-130, TASK-058a | en curso | @charliebk |
 | 165 | TASK-243 | F11-3b Coste por tarea en tc2 panel --json | TASK-242 | en diseño | — |
