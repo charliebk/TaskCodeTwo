@@ -1,0 +1,176 @@
+{
+  "version": 3,
+  "tarea": "TASK-235",
+  "pr": 17,
+  "sha": "0c5ea963156afdba4868fc20a01e4093cc51307d",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 1,
+  "importantes": 1,
+  "menores": 6,
+  "nuevos": 8,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 8 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 1 CRITICO, 1 IMPORTANTE, 6 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 8 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "CRITICO",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/git/estado.rs",
+        "linea": 332,
+        "descripcion": "Un approve-hito vale para cualquier tarea cuyo plan-final.md tenga el mismo blob, sin comprobar que la tarea es del hito: el agente copia con plan guardar un plan aprobado en otra tarea nunca aprobada y carril da puertas=ok con la firma real de la persona.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "preparar_hito(f, 1): TASK-001 en sprint 4 y TASK-002 en sprint 3",
+            "ana aprueba con aprobar_hito_en(e, 4) (firma SSH); sha = punta de la rama de estado",
+            "tc2 plan guardar TASK-002 plan-final.md <fichero con '# Plan 1' + REUTILIZACION> (mismo contenido que el plan de TASK-001)",
+            "tc2 carril --json --rutas - --tarea TASK-002 --base develop --rama feature/x --firma <[{sha, verified:true, committer ana 1001 User}]> con crates/a.rs"
+          ],
+          "fallo_esperado": "Sale codigo=0 con puertas=ok y carril=funcionalidad para TASK-002, que nadie aprobo; deberia salir rechazada falta:sin-aprobacion"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/seleccion/carril.rs",
+        "linea": 137,
+        "descripcion": "Con --base, una --tarea que no se lee se queda en el aviso tarea-no-leida: el carril baja al minimo por rutas (nunca funcionalidad) y la puerta del plan no se evalua; el error acaba en verde en vez de fallar cerrado.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 carril --json --rutas - --tarea TASK-999 --base develop --rama feature/x con crates/a.rs (TASK-999 no existe)",
+          "esperado": "carril rechazada motivo=puerta (tarea no leida), codigo 3",
+          "obtenido": "carril ok carril=fix puertas=ok avisos=[tarea-no-leida:no-existe], codigo 0"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/git/estado.rs",
+        "linea": 332,
+        "descripcion": "Ningun test fija que el approve sea de la misma tarea: quitar a.id == id sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        let vale = (a.orden == NOMBRE && a.id == id) || a.orden == NOMBRE_HITO;",
+          "mutacion": "        let vale = a.orden == NOMBRE || a.orden == NOMBRE_HITO;",
+          "test": "sin_aprobacion_del_plan_da_rojo"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/git/estado.rs",
+        "linea": 329,
+        "descripcion": "Ningun test fija que Plan-Blob sea una linea entera del mensaje (y no una subcadena que casa el grep --fixed-strings): quitar la comprobacion sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        mensaje.lines().any(|l| l.trim() == trailer).then_some(())?;",
+          "mutacion": "        let _ = &trailer;",
+          "test": "firma_que_no_vale_y_plan_replanificado_dan_rojo"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/seleccion/carril.rs",
+        "linea": 270,
+        "descripcion": "Ningun test cubre riesgo alto con una sola persona (decision del plan: sin D6a); cambiar >= 2 por >= 1 sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "    if efectivo == Carril::RiesgoAlto && personas.entradas().len() >= 2 {",
+          "mutacion": "    if efectivo == Carril::RiesgoAlto && personas.entradas().len() >= 1 {",
+          "test": "riesgo_alto_con_dos_personas_da_d6a_sin_imponer"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H6",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/seleccion/carril.rs",
+        "linea": 50,
+        "descripcion": "Ningun test cubre el tope de 4 MiB del fichero de --firma: quitarlo sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "const TOPE_FIRMAS: u64 = 4 * 1024 * 1024;",
+          "mutacion": "const TOPE_FIRMAS: u64 = u64::MAX;",
+          "test": "firma_sin_leer_de_otro_commit_o_ilegible_da_rojo"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H7",
+        "severidad": "MENOR",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/seleccion/carril.rs",
+        "linea": 190,
+        "descripcion": "Las partes se recorren con map_while(... .ok()): una parte que no se lee o un hueco de letra corta el recorrido en silencio y las partes siguientes no pasan la puerta del plan, contra la decision de exigir approve en todas las partes.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "--tarea TASK-010 con partes TASK-010a (aprobada) y TASK-010c (sin aprobar), sin TASK-010b",
+          "esperado": "rechazada falta:sin-aprobacion por TASK-010c",
+          "obtenido": "solo se evalua TASK-010a y la puerta del plan pasa"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H8",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/tests/aprobar.rs",
+        "linea": 445,
+        "descripcion": "El diff estropea la codificacion de un comentario que no tiene que ver con la tarea (las comillas angulares quedan como mojibake).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "comentario de F4-6 criterio 3 en tests/aprobar.rs",
+          "esperado": "/// F4-6, criterio 3 (E2E): `plan` con «check» en un criterio detecta",
+          "obtenido": "/// F4-6, criterio 3 (E2E): `plan` con Â«checkÂ» en un criterio detecta"
+        },
+        "regla_4d": "desviacion"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
