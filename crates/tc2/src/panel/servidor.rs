@@ -97,7 +97,7 @@ impl Respuesta {
         Self::nueva(estado, motivo, "text/plain; charset=utf-8", cuerpo)
     }
 
-    fn con(mut self, cabecera: &'static str, valor: impl Into<String>) -> Self {
+    fn con_cabecera(mut self, cabecera: &'static str, valor: impl Into<String>) -> Self {
         self.extra.push((cabecera, valor.into()));
         self
     }
@@ -175,7 +175,7 @@ pub fn arrancar(op: Opciones, idioma: Idioma, dir: &Path, g: &Git) -> Salida {
         Ok(a) => a.port(),
         Err(e) => {
             let m = Mensaje::nuevo(&txt::PUERTO_NO_DISPONIBLE)
-                .con("puerto", "0")
+                .con("puerto", 0.to_string())
                 .con("error", e.to_string());
             return fallo("puerto-no-disponible", m, idioma);
         }
@@ -416,7 +416,7 @@ fn responder(ctx: &Contexto, g: &Git, p: &Peticion) -> Respuesta {
         return Respuesta::error(403, "Forbidden");
     }
     if p.metodo != "GET" && p.metodo != "HEAD" {
-        return Respuesta::error(405, "Method Not Allowed").con("Allow", "GET, HEAD");
+        return Respuesta::error(405, "Method Not Allowed").con_cabecera("Allow", "GET, HEAD");
     }
     let (ruta, consulta) = p
         .objetivo
@@ -436,8 +436,8 @@ fn responder(ctx: &Contexto, g: &Git, p: &Peticion) -> Respuesta {
             ctx.token
         );
         return Respuesta::nueva(303, "See Other", "text/plain; charset=utf-8", Vec::new())
-            .con("Location", "/")
-            .con("Set-Cookie", cookie);
+            .con_cabecera("Location", "/")
+            .con_cabecera("Set-Cookie", cookie);
     }
     if !autorizada(ctx, p) {
         return Respuesta::error(401, "Unauthorized");
