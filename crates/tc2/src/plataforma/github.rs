@@ -306,6 +306,10 @@ struct PermisosApi {
 
 #[derive(Deserialize)]
 struct CommitApi {
+    /// El SHA del commit: `tc2 carril` cruza con el un fichero de firmas
+    /// (TASK-235, criterio 1).
+    #[serde(default)]
+    sha: Option<String>,
     commit: CommitInternoApi,
     #[serde(default)]
     committer: Option<UsuarioApi>,
@@ -321,6 +325,28 @@ struct VerificacionApi {
     verified: bool,
     #[serde(default)]
     reason: String,
+}
+
+/// El mapeo de un commit de la API a su [`Firma`]; lo comparten
+/// `firma_commit` y [`firmas_de_json`] (TASK-235, criterio 1: un solo
+/// deserializador).
+fn firma_de(c: CommitApi) -> Firma {
+    Firma {
+        verificada: c.commit.verification.verified,
+        motivo: errores::sanear(&c.commit.verification.reason),
+        committer: c.committer.map(Usuario::from),
+        clave: None,
+    }
+}
+
+/// Las firmas de un fichero con un array JSON de `GET repos/{r}/commits/{sha}`
+/// (lo que el workflow da a `tc2 carril --firma`): `(sha, firma)` de cada
+/// objeto, con `sha` `None` si no lo trae. `Err` si no se parsea.
+pub(crate) fn firmas_de_json(texto: &str) -> Result<Vec<(Option<String>, Firma)>, String> {
+    let v: Vec<CommitApi> = serde_json::from_str(texto).map_err(|e| e.to_string())?;
+    Ok(v.into_iter()
+        .map(|c| (c.sha.clone(), firma_de(c)))
+        .collect())
 }
 
 /// Lo que se lee del repo para el plan (GH-01 de F1-13).
@@ -1159,12 +1185,7 @@ impl Plataforma for GitHub {
             "contents:read",
             self.ep(&Endpoint::Commit(sha)),
         )?;
-        Ok(Firma {
-            verificada: c.commit.verification.verified,
-            motivo: errores::sanear(&c.commit.verification.reason),
-            committer: c.committer.map(Usuario::from),
-            clave: None,
-        })
+        Ok(firma_de(c))
     }
 
     fn identidad(&self, rol: Rol) -> Paso<Usuario> {
