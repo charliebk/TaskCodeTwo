@@ -326,20 +326,40 @@ pub(crate) fn aprobacion_vigente(
             referencia,
         ],
     )?;
-    Ok(log.split('\u{1e}').find_map(|c| {
-        let (sha, mensaje) = c.split_once('\u{1f}')?;
-        mensaje.lines().any(|l| l.trim() == trailer).then_some(())?;
-        let a = crate::estado::anotacion_de(mensaje)?;
-        let a = AnotacionConDueno::leer(&a)?;
+    for c in log.split('\u{1e}') {
+        let Some((sha, mensaje)) = c.split_once('\u{1f}') else {
+            continue;
+        };
+        if !mensaje.lines().any(|l| l.trim() == trailer) {
+            continue;
+        }
+        let Some(a) = crate::estado::anotacion_de(mensaje) else {
+            continue;
+        };
+        let Some(a) = AnotacionConDueno::leer(&a) else {
+            continue;
+        };
+        let sha = sha.trim();
         // El blob es un hash de contenido: el mismo plan guardado en otra
-        // tarea lo repite. Por eso el approve es de `id` y el de hito, del
-        // sprint de la tarea (ronda 1, H1).
-        let vale = (a.orden == NOMBRE && a.id == id)
-            || (a.orden == NOMBRE_HITO && a.id == sprint.to_string());
-        vale.then(|| sha.trim().to_owned())
-    }))
+        // tarea lo repite. Por eso el approve es de `id`. El de hito es del
+        // sprint de la tarea (ronda 1, H1) y ademas tiene que haber escrito
+        // su `tarea.md`: `aprobar_hito` escribe la transicion de cada tarea
+        // del lote en ese commit, y el sprint solo no dice quien entro en el
+        // lote (ronda 2, H1b).
+        let vale = if a.orden == NOMBRE {
+            a.id == id
+        } else if a.orden == NOMBRE_HITO && a.id == sprint.to_string() {
+            let tocados = super::ficheros_entre(git, dir, OP, &format!("{sha}^"), sha)?;
+            tocados.contains(&format!("{id}/tarea.md"))
+        } else {
+            false
+        };
+        if vale {
+            return Ok(Some(sha.to_owned()));
+        }
+    }
+    Ok(None)
 }
-
 static TEMPORALES: AtomicUsize = AtomicUsize::new(0);
 
 /// Carpeta temporal bajo `<comun>/taskcodetwo/estado-tmp/`; se borra al

@@ -702,3 +702,50 @@ fn tarea_troceada_con_hueco_se_evalua_entera() {
     assert_eq!(tres(&v).0, "funcionalidad", "{v}");
     assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
 }
+
+/// H1b (CRITICO): el sprint no dice que tareas entraron en el lote. Ni una
+/// tarea dada de alta en el sprint 4 despues del `approve-hito`, ni otra
+/// movida al sprint 4 editando `tarea.md`, heredan el aval aunque se les
+/// copie el plan aprobado: el commit del hito tiene que haber escrito su
+/// `tarea.md`. La del lote sigue en verde.
+#[test]
+fn approve_de_hito_solo_avala_a_las_tareas_del_lote() {
+    let f = Fixture::nueva("carril-hito-lote");
+    let (bare, a) = preparar_hito(&f, 1);
+    let firma = con_firma(f.entorno_ssh(), &f.clave_ssh());
+    let out = como_persona(&a, firma, cuenta(1001, "ana"), |e| aprobar_hito_en(e, 4));
+    assert!(out.starts_with("approve ok hito=4"), "{out}");
+    let sha = f.punta(&bare);
+    let firmas = firmas(&f, "firma.json", &[de_ana(&sha)]);
+    let (codigo, v) = con_puertas(&f, &a, "TASK-001", "crates/a.rs\n", &["--firma", &firmas]);
+    assert_eq!(codigo, Some(0), "control: {v}");
+
+    let plan_de_001 = format!("# Plan 1\n\n{}", comun::remoto::REUTILIZACION);
+    // (a) Alta posterior en el sprint 4.
+    let (c, out, err) = comun::correr(
+        &a,
+        f.entorno_ssh(),
+        &[
+            "new",
+            "Otra",
+            "--objetivo",
+            "x",
+            "--criterio",
+            "y",
+            "--sprint",
+            "4",
+        ],
+    );
+    assert_eq!(c, Some(0), "{out} {err}");
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["plan", "TASK-003"]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    guardar_plan_de(&f, &a, "TASK-003", &plan_de_001);
+    // (b) Otra tarea movida de sprint a mano.
+    editar(&f, &a, "TASK-002", "sprint: 3", "sprint: 4");
+    guardar_plan_de(&f, &a, "TASK-002", &plan_de_001);
+    for tarea in ["TASK-003", "TASK-002"] {
+        let (codigo, v) = con_puertas(&f, &a, tarea, "crates/a.rs\n", &["--firma", &firmas]);
+        assert_eq!(codigo, Some(3), "{tarea}: {v}");
+        assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{tarea}: {v}");
+    }
+}
