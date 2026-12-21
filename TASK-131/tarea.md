@@ -7,8 +7,8 @@ sprint: 11
 etiquetas: ["panel", "coste", "metricas"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada por la regla de una hora (plan de 280 min) en TASK-242 (parte a, calculo en metricas) y TASK-243 (parte b, tc2 panel --json); el plan unificado sigue en planificacion/plan-final.md"
 plan_aprobado: false
 rama: "feature/task-131-f11-3-coste-por-tarea-tarifas-por-modelo"
 asignado_a: null
@@ -43,3 +43,4 @@ Tarea F11-3 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-21T16:37:36Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-21T16:44:59Z | descartar | automatico | agente | 0.1.0-rc.1 |
