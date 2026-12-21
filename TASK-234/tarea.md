@@ -46,7 +46,61 @@ Troceo de TASK-225 por decision de Carlos (2026-12-19). Plan de referencia: el p
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado (parte d de la antigua TASK-225, fricciones 1, 2, 3, 7 y 10):
+- Identidad sin lista: `tc2 identidad` sin `personas.yml` verifica la cuenta por la API (`cuenta_de_persona`, extraida de `asignable`), guarda la cache y avisa con la entrada exacta para la lista. `resolver` y `quien_ejecuta` siguen exigiendo la lista (RR-04, comprobado por la revision con tres mutantes).
+- Orden nueva `tc2 replanificar TASK-NNN`:
+  - pasa de `en-curso` a `en-diseno` con `plan_aprobado: false`;
+  - responde `sin-cambios` si la tarea ya esta en diseno sin aprobar, y `estado-no-valido` si esta en diseno con el plan aprobado;
+  - rechaza con `cambios-sin-guardar`, `sin-publicar` o `sin-rama`;
+  - devuelve `arreglo=tc2 plan TASK-NNN`.
+- Rama heredada: `start` sustituye la rama de la madre por la derivada solo si la tarea no se ha arrancado nunca (sin fila `start`); si no, sigue `rama-invalida`.
+- Avisos de `review`: un fichero oculto citado (`.gitignore`) y las rutas de los criterios cuentan como citadas.
+- `tests/hallazgos.rs` sin el `GIT_DIR` inerte.
+
+Verificacion rapida en verde: 2758 s (a6341674) y 2712 s (799369fd).
+
+Revision (rust-wasm-reviewer, opus):
+- R1 (a6341674): 0-1-2.
+  - IMPORTANTE: `replanificar` deshacia un plan aprobado.
+  - MENOR: `start` sobre una tarea liberada sustituia su rama.
+  - MENOR: faltaba un test de los criterios en `review`.
+  - Corregidos los tres.
+- R2 (799369fd): verde, sin hallazgos nuevos.
+
+Desviaciones aceptadas:
+- `replanificar` sobre una terminada responde `motivo=terminada`.
+- Los motivos son directos, sin `worktree-motivo`.
+- `replanificar` no entra en `FASES` de config.
+- Una cita de extension (`.rs`) cuenta como ruta.
+
+Tabla de cierre de las 16 fricciones de la TASK-225 (2026-12-20):
+
+| # | Friccion | Donde queda |
+|---|---|---|
+| 1 | Partes troceadas heredan la rama de la madre | Corregida en TASK-234 |
+| 2 | No hay orden para devolver al plan | Corregida en TASK-234 (`tc2 replanificar`) |
+| 3 | `tc2 identidad` sin `personas.yml` | Corregida en TASK-234 |
+| 4 | `doctor` da `status-line pegar-a-mano` aunque ya este | Sin corregir: es diseno documentado (C2 de TASK-028). Se da de alta una tarea nueva para que `doctor` lea `.claude/settings*.json` |
+| 5 | `desinstalar` escribe en stderr | Corregida en TASK-231 |
+| 6 | `new --tipo` sin `chore` | TASK-233 (tipo y carril); la CI de `chore/` va en TASK-238 |
+| 7 | `desviacion:.gitignore` y `no-instalado:...code-quality-reviewer` | Desviacion corregida en TASK-234. El `no-instalado` sigue saliendo con el binario instalado (develop 071dcbdc); queda por comprobar al actualizar el binario |
+| 8 | `finish` sin nada visible al acabar bien | Corregida en TASK-231 |
+| 9 | `auto` sobre terminada da `rechazada` | Corregida en TASK-231 |
+| 10 | `GIT_DIR` inerte en `tests/hallazgos.rs` | Corregida en TASK-234 |
+| 11 | `plan` nombra agentes del plugin legado | TASK-224 (terminada); el binario instalado (071dcbdc) aun los pide |
+| 12 | `auto` da `revisoras=[]` | TASK-224 (terminada); el binario instalado (071dcbdc) aun da `[]` |
+| 13 | `autorrevision` rechaza 4D con detalle | Corregida en TASK-232 |
+| 14 | `auto` abre el PR sin autorrevision | Corregida en TASK-231 |
+| 15 | Rondas locales que no cuentan | Corregida en TASK-232 |
+| 16 | `finish` no registra tokens por fase | Corregida en TASK-233 |
+
+Pendientes de tarea propia (lista de hallazgos-210, no de las 16):
+- 17: no hay `trocear`.
+- 18: `worktree-motivo=error` sin causa en `finish`.
+- 19: la estimacion ignora el troceo.
+- 20: los cierres locales salen `cierre-desconocido` y `review` guarda `ronda=1`; la segunda parte la corrige TASK-232 cuando se use el binario nuevo.
+- 21: `review --informe` sin modo sin red ante un 503.
+- 22: subida de carril sin salida, que `tc2 replanificar` ya resuelve.
 
 ## Autorrevision
 
