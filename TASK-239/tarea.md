@@ -47,6 +47,10 @@ Que tc2 doctor deje de decir status-line pegar-a-mano cuando la status line ya e
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 46f2d3f8: helper buscado (inventario::json_de extraido a leer_json, distribucion::STATUS_LINE), usos buscados (status-line, pegar-a-mano, statusLine), criterios citados, 7 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
