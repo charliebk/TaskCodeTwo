@@ -47,6 +47,7 @@ Tarea F11-2 del plan (docs/plan/PLAN-TASKCODE-2.md, Fase 11).
 ## Autorrevision
 
 - 4D — 96973691: helper buscado (estado::anotacion_de reutilizado por anotaciones_de, grafo::faltan, Hitos::numeros, fuente::filas), usos buscados (Fila, Abierto, Situacion), criterios citados C1-C3, 8 tests mutados
+- 4D ronda 2 — 2b1fcf3f: helper buscado (commit_016 reutilizado como commit_develop), usos buscados (cierres, generado.develop), criterios citados C1, 4 tests mutados
 
 ## Transiciones
 
