@@ -47,6 +47,10 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 0c5ea963: helper buscado (firma_commit, objeto_de, AnotacionConDueno, ayudantes de aprobar a comun), usos buscados (CommitApi, declarado_de), criterios citados, 10 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
