@@ -42,6 +42,10 @@ Cerrar el limite aceptado en TASK-190: una orden que nombra un fichero ejecutabl
 - [ ] Un PR que solo cambia codigo bajo prueba (no lo que ejecuta la orden) sigue verificandose sin volver a confiar, o el ADR F1-8 documenta por que no (decision con alternativas)
 - [ ] docs/ci/verificacion-reutilizable.md y la adenda TASK-190 de F1-8 describen el valor por defecto
 
+## Autorrevision
+
+- 4D — ac382620: helper buscado (candidatos y por_nombre de cierre.rs, troceo sacado a tokens()), usos buscados (sin-ejecutable, CIERRE_VACIO, por_nombre, nombra_ejecutable), criterios citados (1-3 del plan), 6 tests mutados (1 equivalente)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
