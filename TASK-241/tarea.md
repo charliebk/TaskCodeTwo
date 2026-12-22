@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "vue"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-241-f11-4b-app-vue-embebida-en-tc2-panel"
@@ -63,6 +63,15 @@ Revision por pares (code-quality-reviewer):
 - 4D — ac01f595: helper buscado (sha256 de distribucion, tabla y servicio de panel/web.rs), usos buscados (manifiesto en xtask web y test de tc2; carga_externa en test unitario e integracion), criterios C1-C4 citados, 14 tests mutados
 - 4D ronda 2 — c656d85a: helper buscado (carga_externa y RECURSOS existentes), usos buscados (tests de panel::web y panel_servidor), criterios citados (I1, I2, M1 de la ronda 1), 4 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 70 | 135 | 65 | 0.48 | 0.52 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 49 | 91 | 42 | 0.46 | 0.54 |
+| total | 130 | 226 | 96 | 0.43 | 0.57 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -71,3 +80,4 @@ Revision por pares (code-quality-reviewer):
 | 2026-12-21T19:29:29Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T20:33:55Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T02:12:12Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T06:16:32Z | finish | automatico | persona | 0.1.0-rc.1 |
