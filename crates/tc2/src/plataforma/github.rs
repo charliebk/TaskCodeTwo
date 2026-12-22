@@ -1427,6 +1427,7 @@ mod tests {
     /// TASK-198: la URL web del PR de GitHub sale de la ruta guardada en el
     /// adaptador (/pull/N, sin .git); fuera de la API publica, None.
     #[test]
+    #[allow(clippy::panic)]
     fn url_pr_de_github_sale_del_repo_guardado() {
         let adaptador = |base: Base| {
             GitHub::nuevo(

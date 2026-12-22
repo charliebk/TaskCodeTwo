@@ -1432,6 +1432,7 @@ mod tests {
     /// guardado (g%2Fs%2Fp -> g/s/p) y usa /-/merge_requests/N; un id
     /// numerico y cualquier host que no sea gitlab.com dan None.
     #[test]
+    #[allow(clippy::panic)]
     fn url_pr_de_gitlab_decodifica_el_proyecto_guardado() {
         let adaptador = |base: &str, proyecto: &str| {
             GitLab::nuevo(
