@@ -1,0 +1,120 @@
+{
+  "version": 3,
+  "tarea": "TASK-244",
+  "pr": 22,
+  "sha": "22e3ebec9868b779d85aa3410820818881ca868c",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 3,
+  "nuevos": 5,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 5 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 5 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R1-dup-plan-redactado",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/panel/mod.rs",
+        "linea": 132,
+        "descripcion": "puertas_de copia literalmente la deduccion de plan_redactado (y la rama por defecto) de auto::paso en auto/mod.rs:203-207; si cambia el criterio del esqueleto, auto y el panel divergen, contra la decision 1 del ADR (el panel no tiene otra logica).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "comparar crates/tc2/src/panel/mod.rs:127-132 con crates/tc2/src/auto/mod.rs:203-207",
+            "cambiar el criterio en uno solo (p. ej. aceptar planes vacios en auto)"
+          ],
+          "fallo_esperado": "las dos copias son el mismo encadenado leer(ruta_plan_final).ok().flatten().is_some_and(!es_esqueleto) y tras el cambio auto y el panel clasifican distinto la misma tarea sin que ningun test lo note"
+        },
+        "regla_4d": "duplicacion"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R1-desde-sin-comprobar",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/tests/panel.rs",
+        "linea": 352,
+        "descripcion": "La asercion sobre desde (is_null o is_string) es siempre cierta para un Option<String> y el fixture no tiene transiciones: el campo desde del contrato no se comprueba y el mutante desde: None sobrevive.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "cambiar en crates/tc2/src/panel/datos.rs:395 desde: t.ultima_transicion.clone() por desde: None",
+            "cargo test -p tc2 --locked --test panel"
+          ],
+          "fallo_esperado": "deberia fallar pendiente_de_ti_lista_exactamente_las_puertas_approve_y_merge_pr y sigue en verde (12 ok, ejecutado en la revision)"
+        },
+        "regla_4d": "disfraz"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R1-aviso-config-espurio",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/panel/mod.rs",
+        "linea": 116,
+        "descripcion": "config_no_leida se emite tambien con sin-base o sin-config (el suelo normal, que auto acepta sin aviso) y es un codigo nuevo de avisos[] que el ADR no lista.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 panel --json en un repo con rama de estado y sin remoto (escenario_puertas)",
+          "esperado": "avisos sin config_no_leida, como auto con de_base_o_suelo",
+          "obtenido": "avisos=[hitos_sin_titulo, config_no_leida]"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R1-esqueleto-sin-test",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/mod.rs",
+        "linea": 132,
+        "descripcion": "Ningun test cubre una tarea con plan exigido cuyo plan-final.md es el esqueleto de plan; la condicion es_esqueleto puede quitarse sin que nada falle.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "                .is_some_and(|plan| !crate::plan::aprobar::es_esqueleto(&plan, &t, &rutas));",
+          "mutacion": "                .is_some_and(|_plan| true);",
+          "test": "pendiente_de_ti_lista_exactamente_las_puertas_approve_y_merge_pr"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R1-exige-plan-sin-congelado",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/panel/mod.rs",
+        "linea": 133,
+        "descripcion": "exige_plan solo mira el carril declarado; auto exige ademas fase::congelado y, sin modo congelado o sin roles, no da la puerta approve (para con ese motivo), pero el panel si la lista.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tarea en-diseno, carril funcionalidad, plan redactado sin aprobar y sin fila plan con modo congelado",
+          "esperado": "fuera de pendiente_de_ti, como tc2 auto (detener sin-modo-congelado)",
+          "obtenido": "pendiente_de_ti incluye la tarea con puerta approve"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
