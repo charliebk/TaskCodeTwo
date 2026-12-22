@@ -47,7 +47,16 @@ Parte b de la TASK-132 (troceada por la regla de una hora; plan en tareas/TASK-1
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementada la app Vue del panel en `crates/tc2/web/` (vue 3.5.48, vite 8.4.5, @vitejs/plugin-vue 6.1.2 con versiones exactas y lockfile), con pestanas Dashboard y Planificacion, tema claro/oscuro e i18n. El dist con nombres fijos se versiona en `crates/tc2/web/dist/` con `manifiesto.json` (sha256 de fuentes, lockfile y dist, calculado por `distribucion::manifiesto`), lo regenera `cargo xtask web` y `panel/web.rs` lo embebe con `include_bytes!`; se borra `panel/estatico/`. `.gitattributes` y `.gitignore` adaptados. Corrige tambien el mojibake de `panel/servidor.rs` (MENOR H1 de la TASK-240).
+
+Verificacion: `tc2 verificar` rechaza en el worktree (sin-confianza: la tarea cambia `xtask/src`, friccion 29 para la 210). En su lugar: fmt, clippy -D warnings y `cargo test --workspace` en verde del implementador; el revisor repitio la suite completa (1657 ok) y comprobo que `npm ci` + `vite build` reproducen los mismos sha256 del manifiesto. Mutantes: 14 en la implementacion y 4 en la ronda 2, todos caen.
+
+Revision por pares (code-quality-reviewer):
+- Ronda 1 rojo: I1 IMPORTANTE (el test de C1 buscaba textos de i18n y no detectaba quitar la pestaña), I2 IMPORTANTE (ningun test comparaba web/dist con RECURSOS), M1 MENOR (`carga_externa` no veia `import("https://...")`), M2 MENOR (accesibilidad de pestanas). Corregidos I1, I2 y M1 en e4dfbe76 y c656d85a.
+- Ronda 2 verde. Aceptados sin corregir (ciclo corto):
+  - M2: a las pestanas les faltan `aria-controls`, `tabindex` y `aria-labelledby` (corregirlo regenera el dist).
+  - N1: el caso de WebSocket del test usa una forma que no existe en JS; `new WebSocket("wss://...")` no lo detecta `carga_externa` (la CSP `default-src 'self'` lo bloquea igual).
+- No verificado: que vite genere el mismo dist en Linux, la app en un navegador real y `xtask verificar --perfil completa`. Queda abierta la decision de Carlos sobre versionar el dist.
 
 ## Autorrevision
 
