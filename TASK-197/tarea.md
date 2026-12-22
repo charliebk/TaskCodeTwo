@@ -45,6 +45,7 @@ Cerrar el limite aceptado en TASK-190: una orden que nombra un fichero ejecutabl
 ## Autorrevision
 
 - 4D — ac382620: helper buscado (candidatos y por_nombre de cierre.rs, troceo sacado a tokens()), usos buscados (sin-ejecutable, CIERRE_VACIO, por_nombre, nombra_ejecutable), criterios citados (1-3 del plan), 6 tests mutados (1 equivalente)
+- 4D ronda 2 — 2b4bc2c0: helper buscado (SCRIPT y clave_busqueda existentes, insuficiente de mod.rs), usos buscados (cierre-vacio, sin-ejecutable, por_modulo, PATHEXT), criterios citados (H1-H7 de la ronda 1), 5 tests mutados
 
 ## Transiciones
 
