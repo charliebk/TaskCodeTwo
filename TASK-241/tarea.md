@@ -49,6 +49,10 @@ Parte b de la TASK-132 (troceada por la regla de una hora; plan en tareas/TASK-1
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — ac01f595: helper buscado (sha256 de distribucion, tabla y servicio de panel/web.rs), usos buscados (manifiesto en xtask web y test de tc2; carga_externa en test unitario e integracion), criterios C1-C4 citados, 14 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
