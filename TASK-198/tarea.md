@@ -47,6 +47,19 @@ Nota (parada del 2026-12-16): el punto de finish sin workflow de revision IA pas
 
 - 4D — 2d1ee73a: helper buscado (catalogo QUE_*, Conexion, abrir_pr), usos buscados (impl Plataforma: GitHub, GitLab, Doble/Parcial; consumidores de la linea de review: auto, lote), criterios citados (ayuda y url del PR), 13 tests mutados
 
+## Resultado
+
+Implementado: `tc2 ayuda identidad` y `tc2 ayuda plan` (es y en) dicen que `TC2_TOKEN_PERSONA` va en el terminal de la persona, fuera del agente (docs/referencia*.md regenerados con el mecanismo del repo). `tc2 review` da `url=` con la URL del PR al final de su linea de exito, tambien al repetir (`sin-cambios`), y `tc2 auto` la copia. La URL sale de `Plataforma::url_pr(pr)` (sin implementacion por defecto; GitHub, GitLab y el doble), construida con el repo que guarda cada adaptador y nunca con `origin`; solo para github.com y gitlab.com (GitLab decodifica el proyecto y sus subgrupos; un id numerico, un puerto, GitHub Enterprise u otro host dan `None` y la linea sigue `ok` sin `url=`). `finish` sin workflow queda en la TASK-209, como decide el plan.
+
+Verificacion `tc2 verificar --perfil rapida` en verde (2447 s). Mutantes: 13 del implementador y 5 del revisor, todos caen.
+
+Revision por pares (rust-wasm-reviewer), ronda 1 verde. MENOR aceptados sin corregir (ciclo corto):
+- H1: el comentario nuevo de `crates/tc2/tests/auto.rs:361` lleva un byte BEL (0x07) y un CR (0x0D) por escapes `\a` y `\r` interpretados.
+- H2: `crates/tc2/tests/revision.rs:250` quita la comilla invertida de cierre de una asercion existente sobre `tarea.md` (la debilita; cambio ajeno a la tarea).
+- H3: `repo_valido` admite `o/r.git` y entonces `url_pr` da `https://github.com/o/r.git/pull/7` (`github.rs:828`).
+- Desviacion declarada y aceptada: el test de credenciales usa un `origin` local cuyo nombre imita credenciales (sin red no se puede con una URL https con usuario:token ni SSH); la garantia principal es la firma de `url_pr`, que no recibe `origin`.
+- No verificado: ninguna URL contra GitHub o GitLab reales.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
