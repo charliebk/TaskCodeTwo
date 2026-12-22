@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "coste"]
 complejidad: "simple"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-243-f11-3b-coste-por-tarea-en-tc2-panel-json"
@@ -62,6 +62,15 @@ Integracion con develop (TASK-244): conflicto solo en el ADR F11-1 (se conservan
 - 4D — f4cc9e91: helper buscado (metricas::coste::de_tarea y de_proyecto, config::de_base_o_suelo), usos buscados (panel/datos.rs y panel/mod.rs, sin calculo propio), criterios citados (C1-C4 del plan), 11 tests mutados
 - 4D ronda 2 — d4202326: helper buscado (tc2 actualizar-rama), usos buscados (contrato_v1_solo_crece_de_forma_aditiva de TASK-244 frente a coste de TASK-243), criterios citados (criterio 3 de TASK-244 y contrato aditivo de TASK-243), 0 tests mutados (solo integracion)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 70 | 142 | 72 | 0.51 | 0.49 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 49 | 135 | 86 | 0.64 | 0.36 |
+| total | 130 | 277 | 147 | 0.53 | 0.47 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -70,3 +79,4 @@ Integracion con develop (TASK-244): conflicto solo en el ADR F11-1 (se conservan
 | 2026-12-21T16:47:16Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-22T06:17:16Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T09:03:33Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T13:14:42Z | finish | automatico | persona | 0.1.0-rc.1 |

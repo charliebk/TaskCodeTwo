@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-243 (en revisión), TASK-194 (en diseño), TASK-197 (en revisión), TASK-198 (en curso), TASK-236 (en curso · en pausa)
+- **En marcha:** TASK-194 (en diseño), TASK-197 (en revisión), TASK-198 (en curso), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-214, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
@@ -59,7 +59,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-243 | F11-3b Coste por tarea en tc2 panel --json | @charliebk | H11 | TASK-242 |
 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | @charliebk | H0 | — |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
@@ -112,13 +111,12 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-6 de 14 terminadas.
+7 de 14 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
 | 161 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-131, TASK-132, TASK-213 | espera a TASK-131 (descartada), TASK-132 (descartada), TASK-213 | — |
-| 165 | TASK-243 | F11-3b Coste por tarea en tc2 panel --json | TASK-242 | en revisión | @charliebk |
 | 167 | TASK-245 | F11-9b Confirmacion personal y accion de una tarea desde el panel | TASK-244 | lista para empezar | — |
 | 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | espera a TASK-245 | — |
 | 179 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
@@ -129,7 +127,6 @@ flowchart TD
 flowchart TD
   T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::lista
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
-  T243["TASK-243 · F11-3b Coste por tarea en tc2 panel --json"]:::marcha
   T245["TASK-245 · F11-9b Confirmacion personal y accion de una tarea desde el panel"]:::lista
   T246["TASK-246 · F11-9c Lote de aprobar y cerrar por POST desde el panel"]:::espera
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
@@ -140,13 +137,11 @@ flowchart TD
   T130["TASK-130"]:::terminada
   T131["TASK-131"]:::descartada
   T132["TASK-132"]:::descartada
-  T242["TASK-242"]:::terminada
   T244["TASK-244"]:::terminada
   T129 --> T213
   T131 --> T133
   T132 --> T133
   T213 --> T133
-  T242 --> T243
   T244 --> T245
   T245 --> T246
   T130 --> T134
@@ -158,7 +153,6 @@ flowchart TD
   T134 --> T136
   T135 --> T136
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
   classDef descartada fill:#ffffff,stroke:#bbbbbb,stroke-dasharray:4 3,color:#888888
@@ -213,7 +207,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 258.
+Total: 259.
 
 <details>
 <summary>Ver la lista</summary>
@@ -475,6 +469,7 @@ Total: 258.
 - TASK-240 — F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica (H11)
 - TASK-241 — F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web (H11)
 - TASK-242 — F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros (H11)
+- TASK-243 — F11-3b Coste por tarea en tc2 panel --json (H11)
 - TASK-244 — F11-9a Bandeja Pendiente de ti en tc2 panel --json (H11)
 
 </details>
