@@ -67,6 +67,8 @@ struct Apuntes {
     /// Lo que da `leer-revision` y cuantas veces se pidio.
     revision: RefCell<Option<RevisionPublicada>>,
     lecturas: RefCell<Vec<(u64, u64)>>,
+    /// Base de la URL web que da url-pr (<base>/<pr>); sin ella, None.
+    url: Option<String>,
 }
 
 /// Respuesta de una operacion sin dato en [`Apuntes`].
@@ -85,6 +87,9 @@ impl Parcial for Rc<Apuntes> {
     fn entorno_push(&self, url: &str) -> Paso<Entorno> {
         self.urls.borrow_mut().push(url.to_owned());
         Ok(self.extra.clone())
+    }
+    fn url_pr(&self, pr: u64) -> Option<String> {
+        self.url.as_ref().map(|u| format!("{u}/{pr}"))
     }
     fn abrir_pr(&self, rama: &str, base: &str, titulo: &str, cuerpo: &str) -> Informe {
         let mut prs = self.prs.borrow_mut();
@@ -242,7 +247,7 @@ fn review_empuja_abre_el_pr_y_pasa_a_en_revision() {
     assert_eq!((rama.as_str(), base.as_str()), (RAMA, "develop"));
     assert_eq!(titulo, "TASK-001: Uno");
     assert!(
-        cuerpo.contains("`taskcodetwo/tareas:TASK-001/tarea.md`"),
+        cuerpo.contains("`taskcodetwo/tareas:TASK-001/tarea.md"),
         "{cuerpo}"
     );
     assert!(
@@ -276,6 +281,98 @@ fn review_empuja_abre_el_pr_y_pasa_a_en_revision() {
     assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
 }
 
+/// TASK-198, criterio 2: la linea de exito de `review` termina en `url=` con
+/// la URL del PR que da la plataforma, tambien al repetir (`sin-cambios`,
+/// la rama del PR ya abierto) y en `--json`; el resto de claves no se mueve.
+#[test]
+fn review_dice_la_url_del_pr_al_final_tambien_al_repetir() {
+    const URL: &str = "https://github.com/o/r/pull";
+    let f = Fixture::nueva("review-url");
+    let g = f.git();
+    let (_bare, clon, _wt) = empezada(&f, &g);
+    let doble = Rc::new(Apuntes {
+        url: Some(URL.to_owned()),
+        ..Apuntes::default()
+    });
+
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(
+        i.linea(),
+        format!(
+            "review ok id=TASK-001 rama={RAMA} pr=12 estado=en-revision revision-ia=sin-revisor {SELECCION} url={URL}/12"
+        )
+    );
+    assert!(
+        i.json().contains(&format!("\"url\":\"{URL}/12\"")),
+        "{}",
+        i.json()
+    );
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+    assert!(
+        i.linea().ends_with(&format!(" url={URL}/12")),
+        "{}",
+        i.linea()
+    );
+}
+
+/// TASK-198, riesgo 4: sin URL (otro host), `review` sigue en `ok` con
+/// `pr=` y sin `url=`: la falta de URL nunca es un error tras abrir el PR.
+#[test]
+fn review_sin_url_sigue_ok_con_pr_y_sin_url() {
+    let f = Fixture::nueva("review-sin-url");
+    let g = f.git();
+    let (_bare, clon, _wt) = empezada(&f, &g);
+    let doble = Rc::new(Apuntes::default());
+
+    let i = review(&g, &clon, &doble, &[]);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("pr"), Some("12"));
+    assert_eq!(i.valor("url"), None, "{}", i.linea());
+    assert!(!i.json().contains("\"url\""), "{}", i.json());
+}
+
+/// TASK-198, riesgo 1 (el unico dano irreversible): la URL sale del
+/// adaptador, nunca de `origin`. Un `origin` con credenciales de verdad
+/// (`https://usuario:token@host`) no se puede alcanzar sin red (`review`
+/// lo lee y lo consulta), asi que `origin` es aqui una ruta local cuyo
+/// nombre lleva el mismo texto (`usuario@tokensecreto`, `git@host`): si la
+/// URL se copiara de `origin`, ni la linea ni `--json` estarian limpios.
+/// La URL que sale es la del doble.
+#[test]
+fn review_no_copia_la_url_de_origin_con_credenciales() {
+    for (n, nombre) in [
+        ("usuario", "usuario@tokensecreto-host.git"),
+        ("ssh", "git@host-ssh.git"),
+    ] {
+        let f = Fixture::nueva(&format!("review-url-origin-{n}"));
+        let g = f.git();
+        let (_bare, clon, _wt) = empezada(&f, &g);
+        let actual = f.crudo(&clon, &["config", "remote.origin.url"]);
+        let actual = PathBuf::from(actual.trim());
+        let nueva = actual.with_file_name(nombre);
+        std::fs::rename(&actual, &nueva).unwrap();
+        f.crudo(
+            &clon,
+            &["config", "remote.origin.url", &nueva.to_string_lossy()],
+        );
+        let doble = Rc::new(Apuntes {
+            url: Some("https://github.com/o/r/pull".to_owned()),
+            ..Apuntes::default()
+        });
+
+        let i = review(&g, &clon, &doble, &[]);
+        assert_eq!(i.resultado, Resultado::Ok, "{n}: {}", i.linea());
+        // El doble vio `origin` con el texto sensible (el test prueba algo).
+        assert!(doble.urls.borrow()[0].contains(nombre), "{n}");
+        for salida in [i.linea(), i.json()] {
+            for prohibido in ["tokensecreto", "usuario", "git@", "host"] {
+                assert!(!salida.contains(prohibido), "{n}: {prohibido} en {salida}");
+            }
+        }
+        assert_eq!(i.valor("url"), Some("https://github.com/o/r/pull/12"));
+    }
+}
 /// TASK-056c T9 (CA3): `review` de un hotfix empuja su rama y abre su PR
 /// contra `main`, no contra `develop`, y la tarea pasa a `en-revision`.
 #[test]

@@ -822,6 +822,12 @@ struct EncoladoGraphql {
 }
 
 impl Plataforma for GitHub {
+    fn url_pr(&self, pr: u64) -> Option<String> {
+        // Solo la API publica: GitHub Enterprise tiene otro host web.
+        (*self.con.base() == Base::github())
+            .then(|| format!("https://github.com/{}/pull/{pr}", self.repo))
+    }
+
     fn prs_abiertos(&self, rol: Rol) -> Paso<Vec<PrAbierto>> {
         let leer = || {
             let (_, ruta) = self.ep(&Endpoint::TodosLosPrsAbiertos);
@@ -1417,6 +1423,33 @@ mod http_mock;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-198: la URL web del PR de GitHub sale de la ruta guardada en el
+    /// adaptador (/pull/N, sin .git); fuera de la API publica, None.
+    #[test]
+    fn url_pr_de_github_sale_del_repo_guardado() {
+        let adaptador = |base: Base| {
+            GitHub::nuevo(
+                base,
+                "dueno/repo.js",
+                Box::new(super::super::CredencialesFijas::nuevas()),
+                Personas::default(),
+            )
+            .unwrap_or_else(|i| panic!("{}", i.linea()))
+        };
+        assert_eq!(
+            adaptador(Base::github()).url_pr(7).as_deref(),
+            Some("https://github.com/dueno/repo.js/pull/7")
+        );
+        for otra in [
+            "https://ghe.empresa.com/api/v3",
+            "https://api.github.com:8443",
+            "http://127.0.0.1:9",
+        ] {
+            let base = Base::nueva(otra).unwrap_or_else(|_| panic!("base"));
+            assert_eq!(adaptador(base).url_pr(7), None, "{otra}");
+        }
+    }
 
     #[test]
     fn repo_invalido_es_uso() {

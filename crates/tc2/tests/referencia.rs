@@ -144,6 +144,27 @@ fn help_h_y_ayuda_dan_la_referencia() {
     );
 }
 
+/// TASK-198, criterio 1: `tc2 ayuda identidad` y `tc2 ayuda plan` dicen, en
+/// los dos idiomas, que la persona exporta `TC2_TOKEN_PERSONA` en su
+/// terminal y fuera del agente (sin esa frase, un agente pegaria el token
+/// en su sesion). Contra el texto que sale de `de_orden`, el de la ayuda.
+#[test]
+fn ayuda_de_identidad_y_plan_dice_token_y_terminal_fuera_del_agente() {
+    for (idioma, terminal, fuera) in [
+        (Idioma::Es, "en tu terminal", "fuera del agente"),
+        (Idioma::En, "in your terminal", "outside the agent"),
+    ] {
+        for orden in ["identidad", "plan"] {
+            let ayuda = referencia::de_orden(orden, idioma).unwrap();
+            for buscado in ["TC2_TOKEN_PERSONA", terminal, fuera] {
+                assert!(
+                    ayuda.contains(buscado),
+                    "{orden} {idioma:?}: falta {buscado}: {ayuda}"
+                );
+            }
+        }
+    }
+}
 // --- TASK-062b: la guia de una pagina ---
 
 /// Lineas como mucho de cada guia (decision 1 del plan de TASK-062b).

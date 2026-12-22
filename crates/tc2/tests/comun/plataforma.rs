@@ -28,6 +28,10 @@ pub trait Parcial {
     fn entorno_push(&self, _url_remoto: &str) -> Paso<Vec<(OsString, OsString)>> {
         inesperada("entorno-push")
     }
+    /// Derivada, no una operacion de red: sin URL salvo que el doble la dé.
+    fn url_pr(&self, _pr: u64) -> Option<String> {
+        None
+    }
     fn leer_revision(&self, _rol: Rol, _pr: u64, _origen: u64) -> Paso<RevisionPublicada> {
         inesperada("leer-revision")
     }
@@ -77,6 +81,9 @@ impl<P: Parcial> Plataforma for Doble<P> {
     }
     fn entorno_push(&self, url_remoto: &str) -> Paso<Vec<(OsString, OsString)>> {
         self.0.entorno_push(url_remoto)
+    }
+    fn url_pr(&self, pr: u64) -> Option<String> {
+        self.0.url_pr(pr)
     }
     fn leer_revision(&self, rol: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
         self.0.leer_revision(rol, pr, origen)

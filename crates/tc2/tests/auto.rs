@@ -69,6 +69,9 @@ impl Parcial for Rc<Ci> {
         prs.push(rama.to_owned());
         Informe::nuevo("abrir-pr", r).con("pr", "12")
     }
+    fn url_pr(&self, pr: u64) -> Option<String> {
+        Some(format!("https://github.com/o/r/pull/{pr}"))
+    }
     fn estado_puertas(&self, _: Rol, _: u64, _: &ModeloPuertas) -> Informe {
         self.puertas
             .borrow()
@@ -355,6 +358,8 @@ fn una_fix_de_planificada_a_pr_listo() {
     assert_eq!(fin.resultado, Resultado::Esperando, "{}", fin.linea());
     assert_eq!(fin.valor("accion"), Some("detener"));
     assert_eq!(fin.valor("pr"), Some("12"));
+    // TASK-198: uto copia la url= de la linea de eview.
+    assert_eq!(fin.valor("url"), Some("https://github.com/o/r/pull/12"));
     assert_eq!(fin.valor("hallazgos"), Some("verde"));
     assert_eq!(fin.valor("carril"), Some("fix"));
     // La correccion se delego con la ronda 1 en rojo y el informe guardado.
