@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "media"
 carril: "fix"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-248-confiar-exige-a-la-persona-parte-a-de"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M03", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M03"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:token"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: [], regla: null, reglas: ["M03", "S09", "S11", "S12", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:token"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:crates/tc2/src/i18n/catalogo/verificacion.rs"]}
 estimacion:
   calculada: "2026-12-22T22:13:21Z"
   nivel: "carril+complejidad+tamano"
@@ -57,3 +57,4 @@ Parte a de TASK-247: tc2 confiar solo lo lanza la persona (Quien::Persona, como 
 | 2026-12-22T16:16:15Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T16:17:36Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-22T22:13:21Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T23:54:54Z | review | automatico | agente | 0.1.0-rc.1 |
