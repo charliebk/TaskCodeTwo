@@ -425,3 +425,19 @@ Decisiones:
 5. **La raíz suma, no recalcula**: es la suma de los `usd_micro` de las tareas (que son la suma de sus fases, redondeadas una vez por fase). Puede diferir unos µUS$ de valorar todo junto; F11-5 no debe recalcular en JavaScript.
 6. **Lectura de la configuración**: `panel_de` lee `tarifas` con `config::de_base_o_suelo`: sin base ni configuración, solo las públicas; una configuración que no vale hace fallar `tc2 panel` (falla cerrado, como el resto de órdenes; decisión del plan). `GET /api/v1/panel` llama al mismo `panel_de` en cada petición (hoy sin caché), así que ve la configuración de `origin/develop` tal como esté tras el último `fetch`; si F11-4 añade una caché, su clave debe incluir la configuración.
 7. **No incluido** (F11-5): coste medio por terminada y coste por día (`por_dia[]`), que se calculan sobre estos mismos importes.
+
+## Adenda TASK-244 (F11-9a): `pendiente_de_ti` en el contrato v1
+
+- Estado: **aceptada** (2026-12-21; modo automático, para que Carlos la vea)
+- Tarea: TASK-244, parte a de la TASK-223 (solo lectura). Campo **aditivo** del contrato v1: no cambia ni quita ningún campo existente (lo vigila el test `contrato_v1_solo_crece_de_forma_aditiva`).
+
+| Campo | Contenido | Módulo dueño |
+|---|---|---|
+| `pendiente_de_ti[]` | `{id, titulo, puerta, desde}` en orden de ID: las tareas que esperan a la persona. `puerta` es `approve` o `merge-pr`; `desde` es la última transición (UTC, `null` si no hay). Siempre presente, vacío sin puertas (también en la 0.16) | `panel::panel_de` (la lectura) y `auto::puerta_de` (la clasificación) |
+
+Decisiones:
+
+1. **Un solo clasificador.** La puerta `approve` es el `Paso::Puerta` de `auto::paso_de`, el mismo que usa `tc2 auto`; `merge-pr` es la que `auto` da tras `review` con la revisión en verde, que aquí se sabe sin red por el informe guardado del head de la rama (`revision::guardar::informe_del_commit`, solo el de ese commit). `auto::puerta_de` junta las dos; el panel no tiene otra lógica.
+2. **Sin red ni escritura**, como el resto de `panel --json`: se lee la rama de estado local, la configuración de la base y la rama de la tarea. Una tarea que no se lee, sin rama local o con un informe de otro commit no cuenta.
+3. **Nombre.** La sección TASK-223 de este ADR reservaba `bandeja[]` para el modo trabajo, con el hash de lo mostrado. Esa lista (con hash, para revalidar antes de actuar) llega con las partes b y c; `pendiente_de_ti` es la lectura sin acciones que pide el criterio de la TASK-244.
+4. **Aproximación conocida de `approve`:** el carril que decide si el plan se exige es el declarado en la tarea, no el efectivo por ficheros (que necesita los ficheros de la rama); una subida de carril puede exigirlo antes de que el panel lo vea.

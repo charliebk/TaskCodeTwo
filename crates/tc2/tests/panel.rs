@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use comun::tareas::{BASE, CABECERA, fila, rama_de_estado, tarea_con, terminada};
 use comun::{Fixture, correr, escribir, instantanea};
 use serde_json::Value;
+use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::tarea::{Asignado, Cuerpo, Tarea};
 
 const ROADMAP: &str =
@@ -239,6 +240,220 @@ fn panel_json_da_los_campos_de_cada_tarea() {
     let develop = f.crudo(&repo, &["rev-parse", "develop"]);
     assert_eq!(p["generado"]["rama_estado"], rama.trim());
     assert_eq!(p["generado"]["develop"], develop.trim());
+}
+
+/// Informe guardado (`TASK-N/revision/revision-ia-<sha12>.json`) del commit
+/// `sha` de la tarea `id`, con el veredicto `v`.
+fn informe_guardado(id: &str, sha: &str, v: Dictamen) -> (String, String) {
+    let i = InformeTarea::nuevo(id, (1, sha, 1), ("success", v), "r", Vec::new());
+    (
+        format!("{id}/revision/revision-ia-{}.json", &sha[..12]),
+        serde_json::to_string_pretty(&i).unwrap() + "\n",
+    )
+}
+
+/// Instante de la unica transicion de TASK-010 en [`escenario_puertas`].
+const DESDE_010: u64 = BASE + 3_600;
+
+/// Repo con tareas en todas las fases y las dos puertas de la persona:
+/// `approve` (TASK-010: en diseno, plan redactado, exige plan, sin aprobar)
+/// y `merge-pr` (TASK-014: en revision con el informe verde del head). Las
+/// demas, cerca de cada una pero sin puerta.
+fn escenario_puertas(f: &Fixture) -> PathBuf {
+    let repo = f.repo_sin_remoto("puertas");
+    let ramas = ["revisada", "roja", "sin-informe", "otro-commit"];
+    let sha = |r: &str| {
+        let rama = format!("feature/task-{r}");
+        f.crudo(&repo, &["branch", &rama]);
+        f.crudo(&repo, &["rev-parse", &rama]).trim().to_owned()
+    };
+    let [verde, roja, _sin, _otro] = ramas.map(sha);
+    let con_plan = |id: &str, estado: &str, ajustar: fn(&mut Tarea)| {
+        (
+            format!("{id}/tarea.md"),
+            tarea_con(id, 1, estado, &[], ajustar),
+        )
+    };
+    let en_revision = |id: &str, r: &str| {
+        (
+            format!("{id}/tarea.md"),
+            tarea_con(id, 1, "en-revision", &[], |t| {
+                t.rama = Some(format!("feature/task-{r}"));
+            }),
+        )
+    };
+    let mut ficheros = vec![
+        // approve: la unica de las en diseno con plan redactado, plan exigido
+        // (funcionalidad) y sin aprobar.
+        // Con una transicion real: de ella sale `desde`.
+        ("TASK-010/tarea.md".to_owned(), {
+            let mut t = Tarea::nueva("TASK-010", "Titulo de TASK-010", "2026-01-01");
+            t.sprint = 1;
+            "en-diseno".clone_into(&mut t.estado);
+            t.carril = Some("funcionalidad".to_owned());
+            t.escribir(&Cuerpo::leer(&format!(
+                "{CABECERA}{}",
+                fila(DESDE_010, "plan")
+            )))
+        }),
+        // Plan que es el esqueleto: no es plan redactado.
+        con_plan("TASK-021", "en-diseno", |t| {
+            t.carril = Some("funcionalidad".to_owned());
+        }),
+        // Sin plan redactado.
+        con_plan("TASK-011", "en-diseno", |t| {
+            t.carril = Some("funcionalidad".to_owned());
+        }),
+        // Ya aprobado.
+        con_plan("TASK-012", "en-diseno", |t| {
+            t.carril = Some("funcionalidad".to_owned());
+            t.plan_aprobado = true;
+        }),
+        // Un carril que no exige plan aprobado.
+        con_plan("TASK-013", "en-diseno", |t| {
+            t.carril = Some("fix".to_owned());
+        }),
+        con_plan("TASK-017", "en-curso", |_| {}),
+        con_plan("TASK-018", "planificada", |_| {}),
+        en_revision("TASK-014", "revisada"),
+        en_revision("TASK-015", "roja"),
+        en_revision("TASK-016", "sin-informe"),
+        en_revision("TASK-019", "otro-commit"),
+        terminada("TASK-020", 0, 30, "- [x] hecho", |_| {}),
+    ];
+    for id in ["TASK-010", "TASK-012", "TASK-013"] {
+        ficheros.push((
+            format!("{id}/planificacion/plan-final.md"),
+            "# Plan redactado\n".to_owned(),
+        ));
+    }
+    ficheros.push((
+        "TASK-021/planificacion/plan-final.md".to_owned(),
+        tc2::plan::plantillas::plan_final("TASK-021", "Titulo de TASK-021", &[]),
+    ));
+    ficheros.extend([
+        informe_guardado("TASK-014", &verde, Dictamen::Verde),
+        informe_guardado("TASK-015", &roja, Dictamen::Rojo),
+        // Verde, pero de otro commit que el head de la rama.
+        informe_guardado("TASK-019", &"f".repeat(40), Dictamen::Verde),
+    ]);
+    rama_de_estado(
+        f,
+        &repo,
+        &[(&ficheros, "estado: new\n\nOperacion: new|todo\n")],
+    );
+    repo
+}
+
+/// Criterio 1 de TASK-244: `pendiente_de_ti` trae exactamente las tareas en
+/// puerta `approve` y `merge-pr`, en orden de ID y con su puerta; cada una
+/// de las vecinas (sin plan, aprobada, sin plan exigido, informe rojo, sin
+/// informe, informe de otro commit, en curso, planificada, terminada) queda
+/// fuera.
+#[test]
+fn pendiente_de_ti_lista_exactamente_las_puertas_approve_y_merge_pr() {
+    let f = Fixture::nueva("panel-bandeja");
+    let repo = escenario_puertas(&f);
+    let (p, _) = panel(&f, &repo);
+    let lista: Vec<(&str, &str)> = p["pendiente_de_ti"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| (x["id"].as_str().unwrap(), x["puerta"].as_str().unwrap()))
+        .collect();
+    assert_eq!(
+        lista,
+        [("TASK-010", "approve"), ("TASK-014", "merge-pr")],
+        "{p}"
+    );
+    let primera = &p["pendiente_de_ti"][0];
+    assert_eq!(primera["titulo"], "Titulo de TASK-010");
+    assert_eq!(primera["desde"], tc2::fecha::instante(DESDE_010));
+    // Sin transiciones, `desde` es null.
+    assert!(p["pendiente_de_ti"][1]["desde"].is_null());
+}
+
+/// Sin tareas en puerta (el escenario de siempre), la bandeja sale vacia,
+/// nunca ausente.
+#[test]
+fn pendiente_de_ti_sale_vacia_sin_puertas() {
+    let f = Fixture::nueva("panel-bandeja-vacia");
+    let repo = escenario(&f);
+    let (p, _) = panel(&f, &repo);
+    assert_eq!(p["pendiente_de_ti"], serde_json::json!([]));
+}
+
+/// Criterio 3 de TASK-244: el contrato v1 solo crece. Las claves de la raiz,
+/// y las de cada tarea, de `bloqueadas`, `hitos`, `generado` y `proyecto`
+/// de la v1 original siguen (sin renombrar ni quitar); la unica nueva de la
+/// raiz es `pendiente_de_ti`.
+#[test]
+fn contrato_v1_solo_crece_de_forma_aditiva() {
+    let f = Fixture::nueva("panel-aditivo");
+    let repo = escenario(&f);
+    let (p, _) = panel(&f, &repo);
+    let claves =
+        |v: &Value| -> BTreeSet<String> { v.as_object().unwrap().keys().cloned().collect() };
+    let esperadas =
+        |l: &[&str]| -> BTreeSet<String> { l.iter().map(|s| (*s).to_owned()).collect() };
+    let raiz_v1 = [
+        "version",
+        "proyecto",
+        "generado",
+        "modo",
+        "tareas",
+        "por_estado",
+        "en_marcha",
+        "listas",
+        "siguiente",
+        "bloqueadas",
+        "hitos",
+        "avisos",
+    ];
+    let raiz = claves(&p);
+    assert!(raiz.is_superset(&esperadas(&raiz_v1)), "{raiz:?}");
+    assert_eq!(
+        raiz.difference(&esperadas(&raiz_v1))
+            .cloned()
+            .collect::<Vec<_>>(),
+        ["pendiente_de_ti"]
+    );
+    assert_eq!(
+        claves(&p["proyecto"]),
+        esperadas(&["id", "nombre", "formato"])
+    );
+    assert_eq!(
+        claves(&p["generado"]),
+        esperadas(&["instante", "rama_estado", "develop"])
+    );
+    assert_eq!(
+        claves(&p["tareas"][0]),
+        esperadas(&[
+            "id",
+            "titulo",
+            "estado",
+            "hito",
+            "asignado_a",
+            "cerrada_por",
+            "dependencias",
+            "falta",
+            "rama",
+            "en_pausa",
+            "ultima_transicion",
+            "carril",
+            "tokens",
+            "fechas",
+        ])
+    );
+    assert_eq!(
+        claves(&p["bloqueadas"][0]),
+        esperadas(&["id", "titulo", "falta", "ciclo", "en_pausa"])
+    );
+    assert_eq!(
+        claves(&p["hitos"][0]),
+        esperadas(&["hito", "codigo", "titulo", "total", "terminadas"])
+    );
+    assert_eq!(p["version"], 1);
 }
 
 /// Criterio 1: `cerrada_por` es el login de la anotacion `finish`, de todas
