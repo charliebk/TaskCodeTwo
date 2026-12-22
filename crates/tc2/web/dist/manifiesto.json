@@ -1,0 +1,20 @@
+{
+  "fuentes": {
+    "index.html": "4e687b85de3f6b51f638b9ff5733f1546b2995fd933e64a093e44af1700dbdbc",
+    "package-lock.json": "381540784206b7dc63a051bfd8617cbafde4d12a3bbc48bd19b406598f9fb3a1",
+    "package.json": "43c35ea1d30bdf5f59b683ccb41ba12f6d806d7cd31a2de09b3cc161fbfa0839",
+    "src/App.vue": "67cfe2e7d0e6ef10e914c9339c959b5c5050d7be6471f75b9fa6feb2199bd2a8",
+    "src/Dashboard.vue": "2293b561b02715e3b84afe3c384e082adecffe43c4b5234c31137473d31d5122",
+    "src/Planificacion.vue": "a336dfa76f6a15ebaeb77677abfbea37e3316281b2344d16abb076896d82d141",
+    "src/estilos.css": "45bc798cc11f51ea09c0908c0c54d38ba1b10738ffd16def7bb8c0f6fcf580e1",
+    "src/i18n.js": "5a233c20d0be544bc666d6e46f20761108e09c5f6bb60511cbe6992e4343d95b",
+    "src/main.js": "c679616317c7f3bd6d2044350c9d3f126d7de430677b7445cecb8de7479483cf",
+    "src/tema.js": "61c2df84958b91e58b0c6eef51f8136a4b4200e3f9d99baf3dbbc568acee3a0a",
+    "vite.config.js": "5d136d8171c696534a08268ac4ba0d1f61afce3b24a2b6ac079922e3749b687f"
+  },
+  "dist": {
+    "app.css": "32a3de9915249dee1296429eaf5475ecf666640a4d6744a62010d819eb55faa4",
+    "app.js": "b190cb4baa54cf909910c1066d8446794c1b1910c6af5f426e4a0b3151dce6f5",
+    "index.html": "281743f3619850477b59a5a3060777f866b5faa03c8caad29a7a1aea2443e77c"
+  }
+}

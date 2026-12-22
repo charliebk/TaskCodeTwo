@@ -1,0 +1,17 @@
+{
+  "name": "tc2-panel-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "App Vue del panel de tc2 (TASK-241). Solo se construye con `cargo xtask web`; el dist va versionado y embebido en el ejecutable.",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.2",
+    "vite": "8.4.5"
+  }
+}
