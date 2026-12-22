@@ -1,0 +1,157 @@
+{
+  "version": 3,
+  "tarea": "TASK-197",
+  "pr": 25,
+  "sha": "ac3826200326c58a6877e06c23f18e29968e7988",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 5,
+  "nuevos": 7,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 7 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 5 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 7 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/confianza/cierre.rs",
+        "linea": 369,
+        "descripcion": "Un token de la orden que casa por azar con un script de la raiz deja el cierre no vacio, y `insuficiente` ya no da `cierre-vacio` cuando `confianza_incluye` no casa con nada: con una errata en el glob antes se negaba y ahora se confia en un cierre que no cubre lo que ejecuta la orden. `cierre-vacio` deberia decidirse sin las rutas de `por_modulo`.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "repo con `test.bat` (o `test.sh`) en la raiz y config `comando: 'cargo test'`, `confianza_incluye: ['xtsk/**']`",
+            "commitear y lanzar `tc2 confiar verificacion.comando`",
+            "repetir sin la linea `pendientes.extend(indice.por_modulo(orden));`"
+          ],
+          "fallo_esperado": "en HEAD sale code=0 con ficheros=1 y globs-sin-ficheros=xtsk/**; sin la linea (equivale a la base) sale code=3 motivo=cierre-vacio"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/confianza/cierre.rs",
+        "linea": 120,
+        "descripcion": "El comentario, el ADR y la guia prometen que `por_modulo` solo se aplica a la orden y nunca al texto de los scripts, pero ningun test lo fija: aplicarlo tambien a los textos del cierre deja verdes las tres suites.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "en `calcular`, rama `_ =>`, tras `pendientes.extend(indice.por_nombre(&texto));` anadir `pendientes.extend(indice.por_modulo(&texto));`",
+            "cargo test -p tc2 --locked --lib confianza; --test seguridad; --test verificar"
+          ],
+          "fallo_esperado": "algun test deberia fallar y las tres suites quedan en verde (10, 7 y 21 pasan)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/confianza/cierre.rs",
+        "linea": 133,
+        "descripcion": "Ningun test fija que en Windows y macOS el nombre desnudo case sin distinguir mayusculas (`.\\CHEQUEO` con `chequeo.bat`): quitar `clave_busqueda` de la busqueda no rompe nada.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            if let Some(rutas) = self.modulos.get(&clave_busqueda(nombre)) {",
+          "mutacion": "            if let Some(rutas) = self.modulos.get(nombre) {",
+          "test": "por_modulo_resuelve_un_nombre_desnudo_a_un_script_de_la_raiz"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/confianza/cierre.rs",
+        "linea": 130,
+        "descripcion": "La forma pegada `python -mchequeo`, valida en Python, da el token `-mchequeo`, que no casa con ningun modulo: `chequeo.py` se queda fuera del cierre y la clase IMP-2 sigue abierta con esa grafia, que tampoco se documenta como residuo.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Indice con `chequeo.py` y `tools/otro.bat`; calcular sobre `python -mchequeo tools/otro.bat`",
+          "esperado": "cierre con `chequeo.py` y `tools/otro.bat`",
+          "obtenido": "cierre solo con `tools/otro.bat`"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/confianza/cierre.rs",
+        "linea": 99,
+        "descripcion": "`modulos` solo indexa las extensiones de `SCRIPT`, pero `cmd` resuelve `.\\chequeo` por PATHEXT con `.COM` y `.EXE` antes que `.BAT` (comprobado: con `chequeo.bat` y `chequeo.exe` ejecuta el `.exe`). Un PR que anade `chequeo.exe` a la raiz no cambia el cierre y se ejecuta confiado.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "orden `.\\chequeo tools\\otro.bat` (shell cmd) confiada con `chequeo.bat`; un PR anade `chequeo.exe` versionado en la raiz y se lanza `tc2 verificar --perfil rapida`",
+          "esperado": "`chequeo.exe` entra en el cierre, `confianza=cambiado` y no se ejecuta",
+          "obtenido": "el cierre sigue siendo `chequeo.bat` + `tools/otro.bat`, `confianza=confiado` y cmd ejecuta `chequeo.exe`"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H6",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/ci/verificacion-reutilizable.md",
+        "linea": 603,
+        "descripcion": "La referencia «(TASK-197, abajo)» apunta a la explicacion de la regla, que esta mas arriba (linea 580, en «Como se forma el cierre»).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "referencia cruzada de la linea 603",
+          "esperado": "(TASK-197, arriba)",
+          "obtenido": "(TASK-197, abajo)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H7",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/ci/verificacion-reutilizable.md",
+        "linea": 605,
+        "descripcion": "La guia (y el ADR F1-8, en su linea 1004) dice que una palabra que casa por azar con un script de la raiz solo suma ese script a la huella, pero ademas evita el rechazo `cierre-vacio` y permite confiar con un glob que no casa (ver H1).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "`cargo test` con `test.bat` en la raiz y `confianza_incluye: ['xtsk/**']`",
+          "esperado": "segun la doc, solo `test.bat` de mas en la huella y el mismo resultado que sin el: `motivo=cierre-vacio`",
+          "obtenido": "`tc2 confiar` confia (code=0, ficheros=1)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
