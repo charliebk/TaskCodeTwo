@@ -56,6 +56,10 @@ fn recorrer(v: &Value, ruta: &str, hojas: &mut Vec<String>) {
         return;
     }
     match v.get("type").and_then(Value::as_str) {
+        // Mapa abierto (`tarifas`): sus valores si son un objeto cerrado.
+        Some("object") if v["additionalProperties"].is_object() => {
+            recorrer(&v["additionalProperties"], &format!("{ruta}.*"), hojas);
+        }
         Some("object") => {
             assert_eq!(
                 v["additionalProperties"],
@@ -235,6 +239,12 @@ fn configs_hostiles_rechazadas_con_la_ruta() {
         ("tope_rondas: 0".into(), Inv, "tope_rondas", "de 1 a 10"),
         ("tope_rondas: '2'".into(), Inv, "tope_rondas", "de 1 a 10"),
         ("lote: {presupuesto_tokens: 0}".into(), Inv, "lote.presupuesto_tokens", "1 o mas"),
+        ("tarifas: {m: {entrada: 1.5, salida: 1}}".into(), Inv, "tarifas.m.entrada", "de 0 a"),
+        ("tarifas: {m: {entrada: -1, salida: 1}}".into(), Inv, "tarifas.m.entrada", "de 0 a"),
+        ("tarifas: {m: {entrada: 1}}".into(), Inv, "tarifas.m.salida", "obligatoria"),
+        ("tarifas: {m: {entrada: 1, salida: 1, lecturas: 2}}".into(), Inv, "tarifas.m.lecturas", "clave no admitida"),
+        ("tarifas: {' m': {entrada: 1, salida: 1}}".into(), Inv, "tarifas. m", "espacios"),
+        ("tarifas: [1]".into(), Inv, "tarifas", "mapa"),
         ("politica_carriles:\n  fix:\n    lote: false\n    lote: false".into(), Yaml, "", "YAML"),
         ("a: &x 1\nb: *x".into(), Yaml, "", "YAML"),
     ];
@@ -283,6 +293,57 @@ fn configs_hostiles_rechazadas_con_la_ruta() {
     let e = config::leer(&format!("{CABECERA}estados: 1\ntope_rondas: 0\n")).unwrap_err();
     let rutas: Vec<&str> = e.errores.iter().map(|x| x.ruta.as_str()).collect();
     assert_eq!(rutas, ["estados", "tope_rondas"]);
+}
+
+/// TASK-242 (C1): `tarifas` es un mapa abierto por id de modelo con enteros
+/// en µUS$ por millon; sin la clave, vacio; el esquema publicado la lleva
+/// con su ADR y el tope de claves es 16.
+#[test]
+fn tarifas_por_modelo_en_enteros() {
+    use tc2::config::Tarifa;
+
+    let c = config::leer(&format!(
+        "{CABECERA}tarifas:\n  claude-x-1: {{entrada: 3000000, salida: 15000000, cache_lectura: 300000}}\n  otro: {{entrada: 0, salida: 0, combinada: 9}}\n"
+    ))
+    .unwrap();
+    assert_eq!(
+        c.tarifas["claude-x-1"],
+        Tarifa {
+            entrada: 3_000_000,
+            salida: 15_000_000,
+            cache_lectura: Some(300_000),
+            cache_escritura: None,
+            combinada: None,
+        }
+    );
+    assert_eq!(c.tarifas["otro"].combinada, Some(9));
+    assert!(config::leer(CABECERA).unwrap().tarifas.is_empty());
+
+    let e = esquema();
+    assert_eq!(config::TOPE_CLAVES, 16);
+    let t = &e["properties"]["tarifas"];
+    assert!(
+        t["description"]
+            .as_str()
+            .unwrap()
+            .contains("[F1-11 adenda de TASK-242")
+    );
+    assert_eq!(t["default"], serde_json::json!({}));
+    let tarifa = &t["additionalProperties"];
+    assert_eq!(tarifa["required"], serde_json::json!(["entrada", "salida"]));
+    assert_eq!(tarifa["additionalProperties"], Value::Bool(false));
+    assert_eq!(tarifa["properties"]["entrada"]["type"], "integer");
+    assert_eq!(
+        tarifa["properties"]["entrada"]["maximum"],
+        config::TOPE_TARIFA
+    );
+    // Pasarse del tope tambien se rechaza.
+    let e = config::leer(&format!(
+        "{CABECERA}tarifas: {{m: {{entrada: {}, salida: 1}}}}\n",
+        config::TOPE_TARIFA + 1
+    ))
+    .unwrap_err();
+    assert_eq!(e.errores[0].ruta, "tarifas.m.entrada");
 }
 
 #[test]

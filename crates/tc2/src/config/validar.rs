@@ -94,6 +94,22 @@ pub(crate) fn validar(nodo: &Nodo, valor: &Value, ruta: &str, errores: &mut Vec<
                 errores.push(ErrorConfig::nuevo(&unir(ruta, c.nombre), &t::FALTA_CLAVE));
             }
         }
+        Nodo::Mapa {
+            clave,
+            valor: forma,
+        } => {
+            let Some(m) = valor.as_object() else {
+                err(con_valor(Mensaje::nuevo(&t::SE_ESPERABA_MAPA), valor));
+                return;
+            };
+            for (k, x) in m {
+                let r = unir(ruta, k);
+                if let Some(mensaje) = comprobar(*clave, k) {
+                    errores.push(ErrorConfig::nuevo(&r, mensaje));
+                }
+                validar(forma, x, &r, errores);
+            }
+        }
         Nodo::UnaDe(formas) => {
             let encaja = formas.iter().any(|f| {
                 let mut e = Vec::new();

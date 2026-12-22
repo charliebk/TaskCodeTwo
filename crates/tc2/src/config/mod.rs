@@ -23,7 +23,7 @@ use std::path::Path;
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
-pub use claves::{CLAVES_016, DOMINIOS, FASES, MODELOS, TOPE_CLAVES, esquema_json};
+pub use claves::{CLAVES_016, DOMINIOS, FASES, MODELOS, TOPE_CLAVES, TOPE_TARIFA, esquema_json};
 
 use crate::carril::{Carril, Perfil};
 use crate::contrato::{Informe, Resultado};
@@ -86,6 +86,33 @@ pub struct Config {
     /// Dias sin actividad tras los que otra persona puede liberar o
     /// reasignar una tarea y `status`/`board` la marcan (F3-10, D1a).
     pub dias_sin_actividad: u16,
+    /// Tarifas por modelo (adenda de TASK-242 en F1-11; F11-3a): sustituyen,
+    /// por id exacto de modelo, a las publicas de `metricas::coste`.
+    pub tarifas: BTreeMap<String, Tarifa>,
+}
+
+/// Tarifa de un modelo, en micro-dolares (µUS$) por millon de tokens
+/// (enteros: el validador no tiene nodo decimal y el coste no usa `f64`).
+/// La comparten la clave `tarifas` y la tabla publica de
+/// `metricas::coste::TARIFAS_PUBLICAS`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tarifa {
+    /// Tokens de entrada.
+    pub entrada: u64,
+    /// Tokens de salida.
+    pub salida: u64,
+    /// Lectura de cache; `None`: no se valora una fase que lee cache.
+    #[serde(default)]
+    pub cache_lectura: Option<u64>,
+    /// Escritura de cache de 5 minutos; `None`: no se valora una fase que la
+    /// escribe.
+    #[serde(default)]
+    pub cache_escritura: Option<u64>,
+    /// Precio unico por token para una fase solo con total (sin reparto);
+    /// `None`: esa fase no se valora.
+    #[serde(default)]
+    pub combinada: Option<u64>,
 }
 
 /// `politica_carriles.<carril>`: lo que no se declara es el suelo.
@@ -376,6 +403,7 @@ impl Config {
             tope_rondas: 2,
             lote: None,
             dias_sin_actividad: 7,
+            tarifas: BTreeMap::new(),
         }
     }
 }

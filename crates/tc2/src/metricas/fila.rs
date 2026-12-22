@@ -28,6 +28,7 @@ use crate::hallazgos::InformeTarea;
 use crate::tarea::{Cuerpo, Documento, FilaTransicion};
 
 use super::acierto::{DatosAcierto, eleccion, escapados, tokens_por_revisora};
+use super::coste::{Desglose, desglose_por_fase};
 use super::hallazgos::{
     Informe016, ResumenHallazgos, VeredictoInforme, aprobada_a_la_primera_016,
     aprobada_a_la_primera_20, desglose_016, desglose_20, resumir_016, resumir_20,
@@ -92,6 +93,9 @@ pub struct Fila {
     /// `## Duracion` de la tarea (F8-7): la estimacion guardada frente al
     /// real al cerrar; `None` en formato 1 o sin la seccion.
     pub duracion: Option<Duracion>,
+    /// Lo que suman las filas de `## Coste` por fase ([`FASES_TOKENS`]); es
+    /// el reparto con el que `coste::de_tarea` valora (F11-3a, TASK-242).
+    pub desglose: [Option<Desglose>; 5],
 }
 
 impl Fila {
@@ -188,6 +192,7 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
     f.creado = Some(creado.clone()).filter(|c| !c.trim().is_empty());
     f.acierto.eleccion = eleccion(doc);
     f.acierto.tokens_revisora = tokens_por_revisora(cuerpo);
+    f.desglose = desglose_por_fase(cuerpo);
     let solo_nombres: Vec<&str> = informes
         .iter()
         .filter(|n| ronda_de_informe(n).is_some() || es_revision_ia(n))
@@ -220,6 +225,7 @@ pub(crate) fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option
         carril: None,
         acierto: DatosAcierto::default(),
         duracion: None,
+        desglose: [None; 5],
     }
 }
 

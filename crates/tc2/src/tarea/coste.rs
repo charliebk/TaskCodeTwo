@@ -176,13 +176,19 @@ fn numero(c: &str) -> Option<Option<u64>> {
         .map(Some)
 }
 
-/// Lo que cuenta de una fila valida para restar lo ya anotado.
-struct Anotada<'a> {
-    fase: &'a str,
-    fuente: &'a str,
+/// Lo que cuenta de una fila valida (la unica lectura de sus cifras, TASK-242
+/// y Regla 4D): para restar lo ya anotado, sumar los tokens por revisora y
+/// valorar el coste.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Cifras<'a> {
+    /// Fase de [`FASES_TOKENS`].
+    pub fase: &'a str,
+    /// `agente:...`, `sesion:...` o `manual`.
+    pub fuente: &'a str,
     /// Los cuatro campos del `usage`; `None` si alguno no tiene dato.
-    desglose: Option<[u64; 4]>,
-    total: u64,
+    pub desglose: Option<[u64; 4]>,
+    /// Celda `total`, con dato.
+    pub total: u64,
 }
 
 impl<'a> FilaCoste<'a> {
@@ -191,10 +197,15 @@ impl<'a> FilaCoste<'a> {
         self.numeros[5]
     }
 
+    /// Si la celda `total` es un entero que la 0.16 lee (`numero`).
+    pub fn total_entero(&self) -> bool {
+        matches!(numero(self.total()), Some(Some(_)))
+    }
+
     /// La fila si la leeria `leerCostes` de la 0.16: fecha de instante o
     /// de dia, una fase de [`FASES_TOKENS`], fuente, numeros validos y
     /// `total` con dato. Si no, `None` (no cuenta).
-    fn anotada(&self) -> Option<Anotada<'a>> {
+    pub fn cifras(&self) -> Option<Cifras<'a>> {
         let dia =
             self.texto_fecha.len() == 10 && crate::fecha::ms_de_iso(self.texto_fecha).is_some();
         if (self.fecha.is_none() && !dia)
@@ -213,7 +224,7 @@ impl<'a> FilaCoste<'a> {
             .zip(cr)
             .zip(s)
             .map(|(((e, cw), cr), s)| [e, cw, cr, s]);
-        Some(Anotada {
+        Some(Cifras {
             fase: self.fase,
             fuente: self.fuente,
             desglose,
@@ -267,9 +278,9 @@ impl Coste {
             return Aplicado::Omitido("fase-invalida");
         }
         let filas = cuerpo.costes();
-        let suyas: Vec<Anotada<'_>> = filas
+        let suyas: Vec<Cifras<'_>> = filas
             .iter()
-            .filter_map(FilaCoste::anotada)
+            .filter_map(FilaCoste::cifras)
             .filter(|a| {
                 ids_de_sesion(a.fuente)
                     .iter()
@@ -603,6 +614,34 @@ mod tests {
             "{}",
             c.escribir()
         );
+    }
+
+    /// TASK-242: `cifras` es la lectura unica de una fila (Regla 4D): solo la
+    /// fila que la 0.16 leeria da cifras, con o sin las cuatro celdas, y de
+    /// ella viven `tokens_por_revisora` y el estimador (`total_entero`).
+    #[test]
+    fn cifras_es_la_lectura_unica_de_una_fila() {
+        let c = Cuerpo::leer(&format!(
+            "## Coste\n\n{CABECERA_COSTE}\
+             | 2026-11-01T00:00:00Z | revision | agente:a | 1 | 2 | 3 | 4 | - | 10 | 1 | r |\n\
+             | ayer | revision | agente:a | 1 | 2 | 3 | 4 | - | 10 | 1 | r |\n\
+             | 2026-11-01 | diseno | finish | - | - | - | - | - | 7 | - | - |\n\
+             | 2026-11-01T00:00:00Z | revision | agente:a | 1 | 2 | 3 | 4 | - | - | 1 | r |\n"
+        ));
+        let filas = c.costes();
+        let v: Vec<_> = filas
+            .iter()
+            .map(|f| f.cifras().map(|c| (c.desglose, c.total)))
+            .collect();
+        assert_eq!(
+            v,
+            [Some((Some([1, 2, 3, 4]), 10)), None, Some((None, 7)), None]
+        );
+        let enteros: Vec<bool> = filas.iter().map(FilaCoste::total_entero).collect();
+        assert_eq!(enteros, [true, true, true, false]);
+        // Las revisoras suman solo las filas que se leen.
+        let m = crate::metricas::acierto::tokens_por_revisora(&c);
+        assert_eq!(m.get("r"), Some(&10));
     }
 
     #[test]
