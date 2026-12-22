@@ -340,7 +340,7 @@ fn config_ilegible_da_error_y_el_hook_no_bloquea() {
     std::fs::write(c.repo.join(".taskcode/config.yml"), utf16).unwrap();
     for (orden, o) in [
         ("verificar", c.verificar("rapida")),
-        ("confiar", c.tc2(&c.repo, &["confiar", CLAVE], None)),
+        ("confiar", c.confiar_como_persona()),
     ] {
         assert_eq!(o.status.code(), Some(1), "{orden}: {}", volcado(&o));
         assert_eq!(
@@ -492,7 +492,7 @@ fn raro_entra_en_el_cierre(nombre: &str, linea: &str, raro: &str) {
         volcado(&o)
     );
     assert!(!c.se_ejecuto(), "se ejecuto con {raro} nuevo sin confiar");
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     // principal, paso, `incluido/a.cfg` (glob) y el raro.
     assert_eq!(
@@ -578,7 +578,7 @@ fn globs_de_confianza_incluye_normalizados_invalidos_y_vacios() {
         ".taskcode/config.yml",
         &config_con("", Some(60), 600, None, "'incluido/['"),
     );
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(3), "confiar: {}", volcado(&o));
     assert!(texto(&o.stderr).contains("incluido/["), "{}", volcado(&o));
     let o = c.verificar("rapida");
@@ -590,7 +590,7 @@ fn globs_de_confianza_incluye_normalizados_invalidos_y_vacios() {
         ".taskcode/config.yml",
         &config_con("", Some(60), 600, None, "'incluido/*.cfg', 'nada/*.cfg'"),
     );
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     assert_eq!(
         clave(&o, "globs-sin-ficheros").as_deref(),
@@ -687,7 +687,7 @@ fn script_raro_nombrado_solo_en_la_orden_entra_en_el_cierre() {
     );
     c.fx.crudo(&c.repo, &["add", "-A"]);
     c.fx.crudo(&c.repo, &["commit", "-q", "-m", "raro en la orden"]);
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     // principal, paso, `incluido/a.cfg` y el raro.
     assert_eq!(
@@ -819,7 +819,7 @@ fn presupuesto_de_un_segundo_con_un_cierre_como_el_de_toolsaweb() {
     let (o, sin) = medir("sin confiar");
     assert_eq!(clave(&o, "confianza").as_deref(), Some("nunca"));
     c.confiar();
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     println!("P1 confiar: {}", texto(&o.stdout).trim());
     assert_eq!(clave(&o, "ficheros").as_deref(), Some("51"));
     let bytes: u64 = clave(&o, "hasheados").unwrap().parse().unwrap();
@@ -902,7 +902,7 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
             &config_orden(comando, shell, *incluye),
         );
         commitear(&c, comando);
-        let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+        let o = c.confiar_como_persona();
         assert_eq!(o.status.code(), Some(3), "{comando}: {}", volcado(&o));
         assert_eq!(clave(&o, "motivo").as_deref(), Some(*motivo), "{comando}");
         assert!(
@@ -932,7 +932,7 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
         &config_orden(orden, shell, Some(fichero)),
     );
     commitear(&c, "confianza_incluye");
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     assert_eq!(
         clave(&o, "ficheros").as_deref(),
@@ -966,7 +966,7 @@ fn una_orden_que_nombra_un_fichero_no_de_datos_se_confia() {
             &config_orden(comando, shell, None),
         );
         commitear(&c, comando);
-        let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+        let o = c.confiar_como_persona();
         assert_eq!(o.status.code(), Some(0), "{comando}: {}", volcado(&o));
         assert_eq!(
             clave(&o, "ficheros").as_deref(),
@@ -1009,7 +1009,7 @@ fn un_cambio_fuera_del_cierre_por_modulo_no_pide_volver_a_confiar() {
         &config_orden(&orden, shell, None),
     );
     commitear(&c, "base");
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     assert_eq!(
         clave(&o, "ficheros").as_deref(),
@@ -1057,7 +1057,7 @@ fn una_palabra_que_casa_con_un_script_no_salva_un_glob_mal_escrito() {
         &config_orden("cargo test", shell, Some("xtsk/**")),
     );
     commitear(&c, "glob con errata");
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
     assert_eq!(
         clave(&o, "motivo").as_deref(),
@@ -1191,7 +1191,7 @@ fn un_binario_nombrado_por_la_orden_se_hashea() {
         &config_orden(comando, shell, None),
     );
     commitear(&c, "binario");
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     assert_eq!(
         clave(&o, "ficheros").as_deref(),
@@ -1210,4 +1210,25 @@ fn un_binario_nombrado_por_la_orden_se_hashea() {
         volcado(&o)
     );
     assert!(!c.se_ejecuto(), "se ejecuto un binario cambiado");
+}
+
+/// TASK-248 (RR-04): sin plataforma (repo sin `origin`) la identidad no se
+/// resuelve y `tc2 confiar` falla cerrado: 3, `motivo=identidad
+/// rol=persona` y ningun almacen escrito; `verificar` sigue sin ejecutar.
+#[test]
+fn confiar_sin_plataforma_falla_cerrado_y_no_escribe_el_almacen() {
+    let c = Caso::nuevo("verificar-confiar-sin-plataforma");
+    c.proyecto(Paso::Verde);
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert_eq!(clave(&o, "motivo").as_deref(), Some("identidad"));
+    assert_eq!(clave(&o, "rol").as_deref(), Some("persona"));
+    assert!(
+        !c.datos.join("taskcodetwo").join("confianza").exists(),
+        "se escribio el almacen: {}",
+        volcado(&o)
+    );
+    let o = c.verificar("rapida");
+    assert_eq!(clave(&o, "motivo").as_deref(), Some("sin-confianza"));
+    assert!(!c.se_ejecuto());
 }

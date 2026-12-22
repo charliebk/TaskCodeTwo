@@ -12,6 +12,19 @@ use super::{Fixture, escribir, texto, volcado};
 
 pub const CLAVE: &str = "verificacion.comando";
 
+/// Un `ExitStatus` con ese codigo, para devolver como un `Output` lo que
+/// salio de una orden que se llamo dentro del proceso.
+fn estado_de_salida(codigo: u8) -> std::process::ExitStatus {
+    #[cfg(windows)]
+    {
+        std::os::windows::process::ExitStatusExt::from_raw(u32::from(codigo))
+    }
+    #[cfg(unix)]
+    {
+        std::os::unix::process::ExitStatusExt::from_raw(i32::from(codigo) << 8)
+    }
+}
+
 /// Un repo de juguete con su carpeta de datos propia.
 pub struct Caso {
     pub fx: Fixture,
@@ -186,8 +199,39 @@ impl Caso {
         )
     }
 
+    /// Lo que hace la persona con `tc2 confiar verificacion.comando`, dentro
+    /// del proceso de la prueba (TASK-248): el binario solo confia a una
+    /// persona con terminal y token, asi que el arnes llama a
+    /// `tc2::confianza::confiar_clave` con el almacen de `datos` y devuelve
+    /// lo que habria salido (codigo, linea, diagnostico y aviso de globs).
+    /// Ninguna variable de escape en el binario.
+    pub fn confiar_como_persona(&self) -> Output {
+        use tc2::i18n::Idioma;
+        let almacen = tc2::confianza::almacen(&tc2::instalacion::Entorno::de_variables(
+            tc2::instalacion::Sistema::actual(),
+            PathBuf::from("tc2"),
+            0,
+            |k| match k {
+                "LOCALAPPDATA" | "XDG_CACHE_HOME" => Some(self.datos.display().to_string()),
+                _ => None,
+            },
+        ))
+        .expect("almacen de confianza");
+        let i = match tc2::confianza::confiar_clave(&self.repo, &almacen, CLAVE) {
+            Ok(i) | Err(i) => i,
+        };
+        let s = i.salida_en(false, Idioma::Es);
+        let aviso = tc2::confianza::aviso_globs(&i, Idioma::Es).filter(|_| s.codigo == 0);
+        let s = s.con_avisos(&aviso.into_iter().collect::<Vec<_>>(), false);
+        Output {
+            status: estado_de_salida(s.codigo),
+            stdout: s.stdout.into_bytes(),
+            stderr: s.stderr.into_bytes(),
+        }
+    }
+
     pub fn confiar(&self) {
-        let o = self.tc2(&self.repo, &["confiar", CLAVE], None);
+        let o = self.confiar_como_persona();
         assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
         assert!(texto(&o.stdout).starts_with("confiar ok clave=verificacion.comando"));
     }

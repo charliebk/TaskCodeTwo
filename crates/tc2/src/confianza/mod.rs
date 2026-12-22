@@ -27,9 +27,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::Config;
 use crate::contrato::{Informe, Resultado};
-use crate::git::{self, Git, Subcomando};
+use crate::git::{self, Git, Paso, Subcomando};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::verificacion as t;
+use crate::identidad::{self, Quien};
 use crate::instalacion;
 
 pub use cierre::Fichero;
@@ -334,8 +335,21 @@ impl Calculo {
 }
 
 /// `tc2 confiar <clave>` en la carpeta actual: confia en la orden de `clave`
-/// tal como esta en el arbol de trabajo y en lo que ejecuta.
-pub fn orden(args: &[String]) -> Informe {
+/// tal como esta en el arbol de trabajo y en lo que ejecuta. Solo si
+/// `persona` resuelve a [`Quien::Persona`] (RR-04, TASK-248): con el agente o
+/// con una identidad que no se resuelve rechaza (`motivo=identidad
+/// rol=persona`) sin tocar el almacen.
+pub fn orden(args: &[String], persona: impl FnOnce() -> Paso<Quien>) -> Informe {
+    orden_con(args, persona, confiar_en_carpeta_actual)
+}
+
+/// [`orden`] con la accion de confiar inyectada, para probar la puerta sin
+/// tocar el almacen real.
+fn orden_con(
+    args: &[String],
+    persona: impl FnOnce() -> Paso<Quien>,
+    confiar: impl FnOnce(&str) -> Result<Informe, Informe>,
+) -> Informe {
     let uso = || {
         Informe::nuevo(NOMBRE, Resultado::Uso).diagnostico(
             Mensaje::nuevo(&t::CLAVES_CONFIABLES)
@@ -358,19 +372,29 @@ pub fn orden(args: &[String]) -> Informe {
                     .con("claves", CLAVES.join(", ")),
             );
     }
-    match confiar_en(clave) {
+    let hecho = identidad::exigir_persona(NOMBRE, &t::CONFIAR_SIN_PERSONA, persona())
+        .and_then(|_| confiar(clave));
+    match hecho {
         Ok(i) | Err(i) => i,
     }
 }
 
-fn confiar_en(clave: &str) -> Result<Informe, Informe> {
+fn confiar_en_carpeta_actual(clave: &str) -> Result<Informe, Informe> {
     let dir = std::env::current_dir().map_err(|e| {
         Informe::nuevo(NOMBRE, Resultado::Error).diagnostico(
             Mensaje::nuevo(&crate::i18n::catalogo::cli::CARPETA_ACTUAL).con("error", e.to_string()),
         )
     })?;
     let almacen = almacen_del_proceso(NOMBRE)?;
-    let repo = abrir(&Git::nuevo(), &dir, NOMBRE)?;
+    confiar_clave(&dir, &almacen, clave)
+}
+
+/// Confia en la orden de `clave` del repo de `dir` y la guarda en `almacen`,
+/// sin mirar quien lo pide: la puerta de persona esta en [`orden`]. Publica
+/// para el arnes de tests, que confia en el proceso, nunca por una variable
+/// de escape del binario.
+pub fn confiar_clave(dir: &Path, almacen: &Path, clave: &str) -> Result<Informe, Informe> {
+    let repo = abrir(&Git::nuevo(), dir, NOMBRE)?;
     let config = crate::config::del_arbol(&repo.raiz).map_err(|i| i.renombrado(NOMBRE))?;
     let Some(orden) = orden_configurada(&config, clave) else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
@@ -384,7 +408,7 @@ fn confiar_en(clave: &str) -> Result<Informe, Informe> {
     };
     let ev = confiar(
         &repo,
-        &almacen,
+        almacen,
         clave,
         &orden,
         &config.confianza_incluye,
@@ -441,7 +465,7 @@ mod tests {
     /// confiar.
     #[test]
     fn el_uso_de_confiar_nombra_las_claves() {
-        let i = orden(&[]);
+        let i = orden(&[], || Err(Informe::nuevo("identidad", Resultado::Error)));
         assert_eq!(i.linea(), "confiar uso motivo=argumentos");
         let texto = i
             .diagnostico
@@ -451,5 +475,56 @@ mod tests {
             texto,
             "uso: confiar [--json] <clave> (se pueden confiar: verificacion.comando)"
         );
+    }
+
+    /// Lanza `orden_con` con `quien` y dice si llego a confiar.
+    fn lanzar(quien: Paso<Quien>) -> (Informe, bool) {
+        let llamado = std::cell::Cell::new(false);
+        let i = orden_con(
+            &[CLAVES[0].to_owned()],
+            || quien,
+            |_| {
+                llamado.set(true);
+                Ok(Informe::nuevo(NOMBRE, Resultado::Ok))
+            },
+        );
+        (i, llamado.get())
+    }
+
+    /// TASK-248 (C1): solo la persona confia. El agente se rechaza con
+    /// `motivo=identidad rol=persona` (codigo 3, `rechazada`) y no llega a confiar.
+    #[test]
+    fn el_agente_no_confia_y_no_se_toca_el_almacen() {
+        use crate::estado::prueba::cuenta;
+        let (i, llamado) = lanzar(Ok(Quien::Agente(cuenta(1, "ana"))));
+        assert_eq!(i.linea(), "confiar rechazada motivo=identidad rol=persona");
+        assert_eq!(i.resultado.codigo(), 3);
+        assert!(!llamado, "el agente llego a confiar");
+    }
+
+    /// TASK-248 (C1): sin plataforma o identidad que no se resuelve, rojo
+    /// cerrado (con lo que diga el rechazo) y sin confiar; un `error` que no
+    /// es de identidad se propaga sin disfrazarlo.
+    #[test]
+    fn sin_identidad_resoluble_falla_cerrado_y_no_confia() {
+        let sin_origin =
+            Informe::nuevo("identidad", Resultado::Rechazada).con("motivo", "plataforma");
+        let (i, llamado) = lanzar(Err(sin_origin));
+        assert_eq!(i.resultado, Resultado::Rechazada);
+        assert_eq!(i.valor("motivo"), Some("identidad"));
+        assert_eq!(i.valor("rol"), Some("persona"));
+        assert!(!llamado);
+        let (i, llamado) = lanzar(Err(Informe::nuevo("identidad", Resultado::Error)));
+        assert_eq!(i.resultado, Resultado::Error);
+        assert!(!llamado);
+    }
+
+    /// TASK-248 (C1): la persona si confia.
+    #[test]
+    fn la_persona_confia() {
+        use crate::estado::prueba::cuenta;
+        let (i, llamado) = lanzar(Ok(Quien::Persona(cuenta(1, "ana"))));
+        assert_eq!(i.resultado, Resultado::Ok);
+        assert!(llamado);
     }
 }

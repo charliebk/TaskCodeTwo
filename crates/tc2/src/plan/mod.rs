@@ -58,7 +58,7 @@ use crate::estado::{como_orden, con_dueno};
 use crate::git::{self, Git};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::plan as txt;
-use crate::identidad::Quien;
+use crate::identidad::{self, Quien};
 use crate::lectura::{MAX_BYTES, TextosDeFichero, fichero_o_uso};
 use crate::plataforma::errores::sanear;
 use crate::toma::Entorno;
@@ -301,21 +301,6 @@ pub fn pedir_cambios_en(e: &Entorno<'_>, id: &str, contenido: &str) -> Informe {
     como_orden(i, aprobar::NOMBRE, "id", id)
 }
 
-/// `rechazada motivo=identidad rol=persona` (RR-04), con lo que diga el
-/// rechazo de la identidad si lo hubo (`cache=`, `cuenta=`...).
-fn sin_persona(rechazo: Option<Informe>) -> Informe {
-    let mut i = Informe::nuevo(aprobar::NOMBRE, Resultado::Rechazada)
-        .con("motivo", "identidad")
-        .con("rol", "persona")
-        .diagnostico(&txt::APROBAR_SIN_PERSONA);
-    for (k, v) in rechazo.map(|r| r.claves).unwrap_or_default() {
-        if k != "motivo" && k != "rol" {
-            i.claves.push((k, v));
-        }
-    }
-    i
-}
-
 /// El arranque comun de `approve` y `approve --hito`: lo primero, quien (el
 /// agente, o sin identidad, no llega a leer ni a escribir nada:
 /// `rechazada motivo=identidad rol=persona`); con la operacion que da
@@ -324,13 +309,13 @@ fn persona_y_config<O>(
     e: &Entorno<'_>,
     nueva: impl FnOnce(&Quien) -> Option<O>,
 ) -> Result<(O, Config), Informe> {
-    let quien = match (e.quien)() {
-        Ok(q) => q,
-        Err(i) if i.resultado == Resultado::Rechazada => return Err(sin_persona(Some(i))),
-        Err(i) => return Err(i),
-    };
+    let quien = identidad::exigir_persona(aprobar::NOMBRE, &txt::APROBAR_SIN_PERSONA, (e.quien)())?;
     let Some(op) = nueva(&quien) else {
-        return Err(sin_persona(None));
+        return Err(identidad::sin_persona(
+            aprobar::NOMBRE,
+            &txt::APROBAR_SIN_PERSONA,
+            None,
+        ));
     };
     git::traer(e.git, e.dir, NOMBRE)?;
     Ok((op, config_de_base(e.git, e.dir)?))

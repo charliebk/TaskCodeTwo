@@ -219,7 +219,7 @@ fn un_fichero_ejecutado_por_nombre_y_cambiado_no_se_ejecuta() {
     escribir(&c.repo, fichero, base);
     escribir(&c.repo, ".taskcode/config.yml", &config(""));
     commit_del_pr(&c, "base sin confianza_incluye");
-    let o = c.tc2(&c.repo, &["confiar", "verificacion.comando"], None);
+    let o = c.confiar_como_persona();
     assert_eq!(
         valor(&texto(&o.stdout), "motivo"),
         Some("sin-ejecutable"),
@@ -283,7 +283,7 @@ fn un_modulo_ejecutado_por_nombre_con_otro_script_nombrado_y_cambiado_no_se_ejec
         &c,
         "base: orden con modulo y otro script, sin confianza_incluye",
     );
-    let o = c.tc2(&c.repo, &["confiar", "verificacion.comando"], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     // El cierre lleva los dos ficheros: el nombrado y el modulo.
     assert_eq!(
@@ -551,4 +551,43 @@ fn solo_los_modulos_declarados_lanzan_procesos() {
         sobran.is_empty(),
         "declarados que ya no lanzan procesos: {sobran:?}"
     );
+}
+
+/// El contenido del almacen de confianza de `c` (nombre y bytes de cada
+/// fichero), ordenado; vacio si no hay carpeta.
+fn almacen_de_confianza(c: &Caso) -> Vec<(String, Vec<u8>)> {
+    let dir = c.datos.join("taskcodetwo").join("confianza");
+    let mut v: Vec<(String, Vec<u8>)> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .map(|e| e.unwrap().path())
+        .map(|p| {
+            (
+                p.file_name().unwrap().to_string_lossy().into_owned(),
+                std::fs::read(&p).unwrap(),
+            )
+        })
+        .collect();
+    v.sort();
+    v
+}
+
+/// TASK-248 (RR-04): `tc2 confiar` sin terminal (el agente) sale con 3 y
+/// `rechazada motivo=identidad rol=persona`, y el almacen queda identico
+/// byte a byte aunque la orden confiada hubiera cambiado.
+#[test]
+fn confiar_sin_terminal_no_confia_y_no_toca_el_almacen() {
+    let c = ataque("seguridad-confiar-agente");
+    let antes = almacen_de_confianza(&c);
+    assert!(!antes.is_empty(), "el control positivo no confio");
+    // Con el fichero cambiado, un `confiar` que pasara reescribiria el almacen.
+    escribir(&c.repo, ruta_paso(), "echo cambiado\n");
+    let o = c.tc2(&c.repo, &["confiar", "verificacion.comando"], None);
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert!(
+        texto(&o.stdout).starts_with("confiar rechazada motivo=identidad rol=persona"),
+        "{}",
+        volcado(&o)
+    );
+    assert_eq!(almacen_de_confianza(&c), antes, "{}", volcado(&o));
 }
