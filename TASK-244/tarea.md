@@ -51,6 +51,7 @@ Parte a de la TASK-223 (troceada por la regla de una hora; plan en tareas/TASK-2
 ## Autorrevision
 
 - 4D — 22e3ebec: helper buscado (auto::fase::Paso::Puerta, paso_de, informe_del_commit), usos buscados (puerta_de reexportada, sin segundo clasificador de approve), criterios citados C1-C3, 4 tests mutados (4 en rojo)
+- 4D ronda 2 — aa07b958: helper buscado (plan_redactado y rama_de_tarea extraidos en auto), usos buscados (auto::paso, panel::puertas_de, es_esqueleto en plan/aprobar), criterios citados (R1-dup, R1-desde, R1-esqueleto), 2 tests mutados
 
 ## Transiciones
 
