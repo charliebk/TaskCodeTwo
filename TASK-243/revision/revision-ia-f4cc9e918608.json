@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "tarea": "TASK-243",
+  "pr": 24,
+  "sha": "f4cc9e918608c6aa661bd85a6de05177ee0e7363",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 1; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 2 | 1 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/datos.rs",
+        "linea": 313,
+        "descripcion": "coste_sin_fila no tiene test: la tarea sin tokens del test si tiene fila, asi que la rama nunca se ejecuta.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        completo: true,",
+          "mutacion": "        completo: false,",
+          "test": "panel_json_da_el_coste_por_tarea_y_la_raiz"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/panel/mod.rs",
+        "linea": 64,
+        "descripcion": "Con de_base_o_suelo cualquier config invalida (no solo tarifas) hace fallar tc2 panel, orden de solo lectura; el plan lista tambien de_base_o_suelo_con_aviso (4D-20) y deja el radio de fallo como decision humana.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "poner en origin/develop un .taskcode/config.yml invalido en otra clave",
+            "ejecutar tc2 panel --json"
+          ],
+          "fallo_esperado": "el panel falla entero en vez de salir con aviso y sin tarifas propias"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
