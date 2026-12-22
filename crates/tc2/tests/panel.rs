@@ -546,7 +546,11 @@ fn repo_con_coste(f: &Fixture, tareas: Vec<(String, String)>, config: Option<&st
         escribir(&repo, ".taskcode/config.yml", c);
         f.crudo(&repo, &["add", ".taskcode/config.yml"]);
         f.crudo(&repo, &["commit", "-q", "-m", "config"]);
-        f.crudo(&repo, &["push", "-q", "origin", "develop"]);
+        // Con `origin`, la rama de estado se lee de `origin/...`: se sube.
+        f.crudo(
+            &repo,
+            &["push", "-q", "origin", "develop", "taskcodetwo/tareas"],
+        );
         f.crudo(&repo, &["fetch", "-q", "origin"]);
     }
     repo
