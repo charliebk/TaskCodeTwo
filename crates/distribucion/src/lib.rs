@@ -3,12 +3,14 @@
 //! y leerlo) y la regla tag↔version.
 //!
 //! Es logica pura, sin E/S, para probarla en local; lo unico que lee de
-//! fuera es el reloj, en [`fecha::ahora`] (4D-51). La comparten `xtask`
+//! fuera es el reloj, en [`fecha::ahora`] (4D-51), y los ficheros de la web
+//! del panel, en [`manifiesto::calcular`] (TASK-241). La comparten `xtask`
 //! (empaquetado y release de `.github/workflows/release.yml`) y `tc2`
 //! (`tc2 version --json` y `tc2 actualizar --cli`): asi el nombre que se
 //! publica y el que se busca al actualizar salen de la misma tabla.
 
 pub mod fecha;
+pub mod manifiesto;
 pub mod sha256;
 
 use std::cmp::Ordering;
