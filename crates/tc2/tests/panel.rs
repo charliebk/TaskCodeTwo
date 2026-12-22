@@ -11,7 +11,7 @@ mod comun;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use comun::tareas::{BASE, CABECERA, rama_de_estado, tarea_con, terminada};
+use comun::tareas::{BASE, CABECERA, fila, rama_de_estado, tarea_con, terminada};
 use comun::{Fixture, correr, escribir, instantanea};
 use serde_json::Value;
 use tc2::hallazgos::{Dictamen, InformeTarea};
@@ -252,6 +252,9 @@ fn informe_guardado(id: &str, sha: &str, v: Dictamen) -> (String, String) {
     )
 }
 
+/// Instante de la unica transicion de TASK-010 en [`escenario_puertas`].
+const DESDE_010: u64 = BASE + 3_600;
+
 /// Repo con tareas en todas las fases y las dos puertas de la persona:
 /// `approve` (TASK-010: en diseno, plan redactado, exige plan, sin aprobar)
 /// y `merge-pr` (TASK-014: en revision con el informe verde del head). Las
@@ -282,7 +285,19 @@ fn escenario_puertas(f: &Fixture) -> PathBuf {
     let mut ficheros = vec![
         // approve: la unica de las en diseno con plan redactado, plan exigido
         // (funcionalidad) y sin aprobar.
-        con_plan("TASK-010", "en-diseno", |t| {
+        // Con una transicion real: de ella sale `desde`.
+        ("TASK-010/tarea.md".to_owned(), {
+            let mut t = Tarea::nueva("TASK-010", "Titulo de TASK-010", "2026-01-01");
+            t.sprint = 1;
+            "en-diseno".clone_into(&mut t.estado);
+            t.carril = Some("funcionalidad".to_owned());
+            t.escribir(&Cuerpo::leer(&format!(
+                "{CABECERA}{}",
+                fila(DESDE_010, "plan")
+            )))
+        }),
+        // Plan que es el esqueleto: no es plan redactado.
+        con_plan("TASK-021", "en-diseno", |t| {
             t.carril = Some("funcionalidad".to_owned());
         }),
         // Sin plan redactado.
@@ -312,6 +327,10 @@ fn escenario_puertas(f: &Fixture) -> PathBuf {
             "# Plan redactado\n".to_owned(),
         ));
     }
+    ficheros.push((
+        "TASK-021/planificacion/plan-final.md".to_owned(),
+        tc2::plan::plantillas::plan_final("TASK-021", "Titulo de TASK-021", &[]),
+    ));
     ficheros.extend([
         informe_guardado("TASK-014", &verde, Dictamen::Verde),
         informe_guardado("TASK-015", &roja, Dictamen::Rojo),
@@ -349,7 +368,9 @@ fn pendiente_de_ti_lista_exactamente_las_puertas_approve_y_merge_pr() {
     );
     let primera = &p["pendiente_de_ti"][0];
     assert_eq!(primera["titulo"], "Titulo de TASK-010");
-    assert!(primera["desde"].is_null() || primera["desde"].is_string());
+    assert_eq!(primera["desde"], tc2::fecha::instante(DESDE_010));
+    // Sin transiciones, `desde` es null.
+    assert!(p["pendiente_de_ti"][1]["desde"].is_null());
 }
 
 /// Sin tareas en puerta (el escenario de siempre), la bandeja sale vacia,
