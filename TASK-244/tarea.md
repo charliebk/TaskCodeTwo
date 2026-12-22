@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-244-f11-9a-bandeja-pendiente-de-ti-en-tc2"
@@ -61,6 +61,15 @@ Revision por pares (rust-wasm-reviewer):
 - 4D — 22e3ebec: helper buscado (auto::fase::Paso::Puerta, paso_de, informe_del_commit), usos buscados (puerta_de reexportada, sin segundo clasificador de approve), criterios citados C1-C3, 4 tests mutados (4 en rojo)
 - 4D ronda 2 — aa07b958: helper buscado (plan_redactado y rama_de_tarea extraidos en auto), usos buscados (auto::paso, panel::puertas_de, es_esqueleto en plan/aprobar), criterios citados (R1-dup, R1-desde, R1-esqueleto), 2 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 70 | 90 | 20 | 0.22 | 0.78 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 49 | 90 | 41 | 0.46 | 0.54 |
+| total | 130 | 180 | 50 | 0.28 | 0.72 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -69,3 +78,4 @@ Revision por pares (rust-wasm-reviewer):
 | 2026-12-21T19:38:16Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T20:34:08Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T01:10:30Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T07:12:28Z | finish | automatico | persona | 0.1.0-rc.1 |
