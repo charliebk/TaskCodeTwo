@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "tarea": "TASK-198",
+  "pr": 26,
+  "sha": "2d1ee73ab245bb613abbbe3952c85188fdc9f147",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/tests/auto.rs",
+        "linea": 361,
+        "descripcion": "El comentario nuevo contiene un BEL y un CR (escapes \\a y \\r mal interpretados al escribir el fichero): 'uto copia ... de <CR>eview'; ensucia el fuente.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer crates/tc2/tests/auto.rs linea 361 como bytes",
+            "buscar los bytes 7 y 13 dentro del comentario TASK-198"
+          ],
+          "fallo_esperado": "el comentario tiene texto limpio 'auto copia la url= de la linea de review'; hay bytes 7 y 13"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/tests/revision.rs",
+        "linea": 250,
+        "descripcion": "Cambio ajeno a la tarea que debilita una asercion existente: se quita la comilla de cierre de la ruta tarea.md.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "comparar git diff 15426c10 HEAD -- crates/tc2/tests/revision.rs en review_empuja_abre_el_pr_y_pasa_a_en_revision",
+            "ver que cuerpo.contains pierde el backtick final"
+          ],
+          "fallo_esperado": "la asercion original sigue intacta; ahora acepta cualquier sufijo tras tarea.md"
+        },
+        "regla_4d": "desviacion"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/plataforma/github.rs",
+        "linea": 828,
+        "descripcion": "repo_valido admite nombres terminados en .git y url_pr los pega tal cual; el comentario del test afirma 'sin .git' sin que se compruebe ni se normalice.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "GitHub::nuevo(Base::github(), \"o/r.git\", ..).url_pr(7)",
+          "esperado": "Some(\"https://github.com/o/r/pull/7\")",
+          "obtenido": "Some(\"https://github.com/o/r.git/pull/7\")"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
