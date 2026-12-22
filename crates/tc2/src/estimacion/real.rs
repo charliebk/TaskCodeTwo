@@ -138,6 +138,11 @@ pub fn eventos(cuerpo: &Cuerpo, commits: Vec<i64>) -> Eventos {
         }
     }
     for f in cuerpo.costes() {
+        // La celda `total` se lee con la lectura unica de cifras
+        // (`FilaCoste::total_entero`, TASK-242): un entero seguro de la 0.16
+        // (solo cifras, hasta 2^53 - 1). Cambio declarado: antes valia
+        // cualquier `i64`, y un total `-5`, `+5` o mayor que 2^53 - 1 ya
+        // cuenta como fila mala; vacio sigue valiendo.
         let total_ok = f.total().is_empty() || f.total_entero();
         match f.fecha {
             Some(ts) if total_ok => ev.coste.push(ts),
@@ -405,5 +410,27 @@ mod tests {
         assert_eq!(e.commits, vec![7]);
         assert_eq!(e.filas_malas, 2);
         assert!(e.con_filas);
+    }
+
+    /// TASK-242 (H2): el total de una fila de `## Coste` vale si es vacio o
+    /// un entero seguro de la 0.16 (solo cifras, hasta 2^53 - 1); `-5`, `+5` y
+    /// uno mayor cuentan como fila mala (antes valia cualquier `i64`).
+    #[test]
+    fn totales_que_la_016_no_lee_son_filas_malas() {
+        let fila = |total: &str| format!("| 2026-11-17T10:30:00Z | implementacion | {total} |\n");
+        for (total, malas) in [
+            ("7", 0),
+            ("", 0),
+            ("9007199254740991", 0),
+            ("-5", 1),
+            ("+5", 1),
+            ("9007199254740992", 1),
+        ] {
+            let c = Cuerpo::leer(&format!(
+                "## Coste\n\n| fecha | fase | total |\n|---|---|---|\n{}",
+                fila(total)
+            ));
+            assert_eq!(eventos(&c, vec![]).filas_malas, malas, "{total:?}");
+        }
     }
 }

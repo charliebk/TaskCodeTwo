@@ -964,18 +964,25 @@ una tarifa por modelo, y el proyecto puede declararla.
 
   | id | entrada | salida | lectura | escritura 5 min |
   |---|---|---|---|---|
-  | `claude-opus-5-5` | 4000000 | 20000000 | 200000 | 5000000 |
-  | `claude-opus-5`, `claude-opus-4-8`, `-4-7`, `-4-6` | 5000000 | 25000000 | 500000 | 6250000 |
-  | `claude-sonnet-5-5` | 2000000 | 10000000 | 100000 | 2500000 |
+  | `claude-fable-5-2`, `claude-mythos-5-2` | 8000000 | 40000000 | 200000 | 10000000 |
+  | `claude-fable-5-1`, `claude-mythos-5-1` | 10000000 | 50000000 | 250000 | 12500000 |
+  | `claude-fable-5`, `claude-mythos-5` | 10000000 | 50000000 | 1000000 | 12500000 |
+  | `claude-opus-5-6`, `claude-opus-5-5` | 4000000 | 20000000 | 200000 | 5000000 |
+  | `claude-opus-5`, `-4-8`, `-4-7`, `-4-6`, `-4-5` (`claude-opus-…`) | 5000000 | 25000000 | 500000 | 6250000 |
+  | `claude-sonnet-5-6`, `claude-sonnet-5-5` | 2000000 | 10000000 | 100000 | 2500000 |
   | `claude-sonnet-5` | 2000000 | 10000000 | 200000 | 2500000 |
+  | `claude-sonnet-4-6` | 3000000 | 15000000 | 300000 | 3750000 |
   | `claude-haiku-4-5` | 1000000 | 5000000 | 100000 | 1250000 |
 
-  La página da el nombre comercial, no el id de la API: los ids siguen la
-  convención `claude-<familia>-<N>-<M>` del repo y un id que no case (con
-  fecha, `[1m]`, `<synthetic>`, un alias) no se valora, sin prefijos. Quedan
-  fuera los modelos retirados, Fable y Mythos (id sin verificar) y Haiku 5.5
-  (precio por tamaño de prompt de cada petición, que un total no da).
-- **Honestidad**: el importe es el equivalente a precio de API, no gasto.
+  Están todas las filas no retiradas de la página salvo Haiku 5.5. La
+  página da el nombre comercial, no el id de la API: los ids siguen la
+  convención `claude-<familia>-<N>-<M>` del repo (los de Fable y Mythos no
+  están verificados contra la API) y un id que no case (con fecha, `[1m]`,
+  `<synthetic>`, un alias) no se valora, sin prefijos. Quedan fuera, a
+  propósito, los modelos retirados (Opus 4.1, Opus 4, Sonnet 4.5, Sonnet 4)
+  y Haiku 5.5 (precio por tamaño de prompt de cada petición, que un total no
+  da). La tabla refleja la página del 2026-12-21; una fila nueva posterior
+  hay que añadirla a mano.- **Honestidad**: el importe es el equivalente a precio de API, no gasto.
   Es exacto solo con las cuatro celdas en todas las filas de la fase, su
   suma igual a `tokens_<fase>`, el modelo USADO (`## Modelos`) con tarifa por
   id exacto y sin escritura de caché (`## Coste` no separa la de 5 minutos de
@@ -987,7 +994,14 @@ una tarifa por modelo, y el proyecto puede declararla.
 - **Redondeo**: mitad hacia arriba UNA vez por fase; la tarea es la suma de
   sus fases y el proyecto la suma de sus tareas, sin recalcular (puede
   diferir unos µUS$ de valorar todo junto).
-- **Configuración inválida**: `tarifas` falla cerrado como el resto de la
+- **Lectura única de la fila de `## Coste`** (Regla 4D): `FilaCoste::cifras()`
+  (y `total_entero()`) sustituye la lectura a mano de `tokens_por_revisora` y
+  la de `estimacion/real.rs`. Cambios de comportamiento declarados: una fila
+  con fecha o fase que la 0.16 no leería ya no suma en `tokens_por_revisora`;
+  y en el estimador, un `total` `-5`, `+5` o mayor que 2^53 - 1 cuenta como
+  fila mala (antes valía cualquier `i64`; vacío sigue valiendo). Fijado por
+  `cifras_es_la_lectura_unica_de_una_fila` y
+  `totales_que_la_016_no_lee_son_filas_malas`.- **Configuración inválida**: `tarifas` falla cerrado como el resto de la
   configuración, sin caso especial.
 - **El tope de claves de primer nivel sube de 15 a 16**
   (`config::TOPE_CLAVES`).

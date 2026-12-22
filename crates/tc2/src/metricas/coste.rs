@@ -63,14 +63,43 @@ const fn tarifa(entrada: u64, salida: u64, cache_lectura: u64, cache_escritura: 
 /// Fuente: tabla «Model pricing» de la API de Anthropic,
 /// <https://platform.claude.com/docs/en/about-claude/pricing> (la antigua
 /// <https://docs.anthropic.com/en/docs/about-claude/pricing> redirige ahi),
-/// leida el 2026-12-21 ([`FECHA_TARIFAS`]). La pagina da el NOMBRE comercial,
-/// no el id de la API: los ids son los de la convencion `claude-<familia>-<N>-<M>`
-/// que ya usa el repo (`claude-opus-5-5`, `claude-sonnet-5-5`...); un id
-/// que no case no se valora (no se adivina). Quedan fuera, a proposito, los
-/// modelos retirados, Fable y Mythos (id no verificado) y Haiku 5.5 (el
-/// precio depende del tamano del prompt de cada peticion, que un total no
-/// da).
-pub const TARIFAS_PUBLICAS: [(&str, Tarifa); 8] = [
+/// leida el 2026-12-21 ([`FECHA_TARIFAS`]): estan TODAS sus filas no
+/// retiradas salvo Haiku 5.5. La pagina da el NOMBRE comercial, no el id de
+/// la API: los ids siguen la convencion `claude-<familia>-<N>-<M>` del repo
+/// (`claude-opus-5-5`, `claude-sonnet-5-5`; los de Fable y Mythos, sin
+/// verificar contra la API); un id que no case no se valora (no se adivina).
+/// Quedan fuera, a proposito, los modelos retirados (Opus 4.1, Opus 4,
+/// Sonnet 4.5, Sonnet 4) y Haiku 5.5 (el precio depende del tamano del
+/// prompt de cada peticion, que un total no da).
+pub const TARIFAS_PUBLICAS: [(&str, Tarifa); 18] = [
+    (
+        "claude-fable-5-2",
+        tarifa(8_000_000, 40_000_000, 200_000, 10_000_000),
+    ),
+    (
+        "claude-mythos-5-2",
+        tarifa(8_000_000, 40_000_000, 200_000, 10_000_000),
+    ),
+    (
+        "claude-fable-5-1",
+        tarifa(10_000_000, 50_000_000, 250_000, 12_500_000),
+    ),
+    (
+        "claude-mythos-5-1",
+        tarifa(10_000_000, 50_000_000, 250_000, 12_500_000),
+    ),
+    (
+        "claude-fable-5",
+        tarifa(10_000_000, 50_000_000, 1_000_000, 12_500_000),
+    ),
+    (
+        "claude-mythos-5",
+        tarifa(10_000_000, 50_000_000, 1_000_000, 12_500_000),
+    ),
+    (
+        "claude-opus-5-6",
+        tarifa(4_000_000, 20_000_000, 200_000, 5_000_000),
+    ),
     (
         "claude-opus-5-5",
         tarifa(4_000_000, 20_000_000, 200_000, 5_000_000),
@@ -92,12 +121,24 @@ pub const TARIFAS_PUBLICAS: [(&str, Tarifa); 8] = [
         tarifa(5_000_000, 25_000_000, 500_000, 6_250_000),
     ),
     (
+        "claude-opus-4-5",
+        tarifa(5_000_000, 25_000_000, 500_000, 6_250_000),
+    ),
+    (
+        "claude-sonnet-5-6",
+        tarifa(2_000_000, 10_000_000, 100_000, 2_500_000),
+    ),
+    (
         "claude-sonnet-5-5",
         tarifa(2_000_000, 10_000_000, 100_000, 2_500_000),
     ),
     (
         "claude-sonnet-5",
         tarifa(2_000_000, 10_000_000, 200_000, 2_500_000),
+    ),
+    (
+        "claude-sonnet-4-6",
+        tarifa(3_000_000, 15_000_000, 300_000, 3_750_000),
     ),
     (
         "claude-haiku-4-5",
@@ -454,6 +495,45 @@ mod tests {
             ),
             (4_000_000, 20_000_000, Some(200_000), Some(5_000_000))
         );
+        // Modelos vigentes de la pagina que faltaban (H1 de la ronda 1).
+        for (id, esperada) in [
+            (
+                "claude-opus-5-6",
+                (4_000_000, 20_000_000, 200_000, 5_000_000),
+            ),
+            (
+                "claude-sonnet-5-6",
+                (2_000_000, 10_000_000, 100_000, 2_500_000),
+            ),
+            (
+                "claude-opus-4-5",
+                (5_000_000, 25_000_000, 500_000, 6_250_000),
+            ),
+            (
+                "claude-sonnet-4-6",
+                (3_000_000, 15_000_000, 300_000, 3_750_000),
+            ),
+            (
+                "claude-fable-5-2",
+                (8_000_000, 40_000_000, 200_000, 10_000_000),
+            ),
+        ] {
+            let (x, fuente) = t.resolver(id).ok_or(id)?;
+            assert_eq!(fuente, Fuente::Publica, "{id}");
+            assert_eq!(
+                (x.entrada, x.salida, x.cache_lectura, x.cache_escritura),
+                (esperada.0, esperada.1, Some(esperada.2), Some(esperada.3)),
+                "{id}"
+            );
+        }
+        // Ni un id repetido ni uno retirado o de precio por prompt.
+        let ids: Vec<&str> = TARIFAS_PUBLICAS.iter().map(|(id, _)| *id).collect();
+        for (i, id) in ids.iter().enumerate() {
+            assert!(!ids[..i].contains(id), "{id} repetido");
+        }
+        for fuera in ["claude-haiku-5-5", "claude-opus-4-1", "claude-sonnet-4-5"] {
+            assert_eq!(t.resolver(fuera), None, "{fuera}");
+        }
         assert_eq!(t.resolver("sonnet"), None);
         assert_eq!(t.resolver("claude-opus-5-5[1m]"), None);
 
@@ -697,10 +777,49 @@ mod tests {
         let sin = de_tarea(&tp, &con_implementacion(9, None, None));
         let p = de_proyecto(&[uno, sin]);
         assert_eq!((p.usd_micro, p.completo, p.exacto), (Some(2), false, false));
+        // Con tarifas publicas, la fuente del proyecto es la publica (H4).
+        let publica = de_tarea(
+            &tp,
+            &con_implementacion(
+                325,
+                Some(desglose([1, 0, 300, 24], true)),
+                Some(eleccion("claude-opus-5-5", true)),
+            ),
+        );
+        assert_eq!(publica.fuente, Fuente::Publica);
+        assert_eq!(de_proyecto(&[publica]).fuente, Fuente::Publica);
         assert_eq!(de_proyecto(&[]).usd_micro, None);
         assert!(!de_proyecto(&[]).exacto);
     }
 
+    /// H3 (ronda 1): `desglose_por_fase` suma las cuatro celdas por fase y marca
+    /// incompleta la fase con alguna fila sin ellas (`finish`, `manual`); una
+    /// fila que la 0.16 no leeria no cuenta, y `operaciones_git` tiene su sitio.
+    #[test]
+    fn desglose_por_fase_marca_incompleta_la_fase_con_filas_sin_celdas() -> Result<(), &'static str>
+    {
+        let c = Cuerpo::leer(
+            "## Coste\n\n| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |\n|---|---|---|---|---|---|---|---|---|---|---|\n\
+             | 2026-11-17T10:00:00Z | implementacion | sesion:a | 1 | 2 | 3 | 4 | - | 10 | - | - |\n\
+             | 2026-11-17T10:10:00Z | implementacion | sesion:dif:a | 1 | 0 | 0 | 1 | - | 2 | - | - |\n\
+             | 2026-11-17T10:20:00Z | revision | finish | - | - | - | - | - | 7 | - | - |\n\
+             | 2026-11-17T10:30:00Z | revision | agente:r | 5 | 0 | 0 | 5 | - | 10 | 1 | x |\n\
+             | ayer | diseno | sesion:b | 9 | 9 | 9 | 9 | - | 36 | - | - |\n",
+        );
+        let d = desglose_por_fase(&c);
+        let imp = d[1].ok_or("implementacion")?;
+        assert_eq!(
+            (imp.uso.campos(), imp.filas, imp.completas),
+            ([2, 2, 3, 5], 2, true)
+        );
+        let rev = d[2].ok_or("revision")?;
+        assert_eq!(
+            (rev.uso.campos(), rev.filas, rev.completas),
+            ([5, 0, 0, 5], 2, false)
+        );
+        assert_eq!((d[0], d[3], d[4]), (None, None, None));
+        Ok(())
+    }
     /// C2 de punta a punta: de un `tarea.md` con `## Coste` y `## Modelos`,
     /// `fila` lee el reparto y el modelo usado, y el coste sale exacto; las
     /// filas que no se leerian (fecha mala) no cuentan.
