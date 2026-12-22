@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-198-mensajes-de-tc2-para-la-persona-finish-s"
 asignado_a: null
 roles:
@@ -42,3 +42,4 @@ Nota (parada del 2026-12-16): el punto de finish sin workflow de revision IA pas
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-22T10:08:34Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T10:16:09Z | approve | automatico | persona | 0.1.0-rc.1 |
