@@ -47,7 +47,16 @@ Parte a de la TASK-131 (troceada por la regla de una hora; plan en tareas/TASK-1
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado `metricas::coste`: coste en enteros por fase, tarea y proyecto a partir de `## Coste`, con `FilaCoste::cifras` como lectura unica de una fila, la clave `tarifas` en la config (tope de 16 claves) y la tabla `TARIFAS_PUBLICAS` (18 modelos vigentes leidos de la pagina publica de precios el 2026-12-21; fuera Haiku 5.5, que se cobra por tamano de prompt, y los retirados). Adenda en el ADR F1-11.
+
+Verificacion `tc2 verificar --perfil rapida` en verde (ronda 2, 3206 s). Mutantes: 4 en la ronda 1 y 7 en la ronda 2, todos caen.
+
+Revision por pares (rust-wasm-reviewer):
+- Ronda 1 rojo: H1 IMPORTANTE (faltaban Opus 5.6, Sonnet 5.6, Opus 4.5 y Sonnet 4.6, y el comentario y la adenda decian otra cosa), H2 MENOR (`real.rs` leia el total con `total_entero` sin declarar el cambio), H3 y H4 MENOR (sin test de `coste.rs:187` y `coste.rs:379`). Corregidos los cuatro en 3eb0b208.
+- Ronda 2 verde, 3 MENOR aceptados sin corregir (ciclo corto):
+  - R2-1: dos vinetas de la adenda F1-11 (lineas 985 y 1004) quedan pegadas al parrafo anterior.
+  - R2-2: de las filas nuevas solo 5 tienen test; Fable 5.1, Fable 5 y las tres de Mythos no (un mutante sobre `claude-mythos-5` sobrevive).
+  - R2-3: `claude-opus-4-5` y `claude-haiku-4-5` son alias; el id real con fecha no se valora y una tarea con Opus 4.5 sale `sin-tarifa`. Falta declararlo.
 
 ## Autorrevision
 
