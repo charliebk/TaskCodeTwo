@@ -975,7 +975,13 @@ nombre sin extensión (`python -m chequeo` → `chequeo.py`; `sh chequeo` →
 `chequeo`). Los que casan entran siempre en el cierre, se declare o no
 `confianza_incluye`: **suma** a lo declarado, no lo sustituye (si solo valiera
 con la lista vacía, la clase de IMP-2 seguiría abierta en todo repo que
-declare algo). Solo mira la orden, nunca el texto de los scripts.
+declare algo). Solo mira la orden, nunca el texto de los scripts. «Con ese
+nombre sin extensión» incluye las extensiones de `SCRIPT` y las de `PATHEXT`
+que `cmd` prueba antes que `.bat` (`.com`, `.exe`, `.vbs`, `.vbe`, `.jse`,
+`.wsf`, `.wsh`, `.msc`): un PR que añade `chequeo.exe` junto a `chequeo.bat`
+cambia el cierre. Lo que entra solo por nombre de módulo no cuenta para
+`cierre-vacio` (ronda 1, H1): un glob de `confianza_incluye` mal escrito sigue
+fallando cerrado aunque una palabra de la orden case por azar con un script.
 
 **Lo que no cambia.** `nombra_ejecutable` (un módulo casado suma al cierre pero
 no basta para confiar: `sh chequeo` y `.\chequeo` siguen dando
@@ -1001,8 +1007,12 @@ casa) da `cambiado` una vez y se vuelve a confiar.
 **Riesgo residual aceptado.** Siguen sin cubrirse `python -m pkg.sub`,
 `chequeo/__main__.py` y `cargo xtask` (código en carpetas): se declaran en
 `confianza_incluye`. Una palabra de la orden que case por azar con un script de
-la raíz (`cargo test` con un `test.sh` en la raíz) solo suma ese script a la
-huella. Queda fuera, y para otra tarea, que `tc2 confiar` no exija a la persona
+la raíz (`cargo test` con un `test.sh` en la raíz) suma ese script a la
+huella y nada más: no evita `cierre-vacio`. Un paquete `chequeo/` añadido por
+un PR hace sombra a `chequeo.py` con `python -m` (Python prefiere el paquete)
+y queda fuera del cierre: es el residuo `chequeo/__main__.py`. La forma pegada
+`python -mchequeo` da el token `-mchequeo` y no casa con ningún módulo; se
+acepta sin tocar, como residuo (se declara en `confianza_incluye`). Queda fuera, y para otra tarea, que `tc2 confiar` no exija a la persona
 (un agente puede volver a confiar tras un `cambiado`). Caso SEG-12 del
 catálogo `tests/fixtures/inyeccion/casos.json`.
 

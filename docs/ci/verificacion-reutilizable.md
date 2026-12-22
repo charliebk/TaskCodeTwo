@@ -579,8 +579,10 @@ Si el repo tiene scripts así, los textos del cierre se releen (sin
 rehashear) también en caliente. Por defecto, y **además** de lo que declare
 `confianza_incluye` (TASK-197, IMP-2 de TASK-190), cada token de la **orden**
 sin forma de ruta (sin `.` ni `/`; un `./` o `.\` inicial se ignora) entra con
-los scripts **de la raíz** que se llaman así sin extensión: `python -m
-chequeo` suma `chequeo.py`. Nunca carpetas ni scripts de carpetas (`src`,
+los scripts **de la raíz** que se llaman así sin extensión (los de `SCRIPT` y
+los que `cmd` prueba por `PATHEXT`: `.com`, `.exe`, `.vbs`, `.vbe`, `.jse`,
+`.wsf`, `.wsh`, `.msc`; con `.\chequeo`, `chequeo.exe` se ejecuta antes que
+`chequeo.bat`): `python -m chequeo` suma `chequeo.py`. Nunca carpetas ni scripts de carpetas (`src`,
 `test` no meten el código bajo prueba), y solo desde la orden, no desde el
 texto de los scripts. No basta para confiar: `sh chequeo` sigue dando
 `sin-ejecutable`. Una confianza cuyo cierre crece así da `cambiado` y se
@@ -600,10 +602,11 @@ o en `avisos_persona` con `--json`).
   `cargo xtask`); eso se declara en `confianza_incluye`. Si la orden no nombra
   ningún fichero ejecutable, `confiar` exige declararlo (arriba). El nombre
   desnudo que sí es un script de la raíz (`python -m chequeo` → `chequeo.py`)
-  entra por defecto (TASK-197, abajo): `python -m chequeo tools/otro.bat` se
+  entra por defecto (TASK-197, arriba): `python -m chequeo tools/otro.bat` se
   confía con `tools/otro.bat` y `chequeo.py` en el cierre. Una palabra de la
-  orden que case por azar con un script de la raíz solo suma ese script a la
-  huella.
+  orden que case por azar con un script de la raíz (`cargo test` con un
+  `test.bat`) suma ese script a la huella, pero no cuenta para `cierre-vacio`:
+  un glob de `confianza_incluye` mal escrito sigue dando `cierre-vacio`.
 - Solo cuentan los ficheros **versionados**: un script sin versionar o
   ignorado que la orden llame se ejecuta sin entrar en la huella.
 - Un enlace simbólico a fichero se hashea por su destino; un enlace a

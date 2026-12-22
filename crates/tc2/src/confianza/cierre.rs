@@ -30,6 +30,14 @@ const SCRIPT: [&str; 11] = [
     "bat", "cmd", "sh", "ps1", "psm1", "py", "js", "mjs", "cjs", "ts", "",
 ];
 
+/// Extensiones que `cmd` prueba al resolver `.\chequeo` por `PATHEXT` (el valor
+/// por defecto de Windows) y no estan en [`SCRIPT`]: `.COM` y `.EXE` van
+/// antes que `.BAT`, asi que un `chequeo.exe` anadido en la raiz se ejecuta
+/// en lugar de `chequeo.bat` (`.js` y `.cmd` tambien son de `PATHEXT` y ya
+/// estan en `SCRIPT`; H5 de la ronda 1 de TASK-197). `.py`, `.ps1` y
+/// similares no son de `PATHEXT` por defecto y ya estan en `SCRIPT`.
+const PATHEXT: [&str; 8] = ["com", "exe", "vbs", "vbe", "jse", "wsf", "wsh", "msc"];
+
 /// Por encima de este tamano un fichero se hashea pero no se buscan rutas en
 /// el (como la PoC).
 const MAX_ESCANEO: u64 = 2_000_000;
@@ -61,8 +69,8 @@ pub struct Indice {
     /// texto del cierre, sin depender de emparejar comillas (ronda 2,
     /// CRITICO-1: `echo Don't & call "%~dp0lib\mi paso.bat"`).
     raros: Vec<(String, String)>,
-    /// Scripts versionados de la raiz por nombre sin extension (`chequeo.py`
-    /// -> `chequeo`): `(clave del nombre, ruta)`. Son lo que `python -m
+    /// Scripts versionados de la raiz (`SCRIPT` y `PATHEXT`) por nombre sin
+    /// extension (`chequeo.py` -> `chequeo`): `(clave del nombre, ruta)`. Son lo que `python -m
     /// chequeo` ejecuta sin nombrarlo por ruta (TASK-197, IMP-2 de TASK-190).
     modulos: HashMap<String, Vec<String>>,
 }
@@ -96,7 +104,9 @@ impl Indice {
             })
             .collect();
         let mut modulos: HashMap<String, Vec<String>> = HashMap::new();
-        for r in todas.iter().filter(|r| !r.contains('/') && es_script(r)) {
+        for r in todas.iter().filter(|r| {
+            !r.contains('/') && (es_script(r) || PATHEXT.contains(&extension(r).as_str()))
+        }) {
             let stem = r.rfind('.').filter(|&i| i > 0).map_or(&r[..], |i| &r[..i]);
             modulos
                 .entry(clave_busqueda(stem))
@@ -311,6 +321,12 @@ pub struct Cierre {
     /// Globs de `confianza_incluye` que no casan con ningun fichero
     /// versionado.
     pub globs_vacios: Vec<String>,
+    /// Si el cierre queda vacio sin contar lo que entra por nombre de modulo
+    /// (`Indice::por_modulo`). `cierre-vacio` se decide con esto: una palabra
+    /// de la orden que case por azar con un script de la raiz (`cargo test`
+    /// con un `test.bat`) no salva un glob de `confianza_incluye` mal escrito
+    /// (H1 de la ronda 1 de TASK-197).
+    pub vacio_sin_modulos: bool,
 }
 
 /// Por que no se pudo calcular el cierre.
@@ -363,10 +379,6 @@ pub fn calcular(
         .filter_map(|c| indice.versionado(c).map(str::to_owned))
         .collect();
     pendientes.extend(indice.por_nombre(orden));
-    // TASK-197 (IMP-2 de TASK-190): lo que la orden ejecuta por nombre de
-    // modulo (`python -m chequeo`) entra siempre, se declare o no
-    // `confianza_incluye`; no basta para confiar (`nombra_ejecutable`).
-    pendientes.extend(indice.por_modulo(orden));
     let mut globs_vacios = Vec::new();
     for (texto, g) in incluye.iter().zip(compilar_globs(incluye)?) {
         let antes = pendientes.len();
@@ -377,66 +389,79 @@ pub fn calcular(
     }
     let mut vistos: BTreeMap<String, Fichero> = BTreeMap::new();
     let mut hasheados = 0u64;
-    while let Some(rel) = pendientes.pop() {
-        if vistos.contains_key(&rel) {
-            continue;
+    let mut vacio_sin_modulos = false;
+    // TASK-197 (IMP-2 de TASK-190): lo que la orden ejecuta por nombre de
+    // modulo (`python -m chequeo`) entra siempre, se declare o no
+    // `confianza_incluye`; no basta para confiar (`nombra_ejecutable`). Se
+    // siembra en una segunda pasada para saber si, sin ello, el cierre estaba
+    // vacio (`vacio_sin_modulos`).
+    for pasada in 0..2 {
+        if pasada == 1 {
+            vacio_sin_modulos = vistos.is_empty();
+            pendientes.extend(indice.por_modulo(orden));
         }
-        let ruta = raiz.join(&rel);
-        // Versionado pero borrado del arbol: no se ejecuta; que falte cambia
-        // la huella.
-        let Ok(meta) = std::fs::metadata(&ruta) else {
-            continue;
-        };
-        if !meta.is_file() {
-            continue;
-        }
-        let (tamano, mtime) = (meta.len(), mtime_ns(&meta));
-        let escanea = es_script(&rel) && tamano <= MAX_ESCANEO;
-        let f = match cache.get(rel.as_str()) {
-            // Sin `mtime` del sistema (0) no hay cache: se lee siempre.
-            Some(c) if c.tamano == tamano && c.mtime == mtime && mtime != 0 => {
-                // Los scripts de nombre raro dependen del indice actual, no
-                // de la cache: si el repo tiene alguno, el texto se vuelve a
-                // leer (sin hashear) para buscar su nombre.
-                if escanea && !indice.raros.is_empty() {
+        while let Some(rel) = pendientes.pop() {
+            if vistos.contains_key(&rel) {
+                continue;
+            }
+            let ruta = raiz.join(&rel);
+            // Versionado pero borrado del arbol: no se ejecuta; que falte cambia
+            // la huella.
+            let Ok(meta) = std::fs::metadata(&ruta) else {
+                continue;
+            };
+            if !meta.is_file() {
+                continue;
+            }
+            let (tamano, mtime) = (meta.len(), mtime_ns(&meta));
+            let escanea = es_script(&rel) && tamano <= MAX_ESCANEO;
+            let f = match cache.get(rel.as_str()) {
+                // Sin `mtime` del sistema (0) no hay cache: se lee siempre.
+                Some(c) if c.tamano == tamano && c.mtime == mtime && mtime != 0 => {
+                    // Los scripts de nombre raro dependen del indice actual, no
+                    // de la cache: si el repo tiene alguno, el texto se vuelve a
+                    // leer (sin hashear) para buscar su nombre.
+                    if escanea && !indice.raros.is_empty() {
+                        let datos = std::fs::read(&ruta).map_err(ErrorCierre::Lectura)?;
+                        pendientes.extend(indice.por_nombre(&String::from_utf8_lossy(&datos)));
+                    }
+                    (*c).clone()
+                }
+                _ => {
                     let datos = std::fs::read(&ruta).map_err(ErrorCierre::Lectura)?;
-                    pendientes.extend(indice.por_nombre(&String::from_utf8_lossy(&datos)));
+                    hasheados += datos.len() as u64;
+                    let dir = rel.rsplit_once('/').map_or("", |(d, _)| d);
+                    let candidatos = if escanea {
+                        let texto = String::from_utf8_lossy(&datos);
+                        pendientes.extend(indice.por_nombre(&texto));
+                        candidatos(&texto, dir)
+                    } else {
+                        Vec::new()
+                    };
+                    Fichero {
+                        ruta: rel.clone(),
+                        tamano,
+                        mtime,
+                        sha: distribucion::sha256::hex(&datos),
+                        candidatos,
+                    }
                 }
-                (*c).clone()
-            }
-            _ => {
-                let datos = std::fs::read(&ruta).map_err(ErrorCierre::Lectura)?;
-                hasheados += datos.len() as u64;
-                let dir = rel.rsplit_once('/').map_or("", |(d, _)| d);
-                let candidatos = if escanea {
-                    let texto = String::from_utf8_lossy(&datos);
-                    pendientes.extend(indice.por_nombre(&texto));
-                    candidatos(&texto, dir)
-                } else {
-                    Vec::new()
-                };
-                Fichero {
-                    ruta: rel.clone(),
-                    tamano,
-                    mtime,
-                    sha: distribucion::sha256::hex(&datos),
-                    candidatos,
+            };
+            for c in &f.candidatos {
+                if let Some(r) = indice.script(c)
+                    && !vistos.contains_key(r)
+                {
+                    pendientes.push(r.to_owned());
                 }
             }
-        };
-        for c in &f.candidatos {
-            if let Some(r) = indice.script(c)
-                && !vistos.contains_key(r)
-            {
-                pendientes.push(r.to_owned());
-            }
+            vistos.insert(rel, f);
         }
-        vistos.insert(rel, f);
     }
     Ok(Cierre {
         ficheros: vistos.into_values().collect(),
         hasheados,
         globs_vacios,
+        vacio_sin_modulos,
     })
 }
 
@@ -587,6 +612,63 @@ mod tests {
             rutas_del_cierre(&raiz, &fs, orden, &["tools/**"]),
             ["chequeo.py", "tools/extra.bat", "tools/otro.bat"]
         );
+        std::fs::remove_dir_all(raiz).unwrap();
+    }
+
+    /// Ronda 1, H1: una palabra de la orden que casa por azar con un script de
+    /// la raiz (`cargo test` con `test.bat`) suma al cierre pero no lo hace no
+    /// vacio para `cierre-vacio` (`vacio_sin_modulos`): un glob mal escrito
+    /// sigue fallando cerrado.
+    #[test]
+    #[allow(clippy::unwrap_used)]
+    fn el_cierre_vacio_no_cuenta_lo_que_entra_por_modulo() {
+        let fs = ["test.bat", "tools/otro.bat"];
+        let raiz = raiz_con("vacio", &fs);
+        let indice = Indice::de_ls_files(&format!("{}\0", fs.join("\0")));
+        let incluye = ["xtsk/**".to_owned()];
+        let c = calcular(&raiz, &indice, "cargo test", &incluye, None).unwrap();
+        assert_eq!(c.ficheros.len(), 1);
+        assert!(c.vacio_sin_modulos);
+        let c = calcular(&raiz, &indice, "cargo test tools/otro.bat", &incluye, None).unwrap();
+        assert_eq!(c.ficheros.len(), 2);
+        assert!(!c.vacio_sin_modulos);
+        std::fs::remove_dir_all(raiz).unwrap();
+    }
+
+    /// Ronda 1, H5: `cmd` resuelve `.\chequeo` por `PATHEXT` y prueba `.exe`
+    /// antes que `.bat`: ambos entran en el cierre.
+    #[test]
+    fn por_modulo_incluye_las_extensiones_de_pathext() {
+        let indice =
+            Indice::de_ls_files("chequeo.bat\0chequeo.exe\0chequeo.com\0chequeo.vbs\0chequeo.md\0");
+        assert_eq!(
+            indice.por_modulo(r".\chequeo"),
+            ["chequeo.bat", "chequeo.com", "chequeo.exe", "chequeo.vbs"]
+        );
+    }
+
+    /// Ronda 1, H3: en Windows y macOS el nombre desnudo casa sin distinguir
+    /// mayusculas (`.\CHEQUEO` ejecuta `chequeo.bat`).
+    #[test]
+    fn por_modulo_no_distingue_mayusculas_en_windows_y_macos() {
+        let indice = Indice::de_ls_files("chequeo.bat\0");
+        let esperado: &[&str] = if cfg!(any(windows, target_os = "macos")) {
+            &["chequeo.bat"]
+        } else {
+            &[]
+        };
+        assert_eq!(indice.por_modulo(r".\CHEQUEO"), esperado);
+    }
+
+    /// Ronda 1, H2: el modulo solo se busca en la orden, no en el texto de los
+    /// scripts del cierre.
+    #[test]
+    #[allow(clippy::unwrap_used)]
+    fn por_modulo_no_se_aplica_al_texto_de_los_scripts() {
+        let fs = ["run.sh", "chequeo.py"];
+        let raiz = raiz_con("texto", &fs);
+        std::fs::write(raiz.join("run.sh"), "python -m chequeo\n").unwrap();
+        assert_eq!(rutas_del_cierre(&raiz, &fs, "sh run.sh", &[]), ["run.sh"]);
         std::fs::remove_dir_all(raiz).unwrap();
     }
 
