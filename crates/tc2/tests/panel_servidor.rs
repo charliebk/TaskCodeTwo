@@ -23,6 +23,7 @@ use std::time::{Duration, Instant};
 use comun::http_mock::{Mock, serie};
 use comun::tareas::{rama_de_estado, tarea_con};
 use comun::{Fixture, escribir, orden_tc2, texto};
+use tc2::panel::web::carga_externa;
 
 const ROADMAP: &str = "# Roadmap\n\n<!-- manual:inicio -->\n### H1 — Unico\n<!-- manual:fin -->\n";
 
@@ -360,11 +361,14 @@ fn abre_el_navegador_en_la_url_y_sirve_las_pestanas() {
     let r = s.pedir("GET", "/", &[("Cookie", &cookie)]);
     assert_eq!(r.estado, 200, "{r:?}");
     assert!(r.cabecera("content-type").unwrap().starts_with("text/html"));
-    assert!(r.cuerpo.contains("Dashboard"), "{}", r.cuerpo);
-    assert!(r.cuerpo.contains("Planificación"), "{}", r.cuerpo);
+    assert!(r.cuerpo.contains("/app.js") && r.cuerpo.contains("/app.css"));
     for ruta in ["/app.css", "/app.js"] {
         assert_eq!(s.pedir("GET", ruta, &[("Cookie", &cookie)]).estado, 200);
     }
+    // La app Vue (TASK-241) trae las pestanas en su bundle.
+    let js = s.pedir("GET", "/app.js", &[("Cookie", &cookie)]);
+    assert!(js.cuerpo.contains("Dashboard"), "pestana Dashboard");
+    assert!(js.cuerpo.contains("Planificación"), "pestana Planificacion");
     let api = s.pedir("GET", "/api/v1/panel", &[("Cookie", &cookie)]);
     assert_eq!(api.estado, 200, "{api:?}");
     let v: serde_json::Value = serde_json::from_str(&api.cuerpo).unwrap();
@@ -741,10 +745,6 @@ fn toda_respuesta_lleva_csp_nosniff_y_el_mime_cerrado() {
     // Lo servido no llama a nada externo.
     for ruta in ["/", "/app.css", "/app.js"] {
         let r = s.pedir("GET", ruta, &c);
-        assert!(
-            !r.cuerpo.contains("http://") && !r.cuerpo.contains("https://"),
-            "{ruta}"
-        );
-        assert!(!r.cuerpo.contains("//cdn"), "{ruta}");
+        assert_eq!(carga_externa(&r.cuerpo), None, "{ruta}");
     }
 }

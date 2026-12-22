@@ -12,7 +12,7 @@ pub mod datos;
 mod navegador;
 pub mod servidor;
 mod vivo;
-mod web;
+pub mod web;
 
 use std::collections::BTreeMap;
 use std::path::Path;
