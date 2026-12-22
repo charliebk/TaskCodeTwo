@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en diseño), TASK-197 (en revisión), TASK-198 (en curso), TASK-236 (en curso · en pausa)
-- **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-214, TASK-238
+- **En marcha:** TASK-194 (en diseño), TASK-197 (en revisión), TASK-198 (en curso), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
+- **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
 
@@ -53,6 +53,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 |---|---|---|---|---|
 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | H0 | — |
 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | @charliebk | H0 | — |
+| TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
 
 ## En revisión
@@ -168,7 +169,7 @@ flowchart TD
 | 251 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | — | en revisión | @charliebk |
 | 252 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | — | en curso | @charliebk |
 | 254 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
-| 266 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | lista para empezar | — |
+| 266 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
 | 268 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 278 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
 | 279 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
@@ -181,7 +182,7 @@ flowchart TD
   T197["TASK-197 · Valor por defecto de confianza_incluye (IMP-2 de TASK-190)"]:::marcha
   T198["TASK-198 · Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR"]:::marcha
   T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::lista
-  T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::lista
+  T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
