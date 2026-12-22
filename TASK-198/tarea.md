@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli", "mensajes"]
 complejidad: "simple"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-198-mensajes-de-tc2-para-la-persona-finish-s"
@@ -60,6 +60,15 @@ Revision por pares (rust-wasm-reviewer), ronda 1 verde. MENOR aceptados sin corr
 - Desviacion declarada y aceptada: el test de credenciales usa un `origin` local cuyo nombre imita credenciales (sin red no se puede con una URL https con usuario:token ni SSH); la garantia principal es la firma de `url_pr`, que no recibe `origin`.
 - No verificado: ninguna URL contra GitHub o GitLab reales.
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 77 | 135 | 58 | 0.43 | 0.57 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 70 | 8 | 62 | 7.33 | 8.33 |
+| total | 141 | 143 | 2 | 0.02 | 0.98 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -68,3 +77,4 @@ Revision por pares (rust-wasm-reviewer), ronda 1 verde. MENOR aceptados sin corr
 | 2026-12-22T10:16:09Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-22T10:56:13Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T16:07:28Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T16:15:52Z | finish | automatico | persona | 0.1.0-rc.1 |
