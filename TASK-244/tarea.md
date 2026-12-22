@@ -48,6 +48,10 @@ Parte a de la TASK-223 (troceada por la regla de una hora; plan en tareas/TASK-2
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 22e3ebec: helper buscado (auto::fase::Paso::Puerta, paso_de, informe_del_commit), usos buscados (puerta_de reexportada, sin segundo clasificador de approve), criterios citados C1-C3, 4 tests mutados (4 en rojo)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
