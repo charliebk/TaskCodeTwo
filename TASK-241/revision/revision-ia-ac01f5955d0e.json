@@ -1,0 +1,103 @@
+{
+  "version": 3,
+  "tarea": "TASK-241",
+  "pr": 23,
+  "sha": "ac01f5955d0e4458297bc2407845e7969fecff5f",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 2,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "I1",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/web.rs",
+        "linea": 95,
+        "descripcion": "El test de C1 busca 'Dashboard' y 'Planificación' en app.js, pero esas cadenas vienen de i18n.js: si se quita la pestaña de App.vue y se regenera el dist, los tests siguen en verde, contra lo que exige el plan.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "En crates/tc2/web/src/App.vue, quitar el boton id=pestana-planificacion, el componente <Planificacion> y su import",
+            "cargo xtask web (regenera dist/app.js y dist/manifiesto.json)",
+            "cargo test -p tc2 --lib panel::web",
+            "cargo test -p tc2 --test panel_servidor abre_el_navegador"
+          ],
+          "fallo_esperado": "Deberia ponerse en rojo la_app_trae_las_pestanas_y_el_tema; hoy pasan los 5 tests de panel::web y el de panel_servidor"
+        },
+        "regla_4d": "disfraz"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "I2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/web.rs",
+        "linea": 84,
+        "descripcion": "Ningun test compara los ficheros de web/dist con RECURSOS: un fichero del dist fuera de la tabla (p. ej. un chunk app-[name].js de vite) deja todo en verde y el panel le daria 404, aunque el plan pide que C2 se ponga rojo en ese caso.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Crear crates/tc2/web/dist/app-extra.js",
+            "Anadir su sha256 en el bloque dist de dist/manifiesto.json (lo que haria cargo xtask web)",
+            "cargo test -p tc2 --lib panel::web"
+          ],
+          "fallo_esperado": "Deberia fallar la_tabla_es_fija_y_embebe_web_dist; hoy pasan los 5 tests"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/panel/web.rs",
+        "linea": 42,
+        "descripcion": "carga_externa no recorta '(' tras 'import', asi que un import dinamico a un CDN no se detecta. La CSP lo bloquea igualmente, pero el control previo al embebido queda incompleto.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "carga_externa(r#\"import(\"https://cdn.x/m.js\")\"#)",
+          "esperado": "Some(..)",
+          "obtenido": "None"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/web/src/App.vue",
+        "linea": 52,
+        "descripcion": "Las pestanas role=tab no tienen aria-controls ni tabindex gestionado y los tabpanel no tienen aria-labelledby, asi que un lector de pantalla no asocia pestana y panel.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Atributos del boton #pestana-dashboard renderizado",
+          "esperado": "role=tab con aria-controls=dashboard",
+          "obtenido": "role=tab con aria-selected y sin aria-controls"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
