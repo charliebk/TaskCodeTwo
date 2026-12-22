@@ -47,6 +47,23 @@ Cerrar el limite aceptado en TASK-190: una orden que nombra un fichero ejecutabl
 - 4D — ac382620: helper buscado (candidatos y por_nombre de cierre.rs, troceo sacado a tokens()), usos buscados (sin-ejecutable, CIERRE_VACIO, por_nombre, nombra_ejecutable), criterios citados (1-3 del plan), 6 tests mutados (1 equivalente)
 - 4D ronda 2 — 2b4bc2c0: helper buscado (SCRIPT y clave_busqueda existentes, insuficiente de mod.rs), usos buscados (cierre-vacio, sin-ejecutable, por_modulo, PATHEXT), criterios citados (H1-H7 de la ronda 1), 5 tests mutados
 
+## Resultado
+
+Implementado el valor por defecto de `confianza_incluye` como regla implicita del cierre de confianza (`crates/tc2/src/confianza/cierre.rs`): cada nombre desnudo de la orden (`chequeo`, tambien con `./` o `.\` inicial) suma al cierre los scripts versionados de la raiz con ese nombre sin extension, con las extensiones de `SCRIPT` y las de PATHEXT de Windows (com, exe, vbs, vbe, jse, wsf, wsh, msc). Solo se aplica a la orden (no al texto de los scripts), sin distinguir mayusculas en Windows y macOS, y siempre se suma a lo declarado. `cierre-vacio` se decide sin contar lo que entra por modulo (`Cierre::vacio_sin_modulos`, usado por `insuficiente`), asi que una coincidencia casual no salva un glob mal escrito. No cambian `nombra_ejecutable`, `sin-ejecutable`, el esquema, `huella()` ni `VERSION_ALMACEN`; las confianzas cuyo cierre crece pasan a `cambiado` (fallo cerrado). Caso SEG-12; documentado en docs/ci/verificacion-reutilizable.md y en la adenda TASK-197 del ADR F1-8 (alternativas descartadas: todo el arbol y directorios de la orden).
+
+Criterio 2: un PR que solo cambia codigo bajo prueba sigue verificandose sin volver a confiar (test `un_cambio_fuera_del_cierre_por_modulo_no_pide_volver_a_confiar`).
+
+Verificacion `tc2 verificar --perfil rapida` en verde en las dos rondas (2868 s y 2420 s). Mutantes: 6 en la implementacion (1 equivalente) y 5 en la ronda 1; el revisor repitio los suyos y en la ronda 2 mueren todos.
+
+Revision por pares (rust-wasm-reviewer):
+- Ronda 1 rojo: H1 IMPORTANTE (una palabra de la orden que casa por azar con un script de la raiz evitaba `cierre-vacio` con un `confianza_incluye` mal escrito), H5 IMPORTANTE (cmd resuelve `.\chequeo` por PATHEXT: un `chequeo.exe` añadido no cambiaba el cierre), H2 y H3 MENOR (sin test de que no se aplica al texto de los scripts ni de mayusculas), H6 y H7 MENOR (textos de la guia y del ADR). Corregidos en 2b4bc2c0 (toca `confianza/mod.rs`, desviacion aceptada del plan).
+- Ronda 2 verde. Aceptados sin corregir (ciclo corto):
+  - H4: `python -mchequeo` deja fuera `chequeo.py` (residuo documentado en el ADR, igual que la sombra de un paquete `chequeo/` frente a `chequeo.py`).
+  - R2-1: el doc-comment de `insuficiente` (`confianza/mod.rs:254`) lleva un `\n` literal.
+  - Residuo anotado: un PATHEXT personalizado de la maquina (p. ej. `.RB` antes de `.BAT`) no se cubre.
+- No verificado: la rama unix (`sh`) y macOS de los tests; el presupuesto de 1 s del hook.
+- Fuera de alcance: que `tc2 confiar` no exija a la persona (TASK-247).
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
