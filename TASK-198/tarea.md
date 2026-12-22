@@ -43,6 +43,10 @@ Nota (parada del 2026-12-16): el punto de finish sin workflow de revision IA pas
 - [ ] tc2 ayuda identidad y tc2 ayuda plan citan TC2_TOKEN_PERSONA y el terminal, con test
 - [ ] tc2 review da la URL del PR ademas de pr=N, con test
 
+## Autorrevision
+
+- 4D — 2d1ee73a: helper buscado (catalogo QUE_*, Conexion, abrir_pr), usos buscados (impl Plataforma: GitHub, GitLab, Doble/Parcial; consumidores de la linea de review: auto, lote), criterios citados (ayuda y url del PR), 13 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
