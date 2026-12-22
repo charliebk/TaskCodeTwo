@@ -52,6 +52,7 @@ Parte b de la TASK-132 (troceada por la regla de una hora; plan en tareas/TASK-1
 ## Autorrevision
 
 - 4D — ac01f595: helper buscado (sha256 de distribucion, tabla y servicio de panel/web.rs), usos buscados (manifiesto en xtask web y test de tc2; carga_externa en test unitario e integracion), criterios C1-C4 citados, 14 tests mutados
+- 4D ronda 2 — c656d85a: helper buscado (carga_externa y RECURSOS existentes), usos buscados (tests de panel::web y panel_servidor), criterios citados (I1, I2, M1 de la ronda 1), 4 tests mutados
 
 ## Transiciones
 
