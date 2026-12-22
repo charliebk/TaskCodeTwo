@@ -65,6 +65,10 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
         Ok(false) => {}
         Err(_) => avisos.push(Aviso::nuevo("restos_016_no_leidos", Vec::new())),
     }
+    // Las tarifas de la config de la base: sin base ni config, el suelo (sin
+    // tarifas propias); con una invalida, falla cerrado como el resto de
+    // ordenes (decision del plan de TASK-243).
+    let config = crate::config::de_base_o_suelo(g, dir, NOMBRE)?;
     let (personas, personas_ilegibles) = crate::roadmap::personas_y_aviso(g, &a.raiz);
     if personas_ilegibles {
         avisos.push(Aviso::nuevo("personas_ilegibles", Vec::new()));
@@ -89,6 +93,7 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
         cierres: &cierres,
         puertas: &puertas,
         personas: &personas,
+        tarifas: &config.tarifas,
         avisos,
     }))
 }

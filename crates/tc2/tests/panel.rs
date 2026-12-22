@@ -385,8 +385,9 @@ fn pendiente_de_ti_sale_vacia_sin_puertas() {
 
 /// Criterio 3 de TASK-244: el contrato v1 solo crece. Las claves de la raiz,
 /// y las de cada tarea, de `bloqueadas`, `hitos`, `generado` y `proyecto`
-/// de la v1 original siguen (sin renombrar ni quitar); la unica nueva de la
-/// raiz es `pendiente_de_ti`.
+/// de la v1 original siguen (sin renombrar ni quitar); las unicas nuevas de la
+/// raiz son `coste` (TASK-243) y `pendiente_de_ti`, y la unica nueva de cada
+/// tarea es `coste` (TASK-243).
 #[test]
 fn contrato_v1_solo_crece_de_forma_aditiva() {
     let f = Fixture::nueva("panel-aditivo");
@@ -416,7 +417,7 @@ fn contrato_v1_solo_crece_de_forma_aditiva() {
         raiz.difference(&esperadas(&raiz_v1))
             .cloned()
             .collect::<Vec<_>>(),
-        ["pendiente_de_ti"]
+        ["coste", "pendiente_de_ti"]
     );
     assert_eq!(
         claves(&p["proyecto"]),
@@ -443,6 +444,7 @@ fn contrato_v1_solo_crece_de_forma_aditiva() {
             "carril",
             "tokens",
             "fechas",
+            "coste",
         ])
     );
     assert_eq!(
@@ -716,4 +718,172 @@ fn generado_develop_cae_a_head_sin_develop() {
     let head = f.crudo(&repo, &["rev-parse", "HEAD"]);
     assert_eq!(p["generado"]["develop"], head.trim());
     assert!(p["generado"]["rama_estado"].is_string());
+}
+
+/// Una terminada de `tokens` en implementacion con `## Coste` (una fila de
+/// `entrada`, `cache_lectura` y `salida`) y `## Modelos` (`modelo`), y los
+/// bytes de git que diga `git`: su ruta y su texto.
+fn terminada_con_coste(
+    id: &str,
+    tokens: u64,
+    celdas: [u64; 3],
+    modelo: &str,
+    git: Option<u64>,
+) -> (String, String) {
+    let mut t = Tarea::nueva(id, &format!("Hecha {id}"), "2026-10-01");
+    "terminada".clone_into(&mut t.estado);
+    t.sprint = 1;
+    t.tokens_implementacion = Some(tokens);
+    t.tokens_operaciones_git = git;
+    let [entrada, lectura, salida] = celdas;
+    let cuerpo = format!(
+        "## Objetivo\n\nHecha.\n\n{CABECERA}{}{}\n## Coste\n\n| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 2026-10-01T09:20:30Z | implementacion | sesion:s1 | {entrada} | 0 | {lectura} | {salida} | - | {tokens} | - | - |\n\n## Modelos\n\n| fuente | modelo |\n|---|---|\n| sesion:s1 | {modelo} |\n",
+        fila(BASE, "start"),
+        fila(BASE + 1800, "finish"),
+    );
+    (format!("{id}/tarea.md"), t.escribir(&Cuerpo::leer(&cuerpo)))
+}
+
+/// Repo con la rama de estado de `tareas` y, en `develop` de un `origin`,
+/// la `config` dada (o ninguna).
+fn repo_con_coste(f: &Fixture, tareas: Vec<(String, String)>, config: Option<&str>) -> PathBuf {
+    let repo = f.repo_sin_remoto("coste");
+    rama_de_estado(
+        f,
+        &repo,
+        &[(&tareas, "estado: new\n\nOperacion: new|todo\n")],
+    );
+    if let Some(c) = config {
+        let bare = f.raiz.join("remoto.git");
+        f.crudo(
+            &f.raiz,
+            &["init", "-q", "--bare", "-b", "develop", "remoto.git"],
+        );
+        f.crudo(&repo, &["remote", "add", "origin", bare.to_str().unwrap()]);
+        escribir(&repo, ".taskcode/config.yml", c);
+        f.crudo(&repo, &["add", ".taskcode/config.yml"]);
+        f.crudo(&repo, &["commit", "-q", "-m", "config"]);
+        // Con `origin`, la rama de estado se lee de `origin/...`: se sube.
+        f.crudo(
+            &repo,
+            &["push", "-q", "origin", "develop", "taskcodetwo/tareas"],
+        );
+        f.crudo(&repo, &["fetch", "-q", "origin"]);
+    }
+    repo
+}
+
+/// F11-3b, criterios 1 y 2 de TASK-243 (contrato v1 solo aditivo): cada tarea
+/// trae `coste` (el de `metricas::coste`, en µUS$ y marcado `equivalente_api`)
+/// con la tarifa publica por defecto; la raiz es la suma de las tareas; una sin
+/// tokens sale `null` y `completo`; los bytes de `operaciones_git` no suman; y
+/// los campos de antes (`version`, `tokens`) no cambian.
+#[test]
+fn panel_json_da_el_coste_por_tarea_y_la_raiz() {
+    let f = Fixture::nueva("panel-coste");
+    let mut tareas = vec![
+        // 1 entrada, 300 lectura de cache, 24 salida con Opus 5.5 = 544 µUS$.
+        terminada_con_coste(
+            "TASK-010",
+            325,
+            [1, 300, 24],
+            "claude-opus-5-5",
+            Some(999_999),
+        ),
+        terminada_con_coste("TASK-011", 325, [1, 300, 24], "claude-opus-5-5", None),
+        // Solo el alias anotado: sin tarifa exacta, sin importe.
+        terminada_con_coste("TASK-012", 325, [1, 300, 24], "sonnet", None),
+    ];
+    tareas.push((
+        "TASK-013/tarea.md".to_owned(),
+        tarea_con("TASK-013", 1, "planificada", &[], |_| {}),
+    ));
+    let repo = repo_con_coste(&f, tareas, None);
+    let (p, _) = panel(&f, &repo);
+    assert_eq!(p["version"], 1);
+    let fuente = format!("publica:{}", tc2::metricas::coste::FECHA_TARIFAS);
+
+    let t10 = tarea_de(&p, "TASK-010");
+    assert_eq!(t10["tokens"]["implementacion"], 325);
+    assert_eq!(t10["tokens"]["operaciones_git"], 999_999);
+    let c = &t10["coste"];
+    assert_eq!(c["usd_micro"], 544);
+    assert_eq!(c["equivalente_api"], true);
+    assert_eq!(c["fuente_tarifa"], fuente.as_str());
+    assert_eq!(
+        (c["exacto"].as_bool(), c["completo"].as_bool()),
+        (Some(true), Some(true))
+    );
+    // Solo la fase de tokens: los bytes de git no son una fase con importe.
+    let fases = c["fases"].as_array().unwrap();
+    assert_eq!(fases.len(), 1, "{c}");
+    assert_eq!(fases[0]["fase"], "implementacion");
+    assert_eq!(fases[0]["usd_micro"], 544);
+    assert_eq!(fases[0]["fuente_tarifa"], fuente.as_str());
+
+    // Alias: sin importe y con su motivo, nunca 0.
+    let c12 = &tarea_de(&p, "TASK-012")["coste"];
+    assert!(c12["usd_micro"].is_null(), "{c12}");
+    assert_eq!(c12["exacto"], false);
+    assert_eq!(c12["equivalente_api"], true);
+    assert_eq!(
+        c12["avisos"],
+        serde_json::json!(["implementacion:sin-tarifa:sonnet"])
+    );
+
+    // Sin tokens: nada que valorar, `null` y completo.
+    let c13 = &tarea_de(&p, "TASK-013")["coste"];
+    assert!(c13["usd_micro"].is_null());
+    assert_eq!(c13["completo"], true);
+    assert_eq!(c13["fases"], serde_json::json!([]));
+    assert_eq!(c13["equivalente_api"], true);
+
+    // La raiz suma las tareas (544 + 544) y avisa de que no es completa.
+    let r = &p["coste"];
+    assert_eq!(r["usd_micro"], 1088);
+    assert_eq!(r["equivalente_api"], true);
+    assert_eq!(r["fuente_tarifa"], fuente.as_str());
+    assert_eq!(
+        (r["completo"].as_bool(), r["exacto"].as_bool()),
+        (Some(false), Some(false))
+    );
+}
+
+/// F11-3b, criterio 2: `tarifas` de la configuracion de `origin/develop`
+/// sustituye a la publica del modelo que declara y la fuente pasa a `config`;
+/// una `tarifas` que no vale falla cerrado como el resto de la configuracion.
+#[test]
+fn la_config_sustituye_la_tarifa_y_una_invalida_falla_cerrado() {
+    let f = Fixture::nueva("panel-coste-config");
+    let tareas = vec![terminada_con_coste(
+        "TASK-010",
+        325,
+        [1, 300, 24],
+        "claude-opus-5-5",
+        None,
+    )];
+    // 1×1 + 300×1 + 24×2 = 349 µUS$ (la publica daria 544).
+    let repo = repo_con_coste(
+        &f,
+        tareas.clone(),
+        Some(
+            "---\nformato: 2\ntarifas:\n  claude-opus-5-5: {entrada: 1000000, salida: 2000000, cache_lectura: 1000000}\n",
+        ),
+    );
+    let (p, _) = panel(&f, &repo);
+    let c = &tarea_de(&p, "TASK-010")["coste"];
+    assert_eq!(c["usd_micro"], 349, "{c}");
+    assert_eq!(c["fuente_tarifa"], "config");
+    assert_eq!(p["coste"]["usd_micro"], 349);
+    assert_eq!(p["coste"]["fuente_tarifa"], "config");
+
+    let f2 = Fixture::nueva("panel-coste-invalida");
+    let repo = repo_con_coste(
+        &f2,
+        tareas,
+        Some("---\nformato: 2\ntarifas:\n  claude-opus-5-5: {entrada: -1, salida: 1}\n"),
+    );
+    let (c, out, err) = correr(&repo, f2.entorno(), &["panel", "--json"]);
+    assert_ne!(c, Some(0), "{out}{err}");
+    assert!(out.contains("tarifas"), "{out}");
 }
