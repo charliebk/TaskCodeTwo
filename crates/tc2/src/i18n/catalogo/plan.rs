@@ -7,8 +7,8 @@ crate::i18n::textos! {
         en: "usage: plan [--json] TASK-NNN [--carril fix|funcionalidad|riesgo-alto] | plan guardar [--json] TASK-NNN <destination> <file>",
     }
     QUE_PLAN {
-        es: "Abre la fase de diseno de una tarea y guarda su plan.",
-        en: "Opens the design phase of a task and saves its plan.",
+        es: "Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente.",
+        en: "Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent.",
     }
     DESTINO_INVALIDO {
         es: "el destino {destino} no vale: solo plan-final.md o brainstorm/salida-<rol>-<n>.md, con <rol> uno de {roles}",

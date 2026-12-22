@@ -24,7 +24,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`finish`](#finish) | Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. |
 | [`guardar`](#guardar) | Commitea las rutas indicadas con su mensaje. |
 | [`hallazgos`](#hallazgos) | Herramientas de la revision por pares: valida, agrupa y resume hallazgos. |
-| [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas. |
+| [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Da de alta varias tareas a partir de un fichero. |
 | [`init`](#init) | Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan. |
 | [`liberar`](#liberar) | Suelta una tarea asignada para que otra persona pueda tomarla. |
@@ -35,7 +35,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`next`](#next) | Dice que tarea esta lista para empezar, por dependencias y prioridad. |
 | [`panel`](#panel) | Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). De solo lectura. |
 | [`pausa`](#pausa) | Pausa una tarea en curso y guarda una nota para retomarla. |
-| [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan. |
+| [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente. |
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
 | [`reasignar`](#reasignar) | Pasa una tarea a otra persona. |
 | [`release`](#release) | Publica una version: abre y mergea el PR de develop a main con sus notas. |
@@ -196,7 +196,7 @@ tc2 hallazgos [--json] validar --respuesta <fichero> --diff <fichero> --revisora
 
 ## identidad
 
-Dice con que cuenta de GitHub o GitLab trabajas.
+Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA.
 
 ```text
 tc2 identidad [--json]
@@ -284,7 +284,7 @@ tc2 pausa [--json] TASK-NNN [--nota "<texto>"] [--sesion <id>]
 
 ## plan
 
-Abre la fase de diseno de una tarea y guarda su plan.
+Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente.
 
 ```text
 tc2 plan [--json] TASK-NNN [--carril fix|funcionalidad|riesgo-alto] | plan guardar [--json] TASK-NNN <destino> <fichero>

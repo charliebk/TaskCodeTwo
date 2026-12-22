@@ -45,9 +45,11 @@
 //! revision-ia=<ok|pendiente|fallo|sin-revisor|sin-leer|local>
 //! [hallazgos=<rojo|verde|incompleta|tope|sin-leer> [informe=<ruta> ronda=R
 //! nuevos=N cerrados=C sha=<head revisado>]] revisoras=<ids>
-//! modelo=<m> reglas=<ids> avisos=<...>` (la seleccion de F6-3, anotada en
-//! `roles.revision`). Repetirla sin
-//! nada nuevo sale `sin-cambios`.
+//! modelo=<m> reglas=<ids> avisos=<...> [url=<https://...>]` (la seleccion
+//! de F6-3, anotada en `roles.revision`). TASK-198: `url=`, siempre la
+//! ultima clave, es la direccion web del PR ([`Plataforma::url_pr`]: solo
+//! github.com y gitlab.com, y nunca sale de `origin`); sin ella, no se
+//! escribe. Repetirla sin nada nuevo sale `sin-cambios`.
 
 pub mod guardar;
 pub mod operacion;
@@ -645,10 +647,19 @@ fn paso(e: &Entorno<'_>, id: &str, informe: Option<&Path>) -> Result<Informe, In
             i = i.con("sha", sha);
         }
     }
-    Ok(i.con_lista("revisoras", sel.revisoras)
+    let i = i
+        .con_lista("revisoras", sel.revisoras)
         .con("modelo", sel.modelo)
         .con_lista("reglas", sel.reglas)
-        .con_lista("avisos", sel.avisos))
+        .con_lista("avisos", sel.avisos);
+    // TASK-198: la URL del PR al final de la linea de exito (tambien en
+    // `sin-cambios`: sale de `publicado.pr`, que es el del PR ya abierto).
+    // Sin URL (otro host, id numerico), la linea sigue sin `url=`: nunca un
+    // error tras abrir el PR. Sale del adaptador, no de `origin`.
+    Ok(match p.url_pr(publicado.pr) {
+        Some(url) => i.con("url", url),
+        None => i,
+    })
 }
 
 /// Lo que dejo [`guardar_informe`] para la linea de `review`.

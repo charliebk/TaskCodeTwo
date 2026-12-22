@@ -37,8 +37,9 @@
 //!
 //! Linea: `auto <resultado> id= fase= accion= [motivo=] [carril=
 //! carril-minimo= paradas=] [ejecutado=] [delegar= agente= modelo=
-//! peticion=|plan=|informe=] [pr= revision-ia= hallazgos= ronda= sha=]
-//! [modelo= revisoras=]` (las dos ultimas, solo con `delegar=local`).
+//! peticion=|plan=|informe=] [pr= revision-ia= hallazgos= ronda= sha= url=]
+//! [modelo= revisoras=]` (las dos ultimas, solo con `delegar=local`;
+//! `url=`, TASK-198, la copia tal cual de la linea de `review`).
 
 pub mod fase;
 
@@ -426,7 +427,14 @@ impl Ctx<'_> {
             Err((f, a)) => linea(f, a, Some(self.carriles)),
         };
         i = i.con("ejecutado", Fase::Review.nombre());
-        for k in ["pr", revision::REVISION_IA, "hallazgos", "ronda", "sha"] {
+        for k in [
+            "pr",
+            revision::REVISION_IA,
+            "hallazgos",
+            "ronda",
+            "sha",
+            "url",
+        ] {
             if let Some(v) = r.valor(k) {
                 i = i.con(k, v);
             }

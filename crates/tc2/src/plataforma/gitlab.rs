@@ -740,6 +740,22 @@ impl EscribeEspejo for GitLab {
 }
 
 impl Plataforma for GitLab {
+    fn url_pr(&self, pr: u64) -> Option<String> {
+        // Solo gitlab.com (sin puerto); un id numerico no da ruta web. El
+        // proyecto se guarda codificado (`g%2Fp`): se decodifica aqui.
+        let (host, autoridad) = self.con.base().autoridad();
+        (host == "gitlab.com"
+            && autoridad == host
+            && self.con.base().texto().starts_with("https://")
+            && self.proyecto.contains("%2F"))
+        .then(|| {
+            format!(
+                "https://gitlab.com/{}/-/merge_requests/{pr}",
+                self.proyecto.replace("%2F", "/")
+            )
+        })
+    }
+
     fn prs_abiertos(&self, rol: Rol) -> Paso<Vec<PrAbierto>> {
         let leer = || {
             let (_, ruta) = self.ep(&Endpoint::TodosLosMrsAbiertos);
@@ -1411,6 +1427,36 @@ impl GitLab {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-198: la URL web del MR de GitLab decodifica el proyecto
+    /// guardado (g%2Fs%2Fp -> g/s/p) y usa /-/merge_requests/N; un id
+    /// numerico y cualquier host que no sea gitlab.com dan None.
+    #[test]
+    #[allow(clippy::panic)]
+    fn url_pr_de_gitlab_decodifica_el_proyecto_guardado() {
+        let adaptador = |base: &str, proyecto: &str| {
+            GitLab::nuevo(
+                Base::nueva(base).unwrap_or_else(|_| panic!("base")),
+                proyecto,
+                Box::new(super::super::CredencialesFijas::nuevas()),
+                Personas::default(),
+            )
+            .unwrap_or_else(|i| panic!("{}", i.linea()))
+        };
+        let oficial = "https://gitlab.com/api/v4";
+        assert_eq!(
+            adaptador(oficial, "g/s.b/p-1").url_pr(3).as_deref(),
+            Some("https://gitlab.com/g/s.b/p-1/-/merge_requests/3")
+        );
+        assert_eq!(adaptador(oficial, "7").url_pr(3), None);
+        for otra in [
+            "https://gitlab.empresa.com/api/v4",
+            "https://gitlab.com:8443/api/v4",
+            "http://127.0.0.1:9/api/v4",
+        ] {
+            assert_eq!(adaptador(otra, "g/p").url_pr(3), None, "{otra}");
+        }
+    }
 
     #[test]
     fn proyecto_codificado_una_vez() {

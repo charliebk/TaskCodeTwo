@@ -24,7 +24,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. |
 | [`guardar`](#guardar) | Commits the given paths with their message. |
 | [`hallazgos`](#hallazgos) | Peer review tools: validates, groups and summarizes findings. |
-| [`identidad`](#identidad) | Says which GitHub or GitLab account you work with. |
+| [`identidad`](#identidad) | Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Creates several tasks from a file. |
 | [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan. |
 | [`liberar`](#liberar) | Releases an assigned task so someone else can take it. |
@@ -35,7 +35,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`next`](#next) | Says which task is ready to start, by dependencies and priority. |
 | [`panel`](#panel) | Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Read-only. |
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
-| [`plan`](#plan) | Opens the design phase of a task and saves its plan. |
+| [`plan`](#plan) | Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent. |
 | [`reanudar`](#reanudar) | Resumes a paused task. |
 | [`reasignar`](#reasignar) | Hands a task over to another person. |
 | [`release`](#release) | Publishes a version: opens and merges the develop to main PR with its notes. |
@@ -196,7 +196,7 @@ tc2 hallazgos [--json] validar --respuesta <file> --diff <file> --revisora <id> 
 
 ## identidad
 
-Says which GitHub or GitLab account you work with.
+Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA.
 
 ```text
 tc2 identidad [--json]
@@ -284,7 +284,7 @@ tc2 pausa [--json] TASK-NNN [--nota "<text>"] [--sesion <id>]
 
 ## plan
 
-Opens the design phase of a task and saves its plan.
+Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent.
 
 ```text
 tc2 plan [--json] TASK-NNN [--carril fix|funcionalidad|riesgo-alto] | plan guardar [--json] TASK-NNN <destination> <file>
