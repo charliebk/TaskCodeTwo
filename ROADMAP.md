@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa), TASK-247 (en diseño)
+- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238, TASK-248
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
@@ -54,7 +54,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | H0 | — |
 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
-| TASK-247 | tc2 confiar exige a la persona o el hook muestra cambiado | — | H0 | TASK-197 |
 
 ## En revisión
 
@@ -159,7 +158,7 @@ flowchart TD
 
 ## H0
 
-94 de 104 terminadas.
+94 de 103 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -170,9 +169,8 @@ flowchart TD
 | 278 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
 | 279 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 | 280 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
-| 282 | TASK-247 | tc2 confiar exige a la persona o el hook muestra cambiado | TASK-197 | en diseño | — |
-| 283 | TASK-248 | Confiar exige a la persona (parte a de TASK-247) | — | lista para empezar | — |
-| 284 | TASK-249 | Aviso del hook y adenda F1-8 de quien confia (parte b de TASK-247) | TASK-248 | espera a TASK-248 | — |
+| 282 | TASK-248 | Confiar exige a la persona (parte a de TASK-247) | — | lista para empezar | — |
+| 283 | TASK-249 | Aviso del hook y adenda F1-8 de quien confia (parte b de TASK-247) | TASK-248 | espera a TASK-248 | — |
 
 ```mermaid
 flowchart TD
@@ -183,11 +181,9 @@ flowchart TD
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
-  T247["TASK-247 · tc2 confiar exige a la persona o el hook muestra cambiado"]:::marcha
   T248["TASK-248 · Confiar exige a la persona (parte a de TASK-247)"]:::lista
   T249["TASK-249 · Aviso del hook y adenda F1-8 de quien confia (parte b de TASK-247)"]:::espera
   T092["TASK-092"]:::borde
-  T197["TASK-197"]:::terminada
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
   T235["TASK-235"]:::terminada
@@ -197,7 +193,6 @@ flowchart TD
   T236 --> T237
   T205 --> T237
   T233 --> T238
-  T197 --> T247
   T248 --> T249
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
@@ -479,7 +474,7 @@ Total: 261.
 
 ## Descartadas
 
-Total: 7.
+Total: 8.
 
 <details>
 <summary>Ver la lista</summary>
@@ -491,5 +486,6 @@ Total: 7.
 - TASK-210 — doctor sin avisos falsos tras migrar y aviso del worktree de estado (H0) — motivo: Troceada por decision de Carlos (2026-12-19) en TASK-228 (210a), TASK-229 (210b) y TASK-230 (210c), segun la seccion Troceo de su plan
 - TASK-223 — Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes (H0) — motivo: Troceada por la regla de una hora en TASK-244 (bandeja), TASK-245 (confirmacion y accion) y TASK-246 (POST y lote); la 245 y la 246 esperan decisiones de Carlos sobre RR-04
 - TASK-225 — Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) (H0) — motivo: Troceada por decision de Carlos (2026-12-19) en TASK-231 (a), TASK-232 (b), TASK-233 (c) y TASK-234 (d), segun la seccion Troceo de su plan
+- TASK-247 — tc2 confiar exige a la persona o el hook muestra cambiado (H0) — motivo: Troceada en TASK-248 (parte a, puerta de persona en confiar) y TASK-249 (parte b, aviso del hook y adenda F1-8); plan de 110 min con troceo recomendado
 
 </details>

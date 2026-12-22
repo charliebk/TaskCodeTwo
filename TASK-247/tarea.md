@@ -7,8 +7,8 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "media"
 carril: "fix"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada en TASK-248 (parte a, puerta de persona en confiar) y TASK-249 (parte b, aviso del hook y adenda F1-8); plan de 110 min con troceo recomendado"
 plan_aprobado: false
 rama: "fix/task-247-tc2-confiar-exige-a-la-persona-o-el-hook"
 asignado_a: null
@@ -53,3 +53,4 @@ Cerrar el hueco de que un agente vuelva a confiar verificacion.comando por su cu
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-22T16:07:53Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T16:15:58Z | descartar | automatico | agente | 0.1.0-rc.1 |
