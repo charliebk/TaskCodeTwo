@@ -18,7 +18,9 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
+use crate::config::Tarifa;
 use crate::grafo::Fase;
+use crate::metricas::coste::{self, CosteProyecto, CosteTarea, Fuente, Tarifas};
 use crate::metricas::{FASES_TOKENS, Fila};
 use crate::plataforma::Personas;
 use crate::situacion::{self, Situacion};
@@ -68,6 +70,9 @@ pub struct Entrada<'a> {
     pub cierres: &'a BTreeMap<String, String>,
     /// Personas de la base, para los asignados heredados.
     pub personas: &'a Personas,
+    /// Clave `tarifas` de la configuracion (`Config::tarifas`): sustituye,
+    /// modelo a modelo, a las tarifas publicas (F11-3b, TASK-243).
+    pub tarifas: &'a BTreeMap<String, Tarifa>,
     /// Avisos de la lectura que `situacion` no conoce (restos de la 0.16,
     /// cierres sin leer...).
     pub avisos: Vec<Aviso>,
@@ -86,6 +91,8 @@ pub struct Panel {
     pub modo: &'static str,
     /// Las tareas legibles, en orden de ID.
     pub tareas: Vec<Tarea>,
+    /// Coste del proyecto: la suma de los de sus tareas (F11-3b).
+    pub coste: CosteRaiz,
     /// Cuantas hay en cada una de las cinco etapas.
     pub por_estado: Vec<PorEstado>,
     /// En diseno, curso o revision, en el orden de trabajo.
@@ -204,6 +211,110 @@ pub struct Tarea {
     pub tokens: Tokens,
     /// Fechas de alta, inicio y cierre.
     pub fechas: Fechas,
+    /// Coste equivalente a precio de API (F11-3b).
+    pub coste: Coste,
+}
+
+/// `coste` de una tarea (ADR F11-1, adenda TASK-243): lo calcula
+/// `metricas::coste` al leer; aqui solo se serializa. Es el equivalente a
+/// precio de API publico (`equivalente_api` siempre `true`), no un gasto.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Coste {
+    /// Siempre `true`: el importe no es lo que se pago.
+    pub equivalente_api: bool,
+    /// µUS$ (suma de las fases con importe); `null` si ninguna lo tiene.
+    pub usd_micro: Option<u64>,
+    /// Todas las fases con tokens tienen importe.
+    pub completo: bool,
+    /// Completo y todas las fases exactas.
+    pub exacto: bool,
+    /// `publica:AAAA-MM-DD` o `config`.
+    pub fuente_tarifa: String,
+    /// Las fases con tokens (sin `operaciones_git`).
+    pub fases: Vec<CosteDeFase>,
+    /// Avisos `<fase>:<codigo>`.
+    pub avisos: Vec<String>,
+}
+
+/// Una fase dentro de [`Coste`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CosteDeFase {
+    /// Fase de [`FASES_TOKENS`].
+    pub fase: &'static str,
+    /// µUS$; `null` si no se sostiene.
+    pub usd_micro: Option<u64>,
+    /// Las filas cuadran con el total y el modelo es el usado y exacto.
+    pub exacto: bool,
+    /// Hay tokens sin reparto (solo total).
+    pub estimado: bool,
+    /// Origen de la tarifa; `null` si no hubo.
+    pub fuente_tarifa: Option<String>,
+    /// Codigos de por que no hay importe o no es exacto.
+    pub avisos: Vec<String>,
+}
+
+impl Coste {
+    fn de(c: &CosteTarea) -> Self {
+        Self {
+            equivalente_api: true,
+            usd_micro: c.usd_micro,
+            completo: c.completo,
+            exacto: c.exacto,
+            fuente_tarifa: c.fuente.texto(),
+            fases: c
+                .fases
+                .iter()
+                .map(|f| CosteDeFase {
+                    fase: f.fase,
+                    usd_micro: f.usd_micro,
+                    exacto: f.exacto,
+                    estimado: f.estimado,
+                    fuente_tarifa: f.fuente.map(Fuente::texto),
+                    avisos: f.avisos.clone(),
+                })
+                .collect(),
+            avisos: c.avisos.clone(),
+        }
+    }
+}
+
+/// `coste` de la raiz: la suma de las tareas, sin recalcular desde tokens.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CosteRaiz {
+    /// Siempre `true`.
+    pub equivalente_api: bool,
+    /// µUS$; `null` si ninguna tarea tiene importe.
+    pub usd_micro: Option<u64>,
+    /// Todas las tareas con tokens tienen todo su importe.
+    pub completo: bool,
+    /// Alguna tarea con tokens y todas exactas.
+    pub exacto: bool,
+    /// `publica:AAAA-MM-DD` o `config`.
+    pub fuente_tarifa: String,
+}
+
+impl CosteRaiz {
+    fn de(c: &CosteProyecto) -> Self {
+        Self {
+            equivalente_api: true,
+            usd_micro: c.usd_micro,
+            completo: c.completo,
+            exacto: c.exacto,
+            fuente_tarifa: c.fuente.texto(),
+        }
+    }
+}
+
+/// El coste de una tarea sin fila de metricas: nada que valorar.
+fn coste_sin_fila() -> CosteTarea {
+    CosteTarea {
+        fases: Vec::new(),
+        usd_micro: None,
+        completo: true,
+        exacto: false,
+        fuente: Fuente::Publica,
+        avisos: Vec::new(),
+    }
 }
 
 /// Cuantas tareas hay en un estado.
@@ -297,6 +408,9 @@ pub fn componer(e: &Entrada<'_>) -> Panel {
     for f in e.filas {
         fila_de.entry(f.id.as_str()).or_insert(f);
     }
+    let tarifas = Tarifas::nuevas(e.tarifas);
+    // Los CosteTarea de cada tarea: el de la raiz es su suma (criterio 3).
+    let mut costes: Vec<CosteTarea> = Vec::new();
     let mut vistos = std::collections::BTreeSet::new();
     let mut tareas: Vec<Tarea> = s
         .fichas
@@ -315,6 +429,10 @@ pub fn componer(e: &Entrada<'_>) -> Panel {
                 .then(|| e.cierres.get(id))
                 .flatten()
                 .map(|l| format!("@{l}"));
+            // Reutiliza `metricas::coste` (Regla 4D): aqui no se calcula.
+            let de_coste = fila.map_or_else(coste_sin_fila, |x| coste::de_tarea(&tarifas, x));
+            let json_coste = Coste::de(&de_coste);
+            costes.push(de_coste);
             Tarea {
                 id: id.to_owned(),
                 titulo: f.titulo.clone(),
@@ -337,6 +455,7 @@ pub fn componer(e: &Entrada<'_>) -> Panel {
                     inicio: fila.and_then(|x| x.inicio.clone()),
                     cierre: fila.and_then(|x| x.cierre.clone()),
                 },
+                coste: json_coste,
             }
         })
         .collect();
@@ -388,6 +507,7 @@ pub fn componer(e: &Entrada<'_>) -> Panel {
         siguiente: s.listas.first().cloned(),
         bloqueadas,
         hitos: hitos_de(s, &tareas),
+        coste: CosteRaiz::de(&coste::de_proyecto(&costes)),
         tareas,
         avisos,
     }

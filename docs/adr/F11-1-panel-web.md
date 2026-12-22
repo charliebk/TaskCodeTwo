@@ -405,3 +405,23 @@ Decisiones:
 9. **Paridad con Topoplanet** (criterio 2): el total son las no descartadas y terminadas y pendientes salen de `estado:`, como `calculos.rs` y `lectura.rs` de su panel (`estado: descartada` ni aparece ni cuenta). El test `paridad_con_topoplanet` lee `tareas/*/tarea.md` del disco de una copia congelada (clon con `git worktree add tareas origin/taskcodetwo/tareas`) y lo compara con lo que lee tc2 de la rama de estado; va `#[ignore]` mientras no haya copia y se ejecuta con `TC2_COPIA_TOPOPLANET=<copia>` (comando en el propio test).
 
 Medido el 2026-12-21 sobre una copia de Topoplanet (sha `feff5953`, 1200 tareas, ninguna descartada): `tc2 panel --json` tarda unos 10 s en frío y da 1200 tareas (1131 planificadas y 69 terminadas), las mismas que su panel; el dato justifica la caché por (sha de la rama de estado, sha de `develop`) de la decisión 5 y sirve de línea base para F11-4.
+
+## Adenda TASK-243 (F11-3b): `coste` en `tc2 panel --json`
+
+- Estado: **aceptada** (2026-12-22; decidida con «lo recomendado» en modo automático, para que Carlos la vea)
+- Tarea: TASK-243 (parte b de la TASK-131; la parte a, el cálculo, es la TASK-242 y su adenda en `F1-11-extensiones-declaradas.md`). Fija los nombres de `coste`, que el contrato reservaba a F11-3. Es **solo aditivo** sobre el contrato v1: `version` sigue en `1` y no cambia ningún campo anterior (`tokens` incluido).
+
+| Campo | Contenido | Módulo dueño |
+|---|---|---|
+| `tareas[].coste` | `{equivalente_api, usd_micro, completo, exacto, fuente_tarifa, fases[], avisos[]}`; `fases[]` = `{fase, usd_micro, exacto, estimado, fuente_tarifa, avisos[]}` solo para las fases con tokens (nunca `operaciones_git`, que son bytes) | `metricas::coste::de_tarea`; `panel::datos` solo lo serializa |
+| `coste` (raíz) | `{equivalente_api, usd_micro, completo, exacto, fuente_tarifa}`: la suma de los de las tareas | `metricas::coste::de_proyecto` |
+
+Decisiones:
+
+1. **`usd_micro` en lugar del `usd` de la tabla del contrato** (fila `coste`, línea 99): es un entero en micro-dólares (µUS$), sin `f64`, y el nombre lleva la unidad. **`equivalente_api` vale siempre `true`**: el importe es el precio público de API de los tokens, no lo que nadie ha pagado (una suscripción no paga por token). La página no debe llamarlo «gasto».
+2. **Lo que no se sabe sale `null`, nunca 0**: un alias (`sonnet`), `MIXTO`, un modelo sin tarifa, tokens sin reparto (0.16) o sin modelo dan `usd_micro: null` y su código en `avisos` (`<fase>:<codigo>`). Por eso las tareas de la 0.16 que solo anotan un alias salen sin dinero salvo que la configuración declare esa tarifa (consecuencia aceptada de la regla de honestidad).
+3. **`completo`**: todas las fases con tokens tienen importe (si no, `usd_micro` de la tarea es una suma parcial). **`exacto`**: completo y todas las fases con las cuatro celdas que cuadran con el total, modelo usado y sin escritura de caché (ver la cabecera de `metricas::coste`). La raíz es `completo` si lo son todas las tareas y `exacto` si hay alguna con tokens y todas lo son.
+4. **`fuente_tarifa`** (por tarea, por fase y en la raíz): `publica:AAAA-MM-DD` (la fecha de las cifras de `TARIFAS_PUBLICAS`) o `config` si alguna fase usó la clave `tarifas` de `origin/develop`. Una tarifa de hoy recalcula las tareas cerradas: la fecha lo deja visible.
+5. **La raíz suma, no recalcula**: es la suma de los `usd_micro` de las tareas (que son la suma de sus fases, redondeadas una vez por fase). Puede diferir unos µUS$ de valorar todo junto; F11-5 no debe recalcular en JavaScript.
+6. **Lectura de la configuración**: `panel_de` lee `tarifas` con `config::de_base_o_suelo`: sin base ni configuración, solo las públicas; una configuración que no vale hace fallar `tc2 panel` (falla cerrado, como el resto de órdenes; decisión del plan). `GET /api/v1/panel` llama al mismo `panel_de` en cada petición (hoy sin caché), así que ve la configuración de `origin/develop` tal como esté tras el último `fetch`; si F11-4 añade una caché, su clave debe incluir la configuración.
+7. **No incluido** (F11-5): coste medio por terminada y coste por día (`por_dia[]`), que se calculan sobre estos mismos importes.
