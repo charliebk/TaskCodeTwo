@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-197-valor-por-defecto-de-confianza-incluye-i"
@@ -64,6 +64,15 @@ Revision por pares (rust-wasm-reviewer):
 - No verificado: la rama unix (`sh`) y macOS de los tests; el presupuesto de 1 s del hook.
 - Fuera de alcance: que `tc2 confiar` no exija a la persona (TASK-247).
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 65 | 90 | 25 | 0.28 | 0.72 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 73 | 90 | 17 | 0.19 | 0.81 |
+| total | 141 | 180 | 39 | 0.22 | 0.78 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -72,3 +81,4 @@ Revision por pares (rust-wasm-reviewer):
 | 2026-12-22T07:22:46Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-22T08:11:10Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T10:55:26Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T14:46:02Z | finish | automatico | persona | 0.1.0-rc.1 |

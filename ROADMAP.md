@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en diseño), TASK-197 (en revisión), TASK-198 (en curso), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
-- **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238
+- **En marcha:** TASK-194 (en diseño), TASK-198 (en curso), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
+- **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238, TASK-247
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
 
@@ -58,9 +58,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | @charliebk | H0 | — |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -161,12 +159,11 @@ flowchart TD
 
 ## H0
 
-92 de 102 terminadas.
+93 de 102 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 244 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | en diseño | — |
-| 251 | TASK-197 | Valor por defecto de confianza_incluye (IMP-2 de TASK-190) | — | en revisión | @charliebk |
 | 252 | TASK-198 | Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR | — | en curso | @charliebk |
 | 254 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
 | 266 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
@@ -174,12 +171,11 @@ flowchart TD
 | 278 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
 | 279 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 | 280 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
-| 282 | TASK-247 | tc2 confiar exige a la persona o el hook muestra cambiado | TASK-197 | espera a TASK-197 | — |
+| 282 | TASK-247 | tc2 confiar exige a la persona o el hook muestra cambiado | TASK-197 | lista para empezar | — |
 
 ```mermaid
 flowchart TD
   T194["TASK-194 · primera-tarea.sh: MENORES de la revision de TASK-071a"]:::marcha
-  T197["TASK-197 · Valor por defecto de confianza_incluye (IMP-2 de TASK-190)"]:::marcha
   T198["TASK-198 · Mensajes de tc2 para la persona: finish sin workflow, ayuda de identidad y plan, URL del PR"]:::marcha
   T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::lista
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
@@ -187,8 +183,9 @@ flowchart TD
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
-  T247["TASK-247 · tc2 confiar exige a la persona o el hook muestra cambiado"]:::espera
+  T247["TASK-247 · tc2 confiar exige a la persona o el hook muestra cambiado"]:::lista
   T092["TASK-092"]:::borde
+  T197["TASK-197"]:::terminada
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
   T235["TASK-235"]:::terminada
@@ -208,7 +205,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 259.
+Total: 260.
 
 <details>
 <summary>Ver la lista</summary>
@@ -428,6 +425,7 @@ Total: 259.
 - TASK-195b — ensayo hasta finish (parte b de TASK-195) (H0)
 - TASK-196a — ADR, workflow, lint y tests en el repo (parte a de TASK-196) (H0)
 - TASK-196b — token, secreto y lote E2E real (parte b de TASK-196) (H0)
+- TASK-197 — Valor por defecto de confianza_incluye (IMP-2 de TASK-190) (H0)
 - TASK-199 — tc2 actualizar: push en verde y esperando motivo=pr (parte b de TASK-064c) (H9)
 - TASK-200a — opcion --deshacer, rechazos y extracciones (parte a de TASK-200) (H9)
 - TASK-200b — revert, congelacion y publicacion (parte b de TASK-200) (H9)
