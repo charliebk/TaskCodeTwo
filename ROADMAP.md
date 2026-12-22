@@ -161,7 +161,7 @@ flowchart TD
 
 ## H0
 
-93 de 103 terminadas.
+93 de 104 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -175,6 +175,7 @@ flowchart TD
 | 280 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
 | 282 | TASK-247 | tc2 confiar exige a la persona o el hook muestra cambiado | TASK-197 | en diseño | — |
 | 283 | TASK-248 | Confiar exige a la persona (parte a de TASK-247) | — | lista para empezar | — |
+| 284 | TASK-249 | Aviso del hook y adenda F1-8 de quien confia (parte b de TASK-247) | TASK-248 | espera a TASK-248 | — |
 
 ```mermaid
 flowchart TD
@@ -188,6 +189,7 @@ flowchart TD
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
   T247["TASK-247 · tc2 confiar exige a la persona o el hook muestra cambiado"]:::marcha
   T248["TASK-248 · Confiar exige a la persona (parte a de TASK-247)"]:::lista
+  T249["TASK-249 · Aviso del hook y adenda F1-8 de quien confia (parte b de TASK-247)"]:::espera
   T092["TASK-092"]:::borde
   T197["TASK-197"]:::terminada
   T209d["TASK-209d"]:::terminada
@@ -200,6 +202,7 @@ flowchart TD
   T205 --> T237
   T233 --> T238
   T197 --> T247
+  T248 --> T249
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
