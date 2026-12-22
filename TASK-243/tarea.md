@@ -48,6 +48,10 @@ Parte b de la TASK-131 (troceada por la regla de una hora; plan en tareas/TASK-1
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — f4cc9e91: helper buscado (metricas::coste::de_tarea y de_proyecto, config::de_base_o_suelo), usos buscados (panel/datos.rs y panel/mod.rs, sin calculo propio), criterios citados (C1-C4 del plan), 11 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
