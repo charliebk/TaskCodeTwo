@@ -109,7 +109,7 @@ mod tests {
     fn orden_fijo_rutas_relativas_y_sin_el_propio_manifiesto() {
         let d = arbol("orden");
         let m = calcular(&d).expect("manifiesto");
-        let pos = |s: &str| m.find(&format!("\"{s}\"")).unwrap_or_else(|| panic!("{s}"));
+        let pos = |s: &str| m.find(&format!("\"{s}\"")).expect(s);
         assert!(pos("index.html") < pos("package-lock.json"));
         assert!(pos("package-lock.json") < pos("package.json"));
         assert!(pos("src/a.vue") < pos("src/b.js") && pos("src/b.js") < pos("src/sub/c.css"));
