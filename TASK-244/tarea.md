@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-244-f11-9a-bandeja-pendiente-de-ti-en-tc2"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: [], regla: null, reglas: ["M05", "S09", "S11", "S12", "S14"], senales: ["puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:crates/tc2/src/auto/fase.rs", "desviacion:crates/tc2/src/auto/mod.rs", "desviacion:crates/tc2/src/panel/mod.rs", "desviacion:docs/adr/F11-1-panel-web.md"]}
 estimacion:
   calculada: "2026-12-21T20:34:08Z"
   nivel: "carril+complejidad"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-21"
-actualizado: "2026-12-21"
+actualizado: "2026-12-22"
 dependencias: ["TASK-240"]
 ---
 ## Objetivo
@@ -59,3 +59,4 @@ Parte a de la TASK-223 (troceada por la regla de una hora; plan en tareas/TASK-2
 | 2026-12-21T19:37:09Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T19:38:16Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T20:34:08Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T01:10:30Z | review | automatico | agente | 0.1.0-rc.1 |
