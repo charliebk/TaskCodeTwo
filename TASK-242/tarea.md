@@ -52,6 +52,7 @@ Parte a de la TASK-131 (troceada por la regla de una hora; plan en tareas/TASK-1
 ## Autorrevision
 
 - 4D — 0b6b954c: helper buscado (FilaCoste::anotada, de_base_o_suelo_con_aviso, eleccion), usos buscados (acierto.rs y estimacion/real.rs pasan a cifras()), criterios citados C1-C3, 15 tests mutados (15 en rojo)
+- 4D ronda 2 — 3eb0b208: helper buscado (total_entero de FilaCoste, TARIFAS_PUBLICAS unica), usos buscados (real.rs y metricas::coste), criterios citados (H1-H4 de la ronda 1), 7 tests mutados
 
 ## Transiciones
 
