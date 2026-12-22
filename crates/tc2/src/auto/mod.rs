@@ -53,7 +53,7 @@ use crate::revision;
 use crate::tarea::{Cuerpo, PLANIFICADA, TERMINADA, Tarea};
 use crate::toma;
 
-pub use fase::{Delegado, Observado, Paso, congelado, paso_de};
+pub use fase::{Delegado, Observado, Paso, congelado, paso_de, puerta_de};
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "auto";
@@ -180,6 +180,24 @@ fn con_rol(i: Informe, d: Delegado, r: &crate::tarea::Rol) -> Informe {
         .con("modelo", r.modelo.as_deref().unwrap_or("-"))
 }
 
+/// La rama de la tarea: la declarada o la que derivaria su alta. La usan
+/// `tc2 auto` y `tc2 panel`, para que clasifiquen igual.
+pub(crate) fn rama_de_tarea(t: &Tarea) -> String {
+    t.rama
+        .clone()
+        .unwrap_or_else(|| crate::alta::rama_de(&t.id, &t.tipo, &t.titulo))
+}
+
+/// Si el `plan-final.md` de la tarea esta redactado (existe y no es el
+/// esqueleto). `rutas` son las del estado. Lo usan `tc2 auto` y `tc2 panel`.
+pub(crate) fn plan_redactado(estado: &(impl Estado + ?Sized), t: &Tarea, rutas: &[String]) -> bool {
+    estado
+        .leer(&p::ruta_plan_final(&t.id))
+        .ok()
+        .flatten()
+        .is_some_and(|plan| !crate::plan::aprobar::es_esqueleto(&plan, t, rutas))
+}
+
 fn paso(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Result<Informe, Informe> {
     let b = e.base;
     let g = b.git;
@@ -194,17 +212,10 @@ fn paso(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Result<Informe, I
         return Ok(linea(f, (Accion::Detener, MOTIVO_TERMINADA), None));
     }
     let config = config::de_base_o_suelo(g, &principal, NOMBRE)?;
-    let rama = t
-        .rama
-        .clone()
-        .unwrap_or_else(|| crate::alta::rama_de(&t.id, &t.tipo, &t.titulo));
+    let rama = rama_de_tarea(&t);
     // 2. Lo observado: plan, worktree y ficheros de la rama.
     let rutas = vista.rutas();
-    let plan_redactado = vista
-        .leer(&p::ruta_plan_final(id))
-        .ok()
-        .flatten()
-        .is_some_and(|plan| !crate::plan::aprobar::es_esqueleto(&plan, &t, &rutas));
+    let plan_redactado = plan_redactado(&vista, &t, &rutas);
     let con_worktree = principal.join(git::CARPETA_WORKTREES).join(id).exists();
     // Sin los ficheros de la rama no se sabe si hay commits ni el carril
     // minimo: un fallo de git para (falla cerrado), no se lee como «sin

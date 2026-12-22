@@ -108,6 +108,18 @@ pub fn paso_de(o: &Observado<'_>) -> Paso {
     }
 }
 
+/// La puerta de la persona en la que espera una tarea (TASK-244, bandeja
+/// `pendiente_de_ti` del panel), sin red: `approve` es el [`Paso::Puerta`] de
+/// [`paso_de`]; `merge-pr` es la que `tras_review` da con la revision en
+/// verde, que aqui se sabe por el informe guardado del head
+/// (`revision_verde`) en una tarea en revision y sin pausa.
+pub fn puerta_de(o: &Observado<'_>, revision_verde: bool) -> Option<Fase> {
+    if let Paso::Puerta(f) = paso_de(o) {
+        return Some(f);
+    }
+    (o.estado == EN_REVISION && !o.en_pausa && revision_verde).then_some(Fase::MergePr)
+}
+
 /// La fase de la linea para un paso en `estado`.
 pub fn fase_de(p: Paso, estado: &str) -> Fase {
     match p {
@@ -250,6 +262,33 @@ mod tests {
         // TASK-209b: la revision local se delega en la fase de revision.
         assert_eq!(Delegado::Local.nombre(), "local");
         assert_eq!(fase_de(Paso::Delegar(Delegado::Local), ""), Fase::Review);
+    }
+
+    /// TASK-244: las puertas de la persona sin red. `approve` es el
+    /// `Paso::Puerta` de `paso_de`; `merge-pr`, una tarea en revision sin
+    /// pausa con el informe verde del head; nada mas es puerta.
+    #[test]
+    fn puerta_de_es_approve_o_merge_pr() {
+        let aprobar = Observado {
+            exige_plan: true,
+            ..obs(EN_DISENO)
+        };
+        assert_eq!(puerta_de(&aprobar, false), Some(Fase::Approve));
+        assert_eq!(
+            puerta_de(&obs(EN_DISENO), false),
+            None,
+            "sin plan exigido no hay puerta"
+        );
+        assert_eq!(puerta_de(&obs(EN_REVISION), true), Some(Fase::MergePr));
+        assert_eq!(puerta_de(&obs(EN_REVISION), false), None);
+        let pausada = Observado {
+            en_pausa: true,
+            ..obs(EN_REVISION)
+        };
+        assert_eq!(puerta_de(&pausada, true), None);
+        for estado in [PLANIFICADA, EN_CURSO, TERMINADA, DESCARTADA] {
+            assert_eq!(puerta_de(&obs(estado), true), None, "{estado}");
+        }
     }
 
     fn fila(modo: &str, version: &str) -> Transicion<'static> {
