@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-242",
+  "pr": 21,
+  "sha": "3eb0b208e188cf82eae2cbe7901b040da49b5059",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 1; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 3 | 1 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R2-1",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F1-11-extensiones-declaradas.md",
+        "linea": 985,
+        "descripcion": "Falta el salto de linea antes de las vinetas Honestidad (985) y Configuracion invalida (1004): quedan pegadas al parrafo anterior y dejan de ser elementos de la lista de la adenda.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "renderizar en Markdown las lineas 985 y 1004 de la adenda F1-11",
+          "esperado": "'- **Honestidad**' y '- **Configuracion invalida**' como vinetas propias de la lista",
+          "obtenido": "texto corrido 'hay que anadirla a mano.- **Honestidad**...' dentro del parrafo anterior"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R2-2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/metricas/coste.rs",
+        "linea": 97,
+        "descripcion": "Las tarifas de Fable 5.1, Fable 5 y las tres de Mythos no tienen test: un error de transcripcion en ellas deja los 80 tests en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        tarifa(10_000_000, 50_000_000, 1_000_000, 12_500_000),",
+          "mutacion": "        tarifa(10_000_000, 50_000_000, 100_000, 12_500_000),",
+          "test": "metricas::coste::tests::publica_por_defecto_y_la_config_sustituye_solo_su_modelo"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "R2-3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/metricas/coste.rs",
+        "linea": 124,
+        "descripcion": "claude-opus-4-5 (como claude-haiku-4-5) es el alias: el ID de los modelos anteriores a la 4.6 es el fechado, que por diseno no se valora, asi que una tarea real con Opus 4.5 sale sin-tarifa aunque el comentario diga que la fila esta.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Tarifas::nuevas(&BTreeMap::new()).resolver(\"claude-opus-4-5-20251101\")",
+          "esperado": "una tarifa, o el limite declarado en el comentario y la adenda",
+          "obtenido": "None y aviso sin-tarifa, sin que el comentario lo advierta"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
