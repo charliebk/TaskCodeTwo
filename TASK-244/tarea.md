@@ -46,7 +46,15 @@ Parte a de la TASK-223 (troceada por la regla de una hora; plan en tareas/TASK-2
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementada la bandeja `pendiente_de_ti` en `tc2 panel --json`: lista las tareas paradas en una puerta de la persona (`approve` y `merge-pr`) con `desde` (ultima transicion), clasificadas con `auto::fase::puerta_de` y las funciones comunes `auto::plan_redactado` y `auto::rama_de_tarea`, que usan tanto `auto::paso` como el panel (sin otra logica). Solo lectura y sin red. Adenda al ADR F11-1 con el campo y sus falsos negativos conocidos (check verde en CI sin guardar, rama solo remota).
+
+Verificacion `tc2 verificar --perfil rapida` en verde (3171 s, sobre aa07b958); la verificacion 1 salio roja por un test inestable ajeno (friccion 28) y la 2 verde. Mutantes: 4 en la implementacion y 2 en la ronda 2, todos caen.
+
+Revision por pares (rust-wasm-reviewer):
+- Ronda 1 rojo: R1-dup-plan-redactado IMPORTANTE (copia de la deduccion de plan redactado de auto en el panel), R1-desde-sin-comprobar IMPORTANTE (asercion siempre cierta sobre `desde`), R1-esqueleto-sin-test MENOR. Corregidos en bc4133cd y aa07b958.
+- Ronda 2 verde, sin hallazgos nuevos. Aceptados sin corregir (ciclo corto):
+  - R1-aviso-config-espurio: `config_no_leida` sale tambien con sin-base o sin-config (el suelo normal, que auto acepta sin aviso) y es un codigo de `avisos[]` que el ADR no lista.
+  - R1-exige-plan-sin-congelado: `exige_plan` solo mira el carril declarado; sin modo congelado o sin roles `auto` se detiene y el panel muestra la puerta `approve` (falso positivo posible).
 
 ## Autorrevision
 
