@@ -36,10 +36,10 @@ pub fn buscar(ruta: &str) -> Option<&'static Recurso> {
 /// cualquier carga real; este control lo hace visible antes de embeber.
 pub fn carga_externa(texto: &str) -> Option<String> {
     const INICIOS: [&str; 6] = ["src=", "href=", "url(", "import", "fetch(", "from"];
-    const DESTINOS: [&str; 3] = ["http://", "https://", "//"];
+    const DESTINOS: [&str; 5] = ["http://", "https://", "ws://", "wss://", "//"];
     for inicio in INICIOS {
         for (i, _) in texto.match_indices(inicio) {
-            let resto = texto[i + inicio.len()..].trim_start_matches([' ', '"', '\'', '`']);
+            let resto = texto[i + inicio.len()..].trim_start_matches([' ', '(', '"', '\'', '`']);
             if DESTINOS.iter().any(|d| resto.starts_with(d)) {
                 return Some(texto[i..].chars().take(60).collect());
             }
@@ -84,6 +84,24 @@ mod tests {
         assert!(buscar("/manifiesto.json").is_none());
     }
 
+    /// Criterio 2: ningun fichero de `web/dist` queda fuera de la tabla (un
+    /// chunk que vite emitiera daria 404) ni la tabla apunta a uno que falte.
+    #[test]
+    fn el_dist_y_la_tabla_tienen_los_mismos_ficheros() {
+        let mut en_dist: Vec<String> = std::fs::read_dir(web().join("dist"))
+            .expect("dist")
+            .map(|e| e.expect("entrada").file_name().to_string_lossy().into_owned())
+            .filter(|n| n != distribucion::manifiesto::FICHERO)
+            .collect();
+        en_dist.sort();
+        let mut en_tabla: Vec<String> = RECURSOS
+            .iter()
+            .map(|(r, _, _)| if *r == "/" { "index.html" } else { &r[1..] }.to_owned())
+            .collect();
+        en_tabla.sort();
+        assert_eq!(en_dist, en_tabla);
+    }
+
     /// Criterio 1: el indice carga la app, el bundle trae las dos pestanas, el
     /// selector de tema y los textos es/en, y la CSS el tema del sistema y el
     /// forzado claro/oscuro.
@@ -92,6 +110,17 @@ mod tests {
         let html = texto("/");
         assert!(html.contains("/app.js") && html.contains("/app.css"));
         let js = texto("/app.js");
+        // Lo que solo existe si la pestana y su componente estan montados (los
+        // textos "Dashboard"/"Planificación" vienen de i18n y no lo prueban).
+        for id in ["pestana-dashboard", "pestana-planificacion"] {
+            assert!(js.contains(id), "boton {id}");
+        }
+        for id in ["dashboard", "planificacion"] {
+            let con_id = ["\"", "'", "`"]
+                .iter()
+                .any(|q| js.contains(&format!("id:{q}{id}{q}")));
+            assert!(con_id, "componente con id {id}");
+        }
         assert!(js.contains("Dashboard") && js.contains("Planificación"));
         assert!(js.contains("Planning") && js.contains("selector-tema"));
         assert!(js.contains("data-tema") && js.contains("localStorage"));
@@ -123,6 +152,8 @@ mod tests {
         assert!(carga_externa("a{background:url(http://x/y.png)}").is_some());
         assert!(carga_externa(r#"import"https://x/m.js""#).is_some());
         assert!(carga_externa(r#"fetch("//otro/api")"#).is_some());
+        assert!(carga_externa(r#"import("https://cdn.x/m.js")"#).is_some());
+        assert!(carga_externa(r#"new WebSocket(src="wss://x/s")"#).is_some());
         assert!(carga_externa(r#"var n="http://www.w3.org/2000/svg""#).is_none());
         assert!(carga_externa(r#"href="/app.css""#).is_none());
     }
