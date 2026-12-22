@@ -461,7 +461,7 @@ auditoría externa): `tc2 confiar` se niega, sin guardar nada, si la orden no
 nombra por ruta ningún fichero versionado que se ejecute (solo datos como `.md` o `.json`, o nada) y no hay
 `confianza_incluye` (`motivo=sin-ejecutable`: `cargo xtask`, `python -m x`,
 `npm test` o `sh chequeo README.md`), o si `confianza_incluye` no casa con
-ningún fichero (`motivo=cierre-vacio`, con `globs-sin-ficheros=`). Una
+ningún fichero y el cierre queda vacío (`motivo=cierre-vacio`, con `globs-sin-ficheros=`). Una
 confianza que guardó una versión anterior en ese caso deja de valer
 (`confianza=cambiado`). Para esas órdenes se declaran en `confianza_incluye`
 los ficheros que ejecutan (p. ej. `xtask/**` y `Cargo.lock`).
@@ -576,7 +576,17 @@ versionado cuyo nombre lleve un carácter que el tokenizador no junta
 literalmente en la orden o en el texto de un fichero del cierre, se siga o
 no la ruta: puede sumar de más a la huella, nunca dejar fuera uno nombrado.
 Si el repo tiene scripts así, los textos del cierre se releen (sin
-rehashear) también en caliente. En Windows y macOS las rutas se
+rehashear) también en caliente. Por defecto, y **además** de lo que declare
+`confianza_incluye` (TASK-197, IMP-2 de TASK-190), cada token de la **orden**
+sin forma de ruta (sin `.` ni `/`; un `./` o `.\` inicial se ignora) entra con
+los scripts **de la raíz** que se llaman así sin extensión (los de `SCRIPT` y
+los que `cmd` prueba por `PATHEXT`: `.com`, `.exe`, `.vbs`, `.vbe`, `.jse`,
+`.wsf`, `.wsh`, `.msc`; con `.\chequeo`, `chequeo.exe` se ejecuta antes que
+`chequeo.bat`): `python -m chequeo` suma `chequeo.py`. Nunca carpetas ni scripts de carpetas (`src`,
+`test` no meten el código bajo prueba), y solo desde la orden, no desde el
+texto de los scripts. No basta para confiar: `sh chequeo` sigue dando
+`sin-ejecutable`. Una confianza cuyo cierre crece así da `cambiado` y se
+vuelve a confiar una vez. En Windows y macOS las rutas se
 comparan sin distinguir mayúsculas. Los globs de `confianza_incluye` admiten
 `./` al principio y siguen la misma regla de mayúsculas; un glob que no
 compila es error de la configuración (no se confía ni se ejecuta nada) y uno
@@ -587,12 +597,16 @@ o en `avisos_persona` con `--json`).
 **Límites** (F1-8, decisión 5), riesgos residuales aceptados:
 
 - No entra en el cierre el código al que se llega por herramientas
-  (`build.rs`, tests, dependencias) ni lo que se carga por nombre de módulo y
-  no por ruta; eso se declara en `confianza_incluye`. Si la orden no nombra
-  ningún fichero ejecutable, `confiar` exige declararlo (arriba); si nombra
-  uno, lo demás que ejecute sigue siendo responsabilidad de quien confía:
-  `python -m chequeo tools/otro.bat` se confía con `tools/otro.bat` en el
-  cierre y sin `chequeo.py` (heurística, no análisis de la orden).
+  (`build.rs`, tests, dependencias) ni lo que se carga por nombre de módulo
+  desde una carpeta o paquete (`python -m pkg.sub`, `chequeo/__main__.py`,
+  `cargo xtask`); eso se declara en `confianza_incluye`. Si la orden no nombra
+  ningún fichero ejecutable, `confiar` exige declararlo (arriba). El nombre
+  desnudo que sí es un script de la raíz (`python -m chequeo` → `chequeo.py`)
+  entra por defecto (TASK-197, arriba): `python -m chequeo tools/otro.bat` se
+  confía con `tools/otro.bat` y `chequeo.py` en el cierre. Una palabra de la
+  orden que case por azar con un script de la raíz (`cargo test` con un
+  `test.bat`) suma ese script a la huella, pero no cuenta para `cierre-vacio`:
+  un glob de `confianza_incluye` mal escrito sigue dando `cierre-vacio`.
 - Solo cuentan los ficheros **versionados**: un script sin versionar o
   ignorado que la orden llame se ejecuta sin entrar en la huella.
 - Un enlace simbólico a fichero se hashea por su destino; un enlace a

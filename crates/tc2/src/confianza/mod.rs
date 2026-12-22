@@ -251,7 +251,7 @@ pub fn confiar(
 /// Por que el cierre de `orden` no cubre lo que ejecuta (TASK-190, N1):
 /// `sin-ejecutable` si no hay `confianza_incluye` y la orden no nombra por
 /// ruta ningun fichero versionado que no sea de datos; `cierre-vacio` si, con
-/// `confianza_incluye`, no entra ningun fichero. `None` si lo cubre (con el
+/// `confianza_incluye`, no entra ningun fichero sin contar los que casa por\n/// nombre de modulo (`Cierre::vacio_sin_modulos`, TASK-197). `None` si lo cubre (con el
 /// limite de F1-8: lo que se llega por herramientas se declara aparte).
 fn insuficiente(
     repo: &Repo,
@@ -261,7 +261,7 @@ fn insuficiente(
 ) -> Option<&'static str> {
     if incluye.is_empty() && !cierre::nombra_ejecutable(&repo.indice, orden) {
         Some("sin-ejecutable")
-    } else if cierre.ficheros.is_empty() {
+    } else if cierre.vacio_sin_modulos {
         Some("cierre-vacio")
     } else {
         None

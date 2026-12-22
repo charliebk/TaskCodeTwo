@@ -893,6 +893,7 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
         (orden.to_owned(), None, "sin-ejecutable"),
         (format!("{orden} README.md"), None, "sin-ejecutable"),
         (orden.to_owned(), Some("noexiste/**"), "cierre-vacio"),
+        ("echo hola".to_owned(), Some("noexiste/**"), "cierre-vacio"),
     ];
     for (comando, incluye, motivo) in &rechazos {
         escribir(
@@ -974,6 +975,136 @@ fn una_orden_que_nombra_un_fichero_no_de_datos_se_confia() {
             volcado(&o)
         );
     }
+}
+
+/// TASK-197, criterio 2 de TASK-190: el cierre por modulo es estrecho. Tras
+/// confiar una orden que ejecuta `chequeo` por nombre y nombra otro script,
+/// un cambio en un fichero que la orden no nombra (`src/lib.rs`) deja
+/// `confiado` y la verificacion corre sin volver a confiar; el cambio del
+/// modulo si da `cambiado`.
+#[test]
+fn un_cambio_fuera_del_cierre_por_modulo_no_pide_volver_a_confiar() {
+    let c = Caso::nuevo("verificar-cierre-por-modulo");
+    let (orden, fichero, shell) = orden_por_nombre();
+    let otro = if cfg!(windows) {
+        "tools/otro.bat"
+    } else {
+        "tools/otro.sh"
+    };
+    let orden = format!("{orden} {otro}");
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-CONFIADA"));
+    escribir(
+        &c.repo,
+        otro,
+        if cfg!(windows) {
+            "@exit /b 0\r\n"
+        } else {
+            "exit 0\n"
+        },
+    );
+    escribir(&c.repo, "src/lib.rs", "// uno\n");
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(&orden, shell, None),
+    );
+    commitear(&c, "base");
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "ficheros").as_deref(),
+        Some("2"),
+        "{}",
+        volcado(&o)
+    );
+
+    escribir(&c.repo, "src/lib.rs", "// dos\n");
+    commitear(&c, "cambia el codigo bajo prueba");
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("confiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(c.se_ejecuto(), "la orden confiada no se ejecuto");
+
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-NUEVA"));
+    commitear(&c, "cambia el modulo");
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("cambiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(!c.se_ejecuto(), "se ejecuto el modulo cambiado");
+}
+
+/// Ronda 1 de TASK-197, H1: una palabra de la orden que casa por azar con un
+/// script de la raiz (`cargo test` con `test.bat`) no salva un glob de
+/// `confianza_incluye` mal escrito (`xtsk/**` por `xtask/**`): `cierre-vacio`.
+#[test]
+fn una_palabra_que_casa_con_un_script_no_salva_un_glob_mal_escrito() {
+    let c = Caso::nuevo("verificar-glob-con-errata");
+    let shell = if cfg!(windows) { "cmd" } else { "sh" };
+    let script = if cfg!(windows) { "test.bat" } else { "test.sh" };
+    escribir(&c.repo, script, &cuerpo_chequeo("X"));
+    escribir(&c.repo, "xtask/main.rs", "fn main() {}\n");
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden("cargo test", shell, Some("xtsk/**")),
+    );
+    commitear(&c, "glob con errata");
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "motivo").as_deref(),
+        Some("cierre-vacio"),
+        "{}",
+        volcado(&o)
+    );
+}
+
+/// Ronda 1 de TASK-197, H5: `cmd` resuelve `.\chequeo` por `PATHEXT` y prueba
+/// `.exe` antes que `.bat`: un PR que anade `chequeo.exe` cambia el cierre.
+#[test]
+fn anadir_un_ejecutable_homonimo_del_modulo_da_cambiado() {
+    let c = Caso::nuevo("verificar-pathext");
+    let (orden, fichero, shell) = orden_por_nombre();
+    let otro = if cfg!(windows) {
+        "tools/otro.bat"
+    } else {
+        "tools/otro.sh"
+    };
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-CONFIADA"));
+    escribir(
+        &c.repo,
+        otro,
+        if cfg!(windows) {
+            "@exit /b 0\r\n"
+        } else {
+            "exit 0\n"
+        },
+    );
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(&format!("{orden} {otro}"), shell, None),
+    );
+    commitear(&c, "base");
+    c.confiar();
+    escribir(&c.repo, "chequeo.exe", "MZ-del-pr");
+    commitear(&c, "el PR anade chequeo.exe");
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("cambiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(!c.se_ejecuto(), "se ejecuto con un chequeo.exe nuevo");
 }
 
 /// TASK-190, criterio 2 en una maquina ya expuesta: una entrada que guardo
