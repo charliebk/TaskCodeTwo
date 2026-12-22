@@ -46,6 +46,10 @@ Parte a de TASK-247: tc2 confiar solo lo lanza la persona (Quien::Persona, como 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 59f6e6e4: helper buscado (sin_persona en plan, conexion, espejo; exigir_persona nuevo en identidad), usos buscados (plan migrado; conexion, credenciales y espejo de seguimiento), criterios citados C1 de TASK-247, 5 tests mutados (2 mutaciones)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
