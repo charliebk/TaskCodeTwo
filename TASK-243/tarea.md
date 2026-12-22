@@ -58,6 +58,7 @@ Revision por pares (rust-wasm-reviewer), ronda 1 verde. MENOR aceptados sin corr
 ## Autorrevision
 
 - 4D — f4cc9e91: helper buscado (metricas::coste::de_tarea y de_proyecto, config::de_base_o_suelo), usos buscados (panel/datos.rs y panel/mod.rs, sin calculo propio), criterios citados (C1-C4 del plan), 11 tests mutados
+- 4D ronda 2 — d4202326: helper buscado (tc2 actualizar-rama), usos buscados (contrato_v1_solo_crece_de_forma_aditiva de TASK-244 frente a coste de TASK-243), criterios citados (criterio 3 de TASK-244 y contrato aditivo de TASK-243), 0 tests mutados (solo integracion)
 
 ## Transiciones
 
