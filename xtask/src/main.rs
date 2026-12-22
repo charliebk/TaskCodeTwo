@@ -24,12 +24,16 @@
 //!   defecto `v<version>`), con los 6 targets y sus sha256 tomados del
 //!   `SHA256SUMS` de esa release, nunca de un build local.
 //!
+//! - `web` (TASK-241): reconstruye `crates/tc2/web/dist` y su manifiesto de
+//!   hashes; es la unica orden que necesita Node (ver `web.rs`).
+//!
 //! El resultado va en el codigo de salida: 0 verde, 1 rojo, 2 mal invocado.
 
 #[cfg(test)]
 mod instaladores;
 #[cfg(test)]
 mod lanzadores;
+mod web;
 #[cfg(test)]
 mod workflows;
 
@@ -50,7 +54,8 @@ const USO: &str = "Uso: cargo xtask verificar --perfil rapida|completa
      cargo xtask sumas <dir>
      cargo xtask comprobar-tag <tag>
      cargo xtask version
-     cargo xtask cli-lock <SHA256SUMS> [--tag <tag>]";
+     cargo xtask cli-lock <SHA256SUMS> [--tag <tag>]
+     cargo xtask web";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Perfil {
@@ -66,6 +71,7 @@ enum Orden {
     ComprobarTag(String),
     Version,
     CliLock { sumas: PathBuf, tag: String },
+    Web,
 }
 
 fn main() -> ExitCode {
@@ -92,6 +98,7 @@ fn main() -> ExitCode {
             println!("{VERSION}");
             Ok(())
         }
+        Orden::Web => raiz_workspace().and_then(|raiz| web::construir(&raiz)),
         Orden::CliLock { sumas, tag } => std::fs::read_to_string(&sumas)
             .map_err(|e| format!("{}: {e}", sumas.display()))
             .and_then(|texto| dist::cli_lock(&tag, VERSION, &texto))
@@ -125,6 +132,7 @@ fn leer_orden(args: &[String]) -> Result<Orden, String> {
         ["sumas", dir] => Ok(Orden::Sumas(PathBuf::from(dir))),
         ["comprobar-tag", tag] => Ok(Orden::ComprobarTag((*tag).to_owned())),
         ["version"] => Ok(Orden::Version),
+        ["web"] => Ok(Orden::Web),
         ["cli-lock", sumas] => Ok(Orden::CliLock {
             sumas: PathBuf::from(sumas),
             tag: format!("v{VERSION}"),
@@ -606,6 +614,8 @@ mod tests {
             Ok(Orden::ComprobarTag("v1.0.0".to_owned()))
         );
         assert_eq!(leer_orden(&v(&["version"])), Ok(Orden::Version));
+        assert_eq!(leer_orden(&v(&["web"])), Ok(Orden::Web));
+        assert!(leer_orden(&v(&["web", "--perfil"])).is_err());
         assert_eq!(
             leer_orden(&v(&["cli-lock", "dist/SHA256SUMS"])),
             Ok(Orden::CliLock {

@@ -1,5 +1,5 @@
-//! El servidor local de `tc2 panel` (ADR F11-1, Â«Modo lecturaÂ» y Â«Puerto y
-//! reutilizacionÂ»; TASK-240): `std::net` sincrono, un hilo por conexion,
+//! El servidor local de `tc2 panel` (ADR F11-1, «Modo lectura» y «Puerto y
+//! reutilizacion»; TASK-240): `std::net` sincrono, un hilo por conexion,
 //! `Connection: close`, solo `127.0.0.1`.
 //!
 //! Orden de arranque: se confirma que el directorio es un proyecto, se mira

@@ -1,4 +1,4 @@
-/* Pagina estatica del panel (TASK-240). Sin recursos externos. Tema claro por
+/* App del panel (TASK-241), desde la pagina de la TASK-240. Sin recursos externos. Tema claro por
    defecto; oscuro con `prefers-color-scheme` o con el selector. */
 :root {
   color-scheme: light;
@@ -93,4 +93,35 @@ body {
 
 .vacio {
   color: var(--suave);
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.tareas {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.tareas caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.4rem;
+}
+
+.tareas th,
+.tareas td {
+  text-align: left;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--borde);
 }
