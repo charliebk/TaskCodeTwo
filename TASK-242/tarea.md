@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "coste", "metricas"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-242-f11-3a-coste-por-tarea-en-metricas"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-21"
-actualizado: "2026-12-21"
+actualizado: "2026-12-22"
 dependencias: ["TASK-130", "TASK-058a"]
 ---
 ## Objetivo
@@ -63,6 +63,15 @@ Revision por pares (rust-wasm-reviewer):
 - 4D — 0b6b954c: helper buscado (FilaCoste::anotada, de_base_o_suelo_con_aviso, eleccion), usos buscados (acierto.rs y estimacion/real.rs pasan a cifras()), criterios citados C1-C3, 15 tests mutados (15 en rojo)
 - 4D ronda 2 — 3eb0b208: helper buscado (total_entero de FilaCoste, TARIFAS_PUBLICAS unica), usos buscados (real.rs y metricas::coste), criterios citados (H1-H4 de la ronda 1), 7 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 53 | 135 | 82 | 0.61 | 0.39 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 32 | 90 | 58 | 0.64 | 0.36 |
+| total | 83 | 225 | 142 | 0.63 | 0.37 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -71,3 +80,4 @@ Revision por pares (rust-wasm-reviewer):
 | 2026-12-21T16:46:06Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T19:25:21Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T22:23:00Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-22T06:11:32Z | finish | automatico | persona | 0.1.0-rc.1 |

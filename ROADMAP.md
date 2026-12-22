@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-241 (en revisión), TASK-242 (en revisión), TASK-243 (en diseño), TASK-244 (en revisión), TASK-236 (en curso · en pausa)
+- **En marcha:** TASK-241 (en revisión), TASK-243 (en diseño), TASK-244 (en revisión), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-194, TASK-197, TASK-198, TASK-205, TASK-214, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
@@ -59,7 +59,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | @charliebk | H11 | TASK-240 |
-| TASK-242 | F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros | @charliebk | H11 | TASK-130, TASK-058a |
 | TASK-244 | F11-9a Bandeja Pendiente de ti en tc2 panel --json | @charliebk | H11 | TASK-240 |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
@@ -112,14 +111,13 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-3 de 14 terminadas.
+4 de 14 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
 | 161 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-131, TASK-132, TASK-213 | espera a TASK-131 (descartada), TASK-132 (descartada), TASK-213 | — |
 | 163 | TASK-241 | F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web | TASK-240 | en revisión | @charliebk |
-| 164 | TASK-242 | F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros | TASK-130, TASK-058a | en revisión | @charliebk |
 | 165 | TASK-243 | F11-3b Coste por tarea en tc2 panel --json | TASK-242 | en diseño | — |
 | 166 | TASK-244 | F11-9a Bandeja Pendiente de ti en tc2 panel --json | TASK-240 | en revisión | @charliebk |
 | 167 | TASK-245 | F11-9b Confirmacion personal y accion de una tarea desde el panel | TASK-244 | espera a TASK-244 | — |
@@ -133,7 +131,6 @@ flowchart TD
   T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::lista
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
   T241["TASK-241 · F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web"]:::marcha
-  T242["TASK-242 · F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros"]:::marcha
   T243["TASK-243 · F11-3b Coste por tarea en tc2 panel --json"]:::marcha
   T244["TASK-244 · F11-9a Bandeja Pendiente de ti en tc2 panel --json"]:::marcha
   T245["TASK-245 · F11-9b Confirmacion personal y accion de una tarea desde el panel"]:::espera
@@ -141,20 +138,18 @@ flowchart TD
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
   T136["TASK-136 · F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"]:::espera
-  T058a["TASK-058a"]:::terminada
   T122["TASK-122"]:::terminada
   T129["TASK-129"]:::terminada
   T130["TASK-130"]:::terminada
   T131["TASK-131"]:::descartada
   T132["TASK-132"]:::descartada
   T240["TASK-240"]:::terminada
+  T242["TASK-242"]:::terminada
   T129 --> T213
   T131 --> T133
   T132 --> T133
   T213 --> T133
   T240 --> T241
-  T130 --> T242
-  T058a --> T242
   T242 --> T243
   T240 --> T244
   T244 --> T245
@@ -220,7 +215,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 255.
+Total: 256.
 
 <details>
 <summary>Ver la lista</summary>
@@ -480,6 +475,7 @@ Total: 255.
 - TASK-235 — check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) (H0)
 - TASK-239 — doctor da ok a la status line si ya esta en la configuracion de Claude (H0)
 - TASK-240 — F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica (H11)
+- TASK-242 — F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros (H11)
 
 </details>
 
