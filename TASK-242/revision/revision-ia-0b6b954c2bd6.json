@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "tarea": "TASK-242",
+  "pr": 21,
+  "sha": "0b6b954c2bd6f06b3215bb2a6858647842764d99",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 3,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/metricas/coste.rs",
+        "linea": 73,
+        "descripcion": "TARIFAS_PUBLICAS omite modelos vigentes y no retirados de la pagina oficial (Opus 5.6, Sonnet 5.6, Opus 4.5, Sonnet 4.6), aunque el comentario y la adenda F1-11 dicen que solo faltan los retirados, Fable, Mythos y Haiku 5.5; una tarea con claude-opus-5-6 sale sin importe.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Tarifas::nuevas(&BTreeMap::new()).resolver(\"claude-opus-5-6\")",
+          "esperado": "Some((Tarifa{entrada: 4000000, salida: 20000000, cache_lectura: Some(200000), cache_escritura: Some(5000000), combinada: None}, Fuente::Publica)), segun la tabla Model pricing leida el 2026-12-21",
+          "obtenido": "None, y la fase sale con el aviso sin-tarifa:claude-opus-5-6 y usd_micro None"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/estimacion/real.rs",
+        "linea": 141,
+        "descripcion": "El plan y la autorrevision dicen que estimacion/real.rs pasa a FilaCoste::cifras(), pero usa un segundo lector publico (total_entero) y cambia sin declararlo la cuenta de filas malas (total -5, +5 o mayor que 2^53).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer crates/tc2/src/estimacion/real.rs:141 en 0b6b954c: usa f.total_entero(), no f.cifras()",
+            "comparar con plan-final.md, Decisiones: FilaCoste::cifras() sustituye tambien la lectura de estimacion/real.rs:141",
+            "pasar a eventos() una fila de ## Coste con fecha valida y total -5"
+          ],
+          "fallo_esperado": "antes de TASK-242 la fila contaba como evento de coste (parse::<i64> ok); ahora suma a filas_malas, y ni el plan ni el commit lo declaran"
+        },
+        "regla_4d": "desviacion"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/metricas/coste.rs",
+        "linea": 187,
+        "descripcion": "Ningun test fija que desglose_por_fase marque como incompleta una fase con filas sin las cuatro celdas: el mutante sobrevive con los 62 tests de metricas en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            None => fase.completas = false,",
+          "mutacion": "            None => {}",
+          "test": "metricas::coste::tests::de_un_tarea_md_con_coste_y_modelos"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "rust-wasm-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/metricas/coste.rs",
+        "linea": 379,
+        "descripcion": "La rama Publica de CosteProyecto.fuente no tiene test: forzarla siempre a Config deja los tests en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        fuente: if tareas.iter().any(|t| t.fuente == Fuente::Config) {",
+          "mutacion": "        fuente: if true || tareas.iter().any(|t| t.fuente == Fuente::Config) {",
+          "test": "metricas::coste::tests::proyecto_es_la_suma_de_tareas_y_tarea_la_de_fases"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
