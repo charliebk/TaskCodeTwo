@@ -593,7 +593,10 @@ fn panel_json_da_el_coste_por_tarea_y_la_raiz() {
     assert_eq!(c["usd_micro"], 544);
     assert_eq!(c["equivalente_api"], true);
     assert_eq!(c["fuente_tarifa"], fuente.as_str());
-    assert_eq!((c["exacto"].as_bool(), c["completo"].as_bool()), (Some(true), Some(true)));
+    assert_eq!(
+        (c["exacto"].as_bool(), c["completo"].as_bool()),
+        (Some(true), Some(true))
+    );
     // Solo la fase de tokens: los bytes de git no son una fase con importe.
     let fases = c["fases"].as_array().unwrap();
     assert_eq!(fases.len(), 1, "{c}");
@@ -623,7 +626,10 @@ fn panel_json_da_el_coste_por_tarea_y_la_raiz() {
     assert_eq!(r["usd_micro"], 1088);
     assert_eq!(r["equivalente_api"], true);
     assert_eq!(r["fuente_tarifa"], fuente.as_str());
-    assert_eq!((r["completo"].as_bool(), r["exacto"].as_bool()), (Some(false), Some(false)));
+    assert_eq!(
+        (r["completo"].as_bool(), r["exacto"].as_bool()),
+        (Some(false), Some(false))
+    );
 }
 
 /// F11-3b, criterio 2: `tarifas` de la configuracion de `origin/develop`
@@ -643,7 +649,9 @@ fn la_config_sustituye_la_tarifa_y_una_invalida_falla_cerrado() {
     let repo = repo_con_coste(
         &f,
         tareas.clone(),
-        Some("---\nformato: 2\ntarifas:\n  claude-opus-5-5: {entrada: 1000000, salida: 2000000, cache_lectura: 1000000}\n"),
+        Some(
+            "---\nformato: 2\ntarifas:\n  claude-opus-5-5: {entrada: 1000000, salida: 2000000, cache_lectura: 1000000}\n",
+        ),
     );
     let (p, _) = panel(&f, &repo);
     let c = &tarea_de(&p, "TASK-010")["coste"];
