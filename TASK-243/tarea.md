@@ -55,6 +55,8 @@ Revision por pares (rust-wasm-reviewer), ronda 1 verde. MENOR aceptados sin corr
 - H2: `coste_sin_fila` no se ejecuta en los tests (`datos.rs:313`); sobrevive `completo: false`.
 - H3: una config invalida falla cerrado con `de_base_o_suelo` (`panel/mod.rs:64`), como deciden las «Decisiones tomadas» del plan, pero cualquier error de config (no solo de `tarifas`) tumba `tc2 panel` y el futuro `GET /api/v1/panel`; la politica 4D-20 (`de_base_o_suelo_con_aviso`) no falla nunca. Documentado en la adenda; lo decide Carlos.
 
+Integracion con develop (TASK-244): conflicto solo en el ADR F11-1 (se conservan las dos adendas, tc2 actualizar-rama, 7d331893) y ajuste del test contrato_v1_solo_crece_de_forma_aditiva para admitir coste (d4202326). Verificacion 3 en verde (2421 s). Ronda 2 verde, sin hallazgos; observacion MENOR aceptada: panel_de lee la config con de_base_o_suelo y puertas_de la relee con de_base_o_suelo_con_aviso (lectura duplicada con politicas distintas; se podria pasar la ya leida).
+
 ## Autorrevision
 
 - 4D — f4cc9e91: helper buscado (metricas::coste::de_tarea y de_proyecto, config::de_base_o_suelo), usos buscados (panel/datos.rs y panel/mod.rs, sin calculo propio), criterios citados (C1-C4 del plan), 11 tests mutados
