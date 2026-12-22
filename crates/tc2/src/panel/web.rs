@@ -90,7 +90,12 @@ mod tests {
     fn el_dist_y_la_tabla_tienen_los_mismos_ficheros() {
         let mut en_dist: Vec<String> = std::fs::read_dir(web().join("dist"))
             .expect("dist")
-            .map(|e| e.expect("entrada").file_name().to_string_lossy().into_owned())
+            .map(|e| {
+                e.expect("entrada")
+                    .file_name()
+                    .to_string_lossy()
+                    .into_owned()
+            })
             .filter(|n| n != distribucion::manifiesto::FICHERO)
             .collect();
         en_dist.sort();
