@@ -1,0 +1,29 @@
+## Modos de fallo, ordenados por gravedad
+- **1. El valor por defecto convierte la confianza en un sello automatico.** Si el defecto cubre todo el arbol versionado, cada edicion del agente en el worktree pasa a `confianza=cambiado`. Con `--hook`, ese estado sale con codigo 0 y no bloquea (`docs/ci/verificacion-reutilizable.md:522`), asi que la verificacion rapida deja de correr sin que nadie lo vea. La salida natural es que el agente lance `tc2 confiar verificacion.comando`, y eso nadie se lo impide: `confianza::orden` (`crates/tc2/src/confianza/mod.rs:338-364`) no pide `TC2_TOKEN_PERSONA` ni ninguna identidad de persona (leido). Despues de un `pull` hostil, ese mismo reflejo confia el codigo del PR. Es un disfraz: la regla parece mas dura y en la practica protege menos. Mitigacion: el ADR tiene que decir quien puede volver a confiar y cuantas veces se espera que pase en cada commit.
+- **2. Cerrar solo el caso con `confianza_incluye` vacio no cierra la clase de fallo.** Si el defecto solo se aplica cuando la lista esta vacia, `python -m chequeo xtask/a.bat` con `confianza_incluye: ['xtask/**']` sigue confiando sin `chequeo.py`. El criterio 1 pasaria (su caso SEG no declara nada) y la clase de IMP-2 seguiria abierta para todo repo que declare algo, este incluido (`.taskcode/config.yml:15`). Mitigacion: el ADR tiene que decir de forma explicita si el defecto se suma a lo declarado o lo sustituye.
+- **3. «Directorios de la orden» no cubre el caso del criterio.** `python -m x` carga el modulo desde el directorio de trabajo (la raiz), mientras que la orden solo nombra `tools/`. Si `chequeo.py` esta en la raiz, el defecto no lo recoge y el criterio 1 falla. Si se mete la raiz, `*` (que no cruza `/`, `crates/tc2/src/glob.rs:27`) solo cubre la raiz, y `**` es exactamente lo que prohibe `todo_el_arbol` (`crates/tc2/src/config/validar.rs:306`).
+- **4. Incoherencia con el validador y con F1-8.** F1-8 (linea 457) ya descarta hashear el arbol entero («pedir confianza en cada commit»), y el validador rechaza `**`, `*` y `.` cuando los escribe la persona. Un defecto que sea el arbol entero haria por dentro lo que la configuracion prohibe por fuera: ya no seria un arreglo sino invertir una decision del ADR, que tiene que recogerlo con sus alternativas (criterio 2).
+- **5. Los worktrees se invalidan unos a otros.** Una sola entrada por clave y por directorio comun de Git (`mod.rs:147`, `:313-322`), compartida entre worktrees. Con el arbol entero en la huella, confiar en el worktree de TASK-A deja en `cambiado` a develop y a TASK-B, y al reves. Con tareas en paralelo (F9-4) es un bucle de volver a confiar que empuja al modo 1.
+- **6. Desaparece `sin-ejecutable` y caen sus consumidores.** Si el defecto se mete en `incluye`, `insuficiente` (`mod.rs:262`) ya nunca da `sin-ejecutable`. Dependen de ese motivo `tests/seguridad.rs:225` (SEG-10), `tests/verificar.rs:887` y siguientes, el invariante SEG-10 en `casos.json:303`, el mensaje `CIERRE_VACIO` de `i18n/catalogo/verificacion.rs:38` y la doc (459-467). Buscarlos todos por nombre (`sin-ejecutable`, `CIERRE_VACIO`).
+
+## Estados intermedios y fallos parciales
+- **Un fichero bloqueado tumba toda la verificacion.** El cierre se salta los ficheros sin `metadata` (`cierre.rs:334`), pero una lectura fallida es `ErrorCierre::Lectura` y devuelve `Error` en `confiar` y `verificar` (`cierre.rs:349` y `:355`). Con el arbol entero, basta un fichero versionado bloqueado en Windows o borrado entre `metadata` y `read`.
+- **Rehash completo en cada confianza** (`mod.rs:226`), sin cache; la escritura es atomica (`escritura::atomica`).
+- **Dos `confiar` a la vez:** gana el ultimo; con el modo 5, mas frecuente.
+- **Presupuesto de 1 s del hook:** con todo el arbol, en frio no cabe en repos grandes.
+
+## Compatibilidad hacia atras
+- La huella incluye el texto de `incluye` y la lista de ficheros (`cierre.rs:391-402`): cualquier defecto que cambie el cierre deja en `cambiado` todas las confianzas sin `confianza_incluye`. Falla cerrado; avisarlo en la nota de version. No hace falta subir `VERSION_ALMACEN`.
+- Las confianzas con `confianza_incluye` declarado solo se invalidan si el defecto se suma (modo 2). Los pilotos y este repo declaran la lista (supuesto; solo leida la de este repo).
+- La CI no usa `confiar` ni `verificar` (comprobado en `.github`): el check `verificacion` del PR no se ve afectado. El criterio «un PR sigue verificandose» afecta solo al hook y a `tc2 verificar` en local.
+
+## Vuelta atras
+- Reversible en codigo y documentacion: con el binario anterior las entradas nuevas dan `cambiado` (fallo cerrado) y hay que volver a confiar una vez.
+- Sin retorno: lo que se ejecuto confiado entre medias, sobre todo tras volver a confiar por reflejo (modo 1).
+- Si el ADR F1-8 se invierte (modo 4), volver atras exige otra adenda.
+
+## El riesgo que mas me preocupa
+- **El modo 1.** Un defecto amplio (arbol entero o raiz) hace que `cambiado` salte en cada commit; el hook lo traga con codigo 0 y `tc2 confiar` no exige a la persona, asi que la garantia real cae por debajo de la de hoy. Postura: no aceptar un defecto amplio sin, en la misma tarea, restringir `confiar` a la persona o hacer visible `cambiado` en el hook; si no, resolver el criterio 2 por la via del ADR («documenta por que no»).
+- **Sin verificar:** donde esta `chequeo.py` en el caso SEG (mirar `tareas/TASK-190/revision/informe-revision-2-rust-wasm-reviewer.md:28-40`); que los pilotos declaren `confianza_incluye`.
+
+Rutas: `crates/tc2/src/confianza/mod.rs`, `crates/tc2/src/confianza/cierre.rs`, `crates/tc2/src/config/validar.rs`, `crates/tc2/src/glob.rs`, `crates/tc2/src/verificacion/ejecutar.rs`, `crates/tc2/tests/seguridad.rs`, `crates/tc2/tests/fixtures/inyeccion/casos.json`, `docs/adr/F1-8-seguridad-modelo-de-amenazas.md` (457 y 954-966), `docs/ci/verificacion-reutilizable.md` (459-467, 522 y 587-595).
