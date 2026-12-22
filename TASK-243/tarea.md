@@ -46,7 +46,14 @@ Parte b de la TASK-131 (troceada por la regla de una hora; plan en tareas/TASK-1
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado el coste por tarea y de proyecto en `tc2 panel --json`: `tareas[].coste` (`equivalente_api`, `usd_micro`, `completo`, `exacto`, `fuente_tarifa`, `fases[]`, `avisos[]`) y `coste` en la raiz como suma de las tareas. El panel no calcula: llama a `metricas::coste::de_tarea` y `de_proyecto` (TASK-242) y lee `tarifas` de la config con `config::de_base_o_suelo`. Contrato solo aditivo (`version` 1, `tokens` igual). Adenda TASK-243 en el ADR F11-1 (coste medio por terminada y `por_dia[]` quedan para F11-5).
+
+Verificacion `tc2 verificar --perfil rapida` en verde (3131 s). Mutantes: 11 del implementador, todos caen; del revisor, 2 caen y 3 sobreviven (ver abajo).
+
+Revision por pares (rust-wasm-reviewer), ronda 1 verde. MENOR aceptados sin corregir (ciclo corto):
+- H1: ningun test fija `avisos` ni `estimado` dentro de `fases[]` ni hay fixture solo-total en el panel (`datos.rs:273`); sobreviven los mutantes `avisos: Vec::new()` y `estimado: false`. tc2 lo rechazo como `severidad-bajo-minimo-4d` (disfraz por debajo de IMPORTANTE) y se deja anotado aqui.
+- H2: `coste_sin_fila` no se ejecuta en los tests (`datos.rs:313`); sobrevive `completo: false`.
+- H3: una config invalida falla cerrado con `de_base_o_suelo` (`panel/mod.rs:64`), como deciden las «Decisiones tomadas» del plan, pero cualquier error de config (no solo de `tarifas`) tumba `tc2 panel` y el futuro `GET /api/v1/panel`; la politica 4D-20 (`de_base_o_suelo_con_aviso`) no falla nunca. Documentado en la adenda; lo decide Carlos.
 
 ## Autorrevision
 
