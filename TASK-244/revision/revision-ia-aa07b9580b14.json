@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "tarea": "TASK-244",
+  "pr": 22,
+  "sha": "aa07b9580b145832af934db766bd981903da23e1",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 0,
+  "nuevos": 0,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 0 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 0 MENOR; rechazados: 2; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| rust-wasm-reviewer | 0 | 2 | valida |\n\n",
+  "aceptados": [],
+  "origen": "local"
+}
