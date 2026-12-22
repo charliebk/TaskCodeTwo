@@ -164,7 +164,7 @@ flowchart TD
 
 ## H0
 
-92 de 101 terminadas.
+92 de 102 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -177,6 +177,7 @@ flowchart TD
 | 278 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
 | 279 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 | 280 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
+| 282 | TASK-247 | tc2 confiar exige a la persona o el hook muestra cambiado | TASK-197 | espera a TASK-197 | — |
 
 ```mermaid
 flowchart TD
@@ -189,6 +190,7 @@ flowchart TD
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
+  T247["TASK-247 · tc2 confiar exige a la persona o el hook muestra cambiado"]:::espera
   T092["TASK-092"]:::borde
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
@@ -199,6 +201,7 @@ flowchart TD
   T236 --> T237
   T205 --> T237
   T233 --> T238
+  T197 --> T247
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
