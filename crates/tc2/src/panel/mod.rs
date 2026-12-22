@@ -30,7 +30,6 @@ use crate::hallazgos::Dictamen;
 use crate::i18n::Idioma;
 use crate::i18n::catalogo::panel as txt;
 use crate::metricas::fuente::{self, Origen};
-use crate::plan::plantillas;
 use crate::revision::guardar;
 use crate::situacion;
 use crate::tarea::{EN_DISENO, EN_REVISION};
@@ -120,16 +119,9 @@ fn puertas_de(
         let Ok((t, cuerpo)) = estado::tarea_de(estado, id) else {
             continue;
         };
-        let rama = t
-            .rama
-            .clone()
-            .unwrap_or_else(|| crate::alta::rama_de(&t.id, &t.tipo, &t.titulo));
-        let plan_redactado = t.estado == EN_DISENO
-            && estado
-                .leer(&plantillas::ruta_plan_final(id))
-                .ok()
-                .flatten()
-                .is_some_and(|plan| !crate::plan::aprobar::es_esqueleto(&plan, &t, &rutas));
+        let rama = crate::auto::rama_de_tarea(&t);
+        let plan_redactado =
+            t.estado == EN_DISENO && crate::auto::plan_redactado(estado, &t, &rutas);
         let exige_plan = t
             .carril
             .as_deref()
