@@ -453,8 +453,9 @@ ramas base como únicas ramas permitidas. Ningún workflow con
      `build.rs`, scripts de `package.json`, dependencias) no entra en el
      cierre, ni lo que se carga por nombre de módulo y no por ruta (`import
      helper` en Python, `require('x')`, `source nombre` sin extensión): el
-     cierre solo sigue tokens con forma de ruta; esos ficheros se declaran en
-     `confianza_incluye`; hashearlo es hashear el árbol entero y pedir confianza en cada
+     cierre solo sigue tokens con forma de ruta (salvo el nombre desnudo que
+     se resuelve a un script de la raíz, adenda TASK-197); esos ficheros se
+     declaran en `confianza_incluye`; hashearlo es hashear el árbol entero y pedir confianza en cada
      commit. Confiar en una orden de verificación es confiar en ejecutar el
      código de la rama: por eso el hook solo corre la rápida, opcional, y
      nunca al cambiar a una rama ajena sin pedirlo (F5-6). Coste medido en la
@@ -961,9 +962,49 @@ no hay `confianza_incluye` (`motivo=sin-ejecutable`), o si
 confianza guardada antes en ese caso da `cambiado`. Riesgo residual aceptado:
 es una heurística sobre el texto de la orden; una orden que nombra otro
 fichero ejecutable y no el que corre (`python -m x tools/otro.bat`) se confía
-sin el código de `x`. Lo decide el valor por defecto de `confianza_incluye`,
-que queda para una tarea aparte. Detalle en
-`docs/ci/verificacion-reutilizable.md`.
+aunque no nombre el código de `x`. Eso lo cierra la adenda siguiente. Detalle
+en `docs/ci/verificacion-reutilizable.md`.
+
+## Adenda (TASK-197) — valor por defecto de `confianza_incluye` (IMP-2 de TASK-190)
+
+**Decisión.** El valor por defecto no es un glob en `Config` sino una regla
+implícita del cierre: cada token de la orden **sin forma de ruta** (sin `.` ni
+`/`; un `./` o `.\` inicial se ignora, porque `cmd` resuelve `.\chequeo` por
+`PATHEXT`) se resuelve contra los scripts versionados **de la raíz** con ese
+nombre sin extensión (`python -m chequeo` → `chequeo.py`; `sh chequeo` →
+`chequeo`). Los que casan entran siempre en el cierre, se declare o no
+`confianza_incluye`: **suma** a lo declarado, no lo sustituye (si solo valiera
+con la lista vacía, la clase de IMP-2 seguiría abierta en todo repo que
+declare algo). Solo mira la orden, nunca el texto de los scripts.
+
+**Lo que no cambia.** `nombra_ejecutable` (un módulo casado suma al cierre pero
+no basta para confiar: `sh chequeo` y `.\chequeo` siguen dando
+`sin-ejecutable`, SEG-10), el esquema de la configuración, la huella ni
+`VERSION_ALMACEN`. Una confianza cuyo cierre crezca (orden con un módulo que
+casa) da `cambiado` una vez y se vuelve a confiar.
+
+**Alternativas descartadas.**
+
+- *Todo el árbol versionado por defecto*: invierte la decisión 5 (hashearlo es
+  pedir confianza en cada commit), choca con `todo_el_arbol` de F1-11 y rompe
+  el criterio 2 (un PR que solo toca `src/**` seguiría verificándose sin
+  volver a confiar).
+- *Los directorios de la orden*: `tools/**` para `tools/otro.bat` no cubre
+  `chequeo.py`, que está en la raíz; y si la orden nombra un fichero de la raíz
+  equivale a todo el árbol.
+- *Resolver también carpetas y paquetes* (`chequeo/**`, `xtask/**`): palabras
+  habituales (`test`, `src`, `build`, `docs`) meterían el código bajo prueba en
+  la huella.
+- *Endurecer `nombra_ejecutable` con una lista de intérpretes o de formas
+  `-m`*: es análisis de la orden, que esta decisión descarta.
+
+**Riesgo residual aceptado.** Siguen sin cubrirse `python -m pkg.sub`,
+`chequeo/__main__.py` y `cargo xtask` (código en carpetas): se declaran en
+`confianza_incluye`. Una palabra de la orden que case por azar con un script de
+la raíz (`cargo test` con un `test.sh` en la raíz) solo suma ese script a la
+huella. Queda fuera, y para otra tarea, que `tc2 confiar` no exija a la persona
+(un agente puede volver a confiar tras un `cambiado`). Caso SEG-12 del
+catálogo `tests/fixtures/inyeccion/casos.json`.
 
 ## Adenda (TASK-191) — los tokens solo van al host de origin
 

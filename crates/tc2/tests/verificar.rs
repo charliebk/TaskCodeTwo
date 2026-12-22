@@ -892,7 +892,7 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
     let rechazos = [
         (orden.to_owned(), None, "sin-ejecutable"),
         (format!("{orden} README.md"), None, "sin-ejecutable"),
-        (orden.to_owned(), Some("noexiste/**"), "cierre-vacio"),
+        ("echo hola".to_owned(), Some("noexiste/**"), "cierre-vacio"),
     ];
     for (comando, incluye, motivo) in &rechazos {
         escribir(
@@ -924,6 +924,30 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
         );
         assert!(!c.se_ejecuto(), "{comando}: se ejecuto sin confianza");
     }
+
+    // TASK-197: el modulo que la orden ejecuta por nombre entra solo en el
+    // cierre, asi que un glob que no casa ya no deja el cierre vacio: se
+    // confia (el cierre cubre lo que corre) y el glob sale como aviso.
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(orden, shell, Some("noexiste/**")),
+    );
+    commitear(&c, "glob sin ficheros con modulo");
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "ficheros").as_deref(),
+        Some("1"),
+        "{}",
+        volcado(&o)
+    );
+    assert_eq!(
+        clave(&o, "globs-sin-ficheros").as_deref(),
+        Some("noexiste/**"),
+        "{}",
+        volcado(&o)
+    );
 
     escribir(
         &c.repo,
@@ -976,6 +1000,69 @@ fn una_orden_que_nombra_un_fichero_no_de_datos_se_confia() {
     }
 }
 
+/// TASK-197, criterio 2 de TASK-190: el cierre por modulo es estrecho. Tras
+/// confiar una orden que ejecuta `chequeo` por nombre y nombra otro script,
+/// un cambio en un fichero que la orden no nombra (`src/lib.rs`) deja
+/// `confiado` y la verificacion corre sin volver a confiar; el cambio del
+/// modulo si da `cambiado`.
+#[test]
+fn un_cambio_fuera_del_cierre_por_modulo_no_pide_volver_a_confiar() {
+    let c = Caso::nuevo("verificar-cierre-por-modulo");
+    let (orden, fichero, shell) = orden_por_nombre();
+    let otro = if cfg!(windows) {
+        "tools/otro.bat"
+    } else {
+        "tools/otro.sh"
+    };
+    let orden = format!("{orden} {otro}");
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-CONFIADA"));
+    escribir(
+        &c.repo,
+        otro,
+        if cfg!(windows) {
+            "@exit /b 0\r\n"
+        } else {
+            "exit 0\n"
+        },
+    );
+    escribir(&c.repo, "src/lib.rs", "// uno\n");
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(&orden, shell, None),
+    );
+    commitear(&c, "base");
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "ficheros").as_deref(),
+        Some("2"),
+        "{}",
+        volcado(&o)
+    );
+
+    escribir(&c.repo, "src/lib.rs", "// dos\n");
+    commitear(&c, "cambia el codigo bajo prueba");
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("confiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(c.se_ejecuto(), "la orden confiada no se ejecuto");
+
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-NUEVA"));
+    commitear(&c, "cambia el modulo");
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("cambiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(!c.se_ejecuto(), "se ejecuto el modulo cambiado");
+}
 /// TASK-190, criterio 2 en una maquina ya expuesta: una entrada que guardo
 /// una version anterior con el cierre vacio (y la huella que daba) ya no es
 /// `confiado`: `verificar` da `cambiado` y no ejecuta nada.

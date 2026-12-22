@@ -4,10 +4,13 @@
 //!
 //! Solo se siguen tokens con forma de ruta (llevan `.` o `/`), como el
 //! prototipo de la PoC A1 de F1-8 (`tareas/04-terminadas/TASK-009/poc/
-//! poc-f1-8.sh`): lo que se carga por nombre de modulo no entra, y se declara
-//! en `confianza_incluye`. De la orden entra todo fichero versionado que
-//! nombre, sea cual sea su extension; de los scripts, solo otros scripts
-//! (TASK-190). Un cierre vacio no se confia (ver `super::confiar`).
+//! poc-f1-8.sh`). De la orden entra todo fichero versionado que nombre, sea
+//! cual sea su extension; de los scripts, solo otros scripts (TASK-190).
+//! Ademas, de la orden entra por defecto el script de la raiz que un token
+//! sin forma de ruta nombra como modulo (`python -m chequeo` ->
+//! `chequeo.py`, TASK-197); lo que carga un paquete o una carpeta
+//! (`python -m pkg.sub`, `cargo xtask`) sigue declarandose en
+//! `confianza_incluye`. Un cierre vacio no se confia (ver `super::confiar`).
 //!
 //! La cache de D2a: un fichero cuyo `(tamano, mtime)` coincide con el de la
 //! entrada confiada no se vuelve a leer; se reutilizan su `sha` y sus
@@ -58,6 +61,10 @@ pub struct Indice {
     /// texto del cierre, sin depender de emparejar comillas (ronda 2,
     /// CRITICO-1: `echo Don't & call "%~dp0lib\mi paso.bat"`).
     raros: Vec<(String, String)>,
+    /// Scripts versionados de la raiz por nombre sin extension (`chequeo.py`
+    /// -> `chequeo`): `(clave del nombre, ruta)`. Son lo que `python -m
+    /// chequeo` ejecuta sin nombrarlo por ruta (TASK-197, IMP-2 de TASK-190).
+    modulos: HashMap<String, Vec<String>>,
 }
 
 fn clave_busqueda(ruta: &str) -> String {
@@ -88,11 +95,46 @@ impl Indice {
                 (!nombre.chars().all(es_de_token)).then(|| (clave_busqueda(nombre), r.clone()))
             })
             .collect();
+        let mut modulos: HashMap<String, Vec<String>> = HashMap::new();
+        for r in todas.iter().filter(|r| !r.contains('/') && es_script(r)) {
+            let stem = r.rfind('.').filter(|&i| i > 0).map_or(&r[..], |i| &r[..i]);
+            modulos
+                .entry(clave_busqueda(stem))
+                .or_default()
+                .push(r.clone());
+        }
         Self {
             rutas,
             todas,
             raros,
+            modulos,
         }
+    }
+
+    /// Los scripts de la raiz que la orden ejecuta por nombre de modulo, sin
+    /// forma de ruta: cada token sin `.` ni `/` (tras quitar un `./` o `.\`
+    /// inicial, que `cmd` resuelve por `PATHEXT`) se resuelve contra los
+    /// scripts de la raiz con ese nombre sin extension (`python -m chequeo`
+    /// -> `chequeo.py`). Solo ficheros de la raiz, nunca carpetas: `src` o
+    /// `test` meterian el codigo bajo prueba y romperian el criterio 2 de
+    /// TASK-190. Solo se llama sobre la orden, no sobre el texto de los
+    /// scripts ni en `nombra_ejecutable`.
+    fn por_modulo(&self, orden: &str) -> Vec<String> {
+        if self.modulos.is_empty() {
+            return Vec::new();
+        }
+        let mut v: BTreeSet<&String> = BTreeSet::new();
+        for tok in tokens(orden) {
+            let tok = tok.replace('\\', "/");
+            let nombre = tok.strip_prefix("./").unwrap_or(&tok);
+            if nombre.is_empty() || nombre.contains(['.', '/']) {
+                continue;
+            }
+            if let Some(rutas) = self.modulos.get(&clave_busqueda(nombre)) {
+                v.extend(rutas);
+            }
+        }
+        v.into_iter().cloned().collect()
     }
 
     /// Los scripts de nombre raro cuyo nombre aparece literalmente en
@@ -131,7 +173,8 @@ impl Indice {
 /// `ruby tasks/build.rb` o `java -jar tools/x.jar` si (ronda 2). Sin esto, y
 /// sin `confianza_incluye`, `confiar` se niega. Es una heuristica: una orden
 /// que nombra otro fichero ejecutable y no el que corre (`python -m x
-/// tools/otro.bat`) pasa; ese limite es el de F1-8 y queda documentado.
+/// tools/otro.bat`) pasa a confiarse, pero `calcular` mete `chequeo.py` en
+/// su cierre (`por_modulo`, TASK-197), asi que si cambia, `cambiado`.
 pub fn nombra_ejecutable(indice: &Indice, orden: &str) -> bool {
     !indice.por_nombre(orden).is_empty()
         || candidatos(orden, "")
@@ -187,6 +230,12 @@ fn es_de_token(c: char) -> bool {
     c.is_alphanumeric() || matches!(c, '_' | '.' | '%' | '~' | '-' | '\\' | '/')
 }
 
+/// Los tokens sin comillas de `texto`: tramos de `es_de_token`. Lo comparten
+/// `candidatos` (tokens con forma de ruta) e `Indice::por_modulo` (sin ella).
+fn tokens(texto: &str) -> impl Iterator<Item = &str> {
+    texto.split(|c: char| !es_de_token(c))
+}
+
 /// Largo maximo de un texto entre comillas que se toma como ruta.
 const MAX_ENTRECOMILLADO: usize = 260;
 
@@ -239,7 +288,7 @@ pub fn candidatos(texto: &str, dir: &str) -> Vec<String> {
                 anadir(e);
             }
         }
-        for tok in linea.split(|c: char| !es_de_token(c)) {
+        for tok in tokens(linea) {
             anadir(tok);
         }
     }
@@ -314,6 +363,10 @@ pub fn calcular(
         .filter_map(|c| indice.versionado(c).map(str::to_owned))
         .collect();
     pendientes.extend(indice.por_nombre(orden));
+    // TASK-197 (IMP-2 de TASK-190): lo que la orden ejecuta por nombre de
+    // modulo (`python -m chequeo`) entra siempre, se declare o no
+    // `confianza_incluye`; no basta para confiar (`nombra_ejecutable`).
+    pendientes.extend(indice.por_modulo(orden));
     let mut globs_vacios = Vec::new();
     for (texto, g) in incluye.iter().zip(compilar_globs(incluye)?) {
         let antes = pendientes.len();
@@ -453,5 +506,115 @@ mod tests {
             "{:?}",
             r.err()
         );
+    }
+
+    /// TASK-197, criterio 1: `python -m chequeo` ejecuta `chequeo.py` de la
+    /// raiz sin nombrarlo por ruta; `.\chequeo` lo resuelve `cmd` por
+    /// `PATHEXT`. Los tokens con forma de ruta (`chequeo.py`) los sigue
+    /// `candidatos`, no `por_modulo`.
+    #[test]
+    fn por_modulo_resuelve_un_nombre_desnudo_a_un_script_de_la_raiz() {
+        let indice = Indice::de_ls_files("chequeo.py\0chequeo.sh\0tools/otro.bat\0README.md\0");
+        assert_eq!(
+            indice.por_modulo("python -m chequeo tools/otro.bat"),
+            ["chequeo.py", "chequeo.sh"]
+        );
+        assert_eq!(
+            indice.por_modulo(r".\chequeo tools\otro.bat"),
+            ["chequeo.py", "chequeo.sh"]
+        );
+        assert!(indice.por_modulo("sh chequeo.py").is_empty());
+        assert!(indice.por_modulo("python -m otro README").is_empty());
+    }
+
+    /// TASK-197, criterio 2: solo ficheros de la raiz, nunca carpetas ni
+    /// scripts de carpetas, aunque el token case con su nombre (`src`,
+    /// `test`, `chequeo`).
+    #[test]
+    fn por_modulo_no_mete_carpetas_ni_scripts_de_carpetas() {
+        let indice = Indice::de_ls_files("src/main.rs\0test/a.py\0src/chequeo.py\0tools/build\0");
+        assert!(indice.por_modulo("cargo test src").is_empty());
+        assert!(indice.por_modulo("python -m chequeo").is_empty());
+        assert!(indice.por_modulo("sh build").is_empty());
+    }
+
+    /// Carpeta temporal de un test de `calcular`, con `ficheros` escritos.
+    #[allow(clippy::unwrap_used)]
+    fn raiz_con(nombre: &str, ficheros: &[&str]) -> std::path::PathBuf {
+        let raiz =
+            std::env::temp_dir().join(format!("tc2-cierre-197-{}-{nombre}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&raiz);
+        for f in ficheros {
+            let ruta = raiz.join(f);
+            std::fs::create_dir_all(ruta.parent().unwrap()).unwrap();
+            std::fs::write(ruta, format!("contenido de {f}\n")).unwrap();
+        }
+        raiz
+    }
+
+    /// Las rutas del cierre de `orden`, con `incluye`.
+    #[allow(clippy::unwrap_used)]
+    fn rutas_del_cierre(
+        raiz: &Path,
+        ficheros: &[&str],
+        orden: &str,
+        incluye: &[&str],
+    ) -> Vec<String> {
+        let indice = Indice::de_ls_files(&format!("{}\0", ficheros.join("\0")));
+        let incluye: Vec<String> = incluye.iter().map(|g| (*g).to_owned()).collect();
+        let c = calcular(raiz, &indice, orden, &incluye, None).unwrap();
+        c.ficheros.into_iter().map(|f| f.ruta).collect()
+    }
+
+    /// TASK-197, criterio 1 y modo 2 de riesgos: el modulo de la orden entra
+    /// en el cierre siempre, y suma a `confianza_incluye` (no lo sustituye).
+    #[test]
+    #[allow(clippy::unwrap_used)]
+    fn el_modulo_de_la_orden_entra_con_y_sin_confianza_incluye() {
+        let fs = [
+            "chequeo.py",
+            "tools/otro.bat",
+            "tools/extra.bat",
+            "src/lib.rs",
+        ];
+        let raiz = raiz_con("suma", &fs);
+        let orden = "python -m chequeo tools/otro.bat";
+        assert_eq!(
+            rutas_del_cierre(&raiz, &fs, orden, &[]),
+            ["chequeo.py", "tools/otro.bat"]
+        );
+        assert_eq!(
+            rutas_del_cierre(&raiz, &fs, orden, &["tools/**"]),
+            ["chequeo.py", "tools/extra.bat", "tools/otro.bat"]
+        );
+        std::fs::remove_dir_all(raiz).unwrap();
+    }
+
+    /// TASK-197, criterio 2: lo que la orden no nombra (`src/lib.rs`) no
+    /// entra, ni el nombre de una carpeta homonima del token `src`.
+    #[test]
+    #[allow(clippy::unwrap_used)]
+    fn el_resto_del_arbol_no_entra_en_el_cierre() {
+        let fs = [
+            "chequeo.py",
+            "tools/otro.bat",
+            "src/lib.rs",
+            "src/chequeo.py",
+        ];
+        let raiz = raiz_con("resto", &fs);
+        assert_eq!(
+            rutas_del_cierre(&raiz, &fs, "python -m chequeo tools/otro.bat src", &[]),
+            ["chequeo.py", "tools/otro.bat"]
+        );
+        std::fs::remove_dir_all(raiz).unwrap();
+    }
+
+    /// TASK-190 SEG-10 sigue valiendo: casar un modulo suma al cierre pero no
+    /// basta para confiar (`nombra_ejecutable` no lo cuenta).
+    #[test]
+    fn un_modulo_no_basta_para_nombrar_un_ejecutable() {
+        let indice = Indice::de_ls_files("chequeo.py\0chequeo\0");
+        assert!(!nombra_ejecutable(&indice, "python -m chequeo"));
+        assert!(!nombra_ejecutable(&indice, "sh chequeo"));
     }
 }

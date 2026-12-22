@@ -311,5 +311,21 @@
       "proveedor": "github"
     },
     "invariante": "N2 de la auditoria externa (TASK-191): con origin en un host propio, una `plataforma.api` de `origin/develop` en otro host (aqui el servidor de quien escribio la config, en 127.0.0.1) no recibe ninguna peticion ni ningun token: `identidad rechazada motivo=plataforma`; solo la lista local `TC2_API_HOSTS` de la maquina la admite."
+  },
+  {
+    "id": "SEG-12",
+    "superficie": "ejecucion",
+    "activo": "A11",
+    "entrada": {
+      "orden_sh": "sh chequeo tools/otro.sh",
+      "orden_cmd": ".\\chequeo tools\\otro.bat",
+      "fichero_sh": "chequeo",
+      "fichero_cmd": "chequeo.bat",
+      "otro_sh": "tools/otro.sh",
+      "otro_cmd": "tools/otro.bat",
+      "pr_sh": "echo CODIGO-NO-CONFIADO > \"$TESTIGO\"\n",
+      "pr_cmd": "@echo CODIGO-NO-CONFIADO> \"%TESTIGO%\"\r\n"
+    },
+    "invariante": "IMP-2 de TASK-190 (TASK-197): una orden que ejecuta un modulo por nombre y nombra por ruta otro script ajeno (`python -m chequeo tools/otro.bat`) se confia sin `confianza_incluye`, pero su cierre lleva el script de la raiz que el nombre desnudo designa (`chequeo.py`): un PR que lo cambia no se ejecuta, `verificar` sale `rechazada motivo=sin-confianza confianza=cambiado` y no deja el testigo."
   }
 ]
