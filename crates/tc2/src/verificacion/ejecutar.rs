@@ -364,8 +364,13 @@ fn como_hook(
         s.stderr = resumen;
     } else {
         s.codigo = 0;
+        let plantilla = if i.valor("motivo") == Some("sin-confianza") {
+            &t::HOOK_CAMBIADA
+        } else {
+            &t::HOOK_NO_SE_EJECUTA
+        };
         s.stderr = aviso_de_hook(
-            Mensaje::nuevo(&t::HOOK_NO_SE_EJECUTA)
+            Mensaje::nuevo(plantilla)
                 .con("perfil", perfil)
                 .con("motivo", motivo),
             idioma,
