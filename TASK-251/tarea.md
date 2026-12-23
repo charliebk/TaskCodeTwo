@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-251"
+titulo: "grafo comparte el detector de ciclos (parte a de TASK-250)"
+tipo: "feature"
+sprint: 0
+etiquetas: ["cli"]
+complejidad: "simple"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-251-grafo-comparte-el-detector-de-ciclos"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-23T01:21:32Z"
+  nivel: "repo"
+  n: 261
+  por_fase: {implementacion: [45, 70], rondas: [0, 43], cierre: [37, 64]}
+  total: [98, 152]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-23"
+actualizado: "2026-12-23"
+dependencias: []
+---
+## Objetivo
+
+Mover el detector de ciclos privado de importar/fichero.rs a grafo.rs, con una forma que devuelva solo el ciclo que pasa por una tarea dada, para que la orden tc2 dependencias (TASK-250b) lo reutilice sin duplicarlo.
+
+## Criterios de aceptacion
+
+- [ ] grafo.rs expone el detector de ciclos (todo el grafo y con raiz en una tarea) e importar lo usa; el detector privado de importar/fichero.rs desaparece
+- [ ] Los tests de import con ciclos siguen en verde sin cambiar sus expectativas, y hay tests del detector con raiz: ciclo que pasa por la raiz, ciclo ajeno que no cuenta y autodependencia
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
