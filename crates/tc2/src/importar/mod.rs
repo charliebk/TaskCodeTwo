@@ -208,7 +208,7 @@ impl Operacion for Importar {
             for d in &e.dependencias {
                 let id = match mapa.get(d) {
                     Some(id) => id.clone(),
-                    None if rutas.iter().any(|r| *r == format!("{d}/tarea.md")) => d.clone(),
+                    None if alta::existe_tarea(&rutas, d) => d.clone(),
                     None => {
                         *self.rechazo.borrow_mut() = Some((d.clone(), e.linea));
                         return Err(Fallo::rechazada(

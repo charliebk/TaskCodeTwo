@@ -426,10 +426,6 @@ pub(crate) fn ciclo(aristas: &[Vec<usize>]) -> Option<Vec<usize>> {
 /// Un ciclo cerrado que pasa por `raiz` (`[raiz, .., raiz]`), o `None`.
 /// Un ciclo ajeno, aunque se alcance desde `raiz`, no cuenta; una
 /// autodependencia (`raiz` entre sus propias aristas) si. Iterativo.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "lo estrena `tc2 dependencias` (TASK-252)")
-)]
 pub(crate) fn ciclo_por(aristas: &[Vec<usize>], raiz: usize) -> Option<Vec<usize>> {
     if raiz >= aristas.len() {
         return None;

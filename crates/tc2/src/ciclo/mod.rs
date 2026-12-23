@@ -66,6 +66,7 @@
 //! ([`crate::toma::Entorno`]).
 
 pub mod autorrevision;
+pub mod dependencias;
 pub mod liberar;
 pub mod modelos;
 pub mod operacion;
@@ -93,7 +94,9 @@ pub use operacion::{
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): las de [`operacion`] y las de [`liberar`].
 pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
-    operacion::desde_anotacion(a).or_else(|| liberar::desde_anotacion(a))
+    operacion::desde_anotacion(a)
+        .or_else(|| liberar::desde_anotacion(a))
+        .or_else(|| dependencias::desde_anotacion(a))
 }
 
 /// Nombre de la orden `pausa` (y de su fila de transicion).
