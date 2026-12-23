@@ -43,6 +43,10 @@ Cerrar MEN-1, MEN-2, MEN-4 y MEN-5 de la revision de TASK-071a sobre .github/scr
 - [ ] La prueba negativa del canal ejecutable falla si la descarga falla, e instalar.md dice que comprueba el script (MEN-2)
 - [ ] instalar.md anota los sistemas fuera de la matriz: win-arm64, darwin-x64, linux-arm64 (MEN-5)
 
+## Autorrevision
+
+- 4D — cea949b1: helper buscado (rojo, paso, bajar, hash_de, ejecutable reutilizados; patrones trap y una-sola-linea de install.sh; tabla de alias copiada de install.sh/install.ps1 con comentario de origen), usos buscados (2 usos de ejecutable), criterios citados (MEN-1, MEN-2, MEN-4, MEN-5 y Decision 10), 26 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
