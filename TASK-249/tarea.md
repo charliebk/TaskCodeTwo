@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "simple"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-249-aviso-del-hook-y-adenda-f1-8-de-quien"
@@ -66,6 +66,15 @@ Parte b de la TASK-247 (criterios C2 y C3), sobre la puerta de persona de la TAS
 - 4D — 45b0a7bb: helper buscado (aviso_de_hook, Mensaje y textos! reutilizados; ninguno nuevo), usos buscados (CAMBIADA, NUNCA_CONFIADA, como_hook, referencia generada desde el catalogo), criterios citados C2 y C3 de TASK-247, 1 test mutado (2 mutaciones)
 - 4D ronda 2 — 35b34365: helper buscado (ninguno nuevo), usos buscados (rol_no_valido en conexion.rs y operaciones.rs; M2 corregido), criterios citados C2 y C3, 1 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 90 | 53 | 37 | 0.68 | 1.68 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 67 | 10 | 57 | 5.72 | 6.72 |
+| total | 141 | 63 | 78 | 1.22 | 2.22 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -74,3 +83,4 @@ Parte b de la TASK-247 (criterios C2 y C3), sobre la puerta de persona de la TAS
 | 2026-12-23T00:07:50Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T00:08:39Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T01:02:05Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T01:12:03Z | finish | automatico | persona | 0.1.0-rc.1 |
