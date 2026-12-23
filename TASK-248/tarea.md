@@ -44,7 +44,22 @@ Parte a de TASK-247: tc2 confiar solo lo lanza la persona (Quien::Persona, como 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte a de la TASK-247 (criterio C1): `tc2 confiar` exige identidad de persona.
+
+- `identidad::exigir_persona` y `identidad::sin_persona` nuevos; `plan` migrado a ellos.
+- `confianza::orden` exige `Quien::Persona` antes de confiar; agente o identidad no resoluble: `confiar rechazada motivo=identidad rol=persona` (codigo 3, el de `Rechazada`; el plan decia 4, pero 4 es `Sinred`) y el almacen no se escribe. Sin variable de escape.
+- `resolver_quien` extraido de `transicion` (comportamiento identico, comprobado por la revision).
+- El arnes de tests confia en proceso con `tc2::confianza::confiar_clave`.
+- 5 tests nuevos (3 unitarios, 2 de integracion), mutados; verificacion rapida verde (2653 s).
+
+### Revision (ronda 1, opus): verde, 0-0-2
+- H1 MENOR (aceptado): los fallos de identidad que no son rechazo (error, sinred) salen con el nombre de orden `identidad` en vez de `confiar`. Seguimiento: `.map_err(|i| i.renombrado(confianza::NOMBRE))`.
+- H2 MENOR (aceptado): el comentario de `exigir_persona` dice que sin red se rechaza con `sin_persona`; en realidad `Sinred` se propaga con codigo 4 (sigue fallando cerrado).
+
+### Seguimiento
+- Unificar con `exigir_persona` las comprobaciones de `plataforma/conexion.rs`, `credenciales.rs::rol_no_valido` y `espejo.rs::sin_persona`.
+- Comprobar el `confiar` del vigilante (consola con TTY y `TC2_TOKEN_PERSONA`) tras el merge.
+- Parte b (TASK-249): mensajes `CAMBIADA`/`NUNCA_CONFIADA`, referencia y ADR F1-8.
 
 ## Autorrevision
 
