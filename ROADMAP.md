@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en curso), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
+- **En marcha:** TASK-194 (en revisión), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-238
 - **Hitos sin título:** H0
 
@@ -50,13 +50,14 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | @charliebk | H0 | — |
 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | @charliebk | H0 | — |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -160,7 +161,7 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 244 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | en curso | @charliebk |
+| 244 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | en revisión | @charliebk |
 | 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 277 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
