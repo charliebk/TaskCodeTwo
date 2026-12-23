@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "riesgo-alto"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-238-la-ci-reconoce-las-ramas-chore-de-las"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Que carril.yml y revision-ia.yml casen las ramas chore/task-NNN-* del tipo chore
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-23T21:26:48Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T21:36:45Z | approve | automatico | persona | 0.1.0-rc.1 |
