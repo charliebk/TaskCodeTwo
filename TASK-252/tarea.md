@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-252-operacion-cambiardependencias-en-la-rama"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Operacion de estado que cambia las dependencias de una tarea planificada o en di
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-23T02:17:03Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T02:18:26Z | approve | automatico | persona | 0.1.0-rc.1 |
