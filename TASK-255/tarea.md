@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["ci", "seguridad"]
 complejidad: "media"
 carril: "riesgo-alto"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-255-carril-con-workflow-run-sin-pull-request"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-testing", "taskcodetwo:brainstorm-dominio", "taskcodetwo:brainstorm-unificador"], reglas: ["M07", "S02", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta", "puertas-seguridad:palabra:workflow"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-testing", "no-instalado:taskcodetwo:brainstorm-dominio", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M07"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta", "puertas-seguridad:palabra:workflow"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M07", "S09", "S11", "S12", "S14", "S16"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta", "puertas-seguridad:palabra:workflow", "puertas-seguridad:ruta:.github/**"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:crates/tc2/src/i18n/catalogo/init.rs", "desviacion:crates/tc2/src/i18n/catalogo/seleccion.rs", "desviacion:docs/adr/F1-10-carriles-y-modo-automatico.md", "desviacion:docs/adr/F1-8-seguridad-modelo-de-amenazas.md"]}
 estimacion:
   calculada: "2026-12-23T16:54:47Z"
   nivel: "repo"
@@ -64,3 +64,4 @@ Parte b del troceo de TASK-205. GitHub bloquea por defecto pull_request_target e
 | 2026-12-23T13:53:10Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T16:54:00Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T16:54:47Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T18:56:27Z | review | automatico | agente | 0.1.0-rc.1 |
