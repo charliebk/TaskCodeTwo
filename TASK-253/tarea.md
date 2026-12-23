@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-253-orden-tc2-dependencias-con-persona"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:identidad"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:identidad"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: [], regla: null, reglas: ["M05", "S09", "S11", "S12", "S14"], senales: ["puertas-seguridad:palabra:identidad"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-23T04:22:02Z"
   nivel: "carril+complejidad"
@@ -58,3 +58,4 @@ La orden tc2 dependencias TASK-NNN --quitar --poner, lanzada solo por una person
 | 2026-12-23T02:33:08Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T02:34:24Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T04:22:02Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T05:13:22Z | review | automatico | agente | 0.1.0-rc.1 |
