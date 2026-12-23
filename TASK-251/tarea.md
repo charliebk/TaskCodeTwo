@@ -45,7 +45,12 @@ Mover el detector de ciclos privado de importar/fichero.rs a grafo.rs, con una f
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte a de la TASK-250: el detector de ciclos pasa de `importar/fichero.rs` a `grafo.rs` (`pub(crate) ciclo`, cuerpo identico) y se anade `grafo::ciclo_por(aristas, raiz)`, que devuelve solo un ciclo que pasa por la raiz (autodependencia incluida; un ciclo ajeno no cuenta). `importar` usa el de `grafo`; el privado desaparece. `ciclo_por` lleva un `expect(dead_code)` temporal que la TASK-252 quita al usarla.
+
+- Commit 8a85db12. 3 tests nuevos de `ciclo_por`, mutados; los asserts de ciclo del test de import se movieron a `grafo::tests::ciclo_cerrado_o_ninguno`. Verificacion rapida verde (2651 s).
+
+### Revision (ronda 1, sonnet): verde, 0-0-1
+- M1 MENOR (aceptado): la guarda `if raiz >= aristas.len()` de `ciclo_por` es redundante (`aristas.get(raiz)` ya da `None`), por eso su mutante sobrevive; faltan tests de aristas a indices inexistentes, diamantes y varios ciclos (el revisor los comprobo a mano: correcto).
 
 ## Autorrevision
 
