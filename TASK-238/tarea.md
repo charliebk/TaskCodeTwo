@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: []
 complejidad: "simple"
 carril: "riesgo-alto"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-238-la-ci-reconoce-las-ramas-chore-de-las"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-testing", "taskcodetwo:brainstorm-dominio", "taskcodetwo:brainstorm-unificador"], reglas: ["M07", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:workflow"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-testing", "no-instalado:taskcodetwo:brainstorm-dominio", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M07"], senales: ["puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:workflow"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-20T22:24:32Z"
+  calculada: "2026-12-23T21:37:10Z"
   nivel: "repo"
-  n: 247
-  por_fase: {implementacion: [45, 66], rondas: [0, 43], cierre: [37, 61]}
-  total: [95, 144]
+  n: 267
+  por_fase: {implementacion: [45, 70], rondas: [0, 41], cierre: [37, 64]}
+  total: [98, 152]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -53,3 +53,4 @@ Que carril.yml y revision-ia.yml casen las ramas chore/task-NNN-* del tipo chore
 |---|---|---|---|---|
 | 2026-12-23T21:26:48Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T21:36:45Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-23T21:37:10Z | start | automatico | agente | 0.1.0-rc.1 |
