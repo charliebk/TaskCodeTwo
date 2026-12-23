@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "tarea": "TASK-194",
+  "pr": 34,
+  "sha": "cea949b163106a34f31149efc2e74653deac62a9",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": ".github/scripts/primera-tarea.sh",
+        "linea": 56,
+        "descripcion": "Ninguna prueba envia INT o TERM: si se quita el exit 1 del trap, la bateria de pruebas.sh sigue en verde, aunque tras la senal el script continuaria con $tmp ya borrado.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "trap 'cd / && rm -rf \"$tmp\"; exit 1' INT TERM",
+          "mutacion": "trap 'cd / && rm -rf \"$tmp\"' INT TERM",
+          "test": "pruebas.sh (ningun caso envia INT/TERM; P9a-P9c solo cubren el trap EXIT)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
