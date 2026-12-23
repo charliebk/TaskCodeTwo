@@ -379,6 +379,86 @@ pub fn en_marcha(o: &Orden, nodos: &[Nodo]) -> Vec<String> {
         .collect()
 }
 
+/// Un ciclo del grafo (`aristas[i]`: de quien depende `i`), cerrado (el
+/// primero se repite al final), o `None`. Iterativo: 200 entradas en
+/// cadena no gastan pila.
+pub(crate) fn ciclo(aristas: &[Vec<usize>]) -> Option<Vec<usize>> {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Color {
+        Blanco,
+        Gris,
+        Negro,
+    }
+    let mut color = vec![Color::Blanco; aristas.len()];
+    for raiz in 0..aristas.len() {
+        if color[raiz] != Color::Blanco {
+            continue;
+        }
+        // Pila de (nodo, siguiente arista por mirar).
+        let mut pila: Vec<(usize, usize)> = vec![(raiz, 0)];
+        color[raiz] = Color::Gris;
+        while let Some((nodo, k)) = pila.last_mut() {
+            let nodo = *nodo;
+            let Some(&sig) = aristas.get(nodo).and_then(|a| a.get(*k)) else {
+                color[nodo] = Color::Negro;
+                pila.pop();
+                continue;
+            };
+            *k += 1;
+            match color.get(sig) {
+                Some(Color::Blanco) => {
+                    color[sig] = Color::Gris;
+                    pila.push((sig, 0));
+                }
+                Some(Color::Gris) => {
+                    let desde = pila.iter().position(|(n, _)| *n == sig).unwrap_or(0);
+                    let mut c: Vec<usize> = pila[desde..].iter().map(|(n, _)| *n).collect();
+                    c.push(sig);
+                    return Some(c);
+                }
+                _ => {}
+            }
+        }
+    }
+    None
+}
+
+/// Un ciclo cerrado que pasa por `raiz` (`[raiz, .., raiz]`), o `None`.
+/// Un ciclo ajeno, aunque se alcance desde `raiz`, no cuenta; una
+/// autodependencia (`raiz` entre sus propias aristas) si. Iterativo.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "lo estrena `tc2 dependencias` (TASK-252)")
+)]
+pub(crate) fn ciclo_por(aristas: &[Vec<usize>], raiz: usize) -> Option<Vec<usize>> {
+    if raiz >= aristas.len() {
+        return None;
+    }
+    let mut visto = vec![false; aristas.len()];
+    // Pila de (nodo, siguiente arista por mirar).
+    let mut pila: Vec<(usize, usize)> = vec![(raiz, 0)];
+    while let Some((nodo, k)) = pila.last_mut() {
+        let nodo = *nodo;
+        let Some(&sig) = aristas.get(nodo).and_then(|a| a.get(*k)) else {
+            pila.pop();
+            continue;
+        };
+        *k += 1;
+        if sig == raiz {
+            let mut c: Vec<usize> = pila.iter().map(|(n, _)| *n).collect();
+            c.push(raiz);
+            return Some(c);
+        }
+        if let Some(v) = visto.get_mut(sig)
+            && !*v
+        {
+            *v = true;
+            pila.push((sig, 0));
+        }
+    }
+    None
+}
+
 /// Instantanea de ToolsaWeb (D1): el lector de `tareas.tsv` de los tests de
 /// integracion, el mismo fichero (4D-91). En ese commit
 /// `grafo-tareas.py --comprobar` sale 0. Fuera de `mod tests`: alli la ruta
@@ -778,5 +858,44 @@ mod tests {
         assert!(fallos.is_empty(), "{}", fallos.join("\n"));
         leidos.sort_by(|a, b| a.id.cmp(&b.id));
         assert_eq!(leidos, nodos_tsv(TW_TAREAS));
+    }
+
+    #[test]
+    fn ciclo_cerrado_o_ninguno() {
+        assert_eq!(ciclo(&[vec![1], vec![2], vec![]]), None);
+        assert_eq!(ciclo(&[vec![1], vec![0]]), Some(vec![0, 1, 0]));
+        assert_eq!(ciclo(&[vec![], vec![2], vec![1]]), Some(vec![1, 2, 1]));
+        // Una cadena larga no desborda la pila.
+        let cadena: Vec<Vec<usize>> = (0..10_000)
+            .map(|i| if i == 0 { vec![] } else { vec![i - 1] })
+            .collect();
+        assert_eq!(ciclo(&cadena), None);
+    }
+
+    #[test]
+    fn ciclo_por_la_raiz() {
+        // 0 -> 1 -> 2 -> 0, y 3 fuera.
+        let a = [vec![1], vec![2], vec![0], vec![]];
+        assert_eq!(ciclo_por(&a, 0), Some(vec![0, 1, 2, 0]));
+        assert_eq!(ciclo_por(&a, 2), Some(vec![2, 0, 1, 2]));
+        assert_eq!(ciclo_por(&a, 3), None);
+        assert_eq!(ciclo_por(&a, 9), None);
+    }
+
+    #[test]
+    fn ciclo_ajeno_no_cuenta_para_la_raiz() {
+        // 0 llega al ciclo 1 <-> 2 pero no forma parte de el; 3 no llega.
+        let a = [vec![1], vec![2], vec![1], vec![]];
+        assert_eq!(ciclo(&a), Some(vec![1, 2, 1]));
+        assert_eq!(ciclo_por(&a, 0), None);
+        assert_eq!(ciclo_por(&a, 3), None);
+        assert_eq!(ciclo_por(&a, 1), Some(vec![1, 2, 1]));
+    }
+
+    #[test]
+    fn autodependencia_es_ciclo_por_la_raiz() {
+        let a = [vec![0], vec![0]];
+        assert_eq!(ciclo_por(&a, 0), Some(vec![0, 0]));
+        assert_eq!(ciclo_por(&a, 1), None);
     }
 }
