@@ -376,7 +376,10 @@ where
         panel::NOMBRE => orden_panel(&resto, json, idioma),
         verificacion::ejecutar::NOMBRE => verificacion::ejecutar::orden(&resto, json, idioma),
         confianza::NOMBRE => {
-            let i = confianza::orden(&resto);
+            let i = confianza::orden(&resto, || {
+                let dir = tablero::carpeta_actual(confianza::NOMBRE)?;
+                resolver_quien(&dir, &git::Git::nuevo(), fecha::ahora())
+            });
             let s = i.salida_en(json, idioma);
             let aviso = confianza::aviso_globs(&i, idioma_de_avisos(json, idioma))
                 .filter(|_| s.codigo == 0);
@@ -744,6 +747,19 @@ fn con_progreso(
     }
 }
 
+/// Quien lanza la orden en `dir`: la terminal del proceso y los tokens de su
+/// entorno, resueltos por [`identidad::resolver`].
+fn resolver_quien(dir: &std::path::Path, g: &git::Git, ahora: u64) -> git::Paso<identidad::Quien> {
+    use std::io::IsTerminal;
+    identidad::resolver(identidad::Entorno {
+        dir,
+        git: g,
+        tty: std::io::stdin().is_terminal(),
+        credenciales: plataforma::de_entorno(),
+        ahora,
+    })
+}
+
 /// La transicion en `dir`, con quien la lanza resuelto por
 /// [`identidad::resolver`].
 fn transicion(
@@ -752,16 +768,7 @@ fn transicion(
     ahora: u64,
     orden: impl FnOnce(&toma::Entorno<'_>) -> Informe,
 ) -> Informe {
-    use std::io::IsTerminal;
-    let quien = || {
-        identidad::resolver(identidad::Entorno {
-            dir,
-            git: g,
-            tty: std::io::stdin().is_terminal(),
-            credenciales: plataforma::de_entorno(),
-            ahora,
-        })
-    };
+    let quien = || resolver_quien(dir, g, ahora);
     let e = toma::Entorno {
         dir,
         git: g,

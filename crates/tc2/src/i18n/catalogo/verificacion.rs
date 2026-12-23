@@ -22,6 +22,10 @@ crate::i18n::textos! {
         es: "{ruta} no declara {clave}: declarala antes de confiar en ella",
         en: "{ruta} does not declare {clave}: declare it before trusting it",
     }
+    CONFIAR_SIN_PERSONA {
+        es: "confiar solo lo lanza una persona desde su terminal, con TC2_TOKEN_PERSONA: el agente no confia en una orden (RR-04)",
+        en: "confiar is only run by a person from their terminal, with TC2_TOKEN_PERSONA: the agent does not trust a command (RR-04)",
+    }
     SIN_ALMACEN {
         es: "no se sabe donde guardar la confianza: define LOCALAPPDATA (Windows) o XDG_CACHE_HOME o HOME (resto)",
         en: "no place to store the trust: set LOCALAPPDATA (Windows) or XDG_CACHE_HOME or HOME (others)",
