@@ -45,7 +45,21 @@ Parte b de TASK-247: verificar --hook con confianza=cambiado avisa de pedir la c
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte b de la TASK-247 (criterios C2 y C3), sobre la puerta de persona de la TASK-248.
+
+- C2: `verificar --hook` sin confianza (nunca confiada o cambiada) sigue saliendo con 0, no ejecuta la orden y avisa con `HOOK_CAMBIADA` (es/en) de que la verificacion no se ha ejecutado y hay que pedirselo a la persona. `CAMBIADA` y `NUNCA_CONFIADA` dicen que solo la persona puede confiar; `QUE_CONFIAR` documenta el rechazo `motivo=identidad rol=persona`, codigo 3.
+- C3: adenda TASK-247/248/249 en el ADR F1-8 (4 vias, decision, motivo, residuo A5/RN-06, las cuatro vias del agente); `docs/referencia.md` y `.en.md` regeneradas desde el catalogo.
+- Commits 45b0a7bb y 35b34365 (ronda 1). Verificacion rapida verde sobre 45b0a7bb (2600 s); la correccion de ronda 1 (un assert y una linea del ADR) con `--test verificar` 25 ok y fmt limpio.
+
+### Revision
+- Ronda 1 (sonnet): 2 MENOR, los dos corregidos en 35b34365. M1: ningun test fijaba que una config ilegible no mande pedirselo a la persona (mutante `!= Some("rojo")` sobrevivia; ahora el test cae). M2: ruta de `rol_no_valido` en la adenda. El validador descarto M1 por `severidad-bajo-minimo-4d` (llevaba regla_4d disfraz en un MENOR; friccion 31), por eso se corrigio igualmente.
+- Ronda 2 (sonnet): verde, 0-0-1. R2-1 MENOR aceptado: la adenda dice que `plataforma/credenciales.rs` repite el rechazo de persona y no lo hace (sobra en esa frase).
+
+### Seguimiento
+- Quitar `credenciales.rs` de la frase de la adenda F1-8 (R2-1).
+- `docs/ci/verificacion-reutilizable.md` (lineas 471 y 522) sigue diciendo que el aviso manda ejecutar `tc2 confiar`.
+- Comprobar en una sesion real de Claude Code que se ve el stderr del hook; si no, `systemMessage`.
+- Unificar con `identidad::exigir_persona` las comprobaciones de `conexion.rs` y `espejo.rs`.
 
 ## Autorrevision
 
