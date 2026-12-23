@@ -463,7 +463,7 @@ fn referencias(entradas: &[EntradaLote]) -> Result<(), ErrorLote> {
         }
         aristas.push(a);
     }
-    if let Some(ciclo) = ciclo(&aristas) {
+    if let Some(ciclo) = crate::grafo::ciclo(&aristas) {
         let nombres: Vec<&str> = ciclo
             .iter()
             .filter_map(|i| entradas.get(*i).map(|e| e.clave.as_str()))
@@ -475,50 +475,6 @@ fn referencias(entradas: &[EntradaLote]) -> Result<(), ErrorLote> {
         .con("ciclo", nombres.join(",")));
     }
     Ok(())
-}
-
-/// Un ciclo del grafo (`aristas[i]`: de quien depende `i`), cerrado (el
-/// primero se repite al final), o `None`. Iterativo: 200 entradas en
-/// cadena no gastan pila.
-fn ciclo(aristas: &[Vec<usize>]) -> Option<Vec<usize>> {
-    #[derive(Clone, Copy, PartialEq, Eq)]
-    enum Color {
-        Blanco,
-        Gris,
-        Negro,
-    }
-    let mut color = vec![Color::Blanco; aristas.len()];
-    for raiz in 0..aristas.len() {
-        if color[raiz] != Color::Blanco {
-            continue;
-        }
-        // Pila de (nodo, siguiente arista por mirar).
-        let mut pila: Vec<(usize, usize)> = vec![(raiz, 0)];
-        color[raiz] = Color::Gris;
-        while let Some((nodo, k)) = pila.last_mut() {
-            let nodo = *nodo;
-            let Some(&sig) = aristas.get(nodo).and_then(|a| a.get(*k)) else {
-                color[nodo] = Color::Negro;
-                pila.pop();
-                continue;
-            };
-            *k += 1;
-            match color.get(sig) {
-                Some(Color::Blanco) => {
-                    color[sig] = Color::Gris;
-                    pila.push((sig, 0));
-                }
-                Some(Color::Gris) => {
-                    let desde = pila.iter().position(|(n, _)| *n == sig).unwrap_or(0);
-                    let mut c: Vec<usize> = pila[desde..].iter().map(|(n, _)| *n).collect();
-                    c.push(sig);
-                    return Some(c);
-                }
-                _ => {}
-            }
-        }
-    }
-    None
 }
 
 #[cfg(test)]
@@ -699,16 +655,8 @@ mod tests {
     }
 
     #[test]
-    fn claves_y_ciclos() {
+    fn claves() {
         assert!(parece_clave("F3-2") && parece_clave("T1") && parece_clave("A.4"));
         assert!(!parece_clave("Arreglar") && !parece_clave("TASK-019") && !parece_clave("F3/2"));
-        assert_eq!(ciclo(&[vec![1], vec![2], vec![]]), None);
-        assert_eq!(ciclo(&[vec![1], vec![0]]), Some(vec![0, 1, 0]));
-        assert_eq!(ciclo(&[vec![], vec![2], vec![1]]), Some(vec![1, 2, 1]));
-        // Una cadena larga no desborda la pila.
-        let cadena: Vec<Vec<usize>> = (0..10_000)
-            .map(|i| if i == 0 { vec![] } else { vec![i - 1] })
-            .collect();
-        assert_eq!(ciclo(&cadena), None);
     }
 }
