@@ -457,23 +457,33 @@ puede, con `.github/scripts/primera-tarea.sh`:
 - Antes de medir, quita `gh`, `node` y `npm` del PATH y falla si siguen. En
   `ubuntu-latest` borra sus binarios de `/usr/bin`, solo en el runner.
 - Instala por los dos canales:
-  - **Ejecutable**: lo baja, comprueba el hash con `SHA256SUMS` y lo arranca.
-    Con un `SHA256SUMS` alterado no queda nada.
+  - **Ejecutable**: baja el binario de su sistema (el único de `SHA256SUMS`
+    que acaba en `-<alias>`, con `.exe` en Windows), comprueba que el hash
+    casa con `SHA256SUMS` y lo arranca. Con un `SHA256SUMS` alterado no
+    queda nada, y si la descarga falla el job sale en rojo. Esto comprueba
+    el script, no el producto: la garantía de que con un `SHA256SUMS`
+    alterado no queda `tc2` la prueba `probar-instalador.sh` en
+    `instaladores-ensayo` (arriba).
   - **Línea de una orden.**
 - Recorre `doctor`, `init`, `new` y `plan` en un repo nuevo con un remoto
   bare. Tope: 15 minutos.
 
 Verificado el 2026-12-13 (run 49107490333, release de ensayo servida en
-127.0.0.1). En todos, `plan` para con `motivo=origin`: sin plataforma
-(GitHub o GitLab) no hay `plan` ni `start`, el hallazgo N8 de
-[la auditoría externa](../auditoria/AUDITORIA-EXTERNA-2026-12-13.md).
+127.0.0.1), con la versión del script de entonces: `plan` paró con
+`motivo=origin` en todos. Sin plataforma (GitHub o GitLab) no hay `plan` ni
+`start`, el hallazgo N8 de
+[la auditoría externa](../auditoria/AUDITORIA-EXTERNA-2026-12-13.md). Desde
+TASK-194 el script fija `origin` por `file://` y exige `motivo=origin`: con
+una ruta `C:/...`, `tc2` la leería como scp con host `c` y diría
+`motivo=plataforma`. Esa versión queda **no verificada** en CI hasta el
+primer run del job.
 
 | Sistema | Runner | Ejecutable | Línea | Primera tarea hasta `new` |
 |---|---|---|---|---|
-| Windows | `windows-latest` | sí | sí | 6 s |
-| macOS | `macos-latest` | sí | sí | 4 s |
-| Linux | `ubuntu-latest` | sí | sí | 0 s |
-| Linux | contenedor `ubuntu:24.04` con solo git, curl y certificados | sí | sí | 0 s |
+| Windows x64 | `windows-latest` | sí | sí | 6 s |
+| macOS arm64 | `macos-latest` | sí | sí | 4 s |
+| Linux x64 | `ubuntu-latest` | sí | sí | 0 s |
+| Linux x64 | contenedor `ubuntu:24.04` con solo git, curl y certificados | sí | sí | 0 s |
 
 **No verificado:**
 - Máquinas físicas limpias de macOS y Linux: no las hay.
@@ -482,6 +492,10 @@ Verificado el 2026-12-13 (run 49107490333, release de ensayo servida en
   de la release, no una máquina física.
 - El ciclo completo hasta `finish` con PR y aprobación de una persona: lo
   mide el ensayo de la guía (TASK-071b).
+- `primera-tarea` no corre en `win-arm64`, `darwin-x64` ni `linux-arm64`, ni
+  en alpine: ahí la instalación la prueban `instaladores-ensayo` y
+  `actualizar-ensayo`, sin quitar `gh` ni `node`. Los runners son `-latest`
+  y cambian de imagen sin aviso.
 
 ## El plugin desde el marketplace
 
