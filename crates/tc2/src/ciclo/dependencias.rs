@@ -32,7 +32,7 @@ use super::operacion::Lanzada;
 use crate::estado::{AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_de};
 use crate::grafo::{Fase, ciclo_por};
 use crate::i18n::Mensaje;
-use crate::i18n::catalogo::{ciclo as txt, importar, plan};
+use crate::i18n::catalogo::{ciclo as txt, plan};
 use crate::identidad::Quien;
 use crate::tarea::{EN_DISENO, PLANIFICADA, id_valido};
 
@@ -51,6 +51,9 @@ pub struct CambiarDependencias {
     /// Las dependencias puestas que son tareas descartadas, vistas en el
     /// ultimo intento.
     descartadas: RefCell<Vec<String>>,
+    /// Las dependencias que deja la tarea en el ultimo intento (con
+    /// cambios o sin ellos), para la salida de la orden.
+    resultantes: RefCell<Vec<String>>,
 }
 
 impl CambiarDependencias {
@@ -70,6 +73,7 @@ impl CambiarDependencias {
             quitar: quitar.to_vec(),
             poner: poner.to_vec(),
             descartadas: RefCell::new(Vec::new()),
+            resultantes: RefCell::new(Vec::new()),
         }
     }
 
@@ -77,6 +81,12 @@ impl CambiarDependencias {
     /// (para el aviso de [`crate::alta::aviso_descartadas`]).
     pub fn descartadas(&self) -> Vec<String> {
         self.descartadas.borrow().clone()
+    }
+
+    /// Las dependencias que deja la tarea en el ultimo intento que llego a
+    /// calcularlas (las de ahora si no cambia nada).
+    pub fn resultantes(&self) -> Vec<String> {
+        self.resultantes.borrow().clone()
     }
 }
 
@@ -122,6 +132,7 @@ impl Operacion for CambiarDependencias {
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
         let id = self.base.id.as_str();
         self.descartadas.borrow_mut().clear();
+        self.resultantes.borrow_mut().clear();
         let (mut t, cuerpo) = tarea_de(estado, id)?;
         let admitidos = [PLANIFICADA, EN_DISENO];
         if !admitidos.contains(&t.estado.as_str()) {
@@ -162,12 +173,17 @@ impl Operacion for CambiarDependencias {
             }
         }
         if nuevas == t.dependencias {
+            *self.resultantes.borrow_mut() = nuevas;
             return Ok(Vec::new());
         }
 
         if !puestas.is_empty() {
             let rutas = estado.rutas();
-            crate::alta::exigir_existentes(&rutas, puestas.iter().copied())?;
+            crate::alta::exigir_existentes(
+                &rutas,
+                puestas.iter().copied(),
+                &txt::DEPENDENCIA_INEXISTENTE,
+            )?;
             let mut nodos = crate::situacion::calcular(estado)?.nodos;
             if let Some(n) = nodos.iter_mut().find(|n| n.id == id) {
                 n.dependencias.clone_from(&nuevas);
@@ -192,7 +208,7 @@ impl Operacion for CambiarDependencias {
                     .collect();
                 return Err(Fallo::rechazada(
                     "ciclo",
-                    Mensaje::nuevo(&importar::CICLO).con("ciclo", nombres.join(" -> ")),
+                    Mensaje::nuevo(&txt::DEPENDENCIAS_CICLO).con("ciclo", nombres.join(" -> ")),
                 ));
             }
             *self.descartadas.borrow_mut() = puestas
@@ -207,6 +223,7 @@ impl Operacion for CambiarDependencias {
                 .collect();
         }
 
+        self.resultantes.borrow_mut().clone_from(&nuevas);
         t.dependencias = nuevas;
         Ok(self.base.reescribir(t, &cuerpo))
     }
@@ -510,6 +527,47 @@ mod tests {
             crate::ciclo::desde_anotacion(&a).map(|o| o.nombre().to_owned()),
             Some(NOMBRE.to_owned())
         );
+        Ok(())
+    }
+
+    /// Los rechazos de esta orden dicen lo que ella no ha hecho (no «No se ha
+    /// importado nada» ni «No se ha creado nada», que son de `import` y `new`),
+    /// y `resultantes` da la lista que deja, con o sin cambios.
+    #[test]
+    fn los_rechazos_hablan_de_dependencias_y_resultantes_da_la_lista() -> Result<(), String> {
+        use crate::i18n::Idioma;
+        let e = estado(&[
+            (
+                "TASK-010",
+                md("TASK-010", "planificada", &["TASK-011"], false),
+            ),
+            ("TASK-011", md("TASK-011", "planificada", &[], false)),
+        ]);
+        for (quitar, poner) in [(&[][..], &["TASK-099"][..]), (&[][..], &["TASK-010"][..])] {
+            let op = CambiarDependencias::nueva("TASK-010", &ana(), &s(quitar), &s(poner), T0);
+            let Err(Fallo::Rechazada { diagnostico, .. }) = op.aplicar(&e) else {
+                return Err(format!("no se rechaza {poner:?}"));
+            };
+            for idioma in [Idioma::Es, Idioma::En] {
+                let texto = diagnostico.texto(idioma);
+                assert!(
+                    !texto.contains("mport")
+                        && !texto.contains("reate")
+                        && !texto.contains("creado"),
+                    "{texto}"
+                );
+                assert!(
+                    texto.contains("cambiado") || texto.contains("changed"),
+                    "{texto}"
+                );
+            }
+        }
+        let op = CambiarDependencias::nueva("TASK-010", &ana(), &[], &s(&["TASK-011"]), T0);
+        assert_eq!(op.aplicar(&e), Ok(Vec::new()));
+        assert_eq!(op.resultantes(), s(&["TASK-011"]));
+        let op = CambiarDependencias::nueva("TASK-010", &ana(), &s(&["TASK-011"]), &[], T0);
+        op.aplicar(&e).map_err(|f| format!("{f:?}"))?;
+        assert!(op.resultantes().is_empty());
         Ok(())
     }
 }

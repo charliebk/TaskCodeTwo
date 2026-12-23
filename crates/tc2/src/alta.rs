@@ -126,16 +126,17 @@ pub(crate) fn existe_tarea(rutas: &[String], id: &str) -> bool {
 }
 
 /// `Ok` si todas las `dependencias` existen en `rutas`; si no, el rechazo
-/// `referencia-inexistente` de la primera que falta.
+/// `referencia-inexistente` de la primera que falta, con el `mensaje` de la
+/// orden que llama (cada una dice lo que no ha hecho).
 pub(crate) fn exigir_existentes<'a>(
     rutas: &[String],
     dependencias: impl IntoIterator<Item = &'a String>,
+    mensaje: &'static crate::i18n::Texto,
 ) -> Result<(), Fallo> {
     match dependencias.into_iter().find(|d| !existe_tarea(rutas, d)) {
         Some(d) => Err(Fallo::rechazada(
             REFERENCIA_INEXISTENTE,
-            Mensaje::nuevo(&crate::i18n::catalogo::importar::DEPENDENCIA_INEXISTENTE)
-                .con("referencia", d.as_str()),
+            Mensaje::nuevo(mensaje).con("referencia", d.as_str()),
         )),
         None => Ok(()),
     }
@@ -435,7 +436,11 @@ impl Operacion for Alta {
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
         let rutas = estado.rutas();
         // Las dependencias tienen que existir en el estado fresco (RF-03).
-        exigir_existentes(&rutas, &self.entrada.dependencias)?;
+        exigir_existentes(
+            &rutas,
+            &self.entrada.dependencias,
+            &crate::i18n::catalogo::importar::DEPENDENCIA_INEXISTENTE,
+        )?;
         let ids = reservar(&rutas, &self.ocupados, 1)?;
         self.id.set(ids.first().copied());
         // Sobre el mismo estado fresco del intento: dos altas a la vez se ven

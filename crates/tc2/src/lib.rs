@@ -337,6 +337,13 @@ where
         ciclo::REPLANIFICAR => de_una_tarea(ciclo::REPLANIFICAR, (json, idioma), |e| {
             ciclo::orden_replanificar(&resto, e)
         }),
+        ciclo::dependencias::NOMBRE => {
+            let mut avisos = Vec::new();
+            let s = de_una_tarea(ciclo::dependencias::NOMBRE, (json, idioma), |e| {
+                ciclo::orden_dependencias(&resto, e, &mut avisos)
+            });
+            con_aviso(s, &[], &avisos, json, idioma)
+        }
         ciclo::REASIGNAR => de_una_tarea(ciclo::REASIGNAR, (json, idioma), |e| {
             ciclo::orden_reasignar(&resto, e)
         }),
