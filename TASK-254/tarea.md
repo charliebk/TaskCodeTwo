@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-254"
+titulo: "init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205)"
+tipo: "fix"
+sprint: 0
+etiquetas: ["seguridad", "ci"]
+complejidad: "simple"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-254-init-aplicar-puertas-lee-los-checks-del"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-23T10:11:29Z"
+  nivel: "repo"
+  n: 264
+  por_fase: {implementacion: [45, 70], rondas: [0, 43], cierre: [37, 64]}
+  total: [98, 152]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-23"
+actualizado: "2026-12-23"
+dependencias: []
+---
+## Objetivo
+
+Parte a del troceo de TASK-205. preparar_puertas y puertas_de_rama (plataforma/github.rs) leen los check-runs de la cabeza de develop; tras mergear un PR con merge commit esa cabeza no tiene checks y init --aplicar-puertas sale puertas-sin-origen (en el E2E de TASK-195b se esquivo con un fast-forward). Un helper comun lee la cabeza y, si es un merge de dos padres, tambien el segundo padre directo, nunca historia anterior (guarda D2 de F1-8).
+
+## Criterios de aceptacion
+
+- [ ] tc2 init --aplicar-puertas reconoce los checks de un develop integrado con merge commit leyendo solo el segundo padre directo de la cabeza, con test http_mock y un test cuya mutacion (bajar mas por la historia) da rojo
+- [ ] preparar_puertas y puertas_de_rama (doctor) usan el mismo helper; Endpoint::CheckRunsDeRama sin uso se borra
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
