@@ -47,6 +47,10 @@ La orden tc2 dependencias TASK-NNN --quitar --poner, lanzada solo por una person
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — b006ee63: helper buscado (paso_replanificar, exigir_persona, sin_persona, transaccion_con_roadmap, aviso_descartadas, referencia_a_uso, exigir_existentes con mensaje), usos buscados (new e import conservan su mensaje), criterios citados C1 y C2, 5 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
