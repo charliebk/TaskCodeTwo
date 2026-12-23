@@ -7,9 +7,9 @@ sprint: 0
 etiquetas: ["ci", "seguridad"]
 complejidad: "media"
 carril: "fix"
-estado: "en-curso"
+estado: "en-diseno"
 motivo: null
-plan_aprobado: true
+plan_aprobado: false
 rama: "fix/task-255-carril-con-workflow-run-sin-pull-request"
 asignado_a: {id: 11063961, login: "charliebk"}
 roles:
@@ -59,3 +59,4 @@ Parte b del troceo de TASK-205. GitHub bloquea por defecto pull_request_target e
 | 2026-12-23T12:53:37Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T12:56:28Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T12:56:42Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T13:53:03Z | replanificar | automatico | agente | 0.1.0-rc.1 |
