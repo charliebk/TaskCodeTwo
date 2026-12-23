@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en revisión), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
+- **En marcha:** TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-238
 - **Hitos sin título:** H0
 
@@ -55,9 +55,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | @charliebk | H0 | — |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -157,11 +155,10 @@ flowchart TD
 
 ## H0
 
-101 de 107 terminadas.
+102 de 107 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 244 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | en revisión | @charliebk |
 | 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 277 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
@@ -170,7 +167,6 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  T194["TASK-194 · primera-tarea.sh: MENORES de la revision de TASK-071a"]:::marcha
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
@@ -196,7 +192,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 268.
+Total: 269.
 
 <details>
 <summary>Ver la lista</summary>
@@ -412,6 +408,7 @@ Total: 268.
 - TASK-192 — Hooks desactivados de verdad en Windows: core.hooksPath sin /dev/null (F9-6 N3) (H9)
 - TASK-193a — manifiestos, test xtask y ensayo con la forma real (parte a de TASK-193) (H0)
 - TASK-193b — release, cli.lock por PR e instalacion real (parte b de TASK-193) (H0)
+- TASK-194 — primera-tarea.sh: MENORES de la revision de TASK-071a (H0)
 - TASK-195a — guia y test en el repo (parte a de TASK-195) (H0)
 - TASK-195b — ensayo hasta finish (parte b de TASK-195) (H0)
 - TASK-196a — ADR, workflow, lint y tests en el repo (parte a de TASK-196) (H0)

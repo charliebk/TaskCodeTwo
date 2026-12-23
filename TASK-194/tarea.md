@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["distribucion", "ci"]
 complejidad: "simple"
 carril: "riesgo-alto"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-194-primera-tarea-sh-menores-de-la-revision"
@@ -90,6 +90,15 @@ Veredicto verde: 0 CRITICO, 0 IMPORTANTE y 1 MENOR, aceptado (ciclo corto).
 - Prueba `xtask` de la vineta MEN-5 frente a la matriz.
 - MEN-3, y el cuarto punto de MEN-4 (`init`, `new` y `plan` con el HOME real), que solo se avisa en la cabecera.
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 65 | 20 | 0.31 | 0.69 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 37 | 7 | 30 | 4.34 | 5.34 |
+| total | 98 | 72 | 26 | 0.35 | 1.35 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -102,3 +111,4 @@ Veredicto verde: 0 CRITICO, 0 IMPORTANTE y 1 MENOR, aceptado (ciclo corto).
 | 2026-12-23T20:18:47Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T20:19:02Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T21:19:06Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T21:26:02Z | finish | automatico | persona | 0.1.0-rc.1 |
