@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa), TASK-251 (en revisión), TASK-252 (en diseño)
+- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa), TASK-252 (en diseño)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
@@ -58,9 +58,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-251 | grafo comparte el detector de ciclos (parte a de TASK-250) | @charliebk | H0 | — |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -161,7 +159,7 @@ flowchart TD
 
 ## H0
 
-96 de 106 terminadas.
+97 de 106 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -172,7 +170,6 @@ flowchart TD
 | 278 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
 | 279 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 | 280 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
-| 284 | TASK-251 | grafo comparte el detector de ciclos (parte a de TASK-250) | — | en revisión | @charliebk |
 | 285 | TASK-252 | operacion CambiarDependencias en la rama de estado (parte b de TASK-250) | TASK-251 | en diseño | — |
 | 286 | TASK-253 | orden tc2 dependencias con persona exigida (parte c de TASK-250) | TASK-252 | espera a TASK-252 | — |
 
@@ -185,13 +182,13 @@ flowchart TD
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
-  T251["TASK-251 · grafo comparte el detector de ciclos (parte a de TASK-250)"]:::marcha
   T252["TASK-252 · operacion CambiarDependencias en la rama de estado (parte b de TASK-250)"]:::marcha
   T253["TASK-253 · orden tc2 dependencias con persona exigida (parte c de TASK-250)"]:::espera
   T092["TASK-092"]:::borde
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
   T235["TASK-235"]:::terminada
+  T251["TASK-251"]:::terminada
   T209d --> T214
   T092 --> T222
   T235 --> T236
@@ -209,7 +206,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 263.
+Total: 264.
 
 <details>
 <summary>Ver la lista</summary>
@@ -477,6 +474,7 @@ Total: 263.
 - TASK-244 — F11-9a Bandeja Pendiente de ti en tc2 panel --json (H11)
 - TASK-248 — Confiar exige a la persona (parte a de TASK-247) (H0)
 - TASK-249 — Aviso del hook y adenda F1-8 de quien confia (parte b de TASK-247) (H0)
+- TASK-251 — grafo comparte el detector de ciclos (parte a de TASK-250) (H0)
 
 </details>
 

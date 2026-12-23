@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "simple"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-251-grafo-comparte-el-detector-de-ciclos"
@@ -56,6 +56,15 @@ Parte a de la TASK-250: el detector de ciclos pasa de `importar/fichero.rs` a `g
 
 - 4D — 8a85db12: helper buscado (ciclo privado de importar movido a grafo, ciclo_por nuevo), usos buscados (ciclo( solo en importar/fichero.rs), criterios citados C1 y C2, 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 74 | 53 | 21 | 0.39 | 1.39 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 60 | 6 | 54 | 9.47 | 10.47 |
+| total | 169 | 59 | 110 | 1.86 | 2.86 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -64,3 +73,4 @@ Parte a de la TASK-250: el detector de ciclos pasa de `importar/fichero.rs` a `g
 | 2026-12-23T01:22:47Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T01:23:10Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T02:16:26Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T02:22:10Z | finish | automatico | persona | 0.1.0-rc.1 |
