@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-251-grafo-comparte-el-detector-de-ciclos"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Mover el detector de ciclos privado de importar/fichero.rs a grafo.rs, con una f
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-23T01:22:14Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T01:22:47Z | approve | automatico | persona | 0.1.0-rc.1 |
