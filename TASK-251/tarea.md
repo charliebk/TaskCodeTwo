@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "simple"
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-251-grafo-comparte-el-detector-de-ciclos"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: [], regla: null, reglas: ["M04", "S09", "S12", "S14"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-23T01:23:10Z"
   nivel: "carril"
@@ -58,3 +58,4 @@ Mover el detector de ciclos privado de importar/fichero.rs a grafo.rs, con una f
 | 2026-12-23T01:22:14Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T01:22:47Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T01:23:10Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T02:16:26Z | review | automatico | agente | 0.1.0-rc.1 |
