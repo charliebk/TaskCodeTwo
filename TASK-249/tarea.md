@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-249-aviso-del-hook-y-adenda-f1-8-de-quien"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Parte b de TASK-247: verificar --hook con confianza=cambiado avisa de pedir la c
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-23T00:06:28Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T00:07:50Z | approve | automatico | persona | 0.1.0-rc.1 |
