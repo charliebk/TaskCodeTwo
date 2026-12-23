@@ -47,6 +47,49 @@ Cerrar MEN-1, MEN-2, MEN-4 y MEN-5 de la revision de TASK-071a sobre .github/scr
 
 - 4D — cea949b1: helper buscado (rojo, paso, bajar, hash_de, ejecutable reutilizados; patrones trap y una-sola-linea de install.sh; tabla de alias copiada de install.sh/install.ps1 con comentario de origen), usos buscados (2 usos de ejecutable), criterios citados (MEN-1, MEN-2, MEN-4, MEN-5 y Decision 10), 26 tests mutados
 
+## Resultado
+
+Se cierran MEN-1, MEN-2, MEN-4 y MEN-5 de la revision de TASK-071a sobre `.github/scripts/primera-tarea.sh` y `docs/distribucion/instalar.md`. `release.yml` no cambia.
+
+### Implementado (cea949b1)
+
+- **MEN-1.** Con `tope=plan`, el script exige `motivo=origin`. Cualquier otro motivo, o ninguno, da rojo y vuelca la salida de `plan`.
+- **Decision 10, tras P0.** Con una ruta Windows normal (`C:/...`), `partir_url` lee el remoto bare como scp con host `c` y da `motivo=plataforma`. El script fija ahora `origin` con `file://` (`cygpath -m` en Windows), asi que da `origin` en todos los sistemas.
+- **MEN-4.**
+  - El binario se elige por el sufijo literal `-<alias>[.exe]`, con exactamente una linea o rojo antes de descargar.
+  - El alias usa la misma regla que `install.sh` e `install.ps1`: Rosetta y registro nativo en Windows. Un sistema sin alias da rojo.
+  - `trap` de EXIT, INT y TERM con `cd /`.
+  - La cabecera avisa del `LOCALAPPDATA` y el HOME reales, y de que la instalacion sobrescribe `tc2.exe`.
+- **MEN-2.**
+  - `ejecutable` devuelve 0, 1 o 2: descarga fallida, que ademas borra el fichero a medias, frente a hash que no casa.
+  - La prueba negativa exige 1.
+  - `instalar.md` dice que el canal ejecutable comprueba el script, y remite a `instaladores-ensayo` para la garantia del producto.
+- **MEN-5.** `instalar.md` anota `win-arm64`, `darwin-x64`, `linux-arm64` y alpine como fuera de la matriz de `primera-tarea`, aunque otros jobs los prueban. Tambien pone el alias en la tabla y la nota de los runners `-latest`.
+
+### Evidencia
+
+- `tc2 verificar --perfil rapida` en verde sobre cea949b1 (2864 s).
+- Pruebas locales aisladas: LOCALAPPDATA, HOME, USERPROFILE, APPDATA, TMPDIR, TEMP y TMP propios, `TC2_NO_MODIFY_PATH=1` y puerto propio.
+  - Unos 26 casos, cada uno con su mutacion. Todas las mutaciones mueren salvo la de P9c (`cd /`), que sigue viva porque el sh de Git borra igual el directorio de trabajo. Se mantiene para otros sistemas.
+  - P0b, con el `tc2` de develop: `motivo=origin` con ruta normal.
+  - P16, contra la release publicada `v0.1.0-rc.1` (aislada): elige `tc2-0.1.0-rc.1-win-x64.exe` entre seis lineas.
+- Testigo del `tc2.exe` real y del PATH de usuario: identico antes y despues de cada tanda.
+- No verificado: dash, macOS y Linux reales, hasta el primer run del job `primera-tarea` en CI.
+
+### Revision (revisor opus independiente, ronda 1)
+
+Veredicto verde: 0 CRITICO, 0 IMPORTANTE y 1 MENOR, aceptado (ciclo corto).
+
+- **H1 MENOR** (`primera-tarea.sh:56`): ninguna prueba envia INT o TERM. Si se quita el `exit 1` de ese `trap`, la bateria sigue en verde, y tras la senal el script continuaria con `$tmp` ya borrado.
+
+### Seguimientos
+
+- H1.
+- `partir_url` lee `C:/...` como scp con host `c`; deberia tratar una letra de unidad como ruta local.
+- Comparar los hashes entre los canales `linea` y `ejecutable`.
+- Prueba `xtask` de la vineta MEN-5 frente a la matriz.
+- MEN-3, y el cuarto punto de MEN-4 (`init`, `new` y `plan` con el HOME real), que solo se avisa en la cabecera.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
