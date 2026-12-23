@@ -47,6 +47,10 @@ Parte b de TASK-247: verificar --hook con confianza=cambiado avisa de pedir la c
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 45b0a7bb: helper buscado (aviso_de_hook, Mensaje y textos! reutilizados; ninguno nuevo), usos buscados (CAMBIADA, NUNCA_CONFIADA, como_hook, referencia generada desde el catalogo), criterios citados C2 y C3 de TASK-247, 1 test mutado (2 mutaciones)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
