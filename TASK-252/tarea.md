@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-252-operacion-cambiardependencias-en-la-rama"
@@ -65,6 +65,15 @@ Parte b de la TASK-250: operacion de estado `ciclo::dependencias::CambiarDepende
 - 4D — a740c13f: helper buscado (tarea_de, por_estado, Lanzada::reescribir, situacion::calcular, grafo::ciclo_por, mensajes de importar y plan), usos buscados (reescribir ampliado a pub(super)), criterios citados C1 y C2, 6 tests mutados
 - 4D ronda 2 — 41943bee: helper buscado (existe_tarea y exigir_existentes en alta), usos buscados (alta, dependencias e importar unificados; git/estado.rs no es la misma regla), criterios citados C1 y C2, 4 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 82 | 54 | 28 | 0.51 | 1.51 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 75 | 58 | 17 | 0.30 | 1.30 |
+| total | 175 | 112 | 63 | 0.56 | 1.56 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -73,3 +82,4 @@ Parte b de la TASK-250: operacion de estado `ciclo::dependencias::CambiarDepende
 | 2026-12-23T02:18:26Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T02:23:00Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T03:17:34Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T04:21:28Z | finish | automatico | persona | 0.1.0-rc.1 |
