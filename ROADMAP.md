@@ -159,7 +159,7 @@ flowchart TD
 
 ## H0
 
-96 de 106 terminadas.
+96 de 107 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -173,6 +173,7 @@ flowchart TD
 | 284 | TASK-250 | tc2 dependencias: cambiar las dependencias de una tarea sin empezar | — | en diseño | — |
 | 285 | TASK-251 | grafo comparte el detector de ciclos (parte a de TASK-250) | — | lista para empezar | — |
 | 286 | TASK-252 | operacion CambiarDependencias en la rama de estado (parte b de TASK-250) | TASK-251 | espera a TASK-251 | — |
+| 287 | TASK-253 | orden tc2 dependencias con persona exigida (parte c de TASK-250) | TASK-252 | espera a TASK-252 | — |
 
 ```mermaid
 flowchart TD
@@ -186,6 +187,7 @@ flowchart TD
   T250["TASK-250 · tc2 dependencias: cambiar las dependencias de una tarea sin empezar"]:::marcha
   T251["TASK-251 · grafo comparte el detector de ciclos (parte a de TASK-250)"]:::lista
   T252["TASK-252 · operacion CambiarDependencias en la rama de estado (parte b de TASK-250)"]:::espera
+  T253["TASK-253 · orden tc2 dependencias con persona exigida (parte c de TASK-250)"]:::espera
   T092["TASK-092"]:::borde
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
@@ -197,6 +199,7 @@ flowchart TD
   T205 --> T237
   T233 --> T238
   T251 --> T252
+  T252 --> T253
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
