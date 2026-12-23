@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-252-operacion-cambiardependencias-en-la-rama"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-23T01:21:47Z"
-  nivel: "repo"
-  n: 261
-  por_fase: {implementacion: [45, 70], rondas: [0, 43], cierre: [37, 64]}
-  total: [98, 152]
+  calculada: "2026-12-23T02:23:00Z"
+  nivel: "carril+complejidad"
+  n: 8
+  por_fase: {implementacion: [82, 135], rondas: [0, 0], cierre: [75, 91]}
+  total: [175, 225]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -53,3 +53,4 @@ Operacion de estado que cambia las dependencias de una tarea planificada o en di
 |---|---|---|---|---|
 | 2026-12-23T02:17:03Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T02:18:26Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-23T02:23:00Z | start | automatico | agente | 0.1.0-rc.1 |
