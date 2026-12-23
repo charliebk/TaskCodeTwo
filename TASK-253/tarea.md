@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-253-orden-tc2-dependencias-con-persona"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:identidad"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:identidad"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-23T01:21:53Z"
-  nivel: "repo"
-  n: 261
-  por_fase: {implementacion: [45, 70], rondas: [0, 43], cierre: [37, 64]}
-  total: [98, 152]
+  calculada: "2026-12-23T04:22:02Z"
+  nivel: "carril+complejidad"
+  n: 9
+  por_fase: {implementacion: [74, 135], rondas: [0, 0], cierre: [60, 91]}
+  total: [169, 225]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -53,3 +53,4 @@ La orden tc2 dependencias TASK-NNN --quitar --poner, lanzada solo por una person
 |---|---|---|---|---|
 | 2026-12-23T02:33:08Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T02:34:24Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-23T04:22:02Z | start | automatico | agente | 0.1.0-rc.1 |
