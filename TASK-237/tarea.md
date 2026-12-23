@@ -27,8 +27,8 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-20"
-actualizado: "2026-12-20"
-dependencias: ["TASK-236", "TASK-205"]
+actualizado: "2026-12-23"
+dependencias: ["TASK-236", "TASK-255"]
 ---
 ## Objetivo
 

@@ -44,7 +44,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 - **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-238
-- **Dependen de una descartada:** TASK-237>TASK-205
 - **Hitos sin título:** H0
 
 ## En curso
@@ -165,8 +164,8 @@ flowchart TD
 | 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 277 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
-| 278 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 (descartada) | — |
-| 279 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
+| 278 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
+| 287 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-255 | espera a TASK-236 | — |
 
 ```mermaid
 flowchart TD
@@ -174,24 +173,23 @@ flowchart TD
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
-  T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
+  T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T092["TASK-092"]:::borde
-  T205["TASK-205"]:::descartada
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
   T235["TASK-235"]:::terminada
+  T255["TASK-255"]:::terminada
   T209d --> T214
   T092 --> T222
   T235 --> T236
-  T236 --> T237
-  T205 --> T237
   T233 --> T238
+  T236 --> T237
+  T255 --> T237
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
-  classDef descartada fill:#ffffff,stroke:#bbbbbb,stroke-dasharray:4 3,color:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
 ```
 
