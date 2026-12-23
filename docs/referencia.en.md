@@ -13,7 +13,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`autorrevision`](#autorrevision) | Adds a 4D self-review line to ## Autorrevision of a task in progress or under review. |
 | [`ayuda`](#ayuda) | Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md. |
 | [`board`](#board) | Shows the task board by state. |
-| [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes. |
+| [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
 | [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`dependencias`](#dependencias) | Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
@@ -27,7 +27,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`hallazgos`](#hallazgos) | Peer review tools: validates, groups and summarizes findings. |
 | [`identidad`](#identidad) | Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Creates several tasks from a file. |
-| [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan. |
+| [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan; with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent). |
 | [`liberar`](#liberar) | Releases an assigned task so someone else can take it. |
 | [`lote`](#lote) | Chains several tasks in automatic mode with a token or time budget. |
 | [`metricas`](#metricas) | Measures time per phase, rounds, findings and tokens per task and per version. |
@@ -109,7 +109,7 @@ tc2 board [--sin-plataforma] [--json]
 
 ## carril
 
-Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes.
+Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md).
 
 ```text
 tc2 carril [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN] [--base <branch> --rama <branch> [--firma <file>]]
@@ -221,7 +221,7 @@ tc2 import [--json] [--simular] [--sprint <N>] <file>
 
 ## init
 
-Prepares the project to work with tc2; with --simular it only shows the plan.
+Prepares the project to work with tc2; with --simular it only shows the plan; with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent).
 
 ```text
 tc2 init [--simular] [--aplicar-puertas] [--json]

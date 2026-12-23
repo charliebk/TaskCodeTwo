@@ -388,7 +388,7 @@ ramas base como únicas ramas permitidas. Ningún workflow con
    **lista blanca**: eventos admitidos por clase y usos de `actions/checkout`
    permitidos (sin `ref:` ni `repository:` en clase privilegio), y rechaza
    todo lo demás.
-2. **`carril`** (D1b) corre en `pull_request_target`, sin checkout del head:
+2. **`carril`** (D1b) corre en `pull_request_target` (superado por `workflow_run`: adenda de TASK-255), sin checkout del head:
    lee el diff, las reviews y la tarea por la API. Es una mitigación
    **parcial**: F1-5 lo relanza con cada review y `pull_request_review`
    ejecuta el workflow del ref del PR (no verificado), así que un workflow
@@ -1195,3 +1195,62 @@ garantía real solo la dan la plataforma (rulesets, `carril`) y separar al
 agente en otro usuario del sistema o en un contenedor. Las confianzas ya
 escritas por un agente antes de TASK-248 siguen valiendo (no se subió
 `VERSION_ALMACEN`): residuo declarado.
+
+## Adenda (TASK-255) — `carril` pasa de `pull_request_target` a `workflow_run`
+
+**Qué cambia.** D1b (decisión 2) ponía `carril` en `pull_request_target`.
+GitHub bloquea por defecto `pull_request_target` en repos públicos: el run
+sale en `startup_failure` (TASK-195b, run 49640734884), el check `carril` no
+se publica y `init --aplicar-puertas` queda en `puertas-sin-origen`. Sin una
+política de Actions especial (la 33943 del E2E, que se borra) no hay carril.
+El llamador de `carril` pasa a `workflow_run` de `verificacion`, el patrón de
+`revision-ia` (F6-3): `docs/ci/carril.md`, sección «Llamador».
+
+**Por qué sigue siendo la misma clase de privilegio.** Un `workflow_run`
+corre el workflow de la rama por defecto, que el PR no puede cambiar (igual
+que `pull_request_target` corría el de la base). El llamador tiene solo
+`contents: read`, `actions: read` y `checks: write`, ninguno de `secrets`, no
+saca el head y la rama del PR (`head_branch`) va solo en `with:`, nunca en
+un `run:`. Del run disparador solo se toman `head_sha`, la base, la rama,
+`head_repository` y la lista de PR; el reutilizable recalcula desde la base.
+La entrada `motivo-rojo` del reutilizable (solo añadida) solo puede dar rojo. Es la misma fila de «Tiene privilegio»
+de la tabla de clases (`pull_request_target` o `workflow_run`), sin cambios
+de permisos. Lo cubre el perfil `LLAMADOR_CARRIL` del lint de
+`xtask/src/workflows.rs`, con tests negativos.
+
+**Límites aceptados.**
+
+- PR desde forks, SHA con PR a más de una base, run sin PR y job
+  `base-unica` caído: `carril` sale **en rojo con motivo** (`fork`,
+  `varias-bases`, `sin-pr`, `base-unica-caida`) por la entrada `motivo-rojo`
+  del reutilizable; no hay ausencia de check (F1-5: `carril` siempre
+  informa). En varias bases, no publicar podía fallar abierto: un `carril`
+  verde ya calculado sobre el mismo SHA contra otra base lo tomaría
+  `filter=latest`. Los forks van en rojo porque no tienen tarea en la rama de
+  estado y su `head_branch` podría nombrar una ajena, no por los secretos
+  (eso es de `revision-ia`, F1-15 d7). Si el run entero de `carril` no
+  arranca, no hay check: residuo aceptado.
+- Si se renombra `verificacion` o se le pone `paths:`, `carril` no se
+  dispara (no hay run): sin check, el PR queda pendiente.
+- No se condiciona a la `conclusion` de `verificacion`: el carril se publica
+  aunque la verificación salga en rojo.
+- Cola de merge (`merge_group`, F1-7): el llamador descarta esos runs; con
+  `carril` obligatorio la cola se atasca, como ya pasaba con
+  `pull_request_target`. Su soporte es un seguimiento.
+
+**Qué supera.** F1-5 decisión 6 (propone `pull_request_target` para
+`carril`) y F1-10 (`carril` «en `pull_request_target`», F1-8 D1b) quedan
+superadas en ese punto; el resto de ambas sigue vigente. La mitigación de A8
+sigue siendo parcial por la misma razón que antes (D1b).
+
+**Restricción heredada por TASK-180b.** Con `workflow_run`, `carril` ya no se
+relanza con cada review ni con cada edición de la descripción (F1-5: «se
+relanza con cada review, cada edición de la descripción y cada push»): solo
+con cada run de `verificacion`, es decir, con cada push. Hoy es correcto,
+porque `carril.yml` no impone puertas. Pero TASK-180b no puede basar sus
+puertas (plan aprobado, dos aprobaciones en riesgo alto, `## Resultado`,
+`revision-ia` en hotfix) en `carril` sin un refresco que no dependa de un
+push (re-run del run de `carril`, otro disparador o relanzarlo desde
+`tc2 finish`), y debe resolver la carrera estructural en hotfix: `carril` y
+`revision-ia` cuelgan del mismo `workflow_run` de `verificacion` y corren a
+la vez.

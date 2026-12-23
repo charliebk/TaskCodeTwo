@@ -7,8 +7,8 @@ crate::i18n::textos! {
         en: "usage: carril [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN] [--base <branch> --rama <branch> [--firma <file>]]",
     }
     QUE_CARRIL {
-        es: "Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril.",
-        en: "Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes.",
+        es: "Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md).",
+        en: "Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md).",
     }
     CARRIL_PUERTA {
         es: "una puerta del carril no se cumple (plan sin aprobar, firma que no vale o puerta aun sin imponer): el check sale en rojo",

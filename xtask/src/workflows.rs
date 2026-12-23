@@ -437,6 +437,9 @@ struct Perfil {
     /// solo da los secretos del entorno `revisor` al job de `revision-ia.yml`
     /// si el llamador hereda (E2E de TASK-049; adenda de F1-8).
     herencia_admitida: Option<&'static str>,
+    /// Si es `Some(a)`, el unico alcance de `permissions` que un job puede
+    /// poner en `write` (TASK-255: el llamador de `carril` solo `checks`).
+    escritura_solo: Option<&'static str>,
 }
 
 /// `verificacion.yml` (F5-1, F5-2).
@@ -446,6 +449,7 @@ const VERIFICACION: Perfil = Perfil {
     sin_escritura: false,
     sin_head: false,
     herencia_admitida: None,
+    escritura_solo: None,
 };
 
 /// `revision-ia.yml` (F6-3): solo reutilizable, secretos solo en el job del
@@ -456,6 +460,7 @@ const REVISION: Perfil = Perfil {
     sin_escritura: true,
     sin_head: true,
     herencia_admitida: None,
+    escritura_solo: None,
 };
 
 /// El llamador de `revision-ia.yml` en el proyecto (F6-3): solo
@@ -467,8 +472,20 @@ const LLAMADOR_REVISION: Perfil = Perfil {
     sin_escritura: true,
     sin_head: false,
     herencia_admitida: Some("charliebk/TaskCodeTwo/.github/workflows/revision-ia.yml"),
+    escritura_solo: None,
 };
 
+/// El llamador de `carril.yml` en el proyecto (TASK-255): solo
+/// `workflow_run`, escritura unicamente de `checks`, sin `secrets: inherit`
+/// y sin checkout del head ni `head_branch` en `run:`.
+const LLAMADOR_CARRIL: Perfil = Perfil {
+    eventos: &["workflow_run"],
+    entornos: &[],
+    sin_escritura: false,
+    sin_head: true,
+    herencia_admitida: None,
+    escritura_solo: Some("checks"),
+};
 /// `carril.yml` (TASK-180a): solo reutilizable, sin el head; `publicar`
 /// escribe el check con GITHUB_TOKEN (la App de Actions que espera
 /// `puertas.rs`), asi que la escritura se admite y el job queda en clase
@@ -479,6 +496,7 @@ const CARRIL: Perfil = Perfil {
     sin_escritura: false,
     sin_head: true,
     herencia_admitida: None,
+    escritura_solo: None,
 };
 
 /// Ordenes de git que en `run:` cambiarian el arbol de trabajo a otro commit.
@@ -630,6 +648,11 @@ fn lint_carril(texto: &str) -> Vec<String> {
 }
 
 #[cfg(test)]
+fn lint_llamador_carril(texto: &str) -> Vec<String> {
+    lint_con(texto, &LLAMADOR_CARRIL)
+}
+
+#[cfg(test)]
 fn lint_llamador_revision(texto: &str) -> Vec<String> {
     lint_con(texto, &LLAMADOR_REVISION)
 }
@@ -712,6 +735,17 @@ fn lint_con(texto: &str, perfil: &Perfil) -> Vec<String> {
         };
         if escritura && perfil.sin_escritura {
             errores.push(format!("job {nombre}: escritura con GITHUB_TOKEN"));
+        }
+        if let (Some(solo), Some(Nodo::Mapa(pares))) =
+            (perfil.escritura_solo, job.get("permissions"))
+        {
+            for (alcance, valor) in pares {
+                if valor.texto() == Some("write") && alcance != solo {
+                    errores.push(format!(
+                        "job {nombre}: escritura fuera de {solo}: {alcance}"
+                    ));
+                }
+            }
         }
         let entorno = job.get("environment");
         if let Some(n) = entorno {
@@ -3461,15 +3495,7 @@ fn saca_datos_a_stdout_ve_las_variantes() {
 /// verificacion, no (adenda F6-3 de F1-8).
 #[test]
 fn llamador_de_revision_ia_hereda_solo_hacia_revision_ia() {
-    let guia = include_str!("../../docs/ci/revision-ia.md").replace("\r\n", "\n");
-    let Some(inicio) = guia.find("```yaml\nname: revision-ia\n").map(|i| i + 8) else {
-        panic!("la guia no tiene el bloque del llamador");
-    };
-    let Some(largo) = guia[inicio..].find("```") else {
-        panic!("el bloque del llamador no se cierra");
-    };
-    let fin = inicio + largo;
-    let llamador = guia[inicio..fin].replace("@<sha>", "@0000000000000000000000000000000000000000");
+    let llamador = bloque_de_la_guia(include_str!("../../docs/ci/revision-ia.md"), "revision-ia");
     assert_eq!(lint_llamador_revision(&llamador), Vec::<String>::new());
     let malos = [
         llamador.replace(
@@ -3524,6 +3550,312 @@ fn llamador_de_revision_ia_hereda_solo_hacia_revision_ia() {
     );
 }
 
+/// Los bloques ```yaml de una guia, sin las vallas (TASK-255).
+fn bloques_yaml(guia: &str) -> Vec<String> {
+    let guia = guia.replace("\r\n", "\n");
+    let mut bloques = Vec::new();
+    let mut resto = guia.as_str();
+    while let Some(i) = resto.find("```yaml\n") {
+        resto = &resto[i + "```yaml\n".len()..];
+        let Some(fin) = resto.find("```") else {
+            panic!("un bloque yaml de la guia no se cierra");
+        };
+        bloques.push(resto[..fin].to_owned());
+        resto = &resto[fin + 3..];
+    }
+    bloques
+}
+
+/// Los bloques de la guia con la linea `name: <nombre>` en la raiz, con un
+/// SHA cualquiera en lugar de `@<sha>`.
+fn bloques_con_nombre(guia: &str, nombre: &str) -> Vec<String> {
+    let linea = format!("name: {nombre}");
+    bloques_yaml(guia)
+        .into_iter()
+        .filter(|b| b.lines().any(|l| l == linea))
+        .map(|b| b.replace("@<sha>", "@0000000000000000000000000000000000000000"))
+        .collect()
+}
+
+/// El unico bloque de la guia con `name: <nombre>`: con dos, no se sabria
+/// cual se copia al proyecto (N5 de TASK-255).
+fn bloque_de_la_guia(guia: &str, nombre: &str) -> String {
+    let mut bloques = bloques_con_nombre(guia, nombre);
+    assert_eq!(
+        bloques.len(),
+        1,
+        "la guia debe tener un solo bloque name: {nombre}"
+    );
+    bloques.remove(0)
+}
+
+/// TASK-255: el bloque del llamador de `docs/ci/carril.md`, con un SHA
+/// cualquiera.
+fn llamador_de_carril_de_la_guia() -> String {
+    bloque_de_la_guia(include_str!("../../docs/ci/carril.md"), "carril")
+}
+
+/// N5 (TASK-255): el llamador `name: carril` esta una sola vez en la guia; un
+/// segundo bloque igual (copia que envejece) se detecta.
+#[test]
+fn el_llamador_de_carril_esta_una_sola_vez_en_la_guia() {
+    let guia = include_str!("../../docs/ci/carril.md");
+    assert_eq!(bloques_con_nombre(guia, "carril").len(), 1);
+    let doble = format!("{guia}\n```yaml\n{}```\n", llamador_de_carril_de_la_guia());
+    assert_eq!(bloques_con_nombre(&doble, "carril").len(), 2);
+}
+
+/// N4 (TASK-255): `carril` y `revision-ia` cuelgan del mismo
+/// `workflows: [verificacion]`, y el workflow del proyecto que llama a
+/// `verificacion.yml` en la guia se llama `verificacion`. Renombrar uno sin
+/// los otros deja sin check (limite de `docs/ci/carril.md`).
+#[test]
+fn carril_y_revision_ia_cuelgan_del_mismo_verificacion() {
+    let disparador = |bloque: &str| {
+        yaml(bloque)
+            .get("on")
+            .and_then(|o| o.get("workflow_run"))
+            .and_then(|w| w.get("workflows"))
+            .cloned()
+    };
+    let esperado = Some(Nodo::Lista(vec![Nodo::Escalar("verificacion".to_owned())]));
+    assert_eq!(disparador(&llamador_de_carril_de_la_guia()), esperado);
+    let revision = bloque_de_la_guia(include_str!("../../docs/ci/revision-ia.md"), "revision-ia");
+    assert_eq!(disparador(&revision), esperado);
+    let guia = include_str!("../../docs/ci/verificacion-reutilizable.md");
+    let llamadores: Vec<String> = bloques_yaml(guia)
+        .into_iter()
+        .filter(|b| {
+            b.contains("workflows/verificacion.yml@") && b.lines().any(|l| l.starts_with("name:"))
+        })
+        .collect();
+    assert!(
+        !llamadores.is_empty(),
+        "la guia no tiene un llamador con name:"
+    );
+    for bloque in &llamadores {
+        assert_eq!(
+            yaml(bloque).get("name").and_then(Nodo::texto),
+            Some("verificacion"),
+            "{bloque}"
+        );
+    }
+}
+
+/// N2 (TASK-255), leido del arbol YAML: `base-unica` solo filtra el evento
+/// (forks y runs sin PR llegan al rojo); `carril` depende de el, corre aunque
+/// caiga (`!cancelled()`) y le pasa el motivo con el orden que no convierte un
+/// motivo vacio en `base-unica-caida`. Nadie condiciona a la `conclusion` de
+/// `verificacion`.
+#[test]
+fn el_llamador_de_carril_pasa_el_motivo_rojo() {
+    let raiz = yaml(&llamador_de_carril_de_la_guia());
+    let job = |n: &str| {
+        raiz.get("jobs")
+            .and_then(|j| j.get(n))
+            .unwrap_or_else(|| panic!("sin job {n}"))
+    };
+    let texto = |nodo: &Nodo, ruta: &[&str]| -> Option<String> {
+        let mut n = nodo;
+        for clave in ruta {
+            n = n.get(clave)?;
+        }
+        n.texto().map(str::to_owned)
+    };
+    let pr = "github.event.workflow_run.event == 'pull_request'";
+    assert_eq!(texto(job("base-unica"), &["if"]).as_deref(), Some(pr));
+    assert_eq!(
+        texto(job("base-unica"), &["outputs", "motivo"]).as_deref(),
+        Some("${{ steps.base.outputs.motivo }}")
+    );
+    assert_eq!(
+        texto(job("carril"), &["needs"]).as_deref(),
+        Some("base-unica")
+    );
+    assert_eq!(
+        texto(job("carril"), &["if"]),
+        Some(format!("${{{{ !cancelled() && {pr} }}}}"))
+    );
+    assert_eq!(
+        texto(job("carril"), &["with", "motivo-rojo"]).as_deref(),
+        Some(
+            "${{ needs.base-unica.result != 'success' && 'base-unica-caida' || needs.base-unica.outputs.motivo }}"
+        )
+    );
+    let mut escalares = Vec::new();
+    raiz.escalares("", &mut escalares);
+    let con_conclusion: Vec<_> = escalares
+        .iter()
+        .filter(|(_, v)| v.contains("conclusion"))
+        .collect();
+    assert!(con_conclusion.is_empty(), "{con_conclusion:?}");
+}
+
+/// N3 (TASK-255): las claves `with:` del llamador son entradas de
+/// `carril.yml` y estan todas las `required`; `motivo-rojo` va en las dos.
+#[test]
+fn el_llamador_de_carril_usa_entradas_del_reutilizable() {
+    let llamador = yaml(&llamador_de_carril_de_la_guia());
+    let reutilizable = yaml(&leer(".github/workflows/carril.yml"));
+    let Some(entradas) = reutilizable
+        .get("on")
+        .and_then(|o| o.get("workflow_call"))
+        .and_then(|w| w.get("inputs"))
+    else {
+        panic!("carril.yml sin on.workflow_call.inputs");
+    };
+    let with = llamador
+        .get("jobs")
+        .and_then(|j| j.get("carril"))
+        .and_then(|c| c.get("with"))
+        .map(Nodo::claves)
+        .unwrap_or_default();
+    assert!(with.contains(&"motivo-rojo"), "{with:?}");
+    for clave in &with {
+        assert!(
+            entradas.get(clave).is_some(),
+            "with.{clave} no es entrada de carril.yml"
+        );
+    }
+    for clave in entradas.claves() {
+        let requerida = entradas
+            .get(clave)
+            .and_then(|e| e.get("required"))
+            .and_then(Nodo::texto)
+            == Some("true");
+        assert!(
+            !requerida || with.contains(&clave),
+            "falta la entrada requerida {clave}"
+        );
+    }
+}
+
+/// N1 (TASK-255): el `run:` real de «Una sola base», con `bash` y `jq` (sin
+/// `jq` el test falla, no se salta), da el motivo de cada caso y no falla.
+#[test]
+fn base_unica_del_llamador_de_carril_da_el_motivo() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static N: AtomicUsize = AtomicUsize::new(0);
+    let script = run_del_paso(
+        &llamador_de_carril_de_la_guia(),
+        "base-unica",
+        "Una sola base",
+    );
+    let motivo = |prs: &str, head_repo: &str| -> String {
+        let salida = std::env::temp_dir().join(format!(
+            "tc2-xtask-base-unica-{}-{}.txt",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::write(&salida, "").unwrap_or_else(|e| panic!("{}: {e}", salida.display()));
+        let r = bash(
+            &script,
+            &[
+                ("PRS", prs),
+                ("HEAD_REPO", head_repo),
+                ("REPO", "o/r"),
+                ("GITHUB_OUTPUT", &salida.to_string_lossy()),
+            ],
+        );
+        let escrito = std::fs::read_to_string(&salida).unwrap_or_default();
+        let _ = std::fs::remove_file(&salida);
+        assert!(
+            r.is_ok(),
+            "base-unica no debe fallar (hace falta jq): {r:?}"
+        );
+        let Some(valor) = escrito.trim_end().strip_prefix("motivo=") else {
+            panic!("sin motivo= en GITHUB_OUTPUT: {escrito:?}");
+        };
+        valor.to_owned()
+    };
+    let pr = |n: u32, base: &str| format!(r#"{{"number":{n},"base":{{"ref":"{base}"}}}}"#);
+    assert_eq!(motivo("[]", "otro/r"), "fork");
+    assert_eq!(motivo("[]", "o/r"), "sin-pr");
+    assert_eq!(motivo(&format!("[{}]", pr(1, "develop")), "o/r"), "");
+    assert_eq!(
+        motivo(
+            &format!("[{},{}]", pr(1, "develop"), pr(2, "develop")),
+            "o/r"
+        ),
+        ""
+    );
+    assert_eq!(
+        motivo(&format!("[{},{}]", pr(1, "develop"), pr(2, "main")), "o/r"),
+        "varias-bases"
+    );
+}
+
+/// El llamador de `docs/ci/carril.md` pasa el perfil `LLAMADOR_CARRIL`.
+#[test]
+fn llamador_de_carril_de_la_guia_pasa_el_perfil() {
+    let llamador = llamador_de_carril_de_la_guia();
+    assert_eq!(lint_llamador_carril(&llamador), Vec::<String>::new());
+    // Es de la clase privilegio: ni el perfil de verificacion lo admite.
+    assert!(
+        lint_github(&llamador)
+            .iter()
+            .any(|e| e.contains("evento no admitido: workflow_run"))
+    );
+    // Una sola base y rama solo por `with:`: lo que dice la guia.
+    assert!(llamador.contains("needs: base-unica"), "{llamador}");
+    assert!(llamador.contains("      rama: ${{ github.event.workflow_run.head_branch }}\n"));
+}
+
+/// El perfil `LLAMADOR_CARRIL` rechaza secretos, escritura fuera de `checks`,
+/// el checkout del head, `head_branch` en `run:` y otro evento.
+#[test]
+fn llamador_de_carril_rechaza_lo_que_no_es_suyo() {
+    let llamador = llamador_de_carril_de_la_guia();
+    let casos = [
+        (
+            llamador.replace(
+                "    uses: charliebk",
+                "    secrets: inherit\n    uses: charliebk",
+            ),
+            "secrets: inherit",
+        ),
+        (
+            llamador.replace("contents: read,", "contents: write,"),
+            "escritura fuera de checks: contents",
+        ),
+        (
+            llamador.replace(
+                "      - name: Una sola base\n",
+                "      - uses: actions/checkout@0000000000000000000000000000000000000000\n        with:\n          ref: ${{ github.event.workflow_run.head_sha }}\n          persist-credentials: false\n      - name: Una sola base\n",
+            ),
+            "checkout del head del PR",
+        ),
+        // T2d: `head_branch` en `run:` lo rechaza la regla global
+        // DATOS_DEL_EVENTO (todos los perfiles), no el perfil del llamador.
+        (
+            llamador.replace(
+                "echo \"motivo=$motivo\"",
+                "echo \"${{ github.event.workflow_run.head_branch }}\"",
+            ),
+            "github.event. en run",
+        ),
+        // `HEAD_REPO` interpolado en el `run:` en vez de por `env:`.
+        (
+            llamador.replace(
+                "[ \"$HEAD_REPO\" != \"$REPO\" ]",
+                "[ \"${{ github.event.workflow_run.head_repository.full_name }}\" != \"$REPO\" ]",
+            ),
+            "github.event. en run",
+        ),
+        (
+            llamador.replace("workflow_run:", "pull_request_target:"),
+            "evento no admitido: pull_request_target",
+        ),
+    ];
+    for (malo, esperado) in &casos {
+        assert_ne!(malo, &llamador, "{esperado}");
+        let errores = lint_llamador_carril(malo);
+        assert!(
+            errores.iter().any(|e| e.contains(esperado)),
+            "{esperado}: {errores:?}"
+        );
+    }
+}
 // --- Check carril (TASK-180a) -----------------------------------------------
 
 /// `carril.yml` pasa el lint con su perfil: dos jobs; `calcular` sin
@@ -3547,6 +3879,14 @@ fn el_workflow_del_carril_pasa_el_lint() {
     };
     assert_eq!(permisos("calcular"), ["contents", "actions"]);
     assert_eq!(permisos("publicar"), ["checks"]);
+    // TASK-255: con `motivo-rojo` no se calcula (ni compila tc2 ni trae el
+    // head); `publicar` da el rojo.
+    assert_eq!(
+        job("calcular")
+            .and_then(|j| j.get("if"))
+            .and_then(Nodo::texto),
+        Some("inputs.motivo-rojo == ''")
+    );
     assert!(texto.contains("tc2 carril --json"), "no corre tc2 carril");
     assert!(
         texto.contains("-f name=carril"),
@@ -3667,8 +4007,9 @@ fn el_check_carril_falla_cerrado() {
     assert!(s.contains("conclusion=failure\n"), "{s}");
 
     let publicar = run_del_paso(&texto, "publicar", "Publicar el check carril");
-    let publica = |resultado: &str, conclusion: &str| {
-        let script = format!("gh() {{ echo \"gh $*\"; }}\n{publicar}");
+    // `gh` de pega: tambien a stderr, que es lo que `bash` devuelve en rojo.
+    let publica_con = |resultado: &str, conclusion: &str, motivo: &str| {
+        let script = format!("gh() {{ echo \"gh $*\"; echo \"gh $*\" >&2; }}\n{publicar}");
         bash(
             &script,
             &[
@@ -3678,10 +4019,12 @@ fn el_check_carril_falla_cerrado() {
                 ("CONCLUSION", conclusion),
                 ("TITULO", ""),
                 ("RESUMEN", ""),
+                ("MOTIVO", motivo),
                 ("EJECUCION", "https://x"),
             ],
         )
     };
+    let publica = |resultado: &str, conclusion: &str| publica_con(resultado, conclusion, "");
     let r = publica("success", "success");
     assert!(
         r.as_ref().is_ok_and(|s| s.contains("conclusion=success")),
@@ -3696,5 +4039,34 @@ fn el_check_carril_falla_cerrado() {
         let r = publica(resultado, conclusion);
         assert!(r.is_err(), "{resultado}/{conclusion}: {r:?}");
     }
+    // TASK-255: con `motivo-rojo` (calcular saltado) publica rojo con el texto
+    // fijo del motivo; un motivo fuera de la lista no se repite; y un motivo
+    // nunca da verde, ni con `calcular` en `success`.
+    for (motivo, texto) in [
+        ("varias-bases", "abre un PR por base con commits distintos"),
+        ("fork", "trae los commits a una rama de tarea propia"),
+        ("sin-pr", "relanza o empuja de nuevo"),
+        ("base-unica-caida", "el job base-unica del llamador fallo"),
+    ] {
+        let r = publica_con("skipped", "", motivo);
+        assert!(
+            r.as_ref().is_err_and(|e| e.contains("conclusion=failure")
+                && e.contains(&format!("output[title]=carril: rojo ({motivo})"))
+                && e.contains(texto)),
+            "{motivo}: {r:?}"
+        );
+    }
+    let r = publica_con("skipped", "", "inyectado-xyz");
+    assert!(
+        r.as_ref().is_err_and(
+            |e| e.contains("carril: rojo (motivo desconocido)") && !e.contains("inyectado-xyz")
+        ),
+        "{r:?}"
+    );
+    let r = publica_con("success", "success", "varias-bases");
+    assert!(
+        r.as_ref().is_err_and(|e| e.contains("conclusion=failure")),
+        "un motivo nunca da verde: {r:?}"
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
