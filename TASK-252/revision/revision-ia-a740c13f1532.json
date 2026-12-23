@@ -1,0 +1,137 @@
+{
+  "version": 3,
+  "tarea": "TASK-252",
+  "pr": 30,
+  "sha": "a740c13f15322c1cb7926262b82c501df15d624d",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 5,
+  "nuevos": 6,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 6 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 5 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 6 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/ciclo/dependencias.rs",
+        "linea": 167,
+        "descripcion": "La regla de existencia de dependencias (find sobre rutas con {d}/tarea.md y Fallo::rechazada REFERENCIA_INEXISTENTE con DEPENDENCIA_INEXISTENTE) es una copia literal de alta.rs:415-426; el plan pedia reutilizarla y ahora un cambio de la regla hay que hacerlo en dos sitios.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "abrir crates/tc2/src/alta.rs lineas 415-426 (Alta::aplicar)",
+            "abrir crates/tc2/src/ciclo/dependencias.rs lineas 165-174 (CambiarDependencias::aplicar)",
+            "comparar los dos bloques"
+          ],
+          "fallo_esperado": "los dos bloques son el mismo find(|d| !rutas.iter().any(|r| *r == format!(\"{d}/tarea.md\"))) seguido del mismo Fallo::rechazada(REFERENCIA_INEXISTENTE, Mensaje DEPENDENCIA_INEXISTENTE con referencia), sin funcion comun"
+        },
+        "regla_4d": "duplicacion"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/dependencias.rs",
+        "linea": 208,
+        "descripcion": "Ningun test pone una dependencia no descartada y comprueba que descartadas() queda vacia: con el mutante, el aviso sale para toda dependencia puesta y la suite sigue en verde (reproducido, 140 tests en verde).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": ".is_some_and(|n| n.fase == Fase::Descartada)",
+          "mutacion": ".is_some_and(|n| n.fase == Fase::Descartada || true)",
+          "test": "poner_descartada_avisa_y_la_anotacion_vuelve"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/dependencias.rs",
+        "linea": 115,
+        "descripcion": "exige_red()=true lo pide el plan de forma explicita, pero ningun test lo fija: el mutante a false sobrevive a los tests de ciclo, estado y grafo (reproducido).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "true",
+          "mutacion": "false",
+          "test": "falta un test que compruebe CambiarDependencias::exige_red() en ciclo::dependencias::tests"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/dependencias.rs",
+        "linea": 133,
+        "descripcion": "La validacion de forma de quitar (que quepa en la anotacion, sin | ni ,) no tiene test: si se anula, la suite sigue en verde (reproducido).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "if let Some(d) = self.quitar.iter().find(|d| !cabe_en_anotacion(d)) {",
+          "mutacion": "if let Some(d) = self.quitar.iter().find(|d| false && !cabe_en_anotacion(d)) {",
+          "test": "rechaza_estado_plan_aprobado_forma_e_inexistente"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/ciclo/dependencias.rs",
+        "linea": 192,
+        "descripcion": "Con la tarea ya en un ciclo previo, cualquier poner nuevo se rechaza con ciclo aunque no cierre ninguno; la doc del modulo y el plan dicen que solo cuentan los caminos nuevos desde poner (falla en cerrado; se sale con un quitar puro).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "TASK-040 deps [TASK-041], TASK-041 deps [TASK-040], TASK-042 libre; CambiarDependencias TASK-040 quitar [] poner [TASK-042]",
+          "esperado": "Ok con dependencias [TASK-041, TASK-042] (TASK-042 no cierra ningun ciclo)",
+          "obtenido": "Err rechazada motivo=ciclo (reproducido con un test temporal)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H6",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/ciclo/dependencias.rs",
+        "linea": 159,
+        "descripcion": "Quitar y poner la misma dependencia a la vez no es sin-cambios: la mueve al final de la lista y publica un commit que solo reordena.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "TASK-010 deps [TASK-001, TASK-002, TASK-003]; quitar [TASK-002] poner [TASK-002]",
+          "esperado": "Ok(vec![]) (sin-cambios) o la lista en su orden original",
+          "obtenido": "un Cambio con dependencias [TASK-001, TASK-003, TASK-002] (reproducido)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
