@@ -15,7 +15,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`board`](#board) | Muestra el tablero de tareas por estado. |
 | [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril. |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
-| [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla. |
+| [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`descartar`](#descartar) | Descarta una tarea con su motivo, sin borrarla. |
 | [`desinstalar`](#desinstalar) | Quita tc2 de la maquina o del proyecto; con --simular solo muestra el plan. |
 | [`doctor`](#doctor) | Comprueba que la maquina y el proyecto estan listos para trabajar. |
@@ -124,7 +124,7 @@ tc2 compatible [--json] --protocolo <A-B> (A y B enteros, A <= B)
 
 ## confiar
 
-Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla.
+Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
 
 ```text
 tc2 confiar [--json] <clave>

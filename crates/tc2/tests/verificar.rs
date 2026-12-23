@@ -210,6 +210,59 @@ fn en_caliente_no_se_rehashea_y_un_script_tocado_si() {
     );
 }
 
+/// TASK-249 (C2): con `--hook`, la orden sin confiar o cambiada sale con 0 y
+/// el aviso propio `HOOK_CAMBIADA` manda pedirselo a la persona (el agente ya
+/// no puede confiar); ninguno de los dos dice «ejecuta `tc2 confiar`», y
+/// `nunca` y `cambiado` se distinguen.
+#[test]
+fn hook_sin_confianza_avisa_de_pedirselo_a_la_persona() {
+    let c = Caso::nuevo("verificar-249");
+    c.proyecto(Paso::Verde);
+
+    let nunca = c.hook(false);
+    assert_eq!(nunca.status.code(), Some(0), "nunca: {}", volcado(&nunca));
+    assert_eq!(clave(&nunca, "confianza").as_deref(), Some("nunca"));
+    let aviso_nunca = texto(&nunca.stderr);
+    assert!(aviso_nunca.contains("NO se ha ejecutado"), "{aviso_nunca}");
+    assert!(aviso_nunca.contains("Pidele a la persona"), "{aviso_nunca}");
+    assert!(aviso_nunca.contains("no esta confiada"), "{aviso_nunca}");
+    assert!(
+        !aviso_nunca.contains("ejecuta `tc2 confiar"),
+        "{aviso_nunca}"
+    );
+    assert!(!c.se_ejecuto());
+
+    c.confiar();
+    escribir(&c.repo, ruta_paso(), &cuerpo_paso(Paso::Rojo(0)));
+    let cambiado = c.hook(false);
+    assert_eq!(
+        cambiado.status.code(),
+        Some(0),
+        "cambiado: {}",
+        volcado(&cambiado)
+    );
+    assert_eq!(clave(&cambiado, "confianza").as_deref(), Some("cambiado"));
+    let aviso_cambiado = texto(&cambiado.stderr);
+    assert!(
+        aviso_cambiado.contains("NO se ha ejecutado"),
+        "{aviso_cambiado}"
+    );
+    assert!(
+        aviso_cambiado.contains("Pidele a la persona"),
+        "{aviso_cambiado}"
+    );
+    assert!(
+        aviso_cambiado.contains("cambio desde que se confio"),
+        "{aviso_cambiado}"
+    );
+    assert!(
+        !aviso_cambiado.contains("ejecuta `tc2 confiar"),
+        "{aviso_cambiado}"
+    );
+    assert_ne!(aviso_nunca, aviso_cambiado, "nunca y cambiado se confunden");
+    assert!(!c.se_ejecuto(), "se ejecuto con el cierre cambiado");
+}
+
 /// P6 — criterio 3: `--hook` sale con 0 sin ejecutar con
 /// `stop_hook_active: true`; sin confianza o sin `rapida`, 0 con aviso y sin
 /// ejecutar; con la rapida en rojo, 2 con un resumen corto.

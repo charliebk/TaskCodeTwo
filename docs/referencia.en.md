@@ -15,7 +15,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`board`](#board) | Shows the task board by state. |
 | [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes. |
 | [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
-| [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it. |
+| [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`descartar`](#descartar) | Discards a task with its reason, without deleting it. |
 | [`desinstalar`](#desinstalar) | Removes tc2 from the machine or the project; with --simular it only shows the plan. |
 | [`doctor`](#doctor) | Checks that the machine and the project are ready to work. |
@@ -124,7 +124,7 @@ tc2 compatible [--json] --protocolo <A-B> (A and B integers, A <= B)
 
 ## confiar
 
-Trusts a command from the repo configuration so tc2 can run it.
+Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.
 
 ```text
 tc2 confiar [--json] <key>

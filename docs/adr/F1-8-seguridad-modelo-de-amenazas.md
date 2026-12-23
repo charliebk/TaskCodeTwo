@@ -1012,8 +1012,8 @@ huella y nada más: no evita `cierre-vacio`. Un paquete `chequeo/` añadido por
 un PR hace sombra a `chequeo.py` con `python -m` (Python prefiere el paquete)
 y queda fuera del cierre: es el residuo `chequeo/__main__.py`. La forma pegada
 `python -mchequeo` da el token `-mchequeo` y no casa con ningún módulo; se
-acepta sin tocar, como residuo (se declara en `confianza_incluye`). Queda fuera, y para otra tarea, que `tc2 confiar` no exija a la persona
-(un agente puede volver a confiar tras un `cambiado`). Caso SEG-12 del
+acepta sin tocar, como residuo (se declara en `confianza_incluye`). Lo de que `tc2 confiar` no exigiera a la persona (un agente podía volver a
+confiar tras un `cambiado`) lo cierra la adenda TASK-247/248/249. Caso SEG-12 del
 catálogo `tests/fixtures/inyeccion/casos.json`.
 
 ## Adenda (TASK-191) — los tokens solo van al host de origin
@@ -1135,3 +1135,63 @@ en cualquier job (test `la_api_de_pago_no_vuelve_al_revisor`), y
 revisora configurada (`revisor_id`): `tests/lote.rs::una_revision_de_otra_app_no_integra`.
 El ensayo real (token en el entorno `revisor` del repo E2E y un lote de 2
 tareas) es TASK-196b.
+
+## Adenda (TASK-247/248/249) — quién puede volver a confiar
+
+Cierra lo que la adenda TASK-197 dejó fuera: tras un `cambiado`, un agente
+podía lanzar `tc2 confiar` y dar por buena la orden que un PR había cambiado.
+Se hizo en dos partes: la puerta (TASK-248, parte a) y el aviso del hook con
+esta adenda (TASK-249, parte b).
+
+| Vía | Decisión |
+|---|---|
+| **A. `tc2 confiar` exige a la persona, con la misma identidad que `approve`** | **Elegida**: la orden resuelve quién la lanza (`identidad::resolver`) y solo pasa `Quien::Persona`; sin mecanismo nuevo |
+| B. Firmar la confianza con la clave de la persona (como una aprobación) | Descartada: cambia el almacén y la huella, obliga a todas las personas a firmar de nuevo, y el vigilante dejaría de funcionar; la firma no cierra A5 (la clave está en la misma máquina) |
+| C. Subir `VERSION_ALMACEN` para invalidar lo que ya confió un agente | Descartada: el vigilante volvería a confiar solo, así que forzaría trabajo en cada máquina sin dar garantía, y es irreversible en el almacén de cada persona |
+| D. Una variable de entorno de escape para los tests | Descartada: sería una vía más para el agente; el arnés confía en proceso con `tc2::confianza::confiar_clave` |
+
+**Decisión.** `confianza::orden` exige `Quien::Persona` antes de confiar. Un
+agente o una identidad rechazada sale `confiar rechazada motivo=identidad
+rol=persona` con **código 3** (`Rechazada`; el plan decía 4, pero 4 es
+`Sinred`). `Sinred` y los errores de identidad se propagan: la puerta falla
+cerrada, y sin plataforma (sin `origin`, sin `personas.yml`) `confiar` sale en
+rojo con su motivo, nunca confía. `identidad::exigir_persona` y
+`identidad::sin_persona` son el helper común (`plan` ya migrado);
+`plataforma/conexion.rs`, `plataforma/credenciales.rs::rol_no_valido` y
+`espejo.rs::sin_persona` repiten la misma línea y quedan como seguimiento.
+Sin variable de escape y sin subir `VERSION_ALMACEN`. Comprobado tras el merge:
+el vigilante (consola con TTY y `TC2_TOKEN_PERSONA`) sigue confiando
+(`confiar ok` sobre develop `5ef1eeb5`).
+
+**El hook avisa (C2).** `verificar --hook` con la orden sin confiar o cambiada
+sigue saliendo con 0 (no bloquea el commit) pero escribe en stderr
+`HOOK_CAMBIADA`: la verificación no se ha ejecutado y hay que pedírselo a la
+persona. `NUNCA_CONFIADA` y `CAMBIADA` ya no mandan «ejecuta `tc2 confiar`»:
+dicen que lo lance la persona en su terminal. Test
+`tests/verificar.rs::hook_sin_confianza_avisa_de_pedirselo_a_la_persona`.
+Suposición no verificada: que Claude Code muestre el stderr de un hook `Stop`
+con salida 0; si una sesión real demuestra que no, el seguimiento es un
+`systemMessage` en stdout.
+
+**Motivo.** Sube el listón frente al reflejo: un agente que ve «ejecuta
+`tc2 confiar`» ya no puede obedecerlo por accidente, y la persona se entera
+cuando la verificación deja de correr. Pero es un **freno al reflejo, no una
+garantía frente a un agente hostil**: «persona» es quien tiene una consola real
+y `TC2_TOKEN_PERSONA`, y eso sigue al alcance del agente (A5, RN-06).
+
+**Residuo ligado a A5/RN-06: las cuatro vías del agente (modo 1).** Ninguna se
+contiene en esta tarea:
+
+1. `cargo run -- confiar` (o cualquier binario recién compilado de la rama): el
+   agente corre código suyo que escribe el almacén.
+2. Un `tc2.exe` anterior a la puerta, que sigue en el `PATH` de una máquina.
+3. Escribir a mano el JSON del almacén: no está firmado y la huella es un
+   sha256 calculable con lo que hay en el repo.
+4. El vigilante (excepción temporal conocida): tiene consola y token, así que
+   confía por quien lo lanzó.
+
+Mientras A5 siga abierto (agente y persona en la misma máquina y sesión), la
+garantía real solo la dan la plataforma (rulesets, `carril`) y separar al
+agente en otro usuario del sistema o en un contenedor. Las confianzas ya
+escritas por un agente antes de TASK-248 siguen valiendo (no se subió
+`VERSION_ALMACEN`): residuo declarado.
