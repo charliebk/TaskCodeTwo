@@ -16,8 +16,15 @@ Actions (ADR F1-5 y F1-10). Sin un workflow que lo publique, se quedan en
    tc2 carril --json --rutas <rutas> --nul [--tarea TASK-NNN]
    ```
 
-   La tarea sale del nombre de la rama (`feature|fix|hotfix/task-NNN-...`) y
-   se lee de la rama de estado.
+   La tarea sale del nombre de la rama de tarea, `<tipo>/task-NNN[a]-...`
+   con cualquier tipo de `TIPOS` salvo `release` (hoy
+   `(feature|fix|chore|hotfix)/task-NNN-...`): `release` no tiene rama de
+   tarea, `tc2 start` la rechaza con `tipo-release`. La tarea se lee de la
+   rama de estado. `revision-ia.yml` saca la tarea con la misma regla.
+   Los consumidores fijados por SHA siguen sacando sin tarea sus ramas
+   `chore/task-*` (y, en `revision-ia`, las de subtarea con letra) hasta que
+   suban el SHA de `carril.yml` y `revision-ia.yml`; al subirlo, una rama
+   `chore/task-NNN-*` cuya tarea no se lea da `carril` en rojo.
 2. **publicar** (`checks: write`, sin checkout): publica el check-run
    `carril` en el head con `GITHUB_TOKEN`.
    - En verde, con el carril en el titulo y
