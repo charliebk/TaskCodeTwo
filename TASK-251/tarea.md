@@ -47,6 +47,10 @@ Mover el detector de ciclos privado de importar/fichero.rs a grafo.rs, con una f
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 8a85db12: helper buscado (ciclo privado de importar movido a grafo, ciclo_por nuevo), usos buscados (ciclo( solo en importar/fichero.rs), criterios citados C1 y C2, 3 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
