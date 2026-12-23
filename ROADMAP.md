@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa), TASK-252 (en curso)
+- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa), TASK-252 (en curso), TASK-253 (en diseño)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238
 - **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
 - **Hitos sin título:** H0
@@ -55,6 +55,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
 | TASK-252 | operacion CambiarDependencias en la rama de estado (parte b de TASK-250) | @charliebk | H0 | TASK-251 |
+| TASK-253 | orden tc2 dependencias con persona exigida (parte c de TASK-250) | — | H0 | TASK-252 |
 
 ## En revisión
 
@@ -171,7 +172,7 @@ flowchart TD
 | 279 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 | 280 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
 | 285 | TASK-252 | operacion CambiarDependencias en la rama de estado (parte b de TASK-250) | TASK-251 | en curso | @charliebk |
-| 286 | TASK-253 | orden tc2 dependencias con persona exigida (parte c de TASK-250) | TASK-252 | espera a TASK-252 | — |
+| 286 | TASK-253 | orden tc2 dependencias con persona exigida (parte c de TASK-250) | TASK-252 | en diseño | — |
 
 ```mermaid
 flowchart TD
@@ -183,7 +184,7 @@ flowchart TD
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
   T252["TASK-252 · operacion CambiarDependencias en la rama de estado (parte b de TASK-250)"]:::marcha
-  T253["TASK-253 · orden tc2 dependencias con persona exigida (parte c de TASK-250)"]:::espera
+  T253["TASK-253 · orden tc2 dependencias con persona exigida (parte c de TASK-250)"]:::marcha
   T092["TASK-092"]:::borde
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
