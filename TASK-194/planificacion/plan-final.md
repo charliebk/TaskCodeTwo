@@ -1,6 +1,6 @@
-# Plan final — TASK-194: primera-tarea.sh, MENORES de la revision de TASK-071a (ronda 2, carril riesgo-alto)
+# Plan final â€” TASK-194: primera-tarea.sh, MENORES de la revision de TASK-071a (ronda 2, carril riesgo-alto)
 
-Duracion estimada: 60 min
+Duracion estimada: 70 min
 Senales: 2 ficheros (`.github/scripts/primera-tarea.sh`, `docs/distribucion/instalar.md`); `release.yml` no cambia. Sin Rust de producto. Script POSIX sh de 170 lineas: unas 35 lineas nuevas o cambiadas. Lo que sube respecto a la ronda 1 (45 min) es la verificacion: dos arneses locales aislados (A con el `tc2.exe` real compilado en un target propio, B con dobles de `uname`, `reg`, `sysctl`, `curl` y `tc2`), unos 20 casos con su mutacion y el job de CI tras el push. Complejidad simple (declarada y heuristica coinciden). No se trocea: no pasa de 60 min y la memoria "ciclo corto" pide no alargarla.
 
 Entradas consolidadas: las cuatro salidas de la ronda 2 (arquitectura, riesgos, testing, dominio), todas presentes y rellenas, y el plan de la ronda 1. No existe `brainstorm/cambios-pedidos-1.md`: no hay cambios pedidos por la persona que atender. Este plan sustituye entero al de la ronda 1.
@@ -30,8 +30,8 @@ Se edita lo que existe; no se crean ficheros, funciones publicas, jobs ni parame
   - Seleccion: `awk` que normaliza el nombre igual que la linea 96 (quita el `*` inicial) y se queda con los nombres que terminan en `-<alias><ext>` comparando con `substr`, no con regex (el alias lleva guiones y el `.exe` un punto). Si no hay exactamente una linea: `rojo "SHA256SUMS no trae exactamente un binario para <alias><ext> (N)"`, antes de bajar nada. Mismo criterio que `install.sh:317-322` y `release.yml:511-512`.
   - `$sistema` (la etiqueta `windows/macos/linux/linux-pelado`) NO es un alias y no se usa para esto (dominio).
 - **MEN-2a** (lineas 93-114): `ejecutable()` pasa a 0/1/2: `bajar ... || { rm -f "$2/$binario"; return 2; }` y el hash que no casa sigue en `return 1`. Los dos usos cambian juntos con el patron de `.github/scripts/probar-lanzador.sh:122,140,154,172` (`codigo=0; ejecutable ... || codigo=$?; case $codigo in ...`):
-  - caso bueno (104): 2 → `rojo "no se pudo bajar el binario"`; 1 → `rojo "el hash del binario no casa con SHA256SUMS"`.
-  - prueba negativa (111): exige exactamente 1; 0 → `rojo "con un SHA256SUMS alterado el binario quedo ejecutable"`; 2 → `rojo "la prueba del hash alterado no pudo bajar el binario"`. Cierra la mutacion M2 del informe.
+  - caso bueno (104): 2 â†’ `rojo "no se pudo bajar el binario"`; 1 â†’ `rojo "el hash del binario no casa con SHA256SUMS"`.
+  - prueba negativa (111): exige exactamente 1; 0 â†’ `rojo "con un SHA256SUMS alterado el binario quedo ejecutable"`; 2 â†’ `rojo "la prueba del hash alterado no pudo bajar el binario"`. Cierra la mutacion M2 del informe.
 - **MEN-4c** (cabecera, lineas 1-26). Un bloque "En una maquina real" que absorbe el comentario de las lineas 38-39 (no dos textos sobre lo mismo, arquitectura):
   - en Windows la linea instala en el `%LOCALAPPDATA%\taskcodetwo\bin` real y sobrescribe el `tc2.exe` que haya; sin `TC2_NO_MODIFY_PATH=1` cambia el PATH de usuario;
   - receta para ensayar sin tocar nada: `LOCALAPPDATA`, `USERPROFILE`, `HOME` y `TMPDIR` propios y `TC2_NO_MODIFY_PATH=1` (riesgos);
@@ -78,11 +78,11 @@ Sobre la convergencia: los cuatro roles coinciden en corregir MEN-5, el alias fi
 
 ## Riesgos aceptados
 
-- **Tercera copia de la tabla de alias**: comentada con su origen; si `install.sh` gana un alias y el script no, falla cerrado (cero lineas → rojo, P7).
+- **Tercera copia de la tabla de alias**: comentada con su origen; si `install.sh` gana un alias y el script no, falla cerrado (cero lineas â†’ rojo, P7).
 - **La seleccion por sufijo no se ejerce en CI** (una linea en el `SHA256SUMS` del job): la cubren P6-P8 en local y P16 contra la release publicada, aislada. Se dice en el `## Resultado` y en `instalar.md`.
 - **MEN-1 acopla el verde al texto `motivo=origin` de `deteccion.rs:57`**: avisado en la cabecera; un rojo de este job no bloquea `publicar` (`release.yml:427`) y el `## Resultado` dira que se mira antes de publicar.
 - **`mkdir -p` que falla dentro de `ejecutable`** (contexto `||`, sin `set -e`) acaba como "no se pudo bajar": mensaje impreciso, sin verde falso (riesgos 4).
-- **CRLF en `SHA256SUMS`**: cero lineas → rojo (falla cerrado). Hoy `xtask empaquetar` escribe LF.
+- **CRLF en `SHA256SUMS`**: cero lineas â†’ rojo (falla cerrado). Hoy `xtask empaquetar` escribe LF.
 - **dash, macOS y Linux reales**: no hay en local; los cubre el job tras el push (contenedor `ubuntu:24.04` con `sh` = dash). Hasta verlo verde, no verificado.
 - **Senales en dash (P9d)**: si no se ejecuta, no verificado.
 - **La vineta de MEN-5 envejece** si se amplia la matriz de `primera-tarea` sin tocar la doc (sin P15 en `xtask`).
@@ -112,10 +112,10 @@ Ninguna prueba local puede tocar `%LOCALAPPDATA%\taskcodetwo\bin\tc2.exe` real (
 
 ### Arneses
 
-- **A — Windows nativo, `tc2.exe` real de develop.** Release de ensayo en `<raiz>\release-a` con seis nombres: `tc2-<V>-win-x64.exe` es el `tc2.exe` compilado (su `--version` da `tc2 <V>`), `tc2-<V>-win-arm64.exe` es una copia del mismo, y los otros cuatro (`darwin-x64`, `darwin-arm64`, `linux-x64`, `linux-arm64`) son ficheros basura con su hash correcto. Mas `install.sh` e `install.ps1` del worktree. `SHA256SUMS` escrito a mano con la linea del host en tercera o cuarta posicion, nunca primera ni ultima (el publicado va ordenado y esconde `head -n 1` o `tail -n 1`; testing 2).
-- **B — dobles en un directorio al principio del PATH** (sin `gh`, `node` ni `npm`, asi el filtro de las lineas 54-67 lo conserva): `uname` (responde `FALSO_SO`/`FALSO_ARQ`), `sysctl` (`FALSO_ROSETTA`), `reg` (`FALSO_REG`, solo para P6 en Windows), `curl` que delega en el real y falla, o escribe medio fichero y falla, cuando los argumentos contienen `FALSO_CURL_FALLA`, y los seis `tc2-*` sin `.exe` como el mismo script sh con shebang que responde a `--version`, `doctor`, `init`, `new` y `plan` segun `FALSO_PLAN` (`origin`, `panic`, `otro`, `origin2`, `ok`). El texto de `plan` con `motivo=origin` se copia literal de P0, no se inventa (testing, trampa 4).
+- **A â€” Windows nativo, `tc2.exe` real de develop.** Release de ensayo en `<raiz>\release-a` con seis nombres: `tc2-<V>-win-x64.exe` es el `tc2.exe` compilado (su `--version` da `tc2 <V>`), `tc2-<V>-win-arm64.exe` es una copia del mismo, y los otros cuatro (`darwin-x64`, `darwin-arm64`, `linux-x64`, `linux-arm64`) son ficheros basura con su hash correcto. Mas `install.sh` e `install.ps1` del worktree. `SHA256SUMS` escrito a mano con la linea del host en tercera o cuarta posicion, nunca primera ni ultima (el publicado va ordenado y esconde `head -n 1` o `tail -n 1`; testing 2).
+- **B â€” dobles en un directorio al principio del PATH** (sin `gh`, `node` ni `npm`, asi el filtro de las lineas 54-67 lo conserva): `uname` (responde `FALSO_SO`/`FALSO_ARQ`), `sysctl` (`FALSO_ROSETTA`), `reg` (`FALSO_REG`, solo para P6 en Windows), `curl` que delega en el real y falla, o escribe medio fichero y falla, cuando los argumentos contienen `FALSO_CURL_FALLA`, y los seis `tc2-*` sin `.exe` como el mismo script sh con shebang que responde a `--version`, `doctor`, `init`, `new` y `plan` segun `FALSO_PLAN` (`origin`, `panic`, `otro`, `origin2`, `ok`). El texto de `plan` con `motivo=origin` se copia literal de P0, no se inventa (testing, trampa 4).
 
-### P0 — precondicion (antes de editar el script)
+### P0 â€” precondicion (antes de editar el script)
 
 Arnes A con el script de develop sin cambios: guardar la salida literal de `tc2 plan TASK-001` (de `$tmp/salida`, con `TMPDIR` aislado) y la ultima linea. Decide si `paso()` sirve tal cual o hay que acotar el `sed` (Enfoque, MEN-1). Si `plan` ya no llega a detectar la plataforma (otra precondicion falla antes), se para y se replantea MEN-1 con la persona en el plan, no en el codigo.
 
@@ -123,36 +123,36 @@ Arnes A con el script de develop sin cambios: guardar la salida literal de `tc2 
 
 Toda asercion de rojo exige codigo 1 **y** el mensaje exacto (testing, trampa 1).
 
-- **P1** `plan` falla con `motivo=origin` (B con `FALSO_PLAN=origin`; y A con el `tc2` real) → salida 0, ultima linea `alcanzado=new tope=plan motivo=origin`. Mutacion: invertir la comparacion o exigir `tope` vacio → rojo.
-- **P2** `plan` hace panic sin `motivo=` (sale 101) → salida 1, `ROJO: plan fallo por otra causa (tope=plan motivo=ninguno)` y la salida de `plan` entera en stderr. Mutacion: quitar la comprobacion (codigo de hoy) → verde. Mutacion 2: quitar el volcado de `$tmp/salida` → falta la linea `panicked` en stderr.
-- **P3** `plan` falla con `motivo=plataforma` → salida 1 con ese motivo en el mensaje. Mutacion: `[ -n "$motivo" ]` → verde.
-- **P4** `motivo=origin2` → rojo. Mutacion: `case $motivo in origin*)` → verde.
-- **P5** `plan` pasa (sale 0) → salida 0, `alcanzado=plan tope=ninguno motivo=ninguno`. Mutacion: exigir `motivo=origin` sin mirar `tope` → rojo.
+- **P1** `plan` falla con `motivo=origin` (B con `FALSO_PLAN=origin`; y A con el `tc2` real) â†’ salida 0, ultima linea `alcanzado=new tope=plan motivo=origin`. Mutacion: invertir la comparacion o exigir `tope` vacio â†’ rojo.
+- **P2** `plan` hace panic sin `motivo=` (sale 101) â†’ salida 1, `ROJO: plan fallo por otra causa (tope=plan motivo=ninguno)` y la salida de `plan` entera en stderr. Mutacion: quitar la comprobacion (codigo de hoy) â†’ verde. Mutacion 2: quitar el volcado de `$tmp/salida` â†’ falta la linea `panicked` en stderr.
+- **P3** `plan` falla con `motivo=plataforma` â†’ salida 1 con ese motivo en el mensaje. Mutacion: `[ -n "$motivo" ]` â†’ verde.
+- **P4** `motivo=origin2` â†’ rojo. Mutacion: `case $motivo in origin*)` â†’ verde.
+- **P5** `plan` pasa (sale 0) â†’ salida 0, `alcanzado=plan tope=ninguno motivo=ninguno`. Mutacion: exigir `motivo=origin` sin mirar `tope` â†’ rojo.
 
 ### Criterio 2 (MEN-4): 10 pruebas
 
-- **P6** elige el binario del sistema (7 casos): A en `win-x64` (registro real); A con `reg` doble que dice `ARM64` → `binario=` nombra `win-arm64.exe`; B con `Linux/x86_64`, `Linux/aarch64`, `Darwin/x86_64`, `Darwin/arm64` y `Darwin/x86_64` con `FALSO_ROSETTA=1` (→ `darwin-arm64`). Se mira la linea `canal=ejecutable ok ... binario=`. Mutaciones: `head -n 1` o `tail -n 1` → otro binario; casar por `x64` sin el prefijo del sistema → dos lineas → rojo; olvidar `.exe` → cero lineas en A; tabla sin `aarch64` → rojo; quitar el bloque de Rosetta → `darwin-x64`; leer la variable de entorno en vez del registro → `win-x64` con `reg` diciendo `ARM64`.
-- **P7** cero lineas (sin el alias del host) → salida 1 con el mensaje de seleccion **y ninguna peticion del binario** en el log del `curl` doble. Mutacion: caer a `head -n 1` si no hay ninguna → rojo mas tarde con otro mensaje y con descarga.
-- **P8** dos lineas `tc2-<V>-linux-x64` y `tc2-<V>-rc.1-linux-x64` → rojo "no trae exactamente un binario ... (2)". Mutacion: quedarse con la primera → verde.
-- **P8b** sistema sin alias (`Linux/riscv64`; y `reg` doble con `x86`) → `ROJO: sistema sin alias: ...`, sin descargar. Mutacion: valor por defecto `linux-x64`/`win-x64` → sigue y no sale ese rojo.
-- **P9a** exito (P1 en B) → `TMPDIR` vacio. Mutacion: quitar `trap ... EXIT` → queda `tmp.*`.
-- **P9b** rojo temprano (P7) y tardio (P2) → `TMPDIR` vacio. Misma mutacion.
-- **P9c** exito en A (el script acaba en `$tmp/repo`) → `TMPDIR` vacio. Mutacion: quitar el `cd /` del `trap` → si queda `tmp.*/repo`, el `cd /` queda justificado; si no queda, se anota y el `cd /` se mantiene por dash/macOS.
-- **P9d** (opcional) `kill -TERM` al script con un `curl` doble que duerme → `TMPDIR` vacio. Mutacion: quitar `trap ... INT TERM`. Solo significativo en dash; si no se hace, no verificado.
-- **P10** `sed -n '1,/^set -eu/p' primera-tarea.sh` contiene `LOCALAPPDATA`, `TC2_NO_MODIFY_PATH` y `deteccion.rs` (hoy `LOCALAPPDATA` y `TC2_NO_MODIFY_PATH` ya salen fuera de la cabecera, lineas 38 y 124; por eso se acota). Mutacion: borrar el aviso → rojo.
-- **P16** release publicada `v0.1.0-rc.1` (seis lineas reales), **solo con el envoltorio y el testigo antes y despues** → `binario=tc2-...-win-x64.exe`. El script entero contra la release instala en el `LOCALAPPDATA` aislado y llega donde llegue `plan`; lo que se valida es la linea `binario=`. Mutacion: `head -n 1` → `darwin-arm64` (el primero del orden publicado, riesgos 6) y `--version` falla. Si GitHub no responde, no verificado.
+- **P6** elige el binario del sistema (7 casos): A en `win-x64` (registro real); A con `reg` doble que dice `ARM64` â†’ `binario=` nombra `win-arm64.exe`; B con `Linux/x86_64`, `Linux/aarch64`, `Darwin/x86_64`, `Darwin/arm64` y `Darwin/x86_64` con `FALSO_ROSETTA=1` (â†’ `darwin-arm64`). Se mira la linea `canal=ejecutable ok ... binario=`. Mutaciones: `head -n 1` o `tail -n 1` â†’ otro binario; casar por `x64` sin el prefijo del sistema â†’ dos lineas â†’ rojo; olvidar `.exe` â†’ cero lineas en A; tabla sin `aarch64` â†’ rojo; quitar el bloque de Rosetta â†’ `darwin-x64`; leer la variable de entorno en vez del registro â†’ `win-x64` con `reg` diciendo `ARM64`.
+- **P7** cero lineas (sin el alias del host) â†’ salida 1 con el mensaje de seleccion **y ninguna peticion del binario** en el log del `curl` doble. Mutacion: caer a `head -n 1` si no hay ninguna â†’ rojo mas tarde con otro mensaje y con descarga.
+- **P8** dos lineas `tc2-<V>-linux-x64` y `tc2-<V>-rc.1-linux-x64` â†’ rojo "no trae exactamente un binario ... (2)". Mutacion: quedarse con la primera â†’ verde.
+- **P8b** sistema sin alias (`Linux/riscv64`; y `reg` doble con `x86`) â†’ `ROJO: sistema sin alias: ...`, sin descargar. Mutacion: valor por defecto `linux-x64`/`win-x64` â†’ sigue y no sale ese rojo.
+- **P9a** exito (P1 en B) â†’ `TMPDIR` vacio. Mutacion: quitar `trap ... EXIT` â†’ queda `tmp.*`.
+- **P9b** rojo temprano (P7) y tardio (P2) â†’ `TMPDIR` vacio. Misma mutacion.
+- **P9c** exito en A (el script acaba en `$tmp/repo`) â†’ `TMPDIR` vacio. Mutacion: quitar el `cd /` del `trap` â†’ si queda `tmp.*/repo`, el `cd /` queda justificado; si no queda, se anota y el `cd /` se mantiene por dash/macOS.
+- **P9d** (opcional) `kill -TERM` al script con un `curl` doble que duerme â†’ `TMPDIR` vacio. Mutacion: quitar `trap ... INT TERM`. Solo significativo en dash; si no se hace, no verificado.
+- **P10** `sed -n '1,/^set -eu/p' primera-tarea.sh` contiene `LOCALAPPDATA`, `TC2_NO_MODIFY_PATH` y `deteccion.rs` (hoy `LOCALAPPDATA` y `TC2_NO_MODIFY_PATH` ya salen fuera de la cabecera, lineas 38 y 124; por eso se acota). Mutacion: borrar el aviso â†’ rojo.
+- **P16** release publicada `v0.1.0-rc.1` (seis lineas reales), **solo con el envoltorio y el testigo antes y despues** â†’ `binario=tc2-...-win-x64.exe`. El script entero contra la release instala en el `LOCALAPPDATA` aislado y llega donde llegue `plan`; lo que se valida es la linea `binario=`. Mutacion: `head -n 1` â†’ `darwin-arm64` (el primero del orden publicado, riesgos 6) y `--version` falla. Si GitHub no responde, no verificado.
 
 ### Criterio 3 (MEN-2): 5 pruebas
 
-- **P11** descarga fallida en la prueba negativa (B, `FALSO_CURL_FALLA=exe-malo/`) → salida 1, "la prueba del hash alterado no pudo bajar el binario". Hoy sale verde (mutacion M2 del informe). Mutacion: quitar `|| { ...; return 2; }` o tratar 2 como 1 → verde.
-- **P12** descarga fallida en el caso bueno (`FALSO_CURL_FALLA=/exe/`) → "no se pudo bajar el binario", no "el hash no casa". Mutacion: no distinguir 2 de 1 → mensaje de hash.
-- **P12b** descarga a medias (el `curl` doble escribe medio fichero y sale con error) → no queda `exe-malo/<binario>` ni `exe/<binario>` en `TMPDIR` justo antes del rojo (se observa con el `trap` mutado a no borrar). Mutacion: quitar el `rm -f` de la rama `return 2` → queda el fichero.
-- **P13** hash alterado de verdad (ruta normal) → `ejecutable` devuelve exactamente 1 y sale `canal=ejecutable con hash alterado: no queda nada`. Mutacion: devolver 2 tambien por hash → rojo. Red de regresion de lo que ya funcionaba.
-- **P14** (MEN-2b, texto) la frase "comprueba el script" y la remision a `instaladores-ensayo` estan dentro de la vineta **Ejecutable**. Mutacion: borrarla → rojo. Solo comprueba texto y se dice asi.
+- **P11** descarga fallida en la prueba negativa (B, `FALSO_CURL_FALLA=exe-malo/`) â†’ salida 1, "la prueba del hash alterado no pudo bajar el binario". Hoy sale verde (mutacion M2 del informe). Mutacion: quitar `|| { ...; return 2; }` o tratar 2 como 1 â†’ verde.
+- **P12** descarga fallida en el caso bueno (`FALSO_CURL_FALLA=/exe/`) â†’ "no se pudo bajar el binario", no "el hash no casa". Mutacion: no distinguir 2 de 1 â†’ mensaje de hash.
+- **P12b** descarga a medias (el `curl` doble escribe medio fichero y sale con error) â†’ no queda `exe-malo/<binario>` ni `exe/<binario>` en `TMPDIR` justo antes del rojo (se observa con el `trap` mutado a no borrar). Mutacion: quitar el `rm -f` de la rama `return 2` â†’ queda el fichero.
+- **P13** hash alterado de verdad (ruta normal) â†’ `ejecutable` devuelve exactamente 1 y sale `canal=ejecutable con hash alterado: no queda nada`. Mutacion: devolver 2 tambien por hash â†’ rojo. Red de regresion de lo que ya funcionaba.
+- **P14** (MEN-2b, texto) la frase "comprueba el script" y la remision a `instaladores-ensayo` estan dentro de la vineta **Ejecutable**. Mutacion: borrarla â†’ rojo. Solo comprueba texto y se dice asi.
 
 ### Criterio 4 (MEN-5): 1 prueba
 
-- **P15** en el bloque "No verificado" de `instalar.md`, una vineta con `win-arm64`, `darwin-x64`, `linux-arm64`, `alpine` y `primera-tarea`, y sin "ningun job" (un `grep win-arm64` suelto pasaria con la frase falsa; testing, trampa 6). Mutacion: quitar un alias o volver a "ningun job prueba" → rojo.
+- **P15** en el bloque "No verificado" de `instalar.md`, una vineta con `win-arm64`, `darwin-x64`, `linux-arm64`, `alpine` y `primera-tarea`, y sin "ningun job" (un `grep win-arm64` suelto pasaria con la frase falsa; testing, trampa 6). Mutacion: quitar un alias o volver a "ningun job prueba" â†’ rojo.
 
 ### Regresion y CI
 
@@ -164,7 +164,7 @@ Toda asercion de rojo exige codigo 1 **y** el mensaje exacto (testing, trampa 1)
 
 1. MEN-3 y el arreglo del cuarto punto de MEN-4 quedan fuera y se anotan en el `## Resultado`; el cuarto punto se avisa en la cabecera (dominio, pregunta 4).
 2. Con `tope=plan`, solo `motivo=origin` vale; vacio es rojo. `origin` se trata como valor estable mientras exista N8 y el acoplamiento se avisa en la cabecera (dominio, pregunta 3).
-3. El alias se deriva dentro del script, con Rosetta y con el registro nativo en Windows; sistema desconocido → rojo, nunca valor por defecto. `release.yml` no cambia (dominio, pregunta 2; Desacuerdo 1).
+3. El alias se deriva dentro del script, con Rosetta y con el registro nativo en Windows; sistema desconocido â†’ rojo, nunca valor por defecto. `release.yml` no cambia (dominio, pregunta 2; Desacuerdo 1).
 4. Seleccion por sufijo `-<alias>[.exe]` con comparacion literal; exactamente una linea o rojo antes de descargar.
 5. `trap` con `cd /` desde el principio (Desacuerdo 5).
 6. `$tmp` se borra tambien en rojo; solo el rojo de MEN-1 vuelca antes la salida de `plan` (dominio, pregunta 5; Desacuerdo 3).
@@ -173,3 +173,25 @@ Toda asercion de rojo exige codigo 1 **y** el mensaje exacto (testing, trampa 1)
 9. Si P0 muestra que `plan` falla antes de detectar la plataforma, no se fuerza MEN-1: se para y se re-planifica.
 
 Checkpoint humano: este plan no vale hasta que la persona lo apruebe con `tc2 approve`.
+
+## Correccion tras P0 (ronda 2b, modo automatico)
+
+P0, ejecutado con el `tc2` de develop 1d96b62e y aislado, desmiente la premisa de MEN-1. El motivo que da `plan` sin plataforma depende de la forma de la ruta del remoto bare:
+
+- Con una ruta Windows normal (`C:/Users/.../remoto.git`), `partir_url` (`crates/tc2/src/plataforma/deteccion.rs:148-178`) la lee como scp, con host `c`, y sale `plan rechazada id=TASK-001 motivo=plataforma`.
+- Con la forma corta 8.3 (`NULLCA~1`), el `~` invalida la ruta y sale `motivo=origin`.
+- En Linux y macOS (`/tmp/...`) sale siempre `origin`.
+- Hipotesis no verificada: el runner Windows de CI ve `origin` por el `RUNNER~1` del TEMP.
+
+**Decision 10 (sustituye a la Decision 9 para este caso).** El script deja de depender de la forma de la ruta. Tras crear el remoto bare, `origin` se fija con una URL `file://`; `partir_url` devuelve `None` con cualquier URL `://` que no sea https ni ssh, asi que el motivo es `origin` en todos los sistemas. MEN-1 y la Decision 2 quedan como estan escritas.
+
+- **Forma en Windows (MSYS sh).** Ruta mixta `file:///C:/...`, obtenida con `cygpath -m` si existe; en los demas sistemas, `file://$ruta`. Antes de tocar el resto, el implementador comprueba con P0b que `git clone`, `push` y `fetch` funcionan con esa URL en el sh de Git y que `plan` da `motivo=origin` con la ruta normal (sin 8.3).
+- **Si P0b falla** (git de Windows no acepta la forma): se cae a la opcion 2. Con `tope=plan` se acepta `motivo` en {`origin`, `plataforma`}, las dos variantes de "sin plataforma" de N8; cualquier otro motivo o vacio es rojo. La desviacion se anota en el `## Resultado`.
+- **Pruebas nuevas:**
+  - **P0b:** la del punto anterior, con el `tc2` de develop en el arnes A y la ruta normal: debe dar `motivo=origin`. Mutacion: quitar el `set-url`/`file://`, que lleva de nuevo a `motivo=plataforma` y al rojo de MEN-1.
+  - **P1 en el arnes A:** pasa a exigir `motivo=origin` con la ruta normal de `TMPDIR`.
+- **Documentacion.**
+  - La cabecera del script y `instalar.md` explican por que el remoto va por `file://`: la ruta `C:/` se leeria como scp.
+  - La frase "En todos, `plan` para con `motivo=origin`" se corrige: "el script fija origin por `file://` y exige `motivo=origin`".
+- **Seguimiento (fuera de esta tarea):** `partir_url` acepta `C:/...` como scp con host `c`. Seria mas exacto tratar una letra de unidad como ruta local; tarea aparte del producto.
+- **Duracion:** +10 min por P0b y la documentacion, 70 min. No se trocea: la parte nueva es una linea de script, una prueba y dos frases.
