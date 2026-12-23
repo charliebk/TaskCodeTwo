@@ -7,8 +7,8 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "troceada en TASK-251 (detector de ciclos en grafo), TASK-252 (operacion CambiarDependencias) y TASK-253 (orden tc2 dependencias con persona)"
 plan_aprobado: false
 rama: "feature/task-250-tc2-dependencias-cambiar-las"
 asignado_a: null
@@ -53,3 +53,4 @@ Hoy no hay orden para cambiar las dependencias de una tarea planificada; next av
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-23T01:13:20Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T01:21:57Z | descartar | automatico | agente | 0.1.0-rc.1 |
