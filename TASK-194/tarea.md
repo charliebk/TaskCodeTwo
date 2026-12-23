@@ -7,16 +7,22 @@ sprint: 0
 etiquetas: ["distribucion", "ci"]
 complejidad: "simple"
 carril: "riesgo-alto"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-194-primera-tarea-sh-menores-de-la-revision"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-testing", "taskcodetwo:brainstorm-dominio", "taskcodetwo:brainstorm-unificador"], reglas: ["M07", "S02", "S05", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-testing", "no-instalado:taskcodetwo:brainstorm-dominio", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M07"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
-estimacion: null
+estimacion:
+  calculada: "2026-12-23T20:09:52Z"
+  nivel: "repo"
+  n: 266
+  por_fase: {implementacion: [45, 70], rondas: [0, 41], cierre: [37, 64]}
+  total: [98, 152]
+  agente: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
@@ -44,3 +50,4 @@ Cerrar MEN-1, MEN-2, MEN-4 y MEN-5 de la revision de TASK-071a sobre .github/scr
 | 2026-12-22T07:12:05Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T19:53:56Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T20:09:39Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-23T20:09:52Z | start | automatico | agente | 0.1.0-rc.1 |
