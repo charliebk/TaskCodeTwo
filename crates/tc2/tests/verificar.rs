@@ -417,6 +417,13 @@ fn config_ilegible_da_error_y_el_hook_no_bloquea() {
         "{}",
         volcado(&o)
     );
+    // TASK-249 (revision M1): una config ilegible no es falta de confianza;
+    // el hook no debe mandar pedirselo a la persona (HOOK_CAMBIADA).
+    assert!(
+        !texto(&o.stderr).contains("Pidele a la persona"),
+        "{}",
+        volcado(&o)
+    );
     assert!(
         !c.se_ejecuto(),
         "se ejecuto la orden con la config ilegible"

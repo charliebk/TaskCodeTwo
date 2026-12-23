@@ -1157,7 +1157,7 @@ rol=persona` con **código 3** (`Rechazada`; el plan decía 4, pero 4 es
 cerrada, y sin plataforma (sin `origin`, sin `personas.yml`) `confiar` sale en
 rojo con su motivo, nunca confía. `identidad::exigir_persona` y
 `identidad::sin_persona` son el helper común (`plan` ya migrado);
-`plataforma/conexion.rs`, `plataforma/credenciales.rs::rol_no_valido` y
+`plataforma/conexion.rs` (`exigir_persona`, `rol_no_valido`), `plataforma/credenciales.rs` y
 `espejo.rs::sin_persona` repiten la misma línea y quedan como seguimiento.
 Sin variable de escape y sin subir `VERSION_ALMACEN`. Comprobado tras el merge:
 el vigilante (consola con TTY y `TC2_TOKEN_PERSONA`) sigue confiando
