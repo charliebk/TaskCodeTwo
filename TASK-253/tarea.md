@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-253-orden-tc2-dependencias-con-persona"
@@ -66,6 +66,15 @@ Parte c de la TASK-250: orden `tc2 dependencias TASK-NNN [--quitar TASK-AAA]... 
 
 - 4D — b006ee63: helper buscado (paso_replanificar, exigir_persona, sin_persona, transaccion_con_roadmap, aviso_descartadas, referencia_a_uso, exigir_existentes con mensaje), usos buscados (new e import conservan su mensaje), criterios citados C1 y C2, 5 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 74 | 51 | 23 | 0.44 | 1.44 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 60 | 14 | 46 | 3.31 | 4.31 |
+| total | 169 | 65 | 104 | 1.59 | 2.59 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -74,3 +83,4 @@ Parte c de la TASK-250: orden `tc2 dependencias TASK-NNN [--quitar TASK-AAA]... 
 | 2026-12-23T02:34:24Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T04:22:02Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T05:13:22Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T05:27:17Z | finish | automatico | persona | 0.1.0-rc.1 |
