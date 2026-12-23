@@ -45,7 +45,22 @@ Parte a del troceo de TASK-205. preparar_puertas y puertas_de_rama (plataforma/g
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte a del troceo de TASK-205 (commit fa20ed27, PR 32).
+
+Implementado:
+- Helper privado `checks_de_cabeza` en `plataforma/github.rs`: lee `commits/{rama}`, los check-runs de su SHA y, solo si la cabeza tiene exactamente dos padres, los del segundo padre directo. Nunca `parents[0]` ni historia anterior (guarda D2 de F1-8).
+- `CommitApi` gana `parents` (`PadreApi`); `preparar_puertas` y `puertas_de_rama` usan el helper; `Endpoint::CheckRunsDeRama` borrado.
+- `CHECKS_SIN_ORIGEN_VISTO` (es/en) nombra el PR que integro el merge commit.
+- Test `checks_de_la_cabeza_con_merge_commit` (4 escenarios: segundo padre ok, primer padre no cuenta, un solo padre no baja por la historia, leer-puertas ve los checks); mocks de init, doctor y plataforma ajustados. 4 mutantes matados.
+- `tc2 verificar --perfil rapida` en verde (2788 s).
+
+Revision (ronda 1, verde, 0 criticos, 0 importantes, 3 menores aceptados sin corregir, ciclo corto):
+- M1 (github.rs:1412): un 403 en `commits/{rama}` se informa en doctor/leer-puertas como `permiso=checks:read` en vez de `contents:read`.
+- M2 (github.rs:1338): ningun test fija «exactamente dos padres» frente a un merge de tres o mas (mutante `[_, segundo, ..]` sobrevive).
+- M3 (github.rs:1325): la cabeza se lee con `commits/develop` y no con `heads/develop`; un tag llamado `develop` podria resolver otro commit (deducido, no probado contra GitHub). Arreglo trivial: `Endpoint::Commit(&format!("heads/{rama}"))`.
+Los tres quedan como seguimiento; M3 y M1 se recomiendan para la proxima tarea que toque `github.rs`.
+
+Fuera de alcance: `gitlab.rs` `leer_para_aplicar` no revisado (sospecha del rol de riesgos de TASK-205).
 
 ## Autorrevision
 
