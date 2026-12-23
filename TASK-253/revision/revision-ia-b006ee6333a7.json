@@ -1,0 +1,95 @@
+{
+  "version": 3,
+  "tarea": "TASK-253",
+  "pr": 31,
+  "sha": "b006ee6333a739b87844ef8ba7c894aee08eeb23",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 4,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 4 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/ciclo/mod.rs",
+        "linea": 410,
+        "descripcion": "git::traer va antes de exigir_persona: un agente sin red sale sinred codigo 4, no la rechazada motivo=identidad codigo 3 que promete QUE_DEPENDENCIAS; approve y confiar comprueban la persona antes de nada.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "binario sin TTY (agente) con GIT_SSH_COMMAND=false: tc2 dependencias TASK-003 --quitar TASK-002",
+          "esperado": "dependencias rechazada id=TASK-003 motivo=identidad rol=persona (codigo 3)",
+          "obtenido": "dependencias sinred id=TASK-003 remoto=origin pendiente=no (codigo 4)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/ciclo/mod.rs",
+        "linea": 385,
+        "descripcion": "El valor de --quitar/--poner admite otra opcion: '--quitar --poner' (opcion sin valor, que el comentario dice uso motivo=sin-dependencia) sale sin-cambios codigo 0 tras red y puerta; igual una errata en --quitar.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "persona: tc2 dependencias TASK-003 --quitar --poner",
+          "esperado": "dependencias uso id=TASK-003 motivo=sin-dependencia (codigo 2), sin red",
+          "obtenido": "dependencias sin-cambios id=TASK-003 dependencias=TASK-002 (codigo 0)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 345,
+        "descripcion": "Ningun test ejecuta el cableado de avisos de la orden en lib.rs: el aviso de dependencia descartada solo se prueba por la biblioteca, y vaciar los avisos aqui no rompe nada.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "con_aviso(s, &[], &avisos, json, idioma)",
+          "mutacion": "con_aviso(s, &[], &[], json, idioma)",
+          "test": "la_persona_cambia_las_dependencias_en_un_commit_con_el_roadmap"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/alta.rs",
+        "linea": 442,
+        "descripcion": "Con el mensaje parametrizado, new puede quedarse con el texto de dependencias ('No se ha cambiado nada') sin que falle ningun test de lib, alta ni importar.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "&crate::i18n::catalogo::importar::DEPENDENCIA_INEXISTENTE,",
+          "mutacion": "&crate::i18n::catalogo::ciclo::DEPENDENCIA_INEXISTENTE,",
+          "test": "tests/alta.rs (ninguno fija el diagnostico de una dependencia inexistente en new)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
