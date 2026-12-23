@@ -13,7 +13,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`autorrevision`](#autorrevision) | Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision. |
 | [`ayuda`](#ayuda) | Lista las ordenes de tc2 o explica una; es lo mismo que docs/referencia.md. |
 | [`board`](#board) | Muestra el tablero de tareas por estado. |
-| [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril. |
+| [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
 | [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`dependencias`](#dependencias) | Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
@@ -27,7 +27,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`hallazgos`](#hallazgos) | Herramientas de la revision por pares: valida, agrupa y resume hallazgos. |
 | [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Da de alta varias tareas a partir de un fichero. |
-| [`init`](#init) | Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan. |
+| [`init`](#init) | Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan; con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre). |
 | [`liberar`](#liberar) | Suelta una tarea asignada para que otra persona pueda tomarla. |
 | [`lote`](#lote) | Encadena varias tareas en modo automatico con un presupuesto de tokens o de tiempo. |
 | [`metricas`](#metricas) | Mide tiempo por fase, rondas, hallazgos y tokens por tarea y por version. |
@@ -109,7 +109,7 @@ tc2 board [--sin-plataforma] [--json]
 
 ## carril
 
-Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril.
+Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md).
 
 ```text
 tc2 carril [--json] --rutas <fichero|-> [--nul] [--tarea TASK-NNN] [--base <rama> --rama <rama> [--firma <fichero>]]
@@ -221,7 +221,7 @@ tc2 import [--json] [--simular] [--sprint <N>] <fichero>
 
 ## init
 
-Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan.
+Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan; con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre).
 
 ```text
 tc2 init [--simular] [--aplicar-puertas] [--json]

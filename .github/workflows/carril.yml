@@ -18,22 +18,30 @@
 # Imponer las puertas de cada carril (aprobacion del plan, revision-ia en
 # hotfix) es de TASK-180b: hoy el check dice el carril y falla cerrado.
 #
-# Uso desde el proyecto (fijado por SHA; `pull_request_target` corre el
-# llamador de la base, que el PR no puede cambiar, y el reutilizable nunca
-# saca el head):
+# Uso desde el proyecto (fijado por SHA; TASK-255, adenda de F1-8 D1b): el
+# llamador corre en `workflow_run` de `verificacion`, como `revision-ia`, y
+# no en `pull_request_target` (GitHub lo bloquea por defecto en repos
+# publicos). Corre el workflow de la rama por defecto, que el PR no puede
+# cambiar, y el reutilizable nunca saca el head. Solo `permissions: {
+# contents: read, actions: read, checks: write }`, sin `secrets`, y la rama
+# solo en `with:`:
 #   on:
-#     pull_request_target:
-#       branches: [develop, main]
-#       types: [opened, synchronize, reopened]
-#   permissions: {}
+#     workflow_run:
+#       workflows: [verificacion]
+#       types: [completed]
 #   jobs:
 #     carril:
+#       needs: base-unica   # falla cerrado si el SHA tiene PR a varias bases
 #       permissions: { contents: read, actions: read, checks: write }
 #       uses: charliebk/TaskCodeTwo/.github/workflows/carril.yml@<sha>
 #       with:
-#         head-sha: ${{ github.event.pull_request.head.sha }}
-#         base: ${{ github.event.pull_request.base.ref }}
-#         rama: ${{ github.event.pull_request.head.ref }}
+#         head-sha: ${{ github.event.workflow_run.head_sha }}
+#         base: ${{ github.event.workflow_run.pull_requests[0].base.ref }}
+#         rama: ${{ github.event.workflow_run.head_branch }}
+# El llamador completo (con el job `base-unica`) y sus limites (forks sin
+# carril, varias bases, renombrar `verificacion`) estan en docs/ci/carril.md.
+# El contrato de este reutilizable no cambia: quien aun lo llama desde
+# `pull_request_target` sigue funcionando donde GitHub lo permita.
 # Guia: docs/ci/carril.md. El lint de lista blanca (perfil carril) esta en
 # xtask/src/workflows.rs.
 name: carril

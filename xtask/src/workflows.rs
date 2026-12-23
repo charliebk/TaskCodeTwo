@@ -437,6 +437,9 @@ struct Perfil {
     /// solo da los secretos del entorno `revisor` al job de `revision-ia.yml`
     /// si el llamador hereda (E2E de TASK-049; adenda de F1-8).
     herencia_admitida: Option<&'static str>,
+    /// Si es `Some(a)`, el unico alcance de `permissions` que un job puede
+    /// poner en `write` (TASK-255: el llamador de `carril` solo `checks`).
+    escritura_solo: Option<&'static str>,
 }
 
 /// `verificacion.yml` (F5-1, F5-2).
@@ -446,6 +449,7 @@ const VERIFICACION: Perfil = Perfil {
     sin_escritura: false,
     sin_head: false,
     herencia_admitida: None,
+    escritura_solo: None,
 };
 
 /// `revision-ia.yml` (F6-3): solo reutilizable, secretos solo en el job del
@@ -456,6 +460,7 @@ const REVISION: Perfil = Perfil {
     sin_escritura: true,
     sin_head: true,
     herencia_admitida: None,
+    escritura_solo: None,
 };
 
 /// El llamador de `revision-ia.yml` en el proyecto (F6-3): solo
@@ -467,8 +472,20 @@ const LLAMADOR_REVISION: Perfil = Perfil {
     sin_escritura: true,
     sin_head: false,
     herencia_admitida: Some("charliebk/TaskCodeTwo/.github/workflows/revision-ia.yml"),
+    escritura_solo: None,
 };
 
+/// El llamador de `carril.yml` en el proyecto (TASK-255): solo
+/// `workflow_run`, escritura unicamente de `checks`, sin `secrets: inherit`
+/// y sin checkout del head ni `head_branch` en `run:`.
+const LLAMADOR_CARRIL: Perfil = Perfil {
+    eventos: &["workflow_run"],
+    entornos: &[],
+    sin_escritura: false,
+    sin_head: true,
+    herencia_admitida: None,
+    escritura_solo: Some("checks"),
+};
 /// `carril.yml` (TASK-180a): solo reutilizable, sin el head; `publicar`
 /// escribe el check con GITHUB_TOKEN (la App de Actions que espera
 /// `puertas.rs`), asi que la escritura se admite y el job queda en clase
@@ -479,6 +496,7 @@ const CARRIL: Perfil = Perfil {
     sin_escritura: false,
     sin_head: true,
     herencia_admitida: None,
+    escritura_solo: None,
 };
 
 /// Ordenes de git que en `run:` cambiarian el arbol de trabajo a otro commit.
@@ -630,6 +648,11 @@ fn lint_carril(texto: &str) -> Vec<String> {
 }
 
 #[cfg(test)]
+fn lint_llamador_carril(texto: &str) -> Vec<String> {
+    lint_con(texto, &LLAMADOR_CARRIL)
+}
+
+#[cfg(test)]
 fn lint_llamador_revision(texto: &str) -> Vec<String> {
     lint_con(texto, &LLAMADOR_REVISION)
 }
@@ -712,6 +735,17 @@ fn lint_con(texto: &str, perfil: &Perfil) -> Vec<String> {
         };
         if escritura && perfil.sin_escritura {
             errores.push(format!("job {nombre}: escritura con GITHUB_TOKEN"));
+        }
+        if let (Some(solo), Some(Nodo::Mapa(pares))) =
+            (perfil.escritura_solo, job.get("permissions"))
+        {
+            for (alcance, valor) in pares {
+                if valor.texto() == Some("write") && alcance != solo {
+                    errores.push(format!(
+                        "job {nombre}: escritura fuera de {solo}: {alcance}"
+                    ));
+                }
+            }
         }
         let entorno = job.get("environment");
         if let Some(n) = entorno {
@@ -3524,6 +3558,80 @@ fn llamador_de_revision_ia_hereda_solo_hacia_revision_ia() {
     );
 }
 
+/// TASK-255: el bloque del llamador de `docs/ci/carril.md`, con un SHA
+/// cualquiera.
+fn llamador_de_carril_de_la_guia() -> String {
+    let guia = include_str!("../../docs/ci/carril.md").replace("\r\n", "\n");
+    let Some(inicio) = guia.find("```yaml\nname: carril\n").map(|i| i + 8) else {
+        panic!("la guia no tiene el bloque del llamador");
+    };
+    let Some(largo) = guia[inicio..].find("```") else {
+        panic!("el bloque del llamador no se cierra");
+    };
+    guia[inicio..inicio + largo].replace("@<sha>", "@0000000000000000000000000000000000000000")
+}
+
+/// El llamador de `docs/ci/carril.md` pasa el perfil `LLAMADOR_CARRIL`.
+#[test]
+fn llamador_de_carril_de_la_guia_pasa_el_perfil() {
+    let llamador = llamador_de_carril_de_la_guia();
+    assert_eq!(lint_llamador_carril(&llamador), Vec::<String>::new());
+    // Es de la clase privilegio: ni el perfil de verificacion lo admite.
+    assert!(
+        lint_github(&llamador)
+            .iter()
+            .any(|e| e.contains("evento no admitido: workflow_run"))
+    );
+    // Una sola base y rama solo por `with:`: lo que dice la guia.
+    assert!(llamador.contains("needs: base-unica"), "{llamador}");
+    assert!(llamador.contains("      rama: ${{ github.event.workflow_run.head_branch }}\n"));
+}
+
+/// El perfil `LLAMADOR_CARRIL` rechaza secretos, escritura fuera de `checks`,
+/// el checkout del head, `head_branch` en `run:` y otro evento.
+#[test]
+fn llamador_de_carril_rechaza_lo_que_no_es_suyo() {
+    let llamador = llamador_de_carril_de_la_guia();
+    let casos = [
+        (
+            llamador.replace(
+                "    uses: charliebk",
+                "    secrets: inherit\n    uses: charliebk",
+            ),
+            "secrets: inherit",
+        ),
+        (
+            llamador.replace("contents: read,", "contents: write,"),
+            "escritura fuera de checks: contents",
+        ),
+        (
+            llamador.replace(
+                "      - name: Una sola base\n",
+                "      - uses: actions/checkout@0000000000000000000000000000000000000000\n        with:\n          ref: ${{ github.event.workflow_run.head_sha }}\n          persist-credentials: false\n      - name: Una sola base\n",
+            ),
+            "checkout del head del PR",
+        ),
+        (
+            llamador.replace(
+                "echo \"::error::el SHA tiene PR a mas de una base: sin carril\"",
+                "echo \"${{ github.event.workflow_run.head_branch }}\"",
+            ),
+            "github.event. en run",
+        ),
+        (
+            llamador.replace("workflow_run:", "pull_request_target:"),
+            "evento no admitido: pull_request_target",
+        ),
+    ];
+    for (malo, esperado) in &casos {
+        assert_ne!(malo, &llamador, "{esperado}");
+        let errores = lint_llamador_carril(malo);
+        assert!(
+            errores.iter().any(|e| e.contains(esperado)),
+            "{esperado}: {errores:?}"
+        );
+    }
+}
 // --- Check carril (TASK-180a) -----------------------------------------------
 
 /// `carril.yml` pasa el lint con su perfil: dos jobs; `calcular` sin

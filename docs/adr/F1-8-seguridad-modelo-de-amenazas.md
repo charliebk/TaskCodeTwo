@@ -388,7 +388,7 @@ ramas base como únicas ramas permitidas. Ningún workflow con
    **lista blanca**: eventos admitidos por clase y usos de `actions/checkout`
    permitidos (sin `ref:` ni `repository:` en clase privilegio), y rechaza
    todo lo demás.
-2. **`carril`** (D1b) corre en `pull_request_target`, sin checkout del head:
+2. **`carril`** (D1b) corre en `pull_request_target` (superado por `workflow_run`: adenda de TASK-255), sin checkout del head:
    lee el diff, las reviews y la tarea por la API. Es una mitigación
    **parcial**: F1-5 lo relanza con cada review y `pull_request_review`
    ejecuta el workflow del ref del PR (no verificado), así que un workflow
@@ -1195,3 +1195,42 @@ garantía real solo la dan la plataforma (rulesets, `carril`) y separar al
 agente en otro usuario del sistema o en un contenedor. Las confianzas ya
 escritas por un agente antes de TASK-248 siguen valiendo (no se subió
 `VERSION_ALMACEN`): residuo declarado.
+
+## Adenda (TASK-255) — `carril` pasa de `pull_request_target` a `workflow_run`
+
+**Qué cambia.** D1b (decisión 2) ponía `carril` en `pull_request_target`.
+GitHub bloquea por defecto `pull_request_target` en repos públicos: el run
+sale en `startup_failure` (TASK-195b, run 49640734884), el check `carril` no
+se publica y `init --aplicar-puertas` queda en `puertas-sin-origen`. Sin una
+política de Actions especial (la 33943 del E2E, que se borra) no hay carril.
+El llamador de `carril` pasa a `workflow_run` de `verificacion`, el patrón de
+`revision-ia` (F6-3): `docs/ci/carril.md`, sección «Llamador».
+
+**Por qué sigue siendo la misma clase de privilegio.** Un `workflow_run`
+corre el workflow de la rama por defecto, que el PR no puede cambiar (igual
+que `pull_request_target` corría el de la base). El llamador tiene solo
+`contents: read`, `actions: read` y `checks: write`, ninguno de `secrets`, no
+saca el head y la rama del PR (`head_branch`) va solo en `with:`, nunca en
+un `run:`. Del run disparador solo se toman `head_sha`, la base y la rama; el
+reutilizable recalcula desde la base. Es la misma fila de «Tiene privilegio»
+de la tabla de clases (`pull_request_target` o `workflow_run`), sin cambios
+de permisos. Lo cubre el perfil `LLAMADOR_CARRIL` del lint de
+`xtask/src/workflows.rs`, con tests negativos.
+
+**Límites aceptados.**
+
+- PR desde forks: llegan sin `pull_requests` y no tienen carril (como
+  `revision-ia`, F1-15 d7).
+- Un SHA con PR a más de una base: el llamador falla cerrado (no publica
+  `carril`); no se elige una base al azar.
+- Si se renombra `verificacion` o se le pone `paths:`, `carril` no se
+  dispara: falla cerrado.
+- No se condiciona a la `conclusion` de `verificacion`: el carril se publica
+  aunque la verificación salga en rojo.
+
+**Qué supera.** F1-5 decisión 6 (propone `pull_request_target` para
+`carril`) y F1-10 (`carril` «en `pull_request_target`», F1-8 D1b) quedan
+superadas en ese punto; el resto de ambas sigue vigente. La mitigación de A8
+sigue siendo parcial por la misma razón que antes (D1b): ahora el relanzado
+por review deja de existir, porque `carril` ya no se dispara con
+`pull_request_review` sino con la verificación.
