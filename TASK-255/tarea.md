@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["ci", "seguridad"]
 complejidad: "media"
 carril: "riesgo-alto"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-255-carril-con-workflow-run-sin-pull-request"
@@ -105,6 +105,15 @@ Veredicto verde: 0 CRITICO, 0 IMPORTANTE, 2 MENOR, aceptados (ciclo corto) y que
 - 4D — bfadc918: helper buscado (Perfil, lint_con, LLAMADOR_REVISION, sin_head, DATOS_DEL_EVENTO, generador de la referencia), usos buscados (menciones de carril en pull_request_target en docs/ADR, QUE_INIT y QUE_CARRIL del catalogo), criterios citados (C1 llamador workflow_run y E2E sin 33943, C2 docs e init, C3 perfil LLAMADOR_CARRIL con negativos), 6 tests mutados
 - 4D ronda 2 — a5197c0f: helper buscado (run_del_paso, bash; extraccion de bloques de la guia unificada en bloque_de_la_guia y usada por los llamadores de carril y revision-ia), usos buscados (2 tests de llamador), criterios citados (plan ronda 2: D1 motivo-rojo, N1-N5, rojo por motivo), 16 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 151 | 106 | 0.70 | 0.30 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 37 | 45 | 8 | 0.18 | 0.82 |
+| total | 98 | 196 | 98 | 0.50 | 0.50 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -117,3 +126,4 @@ Veredicto verde: 0 CRITICO, 0 IMPORTANTE, 2 MENOR, aceptados (ciclo corto) y que
 | 2026-12-23T16:54:00Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T16:54:47Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T18:56:27Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T19:52:04Z | finish | automatico | persona | 0.1.0-rc.1 |

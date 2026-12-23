@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa), TASK-255 (en revisión)
+- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-238
 - **Dependen de una descartada:** TASK-237>TASK-205
 - **Hitos sin título:** H0
@@ -57,9 +57,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-255 | carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) | @charliebk | H0 | TASK-254 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -159,7 +157,7 @@ flowchart TD
 
 ## H0
 
-100 de 107 terminadas.
+101 de 107 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -169,7 +167,6 @@ flowchart TD
 | 277 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
 | 278 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 (descartada) | — |
 | 279 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
-| 287 | TASK-255 | carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) | TASK-254 | en revisión | @charliebk |
 
 ```mermaid
 flowchart TD
@@ -179,20 +176,17 @@ flowchart TD
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
-  T255["TASK-255 · carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205)"]:::marcha
   T092["TASK-092"]:::borde
   T205["TASK-205"]:::descartada
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
   T235["TASK-235"]:::terminada
-  T254["TASK-254"]:::terminada
   T209d --> T214
   T092 --> T222
   T235 --> T236
   T236 --> T237
   T205 --> T237
   T233 --> T238
-  T254 --> T255
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
@@ -203,7 +197,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 267.
+Total: 268.
 
 <details>
 <summary>Ver la lista</summary>
@@ -475,6 +469,7 @@ Total: 267.
 - TASK-252 — operacion CambiarDependencias en la rama de estado (parte b de TASK-250) (H0)
 - TASK-253 — orden tc2 dependencias con persona exigida (parte c de TASK-250) (H0)
 - TASK-254 — init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205) (H0)
+- TASK-255 — carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) (H0)
 
 </details>
 
