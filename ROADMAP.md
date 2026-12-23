@@ -157,7 +157,7 @@ flowchart TD
 
 ## H0
 
-99 de 107 terminadas.
+99 de 108 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -169,6 +169,7 @@ flowchart TD
 | 279 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
 | 280 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
 | 287 | TASK-254 | init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205) | — | lista para empezar | — |
+| 288 | TASK-255 | carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) | TASK-254 | espera a TASK-254 | — |
 
 ```mermaid
 flowchart TD
@@ -180,6 +181,7 @@ flowchart TD
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
   T254["TASK-254 · init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205)"]:::lista
+  T255["TASK-255 · carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205)"]:::espera
   T092["TASK-092"]:::borde
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
@@ -190,6 +192,7 @@ flowchart TD
   T236 --> T237
   T205 --> T237
   T233 --> T238
+  T254 --> T255
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
