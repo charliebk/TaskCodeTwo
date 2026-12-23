@@ -777,7 +777,15 @@ fn servir(prov: Prov, caso: &Caso) -> Mock {
                 .collect();
             m.responder(
                 "GET",
-                &format!("{r}/commits/heads/develop/check-runs"),
+                &format!("{r}/commits/develop"),
+                json(
+                    200,
+                    &j!({"sha": "cabeza", "commit": {"verification": {"verified": true, "reason": "valid"}}, "parents": []}),
+                ),
+            );
+            m.responder(
+                "GET",
+                &format!("{r}/commits/cabeza/check-runs"),
                 if caso.checks_403 {
                     json(403, &prohibido)
                 } else {
@@ -1049,7 +1057,7 @@ fn ramas_protegidas_sin_fallos_dan_cero() {
         for t in una_vez {
             assert_eq!(veces(t), 1, "{prov:?} {t}: {recibidas:?}");
         }
-        assert_eq!(veces("heads/main/check-runs"), 0, "{recibidas:?}");
+        assert_eq!(veces("commits/main"), 0, "{recibidas:?}");
     }
 }
 
