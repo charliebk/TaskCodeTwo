@@ -44,7 +44,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 - **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238
-- **Dependen de una descartada:** TASK-133>TASK-131, TASK-133>TASK-132, TASK-134>TASK-132
+- **Dependen de una descartada:** TASK-134>TASK-132
 - **Hitos sin título:** H0
 
 ## En curso
@@ -114,7 +114,7 @@ flowchart TD
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
-| 161 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-131, TASK-132, TASK-213 | espera a TASK-131 (descartada), TASK-132 (descartada), TASK-213 | — |
+| 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | espera a TASK-213 | — |
 | 167 | TASK-245 | F11-9b Confirmacion personal y accion de una tarea desde el panel | TASK-244 | lista para empezar | — |
 | 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | espera a TASK-245 | — |
 | 179 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
@@ -133,13 +133,14 @@ flowchart TD
   T122["TASK-122"]:::terminada
   T129["TASK-129"]:::terminada
   T130["TASK-130"]:::terminada
-  T131["TASK-131"]:::descartada
   T132["TASK-132"]:::descartada
+  T241["TASK-241"]:::terminada
+  T243["TASK-243"]:::terminada
   T244["TASK-244"]:::terminada
   T129 --> T213
-  T131 --> T133
-  T132 --> T133
   T213 --> T133
+  T243 --> T133
+  T241 --> T133
   T244 --> T245
   T245 --> T246
   T130 --> T134
