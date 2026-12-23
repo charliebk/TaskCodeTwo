@@ -50,6 +50,7 @@ Parte b de TASK-247: verificar --hook con confianza=cambiado avisa de pedir la c
 ## Autorrevision
 
 - 4D — 45b0a7bb: helper buscado (aviso_de_hook, Mensaje y textos! reutilizados; ninguno nuevo), usos buscados (CAMBIADA, NUNCA_CONFIADA, como_hook, referencia generada desde el catalogo), criterios citados C2 y C3 de TASK-247, 1 test mutado (2 mutaciones)
+- 4D ronda 2 — 35b34365: helper buscado (ninguno nuevo), usos buscados (rol_no_valido en conexion.rs y operaciones.rs; M2 corregido), criterios citados C2 y C3, 1 tests mutados
 
 ## Transiciones
 
