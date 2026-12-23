@@ -45,7 +45,22 @@ La orden tc2 dependencias TASK-NNN --quitar --poner, lanzada solo por una person
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte c de la TASK-250: orden `tc2 dependencias TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...` sobre la operacion `CambiarDependencias` (TASK-252).
+
+- Puerta de persona con `identidad::exigir_persona` (como `approve` y `confiar`): un agente sale `dependencias rechazada motivo=identidad rol=persona`, codigo 3, sin escribir. Sin variable de escape.
+- Operacion en seco y luego `roadmap::transaccion_con_roadmap` (ROADMAP en el mismo commit); salida `dependencias ok id=.. commit=.. dependencias=<lista>`; `sin-cambios` sin commit; aviso de descartadas; referencia inexistente da `uso` (2) y ciclo `rechazada` (3). Mensajes propios (`DEPENDENCIA_INEXISTENTE`, `DEPENDENCIAS_CICLO`, `DEPENDENCIAS_SIN_PERSONA`); `alta::exigir_existentes` recibe el mensaje, `new` e `import` conservan el suyo. `docs/referencia.md` y `.en.md` regeneradas.
+- Commit b006ee63. Tests de integracion `tests/dependencias.rs` (agente rechazado sin escribir, persona cambia en un commit con el ROADMAP, rechazos sin escribir, criterio 3: `next` deja de listar `depende-de-descartada` tras repuntar) y un unitario, mutados. Verificacion rapida verde (2279 s).
+- El repunte real de TASK-133 y TASK-134 lo lanza la persona (la puerta impide al agente).
+
+### Revision (ronda 1, opus): verde, 0-0-4 (aceptados)
+- H1: `git::traer` va antes de la puerta: un agente sin red sale `sinred` (4) y no `rechazada` (3).
+- H2: `--quitar --poner` toma `--poner` como valor y una errata en `--quitar` sale `sin-cambios` con codigo 0 en vez de `uso motivo=sin-dependencia`.
+- H3: ningun test recorre el paso de los avisos por el binario.
+- H4: ningun test fija el mensaje de `new` ante una dependencia inexistente.
+
+### Seguimiento
+- H1 y H2 (contrato de la orden) en una tarea pequena.
+- Riesgo residual (fuera del diff, del revisor): la puerta solo existe en el cliente; una anotacion `dependencias|...` pendiente se reaplicaria sin persona y un agente con push puede editar `tarea.md` directamente. Una puerta real exigiria comprobarlo en el servidor (CI de la rama de estado).
 
 ## Autorrevision
 
