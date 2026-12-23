@@ -47,6 +47,10 @@ Parte a del troceo de TASK-205. preparar_puertas y puertas_de_rama (plataforma/g
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — fa20ed27: helper buscado (Endpoint::Commit, CommitApi, CheckRuns, http_mock de tests/plataforma.rs), usos buscados (los dos de CheckRunsDeRama: preparar_puertas y puertas_de_rama, unificados en checks_de_cabeza), criterios citados (C1 segundo padre directo, C2 mismo helper y endpoint borrado), 4 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
