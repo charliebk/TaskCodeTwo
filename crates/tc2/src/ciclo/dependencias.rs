@@ -9,12 +9,16 @@
 //!   `plan_aprobado` (aprobada, `rechazada motivo=plan-aprobado`: la
 //!   aprobacion firma el plan y esta orden no la invalida por su cuenta).
 //! - Cada `poner` con la forma `TASK-NNN[a-z]` y, si es nueva en la lista,
-//!   existente (`referencia-inexistente`) y sin cerrar un ciclo que pase por
-//!   la tarea ([`crate::grafo::ciclo_por`]; la autodependencia lo es). Un
-//!   ciclo ajeno no bloquea, y un `quitar` puro no se rechaza por ciclo.
+//!   existente (`referencia-inexistente`). Si algo se pone, la lista
+//!   resultante no puede tener un ciclo que pase por la tarea
+//!   ([`crate::grafo::ciclo_por`]; la autodependencia lo es): si la tarea ya
+//!   estaba en un ciclo, cualquier `poner` se rechaza (falla cerrado) y se
+//!   sale con un `quitar` puro. Un ciclo ajeno, que no pasa por la tarea, no
+//!   bloquea; un `quitar` puro no se rechaza por ciclo.
 //! - Poner una tarea descartada se avisa ([`CambiarDependencias::descartadas`]),
 //!   no se rechaza, como `new` e `import`.
-//! - Quitar lo ausente y poner lo presente no cambian nada: `sin-cambios`.
+//! - Quitar lo ausente, poner lo presente y quitar y poner lo mismo a la vez
+//!   no cambian nada: `sin-cambios`.
 //!
 //! Reescribe solo `dependencias` y `actualizado` ([`Lanzada::reescribir`]);
 //! sin fila en `## Transiciones` (como `resultado`: la autoria queda en el
@@ -144,7 +148,8 @@ impl Operacion for CambiarDependencias {
         let mut nuevas: Vec<String> = t
             .dependencias
             .iter()
-            .filter(|d| !self.quitar.contains(d))
+            // Lo que se quita y se pone a la vez se queda donde esta.
+            .filter(|d| !self.quitar.contains(d) || self.poner.contains(d))
             .cloned()
             .collect();
         let mut puestas: Vec<&String> = Vec::new();
@@ -162,16 +167,7 @@ impl Operacion for CambiarDependencias {
 
         if !puestas.is_empty() {
             let rutas = estado.rutas();
-            if let Some(d) = puestas
-                .iter()
-                .find(|d| !rutas.iter().any(|r| *r == format!("{d}/tarea.md")))
-            {
-                return Err(Fallo::rechazada(
-                    crate::alta::REFERENCIA_INEXISTENTE,
-                    Mensaje::nuevo(&importar::DEPENDENCIA_INEXISTENTE)
-                        .con("referencia", d.as_str()),
-                ));
-            }
+            crate::alta::exigir_existentes(&rutas, puestas.iter().copied())?;
             let mut nodos = crate::situacion::calcular(estado)?.nodos;
             if let Some(n) = nodos.iter_mut().find(|n| n.id == id) {
                 n.dependencias.clone_from(&nuevas);
@@ -438,6 +434,56 @@ mod tests {
             ("TASK-042", md("TASK-042", "planificada", &[], false)),
         ]);
         assert!(aplicar(&e, "TASK-040", &["TASK-042"], &[]).is_ok_and(|c| c.len() == 1));
+    }
+
+    /// Poner una que no esta descartada no avisa de nada; y la operacion
+    /// exige red (sin red falla, nunca queda pendiente).
+    #[test]
+    fn poner_viva_no_avisa_y_exige_red() -> Result<(), String> {
+        let e = base();
+        let op = CambiarDependencias::nueva("TASK-010", &ana(), &[], &s(&["TASK-003"]), T0);
+        op.aplicar(&e).map_err(|f| format!("{f:?}"))?;
+        assert!(op.descartadas().is_empty(), "{:?}", op.descartadas());
+        assert!(op.exige_red());
+        Ok(())
+    }
+
+    /// La forma de lo que se quita: con `|` o `,` (que romperian la
+    /// anotacion) o vacio, `dependencia-invalida`.
+    #[test]
+    fn rechaza_un_quitar_que_no_cabe_en_la_anotacion() {
+        let e = base();
+        for malo in ["TASK-001,TASK-002", "a|b", ""] {
+            assert_eq!(
+                motivo(aplicar(&e, "TASK-010", &[malo], &[])),
+                DEPENDENCIA_INVALIDA,
+                "{malo:?}"
+            );
+        }
+    }
+
+    /// Quitar y poner la misma dependencia a la vez es `sin-cambios`: no
+    /// la mueve al final.
+    #[test]
+    fn quitar_y_poner_lo_mismo_es_sin_cambios() {
+        let e = estado(&[
+            ("TASK-001", md("TASK-001", "terminada", &[], false)),
+            ("TASK-002", md("TASK-002", "terminada", &[], false)),
+            ("TASK-003", md("TASK-003", "terminada", &[], false)),
+            (
+                "TASK-010",
+                md(
+                    "TASK-010",
+                    "planificada",
+                    &["TASK-001", "TASK-002", "TASK-003"],
+                    false,
+                ),
+            ),
+        ]);
+        assert_eq!(
+            aplicar(&e, "TASK-010", &["TASK-002"], &["TASK-002"]),
+            Ok(Vec::new())
+        );
     }
 
     /// Poner una descartada vale y se avisa; la anotacion se reconstruye.

@@ -118,6 +118,29 @@ impl Entrada {
 /// `motivo=` de una dependencia que no existe en el estado.
 pub(crate) const REFERENCIA_INEXISTENTE: &str = "referencia-inexistente";
 
+/// Si `rutas` (las del estado) tiene el `tarea.md` de `id`: la regla de
+/// existencia de una dependencia, la misma en `new`, `import` y
+/// `dependencias`.
+pub(crate) fn existe_tarea(rutas: &[String], id: &str) -> bool {
+    rutas.iter().any(|r| *r == format!("{id}/tarea.md"))
+}
+
+/// `Ok` si todas las `dependencias` existen en `rutas`; si no, el rechazo
+/// `referencia-inexistente` de la primera que falta.
+pub(crate) fn exigir_existentes<'a>(
+    rutas: &[String],
+    dependencias: impl IntoIterator<Item = &'a String>,
+) -> Result<(), Fallo> {
+    match dependencias.into_iter().find(|d| !existe_tarea(rutas, d)) {
+        Some(d) => Err(Fallo::rechazada(
+            REFERENCIA_INEXISTENTE,
+            Mensaje::nuevo(&crate::i18n::catalogo::importar::DEPENDENCIA_INEXISTENTE)
+                .con("referencia", d.as_str()),
+        )),
+        None => Ok(()),
+    }
+}
+
 /// Una dependencia que no existe es un fallo de la llamada (el fichero o
 /// los argumentos), no del estado: `uso` (2) en vez de `rechazada` (C2).
 pub(crate) fn referencia_a_uso(i: &mut crate::contrato::Informe) {
@@ -412,18 +435,7 @@ impl Operacion for Alta {
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
         let rutas = estado.rutas();
         // Las dependencias tienen que existir en el estado fresco (RF-03).
-        if let Some(d) = self
-            .entrada
-            .dependencias
-            .iter()
-            .find(|d| !rutas.iter().any(|r| *r == format!("{d}/tarea.md")))
-        {
-            return Err(Fallo::rechazada(
-                REFERENCIA_INEXISTENTE,
-                Mensaje::nuevo(&crate::i18n::catalogo::importar::DEPENDENCIA_INEXISTENTE)
-                    .con("referencia", d.as_str()),
-            ));
-        }
+        exigir_existentes(&rutas, &self.entrada.dependencias)?;
         let ids = reservar(&rutas, &self.ocupados, 1)?;
         self.id.set(ids.first().copied());
         // Sobre el mismo estado fresco del intento: dos altas a la vez se ven
