@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-253-orden-tc2-dependencias-con-persona"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ La orden tc2 dependencias TASK-NNN --quitar --poner, lanzada solo por una person
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-23T02:33:08Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T02:34:24Z | approve | automatico | persona | 0.1.0-rc.1 |
