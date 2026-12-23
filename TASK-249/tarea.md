@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "simple"
 carril: "fix"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-249-aviso-del-hook-y-adenda-f1-8-de-quien"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M02", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M02"], senales: ["puertas-seguridad:etiqueta:seguridad"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: [], regla: null, reglas: ["M02", "S09", "S11", "S12", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:crates/tc2/src/i18n/catalogo/verificacion.rs", "desviacion:crates/tc2/src/verificacion/ejecutar.rs"]}
 estimacion:
   calculada: "2026-12-23T00:08:39Z"
   nivel: "carril"
@@ -58,3 +58,4 @@ Parte b de TASK-247: verificar --hook con confianza=cambiado avisa de pedir la c
 | 2026-12-23T00:06:28Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T00:07:50Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T00:08:39Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T01:02:05Z | review | automatico | agente | 0.1.0-rc.1 |
