@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "tarea": "TASK-255",
+  "pr": 33,
+  "sha": "a5197c0f315938565423df45b042e0c1acd4c0a3",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": ".github/workflows/carril.yml",
+        "linea": 197,
+        "descripcion": "Ningun test comprueba que publicar reciba MOTIVO de inputs.motivo-rojo: los tests inyectan MOTIVO en bash; con la mutacion los 9 tests carril siguen verdes y el rojo sale sin el texto del motivo que prometen guia y ADR.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "          MOTIVO: ${{ inputs.motivo-rojo }}",
+          "mutacion": "          MOTIVO: ''",
+          "test": "el_check_carril_falla_cerrado"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "puerta-seguridad",
+        "fichero": "docs/ci/carril.md",
+        "linea": 74,
+        "descripcion": "base-unica solo marca fork si pull_requests llega vacio y no filtra los PR por el repo de la base: un fork con pull_requests no vacio calcula con su head_branch y un PR de otro repo en la lista da varias-bases espurio. Comprobar HEAD_REPO antes de contar y filtrar por base.repo.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "PRS='[{\"number\":1,\"base\":{\"ref\":\"develop\"}}]' HEAD_REPO=otro/r REPO=o/r, run: de 'Una sola base'",
+          "esperado": "motivo=fork",
+          "obtenido": "motivo="
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
