@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "riesgo-alto"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-194-primera-tarea-sh-menores-de-la-revision"
 asignado_a: null
 roles:
@@ -43,3 +43,4 @@ Cerrar MEN-1, MEN-2, MEN-4 y MEN-5 de la revision de TASK-071a sobre .github/scr
 |---|---|---|---|---|
 | 2026-12-22T07:12:05Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T19:53:56Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T20:09:39Z | approve | automatico | persona | 0.1.0-rc.1 |
