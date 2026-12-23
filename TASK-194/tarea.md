@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["distribucion", "ci"]
 complejidad: "simple"
 carril: "riesgo-alto"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-194-primera-tarea-sh-menores-de-la-revision"
@@ -17,7 +17,7 @@ roles:
   implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M07"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-23T20:09:52Z"
+  calculada: "2026-12-23T20:19:02Z"
   nivel: "repo"
   n: 266
   por_fase: {implementacion: [45, 70], rondas: [0, 41], cierre: [37, 64]}
@@ -53,3 +53,4 @@ Cerrar MEN-1, MEN-2, MEN-4 y MEN-5 de la revision de TASK-071a sobre .github/scr
 | 2026-12-23T20:09:52Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T20:17:54Z | replanificar | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T20:18:47Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-23T20:19:02Z | start | automatico | agente | 0.1.0-rc.1 |
