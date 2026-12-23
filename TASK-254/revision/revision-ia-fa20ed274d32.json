@@ -1,0 +1,79 @@
+{
+  "version": 3,
+  "tarea": "TASK-254",
+  "pr": 32,
+  "sha": "fa20ed274d32d73878331a5aa67d0ae8888416f7",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/plataforma/github.rs",
+        "linea": 1412,
+        "descripcion": "Un 403 de permisos en GET commits/{rama} (lectura con contents:read que anade checks_de_cabeza) se informa en leer-puertas/doctor como permiso=checks:read, asi que se pide el permiso equivocado; el plan decia que el permiso extra se declara en el informe de fallo.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "mock: rulesets con taskcodetwo-develop, rules/branches/develop con pull_request y GET /repos/o/r/commits/develop -> 403 {\"message\":\"Resource not accessible by integration\"}",
+            "gh.leer_puertas_de(Rol::Agente, &[\"develop\"], \"develop\")",
+            "leer r[0].fallo_checks"
+          ],
+          "fallo_esperado": "FalloLectura { motivo: \"permiso-insuficiente\", permiso: Some(\"checks:read\") } cuando el permiso que falta es contents:read"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/plataforma/github.rs",
+        "linea": 1338,
+        "descripcion": "Ningun test fija que solo cuenten los merges de exactamente dos padres: aceptar el segundo padre de un merge de pulpo sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "if let [_, segundo] = c.parents.as_slice() {",
+          "mutacion": "if let [_, segundo, ..] = c.parents.as_slice() {",
+          "test": "checks_de_la_cabeza_con_merge_commit"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "M3",
+        "severidad": "MENOR",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/plataforma/github.rs",
+        "linea": 1325,
+        "descripcion": "La cabeza se lee con commits/develop en vez de la forma sin ambiguedad heads/develop que usaba el codigo anterior; con un tag llamado develop, la referencia es ambigua y la guarda D2 podria aceptar checks de otro commit.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "repo con rama develop y un tag develop que apunta a un merge commit antiguo cuyo segundo padre publico el carril",
+          "esperado": "se leen los check-runs de la cabeza de la rama develop (refs/heads/develop)",
+          "obtenido": "GET commits/develop resuelve una referencia ambigua (en git, refs/tags precede a refs/heads) y puede leer los check-runs del tag"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
