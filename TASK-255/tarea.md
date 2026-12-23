@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: ["ci", "seguridad"]
 complejidad: "media"
 carril: "fix"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-255-carril-con-workflow-run-sin-pull-request"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M03", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta", "puertas-seguridad:palabra:workflow"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M03"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta", "puertas-seguridad:palabra:workflow"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-23T10:11:43Z"
-  nivel: "repo"
-  n: 264
-  por_fase: {implementacion: [45, 70], rondas: [0, 43], cierre: [37, 64]}
-  total: [98, 152]
+  calculada: "2026-12-23T12:56:42Z"
+  nivel: "carril+complejidad+tamano"
+  n: 9
+  por_fase: {implementacion: [90, 107], rondas: [0, 0], cierre: [73, 90]}
+  total: [141, 180]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ Parte b del troceo de TASK-205. GitHub bloquea por defecto pull_request_target e
 |---|---|---|---|---|
 | 2026-12-23T12:53:37Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T12:56:28Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-23T12:56:42Z | start | automatico | agente | 0.1.0-rc.1 |
