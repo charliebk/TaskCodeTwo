@@ -1,0 +1,54 @@
+---
+formato: 2
+id: "TASK-250"
+titulo: "tc2 dependencias: cambiar las dependencias de una tarea sin empezar"
+tipo: "feature"
+sprint: 0
+etiquetas: ["cli"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-250-tc2-dependencias-cambiar-las"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-23T01:13:10Z"
+  nivel: "repo"
+  n: 261
+  por_fase: {implementacion: [45, 70], rondas: [0, 43], cierre: [37, 64]}
+  total: [98, 152]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-23"
+actualizado: "2026-12-23"
+dependencias: []
+---
+## Objetivo
+
+Hoy no hay orden para cambiar las dependencias de una tarea planificada; next avisa de depende-de-descartada (TASK-133 y TASK-134 dependen de las descartadas TASK-131 y TASK-132) y nadie puede repuntarlas sin editar la rama de estado a mano.
+
+## Criterios de aceptacion
+
+- [ ] tc2 dependencias TASK-NNN --quitar TASK-AAA --poner TASK-BBB cambia las dependencias de una tarea planificada o en diseno con un commit en la rama de estado y sale con ok y la lista nueva
+- [ ] Rechaza con motivo una tarea en curso o terminada, una dependencia inexistente y una que cree un ciclo, sin escribir nada
+- [ ] Tras repuntar TASK-133 y TASK-134 a TASK-241 y TASK-243, tc2 next deja de listar depende-de-descartada para ellas
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
