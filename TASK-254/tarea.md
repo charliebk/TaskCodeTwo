@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad", "ci"]
 complejidad: "simple"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-254-init-aplicar-puertas-lee-los-checks-del"
@@ -66,6 +66,15 @@ Fuera de alcance: `gitlab.rs` `leer_para_aplicar` no revisado (sospecha del rol 
 
 - 4D — fa20ed27: helper buscado (Endpoint::Commit, CommitApi, CheckRuns, http_mock de tests/plataforma.rs), usos buscados (los dos de CheckRunsDeRama: preparar_puertas y puertas_de_rama, unificados en checks_de_cabeza), criterios citados (C1 segundo padre directo, C2 mismo helper y endpoint borrado), 4 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 90 | 56 | 34 | 0.61 | 1.61 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 65 | 9 | 56 | 6.28 | 7.28 |
+| total | 141 | 65 | 76 | 1.18 | 2.18 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -74,3 +83,4 @@ Fuera de alcance: `gitlab.rs` `leer_para_aplicar` no revisado (sospecha del rol 
 | 2026-12-23T11:03:56Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T11:45:53Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T12:43:49Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T12:52:45Z | finish | automatico | persona | 0.1.0-rc.1 |
