@@ -47,6 +47,10 @@ Que carril.yml y revision-ia.yml casen las ramas chore/task-NNN-* del tipo chore
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — c50f71ad: helper buscado (TIPOS de tc2::tarea, patron CARGO_MANIFEST_DIR de tests/importar.rs, arnes de el_check_carril_falla_cerrado reutilizado), usos buscados (3 regex de rama en workflows y la doc), criterios citados (criterios 1 y 2, D1-D6), 18 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
