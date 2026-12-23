@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "tarea": "TASK-249",
+  "pr": 28,
+  "sha": "35b34365a05fe34fe1f26b8698693472e7d6f5af",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "R2-1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F1-8-seguridad-modelo-de-amenazas.md",
+        "linea": 1160,
+        "descripcion": "La adenda dice que plataforma/credenciales.rs repite la misma linea de rechazo de persona, pero ese fichero solo define Rol::Persona y no contiene ningun rechazo identidad/persona.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "buscar Rechazada y \"identidad\" en crates/tc2/src/plataforma/credenciales.rs"
+          ],
+          "fallo_esperado": "0 coincidencias: el fichero no repite la linea de rechazo que la adenda le atribuye"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
