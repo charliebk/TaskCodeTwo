@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "tarea": "TASK-252",
+  "pr": 30,
+  "sha": "41943bee72128c3651875e498860c73321e211db",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 1; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 1 | 1 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "R2-1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/dependencias.rs",
+        "linea": 20,
+        "descripcion": "La doc dice que quitar y poner lo mismo a la vez no cambia nada, pero si la dependencia no estaba la anade (solo es sin-cambios si ya estaba).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "TASK-010 deps [TASK-001, TASK-002]; quitar [TASK-003] poner [TASK-003]",
+          "esperado": "sin-cambios, segun la doc del modulo",
+          "obtenido": "un Cambio con dependencias [TASK-001, TASK-002, TASK-003] (reproducido con test temporal)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
