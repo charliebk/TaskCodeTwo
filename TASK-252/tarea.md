@@ -50,6 +50,7 @@ Operacion de estado que cambia las dependencias de una tarea planificada o en di
 ## Autorrevision
 
 - 4D — a740c13f: helper buscado (tarea_de, por_estado, Lanzada::reescribir, situacion::calcular, grafo::ciclo_por, mensajes de importar y plan), usos buscados (reescribir ampliado a pub(super)), criterios citados C1 y C2, 6 tests mutados
+- 4D ronda 2 — 41943bee: helper buscado (existe_tarea y exigir_existentes en alta), usos buscados (alta, dependencias e importar unificados; git/estado.rs no es la misma regla), criterios citados C1 y C2, 4 tests mutados
 
 ## Transiciones
 
