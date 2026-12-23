@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "tarea": "TASK-251",
+  "pr": 29,
+  "sha": "8a85db12f12fbd64c11674c8b20c974b42af58cb",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/grafo.rs",
+        "linea": 434,
+        "descripcion": "La guarda de raiz fuera de rango es redundante (aristas.get devuelve None y el bucle sale igual) y ningun test fija aristas a indices fuera de rango, diamantes ni varios ciclos en ciclo_por.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "ciclo_por(&[vec![1, 7], vec![]], 9) sin la guarda (y aristas con indice 7 inexistente)",
+          "esperado": "None, y un test que lo fije",
+          "obtenido": "None igualmente sin la guarda: el mutante que la quita sobrevive a todos los tests"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
