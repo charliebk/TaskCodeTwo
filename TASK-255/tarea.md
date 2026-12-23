@@ -48,6 +48,10 @@ Parte b del troceo de TASK-205. GitHub bloquea por defecto pull_request_target e
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — bfadc918: helper buscado (Perfil, lint_con, LLAMADOR_REVISION, sin_head, DATOS_DEL_EVENTO, generador de la referencia), usos buscados (menciones de carril en pull_request_target en docs/ADR, QUE_INIT y QUE_CARRIL del catalogo), criterios citados (C1 llamador workflow_run y E2E sin 33943, C2 docs e init, C3 perfil LLAMADOR_CARRIL con negativos), 6 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
