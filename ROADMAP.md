@@ -44,7 +44,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 - **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238
-- **Dependen de una descartada:** TASK-134>TASK-132
 - **Hitos sin título:** H0
 
 ## En curso
@@ -117,7 +116,7 @@ flowchart TD
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | espera a TASK-213 | — |
 | 167 | TASK-245 | F11-9b Confirmacion personal y accion de una tarea desde el panel | TASK-244 | lista para empezar | — |
 | 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | espera a TASK-245 | — |
-| 179 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-132, TASK-122, TASK-213 | espera a TASK-132 (descartada), TASK-213 | — |
+| 179 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | espera a TASK-213 | — |
 | 180 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
 | 181 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
 
@@ -133,7 +132,6 @@ flowchart TD
   T122["TASK-122"]:::terminada
   T129["TASK-129"]:::terminada
   T130["TASK-130"]:::terminada
-  T132["TASK-132"]:::descartada
   T241["TASK-241"]:::terminada
   T243["TASK-243"]:::terminada
   T244["TASK-244"]:::terminada
@@ -144,9 +142,9 @@ flowchart TD
   T244 --> T245
   T245 --> T246
   T130 --> T134
-  T132 --> T134
   T122 --> T134
   T213 --> T134
+  T241 --> T134
   T134 --> T135
   T133 --> T136
   T134 --> T136
@@ -154,7 +152,6 @@ flowchart TD
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
-  classDef descartada fill:#ffffff,stroke:#bbbbbb,stroke-dasharray:4 3,color:#888888
 ```
 
 ## H0
