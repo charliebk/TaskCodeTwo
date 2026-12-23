@@ -46,7 +46,59 @@ Parte b del troceo de TASK-205. GitHub bloquea por defecto pull_request_target e
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte b de la TASK-205. El check `carril` pasa de `pull_request_target` a `workflow_run` de `verificacion`, y cae en rojo con motivo cuando no puede calcularse con seguridad. Ya no hace falta la politica de Actions 33943.
+
+### Implementado
+
+- **bfadc918 (ronda 1)**
+  - Llamador de `carril` por `workflow_run` en `docs/ci/carril.md`.
+  - Perfil `LLAMADOR_CARRIL` en `xtask/src/workflows.rs`, con `escritura_solo`.
+  - Adenda en F1-8 y nota en F1-10.
+  - Catalogos `QUE_INIT`/`QUE_CARRIL` y `docs/referencia*.md` regenerados.
+- **a5197c0f (ronda 2, plan riesgo-alto)**
+  - Entrada nueva `motivo-rojo` en el reutilizable `carril.yml`, que solo anade. Valores: `varias-bases`, `fork`, `sin-pr` y `base-unica-caida`.
+  - `calcular` lleva `if: inputs.motivo-rojo == ''`. `publicar` da rojo con texto fijo y nunca verde si hay motivo; un motivo desconocido no se repite.
+  - El job `base-unica` del llamador calcula `motivo` sin fallar, con `HEAD_REPO` y `REPO` por `env:`.
+  - Docs:
+    - migracion desde `pull_request_target` en 5 pasos;
+    - limites reescritos;
+    - cola de merge como limite (seguimiento S4);
+    - restriccion heredada por la TASK-180b: desaparece el relanzado por review y hay carrera con `revision-ia`.
+  - Tests:
+    - N1 ejecuta el `run:` real de `base-unica` con bash y jq en 5 casos, y falla si no hay jq;
+    - N2 a N5 sobre el arbol YAML y la guia;
+    - `el_check_carril_falla_cerrado` ampliado con los 4 motivos;
+    - negativo con `HEAD_REPO` en `run:`;
+    - extraccion de bloques de la guia unificada en `bloque_de_la_guia` (Regla 4D).
+  - 16 mutantes, todos matados.
+
+**Desviacion del plan aceptada.** El `if` del job `carril` del llamador es `!cancelled() && github.event.workflow_run.event == 'pull_request'`, no solo `!cancelled()`. Con solo `!cancelled()`, los runs de push y de `merge_group` publicarian un rojo `base-unica-caida` falso en las ramas largas. El revisor lo confirma: no abre hueco, porque un check exigido ausente es pendiente, es decir, cerrado.
+
+### Evidencia
+
+- `tc2 verificar --perfil rapida` en verde sobre a5197c0f (2834 s). Ronda 1: verde sobre bfadc918 (2513 s).
+- Carlos confio en `verificacion.comando` sobre a5197c0f (huella 47aafc319771).
+- E2E real en charliebk/taskcodetwo-e2e-github, con el reutilizable `@a5197c0f`:
+  - Politica 33943 borrada con permiso de Carlos; quedan 0 politicas.
+  - Ronda 1, PR 52: `carril` en verde por `workflow_run`, con y sin la politica 33943 (runs 51339117550 y 51341164719). Integrado con merge commit 628038b8.
+  - PR 53 (llamador nuevo a develop): `carril` en verde, run 51399676461, App 15368. Integrado con merge commit 34458c15.
+  - PR 54 y 55, mismo head a develop y a main: `carril` en rojo «carril: rojo (varias-bases)» con su texto (runs 51400252151 y 51400308509). Cerrados sin integrar.
+  - Carlos lanzo `init --simular --aplicar-puertas --json` (binario con la TASK-254) sobre develop 34458c15 (merge): propone exigir `carril` (15368) en `develop` y en `main`.
+  - Ramas de prueba del E2E borradas con permiso de Carlos.
+
+### Revision (ronda 1 de review, revisor opus independiente)
+
+Veredicto verde: 0 CRITICO, 0 IMPORTANTE, 2 MENOR, aceptados (ciclo corto) y que quedan como seguimiento:
+
+- **H1 MENOR** (`.github/workflows/carril.yml:197`): ningun test comprueba que `publicar` reciba `MOTIVO` de `inputs.motivo-rojo`. Con `MOTIVO: ''` el check sigue en rojo, pero sin el texto del motivo. Falta un assert sobre el `env:` del paso.
+- **H2 MENOR** (`docs/ci/carril.md:74`): `base-unica` solo marca `fork` si `pull_requests` viene vacio, y no filtra por `base.repo`. Defensa en profundidad: mirar `HEAD_REPO` antes de contar y filtrar por `base.repo.full_name`. No se ha visto a GitHub mandar ese caso.
+
+### Seguimientos
+
+- S1: la base en el resumen del check.
+- S4: cola de merge.
+- H1 y H2.
+- Carlos: `tc2 dependencias TASK-237 --quitar TASK-205 --poner TASK-255`.
 
 ## Autorrevision
 
