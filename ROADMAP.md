@@ -42,8 +42,9 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en diseño), TASK-205 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
+- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245, TASK-238, TASK-254
+- **Dependen de una descartada:** TASK-237>TASK-205
 - **Hitos sin título:** H0
 
 ## En curso
@@ -51,7 +52,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | H0 | — |
-| TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | H0 | — |
 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
 
@@ -67,10 +67,10 @@ Ninguna.
 |---|---|---|---|---|---|
 | 182 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136 | espera a TASK-136 | — |
 | 183 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
-| 262 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
-| 263 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
-| 264 | TASK-093b | maquina (parte b de TASK-093) | TASK-093a, TASK-219 | espera a TASK-219 | — |
-| 265 | TASK-220 | Quitar de tc2 la migracion desde TaskCode | TASK-093b | espera a TASK-093b | — |
+| 261 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
+| 262 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
+| 263 | TASK-093b | maquina (parte b de TASK-093) | TASK-093a, TASK-219 | espera a TASK-219 | — |
+| 264 | TASK-220 | Quitar de tc2 la migracion desde TaskCode | TASK-093b | espera a TASK-093b | — |
 
 ```mermaid
 flowchart TD
@@ -157,24 +157,22 @@ flowchart TD
 
 ## H0
 
-99 de 108 terminadas.
+99 de 107 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 244 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | en diseño | — |
-| 254 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | en diseño | — |
-| 266 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
-| 268 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
-| 278 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
-| 279 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 | — |
-| 280 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
-| 287 | TASK-254 | init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205) | — | lista para empezar | — |
-| 288 | TASK-255 | carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) | TASK-254 | espera a TASK-254 | — |
+| 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
+| 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
+| 277 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
+| 278 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-205 | espera a TASK-236, TASK-205 (descartada) | — |
+| 279 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
+| 286 | TASK-254 | init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205) | — | lista para empezar | — |
+| 287 | TASK-255 | carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) | TASK-254 | espera a TASK-254 | — |
 
 ```mermaid
 flowchart TD
   T194["TASK-194 · primera-tarea.sh: MENORES de la revision de TASK-071a"]:::marcha
-  T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::marcha
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
@@ -183,6 +181,7 @@ flowchart TD
   T254["TASK-254 · init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205)"]:::lista
   T255["TASK-255 · carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205)"]:::espera
   T092["TASK-092"]:::borde
+  T205["TASK-205"]:::descartada
   T209d["TASK-209d"]:::terminada
   T233["TASK-233"]:::terminada
   T235["TASK-235"]:::terminada
@@ -197,6 +196,7 @@ flowchart TD
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
+  classDef descartada fill:#ffffff,stroke:#bbbbbb,stroke-dasharray:4 3,color:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
 ```
 
@@ -478,7 +478,7 @@ Total: 266.
 
 ## Descartadas
 
-Total: 9.
+Total: 10.
 
 <details>
 <summary>Ver la lista</summary>
@@ -487,6 +487,7 @@ Total: 9.
 - TASK-131 — F11-3 Coste por tarea: tarifas por modelo configurables y desglose de entrada, salida y cache (H11) — motivo: Troceada por la regla de una hora (plan de 280 min) en TASK-242 (parte a, calculo en metricas) y TASK-243 (parte b, tc2 panel --json); el plan unificado sigue en planificacion/plan-final.md
 - TASK-132 — F11-4 Esqueleto web Vue servido por tc2 panel: pestanas, tema y build embebido (H11) — motivo: Troceada por la regla de una hora (plan de 500 min) en TASK-240 (parte a, servidor) y TASK-241 (parte b, app Vue); el plan unificado sigue en planificacion/plan-final.md
 - TASK-180b — el check carril impone las puertas del carril (parte b de TASK-180) (H0) — motivo: Troceada por decision de Carlos (2026-12-19) en TASK-235 (a), TASK-236 (b) y TASK-237 (c, tras TASK-205), segun la seccion Troceo de su plan
+- TASK-205 — carril sin pull_request_target (bloqueado por defecto en repos publicos) (H0) — motivo: Troceada en TASK-254 (a, segundo padre en github.rs) y TASK-255 (b, llamador workflow_run, docs, adenda F1-8 y E2E sin la politica 33943), segun la seccion Troceo de su plan; decision por defecto con lo recomendado (2026-12-23)
 - TASK-210 — doctor sin avisos falsos tras migrar y aviso del worktree de estado (H0) — motivo: Troceada por decision de Carlos (2026-12-19) en TASK-228 (210a), TASK-229 (210b) y TASK-230 (210c), segun la seccion Troceo de su plan
 - TASK-223 — Panel de trabajo: aprobar y cerrar desde el panel, una a una o por lotes (H0) — motivo: Troceada por la regla de una hora en TASK-244 (bandeja), TASK-245 (confirmacion y accion) y TASK-246 (POST y lote); la 245 y la 246 esperan decisiones de Carlos sobre RR-04
 - TASK-225 — Fricciones de tc2 encontradas en su uso real (TASK-040b a 224) (H0) — motivo: Troceada por decision de Carlos (2026-12-19) en TASK-231 (a), TASK-232 (b), TASK-233 (c) y TASK-234 (d), segun la seccion Troceo de su plan

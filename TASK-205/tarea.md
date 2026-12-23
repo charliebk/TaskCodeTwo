@@ -7,8 +7,8 @@ sprint: 0
 etiquetas: ["ci", "seguridad"]
 complejidad: "media"
 carril: "fix"
-estado: "en-diseno"
-motivo: null
+estado: "descartada"
+motivo: "Troceada en TASK-254 (a, segundo padre en github.rs) y TASK-255 (b, llamador workflow_run, docs, adenda F1-8 y E2E sin la politica 33943), segun la seccion Troceo de su plan; decision por defecto con lo recomendado (2026-12-23)"
 plan_aprobado: false
 rama: "fix/task-205-carril-sin-pull-request-target-bloqueado"
 asignado_a: null
@@ -43,3 +43,4 @@ Segundo fallo del mismo camino (TASK-195b): `preparar_puertas` (`plataforma/gith
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-23T10:04:19Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T10:11:47Z | descartar | automatico | agente | 0.1.0-rc.1 |
