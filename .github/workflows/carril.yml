@@ -14,35 +14,16 @@
 #     dan `rechazada`: el check sale en rojo con el diagnostico.
 #   - publicar (privilegio: checks write, sin checkout): publica el check-run
 #     `carril` en el head con GITHUB_TOKEN (`success` con el carril en el
-#     titulo; `failure` si calcular no dio carril).
+#     titulo; `failure` si calcular no dio carril o si el llamador pasa
+#     `motivo-rojo`, con un texto fijo por motivo).
 # Imponer las puertas de cada carril (aprobacion del plan, revision-ia en
 # hotfix) es de TASK-180b: hoy el check dice el carril y falla cerrado.
 #
-# Uso desde el proyecto (fijado por SHA; TASK-255, adenda de F1-8 D1b): el
-# llamador corre en `workflow_run` de `verificacion`, como `revision-ia`, y
-# no en `pull_request_target` (GitHub lo bloquea por defecto en repos
-# publicos). Corre el workflow de la rama por defecto, que el PR no puede
-# cambiar, y el reutilizable nunca saca el head. Solo `permissions: {
-# contents: read, actions: read, checks: write }`, sin `secrets`, y la rama
-# solo en `with:`:
-#   on:
-#     workflow_run:
-#       workflows: [verificacion]
-#       types: [completed]
-#   jobs:
-#     carril:
-#       needs: base-unica   # falla cerrado si el SHA tiene PR a varias bases
-#       permissions: { contents: read, actions: read, checks: write }
-#       uses: charliebk/TaskCodeTwo/.github/workflows/carril.yml@<sha>
-#       with:
-#         head-sha: ${{ github.event.workflow_run.head_sha }}
-#         base: ${{ github.event.workflow_run.pull_requests[0].base.ref }}
-#         rama: ${{ github.event.workflow_run.head_branch }}
-# El llamador completo (con el job `base-unica`) y sus limites (forks sin
-# carril, varias bases, renombrar `verificacion`) estan en docs/ci/carril.md.
-# El contrato de este reutilizable no cambia: quien aun lo llama desde
-# `pull_request_target` sigue funcionando donde GitHub lo permita.
-# Guia: docs/ci/carril.md. El lint de lista blanca (perfil carril) esta en
+# El llamador (en `workflow_run` de `verificacion`, fijado por SHA), sus
+# limites y la migracion desde `pull_request_target` estan en
+# docs/ci/carril.md, que es la unica copia (TASK-255). Contrato: las entradas
+# solo se anaden, ninguna se quita ni se renombra; un llamador sin
+# `motivo-rojo` sigue igual. El lint de lista blanca (perfil carril) esta en
 # xtask/src/workflows.rs.
 name: carril
 
@@ -65,12 +46,19 @@ on:
         description: SHA de TaskCodeTwo con el que se compila tc2; vacio, el de este workflow
         type: string
         default: ""
+      motivo-rojo:
+        description: Si no esta vacio, carril sale en rojo sin calcular (TASK-255); admite varias-bases, fork, sin-pr y base-unica-caida (otro valor, rojo por motivo desconocido)
+        type: string
+        default: ""
 
 permissions: {}
 
 jobs:
   calcular:
     name: calcular
+    # Con motivo-rojo no hay carril que calcular: ni compila tc2 ni trae el
+    # head; publicar da el rojo con el motivo.
+    if: inputs.motivo-rojo == ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -206,19 +194,32 @@ jobs:
           CONCLUSION: ${{ needs.calcular.outputs.conclusion }}
           TITULO: ${{ needs.calcular.outputs.titulo }}
           RESUMEN: ${{ needs.calcular.outputs.resumen }}
+          MOTIVO: ${{ inputs.motivo-rojo }}
           EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -eu
           case "$HEAD_SHA" in
             *[!0-9a-f]*|'') echo "carril: head-sha no valido" >&2; exit 1 ;;
           esac
-          # Solo `success` de calcular con su conclusion `success` da verde:
-          # cualquier otra cosa (job caido, sin salida) es rojo.
-          if [ "$RESULTADO" = success ] && [ "$CONCLUSION" = success ]; then
+          # Solo `success` de calcular con su conclusion `success`, y sin
+          # motivo-rojo, da verde: cualquier otra cosa (job caido, sin salida,
+          # un motivo) es rojo.
+          if [ -z "$MOTIVO" ] && [ "$RESULTADO" = success ] && [ "$CONCLUSION" = success ]; then
             conclusion=success
           else
             conclusion=failure
             if [ -z "$TITULO" ]; then TITULO="carril: incompleto (calcular: $RESULTADO)"; fi
+          fi
+          # TASK-255: el texto del rojo con motivo es de este workflow, no del
+          # llamador; un valor fuera de la lista no se repite en el check.
+          if [ -n "$MOTIVO" ]; then
+            case "$MOTIVO" in
+              varias-bases) TITULO="carril: rojo (varias-bases)"; RESUMEN="el SHA tiene PR abiertos a mas de una base: abre un PR por base con commits distintos" ;;
+              fork) TITULO="carril: rojo (fork)"; RESUMEN="PR desde un fork: sin tarea en la rama de estado; trae los commits a una rama de tarea propia (tc2 start) y abre el PR desde ella" ;;
+              sin-pr) TITULO="carril: rojo (sin-pr)"; RESUMEN="el run de verificacion no trae PR: relanza o empuja de nuevo" ;;
+              base-unica-caida) TITULO="carril: rojo (base-unica-caida)"; RESUMEN="el job base-unica del llamador fallo" ;;
+              *) TITULO="carril: rojo (motivo desconocido)"; RESUMEN="motivo-rojo no admitido: varias-bases, fork, sin-pr o base-unica-caida" ;;
+            esac
           fi
           gh api --method POST "repos/$REPO/check-runs" \
             -f name=carril -f head_sha="$HEAD_SHA" -f status=completed \
