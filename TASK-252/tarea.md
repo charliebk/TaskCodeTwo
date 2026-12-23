@@ -45,7 +45,20 @@ Operacion de estado que cambia las dependencias de una tarea planificada o en di
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Parte b de la TASK-250: operacion de estado `ciclo::dependencias::CambiarDependencias` (aun sin orden CLI: TASK-253).
+
+- `aplicar` valida sobre el estado fresco: estado planificada o en-diseno, plan aprobado rechazado (`plan-aprobado`), forma de los ids (`dependencia-invalida`), existencia (`referencia-inexistente`), ciclo que pasa por la tarea con `grafo::ciclo_por` (autodependencia incluida; quitar puro nunca se rechaza por ciclo). Reescribe solo `dependencias` y `actualizado` con `Lanzada::reescribir`; idempotente (`sin-cambios`); `exige_red()=true`; avisa de las descartadas que se ponen (`descartadas()`). El ROADMAP en el mismo commit lo pone la orden (TASK-253) con `transaccion_con_roadmap`.
+- Regla comun de existencia en `alta::existe_tarea` y `alta::exigir_existentes`, usada por `new`, `import` y esta operacion.
+- Commits a740c13f y 41943bee. 9 tests nuevos, mutados. Dos verificaciones rapidas verdes (2660 s y 2779 s).
+
+### Revision
+- Ronda 1 (opus): rojo, 0-1-5. H1 IMPORTANTE duplicacion de la regla de existencia de `alta` (corregido). H2, H3, H4 y H6 MENOR, tests que faltaban y quitar/poner lo mismo (corregidos). H5 MENOR aceptado: si la tarea ya esta en un ciclo, cualquier poner se rechaza (falla cerrado; se sale con un quitar puro); documentado.
+- Ronda 2 (opus): verde, 0-0-1. R2-1 MENOR aceptado: la doc del modulo dice que quitar y poner lo mismo no cambia nada, y solo es asi si la dependencia ya estaba (si no estaba, se anade).
+
+### Seguimiento
+- Matizar la frase de la doc del modulo (R2-1).
+- Ningun test de lib de `alta` caza por si solo una regla de existencia anulada (cobertura anterior).
+- Los mensajes reutilizados de importar dicen «No se ha importado nada»; la TASK-253 puede dar textos propios.
 
 ## Autorrevision
 
