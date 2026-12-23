@@ -174,7 +174,7 @@ impl Lanzada {
     }
 
     /// El `tarea.md` con `actualizado` de hoy y sin fila nueva.
-    fn reescribir(&self, mut t: Tarea, cuerpo: &Cuerpo) -> Vec<Cambio> {
+    pub(super) fn reescribir(&self, mut t: Tarea, cuerpo: &Cuerpo) -> Vec<Cambio> {
         instante(self.ahora)
             .get(..10)
             .unwrap_or_default()
