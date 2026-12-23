@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-255-carril-con-workflow-run-sin-pull-request"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Parte b del troceo de TASK-205. GitHub bloquea por defecto pull_request_target e
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-23T12:53:37Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T12:56:28Z | approve | automatico | persona | 0.1.0-rc.1 |
