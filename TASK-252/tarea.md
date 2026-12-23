@@ -47,6 +47,10 @@ Operacion de estado que cambia las dependencias de una tarea planificada o en di
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — a740c13f: helper buscado (tarea_de, por_estado, Lanzada::reescribir, situacion::calcular, grafo::ciclo_por, mensajes de importar y plan), usos buscados (reescribir ampliado a pub(super)), criterios citados C1 y C2, 6 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
