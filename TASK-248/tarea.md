@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-248-confiar-exige-a-la-persona-parte-a-de"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-22"
-actualizado: "2026-12-22"
+actualizado: "2026-12-23"
 dependencias: []
 ---
 ## Objetivo
@@ -65,6 +65,15 @@ Parte a de la TASK-247 (criterio C1): `tc2 confiar` exige identidad de persona.
 
 - 4D — 59f6e6e4: helper buscado (sin_persona en plan, conexion, espejo; exigir_persona nuevo en identidad), usos buscados (plan migrado; conexion, credenciales y espejo de seguimiento), criterios citados C1 de TASK-247, 5 tests mutados (2 mutaciones)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 77 | 90 | 13 | 0.14 | 0.86 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 77 | 10 | 67 | 6.56 | 7.56 |
+| total | 155 | 100 | 55 | 0.55 | 1.55 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -73,3 +82,4 @@ Parte a de la TASK-247 (criterio C1): `tc2 confiar` exige identidad de persona.
 | 2026-12-22T16:17:36Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-22T22:13:21Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T23:54:54Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-23T00:05:05Z | finish | automatico | persona | 0.1.0-rc.1 |
