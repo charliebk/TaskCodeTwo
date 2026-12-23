@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-214 (en diseño), TASK-236 (en curso · en pausa)
-- **Listas para empezar:** TASK-213, TASK-245, TASK-238
+- **En marcha:** TASK-214 (en diseño), TASK-236 (en curso · en pausa), TASK-238 (en diseño)
+- **Listas para empezar:** TASK-213, TASK-245
 - **Hitos sin título:** H0
 
 ## En curso
@@ -52,6 +52,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 |---|---|---|---|---|
 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
+| TASK-238 | la CI reconoce las ramas chore de las tareas | — | H0 | TASK-233 |
 
 ## En revisión
 
@@ -162,7 +163,7 @@ flowchart TD
 | 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 277 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
-| 278 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | lista para empezar | — |
+| 278 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | en diseño | — |
 | 287 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-255 | espera a TASK-236 | — |
 
 ```mermaid
@@ -170,7 +171,7 @@ flowchart TD
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
-  T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::lista
+  T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T092["TASK-092"]:::borde
   T209d["TASK-209d"]:::terminada
@@ -183,7 +184,6 @@ flowchart TD
   T233 --> T238
   T236 --> T237
   T255 --> T237
-  classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
