@@ -16,6 +16,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril. |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
 | [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
+| [`dependencias`](#dependencias) | Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`descartar`](#descartar) | Descarta una tarea con su motivo, sin borrarla. |
 | [`desinstalar`](#desinstalar) | Quita tc2 de la maquina o del proyecto; con --simular solo muestra el plan. |
 | [`doctor`](#doctor) | Comprueba que la maquina y el proyecto estan listos para trabajar. |
@@ -128,6 +129,14 @@ Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; 
 
 ```text
 tc2 confiar [--json] <clave>
+```
+
+## dependencias
+
+Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
+
+```text
+tc2 dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...
 ```
 
 ## descartar
