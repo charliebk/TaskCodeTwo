@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["ci", "seguridad"]
 complejidad: "media"
 carril: "riesgo-alto"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-255-carril-con-workflow-run-sin-pull-request"
@@ -17,11 +17,11 @@ roles:
   implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M07"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:merge", "puertas-seguridad:palabra:puerta", "puertas-seguridad:palabra:workflow"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-23T12:56:42Z"
-  nivel: "carril+complejidad+tamano"
-  n: 9
-  por_fase: {implementacion: [90, 107], rondas: [0, 0], cierre: [73, 90]}
-  total: [141, 180]
+  calculada: "2026-12-23T16:54:47Z"
+  nivel: "repo"
+  n: 265
+  por_fase: {implementacion: [45, 70], rondas: [0, 41], cierre: [37, 64]}
+  total: [98, 149]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -62,3 +62,4 @@ Parte b del troceo de TASK-205. GitHub bloquea por defecto pull_request_target e
 | 2026-12-23T13:53:03Z | replanificar | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T13:53:10Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T16:54:00Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-23T16:54:47Z | start | automatico | agente | 0.1.0-rc.1 |
