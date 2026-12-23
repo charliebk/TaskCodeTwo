@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-194 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
-- **Listas para empezar:** TASK-213, TASK-245, TASK-205, TASK-238
+- **En marcha:** TASK-194 (en diseño), TASK-205 (en diseño), TASK-214 (en diseño), TASK-236 (en curso · en pausa)
+- **Listas para empezar:** TASK-213, TASK-245, TASK-238
 - **Hitos sin título:** H0
 
 ## En curso
@@ -51,6 +51,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | H0 | — |
+| TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | H0 | — |
 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | @charliebk | H0 | TASK-235 |
 
@@ -161,7 +162,7 @@ flowchart TD
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 244 | TASK-194 | primera-tarea.sh: MENORES de la revision de TASK-071a | — | en diseño | — |
-| 254 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | lista para empezar | — |
+| 254 | TASK-205 | carril sin pull_request_target (bloqueado por defecto en repos publicos) | — | en diseño | — |
 | 266 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
 | 268 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 278 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
@@ -171,7 +172,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   T194["TASK-194 · primera-tarea.sh: MENORES de la revision de TASK-071a"]:::marcha
-  T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::lista
+  T205["TASK-205 · carril sin pull_request_target (bloqueado por defecto en repos publicos)"]:::marcha
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
