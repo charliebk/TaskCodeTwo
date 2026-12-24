@@ -355,15 +355,17 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
         // Hasta el siguiente encabezado, del nivel que sea.
         let fin = tramo.find("\n#").unwrap_or(tramo.len());
         let tramo = &tramo[..fin];
-        // TASK-209e: el merge a mano cierra solo con merge commit, y GitLab en
-        // `ci` da `no-soportada`.
+        // TASK-209e: el merge a mano cierra solo con merge commit. TASK-214:
+        // GitLab en `ci` ya no da `no-soportada`; cierra solo con el status
+        // `revision-ia` verde sin hallazgos en su `description`.
         for buscado in [
             "revision-ia",
             "regla-4d-sin-informe",
             "](ci/revision-ia.md",
             "revision-ia=ok",
             "merge commit",
-            "no-soportada",
+            "criticos=0 importantes=0 menores=0",
+            "`description`",
         ] {
             assert!(
                 tramo.contains(buscado),
@@ -375,6 +377,7 @@ fn guias_dicen_lo_que_exige_a_la_persona() {
         for vieja in [
             "un merge a mano lo deja sin cerrar",
             "a manual merge leaves it unclosed",
+            "no-soportada",
         ] {
             assert!(!guia.contains(vieja), "{fichero}: aun dice «{vieja}»");
         }

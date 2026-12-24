@@ -1469,3 +1469,240 @@ fn espejo_tablero_gitlab_sin_persona_no_llama() {
     assert_eq!(rec.len(), 1);
     assert_eq!(rec[0].linea, "GET /api/v4/user");
 }
+
+/// Un MR de la lista `merge_requests?state=...` de `feature/x`.
+fn mr_lista(
+    iid: u64,
+    estado: &str,
+    base: &str,
+    origen: u64,
+    merge: Option<&str>,
+) -> serde_json::Value {
+    serde_json::json!({
+        "iid": iid, "state": estado, "source_branch": "feature/x", "target_branch": base,
+        "sha": SHA, "merge_commit_sha": merge, "source_project_id": origen, "target_project_id": 7,
+    })
+}
+
+/// Un status del commit `SHA`.
+fn status(
+    id: u64,
+    nombre: &str,
+    estado: &str,
+    autor: u64,
+    descripcion: Option<&str>,
+) -> serde_json::Value {
+    serde_json::json!({
+        "id": id, "name": nombre, "status": estado, "author": {"id": autor},
+        "description": descripcion,
+    })
+}
+
+const REVISOR_GL: u64 = 2002;
+
+/// Las peticiones que llegaron al mock.
+fn lineas(mock: &Mock) -> Vec<String> {
+    mock.recibidas().into_iter().map(|r| r.linea).collect()
+}
+const VERDE: &str = "revision-ia: verde (ronda=3 criticos=0 importantes=0 menores=0)";
+
+/// Un mock con la lista de MR mergeados de `feature/x`, el MR 5 (head
+/// `SHA`) y los `estados` de `SHA`.
+fn mergeados_y_estados(mrs: &[serde_json::Value], estados: &[serde_json::Value]) -> Mock {
+    let mock = Mock::nuevo();
+    mock.responder(
+        "GET",
+        &format!("{P}/merge_requests"),
+        Simulada::json(200, &serde_json::Value::from(mrs.to_vec()).to_string()),
+    );
+    mock.responder(
+        "GET",
+        &format!("{P}/merge_requests/5"),
+        Simulada::json(
+            200,
+            &serde_json::json!({"iid": 5, "state": "merged", "sha": SHA,
+                "target_branch": "develop", "source_branch": "feature/x"})
+            .to_string(),
+        ),
+    );
+    mock.responder(
+        "GET",
+        &format!("{P}/repository/commits/{SHA}/statuses"),
+        Simulada::json(200, &serde_json::Value::from(estados.to_vec()).to_string()),
+    );
+    mock
+}
+
+/// TASK-214, criterio 1 (adaptador): `pr-mergeado` de GitLab solo da el MR
+/// del propio proyecto, mergeado, de esa rama contra esa base y con ese
+/// merge commit, con la misma linea que GitHub para ninguno y varios (una
+/// llamada); `leer-revision` lee el ultimo status `revision-ia` del origen en
+/// el head del MR (dos llamadas) y solo con un titulo de tc2 que case sin
+/// hallazgos. Nunca un verde fabricado desde `status=success`.
+#[test]
+fn pr_mergeado_y_leer_revision_de_gitlab() {
+    let _serie = serie();
+    let merge = SHA_MERGE;
+    let otro = "c".repeat(40);
+    let bueno = |n: u64| mr_lista(n, "merged", "develop", 7, Some(merge));
+    let malos = [
+        mr_lista(1, "opened", "develop", 7, Some(merge)),
+        mr_lista(2, "merged", "main", 7, Some(merge)),
+        mr_lista(3, "merged", "develop", 99, Some(merge)),
+        mr_lista(4, "merged", "develop", 7, Some(&otro)),
+        mr_lista(8, "merged", "develop", 7, None),
+    ];
+    let mut lista = malos.to_vec();
+    lista.push(bueno(5));
+    let mock = mergeados_y_estados(&lista, &[]);
+    let gl = gitlab(&mock, &[Rol::Persona]);
+    let n = gl
+        .pr_mergeado(Rol::Persona, "feature/x", "develop", merge)
+        .unwrap_or_else(|i| panic!("{}", i.linea()));
+    assert_eq!(n, 5);
+    assert_eq!(
+        lineas(&mock),
+        [format!(
+            "GET {P}/merge_requests?source_branch=feature%2Fx&target_branch=develop&state=merged&per_page=100"
+        )],
+    );
+
+    let mock = mergeados_y_estados(&malos, &[]);
+    let gl = gitlab(&mock, &[Rol::Persona]);
+    let i = gl
+        .pr_mergeado(Rol::Persona, "feature/x", "develop", merge)
+        .unwrap_err();
+    assert_eq!(i.linea(), "pr-mergeado rechazada motivo=sin-pr-mergeado");
+    let d = i.diagnostico_en(tc2::i18n::Idioma::Es).unwrap_or_default();
+    assert!(d.contains("feature/x") && d.contains("bbbbbbb"), "{d}");
+
+    let mock = mergeados_y_estados(&[bueno(5), bueno(6)], &[]);
+    let gl = gitlab(&mock, &[Rol::Persona]);
+    let i = gl
+        .pr_mergeado(Rol::Persona, "feature/x", "develop", merge)
+        .unwrap_err();
+    assert_eq!(
+        i.linea(),
+        "pr-mergeado rechazada motivo=pr-mergeado-ambiguo prs=5,6"
+    );
+
+    // El revisor no lee ninguna de las dos, sin pedir nada.
+    let mock = Mock::nuevo();
+    let gl = gitlab(&mock, &[Rol::Persona]);
+    let i = gl
+        .pr_mergeado(Rol::Revisor, "feature/x", "develop", merge)
+        .unwrap_err();
+    assert_eq!(
+        i.linea(),
+        "pr-mergeado rechazada motivo=identidad rol=revisor"
+    );
+    let i = gl.leer_revision(Rol::Revisor, 5, REVISOR_GL).unwrap_err();
+    assert_eq!(
+        i.linea(),
+        "leer-revision rechazada motivo=identidad rol=revisor"
+    );
+    assert!(mock.recibidas().is_empty(), "{:?}", mock.recibidas());
+
+    // El del origen, aunque otro autor publique despues un verde.
+    let estados = [
+        status(10, "revision-ia", "success", REVISOR_GL, Some(VERDE)),
+        status(30, "revision-ia", "success", 4242, Some(VERDE)),
+        status(31, "verificacion", "failed", REVISOR_GL, None),
+    ];
+    let mock = mergeados_y_estados(&[], &estados);
+    let gl = gitlab(&mock, &[Rol::Persona]);
+    let r = gl
+        .leer_revision(Rol::Persona, 5, REVISOR_GL)
+        .unwrap_or_else(|i| panic!("{}", i.linea()));
+    assert_eq!(r.sha, SHA);
+    assert_eq!(r.conclusion, "success");
+    assert_eq!(r.titulo, VERDE);
+    assert_eq!(r.resumen, "");
+    assert!(r.aceptados.is_empty());
+    assert_eq!(
+        lineas(&mock),
+        [
+            format!("GET {P}/merge_requests/5"),
+            format!("GET {P}/repository/commits/{SHA}/statuses?all=true&per_page=100"),
+        ],
+    );
+
+    // Gana el de mayor id del origen, en cualquier orden del array.
+    let rojo_nuevo = status(20, "revision-ia", "failed", REVISOR_GL, Some(VERDE));
+    let verde_viejo = status(10, "revision-ia", "success", REVISOR_GL, Some(VERDE));
+    for orden in [
+        [rojo_nuevo.clone(), verde_viejo.clone()],
+        [verde_viejo.clone(), rojo_nuevo.clone()],
+    ] {
+        let mock = mergeados_y_estados(&[], &orden);
+        let gl = gitlab(&mock, &[Rol::Persona]);
+        let i = gl.leer_revision(Rol::Persona, 5, REVISOR_GL).unwrap_err();
+        // `failed` con un titulo verde no casa: el ultimo es el que cuenta.
+        assert_eq!(i.linea(), "leer-revision error motivo=respuesta-invalida");
+    }
+
+    // Sin titulo de tc2, o con uno que no casa sin aceptados: falla cerrado.
+    for (estado, descripcion) in [
+        ("success", None),
+        ("success", Some("")),
+        (
+            "success",
+            Some("revision-ia: verde (ronda=1 criticos=0 importantes=0 menores=1)"),
+        ),
+        (
+            "failed",
+            Some("revision-ia: rojo (ronda=1 criticos=0 importantes=1 menores=0)"),
+        ),
+        ("canceled", Some(VERDE)),
+    ] {
+        let mock = mergeados_y_estados(
+            &[],
+            &[status(10, "revision-ia", estado, REVISOR_GL, descripcion)],
+        );
+        let gl = gitlab(&mock, &[Rol::Persona]);
+        let i = gl.leer_revision(Rol::Persona, 5, REVISOR_GL).unwrap_err();
+        assert_eq!(
+            i.linea(),
+            "leer-revision error motivo=respuesta-invalida",
+            "{estado} {descripcion:?}"
+        );
+        let d = i.diagnostico_en(tc2::i18n::Idioma::Es).unwrap_or_default();
+        assert!(d.contains("description"), "{d}");
+    }
+    // Un incompleta casa con su conclusion: se lee (y no es verde).
+    let incompleta = "revision-ia: incompleta (ronda=1 criticos=0 importantes=0 menores=0)";
+    let mock = mergeados_y_estados(
+        &[],
+        &[status(
+            10,
+            "revision-ia",
+            "failed",
+            REVISOR_GL,
+            Some(incompleta),
+        )],
+    );
+    let r = gitlab(&mock, &[Rol::Persona])
+        .leer_revision(Rol::Persona, 5, REVISOR_GL)
+        .unwrap_or_else(|i| panic!("{}", i.linea()));
+    assert_eq!(
+        (r.conclusion.as_str(), r.titulo.as_str()),
+        ("failure", incompleta)
+    );
+
+    // Sin terminar, de otro origen o sin ninguno: esperando.
+    for estados in [
+        vec![
+            status(10, "revision-ia", "success", REVISOR_GL, Some(VERDE)),
+            status(11, "revision-ia", "running", REVISOR_GL, None),
+        ],
+        vec![status(10, "revision-ia", "success", 4242, Some(VERDE))],
+        vec![],
+    ] {
+        let mock = mergeados_y_estados(&[], &estados);
+        let gl = gitlab(&mock, &[Rol::Persona]);
+        let i = gl.leer_revision(Rol::Persona, 5, REVISOR_GL).unwrap_err();
+        assert_eq!(i.linea(), "leer-revision esperando pr=5 motivo=sin-check");
+        let d = i.diagnostico_en(tc2::i18n::Idioma::Es).unwrap_or_default();
+        assert!(d.contains("aaaaaaa"), "{d}");
+    }
+}

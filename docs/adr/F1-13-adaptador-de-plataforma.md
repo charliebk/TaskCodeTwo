@@ -582,7 +582,8 @@ resumen, y pagina `check-runs/{id}/annotations` para leer los aceptados de
 cada `raw_details`; uno que falta o no es un aceptado de `tc2 hallazgos
 veredicto` da `error motivo=respuesta-invalida`. Permiso: `checks:read` (y
 `pull_requests:read` para el head), que el agente ya tiene (F1-6). Por
-defecto, `rechazada motivo=no-soportada`: GitLab no tiene revisión en CI.
+defecto, `rechazada motivo=no-soportada`: GitLab no tiene revisión en CI
+(revisado por la adenda de TASK-214: GitLab lee el status `revision-ia`).
 Lo usa `tc2 review` para guardar el informe en la carpeta de la tarea.
 
 ## Adenda (F8-4, TASK-061) — operación `espejo-tablero`
@@ -695,7 +696,7 @@ el check se lee después con `leer-revision`, sin tocarla, exigiendo que su
   el PR y comprueba que `pr-mergeado` lo encuentra y que `leer-revision`
   del PR mergeado da el mismo `sha` y título; su ejecución real la decide
   la persona.
-- **GitLab**: el defecto del trait, `rechazada motivo=no-soportada`, sin
+- **GitLab** (sustituido por la adenda de TASK-214): el defecto del trait, `rechazada motivo=no-soportada`, sin
   pedir nada: GitLab no publica el check `revision-ia` (adenda F6-5), así
   que no hay informe que leer y `finish` en `ci` tras un merge a mano
   rechaza sin escribir (decisión de Carlos del 2026-12-17). Leer el status
@@ -708,3 +709,62 @@ el check se lee después con `leer-revision`, sin tocarla, exigiendo que su
   propio, nunca `esperando`; con el informe verde de la CI de ese commit ya
   guardado, cierra sin conectar.
 
+
+## Adenda (TASK-214) — `pr-mergeado` y `leer-revision` en GitLab
+
+Revisa la viñeta de GitLab de la adenda de TASK-209d y la frase de la
+adenda F6-5 «GitLab no tiene revisión en CI»: la decisión de Carlos del
+2026-12-17 (el defecto del trait en GitLab) queda sustituida por esta, que
+es la «tarea nueva» que aquella dejaba pendiente. El puerto no cambia: las
+dos operaciones ya existían; GitLab deja de usar su defecto. El defecto
+sigue en el trait, para una plataforma que no las implemente.
+
+- **`pr-mergeado`**: `GET /projects/:id/merge_requests?source_branch=<rama>&target_branch=<base>&state=merged`
+  (paginada; la misma variante de endpoint que busca el MR abierto de
+  `abrir-pr`, con el estado como parámetro). Cuentan solo los MR del propio
+  proyecto (`source_project_id == target_project_id`), en `merged`, de esa
+  rama contra esa base y con `merge_commit_sha` igual a `merge`. El reparto
+  uno / ninguno / varios es el de GitHub, extraído a
+  `operaciones::unico_mergeado`: la misma línea en las dos plataformas
+  (RR-15). Una llamada.
+- **`leer-revision`**: `GET /projects/:id/merge_requests/:iid` (el `sha`
+  del head, 40 hex o `respuesta-invalida`) y
+  `GET /projects/:id/repository/commits/:sha/statuses?all=true`
+  (paginada). Cuenta el último status (mayor `id`) de nombre `revision-ia`
+  cuyo `author.id` es el origen (`plataforma.revisor_id`, decisión 6: la
+  misma regla que `estado-puertas`, ahora en un helper común). Sin él, o si
+  aún no ha terminado (todo lo que no es `success`, `failed` ni
+  `canceled`), `esperando motivo=sin-check`. La conclusión se traduce al
+  vocabulario de GitHub (`success`, `failure`; `canceled` da `cancelled`,
+  que no es la de ningún dictamen). Dos llamadas.
+- **El título va en `description`**: un status de GitLab no tiene
+  anotaciones (solo `id`, `name`, `status`, `description`, `author`), así
+  que se valida con `aceptados_de_check` con los aceptados vacíos. Solo
+  casa un `verde` sin hallazgos (`criticos=0 importantes=0 menores=0`) o un
+  `incompleta`; un `verde` con MENORES aceptados, un `rojo` o un `success`
+  sin título de tc2 dan `error motivo=respuesta-invalida` (`finish`:
+  `revision-ia-no-verde`; `review`: `hallazgos=sin-leer`). Nunca se fabrica
+  un verde desde `status=success`: el informe que se guarda escribe «cumple»
+  en las cuatro D, y eso solo es verdad si no hubo hallazgos.
+- **Qué no cierra**: un merge sin merge commit (fast-forward,
+  `rebase_merge`) ya no llega a `pr-mergeado` (`sin-merge-de-la-rama` de
+  `finish`); un squash da `sin-pr`; un MR mergeado con `merge_commit_sha`
+  nulo (por ejemplo, un merge por `git push`) no casa y da
+  `sin-pr-mergeado`. Todo falla cerrado, sin escribir.
+- **Efecto en `review`**: con `leer-revision` en GitLab, `review` guarda el
+  informe `Ci` del status como en GitHub (sin código nuevo en `review`), y
+  `finish` en `ci` deja de quedarse en `no-soportada`. Un repo GitLab con
+  tareas atascadas en `no-soportada` las cerrará al actualizar si el status
+  cumple.
+- **Límite**: tc2 aún no publica `revision-ia` en GitLab (la plantilla
+  `verificacion.gitlab-ci.yml` no lo hace): hasta que un revisor publique
+  el status con el título de `tc2 hallazgos veredicto` en `description`,
+  `finish` sale `revision-ia-sin-terminar`. Quedan como seguimientos el
+  publicador de GitLab y publicar los aceptados para leer verdes con
+  MENORES y rojos.
+- **Pruebas**: el adaptador contra el doble HTTP
+  (`tests/plataforma_gitlab.rs`), `finish` con el adaptador real sobre ese
+  doble (`tests/terminar.rs`, también un `finish` cortado tras su propio
+  merge que se reanuda y cierra) y el E2E `#[ignore]`
+  `pr_mergeado_y_leer_revision_con_un_mr_mergeado`, ejecutado contra
+  gitlab.com.

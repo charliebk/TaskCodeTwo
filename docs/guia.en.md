@@ -81,8 +81,8 @@ tc2 finish TASK-001
 `finish` merges the PR/MR into `develop` and finishes the task. It needs the
 `revision-ia` report: without the workflow it stops with `regla-4d-sin-informe`,
 and rerunning `review` does not fix it: install it ([AI review](ci/revision-ia.md)). With the workflow, the check takes a few minutes: rerun `review` until it says `revision-ia=ok`.
-If you merge the PR/MR yourself, do it with a merge commit and then run `finish`: it checks it and
-closes the task (squash or rebase do not close; on GitLab with `modo_revision: ci` it is refused with `no-soportada`).
+If you merge the PR/MR yourself, do it with a merge commit and then run `finish`: it checks it and closes the task (squash or rebase do not close).
+On GitLab with `modo_revision: ci` it reads the `revision-ia` status of the merged MR: it only closes with the green title without findings (`criticos=0 importantes=0 menores=0`) in its `description`.
 
 Without gates (`modo_revision: local` in `.taskcode/config.yml`) there is no check or workflow: Claude
 Code reviews locally and saves the report with `tc2 review TASK-001 --informe <dir>`; you always merge
