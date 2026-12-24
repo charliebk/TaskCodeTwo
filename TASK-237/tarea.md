@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguimiento-h7"]
 complejidad: "alta"
 carril: "riesgo-alto"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-237-check-carril-parte-c-hotfix-con-revision"
@@ -129,6 +129,15 @@ Seguimientos:
 - 4D — 2fbedc76: helper buscado (revision_de_origen de hallazgos/ronda.rs, regla de reviews de estado_puertas extraida a aprobadores_de_json, firmas_de_json, es_sha, arnes Corrida), usos buscados (estado_puertas, revision_de_origen, LECTURAS_ADMITIDAS, llamadores de carril y revision-ia), criterios citados (criterios 1-3 y fases 1-4 del plan), 45 tests mutados
 - 4D ronda 2 — 60e397f6: helper buscado (arnes del router de el_router_de_revision_ia_casa_el_run_con_el_pr, arnes de calcular de el_check_carril_falla_cerrado), usos buscados (los dos jq del router que eligen PR, base-unica con la lista prs), criterios citados (H1 y H2 de la ronda 1, criterio 1), 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 65 | 80 | 15 | 0.18 | 0.82 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 32 | 62 | 30 | 0.48 | 0.52 |
+| total | 73 | 141 | 68 | 0.48 | 0.52 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -137,3 +146,4 @@ Seguimientos:
 | 2026-12-24T15:45:25Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-24T15:45:41Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T17:32:41Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T19:29:45Z | finish | automatico | persona | 0.1.0-rc.1 |
