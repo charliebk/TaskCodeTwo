@@ -1,0 +1,61 @@
+# Peticion de brainstorm — TASK-245, rol riesgos (ronda 1)
+
+- Tarea: TASK-245 — F11-9b Confirmacion personal y accion de una tarea desde el panel
+- Tipo: feature · Complejidad declarada: alta
+- Carril: funcionalidad
+- Ronda: 1
+- Fecha: 2026-12-24
+- Rol: `brainstorm-riesgos` — lanzalo con el agente `taskcodetwo:brainstorm-riesgos` y el modelo `opus`
+- Vuelca tu respuesta en: `salida-brainstorm-riesgos-1.md` (se publica con `tc2 plan guardar TASK-245 brainstorm/salida-brainstorm-riesgos-1.md <fichero>`)
+
+## Tu pregunta
+
+> ¿Por donde se rompe esto?
+
+## Que miras
+
+- Bordes y estados intermedios: que queda a medias si el proceso muere a mitad.
+- Fallos parciales y concurrencia: dos ejecuciones, un recurso ocupado, un permiso denegado.
+- Compatibilidad hacia atras con los datos y ficheros que YA existen.
+- La vuelta atras: si esto sale mal, como se deshace y que queda inservible.
+
+## Que NO miras
+
+No es una lista de cortesia. Si la ignoras y lo cubres todo "por si acaso", el acotado de contexto se deshace sin que se note y esta tarea deja de tener varios puntos de vista:
+
+- Donde encaja el cambio (es del rol de arquitectura).
+- Que aserciones escribir (es del rol de testing).
+- Las reglas de negocio (son del rol de dominio).
+
+## Enunciado de la tarea
+
+### Objetivo
+
+````
+Parte b de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Troceo, Parte b): confirmacion fuera de banda que el agente no puede imitar y approve/finish de una tarea como subproceso con identidad resuelta por accion. ESPERA DECISION DE CARLOS: dependencia para Windows Hello o sustituto, fuente del token y la clave del subproceso, macOS/Linux.
+````
+
+### Criterios de aceptacion
+
+````
+Sin confirmacion personal concedida, ninguna accion escribe commit (test)
+Con identidad de agente, approve y finish se rechazan aunque la confirmacion se conceda (test)
+La confirmacion la emite el SO y el agente no puede producirla; decision documentada en adenda al ADR de la TASK-129
+````
+
+## Como entregas
+
+Escribe en `salida-brainstorm-riesgos-1.md`, con estas secciones y en este orden:
+
+- Modos de fallo, ordenados por gravedad, con el escenario concreto de cada uno
+- Estados intermedios y fallos parciales
+- Compatibilidad hacia atras
+- Vuelta atras
+- El riesgo que mas te preocupa (UNO solo)
+
+## Reglas
+
+- **Propones enfoque; no implementas.** No escribas codigo de produccion ni modifiques ficheros del repo: tu salida es un documento.
+- Evidencia, no suposicion: si afirmas que algo se comporta de cierta manera, es porque lo has mirado. Di de donde lo sacas.
+- Prefiere lo concreto: rutas, nombres y casos reales por encima de recomendaciones genericas.
+- Trabajan en paralelo contigo, sin verte: **arquitectura**, **testing**. No cubras lo suyo — si lo haces, el unificador recibira el mismo punto de vista repetido y lo leera como confirmacion.
