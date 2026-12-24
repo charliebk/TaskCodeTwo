@@ -42,6 +42,10 @@ Tras la TASK-209d, en GitLab con modo_revision ci, finish rechaza siempre con no
 - [ ] Un finish cortado tras su propio merge se reanuda y cierra en GitLab (test)
 - [ ] E2E #[ignore] en GitLab que mergea un MR y lo encuentra con pr_mergeado
 
+## Autorrevision
+
+- 4D — 773a6c33: helper buscado (reparto uno/ninguno/varios de github.rs extraido a operaciones::unico_mergeado, regla de estado_puertas extraida a ultimo_estado, aceptados_de_check, MrListaApi y EstadoApi ampliados), usos buscados (pr_mergeado de GitHub, estado_puertas, revisado_en_ci de finish, textos NO_SOPORTADA), criterios citados (criterios 1-3 y fases 1-5 del plan), 17 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
