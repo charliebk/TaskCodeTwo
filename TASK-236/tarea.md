@@ -53,6 +53,10 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 - commit: 5fd337f9b90acb7764165ead5dbc44fd7be7728a
 - nota: Aparcada: el plan toca .github/workflows/carril.yml (carril minimo riesgo-alto, declarado fix); hay que replanificar con --carril riesgo-alto (tc2 replanificar de la TASK-234, no en el binario instalado 071dcbdc) y el E2E necesita el approve firmado y el token gh de Carlos.
 
+## Autorrevision
+
+- 4D — 9a2c19f2: helper buscado (arnes de el_check_carril_falla_cerrado, commit_api, patron de Ronda anterior de revision-ia.yml), usos buscados (regex rama-tarea de TASK-238, lint_carril, lint F1-8), criterios citados (C1 del plan ronda 2, modos 1-7 de riesgos), 24 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
