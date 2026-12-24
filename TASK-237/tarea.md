@@ -51,6 +51,7 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 ## Autorrevision
 
 - 4D — 2fbedc76: helper buscado (revision_de_origen de hallazgos/ronda.rs, regla de reviews de estado_puertas extraida a aprobadores_de_json, firmas_de_json, es_sha, arnes Corrida), usos buscados (estado_puertas, revision_de_origen, LECTURAS_ADMITIDAS, llamadores de carril y revision-ia), criterios citados (criterios 1-3 y fases 1-4 del plan), 45 tests mutados
+- 4D ronda 2 — 60e397f6: helper buscado (arnes del router de el_router_de_revision_ia_casa_el_run_con_el_pr, arnes de calcular de el_check_carril_falla_cerrado), usos buscados (los dos jq del router que eligen PR, base-unica con la lista prs), criterios citados (H1 y H2 de la ronda 1, criterio 1), 3 tests mutados
 
 ## Transiciones
 
