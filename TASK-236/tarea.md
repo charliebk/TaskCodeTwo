@@ -62,3 +62,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | 2026-12-21T08:00:57Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T08:01:28Z | pausa | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T02:47:37Z | replanificar | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T02:47:52Z | reanudar | automatico | agente | 0.1.0-rc.1 |
