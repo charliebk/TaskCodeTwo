@@ -46,6 +46,66 @@ Tras la TASK-209d, en GitLab con modo_revision ci, finish rechaza siempre con no
 
 - 4D — 773a6c33: helper buscado (reparto uno/ninguno/varios de github.rs extraido a operaciones::unico_mergeado, regla de estado_puertas extraida a ultimo_estado, aceptados_de_check, MrListaApi y EstadoApi ampliados), usos buscados (pr_mergeado de GitHub, estado_puertas, revisado_en_ci de finish, textos NO_SOPORTADA), criterios citados (criterios 1-3 y fases 1-5 del plan), 17 tests mutados
 
+## Resultado
+
+Implementado en 2959393c (codigo y tests), 67484496 (adenda y guias) y 773a6c33 (guias dentro del tope), PR 38.
+
+- `plataforma/operaciones.rs`: `unico_mergeado`, el reparto uno/ninguno/varios que estaba en `github.rs`, ahora compartido por GitHub y GitLab (Regla 4D, RR-15).
+- `plataforma/gitlab.rs`:
+  - `pr_mergeado`: MR `state=merged` del propio proyecto (sin forks), misma rama y base, y `merge_commit_sha` igual al merge.
+  - `leer_revision`: el status `revision-ia` mas nuevo por id cuyo `author.id` es el origen. El titulo se lee de `description` y se valida con `aceptados_de_check`, asi que nunca da verde por `status=success` sin titulo.
+  - Helper `ultimo_estado`, que ahora usan `estado_puertas` y `leer_revision`. `MrListaApi` y `EstadoApi` se amplian; no se crean tipos nuevos.
+- Efecto en `review`: en GitLab con `ci`, guarda el informe `Ci` sin cambiar su codigo, y `finish` cierra tras su propio merge.
+- `finish` no cambia de logica.
+- Textos y docs:
+  - Texto nuevo `REVISION_GITLAB_SIN_TITULO`.
+  - `*_NO_SOPORTADA` deja de decir «solo existe en GitHub».
+  - Adenda TASK-214 en el ADR F1-13.
+  - `guia.md` y `guia.en.md` explican lo que exige GitLab en `ci` y siguen en 100 lineas.
+
+Tests:
+- Adaptador: `pr_mergeado_y_leer_revision_de_gitlab`.
+- `finish`, sobre el doble de GitLab:
+  - `finish_en_ci_tras_merge_a_mano_en_gitlab_lee_el_status_del_mr_mergeado`;
+  - `..._sin_status_verde_rechaza`, con 6 casos;
+  - `finish_en_gitlab_cortado_tras_su_merge_se_reanuda_y_cierra`, con dos fases; mata el mutante M8 que quedo vivo en TASK-209d.
+- E2E `pr_mergeado_y_leer_revision_con_un_mr_mergeado` (#[ignore]).
+- `tests/referencia.rs`: la guia ya no puede decir `no-soportada` tras `finish`, porque esta tarea lo elimina. Ahora exige el titulo verde sin hallazgos y `description`. La revisora confirma que endurece la comprobacion.
+
+Evidencia:
+- Mutaciones: 17, de las que 16 matadas. M10b sigue viva en los tests de `finish` porque `revision::informe_de` ya rechaza un titulo vacio (defensa en profundidad), y la mata el test del adaptador (M10).
+- `tc2 verificar --perfil rapida`:
+  - primer intento en rojo: `guia.md` tenia 102 lineas y la frase `no-soportada` habia quedado vieja;
+  - corregido en 773a6c33, segundo intento en verde (3083 s).
+- E2E real contra gitlab.com (proyecto taskcodetwo-e2e/taskcodetwo-e2e-gitlab), `1 passed`:
+  - MR 21, mergeado con merge commit: head 93b77b07, `merge_commit_sha` a6caeff4;
+  - `pr-mergeado` da `pr=21`; con un merge que no existe da `sin-pr-mergeado`;
+  - `leer-revision` da `success` y el titulo verde 0/0/0; con otro origen se queda en `esperando`, `sin-check`;
+  - solo 6 GET y ninguna escritura del adaptador.
+  - El status del E2E lo publica el mismo token de la persona (una sola cuenta) y el token no aparece en el log.
+
+Desviaciones del plan:
+- Los tests de `finish` usan una configuracion con `proveedor: gitlab`, que es mas fiel que `CONFIG_REVISOR`.
+- Se anaden casos `incompleta` y «MR con otro head» para matar dos mutantes.
+- Se cambia el test de guias de `referencia.rs`: la frase que exigia describia el comportamiento que esta tarea quita.
+
+Revision independiente (opus, taskcodetwo:code-quality-reviewer), ronda 1: verde, 0 CRITICO, 0 IMPORTANTE, 1 MENOR.
+- M1 (MENOR, aceptado sin corregir, ciclo corto): ningun test cubre el rechazo de un head que no es sha en `leer_revision` de GitLab (`gitlab.rs:828`); con esa comprobacion desactivada todo sigue en verde.
+- Sin falsos verdes. Comprobado:
+  - el status de otro autor no cuenta;
+  - `success` sin titulo y `canceled` no dan verde;
+  - los MR de fork, de otra rama o base, o con `merge_commit_sha` nulo o ajeno, no casan;
+  - el resultado no depende del orden de los status;
+  - GitHub no cambia de comportamiento con `unico_mergeado`.
+
+Seguimientos:
+- Publicador de `revision-ia` para GitLab: hoy nada lo publica, asi que la lectura no sirve hasta que lo haya.
+- Publicar los aceptados, para poder leer verdes con MENORES; hoy fallan cerrado.
+- Merge por `git push`, squash o rebase: no cierra.
+- Test de status en la pagina 2.
+- M1.
+- `REVISION_SIN_CHECK` dice «App» tambien en GitLab.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
