@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-214 (en curso)
-- **Listas para empezar:** TASK-213, TASK-245, TASK-256
+- **En marcha:** TASK-214 (en curso), TASK-256 (en diseño)
+- **Listas para empezar:** TASK-213, TASK-245
 - **Hitos sin título:** H0
 
 ## En curso
@@ -51,6 +51,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | @charliebk | H0 | TASK-209d |
+| TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | — | H0 | — |
 
 ## En revisión
 
@@ -160,18 +161,17 @@ flowchart TD
 |---|---|---|---|---|---|
 | 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en curso | @charliebk |
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
-| 288 | TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | — | lista para empezar | — |
+| 288 | TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | — | en diseño | — |
 
 ```mermaid
 flowchart TD
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
-  T256["TASK-256 · Fricciones del ciclo halladas en las TASK-236 a 238"]:::lista
+  T256["TASK-256 · Fricciones del ciclo halladas en las TASK-236 a 238"]:::marcha
   T092["TASK-092"]:::borde
   T209d["TASK-209d"]:::terminada
   T209d --> T214
   T092 --> T222
-  classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
