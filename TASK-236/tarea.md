@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguimiento-h7"]
 complejidad: "media"
 carril: "riesgo-alto"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-236-check-carril-parte-b-paso-calcular"
@@ -114,6 +114,15 @@ Seguimientos:
 
 - 4D — 9a2c19f2: helper buscado (arnes de el_check_carril_falla_cerrado, commit_api, patron de Ronda anterior de revision-ia.yml), usos buscados (regex rama-tarea de TASK-238, lint_carril, lint F1-8), criterios citados (C1 del plan ronda 2, modos 1-7 de riesgos), 24 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 123 | 78 | 0.63 | 0.37 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 37 | 45 | 8 | 0.18 | 0.82 |
+| total | 98 | 168 | 70 | 0.42 | 0.58 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -130,3 +139,4 @@ Seguimientos:
 | 2026-12-24T10:33:20Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-24T10:33:37Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T11:49:56Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T15:23:39Z | finish | automatico | persona | 0.1.0-rc.1 |
