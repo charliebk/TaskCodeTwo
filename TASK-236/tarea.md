@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "riesgo-alto"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-236-check-carril-parte-b-paso-calcular"
 asignado_a: {id: 11063961, login: "charliebk"}
 roles:
@@ -66,3 +66,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | 2026-12-24T02:48:01Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T03:02:25Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T10:32:54Z | replanificar | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T10:33:20Z | approve | automatico | persona | 0.1.0-rc.1 |
