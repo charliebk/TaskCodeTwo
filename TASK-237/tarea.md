@@ -9,7 +9,7 @@ complejidad: "alta"
 carril: "riesgo-alto"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-237-check-carril-parte-c-hotfix-con-revision"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-24T15:24:34Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T15:45:25Z | approve | automatico | persona | 0.1.0-rc.1 |
