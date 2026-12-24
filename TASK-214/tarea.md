@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-214-gitlab-finish-lee-el-status-revision-ia"
 asignado_a: null
 roles:
@@ -21,7 +21,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-17"
-actualizado: "2026-12-22"
+actualizado: "2026-12-24"
 dependencias: ["TASK-209d"]
 legado:
   ultimo_commit_revisado: null
@@ -41,3 +41,4 @@ Tras la TASK-209d, en GitLab con modo_revision ci, finish rechaza siempre con no
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-22T13:58:46Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T19:40:30Z | approve | automatico | persona | 0.1.0-rc.1 |
