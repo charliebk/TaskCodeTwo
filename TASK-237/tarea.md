@@ -48,6 +48,10 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 2fbedc76: helper buscado (revision_de_origen de hallazgos/ronda.rs, regla de reviews de estado_puertas extraida a aprobadores_de_json, firmas_de_json, es_sha, arnes Corrida), usos buscados (estado_puertas, revision_de_origen, LECTURAS_ADMITIDAS, llamadores de carril y revision-ia), criterios citados (criterios 1-3 y fases 1-4 del plan), 45 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
