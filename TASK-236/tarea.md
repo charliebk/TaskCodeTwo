@@ -46,7 +46,64 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado en 9a2c19f2 (PR 36), en dos fases: a) workflow, tests y guia; b) E2E. No se trocea: tc2 no tiene `trocear` y los criterios no se pueden editar (decision del orquestador en el plan).
+
+Fase a:
+
+- `.github/workflows/carril.yml`: `calcular` tiene tres pasos.
+  - «Puertas sin firma»: `tc2 carril --base/--rama` con `|| codigo=$?`, ficheros en `$RUNNER_TEMP/carril` y el SHA validado con `grep -Eqx '[0-9a-f]{40}'`.
+  - «Firma del approve»: lee `commits/<S>` con `GH_TOKEN` (sin tc2) y los junta con `jq -s` en `firmas.json`.
+  - «Carril efectivo»: segunda pasada con `--firma`.
+- Verde solo con `codigo=0`, `resultado=ok`, `puertas=="ok"` y la tarea. Un rojo por puerta sale con el titulo `carril: puertas (<motivos>)`.
+- `concurrency` en la raiz: grupo `carril-${{ github.repository }}-${{ inputs.head-sha }}` y `cancel-in-progress: false`.
+- `docs/ci/carril.md`: seccion «Puertas» y Limites. El verde viejo se refresca con `git commit --allow-empty` o relanzando `verificacion`, nunca con «Re-run» de `carril`, que corre el reutilizable fijado antes.
+- Adenda en F1-8: «Respuesta de TASK-236».
+- Tests:
+  - arnes `Corrida` de tres pasos y test `el_carril_se_encola_por_head_y_el_token_no_llega_a_tc2` en `xtask/src/workflows.rs`;
+  - `la_doc_del_carril_explica_las_puertas_y_el_verde_viejo` en `crates/tc2/tests/carril.rs`.
+
+Evidencia de la fase a:
+
+- 24 mutaciones, todas matadas.
+- xtask: 68 tests en verde. `--test carril`: 21 en verde. clippy y fmt limpios.
+- `tc2 verificar --perfil rapida` en verde (2862 s), con la confianza de `verificacion.comando` dada por Carlos en el worktree.
+- La App del agente no tiene permiso `workflows` (ADR F1-10 D7a): la rama la subio Carlos.
+
+Fase b, E2E en charliebk/taskcodetwo-e2e-github (2026-12-24):
+
+- E0: Carlos subio el llamador con `carril.yml@9a2c19f2cdecf9e9cafe2127ab1ef5c69d3bb378` a develop (930a280) y a main (36aa424).
+- E1, rojo. Tarea de prueba TASK-923 (feature) sin approve y PR 56, que solo toca `e2e/carril-236.md`.
+  - Run de carril 51603668125 (`workflow_run`, `referenced_workflows` = 9a2c19f2).
+  - Check-run 159499035263 (app 15368): `failure`, «carril: puertas (falta:sin-aprobacion)».
+  - Log: `motivo=puerta`. El job `calcular` solo tiene `Contents: read` y `Actions: read`.
+- E2, verde en el mismo PR. Carlos aprobo la TASK-923; el approve es d7ce42ec en la rama de estado, con `verification.verified=true`, `reason=valid` y committer `charliebk`, tipo `User`. Despues se subio un commit vacio (d32605b8).
+  - Run 51611382337 (9a2c19f2), check-run 159524900465: `success`, «carril: funcionalidad».
+  - En el log, la primera pasada da `puertas=[falta:firma-sin-leer]` con `aprobaciones=[d7ce42ec...]` y la segunda, con `--firma`, `puertas=ok`.
+- E3, concurrency. Se relanzo `verificacion` (51611280970, intento 2), que creo el run B de carril (51613200991). Con B en curso, se relanzo A (51611382337, intento 2).
+  - A estuvo en `pending` mientras corria B. Los `calcular` fueron en serie: el de B de 15:18:53 a 15:19:45 y el de A de 15:20:01 a 15:20:55. Ninguno se cancelo.
+  - El ultimo check-run del head (159531766714) es del run que empezo el ultimo.
+  - Hay ademas un check-run `carril` identico (159530315458, 15:18:29) cuyo origen no se identifico: es de antes de que arrancara B.
+- Los ajustes de Actions (`enabled:true`, `allowed_actions:all`, `sha_pinning_required:false`) y los rulesets (`[]`) quedaron igual antes y despues.
+- Limpieza: PR 56 cerrado sin integrar y TASK-923 descartada. La rama de prueba se queda en el E2E, porque borrar en GitHub necesita confirmacion expresa de Carlos. El llamador nuevo se queda.
+
+Divergencias con el plan:
+
+- Criterio 2: la politica 33943 ya no existe (la borro TASK-255 con permiso de Carlos). Se cumplio en la forma reformulada en el plan: «sin cambiar los ajustes de Actions ni los rulesets del E2E, el check carril da rojo sin plan aprobado y verde con el».
+- El E2E fijo el commit de la rama 9a2c19f2, ya publicado y sin `amend` ni `force`, en vez del merge commit (no se trocea, ver arriba).
+- La rama y el PR de prueba los subio el agente con la sesion `gh` de Carlos, no con la App. No tocan `.github/`.
+
+Revision independiente (opus, taskcodetwo:code-quality-reviewer), ronda 1: verde, 0 CRITICO, 0 IMPORTANTE, 2 MENOR, aceptados sin corregir:
+
+- M1: el test de forma solo mira el nombre `GH_TOKEN`/`TOKEN`; `TC2_TOKEN_AGENTE: ${{ github.token }}` pasaria.
+- M2: ningun test fija el `-x` de la validacion del SHA.
+
+Seguimientos:
+
+- La release develop -> main queda en rojo `sin-tarea` hasta la TASK-237.
+- Tareas troceadas que comparten rama.
+- `approve-hito` del panel, firmado.
+- M1 y M2.
+- El origen del check-run extra de E3.
 
 ## Retomada
 
