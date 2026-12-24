@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-214 (en diseño), TASK-237 (en diseño)
+- **En marcha:** TASK-214 (en diseño), TASK-237 (en curso)
 - **Listas para empezar:** TASK-213, TASK-245
 - **Hitos sin título:** H0
 
@@ -51,7 +51,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
-| TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | — | H0 | TASK-236, TASK-255 |
+| TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | @charliebk | H0 | TASK-236, TASK-255 |
 
 ## En revisión
 
@@ -161,7 +161,7 @@ flowchart TD
 |---|---|---|---|---|---|
 | 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
-| 287 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-255 | en diseño | — |
+| 287 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-255 | en curso | @charliebk |
 
 ```mermaid
 flowchart TD
