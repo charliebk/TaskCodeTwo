@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "tarea": "TASK-236",
+  "pr": 36,
+  "sha": "9a2c19f2cdecf9e9cafe2127ab1ef5c69d3bb378",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "xtask/src/workflows.rs",
+        "linea": 3980,
+        "descripcion": "El test de forma detecta el token solo por el nombre de la variable (GH_TOKEN/TOKEN): con TC2_TOKEN_AGENTE: ${{ github.token }} en 'Carril efectivo' tc2 recibiria el token y los tests siguen en verde, aunque el test se llama el_token_no_llega_a_tc2.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "En .github/workflows/carril.yml anadir 'TC2_TOKEN_AGENTE: ${{ github.token }}' al env: del paso 'Carril efectivo' (el que corre tc2 carril)",
+            "cargo test -p xtask carril"
+          ],
+          "fallo_esperado": "el_carril_se_encola_por_head_y_el_token_no_llega_a_tc2 deberia fallar y pasan los 10 tests (reproducido)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": ".github/workflows/carril.yml",
+        "linea": 175,
+        "descripcion": "Ningun caso del test fija el anclaje de la validacion del SHA: quitando -x pasa un valor con 40 hex y basura detras (que iria a la ruta de gh api) y el_check_carril_falla_cerrado sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "              if ! printf '%s' \"$sha\" | grep -Eqx '[0-9a-f]{40}'; then",
+          "mutacion": "              if ! printf '%s' \"$sha\" | grep -Eq '[0-9a-f]{40}'; then",
+          "test": "el_check_carril_falla_cerrado"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
