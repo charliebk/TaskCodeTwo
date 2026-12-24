@@ -284,6 +284,10 @@ struct ReviewApi {
     state: String,
     #[serde(default)]
     user: Option<UsuarioApi>,
+    /// El commit sobre el que se hizo la review (D6a de `tc2 carril`,
+    /// TASK-237: solo cuenta la aprobacion sobre el head del PR).
+    #[serde(default)]
+    commit_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -351,6 +355,42 @@ pub(crate) fn firmas_de_json(texto: &str) -> Result<Vec<(Option<String>, Firma)>
     Ok(v.into_iter()
         .map(|c| (c.sha.clone(), firma_de(c)))
         .collect())
+}
+
+/// Una cuenta que aprueba un PR y el commit (`commit_id`) de su aprobacion.
+pub(crate) type Aprobador = (Usuario, Option<String>);
+
+/// Las cuentas que aprueban un PR, con el commit de su aprobacion: la
+/// ultima review que decide de cada cuenta, por id, y solo si es `APPROVED`
+/// (F1-6, regla 6). Las reviews vienen de la mas vieja a la mas nueva; un
+/// comentario o una review pendiente no retiran una aprobacion anterior
+/// (como en GitHub). La comparten `estado-puertas` y [`aprobadores_de_json`]
+/// (TASK-237: un solo sitio para la regla).
+fn aprobadores(reviews: Vec<ReviewApi>) -> Vec<Aprobador> {
+    let mut ultima: BTreeMap<u64, (String, Usuario, Option<String>)> = BTreeMap::new();
+    for rv in reviews {
+        let decide = matches!(
+            rv.state.as_str(),
+            "APPROVED" | "CHANGES_REQUESTED" | "DISMISSED"
+        );
+        if let Some(u) = rv.user.filter(|_| decide) {
+            ultima.insert(u.id, (rv.state, u.into(), rv.commit_id));
+        }
+    }
+    ultima
+        .into_values()
+        .filter(|(s, _, _)| s == "APPROVED")
+        .map(|(_, u, c)| (u, c))
+        .collect()
+}
+
+/// Los aprobadores ([`aprobadores`]) de un fichero con un array JSON de
+/// `GET repos/{r}/pulls/{n}/reviews` (lo que el workflow da a `tc2 carril
+/// --reviews`, TASK-237), con cuantas reviews traia el fichero (para el tope
+/// de una pagina). `Err` si no se parsea.
+pub(crate) fn aprobadores_de_json(texto: &str) -> Result<(usize, Vec<Aprobador>), String> {
+    let v: Vec<ReviewApi> = serde_json::from_str(texto).map_err(|e| e.to_string())?;
+    Ok((v.len(), aprobadores(v)))
 }
 
 /// Lo que se lee del repo para el plan (GH-01 de F1-13).
@@ -942,25 +982,7 @@ impl Plataforma for GitHub {
             Ok(v) => v,
             Err(i) => return i,
         };
-        // Las reviews vienen de la mas vieja a la mas nueva: cuenta la ultima
-        // de cada cuenta, por id (F1-6, regla 6). Solo cambian el estado las
-        // que deciden: un comentario o una review pendiente no retiran una
-        // aprobacion anterior (como en GitHub).
-        let mut ultima: BTreeMap<u64, (String, Usuario)> = BTreeMap::new();
-        for rv in reviews {
-            let decide = matches!(
-                rv.state.as_str(),
-                "APPROVED" | "CHANGES_REQUESTED" | "DISMISSED"
-            );
-            if let Some(u) = rv.user.filter(|_| decide) {
-                ultima.insert(u.id, (rv.state, u.into()));
-            }
-        }
-        let aprobadas: Vec<&Usuario> = ultima
-            .values()
-            .filter(|(s, _)| s == "APPROVED")
-            .map(|(_, u)| u)
-            .collect();
+        let aprobadas: Vec<Usuario> = aprobadores(reviews).into_iter().map(|(u, _)| u).collect();
         let aprobaciones = aprobadas
             .iter()
             .filter(|u| u.es_persona(self.con.personas()))

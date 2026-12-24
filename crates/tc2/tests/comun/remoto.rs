@@ -279,11 +279,19 @@ pub fn planificada(f: &Fixture) -> (PathBuf, PathBuf) {
 
 /// Como [`planificada`], con `personas` como `personas.yml` de la base.
 pub fn planificada_con(f: &Fixture, personas: &str) -> (PathBuf, PathBuf) {
-    let (bare, a) = f.preparar(&Preparar {
-        personas,
-        config: Some(CONFIG_AUTOMATICO),
-        altas: &[FUNC],
-    });
+    planificada_de(
+        f,
+        &Preparar {
+            personas,
+            config: Some(CONFIG_AUTOMATICO),
+            altas: &[FUNC],
+        },
+    )
+}
+
+/// Como [`planificada`], con el escenario `p` (su primera alta es TASK-001).
+pub fn planificada_de(f: &Fixture, p: &Preparar<'_>) -> (PathBuf, PathBuf) {
+    let (bare, a) = f.preparar(p);
     let (c, out, err) = correr(&a, f.entorno_ssh(), &["plan", "TASK-001"]);
     assert_eq!(c, Some(0), "{out} {err}");
     (bare, a)

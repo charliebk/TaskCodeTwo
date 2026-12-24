@@ -10,21 +10,26 @@
 #     la base (nunca el head del PR) y el codigo de tc2 a la version de este
 #     workflow; trae el head como dato (`git fetch` de su SHA, sin checkout)
 #     para el diff de nombres y corre `tc2 carril --json` con `--base` y
-#     `--rama`, que evalua las puertas del carril. Si tc2 pide la firma del
-#     approve, un paso sin tc2 la lee de la API con GITHUB_TOKEN y tc2 se
-#     repite con `--firma`. No ejecuta nada del PR. Una politica de la base
-#     que no vale, una ruta que no vale o una puerta sin cumplir dan
-#     `rechazada`: el check sale en rojo con el diagnostico.
+#     `--rama`, que evalua las puertas del carril. Si tc2 pide datos de la
+#     plataforma (la firma del approve, el check `revision-ia` del head o
+#     las reviews del PR), un paso sin tc2 los lee de la API con
+#     GITHUB_TOKEN y tc2 se repite una vez con ellos. No ejecuta nada del
+#     PR. Una politica de la base que no vale, una ruta que no vale o una
+#     puerta sin cumplir dan `rechazada`: el check sale en rojo con el
+#     diagnostico.
 #   - publicar (privilegio: checks write, sin checkout): publica el check-run
 #     `carril` en el head con GITHUB_TOKEN (`success` con el carril en el
 #     titulo; `failure` si calcular no dio carril o si el llamador pasa
-#     `motivo-rojo`, con un texto fijo por motivo).
-# Puertas que ya se imponen (TASK-236): el plan aprobado, con el approve
-# firmado por una persona de la lista, en funcionalidad y riesgo alto. Salen
-# en rojo con motivo literal hasta que se impongan: hotfix a main
-# (`falta:revision-ia-sin-imponer`) y riesgo alto con dos o mas personas
-# (`falta:d6a-sin-imponer`). `carril` solo se recalcula con cada run de
-# `verificacion` (cada push): tras un approve sin push el check no cambia
+#     `motivo-rojo`, con un texto fijo por motivo). Si el verde conto un
+#     check `revision-ia`, antes lo relee: uno mas nuevo de esa App, o no
+#     poder releer, da rojo.
+# Puertas que se imponen: el plan aprobado, con el approve firmado por una
+# persona de la lista, en funcionalidad y riesgo alto (TASK-236); en un
+# hotfix a main, el check `revision-ia` de la App del revisor en verde, y en
+# riesgo alto con dos o mas personas, D6a: la aprobacion del PR sobre su
+# head de otra persona de la lista (TASK-237). `carril` se recalcula con
+# cada run de `verificacion` (cada push) y, en un hotfix, con cada run de
+# `revision-ia`; tras un approve o una review sin push el check no cambia
 # (docs/ci/carril.md, Limites). `concurrency` pone en cola los runs del
 # mismo head, sin cancelar el que corre (su `publicar` corre siempre y
 # podria publicar despues del nuevo).
@@ -60,6 +65,10 @@ on:
         description: Si no esta vacio, carril sale en rojo sin calcular (TASK-255); admite varias-bases, fork, sin-pr y base-unica-caida (otro valor, rojo por motivo desconocido)
         type: string
         default: ""
+      pr:
+        description: Numero del PR (solo digitos), para leer sus reviews si tc2 las pide (D6a, TASK-237); vacio, no se leen y D6a sale en rojo
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -78,10 +87,14 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read
+      pull-requests: read
     outputs:
       conclusion: ${{ steps.carril.outputs.conclusion }}
       titulo: ${{ steps.carril.outputs.titulo }}
       resumen: ${{ steps.carril.outputs.resumen }}
+      revision: ${{ steps.carril.outputs.revision }}
+      revisor: ${{ steps.carril.outputs.revisor }}
     steps:
       - name: Version de tc2
         id: version
@@ -146,8 +159,8 @@ jobs:
           git -C base fetch --no-tags -q origin '+refs/heads/taskcodetwo/tareas:refs/remotes/origin/taskcodetwo/tareas' || echo "sin rama de estado: una rama de tarea (task-NNN) dara el check en rojo"
           git -C base rev-parse -q --verify "origin/$BASE" > /dev/null
       # TASK-236: tres pasos. Los datos entre ellos van por ficheros de
-      # $RUNNER_TEMP/carril, nunca por salidas de paso. Solo "Firma del
-      # approve" lleva token, y no corre tc2.
+      # $RUNNER_TEMP/carril, nunca por salidas de paso. Solo "Datos de la
+      # plataforma" lleva token, y no corre tc2.
       - name: Puertas sin firma
         env:
           HEAD_SHA: ${{ inputs.head-sha }}
@@ -179,37 +192,79 @@ jobs:
             done <<< "$shas"
             printf '%s\n' "$shas" > "$salida/aprobaciones.txt"
           fi
-      # La firma del approve, en crudo de la API; la decide tc2 en el paso
-      # siguiente (como "Ronda anterior" de revision-ia.yml). Sin SHA, nada.
-      - name: Firma del approve
+          # TASK-237: con `pide`, tc2 pide mas datos de la plataforma
+          # (`revision`, `reviews`). Lista cerrada: otro valor, el paso cae.
+          pide=$(jq -r '.claves.pide // [] | .[]' "$salida/carril.json" 2>/dev/null) || pide=""
+          if [ -n "$pide" ]; then
+            while IFS= read -r dato; do
+              case "$dato" in
+                revision|reviews) ;;
+                *) echo "carril: dato pedido no admitido" >&2; exit 1 ;;
+              esac
+            done <<< "$pide"
+            printf '%s\n' "$pide" > "$salida/pide.txt"
+          fi
+      # Los datos que tc2 pide, en crudo de la API; los decide tc2 en el paso
+      # siguiente (como "Ronda anterior" de revision-ia.yml): la firma de los
+      # approve, el check `revision-ia` del head (todos, `filter=all`) y las
+      # reviews del PR. Sin nada pedido, nada.
+      - name: Datos de la plataforma
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ inputs.head-sha }}
+          PR: ${{ inputs.pr }}
         run: |
           set -euo pipefail
           salida="$RUNNER_TEMP/carril"
-          if [ ! -f "$salida/aprobaciones.txt" ]; then exit 0; fi
-          : > "$salida/commits.json"
-          while IFS= read -r sha; do
-            gh api --method GET "repos/$REPO/commits/$sha" >> "$salida/commits.json"
-          done < "$salida/aprobaciones.txt"
-          jq -s . "$salida/commits.json" > "$salida/firmas.json"
+          if [ -f "$salida/aprobaciones.txt" ]; then
+            : > "$salida/commits.json"
+            while IFS= read -r sha; do
+              gh api --method GET "repos/$REPO/commits/$sha" >> "$salida/commits.json"
+            done < "$salida/aprobaciones.txt"
+            jq -s . "$salida/commits.json" > "$salida/firmas.json"
+          fi
+          if [ ! -f "$salida/pide.txt" ]; then exit 0; fi
+          if grep -qx revision "$salida/pide.txt"; then
+            if ! [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "carril: head-sha no valido" >&2
+              exit 1
+            fi
+            gh api --method GET "repos/$REPO/commits/$HEAD_SHA/check-runs" -f check_name=revision-ia -f filter=all -f per_page=100 > "$salida/revision.json"
+          fi
+          if grep -qx reviews "$salida/pide.txt"; then
+            # Un llamador sin `pr` no da las reviews: D6a sigue sin leer (rojo).
+            if [ -z "$PR" ]; then
+              echo "carril: sin pr, las reviews no se leen" >&2
+            elif [[ "$PR" =~ ^[1-9][0-9]*$ ]]; then
+              gh api --method GET "repos/$REPO/pulls/$PR/reviews" -f per_page=100 > "$salida/reviews.json"
+            else
+              echo "carril: pr no valido" >&2
+              exit 1
+            fi
+          fi
       - name: Carril efectivo
         id: carril
         env:
           BASE: ${{ inputs.base }}
           RAMA: ${{ inputs.rama }}
+          HEAD_SHA: ${{ inputs.head-sha }}
         run: |
           set -eu
           salida="$RUNNER_TEMP/carril"
           id=$(cat "$salida/tarea")
           codigo=$(cat "$salida/codigo")
-          # Con la firma leida, una segunda (y ultima) pasada de tc2.
-          if [ -f "$salida/firmas.json" ]; then
+          # Con los datos leidos, una segunda (y ultima) pasada de tc2, con
+          # cada fichero que haya por ruta absoluta (tc2 corre en `base/`).
+          datos=()
+          if [ -f "$salida/firmas.json" ]; then datos+=(--firma "$salida/firmas.json"); fi
+          if [ -f "$salida/revision.json" ]; then datos+=(--revision "$salida/revision.json"); fi
+          if [ -f "$salida/reviews.json" ]; then datos+=(--reviews "$salida/reviews.json" --head "$HEAD_SHA"); fi
+          if [ "${#datos[@]}" -gt 0 ]; then
             tarea=()
             if [ -n "$id" ]; then tarea=(--tarea "$id"); fi
             codigo=0
-            (cd base && tc2 carril --json --rutas "$salida/rutas.txt" --nul --base "$BASE" --rama "$RAMA" "${tarea[@]}" --firma "$salida/firmas.json") > "$salida/carril.json" || codigo=$?
+            (cd base && tc2 carril --json --rutas "$salida/rutas.txt" --nul --base "$BASE" --rama "$RAMA" "${tarea[@]}" "${datos[@]}") > "$salida/carril.json" || codigo=$?
             cat "$salida/carril.json"
           fi
           resultado=$(jq -r '.resultado // "sin-informe"' "$salida/carril.json" 2>/dev/null || echo sin-informe)
@@ -237,10 +292,20 @@ jobs:
             titulo="carril: sin carril ($resultado)"
             resumen=$(jq -r '"\(.claves.motivo // "-"): \(.diagnostico // "")"' "$salida/carril.json" 2>/dev/null || echo "tc2 carril salio con $codigo sin informe")
           fi
+          # TASK-237: el check `revision-ia` que conto y su App, para que
+          # `publicar` lo relea. Solo digitos, y los dos o ninguno.
+          revision=$(jq -r '.claves.revision // ""' "$salida/carril.json" 2>/dev/null || echo "")
+          revisor=$(jq -r '.claves.revisor // ""' "$salida/carril.json" 2>/dev/null || echo "")
+          if [ -n "$revision$revisor" ] && ! { [[ "$revision" =~ ^[0-9]+$ ]] && [[ "$revisor" =~ ^[0-9]+$ ]]; }; then
+            echo "carril: revision o revisor no validos" >&2
+            exit 1
+          fi
           # Delimitador aleatorio: el resumen lleva texto del PR (MEN-1).
           fin="FIN_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
           {
             echo "conclusion=$conclusion"
+            echo "revision=$revision"
+            echo "revisor=$revisor"
             echo "titulo=$titulo"
             echo "resumen<<$fin"
             printf '%s\n' "$resumen"
@@ -266,6 +331,8 @@ jobs:
           TITULO: ${{ needs.calcular.outputs.titulo }}
           RESUMEN: ${{ needs.calcular.outputs.resumen }}
           MOTIVO: ${{ inputs.motivo-rojo }}
+          REVISION: ${{ needs.calcular.outputs.revision }}
+          REVISOR: ${{ needs.calcular.outputs.revisor }}
           EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -eu
@@ -280,6 +347,31 @@ jobs:
           else
             conclusion=failure
             if [ -z "$TITULO" ]; then TITULO="carril: incompleto (calcular: $RESULTADO)"; fi
+          fi
+          # TASK-237: un verde que conto el check `revision-ia` REVISION de la
+          # App REVISOR se relee justo antes de publicar. Si ya hay uno mas
+          # nuevo de esa App (un id mayor), el calculo se quedo viejo: rojo
+          # (el run de `carril` que dispara ese `revision-ia` va detras en la
+          # cola). Si no se puede releer, rojo. Esto solo quita verdes, y
+          # siempre publica: no publicar dejaria vivo el `carril` anterior.
+          if [ "$conclusion" = success ] && [ -n "$REVISION" ]; then
+            nuevos=""
+            if [[ "$REVISION" =~ ^[0-9]+$ ]] && [[ "$REVISOR" =~ ^[0-9]+$ ]]; then
+              if pagina=$(gh api --method GET "repos/$REPO/commits/$HEAD_SHA/check-runs" -f check_name=revision-ia -f filter=all -f per_page=100); then
+                nuevos=$(printf '%s' "$pagina" | jq --argjson app "$REVISOR" --argjson id "$REVISION" 'if .total_count > (.check_runs | length) then "incompleta" else [.check_runs[] | select(.app.id == $app and .id > $id)] | length end' 2>/dev/null) || nuevos=""
+              fi
+            fi
+            case "$nuevos" in
+              0) ;;
+              [1-9]*)
+                conclusion=failure
+                TITULO="carril: revision-ia cambio durante el calculo"
+                RESUMEN="hay un check revision-ia mas nuevo que el que conto el calculo: el run de carril que lo sigue lo vuelve a calcular" ;;
+              *)
+                conclusion=failure
+                TITULO="carril: no se pudo releer revision-ia"
+                RESUMEN="la relectura del check revision-ia antes de publicar fallo: relanza el run de revision-ia del head (docs/ci/carril.md, Hotfix bloqueado)" ;;
+            esac
           fi
           # TASK-255: el texto del rojo con motivo es de este workflow, no del
           # llamador; un valor fuera de la lista no se repite en el check.

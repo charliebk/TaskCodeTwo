@@ -505,10 +505,14 @@ fn leer_json<T: serde::de::DeserializeOwned>(p: &Path, que: &str) -> Result<T, I
     serde_json::from_str(&texto).map_err(|e| no_es(p, que, e.to_string()))
 }
 
-/// Un volcado de `GET .../commits/<sha>/check-runs`.
+/// Un volcado de `GET .../commits/<sha>/check-runs`; tambien el de
+/// `--revision` de `tc2 carril` (TASK-237), que mira `total_count` para no
+/// dar por leida una pagina a la que le faltan checks.
 #[derive(serde::Deserialize)]
-struct PaginaChecks {
-    check_runs: Vec<super::ronda::CheckRun>,
+pub(crate) struct PaginaChecks {
+    #[serde(default)]
+    pub(crate) total_count: u64,
+    pub(crate) check_runs: Vec<super::ronda::CheckRun>,
 }
 
 /// Una anotacion de `GET .../check-runs/<id>/annotations`: su `raw_details`.

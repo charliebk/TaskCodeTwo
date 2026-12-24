@@ -1269,9 +1269,10 @@ pedía esta restricción:
   original, que tras subir el SHA es el viejo y puede publicar verde sin
   plan. El límite del verde viejo (approve, desaprobación o replanificación
   sin push) queda escrito en `docs/ci/carril.md`, «Limites». El refresco
-  automático es de TASK-237.
-- **Carrera en hotfix con `revision-ia`.** No aplica todavía: hotfix a
-  `main` sale en rojo con `falta:revision-ia-sin-imponer` hasta TASK-237.
+  automático tras un approve o una review pasa a seguimiento (ver la
+  respuesta de TASK-237).
+- **Carrera en hotfix con `revision-ia`.** No aplicaba en esta tarea: la
+  resuelve TASK-237 (ver su respuesta).
   Entre dos runs de `carril` del mismo head, `concurrency` en la raíz del
   reutilizable los pone en cola sin cancelar el que corre
   (`cancel-in-progress: false`): `publicar` corre siempre y un run
@@ -1279,3 +1280,56 @@ pedía esta restricción:
 - **Permisos.** La App del agente sigue **sin** `workflows` (F1-10 D7a; A13
   de este ADR): las subidas de `.github/workflows/` las hace la persona. La
   tabla de A13 no cambia.
+
+**Respuesta de TASK-237 (2026-12-24).** `carril.yml` impone las dos puertas
+que faltaban: en un hotfix a `main`, el check `revision-ia` de la App del
+revisor (`plataforma.revisor_id` de la base) en `success` sobre el head; y
+en riesgo alto con dos o más personas, D6a (al menos una persona de la
+lista, distinta de todas las que firmaron los approve del plan, aprueba el
+PR sobre su head). Como en TASK-236, el workflow trae los datos en crudo y
+decide tc2 (`--revision`, `--reviews`, `--head`). Lo que cambia en este
+modelo:
+
+- **`pull-requests: read` solo en los perfiles del carril.** Lo lleva
+  `calcular` de `carril.yml` (para leer las reviews del PR) y los jobs del
+  llamador de `carril` que llaman al reutilizable o enrutan (decisión de la
+  persona en el plan de TASK-180b). El lint lo admite solo en los perfiles
+  `CARRIL` y `LLAMADOR_CARRIL` (`lecturas_extra`); `LECTURAS_ADMITIDAS` no
+  cambia y en `verificacion`, `revision-ia` y el llamador de `revision-ia`
+  sigue siendo «lectura no admitida».
+- **`escritura_solo: checks` en `CARRIL`.** `publicar` ya solo escribía
+  `checks`; ahora el lint lo exige (antes un `pull-requests: write` o
+  `contents: write` en el reutilizable habría pasado).
+- **`workflow_run` por disparador.** El perfil fija de qué workflows cuelga
+  cada llamador: `LLAMADOR_CARRIL`, de `verificacion` y `revision-ia`;
+  `LLAMADOR_REVISION`, solo de `verificacion` (un `revision-ia` que se
+  dispara a sí mismo se rechaza). Un paso que corre `tc2 carril` no lleva el
+  token en ningún valor de `env:`, se llame como se llame la variable (M1 de
+  TASK-236).
+- **El router `pr-de-revision`, y por qué solo enruta.** Un run de
+  `revision-ia` es un `workflow_run`: no trae el PR y su `head_sha` es la
+  punta de la rama por defecto. El llamador lee de la API los PR abiertos a
+  `main` y, de cada head, sus checks `revision-ia`, y se queda con el head
+  cuyo check enlaza ese run (`details_url`, que escribe la App del revisor y
+  GitHub no reescribe). No decide nada: un check falso con ese
+  `details_url` solo provoca un recálculo, en el que tc2 vuelve a filtrar
+  por la App del revisor. Nunca usa el head ni la rama del evento, repite la
+  comprobación de una sola base y da el head antes de llamar al reutilizable
+  (misma cola de `concurrency`). Lee los PR con `pull-requests: read` y los
+  checks con `checks: read`, sin secretos ni checkout.
+- **La carrera en hotfix**, resuelta con dos piezas: el segundo disparador
+  (`revision-ia` termina y recalcula `carril` sobre el head del PR) y la
+  relectura de `publicar`, que antes de un verde que contó un
+  `revision-ia` comprueba que no hay uno más nuevo de esa App (si lo hay, o
+  si no puede releer, publica rojo; nunca deja de publicar).
+- **Lo que queda sin refresco automático**: un `tc2 approve`, una
+  replanificación o una review del PR no disparan nada (el verde viejo de
+  D6a se refresca relanzando `verificacion`, no empujando: el push retira la
+  aprobación). La relectura solo cubre `revision-ia`. El refresco
+  automático, la release `develop`→`main` con código, la dispensa firmada de
+  un hotfix bloqueado y dar de alta la App del revisor en TaskCodeTwo son
+  seguimientos con tarea propia (`docs/ci/carril.md`, «Limites» y «Hotfix
+  bloqueado»).
+- **Permisos de las Apps.** La App del agente sigue **sin** `workflows`
+  (A13): las subidas de `.github/workflows/` las hace la persona. La tabla
+  de A13 no cambia.
