@@ -1258,11 +1258,7 @@ fn leer_revision_filtra_por_origen_y_pagina() {
     let gh = adaptador(&mock, &[Rol::Agente]);
     let i = gh.leer_revision(Rol::Agente, 12, 424242).unwrap_err();
     assert_eq!(i.linea(), "leer-revision esperando pr=12 motivo=sin-check");
-
-    // GitLab no tiene revision en CI: no soportada.
-    let gl = adaptadores::gitlab(&mock.base(), TOKEN, &[Rol::Agente], Personas::default());
-    let i = gl.leer_revision(Rol::Agente, 12, 99001).unwrap_err();
-    assert_eq!(i.linea(), "leer-revision rechazada motivo=no-soportada");
+    // GitLab lee el status: tests/plataforma_gitlab.rs (TASK-214).
 }
 
 /// Criterio 2 de TASK-086 (`integrar-en-lote`, ADR F1-16 decision 5): con
@@ -1477,8 +1473,8 @@ fn con_prs_de_cabeza(prs: &[String]) -> Mock {
 
 /// TASK-209d, `pr-mergeado`: de los PR de la rama, solo el mergeado, contra
 /// la misma base, del propio repo y con ese commit de merge; ninguno,
-/// `sin-pr-mergeado`; dos, `pr-mergeado-ambiguo`. El revisor no lo lee y
-/// GitLab no lo soporta (sin pedir nada). Mutacion: quitar el filtro de
+/// `sin-pr-mergeado`; dos, `pr-mergeado-ambiguo`. El revisor no lo lee.
+/// Mutacion: quitar el filtro de
 /// mergeado (el cerrado sin merge con el mismo `merge_commit_sha` casa y
 /// sale ambiguo).
 #[test]
@@ -1526,14 +1522,7 @@ fn pr_mergeado_filtra_mergeado_base_repo_y_merge() {
         i.linea(),
         "pr-mergeado rechazada motivo=pr-mergeado-ambiguo prs=5,6"
     );
-
-    let mock = Mock::nuevo();
-    let gl = adaptadores::gitlab(&mock.base(), TOKEN, &[Rol::Persona], Personas::default());
-    let i = gl
-        .pr_mergeado(Rol::Persona, "feature/x", "develop", &merge)
-        .unwrap_err();
-    assert_eq!(i.linea(), "pr-mergeado rechazada motivo=no-soportada");
-    assert!(mock.recibidas().is_empty(), "{:?}", mock.recibidas());
+    // GitLab: tests/plataforma_gitlab.rs (TASK-214).
 }
 
 /// F8-4, criterio 2 de TASK-061a: el adaptador GitHub crea el espejo con el

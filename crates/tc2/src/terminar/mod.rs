@@ -505,7 +505,8 @@ fn tras_el_merge(
 /// `rechazada motivo=revision-ia-sin-terminar`; rojo, cancelado o
 /// ilegible, `revision-ia-no-verde`; de otro commit,
 /// `revision-ia-de-otro-commit`: nunca `esperando`, el merge ya esta hecho.
-/// En GitLab, el `no-soportada` de `pr-mergeado`, sin escribir.
+/// En GitLab (TASK-214), el MR mergeado con ese merge commit y el status
+/// `revision-ia` de su head, que solo se lee si es un verde sin hallazgos.
 fn revisado_en_ci(
     e: &revision::Entorno<'_>,
     (vista, quien): (&dyn estado::Estado, &Quien),

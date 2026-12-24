@@ -1116,25 +1116,7 @@ impl Plataforma for GitHub {
             })
             .map(|p| p.number)
             .collect();
-        let diag = |texto| {
-            Mensaje::nuevo(texto)
-                .con("rama", rama)
-                .con("base", base)
-                .con("merge", corto(merge))
-        };
-        match candidatos.as_slice() {
-            [n] => Ok(*n),
-            [] => Err(Informe::nuevo(op, Resultado::Rechazada)
-                .con("motivo", "sin-pr-mergeado")
-                .diagnostico(diag(&t::SIN_PR_MERGEADO))),
-            varios => {
-                let prs: Vec<String> = varios.iter().map(u64::to_string).collect();
-                Err(Informe::nuevo(op, Resultado::Rechazada)
-                    .con("motivo", "pr-mergeado-ambiguo")
-                    .con_lista("prs", prs.clone())
-                    .diagnostico(diag(&t::PR_MERGEADO_AMBIGUO).con("prs", prs.join(","))))
-            }
-        }
+        operaciones::unico_mergeado(op, &candidatos, (rama, base, merge))
     }
 
     fn espejo_tablero(&self, titulo: &str, cuerpo: &str) -> Informe {

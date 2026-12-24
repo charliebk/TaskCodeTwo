@@ -463,8 +463,10 @@ pub trait Plataforma {
     /// `leer-revision` (agente o persona; adenda F6-5 a F1-4 y F1-13): el
     /// check `revision-ia` que publico `origen` en la cabeza del PR `pr`, ya
     /// terminado, con los aceptados de sus anotaciones. Si aun no esta,
-    /// `esperando motivo=sin-check`. Por defecto (GitLab, donde la revision
-    /// en CI no existe), `rechazada motivo=no-soportada`.
+    /// `esperando motivo=sin-check`. En GitLab (adenda de TASK-214 a F1-13)
+    /// es el status `revision-ia` del head del MR, con el titulo en
+    /// `description` y sin aceptados. Por defecto (una plataforma que no la
+    /// implementa), `rechazada motivo=no-soportada`.
     fn leer_revision(&self, rol: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
         let _ = (rol, pr, origen);
         Err(
@@ -481,8 +483,9 @@ pub trait Plataforma {
     /// `rechazada motivo=sin-pr-mergeado`; con mas de uno, `rechazada
     /// motivo=pr-mergeado-ambiguo prs=<n,...>`. Lo usa `finish` tras un merge
     /// a mano en modo `ci`, para leer despues el check de ese PR con
-    /// [`Plataforma::leer_revision`]. Por defecto (GitLab, donde la revision
-    /// en CI no existe), `rechazada motivo=no-soportada`.
+    /// [`Plataforma::leer_revision`]. GitHub y GitLab la implementan (TASK-214);
+    /// por defecto (una plataforma que no la implementa), `rechazada
+    /// motivo=no-soportada`.
     fn pr_mergeado(&self, rol: Rol, rama: &str, base: &str, merge: &str) -> Paso<u64> {
         let _ = (rol, rama, base, merge);
         Err(

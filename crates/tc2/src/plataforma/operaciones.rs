@@ -384,6 +384,37 @@ pub(crate) fn prs_abiertos(
     Ok(v)
 }
 
+/// Reparto de `pr-mergeado` (TASK-209d; extraido en TASK-214 para que GitHub
+/// y GitLab den la misma linea, RR-15): de los `candidatos` que ya casan con
+/// la rama, la base y el merge commit, uno es el PR; ninguno,
+/// `rechazada motivo=sin-pr-mergeado`, y varios, `rechazada
+/// motivo=pr-mergeado-ambiguo prs=...`.
+pub(crate) fn unico_mergeado(
+    op: &str,
+    candidatos: &[u64],
+    (rama, base, merge): (&str, &str, &str),
+) -> Paso<u64> {
+    let diag = |texto| {
+        Mensaje::nuevo(texto)
+            .con("rama", rama)
+            .con("base", base)
+            .con("merge", crate::contrato::corto(merge))
+    };
+    match candidatos {
+        [n] => Ok(*n),
+        [] => Err(Informe::nuevo(op, Resultado::Rechazada)
+            .con("motivo", "sin-pr-mergeado")
+            .diagnostico(diag(&t::SIN_PR_MERGEADO))),
+        varios => {
+            let prs: Vec<String> = varios.iter().map(u64::to_string).collect();
+            Err(Informe::nuevo(op, Resultado::Rechazada)
+                .con("motivo", "pr-mergeado-ambiguo")
+                .con_lista("prs", prs.clone())
+                .diagnostico(diag(&t::PR_MERGEADO_AMBIGUO).con("prs", prs.join(","))))
+        }
+    }
+}
+
 /// `leer-puertas` de una rama: valida la rama y el rol, lee lo comun al
 /// repo con `comun` y las reglas de la rama, con sus checks publicados,
 /// con `por_rama(comun, rama, con_checks)`.

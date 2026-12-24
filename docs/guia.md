@@ -81,8 +81,8 @@ tc2 finish TASK-001
 `finish` mergea el PR/MR en `develop` y deja la tarea terminada. Exige el informe de
 `revision-ia`: sin el workflow para con `regla-4d-sin-informe`, y relanzar
 `review` no lo arregla: instala el workflow ([revisión IA](ci/revision-ia.md)). Con el workflow, el check tarda unos minutos: relanza `review` hasta que diga `revision-ia=ok`.
-Si mergeas tú el PR/MR, hazlo con merge commit y lanza después `finish`: lo comprueba y cierra la
-tarea (squash o rebase no cierran; en GitLab con `modo_revision: ci` se rechaza con `no-soportada`).
+Si mergeas tú el PR/MR, hazlo con merge commit y lanza después `finish`: lo comprueba y cierra la tarea (squash o rebase no cierran).
+En GitLab con `modo_revision: ci` lee el status `revision-ia` del MR mergeado: solo cierra con el título verde sin hallazgos (`criticos=0 importantes=0 menores=0`) en su `description`.
 
 Sin puertas (`modo_revision: local` en `.taskcode/config.yml`) no hay check ni workflow: Claude Code
 revisa en local y guarda el informe con `tc2 review TASK-001 --informe <dir>`; el PR/MR lo mergeas

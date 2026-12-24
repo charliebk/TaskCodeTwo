@@ -32,8 +32,11 @@
 //!   mergeado; `release` sigue en `puertas-sin-origen`.
 //! - TASK-209d: con puertas (`ci`) y la rama mergeada a mano, `finish` lee
 //!   el check `revision-ia` del PR mergeado con el revisor de la base de
-//!   antes del merge, lo guarda y cierra; sin check verde de ese commit, sin
-//!   merge propio de la rama o en GitLab, `rechazada` sin escribir.
+//!   antes del merge, lo guarda y cierra; sin check verde de ese commit o sin
+//!   merge propio de la rama, `rechazada` sin escribir.
+//! - TASK-214: lo mismo en GitLab con el adaptador real contra el doble HTTP
+//!   (el MR mergeado y su status `revision-ia`), y un `finish` cortado tras
+//!   su propio merge se reanuda y cierra.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -42,7 +45,9 @@ mod comun;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use comun::adaptadores;
 use comun::catalogo::{caso, comprobar_catalogo, texto_de};
+use comun::http_mock::{Mock, Simulada};
 use comun::plataforma::{Apuntes, Nada, Parcial};
 use comun::terminar::{
     catalogo, guardar_informe_de, guardar_informe_verde, lanzar_como, mergear, pr_de,
@@ -55,7 +60,9 @@ use tc2::git::Git;
 use tc2::hallazgos::{Dictamen, InformeTarea};
 use tc2::identidad::Quien;
 use tc2::metricas::resumen::Resumen;
-use tc2::plataforma::{PrAbierto, RevisionPublicada, Rol, puertas};
+use tc2::plataforma::{
+    GitLab, Paso, Personas, Plataforma, PrAbierto, RevisionPublicada, Rol, puertas,
+};
 use tc2::tarea::Documento;
 use tc2::{ciclo, release, revision, terminar, toma};
 
@@ -1571,38 +1578,297 @@ fn finish_en_ci_sin_merge_commit_de_la_rama_no_cierra() {
     assert_eq!(rama_estado(&f, &bare), antes);
 }
 
-/// TASK-209d (criterio, GitLab): `pr-mergeado` no esta soportado (no hay
-/// revision en CI que leer): `finish` tras un merge a mano en `ci` sale
-/// `rechazada motivo=no-soportada`, sin leer ningun check, sin inventar un
-/// informe y sin escribir.
+/// El adaptador de GitLab real como doble de `finish` (TASK-214): solo
+/// `pr-mergeado` y `leer-revision` van a su API (el [`Mock`]); cualquier otra
+/// operacion sigue en `panic!`.
+#[derive(Clone)]
+struct EnGitLab(Rc<GitLab>);
+
+impl Parcial for EnGitLab {
+    fn pr_mergeado(&self, rol: Rol, rama: &str, base: &str, merge: &str) -> Paso<u64> {
+        self.0.pr_mergeado(rol, rama, base, merge)
+    }
+    fn leer_revision(&self, rol: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
+        self.0.leer_revision(rol, pr, origen)
+    }
+}
+
+/// Remoto y clon con la configuracion del revisor 99001 en GitLab.
+fn repo_gitlab(f: &Fixture) -> Repo {
+    let config = CONFIG_REVISOR
+        .replace("\"github\"", "\"gitlab\"")
+        .replace("https://api.github.com", "https://gitlab.com/api/v4");
+    assert_ne!(config, CONFIG_REVISOR);
+    let (bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(
+        &clon,
+        &[(".taskcode/config.yml", config.as_str())],
+        "config",
+    );
+    (bare, clon)
+}
+
+/// El proyecto 7 del adaptador de los tests, con su API.
+const P: &str = "/api/v4/projects/7";
+
+/// El titulo verde sin hallazgos de `tc2 hallazgos veredicto`.
+const VERDE: &str = "revision-ia: verde (ronda=1 criticos=0 importantes=0 menores=0)";
+
+/// GitLab tras un merge a mano: la lista de MR mergeados de [`RAMA`] (el 12
+/// con `merge` como merge commit, salvo que `merge` sea `None`), el MR 12
+/// con su head en `head` y los `estados` de `head`, con la persona.
+fn gitlab_tras_merge(
+    merge: Option<&str>,
+    head: &str,
+    estados: &serde_json::Value,
+) -> (Mock, EnGitLab) {
+    let mock = Mock::nuevo();
+    let lista = match merge {
+        Some(m) => serde_json::json!([{
+            "iid": 12, "state": "merged", "source_branch": RAMA, "target_branch": "develop",
+            "sha": head, "merge_commit_sha": m, "source_project_id": 7, "target_project_id": 7,
+        }]),
+        None => serde_json::json!([]),
+    };
+    mock.responder(
+        "GET",
+        &format!("{P}/merge_requests"),
+        Simulada::json(200, &lista.to_string()),
+    );
+    let mr = serde_json::json!({
+        "iid": 12, "state": "merged", "sha": head,
+        "source_branch": RAMA, "target_branch": "develop",
+    });
+    mock.responder(
+        "GET",
+        &format!("{P}/merge_requests/12"),
+        Simulada::json(200, &mr.to_string()),
+    );
+    mock.responder(
+        "GET",
+        &format!("{P}/repository/commits/{head}/statuses"),
+        Simulada::json(200, &estados.to_string()),
+    );
+    let gl = adaptadores::gitlab(
+        &mock.base(),
+        "glpat_de_prueba",
+        &[Rol::Persona],
+        Personas::default(),
+    );
+    (mock, EnGitLab(Rc::new(gl)))
+}
+
+/// El status `revision-ia` de `autor` en `estado` con `descripcion`.
+fn status_revision(
+    id: u64,
+    estado: &str,
+    autor: u64,
+    descripcion: Option<&str>,
+) -> serde_json::Value {
+    serde_json::json!({
+        "id": id, "name": "revision-ia", "status": estado,
+        "author": {"id": autor}, "description": descripcion,
+    })
+}
+
+/// Las peticiones que llegaron al mock.
+fn lineas(mock: &Mock) -> Vec<String> {
+    mock.recibidas().into_iter().map(|r| r.linea).collect()
+}
+
+/// El informe guardado de la revision IA del commit `sha` en el remoto.
+fn informe_guardado(f: &Fixture, bare: &Path, sha: &str) -> InformeTarea {
+    let json = f.crudo(
+        bare,
+        &[
+            "show",
+            &format!(
+                "{}:TASK-001/revision/revision-ia-{}.json",
+                estado::RAMA,
+                &sha[..12]
+            ),
+        ],
+    );
+    serde_json::from_str(&json).unwrap()
+}
+
+/// TASK-214 (criterio 1): en `ci` y GitLab, sin informe guardado y con la
+/// rama mergeada a mano con merge commit, `finish` encuentra el MR mergeado
+/// con ese merge, lee el status `revision-ia` verde que publico el revisor
+/// de la base en su head (el adaptador real contra el doble HTTP), guarda
+/// el informe `Ci` y cierra con tres lecturas y ninguna escritura en GitLab.
+/// Repetir no pide nada (`Nada`).
 #[test]
-fn finish_en_ci_tras_merge_a_mano_en_gitlab_no_soportada() {
+fn finish_en_ci_tras_merge_a_mano_en_gitlab_lee_el_status_del_mr_mergeado() {
     let f = Fixture::nueva("finish-ci-gitlab");
     let g = f.git();
-    let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo(&f), &FEATURE);
+    let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo_gitlab(&f), &FEATURE);
     let head = rev(&f, &wt, "HEAD");
     mergear_a_mano(&f, &bare, "persona");
-    let antes = rama_estado(&f, &bare);
-    let no_soportada =
-        Informe::nuevo("pr-mergeado", Resultado::Rechazada).con("motivo", "no-soportada");
-    let doble = Rc::new(Apuntes {
-        pr_mergeado: Some(Err(no_soportada)),
-        ..Apuntes::default()
-    });
+    let merge = rev(&f, &bare, "develop");
+    let estados = serde_json::json!([
+        status_revision(30, "success", 4242, Some(VERDE)),
+        status_revision(10, "success", 99001, Some(VERDE)),
+    ]);
+    let (mock, doble) = gitlab_tras_merge(Some(&merge), &head, &estados);
 
     let i = finish(&g, &clon, &doble);
 
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!((i.valor("rama"), i.valor("pr")), (Some(RAMA), None));
+    assert_eq!(estado_en(&f, &bare), "terminada");
     assert_eq!(
-        (i.resultado, i.valor("motivo")),
-        (Resultado::Rechazada, Some("no-soportada")),
-        "{}",
-        i.linea()
+        lineas(&mock),
+        [
+            format!(
+                "GET {P}/merge_requests?source_branch=feature%2Ftask-001-uno&target_branch=develop&state=merged&per_page=100"
+            ),
+            format!("GET {P}/merge_requests/12"),
+            format!("GET {P}/repository/commits/{head}/statuses?all=true&per_page=100"),
+        ]
     );
+    let informe = informe_guardado(&f, &bare, &head);
+    assert_eq!((informe.sha.as_str(), informe.pr), (head.as_str(), 12));
+    assert_eq!(informe.origen, tc2::hallazgos::Origen::Ci);
+    assert_eq!(informe.veredicto, Dictamen::Verde);
+
+    let i = finish(&g, &clon, &Nada);
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+}
+
+/// TASK-214 (criterio 1): en GitLab, sin status verde legible del commit
+/// mergeado no cierra: un rojo o un `success` sin titulo de tc2 (que no se
+/// leen), un `incompleta` (que se lee y no es verde), un verde solo de otro
+/// autor, el MR con otro head o sin MR
+/// mergeado con ese merge commit. `rechazada` con su motivo y el estado
+/// intacto, sin ninguna escritura en GitLab.
+#[test]
+fn finish_en_ci_tras_merge_a_mano_en_gitlab_sin_status_verde_rechaza() {
+    let f = Fixture::nueva("finish-ci-gitlab-rechaza");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo_gitlab(&f), &FEATURE);
+    let head = rev(&f, &wt, "HEAD");
+    mergear_a_mano(&f, &bare, "persona");
+    let merge = rev(&f, &bare, "develop");
+    let antes = rama_estado(&f, &bare);
+    let rojo = "revision-ia: rojo (ronda=1 criticos=0 importantes=1 menores=0)";
+    let incompleta = "revision-ia: incompleta (ronda=1 criticos=0 importantes=0 menores=0)";
+    let otro = "b".repeat(40);
+    let verde_de = |autor| serde_json::json!([status_revision(10, "success", autor, Some(VERDE))]);
+    let casos = [
+        (
+            Some(merge.as_str()),
+            head.as_str(),
+            serde_json::json!([status_revision(10, "failed", 99001, Some(rojo))]),
+            "revision-ia-no-verde",
+        ),
+        (
+            Some(merge.as_str()),
+            head.as_str(),
+            serde_json::json!([status_revision(10, "success", 99001, None)]),
+            "revision-ia-no-verde",
+        ),
+        // Un `incompleta` se lee, pero no es verde.
+        (
+            Some(merge.as_str()),
+            head.as_str(),
+            serde_json::json!([status_revision(10, "failed", 99001, Some(incompleta))]),
+            "revision-ia-no-verde",
+        ),
+        (
+            Some(merge.as_str()),
+            head.as_str(),
+            verde_de(4242),
+            "revision-ia-sin-terminar",
+        ),
+        (
+            Some(merge.as_str()),
+            otro.as_str(),
+            verde_de(99001),
+            "revision-ia-de-otro-commit",
+        ),
+        (None, head.as_str(), verde_de(99001), "sin-pr-mergeado"),
+    ];
+    for (lista, sha_mr, estados, motivo) in casos {
+        let (mock, doble) = gitlab_tras_merge(lista, sha_mr, &estados);
+
+        let i = finish(&g, &clon, &doble);
+
+        assert_eq!(
+            (i.resultado, i.valor("motivo")),
+            (Resultado::Rechazada, Some(motivo)),
+            "{}",
+            i.linea()
+        );
+        assert_eq!(i.valor("rama"), Some(RAMA), "{motivo}");
+        assert!(
+            lineas(&mock).iter().all(|l| l.starts_with("GET ")),
+            "{motivo}: {:?}",
+            lineas(&mock)
+        );
+        assert_eq!(estado_en(&f, &bare), "en-revision", "{motivo}");
+        assert_eq!(rama_estado(&f, &bare), antes, "{motivo}");
+    }
+}
+
+/// TASK-214 (criterio 2, MEN-1 de TASK-209d): `finish` cortado entre su
+/// propio merge y la escritura de `terminada`. El remoto queda como lo deja
+/// `merge-pr` de GitLab (merge `--no-ff` cuyo segundo padre es el head) y la
+/// rama de estado sin tocar; no se corta un proceso: se reproduce ese estado.
+/// Con el informe `Ci` verde del head guardado (lo que deja `review`), el
+/// reintento cierra sin pedir nada a GitLab (el mock sin rutas daria 404) y
+/// el siguiente sale `sin-cambios`. Con el informe de una ronda anterior
+/// (otro commit), el reintento lee el MR mergeado y su status y cierra.
+#[test]
+fn finish_en_gitlab_cortado_tras_su_merge_se_reanuda_y_cierra() {
+    let f = Fixture::nueva("finish-gitlab-cortado");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo_gitlab(&f), &FEATURE);
+    let head = rev(&f, &wt, "HEAD");
     assert_eq!(
-        (i.valor("rama"), i.valor("commit")),
-        (Some(RAMA), Some(head.as_str()))
+        informe_guardado(&f, &bare, &head).origen,
+        tc2::hallazgos::Origen::Ci
     );
-    assert!(doble.lecturas.borrow().is_empty());
+    mergear_a_mano(&f, &bare, "merge-pr");
     assert_eq!(estado_en(&f, &bare), "en-revision");
-    assert_eq!(rama_estado(&f, &bare), antes);
+    let mock = Mock::nuevo();
+    let doble = EnGitLab(Rc::new(adaptadores::gitlab(
+        &mock.base(),
+        "glpat_de_prueba",
+        &[Rol::Persona],
+        Personas::default(),
+    )));
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+    assert!(mock.recibidas().is_empty(), "{:?}", lineas(&mock));
+    let i = finish(&g, &clon, &doble);
+    assert_eq!(i.resultado, Resultado::SinCambios, "{}", i.linea());
+    assert!(mock.recibidas().is_empty(), "{:?}", lineas(&mock));
+
+    // Segunda fase: el informe guardado es de la ronda anterior.
+    let f = Fixture::nueva("finish-gitlab-cortado-otra-ronda");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision(&f, &g, repo_gitlab(&f), &FEATURE);
+    escribir(&wt, "b.txt", "ronda 2\n");
+    f.crudo(&wt, &["add", "b.txt"]);
+    f.crudo(&wt, &["commit", "-q", "-m", "feat(TASK-001): ronda 2"]);
+    f.crudo(&wt, &["push", "-q", "origin", RAMA]);
+    let head = rev(&f, &wt, "HEAD");
+    mergear_a_mano(&f, &bare, "merge-pr");
+    let merge = rev(&f, &bare, "develop");
+    let estados = serde_json::json!([status_revision(10, "success", 99001, Some(VERDE))]);
+    let (mock, doble) = gitlab_tras_merge(Some(&merge), &head, &estados);
+
+    let i = finish(&g, &clon, &doble);
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+    assert_eq!(lineas(&mock).len(), 3, "{:?}", lineas(&mock));
+    assert_eq!(
+        informe_guardado(&f, &bare, &head).origen,
+        tc2::hallazgos::Origen::Ci
+    );
 }
