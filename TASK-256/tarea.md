@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-256-fricciones-del-ciclo-halladas-en-las"
 asignado_a: null
 roles:
@@ -55,3 +55,4 @@ Corregir las fricciones 37 a 41 de la lista de hallazgos para la 210, encontrada
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-24T20:00:36Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T20:28:39Z | approve | automatico | persona | 0.1.0-rc.1 |
