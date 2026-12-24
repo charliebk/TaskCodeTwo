@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguimiento-h7"]
 complejidad: "media"
 carril: "riesgo-alto"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-236-check-carril-parte-b-paso-calcular"
@@ -17,7 +17,7 @@ roles:
   implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M07"], senales: ["puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:check", "puertas-seguridad:palabra:puerta"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-24T03:02:25Z"
+  calculada: "2026-12-24T10:33:37Z"
   nivel: "repo"
   n: 268
   por_fase: {implementacion: [45, 70], rondas: [0, 41], cierre: [37, 64]}
@@ -67,3 +67,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | 2026-12-24T03:02:25Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T10:32:54Z | replanificar | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T10:33:20Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-24T10:33:37Z | start | automatico | agente | 0.1.0-rc.1 |
