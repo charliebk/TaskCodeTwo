@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli", "gitlab"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-214-gitlab-finish-lee-el-status-revision-ia"
@@ -106,6 +106,15 @@ Seguimientos:
 - M1.
 - `REVISION_SIN_CHECK` dice «App» tambien en GitLab.
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 72 | 118 | 46 | 0.39 | 0.61 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 59 | 14 | 45 | 3.36 | 4.36 |
+| total | 149 | 132 | 17 | 0.13 | 1.13 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -114,3 +123,4 @@ Seguimientos:
 | 2026-12-24T19:40:30Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-24T19:40:42Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T21:45:58Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T21:59:29Z | finish | automatico | persona | 0.1.0-rc.1 |
