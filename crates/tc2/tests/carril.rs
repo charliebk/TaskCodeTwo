@@ -17,6 +17,7 @@
 //! TASK-237 (check-runs y reviews de la API como JSON de fixture):
 //! - C1: un hotfix a `main` sin el `revision-ia` de la App del revisor en
 //!   verde es rojo; D6a en riesgo alto con dos o mas personas.
+//! - C3: la guia describe la via de escape de un hotfix bloqueado.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -1226,6 +1227,40 @@ fn la_doc_del_carril_explica_las_puertas_y_el_verde_viejo() {
         !doc.contains("es de TASK-180b"),
         "la doc sigue dejando las puertas para TASK-180b"
     );
+}
+
+/// C3 de TASK-237: `docs/ci/carril.md` describe la via de escape de un
+/// hotfix bloqueado (reintentar relanzando `revision-ia`, no un commit vacio
+/// con D6a, y que nada de configuracion ni del agente abre la puerta), las
+/// puertas nuevas y ya no deja nada «hasta TASK-237».
+#[test]
+fn la_doc_del_carril_explica_el_hotfix_bloqueado() {
+    let doc = del_repo("docs/ci/carril.md")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    for frase in [
+        "## Hotfix bloqueado (via de escape)",
+        "Que **si** es un bloqueo: `revision-ia: incompleta (...)`",
+        "**Relanzar el run de `revision-ia` del head**",
+        "No empujar un commit vacio para reintentar si el PR es de riesgo alto con dos o mas personas: el push retira la aprobacion del PR y D6a vuelve a rojo.",
+        "Ninguna clave de configuracion, entrada del llamador, etiqueta del PR ni accion del agente abre la puerta",
+        "| `falta:revision-ia` |",
+        "| `falta:revision-ia-roja` |",
+        "| `falta:revision-ia-sin-origen` |",
+        "| `falta:d6a` |",
+        "`falta:revision-ia-sin-leer`, `falta:d6a-sin-leer`",
+        "Con D6a (riesgo alto con dos o mas personas), **relanzar `verificacion`, no empujar**",
+    ] {
+        assert!(doc.contains(frase), "la doc no dice: {frase}");
+    }
+    for viejo in [
+        "revision-ia-sin-imponer",
+        "d6a-sin-imponer",
+        "hasta TASK-237",
+    ] {
+        assert!(!doc.contains(viejo), "la doc sigue diciendo: {viejo}");
+    }
 }
 
 /// TASK-238 C1: `docs/ci/carril.md` nombra una sola vez la lista de tipos de

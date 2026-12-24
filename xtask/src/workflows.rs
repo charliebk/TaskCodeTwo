@@ -440,6 +440,14 @@ struct Perfil {
     /// Si es `Some(a)`, el unico alcance de `permissions` que un job puede
     /// poner en `write` (TASK-255: el llamador de `carril` solo `checks`).
     escritura_solo: Option<&'static str>,
+    /// Alcances de lectura que el perfil admite ademas de
+    /// [`LECTURAS_ADMITIDAS`] (TASK-237: `pull-requests` solo en los perfiles
+    /// del carril, para D6a).
+    lecturas_extra: &'static [&'static str],
+    /// Nombres admitidos en `on.workflow_run.workflows` (TASK-237: el
+    /// llamador de `carril` cuelga de `verificacion` y de `revision-ia`; el
+    /// de `revision-ia`, solo de `verificacion`).
+    disparadores: &'static [&'static str],
 }
 
 /// `verificacion.yml` (F5-1, F5-2).
@@ -450,6 +458,8 @@ const VERIFICACION: Perfil = Perfil {
     sin_head: false,
     herencia_admitida: None,
     escritura_solo: None,
+    lecturas_extra: &[],
+    disparadores: &[],
 };
 
 /// `revision-ia.yml` (F6-3): solo reutilizable, secretos solo en el job del
@@ -461,6 +471,8 @@ const REVISION: Perfil = Perfil {
     sin_head: true,
     herencia_admitida: None,
     escritura_solo: None,
+    lecturas_extra: &[],
+    disparadores: &[],
 };
 
 /// El llamador de `revision-ia.yml` en el proyecto (F6-3): solo
@@ -473,11 +485,15 @@ const LLAMADOR_REVISION: Perfil = Perfil {
     sin_head: false,
     herencia_admitida: Some("charliebk/TaskCodeTwo/.github/workflows/revision-ia.yml"),
     escritura_solo: None,
+    lecturas_extra: &[],
+    disparadores: &["verificacion"],
 };
 
 /// El llamador de `carril.yml` en el proyecto (TASK-255): solo
 /// `workflow_run`, escritura unicamente de `checks`, sin `secrets: inherit`
-/// y sin checkout del head ni `head_branch` en `run:`.
+/// y sin checkout del head ni `head_branch` en `run:`. TASK-237: lee los PR
+/// y sus reviews (`pull-requests: read`: D6a y el camino de `revision-ia`)
+/// y cuelga de `verificacion` y de `revision-ia`.
 const LLAMADOR_CARRIL: Perfil = Perfil {
     eventos: &["workflow_run"],
     entornos: &[],
@@ -485,18 +501,23 @@ const LLAMADOR_CARRIL: Perfil = Perfil {
     sin_head: true,
     herencia_admitida: None,
     escritura_solo: Some("checks"),
+    lecturas_extra: &["pull-requests"],
+    disparadores: &["verificacion", "revision-ia"],
 };
 /// `carril.yml` (TASK-180a): solo reutilizable, sin el head; `publicar`
 /// escribe el check con GITHUB_TOKEN (la App de Actions que espera
-/// `puertas.rs`), asi que la escritura se admite y el job queda en clase
-/// privilegio (sin checkout).
+/// `puertas.rs`), asi que la escritura se admite, solo de `checks`
+/// (TASK-237), y el job queda en clase privilegio (sin checkout).
+/// TASK-237: `calcular` lee las reviews del PR (`pull-requests: read`, D6a).
 const CARRIL: Perfil = Perfil {
     eventos: &["workflow_call"],
     entornos: &[],
     sin_escritura: false,
     sin_head: true,
     herencia_admitida: None,
-    escritura_solo: None,
+    escritura_solo: Some("checks"),
+    lecturas_extra: &["pull-requests"],
+    disparadores: &[],
 };
 
 /// Ordenes de git que en `run:` cambiarian el arbol de trabajo a otro commit.
@@ -691,6 +712,14 @@ fn lint_con(texto: &str, perfil: &Perfil) -> Vec<String> {
             {
                 errores.push("workflow_call declara secretos".to_owned());
             }
+            // TASK-237: de que workflows cuelga un `workflow_run`.
+            if let Some(w) = on.get("workflow_run").and_then(|w| w.get("workflows")) {
+                for d in eventos(w) {
+                    if !perfil.disparadores.contains(&d.as_str()) {
+                        errores.push(format!("disparador no admitido: {d}"));
+                    }
+                }
+            }
         }
     }
     if let Err(e) = escribe(raiz.get("permissions")) {
@@ -757,7 +786,9 @@ fn lint_con(texto: &str, perfil: &Perfil) -> Vec<String> {
         let privilegio = escritura || entorno.is_some();
         if let Some(Nodo::Mapa(pares)) = job.get("permissions") {
             for (alcance, valor) in pares {
-                if valor.texto() == Some("read") && !LECTURAS_ADMITIDAS.contains(&alcance.as_str())
+                if valor.texto() == Some("read")
+                    && !LECTURAS_ADMITIDAS.contains(&alcance.as_str())
+                    && !perfil.lecturas_extra.contains(&alcance.as_str())
                 {
                     errores.push(format!("job {nombre}: lectura no admitida: {alcance}"));
                 }
@@ -3606,9 +3637,11 @@ fn el_llamador_de_carril_esta_una_sola_vez_en_la_guia() {
 }
 
 /// N4 (TASK-255): `carril` y `revision-ia` cuelgan del mismo
-/// `workflows: [verificacion]`, y el workflow del proyecto que llama a
+/// `verificacion`, y el workflow del proyecto que llama a
 /// `verificacion.yml` en la guia se llama `verificacion`. Renombrar uno sin
-/// los otros deja sin check (limite de `docs/ci/carril.md`).
+/// los otros deja sin check (limite de `docs/ci/carril.md`). TASK-237:
+/// `carril` cuelga tambien de `revision-ia`, que es el `name:` del llamador
+/// de la guia de `revision-ia`.
 #[test]
 fn carril_y_revision_ia_cuelgan_del_mismo_verificacion() {
     let disparador = |bloque: &str| {
@@ -3618,10 +3651,21 @@ fn carril_y_revision_ia_cuelgan_del_mismo_verificacion() {
             .and_then(|w| w.get("workflows"))
             .cloned()
     };
-    let esperado = Some(Nodo::Lista(vec![Nodo::Escalar("verificacion".to_owned())]));
-    assert_eq!(disparador(&llamador_de_carril_de_la_guia()), esperado);
+    let lista = |v: &[&str]| {
+        Some(Nodo::Lista(
+            v.iter().map(|x| Nodo::Escalar((*x).to_owned())).collect(),
+        ))
+    };
+    assert_eq!(
+        disparador(&llamador_de_carril_de_la_guia()),
+        lista(&["verificacion", "revision-ia"])
+    );
     let revision = bloque_de_la_guia(include_str!("../../docs/ci/revision-ia.md"), "revision-ia");
-    assert_eq!(disparador(&revision), esperado);
+    assert_eq!(disparador(&revision), lista(&["verificacion"]));
+    assert_eq!(
+        yaml(&revision).get("name").and_then(Nodo::texto),
+        Some("revision-ia")
+    );
     let guia = include_str!("../../docs/ci/verificacion-reutilizable.md");
     let llamadores: Vec<String> = bloques_yaml(guia)
         .into_iter()
@@ -3663,7 +3707,17 @@ fn el_llamador_de_carril_pasa_el_motivo_rojo() {
         n.texto().map(str::to_owned)
     };
     let pr = "github.event.workflow_run.event == 'pull_request'";
-    assert_eq!(texto(job("base-unica"), &["if"]).as_deref(), Some(pr));
+    // TASK-237: `base-unica` corre tambien en el camino de `revision-ia`
+    // cuando `pr-de-revision` encontro el head.
+    let enrutado = "needs.pr-de-revision.outputs.head-sha != ''";
+    assert_eq!(
+        texto(job("base-unica"), &["if"]),
+        Some(format!("${{{{ !cancelled() && ({pr} || {enrutado}) }}}}"))
+    );
+    assert_eq!(
+        texto(job("base-unica"), &["needs"]).as_deref(),
+        Some("pr-de-revision")
+    );
     assert_eq!(
         texto(job("base-unica"), &["outputs", "motivo"]).as_deref(),
         Some("${{ steps.base.outputs.motivo }}")
@@ -3677,11 +3731,18 @@ fn el_llamador_de_carril_pasa_el_motivo_rojo() {
         Some(format!("${{{{ !cancelled() && {pr} }}}}"))
     );
     assert_eq!(
-        texto(job("carril"), &["with", "motivo-rojo"]).as_deref(),
-        Some(
-            "${{ needs.base-unica.result != 'success' && 'base-unica-caida' || needs.base-unica.outputs.motivo }}"
-        )
+        texto(job("carril-revision"), &["if"]),
+        Some(format!("${{{{ !cancelled() && {enrutado} }}}}"))
     );
+    for j in ["carril", "carril-revision"] {
+        assert_eq!(
+            texto(job(j), &["with", "motivo-rojo"]).as_deref(),
+            Some(
+                "${{ needs.base-unica.result != 'success' && 'base-unica-caida' || needs.base-unica.outputs.motivo }}"
+            ),
+            "{j}"
+        );
+    }
     let mut escalares = Vec::new();
     raiz.escalares("", &mut escalares);
     let con_conclusion: Vec<_> = escalares
@@ -3704,29 +3765,327 @@ fn el_llamador_de_carril_usa_entradas_del_reutilizable() {
     else {
         panic!("carril.yml sin on.workflow_call.inputs");
     };
-    let with = llamador
-        .get("jobs")
-        .and_then(|j| j.get("carril"))
-        .and_then(|c| c.get("with"))
-        .map(Nodo::claves)
-        .unwrap_or_default();
-    assert!(with.contains(&"motivo-rojo"), "{with:?}");
-    for clave in &with {
+    // TASK-237: los dos jobs que llaman al reutilizable, con `pr`.
+    for job in ["carril", "carril-revision"] {
+        let with = llamador
+            .get("jobs")
+            .and_then(|j| j.get(job))
+            .and_then(|c| c.get("with"))
+            .map(Nodo::claves)
+            .unwrap_or_default();
+        assert!(with.contains(&"motivo-rojo"), "{job}: {with:?}");
+        assert!(with.contains(&"pr"), "{job}: {with:?}");
+        for clave in &with {
+            assert!(
+                entradas.get(clave).is_some(),
+                "{job}: with.{clave} no es entrada de carril.yml"
+            );
+        }
+        for clave in entradas.claves() {
+            let requerida = entradas
+                .get(clave)
+                .and_then(|e| e.get("required"))
+                .and_then(Nodo::texto)
+                == Some("true");
+            assert!(
+                !requerida || with.contains(&clave),
+                "{job}: falta la entrada requerida {clave}"
+            );
+        }
+    }
+}
+
+/// C1 de TASK-237: el camino de `revision-ia` del llamador. `pr-de-revision`
+/// solo corre con un run de `revision-ia` (un `workflow_run`); los dos jobs
+/// que llaman al reutilizable tienen el mismo `uses:` (no divergen) y
+/// `pull-requests: read`; y `carril-revision` no toma nada del evento (su
+/// `head_sha` y su `head_branch` son la punta de la rama por defecto): todo
+/// sale de `pr-de-revision`.
+#[test]
+fn el_camino_de_revision_ia_no_usa_el_head_del_evento() {
+    let llamador = llamador_de_carril_de_la_guia();
+    let raiz = yaml(&llamador);
+    let job = |n: &str| {
+        raiz.get("jobs")
+            .and_then(|j| j.get(n))
+            .unwrap_or_else(|| panic!("sin job {n}"))
+    };
+    assert_eq!(
+        job("pr-de-revision").get("if").and_then(Nodo::texto),
+        Some(
+            "github.event.workflow_run.name == 'revision-ia' && github.event.workflow_run.event == 'workflow_run'"
+        )
+    );
+    let uses = |n: &str| job(n).get("uses").and_then(Nodo::texto).map(str::to_owned);
+    assert!(uses("carril").is_some());
+    assert_eq!(uses("carril"), uses("carril-revision"));
+    for j in ["carril", "carril-revision"] {
+        let permisos = job(j)
+            .get("permissions")
+            .map(Nodo::claves)
+            .unwrap_or_default();
+        assert!(permisos.contains(&"pull-requests"), "{j}: {permisos:?}");
+    }
+    // `base-unica` repite su comprobacion con la lista de PR del router en
+    // ese camino (su script no cambia).
+    let env_base = |clave: &str| {
+        let Some(Nodo::Lista(pasos)) = job("base-unica").get("steps") else {
+            panic!("base-unica sin pasos");
+        };
+        pasos
+            .iter()
+            .find_map(|p| {
+                p.get("env")
+                    .and_then(|e| e.get(clave))
+                    .and_then(Nodo::texto)
+            })
+            .unwrap_or_default()
+            .to_owned()
+    };
+    assert_eq!(
+        env_base("PRS"),
+        "${{ needs.pr-de-revision.outputs.head-sha != '' && needs.pr-de-revision.outputs.prs || toJSON(github.event.workflow_run.pull_requests) }}"
+    );
+    assert_eq!(
+        env_base("HEAD_REPO"),
+        "${{ needs.pr-de-revision.outputs.head-sha != '' && github.repository || github.event.workflow_run.head_repository.full_name }}"
+    );
+    let mut valores = Vec::new();
+    job("carril-revision").escalares("", &mut valores);
+    for (clave, valor) in &valores {
         assert!(
-            entradas.get(clave).is_some(),
-            "with.{clave} no es entrada de carril.yml"
+            !valor.contains("github.event."),
+            "carril-revision.{clave} usa el evento: {valor}"
         );
     }
-    for clave in entradas.claves() {
-        let requerida = entradas
-            .get(clave)
-            .and_then(|e| e.get("required"))
+    let with = job("carril-revision")
+        .get("with")
+        .map(Nodo::claves)
+        .unwrap_or_default();
+    for clave in ["head-sha", "base", "rama", "pr"] {
+        let valor = job("carril-revision")
+            .get("with")
+            .and_then(|w| w.get(clave))
             .and_then(Nodo::texto)
-            == Some("true");
-        assert!(
-            !requerida || with.contains(&clave),
-            "falta la entrada requerida {clave}"
+            .unwrap_or_default();
+        assert_eq!(
+            valor,
+            format!("${{{{ needs.pr-de-revision.outputs.{clave} }}}}"),
+            "{with:?}"
         );
+    }
+}
+
+/// C1 de TASK-237: el `run:` real de «PR del run de revision-ia», con `bash`,
+/// `jq` y un `gh` de pega. Casa solo el head (de un PR a `main`) cuyo check
+/// `revision-ia` enlaza el run; con dos PR del mismo head a bases distintas
+/// `prs` lleva los dos y «Una sola base» da `varias-bases`; sin coincidencia
+/// o con dos heads, sin salidas; con un `RUN_ID` que no es numerico, 100 PR o
+/// una rama con caracteres raros, sin salidas y sin llamadas de mas. Nunca
+/// falla (no hay `carril` que publicar si no enruta).
+#[test]
+#[allow(clippy::too_many_lines)] // una tabla de casos del mismo arnes
+fn el_router_de_revision_ia_casa_el_run_con_el_pr() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static N: AtomicUsize = AtomicUsize::new(0);
+    let llamador = llamador_de_carril_de_la_guia();
+    let script = run_del_paso(&llamador, "pr-de-revision", "PR del run de revision-ia");
+    let base_unica = run_del_paso(&llamador, "base-unica", "Una sola base");
+    let a = "a".repeat(40);
+    let b = "b".repeat(40);
+    let d = "d".repeat(40);
+    let url = "https://github.com/o/r/actions/runs/555";
+    let pr = |n: u32, sha: &str, base: &str, rama: &str| {
+        format!(
+            r#"{{"number":{n},"head":{{"sha":"{sha}","ref":"{rama}"}},"base":{{"ref":"{base}"}}}}"#
+        )
+    };
+    // Un check `revision-ia` con la forma de la API y su `details_url`.
+    let checks = |urls: &[&str]| {
+        let v: Vec<String> = urls
+            .iter()
+            .enumerate()
+            .map(|(i, u)| {
+                format!(
+                    r#"{{"id":{},"name":"revision-ia","app":{{"id":5846307}},"details_url":"{u}"}}"#,
+                    i + 1
+                )
+            })
+            .collect();
+        format!(
+            r#"{{"total_count":{},"check_runs":[{}]}}"#,
+            v.len(),
+            v.join(",")
+        )
+    };
+    // `prs`: la lista de PR abiertos; `por_head`: la pagina de checks de cada
+    // head. Da (salidas de GITHUB_OUTPUT, llamadas a gh, resultado).
+    let enrutar = |run_id: &str, prs: &str, por_head: &[(&str, String)]| {
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("xtask-router-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
+        let dir_s = dir.to_string_lossy().replace('\\', "/");
+        std::fs::write(dir.join("prs.json"), prs).unwrap_or_else(|e| panic!("{e}"));
+        let mut casos = String::new();
+        for (sha, pagina) in por_head {
+            std::fs::write(dir.join(format!("{sha}.json")), pagina)
+                .unwrap_or_else(|e| panic!("{e}"));
+            casos.push_str(&format!(
+                "    */commits/{sha}/check-runs) cat '{dir_s}/{sha}.json' ;;\n"
+            ));
+        }
+        let pega = format!(
+            "gh() {{
+  printf '%s\\n' \"$*\" >> '{dir_s}/gh.txt'
+  case \"$4\" in
+    */pulls) cat '{dir_s}/prs.json' ;;
+{casos}    *) printf '{{\"total_count\":0,\"check_runs\":[]}}' ;;
+  esac
+}}
+"
+        );
+        let pega = if cfg!(windows) {
+            format!("jq() {{ command jq -b \"$@\"; }}\n{pega}")
+        } else {
+            pega
+        };
+        let salida = format!("{dir_s}/salida.txt");
+        std::fs::write(dir.join("salida.txt"), "").unwrap_or_else(|e| panic!("{e}"));
+        let r = bash(
+            &format!("{pega}{script}"),
+            &[
+                ("GH_TOKEN", "x"),
+                ("REPO", "o/r"),
+                ("SERVIDOR", "https://github.com"),
+                ("RUN_ID", run_id),
+                ("GITHUB_OUTPUT", salida.as_str()),
+            ],
+        );
+        let leer_de = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap_or_default();
+        let (salida, gh) = (leer_de("salida.txt"), leer_de("gh.txt"));
+        let _ = std::fs::remove_dir_all(&dir);
+        (salida, gh, r)
+    };
+    let valor = |salida: &str, clave: &str| -> String {
+        salida
+            .lines()
+            .find_map(|l| l.strip_prefix(&format!("{clave}=")))
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let lista = |v: &[String]| format!("[{}]", v.join(","));
+
+    // Dos PR a `main` y uno a `develop`: casa el head cuyo check enlaza el
+    // run, y no mira los checks del PR a `develop`.
+    let prs = lista(&[
+        pr(1, &a, "main", "hotfix/task-001-a"),
+        pr(2, &b, "main", "hotfix/task-002-b"),
+        pr(3, &d, "develop", "feature/task-003-d"),
+    ]);
+    let (salida, gh, r) = enrutar(
+        "555",
+        &prs,
+        &[
+            (&a, checks(&["https://github.com/o/r/actions/runs/554"])),
+            (
+                &b,
+                checks(&["https://github.com/o/r/actions/runs/554", url]),
+            ),
+        ],
+    );
+    assert!(r.is_ok(), "{r:?}");
+    assert_eq!(valor(&salida, "head-sha"), b, "{salida}");
+    assert_eq!(valor(&salida, "base"), "main", "{salida}");
+    assert_eq!(valor(&salida, "rama"), "hotfix/task-002-b", "{salida}");
+    assert_eq!(valor(&salida, "pr"), "2", "{salida}");
+    assert_eq!(
+        valor(&salida, "prs"),
+        r#"[{"number":2,"base":{"ref":"main"}}]"#,
+        "{salida}"
+    );
+    assert!(
+        gh.starts_with("api --method GET repos/o/r/pulls -f state=open -f per_page=100\n")
+            && gh.lines().count() == 3
+            && !gh.contains(&d)
+            && gh.contains(&format!(
+                "api --method GET repos/o/r/commits/{b}/check-runs -f check_name=revision-ia -f filter=all -f per_page=100"
+            )),
+        "{gh}"
+    );
+
+    // El mismo head con un PR a `main` y otro a `develop`: `prs` lleva los
+    // dos y «Una sola base» da `varias-bases`.
+    let prs = lista(&[
+        pr(4, &a, "main", "hotfix/task-004-a"),
+        pr(5, &a, "develop", "hotfix/task-004-a"),
+    ]);
+    let (salida, _, r) = enrutar("555", &prs, &[(&a, checks(&[url]))]);
+    assert!(r.is_ok(), "{r:?}");
+    let todos = valor(&salida, "prs");
+    assert!(
+        todos.contains("\"number\":4") && todos.contains("\"number\":5"),
+        "{salida}"
+    );
+    let fichero =
+        std::env::temp_dir().join(format!("tc2-xtask-router-base-{}.txt", std::process::id()));
+    std::fs::write(&fichero, "").unwrap_or_else(|e| panic!("{e}"));
+    let r = bash(
+        &base_unica,
+        &[
+            ("PRS", todos.as_str()),
+            ("HEAD_REPO", "o/r"),
+            ("REPO", "o/r"),
+            ("GITHUB_OUTPUT", &fichero.to_string_lossy()),
+        ],
+    );
+    let motivo = std::fs::read_to_string(&fichero).unwrap_or_default();
+    let _ = std::fs::remove_file(&fichero);
+    assert!(
+        r.is_ok() && motivo.trim_end() == "motivo=varias-bases",
+        "{r:?} {motivo}"
+    );
+
+    // Sin salidas: ningun head casa, o casan dos.
+    let prs = lista(&[
+        pr(1, &a, "main", "hotfix/task-001-a"),
+        pr(2, &b, "main", "hotfix/task-002-b"),
+    ]);
+    for (caso, por_head) in [
+        (
+            "ninguno",
+            vec![(a.as_str(), checks(&[])), (b.as_str(), checks(&["otro"]))],
+        ),
+        (
+            "dos",
+            vec![(a.as_str(), checks(&[url])), (b.as_str(), checks(&[url]))],
+        ),
+    ] {
+        let (salida, _, r) = enrutar("555", &prs, &por_head);
+        assert!(r.is_ok() && salida.is_empty(), "{caso}: {r:?} {salida}");
+    }
+
+    // Sin salidas y sin llamadas de mas: `RUN_ID` que no es numerico (ni
+    // una llamada), 100 PR (solo la de la lista) o una rama rara.
+    for malo in ["", "1;touch pwned", "555\n1"] {
+        let (salida, gh, r) = enrutar(malo, &prs, &[(&a, checks(&[url]))]);
+        assert!(
+            r.is_ok() && salida.is_empty() && gh.is_empty(),
+            "{malo:?}: {r:?} {salida} {gh}"
+        );
+    }
+    let cien: Vec<String> = (1..=100)
+        .map(|i| pr(i, &a, "main", "hotfix/task-001-a"))
+        .collect();
+    let (salida, gh, r) = enrutar("555", &lista(&cien), &[(&a, checks(&[url]))]);
+    assert!(
+        r.is_ok() && salida.is_empty() && gh.lines().count() == 1,
+        "{r:?} {salida} {gh}"
+    );
+    for rama in ["hotfix/a b", "hotfix/$(touch pwned)"] {
+        let prs = lista(&[pr(1, &a, "main", rama)]);
+        let (salida, _, r) = enrutar("555", &prs, &[(&a, checks(&[url]))]);
+        assert!(r.is_ok() && salida.is_empty(), "{rama}: {r:?} {salida}");
     }
 }
 
@@ -3877,7 +4236,11 @@ fn el_workflow_del_carril_pasa_el_lint() {
             .map(Nodo::claves)
             .unwrap_or_default()
     };
-    assert_eq!(permisos("calcular"), ["contents", "actions"]);
+    // TASK-237: `calcular` lee los checks del head y las reviews del PR.
+    assert_eq!(
+        permisos("calcular"),
+        ["contents", "actions", "checks", "pull-requests"]
+    );
     assert_eq!(permisos("publicar"), ["checks"]);
     // TASK-255: con `motivo-rojo` no se calcula (ni compila tc2 ni trae el
     // head); `publicar` da el rojo.
@@ -3939,6 +4302,116 @@ fn el_workflow_del_carril_pasa_el_lint() {
     }
 }
 
+/// C2 de TASK-237 (T2.1): `pull-requests: read` solo en los perfiles del
+/// carril. `carril.yml` y su llamador lo llevan y pasan; inyectado en
+/// `verificacion.yml`, `revision-ia.yml` o el llamador de `revision-ia`, es
+/// `lectura no admitida`. Y `publicar` de `carril.yml` solo escribe `checks`.
+#[test]
+fn pull_requests_read_solo_en_los_perfiles_del_carril() {
+    let carril = leer(".github/workflows/carril.yml");
+    assert!(carril.contains("      pull-requests: read\n"), "{carril}");
+    assert_eq!(lint_carril(&carril), Vec::<String>::new());
+    let llamador = llamador_de_carril_de_la_guia();
+    assert!(llamador.contains("pull-requests: read"), "{llamador}");
+    assert_eq!(lint_llamador_carril(&llamador), Vec::<String>::new());
+    let con_lectura = |texto: &str, ancla: &str| {
+        assert!(texto.contains(ancla), "sin {ancla:?}");
+        texto.replacen(ancla, &format!("{ancla}      pull-requests: read\n"), 1)
+    };
+    let ancla = "    permissions:\n      contents: read\n";
+    let casos: [(&str, Vec<String>); 3] = [
+        (
+            "verificacion",
+            lint_github(&con_lectura(
+                &leer(".github/workflows/verificacion.yml"),
+                ancla,
+            )),
+        ),
+        (
+            "revision-ia",
+            lint_revision(&con_lectura(
+                &leer(".github/workflows/revision-ia.yml"),
+                ancla,
+            )),
+        ),
+        (
+            "llamador de revision-ia",
+            lint_llamador_revision(&con_lectura(
+                &bloque_de_la_guia(include_str!("../../docs/ci/revision-ia.md"), "revision-ia"),
+                ancla,
+            )),
+        ),
+    ];
+    for (nombre, errores) in &casos {
+        assert!(
+            errores
+                .iter()
+                .any(|e| e.contains("lectura no admitida: pull-requests")),
+            "{nombre}: {errores:?}"
+        );
+    }
+    for alcance in ["pull-requests", "contents"] {
+        let malo = carril.replacen(
+            "      checks: write\n",
+            &format!("      checks: write\n      {alcance}: write\n"),
+            1,
+        );
+        assert_ne!(malo, carril);
+        let errores = lint_carril(&malo);
+        assert!(
+            errores
+                .iter()
+                .any(|e| e.contains(&format!("escritura fuera de checks: {alcance}"))),
+            "{alcance}: {errores:?}"
+        );
+    }
+}
+
+/// C2 de TASK-237 (T2.2): `workflow_run` por disparador. El llamador de
+/// `carril` cuelga de `verificacion` y `revision-ia`; el de `revision-ia`, solo
+/// de `verificacion` (no de si mismo); otro nombre se rechaza en los dos, y
+/// `carril.yml` sigue sin admitir `workflow_run`.
+#[test]
+fn workflow_run_solo_de_los_disparadores_del_perfil() {
+    let llamador = llamador_de_carril_de_la_guia();
+    let lista = "workflows: [verificacion, revision-ia]";
+    assert!(llamador.contains(lista), "{llamador}");
+    let revision = bloque_de_la_guia(include_str!("../../docs/ci/revision-ia.md"), "revision-ia");
+    assert!(revision.contains("workflows: [verificacion]"), "{revision}");
+    let error = |errores: &[String], e: &str| errores.iter().any(|x| x.contains(e));
+    let malos = [
+        (
+            lint_llamador_revision(&revision.replace(
+                "workflows: [verificacion]",
+                "workflows: [verificacion, revision-ia]",
+            )),
+            "disparador no admitido: revision-ia",
+        ),
+        (
+            lint_llamador_revision(&revision.replace(
+                "workflows: [verificacion]",
+                "workflows: [verificacion, otro]",
+            )),
+            "disparador no admitido: otro",
+        ),
+        (
+            lint_llamador_carril(&llamador.replace(lista, "workflows: [verificacion, otro]")),
+            "disparador no admitido: otro",
+        ),
+        (
+            lint_carril(&leer(".github/workflows/carril.yml").replacen(
+                "on:\n  workflow_call:\n",
+                "on:\n  workflow_run:\n    workflows: [verificacion]\n  workflow_call:\n",
+                1,
+            )),
+            "evento no admitido: workflow_run",
+        ),
+    ];
+    for (errores, esperado) in &malos {
+        assert!(error(errores, esperado), "{esperado}: {errores:?}");
+    }
+}
+
 /// TASK-236: los runs de `carril` del mismo head se encolan sin cancelar el
 /// que corre (su `publicar` corre siempre y publicaria despues del nuevo), y
 /// el token solo esta donde no corre tc2. Vacio si se cumple.
@@ -3981,6 +4454,19 @@ fn forma_del_carril(texto: &str) -> Vec<String> {
         if run.contains("tc2 carril") && token {
             errores.push(format!("token en un paso con tc2 carril: {nombre}"));
         }
+        // M1 de TASK-236, cerrado en TASK-237: un paso que corre tc2 no
+        // lleva el token en ningun valor de `env:`, se llame como se llame.
+        let mut valores = Vec::new();
+        if let Some(e) = paso.get("env") {
+            e.escalares("env", &mut valores);
+        }
+        let token_en_valor = valores.iter().any(|(_, v)| {
+            let n = normalizar(v);
+            n.contains("github.token") || usa_secretos(&n)
+        });
+        if run.contains("tc2 carril") && token_en_valor {
+            errores.push(format!("token en el env de un paso con tc2: {nombre}"));
+        }
         if env.contains(&"GH_TOKEN") && nombre != "Version de tc2" {
             con_token.push(nombre);
             if run.contains("tc2 ") {
@@ -3988,7 +4474,7 @@ fn forma_del_carril(texto: &str) -> Vec<String> {
             }
         }
     }
-    if con_token != ["Firma del approve"] {
+    if con_token != ["Datos de la plataforma"] {
         errores.push(format!("pasos con GH_TOKEN: {con_token:?}"));
     }
     errores
@@ -4001,6 +4487,7 @@ fn el_carril_se_encola_por_head_y_el_token_no_llega_a_tc2() {
     let grupo = "group: carril-${{ github.repository }}-${{ inputs.head-sha }}";
     let tc2_con_token = "          BASE: ${{ inputs.base }}
           RAMA: ${{ inputs.rama }}
+          HEAD_SHA: ${{ inputs.head-sha }}
         run: |
           set -eu
           salida=\"$RUNNER_TEMP/carril\"
@@ -4031,7 +4518,23 @@ fn el_carril_se_encola_por_head_y_el_token_no_llega_a_tc2() {
                 "jq -s . \"$salida/commits.json\"",
                 "tc2 carril --json; jq -s . \"$salida/commits.json\"",
             ),
-            "tc2 en un paso con GH_TOKEN: Firma del approve",
+            "tc2 en un paso con GH_TOKEN: Datos de la plataforma",
+        ),
+        // M1 de TASK-236, cerrado en TASK-237: el token con otro nombre de
+        // variable en un paso que corre tc2.
+        (
+            texto.replace(
+                tc2_con_token,
+                &format!("          TC2_TOKEN_AGENTE: ${{{{ github.token }}}}\n{tc2_con_token}"),
+            ),
+            "token en el env de un paso con tc2: Carril efectivo",
+        ),
+        (
+            texto.replace(
+                tc2_con_token,
+                &format!("          OTRO: ${{{{ secrets.X }}}}\n{tc2_con_token}"),
+            ),
+            "token en el env de un paso con tc2: Carril efectivo",
         ),
     ];
     for (malo, error) in &malos {
@@ -4078,15 +4581,24 @@ fn el_check_carril_falla_cerrado() {
     );
     let dir = std::env::temp_dir().join(format!("xtask-carril-{}", std::process::id()));
     let dir_s = dir.to_string_lossy().replace('\\', "/");
-    let pasos = ["Puertas sin firma", "Firma del approve", "Carril efectivo"]
-        .map(|p| (p, run_del_paso(&texto, "calcular", p)));
+    let pasos = [
+        "Puertas sin firma",
+        "Datos de la plataforma",
+        "Carril efectivo",
+    ]
+    .map(|p| (p, run_del_paso(&texto, "calcular", p)));
     let s1 = "1".repeat(40);
     let s2 = "2".repeat(40);
+    let head = "c".repeat(40);
     // `tc2` de pega: apunta sus argumentos y da la respuesta `n` de la lista;
-    // con `--firma F`, `F` tiene que existir desde `base/` y traer `s1`.
-    // `gh` de pega: apunta lo que pide y da un commit con la forma de
-    // `commit_api` de `crates/tc2/tests/carril.rs`.
-    let calcular = |respuestas: &[(&str, u8)], rama: &str| -> Corrida {
+    // con `--firma F`, `F` tiene que existir desde `base/` y traer `s1`; con
+    // `--revision F`, traer un check `revision-ia`; con `--reviews F`, una
+    // review `APPROVED`, y `--head` tiene que ser el head (TASK-237).
+    // `gh` de pega: apunta lo que pide y responde con la forma de
+    // `commit_api`, `check_run` y `review_api` de
+    // `crates/tc2/tests/carril.rs` (si cambian, cambian los dos); con
+    // `cae`, falla (la API caida).
+    let calcular_con = |respuestas: &[(&str, u8)], rama: &str, pr: &str, cae: &str| -> Corrida {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("base")).unwrap_or_else(|e| panic!("{e}"));
         let salida = format!("{dir_s}/salida.txt");
@@ -4101,20 +4613,31 @@ fn el_check_carril_falla_cerrado() {
 git() { :; }
 tc2() {
   printf '%s\\n' \"$*\" >> '@DIR@/llamadas.txt'
-  f=; ant=
-  for a in \"$@\"; do if [ \"$ant\" = --firma ]; then f=$a; fi; ant=$a; done
+  f=; r=; v=; h=; ant=
+  for a in \"$@\"; do
+    case \"$ant\" in --firma) f=$a ;; --revision) r=$a ;; --reviews) v=$a ;; --head) h=$a ;; esac
+    ant=$a
+  done
   if [ -n \"$f\" ] && { [ ! -f \"$f\" ] || ! grep -q '@S1@' \"$f\"; }; then return 97; fi
+  if [ -n \"$r\" ] && { [ ! -f \"$r\" ] || ! grep -q 'revision-ia' \"$r\"; }; then return 97; fi
+  if [ -n \"$v\" ] && { [ ! -f \"$v\" ] || ! grep -q 'APPROVED' \"$v\" || [ \"$h\" != '@HEAD@' ]; }; then return 97; fi
   case $(( $(wc -l < '@DIR@/llamadas.txt') )) in
 @CASOS@  *) return 98 ;;
   esac
 }
 gh() {
   printf '%s\\n' \"$*\" >> '@DIR@/gh.txt'
-  printf '{\"sha\":\"%s\",\"commit\":{\"verification\":{\"verified\":true,\"reason\":\"valid\"}},\"committer\":{\"login\":\"ana\",\"id\":1001,\"type\":\"User\"}}\\n' \"${4##*/}\"
+  if [ -n \"${GH_CAE:-}\" ]; then return 1; fi
+  case \"$4\" in
+    */check-runs) printf '{\"total_count\":1,\"check_runs\":[{\"id\":10,\"name\":\"revision-ia\",\"status\":\"completed\",\"conclusion\":\"success\",\"head_sha\":\"@HEAD@\",\"app\":{\"id\":5846307}}]}\\n' ;;
+    */reviews) printf '[{\"id\":1,\"user\":{\"login\":\"beto\",\"id\":1002,\"type\":\"User\"},\"state\":\"APPROVED\",\"commit_id\":\"@HEAD@\"}]\\n' ;;
+    *) printf '{\"sha\":\"%s\",\"commit\":{\"verification\":{\"verified\":true,\"reason\":\"valid\"}},\"committer\":{\"login\":\"ana\",\"id\":1001,\"type\":\"User\"}}\\n' \"${4##*/}\" ;;
+  esac
 }
 "
         .replace("@DIR@", &dir_s)
         .replace("@S1@", &s1)
+        .replace("@HEAD@", &head)
         .replace("@CASOS@", &casos);
         // El jq.exe de Windows escribe CRLF salvo con `-b`; en el runner, LF.
         let pega = if cfg!(windows) {
@@ -4129,10 +4652,12 @@ gh() {
                 &[
                     ("RUNNER_TEMP", dir_s.as_str()),
                     ("GITHUB_OUTPUT", salida.as_str()),
-                    ("HEAD_SHA", "abc123"),
+                    ("HEAD_SHA", head.as_str()),
                     ("BASE", "develop"),
                     ("RAMA", rama),
                     ("REPO", "o/r"),
+                    ("PR", pr),
+                    ("GH_CAE", cae),
                     ("GH_TOKEN", "x"),
                 ],
             );
@@ -4149,6 +4674,7 @@ gh() {
             caida,
         }
     };
+    let calcular = |respuestas: &[(&str, u8)], rama: &str| calcular_con(respuestas, rama, "7", "");
     let ok = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":[],"puertas":"ok"}}"#;
     let sin_tarea = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":["tarea-no-leida:no-existe"],"puertas":"ok"}}"#;
     let rechazada = r#"{"comando":"carril","resultado":"rechazada","claves":{"motivo":"formato"},"diagnostico":"no vale"}"#;
@@ -4318,22 +4844,157 @@ gh() {
             c.llamadas
         );
     }
+    // TASK-237: con `pide`, «Datos de la plataforma» lee lo pedido y la
+    // segunda pasada lo lleva por ruta absoluta (una sola segunda pasada).
+    let pide = |faltas: &[&str], aprobaciones: &[&str], pide: &[&str]| -> String {
+        let lista = pide
+            .iter()
+            .map(|x| format!("\"{x}\""))
+            .collect::<Vec<_>>()
+            .join(",");
+        puerta(faltas, aprobaciones).replace(
+            r#""motivo":"puerta""#,
+            &format!(r#""motivo":"puerta","pide":[{lista}]"#),
+        )
+    };
+    let con_revision = ok.replace(
+        r#""puertas":"ok""#,
+        r#""puertas":"ok","revision":"10","revisor":"5846307""#,
+    );
     let c = calcular(
         &[
             (
-                &puerta(&["falta:firma-sin-leer", "falta:d6a-sin-imponer"], &[&s1]),
+                &pide(&["falta:revision-ia-sin-leer"], &[], &["revision"]),
                 3,
             ),
-            (&puerta(&["falta:d6a-sin-imponer"], &[]), 3),
+            (&con_revision, 0),
         ],
+        "hotfix/task-001-x",
+    );
+    let segunda = c.llamadas.lines().nth(1).unwrap_or_default();
+    assert!(
+        exito(&c)
+            && c.gh
+                == format!(
+                    "api --method GET repos/o/r/commits/{head}/check-runs -f check_name=revision-ia -f filter=all -f per_page=100\n"
+                )
+            && segunda.contains(&format!("--revision {dir_s}/carril/revision.json"))
+            && !segunda.contains("--reviews")
+            && c.salida.contains("revision=10\nrevisor=5846307\n"),
+        "{c:?}",
+        c = (&c.salida, &c.llamadas, &c.gh, &c.caida)
+    );
+    // Firma, revision y reviews a la vez: los tres ficheros en la misma
+    // segunda pasada, y las reviews con el head.
+    let c = calcular(
+        &[
+            (
+                &pide(
+                    &[
+                        "falta:revision-ia-sin-leer",
+                        "falta:d6a-sin-leer",
+                        "falta:firma-sin-leer",
+                    ],
+                    &[&s1],
+                    &["revision", "reviews"],
+                ),
+                3,
+            ),
+            (ok, 0),
+        ],
+        "hotfix/task-001-x",
+    );
+    let segunda = c.llamadas.lines().nth(1).unwrap_or_default();
+    assert!(
+        exito(&c)
+            && c.gh
+                .contains("api --method GET repos/o/r/pulls/7/reviews -f per_page=100\n")
+            && c.gh.lines().count() == 3
+            && segunda.contains(&format!("--firma {dir_s}/carril/firmas.json"))
+            && segunda.contains(&format!("--revision {dir_s}/carril/revision.json"))
+            && segunda.contains(&format!(
+                "--reviews {dir_s}/carril/reviews.json --head {head}"
+            ))
+            && c.llamadas.lines().count() == 2,
+        "{c:?}",
+        c = (&c.salida, &c.llamadas, &c.gh, &c.caida)
+    );
+    // TD.2: un `pr` que no son digitos tira el paso sin llamar a `gh`; sin
+    // `pr` (un llamador viejo) no se leen las reviews y D6a sigue sin leer:
+    // rojo, nunca verde.
+    let d6a_sin_leer = pide(&["falta:d6a-sin-leer"], &[], &["reviews"]);
+    for malo in ["01a", "1;touch pwned", "0"] {
+        let c = calcular_con(&[(&d6a_sin_leer, 3), (ok, 0)], "fix/task-001-x", malo, "");
+        assert!(
+            c.caida
+                .as_deref()
+                .is_some_and(|e| e.starts_with("Datos de la plataforma"))
+                && c.gh.is_empty()
+                && !dir.join("pwned").exists()
+                && !dir.join("base/pwned").exists(),
+            "{malo}: {:?} / {}",
+            c.caida,
+            c.gh
+        );
+    }
+    let c = calcular_con(&[(&d6a_sin_leer, 3), (ok, 0)], "fix/task-001-x", "", "");
+    assert!(
+        rojo(&c)
+            && c.gh.is_empty()
+            && c.llamadas.lines().count() == 1
+            && c.salida
+                .contains("titulo=carril: puertas (falta:d6a-sin-leer)\n"),
+        "{c:?}",
+        c = (&c.salida, &c.llamadas, &c.gh, &c.caida)
+    );
+    // Un dato pedido fuera de la lista cerrada tira el primer paso.
+    let c = calcular(
+        &[(&pide(&["falta:x"], &[], &["otra;cosa"]), 3), (ok, 0)],
         "fix/task-001-x",
     );
     assert!(
-        rojo(&c)
-            && c.salida
-                .contains("titulo=carril: puertas (falta:d6a-sin-imponer)\n"),
-        "{}",
-        c.salida
+        c.caida
+            .as_deref()
+            .is_some_and(|e| e.starts_with("Puertas sin firma"))
+            && c.gh.is_empty(),
+        "{:?}",
+        c.caida
+    );
+    // C3.2: con la API caida (o cualquier motivo) un hotfix sin
+    // `revision.json` nunca da verde: el paso cae y `publicar` da rojo.
+    let c = calcular_con(
+        &[
+            (
+                &pide(&["falta:revision-ia-sin-leer"], &[], &["revision"]),
+                3,
+            ),
+            (ok, 0),
+        ],
+        "hotfix/task-001-x",
+        "7",
+        "1",
+    );
+    assert!(
+        c.caida
+            .as_deref()
+            .is_some_and(|e| e.starts_with("Datos de la plataforma"))
+            && !c.salida.contains("conclusion=success")
+            && c.llamadas.lines().count() == 1,
+        "{c:?}",
+        c = (&c.salida, &c.llamadas, &c.gh, &c.caida)
+    );
+    // `revision` o `revisor` que no son digitos tiran «Carril efectivo».
+    let malo = ok.replace(
+        r#""puertas":"ok""#,
+        r#""puertas":"ok","revision":"1;x","revisor":"5846307""#,
+    );
+    let c = calcular(&[(&malo, 0)], "fix/task-001-x");
+    assert!(
+        c.caida
+            .as_deref()
+            .is_some_and(|e| e.starts_with("Carril efectivo")),
+        "{:?}",
+        c.caida
     );
 
     let publicar = run_del_paso(&texto, "publicar", "Publicar el check carril");
@@ -4350,6 +5011,8 @@ gh() {
                 ("TITULO", ""),
                 ("RESUMEN", ""),
                 ("MOTIVO", motivo),
+                ("REVISION", ""),
+                ("REVISOR", ""),
                 ("EJECUCION", "https://x"),
             ],
         )
@@ -4398,5 +5061,121 @@ gh() {
         r.as_ref().is_err_and(|e| e.contains("conclusion=failure")),
         "un motivo nunca da verde: {r:?}"
     );
+
+    // TASK-237: la relectura de `revision-ia` antes de publicar. `gh` de
+    // pega: el GET da `pagina` (o falla con `fallo`) y apunta lo que pide;
+    // el POST se ve en la salida. Se mira el `conclusion=` del POST.
+    let log = dir.join("gh-publicar.txt");
+    let log_s = log.to_string_lossy().replace('\\', "/");
+    let relee = |conclusion: &str, revision: &str, pagina: &str| {
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::remove_file(&log);
+        let script = format!(
+            "gh() {{ echo \"gh $*\" >> '{log_s}'; if [ \"$3\" = GET ]; then [ \"$PAGINA\" != fallo ] || return 1; printf '%s' \"$PAGINA\"; return 0; fi; echo \"gh $*\"; echo \"gh $*\" >&2; }}\n{publicar}"
+        );
+        let script = if cfg!(windows) {
+            format!("jq() {{ command jq -b \"$@\"; }}\n{script}")
+        } else {
+            script
+        };
+        let r = bash(
+            &script,
+            &[
+                ("REPO", "o/r"),
+                ("HEAD_SHA", head.as_str()),
+                ("RESULTADO", "success"),
+                ("CONCLUSION", conclusion),
+                ("TITULO", "carril: fix"),
+                ("RESUMEN", "r"),
+                ("MOTIVO", ""),
+                ("REVISION", revision),
+                ("REVISOR", "5846307"),
+                ("EJECUCION", "https://x"),
+                ("PAGINA", pagina),
+            ],
+        );
+        let pedido = std::fs::read_to_string(&log).unwrap_or_default();
+        let salida = match r {
+            Ok(s) | Err(s) => s,
+        };
+        (salida, pedido)
+    };
+    let check = |id: u64, app: u64| {
+        format!(
+            r#"{{"id":{id},"name":"revision-ia","status":"completed","conclusion":"success","app":{{"id":{app}}}}}"#
+        )
+    };
+    let pagina = |checks: &[String]| {
+        format!(
+            r#"{{"total_count":{},"check_runs":[{}]}}"#,
+            checks.len(),
+            checks.join(",")
+        )
+    };
+    let relectura = format!(
+        "gh api --method GET repos/o/r/commits/{head}/check-runs -f check_name=revision-ia -f filter=all -f per_page=100\n"
+    );
+    let post = format!("-f head_sha={head} ");
+    for (caso, texto, verde, titulo) in [
+        ("el mismo", pagina(&[check(10, 5_846_307)]), true, ""),
+        (
+            "uno viejo y el mismo",
+            pagina(&[check(9, 5_846_307), check(10, 5_846_307)]),
+            true,
+            "",
+        ),
+        (
+            "otro mas nuevo de otra App",
+            pagina(&[check(10, 5_846_307), check(11, 15_368)]),
+            true,
+            "",
+        ),
+        (
+            "otro mas nuevo de esa App",
+            pagina(&[check(11, 5_846_307), check(10, 5_846_307)]),
+            false,
+            "revision-ia cambio durante el calculo",
+        ),
+        (
+            "el GET falla",
+            "fallo".to_owned(),
+            false,
+            "no se pudo releer revision-ia",
+        ),
+        (
+            "pagina incompleta",
+            pagina(&[check(10, 5_846_307)]).replace("\"total_count\":1", "\"total_count\":150"),
+            false,
+            "no se pudo releer revision-ia",
+        ),
+        (
+            "no es json",
+            "<html>".to_owned(),
+            false,
+            "no se pudo releer revision-ia",
+        ),
+    ] {
+        let (salida, pedido) = relee("success", "10", &texto);
+        let esperado = if verde {
+            "conclusion=success"
+        } else {
+            "conclusion=failure"
+        };
+        assert!(
+            pedido.starts_with(&relectura)
+                && salida.contains(esperado)
+                && salida.contains(&post)
+                && salida.contains(titulo),
+            "{caso}: {salida} / {pedido}"
+        );
+    }
+    // Sin `revision` (no es un hotfix) o con un rojo calculado, no relee.
+    for (conclusion, revision) in [("success", ""), ("failure", "10")] {
+        let (_, pedido) = relee(conclusion, revision, &pagina(&[check(11, 5_846_307)]));
+        assert!(
+            !pedido.contains("--method GET"),
+            "{conclusion}/{revision}: {pedido}"
+        );
+    }
     let _ = std::fs::remove_dir_all(&dir);
 }
