@@ -3998,6 +3998,17 @@ fn el_check_carril_falla_cerrado() {
         s.contains("conclusion=failure\n"),
         "tarea de la rama sin leer: {s}"
     );
+    // TASK-238: las ramas chore (y las de subtarea con letra) tambien son de
+    // tarea; con `ok` no se ve, porque da `success` aunque el regex no case.
+    // La lista va a mano (xtask no depende de tc2); la ata a `TIPOS` el lint
+    // de `crates/tc2/tests/carril.rs`.
+    for rama in ["chore/task-999-x", "chore/task-999a-x"] {
+        let s = calcular(sin_tarea, 0, rama);
+        assert!(
+            s.contains("conclusion=failure\n"),
+            "tarea de la rama {rama} sin leer: {s}"
+        );
+    }
     let s = calcular(rechazada, 3, "fix/task-001-x");
     assert!(
         s.contains("conclusion=failure\n") && s.contains("formato: no vale"),

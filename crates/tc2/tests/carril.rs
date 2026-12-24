@@ -10,6 +10,9 @@
 //! fixture y la firma de plataforma como JSON de fixture):
 //! - C1: rojo sin el approve vigente del plan o sin firma que valga.
 //! - C2: verde con las puertas cumplidas; sin plan o sin `--base`, tambien.
+//!
+//! TASK-238: lint de los regex de rama de tarea de los workflows y de
+//! `docs/ci/carril.md` contra `tc2::tarea::TIPOS`.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -748,4 +751,131 @@ fn approve_de_hito_solo_avala_a_las_tareas_del_lote() {
         assert_eq!(codigo, Some(3), "{tarea}: {v}");
         assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{tarea}: {v}");
     }
+}
+
+/// Tipos con rama de tarea: `TIPOS` sin `release`, ordenados. `release` no
+/// tiene rama de tarea: `tc2 start` la rechaza con `tipo-release`
+/// (`toma/mod.rs`), asi que no se copia a ciegas.
+fn tipos_de_rama_de_tarea() -> Vec<&'static str> {
+    let mut v: Vec<&str> = tc2::tarea::TIPOS
+        .iter()
+        .copied()
+        .filter(|t| *t != "release")
+        .collect();
+    v.sort_unstable();
+    v
+}
+
+/// Lee un fichero del repo, sin CRLF.
+fn del_repo(ruta: &str) -> String {
+    let p = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(ruta);
+    std::fs::read_to_string(&p)
+        .unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+        .replace("\r\n", "\n")
+}
+
+/// Alternancia de tipos de un `(a|b|...)`, ordenada.
+fn alternancia(alt: &str) -> Vec<&str> {
+    let mut v: Vec<&str> = alt.split('|').collect();
+    v.sort_unstable();
+    v
+}
+
+/// Parte una linea de extraccion rama -> tarea en `(alternancia, grupo_id)`;
+/// falla si no tiene exactamente la forma esperada.
+fn regex_de_rama<'a>(fichero: &str, linea: &'a str) -> (&'a str, &'a str) {
+    let forma = "id=$(printf '%s' \"$RAMA\" | sed -nE 's#^(ALT)/task-(ID)-.*#TASK-\\2#p')";
+    let resto = linea
+        .strip_prefix("id=$(printf '%s' \"$RAMA\" | sed -nE 's#^(")
+        .and_then(|r| r.strip_suffix(")-.*#TASK-\\2#p')"))
+        .unwrap_or_else(|| panic!("{fichero}: linea con /task- sin la forma `{forma}`: {linea}"));
+    resto
+        .split_once(")/task-(")
+        .unwrap_or_else(|| panic!("{fichero}: sin `)/task-(`: {linea}"))
+}
+
+/// TASK-238 C1 y C2: toda linea con `/task-` de `.github/workflows/*.yml` es
+/// la extraccion rama -> tarea, esta donde se espera (1 en `carril.yml`, 2 en
+/// `revision-ia.yml`, 0 en el resto), las tres son identicas, llevan el
+/// sufijo de troceo y su alternancia es `TIPOS` salvo `release`.
+#[test]
+fn los_regex_de_rama_de_tarea_cubren_los_tipos_salvo_release() {
+    let esperados = tipos_de_rama_de_tarea();
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.github/workflows");
+    let mut ficheros: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+        .map(|e| e.unwrap_or_else(|e| panic!("{e}")).path())
+        .filter(|p| p.extension().is_some_and(|x| x == "yml"))
+        .collect();
+    ficheros.sort();
+    assert!(!ficheros.is_empty(), "sin workflows en {}", dir.display());
+    let mut lineas: Vec<String> = Vec::new();
+    for p in &ficheros {
+        let nombre = p
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let texto = std::fs::read_to_string(p)
+            .unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+            .replace("\r\n", "\n");
+        let propias: Vec<&str> = texto
+            .lines()
+            .map(str::trim)
+            .filter(|l| l.contains("/task-"))
+            .collect();
+        let esperado = match nombre.as_str() {
+            "carril.yml" => 1,
+            "revision-ia.yml" => 2,
+            _ => 0,
+        };
+        assert_eq!(
+            propias.len(),
+            esperado,
+            "{nombre}: lineas con /task- (extraccion rama -> tarea): {propias:#?}"
+        );
+        for l in propias {
+            let (alt, id) = regex_de_rama(&nombre, l);
+            assert_eq!(
+                id, "[0-9]{3,}[a-z]?",
+                "{nombre}: grupo del id sin el sufijo de troceo `[a-z]?`: {l}"
+            );
+            assert_eq!(
+                alternancia(alt),
+                esperados,
+                "{nombre}: la alternancia de tipos no es TIPOS salvo release: {l}"
+            );
+            lineas.push(l.to_owned());
+        }
+    }
+    assert_eq!(lineas.len(), 3, "{lineas:#?}");
+    assert!(
+        lineas.iter().all(|l| *l == lineas[0]),
+        "las tres extracciones rama -> tarea no son identicas: {lineas:#?}"
+    );
+}
+
+/// TASK-238 C1: `docs/ci/carril.md` nombra una sola vez la lista de tipos de
+/// rama de tarea, `` `(a|b|...)/task-NNN-...` ``, y es `TIPOS` salvo
+/// `release`.
+#[test]
+fn la_doc_del_carril_nombra_los_tipos_de_rama_de_tarea() {
+    let esperados = tipos_de_rama_de_tarea();
+    let doc = del_repo("docs/ci/carril.md");
+    let cola = ")/task-NNN-...`";
+    let total = doc.matches("/task-NNN-...`").count();
+    assert_eq!(total, 1, "fragmentos `.../task-NNN-...` en la doc: {total}");
+    let (antes, _) = doc
+        .split_once(cola)
+        .unwrap_or_else(|| panic!("la doc no tiene `(...){cola}"));
+    let alt = antes
+        .rsplit_once("`(")
+        .map(|(_, a)| a)
+        .unwrap_or_else(|| panic!("la doc no abre la lista con `(`"));
+    assert_eq!(
+        alternancia(alt),
+        esperados,
+        "la lista de la doc no es TIPOS salvo release: `({alt}{cola}"
+    );
 }
