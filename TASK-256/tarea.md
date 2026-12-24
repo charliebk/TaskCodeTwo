@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "media"
 carril: "fix"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-256-fricciones-del-ciclo-halladas-en-las"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M03", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:permiso", "puertas-seguridad:palabra:token", "puertas-seguridad:palabra:workflow"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M03"], senales: ["puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:permiso", "puertas-seguridad:palabra:token", "puertas-seguridad:palabra:workflow"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-24T20:00:14Z"
-  nivel: "repo"
-  n: 270
-  por_fase: {implementacion: [45, 71], rondas: [0, 41], cierre: [37, 64]}
-  total: [98, 152]
+  calculada: "2026-12-24T21:46:34Z"
+  nivel: "carril+complejidad"
+  n: 9
+  por_fase: {implementacion: [90, 107], rondas: [0, 0], cierre: [73, 90]}
+  total: [141, 180]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -56,3 +56,4 @@ Corregir las fricciones 37 a 41 de la lista de hallazgos para la 210, encontrada
 |---|---|---|---|---|
 | 2026-12-24T20:00:36Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T20:28:39Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-24T21:46:34Z | start | automatico | agente | 0.1.0-rc.1 |
