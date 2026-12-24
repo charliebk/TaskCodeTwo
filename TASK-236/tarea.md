@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguimiento-h7"]
 complejidad: "media"
 carril: "riesgo-alto"
-estado: "en-curso"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "fix/task-236-check-carril-parte-b-paso-calcular"
@@ -65,3 +65,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | 2026-12-24T02:47:52Z | reanudar | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T02:48:01Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T03:02:25Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T10:32:54Z | replanificar | automatico | agente | 0.1.0-rc.1 |
