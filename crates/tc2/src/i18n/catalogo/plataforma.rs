@@ -351,8 +351,8 @@ crate::i18n::textos! {
 
     // --- aplicar-puertas (TASK-118) ---
     LEER_REVISION_NO_SOPORTADA {
-        es: "esta plataforma no publica el check revision-ia (la revision IA en CI solo existe en GitHub): no hay informe que leer",
-        en: "this platform does not publish the revision-ia check (AI review in CI only exists on GitHub): there is no report to read",
+        es: "esta plataforma no implementa la lectura del check revision-ia: no hay informe que leer",
+        en: "this platform does not implement reading the revision-ia check: there is no report to read",
     }
     ESPEJO_NO_SOPORTADO {
         es: "esta plataforma no tiene el espejo del tablero en issues (F8-4): el tablero sigue en tc2 board",
@@ -367,8 +367,8 @@ crate::i18n::textos! {
         en: "this platform does not expose the arbol= line of the verificacion check via the API (on GitLab it lives in the artifact and nobody reads it): there are no repeated CI minutes to measure",
     }
     PR_MERGEADO_NO_SOPORTADA {
-        es: "esta plataforma no publica el check revision-ia (la revision IA en CI solo existe en GitHub): finish no puede comprobar la revision del merge hecho a mano",
-        en: "this platform does not publish the revision-ia check (AI review in CI only exists on GitHub): finish cannot check the review of the merge done by hand",
+        es: "esta plataforma no implementa la busqueda del PR mergeado: finish no puede comprobar la revision del merge hecho a mano",
+        en: "this platform does not implement finding the merged PR: finish cannot check the review of the merge done by hand",
     }
     SIN_PR_MERGEADO {
         es: "no hay ningun PR del propio repo de la rama {rama} contra {base} mergeado con el commit {merge}: finish no sabe de que PR leer el check revision-ia",
@@ -385,6 +385,10 @@ crate::i18n::textos! {
     RAW_DETAILS_REVISION {
         es: "el raw_details de una anotacion del check revision-ia, que no es un hallazgo de tc2 hallazgos veredicto",
         en: "the raw_details of a revision-ia check annotation, which is not a finding from tc2 hallazgos veredicto",
+    }
+    REVISION_GITLAB_SIN_TITULO {
+        es: "la description del status revision-ia, que no es un titulo de tc2 hallazgos veredicto que case con su estado (en GitLab solo se lee un verde sin hallazgos o una revision incompleta)",
+        en: "the description of the revision-ia status, which is not a tc2 hallazgos veredicto title matching its state (on GitLab only a green verdict without findings or an incomplete review is read)",
     }
     APLICAR_NO_SOPORTADA {
         es: "esta plataforma no admite aplicar las puertas desde tc2: aplicalas a mano con la propuesta de tc2 init --json",

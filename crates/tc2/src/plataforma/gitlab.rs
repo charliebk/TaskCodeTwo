@@ -24,9 +24,9 @@ use super::operaciones::{
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Objetivo, Origenes, Puerta};
 use super::{
-    Clave, Creada, EstadoPuerta, FalloLectura, Firma, ModeloPuertas, Paso, Personas, PlanObservado,
-    Plataforma, PrAbierto, Proveedor, PuertasLeidas, ReglasLeidas, TierGitLab, Usuario,
-    aplicar_en_lote,
+    Clave, Creada, EstadoPuerta, FalloLectura, Firma, LEER_REVISION, ModeloPuertas, PR_MERGEADO,
+    Paso, Personas, PlanObservado, Plataforma, PrAbierto, Proveedor, PuertasLeidas, ReglasLeidas,
+    RevisionPublicada, TierGitLab, Usuario, aplicar_en_lote,
 };
 use crate::contrato::{Informe, Resultado, corto};
 use crate::git::es_sha;
@@ -110,9 +110,12 @@ enum Endpoint<'a> {
     Usuario,
     Mr(u64),
     MrConDivergencia(u64),
-    MrsAbiertos {
+    /// MR de `rama` contra `base` en `estado` (`opened` para `abrir-pr`,
+    /// `merged` para `pr-mergeado`, TASK-214).
+    MrsDeRama {
         rama: &'a str,
         base: &'a str,
+        estado: &'static str,
     },
     TodosLosMrsAbiertos,
     CommitsEntre {
@@ -152,10 +155,10 @@ impl Endpoint<'_> {
                 Metodo::Get,
                 format!("{p}/merge_requests/{n}?include_diverged_commits_count=true"),
             ),
-            Self::MrsAbiertos { rama, base } => (
+            Self::MrsDeRama { rama, base, estado } => (
                 Metodo::Get,
                 format!(
-                    "{p}/merge_requests?source_branch={}&target_branch={}&state=opened&per_page=100",
+                    "{p}/merge_requests?source_branch={}&target_branch={}&state={estado}&per_page=100",
                     codificar(rama),
                     codificar(base)
                 ),
@@ -260,13 +263,19 @@ struct MrApi {
     source_branch: String,
 }
 
-/// Un MR de la lista de abiertos. `draft` desde GitLab 14; antes,
-/// `work_in_progress` (que sigue saliendo, obsoleto).
+/// Un MR de una lista (abiertos o mergeados de una rama). `draft` desde
+/// GitLab 14; antes, `work_in_progress` (que sigue saliendo, obsoleto).
+/// `merge_commit_sha` es nulo si el MR no se mergeo con merge commit
+/// (fast-forward, o mergeado por `git push`).
 #[derive(Deserialize)]
 struct MrListaApi {
     iid: u64,
     source_branch: String,
     target_branch: String,
+    #[serde(default)]
+    state: String,
+    #[serde(default)]
+    merge_commit_sha: Option<String>,
     #[serde(default)]
     sha: Option<String>,
     #[serde(default)]
@@ -320,6 +329,19 @@ struct EstadoApi {
     name: String,
     status: String,
     author: AutorApi,
+    /// En `revision-ia`, el titulo de `tc2 hallazgos veredicto` (TASK-214).
+    #[serde(default)]
+    description: Option<String>,
+}
+
+/// El ultimo estado (mayor `id`) de nombre `nombre` que publico `origen`:
+/// `author.id` es el sustituto de G09 (F1-13, decision 6). La misma regla
+/// en `estado-puertas` y en `leer-revision`.
+fn ultimo_estado<'a>(estados: &'a [EstadoApi], nombre: &str, origen: u64) -> Option<&'a EstadoApi> {
+    estados
+        .iter()
+        .filter(|e| e.name == nombre && e.author.id == origen)
+        .max_by_key(|e| e.id)
 }
 
 #[derive(Deserialize)]
@@ -501,7 +523,11 @@ impl GitLab {
 
 impl AbrePr for GitLab {
     fn abierto(&self, rama: &str, base: &str) -> Paso<Option<u64>> {
-        let (_, ruta) = self.ep(&Endpoint::MrsAbiertos { rama, base });
+        let (_, ruta) = self.ep(&Endpoint::MrsDeRama {
+            rama,
+            base,
+            estado: "opened",
+        });
         let mrs: Vec<MrApi> =
             self.con
                 .leer_paginas(ABRIR_PR, Rol::Agente, PERMISO_LECTURA, ruta, |c| {
@@ -786,6 +812,93 @@ impl Plataforma for GitLab {
         operaciones::abrir_pr(self, rama, base, titulo, cuerpo)
     }
 
+    /// `leer-revision` en GitLab (adenda de TASK-214 a F1-13): el ultimo
+    /// status `revision-ia` que publico `origen` en el head del MR. Un status
+    /// no tiene anotaciones: el titulo de `tc2 hallazgos veredicto` va en
+    /// `description` y se valida con los aceptados vacios, asi que solo se
+    /// lee un `verde` sin hallazgos o un `incompleta`; cualquier otro, o un
+    /// `success` sin titulo, falla cerrado (nunca un verde desde `status`).
+    fn leer_revision(&self, rol: Rol, pr: u64, origen: u64) -> Paso<RevisionPublicada> {
+        let op = LEER_REVISION;
+        sin_revisor(op, rol)?;
+        let m: MrApi = self
+            .con
+            .leer(op, rol, PERMISO_LECTURA, self.ep(&Endpoint::Mr(pr)))?;
+        let sha = m.sha.unwrap_or_default();
+        if !es_sha(&sha) {
+            return Err(self.con.invalida_por(op, &t::RAMA_BASE_O_SHA));
+        }
+        let (_, ruta) = self.ep(&Endpoint::Estados(&sha));
+        let estados: Vec<EstadoApi> =
+            self.con
+                .leer_paginas(op, rol, PERMISO_LECTURA, ruta, |c| self.con.parsear(op, c))?;
+        // La misma regla que `estado-puertas`, y solo si ya termino (la de
+        // GitHub: `esperando motivo=sin-check` mientras corre).
+        let leido = ultimo_estado(&estados, "revision-ia", origen)
+            .filter(|e| estado_check(&e.status) != EstadoCheck::Pendiente);
+        let Some(e) = leido else {
+            return Err(Informe::nuevo(op, Resultado::Esperando)
+                .con("pr", pr.to_string())
+                .con("motivo", "sin-check")
+                .diagnostico(
+                    Mensaje::nuevo(&t::REVISION_SIN_CHECK)
+                        .con("pr", pr.to_string())
+                        .con("origen", origen.to_string())
+                        .con("sha", corto(&sha)),
+                ));
+        };
+        // El vocabulario de la conclusion de GitHub: `cancelled` no es la de
+        // ningun dictamen y falla igual que alli.
+        let conclusion = match e.status.as_str() {
+            "success" => "success",
+            "failed" => "failure",
+            _ => "cancelled",
+        }
+        .to_owned();
+        let titulo = e.description.clone().unwrap_or_default();
+        let aceptados = crate::hallazgos::aceptados_de_check(&titulo, &conclusion, &[])
+            .map_err(|_| self.con.invalida_por(op, &t::REVISION_GITLAB_SIN_TITULO))?;
+        Ok(RevisionPublicada {
+            sha,
+            conclusion,
+            titulo,
+            resumen: String::new(),
+            aceptados,
+        })
+    }
+
+    /// `pr-mergeado` en GitLab (adenda de TASK-214 a F1-13): el `iid` del
+    /// unico MR del propio proyecto de `rama` contra `base`, en `merged`, con
+    /// `merge` como `merge_commit_sha`. Un MR mergeado sin merge commit
+    /// (fast-forward, o por `git push`) no casa: falla cerrado.
+    fn pr_mergeado(&self, rol: Rol, rama: &str, base: &str, merge: &str) -> Paso<u64> {
+        let op = PR_MERGEADO;
+        sin_revisor(op, rol)?;
+        if !rama_valida(rama) || !rama_valida(base) {
+            return Err(self.con.invalida_por(op, &t::RAMA_NO_VALIDA));
+        }
+        let (_, ruta) = self.ep(&Endpoint::MrsDeRama {
+            rama,
+            base,
+            estado: "merged",
+        });
+        let mrs: Vec<MrListaApi> = self
+            .con
+            .leer_paginas(op, rol, PERMISO_LECTURA, ruta, |c| self.con.parsear(op, c))?;
+        let candidatos: Vec<u64> = mrs
+            .into_iter()
+            .filter(|m| {
+                m.source_project_id == m.target_project_id
+                    && m.state == "merged"
+                    && m.source_branch == rama
+                    && m.target_branch == base
+                    && m.merge_commit_sha.as_deref() == Some(merge)
+            })
+            .map(|m| m.iid)
+            .collect();
+        operaciones::unico_mergeado(op, &candidatos, (rama, base, merge))
+    }
+
     fn estado_puertas(&self, rol: Rol, pr: u64, modelo: &ModeloPuertas) -> Informe {
         let op = puertas::ESTADO_PUERTAS;
         if let Err(i) = entrada_estado(rol, || self.exigir_persona(op)) {
@@ -870,7 +983,7 @@ impl Plataforma for GitLab {
             return puertas::rechazada_por_config(pr, "G01", &t::ARREGLO_RAMA_PROTEGIDA_GITLAB);
         }
         let (_, ruta) = self.ep(&Endpoint::Estados(&m.sha));
-        let mut estados: Vec<EstadoApi> =
+        let estados: Vec<EstadoApi> =
             match self
                 .con
                 .leer_paginas(op, rol, PERMISO_LECTURA, ruta, |c| self.con.parsear(op, c))
@@ -878,17 +991,12 @@ impl Plataforma for GitLab {
                 Ok(v) => v,
                 Err(i) => return i,
             };
-        // De cada nombre cuenta el ultimo estado (por id) que publico su
-        // origen: `author.id` es el sustituto de G09 (F1-13, decision 6).
-        estados.sort_by_key(|e| e.id);
+        // De cada nombre cuenta el ultimo estado que publico su origen.
         let checks = modelo
             .checks
             .iter()
             .map(|(nombre, origen)| {
-                let estado = estados
-                    .iter()
-                    .rev()
-                    .find(|e| &e.name == nombre && e.author.id == *origen)
+                let estado = ultimo_estado(&estados, nombre, *origen)
                     .map_or(EstadoCheck::Pendiente, |e| estado_check(&e.status));
                 (nombre.clone(), estado)
             })
