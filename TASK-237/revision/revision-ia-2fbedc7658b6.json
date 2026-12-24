@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "tarea": "TASK-237",
+  "pr": 37,
+  "sha": "2fbedc7658b631c814d6d85a060e8fcf3c245c16",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 1,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "docs/ci/carril.md",
+        "linea": 183,
+        "descripcion": "El router pr-de-revision elige [0] entre los PR a main con ese head sin filtrar head.repo, y base-unica en ese camino usa HEAD_REPO=repo: un PR de fork con el mismo SHA aporta la rama (la tarea y su carril declarado) y el numero de PR del recalculo, y puede bajar el carril efectivo y dar verde al check carril del SHA que comparte el PR legitimo.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Extraer el run: de 'PR del run de revision-ia' de docs/ci/carril.md y anteponer un gh de pega cuyo GET pulls devuelve [#9 head.sha=aaaa..., head.ref=hotfix/task-001-elegida-por-el-fork, head.repo.full_name=atacante/r, base main] y [#8 mismo head.sha, head.ref=hotfix/task-050-legitima, head.repo.full_name=o/r, base main], y cuyo GET check-runs devuelve un check con details_url=https://github.com/o/r/actions/runs/555",
+            "Ejecutarlo con Git Bash y jq con REPO=o/r, SERVIDOR=https://github.com, RUN_ID=555",
+            "Pasar prs de la salida a 'Una sola base' con HEAD_REPO=o/r como hace el llamador en ese camino"
+          ],
+          "fallo_esperado": "Sale rama=hotfix/task-001-elegida-por-el-fork, pr=9 y prs con #9 y #8 a main; 'Una sola base' da motivo vacio (una sola base, HEAD_REPO igual a REPO) y carril-revision recalcula el SHA con la tarea que elige el fork en lugar de no enrutar o dar fork."
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": ".github/workflows/carril.yml",
+        "linea": 229,
+        "descripcion": "La validacion del head-sha antes de leer los check-runs revision-ia no la fija ningun test: si se quita, cargo test -p xtask sigue en verde (72 de 72).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            if ! [[ \"$HEAD_SHA\" =~ ^[0-9a-f]{40}$ ]]; then",
+          "mutacion": "            if false; then",
+          "test": "el_check_carril_falla_cerrado"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
