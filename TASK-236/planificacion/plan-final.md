@@ -183,3 +183,11 @@ Por qué, frente a la ronda 1 (que no troceaba porque «el yml sin E2E queda sin
 - Integrar 236a sin E2E no cambia nada para nadie: los consumidores fijan el reutilizable por SHA y no lo tienen hasta subirlo, y TaskCodeTwo no tiene llamador de `carril`. La guía dice que el SHA no se sube hasta que 236b dé evidencia.
 - Separa el trabajo del agente (236a, casi sin esperas) del que depende de Carlos y de los tiempos de GitHub (236b, tres paradas), y deja cada ciclo de revisión corto.
 - Coste: si el E2E encuentra un fallo del yml, hace falta otro SHA y otra subida de Carlos en 236b. Se acepta: el mismo fallo sin trocear costaría lo mismo y además reabriría la revisión de todo.
+
+### Decision del orquestador: no se trocea (2026-12-24)
+
+Se aprueba entera, en dos fases internas en el orden de arriba (a: workflow, tests y guia; b: E2E). Motivos:
+
+- tc2 no tiene orden `trocear` y la tarea ya tiene rama, worktree y criterios en la rama de estado; partirla exigiria dar de alta tareas nuevas y reescribir criterios, que el agente no puede editar.
+- El riesgo del SHA huerfano (modo 6 de riesgos) se contiene igual: el E2E fija un commit de la rama ya publicado y en la rama no se hace `amend` ni `push --force`; tras el merge el commit sigue alcanzable desde develop.
+- El criterio 2 no se puede reformular con tc2: el texto propuesto arriba se aplica como evidencia y la desviacion (politica 33943 borrada en TASK-255) queda en `## Resultado`.
