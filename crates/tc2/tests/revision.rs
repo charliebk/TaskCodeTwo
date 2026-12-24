@@ -1050,6 +1050,23 @@ fn review_local_segunda_ronda_sale_de_la_primera_y_la_repetida_se_rechaza() {
         i.valor("arreglo"),
         Some("tc2 hallazgos ronda --tarea TASK-001 --local --salida <carpeta>")
     );
+    // TASK-256 C5: el diagnostico da los pasos completos, en orden.
+    let d = i.diagnostico_en(tc2::i18n::Idioma::Es).unwrap_or_default();
+    let mut desde = 0;
+    for paso in [
+        "`tc2 hallazgos ronda --tarea TASK-001 --local --salida <carpeta>`",
+        "`tc2 revisoras --rutas <rutas> --tarea TASK-001 --detalle <carpeta>/detalle.json`",
+        "`tc2 hallazgos abiertos --ronda <carpeta>/ronda.json --detalle",
+        "`tc2 hallazgos validar --respuesta",
+        "--abiertos <carpeta>/abiertos/abiertos-<i>.json",
+        "`tc2 hallazgos veredicto --salida <informe>",
+        "--ronda <carpeta>/ronda.json`",
+        "`tc2 review TASK-001 --informe <informe>`",
+    ] {
+        let pos = d[desde..].find(paso).map(|p| p + desde);
+        assert!(pos.is_some(), "falta en orden {paso}: {d}");
+        desde = pos.unwrap_or_default() + paso.len();
+    }
     assert_eq!(rama_estado(), antes);
 
     // `hallazgos ronda --local`: la ronda 2 desde el informe guardado.

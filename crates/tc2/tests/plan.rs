@@ -14,7 +14,7 @@ use std::path::Path;
 
 use comun::{
     Fixture, lanzar,
-    remoto::{CONFIG_AUTOMATICO, Preparar, editar},
+    remoto::{CONFIG_AUTOMATICO, Preparar, REUTILIZACION, editar},
     salida, texto, valor,
 };
 
@@ -252,7 +252,9 @@ fn c3_publica_congela_y_repetir_no_cambia_nada() {
 
     // Un plan guardado no se pisa al volver a planificar con mas roles.
     let fuera = f.raiz.join("plan.md");
-    std::fs::write(&fuera, "# Mi plan\n").unwrap();
+    // Con la reutilizacion rellena: sin aviso (TASK-256), una sola linea.
+    let mi_plan = format!("# Mi plan\n\n{REUTILIZACION}");
+    std::fs::write(&fuera, &mi_plan).unwrap();
     let (c, out) = tc2(
         &f,
         &a,
@@ -271,7 +273,7 @@ fn c3_publica_congela_y_repetir_no_cambia_nada() {
     assert_eq!(valor(&out, "modo"), Some("automatico"), "{out}");
     assert_eq!(
         f.publicado(&bare, "TASK-001/planificacion/plan-final.md"),
-        "# Mi plan\n"
+        mi_plan
     );
     let r2 = f.publicado(
         &bare,
@@ -320,7 +322,11 @@ fn c3_plan_guardar_publica_y_rechaza_destinos_fuera_de_la_lista() {
         ..Default::default()
     });
     let fuera = f.raiz.join("salida.md");
-    std::fs::write(&fuera, "# Plan\r\n\r\nhecho\r\n").unwrap();
+    std::fs::write(
+        &fuera,
+        format!("# Plan\n\nhecho\n\n{REUTILIZACION}").replace('\n', "\r\n"),
+    )
+    .unwrap();
     let ruta = fuera.to_str().unwrap();
     // Antes de planificar no esta en diseno.
     let (c, out) = tc2(
@@ -344,7 +350,7 @@ fn c3_plan_guardar_publica_y_rechaza_destinos_fuera_de_la_lista() {
     );
     assert_eq!(
         f.publicado(&bare, "TASK-001/planificacion/plan-final.md"),
-        "# Plan\n\nhecho\n"
+        format!("# Plan\n\nhecho\n\n{REUTILIZACION}")
     );
     let (c, out) = tc2(
         &f,
@@ -449,4 +455,165 @@ fn men_otra_persona_y_plan_aprobado() {
         assert_eq!(valor(&out, "motivo"), Some("plan-aprobado"), "{out}");
     }
     assert_eq!(f.punta(&bare), p);
+}
+
+// --- TASK-256: fricciones 37 a 40 ---
+
+/// Una funcionalidad cuyo criterio cita `.github/workflows` en prosa: el
+/// aviso de workflows no lee los criterios, solo el plan.
+const CON_WORKFLOWS_EN_CRITERIO: &[&str] = &[
+    "Funcion",
+    "--objetivo",
+    "Una funcion nueva",
+    "--criterio",
+    "no toca .github/workflows/ci.yml",
+];
+
+/// C1 (E2E): `start` de una funcionalidad en diseno sin `approve` se
+/// rechaza con `plan-sin-firmar` y `arreglo=tc2 approve`, un diagnostico que
+/// nombra `tc2 approve TASK-001`, y sin tocar el estado, ni crear la rama ni
+/// el worktree.
+#[test]
+fn start_sin_plan_aprobado_se_rechaza_sin_cambiar_nada() {
+    let f = Fixture::nueva("plan-start-sin-firmar");
+    let (bare, a) = f.preparar(&Preparar {
+        config: Some(CONFIG_AUTOMATICO),
+        altas: &[FUNC],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["plan", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    let antes = (f.huella(&bare, &a), f.publicado(&bare, "TASK-001/tarea.md"));
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["start", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out}{err}");
+    assert_eq!(
+        out.trim_end(),
+        "start rechazada id=TASK-001 motivo=plan-sin-firmar arreglo=tc2%20approve"
+    );
+    assert!(err.contains("tc2 approve TASK-001"), "{err}");
+    assert_eq!(
+        (f.huella(&bare, &a), f.publicado(&bare, "TASK-001/tarea.md")),
+        antes
+    );
+    assert!(!a.join(".taskcodetwo/worktrees/TASK-001").exists());
+}
+
+/// C4 y C2 (E2E): `plan guardar` de `plan-final.md` publica (codigo 0) y
+/// avisa sin `## Reutilizacion (Regla 4D)` rellena (falta, con el hueco del
+/// esqueleto o con el titulo con tilde; tambien si ya estaba igual) y cuando
+/// el plan cita entre comillas invertidas una ruta de `.github/workflows`;
+/// la de un rol nunca avisa, ni una ruta de `.github` fuera de `workflows`,
+/// ni la prosa, ni el criterio de la tarea.
+#[test]
+fn plan_guardar_avisa_de_la_reutilizacion_y_de_workflows() {
+    let f = Fixture::nueva("plan-guardar-avisos");
+    let (_, a) = f.preparar(&Preparar {
+        config: Some(CONFIG_AUTOMATICO),
+        altas: &[CON_WORKFLOWS_EN_CRITERIO],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["plan", "TASK-001", "--carril", "riesgo-alto"]);
+    assert_eq!(c, Some(0), "{out}");
+    let hueco = format!(
+        "## Reutilizacion (Regla 4D)\n\n{}\n",
+        tc2::plan::plantillas::HUECO_REUTILIZACION
+    );
+    let tilde = "## Reutilización (Regla 4D)\n\n- `Cuerpo::seccion`\n";
+    let wf = "Se cambia `.github/workflows/ci.yml:12`.\n";
+    let sin_wf =
+        "Se cambia `.github/CODEOWNERS` y `crates/tc2/src/x.rs`; nada en .github/workflows.\n";
+    let reu = "plan-sin-reutilizacion-4d";
+    let wfs = "workflows-los-sube-la-persona";
+    let casos: [(&str, String, &[&str]); 8] = [
+        ("plan-final.md", "# Plan\n".to_owned(), &[reu]),
+        ("plan-final.md", format!("# Plan\n\n{hueco}"), &[reu]),
+        ("plan-final.md", format!("# Plan\n\n{tilde}"), &[reu]),
+        ("plan-final.md", format!("# Plan\n\n{tilde}"), &[reu]),
+        ("plan-final.md", format!("# Plan\n\n{REUTILIZACION}"), &[]),
+        (
+            "plan-final.md",
+            format!("# Plan\n\n{sin_wf}\n{REUTILIZACION}"),
+            &[],
+        ),
+        (
+            "plan-final.md",
+            format!("# Plan\n\n{wf}\n{hueco}"),
+            &[reu, wfs],
+        ),
+        (
+            "brainstorm/salida-brainstorm-riesgos-1.md",
+            format!("# Salida\n\n{wf}"),
+            &[],
+        ),
+    ];
+    for (n, (destino, texto, esperados)) in casos.into_iter().enumerate() {
+        let fuera = f.raiz.join(format!("plan-{n}.md"));
+        std::fs::write(&fuera, &texto).unwrap();
+        let args = [
+            "plan",
+            "guardar",
+            "TASK-001",
+            destino,
+            fuera.to_str().unwrap(),
+        ];
+        let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &args);
+        assert_eq!(c, Some(0), "{n}: {out}{err}");
+        let avisos = comun::avisos_persona(&out, &err);
+        assert_eq!(
+            valor(&out, "avisos"),
+            (!esperados.is_empty())
+                .then(|| esperados.join(","))
+                .as_deref(),
+            "{n}: {out}"
+        );
+        assert_eq!(
+            avisos.contains("## Reutilizacion (Regla 4D)")
+                && avisos.contains("antes de que la persona lance approve"),
+            esperados.contains(&reu),
+            "{n}: {avisos}"
+        );
+        assert_eq!(
+            avisos.contains(".github/workflows/ci.yml") && avisos.contains("git push"),
+            esperados.contains(&wfs),
+            "{n}: {avisos}"
+        );
+    }
+}
+
+/// C3 (E2E): `plan` sin terminal y sin identidad guardada sigue con la
+/// misma linea y su diagnostico dice como lanzar `tc2 identidad` (en el
+/// terminal de la persona, no en el del agente, por clon, GitHub o GitLab),
+/// sin volcar el token del entorno ni el `PATH`.
+#[test]
+fn plan_sin_identidad_dice_como_lanzar_identidad_sin_filtrar_el_token() {
+    let f = Fixture::nueva("plan-sin-identidad");
+    let (bare, _) = f.preparar(&Preparar {
+        config: Some(CONFIG_AUTOMATICO),
+        altas: &[FUNC],
+        ..Default::default()
+    });
+    let b = f.clon_github(&bare, "b");
+    let token = "ghp_supersecreto0256";
+    for (idioma, agente, clon) in [
+        ("es", "no en la del agente", "clon"),
+        ("en", "not the agent's", "clone"),
+    ] {
+        let mut e = f.entorno_ssh();
+        e.push(("TC2_TOKEN_PERSONA".into(), token.into()));
+        e.push((tc2::i18n::VARIABLE.into(), idioma.into()));
+        let path = std::env::var("PATH").unwrap_or_default();
+        let (c, out, err) = comun::correr(&b, e, &["plan", "TASK-001"]);
+        assert_eq!(c, Some(3), "{out}{err}");
+        assert_eq!(
+            out.trim_end(),
+            "plan rechazada id=TASK-001 motivo=identidad cache=falta"
+        );
+        for buscado in ["tc2 identidad", "TC2_TOKEN_PERSONA", agente, clon, "GitLab"] {
+            assert!(err.contains(buscado), "{idioma}: falta {buscado}: {err}");
+        }
+        for salida in [&out, &err] {
+            assert!(!salida.contains(token), "{idioma}: token filtrado");
+            assert!(path.is_empty() || !salida.contains(&path), "{idioma}: PATH");
+        }
+    }
 }

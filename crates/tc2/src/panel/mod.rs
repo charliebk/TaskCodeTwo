@@ -22,6 +22,7 @@ use serde_json::Value;
 use crate::Salida;
 use crate::auto::{Observado, puerta_de};
 use crate::carril::{self, Carril, Fase};
+use crate::ciclo::liberar::replanificada;
 use crate::config;
 use crate::contrato::{Informe, Resultado};
 use crate::estado;
@@ -127,14 +128,13 @@ fn puertas_de(
         let rama = crate::auto::rama_de_tarea(&t);
         let plan_redactado =
             t.estado == EN_DISENO && crate::auto::plan_redactado(estado, &t, &rutas);
-        let exige_plan = t
-            .carril
-            .as_deref()
-            .and_then(Carril::desde)
-            .is_some_and(|c| {
-                carril::politica(c, &t.tipo, (t.base_en(&rama), &rama), &config)
-                    .is_ok_and(|p| p.plan)
-            });
+        let exige_plan = carril::exige_plan(
+            t.carril.as_deref().and_then(Carril::desde),
+            None,
+            &t.tipo,
+            (t.base_en(&rama), &rama),
+            &config,
+        ) || replanificada(&cuerpo);
         let obs = Observado {
             estado: &t.estado,
             en_pausa: cuerpo.en_pausa(),

@@ -148,10 +148,22 @@ pub(crate) fn error_local(op: &str, detalle: &str) -> Informe {
         )
 }
 
-/// Que hacer tras un push que no salio, segun el resultado.
-pub(crate) fn que_hacer_al_publicar(r: Resultado, motivo: &str) -> &'static Texto {
+/// Si el rechazo del remoto es por el permiso `workflows` (TASK-256,
+/// friccion 37): GitHub responde `refusing to allow a GitHub App (o an
+/// OAuth App) to create or update workflow ...` a una credencial sin ese
+/// permiso que cambia `.github/workflows`. Hacen falta las dos senales: un
+/// hook que solo nombra «workflow» no lo es.
+fn es_sin_permiso_workflows(ultimo: &str) -> bool {
+    let u = ultimo.to_lowercase();
+    u.contains("refusing to allow") && u.contains("workflow")
+}
+
+/// Que hacer tras un push que no salio, segun el resultado y el texto del
+/// ultimo intento (`ultimo`).
+pub(crate) fn que_hacer_al_publicar(r: Resultado, motivo: &str, ultimo: &str) -> &'static Texto {
     match r {
         Resultado::Denegada if motivo == MOTIVO_HOOK_LOCAL => &txt::QUE_HACER_HOOK_LOCAL,
+        Resultado::Denegada if es_sin_permiso_workflows(ultimo) => &txt::QUE_HACER_SIN_WORKFLOWS,
         Resultado::Denegada => &txt::QUE_HACER_DENEGADA,
         Resultado::Error => &txt::QUE_HACER_ERROR_LOCAL,
         _ => &txt::QUE_HACER_SIN_RED,
@@ -171,10 +183,11 @@ pub(crate) fn informe_publicacion(
     if matches!(p.resultado, Resultado::Denegada | Resultado::Error) {
         i = i.con("motivo", p.motivo);
     }
+    let que_hacer = que_hacer_al_publicar(p.resultado, p.motivo, &p.ultimo);
     i.con("intentos", p.intentos.to_string()).diagnostico(
         Mensaje::nuevo(texto)
             .con("ultimo", p.ultimo)
-            .con_mensaje("que_hacer", que_hacer_al_publicar(p.resultado, p.motivo)),
+            .con_mensaje("que_hacer", que_hacer),
     )
 }
 
@@ -631,6 +644,43 @@ fn actualizar_principal_paso(git: &Git, dir: &Path, rama: &str) -> Paso<Informe>
 #[cfg(test)]
 mod tests {
     use super::{FalloRemoto, clasificar_fallo_remoto, es_contencion};
+
+    /// TASK-256 C2 (unitario): un push que GitHub rechaza por el permiso
+    /// `workflows` sigue con `motivo=remoto-rechaza` y su diagnostico dice
+    /// que la rama la sube la persona; otro rechazo del remoto, aunque nombre
+    /// «workflow», sigue con el diagnostico generico.
+    #[test]
+    fn rechazo_por_permiso_workflows_lo_explica() {
+        use crate::contrato::Resultado;
+        use crate::i18n::catalogo::git as txt;
+        use crate::i18n::{Idioma, Mensaje};
+        let informe = |ultimo: &str| {
+            let p = super::Publicacion {
+                resultado: Resultado::Denegada,
+                intentos: 1,
+                ultimo: ultimo.to_owned(),
+                motivo: "remoto-rechaza",
+                contencion: false,
+            };
+            super::informe_publicacion("push", p, ("rama", "fix/x"), &txt::PUSH_FALLO)
+        };
+        let sin_workflows = Mensaje::nuevo(&txt::QUE_HACER_SIN_WORKFLOWS).texto(Idioma::Es);
+        let generico = Mensaje::nuevo(&txt::QUE_HACER_DENEGADA).texto(Idioma::Es);
+        let github = " ! [remote rejected] fix/x -> fix/x (refusing to allow a GitHub App to create or update workflow `.github/workflows/x.yml` without `workflows` permission)";
+        let i = informe(github);
+        assert_eq!(i.valor("motivo"), Some("remoto-rechaza"));
+        let d = i.diagnostico_en(Idioma::Es).unwrap_or_default();
+        assert!(d.contains(&sin_workflows) && !d.contains(&generico), "{d}");
+        for otro in [
+            " ! [remote rejected] fix/x -> fix/x (pre-receive hook declined)",
+            " ! [remote rejected] fix/x -> fix/x (workflow policy hook declined)",
+        ] {
+            let i = informe(otro);
+            assert_eq!(i.valor("motivo"), Some("remoto-rechaza"));
+            let d = i.diagnostico_en(Idioma::Es).unwrap_or_default();
+            assert!(d.contains(&generico) && !d.contains(&sin_workflows), "{d}");
+        }
+    }
 
     #[test]
     fn clasifica_los_fallos_del_remoto() {

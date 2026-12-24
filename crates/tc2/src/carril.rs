@@ -378,6 +378,35 @@ pub fn politica(
     }
 }
 
+/// El carril efectivo (el mayor del declarado y el `minimo` por ficheros;
+/// sin minimo, el declarado) y su [`politica`]. Es la regla unica de «que
+/// politica rige la tarea» de `auto` y de [`exige_plan`] (TASK-256).
+pub fn politica_efectiva(
+    declarado: Carril,
+    minimo: Option<Carril>,
+    tipo: &str,
+    (base, rama): (&str, &str),
+    config: &Config,
+) -> Result<(Carril, Politica), &'static str> {
+    let efectivo = efectivo(declarado, minimo.unwrap_or(declarado));
+    politica(efectivo, tipo, (base, rama), config).map(|p| (efectivo, p))
+}
+
+/// Si el carril de la tarea exige plan aprobado (F1-10). Sin carril
+/// congelado, o sin fila ([`politica_efectiva`] da `Err`), no exige: falla
+/// abierto, como `auto` y el panel (TASK-256). Lo usan el panel y `start`.
+pub fn exige_plan(
+    declarado: Option<Carril>,
+    minimo: Option<Carril>,
+    tipo: &str,
+    (base, rama): (&str, &str),
+    config: &Config,
+) -> bool {
+    declarado.is_some_and(|d| {
+        politica_efectiva(d, minimo, tipo, (base, rama), config).is_ok_and(|(_, p)| p.plan)
+    })
+}
+
 /// El carril mayor entre el declarado y el minimo por ficheros (F1-5): solo
 /// sube.
 pub fn efectivo(declarado: Carril, minimo: Carril) -> Carril {
@@ -413,11 +442,7 @@ pub fn minimo<S: AsRef<str>>(
     let casa = crate::glob::casa_alguno;
     let mut mayor: Option<(Carril, String)> = None;
     for r in rutas {
-        let partes: Vec<&str> = r
-            .as_ref()
-            .split(['/', '\\'])
-            .filter(|p| !p.is_empty() && *p != ".")
-            .collect();
+        let partes = partes(r.as_ref());
         if partes.contains(&"..") {
             return Err("ruta-invalida");
         }
@@ -442,6 +467,22 @@ pub fn minimo<S: AsRef<str>>(
         }
     }
     mayor.ok_or("sin-ficheros")
+}
+
+/// Los componentes de una ruta normalizada: sin `./` ni componentes vacios,
+/// con `/` o `\` como separador (la normalizacion de [`minimo`]).
+fn partes(ruta: &str) -> Vec<&str> {
+    ruta.split(['/', '\\'])
+        .filter(|p| !p.is_empty() && *p != ".")
+        .collect()
+}
+
+/// Si `ruta` esta bajo `.github/workflows` (sin distinguir mayusculas),
+/// normalizada como en [`minimo`]: lo que el agente no puede subir sin el
+/// permiso `workflows` (TASK-256, friccion 37).
+pub fn es_de_workflows(ruta: &str) -> bool {
+    matches!(partes(ruta).as_slice(), [a, b, ..]
+        if a.eq_ignore_ascii_case(".github") && b.eq_ignore_ascii_case("workflows"))
 }
 
 /// Donde esta la tarea para [`accion`]: carril declarado y efectivo, y la

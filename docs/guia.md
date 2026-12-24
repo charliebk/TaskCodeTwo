@@ -18,7 +18,7 @@ tc2 identidad
 
 `doctor` dice qué falta y cómo arreglarlo; si falla, para y arréglalo antes de seguir. `identidad`
 la lanzas **tú en tu terminal** (no el agente ni una línea `!` de Claude Code), con tu token en
-`TC2_TOKEN_PERSONA`: verifica tu cuenta (tu nombre en las tareas) y la guarda en caché 7 días. Sin ella, `plan` se rechaza con `identidad cache=falta`.
+`TC2_TOKEN_PERSONA`: verifica tu cuenta (tu nombre en las tareas) y la guarda en caché 7 días, en la carpeta de cada clon: la caché es por clon. Sin ella, `plan` se rechaza con `identidad cache=falta`.
 
 ## 2. Da de alta la tarea
 
@@ -35,7 +35,7 @@ tc2 plan TASK-001
 ```
 
 `plan` deja las peticiones para los agentes en `tareas/TASK-001/planificacion/`. Pide a Claude Code
-que las atienda: redacta el plan (con su sección «Reutilización (Regla 4D)») y lo publica con
+que las atienda: redacta el plan (con su sección `## Reutilizacion (Regla 4D)`, título exacto) y lo publica con
 `tc2 plan guardar TASK-001 plan-final.md <fichero>`. Léelo. Si te vale,
 apruébalo tú en tu terminal, con `TC2_TOKEN_PERSONA` y tu clave de firma en
 Git (`gpg.format` y `user.signingkey`): la aprobación es un commit firmado.
@@ -86,7 +86,7 @@ tarea (squash o rebase no cierran; en GitLab con `modo_revision: ci` se rechaza 
 
 Sin puertas (`modo_revision: local` en `.taskcode/config.yml`) no hay check ni workflow: Claude Code
 revisa en local y guarda el informe con `tc2 review TASK-001 --informe <dir>`; el PR/MR lo mergeas
-siempre tú, con merge commit, y después lanzas `finish`.
+siempre tú, con merge commit, y después lanzas `finish`. En la ronda 2 o siguientes, `review --informe` pide antes `tc2 revisoras --detalle`, `tc2 hallazgos abiertos`, `tc2 hallazgos validar --abiertos` y `tc2 hallazgos veredicto --ronda`; si falta alguno, su rechazo `ronda-repetida` da las órdenes completas.
 
 ## Atajo: el modo automático
 
