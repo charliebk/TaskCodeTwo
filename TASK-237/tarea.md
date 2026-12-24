@@ -46,7 +46,83 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado en tres commits (PR 37):
+- 2192e470: tc2;
+- 2fbedc76: lint, carril.yml, guia y adenda;
+- 60e397f6: correccion de la ronda 1.
+
+No se trocea: tc2 no tiene `trocear`. Se hizo en fases internas segun el plan.
+
+Fase 1, tc2 (`crates/tc2/src/seleccion/carril.rs`):
+- Las faltas fijas `revision-ia-sin-imponer` y `d6a-sin-imponer` pasan a ser puertas reales, con los flags `--revision`, `--reviews` y `--head` y las claves `pide`, `revision` y `revisor`.
+- La puerta de `revision-ia` (solo en hotfix a main) reutiliza `revision_de_origen`:
+  - filtra por la App `revisor_id`;
+  - elige el check de mayor id;
+  - pide `success` exacto, asi que `neutral` y `skipped` dan rojo;
+  - sin `revisor_id`, da `sin-origen`.
+- D6a: cuenta la ultima review decisiva por persona sobre el head, de una persona de `personas.yml` distinta de todos los firmantes del approve.
+- La regla de reviews se extrae de `estado_puertas` a `aprobadores_de_json` (Regla 4D).
+
+Fase 2, lint F1-8 (`xtask/src/workflows.rs`):
+- Campos nuevos `lecturas_extra` y `disparadores`: `pull-requests: read` solo en los perfiles de carril, y `revision-ia` como disparador solo en el llamador de carril.
+- `escritura_solo: checks` en `CARRIL`.
+- Queda cerrado el MENOR M1 de TASK-236 (los pasos que ejecutan `tc2 carril` no reciben token).
+
+Fase 3, `.github/workflows/carril.yml`:
+- Entrada `pr`.
+- El paso «Datos de la plataforma» lee lo que pide tc2: check-runs `revision-ia` con `filter=all`, reviews y firma.
+- La relectura en `publicar` compara ids y solo puede quitar un verde, nunca dejar de publicar.
+
+Fase 4, guia y adenda:
+- `docs/ci/carril.md`:
+  - llamador por `workflow_run` de `verificacion` y de `revision-ia`, con el router `pr-de-revision` y el job `carril-revision`;
+  - seccion «Hotfix bloqueado (via de escape)»: reintentar relanzando `revision-ia`;
+  - limites.
+- Adenda «Respuesta de TASK-237» en F1-8.
+- La guia ya no dice «hasta TASK-237».
+
+Evidencia:
+- 48 mutaciones (45 de la implementacion y 3 de la ronda 1), todas matadas.
+- xtask: 72 tests en verde. `--test carril`: 24 en verde. `plataforma` y `referencia` en verde. clippy y fmt limpios.
+- `tc2 verificar --perfil rapida` en verde dos veces: 2618 s sobre 2fbedc76 y 2936 s sobre 60e397f6. La confianza del worktree la renovo el vigilante (`confiar TASK-237`).
+- La rama con `.github/workflows` la subio Carlos (la App del agente no tiene permiso `workflows`). La correccion de la ronda 1 no toca workflows y la subio el agente.
+
+E2E en charliebk/taskcodetwo-e2e-github (2026-12-24, reutilizable `carril.yml@60e397f6`):
+- Sesion de Carlos:
+  - puso `main` al dia con `develop` y subio el llamador nuevo en develop (19aa03e) y main (0c24cc6);
+  - aprobo la tarea hotfix de prueba TASK-924 (approve 8ece7876).
+- Router con datos reales (E-1, solo GET): el `details_url` del check de la App 5846307 casa con el run de `revision-ia`.
+- E1, rojo. PR 57 de hotfix a main (head b16f8b89, solo `e2e/carril-237.md`). Se cancelo el run de `revision-ia` 51651913524 en cuanto arranco, y la App publico «revision-ia: incompleta», en failure.
+  - Camino de `verificacion`: run de carril 51651913628, check 159660476651 en failure, «carril: puertas (falta:revision-ia-roja)».
+  - Camino de `revision-ia`: run 51652012084, con `pr-de-revision` en success («el run 51651913524 es del PR 57 (b16f8b89...)»), y check 159660981596 en failure con el mismo titulo, sobre el head del PR.
+  - En el log, la primera pasada pide `pide=[revision]` y la segunda da `falta:revision-ia-roja`.
+- E2, verde con la via de escape «reintentar». `gh run rerun` de `revision-ia` (intento 2) dio el check 159662445202 de la App 5846307 en success.
+  - Disparo el run de carril 51652726199 (camino de `revision-ia`, `referenced_workflows` = 60e397f6), con `pr-de-revision`, `base-unica`, `calcular` y `publicar` en success.
+  - Publico el check 159663062347 en success, «carril: funcionalidad», `puertas=ok`, sobre el head del PR, sin push.
+- Queda demostrado en real que GitHub dispara `carril` en el tercer nivel de la cadena (`verificacion` -> `revision-ia` -> `carril`) y tambien en un relanzado.
+- Sobre `main` solo aparecen check-runs de jobs `skipped` del propio workflow; ningun `carril` publicado.
+- Ajustes de Actions y rulesets iguales antes y despues: `{enabled:true, allowed_actions:all, sha_pinning_required:false}` y `[]`.
+- Limpieza: PR 57 cerrado sin integrar y TASK-924 descartada. La rama de prueba queda en el E2E hasta que Carlos confirme el borrado. El llamador nuevo y `main` al dia se quedan.
+
+Divergencias con el plan:
+- D6a no tiene E2E: hay una sola persona en el E2E. El verde se prueba con fixtures; en real no se prueba.
+- El cancelado de `revision-ia` publica `incompleta`, asi que el rojo de E1 es `falta:revision-ia-roja`, una de las dos salidas que el plan aceptaba.
+- La rama y el PR de prueba los subio el agente con la sesion gh de Carlos, no con la App. No tocan `.github/`.
+
+Revision independiente (opus, taskcodetwo:code-quality-reviewer):
+- Ronda 1, roja: 0 CRITICO, 1 IMPORTANTE, 1 MENOR.
+  - H1 IMPORTANTE, corregido en 60e397f6: el router elegia el primer PR a main con ese head sin mirar el repo de origen, asi que un PR de fork con el mismo SHA decidia la rama y el PR del recalculo. Ahora solo cuenta los PR internos (`head.repo.full_name == REPO`) y no enruta si hay mas de uno. Lo cubre un test con el `run:` real del router.
+  - H2 MENOR, con test anadido en 60e397f6: ningun test fijaba la validacion de `HEAD_SHA` en «Datos de la plataforma».
+- Ronda 2 (incremental), verde: H1 cerrado, 0 hallazgos nuevos. H2 queda como MENOR persistente porque la revisora no lo cerro en su JSON, aunque su informe lo da por corregido.
+
+Seguimientos:
+- Refresco automatico del verde viejo tras el approve o la review.
+- Release develop -> main con codigo (`sin-tarea`).
+- App del revisor en TaskCodeTwo.
+- Dispensa firmada como via de escape (adenda F1-5).
+- Ronda `ligera` en hotfix, que hoy cuenta como verde.
+- E2E de D6a con una segunda persona.
+- Observacion de la ronda 2, que ya pasaba antes de esta tarea y falla en cerrado: un PR de fork con el mismo SHA contra otra base pone en rojo el `carril` del hotfix (`varias-bases`).
 
 ## Autorrevision
 
