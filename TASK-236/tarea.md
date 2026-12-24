@@ -7,9 +7,9 @@ sprint: 0
 etiquetas: ["seguimiento-h7"]
 complejidad: "media"
 carril: "fix"
-estado: "en-curso"
+estado: "en-diseno"
 motivo: null
-plan_aprobado: true
+plan_aprobado: false
 rama: "fix/task-236-check-carril-parte-b-paso-calcular"
 asignado_a: {id: 11063961, login: "charliebk"}
 roles:
@@ -28,7 +28,7 @@ tokens_implementacion: null
 tokens_revision: null
 tokens_operaciones_git: 112
 creado: "2026-12-20"
-actualizado: "2026-12-21"
+actualizado: "2026-12-24"
 dependencias: ["TASK-235"]
 ---
 ## Objetivo
@@ -61,3 +61,4 @@ Troceo de TASK-180b por decision de Carlos (2026-12-19). Plan de referencia: el 
 | 2026-12-21T03:45:15Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-21T08:00:57Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T08:01:28Z | pausa | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T02:47:37Z | replanificar | automatico | agente | 0.1.0-rc.1 |
