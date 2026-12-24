@@ -17,7 +17,7 @@ mod comun;
 use std::process::{Command, Output};
 
 use comun::catalogo::{caso, texto_de};
-use comun::remoto::{CONFIG_AUTOMATICO, Preparar};
+use comun::remoto::{CONFIG_AUTOMATICO, Preparar, editar};
 use comun::verificacion::{Caso, Paso, ruta_paso};
 use comun::{Fixture, escribir, texto, valor, volcado};
 use serde_json::Value;
@@ -131,6 +131,20 @@ fn sin_testigo_ok(c: &Caso, caso: &str, args: &[&str]) -> String {
     texto(&o.stdout)
 }
 
+/// Marca aprobado el plan de `id` en la rama de estado (como `approve`, sin
+/// su firma): una funcionalidad en diseno sin `approve` no se empieza
+/// (TASK-256, `plan-sin-firmar`), y lo que se prueba aqui es que `start` no
+/// ejecuta nada del repo, no la puerta del plan.
+fn plan_aprobado(c: &Caso, id: &str) {
+    editar(
+        &c.fx,
+        &c.repo,
+        id,
+        "plan_aprobado: false",
+        "plan_aprobado: true",
+    );
+}
+
 /// Barrido de ordenes que leen el repo, la config o las tareas: ninguna deja
 /// el testigo. `verificar` sale como dice `verificar_sale`; el resto lee la
 /// base o la rama de estado y tiene que salir bien. Da el id de la tarea
@@ -172,6 +186,7 @@ fn barrido(c: &Caso, caso: &str, verificar_sale: &dyn Fn(&Output)) -> String {
     .unwrap();
     sin_testigo_ok(c, caso, &["import", lote.to_str().unwrap()]);
     sin_testigo_ok(c, caso, &["plan", &id]);
+    plan_aprobado(c, &id);
     sin_testigo_ok(c, caso, &["start", &id]);
     sin_testigo_ok(c, caso, &["board", "--sin-plataforma"]);
     sin_testigo_ok(c, caso, &["roadmap"]);
@@ -404,6 +419,7 @@ fn el_texto_hostil_de_las_tareas_no_llega_a_ninguna_shell_ni_a_git() {
     std::fs::write(&lote, texto_de(seg7, "lote")).unwrap();
     sin_testigo_ok(&c, "SEG-07", &["import", lote.to_str().unwrap()]);
     sin_testigo_ok(&c, "SEG-06", &["plan", &id]);
+    plan_aprobado(&c, &id);
     let out = sin_testigo_ok(&c, "SEG-06", &["start", &id]);
     // La rama sale del slug: solo minusculas, cifras y guiones, sin nada
     // que git lea como opcion.
