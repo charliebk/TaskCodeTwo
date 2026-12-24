@@ -3939,12 +3939,135 @@ fn el_workflow_del_carril_pasa_el_lint() {
     }
 }
 
-/// El check carril falla cerrado (IMP-1 de la ronda 1 de TASK-180a): con
-/// `git`, `tc2` y `gh` de pega, «Carril efectivo» da `success` solo con `tc2`
-/// en `ok`; «Publicar» publica `success` solo si `calcular` acabo bien y dio
-/// `success`, y `publicar` corre siempre (`if: always()`), tambien si
-/// `calcular` cae. Una tarea de la rama que no se lee da rojo (MEN-2).
+/// TASK-236: los runs de `carril` del mismo head se encolan sin cancelar el
+/// que corre (su `publicar` corre siempre y publicaria despues del nuevo), y
+/// el token solo esta donde no corre tc2. Vacio si se cumple.
+fn forma_del_carril(texto: &str) -> Vec<String> {
+    let raiz = yaml(texto);
+    let mut errores = Vec::new();
+    let concurrencia = raiz.get("concurrency");
+    let grupo = concurrencia
+        .and_then(|c| c.get("group"))
+        .and_then(Nodo::texto)
+        .unwrap_or_default();
+    if !(grupo.contains("inputs.head-sha") && grupo.contains("github.repository")) {
+        errores.push(format!("grupo sin head-sha o repo: {grupo:?}"));
+    }
+    for malo in ["github.ref", "github.run_id", "github.workflow"] {
+        if grupo.contains(malo) {
+            errores.push(format!("grupo con {malo}"));
+        }
+    }
+    if concurrencia
+        .and_then(|c| c.get("cancel-in-progress"))
+        .and_then(Nodo::texto)
+        != Some("false")
+    {
+        errores.push("cancel-in-progress distinto de false".to_owned());
+    }
+    let Some(Nodo::Lista(pasos)) = raiz
+        .get("jobs")
+        .and_then(|j| j.get("calcular"))
+        .and_then(|j| j.get("steps"))
+    else {
+        return vec!["calcular sin pasos".to_owned()];
+    };
+    let mut con_token = Vec::new();
+    for paso in pasos {
+        let nombre = paso.get("name").and_then(Nodo::texto).unwrap_or("-");
+        let run = paso.get("run").and_then(Nodo::texto).unwrap_or("");
+        let env = paso.get("env").map(Nodo::claves).unwrap_or_default();
+        let token = env.iter().any(|k| *k == "GH_TOKEN" || *k == "TOKEN");
+        if run.contains("tc2 carril") && token {
+            errores.push(format!("token en un paso con tc2 carril: {nombre}"));
+        }
+        if env.contains(&"GH_TOKEN") && nombre != "Version de tc2" {
+            con_token.push(nombre);
+            if run.contains("tc2 ") {
+                errores.push(format!("tc2 en un paso con GH_TOKEN: {nombre}"));
+            }
+        }
+    }
+    if con_token != ["Firma del approve"] {
+        errores.push(format!("pasos con GH_TOKEN: {con_token:?}"));
+    }
+    errores
+}
+
 #[test]
+fn el_carril_se_encola_por_head_y_el_token_no_llega_a_tc2() {
+    let texto = leer(".github/workflows/carril.yml");
+    assert_eq!(forma_del_carril(&texto), Vec::<String>::new());
+    let grupo = "group: carril-${{ github.repository }}-${{ inputs.head-sha }}";
+    let tc2_con_token = "          BASE: ${{ inputs.base }}
+          RAMA: ${{ inputs.rama }}
+        run: |
+          set -eu
+          salida=\"$RUNNER_TEMP/carril\"
+          id=";
+    let malos = [
+        (texto.replace(grupo, "group: carril"), "grupo sin head-sha"),
+        (
+            texto.replace(grupo, &format!("{grupo}-${{{{ github.ref }}}}")),
+            "grupo con github.ref",
+        ),
+        (
+            texto.replace(grupo, &format!("{grupo}-${{{{ github.run_id }}}}")),
+            "grupo con github.run_id",
+        ),
+        (
+            texto.replace("cancel-in-progress: false", "cancel-in-progress: true"),
+            "cancel-in-progress",
+        ),
+        (
+            texto.replace(
+                tc2_con_token,
+                &format!("          GH_TOKEN: ${{{{ github.token }}}}\n{tc2_con_token}"),
+            ),
+            "token en un paso con tc2 carril: Carril efectivo",
+        ),
+        (
+            texto.replace(
+                "jq -s . \"$salida/commits.json\"",
+                "tc2 carril --json; jq -s . \"$salida/commits.json\"",
+            ),
+            "tc2 en un paso con GH_TOKEN: Firma del approve",
+        ),
+    ];
+    for (malo, error) in &malos {
+        assert_ne!(malo, &texto, "{error}");
+        let errores = forma_del_carril(malo);
+        assert!(
+            errores.iter().any(|e| e.contains(error)),
+            "{error}: {errores:?}"
+        );
+    }
+}
+
+/// Lo que deja una corrida de los tres pasos de `calcular` de `carril.yml`.
+struct Corrida {
+    /// Lo escrito en `GITHUB_OUTPUT` (vacio si un paso cayo antes).
+    salida: String,
+    /// Los argumentos de cada llamada a `tc2`, una por linea.
+    llamadas: String,
+    /// Los argumentos de cada llamada a `gh`, una por linea.
+    gh: String,
+    /// El primer paso que cayo, con su error.
+    caida: Option<String>,
+}
+
+/// El check carril falla cerrado (IMP-1 de la ronda 1 de TASK-180a): con
+/// `git`, `tc2` y `gh` de pega, los pasos «Puertas sin firma», «Firma del
+/// approve» y «Carril efectivo» dan `success` solo con `tc2` en `ok` y
+/// `puertas` igual a `ok` (TASK-236); «Publicar» publica `success` solo si
+/// `calcular` acabo bien y dio `success`, y `publicar` corre siempre
+/// (`if: always()`), tambien si `calcular` cae. Una tarea de la rama que no
+/// se lee da rojo (MEN-2). Los JSON imitan los de `tc2 carril` que prueban
+/// `puertas_cumplidas_dan_verde` y
+/// `firma_sin_leer_de_otro_commit_o_ilegible_da_rojo`
+/// (`crates/tc2/tests/carril.rs`); xtask no depende de tc2.
+#[test]
+#[allow(clippy::too_many_lines)] // una tabla de casos del mismo arnes
 fn el_check_carril_falla_cerrado() {
     let texto = leer(".github/workflows/carril.yml");
     let raiz = yaml(&texto);
@@ -3954,68 +4077,264 @@ fn el_check_carril_falla_cerrado() {
         Some("always()")
     );
     let dir = std::env::temp_dir().join(format!("xtask-carril-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(dir.join("base")).unwrap_or_else(|e| panic!("{e}"));
     let dir_s = dir.to_string_lossy().replace('\\', "/");
-    let efectivo = run_del_paso(&texto, "calcular", "Carril efectivo");
-    let calcular = |json: &str, codigo: u8, rama: &str| -> String {
+    let pasos = ["Puertas sin firma", "Firma del approve", "Carril efectivo"]
+        .map(|p| (p, run_del_paso(&texto, "calcular", p)));
+    let s1 = "1".repeat(40);
+    let s2 = "2".repeat(40);
+    // `tc2` de pega: apunta sus argumentos y da la respuesta `n` de la lista;
+    // con `--firma F`, `F` tiene que existir desde `base/` y traer `s1`.
+    // `gh` de pega: apunta lo que pide y da un commit con la forma de
+    // `commit_api` de `crates/tc2/tests/carril.rs`.
+    let calcular = |respuestas: &[(&str, u8)], rama: &str| -> Corrida {
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("base")).unwrap_or_else(|e| panic!("{e}"));
         let salida = format!("{dir_s}/salida.txt");
-        let _ = std::fs::remove_file(&salida);
-        let script = format!(
-            "cd '{dir_s}'\ngit() {{ :; }}\ntc2() {{ printf '%s' '{json}'; return {codigo}; }}\n{efectivo}"
-        );
-        let r = bash(
-            &script,
-            &[
-                ("RUNNER_TEMP", dir_s.as_str()),
-                ("GITHUB_OUTPUT", salida.as_str()),
-                ("HEAD_SHA", "abc123"),
-                ("BASE", "develop"),
-                ("RAMA", rama),
-            ],
-        );
-        assert!(r.is_ok(), "{r:?}");
-        std::fs::read_to_string(&salida).unwrap_or_default()
+        let casos: String = respuestas
+            .iter()
+            .enumerate()
+            .map(|(i, (json, codigo))| {
+                format!("{}) printf '%s' '{json}'; return {codigo} ;;\n", i + 1)
+            })
+            .collect();
+        let pega = "cd '@DIR@'
+git() { :; }
+tc2() {
+  printf '%s\\n' \"$*\" >> '@DIR@/llamadas.txt'
+  f=; ant=
+  for a in \"$@\"; do if [ \"$ant\" = --firma ]; then f=$a; fi; ant=$a; done
+  if [ -n \"$f\" ] && { [ ! -f \"$f\" ] || ! grep -q '@S1@' \"$f\"; }; then return 97; fi
+  case $(( $(wc -l < '@DIR@/llamadas.txt') )) in
+@CASOS@  *) return 98 ;;
+  esac
+}
+gh() {
+  printf '%s\\n' \"$*\" >> '@DIR@/gh.txt'
+  printf '{\"sha\":\"%s\",\"commit\":{\"verification\":{\"verified\":true,\"reason\":\"valid\"}},\"committer\":{\"login\":\"ana\",\"id\":1001,\"type\":\"User\"}}\\n' \"${4##*/}\"
+}
+"
+        .replace("@DIR@", &dir_s)
+        .replace("@S1@", &s1)
+        .replace("@CASOS@", &casos);
+        // El jq.exe de Windows escribe CRLF salvo con `-b`; en el runner, LF.
+        let pega = if cfg!(windows) {
+            format!("jq() {{ command jq -b \"$@\"; }}\n{pega}")
+        } else {
+            pega
+        };
+        let mut caida = None;
+        for (nombre, run) in &pasos {
+            let r = bash(
+                &format!("{pega}{run}"),
+                &[
+                    ("RUNNER_TEMP", dir_s.as_str()),
+                    ("GITHUB_OUTPUT", salida.as_str()),
+                    ("HEAD_SHA", "abc123"),
+                    ("BASE", "develop"),
+                    ("RAMA", rama),
+                    ("REPO", "o/r"),
+                    ("GH_TOKEN", "x"),
+                ],
+            );
+            if let Err(e) = r {
+                caida = Some(format!("{nombre}: {e}"));
+                break;
+            }
+        }
+        let leer_de = |n: &str| std::fs::read_to_string(dir.join(n)).unwrap_or_default();
+        Corrida {
+            salida: leer_de("salida.txt"),
+            llamadas: leer_de("llamadas.txt"),
+            gh: leer_de("gh.txt"),
+            caida,
+        }
     };
-    let ok = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":[]}}"#;
-    let sin_tarea = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":["tarea-no-leida:no-existe"]}}"#;
+    let ok = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":[],"puertas":"ok"}}"#;
+    let sin_tarea = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":["tarea-no-leida:no-existe"],"puertas":"ok"}}"#;
     let rechazada = r#"{"comando":"carril","resultado":"rechazada","claves":{"motivo":"formato"},"diagnostico":"no vale"}"#;
-    let s = calcular(ok, 0, "fix/task-001-x");
+    let puerta = |faltas: &[&str], aprobaciones: &[&str]| -> String {
+        let lista = |v: &[&str]| {
+            v.iter()
+                .map(|x| format!("\"{x}\""))
+                .collect::<Vec<_>>()
+                .join(",")
+        };
+        let aprob = if aprobaciones.is_empty() {
+            String::new()
+        } else {
+            format!(",\"aprobaciones\":[{}]", lista(aprobaciones))
+        };
+        format!(
+            r#"{{"comando":"carril","resultado":"rechazada","claves":{{"carril":"funcionalidad","minimo":"funcionalidad","declarado":"funcionalidad","avisos":[],"motivo":"puerta","puertas":[{}]{aprob}}},"diagnostico":"faltan puertas"}}"#,
+            lista(faltas)
+        )
+    };
+    let exito = |c: &Corrida| c.caida.is_none() && c.salida.contains("conclusion=success\n");
+    let rojo = |c: &Corrida| c.caida.is_none() && c.salida.contains("conclusion=failure\n");
+
+    let c = calcular(&[(ok, 0)], "fix/task-001-x");
     assert!(
-        s.contains("conclusion=success\n")
-            && s.contains("titulo=carril: fix\n")
-            && s.contains("resumen<<FIN_")
-            && !s.contains("FIN_CARRIL"),
-        "delimitador aleatorio: {s}"
+        exito(&c)
+            && c.salida.contains("titulo=carril: fix\n")
+            && c.salida.contains("resumen<<FIN_")
+            && c.salida.contains(" puertas=ok ")
+            && !c.salida.contains("FIN_CARRIL"),
+        "delimitador aleatorio y puertas=ok: {}",
+        c.salida
     );
-    let s = calcular(sin_tarea, 0, "otra-rama");
     assert!(
-        s.contains("conclusion=success\n"),
-        "sin tarea en la rama, el aviso no cuenta: {s}"
+        c.llamadas
+            .contains("--base develop --rama fix/task-001-x --tarea TASK-001")
+            && c.llamadas.lines().count() == 1
+            && c.gh.is_empty(),
+        "{} / {}",
+        c.llamadas,
+        c.gh
     );
-    let s = calcular(sin_tarea, 0, "fix/task-999-x");
+    // Verde solo con `puertas` igual a `ok`.
+    for json in [
+        ok.replace(r#""puertas":"ok""#, r#""puertas":"sin-evaluar""#),
+        ok.replace(r#","puertas":"ok""#, ""),
+        ok.replace(r#""puertas":"ok""#, r#""puertas":"otra-cosa""#),
+    ] {
+        assert_ne!(json, ok);
+        let c = calcular(&[(&json, 0)], "fix/task-001-x");
+        assert!(rojo(&c), "{json}: {}", c.salida);
+    }
+    let c = calcular(&[(sin_tarea, 0)], "otra-rama");
     assert!(
-        s.contains("conclusion=failure\n"),
-        "tarea de la rama sin leer: {s}"
+        exito(&c),
+        "sin tarea en la rama, el aviso no cuenta: {}",
+        c.salida
+    );
+    let c = calcular(&[(sin_tarea, 0)], "fix/task-999-x");
+    assert!(
+        rojo(&c) && c.salida.contains("titulo=carril: sin la tarea TASK-999\n"),
+        "tarea de la rama sin leer: {}",
+        c.salida
     );
     // TASK-238: las ramas chore (y las de subtarea con letra) tambien son de
     // tarea; con `ok` no se ve, porque da `success` aunque el regex no case.
     // La lista va a mano (xtask no depende de tc2); la ata a `TIPOS` el lint
     // de `crates/tc2/tests/carril.rs`.
-    for rama in ["chore/task-999-x", "chore/task-999a-x"] {
-        let s = calcular(sin_tarea, 0, rama);
+    for (rama, id) in [
+        ("chore/task-999-x", "--tarea TASK-999\n"),
+        ("chore/task-999a-x", "--tarea TASK-999a\n"),
+    ] {
+        let c = calcular(&[(sin_tarea, 0)], rama);
         assert!(
-            s.contains("conclusion=failure\n"),
-            "tarea de la rama {rama} sin leer: {s}"
+            rojo(&c) && c.llamadas.ends_with(id),
+            "tarea de la rama {rama} sin leer: {} / {}",
+            c.salida,
+            c.llamadas
         );
     }
-    let s = calcular(rechazada, 3, "fix/task-001-x");
+    let c = calcular(&[(rechazada, 3)], "fix/task-001-x");
     assert!(
-        s.contains("conclusion=failure\n") && s.contains("formato: no vale"),
-        "{s}"
+        rojo(&c) && c.salida.contains("formato: no vale"),
+        "{}",
+        c.salida
     );
-    let s = calcular("", 101, "fix/task-001-x");
-    assert!(s.contains("conclusion=failure\n"), "{s}");
+    let c = calcular(&[("", 101)], "fix/task-001-x");
+    assert!(rojo(&c), "{}", c.salida);
+
+    // Sin approve: rojo con el motivo literal y sin pedir la firma.
+    let c = calcular(
+        &[(&puerta(&["falta:sin-aprobacion"], &[]), 3)],
+        "fix/task-001-x",
+    );
+    assert!(
+        rojo(&c)
+            && c.salida
+                .contains("titulo=carril: puertas (falta:sin-aprobacion)\n")
+            && c.salida.contains("docs/ci/carril.md")
+            && c.gh.is_empty(),
+        "{} / {}",
+        c.salida,
+        c.gh
+    );
+    // Con approve: se pide su firma y la segunda pasada la lleva por ruta
+    // absoluta (tc2 corre en `base/`).
+    let firma_sin_leer = puerta(&["falta:firma-sin-leer"], &[&s1]);
+    let c = calcular(&[(&firma_sin_leer, 3), (ok, 0)], "fix/task-001-x");
+    let segunda = c.llamadas.lines().nth(1).unwrap_or_default();
+    assert!(
+        exito(&c)
+            && c.gh == format!("api --method GET repos/o/r/commits/{s1}\n")
+            && segunda.contains(&format!("--firma {dir_s}/carril/firmas.json")),
+        "{c:?}",
+        c = (&c.salida, &c.llamadas, &c.gh, &c.caida)
+    );
+    let c = calcular(
+        &[
+            (&puerta(&["falta:firma-sin-leer"], &[&s1, &s2]), 3),
+            (ok, 0),
+        ],
+        "fix/task-001-x",
+    );
+    let firmas = std::fs::read_to_string(dir.join("carril/firmas.json")).unwrap_or_default();
+    assert!(
+        exito(&c)
+            && c.gh.lines().count() == 2
+            && c.gh.contains(&s2)
+            && firmas.trim_start().starts_with('[')
+            && firmas.matches("\"sha\"").count() == 2,
+        "{} / {firmas} / {:?}",
+        c.gh,
+        c.caida
+    );
+    // Un SHA que no es de 40 hex tira el paso sin pedir nada (ni ejecutarlo).
+    let mayusculas = "A".repeat(40);
+    for malo in ["abc;touch pwned", &s1[1..], mayusculas.as_str()] {
+        let c = calcular(
+            &[(&puerta(&["falta:firma-sin-leer"], &[malo]), 3), (ok, 0)],
+            "fix/task-001-x",
+        );
+        assert!(
+            c.caida
+                .as_deref()
+                .is_some_and(|e| e.starts_with("Puertas sin firma"))
+                && c.gh.is_empty()
+                && !dir.join("pwned").exists()
+                && !dir.join("base/pwned").exists(),
+            "{malo}: {:?} / {}",
+            c.caida,
+            c.gh
+        );
+    }
+    // La segunda pasada decide, y no hay tercera.
+    for segunda in [
+        firma_sin_leer.clone(),
+        puerta(&["falta:firma-no-vale"], &[]),
+    ] {
+        let c = calcular(
+            &[(&firma_sin_leer, 3), (&segunda, 3), (ok, 0)],
+            "fix/task-001-x",
+        );
+        assert!(
+            rojo(&c) && c.llamadas.lines().count() == 2,
+            "{} / {}",
+            c.salida,
+            c.llamadas
+        );
+    }
+    let c = calcular(
+        &[
+            (
+                &puerta(&["falta:firma-sin-leer", "falta:d6a-sin-imponer"], &[&s1]),
+                3,
+            ),
+            (&puerta(&["falta:d6a-sin-imponer"], &[]), 3),
+        ],
+        "fix/task-001-x",
+    );
+    assert!(
+        rojo(&c)
+            && c.salida
+                .contains("titulo=carril: puertas (falta:d6a-sin-imponer)\n"),
+        "{}",
+        c.salida
+    );
 
     let publicar = run_del_paso(&texto, "publicar", "Publicar el check carril");
     // `gh` de pega: tambien a stderr, que es lo que `bash` devuelve en rojo.

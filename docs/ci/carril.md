@@ -13,8 +13,14 @@ Actions (ADR F1-5 y F1-10). Sin un workflow que lo publique, se quedan en
    para el `git diff --name-only` contra la base, y corre:
 
    ```text
-   tc2 carril --json --rutas <rutas> --nul [--tarea TASK-NNN]
+   tc2 carril --json --rutas <rutas> --nul --base <base> --rama <rama> [--tarea TASK-NNN]
    ```
+
+   Con `--base` y `--rama`, tc2 evalua tambien las puertas del carril
+   (seccion «Puertas»). Si pide la firma del approve (`aprobaciones` en el
+   JSON), un paso sin tc2 lee cada commit con `gh api` y el GITHUB_TOKEN de
+   solo lectura, y tc2 se repite una vez con
+   `--firma <fichero>`: el workflow no interpreta la firma, solo la trae.
 
    La tarea sale del nombre de la rama de tarea, `<tipo>/task-NNN[a]-...`
    con cualquier tipo de `TIPOS` salvo `release` (hoy
@@ -27,18 +33,39 @@ Actions (ADR F1-5 y F1-10). Sin un workflow que lo publique, se quedan en
    `chore/task-NNN-*` cuya tarea no se lea da `carril` en rojo.
 2. **publicar** (`checks: write`, sin checkout): publica el check-run
    `carril` en el head con `GITHUB_TOKEN`.
-   - En verde, con el carril en el titulo y
-     `carril=... minimo=... declarado=...` en el resumen.
+   - En verde solo si tc2 da `ok` con `puertas=ok`, con el carril en el
+     titulo y `carril=... minimo=... declarado=... puertas=ok` en el resumen.
    - En rojo si no hay carril: una politica de la base que no vale (falla
      cerrado), una ruta que no vale o un job caido.
+   - En rojo con `carril: puertas (<motivos>)` si falta una puerta.
    - En rojo, sin calcular, si el llamador pasa `motivo-rojo` (varias bases,
      fork, run sin PR o `base-unica` caida), con un texto fijo por motivo.
 
 El carril efectivo es el mayor entre el minimo por las rutas y el de la
 tarea. El minimo usa `rutas_carril` de la configuracion de `origin/develop`,
-como el resto de tc2, tambien en un PR contra `main`. Imponer las
-puertas de cada carril (la aprobacion del plan en funcionalidad y riesgo
-alto, `revision-ia` en hotfix) es de TASK-180b.
+como el resto de tc2, tambien en un PR contra `main`.
+
+Los runs de `carril` del mismo head van en cola (`concurrency` por
+repositorio y `head-sha`, sin cancelar el que corre): el que corre acaba
+entero, `publicar` incluido, y el ultimo en empezar es el que publica el
+ultimo.
+
+## Puertas
+
+El titulo del rojo lleva los motivos literales de tc2. Que significan:
+
+| Motivo | Que significa | Que hacer |
+|---|---|---|
+| `falta:sin-aprobacion` | La tarea (o una de sus partes) no tiene el **approve del plan** vigente (`tc2 approve`). No es la review del PR. | La persona aprueba el plan con `tc2 approve`; despues, refrescar el check (ver «Limites»). |
+| `falta:firma-no-vale` | El commit del approve no tiene firma verificada por la plataforma, o no es de una persona de `personas.yml` de la base. | Aprobar de nuevo con la clave de firma dada de alta en GitHub y un correo enlazado a la cuenta. |
+| `falta:revision-ia-sin-imponer` | Hotfix a `main`: la puerta de `revision-ia` aun no se impone. | Nada en el PR: sale en rojo hasta TASK-237. |
+| `falta:d6a-sin-imponer` | Riesgo alto con dos o mas personas en la lista: la doble aprobacion aun no se impone. | Nada en el PR: sale en rojo hasta TASK-237. |
+| `tarea-no-leida` | La rama nombra una tarea que no se lee de la rama de estado. | Comprobar que la tarea existe en `taskcodetwo/tareas` y que la rama es la suya. |
+| `sin-tarea` | El carril exige plan y la rama no nombra ninguna tarea (por ejemplo, un PR de release `develop`→`main` con codigo). | Ver «Limites»: las releases con codigo salen en rojo hasta TASK-237. |
+| `falta:firma-sin-leer`, `firma-de-otro-commit`, `no-se-pudo-comprobar` | El workflow no trajo bien la firma del approve. | Es un fallo de CI, no algo que la persona deba hacer: mirar el log del paso «Firma del approve». |
+
+Otros motivos de la politica salen igual, literales, con el diagnostico de
+tc2 en el resumen.
 
 ## Llamador
 
@@ -166,8 +193,33 @@ detectan un llamador viejo que siga en alguna rama: hay que buscarlo a mano.
 - `carril` aparece cuando termina `verificacion` (minutos), no a los pocos
   segundos de abrir el PR.
 - `verificacion` corre en `opened`, `synchronize` y `reopened`: cambiar la
-  base de un PR sin empujar no recalcula `carril` hasta otro push o un
-  re-run.
+  base de un PR sin empujar no recalcula `carril` hasta otro push o hasta
+  relanzar el run de `verificacion` del PR.
+- **Verde viejo.** `carril` solo se recalcula con cada run de
+  `verificacion`. Tras un `tc2 approve`, un `approve-pedir-cambios`, una
+  desaprobacion o una replanificacion sin commit nuevo, el check no cambia.
+  Un rojo viejo solo bloquea, pero un verde viejo deja integrar un plan que
+  ya no esta aprobado. Para refrescarlo, **empujar** a la rama del PR (vale
+  `git commit --allow-empty`) o **relanzar el run de `verificacion` del
+  PR**: los dos crean un `workflow_run` nuevo con el llamador actual de la
+  rama por defecto. **No usar «Re-run» del run de `carril`**: relanza el
+  llamador y el SHA del reutilizable del disparo original, y tras subir el
+  SHA correria el reutilizable viejo, que puede publicar verde sin plan.
+  Tampoco «Re-run failed jobs», que solo relanza `publicar` con las salidas
+  viejas de `calcular`. El refresco automatico es de TASK-237.
+- `concurrency` evita la carrera entre dos runs del mismo head; no refresca
+  tras un approve, que no crea ningun run.
+- **Release `develop`→`main` con codigo**: sin tarea en la rama, sale en
+  rojo con `sin-tarea` hasta TASK-237 (riesgo aceptado en TASK-236).
+- **Tareas troceadas con rama compartida**: el PR de una parte exige el
+  approve vigente de todas las partes que existan. Hay que planificar y
+  aprobar todas las partes antes del primer PR.
+- **Al subir el SHA de `carril.yml`** en un proyecto: funcionalidad y
+  riesgo alto salen en rojo hasta tener el approve firmado; hotfix a `main`,
+  riesgo alto con dos o mas personas y releases con codigo, en rojo hasta
+  TASK-237. No subirlo en un proyecto con `carril` exigido en `main` si hay
+  que sacar releases antes de TASK-237, ni antes de que el E2E de TASK-236
+  de evidencia.
 - Cola de merge (`merge_group`, F1-7): el `if:` del llamador descarta esos
   runs y no hay `carril` sobre el commit de la cola; con `carril` obligatorio
   la cola se atasca. Ya pasaba con el llamador viejo; el soporte es un

@@ -1254,3 +1254,28 @@ push (re-run del run de `carril`, otro disparador o relanzarlo desde
 `tc2 finish`), y debe resolver la carrera estructural en hotfix: `carril` y
 `revision-ia` cuelgan del mismo `workflow_run` de `verificacion` y corren a
 la vez.
+
+**Respuesta de TASK-236 (2026-12-24).** `carril.yml` impone ya la puerta del
+plan (approve vigente y firmado por una persona de la lista) en
+funcionalidad y riesgo alto. `calcular` sigue con `contents: read` y
+`actions: read`: la firma del approve la lee un paso sin tc2 con el
+GITHUB_TOKEN de solo lectura, en crudo, y la decide tc2 (`--firma`). Lo que
+pedía esta restricción:
+
+- **Refresco.** Para esta tarea es manual: empujar a la rama del PR (un
+  commit vacío vale) o relanzar el run de `verificacion` del PR; los dos
+  corren el llamador actual de la rama por defecto. El «Re-run» del run de
+  `carril` no se recomienda: corre el llamador y el reutilizable del disparo
+  original, que tras subir el SHA es el viejo y puede publicar verde sin
+  plan. El límite del verde viejo (approve, desaprobación o replanificación
+  sin push) queda escrito en `docs/ci/carril.md`, «Limites». El refresco
+  automático es de TASK-237.
+- **Carrera en hotfix con `revision-ia`.** No aplica todavía: hotfix a
+  `main` sale en rojo con `falta:revision-ia-sin-imponer` hasta TASK-237.
+  Entre dos runs de `carril` del mismo head, `concurrency` en la raíz del
+  reutilizable los pone en cola sin cancelar el que corre
+  (`cancel-in-progress: false`): `publicar` corre siempre y un run
+  cancelado podría publicar después del nuevo.
+- **Permisos.** La App del agente sigue **sin** `workflows` (F1-10 D7a; A13
+  de este ADR): las subidas de `.github/workflows/` las hace la persona. La
+  tabla de A13 no cambia.
