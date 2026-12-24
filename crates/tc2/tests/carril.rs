@@ -262,7 +262,9 @@ fn faltas(v: &Value) -> Vec<&str> {
         .collect()
 }
 
-/// Un commit tal como lo da `GET repos/{r}/commits/{sha}` de GitHub.
+/// Un commit tal como lo da `GET repos/{r}/commits/{sha}` de GitHub. El `gh`
+/// de pega de `el_check_carril_falla_cerrado` (`xtask/src/workflows.rs`)
+/// responde con esta misma forma: si cambia, cambian los dos.
 fn commit_api(sha: &str, verificada: bool, login: &str, id: u64, tipo: &str) -> Value {
     json!({
         "sha": sha,
@@ -853,6 +855,33 @@ fn los_regex_de_rama_de_tarea_cubren_los_tipos_salvo_release() {
     assert!(
         lineas.iter().all(|l| *l == lineas[0]),
         "las tres extracciones rama -> tarea no son identicas: {lineas:#?}"
+    );
+}
+
+/// TASK-236 C1: `docs/ci/carril.md` explica las puertas que impone el check
+/// y como salir del verde viejo: empujar (un commit vacio vale) o relanzar
+/// `verificacion`, nunca «Re-run» del run de `carril`, que corre el
+/// reutilizable del disparo original. Ya no deja las puertas para despues.
+#[test]
+fn la_doc_del_carril_explica_las_puertas_y_el_verde_viejo() {
+    let doc = del_repo("docs/ci/carril.md")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    for frase in [
+        "## Puertas",
+        "| `falta:sin-aprobacion` |",
+        "**approve del plan** vigente (`tc2 approve`). No es la review del PR.",
+        "**Verde viejo.**",
+        "(vale `git commit --allow-empty`) o **relanzar el run de `verificacion` del PR**",
+        "**No usar «Re-run» del run de `carril`**: relanza el llamador y el SHA del reutilizable del disparo original",
+        "`concurrency` evita la carrera entre dos runs del mismo head; no refresca tras un approve",
+    ] {
+        assert!(doc.contains(frase), "la doc no dice: {frase}");
+    }
+    assert!(
+        !doc.contains("es de TASK-180b"),
+        "la doc sigue dejando las puertas para TASK-180b"
     );
 }
 

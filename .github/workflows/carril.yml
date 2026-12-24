@@ -9,15 +9,25 @@
 #   - calcular (ejecuta: contents y actions de lectura, sin secretos): saca
 #     la base (nunca el head del PR) y el codigo de tc2 a la version de este
 #     workflow; trae el head como dato (`git fetch` de su SHA, sin checkout)
-#     para el diff de nombres y corre `tc2 carril --json`. No ejecuta nada
-#     del PR. Una politica de la base que no vale, o una ruta que no vale,
-#     dan `rechazada`: el check sale en rojo con el diagnostico.
+#     para el diff de nombres y corre `tc2 carril --json` con `--base` y
+#     `--rama`, que evalua las puertas del carril. Si tc2 pide la firma del
+#     approve, un paso sin tc2 la lee de la API con GITHUB_TOKEN y tc2 se
+#     repite con `--firma`. No ejecuta nada del PR. Una politica de la base
+#     que no vale, una ruta que no vale o una puerta sin cumplir dan
+#     `rechazada`: el check sale en rojo con el diagnostico.
 #   - publicar (privilegio: checks write, sin checkout): publica el check-run
 #     `carril` en el head con GITHUB_TOKEN (`success` con el carril en el
 #     titulo; `failure` si calcular no dio carril o si el llamador pasa
 #     `motivo-rojo`, con un texto fijo por motivo).
-# Imponer las puertas de cada carril (aprobacion del plan, revision-ia en
-# hotfix) es de TASK-180b: hoy el check dice el carril y falla cerrado.
+# Puertas que ya se imponen (TASK-236): el plan aprobado, con el approve
+# firmado por una persona de la lista, en funcionalidad y riesgo alto. Salen
+# en rojo con motivo literal hasta que se impongan: hotfix a main
+# (`falta:revision-ia-sin-imponer`) y riesgo alto con dos o mas personas
+# (`falta:d6a-sin-imponer`). `carril` solo se recalcula con cada run de
+# `verificacion` (cada push): tras un approve sin push el check no cambia
+# (docs/ci/carril.md, Limites). `concurrency` pone en cola los runs del
+# mismo head, sin cancelar el que corre (su `publicar` corre siempre y
+# podria publicar despues del nuevo).
 #
 # El llamador (en `workflow_run` de `verificacion`, fijado por SHA), sus
 # limites y la migracion desde `pull_request_target` estan en
@@ -52,6 +62,10 @@ on:
         default: ""
 
 permissions: {}
+
+concurrency:
+  group: carril-${{ github.repository }}-${{ inputs.head-sha }}
+  cancel-in-progress: false
 
 jobs:
   calcular:
@@ -131,8 +145,10 @@ jobs:
           git -C base fetch --no-tags -q origin "$HEAD_SHA"
           git -C base fetch --no-tags -q origin '+refs/heads/taskcodetwo/tareas:refs/remotes/origin/taskcodetwo/tareas' || echo "sin rama de estado: una rama de tarea (task-NNN) dara el check en rojo"
           git -C base rev-parse -q --verify "origin/$BASE" > /dev/null
-      - name: Carril efectivo
-        id: carril
+      # TASK-236: tres pasos. Los datos entre ellos van por ficheros de
+      # $RUNNER_TEMP/carril, nunca por salidas de paso. Solo "Firma del
+      # approve" lleva token, y no corre tc2.
+      - name: Puertas sin firma
         env:
           HEAD_SHA: ${{ inputs.head-sha }}
           BASE: ${{ inputs.base }}
@@ -145,22 +161,77 @@ jobs:
           git -c core.quotepath=false --literal-pathspecs -C base diff --name-only -z --no-renames "origin/$BASE...$HEAD_SHA" > "$salida/rutas.txt"
           tarea=()
           id=$(printf '%s' "$RAMA" | sed -nE 's#^(feature|fix|chore|hotfix)/task-([0-9]{3,}[a-z]?)-.*#TASK-\2#p')
+          printf '%s' "$id" > "$salida/tarea"
           if [ -n "$id" ]; then tarea=(--tarea "$id"); fi
           codigo=0
-          (cd base && tc2 carril --json --rutas "$salida/rutas.txt" --nul "${tarea[@]}") > "$salida/carril.json" || codigo=$?
+          (cd base && tc2 carril --json --rutas "$salida/rutas.txt" --nul --base "$BASE" --rama "$RAMA" "${tarea[@]}") > "$salida/carril.json" || codigo=$?
+          printf '%s' "$codigo" > "$salida/codigo"
           cat "$salida/carril.json"
+          # Con `aprobaciones`, tc2 pide la firma de esos commits (puede
+          # faltar otra puerta a la vez). Cada SHA, 40 hex o el paso cae.
+          shas=$(jq -r '.claves.aprobaciones // [] | .[]' "$salida/carril.json" 2>/dev/null) || shas=""
+          if [ -n "$shas" ]; then
+            while IFS= read -r sha; do
+              if ! printf '%s' "$sha" | grep -Eqx '[0-9a-f]{40}'; then
+                echo "carril: SHA de aprobacion no valido" >&2
+                exit 1
+              fi
+            done <<< "$shas"
+            printf '%s\n' "$shas" > "$salida/aprobaciones.txt"
+          fi
+      # La firma del approve, en crudo de la API; la decide tc2 en el paso
+      # siguiente (como "Ronda anterior" de revision-ia.yml). Sin SHA, nada.
+      - name: Firma del approve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          salida="$RUNNER_TEMP/carril"
+          if [ ! -f "$salida/aprobaciones.txt" ]; then exit 0; fi
+          : > "$salida/commits.json"
+          while IFS= read -r sha; do
+            gh api --method GET "repos/$REPO/commits/$sha" >> "$salida/commits.json"
+          done < "$salida/aprobaciones.txt"
+          jq -s . "$salida/commits.json" > "$salida/firmas.json"
+      - name: Carril efectivo
+        id: carril
+        env:
+          BASE: ${{ inputs.base }}
+          RAMA: ${{ inputs.rama }}
+        run: |
+          set -eu
+          salida="$RUNNER_TEMP/carril"
+          id=$(cat "$salida/tarea")
+          codigo=$(cat "$salida/codigo")
+          # Con la firma leida, una segunda (y ultima) pasada de tc2.
+          if [ -f "$salida/firmas.json" ]; then
+            tarea=()
+            if [ -n "$id" ]; then tarea=(--tarea "$id"); fi
+            codigo=0
+            (cd base && tc2 carril --json --rutas "$salida/rutas.txt" --nul --base "$BASE" --rama "$RAMA" "${tarea[@]}" --firma "$salida/firmas.json") > "$salida/carril.json" || codigo=$?
+            cat "$salida/carril.json"
+          fi
           resultado=$(jq -r '.resultado // "sin-informe"' "$salida/carril.json" 2>/dev/null || echo sin-informe)
+          motivo=$(jq -r '.claves.motivo // ""' "$salida/carril.json" 2>/dev/null || echo "")
+          # Verde solo con `puertas` igual a `ok`: sin-evaluar, ausente o
+          # cualquier otro valor es rojo.
+          puertas=$(jq -r '(.claves.puertas // "") | if type == "array" then join(",") else tostring end' "$salida/carril.json" 2>/dev/null || echo "")
           # Una rama de tarea (task-NNN) cuya tarea no se lee falla cerrado:
           # sin ella el carril podria bajar (MEN-2 de la ronda 1).
           no_leida=$(jq -r '[.claves.avisos[]? | select(startswith("tarea-no-leida"))] | join(",")' "$salida/carril.json" 2>/dev/null || echo "")
-          if [ "$codigo" = 0 ] && [ "$resultado" = ok ] && { [ -z "$id" ] || [ -z "$no_leida" ]; }; then
+          if [ "$codigo" = 0 ] && [ "$resultado" = ok ] && [ "$puertas" = ok ] && { [ -z "$id" ] || [ -z "$no_leida" ]; }; then
             conclusion=success
             titulo=$(jq -r '"carril: \(.claves.carril)"' "$salida/carril.json")
-            resumen=$(jq -r '.claves | "carril=\(.carril) minimo=\(.minimo) declarado=\(.declarado) ruta=\(.ruta // "-") avisos=\(.avisos | join(","))"' "$salida/carril.json")
-          elif [ "$codigo" = 0 ] && [ "$resultado" = ok ]; then
+            resumen=$(jq -r '.claves | "carril=\(.carril) minimo=\(.minimo) declarado=\(.declarado) ruta=\(.ruta // "-") puertas=\(.puertas) avisos=\(.avisos | join(","))"' "$salida/carril.json")
+          elif [ "$codigo" = 0 ] && [ "$resultado" = ok ] && [ -n "$id" ] && [ -n "$no_leida" ]; then
             conclusion=failure
             titulo="carril: sin la tarea $id"
             resumen="$no_leida: la rama nombra $id y no se lee de la rama de estado"
+          elif [ "$motivo" = puerta ] || { [ "$codigo" = 0 ] && [ "$resultado" = ok ]; }; then
+            conclusion=failure
+            titulo="carril: puertas (${puertas:-sin-puertas})"
+            resumen=$(jq -r --arg p "${puertas:-sin-puertas}" '"puertas=\($p) carril=\(.claves.carril // "-"): \(.diagnostico // "-"); que hacer: docs/ci/carril.md, seccion Puertas"' "$salida/carril.json")
           else
             conclusion=failure
             titulo="carril: sin carril ($resultado)"
