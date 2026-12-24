@@ -13,6 +13,10 @@
 //!
 //! TASK-238: lint de los regex de rama de tarea de los workflows y de
 //! `docs/ci/carril.md` contra `tc2::tarea::TIPOS`.
+//!
+//! TASK-237 (check-runs y reviews de la API como JSON de fixture):
+//! - C1: un hotfix a `main` sin el `revision-ia` de la App del revisor en
+//!   verde es rojo; D6a en riesgo alto con dos o mas personas.
 
 #![allow(clippy::panic, clippy::expect_used, clippy::unwrap_used)]
 
@@ -24,8 +28,8 @@ use std::process::Stdio;
 
 use comun::Fixture;
 use comun::remoto::{
-    como_persona, con_firma, cuenta, editar, guardar_plan, plan_redactado, planificada,
-    planificada_con, preparar_hito,
+    PERSONAS, Preparar, como_persona, con_firma, cuenta, editar, guardar_plan, plan_redactado,
+    planificada, planificada_con, planificada_de, preparar_hito,
 };
 use serde_json::{Value, json};
 use tc2::plan::{aprobar_en, aprobar_hito_en};
@@ -155,6 +159,7 @@ fn politica_de_la_base_invalida_falla_cerrado() {
 fn usos_de_carril() {
     let f = Fixture::nueva("carril-usos");
     let (_bare, clon) = f.remoto_y_clon();
+    let h = "a".repeat(40);
     for (args, motivo) in [
         (&["carril"][..], "sin-rutas"),
         (
@@ -173,6 +178,60 @@ fn usos_de_carril() {
         (&["carril", "--rutas", "-", "--base", "develop"], "sin-rama"),
         (&["carril", "--rutas", "-", "--rama", "x"], "sin-base"),
         (&["carril", "--rutas", "-", "--firma", "f.json"], "sin-base"),
+        // TASK-237: los datos de la plataforma piden base; las reviews, el
+        // head del PR (un SHA), y el head solo sirve con ellas.
+        (
+            &["carril", "--rutas", "-", "--revision", "r.json"],
+            "sin-base",
+        ),
+        (
+            &["carril", "--rutas", "-", "--reviews", "r.json"],
+            "sin-base",
+        ),
+        (
+            &[
+                "carril",
+                "--rutas",
+                "-",
+                "--base",
+                "main",
+                "--rama",
+                "x",
+                "--reviews",
+                "r.json",
+            ],
+            "reviews-sin-head",
+        ),
+        (
+            &[
+                "carril",
+                "--rutas",
+                "-",
+                "--base",
+                "main",
+                "--rama",
+                "x",
+                "--head",
+                h.as_str(),
+            ],
+            "head-sin-reviews",
+        ),
+        (
+            &[
+                "carril",
+                "--rutas",
+                "-",
+                "--base",
+                "main",
+                "--rama",
+                "x",
+                "--reviews",
+                "r.json",
+                "--head",
+                "HEAD",
+            ],
+            "head-invalido",
+        ),
     ] {
         let (codigo, out, err) = comun::correr(&clon, f.entorno(), args);
         assert_eq!(codigo, Some(2), "{args:?}: {out} {err}");
@@ -298,7 +357,18 @@ fn aprobada(f: &Fixture) -> (PathBuf, PathBuf, String) {
 
 /// Como [`aprobada`], con `personas` como lista de la base.
 fn aprobada_con(f: &Fixture, personas: &str) -> (PathBuf, PathBuf, String) {
-    let (bare, a) = planificada_con(f, personas);
+    aprobada_tras(f, planificada_con(f, personas))
+}
+
+/// TASK-001 del escenario `p` con su plan aprobado por ana (TASK-237: un
+/// hotfix con la configuracion que da `revisor_id`).
+fn aprobada_de(f: &Fixture, p: &Preparar<'_>) -> (PathBuf, PathBuf, String) {
+    aprobada_tras(f, planificada_de(f, p))
+}
+
+/// Guarda el plan de TASK-001 ya planificada en `(bare, a)` y lo aprueba
+/// ana con firma SSH real: (bare, a, sha del approve).
+fn aprobada_tras(f: &Fixture, (bare, a): (PathBuf, PathBuf)) -> (PathBuf, PathBuf, String) {
     let firma = con_firma(f.entorno_ssh(), &f.clave_ssh());
     guardar_plan(f, &a, firma.clone(), &plan_redactado());
     let out = como_persona(&a, firma, cuenta(1001, "ana"), |e| {
@@ -336,18 +406,290 @@ fn sin_aprobacion_del_plan_da_rojo() {
     assert_eq!(faltas(&v), ["falta:sin-aprobacion"], "{v}");
 }
 
-/// C1 de TASK-235: riesgo alto con dos personas en la lista (ana y beto)
-/// sigue en rojo aunque el plan este aprobado y la firma valga: D6a aun no
-/// se impone.
+/// Una review tal como la da `GET repos/{r}/pulls/{n}/reviews` de GitHub. El
+/// `gh` de pega de `el_check_carril_falla_cerrado` (`xtask/src/workflows.rs`)
+/// responde con esta misma forma: si cambia, cambian los dos.
+fn review_api(login: &str, id: u64, estado: &str, commit: &str) -> Value {
+    json!({
+        "id": 1,
+        "user": {"login": login, "id": id, "type": "User"},
+        "state": estado,
+        "commit_id": commit,
+    })
+}
+
+/// D6a de TASK-237: riesgo alto con dos personas en la lista (ana, que
+/// firmo el approve, y beto) exige la aprobacion de otra persona de la
+/// lista sobre el head del PR: su ultima review que decide, por id. Sin
+/// `--reviews`, `falta:d6a-sin-leer` y `pide=[reviews]`.
 #[test]
-fn riesgo_alto_con_dos_personas_da_d6a_sin_imponer() {
+fn riesgo_alto_con_dos_personas_exige_d6a() {
     let f = Fixture::nueva("carril-d6a");
     let (_bare, a, sha) = aprobada(&f);
     let firma = firmas(&f, "firma.json", &[de_ana(&sha)]);
-    let (codigo, v) = con_puertas(&f, &a, "TASK-001", ".github/x.yml\n", &["--firma", &firma]);
+    let head = "c".repeat(40);
+    let otro = "d".repeat(40);
+    let alto = |extra: &[&str]| {
+        let mut args = vec!["--firma", firma.as_str()];
+        args.extend_from_slice(extra);
+        con_puertas(&f, &a, "TASK-001", ".github/x.yml\n", &args)
+    };
+    let (codigo, v) = alto(&[]);
     assert_eq!(codigo, Some(3), "{v}");
     assert_eq!(tres(&v).0, "riesgo-alto", "{v}");
-    assert_eq!(faltas(&v), ["falta:d6a-sin-imponer"], "{v}");
+    assert_eq!(faltas(&v), ["falta:d6a-sin-leer"], "{v}");
+    assert_eq!(v["claves"]["pide"], json!(["reviews"]), "{v}");
+
+    let casos: [(&str, Vec<Value>, bool); 7] = [
+        (
+            "beto aprueba",
+            vec![review_api("beto", 1002, "APPROVED", &head)],
+            true,
+        ),
+        (
+            "beto con otro login",
+            vec![review_api("roberto", 1002, "APPROVED", &head)],
+            true,
+        ),
+        (
+            "solo ana",
+            vec![review_api("ana", 1001, "APPROVED", &head)],
+            false,
+        ),
+        (
+            "fuera de la lista",
+            vec![review_api("intruso", 9999, "APPROVED", &head)],
+            false,
+        ),
+        (
+            "beto pide cambios despues",
+            vec![
+                review_api("beto", 1002, "APPROVED", &head),
+                review_api("beto", 1002, "CHANGES_REQUESTED", &head),
+            ],
+            false,
+        ),
+        (
+            "beto descartado",
+            vec![
+                review_api("beto", 1002, "APPROVED", &head),
+                review_api("beto", 1002, "DISMISSED", &head),
+            ],
+            false,
+        ),
+        (
+            "beto sobre otro commit",
+            vec![review_api("beto", 1002, "APPROVED", &otro)],
+            false,
+        ),
+    ];
+    for (n, (caso, reviews, vale)) in casos.into_iter().enumerate() {
+        let r = fichero(
+            &f,
+            &format!("reviews-{n}.json"),
+            &Value::from(reviews).to_string(),
+        );
+        let (codigo, v) = alto(&["--reviews", &r, "--head", &head]);
+        if vale {
+            assert_eq!(codigo, Some(0), "{caso}: {v}");
+            assert_eq!(v["claves"]["puertas"], "ok", "{caso}: {v}");
+        } else {
+            assert_eq!(codigo, Some(3), "{caso}: {v}");
+            assert_eq!(faltas(&v), ["falta:d6a"], "{caso}: {v}");
+        }
+    }
+    // Una pagina llena (100 reviews) o un fichero que no es un array de
+    // reviews no se dan por leidos.
+    let llena: Vec<Value> = (0..100)
+        .map(|_| review_api("beto", 1002, "APPROVED", &head))
+        .collect();
+    for (nombre, texto) in [
+        ("llena.json", Value::from(llena).to_string()),
+        ("roto.json", "{}".to_owned()),
+    ] {
+        let r = fichero(&f, nombre, &texto);
+        let (codigo, v) = alto(&["--reviews", &r, "--head", &head]);
+        assert_eq!(codigo, Some(3), "{nombre}: {v}");
+        assert_eq!(faltas(&v), ["no-se-pudo-comprobar"], "{nombre}: {v}");
+    }
+}
+
+/// `config.yml` de la base con la App del revisor (la del E2E).
+const CONFIG_REVISOR: &str = "---\nformato: 2\nmodo_flujo: automatico\nplataforma:\n  proveedor: \"github\"\n  api: \"https://api.github.com\"\n  revisor_id: 5846307\n";
+
+/// Alta de un hotfix (los argumentos de `tc2 new`).
+const HOTFIX: &[&str] = &[
+    "Arreglo",
+    "--tipo",
+    "hotfix",
+    "--objetivo",
+    "Un arreglo urgente",
+    "--criterio",
+    "arregla algo",
+];
+
+/// Un check-run `revision-ia` tal como lo da `GET repos/{r}/commits/{sha}/
+/// check-runs`. El `gh` de pega de `el_check_carril_falla_cerrado`
+/// (`xtask/src/workflows.rs`) responde con esta misma forma.
+fn check_run(id: u64, app: u64, conclusion: &str) -> Value {
+    json!({
+        "id": id,
+        "name": "revision-ia",
+        "status": "completed",
+        "conclusion": conclusion,
+        "head_sha": "c".repeat(40),
+        "app": {"id": app},
+    })
+}
+
+/// La pagina de check-runs con `checks`, con su `total_count`.
+fn pagina(checks: &[Value]) -> String {
+    json!({"total_count": checks.len(), "check_runs": checks}).to_string()
+}
+
+/// C1 de TASK-237: un hotfix a `main` con el plan aprobado y su firma solo
+/// sale en verde con el check `revision-ia` mas nuevo de la App del
+/// revisor (`revisor_id` de la base) en `success`, y da su id y su App para
+/// la relectura de `publicar`. Otra App, un `neutral` o un `skipped` no
+/// valen; el orden del array no decide; un volcado que no se lee o al que
+/// le faltan checks no se da por leido; sin `--revision`, se pide.
+#[test]
+fn hotfix_exige_la_revision_ia_de_la_app_en_verde() {
+    let f = Fixture::nueva("carril-hotfix");
+    let (_bare, a, sha) = aprobada_de(
+        &f,
+        &Preparar {
+            personas: PERSONAS,
+            config: Some(CONFIG_REVISOR),
+            altas: &[HOTFIX],
+        },
+    );
+    let firma = firmas(&f, "firma.json", &[de_ana(&sha)]);
+    let hotfix = |extra: &[&str]| {
+        let mut args = vec![
+            "--tarea",
+            "TASK-001",
+            "--base",
+            "main",
+            "--rama",
+            "hotfix/task-001-x",
+            "--firma",
+            firma.as_str(),
+        ];
+        args.extend_from_slice(extra);
+        carril(&f, &a, &args, "crates/a.rs\n")
+    };
+    let (codigo, v) = hotfix(&[]);
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v), ["falta:revision-ia-sin-leer"], "{v}");
+    assert_eq!(v["claves"]["pide"], json!(["revision"]), "{v}");
+
+    let r = fichero(
+        &f,
+        "verde.json",
+        &pagina(&[check_run(10, 5_846_307, "success")]),
+    );
+    let (codigo, v) = hotfix(&["--revision", &r]);
+    assert_eq!(codigo, Some(0), "{v}");
+    assert_eq!(v["claves"]["puertas"], "ok", "{v}");
+    assert_eq!(v["claves"]["revision"], "10", "{v}");
+    assert_eq!(v["claves"]["revisor"], "5846307", "{v}");
+
+    let otro_rojo = check_run(20, 5_846_307, "failure");
+    let verde = check_run(10, 5_846_307, "success");
+    let casos = [
+        (
+            "otra app",
+            pagina(&[check_run(10, 15_368, "success")]),
+            "falta:revision-ia",
+        ),
+        (
+            "app del agente",
+            pagina(&[check_run(10, 5_832_411, "success")]),
+            "falta:revision-ia",
+        ),
+        ("sin checks", pagina(&[]), "falta:revision-ia"),
+        (
+            "failure",
+            pagina(&[check_run(10, 5_846_307, "failure")]),
+            "falta:revision-ia-roja",
+        ),
+        (
+            "neutral",
+            pagina(&[check_run(10, 5_846_307, "neutral")]),
+            "falta:revision-ia-roja",
+        ),
+        (
+            "skipped",
+            pagina(&[check_run(10, 5_846_307, "skipped")]),
+            "falta:revision-ia-roja",
+        ),
+        (
+            "rojo nuevo delante",
+            pagina(&[otro_rojo.clone(), verde.clone()]),
+            "falta:revision-ia-roja",
+        ),
+        (
+            "rojo nuevo detras",
+            pagina(&[verde.clone(), otro_rojo]),
+            "falta:revision-ia-roja",
+        ),
+        (
+            "ilegible",
+            "esto no es json".to_owned(),
+            "no-se-pudo-comprobar",
+        ),
+        (
+            "sin check_runs",
+            json!({"total_count": 1}).to_string(),
+            "no-se-pudo-comprobar",
+        ),
+        (
+            "pagina incompleta",
+            json!({"total_count": 150, "check_runs": [verde]}).to_string(),
+            "no-se-pudo-comprobar",
+        ),
+    ];
+    for (n, (caso, texto, motivo)) in casos.into_iter().enumerate() {
+        let r = fichero(&f, &format!("revision-{n}.json"), &texto);
+        let (codigo, v) = hotfix(&["--revision", &r]);
+        assert_eq!(codigo, Some(3), "{caso}: {v}");
+        assert_eq!(faltas(&v), [motivo], "{caso}: {v}");
+        assert!(v["claves"].get("revision").is_none(), "{caso}: {v}");
+    }
+}
+
+/// C1 de TASK-237: sin `revisor_id` en la base (o con 0) un hotfix a `main`
+/// no tiene revision que mirar y sale en rojo `falta:revision-ia-sin-origen`,
+/// sin pedir el volcado: la configuracion no apaga la puerta.
+#[test]
+fn hotfix_sin_revisor_id_da_sin_origen() {
+    let f = Fixture::nueva("carril-hotfix-sin-origen");
+    let cero = CONFIG_REVISOR.replace("5846307", "0");
+    let (_bare, a) = f.preparar(&Preparar {
+        personas: PERSONAS,
+        config: Some(&cero),
+        altas: &[HOTFIX],
+    });
+    let r = fichero(&f, "verde.json", &pagina(&[check_run(10, 0, "success")]));
+    let (codigo, v) = carril(
+        &f,
+        &a,
+        &[
+            "--tarea",
+            "TASK-001",
+            "--base",
+            "main",
+            "--rama",
+            "hotfix/x",
+            "--revision",
+            &r,
+        ],
+        "docs/x.md\n",
+    );
+    assert_eq!(codigo, Some(3), "{v}");
+    assert_eq!(faltas(&v)[0], "falta:revision-ia-sin-origen", "{v}");
+    assert!(v["claves"].get("pide").is_none(), "{v}");
 }
 
 /// C1 de TASK-235: una firma que no vale (sin verificar, `web-flow`, una
@@ -539,7 +881,8 @@ fn carriles_sin_plan_sin_base_sin_tarea_y_hotfix() {
         "docs/x.md\n",
     );
     assert_eq!(codigo, Some(3), "{v}");
-    assert!(faltas(&v).contains(&"falta:revision-ia-sin-imponer"), "{v}");
+    // TASK-237: sin configuracion en la base no hay `revisor_id`.
+    assert!(faltas(&v).contains(&"falta:revision-ia-sin-origen"), "{v}");
 }
 
 // --- TASK-235, ronda 1 de revision ---

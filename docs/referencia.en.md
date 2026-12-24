@@ -112,7 +112,7 @@ tc2 board [--sin-plataforma] [--json]
 Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md).
 
 ```text
-tc2 carril [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN] [--base <branch> --rama <branch> [--firma <file>]]
+tc2 carril [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN] [--base <branch> --rama <branch> [--firma <file>] [--revision <file>] [--reviews <file> --head <sha>]]
 ```
 
 ## compatible

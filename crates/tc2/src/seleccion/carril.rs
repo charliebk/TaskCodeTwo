@@ -1,5 +1,6 @@
 //! `tc2 carril [--json] --rutas <fichero|-> [--nul] [--tarea TASK-NNN]
-//! [--base <rama> --rama <rama> [--firma <fichero>]]` (TASK-180a y 235): el
+//! [--base <rama> --rama <rama> [--firma <fichero>] [--revision <fichero>]
+//! [--reviews <fichero> --head <sha>]]` (TASK-180a, 235 y 237): el
 //! carril efectivo de un cambio y, con `--base`, las puertas de su carril;
 //! lo que publica el check `carril` en CI (ADR F1-5 y F1-10, decision 1).
 //!
@@ -28,9 +29,15 @@
 //! `GET commits/{sha}` cruzado por `sha`) tiene que valer como aprobacion de
 //! una persona de la lista de la base. Si falta algo: `carril rechazada
 //! motivo=puerta puertas=<faltas>`, con las claves del carril. Sin `--base`
-//! es informativa: `puertas=sin-evaluar`. Las puertas que aun no se imponen
-//! (revision IA del hotfix, D6a con dos o mas personas) salen en rojo con
-//! su motivo literal.
+//! es informativa: `puertas=sin-evaluar`.
+//!
+//! TASK-237: un hotfix a `main` exige el check `revision-ia` de la App del
+//! revisor en verde (`--revision`, la pagina de check-runs `revision-ia` del
+//! head), y riesgo alto con dos o mas personas, D6a (`--reviews`, las
+//! reviews del PR, y `--head`, su head). Lo que falta por leer sale en la
+//! clave `pide` (`revision`, `reviews`) con su `falta:*-sin-leer`: el
+//! workflow lo lee y repite. Con un `revision-ia` que cuenta, las claves
+//! `revision` (su id) y `revisor` (la App) para que `publicar` lo relea.
 
 use std::path::Path;
 
@@ -39,7 +46,7 @@ use crate::contrato::{Informe, Resultado, valor_de};
 use crate::git::Git;
 use crate::git::estado::aprobacion_vigente;
 use crate::i18n::catalogo::seleccion as txt;
-use crate::plataforma::github::firmas_de_json;
+use crate::plataforma::github::{aprobadores_de_json, firmas_de_json};
 use crate::plataforma::{Firma, Personas};
 use crate::tarea::{Cuerpo, Tarea};
 
@@ -62,6 +69,18 @@ pub struct Entorno<'a> {
     pub stdin: &'a dyn Fn() -> std::io::Result<Option<String>>,
 }
 
+/// Tope de bytes de los ficheros de `--revision` y `--reviews` (una pagina
+/// de 100 de la API).
+const TOPE_PAGINA: u64 = 8 * 1024 * 1024;
+
+/// Elementos de una pagina de la API (`per_page=100`): con tantos o mas, el
+/// volcado puede no traerlos todos y no se da por leido.
+const POR_PAGINA: usize = 100;
+
+/// Lo que se da cuando un fichero de la plataforma no se lee o no tiene la
+/// forma esperada.
+const NO_SE_PUDO: &str = "no-se-pudo-comprobar";
+
 #[derive(Default)]
 struct Args {
     rutas: Option<String>,
@@ -70,6 +89,9 @@ struct Args {
     base: Option<String>,
     rama: Option<String>,
     firma: Option<String>,
+    revision: Option<String>,
+    reviews: Option<String>,
+    head: Option<String>,
 }
 
 fn uso(motivo: &str) -> Informe {
@@ -95,16 +117,33 @@ fn args(a: &[String]) -> Result<Args, Informe> {
             "--base" if r.base.is_none() => r.base = Some(valor_de(&mut it, uso)?),
             "--rama" if r.rama.is_none() => r.rama = Some(valor_de(&mut it, uso)?),
             "--firma" if r.firma.is_none() => r.firma = Some(valor_de(&mut it, uso)?),
+            "--revision" if r.revision.is_none() => r.revision = Some(valor_de(&mut it, uso)?),
+            "--reviews" if r.reviews.is_none() => r.reviews = Some(valor_de(&mut it, uso)?),
+            "--head" if r.head.is_none() => {
+                let v = valor_de(&mut it, uso)?;
+                if !crate::git::es_sha(&v) {
+                    return Err(uso("head-invalido"));
+                }
+                r.head = Some(v);
+            }
             _ => return Err(uso("argumento-desconocido")),
         }
     }
     // Las puertas se evaluan contra una base y una rama reales: `--rama` y
-    // `--firma` sin `--base` no tienen contra que, y `--base` sin `--rama`
-    // no elige fila (TASK-235, criterio 1).
-    match (&r.base, &r.rama, &r.firma) {
-        (Some(_), None, _) => Err(uso("sin-rama")),
-        (None, Some(_), _) | (None, _, Some(_)) => Err(uso("sin-base")),
-        _ => Ok(r),
+    // los datos de la plataforma sin `--base` no tienen contra que, y
+    // `--base` sin `--rama` no elige fila (TASK-235, criterio 1). Las
+    // reviews se cruzan con el head del PR y `--head` solo sirve para eso
+    // (TASK-237).
+    let datos = r.firma.is_some() || r.revision.is_some() || r.reviews.is_some();
+    match (&r.base, &r.rama) {
+        (Some(_), None) => Err(uso("sin-rama")),
+        (None, Some(_)) => Err(uso("sin-base")),
+        (None, _) if datos => Err(uso("sin-base")),
+        _ => match (&r.reviews, &r.head) {
+            (Some(_), None) => Err(uso("reviews-sin-head")),
+            (None, Some(_)) => Err(uso("head-sin-reviews")),
+            _ => Ok(r),
+        },
     }
 }
 
@@ -169,6 +208,13 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     } else {
         puertas(e, &a, (base, rama), efectivo, &leidas, &config)?
     };
+    // El check `revision-ia` que conto (TASK-237): `publicar` lo relee antes
+    // de dar verde por si aparecio uno mas nuevo de esa App.
+    if let Some((id, revisor)) = p.revision {
+        i = i
+            .con("revision", id.to_string())
+            .con("revisor", revisor.to_string());
+    }
     if p.faltas.is_empty() {
         return Ok(i.con("puertas", "ok"));
     }
@@ -176,6 +222,9 @@ fn paso(a: &[String], e: &Entorno<'_>) -> Result<Informe, Informe> {
     i = i.con("motivo", "puerta").con_lista("puertas", p.faltas);
     if !p.aprobaciones.is_empty() && p.sin_leer {
         i = i.con_lista("aprobaciones", p.aprobaciones);
+    }
+    if !p.pide.is_empty() {
+        i = i.con_lista("pide", p.pide);
     }
     Err(i.diagnostico(&txt::CARRIL_PUERTA))
 }
@@ -228,6 +277,15 @@ struct Puertas {
     aprobaciones: Vec<String>,
     /// Si la firma de plataforma no se dio (`falta:firma-sin-leer`).
     sin_leer: bool,
+    /// Los datos de la plataforma que faltan por leer (`revision`,
+    /// `reviews`): lo que el workflow lee antes de la segunda pasada
+    /// (TASK-237).
+    pide: Vec<String>,
+    /// El check `revision-ia` que conto: `(id, app)`.
+    revision: Option<(u64, u64)>,
+    /// Los `committer.id` de las firmas que avalan los `approve` (D6a), si
+    /// la firma se leyo y avala a todos.
+    firmantes: Option<Vec<u64>>,
 }
 
 impl Puertas {
@@ -235,6 +293,12 @@ impl Puertas {
         if !self.faltas.iter().any(|f| f == motivo) {
             self.faltas.push(motivo.to_owned());
         }
+    }
+
+    /// Falta `motivo` porque no se dio el dato `que` de la plataforma.
+    fn sin_leer(&mut self, motivo: &str, que: &str) {
+        self.falta(motivo);
+        self.pide.push(que.to_owned());
     }
 }
 
@@ -256,9 +320,11 @@ fn tipo_de<'t>(tareas: &'t [Leida], (base, rama): (&str, &str)) -> &'t str {
 }
 
 /// Las puertas del carril contra `(base, rama)`: la fila de
-/// [`carril::politica`] y, si exige plan, el `approve` vigente de cada
-/// tarea avalado por la firma de plataforma (criterios 1 y 2). Lo que aun
-/// no se impone (revision IA del hotfix, D6a) sale en rojo con su motivo.
+/// [`carril::politica`]; en un hotfix a `main`, el check `revision-ia` de la
+/// App del revisor en verde ([`puerta_de_revision`]); si exige plan, el
+/// `approve` vigente de cada tarea avalado por la firma de plataforma
+/// (criterios 1 y 2 de TASK-235); y en riesgo alto con dos o mas personas,
+/// D6a ([`puerta_d6a`], TASK-237).
 fn puertas(
     e: &Entorno<'_>,
     a: &Args,
@@ -277,20 +343,86 @@ fn puertas(
         }
     };
     if base == "main" && tipo == "hotfix" {
-        p.falta("falta:revision-ia-sin-imponer");
+        puerta_de_revision(a.revision.as_deref(), config, &mut p);
     }
     if !politica.plan && efectivo != Carril::RiesgoAlto {
         return Ok(p);
     }
     let personas =
         crate::identidad::personas_de_base(e.git, e.dir).map_err(|i| i.renombrado(NOMBRE))?;
-    if efectivo == Carril::RiesgoAlto && personas.entradas().len() >= 2 {
-        p.falta("falta:d6a-sin-imponer");
+    let d6a = efectivo == Carril::RiesgoAlto && personas.entradas().len() >= 2;
+    if d6a && a.reviews.is_none() {
+        p.sin_leer("falta:d6a-sin-leer", "reviews");
     }
     if politica.plan {
         puerta_del_plan(e, a.firma.as_deref(), tareas, &personas, &mut p)?;
+    } else {
+        p.firmantes = Some(Vec::new());
+    }
+    if let (true, Some(fichero), Some(head)) = (d6a, a.reviews.as_deref(), a.head.as_deref()) {
+        puerta_d6a(leer_texto(fichero).as_deref(), head, &personas, &mut p);
     }
     Ok(p)
+}
+
+/// La revision IA de un hotfix a `main` (TASK-237): el check `revision-ia`
+/// mas nuevo de la App `plataforma.revisor_id` de la base (0 o ausente: no
+/// hay, y la puerta no se apaga) sobre el head, terminado y en `success`.
+/// `fichero` es una pagina de `GET commits/<head>/check-runs?check_name=
+/// revision-ia&filter=all&per_page=100`. Un `neutral` o un `skipped` no
+/// valen: no es la regla de `estado-puertas`.
+fn puerta_de_revision(fichero: Option<&str>, config: &crate::config::Config, p: &mut Puertas) {
+    let Some(revisor) = config
+        .plataforma
+        .as_ref()
+        .and_then(|x| x.revisor_id)
+        .filter(|id| *id != 0)
+    else {
+        p.falta("falta:revision-ia-sin-origen");
+        return;
+    };
+    let Some(fichero) = fichero else {
+        p.sin_leer("falta:revision-ia-sin-leer", "revision");
+        return;
+    };
+    let pagina = match leer_pagina::<crate::hallazgos::orden::PaginaChecks>(fichero) {
+        Some(x) if usize::try_from(x.total_count).is_ok_and(|n| n <= x.check_runs.len()) => x,
+        _ => {
+            p.falta(NO_SE_PUDO);
+            return;
+        }
+    };
+    match crate::hallazgos::ronda::revision_de_origen(pagina.check_runs, revisor) {
+        None => p.falta("falta:revision-ia"),
+        Some(c) if c.conclusion.as_deref() != Some("success") => p.falta("falta:revision-ia-roja"),
+        Some(c) => p.revision = Some((c.id, revisor)),
+    }
+}
+
+/// D6a (TASK-237): en riesgo alto con dos o mas personas, al menos una
+/// persona de la lista de la base aprueba el PR sobre su head (su ultima
+/// review que decide es `APPROVED` y su `commit_id` es `head`) y no es
+/// ninguna de las que firmaron los `approve` del plan. `fichero` es una
+/// pagina de `GET pulls/<n>/reviews?per_page=100` (`texto`, `None` si no se
+/// leyo). Sin los firmantes (la firma no se leyo o no avala) no se decide:
+/// esa puerta ya esta en rojo.
+fn puerta_d6a(texto: Option<&str>, head: &str, personas: &Personas, p: &mut Puertas) {
+    let Some(firmantes) = p.firmantes.clone() else {
+        return;
+    };
+    let aprobadores = match texto.map(aprobadores_de_json) {
+        Some(Ok((leidas, a))) if leidas < POR_PAGINA => a,
+        _ => {
+            p.falta(NO_SE_PUDO);
+            return;
+        }
+    };
+    let otro = aprobadores.iter().any(|(u, commit)| {
+        u.es_persona(personas) && commit.as_deref() == Some(head) && !firmantes.contains(&u.id)
+    });
+    if !otro {
+        p.falta("falta:d6a");
+    }
 }
 
 /// La puerta del plan: cada tarea (o parte) con su `approve` vigente en la
@@ -338,12 +470,27 @@ fn puerta_del_plan(
         p.falta("firma-de-otro-commit");
         return Ok(());
     }
+    // Los firmantes solo valen si la firma avala a todas las tareas (D6a).
+    let mut firmantes = Some(Vec::new());
     for sha in p.aprobaciones.clone() {
         match firmas.iter().find(|(s, _)| s.as_deref() == Some(&sha)) {
-            None => p.falta("firma-de-otro-commit"),
-            Some((_, f)) if !f.cuenta_como_aprobacion(personas) => p.falta("falta:firma-no-vale"),
-            Some(_) => {}
+            None => {
+                p.falta("firma-de-otro-commit");
+                firmantes = None;
+            }
+            Some((_, f)) if !f.cuenta_como_aprobacion(personas) => {
+                p.falta("falta:firma-no-vale");
+                firmantes = None;
+            }
+            Some((_, f)) => {
+                if let Some(v) = firmantes.as_mut() {
+                    v.extend(f.committer.as_ref().map(|c| c.id));
+                }
+            }
         }
+    }
+    if p.faltas.iter().all(|f| f != "falta:sin-aprobacion") {
+        p.firmantes = firmantes;
     }
     Ok(())
 }
@@ -351,10 +498,53 @@ fn puerta_del_plan(
 /// Las firmas del fichero `--firma`, o `no-se-pudo-comprobar` si no se lee,
 /// pasa del tope o no es un array de commits de la API.
 fn leer_firmas(fichero: &str) -> Result<Vec<(Option<String>, Firma)>, &'static str> {
-    const NO: &str = "no-se-pudo-comprobar";
     let texto = crate::lectura::texto_con_tope_lossy(Path::new(fichero), TOPE_FIRMAS)
         .ok()
         .flatten()
-        .ok_or(NO)?;
-    firmas_de_json(&texto).map_err(|_| NO)
+        .ok_or(NO_SE_PUDO)?;
+    firmas_de_json(&texto).map_err(|_| NO_SE_PUDO)
+}
+
+/// El texto de un fichero de la plataforma (`--revision`, `--reviews`), o
+/// `None` si no se lee o pasa del tope.
+fn leer_texto(fichero: &str) -> Option<String> {
+    crate::lectura::texto_con_tope_lossy(Path::new(fichero), TOPE_PAGINA)
+        .ok()
+        .flatten()
+}
+
+/// El fichero `fichero` leido como `T`, o `None`.
+fn leer_pagina<T: serde::de::DeserializeOwned>(fichero: &str) -> Option<T> {
+    serde_json::from_str(&leer_texto(fichero)?).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// D6a de TASK-237 con una tarea troceada: si ana y beto firmaron los
+    /// `approve` de sus partes, la aprobacion de beto sobre el head no vale
+    /// (tiene que ser distinta de todos los firmantes); la de carla, si.
+    #[test]
+    fn d6a_exige_un_aprobador_distinto_de_todos_los_firmantes() {
+        let head = "a".repeat(40);
+        let personas = Personas::nuevas([1001, 1002, 1003]);
+        let reviews = |id: u64| {
+            format!(
+                r#"[{{"state":"APPROVED","commit_id":"{head}","user":{{"login":"x","id":{id},"type":"User"}}}}]"#
+            )
+        };
+        for (aprobador, vale) in [(1002, false), (1001, false), (1003, true)] {
+            let mut p = Puertas {
+                firmantes: Some(vec![1001, 1002]),
+                ..Puertas::default()
+            };
+            puerta_d6a(Some(&reviews(aprobador)), &head, &personas, &mut p);
+            assert_eq!(p.faltas.is_empty(), vale, "{aprobador}: {:?}", p.faltas);
+        }
+        // Sin firmantes conocidos no se decide (la puerta del plan ya falta).
+        let mut p = Puertas::default();
+        puerta_d6a(Some(&reviews(1003)), &head, &personas, &mut p);
+        assert!(p.faltas.is_empty(), "{:?}", p.faltas);
+    }
 }

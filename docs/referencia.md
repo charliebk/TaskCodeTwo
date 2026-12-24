@@ -112,7 +112,7 @@ tc2 board [--sin-plataforma] [--json]
 Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md).
 
 ```text
-tc2 carril [--json] --rutas <fichero|-> [--nul] [--tarea TASK-NNN] [--base <rama> --rama <rama> [--firma <fichero>]]
+tc2 carril [--json] --rutas <fichero|-> [--nul] [--tarea TASK-NNN] [--base <rama> --rama <rama> [--firma <fichero>] [--revision <fichero>] [--reviews <fichero> --head <sha>]]
 ```
 
 ## compatible

@@ -117,12 +117,15 @@ impl CheckRun {
 }
 
 /// El check `revision-ia` de un commit que cuenta: el mas nuevo de ese
-/// nombre que publico la App `origen` (la API los da del mas nuevo al mas
-/// viejo), y solo si ya termino. Es la regla de `leer-revision` (F6-5); la
-/// ronda siguiente (F6-6) mira todos los del commit ([`elegir`]).
+/// nombre que publico la App `origen` (el de mayor `id`, sin fiarse del
+/// orden de la API: TASK-237, que lo lee tambien de un volcado de `tc2
+/// carril`), y solo si ya termino. Es la regla de `leer-revision` (F6-5) y
+/// de la puerta del hotfix de `tc2 carril`; la ronda siguiente (F6-6) mira
+/// todos los del commit ([`elegir`]).
 pub fn revision_de_origen(runs: Vec<CheckRun>, origen: u64) -> Option<CheckRun> {
     runs.into_iter()
-        .find(|r| r.es_revision_de(origen))
+        .filter(|r| r.es_revision_de(origen))
+        .max_by_key(|r| r.id)
         .filter(CheckRun::terminado)
 }
 
@@ -698,6 +701,23 @@ mod tests {
             Some(8)
         );
         assert_eq!(revision_de_origen(terminado, 99), None);
+    }
+
+    /// TASK-237: `revision_de_origen` elige el de mayor `id` de ese origen,
+    /// sea cual sea el orden del array (un volcado no tiene por que venir
+    /// del mas nuevo al mas viejo); uno mas nuevo de otra App no tapa.
+    #[test]
+    fn revision_de_origen_no_depende_del_orden() {
+        let rojo = "revision-ia: rojo (ronda=1 criticos=0 importantes=1 menores=0)";
+        let viejo = check(10, 7, rojo, "completed");
+        let nuevo = check(20, 7, rojo, "completed");
+        let ajeno = check(30, 8, rojo, "completed");
+        for runs in [
+            vec![viejo.clone(), nuevo.clone(), ajeno.clone()],
+            vec![ajeno, nuevo, viejo],
+        ] {
+            assert_eq!(revision_de_origen(runs, 7).map(|c| c.id), Some(20));
+        }
     }
 
     /// 4D-06: `anterior` acepta el SHA de un repo SHA-256 (64), igual que
