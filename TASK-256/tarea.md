@@ -1,0 +1,56 @@
+---
+formato: 2
+id: "TASK-256"
+titulo: "Fricciones del ciclo halladas en las TASK-236 a 238"
+tipo: "fix"
+sprint: 0
+etiquetas: ["cli"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-256-fricciones-del-ciclo-halladas-en-las"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-24T20:00:14Z"
+  nivel: "repo"
+  n: 270
+  por_fase: {implementacion: [45, 71], rondas: [0, 41], cierre: [37, 64]}
+  total: [98, 152]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-24"
+actualizado: "2026-12-24"
+dependencias: []
+---
+## Objetivo
+
+Corregir las fricciones 37 a 41 de la lista de hallazgos para la 210, encontradas al cerrar las TASK-236, 237 y 238, antes del piloto final (TASK-092).
+
+## Criterios de aceptacion
+
+- [ ] tc2 start rechaza una tarea sin plan aprobado (en-diseno o replanificada) con un motivo claro y sin cambiarla de estado (test)
+- [ ] plan o start avisan cuando la tarea toca .github/workflows de que la rama la sube la persona porque la App del agente no tiene permiso workflows (test)
+- [ ] el rechazo con motivo=identidad dice como lanzar tc2 identidad con TC2_TOKEN_PERSONA en el terminal de la persona (test)
+- [ ] plan guardar de plan-final.md avisa si falta la seccion Reutilizacion (Regla 4D) rellena, antes de que la persona lance approve (test)
+- [ ] en la ronda 2 de una revision local, el diagnostico de review y la guia dan los pasos completos para pasar los abiertos (revisoras --detalle, hallazgos abiertos, validar --abiertos, veredicto --ronda) (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
