@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-214 (en diseño), TASK-236 (en curso · en pausa), TASK-238 (en revisión)
+- **En marcha:** TASK-214 (en diseño), TASK-236 (en curso · en pausa)
 - **Listas para empezar:** TASK-213, TASK-245
 - **Hitos sin título:** H0
 
@@ -55,9 +55,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-238 | la CI reconoce las ramas chore de las tareas | @charliebk | H0 | TASK-233 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -157,14 +155,13 @@ flowchart TD
 
 ## H0
 
-102 de 107 terminadas.
+103 de 107 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 277 | TASK-236 | check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b) | TASK-235 | en curso · en pausa | @charliebk |
-| 278 | TASK-238 | la CI reconoce las ramas chore de las tareas | TASK-233 | en revisión | @charliebk |
 | 287 | TASK-237 | check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b) | TASK-236, TASK-255 | espera a TASK-236 | — |
 
 ```mermaid
@@ -172,17 +169,14 @@ flowchart TD
   T214["TASK-214 · GitLab: finish lee el status revision-ia tras un merge a mano"]:::marcha
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T236["TASK-236 · check carril parte b: paso calcular, concurrency y E2E antes de la 205 (troceo de TASK-180b)"]:::marcha
-  T238["TASK-238 · la CI reconoce las ramas chore de las tareas"]:::marcha
   T237["TASK-237 · check carril parte c: hotfix con revision-ia y D6a, tras TASK-205 (troceo de TASK-180b)"]:::espera
   T092["TASK-092"]:::borde
   T209d["TASK-209d"]:::terminada
-  T233["TASK-233"]:::terminada
   T235["TASK-235"]:::terminada
   T255["TASK-255"]:::terminada
   T209d --> T214
   T092 --> T222
   T235 --> T236
-  T233 --> T238
   T236 --> T237
   T255 --> T237
   classDef marcha fill:#d6e9ff,stroke:#1565c0
@@ -193,7 +187,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 269.
+Total: 270.
 
 <details>
 <summary>Ver la lista</summary>
@@ -454,6 +448,7 @@ Total: 269.
 - TASK-233 — fricciones parte c: tokens por fase y tipo chore (troceo de TASK-225) (H0)
 - TASK-234 — fricciones parte d: devolver al plan, rama heredada y avisos falsos de review (troceo de TASK-225) (H0)
 - TASK-235 — check carril parte a: puerta del plan aprobado en tc2 carril (troceo de TASK-180b) (H0)
+- TASK-238 — la CI reconoce las ramas chore de las tareas (H0)
 - TASK-239 — doctor da ok a la status line si ya esta en la configuracion de Claude (H0)
 - TASK-240 — F11-4a Servidor local de tc2 panel: puerto libre, seguridad y pagina estatica (H11)
 - TASK-241 — F11-4b App Vue embebida en tc2 panel: build reproducible con xtask web (H11)

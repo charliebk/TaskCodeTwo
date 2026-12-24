@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: "simple"
 carril: "riesgo-alto"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-238-la-ci-reconoce-las-ramas-chore-de-las"
@@ -72,6 +72,15 @@ Seguimientos:
 
 - 4D — c50f71ad: helper buscado (TIPOS de tc2::tarea, patron CARGO_MANIFEST_DIR de tests/importar.rs, arnes de el_check_carril_falla_cerrado reutilizado), usos buscados (3 regex de rama en workflows y la doc), criterios citados (criterios 1 y 2, D1-D6), 18 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 45 | 52 | 7 | 0.13 | 0.87 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 37 | 21 | 16 | 0.75 | 1.75 |
+| total | 98 | 73 | 25 | 0.34 | 1.34 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -80,3 +89,4 @@ Seguimientos:
 | 2026-12-23T21:36:45Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-23T21:37:10Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T02:25:17Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-24T02:46:22Z | finish | automatico | persona | 0.1.0-rc.1 |
