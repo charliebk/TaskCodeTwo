@@ -167,8 +167,11 @@ jobs:
             echo "::error::carril: 100 PR abiertos o mas; no se enruta"
             exit 0
           fi
+          # Solo PR a main desde el propio repo: un PR de fork con el mismo
+          # SHA no elige la rama ni el numero (head.repo null tampoco cuenta).
+          internos=$(printf '%s' "$prs" | jq -c --arg r "$REPO" '[.[] | select(.base.ref == "main" and .head.repo.full_name == $r)]')
           casados=()
-          for sha in $(printf '%s' "$prs" | jq -r '[.[] | select(.base.ref == "main") | .head.sha] | unique | .[]'); do
+          for sha in $(printf '%s' "$internos" | jq -r '[.[].head.sha] | unique | .[]'); do
             if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then continue; fi
             checks=$(gh api --method GET "repos/$REPO/commits/$sha/check-runs" -f check_name=revision-ia -f filter=all -f per_page=100)
             if printf '%s' "$checks" | jq -e --arg u "$url" 'any(.check_runs[]; .details_url == $u)' > /dev/null; then
@@ -180,7 +183,12 @@ jobs:
             exit 0
           fi
           sha=${casados[0]}
-          pr=$(printf '%s' "$prs" | jq -c --arg s "$sha" '[.[] | select(.head.sha == $s and .base.ref == "main")][0]')
+          # Un solo PR interno a main con ese head; con dos, no se enruta.
+          if [ "$(printf '%s' "$internos" | jq --arg s "$sha" '[.[] | select(.head.sha == $s)] | length')" -ne 1 ]; then
+            echo "carril: mas de un PR a main con el head $sha; no se enruta"
+            exit 0
+          fi
+          pr=$(printf '%s' "$internos" | jq -c --arg s "$sha" '[.[] | select(.head.sha == $s)][0]')
           numero=$(printf '%s' "$pr" | jq -r '.number')
           rama=$(printf '%s' "$pr" | jq -r '.head.ref')
           if ! [[ "$numero" =~ ^[1-9][0-9]*$ ]] || ! [[ "$rama" =~ ^[A-Za-z0-9._/-]+$ ]]; then
@@ -253,11 +261,13 @@ Dos caminos, cada uno con su job que llama al reutilizable (el mismo
 - **Camino de `revision-ia`** (TASK-237; solo cuenta en un hotfix a `main`):
   el run de `revision-ia` es un `workflow_run`, asi que no trae el PR y su
   `head_sha` es la punta de la rama por defecto. `pr-de-revision` lee los
-  PR abiertos a `main` y, de cada head, sus checks `revision-ia`, y se
+  PR abiertos a `main` desde el propio repo (los de un fork no cuentan) y,
+  de cada head, sus checks `revision-ia`, y se
   queda con el head cuyo check enlaza este run (`details_url`, que escribe
   `revision-ia.yml`). Con exactamente uno, da su head, su rama, su PR y la
   lista de PR de ese head; con cero, dos o mas, o 100 PR abiertos o mas, no
   da nada y no se publica (el `carril` del camino de `verificacion` sigue).
+  Tampoco enruta si ese head tiene dos o mas PR internos a `main`.
   `base-unica` repite su comprobacion con esa lista y `carril-revision`
   publica sobre el head del PR. Un check falso con ese `details_url` solo
   provoca un recalculo: tc2 vuelve a filtrar por la App del revisor.

@@ -3895,11 +3895,19 @@ fn el_router_de_revision_ia_casa_el_run_con_el_pr() {
     let b = "b".repeat(40);
     let d = "d".repeat(40);
     let url = "https://github.com/o/r/actions/runs/555";
-    let pr = |n: u32, sha: &str, base: &str, rama: &str| {
+    // Un PR con la forma de `GET pulls`; `repo` es el `head.repo` (`null`, un
+    // fork borrado).
+    let pr_de = |n: u32, sha: &str, base: &str, rama: &str, repo: &str| {
+        let repo = if repo == "null" {
+            "null".to_owned()
+        } else {
+            format!(r#"{{"full_name":"{repo}"}}"#)
+        };
         format!(
-            r#"{{"number":{n},"head":{{"sha":"{sha}","ref":"{rama}"}},"base":{{"ref":"{base}"}}}}"#
+            r#"{{"number":{n},"head":{{"sha":"{sha}","ref":"{rama}","repo":{repo}}},"base":{{"ref":"{base}"}}}}"#
         )
     };
+    let pr = |n: u32, sha: &str, base: &str, rama: &str| pr_de(n, sha, base, rama, "o/r");
     // Un check `revision-ia` con la forma de la API y su `details_url`.
     let checks = |urls: &[&str]| {
         let v: Vec<String> = urls
@@ -4087,6 +4095,37 @@ fn el_router_de_revision_ia_casa_el_run_con_el_pr() {
         let (salida, _, r) = enrutar("555", &prs, &[(&a, checks(&[url]))]);
         assert!(r.is_ok() && salida.is_empty(), "{rama}: {r:?} {salida}");
     }
+
+    // H1 de la ronda 1: un PR de fork a `main` con el mismo SHA, primero en
+    // la lista, no elige la rama ni el numero: enruta el interno.
+    let prs = lista(&[
+        pr_de(9, &a, "main", "hotfix/task-001-del-fork", "atacante/r"),
+        pr(8, &a, "main", "hotfix/task-050-legitima"),
+    ]);
+    let (salida, _, r) = enrutar("555", &prs, &[(&a, checks(&[url]))]);
+    assert!(r.is_ok(), "{r:?}");
+    assert_eq!(
+        valor(&salida, "rama"),
+        "hotfix/task-050-legitima",
+        "{salida}"
+    );
+    assert_eq!(valor(&salida, "pr"), "8", "{salida}");
+    // Solo PR de fork (o con `head.repo` nulo): no enruta, ni lee checks.
+    for repo in ["atacante/r", "null"] {
+        let prs = lista(&[pr_de(9, &a, "main", "hotfix/task-001-x", repo)]);
+        let (salida, gh, r) = enrutar("555", &prs, &[(&a, checks(&[url]))]);
+        assert!(
+            r.is_ok() && salida.is_empty() && gh.lines().count() == 1,
+            "{repo}: {r:?} {salida} {gh}"
+        );
+    }
+    // Dos PR internos a `main` con el mismo head: no se elige uno.
+    let prs = lista(&[
+        pr(8, &a, "main", "hotfix/task-050-uno"),
+        pr(7, &a, "main", "hotfix/task-051-otro"),
+    ]);
+    let (salida, _, r) = enrutar("555", &prs, &[(&a, checks(&[url]))]);
+    assert!(r.is_ok() && salida.is_empty(), "{r:?} {salida}");
 }
 
 /// N1 (TASK-255): el `run:` real de «Una sola base», con `bash` y `jq` (sin
@@ -4598,7 +4637,12 @@ fn el_check_carril_falla_cerrado() {
     // `commit_api`, `check_run` y `review_api` de
     // `crates/tc2/tests/carril.rs` (si cambian, cambian los dos); con
     // `cae`, falla (la API caida).
-    let calcular_con = |respuestas: &[(&str, u8)], rama: &str, pr: &str, cae: &str| -> Corrida {
+    let calcular_con = |respuestas: &[(&str, u8)],
+                        rama: &str,
+                        pr: &str,
+                        cae: &str,
+                        head_sha: &str|
+     -> Corrida {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("base")).unwrap_or_else(|e| panic!("{e}"));
         let salida = format!("{dir_s}/salida.txt");
@@ -4652,7 +4696,7 @@ gh() {
                 &[
                     ("RUNNER_TEMP", dir_s.as_str()),
                     ("GITHUB_OUTPUT", salida.as_str()),
-                    ("HEAD_SHA", head.as_str()),
+                    ("HEAD_SHA", head_sha),
                     ("BASE", "develop"),
                     ("RAMA", rama),
                     ("REPO", "o/r"),
@@ -4674,7 +4718,8 @@ gh() {
             caida,
         }
     };
-    let calcular = |respuestas: &[(&str, u8)], rama: &str| calcular_con(respuestas, rama, "7", "");
+    let calcular =
+        |respuestas: &[(&str, u8)], rama: &str| calcular_con(respuestas, rama, "7", "", &head);
     let ok = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":[],"puertas":"ok"}}"#;
     let sin_tarea = r#"{"comando":"carril","resultado":"ok","claves":{"carril":"fix","minimo":"fix","declarado":"ninguno","avisos":["tarea-no-leida:no-existe"],"puertas":"ok"}}"#;
     let rechazada = r#"{"comando":"carril","resultado":"rechazada","claves":{"motivo":"formato"},"diagnostico":"no vale"}"#;
@@ -4924,7 +4969,13 @@ gh() {
     // rojo, nunca verde.
     let d6a_sin_leer = pide(&["falta:d6a-sin-leer"], &[], &["reviews"]);
     for malo in ["01a", "1;touch pwned", "0"] {
-        let c = calcular_con(&[(&d6a_sin_leer, 3), (ok, 0)], "fix/task-001-x", malo, "");
+        let c = calcular_con(
+            &[(&d6a_sin_leer, 3), (ok, 0)],
+            "fix/task-001-x",
+            malo,
+            "",
+            &head,
+        );
         assert!(
             c.caida
                 .as_deref()
@@ -4937,7 +4988,13 @@ gh() {
             c.gh
         );
     }
-    let c = calcular_con(&[(&d6a_sin_leer, 3), (ok, 0)], "fix/task-001-x", "", "");
+    let c = calcular_con(
+        &[(&d6a_sin_leer, 3), (ok, 0)],
+        "fix/task-001-x",
+        "",
+        "",
+        &head,
+    );
     assert!(
         rojo(&c)
             && c.gh.is_empty()
@@ -4973,6 +5030,7 @@ gh() {
         "hotfix/task-001-x",
         "7",
         "1",
+        &head,
     );
     assert!(
         c.caida
@@ -4983,6 +5041,33 @@ gh() {
         "{c:?}",
         c = (&c.salida, &c.llamadas, &c.gh, &c.caida)
     );
+    // H2 de la ronda 1: un head que no es de 40 hex en minusculas tira
+    // «Datos de la plataforma» antes de pedir los check-runs.
+    let mayusculas = "C".repeat(40);
+    for malo in ["abc123", mayusculas.as_str(), "x/../../pulls"] {
+        let c = calcular_con(
+            &[
+                (
+                    &pide(&["falta:revision-ia-sin-leer"], &[], &["revision"]),
+                    3,
+                ),
+                (ok, 0),
+            ],
+            "hotfix/task-001-x",
+            "7",
+            "",
+            malo,
+        );
+        assert!(
+            c.caida
+                .as_deref()
+                .is_some_and(|e| e.starts_with("Datos de la plataforma"))
+                && c.gh.is_empty(),
+            "{malo}: {:?} / {}",
+            c.caida,
+            c.gh
+        );
+    }
     // `revision` o `revisor` que no son digitos tiran «Carril efectivo».
     let malo = ok.replace(
         r#""puertas":"ok""#,
