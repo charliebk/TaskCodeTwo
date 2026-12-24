@@ -45,7 +45,28 @@ Que carril.yml y revision-ia.yml casen las ramas chore/task-NNN-* del tipo chore
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado en c50f71ad (PR 35):
+
+- Los tres regex rama -> tarea de la CI (`.github/workflows/carril.yml:147`, `.github/workflows/revision-ia.yml:328` y `:365`) son identicos y aceptan `(feature|fix|chore|hotfix)/task-NNN[a-z]?-...`: las ramas chore y las de subtarea (`TASK-185a`) ya se reconocen. `release/` queda fuera a proposito (`tc2 start` la rechaza con `tipo-release`).
+- `docs/ci/carril.md` documenta la regla (todos los `TIPOS` salvo `release`) y avisa a los consumidores fijados por SHA.
+- Tests: T1 `los_regex_de_rama_de_tarea_cubren_los_tipos_salvo_release` y T2 `la_doc_del_carril_nombra_los_tipos_de_rama_de_tarea` en `crates/tc2/tests/carril.rs`, que comparan con `tc2::tarea::TIPOS` sin lista a mano; T3 anade `chore/task-999-x` y `chore/task-999a-x` sin tarea (failure) a `el_check_carril_falla_cerrado` en `xtask/src/workflows.rs`.
+
+Evidencia:
+
+- 18 mutaciones propias, todas matadas; la revisora repitio 9 mutantes (A-J) en un clon, todos en rojo.
+- `cargo test -p tc2 --test carril`: 20 en verde; `cargo test -p xtask`: 67 en verde; clippy y fmt limpios.
+- `tc2 verificar --perfil rapida` en verde (2845 s); confianza de `verificacion.comando` dada por Carlos en el worktree (huella 23f6a2de5767).
+- La App del agente no tiene permiso `workflows`: la rama la subio Carlos con sus credenciales.
+
+Revision independiente (opus, taskcodetwo:code-quality-reviewer), ronda 1: verde, 0 CRITICO, 0 IMPORTANTE, 1 MENOR.
+
+- MEN-1 (MENOR, aceptado sin corregir): T1 solo recorre `*.yml`; un workflow `*.yaml` con su propia extraccion rama -> tarea escaparia al lint. Seguimiento.
+
+Seguimientos:
+
+- S1: prueba de comportamiento de los pasos de revision-ia que extraen la tarea.
+- S2: definicion unica de rama -> tarea (hoy tres copias del `sed`, que el lint obliga a mantener identicas).
+- MEN-1: que T1 acepte tambien `*.yaml`.
 
 ## Autorrevision
 
