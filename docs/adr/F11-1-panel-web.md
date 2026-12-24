@@ -375,3 +375,69 @@ comprobaciones de las líneas citadas se pueden reproducir con `grep`.
 - La proyección de fechas y el grafo de dependencias (F11-6, F11-7).
 - Un panel compartido por varias personas o accesible desde otra máquina:
   `127.0.0.1` y una persona por panel.
+
+## Adenda TASK-130 (F11-2): nombres del contrato v1 que entrega `panel::datos`
+
+- Estado: **aceptada** (2026-12-21; decidida con «lo recomendado» en modo automático, para que Carlos la vea)
+- Tarea: TASK-130. Fija los nombres que el contrato dejaba a F11-2 (regla del contrato: un campo nuevo nombra su módulo dueño en este ADR o en una adenda). `tc2 panel --json` entrega ya lo de esta tabla; lo que no aparece (`metricas[]`, `progreso[]`, `coste`, `por_dia[]`, `horas[]`, `ritmo`, `bandeja[]`) sigue reservado a su tarea.
+
+| Campo | Contenido | Módulo dueño |
+|---|---|---|
+| `version`, `modo` | `1`, `"lectura"` | `panel::datos` |
+| `proyecto` | `{id, nombre, formato}`; `id` vale hoy lo mismo que `nombre` (la carpeta del repo, la misma etiqueta que `Fila::proyecto`); F11-4 lo fija con el servidor (`panel.json`) | `panel` / `metricas::fuente` |
+| `generado` | `{instante, rama_estado, develop}`: instante UTC del cálculo, el sha de la rama de estado leída (`null` en la 0.16) y el de `develop` (o `HEAD`). El sha lo fija `fuente::abrir` en `Abierto` y es el contra el que se lee todo | `panel::datos`, `fuente::abrir` |
+| `tareas[]` | `id`, `titulo`, `estado`, `hito` (número, el `sprint`), `asignado_a`, `cerrada_por`, `dependencias`, `falta`, `rama`, `en_pausa`, `ultima_transicion`, `carril`, `tokens`, `fechas` | `situacion::Ficha` y `Situacion`; `metricas::fila::Fila` para `carril`, `tokens` y `fechas` |
+| `por_estado[]`, `en_marcha[]`, `listas[]`, `siguiente` | como en la tabla del contrato; `por_estado` cuenta las cinco etapas (las descartadas no entran) | `panel::datos` sobre `Situacion` |
+| `bloqueadas[]` | `{id, titulo, falta, ciclo, en_pausa}`: las tres causas de «Bloqueadas» (dependencias sin cumplir, ciclo, pausa) en las tareas sin terminar ni descartar | `Situacion::falta` y `Situacion::orden` |
+| `hitos[]` | `{hito, codigo, titulo, total, terminadas}` en el orden de la zona manual del ROADMAP y, detrás, los hitos sin título; `total` no cuenta las descartadas | `Situacion::hitos`; totales en `panel::datos` |
+| `avisos[]` | `{codigo, detalle[]}`; códigos: `ilegibles`, `ciclos`, `dependencias_inexistentes`, `depende_de_descartada`, `hitos_sin_titulo`, `duplicadas`, `roadmap_roto`, y los de lectura propios de esta tarea: `restos_016`, `restos_016_no_leidos`, `cierres_no_leidos`, `personas_ilegibles` | `Situacion` y `panel::panel_de` |
+
+Decisiones:
+
+1. **`persona` pasa a llamarse `asignado_a`** (el nombre del frontmatter y del criterio de la tarea): `@login`, el texto heredado de la 0.16 o `null`, por `situacion::quien`.
+2. **`cerrada_por`** es el login de la anotación `finish|TASK-NNN|<cuenta>|<login>|<instante>` del commit que cerró la tarea (`@login`), leída con `AnotacionConDueno::leer` en todas las líneas de cada commit, en un solo `git log` contra el sha fijado al abrir (`fuente::cierres`). Vale la más antigua (la del cierre real: `finish` no se repite con efecto, y una repetida no puede quitarle el cierre a quien cerró). Solo cuentan las anotaciones `finish`, no un `review` u otra operación de otra persona. **No es el autor del commit ni su correo**: los commits de la rama de estado salen de `commit-tree` con la identidad git local (que cuando cierra un agente no es la persona) y publicarlo rompería «lo que nunca sale». La persona que firma `finish` es la de la anotación, y `finish` rechaza a otra. Es la lectura de «autor del commit de cierre» del criterio 1. Vale `null` si la tarea no está terminada, en la 0.16 (no hay anotación), en una terminada migrada o con clon superficial (sin la anotación en la historia a mano) y si `git log` falla (con el aviso `cierres_no_leidos`; la orden no falla).
+3. **`fechas{alta, inicio, cierre}`**: `alta` es `creado`; `inicio` el primer `start` y `cierre` el último `finish` de `## Transiciones` en el tiempo, **en UTC**, tal cual están escritas (instante `AAAA-MM-DDTHH:MM:SSZ`; si la fila es de solo día, el día). Sin `start` o sin `finish`, `null`: nunca `0` ni `T00:00:00Z`. El dueño es `Fila` (`creado`, `inicio`, `cierre`), calculadas antes del `return` de las filas de solo día. Topoplanet cuenta el cierre por el día local de su commit; el criterio 2 compara conjuntos de tareas, no fechas.
+4. **Tokens por fase en `tareas[]`** (`diseno`, `implementacion`, `revision`, `verificacion`, `operaciones_git`; `null` = sin registrar) porque el criterio 1 de la TASK-130 los pide por tarea; `metricas[]` de la tabla de arriba conserva el resto de cifras de `Fila` (minutos, rondas, hallazgos, versión de cierre) y lo entrega F11-5 sin repetirlos.
+5. **Un proyecto mixto** (rama de estado y carpetas `tareas/0N-*` en `develop`) se lee solo por la rama, sin mezclar fuentes, y avisa con `restos_016`.
+6. **ROADMAP en la 0.16**: `Fuente016` ve `tareas/ROADMAP.md` como el `ROADMAP.md` de la rama de estado, así que `hitos[]` sale de su zona manual y no de la de por defecto. Si la zona no se entiende, `roadmap_roto`.
+7. **`situacion.falta`** (por tarea sin terminar, sus dependencias sin cumplir, `grafo::faltan`) es solo aditivo: `next` y `roadmap` no cambian.
+8. **`tc2 panel --json`**: una línea con el envoltorio de contrato de las demás órdenes (`comando`, `resultado`, `claves`) y el objeto del contrato en la clave `panel`; `panel::panel_de` es el productor que llamará también `GET /api/v1/panel` (F11-4). Sin `--json` es `uso` hasta F11-4.
+9. **Paridad con Topoplanet** (criterio 2): el total son las no descartadas y terminadas y pendientes salen de `estado:`, como `calculos.rs` y `lectura.rs` de su panel (`estado: descartada` ni aparece ni cuenta). El test `paridad_con_topoplanet` lee `tareas/*/tarea.md` del disco de una copia congelada (clon con `git worktree add tareas origin/taskcodetwo/tareas`) y lo compara con lo que lee tc2 de la rama de estado; va `#[ignore]` mientras no haya copia y se ejecuta con `TC2_COPIA_TOPOPLANET=<copia>` (comando en el propio test).
+
+Medido el 2026-12-21 sobre una copia de Topoplanet (sha `feff5953`, 1200 tareas, ninguna descartada): `tc2 panel --json` tarda unos 10 s en frío y da 1200 tareas (1131 planificadas y 69 terminadas), las mismas que su panel; el dato justifica la caché por (sha de la rama de estado, sha de `develop`) de la decisión 5 y sirve de línea base para F11-4.
+
+## Adenda TASK-243 (F11-3b): `coste` en `tc2 panel --json`
+
+- Estado: **aceptada** (2026-12-22; decidida con «lo recomendado» en modo automático, para que Carlos la vea)
+- Tarea: TASK-243 (parte b de la TASK-131; la parte a, el cálculo, es la TASK-242 y su adenda en `F1-11-extensiones-declaradas.md`). Fija los nombres de `coste`, que el contrato reservaba a F11-3. Es **solo aditivo** sobre el contrato v1: `version` sigue en `1` y no cambia ningún campo anterior (`tokens` incluido).
+
+| Campo | Contenido | Módulo dueño |
+|---|---|---|
+| `tareas[].coste` | `{equivalente_api, usd_micro, completo, exacto, fuente_tarifa, fases[], avisos[]}`; `fases[]` = `{fase, usd_micro, exacto, estimado, fuente_tarifa, avisos[]}` solo para las fases con tokens (nunca `operaciones_git`, que son bytes) | `metricas::coste::de_tarea`; `panel::datos` solo lo serializa |
+| `coste` (raíz) | `{equivalente_api, usd_micro, completo, exacto, fuente_tarifa}`: la suma de los de las tareas | `metricas::coste::de_proyecto` |
+
+Decisiones:
+
+1. **`usd_micro` en lugar del `usd` de la tabla del contrato** (fila `coste`, línea 99): es un entero en micro-dólares (µUS$), sin `f64`, y el nombre lleva la unidad. **`equivalente_api` vale siempre `true`**: el importe es el precio público de API de los tokens, no lo que nadie ha pagado (una suscripción no paga por token). La página no debe llamarlo «gasto».
+2. **Lo que no se sabe sale `null`, nunca 0**: un alias (`sonnet`), `MIXTO`, un modelo sin tarifa, tokens sin reparto (0.16) o sin modelo dan `usd_micro: null` y su código en `avisos` (`<fase>:<codigo>`). Por eso las tareas de la 0.16 que solo anotan un alias salen sin dinero salvo que la configuración declare esa tarifa (consecuencia aceptada de la regla de honestidad).
+3. **`completo`**: todas las fases con tokens tienen importe (si no, `usd_micro` de la tarea es una suma parcial). **`exacto`**: completo y todas las fases con las cuatro celdas que cuadran con el total, modelo usado y sin escritura de caché (ver la cabecera de `metricas::coste`). La raíz es `completo` si lo son todas las tareas y `exacto` si hay alguna con tokens y todas lo son.
+4. **`fuente_tarifa`** (por tarea, por fase y en la raíz): `publica:AAAA-MM-DD` (la fecha de las cifras de `TARIFAS_PUBLICAS`) o `config` si alguna fase usó la clave `tarifas` de `origin/develop`. Una tarifa de hoy recalcula las tareas cerradas: la fecha lo deja visible.
+5. **La raíz suma, no recalcula**: es la suma de los `usd_micro` de las tareas (que son la suma de sus fases, redondeadas una vez por fase). Puede diferir unos µUS$ de valorar todo junto; F11-5 no debe recalcular en JavaScript.
+6. **Lectura de la configuración**: `panel_de` lee `tarifas` con `config::de_base_o_suelo`: sin base ni configuración, solo las públicas; una configuración que no vale hace fallar `tc2 panel` (falla cerrado, como el resto de órdenes; decisión del plan). `GET /api/v1/panel` llama al mismo `panel_de` en cada petición (hoy sin caché), así que ve la configuración de `origin/develop` tal como esté tras el último `fetch`; si F11-4 añade una caché, su clave debe incluir la configuración.
+7. **No incluido** (F11-5): coste medio por terminada y coste por día (`por_dia[]`), que se calculan sobre estos mismos importes.
+
+## Adenda TASK-244 (F11-9a): `pendiente_de_ti` en el contrato v1
+
+- Estado: **aceptada** (2026-12-21; modo automático, para que Carlos la vea)
+- Tarea: TASK-244, parte a de la TASK-223 (solo lectura). Campo **aditivo** del contrato v1: no cambia ni quita ningún campo existente (lo vigila el test `contrato_v1_solo_crece_de_forma_aditiva`).
+
+| Campo | Contenido | Módulo dueño |
+|---|---|---|
+| `pendiente_de_ti[]` | `{id, titulo, puerta, desde}` en orden de ID: las tareas que esperan a la persona. `puerta` es `approve` o `merge-pr`; `desde` es la última transición (UTC, `null` si no hay). Siempre presente, vacío sin puertas (también en la 0.16) | `panel::panel_de` (la lectura) y `auto::puerta_de` (la clasificación) |
+
+Decisiones:
+
+1. **Un solo clasificador.** La puerta `approve` es el `Paso::Puerta` de `auto::paso_de`, el mismo que usa `tc2 auto`; `merge-pr` es la que `auto` da tras `review` con la revisión en verde, que aquí se sabe sin red por el informe guardado del head de la rama (`revision::guardar::informe_del_commit`, solo el de ese commit). `auto::puerta_de` junta las dos; el panel no tiene otra lógica.
+2. **Sin red ni escritura**, como el resto de `panel --json`: se lee la rama de estado local, la configuración de la base y la rama de la tarea. Una tarea que no se lee, sin rama local o con un informe de otro commit no cuenta.
+3. **Nombre.** La sección TASK-223 de este ADR reservaba `bandeja[]` para el modo trabajo, con el hash de lo mostrado. Esa lista (con hash, para revalidar antes de actuar) llega con las partes b y c; `pendiente_de_ti` es la lectura sin acciones que pide el criterio de la TASK-244.
+4. **Aproximación conocida de `approve`:** el carril que decide si el plan se exige es el declarado en la tarea, no el efectivo por ficheros (que necesita los ficheros de la rama); una subida de carril puede exigirlo antes de que el panel lo vea.

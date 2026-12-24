@@ -287,6 +287,61 @@ fn migrado_antes_del_arreglo_avisa_con_tc2_init() {
         "sin-versionar falso"
     );
 }
+/// TASK-239: con la status line de tc2 en los ajustes del proyecto, `doctor`
+/// da `ok` con la ruta; sin ella, el `pegar-a-mano` de siempre; con un ajuste
+/// ilegible, `no-comprobado` y `doctor` sigue sin fallar. `init` no cambia:
+/// sigue proponiendo `pendiente motivo=pegar-a-mano`.
+#[test]
+fn status_line_puesta_da_ok_y_un_ajuste_ilegible_no_tumba_doctor() {
+    let f = Fixture::nueva("doctor-239");
+    let (_, clon) = f.remoto_y_clon();
+    f.subir_a_develop(
+        &clon,
+        &[(".taskcode/config.yml", comun::CONFIG_REVISOR)],
+        "config",
+    );
+    let g = f.git();
+    let sl = |clon: &Path| {
+        de(
+            &hallazgos(&g, clon, &sin_plataforma).0,
+            "instalacion",
+            "status-line",
+        )
+    };
+    let ls = sl(&clon);
+    assert_eq!(ls.len(), 1, "{ls:?}");
+    assert!(
+        ls[0].starts_with("instalacion status-line aviso motivo=pegar-a-mano ruta=")
+            && ls[0].ends_with("settings.local.json"),
+        "{ls:?}"
+    );
+    escribir(
+        &clon,
+        ".claude/settings.json",
+        r#"{"statusLine":{"type":"command","command":"tc2 estado --stdin"}}"#,
+    );
+    let ls = sl(&clon);
+    assert!(
+        ls.len() == 1
+            && ls[0].starts_with("instalacion status-line ok ruta=")
+            && ls[0].ends_with("settings.json"),
+        "{ls:?}"
+    );
+    escribir(&clon, ".claude/settings.json", "{roto");
+    let ls = sl(&clon);
+    assert!(
+        ls.len() == 1
+            && ls[0].starts_with("instalacion status-line no-comprobado motivo=json-invalido "),
+        "{ls:?}"
+    );
+    // `init` no lee los ajustes: la propuesta no cambia.
+    let (c, out, err) = tc2(&f, &clon, &["init", "--json"], &[]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    let linea = out.lines().find(|l| l.contains("status-line")).unwrap();
+    let v: serde_json::Value = serde_json::from_str(linea).unwrap();
+    assert_eq!(v["accion"]["decision"], "pendiente", "{linea}");
+    assert_eq!(v["accion"]["motivo"], "pegar-a-mano", "{linea}");
+}
 /// I1 de la ronda 1 de TASK-228: con `.gitignore` modificado sin commit,
 /// `git status` confirma `sin-versionar` y su arreglo es el `git add` y
 /// `git commit`, no `tc2-init`: no se relaja un aviso cierto.
@@ -722,7 +777,15 @@ fn servir(prov: Prov, caso: &Caso) -> Mock {
                 .collect();
             m.responder(
                 "GET",
-                &format!("{r}/commits/heads/develop/check-runs"),
+                &format!("{r}/commits/develop"),
+                json(
+                    200,
+                    &j!({"sha": "cabeza", "commit": {"verification": {"verified": true, "reason": "valid"}}, "parents": []}),
+                ),
+            );
+            m.responder(
+                "GET",
+                &format!("{r}/commits/cabeza/check-runs"),
                 if caso.checks_403 {
                     json(403, &prohibido)
                 } else {
@@ -994,7 +1057,7 @@ fn ramas_protegidas_sin_fallos_dan_cero() {
         for t in una_vez {
             assert_eq!(veces(t), 1, "{prov:?} {t}: {recibidas:?}");
         }
-        assert_eq!(veces("heads/main/check-runs"), 0, "{recibidas:?}");
+        assert_eq!(veces("commits/main"), 0, "{recibidas:?}");
     }
 }
 

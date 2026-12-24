@@ -7,8 +7,8 @@ crate::i18n::textos! {
         en: "usage: confiar [--json] <key>",
     }
     QUE_CONFIAR {
-        es: "Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla.",
-        en: "Trusts a command from the repo configuration so tc2 can run it.",
+        es: "Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
+        en: "Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
     }
     CLAVES_CONFIABLES {
         es: "{uso} (se pueden confiar: {claves})",
@@ -21,6 +21,10 @@ crate::i18n::textos! {
     SIN_ORDEN {
         es: "{ruta} no declara {clave}: declarala antes de confiar en ella",
         en: "{ruta} does not declare {clave}: declare it before trusting it",
+    }
+    CONFIAR_SIN_PERSONA {
+        es: "confiar solo lo lanza una persona desde su terminal, con TC2_TOKEN_PERSONA: el agente no confia en una orden (RR-04)",
+        en: "confiar is only run by a person from their terminal, with TC2_TOKEN_PERSONA: the agent does not trust a command (RR-04)",
     }
     SIN_ALMACEN {
         es: "no se sabe donde guardar la confianza: define LOCALAPPDATA (Windows) o XDG_CACHE_HOME o HOME (resto)",
@@ -63,12 +67,12 @@ crate::i18n::textos! {
         en: "{ruta} does not declare the profile {perfil}: add it under verificacion.perfiles with its timeout",
     }
     NUNCA_CONFIADA {
-        es: "la orden de {clave} no esta confiada en este repo y no se ejecuta: revisa la orden y los scripts que lanza y, si te fias, ejecuta `tc2 confiar {clave}`",
-        en: "the command of {clave} is not trusted in this repo and is not run: review the command and the scripts it launches and, if you trust them, run `tc2 confiar {clave}`",
+        es: "la orden de {clave} no esta confiada en este repo y no se ejecuta: solo la persona puede confiar; que revise la orden y los scripts que lanza y, si se fia, que lance `tc2 confiar {clave}` en su terminal (un agente no puede)",
+        en: "the command of {clave} is not trusted in this repo and is not run: only the person can trust it; they must review the command and the scripts it launches and, if they trust them, run `tc2 confiar {clave}` in their terminal (an agent cannot)",
     }
     CAMBIADA {
-        es: "la orden de {clave} o un script que ejecuta cambio desde que confiaste en ella y no se ejecuta: revisa el cambio y, si te fias, ejecuta `tc2 confiar {clave}`",
-        en: "the command of {clave} or a script it runs changed since you trusted it and is not run: review the change and, if you trust it, run `tc2 confiar {clave}`",
+        es: "la orden de {clave} o un script que ejecuta cambio desde que se confio en ella y no se ejecuta: solo la persona puede volver a confiar; que revise el cambio y, si se fia, que lance `tc2 confiar {clave}` en su terminal (un agente no puede)",
+        en: "the command of {clave} or a script it runs changed since it was trusted and is not run: only the person can trust it again; they must review the change and, if they trust it, run `tc2 confiar {clave}` in their terminal (an agent cannot)",
     }
     NO_SE_LANZA {
         es: "no se pudo lanzar la shell {shell}: {error}; comprueba que esta en el PATH o cambia verificacion.shell",
@@ -85,6 +89,10 @@ crate::i18n::textos! {
     HOOK_NO_SE_EJECUTA {
         es: "tc2 verificar --hook: no se ejecuta la verificacion {perfil}: {motivo}",
         en: "tc2 verificar --hook: the {perfil} verification is not run: {motivo}",
+    }
+    HOOK_CAMBIADA {
+        es: "tc2 verificar --hook: la verificacion {perfil} NO se ha ejecutado y el commit no se bloquea: {motivo}. Pidele a la persona que lo revise; hasta que confie, no se verifica nada",
+        en: "tc2 verificar --hook: the {perfil} verification was NOT run and the commit is not blocked: {motivo}. Ask the person to review it; nothing is verified until they trust it",
     }
     HOOK_MAL_ESCRITO {
         es: "tc2 verificar --hook: la entrada del hook esta mal escrita y no se ejecuta nada: {motivo}; corrigela en settings.json (`tc2 verificar --perfil rapida --hook`)",

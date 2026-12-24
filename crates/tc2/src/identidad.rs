@@ -683,6 +683,35 @@ fn resolver_con(e: Entorno<'_>, admite_sin_lista: bool) -> Paso<(Quien, bool)> {
     .map(|q| (q, false))
 }
 
+/// `rechazada motivo=identidad rol=persona` (RR-04) de `op`, con `mensaje`
+/// como diagnostico y lo que dijera el rechazo de la identidad si lo hubo
+/// (`cache=`, `cuenta=`...).
+pub(crate) fn sin_persona(op: &str, mensaje: &'static Texto, rechazo: Option<Informe>) -> Informe {
+    let mut i = Informe::nuevo(op, Resultado::Rechazada)
+        .con("motivo", "identidad")
+        .con("rol", "persona")
+        .diagnostico(mensaje);
+    for (k, v) in rechazo.map(|r| r.claves).unwrap_or_default() {
+        if k != "motivo" && k != "rol" {
+            i.claves.push((k, v));
+        }
+    }
+    i
+}
+
+/// Solo pasa quien es la persona (verificada ahora, con terminal): el agente
+/// y una identidad que no se resuelve (sin plataforma, sin lista de personas,
+/// sin red...) se rechazan con [`sin_persona`]; los fallos que no son de
+/// identidad (`error`) se propagan tal cual. Falla cerrado.
+pub(crate) fn exigir_persona(op: &str, mensaje: &'static Texto, quien: Paso<Quien>) -> Paso<Quien> {
+    match quien {
+        Ok(q @ Quien::Persona(_)) => Ok(q),
+        Ok(Quien::Agente(_)) => Err(sin_persona(op, mensaje, None)),
+        Err(i) if i.resultado == Resultado::Rechazada => Err(sin_persona(op, mensaje, Some(i))),
+        Err(i) => Err(i),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -13,9 +13,10 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`autorrevision`](#autorrevision) | Adds a 4D self-review line to ## Autorrevision of a task in progress or under review. |
 | [`ayuda`](#ayuda) | Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md. |
 | [`board`](#board) | Shows the task board by state. |
-| [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes. |
+| [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
-| [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it. |
+| [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
+| [`dependencias`](#dependencias) | Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`descartar`](#descartar) | Discards a task with its reason, without deleting it. |
 | [`desinstalar`](#desinstalar) | Removes tc2 from the machine or the project; with --simular it only shows the plan. |
 | [`doctor`](#doctor) | Checks that the machine and the project are ready to work. |
@@ -24,17 +25,18 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. |
 | [`guardar`](#guardar) | Commits the given paths with their message. |
 | [`hallazgos`](#hallazgos) | Peer review tools: validates, groups and summarizes findings. |
-| [`identidad`](#identidad) | Says which GitHub or GitLab account you work with. |
+| [`identidad`](#identidad) | Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Creates several tasks from a file. |
-| [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan. |
+| [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan; with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent). |
 | [`liberar`](#liberar) | Releases an assigned task so someone else can take it. |
 | [`lote`](#lote) | Chains several tasks in automatic mode with a token or time budget. |
 | [`metricas`](#metricas) | Measures time per phase, rounds, findings and tokens per task and per version. |
 | [`modelos`](#modelos) | Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript. |
 | [`new`](#new) | Creates a task with its title, goal and criteria. |
 | [`next`](#next) | Says which task is ready to start, by dependencies and priority. |
+| [`panel`](#panel) | Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Read-only. |
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
-| [`plan`](#plan) | Opens the design phase of a task and saves its plan. |
+| [`plan`](#plan) | Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent. |
 | [`reanudar`](#reanudar) | Resumes a paused task. |
 | [`reasignar`](#reasignar) | Hands a task over to another person. |
 | [`release`](#release) | Publishes a version: opens and merges the develop to main PR with its notes. |
@@ -107,7 +109,7 @@ tc2 board [--sin-plataforma] [--json]
 
 ## carril
 
-Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes.
+Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md).
 
 ```text
 tc2 carril [--json] --rutas <file|-> [--nul] [--tarea TASK-NNN] [--base <branch> --rama <branch> [--firma <file>]]
@@ -123,10 +125,18 @@ tc2 compatible [--json] --protocolo <A-B> (A and B integers, A <= B)
 
 ## confiar
 
-Trusts a command from the repo configuration so tc2 can run it.
+Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.
 
 ```text
 tc2 confiar [--json] <key>
+```
+
+## dependencias
+
+Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.
+
+```text
+tc2 dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...
 ```
 
 ## descartar
@@ -195,7 +205,7 @@ tc2 hallazgos [--json] validar --respuesta <file> --diff <file> --revisora <id> 
 
 ## identidad
 
-Says which GitHub or GitLab account you work with.
+Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA.
 
 ```text
 tc2 identidad [--json]
@@ -211,7 +221,7 @@ tc2 import [--json] [--simular] [--sprint <N>] <file>
 
 ## init
 
-Prepares the project to work with tc2; with --simular it only shows the plan.
+Prepares the project to work with tc2; with --simular it only shows the plan; with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent).
 
 ```text
 tc2 init [--simular] [--aplicar-puertas] [--json]
@@ -265,6 +275,14 @@ Says which task is ready to start, by dependencies and priority.
 tc2 next [--json]
 ```
 
+## panel
+
+Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Read-only.
+
+```text
+tc2 panel [--json] [--puerto N] [--sin-navegador]
+```
+
 ## pausa
 
 Pauses a task in progress and saves a note to resume it.
@@ -275,7 +293,7 @@ tc2 pausa [--json] TASK-NNN [--nota "<text>"] [--sesion <id>]
 
 ## plan
 
-Opens the design phase of a task and saves its plan.
+Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent.
 
 ```text
 tc2 plan [--json] TASK-NNN [--carril fix|funcionalidad|riesgo-alto] | plan guardar [--json] TASK-NNN <destination> <file>

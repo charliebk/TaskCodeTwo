@@ -210,6 +210,59 @@ fn en_caliente_no_se_rehashea_y_un_script_tocado_si() {
     );
 }
 
+/// TASK-249 (C2): con `--hook`, la orden sin confiar o cambiada sale con 0 y
+/// el aviso propio `HOOK_CAMBIADA` manda pedirselo a la persona (el agente ya
+/// no puede confiar); ninguno de los dos dice «ejecuta `tc2 confiar`», y
+/// `nunca` y `cambiado` se distinguen.
+#[test]
+fn hook_sin_confianza_avisa_de_pedirselo_a_la_persona() {
+    let c = Caso::nuevo("verificar-249");
+    c.proyecto(Paso::Verde);
+
+    let nunca = c.hook(false);
+    assert_eq!(nunca.status.code(), Some(0), "nunca: {}", volcado(&nunca));
+    assert_eq!(clave(&nunca, "confianza").as_deref(), Some("nunca"));
+    let aviso_nunca = texto(&nunca.stderr);
+    assert!(aviso_nunca.contains("NO se ha ejecutado"), "{aviso_nunca}");
+    assert!(aviso_nunca.contains("Pidele a la persona"), "{aviso_nunca}");
+    assert!(aviso_nunca.contains("no esta confiada"), "{aviso_nunca}");
+    assert!(
+        !aviso_nunca.contains("ejecuta `tc2 confiar"),
+        "{aviso_nunca}"
+    );
+    assert!(!c.se_ejecuto());
+
+    c.confiar();
+    escribir(&c.repo, ruta_paso(), &cuerpo_paso(Paso::Rojo(0)));
+    let cambiado = c.hook(false);
+    assert_eq!(
+        cambiado.status.code(),
+        Some(0),
+        "cambiado: {}",
+        volcado(&cambiado)
+    );
+    assert_eq!(clave(&cambiado, "confianza").as_deref(), Some("cambiado"));
+    let aviso_cambiado = texto(&cambiado.stderr);
+    assert!(
+        aviso_cambiado.contains("NO se ha ejecutado"),
+        "{aviso_cambiado}"
+    );
+    assert!(
+        aviso_cambiado.contains("Pidele a la persona"),
+        "{aviso_cambiado}"
+    );
+    assert!(
+        aviso_cambiado.contains("cambio desde que se confio"),
+        "{aviso_cambiado}"
+    );
+    assert!(
+        !aviso_cambiado.contains("ejecuta `tc2 confiar"),
+        "{aviso_cambiado}"
+    );
+    assert_ne!(aviso_nunca, aviso_cambiado, "nunca y cambiado se confunden");
+    assert!(!c.se_ejecuto(), "se ejecuto con el cierre cambiado");
+}
+
 /// P6 — criterio 3: `--hook` sale con 0 sin ejecutar con
 /// `stop_hook_active: true`; sin confianza o sin `rapida`, 0 con aviso y sin
 /// ejecutar; con la rapida en rojo, 2 con un resumen corto.
@@ -340,7 +393,7 @@ fn config_ilegible_da_error_y_el_hook_no_bloquea() {
     std::fs::write(c.repo.join(".taskcode/config.yml"), utf16).unwrap();
     for (orden, o) in [
         ("verificar", c.verificar("rapida")),
-        ("confiar", c.tc2(&c.repo, &["confiar", CLAVE], None)),
+        ("confiar", c.confiar_como_persona()),
     ] {
         assert_eq!(o.status.code(), Some(1), "{orden}: {}", volcado(&o));
         assert_eq!(
@@ -361,6 +414,13 @@ fn config_ilegible_da_error_y_el_hook_no_bloquea() {
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     assert!(
         texto(&o.stderr).contains("no se puede leer .taskcode/config.yml"),
+        "{}",
+        volcado(&o)
+    );
+    // TASK-249 (revision M1): una config ilegible no es falta de confianza;
+    // el hook no debe mandar pedirselo a la persona (HOOK_CAMBIADA).
+    assert!(
+        !texto(&o.stderr).contains("Pidele a la persona"),
         "{}",
         volcado(&o)
     );
@@ -492,7 +552,7 @@ fn raro_entra_en_el_cierre(nombre: &str, linea: &str, raro: &str) {
         volcado(&o)
     );
     assert!(!c.se_ejecuto(), "se ejecuto con {raro} nuevo sin confiar");
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     // principal, paso, `incluido/a.cfg` (glob) y el raro.
     assert_eq!(
@@ -578,7 +638,7 @@ fn globs_de_confianza_incluye_normalizados_invalidos_y_vacios() {
         ".taskcode/config.yml",
         &config_con("", Some(60), 600, None, "'incluido/['"),
     );
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(3), "confiar: {}", volcado(&o));
     assert!(texto(&o.stderr).contains("incluido/["), "{}", volcado(&o));
     let o = c.verificar("rapida");
@@ -590,7 +650,7 @@ fn globs_de_confianza_incluye_normalizados_invalidos_y_vacios() {
         ".taskcode/config.yml",
         &config_con("", Some(60), 600, None, "'incluido/*.cfg', 'nada/*.cfg'"),
     );
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     assert_eq!(
         clave(&o, "globs-sin-ficheros").as_deref(),
@@ -687,7 +747,7 @@ fn script_raro_nombrado_solo_en_la_orden_entra_en_el_cierre() {
     );
     c.fx.crudo(&c.repo, &["add", "-A"]);
     c.fx.crudo(&c.repo, &["commit", "-q", "-m", "raro en la orden"]);
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     // principal, paso, `incluido/a.cfg` y el raro.
     assert_eq!(
@@ -819,7 +879,7 @@ fn presupuesto_de_un_segundo_con_un_cierre_como_el_de_toolsaweb() {
     let (o, sin) = medir("sin confiar");
     assert_eq!(clave(&o, "confianza").as_deref(), Some("nunca"));
     c.confiar();
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     println!("P1 confiar: {}", texto(&o.stdout).trim());
     assert_eq!(clave(&o, "ficheros").as_deref(), Some("51"));
     let bytes: u64 = clave(&o, "hasheados").unwrap().parse().unwrap();
@@ -893,6 +953,7 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
         (orden.to_owned(), None, "sin-ejecutable"),
         (format!("{orden} README.md"), None, "sin-ejecutable"),
         (orden.to_owned(), Some("noexiste/**"), "cierre-vacio"),
+        ("echo hola".to_owned(), Some("noexiste/**"), "cierre-vacio"),
     ];
     for (comando, incluye, motivo) in &rechazos {
         escribir(
@@ -901,7 +962,7 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
             &config_orden(comando, shell, *incluye),
         );
         commitear(&c, comando);
-        let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+        let o = c.confiar_como_persona();
         assert_eq!(o.status.code(), Some(3), "{comando}: {}", volcado(&o));
         assert_eq!(clave(&o, "motivo").as_deref(), Some(*motivo), "{comando}");
         assert!(
@@ -931,7 +992,7 @@ fn una_orden_sin_ficheros_no_se_confia_salvo_con_confianza_incluye() {
         &config_orden(orden, shell, Some(fichero)),
     );
     commitear(&c, "confianza_incluye");
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     assert_eq!(
         clave(&o, "ficheros").as_deref(),
@@ -965,7 +1026,7 @@ fn una_orden_que_nombra_un_fichero_no_de_datos_se_confia() {
             &config_orden(comando, shell, None),
         );
         commitear(&c, comando);
-        let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+        let o = c.confiar_como_persona();
         assert_eq!(o.status.code(), Some(0), "{comando}: {}", volcado(&o));
         assert_eq!(
             clave(&o, "ficheros").as_deref(),
@@ -974,6 +1035,136 @@ fn una_orden_que_nombra_un_fichero_no_de_datos_se_confia() {
             volcado(&o)
         );
     }
+}
+
+/// TASK-197, criterio 2 de TASK-190: el cierre por modulo es estrecho. Tras
+/// confiar una orden que ejecuta `chequeo` por nombre y nombra otro script,
+/// un cambio en un fichero que la orden no nombra (`src/lib.rs`) deja
+/// `confiado` y la verificacion corre sin volver a confiar; el cambio del
+/// modulo si da `cambiado`.
+#[test]
+fn un_cambio_fuera_del_cierre_por_modulo_no_pide_volver_a_confiar() {
+    let c = Caso::nuevo("verificar-cierre-por-modulo");
+    let (orden, fichero, shell) = orden_por_nombre();
+    let otro = if cfg!(windows) {
+        "tools/otro.bat"
+    } else {
+        "tools/otro.sh"
+    };
+    let orden = format!("{orden} {otro}");
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-CONFIADA"));
+    escribir(
+        &c.repo,
+        otro,
+        if cfg!(windows) {
+            "@exit /b 0\r\n"
+        } else {
+            "exit 0\n"
+        },
+    );
+    escribir(&c.repo, "src/lib.rs", "// uno\n");
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(&orden, shell, None),
+    );
+    commitear(&c, "base");
+    let o = c.confiar_como_persona();
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "ficheros").as_deref(),
+        Some("2"),
+        "{}",
+        volcado(&o)
+    );
+
+    escribir(&c.repo, "src/lib.rs", "// dos\n");
+    commitear(&c, "cambia el codigo bajo prueba");
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("confiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(c.se_ejecuto(), "la orden confiada no se ejecuto");
+
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-NUEVA"));
+    commitear(&c, "cambia el modulo");
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("cambiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(!c.se_ejecuto(), "se ejecuto el modulo cambiado");
+}
+
+/// Ronda 1 de TASK-197, H1: una palabra de la orden que casa por azar con un
+/// script de la raiz (`cargo test` con `test.bat`) no salva un glob de
+/// `confianza_incluye` mal escrito (`xtsk/**` por `xtask/**`): `cierre-vacio`.
+#[test]
+fn una_palabra_que_casa_con_un_script_no_salva_un_glob_mal_escrito() {
+    let c = Caso::nuevo("verificar-glob-con-errata");
+    let shell = if cfg!(windows) { "cmd" } else { "sh" };
+    let script = if cfg!(windows) { "test.bat" } else { "test.sh" };
+    escribir(&c.repo, script, &cuerpo_chequeo("X"));
+    escribir(&c.repo, "xtask/main.rs", "fn main() {}\n");
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden("cargo test", shell, Some("xtsk/**")),
+    );
+    commitear(&c, "glob con errata");
+    let o = c.confiar_como_persona();
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert_eq!(
+        clave(&o, "motivo").as_deref(),
+        Some("cierre-vacio"),
+        "{}",
+        volcado(&o)
+    );
+}
+
+/// Ronda 1 de TASK-197, H5: `cmd` resuelve `.\chequeo` por `PATHEXT` y prueba
+/// `.exe` antes que `.bat`: un PR que anade `chequeo.exe` cambia el cierre.
+#[test]
+fn anadir_un_ejecutable_homonimo_del_modulo_da_cambiado() {
+    let c = Caso::nuevo("verificar-pathext");
+    let (orden, fichero, shell) = orden_por_nombre();
+    let otro = if cfg!(windows) {
+        "tools/otro.bat"
+    } else {
+        "tools/otro.sh"
+    };
+    escribir(&c.repo, fichero, &cuerpo_chequeo("VERSION-CONFIADA"));
+    escribir(
+        &c.repo,
+        otro,
+        if cfg!(windows) {
+            "@exit /b 0\r\n"
+        } else {
+            "exit 0\n"
+        },
+    );
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &config_orden(&format!("{orden} {otro}"), shell, None),
+    );
+    commitear(&c, "base");
+    c.confiar();
+    escribir(&c.repo, "chequeo.exe", "MZ-del-pr");
+    commitear(&c, "el PR anade chequeo.exe");
+    let o = c.verificar("rapida");
+    assert_eq!(
+        clave(&o, "confianza").as_deref(),
+        Some("cambiado"),
+        "{}",
+        volcado(&o)
+    );
+    assert!(!c.se_ejecuto(), "se ejecuto con un chequeo.exe nuevo");
 }
 
 /// TASK-190, criterio 2 en una maquina ya expuesta: una entrada que guardo
@@ -1060,7 +1251,7 @@ fn un_binario_nombrado_por_la_orden_se_hashea() {
         &config_orden(comando, shell, None),
     );
     commitear(&c, "binario");
-    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    let o = c.confiar_como_persona();
     assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
     assert_eq!(
         clave(&o, "ficheros").as_deref(),
@@ -1079,4 +1270,25 @@ fn un_binario_nombrado_por_la_orden_se_hashea() {
         volcado(&o)
     );
     assert!(!c.se_ejecuto(), "se ejecuto un binario cambiado");
+}
+
+/// TASK-248 (RR-04): sin plataforma (repo sin `origin`) la identidad no se
+/// resuelve y `tc2 confiar` falla cerrado: 3, `motivo=identidad
+/// rol=persona` y ningun almacen escrito; `verificar` sigue sin ejecutar.
+#[test]
+fn confiar_sin_plataforma_falla_cerrado_y_no_escribe_el_almacen() {
+    let c = Caso::nuevo("verificar-confiar-sin-plataforma");
+    c.proyecto(Paso::Verde);
+    let o = c.tc2(&c.repo, &["confiar", CLAVE], None);
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert_eq!(clave(&o, "motivo").as_deref(), Some("identidad"));
+    assert_eq!(clave(&o, "rol").as_deref(), Some("persona"));
+    assert!(
+        !c.datos.join("taskcodetwo").join("confianza").exists(),
+        "se escribio el almacen: {}",
+        volcado(&o)
+    );
+    let o = c.verificar("rapida");
+    assert_eq!(clave(&o, "motivo").as_deref(), Some("sin-confianza"));
+    assert!(!c.se_ejecuto());
 }

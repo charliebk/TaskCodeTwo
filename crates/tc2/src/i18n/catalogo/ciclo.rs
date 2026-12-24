@@ -23,6 +23,26 @@ crate::i18n::textos! {
         es: "el worktree de {id} tiene trabajo sin proteger ({que}): guardalo y publica la rama (tc2 guardar y tc2 actualizar-rama) antes de devolver la tarea al plan",
         en: "the worktree of {id} has unprotected work ({que}): save it and publish the branch (tc2 guardar and tc2 actualizar-rama) before sending the task back to its plan",
     }
+    USO_DEPENDENCIAS {
+        es: "uso: dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...",
+        en: "usage: dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...",
+    }
+    QUE_DEPENDENCIAS {
+        es: "Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
+        en: "Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
+    }
+    DEPENDENCIAS_SIN_PERSONA {
+        es: "dependencias solo lo lanza una persona desde su terminal, con TC2_TOKEN_PERSONA: cambiar lo que bloquea tc2 start no lo decide el agente (RR-04)",
+        en: "dependencias is only run by a person from their terminal, with TC2_TOKEN_PERSONA: changing what blocks tc2 start is not decided by the agent (RR-04)",
+    }
+    DEPENDENCIA_INEXISTENTE {
+        es: "la dependencia {referencia} no existe en la rama de estado. No se ha cambiado nada",
+        en: "the dependency {referencia} does not exist in the state branch. Nothing was changed",
+    }
+    DEPENDENCIAS_CICLO {
+        es: "las dependencias formarian un ciclo: {ciclo}. No se ha cambiado nada",
+        en: "the dependencies would form a cycle: {ciclo}. Nothing was changed",
+    }
     USO_REASIGNAR {
         es: "uso: reasignar [--json] TASK-NNN <login>",
         en: "usage: reasignar [--json] TASK-NNN <login>",
@@ -146,6 +166,10 @@ crate::i18n::textos! {
     REGLA_4D_SIN_INFORME_LOCAL {
         es: "la tarea {id} no tiene guardado en la rama de estado el informe de revision del commit de su rama que se integra (modo sin puertas): saca la revision con tc2 hallazgos veredicto --salida <dir>, guardala con tc2 review {id} --informe <dir> y despues tc2 finish",
         en: "task {id} has no review report saved on the state branch for the commit of its branch being merged (no-gates mode): produce the review with tc2 hallazgos veredicto --salida <dir>, save it with tc2 review {id} --informe <dir> and then tc2 finish",
+    }
+    DEPENDENCIA_INVALIDA {
+        es: "la dependencia «{dependencia}» de la tarea {id} no tiene la forma TASK-NNN (o TASK-NNNa)",
+        en: "the dependency «{dependencia}» of task {id} does not have the form TASK-NNN (or TASK-NNNa)",
     }
     REGLA_4D_SIN_SECCION {
         es: "el informe de la ultima ronda de la revision IA de la tarea {id} no trae la seccion ## Regla 4D con una linea por cada D: vuelve a lanzar tc2 review {id} para republicarlo y despues tc2 finish",

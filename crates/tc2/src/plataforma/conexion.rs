@@ -61,6 +61,11 @@ impl Conexion {
         self.proveedor
     }
 
+    /// La base de la API de esta conexion.
+    pub fn base(&self) -> &Base {
+        self.cliente.base()
+    }
+
     /// La lista de personas.
     pub fn personas(&self) -> &Personas {
         &self.personas

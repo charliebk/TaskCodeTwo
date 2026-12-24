@@ -388,7 +388,7 @@ ramas base como únicas ramas permitidas. Ningún workflow con
    **lista blanca**: eventos admitidos por clase y usos de `actions/checkout`
    permitidos (sin `ref:` ni `repository:` en clase privilegio), y rechaza
    todo lo demás.
-2. **`carril`** (D1b) corre en `pull_request_target`, sin checkout del head:
+2. **`carril`** (D1b) corre en `pull_request_target` (superado por `workflow_run`: adenda de TASK-255), sin checkout del head:
    lee el diff, las reviews y la tarea por la API. Es una mitigación
    **parcial**: F1-5 lo relanza con cada review y `pull_request_review`
    ejecuta el workflow del ref del PR (no verificado), así que un workflow
@@ -453,8 +453,9 @@ ramas base como únicas ramas permitidas. Ningún workflow con
      `build.rs`, scripts de `package.json`, dependencias) no entra en el
      cierre, ni lo que se carga por nombre de módulo y no por ruta (`import
      helper` en Python, `require('x')`, `source nombre` sin extensión): el
-     cierre solo sigue tokens con forma de ruta; esos ficheros se declaran en
-     `confianza_incluye`; hashearlo es hashear el árbol entero y pedir confianza en cada
+     cierre solo sigue tokens con forma de ruta (salvo el nombre desnudo que
+     se resuelve a un script de la raíz, adenda TASK-197); esos ficheros se
+     declaran en `confianza_incluye`; hashearlo es hashear el árbol entero y pedir confianza en cada
      commit. Confiar en una orden de verificación es confiar en ejecutar el
      código de la rama: por eso el hook solo corre la rápida, opcional, y
      nunca al cambiar a una rama ajena sin pedirlo (F5-6). Coste medido en la
@@ -961,9 +962,59 @@ no hay `confianza_incluye` (`motivo=sin-ejecutable`), o si
 confianza guardada antes en ese caso da `cambiado`. Riesgo residual aceptado:
 es una heurística sobre el texto de la orden; una orden que nombra otro
 fichero ejecutable y no el que corre (`python -m x tools/otro.bat`) se confía
-sin el código de `x`. Lo decide el valor por defecto de `confianza_incluye`,
-que queda para una tarea aparte. Detalle en
-`docs/ci/verificacion-reutilizable.md`.
+aunque no nombre el código de `x`. Eso lo cierra la adenda siguiente. Detalle
+en `docs/ci/verificacion-reutilizable.md`.
+
+## Adenda (TASK-197) — valor por defecto de `confianza_incluye` (IMP-2 de TASK-190)
+
+**Decisión.** El valor por defecto no es un glob en `Config` sino una regla
+implícita del cierre: cada token de la orden **sin forma de ruta** (sin `.` ni
+`/`; un `./` o `.\` inicial se ignora, porque `cmd` resuelve `.\chequeo` por
+`PATHEXT`) se resuelve contra los scripts versionados **de la raíz** con ese
+nombre sin extensión (`python -m chequeo` → `chequeo.py`; `sh chequeo` →
+`chequeo`). Los que casan entran siempre en el cierre, se declare o no
+`confianza_incluye`: **suma** a lo declarado, no lo sustituye (si solo valiera
+con la lista vacía, la clase de IMP-2 seguiría abierta en todo repo que
+declare algo). Solo mira la orden, nunca el texto de los scripts. «Con ese
+nombre sin extensión» incluye las extensiones de `SCRIPT` y las de `PATHEXT`
+que `cmd` prueba antes que `.bat` (`.com`, `.exe`, `.vbs`, `.vbe`, `.jse`,
+`.wsf`, `.wsh`, `.msc`): un PR que añade `chequeo.exe` junto a `chequeo.bat`
+cambia el cierre. Lo que entra solo por nombre de módulo no cuenta para
+`cierre-vacio` (ronda 1, H1): un glob de `confianza_incluye` mal escrito sigue
+fallando cerrado aunque una palabra de la orden case por azar con un script.
+
+**Lo que no cambia.** `nombra_ejecutable` (un módulo casado suma al cierre pero
+no basta para confiar: `sh chequeo` y `.\chequeo` siguen dando
+`sin-ejecutable`, SEG-10), el esquema de la configuración, la huella ni
+`VERSION_ALMACEN`. Una confianza cuyo cierre crezca (orden con un módulo que
+casa) da `cambiado` una vez y se vuelve a confiar.
+
+**Alternativas descartadas.**
+
+- *Todo el árbol versionado por defecto*: invierte la decisión 5 (hashearlo es
+  pedir confianza en cada commit), choca con `todo_el_arbol` de F1-11 y rompe
+  el criterio 2 (un PR que solo toca `src/**` seguiría verificándose sin
+  volver a confiar).
+- *Los directorios de la orden*: `tools/**` para `tools/otro.bat` no cubre
+  `chequeo.py`, que está en la raíz; y si la orden nombra un fichero de la raíz
+  equivale a todo el árbol.
+- *Resolver también carpetas y paquetes* (`chequeo/**`, `xtask/**`): palabras
+  habituales (`test`, `src`, `build`, `docs`) meterían el código bajo prueba en
+  la huella.
+- *Endurecer `nombra_ejecutable` con una lista de intérpretes o de formas
+  `-m`*: es análisis de la orden, que esta decisión descarta.
+
+**Riesgo residual aceptado.** Siguen sin cubrirse `python -m pkg.sub`,
+`chequeo/__main__.py` y `cargo xtask` (código en carpetas): se declaran en
+`confianza_incluye`. Una palabra de la orden que case por azar con un script de
+la raíz (`cargo test` con un `test.sh` en la raíz) suma ese script a la
+huella y nada más: no evita `cierre-vacio`. Un paquete `chequeo/` añadido por
+un PR hace sombra a `chequeo.py` con `python -m` (Python prefiere el paquete)
+y queda fuera del cierre: es el residuo `chequeo/__main__.py`. La forma pegada
+`python -mchequeo` da el token `-mchequeo` y no casa con ningún módulo; se
+acepta sin tocar, como residuo (se declara en `confianza_incluye`). Lo de que `tc2 confiar` no exigiera a la persona (un agente podía volver a
+confiar tras un `cambiado`) lo cierra la adenda TASK-247/248/249. Caso SEG-12 del
+catálogo `tests/fixtures/inyeccion/casos.json`.
 
 ## Adenda (TASK-191) — los tokens solo van al host de origin
 
@@ -1084,3 +1135,122 @@ en cualquier job (test `la_api_de_pago_no_vuelve_al_revisor`), y
 revisora configurada (`revisor_id`): `tests/lote.rs::una_revision_de_otra_app_no_integra`.
 El ensayo real (token en el entorno `revisor` del repo E2E y un lote de 2
 tareas) es TASK-196b.
+
+## Adenda (TASK-247/248/249) — quién puede volver a confiar
+
+Cierra lo que la adenda TASK-197 dejó fuera: tras un `cambiado`, un agente
+podía lanzar `tc2 confiar` y dar por buena la orden que un PR había cambiado.
+Se hizo en dos partes: la puerta (TASK-248, parte a) y el aviso del hook con
+esta adenda (TASK-249, parte b).
+
+| Vía | Decisión |
+|---|---|
+| **A. `tc2 confiar` exige a la persona, con la misma identidad que `approve`** | **Elegida**: la orden resuelve quién la lanza (`identidad::resolver`) y solo pasa `Quien::Persona`; sin mecanismo nuevo |
+| B. Firmar la confianza con la clave de la persona (como una aprobación) | Descartada: cambia el almacén y la huella, obliga a todas las personas a firmar de nuevo, y el vigilante dejaría de funcionar; la firma no cierra A5 (la clave está en la misma máquina) |
+| C. Subir `VERSION_ALMACEN` para invalidar lo que ya confió un agente | Descartada: el vigilante volvería a confiar solo, así que forzaría trabajo en cada máquina sin dar garantía, y es irreversible en el almacén de cada persona |
+| D. Una variable de entorno de escape para los tests | Descartada: sería una vía más para el agente; el arnés confía en proceso con `tc2::confianza::confiar_clave` |
+
+**Decisión.** `confianza::orden` exige `Quien::Persona` antes de confiar. Un
+agente o una identidad rechazada sale `confiar rechazada motivo=identidad
+rol=persona` con **código 3** (`Rechazada`; el plan decía 4, pero 4 es
+`Sinred`). `Sinred` y los errores de identidad se propagan: la puerta falla
+cerrada, y sin plataforma (sin `origin`, sin `personas.yml`) `confiar` sale en
+rojo con su motivo, nunca confía. `identidad::exigir_persona` y
+`identidad::sin_persona` son el helper común (`plan` ya migrado);
+`plataforma/conexion.rs` (`exigir_persona`, `rol_no_valido`), `plataforma/credenciales.rs` y
+`espejo.rs::sin_persona` repiten la misma línea y quedan como seguimiento.
+Sin variable de escape y sin subir `VERSION_ALMACEN`. Comprobado tras el merge:
+el vigilante (consola con TTY y `TC2_TOKEN_PERSONA`) sigue confiando
+(`confiar ok` sobre develop `5ef1eeb5`).
+
+**El hook avisa (C2).** `verificar --hook` con la orden sin confiar o cambiada
+sigue saliendo con 0 (no bloquea el commit) pero escribe en stderr
+`HOOK_CAMBIADA`: la verificación no se ha ejecutado y hay que pedírselo a la
+persona. `NUNCA_CONFIADA` y `CAMBIADA` ya no mandan «ejecuta `tc2 confiar`»:
+dicen que lo lance la persona en su terminal. Test
+`tests/verificar.rs::hook_sin_confianza_avisa_de_pedirselo_a_la_persona`.
+Suposición no verificada: que Claude Code muestre el stderr de un hook `Stop`
+con salida 0; si una sesión real demuestra que no, el seguimiento es un
+`systemMessage` en stdout.
+
+**Motivo.** Sube el listón frente al reflejo: un agente que ve «ejecuta
+`tc2 confiar`» ya no puede obedecerlo por accidente, y la persona se entera
+cuando la verificación deja de correr. Pero es un **freno al reflejo, no una
+garantía frente a un agente hostil**: «persona» es quien tiene una consola real
+y `TC2_TOKEN_PERSONA`, y eso sigue al alcance del agente (A5, RN-06).
+
+**Residuo ligado a A5/RN-06: las cuatro vías del agente (modo 1).** Ninguna se
+contiene en esta tarea:
+
+1. `cargo run -- confiar` (o cualquier binario recién compilado de la rama): el
+   agente corre código suyo que escribe el almacén.
+2. Un `tc2.exe` anterior a la puerta, que sigue en el `PATH` de una máquina.
+3. Escribir a mano el JSON del almacén: no está firmado y la huella es un
+   sha256 calculable con lo que hay en el repo.
+4. El vigilante (excepción temporal conocida): tiene consola y token, así que
+   confía por quien lo lanzó.
+
+Mientras A5 siga abierto (agente y persona en la misma máquina y sesión), la
+garantía real solo la dan la plataforma (rulesets, `carril`) y separar al
+agente en otro usuario del sistema o en un contenedor. Las confianzas ya
+escritas por un agente antes de TASK-248 siguen valiendo (no se subió
+`VERSION_ALMACEN`): residuo declarado.
+
+## Adenda (TASK-255) — `carril` pasa de `pull_request_target` a `workflow_run`
+
+**Qué cambia.** D1b (decisión 2) ponía `carril` en `pull_request_target`.
+GitHub bloquea por defecto `pull_request_target` en repos públicos: el run
+sale en `startup_failure` (TASK-195b, run 49640734884), el check `carril` no
+se publica y `init --aplicar-puertas` queda en `puertas-sin-origen`. Sin una
+política de Actions especial (la 33943 del E2E, que se borra) no hay carril.
+El llamador de `carril` pasa a `workflow_run` de `verificacion`, el patrón de
+`revision-ia` (F6-3): `docs/ci/carril.md`, sección «Llamador».
+
+**Por qué sigue siendo la misma clase de privilegio.** Un `workflow_run`
+corre el workflow de la rama por defecto, que el PR no puede cambiar (igual
+que `pull_request_target` corría el de la base). El llamador tiene solo
+`contents: read`, `actions: read` y `checks: write`, ninguno de `secrets`, no
+saca el head y la rama del PR (`head_branch`) va solo en `with:`, nunca en
+un `run:`. Del run disparador solo se toman `head_sha`, la base, la rama,
+`head_repository` y la lista de PR; el reutilizable recalcula desde la base.
+La entrada `motivo-rojo` del reutilizable (solo añadida) solo puede dar rojo. Es la misma fila de «Tiene privilegio»
+de la tabla de clases (`pull_request_target` o `workflow_run`), sin cambios
+de permisos. Lo cubre el perfil `LLAMADOR_CARRIL` del lint de
+`xtask/src/workflows.rs`, con tests negativos.
+
+**Límites aceptados.**
+
+- PR desde forks, SHA con PR a más de una base, run sin PR y job
+  `base-unica` caído: `carril` sale **en rojo con motivo** (`fork`,
+  `varias-bases`, `sin-pr`, `base-unica-caida`) por la entrada `motivo-rojo`
+  del reutilizable; no hay ausencia de check (F1-5: `carril` siempre
+  informa). En varias bases, no publicar podía fallar abierto: un `carril`
+  verde ya calculado sobre el mismo SHA contra otra base lo tomaría
+  `filter=latest`. Los forks van en rojo porque no tienen tarea en la rama de
+  estado y su `head_branch` podría nombrar una ajena, no por los secretos
+  (eso es de `revision-ia`, F1-15 d7). Si el run entero de `carril` no
+  arranca, no hay check: residuo aceptado.
+- Si se renombra `verificacion` o se le pone `paths:`, `carril` no se
+  dispara (no hay run): sin check, el PR queda pendiente.
+- No se condiciona a la `conclusion` de `verificacion`: el carril se publica
+  aunque la verificación salga en rojo.
+- Cola de merge (`merge_group`, F1-7): el llamador descarta esos runs; con
+  `carril` obligatorio la cola se atasca, como ya pasaba con
+  `pull_request_target`. Su soporte es un seguimiento.
+
+**Qué supera.** F1-5 decisión 6 (propone `pull_request_target` para
+`carril`) y F1-10 (`carril` «en `pull_request_target`», F1-8 D1b) quedan
+superadas en ese punto; el resto de ambas sigue vigente. La mitigación de A8
+sigue siendo parcial por la misma razón que antes (D1b).
+
+**Restricción heredada por TASK-180b.** Con `workflow_run`, `carril` ya no se
+relanza con cada review ni con cada edición de la descripción (F1-5: «se
+relanza con cada review, cada edición de la descripción y cada push»): solo
+con cada run de `verificacion`, es decir, con cada push. Hoy es correcto,
+porque `carril.yml` no impone puertas. Pero TASK-180b no puede basar sus
+puertas (plan aprobado, dos aprobaciones en riesgo alto, `## Resultado`,
+`revision-ia` en hotfix) en `carril` sin un refresco que no dependa de un
+push (re-run del run de `carril`, otro disparador o relanzarlo desde
+`tc2 finish`), y debe resolver la carrera estructural en hotfix: `carril` y
+`revision-ia` cuelgan del mismo `workflow_run` de `verificacion` y corren a
+la vez.

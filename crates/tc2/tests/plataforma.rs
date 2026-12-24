@@ -37,6 +37,136 @@ fn pr(numero: u64, merged: bool, state: &str) -> String {
     )
 }
 
+/// `GET commits/develop` con `sha` `sha_cabeza` y los `padres` dados
+/// (TASK-254).
+fn cabeza_develop(mock: &Mock, sha_cabeza: &str, padres: &[&str]) {
+    let parents: Vec<serde_json::Value> = padres
+        .iter()
+        .map(|p| serde_json::json!({"sha": p}))
+        .collect();
+    mock.responder(
+        "GET",
+        "/repos/o/r/commits/develop",
+        Simulada::json(
+            200,
+            &serde_json::json!({
+                "sha": sha_cabeza,
+                "commit": {"verification": {"verified": true, "reason": "valid"}},
+                "parents": parents,
+            })
+            .to_string(),
+        ),
+    );
+}
+
+/// `GET commits/{sha}/check-runs` con los checks `(nombre, app.id)`.
+fn checks_de_sha(mock: &Mock, sha: &str, checks: &[(&str, u64)]) {
+    let runs: Vec<serde_json::Value> = checks
+        .iter()
+        .map(|(n, app)| {
+            serde_json::json!({"name": n, "status": "completed", "conclusion": "success", "app": {"id": app}})
+        })
+        .collect();
+    mock.responder(
+        "GET",
+        &format!("/repos/o/r/commits/{sha}/check-runs"),
+        Simulada::json(
+            200,
+            &serde_json::json!({"total_count": runs.len(), "check_runs": runs}).to_string(),
+        ),
+    );
+}
+
+const PADRE1: &str = "1111111111111111111111111111111111111111";
+const PADRE2: &str = "2222222222222222222222222222222222222222";
+
+/// TASK-254: la cabeza de `develop` es un merge commit y los checks los
+/// publico el PR (segundo padre): `aplicar-puertas` los ve; un carril que
+/// solo esta en el primer padre no cuenta; y `leer-puertas` lista los
+/// publicados con merge commit (`checks_publicados`).
+#[test]
+fn checks_de_la_cabeza_con_merge_commit() {
+    use tc2::plataforma::Proveedor;
+    use tc2::plataforma::puertas::{modelo as puertas, origenes};
+    let _serie = serie();
+    let o = origenes(Proveedor::GitHub, Some(99001)).unwrap();
+    let todos = [
+        ("verificacion", 15368),
+        ("revision-ia", 99001),
+        ("carril", 15368),
+    ];
+    let sin_carril = [("verificacion", 15368), ("revision-ia", 99001)];
+
+    // 1. Los tres checks en el segundo padre: preparar-puertas los ve.
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    mock.responder("GET", "/repos/o/r/rulesets", Simulada::json(200, "[]"));
+    cabeza_develop(&mock, SHA, &[PADRE1, PADRE2]);
+    checks_de_sha(&mock, SHA, &[]);
+    checks_de_sha(&mock, PADRE1, &[]);
+    checks_de_sha(&mock, PADRE2, &todos);
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    assert!(gh.preparar_puertas(&puertas(), &o).is_ok());
+
+    // 2. El carril solo en el primer padre: no cuenta.
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    mock.responder("GET", "/repos/o/r/rulesets", Simulada::json(200, "[]"));
+    cabeza_develop(&mock, SHA, &[PADRE1, PADRE2]);
+    checks_de_sha(&mock, SHA, &[]);
+    checks_de_sha(&mock, PADRE1, &[("carril", 15368)]);
+    checks_de_sha(&mock, PADRE2, &sin_carril);
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    let i = gh.preparar_puertas(&puertas(), &o).unwrap_err();
+    assert_eq!(
+        i.valor("motivo"),
+        Some("puertas-sin-origen"),
+        "{}",
+        i.linea()
+    );
+    assert_eq!(
+        i.linea(),
+        "aplicar-puertas rechazada motivo=puertas-sin-origen faltan=carril"
+    );
+
+    // 3. Un abuelo (la cabeza no es merge commit): no se baja por la
+    // historia aunque tenga el carril.
+    let mock = Mock::nuevo();
+    persona_en(&mock, PERSONA);
+    mock.responder("GET", "/repos/o/r/rulesets", Simulada::json(200, "[]"));
+    cabeza_develop(&mock, SHA, &[PADRE1]);
+    checks_de_sha(&mock, SHA, &sin_carril);
+    checks_de_sha(&mock, PADRE1, &todos);
+    let gh = adaptador(&mock, &[Rol::Persona]);
+    let i = gh.preparar_puertas(&puertas(), &o).unwrap_err();
+    assert_eq!(
+        i.linea(),
+        "aplicar-puertas rechazada motivo=puertas-sin-origen faltan=carril"
+    );
+
+    // 4. leer-puertas: los publicados incluyen los del segundo padre.
+    let mock = Mock::nuevo();
+    mock.responder(
+        "GET",
+        "/repos/o/r/rulesets",
+        Simulada::json(200, "[{\"id\":1,\"name\":\"taskcodetwo-develop\"}]"),
+    );
+    mock.responder(
+        "GET",
+        "/repos/o/r/rules/branches/develop",
+        Simulada::json(200, "[{\"type\":\"pull_request\"}]"),
+    );
+    cabeza_develop(&mock, SHA, &[PADRE1, PADRE2]);
+    checks_de_sha(&mock, SHA, &[]);
+    checks_de_sha(&mock, PADRE1, &[]);
+    checks_de_sha(&mock, PADRE2, &todos);
+    let gh = adaptador(&mock, &[Rol::Agente]);
+    let r = gh.leer_puertas_de(Rol::Agente, &["develop"], "develop");
+    let mut publicados = r[0].as_ref().unwrap().checks_publicados.clone().unwrap();
+    publicados.sort();
+    assert_eq!(publicados, ["carril", "revision-ia", "verificacion"]);
+}
+
 /// Criterio 2: la bateria de los 6 casos de la PoC M (misma linea y mismo
 /// numero de llamadas que en F1-13), y `abrir-pr` y `merge-pr` idempotentes.
 #[test]
@@ -938,9 +1068,10 @@ fn aplicar_puertas_carrera_corte_y_plan() {
         {"name":"revision-ia","status":"completed","conclusion":"success","app":{"id":99001}}]}"#;
     let mock = Mock::nuevo();
     persona_en(&mock, PERSONA);
+    cabeza_develop(&mock, SHA, &[]);
     mock.responder(
         "GET",
-        "/repos/o/r/commits/heads/develop/check-runs",
+        &format!("/repos/o/r/commits/{SHA}/check-runs"),
         Simulada::json(200, checks),
     );
     // Lectura previa (vacia) y la relectura tras el 422 (otro creo develop).
@@ -968,9 +1099,10 @@ fn aplicar_puertas_carrera_corte_y_plan() {
     // Repetirla: lo creado sale como existente y solo se crea lo que falta.
     let mock = Mock::nuevo();
     persona_en(&mock, PERSONA);
+    cabeza_develop(&mock, SHA, &[]);
     mock.responder(
         "GET",
-        "/repos/o/r/commits/heads/develop/check-runs",
+        &format!("/repos/o/r/commits/{SHA}/check-runs"),
         Simulada::json(200, checks),
     );
     mock.responder(

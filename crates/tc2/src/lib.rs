@@ -25,7 +25,8 @@
 //! (`hallazgos`, hallazgos con evidencia, F6-4) y [`auto`] (el orquestador
 //! del modo automatico, F4-4) y [`lote`] (`lote`, F4-7) y [`metricas`]
 //! (`metricas`, F8-1) y [`regla4d`] (pistas deterministas de la Regla 4D,
-//! F7-5) y [`espejo`] (`espejo`, el tablero en un issue, F8-4). Las capas
+//! F7-5) y [`espejo`] (`espejo`, el tablero en un issue, F8-4) y [`panel`]
+//! (`panel --json`, los datos del panel, F11-2). Las capas
 //! que vienen entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
@@ -60,6 +61,7 @@ mod lectura;
 pub mod lote;
 pub mod metricas;
 pub mod migrar;
+pub mod panel;
 pub mod plan;
 mod plan_dato;
 pub mod plataforma;
@@ -335,6 +337,13 @@ where
         ciclo::REPLANIFICAR => de_una_tarea(ciclo::REPLANIFICAR, (json, idioma), |e| {
             ciclo::orden_replanificar(&resto, e)
         }),
+        ciclo::dependencias::NOMBRE => {
+            let mut avisos = Vec::new();
+            let s = de_una_tarea(ciclo::dependencias::NOMBRE, (json, idioma), |e| {
+                ciclo::orden_dependencias(&resto, e, &mut avisos)
+            });
+            con_aviso(s, &[], &avisos, json, idioma)
+        }
         ciclo::REASIGNAR => de_una_tarea(ciclo::REASIGNAR, (json, idioma), |e| {
             ciclo::orden_reasignar(&resto, e)
         }),
@@ -371,9 +380,13 @@ where
         hallazgos::orden::NOMBRE => hallazgos::orden::orden(&resto, json, idioma),
         estimacion::NOMBRE => orden_estimar(&resto, json, idioma),
         metricas::NOMBRE => orden_metricas(&resto, json, idioma),
+        panel::NOMBRE => orden_panel(&resto, json, idioma),
         verificacion::ejecutar::NOMBRE => verificacion::ejecutar::orden(&resto, json, idioma),
         confianza::NOMBRE => {
-            let i = confianza::orden(&resto);
+            let i = confianza::orden(&resto, || {
+                let dir = tablero::carpeta_actual(confianza::NOMBRE)?;
+                resolver_quien(&dir, &git::Git::nuevo(), fecha::ahora())
+            });
             let s = i.salida_en(json, idioma);
             let aviso = confianza::aviso_globs(&i, idioma_de_avisos(json, idioma))
                 .filter(|_| s.codigo == 0);
@@ -741,6 +754,19 @@ fn con_progreso(
     }
 }
 
+/// Quien lanza la orden en `dir`: la terminal del proceso y los tokens de su
+/// entorno, resueltos por [`identidad::resolver`].
+fn resolver_quien(dir: &std::path::Path, g: &git::Git, ahora: u64) -> git::Paso<identidad::Quien> {
+    use std::io::IsTerminal;
+    identidad::resolver(identidad::Entorno {
+        dir,
+        git: g,
+        tty: std::io::stdin().is_terminal(),
+        credenciales: plataforma::de_entorno(),
+        ahora,
+    })
+}
+
 /// La transicion en `dir`, con quien la lanza resuelto por
 /// [`identidad::resolver`].
 fn transicion(
@@ -749,16 +775,7 @@ fn transicion(
     ahora: u64,
     orden: impl FnOnce(&toma::Entorno<'_>) -> Informe,
 ) -> Informe {
-    use std::io::IsTerminal;
-    let quien = || {
-        identidad::resolver(identidad::Entorno {
-            dir,
-            git: g,
-            tty: std::io::stdin().is_terminal(),
-            credenciales: plataforma::de_entorno(),
-            ahora,
-        })
-    };
+    let quien = || resolver_quien(dir, g, ahora);
     let e = toma::Entorno {
         dir,
         git: g,
@@ -958,6 +975,15 @@ fn orden_metricas(args: &[String], json: bool, idioma: Idioma) -> Salida {
         Err(i) => return i.salida_en(json, idioma),
     };
     metricas::orden(args, json, idioma, &dir, &git::Git::nuevo())
+}
+
+/// `panel --json` (F11-2) en la carpeta actual (solo lectura).
+fn orden_panel(args: &[String], json: bool, idioma: Idioma) -> Salida {
+    let dir = match tablero::carpeta_actual(panel::NOMBRE) {
+        Ok(d) => d,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    panel::orden(args, json, idioma, &dir, &git::Git::nuevo())
 }
 
 /// `status` o `board` (F3-5), o `espejo` (F8-4), en la carpeta actual.

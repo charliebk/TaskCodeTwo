@@ -434,6 +434,14 @@ pub trait Plataforma {
     /// el que ya haya abierto (`sin-cambios`).
     fn abrir_pr(&self, rama: &str, base: &str, titulo: &str, cuerpo: &str) -> Informe;
 
+    /// `url-pr` (TASK-198): la direccion web del PR `pr` para que la persona
+    /// lo abra. Se construye solo con el host y la ruta que guarda el
+    /// adaptador, nunca con `origin` (podria llevar usuario:token). Solo
+    /// para `github.com` y `gitlab.com`; en cualquier otro host, o si el
+    /// proyecto no tiene ruta (id numerico de GitLab), `None`: antes sin URL
+    /// que adivinarla.
+    fn url_pr(&self, pr: u64) -> Option<String>;
+
     /// `entorno-push` (agente; adenda F6-2 a F1-4 y F1-6): las variables de
     /// entorno para que `git` empuje a `url_remoto` con el token del agente
     /// ([`entorno_git::entorno_push`]: cabecera limitada a esa URL, sin

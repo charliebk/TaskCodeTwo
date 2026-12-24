@@ -13,9 +13,10 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`autorrevision`](#autorrevision) | Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision. |
 | [`ayuda`](#ayuda) | Lista las ordenes de tc2 o explica una; es lo mismo que docs/referencia.md. |
 | [`board`](#board) | Muestra el tablero de tareas por estado. |
-| [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril. |
+| [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
-| [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla. |
+| [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
+| [`dependencias`](#dependencias) | Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`descartar`](#descartar) | Descarta una tarea con su motivo, sin borrarla. |
 | [`desinstalar`](#desinstalar) | Quita tc2 de la maquina o del proyecto; con --simular solo muestra el plan. |
 | [`doctor`](#doctor) | Comprueba que la maquina y el proyecto estan listos para trabajar. |
@@ -24,17 +25,18 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`finish`](#finish) | Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. |
 | [`guardar`](#guardar) | Commitea las rutas indicadas con su mensaje. |
 | [`hallazgos`](#hallazgos) | Herramientas de la revision por pares: valida, agrupa y resume hallazgos. |
-| [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas. |
+| [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Da de alta varias tareas a partir de un fichero. |
-| [`init`](#init) | Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan. |
+| [`init`](#init) | Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan; con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre). |
 | [`liberar`](#liberar) | Suelta una tarea asignada para que otra persona pueda tomarla. |
 | [`lote`](#lote) | Encadena varias tareas en modo automatico con un presupuesto de tokens o de tiempo. |
 | [`metricas`](#metricas) | Mide tiempo por fase, rondas, hallazgos y tokens por tarea y por version. |
 | [`modelos`](#modelos) | Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion. |
 | [`new`](#new) | Da de alta una tarea con su titulo, objetivo y criterios. |
 | [`next`](#next) | Dice que tarea esta lista para empezar, por dependencias y prioridad. |
+| [`panel`](#panel) | Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). De solo lectura. |
 | [`pausa`](#pausa) | Pausa una tarea en curso y guarda una nota para retomarla. |
-| [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan. |
+| [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente. |
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
 | [`reasignar`](#reasignar) | Pasa una tarea a otra persona. |
 | [`release`](#release) | Publica una version: abre y mergea el PR de develop a main con sus notas. |
@@ -107,7 +109,7 @@ tc2 board [--sin-plataforma] [--json]
 
 ## carril
 
-Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril.
+Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md).
 
 ```text
 tc2 carril [--json] --rutas <fichero|-> [--nul] [--tarea TASK-NNN] [--base <rama> --rama <rama> [--firma <fichero>]]
@@ -123,10 +125,18 @@ tc2 compatible [--json] --protocolo <A-B> (A y B enteros, A <= B)
 
 ## confiar
 
-Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla.
+Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
 
 ```text
 tc2 confiar [--json] <clave>
+```
+
+## dependencias
+
+Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
+
+```text
+tc2 dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...
 ```
 
 ## descartar
@@ -195,7 +205,7 @@ tc2 hallazgos [--json] validar --respuesta <fichero> --diff <fichero> --revisora
 
 ## identidad
 
-Dice con que cuenta de GitHub o GitLab trabajas.
+Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA.
 
 ```text
 tc2 identidad [--json]
@@ -211,7 +221,7 @@ tc2 import [--json] [--simular] [--sprint <N>] <fichero>
 
 ## init
 
-Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan.
+Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan; con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre).
 
 ```text
 tc2 init [--simular] [--aplicar-puertas] [--json]
@@ -265,6 +275,14 @@ Dice que tarea esta lista para empezar, por dependencias y prioridad.
 tc2 next [--json]
 ```
 
+## panel
+
+Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). De solo lectura.
+
+```text
+tc2 panel [--json] [--puerto N] [--sin-navegador]
+```
+
 ## pausa
 
 Pausa una tarea en curso y guarda una nota para retomarla.
@@ -275,7 +293,7 @@ tc2 pausa [--json] TASK-NNN [--nota "<texto>"] [--sesion <id>]
 
 ## plan
 
-Abre la fase de diseno de una tarea y guarda su plan.
+Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente.
 
 ```text
 tc2 plan [--json] TASK-NNN [--carril fix|funcionalidad|riesgo-alto] | plan guardar [--json] TASK-NNN <destino> <fichero>

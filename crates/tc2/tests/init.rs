@@ -1223,9 +1223,18 @@ fn github_mock(rulesets: &[&str], checks: &[(&str, u64)]) -> Mock {
             serde_json::json!({"name": n, "status": "completed", "conclusion": "success", "app": {"id": app}})
         })
         .collect();
+    // Cabeza de `develop` (un solo commit, sin padres) y sus check-runs.
     m.responder(
         "GET",
-        "/repos/o/r/commits/heads/develop/check-runs",
+        "/repos/o/r/commits/develop",
+        Simulada::json(
+            200,
+            r#"{"sha":"cabeza","commit":{"verification":{"verified":true,"reason":"valid"}},"parents":[]}"#,
+        ),
+    );
+    m.responder(
+        "GET",
+        "/repos/o/r/commits/cabeza/check-runs",
         Simulada::json(
             200,
             &serde_json::json!({"total_count": runs.len(), "check_runs": runs}).to_string(),

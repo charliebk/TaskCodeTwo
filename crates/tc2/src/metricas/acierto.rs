@@ -134,14 +134,15 @@ fn anotada(doc: &Documento) -> [Eleccion; 3] {
 pub fn tokens_por_revisora(cuerpo: &Cuerpo) -> BTreeMap<String, u64> {
     let mut m = BTreeMap::new();
     for f in cuerpo.costes() {
-        let total = f.numeros[5].parse::<u64>();
+        // La lectura de cifras es la unica (`FilaCoste::cifras`, Regla 4D):
+        // una fila que la 0.16 no leeria no suma.
         if f.fase == "revision"
             && !f.revisor.is_empty()
             && f.revisor != "-"
-            && let Ok(n) = total
+            && let Some(c) = f.cifras()
         {
             let v: &mut u64 = m.entry(f.revisor.to_owned()).or_default();
-            *v = v.saturating_add(n);
+            *v = v.saturating_add(c.total);
         }
     }
     m

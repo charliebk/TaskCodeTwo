@@ -43,7 +43,7 @@ pub use frescura::{Frescura, Marca, Remoto, hace, sincronizado_texto};
 pub use lectura::{Estado, Local, Vista, leer, leer_fresco, local_de, sincronizado_en};
 pub(crate) use lectura::{carpeta_montada, referencia_de_lectura};
 pub use montaje::{Previsto, montar, montar_bajo, montar_con, previsto};
-pub(crate) use pendientes::anotacion_de;
+pub(crate) use pendientes::{anotacion_de, anotaciones_de};
 pub use sin_guardar::{MAX_RESTAURAR, SinGuardar, cambios_sin_guardar};
 pub use tareas::{
     Leida, cambio_de_fase, de_otra_persona, es_tarea_md, leidas, por_estado, tarea_de, tareas,

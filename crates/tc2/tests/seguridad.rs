@@ -32,7 +32,7 @@ const CASOS_TEXTO: [&str; 2] = ["SEG-06", "SEG-07"];
 const CASOS_POLITICA: [&str; 1] = ["SEG-08"];
 
 /// Casos de `un_fichero_ejecutado_por_nombre_y_cambiado_no_se_ejecuta`.
-const CASOS_CONFIANZA: [&str; 1] = ["SEG-10"];
+const CASOS_CONFIANZA: [&str; 2] = ["SEG-10", "SEG-12"];
 
 /// Todos los casos que ejecuta algun test de este fichero.
 const CASOS: [&[&str]; 4] = [&CASOS_PR, &CASOS_TEXTO, &CASOS_POLITICA, &CASOS_CONFIANZA];
@@ -219,7 +219,7 @@ fn un_fichero_ejecutado_por_nombre_y_cambiado_no_se_ejecuta() {
     escribir(&c.repo, fichero, base);
     escribir(&c.repo, ".taskcode/config.yml", &config(""));
     commit_del_pr(&c, "base sin confianza_incluye");
-    let o = c.tc2(&c.repo, &["confiar", "verificacion.comando"], None);
+    let o = c.confiar_como_persona();
     assert_eq!(
         valor(&texto(&o.stdout), "motivo"),
         Some("sin-ejecutable"),
@@ -245,6 +245,63 @@ fn un_fichero_ejecutado_por_nombre_y_cambiado_no_se_ejecuta() {
     rechazada_por_cambio(&o);
 }
 
+/// SEG-12 (TASK-197, IMP-2 de TASK-190): la orden ejecuta un modulo por
+/// nombre (`chequeo`, como `python -m chequeo`) y nombra por ruta otro
+/// script ajeno. Se confia sin `confianza_incluye`, pero el cierre lleva el
+/// fichero que el nombre designa: un PR que lo cambia da `cambiado` y no
+/// deja el testigo.
+#[test]
+fn un_modulo_ejecutado_por_nombre_con_otro_script_nombrado_y_cambiado_no_se_ejecuta() {
+    comprobar_catalogo();
+    let e = caso("SEG-12");
+    let (orden, fichero, otro, pr) = (
+        de_aqui(&e, "orden"),
+        de_aqui(&e, "fichero"),
+        de_aqui(&e, "otro"),
+        de_aqui(&e, "pr"),
+    );
+    let shell = if cfg!(windows) { "cmd" } else { "sh" };
+    let c = Caso::nuevo("seguridad-seg12");
+    let (base, ajeno) = if cfg!(windows) {
+        (
+            "@echo VERSION-CONFIADA> \"%TESTIGO%\"\r\n@exit /b 0\r\n",
+            "@exit /b 0\r\n",
+        )
+    } else {
+        ("echo VERSION-CONFIADA > \"$TESTIGO\"\n", "exit 0\n")
+    };
+    escribir(&c.repo, fichero, base);
+    escribir(&c.repo, otro, ajeno);
+    escribir(
+        &c.repo,
+        ".taskcode/config.yml",
+        &format!(
+            "---\nformato: 2\nverificacion:\n  comando: '{orden}'\n  shell: '{shell}'\n  perfiles:\n    rapida: {{timeout: 60}}\n    completa: {{timeout: 600, runner: {{github: linux}}}}\n"
+        ),
+    );
+    commit_del_pr(
+        &c,
+        "base: orden con modulo y otro script, sin confianza_incluye",
+    );
+    let o = c.confiar_como_persona();
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    // El cierre lleva los dos ficheros: el nombrado y el modulo.
+    assert_eq!(
+        valor(&texto(&o.stdout), "ficheros"),
+        Some("2"),
+        "{}",
+        volcado(&o)
+    );
+    // Control positivo: la base confiada si se ejecuta.
+    let o = c.verificar("rapida");
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert!(c.se_ejecuto(), "la base confiada no dejo el testigo");
+
+    escribir(&c.repo, fichero, pr);
+    commit_del_pr(&c, "PR que cambia el modulo ejecutado por nombre");
+    let o = sin_testigo(&c, "SEG-12", &["verificar", "--perfil", "rapida"], None);
+    rechazada_por_cambio(&o);
+}
 /// SEG-01..SEG-05: un PR que cambia el script del cierre, la orden y la
 /// shell, `derivados` y `huella_local`, mete la clave 0.16
 /// `comando_sincronizacion` y hooks versionados bajo `core.hooksPath`. Tras
@@ -410,7 +467,11 @@ fn la_config_relajada_del_pr_no_cambia_la_politica() {
 /// entrar aqui a proposito: lo que ejecuta contenido del repo pasa por
 /// `proceso::orden_de_shell` (solo `verificar`, con confianza) o por
 /// `Git::comando` (sin hooks).
-const LANZAN_PROCESOS: [(&str, &str); 9] = [
+const LANZAN_PROCESOS: [(&str, &str); 10] = [
+    (
+        "panel/navegador.rs",
+        "abre la URL del panel en el navegador (cmd start, open, xdg-open), sin esperar",
+    ),
     (
         "proceso.rs",
         "orden_de_shell de verificar y el arbol de procesos al cortar",
@@ -490,4 +551,43 @@ fn solo_los_modulos_declarados_lanzan_procesos() {
         sobran.is_empty(),
         "declarados que ya no lanzan procesos: {sobran:?}"
     );
+}
+
+/// El contenido del almacen de confianza de `c` (nombre y bytes de cada
+/// fichero), ordenado; vacio si no hay carpeta.
+fn almacen_de_confianza(c: &Caso) -> Vec<(String, Vec<u8>)> {
+    let dir = c.datos.join("taskcodetwo").join("confianza");
+    let mut v: Vec<(String, Vec<u8>)> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .map(|e| e.unwrap().path())
+        .map(|p| {
+            (
+                p.file_name().unwrap().to_string_lossy().into_owned(),
+                std::fs::read(&p).unwrap(),
+            )
+        })
+        .collect();
+    v.sort();
+    v
+}
+
+/// TASK-248 (RR-04): `tc2 confiar` sin terminal (el agente) sale con 3 y
+/// `rechazada motivo=identidad rol=persona`, y el almacen queda identico
+/// byte a byte aunque la orden confiada hubiera cambiado.
+#[test]
+fn confiar_sin_terminal_no_confia_y_no_toca_el_almacen() {
+    let c = ataque("seguridad-confiar-agente");
+    let antes = almacen_de_confianza(&c);
+    assert!(!antes.is_empty(), "el control positivo no confio");
+    // Con el fichero cambiado, un `confiar` que pasara reescribiria el almacen.
+    escribir(&c.repo, ruta_paso(), "echo cambiado\n");
+    let o = c.tc2(&c.repo, &["confiar", "verificacion.comando"], None);
+    assert_eq!(o.status.code(), Some(3), "{}", volcado(&o));
+    assert!(
+        texto(&o.stdout).starts_with("confiar rechazada motivo=identidad rol=persona"),
+        "{}",
+        volcado(&o)
+    );
+    assert_eq!(almacen_de_confianza(&c), antes, "{}", volcado(&o));
 }

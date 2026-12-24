@@ -9,6 +9,10 @@
 //!   [`estado::es_tarea_md`] tal cual. Como taskctl, si un ID esta en dos
 //!   carpetas gana la primera; `05-archivadas` no se lee.
 //!
+//! `Fuente016` tambien ve `tareas/ROADMAP.md` (como `ROADMAP.md` de la rama
+//! de estado), para que el orden de los hitos de un proyecto 0.16 sea el
+//! suyo y no el de por defecto (TASK-130).
+//!
 //! Solo lectura: ni `fetch`, ni worktree, ni ficheros.
 
 use std::collections::BTreeMap;
@@ -17,14 +21,17 @@ use std::path::{Path, PathBuf};
 use super::NOMBRE;
 use super::fila::{Fila, con_hallazgos, fila};
 use crate::contrato::{Informe, Resultado};
-use crate::estado::{self, Estado, Fallo, Vista};
-use crate::git::{self, Git};
+use crate::estado::{self, AnotacionConDueno, Estado, Fallo, Vista, anotaciones_de};
+use crate::git::{self, Git, Subcomando};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::metricas as txt;
 use crate::tarea::DESCARTADA;
 
+/// Donde guarda la 0.16 el `ROADMAP.md`.
+const ROADMAP_016: &str = "tareas/ROADMAP.md";
+
 /// `TASK-NNN/...` → `tareas/0N-x/TASK-NNN/...` de las `rutas` de un commit
-/// (ordenadas): solo las de las carpetas de la 0.16 que no son
+/// (ordenadas), y `ROADMAP.md` → `tareas/ROADMAP.md` si lo hay: solo las de las carpetas de la 0.16 que no son
 /// `05-archivadas` (las partes con [`crate::migrar::ruta_016`], el unico
 /// analizador de esas rutas, TASK-064c), y de cada ID solo la primera
 /// carpeta en que aparece.
@@ -32,6 +39,10 @@ pub fn mapear(rutas: &[String]) -> BTreeMap<String, String> {
     let mut carpeta_de: BTreeMap<String, &str> = BTreeMap::new();
     let mut mapa = BTreeMap::new();
     for ruta in rutas {
+        if ruta == ROADMAP_016 {
+            mapa.insert(estado::ROADMAP.to_owned(), ruta.clone());
+            continue;
+        }
         let Some(r) = crate::migrar::ruta_016(ruta).filter(|r| r.estado != DESCARTADA) else {
             continue;
         };
@@ -90,6 +101,15 @@ impl Estado for Fuente016<'_> {
     }
 }
 
+/// De donde salen las tareas de un [`Abierto`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Origen {
+    /// La rama de estado de la 2.0.
+    Rama20,
+    /// Las carpetas por estado de la 0.16.
+    Carpetas016,
+}
+
 /// Un repo abierto: su raiz (la del worktree principal, la misma desde una
 /// subcarpeta o desde un worktree de tarea) y el estado de sus tareas.
 pub struct Abierto<'a> {
@@ -97,6 +117,23 @@ pub struct Abierto<'a> {
     pub raiz: PathBuf,
     /// Sus tareas.
     pub estado: Box<dyn Estado + 'a>,
+    /// De donde salen.
+    pub origen: Origen,
+    /// El commit fijado al abrir (la foto unica de todo lo que se lea
+    /// despues: tareas, cierres y `generado`); `None` si la rama no tiene
+    /// commits.
+    pub sha: Option<String>,
+}
+
+/// El commit de `develop` (o de `HEAD` si no hay `develop`): de el se leen
+/// las carpetas de la 0.16 y es el `develop` que publica el panel.
+pub(crate) fn commit_develop(g: &Git, principal: &Path) -> Result<Option<String>, Informe> {
+    for r in ["refs/heads/develop", "HEAD"] {
+        if let Some(c) = git::commit_de(g, principal, NOMBRE, r)? {
+            return Ok(Some(c));
+        }
+    }
+    Ok(None)
 }
 
 /// El repo de `dir`: la rama de estado si la hay; si no, las carpetas de la
@@ -107,31 +144,85 @@ pub fn abrir<'a>(g: &'a Git, dir: &Path) -> Result<Abierto<'a>, Informe> {
         Ok(v) => {
             return Ok(Abierto {
                 raiz: principal,
+                origen: Origen::Rama20,
+                sha: v.commit().map(str::to_owned),
                 estado: Box::new(v),
             });
         }
         Err(i) if i.valor("motivo") == Some("sin-rama-de-estado") => {}
         Err(i) => return Err(i.renombrado(NOMBRE)),
     }
-    let mut commit = None;
-    for r in ["refs/heads/develop", "HEAD"] {
-        commit = git::commit_de(g, &principal, NOMBRE, r)?;
-        if commit.is_some() {
-            break;
-        }
-    }
-    let Some(c) = commit else {
+    let Some(c) = commit_develop(g, &principal)? else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "sin-commit")
             .diagnostico(
                 Mensaje::nuevo(&txt::SIN_COMMIT).con("repo", principal.display().to_string()),
             ));
     };
-    let vista = Vista::nueva(g, &principal, Some(c)).map_err(|i| i.renombrado(NOMBRE))?;
+    let vista = Vista::nueva(g, &principal, Some(c.clone())).map_err(|i| i.renombrado(NOMBRE))?;
     Ok(Abierto {
         raiz: principal,
+        origen: Origen::Carpetas016,
+        sha: Some(c),
         estado: Box::new(Fuente016::nueva(vista)),
     })
+}
+
+/// Quien cerro cada tarea de la rama de estado: ID → login de la anotacion
+/// `finish` de su commit de cierre, leidas todas las lineas de cada commit
+/// (puede llevar varias) en un solo `git log` contra el sha fijado en
+/// `a`. Vale la mas antigua: es el cierre real (`finish` no se repite con
+/// efecto, y una repetida no puede quitarselo a quien cerro). Nunca el autor ni el correo del commit: `finish`
+/// lo lanza la persona que firma la orden y su login esta en la anotacion
+/// (la identidad git local seria la del agente). En la 0.16, o sin commits,
+/// vacio.
+pub fn cierres(g: &Git, a: &Abierto<'_>) -> Result<BTreeMap<String, String>, Informe> {
+    let mut quien = BTreeMap::new();
+    let (Origen::Rama20, Some(sha)) = (a.origen, a.sha.as_deref()) else {
+        return Ok(quien);
+    };
+    let log = git::exigir(
+        g,
+        &a.raiz,
+        NOMBRE,
+        Subcomando::Log,
+        &["--format=%B%x1e", "--end-of-options", sha],
+    )?;
+    // Del mas reciente al mas antiguo (y, dentro de un commit, las lineas
+    // de la ultima a la primera): la ultima que se lee de cada ID es la mas
+    // antigua, la que vale.
+    for mensaje in log.split('\u{1e}') {
+        for anotacion in anotaciones_de(mensaje)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+        {
+            let Some(x) = AnotacionConDueno::leer(anotacion) else {
+                continue;
+            };
+            if x.orden != crate::ciclo::TERMINAR {
+                continue;
+            }
+            if let Some(login) = x.asignado.login() {
+                quien.insert(x.id.to_owned(), login.to_owned());
+            }
+        }
+    }
+    Ok(quien)
+}
+
+/// Si un repo con rama de estado conserva ademas carpetas `tareas/0N-*` de
+/// la 0.16 en `develop` (o `HEAD`): un proyecto a medio migrar, que `abrir`
+/// lee solo por la rama.
+pub fn restos_016(g: &Git, a: &Abierto<'_>) -> Result<bool, Informe> {
+    if a.origen != Origen::Rama20 {
+        return Ok(false);
+    }
+    let Some(c) = commit_develop(g, &a.raiz)? else {
+        return Ok(false);
+    };
+    let rutas = git::estado::listar_arbol(g, &a.raiz, NOMBRE, &c)?;
+    Ok(mapear(&rutas).keys().any(|k| k != estado::ROADMAP))
 }
 
 /// La rama declarada en el frontmatter (`None` si falta o esta vacia).
@@ -203,7 +294,8 @@ mod tests {
 
     /// Criterio 2: el prefijo `tareas/0N-x/` se quita (la ruta corta es la
     /// de la rama de estado), solo de las carpetas de la 0.16, y un ID
-    /// repetido se queda con la primera carpeta.
+    /// repetido se queda con la primera carpeta. `tareas/ROADMAP.md` se ve
+    /// como `ROADMAP.md` (TASK-130, C3).
     #[test]
     fn fuente_016_mapea_rutas() {
         let rutas: Vec<String> = [
@@ -223,6 +315,7 @@ mod tests {
         assert_eq!(
             claves,
             vec![
+                "ROADMAP.md",
                 "TASK-001/revision/informe-revision-2-x.md",
                 "TASK-001/tarea.md",
                 "TASK-002/tarea.md"
@@ -231,6 +324,10 @@ mod tests {
         assert_eq!(
             m.get("TASK-002/tarea.md").map(String::as_str),
             Some("tareas/00-planificadas/TASK-002/tarea.md")
+        );
+        assert_eq!(
+            m.get("ROADMAP.md").map(String::as_str),
+            Some("tareas/ROADMAP.md")
         );
         assert!(claves.iter().all(|r| !r.starts_with("tareas/")));
     }

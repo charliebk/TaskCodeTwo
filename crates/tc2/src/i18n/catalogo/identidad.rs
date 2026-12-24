@@ -93,8 +93,8 @@ crate::i18n::textos! {
         en: "usage: identidad [--json]",
     }
     QUE_IDENTIDAD {
-        es: "Dice con que cuenta de GitHub o GitLab trabajas.",
-        en: "Says which GitHub or GitLab account you work with.",
+        es: "Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA.",
+        en: "Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA.",
     }
     NECESITA_TERMINAL {
         es: "`tc2 identidad` la lanza la persona en un terminal con TC2_TOKEN_PERSONA: sin terminal no se verifica ni se guarda nada",

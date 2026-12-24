@@ -20,7 +20,8 @@ pub(crate) mod yaml;
 use std::fmt;
 
 pub use coste::{
-    Aplicado, Coste, FASE_PAUSA, FilaCoste, Uso, anotar_operaciones_git, anotar_tokens_de_finish,
+    Aplicado, Cifras, Coste, FASE_PAUSA, FilaCoste, Uso, anotar_operaciones_git,
+    anotar_tokens_de_finish,
 };
 pub use cuerpo::{
     AUTORREVISION, Autorrevision4d, Cuerpo, FilaTransicion, PAUSA, Parte4d, REANUDAR, Retomada,

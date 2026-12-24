@@ -66,6 +66,7 @@
 //! ([`crate::toma::Entorno`]).
 
 pub mod autorrevision;
+pub mod dependencias;
 pub mod liberar;
 pub mod modelos;
 pub mod operacion;
@@ -93,7 +94,9 @@ pub use operacion::{
 /// Reconstruye una operacion de este modulo desde su anotacion (para el
 /// catalogo): las de [`operacion`] y las de [`liberar`].
 pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
-    operacion::desde_anotacion(a).or_else(|| liberar::desde_anotacion(a))
+    operacion::desde_anotacion(a)
+        .or_else(|| liberar::desde_anotacion(a))
+        .or_else(|| dependencias::desde_anotacion(a))
 }
 
 /// Nombre de la orden `pausa` (y de su fila de transicion).
@@ -347,6 +350,84 @@ fn paso_replanificar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => Ok(t.con("arreglo", format!("tc2 plan {id}"))),
         _ => Err(con_dueno(t, op.base.dueno.login())),
+    }
+}
+
+/// Opcion de `dependencias` con una dependencia que se quita (repetible).
+pub const OPCION_QUITAR: &str = "--quitar";
+
+/// Opcion de `dependencias` con una dependencia que se pone (repetible).
+pub const OPCION_PONER: &str = "--poner";
+
+/// `dependencias TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...`
+/// (TASK-253, sin `--json`, que quita `lib.rs`): los argumentos antes de
+/// nada (sin `--quitar` ni `--poner`, `uso motivo=sin-cambios-pedidos`; una
+/// opcion sin valor, `sin-dependencia`; otra cosa, `argumentos-de-mas`).
+/// Despues el remoto y quien la lanza, que tiene que ser una persona (si no,
+/// `rechazada motivo=identidad rol=persona`, sin escribir) y la operacion en
+/// seco y publicada. Lo que se avisa (una dependencia descartada) va en
+/// `avisos`.
+pub fn orden_dependencias(args: &[String], e: &Entorno<'_>, avisos: &mut Vec<Mensaje>) -> Informe {
+    let u = |motivo: &str| uso(dependencias::NOMBRE, motivo, &txt::USO_DEPENDENCIAS);
+    let (id, resto) = match crate::tarea::id_primero(args) {
+        Ok(par) => par,
+        Err(motivo) => return u(motivo),
+    };
+    let (mut quitar, mut poner) = (Vec::new(), Vec::new());
+    let mut resto = resto.iter();
+    while let Some(opcion) = resto.next() {
+        let hueco = match opcion.as_str() {
+            OPCION_QUITAR => &mut quitar,
+            OPCION_PONER => &mut poner,
+            _ => return u("argumentos-de-mas"),
+        };
+        match resto.next() {
+            Some(valor) => hueco.push(valor.clone()),
+            None => return u("sin-dependencia"),
+        }
+    }
+    if quitar.is_empty() && poner.is_empty() {
+        return u("sin-cambios-pedidos");
+    }
+    let i = match paso_dependencias(e, id, &quitar, &poner, avisos) {
+        Ok(i) | Err(i) => i,
+    };
+    let mut i = como_orden(i, dependencias::NOMBRE, "id", id);
+    // Una dependencia que no existe es un fallo de la llamada, como en
+    // `new` e `import`.
+    crate::alta::referencia_a_uso(&mut i);
+    i
+}
+
+fn paso_dependencias(
+    e: &Entorno<'_>,
+    id: &str,
+    quitar: &[String],
+    poner: &[String],
+    avisos: &mut Vec<Mensaje>,
+) -> Result<Informe, Informe> {
+    let g = e.git;
+    git::traer(g, e.dir, dependencias::NOMBRE)?;
+    // La puerta de `start` es esta lista: un agente (o `tc2 auto`) no la
+    // abre para si mismo. Sin variable de escape.
+    let quien = crate::identidad::exigir_persona(
+        dependencias::NOMBRE,
+        &txt::DEPENDENCIAS_SIN_PERSONA,
+        (e.quien)(),
+    )?;
+    let vista = estado::leer(g, e.dir)?;
+    let op = dependencias::CambiarDependencias::nueva(id, &quien, quitar, poner, e.ahora);
+    // En seco sobre lo leido: los rechazos, sin esperar al push.
+    if let Err(f) = op.aplicar(&vista) {
+        return Err(con_arreglo(f.informe(dependencias::NOMBRE)));
+    }
+    let t = crate::roadmap::transaccion_con_roadmap(g, e.dir, e.catalogo, &op);
+    match t.resultado {
+        Resultado::Ok | Resultado::SinCambios => {
+            avisos.extend(crate::alta::aviso_descartadas(&op.descartadas()));
+            Ok(t.con_lista("dependencias", op.resultantes()))
+        }
+        _ => Err(con_arreglo(t)),
     }
 }
 

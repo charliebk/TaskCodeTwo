@@ -1,6 +1,8 @@
 # Dependencias y builds
 node_modules/
 dist/
+# ...salvo el dist de la app del panel: va versionado (TASK-241)
+!crates/tc2/web/dist/
 
 # Logs locales (los dejaba TaskCode 0.16; tc2 desinstalar conserva logs/)
 /logs/

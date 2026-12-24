@@ -77,7 +77,6 @@ enum Endpoint<'a> {
     Rulesets,
     CrearRuleset,
     CheckRuns(&'a str),
-    CheckRunsDeRama(&'a str),
     Anotaciones(u64),
     Reviews(u64),
     CommitsDelPr(u64),
@@ -123,10 +122,6 @@ impl Endpoint<'_> {
             Self::CheckRuns(sha) => (
                 Metodo::Get,
                 format!("{r}/commits/{sha}/check-runs?per_page=100"),
-            ),
-            Self::CheckRunsDeRama(rama) => (
-                Metodo::Get,
-                format!("{r}/commits/heads/{rama}/check-runs?per_page=100"),
             ),
             Self::Anotaciones(id) => (
                 Metodo::Get,
@@ -313,6 +308,15 @@ struct CommitApi {
     commit: CommitInternoApi,
     #[serde(default)]
     committer: Option<UsuarioApi>,
+    /// Los padres del commit (TASK-254: el segundo padre de un merge commit
+    /// es la cabeza del PR integrado, donde publican sus checks los carriles).
+    #[serde(default)]
+    parents: Vec<PadreApi>,
+}
+
+#[derive(Deserialize)]
+struct PadreApi {
+    sha: String,
 }
 
 #[derive(Deserialize)]
@@ -822,6 +826,12 @@ struct EncoladoGraphql {
 }
 
 impl Plataforma for GitHub {
+    fn url_pr(&self, pr: u64) -> Option<String> {
+        // Solo la API publica: GitHub Enterprise tiene otro host web.
+        (*self.con.base() == Base::github())
+            .then(|| format!("https://github.com/{}/pull/{pr}", self.repo))
+    }
+
     fn prs_abiertos(&self, rol: Rol) -> Paso<Vec<PrAbierto>> {
         let leer = || {
             let (_, ruta) = self.ep(&Endpoint::TodosLosPrsAbiertos);
@@ -1233,14 +1243,7 @@ impl Plataforma for GitHub {
         // Sin rulesets en el plan (403 con aviso), `rechazada motivo=plan`.
         let existentes = self.rulesets_de(op, Rol::Persona, PERMISO_APLICAR_PUERTAS)?;
         // D2: cada check, ya publicado por su App en la cabeza de `develop`.
-        let (_, ruta) = self.ep(&Endpoint::CheckRunsDeRama("develop"));
-        let runs: Vec<CheckRunApi> =
-            self.con
-                .leer_paginas(op, Rol::Persona, PERMISO_CHECKS, ruta, |c| {
-                    self.con
-                        .parsear::<CheckRunsApi>(op, c)
-                        .map(|x| x.check_runs)
-                })?;
+        let runs = self.checks_de_cabeza(op, Rol::Persona, "develop")?;
         let vistos: Vec<(String, u64)> = runs
             .into_iter()
             .filter_map(|r| r.app.map(|a| (r.name, a.id)))
@@ -1311,6 +1314,33 @@ impl Plataforma for GitHub {
 }
 
 impl GitHub {
+    /// Los check-runs de la cabeza de `rama` (TASK-254): los de su SHA y, si
+    /// la cabeza es un merge commit (exactamente dos padres), los de su
+    /// segundo padre directo, la cabeza del PR integrado. GitHub no copia al
+    /// merge commit los checks del PR. Nunca se mira el primer padre ni se
+    /// baja por la historia: un carril viejo no vale como visto.
+    fn checks_de_cabeza(&self, op: &str, rol: Rol, rama: &str) -> Paso<Vec<CheckRunApi>> {
+        let c: CommitApi =
+            self.con
+                .leer(op, rol, "contents:read", self.ep(&Endpoint::Commit(rama)))?;
+        let por_sha = |sha: &str| -> Paso<Vec<CheckRunApi>> {
+            let (_, ruta) = self.ep(&Endpoint::CheckRuns(sha));
+            self.con.leer_paginas(op, rol, PERMISO_CHECKS, ruta, |p| {
+                self.con
+                    .parsear::<CheckRunsApi>(op, p)
+                    .map(|x| x.check_runs)
+            })
+        };
+        let mut runs = match c.sha.as_deref() {
+            Some(sha) => por_sha(sha)?,
+            None => Vec::new(),
+        };
+        if let [_, segundo] = c.parents.as_slice() {
+            runs.extend(por_sha(&segundo.sha)?);
+        }
+        Ok(runs)
+    }
+
     /// Los nombres de todos los rulesets del repo para `leer-puertas`,
     /// paginados ([`GitHub::rulesets_de`]); `None` si el plan no los da (el
     /// 403 de plan, que en `leer-puertas` no es un fallo). Un 403 que ademas
@@ -1373,18 +1403,11 @@ impl GitHub {
         let requeridos: Vec<String> = parametros("required_status_checks")
             .flat_map(|p| p.required_status_checks.iter().map(|c| c.context.clone()))
             .collect();
-        // Los check-runs de la cabeza de la rama (`heads/<rama>`, la forma
-        // que documenta la API). Si no se pueden leer, no se supone nada y
-        // se dice por que (H3 de TASK-035).
+        // Los check-runs de la cabeza de la rama y, si es un merge commit, de
+        // su segundo padre (`checks_de_cabeza`). Si no se pueden leer, no se
+        // supone nada y se dice por que (H3 de TASK-035).
         let (publicados, fallo_checks) = if con_checks {
-            let (_, ruta) = self.ep(&Endpoint::CheckRunsDeRama(rama));
-            match self
-                .con
-                .leer_paginas(LEER_PUERTAS, rol, PERMISO_CHECKS, ruta, |c| {
-                    self.con
-                        .parsear::<CheckRunsApi>(LEER_PUERTAS, c)
-                        .map(|x| x.check_runs)
-                }) {
+            match self.checks_de_cabeza(LEER_PUERTAS, rol, rama) {
                 Ok(v) => (Some(v.into_iter().map(|r| r.name).collect()), None),
                 Err(i) => (None, Some(FalloLectura::de(&i, PERMISO_CHECKS))),
             }
@@ -1417,6 +1440,34 @@ mod http_mock;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-198: la URL web del PR de GitHub sale de la ruta guardada en el
+    /// adaptador (/pull/N, sin .git); fuera de la API publica, None.
+    #[test]
+    #[allow(clippy::panic)]
+    fn url_pr_de_github_sale_del_repo_guardado() {
+        let adaptador = |base: Base| {
+            GitHub::nuevo(
+                base,
+                "dueno/repo.js",
+                Box::new(super::super::CredencialesFijas::nuevas()),
+                Personas::default(),
+            )
+            .unwrap_or_else(|i| panic!("{}", i.linea()))
+        };
+        assert_eq!(
+            adaptador(Base::github()).url_pr(7).as_deref(),
+            Some("https://github.com/dueno/repo.js/pull/7")
+        );
+        for otra in [
+            "https://ghe.empresa.com/api/v3",
+            "https://api.github.com:8443",
+            "http://127.0.0.1:9",
+        ] {
+            let base = Base::nueva(otra).unwrap_or_else(|_| panic!("base"));
+            assert_eq!(adaptador(base).url_pr(7), None, "{otra}");
+        }
+    }
 
     #[test]
     fn repo_invalido_es_uso() {

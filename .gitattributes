@@ -35,3 +35,8 @@ crates/tc2/tests/fixtures/estimacion/* text eol=lf
 plugin/skills/** text eol=lf
 # Agentes de rol del plugin (TASK-224): su cabecera se lee por lineas, sin CRLF.
 plugin/agents/** text eol=lf
+# App Vue del panel (TASK-241): las fuentes en LF (su sha256 va en el manifiesto)
+# y el dist con los bytes exactos, sin que core.autocrlf los toque: se embebe con
+# include_bytes! y fija el binario (reproducibilidad, F2-1).
+crates/tc2/web/** text eol=lf
+crates/tc2/web/dist/** -text

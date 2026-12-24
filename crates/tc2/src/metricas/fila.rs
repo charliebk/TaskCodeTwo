@@ -28,6 +28,7 @@ use crate::hallazgos::InformeTarea;
 use crate::tarea::{Cuerpo, Documento, FilaTransicion};
 
 use super::acierto::{DatosAcierto, eleccion, escapados, tokens_por_revisora};
+use super::coste::{Desglose, desglose_por_fase};
 use super::hallazgos::{
     Informe016, ResumenHallazgos, VeredictoInforme, aprobada_a_la_primera_016,
     aprobada_a_la_primera_20, desglose_016, desglose_20, resumir_016, resumir_20,
@@ -58,6 +59,15 @@ pub struct Fila {
     pub version_cierre: Option<String>,
     /// Dia (`AAAA-MM-DD`) del ultimo `finish` en el tiempo.
     pub dia_cierre: Option<String>,
+    /// Dia de alta (`creado` del frontmatter), tal cual se escribio.
+    pub creado: Option<String>,
+    /// Fecha del primer `start` en el tiempo, tal cual esta en
+    /// `## Transiciones` (instante UTC `...Z`, o solo el dia en las filas
+    /// anteriores a TASK-052 de la 0.16); `None` si no hay `start`.
+    pub inicio: Option<String>,
+    /// Fecha del ultimo `finish` en el tiempo, con la misma forma que
+    /// [`Self::inicio`]; `dia_cierre` es sus diez primeros caracteres.
+    pub cierre: Option<String>,
     /// Minutos del primer `plan` al ultimo `finish`, sin pausas.
     pub total_min: Option<f64>,
     /// Minutos del primer `plan` al primer `start`, sin pausas.
@@ -83,6 +93,9 @@ pub struct Fila {
     /// `## Duracion` de la tarea (F8-7): la estimacion guardada frente al
     /// real al cerrar; `None` en formato 1 o sin la seccion.
     pub duracion: Option<Duracion>,
+    /// Lo que suman las filas de `## Coste` por fase ([`FASES_TOKENS`]); es
+    /// el reparto con el que `coste::de_tarea` valora (F11-3a, TASK-242).
+    pub desglose: [Option<Desglose>; 5],
 }
 
 impl Fila {
@@ -144,7 +157,7 @@ fn es_revision_ia(nombre: &str) -> bool {
 /// La fila de `doc` en `proyecto`, con los nombres de los ficheros de su
 /// carpeta `revision/` (`informes`).
 pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
-    let (id, estado, tokens, cuerpo, carril) = match doc {
+    let (id, estado, tokens, cuerpo, carril, creado) = match doc {
         // Formato 1 (0.16): solo tres fases; las dos de F8-2 quedan sin dato.
         Documento::Formato1(t, c) => (
             &t.id,
@@ -158,8 +171,16 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
             ],
             c,
             None,
+            &t.creado,
         ),
-        Documento::Formato2(t, c) => (&t.id, &t.estado, t.tokens_por_fase(), c, t.carril.clone()),
+        Documento::Formato2(t, c) => (
+            &t.id,
+            &t.estado,
+            t.tokens_por_fase(),
+            c,
+            t.carril.clone(),
+            &t.creado,
+        ),
     };
     let mut f = fila_vacia(proyecto, id, estado, tokens);
     // `## Duracion` la escribe `finish` de la 2.0 (F8-7): en formato 1 no
@@ -168,8 +189,10 @@ pub fn fila(proyecto: &str, doc: &Documento, informes: &[&str]) -> Fila {
         f.duracion = duracion::leer(cuerpo);
     }
     f.carril = carril;
+    f.creado = Some(creado.clone()).filter(|c| !c.trim().is_empty());
     f.acierto.eleccion = eleccion(doc);
     f.acierto.tokens_revisora = tokens_por_revisora(cuerpo);
+    f.desglose = desglose_por_fase(cuerpo);
     let solo_nombres: Vec<&str> = informes
         .iter()
         .filter(|n| ronda_de_informe(n).is_some() || es_revision_ia(n))
@@ -187,6 +210,9 @@ pub(crate) fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option
         estado: estado.to_owned(),
         version_cierre: None,
         dia_cierre: None,
+        creado: None,
+        inicio: None,
+        cierre: None,
         total_min: None,
         diseno_min: None,
         curso_min: None,
@@ -199,6 +225,7 @@ pub(crate) fn fila_vacia(proyecto: &str, id: &str, estado: &str, tokens: [Option
         carril: None,
         acierto: DatosAcierto::default(),
         duracion: None,
+        desglose: [None; 5],
     }
 }
 
@@ -274,14 +301,28 @@ fn duraciones(cuerpo: &Cuerpo, f: &mut Fila) {
         .map(|(t, _)| t.version)
         .filter(|v| distribucion::version_valida(v))
         .map(str::to_owned);
-    // El ultimo en el tiempo; a igual instante, el ultimo del fichero.
-    f.dia_cierre = finishes()
+    // El ultimo `finish` en el tiempo; a igual instante, el ultimo del
+    // fichero. Y el primer `start`; a igual instante, el primero del fichero.
+    // Los dos, antes del `return` de solo dia: la fecha no necesita minutos.
+    f.cierre = finishes()
         .fold(None::<&(FilaTransicion<'_>, (i64, bool))>, |a, x| match a {
             Some(y) if y.1.0 > x.1.0 => Some(y),
             _ => Some(x),
         })
-        .and_then(|(t, _)| t.texto_fecha.get(..10))
+        .map(|(t, _)| t.texto_fecha.to_owned());
+    f.dia_cierre = f
+        .cierre
+        .as_deref()
+        .and_then(|c| c.get(..10))
         .map(str::to_owned);
+    f.inicio = filas
+        .iter()
+        .filter(|(t, _)| t.fase == "start")
+        .fold(None::<&(FilaTransicion<'_>, (i64, bool))>, |a, x| match a {
+            Some(y) if y.1.0 <= x.1.0 => Some(y),
+            _ => Some(x),
+        })
+        .map(|(t, _)| t.texto_fecha.to_owned());
     if filas.iter().any(|(_, (_, dia))| *dia) {
         return;
     }
@@ -383,6 +424,57 @@ pub(crate) mod tests {
         ])?;
         // De 09:00 a 12:00 (3 h) sin la pausa de 1 h: 120.
         assert_eq!(fila("p", &d, &[]).total_min, Some(120.0));
+        Ok(())
+    }
+
+    /// TASK-130 (C1): `creado`, `inicio` y `cierre` salen del primer `start`
+    /// y del ultimo `finish` en el tiempo, tambien en una tarea con filas de
+    /// solo dia (que no tiene minutos pero si fechas); sin `start` o sin
+    /// `finish`, `None`, nunca una fecha inventada.
+    #[test]
+    fn fechas_de_alta_inicio_y_cierre_incluso_de_solo_dia() -> Result<(), ErrorTarea> {
+        let d = doc_016(&[
+            ("2026-11-01", "plan", "0.16.1"),
+            ("2026-11-03", "start", "0.16.1"),
+            ("2026-11-02", "start", "0.16.1"),
+            ("2026-11-05", "finish", "0.16.1"),
+            ("2026-11-04", "finish", "0.16.1"),
+        ])?;
+        let f = fila("p", &d, &[]);
+        assert_eq!(f.total_min, None);
+        assert_eq!(f.creado.as_deref(), Some("2026-11-01"));
+        assert_eq!(f.inicio.as_deref(), Some("2026-11-02"));
+        assert_eq!(f.cierre.as_deref(), Some("2026-11-05"));
+        assert_eq!(f.dia_cierre.as_deref(), Some("2026-11-05"));
+        let d = doc_016(&[
+            ("2026-11-01T09:00:00Z", "plan", "0.16.1"),
+            ("2026-11-01T09:10:00Z", "start", "0.16.1"),
+        ])?;
+        let f = fila("p", &d, &[]);
+        assert_eq!(f.inicio.as_deref(), Some("2026-11-01T09:10:00Z"));
+        assert_eq!((f.cierre, f.dia_cierre), (None, None));
+        let f = fila("p", &doc_016(&[])?, &[]);
+        assert_eq!((f.inicio, f.cierre), (None, None));
+        Ok(())
+    }
+
+    /// TASK-130 (H5): con el mismo instante, `inicio` es el primer `start` del
+    /// fichero (una fila de solo dia y otra a medianoche del mismo dia
+    /// empatan, y cambia el texto que se publica).
+    #[test]
+    fn inicio_a_igual_instante_es_el_primero_del_fichero() -> Result<(), ErrorTarea> {
+        let inicio = |a: &str, b: &str| -> Result<Option<String>, ErrorTarea> {
+            let d = doc_016(&[(a, "start", "0.16.1"), (b, "start", "0.16.1")])?;
+            Ok(fila("p", &d, &[]).inicio)
+        };
+        assert_eq!(
+            inicio("2026-11-02", "2026-11-02T00:00:00Z")?.as_deref(),
+            Some("2026-11-02")
+        );
+        assert_eq!(
+            inicio("2026-11-02T00:00:00Z", "2026-11-02")?.as_deref(),
+            Some("2026-11-02T00:00:00Z")
+        );
         Ok(())
     }
 

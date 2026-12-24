@@ -44,6 +44,7 @@ modulos!(
     init,
     lote,
     metricas,
+    panel,
     plan,
     plataforma,
     progreso,

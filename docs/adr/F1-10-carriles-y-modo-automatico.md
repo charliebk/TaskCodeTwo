@@ -27,7 +27,7 @@ Lo que ya está decidido y este ADR no cambia:
   riesgo alto con varias personas.
 - **F1-6**: `merge-pr` y `tag-anotado` son de la persona; ninguna IA aprueba
   ni mergea; la lista de firmantes vive en `.taskcode/` bajo CODEOWNERS (D6a).
-- **F1-8**: `carril` corre en `pull_request_target` (mitigación parcial, D1b).
+- **F1-8**: `carril` corre en `pull_request_target` (mitigación parcial, D1b); superado por `workflow_run` en la adenda de TASK-255 de F1-8.
 - **F1-9**: la tarea gana el campo `carril` (`null` hasta el plan); el modo se
   congela en `plan`.
 
