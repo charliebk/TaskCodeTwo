@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-214 (en diseño)
+- **En marcha:** TASK-214 (en curso)
 - **Listas para empezar:** TASK-213, TASK-245
 - **Hitos sin título:** H0
 
@@ -50,7 +50,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | — | H0 | TASK-209d |
+| TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | @charliebk | H0 | TASK-209d |
 
 ## En revisión
 
@@ -158,7 +158,7 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en diseño | — |
+| 265 | TASK-214 | GitLab: finish lee el status revision-ia tras un merge a mano | TASK-209d | en curso | @charliebk |
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 
 ```mermaid

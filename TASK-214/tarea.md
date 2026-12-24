@@ -7,16 +7,22 @@ sprint: 0
 etiquetas: ["cli", "gitlab"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-214-gitlab-finish-lee-el-status-revision-ia"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcode-plugin:brainstorm-arquitectura", "taskcode-plugin:brainstorm-riesgos", "taskcode-plugin:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:palabra:merge"], avisos: ["no-instalado:taskcode-plugin:brainstorm-arquitectura", "no-instalado:taskcode-plugin:brainstorm-riesgos", "no-instalado:taskcode-plugin:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:palabra:merge"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
-estimacion: null
+estimacion:
+  calculada: "2026-12-24T19:40:42Z"
+  nivel: "carril+complejidad"
+  n: 10
+  por_fase: {implementacion: [72, 135], rondas: [0, 0], cierre: [59, 90]}
+  total: [149, 184]
+  agente: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
@@ -42,3 +48,4 @@ Tras la TASK-209d, en GitLab con modo_revision ci, finish rechaza siempre con no
 |---|---|---|---|---|
 | 2026-12-22T13:58:46Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T19:40:30Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-24T19:40:42Z | start | automatico | agente | 0.1.0-rc.1 |
