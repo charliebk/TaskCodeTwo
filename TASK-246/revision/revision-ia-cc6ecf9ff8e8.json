@@ -1,0 +1,117 @@
+{
+  "version": 3,
+  "tarea": "TASK-246",
+  "pr": 41,
+  "sha": "cc6ecf9ff8e8a0d978f1b80e901a6f947adde746",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 4,
+  "nuevos": 5,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 5 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 4 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 5 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/panel/trabajo.rs",
+        "linea": 210,
+        "descripcion": "Con Err de la accion (sin-respuesta por plazo o sin-linea) todas las tareas del trabajo salen resultado=error, aunque el hijo pudo publicar commits antes de morir; el plan (paso 7) y la decision 11 de la adenda piden desconocido.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "En panel::trabajo::tests, lanzar un trabajo de TASK-001 y TASK-002 con el doble Bloqueado",
+            "Enviar Err(Informe::nuevo(\"approve\", Resultado::Error).con(\"motivo\", \"sin-respuesta\")) por el canal",
+            "Esperar a terminado y leer tareas[0].resultado"
+          ],
+          "fallo_esperado": "resultado es \"error\" (motivo sin-respuesta) en las dos tareas en vez de \"desconocido\"; reproducido en cc6ecf9f con el test rev1_sin_respuesta_sale_desconocido"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/servidor.rs",
+        "linea": 394,
+        "descripcion": "El tope de 8 KiB del cuerpo (413) no tiene test; tampoco el 400 por Transfer-Encoding (linea 388) ni el 415 (linea 609): sus mutantes sobreviven a lib y panel_servidor.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "Ok(n) if n > MAX_CUERPO => {",
+          "mutacion": "Ok(n) if n > MAX_CUERPO * 1000 => {",
+          "test": "post_sin_origin_da_403_y_no_lanza_nada"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/accion.rs",
+        "linea": 164,
+        "descripcion": "Ningun test prueba un lote de exactamente MAX_LOTE (5): el cambio de > a >= aqui, en post_trabajo y en validar_lote sobrevive y rechazaria lotes de 5.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "if ids.len() > presencia::MAX_LOTE {",
+          "mutacion": "if ids.len() >= presencia::MAX_LOTE {",
+          "test": "un_lote_lanza_un_solo_hijo_con_las_vistas"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/plan/mod.rs",
+        "linea": 495,
+        "descripcion": "El rechazo no-pendiente del lote antes del gesto (decision 5 de la adenda) no tiene test: anularlo deja todo en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "pendiente(&vista, id).map_err(de)?;",
+          "mutacion": "let _ = pendiente(&vista, id);",
+          "test": "lote_de_tres_pide_un_desafio_y_deja_tres_commits"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/terminar/mod.rs",
+        "linea": 156,
+        "descripcion": "Que finish --confirmar so tome confirmacion.lock no tiene test: quitarlo deja los 34 tests de terminar.rs en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "let cerrojo = presencia::tomar_confirmacion(g, dir, NOMBRE, id)?;",
+          "mutacion": "let cerrojo = ();",
+          "test": "t1_finish_confirmado_solo_cierra_con_la_confirmacion"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
