@@ -35,12 +35,19 @@ impl Cerrojo {
     /// `espera`. El fichero vive en la carpeta propia de la 2.0, que se
     /// crea si no existe.
     pub fn tomar(comun: &Path, espera: Duration) -> Result<Self, ErrorCerrojo> {
+        Self::tomar_en(comun, FICHERO, espera)
+    }
+
+    /// [`Cerrojo::tomar`] sobre el fichero `nombre` de la carpeta propia (el
+    /// de la confirmacion del lote, TASK-246, es otro que el de la rama de
+    /// estado: no la bloquea). Con `espera` cero se intenta una vez.
+    pub fn tomar_en(comun: &Path, nombre: &str, espera: Duration) -> Result<Self, ErrorCerrojo> {
         let dir = crate::huella::dir_propio(comun).map_err(ErrorCerrojo::Io)?;
         let fichero = OpenOptions::new()
             .create(true)
             .truncate(false)
             .write(true)
-            .open(dir.join(FICHERO))
+            .open(dir.join(nombre))
             .map_err(ErrorCerrojo::Io)?;
         let limite = Instant::now() + espera;
         loop {

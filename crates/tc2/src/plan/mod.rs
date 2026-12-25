@@ -322,57 +322,329 @@ fn persona_y_config<O>(
     Ok((op, config_de_base(e.git, e.dir)?))
 }
 
-/// `approve TASK-NNN --confirmar so` (TASK-245): solo con un ID y nada mas
-/// (`--hito` y `--pedir-cambios` no van por aqui: `uso
-/// motivo=confirmar-solo-tarea`); el resto, [`aprobar_confirmado`].
+/// Opcion de `approve --confirmar so` con la version que vio la persona de
+/// cada tarea (TASK-246): `--vistas TASK-001=<version>,TASK-002=<version>`.
+/// Obligatoria con mas de un ID; con uno, opcional.
+pub const VISTAS: &str = "--vistas";
+
+/// Una tarea de un lote confirmado: su ID y la version que vio la persona
+/// (`None` sin `--vistas`, solo con una tarea).
+pub type TareaVista = (String, Option<String>);
+
+fn uso_lote(motivo: &str, m: Mensaje) -> Informe {
+    Informe::nuevo(aprobar::NOMBRE, Resultado::Uso)
+        .con("motivo", motivo)
+        .diagnostico(m)
+}
+
+fn vistas_invalidas() -> Informe {
+    uso_lote(
+        "vistas-invalidas",
+        Mensaje::nuevo(&crate::i18n::catalogo::presencia::LOTE_VISTAS),
+    )
+}
+
+/// Separa `--vistas <lista>` de `args`: el resto y los pares `(id,
+/// version)`. Repetida, sin valor, con `=` pegado o con un par que no es
+/// `TASK-NNN=<version>` ([`crate::presencia::version_valida`]):
+/// `uso motivo=vistas-invalidas`.
+fn sacar_vistas(args: &[String]) -> Result<(Vec<String>, Option<Vec<(String, String)>>), Informe> {
+    let posiciones: Vec<usize> = args
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| *a == VISTAS || a.starts_with(&format!("{VISTAS}=")))
+        .map(|(i, _)| i)
+        .collect();
+    let p = match posiciones.as_slice() {
+        [] => return Ok((args.to_vec(), None)),
+        [p] if args[*p] == VISTAS => *p,
+        _ => return Err(vistas_invalidas()),
+    };
+    let valor = args.get(p + 1).ok_or_else(vistas_invalidas)?;
+    let mut vistas = Vec::new();
+    for par in valor.split(',') {
+        match par.split_once('=') {
+            Some((id, v)) if crate::tarea::id_valido(id) && crate::presencia::version_valida(v) => {
+                vistas.push((id.to_owned(), v.to_owned()));
+            }
+            _ => return Err(vistas_invalidas()),
+        }
+    }
+    let resto = args
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != p && *i != p + 1)
+        .map(|(_, a)| a.clone())
+        .collect();
+    Ok((resto, Some(vistas)))
+}
+
+/// Las tareas del lote con su version vista: sin `--vistas`, solo una
+/// (`uso motivo=sin-vistas` con mas); con ella, una vista por ID, ni mas ni
+/// menos (`uso motivo=vistas-invalidas`).
+fn con_vistas(
+    ids: &[String],
+    vistas: Option<Vec<(String, String)>>,
+) -> Result<Vec<TareaVista>, Informe> {
+    let Some(vistas) = vistas else {
+        return match ids {
+            [id] => Ok(vec![(id.clone(), None)]),
+            _ => Err(uso_lote(
+                "sin-vistas",
+                Mensaje::nuevo(&crate::i18n::catalogo::presencia::LOTE_VISTAS),
+            )),
+        };
+    };
+    if vistas.len() != ids.len() {
+        return Err(vistas_invalidas());
+    }
+    ids.iter()
+        .map(|id| {
+            let mut de = vistas.iter().filter(|(v, _)| v == id);
+            match (de.next(), de.next()) {
+                (Some((_, v)), None) => Ok((id.clone(), Some(v.clone()))),
+                _ => Err(vistas_invalidas()),
+            }
+        })
+        .collect()
+}
+
+/// `approve TASK-NNN... --confirmar so [--vistas ...]` (TASK-245; lote de
+/// TASK-246): uno o varios IDs y nada mas (`--hito` y `--pedir-cambios` no
+/// van por aqui: `uso motivo=confirmar-solo-tarea`); el resto,
+/// [`aprobar_lote_confirmado`]. Una linea de contrato por tarea y, con mas
+/// de una, la de cierre del lote.
 pub fn orden_approve_confirmado(
     args: &[String],
     e: &Entorno<'_>,
     c: &crate::presencia::Confirmacion<'_>,
-) -> Informe {
-    let solo_tarea = || crate::presencia::uso(aprobar::NOMBRE, "confirmar-solo-tarea");
-    match args {
-        [] => uso_approve("sin-id"),
-        [id] if crate::tarea::id_valido(id) => aprobar_confirmado(e, id, c),
+) -> Vec<Informe> {
+    let solo_tarea = || {
+        vec![crate::presencia::uso(
+            aprobar::NOMBRE,
+            "confirmar-solo-tarea",
+        )]
+    };
+    let (args, vistas) = match sacar_vistas(args) {
+        Ok(x) => x,
+        Err(i) => return vec![i],
+    };
+    match args.as_slice() {
+        [] => vec![uso_approve("sin-id")],
+        ids if ids.iter().all(|id| crate::tarea::id_valido(id)) => match con_vistas(ids, vistas) {
+            Ok(t) => aprobar_lote_confirmado(e, &t, c),
+            Err(i) => vec![i],
+        },
         [id] if id == HITO => solo_tarea(),
-        [_] => uso_approve("id-invalido"),
+        [_] => vec![uso_approve("id-invalido")],
         [_, x, ..] if x == HITO || x == "--pedir-cambios" || x.starts_with("--hito=") => {
             solo_tarea()
         }
-        [_, x, ..] if es_decidido_por(x) => decidido_por(),
+        [_, x, ..] if es_decidido_por(x) => vec![decidido_por()],
         [h, ..] if h == HITO => solo_tarea(),
-        _ => uso_approve("argumentos-de-mas"),
+        _ => vec![uso_approve("argumentos-de-mas")],
     }
 }
 
-/// `approve` de `id` por el camino confirmado (TASK-245): antes de traer ni
-/// escribir nada, el desafio con la version del plan de la rama de estado
-/// leida aqui ([`crate::presencia::version_del_plan`]) y quien es tras el
-/// gesto ([`crate::presencia::quien_confirmado`], que solo deja pasar a la
-/// persona); despues, el `approve` de siempre, que solo sella ese plan
-/// ([`Aprobar::con_version`]).
+/// `approve` de `id` por el camino confirmado (TASK-245): un lote de una
+/// tarea ([`aprobar_lote_confirmado`]), con su unica linea.
 pub fn aprobar_confirmado(
     e: &Entorno<'_>,
     id: &str,
     c: &crate::presencia::Confirmacion<'_>,
 ) -> Informe {
+    aprobar_lote_confirmado(e, &[(id.to_owned(), None)], c)
+        .pop()
+        .unwrap_or_else(|| Informe::nuevo(aprobar::NOMBRE, Resultado::Error))
+}
+
+/// El lote de `approve` por el camino confirmado (TASK-245; lote de
+/// TASK-246, criterios 2 y 3). Antes de pedir ningun gesto y sin escribir
+/// nada: tope ([`crate::presencia::MAX_LOTE`]) e IDs sin repetir (`uso`);
+/// el cerrojo de la confirmacion ([`crate::presencia::tomar_confirmacion`],
+/// que se tiene hasta el final); en un lote, que cada tarea siga esperando
+/// `approve` (`no-pendiente`); la version del plan de cada una leida aqui
+/// ([`crate::presencia::version_del_plan`]) y, si se dio la vista, igual a
+/// ella (`version-cambiada`: se rechaza el lote entero). Despues, un solo
+/// desafio con la lista `(id, version)` y quien es tras el gesto
+/// ([`crate::presencia::quien_confirmado`], solo la persona). Por ultimo, el
+/// `approve` de siempre de cada tarea en orden, un commit cada una, que solo
+/// sella la version confirmada ([`Aprobar::con_version`]); en el primer
+/// fallo se para y el resto sale `motivo=no-tocada`. Una tarea da su linea
+/// de hoy; un lote, una por tarea y la de cierre `lote=N hechas=k`.
+pub fn aprobar_lote_confirmado(
+    e: &Entorno<'_>,
+    tareas: &[TareaVista],
+    c: &crate::presencia::Confirmacion<'_>,
+) -> Vec<Informe> {
     use crate::presencia as p;
-    let i = (|| {
-        let vista = crate::estado::leer(e.git, e.dir)?;
-        let version = p::version_del_plan(&vista, id, aprobar::NOMBRE)?;
-        let d = p::Desafio::nuevo(aprobar::NOMBRE, id, &version)?;
-        let quien = p::quien_confirmado(aprobar::NOMBRE, &txt::APROBAR_SIN_PERSONA, &d, c)?;
-        let confirmado = move || Ok(quien.clone());
-        let e = Entorno {
-            quien: &confirmado,
-            ..*e
-        };
-        paso_aprobar_version(&e, id, Some(&version))
+    let op = aprobar::NOMBRE;
+    let ids: Vec<&str> = tareas.iter().map(|(id, _)| id.as_str()).collect();
+    if let Err(i) = validar_lote(&ids) {
+        return vec![i];
+    }
+    let lote = ids.len() > 1;
+    let previo = (|| {
+        let sin = |i: Informe| (None, i);
+        let cerrojo = p::tomar_confirmacion(e.git, e.dir, op, &ids.join(",")).map_err(sin)?;
+        let vista = crate::estado::leer(e.git, e.dir).map_err(sin)?;
+        let mut versiones: Vec<(&str, String)> = Vec::new();
+        for (id, vista_de) in tareas {
+            let de = |i: Informe| (Some(id.as_str()), i);
+            if lote {
+                pendiente(&vista, id).map_err(de)?;
+            }
+            let actual = p::version_del_plan(&vista, id, op).map_err(de)?;
+            if let Some(v) = vista_de.as_deref()
+                && v != actual
+            {
+                return Err(de(version_vista(id, v, &actual)));
+            }
+            versiones.push((id.as_str(), actual));
+        }
+        let pares: Vec<(&str, &str)> = versiones.iter().map(|(id, v)| (*id, v.as_str())).collect();
+        let d = p::Desafio::nuevo(op, &pares).map_err(sin)?;
+        let quien = p::quien_confirmado(op, &txt::APROBAR_SIN_PERSONA, &d, c).map_err(sin)?;
+        Ok((cerrojo, versiones, quien))
     })();
-    let i = match i {
-        Ok(i) | Err(i) => i,
+    let (cerrojo, versiones, quien) = match previo {
+        Ok(x) => x,
+        Err((culpable, i)) => return rechazo_del_lote(&ids, culpable, i),
     };
-    como_orden(i, aprobar::NOMBRE, "id", id)
+    let confirmado = move || Ok(quien.clone());
+    let e = Entorno {
+        quien: &confirmado,
+        ..*e
+    };
+    let mut lineas = Vec::new();
+    let mut parada: Option<Informe> = None;
+    let mut hechas = 0;
+    for (id, version) in &versiones {
+        if parada.is_some() {
+            lineas.push(no_tocada(id));
+            continue;
+        }
+        match paso_aprobar_version(&e, id, Some(version)) {
+            Ok(i) => {
+                hechas += 1;
+                lineas.push(como_orden(i, op, "id", id));
+            }
+            Err(i) => {
+                let i = como_orden(i, op, "id", id);
+                parada = Some(i.clone());
+                lineas.push(i);
+            }
+        }
+    }
+    drop(cerrojo);
+    if lote {
+        lineas.push(cierre(ids.len(), hechas, parada.as_ref(), false));
+    }
+    lineas
+}
+
+/// Tope y repetidos de un lote (`uso`).
+fn validar_lote(ids: &[&str]) -> Result<(), Informe> {
+    use crate::i18n::catalogo::presencia as tp;
+    let max = crate::presencia::MAX_LOTE;
+    if ids.len() > max {
+        return Err(uso_lote(
+            "demasiadas",
+            Mensaje::nuevo(&tp::LOTE_DEMASIADAS).con("max", max.to_string()),
+        )
+        .con("max", max.to_string()));
+    }
+    let mut vistos = std::collections::BTreeSet::new();
+    if !ids.iter().all(|id| vistos.insert(*id)) {
+        return Err(uso_lote("repetidas", Mensaje::nuevo(&tp::LOTE_REPETIDAS)));
+    }
+    Ok(())
+}
+
+/// Si `id` sigue esperando `approve` en `vista`: en diseno y sin aprobar.
+/// Si no, `rechazada motivo=no-pendiente` (el lote entero, antes del gesto).
+fn pendiente(vista: &dyn crate::estado::Estado, id: &str) -> Result<(), Informe> {
+    let (t, _) = crate::estado::tarea_de(vista, id).map_err(|f| f.informe(aprobar::NOMBRE))?;
+    if t.plan_aprobado || t.estado != crate::tarea::EN_DISENO {
+        return Err(Informe::nuevo(aprobar::NOMBRE, Resultado::Rechazada)
+            .con("motivo", "no-pendiente")
+            .diagnostico(
+                Mensaje::nuevo(&crate::i18n::catalogo::presencia::LOTE_NO_PENDIENTE).con("id", id),
+            ));
+    }
+    Ok(())
+}
+
+/// `rechazada motivo=version-cambiada` de la version vista `vista` de `id`,
+/// que ahora es `actual` (antes del gesto).
+fn version_vista(id: &str, vista: &str, actual: &str) -> Informe {
+    Informe::nuevo(aprobar::NOMBRE, Resultado::Rechazada)
+        .con("motivo", "version-cambiada")
+        .diagnostico(
+            Mensaje::nuevo(&crate::i18n::catalogo::presencia::LOTE_VERSION_VISTA)
+                .con("id", id)
+                .con("vista", vista)
+                .con("actual", actual),
+        )
+}
+
+/// La linea de una tarea del lote que no se toco porque el lote se paro.
+fn no_tocada(id: &str) -> Informe {
+    Informe::nuevo(aprobar::NOMBRE, Resultado::Rechazada)
+        .con("id", id)
+        .con("motivo", "no-tocada")
+        .diagnostico(
+            Mensaje::nuevo(&crate::i18n::catalogo::presencia::LOTE_NO_TOCADA).con("id", id),
+        )
+}
+
+/// La linea de cierre de un lote de `n`: `approve <resultado> lote=n
+/// hechas=k` y, si se paro, el `motivo` de la parada. El diagnostico es el
+/// de la parada si no es de ninguna tarea (`propio`: p. ej. el gesto
+/// denegado), o el resumen del lote.
+fn cierre(n: usize, hechas: usize, parada: Option<&Informe>, propio: bool) -> Informe {
+    let mut i = Informe::nuevo(
+        aprobar::NOMBRE,
+        parada.map_or(Resultado::Ok, |p| p.resultado),
+    )
+    .con("lote", n.to_string())
+    .con("hechas", hechas.to_string());
+    if let Some(p) = parada {
+        if let Some(m) = p.valor("motivo") {
+            i = i.con("motivo", m);
+        }
+        i.diagnostico = match (&p.diagnostico, propio) {
+            (Some(d), true) => Some(d.clone()),
+            _ => Some(
+                Mensaje::nuevo(&crate::i18n::catalogo::presencia::LOTE_PARADO)
+                    .con("hechas", hechas.to_string())
+                    .con("de", n.to_string()),
+            ),
+        };
+    }
+    i
+}
+
+/// El rechazo antes del gesto: de una tarea, su linea de hoy; de un lote,
+/// la de la tarea `culpable` (si la hay) con su motivo, las demas
+/// `no-tocada` y el cierre con `hechas=0`.
+fn rechazo_del_lote(ids: &[&str], culpable: Option<&str>, i: Informe) -> Vec<Informe> {
+    let op = aprobar::NOMBRE;
+    if let [id] = ids {
+        return vec![como_orden(i, op, "id", id)];
+    }
+    let mut lineas: Vec<Informe> = ids
+        .iter()
+        .map(|id| {
+            if culpable == Some(*id) {
+                como_orden(i.clone(), op, "id", id)
+            } else {
+                no_tocada(id)
+            }
+        })
+        .collect();
+    lineas.push(cierre(ids.len(), 0, Some(&i), culpable.is_none()));
+    lineas
 }
 
 fn paso_aprobar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {

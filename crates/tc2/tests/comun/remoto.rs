@@ -300,6 +300,18 @@ pub fn planificada_de(f: &Fixture, p: &Preparar<'_>) -> (PathBuf, PathBuf) {
 /// Publica `contenido` como `plan-final.md` de TASK-001 con `plan guardar`
 /// (el agente).
 pub fn guardar_plan(f: &Fixture, a: &Path, entorno: Vec<(OsString, OsString)>, contenido: &str) {
+    guardar_plan_de(f, a, entorno, "TASK-001", contenido);
+}
+
+/// [`guardar_plan`] de la tarea `id` (TASK-246: el v2 de la del medio de un
+/// lote).
+pub fn guardar_plan_de(
+    f: &Fixture,
+    a: &Path,
+    entorno: Vec<(OsString, OsString)>,
+    id: &str,
+    contenido: &str,
+) {
     let fuera = f.raiz.join("plan.md");
     std::fs::write(&fuera, contenido).unwrap();
     let (c, out, err) = correr(
@@ -308,7 +320,7 @@ pub fn guardar_plan(f: &Fixture, a: &Path, entorno: Vec<(OsString, OsString)>, c
         &[
             "plan",
             "guardar",
-            "TASK-001",
+            id,
             "plan-final.md",
             fuera.to_str().unwrap(),
         ],
@@ -321,6 +333,17 @@ pub fn guardar_plan(f: &Fixture, a: &Path, entorno: Vec<(OsString, OsString)>, c
 /// guardado; mas `TASK-<n+1>` en el sprint 3, planificada y con plan. El
 /// clon `a` tiene `origin` en GitHub y la identidad (cache) de ana.
 pub fn preparar_hito(f: &Fixture, n: usize) -> (PathBuf, PathBuf) {
+    preparar_hito_con(f, n, |_| true)
+}
+
+/// [`preparar_hito`] en el que solo las tareas `i` (desde 1) con
+/// `con_plan(i)` guardan su plan; las demas se quedan con el esqueleto que
+/// deja `plan` (TASK-246: una tarea del lote que falla de verdad).
+pub fn preparar_hito_con(
+    f: &Fixture,
+    n: usize,
+    con_plan: impl Fn(usize) -> bool,
+) -> (PathBuf, PathBuf) {
     let titulos: Vec<String> = (1..=n + 1).map(|i| format!("Funcion {i}")).collect();
     let altas: Vec<Vec<&str>> = titulos
         .iter()
@@ -344,6 +367,9 @@ pub fn preparar_hito(f: &Fixture, n: usize) -> (PathBuf, PathBuf) {
         let id = format!("TASK-{i:03}");
         let (c, out, err) = correr(&a, f.entorno_ssh(), &["plan", &id]);
         assert_eq!(c, Some(0), "{out} {err}");
+        if !con_plan(i) {
+            continue;
+        }
         let fuera = f.raiz.join(format!("plan-{i}.md"));
         std::fs::write(&fuera, format!("# Plan {i}\n\n{REUTILIZACION}")).unwrap();
         let (c, out, err) = correr(
@@ -468,6 +494,18 @@ pub fn con_quien(
     ahora: u64,
     op: impl FnOnce(&Entorno<'_>) -> Informe,
 ) -> String {
+    con_quien_de(dir, entorno, quien, ahora, op).linea()
+}
+
+/// [`con_quien`] de una operacion que da otra cosa que un informe (el lote
+/// confirmado de TASK-246 da una linea por tarea).
+pub fn con_quien_de<T>(
+    dir: &Path,
+    entorno: Vec<(OsString, OsString)>,
+    quien: &dyn Fn() -> Result<Quien, Informe>,
+    ahora: u64,
+    op: impl FnOnce(&Entorno<'_>) -> T,
+) -> T {
     let g = Git::nuevo().con_entorno(entorno);
     let e = Entorno {
         dir,
@@ -476,5 +514,5 @@ pub fn con_quien(
         catalogo: &sin_catalogo,
         ahora,
     };
-    op(&e).linea()
+    op(&e)
 }

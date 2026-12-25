@@ -23,8 +23,7 @@ fn programa() -> &'static Path {
 fn desafio() -> Desafio {
     Desafio::nuevo(
         "approve",
-        "TASK-001",
-        "ce013625030ba8dba906f756967f9e9ca394464a",
+        &[("TASK-001", "ce013625030ba8dba906f756967f9e9ca394464a")],
     )
     .unwrap_or_else(|i| panic!("{}", i.linea()))
 }

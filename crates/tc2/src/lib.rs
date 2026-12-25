@@ -361,7 +361,8 @@ where
             Ok((resto, false)) => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
                 plan::orden_approve(&resto, e)
             }),
-            Ok((resto, true)) => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
+            // TASK-246: una linea por tarea y, en un lote, la de cierre.
+            Ok((resto, true)) => de_varias(plan::aprobar::NOMBRE, (json, idioma), |e| {
                 con_confirmacion(e, |c| plan::orden_approve_confirmado(&resto, e, c))
             }),
         },
@@ -693,27 +694,50 @@ fn de_una_tarea(
     (json, idioma): (bool, Idioma),
     orden: impl FnOnce(&toma::Entorno<'_>) -> Informe,
 ) -> Salida {
+    de_varias(nombre, (json, idioma), |e| vec![orden(e)])
+}
+
+/// [`de_una_tarea`] de una orden que da una linea por tarea (el lote de
+/// `approve --confirmar so`, TASK-246): cada informe con su progreso, en
+/// orden, y el codigo de salida del ultimo (el cierre del lote).
+fn de_varias(
+    nombre: &str,
+    (json, idioma): (bool, Idioma),
+    orden: impl FnOnce(&toma::Entorno<'_>) -> Vec<Informe>,
+) -> Salida {
     let dir = match tablero::carpeta_actual(nombre) {
         Ok(d) => d,
         Err(i) => return i.salida_en(json, idioma),
     };
     let g = git::Git::nuevo();
     let ahora = fecha::ahora();
-    let i = transicion(&dir, &g, ahora, orden);
-    // `start` que publico la toma (`estado=`) ya escribio el progreso con lo
-    // que calculo dentro (un solo `git log` y una sola lectura de todos los
-    // `tarea.md`, R1-05 y R1-06 de TASK-083).
-    let hecho = nombre == toma::NOMBRE && i.valor("estado").is_some();
-    con_progreso(i, |id| {
-        if hecho {
-            Ok(progreso::Refresco::Escrito)
-        } else if [ciclo::DESCARTAR, ciclo::LIBERAR, ciclo::REASIGNAR].contains(&nombre) {
-            progreso::quitar(&g, &dir, id)
-        } else {
-            progreso::refrescar(&g, &dir, id, ahora)
-        }
-    })
-    .salida(json, idioma)
+    let informes = transicion(&dir, &g, ahora, orden);
+    let mut total: Option<Salida> = None;
+    for i in informes {
+        // `start` que publico la toma (`estado=`) ya escribio el progreso con
+        // lo que calculo dentro (un solo `git log` y una sola lectura de
+        // todos los `tarea.md`, R1-05 y R1-06 de TASK-083).
+        let hecho = nombre == toma::NOMBRE && i.valor("estado").is_some();
+        let s = con_progreso(i, |id| {
+            if hecho {
+                Ok(progreso::Refresco::Escrito)
+            } else if [ciclo::DESCARTAR, ciclo::LIBERAR, ciclo::REASIGNAR].contains(&nombre) {
+                progreso::quitar(&g, &dir, id)
+            } else {
+                progreso::refrescar(&g, &dir, id, ahora)
+            }
+        })
+        .salida(json, idioma);
+        total = Some(match total {
+            None => s,
+            Some(t) => Salida {
+                codigo: s.codigo,
+                stdout: t.stdout + &s.stdout,
+                stderr: t.stderr + &s.stderr,
+            },
+        });
+    }
+    total.unwrap_or_else(|| Informe::nuevo(nombre, Resultado::Error).salida_en(json, idioma))
 }
 
 /// El informe de una transicion y, si fallo el refresco del progreso, el
@@ -830,12 +854,12 @@ fn con_confirmacion<T>(
 
 /// La transicion en `dir`, con quien la lanza resuelto por
 /// [`identidad::resolver`].
-fn transicion(
+fn transicion<T>(
     dir: &std::path::Path,
     g: &git::Git,
     ahora: u64,
-    orden: impl FnOnce(&toma::Entorno<'_>) -> Informe,
-) -> Informe {
+    orden: impl FnOnce(&toma::Entorno<'_>) -> T,
+) -> T {
     let quien = || resolver_quien(dir, g, ahora);
     let e = toma::Entorno {
         dir,

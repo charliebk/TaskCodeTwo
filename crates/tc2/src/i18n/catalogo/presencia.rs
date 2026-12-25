@@ -55,4 +55,36 @@ crate::i18n::textos! {
         es: "tc2 {orden} {id} no respondio en {segundos} s y se detuvo",
         en: "tc2 {orden} {id} did not answer within {segundos} s and was stopped",
     }
+    CONFIRMACION_OCUPADA {
+        es: "{op} {id}: otra confirmacion personal (un lote del panel u otro --confirmar so) esta en marcha en este clon; no se ha pedido ningun gesto ni se ha escrito nada: espera a que acabe",
+        en: "{op} {id}: another personal confirmation (a panel batch or another --confirmar so) is running in this clone; no gesture was requested and nothing was written: wait for it to finish",
+    }
+    LOTE_DEMASIADAS {
+        es: "un lote de approve --confirmar so admite como mucho {max} tareas",
+        en: "an approve --confirmar so batch takes at most {max} tasks",
+    }
+    LOTE_REPETIDAS {
+        es: "un lote de approve --confirmar so no admite IDs repetidos",
+        en: "an approve --confirmar so batch does not take repeated IDs",
+    }
+    LOTE_VISTAS {
+        es: "un lote de approve --confirmar so necesita --vistas TASK-NNN=<version>,... con la version vista de cada tarea, ni mas ni menos",
+        en: "an approve --confirmar so batch needs --vistas TASK-NNN=<version>,... with the seen version of every task, no more and no less",
+    }
+    LOTE_NO_PENDIENTE {
+        es: "{id} ya no espera approve (ya aprobada o en otro estado): no se ha pedido ningun gesto ni se ha escrito nada; recarga la bandeja",
+        en: "{id} no longer waits for approve (already approved or in another state): no gesture was requested and nothing was written; reload the inbox",
+    }
+    LOTE_VERSION_VISTA {
+        es: "el plan de {id} cambio desde que lo viste: viste {vista} y ahora es {actual}; no se ha pedido ningun gesto ni se ha escrito nada; recarga la bandeja",
+        en: "the plan of {id} changed since you saw it: you saw {vista} and it is now {actual}; no gesture was requested and nothing was written; reload the inbox",
+    }
+    LOTE_NO_TOCADA {
+        es: "{id} no se ha tocado: el lote se paro antes",
+        en: "{id} was not touched: the batch stopped earlier",
+    }
+    LOTE_PARADO {
+        es: "el lote se paro: {hechas} de {de} tareas hechas; mira la linea de cada tarea",
+        en: "the batch stopped: {hechas} of {de} tasks done; see the line of each task",
+    }
 }
