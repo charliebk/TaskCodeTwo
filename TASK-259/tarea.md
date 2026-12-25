@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-259"
+titulo: "Trailers Origen y Lote en los commits del lote de approve"
+tipo: "feature"
+sprint: 11
+etiquetas: ["panel", "seguridad"]
+complejidad: null
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-259-trailers-origen-y-lote-en-los-commits"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-25T21:52:03Z"
+  nivel: "repo"
+  n: 273
+  por_fase: {implementacion: [45, 74], rondas: [0, 41], cierre: [37, 64]}
+  total: [99, 153]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-25"
+actualizado: "2026-12-25"
+dependencias: ["TASK-246"]
+---
+## Objetivo
+
+Seguimiento de la TASK-246: los commits de un lote de approve llevan trailers Origen y Lote para que board y doctor avisen de aprobaciones recientes por lote; comprobar antes que los binarios actuales ignoran trailers desconocidos.
+
+## Criterios de aceptacion
+
+- [ ] Cada commit del lote lleva Origen y Lote (test)
+- [ ] tc2 board avisa de aprobaciones por lote recientes (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
