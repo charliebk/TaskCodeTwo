@@ -344,11 +344,14 @@ fn vistas_invalidas() -> Informe {
     )
 }
 
+/// Pares `(id, version)` de `--vistas`.
+type Vistas = Vec<(String, String)>;
+
 /// Separa `--vistas <lista>` de `args`: el resto y los pares `(id,
 /// version)`. Repetida, sin valor, con `=` pegado o con un par que no es
 /// `TASK-NNN=<version>` ([`crate::presencia::version_valida`]):
 /// `uso motivo=vistas-invalidas`.
-fn sacar_vistas(args: &[String]) -> Result<(Vec<String>, Option<Vec<(String, String)>>), Informe> {
+fn sacar_vistas(args: &[String]) -> Result<(Vec<String>, Option<Vistas>), Informe> {
     let posiciones: Vec<usize> = args
         .iter()
         .enumerate()
@@ -382,10 +385,7 @@ fn sacar_vistas(args: &[String]) -> Result<(Vec<String>, Option<Vec<(String, Str
 /// Las tareas del lote con su version vista: sin `--vistas`, solo una
 /// (`uso motivo=sin-vistas` con mas); con ella, una vista por ID, ni mas ni
 /// menos (`uso motivo=vistas-invalidas`).
-fn con_vistas(
-    ids: &[String],
-    vistas: Option<Vec<(String, String)>>,
-) -> Result<Vec<TareaVista>, Informe> {
+fn con_vistas(ids: &[String], vistas: Option<Vistas>) -> Result<Vec<TareaVista>, Informe> {
     let Some(vistas) = vistas else {
         return match ids {
             [id] => Ok(vec![(id.clone(), None)]),

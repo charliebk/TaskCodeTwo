@@ -175,7 +175,7 @@ impl Trabajos {
         let (yo, de) = (Arc::clone(self), id.clone());
         std::thread::spawn(move || {
             let _hueco = Hueco {
-                trabajos: &*yo,
+                trabajos: &yo,
                 id: &de,
             };
             let r = yo.ejecutor.ejecutar(verbo, &vistas);
