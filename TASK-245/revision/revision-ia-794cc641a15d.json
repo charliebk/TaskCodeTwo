@@ -1,0 +1,98 @@
+{
+  "version": 3,
+  "tarea": "TASK-245",
+  "pr": 40,
+  "sha": "794cc641a15daa23080c1d2fd8e1f280993065d0",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 2,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 4 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/presencia.rs",
+        "linea": 399,
+        "descripcion": "firmar lanza el ssh-keygen del sistema heredando SSH_ASKPASS/SSH_ASKPASS_REQUIRE (y SSH_SK_PROVIDER) en el camino de terminal --confirmar so; con una clave con frase puesta en user.signingkey por quien lanza tc2 (Proteccion::Frase), un askpass suyo contesta la frase y confirmar da Concedida sin persona, contra C3. Solo la accion del panel limpia esas variables.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "ssh-keygen (System32) -t ed25519 -N frase-del-agente -f clave; contesta.cmd = '@echo frase-del-agente'",
+            "SSH_ASKPASS=contesta.cmd y SSH_ASKPASS_REQUIRE=force en el entorno del proceso",
+            "FirmaSsh { programa: SSH_KEYGEN_SISTEMA, privada: Some(clave), es_windows: true }.confirmar(&Desafio::nuevo(approve, TASK-001, -))"
+          ],
+          "fallo_esperado": "proteccion() da Frase y confirmar devuelve Veredicto::Concedida(Firma(...)) sin ningun gesto ni persona (medido: VEREDICTO Concedida, test rev_askpass_concede_sin_gesto ok)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 381,
+        "descripcion": "Ningun test pasa por el despacho de --confirmar so en lib.rs: si finish lo ignora, tc2 finish --confirmar so hace el finish de terminal (acepta al agente y mergea en ci) y la suite tocada sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "                    let (i, x) = if confirmar {",
+          "mutacion": "                    let (i, x) = if false && confirmar {",
+          "test": "t2_1_finish_confirmado_rechaza_al_agente_y_las_puertas (entra por la biblioteca; falta un test de binario de tc2 finish TASK-001 --confirmar so)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 819,
+        "descripcion": "El tty=true del resolver real del camino confirmado no lo fija ningun test (los tests usan un resolver doble); con false el camino confirmado dejaria de funcionar sin que nada salga rojo.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((e.dir, e.git, e.ahora), c, true);",
+          "mutacion": "        |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((e.dir, e.git, e.ahora), c, false);",
+          "test": "t1_2_con_confirmacion_y_persona_sale_un_commit (usa un resolver doble; falta un test por lib.rs)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/presencia.rs",
+        "linea": 593,
+        "descripcion": "GhAuthToken lanza gh por nombre, resuelto por el PATH del entorno (que el hijo del panel conserva), contra 'Nada de esto lo elige el entorno' de lib.rs; la guarda ninguna_variable_elige_el_confirmador solo busca env::var y no lo ve.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "PATH con delante un directorio del agente que contiene gh.cmd, y tc2 approve TASK-001 --confirmar so",
+          "esperado": "se lanza el gh instalado por ruta fija (como SSH_KEYGEN_SISTEMA) o se rechaza",
+          "obtenido": "Command::new(\"gh\") lanza el gh.cmd del agente"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
