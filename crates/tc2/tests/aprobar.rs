@@ -578,3 +578,243 @@ fn plan_approve_review_usan_la_seleccion() {
     );
     assert!(linea.contains("tarea=TASK-001"), "{linea}");
 }
+
+// --- TASK-245 (F11-9b): el camino confirmado (`approve --confirmar so`) ---
+
+/// El agente como `quien` del entorno: el camino confirmado no lo usa (si lo
+/// usara, `approve` se rechazaria por identidad y el control positivo
+/// saldria rojo).
+fn agente() -> Result<tc2::identidad::Quien, tc2::contrato::Informe> {
+    Ok(tc2::identidad::Quien::Agente(cuenta(1001, "ana")))
+}
+
+/// `approve` confirmado de TASK-001 en `a` con `c` y el entorno de git `e`.
+fn aprobar_confirmado(
+    a: &Path,
+    e: Vec<(OsString, OsString)>,
+    c: &tc2::presencia::Confirmacion<'_>,
+) -> String {
+    comun::remoto::con_quien(a, e, &agente, tc2::fecha::ahora(), |e| {
+        tc2::plan::aprobar_confirmado(e, "TASK-001", c)
+    })
+}
+
+/// T1.1 (C1, TASK-245): sin confirmacion concedida, `approve` no escribe.
+/// Con cada veredicto que no concede (construido explicito), la linea entera
+/// con su motivo, el remoto y el clon intactos (`huella`), el confirmador
+/// pedido exactamente una vez y el token ninguna (decision 2), aunque la
+/// persona estaria disponible.
+#[test]
+fn t1_1_sin_confirmacion_approve_no_escribe() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, no_conceden, resolver};
+    let f = Fixture::nueva("approve-245-t11");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let antes = f.huella(&bare, &a);
+    for (v, motivo) in no_conceden() {
+        let r = Registro::default();
+        let confirmador = Fijo::nuevo(v.clone(), &r);
+        let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+        let resolver = resolver(&r, cuenta(1001, "ana"));
+        let c = tc2::presencia::Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+        };
+        let out = aprobar_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &c);
+        assert_eq!(
+            out,
+            format!("approve rechazada id=TASK-001 motivo={motivo}"),
+            "{v:?}"
+        );
+        assert_eq!(f.huella(&bare, &a), antes, "{v:?}");
+        assert_eq!(r.cuantas("confirmar approve TASK-001 "), 1, "{v:?}");
+        assert_eq!(
+            r.lineas().len(),
+            1,
+            "sin token ni resolver: {:?}",
+            r.lineas()
+        );
+    }
+}
+
+/// T1.2 (C1, control positivo) y T1.3 (el gesto va antes que el token y ata
+/// la version): con la firma del desafio concedida de verdad (clave
+/// desechable) y el token de una persona de la lista, sale `approve ok`, la
+/// rama de estado del remoto avanza exactamente un commit, firmado, y su
+/// `Plan-Blob` es la version que se confirmo. El orden es gesto, token y
+/// quien; con el agente como `quien` del entorno (no cuenta).
+#[test]
+fn t1_2_con_confirmacion_y_persona_sale_un_commit() {
+    use comun::presencia::{FirmaDesechable, Registro, TOKEN_PERSONA, Tokens, resolver};
+    let f = Fixture::nueva("approve-245-t12");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let antes = f.punta(&bare);
+    let blob = f.crudo(&bare, &["rev-parse", &format!("{RAMA_ESTADO}:{PLAN}")]);
+    let r = Registro::default();
+    let confirmador = FirmaDesechable {
+        clave: clave.clone(),
+        registro: &r,
+    };
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let out = aprobar_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &c);
+    assert!(out.starts_with("approve ok id=TASK-001 commit="), "{out}");
+    let sha = f.punta(&bare);
+    let nuevos = f.crudo(&bare, &["rev-list", "--count", &format!("{antes}..{sha}")]);
+    assert_eq!(nuevos.trim(), "1");
+    verificar_firma(&f, &bare, &clave, &sha);
+    let trailer = f.crudo(
+        &bare,
+        &[
+            "log",
+            "-1",
+            "--format=%(trailers:key=Plan-Blob,valueonly)",
+            &sha,
+        ],
+    );
+    assert_eq!(trailer.trim(), blob.trim());
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar approve TASK-001 {}", blob.trim()),
+            "token".to_owned(),
+            "resolver".to_owned(),
+        ]
+    );
+}
+
+/// T1.3 (C1): si el plan cambia entre el gesto y el sello (un v2 publicado
+/// mientras la persona confirma), `rechazada motivo=version-cambiada` y
+/// ningun commit de `approve`: el remoto queda en el v2.
+#[test]
+fn t1_3_un_plan_que_cambia_tras_el_gesto_no_se_sella() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-245-t13");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let r = Registro::default();
+    let mut confirmador = Fijo::nuevo(concedida(), &r);
+    confirmador.durante = Box::new(|| {
+        guardar_plan(
+            &f,
+            &a,
+            f.entorno_ssh(),
+            &format!("{}\nv2\n", plan_redactado()),
+        );
+    });
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let out = aprobar_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &c);
+    assert_eq!(out, "approve rechazada id=TASK-001 motivo=version-cambiada");
+    let punta = f.punta(&bare);
+    let asunto = f.crudo(&bare, &["log", "-1", "--format=%s", &punta]);
+    assert!(!asunto.contains("approve"), "{asunto}");
+    assert!(
+        f.crudo(&bare, &["show", &format!("{RAMA_ESTADO}:{PLAN}")])
+            .contains("v2"),
+        "el v2 no se publico"
+    );
+}
+
+/// T2.1 (C2) y T2.2 (C2): con la confirmacion concedida y el token del
+/// agente, `rechazada motivo=identidad rol=persona` sin escribir; y la
+/// identidad se resuelve en cada accion: la primera con la persona aprueba,
+/// la segunda con el agente se rechaza (token y resolver pedidos dos veces).
+#[test]
+fn t2_el_agente_confirmado_no_aprueba_y_quien_se_resuelve_cada_vez() {
+    use comun::presencia::{
+        Fijo, Registro, TOKEN_AGENTE, TOKEN_PERSONA, Tokens, concedida, resolver,
+    };
+    let f = Fixture::nueva("approve-245-t2");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let antes = f.huella(&bare, &a);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_AGENTE, TOKEN_PERSONA, TOKEN_AGENTE], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let firma = con_firma(f.entorno_ssh(), &clave);
+    let out = aprobar_confirmado(&a, firma.clone(), &c);
+    assert_eq!(
+        out,
+        "approve rechazada id=TASK-001 motivo=identidad rol=persona"
+    );
+    assert_eq!(f.huella(&bare, &a), antes);
+
+    let out = aprobar_confirmado(&a, firma.clone(), &c);
+    assert!(out.starts_with("approve ok id=TASK-001 commit="), "{out}");
+    let sha = f.punta(&bare);
+    let out = aprobar_confirmado(&a, firma, &c);
+    assert_eq!(
+        out,
+        "approve rechazada id=TASK-001 motivo=identidad rol=persona"
+    );
+    assert_eq!(f.punta(&bare), sha);
+    assert_eq!((r.cuantas("token"), r.cuantas("resolver")), (3, 3));
+}
+
+/// H2 de la ronda 1 de TASK-245: `--confirmar so` por el binario pasa por el
+/// despacho de `lib.rs` al camino confirmado de `approve` y de `finish`. Con
+/// la clave desechable sin frase como `user.signingkey`, el confirmador real
+/// rechaza antes de traer ni escribir nada: en Windows,
+/// `clave-sin-proteger` (o `confirmacion` sin el OpenSSH del sistema); fuera
+/// de Windows, `confirmacion-no-disponible`. El camino de terminal daria
+/// otra linea (`identidad`, o el cierre de `finish`).
+#[test]
+fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
+    let f = Fixture::nueva("approve-245-binario");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let antes = f.huella(&bare, &a);
+    let motivo = if !cfg!(windows) {
+        "confirmacion-no-disponible"
+    } else if Path::new(tc2::presencia::SSH_KEYGEN_SISTEMA).is_file() {
+        "clave-sin-proteger"
+    } else {
+        "confirmacion"
+    };
+    for orden in ["approve", "finish"] {
+        let (c, out, _) = tc2_con(
+            &a,
+            con_firma(f.entorno_ssh(), &clave),
+            &[orden, "TASK-001", "--confirmar", "so"],
+        );
+        assert_eq!(c, Some(3), "{out}");
+        assert_eq!(
+            out,
+            format!("{orden} rechazada id=TASK-001 motivo={motivo}")
+        );
+        assert_eq!(f.huella(&bare, &a), antes, "{orden}");
+    }
+    let (c, out, _) = tc2_con(
+        &a,
+        f.entorno_ssh(),
+        &["approve", "TASK-001", "--confirmar", "si"],
+    );
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(2), "approve uso motivo=confirmar-invalido")
+    );
+}

@@ -322,8 +322,75 @@ fn persona_y_config<O>(
     Ok((op, config_de_base(e.git, e.dir)?))
 }
 
+/// `approve TASK-NNN --confirmar so` (TASK-245): solo con un ID y nada mas
+/// (`--hito` y `--pedir-cambios` no van por aqui: `uso
+/// motivo=confirmar-solo-tarea`); el resto, [`aprobar_confirmado`].
+pub fn orden_approve_confirmado(
+    args: &[String],
+    e: &Entorno<'_>,
+    c: &crate::presencia::Confirmacion<'_>,
+) -> Informe {
+    let solo_tarea = || crate::presencia::uso(aprobar::NOMBRE, "confirmar-solo-tarea");
+    match args {
+        [] => uso_approve("sin-id"),
+        [id] if crate::tarea::id_valido(id) => aprobar_confirmado(e, id, c),
+        [id] if id == HITO => solo_tarea(),
+        [_] => uso_approve("id-invalido"),
+        [_, x, ..] if x == HITO || x == "--pedir-cambios" || x.starts_with("--hito=") => {
+            solo_tarea()
+        }
+        [_, x, ..] if es_decidido_por(x) => decidido_por(),
+        [h, ..] if h == HITO => solo_tarea(),
+        _ => uso_approve("argumentos-de-mas"),
+    }
+}
+
+/// `approve` de `id` por el camino confirmado (TASK-245): antes de traer ni
+/// escribir nada, el desafio con la version del plan de la rama de estado
+/// leida aqui ([`crate::presencia::version_del_plan`]) y quien es tras el
+/// gesto ([`crate::presencia::quien_confirmado`], que solo deja pasar a la
+/// persona); despues, el `approve` de siempre, que solo sella ese plan
+/// ([`Aprobar::con_version`]).
+pub fn aprobar_confirmado(
+    e: &Entorno<'_>,
+    id: &str,
+    c: &crate::presencia::Confirmacion<'_>,
+) -> Informe {
+    use crate::presencia as p;
+    let i = (|| {
+        let vista = crate::estado::leer(e.git, e.dir)?;
+        let version = p::version_del_plan(&vista, id, aprobar::NOMBRE)?;
+        let d = p::Desafio::nuevo(aprobar::NOMBRE, id, &version)?;
+        let quien = p::quien_confirmado(aprobar::NOMBRE, &txt::APROBAR_SIN_PERSONA, &d, c)?;
+        let confirmado = move || Ok(quien.clone());
+        let e = Entorno {
+            quien: &confirmado,
+            ..*e
+        };
+        paso_aprobar_version(&e, id, Some(&version))
+    })();
+    let i = match i {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, aprobar::NOMBRE, "id", id)
+}
+
 fn paso_aprobar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
-    let (op, config) = persona_y_config(e, |q| Aprobar::nueva(id, q, e.ahora))?;
+    paso_aprobar_version(e, id, None)
+}
+
+/// [`paso_aprobar`]; con `version`, solo si el plan es esa version.
+fn paso_aprobar_version(
+    e: &Entorno<'_>,
+    id: &str,
+    version: Option<&str>,
+) -> Result<Informe, Informe> {
+    let (op, config) = persona_y_config(e, |q| {
+        Aprobar::nueva(id, q, e.ahora).map(|a| match version {
+            Some(v) => a.con_version(v),
+            None => a,
+        })
+    })?;
     let op = op.con_config(&config);
     let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {

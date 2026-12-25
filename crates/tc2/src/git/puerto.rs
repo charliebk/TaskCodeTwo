@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::git as txt;
+use crate::plataforma::Rol;
 
 /// Subcomandos de `git` que la capa puede lanzar (lista permitida de F1-4 B2b,
 /// reducida a los que usan las operaciones de F2-2 y la rama de estado de
@@ -32,6 +33,9 @@ pub enum Subcomando {
     Commit,
     /// `git commit-tree` (crea un objeto commit; no mueve ninguna rama)
     CommitTree,
+    /// `git config` (solo `--get <clave>`, lectura: la clave de firma de la
+    /// confirmacion personal, TASK-245)
+    Config,
     /// `git diff`
     Diff,
     /// `git fetch`
@@ -101,6 +105,7 @@ impl Subcomando {
             Self::CatFile => "cat-file",
             Self::Commit => "commit",
             Self::CommitTree => "commit-tree",
+            Self::Config => "config",
             Self::Diff => "diff",
             Self::Fetch => "fetch",
             Self::ForEachRef => "for-each-ref",
@@ -266,6 +271,10 @@ impl ErrorGit {
 }
 
 /// Variables que, heredadas, harian que `git` mirase otro repo u otro indice.
+/// Ademas se quitan las de los tokens por rol ([`Rol::variable`], TASK-245):
+/// ni `git` ni sus hooks (`commit` y `push` de la persona, TASK-189) ven un
+/// `TC2_TOKEN_*` del proceso, venga del panel, de la terminal o del
+/// vigilante.
 const ENTORNO_QUITADO: [&str; 6] = [
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -643,6 +652,9 @@ impl Git {
         for v in ENTORNO_QUITADO {
             cmd.env_remove(v);
         }
+        for rol in Rol::TODOS {
+            cmd.env_remove(rol.variable());
+        }
         for (k, v) in ENTORNO_FIJO {
             cmd.env(k, v);
         }
@@ -819,6 +831,12 @@ fn comprobar_argumentos(sub: Subcomando, args: &[&str]) -> Result<(), ErrorGit> 
     if sub == Subcomando::Subtree
         && !matches!(args, ["-h"])
         && !matches!(args, ["split", "-P", "tareas", sha] if super::es_sha(sha))
+    {
+        return prohibido(&args.join(" "));
+    }
+    // TASK-245: `config` solo lee una clave; nunca escribe ni lista.
+    if sub == Subcomando::Config
+        && !matches!(args, ["--get", clave] if !clave.is_empty() && !clave.starts_with('-'))
     {
         return prohibido(&args.join(" "));
     }

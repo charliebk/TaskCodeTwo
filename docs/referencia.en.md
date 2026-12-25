@@ -8,7 +8,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 |---|---|
 | [`actualizar`](#actualizar) | With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand. |
 | [`actualizar-rama`](#actualizar-rama) | Brings the new changes of its base into the task branch. |
-| [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. |
+| [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. |
 | [`auto`](#auto) | Takes a task through its whole cycle in automatic mode, stopping at the human gates. |
 | [`autorrevision`](#autorrevision) | Adds a 4D self-review line to ## Autorrevision of a task in progress or under review. |
 | [`ayuda`](#ayuda) | Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md. |
@@ -22,7 +22,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`doctor`](#doctor) | Checks that the machine and the project are ready to work. |
 | [`espejo`](#espejo) | Copies the board into a platform issue for people who do not use tc2. |
 | [`estimar`](#estimar) | Estimates the duration of a task or measures the error of its estimate. |
-| [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. |
+| [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision. |
 | [`guardar`](#guardar) | Commits the given paths with their message. |
 | [`hallazgos`](#hallazgos) | Peer review tools: validates, groups and summarizes findings. |
 | [`identidad`](#identidad) | Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA. |
@@ -69,10 +69,10 @@ tc2 actualizar-rama [--json]
 
 ## approve
 
-Approves the plan of a task or asks for changes; also approves a milestone.
+Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger.
 
 ```text
-tc2 approve [--json] TASK-NNN [--pedir-cambios <file>] | approve [--json] --hito <n>
+tc2 approve [--json] TASK-NNN [--pedir-cambios <file> | --confirmar so] | approve [--json] --hito <n>
 ```
 
 ## auto
@@ -181,10 +181,10 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 
 ## finish
 
-Merges the task PR if its gates are green and marks the task as finished.
+Merges the task PR if its gates are green and marks the task as finished. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision.
 
 ```text
-tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] (tokens of each phase's subagents)
+tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens of each phase's subagents)
 ```
 
 ## guardar

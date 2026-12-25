@@ -145,7 +145,7 @@ fn rechazo(m: impl Into<Mensaje>) -> Informe {
 }
 
 /// `(host, proyecto)` de una URL https, ssh o scp, sin `.git` ni barras.
-fn partir_url(url: &str) -> Option<(String, String)> {
+pub(crate) fn partir_url(url: &str) -> Option<(String, String)> {
     let url = url.trim();
     let (host, ruta) = if let Some(r) = url
         .strip_prefix("https://")

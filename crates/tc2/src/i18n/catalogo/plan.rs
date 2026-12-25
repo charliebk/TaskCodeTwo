@@ -67,12 +67,12 @@ crate::i18n::textos! {
         en: "{ruta} is larger than {max} bytes: it is not published",
     }
     USO_APPROVE {
-        es: "uso: approve [--json] TASK-NNN [--pedir-cambios <fichero>] | approve [--json] --hito <n>",
-        en: "usage: approve [--json] TASK-NNN [--pedir-cambios <file>] | approve [--json] --hito <n>",
+        es: "uso: approve [--json] TASK-NNN [--pedir-cambios <fichero> | --confirmar so] | approve [--json] --hito <n>",
+        en: "usage: approve [--json] TASK-NNN [--pedir-cambios <file> | --confirmar so] | approve [--json] --hito <n>",
     }
     QUE_APPROVE {
-        es: "Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito.",
-        en: "Approves the plan of a task or asks for changes; also approves a milestone.",
+        es: "Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger.",
+        en: "Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger.",
     }
     HITO_VACIO {
         es: "el hito {hito} no tiene ninguna tarea abierta: comprueba el numero con tc2 roadmap",

@@ -65,6 +65,7 @@ pub mod panel;
 pub mod plan;
 mod plan_dato;
 pub mod plataforma;
+pub mod presencia;
 pub mod proceso;
 pub mod progreso;
 #[cfg(test)]
@@ -354,17 +355,34 @@ where
             });
             con_aviso(s, &[], &avisos, json, idioma)
         }
-        plan::aprobar::NOMBRE => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
-            plan::orden_approve(&resto, e)
-        }),
+        // TASK-245: `--confirmar so` pide el camino confirmado.
+        plan::aprobar::NOMBRE => match presencia::sacar_confirmar(&resto) {
+            Err(motivo) => presencia::uso(plan::aprobar::NOMBRE, motivo).salida_en(json, idioma),
+            Ok((resto, false)) => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
+                plan::orden_approve(&resto, e)
+            }),
+            Ok((resto, true)) => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
+                con_confirmacion(e, |c| plan::orden_approve_confirmado(&resto, e, c))
+            }),
+        },
         revision::NOMBRE => de_una_tarea(revision::NOMBRE, (json, idioma), |e| {
             orden_review(&resto, e)
         }),
         terminar::NOMBRE => {
+            let (resto, confirmar) = match presencia::sacar_confirmar(&resto) {
+                Ok(x) => x,
+                Err(motivo) => {
+                    return presencia::uso(terminar::NOMBRE, motivo).salida_en(json, idioma);
+                }
+            };
             let mut resumen = None;
             let mut s = de_una_tarea(terminar::NOMBRE, (json, idioma), |e| {
                 con_plataforma(e, |r| {
-                    let (i, x) = terminar::orden(&resto, r);
+                    let (i, x) = if confirmar {
+                        con_confirmacion(e, |c| terminar::orden_confirmada(&resto, r, c))
+                    } else {
+                        terminar::orden(&resto, r)
+                    };
                     resumen = x;
                     i
                 })
@@ -764,12 +782,49 @@ fn con_progreso(
 /// entorno, resueltos por [`identidad::resolver`].
 fn resolver_quien(dir: &std::path::Path, g: &git::Git, ahora: u64) -> git::Paso<identidad::Quien> {
     use std::io::IsTerminal;
+    resolver_quien_con(
+        (dir, g, ahora),
+        plataforma::de_entorno(),
+        std::io::stdin().is_terminal(),
+    )
+}
+
+/// [`resolver_quien`] con unas `credenciales` y un `tty` dados: el camino
+/// confirmado (TASK-245) lo llama con el token leido tras el gesto y
+/// `tty=true`, solo en el proceso que acaba de recibir la confirmacion.
+fn resolver_quien_con(
+    (dir, g, ahora): (&std::path::Path, &git::Git, u64),
+    credenciales: Box<dyn plataforma::Credenciales>,
+    tty: bool,
+) -> git::Paso<identidad::Quien> {
     identidad::resolver(identidad::Entorno {
         dir,
         git: g,
-        tty: std::io::stdin().is_terminal(),
-        credenciales: plataforma::de_entorno(),
+        tty,
+        credenciales,
         ahora,
+    })
+}
+
+/// La confirmacion real de `approve` y `finish` con `--confirmar so`
+/// (TASK-245): la firma del desafio con la clave de `user.signingkey` por el
+/// `ssh-keygen` del sistema, el token de `gh auth token` y quien es por
+/// [`resolver_quien_con`] con terminal. Nada de esto lo elige el entorno.
+fn con_confirmacion<T>(
+    e: &toma::Entorno<'_>,
+    f: impl FnOnce(&presencia::Confirmacion<'_>) -> T,
+) -> T {
+    let firma = presencia::FirmaSsh::del_sistema(e.git, e.dir);
+    let resolver =
+        |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((e.dir, e.git, e.ahora), c, true);
+    let fuente = presencia::GhAuthToken {
+        git: e.git,
+        dir: e.dir,
+    };
+    f(&presencia::Confirmacion {
+        confirmador: &firma,
+        fuente: &fuente,
+        resolver: &resolver,
     })
 }
 

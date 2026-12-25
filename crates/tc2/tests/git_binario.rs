@@ -182,3 +182,47 @@ fn un_hook_en_la_raiz_de_la_unidad_no_corre_con_guardar() {
         "tc2 guardar ejecuto el hook de {libre}\\dev\\null"
     );
 }
+
+/// TASK-245 (decision 2 de Carlos): los hijos de `git` no reciben los
+/// tokens por rol. `tc2 guardar` (que corre el `pre-commit` del proyecto,
+/// TASK-189) con `TC2_TOKEN_*` en el entorno del proceso: el hook corre
+/// (control positivo: vuelca su entorno) y en ese entorno no hay ningun
+/// `TC2_TOKEN_`.
+#[test]
+fn los_hijos_de_git_no_reciben_tokens() {
+    let f = Fixture::nueva("binario-tokens");
+    let (_bare, clon) = f.remoto_y_clon();
+    let g = f.git();
+    let i = git::crear_rama_y_worktree(&g, &clon, "TASK-012", "feature", "tok", "origin/develop");
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    let wt = clon.join(".taskcodetwo/worktrees/TASK-012");
+    let volcado = f.raiz.join("entorno-del-hook.txt");
+    escribir(
+        &clon,
+        ".git/hooks/pre-commit",
+        &format!(
+            "#!/bin/sh\nenv > \"{}\"\n",
+            volcado.to_str().unwrap().replace('\\', "/")
+        ),
+    );
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let ruta = clon.join(".git/hooks/pre-commit");
+        std::fs::set_permissions(ruta, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    escribir(&wt, "a.txt", "a\n");
+    let mut c = comun::orden_tc2();
+    c.current_dir(&wt)
+        .args(["guardar", "feat(TASK-012): a", "a.txt"])
+        .envs(f.entorno());
+    for rol in tc2::plataforma::Rol::TODOS {
+        c.env(rol.variable(), "secreto-de-prueba");
+    }
+    let o = c.output().expect("lanzar tc2");
+    assert_eq!(o.status.code(), Some(0), "{}", texto(&o.stderr));
+    let entorno = std::fs::read_to_string(&volcado).expect("el pre-commit no corrio");
+    assert!(entorno.contains("GIT_"), "{entorno}");
+    assert!(!entorno.contains("TC2_TOKEN_"), "{entorno}");
+    assert!(!entorno.contains("secreto-de-prueba"), "{entorno}");
+}

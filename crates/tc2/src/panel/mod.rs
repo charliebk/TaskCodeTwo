@@ -8,11 +8,16 @@
 //! con [`datos::componer`]. Lee la rama de estado local, sin `fetch`: ningun
 //! paso escribe (ADR F11-1, modo lectura).
 
+pub mod accion;
 pub mod datos;
 mod navegador;
 pub mod servidor;
 mod vivo;
 pub mod web;
+
+/// El azar del panel (`id` y `nonce` de `panel.json`), tambien el `nonce`
+/// del desafio de la confirmacion personal (TASK-245): un solo generador.
+pub(crate) use vivo::aleatorio_hex;
 
 use std::collections::BTreeMap;
 use std::path::Path;

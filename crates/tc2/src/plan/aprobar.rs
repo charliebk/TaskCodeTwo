@@ -61,6 +61,10 @@ pub struct Aprobar {
     modo: &'static str,
     pub(crate) dueno: Dueno,
     roles: RefCell<Option<crate::tarea::Roles>>,
+    /// La version del plan que confirmo la persona (TASK-245, camino
+    /// `--confirmar so`): si el `plan-final.md` que se va a sellar es otro,
+    /// `rechazada motivo=version-cambiada` sin commit.
+    version: Option<String>,
 }
 
 impl Aprobar {
@@ -79,7 +83,17 @@ impl Aprobar {
             modo: Config::suelo().modo_flujo.nombre(),
             dueno: Dueno::default(),
             roles: RefCell::new(None),
+            version: None,
         })
+    }
+
+    /// Solo se aprueba el plan cuya version
+    /// ([`crate::presencia::version_de`], el `Plan-Blob`) es `version`: la
+    /// que se confirmo (TASK-245).
+    #[must_use]
+    pub fn con_version(mut self, version: &str) -> Self {
+        self.version = Some(version.to_owned());
+        self
     }
 
     /// `roles` de la tarea leida en el ultimo intento: la seleccion que
@@ -184,6 +198,18 @@ impl Operacion for Aprobar {
         )?;
         *self.roles.borrow_mut() = Some(t.roles.clone());
         let plan = estado.leer(&p::ruta_plan_final(&self.id))?;
+        if let Some(confirmada) = self.version.as_deref().filter(|_| !t.plan_aprobado) {
+            let actual = crate::presencia::version_de(plan.as_deref());
+            if actual != confirmada {
+                return Err(Fallo::de_tarea(
+                    "version-cambiada",
+                    Mensaje::nuevo(&crate::i18n::catalogo::presencia::VERSION_CAMBIADA)
+                        .con("confirmada", confirmada)
+                        .con("actual", actual),
+                    &self.id,
+                ));
+            }
+        }
         let instante = instante(self.ahora);
         let quien = Aprobacion {
             instante: &instante,

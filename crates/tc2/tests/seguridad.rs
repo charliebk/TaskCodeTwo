@@ -483,7 +483,7 @@ fn la_config_relajada_del_pr_no_cambia_la_politica() {
 /// entrar aqui a proposito: lo que ejecuta contenido del repo pasa por
 /// `proceso::orden_de_shell` (solo `verificar`, con confianza) o por
 /// `Git::comando` (sin hooks).
-const LANZAN_PROCESOS: [(&str, &str); 10] = [
+const LANZAN_PROCESOS: [(&str, &str); 12] = [
     (
         "panel/navegador.rs",
         "abre la URL del panel en el navegador (cmd start, open, xdg-open), sin esperar",
@@ -517,6 +517,14 @@ const LANZAN_PROCESOS: [(&str, &str); 10] = [
     (
         "seleccion/mod.rs",
         "solo en su mod tests: nombre prohibido en el nucleo",
+    ),
+    (
+        "presencia.rs",
+        "TASK-245: ssh-keygen del sistema (firma del desafio) y gh auth token tras el gesto",
+    ),
+    (
+        "panel/accion.rs",
+        "TASK-245: el hijo tc2 --confirmar so de la accion, con el entorno limpio",
     ),
 ];
 

@@ -29,7 +29,7 @@ pub fn orden_de(exe: &Path) -> Command {
     c.env("LC_ALL", "C")
         .env("GIT_TERMINAL_PROMPT", "0")
         .env(tc2::i18n::VARIABLE, "es");
-    for rol in [Rol::Agente, Rol::Revisor, Rol::Persona] {
+    for rol in Rol::TODOS {
         c.env_remove(rol.variable());
         if let Some((id, clave)) = rol.variables_app() {
             c.env_remove(id).env_remove(clave);

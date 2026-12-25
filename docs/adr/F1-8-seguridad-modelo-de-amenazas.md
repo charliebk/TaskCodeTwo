@@ -1333,3 +1333,37 @@ modelo:
 - **Permisos de las Apps.** La App del agente sigue **sin** `workflows`
   (A13): las subidas de `.github/workflows/` las hace la persona. La tabla
   de A13 no cambia.
+
+## Adenda (TASK-245, 2026-12-25) — confirmación personal, A4 y A5
+
+**A4 (clave de firma de la persona).** Pasa a **contenida** cuando la clave
+de firma registrada en GitHub sea solo la `ecdsa-sk` con Windows Hello (D4a
+de F1-6, adenda TASK-245): cada firma, también la del desafío de
+`--confirmar so`, exige el PIN o la huella. **Contenida desde el
+2026-12-25**: Carlos retiró la clave vieja `id_ed25519` como clave de firma
+(paso 7 de la parada 1 de TASK-245) y los `approve` viejos siguen verificados.
+El camino confirmado se niega con una clave sin proteger y la acción del
+panel no lanza nada con ella.
+
+**A5 (token de la persona) sigue abierto.** El token no es la confirmación:
+cualquier proceso del usuario puede ejecutar `gh auth token`. En el camino
+confirmado se lee en el proceso hijo y solo tras el gesto, lo que acorta su
+exposición a segundos en un proceso, pero no la cierra. **El 2026-12-25
+Carlos revocó la autorización de `gh`, que tenía el scope
+`admin:ssh_signing_key`**, para volver a entrar sin él (`--remove-scopes` no
+lo retira): con él, un proceso del usuario podría dar de alta una clave de
+firma propia. Seguimiento: token propio cifrado con Hello y `gh`
+sin token guardado.
+
+**Los hijos de `git` no reciben tokens.** El puerto Git quita del entorno de
+cada `git` las tres `TC2_TOKEN_*` (`Rol::TODOS`): ni `git` ni los hooks de
+la persona (`commit` y `push`, adenda TASK-189) las ven, vengan del panel, de
+la terminal o del vigilante. Test: `los_hijos_de_git_no_reciben_tokens`.
+
+**Límites que no se contienen** (lista completa en la adenda TASK-245 de
+F11-1): las herramientas de navegador y de pantalla del agente pueden pulsar
+el botón del panel y cualquier diálogo de un solo clic (no dan el PIN ni la
+huella); el aviso de Hello no dice qué tarea se confirma, así que un gesto de
+Carlos puede servir a una operación que el agente lanzó a la vez; `Origin`
+es defensa CSRF, no prueba de RR-04; un panel de trabajo no se reutilizará
+nunca por `panel.json` (requisito de la parte c).

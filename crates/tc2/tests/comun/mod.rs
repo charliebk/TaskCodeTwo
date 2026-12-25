@@ -15,6 +15,7 @@ pub mod lanzador;
 pub mod migrado;
 pub mod ops;
 pub mod plataforma;
+pub mod presencia;
 pub mod remoto;
 pub mod tareas;
 pub mod terminar;
