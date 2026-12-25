@@ -1,0 +1,101 @@
+{
+  "version": 3,
+  "tarea": "TASK-245",
+  "pr": 40,
+  "sha": "76bf28e24021fc64c3f6ed2ce9e954645702b8d0",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 3,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 3,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 3 (incremental): 1 nuevos, 0 persisten, 3 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M-R3-1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/presencia.rs",
+        "linea": 14,
+        "descripcion": "La doc asegura que con una -sk cada firma sigue pidiendo el gesto aunque el agente se alcance por la tuberia por defecto; con el servicio ssh-agent parado y deshabilitado (medido en esta maquina) cualquier proceso de la persona puede quedarse con esa tuberia, y entonces el gesto no lo garantiza tc2. No reproducido de punta a punta.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Get-Service ssh-agent: Status Stopped, StartType Disabled; Test-Path \\\\.\\pipe\\openssh-ssh-agent: False",
+            "un proceso de la persona crea un agente en esa tuberia con la clave -sk de user.signingkey",
+            "tc2 approve --confirmar so lanza ssh-keygen -Y sign con el entorno vaciado, que sigue consultando la tuberia por defecto"
+          ],
+          "fallo_esperado": "la firma la produce el agente ajeno con su propio entorno o ayudante, sin que tc2 pueda garantizar el gesto, contra lo que afirma el comentario"
+        }
+      },
+      "ronda": 3,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/presencia.rs",
+        "linea": 394,
+        "descripcion": "SSH_QUITADAS quita SSH_SK_PROVIDER pero no SSH_SK_HELPER: el ssh-keygen del sistema (9.5p2) lanza el ssh-sk-helper que diga esa variable para alta y firma -sk, asi que quien lanza tc2 con una ecdsa-sk suya dada de alta con un ayudante falso obtiene Concedida sin gesto y el token de la persona, contra C3 (misma clase que H1).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "crear falso.cmd que escribe una marca y sale con 1",
+            "$env:SSH_SK_HELPER='<ruta>\\falso.cmd'; C:\\Windows\\System32\\OpenSSH\\ssh-keygen.exe -q -t ecdsa-sk -N '' -f k",
+            "observar que falso.cmd se ejecuta (marca 'invocado') y que no aparece Windows Hello; orden_ssh no quita SSH_SK_HELPER, asi que firmar lo hereda igual"
+          ],
+          "fallo_esperado": "ssh-keygen ejecuta el ayudante elegido por el entorno de quien lanza la orden: un ayudante que hace de autenticador por software firma el desafio con el bit de presencia y -Y verify da Concedida sin el gesto de la persona"
+        }
+      },
+      "ronda": 2,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H6",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/presencia.rs",
+        "linea": 455,
+        "descripcion": "Ningun test fija que firmar lance ssh-keygen por orden_ssh: volver a Command::new deja heredar askpass, agente y ayudante FIDO y todo sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "    let mut c = orden_ssh(programa);",
+          "mutacion": "    let mut c = Command::new(programa);",
+          "test": "los_ssh_de_la_confirmacion_no_heredan_askpass_y_solo_vale_fido"
+        }
+      },
+      "ronda": 2,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 819,
+        "descripcion": "El tty=true del resolver real del camino confirmado no lo fija ningun test (los tests usan un resolver doble); con false el camino confirmado dejaria de funcionar sin que nada salga rojo.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((e.dir, e.git, e.ahora), c, true);",
+          "mutacion": "        |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((e.dir, e.git, e.ahora), c, false);",
+          "test": "t1_2_con_confirmacion_y_persona_sale_un_commit (usa un resolver doble; falta un test por lib.rs)"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    }
+  ],
+  "origen": "local"
+}
