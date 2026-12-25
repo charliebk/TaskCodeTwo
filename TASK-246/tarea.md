@@ -6,15 +6,15 @@ tipo: "feature"
 sprint: 11
 etiquetas: ["panel", "seguridad"]
 complejidad: "alta"
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-246-f11-9c-lote-de-aprobar-y-cerrar-por-post"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-testing", "taskcodetwo:brainstorm-unificador"], reglas: ["M06", "S02", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-testing", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M06"], senales: ["puertas-seguridad:etiqueta:seguridad"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
   calculada: "2026-12-21T19:36:38Z"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-21"
-actualizado: "2026-12-21"
+actualizado: "2026-12-25"
 dependencias: ["TASK-245"]
 ---
 ## Objetivo
@@ -52,3 +52,4 @@ Parte c de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Tro
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
+| 2026-12-25T19:51:15Z | plan | automatico | agente | 0.1.0-rc.1 |
