@@ -7,21 +7,21 @@ sprint: 11
 etiquetas: ["panel", "seguridad"]
 complejidad: "alta"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-246-f11-9c-lote-de-aprobar-y-cerrar-por-post"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-testing", "taskcodetwo:brainstorm-unificador"], reglas: ["M06", "S02", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-testing", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "opus", skills: [], regla: null, reglas: ["M06"], senales: ["puertas-seguridad:etiqueta:seguridad"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-21T19:36:38Z"
-  nivel: "repo"
-  n: 252
-  por_fase: {implementacion: [45, 67], rondas: [0, 43], cierre: [37, 63]}
-  total: [96, 146]
+  calculada: "2026-12-25T21:14:59Z"
+  nivel: "carril"
+  n: 16
+  por_fase: {implementacion: [72, 135], rondas: [0, 0], cierre: [54, 91]}
+  total: [131, 213]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ Parte c de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Tro
 |---|---|---|---|---|
 | 2026-12-25T19:51:15Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-25T20:02:37Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-25T21:14:59Z | start | automatico | agente | 0.1.0-rc.1 |
