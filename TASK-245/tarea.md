@@ -54,6 +54,10 @@ Parte b de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Tro
 - 4D ronda 2 — 535b0765: helper buscado (ejecutar_con_limite, TOKENS_GH subida a presencia, rechazo_de, Rol::TODOS), usos buscados (todos los Command::new de presencia.rs por orden_ssh salvo gh; comprobaciones de proteccion unificadas en veredicto_de_proteccion; QUITADAS de accion eliminada), criterios citados (H1 = decision 1 y C3, H2 = C1/C2, H3 documentado sin forzar con su mutante vivo), 6 tests mutados
 - 4D ronda 3 — 76bf28e2: helper buscado (orden_ssh como unico constructor de ssh-keygen y ssh-add, SSH_QUITADAS unica lista del panel, SSH_KEYGEN_SISTEMA como modelo de PROGRAMDATA_SISTEMA, Fixture::clave_ssh), usos buscados (los 4 lanzamientos de presencia.rs pasan por orden_ssh; SSH_QUITADAS solo en accion::quitada; lecturas de entorno frente al guard), criterios citados (H5 = C3 y decision 1, H6 = cobertura de firmar, adenda F11-1), 5 tests mutados
 
+## Rondas extra
+
+- Ronda 3: autorizada por Carlos el 2026-12-25 (RF-33, salida ronda-extra; la ronda 3 cierra H5 y H6 y deja solo MENOR abiertos)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
