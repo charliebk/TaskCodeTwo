@@ -50,6 +50,10 @@ Corregir las fricciones 37 a 41 de la lista de hallazgos para la 210, encontrada
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 100c593c: helper buscado (politica_efectiva extraida de auto, reutilizacion_rellena pub(crate), con_aviso, comun::remoto::editar en seguridad.rs), usos buscados (exige_plan de auto, panel y lote; usos de start sobre en-diseno en tests; textos de identidad y ronda-repetida), criterios citados (criterios 1-5 y fases del plan), 18 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
