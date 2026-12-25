@@ -8,14 +8,25 @@
 //! falle no para nada). Seguridad: `Host` y `Origin` propios, token canjeado
 //! por una cookie por puerto, solo `GET`/`HEAD`, y las cabeceras de la CSP.
 //! Nada de lo que sirve escribe en el repo.
+//!
+//! Modo trabajo (`tc2 panel --trabajo`, TASK-246; adenda TASK-246 del ADR
+//! F11-1): ademas, `POST /api/v1/trabajos` lanza un lote de `approve`
+//! ([`super::trabajo`]) y `GET /api/v1/trabajos/<id>` lo consulta. Todo
+//! metodo que no es `GET`/`HEAD` exige `Origin` propio (403, defensa CSRF:
+//! no prueba que sea la persona) y un `POST` lleva un cuerpo JSON de como
+//! mucho [`MAX_CUERPO`] con `Content-Length`. En modo trabajo no se escribe
+//! `panel.json` ni el token en ningun fichero y no se reutiliza un panel
+//! vivo: la URL solo sale por la terminal de quien lo lanza.
 
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
+use super::accion::{Verbo, Vista};
+use super::trabajo::{EjecutorReal, Lanzado, Trabajos};
 use super::{NOMBRE, datos, navegador, panel_de, vivo, web};
 use crate::Salida;
 use crate::contrato::{Informe, Resultado};
@@ -38,6 +49,13 @@ const ESPERA_ESCRITURA: Duration = Duration::from_secs(10);
 const MAX_CABECERA: usize = 16 * 1024;
 /// Conexiones atendidas a la vez; las demas se cierran.
 const MAX_CONEXIONES: usize = 64;
+/// Tope del cuerpo de un `POST` (un lote de 5 cabe de sobra; TASK-246).
+pub const MAX_CUERPO: usize = 8 * 1024;
+/// Plazo total de una peticion entera, cabecera y cuerpo (frente a un
+/// emisor lento; TASK-246).
+const PLAZO_PETICION: Duration = Duration::from_secs(10);
+/// Ruta del lote de `approve` en modo trabajo.
+const RUTA_TRABAJOS: &str = "/api/v1/trabajos";
 
 /// Opciones de `tc2 panel` sin `--json`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -46,6 +64,8 @@ pub struct Opciones {
     pub puerto: Option<u16>,
     /// `--sin-navegador`.
     pub sin_navegador: bool,
+    /// `--trabajo` (TASK-246): admite el lote de `approve` por POST.
+    pub trabajo: bool,
 }
 
 /// Lo que comparten los hilos del servidor.
@@ -55,12 +75,18 @@ struct Contexto {
     nonce: String,
     id: String,
     dir: PathBuf,
+    /// En modo trabajo, el hueco de trabajos; en lectura, `None`.
+    trabajos: Option<Arc<Trabajos>>,
+    /// Si el proyecto es de la 0.16 (sin rama de estado: no hay lote).
+    formato_016: bool,
 }
 
 struct Peticion {
     metodo: String,
     objetivo: String,
     cabeceras: Vec<(String, String)>,
+    /// El cuerpo, si vino `Content-Length`.
+    cuerpo: Option<Vec<u8>>,
 }
 
 impl Peticion {
@@ -137,17 +163,19 @@ fn abrir_navegador(url: &str, idioma: Idioma) {
 /// cuanto el puerto esta abierto, no al final.
 pub fn arrancar(op: Opciones, idioma: Idioma, dir: &Path, g: &Git) -> Salida {
     // Un directorio sin proyecto de tc2 falla aqui, antes de crear nada.
-    if let Err(i) = fuente::abrir(g, dir) {
-        return i.renombrado(NOMBRE).salida_en(false, idioma);
-    }
+    let formato_016 = match fuente::abrir(g, dir) {
+        Ok(a) => a.origen != fuente::Origen::Rama20,
+        Err(i) => return i.renombrado(NOMBRE).salida_en(false, idioma),
+    };
     let comun = match git::estado::dir_comun(g, dir, NOMBRE) {
         Ok(c) => c,
         Err(i) => return i.salida_en(false, idioma),
     };
     let id = vivo::id_de(&comun);
 
-    if let Some(v) =
-        vivo::confirmado(&comun, &id).filter(|v| op.puerto.is_none_or(|p| p == v.puerto))
+    // Un panel de trabajo nunca reutiliza uno vivo (adenda TASK-245).
+    if let Some(v) = vivo::confirmado(&comun, &id)
+        .filter(|v| !op.trabajo && op.puerto.is_none_or(|p| p == v.puerto))
     {
         let m = Mensaje::nuevo(&txt::REUSADO).con("url", v.url.as_str());
         escribir_linea(&m.texto(idioma), false);
@@ -194,7 +222,11 @@ pub fn arrancar(op: Opciones, idioma: Idioma, dir: &Path, g: &Git) -> Salida {
         modo: datos::MODO_LECTURA.to_owned(),
         arranque: crate::fecha::instante(crate::fecha::ahora()),
     };
-    if let Err(e) = vivo::escribir(&comun, &ficha) {
+    // En modo trabajo el token no va a ningun fichero (riesgos R9 y C1.6 de
+    // TASK-246): ni `panel.json` ni otro.
+    if !op.trabajo
+        && let Err(e) = vivo::escribir(&comun, &ficha)
+    {
         let m = Mensaje::nuevo(&txt::VIVO_NO_ESCRITO).con("error", e.to_string());
         escribir_linea(&m.texto(idioma), true);
     }
@@ -213,10 +245,18 @@ pub fn arrancar(op: Opciones, idioma: Idioma, dir: &Path, g: &Git) -> Salida {
         nonce: nonce.clone(),
         id,
         dir: dir.to_path_buf(),
+        trabajos: op.trabajo.then(|| {
+            Trabajos::nuevos(Arc::new(EjecutorReal {
+                dir: dir.to_path_buf(),
+            }))
+        }),
+        formato_016,
     });
     servir(&listener, &ctx, &parar);
 
-    vivo::borrar_si_es_mio(&comun, &nonce);
+    if !op.trabajo {
+        vivo::borrar_si_es_mio(&comun, &nonce);
+    }
     Salida {
         codigo: Resultado::Ok.codigo(),
         stdout: String::new(),
@@ -296,9 +336,23 @@ fn atender(mut s: TcpStream, ctx: &Contexto, g: &Git) {
     let _ = s.shutdown(Shutdown::Write);
 }
 
-/// Lee la linea y las cabeceras; `Err(None)` si la conexion se cierra o se
-/// agota sin mandar una peticion entera.
+/// Lee la linea, las cabeceras y, con `Content-Length`, el cuerpo (como
+/// mucho [`MAX_CUERPO`]: si no, 413; con `Transfer-Encoding`, 400), todo en
+/// [`PLAZO_PETICION`]; `Err(None)` si la conexion se cierra o se agota sin
+/// mandar una peticion entera.
 fn leer_peticion(s: &mut TcpStream) -> Result<Peticion, Option<Respuesta>> {
+    let limite = Instant::now() + PLAZO_PETICION;
+    let leer = |s: &mut TcpStream, buf: &mut [u8]| -> Option<usize> {
+        let resto = limite.saturating_duration_since(Instant::now());
+        if resto.is_zero() {
+            return None;
+        }
+        let _ = s.set_read_timeout(Some(resto.min(ESPERA_LECTURA)));
+        match s.read(buf) {
+            Ok(0) | Err(_) => None,
+            Ok(n) => Some(n),
+        }
+    };
     let mut buf = Vec::new();
     let mut trozo = [0u8; 2048];
     let fin = loop {
@@ -311,10 +365,8 @@ fn leer_peticion(s: &mut TcpStream) -> Result<Peticion, Option<Respuesta>> {
                 "Request Header Fields Too Large",
             )));
         }
-        match s.read(&mut trozo) {
-            Ok(0) | Err(_) => return Err(None),
-            Ok(n) => buf.extend_from_slice(&trozo[..n]),
-        }
+        let n = leer(s, &mut trozo).ok_or(None)?;
+        buf.extend_from_slice(&trozo[..n]);
     };
     let cabeza = String::from_utf8_lossy(&buf[..fin]).into_owned();
     let mut lineas = cabeza.split("\r\n");
@@ -328,17 +380,43 @@ fn leer_peticion(s: &mut TcpStream) -> Result<Peticion, Option<Respuesta>> {
     if !version.starts_with("HTTP/1.") || partes.next().is_some() {
         return mala();
     }
-    let cabeceras = lineas
+    let cabeceras: Vec<(String, String)> = lineas
         .filter_map(|l| l.split_once(':'))
         .map(|(k, v)| (k.trim().to_ascii_lowercase(), v.trim().to_owned()))
         .collect();
+    let de = |nombre: &str| cabeceras.iter().filter(|(k, _)| k == nombre).count();
+    if de("transfer-encoding") > 0 || de("content-length") > 1 {
+        return mala();
+    }
+    let largo = match cabeceras.iter().find(|(k, _)| k == "content-length") {
+        None => None,
+        Some((_, v)) => match v.parse::<usize>() {
+            Ok(n) if n > MAX_CUERPO => {
+                return Err(Some(Respuesta::error(413, "Content Too Large")));
+            }
+            Ok(n) => Some(n),
+            Err(_) => return mala(),
+        },
+    };
+    let cuerpo = match largo {
+        None => None,
+        Some(n) => {
+            let mut c = buf[fin + 4..].to_vec();
+            while c.len() < n {
+                let k = leer(s, &mut trozo).ok_or(None)?;
+                c.extend_from_slice(&trozo[..k]);
+            }
+            c.truncate(n);
+            Some(c)
+        }
+    };
     Ok(Peticion {
         metodo: metodo.to_owned(),
         objetivo: objetivo.to_owned(),
         cabeceras,
+        cuerpo,
     })
 }
-
 fn escribir_respuesta(s: &mut TcpStream, r: &Respuesta, es_head: bool) -> std::io::Result<()> {
     let mut cabeza = format!(
         "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nContent-Security-Policy: default-src 'self'\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\n",
@@ -406,22 +484,36 @@ fn autorizada(ctx: &Contexto, p: &Peticion) -> bool {
     })
 }
 
+/// Orden de las comprobaciones (TASK-246): `Host` (421); `Origin` ajeno, o
+/// sin `Origin` en todo metodo que no es `GET`/`HEAD` (403, defensa CSRF y
+/// de DNS rebinding: un `curl` con el `Origin` falsificado pasa esta capa,
+/// no prueba que sea la persona); metodo o ruta (405); token (401).
 fn responder(ctx: &Contexto, g: &Git, p: &Peticion) -> Respuesta {
     if !host_valido(p.cabecera("host"), ctx.puerto) {
         return Respuesta::error(421, "Misdirected Request");
     }
-    if p.cabecera("origin")
-        .is_some_and(|o| !origin_valido(o, ctx.puerto))
-    {
-        return Respuesta::error(403, "Forbidden");
-    }
-    if p.metodo != "GET" && p.metodo != "HEAD" {
-        return Respuesta::error(405, "Method Not Allowed").con_cabecera("Allow", "GET, HEAD");
+    let lee = p.metodo == "GET" || p.metodo == "HEAD";
+    match p.cabecera("origin") {
+        Some(o) if !origin_valido(o, ctx.puerto) => return Respuesta::error(403, "Forbidden"),
+        None if !lee => return Respuesta::error(403, "Forbidden"),
+        _ => {}
     }
     let (ruta, consulta) = p
         .objetivo
         .split_once('?')
         .unwrap_or((p.objetivo.as_str(), ""));
+    if !lee {
+        return match (&ctx.trabajos, p.metodo.as_str(), ruta) {
+            (Some(t), "POST", RUTA_TRABAJOS) if autorizada(ctx, p) => post_trabajo(ctx, t, p),
+            (Some(_), "POST", RUTA_TRABAJOS) => Respuesta::error(401, "Unauthorized"),
+            (Some(_), _, _) => {
+                Respuesta::error(405, "Method Not Allowed").con_cabecera("Allow", "GET, HEAD, POST")
+            }
+            (None, _, _) => {
+                Respuesta::error(405, "Method Not Allowed").con_cabecera("Allow", "GET, HEAD")
+            }
+        };
+    }
     // El token de la URL se canjea por la cookie y se redirige: asi no queda
     // en el historial ni en `Referer`.
     if ruta == "/"
@@ -448,15 +540,228 @@ fn responder(ctx: &Contexto, g: &Git, p: &Peticion) -> Respuesta {
             Respuesta::nueva(200, "OK", web::JSON, cuerpo.to_string().into_bytes())
         }
         "/api/v1/panel" => match panel_de(g, &ctx.dir, crate::fecha::ahora()) {
-            Ok(panel) => match serde_json::to_vec(&panel) {
-                Ok(c) => Respuesta::nueva(200, "OK", web::JSON, c),
-                Err(_) => Respuesta::error(500, "Internal Server Error"),
-            },
+            Ok(mut panel) => {
+                if ctx.trabajos.is_some() {
+                    panel.modo = datos::MODO_TRABAJO;
+                }
+                match serde_json::to_vec(&panel) {
+                    Ok(c) => Respuesta::nueva(200, "OK", web::JSON, c),
+                    Err(_) => Respuesta::error(500, "Internal Server Error"),
+                }
+            }
             Err(_) => Respuesta::error(500, "Internal Server Error"),
         },
-        _ => match web::buscar(ruta) {
-            Some((_, bytes, mime)) => Respuesta::nueva(200, "OK", mime, bytes.to_vec()),
-            None => Respuesta::error(404, "Not Found"),
-        },
+        _ => {
+            if let (Some(t), Some(id)) = (
+                &ctx.trabajos,
+                ruta.strip_prefix(RUTA_TRABAJOS)
+                    .and_then(|r| r.strip_prefix('/')),
+            ) {
+                return match t.consultar(id).map(|x| serde_json::to_vec(&x)) {
+                    Some(Ok(c)) => Respuesta::nueva(200, "OK", web::JSON, c),
+                    Some(Err(_)) => Respuesta::error(500, "Internal Server Error"),
+                    None => Respuesta::error(404, "Not Found"),
+                };
+            }
+            match web::buscar(ruta) {
+                Some((_, bytes, mime)) => Respuesta::nueva(200, "OK", mime, bytes.to_vec()),
+                None => Respuesta::error(404, "Not Found"),
+            }
+        }
+    }
+}
+
+/// Error de un `POST` con un `motivo` estable en JSON.
+fn error_json(estado: u16, texto: &'static str, motivo: &str) -> Respuesta {
+    let cuerpo = serde_json::json!({ "error": motivo })
+        .to_string()
+        .into_bytes();
+    Respuesta::nueva(estado, texto, web::JSON, cuerpo)
+}
+
+/// Cuerpo de `POST /api/v1/trabajos`.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Pedido {
+    verbo: String,
+    tareas: Vec<PedidoTarea>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PedidoTarea {
+    id: String,
+    version: String,
+}
+
+/// `POST /api/v1/trabajos` con `{"verbo":"approve","tareas":[{"id","version"}]}`:
+/// 202 con el id del trabajo y los dialogos que vera la persona (1 + N), o
+/// 415 (no JSON), 411 (sin `Content-Length`), 400 (cuerpo malo, verbo que
+/// no es `approve`, sin tareas o mas de [`crate::presencia::MAX_LOTE`],
+/// proyecto de la 0.16) o 409 (otro trabajo en curso). Lo demas lo valida
+/// la accion antes de lanzar y lo dice el trabajo.
+fn post_trabajo(ctx: &Contexto, t: &Arc<Trabajos>, p: &Peticion) -> Respuesta {
+    let json = p.cabecera("content-type").is_some_and(|c| {
+        c.split(';')
+            .next()
+            .is_some_and(|m| m.trim().eq_ignore_ascii_case("application/json"))
+    });
+    if !json {
+        return Respuesta::error(415, "Unsupported Media Type");
+    }
+    let Some(cuerpo) = &p.cuerpo else {
+        return Respuesta::error(411, "Length Required");
+    };
+    if ctx.formato_016 {
+        return error_json(400, "Bad Request", "formato-016");
+    }
+    let Ok(pedido) = serde_json::from_slice::<Pedido>(cuerpo) else {
+        return error_json(400, "Bad Request", "cuerpo-invalido");
+    };
+    // Solo `approve` (decision por defecto 1 de TASK-246): `finish` no entra
+    // en el lote.
+    if pedido.verbo != Verbo::Approve.orden() {
+        return error_json(400, "Bad Request", "verbo-invalido");
+    }
+    if pedido.tareas.is_empty() || pedido.tareas.len() > crate::presencia::MAX_LOTE {
+        return error_json(400, "Bad Request", "tareas-invalidas");
+    }
+    let vistas = pedido
+        .tareas
+        .into_iter()
+        .map(|x| Vista {
+            id: x.id,
+            version: x.version,
+        })
+        .collect();
+    match t.lanzar(Verbo::Approve, vistas) {
+        Lanzado::Aceptado { id, dialogos } => {
+            let cuerpo = serde_json::json!({ "trabajo": id, "dialogos_esperados": dialogos });
+            Respuesta::nueva(202, "Accepted", web::JSON, cuerpo.to_string().into_bytes())
+        }
+        Lanzado::Ocupado => error_json(409, "Conflict", "ocupado"),
+        Lanzado::SinAzar => Respuesta::error(500, "Internal Server Error"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::contrato::Informe;
+    use crate::panel::trabajo::Ejecutor;
+    use std::sync::Mutex;
+
+    /// Doble de [`Ejecutor`] que apunta cada lote y contesta en el acto.
+    #[derive(Default)]
+    struct Apunta(Mutex<Vec<Vec<Vista>>>);
+
+    impl Ejecutor for Apunta {
+        fn ejecutar(&self, _: Verbo, vistas: &[Vista]) -> Result<Vec<String>, Informe> {
+            self.0
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .push(vistas.to_vec());
+            Ok(vec!["approve ok id=TASK-001 commit=abc".to_owned()])
+        }
+    }
+
+    const PUERTO: u16 = 4321;
+    const TOKEN: &str = "token-de-prueba";
+
+    fn contexto(e: Arc<Apunta>, trabajo: bool) -> Contexto {
+        Contexto {
+            puerto: PUERTO,
+            token: TOKEN.to_owned(),
+            nonce: "n".to_owned(),
+            id: "i".to_owned(),
+            dir: std::env::temp_dir(),
+            trabajos: trabajo.then(|| Trabajos::nuevos(e)),
+            formato_016: false,
+        }
+    }
+
+    /// Un `POST` a `ruta` con `Host` propio, el token bueno, cuerpo JSON
+    /// valido y `origin` (si lo hay).
+    fn post(ruta: &str, origin: Option<&str>) -> Peticion {
+        let cuerpo = format!(
+            r#"{{"verbo":"approve","tareas":[{{"id":"TASK-001","version":"{}"}}]}}"#,
+            "ab".repeat(20)
+        );
+        let mut cabeceras = vec![
+            ("host".to_owned(), format!("127.0.0.1:{PUERTO}")),
+            ("authorization".to_owned(), format!("Bearer {TOKEN}")),
+            ("content-type".to_owned(), "application/json".to_owned()),
+            ("content-length".to_owned(), cuerpo.len().to_string()),
+        ];
+        if let Some(o) = origin {
+            cabeceras.push(("origin".to_owned(), o.to_owned()));
+        }
+        Peticion {
+            metodo: "POST".to_owned(),
+            objetivo: ruta.to_owned(),
+            cabeceras,
+            cuerpo: Some(cuerpo.into_bytes()),
+        }
+    }
+
+    /// P1.1 (criterio 1 de TASK-246, defensa CSRF): en modo trabajo, todo
+    /// `POST` a cada ruta POST declarada, con `Host` propio, token bueno y
+    /// cuerpo valido, da **exactamente** 403 sin `Origin`, con `Origin:
+    /// null`, con uno ajeno y con el de otro puerto de `127.0.0.1`, y no
+    /// llega a lanzar nada. Control positivo: con el `Origin` propio, 202 y
+    /// un lote al ejecutor. En modo lectura, un `POST` con `Origin` propio
+    /// sigue siendo 405. `Origin` no prueba que sea la persona: un proceso
+    /// local lo falsifica (adenda TASK-246).
+    #[test]
+    fn post_sin_origin_da_403_y_no_lanza_nada() {
+        let e = Arc::new(Apunta::default());
+        let ctx = contexto(e.clone(), true);
+        let g = Git::nuevo();
+        let otro = format!("http://127.0.0.1:{}", PUERTO + 1);
+        for ruta in [RUTA_TRABAJOS] {
+            for origin in [
+                None,
+                Some("null"),
+                Some("http://evil.example"),
+                Some(otro.as_str()),
+            ] {
+                let r = responder(&ctx, &g, &post(ruta, origin));
+                assert_eq!(r.estado, 403, "{ruta} {origin:?}");
+            }
+        }
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(
+            e.0.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .is_empty()
+        );
+
+        let propio = format!("http://127.0.0.1:{PUERTO}");
+        let r = responder(&ctx, &g, &post(RUTA_TRABAJOS, Some(&propio)));
+        assert_eq!(r.estado, 202, "{}", String::from_utf8_lossy(&r.cuerpo));
+        let v: serde_json::Value = serde_json::from_slice(&r.cuerpo).unwrap_or_default();
+        assert_eq!(v["dialogos_esperados"], 2);
+        let limite = std::time::Instant::now() + Duration::from_secs(10);
+        while e
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .is_empty()
+            && std::time::Instant::now() < limite
+        {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(
+            e.0.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .len(),
+            1
+        );
+
+        let lectura = contexto(Arc::new(Apunta::default()), false);
+        let r = responder(&lectura, &g, &post(RUTA_TRABAJOS, Some(&propio)));
+        assert_eq!(r.estado, 405);
+        let r = responder(&lectura, &g, &post(RUTA_TRABAJOS, None));
+        assert_eq!(r.estado, 403);
     }
 }

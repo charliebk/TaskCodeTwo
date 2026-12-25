@@ -717,11 +717,16 @@ fn panel_con_argumentos_que_no_son_suyos_es_uso() {
         (vec!["panel", "--puerto"], "puerto-sin-valor"),
         (vec!["panel", "--puerto", "abc"], "puerto-invalido"),
         (vec!["panel", "--puerto", "70000"], "puerto-invalido"),
+        // TASK-246: `--trabajo` es del servidor, no de `--json`.
+        (vec!["panel", "--json", "--trabajo"], "argumentos-de-mas"),
     ] {
         let (c, out, err) = correr(&repo, f.entorno(), &args);
         assert_eq!(c, Some(2), "{args:?}: {out}{err}");
         assert!(out.contains(motivo), "{args:?}: {out}");
-        assert!(format!("{out}{err}").contains("panel [--json] [--puerto N]"));
+        assert!(
+            format!("{out}{err}")
+                .contains("panel [--json] [--puerto N] [--sin-navegador] [--trabajo]")
+        );
     }
 }
 /// `generado.develop` cae a `HEAD` cuando no hay `develop` (ADR: «develop (o

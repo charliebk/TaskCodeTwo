@@ -174,13 +174,15 @@ fn puertas_de(
     puertas
 }
 
-/// Lee `--puerto N` y `--sin-navegador`; lo demas es `uso`.
+/// Lee `--puerto N`, `--sin-navegador` y `--trabajo` (TASK-246); lo demas
+/// es `uso`.
 fn opciones(args: &[String]) -> Result<servidor::Opciones, &'static str> {
     let mut op = servidor::Opciones::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--sin-navegador" => op.sin_navegador = true,
+            "--trabajo" => op.trabajo = true,
             "--puerto" => {
                 let n = it.next().ok_or("puerto-sin-valor")?;
                 op.puerto = Some(n.parse::<u16>().map_err(|_| "puerto-invalido")?);

@@ -206,6 +206,16 @@ impl Servidor {
         pedir(self.puerto, metodo, ruta, cabeceras)
     }
 
+    fn pedir_con(
+        &self,
+        metodo: &str,
+        ruta: &str,
+        cabeceras: &[(&str, &str)],
+        cuerpo: &str,
+    ) -> Respuesta {
+        pedir_con(self.puerto, metodo, ruta, cabeceras, Some(cuerpo))
+    }
+
     /// `GET` con el token en `Authorization: Bearer`.
     fn con_token(&self, ruta: &str) -> Respuesta {
         let b = format!("Bearer {}", self.token);
@@ -248,6 +258,17 @@ impl Respuesta {
 /// Una peticion cruda a 127.0.0.1:`puerto`; el `Host` es el propio salvo que
 /// `cabeceras` ponga otro. Si en 3 s no hay respuesta entera, falla.
 fn pedir(puerto: u16, metodo: &str, ruta: &str, cabeceras: &[(&str, &str)]) -> Respuesta {
+    pedir_con(puerto, metodo, ruta, cabeceras, None)
+}
+
+/// [`pedir`] con `cuerpo` (y su `Content-Length`), si lo hay (TASK-246).
+fn pedir_con(
+    puerto: u16,
+    metodo: &str,
+    ruta: &str,
+    cabeceras: &[(&str, &str)],
+    cuerpo: Option<&str>,
+) -> Respuesta {
     let mut s = conectar(puerto);
     s.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
     let mut p = format!("{metodo} {ruta} HTTP/1.1\r\n");
@@ -260,7 +281,13 @@ fn pedir(puerto: u16, metodo: &str, ruta: &str, cabeceras: &[(&str, &str)]) -> R
     for (k, v) in cabeceras {
         p.push_str(&format!("{k}: {v}\r\n"));
     }
+    if let Some(c) = cuerpo {
+        p.push_str(&format!("Content-Length: {}\r\n", c.len()));
+    }
     p.push_str("\r\n");
+    if let Some(c) = cuerpo {
+        p.push_str(c);
+    }
     s.write_all(p.as_bytes()).unwrap();
     let mut crudo = Vec::new();
     s.read_to_end(&mut crudo)
@@ -598,16 +625,23 @@ fn origin_ajeno_se_rechaza() {
     assert_eq!(r.estado, 200, "{r:?}");
 }
 
-/// Solo `GET` y `HEAD`: el resto da 405 con `Allow`; `HEAD` no lleva cuerpo.
+/// Solo `GET` y `HEAD` en modo lectura: el resto, con el `Origin` propio, da
+/// 405 con `Allow` (tambien un `POST` a la ruta del lote, TASK-246); sin
+/// `Origin`, 403 antes de mirar el metodo. `HEAD` no lleva cuerpo.
 #[test]
 fn solo_get_y_head() {
     let f = Fixture::nueva("panel-srv-metodos");
     let s = Servidor::arrancar(&f, &proyecto(&f, "uno"), &["--sin-navegador"], &[]);
     let bearer = format!("Bearer {}", s.token);
+    let propio = format!("http://127.0.0.1:{}", s.puerto);
     for m in ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"] {
+        for ruta in ["/api/v1/panel", "/api/v1/trabajos"] {
+            let r = s.pedir(m, ruta, &[("Authorization", &bearer), ("Origin", &propio)]);
+            assert_eq!(r.estado, 405, "{m} {ruta}: {r:?}");
+            assert_eq!(r.cabecera("allow"), Some("GET, HEAD"), "{m}");
+        }
         let r = s.pedir(m, "/api/v1/panel", &[("Authorization", &bearer)]);
-        assert_eq!(r.estado, 405, "{m}: {r:?}");
-        assert_eq!(r.cabecera("allow"), Some("GET, HEAD"), "{m}");
+        assert_eq!(r.estado, 403, "{m} sin Origin: {r:?}");
     }
     let r = s.pedir("HEAD", "/api/v1/salud", &[("Authorization", &bearer)]);
     assert_eq!(r.estado, 200, "{r:?}");
@@ -708,7 +742,19 @@ fn toda_respuesta_lleva_csp_nosniff_y_el_mime_cerrado() {
             "text/plain; charset=utf-8",
         ),
         (s.pedir("GET", "/", &[]), 401, "text/plain; charset=utf-8"),
-        (s.pedir("POST", "/", &c), 405, "text/plain; charset=utf-8"),
+        (
+            s.pedir(
+                "POST",
+                "/",
+                &[
+                    ("Cookie", cookie.as_str()),
+                    ("Origin", &format!("http://127.0.0.1:{}", s.puerto)),
+                ],
+            ),
+            405,
+            "text/plain; charset=utf-8",
+        ),
+        (s.pedir("POST", "/", &c), 403, "text/plain; charset=utf-8"),
         (
             s.pedir("GET", "/", &[("Host", "x")]),
             421,
@@ -747,4 +793,107 @@ fn toda_respuesta_lleva_csp_nosniff_y_el_mime_cerrado() {
         let r = s.pedir("GET", ruta, &c);
         assert_eq!(carga_externa(&r.cuerpo), None, "{ruta}");
     }
+}
+
+// ---------------------------------------------------------------- TASK-246
+
+/// P1.2 (criterio 1 de TASK-246) con el servidor real en modo trabajo
+/// (`tc2 panel --trabajo`): no deja `panel.json` (el token solo sale por la
+/// terminal); un `POST` como el de `curl`, sin `Origin`, da 403 con la CSP y
+/// las refs del repo iguales. Control positivo: con el `Origin` propio, 202
+/// con `dialogos_esperados`, y el trabajo, consultado hasta que termina, sale
+/// `rechazada` con el motivo del canario de la clave desechable (nunca se
+/// llega a Windows Hello: la configuracion de git esta aislada y la clave de
+/// firma no es FIDO) y las refs siguen iguales. `finish` no entra en el lote
+/// (400) y la API dice `modo: trabajo`.
+#[test]
+fn post_como_curl_da_403_con_el_servidor_real() {
+    let f = Fixture::nueva("panel-srv-trabajo");
+    let repo = proyecto(&f, "uno");
+    let clave = f.clave_ssh();
+    let s = Servidor::arrancar(
+        &f,
+        &repo,
+        &["--sin-navegador", "--trabajo"],
+        &[
+            ("GIT_CONFIG_COUNT", Path::new("2")),
+            ("GIT_CONFIG_KEY_0", Path::new("gpg.format")),
+            ("GIT_CONFIG_VALUE_0", Path::new("ssh")),
+            ("GIT_CONFIG_KEY_1", Path::new("user.signingkey")),
+            ("GIT_CONFIG_VALUE_1", &clave),
+        ],
+    );
+    assert_eq!(s.token.len(), 64, "{}", s.url);
+    assert!(!s.panel_json(&repo).exists(), "modo trabajo sin panel.json");
+    let refs = || f.crudo(&repo, &["for-each-ref"]);
+    let antes = refs();
+    let bearer = format!("Bearer {}", s.token);
+    let cuerpo = format!(
+        r#"{{"verbo":"approve","tareas":[{{"id":"TASK-001","version":"{}"}}]}}"#,
+        "ab".repeat(20)
+    );
+    let json = ("Content-Type", "application/json");
+    let r = s.pedir_con(
+        "POST",
+        "/api/v1/trabajos",
+        &[("Authorization", &bearer), json],
+        &cuerpo,
+    );
+    assert_eq!(r.estado, 403, "{r:?}");
+    assert_eq!(
+        r.cabecera("content-security-policy"),
+        Some("default-src 'self'")
+    );
+    assert_eq!(refs(), antes);
+
+    let propio = format!("http://127.0.0.1:{}", s.puerto);
+    let con = [
+        ("Authorization", bearer.as_str()),
+        json,
+        ("Origin", propio.as_str()),
+    ];
+    let r = s.pedir_con(
+        "POST",
+        "/api/v1/trabajos",
+        &con,
+        &cuerpo.replace("approve", "finish"),
+    );
+    assert_eq!(r.estado, 400, "{r:?}");
+    let r = s.pedir_con("POST", "/api/v1/trabajos", &con, &cuerpo);
+    assert_eq!(r.estado, 202, "{r:?}");
+    assert_eq!(
+        r.cabecera("content-security-policy"),
+        Some("default-src 'self'")
+    );
+    let v: serde_json::Value = serde_json::from_str(&r.cuerpo).unwrap();
+    assert_eq!(v["dialogos_esperados"], 2, "{v}");
+    let id = v["trabajo"].as_str().unwrap().to_owned();
+    let limite = Instant::now() + Duration::from_secs(60);
+    let t = loop {
+        let r = s.con_token(&format!("/api/v1/trabajos/{id}"));
+        assert_eq!(r.estado, 200, "{r:?}");
+        let t: serde_json::Value = serde_json::from_str(&r.cuerpo).unwrap();
+        if t["estado"] == "terminado" {
+            break t;
+        }
+        assert!(Instant::now() < limite, "el trabajo no termino: {t}");
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    assert_eq!(t["tareas"][0]["resultado"], "rechazada", "{t}");
+    let motivo = t["tareas"][0]["motivo"].as_str().unwrap_or_default();
+    assert!(
+        [
+            "clave-sin-proteger",
+            "confirmacion",
+            "confirmacion-no-disponible"
+        ]
+        .contains(&motivo),
+        "{t}"
+    );
+    assert_eq!(refs(), antes);
+    assert_eq!(s.con_token("/api/v1/trabajos/otro").estado, 404);
+    let api = s.con_token("/api/v1/panel");
+    let p: serde_json::Value = serde_json::from_str(&api.cuerpo).unwrap();
+    assert_eq!(p["modo"], "trabajo");
+    assert!(!s.panel_json(&repo).exists());
 }

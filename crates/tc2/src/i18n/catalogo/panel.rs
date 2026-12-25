@@ -2,8 +2,8 @@
 
 crate::i18n::textos! {
     USO_PANEL {
-        es: "uso: panel [--json] [--puerto N] [--sin-navegador]",
-        en: "usage: panel [--json] [--puerto N] [--sin-navegador]",
+        es: "uso: panel [--json] [--puerto N] [--sin-navegador] [--trabajo]",
+        en: "usage: panel [--json] [--puerto N] [--sin-navegador] [--trabajo]",
     }
     QUE_PANEL {
         es: "Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). De solo lectura.",
