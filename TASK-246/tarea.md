@@ -48,6 +48,10 @@ Parte c de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Tro
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — cc6ecf9f: helper buscado (Desafio y quien_confirmado, version_del_plan, paso_aprobar_version, Cerrojo::tomar extendido con tomar_en, MAX_LOTE frente a MAX_HITO, accion::ejecutar, leer_peticion/responder/origin_valido extendidos, con_quien/guardar_plan/preparar_hito extendidos), usos buscados (Desafio::nuevo en plan, terminar y tests; transicion y de_una_tarea en lib.rs; PLAZO y accion::ejecutar; include_str de panel sustituido por read_dir), criterios citados (C1 POST sin Origin 403 y rama sin cambios; C2 un desafio, N commits y parada con informe por tarea; C3 plan cambiado rechazado antes del gesto y al sellar), 9 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
